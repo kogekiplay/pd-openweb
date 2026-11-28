@@ -8,6 +8,7 @@ import SelectOtherWorksheetDialog from 'src/pages/worksheet/components/SelectWor
 import { pathCompletion } from 'src/utils/common';
 import { APP_TYPE, NODE_TYPE, RELATION_TYPE } from '../../enum';
 import { AddOptions, SelectNodeObject, SingleControlValue } from '../components';
+import AppSelectTitle from '../components/AppSelectTitle';
 
 const getAppList = data =>
   data.appList
@@ -147,24 +148,14 @@ export default class CreateRecordAndTask extends Component<any, CreateRecordAndT
                 : getAppList(data)
             }
             value={data.appId}
-            renderTitle={
-              !data.appId
-                ? () => <span className="textPlaceholder">{_l('请选择')}</span>
-                : data.appId && !selectAppItem
-                  ? () => (
-                      <span className="errorColor">
-                        {data.appType === APP_TYPE.SHEET ? _l('工作表无效或已删除') : _l('项目无效或已删除')}
-                      </span>
-                    )
-                  : () => (
-                      <Fragment>
-                        <span>{selectAppItem.name}</span>
-                        {selectAppItem.otherApkName && (
-                          <span className="textSecondary">（{selectAppItem.otherApkName}）</span>
-                        )}
-                      </Fragment>
-                    )
-            }
+            renderTitle={() => (
+              <AppSelectTitle
+                data={data}
+                selectAppItem={selectAppItem}
+                invalidText={data.appType === APP_TYPE.SHEET ? _l('工作表无效或已删除') : _l('项目无效或已删除')}
+                peerPath={data.appType === APP_TYPE.TASK ? `/apps/task/task_${encodeURIComponent(data.appId || '')}` : undefined}
+              />
+            )}
             border
             openSearch
             onChange={(appId: string) => {

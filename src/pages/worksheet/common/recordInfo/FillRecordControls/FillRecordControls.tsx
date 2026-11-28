@@ -127,7 +127,7 @@ let FillRecordControls = class FillRecordControls extends React.Component<any, a
                       this.setState(oldState => ({
                         formFlag: Math.random(),
                         formData: oldState.formData.map((c: FormControl) =>
-                          c.controlId === controlId ? { ...c, value } : c,
+                          c.controlId === controlId && !c.fromMaster ? { ...c, value } : c,
                         ),
                       }));
                     }, 500);

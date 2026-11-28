@@ -4,6 +4,11 @@ import base, { controllerName } from './base';
  * instanceVersion
  */
 const instanceVersion = {
+  getDoneTypeCount: (args: ApiArgs, options?: ApiOptions) =>
+    mdyAPI(controllerName, 'v1instancegetDoneTypeCount', JSON.stringify(args), {
+      ...options,
+      ajaxOptions: { ...options?.ajaxOptions, url: base.server(options) + '/v1/instance/getDoneTypeCount', type: 'POST' },
+    }),
   /**
    * 用扩展表覆盖
    * @param {Object} args 请求参数

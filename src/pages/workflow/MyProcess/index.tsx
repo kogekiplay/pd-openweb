@@ -15,6 +15,7 @@ import FilterConTent from './Filter';
 import FilterNav from './Filter/FilterNav';
 import FilterTrigger from './Filter/FilterTrigger';
 import Sort from './Filter/Sort';
+import { formatDoneTypeCount, getValidApproveCards } from './selection';
 import TodoEntrust from './TodoEntrust';
 import './index.less';
 
@@ -53,6 +54,7 @@ export default class MyProcess extends Component<any, any> {
   declare removeEscEvent: (() => void) | undefined;
   declare filterEl: FilterConTent | null | undefined;
   declare request: ApiResult | undefined;
+  declare doneTypeCountRequest: ApiResult | undefined;
   declare signature: Signature | null | undefined;
 
   static defaultProps = {
@@ -107,6 +109,7 @@ export default class MyProcess extends Component<any, any> {
       isLoading: true,
       isResetFilter: false,
       countData: {},
+      doneTypeCount: {},
       approveType: null,
       encryptType: null,
       rejectVisible: false,
@@ -127,6 +130,10 @@ export default class MyProcess extends Component<any, any> {
   }
 
   override componentDidUpdate(_prevProps, prevState) {
+    if (prevState.list !== this.state.list) {
+      const approveCards = this.getApproveCards();
+      if (!_.isEqual(approveCards, this.state.approveCards)) this.setState({ approveCards });
+    }
     if (prevState.visible !== this.state.visible) {
       const key = 'myProcessFilterOpen';
       this.state.visible ? localStorage.setItem(key, 'true') : localStorage.removeItem(key);
@@ -134,8 +141,15 @@ export default class MyProcess extends Component<any, any> {
   }
 
   override componentWillUnmount() {
+    const { request, doneTypeCountRequest } = this;
+    this.request = undefined;
+    this.doneTypeCountRequest = undefined;
+    request?.abort();
+    doneTypeCountRequest?.abort();
     this.removeEscEvent();
   }
+
+  getApproveCards = () => getValidApproveCards(this.state.approveCards, this.state.list as ApiPayload[]);
 
   updateCountData(countData) {
     const { visible, stateTab } = this.state;
@@ -189,7 +203,7 @@ export default class MyProcess extends Component<any, any> {
       this.request.abort();
     }
 
-    const { pageIndex, pageSize, list, stateTab, filter, archivedItem } = this.state;
+    const { pageIndex, pageSize, stateTab, filter, archivedItem } = this.state;
     const param = {
       pageSize,
       pageIndex,
@@ -204,24 +218,47 @@ export default class MyProcess extends Component<any, any> {
       param.archivedId = archivedItem.id;
     }
 
-    if (filter && filter.resultType) {
-      const resultType = param.resultType;
-      delete param.resultType;
-      this.request = instanceVersion.getTodoList({ ...param, type: resultType });
-    } else {
-      delete param.resultType;
-      this.request = instanceVersion.getTodoList(param);
+    const { resultType, ...query } = param;
+    const requestParam = resultType ? { ...query, type: resultType } : query;
+    const isCurrentQuery = () =>
+      this.state.stateTab === stateTab && this.state.filter === filter && this.state.archivedItem === archivedItem;
+    if (pageIndex === 1 || stateTab !== TABS.COMPLETE) {
+      this.doneTypeCountRequest?.abort();
+      this.doneTypeCountRequest = undefined;
+    }
+    if (stateTab === TABS.COMPLETE && pageIndex === 1) {
+      const countRequest = instanceVersion.getDoneTypeCount(requestParam, { silent: true });
+      this.doneTypeCountRequest = countRequest;
+      countRequest
+        .then(counts => {
+          if (this.doneTypeCountRequest === countRequest && isCurrentQuery()) {
+            this.setState({ doneTypeCount: formatDoneTypeCount(counts) });
+          }
+        })
+        .catch(() => {});
     }
 
-    this.request.then(result => {
-      this.setState({
-        list: list.concat(result),
-        isLoading: false,
-        loading: false,
-        pageIndex: pageIndex + 1,
-        isMore: result.length === pageSize,
+    const request = instanceVersion.getTodoList(requestParam);
+    this.request = request;
+    request
+      .then(result => {
+        if (this.request !== request || !isCurrentQuery()) return;
+        const items = Array.isArray(result) ? result : [];
+        this.setState(({ list, approveCards }) => {
+          const nextList = list.concat(items);
+          return {
+            list: nextList,
+            approveCards: getValidApproveCards(approveCards, nextList),
+            isLoading: false,
+            loading: false,
+            pageIndex: pageIndex + 1,
+            isMore: items.length === pageSize,
+          };
+        });
+      })
+      .catch(() => {
+        if (this.request === request && isCurrentQuery()) this.setState({ loading: false, isLoading: false });
       });
-    });
   };
   handleChangeTab = (tab: number) => {
     const { filter, archivedItem } = this.state;
@@ -309,9 +346,10 @@ export default class MyProcess extends Component<any, any> {
     this.updateCountData({ ...countData, waitingExamine: waitingExamine - 1, myProcessCount: myProcessCount - 1 });
   };
   hanndleApprove = (approveType: number, batchType: string) => {
-    const { approveCards } = this.state;
-    const rejectCards = approveCards.filter(c => '5' in _.get(c, 'flowNode.btnMap'));
+    const approveCards = this.getApproveCards();
+    const rejectCards = approveCards.filter(c => '5' in (_.get(c, 'flowNode.btnMap') || {}));
     const cards = approveType === 5 ? rejectCards : approveCards;
+    if (!cards.length) return;
     const signatureCard = cards.filter(card => (_.get(card.flowNode, batchType) || []).includes(1));
     const encryptCard = cards.filter(card => _.get(card.flowNode, 'encrypt'));
 
@@ -333,9 +371,10 @@ export default class MyProcess extends Component<any, any> {
   };
   handleBatchApprove = (signature, approveType) => {
     const batchType = approveType === 4 ? 'auth.passTypeList' : 'auth.overruleTypeList';
-    const { approveCards } = this.state;
-    const rejectCards = approveCards.filter(c => '5' in _.get(c, 'flowNode.btnMap'));
+    const approveCards = this.getApproveCards();
+    const rejectCards = approveCards.filter(c => '5' in (_.get(c, 'flowNode.btnMap') || {}));
     const cards = approveType === 5 ? rejectCards : approveCards;
+    if (!cards.length || this.state.approveLoading || this.state.rejectLoading) return;
     const selects = cards.map(({ id, workId, flowNode }: { workId?: string; [key: string]: any }) => {
       const data = {
         id,
@@ -612,6 +651,7 @@ export default class MyProcess extends Component<any, any> {
                   archivedItem,
                   isMore: true,
                   pageIndex: 1,
+                  loading: false,
                   list: [],
                   filter: { ...filter, startDate: archivedItem.start, endDate: archivedItem.end },
                 },
@@ -699,7 +739,8 @@ export default class MyProcess extends Component<any, any> {
   }
 
   renderFilter() {
-    const { stateTab, visible, filter, approveCards, list } = this.state;
+    const { stateTab, visible, filter, list } = this.state;
+    const approveCards = this.getApproveCards();
     const { approveLoading, rejectLoading } = this.state;
     const countData = _.isEmpty(this.props.countData) ? this.state.countData : this.props.countData;
     const { waitingApproval } = countData;
@@ -746,8 +787,8 @@ export default class MyProcess extends Component<any, any> {
     if ([TABS.WAITING_APPROVE, TABS.WAITING_FILL].includes(stateTab)) {
       const isApprove = TABS.WAITING_APPROVE === stateTab;
       const { passVisible, rejectVisible } = this.state;
-      const allowApproveList = list.filter(c => _.get(c, 'flowNode.batchApprove'));
-      const rejectList = approveCards.filter(c => '5' in _.get(c, 'flowNode.btnMap'));
+      const allowApproveList = getValidApproveCards(list, list);
+      const rejectList = approveCards.filter(c => '5' in (_.get(c, 'flowNode.btnMap') || {}));
       return (
         <div
           className={cx('filterWrapper', {
@@ -771,7 +812,7 @@ export default class MyProcess extends Component<any, any> {
                       if (allowApproveList.length) {
                         alert(_l('全选%0条可批量审批的记录', allowApproveList.length));
                         this.setState({
-                          approveCards: allowApproveList,
+                        approveCards: allowApproveList,
                         });
                       } else {
                         alert(_l('没有允许批量审批的记录，请打开记录逐条审批'), 3);
@@ -928,13 +969,14 @@ export default class MyProcess extends Component<any, any> {
     }
 
     if (stateTab === TABS.COMPLETE) {
-      const { filter } = this.state;
+      const { filter, doneTypeCount } = this.state;
       return (
         <Fragment>
           <div className="filterWrapper">
             {renderFilterTrigger()}
             <FilterNav
               data={SECOND_TABS[TABS.COMPLETE]}
+              doneTypeCount={doneTypeCount}
               checked={filter}
               onChange={value => {
                 const { filter } = this.state;
@@ -962,8 +1004,8 @@ export default class MyProcess extends Component<any, any> {
     const { approveType, encryptType } = this.state;
     const type = approveType || encryptType;
     const batchType = type === 4 ? 'auth.passTypeList' : 'auth.overruleTypeList';
-    const approveCards =
-      type === 4 ? this.state.approveCards : this.state.approveCards.filter(c => '5' in _.get(c, 'flowNode.btnMap'));
+    const selected = this.getApproveCards();
+    const approveCards = type === 4 ? selected : selected.filter(c => '5' in (_.get(c, 'flowNode.btnMap') || {}));
     const signatureApproveCards = approveCards.filter(card => (_.get(card.flowNode, batchType) || []).includes(1));
     const encryptCard = approveCards.filter(card => _.get(card.flowNode, 'encrypt'));
     return (
@@ -1053,9 +1095,10 @@ export default class MyProcess extends Component<any, any> {
   }
 
   renderRejectDialog() {
-    const { approveCards, filter, stateTab } = this.state;
-    const rejectCards = approveCards.filter(c => '5' in _.get(c, 'flowNode.btnMap'));
-    const noRejectCards = approveCards.filter(c => !('5' in _.get(c, 'flowNode.btnMap')));
+    const { filter, stateTab } = this.state;
+    const approveCards = this.getApproveCards();
+    const rejectCards = approveCards.filter(c => '5' in (_.get(c, 'flowNode.btnMap') || {}));
+    const noRejectCards = approveCards.filter(c => !('5' in (_.get(c, 'flowNode.btnMap') || {})));
     return (
       <Dialog
         visible
@@ -1116,7 +1159,8 @@ export default class MyProcess extends Component<any, any> {
   }
 
   renderContent() {
-    const { list, stateTab, loading, filter, approveCards } = this.state;
+    const { list, stateTab, loading, filter } = this.state;
+    const approveCards = this.getApproveCards();
 
     if (!loading && _.isEmpty(list)) {
       return <div className="content">{this.renderWithoutData()}</div>;
@@ -1145,10 +1189,9 @@ export default class MyProcess extends Component<any, any> {
                 });
               }}
               onAddApproveRecord={item => {
-                const { approveCards } = this.state;
-                this.setState({
-                  approveCards: approveCards.concat(item),
-                });
+                this.setState(({ approveCards, list }) => ({
+                  approveCards: getValidApproveCards(approveCards.concat(item), list),
+                }));
               }}
               onRemoveApproveRecord={(workId: string) => {
                 const { approveCards } = this.state;
@@ -1197,6 +1240,7 @@ export default class MyProcess extends Component<any, any> {
                 {
                   pageIndex: 1,
                   isMore: true,
+                  loading: false,
                   list: [],
                   archivedItem: { ...archivedItem, start: data.startDate, end: data.endDate },
                   filter: { ...filter, ...data },
@@ -1245,6 +1289,7 @@ export default class MyProcess extends Component<any, any> {
                           archivedItem,
                           isMore: true,
                           pageIndex: 1,
+                          loading: false,
                           list: [],
                           filter: { ...filter, startDate: archivedItem.start, endDate: archivedItem.end },
                         },

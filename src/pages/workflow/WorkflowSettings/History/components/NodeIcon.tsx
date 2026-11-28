@@ -48,6 +48,11 @@ export default ({ type, appType, actionId, isPlugin, moduleType, isFirst, isLast
     bgColor = '#4c7d9e';
   }
 
+  if (type === 'action' && actionId === ACTION_ID.UPDATE_RECORD_FOLLOWERS) {
+    icon = 'people_alt_6';
+    bgColor = 'var(--color-info)';
+  }
+
   // 校准数据
   if (_.includes([ACTION_ID.REFRESH_SINGLE_DATA, ACTION_ID.REFRESH_MULTIPLE_DATA], actionId)) {
     icon = 'architecture';

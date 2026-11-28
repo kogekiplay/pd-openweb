@@ -160,6 +160,7 @@ export default class WorkSheetComment extends React.Component<any, any> {
       workId,
       disableScroll,
       addCallback,
+      reloadDiscussionCount,
       projectId,
       forReacordDiscussion,
       status,
@@ -203,6 +204,7 @@ export default class WorkSheetComment extends React.Component<any, any> {
         this.setState(payload, () => this.getAtData());
       },
       addCallback,
+      reloadDiscussionCount,
       forReacordDiscussion,
       status,
       entityType,

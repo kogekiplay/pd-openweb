@@ -68,6 +68,7 @@ export const viewDetailTabList: Record<
     myPlugin: [
       { text: _l('发布历史'), value: 'publishHistory' },
       { text: _l('使用明细'), value: 'usageDetail' },
+      { text: _l('导出历史'), value: 'exportHistory' },
     ],
   },
 };

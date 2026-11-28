@@ -376,9 +376,17 @@ class PublicConfig extends React.Component<PublicConfigProps, PublicConfigState>
 
     const afterSubmit: unknown = safeParse(_.get(extendDatas, 'afterSubmit'));
 
-    if (publicReceiptAction(afterSubmit) === 2 && !publicSettingText(afterSubmit, 'content')) {
-      alert(_l('请填写跳转链接'), 3);
-      return false;
+    if (publicReceiptAction(afterSubmit) === 2) {
+      const content = publicSettingText(afterSubmit, 'content');
+      const afterSubmitContent = content ? safeParse(content) || {} : {};
+      const isEmptyLink = afterSubmitContent.isControl
+        ? !_.get(afterSubmitContent, 'value.controlId')
+        : !_.trim(afterSubmitContent.value || '');
+
+      if (!content || isEmptyLink) {
+        alert(_l('请填写跳转链接'), 3);
+        return false;
+      }
     }
 
     return true;

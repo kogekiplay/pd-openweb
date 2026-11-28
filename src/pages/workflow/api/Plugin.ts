@@ -1,9 +1,22 @@
 import base, { controllerName } from './base';
 
+function requestPluginFile(action: string, args: ApiArgs, options?: ApiOptions) {
+  const server = base.server({ ...options, isIntegration: false, isPlugin: true }).replace(/\/+$/, '');
+  return mdyAPI(controllerName, `Plugin${action}`, JSON.stringify(args), {
+    ...options,
+    ajaxOptions: { ...options?.ajaxOptions, url: `${server}/Plugin/${action}`, type: 'POST' },
+  });
+}
+
 /**
  * Plugin
  */
 const Plugin = {
+  check: (args: ApiArgs, options?: ApiOptions) => requestPluginFile('Check', args, options),
+  getPluginListBySourece: (args: ApiArgs, options?: ApiOptions) => requestPluginFile('GetPluginListBySourece', args, options),
+  import: (args: ApiArgs, options?: ApiOptions) => requestPluginFile('Import', args, options),
+  export: (args: ApiArgs, options?: ApiOptions) => requestPluginFile('Export', args, options),
+  getExportHistory: (args: ApiArgs, options?: ApiOptions) => requestPluginFile('GetExportHistory', args, options),
   /**
    * 创建流程插件
    * @param {Object} args 请求参数

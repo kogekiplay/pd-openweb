@@ -543,7 +543,7 @@ export default class DataFormat {
       const ignoreError =
         ignoreHiddenRequired && errorType === FORM_ERROR_TYPE.REQUIRED && !controlState(item, from).visible;
 
-      if (errorType && !ignoreError) {
+      if (item === this.getControlById(item.controlId) && errorType && !ignoreError) {
         _.remove(this.errorItems, obj => obj.controlId === item.controlId);
         this.errorItems.push({
           controlId: item.controlId,
@@ -699,7 +699,9 @@ export default class DataFormat {
         currentSearchByChange?: boolean,
         currentIgnoreSearch?: boolean,
       ) => {
-        this.data.forEach(item => {
+        const targetControl = this.getControlById(controlId);
+
+        (targetControl ? [targetControl] : []).forEach(item => {
           if (item.controlId === controlId) {
             // 子表被动赋值
             if (item.type === 34 && !item.isSubList && isChildTableStore(item.store)) {
@@ -940,11 +942,10 @@ export default class DataFormat {
       };
 
       const updateControlData = (controlId?: string, data?: ControlValue) => {
-        this.data.forEach(item => {
-          if (controlId === item.controlId) {
-            item.data = data;
-          }
-        });
+        const targetControl = this.getControlById(controlId);
+        if (targetControl) {
+          targetControl.data = data;
+        }
       };
 
       const depthUpdateData = (controlId: string, depth: number, value?: ControlValue) => {
@@ -1380,11 +1381,19 @@ export default class DataFormat {
     this.currentRuleControlIds = [];
   }
 
+  getControlById(controlId?: string): FormControl | undefined {
+    if (!controlId) return undefined;
+    return find(this.data, item => item.controlId === controlId);
+  }
+
   /**
    * 更新字段是否被文本输入格式筛选引用
    */
   checkFilterRegex(item: FormControl) {
     this.data.forEach(i => {
+      if (i !== this.getControlById(i.controlId)) {
+        return;
+      }
       if (
         ((i.type === 2 && i.advancedSetting && i.advancedSetting.filterregex) || '').indexOf(item.controlId as string) >
         -1

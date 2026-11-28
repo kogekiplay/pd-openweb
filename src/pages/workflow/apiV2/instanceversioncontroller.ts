@@ -4,6 +4,12 @@ import type { ApiArgs, ApiOptions } from './apiTypes';
  * instanceversioncontroller
 */
 const instanceversioncontroller = {
+  getDoneTypeCount: function(args: ApiArgs = {}, options: ApiOptions = {}) {
+    return mdyAPI(controllerName, 'v1instancegetDoneTypeCount', args, {
+      ...options,
+      ajaxOptions: { ...base.ajaxOptions, url: base.server(options) + '/v1/instance/getDoneTypeCount', type: 'POST' },
+    });
+  },
   /**
    * null
    * @param {Object} options 配置参数

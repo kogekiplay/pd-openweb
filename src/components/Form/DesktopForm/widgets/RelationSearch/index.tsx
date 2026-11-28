@@ -22,6 +22,7 @@ import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 import RegExpValidator from 'src/utils/expression';
 import { addBehaviorLog } from 'src/utils/project';
 import { replaceControlsTranslateInfo } from 'src/utils/translate';
+import { getUnauthorizedRelationSearchState, isUnauthorizedRelationSearchResponse } from './resultGuard';
 
 const PAGE_SIZE = 50;
 
@@ -373,6 +374,12 @@ function RelationSearch(props) {
       workId,
     };
     sheetAjax.getRowRelationRows(args).then(res => {
+      if (isUnauthorizedRelationSearchResponse(res)) {
+        setWorksheetAllowAdd(false);
+        setState(oldState => getUnauthorizedRelationSearchState(oldState));
+        return;
+      }
+
       setWorksheetAllowAdd(_.get(res, 'worksheet.allowAdd'));
       if (_.get(res, 'worksheet.template.controls')) {
         res.worksheet.template.controls = replaceControlsTranslateInfo(

@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import cx from 'classnames';
 import _, { isEmpty, isFunction } from 'lodash';
 import PropTypes from 'prop-types';
@@ -68,20 +68,25 @@ export default function InfoHeader(props) {
     payConfig = {},
     isDraft,
     updateDiscussCount = _.noop,
+    discussCount: latestDiscussCount,
     printCharge,
     recordTitle,
     isRecordLock,
     updateRecordLock,
-    setModalRightComp, // allowExAccountDiscuss = false, //允许外部用户讨论
-    // exAccountDiscussEnum = 0, //外部用户的讨论类型 0：所有讨论 1：不可见内部讨论
+    setModalRightComp,
+    allowExAccountDiscuss = false, //允许外部用户讨论
+    exAccountDiscussEnum = 0, //外部用户的讨论类型 0：所有讨论 1：不可见内部讨论
     // approved: false, //允许外部用户允许查看审批流转详情
   } = props;
   const { projectId } = recordinfo;
   let { renderHeader } = props;
-  const { isSmall, worksheetId, recordId, notDialog } = recordbase;
+  const { isSmall, worksheetId, recordId, notDialog, workId, instanceId } = recordbase;
   const rowId = useRef(recordId);
   const operatesRef = useRef(null);
+  const updateDiscussCountRef = useRef(updateDiscussCount);
+  const discussionCountReqId = useRef(0);
   const [discussCount, setDiscussCount] = useState();
+  const displayDiscussCount = !_.isUndefined(latestDiscussCount) ? latestDiscussCount : discussCount;
   const [aiActionActive, setAiActionActive] = useState(false);
   const [aiActionButtons, setAiActionButtons] = useState([]);
   const [worksheetInfo, setWorksheetInfo] = useState(props.worksheetInfo);
@@ -148,38 +153,77 @@ export default function InfoHeader(props) {
     }
   }, [aiActionActive, aiActionButtons, recordId, worksheetId, worksheetInfo.worksheetId, recordTitle]);
 
-  function loadDiscussionsCount() {
-    if (sideVisible || !discussVisible || portalNotHasDiscuss) {
+  const loadDiscussionsCount = useCallback(() => {
+    if (loading || sideVisible || !discussVisible || portalNotHasDiscuss) {
       return;
     }
 
     let entityType = 0; //外部用户且未开启讨论 不能内部讨论
 
-    if (md.global.Account.isPortal && props.allowExAccountDiscuss && props.exAccountDiscussEnum === 1) {
+    if (md.global.Account.isPortal && allowExAccountDiscuss && exAccountDiscussEnum === 1) {
       entityType = 2;
     }
 
+    const reqId = ++discussionCountReqId.current;
+    const countArgs: Record<string, any> = {
+      sourceId: worksheetId + '|' + rowId.current,
+      sourceType: 8,
+      entityType, // 0 = 全部，1 = 不包含外部讨论，2=外部讨论
+    };
+    if (workId) {
+      countArgs.workId = workId;
+    }
+    if (instanceId) {
+      countArgs.instanceId = instanceId;
+    }
+
     discussionAjax
-      .getDiscussionsCount({
-        pageIndex: 1,
-        pageSize: 1,
-        sourceId: worksheetId + '|' + rowId.current,
-        sourceType: 8,
-        entityType, // 0 = 全部，1 = 不包含外部讨论，2=外部讨论
-      })
+      .getDiscussionsCount(countArgs)
       .then(data => {
+        if (reqId !== discussionCountReqId.current) {
+          return;
+        }
         setDiscussCount(data.data);
-        updateDiscussCount(data.data);
-      });
-  }
+        updateDiscussCountRef.current(data.data);
+      })
+      .catch(() => {});
+  }, [
+    allowExAccountDiscuss,
+    discussVisible,
+    exAccountDiscussEnum,
+    instanceId,
+    loading,
+    portalNotHasDiscuss,
+    sideVisible,
+    workId,
+    worksheetId,
+  ]);
 
   useEffect(() => {
-    rowId.current = recordId;
+    updateDiscussCountRef.current = updateDiscussCount;
+  }, [updateDiscussCount]);
 
+  useLayoutEffect(() => {
+    discussionCountReqId.current += 1;
+    rowId.current = recordId;
+  }, [
+    allowExAccountDiscuss,
+    discussVisible,
+    exAccountDiscussEnum,
+    instanceId,
+    loading,
+    portalNotHasDiscuss,
+    recordId,
+    sideVisible,
+    workId,
+    worksheetId,
+  ]);
+
+  useEffect(() => {
     if (!isOpenNewAddedRecord) {
       loadDiscussionsCount();
     }
-  }, [recordId, props.allowExAccountDiscuss]);
+  }, [isOpenNewAddedRecord, loadDiscussionsCount, recordId]);
   useEffect(() => {
     setIsFavorite(_.get(props, 'recordinfo.isFavorite'));
   }, [_.get(props, 'recordinfo.isFavorite'), recordId]);
@@ -199,7 +243,7 @@ export default function InfoHeader(props) {
     return () => {
       emitter.removeListener('RELOAD_RECORD_INFO_DISCUSS', loadDiscussionsCount);
     };
-  }, []);
+  }, [loadDiscussionsCount, worksheetId, worksheetInfo]);
   let header = renderHeader && renderHeader({ ...recordinfo, isLoading: refreshRotating, onRefresh, isRecordLock });
 
   if (viewId) {
@@ -220,9 +264,9 @@ export default function InfoHeader(props) {
             <i className={`icon ${sideVisible ? 'icon-sidebar_close' : 'icon-sidebar_open'}`} />
           </span>
         </Tooltip>
-        {!sideVisible && !!discussCount && (
+        {!sideVisible && !!displayDiscussCount && (
           <span className="discussCount">
-            {discussCount > 99 ? '99+' : discussCount}
+            {displayDiscussCount > 99 ? '99+' : displayDiscussCount}
             <span className="text">{_l('条讨论')}</span>
           </span>
         )}

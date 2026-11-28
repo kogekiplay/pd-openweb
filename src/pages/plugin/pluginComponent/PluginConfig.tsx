@@ -18,6 +18,7 @@ import DebugEnv from './DebugEnv';
 import DetailList from './DetailList';
 import ImportPlugin from './ImportPlugin';
 import PublishVersion from './PublishVersion';
+import { getPluginUpdateRequestKey, runPluginRequest } from './requestKey';
 
 const ConfigWrapper = styled.div`
   display: flex;
@@ -222,6 +223,7 @@ function PluginConfig(props) {
   const [publishVisible, setPublishVisible] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<any>(undefined);
+  const requestPending = useRef(new Set<string>());
   const source = belongType === 'myPlugin' ? 0 : 1;
 
   const pluginApi = pluginApiConfig[pluginType];
@@ -347,40 +349,44 @@ function PluginConfig(props) {
       return;
     }
 
-    pluginApi
-      .create(
-        {
-          projectId,
-          pluginType: 1,
-          ..._.pick(detailData, ['icon', 'iconColor']),
-          name: detailData.name || _l('未命名插件'),
-          debugEnvironments: detailData.debugEnvironments.map(item => {
-            return { ..._.pick(item, ['appId', 'worksheetId']) };
-          }),
-        },
-        API_EXTENDS,
-      )
-      .then(res => {
-        if (res) {
-          alert(_l('插件创建成功'));
-          onClose();
-          const { worksheetId, viewId } = res.debugEnvironments[0] || {};
-          navigateToView(worksheetId, viewId);
-        }
-      });
+    void runPluginRequest(requestPending.current, 'create', () =>
+      pluginApi
+        .create(
+          {
+            projectId,
+            pluginType: 1,
+            ..._.pick(detailData, ['icon', 'iconColor']),
+            name: detailData.name || _l('未命名插件'),
+            debugEnvironments: detailData.debugEnvironments.map(item => {
+              return { ..._.pick(item, ['appId', 'worksheetId']) };
+            }),
+          },
+          API_EXTENDS,
+        )
+        .then(res => {
+          if (res) {
+            alert(_l('插件创建成功'));
+            onClose();
+            const { worksheetId, viewId } = res.debugEnvironments[0] || {};
+            navigateToView(worksheetId, viewId);
+          }
+        }),
+    ).catch(() => {});
   };
 
   const onUpdate = (updateObj = {}, cb = () => {}, errorText?) => {
-    pluginApi.edit({ projectId, id: pluginId, source, ...updateObj }, API_EXTENDS).then(res => {
-      if (res) {
-        onUpdateSuccess(pluginId, updateObj);
-        const newDevEnvs = res.debugEnvironments || [];
-        cb && cb(newDevEnvs[newDevEnvs.length - 1] || {});
-        setDefaultEnvList(newDevEnvs);
-      } else {
-        alert(errorText || _l('更新失败'), 2);
-      }
-    });
+    return runPluginRequest(requestPending.current, getPluginUpdateRequestKey(updateObj), () =>
+      pluginApi.edit({ projectId, id: pluginId, source, ...updateObj }, API_EXTENDS).then(res => {
+        if (res) {
+          onUpdateSuccess(pluginId, updateObj);
+          const newDevEnvs = res.debugEnvironments || [];
+          cb && cb(newDevEnvs[newDevEnvs.length - 1] || {});
+          setDefaultEnvList(newDevEnvs);
+        } else {
+          alert(errorText || _l('更新失败'), 2);
+        }
+      }),
+    ).catch(() => {});
   };
 
   const onFooterClick = () => {

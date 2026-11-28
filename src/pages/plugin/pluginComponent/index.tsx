@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSetState } from 'react-use';
 import { Switch } from 'antd';
 import cx from 'classnames';
@@ -25,6 +25,7 @@ import {
 } from '../config';
 import { getPluginOperateText } from '../util';
 import ImportPlugin from './ImportPlugin';
+import { runPluginRequest } from './requestKey';
 import OperateColumn from './OperateColumn';
 import PluginConfig from './PluginConfig';
 
@@ -210,6 +211,7 @@ export default function PluginComponent(props) {
     hasDevelopPluginAuth ? request.tab || localStorage.getItem('viewPluginTab') || 'myPlugin' : 'project',
   );
   const [pluginConfig, setPluginConfig] = useState({ visible: false });
+  const createPending = useRef(new Set<string>());
 
   const pluginApi = pluginApiConfig[pluginType];
 
@@ -258,14 +260,14 @@ export default function PluginComponent(props) {
   useEffect(onFetch, [currentTab, fetchState.loading, fetchState.pageIndex, fetchState.keyWords, fetchState.state]);
 
   const onCreateOrImport = () => {
-    if (pluginType === PLUGIN_TYPE.VIEW) {
-      currentTab === 'myPlugin'
-        ? setPluginConfig({ visible: true, configType: pluginConfigType.create })
-        : ImportPlugin({
-            projectId: currentProjectId,
-            pluginType,
-            onImportCreateSuccess: () => setFetchState({ loading: true, pageIndex: 1 }),
-          });
+    if (currentTab === 'project') {
+      ImportPlugin({
+        projectId: currentProjectId,
+        pluginType,
+        onImportCreateSuccess: () => setFetchState({ loading: true, pageIndex: 1 }),
+      });
+    } else if (pluginType === PLUGIN_TYPE.VIEW) {
+      setPluginConfig({ visible: true, configType: pluginConfigType.create });
     } else {
       const featureType = getFeatureStatus(currentProjectId, VersionProductType.flowPlugin);
 
@@ -274,11 +276,11 @@ export default function PluginComponent(props) {
         return;
       }
 
-      pluginApi.create({ projectId: currentProjectId, pluginType: 1, name: _l('未命名') }, API_EXTENDS).then(res => {
-        if (res) {
-          window.open(pathCompletion(`/workflowplugin/${res.id}`));
-        }
-      });
+      void runPluginRequest(createPending.current, `create:${currentProjectId}`, () =>
+        pluginApi.create({ projectId: currentProjectId, pluginType: 1, name: _l('未命名') }, API_EXTENDS).then(res => {
+          if (res) window.open(pathCompletion(`/workflowplugin/${res.id}`));
+        }),
+      ).catch(() => {});
     }
   };
 
@@ -469,7 +471,7 @@ export default function PluginComponent(props) {
               )}
             </div>
 
-            {!(currentTab === 'project' && (!hasManagePluginAuth || pluginType === PLUGIN_TYPE.WORKFLOW)) && (
+            {(currentTab !== 'project' || hasManagePluginAuth) && (
               <div className="headerBtn" onClick={onCreateOrImport}>
                 <span className="bold">{currentTab === 'myPlugin' ? _l('制作插件') : _l('+ 导入')}</span>
               </div>

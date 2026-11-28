@@ -155,15 +155,20 @@ export default function ChildTableFlatComp(props) {
     from,
     isDraft,
     showExpand,
+    hideExpandAll,
+    alwaysExpand,
+    openRecordOnClick,
+    defaultMaxLength = 10,
+    filterControlsByPermission = true,
     widgetStyle,
     control,
+    onOpen = () => {},
     getMasterFormData = () => [],
     onSave = () => {},
     submitChildTableCheckData = () => {},
     updateIsAddByLine = () => {},
   }: { controls: FormControl[]; rows: RecordRow[]; [key: string]: any } = props;
   const { columnnum, showtitleid } = control.advancedSetting;
-  const defaultMaxLength = 10;
   const [maxShowLength, setMaxShowLength] = useState(defaultMaxLength);
   const [expandRowIndex, setExpandRowIndex] = useState<number | undefined>();
   const [random, setRandom] = useState(Date.now());
@@ -181,6 +186,7 @@ export default function ChildTableFlatComp(props) {
   const showAll = () => {
     return (
       !showExpand &&
+      !alwaysExpand &&
       !isEdit &&
       rows.length > defaultMaxLength && (
         <div
@@ -227,9 +233,14 @@ export default function ChildTableFlatComp(props) {
 
   const showFields = controls
     .filter(
-      (c: FormControl) => _.find(props.showControls || [], scid => scid === c.controlId) && controlState(c).visible,
+      (c: FormControl) =>
+        _.find(props.showControls || [], scid => scid === c.controlId) &&
+        (!filterControlsByPermission || controlState(c).visible),
     )
     .map(formatMobileCardControl); // 配置可显示字段
+  const expandedFields = isEdit ? showFields : showFields.filter(c => c.controlId !== showtitleid);
+  const hasExpandedFields = expandedFields.length > 0;
+  const canOpenRecordDirectly = control.type === 34 || openRecordOnClick;
   const titleControl = showtitleid && _.find(controls, { controlId: showtitleid });
   const fieldsWithTitle = titleControl
     ? [
@@ -303,7 +314,7 @@ export default function ChildTableFlatComp(props) {
 
   return (
     <FlattenContent>
-      {!isEdit && showRows.length ? (
+      {!isEdit && !hideExpandAll && !alwaysExpand && showRows.length ? (
         <ExpandAllCon
           className="expandAll bold"
           style={{ top: showExpand ? 53 : 8 }}
@@ -318,7 +329,7 @@ export default function ChildTableFlatComp(props) {
       ) : null}
       {showRows.map((item, index) => {
         const { rowid } = item;
-        const isExpand = expandIds.includes(rowid);
+        const isExpand = alwaysExpand || expandIds.includes(rowid);
         const ignoreLock = /^(temp|default|empty)/.test(rowid);
         const title =
           getTitleTextFromControls(
@@ -345,14 +356,26 @@ export default function ChildTableFlatComp(props) {
                 errorRow: _.some(controls, v => cellErrors[rowid + '-' + v.controlId]),
                 bgSecondary: isEdit && !disabled,
               })}
-              onClick={() => handleExpandFlat(isExpand, index, rowid)}
+              onClick={() => {
+                if (!isEdit && openRecordOnClick) {
+                  onOpen(index);
+                  return;
+                }
+                if (alwaysExpand) {
+                  if (canOpenRecordDirectly) onOpen(index);
+                  return;
+                }
+                handleExpandFlat(isExpand, index, rowid);
+              }}
             >
               <div className="cardTitleRow">
-                <i
-                  className={`icon ${
-                    isExpand ? 'icon-arrow-up-border' : 'icon-arrow-down-border'
-                  } LineHeight22 mRight10 Font15`}
-                />
+                {!alwaysExpand && !openRecordOnClick && hasExpandedFields && (
+                  <i
+                    className={`icon ${
+                      isExpand ? 'icon-arrow-up-border' : 'icon-arrow-down-border'
+                    } LineHeight22 mRight10 Font15`}
+                  />
+                )}
                 <div className="cardTitleText flex bold Font17 ellipsis">
                   {showNumber ? index + 1 + '.' : ''}
                   {title}

@@ -372,6 +372,7 @@ export default class WorkSheetCommentList extends Component<any, any> {
       change,
       discussions,
       addCallback,
+      reloadDiscussionCount,
       forReacordDiscussion,
       atData,
       status,
@@ -442,6 +443,10 @@ export default class WorkSheetCommentList extends Component<any, any> {
             change({
               discussions: _.filter(discussions, ({ discussionId }) => discussionId !== _id),
             });
+            // 删除后重拉计数，避免当前 tab 标题停留在删除前的总数。
+            if (_.isFunction(reloadDiscussionCount)) {
+              reloadDiscussionCount();
+            }
           }}
           manualRef={comp => {
             this.commentList = comp;

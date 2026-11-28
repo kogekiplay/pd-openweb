@@ -23,6 +23,7 @@ import { getFormData, getPublicWorksheet, getPublicWorksheetInfo } from './actio
 import { FILL_STATUS } from './enum';
 import FillWorksheet from './FillWorksheet';
 import NotFillStatus from './NotFillStatus';
+import { getAfterSubmitJumpUrl } from './utils';
 import './index.less';
 
 const TopBar = styled.div(
@@ -132,15 +133,7 @@ export default class PublicWorksheet extends React.Component<any, any> {
     const { worksheetId, extendDatas } = this.state.publicWorksheetInfo || {};
 
     const afterSubmit = safeParse(_.get(extendDatas, 'afterSubmit'));
-    let jumpUrl = '';
-
-    if (afterSubmit.action === 2) {
-      const afterSubmitContent = safeParse(afterSubmit.content);
-      const control = afterSubmitContent.isControl
-        ? _.find(data, l => l.controlId === _.get(afterSubmitContent, 'value.controlId')) || {}
-        : {};
-      jumpUrl = afterSubmitContent.isControl ? control.value : afterSubmitContent.value;
-    }
+    const jumpUrl = getAfterSubmitJumpUrl(afterSubmit, data);
 
     const { notDialog } = getRequest() || {};
 

@@ -416,17 +416,16 @@ export default function DetailList(props) {
         ),
         render: item => (
           <div className="operateCon">
+            {source === 0 && (
+              <span
+                className="mRight12 colorPrimary"
+                onClick={() => ExportPlugin({ pluginId, releaseId: item.id, source, onExportSuccess, pluginType })}
+              >
+                {_l('导出')}
+              </span>
+            )}
             {pluginType === PLUGIN_TYPE.VIEW && (
               <React.Fragment>
-                {source === 0 && (
-                  <span
-                    className="mRight12 colorPrimary"
-                    onClick={() => ExportPlugin({ pluginId, releaseId: item.id, source, onExportSuccess, pluginType })}
-                  >
-                    {_l('导出')}
-                  </span>
-                )}
-
                 {item.versionCode === currentVersion.versionCode &&
                   item.expireDays >= 0 &&
                   (item.expireDays === 0 ? (
@@ -530,7 +529,9 @@ export default function DetailList(props) {
               className="colorPrimary pointer hoverColorPrimaryDark"
               onClick={() =>
                 window.open(
-                  downloadFile(`${md.global.Config.AjaxApiUrl}Download/Plugin?projectId=${projectId}&id=${item.id}`),
+                  downloadFile(
+                    `${isWorkflowPlugin ? `${(__api_server__.workflowPlugin || md.global.Config.WorkflowPluginUrl).replace(/\/+$/, '')}/` : md.global.Config.AjaxApiUrl}Download/Plugin?projectId=${projectId}&id=${item.id}`,
+                  ),
                 )
               }
             >

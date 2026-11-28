@@ -13,6 +13,8 @@ import RefreshData from './RefreshData';
 import Refund from './Refund';
 import RelationFields from './RelationFields';
 import UpdateGlobalVariable from './UpdateGlobalVariable';
+import UpdateRecordFollowers from './UpdateRecordFollowers';
+import { getFollowerFields, hasFollowerValue } from '../../recordFollowers';
 import UpdateSheetRecord from './UpdateSheetRecord';
 import type { FormControl } from 'src/utils/controlTypes';
 
@@ -91,6 +93,10 @@ export default class Action extends Component<any, any> {
               field.dataSource = control.dataSource;
             }
           });
+        }
+
+        if (result.actionId === ACTION_ID.UPDATE_RECORD_FOLLOWERS && !result.fields?.length) {
+          result.fields = getFollowerFields(result.controls);
         }
 
         this.setState({ data: result, cacheKey: +new Date() }, () => {
@@ -176,6 +182,11 @@ export default class Action extends Component<any, any> {
 
     if (checkConditionsIsNull(conditions)) {
       alert(_l('筛选条件的判断值不能为空'), 2);
+      return;
+    }
+
+    if (actionId === ACTION_ID.UPDATE_RECORD_FOLLOWERS && !hasFollowerValue(fields?.[0])) {
+      alert(_l('关注者不能为空'), 2);
       return;
     }
 
@@ -358,6 +369,19 @@ export default class Action extends Component<any, any> {
       );
     }
 
+    if (data.actionId === ACTION_ID.UPDATE_RECORD_FOLLOWERS) {
+      return (
+        <UpdateRecordFollowers
+          {...this.props}
+          processId={this.props.processId}
+          selectNodeId={this.props.selectNodeId}
+          data={data}
+          SelectNodeObjectChange={this.SelectNodeObjectChange}
+          updateSource={this.updateSource}
+        />
+      );
+    }
+
     /**
      * 校准单条数据
      */
@@ -392,6 +416,11 @@ export default class Action extends Component<any, any> {
   SelectNodeObjectChange = (selectNodeId, addFields?) => {
     const { data } = this.state;
     const selectNodeObj = _.find(data.flowNodeList, item => item.nodeId === selectNodeId);
+
+    if (data.actionId === ACTION_ID.UPDATE_RECORD_FOLLOWERS) {
+      this.updateSource({ selectNodeId, selectNodeObj });
+      return;
+    }
 
     this.updateSource(
       {
@@ -452,7 +481,7 @@ export default class Action extends Component<any, any> {
   override render() {
     const { selectNodeType } = this.props;
     const { data } = this.state;
-    const bgClassName = _.includes(
+    const bgClassName = data.actionId === ACTION_ID.UPDATE_RECORD_FOLLOWERS || _.includes(
       [APP_TYPE.INVOICE, APP_TYPE.REFUND, APP_TYPE.PROCESS, APP_TYPE.GLOBAL_VARIABLE],
       data.appType,
     )
@@ -486,7 +515,7 @@ export default class Action extends Component<any, any> {
           isCorrect={
             ((data.actionId === ACTION_ID.ADD && data.appId) ||
               (_.includes(
-                [ACTION_ID.EDIT, ACTION_ID.DELETE, ACTION_ID.REFRESH_SINGLE_DATA, ACTION_ID.REFUND, ACTION_ID.RELATION],
+                [ACTION_ID.EDIT, ACTION_ID.DELETE, ACTION_ID.REFRESH_SINGLE_DATA, ACTION_ID.REFUND, ACTION_ID.RELATION, ACTION_ID.UPDATE_RECORD_FOLLOWERS],
                 data.actionId,
               ) &&
                 data.selectNodeId) ||

@@ -34,6 +34,7 @@ export const NODE_TYPE = {
   PLUGIN: 32,
   AGENT: 33,
   VECTOR: 34,
+  GOTO: 35,
   SYSTEM: 100,
   TOOLS: 101,
   FIND_SINGLE_MESSAGE: 1000,
@@ -49,6 +50,10 @@ export const TRIGGER_ID = {
   DISCUSS: '106',
 };
 
+export function followerUpdateTypeName(type?: number): string {
+  return type === 0 ? _l('覆盖关注者') : type === 2 ? _l('移除关注者') : _l('添加关注者');
+}
+
 export const ACTION_ID = {
   ADD: '1',
   EDIT: '2',
@@ -57,6 +62,7 @@ export const ACTION_ID = {
   CREATE_RECORD: '5',
   REFRESH_SINGLE_DATA: '6',
   REFUND: '7',
+  UPDATE_RECORD_FOLLOWERS: '8',
   RELATION: '20',
   NUMBER_FORMULA: '100',
   DATE_FORMULA: '101',
@@ -150,6 +156,7 @@ export const APP_TYPE = {
   INVOICE: 50,
   REFUND: 51,
   VECTOR: 52,
+  RECORD_FOLLOWER: 54,
   SYSTEM: 100,
   VARIABLE: 101,
   PROCESS: 102,

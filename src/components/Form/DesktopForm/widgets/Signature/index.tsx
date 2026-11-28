@@ -18,6 +18,7 @@ import { requireBase64FileToken } from 'src/utils/commonRequestBoundary';
 import { compatibleMDJS } from 'src/utils/project';
 import { ensurePngSignatureUrl, stripFileUrlSignature } from 'src/utils/signature';
 import { useWidgetEvent } from '../../../core/useFormEventManager';
+import { persistSignatureUrl, runWithSavingLock } from './saveGuard';
 import 'rc-trigger/assets/index.css';
 
 const ClickAwayable = ClickAway;
@@ -170,6 +171,7 @@ const Signature = props => {
   } = props;
 
   const [isEdit, setIsEdit] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [popupVisible, setPopupVisible] = useState(false);
   const [lastInfo, setLastInfo] = useState('');
   const [popupDirection, setPopupDirection] = useState('bottom');
@@ -178,6 +180,7 @@ const Signature = props => {
   const $ref = useRef(null);
   const signatureRef = useRef<HTMLCanvasElement | null>(null);
   const signaturePadRef = useRef<SignaturePad | null>(null);
+  const savingRef = useRef(false);
   const valueRef = useRef(value);
 
   useEffect(() => {
@@ -290,70 +293,72 @@ const Signature = props => {
     });
   }, []);
 
-  const saveSignature = event => {
+  const saveSignature = async event => {
     if (event) {
       event.stopPropagation();
     }
 
     if (lastInfo) {
-      setPopupVisible(false);
-      /* 【「使用上次签名」是坏 URL 的繁殖路径】lastInfo.url 来自 accountSettingAjax.getSign()，
-         即该账号上一次签名。如果那次是在安卓 App 上签的（后缀 .JPEG，字节却是 PNG），
-         原样透传就会把它复制进每一条新记录 —— 一个坏签名无限繁殖。
-         这里把它归一成 .png 再写字段：字节本来就是 PNG，只换名字重传，不转码。 */
-      ensurePngSignatureUrl(lastInfo.url, { projectId, appId, worksheetId }).then(onChange);
+      await runWithSavingLock(savingRef, setSaving, async () => {
+        try {
+          /* 【「使用上次签名」是坏 URL 的繁殖路径】lastInfo.url 来自 accountSettingAjax.getSign()，
+             即该账号上一次签名。如果那次是在安卓 App 上签的（后缀 .JPEG，字节却是 PNG），
+             原样透传就会把它复制进每一条新记录 —— 一个坏签名无限繁殖。
+             这里把它归一成 .png 再写字段：字节本来就是 PNG，只换名字重传，不转码。 */
+          const normalizedUrl = await ensurePngSignatureUrl(lastInfo.url, { projectId, appId, worksheetId });
+          setPopupVisible(false);
+          onChange(normalizedUrl);
+        } catch (error) {
+          console.error(error);
+          alert(_l('保存失败!'), 2);
+        }
+      });
       return;
     }
 
-    const data = signaturePadRef.current.toDataURL('image/png');
+    if (!signaturePadRef.current) return;
 
-    getToken([{ bucket: 4, ext: '.png' }], 10, {
-      projectId,
-      appId,
-      worksheetId,
-    })
-      .then(res => {
+    await runWithSavingLock(savingRef, setSaving, async () => {
+      try {
+        const data = signaturePadRef.current!.toDataURL('image/png');
+        const res = await getToken([{ bucket: 4, ext: '.png' }], 10, {
+          projectId,
+          appId,
+          worksheetId,
+        });
+
         if (!Array.isArray(res)) {
           alert(res.error);
-        } else {
-          const token = requireBase64FileToken(res);
-          const url = `${md.global.FileStoreConfig.uploadHost}/putb64/-1/key/${btoa(token.key)}`;
-          axios
-            .post(url, data.split(',')[1], {
-              headers: {
-                'Content-Type': 'application/octet-stream',
-                Authorization: `UpToken ${token.uptoken}`,
-              },
-            })
-            .then(() => {
-              setPopupVisible(false);
-
-              /* getToken 回包的 url 带读时签名（?e=…&token=…），而库里存的是裸 URL ——
-               带签名存下去，签名一过期图就打不开。editSign 那一路尤其要剥：
-               它存的就是下次「使用上次签名」读到的东西。 */
-              const signUrl = stripFileUrlSignature(token.url || '');
-
-              if (window.isPublicWorksheet || _.get(window, 'shareState.isPublicWorkflowRecord')) {
-                onChange(signUrl);
-              } else {
-                if (!get(window, 'md.global.Account.accountId')) return;
-                accountSettingAjax.editSign({ url: signUrl }).then(result => {
-                  if (result) {
-                    onChange(signUrl);
-                  }
-                });
-              }
-            })
-            .catch(error => {
-              console.log(error);
-              alert(_l('保存失败!'), 2);
-            });
+          return;
         }
-      })
-      .catch((error: unknown) => {
+
+        const token = requireBase64FileToken(res);
+        const url = `${md.global.FileStoreConfig.uploadHost}/putb64/-1/key/${btoa(token.key)}`;
+        await axios.post(url, data.split(',')[1], {
+          headers: {
+            'Content-Type': 'application/octet-stream',
+            Authorization: `UpToken ${token.uptoken}`,
+          },
+        });
+
+        /* getToken 回包的 url 带读时签名（?e=…&token=…），而库里存的是裸 URL ——
+         带签名存下去，签名一过期图就打不开。editSign 那一路尤其要剥：
+         它存的就是下次「使用上次签名」读到的东西。 */
+        const signUrl = stripFileUrlSignature(token.url || '');
+
+        await persistSignatureUrl({
+          signUrl,
+          isPublic: Boolean(window.isPublicWorksheet || _.get(window, 'shareState.isPublicWorkflowRecord')),
+          hasAccount: Boolean(get(window, 'md.global.Account.accountId')),
+          editSign: args => accountSettingAjax.editSign(args),
+          onChange,
+          onSuccess: () => setPopupVisible(false),
+        });
+      } catch (error) {
         console.error(error);
         alert(_l('保存失败!'), 2);
-      });
+      }
+    });
   };
 
   const useLastSignature = () => {
@@ -454,7 +459,7 @@ const Signature = props => {
             {_l('清除')}
           </div>
         )}
-        <Button disabled={!isEdit} onClick={saveSignature} size="small">
+        <Button disabled={!isEdit} loading={saving} onClick={saveSignature} size="small">
           {_l('确认')}
         </Button>
       </Footer>

@@ -75,6 +75,23 @@ const PrintTemplateList = styled.div`
   }
 `;
 
+export function getManagedPrintTemplates(
+  tempList: Array<{ id?: string | undefined; name?: string | undefined }>,
+  printCount?: RowPrintCount,
+): ManagedPrintTemplate[] {
+  const templates = printCount?.templates || [];
+  return tempList.reduce<ManagedPrintTemplate[]>((acc, template) => {
+    const countItem = templates.find(item => item.printId === template.id);
+    if (countItem?.printLimitEnabled) {
+      acc.push({
+        ...countItem,
+        name: template.name || _l('未命名'),
+      });
+    }
+    return acc;
+  }, []);
+}
+
 export async function handleSystemPrintRecord({
   worksheetId,
   viewId,
@@ -535,12 +552,7 @@ export default class PrintList extends Component<any, any> {
       );
     } else {
       const { tempList, printCount } = printData;
-      const managedTemplates: ManagedPrintTemplate[] = (printCount?.templates || [])
-        .filter(template => template.printLimitEnabled)
-        .map(template => ({
-          ...template,
-          name: tempList.find(item => item.id === template.printId)?.name || _l('未命名'),
-        }));
+      const managedTemplates: ManagedPrintTemplate[] = getManagedPrintTemplates(tempList, printCount);
 
       return (
         <Fragment>

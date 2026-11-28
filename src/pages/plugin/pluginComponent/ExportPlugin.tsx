@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useSetState } from 'react-use';
 import { DatePicker } from 'antd';
 import localeEn from 'antd/es/date-picker/locale/en_US';
@@ -81,11 +81,13 @@ function ExportPlugin(props) {
   const [isPwdError, setIsPwdError] = useState(false);
   const [pwdEditing, setPwdEditing] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const exportPending = useRef(false);
   const locale = locales[md.global.Account.lang] || localeEn;
 
   const pluginApi = pluginApiConfig[pluginType];
 
-  const onExport = () => {
+  const onExport = async () => {
+    if (exportPending.current) return;
     if (checkSecretKey) {
       if (!/^[0-9A-Za-z]{8,20}$/.test(data.password)) {
         alert(_l('密码不符合规范'), 3);
@@ -98,18 +100,25 @@ function ExportPlugin(props) {
       }
     }
 
+    exportPending.current = true;
     setExporting(true);
-    pluginApi
-      .export({ id: pluginId, releaseId, source, profile: checkSecretKey ? data : undefined }, API_EXTENDS)
-      .then(res => {
-        if (res) {
-          setExporting(false);
-          alert(_l('插件导出成功'));
-          onClose();
-          onExportSuccess && onExportSuccess();
-        }
-      })
-      .catch(() => setExporting(false));
+    let exported;
+    try {
+      exported = await pluginApi.export(
+        { id: pluginId, releaseId, source, profile: checkSecretKey ? data : undefined },
+        API_EXTENDS,
+      );
+    } catch {
+      return;
+    } finally {
+      exportPending.current = false;
+      setExporting(false);
+    }
+    if (exported) {
+      alert(_l('插件导出成功'));
+      onClose();
+      onExportSuccess?.();
+    }
   };
 
   return (

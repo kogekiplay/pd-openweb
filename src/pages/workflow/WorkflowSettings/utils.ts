@@ -98,6 +98,8 @@ export const getIcons = (type, appType?, actionId?) => {
         icon = 'icon-Invoice';
       } else if (appType === APP_TYPE.REFUND) {
         icon = 'icon-refund';
+      } else if (actionId === ACTION_ID.UPDATE_RECORD_FOLLOWERS) {
+        icon = 'icon-people_alt_6';
       } else if (actionId === ACTION_ID.REFRESH_SINGLE_DATA) {
         icon = 'icon-architecture';
       }
@@ -206,6 +208,9 @@ export const getIcons = (type, appType?, actionId?) => {
       break;
     case NODE_TYPE.VECTOR:
       icon = 'icon-a-knowledge_search';
+      break;
+    case NODE_TYPE.GOTO:
+      icon = 'icon-goto';
       break;
     case NODE_TYPE.SYSTEM:
       if (appType === APP_TYPE.PROCESS) {

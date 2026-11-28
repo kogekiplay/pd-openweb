@@ -14,6 +14,7 @@ import SelectOtherWorksheetDialog from 'src/pages/worksheet/components/SelectWor
 import { pathCompletion } from 'src/utils/common';
 import { getSummaryInfo } from 'src/utils/record';
 import { ACTION_ID, APP_TYPE, DATE_SHOW_TYPES } from '../../enum';
+import AppSelectTitle from '../components/AppSelectTitle';
 import { checkConditionsIsNull, getControlTypeName, getIcons, handleGlobalVariableName } from '../../utils';
 import {
   CustomTextarea,
@@ -866,24 +867,13 @@ export default class Formula extends Component<any, any> {
           })}
           data={[list, otherWorksheet]}
           value={data.appId}
-          renderTitle={
-            !data.appId
-              ? () => <span className="textPlaceholder">{_l('请选择')}</span>
-              : data.appId && !selectAppItem
-                ? () => (
-                    <span className="errorColor">
-                      {isAggregationSheet ? _l('聚合表无效或已删除') : _l('工作表无效或已删除')}
-                    </span>
-                  )
-                : () => (
-                    <Fragment>
-                      <span>{selectAppItem.name}</span>
-                      {selectAppItem.otherApkName && (
-                        <span className="textSecondary">（{selectAppItem.otherApkName}）</span>
-                      )}
-                    </Fragment>
-                  )
-          }
+          renderTitle={() => (
+            <AppSelectTitle
+              data={data}
+              selectAppItem={selectAppItem}
+              invalidText={isAggregationSheet ? _l('聚合表无效或已删除') : _l('工作表无效或已删除')}
+            />
+          )}
           border
           openSearch
           onChange={(appId: string) => {

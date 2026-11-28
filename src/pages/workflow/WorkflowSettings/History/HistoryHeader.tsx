@@ -22,6 +22,7 @@ export default class HistoryHeader extends Component<any, any> {
     isPlugin: bool,
     processId: string,
     isSerial: bool,
+    isPartitionSerial: bool,
     onFilter: func,
     onRefresh: func,
     batchIds: array,
@@ -30,6 +31,7 @@ export default class HistoryHeader extends Component<any, any> {
     isPlugin: false,
     processId: '',
     isSerial: false,
+    isPartitionSerial: false,
     onFilter: () => {},
     onRefresh: () => {},
     batchIds: [],
@@ -74,7 +76,7 @@ export default class HistoryHeader extends Component<any, any> {
   };
 
   override render() {
-    const { onRefresh, isSerial, processId, batchIds, archivedItem, expireType } = this.props;
+    const { onRefresh, isSerial, isPartitionSerial, processId, batchIds, archivedItem, expireType } = this.props;
     const { status, isRefresh, showDialog } = this.state;
     const lang = getCookie('i18n_langtag') || window.getDefaultLangKey();
     const datePickerLocale = { en: en_US, ja: ja_JP, 'zh-Hans': zh_CN, 'zh-Hant': zh_TW }[lang] || en_US;
@@ -204,7 +206,11 @@ export default class HistoryHeader extends Component<any, any> {
         </Tooltip>
 
         {showDialog && (
-          <SerialProcessDialog processId={processId} onClose={() => this.setState({ showDialog: false })} />
+          <SerialProcessDialog
+            processId={processId}
+            isPartitionSerial={isPartitionSerial}
+            onClose={() => this.setState({ showDialog: false })}
+          />
         )}
       </div>
     );

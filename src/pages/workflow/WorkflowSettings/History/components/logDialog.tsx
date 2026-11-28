@@ -11,6 +11,22 @@ import { formatNumberThousand } from 'src/utils/control';
 import copy from 'src/utils/copyToClipboard';
 import { ACTION_ID, AGENT_TOOLS, APP_TYPE } from '../../enum';
 import { getToolName } from '../../utils';
+import { decorateFailedAgentHistory, isAgentLogItemFailed, normalizeAgentErrorMessage } from './agentHistoryErrors';
+
+const FailureTag = styled.span`
+  flex-shrink: 0;
+  margin-left: var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  font-size: var(--font-xs);
+`;
+
+function FailureStatus({ item }: { item: { role?: string; failed?: boolean; toolCall?: { failed?: boolean } } }) {
+  if (!isAgentLogItemFailed(item)) return null;
+  return <FailureTag>{item.role === 'agent' ? _l('本轮未完成') : _l('失败')}</FailureTag>;
+}
 
 const DialogWrapper = styled(Dialog)`
   .mui-dialog-header {
@@ -291,70 +307,103 @@ const LogDialog = props => {
   };
 
   useEffect(() => {
-    flowNode
-      .getAgentNodeDetailHistory({ processId, nodeId, instanceId }, { silent: true })
-      .then(({ getModel, history, maxMessages, model, ocr, prompt, tools, totalTokens, price }) => {
-        const memoryData = maxMessages?.length
-          ? [
-              {
-                utime: maxMessages[0].ctime,
-                role: 'memory',
-                toolCall: {
-                  responseData: JSON.stringify(
-                    maxMessages.map(o => {
-                      return {
-                        role: o.role,
-                        content: o.text,
-                      };
-                    }),
-                  ),
+    let active = true;
+    setList(null);
+    setIsError(false);
+    const request = flowNode.getAgentNodeDetailHistory({ processId, nodeId, instanceId }, { silent: true });
+    request
+      .then(
+        ({ getModel, history, maxMessages, model, ocr, prompt, tools, totalTokens, price, failed, errorMessage }) => {
+          if (!active) return;
+          const decoratedHistory = decorateFailedAgentHistory<ApiPayload>(
+            Array.isArray(history) ? history : [],
+            errorMessage,
+          );
+          const hasFailedItem = decoratedHistory.some(isAgentLogItemFailed);
+          const memoryData = maxMessages?.length
+            ? [
+                {
+                  utime: maxMessages[0].ctime,
+                  role: 'memory',
+                  toolCall: {
+                    responseData: JSON.stringify(
+                      maxMessages.map(o => {
+                        return {
+                          role: o.role,
+                          content: o.text,
+                        };
+                      }),
+                    ),
+                  },
                 },
+              ]
+            : [];
+          const agentData = [
+            {
+              role: 'agent',
+              failed: failed === true,
+              errorMessage: failed === true && !hasFailedItem ? normalizeAgentErrorMessage(errorMessage) : '',
+              toolCall: {
+                prompt,
+                tools: (tools || []).map(o => ({
+                  ...o,
+                  inputSchema:
+                    typeof o.inputSchema === 'string'
+                      ? convertObjectData(o.inputSchema) || o.inputSchema
+                      : o.inputSchema,
+                })),
               },
-            ]
-          : [];
-        const agentData = [
-          {
-            role: 'agent',
-            toolCall: {
-              prompt,
-              tools: (tools || []).map(o => ({ ...o, inputSchema: JSON.parse(o.inputSchema) })),
             },
-          },
-        ];
-        const modelData = getModel ? [{ ...getModel, role: 'model' }] : [];
-        const ocrData = ocr ? [{ ...ocr, role: 'ocr' }] : [];
-        const historyData = history
-          .map((o, index: number) => {
-            const nextItem = history[index + 1] || {};
+          ];
+          const modelData = getModel ? [{ ...getModel, role: 'model' }] : [];
+          const ocrData = ocr ? [{ ...ocr, role: 'ocr' }] : [];
+          const merged = new Set<number>();
+          const historyData = decoratedHistory.flatMap((o, index: number) => {
+            if (merged.has(index) || o.isDelete) return [];
+            const nextItem = decoratedHistory[index + 1];
 
-            if (o.isUser && nextItem.isUser && nextItem.role === 'assistant') {
-              nextItem.isDelete = true;
-
-              return {
-                ...o,
-                utime: nextItem.ctime,
-                toolCall: {
-                  responseData: _.slice(history, index)
-                    .filter(o => o.isUser && o.role === 'assistant')
-                    .map(o => o.text)
-                    .join(''),
+            if (
+              o.isUser &&
+              nextItem?.isUser &&
+              nextItem.role === 'assistant' &&
+              !isAgentLogItemFailed(o) &&
+              !isAgentLogItemFailed(nextItem)
+            ) {
+              merged.add(index + 1);
+              return [
+                {
+                  ...o,
+                  utime: nextItem.ctime,
+                  toolCall: {
+                    responseData: decoratedHistory
+                      .slice(index + 1)
+                      .filter(item => item.isUser && item.role === 'assistant' && !isAgentLogItemFailed(item))
+                      .map(o => o.text)
+                      .join(''),
+                  },
                 },
-              };
+              ];
             }
 
-            return o;
-          })
-          .filter(o => !o.isDelete);
+            return [o];
+          });
 
-        setFolds(memoryData.length ? [0] : []);
-        setList(memoryData.concat(agentData, modelData, ocrData, historyData));
-        setModel(model);
-        setSupport({ totalTokens, price });
-      })
+          setFolds(memoryData.length ? [0] : []);
+          setList(memoryData.concat(agentData, modelData, ocrData, historyData));
+          setModel(model);
+          setSupport({ totalTokens, price });
+        },
+      )
       .catch(() => {
-        setList(false);
-        setIsError(true);
+        if (active) {
+          setList(false);
+          setIsError(true);
+        }
       });
+    return () => {
+      active = false;
+      request.abort();
+    };
   }, [instanceId, nodeId, processId]);
 
   return (
@@ -383,6 +432,7 @@ const LogDialog = props => {
                       }}
                     >
                       <ListIcon item={item} />
+                      <FailureStatus item={item} />
                       {!_.includes(['memory', 'agent'], item.role) && (
                         <div className="mLeft5 textSecondary Font12">{diffTime(item, list, index)}</div>
                       )}
@@ -425,6 +475,7 @@ const LogDialog = props => {
                         />
                       </div>
                       <ListIcon item={item} />
+                      <FailureStatus item={item} />
                       {!_.includes(['memory', 'agent'], item.role) && (
                         <div className="mLeft5 textSecondary Font12">{diffTime(item, list, index, true)}</div>
                       )}
@@ -432,7 +483,7 @@ const LogDialog = props => {
                     {!_.includes(folds, index) && (
                       <Fragment>
                         {item.role === 'agent' && (
-                          <div className="contentMessage success">
+                          <div className={cx('contentMessage', isAgentLogItemFailed(item) ? 'error' : 'success')}>
                             <div className="flexRow Font13 textSecondary bold">
                               <div className="flex">{_l('总 TOKEN 数')}</div>
                               {window.platformENV.isPlatform && <div className="flex">{_l('费用')}</div>}
@@ -448,7 +499,7 @@ const LogDialog = props => {
                           </div>
                         )}
 
-                        {item.text && (
+                        {item.text && !isAgentLogItemFailed(item) && (
                           <div className="contentMessage">
                             <div className="flexRow alignItemsCenter">
                               <i
@@ -527,7 +578,7 @@ const LogDialog = props => {
                               </div>
                             )}
 
-                            {item.toolCall.responseData && (
+                            {item.toolCall.responseData && !isAgentLogItemFailed(item) && (
                               <div className="contentMessage success">
                                 <div className="flexRow alignItemsCenter">
                                   <i className="icon-output Font16 textTertiary" />
@@ -554,6 +605,18 @@ const LogDialog = props => {
                               </div>
                             )}
                           </Fragment>
+                        )}
+                        {isAgentLogItemFailed(item) && item.errorMessage && (
+                          <div className="contentMessage error">
+                            <div className="flexRow alignItemsCenter">
+                              <div className="bold flex">{_l('错误信息')}</div>
+                              <i
+                                className="icon-copy Font16 textTertiary hoverColorPrimary pointer"
+                                onClick={() => copyText(item.errorMessage)}
+                              />
+                            </div>
+                            <div className="textError breakAll mTop6">{item.errorMessage}</div>
+                          </div>
                         )}
                       </Fragment>
                     )}

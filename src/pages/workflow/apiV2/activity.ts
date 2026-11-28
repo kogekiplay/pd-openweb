@@ -4,6 +4,12 @@ import type { ApiArgs, ApiOptions } from './apiTypes';
  * activity
 */
 const activity = {
+  getPartitionList: function(args: ApiArgs = {}, options: ApiOptions = {}) {
+    return mdyAPI(controllerName, 'activitygetPartitionList', args, {
+      ...options,
+      ajaxOptions: { ...base.ajaxOptions, url: base.server(options) + '/activity/getPartitionList', type: 'GET' },
+    });
+  },
   /**
    * null
    * @param {Object} options 配置参数

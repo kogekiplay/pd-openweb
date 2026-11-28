@@ -485,9 +485,11 @@ export default class Header extends Component<any, any> {
                         </MenuItem>
                       ))}
 
-                      {isOpenPermit(permitList.recordPrintSwitch, sheetSwitchPermit, viewId) && (
-                        <PrintList {...this.props} onClose={() => this.setState({ moreOperationVisible: false })} />
-                      )}
+                      <PrintList
+                        {...this.props}
+                        systemPrintEnabled={isOpenPermit(permitList.recordPrintSwitch, sheetSwitchPermit, viewId)}
+                        onClose={() => this.setState({ moreOperationVisible: false })}
+                      />
 
                       <MenuItem
                         onClick={() =>

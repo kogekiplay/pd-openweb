@@ -28,6 +28,7 @@ import { FORM_ERROR_TYPE, FORM_ERROR_TYPE_TEXT } from '../config';
 import type { FormError, MasterData } from '../types';
 import filterFn from './filterFn';
 import type { FilterEvaluation } from './filterTypes';
+import { isAlwaysAvailableDynamicControl, isAlwaysAvailableRuleControl } from './ruleVisibility';
 import {
   checkChildTableIsEmpty,
   compareWithTime,
@@ -1397,8 +1398,8 @@ const getItemGroupFilters = (
     return _.some(ids, id => {
       const da = _.find(data, d => d.controlId === id);
       return (
-        (recordId && id === 'rowid') ||
-        _.includes(['currenttime', 'user-self'], id) ||
+        isAlwaysAvailableRuleControl(id, recordId) ||
+        isAlwaysAvailableDynamicControl(id) ||
         // 原来写的是按位 &（visible 当时是 any，TS 拦不住）。两个布尔做按位与，
         // 真值结果和 && 完全一致，所以这是等价修正，不是行为变更。
         (da && controlState(da, from).visible && !da.hidden)

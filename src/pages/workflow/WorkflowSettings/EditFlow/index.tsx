@@ -314,9 +314,8 @@ class EditFlow extends Component<any, any> {
     let pluginInputNode;
     let pluginOutputNode;
     let pluginInputNodeProps;
-    const nodeList = getSameLevelIds(data, firstId, excludeFirstId).map((id, index) => {
+    const nodeList = getSameLevelIds(data, firstId, excludeFirstId).map(id => {
       const props = {
-        key: id,
         companyId: flowInfo.companyId,
         processId,
         data,
@@ -358,6 +357,15 @@ class EditFlow extends Component<any, any> {
       if (!data[id]) return null;
 
       const NodeComponent = nodeModules[data[id].typeId];
+      if (!NodeComponent) {
+        return (
+          <section key={id} className="workflowBox" data-id={id}>
+            <div className="workflowItem workflowItemDisabled">
+              <div className="workflowName textSecondary">{data[id].name || _l('未知节点')}</div>
+            </div>
+          </section>
+        );
+      }
 
       // 工作流插件输入节点
       if (isPlugin && data[id].typeId === NODE_TYPE.FIRST) {
@@ -374,7 +382,7 @@ class EditFlow extends Component<any, any> {
         return null;
       }
 
-      return <NodeComponent key={index} {...props} />;
+      return <NodeComponent key={id} {...props} />;
     });
 
     // 插件

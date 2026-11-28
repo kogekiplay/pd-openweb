@@ -4,6 +4,12 @@ import type { ApiArgs, ApiOptions } from './apiTypes';
  * flowNode
 */
 const flowNode = {
+  recommendAgentModel: function(args: ApiArgs = {}, options: ApiOptions = {}) {
+    return mdyAPI(controllerName, 'flowNoderecommendAgentModel', args, {
+      ...options,
+      ajaxOptions: { ...base.ajaxOptions, url: base.server(options) + '/flowNode/recommendAgentModel', type: 'POST' },
+    });
+  },
   /**
    * null
    * @param {Object} options 配置参数

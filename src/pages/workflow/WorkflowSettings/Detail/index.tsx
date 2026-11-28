@@ -48,7 +48,14 @@ class Detail extends Component<any, any> {
     const { selectNodeType, relationId, isIntegration } = this.props;
     const NodeComponent = nodeModules[selectNodeType];
 
-    if (!NodeComponent) return null;
+    if (!NodeComponent) {
+      return (
+        <div className="flexRow alignItemsCenter pAll20">
+          <span className="flex textSecondary">{_l('当前版本不支持配置此节点')}</span>
+          <button type="button" onClick={this.props.closeDetail}>{_l('关闭')}</button>
+        </div>
+      );
+    }
 
     return (
       <NodeComponent
@@ -72,9 +79,8 @@ class Detail extends Component<any, any> {
     const { selectNodeId, selectNodeType, flowInfo, instanceId } = this.props;
     const NodeComponent = nodeModules[selectNodeType];
 
-    // 分支
-    if (selectNodeType === NODE_TYPE.BRANCH_ITEM) {
-      return <NodeComponent updateNodeData={this.updateNodeData} {...this.props} />;
+    if (NodeComponent && (selectNodeType === NODE_TYPE.BRANCH_ITEM || selectNodeType === NODE_TYPE.GOTO)) {
+      return <NodeComponent key={selectNodeId} updateNodeData={this.updateNodeData} {...this.props} />;
     }
 
     return (

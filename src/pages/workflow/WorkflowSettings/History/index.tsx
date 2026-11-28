@@ -13,6 +13,7 @@ import withRouter from '../../../../router/withRouter';
 import chatbot from '../../apiV2/chatbot';
 import Detail from '../Detail';
 import { APP_TYPE } from '../enum';
+import { isSerialExecuteType, PARTITION_EXECUTE_TYPE } from '../ProcessConfig/partition';
 import HistoryDetail from './HistoryDetail';
 import HistoryHeader from './HistoryHeader';
 import HistoryList from './HistoryList';
@@ -435,7 +436,8 @@ let History = class History extends Component<any, any> {
             key={cacheKey}
             isPlugin={isPlugin}
             processId={flowInfo.id}
-            isSerial={_.includes([2, 3], flowInfo.executeType)}
+            isSerial={isSerialExecuteType(flowInfo.executeType)}
+            isPartitionSerial={flowInfo.executeType === PARTITION_EXECUTE_TYPE}
             batchIds={batchIds}
             onFilter={this.handleFilter}
             archivedItem={archivedItem}

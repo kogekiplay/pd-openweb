@@ -14,6 +14,7 @@ import { openAgentPromptGenBot } from 'src/components/Mingo/modules/AgentPromptG
 import { pathCompletion } from 'src/utils/common';
 import { VersionProductType } from 'src/utils/enum';
 import { getFeatureStatus } from 'src/utils/project';
+import flowNodeV2 from '../../../apiV2/flowNode';
 import selectPBPDialog from '../../../components/selectPBPDialog';
 import { AGENT_TOOLS, APP_TYPE, SEARCH_MODE_MAP } from '../../enum';
 import {
@@ -189,6 +190,8 @@ const EDITABLE_TOOL_TYPES = [5, 6, 7, 8, 9];
 
 export default class Agent extends Component<any, any> {
   declare mounted: boolean | undefined;
+  detailRequest: ApiResult | undefined;
+  recommendRequest: ApiResult | undefined;
 
   constructor(props) {
     super(props);
@@ -196,6 +199,7 @@ export default class Agent extends Component<any, any> {
     this.state = {
       data: {},
       saveRequest: false,
+      recommendModelLoading: false,
       tabIndex: 1,
       selectToolId: '',
       showVectorDialog: false,
@@ -210,7 +214,12 @@ export default class Agent extends Component<any, any> {
 
   override componentDidUpdate(prevProps) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.selectNodeId !== prevProps.selectNodeId) {
+      if (this.props.selectNodeId !== prevProps.selectNodeId || this.props.processId !== prevProps.processId) {
+        const request = this.recommendRequest;
+        this.recommendRequest = undefined;
+        request?.abort();
+        this.cacheResult = undefined;
+        this.setState({ data: {}, recommendModelLoading: false });
         this.getNodeDetail(this.props);
       }
 
@@ -229,6 +238,8 @@ export default class Agent extends Component<any, any> {
 
   override componentWillUnmount() {
     this.mounted = false;
+    this.detailRequest?.abort();
+    this.recommendRequest?.abort();
   }
 
   /**
@@ -237,15 +248,22 @@ export default class Agent extends Component<any, any> {
   getNodeDetail(props) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
 
-    flowNode
-      .getNodeDetail({ processId, nodeId: selectNodeId, flowNodeType: selectNodeType, instanceId })
+    this.detailRequest?.abort();
+    const request = flowNode.getNodeDetail({
+      processId,
+      nodeId: selectNodeId,
+      flowNodeType: selectNodeType,
+      instanceId,
+    });
+    this.detailRequest = request;
+    request
       .then(result => {
-        if (!this.cacheResult) {
+        if (this.mounted && this.detailRequest === request) {
           this.cacheResult = _.cloneDeep(result);
+          this.setState({ data: result });
         }
-
-        this.setState({ data: result });
-      });
+      })
+      .catch(() => {});
   }
 
   /**
@@ -256,27 +274,66 @@ export default class Agent extends Component<any, any> {
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
 
+  getAgentNodeRequest = () => {
+    const { data } = this.state;
+    return {
+      ..._.pick(data, [
+        'model',
+        'temperature',
+        'input',
+        'file',
+        'prompt',
+        'tools',
+        'maxMessages',
+        'outputs',
+        'checkUserPermission',
+        'switchDetail',
+        'switchDiscussion',
+      ]),
+      processId: this.props.processId,
+      nodeId: this.props.selectNodeId,
+      flowNodeType: this.props.selectNodeType,
+      name: (data.name || '').trim(),
+      maxTokens: data.maxTokens || null,
+      switchReplyPrompt: data.outputs?.length ? false : data.switchReplyPrompt,
+      enableImageRecognition: Boolean(data.enableImageRecognition),
+    };
+  };
+
+  recommendModel = () => {
+    if (this.recommendRequest || _.isEmpty(this.state.data) || this.props.instanceId || this.props.flowInfo?.parentId)
+      return;
+    const args = this.getAgentNodeRequest();
+    const request = flowNodeV2.recommendAgentModel(args);
+    this.recommendRequest = request;
+    this.setState({ recommendModelLoading: true });
+    request
+      .then(model => {
+        if (
+          model &&
+          this.mounted &&
+          this.recommendRequest === request &&
+          this.props.selectNodeId === args.nodeId &&
+          this.props.processId === args.processId
+        ) {
+          this.updateSource({ model });
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (this.recommendRequest === request) {
+          this.recommendRequest = undefined;
+          if (this.mounted) this.setState({ recommendModelLoading: false });
+        }
+      });
+  };
+
   /**
    * 保存
    */
   onSave = () => {
     const { data, saveRequest } = this.state;
-    const {
-      name,
-      model,
-      temperature,
-      maxTokens,
-      input,
-      file,
-      prompt,
-      maxMessages,
-      tools,
-      outputs,
-      checkUserPermission,
-      switchReplyPrompt,
-      switchDetail,
-      switchDiscussion,
-    } = data;
+    const { prompt, outputs } = data;
     let hasError = false;
 
     (outputs || []).forEach(item => {
@@ -299,31 +356,11 @@ export default class Agent extends Component<any, any> {
       return;
     }
 
-    flowNode
-      .saveNode({
-        processId: this.props.processId,
-        nodeId: this.props.selectNodeId,
-        flowNodeType: this.props.selectNodeType,
-        name: name.trim(),
-        model,
-        temperature,
-        maxTokens: maxTokens || null,
-        input,
-        file,
-        prompt,
-        tools,
-        maxMessages,
-        outputs,
-        checkUserPermission,
-        switchReplyPrompt: data.outputs.length ? false : switchReplyPrompt,
-        switchDetail,
-        switchDiscussion,
-      })
-      .then(result => {
-        location.href.includes('worksheet/formSet/edit') && this.publish();
-        this.props.updateNodeData(result);
-        this.props.closeDetail();
-      });
+    flowNode.saveNode(this.getAgentNodeRequest()).then(result => {
+      location.href.includes('worksheet/formSet/edit') && this.publish();
+      this.props.updateNodeData(result);
+      this.props.closeDetail();
+    });
 
     this.setState({ saveRequest: true });
   };
@@ -464,19 +501,34 @@ export default class Agent extends Component<any, any> {
 
   // 渲染模型
   renderModel() {
-    const { data } = this.state;
+    const { data, recommendModelLoading } = this.state;
 
     return (
       <Fragment>
         <div className="Font13 bold">{_l('模型')}</div>
-        {window.platformENV.isPlatform ? (
-          <div className="Font13 textSecondary mTop5">
-            {_l('选择用于 AI Agent 的大语言模型。Token 消耗将从组织信用点扣除')}
-            <Support type={3} text={_l('了解模型价格')} href={pathCompletion('/billingrules')} />
+        <div className="Font13 textSecondary mTop5 flexRow alignItemsCenter">
+          <div className="flex">
+            {window.platformENV.isPlatform ? (
+              <Fragment>
+                {_l('选择用于 AI Agent 的大语言模型。Token 消耗将从组织信用点扣除')}
+                <Support type={3} text={_l('了解模型价格')} href={pathCompletion('/billingrules')} />
+              </Fragment>
+            ) : (
+              _l('选择用于 AI Agent 的大语言模型。')
+            )}
           </div>
-        ) : (
-          <div className="Font13 textSecondary mTop5">{_l('选择用于 AI Agent 的大语言模型。')}</div>
-        )}
+          {!this.props.instanceId && !this.props.flowInfo?.parentId && (
+            <button
+              type="button"
+              className="colorPrimary hoverColorPrimaryDark"
+              disabled={recommendModelLoading}
+              onClick={this.recommendModel}
+            >
+              {recommendModelLoading && <i className="Font13 icon-loading_button mRight5" />}
+              {_l('AI 推荐')}
+            </button>
+          )}
+        </div>
         <SelectAIModel
           projectId={this.props?.companyId}
           appId={this.props.flowInfo?.relationId || this.props?.relationId}

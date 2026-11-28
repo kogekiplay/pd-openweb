@@ -5,6 +5,7 @@ import styled from 'styled-components';
 import { Icon, Input, Radio, RichText } from 'ming-ui';
 import { getIconByType } from 'src/pages/widgetConfig/util';
 import copy from 'src/utils/copyToClipboard';
+import DynamicFieldTextarea from 'src/pages/FormExtend/common/DynamicFieldTextarea';
 import { SUBMIT_AFTER_OPTIONS } from '../../enum';
 import SectionTitle from './SectionTitle';
 
@@ -178,35 +179,16 @@ function ReceiptSettings(props) {
   };
 
   const renderLink = () => {
-    const content = safeParse(afterSubmit.content);
+    const content = safeParse(afterSubmit.content) || {};
+    const value =
+      content.isControl && _.get(content, 'value.controlId') ? `$${content.value.controlId}$` : content.value || '';
 
     return (
-      <div className="valignWrapper submitLinkWrap">
-        {
-          <div className="inputCon flex">
-            {!_.isEmpty(content) && content.isControl && !!content.value ? (
-              <div className="valignWrapper selectCon">
-                <span className="tag">{content.value.controlName}</span>
-                <Icon
-                  icon="delete"
-                  className="hoverColorPrimary Hand Font16 textSecondary"
-                  onClick={() => handleUpdate({ content: JSON.stringify({ isControl: false, value: '' }) })}
-                />
-              </div>
-            ) : (
-              <Input
-                autoFocus
-                className="w100 Border0 placeholderColor textPrimary"
-                value={content.value}
-                onChange={value => {
-                  handleUpdate({ content: JSON.stringify({ isControl: false, value: value }) });
-                }}
-              />
-            )}
-          </div>
-        }
-        {renderSelectControlCode(0)}
-      </div>
+      <DynamicFieldTextarea
+        value={value}
+        controlList={controls.filter(l => l.type === 2)}
+        onChange={nextValue => handleUpdate({ content: JSON.stringify({ value: nextValue }) })}
+      />
     );
   };
 

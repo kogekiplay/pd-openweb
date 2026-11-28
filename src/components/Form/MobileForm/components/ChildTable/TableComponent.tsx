@@ -211,7 +211,7 @@ const getCurrentViewportSize = () => {
   };
 };
 
-function TableComponent(props) {
+export function TableComponent(props) {
   const {
     disabled,
     controls,

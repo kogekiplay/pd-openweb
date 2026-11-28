@@ -21,6 +21,25 @@ const boundaryCode = transformFileSync(path.join(__dirname, 'commonRequestBounda
 new Function('module', 'exports', boundaryCode)(moduleLike, moduleLike.exports);
 const boundary = moduleLike.exports as Boundary;
 
+interface SignatureSaveGuard {
+  runWithSavingLock: (
+    savingRef: { current: boolean },
+    setSaving: (saving: boolean) => void,
+    task: () => Promise<void>,
+  ) => Promise<boolean>;
+  persistSignatureUrl: (params: Record<string, unknown>) => Promise<boolean>;
+}
+const signatureGuardModule: { exports: unknown } = { exports: {} };
+const signatureGuardCode = transformFileSync(
+  path.join(ROOT, 'src/components/Form/DesktopForm/widgets/Signature/saveGuard.ts'),
+  {
+    plugins: ['@babel/plugin-transform-modules-commonjs'],
+  },
+).code;
+new Function('module', 'exports', signatureGuardCode)(signatureGuardModule, signatureGuardModule.exports);
+const signatureSaveGuard = signatureGuardModule.exports as SignatureSaveGuard;
+const signatureSavingRef = { current: false };
+
 // Run the verbatim production callback/method AST, with only external APIs replaced.
 // Selecting a closure keeps unrelated React rendering and private dependency debt out of this Node test.
 function loadClosure(file: string, name: string, dependencies: Record<string, unknown>, receiver?: unknown): Consumer {
@@ -110,6 +129,10 @@ const dependencies: Record<string, unknown> = {
   btoa: (text: string) => Buffer.from(text).toString('base64'),
   stripFileUrlSignature: (url: string) => url.replace(/\?.+/, ''),
   ensurePngSignatureUrl: (url: string) => Promise.resolve(url),
+  runWithSavingLock: signatureSaveGuard.runWithSavingLock,
+  persistSignatureUrl: signatureSaveGuard.persistSignatureUrl,
+  savingRef: signatureSavingRef,
+  setSaving: () => {},
   signaturePadRef: { current: { toDataURL: () => 'data:image/png;base64,png' } },
   signaturePad: { current: { isEmpty: () => false } },
   signatureDataUrlRef: { current: '' },
@@ -172,6 +195,7 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 const reset = () => {
   alerts.length = uploads.length = callbacks.length = changes.length = 0;
   tokenFailure = uploadFailure = undefined;
+  signatureSavingRef.current = false;
 };
 
 (async () => {

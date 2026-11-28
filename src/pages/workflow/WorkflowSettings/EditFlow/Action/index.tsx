@@ -1,7 +1,8 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
-import { ACTION_ID, APP_TYPE } from '../../enum';
+import { ACTION_ID, APP_TYPE, followerUpdateTypeName } from '../../enum';
+import { getFollowerValueLabel } from '../../recordFollowers';
 import { getIcons } from '../../utils';
 import { CreateNode, NodeOperate, WorksheetMessage } from '../components';
 
@@ -25,6 +26,19 @@ export default class Action extends Component<any, any> {
         !item.fields.length)
     ) {
       return <div className="pLeft8 pRight8 blue">{_l('设置此节点')}</div>;
+    }
+
+    if (item.actionId === ACTION_ID.UPDATE_RECORD_FOLLOWERS) {
+      const field = item.fields?.[0];
+      return (
+        <>
+          <div className="workflowContentInfo ellipsis workflowContentBG">
+            <span className="textSecondary">{_l('更新方式')}：</span>
+            {followerUpdateTypeName(field?.addType)}
+          </div>
+          <div className="pLeft8 pRight8 mTop4">{getFollowerValueLabel(field)}</div>
+        </>
+      );
     }
 
     // 更新记录
@@ -281,7 +295,7 @@ export default class Action extends Component<any, any> {
 
   override render() {
     const { processId, item, disabled, selectNodeId, openDetail, isSimple } = this.props;
-    const bgClassName = _.includes(
+    const bgClassName = item.actionId === ACTION_ID.UPDATE_RECORD_FOLLOWERS || _.includes(
       [APP_TYPE.INVOICE, APP_TYPE.REFUND, APP_TYPE.PROCESS, APP_TYPE.GLOBAL_VARIABLE],
       item.appType,
     )

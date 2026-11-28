@@ -7,6 +7,7 @@ import flowNode from '../../../api/flowNode';
 import SelectOtherWorksheetDialog from 'src/pages/worksheet/components/SelectWorksheet/SelectOtherWorksheetDialog';
 import { pathCompletion } from 'src/utils/common';
 import { ACTION_ID, APP_TYPE, OPERATION_TYPE, RELATION_TYPE } from '../../enum';
+import AppSelectTitle from '../components/AppSelectTitle';
 import { checkConditionsIsNull, clearFlowNodeMapParameter, getControlTypeName } from '../../utils';
 import {
   AddOptions,
@@ -482,26 +483,14 @@ export default class Search extends Component<any, any> {
         })}
         data={[appList, this.props.relationType === RELATION_TYPE.NETWORK ? [] : otherWorksheet]}
         value={data.appId}
-        renderTitle={
-          !data.appId
-            ? () => (
-                <span className="textSecondary">{isAggregationSheet ? _l('请选择聚合表') : _l('请选择工作表')}</span>
-              )
-            : data.appId && !selectAppItem
-              ? () => (
-                  <span className="errorColor">
-                    {isAggregationSheet ? _l('聚合表无效或已删除') : _l('工作表无效或已删除')}
-                  </span>
-                )
-              : () => (
-                  <Fragment>
-                    <span>{selectAppItem.name}</span>
-                    {selectAppItem.otherApkName && (
-                      <span className="textSecondary">（{selectAppItem.otherApkName}）</span>
-                    )}
-                  </Fragment>
-                )
-        }
+        renderTitle={() => (
+          <AppSelectTitle
+            data={data}
+            selectAppItem={selectAppItem}
+            invalidText={isAggregationSheet ? _l('聚合表无效或已删除') : _l('工作表无效或已删除')}
+            placeholder={isAggregationSheet ? _l('请选择聚合表') : _l('请选择工作表')}
+          />
+        )}
         border
         openSearch
         noData={isAggregationSheet ? _l('暂无聚合表，请先在应用里创建') : _l('暂无工作表，请先在应用里创建')}

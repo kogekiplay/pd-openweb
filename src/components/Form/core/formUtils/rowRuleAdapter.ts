@@ -8,6 +8,7 @@ import { checkRequired as checkRequiredValue } from './index';
 import { decodeRuleStyleSetting, updateRulesDataByRule } from './ruleDataCore';
 import type { RuleDataProps } from './ruleDataTypes';
 import { flattenArr, getAvailableFilters, getResult, isRelateMoreList, replaceStr } from './ruleUtils';
+import { isAlwaysAvailableDynamicControl, isAlwaysAvailableRuleControl } from './ruleVisibility';
 import type {
   FormConditionRule,
   FormRuleCheckResult,
@@ -46,8 +47,8 @@ const getItemGroupFilters = (
     return _.some(ids, id => {
       const control = _.find(data, item => item.controlId === id);
       return (
-        (recordId && id === 'rowid') ||
-        _.includes(['currenttime', 'user-self'], id) ||
+        isAlwaysAvailableRuleControl(id, recordId) ||
+        isAlwaysAvailableDynamicControl(id) ||
         (control && controlState(control, from).visible && !control.hidden)
       );
     });

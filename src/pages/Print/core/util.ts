@@ -4,6 +4,7 @@ import { SYSTEM_CONTROL_WITH_UAID } from 'src/pages/widgetConfig/config/widget';
 import { controlState } from 'src/utils/control';
 import { replaceControlsTranslateInfo } from 'src/utils/translate';
 import { FILTER_SYS, SYST_PRINT } from './config';
+import { mergeRelationControl } from './relationControl';
 import type { FormControl } from 'src/utils/controlTypes';
 
 export const isRelationControl = type => {
@@ -48,22 +49,24 @@ export const getControlsForPrint = ({ receiveControls, relationMaps = {}, needVi
 
       // 关联记录、子表、查询记录 数据处理
       if (isRelationControl(control.type)) {
-        const originalCheckedMap = Object.fromEntries(
-          (control.relationControls || []).map(rc => [rc.controlId, rc.checked]),
-        );
+        const originalControlMap = _.keyBy(control.relationControls || [], 'controlId');
         const relationData = relationMaps[control.controlId] || {};
         const relationControls: FormControl[] = (_.get(relationData, 'template.controls') || [])
-          .map(c => ({
-            ...c,
-            checked:
-              originalCheckedMap[c.controlId] &&
-              isSupportedPrintControl({
-                control: c,
-                needVisible,
-                showControls: control.showControls,
-                isRelationControl: true,
-              }),
-          }))
+          .map(c => {
+            const originalControl = originalControlMap[c.controlId] || {};
+
+            return {
+              ...mergeRelationControl(originalControl, c),
+              checked:
+                originalControl.checked &&
+                isSupportedPrintControl({
+                  control: c,
+                  needVisible,
+                  showControls: control.showControls,
+                  isRelationControl: true,
+                }),
+            };
+          })
           .sort((a, b) => (a.row === b.row ? a.col - b.col : a.row - b.row));
 
         extendAttr.relationControls = replaceControlsTranslateInfo(

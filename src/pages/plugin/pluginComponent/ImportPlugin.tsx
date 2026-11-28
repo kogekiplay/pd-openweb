@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Select } from 'antd';
 import _ from 'lodash';
 import moment from 'moment';
@@ -9,8 +9,7 @@ import fileApi from 'src/api/file';
 import importActiveImg from 'src/pages/Admin/app/appManagement/img/import_active.png';
 import importDisabledImg from 'src/pages/Admin/app/appManagement/img/import_disabled.png';
 import { formatFileSize } from 'src/utils/common';
-import { fileCheckErrorMsg } from '../config';
-import { API_EXTENDS, pluginApiConfig } from '../config';
+import { API_EXTENDS, fileCheckErrorMsg, PLUGIN_TYPE, pluginApiConfig } from '../config';
 
 const IMPORT_PLUGIN_HELP_LINK =
   'https://help.mingdao.com/extensions/developer/view/#10-%E6%8F%92%E4%BB%B6%E7%9A%84%E5%AF%BC%E5%87%BA%E5%AF%BC%E5%85%A5';
@@ -149,23 +148,35 @@ function ExistPluginDialog(props) {
 
 function ImportPlugin(props) {
   const { onClose, projectId, pluginId, onImportCreateSuccess, pluginType } = props;
-  const [file, setFile] = useState({});
+  const [file, setFile] = useState<{ key?: string; name?: string; size?: number }>({});
   const [uploading, setUploading] = useState(false);
   const [fileChecking, setFileChecking] = useState(false);
   const [errorTip, setErrorTip] = useState('');
   const [isEncrypt, setIsEncrypt] = useState(false);
   const [password, setPassword] = useState('');
-  const [pluginInfo, setPluginInfo] = useState({});
+  const [pluginInfo, setPluginInfo] = useState<{
+    name?: string;
+    iconUrl?: string;
+    iconColor?: string;
+    versionCode?: string;
+    author?: string;
+    releaseTime?: string;
+    description?: string;
+    type?: number;
+  }>({});
   const [importing, setImporting] = useState(false);
+  const importPending = useRef(false);
   const [existVisible, setExistVisible] = useState(false);
 
   const pluginApi = pluginApiConfig[pluginType];
+  const isWorkflowPlugin = pluginType === PLUGIN_TYPE.WORKFLOW;
 
   const onCheckFile = async (url: string, alertError?: boolean | undefined) => {
     setFileChecking(true);
     let checkSuccess = false;
-    await fileApi
-      .check({ projectId, source: 1, url, pluginId, password: isEncrypt ? password : undefined })
+    const args = { projectId, source: 1, url, pluginId, password: isEncrypt ? password : undefined };
+    const request = isWorkflowPlugin ? pluginApiConfig.workflow.check(args, API_EXTENDS) : fileApi.check(args);
+    await request
       .then(res => {
         setFileChecking(false);
         switch (res.resultCode) {
@@ -194,26 +205,28 @@ function ImportPlugin(props) {
     return checkSuccess;
   };
 
-  const onImport = async (needCheck, pluginId) => {
+  const onImport = async (needCheck, targetId) => {
+    if (importPending.current || !file.key) return;
+    importPending.current = true;
     setImporting(true);
-    const url = md.global.FileStoreConfig.documentHost + '/' + file.key;
-    const checkSuccess = !needCheck || !!(await onCheckFile(url, true));
-
-    if (checkSuccess) {
-      pluginApi
-        .import({ projectId, url, pluginId }, API_EXTENDS)
-        .then(res => {
-          setImporting(false);
-          if (res === 1) {
-            alert(_l('导入插件成功'));
-            onImportCreateSuccess && onImportCreateSuccess();
-            onClose();
-          } else {
-            alert(_l('导入插件失败'), 2);
-          }
-        })
-        .catch(() => setImporting(false));
-    } else {
+    try {
+      const url = md.global.FileStoreConfig.documentHost + '/' + file.key;
+      if (needCheck && !(await onCheckFile(url, true))) return;
+      const result = await pluginApi.import(
+        { projectId, url, pluginId: targetId, ...(isWorkflowPlugin && isEncrypt ? { password } : {}) },
+        API_EXTENDS,
+      );
+      if (result !== 1) {
+        alert(_l('导入插件失败'), 2);
+        return;
+      }
+      alert(_l('导入插件成功'));
+      onImportCreateSuccess?.();
+      onClose();
+    } catch {
+      // Request failures are reported by the API layer.
+    } finally {
+      importPending.current = false;
       setImporting(false);
     }
   };
@@ -271,7 +284,7 @@ function ImportPlugin(props) {
           </PluginInfoItem>
           <PluginInfoItem className="flex">
             <div className="labelText">{_l('插件类型')}</div>
-            <div className="bold">{type === 1 ? _l('视图') : ''}</div>
+            <div className="bold">{type === 1 ? _l('视图') : type === 2 ? _l('工作流节点') : ''}</div>
           </PluginInfoItem>
         </div>
         <div className="flexRow">
@@ -313,7 +326,7 @@ function ImportPlugin(props) {
       width={580}
       title={_l('导入插件')}
       showFooter={!_.isEmpty(pluginInfo)}
-      okDisabled={isEncrypt && !password}
+      okDisabled={importing || (isEncrypt && !password.trim())}
       okText={
         <div className="flexRow alignItemsCenter">
           {importing && (
@@ -338,7 +351,7 @@ function ImportPlugin(props) {
             {file.name ? (
               <React.Fragment>
                 <div className="Font17">{file.name}</div>
-                <div className="textSecondary mTop6">{_l('大小：') + formatFileSize(file.size)}</div>
+                <div className="textSecondary mTop6">{_l('大小：') + formatFileSize(file.size ?? 0)}</div>
                 {errorTip && (
                   <div className="mTop15 error Font14">
                     <span className="icon-cancel Font15 mRight6"></span>

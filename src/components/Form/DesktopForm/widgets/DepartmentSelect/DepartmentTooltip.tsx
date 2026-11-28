@@ -1,82 +1,69 @@
-import { useCallback, useEffect, useState } from 'react';
+import { forwardRef, useState } from 'react';
 import _ from 'lodash';
 import { Tooltip } from 'ming-ui/antd-components';
 import departmentAjax from 'src/api/department';
-import { getCurrentProject } from 'src/utils/project';
 
-const LOADING_TEXT = _l('加载中...');
+const DepartmentTooltip = forwardRef(function DepartmentTooltip(props: any, ref) {
+  const { item = {}, projectId, advancedSetting = {}, dragging, disabled, children, ...triggerProps } = props;
+  const { allpath } = advancedSetting;
+  const [departmentName, setDepartmentName] = useState('');
+  const [loading, setLoading] = useState(false);
 
-const DepartmentTooltip = ({ item = {}, projectId, advancedSetting = {}, dragging, children }: { projectId?: string; [key: string]: any }) => {
-  const [departmentName, setDepartmentName] = useState(LOADING_TEXT);
-  const [visible, setVisible] = useState(false);
+  const handleOpenChange = (open: boolean) => {
+    triggerProps.onOpenChange?.(open);
+    if (!open || allpath === '1' || item.departmentPath || departmentName || loading) return;
+    if (!projectId || !item.departmentId || item.departmentId.includes('org')) return;
 
-  useEffect(() => {
-    setVisible(false);
-    setDepartmentName(LOADING_TEXT);
-  }, [item, dragging]);
-
-  const getDepartmentName = useCallback(
-    (item, dragging) => {
-      if (dragging) {
-        setDepartmentName('');
-        return;
-      }
-
-      if (departmentName !== LOADING_TEXT) {
-        setVisible(true);
-        return;
-      }
-
-      if (item.isDelete) {
-        setDepartmentName(_l('%0部门已被删除', item.deleteCount > 1 ? `${item.deleteCount}个` : ''));
-        setVisible(true);
-        return;
-      }
-
-      if (item.disabled) {
-        setDepartmentName(_l('部门已停用'));
-        setVisible(true);
-        return;
-      }
-
-      if (_.get(window, 'shareState.shareId') || !projectId) {
-        setDepartmentName('');
-        setVisible(false);
-        return;
-      }
-
-      const { allpath } = advancedSetting;
-
-      if (allpath === '1' || _.isEmpty(getCurrentProject(projectId))) {
-        setDepartmentName(item.departmentName);
-        setVisible(true);
-        return;
-      }
-
-      departmentAjax.getDepartmentFullNameByIds({ projectId, departmentIds: [item.departmentId] }).then(res => {
-        setDepartmentName(_.get(res, '0.name'));
-        setVisible(true);
+    setLoading(true);
+    departmentAjax
+      .getDepartmentFullNameByIds({
+        projectId,
+        departmentIds: [item.departmentId],
+      })
+      .then(res => {
+        setLoading(false);
+        const fullName = _.get(res, '0.name');
+        if (fullName) {
+          setDepartmentName(fullName);
+        }
+      })
+      .catch(() => {
+        setLoading(false);
       });
-    },
-    [projectId, advancedSetting, departmentName],
-  );
+  };
+
+  if (disabled) {
+    return children;
+  }
+
+  const getTitle = () => {
+    if (dragging) return null;
+    if (allpath === '1') {
+      return item.departmentName;
+    }
+    if (item.departmentPath) {
+      return item.departmentPath
+        .slice()
+        .sort((a, b) => b.depth - a.depth)
+        .map(i => i.departmentName)
+        .concat(item.departmentName)
+        .join('/');
+    }
+    return departmentName || item.departmentName;
+  };
 
   return (
     <Tooltip
-      key={item.departmentId}
-      title={departmentName}
-      visible={visible}
-      onVisibleChange={open => {
-        if (open) {
-          getDepartmentName(item, dragging);
-        } else {
-          setVisible(false);
-        }
-      }}
+      {...triggerProps}
+      ref={ref}
+      title={getTitle()}
+      placement="bottom"
+      mouseEnterDelay={0.5}
+      onOpenChange={handleOpenChange}
     >
       {children}
     </Tooltip>
   );
-};
+});
 
 export default DepartmentTooltip;

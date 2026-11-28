@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import { Checkbox, Dropdown, Icon, LoadDiv, Radio, ScrollView, Support, Switch } from 'ming-ui';
-import { Tooltip } from 'ming-ui/antd-components';
+import { Select, Tooltip } from 'ming-ui/antd-components';
 import { quickSelectUser } from 'ming-ui/functions';
 import process from '../../api/process';
 import { buriedUpgradeVersionDialog } from 'src/components/upgradeVersion';
@@ -18,6 +18,13 @@ import { ProcessVariables } from '../Detail/components';
 import { CustomTextarea, Member, SelectNodeObject, SelectUserDropDown } from '../Detail/components';
 import { APP_TYPE, EXPIRE_LIST, USER_TYPE } from '../enum';
 import SetControlName from './components/SetControlName';
+import {
+  getPartitionOptions,
+  isValidPartitionSelection,
+  MAX_PARTITION_FIELDS,
+  PARTITION_EXECUTE_TYPE,
+} from './partition';
+import type { PartitionConfiguration } from './partition';
 import './index.less';
 
 const TRIGGER_TYPE = {
@@ -77,6 +84,12 @@ class ProcessConfig extends Component<any, any> {
 
     if (objArrError) {
       alert(_l('对象数组下至少要有一个参数'), 2);
+      return;
+    }
+
+    const { executeType, partitionControlIds } = data as PartitionConfiguration;
+    if (executeType === PARTITION_EXECUTE_TYPE && !isValidPartitionSelection(partitionControlIds)) {
+      alert(_l('分区严格串行模式下，请选择 1 至 3 个字段'), 2);
       return;
     }
 
@@ -174,6 +187,7 @@ class ProcessConfig extends Component<any, any> {
   renderProcessContent() {
     const { flowInfo } = this.props;
     const { data, showSelectUserDialog, showWorkflow } = this.state;
+    const { executeType, partitionSequence, startNodeControls, partitionControlIds } = data as PartitionConfiguration;
     const dateArr = [
       { text: _l('始终通知'), value: 0 },
       { text: _l('15分钟'), value: 15 },
@@ -198,6 +212,11 @@ class ProcessConfig extends Component<any, any> {
         text: _l('严格串行'),
         value: 3,
         desc: _l('数据按顺序逐条执行，上一条流程完全执行完成后才会执行下一流程，速度最慢'),
+      },
+      {
+        text: _l('分区严格串行'),
+        value: PARTITION_EXECUTE_TYPE,
+        desc: _l('相同字段值的数据属于同一分区，分区内按顺序严格串行，分区之间并行'),
       },
     ];
     const timeMode = [
@@ -288,27 +307,43 @@ class ProcessConfig extends Component<any, any> {
             <div className="textSecondary mTop5">
               {_l('设置流程的运行方式，仅支持新增记录触发，自定义动作触发的流程')}
             </div>
-            {operationMode.map((item, i) => (
-              <Fragment key={i}>
-                <div className="mTop15">
-                  <Radio
-                    className="bold"
-                    text={item.text}
-                    disabled={!data.sequence && item.value !== 1}
-                    checked={data.executeType === item.value}
-                    onClick={() => this.updateSource({ executeType: item.value })}
-                  />
-                </div>
-                <div
-                  className={cx(
-                    'Font12 mTop5 mLeft30',
-                    !data.sequence && item.value !== 1 ? 'textDisabled' : 'textSecondary',
-                  )}
-                >
-                  {item.desc}
-                </div>
-              </Fragment>
-            ))}
+            {operationMode.map(item => {
+              const disabled =
+                item.value === PARTITION_EXECUTE_TYPE ? !partitionSequence : !data.sequence && item.value !== 1;
+              return (
+                <Fragment key={item.value}>
+                  <div className="mTop15">
+                    <Radio
+                      className="bold"
+                      text={item.text}
+                      disabled={disabled}
+                      checked={executeType === item.value}
+                      onClick={() => this.updateSource({ executeType: item.value })}
+                    />
+                  </div>
+                  <div className={cx('Font12 mTop5 mLeft30', disabled ? 'textDisabled' : 'textSecondary')}>
+                    {item.desc}
+                  </div>
+                </Fragment>
+              );
+            })}
+            {partitionSequence && executeType === PARTITION_EXECUTE_TYPE && (
+              <div className="mTop10 mLeft30">
+                <Select
+                  style={{ width: 300, maxWidth: '100%' }}
+                  mode="multiple"
+                  options={getPartitionOptions(startNodeControls)}
+                  value={partitionControlIds || []}
+                  placeholder={_l('选择字段')}
+                  notFoundContent={_l('暂无可选字段')}
+                  showSearch
+                  optionFilterProp="label"
+                  maxCount={MAX_PARTITION_FIELDS}
+                  maxTagCount="responsive"
+                  onChange={(partitionControlIds: string[]) => this.updateSource({ partitionControlIds })}
+                />
+              </div>
+            )}
           </Fragment>
         )}
 

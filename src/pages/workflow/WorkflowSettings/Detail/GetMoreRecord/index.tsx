@@ -8,6 +8,7 @@ import flowNode from '../../../api/flowNode';
 import SelectOtherWorksheetDialog from 'src/pages/worksheet/components/SelectWorksheet/SelectOtherWorksheetDialog';
 import { pathCompletion } from 'src/utils/common';
 import { ACTION_ID, APP_TYPE } from '../../enum';
+import AppSelectTitle from '../components/AppSelectTitle';
 import { checkConditionsIsNull, getIcons } from '../../utils';
 import {
   DetailFooter,
@@ -584,24 +585,13 @@ export default class GetMoreRecord extends Component<any, any> {
           className={cx('flowDropdown mTop10', { 'errorBorder errorBG': data.appId && !selectAppItem })}
           data={[list, otherWorksheet]}
           value={data.appId}
-          renderTitle={
-            !data.appId
-              ? () => <span className="textPlaceholder">{_l('请选择')}</span>
-              : data.appId && !selectAppItem
-                ? () => (
-                    <span className="errorColor">
-                      {isAggregationSheet ? _l('聚合表无效或已删除') : _l('工作表无效或已删除')}
-                    </span>
-                  )
-                : () => (
-                    <Fragment>
-                      <span>{selectAppItem.name}</span>
-                      {selectAppItem.otherApkName && (
-                        <span className="textSecondary">（{selectAppItem.otherApkName}）</span>
-                      )}
-                    </Fragment>
-                  )
-          }
+          renderTitle={() => (
+            <AppSelectTitle
+              data={data}
+              selectAppItem={selectAppItem}
+              invalidText={isAggregationSheet ? _l('聚合表无效或已删除') : _l('工作表无效或已删除')}
+            />
+          )}
           border
           openSearch
           onChange={(appId: string) => {

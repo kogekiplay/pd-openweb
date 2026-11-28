@@ -1,6 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
 import Trigger from '@rc-component/trigger';
-import _ from 'lodash';
 import styled from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
 import { Icon, MenuItem } from 'ming-ui';
@@ -11,6 +10,7 @@ import { buriedUpgradeVersionDialog } from 'src/components/upgradeVersion';
 import { pathCompletion } from 'src/utils/common';
 import { VersionProductType } from 'src/utils/enum';
 import { getFeatureStatus } from 'src/utils/project';
+import { getApprovalPrintMode, printRequestKey, selectPrintTemplates } from './printOptions';
 
 const MenuBox = styled.div`
   max-width: 280px;
@@ -106,40 +106,35 @@ const templatePrint = async (props, item) => {
   onClose();
 };
 
+const EMPTY_TEMPLATES = [];
 export default props => {
-  const { data } = props;
-  const { disabledPrint } = data;
-  const [printList, setPrintList] = useState([]);
+  const { data, worksheetId, rowId, systemPrintEnabled } = props;
+  const templates = data.printList || EMPTY_TEMPLATES;
+  const canSystemPrint = systemPrintEnabled && !data.disabledPrint;
+  const key = printRequestKey(worksheetId, rowId, templates);
+  const [loaded, setLoaded] = useState({ key: '', items: [] });
+  const printList = loaded.key === key ? loaded.items : [];
+  const mode = getApprovalPrintMode(canSystemPrint, printList.length);
 
   useEffect(() => {
-    if (data.printList.length) {
-      sheetAjax
-        .getPrintList({
-          worksheetId: props.worksheetId,
-          rowIds: [props.rowId].filter(Boolean),
-        })
-        .then(result => {
-          setPrintList(
-            data.printList.filter(o => {
-              const it = result.find(item => item.id === o.id && !item.disabled);
-              o.allowEditAfterPrint = _.get(it, 'allowEditAfterPrint');
-              return !!it;
-            }),
-          );
-        });
-    }
-  }, []);
+    if (!key) return undefined;
+    let active = true;
+    sheetAjax
+      .getPrintList({ worksheetId, rowIds: [rowId].filter(Boolean) })
+      .then(result => {
+        if (active) setLoaded({ key, items: selectPrintTemplates(templates, Array.isArray(result) ? result : []) });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [worksheetId, rowId, key, templates]);
 
-  if (disabledPrint && !printList.length) {
-    return null;
-  }
+  if (mode === 'hidden') return null;
 
-  // 仅系统打印 || 仅一个模板打印
-  if ((!disabledPrint && !printList.length) || (disabledPrint && printList.length === 1)) {
+  if (mode === 'system' || mode === 'template') {
     return (
-      <MenuItem
-        onClick={() => (!disabledPrint && !printList.length ? systemPrint(props) : templatePrint(props, printList[0]))}
-      >
+      <MenuItem onClick={() => (mode === 'system' ? systemPrint(props) : templatePrint(props, printList[0]))}>
         <Icon icon="print" />
         <span className="actionText">{_l('打印')}</span>
       </MenuItem>
@@ -160,8 +155,8 @@ export default props => {
               <span className="actionText">{o.name}</span>
             </MenuItem>
           ))}
-          {!!printList.length && !disabledPrint && <div className="printListLine" />}
-          {!disabledPrint && (
+          {!!printList.length && canSystemPrint && <div className="printListLine" />}
+          {canSystemPrint && (
             <Fragment>
               <div className="mBottom5 mTop10 mLeft16 textTertiary Font12">{_l('系统默认打印')}</div>
               <MenuItem onClick={() => systemPrint(props)}>{_l('打印记录')}</MenuItem>

@@ -12,6 +12,7 @@ import appManagement from 'src/api/appManagement';
 import { pathCompletion } from 'src/utils/common';
 import selectPBPDialog from '../../../components/selectPBPDialog';
 import { ACTION_ID, FIELD_TYPE_LIST, RELATION_TYPE } from '../../enum';
+import AppSelectTitle from '../components/AppSelectTitle';
 import {
   DetailFooter,
   DetailHeader,
@@ -763,20 +764,14 @@ export default class PBC extends Component<any, any> {
         className="flowDropdown mTop10"
         data={[appList, otherPBC]}
         value={data.appId}
-        renderTitle={
-          !data.appId
-            ? () => <span className="textPlaceholder">{_l('请选择')}</span>
-            : data.appId && !selectAppItem
-              ? () => <span className="errorColor">{_l('业务流程无效或已删除')}</span>
-              : () => (
-                  <Fragment>
-                    <span>{selectAppItem.name}</span>
-                    {selectAppItem.otherApkName && (
-                      <span className="textSecondary">（{selectAppItem.otherApkName}）</span>
-                    )}
-                  </Fragment>
-                )
-        }
+        renderTitle={() => (
+          <AppSelectTitle
+            data={data}
+            selectAppItem={selectAppItem}
+            invalidText={_l('业务流程无效或已删除')}
+            peerPath={`/workflowedit/${encodeURIComponent(data.appId || '')}`}
+          />
+        )}
         border
         openSearch
         noData={_l('暂无业务流程，请先在应用里创建')}
