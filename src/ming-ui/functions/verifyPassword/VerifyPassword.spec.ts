@@ -15,6 +15,7 @@ type Service = (options: {
   isNoneVerification?: boolean;
   closeImageValidation?: boolean;
   checkNeedAuth?: boolean;
+  onBioVerifyFallback?: () => void;
   success?: () => void;
   fail?: (reason?: string) => void;
 }) => void;
@@ -44,12 +45,14 @@ function fixture() {
   const requests: { endpoint: string; args: Record<string, unknown> }[] = [];
   let outcome: number | Error = 1;
   let captchaCount = 0;
+  let bioVerifyAvailable = false;
   const call = (endpoint: string) => (args: Record<string, unknown>) => {
     requests.push({ endpoint, args });
     return outcome instanceof Error ? Promise.reject(outcome) : Promise.resolve(outcome);
   };
   modules['src/api/account'] = { checkAccount: call('password'), checkAccountIdentity: call('identity') };
   modules['src/utils/services/security/encryption'] = { encrypt: (text: string) => `encrypted:${text}` };
+  modules['src/utils/platform/browser/device'] = { isBioVerifyAvailable: () => bioVerifyAvailable };
   modules['../captcha'] = (callback: (data: { ret: number; ticket: string; randstr: string }) => void) => {
     captchaCount += 1;
     callback({ ret: 0, ticket: 'ticket', randstr: 'random' });
@@ -65,6 +68,9 @@ function fixture() {
     verification,
     requests,
     captchaCount: () => captchaCount,
+    enableBioVerify() {
+      bioVerifyAvailable = true;
+    },
     reply: (value: number | Error) => {
       outcome = value;
     },
@@ -134,4 +140,45 @@ test('preflight sends only the organization and preserves skip-policy and failur
     mobile,
     /MobileVerifyPassword\.confirm\(\{\s*projectId,[\s\S]*?showVerifyType: true,[\s\S]*?allowNoVerify:/,
   );
+});
+
+test('native verification completes on success and returns to password on failure or cancellation', () => {
+  const { verify, requests, enableBioVerify } = fixture();
+  const scenarios = ['unavailable', 'success', 'cancel', 'fail', 'throw'] as const;
+  let completed = 0;
+  let fallback = 0;
+  let failed = 0;
+
+  for (const scenario of scenarios) {
+    if (scenario !== 'unavailable') enableBioVerify();
+    Reflect.set(globalThis, 'window', {
+      md_js: {
+        bioVerify(callbacks: Record<'success' | 'cancel' | 'fail', () => void>) {
+          if (scenario === 'unavailable') assert.fail('The native SDK is unavailable');
+          if (scenario === 'throw') throw new Error('native bridge unavailable');
+          callbacks[scenario]();
+          callbacks.success();
+        },
+      },
+    });
+    verify({
+      projectId: 'org',
+      verifyType: 4,
+      showVerifyType: true,
+      onBioVerifyFallback: () => {
+        fallback += 1;
+      },
+      success: () => {
+        completed += 1;
+      },
+      fail: () => {
+        failed += 1;
+      },
+    });
+  }
+  Reflect.deleteProperty(globalThis, 'window');
+  assert.equal(completed, 1);
+  assert.equal(fallback, 4);
+  assert.equal(failed, 4);
+  assert.deepEqual(requests, []);
 });

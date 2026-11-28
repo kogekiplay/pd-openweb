@@ -2,9 +2,8 @@ import _ from 'lodash';
 import moment from 'moment';
 import qs from 'query-string';
 import { FILLLIMIT_TYPE } from 'src/pages/FormExtend/enum';
-import { transferValue } from 'src/utils/controlCommon';
 
-const userAgent = navigator.userAgent;
+const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : '';
 
 function getBrowserInfo() {
   let browser = _l('未知');
@@ -103,6 +102,44 @@ export const getPublicSubmitStorage = shareId => {
   return publicWorksheetSubmit;
 };
 
+const CONTROL_PLACEHOLDER_REG = /\$([A-Za-z0-9_~-]+)\$/g;
+const UNSAFE_CONTROL_CHARS_REG = /[\u0000-\u001f\u007f]/;
+
+/**
+ * 仅允许 http: / https: 协议的跳转地址，拦截 javascript:/data:/非法协议与控制字符。
+ */
+export function sanitizeRedirectUrl(rawUrl?: string | null): string {
+  if (typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed || UNSAFE_CONTROL_CHARS_REG.test(trimmed)) return '';
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return '';
+    }
+    return trimmed;
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * 安全解码支付回跳 URL：避免含裸 `%`（如 `50%`）时 `decodeURIComponent` 抛出 URIError，
+ * 并始终校验解码前后的协议合法性。
+ */
+export function safeDecodeReturnUrl(rawUrl?: string | null): string {
+  const safe = sanitizeRedirectUrl(rawUrl);
+  if (!safe) return '';
+
+  try {
+    const decoded = decodeURIComponent(safe);
+    return sanitizeRedirectUrl(decoded) || safe;
+  } catch {
+    return safe;
+  }
+}
+
 export const getAfterSubmitJumpUrl = (afterSubmit: Record<string, any> = {}, fillData: any[] = []): string => {
   if (afterSubmit.action !== 2) {
     return '';
@@ -120,17 +157,32 @@ export const getAfterSubmitJumpUrl = (afterSubmit: Record<string, any> = {}, fil
   const content = (_.isString(afterSubmit.content) ? safeParse(afterSubmit.content) : afterSubmit.content) || {};
 
   if (content.isControl) {
-    return getValue(_.get(content, 'value.controlId'));
+    return sanitizeRedirectUrl(getValue(_.get(content, 'value.controlId')));
   }
 
-  const template = content.value || '';
-  const templateParts = transferValue(template);
-
-  if (!templateParts.some(item => item.cid)) {
-    return template;
+  const template = typeof content.value === 'string' ? content.value : '';
+  if (!template) {
+    return '';
   }
 
-  return templateParts.map(item => (item.cid ? getValue(item.cid) : item.staticValue || '')).join('');
+  const trimmedTemplate = template.trim();
+  const rendered = trimmedTemplate.replace(CONTROL_PLACEHOLDER_REG, (_fullMatch, rawCid: string, offset: number) => {
+    const [cid = ''] = rawCid.split('~');
+    const rawValue = getValue(cid);
+    if (!rawValue) {
+      return '';
+    }
+
+    // 整条 URL 或开头由字段提供（含协议/域名）时不做组件级编码，由最终 sanitizeRedirectUrl 严格校验协议；
+    // 出现在路径段、查询参数或片段内的字段值统一组件级编码，避免 50%、&、# 等破坏 URL 或导致 decodeURIComponent 抛错。
+    if (offset === 0) {
+      return rawValue;
+    }
+
+    return encodeURIComponent(rawValue);
+  });
+
+  return sanitizeRedirectUrl(rendered);
 };
 
 export const canSubmitByLimitFrequency = (shareId, limitWriteFrequencySetting) => {

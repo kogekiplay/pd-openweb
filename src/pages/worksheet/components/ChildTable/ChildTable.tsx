@@ -981,6 +981,7 @@ class ChildTable extends React.Component<any, any> {
         const { recordId, masterData, control, store, from, isDraft } = this.props;
         const recordEditing = !!(this.context && this.context.iseditting);
         const viewMode = !!(recordId && !recordEditing);
+        const previousRows = viewMode && store ? store.getState().rows.slice() : undefined;
         this.props.moveRow({ fromRowId, toRowId, position, silent: viewMode });
         if (viewMode && store) {
           const orderedSids = filterEmptyChildTableRows(store.getState().rows).map((row: RecordRow) => ({
@@ -991,6 +992,12 @@ class ChildTable extends React.Component<any, any> {
             recordId,
             isDraft: isDraft || from === FROM.DRAFT,
             changes: [{ ...control, editType: 31, value: JSON.stringify(orderedSids) }],
+            onComplete: err => {
+              if (err && previousRows && !this.isUnmounted) {
+                store.dispatch({ type: 'UPDATE_STATE', state: previousRows });
+                this.props.updateTreeTableViewData?.();
+              }
+            },
           });
         }
       },

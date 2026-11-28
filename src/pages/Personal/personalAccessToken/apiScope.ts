@@ -1,6 +1,6 @@
 export const API_SCOPE_TYPE = { ALL: 1, SPECIFIC: 2 } as const;
 
-type ApiScope = { apiScopeType?: number | undefined; scopeCodes?: readonly number[] | null | undefined };
+type ApiScope = { apiScopeType?: number | null | undefined; scopeCodes?: readonly number[] | null | undefined };
 
 export function getApiScopeType(scopeCodes: readonly number[], leafCodes: readonly number[]) {
   return leafCodes.length && leafCodes.every(code => scopeCodes.includes(code))
@@ -9,8 +9,13 @@ export function getApiScopeType(scopeCodes: readonly number[], leafCodes: readon
 }
 
 export function getApiScopeFormData(data: ApiScope, defaults: number[], leafCodes: number[]) {
-  const scopeCodes = data.apiScopeType === API_SCOPE_TYPE.ALL ? defaults : [...(data.scopeCodes ?? [])];
-  return { apiScopeType: getApiScopeType(scopeCodes, leafCodes), scopeCodes };
+  if (data.apiScopeType === API_SCOPE_TYPE.ALL) {
+    return { apiScopeType: API_SCOPE_TYPE.ALL, scopeCodes: defaults };
+  }
+
+  const scopeCodes = [...(data.scopeCodes ?? [])];
+  const apiScopeType = data.apiScopeType == null ? getApiScopeType(scopeCodes, leafCodes) : API_SCOPE_TYPE.SPECIFIC;
+  return { apiScopeType, scopeCodes };
 }
 
 export function getApiScopeSubmitData(data: ApiScope) {

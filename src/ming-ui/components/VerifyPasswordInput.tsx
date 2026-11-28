@@ -8,6 +8,7 @@ import accountAjax from 'src/api/account';
 import accountSettingAjax from 'src/api/accountSetting';
 import { browserIsMobile, pathCompletion } from 'src/utils/common';
 import { getSendVerifyCodeErrorMessage, getVerifyTypes, VERIFY_TYPE } from 'src/utils/domain/security/verification';
+import { isBioVerifyAvailable } from 'src/utils/platform/browser/device';
 import { getVerifyTypeText } from './VerifyPasswordInput/config';
 
 const Password = styled(Input.Password)`
@@ -87,7 +88,8 @@ export default function VerifyPasswordInput(props) {
   const mobilePhone = md.global.Account.mobilePhone;
   const email = md.global.Account.email || '';
   const maskedEmail = email.replace(/(.{3}).*(@.*)/, '$1***$2');
-  const [verifyType, setVerifyType] = useState(VERIFY_TYPE.password);
+  const bioVerifyAvailable = showVerifyType && isBioVerifyAvailable();
+  const [verifyType, setVerifyType] = useState(bioVerifyAvailable ? VERIFY_TYPE.bioVerify : VERIFY_TYPE.password);
   const [password, setPassword] = useState('');
   const [verifyCode, setVerifyCode] = useState('');
   const [totpEnabled, setTotpEnabled] = useState(false);
@@ -96,9 +98,11 @@ export default function VerifyPasswordInput(props) {
   const [now, setNow] = useState(Date.now);
   const [isNoneVerification, setIsNoneVerification] = useState(false);
   const sendPending = useRef(false);
+  const bioVerifyInitialized = useRef(false);
   const isMobile = browserIsMobile();
   const actualType = showVerifyType ? verifyType : VERIFY_TYPE.password;
   const isPassword = actualType === VERIFY_TYPE.password;
+  const isBioVerify = actualType === VERIFY_TYPE.bioVerify;
   const isSendCode = actualType === VERIFY_TYPE.email || actualType === VERIFY_TYPE.mobilePhone;
   const codeWait = Math.max(0, Math.ceil(((sendTimes[actualType] || 0) - now) / 1000));
 
@@ -128,13 +132,31 @@ export default function VerifyPasswordInput(props) {
     verifyCode?: string;
     verifyType?: number;
     isNoneVerification?: boolean;
-  }) =>
+  }): void => {
+    const type = update.verifyType ?? actualType;
     onChange({
       password,
-      isNoneVerification,
       ...(showVerifyType ? { verifyType: actualType, verifyCode } : {}),
       ...update,
+      isNoneVerification:
+        Boolean(allowNoVerify) && type !== VERIFY_TYPE.bioVerify && (update.isNoneVerification ?? isNoneVerification),
+      ...(type === VERIFY_TYPE.bioVerify ? { onBioVerifyFallback: () => selectVerifyType(VERIFY_TYPE.password) } : {}),
     });
+  };
+
+  function selectVerifyType(type: number) {
+    setVerifyType(type);
+    setPassword('');
+    setVerifyCode('');
+    setNow(Date.now());
+    change({ verifyType: type, password: '', verifyCode: '' });
+  }
+
+  useEffect(() => {
+    if (!isBioVerify || bioVerifyInitialized.current) return;
+    bioVerifyInitialized.current = true;
+    change({ verifyType: VERIFY_TYPE.bioVerify });
+  }, [isBioVerify]);
 
   const sendCode = () => {
     if (sendPending.current || codeWait) return;
@@ -198,57 +220,53 @@ export default function VerifyPasswordInput(props) {
           <Select
             className="w100"
             value={actualType}
-            onChange={(type: number) => {
-              setVerifyType(type);
-              setPassword('');
-              setVerifyCode('');
-              setNow(Date.now());
-              change({ verifyType: type, password: '', verifyCode: '' });
-            }}
-            options={getVerifyTypes({ mobilePhone, email, totpEnabled }).map(type => ({
+            onChange={selectVerifyType}
+            options={getVerifyTypes({ mobilePhone, email, totpEnabled, bioVerifyAvailable }).map(type => ({
               value: type,
-              label: getVerifyTypeText(type),
+              label: type === VERIFY_TYPE.bioVerify ? _l('App生物识别') : getVerifyTypeText(type),
             }))}
           />
         </>
       )}
 
-      <div className="Font13 mTop20 mBottom10 relative flexRow alignItemsCenter">
-        {isRequired && <RequiredBox className="Absolute">*</RequiredBox>}
-        <span className={`flex Font13 textPrimary label ${isMobile ? 'bold' : ''}`}>
-          {isPassword ? _l('密码') : getVerifyTypeText(actualType)}
-        </span>
-        {isPassword && (
-          <Tooltip
-            title={
-              <Fragment>
-                {isRequired ? (
-                  <div>
-                    {_l('- 如果你希望提高安全性，可在个人中心设置密码。设置后将必须输入密码进行安全验证')}
-                    {settingBtns()}
-                  </div>
-                ) : (
-                  <div>
-                    <div>{_l('如果你是集成帐号，还没有设置过当前平台密码：')}</div>
-                    <div>{_l('- 不需要输入，不进行安全验证')}</div>
+      {!isBioVerify && (
+        <div className="Font13 mTop20 mBottom10 relative flexRow alignItemsCenter">
+          {isRequired && <RequiredBox className="Absolute">*</RequiredBox>}
+          <span className={`flex Font13 textPrimary label ${isMobile ? 'bold' : ''}`}>
+            {isPassword ? _l('密码') : getVerifyTypeText(actualType)}
+          </span>
+          {isPassword && (
+            <Tooltip
+              title={
+                <Fragment>
+                  {isRequired ? (
                     <div>
                       {_l('- 如果你希望提高安全性，可在个人中心设置密码。设置后将必须输入密码进行安全验证')}
                       {settingBtns()}
                     </div>
-                  </div>
-                )}
-              </Fragment>
-            }
-          >
-            <NoPassword className="flexRow alignItemsCenter">
-              <i className="icon icon-help mRight5 Font16" />
-              <span>{_l('没有密码')}</span>
-            </NoPassword>
-          </Tooltip>
-        )}
-      </div>
+                  ) : (
+                    <div>
+                      <div>{_l('如果你是集成帐号，还没有设置过当前平台密码：')}</div>
+                      <div>{_l('- 不需要输入，不进行安全验证')}</div>
+                      <div>
+                        {_l('- 如果你希望提高安全性，可在个人中心设置密码。设置后将必须输入密码进行安全验证')}
+                        {settingBtns()}
+                      </div>
+                    </div>
+                  )}
+                </Fragment>
+              }
+            >
+              <NoPassword className="flexRow alignItemsCenter">
+                <i className="icon icon-help mRight5 Font16" />
+                <span>{_l('没有密码')}</span>
+              </NoPassword>
+            </Tooltip>
+          )}
+        </div>
+      )}
 
-      {isPassword ? (
+      {isBioVerify ? null : isPassword ? (
         <>
           <div style={{ height: 0, overflow: 'hidden' }}>
             <input name="verifyPasswordInput" autoComplete="off" type="text" />
@@ -287,8 +305,8 @@ export default function VerifyPasswordInput(props) {
       )}
 
       {/* 一小时免验证 */}
-      {allowNoVerify ? (
-        browserIsMobile() ? (
+      {allowNoVerify && !isBioVerify ? (
+        isMobile ? (
           vertifyCheckBox()
         ) : (
           <Tooltip placement="bottom" title={_l('此后1小时内在当前设备上应用和审批操作无需再次验证')}>

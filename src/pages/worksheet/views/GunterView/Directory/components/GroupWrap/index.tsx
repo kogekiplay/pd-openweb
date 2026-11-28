@@ -139,9 +139,10 @@ let GroupWrap = class GroupWrap extends Component<any, any> {
     chartScroll._execEvent('scroll');
   };
   updateScrollState = (scroll?: any) => {
-    const { grouping, groupingScroll } = this.props;
+    const { grouping, groupingScroll, viewConfig } = this.props;
     const currentScroll = scroll || groupingScroll;
-    const visibleRange = getGunterVisibleRange(currentScroll, grouping);
+    const includeAddRow = _.isEmpty(viewConfig?.viewControl);
+    const visibleRange = getGunterVisibleRange(currentScroll, grouping, undefined, includeAddRow);
     const groupingScrollX = Math.abs((currentScroll && currentScroll.x) || 0);
     const state: Record<string, any> = {};
     if (this.state.groupingScrollX !== groupingScrollX) {
@@ -240,10 +241,12 @@ let GroupWrap = class GroupWrap extends Component<any, any> {
         </div>
       );
     }
-    const visibleGroups = getVisibleGunterGroups(grouping, visibleRange, withoutArrangementVisible);
+    const includeAddRow = _.isEmpty(viewConfig?.viewControl);
+    const visibleGroups = getVisibleGunterGroups(grouping, visibleRange, withoutArrangementVisible, includeAddRow);
     const scrollerHeight = getGunterScrollerHeight(
       grouping,
       this.$groupingWrapperRef.current ? this.$groupingWrapperRef.current.clientHeight : 0,
+      includeAddRow,
     );
     const scrollerWidth = Math.max(width || 0, getDirectoryContentWidth(widthConfig, viewConfig));
     return (
@@ -259,6 +262,7 @@ let GroupWrap = class GroupWrap extends Component<any, any> {
             key={item.group.key}
             group={item.group}
             groupRowVisible={item.groupVisible}
+            addRowVisible={item.addRowVisible}
             visibleRows={item.rows}
             visibleRange={visibleRange}
             virtual

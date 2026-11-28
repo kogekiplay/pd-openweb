@@ -1,184 +1,250 @@
-const assert: typeof import('node:assert/strict') = require('node:assert/strict');
-const path: typeof import('node:path') = require('node:path');
-const { jsxRuntimeFrom, transformFileSync } = require('../../../scripts/spec-harness.ts');
+(() => {
+  const assert: typeof import('node:assert/strict') = require('node:assert/strict');
+  const path: typeof import('node:path') = require('node:path');
+  const { jsxRuntimeFrom, transformFileSync } = require('../../../scripts/spec-harness.ts') as {
+    jsxRuntimeFrom: (h: unknown, frag: unknown) => unknown;
+    transformFileSync: (file: string, opts: Record<string, unknown>) => { code: string };
+  };
 
-interface VNode {
-  type: unknown;
-  props: Record<string, unknown>;
-  children: unknown[];
-}
+  interface VNode {
+    type: unknown;
+    props: Record<string, unknown>;
+    children: unknown[];
+  }
 
-function findNodes(node: unknown, predicate: (n: VNode) => boolean, out: VNode[] = []): VNode[] {
-  if (!node || typeof node !== 'object') return out;
-  if (Array.isArray(node)) {
-    for (const item of node) findNodes(item, predicate, out);
+  interface RealCheckboxInstance {
+    props: Record<string, unknown>;
+    state: { checked: boolean };
+    handleClick: (event?: unknown) => unknown;
+    componentDidUpdate: (prevProps: Record<string, unknown>) => void;
+    setState: (next: Record<string, unknown>) => void;
+  }
+
+  type RealCheckboxCtor = new (props: Record<string, unknown>) => RealCheckboxInstance;
+
+  function findNodes(node: unknown, predicate: (n: VNode) => boolean, out: VNode[] = []): VNode[] {
+    if (!node || typeof node !== 'object') return out;
+    if (Array.isArray(node)) {
+      for (const item of node) findNodes(item, predicate, out);
+      return out;
+    }
+    const vnode = node as VNode;
+    if ('type' in vnode && 'props' in vnode) {
+      if (predicate(vnode)) out.push(vnode);
+      findNodes(vnode.children, predicate, out);
+      if (vnode.props['footer']) findNodes(vnode.props['footer'], predicate, out);
+      if (vnode.props['children']) findNodes(vnode.props['children'], predicate, out);
+    }
     return out;
   }
-  const vnode = node as VNode;
-  if ('type' in vnode && 'props' in vnode) {
-    if (predicate(vnode)) out.push(vnode);
-    findNodes(vnode.children, predicate, out);
-    if (vnode.props['footer']) findNodes(vnode.props['footer'], predicate, out);
-    if (vnode.props['children']) findNodes(vnode.props['children'], predicate, out);
-  }
-  return out;
-}
 
-const createElement = (type: unknown, props: Record<string, unknown> | null, ...children: unknown[]): VNode => ({
-  type,
-  props: props || {},
-  children,
-});
-
-function createHarness() {
-  const states: unknown[] = [];
-  const refs: Array<{ current: unknown }> = [];
-  let stateIdx = 0;
-  let refIdx = 0;
-
-  const fakeReact = {
-    Fragment: 'Fragment',
-    createElement,
-    useState: (initial: unknown) => {
-      const idx = stateIdx++;
-      if (idx >= states.length) states.push(initial);
-      return [
-        states[idx],
-        (next: unknown) => {
-          states[idx] = typeof next === 'function' ? (next as (prev: unknown) => unknown)(states[idx]) : next;
-        },
-      ];
-    },
-    useRef: (initial: unknown) => {
-      const idx = refIdx++;
-      if (idx >= refs.length) refs.push({ current: initial });
-      return refs[idx];
-    },
-  };
-
-  (globalThis as Record<string, unknown>)['_l'] = (s: string) => s;
-
-  const mod: { exports: Record<string, unknown> } = { exports: {} };
-  const transformed = transformFileSync(path.join(__dirname, 'DeleteReconfirm.tsx'), {
-    plugins: ['@babel/plugin-transform-modules-commonjs'],
+  const createElement = (type: unknown, props: Record<string, unknown> | null, ...children: unknown[]): VNode => ({
+    type,
+    props: props || {},
+    children,
   });
-  assert.ok(transformed && typeof transformed.code === 'string');
 
-  const localRequire = (req: string): unknown => {
-    if (req === 'react') return fakeReact;
-    if (req === 'react/jsx-runtime') return jsxRuntimeFrom(createElement, 'Fragment');
-    if (req === 'react-dom/client') return { createRoot: () => ({ render: () => {}, unmount: () => {} }) };
-    if (req === 'ming-ui') {
-      return {
-        Button: 'Button',
-        Checkbox: 'Checkbox',
-        Dialog: 'Dialog',
-        RadioGroup: 'RadioGroup',
-      };
+  function loadRealCheckbox(fakeReact: Record<string, unknown>): RealCheckboxCtor {
+    const mod: { exports: Record<string, unknown> } = { exports: {} };
+    const transformed = transformFileSync(path.join(__dirname, 'Checkbox.tsx'), {
+      plugins: ['@babel/plugin-transform-modules-commonjs'],
+    });
+    assert.ok(transformed && typeof transformed.code === 'string');
+
+    const localRequire = (req: string): unknown => {
+      if (req === 'react') return fakeReact;
+      if (req === 'react/jsx-runtime') return jsxRuntimeFrom(createElement, 'Fragment');
+      if (req === 'react-redux') {
+        return {
+          shallowEqual: (a: Record<string, unknown>, b: Record<string, unknown>) => a === b,
+        };
+      }
+      if (req === 'prop-types') return require('prop-types');
+      if (req === 'classnames') return require('classnames');
+      if (req === './Icon') return { default: 'Icon' };
+      if (req.endsWith('.less')) return {};
+      return require(req);
+    };
+
+    new Function('module', 'exports', 'require', transformed.code)(mod, mod.exports, localRequire);
+    return mod.exports['default'] as RealCheckboxCtor;
+  }
+
+  function createHarness() {
+    const states: unknown[] = [];
+    const refs: Array<{ current: unknown }> = [];
+    let stateIdx = 0;
+    let refIdx = 0;
+
+    class FakeComponent {
+      props: Record<string, unknown>;
+      state: Record<string, unknown> = {};
+      constructor(props: Record<string, unknown>) {
+        this.props = props;
+      }
+      setState(next: Record<string, unknown>) {
+        Object.assign(this.state, next);
+      }
     }
-    if (req.endsWith('.less')) return {};
-    return require(req);
-  };
 
-  // eslint-disable-next-line no-new-func
-  new Function('module', 'exports', 'require', transformed.code)(mod, mod.exports, localRequire);
-  const DeleteReconfirmDialog = mod.exports['DeleteReconfirmDialog'] as (props: Record<string, unknown>) => VNode;
+    const fakeReact = {
+      Component: FakeComponent,
+      Fragment: 'Fragment',
+      createElement,
+      useState: (initial: unknown) => {
+        const idx = stateIdx++;
+        if (idx >= states.length) states.push(initial);
+        return [
+          states[idx],
+          (next: unknown) => {
+            states[idx] = typeof next === 'function' ? (next as (prev: unknown) => unknown)(states[idx]) : next;
+          },
+        ];
+      },
+      useRef: (initial: unknown) => {
+        const idx = refIdx++;
+        if (idx >= refs.length) refs.push({ current: initial });
+        return refs[idx];
+      },
+    };
 
-  const render = (props: Record<string, unknown>): VNode => {
-    stateIdx = 0;
-    refIdx = 0;
-    return DeleteReconfirmDialog(props);
-  };
+    (globalThis as Record<string, unknown>)['_l'] = (s: string) => s;
 
-  return { render };
-}
+    const RealCheckbox = loadRealCheckbox(fakeReact);
 
-// 1. Repeated check -> uncheck -> re-check must call onOk strictly ONCE and never onCancel
-{
-  const { render } = createHarness();
-  const okValues: unknown[] = [];
-  let cancelCount = 0;
-  let closeCount = 0;
+    const mod: { exports: Record<string, unknown> } = { exports: {} };
+    const transformed = transformFileSync(path.join(__dirname, 'DeleteReconfirm.tsx'), {
+      plugins: ['@babel/plugin-transform-modules-commonjs'],
+    });
+    assert.ok(transformed && typeof transformed.code === 'string');
 
-  const props = {
-    title: '删除应用',
-    data: [{ text: '我已知晓风险', value: 'confirm-app' }],
-    onOk: (v: unknown) => okValues.push(v),
-    onCancel: () => {
-      cancelCount += 1;
-    },
-    onClose: () => {
-      closeCount += 1;
-    },
-  };
+    const localRequire = (req: string): unknown => {
+      if (req === 'react') return fakeReact;
+      if (req === 'react/jsx-runtime') return jsxRuntimeFrom(createElement, 'Fragment');
+      if (req === 'react-dom/client') return { createRoot: () => ({ render: () => {}, unmount: () => {} }) };
+      if (req === 'ming-ui') {
+        return {
+          Button: 'Button',
+          Checkbox: RealCheckbox,
+          Dialog: 'Dialog',
+          RadioGroup: 'RadioGroup',
+        };
+      }
+      if (req.endsWith('.less')) return {};
+      return require(req);
+    };
 
-  // Initial render: OK button is disabled
-  let tree = render(props);
-  let okBtn = findNodes(tree, n => n.type === 'Button' && n.props['type'] === 'danger')[0];
-  let checkbox = findNodes(tree, n => n.type === 'Checkbox')[0];
-  assert.ok(okBtn && checkbox);
-  assert.equal(okBtn.props['disabled'], true);
+    new Function('module', 'exports', 'require', transformed.code)(mod, mod.exports, localRequire);
+    const DeleteReconfirmDialog = mod.exports['DeleteReconfirmDialog'] as (props: Record<string, unknown>) => VNode;
 
-  // Toggle check -> uncheck -> check -> uncheck -> check
-  (checkbox.props['onClick'] as (checked: boolean, val: string) => void)(true, 'confirm-app');
-  tree = render(props);
-  okBtn = findNodes(tree, n => n.type === 'Button' && n.props['type'] === 'danger')[0];
-  assert.equal(okBtn?.props['disabled'], false);
+    const render = (props: Record<string, unknown>): VNode => {
+      stateIdx = 0;
+      refIdx = 0;
+      return DeleteReconfirmDialog(props);
+    };
 
-  checkbox = findNodes(tree, n => n.type === 'Checkbox')[0];
-  (checkbox?.props['onClick'] as (checked: boolean, val: string) => void)(false, 'confirm-app');
-  tree = render(props);
-  okBtn = findNodes(tree, n => n.type === 'Button' && n.props['type'] === 'danger')[0];
-  assert.equal(okBtn?.props['disabled'], true);
+    const clickRealCheckbox = (checkboxNode: VNode) => {
+      const instance = new RealCheckbox(checkboxNode.props);
+      instance.handleClick({ stopPropagation: () => {} });
+    };
 
-  checkbox = findNodes(tree, n => n.type === 'Checkbox')[0];
-  (checkbox?.props['onClick'] as (checked: boolean, val: string) => void)(true, 'confirm-app');
-  tree = render(props);
-  okBtn = findNodes(tree, n => n.type === 'Button' && n.props['type'] === 'danger')[0];
-  assert.ok(okBtn);
-  assert.equal(okBtn.props['disabled'], false);
+    return { render, RealCheckbox, clickRealCheckbox };
+  }
 
-  // Click OK twice rapidly — pre-flight one-shot lock ensures strictly 1 onOk and 0 onCancel
-  (okBtn.props['onClick'] as () => void)();
-  (okBtn.props['onClick'] as () => void)();
-  // Even if Dialog.onCancel fires during teardown, onCancel must not run
-  (tree.props['onCancel'] as () => void)();
+  // 1. Both clickOmitText=false and clickOmitText=true must toggle via REAL controlled Checkbox (which passes PRE-click checked)
+  for (const clickOmitText of [false, true]) {
+    const { render, RealCheckbox, clickRealCheckbox } = createHarness();
+    const okValues: unknown[] = [];
+    let cancelCount = 0;
+    let closeCount = 0;
 
-  assert.deepEqual(okValues, ['confirm-app']);
-  assert.equal(cancelCount, 0, 'Confirming must never call onCancel');
-  assert.equal(closeCount, 1);
-}
+    const props = {
+      title: '删除应用',
+      clickOmitText,
+      data: [{ text: '我已知晓风险', value: 'confirm-app' }],
+      onOk: (v: unknown) => okValues.push(v),
+      onCancel: () => {
+        cancelCount += 1;
+      },
+      onClose: () => {
+        closeCount += 1;
+      },
+    };
 
-// 2. Clicking Cancel button calls onCancel strictly ONCE (not twice via handleClick + closeLayer)
-{
-  const { render } = createHarness();
-  let okCount = 0;
-  let cancelCount = 0;
-  let closeCount = 0;
+    // Initial render: unchecked, OK button disabled
+    let tree = render(props);
+    let okBtn = findNodes(tree, n => n.type === 'Button' && n.props['type'] === 'danger')[0];
+    let checkbox = findNodes(tree, n => n.type === RealCheckbox)[0];
+    assert.ok(okBtn && checkbox);
+    assert.equal(checkbox.props['checked'], false);
+    assert.equal(okBtn.props['disabled'], true);
 
-  const props = {
-    title: '删除工作表',
-    data: [{ text: '确认删除', value: 'ws-1' }],
-    onOk: () => {
-      okCount += 1;
-    },
-    onCancel: () => {
-      cancelCount += 1;
-    },
-    onClose: () => {
-      closeCount += 1;
-    },
-  };
+    // 1st real Checkbox click (passes pre-click checked=false) -> enables OK button
+    clickRealCheckbox(checkbox);
+    tree = render(props);
+    okBtn = findNodes(tree, n => n.type === 'Button' && n.props['type'] === 'danger')[0];
+    checkbox = findNodes(tree, n => n.type === RealCheckbox)[0];
+    assert.equal(checkbox?.props['checked'], true, `clickOmitText=${clickOmitText}: 1st click must check`);
+    assert.equal(okBtn?.props['disabled'], false, `clickOmitText=${clickOmitText}: 1st click must enable OK`);
 
-  const tree = render(props);
-  const cancelBtn = findNodes(tree, n => n.type === 'Button' && n.props['type'] === 'link')[0];
-  assert.ok(cancelBtn);
-  (cancelBtn.props['onClick'] as () => void)();
-  (tree.props['onCancel'] as () => void)();
+    // 2nd real Checkbox click (passes pre-click checked=true) -> unchecks & disables OK button
+    assert.ok(checkbox);
+    clickRealCheckbox(checkbox);
+    tree = render(props);
+    okBtn = findNodes(tree, n => n.type === 'Button' && n.props['type'] === 'danger')[0];
+    checkbox = findNodes(tree, n => n.type === RealCheckbox)[0];
+    assert.equal(checkbox?.props['checked'], false, `clickOmitText=${clickOmitText}: 2nd click must uncheck`);
+    assert.equal(okBtn?.props['disabled'], true, `clickOmitText=${clickOmitText}: 2nd click must disable OK`);
 
-  assert.equal(okCount, 0);
-  assert.equal(cancelCount, 1, 'Cancel must call onCancel strictly once');
-  assert.equal(closeCount, 1);
-}
+    // 3rd real Checkbox click -> re-enables OK button
+    assert.ok(checkbox);
+    clickRealCheckbox(checkbox);
+    tree = render(props);
+    okBtn = findNodes(tree, n => n.type === 'Button' && n.props['type'] === 'danger')[0];
+    assert.ok(okBtn);
+    assert.equal(okBtn.props['disabled'], false);
 
-console.log('DeleteReconfirm spec passed');
+    // Rapid double-click OK + teardown Dialog.onCancel -> strictly 1 onOk, 0 onCancel, 1 onClose
+    (okBtn.props['onClick'] as () => void)();
+    (okBtn.props['onClick'] as () => void)();
+    (tree.props['onCancel'] as () => void)();
+
+    assert.deepEqual(okValues, ['confirm-app']);
+    assert.equal(cancelCount, 0, 'Confirming must never call onCancel');
+    assert.equal(closeCount, 1);
+  }
+
+  // 2. Cancel path must invoke onCancel strictly ONCE
+  {
+    const { render } = createHarness();
+    let okCount = 0;
+    let cancelCount = 0;
+    let closeCount = 0;
+
+    const props = {
+      title: '删除记录',
+      data: [{ text: '确认删除', value: 'confirm-row' }],
+      onOk: () => {
+        okCount += 1;
+      },
+      onCancel: () => {
+        cancelCount += 1;
+      },
+      onClose: () => {
+        closeCount += 1;
+      },
+    };
+
+    const tree = render(props);
+    const cancelBtn = findNodes(tree, n => n.type === 'Button' && n.props['type'] === 'link')[0];
+    assert.ok(cancelBtn);
+    (cancelBtn.props['onClick'] as () => void)();
+    (tree.props['onCancel'] as () => void)();
+
+    assert.equal(okCount, 0);
+    assert.equal(cancelCount, 1);
+    assert.equal(closeCount, 1);
+  }
+
+  console.log('DeleteReconfirm tests passed (with real Checkbox)');
+})();

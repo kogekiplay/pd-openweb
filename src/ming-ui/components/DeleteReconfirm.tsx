@@ -110,13 +110,14 @@ export function DeleteReconfirmDialog<V>({
           <div>
             {data.map(({ text, value }, index) =>
               clickOmitText ? (
-                <Fragment key={String(value)}>
+                <Fragment key={String(value ?? index)}>
                   <Checkbox
                     style={{ display: 'inline' }}
                     checked={selectedValue === value}
                     value={value}
                     text={null}
-                    onClick={(checked: boolean, val: V | undefined) => setSelectedValue(checked ? val : undefined)}
+                    // 受控 Checkbox 的 onClick 传入的是点击前的 checked 值，因此点击后应取反。
+                    onClick={(checked: boolean, val: V | undefined) => setSelectedValue(!checked ? val : undefined)}
                   />
                   <span>{text}</span>
                 </Fragment>
@@ -126,7 +127,7 @@ export function DeleteReconfirmDialog<V>({
                   checked={selectedValue === value}
                   value={value}
                   text={text}
-                  onClick={(checked: boolean, val: V | undefined) => setSelectedValue(checked ? val : undefined)}
+                  onClick={(checked: boolean, val: V | undefined) => setSelectedValue(!checked ? val : undefined)}
                 />
               ),
             )}

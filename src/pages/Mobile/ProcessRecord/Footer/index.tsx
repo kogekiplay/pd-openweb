@@ -3,11 +3,12 @@ import { ActionSheet, Button } from 'antd-mobile';
 import cx from 'classnames';
 import _ from 'lodash';
 import { Icon, LoadDiv, VerifyPasswordInput } from 'ming-ui';
+import verifyPassword, { type VerifyInfo } from 'ming-ui/functions/verifyPassword';
 import instanceApi from 'src/pages/workflow/api/instance';
 import customBtnWorkflow from 'mobile/components/socket/customBtnWorkflow';
-import verifyPassword from 'src/components/verifyPassword';
 import { ACTION_LIST, ACTION_TO_METHOD, MOBILE_OPERATION_LIST } from 'src/pages/workflow/components/ExecDialog/config';
 import { canDirectSubmitApproveAction } from 'src/pages/workflow/components/ExecDialog/utils';
+import { getVerifyValueError } from 'src/utils/domain/security/verification';
 import OtherAction from '../OtherAction';
 import './index.less';
 
@@ -33,8 +34,17 @@ export default class Footer extends Component<any, any> {
     this.actionSelectOperationHandler && this.actionSelectOperationHandler.close();
   }
 
-  writeVerifyPassword = (removeNoneVerification: boolean) => {
-    this.actionVerifyPasswordHandler = ActionSheet.show({
+  writeVerifyPassword = (allowNoVerify: boolean, onVerified: () => void) => {
+    const projectId = this.props.instance.companyId;
+    let verifyInfo: VerifyInfo = {};
+    let submitting = false;
+    let active = true;
+
+    const close = () => {
+      active = false;
+      sheet.close();
+    };
+    const sheet = ActionSheet.show({
       actions: [],
       extra: (
         <div className="TxtLeft w100 sheetProcessRowRecord">
@@ -43,37 +53,40 @@ export default class Footer extends Component<any, any> {
             autoFocus={true}
             showSubTitle={false}
             isRequired={true}
-            allowNoVerify={!removeNoneVerification}
-            onChange={({ password, isNoneVerification }) => {
-              if (password !== undefined) this.password = password;
-              if (isNoneVerification !== undefined) this.isNoneVerification = isNoneVerification;
+            showVerifyType={true}
+            allowNoVerify={allowNoVerify}
+            onChange={(value: VerifyInfo) => {
+              verifyInfo = value;
             }}
           />
           <div className="flexRow btnsWrapper mTop20 pAll0 Border0 ">
-            <Button
-              className="Font13 flex bold textSecondary mRight10"
-              onClick={() => {
-                this.actionVerifyPasswordHandler.close();
-              }}
-            >
+            <Button className="Font13 flex bold textSecondary mRight10" onClick={close}>
               <span>{_l('取消')}</span>
             </Button>
             <Button
               className="Font13 flex bold"
               color="primary"
               onClick={() => {
-                if (!this.password || !this.password.trim()) {
-                  alert(_l('请输入密码'), 3);
+                if (submitting || !active) return;
+                const error = getVerifyValueError(verifyInfo);
+                if (error) {
+                  alert(error, 3);
                   return;
                 }
 
+                submitting = true;
                 verifyPassword({
-                  password: this.password,
+                  ...verifyInfo,
+                  projectId,
+                  showVerifyType: true,
                   closeImageValidation: true,
-                  isNoneVerification: this.isNoneVerification,
+                  fail: () => {
+                    submitting = false;
+                  },
                   success: () => {
-                    this.request('submit');
-                    this.actionVerifyPasswordHandler.close();
+                    if (!active) return;
+                    close();
+                    onVerified();
                   },
                 });
               }}
@@ -83,10 +96,12 @@ export default class Footer extends Component<any, any> {
           </div>
         </div>
       ),
-      onAction: () => {
-        this.actionVerifyPasswordHandler.close();
+      onAction: close,
+      afterClose: () => {
+        active = false;
       },
     });
+    this.actionVerifyPasswordHandler = { close };
   };
   safeAuthentication = (success = () => {}) => {
     const { instance } = this.props;
@@ -95,7 +110,7 @@ export default class Footer extends Component<any, any> {
       checkNeedAuth: true,
       success,
       fail: result => {
-        this.writeVerifyPassword(result === 'showPassword');
+        if (result) this.writeVerifyPassword(result === 'showPasswordAndNoneVerification', success);
       },
     });
   };

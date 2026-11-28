@@ -26,14 +26,17 @@ import Cards from './Cards';
 import {
   invalidateRelationSearchRequests,
   isCurrentRelationSearchRequest,
+  MOBILE_RELATION_SEARCH_LIST_MAX_LOAD_COUNT,
   nextRelationSearchRequestId,
   resolveMobileRelationSearchDisplayMode,
+  resolveRelationSearchErrorState,
+  resolveRelationSearchPagePlan,
 } from './relationSearchHelper';
 import Texts from './Text';
 
 const PAGE_SIZE = 50;
 const LIST_LOAD_PAGE_SIZE = 200;
-const LIST_MAX_LOAD_COUNT = 1000;
+const LIST_MAX_LOAD_COUNT = MOBILE_RELATION_SEARCH_LIST_MAX_LOAD_COUNT;
 const TABLE_PAGE_SIZE = 20;
 
 const isMultipleListControl = (control: any) =>
@@ -249,6 +252,9 @@ export default function RelationSearch(props: any) {
     isMobileSearchFocus,
     viewportSize,
     tablePageIndex,
+    loadError,
+    failedPageIndex = 1,
+    failedLoadedCount = 0,
   } = state;
   const allowOpenRecord = _.get(advancedSetting, 'allowlink') === '1' && !_.get(window, 'shareState.shareId');
   const allowNewRecord =
@@ -278,111 +284,146 @@ export default function RelationSearch(props: any) {
     const requestId = batchRequestId || nextRelationSearchRequestId(cache.current);
     let relationControls: FormControl[] = loadedRelationControls || [...controls];
 
-    setState((oldState: any) => ({ ...oldState, isLoadingMore: true, loading: isListStyle || nextPageIndex === 1 }));
-    if (_.isEmpty(relationControls)) {
-      relationControls = await sheetAjax
-        .getWorksheetInfo({
-          worksheetId: control.dataSource,
-          getTemplate: true,
-          relationWorksheetId: worksheetId,
-        })
-        .then(res => {
-          if (!isCurrentRelationSearchRequest(cache.current, requestId)) return [];
-          setWorksheetAllowAdd(res.allowAdd);
-          return _.get(res, 'template.controls') || [];
-        });
+    setState((oldState: any) => ({
+      ...oldState,
+      isLoadingMore: true,
+      loading: isListStyle || nextPageIndex === 1,
+      loadError: false,
+    }));
+
+    try {
+      if (_.isEmpty(relationControls)) {
+        relationControls = await sheetAjax
+          .getWorksheetInfo({
+            worksheetId: control.dataSource,
+            getTemplate: true,
+            relationWorksheetId: worksheetId,
+          })
+          .then(res => {
+            if (!isCurrentRelationSearchRequest(cache.current, requestId)) return [];
+            setWorksheetAllowAdd(res.allowAdd);
+            return _.get(res, 'template.controls') || [];
+          });
+        if (!isCurrentRelationSearchRequest(cache.current, requestId)) return;
+        setState((oldState: any) => ({ ...oldState, controls: relationControls }));
+      }
+
       if (!isCurrentRelationSearchRequest(cache.current, requestId)) return;
-      setState((oldState: any) => ({ ...oldState, controls: relationControls }));
-    }
 
-    if (!isCurrentRelationSearchRequest(cache.current, requestId)) return;
+      const filterControls = getFilter({
+        control: { ...control, relationControls, recordId },
+        formData: control.formData,
+        filterKey: 'resultfilters',
+        appId: control.appId,
+      });
+      cache.current.filter = filterControls;
+      if (filterControls === false) {
+        setState((oldState: any) => ({
+          ...oldState,
+          isLoadingMore: false,
+          loading: false,
+          loadError: false,
+          records: [],
+          count: 0,
+        }));
+        return;
+      }
 
-    const filterControls = getFilter({
-      control: { ...control, relationControls, recordId },
-      formData: control.formData,
-      filterKey: 'resultfilters',
-      appId: control.appId,
-    });
-    cache.current.filter = filterControls;
-    if (filterControls === false) {
-      setState((oldState: any) => ({ ...oldState, isLoadingMore: false, loading: false, records: [], count: 0 }));
-      return;
-    }
+      const args = {
+        worksheetId,
+        viewId,
+        searchType: 1,
+        status: 1,
+        isGetWorksheet: true,
+        getType: control.from === RECORD_INFO_FROM.DRAFT ? 21 : 7,
+        filterControls: filterControls || [],
+        rowId: recordId,
+        controlId: control.controlId,
+        pageIndex: nextPageIndex,
+        pageSize: control.enumDefault === 1 ? 1 : pageSize,
+        getWorksheet: nextPageIndex === 1,
+        getRules: nextPageIndex === 1,
+        keywords: nextKeywords,
+      };
 
-    const args = {
-      worksheetId,
-      viewId,
-      searchType: 1,
-      status: 1,
-      isGetWorksheet: true,
-      getType: control.from === RECORD_INFO_FROM.DRAFT ? 21 : 7,
-      filterControls: filterControls || [],
-      rowId: recordId,
-      controlId: control.controlId,
-      pageIndex: nextPageIndex,
-      pageSize: control.enumDefault === 1 ? 1 : pageSize,
-      getWorksheet: nextPageIndex === 1,
-      getRules: nextPageIndex === 1,
-      keywords: nextKeywords,
-    };
+      const res = await sheetAjax.getRowRelationRows(args);
+      if (!isCurrentRelationSearchRequest(cache.current, requestId)) return;
 
-    const res = await sheetAjax.getRowRelationRows(args);
-    if (!isCurrentRelationSearchRequest(cache.current, requestId)) return;
+      if (res.resultCode === 7) {
+        // 无权限响应不含工作表结构，保留已加载的 controls，避免动态筛选变化触发循环查询。
+        setWorksheetAllowAdd(false);
+        setState((oldState: any) => ({
+          ...oldState,
+          loading: false,
+          isLoadingMore: false,
+          loadError: false,
+          records: [],
+          count: 0,
+          showLoadMore: false,
+        }));
+        return;
+      }
 
-    if (res.resultCode === 7) {
-      // 无权限响应不含工作表结构，保留已加载的 controls，避免动态筛选变化触发循环查询。
-      setWorksheetAllowAdd(false);
+      const responseRecords: RecordRow[] = _.isArray(_.get(res, 'data')) ? res.data : [];
+      const responseCount = Number.isFinite(_.get(res, 'count')) ? res.count : responseRecords.length;
+
+      setWorksheetAllowAdd(_.get(res, 'worksheet.allowAdd'));
+      if (_.get(res, 'worksheet.template.controls')) {
+        res.worksheet.template.controls = replaceControlsTranslateInfo(
+          res.worksheet.appId,
+          res.worksheet.worksheetId,
+          _.get(res, 'worksheet.template.controls'),
+        );
+      }
+
+      let shouldContinue = false;
+      let nextLoadedCount = loadedCount + responseRecords.length;
+
+      setState((oldState: any) => {
+        const plan = resolveRelationSearchPagePlan<RecordRow>({
+          existingRecords: oldState.records || [],
+          responseRecords,
+          pageIndex: nextPageIndex,
+          loadedCount,
+          responseCount,
+          isListStyle,
+          maxListCount: LIST_MAX_LOAD_COUNT,
+        });
+        shouldContinue = plan.shouldContinueLoading;
+        nextLoadedCount = plan.nextLoadedCount;
+
+        return {
+          ...oldState,
+          loading: plan.shouldContinueLoading,
+          loadError: false,
+          records: plan.newRecords,
+          pageIndex: nextPageIndex,
+          isLoadingMore: plan.shouldContinueLoading,
+          controls: nextPageIndex === 1 ? _.get(res, 'worksheet.template.controls') : oldState.controls,
+          count: responseCount,
+          entityName: _.get(res, 'worksheet.entityName'),
+          showAll,
+          showLoadMore: plan.showLoadMore,
+          ...(nextPageIndex === 1 ? { tablePageIndex: 1 } : {}),
+        };
+      });
+
+      const effectiveTargetCount = isListStyle ? Math.min(responseCount, LIST_MAX_LOAD_COUNT) : responseCount;
+      const reachedCap = isListStyle && nextLoadedCount >= LIST_MAX_LOAD_COUNT;
+      if ((shouldContinue || (isListStyle && !reachedCap && responseRecords.length > 0 && nextLoadedCount < effectiveTargetCount)) && !reachedCap) {
+        return loadRecords(nextPageIndex + 1, nextKeywords, relationControls, nextLoadedCount, requestId);
+      }
+    } catch (error) {
+      console.error(error);
+      if (!isCurrentRelationSearchRequest(cache.current, requestId)) return;
       setState((oldState: any) => ({
         ...oldState,
-        loading: false,
-        isLoadingMore: false,
-        records: [],
-        count: 0,
-        showLoadMore: false,
+        ...resolveRelationSearchErrorState({
+          failedPageIndex: nextPageIndex,
+          loadedCount,
+          existingRecordCount: (oldState.records || []).length,
+        }),
       }));
-      return;
-    }
-
-    const responseRecords: RecordRow[] = _.isArray(_.get(res, 'data')) ? res.data : [];
-    const responseCount = Number.isFinite(_.get(res, 'count')) ? res.count : responseRecords.length;
-
-    setWorksheetAllowAdd(_.get(res, 'worksheet.allowAdd'));
-    if (_.get(res, 'worksheet.template.controls')) {
-      res.worksheet.template.controls = replaceControlsTranslateInfo(
-        res.worksheet.appId,
-        res.worksheet.worksheetId,
-        _.get(res, 'worksheet.template.controls'),
-      );
-    }
-
-    setState((oldState: any) => {
-      const mergedRecords = nextPageIndex === 1 ? responseRecords : [...(oldState.records || []), ...responseRecords];
-      const uniqueRecords = _.uniqBy(mergedRecords, 'rowid');
-      const newRecords = isListStyle ? uniqueRecords.slice(0, LIST_MAX_LOAD_COUNT) : uniqueRecords;
-      const nextLoadedCount = loadedCount + responseRecords.length;
-      const shouldContinueLoading = isListStyle && responseRecords.length > 0 && nextLoadedCount < responseCount;
-
-      return {
-        ...oldState,
-        loading: shouldContinueLoading,
-        records: newRecords,
-        pageIndex: nextPageIndex,
-        isLoadingMore: shouldContinueLoading,
-        controls: nextPageIndex === 1 ? _.get(res, 'worksheet.template.controls') : oldState.controls,
-        count: responseCount,
-        entityName: _.get(res, 'worksheet.entityName'),
-        showAll,
-        showLoadMore:
-          newRecords.length < Math.min(responseCount, isListStyle ? LIST_MAX_LOAD_COUNT : responseCount) &&
-          responseRecords.length > 0,
-        ...(nextPageIndex === 1 ? { tablePageIndex: 1 } : {}),
-      };
-    });
-
-    const nextLoadedCount = loadedCount + responseRecords.length;
-
-    if (isListStyle && responseRecords.length > 0 && nextLoadedCount < responseCount) {
-      return loadRecords(nextPageIndex + 1, nextKeywords, relationControls, nextLoadedCount, requestId);
     }
   };
 
@@ -703,7 +744,15 @@ export default function RelationSearch(props: any) {
     );
   };
 
-  const isInitialEmpty = !loading && !keywords && _.isEmpty(records);
+  const isInitialEmpty = !loading && !loadError && !keywords && _.isEmpty(records);
+
+  if (loadError && !loading && _.isEmpty(records)) {
+    return (
+      <div className="mBottom10">
+        <LoadingButton onClick={() => loadRecords(1, keywords)}>{_l('加载失败，点击重试')}</LoadingButton>
+      </div>
+    );
+  }
 
   if (loading && !keywords && enumDefault === 2 && showRelateRecordEmpty && _.isEmpty(records)) {
     return <MultiRecordLoading />;
@@ -753,6 +802,13 @@ export default function RelationSearch(props: any) {
           {!isInitialEmptyTableControl && renderConfiguredOperations(false)}
           {loading && useConfiguredTableLoadingPosition && <MultiRecordLoading />}
           {!loading && renderConfiguredContent()}
+          {loadError && !loading && !_.isEmpty(records) && (
+            <div className="mBottom10">
+              <LoadingButton onClick={() => loadRecords(failedPageIndex, keywords, controls, failedLoadedCount)}>
+                {_l('加载失败，点击重试')}
+              </LoadingButton>
+            </div>
+          )}
           {!isMultipleCardStyle && !isMultipleListStyle && !isMultipleTableStyle && records.length > 3 && (
             <div className="mBottom10">
               {showLoadMore && showAll && (

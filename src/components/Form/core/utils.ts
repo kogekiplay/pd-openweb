@@ -216,8 +216,10 @@ export interface ServerControl {
   value?: ControlValue | undefined;
   controlName?: string | undefined;
   dot?: number | undefined;
-  /** 增量更新方式：0 覆盖、2 删除、9 增删差异；不走增量时不下发 */
+  /** 增量更新方式：0 覆盖、2 删除、9 增删差异、31 排序重排；不走增量时不下发 */
   editType?: number | undefined;
+  /** 子表插入行/拖拽排序后随保存附带的完整记录顺序 */
+  controlItems?: Array<{ key?: string | undefined }> | undefined;
 }
 
 /**
@@ -453,6 +455,13 @@ export function formatControlToServer(
 
       break;
     case 34: // 子表
+      // 后端按 rowid 重排、不重建行；不进入下面读 store 的整表提交逻辑。
+      if ((control as FormControl & { editType?: number | undefined }).editType === 31) {
+        result.editType = 31;
+        result.value = _.isString(control.value) ? control.value : JSON.stringify(control.value || []);
+        break;
+      }
+
       if (isFromMingoData) {
         result.value = JSON.stringify(
           safeParse(control.value, 'array').map((row: RecordRow) =>
@@ -464,6 +473,9 @@ export function formatControlToServer(
 
       const childState = isChildTableStore(control.store) ? control.store.getState() : undefined;
       state = childState;
+      // 插入行/拖拽排序改变过顺序：保存时需与 value 平级附带完整记录排序 controlItems。
+      // 下面的差量分支会 dispatch RESET_CHANGES 清掉该标记，故此处先捕获。
+      const subListOrderChanged = Boolean((childState?.changes as { orderChanged?: boolean } | undefined)?.orderChanged);
       childTableControls = state?.base.controls || [];
       if (_.isEmpty(childTableControls)) {
         console.log('childTableControls is empty');
@@ -592,6 +604,13 @@ export function formatControlToServer(
             console.log(err);
           }
         }
+      }
+
+      // 子表做过插入行/拖拽排序时，与 value 平级附带完整记录排序，供后端按序落库
+      if (subListOrderChanged && isChildTableStore(control.store)) {
+        result.controlItems = filterEmptyChildTableRows(control.store.getState().rows).map(row => ({
+          key: row.rowid,
+        }));
       }
 
       break;

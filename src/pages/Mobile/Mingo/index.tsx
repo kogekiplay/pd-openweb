@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 import { ActionSheet } from 'antd-mobile';
 import { get } from 'lodash';
 import { Icon, LoadDiv } from 'ming-ui';
@@ -41,7 +42,17 @@ function setInitialSessionId(sessionId) {
   window.mingoInitialSessionId = sessionId;
 }
 
-function setInitialPromptPayload({ text, attachments, mentions, handoffKey }) {
+function setInitialPromptPayload({
+  text,
+  attachments,
+  mentions,
+  handoffKey,
+}: {
+  text: string;
+  attachments?: readonly unknown[] | undefined;
+  mentions?: unknown;
+  handoffKey?: string | undefined;
+}) {
   window.mingoInitialMessage = text;
   if (attachments && attachments.length) window.mingoInitialAttachments = attachments;
   if (Array.isArray(mentions) && mentions.length) window.mingoInitialMentions = mentions;
@@ -68,18 +79,21 @@ function isWideHistoryLayout() {
 }
 
 function MobileMingo() {
+  const location = useLocation();
+  const routeSessionId = getInitialSessionId(location);
+  const previousRouteSessionId = useRef(routeSessionId);
   const promptInputRef = useRef(null);
   const overviewFilesRef = useRef<FileMap>({});
   const anonymousProjectSheetOpenedRef = useRef(false);
-  const isBuildAppMode = isCreateAppRoute();
+  const isBuildAppMode = isCreateAppRoute(location.pathname);
   const [initialRoute] = useState(() => ({
-    sessionId: getInitialSessionId(),
-    isAnonymousSession: isAnonymousCreateAppRoute(),
-    isEntrySession: isEntryCreateAppRoute(),
-    entryHandoffKey: getEntryHandoffKey(),
+    sessionId: routeSessionId,
+    isAnonymousSession: isAnonymousCreateAppRoute(location),
+    isEntrySession: isEntryCreateAppRoute(location),
+    entryHandoffKey: getEntryHandoffKey(location),
   }));
-  const { sessionId: routeSessionId, isAnonymousSession, isEntrySession, entryHandoffKey } = initialRoute;
-  const initialSessionId = isAnonymousSession || isEntrySession ? '' : routeSessionId;
+  const { sessionId: initialRouteSessionId, isAnonymousSession, isEntrySession, entryHandoffKey } = initialRoute;
+  const initialSessionId = isAnonymousSession || isEntrySession ? '' : initialRouteSessionId;
   const [initialSessionAutoOpenOverview, setInitialSessionAutoOpenOverview] = useState(!!initialSessionId);
   const [initialBuildSamples] = useState(() => {
     return {
@@ -218,7 +232,7 @@ function MobileMingo() {
     if (anonymousProjectSheetOpenedRef.current) return undefined;
     anonymousProjectSheetOpenedRef.current = true;
 
-    const anonSessionId = routeSessionId;
+    const anonSessionId = initialRouteSessionId;
     let actionSheetHandler;
 
     const claimSession = async selectedProject => {
@@ -284,7 +298,7 @@ function MobileMingo() {
       clearTimeout(timer);
       if (actionSheetHandler) actionSheetHandler.close();
     };
-  }, [isAnonymousSession, routeSessionId, selectProject, showProjectSheet]);
+  }, [isAnonymousSession, initialRouteSessionId, selectProject, showProjectSheet]);
 
   useEffect(() => {
     if (!isEntrySession) return undefined;
@@ -385,7 +399,7 @@ function MobileMingo() {
     };
   }, [entryHandoffKey, isEntrySession, selectProject, showProjectSheet]);
 
-  const resetToHome = () => {
+  const resetToHome = useCallback(() => {
     clearInitialPayload();
     setInitialSessionAutoOpenOverview(false);
     setDraft('');
@@ -400,34 +414,52 @@ function MobileMingo() {
     setOverviewReady(false);
     setOverviewGenerating(false);
     overviewFilesRef.current = {};
-  };
+  }, []);
 
-  const startAgent = ({ text, mentions, sessionId, autoOpenOverview = false } = {}) => {
-    setInitialSessionAutoOpenOverview(!!autoOpenOverview);
-    setEntrySessionId('');
-    if (sessionId) {
-      setInitialSessionId(sessionId);
-      setActiveHistorySessionId(sessionId);
-    } else {
-      const trimmed = (text || '').trim();
-      const uploadedAttachments = attachments.filter(f => f.status === 'uploaded').map(mapAttachmentForRequest);
+  const startAgent = useCallback(
+    ({
+      text,
+      mentions,
+      sessionId,
+      autoOpenOverview = false,
+    }: { text?: string; mentions?: unknown; sessionId?: string; autoOpenOverview?: boolean } = {}) => {
+      setInitialSessionAutoOpenOverview(!!autoOpenOverview);
+      setEntrySessionId('');
+      if (sessionId) {
+        clearInitialPayload();
+        setInitialSessionId(sessionId);
+        setActiveHistorySessionId(sessionId);
+      } else {
+        const trimmed = (text || '').trim();
+        const uploadedAttachments = attachments.filter(f => f.status === 'uploaded').map(mapAttachmentForRequest);
 
-      if (!trimmed) return;
-      setInitialPromptPayload({ text: trimmed, attachments: uploadedAttachments, mentions });
-      setActiveHistorySessionId('');
-    }
+        if (!trimmed) return;
+        setInitialPromptPayload({ text: trimmed, attachments: uploadedAttachments, mentions });
+        setActiveHistorySessionId('');
+      }
 
-    setDraft('');
-    setAttachments([]);
-    setIsChatting(true);
-    setBootstrappingSession(false);
-    setOverviewVisible(false);
-    setOverviewContent('');
-    setOverviewReady(false);
-    setOverviewGenerating(false);
-    overviewFilesRef.current = {};
-    setAgentKey(key => key + 1);
-  };
+      setDraft('');
+      setAttachments([]);
+      setIsChatting(true);
+      setBootstrappingSession(false);
+      setOverviewVisible(false);
+      setOverviewContent('');
+      setOverviewReady(false);
+      setOverviewGenerating(false);
+      overviewFilesRef.current = {};
+      setAgentKey(key => key + 1);
+    },
+    [attachments],
+  );
+
+  useEffect(() => {
+    if (previousRouteSessionId.current === routeSessionId) return;
+    previousRouteSessionId.current = routeSessionId;
+    if (isAnonymousSession || isEntrySession) return;
+
+    if (routeSessionId) startAgent({ sessionId: routeSessionId, autoOpenOverview: true });
+    else resetToHome();
+  }, [routeSessionId, isAnonymousSession, isEntrySession, startAgent, resetToHome]);
 
   // 搭建态推荐取 agent 返回的前 3 条（加载期为空，由 Welcome 骨架占位，不再用静态前 3 条兜底以免闪动）
   const buildSamples = buildRandomSamples.slice(0, 3);

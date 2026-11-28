@@ -483,18 +483,41 @@ export async function openControlAttachmentInNewTab({
   }
 }
 
-export function updateRelateRecordSorts({ appId, viewId, worksheetId, recordId, changes = [] }: { appId?: string; viewId?: string; worksheetId?: string; recordId?: string; [key: string]: any }) {
+export function updateRelateRecordSorts({
+  appId,
+  viewId,
+  worksheetId,
+  recordId,
+  isDraft,
+  changes = [],
+  onComplete,
+}: {
+  appId?: string | undefined;
+  viewId?: string | undefined;
+  worksheetId?: string | undefined;
+  recordId?: string | undefined;
+  isDraft?: boolean | undefined;
+  changes?: Array<{ controlId?: string | undefined; [key: string]: any }>;
+  onComplete?: ((err: unknown, data?: unknown) => void) | undefined;
+  [key: string]: any;
+}) {
   updateRecord(
     {
       appId,
       viewId,
       worksheetId,
       recordId,
+      // 草稿记录不在正式表中，更新排序需要带上 rowStatus 21，否则接口找不到记录
+      isDraft,
       updateControlIds: changes.map(c => c.controlId),
       data: changes,
     },
     (err, data) => {
-      console.log(err, data);
+      if (typeof onComplete === 'function') {
+        onComplete(err, data);
+      } else if (err) {
+        console.log(err, data);
+      }
     },
   );
 }

@@ -6,6 +6,7 @@ import { Button, Dialog, FunctionWrap, Icon, LoadDiv, Qr, Radio } from 'ming-ui'
 import paymentAjax from 'src/api/payment';
 import ApplyInvoiceBtn from 'src/pages/invoice/ApplyInvoiceBtn';
 import { browserIsMobile } from 'src/utils/common';
+import { safeDecodeReturnUrl, sanitizeRedirectUrl } from 'src/pages/PublicWorksheet/utils';
 import { formatNumberThousand } from 'src/utils/control';
 import PayErrorIcon from '../components/PayErrorIcon';
 import { getOrderStatusInfo } from '../config';
@@ -210,10 +211,11 @@ export default class PrePayOrder extends Component<any, any> {
     paymentAjax.getPayOrderStatus({ orderId }).then(({ status, expireCountdown, msg, amount, description }) => {
       msg = _.includes([7, 8], status) ? _l('订单已取消') : msg;
 
-      if (status === 1 && paySuccessReturnUrl) {
+      const safeReturnUrl = sanitizeRedirectUrl(paySuccessReturnUrl);
+      if (status === 1 && safeReturnUrl) {
         notDialog
-          ? window.parent.postMessage({ type: 'navigate', returnUrl: decodeURIComponent(paySuccessReturnUrl) }, '*')
-          : (location.href = paySuccessReturnUrl);
+          ? window.parent.postMessage({ type: 'navigate', returnUrl: safeDecodeReturnUrl(safeReturnUrl) }, '*')
+          : (location.href = safeReturnUrl);
         return;
       }
 
@@ -253,8 +255,9 @@ export default class PrePayOrder extends Component<any, any> {
     paymentAjax.checkPayOrder({ orderId }).then(({ payedResult, orderId }) => {
       if (payedResult) {
         payFinished({ onCancel, isSuccess: true, amount: 0, orderId });
-        if (paySuccessReturnUrl) {
-          location.href = paySuccessReturnUrl;
+        const safeReturnUrl = sanitizeRedirectUrl(paySuccessReturnUrl);
+        if (safeReturnUrl) {
+          location.href = safeReturnUrl;
         } else if (browserIsMobile()) {
           location.href = `${md.global.Config.WebUrl}orderpay/${orderId}`;
         } else {

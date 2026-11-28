@@ -12,6 +12,7 @@ export function guardNavigationHistory(
   history: BrowserHistory,
   confirm: () => boolean,
   getBrowserEntry?: () => BrowserEntry | null | undefined,
+  takeLastWrittenEntry?: () => BrowserEntry | undefined,
 ): BrowserHistory {
   let restoreKey: string | undefined;
 
@@ -39,19 +40,23 @@ export function guardNavigationHistory(
       let committedEntry = getBrowserEntry?.();
       return history.listen(update => {
         const entry = getBrowserEntry?.();
+        const previousEntry = takeLastWrittenEntry?.() ?? committedEntry;
         const key = entry?.key ?? update.location.key;
         if (restoreKey) {
-          if (key === restoreKey) restoreKey = undefined;
+          if (key === restoreKey) {
+            restoreKey = undefined;
+            committedEntry = entry;
+          }
           return;
         }
 
         // Legacy pages can write history state without React Router's index.
         const delta =
-          entry && committedEntry && entry.index >= 0 && committedEntry.index >= 0
-            ? entry.index - committedEntry.index
+          entry && previousEntry && entry.index >= 0 && previousEntry.index >= 0
+            ? entry.index - previousEntry.index
             : update.delta;
         if (update.action === 'POP' && delta && !confirm()) {
-          restoreKey = committedEntry?.key ?? committed.key;
+          restoreKey = previousEntry?.key ?? committed.key;
           history.go(-delta);
           return;
         }
@@ -63,6 +68,45 @@ export function guardNavigationHistory(
   };
 }
 
-export function createNavigationHistory(confirm: () => boolean): BrowserHistory {
-  return guardNavigationHistory(createBrowserHistory({ v5Compat: true }), confirm, () => window.navigation?.currentEntry);
+export function createNavigationHistory(confirm: () => boolean, browser = window): BrowserHistory {
+  if (browser.navigation?.currentEntry) {
+    return guardNavigationHistory(
+      createBrowserHistory({ v5Compat: true, window: browser }),
+      confirm,
+      () => browser.navigation.currentEntry,
+    );
+  }
+
+  const nativeHistory = browser.history;
+  const readEntry = (): BrowserEntry | undefined => {
+    const state: unknown = nativeHistory.state;
+    if (!state || typeof state !== 'object' || !('idx' in state) || typeof state.idx !== 'number') return undefined;
+    return { index: state.idx, key: String(state.idx) };
+  };
+  const pushState = nativeHistory.pushState.bind(nativeHistory);
+  const replaceState = nativeHistory.replaceState.bind(nativeHistory);
+  let lastWrittenEntry: BrowserEntry | undefined;
+
+  // Raw history writes do not notify React Router. Record their index so both
+  // the origin and destination of the next POP remain identifiable.
+  function write(
+    method: History['pushState'],
+    offset: number,
+    state: unknown,
+    unused: string,
+    url?: string | URL | null,
+  ) {
+    const index = (readEntry()?.index ?? 0) + offset;
+    method({ ...(state && typeof state === 'object' ? state : {}), idx: index }, unused, url);
+    lastWrittenEntry = { index, key: String(index) };
+  }
+
+  nativeHistory.pushState = (state, unused, url) => write(pushState, 1, state, unused, url);
+  nativeHistory.replaceState = (state, unused, url) => write(replaceState, 0, state, unused, url);
+
+  return guardNavigationHistory(createBrowserHistory({ v5Compat: true, window: browser }), confirm, readEntry, () => {
+    const entry = lastWrittenEntry;
+    lastWrittenEntry = undefined;
+    return entry;
+  });
 }

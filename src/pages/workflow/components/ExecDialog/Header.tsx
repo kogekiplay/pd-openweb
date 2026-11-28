@@ -3,10 +3,10 @@ import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
 import { arrayOf, bool, func, number, shape, string } from 'prop-types';
-import { Button, Dialog, Icon, Menu, MenuItem, SvgIcon, VerifyPasswordInput } from 'ming-ui';
+import { Button, Icon, Menu, MenuItem, SvgIcon, VerifyPasswordConfirm } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
+import verifyPassword from 'ming-ui/functions/verifyPassword';
 import instance from '../../api/instance';
-import verifyPassword from 'src/components/verifyPassword';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import { FLOW_NODE_TYPE_STATUS } from 'src/pages/workflow/MyProcess/config';
@@ -50,8 +50,6 @@ export default class Header extends Component<any, any> {
     isRequest: false,
     isUrged: false,
   };
-
-  password = '';
 
   /**
    * 头部更多操作的处理逻辑
@@ -289,7 +287,7 @@ export default class Header extends Component<any, any> {
       checkNeedAuth: true,
       success,
       fail: result => {
-        this.verifyPasswordDialog(result === 'showPassword', success);
+        if (result) this.verifyPasswordDialog(result === 'showPasswordAndNoneVerification', success);
       },
     });
   }
@@ -297,45 +295,17 @@ export default class Header extends Component<any, any> {
   /**
    * 验证码弹层
    */
-  verifyPasswordDialog(removeNoneVerification: boolean, callback = () => {}) {
+  verifyPasswordDialog(allowNoVerify: boolean, callback = () => {}) {
     const { projectId } = this.props;
 
-    Dialog.confirm({
+    VerifyPasswordConfirm.confirm({
       title: _l('安全认证'),
-      description: (
-        <VerifyPasswordInput
-          showSubTitle={false}
-          isRequired={true}
-          autoFocus={true}
-          allowNoVerify={!removeNoneVerification}
-          onChange={({ password, isNoneVerification }) => {
-            if (password !== undefined) this.password = password;
-            if (isNoneVerification !== undefined) this.isNoneVerification = isNoneVerification;
-          }}
-        />
-      ),
-      onOk: () => {
-        return new Promise<void>((resolve, reject) => {
-          if (!this.password || !this.password.trim()) {
-            alert(_l('请输入密码'), 3);
-            return;
-          }
-
-          verifyPassword({
-            projectId,
-            password: this.password,
-            closeImageValidation: true,
-            isNoneVerification: this.isNoneVerification,
-            success: () => {
-              callback();
-              resolve();
-            },
-            fail: () => {
-              reject(true);
-            },
-          });
-        });
-      },
+      projectId,
+      isRequired: true,
+      showVerifyType: true,
+      allowNoVerify,
+      closeImageValidation: true,
+      onOk: callback,
     });
   }
 

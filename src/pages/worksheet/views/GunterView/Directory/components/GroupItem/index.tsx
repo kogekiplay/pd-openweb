@@ -250,10 +250,11 @@ let GroupItem = class GroupItem extends Component<any, any> {
   }
 
   renderVirtualContent() {
-    const { group, groupRowVisible, visibleRows = [], visibleRange = {} } = this.props;
+    const { group, groupRowVisible, addRowVisible, visibleRows = [], visibleRange = {} } = this.props;
     const rows = this.getRows();
     const allowAdd = this.getAllowAdd();
-    const addRecordVisible = visibleRange.endIndex >= group.openCount - 1;
+    const addRecordVisible =
+      typeof addRowVisible === 'boolean' ? addRowVisible : visibleRange.endIndex >= (group.openCount || 0) - 1;
 
     return (
       <Fragment>

@@ -216,7 +216,7 @@ export function updateRecord(
             control =>
               (changedIds.indexOf(control.controlId) > -1 && control.type !== 30) || _.includes([31], control.type),
           )
-          .map(control => formatControlToServer(control));
+          .map(control => formatControlToServer(control, { isDraft }));
   let apiargs: ApiArgs = {
     appId,
     viewId,

@@ -41,16 +41,22 @@ export interface VisibleGunterGroup<
 > {
   group: TGroup;
   groupVisible: boolean;
+  addRowVisible: boolean;
   rows: Array<VisibleGunterRow<TRow>>;
 }
 
-export const getGunterRowCount = (grouping: GunterGroupLike[] = []): number => {
+export const getGunterRowCount = (grouping: GunterGroupLike[] = [], includeAddRow = false): number => {
   const lastGroup = grouping.length ? grouping[grouping.length - 1] : undefined;
-  return lastGroup?.openCount || 0;
+  const baseCount = lastGroup?.openCount || 0;
+  return includeAddRow && grouping.length > 0 ? baseCount + 1 : baseCount;
 };
 
-export const getGunterScrollerHeight = (grouping: GunterGroupLike[] = [], wrapperHeight = 0): number => {
-  const contentHeight = getGunterRowCount(grouping) * GUNTER_ROW_HEIGHT;
+export const getGunterScrollerHeight = (
+  grouping: GunterGroupLike[] = [],
+  wrapperHeight = 0,
+  includeAddRow = false,
+): number => {
+  const contentHeight = getGunterRowCount(grouping, includeAddRow) * GUNTER_ROW_HEIGHT;
 
   return contentHeight >= wrapperHeight ? contentHeight + GUNTER_SCROLL_BOTTOM_MARGIN : wrapperHeight;
 };
@@ -59,8 +65,9 @@ export const getGunterVisibleRange = (
   scroll?: GunterScrollLike | null,
   grouping: GunterGroupLike[] = [],
   overscan = GUNTER_OVERSCAN_ROWS,
+  includeAddRow = false,
 ): GunterVisibleRange => {
-  const totalRows = getGunterRowCount(grouping);
+  const totalRows = getGunterRowCount(grouping, includeAddRow);
 
   if (!totalRows || !scroll || !scroll.wrapperHeight) {
     return {
@@ -98,30 +105,35 @@ export const getVisibleGunterGroups = <
   grouping: TGroup[] = [],
   visibleRange: Partial<GunterVisibleRange> = {},
   withoutArrangementVisible?: boolean,
+  includeAddRow = false,
 ): Array<VisibleGunterGroup<TRow, TGroup>> => {
   const startIndex = Math.max(0, visibleRange.startIndex || 0);
   const endIndex =
     typeof visibleRange.endIndex === 'number' && Number.isFinite(visibleRange.endIndex)
       ? visibleRange.endIndex
-      : getGunterRowCount(grouping) - 1;
+      : getGunterRowCount(grouping, includeAddRow) - 1;
 
   if (endIndex < startIndex) {
     return [];
   }
 
-  return grouping.reduce<Array<VisibleGunterGroup<TRow, TGroup>>>((result, group) => {
-    const groupIndex = typeof group.groupingIndex === 'number' && Number.isFinite(group.groupingIndex) ? group.groupingIndex : 0;
+  return grouping.reduce<Array<VisibleGunterGroup<TRow, TGroup>>>((result, group, groupPos) => {
+    const groupIndex =
+      typeof group.groupingIndex === 'number' && Number.isFinite(group.groupingIndex) ? group.groupingIndex : 0;
     const firstIndex = group.hide ? groupIndex + 1 : groupIndex;
     const lastIndex = (group.openCount || 0) - 1;
+    const addRowIndex = group.openCount || 0;
+    const addRowVisible =
+      includeAddRow && groupPos === grouping.length - 1 && addRowIndex >= startIndex && addRowIndex <= endIndex;
 
-    if (lastIndex < startIndex || firstIndex > endIndex) {
+    if ((lastIndex < startIndex || firstIndex > endIndex) && !addRowVisible) {
       return result;
     }
 
     const groupVisible = !group.hide && groupIndex >= startIndex && groupIndex <= endIndex;
     const rows: Array<VisibleGunterRow<TRow>> = [];
 
-    if (group.subVisible) {
+    if (group.subVisible && lastIndex >= startIndex && firstIndex <= endIndex) {
       const groupRows = getVisibleRows(group.rows || [], withoutArrangementVisible);
       const firstRowIndex = groupIndex + 1;
       const start = Math.max(0, startIndex - firstRowIndex);
@@ -139,10 +151,11 @@ export const getVisibleGunterGroups = <
       }
     }
 
-    if (groupVisible || rows.length) {
+    if (groupVisible || rows.length || addRowVisible) {
       result.push({
         group,
         groupVisible,
+        addRowVisible,
         rows,
       });
     }
