@@ -83,7 +83,7 @@ import * as actions from './redux/actions';
 import type { ChildTableDispatch, ChildTableState } from 'src/utils/subListStoreTypes';
 import RowDragManager, {
   canEnableChildTableDragAndInsert,
-  createViewModeSortQueue,
+  getViewModeSortQueue,
   type ViewModeSortQueue,
 } from './rowDrag';
 import RowDetailMobile from './RowDetailMobileModal';
@@ -247,7 +247,7 @@ class ChildTable extends React.Component<any, any> {
   /** 展开态单元格额外占用的宽度 */
   declare expandCellAppendWidth: number;
   declare rowDragManager: RowDragManager;
-  declare viewModeSortQueue: ViewModeSortQueue<RecordRow>;
+  declare activeViewModeSortQueue: ViewModeSortQueue<RecordRow> | undefined;
   declare canDragRow: boolean;
   declare canInsertRow: boolean;
   declare prevCanDragRow: boolean;
@@ -341,7 +341,6 @@ class ChildTable extends React.Component<any, any> {
     this.loadingMaskDismissed = false;
     this.showLoadingMask = false;
     this.rowDragManager = new RowDragManager();
-    this.viewModeSortQueue = createViewModeSortQueue<RecordRow>();
   }
 
   override componentDidMount() {
@@ -542,7 +541,8 @@ class ChildTable extends React.Component<any, any> {
     $(this.childTableCon).off('mouseleave', '.cell:not(.row-head)', this.handleCellMouseLeave);
     this.handleMouseLeave();
     this.rowDragManager && this.rowDragManager.destroy();
-    this.viewModeSortQueue && this.viewModeSortQueue.reset();
+    // 卸载时仅解绑当前组件实例的 UI 回滚回调，不清空待提交排序队列，确保关闭弹窗时后续排序仍能落库。
+    this.activeViewModeSortQueue && this.activeViewModeSortQueue.detachUi(this);
     hideFloatInsertNow();
     hideFloatDragNow();
     window.removeEventListener('keydown', this.handleKeyDown);
@@ -992,7 +992,10 @@ class ChildTable extends React.Component<any, any> {
         this.props.moveRow({ fromRowId, toRowId, position, silent: viewMode });
         if (viewMode && store && previousRows) {
           const orderedRows = store.getState().rows.slice();
-          this.viewModeSortQueue.enqueue(
+          const queueKey = `${recordId}:${control.controlId}`;
+          const sortQueue = getViewModeSortQueue<RecordRow>(queueKey);
+          this.activeViewModeSortQueue = sortQueue;
+          sortQueue.enqueue(
             previousRows,
             orderedRows,
             (rowsToSave, done) => {
@@ -1013,6 +1016,7 @@ class ChildTable extends React.Component<any, any> {
                 this.props.updateTreeTableViewData?.();
               }
             },
+            this,
           );
         }
       },

@@ -10,15 +10,31 @@
   const ROOT = path.resolve(__dirname, '../../../../..');
 
   interface RowDragModule {
-    createViewModeSortQueue: <T>() => {
+    createViewModeSortQueue: <T>(onIdle?: () => void) => {
       enqueue: (
         previousRows: T[],
         orderedRows: T[],
         submit: (rowsToSave: T[], done: (err: unknown) => void) => void,
         onRollback: (rollbackRows: T[]) => void,
+        owner?: object,
       ) => void;
+      detachUi: (owner?: object) => void;
+      isIdle: () => boolean;
       reset: () => void;
     };
+    getViewModeSortQueue: <T>(key: string) => {
+      enqueue: (
+        previousRows: T[],
+        orderedRows: T[],
+        submit: (rowsToSave: T[], done: (err: unknown) => void) => void,
+        onRollback: (rollbackRows: T[]) => void,
+        owner?: object,
+      ) => void;
+      detachUi: (owner?: object) => void;
+      isIdle: () => boolean;
+      reset: () => void;
+    };
+    getActiveViewModeSortQueueCount: () => number;
     reorderRowsById: <T extends { rowid?: string }>(
       rows: T[],
       fromRowId: string,
@@ -186,7 +202,13 @@
     };
   }
 
-  const { canEnableChildTableDragAndInsert, createViewModeSortQueue, reorderRowsById } = loadRowDrag();
+  const {
+    canEnableChildTableDragAndInsert,
+    createViewModeSortQueue,
+    getActiveViewModeSortQueueCount,
+    getViewModeSortQueue,
+    reorderRowsById,
+  } = loadRowDrag();
 
   test('reorderRowsById moves row before and after target without mutating input', () => {
     const rows = [{ rowid: 'r1' }, { rowid: 'r2' }, { rowid: 'r3' }, { rowid: 'r4' }];
@@ -379,7 +401,8 @@
       path.join(ROOT, 'src/pages/worksheet/components/ChildTable/ChildTable.tsx'),
       'utf8',
     );
-    assert.match(childTableSource, /viewModeSortQueue\.enqueue/);
+    assert.match(childTableSource, /getViewModeSortQueue/);
+    assert.match(childTableSource, /activeViewModeSortQueue\.detachUi\(this\)/);
     assert.match(childTableSource, /type:\s*'UPDATE_STATE',\s*state:\s*rollbackRows/);
   });
 
@@ -479,5 +502,44 @@
     assert.equal(submitted.length, 2);
     submitted[1]!.done(new Error('req2 failed'));
     assert.deepEqual(uiRows, initial);
+  });
+
+  test('unmounting modal before req1 settles still flushes req2 and never calls detached UI onRollback; registry auto-cleans', () => {
+    const queueKey = 'rec-99:sub-99';
+    const owner = { id: 'child-table-instance-1' };
+    const queue = getViewModeSortQueue<{ rowid: string }>(queueKey);
+    const initial = [{ rowid: 'r1' }, { rowid: 'r2' }, { rowid: 'r3' }];
+    const order1 = [{ rowid: 'r3' }, { rowid: 'r1' }, { rowid: 'r2' }];
+    const order2 = [{ rowid: 'r2' }, { rowid: 'r3' }, { rowid: 'r1' }];
+
+    const submitted: Array<{ rows: Array<{ rowid: string }>; done: (err: unknown) => void }> = [];
+    let rollbackCalls = 0;
+    const submit = (rowsToSave: Array<{ rowid: string }>, done: (err: unknown) => void) => {
+      submitted.push({ rows: rowsToSave, done });
+    };
+    const onRollback = () => {
+      rollbackCalls += 1;
+    };
+
+    // Two consecutive drags enqueued on the registry queue
+    queue.enqueue(initial, order1, submit, onRollback, owner);
+    queue.enqueue(order1, order2, submit, onRollback, owner);
+    assert.equal(submitted.length, 1);
+    assert.equal(getActiveViewModeSortQueueCount(), 1);
+
+    // Record modal closes & ChildTable unmounts before req1 settles -> detaches UI only
+    queue.detachUi(owner);
+
+    // req1 settles -> req2 MUST STILL BE SUBMITTED to server!
+    submitted[0]!.done(null);
+    assert.equal(submitted.length, 2);
+    assert.deepEqual(submitted[1]?.rows, order2);
+    assert.equal(getActiveViewModeSortQueueCount(), 1);
+
+    // Even if req2 fails after unmount -> detached UI onRollback must NOT be called, and registry recycles entry
+    submitted[1]!.done(new Error('req2 failed after close'));
+    assert.equal(rollbackCalls, 0);
+    assert.equal(queue.isIdle(), true);
+    assert.equal(getActiveViewModeSortQueueCount(), 0);
   });
 })();

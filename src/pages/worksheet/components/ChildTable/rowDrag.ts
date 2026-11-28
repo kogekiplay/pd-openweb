@@ -31,7 +31,10 @@ export interface ViewModeSortQueue<T> {
     orderedRows: T[],
     submit: (rowsToSave: T[], done: (err: unknown) => void) => void,
     onRollback: (rollbackRows: T[]) => void,
+    owner?: object,
   ) => void;
+  detachUi: (owner?: object) => void;
+  isIdle: () => boolean;
   reset: () => void;
 }
 
@@ -39,17 +42,26 @@ export interface ViewModeSortQueue<T> {
  * 查看态拖拽排序的严格串行提交器（single in-flight + latest-coalescing queue）：
  * - 同一时刻最多 1 个排序保存请求在途；
  * - 在途期间再次拖拽只合并更新最新待提交顺序，不并发发出第二条请求；
- * - 在途请求成功：更新 confirmedRows 为该顺序，若仍有待提交顺序则立即续发；
- * - 在途请求失败：若仍有更新的待提交顺序则继续提交最新目标；队列已空时回滚至 confirmedRows，
- *   确保界面顺序始终与服务端最后确认顺序 100% 一致。
+ * - 卸载组件时仅调用 detachUi() 解绑界面回滚回调，不丢弃队列中尚未发出的最新顺序；
+ * - 队列排空且无在途请求时触发 onIdle，供模块级 registry 自动回收防泄漏。
  */
-export function createViewModeSortQueue<T>(): ViewModeSortQueue<T> {
+export function createViewModeSortQueue<T>(onIdle?: () => void): ViewModeSortQueue<T> {
   let generation = 0;
   let inFlight = false;
   let confirmedRows: T[] | null = null;
   let pendingTargetRows: T[] | null = null;
   let pendingSubmit: ((rowsToSave: T[], done: (err: unknown) => void) => void) | null = null;
   let pendingOnRollback: ((rollbackRows: T[]) => void) | null = null;
+  let rollbackOwner: object | undefined;
+
+  const notifyIfIdle = () => {
+    if (!inFlight && !pendingTargetRows) {
+      pendingSubmit = null;
+      pendingOnRollback = null;
+      rollbackOwner = undefined;
+      onIdle?.();
+    }
+  };
 
   const flush = (expectedGen: number) => {
     if (inFlight || !pendingTargetRows || !pendingSubmit) {
@@ -58,7 +70,6 @@ export function createViewModeSortQueue<T>(): ViewModeSortQueue<T> {
 
     const targetRows = pendingTargetRows.slice();
     const submitFn = pendingSubmit;
-    const rollbackFn = pendingOnRollback;
     pendingTargetRows = null;
     inFlight = true;
     let settled = false;
@@ -74,6 +85,8 @@ export function createViewModeSortQueue<T>(): ViewModeSortQueue<T> {
         confirmedRows = targetRows.slice();
         if (pendingTargetRows) {
           flush(expectedGen);
+        } else {
+          notifyIfIdle();
         }
         return;
       }
@@ -83,21 +96,34 @@ export function createViewModeSortQueue<T>(): ViewModeSortQueue<T> {
         return;
       }
 
-      if (confirmedRows && rollbackFn) {
-        rollbackFn(confirmedRows.slice());
+      const activeRollback = pendingOnRollback;
+      const rollbackSnapshot = confirmedRows ? confirmedRows.slice() : null;
+      notifyIfIdle();
+      if (rollbackSnapshot && activeRollback) {
+        activeRollback(rollbackSnapshot);
       }
     });
   };
 
   return {
-    enqueue(previousRows, orderedRows, submit, onRollback) {
+    enqueue(previousRows, orderedRows, submit, onRollback, owner) {
       if (!inFlight) {
         confirmedRows = previousRows.slice();
       }
       pendingTargetRows = orderedRows.slice();
       pendingSubmit = submit;
       pendingOnRollback = onRollback;
+      rollbackOwner = owner;
       flush(generation);
+    },
+    detachUi(owner) {
+      if (!owner || owner === rollbackOwner) {
+        pendingOnRollback = null;
+        rollbackOwner = undefined;
+      }
+    },
+    isIdle() {
+      return !inFlight && !pendingTargetRows;
     },
     reset() {
       generation += 1;
@@ -106,8 +132,31 @@ export function createViewModeSortQueue<T>(): ViewModeSortQueue<T> {
       pendingTargetRows = null;
       pendingSubmit = null;
       pendingOnRollback = null;
+      rollbackOwner = undefined;
+      onIdle?.();
     },
   };
+}
+
+const viewModeSortQueueRegistry = new Map<string, ViewModeSortQueue<unknown>>();
+
+export function getViewModeSortQueue<T>(key: string): ViewModeSortQueue<T> {
+  const existing = viewModeSortQueueRegistry.get(key) as ViewModeSortQueue<T> | undefined;
+  if (existing) {
+    return existing;
+  }
+
+  const queue = createViewModeSortQueue<T>(() => {
+    if (viewModeSortQueueRegistry.get(key) === (queue as unknown as ViewModeSortQueue<unknown>)) {
+      viewModeSortQueueRegistry.delete(key);
+    }
+  });
+  viewModeSortQueueRegistry.set(key, queue as unknown as ViewModeSortQueue<unknown>);
+  return queue;
+}
+
+export function getActiveViewModeSortQueueCount(): number {
+  return viewModeSortQueueRegistry.size;
 }
 
 export function reorderRowsById<T extends { rowid?: string | undefined }>(

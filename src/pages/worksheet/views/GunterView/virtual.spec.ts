@@ -204,8 +204,27 @@
     // Grouped views must NOT synthesize an ungrouped bucket
     assert.deepEqual(ensureUngroupedBucket([], 'group_field_id', '-1'), []);
 
-    // 2. End-to-end Redux action execution for createRecord & addNewRecord when grouping = []
+    // 2. End-to-end Redux action execution using REAL GunterView/util time & width calculation!
     const root = path.resolve(__dirname, '../../../../..');
+    const gunterUtilPath = path.join(root, 'src/pages/worksheet/views/GunterView/util.ts');
+    const utilCompiled = transformFileSync(gunterUtilPath, {
+      babelrc: false,
+      plugins: ['@babel/plugin-transform-modules-commonjs'],
+    });
+    const utilMod: { exports: Record<string, unknown> } = { exports: {} };
+    const utilRequire = (specifier: string): unknown => {
+      if (specifier === 'lodash') return require('lodash');
+      if (specifier === 'moment') return require('moment');
+      if (specifier === './config' || specifier === 'src/pages/worksheet/views/GunterView/config') {
+        return { PERIOD_TYPE: { day: 0, week: 1, month: 2, quarter: 3, year: 4 } };
+      }
+      if (specifier === 'src/utils/common') return { formatTime: (t: unknown) => t };
+      if (specifier === 'src/utils/control') return { isTimeStyle: () => false };
+      return {};
+    };
+    Reflect.set(globalThis, '_l', (s: string) => s);
+    new Function('module', 'exports', 'require', utilCompiled.code)(utilMod, utilMod.exports, utilRequire);
+
     const gunterActionsPath = path.join(root, 'src/pages/worksheet/redux/actions/gunterview.ts');
     const { code } = transformFileSync(gunterActionsPath, {
       babelrc: false,
@@ -226,15 +245,10 @@
         specifier === 'worksheet/views/GunterView/util' ||
         specifier === 'src/pages/worksheet/views/GunterView/util'
       ) {
-        return {
-          groupingTimeBlock: (g: unknown) => g,
-          fillRecordTimeBlockColor: (r: unknown) => r,
-          formatRecordTime: (r: Record<string, unknown>) => ({ ...r, diff: 1 }),
-          getRecordIndex: () => 0,
-        };
+        return utilMod.exports;
       }
       if (specifier === 'src/pages/worksheet/views/GunterView/config') {
-        return { PERIOD_TYPE: { day: 0 } };
+        return { PERIOD_TYPE: { day: 0, week: 1, month: 2, quarter: 3, year: 4 } };
       }
       return {};
     };
@@ -256,13 +270,21 @@
       record: Record<string, unknown>,
     ) => (dispatch: (a: unknown) => void, getState: () => unknown) => void;
 
+    const today = require('moment')().format('YYYY-MM-DD');
+    const periodStart = require('moment')().subtract(10, 'days').format('YYYY-MM-DD');
+    const periodEnd = require('moment')().add(10, 'days').format('YYYY-MM-DD');
+    const periodList = Array.from({ length: 21 }, (_, idx) => {
+      const time = require('moment')(periodStart).add(idx, 'days').format('YYYY-MM-DD');
+      return { time, width: 40, days: [{ time }] };
+    });
+
     const runWithState = (initialGrouping: unknown[]) => {
       const state = {
         sheet: {
           controls: [{ controlId: 'title_cid', attribute: 1, type: 2 }],
           gunterView: {
             grouping: initialGrouping,
-            periodList: [],
+            periodList,
             withoutArrangementVisible: true,
             viewConfig: {
               viewControl: '',
@@ -270,6 +292,13 @@
               endId: 'end_cid',
               startType: 15,
               endType: 15,
+              startFormat: 'YYYY-MM-DD',
+              endFormat: 'YYYY-MM-DD',
+              endZeroFormat: 'YYYY-MM-DD',
+              minDayWidth: 40,
+              onlyWorkDay: false,
+              periodType: 0,
+              dayOff: [],
               colorId: '',
               milepost: '',
             },
@@ -291,7 +320,7 @@
       return { state, actions, dispatch };
     };
 
-    // Quick add on empty grouping = [] -> creates editable row inside -1 bucket with editIndex = 0
+    // Quick add on empty grouping = [] -> creates editable row inside -1 bucket AND calculates non-zero group/row widths
     const quickCtx = runWithState([]);
     createRecord('-1', false)(quickCtx.dispatch, () => quickCtx.state);
     const editAction = quickCtx.actions.find(a => a.type === 'CHANGE_GUNTER_EDIT_INDEX');
@@ -299,28 +328,50 @@
     const quickGroups = quickCtx.state.sheet.gunterView.grouping as Array<{
       key: string;
       openCount: number;
-      rows: Array<{ isEdit?: boolean; groupId?: string }>;
+      startTime?: string;
+      endTime?: string;
+      width?: number;
+      rows: Array<{ isEdit?: boolean; groupId?: string; width?: number }>;
     }>;
     assert.equal(quickGroups.length, 1);
     assert.equal(quickGroups[0]?.key, '-1');
     assert.equal(quickGroups[0]?.openCount, 1);
+    assert.equal(quickGroups[0]?.startTime, today);
+    assert.equal(quickGroups[0]?.endTime, today);
+    assert.ok((quickGroups[0]?.width || 0) > 0, 'Quick-add group width must be > 0 for TimeBlock');
     assert.equal(quickGroups[0]?.rows.length, 1);
     assert.equal(quickGroups[0]?.rows[0]?.isEdit, true);
+    assert.ok((quickGroups[0]?.rows[0]?.width || 0) > 0, 'Quick-add row width must be > 0 for TimeBlock');
 
-    // Form add on empty grouping = [] -> inserts first saved record into -1 bucket immediately
+    // Form add on empty grouping = [] -> first record with start/end time renders in BOTH directory AND right-side TimeBlock
     const formCtx = runWithState([]);
-    addNewRecord({ rowid: 'rec-first', title_cid: 'First Task' })(formCtx.dispatch, () => formCtx.state);
+    const recStart = require('moment')(periodStart).add(2, 'days').format('YYYY-MM-DD');
+    const recEnd = require('moment')(periodStart).add(5, 'days').format('YYYY-MM-DD');
+    addNewRecord({
+      rowid: 'rec-first',
+      title_cid: 'First Task',
+      start_cid: recStart,
+      end_cid: recEnd,
+    })(formCtx.dispatch, () => formCtx.state);
     const formGroups = formCtx.state.sheet.gunterView.grouping as Array<{
       key: string;
       openCount: number;
       totalNum: number;
-      rows: Array<{ rowid?: string; groupId?: string }>;
+      startTime?: string;
+      endTime?: string;
+      width?: number;
+      rows: Array<{ rowid?: string; groupId?: string; width?: number; diff?: number }>;
     }>;
     assert.equal(formGroups.length, 1);
     assert.equal(formGroups[0]?.key, '-1');
     assert.equal(formGroups[0]?.openCount, 1);
     assert.equal(formGroups[0]?.totalNum, 1);
+    assert.equal(formGroups[0]?.startTime, recStart);
+    assert.equal(formGroups[0]?.endTime, recEnd);
+    assert.ok((formGroups[0]?.width || 0) > 0, 'Form-add group width must be > 0 so TimeBlock renders it');
     assert.equal(formGroups[0]?.rows.length, 1);
     assert.equal(formGroups[0]?.rows[0]?.rowid, 'rec-first');
+    assert.ok((formGroups[0]?.rows[0]?.width || 0) > 0, 'Form-add row time block width must be > 0');
+    assert.ok(periodEnd > recEnd);
   });
 })();

@@ -494,9 +494,12 @@ export const createRecord = (id, isMilepost = false) => {
           record[milepost] = '1';
         }
 
+        const newRows = (group.rows || []).concat(record);
+        const times = getRowsTime(newRows);
         return {
           ...group,
-          rows: (group.rows || []).concat(record),
+          ...times,
+          rows: newRows,
         };
       }
 
@@ -969,8 +972,10 @@ export const addNewRecord = (record, addIndex?) => {
           ? existingRows.slice(0, addIndex).concat(newRecord, existingRows.slice(addIndex))
           : existingRows.concat(newRecord);
 
+        const times = getRowsTime(newRows);
         return {
           ...item,
+          ...times,
           totalNum: typeof item.totalNum === 'number' ? item.totalNum + 1 : newRows.length,
           rows: newRows,
         };
