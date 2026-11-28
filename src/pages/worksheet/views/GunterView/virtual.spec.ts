@@ -145,11 +145,34 @@
       [],
     );
 
-    // With add-row (directory ungrouped view): virtual row 0 renders the inline add action
+    // With add-row (directory ungrouped view, single empty group): virtual row 0 renders the inline add action
     assert.equal(getGunterRowCount(emptyUngrouped, true), 1);
     const range = getGunterVisibleRange({ y: 0, wrapperHeight: 320 }, emptyUngrouped, 3, true);
     assert.deepEqual(range, { startIndex: 0, endIndex: 0 });
     const visible = getVisibleGunterGroups(emptyUngrouped, range, true, true);
+    assert.equal(visible.length, 1);
+    assert.equal(visible[0]?.group.key, '-1');
+    assert.equal(visible[0]?.groupVisible, false);
+    assert.equal(visible[0]?.addRowVisible, true);
+    assert.deepEqual(visible[0]?.rows, []);
+  });
+
+  test('empty ungrouped GunterView when backend returns data: [] (grouping = []) still renders inline add row', () => {
+    const noGroups: Array<{ key?: string; openCount?: number; rows?: Array<{ rowid?: string }> }> = [];
+
+    // Chart side (includeAddRow = false): stays empty
+    assert.equal(getGunterRowCount(noGroups, false), 0);
+    assert.deepEqual(getGunterVisibleRange({ y: 0, wrapperHeight: 320 }, noGroups, 3, false), {
+      startIndex: 0,
+      endIndex: -1,
+    });
+    assert.deepEqual(getVisibleGunterGroups(noGroups, { startIndex: 0, endIndex: -1 }, true, false), []);
+
+    // Directory ungrouped side (includeAddRow = true): independently renders standalone add row at index 0
+    assert.equal(getGunterRowCount(noGroups, true), 1);
+    const range = getGunterVisibleRange({ y: 0, wrapperHeight: 320 }, noGroups, 3, true);
+    assert.deepEqual(range, { startIndex: 0, endIndex: 0 });
+    const visible = getVisibleGunterGroups(noGroups, range, true, true);
     assert.equal(visible.length, 1);
     assert.equal(visible[0]?.group.key, '-1');
     assert.equal(visible[0]?.groupVisible, false);

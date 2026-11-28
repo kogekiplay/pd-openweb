@@ -254,6 +254,7 @@ export default function RelationSearch(props: any) {
     tablePageIndex,
     loadError,
     failedPageIndex = 1,
+    failedKeywords = '',
     failedLoadedCount = 0,
   } = state;
   const allowOpenRecord = _.get(advancedSetting, 'allowlink') === '1' && !_.get(window, 'shareState.shareId');
@@ -286,6 +287,7 @@ export default function RelationSearch(props: any) {
 
     setState((oldState: any) => ({
       ...oldState,
+      keywords: nextKeywords,
       isLoadingMore: true,
       loading: isListStyle || nextPageIndex === 1,
       loadError: false,
@@ -420,6 +422,7 @@ export default function RelationSearch(props: any) {
         ...oldState,
         ...resolveRelationSearchErrorState({
           failedPageIndex: nextPageIndex,
+          failedKeywords: nextKeywords,
           loadedCount,
           existingRecordCount: (oldState.records || []).length,
         }),
@@ -744,12 +747,14 @@ export default function RelationSearch(props: any) {
     );
   };
 
+  const handleRetryLoad = () => loadRecords(failedPageIndex, failedKeywords, controls, failedLoadedCount);
+
   const isInitialEmpty = !loading && !loadError && !keywords && _.isEmpty(records);
 
-  if (loadError && !loading && _.isEmpty(records)) {
+  if (loadError && !loading && _.isEmpty(records) && !showExpand) {
     return (
       <div className="mBottom10">
-        <LoadingButton onClick={() => loadRecords(1, keywords)}>{_l('加载失败，点击重试')}</LoadingButton>
+        <LoadingButton onClick={handleRetryLoad}>{_l('加载失败，点击重试')}</LoadingButton>
       </div>
     );
   }
@@ -804,9 +809,7 @@ export default function RelationSearch(props: any) {
           {!loading && renderConfiguredContent()}
           {loadError && !loading && !_.isEmpty(records) && (
             <div className="mBottom10">
-              <LoadingButton onClick={() => loadRecords(failedPageIndex, keywords, controls, failedLoadedCount)}>
-                {_l('加载失败，点击重试')}
-              </LoadingButton>
+              <LoadingButton onClick={handleRetryLoad}>{_l('加载失败，点击重试')}</LoadingButton>
             </div>
           )}
           {!isMultipleCardStyle && !isMultipleListStyle && !isMultipleTableStyle && records.length > 3 && (
@@ -869,6 +872,11 @@ export default function RelationSearch(props: any) {
                       })}
                     >
                       {renderConfiguredContent({ expanded: true, displayType: expandShowType })}
+                      {loadError && !loading && (
+                        <div className="mBottom10">
+                          <LoadingButton onClick={handleRetryLoad}>{_l('加载失败，点击重试')}</LoadingButton>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -957,6 +965,11 @@ export default function RelationSearch(props: any) {
               mobileIsEdit,
             }}
           />
+          {loadError && !loading && !_.isEmpty(records) && (
+            <div className="mBottom10">
+              <LoadingButton onClick={handleRetryLoad}>{_l('加载失败，点击重试')}</LoadingButton>
+            </div>
+          )}
         </Fragment>
       ) : (
         <Texts

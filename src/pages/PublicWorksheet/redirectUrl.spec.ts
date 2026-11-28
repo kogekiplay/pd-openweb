@@ -7,7 +7,6 @@
   interface PublicWorksheetUtilsExports {
     getAfterSubmitJumpUrl: (afterSubmit?: Record<string, unknown>, fillData?: Array<Record<string, unknown>>) => string;
     sanitizeRedirectUrl: (rawUrl?: string | null) => string;
-    safeDecodeReturnUrl: (rawUrl?: string | null) => string;
   }
 
   function loadUtils(): PublicWorksheetUtilsExports {
@@ -39,11 +38,12 @@
     return mod.exports as PublicWorksheetUtilsExports;
   }
 
-  const { getAfterSubmitJumpUrl, sanitizeRedirectUrl, safeDecodeReturnUrl } = loadUtils();
+  const { getAfterSubmitJumpUrl, sanitizeRedirectUrl } = loadUtils();
 
   const fillData = [
     { controlId: 'order_no', value: 'ORD-42' },
     { controlId: 'user_name', value: 'Alice' },
+    { controlId: 'empty_field', value: '' },
     { controlId: 'discount', value: '50%' },
     { controlId: 'note', value: 'a&b=1#top' },
     { controlId: 'slug', value: '50% off/deal' },
@@ -52,7 +52,7 @@
     { controlId: 'evil_data', value: 'data:text/html,<script>alert(1)</script>' },
   ];
 
-  // Basic redirect & missing field
+  // Basic redirect & real empty control replacement
   assert.equal(getAfterSubmitJumpUrl({ action: 1, content: 'ok' }, fillData), '');
   assert.equal(
     getAfterSubmitJumpUrl(
@@ -63,10 +63,10 @@
   );
   assert.equal(
     getAfterSubmitJumpUrl(
-      { action: 2, content: JSON.stringify({ value: 'https://shop.example.com/pay?missing=$missing_id$' }) },
+      { action: 2, content: JSON.stringify({ value: 'https://shop.example.com/pay?empty=$empty_field$' }) },
       fillData,
     ),
-    'https://shop.example.com/pay?missing=',
+    'https://shop.example.com/pay?empty=',
   );
   assert.equal(
     getAfterSubmitJumpUrl(
@@ -83,7 +83,7 @@
     'https://legacy.example.com/done',
   );
 
-  // Preserve literal '$' in template while interpolating real control placeholders
+  // Preserve literal '$' AND non-control '$24$' tokens verbatim while replacing real controls
   assert.equal(
     getAfterSubmitJumpUrl(
       { action: 2, content: JSON.stringify({ value: 'https://shop.example.com/pay?price=$100&order=$order_no$' }) },
@@ -98,6 +98,13 @@
     ),
     'https://shop.example.com/pay?promo=50$&u=Alice',
   );
+  assert.equal(
+    getAfterSubmitJumpUrl(
+      { action: 2, content: JSON.stringify({ value: 'https://shop.example.com/pay?tag=$24$&order=$order_no$' }) },
+      fillData,
+    ),
+    'https://shop.example.com/pay?tag=$24$&order=ORD-42',
+  );
 
   // Component-encode user values in query params and path segments (50%, &, #, /)
   const encodedQueryUrl = getAfterSubmitJumpUrl(
@@ -105,13 +112,12 @@
     fillData,
   );
   assert.equal(encodedQueryUrl, 'https://shop.example.com/pay?rate=50%25&note=a%26b%3D1%23top');
-  assert.doesNotThrow(() => decodeURIComponent(encodedQueryUrl));
 
   const encodedPathUrl = getAfterSubmitJumpUrl(
-    { action: 2, content: JSON.stringify({ value: 'https://shop.example.com/items/$slug$' }) },
+    { action: 2, content: JSON.stringify({ value: 'https://shop.example.com/items/$slug$?note=$note$' }) },
     fillData,
   );
-  assert.equal(encodedPathUrl, 'https://shop.example.com/items/50%25%20off%2Fdeal');
+  assert.equal(encodedPathUrl, 'https://shop.example.com/items/50%25%20off%2Fdeal?note=a%26b%3D1%23top');
 
   // Strict http:/https: protocol validation — block javascript:/data:/vbscript:/relative URLs
   assert.equal(
@@ -139,21 +145,22 @@
   assert.equal(sanitizeRedirectUrl('//evil.example.com/phish'), '');
   assert.equal(sanitizeRedirectUrl('http://ok.example.com/a'), 'http://ok.example.com/a');
 
-  // Payment return URL safe decoding — never throws URIError on raw '%' and blocks unsafe protocols
-  assert.equal(safeDecodeReturnUrl('https://shop.example.com/pay?rate=50%'), 'https://shop.example.com/pay?rate=50%');
-  assert.equal(
-    safeDecodeReturnUrl('https://shop.example.com/pay?rate=50%25&order=ORD-42'),
-    'https://shop.example.com/pay?rate=50%&order=ORD-42',
-  );
-  assert.equal(safeDecodeReturnUrl('javascript:alert(1)'), '');
+  // Embedded payment return URL preserves %2F, %26, %25 intact without double-decoding separators
+  const preservedPayReturnUrl = sanitizeRedirectUrl(encodedPathUrl);
+  assert.equal(preservedPayReturnUrl, 'https://shop.example.com/items/50%25%20off%2Fdeal?note=a%26b%3D1%23top');
+  assert.equal(preservedPayReturnUrl.includes('%2F'), true);
+  assert.equal(preservedPayReturnUrl.includes('%26'), true);
+  assert.equal(preservedPayReturnUrl.includes('%25'), true);
 
-  // PrePayorder payment return wiring uses sanitizeRedirectUrl + safeDecodeReturnUrl
+  // PrePayorder dispatches sanitized returnUrl directly without decodeURIComponent
   const prePayOrderSource = fs.readFileSync(
     path.resolve(__dirname, '../Admin/pay/PrePayorder/index.tsx'),
     'utf8',
   );
   assert.match(prePayOrderSource, /sanitizeRedirectUrl\(paySuccessReturnUrl\)/);
-  assert.match(prePayOrderSource, /safeDecodeReturnUrl\(safeReturnUrl\)/);
+  assert.match(prePayOrderSource, /returnUrl:\s*safeReturnUrl/);
+  assert.doesNotMatch(prePayOrderSource, /decodeURIComponent\(paySuccessReturnUrl\)/);
+  assert.doesNotMatch(prePayOrderSource, /safeDecodeReturnUrl\(/);
 
   // Verify PublicConfig rejects wrapped empty JSON redirect URLs
   const publicConfigHarness = require('../../../scripts/spec-fixtures/publicConfigLoader.ts') as {

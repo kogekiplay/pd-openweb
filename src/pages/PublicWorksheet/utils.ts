@@ -166,15 +166,20 @@ export const getAfterSubmitJumpUrl = (afterSubmit: Record<string, any> = {}, fil
   }
 
   const trimmedTemplate = template.trim();
-  const rendered = trimmedTemplate.replace(CONTROL_PLACEHOLDER_REG, (_fullMatch, rawCid: string, offset: number) => {
+  const rendered = trimmedTemplate.replace(CONTROL_PLACEHOLDER_REG, (fullMatch, rawCid: string, offset: number) => {
     const [cid = ''] = rawCid.split('~');
+    // 仅替换真实存在于表单控件集合中的占位符；非控件字面量（如 $24$）保持原样不删除。
+    if (!Object.prototype.hasOwnProperty.call(controlMap, cid)) {
+      return fullMatch;
+    }
+
     const rawValue = getValue(cid);
     if (!rawValue) {
       return '';
     }
 
     // 整条 URL 或开头由字段提供（含协议/域名）时不做组件级编码，由最终 sanitizeRedirectUrl 严格校验协议；
-    // 出现在路径段、查询参数或片段内的字段值统一组件级编码，避免 50%、&、# 等破坏 URL 或导致 decodeURIComponent 抛错。
+    // 出现在路径段、查询参数或片段内的字段值统一组件级编码，避免 50%、&、#、/ 等破坏 URL 结构。
     if (offset === 0) {
       return rawValue;
     }

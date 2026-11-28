@@ -81,7 +81,11 @@ import ChildTableSummaryCell from './ChildTableSummaryCell';
 import MobileTable from './MobileTable';
 import * as actions from './redux/actions';
 import type { ChildTableDispatch, ChildTableState } from 'src/utils/subListStoreTypes';
-import RowDragManager, { canEnableChildTableDragAndInsert } from './rowDrag';
+import RowDragManager, {
+  canEnableChildTableDragAndInsert,
+  createViewModeSortGuard,
+  type ViewModeSortGuard,
+} from './rowDrag';
 import RowDetailMobile from './RowDetailMobileModal';
 import RowDetail from './RowDetailModal';
 
@@ -243,6 +247,7 @@ class ChildTable extends React.Component<any, any> {
   /** 展开态单元格额外占用的宽度 */
   declare expandCellAppendWidth: number;
   declare rowDragManager: RowDragManager;
+  declare viewModeSortGuard: ViewModeSortGuard<RecordRow>;
   declare canDragRow: boolean;
   declare canInsertRow: boolean;
   declare prevCanDragRow: boolean;
@@ -336,6 +341,7 @@ class ChildTable extends React.Component<any, any> {
     this.loadingMaskDismissed = false;
     this.showLoadingMask = false;
     this.rowDragManager = new RowDragManager();
+    this.viewModeSortGuard = createViewModeSortGuard<RecordRow>();
   }
 
   override componentDidMount() {
@@ -536,6 +542,7 @@ class ChildTable extends React.Component<any, any> {
     $(this.childTableCon).off('mouseleave', '.cell:not(.row-head)', this.handleCellMouseLeave);
     this.handleMouseLeave();
     this.rowDragManager && this.rowDragManager.destroy();
+    this.viewModeSortGuard && this.viewModeSortGuard.reset();
     hideFloatInsertNow();
     hideFloatDragNow();
     window.removeEventListener('keydown', this.handleKeyDown);
@@ -983,8 +990,10 @@ class ChildTable extends React.Component<any, any> {
         const viewMode = !!(recordId && !recordEditing);
         const previousRows = viewMode && store ? store.getState().rows.slice() : undefined;
         this.props.moveRow({ fromRowId, toRowId, position, silent: viewMode });
-        if (viewMode && store) {
-          const orderedSids = filterEmptyChildTableRows(store.getState().rows).map((row: RecordRow) => ({
+        if (viewMode && store && previousRows) {
+          const orderedRows = store.getState().rows.slice();
+          const saveHandle = this.viewModeSortGuard.begin(previousRows, orderedRows);
+          const orderedSids = filterEmptyChildTableRows(orderedRows).map((row: RecordRow) => ({
             sid: row.rowid,
           }));
           updateRelateRecordSorts({
@@ -993,8 +1002,9 @@ class ChildTable extends React.Component<any, any> {
             isDraft: isDraft || from === FROM.DRAFT,
             changes: [{ ...control, editType: 31, value: JSON.stringify(orderedSids) }],
             onComplete: err => {
-              if (err && previousRows && !this.isUnmounted) {
-                store.dispatch({ type: 'UPDATE_STATE', state: previousRows });
+              const outcome = saveHandle.finish(err);
+              if (outcome.shouldRollback && outcome.rollbackRows && !this.isUnmounted) {
+                store.dispatch({ type: 'UPDATE_STATE', state: outcome.rollbackRows });
                 this.props.updateTreeTableViewData?.();
               }
             },

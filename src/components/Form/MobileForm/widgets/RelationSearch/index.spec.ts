@@ -25,6 +25,7 @@
     };
     resolveRelationSearchErrorState: (params: {
       failedPageIndex: number;
+      failedKeywords?: string;
       loadedCount: number;
       existingRecordCount: number;
     }) => {
@@ -32,6 +33,7 @@
       isLoadingMore: false;
       loadError: true;
       failedPageIndex: number;
+      failedKeywords: string;
       failedLoadedCount: number;
       showLoadMore: boolean;
     };
@@ -133,9 +135,10 @@
   assert.equal(pagesFetched, 5, 'Must stop after reaching 1,000 rows instead of fetching all 2,500');
   assert.equal(accumulated.length, 1000);
 
-  // Error recovery: metadata / page 1 failure resets loading and enables retry
+  // Error recovery: metadata / page 1 search failure resets loading and preserves failed keywords for retry
   const metaErrorState = helper.resolveRelationSearchErrorState({
     failedPageIndex: 1,
+    failedKeywords: 'urgent-order',
     loadedCount: 0,
     existingRecordCount: 0,
   });
@@ -144,13 +147,15 @@
     isLoadingMore: false,
     loadError: true,
     failedPageIndex: 1,
+    failedKeywords: 'urgent-order',
     failedLoadedCount: 0,
     showLoadMore: false,
   });
 
-  // Error recovery: mid-pagination (page 3) failure resets loading, preserves existing records, and allows retry
+  // Error recovery: mid-pagination (page 3) failure resets loading, preserves existing records & keywords
   const midPageErrorState = helper.resolveRelationSearchErrorState({
     failedPageIndex: 3,
+    failedKeywords: 'alice',
     loadedCount: 400,
     existingRecordCount: 400,
   });
@@ -159,14 +164,18 @@
     isLoadingMore: false,
     loadError: true,
     failedPageIndex: 3,
+    failedKeywords: 'alice',
     failedLoadedCount: 400,
     showLoadMore: true,
   });
 
-  // Verify RelationSearch/index.tsx guards both metadata and row requests with try/catch & generation check
+  // Verify RelationSearch/index.tsx guards requests, preserves failed {pageIndex, keywords}, and renders retry inside full-screen Popup
   const componentSource = fs.readFileSync(path.join(__dirname, 'index.tsx'), 'utf8');
   assert.match(componentSource, /resolveRelationSearchPagePlan/);
   assert.match(componentSource, /resolveRelationSearchErrorState/);
+  assert.match(componentSource, /failedKeywords:\s*nextKeywords/);
+  assert.match(componentSource, /handleRetryLoad = \(\) => loadRecords\(failedPageIndex, failedKeywords, controls, failedLoadedCount\)/);
+  assert.match(componentSource, /renderConfiguredContent\(\{ expanded: true, displayType: expandShowType \}\)\}[\s\S]*?handleRetryLoad/);
   assert.match(componentSource, /catch\s*\(error\)\s*\{[\s\S]*?isCurrentRelationSearchRequest/);
 
   console.log('Mobile RelationSearch helper tests passed');

@@ -10,6 +10,7 @@ import * as actions from 'worksheet/redux/actions/gunterview';
 import GunterScroll from 'worksheet/views/GunterView/components/GunterScroll';
 import { isChartScrollLocked, setChartScrollLock, setGroupingScrollLock } from 'worksheet/views/GunterView/scrollState';
 import {
+  EMPTY_UNGROUPED_GUNTER_GROUP,
   getGunterScrollerHeight,
   getGunterVisibleRange,
   getVisibleGunterGroups,
@@ -227,9 +228,11 @@ let GroupWrap = class GroupWrap extends Component<any, any> {
     const { groupingScrollX, visibleRange } = this.state;
     const { width, grouping, widthConfig, viewConfig, withoutArrangementVisible } = this.props;
     if (isGunterExport) {
+      const exportGroups =
+        grouping.length === 0 && _.isEmpty(viewConfig?.viewControl) ? [EMPTY_UNGROUPED_GUNTER_GROUP] : grouping;
       return (
         <div>
-          {grouping.map(item => (
+          {exportGroups.map(item => (
             <GroupItem
               key={item.key}
               group={item}

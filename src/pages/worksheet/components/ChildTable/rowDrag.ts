@@ -25,6 +25,80 @@ export interface RowDragOptions {
   onReorder?: ((fromRowId: string, toRowId: string, position: RowDragPosition) => void) | undefined;
 }
 
+export interface ViewModeSortSaveFinishResult<T> {
+  shouldRollback: boolean;
+  rollbackRows?: T[] | undefined;
+}
+
+export interface ViewModeSortGuard<T> {
+  begin: (
+    previousRows: T[],
+    orderedRows: T[],
+  ) => {
+    seq: number;
+    finish: (err: unknown) => ViewModeSortSaveFinishResult<T>;
+  };
+  reset: () => void;
+}
+
+/**
+ * 查看态连续拖拽排序的并发回滚保护：
+ * - 单调递增请求代际序号，过期请求（早于最新拖拽发起）失败时绝不覆盖较新的本地/已确认顺序；
+ * - 维护上次服务端已确认顺序（confirmedRows），仅在最新代际请求失败时回滚到已确认顺序。
+ */
+export function createViewModeSortGuard<T>(): ViewModeSortGuard<T> {
+  let requestSeq = 0;
+  let lastConfirmedSeq = 0;
+  let inFlightCount = 0;
+  let confirmedRows: T[] | null = null;
+
+  return {
+    begin(previousRows: T[], orderedRows: T[]) {
+      if (inFlightCount === 0) {
+        confirmedRows = previousRows.slice();
+      }
+      inFlightCount += 1;
+      const seq = ++requestSeq;
+      const orderedSnapshot = orderedRows.slice();
+      let settled = false;
+
+      return {
+        seq,
+        finish(err: unknown): ViewModeSortSaveFinishResult<T> {
+          if (settled) {
+            return { shouldRollback: false };
+          }
+          settled = true;
+          inFlightCount = Math.max(0, inFlightCount - 1);
+
+          if (!err) {
+            if (seq >= lastConfirmedSeq) {
+              lastConfirmedSeq = seq;
+              confirmedRows = orderedSnapshot.slice();
+            }
+            return { shouldRollback: false };
+          }
+
+          if (seq !== requestSeq) {
+            return { shouldRollback: false };
+          }
+
+          return {
+            shouldRollback: true,
+            rollbackRows: confirmedRows ? confirmedRows.slice() : previousRows.slice(),
+          };
+        },
+      };
+    },
+    reset() {
+      requestSeq += 1;
+      lastConfirmedSeq = requestSeq;
+      inFlightCount = 0;
+      confirmedRows = null;
+    },
+  };
+}
+
 export function reorderRowsById<T extends { rowid?: string | undefined }>(
   rows: T[],
   fromRowId: string,

@@ -10,6 +10,16 @@
   const ROOT = path.resolve(__dirname, '../../../../..');
 
   interface RowDragModule {
+    createViewModeSortGuard: <T>() => {
+      begin: (
+        previousRows: T[],
+        orderedRows: T[],
+      ) => {
+        seq: number;
+        finish: (err: unknown) => { shouldRollback: boolean; rollbackRows?: T[] };
+      };
+      reset: () => void;
+    };
     reorderRowsById: <T extends { rowid?: string }>(
       rows: T[],
       fromRowId: string,
@@ -177,7 +187,7 @@
     };
   }
 
-  const { canEnableChildTableDragAndInsert, reorderRowsById } = loadRowDrag();
+  const { canEnableChildTableDragAndInsert, createViewModeSortGuard, reorderRowsById } = loadRowDrag();
 
   test('reorderRowsById moves row before and after target without mutating input', () => {
     const rows = [{ rowid: 'r1' }, { rowid: 'r2' }, { rowid: 'r3' }, { rowid: 'r4' }];
@@ -370,7 +380,54 @@
       path.join(ROOT, 'src/pages/worksheet/components/ChildTable/ChildTable.tsx'),
       'utf8',
     );
-    assert.match(childTableSource, /previousRows/);
-    assert.match(childTableSource, /type:\s*'UPDATE_STATE',\s*state:\s*previousRows/);
+    assert.match(childTableSource, /viewModeSortGuard\.begin/);
+    assert.match(childTableSource, /outcome\.shouldRollback && outcome\.rollbackRows/);
+    assert.match(childTableSource, /type:\s*'UPDATE_STATE',\s*state:\s*outcome\.rollbackRows/);
+  });
+
+  test('concurrent consecutive drags: stale req1 failing after req2 succeeds must NOT overwrite req2 order', () => {
+    const guard = createViewModeSortGuard<{ rowid: string }>();
+    const initial = [{ rowid: 'r1' }, { rowid: 'r2' }, { rowid: 'r3' }];
+    const afterDrag1 = [{ rowid: 'r3' }, { rowid: 'r1' }, { rowid: 'r2' }];
+    const afterDrag2 = [{ rowid: 'r2' }, { rowid: 'r3' }, { rowid: 'r1' }];
+
+    // Two consecutive drags while both requests are in-flight
+    const req1 = guard.begin(initial, afterDrag1);
+    const req2 = guard.begin(afterDrag1, afterDrag2);
+    assert.equal(req1.seq, 1);
+    assert.equal(req2.seq, 2);
+
+    // Request 2 completes first and succeeds
+    assert.deepEqual(req2.finish(null), { shouldRollback: false });
+
+    // Request 1 completes later and FAILS — stale failure must NOT roll back req2's confirmed order
+    const staleOutcome = req1.finish(new Error('req1 timeout'));
+    assert.equal(staleOutcome.shouldRollback, false);
+    assert.equal(staleOutcome.rollbackRows, undefined);
+
+    // Subsequent drag 3 fails -> must roll back to req2's confirmed order (afterDrag2), not initial!
+    const afterDrag3 = [{ rowid: 'r1' }, { rowid: 'r2' }, { rowid: 'r3' }];
+    const req3 = guard.begin(afterDrag2, afterDrag3);
+    const req3Outcome = req3.finish(new Error('req3 failed'));
+    assert.equal(req3Outcome.shouldRollback, true);
+    assert.deepEqual(req3Outcome.rollbackRows, afterDrag2);
+  });
+
+  test('concurrent consecutive drags: if req1 fails first then req2 fails, rollback restores initial confirmed order', () => {
+    const guard = createViewModeSortGuard<{ rowid: string }>();
+    const initial = [{ rowid: 'r1' }, { rowid: 'r2' }, { rowid: 'r3' }];
+    const afterDrag1 = [{ rowid: 'r3' }, { rowid: 'r1' }, { rowid: 'r2' }];
+    const afterDrag2 = [{ rowid: 'r2' }, { rowid: 'r3' }, { rowid: 'r1' }];
+
+    const req1 = guard.begin(initial, afterDrag1);
+    const req2 = guard.begin(afterDrag1, afterDrag2);
+
+    // req1 fails while req2 is still latest -> ignored
+    assert.equal(req1.finish(new Error('req1 failed')).shouldRollback, false);
+
+    // req2 fails as latest -> rolls back to initial confirmed rows (not unconfirmed afterDrag1)
+    const outcome2 = req2.finish(new Error('req2 failed'));
+    assert.equal(outcome2.shouldRollback, true);
+    assert.deepEqual(outcome2.rollbackRows, initial);
   });
 })();

@@ -83,16 +83,19 @@ export interface RelationSearchErrorRecoveryState {
   isLoadingMore: false;
   loadError: true;
   failedPageIndex: number;
+  failedKeywords: string;
   failedLoadedCount: number;
   showLoadMore: boolean;
 }
 
 export function resolveRelationSearchErrorState({
   failedPageIndex,
+  failedKeywords = '',
   loadedCount,
   existingRecordCount,
 }: {
   failedPageIndex: number;
+  failedKeywords?: string | undefined;
   loadedCount: number;
   existingRecordCount: number;
 }): RelationSearchErrorRecoveryState {
@@ -101,6 +104,7 @@ export function resolveRelationSearchErrorState({
     isLoadingMore: false,
     loadError: true,
     failedPageIndex,
+    failedKeywords,
     failedLoadedCount: loadedCount,
     showLoadMore: existingRecordCount > 0,
   };

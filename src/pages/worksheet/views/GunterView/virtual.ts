@@ -45,10 +45,19 @@ export interface VisibleGunterGroup<
   rows: Array<VisibleGunterRow<TRow>>;
 }
 
+export const EMPTY_UNGROUPED_GUNTER_GROUP: GunterGroupLike = {
+  key: '-1',
+  hide: true,
+  groupingIndex: 0,
+  openCount: 0,
+  subVisible: true,
+  rows: [],
+};
+
 export const getGunterRowCount = (grouping: GunterGroupLike[] = [], includeAddRow = false): number => {
   const lastGroup = grouping.length ? grouping[grouping.length - 1] : undefined;
   const baseCount = lastGroup?.openCount || 0;
-  return includeAddRow && grouping.length > 0 ? baseCount + 1 : baseCount;
+  return includeAddRow ? baseCount + 1 : baseCount;
 };
 
 export const getGunterScrollerHeight = (
@@ -114,6 +123,22 @@ export const getVisibleGunterGroups = <
       : getGunterRowCount(grouping, includeAddRow) - 1;
 
   if (endIndex < startIndex) {
+    return [];
+  }
+
+  // 未分组视图且后端返回 data: [] 导致 grouping 为空数组时，构造独立承载新增动作的虚拟分组，
+  // 确保「点击添加」入口不依赖 grouping.length > 0。
+  if (grouping.length === 0) {
+    if (includeAddRow && startIndex <= 0 && endIndex >= 0) {
+      return [
+        {
+          group: EMPTY_UNGROUPED_GUNTER_GROUP as TGroup,
+          groupVisible: false,
+          addRowVisible: true,
+          rows: [],
+        },
+      ];
+    }
     return [];
   }
 

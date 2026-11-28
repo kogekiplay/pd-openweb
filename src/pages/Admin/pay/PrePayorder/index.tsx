@@ -6,7 +6,7 @@ import { Button, Dialog, FunctionWrap, Icon, LoadDiv, Qr, Radio } from 'ming-ui'
 import paymentAjax from 'src/api/payment';
 import ApplyInvoiceBtn from 'src/pages/invoice/ApplyInvoiceBtn';
 import { browserIsMobile } from 'src/utils/common';
-import { safeDecodeReturnUrl, sanitizeRedirectUrl } from 'src/pages/PublicWorksheet/utils';
+import { sanitizeRedirectUrl } from 'src/pages/PublicWorksheet/utils';
 import { formatNumberThousand } from 'src/utils/control';
 import PayErrorIcon from '../components/PayErrorIcon';
 import { getOrderStatusInfo } from '../config';
@@ -213,8 +213,9 @@ export default class PrePayOrder extends Component<any, any> {
 
       const safeReturnUrl = sanitizeRedirectUrl(paySuccessReturnUrl);
       if (status === 1 && safeReturnUrl) {
+        // paySuccessReturnUrl 已经是经过组件级编码且校验过的完整 URL，禁止再整串 decodeURIComponent 以免破坏 %2F / %26 / %25
         notDialog
-          ? window.parent.postMessage({ type: 'navigate', returnUrl: safeDecodeReturnUrl(safeReturnUrl) }, '*')
+          ? window.parent.postMessage({ type: 'navigate', returnUrl: safeReturnUrl }, '*')
           : (location.href = safeReturnUrl);
         return;
       }
