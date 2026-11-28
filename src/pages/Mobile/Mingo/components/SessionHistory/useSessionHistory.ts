@@ -20,6 +20,10 @@ export default function useSessionHistory(agentName = '') {
     const seq = ++seqRef.current;
     pageRef.current = 1;
     loadingMoreRef.current = false;
+    hasMoreRef.current = false;
+    isLoadingRef.current = true;
+    setIsLoadingMore(false);
+    setIsLoading(true);
 
     fetchAgentSessionPage({ page: 1, size: PAGE_SIZE, keyword, agentName })
       .then(({ items, hasMore }) => {
@@ -96,6 +100,7 @@ export default function useSessionHistory(agentName = '') {
   return {
     isLoading,
     isLoadingMore,
+    hasMore: hasMoreRef.current,
     keyword,
     sessions,
     loadMore,

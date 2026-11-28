@@ -62,6 +62,11 @@ const mapStateToProps = ({ customPage, sheet, appPkg }: RootState) => ({ ...cust
 const mapDispatchToProps = dispatch => bindActionCreators({ ...actions, updateSheetListAppItem }, dispatch);
 
 let CustomPage = class CustomPage extends Component<any, any> {
+  declare $originComponents: any;
+  declare $originAdjustScreen: any;
+  declare $originConfig: any;
+  declare $originImageUrl: any;
+  declare $originPreviewUrl: any;
   static override propTypes = {};
   static defaultProps = {};
   override state = {
@@ -89,13 +94,15 @@ let CustomPage = class CustomPage extends Component<any, any> {
       .getPage({
         appId: pageId,
       })
-      .then(({ components, apk, version, adjustScreen, config }) => {
+      .then(({ components, apk, version, adjustScreen, config, imageUrl, previewUrl }) => {
         components = updateLayout(fillObjectId(components), config);
         updatePageInfo({
           components,
           pageId,
           version,
           adjustScreen,
+          imageUrl,
+          previewUrl,
           config: syncThemeConfig(
             config ? { ...config, webNewCols: 48, orightWebCols: config.webNewCols } : defaultConfig,
           ),
@@ -106,6 +113,8 @@ let CustomPage = class CustomPage extends Component<any, any> {
         this.$originComponents = components;
         this.$originAdjustScreen = adjustScreen;
         this.$originConfig = syncThemeConfig(config || {});
+        this.$originImageUrl = imageUrl;
+        this.$originPreviewUrl = previewUrl;
       })
       .finally(() => updateLoading(false));
   };
@@ -558,6 +567,8 @@ let CustomPage = class CustomPage extends Component<any, any> {
       urlParams = [],
       config,
       components,
+      imageUrl,
+      previewUrl,
       updatePageInfo,
       updateSaveLoading,
     } = this.props;
@@ -583,30 +594,46 @@ let CustomPage = class CustomPage extends Component<any, any> {
         adjustScreen,
         urlParams,
         config,
+        imageUrl,
+        previewUrl,
       })
-      .then(({ appId: pageId, version, components, apk, config = {} }) => {
-        if (_.isNumber(version)) {
-          this.removeWorksheetBtn();
-          this.removeFilterId();
-          this.removeFiltersGroup();
-          this.$originComponents = components;
-          this.$originAdjustScreen = adjustScreen;
-          this.$originConfig = { ...config, orightWebCols: config.webNewCols };
-          updatePageInfo({
-            components,
-            pageId,
-            version,
-            modified: false,
-            filterComponents: components.filter(item => item.value && item.type === enumWidgetType.filter),
-            apk,
-            config: this.$originConfig,
-            activeContainerInfo: {},
-          });
-          alert(_l('保存成功'), 1);
-        } else {
-          alert(_l('保存失败'), 2);
-        }
-      })
+      .then(
+        ({
+          appId: pageId,
+          version,
+          components,
+          apk,
+          config = {},
+          imageUrl: savedImageUrl = imageUrl,
+          previewUrl: savedPreviewUrl = previewUrl,
+        }) => {
+          if (_.isNumber(version)) {
+            this.removeWorksheetBtn();
+            this.removeFilterId();
+            this.removeFiltersGroup();
+            this.$originComponents = components;
+            this.$originAdjustScreen = adjustScreen;
+            this.$originConfig = { ...config, orightWebCols: config.webNewCols };
+            this.$originImageUrl = savedImageUrl;
+            this.$originPreviewUrl = savedPreviewUrl;
+            updatePageInfo({
+              components,
+              pageId,
+              version,
+              imageUrl: savedImageUrl,
+              previewUrl: savedPreviewUrl,
+              modified: false,
+              filterComponents: components.filter(item => item.value && item.type === enumWidgetType.filter),
+              apk,
+              config: this.$originConfig,
+              activeContainerInfo: {},
+            });
+            alert(_l('保存成功'), 1);
+          } else {
+            alert(_l('保存失败'), 2);
+          }
+        },
+      )
       .catch(() => {
         alert(_l('保存失败'), 2);
       })
@@ -618,6 +645,8 @@ let CustomPage = class CustomPage extends Component<any, any> {
       components: this.$originComponents,
       adjustScreen: this.$originAdjustScreen,
       config: syncThemeConfig(this.$originConfig || {}),
+      imageUrl: this.$originImageUrl,
+      previewUrl: this.$originPreviewUrl,
       activeContainerInfo: {},
     });
     this.handleBack();

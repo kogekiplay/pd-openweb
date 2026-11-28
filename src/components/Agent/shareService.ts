@@ -53,7 +53,9 @@ export async function fetchAgentSessionPage({
     { page, size, ...(keyword ? { keyword } : {}), ...(agentName ? { agentName } : {}) },
     { silent: true },
   );
-  const raw = list(body(response), ['items', 'sessions', 'list', 'data']);
+  const payload = body(response);
+  const raw = list(payload, ['items', 'sessions', 'list', 'data']);
+  const hasMore = field(payload, 'hasMore') ?? field(response, 'hasMore');
   const items = raw
     .map(value => {
       const time =
@@ -73,7 +75,7 @@ export async function fetchAgentSessionPage({
     })
     .filter(value => value.sessionId && !value.sessionId.startsWith('session-bot-'))
     .sort((a, b) => timestamp(b.updateTime) - timestamp(a.updateTime));
-  return { items, hasMore: raw.length >= size };
+  return { items, hasMore: typeof hasMore === 'boolean' ? hasMore : raw.length >= size };
 }
 export async function fetchAgentSessionTitle(sessionId: string): Promise<string> {
   if (!sessionId) return '';

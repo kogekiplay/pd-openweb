@@ -12,19 +12,15 @@ import Avatar from 'src/pages/PageHeader/components/Avatar';
 import { navigateTo } from 'src/router/navigateTo';
 import { navigateToLogin } from 'src/router/navigateTo';
 import { getAppFeaturesVisible, pathCompletion } from 'src/utils/common';
+import { isSandboxEnvironment } from 'src/utils/domain/app/sandbox';
 import { removePssId } from 'src/utils/pssId';
 import { PopoverWrap, Wrap } from '../ChatList/Avatar/styled';
 import renderHelpPopover from './Help';
 import ThemeMode from './ThemeMode';
 
-/**
- * 本抽屉的真实入参：唯一 caller 是 `ChatList/Avatar/index.tsx:58-63`，传
- * `onClose` 与 `onChangeSettingDrawerVisible`；组件内部 `onClose()` 8 处，
- * `onChangeSettingDrawerVisible(true, 'toolbar')`（:195）/ `(true, 'base')`（:205）——navType 只有这两个字面量。
- */
 export interface UserDrawerProps {
   onClose: () => void;
-  onChangeSettingDrawerVisible: (visible: boolean, navType: 'toolbar' | 'base') => void;
+  onChangeSettingDrawerVisible: (visible: boolean, navType: 'toolbar' | 'base' | 'auth' | 'enterprise') => void;
 }
 
 const renderLanguagePopover = () => {
@@ -102,8 +98,6 @@ export default (props: UserDrawerProps) => {
   const { isLocal, isOverseas, isPlatform } = window.platformENV;
   const { ss } = getAppFeaturesVisible();
 
-  const canCreateProject = md.global.Account.superAdmin || md.global.SysSettings.enableCreateProject;
-
   return (
     <Wrap className="flexColumn h100">
       <div className="header flexColumn pBottom20">
@@ -168,18 +162,29 @@ export default (props: UserDrawerProps) => {
               </div>
             </Popover>
           )
-        ) : (
+        ) : null}
+        {!isSandboxEnvironment() && (
           <div
-            className="flexRow alignItemsCenter pointer itemWrap mTop10"
+            className="flexRow alignItemsCenter pointer itemWrap"
             onClick={() => {
-              navigateTo('/personal?type=enterprise');
+              onChangeSettingDrawerVisible(true, 'enterprise');
               onClose();
             }}
           >
-            <Icon className="textTertiary Font22" icon="organization_add" />
-            <div className="flex mLeft15">{canCreateProject ? _l('创建组织') : _l('组织管理')}</div>
+            <Icon className="textTertiary Font22" icon="business" />
+            <div className="flex mLeft15">{_l('我的组织')}</div>
           </div>
         )}
+        <div
+          className="flexRow alignItemsCenter pointer itemWrap"
+          onClick={() => {
+            onChangeSettingDrawerVisible(true, 'auth');
+            onClose();
+          }}
+        >
+          <Icon className="textTertiary Font22" icon="key1" />
+          <div className="flex mLeft15">{_l('授权与访问')}</div>
+        </div>
         <Popover
           title={null}
           placement="leftTop"

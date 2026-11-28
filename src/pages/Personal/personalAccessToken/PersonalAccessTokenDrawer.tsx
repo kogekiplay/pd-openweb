@@ -9,6 +9,7 @@ import openAuthorAjax from 'src/api/openAuthor';
 import ApiScopeList from 'src/pages/Admin/components/ApiScopeList';
 import { SCOPE_LIST } from 'src/pages/Admin/components/ApiScopeList/enum';
 import AuthAppList from 'src/pages/Admin/components/AuthAppList';
+import { API_SCOPE_TYPE, getApiScopeFormData, getApiScopeSubmitData, getApiScopeType } from './apiScope';
 
 const CUSTOM_VALIDITY = 'custom';
 const DATE_FORMAT = 'YYYY-MM-DD HH:mm';
@@ -40,6 +41,9 @@ export const DEFAULT_INTERFACE_CODES = _.uniq(
     (scope.children || []).length ? [scope.code, ...scope.children.map(item => item.code)] : [scope.code],
   ),
 );
+const INTERFACE_LEAF_CODES = _.uniq(
+  SCOPE_LIST.flatMap(scope => (scope.children?.length ? scope.children.map(item => item.code) : [scope.code])),
+);
 
 const getValidityValue = ({ validityType, days }) =>
   validityType === 1 ? days : validityType === 2 ? CUSTOM_VALIDITY : 0;
@@ -63,6 +67,7 @@ const createFormData = () => ({
   name: '',
   entityScopeType: ENTITY_SCOPE_TYPE.ALL,
   projectIds: [],
+  apiScopeType: API_SCOPE_TYPE.ALL as number,
   scopeCodes: DEFAULT_INTERFACE_CODES,
   appScopeType: 1,
   appIds: [],
@@ -117,7 +122,7 @@ export default function PersonalAccessTokenDrawer(props) {
       .getPAT({ id: tokenId })
       .then(res => {
         const apps = (res.apps || []).map(app => ({ ...app, iconUrl: app.iconUrl || app.icon }));
-        setFormData(res);
+        setFormData({ ...res, ...getApiScopeFormData(res, DEFAULT_INTERFACE_CODES, INTERFACE_LEAF_CODES) });
         setSelectedApps(apps);
       })
       .catch(() => {
@@ -198,14 +203,15 @@ export default function PersonalAccessTokenDrawer(props) {
     if (formData.validityType === 2 && !formData.customTime) return alert(_l('请选择自定义时间'), 3) || false;
     if (canSelectSpecifiedApps && formData.appScopeType === 2 && !(formData.appIds || []).length)
       return alert(_l('请选择授权应用'), 3) || false;
-    if (!(formData.scopeCodes || []).length) return alert(_l('请选择接口范围'), 3) || false;
+    if (formData.apiScopeType !== API_SCOPE_TYPE.ALL && !(formData.scopeCodes || []).length)
+      return alert(_l('请选择接口范围'), 3) || false;
 
     return true;
   };
 
   const getSubmitData = (name: string) => ({
     name,
-    scopeCodes: formData.scopeCodes,
+    ...getApiScopeSubmitData(formData),
     appScopeType: canSelectSpecifiedApps ? formData.appScopeType : 1,
     validityType: formData.validityType,
     appIds: canSelectSpecifiedApps && formData.appScopeType === 2 ? formData.appIds : [],
@@ -401,7 +407,9 @@ export default function PersonalAccessTokenDrawer(props) {
         scopes={SCOPE_LIST}
         showCheckbox
         codes={formData.scopeCodes}
-        onChange={scopeCodes => setFormData({ scopeCodes })}
+        onChange={scopeCodes =>
+          setFormData({ scopeCodes, apiScopeType: getApiScopeType(scopeCodes, INTERFACE_LEAF_CODES) })
+        }
       />
     </div>
   );

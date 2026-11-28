@@ -7,6 +7,7 @@ import accountSetting from 'src/api/accountSetting';
 import login from 'src/api/login';
 import { navigateToLogin } from 'src/router/navigateTo';
 import { emitter, getDefaultThemeMode, pathCompletion, setBodyThemeMode } from 'src/utils/common';
+import { isSandboxEnvironment } from 'src/utils/domain/app/sandbox';
 import { getCurrentProject } from 'src/utils/project';
 import { removePssId } from 'src/utils/pssId';
 import TabBar from '../components/TabBar';
@@ -165,6 +166,17 @@ class MyHome extends Component<any, any> {
             >
               {_l('系统语言')}
             </List.Item>
+            {!isSandboxEnvironment() && (
+              <List.Item
+                arrowIcon={<Icon icon="arrow-right-border" className="Font18 textTertiary" />}
+                prefix={<Icon icon="help_center" className="Font30" />}
+                onClick={() => {
+                  window.location.href = pathCompletion('/public/mingo/help');
+                }}
+              >
+                {_l('智能帮助')}
+              </List.Item>
+            )}
           </List>
           <a className="logOutBtn" onClick={this.logout} rel="external">
             {_l('退出登录')}

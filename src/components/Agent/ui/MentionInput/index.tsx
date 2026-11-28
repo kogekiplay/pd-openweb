@@ -40,6 +40,12 @@ export interface MentionInputRef {
   insertAt: () => void;
 }
 
+export type NativeAppPicker = (
+  projectId: string | undefined,
+  onChoose: (app: MentionApp) => void,
+  onFinish: () => void,
+) => boolean;
+
 export interface MentionInputProps {
   projectId?: string | undefined;
   placeholder?: string | undefined;
@@ -51,6 +57,7 @@ export interface MentionInputProps {
   onChange?: ((value: MentionInputValue) => void) | undefined;
   onSubmit?: ((value: MentionInputValue) => void) | undefined;
   onFocusChange?: ((focused: boolean) => void) | undefined;
+  nativeAppPicker?: NativeAppPicker | undefined;
 }
 
 // 富文本输入区，支持 @应用：
@@ -175,10 +182,12 @@ function MentionInput(
     onChange,
     onSubmit,
     onFocusChange,
+    nativeAppPicker,
   }: MentionInputProps,
   ref: ForwardedRef<MentionInputRef>,
 ) {
   const editorRef = useRef<HTMLDivElement | null>(null);
+  const nativePickerLaunchedAt = useRef(0);
   const isComposingRef = useRef(false);
   // 失焦延迟关闭浮层的定时器；重新聚焦时需取消，避免点 @ 按钮后浮层被旧定时器关掉
   const blurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -284,42 +293,12 @@ function MentionInput(
     return { node, atIndex: m.index, caretOffset: range.startOffset, query: m[1] || '' };
   }, []);
 
-  // 输入 / 光标变化后：上报内容 + 更新 @ 浮层状态
-  const syncMentionState = useCallback(() => {
-    if (!enableMention) {
-      closePopup();
-      return;
-    }
-
-    if (isComposingRef.current) return;
-    const ctx = detectMention();
-
-    if (ctx) {
-      mentionCtxRef.current = ctx;
-      if (IS_MOBILE) {
-        setQuery(ctx.query || '');
-        openMobilePopup();
-      } else {
-        setQuery(ctx.query);
-        if (editorRef.current) setPopupRect(editorRef.current.getBoundingClientRect());
-        setPopupOpen(true);
-      }
-    } else {
-      closePopup();
-    }
-  }, [enableMention, detectMention, openMobilePopup, closePopup]);
-
-  const handleInput = useCallback(() => {
-    emitChange();
-    syncMentionState();
-  }, [emitChange, syncMentionState]);
-
   // 在当前 @ 上下文处，用 chip 替换 @关键字 文本
   const insertApp = useCallback(
     (app: MentionApp) => {
       const ctx = mentionCtxRef.current;
       const root = editorRef.current;
-      if (!root || (!ctx && !IS_MOBILE)) return;
+      if (!root || (!ctx && !IS_MOBILE) || (ctx && !root.contains(ctx.node))) return;
 
       if (!ctx) {
         const chip = createMentionNode(app);
@@ -353,6 +332,51 @@ function MentionInput(
     },
     [closePopup, emitChange],
   );
+
+  const openMobilePicker = useCallback(() => {
+    if (nativeAppPicker) {
+      const now = Date.now();
+      if (now - nativePickerLaunchedAt.current < 450) return;
+      nativePickerLaunchedAt.current = now;
+      if (nativeAppPicker(projectId, insertApp, closePopup)) {
+        editorRef.current?.blur();
+        clearBlurTimer();
+        return;
+      }
+      nativePickerLaunchedAt.current = 0;
+    }
+    openMobilePopup();
+  }, [nativeAppPicker, projectId, insertApp, closePopup, clearBlurTimer, openMobilePopup]);
+
+  // 输入 / 光标变化后：上报内容 + 更新 @ 浮层状态
+  const syncMentionState = useCallback(() => {
+    if (!enableMention) {
+      closePopup();
+      return;
+    }
+
+    if (isComposingRef.current) return;
+    const ctx = detectMention();
+
+    if (ctx) {
+      mentionCtxRef.current = ctx;
+      if (IS_MOBILE) {
+        setQuery(ctx.query || '');
+        openMobilePicker();
+      } else {
+        setQuery(ctx.query);
+        if (editorRef.current) setPopupRect(editorRef.current.getBoundingClientRect());
+        setPopupOpen(true);
+      }
+    } else {
+      closePopup();
+    }
+  }, [enableMention, detectMention, openMobilePicker, closePopup]);
+
+  const handleInput = useCallback(() => {
+    emitChange();
+    syncMentionState();
+  }, [emitChange, syncMentionState]);
 
   // @ 浮层打开时，按 query 拉取应用列表（防抖 + 缓存）
   useEffect(() => {
@@ -500,7 +524,7 @@ function MentionInput(
       if (IS_MOBILE) {
         mentionCtxRef.current = null;
         setQuery('');
-        openMobilePopup();
+        openMobilePicker();
         return;
       }
 

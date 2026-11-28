@@ -500,8 +500,22 @@ export function init() {
       );
     }
 
+    const manageViewPromise =
+      get(control, 'advancedSetting.usecolumnstyle') === '1' && !get(window, 'shareState.isPublicForm')
+        ? worksheetAjax
+            .getWorksheetViewById(
+              {
+                appId: get(relateWorksheetInfo, 'appId') || base.appId,
+                worksheetId: control.dataSource,
+                viewId: control.dataSource,
+              },
+              { silent: true },
+            )
+            .catch(() => undefined)
+        : undefined;
     const sheetSwitchPermit = await worksheetAjax.getSwitchPermit({ worksheetId: control.dataSource });
     const sheetQuery = await worksheetAjax.getQueryBySheetId({ worksheetId: control.dataSource });
+    const manageView = await manageViewPromise;
     const searchConfig = formatSearchConfigs(sheetQuery);
     const tableConfig = getTableConfigFromControl(getState().base.control || control, {
       from,
@@ -539,9 +553,10 @@ export function init() {
         isTab,
         isInForm: String(RELATE_RECORD_SHOW_TYPE.TABLE) === get(control, 'advancedSetting.showtype'),
         relateWorksheetInfo,
+        ...(manageView ? { manageView } : {}),
         sheetSwitchPermit,
         searchConfig,
-      },
+      } as typeof base,
     });
     dispatch({
       type: 'UPDATE_LOADING',
@@ -1050,10 +1065,12 @@ export function handleSaveSheetLayout({
   updateWorksheetControls,
   columns = [],
   columnWidthsOfSetting,
+  skipWidths = false,
 }: {
   updateWorksheetControls?: ((controls: FormControl[]) => void) | undefined;
   columns?: FormControl[] | undefined;
   columnWidthsOfSetting?: Record<string, number> | undefined;
+  skipWidths?: boolean | undefined;
 } = {}) {
   return (dispatch: RelateRecordTableDispatch, getState: RelateRecordTableGetState) => {
     const state = getState();
@@ -1064,7 +1081,7 @@ export function handleSaveSheetLayout({
     const newControl = omit(base.control, ['relationControls']);
     newControl.advancedSetting = newControl.advancedSetting || {};
 
-    if (!isEmpty(sheetColumnWidths)) {
+    if (!skipWidths && !isEmpty(sheetColumnWidths)) {
       const newWidths = JSON.stringify(
         pick(
           { ...columnWidthsOfSetting, ...sheetColumnWidths },

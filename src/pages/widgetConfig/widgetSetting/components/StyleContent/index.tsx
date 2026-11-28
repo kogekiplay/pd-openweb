@@ -4,7 +4,9 @@ import _ from 'lodash';
 import WidgetConfigRuleItem from '../../../../FormSet/components/columnRules/WidgetConfigRuleItem';
 import { supportSettingCollapse } from '../../../util';
 import { getAdvanceSetting, handleAdvancedSettingChange, updateConfig } from '../../../util/setting';
+import { isSheetDisplay } from 'src/utils/controlCommon';
 import { SettingCollapseWrap } from '../../content/styled';
+import MobileTableSetting from '../WidgetMobile/MobileTableSetting';
 import WidgetStyle from '../WidgetStyle';
 import { CardItem, WidgetItem } from './StyleContentItems';
 
@@ -48,6 +50,14 @@ const getItems = props => {
       key: 'table',
       label: _l('表格'),
       children: <WidgetStyle {...props} />,
+    });
+  }
+
+  if (_.includes([29, 51], data.type) && isSheetDisplay(data)) {
+    defaultItem.push({
+      key: 'mobileTable',
+      label: _l('移动表格配置'),
+      children: <MobileTableSetting {...props} />,
     });
   }
 

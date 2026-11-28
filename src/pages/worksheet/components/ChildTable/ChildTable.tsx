@@ -61,6 +61,8 @@ import {
   handleSortRows,
   handleUpdateDefsourceOfControl,
 } from 'src/utils/record';
+import { updateRelateRecordSorts } from 'src/pages/worksheet/controllers/record';
+import { getSheetStylesOfRelateRecordTable } from 'src/utils/worksheet';
 import { replaceControlsTranslateInfo } from 'src/utils/translate';
 import ColumnHead from '../BaseColumnHead';
 import RowHeadColumn from '../BaseColumnHead/RowHeadColumn';
@@ -69,11 +71,17 @@ import ExportSheetButton from '../ExportSheetButton';
 import { importFileToChildTable } from '../ImportFileToChildTable';
 import WorksheetTable from '../WorksheetTable';
 import ChildTableContext from './ChildTableContext';
-import RowHead from './ChildTableRowHead';
+import RowHead, {
+  hideFloatDragNow,
+  hideFloatInsertNow,
+  scheduleHideRowFloats,
+  showRowFloats,
+} from './ChildTableRowHead';
 import ChildTableSummaryCell from './ChildTableSummaryCell';
 import MobileTable from './MobileTable';
 import * as actions from './redux/actions';
 import type { ChildTableDispatch, ChildTableState } from 'src/utils/subListStoreTypes';
+import RowDragManager, { canEnableChildTableDragAndInsert } from './rowDrag';
 import RowDetailMobile from './RowDetailMobileModal';
 import RowDetail from './RowDetailModal';
 
@@ -234,6 +242,11 @@ class ChildTable extends React.Component<any, any> {
   declare isExceed: boolean;
   /** 展开态单元格额外占用的宽度 */
   declare expandCellAppendWidth: number;
+  declare rowDragManager: RowDragManager;
+  declare canDragRow: boolean;
+  declare canInsertRow: boolean;
+  declare prevCanDragRow: boolean;
+  declare prevCanInsertRow: boolean;
 
   static override contextType = RecordInfoContext;
   static override propTypes = {
@@ -322,6 +335,7 @@ class ChildTable extends React.Component<any, any> {
     this.pendingRowWrites = 0;
     this.loadingMaskDismissed = false;
     this.showLoadingMask = false;
+    this.rowDragManager = new RowDragManager();
   }
 
   override componentDidMount() {
@@ -443,6 +457,15 @@ class ChildTable extends React.Component<any, any> {
 
       this.ensureTreeTableViewData();
     }
+
+    if (this.prevCanInsertRow && !this.canInsertRow) {
+      hideFloatInsertNow();
+    }
+    if (this.prevCanDragRow && !this.canDragRow) {
+      hideFloatDragNow();
+    }
+    this.prevCanInsertRow = this.canInsertRow;
+    this.prevCanDragRow = this.canDragRow;
   }
 
   // 树形子表自愈：行已就位但 treeMap 未覆盖根行时主动补建一次。
@@ -512,6 +535,9 @@ class ChildTable extends React.Component<any, any> {
     $(this.childTableCon).off('mouseenter', '.cell:not(.row-head)', this.handleMouseEnter);
     $(this.childTableCon).off('mouseleave', '.cell:not(.row-head)', this.handleCellMouseLeave);
     this.handleMouseLeave();
+    this.rowDragManager && this.rowDragManager.destroy();
+    hideFloatInsertNow();
+    hideFloatDragNow();
     window.removeEventListener('keydown', this.handleKeyDown);
     this.abortController && this.abortController.abort && this.abortController.abort();
     this.dataFormatCacheMap.clear();
@@ -933,6 +959,94 @@ class ChildTable extends React.Component<any, any> {
       }
     }, 100);
   }
+
+  // 拖拽排序：由行头拖拽手柄 onMouseDown 触发
+  handleRowDragStart = (e: MouseEvent, rowid: string) => {
+    const container = _.get(this, 'worksheettable.current.table.refs.dom.current') as HTMLElement | undefined;
+
+    if (!container || !rowid) {
+      return;
+    }
+
+    const scrollViewport = container.querySelector('.scroll-y .scroll-viewport') as HTMLElement | null;
+    this.rowDragManager.start(e, {
+      container,
+      rowid,
+      scrollViewport,
+      onDragBegin: () => {
+        hideFloatInsertNow();
+        hideFloatDragNow();
+      },
+      onReorder: (fromRowId: string, toRowId: string, position: 'before' | 'after') => {
+        const { recordId, masterData, control, store, from, isDraft } = this.props;
+        const recordEditing = !!(this.context && this.context.iseditting);
+        const viewMode = !!(recordId && !recordEditing);
+        this.props.moveRow({ fromRowId, toRowId, position, silent: viewMode });
+        if (viewMode && store) {
+          const orderedSids = filterEmptyChildTableRows(store.getState().rows).map((row: RecordRow) => ({
+            sid: row.rowid,
+          }));
+          updateRelateRecordSorts({
+            worksheetId: masterData.worksheetId,
+            recordId,
+            isDraft: isDraft || from === FROM.DRAFT,
+            changes: [{ ...control, editType: 31, value: JSON.stringify(orderedSids) }],
+          });
+        }
+      },
+    });
+  };
+
+  // 整行 hover（由表格 onCellEnter 回调，指针进入本行任意单元格即触发）时定位悬浮手柄/插入加号
+  handleSublistRowHover = (cellEl: HTMLElement | undefined) => {
+    const canDrag = !!this.canDragRow;
+    const canInsert = !!this.canInsertRow;
+
+    if (!canDrag && !canInsert) {
+      hideFloatInsertNow();
+      hideFloatDragNow();
+      return;
+    }
+
+    if (!cellEl) {
+      return;
+    }
+
+    const match = (cellEl.className || '').match(/\brow-id-([^\s]+)/);
+    const rowid = match && match[1];
+
+    if (!rowid || rowid === 'undefined' || rowid.indexOf('empty') === 0) {
+      return;
+    }
+
+    showRowFloats({
+      cell: cellEl,
+      rowid,
+      canDrag,
+      canInsert,
+      onDragStart: this.handleRowDragStart,
+      onInsert: this.handleInsertRowAbove,
+    });
+  };
+
+  // 插入行：在 hover 行的上方插入一条空行（第一行则插到最前）
+  handleInsertRowAbove = (rowid: string) => {
+    const { rows, addRow, control } = this.props;
+    const { maxCount } = this.settings;
+    const { enablelimit } = parseAdvancedSetting(control.advancedSetting);
+    const realRows = filterEmptyChildTableRows(rows);
+
+    if (realRows.length >= maxCount) {
+      alert(enablelimit ? _l('已超过子表最大行数') : _l('最多输入%0条记录', maxCount), 3);
+      return;
+    }
+
+    const index = _.findIndex(realRows, (r: RecordRow) => r.rowid === rowid);
+    const row = this.newRow();
+    addRow(row, index <= 0 ? '__HEAD__' : realRows[index - 1].rowid);
+    this.triggerCustomEvent();
+  };
+
   copyRows(rows: RecordRow[]) {
     const { addRows } = this.props;
     const newRows: RecordRow[] = rows.map((row: RecordRow) =>
@@ -1740,6 +1854,19 @@ class ChildTable extends React.Component<any, any> {
     } = this.state;
 
     const { treeMap = {} } = treeTableViewData;
+    // 勾选「列样式与工作表保持一致」后，子表继承其数据管理视图的列样式（列宽 + 对齐方式 + 样式）；
+    // 此时忽略字段自身列宽，拖拽列宽仅临时生效、不保存。
+    const useColumnStyle = get(control, 'advancedSetting.usecolumnstyle') === '1';
+    const inheritedSheetStyles = useColumnStyle
+      ? getSheetStylesOfRelateRecordTable({
+          control,
+          worksheetInfo: this.worksheetInfo,
+          manageView: (base as { manageView?: Parameters<typeof getSheetStylesOfRelateRecordTable>[0]['manageView'] })
+            .manageView,
+        })
+      : undefined;
+    const columnStyles = useColumnStyle ? get(inheritedSheetStyles, 'columnStyles') : undefined;
+    const baseColumnWidths = useColumnStyle ? get(inheritedSheetStyles, 'sheetColumnWidths') || {} : sheetColumnWidths;
     const batchAddControls = batchcids.map(id => _.find(controls, { controlId: id })).filter(_.identity);
     const addRowFromRelateRecords = !!batchAddControls.length;
     const allowAddByLine =
@@ -1823,6 +1950,29 @@ class ChildTable extends React.Component<any, any> {
 
     const rowCount = layoutDirection === 'horizontal' ? tableData.length : columns.length;
     const fullShowTable = rowCount <= maxShowRowCount;
+    const { canDragRow, canInsertRow } = canEnableChildTableDragAndInsert({
+      layoutDirection,
+      isMobile,
+      isBatchEditing,
+      isTreeTableView: !!isTreeTableView,
+      hasSort: !!(sortConfig && sortConfig.controlId),
+      hasFilters: !isEmpty(filterControls),
+      keywords,
+      allowDrag: get(control, 'advancedSetting.rcsorttype') === '1',
+      useUserPermission,
+      disabled,
+      allowadd,
+      allowedit,
+      disabledNew,
+      allowAddByLine: !!allowAddByLine,
+      isExceed,
+      totalRowCount: filterEmptyChildTableRows(rows).length,
+      visibleRealRowCount: filterEmptyChildTableRows(tableData).length,
+    });
+    // 存到实例上供 onCellEnter 读最新值：表格行 hover 事件在 useEffect 里绑定一次，
+    // 若把 canDragRow/canInsertRow 通过闭包传进去，会捕获旧值（如加行前 canDragRow 尚为 false）导致手柄不显示。
+    this.canDragRow = canDragRow;
+    this.canInsertRow = canInsertRow;
     let tableHeight =
       (fullShowTable ? rowCount || 1 : maxShowRowCount) * rowHeight + headHeight + (showSummary ? 34 : 0);
 
@@ -2314,7 +2464,14 @@ class ChildTable extends React.Component<any, any> {
                 height={tableHeight}
                 fromModule={WORKSHEETTABLE_FROM_MODULE.SUBLIST}
                 viewId={viewId}
-                onScroll={() => this.handleMouseLeave()}
+                onScroll={() => {
+                  this.handleMouseLeave();
+                  hideFloatInsertNow();
+                  hideFloatDragNow();
+                }}
+                onCellEnter={cellEl => this.handleSublistRowHover(cellEl)}
+                onCellLeave={scheduleHideRowFloats}
+                columnStyles={columnStyles}
                 scrollBarHoverShow
                 ref={this.worksheettable}
                 setHeightAsRowCount={fullShowTable}
@@ -2388,7 +2545,7 @@ class ChildTable extends React.Component<any, any> {
                   },
                 }}
                 data={keywords ? filterEmptyChildTableRows(tableData) : tableData}
-                sheetColumnWidths={{ ...sheetColumnWidths, ...tempSheetColumnWidths }}
+                sheetColumnWidths={{ ...baseColumnWidths, ...tempSheetColumnWidths }}
                 rowHeadWidth={(() => {
                   if (!allowOpenRecord) {
                     return 44;
@@ -2419,7 +2576,7 @@ class ChildTable extends React.Component<any, any> {
                     allowCancel={allowcancel}
                     recordId={recordId}
                     changeSheetLayoutVisible={
-                      control.isCharge && (!_.isEmpty(tempSheetColumnWidths) || frozenIndexChanged)
+                      control.isCharge && ((!useColumnStyle && !_.isEmpty(tempSheetColumnWidths)) || frozenIndexChanged)
                     }
                     disabled={disabled}
                     allowOpenRecord={allowOpenRecord}
@@ -2458,7 +2615,7 @@ class ChildTable extends React.Component<any, any> {
                       // 两个值都是 JSON 串（后端按字符串存）
                       const changes: { widths?: string; freezeids?: string } = {};
 
-                      if (!_.isEmpty(tempSheetColumnWidths)) {
+                      if (!useColumnStyle && !_.isEmpty(tempSheetColumnWidths)) {
                         changes.widths = JSON.stringify(
                           pick(
                             { ...sheetColumnWidths, ...tempSheetColumnWidths },
@@ -2965,6 +3122,7 @@ const mapDispatchToProps = (dispatch: ChildTableDispatch) => ({
   updateRows: bindActionCreators(actions.updateRows, dispatch),
   deleteRow: bindActionCreators(actions.deleteRow, dispatch),
   deleteRows: bindActionCreators(actions.deleteRows, dispatch),
+  moveRow: bindActionCreators(actions.moveRow, dispatch),
   sortRows: bindActionCreators(actions.sortRows, dispatch),
   clearAndSetRows: bindActionCreators(actions.clearAndSetRows, dispatch),
   exportSheet: bindActionCreators(actions.exportSheet, dispatch),

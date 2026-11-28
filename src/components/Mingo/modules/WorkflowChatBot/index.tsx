@@ -1,7 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { useMeasure } from 'react-use';
 import cx from 'classnames';
-import { chain, findLast, findLastIndex, flatten, get, identity, isArray, isEmpty, omit } from 'lodash';
+import { findLast, findLastIndex, get, identity, isArray, isEmpty, omit } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { BgIconButton } from 'ming-ui';
@@ -20,8 +20,15 @@ import ResponseError from '../../ChatBot/components/ResponseError';
 import Send from '../../ChatBot/components/Send';
 import { resolveStreamError } from '../../ChatBot/utils';
 import MobileShareOperate from '../MobileShareOperate';
+import {
+  appendProgressPart,
+  formatChatHistory,
+  type RawChatMessage,
+  readConversationHistory,
+  sortMessagesByCtimeAsc,
+} from '../shared/messageUtils';
 import ShareOperate from '../ShareOperate';
-import { applySavedCredit, applyStreamCredit, getStreamPrice, sumPrice } from './creditPrice';
+import { applySavedCredit, applyStreamCredit, getStreamPrice } from './creditPrice';
 import Guide from './Guide';
 import { filterToolCalls, renderToolCalls } from './ToolCalls';
 
@@ -151,114 +158,12 @@ function contentIsEmpty(content) {
   return false;
 }
 
-function getContentOfMessage(message) {
-  let content = isArray(message.content)
-    ? message.content
-    : [
-        {
-          type: 'text',
-          text: message.content,
-        },
-      ];
-  const toolMap = message.tool_map || {};
-  const filteredToolCalls = filterToolCalls(message.tool_calls || []);
-
-  if (!isEmpty(filteredToolCalls)) {
-    content = [
-      ...content,
-      {
-        type: 'tool_calls',
-        toolCalls: filteredToolCalls.map(toolCall => ({ function: toolCall, toolName: toolMap[toolCall.id] })),
-      },
-    ];
-  }
-
-  return content;
-}
-
-/** 工作流对话机器人收到的一条原始消息 */
-interface RawChatMessage {
-  role?: string;
-  content?: string;
-  instanceId?: string;
-  workId?: string;
-  media?: unknown;
-  hasSubmit?: boolean;
-  metadata?: { id?: string; price?: number };
+export function formatMessages(messages: readonly RawChatMessage[]) {
+  return formatChatHistory(messages, filterToolCalls);
 }
 
 export function formatMessage(message: RawChatMessage) {
-  if (!['user', 'assistant'].includes(message.role)) {
-    return undefined;
-  }
-
-  // 逐个字段拼出来，键在下面几行才补齐，所以先把形状写出来
-  const result: {
-    id?: string | undefined;
-    instanceId?: string | undefined;
-    workId?: string | undefined;
-    role?: string;
-    content?: string;
-    media?: unknown;
-    hasSubmit?: boolean | undefined;
-    modelMessageId?: string | undefined;
-    price?: number;
-  } = {};
-  result.id = get(message, 'metadata.id');
-  result.instanceId = message.instanceId;
-  result.workId = message.workId;
-  result.role = message.role === 'user' ? 'user' : 'assistant';
-  result.content = message.role === 'user' ? message.content : getContentOfMessage(message);
-  result.media = message.media;
-  result.hasSubmit = message.hasSubmit;
-  result.modelMessageId = get(message, 'metadata.id');
-  if (message.metadata?.price) result.price = message.metadata.price;
-  if (isEmpty(result.content) && isEmpty(result.media)) {
-    return undefined;
-  }
-
-  return result;
-}
-
-export function formatMessages(messages) {
-  let result = [];
-  let latestMessageId;
-  messages.forEach(message => {
-    if (message.role === 'user') {
-      message.workId = message.id;
-      latestMessageId = undefined;
-    } else if (!latestMessageId) {
-      latestMessageId = message.id;
-      if (message.workId === null) {
-        message.workId = latestMessageId;
-      }
-    } else {
-      if (message.workId === null) {
-        message.workId = latestMessageId;
-      }
-    }
-  });
-  chain(messages.map(message => ({ ...message, workId: message.workId || message.id })))
-    .groupBy('workId')
-    .map(items => items)
-    .value()
-    .forEach(messages => {
-      if (messages.length === 1) {
-        result.push(formatMessage(messages[0]));
-      } else {
-        const content = [];
-        messages = messages.filter(message => message.role === 'assistant');
-        messages.forEach(message => {
-          content.push(getContentOfMessage(message));
-        });
-        result.push({
-          ...formatMessage(messages[0]),
-          content: flatten(content),
-          price: sumPrice(messages.map((message: RawChatMessage) => Number(get(message, 'metadata.price')) || 0)),
-        });
-      }
-    });
-  return result;
+  return formatMessages([message])[0];
 }
 
 function getLoadingText(name = '') {
@@ -269,6 +174,16 @@ function getLoadingText(name = '') {
   }
 
   return _l('思考中');
+}
+
+function fetchConversationHistory(params: ApiArgs, abortController?: AbortController) {
+  return chatbotAjax
+    .getMessageList(params, {
+      customParseResponse: true,
+      silent: true,
+      ...(abortController ? { abortController } : {}),
+    })
+    .then(readConversationHistory);
 }
 
 function MingoContent(props, ref) {
@@ -291,6 +206,7 @@ function MingoContent(props, ref) {
     updateIsChatting = () => {},
     onOpenMessageLog = () => {},
     onGenerateConversation = () => {},
+    onConversationUnavailable = () => {},
     onClose = () => {},
   } = props;
   const shareId = new URLSearchParams(window.location.search).get('share');
@@ -302,6 +218,7 @@ function MingoContent(props, ref) {
     conversationId?: string | undefined;
     isLoadingMore?: boolean | undefined;
     loadAbortController?: AbortController | undefined;
+    pageAbortController?: AbortController | undefined;
     prevConversionId?: string | undefined;
     didMount?: boolean | undefined;
   }>({});
@@ -313,6 +230,10 @@ function MingoContent(props, ref) {
   const [isSelectAll, setIsSelectAll] = useState(false);
   const [conversationId, setConversationId] = useState(props.conversationId);
   const [isLoadingMessages, setIsLoadingMessages] = useState(!!props.conversationId && !showMessagesOnly);
+  const onUnavailable = useRef(onConversationUnavailable);
+  onUnavailable.current = onConversationUnavailable;
+  const [historyError, setHistoryError] = useState<'unavailable' | 'loadFailed'>();
+  const [historyRetry, setHistoryRetry] = useState(0);
   const [error, setError] = useState<StreamError | undefined>();
   const [isChatting, setIsChatting] = useState(defaultIsChatting);
   const [isExecutingToolCalls, setIsExecutingToolCalls] = useState(false);
@@ -394,7 +315,7 @@ function MingoContent(props, ref) {
 
       if (messageData.step === 'TOOL') {
         setLoadingStatus({ statusText: getLoadingText(messageData.name), type: 'TOOL' });
-      } else {
+      } else if (messageContent) {
         setLoadingStatus({});
       }
     },
@@ -403,15 +324,35 @@ function MingoContent(props, ref) {
       console.log('onMessageDone', messages);
       if (priceCache.current.needSync) {
         priceCache.current.needSync = false;
-        setTimeout(syncTurnPrice);
+        const { sequence } = priceCache.current;
+        const completedConversationId = cache.current.conversationId;
+        const completedAnswerId = findLast(messages, message => message.role === 'assistant')?.id;
+        if (completedConversationId && completedAnswerId) {
+          setTimeout(() => syncTurnPrice(completedConversationId, sequence, completedAnswerId));
+        }
       }
     },
     // 后端通过独立的 thinking 事件下发思考/工具调用进度，这类事件没有 choices / text-delta，
     // 在 useChat 中会被提前 return，不会进入 onMessagePipe。此时首条消息尚未产生、isRequesting
     // 也已置 false，界面会出现一段空白。这里单独兜住 thinking 事件，让思考阶段同样展示 loading。
-    onEvent: event => {
-      if (event.event !== 'thinking') return;
+    onEvent: (event?: { event?: string; data: string }) => {
+      if (!event) return;
+      const kind = event.event;
+      if (!['thinking', 'reasoning', 'work-phase'].includes(kind)) return;
       const data = safeParse(event.data);
+      if (!cache.current.conversationId && data.conversationId) {
+        setConversationId(data.conversationId);
+        cache.current.conversationId = data.conversationId;
+        onGenerateConversation(data.conversationId);
+      }
+      if (kind === 'reasoning' || kind === 'work-phase') {
+        const text = get(data, 'choices.0.delta.content') || data.text || data.delta || '';
+        setMessages(prev => appendProgressPart(prev, kind, text, data.id));
+        // useChat also reads this frame after onEvent. Progress deltas are displayed only in their own part.
+        event.data = '{}';
+        setLoadingStatus(undefined);
+        return;
+      }
       setLoadingStatus(
         data.step === 'TOOL'
           ? { statusText: getLoadingText(data.name), type: 'TOOL' }
@@ -419,6 +360,8 @@ function MingoContent(props, ref) {
       );
     },
     onError: (error, eventData) => {
+      setLoadingStatus(undefined);
+      setIsExecutingToolCalls(false);
       setError(resolveStreamError(error, eventData));
     },
   });
@@ -426,7 +369,7 @@ function MingoContent(props, ref) {
     if (messageListRef.current) {
       messageListRef.current.scrollToBottom();
       setTimeout(() => {
-        messageListRef.current.scrollToBottom();
+        messageListRef.current?.scrollToBottom();
       }, timeout);
     }
   }, []);
@@ -436,33 +379,32 @@ function MingoContent(props, ref) {
 
     setIsLoadingMore(true);
     cache.current.isLoadingMore = true;
+    const controller = new AbortController();
+    cache.current.pageAbortController = controller;
     const nextPageIndex = pageIndex + 1;
 
     // 保存当前滚动高度
     const scrollViewInfo = messageListRef.current?.scrollViewRef?.current?.getScrollInfo();
     const oldScrollHeight = scrollViewInfo?.scrollHeight || 0;
 
-    chatbotAjax
-      .getMessageList({
-        chatbotId,
-        conversationId,
-        pageIndex: nextPageIndex,
-        pageSize: 50,
-      })
-      .then(getMessageListData => {
-        const newMessages = formatMessages(
-          getMessageListData.sort((a, b) => new Date(a.ctime) - new Date(b.ctime)),
-        ).filter(identity);
-
-        if (newMessages.length < 50) {
+    fetchConversationHistory({ chatbotId, conversationId, pageIndex: nextPageIndex, pageSize: 50 }, controller)
+      .then(({ unavailable, list }) => {
+        if (controller.signal.aborted || cache.current.conversationId !== conversationId) return;
+        if (unavailable) {
           setHasMore(false);
+          setHistoryError('unavailable');
+          onUnavailable.current(conversationId);
+          return;
         }
+        const newMessages = formatMessages(sortMessagesByCtimeAsc(list, 'desc')).filter(identity);
+        if (list.length < 50) setHasMore(false);
 
         setMessages(prev => [...newMessages, ...prev]);
         setPageIndex(nextPageIndex);
 
         // 恢复滚动位置，避免跳动
         setTimeout(() => {
+          if (controller.signal.aborted || cache.current.conversationId !== conversationId) return;
           const newScrollViewInfo = messageListRef.current?.scrollViewRef?.current?.getScrollInfo();
           const newScrollHeight = newScrollViewInfo?.scrollHeight || 0;
           const scrollDiff = newScrollHeight - oldScrollHeight;
@@ -472,26 +414,31 @@ function MingoContent(props, ref) {
           }
         }, 10);
       })
+      .catch(() => {})
       .finally(() => {
+        if (cache.current.pageAbortController !== controller) return;
+        cache.current.pageAbortController = undefined;
         setIsLoadingMore(false);
         cache.current.isLoadingMore = false;
       });
   }, [isLoadingMore, hasMore, conversationId, pageIndex, chatbotId, hasScrolledToBottom]);
 
-  const syncTurnPrice = () => {
-    const syncConversationId = cache.current.conversationId;
-    const sequence = priceCache.current.sequence;
-    if (!syncConversationId) return;
-    chatbotAjax
-      .getMessageList({ chatbotId, conversationId: syncConversationId, pageIndex: 1, pageSize: 50 }, { silent: true })
-      .then((list: unknown) => {
-        if (syncConversationId !== cache.current.conversationId || sequence !== priceCache.current.sequence) return;
-        setMessages(prev => applySavedCredit(prev, list));
+  const syncTurnPrice = (syncConversationId: string, sequence: number, answerId: string) => {
+    if (syncConversationId !== cache.current.conversationId || sequence !== priceCache.current.sequence) return;
+    fetchConversationHistory({ chatbotId, conversationId: syncConversationId, pageIndex: 1, pageSize: 50 })
+      .then(({ unavailable, list }) => {
+        if (unavailable) return;
+        setMessages(prev =>
+          syncConversationId === cache.current.conversationId && sequence === priceCache.current.sequence
+            ? applySavedCredit(prev, list, answerId)
+            : prev,
+        );
       })
       .catch(() => {});
   };
 
   const handleSend = (newMessage, { fromMessageId, files = [], originMessageForRegenerate } = {}) => {
+    if (isLoadingMessages || historyError || showMessagesOnly) return;
     if (sessionStorage.getItem(`chatbotNewCreate-${chatbotId}`)) {
       handleHideGuide();
     }
@@ -524,6 +471,7 @@ function MingoContent(props, ref) {
       if (cache.current.loadAbortController) {
         cache.current.loadAbortController.abort();
       }
+      cache.current.pageAbortController?.abort();
 
       setIsChatting(false);
       cache.current = {};
@@ -535,6 +483,10 @@ function MingoContent(props, ref) {
   }, []);
   // 重置为「新对话」空态：清空消息、错误、会话 id 等。供「新对话」在路由不变时主动重置使用。
   const resetToNewConversation = useCallback(() => {
+    cache.current.loadAbortController?.abort();
+    cache.current.pageAbortController?.abort();
+    setHistoryError(undefined);
+    setIsLoadingMessages(false);
     setError();
     abortRequest();
     setLoadingStatus();
@@ -566,71 +518,85 @@ function MingoContent(props, ref) {
     return () => emitter.off('CHATBOT_NEW_CONVERSATION', handleNewConversation);
   }, [chatbotId, showMessagesOnly, resetToNewConversation]);
   useEffect(() => {
-    if (showMessagesOnly) return;
+    if (showMessagesOnly) return undefined;
     // URL 追平到当前进行中的会话（流式中途服务端下发 conversationId 后同步 URL 触发本副作用）：
     // 与当前会话一致，仅是路由补全，不能中断在途流或重载，提前返回。
-    if (props.conversationId && props.conversationId == cache.current.conversationId && !shareId) return;
+    if (props.conversationId && props.conversationId == cache.current.conversationId && !shareId) return undefined;
+    cache.current.pageAbortController?.abort();
     setError();
     abortRequest();
     setLoadingStatus();
     setIsSelectAll(false);
     setSelectedMessageIds([]);
     setShareMode(false);
-    if (props.conversationId || shareId) {
-      setIsLoadingMessages(true);
-      setPageIndex(1);
-      setHasMore(false);
-      setHasScrolledToBottom(false);
-      let conversationIdForShare;
-      Promise.all([
-        isEmpty(props.chatbotConfig) ? processApi.getChatbotConfig({ chatbotId }) : {},
-        shareId
-          ? chatbotAjax.shareToConversation({ chatbotId, shareConversationId: shareId }).then(res => {
-              conversationIdForShare = res.conversationId;
-              return res.messages;
-            })
-          : chatbotAjax.getMessageList({
-              chatbotId,
-              conversationId: props.conversationId,
-              pageIndex: 1,
-              pageSize: 50,
-            }),
-      ]).then(([chatbotConfigData, getMessageListData]) => {
-        if (!isEmpty(chatbotConfigData)) {
-          setChatbotConfig(chatbotConfigData);
-        }
-
-        setConversationId(shareId ? conversationIdForShare : props.conversationId);
-        if (!shareId) {
-          cache.current.conversationId = props.conversationId;
-        }
-
-        const formattedMessages = formatMessages(
-          getMessageListData.sort((a, b) => new Date(a.ctime) - new Date(b.ctime)),
-        ).filter(identity);
-        setMessages(formattedMessages);
-        // 如果返回的消息数量小于pageSize，说明没有更多消息了
-        setHasMore(getMessageListData.length === 50);
-        setIsLoadingMessages(false);
-        // 延迟设置已滚动到底部的标记，确保初始滚动完成
-        setTimeout(() => {
-          setHasScrolledToBottom(true);
-        }, 500);
-      });
-    } else {
+    setHistoryError(undefined);
+    cache.current.conversationId = undefined;
+    if (!props.conversationId && !shareId) {
       setMessages([]);
       setConversationId(undefined);
-      cache.current.conversationId = undefined;
       setPageIndex(1);
       setHasMore(true);
+      setIsLoadingMessages(false);
       setHasScrolledToBottom(false);
-      if (!isMobile) {
-        sendRef.current && sendRef.current.focus();
-      }
+      if (!isMobile) sendRef.current?.focus();
+      return undefined;
     }
 
-    cache.current.prevConversionId = props.conversationId;
-  }, [props.conversationId, shareId]);
+    const controller = new AbortController();
+    cache.current.loadAbortController = controller;
+    setIsLoadingMessages(true);
+    setPageIndex(1);
+    setHasMore(false);
+    setHasScrolledToBottom(false);
+    let conversationIdForShare: string | undefined;
+    let scrollTimer: ReturnType<typeof setTimeout> | undefined;
+    Promise.all([
+      isEmpty(props.chatbotConfig)
+        ? processApi.getChatbotConfig({ chatbotId }, { abortController: controller }).catch(() => ({}))
+        : {},
+      shareId
+        ? chatbotAjax
+            .shareToConversation({ chatbotId, shareConversationId: shareId }, { abortController: controller })
+            .then(res => {
+              conversationIdForShare = res.conversationId;
+              return { unavailable: false, list: res.messages || [] };
+            })
+        : fetchConversationHistory(
+            { chatbotId, conversationId: props.conversationId, pageIndex: 1, pageSize: 50 },
+            controller,
+          ),
+    ])
+      .then(([config, { unavailable, list }]) => {
+        if (controller.signal.aborted) return;
+        if (!isEmpty(config)) setChatbotConfig(config);
+        if (unavailable) {
+          setMessages([]);
+          setHistoryError('unavailable');
+          onUnavailable.current(props.conversationId);
+          return;
+        }
+        const nextId = shareId ? conversationIdForShare : props.conversationId;
+        onUnavailable.current('');
+        setConversationId(nextId);
+        cache.current.conversationId = nextId;
+        setMessages(formatMessages(sortMessagesByCtimeAsc(list as RawChatMessage[], 'desc')));
+        setHasMore(list.length === 50);
+        scrollTimer = setTimeout(() => setHasScrolledToBottom(true), 500);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setMessages([]);
+          setHistoryError('loadFailed');
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoadingMessages(false);
+      });
+    return () => {
+      controller.abort();
+      clearTimeout(scrollTimer);
+    };
+  }, [chatbotId, props.conversationId, shareId, historyRetry]);
   useEffect(() => {
     if (!isEmpty(props.chatbotConfig)) {
       setChatbotConfig(props.chatbotConfig);
@@ -645,6 +611,19 @@ function MingoContent(props, ref) {
   useEffect(() => {
     cache.current.didMount = true;
   }, []);
+  if (historyError) {
+    return (
+      <div className="flex flexColumn alignItemsCenter justifyContentCenter textSecondary pAll20" role="status">
+        <div>{historyError === 'unavailable' ? _l('会话已删除或无权访问') : _l('加载会话失败，请稍后重试')}</div>
+        {historyError === 'loadFailed' && (
+          <button type="button" className="colorPrimary mTop12" onClick={() => setHistoryRetry(value => value + 1)}>
+            {_l('重试')}
+          </button>
+        )}
+      </div>
+    );
+  }
+
   return (
     <MingoContentWrap className={cx(className, { isMobile })} ref={conRef}>
       {showOperateHeader && (
@@ -685,6 +664,8 @@ function MingoContent(props, ref) {
         loading={loading}
         isMobile={isMobile}
         allowRegenerate={!showMessagesOnly}
+        foldWorkPhase
+        disableAttachmentActions={showMessagesOnly}
         useAppThemeColor
         lastMessageShowTool={isTest}
         showTokenUsage={isTest}
@@ -825,7 +806,7 @@ function MingoContent(props, ref) {
         setShareMode={setShareMode}
         setIsSelectAll={setIsSelectAll}
       />
-      {!disabled && !showMessagesOnly && !shareMode && (
+      {!disabled && !showMessagesOnly && !shareMode && !isLoadingMessages && (
         <div className="sendCon" style={{ maxWidth: maxWidth + 16 * 2 }}>
           {isGuideVisible && <Guide style={{ position: 'absolute', marginTop: -60 }} />}
           <Send

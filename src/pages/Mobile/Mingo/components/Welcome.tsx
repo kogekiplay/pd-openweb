@@ -88,6 +88,7 @@ export default function Welcome({
   loading = false,
   placeholder = _l('选择应用提问或开始搭建一个新应用'),
   enableMention = true,
+  nativeAppPicker,
   buildMode = false,
   onDraftChange,
   onSubmit,
@@ -121,6 +122,7 @@ export default function Welcome({
         onSubmit={onSubmit}
         placeholder={placeholder}
         enableMention={enableMention}
+        nativeAppPicker={nativeAppPicker}
         mentionButtonIcon="widgets"
         mentionButtonText={_l('选择应用')}
         inputId={PROMPT_INPUT_ID}

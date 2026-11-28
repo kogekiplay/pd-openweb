@@ -256,6 +256,29 @@ export const addRow =
     dispatch(updatePagination({ count: _.get(getState(), 'pagination.count') + 1 }));
   };
 
+// 拖拽排序：把 fromRowId 移动到 toRowId 之前/之后（position: 'before' | 'after'）。
+// 仅改动本地 rows 顺序，由子表现有保存流程按新顺序提交（"先存本地"），查看态则传 silent: true。
+export const moveRow =
+  ({
+    fromRowId,
+    toRowId,
+    position = 'before',
+    silent = false,
+  }: {
+    fromRowId: string;
+    toRowId: string;
+    position?: 'before' | 'after' | undefined;
+    silent?: boolean | undefined;
+  }) =>
+  (dispatch: ChildTableDispatch) => {
+    if (!fromRowId || !toRowId || fromRowId === toRowId) {
+      return;
+    }
+
+    dispatch({ type: 'MOVE_ROW', fromRowId, toRowId, position, silent });
+    dispatch(updateTreeTableViewData());
+  };
+
 export const deleteRow = (rowid: string) => (dispatch: ChildTableDispatch, getState: ChildTableGetState) => {
   const { cellErrors } = getState();
   dispatch({ type: 'UPDATE_CELL_ERRORS', value: _.omitBy(cellErrors, (_value, key) => key.startsWith(`${rowid}-`)) });

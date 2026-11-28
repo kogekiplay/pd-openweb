@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+require('../../../../../scripts/spec-harness.ts');
 const { applySavedCredit, applyStreamCredit, getSavedTurnPrice, getStreamPrice, sumPrice } =
   require('./creditPrice.ts') as typeof import('./creditPrice');
 

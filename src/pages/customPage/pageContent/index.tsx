@@ -136,6 +136,8 @@ function CustomPageContent(props) {
     visible,
     adjustScreen,
     config,
+    imageUrl,
+    previewUrl,
     updatePageInfo,
     updateLoading,
     apk,
@@ -228,7 +230,7 @@ function CustomPageContent(props) {
 
     pageRequestRef.current = request;
     request
-      .then(({ components, desc, apk, adjustScreen, urlParams, name, config, version }) => {
+      .then(({ components, desc, apk, adjustScreen, urlParams, name, config, version, imageUrl, previewUrl }) => {
         if (pageRequestRef.current !== request) return;
 
         const componentsData = isMobile
@@ -242,6 +244,8 @@ function CustomPageContent(props) {
           urlParams,
           pageId,
           apk: apk || {},
+          imageUrl,
+          previewUrl,
           config: syncThemeConfig(
             config ? { ...config, webNewCols: 48, orightWebCols: config.webNewCols } : defaultConfig,
           ),
@@ -310,6 +314,8 @@ function CustomPageContent(props) {
         layoutType={isMobile ? 'mobile' : 'web'}
         adjustScreen={adjustScreen}
         config={config}
+        imageUrl={imageUrl}
+        previewUrl={previewUrl}
         appPkg={appPkg}
         className={cx('customPageContent', { isFullscreen })}
         from="display"
@@ -360,6 +366,8 @@ export default connect(
       'pageName',
       'flag',
       'config',
+      'imageUrl',
+      'previewUrl',
       'version',
       'linkageFiltersGroup',
     ]),

@@ -125,6 +125,7 @@ function PromptInput(
     // @应用 相关：projectId 决定 @ 浮层数据源；enableMention 控制 @ 按钮和手输 @ 浮层
     projectId,
     enableMention = true,
+    nativeAppPicker,
   },
   ref,
 ) {
@@ -240,6 +241,7 @@ function PromptInput(
         inputId={inputId}
         projectId={projectId}
         enableMention={enableMention}
+        nativeAppPicker={nativeAppPicker}
         placeholder={placeholder}
         disabled={disabled || isRecording}
         autoFocus={autoFocus}

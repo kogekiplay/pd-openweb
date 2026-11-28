@@ -4,10 +4,11 @@ import { bindActionCreators } from 'redux';
 import _ from 'lodash';
 import * as actions from 'worksheet/redux/actions/gunterview';
 import GroupContent from 'worksheet/views/GunterView/components/GroupContent';
+import { getVisibleGunterGroups } from 'worksheet/views/GunterView/virtual';
 import type { RootState } from 'src/redux/types';
+import type { RecordRow } from 'src/utils/controlTypes';
 import RecordWrapper from './RecordWrapper';
 import './index.less';
-import type { RecordRow } from 'src/utils/controlTypes';
 
 const lineHeight = 32;
 const groupingBlockHeight = 7;
@@ -17,7 +18,7 @@ let TimeBlock = class TimeBlock extends Component<any, any> {
     super(props);
   }
 
-  renderRow(row, groupKey, index: number) {
+  renderRow(row: RecordRow, groupKey: string, index: number) {
     const { buttonsCheckStatus } = this.props;
     const style = {
       top: index * lineHeight + (lineHeight / 2 - rowBlockHeight / 2),
@@ -35,13 +36,12 @@ let TimeBlock = class TimeBlock extends Component<any, any> {
     );
   }
 
-  renderGroupingItem(item) {
-    const { gunterView, updateGroupSubVisible } = this.props;
-    const { withoutArrangementVisible } = gunterView;
+  renderGroupingItem({ group: item, groupVisible, rows }: { group: any; groupVisible: boolean; rows: Array<{ row: RecordRow; rowIndex: number }> }) {
+    const { updateGroupSubVisible } = this.props;
     const { groupingIndex } = item;
     return (
       <Fragment key={item.key}>
-        {!item.hide && (
+        {groupVisible && (
           <div
             className="groupingBlock"
             style={{
@@ -58,20 +58,19 @@ let TimeBlock = class TimeBlock extends Component<any, any> {
           </div>
         )}
         {item.subVisible &&
-          item.rows
-            .filter((item: RecordRow) => (withoutArrangementVisible ? true : item.diff > 0))
-            .map(
-              (row, index: number) =>
-                row.width > 0 && this.renderRow(row, item.key, item.hide ? index : groupingIndex + index + 1),
-            )}
+          rows.map(({ row, rowIndex }) => Number(row.width) > 0 && this.renderRow(row, item.key, rowIndex))}
       </Fragment>
     );
   }
 
   override render() {
-    const { grouping } = this.props.gunterView;
+    const { visibleRange } = this.props;
+    const { grouping, withoutArrangementVisible } = this.props.gunterView;
+    const visibleGroups = getVisibleGunterGroups(grouping, visibleRange, withoutArrangementVisible);
     return (
-      <div className="timeBlockWrapper">{grouping.map(item => item.width > 0 && this.renderGroupingItem(item))}</div>
+      <div className="timeBlockWrapper">
+        {visibleGroups.map(item => Number(item.group.width) > 0 && this.renderGroupingItem(item))}
+      </div>
     );
   }
 };

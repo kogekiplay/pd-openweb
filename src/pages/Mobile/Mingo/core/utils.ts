@@ -31,6 +31,10 @@ export function isCreateAppRoute(pathname = window.location.pathname) {
   return /\/mobile\/mingo\/create-app(?:\/[^/?#]+)?\/?$/.test(pathname || '');
 }
 
+export function isHelpRoute(pathname = window.location.pathname) {
+  return /\/embed\/mingo\/help\/?$/.test(pathname || '');
+}
+
 export function isAnonymousCreateAppRoute({
   pathname = window.location.pathname,
   search = window.location.search,
@@ -47,8 +51,17 @@ export function getEntryHandoffKey({ search = window.location.search } = {}) {
 }
 
 export function getInitialSessionId({ pathname = window.location.pathname, search = window.location.search } = {}) {
-  const pathKey = (pathname || '').match(/\/mobile\/mingo\/create-app\/([^/?#]+)/)?.[1];
+  const pathKey =
+    pathname.match(/\/mobile\/mingo\/create-app\/([^/?#]+)\/?$/)?.[1] ||
+    pathname.match(/\/mobile\/mingo\/(?!create-app(?:\/|$))([^/?#]+)\/?$/)?.[1];
   const params = new URLSearchParams(search || '');
 
-  return pathKey ? decodeURIComponent(pathKey) : params.get('key') || '';
+  if (pathKey) {
+    try {
+      return decodeURIComponent(pathKey);
+    } catch {
+      return pathKey;
+    }
+  }
+  return params.get('key') || params.get('sessionId') || '';
 }

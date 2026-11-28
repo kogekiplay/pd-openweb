@@ -4,10 +4,11 @@ import _ from 'lodash';
 import { Checkbox, Dropdown, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { AnimationWrap, SettingItem } from 'src/pages/widgetConfig/styled';
-import { DISPLAY_FROZEN_LIST, DISPLAY_RC_TITLE_STYLE } from '../../../config/setting';
+import { DISPLAY_FROZEN_LIST } from '../../../config/setting';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../../util/setting';
 import AttachmentConfig from '../AttachmentConfig';
 import TableConfig from './component/TableConfig';
+import TitleWrapConfig from './component/TitleWrapConfig';
 import TreeTableLevel from './component/TreeTableLevel';
 
 const DISPLAY_LIST = [
@@ -28,10 +29,8 @@ export default function SubListStyle(props) {
     blankrow = '1',
     rownum = '15',
     hidenumber,
-    titlewrap,
     layercontrolid,
     detailworksheettype,
-    rctitlestyle = '0',
     direction = '0',
     openstatistics,
   } = getAdvanceSetting(data);
@@ -204,40 +203,7 @@ export default function SubListStyle(props) {
             }}
           />
         </div>
-        {direction !== '1' && (
-          <div className="flexCenter" style={{ justifyContent: 'space-between' }}>
-            <div className="labelWrap LineHeight36 mTop0">
-              <Checkbox
-                size="small"
-                checked={titlewrap === '1'}
-                text={_l('标题行文字换行')}
-                onClick={(checked: boolean) => onChange(handleAdvancedSettingChange(data, { titlewrap: String(+!checked) }))}
-              />
-            </div>
-            {titlewrap === '1' && (
-              <AnimationWrap style={{ width: '112px' }}>
-                {DISPLAY_RC_TITLE_STYLE.map(({ icon, text, value }, index) => {
-                  return (
-                    <Tooltip key={index} title={text}>
-                      <div
-                        className={cx('animaItem', { active: rctitlestyle === value })}
-                        onClick={() => {
-                          onChange(
-                            handleAdvancedSettingChange(data, {
-                              rctitlestyle: value,
-                            }),
-                          );
-                        }}
-                      >
-                        <Icon icon={icon} className="Font18" />
-                      </div>
-                    </Tooltip>
-                  );
-                })}
-              </AnimationWrap>
-            )}
-          </div>
-        )}
+        {direction !== '1' && <TitleWrapConfig {...props} />}
       </SettingItem>
     </Fragment>
   );

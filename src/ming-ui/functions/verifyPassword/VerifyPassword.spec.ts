@@ -1,0 +1,137 @@
+const assert: typeof import('node:assert/strict') = require('node:assert/strict');
+const { test }: typeof import('node:test') = require('node:test');
+const {
+  ROOT,
+  transformFileSync,
+  readSource,
+}: import('../../../../scripts/spec-harness').SpecHarness = require('../../../../scripts/spec-harness.ts');
+
+type Service = (options: {
+  projectId?: string;
+  password?: string;
+  verifyType?: number;
+  verifyCode?: string;
+  showVerifyType?: boolean;
+  isNoneVerification?: boolean;
+  closeImageValidation?: boolean;
+  checkNeedAuth?: boolean;
+  success?: () => void;
+  fail?: (reason?: string) => void;
+}) => void;
+function fixture() {
+  const code = (file: string) => {
+    const result = transformFileSync(`${ROOT}/${file}`)?.code;
+    assert.ok(result);
+    return result;
+  };
+  const modules: Record<string, unknown> = { lodash: require('lodash') };
+  const translate = (text: string) => text;
+  const load = <T>(file: string, extras: Record<string, unknown> = {}): T => {
+    const result = { exports: {} };
+    new Function('require', 'module', 'exports', '_l', 'md', 'alert', code(file))(
+      (moduleId: string) => {
+        assert.ok(moduleId in modules, `Missing fixture module ${moduleId}`);
+        return modules[moduleId];
+      },
+      result,
+      result.exports,
+      translate,
+      { global: { getCaptchaType: () => 1 } },
+      extras['alert'] || (() => {}),
+    );
+    return result.exports as T;
+  };
+  const requests: { endpoint: string; args: Record<string, unknown> }[] = [];
+  let outcome: number | Error = 1;
+  let captchaCount = 0;
+  const call = (endpoint: string) => (args: Record<string, unknown>) => {
+    requests.push({ endpoint, args });
+    return outcome instanceof Error ? Promise.reject(outcome) : Promise.resolve(outcome);
+  };
+  modules['src/api/account'] = { checkAccount: call('password'), checkAccountIdentity: call('identity') };
+  modules['src/utils/services/security/encryption'] = { encrypt: (text: string) => `encrypted:${text}` };
+  modules['../captcha'] = (callback: (data: { ret: number; ticket: string; randstr: string }) => void) => {
+    captchaCount += 1;
+    callback({ ret: 0, ticket: 'ticket', randstr: 'random' });
+  };
+  const verification = load<{
+    getVerifyValueError(options: { verifyType?: number; password?: string; verifyCode?: string }): string;
+  }>('src/utils/domain/security/verification.ts');
+  modules['src/utils/domain/security/verification'] = verification;
+  modules['src/utils/services/security/accountIdentity'] = load('src/utils/services/security/accountIdentity.ts');
+  const { default: verify } = load<{ default: Service }>('src/ming-ui/functions/verifyPassword/index.ts');
+  return {
+    verify,
+    verification,
+    requests,
+    captchaCount: () => captchaCount,
+    reply: (value: number | Error) => {
+      outcome = value;
+    },
+  };
+}
+
+test('modern verification forwards each code method and keeps the legacy password contract', async () => {
+  const { verify, requests, captchaCount } = fixture();
+  for (const verifyType of [1, 2, 3]) {
+    await new Promise<void>((success, fail) =>
+      verify({
+        projectId: 'org',
+        verifyType,
+        verifyCode: ' 123456 ',
+        showVerifyType: true,
+        isNoneVerification: true,
+        success,
+        fail,
+      }),
+    );
+    assert.deepEqual(requests.at(-1), {
+      endpoint: 'identity',
+      args: { projectId: 'org', type: verifyType, verifyCode: '123456', isNoneVerification: true },
+    });
+  }
+  assert.equal(captchaCount(), 0);
+  await new Promise<void>((success, fail) => verify({ password: 'password', success, fail }));
+  assert.equal(captchaCount(), 1);
+  assert.deepEqual(requests.at(-1), {
+    endpoint: 'password',
+    args: {
+      projectId: '',
+      isNoneVerification: false,
+      ticket: 'ticket',
+      randStr: 'random',
+      captchaType: 1,
+      password: 'encrypted:password',
+    },
+  });
+  await new Promise<void>((success, fail) =>
+    verify({ projectId: 'org', password: 'password', showVerifyType: true, closeImageValidation: true, success, fail }),
+  );
+  assert.equal(requests.at(-1)?.args['type'], 0);
+  assert.equal(requests.at(-1)?.args['projectId'], 'org');
+});
+
+test('preflight sends only the organization and preserves skip-policy and failure outcomes', async () => {
+  const { verify, verification, reply, requests } = fixture();
+  assert.ok(verification.getVerifyValueError({ password: '   ' }));
+  assert.ok(verification.getVerifyValueError({ verifyType: 3, verifyCode: '123' }));
+  assert.equal(verification.getVerifyValueError({ verifyType: 3, verifyCode: '123456' }), '');
+  for (const [status, expected] of [
+    [6, 'showPasswordAndNoneVerification'],
+    [9, 'showPassword'],
+  ] as const) {
+    reply(status);
+    const result = await new Promise(resolve =>
+      verify({ projectId: 'mobile-org', checkNeedAuth: true, fail: resolve }),
+    );
+    assert.equal(result, expected);
+    assert.deepEqual(requests.at(-1), { endpoint: 'identity', args: { projectId: 'mobile-org' } });
+  }
+  reply(new Error('offline'));
+  await new Promise(resolve => verify({ projectId: 'org', checkNeedAuth: true, fail: resolve }));
+  const mobile = readSource(ROOT, 'src/pages/Mobile/components/RecordInfo/RecordAction/index.tsx');
+  assert.match(
+    mobile,
+    /MobileVerifyPassword\.confirm\(\{\s*projectId,[\s\S]*?showVerifyType: true,[\s\S]*?allowNoVerify:/,
+  );
+});

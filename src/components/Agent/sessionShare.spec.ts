@@ -51,7 +51,15 @@ async function main(): Promise<void> {
   apiResponse = { data: { sessionId: 'fork', forked: true } };
   assert.deepEqual(await service.continueSharedSession({ shareId: 'shared', clientId: 'visitor' }), { sessionId: 'fork', forked: true });
   apiResponse = { items: [{ sessionId: 'session-bot-1' }, { sessionId: 'session-bot-2' }] };
-  assert.deepEqual(await service.fetchAgentSessionPage({ size: 2 }), { items: [], hasMore: true }, 'filtering tool sessions cannot make the server page look final');
+  assert.deepEqual(
+    await service.fetchAgentSessionPage({ size: 2 }),
+    { items: [], hasMore: true },
+    'filtering tool sessions cannot make the server page look final',
+  );
+  apiResponse = { data: { items: [{ sessionId: 'session-bot-1' }], hasMore: true } };
+  assert.deepEqual(await service.fetchAgentSessionPage({ size: 50 }), { items: [], hasMore: true });
+  apiResponse = { hasMore: false, items: [{ sessionId: 'session-bot-1' }] };
+  assert.deepEqual(await service.fetchAgentSessionPage({ size: 1 }), { items: [], hasMore: false });
 
   const controller = load<{ getPublicShare: (args: unknown) => Promise<unknown>; updatePublicShareStatus: (args: unknown) => Promise<{ shareLink: string; shareSourceId: string }> }>('src/pages/worksheet/components/Share/controller.ts');
   order.length = 0; apiResponse = { appEntityShare: { url: 'https://share.example/mingo/session' } };

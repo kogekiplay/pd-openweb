@@ -79,6 +79,7 @@ export default function generateStore(
     initRowIsCreate,
     DataFormat,
     worksheetInfo: presetWorksheetInfo,
+    appId,
   }: {
     from?: number | undefined;
     relationWorksheetId?: string | undefined;
@@ -205,10 +206,26 @@ export default function generateStore(
         });
       }
 
+      // 数据管理视图（viewId === worksheetId）不在 getWorksheetInfo 返回的 views 里，勾选
+      // 「列样式与工作表保持一致」时只能单独取它的列样式；worksheetInfo 上的 liststyle 只是
+      // 「应用到所有表格视图」时写的工作表级样式，仅作兜底。公开表单接口不支持，跳过后回退工作表级样式。
+      // 与下面的 getQueryBySheetId 并发，不额外占用串行耗时
+      const manageViewPromise =
+        get(control, 'advancedSetting.usecolumnstyle') === '1' && !get(window, 'shareState.isPublicForm')
+          ? sheetAjax
+              .getWorksheetViewById(
+                { appId: get(worksheetInfo, 'appId') || appId, worksheetId, viewId: worksheetId },
+                { silent: true },
+              )
+              .catch(() => undefined)
+          : undefined;
+
       if (!searchConfig) {
         const queryRes = await sheetAjax.getQueryBySheetId({ worksheetId: worksheetIdForRequests });
         searchConfig = formatSearchConfigs(queryRes).filter(i => i.eventType !== 1);
       }
+
+      const manageView = await manageViewPromise;
 
       const { uniqueControlIds } = parseAdvancedSetting(control.advancedSetting);
       controls = controls.map((c: FormControl) => ({
@@ -237,6 +254,7 @@ export default function generateStore(
           instanceId,
           workId,
           worksheetInfo,
+          ...(manageView ? { manageView } : {}),
           initRowIsCreate,
           discussId: control.discussId,
           isTreeTableView:

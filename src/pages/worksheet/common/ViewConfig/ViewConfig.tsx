@@ -25,6 +25,7 @@ import {
   DetailSet,
   EnvParams,
   FastFilter,
+  FieldDeclaration,
   GroupSet,
   GunterSet,
   HierarchyViewSetting,
@@ -410,6 +411,8 @@ class ViewConfigCon extends Component<any, any> {
         );
       case 'ParameterSet':
         return <ParameterSet {...this.props} onChangeView={this.onChangeCustomView} />;
+      case 'FieldDeclaration':
+        return <FieldDeclaration {...this.props} />;
       case 'Submit':
         return <SubmitConfig {...this.props} onChangeView={this.onChangeCustomView} />;
       case 'CardSet':

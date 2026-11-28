@@ -14,6 +14,7 @@ import type {
   FieldStoreRecord,
 } from 'src/utils/subListStoreTypes';
 import type { ChildTableAction } from './stateTypes';
+import { reorderRowsById } from '../rowDrag';
 
 function dataLoading(state = true, action: ChildTableAction) {
   switch (action.type) {
@@ -72,12 +73,26 @@ const DIRTY_MARKING_ACTIONS = [
   'UPDATE_ROWS',
   'DELETE_ROW',
   'DELETE_ROWS',
+  'MOVE_ROW',
   'CLEAR_AND_SET_ROWS',
 ];
 
 function changes(state: ChildTableChanges = {}, action: ChildTableAction): ChildTableChanges {
+  // 静默拖拽排序（查看态直接走接口持久化）不标脏，避免记录被误判为有未保存变更
+  if (action.type === 'MOVE_ROW' && action.silent) {
+    return state;
+  }
+
   if (_.includes(DIRTY_MARKING_ACTIONS, action.type)) {
-    return { ...state, isDirty: true };
+    const next: ChildTableChanges & { orderChanged?: boolean } = { ...state, isDirty: true };
+
+    // 插入行（指定位置新增）与拖拽排序会改变记录顺序，标记后由保存流程附带完整排序 controlItems，
+    // 否则差量保存只提交新增值、顺序会丢（新增行被追加到末尾）
+    if ((action.type === 'ADD_ROW' && action.insertRowId) || action.type === 'MOVE_ROW') {
+      next.orderChanged = true;
+    }
+
+    return next;
   }
 
   switch (action.type) {
@@ -152,6 +167,7 @@ const ROWS_HANDLED_ACTIONS = [
   'UPDATE_ROWS',
   'DELETE_ROW',
   'DELETE_ROWS',
+  'MOVE_ROW',
   'UPDATE_STATE',
 ];
 
@@ -222,6 +238,9 @@ function rows(state: FieldStoreRecord[] = [], action: ChildTableAction): FieldSt
       newState = newState
         .filter(row => !_.includes(action.rowIds, row.rowid))
         .map(row => handleTreeNodeRow(row, action.rowIds));
+      break;
+    case 'MOVE_ROW':
+      newState = reorderRowsById(newState, action.fromRowId, action.toRowId, action.position || 'before');
       break;
     case 'UPDATE_STATE':
       newState = action.state;

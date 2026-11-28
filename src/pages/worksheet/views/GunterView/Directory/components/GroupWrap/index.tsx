@@ -9,8 +9,42 @@ import { Skeleton } from 'ming-ui';
 import * as actions from 'worksheet/redux/actions/gunterview';
 import GunterScroll from 'worksheet/views/GunterView/components/GunterScroll';
 import { isChartScrollLocked, setChartScrollLock, setGroupingScrollLock } from 'worksheet/views/GunterView/scrollState';
+import {
+  getGunterScrollerHeight,
+  getGunterVisibleRange,
+  getVisibleGunterGroups,
+  isSameGunterVisibleRange,
+} from 'worksheet/views/GunterView/virtual';
 import type { RootState } from 'src/redux/types';
 import GroupItem from '../GroupItem';
+
+const isGunterExport = location.href.includes('gunterExport');
+
+const getColumnWidth = (widthConfig: Record<number, number> = {}, index: number, defaultWidth: number) => {
+  const value = widthConfig[index];
+  return Number.isFinite(value) ? value : defaultWidth;
+};
+
+const getDirectoryContentWidth = (widthConfig: Record<number, number> = {}, viewConfig: Record<string, any> = {}) => {
+  const displayControls = viewConfig.displayControls || [];
+  const defaultTitleWidth = 200;
+  const defaultFieldWidth = 100;
+  const operateWidth = 20;
+  const dayCountWidth = 60;
+  const startIndex = displayControls.length + 1;
+  const endIndex = displayControls.length + 2;
+  const displayControlsWidth = displayControls.reduce((total: number, _control: unknown, index: number) => {
+    return total + getColumnWidth(widthConfig, index + 1, defaultFieldWidth);
+  }, 0);
+  return (
+    operateWidth +
+    getColumnWidth(widthConfig, 0, defaultTitleWidth) +
+    displayControlsWidth +
+    getColumnWidth(widthConfig, startIndex, defaultFieldWidth) +
+    getColumnWidth(widthConfig, endIndex, defaultFieldWidth) +
+    dayCountWidth
+  );
+};
 
 const GroupingTotalWrapper = styled.div`
   height: 100%;
@@ -24,11 +58,13 @@ const GroupingTotalWrapper = styled.div`
   }
 `;
 let GroupWrap = class GroupWrap extends Component<any, any> {
+  declare $groupingWrapperRef: any;
   constructor(props) {
     super(props);
     this.$groupingWrapperRef = createRef(null);
     this.state = {
       groupingScrollX: 0,
+      visibleRange: getGunterVisibleRange(null, props.grouping),
     };
   }
 
@@ -57,15 +93,23 @@ let GroupWrap = class GroupWrap extends Component<any, any> {
       setChartScrollLock(true);
     });
     this.props.updateGroupingScroll(scroll);
+    this.updateScrollState(scroll);
   }
 
   override componentDidUpdate(prevProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.loading !== prevProps.loading || !_.isEqual(this.props.widthConfig, prevProps.widthConfig)) {
         setTimeout(() => {
-          this.props.groupingScroll.refresh();
+          this.props.groupingScroll && this.props.groupingScroll.refresh();
           this.handleUpdateWidth(this.props);
+          this.updateScrollState();
         }, 100);
+      }
+      if (this.props.grouping !== prevProps.grouping) {
+        setTimeout(() => {
+          this.props.groupingScroll && this.props.groupingScroll.refresh();
+          this.updateScrollState();
+        }, 0);
       }
     }
   }
@@ -81,22 +125,38 @@ let GroupWrap = class GroupWrap extends Component<any, any> {
   }
 
   linkageScroll = () => {
+    const { groupingScroll, chartScroll } = this.props;
+    if (!groupingScroll) {
+      return;
+    }
+    this.updateScrollState(groupingScroll);
     if (isChartScrollLocked()) {
       return;
     }
-
-    const { groupingScroll, chartScroll } = this.props;
-    this.setState({
-      groupingScrollX: Math.abs(groupingScroll.x),
-    });
     this.handleUpdateX(groupingScroll.x);
     chartScroll.scrollTo(chartScroll.x, groupingScroll.y);
 
     chartScroll._execEvent('scroll');
   };
+  updateScrollState = (scroll?: any) => {
+    const { grouping, groupingScroll } = this.props;
+    const currentScroll = scroll || groupingScroll;
+    const visibleRange = getGunterVisibleRange(currentScroll, grouping);
+    const groupingScrollX = Math.abs((currentScroll && currentScroll.x) || 0);
+    const state: Record<string, any> = {};
+    if (this.state.groupingScrollX !== groupingScrollX) {
+      state.groupingScrollX = groupingScrollX;
+    }
+    if (!isSameGunterVisibleRange(this.state.visibleRange, visibleRange)) {
+      state.visibleRange = visibleRange;
+    }
+    if (!_.isEmpty(state)) {
+      this.setState(state);
+    }
+  };
   handleUpdateWidth = props => {
     const { base, groupingScroll } = props || this.props;
-    const controlHeader = document.querySelector(`.gunterView-${base.viewId} .groupingControlHeader`);
+    const controlHeader = document.querySelector<HTMLElement>(`.gunterView-${base.viewId} .groupingControlHeader`);
 
     if (controlHeader) {
       this.handleUpdateX(groupingScroll.x);
@@ -106,7 +166,7 @@ let GroupWrap = class GroupWrap extends Component<any, any> {
   };
   handleUpdateX = x => {
     const { base } = this.props;
-    const controlHeader = document.querySelector(`.gunterView-${base.viewId} .groupingControlHeader`);
+    const controlHeader = document.querySelector<HTMLElement>(`.gunterView-${base.viewId} .groupingControlHeader`);
 
     if (controlHeader) {
       controlHeader.style.transform = `translateX(${x}px)`;
@@ -163,14 +223,45 @@ let GroupWrap = class GroupWrap extends Component<any, any> {
   }
 
   renderContent() {
-    const { groupingScrollX } = this.state;
-    const { width, grouping, widthConfig } = this.props;
+    const { groupingScrollX, visibleRange } = this.state;
+    const { width, grouping, widthConfig, viewConfig, withoutArrangementVisible } = this.props;
+    if (isGunterExport) {
+      return (
+        <div>
+          {grouping.map(item => (
+            <GroupItem
+              key={item.key}
+              group={item}
+              width={width + groupingScrollX}
+              widthConfig={widthConfig}
+              onUpdateHeaderWidth={this.handleUpdateWidth}
+            />
+          ))}
+        </div>
+      );
+    }
+    const visibleGroups = getVisibleGunterGroups(grouping, visibleRange, withoutArrangementVisible);
+    const scrollerHeight = getGunterScrollerHeight(
+      grouping,
+      this.$groupingWrapperRef.current ? this.$groupingWrapperRef.current.clientHeight : 0,
+    );
+    const scrollerWidth = Math.max(width || 0, getDirectoryContentWidth(widthConfig, viewConfig));
     return (
-      <div>
-        {grouping.map(item => (
+      <div
+        className="gunterVirtualRows"
+        style={{
+          height: scrollerHeight,
+          width: scrollerWidth,
+        }}
+      >
+        {visibleGroups.map(item => (
           <GroupItem
-            key={item.key}
-            group={item}
+            key={item.group.key}
+            group={item.group}
+            groupRowVisible={item.groupVisible}
+            visibleRows={item.rows}
+            visibleRange={visibleRange}
+            virtual
             width={width + groupingScrollX}
             widthConfig={widthConfig}
             onUpdateHeaderWidth={this.handleUpdateWidth}
@@ -199,7 +290,14 @@ let GroupWrap = class GroupWrap extends Component<any, any> {
 };
 GroupWrap = connect(
   (state: RootState) => ({
-    ..._.pick(state.sheet.gunterView, ['loading', 'grouping', 'groupingScroll', 'chartScroll']),
+    ..._.pick(state.sheet.gunterView, [
+      'loading',
+      'grouping',
+      'groupingScroll',
+      'chartScroll',
+      'viewConfig',
+      'withoutArrangementVisible',
+    ]),
   }),
   dispatch => bindActionCreators(actions, dispatch),
 )(GroupWrap);

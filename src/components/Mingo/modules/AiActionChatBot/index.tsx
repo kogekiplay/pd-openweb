@@ -1,7 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useMeasure } from 'react-use';
 import cx from 'classnames';
-import { chain, find, findLast, findLastIndex, flatten, get, identity, isArray, isEmpty, omit } from 'lodash';
+import { find, findLast, findLastIndex, get, identity, isArray, isEmpty, omit } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import DragCore from 'worksheet/common/DragCore';
@@ -20,6 +20,12 @@ import ResponseError from '../../ChatBot/components/ResponseError';
 import Send from '../../ChatBot/components/Send';
 import { resolveStreamError } from '../../ChatBot/utils';
 import MobileShareOperate from '../MobileShareOperate';
+import {
+  appendProgressPart,
+  formatChatHistory,
+  type RawChatMessage,
+  sortMessagesByCtimeAsc,
+} from '../shared/messageUtils';
 import ShareOperate from '../ShareOperate';
 import { MODE } from './enum';
 import Guide from './Guide';
@@ -167,90 +173,12 @@ function contentIsEmpty(content) {
   return false;
 }
 
-function getContentOfMessage(message) {
-  let content = isArray(message.content)
-    ? message.content
-    : [
-        {
-          type: 'text',
-          text: message.content,
-        },
-      ];
-  const toolMap = message.tool_map || {};
-  const filteredToolCalls = filterToolCalls(message.tool_calls || []);
-
-  if (!isEmpty(filteredToolCalls)) {
-    content = [
-      ...content,
-      {
-        type: 'tool_calls',
-        toolCalls: filteredToolCalls.map(toolCall => ({ function: toolCall, toolName: toolMap[toolCall.id] })),
-      },
-    ];
-  }
-
-  return content;
+export function formatMessages(messages: readonly RawChatMessage[]) {
+  return formatChatHistory(messages, filterToolCalls);
 }
 
-export function formatMessage(message) {
-  if (!['user', 'assistant'].includes(message.role)) {
-    return undefined;
-  }
-
-  const result: Record<string, any> = {};
-  result.id = get(message, 'metadata.id');
-  result.instanceId = message.instanceId;
-  result.workId = message.workId;
-  result.role = message.role === 'user' ? 'user' : 'assistant';
-  result.content = message.role === 'user' ? message.content : getContentOfMessage(message);
-  result.media = message.media;
-  result.hasSubmit = message.hasSubmit;
-  result.modelMessageId = get(message, 'metadata.id');
-  if (isEmpty(result.content) && isEmpty(result.media)) {
-    return undefined;
-  }
-
-  return result;
-}
-
-export function formatMessages(messages) {
-  let result = [];
-  let latestMessageId;
-  messages.forEach(message => {
-    if (message.role === 'user') {
-      message.workId = message.id;
-      latestMessageId = undefined;
-    } else if (!latestMessageId) {
-      latestMessageId = message.id;
-      if (message.workId === null) {
-        message.workId = latestMessageId;
-      }
-    } else {
-      if (message.workId === null) {
-        message.workId = latestMessageId;
-      }
-    }
-  });
-  chain(messages.map(message => ({ ...message, workId: message.workId || message.id })))
-    .groupBy('workId')
-    .map(items => items)
-    .value()
-    .forEach(messages => {
-      if (messages.length === 1) {
-        result.push(formatMessage(messages[0]));
-      } else {
-        const content = [];
-        messages = messages.filter(message => message.role === 'assistant');
-        messages.forEach(message => {
-          content.push(getContentOfMessage(message));
-        });
-        result.push({
-          ...formatMessage(messages[0]),
-          content: flatten(content),
-        });
-      }
-    });
-  return result;
+export function formatMessage(message: RawChatMessage) {
+  return formatMessages([message])[0];
 }
 
 function getLoadingText(name = '') {
@@ -405,7 +333,7 @@ function MingoContent(props, ref) {
 
       if (messageData.step === 'TOOL') {
         setLoadingStatus({ statusText: getLoadingText(messageData.name), type: 'TOOL' });
-      } else {
+      } else if (messageContent) {
         setLoadingStatus({});
       }
     },
@@ -419,7 +347,19 @@ function MingoContent(props, ref) {
       console.log('onMessageDone', messages);
       localStorage.setItem(`aiActionLatestButton-${get(md, 'global.Account.accountId')}-${recordId}`, activeButtonId);
     },
+    onEvent: (event?: { event?: string; data: string }) => {
+      if (!event) return;
+      const kind = event.event;
+      if (kind !== 'reasoning' && kind !== 'work-phase') return;
+      const data = safeParse(event.data);
+      const text = get(data, 'choices.0.delta.content') || data.text || data.delta || '';
+      setMessages(prev => appendProgressPart(prev, kind, text, data.id));
+      event.data = '{}';
+      setLoadingStatus(undefined);
+    },
     onError: (error, eventData) => {
+      setLoadingStatus(undefined);
+      setIsExecutingToolCalls(false);
       setError(resolveStreamError(error, eventData));
     },
   });
@@ -452,7 +392,7 @@ function MingoContent(props, ref) {
   //     })
   //     .then(getMessageListData => {
   //       const newMessages = formatMessages(
-  //         getMessageListData.sort((a, b) => new Date(a.ctime) - new Date(b.ctime)),
+  //         sortMessagesByCtimeAsc(getMessageListData, 'desc'),
   //       ).filter(identity);
 
   //       if (newMessages.length < 50) {
@@ -582,7 +522,7 @@ function MingoContent(props, ref) {
   //         cache.current.conversationId = props.conversationId;
   //       }
   //       const formattedMessages = formatMessages(
-  //         getMessageListData.sort((a, b) => new Date(a.ctime) - new Date(b.ctime)),
+  //         sortMessagesByCtimeAsc(getMessageListData, 'desc'),
   //       ).filter(identity);
   //       setMessages(formattedMessages);
   //       // 如果返回的消息数量小于pageSize，说明没有更多消息了
@@ -645,9 +585,7 @@ function MingoContent(props, ref) {
             messages = res;
           }
 
-          const formattedMessages = formatMessages(
-            messages.sort((a, b) => new Date(a.ctime) - new Date(b.ctime)),
-          ).filter(identity);
+          const formattedMessages = formatMessages(sortMessagesByCtimeAsc(messages, 'desc')).filter(identity);
           setMessages(formattedMessages);
           if (chatbotId) {
             setChatbotId(chatbotId);
@@ -801,6 +739,8 @@ function MingoContent(props, ref) {
           loading={loading}
           isMobile={isMobile}
           allowRegenerate={!showMessagesOnly}
+          foldWorkPhase
+          disableAttachmentActions={showMessagesOnly}
           useAppThemeColor
           lastMessageShowTool={isTest}
           showTokenUsage={isTest}

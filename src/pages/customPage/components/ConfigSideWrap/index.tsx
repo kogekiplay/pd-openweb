@@ -239,7 +239,7 @@ export { defaultConfig };
 
 export default props => {
   const { adjustScreen, className, urlParams = [] } = props;
-  const { onClose, updatePageInfo, updateModified = _.noop } = props;
+  const { imageUrl, previewUrl, onClose, updatePageInfo, updateModified = _.noop } = props;
   const { appPkg } = store.getState();
   const { iconColor } = appPkg;
   // FastColor treats undefined and '' as the same uninitialized color.
@@ -260,6 +260,19 @@ export default props => {
     }
 
     updatePageInfo(params);
+  };
+
+  const handleChangeImage = (imageData, styleData = {}) => {
+    const isRemoveImage = !imageData.imageUrl && !imageData.previewUrl;
+    updateModified(true);
+    updatePageInfo({
+      ...imageData,
+      config: {
+        ...config,
+        ...styleData,
+        ...(isRemoveImage ? { bgStyleValue: '' } : {}),
+      },
+    });
   };
 
   const themeColors = [
@@ -294,7 +307,15 @@ export default props => {
       }}
     >
       <Wrap>
-        <BgConfig appPkg={appPkg} themeColors={themeColors} config={config} handleChangeConfig={handleChangeConfig} />
+        <BgConfig
+          appPkg={appPkg}
+          themeColors={themeColors}
+          config={config}
+          imageUrl={imageUrl}
+          previewUrl={previewUrl}
+          handleChangeConfig={handleChangeConfig}
+          handleChangeImage={handleChangeImage}
+        />
         <div className="line mTop20 mBottom20" />
         <ChartColorConfig
           appPkg={appPkg}

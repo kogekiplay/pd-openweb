@@ -6,7 +6,8 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Button, Icon, Textarea, VerifyPasswordInput } from 'ming-ui';
 import functionWrap from 'ming-ui/components/FunctionWrap';
-import verifyPassword from 'src/components/verifyPassword';
+import verifyPassword, { type VerifyInfo } from 'src/components/verifyPassword';
+import { getVerifyValueError } from 'src/utils/domain/security/verification';
 
 const ConfirmDialogWrap = styled(Popup)`
   .adm-popup-body {
@@ -227,17 +228,17 @@ function DoubleConfirm(props) {
   } = props;
 
   const [remarkValue, setRemarkValue] = useState(getInitRemark(remarkoptions) || '');
-  const [password, setPassword] = useState('');
+  const [verifyInfo, setVerifyInfo] = useState<VerifyInfo>({});
   const [isInput, setIsInput] = useState(false);
   const [remarkModeVisible, setRemarkModeVisible] = useState(false);
   const [showModeText, setShowModeText] = useState(false);
-  const [isNoneVerification, setIsNoneVerification] = useState(false);
   const [needPassWord, setNeedPassWord] = useState(false);
   const [checkIsPending, setCheckIsPending] = useState(false);
   const [removeNoneVerification, setRemoveNoneVerification] = useState(false);
   const template = _.get(safeParse(remarkoptions), 'template') || [];
 
   useEffect(() => {
+    if (!verifyPwd) return;
     setCheckIsPending(true);
     verifyPassword({
       projectId,
@@ -271,12 +272,10 @@ function DoubleConfirm(props) {
           className="mBottom25"
           showSubTitle={false}
           autoFocus={false}
-          isRequired={false}
+          isRequired={true}
+          showVerifyType={true}
           allowNoVerify={!removeNoneVerification}
-          onChange={({ password, isNoneVerification }) => {
-            setPassword(password);
-            setIsNoneVerification(isNoneVerification);
-          }}
+          onChange={setVerifyInfo}
         />
       )}
       {enableRemark && (
@@ -321,15 +320,16 @@ function DoubleConfirm(props) {
             }
 
             if (verifyPwd && needPassWord) {
-              if (!password || !password.trim()) {
-                alert(_l('请输入密码'), 3);
+              const error = getVerifyValueError(verifyInfo);
+              if (error) {
+                alert(error, 3);
                 return;
               }
 
               verifyPassword({
                 projectId,
-                password,
-                isNoneVerification,
+                ...verifyInfo,
+                showVerifyType: true,
                 closeImageValidation: true,
                 success: () => {
                   onOk(enableRemark ? { remark: remarkValue } : {});

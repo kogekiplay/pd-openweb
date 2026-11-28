@@ -137,6 +137,10 @@ const customPageConfig = [
     type: 'pageRichText',
   },
   {
+    title: _l('分段'),
+    type: 'pageSubsection',
+  },
+  {
     title: _l('标签页'),
     type: 'pageTabs',
   },
@@ -146,7 +150,10 @@ const customPageConfig = [
   },
 ];
 
-const getTreeData = (appId: string, { sections, collections, workflows, searchValue }) => {
+export const getTreeData = (
+  appId: string,
+  { sections, collections, workflows, searchValue, isExternalPortalEnabled },
+) => {
   const getChildren = (appItem, childSections = []) => {
     if (appItem.type === 0) {
       const res = sheetConfig.map(item => {
@@ -296,21 +303,26 @@ const getTreeData = (appId: string, { sections, collections, workflows, searchVa
           title: _l('常规角色'),
           type: 'appRole',
         },
-        {
+        isExternalPortalEnabled && {
           key: 'externalPortalRole',
           title: _l('外部门户角色'),
           type: 'externalPortalRole',
         },
-      ],
+      ].filter(Boolean),
     },
-  ];
+    isExternalPortalEnabled && {
+      key: 'portal',
+      title: _l('外部门户'),
+      type: 'externalPortal',
+    },
+  ].filter(Boolean);
   return appEntrance;
 };
 
 const getExpandedKeys = treeData => {
   return _.flatten(
     treeData.map(item => {
-      const childrenKey = item.children.map(n => n.key);
+      const childrenKey = (item.children || []).map(n => n.key);
       return [item.key].concat(childrenKey);
     }),
   );
@@ -320,13 +332,14 @@ export default function Nav(props) {
   const { style, app } = props;
   const { expandedKeys, setExpandedKeys } = props;
   const { selectedKeys, onSelectedKeys } = props;
-  const { name, iconUrl, sections, collections = [], workflows = [] } = app;
+  const { name, iconUrl, sections, collections = [], workflows = [], portalConfig = {} } = app;
   const [searchValue, setSearchValue] = useState('');
   const treeData = getTreeData(app.id, {
     sections,
     collections,
     workflows,
     searchValue: searchValue.toLocaleLowerCase(),
+    isExternalPortalEnabled: portalConfig.isEnable,
   });
 
   useEffect(() => {

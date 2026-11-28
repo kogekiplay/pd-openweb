@@ -23,6 +23,7 @@ import { browserIsMobile } from 'src/utils/common';
 import copy from 'src/utils/copyToClipboard';
 import { getTextContentFromMessage } from 'src/utils/sse';
 import FileCard from '../../ChatBot/components/FileCard';
+import { foldWorkParts, type ChatPart } from '../../modules/shared/messageUtils';
 import { convertModelMessageToUIMessage, getContentFromMessage } from '../utils';
 import AutoHeightTextArea from './AutoHeightTextArea';
 import ReactRemarkable from './ReactRemarkable';
@@ -311,6 +312,8 @@ function MessageItem({
   onClick = () => {},
   chatbotId,
   showFeedback = false,
+  disableAttachmentActions = false,
+  foldWorkPhase = false,
   useAppThemeColor = false,
 }) {
   const cache = useRef({});
@@ -333,7 +336,10 @@ function MessageItem({
     [id, handleSendFromMessage, messageTempValue],
   );
   const iconStyle = isMobile ? { fontSize: 22 } : {};
-  const contentIsEmpty = !getTextContentFromMessage(content);
+  const hasProgress = Array.isArray(content) && content.some(part => ['reasoning', 'work-phase'].includes(part.type));
+  const contentIsEmpty = !hasProgress && !getTextContentFromMessage(content);
+  const displayParts = Array.isArray(content) && foldWorkPhase && !isStreaming ? foldWorkParts(content) : content;
+  const lastToolPart = Array.isArray(content) ? findLast(content, part => part.type === 'tool_calls') : undefined;
   const showLoading = showLoadingWhenContentIsEmpty && isLastAssistantMessage && contentIsEmpty;
   useEffect(() => {
     cache.current.activeMessageId = activeMessageId;
@@ -469,6 +475,85 @@ function MessageItem({
       </div>
     </div>
   );
+  function renderAssistantPart(part: ChatPart, index: number, parts: ChatPart[]) {
+    const streamingPart = isStreaming && index === parts.length - 1;
+    let node: React.ReactNode;
+    switch (part.type) {
+      case 'reasoning':
+      case 'work-phase':
+        node = (
+          <details
+            className="textSecondary mBottom8"
+            open={streamingPart || (!!hasSubmit && part.type === 'work-phase') || undefined}
+          >
+            <summary className="pointer">
+              {part.type === 'reasoning'
+                ? streamingPart
+                  ? _l('思考中')
+                  : _l('已思考')
+                : streamingPart
+                  ? _l('工作中')
+                  : _l('已工作')}
+            </summary>
+            {part.text && (
+              <div className="mTop5" style={{ whiteSpace: 'pre-wrap' }}>
+                {part.text}
+              </div>
+            )}
+            {Array.isArray(part['children']) &&
+              part['children'].map((child: ChatPart, childIndex: number, children: ChatPart[]) =>
+                renderAssistantPart(child, childIndex, children),
+              )}
+          </details>
+        );
+        break;
+      case 'text':
+        node = (
+          <ReactRemarkable
+            markdown={part.text || ''}
+            isStreaming={streamingPart}
+            flag={JSON.stringify({ taskStatus, disabled: !isLastAssistantMessage })}
+            renderCustomBlock={
+              renderCustomBlock &&
+              (({ type, content }) =>
+                renderCustomBlock({
+                  type,
+                  content,
+                  deactivated,
+                  isStreaming: streamingPart,
+                  isLastAssistantMessage,
+                  messageId: id,
+                }))
+            }
+          />
+        );
+        break;
+      case 'image_url':
+        node = typeof part['image_url'] === 'string' ? <img src={part['image_url']} alt="" /> : null;
+        break;
+      case 'tool_calls':
+        node = renderToolCalls ? (
+          renderToolCalls(part['toolCalls'], {
+            modelMessageId,
+            messageId: id,
+            needConfirm: hasSubmit,
+            isLastAssistantMessage,
+            isLastPart: part === lastToolPart,
+          })
+        ) : (
+          <div>{JSON.stringify(part['toolCalls'])}</div>
+        );
+        break;
+      default:
+        return null;
+    }
+    return (
+      <div key={index} className={part.failed ? 'textError' : undefined}>
+        {node}
+      </div>
+    );
+  }
+
   return (
     <MessageItemWrap
       key={id}
@@ -501,7 +586,7 @@ function MessageItem({
         {role === 'user' && !!files.length && (
           <FilesCon>
             {files.map(file => (
-              <FileCard isMessageList key={file.id} {...file} />
+              <FileCard isMessageList key={file.id} {...file} disableAttachmentActions={disableAttachmentActions} />
             ))}
           </FilesCon>
         )}
@@ -542,45 +627,7 @@ function MessageItem({
                       }
                     />
                   ) : (
-                    content.map((part, key) => {
-                      if (part.type === 'text') {
-                        return (
-                          <ReactRemarkable
-                            key={key}
-                            markdown={part.text}
-                            isStreaming={isStreaming}
-                            flag={JSON.stringify({ taskStatus, disabled: !isLastAssistantMessage })}
-                            renderCustomBlock={
-                              renderCustomBlock &&
-                              (({ type, content }) =>
-                                renderCustomBlock({
-                                  type,
-                                  content,
-                                  deactivated,
-                                  isStreaming,
-                                  isLastAssistantMessage,
-                                  messageId: id,
-                                }))
-                            }
-                          />
-                        );
-                      } else if (part.type === 'image_url') {
-                        return <img key={key} src={part.image_url} alt="" />;
-                      } else if (part.type === 'tool_calls') {
-                        const lastToolIndex = findLastIndex(content, item => item.type === 'tool_calls');
-                        return renderToolCalls ? (
-                          renderToolCalls(part.toolCalls, {
-                            modelMessageId: modelMessageId,
-                            messageId: id,
-                            needConfirm: hasSubmit,
-                            isLastAssistantMessage,
-                            isLastPart: key === lastToolIndex,
-                          })
-                        ) : (
-                          <div key={key}>{JSON.stringify(part.toolCalls)}</div>
-                        );
-                      }
-                    })
+                    displayParts.map((part: ChatPart, index: number) => renderAssistantPart(part, index, displayParts))
                   )}
                 </div>
               )
@@ -701,6 +748,8 @@ function MessageList(
     selectedMessageIds = [],
     setSelectedMessageIds = () => {},
     showFeedback,
+    disableAttachmentActions = false,
+    foldWorkPhase = false,
     useAppThemeColor,
     assistantAvatar,
     assistantName,
@@ -810,13 +859,16 @@ function MessageList(
 
     cache.current.prevIsLoadingChat = isLoadingChat;
   }, [isLoadingChat, uiMessages]);
-  const handleMessageClick = useCallback(e => {
-    if (e.target.tagName.toLowerCase() === 'img') {
-      e.stopPropagation();
-      previewAttachments(transformQiniuUrl(e.target.src, { disableDownload: true, ext: 'png' }));
-      return;
-    }
-  }, []);
+  const handleMessageClick = useCallback(
+    e => {
+      if (!disableAttachmentActions && e.target.tagName.toLowerCase() === 'img') {
+        e.stopPropagation();
+        previewAttachments(transformQiniuUrl(e.target.src, { disableDownload: true, ext: 'png' }));
+        return;
+      }
+    },
+    [disableAttachmentActions],
+  );
 
   if (isLoadingChat) {
     return (
@@ -881,6 +933,8 @@ function MessageList(
               loading={loading}
               showLoadingWhenContentIsEmpty={showLoadingWhenContentIsEmpty}
               showFeedback={showFeedback}
+              disableAttachmentActions={disableAttachmentActions}
+              foldWorkPhase={foldWorkPhase}
               useAppThemeColor={useAppThemeColor}
               projectId={projectId}
               taskStatus={taskStatus}

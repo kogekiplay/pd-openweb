@@ -296,6 +296,8 @@ export default class CustomButtons extends React.Component<any, any> {
 
     function verifyConform(removeNoneVerification: boolean) {
       VerifyPasswordConfirm.confirm({
+        projectId,
+        showVerifyType: true,
         allowNoVerify: !removeNoneVerification,
         isRequired: true,
         closeImageValidation: true,

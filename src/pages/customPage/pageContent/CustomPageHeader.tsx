@@ -21,6 +21,7 @@ import { canEditData } from 'worksheet/redux/actions/util';
 import CreateByMingDaoYun from 'src/components/CreateByMingDaoYun';
 import PublicAppLangDropdown from 'src/components/PublicAppLangDropdown';
 import { isLightColor, replaceColor } from 'src/pages/customPage/util';
+import { hasCustomPageBackground } from 'src/pages/customPage/components/ConfigSideWrap/bgStyle';
 import { getAppSectionRef } from 'src/pages/PageHeader/AppPkgHeader/LeftAppGroup';
 import { APP_ROLE_TYPE } from 'src/pages/worksheet/constants/enum';
 import store from 'src/redux/configureStore';
@@ -337,6 +338,7 @@ export default function CustomPageHeader(props) {
   const isDarkTheme = pageConfig.pageBgColor && !isLightColor(pageConfig.pageBgColor);
   const backgroundColor =
     appPkg.pcNaviStyle === 1 ? pageConfig.darkenPageBgColor || pageConfig.pageBgColor : pageConfig.pageBgColor;
+  const hasPageBg = hasCustomPageBackground(pageConfig, props.previewUrl || props.imageUrl);
 
   return (
     <Fragment>
@@ -349,7 +351,7 @@ export default function CustomPageHeader(props) {
               : !(urlTemplate ? configuration?.hideHeaderBar === '0' : pageConfig.headerVisible),
         })}
         style={{
-          zIndex: pageConfig.pageBgImage ? 0 : 2,
+          zIndex: hasPageBg ? 0 : 2,
           '--title-color': isDarkTheme ? '#ffffffcc' : '#333',
           '--icon-color': isDarkTheme ? '#ffffffcc' : '#757575a1',
           '--icon-hover-color': isDarkTheme ? '#ffffff' : 'var(--color-primary)',
@@ -595,7 +597,7 @@ export default function CustomPageHeader(props) {
             className="sideAbsolute"
             onClose={() => {
               setConfigVisible(false);
-              const { id, adjustScreen, config, urlParams } = props;
+              const { id, adjustScreen, config, imageUrl, previewUrl, urlParams } = props;
               customApi.updatePage({
                 appId: id,
                 adjustScreen,
@@ -603,6 +605,8 @@ export default function CustomPageHeader(props) {
                   ...config,
                   webNewCols: config.orightWebCols,
                 },
+                imageUrl,
+                previewUrl,
                 urlParams,
               });
             }}

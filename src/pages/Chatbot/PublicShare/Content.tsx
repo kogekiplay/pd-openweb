@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import cx from 'classnames';
-import { identity } from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
 import { LoadDiv } from 'ming-ui';
+import { readConversationHistory, sortMessagesByCtimeAsc } from 'src/components/Mingo/modules/shared/messageUtils';
 import { formatMessages } from 'src/components/Mingo/modules/WorkflowChatBot';
 import WorkflowChatBot from 'src/components/Mingo/modules/WorkflowChatBot';
 import chatbotAjax from 'src/pages/workflow/apiV2/chatbot';
@@ -30,16 +30,37 @@ const MessageListHeader = styled.div`
 export default function Content({ isSmallMode = undefined, title, updateTime, chatbotId, conversationId }: { title?: string | undefined; [key: string]: any }) {
   const [isLoading, setIsLoading] = useState(false);
   const [messages, setMessages] = useState([]);
-  const loadMessage = useCallback(() => {
-    chatbotAjax.getMessageList({ chatbotId, conversationId }).then(data => {
-      setMessages(formatMessages(data.sort((a, b) => new Date(a.ctime) - new Date(b.ctime))).filter(identity));
-      setIsLoading(false);
-    });
-  }, [chatbotId, conversationId]);
+  const [historyUnavailable, setHistoryUnavailable] = useState(false);
   useEffect(() => {
+    const controller = new AbortController();
     setIsLoading(true);
-    loadMessage();
-  }, [loadMessage]);
+    setHistoryUnavailable(false);
+    chatbotAjax
+      .getMessageList(
+        { chatbotId, conversationId },
+        {
+          customParseResponse: true,
+          silent: true,
+          abortController: controller,
+        },
+      )
+      .then(response => {
+        if (controller.signal.aborted) return;
+        const { list, unavailable } = readConversationHistory(response);
+        setMessages(formatMessages(sortMessagesByCtimeAsc(list, 'desc')));
+        setHistoryUnavailable(unavailable);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setHistoryUnavailable(true);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoading(false);
+      });
+    return () => controller.abort();
+  }, [chatbotId, conversationId]);
+  if (historyUnavailable) {
+    return <div className="flex TxtCenter pAll20 textSecondary">{_l('会话已删除或无权访问')}</div>;
+  }
   if (isLoading) {
     return (
       <div className="t-flex t-flex-col t-flex-1 t-items-center t-justify-center">

@@ -253,14 +253,15 @@ export default class Function {
   buildTheme(): Extension[] {
     const { view, language, lezerHighlight } = this.codeMirror();
     const { EditorView } = view;
-    const { HighlightStyle, syntaxHighlighting } = language;
+    const { HighlightStyle, defaultHighlightStyle, syntaxHighlighting } = language;
     const { tags } = lezerHighlight;
     const dark = this._isDark;
 
     // CM5 深色用的是 codemirror/theme/material-darker.css。CM6 的 token class 体系
     // 完全不同（@lezer/highlight 的 tag，不是 .cm-keyword），没有现成的 material-darker，
     // 所以按那份 CSS 的配色手抄一份 HighlightStyle——保视觉一致，也不用新加依赖。
-    // 浅色沿用默认前景色即可（CM5 浅色时 theme 就是 'default'）。
+    // 浅色下 JS 编辑器挂载 CM6 的 defaultHighlightStyle（fallback: true），避免浅色 JS 全部无语法着色；
+    // 公式模式（mdfunction）仍由 formulaMarks 装饰器着色，不额外叠加高亮。
     const darkStyle = HighlightStyle.define([
       { tag: tags.keyword, color: '#c792ea' },
       { tag: [tags.name, tags.deleted, tags.character, tags.propertyName, tags.macroName], color: '#f07178' },
@@ -302,9 +303,12 @@ export default class Function {
       { tag: tags.invalid, color: '#f07178' },
     ]);
 
+    const lightHighlight =
+      this.type === 'javascript' ? syntaxHighlighting(defaultHighlightStyle, { fallback: true }) : [];
+
     return [
       EditorView.theme({ '&': { color: 'var(--color-text-title)' } }, { dark }),
-      dark ? syntaxHighlighting(darkStyle) : [],
+      dark ? syntaxHighlighting(darkStyle) : lightHighlight,
     ];
   }
 

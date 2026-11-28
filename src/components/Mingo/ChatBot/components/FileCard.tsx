@@ -197,6 +197,7 @@ function FileCard({
   errorText,
   progress,
   onRemove,
+  disableAttachmentActions = false,
 }) {
   const isPicture = type.startsWith('image');
   const ext = name.split('.').pop() || '';
@@ -204,11 +205,15 @@ function FileCard({
   return (
     <Con
       className={cx(className, { isPicture })}
-      onClick={e => {
-        e.stopPropagation();
-        e.preventDefault();
-        previewFile({ source, id, name, url });
-      }}
+      onClick={
+        disableAttachmentActions
+          ? undefined
+          : e => {
+              e.stopPropagation();
+              e.preventDefault();
+              previewFile({ source, id, name, url });
+            }
+      }
     >
       {isPicture && status === 'uploaded' ? (
         <img src={url} alt={name} />
@@ -270,6 +275,7 @@ FileCard.propTypes = {
   status: PropTypes.string,
   progress: PropTypes.number,
   onRemove: PropTypes.func,
+  disableAttachmentActions: PropTypes.bool,
 };
 
 export default memo(FileCard);

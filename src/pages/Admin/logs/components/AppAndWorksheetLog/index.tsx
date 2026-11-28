@@ -456,6 +456,8 @@ export default class AppAndWorksheetLog extends Component<any, any> {
         key: 'selectUserInfo',
         type: 'selectUser',
         label: _l('用户'),
+        containExternalUser: true,
+        appId,
         suffixIcon: <Icon icon="person" className="Font16" />,
       },
       {

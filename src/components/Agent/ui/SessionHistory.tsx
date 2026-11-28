@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import styled from 'styled-components';
 import { LoadDiv, ScrollView } from 'ming-ui';
 import { Input, Modal, Skeleton } from 'ming-ui/antd-components';
+import type { ScrollViewHandle } from 'ming-ui/components/ScrollView';
+import useAutoLoadUntilScrollable from 'ming-ui/hooks/useAutoLoadUntilScrollable';
 import useSessionHistory from 'src/pages/Mobile/Mingo/components/SessionHistory/useSessionHistory';
 import type { AgentSession } from '../shareTypes';
 import SessionRow from './SessionRow';
@@ -114,6 +116,15 @@ export default function SessionHistory({
 }) {
   const history = useSessionHistory(agentName);
   const [keyword, setKeyword] = useState('');
+  const scrollViewRef = useRef<ScrollViewHandle>(null);
+  useAutoLoadUntilScrollable({
+    scrollViewRef,
+    hasMore: history.hasMore,
+    loading: history.isLoading,
+    loadingMore: history.isLoadingMore,
+    contentKey: history.sessions.length,
+    onLoadMore: history.loadMore,
+  });
   return (
     <Modal open width={640} title={_l('历史对话')} footer={null} onCancel={onClose}>
       <Body>
@@ -126,7 +137,7 @@ export default function SessionHistory({
             history.search(event.target.value);
           }}
         />
-        <ScrollView className="sessionList" onScrollEnd={history.loadMore}>
+        <ScrollView ref={scrollViewRef} className="sessionList" onScrollEnd={history.loadMore}>
           {history.isLoading ? (
             <Skeleton active paragraph={{ rows: 4 }} />
           ) : !history.sessions.length ? (

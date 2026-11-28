@@ -1,12 +1,13 @@
-import type { AgentSession } from 'src/components/Agent/shareTypes';
 import React, { useEffect, useRef, useState } from 'react';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { Dialog, Icon, Input, LoadDiv, Menu, MenuItem, Skeleton } from 'ming-ui';
-import ScrollView from 'ming-ui/components/ScrollView';
+import ScrollView, { type ScrollViewHandle } from 'ming-ui/components/ScrollView';
+import useAutoLoadUntilScrollable from 'ming-ui/hooks/useAutoLoadUntilScrollable';
 import { deleteAgentSession, fetchAgentSessions, renameAgentSession } from 'src/components/Agent/agentService';
+import type { AgentSession } from 'src/components/Agent/shareTypes';
 import { SessionHistory } from 'src/components/Agent/ui';
 import mingoLogo from 'src/pages/mingo/common/images/mingo-logo.png';
 import { pathCompletion } from 'src/utils/common';
@@ -163,6 +164,7 @@ export default function HistorySide({
   const [sessions, setSessions] = useState([]);
   const [searchVisible, setSearchVisible] = useState(false);
   const [menuOpenId, setMenuOpenId] = useState('');
+  const scrollViewRef = useRef<ScrollViewHandle>(null);
   const loadedRef = useRef(false);
   const pageRef = useRef(1);
   const seqRef = useRef(0); // 每次关键词检索/会话切换自增，用于丢弃过期的“加载更多”响应
@@ -176,11 +178,12 @@ export default function HistorySide({
     loadingMoreRef.current = false;
     setIsLoadingMore(false);
     setIsLoading(true);
+    setHasMore(false);
     fetchAgentSessions({ page: 1, size: PAGE_SIZE })
-      .then(list => {
+      .then(({ items, hasMore }) => {
         if (seq !== seqRef.current) return;
-        setSessions(list);
-        setHasMore(list.length >= PAGE_SIZE);
+        setSessions(items);
+        setHasMore(hasMore);
       })
       .catch(err => console.error('[agent] fetch sessions failed', err))
       .finally(() => {
@@ -188,6 +191,9 @@ export default function HistorySide({
         loadedRef.current = true;
         setIsLoading(false);
       });
+    return () => {
+      seqRef.current += 1;
+    };
   }, [currentSessionId, refreshKey]);
 
   const handleLoadMore = () => {
@@ -197,14 +203,14 @@ export default function HistorySide({
     loadingMoreRef.current = true;
     setIsLoadingMore(true);
     fetchAgentSessions({ page: nextPage, size: PAGE_SIZE })
-      .then(list => {
+      .then(({ items, hasMore }) => {
         if (seq !== seqRef.current) return;
         pageRef.current = nextPage;
         setSessions(prev => {
           const existed = new Set(prev.map(item => item.sessionId));
-          return prev.concat(list.filter(item => !existed.has(item.sessionId)));
+          return prev.concat(items.filter(item => !existed.has(item.sessionId)));
         });
-        setHasMore(list.length >= PAGE_SIZE);
+        setHasMore(hasMore);
       })
       .catch(err => console.error('[agent] load more sessions failed', err))
       .finally(() => {
@@ -213,6 +219,19 @@ export default function HistorySide({
         setIsLoadingMore(false);
       });
   };
+
+  const liveLoadMore = useRef(handleLoadMore);
+  useEffect(() => {
+    liveLoadMore.current = handleLoadMore;
+  });
+  useAutoLoadUntilScrollable({
+    scrollViewRef,
+    hasMore: !!visible && hasMore,
+    loading: isLoading,
+    loadingMore: isLoadingMore,
+    contentKey: sessions.length,
+    onLoadMore: handleLoadMore,
+  });
 
   const doRename = (item, newTitle: string) => {
     renameAgentSession(item.sessionId, newTitle)
@@ -258,7 +277,7 @@ export default function HistorySide({
         <span className="placeholder">{_l('搜索历史对话')}</span>
       </div>
       <div className="list-title">{_l('历史对话')}</div>
-      <ScrollView className="sessionList t-flex-1" onScrollEnd={handleLoadMore}>
+      <ScrollView ref={scrollViewRef} className="sessionList t-flex-1" onScrollEnd={() => liveLoadMore.current()}>
         {isLoading && !loadedRef.current ? (
           <Skeleton active widths={[100, '100%', '100%', '50%']} />
         ) : !sessions.length ? (

@@ -3,7 +3,7 @@ import { ActionSheet } from 'antd-mobile';
 import { get } from 'lodash';
 import { Icon, LoadDiv } from 'ming-ui';
 import { AgentBusProvider } from 'src/components/Agent/agentBus';
-import { mapAttachmentForRequest, readField, stringValue } from 'src/components/Agent/agentService';
+import { HELP_AGENT_NAME, mapAttachmentForRequest, readField, stringValue } from 'src/components/Agent/agentService';
 import { claimAnonymousSession, peekAnonHandoff } from 'src/components/Agent/anonymous';
 import type { FileMap } from 'src/components/Agent/AppBuilder/fileTypes';
 import ChatPanel from 'src/components/Agent/ChatPanel';
@@ -22,9 +22,11 @@ import {
   isAnonymousCreateAppRoute,
   isCreateAppRoute,
   isEntryCreateAppRoute,
+  isHelpRoute,
   pickRandom,
   syncCreateAppProjectFromUrl,
 } from './core/utils';
+import { chooseMingoApp } from './services/chooseImage';
 
 function clearInitialPayload() {
   delete window.mingoInitialMessage;
@@ -65,7 +67,7 @@ function isWideHistoryLayout() {
   return typeof window !== 'undefined' && window.matchMedia('(min-width: 701px)').matches;
 }
 
-export default function Mingo() {
+function MobileMingo() {
   const promptInputRef = useRef(null);
   const overviewFilesRef = useRef<FileMap>({});
   const anonymousProjectSheetOpenedRef = useRef(false);
@@ -458,6 +460,7 @@ export default function Mingo() {
     promptMentionButtonIcon: 'widgets',
     promptMentionButtonText: _l('选择应用'),
     promptPlaceholder: _l('发消息...'),
+    nativeAppPicker: isBuildAppMode ? undefined : chooseMingoApp,
     ...(isBuildAppMode
       ? {
           enableMention: false,
@@ -535,6 +538,7 @@ export default function Mingo() {
               loading={!buildReco}
               placeholder={isBuildAppMode ? _l('告诉我您希望搭建什么样的应用？') : undefined}
               enableMention={!isBuildAppMode}
+              nativeAppPicker={chooseMingoApp}
               buildMode={isBuildAppMode}
               onDraftChange={setDraft}
               onSubmit={(text, mentions) => startAgent({ text, mentions })}
@@ -554,6 +558,33 @@ export default function Mingo() {
           }}
         />
       )}
+    </Wrapper>
+  );
+}
+
+export default function Mingo() {
+  if (!isHelpRoute()) return <MobileMingo />;
+
+  return (
+    <Wrapper>
+      <MobileMingoGlobalStyle />
+      <div className="mobileMingoBody">
+        <div className="mobileMingoMain">
+          <div className="agentContent">
+            <AgentBusProvider>
+              <ChatPanel
+                runtime={{
+                  agentName: HELP_AGENT_NAME,
+                  helpMode: true,
+                  enableAttachment: false,
+                  disableSessionRestore: true,
+                  promptPlaceholder: _l('有什么可以帮助您'),
+                }}
+              />
+            </AgentBusProvider>
+          </div>
+        </div>
+      </div>
     </Wrapper>
   );
 }

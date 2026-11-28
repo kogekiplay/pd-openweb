@@ -11,10 +11,10 @@ import { SectionItem } from '../SplitLineConfig/style';
 import WidgetColor from '../WidgetColor';
 
 const DISPLAY_STYLE_TYPES = [
-  { icon: 'format_bold', value: 0 },
-  { icon: 'format_italic', value: 1 },
-  { icon: 'format_underlined', value: 2 },
-  { icon: 'strikethrough_s', value: 3 },
+  { icon: 'format_bold', value: 0, label: _l('加粗') },
+  { icon: 'format_italic', value: 1, label: _l('倾斜') },
+  { icon: 'format_underlined', value: 2, label: _l('下划线') },
+  { icon: 'strikethrough_s', value: 3, label: _l('删除线') },
 ];
 
 const DISPLAY_SIZE_TYPES = [
@@ -85,37 +85,54 @@ const StyleDefault = props => {
             }}
           />
 
-          <AnimationWrap className="flex mLeft8">
-            {DISPLAY_STYLE_TYPES.map(({ icon, value }, idx) => {
+          <AnimationWrap className="flex mLeft8" role="group" aria-label={_l('样式')}>
+            {DISPLAY_STYLE_TYPES.map(({ icon, value, label }, idx) => {
               if (_.includes(ignoreFormat, value)) return null;
               const styleValues = defaultConfig.style || '0000';
               const isActive = styleValues[value] === '1';
+              const handleToggle = () => {
+                const result = updateConfig({
+                  config: styleValues,
+                  value: isActive ? '0' : '1',
+                  index: value,
+                });
+
+                if (isOldConfig) {
+                  const styleKey = editKey.startsWith('title') ? 'titlestyle' : 'valuestyle';
+                  onChange(handleAdvancedSettingChange(data, { [styleKey]: result }));
+                  return;
+                }
+
+                onChange(
+                  handleAdvancedSettingChange(data, {
+                    [editKey]: JSON.stringify({ ...defaultConfig, style: result }),
+                  }),
+                );
+              };
               return (
-                <div
+                <button
                   key={idx}
+                  type="button"
+                  tabIndex={0}
+                  aria-pressed={isActive}
+                  aria-label={label}
                   className={cx('animaItem', { active: isActive })}
-                  onClick={() => {
-                    const result = updateConfig({
-                      config: styleValues,
-                      value: isActive ? '0' : '1',
-                      index: value,
-                    });
-
-                    if (isOldConfig) {
-                      const styleKey = editKey.startsWith('title') ? 'titlestyle' : 'valuestyle';
-                      onChange(handleAdvancedSettingChange(data, { [styleKey]: result }));
-                      return;
+                  style={{
+                    border: 'none',
+                    padding: 0,
+                    background: isActive ? undefined : 'transparent',
+                    outlineOffset: -2,
+                  }}
+                  onClick={handleToggle}
+                  onKeyDown={event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      handleToggle();
                     }
-
-                    onChange(
-                      handleAdvancedSettingChange(data, {
-                        [editKey]: JSON.stringify({ ...defaultConfig, style: result }),
-                      }),
-                    );
                   }}
                 >
                   <Icon icon={icon} className="Font24" />
-                </div>
+                </button>
               );
             })}
           </AnimationWrap>

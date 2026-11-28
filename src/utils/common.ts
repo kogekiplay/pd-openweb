@@ -206,18 +206,20 @@ export function removeTempRecordValueFromLocal(key: string, id: string | undefin
  */
 export function validateFnExpression(expression: string, type = 'mdfunction') {
   try {
-    expression = expression.replace(/\$(.+?)\$/g, '"1"');
+    const normalizedExpression = String(expression || '').replace(/\$(.+?)\$/g, '"1"');
+
+    // 空表达式不算语法错误：函数编辑器初始化后会先校验一次，mdfunction 走 `return ()` 会直接编译失败，
+    // 导致还没输入内容的编辑器一打开就报「语法错误」
+    if (!normalizedExpression.trim()) return true;
+
     if (type === 'mdfunction') {
-      expression = expression.replace(/[\r\r\n ]/g, '');
-      expression = expression.replace(/([A-Z_]+)(?=\()/g, 'test');
-      eval(`let test = function() {return '-';};${expression}`);
+      Function(`return (${normalizedExpression});`);
     } else if (type === 'javascript') {
-      eval(`function test() {${expression} }`);
+      Function(normalizedExpression);
     }
 
     return true;
-  } catch (err) {
-    console.error(err);
+  } catch {
     return false;
   }
 }

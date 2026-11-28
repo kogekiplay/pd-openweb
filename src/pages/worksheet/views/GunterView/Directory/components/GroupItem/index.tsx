@@ -8,6 +8,7 @@ import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import * as actions from 'worksheet/redux/actions/gunterview';
 import GroupContent from 'worksheet/views/GunterView/components/GroupContent';
+import { GUNTER_ROW_HEIGHT } from 'worksheet/views/GunterView/virtual';
 import { MenuOverlayWrapper } from 'worksheet/views/GunterView/Directory';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
@@ -163,70 +164,145 @@ let GroupItem = class GroupItem extends Component<any, any> {
     );
   }
 
-  renderContent() {
-    const { width, viewConfig, widthConfig, group, worksheetInfo, sheetSwitchPermit, withoutArrangementVisible } =
-      this.props;
+  getRows() {
+    const { group, withoutArrangementVisible } = this.props;
+    return group.rows.filter((item: RecordRow) => (withoutArrangementVisible ? true : item.diff > 0));
+  }
+
+  getAllowAdd() {
+    const { viewConfig, worksheetInfo, sheetSwitchPermit } = this.props;
     const { viewControl } = viewConfig;
-    const rows: RecordRow[] = group.rows.filter((item: RecordRow) =>
-      withoutArrangementVisible ? true : item.diff > 0,
-    );
-    const allowAdd =
+    return (
       isOpenPermit(permitList.createButtonSwitch, sheetSwitchPermit) &&
       worksheetInfo.allowAdd &&
-      viewControl !== 'wfstatus';
+      viewControl !== 'wfstatus'
+    );
+  }
+
+  renderGroupHeader(rows: RecordRow[], allowAdd: boolean) {
+    const { width, group } = this.props;
+    if (group.hide) {
+      return null;
+    }
+
     return (
-      <Fragment>
-        {!group.hide && (
-          <GroupingItem
-            className={cx('valignWrapper pointer', {
-              allowAdd: allowAdd,
-            })}
-          >
-            <Icon
-              className="Font12 textTertiary mRight8"
-              icon={group.subVisible ? 'arrow-down' : 'arrow-right-tip'}
-              onClick={() => {
-                this.handleChangeSubVisible(group.key, !group.subVisible);
-              }}
-            />
-            <div
-              className="valignWrapper h100"
-              style={{
-                width: width - 50,
-              }}
-            >
-              <div
-                className="textSecondary h100 valignWrapper flex overflow_ellipsis"
-                onClick={() => {
-                  this.handleChangeSubVisible(group.key, !group.subVisible);
-                }}
-              >
-                <GroupContent group={group} />
-              </div>
-              <div className="textTertiary totalNum">{rows.length}</div>
-              {allowAdd && (
-                <Dropdown popupRender={() => this.renderOverlay(group)} trigger={['click']}>
-                  <Icon className="addCoin Font18" icon="add_circle" />
-                </Dropdown>
-              )}
-            </div>
-          </GroupingItem>
-        )}
-        {group.subVisible &&
-          rows.map((row: RecordRow) => (
-            <Record key={row.rowid} groupKey={group.key} row={row} widthConfig={widthConfig} />
-          ))}
-        {_.isEmpty(viewControl) && allowAdd && (
-          <GroupingItem
-            className="valignWrapper addGunterRecord textTertiary pointer"
+      <GroupingItem
+        className={cx('valignWrapper pointer', {
+          allowAdd: allowAdd,
+        })}
+      >
+        <Icon
+          className="Font12 textTertiary mRight8"
+          icon={group.subVisible ? 'arrow-down' : 'arrow-right-tip'}
+          onClick={() => {
+            this.handleChangeSubVisible(group.key, !group.subVisible);
+          }}
+        />
+        <div
+          className="valignWrapper h100"
+          style={{
+            width: width - 50,
+          }}
+        >
+          <div
+            className="textSecondary h100 valignWrapper flex overflow_ellipsis"
             onClick={() => {
-              this.handleCreateRecord(group.key);
+              this.handleChangeSubVisible(group.key, !group.subVisible);
             }}
           >
-            <Icon className="Font17 mBottom3" icon="add" />
-            <div>{_l('点击添加%0', worksheetInfo.entityName)}</div>
-          </GroupingItem>
+            <GroupContent group={group} />
+          </div>
+          <div className="textTertiary totalNum">{rows.length}</div>
+          {allowAdd && (
+            <Dropdown popupRender={() => this.renderOverlay(group)} trigger={['click']}>
+              <Icon className="addCoin Font18" icon="add_circle" />
+            </Dropdown>
+          )}
+        </div>
+      </GroupingItem>
+    );
+  }
+
+  renderRecord(row: RecordRow) {
+    const { group, widthConfig } = this.props;
+    return <Record key={row.rowid} groupKey={group.key} row={row} widthConfig={widthConfig} />;
+  }
+
+  renderAddRecord(allowAdd: boolean) {
+    const { viewConfig, group, worksheetInfo } = this.props;
+    const { viewControl } = viewConfig;
+
+    if (!_.isEmpty(viewControl) || !allowAdd) {
+      return null;
+    }
+
+    return (
+      <GroupingItem
+        className="valignWrapper addGunterRecord textTertiary pointer"
+        onClick={() => {
+          this.handleCreateRecord(group.key);
+        }}
+      >
+        <Icon className="Font17 mBottom3" icon="add" />
+        <div>{_l('点击添加%0', worksheetInfo.entityName)}</div>
+      </GroupingItem>
+    );
+  }
+
+  renderVirtualContent() {
+    const { group, groupRowVisible, visibleRows = [], visibleRange = {} } = this.props;
+    const rows = this.getRows();
+    const allowAdd = this.getAllowAdd();
+    const addRecordVisible = visibleRange.endIndex >= group.openCount - 1;
+
+    return (
+      <Fragment>
+        {groupRowVisible && (
+          <div
+            className="gunterVirtualRow"
+            style={{
+              top: group.groupingIndex * GUNTER_ROW_HEIGHT,
+            }}
+          >
+            {this.renderGroupHeader(rows, allowAdd)}
+          </div>
         )}
+        {group.subVisible &&
+          visibleRows.map(({ row, rowIndex }: { row: RecordRow; rowIndex: number }) => (
+            <div
+              key={row.rowid}
+              className="gunterVirtualRow"
+              style={{
+                top: rowIndex * GUNTER_ROW_HEIGHT,
+              }}
+            >
+              {this.renderRecord(row)}
+            </div>
+          ))}
+        {addRecordVisible && (
+          <div
+            className="gunterVirtualRow"
+            style={{
+              top: group.openCount * GUNTER_ROW_HEIGHT,
+            }}
+          >
+            {this.renderAddRecord(allowAdd)}
+          </div>
+        )}
+      </Fragment>
+    );
+  }
+
+  renderContent() {
+    const { group } = this.props;
+    const rows = this.getRows();
+    const allowAdd = this.getAllowAdd();
+
+    return (
+      <Fragment>
+        {this.renderGroupHeader(rows, allowAdd)}
+        {group.subVisible && rows.map((row: RecordRow) => this.renderRecord(row))}
+        {this.renderAddRecord(allowAdd)}
       </Fragment>
     );
   }
@@ -261,9 +337,10 @@ let GroupItem = class GroupItem extends Component<any, any> {
 
   override render() {
     const { createRecordVisible } = this.state;
+    const { virtual } = this.props;
     return (
       <Fragment>
-        {this.renderContent()}
+        {virtual ? this.renderVirtualContent() : this.renderContent()}
         {createRecordVisible && this.renderNewRecord()}
       </Fragment>
     );

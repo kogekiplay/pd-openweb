@@ -1,8 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { bool, func, number, string } from 'prop-types';
 import { Dialog, VerifyPasswordInput } from 'ming-ui';
 import functionWrap from 'ming-ui/components/FunctionWrap';
-import verifyPassword from 'src/components/verifyPassword';
+import verifyPassword, { type VerifyInfo } from 'src/components/verifyPassword';
+import { getVerifyValueError } from 'src/utils/domain/security/verification';
 
 export default function VerifyPasswordConfirm(props) {
   const {
@@ -11,30 +12,59 @@ export default function VerifyPasswordConfirm(props) {
     title,
     description,
     isRequired,
+    showVerifyType = false,
     allowNoVerify = false,
     closeImageValidation,
+    projectId,
+    checkNeedAuth,
+    customActionName,
+    ignoreAlert,
+    okText,
+    cancelText,
     onOk = () => {},
     onCancel,
   } = props;
-  const [password, setPassword] = useState('');
-  const [isNoneVerification, setIsNoneVerification] = useState(false);
+  const [verifyInfo, setVerifyInfo] = useState<VerifyInfo>({});
+  const submitting = useRef(false);
 
   const handleConfirm = useCallback(() => {
-    if (isRequired && (!password || !password.trim())) {
-      alert(_l('请输入密码'), 3);
+    if (submitting.current) return;
+    const error = showVerifyType || isRequired ? getVerifyValueError(verifyInfo) : '';
+    if (error) {
+      alert(error, 3);
       return;
     }
 
+    submitting.current = true;
     verifyPassword({
-      password,
-      isNoneVerification,
+      ...verifyInfo,
+      projectId,
+      showVerifyType,
       closeImageValidation,
+      checkNeedAuth,
+      customActionName,
+      ignoreAlert,
+      fail: () => {
+        submitting.current = false;
+      },
       success: () => {
-        onCancel();
-        onOk(password);
+        submitting.current = false;
+        onCancel?.();
+        onOk(verifyInfo.password || '');
       },
     });
-  }, [isRequired, password, isNoneVerification, closeImageValidation]);
+  }, [
+    isRequired,
+    showVerifyType,
+    verifyInfo,
+    projectId,
+    closeImageValidation,
+    checkNeedAuth,
+    customActionName,
+    ignoreAlert,
+    onCancel,
+    onOk,
+  ]);
 
   return (
     <Dialog
@@ -45,6 +75,8 @@ export default function VerifyPasswordConfirm(props) {
       bindEnterTriggerOk={false}
       title={title || _l('安全验证')}
       description={description}
+      okText={okText}
+      cancelText={cancelText}
       onOk={handleConfirm}
       onCancel={onCancel}
       confirm={confirmType}
@@ -71,11 +103,9 @@ export default function VerifyPasswordConfirm(props) {
           showSubTitle={false}
           autoFocus={true}
           isRequired={isRequired}
+          showVerifyType={showVerifyType}
           allowNoVerify={allowNoVerify}
-          onChange={({ password, isNoneVerification }) => {
-            setPassword(password);
-            setIsNoneVerification(isNoneVerification);
-          }}
+          onChange={setVerifyInfo}
         />
       </div>
     </Dialog>
@@ -87,6 +117,12 @@ VerifyPasswordConfirm.propTypes = {
   title: string,
   description: string,
   isRequired: bool,
+  showVerifyType: bool,
+  allowNoVerify: bool,
+  projectId: string,
+  checkNeedAuth: bool,
+  customActionName: string,
+  ignoreAlert: bool,
   closeImageValidation: bool,
   onOk: func,
   onCancel: func,

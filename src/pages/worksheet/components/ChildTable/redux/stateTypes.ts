@@ -43,9 +43,18 @@ export type ChildRowsAction =
     }
   | { type: 'DELETE_ROW'; rowid: string; emptyCount?: number }
   | { type: 'DELETE_ROWS'; rowIds: string[]; emptyCount?: number }
+  | {
+      type: 'MOVE_ROW';
+      fromRowId: string;
+      toRowId: string;
+      position?: 'before' | 'after' | undefined;
+      silent?: boolean | undefined;
+      emptyCount?: number;
+    }
   | { type: 'UPDATE_STATE'; state: FieldStoreRecord[]; emptyCount?: number };
 export type ChildBaseAction =
-  { type: 'UPDATE_BASE'; value: ChildTableBase } | { type: 'LOAD_ROWS' | 'CLEAR_AND_SET_ROWS' | 'RESET' };
+  | { type: 'UPDATE_BASE'; value: ChildTableBase & { manageView?: unknown } }
+  | { type: 'LOAD_ROWS' | 'CLEAR_AND_SET_ROWS' | 'RESET' };
 export type ChildErrorsAction = { type: 'UPDATE_CELL_ERRORS'; value: CellErrors; persisted?: CellErrors | undefined };
 export type ChildPaginationAction = { type: 'UPDATE_PAGINATION'; pagination: Partial<ChildPagination> };
 export type ChildSortAction =

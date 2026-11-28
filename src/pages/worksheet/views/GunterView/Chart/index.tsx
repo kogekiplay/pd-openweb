@@ -13,6 +13,8 @@ import {
   setChartScrollLock,
   setGroupingScrollLock,
 } from 'worksheet/views/GunterView/scrollState';
+import { getGunterVisibleRange, isSameGunterVisibleRange } from 'worksheet/views/GunterView/virtual';
+import type { GunterVisibleRange } from 'worksheet/views/GunterView/virtual';
 import type { RootState } from 'src/redux/types';
 import {
   filterButtonBySheetSwitchPermit,
@@ -31,15 +33,20 @@ const isGunterExport = location.href.includes('gunterExport');
 
 export interface GunterChartState {
   loading: boolean;
+  visibleRange: GunterVisibleRange;
 }
 
 class GunterChart extends Component<any, GunterChartState> {
+  debounceUpdateVisibleRange: _.DebouncedFunc<() => void>;
+
   constructor(props) {
     super(props);
     this.state = {
       loading: false,
+      visibleRange: getGunterVisibleRange(null, props.gunterView.grouping),
     };
     this.$ref = createRef(null);
+    this.debounceUpdateVisibleRange = _.debounce(() => this.updateVisibleRange(), 100);
   }
   override componentDidMount() {
     const { isMobile } = this.props;
@@ -76,10 +83,15 @@ class GunterChart extends Component<any, GunterChartState> {
     }
 
     this.props.updateChartScroll(scroll);
+    this.updateVisibleRange(scroll);
   }
 
   override componentDidUpdate(prevProps) {
     if (!shallowEqual(prevProps, this.props)) {
+      if (this.props.gunterView.grouping !== prevProps.gunterView.grouping) {
+        this.debounceUpdateVisibleRange();
+      }
+
       if (this.props.gunterView.zoom !== prevProps.gunterView.zoom) {
         window.isZoom = true;
         const { chartScroll, periodList } = this.props.gunterView;
@@ -150,7 +162,18 @@ class GunterChart extends Component<any, GunterChartState> {
     if (window.isWindows) {
       window.removeEventListener('wheel', this.handleWheel);
     }
+    this.debounceUpdateVisibleRange.cancel && this.debounceUpdateVisibleRange.cancel();
   }
+  updateVisibleRange = (scroll?: any) => {
+    if (isGunterExport) return;
+    const { gunterView } = this.props;
+    const visibleRange = getGunterVisibleRange(scroll || gunterView.chartScroll, gunterView.grouping);
+    if (!isSameGunterVisibleRange(this.state.visibleRange, visibleRange)) {
+      this.setState({
+        visibleRange,
+      });
+    }
+  };
   setScrollValue = value => {
     const { chartScroll } = this.props.gunterView;
     chartScroll.scrollTo(chartScroll.x + value, chartScroll.y);
@@ -167,6 +190,8 @@ class GunterChart extends Component<any, GunterChartState> {
     if (!chartScroll.enabled || !periodList.length) {
       return;
     }
+
+    this.updateVisibleRange(chartScroll);
 
     if (boundary >= scrollLeft && loading) {
       this.props.loadLeftPeriodList();
@@ -252,10 +277,14 @@ class GunterChart extends Component<any, GunterChartState> {
   renderContent() {
     const { gunterView, buttonsCheckStatus } = this.props;
     const { withoutArrangementVisible } = gunterView;
+    const { visibleRange } = this.state;
     return (
       <div className="Relative">
         <TimeCanvas />
-        <TimeBlock buttonsCheckStatus={buttonsCheckStatus} />
+        <TimeBlock
+          buttonsCheckStatus={buttonsCheckStatus}
+          visibleRange={isGunterExport ? undefined : visibleRange}
+        />
         {withoutArrangementVisible && <SpeedCreateTime />}
       </div>
     );

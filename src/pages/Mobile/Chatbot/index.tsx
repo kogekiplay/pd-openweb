@@ -40,12 +40,14 @@ export const Chatbot = props => {
         itemIds: [chatbotId],
       }),
       processApi.getChatbotConfig({ chatbotId }),
-    ]).then(data => {
-      const [appItme, config] = data;
-      setChatbot(appItme[0]);
-      setChatbotConfig(config);
-      setLoading(false);
-    });
+    ])
+      .then(data => {
+        const [appItme, config] = data;
+        setChatbot(appItme?.[0] || {});
+        setChatbotConfig(config);
+      })
+      .catch(() => setChatbot({}))
+      .finally(() => setLoading(false));
   }, []);
 
   if (loading) {

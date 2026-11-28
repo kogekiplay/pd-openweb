@@ -75,6 +75,7 @@ const Chatbot = props => {
   const [loading, setLoading] = useState(true);
   const [navVisible, setNavVisible] = useState(localStorage.getItem(`chatbotNavVisible`) ? true : false);
   const [editVisible, setEditVisible] = useState(sessionStorage.getItem(`chatbotNewCreate-${chatbotId}`));
+  const [unavailableConversationId, setUnavailableConversationId] = useState('');
   const [chatbotAppItem, setChatbotAppItem] = useState({});
   const requestRef = useRef<{ appItemRequest?: ApiResult | undefined; configRequest?: ApiResult | undefined }>({});
   const isDark = _.get(chatbotConfig.config, 'isDark') || false;
@@ -219,21 +220,24 @@ const Chatbot = props => {
   );
   const headerRight = (
     <div className="flexRow alignItemsCenter headerRight">
-      {!isEmbed && !window.isPublicApp && !md.global.Account.isPortal && (
-        <Tooltip title={_l('新页面打开')}>
-          <div className="iconWrap mRight10">
-            <Icon
-              icon="launch"
-              className="Font20 textTertiary pointer"
-              onClick={() => {
-                window.open(
-                  pathCompletion(`/embed/chatbot/${appPkg.id}/${data.chatbotId}/${data.conversationId || ''}`),
-                );
-              }}
-            />
-          </div>
-        </Tooltip>
-      )}
+      {!isEmbed &&
+        !window.isPublicApp &&
+        !md.global.Account.isPortal &&
+        (!conversationId || unavailableConversationId !== conversationId) && (
+          <Tooltip title={_l('新页面打开')}>
+            <div className="iconWrap mRight10">
+              <Icon
+                icon="launch"
+                className="Font20 textTertiary pointer"
+                onClick={() => {
+                  window.open(
+                    pathCompletion(`/embed/chatbot/${appPkg.id}/${data.chatbotId}/${data.conversationId || ''}`),
+                  );
+                }}
+              />
+            </div>
+          </Tooltip>
+        )}
       {isCharge && !appPkg.isLock && (
         <Tooltip title={_l('设置')}>
           <Dropdown
@@ -273,6 +277,7 @@ const Chatbot = props => {
         chatbotId={data.chatbotId}
         conversationId={data.conversationId}
         chatbotConfig={chatbotConfig}
+        onConversationUnavailable={setUnavailableConversationId}
         onGenerateConversation={(newConversationId = '') => {
           navigateToConversation(newConversationId, true);
         }}

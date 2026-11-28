@@ -7,6 +7,203 @@ import ChangeSheetLayout from 'worksheet/components/ChangeSheetLayout';
 import RecordOperate from 'worksheet/components/RecordOperate';
 import type { RecordRow } from 'src/utils/controlTypes';
 
+// 插入行加号 / 拖拽手柄都要显示在行外（表格左缘之外或骑在分割线上），
+// 而行头在冻结列 grid 内、overflow:hidden 会裁掉溢出部分、相邻单元格也会盖住它们，
+// 故统一做成挂在 body 上的单例悬浮元素（fixed 定位，不被裁/不被盖），整行 hover 时定位到对应行。
+
+interface FloatDragState {
+  btn: HTMLDivElement;
+  rowid: string | null;
+  onDragStart: ((e: MouseEvent, rowid: string) => void) | null;
+}
+
+interface FloatInsertState {
+  btn: HTMLDivElement;
+  line: HTMLDivElement;
+  rowid: string | null;
+  onInsert: ((rowid: string) => void) | null;
+  tableRight: number;
+}
+
+let floatDrag: FloatDragState | null = null;
+let dragHideTimer: ReturnType<typeof setTimeout> | undefined;
+
+export function hideFloatDragNow() {
+  if (!floatDrag) {
+    return;
+  }
+  clearTimeout(dragHideTimer);
+  floatDrag.btn.style.display = 'none';
+}
+
+function scheduleHideFloatDrag() {
+  clearTimeout(dragHideTimer);
+  dragHideTimer = setTimeout(hideFloatDragNow, 80);
+}
+
+function getFloatDrag(): FloatDragState {
+  if (floatDrag) {
+    return floatDrag;
+  }
+  const btn = document.createElement('div');
+  btn.className = 'childTableDragFloat';
+  btn.innerHTML = '<i class="icon icon-drag"></i>';
+  document.body.appendChild(btn);
+  const state: FloatDragState = { btn, rowid: null, onDragStart: null };
+  floatDrag = state;
+
+  btn.addEventListener('mouseenter', () => clearTimeout(dragHideTimer));
+  btn.addEventListener('mouseleave', scheduleHideFloatDrag);
+  btn.addEventListener('mousedown', e => {
+    if (typeof state.onDragStart === 'function' && state.rowid) {
+      state.onDragStart(e, state.rowid);
+    }
+  });
+  return state;
+}
+
+function showFloatDrag({
+  cellRect,
+  tableRect,
+  rowid,
+  onDragStart,
+}: {
+  cellRect: DOMRect;
+  tableRect: DOMRect;
+  rowid: string;
+  onDragStart?: ((e: MouseEvent, rowid: string) => void) | undefined;
+}) {
+  const fd = getFloatDrag();
+  clearTimeout(dragHideTimer);
+  fd.rowid = rowid;
+  fd.onDragStart = onDragStart || null;
+  fd.btn.style.left = `${Math.max(tableRect.left - 22, 2)}px`;
+  fd.btn.style.top = `${cellRect.top + cellRect.height / 2 - 10}px`;
+  fd.btn.style.display = 'flex';
+}
+
+let floatInsert: FloatInsertState | null = null;
+let floatHideTimer: ReturnType<typeof setTimeout> | undefined;
+
+export function hideFloatInsertNow() {
+  if (!floatInsert) {
+    return;
+  }
+  clearTimeout(floatHideTimer);
+  floatInsert.btn.style.display = 'none';
+  floatInsert.btn.classList.remove('active');
+  floatInsert.line.style.display = 'none';
+}
+
+function scheduleHideFloatInsert() {
+  clearTimeout(floatHideTimer);
+  floatHideTimer = setTimeout(hideFloatInsertNow, 80);
+}
+
+function getFloatInsert(): FloatInsertState {
+  if (floatInsert) {
+    return floatInsert;
+  }
+  const line = document.createElement('div');
+  line.className = 'childTableInsertFloatLine';
+  const btn = document.createElement('div');
+  btn.className = 'childTableInsertFloat';
+  btn.innerHTML = '<i class="icon icon-add_circle_outline"></i>';
+  document.body.appendChild(line);
+  document.body.appendChild(btn);
+  const state: FloatInsertState = { btn, line, rowid: null, onInsert: null, tableRight: 0 };
+  floatInsert = state;
+
+  btn.addEventListener('mouseenter', () => {
+    clearTimeout(floatHideTimer);
+    btn.classList.add('active');
+    const r = btn.getBoundingClientRect();
+    line.style.left = `${r.right}px`;
+    line.style.width = `${Math.max(0, state.tableRight - r.right)}px`;
+    line.style.top = `${r.top + r.height / 2 - 1}px`;
+    line.style.display = 'block';
+  });
+  btn.addEventListener('mouseleave', () => {
+    btn.classList.remove('active');
+    line.style.display = 'none';
+    scheduleHideFloatInsert();
+  });
+  btn.addEventListener('mousedown', e => {
+    e.preventDefault();
+  });
+  btn.addEventListener('click', () => {
+    const { onInsert, rowid } = state;
+    hideFloatInsertNow();
+    if (typeof onInsert === 'function' && rowid) {
+      onInsert(rowid);
+    }
+  });
+  return state;
+}
+
+function showFloatInsert({
+  cellRect,
+  tableRect,
+  rowid,
+  onInsert,
+}: {
+  cellRect: DOMRect;
+  tableRect: DOMRect;
+  rowid: string;
+  onInsert?: ((rowid: string) => void) | undefined;
+}) {
+  const fi = getFloatInsert();
+  clearTimeout(floatHideTimer);
+  fi.rowid = rowid;
+  fi.onInsert = onInsert || null;
+  fi.tableRight = tableRect.right;
+  fi.btn.style.left = `${tableRect.left - 10}px`;
+  fi.btn.style.top = `${cellRect.top - 10}px`;
+  fi.btn.style.display = 'flex';
+}
+
+export function showRowFloats({
+  cell,
+  rowid,
+  canDrag,
+  canInsert,
+  onDragStart,
+  onInsert,
+}: {
+  cell: HTMLElement;
+  rowid: string;
+  canDrag: boolean;
+  canInsert: boolean;
+  onDragStart?: ((e: MouseEvent, rowid: string) => void) | undefined;
+  onInsert?: ((rowid: string) => void) | undefined;
+}) {
+  if (typeof document === 'undefined' || document.documentElement.classList.contains('childTableRowDragging')) {
+    return;
+  }
+  const table = cell.closest('.sheetViewTable');
+  if (!table) {
+    return;
+  }
+  const cellRect = cell.getBoundingClientRect();
+  const tableRect = table.getBoundingClientRect();
+  if (canInsert) {
+    showFloatInsert({ cellRect, tableRect, rowid, onInsert });
+  } else {
+    hideFloatInsertNow();
+  }
+
+  if (canDrag) {
+    showFloatDrag({ cellRect, tableRect, rowid, onDragStart });
+  } else {
+    hideFloatDragNow();
+  }
+}
+
+export function scheduleHideRowFloats() {
+  scheduleHideFloatInsert();
+  scheduleHideFloatDrag();
+}
+
 interface RowHeadProps {
   useUserPermission?: boolean | undefined;
   row?: RecordRow;

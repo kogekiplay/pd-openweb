@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Popup } from 'antd-mobile';
 import cx from 'classnames';
 import styled from 'styled-components';
 import { Button, VerifyPasswordInput } from 'ming-ui';
 import functionWrap from 'ming-ui/components/FunctionWrap';
-import verifyPassword from 'src/components/verifyPassword';
+import verifyPassword, { type VerifyInfo } from 'src/components/verifyPassword';
+import { getVerifyValueError } from 'src/utils/domain/security/verification';
 
 const VertifyPasswordDialogWrap = styled(Popup)`
   .adm-popup-body {
@@ -48,22 +49,34 @@ const VertifyPasswordDialogWrap = styled(Popup)`
 `;
 
 export default function MobileVertifyPassword(props) {
-  const { okText, cancelText, onOk, onClose, className, visible, removeNoneVerification } = props;
-  const [password, setPassword] = useState('');
-  const [isNoneVerification, setIsNoneVerification] = useState(false);
+  const {
+    okText,
+    cancelText,
+    onOk,
+    onClose,
+    className,
+    visible,
+    removeNoneVerification,
+    allowNoVerify = !removeNoneVerification,
+    projectId,
+    showVerifyType = false,
+    showSubTitle = true,
+    autoFocus = true,
+    isRequired = true,
+  } = props;
+  const [verifyInfo, setVerifyInfo] = useState<VerifyInfo>({});
+  const submitting = useRef(false);
 
   return (
     <VertifyPasswordDialogWrap className={cx('mobileModal topRadius', className)} onClose={onClose} visible={visible}>
       <VerifyPasswordInput
         className="mBottom25"
-        showSubTitle={true}
-        autoFocus={true}
-        isRequired={true}
-        allowNoVerify={!removeNoneVerification}
-        onChange={({ password, isNoneVerification }) => {
-          setPassword(password);
-          setIsNoneVerification(isNoneVerification);
-        }}
+        showSubTitle={showSubTitle}
+        autoFocus={autoFocus}
+        isRequired={isRequired}
+        allowNoVerify={allowNoVerify}
+        showVerifyType={showVerifyType}
+        onChange={setVerifyInfo}
       />
       <div className="actionsWrap flexRow">
         <Button type="link" onClick={onClose} className="textSecondary Font14 mRight10">
@@ -72,15 +85,23 @@ export default function MobileVertifyPassword(props) {
         <Button
           type="primary"
           onClick={() => {
-            if (!password || !password.trim()) {
-              alert(_l('请输入密码'), 3);
+            if (submitting.current) return;
+            const error = isRequired || showVerifyType ? getVerifyValueError(verifyInfo) : '';
+            if (error) {
+              alert(error, 3);
               return;
             }
 
+            submitting.current = true;
             verifyPassword({
-              password,
-              isNoneVerification,
+              ...verifyInfo,
+              projectId,
+              showVerifyType,
+              fail: () => {
+                submitting.current = false;
+              },
               success: () => {
+                submitting.current = false;
                 onOk();
                 onClose();
               },

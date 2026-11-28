@@ -18,6 +18,7 @@ import { emitter } from 'src/utils/common';
 import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 import { addBehaviorLog } from 'src/utils/project';
 import { getRecordColorConfig } from 'src/utils/record';
+import { getSheetStylesOfRelateRecordTable } from 'src/utils/worksheet';
 import * as actions from './redux/action';
 import ColumnHead from './RelateRecordTableColumnHead';
 import RowHead from './RelateRecordTableRowHead';
@@ -200,6 +201,27 @@ function TableComp(props) {
   }, [controls, control, sheetHiddenColumnIds, records, treeTableViewData.maxLevel]);
   const isRelationRecord = control.type === 51;
   const columnWidthsOfSetting = useMemo(() => getCellWidths(control, controls), [control, controls]);
+  const manageView = (base as { manageView?: Parameters<typeof getSheetStylesOfRelateRecordTable>[0]['manageView'] })
+    .manageView;
+  // 勾选「列样式与工作表保持一致」后，继承关联工作表指定视图/数据管理视图的列样式（列宽 + 对齐方式 + 样式），
+  // 此时忽略字段自身保存的列宽；拖拽列宽仅临时生效、不保存。
+  const useColumnStyle = get(control, 'advancedSetting.usecolumnstyle') === '1';
+  const inheritedSheetStyles = useMemo(
+    () =>
+      useColumnStyle
+        ? getSheetStylesOfRelateRecordTable({
+            control,
+            viewId: control.viewId,
+            worksheetInfo: relateWorksheetInfo,
+            manageView,
+          })
+        : undefined,
+    [useColumnStyle, control, relateWorksheetInfo, manageView],
+  );
+  const columnStyles = useColumnStyle ? get(inheritedSheetStyles, 'columnStyles') : undefined;
+  const baseColumnWidths = useColumnStyle
+    ? get(inheritedSheetStyles, 'sheetColumnWidths') || {}
+    : columnWidthsOfSetting;
   const tableConfig = getTableConfig(control);
   const { showQuickFromSetting, allowOpenRecord, allowDeleteFromSetting } = tableConfig;
   const emptyRowCount = isTab ? 3 : 1;
@@ -328,7 +350,12 @@ function TableComp(props) {
           appendRecords([{ ...record, pid: row.pid }], { afterRecordId });
         }}
         saveSheetLayout={() => {
-          handleSaveSheetLayout({ updateWorksheetControls, columns, columnWidthsOfSetting });
+          handleSaveSheetLayout({
+            updateWorksheetControls,
+            columns,
+            columnWidthsOfSetting,
+            skipWidths: useColumnStyle,
+          });
         }}
         resetSheetLayout={() => {
           updateTableState({
@@ -489,7 +516,8 @@ function TableComp(props) {
       data={tableData}
       allowAdd={addVisible}
       columns={columns}
-      sheetColumnWidths={{ ...columnWidthsOfSetting, ...sheetColumnWidths }}
+      columnStyles={columnStyles}
+      sheetColumnWidths={{ ...baseColumnWidths, ...sheetColumnWidths }}
       sheetViewHighlightRows={highlightRows}
       renderRowHead={renderRowHead}
       renderColumnHead={({ ...rest }) => {
@@ -598,7 +626,8 @@ function TableComp(props) {
       }}
       onColumnWidthChange={(controlId: string, value) => {
         updateTableState({
-          layoutChanged: true,
+          // 继承列样式时，拖拽列宽仅临时生效，不进入可保存的布局变更
+          ...(useColumnStyle ? {} : { layoutChanged: true }),
           sheetColumnWidths: { ...sheetColumnWidths, [controlId]: value },
         });
       }}

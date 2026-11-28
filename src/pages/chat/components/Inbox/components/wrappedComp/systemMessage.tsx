@@ -9,6 +9,7 @@ import { Tooltip } from 'ming-ui/antd-components';
 import TaskCenterController from 'src/api/taskCenter';
 import processAjax from 'src/pages/workflow/api/process';
 import Emotion from 'src/components/emotion/emotion';
+import { getPersonalDrawerTarget } from 'src/pages/chat/containers/SettingDrawer/personalDrawerTarget';
 import { formatMsgDate } from 'src/pages/chat/utils';
 import logDialog from 'src/pages/workflow/WorkflowSettings/History/components/logDialog';
 import ErrorDialog from 'src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ErrorDialog';
@@ -48,6 +49,20 @@ const removeWebUrlPrefix = (href: string | undefined) => {
   if (!webUrl || !url.startsWith(webUrl)) return url;
 
   return url.slice(webUrl.length) || '/';
+};
+
+const getInboxPersonalDrawerTarget = (href: string | undefined) => {
+  const base = globalThis.location?.href;
+  if (!base) return undefined;
+
+  let personalUrl: URL;
+  try {
+    personalUrl = new URL(pathCompletion('/personal'), new URL(base));
+  } catch {
+    return undefined;
+  }
+
+  return getPersonalDrawerTarget(href, personalUrl.href);
 };
 
 /**
@@ -97,6 +112,20 @@ export default class SystemMessage extends PureComponent<SystemMessageProps, Sys
     if (this.msg) {
       $(this.msg).on('click', 'a', function (this: HTMLElement, evt) {
         const $this = $(this);
+        const rawHref = $this.attr('href');
+        if (!evt.altKey && !evt.ctrlKey && !evt.metaKey && !evt.shiftKey && !evt.button) {
+          const target = getInboxPersonalDrawerTarget(rawHref);
+          if (target) {
+            evt.preventDefault();
+            evt.stopPropagation();
+            import('src/pages/chat/containers/SettingDrawer/PersonalDrawer')
+              .then(({ default: openPersonalDrawer }) => openPersonalDrawer(target))
+              .catch(() => {
+                if (rawHref) navigateTo(rawHref);
+              });
+            return;
+          }
+        }
         const href = removeWebUrlPrefix($(evt.target).attr('href'));
         // 擦除标记：split 首段必存在（原 any 直接取）；缺省时原实现抛原生 TypeError。
         const hrefWithoutQuery = href.split('?')[0] as string;

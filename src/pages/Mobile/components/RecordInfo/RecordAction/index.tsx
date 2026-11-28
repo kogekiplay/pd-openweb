@@ -10,7 +10,6 @@ import customBtnWorkflow from 'mobile/components/socket/customBtnWorkflow';
 import { RecordInfoModal } from 'mobile/Record';
 import { getRowDetail } from 'worksheet/api';
 import verifyPassword from 'src/components/verifyPassword';
-import MobileVertifyPassword from 'src/ming-ui/components/VertifyPasswordMoibile';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import NewRecord from 'src/pages/worksheet/common/newRecord/MobileNewRecord';
@@ -19,9 +18,11 @@ import { getTranslateInfo } from 'src/utils/app';
 import { appendDataToLocalPushUniqueId, emitter, getRequest } from 'src/utils/common';
 import { getCurrentProject } from 'src/utils/project';
 import { handleRecordError } from 'src/utils/record';
+import MobileVerifyPassword from '../../MobileVerifyPassword';
 import MobilePrintList from '../MobilePrintList';
 import AiActionButtons from './AiActionButtons';
 import CustomButtons from './CustomButtons';
+import { runRecordDeletion } from './deleteRequest';
 import { doubleConfirmFunc } from './DoubleConfirm';
 import './index.less';
 
@@ -235,16 +236,19 @@ class RecordAction extends Component<any, any> {
 
       function verifyAndRun() {
         if (btn.verifyPwd) {
+          const projectId = !isBatchOperate ? sheetRow.projectId : worksheetInfo.projectId;
           verifyPassword({
-            projectId: !isBatchOperate ? sheetRow.projectId : worksheetInfo.projectId,
+            projectId,
             checkNeedAuth: true,
             closeImageValidation: true,
             success: run,
             fail: result => {
-              MobileVertifyPassword.confirm({
+              MobileVerifyPassword.confirm({
+                projectId,
                 showSubTitle: true,
                 autoFocus: true,
                 isRequired: true,
+                showVerifyType: true,
                 allowNoVerify: result !== 'showPassword',
                 onOk: run,
               });
@@ -553,21 +557,20 @@ class RecordAction extends Component<any, any> {
   };
   handleDelete = () => {
     const { appId, worksheetId, viewId, rowId, handleDeleteSuccess = () => {} } = this.props;
-    worksheetAjax
-      .deleteWorksheetRows({
+    return runRecordDeletion(worksheetId, rowId, async () => {
+      const { isSuccess } = await worksheetAjax.deleteWorksheetRows({
         worksheetId,
         viewId,
         appId,
         rowIds: [rowId],
-      })
-      .then(({ isSuccess }) => {
-        if (isSuccess) {
-          alert(_l('删除成功'));
-          handleDeleteSuccess(rowId);
-        } else {
-          alert(_l('删除失败'), 2);
-        }
       });
+      if (isSuccess) {
+        alert(_l('删除成功'));
+        handleDeleteSuccess(rowId);
+      } else {
+        alert(_l('删除失败'), 2);
+      }
+    }).catch(() => {});
   };
   fillRecordControls = (newControls, targetOptions, customwidget, cb = () => {}) => {
     const { worksheetId, rowId, handleUpdateWorksheetRow, onUpdate } = this.props;

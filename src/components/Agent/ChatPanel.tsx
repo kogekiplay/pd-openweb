@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styled from 'styled-components';
 import { BgIconButton } from 'ming-ui';
-import { Button, Checkbox } from 'ming-ui/antd-components';
+import { Button, Checkbox, Modal } from 'ming-ui/antd-components';
 import projectAjax from 'src/api/project';
 import AddedFiles from 'src/components/Mingo/ChatBot/components/AddedFiles';
 import MingoAttachmentUploader from 'src/components/Mingo/ChatBot/components/AttachmentUploader';
@@ -39,6 +39,7 @@ import {
   mapAttachmentForRequest,
   readField,
   requestAgentStream,
+  saveHelpAgentSessionId,
   stringValue,
 } from './agentService';
 import { clearAnonHandoff, isCaptchaCancelled, PROD_AGENT, requestAnonymousVoiceToken } from './anonymous';
@@ -55,6 +56,14 @@ import {
   isAppListPage,
 } from './buildContext';
 import { formatPartTs, IS_DEBUG, logSseEvent } from './debug';
+import { getAgentErrorMessage } from './errorMessages';
+import { type ExtractionProgress, settleExtractionProgress, updateExtractionProgress } from './extractProgress';
+import {
+  canRegenerateMessage,
+  findRegenerationTarget,
+  isAgentSessionMissing,
+  restoreRegeneration,
+} from './regeneration';
 import { alignSessionMessageIds, getFeedbackTraceId, getSessionMessageGroups } from './sessionSelection';
 import { buildSessionShareProps } from './sessionShare';
 import {
@@ -101,6 +110,7 @@ import {
   ToolCall,
   WorkPhase,
 } from './ui';
+import ExtractStatus from './ui/ExtractStatus';
 import {
   ASK_REPLY_SUFFIX,
   AskSkeleton,
@@ -205,15 +215,10 @@ const DebugLine = styled.div`
   color: var(--color-text-tertiary);
 `;
 
-// loading 三点 + 过渡态步骤文案（如「正在解析文档…」）同行展示
 const LoadingRow = styled.div`
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  .loadingHint {
-    font-size: var(--font-sm);
-    color: var(--color-text-secondary);
-  }
 `;
 
 const EmptyState = styled.div`
@@ -234,18 +239,6 @@ const EmptyState = styled.div`
 
 const uid = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 
-// 由 doc/image 待解析数量派生过渡态文案：「正在解析文档…」「正在解析 2 个文档、1 张图片…」
-function buildExtractHint({ doc, image }: { doc?: number; image?: number } = {}) {
-  const segs = [];
-
-  if (doc) segs.push(doc > 1 ? _l('%0 个文档', doc) : _l('文档'));
-  if (image) segs.push(image > 1 ? _l('%0 张图片', image) : _l('图片'));
-  return segs.length ? _l('正在解析%0…', segs.join('、')) : '';
-}
-
-// 【收的是请求形状不是上传区形状】这两者字段不同（上传区带 status/progress/previewUrl，
-// 请求只有 type/url/name/size）。调用点传进来的是 mapAttachmentForRequest 的产物，
-// 标成 ChatAttachment 会对不上 —— 是加类型之后才看出来的。
 function userMessageFrom(text?: string, attachments: ChatAttachmentRequest[] = []): ChatMessage {
   const parts: ChatMessagePart[] = [];
 
@@ -450,6 +443,10 @@ export interface ChatPanelRuntime {
   promptMentionButtonIcon?: string;
   promptMentionButtonText?: string;
   promptPlaceholder?: string;
+  nativeAppPicker?: import('./ui/MentionInput').NativeAppPicker | undefined;
+  enableAttachment?: boolean;
+  rememberHelpSession?: boolean;
+  onSessionUnavailable?: (sessionId: string) => void;
 }
 
 /** submitPrompt / streamAgentResponse 的单次覆盖项，只对本次请求生效 */
@@ -519,6 +516,10 @@ export default function ChatPanel({
     promptMentionButtonIcon,
     promptMentionButtonText,
     promptPlaceholder,
+    nativeAppPicker,
+    enableAttachment = true,
+    rememberHelpSession = false,
+    onSessionUnavailable,
   } = runtime || {};
   const mentionEnabled = enableMention && !anonymous && !helpMode;
   const shareEnabled = !anonymous && !helpMode;
@@ -541,6 +542,9 @@ export default function ChatPanel({
   const [sidebarCollapsed, setSidebarCollapsed] = useState(initialAppBuilderVisible);
   const [historyVisible, setHistoryVisible] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [sessionDeleted, setSessionDeleted] = useState(false);
+  const historyLoadGeneration = useRef(0);
+  const regenerationRetry = useRef('');
   // 打开历史会话后一次性贴底信号：历史非流式（autoScroll=submitting=false），需主动滚到最新一条
   const [historyScrollSignal, setHistoryScrollSignal] = useState(0);
   // appName 同时进 state 与 ref：ref 给 composeAppContext 同步取值，state 让 BuildProgress 渲染时拿到当前值
@@ -550,11 +554,6 @@ export default function ChatPanel({
   // 执行中断 / 拦截提示：贴在输入框上方的浮动卡（信用点不足、服务异常等）。{ errorCode, message }，null 时不展示。
   // { errorCode, message }，null 时不展示
   const [interceptError, setInterceptError] = useState<{ errorCode?: number | string; message?: string } | null>(null);
-  // 附件解析过渡态：route-selected 后、text-delta 前，后端同步「下载+解析」doc/图片附件（vision），
-  // 这段窗口原本黑屏。记 doc/image 各自待解析数量（0=未在解析），给 loading 三点补「正在解析文档/图片…」步骤文案。
-  // doc 与 image 可同时出现（一条消息既带文档又带图），分开记，避免一方先完成把另一方文案误清。
-  // 成功路径 *-completed 清；失败只会有 terminal error（无 *-completed），故 error/completed 也要兜底清空。
-  const [extracting, setExtracting] = useState({ doc: 0, image: 0 });
 
   const filesRef = useRef<PlanFiles>({});
   // 「生成应用」发起中闸：预检为异步（await 工作表上限接口），在这段窗口内 submitting 尚未置位、
@@ -911,6 +910,7 @@ export default function ChatPanel({
   // 需显式调取消接口终止该会话正在执行的 run，避免后端继续跑造成信用点浪费。
   useEffect(() => {
     return () => {
+      historyLoadGeneration.current += 1;
       if (abortRef.current) {
         abortRef.current.abort();
         cancelAgentRun(sessionIdRef.current);
@@ -1022,25 +1022,22 @@ export default function ChatPanel({
 
     if (traceId) roundTraceIdRef.current = traceId;
 
-    // 附件解析过渡态：带 doc/image 附件的请求在 route-selected 之后、text-delta 之前先发
-    // *-extract-start（进入解析窗口），成功发 *-extract-completed 再进入 text-delta；失败只有 terminal error。
-    // 给 loading 补「正在解析文档/图片…」步骤文案。清空用函数式 no-op（值不变则不触发重渲染）。
-    if (event.eventName === 'doc-extract-start') {
-      setExtracting(s => ({ ...s, doc: Number(readField(data, 'count')) || 1 }));
-    } else if (event.eventName === 'image-extract-start') {
-      setExtracting(s => ({ ...s, image: Number(readField(data, 'count')) || 1 }));
-    } else if (event.eventName === 'doc-extract-completed') {
-      setExtracting(s => (s.doc ? { ...s, doc: 0 } : s));
-    } else if (event.eventName === 'image-extract-completed') {
-      setExtracting(s => (s.image ? { ...s, image: 0 } : s));
-    } else if (
-      event.eventName === 'text-delta' ||
-      event.eventName === 'reasoning-delta' ||
-      event.eventName === 'error' ||
-      event.eventName === 'completed'
-    ) {
-      // 正文/思考开始，或任何 terminal 事件（含失败 error，无 *-completed）：兜底清空所有解析态
-      setExtracting(s => (s.doc || s.image ? { doc: 0, image: 0 } : s));
+    if (/^(doc|image)-extract-/.test(event.eventName || '')) {
+      setMessages(current =>
+        current.map(message =>
+          message.id === assistantId
+            ? { ...message, parts: updateExtractionProgress(message.parts, event.eventName, data) }
+            : message,
+        ),
+      );
+    } else if (event.eventName === 'error' || event.eventName === 'completed') {
+      setMessages(current =>
+        current.map(message =>
+          message.id === assistantId
+            ? { ...message, parts: settleExtractionProgress(message.parts, event.eventName === 'error') }
+            : message,
+        ),
+      );
     }
 
     if (!disableAppBuilder && event.eventName === 'artifact-file-writing' && !data.skipped && data.path) {
@@ -1507,11 +1504,13 @@ export default function ChatPanel({
     // 匿名态不拼登录态 context（无 projectId / commonApps / @ 应用），只发裸 message + 附件
     const projectId = anonymous ? undefined : getContextProjectId();
     // 有未完成搭建时（续建态）不重传 plan context：让后端按 __original_inputs__ 续建，避免误判 plan 漂移弹层
-    const context = anonymous
-      ? undefined
-      : await composeChatContext(mentionEnabled ? mentions : undefined, { omitPlanContext: buildResumableRef.current });
-
     try {
+      const context = anonymous
+        ? undefined
+        : await composeChatContext(mentionEnabled ? mentions : undefined, {
+            omitPlanContext: buildResumableRef.current,
+          });
+      if (controller.signal.aborted) return;
       // 若用户点回到非最新版本，本轮基于该旧版本 fork（后端 LOCKED）；在最新版本上则不传，走 AUTO（保留新建无关产出能力）
       const sel = selectedVerRef.current;
       const baseOnOldVersion =
@@ -1564,6 +1563,10 @@ export default function ChatPanel({
       // 不弹拦截卡，静默收尾即可；仅真实请求失败才走贴底拦截卡（无 errorCode → 可重试态）。
       const aborted = controller.signal.aborted || asFailure(error).name === 'AbortError';
 
+      if (!aborted && !anonymous && abortRef.current === controller && isAgentSessionMissing(error)) {
+        handleUnavailableSession(sessionId);
+        return;
+      }
       if (!aborted) {
         const failureError = getStreamFailureError(error, anonymous && isSingleMingoPlan);
 
@@ -1573,7 +1576,13 @@ export default function ChatPanel({
       }
 
       // 异常或中止：流非正常收尾，停掉进度卡里所有 loading
-      setMessages(current => current.map(m => (m.id === assistantId ? markBuildProgressAborted(m) : m)));
+      setMessages(current =>
+        current.map(message =>
+          message.id === assistantId
+            ? markBuildProgressAborted({ ...message, parts: settleExtractionProgress(message.parts, true) })
+            : message,
+        ),
+      );
     } finally {
       setSubmitting(false);
       abortRef.current = null;
@@ -1592,14 +1601,14 @@ export default function ChatPanel({
 
     // 必须有正文才能提交：仅有附件（无文本内容）不支持发送，与 PromptInput 发送按钮禁用态一致，
     // 同时拦住首页预设附件等绕过 UI 的提交路径。
-    if (!promptText || submitting) return;
+    if (!promptText || submitting || abortRef.current || historyLoading || sessionDeleted) return;
 
     const user = userMessageFrom(promptText, attachments);
     const assistant = assistantMessage();
 
     startedPathsRef.current = new Set();
+    regenerationRetry.current = '';
     setInterceptError(null); // 新一轮开始：清掉上一轮的拦截卡
-    setExtracting({ doc: 0, image: 0 }); // 清掉上一轮残留的解析过渡态
 
     // 全部跳过的 ask_reply 等静默消息 parts 为空：照常发后端但不在列表插入空气泡（对齐设计稿「界面中不显示」）
     setMessages(current => [...current, ...(user.parts.length ? [user] : []), assistant]);
@@ -1631,7 +1640,7 @@ export default function ChatPanel({
   }
 
   function retryAssistant(assistantId: string, promptText?: string) {
-    if (submitting || !promptText) return;
+    if (submitting || abortRef.current || !promptText) return;
     startedPathsRef.current = new Set();
     setMessages(current => current.map(m => (m.id === assistantId ? { ...m, parts: [] } : m)));
     streamAgentResponse(assistantId, promptText);
@@ -1655,6 +1664,113 @@ export default function ChatPanel({
     if (!promptText) return;
     startedPathsRef.current = new Set();
     streamAgentResponse(lastAssistant.id, promptText);
+  }
+
+  function regenerateAssistant(assistantId: string) {
+    if (anonymous || helpMode || submitting || historyLoading || sessionDeleted) return;
+    const selected = findRegenerationTarget(messagesRef.current, assistantId);
+    if (!selected) return;
+    const initialSession = sessionId;
+    const loadGeneration = historyLoadGeneration.current;
+    const run = () => {
+      if (
+        abortRef.current ||
+        sessionIdRef.current !== initialSession ||
+        loadGeneration !== historyLoadGeneration.current
+      )
+        return;
+      const current = findRegenerationTarget(messagesRef.current, assistantId);
+      if (!current || current.messageId !== selected.messageId) return;
+      const replacement = assistantMessage();
+      setMessages(previous => [...previous.slice(0, current.index), replacement]);
+      setSelectedShareIds([]);
+      void streamRegenerate(initialSession, replacement.id, current.messageId, current.snapshotTail);
+    };
+    if (selected.index < messagesRef.current.length - 1) {
+      Modal.confirm({
+        title: _l('确定重新生成该回复？'),
+        content: _l('重新生成后，该回复之后的对话将被删除且不可恢复'),
+        okButtonProps: { danger: true },
+        onOk: run,
+      });
+    } else {
+      run();
+    }
+  }
+
+  async function streamRegenerate(
+    targetSessionId: string,
+    assistantId: string,
+    messageId: string,
+    snapshotTail: ChatMessage[],
+  ) {
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setSubmitting(true);
+    regenerationRetry.current = '';
+    setInterceptError(null);
+    roundTraceIdRef.current = '';
+    roundAgentRef.current = '';
+    buildRoundOpenedRef.current = false;
+    startedPathsRef.current = new Set();
+    const projectId = getContextProjectId();
+    let completed = false;
+    let completedMessageId = '';
+    let reload = false;
+    try {
+      await requestAgentStream(
+        { sessionId: targetSessionId, projectId, regenerateFromMessageId: messageId },
+        {
+          onEvent: event => {
+            if (controller.signal.aborted || abortRef.current !== controller) return;
+            if (event.eventName === 'completed') {
+              const status = stringValue(readField(event.payload?.data, 'status'));
+              if (status && ['failed', 'cancelled', 'canceled', 'interrupted'].includes(status)) return;
+              completed = true;
+              completedMessageId = stringValue(readField(event.payload, 'messageId')) || '';
+            }
+            applyAgentEvent(assistantId, event);
+          },
+        },
+        controller.signal,
+      );
+      if (controller.signal.aborted || abortRef.current !== controller) return;
+      if (!completed) throw new Error(_l('Agent 请求失败'));
+      if (!shouldHideUsage(roundAgentRef.current)) startUsagePoll(assistantId, roundTraceIdRef.current, projectId);
+      if (!completedMessageId) {
+        const history = await fetchAgentSessionMessages(targetSessionId).catch(() => undefined);
+        if (history && abortRef.current === controller) {
+          setMessages(current => alignSessionMessageIds(current, history));
+        }
+      }
+    } catch (error) {
+      if (abortRef.current !== controller) return;
+      if (!controller.signal.aborted && isAgentSessionMissing(error)) {
+        handleUnavailableSession(targetSessionId);
+        return;
+      }
+      if (!completed && !controller.signal.aborted)
+        setMessages(current => restoreRegeneration(current, assistantId, snapshotTail));
+      if (!controller.signal.aborted && asFailure(error).name !== 'AbortError') {
+        const failure = getStreamFailureError(error);
+        if (failure.errorCode === 'message_not_found' || failure.errorCode === 'regenerate_not_supported') {
+          alert(getAgentErrorMessage(failure.errorCode) || failure.message, 2);
+          reload = failure.errorCode === 'message_not_found';
+        } else {
+          regenerationRetry.current = snapshotTail[0]?.id || '';
+          setInterceptError(failure);
+        }
+      }
+    } finally {
+      if (abortRef.current === controller) {
+        if (controller.signal.aborted && !completed) {
+          setMessages(current => restoreRegeneration(current, assistantId, snapshotTail));
+        }
+        abortRef.current = null;
+        setSubmitting(false);
+      }
+    }
+    if (reload && sessionIdRef.current === targetSessionId) void loadSession(targetSessionId);
   }
 
   // plan 漂移确认：用户在 drift 卡片上二选一后，钉住 build-app-agent 回传 confirmation 续传。
@@ -1781,18 +1897,21 @@ export default function ChatPanel({
     }
 
     setSubmitting(false);
-    setExtracting({ doc: 0, image: 0 });
   }
 
   // 开始新对话：中断在途流（并终止服务端 run）、重置会话上下文与界面状态
   function handleNewConversation() {
+    historyLoadGeneration.current += 1;
+    setHistoryLoading(false);
+    setSessionDeleted(false);
+    regenerationRetry.current = '';
     if (abortRef.current) {
       abortRef.current.abort();
       cancelAgentRun(sessionId);
     }
 
     // 用户显式开新对话：清掉记住的上次会话，避免重开抽屉时被旧会话覆盖
-    if (!anonymous && !initialSessionId) {
+    if (!anonymous && !helpMode && !initialSessionId) {
       const accountId =
         (window.md && window.md.global && window.md.global.Account && window.md.global.Account.accountId) || '';
 
@@ -1818,14 +1937,28 @@ export default function ChatPanel({
     hideAppBuilder();
     setHistoryVisible(false);
     setInterceptError(null); // 新会话清掉上一会话残留的拦截卡
-    setExtracting({ doc: 0, image: 0 });
     setSessionId(createAgentSessionId());
     setTimeout(() => promptInputRef.current && promptInputRef.current.focus(), 0);
+  }
+
+  function handleUnavailableSession(targetSessionId: string) {
+    if (helpMode && !anonymous && rememberHelpSession) saveHelpAgentSessionId('');
+    if (!helpMode && !anonymous) {
+      const accountId = window.md?.global?.Account?.accountId;
+      const key = accountId ? `md_agent_last_session_${accountId}` : '';
+      if (key && localStorage.getItem(key) === targetSessionId) safeLocalStorageSetItem(key, '');
+    }
+    handleNewConversation();
+    if (onSessionUnavailable) onSessionUnavailable(targetSessionId);
+    else setSessionDeleted(true);
   }
 
   // 加载历史会话：拉取消息还原对话，并把后续请求切到该 sessionId
   async function loadSession(targetSessionId?: string, options: { silent?: boolean; [key: string]: any } = {}) {
     if (!targetSessionId || historyLoading) return;
+    const generation = ++historyLoadGeneration.current;
+    setSessionDeleted(false);
+    regenerationRetry.current = '';
     const shouldAutoOpenInitialBuilder = !!options.autoOpenBuilder;
     const initialPlanArtifactRef = normalizeArtifactRef(options.initialPlanArtifact);
 
@@ -1839,7 +1972,6 @@ export default function ChatPanel({
     setHistoryLoading(true);
     setSelectedShareIds([]);
     setInterceptError(null); // 切换会话清掉上一会话残留的拦截卡
-    setExtracting({ doc: 0, image: 0 });
     try {
       const isAnonymousMingoPlan = anonymous && isSingleMingoPlan;
       // build 快照与历史消息并行拉：续建态只活在内存 ref 里，刷新/切会话后会退回 false，
@@ -1857,6 +1989,7 @@ export default function ChatPanel({
           : fetchSessionBuildSnapshot(targetSessionId),
       ]);
 
+      if (generation !== historyLoadGeneration.current) return;
       // 回填用户最后一条原始 message：意图弹层选"都不是"(none_of_these)时须原样带回后端供重路由。
       // 不回填的话刷新后该值退化成字面量"继续"，后端重路由失据、大概率又路由回 build-app。
       const lastUserMsg = [...history].reverse().find(m => m.role === 'user' && m.rawText);
@@ -1962,21 +2095,26 @@ export default function ChatPanel({
         });
       }
     } catch (err) {
+      if (generation !== historyLoadGeneration.current) return;
       console.error('[agent] load session failed', err);
+      if (!anonymous && isAgentSessionMissing(err)) {
+        handleUnavailableSession(targetSessionId);
+        return;
+      }
       if (anonymous && onAnonSessionInvalid) onAnonSessionInvalid();
       alert(_l('加载会话失败'), 2);
       // 加载失败（会话已删除 / 异常）：清掉记住的会话并回到 MingoWelcome 首页，避免停留在坏会话
       const accountId =
         (window.md && window.md.global && window.md.global.Account && window.md.global.Account.accountId) || '';
 
-      if (accountId) safeLocalStorageSetItem(`md_agent_last_session_${accountId}`, '');
+      if (!helpMode && accountId) safeLocalStorageSetItem(`md_agent_last_session_${accountId}`, '');
       setHistoryVisible(false);
       emitter.emit(AGENT_HEADER_EVENT.BACK_TO_WELCOME);
       if (anonymous && isSingleMingoPlan && onRetryIntercept) {
         setTimeout(onRetryIntercept, 1200);
       }
     } finally {
-      setHistoryLoading(false);
+      if (generation === historyLoadGeneration.current) setHistoryLoading(false);
     }
   }
 
@@ -2004,12 +2142,23 @@ export default function ChatPanel({
   // （避免回写从未提交到后端的空会话，重开恢复时触发 404）；匿名 / 产品续建模式不参与。
   // session-bot- 为单轮 bot 工具调用会话，不可续接（已从历史列表排除），同样不记作"上次会话"。
   useEffect(() => {
+    if (helpMode) {
+      if (
+        !anonymous &&
+        rememberHelpSession &&
+        !submitting &&
+        messages.some(message => message.role === 'assistant' && message.messageId)
+      ) {
+        saveHelpAgentSessionId(sessionId);
+      }
+      return;
+    }
     if (anonymous || initialSessionId || !sessionId || !messages.length || sessionId.startsWith('session-bot-')) return;
     const accountId =
       (window.md && window.md.global && window.md.global.Account && window.md.global.Account.accountId) || '';
 
     if (accountId) safeLocalStorageSetItem(`md_agent_last_session_${accountId}`, sessionId);
-  }, [sessionId, messages.length, anonymous, initialSessionId]);
+  }, [sessionId, messages.length, anonymous, initialSessionId, helpMode, rememberHelpSession, submitting]);
 
   useEffect(() => {
     latestRuntimeRef.current = {
@@ -2017,6 +2166,7 @@ export default function ChatPanel({
       loadSession,
       submitPrompt,
       anonymous,
+      helpMode,
       initialSessionId,
       isSingleMingoPlan,
       initialPlanArtifact,
@@ -2071,8 +2221,7 @@ export default function ChatPanel({
     const explicitInitialSessionId = window.mingoInitialSessionId;
     const latestRuntime = latestRuntimeRef.current || {};
     const runtimeInitialSessionId =
-      latestRuntime.anonymous &&
-      latestRuntime.isSingleMingoPlan &&
+      (latestRuntime.helpMode || (latestRuntime.anonymous && latestRuntime.isSingleMingoPlan)) &&
       latestRuntime.autoLoadInitialSession !== false &&
       !initial &&
       !hasAttachments &&
@@ -2147,8 +2296,6 @@ export default function ChatPanel({
   const pendingAskData = !submitting ? askParsed.data : null;
   const askStreaming = submitting && askParsed.opened;
   const showDockedAsk = !!pendingAskData;
-  // 由 doc/image 解析态派生 loading 步骤文案（仅最后一条流式消息用）
-  const loadingHint = buildExtractHint(extracting);
   // 输入框占位：应用内（URL /app/:appId 或本会话已建出应用）提示对当前应用提问/继续搭建；
   // 非应用内提示 @ 应用提问或搭建新应用。currentAppName 变更会触发重渲染，placeholder 随之更新。
   // 应用列表页（/app/my、/app/lib）显式判为不在应用下，避免续建会话的 appId 泄漏到列表页。
@@ -2238,7 +2385,12 @@ export default function ChatPanel({
             }
           >
             <CenteredMessages $topInset={contentTopInset}>
-              {historyLoading && !messages.length ? (
+              {sessionDeleted ? (
+                <EmptyState role="status">
+                  <div className="title">{_l('会话已删除')}</div>
+                  <Button onClick={handleNewConversation}>{_l('开始新对话')}</Button>
+                </EmptyState>
+              ) : historyLoading && !messages.length ? (
                 <ConversationSkeleton />
               ) : (
                 messages.map(message => (
@@ -2278,7 +2430,11 @@ export default function ChatPanel({
                         bus={bus}
                         currentAppName={currentAppName}
                         activeVersionLabel={activeVersionLabel}
-                        loadingHint={loadingHint}
+                        onRegenerate={
+                          !anonymous && !helpMode && canRegenerateMessage(message)
+                            ? () => regenerateAssistant(message.id)
+                            : undefined
+                        }
                       />
                     </div>
                   </div>
@@ -2288,7 +2444,7 @@ export default function ChatPanel({
           </Conversation>
         </ConversationArea>
 
-        {!showDockedAsk && !askStreaming && (
+        {!sessionDeleted && !showDockedAsk && !askStreaming && (
           <ComposerArea>
             {interceptError && (
               <ResponseError
@@ -2297,7 +2453,9 @@ export default function ChatPanel({
                 onClose={() => setInterceptError(null)}
                 onRetry={() => {
                   setInterceptError(null);
-                  if (onRetryIntercept) {
+                  if (regenerationRetry.current) {
+                    regenerateAssistant(regenerationRetry.current);
+                  } else if (onRetryIntercept) {
                     onRetryIntercept();
                   } else {
                     retryLastMessage();
@@ -2342,6 +2500,7 @@ export default function ChatPanel({
               value={draft}
               projectId={mentionEnabled ? getContextProjectId() : undefined}
               enableMention={mentionEnabled}
+              nativeAppPicker={nativeAppPicker}
               forceEnableVoice={forceEnableVoice}
               getVoiceAuthConfig={
                 anonymous
@@ -2402,7 +2561,7 @@ export default function ChatPanel({
                 ) : null
               }
               attachmentSlot={
-                anonymous ? (
+                !enableAttachment ? null : anonymous ? (
                   <AnonAttachmentSlot
                     className={promptAttachmentButtonClassName}
                     icon={promptAttachmentButtonIcon}
@@ -2576,7 +2735,7 @@ function MessageRow({
   bus,
   currentAppName,
   activeVersionLabel,
-  loadingHint,
+  onRegenerate,
   onShare,
   onFeedback,
 }) {
@@ -2596,7 +2755,9 @@ function MessageRow({
   // embed（如「修改搭建计划」）与附件一样移到气泡外渲染：自带卡片样式，不套有色气泡。
   // mingo_ask 提问卡不内联渲染：待答时固定在底部输入区，作答后由 ask_reply 回顾进入对话。
   const embedParts = parts.filter(p => p.kind === 'embed' && p.suffix !== 'ask');
-  const bubbleParts = parts.filter(p => p.kind !== 'attachment' && p.kind !== 'embed');
+  const extractionParts = parts.filter(p => p.kind === 'extract-status');
+  const extracting = extractionParts.some(p => (p.data as ExtractionProgress).status === 'running');
+  const bubbleParts = parts.filter(p => !['attachment', 'embed', 'extract-status'].includes(p.kind));
   const bubbleLastIdx = bubbleParts.length - 1;
   // 确认类卡片（plan 漂移 / rebuild 二选一）是交互 halt 而非计费产物，
   // 「请确认下一步操作」这类消息不展示信用点，避免让用户误以为确认动作要扣费。
@@ -2605,6 +2766,10 @@ function MessageRow({
 
   return (
     <Message role={message.role}>
+      {extractionParts.map(part => {
+        const progress = part.data as ExtractionProgress;
+        return <ExtractStatus key={progress.target} progress={progress} />;
+      })}
       {!isPlanStage &&
         attachmentParts.map((part, idx) => (
           <PartView key={`a-${idx}`} part={part} role={message.role} message={message} />
@@ -2639,10 +2804,9 @@ function MessageRow({
                 )}
               </React.Fragment>
             ))}
-            {submitting && isLast && !isBuildStage && !reasoningInProgress && (
+            {submitting && isLast && !isBuildStage && !reasoningInProgress && !extracting && (
               <LoadingRow>
                 <LoadingDots dotNumber={3} />
-                {loadingHint && <span className="loadingHint">{loadingHint}</span>}
               </LoadingRow>
             )}
           </MessageContent>
@@ -2660,6 +2824,11 @@ function MessageRow({
           always={isLast}
           onRefresh={() => onRefreshUsage(message)}
         >
+          {!isConfirmCard && onRegenerate && (
+            <Button type="text" size="small" disabled={submitting} onClick={onRegenerate}>
+              {_l('重新生成')}
+            </Button>
+          )}
           {!isConfirmCard && onShare && (
             <Button type="text" size="small" onClick={onShare}>
               {_l('分享')}

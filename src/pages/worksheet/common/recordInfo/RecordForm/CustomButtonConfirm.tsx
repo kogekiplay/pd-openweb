@@ -5,7 +5,8 @@ import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Dialog, Icon, Menu, MenuItem, Textarea, VerifyPasswordInput } from 'ming-ui';
-import verifyPassword from 'src/components/verifyPassword';
+import verifyPassword, { type VerifyInfo } from 'src/components/verifyPassword';
+import { getVerifyValueError } from 'src/utils/domain/security/verification';
 
 const SectionName = styled.div`
   font-size: var(--font-sm);
@@ -107,30 +108,27 @@ export default function CustomButtonConfirm(props) {
     return remark;
   };
 
-  const [
-    { noVerify, needPassWord, checkIsPending, remark, showTemplateList, removeNoneVerification, password },
-    setState,
-  ] = useSetState({
-    noVerify: false,
-    needPassWord: false,
-    checkIsPending: false,
-    remark: getInit(),
-    showTemplateList: false,
-    removeNoneVerification: false,
-  });
+  const [{ needPassWord, checkIsPending, remark, showTemplateList, removeNoneVerification, verifyInfo }, setState] =
+    useSetState({
+      verifyInfo: {} as VerifyInfo,
+      needPassWord: false,
+      checkIsPending: false,
+      remark: getInit(),
+      showTemplateList: false,
+      removeNoneVerification: false,
+    });
   const remarkRef = useRef<any>(undefined);
   useEffect(() => {
-    setState({ checkIsPending: true });
-    verifyPassword({
-      projectId,
-      checkNeedAuth: true,
-      success: () => {
-        setState({ checkIsPending: false });
-      },
-      fail: result => {
-        setState({ checkIsPending: false, needPassWord: true, removeNoneVerification: result === 'showPassword' });
-      },
-    });
+    if (verifyPwd) {
+      setState({ checkIsPending: true });
+      verifyPassword({
+        projectId,
+        checkNeedAuth: true,
+        success: () => setState({ checkIsPending: false }),
+        fail: result =>
+          setState({ checkIsPending: false, needPassWord: true, removeNoneVerification: result === 'showPassword' }),
+      });
+    }
     if (_.get(remarkRef, 'current.textarea') && !remarkoptions) {
       _.get(remarkRef, 'current.textarea').focus();
     }
@@ -210,15 +208,16 @@ export default function CustomButtonConfirm(props) {
         }
 
         if (verifyPwd && needPassWord) {
-          if (!password || !password.trim()) {
-            alert(_l('请输入密码'), 3);
+          const error = getVerifyValueError(verifyInfo);
+          if (error) {
+            alert(error, 3);
             return;
           }
 
           verifyPassword({
             projectId,
-            password,
-            isNoneVerification: noVerify,
+            ...verifyInfo,
+            showVerifyType: true,
             closeImageValidation: true,
             success: () => {
               onOk({ remark });
@@ -240,8 +239,9 @@ export default function CustomButtonConfirm(props) {
       {verifyPwd && needPassWord && (
         <VerifyPasswordInput
           isRequired={true}
+          showVerifyType={true}
           allowNoVerify={!removeNoneVerification}
-          onChange={({ password, isNoneVerification }) => setState({ password, noVerify: isNoneVerification })}
+          onChange={verifyInfo => setState({ verifyInfo })}
         />
       )}
       {enableRemark && (

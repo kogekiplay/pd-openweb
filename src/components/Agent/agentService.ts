@@ -323,7 +323,7 @@ function markBuiltPlanCards(messages, rawOrdered) {
 
 // 拉取当前用户的会话列表（历史会话），按最近活跃时间倒序；传 keyword 时由后端按标题检索
 export async function fetchAgentSessions(args: AgentSessionQuery = {}) {
-  return (await fetchAgentSessionPage(args)).items;
+  return fetchAgentSessionPage(args);
 }
 
 // 会话重命名：改的就是列表展示标题（后端 firstMessage 字段）。title 需 trim 非空、≤100 字。
@@ -716,6 +716,7 @@ export interface AgentStreamRequest {
   confirmation?: { stepId?: string; action?: string };
   captchaTicket?: string;
   captchaRandstr?: string;
+  regenerateFromMessageId?: string;
 }
 
 export async function requestAgentStream(
@@ -733,6 +734,7 @@ export async function requestAgentStream(
     confirmation,
     captchaTicket,
     captchaRandstr,
+    regenerateFromMessageId,
   }: AgentStreamRequest,
   { onEvent, enableCaptcha = false }: { onEvent?: (event: AgentStreamEvent) => void; enableCaptcha?: boolean } = {},
   externalSignal?: AbortSignal,
@@ -766,23 +768,25 @@ export async function requestAgentStream(
 
   const requestStream = async (extra?) => {
     const response = await agentAjax.agentExecuteStream(
-      {
-        sessionId,
-        message,
-        agentName: agentName || undefined,
-        projectId: projectId || undefined,
-        forceReroute,
-        forceRefresh,
-        attachments: attachments && attachments.length ? attachments : undefined,
-        context: context && Object.keys(context).length ? context : undefined,
-        // 指定基线版本时进入后端 LOCKED 分支：基于该版本 fork（点回旧版本继续调整）；两者必须同时传
-        artifactId: artifactId || undefined,
-        basedOnVersionId: basedOnVersionId || undefined,
-        // plan 漂移 / confirmation 节点续传：结构化决策字段，后端按 confirmation.stepId 路由
-        confirmation: confirmation || undefined,
-        captchaTicket: (extra && extra.captchaTicket) || captchaTicket || undefined,
-        captchaRandstr: (extra && extra.captchaRandstr) || captchaRandstr || undefined,
-      },
+      regenerateFromMessageId
+        ? { sessionId, projectId, regenerateFromMessageId }
+        : {
+            sessionId,
+            message,
+            agentName: agentName || undefined,
+            projectId: projectId || undefined,
+            forceReroute,
+            forceRefresh,
+            attachments: attachments && attachments.length ? attachments : undefined,
+            context: context && Object.keys(context).length ? context : undefined,
+            // 指定基线版本时进入后端 LOCKED 分支：基于该版本 fork（点回旧版本继续调整）；两者必须同时传
+            artifactId: artifactId || undefined,
+            basedOnVersionId: basedOnVersionId || undefined,
+            // plan 漂移 / confirmation 节点续传：结构化决策字段，后端按 confirmation.stepId 路由
+            confirmation: confirmation || undefined,
+            captchaTicket: (extra && extra.captchaTicket) || captchaTicket || undefined,
+            captchaRandstr: (extra && extra.captchaRandstr) || captchaRandstr || undefined,
+          },
       { abortController, silent: true },
     );
 
@@ -804,7 +808,8 @@ export async function requestAgentStream(
       for (const block of blocks) {
         const parsed = parseSseBlock(block);
 
-        if (parsed && enableCaptcha && parsed.eventName === 'error') throw createStreamEventError(parsed);
+        if (parsed && (enableCaptcha || regenerateFromMessageId) && parsed.eventName === 'error')
+          throw createStreamEventError(parsed);
         if (parsed && onEvent) onEvent(parsed);
       }
     }
@@ -839,3 +844,22 @@ export {
 } from './shareService';
 
 export const HELP_AGENT_NAME = 'help-agent';
+
+function helpSessionKey() {
+  const accountId = window.md?.global?.Account?.accountId;
+  return accountId ? `md_agent_help_session_${accountId}` : '';
+}
+
+export function getSavedHelpAgentSessionId() {
+  const key = helpSessionKey();
+  try {
+    return key ? (localStorage.getItem(key) || '').trim() : '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveHelpAgentSessionId(sessionId: string) {
+  const key = helpSessionKey();
+  if (key) safeLocalStorageSetItem(key, sessionId);
+}

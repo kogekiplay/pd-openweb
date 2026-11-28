@@ -3,6 +3,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
+import { MINGO_TASK_TYPE } from 'src/components/Mingo/ChatBot/enum';
 import { emitter } from 'src/utils/common';
 import HapAiDialog from './HapAiDialog';
 import hapAI from './images/hapAI.png';
@@ -164,13 +165,8 @@ export default function HelpCollection(props: HelpCollectionProps) {
                     key={v.id}
                     onClick={() => {
                       updatePopupVisible(false);
-                      if (v.id === 'partnerSupport') {
-                        if (window.platformENV.isOverseas) {
-                          emitter.emit('SET_MINGO_VISIBLE', { mingoVisible: true });
-                        } else {
-                          window.mdCustomerServiceOpen && window.mdCustomerServiceOpen();
-                        }
-                      }
+                      window.mingoPendingStartTask = { type: MINGO_TASK_TYPE.MINGDAO_HELP_CHAT };
+                      emitter.emit('SET_MINGO_VISIBLE');
                     }}
                   >
                     <Icon

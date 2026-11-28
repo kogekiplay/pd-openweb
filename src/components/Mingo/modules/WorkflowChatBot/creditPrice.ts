@@ -1,3 +1,5 @@
+import { sortMessagesByCtimeAsc } from '../shared/messageUtils';
+
 interface PriceMessage {
   role: string;
   ctime: string | number | undefined;
@@ -25,12 +27,15 @@ export function applyStreamCredit<T extends CreditUiMessage>(
   price: number,
 ): T[] {
   let index = messageId ? lastIndex(messages, item => item.id === messageId) : -1;
-  if (index === -1) index = lastIndex(messages, item => item.role === 'assistant');
+  if (index === -1) {
+    index = lastIndex(messages, item => item.role === 'assistant');
+    if (index < lastIndex(messages, item => item.role === 'user')) return messages;
+  }
   return index === -1 ? messages : messages.map((item, i) => (i === index ? { ...item, price } : item));
 }
 
-export function applySavedCredit<T extends CreditUiMessage>(messages: T[], saved: unknown): T[] {
-  const index = lastIndex(messages, item => item.role === 'assistant');
+export function applySavedCredit<T extends CreditUiMessage>(messages: T[], saved: unknown, targetId?: string): T[] {
+  const index = lastIndex(messages, item => item.role === 'assistant' && (!targetId || item.id === targetId));
   const target = messages[index];
   const price = getSavedTurnPrice(saved, target?.modelMessageId);
   if (!price || target?.price === price) return messages;
@@ -47,18 +52,18 @@ export function sumPrice(prices: readonly number[]): number {
 
 export function getSavedTurnPrice(list: unknown, modelMessageId: unknown): number {
   if (!Array.isArray(list) || typeof modelMessageId !== 'string' || !modelMessageId) return 0;
-  const messages: PriceMessage[] = [];
+  const rows: PriceMessage[] = [];
   for (const item of list) {
     if (!object(item)) continue;
     const metadata = object(item['metadata']) ? item['metadata'] : {};
     const price = Number(metadata['price']) || 0;
-    messages.push({
+    rows.push({
       role: typeof item['role'] === 'string' ? item['role'] : '',
       ctime: typeof item['ctime'] === 'string' || typeof item['ctime'] === 'number' ? item['ctime'] : undefined,
       metadata: { id: typeof metadata['id'] === 'string' ? metadata['id'] : undefined, price },
     });
   }
-  messages.sort((a, b) => new Date(a.ctime ?? 0).getTime() - new Date(b.ctime ?? 0).getTime());
+  const messages = sortMessagesByCtimeAsc(rows, 'desc');
   const index = messages.findIndex(item => item.metadata.id === modelMessageId);
   if (index === -1) return 0;
   let start = index;

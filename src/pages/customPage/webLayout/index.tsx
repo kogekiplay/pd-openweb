@@ -6,10 +6,19 @@ import { TinyColor } from '@ctrl/tinycolor';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
+import {
+  loadPresetImage,
+  normalizePresetImageIndex,
+} from 'statistics/components/ChartStyle/components/BgPicker/presetImages';
 import { updatePageInfo } from 'src/pages/customPage/redux/action';
 import { isLightColor, replaceColor } from 'src/pages/customPage/util';
 import type { RootState } from 'src/redux/types';
 import { bgImages } from '../components/ConfigSideWrap/bgImages';
+import {
+  getCustomBgBackgroundSize,
+  getPageBgStyleValue,
+  hasCustomPageBackground,
+} from '../components/ConfigSideWrap/bgStyle';
 import WidgetContent from '../components/WidgetContent';
 
 const EditWidget = lazy(() => import('../components/editWidget'));
@@ -21,6 +30,11 @@ const BgImageWrap = styled(ReactSVG)`
     height: 100%;
     width: 100%;
   }
+`;
+
+const CustomBgImageWrap = styled.div`
+  background-position: center;
+  background-repeat: no-repeat;
 `;
 
 const ContentWrap = styled.div`
@@ -118,12 +132,29 @@ const getTabIdentifierId = (classNames = '') => {
 };
 
 function WebLayout(props) {
-  const { editable = true, updateWidget = _.noop, className = '', emptyPlaceholder, config, appPkg, ...rest } = props;
+  const {
+    editable = true,
+    updateWidget = _.noop,
+    className = '',
+    emptyPlaceholder,
+    config,
+    imageUrl,
+    previewUrl,
+    appPkg,
+    ...rest
+  } = props;
   const [editingWidget, setWidget] = useState({});
+  const [presetBgImage, setPresetBgImage] = useState<{ index: number | null; image: string | null }>({
+    index: null,
+    image: null,
+  });
   const $ref = useRef(null);
   const { adjustScreen } = rest;
   const iconColor = appPkg.iconColor || rest.apk.iconColor;
   const pageConfig = replaceColor(config || {}, iconColor);
+  const bgStyleValue = getPageBgStyleValue(pageConfig);
+  const presetBgImageIndex = bgStyleValue === 'image' ? normalizePresetImageIndex(pageConfig.bgImageIndex) : null;
+  const hasPageBg = hasCustomPageBackground(pageConfig, previewUrl || imageUrl);
   const components = props.components || [];
   const bgIsDark = pageConfig.pageBgColor && !isLightColor(pageConfig.pageBgColor);
   const widgetIsDark = pageConfig.widgetBgColor && !isLightColor(pageConfig.widgetBgColor);
@@ -131,6 +162,24 @@ function WebLayout(props) {
     appPkg.pcNaviStyle === 1 ? pageConfig.darkenPageBgColor || pageConfig.pageBgColor : pageConfig.pageBgColor;
   const lowAlphaIconColor =
     backgroundColor === iconColor ? appPkg.lightColor : new TinyColor(iconColor).setAlpha(0.25).toRgbString();
+
+  useEffect(() => {
+    let canceled = false;
+
+    if (presetBgImageIndex) {
+      loadPresetImage(presetBgImageIndex)
+        .then(image => {
+          if (!canceled) {
+            setPresetBgImage({ index: presetBgImageIndex, image });
+          }
+        })
+        .catch(_.noop);
+    }
+
+    return () => {
+      canceled = true;
+    };
+  }, [presetBgImageIndex]);
 
   useEffect(() => {
     const componentsWrap = document.querySelector('#componentsWrap');
@@ -172,26 +221,57 @@ function WebLayout(props) {
   }, []);
 
   const renderPageBgImage = () => {
-    return (
-      <BgImageWrap
+    const baseStyle = {
+      pointerEvents: 'none' as const,
+      top: editable ? 0 : -44,
+      height: `calc(100% + ${editable ? 0 : 44}px)`,
+    };
+
+    if (bgStyleValue === 'shape') {
+      const shape = _.find(bgImages, { name: pageConfig.pageBgImage });
+
+      if (!shape) {
+        return null;
+      }
+
+      return (
+        <BgImageWrap
+          className="Absolute w100"
+          // color 放 wrapper、注入产物只写 currentColor：react-svg 19 只有 src 变才重注入，
+          // 而改页面背景色时 src（pageBgImage）不变，真值写进回调会让整张背景图案的颜色冻住
+          //（最刺眼的一档是背景色改成主题色时图案本该转成 lightColor 才看得见，否则几乎消失）。
+          // preserveAspectRatio 是常量、不随 props 变，留在回调里是对的。
+          style={{
+            ...baseStyle,
+            color: lowAlphaIconColor,
+          }}
+          src={shape.value}
+          beforeInjection={svg => {
+            svg.setAttribute('fill', 'currentColor');
+            svg.setAttribute('preserveAspectRatio', 'none');
+          }}
+        />
+      );
+    }
+
+    const customImage = previewUrl || imageUrl;
+    const image =
+      bgStyleValue === 'image' && presetBgImage.index === presetBgImageIndex
+        ? presetBgImage.image
+        : bgStyleValue === 'custom'
+          ? customImage
+          : null;
+
+    return image ? (
+      <CustomBgImageWrap
         className="Absolute w100"
-        // color 放 wrapper、注入产物只写 currentColor：react-svg 19 只有 src 变才重注入，
-        // 而改页面背景色时 src（pageBgImage）不变，真值写进回调会让整张背景图案的颜色冻住
-        //（最刺眼的一档是背景色改成主题色时图案本该转成 lightColor 才看得见，否则几乎消失）。
-        // preserveAspectRatio 是常量、不随 props 变，留在回调里是对的。
         style={{
-          pointerEvents: 'none',
-          top: editable ? 0 : -44,
-          height: `calc(100% + ${editable ? 0 : 44}px)`,
-          color: lowAlphaIconColor,
-        }}
-        src={_.get(_.find(bgImages, { name: pageConfig.pageBgImage }), 'value')}
-        beforeInjection={svg => {
-          svg.setAttribute('fill', 'currentColor');
-          svg.setAttribute('preserveAspectRatio', 'none');
+          ...baseStyle,
+          backgroundImage: `url(${image})`,
+          backgroundSize: getCustomBgBackgroundSize(bgStyleValue, pageConfig.fillType),
         }}
       />
-    );
+    ) : null;
   };
 
   const renderGrid = () => {
@@ -224,7 +304,7 @@ function WebLayout(props) {
           <WidgetList {...props} />
         </Suspense>
       )}
-      {pageConfig.pageBgImage && !editable && renderPageBgImage()}
+      {hasPageBg && !editable && renderPageBgImage()}
       <ContentWrap
         ref={$ref}
         className={cx(className, {
@@ -245,7 +325,7 @@ function WebLayout(props) {
           '--widget-icon-hover-color': widgetIsDark ? '#ffffff' : 'var(--color-primary)',
         }}
       >
-        {pageConfig.pageBgImage && editable && renderPageBgImage()}
+        {hasPageBg && editable && renderPageBgImage()}
         {components.length > 0 ? (
           <div className="componentsWrap">
             <WidgetContent
@@ -286,6 +366,8 @@ export default connect(
   (state: RootState) => ({
     components: state.customPage.components,
     apk: state.customPage.apk,
+    imageUrl: state.customPage.imageUrl,
+    previewUrl: state.customPage.previewUrl,
   }),
   dispatch => bindActionCreators({ updatePageInfo }, dispatch),
 )(memo(WebLayout));

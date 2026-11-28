@@ -1,5 +1,6 @@
 import cx from 'classnames';
 import { Icon } from 'ming-ui';
+import { MINGO_TASK_TYPE } from 'src/components/Mingo/ChatBot/enum';
 import { emitter } from 'src/utils/common';
 import { PopoverWrap } from '../ChatList/Avatar/styled';
 
@@ -89,14 +90,10 @@ const renderProjectsPopover = ({ onClose = () => {}, onCloseHelpPopover = () => 
                       onCloseHelpPopover(); // 先关闭帮助浮层
                       onClose(); // 再关闭侧边抽屉
 
-                      if (window.platformENV.isOverseas) {
-                        emitter.emit('SET_MINGO_VISIBLE', { mingoVisible: true });
-                      } else {
-                        setTimeout(() => {
-                          window.mingoPendingStartTask = { callFromHelp: true };
-                          emitter.emit('SET_MINGO_VISIBLE');
-                        }, 20);
-                      }
+                      setTimeout(() => {
+                        window.mingoPendingStartTask = { type: MINGO_TASK_TYPE.MINGDAO_HELP_CHAT };
+                        emitter.emit('SET_MINGO_VISIBLE');
+                      }, 20);
                     }}
                   >
                     <Icon icon={v.icon} className="textTertiary TxtMiddle Font20" />

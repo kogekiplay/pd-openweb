@@ -216,7 +216,7 @@ function Statistics(props) {
             setShow(true);
           }}
         >
-          {_l('登录日志')}
+          {_l('日志')}
         </span>
       </h6>
       <div className={'flex loginLine'} ref={loginEl}></div>
@@ -225,13 +225,13 @@ function Statistics(props) {
           className="loginInfo"
           width="1000"
           visible={show}
-          title={_l('登录日志')}
+          title={_l('日志')}
           footer={null}
           onCancel={() => {
             setShow(false);
           }}
         >
-          <LoginInfoDialog show={show} appId={appId} />
+          <LoginInfoDialog appId={appId} />
         </Dialog>
       )}
     </Wrap>

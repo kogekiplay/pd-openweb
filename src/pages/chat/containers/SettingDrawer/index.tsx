@@ -6,11 +6,13 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon, LoadDiv } from 'ming-ui';
 import accountSettingApi from 'src/api/accountSetting';
-import * as actions from 'src/pages/chat/redux/actions';
-import common from 'src/pages/Personal/common';
-import type { ChatToolbarConfig } from 'src/pages/chat/redux/types';
 import type { UserDrawerProps } from 'src/pages/chat/containers/UserDrawer';
+import * as actions from 'src/pages/chat/redux/actions';
+import type { ChatToolbarConfig } from 'src/pages/chat/redux/types';
+import common from 'src/pages/Personal/common';
+import AuthAccess from './AuthAccess';
 import Base from './Base';
+import OrganizationSection from './enterprise';
 import Toolbar, { type ToolbarProps } from './Toolbar';
 
 const Wrap = styled.div`
@@ -56,13 +58,9 @@ const Wrap = styled.div`
   }
 `;
 
-/** 导航类型：唯一 writer 是 `UserDrawer` 的 `onChangeSettingDrawerVisible(visible, navType)`，
- *  从它的真实 `UserDrawerProps` 派生（`'toolbar' | 'base'`），不另造 string。 */
 type SettingNavType = Parameters<UserDrawerProps['onChangeSettingDrawerVisible']>[1];
 
-/** 显式 tuple 注解：保持原**可变数组**形态（不是 `as const`），只让 `navs[0]` 在
- *  `noUncheckedIndexedAccess` 下不再是 `undefined`。两项字面量正是 `SettingNavType` 的两个成员。 */
-const navs: [{ value: SettingNavType; name: string }, { value: SettingNavType; name: string }] = [
+const navs: { value: SettingNavType; name: string }[] = [
   {
     value: 'base',
     name: _l('基础'),
@@ -71,6 +69,8 @@ const navs: [{ value: SettingNavType; name: string }, { value: SettingNavType; n
     value: 'toolbar',
     name: _l('右侧栏'),
   },
+  { value: 'auth', name: _l('授权与访问') },
+  { value: 'enterprise', name: _l('我的组织') },
 ];
 
 /** 两个子组件对 `handleSureSettings` 的**默认导出函数 Params**，逐项派生（不手抄 13）。
@@ -158,7 +158,7 @@ export type SettingRender = typeof Setting;
 
 const Setting = (props: SettingProps) => {
   const { defaultNavType, onClose, setToolbarConfig } = props;
-  const [navType, setNavType] = useState<SettingNavType>(defaultNavType || navs[0].value);
+  const [navType, setNavType] = useState<SettingNavType>(defaultNavType || 'base');
   const [accountSettings, setAccountSettings] = useState<SettingsState>({});
   const [loading, setLoading] = useState(true);
 
@@ -168,30 +168,41 @@ const Setting = (props: SettingProps) => {
   };
 
   useEffect(() => {
-    accountSettingApi.getAccountSettings({}).then(data => {
-      const settings = _.pick(data, [
-        'joinFriendMode',
-        'isPrivateMobile',
-        'isPrivateEmail',
-        'isOpenMessageSound',
-        'isOpenMessageTwinkle',
-        'isOpenMingoAI',
-        'isOpenMessage',
-        'isOpenSearch',
-        'isOpenFavorite',
-        'isShowToolName',
-        'isOpenMessageList',
-        'isOpenCommonApp',
-        'commonAppShowType',
-        'commonAppOpenType',
-        'messageListShowType',
-      ]);
-      setAccountSettings({
-        ...settings,
-        backHomepageWay: data.backHomepageWay || 1,
+    const request = accountSettingApi.getAccountSettings({});
+    let active = true;
+    request
+      .then(data => {
+        if (!active) return;
+        const settings = _.pick(data, [
+          'joinFriendMode',
+          'isPrivateMobile',
+          'isPrivateEmail',
+          'isOpenMessageSound',
+          'isOpenMessageTwinkle',
+          'isOpenMingoAI',
+          'isOpenMessage',
+          'isOpenSearch',
+          'isOpenFavorite',
+          'isShowToolName',
+          'isOpenMessageList',
+          'isOpenCommonApp',
+          'commonAppShowType',
+          'commonAppOpenType',
+          'messageListShowType',
+        ]);
+        setAccountSettings({
+          ...settings,
+          backHomepageWay: data.backHomepageWay || 1,
+        });
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
       });
-      setLoading(false);
-    });
+    return () => {
+      active = false;
+      request.abort();
+    };
   }, []);
 
   const otherProps = {
@@ -204,9 +215,9 @@ const Setting = (props: SettingProps) => {
     <Wrap className="flexRow w100 h100">
       <div className="nav">
         <div className="textPrimary bold Font22 pAll20">{_l('设置')}</div>
-        {navs.map((nav, index) => (
+        {navs.map(nav => (
           <div
-            key={index}
+            key={nav.value}
             className={cx('navItem pointer', { active: nav.value === navType })}
             onClick={() => setNavType(nav.value)}
           >
@@ -218,7 +229,15 @@ const Setting = (props: SettingProps) => {
         <div className="flexRow alignItemsCenter justifyContentRight">
           <Icon className="Font22 pointer textSecondary" icon="close" onClick={onClose} />
         </div>
-        {loading ? (
+        {navType === 'auth' ? (
+          <div className="flex minHeight0 overflowAuto">
+            <AuthAccess />
+          </div>
+        ) : navType === 'enterprise' ? (
+          <div className="flexColumn flex minHeight0 overflowAuto">
+            <OrganizationSection />
+          </div>
+        ) : loading ? (
           <div className="flexRow alignItemsCenter justifyContent flex">
             <LoadDiv />
           </div>

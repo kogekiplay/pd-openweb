@@ -158,10 +158,12 @@ export interface AppCustomPageState {
   /** `UPDATE_SAVE_LOADING` 会写入，initialState 未给默认值 */
   saveLoading?: boolean | undefined;
 
-  // ── 由 `updatePageInfo` payload 注入、被消费方读取的 3 个字段 ──
+  // ── 由 `updatePageInfo` payload 注入、被消费方读取的可选字段 ──
   activeContainerInfo?: AppActiveContainerInfo | undefined;
   urlParams?: string[] | undefined;
   config?: AppCustomPageConfig | undefined;
+  imageUrl?: string | undefined;
+  previewUrl?: string | undefined;
   /** ExternalLink uses this timestamp to request a page refresh. */
   flag?: number | undefined;
 }

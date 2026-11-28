@@ -43,10 +43,16 @@ export const ROUTE_CONFIG = addSubPathOfRoutes({
     title: _l('Mingo'),
   },
   mingo: {
-    path: '/mobile/mingo',
+    path: '/mobile/mingo/:sessionId?',
     exact: true,
     component: () => import('mobile/Mingo'),
     title: _l('Mingo'),
+  },
+  mingoHelp: {
+    path: '/embed/mingo/help',
+    exact: true,
+    component: () => import('mobile/Mingo'),
+    title: _l('智能客服'),
   },
   myHome: {
     path: '/mobile/myHome/',

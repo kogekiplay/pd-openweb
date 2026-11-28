@@ -176,6 +176,83 @@
   }
 }
 
+/* 子表整行拖拽排序进行中：全局强制移动光标并禁止选中 */
+html.childTableRowDragging,
+html.childTableRowDragging * {
+  cursor: move !important;
+  user-select: none !important;
+}
+
+/* 拖拽手柄（挂在 body）：位于表格左缘外侧、垂直居中于所在行，hover 光标 pointer */
+.childTableDragFloat {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  width: 20px;
+  height: 20px;
+  z-index: 99998;
+  cursor: pointer;
+  color: var(--color-text-tertiary);
+  .icon {
+    font-size: var(--font-lg);
+  }
+  &:hover {
+    color: var(--color-text-secondary);
+  }
+  &.dragging {
+    pointer-events: none;
+    z-index: 100002;
+  }
+}
+
+/* 插入行悬浮加号（挂在 body，骑在行上分割线上，默认灰、hover 变蓝放大 2px） */
+.childTableInsertFloat {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  width: 20px;
+  height: 20px;
+  z-index: 99998;
+  cursor: pointer;
+  color: var(--color-text-tertiary);
+  &::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-background-primary);
+  }
+  .icon {
+    position: relative;
+    font-size: var(--font-xl);
+    transition:
+      font-size 0.15s ease-out,
+      color 0.15s ease-out;
+  }
+  &.active {
+    color: var(--color-primary);
+    .icon {
+      font-size: var(--font-2xl);
+    }
+  }
+}
+
+/* 插入行 hover 时从加号右侧延伸到表格右缘的蓝线（无左侧圆点） */
+.childTableInsertFloatLine {
+  display: none;
+  position: fixed;
+  height: 2px;
+  z-index: 99997;
+  background: var(--color-primary);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
 .childTableRowDetailDialog {
   padding: 0 !important;
   .ant-modal-close {
