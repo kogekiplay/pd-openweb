@@ -19,25 +19,24 @@ import sheetList from 'src/pages/worksheet/redux/reducers/sheetList';
 import type { ReduxAction } from 'src/redux/types';
 
 export function makeRootReducer() {
-  return (state = {}, action: ReduxAction) => {
-    return combineReducers({
-      post: combineReducers(postReducers),
-      postDetail: combineReducers(postDetailReducers),
-      sheet,
-      chat,
-      kc,
-      task,
-      workflow,
-      appPkg,
-      mobile,
-      publicWorksheet,
-      formSet,
-      customPage,
-      sheetList,
-      statistics,
-      portal,
-      appRole,
-      orgManagePage,
-    })(state, action);
-  };
+  const reduce = combineReducers({
+    post: combineReducers(postReducers),
+    postDetail: combineReducers(postDetailReducers),
+    sheet,
+    chat,
+    kc,
+    task,
+    workflow,
+    appPkg,
+    mobile,
+    publicWorksheet,
+    formSet,
+    customPage,
+    sheetList,
+    statistics,
+    portal,
+    appRole,
+    orgManagePage,
+  });
+  return (state: Parameters<typeof reduce>[0] = {}, action: ReduxAction) => reduce(state, action);
 }

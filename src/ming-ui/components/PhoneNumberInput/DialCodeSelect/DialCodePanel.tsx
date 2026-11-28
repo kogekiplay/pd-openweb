@@ -101,6 +101,7 @@ export default function DialCodePanel({
   code = '',
   preferredCountries = DEFAULT_PREFERRED_COUNTRIES,
   onSelectCode = _.noop,
+  onClose = _.noop,
   locale,
   panelWidth = 400,
   // 给个 undefined 默认值：解构里不带默认值的键会被 TS 推成【必填】prop，
@@ -158,7 +159,14 @@ export default function DialCodePanel({
           autoFocus
           placeholder={_l('搜索地区或区号')}
           onChange={e => setSearchValue(e.target.value)}
-          onKeyDown={e => e.stopPropagation()}
+          onKeyDown={e => {
+            if (e.key === 'Escape') {
+              e.stopPropagation();
+              onClose();
+              return;
+            }
+            e.stopPropagation();
+          }}
         />
       </div>
       <div className="listWrap">

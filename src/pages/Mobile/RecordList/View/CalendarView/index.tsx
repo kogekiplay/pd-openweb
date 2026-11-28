@@ -27,7 +27,13 @@ import EventContent from './components/EventContent';
 import IconDimension from './components/IconDimension';
 import SchedulePopup from './components/SchedulePopup';
 import WeeklyCalendar from './components/WeeklyCalendar';
-import { filterDailyScheduleData, WEEK_DAYS } from './util';
+import {
+  filterDailyScheduleData,
+  getCachedCalendarDimension,
+  getCalendarDimensionCacheKey,
+  saveCachedCalendarDimension,
+  WEEK_DAYS,
+} from './util';
 import './index.less';
 
 const initData = {
@@ -36,15 +42,13 @@ const initData = {
   schedulesPopupVisible: false,
   dailyScheduleData: [],
   dateInfo: {},
-  dimension: 'month',
+  dimension: 'month' as 'month' | 'week',
   isNotScheduled: false,
-  isChangeWeekOrMonth: false,
-  weekStartMonth: null,
   monthDay: moment().format('YYYY-MM-DD'),
 };
 
 const Calendar = memo(
-  forwardRef((props, ref) => {
+  forwardRef((props: any, ref) => {
     const {
       controls = [],
       calendarView = {},
@@ -70,6 +74,7 @@ const Calendar = memo(
     const { weekbegin, showall = '0', unlunar, hour24 = '0' } = getAdvanceSetting(props.view);
     const weekBegin = weekbegin ? Number(weekbegin) % 7 : 1;
     const colortype = getAdvanceSetting(props.view).colortype || RECORD_COLOR_SHOW_TYPE.BG;
+    const dimensionCacheKey = getCalendarDimensionCacheKey(base.worksheetId, viewId);
 
     const calendarRef = useRef(null);
     const lastRangeRef = useRef('');
@@ -86,14 +91,14 @@ const Calendar = memo(
         dateInfo,
         dimension,
         isNotScheduled,
-        isChangeWeekOrMonth,
-        weekStartMonth, // 月视图第一天（包含前后补的周）
-        monthDay, // 月内的某一天
+        monthDay, // 月／周共用的基准日期，切换维度时保持不变
       },
       setState,
-    ] = useSetState({
+    ] = useSetState(() => ({
       ...initData,
-    });
+      dimension: getCachedCalendarDimension(dimensionCacheKey),
+      monthDay: moment().format('YYYY-MM-DD'),
+    }));
 
     const getCalendarApi = () => {
       return calendarRef.current?.getApi();
@@ -141,8 +146,6 @@ const Calendar = memo(
 
     // 上月、下月、今天
     const navigateByType = (action: string) => {
-      setState({ isChangeWeekOrMonth: action !== 'today' });
-
       if (dimension === 'month') {
         const calendarApi = getCalendarApi();
         if (!calendarApi) return;
@@ -159,6 +162,8 @@ const Calendar = memo(
             break;
         }
 
+        // 与 PC FullCalendar 一致：翻月取目标月 1 日，“今天”取当天。
+        setState({ monthDay: moment(calendarApi.getDate()).format('YYYY-MM-DD') });
         return;
       }
 
@@ -179,6 +184,7 @@ const Calendar = memo(
 
     const getMonthCalendarData = () => {
       const calendarApi = getCalendarApi();
+      if (!calendarApi) return;
       const { view } = calendarApi;
       getEventsFn({
         view,
@@ -267,7 +273,9 @@ const Calendar = memo(
     };
 
     const changeCalendarDimension = () => {
-      setState({ dimension: dimension === 'month' ? 'week' : 'month', showTodayBtn: false });
+      const nextDimension = dimension === 'month' ? 'week' : 'month';
+      saveCachedCalendarDimension(dimensionCacheKey, nextDimension);
+      setState({ dimension: nextDimension, showTodayBtn: false });
     };
 
     const changeMonthDay = day => {
@@ -278,6 +286,8 @@ const Calendar = memo(
       lastRangeRef.current = '';
       setState({
         ...initData,
+        dimension: getCachedCalendarDimension(dimensionCacheKey),
+        monthDay: moment().format('YYYY-MM-DD'),
       });
       getCalendarData();
       getNotScheduledEventList({ onlyGetCount: true });
@@ -286,7 +296,7 @@ const Calendar = memo(
           clearTimeout(clickTimerRef.current);
         }
       };
-    }, [viewId]);
+    }, [viewId, dimensionCacheKey]);
 
     useEffect(() => {
       if (dimension === 'month') {
@@ -401,12 +411,7 @@ const Calendar = memo(
                 // 避免重复执行业务逻辑
                 if (rangeKey === lastRangeRef.current) return;
                 lastRangeRef.current = rangeKey;
-                // 月发生变化，记录视图的第一天和月的第一天
-                setState({
-                  weekStartMonth: moment(info.start),
-                  monthDay: moment(info.view.currentStart).format('YYYY-MM-DD'),
-                });
-                // 执行数据请求
+                // 可见范围包含月外补位日期，只用于取数，不覆盖月／周切换的基准日期。
                 getEventsFn(info);
               }}
               // 任务日程的背景及文字颜色
@@ -440,7 +445,7 @@ const Calendar = memo(
             worksheetInfo={worksheetInfo}
             calendarView={calendarView}
             openRecord={openRecordWithDailySchedule}
-            weekOneOfDate={isChangeWeekOrMonth ? weekStartMonth : moment()} // 周的某一天，如果切换过月，则取的是月的第一周的第一天，否则是今天
+            weekOneOfDate={moment(monthDay)}
             changeMonthDay={changeMonthDay}
           />
         )}

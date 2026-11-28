@@ -451,6 +451,60 @@ const lang = () => {
   return CKEDITOR_LANGUAGE_MAP[currentLang] || 'en';
 };
 
+const EMPTY_BODY_COLLECTION_CLEANUP = () => {};
+
+export function mountBodyCollectionInDialog({
+  bodyCollectionContainer,
+  editorRoot,
+}: {
+  bodyCollectionContainer?: HTMLElement | null | undefined;
+  editorRoot?: HTMLElement | null | undefined;
+}) {
+  if (!bodyCollectionContainer?.parentNode || !editorRoot?.closest) {
+    return EMPTY_BODY_COLLECTION_CLEANUP;
+  }
+
+  const dialog = editorRoot.closest('[role="dialog"][aria-modal="true"]');
+
+  if (!dialog) {
+    return EMPTY_BODY_COLLECTION_CLEANUP;
+  }
+
+  const originalParent = bodyCollectionContainer.parentNode;
+  const ownerDocument = dialog.ownerDocument || document;
+  const ownerWindow = ownerDocument.defaultView || window;
+  const host = ownerDocument.createElement('div');
+  let cleaned = false;
+
+  const syncBodyCollectionOffset = () => {
+    host.style.setProperty('--md-rich-text-body-collection-offset-x', `${-(ownerWindow.scrollX || 0)}px`);
+    host.style.setProperty('--md-rich-text-body-collection-offset-y', `${-(ownerWindow.scrollY || 0)}px`);
+  };
+
+  host.className = 'mdRichTextBodyCollectionHost';
+  syncBodyCollectionOffset();
+  ownerWindow.addEventListener('scroll', syncBodyCollectionOffset, { passive: true });
+  dialog.appendChild(host);
+  host.appendChild(bodyCollectionContainer);
+
+  return () => {
+    if (cleaned) return;
+
+    cleaned = true;
+    ownerWindow.removeEventListener('scroll', syncBodyCollectionOffset);
+
+    if (bodyCollectionContainer.parentNode === host) {
+      if (originalParent.isConnected) {
+        originalParent.appendChild(bodyCollectionContainer);
+      } else {
+        bodyCollectionContainer.remove();
+      }
+    }
+
+    host.remove();
+  };
+}
+
 const RichText = forwardRef((props, ref) => {
   const {
     bucket,
@@ -486,6 +540,7 @@ const RichText = forwardRef((props, ref) => {
   const editorDiv = useRef<HTMLDivElement>(null);
   let editorDom = useRef<any>(undefined);
   const lastSavedContentRef = useRef(data ?? '');
+  const bodyCollectionCleanupRef = useRef<() => void>(EMPTY_BODY_COLLECTION_CLEANUP);
 
   // 标准化 HTML 内容用于比对：移除 img src 中的 ?e= 及之后的内容
 
@@ -540,10 +595,20 @@ const RichText = forwardRef((props, ref) => {
   }
 
   useEffect(() => {
-    if (!disabled && !MDEditor && !clickInit) {
+    if (disabled) {
+      bodyCollectionCleanupRef.current();
+      bodyCollectionCleanupRef.current = EMPTY_BODY_COLLECTION_CLEANUP;
+    } else if (!MDEditor && !clickInit) {
       initEditor();
     }
   }, [disabled]);
+
+  useEffect(() => {
+    return () => {
+      bodyCollectionCleanupRef.current();
+      bodyCollectionCleanupRef.current = EMPTY_BODY_COLLECTION_CLEANUP;
+    };
+  }, []);
 
   useEffect(() => {
     lastSavedContentRef.current = data ?? '';
@@ -730,6 +795,14 @@ const RichText = forwardRef((props, ref) => {
         data={data}
         ref={editorDom}
         onReady={editor => {
+          bodyCollectionCleanupRef.current();
+          // CKEditor 将气泡面板统一挂到 body，Antd 6 的 Modal/Drawer 焦点锁会将其识别为弹层外节点。
+          // 仅在对话框内把当前编辑器的外置 UI 移入焦点边界，普通页面仍保留 CKEditor 默认挂载方式。
+          bodyCollectionCleanupRef.current = mountBodyCollectionInDialog({
+            bodyCollectionContainer: editor.ui?.view?.body?.bodyCollectionContainer,
+            editorRoot: editor.ui?.getEditableElement?.() || editorDiv.current,
+          });
+
           function isWordContent(html = '') {
             // 通过检查特定的 Word 样式或标记来判断
             return html.toLowerCase().startsWith('<html xmlns:o="urn:schemas-microsoft-com:office:office"');

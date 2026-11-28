@@ -1,10 +1,12 @@
 import _ from 'lodash';
 import { match } from 'path-to-regexp';
+import styled from 'styled-components';
 import { antNotification, Icon } from 'ming-ui';
 import { renderBtnList } from 'ming-ui/functions/mdNotification';
 import ErrorDialog from 'src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ErrorDialog';
 import { navigateTo } from 'src/router/navigateTo';
 import { downloadFile, emitter, getPathWithoutSubPath } from 'src/utils/common';
+import { sanitizePostMessageHtml, sanitizeWorkflowNoticeHtml } from 'src/utils/core/sanitizeHtml';
 import { decodeCustomNotice } from '../socketTypes';
 import type { CustomNoticeData } from '../socketTypes';
 
@@ -15,6 +17,66 @@ import type { CustomNoticeData } from '../socketTypes';
 // 这一处尤其要紧 —— 它匹配的是【消息内容里的 href】，内容是用户可控的，
 // 一条带 `%` 的链接就能把通知处理整条打断。
 const integrationParams = match('/integrationConnect{/:id}{/:tab}', { decode: false });
+const workflowFormatting = /<(?:figure|table)\b|\bclass\s*=[^>]*\b(?:ql-|image-style-)|\bdata-list\s*=/i;
+const WorkflowNotice = styled.div`
+  .workflow-ql-align-center,
+  .workflow-image-style-align-center {
+    text-align: center;
+  }
+  .workflow-ql-align-right,
+  .workflow-image-style-align-right {
+    text-align: right;
+  }
+  .workflow-ql-align-justify {
+    text-align: justify;
+  }
+  .workflow-image-style-align-left {
+    text-align: left;
+  }
+  .workflow-ql-size-small {
+    font-size: 0.75em;
+  }
+  .workflow-ql-size-large {
+    font-size: 1.5em;
+  }
+  .workflow-ql-size-huge {
+    font-size: 2.5em;
+  }
+  .workflow-ql-font-serif {
+    font-family: Georgia, serif;
+  }
+  .workflow-ql-font-monospace {
+    font-family: monospace;
+  }
+  ${Array.from(
+    { length: 8 },
+    (_, index) => `.workflow-ql-indent-${index + 1} { padding-inline-start: ${(index + 1) * 3}em; }`,
+  ).join('\n')}
+  li[data-list='bullet'] {
+    list-style-type: disc;
+  }
+  li[data-list='ordered'] {
+    list-style-type: decimal;
+  }
+  figure {
+    margin-inline: 0;
+    overflow-x: auto;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+`;
+
+export function getSafeNoticeLink(link: string | undefined, base: string): string {
+  if (!link?.trim()) return '';
+  try {
+    const url = new URL(link, base);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+  } catch {
+    return '';
+  }
+}
 
 function addWebUrlForWorksheetHref(content = '') {
   const webUrl = _.get(md, 'global.Config.WebUrl', '');
@@ -47,7 +109,8 @@ export default function customNotice() {
         if (href.indexOf('worksheetexcel') > -1) {
           const downloadUrl = `${__api_server__.main + href}`;
 
-          window.open(downloadFile(downloadUrl));
+          const safeDownloadUrl = getSafeNoticeLink(downloadFile(downloadUrl), window.location.href);
+          if (safeDownloadUrl) window.open(safeDownloadUrl, '_blank', 'noopener,noreferrer');
           stop();
           return;
         }
@@ -88,10 +151,14 @@ export default function customNotice() {
       const { id, status, title, msg, link, linkText, color, type } = data;
       const { params } = integrationParams(getPathWithoutSubPath(location.pathname)) || {};
       let action = '';
-      const formatMsg = addWebUrlForWorksheetHref(msg);
+      const completedMsg = addWebUrlForWorksheetHref(msg);
+      const richWorkflow = workflowFormatting.test(completedMsg);
+      const formatMsg = richWorkflow ? sanitizeWorkflowNoticeHtml(completedMsg) : sanitizePostMessageHtml(completedMsg);
+      const Description = richWorkflow ? WorkflowNotice : 'div';
+      const safeLink = getSafeNoticeLink(link, window.location.href);
       const linkBtn = {
         text: linkText || _l('查看详情'),
-        onClick: () => window.open(link),
+        onClick: () => window.open(safeLink, '_blank', 'noopener,noreferrer'),
       };
 
       if (status === 1) {
@@ -125,9 +192,9 @@ export default function customNotice() {
         closeIcon: <Icon icon="close" className="Font20 textTertiary hoverColorPrimary" />,
         duration: 5,
         message: title,
-        description: <div dangerouslySetInnerHTML={{ __html: formatMsg }} />,
+        description: <Description dangerouslySetInnerHTML={{ __html: formatMsg }} />,
         loading: status === 1,
-        btn: link ? renderBtnList([linkBtn]) : undefined,
+        btn: safeLink ? renderBtnList([linkBtn]) : undefined,
         color,
         onBtnClick: () => {
           antNotification.close(id);

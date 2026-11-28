@@ -26,6 +26,7 @@ export function useRouteProps() {
       // v4 的 push/replace 第二参是 state，v7 挪进了 options.state
       push: (to, state) => navigate(to, { state }),
       replace: (to, state) => navigate(to, { state, replace: true }),
+      // 浏览器前进/后退与这些调用共用 Router 的 history 守卫。
       go: n => navigate(n),
       goBack: () => navigate(-1),
       goForward: () => navigate(1),

@@ -24,6 +24,7 @@ export default function SegmentPrefixGuard(props) {
     param,
     prefix,
     allowExact = [],
+    sensitive = false,
     component: Comp,
     fallback: Fallback,
     emptyFallback,
@@ -39,9 +40,11 @@ export default function SegmentPrefixGuard(props) {
   if (raw === undefined) return <Comp {...rest} match={match} />;
 
   const seg = raw || '';
-  const hasPrefix = !!prefix && seg.startsWith(prefix);
+  const normalize = (value: string) => (sensitive ? value : value.toLowerCase());
+  const segment = normalize(seg);
+  const hasPrefix = !!prefix && seg.length > prefix.length && segment.startsWith(normalize(prefix));
 
-  if (!hasPrefix && !allowExact.includes(seg)) {
+  if (!hasPrefix && !allowExact.some((value: string) => normalize(value) === segment)) {
     if (Fallback) return <Fallback {...rest} match={match} />;
 
     // emptyFallback：不匹配时【什么都不渲染】。顶栏表要的就是这个 —— 那里的 user

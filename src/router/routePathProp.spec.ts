@@ -58,6 +58,7 @@ function loadGenRouteComponent() {
     react: fakeReact,
     'react/jsx-runtime': jsxRuntimeFrom(fakeReact.createElement),
     'react-router': { Route: 'Route', Navigate: 'Navigate' },
+    'src/utils/common': { addSubPathOfRoute: (route: string) => `${global.window.subPath}${route}` },
     lodash: require('lodash'),
     './expandRoutePaths': require('./expandRoutePaths.ts'),
     './SegmentPrefixGuard': { default: 'SegmentPrefixGuard' },
@@ -77,13 +78,31 @@ function loadGenRouteComponent() {
 const { gen } = loadGenRouteComponent();
 
 const CONFIG = {
-  simple: { path: '/app/:appId/logs/:projectId', component: () => 'x' },
+  simple: { path: '/app/:appId/logs/:projectId', component: () => 'x', sensitive: true },
   arrayPath: { path: ['/user', '/:userSeg'], component: () => 'x' },
   nonExact: { path: '/plugin', component: () => 'x' },
   redirected: { path: '/old', redirect: '/new' },
 };
 
 const routes = gen()(CONFIG);
+const redirect = routes.find(route => route.props.path === '/old').props.element;
+assert.strictEqual(redirect.props.to, '/new');
+assert.strictEqual(redirect.props.replace, true);
+
+global.window.subPath = '/tenant';
+const tenantRoutes = gen()({ redirect: { path: '/tenant/app', redirect: '/dashboard', exact: true } });
+assert.strictEqual(tenantRoutes[0].props.element.props.to, '/tenant/dashboard');
+assert.strictEqual(tenantRoutes[0].props.element.props.replace, true);
+global.window.subPath = '';
+
+const { ROUTE_CONFIG: appConfig } = require('./Application/config.ts');
+const { matchRoutes } = require('react-router');
+const appRoutes = gen()(appConfig).map(({ props }) => ({ ...props }));
+const matchedKey = pathname => matchRoutes(appRoutes, pathname)?.at(-1)?.route.element.props.key;
+assert.strictEqual(matchedKey('/workflow'), 'workflow');
+assert.strictEqual(matchedKey('/role'), 'role');
+assert.strictEqual(matchedKey('/WORKFLOW'), 'appPkg');
+assert.strictEqual(matchedKey('/Role'), 'appPkg');
 
 // 每条非 redirect 路由的 element 上都要有 path，且等于配置原值
 const seen = new Map();
@@ -103,6 +122,9 @@ assert.ok(values.includes('/user,/:userSeg'), `数组 path 应原样传下去，
 
 // 补 /* 的那条 Route，element 上的 path 仍应是原值（下游有 === 等值比较）
 const pluginRoutes = routes.filter(r => String(r.props.path).startsWith('/plugin'));
+assert.equal(new Set(pluginRoutes.map(route => route.props.element.props.key)).size, 1);
+assert.notEqual(pluginRoutes[0].props.element.props.key, routes[0].props.element.props.key);
+assert.equal(routes[0].props.caseSensitive, true);
 assert.ok(pluginRoutes.length >= 2, '非精确路由应展开出带 /* 与不带 /* 两条');
 pluginRoutes.forEach(r =>
   assert.strictEqual(

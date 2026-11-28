@@ -36,11 +36,9 @@ const IGNORED_PATHS = [
 ];
 
 export function configureStore() {
-  // 原来这里手工探测并挂 window.__REDUX_DEVTOOLS_EXTENSION__，RTK 的 configureStore
-  // 默认 devTools: true 做的是同一件事（且同样只在非 production 生效）；
-  // thunk 也由默认中间件提供。所以 enhancers 那一段整块删掉了。
   return createReduxStore({
     reducer: makeRootReducer(),
+    devTools: process.env['NODE_ENV'] !== 'production',
     middleware: getDefaultMiddleware =>
       getDefaultMiddleware({
         // 豁免名单见上面的 IGNORED_PATHS。前三条是 kc 模块：

@@ -5,10 +5,11 @@ import styled from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
 import { Icon, Input, LoadDiv, RadioGroup } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
-import dataSourceApi from '../../../api/datasource';
 import appManagementApi from 'src/api/appManagement';
 import CustomFields from 'src/components/Form';
 import { CREATE_TYPE, CREATE_TYPE_RADIO_LIST, DATABASE_TYPE, sourceNamePattern, TEST_STATUS } from '../../constant';
+import dataSourceApi from '../../services/datasource';
+import { getSensitiveRequestErrorMessages } from '../../services/sensitiveRequest';
 import { getExtraParams } from '../../utils';
 import ExistSourceModal from '../ExistSourceModal';
 import SourceSelectModal from '../SourceSelectModal';
@@ -129,12 +130,28 @@ export default function ConfigForm(props) {
   const [appOptionList, setAppOptionList] = useState({ fetching: true, list: [] });
   const [selectModalVisible, setSelectModalVisible] = useState(false);
   const [existSourceModalVisible, setExistSourceModalVisible] = useState(false);
-  const [errorInfo, setErrorInfo] = useState([]);
+  const [errorInfo, setErrorInfo] = useState<string[]>([]);
   const [whitelistIp, setWhitelistIp] = useState([]);
   const [testStatus, setTestStatus] = useState(TEST_STATUS.DEFAULT);
   const [sshEnable, setSshEnable] = useState(false);
   const fieldRef = useRef(null);
   const connectorConfigDataRef = useRef(connectorConfigData);
+  const testRequest = useRef<AbortController | null>(null);
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => () => {
+    testRequest.current?.abort();
+    testRequest.current = null;
+    clearTimeout(resetTimer.current);
+  }, []);
+
+  const cancelTest = () => {
+    testRequest.current?.abort();
+    testRequest.current = null;
+    clearTimeout(resetTimer.current);
+    setTestStatus(TEST_STATUS.DEFAULT);
+    setErrorInfo([]);
+  };
 
   // 获取白名单
   useEffect(() => {
@@ -167,7 +184,8 @@ export default function ConfigForm(props) {
 
   const isApplicationSheet = connectorConfigData[roleType].type === DATABASE_TYPE.APPLICATION_WORKSHEET;
 
-  const onTestConnect = () => {
+  const onTestConnect = async () => {
+    if (props.disabled || testRequest.current) return;
     const { data, error } = fieldRef.current.getSubmitData();
     const formData: Record<string, any> = {};
 
@@ -198,15 +216,18 @@ export default function ConfigForm(props) {
       sshConfigId: connectorConfigData[roleType].formData.sshConfigId,
     };
 
+    const controller = new AbortController();
+    testRequest.current = controller;
+    clearTimeout(resetTimer.current);
     setTestStatus(TEST_STATUS.TESTING);
+    setSaveDisabled(true);
+    setErrorInfo([]);
 
-    dataSourceApi.test(params).then(result => {
+    try {
+      const result = await dataSourceApi.test(params, { abortController: controller });
+      if (controller.signal.aborted) return;
       setTestStatus(result.isSucceeded ? TEST_STATUS.SUCCESS : TEST_STATUS.FAILED);
-      setErrorInfo(result.isSucceeded ? [] : result.errorMsgList);
-
-      setTimeout(() => {
-        setTestStatus(TEST_STATUS.DEFAULT);
-      }, 2000);
+      setErrorInfo(result.isSucceeded ? [] : result.errorMsgList.length ? result.errorMsgList : [_l('测试连接失败')]);
 
       if (result.isSucceeded) {
         setSaveDisabled(false);
@@ -222,10 +243,20 @@ export default function ConfigForm(props) {
           }),
         });
       }
-    });
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setTestStatus(TEST_STATUS.FAILED);
+      setErrorInfo(getSensitiveRequestErrorMessages(error, _l('测试连接失败')));
+    } finally {
+      if (testRequest.current === controller) {
+        testRequest.current = null;
+        resetTimer.current = setTimeout(() => setTestStatus(TEST_STATUS.DEFAULT), 2000);
+      }
+    }
   };
 
   const onCreateTypeChange = createType => {
+    cancelTest();
     if (createType === CREATE_TYPE.NEW) {
       setConnectorConfigData({
         [roleType]: Object.assign({}, connectorConfigData[roleType], {
@@ -267,11 +298,12 @@ export default function ConfigForm(props) {
                   }),
                 })
               }
-              onChange={sourceName =>
+              onChange={sourceName => {
+                cancelTest();
                 setConnectorConfigData({
                   [roleType]: Object.assign({}, connectorConfigData[roleType], { sourceName }),
-                })
-              }
+                });
+              }}
             />
           </div>
         ) : (
@@ -309,6 +341,7 @@ export default function ConfigForm(props) {
         <SourceSelectModal
           projectId={props.currentProjectId}
           onChange={value => {
+            cancelTest();
             setConnectorConfigData({
               [roleType]: Object.assign({}, value, { createType: CREATE_TYPE.NEW, sourceName: '', formData: {} }),
             });
@@ -329,6 +362,7 @@ export default function ConfigForm(props) {
           connectorConfigData={connectorConfigData}
           roleType={roleType}
           setConnectorConfigData={obj => {
+            cancelTest();
             setConnectorConfigData(obj);
             setSaveDisabled(false);
             setAllFieldDisabled(true);
@@ -387,6 +421,7 @@ export default function ConfigForm(props) {
               allFieldDisabled,
             )}
             onChange={(data, changed) => {
+              cancelTest();
               const formData = {};
               data.forEach(element => {
                 formData[element.controlId] = element.value;
@@ -413,6 +448,7 @@ export default function ConfigForm(props) {
               projectId={props.currentProjectId}
               data={connectorConfigData[roleType].formData}
               onChange={obj => {
+                cancelTest();
                 setConnectorConfigData({
                   [roleType]: Object.assign({}, connectorConfigData[roleType], {
                     formData: { ...connectorConfigData[roleType].formData, ...obj },

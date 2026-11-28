@@ -8,13 +8,13 @@ import dataSourceApi from 'src/pages/integration/api/datasource.js';
 import SyncTask from 'src/pages/integration/api/syncTask.js';
 import TaskFlow from 'src/pages/integration/api/taskFlow.js';
 import { checkPermission } from 'src/components/checkPermission';
-import { PERMISSION_ENUM } from 'src/pages/Admin/enum';
 import PublishFail from 'src/pages/integration/components/PublishFail';
 import 'src/pages/integration/dataIntegration/connector/style.less';
 import { DATABASE_TYPE } from 'src/pages/integration/dataIntegration/constant.js';
 import PublishSetDialog from 'src/pages/integration/dataIntegration/TaskCon/TaskCanvas/components/PublishSetDialog';
 import { navigateTo } from 'src/router/navigateTo';
 import { pathCompletion } from 'src/utils/common';
+import { CREATE_TASK_PERMISSIONS, VIEW_TASK_PERMISSIONS } from '../permissions';
 import Disposition from './Disposition';
 import Monitor from './Monitor';
 import TaskCanvas from './TaskCanvas';
@@ -62,21 +62,19 @@ class Task extends Component<any, any> {
     );
   }
 
-  validatePermission = (projectId: string) => {
-    const hasTaskAuth =
-      projectId && checkPermission(projectId, [PERMISSION_ENUM.CREATE_SYNC_TASK, PERMISSION_ENUM.MANAGE_SYNC_TASKS]);
-
-    if (!hasTaskAuth) {
+  validatePermission = (projectId: string | null | undefined, permissions = VIEW_TASK_PERMISSIONS) => {
+    if (!projectId || !checkPermission(projectId, permissions)) {
       alert(_l('该同步任务无权限查看或已删除'), 3);
       navigateTo('/integration');
-      return;
+      return false;
     }
+    return true;
   };
 
   // 创建同步任务
   creatSynsTask = () => {
     const projectId = localStorage.getItem('currentProjectId');
-    this.validatePermission(projectId);
+    if (!this.validatePermission(projectId, CREATE_TASK_PERMISSIONS)) return;
     TaskFlow.init({
       projectId,
       owner: md.global.Account.accountId,
@@ -128,7 +126,7 @@ class Task extends Component<any, any> {
         });
       }
 
-      this.validatePermission(flowData.projectId);
+      if (!this.validatePermission(flowData.projectId)) return;
       this.getDatasourcesList(flowData, flowData.projectId, datasources => {
         this.setState({
           flowData: { ...flowData, datasources },

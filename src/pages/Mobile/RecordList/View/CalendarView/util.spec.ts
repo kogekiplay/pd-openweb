@@ -22,7 +22,12 @@ function requireEsm(file, stubs = {}) {
   return module.exports;
 }
 
-const { getFormateView } = requireEsm('./util.js');
+const {
+  getFormateView,
+  getCalendarDimensionCacheKey,
+  getCachedCalendarDimension,
+  saveCachedCalendarDimension,
+} = requireEsm('./util.js');
 
 const view = getFormateView(
   {
@@ -64,5 +69,31 @@ const notScheduledView = getFormateView({
 
 assert.deepStrictEqual(notScheduledView.displayControls, ['name']);
 assert.strictEqual(notScheduledView.advancedSetting.viewtitle, '');
+
+// P2-21: per-view calendar dimension memory
+const store = new Map<string, string>();
+const mockStorage = {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => {
+    store.set(k, v);
+  },
+};
+const keyV1 = getCalendarDimensionCacheKey('ws-1', 'view-1');
+const keyV2 = getCalendarDimensionCacheKey('ws-1', 'view-2');
+assert.notStrictEqual(keyV1, keyV2);
+assert.strictEqual(getCachedCalendarDimension(keyV1, mockStorage), 'month');
+saveCachedCalendarDimension(keyV1, 'week', mockStorage);
+assert.strictEqual(getCachedCalendarDimension(keyV1, mockStorage), 'week');
+assert.strictEqual(getCachedCalendarDimension(keyV2, mockStorage), 'month');
+store.set(keyV1, 'invalid');
+assert.strictEqual(getCachedCalendarDimension(keyV1, mockStorage), 'month');
+assert.strictEqual(
+  getCachedCalendarDimension(keyV1, {
+    getItem: () => {
+      throw new Error('denied');
+    },
+  }),
+  'month',
+);
 
 console.log('mobile CalendarView util tests passed');

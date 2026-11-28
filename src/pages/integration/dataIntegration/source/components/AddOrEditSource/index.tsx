@@ -1,14 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import cx from 'classnames';
 import styled from 'styled-components';
 import { Button, Dialog, Icon } from 'ming-ui';
-import dataSourceApi from '../../../../api/datasource';
 import 'src/pages/integration/svgIcon';
 import { navigateTo } from 'src/router/navigateTo';
 import { getCurrentProject } from 'src/utils/project';
 import ConfigForm from '../../../components/configForm';
 import ConfigGuide from '../../../components/configGuide';
 import { DATABASE_TYPE, DETAIL_TYPE, ROLE_TYPE, SOURCE_DETAIL_TAB_LIST } from '../../../constant';
+import { isSuccessfulDatasourceUpdate } from '../../../requestResult';
+import dataSourceApi from '../../../services/datasource';
+import { getSensitiveRequestErrorMessages } from '../../../services/sensitiveRequest';
 import { getExtraParams } from '../../../utils';
 import TimingSettingList from '../TimingSettingList';
 import UsageDetail from '../UsageDetail';
@@ -109,8 +111,6 @@ const ContentWrapper = styled.div`
   }
 `;
 
-let postParams;
-
 export default function AddOrEditSource(props) {
   const { source, onRefresh, isCreateDialog, onClose } = props;
   const { sourceId, type } = (props.match || {}).params || {};
@@ -120,6 +120,14 @@ export default function AddOrEditSource(props) {
   const [saveDisabled, setSaveDisabled] = useState(true);
   const [dialogVisible, setDialogVisible] = useState(false);
   const [noExistSource, setNoExistSource] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const postParams = useRef<Record<string, unknown> | null>(null);
+  const requestPending = useRef<AbortController | null>(null);
+
+  useEffect(() => () => {
+    requestPending.current?.abort();
+    requestPending.current = null;
+  }, []);
 
   useEffect(() => {
     if (!isCreateDialog) {
@@ -152,11 +160,49 @@ export default function AddOrEditSource(props) {
     }
   }, []);
 
-  const onSave = async () => {
+  const saveDatasource = async (create: boolean, params: Record<string, unknown>) => {
+    if (requestPending.current) return;
+    const controller = new AbortController();
+    requestPending.current = controller;
+    setSaving(true);
+    const failure = create ? _l('数据源创建失败') : _l('数据源修改失败');
+    try {
+      const submit = create ? dataSourceApi.addDatasource : dataSourceApi.updateDatasource;
+      const result = await submit(params, { abortController: controller });
+      if (controller.signal.aborted) return;
+      if (!isSuccessfulDatasourceUpdate(result)) {
+        alert(failure, 2);
+        return;
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        const [message] = getSensitiveRequestErrorMessages(error, failure);
+        if (message) alert(message, 2);
+      }
+      return;
+    } finally {
+      if (requestPending.current === controller) {
+        requestPending.current = null;
+        setSaving(false);
+      }
+    }
+
+    if (create) {
+      alert(_l('数据源创建成功'));
+      onClose();
+      onRefresh();
+    } else {
+      alert(_l('数据源修改成功'));
+      setDialogVisible(false);
+      navigateTo('/integration/source');
+    }
+  };
+
+  const onSave = () => {
     const { formData } = dataSource;
     const roleTypeArr = JSON.parse(formData.roleType);
 
-    postParams = {
+    const params = {
       projectId: currentProject.projectId,
       name: formData.name,
       hosts: [`${formData.address}:${formData.post}`],
@@ -173,11 +219,10 @@ export default function AddOrEditSource(props) {
       sshConfigId: formData.sshConfigId,
     };
     if (!isCreateDialog) {
+      postParams.current = params;
       setDialogVisible(true);
     } else {
-      await dataSourceApi.addDatasource(postParams).then(res => res && onClose());
-      alert(_l('数据源创建成功'));
-      onRefresh();
+      void saveDatasource(true, params);
     }
   };
 
@@ -217,8 +262,8 @@ export default function AddOrEditSource(props) {
             <Button
               type="primary"
               size="small"
-              className={cx('saveButton', { disabled: saveDisabled })}
-              disabled={saveDisabled}
+              className={cx('saveButton', { disabled: saveDisabled || saving })}
+              disabled={saveDisabled || saving}
               onClick={onSave}
             >
               {_l('保存')}
@@ -243,13 +288,13 @@ export default function AddOrEditSource(props) {
                 </div>
               }
               okText={_l('修改')}
-              onOk={async () => {
-                const params = { ...postParams, id: sourceId };
-                await dataSourceApi.updateDatasource(params).then(res => res && navigateTo('/integration/source'));
-                alert(_l('数据源修改成功'));
+              onOk={() => {
+                if (postParams.current) void saveDatasource(false, { ...postParams.current, id: sourceId });
+              }}
+              onCancel={() => {
+                requestPending.current?.abort();
                 setDialogVisible(false);
               }}
-              onCancel={() => setDialogVisible(false)}
             />
           )}
         </div>

@@ -444,6 +444,8 @@ function NewRecord(props) {
         <OptionalRouter>
           <Modal
             {...dialogProps}
+            // Quick selectors / dial-code popovers render outside modal content; allow their search inputs to retain focus.
+            focusable={{ trap: false }}
             allowScale
             bodyStyle={{ paddingBottom: 0, paddingTop: 50 }}
             transitionName="none"

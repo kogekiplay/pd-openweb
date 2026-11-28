@@ -6,7 +6,8 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Button, Checkbox, Dialog, Icon, Input, Textarea } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
-import sshConfigApi from 'src/pages/integration/api/sshConfig';
+import { getSensitiveRequestErrorMessages } from '../../services/sensitiveRequest';
+import sshConfigApi from '../../services/sshConfig';
 import copy from 'src/utils/copyToClipboard';
 
 const SSHCheckbox = styled(Checkbox)`
@@ -157,15 +158,30 @@ const DialogWrapper = styled.div`
   }
 `;
 
+interface SshOption {
+  id: string;
+  sshHost?: string;
+  sshPort?: string | number;
+  sshUser?: string;
+  sshPublicKey?: string;
+  remark?: string;
+}
+
 export default function SSHConnect(props) {
   const { data = {}, onChange, projectId, setSubmitDisabled, disabled } = props;
-  const [sshOptions, setSshOptions] = useState([]);
+  const [sshOptions, setSshOptions] = useState<SshOption[]>([]);
   const sshSelectRef = useRef<HTMLDivElement>(null);
   const authTypeRef = useRef<HTMLDivElement>(null);
   const [addDialogVisible, setAddDialogVisible] = useState(false);
-  const [errorInfo, setErrorInfo] = useState([]);
+  const [errorInfo, setErrorInfo] = useState<string[]>([]);
   const [sshFormData, setSshFormData] = useSetState({ authType: 0 });
   const [submitLoading, setSubmitLoading] = useState(false);
+  const saveRequest = useRef<AbortController | null>(null);
+
+  useEffect(() => () => {
+    saveRequest.current?.abort();
+    saveRequest.current = null;
+  }, []);
 
   useEffect(() => {
     sshConfigApi.list({ projectId }).then(res => {
@@ -189,6 +205,8 @@ export default function SSHConnect(props) {
   };
 
   const clearData = () => {
+    saveRequest.current?.abort();
+    saveRequest.current = null;
     setSshFormData({
       sshHost: null,
       sshPort: null,
@@ -203,33 +221,36 @@ export default function SSHConnect(props) {
     setSubmitLoading(false);
   };
 
-  const onTestAndSave = () => {
-    if (submitLoading) {
-      return;
-    }
-
+  const onTestAndSave = async () => {
+    if (saveRequest.current) return;
+    const controller = new AbortController();
+    saveRequest.current = controller;
     setSubmitLoading(true);
+    setErrorInfo([]);
 
-    sshConfigApi
-      .addSshConfig({ projectId, ..._.omit(sshFormData, ['sshPublicKey']) })
-      .then(res => {
-        if (res.isSucceeded) {
-          const newOption = [
-            {
-              id: res.id,
-              ...sshFormData,
-            },
-          ];
-          setSshOptions(newOption.concat(sshOptions));
-          setAddDialogVisible(false);
-          alert(_l('添加SSH连接成功'));
-          clearData();
-        } else {
-          setErrorInfo(res.errorMsgList);
-          setSubmitLoading(false);
-        }
-      })
-      .catch(() => setSubmitLoading(false));
+    try {
+      const res = await sshConfigApi.addSshConfig(
+        { projectId, ..._.omit(sshFormData, ['sshPublicKey']) },
+        { abortController: controller },
+      );
+      if (controller.signal.aborted) return;
+      const id = res.id;
+      if (res.isSucceeded && id) {
+        setSshOptions(options => [{ ...sshFormData, id }, ...options]);
+        setAddDialogVisible(false);
+        alert(_l('添加SSH连接成功'));
+        clearData();
+      } else {
+        setErrorInfo(res.errorMsgList.length ? res.errorMsgList : [_l('添加SSH连接失败')]);
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) setErrorInfo(getSensitiveRequestErrorMessages(error, _l('添加SSH连接失败')));
+    } finally {
+      if (saveRequest.current === controller) {
+        saveRequest.current = null;
+        setSubmitLoading(false);
+      }
+    }
   };
 
   const onDelete = (e: React.MouseEvent<HTMLElement, MouseEvent>, option) => {
@@ -252,9 +273,9 @@ export default function SSHConnect(props) {
     });
   };
 
-  const renderOptionItem = option => {
+  const renderOptionItem = (option: SshOption) => {
     return (
-      <Select.Option value={option.id} label={`${option.sshUser}@${option.sshHost}:${option.sshPort}`}>
+      <Select.Option key={option.id} value={option.id} label={`${option.sshUser}@${option.sshHost}:${option.sshPort}`}>
         <OptionItem>
           <div className="itemWrapper">
             <div className="overflow_ellipsis">{`${option.sshUser}@${option.sshHost}:${option.sshPort}`}</div>

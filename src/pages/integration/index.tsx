@@ -5,9 +5,7 @@ import { Support } from 'ming-ui';
 import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import ErrorBoundary from 'ming-ui/components/ErrorBoundary';
 import { getMyPermissions } from 'src/components/checkPermission';
-import { hasPermission } from 'src/components/checkPermission';
 import { upgradeVersionDialog } from 'src/components/upgradeVersion';
-import { PERMISSION_ENUM } from 'src/pages/Admin/enum';
 import { integrationConfig } from 'src/pages/integration/config.js';
 import { navigateTo } from 'src/router/navigateTo';
 import { emitter } from 'src/utils/common';
@@ -18,6 +16,7 @@ import APILibrary from './apiIntegration';
 import ConnectList from './apiIntegration/ConnectList';
 import Connector from './dataIntegration/connector';
 import DataMirror from './dataIntegration/dataMirror';
+import { getDataIntegrationPermissions } from './dataIntegration/permissions';
 import DataSource from './dataIntegration/source';
 import Stats from './dataIntegration/stats';
 import SyncTask from './dataIntegration/task';
@@ -138,17 +137,7 @@ export default class HubContainer extends React.Component<any, any> {
     const info = integrationConfig.find(o => o.type === type) || {};
     const { currentProjectId } = this.state;
     const myPermissions = getMyPermissions(currentProjectId);
-    const menuAuth = {
-      noCreateTaskMenu: !hasPermission(myPermissions, PERMISSION_ENUM.CREATE_SYNC_TASK),
-      noSyncTaskMenu:
-        !hasPermission(myPermissions, PERMISSION_ENUM.CREATE_SYNC_TASK) &&
-        !hasPermission(myPermissions, PERMISSION_ENUM.MANAGE_SYNC_TASKS),
-      noSourceMenu:
-        !hasPermission(myPermissions, PERMISSION_ENUM.CREATE_SYNC_TASK) &&
-        !hasPermission(myPermissions, PERMISSION_ENUM.MANAGE_DATA_SOURCES),
-      noMirrorMenu: !hasPermission(myPermissions, PERMISSION_ENUM.CREATE_SYNC_TASK),
-      noStatsMenu: !hasPermission(myPermissions, PERMISSION_ENUM.CREATE_SYNC_TASK),
-    };
+    const menuAuth = getDataIntegrationPermissions(myPermissions);
     // 同上：父路由改成 '/integration/*' 后 match.params 里的 type / listType 没了。
     // 下游 apiIntegration/index.tsx 读 match.params.listType 来决定选中哪个标签页，
     // 这里把两个都从路径补回去，形状不变，下游不用改。

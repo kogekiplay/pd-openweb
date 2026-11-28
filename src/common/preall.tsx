@@ -12,6 +12,7 @@ import { LoadDiv } from 'ming-ui';
 import accountSetting from 'src/api/accountSetting';
 import global from 'src/api/global';
 import { getPortalIdentityRedirect } from 'src/common/portalIdentityRedirect';
+import AntdConfigProvider from 'src/common/providers/theme/AntdConfigProvider';
 import shouldForwardProp from 'src/common/shouldForwardProp';
 import { installPlatformTheme, installStaticHolderTheme, syncThemeFromLocation } from 'src/common/theme';
 import { prefetchMyPermissions } from 'src/components/checkPermission';
@@ -448,7 +449,9 @@ const wrapComponent = function <Props extends object>(
           ) : loading || window.isWaiting ? (
             <LoadDiv size="big" className="pre" />
           ) : (
-            <Comp {...this.props} />
+            <AntdConfigProvider>
+              <Comp {...this.props} />
+            </AntdConfigProvider>
           )}
         </StyleSheetManager>
       );

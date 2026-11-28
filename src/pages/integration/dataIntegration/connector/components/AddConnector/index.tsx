@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Button, Dialog, Icon, LoadDiv } from 'ming-ui';
-import dataSourceApi from '../../../../api/datasource';
 import syncTaskApi from '../../../../api/syncTask';
 import taskFlowApi from '../../../../api/taskFlow';
 import { upgradeVersionDialog } from 'src/components/upgradeVersion';
@@ -12,6 +11,8 @@ import { pathCompletion } from 'src/utils/common';
 import ConfigForm from '../../../components/configForm';
 import ConfigGuide from '../../../components/configGuide';
 import { CREATE_CONNECTOR_STEP_LIST, CREATE_TYPE, DATABASE_TYPE, ROLE_TYPE } from '../../../constant';
+import dataSourceApi from '../../../services/datasource';
+import { getSensitiveRequestErrorMessages } from '../../../services/sensitiveRequest';
 import { getExtraParams } from '../../../utils';
 import CreateSyncTask from '../CreateSyncTask';
 import '../../style.less';
@@ -146,6 +147,8 @@ export default function AddConnector(props) {
   const [connectorConfigData, setConnectorConfigData] = useSetState(props.connectorConfigData);
   const [currentStep, setCurrentStep] = useState(0);
   const [nextOrSaveDisabled, setNextOrSaveDisabled] = useState(true);
+  const [savingSource, setSavingSource] = useState(false);
+  const sourceRequest = useRef<AbortController | null>(null);
   const [submitData, setSubmitData] = useState([]);
   const [resDialog, setResDialog] = useState({ visible: false });
   const isSourceAppType = connectorConfigData.source.type === DATABASE_TYPE.APPLICATION_WORKSHEET;
@@ -153,7 +156,13 @@ export default function AddConnector(props) {
 
   const getRoleType = () => (currentStep === 0 ? ROLE_TYPE.SOURCE : ROLE_TYPE.DEST).toLowerCase();
 
-  const onClickNext = () => {
+  useEffect(() => () => {
+    sourceRequest.current?.abort();
+    sourceRequest.current = null;
+  }, []);
+
+  const onClickNext = async () => {
+    if (sourceRequest.current) return;
     const currentRoleType = getRoleType();
     const currentData = connectorConfigData[currentRoleType];
     const { formData } = currentData;
@@ -162,12 +171,6 @@ export default function AddConnector(props) {
       alert(_l('数据源名称不能为空'), 2);
       return;
     }
-
-    if ((currentStep === 0 && !_.includes([24, 36], connectorConfigData.dest.id.length)) || currentStep !== 0) {
-      setNextOrSaveDisabled(true);
-    }
-
-    setCurrentStep(currentStep + 1);
 
     if (
       currentData.createType !== CREATE_TYPE.SELECT_EXIST &&
@@ -186,16 +189,38 @@ export default function AddConnector(props) {
         fromType: currentData.fromType,
         roleType: currentStep === 0 ? ROLE_TYPE.SOURCE : ROLE_TYPE.DEST,
         extraParams: getExtraParams(currentData.type, formData),
+        enableSsh: formData.enableSsh,
+        sshConfigId: formData.sshConfigId,
       };
 
-      dataSourceApi.addDatasource(addParams).then(res => {
-        if (res) {
-          setConnectorConfigData({
-            [currentRoleType]: Object.assign({}, currentData, { id: res }),
-          });
+      const controller = new AbortController();
+      sourceRequest.current = controller;
+      setSavingSource(true);
+      try {
+        const id = await dataSourceApi.addDatasource(addParams, { abortController: controller });
+        if (controller.signal.aborted) return;
+        if (typeof id !== 'string' || !id) {
+          alert(_l('数据源创建失败'), 2);
+          return;
         }
-      });
+        setConnectorConfigData({ [currentRoleType]: { ...currentData, id } });
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          const [message] = getSensitiveRequestErrorMessages(error, _l('数据源创建失败'));
+          if (message) alert(message, 2);
+        }
+        return;
+      } finally {
+        if (sourceRequest.current === controller) {
+          sourceRequest.current = null;
+          setSavingSource(false);
+        }
+      }
     }
+    if ((currentStep === 0 && !_.includes([24, 36], connectorConfigData.dest.id.length)) || currentStep !== 0) {
+      setNextOrSaveDisabled(true);
+    }
+    setCurrentStep(currentStep + 1);
   };
 
   const validateSubmitData = () => {
@@ -508,6 +533,7 @@ export default function AddConnector(props) {
             <Button
               type="primary"
               className="commonButton lastStepButton"
+              disabled={savingSource}
               onClick={() => {
                 setCurrentStep(currentStep - 1);
                 setNextOrSaveDisabled(false);
@@ -519,8 +545,8 @@ export default function AddConnector(props) {
 
           <Button
             type="primary"
-            className={cx('commonButton', { disabled: nextOrSaveDisabled })}
-            disabled={nextOrSaveDisabled}
+            className={cx('commonButton', { disabled: nextOrSaveDisabled || savingSource })}
+            disabled={nextOrSaveDisabled || savingSource}
             onClick={currentStep !== 2 ? onClickNext : onCreateTask}
           >
             {currentStep === 2

@@ -1,6 +1,7 @@
-import { Fragment, useMemo, type ReactNode } from 'react';
-import { wrapStaticMethod } from './staticActions';
+import { Fragment, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Modal as AntdModal, type ModalProps as AntdModalProps } from 'antd';
+import { registerModalEscClose } from './escClose';
+import { wrapStaticMethod } from './staticActions';
 
 export interface ModalProps extends AntdModalProps {
   okDisabled?: boolean | undefined;
@@ -22,12 +23,51 @@ function Modal({
   okButtonProps,
   styles,
   width,
+  keyboard,
   ...props
 }: ModalProps) {
   const hasConfirm = showConfirm ?? Boolean(props.onOk || props.okText || props.cancelText);
   const mergedFooter = footer === undefined && !hasConfirm ? null : footer;
   const disabled = okDisabled ?? okButtonProps?.disabled;
   const leftElement = typeof footerLeftElement === 'function' ? footerLeftElement() : footerLeftElement;
+
+  const escCloseConfigRef = useRef<{
+    className?: string | undefined;
+    onCancel?: ModalProps['onCancel'];
+    confirmLoading?: boolean | undefined;
+    closable?: ModalProps['closable'];
+  }>({
+    className: props.className,
+    onCancel: props.onCancel,
+    confirmLoading: props.confirmLoading,
+    closable: props.closable,
+  });
+
+  useEffect(() => {
+    escCloseConfigRef.current = {
+      className: props.className,
+      onCancel: props.onCancel,
+      confirmLoading: props.confirmLoading,
+      closable: props.closable,
+    };
+  }, [props.className, props.onCancel, props.confirmLoading, props.closable]);
+
+  const escEnabled = Boolean(props.open) && keyboard !== false && props.closable !== false;
+
+  useEffect(() => {
+    return registerModalEscClose({
+      open: escEnabled,
+      className: escCloseConfigRef.current.className,
+      fn: event => {
+        const { onCancel, confirmLoading, closable } = escCloseConfigRef.current;
+        if (confirmLoading || closable === false) return;
+        if (typeof onCancel === 'function') {
+          onCancel(event as unknown as Parameters<NonNullable<ModalProps['onCancel']>>[0]);
+        }
+      },
+    });
+  }, [escEnabled]);
+
   return (
     <AntdModal
       centered
@@ -68,7 +108,8 @@ const guardedHookApis = new WeakMap<NativeHookAPI, GuardedHookAPI>();
 function useModal() {
   const [api, holder] = AntdModal.useModal();
   const guarded = useMemo<GuardedHookAPI>(() => {
-    const existing = guardedHookApis.get(api); if (existing) return existing;
+    const existing = guardedHookApis.get(api);
+    if (existing) return existing;
     const result = Object.assign(api, {
       confirm: wrapStaticMethod(api.confirm),
       info: wrapStaticMethod(api.info),

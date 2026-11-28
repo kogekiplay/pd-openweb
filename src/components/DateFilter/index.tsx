@@ -1,38 +1,34 @@
-import { Fragment, useEffect, useState } from 'react';
+import { forwardRef, useState } from 'react';
 import en_US from 'antd/es/date-picker/locale/en_US';
 import ja_JP from 'antd/es/date-picker/locale/ja_JP';
 import zh_CN from 'antd/es/date-picker/locale/zh_CN';
 import zh_TW from 'antd/es/date-picker/locale/zh_TW';
-import Trigger from '@rc-component/trigger';
-import cx from 'classnames';
-import _ from 'lodash';
+import { Dropdown } from 'antd';
 import moment from 'moment';
-import styled from 'styled-components';
 import { DatePicker } from 'src/ming-ui/components/mdAntPickers';
 
 const lang = getCookie('i18n_langtag') || window.getDefaultLangKey();
 const datePickerLocale = { en: en_US, ja: ja_JP, 'zh-Hans': zh_CN, 'zh-Hant': zh_TW }[lang] || en_US;
 
 const { RangePicker } = DatePicker;
+const DROPDOWN_MENU_STYLE = { width: 180 };
+const RANGE_PICKER_STYLES = {
+  root: {
+    pointerEvents: 'none' as const,
+    opacity: 0,
+    position: 'absolute' as const,
+    bottom: 0,
+    insetInlineStart: 0,
+  },
+};
 
-const Menu = styled.div`
-  width: 180px;
-  padding: 10px 0;
-  border-radius: var(--radius-sm);
+export interface DateMenuItem {
+  id: number | 'custom' | 'clear';
+  name: string;
+  getDate?: (() => [moment.Moment, moment.Moment]) | undefined;
+}
 
-  .item {
-    padding: 5px 10px;
-  }
-  .clearDate {
-    color: var(--color-error-text);
-  }
-  .active:not(.clearDate),
-  .item:not(.clearDate):hover {
-    background-color: var(--color-background-hover);
-  }
-`;
-
-const dateMenu = [
+export const dateMenu: DateMenuItem[] = [
   {
     id: 1,
     name: _l('今天'),
@@ -63,93 +59,118 @@ const dateMenu = [
   },
 ];
 
-let lastSelectId: string | number | null = null;
+const updateFeedDateCache = (selectId: DateMenuItem['id'], customDate?: moment.Moment[]) => {
+  window.feedSelectDate = selectId;
+  if (customDate !== undefined) {
+    window.feedCustomDate = customDate;
+  }
+};
 
-const DateFilter = props => {
-  const { noClear, onChange, popupContainer } = props;
-  const [visible, setVisible] = useState(false);
-  const [selectId, setSelectId] = useState(window.feedSelectDate || null);
-  const [customDate, setCustomDate] = useState(window.feedCustomDate || []);
+const DateFilter = forwardRef<any, any>((props, ref) => {
+  const { children, noClear, onChange = () => {}, popupContainer, ...triggerProps } = props;
+  const [open, setOpen] = useState(false);
+  const [panelVisible, setPanelVisible] = useState(false);
+  const [selectId, setSelectId] = useState<string | number | null>(window.feedSelectDate ?? null);
+  const [customDate, setCustomDate] = useState<[moment.Moment, moment.Moment] | null>(
+    Array.isArray(window.feedCustomDate) && window.feedCustomDate.length === 2
+      ? (window.feedCustomDate as [moment.Moment, moment.Moment])
+      : null,
+  );
 
-  useEffect(() => {
-    // 用谓词而不是 { id } 简写：selectId 可能是数字或字符串（'custom' / 'clear'），简写会让 lodash 的重载推乱
-    const { getDate } = _.find(dateMenu, item => item.id === selectId) || {};
-
-    if (selectId !== 'custom') {
-      setVisible(false);
+  const updateOpen = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (!nextOpen) {
+      setPanelVisible(false);
     }
+  };
 
-    if (lastSelectId === selectId) {
-      return;
-    }
+  const handlePresetChange = (item: DateMenuItem) => {
+    const date = item.getDate ? item.getDate() : ([null, null] as [null, null]);
 
-    if (selectId === 'clear') {
-      onChange(null, null);
-    }
+    updateFeedDateCache(item.id);
+    setSelectId(item.id);
+    onChange(...date);
+    updateOpen(false);
+  };
 
-    if (getDate) {
-      const result = getDate();
-      onChange(...result);
-    }
+  const handleCustomChange = (date: [moment.Moment | null, moment.Moment | null] | null) => {
+    if (!date || date.length !== 2 || date.some(value => !value)) return;
+    const validDate = date as [moment.Moment, moment.Moment];
 
-    lastSelectId = selectId;
-  }, [selectId]);
+    updateFeedDateCache('custom', validDate);
+    setSelectId('custom');
+    setCustomDate(validDate);
+    onChange(...validDate);
+    updateOpen(false);
+  };
 
-  const menu = (
-    <Menu className="card dateFilterMenuWrap">
-      {dateMenu
-        .filter(data => (noClear ? data.id !== 'clear' : true))
-        .map(item => (
-          <Fragment key={item.id}>
-            <div
-              className={cx('item pointer', { active: selectId == item.id, clearDate: item.id === 'clear' })}
-              onClick={() => {
-                setSelectId(item.id);
-                window.feedSelectDate = item.id;
-              }}
-            >
-              {item.name}
-            </div>
-            {selectId === 'custom' && item.id === 'custom' && (
+  const menuItems = dateMenu
+    .filter(item => !noClear || item.id !== 'clear')
+    .map(item => {
+      if (item.id !== 'custom') {
+        return {
+          key: String(item.id),
+          label: item.name,
+          danger: item.id === 'clear',
+          onClick: () => handlePresetChange(item),
+        };
+      }
+
+      return {
+        key: item.id,
+        label: (
+          <div
+            onClick={event => {
+              event.stopPropagation();
+              updateFeedDateCache(item.id);
+              setSelectId(item.id);
+              setPanelVisible(true);
+            }}
+          >
+            <span>{item.name}</span>
+            <div onClick={event => event.stopPropagation()}>
               <RangePicker
-                autoFocus={true}
+                open={panelVisible}
                 allowClear={false}
-                suffixIcon={null}
-                bordered={false}
                 locale={datePickerLocale}
                 format="YYYY/MM/DD"
+                placement="bottomRight"
+                styles={RANGE_PICKER_STYLES}
                 value={customDate}
-                onChange={date => {
-                  window.feedCustomDate = date;
-                  onChange(...date);
-                  setCustomDate(date);
-                  setVisible(false);
+                onOpenChange={nextOpen => {
+                  if (!nextOpen) {
+                    setPanelVisible(false);
+                  }
                 }}
+                onChange={handleCustomChange}
               />
-            )}
-          </Fragment>
-        ))}
-    </Menu>
-  );
+            </div>
+          </div>
+        ),
+      };
+    });
 
   return (
-    <Trigger
-      popup={menu}
-      popupVisible={visible}
-      onPopupVisibleChange={visible => {
-        setVisible(visible);
+    <Dropdown
+      {...triggerProps}
+      ref={ref}
+      open={open}
+      onOpenChange={updateOpen}
+      placement="bottomRight"
+      trigger={['click']}
+      getPopupContainer={popupContainer ? () => popupContainer : triggerProps.getPopupContainer}
+      menu={{
+        items: menuItems,
+        selectable: true,
+        selectedKeys: selectId === null || selectId === 'clear' ? [] : [String(selectId)],
+        style: DROPDOWN_MENU_STYLE,
       }}
-      action={['click']}
-      popupAlign={{
-        points: ['tr', 'br'],
-        offset: [0, 5],
-        overflow: { adjustX: true, adjustY: true },
-      }}
-      getPopupContainer={() => popupContainer || document.body}
     >
-      {props.children}
-    </Trigger>
+      {children}
+    </Dropdown>
   );
-};
+});
+
+DateFilter.displayName = 'DateFilter';
 
 export default DateFilter;

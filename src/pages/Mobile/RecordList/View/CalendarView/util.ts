@@ -1,6 +1,41 @@
 import moment from 'moment';
 import type { FormControl } from 'src/utils/controlTypes';
 
+export type CalendarDimension = 'month' | 'week';
+
+export const getCalendarDimensionCacheKey = (worksheetId: string | undefined, viewId: string | undefined): string =>
+  `mobileCalendarDimension:${worksheetId || ''}:${viewId || ''}`;
+
+export const getCachedCalendarDimension = (
+  cacheKey: string,
+  storage?: Pick<Storage, 'getItem'> | null,
+): CalendarDimension => {
+  try {
+    const store = storage ?? (typeof localStorage !== 'undefined' ? localStorage : null);
+    return store?.getItem(cacheKey) === 'week' ? 'week' : 'month';
+  } catch {
+    return 'month';
+  }
+};
+
+export const saveCachedCalendarDimension = (
+  cacheKey: string,
+  dimension: CalendarDimension,
+  storage?: Pick<Storage, 'setItem'> | null,
+): void => {
+  try {
+    if (storage) {
+      storage.setItem(cacheKey, dimension);
+    } else if (typeof safeLocalStorageSetItem === 'function') {
+      safeLocalStorageSetItem(cacheKey, dimension);
+    } else if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(cacheKey, dimension);
+    }
+  } catch {
+    // Ignore storage write errors
+  }
+};
+
 export const WEEK_DAYS = [_l('日%25011'), _l('一'), _l('二'), _l('三'), _l('四'), _l('五'), _l('六')];
 export const WEEKS = [_l('星期日'), _l('星期一'), _l('星期二'), _l('星期三'), _l('星期四'), _l('星期五'), _l('星期六')];
 

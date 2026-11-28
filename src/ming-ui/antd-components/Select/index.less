@@ -1,0 +1,17 @@
+.ant-select {
+  .ant-select-copyable-single-label {
+    position: relative;
+    z-index: 1;
+    cursor: pointer;
+  }
+
+  .ant-select-copyable-single-content.ant-select-content-has-search-value > :not(.ant-select-copyable-single-input) {
+    pointer-events: none;
+  }
+
+  &.ant-select-multiple.ant-select-hide-remove-icon-on-blur:not(.ant-select-focused) {
+    .ant-select-selection-item-remove {
+      display: none;
+    }
+  }
+}

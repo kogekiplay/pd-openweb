@@ -31,7 +31,7 @@ import { FileStatus, UPLOAD_ERROR, UploadError, UploaderState } from './uploader
 import type { UploadErrorValue } from './uploader/constants';
 import { createFileSelect } from './uploader/fileSelect';
 import { uploadToQiniu } from './uploader/qiniuV1';
-import type { QiniuUploadTask } from './uploader/qiniuV1';
+import type { QiniuUploadResume, QiniuUploadTask } from './uploader/qiniuV1';
 import type {
   UploadedFileResponse,
   Uploader,
@@ -123,6 +123,7 @@ export default function createUploader(inputOption: UploaderOption): Uploader {
       multipart_params: { token: '' },
       dragdrop: true,
       chunk_size: '4mb',
+      max_retries: 3,
       max_file_size: md.global.SysSettings.fileUploadLimitSize + 'mb',
       bucket: 0,
       type: 0,
@@ -165,7 +166,9 @@ export default function createUploader(inputOption: UploaderOption): Uploader {
   const files: UploaderFile[] = [];
   /** 正在飞的上传任务，用于 stop / removeFile 时中断 */
   const tasks = new Map<string, QiniuUploadTask>();
+  const resumeStates = new WeakMap<UploaderFile, QiniuUploadResume>();
   const pendingStartIds = new Set<string>();
+  let stopGeneration = 0;
   let destroyed = false;
 
   function trigger<E extends UploaderEvent>(event: E, ...args: UploaderEventArgs[E]) {
@@ -201,8 +204,12 @@ export default function createUploader(inputOption: UploaderOption): Uploader {
       startQueue(fileIds);
     },
     stop() {
+      stopGeneration += 1;
       pendingStartIds.clear();
       uploader.state = UploaderState.STOPPED;
+      for (const file of files) {
+        if (file.status === FileStatus.UPLOADING) file.status = FileStatus.QUEUED;
+      }
       for (const task of tasks.values()) task.abort();
       tasks.clear();
       uploadErrors.handleStateChanged();
@@ -439,15 +446,9 @@ export default function createUploader(inputOption: UploaderOption): Uploader {
 
     const validFiles: UploaderFile[] = [];
     const invalidFiles: UploaderFile[] = [];
-    const tokenFiles: Array<{ bucket: number; ext: string }> = [];
-
     forEach(wrapped, file => {
       if (validateFile(file)) validFiles.push(file);
       else invalidFiles.push(file);
-
-      const fileExt = `.${RegExpValidator.getExtOfFileName(file.name)}`;
-      const isPic = RegExpValidator.fileIsPicture(fileExt);
-      tokenFiles.push({ bucket: option.bucket || (isPic ? 4 : 3), ext: fileExt });
     });
 
     if (validFiles.length > (option.max_file_count as number)) {
@@ -478,67 +479,85 @@ export default function createUploader(inputOption: UploaderOption): Uploader {
 
     files.push(...accepted);
 
-    const start = () => {
-      const beforeCheck = option.before_upload_check ? option.before_upload_check(uploader, accepted) : undefined;
-
-      (option.getToken || getToken)(tokenFiles, option.type, option.getTokenParam)
-        .then(res => {
-          const exceedFiles: UploaderFile[] = [];
-
-          accepted.forEach((item, i) => {
-            const info = Array.isArray(res) ? res[i] : undefined;
-            if (!info || !Array.isArray(res)) {
-              uploader.removeFile(item);
-              return;
-            }
-            // 服务端也会给一个大小上限（单位 MB），超了就移出队列
-            if (info.size && item.size > info.size * 1024 * 1024) {
-              exceedFiles.push(item);
-              uploader.removeFile(item);
-              return;
-            }
-            const token = requireFileToken(res, i);
-            item.token = token.uptoken;
-            item.key = token.key;
-            item.serverName = token.serverName;
-            item.fileName = token.fileName;
-            item.url = token.url;
-          });
-
-          if (exceedFiles.length) {
-            if (initFunc.FilesAdded) initFunc.FilesAdded(uploader, []);
-            option.remove_files_callback && option.remove_files_callback(uploader, exceedFiles);
-            alert(
-              _l(
-                '%0个文件无法上传：单个文件大小超过%1MB',
-                exceedFiles.length,
-                Array.isArray(res) ? (res[0]?.size ?? 'undefined') : 'undefined',
-              ),
-              2,
-            );
+    const generation = stopGeneration;
+    const isQueued = (file: UploaderFile) => !destroyed && file.status === FileStatus.QUEUED && files.includes(file);
+    let started = false;
+    const start = async () => {
+      if (started || destroyed) return;
+      started = true;
+      const initial = accepted.filter(isQueued);
+      if (!initial.length) return;
+      if (option.before_upload_check) {
+        try {
+          if ((await option.before_upload_check(uploader, initial)) === false) {
+            throw new Error(_l('上传前检查失败'));
           }
-
-          if (option.auto_start) {
-            Promise.resolve(beforeCheck === false ? Promise.reject(false) : beforeCheck)
-              .then(() => startQueue())
-              .catch(failResult => {
-                forEach(accepted, file => triggerUploadError(file, failResult || _l('上传前检查失败')));
-              });
-          } else {
-            // auto_start: false —— 由调用方自己挑时机 start()。那个时机可能【早于】
-            // 这里，所以凭证刚到位就得把已经在等的文件接上，否则它们会永远停在队列里。
-            resumePendingStart();
-          }
-        })
-        .catch((error: unknown) => {
+        } catch (error) {
           const message =
-            error instanceof Error
-              ? error.message
-              : typeof error === 'string'
-                ? error
-                : _l('获取上传凭证失败，请稍后重试。');
-          forEach(accepted, file => triggerUploadError(file, message, UploadError.SECURITY_ERROR));
+            error instanceof Error ? error.message : typeof error === 'string' ? error : _l('上传前检查失败');
+          forEach(initial.filter(isQueued), file => triggerUploadError(file, message));
+          return;
+        }
+      }
+      const requested = accepted.filter(isQueued);
+      if (!requested.length) return;
+      const tokenFiles = requested.map(file => {
+        const ext = `.${RegExpValidator.getExtOfFileName(file.name)}`;
+        return { bucket: option.bucket || (RegExpValidator.fileIsPicture(ext) ? 4 : 3), ext };
+      });
+
+      try {
+        const res = await (option.getToken || getToken)(tokenFiles, option.type, option.getTokenParam);
+        const tokens = Array.isArray(res) ? res : [];
+        const exceedFiles: UploaderFile[] = [];
+
+        requested.forEach((item, i) => {
+          if (!isQueued(item)) return;
+          const info = tokens[i];
+          if (!info) {
+            uploader.removeFile(item);
+            return;
+          }
+          // 服务端也会给一个大小上限（单位 MB），超了就移出队列
+          if (info.size && item.size > info.size * 1024 * 1024) {
+            exceedFiles.push(item);
+            uploader.removeFile(item);
+            return;
+          }
+          const token = requireFileToken(tokens, i);
+          item.token = token.uptoken;
+          item.key = token.key;
+          item.serverName = token.serverName;
+          item.fileName = token.fileName;
+          item.url = token.url;
         });
+
+        if (exceedFiles.length) {
+          if (initFunc.FilesAdded) initFunc.FilesAdded(uploader, []);
+          option.remove_files_callback && option.remove_files_callback(uploader, exceedFiles);
+          alert(
+            _l('%0个文件无法上传：单个文件大小超过%1MB', exceedFiles.length, tokens[0]?.size ?? 'undefined'),
+            2,
+          );
+        }
+      } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : typeof error === 'string'
+              ? error
+              : _l('获取上传凭证失败，请稍后重试。');
+        forEach(requested.filter(isQueued), file => triggerUploadError(file, message, UploadError.SECURITY_ERROR));
+        return;
+      }
+
+      const queued = requested.filter(isQueued);
+      if (option.auto_start && generation === stopGeneration && queued.length) {
+        startQueue(queued.map(file => file.id));
+      } else {
+        // start() 可能早于凭证返回。只续接已确认的文件。
+        resumePendingStart();
+      }
     };
 
     trigger('FilesAdded', uploader, accepted);
@@ -548,10 +567,10 @@ export default function createUploader(inputOption: UploaderOption): Uploader {
       if (option.source === 'h5') initFunc.FilesAdded(uploader, accepted, start);
       else {
         initFunc.FilesAdded(uploader, accepted);
-        start();
+        void start();
       }
     } else {
-      start();
+      void start();
     }
   }
 
@@ -596,6 +615,7 @@ export default function createUploader(inputOption: UploaderOption): Uploader {
   }
 
   function uploadOne(file: UploaderFile) {
+    const generation = stopGeneration;
     file.status = FileStatus.UPLOADING;
 
     // 选中之后文件被移动/删除：记录里有 size 而原生 size 为 0
@@ -618,6 +638,7 @@ export default function createUploader(inputOption: UploaderOption): Uploader {
 
     trigger('BeforeUpload', uploader, file);
     if (initFunc.BeforeUpload) initFunc.BeforeUpload(uploader, file);
+    if (generation !== stopGeneration || file.status !== FileStatus.UPLOADING || !files.includes(file)) return;
 
     const params = option.multipart_params || {};
     const token = params.token || file.token;
@@ -631,6 +652,8 @@ export default function createUploader(inputOption: UploaderOption): Uploader {
       return;
     }
 
+    const resume = resumeStates.get(file) || {};
+    resumeStates.set(file, resume);
     const task = uploadToQiniu(
       {
         file: file.getNative(),
@@ -640,6 +663,8 @@ export default function createUploader(inputOption: UploaderOption): Uploader {
         // 解析主机正是 qiniu-js 走不通的原因，见 uploader/qiniuV1.ts 的文件头。
         url: option.url as string,
         chunkSize: option.chunk_size as number,
+        maxRetries: option.max_retries,
+        resume,
         customVars,
         fname: file.name,
       },

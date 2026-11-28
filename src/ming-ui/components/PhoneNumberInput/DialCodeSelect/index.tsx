@@ -200,10 +200,23 @@ export class DialCodeSelectInstance {
 
   _ensurePanel = () => {
     if (this.container) return;
+    const hostDialog = this.element?.closest?.('[role="dialog"][aria-modal="true"]') as HTMLElement | null;
+    const hostParent = hostDialog || document.body;
+    let computedZIndex = 1050;
+    if (hostDialog && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+      let cursor: HTMLElement | null = hostDialog;
+      while (cursor && cursor !== document.body) {
+        const z = Number.parseInt(window.getComputedStyle(cursor).zIndex || '', 10);
+        if (Number.isFinite(z)) {
+          computedZIndex = Math.max(computedZIndex, z + 1);
+        }
+        cursor = cursor.parentElement;
+      }
+    }
     this.container = document.createElement('div');
     this.container.style.position = 'fixed';
-    this.container.style.zIndex = '1050';
-    document.body.appendChild(this.container);
+    this.container.style.zIndex = String(computedZIndex);
+    hostParent.appendChild(this.container);
     this.root = createRoot(this.container);
   };
 

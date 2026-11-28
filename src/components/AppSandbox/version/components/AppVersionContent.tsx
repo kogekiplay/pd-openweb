@@ -15,12 +15,12 @@ const AppVersionContentWrap = styled.div`
 `;
 
 const SectionCollapse = styled(Collapse)`
-  &.hap-collapse {
+  &.ant-collapse {
     background-color: var(--color-background-primary) !important;
   }
 
-  > .hap-collapse-item {
-    > .hap-collapse-header {
+  > .ant-collapse-item {
+    > .ant-collapse-header {
       align-items: center;
       color: var(--color-text-primary) !important;
       font-size: 15px !important;

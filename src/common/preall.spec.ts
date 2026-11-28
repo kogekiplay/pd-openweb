@@ -68,6 +68,7 @@ async function run() {
       },
     },
     'src/common/portalIdentityRedirect': identityModule,
+    'src/common/providers/theme/AntdConfigProvider': ({ children }: { children?: unknown }) => children,
     'src/common/shouldForwardProp': () => true,
     'src/common/theme': { installPlatformTheme: noop, installStaticHolderTheme: noop, syncThemeFromLocation: noop },
     'src/components/checkPermission': { prefetchMyPermissions: () => Promise.resolve([]) },

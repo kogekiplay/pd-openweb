@@ -11,7 +11,7 @@ const LANG_MAPS: Record<string, string> = {
   en: 'en',
 };
 
-let tencentCaptchaLoaderPromise;
+let tencentCaptchaLoaderPromise: Promise<any> | undefined;
 
 function loadTencentCaptcha() {
   if (window.TencentCaptcha) return Promise.resolve(window.TencentCaptcha);
@@ -44,7 +44,7 @@ export interface CaptchaResult {
 
 export default function captcha(
   callback: (res: CaptchaResult) => void = () => {},
-  // 图片验证码弹窗关闭时由 Dialog.confirm 调用，带着「是不是点确定关掉的」；腾讯验证码加载失败时不带参数
+  // 仅在用户真实取消或腾讯验证码加载失败时通知；成功提交绝不触发 onCancel
   onCancel: (isOkBtn?: boolean) => void = () => {},
 ) {
   const randstr = generateRandomPassword(16);
@@ -58,6 +58,12 @@ export default function captcha(
   if (md.global.getCaptchaType() === 1) {
     const inputRef = createRef<HTMLInputElement>();
     let submitted = false;
+    let cancelled = false;
+    const handleCancel = () => {
+      if (submitted || cancelled) return;
+      cancelled = true;
+      onCancel();
+    };
     const handleSubmit = () =>
       new Promise<void>((resolve, reject) => {
         if (submitted) {
@@ -118,7 +124,7 @@ export default function captcha(
         </Fragment>
       ),
       onOk: handleSubmit,
-      onCancel,
+      onCancel: handleCancel,
     });
     return;
   }

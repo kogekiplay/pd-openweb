@@ -2,6 +2,7 @@
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import previewAttachments, { transformQiniuUrl } from 'src/components/previewAttachments/previewAttachments';
+import { getVotePreviewArgs } from './utils';
 import VoteOptionMemberList from './voteOptionMemberList';
 
 /**
@@ -37,7 +38,12 @@ class VoteResult extends React.Component<any, any> {
           <li key={o.optionIndex}>
             <div>{o.name}</div>
             {o.file && o.file !== 'undefined' ? (
-              <div onClick={() => previewAttachments(transformQiniuUrl(o.file))}>
+              <div
+                onClick={() => {
+                  const { file, ext } = getVotePreviewArgs(o.file);
+                  previewAttachments(transformQiniuUrl(file, ext ? { ext } : {}));
+                }}
+              >
                 <img width={130} height={90} src={o.thumbnailFile} />
               </div>
             ) : undefined}

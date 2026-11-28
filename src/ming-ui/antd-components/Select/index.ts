@@ -1,1 +1,20 @@
-export { Select as default } from 'antd';
+export {
+  default,
+  getSelectProps,
+  mergePopupStyles,
+  mergeSelectClassNames,
+  getCopyableSingleLabelRender,
+  getCopyableMultipleTagRender,
+  stopCopyableItemMouseDownPropagation,
+  stopCopyableSingleLabelMouseDownPropagation,
+  stopCopyableSingleLabelClickPropagation,
+  replayCopyableSingleLabelMouseDown,
+  stopCopyableMultipleTagClickPropagation,
+  replayCopyableMultipleTagMouseDown,
+  COPYABLE_ITEM_CONTENT_CLASS_NAME,
+  COPYABLE_ITEM_ACTION_CLASS_NAME,
+  COPYABLE_SINGLE_CONTENT_CLASS_NAME,
+  COPYABLE_SINGLE_INPUT_CLASS_NAME,
+  COPYABLE_SINGLE_LABEL_CLASS_NAME,
+  type SelectProps,
+} from './Select';

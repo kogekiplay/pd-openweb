@@ -188,6 +188,8 @@ export interface UploaderOption {
   url?: string | undefined;
   /** 分片大小，形如 '4mb' 或字节数；0 表示不分片 */
   chunk_size?: string | number | undefined;
+  /** 可安全重试的分片请求最多重试几次 */
+  max_retries?: number | undefined;
   /** 单文件大小上限，形如 '100mb' */
   max_file_size?: string | number | undefined;
   /** 七牛 bucket 分类，传给取凭证接口 */

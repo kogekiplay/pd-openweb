@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Input } from 'antd';
+import { Input, Popover } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import { dealMaskValue } from 'src/pages/widgetConfig/widgetSetting/components/WidgetSecurity/util';
-import DialCodeSelectInstance from './DialCodeSelect';
-import { formatPhoneDisplay, parseFullNumberInput, parsePhoneValue } from './DialCodeSelect/utils';
+import DialCodePanel from './DialCodeSelect/DialCodePanel';
+import { buildCountryOptions, formatPhoneDisplay, parseFullNumberInput, parsePhoneValue } from './DialCodeSelect/utils';
 
 const Wrap = styled.div`
   position: relative;
@@ -74,6 +74,12 @@ const Wrap = styled.div`
 `;
 
 const DEFAULT_CONTROL = {};
+const DIAL_CODE_POPOVER_STYLES = {
+  container: {
+    padding: 0,
+    overflow: 'hidden',
+  },
+};
 
 export default function PhoneNumberInput({
   control = DEFAULT_CONTROL,
@@ -87,25 +93,28 @@ export default function PhoneNumberInput({
   className,
   inputClassName = undefined,
   isCell = false,
+  getPopupContainer = undefined,
 }) {
   const [code, setCode] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [numberValue, setNumberValue] = useState('');
+  const [dialCodeOpen, setDialCodeOpen] = useState(false);
   const inputRef = useRef(null);
-  const dialCodeRef = useRef<DialCodeSelectInstance | null>(null);
-  const countryTriggerRef = useRef<HTMLDivElement | null>(null);
-  const handleCodeClickRef = useRef(() => {});
+  const codeRef = useRef('');
   const isSelectingCountryRef = useRef(false);
   const selectingTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const { value = '', hint, enumDefault, disabled, advancedSetting = {} } = control;
 
-  const preferredCountries = safeParse(advancedSetting.commcountries || '[]', 'array');
-  const onlyCountries = safeParse(advancedSetting.allowcountries || '[]', 'array');
+  const preferredCountriesSetting = advancedSetting.commcountries || '[]';
+  const onlyCountriesSetting = advancedSetting.allowcountries || '[]';
+  const preferredCountries = useMemo(() => safeParse(preferredCountriesSetting, 'array'), [preferredCountriesSetting]);
+  const onlyCountries = useMemo(() => safeParse(onlyCountriesSetting, 'array'), [onlyCountriesSetting]);
   const locale = getCookie('i18n_langtag') || 'zh-CN';
   const hiddenCountry = useMemo(() => {
     return enumDefault === 1;
   }, [enumDefault]);
+  const editing = isEditing || isFocused;
 
   const defaultCountry = useMemo(() => {
     const initialCountry = _.get(md, 'global.Config.DefaultRegion') || 'cn';
@@ -115,9 +124,14 @@ export default function PhoneNumberInput({
     return defaultArea.toUpperCase();
   }, [advancedSetting.defaultarea]);
 
+  const countryOptions = useMemo(
+    () => buildCountryOptions({ preferredCountries, onlyCountries, locale }),
+    [preferredCountries, onlyCountries, locale],
+  );
+
   const showValue = useMemo(() => {
-    return isEditing ? numberValue : formatPhoneDisplay(value, numberValue);
-  }, [numberValue, isEditing, value]);
+    return editing ? numberValue : formatPhoneDisplay(value, numberValue);
+  }, [numberValue, editing, value]);
 
   const emitIfChanged = (nextValue: string) => {
     if (nextValue !== value) {
@@ -135,9 +149,20 @@ export default function PhoneNumberInput({
     return normalizedNumber ? `${nextCode}${normalizedNumber}` : '';
   };
 
+  const resetSelectingCountry = (delay: number) => {
+    if (selectingTimerRef.current) {
+      clearTimeout(selectingTimerRef.current);
+    }
+    selectingTimerRef.current = setTimeout(() => {
+      isSelectingCountryRef.current = false;
+    }, delay);
+  };
+
   const handleCodeClick = useCallback(
     nextCode => {
       isSelectingCountryRef.current = true;
+      setDialCodeOpen(false);
+      codeRef.current = nextCode;
       setCode(nextCode);
       setIsEditing(true);
 
@@ -145,14 +170,10 @@ export default function PhoneNumberInput({
         emitIfChanged(getNumberValue({ nextCode }));
       }
 
-      setTimeout(() => {
-        isSelectingCountryRef.current = false;
-      }, 0);
+      resetSelectingCountry(0);
     },
     [numberValue, emitIfChanged, getNumberValue],
   );
-
-  handleCodeClickRef.current = handleCodeClick;
 
   useEffect(() => {
     return () => {
@@ -163,40 +184,11 @@ export default function PhoneNumberInput({
   }, []);
 
   useEffect(() => {
-    if (hiddenCountry || !countryTriggerRef.current) return undefined;
-
-    const instance = new DialCodeSelectInstance({
-      dom: countryTriggerRef.current,
-      value,
-      defaultCountry,
-      preferredCountries,
-      onlyCountries,
-      locale,
-      onSelectCode: nextCode => handleCodeClickRef.current(nextCode),
-    });
-
-    dialCodeRef.current = instance;
-    setCode(prevCode => prevCode || instance.getSelectedCountryData(value).code || '');
-
-    return () => {
-      instance._destroy && instance._destroy();
-      if (dialCodeRef.current === instance) {
-        dialCodeRef.current = null;
-      }
-    };
-  }, [hiddenCountry, defaultCountry, preferredCountries, onlyCountries, locale]);
-
-  useEffect(() => {
-    if (!dialCodeRef.current) return;
-    dialCodeRef.current.value = value;
-    dialCodeRef.current.code = code;
-  }, [value, code]);
-
-  useEffect(() => {
     if (isSelectingCountryRef.current) return;
 
-    const parsed = parsePhoneValue({ value, defaultCountry, code });
+    const parsed = parsePhoneValue({ value, defaultCountry, code: codeRef.current });
 
+    codeRef.current = parsed.code;
     setCode(prevCode => (parsed.code !== prevCode ? parsed.code : prevCode));
     setNumberValue(prevNumberValue => {
       const nextNumberValue = parsed.numberValue || '';
@@ -211,44 +203,83 @@ export default function PhoneNumberInput({
   }, [isFocused]);
 
   useEffect(() => {
-    if (isEditing) {
+    if (editing && !dialCodeOpen) {
       setTimeout(() => {
         inputRef.current && inputRef.current.focus();
       }, 0);
     }
-  }, [isEditing]);
+  }, [editing, dialCodeOpen]);
+
+  const resolvePopupContainer = useCallback(
+    (triggerNode: HTMLElement) => {
+      if (getPopupContainer) return getPopupContainer(triggerNode);
+      const dialog = triggerNode?.closest?.('[role="dialog"][aria-modal="true"]') as HTMLElement | null;
+      return dialog || document.body;
+    },
+    [getPopupContainer],
+  );
 
   return (
-    <Wrap isEditing={isEditing} className={className} disabled={disabled}>
+    <Wrap isEditing={editing} className={className} disabled={disabled}>
       {!hiddenCountry && (
         <div className="dialCodeRoot">
-          <div
-            className="countryTrigger"
-            ref={countryTriggerRef}
-            role="button"
-            tabIndex={disabled ? -1 : 0}
-            onMouseDown={e => {
-              isSelectingCountryRef.current = true;
-
-              if (selectingTimerRef.current) {
-                clearTimeout(selectingTimerRef.current);
-              }
-
-              selectingTimerRef.current = setTimeout(() => {
-                isSelectingCountryRef.current = false;
-              }, 300);
-
-              if (isCell) {
-                e.preventDefault();
+          <Popover
+            content={
+              <DialCodePanel
+                countryOptions={countryOptions}
+                code={code}
+                preferredCountries={preferredCountries}
+                locale={locale}
+                onSelectCode={handleCodeClick}
+                onClose={() => setDialCodeOpen(false)}
+              />
+            }
+            open={!disabled && dialCodeOpen}
+            getPopupContainer={resolvePopupContainer}
+            placement="bottomLeft"
+            arrow={false}
+            styles={DIAL_CODE_POPOVER_STYLES}
+            trigger="click"
+            destroyOnHidden
+            onOpenChange={open => {
+              if (!disabled) {
+                setDialCodeOpen(open);
               }
             }}
           >
-            <span className="dialCode flex">{code}</span>
-            <Icon icon="arrow-down" className="arrowIcon" />
-          </div>
+            <div
+              className="countryTrigger"
+              role="button"
+              tabIndex={disabled ? -1 : 0}
+              aria-expanded={!disabled && dialCodeOpen}
+              aria-haspopup="dialog"
+              onKeyDown={e => {
+                if (e.key === 'Escape') {
+                  setDialCodeOpen(false);
+                  return;
+                }
+
+                if (!['Enter', ' '].includes(e.key) || disabled) return;
+
+                e.preventDefault();
+                setDialCodeOpen(prev => !prev);
+              }}
+              onMouseDown={e => {
+                isSelectingCountryRef.current = true;
+                resetSelectingCountry(300);
+
+                if (isCell) {
+                  e.preventDefault();
+                }
+              }}
+            >
+              <span className="dialCode flex">{code}</span>
+              <Icon icon="arrow-down" className="arrowIcon" />
+            </div>
+          </Popover>
         </div>
       )}
-      {showMask && !isEditing && numberValue ? (
+      {showMask && !editing && numberValue ? (
         <div
           className="maskPhoneContent overflowHidden PhoneNumberInput"
           onClick={e => {
@@ -264,7 +295,7 @@ export default function PhoneNumberInput({
       ) : (
         <Input
           disabled={disabled}
-          className={cx(inputClassName, { PhoneNumberInput: !isEditing })}
+          className={cx(inputClassName, { PhoneNumberInput: !editing })}
           value={showValue}
           placeholder={hint}
           ref={inputRef}
@@ -276,9 +307,7 @@ export default function PhoneNumberInput({
             const target = e.relatedTarget || document.activeElement;
             const isDialCodeInteraction =
               isCell &&
-              (isSelectingCountryRef.current ||
-                dialCodeRef.current?.isOpen ||
-                !!target?.closest?.('.mdPhoneDialCodePanel'));
+              (isSelectingCountryRef.current || dialCodeOpen || !!target?.closest?.('.mdPhoneDialCodePanel'));
 
             if (isDialCodeInteraction) {
               return;
@@ -304,6 +333,7 @@ export default function PhoneNumberInput({
               const nextNumber = parsed.numberValue || '';
 
               if (nextCode !== code) {
+                codeRef.current = nextCode;
                 setCode(nextCode);
               }
 
@@ -332,4 +362,5 @@ PhoneNumberInput.propTypes = {
   className: PropTypes.string,
   inputClassName: PropTypes.string,
   isCell: PropTypes.bool,
+  getPopupContainer: PropTypes.func,
 };

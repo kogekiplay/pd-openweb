@@ -45,6 +45,8 @@ type QiniuUploadParams = {
   /** 【原样使用】可能是同源相对路径，也可能是完整域名 */
   url: string;
   chunkSize?: number;
+  maxRetries?: number;
+  resume?: { checkpoint?: ResumeCache };
   customVars?: Record<string, string>;
   fname?: string;
 };
@@ -109,7 +111,7 @@ function sliceOf(body: SentBody): [number, number] {
 }
 
 /** 按 URL 决定回什么。返回 null 表示「这条 URL 没安排响应」，spec 会当失败处理。 */
-type Responder = (sent: Sent) => { status: number; text: string } | null;
+type Responder = (sent: Sent) => { status: number; text: string } | 'network error' | null;
 
 function makeEnv(responder: Responder) {
   const sent: Sent[] = [];
@@ -164,6 +166,10 @@ function makeEnv(responder: Responder) {
           throw new Error(`spec 没有为 ${rec.method} ${rec.url} 安排响应`);
         }
         this.done = true;
+        if (res === 'network error') {
+          this.onerror?.();
+          return;
+        }
         this.status = res.status;
         this.responseText = res.text;
         this.onload && this.onload();
@@ -539,6 +545,73 @@ test('base 带末尾斜杠时不会拼出 //mkblk', async () => {
       chunkSize: 4 * 1024 * 1024,
     });
     for (const s of env.sent) assert.ok(!s.url.includes('//'), `不该出现双斜杠：${s.url}`);
+  } finally {
+    env.restore();
+  }
+});
+
+test('分片网络错误最多重试三次，只有成功响应的 ctx 进入 mkfile', async () => {
+  const qiniu = loadQiniuV1();
+  let attempts = 0;
+  const env = makeEnv(sent => {
+    if (sent.url.includes('/mkfile/')) return { status: 200, text: JSON.stringify({ key: KEY }) };
+    if (attempts++ < 3) return 'network error';
+    return { status: 200, text: JSON.stringify({ ctx: `chunk-${attempts}` }) };
+  });
+  try {
+    const result = await run(qiniu, { file: fakeFile('retry.bin', 8), key: KEY, token: TOKEN, url: BASE, chunkSize: 4 });
+    assert.ok(result.ok);
+    assert.deepStrictEqual(env.sent.slice(0, 5).map(sent => sliceOf(sent.body)), [[0, 4], [0, 4], [0, 4], [0, 4], [4, 8]]);
+    assert.strictEqual(env.sent.at(-1)?.body, 'chunk-4,chunk-5');
+  } finally {
+    env.restore();
+  }
+});
+
+test('业务提交网络错误不会自动重放；分片达到上限后只报一次失败', async () => {
+  const qiniu = loadQiniuV1();
+  for (const [chunkSize, failFinal, sends] of [[0, false, 1], [4, true, 3], [4, false, 2]] as const) {
+    const env = makeEnv(sent =>
+      failFinal && sent.url.includes('/mkblk/')
+        ? { status: 200, text: JSON.stringify({ ctx: 'ctx' }) }
+        : 'network error',
+    );
+    try {
+      const result = await run(qiniu, {
+        file: fakeFile('failure.bin', 8), key: KEY, token: TOKEN, url: BASE, chunkSize, maxRetries: 1,
+      });
+      assert.ok(!result.ok);
+      assert.strictEqual(env.sent.length, sends);
+    } finally {
+      env.restore();
+    }
+  }
+});
+
+test('暂停保持已完成分片，即使续传存储不可用', async () => {
+  const qiniu = loadQiniuV1();
+  const env = makeEnv(sent =>
+    sent.url.includes('/mkfile/')
+      ? { status: 200, text: JSON.stringify({ key: KEY }) }
+      : { status: 200, text: JSON.stringify({ ctx: `chunk-${sliceOf(sent.body)[0]}` }) },
+  );
+  const params = { file: fakeFile('pause.bin', 8), key: KEY, token: TOKEN, url: BASE, chunkSize: 4, resume: {} };
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const first = qiniu.uploadToQiniu(params, {
+        onProgress: () => {
+          first.abort();
+          resolve();
+        },
+        onComplete: () => reject(new Error('Paused upload completed')),
+        onError: reject,
+      });
+    });
+    env.store.clear();
+    const result = await run(qiniu, params);
+    assert.ok(result.ok);
+    assert.deepStrictEqual(env.sent.slice(0, 2).map(sent => sliceOf(sent.body)), [[0, 4], [4, 8]]);
+    assert.strictEqual(env.sent.at(-1)?.body, 'chunk-0,chunk-4');
   } finally {
     env.restore();
   }

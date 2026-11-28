@@ -4,6 +4,14 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Checkbox, Dialog, FunctionWrap, Icon, LoadDiv, ScrollView, SvgIcon } from 'ming-ui';
 import appManagementAjax from 'src/api/appManagement';
+import {
+  canSelectAppWorksheets,
+  getAppSelectionState,
+  toggleAppWorksheets,
+  toggleWorksheet,
+  type SelectableAppInfo,
+  type SelectableWorksheetItem,
+} from './selection';
 
 const ContentWrapper = styled.div`
   height: 100%;
@@ -71,6 +79,10 @@ const Item = styled.div`
   padding: var(--space-2);
   border-radius: var(--radius-sm);
   cursor: pointer;
+  &.disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
   .expandIcon {
     font-size: 10px;
     margin-right: var(--space-2);
@@ -108,15 +120,38 @@ const Item = styled.div`
   }
 `;
 
+interface SelectWorksheetState {
+  keywords: string;
+  expandIds: string[];
+  items: Record<string, SelectableWorksheetItem[]>;
+  selectWorksheets: SelectableWorksheetItem[];
+  appPageIndex: number;
+  loadingApp: boolean;
+  isMoreApp: boolean;
+  appList: SelectableAppInfo[];
+  itemLoading: Record<string, boolean>;
+}
+
 function SelectWorksheet(props) {
   const { projectId, title, onClose, onOk = () => {} } = props;
   const searchRef = useRef<HTMLInputElement>(null);
+  const appPromiseRef = useRef<ApiResult | null>(null);
+  const appRequestIdRef = useRef(0);
+  const onSearchRef = useRef<ReturnType<typeof _.debounce> | null>(null);
+  const mountedRef = useRef(true);
+  const appStateRef = useRef({
+    appPageIndex: 1,
+    appList: [] as SelectableAppInfo[],
+    isMoreApp: false,
+    loadingApp: false,
+    keywords: '',
+  });
+
   const [
     {
       keywords,
       expandIds,
       items,
-      selectApps,
       selectWorksheets,
       appPageIndex,
       loadingApp,
@@ -125,11 +160,10 @@ function SelectWorksheet(props) {
       itemLoading,
     },
     setData,
-  ] = useSetState({
-    keywords: undefined,
+  ] = useSetState<SelectWorksheetState>({
+    keywords: '',
     expandIds: [],
     items: {},
-    selectApps: [],
     selectWorksheets: [],
     appPageIndex: 1,
     loadingApp: true,
@@ -137,111 +171,154 @@ function SelectWorksheet(props) {
     appList: [],
     itemLoading: {},
   });
-  let appPromise: ApiResult | null = null;
 
-  const getAppList = (params: Record<string, any> = {}) => {
-    // 加载更多
-    if (appPageIndex > 1 && ((loadingApp && isMoreApp) || !isMoreApp)) {
-      return;
-    }
+  const getAppList = useCallback(
+    (params: { appPageIndex?: number; keyword?: string } = {}) => {
+      const current = appStateRef.current;
+      const keyword = typeof params.keyword === 'string' ? params.keyword : current.keywords;
+      const pageIndex = params.appPageIndex || current.appPageIndex;
 
-    setData({ loadingApp: true });
-    if (appPromise) {
-      appPromise.abort();
-    }
+      // 翻页加载更多时防止重复请求或无更多数据时继续拉取
+      if (pageIndex > 1 && ((current.loadingApp && current.isMoreApp) || !current.isMoreApp)) {
+        return;
+      }
 
-    const pageIndex = params.appPageIndex || appPageIndex;
-    appPromise = appManagementAjax.getAppsByProject({
-      projectId,
-      status: '',
-      order: 3,
-      pageIndex,
-      pageSize: 50,
-      keyword: params.keyword,
-    });
+      appStateRef.current = { ...current, loadingApp: true, keywords: keyword };
+      setData({ loadingApp: true });
+      if (appPromiseRef.current && typeof appPromiseRef.current.abort === 'function') {
+        appPromiseRef.current.abort();
+      }
 
-    appPromise
-      .then(({ apps }) => {
-        setData({
-          appList: pageIndex === 1 ? [].concat(apps) : appList.concat(apps),
-          isMoreApp: apps.length >= 50,
-          loadingApp: false,
-          appPageIndex: pageIndex,
-        });
-      })
-      .catch(() => {
-        setData({ loadingApp: false });
+      const requestId = ++appRequestIdRef.current;
+      const request = appManagementAjax.getAppsByProject({
+        projectId,
+        status: '',
+        order: 3,
+        pageIndex,
+        pageSize: 50,
+        keyword,
       });
-  };
+      appPromiseRef.current = request;
+
+      request
+        .then(({ apps = [] }) => {
+          if (!mountedRef.current || requestId !== appRequestIdRef.current) return;
+          const fetchedApps = apps as unknown as SelectableAppInfo[];
+          const nextAppList = pageIndex === 1 ? fetchedApps : appStateRef.current.appList.concat(fetchedApps);
+          appStateRef.current = {
+            ...appStateRef.current,
+            appList: nextAppList,
+            isMoreApp: fetchedApps.length >= 50,
+            loadingApp: false,
+            appPageIndex: pageIndex,
+            keywords: keyword,
+          };
+          setData({
+            appList: nextAppList,
+            isMoreApp: fetchedApps.length >= 50,
+            loadingApp: false,
+            appPageIndex: pageIndex,
+          });
+        })
+        .catch(() => {
+          if (!mountedRef.current || requestId !== appRequestIdRef.current) return;
+          appStateRef.current = { ...appStateRef.current, loadingApp: false };
+          setData({ loadingApp: false });
+        });
+    },
+    [projectId, setData],
+  );
 
   const onScrollEnd = () => {
     if (isMoreApp && !loadingApp) {
-      getAppList({ appPageIndex: appPageIndex + 1 });
+      getAppList({ appPageIndex: appPageIndex + 1, keyword: keywords });
     }
   };
 
-  const onSearch = useCallback(
-    _.debounce(value => {
+  useEffect(() => {
+    onSearchRef.current = _.debounce((value: string) => {
       getAppList({ appPageIndex: 1, keyword: value });
-    }, 500),
-    [],
-  );
+    }, 500);
 
-  const fetchItemList = (appId: string, { allSelect, app } = {}) => {
-    setData({ itemLoading: { [appId]: true } });
-    appManagementAjax.getAppItems({ appIds: [appId], isFilterCustomPage: true, projectId }).then(res => {
-      if (res) {
-        const sheets = res[appId] || [];
-        setData({
-          items: { ...items, [appId]: sheets },
-          selectWorksheets: allSelect ? selectWorksheets.concat(sheets.map(v => ({ ...v, app }))) : selectWorksheets,
-          itemLoading: { [appId]: false },
-        });
+    return () => {
+      onSearchRef.current?.cancel();
+    };
+  }, [getAppList]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    getAppList({ appPageIndex: 1, keyword: '' });
+    return () => {
+      mountedRef.current = false;
+      appRequestIdRef.current += 1;
+      if (appPromiseRef.current && typeof appPromiseRef.current.abort === 'function') {
+        appPromiseRef.current.abort();
       }
-    });
+    };
+  }, [getAppList]);
+
+  const fetchItemList = (appId: string, { allSelect, app }: { allSelect?: boolean; app?: SelectableAppInfo } = {}) => {
+    setData(previous => ({ itemLoading: { ...previous.itemLoading, [appId]: true } }));
+    appManagementAjax
+      .getAppItems({ appIds: [appId], isFilterCustomPage: true, projectId })
+      .then(res => {
+        if (!mountedRef.current) return;
+        const sheets = ((res && res[appId]) || []) as unknown as SelectableWorksheetItem[];
+        setData(previous => ({
+          items: { ...previous.items, [appId]: sheets },
+          selectWorksheets:
+            allSelect && app
+              ? toggleAppWorksheets({ worksheets: sheets, selectedWorksheets: previous.selectWorksheets, app })
+              : previous.selectWorksheets,
+          itemLoading: { ...previous.itemLoading, [appId]: false },
+        }));
+      })
+      .catch(() => {
+        if (!mountedRef.current) return;
+        setData(previous => ({
+          itemLoading: { ...previous.itemLoading, [appId]: false },
+        }));
+      });
   };
 
-  const expandApp = (e: React.MouseEvent<HTMLElement, MouseEvent>, app) => {
+  const expandApp = (e: React.MouseEvent<HTMLElement, MouseEvent>, app: SelectableAppInfo) => {
     e.stopPropagation();
-    const isExpand = _.includes(expandIds, app.appId);
-    const newIds = isExpand ? expandIds.filter(item => item !== app.appId) : expandIds.concat(app.appId);
-    setData({ expandIds: newIds });
-    !items[app.appId] && fetchItemList(app.appId);
+    setData(previous => {
+      const isExpand = _.includes(previous.expandIds, app.appId);
+      const newIds = isExpand
+        ? previous.expandIds.filter(item => item !== app.appId)
+        : previous.expandIds.concat(app.appId);
+      return { expandIds: newIds };
+    });
+    if (!items[app.appId] && !itemLoading[app.appId]) {
+      fetchItemList(app.appId);
+    }
   };
 
-  const handleSelectApps = app => {
-    const isAppChecked = !!_.find(selectApps, item => item.appId === app.appId);
-    const newSelected = isAppChecked ? selectApps.filter(i => i.appId !== app.appId) : selectApps.concat(app);
+  const handleSelectApps = (app: SelectableAppInfo) => {
+    const loadedWorksheets = items[app.appId];
+    if (!canSelectAppWorksheets(loadedWorksheets)) {
+      return;
+    }
 
-    if (items[app.appId]) {
-      const currentAppWorksheets = items[app.appId].map(item => ({ ...item, app }));
-      const newSelectWorksheets = !isAppChecked
-        ? selectWorksheets.concat(currentAppWorksheets)
-        : selectWorksheets.filter(
-            v =>
-              !_.includes(
-                currentAppWorksheets.map(i => i.workSheetId),
-                v.workSheetId,
-              ),
-          );
-      setData({ selectApps: newSelected, selectWorksheets: newSelectWorksheets });
-    } else {
-      setData({ selectApps: newSelected });
+    if (loadedWorksheets) {
+      setData(previous => ({
+        selectWorksheets: toggleAppWorksheets({
+          worksheets: previous.items[app.appId] || loadedWorksheets,
+          selectedWorksheets: previous.selectWorksheets,
+          app,
+        }),
+      }));
+    } else if (!itemLoading[app.appId]) {
       fetchItemList(app.appId, { allSelect: true, app });
     }
   };
 
-  const handleSelectWorksheets = (item, app) => {
-    const isItemChecked = !!_.find(selectWorksheets, v => v.workSheetId === item.workSheetId);
-    const newSelected = isItemChecked
-      ? selectWorksheets.filter(v => v.workSheetId !== item.workSheetId)
-      : selectWorksheets.concat({ ...item, app });
-    setData({ selectWorksheets: newSelected });
+  const handleSelectWorksheets = (item: SelectableWorksheetItem, app: SelectableAppInfo) => {
+    setData(previous => ({
+      selectWorksheets: toggleWorksheet(previous.selectWorksheets, item, app),
+    }));
   };
-
-  useEffect(() => {
-    getAppList();
-  }, []);
 
   const renderAppList = () => {
     if (loadingApp && appPageIndex === 1 && !appList.length) {
@@ -258,18 +335,27 @@ function SelectWorksheet(props) {
 
     return (
       <ScrollView className="appList" onScrollEnd={onScrollEnd}>
-        {appList.map((app, index) => {
+        {appList.map(app => {
           const isExpand = _.includes(expandIds, app.appId);
-          const isAppChecked = !!_.find(selectApps, item => item.appId === app.appId);
+          const worksheets = items[app.appId];
+          const appSelectionState = getAppSelectionState(worksheets, selectWorksheets);
+          const appSelectable = canSelectAppWorksheets(worksheets);
           return (
-            <React.Fragment key={index}>
-              <Item key={index} onClick={() => handleSelectApps(app)}>
+            <React.Fragment key={app.appId}>
+              <Item
+                className={appSelectable ? '' : 'disabled'}
+                onClick={() => appSelectable && handleSelectApps(app)}
+              >
                 <Icon
                   icon={isExpand ? 'arrow-down' : 'arrow-right-tip'}
                   className="expandIcon"
                   onClick={e => expandApp(e, app)}
                 />
-                <Checkbox checked={isAppChecked} />
+                <Checkbox
+                  checked={appSelectionState.checked}
+                  disabled={!appSelectable}
+                  clearselected={appSelectionState.indeterminate}
+                />
                 <div className="appIcon" style={{ backgroundColor: app.iconColor }}>
                   <SvgIcon url={app.iconUrl} fill="#fff" size={20} />
                 </div>
@@ -278,12 +364,16 @@ function SelectWorksheet(props) {
               {isExpand ? (
                 itemLoading[app.appId] ? (
                   <LoadDiv size="small" />
-                ) : items[app.appId] && items[app.appId].length ? (
-                  items[app.appId].map((item, index) => {
-                    const isItemChecked = !!_.find(selectWorksheets, v => v.workSheetId === item.workSheetId);
+                ) : worksheets && worksheets.length ? (
+                  worksheets.map(item => {
+                    const isItemChecked = selectWorksheets.some(v => v.workSheetId === item.workSheetId);
 
                     return (
-                      <Item key={index} className="isItem" onClick={() => handleSelectWorksheets(item, app)}>
+                      <Item
+                        key={item.workSheetId}
+                        className="isItem"
+                        onClick={() => handleSelectWorksheets(item, app)}
+                      >
                         <Checkbox className="mRight10" checked={isItemChecked} />
                         <SvgIcon url={item.iconUrl} fill={app.iconColor} size={16} />
                         <div className="overflow_ellipsis mLeft6">{item.workSheetName}</div>
@@ -326,8 +416,9 @@ function SelectWorksheet(props) {
             autoFocus
             value={keywords}
             onChange={e => {
-              setData({ keywords: e.target.value.trim(), appPageIndex: 1 });
-              onSearch(e.target.value.trim());
+              const value = e.target.value.trim();
+              setData({ keywords: value, appPageIndex: 1 });
+              onSearchRef.current?.(value);
             }}
             ref={searchRef}
             placeholder={_l('搜索应用名称')}
@@ -336,9 +427,9 @@ function SelectWorksheet(props) {
             <div
               className="searchClear"
               onClick={() => {
-                searchRef.current.value = '';
-                setData({ keywords: '' });
-                onSearch('');
+                if (searchRef.current) searchRef.current.value = '';
+                setData({ keywords: '', appPageIndex: 1 });
+                onSearchRef.current?.('');
               }}
             >
               <Icon type="cancel" className="textTertiary Font16" />

@@ -178,14 +178,15 @@ function setup({ blockedStorage = false } = {}) {
   const mod = load(path.resolve(__dirname, '../createUploader.ts')) as {
     default: (opts: {
       init: Handlers;
+      max_retries?: number;
       getToken: (files: Array<{ ext: string }>) => Promise<Array<{ uptoken: string; key: string }>>;
     }) => TestUploader;
     UploaderState: { STARTED: number; STOPPED: number };
     FileStatus: { FAILED: number };
     UploadError: { HTTP_ERROR: number };
   };
-  function createUploader(init: Handlers = {}) {
-    return mod.default({ init, getToken });
+  function createUploader(init: Handlers = {}, maxRetries?: number) {
+    return mod.default({ init, getToken, ...(maxRetries === undefined ? {} : { max_retries: maxRetries }) });
   }
   return { alerts, requests, storage, getUploadError, bindUploadErrors, createUploader, load, ...mod };
 }
@@ -462,7 +463,7 @@ test('第二片终止失败清除续传点及队列，重复添加从首片重�
 
 test('第二片的网络中断保留续传点，重新添加时复用第一片 ctx', async () => {
   const ctx = setup();
-  const up = ctx.createUploader();
+  const up = ctx.createUploader({}, 0);
   const source = file('resume.zip', 2 * blockSize + 1);
   up.addFile(source);
   await settle();
@@ -489,7 +490,7 @@ test('第二片的网络中断保留续传点，重新添加时复用第一片 c
 
 test('同名小文件直传失败后，大文件仍从原续传点继续', async () => {
   const ctx = setup();
-  const up = ctx.createUploader();
+  const up = ctx.createUploader({}, 0);
   const source = file('shared.zip', blockSize + 1024 * 1024);
   up.addFile(source);
   await settle();

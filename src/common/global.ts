@@ -1055,7 +1055,12 @@ export function requestApi(
           }
 
           reject({
-            ...getErrorMessage(error.response, baseAxios.isCancel(caught) ? 'abort' : '', errorEnvelope.exception),
+            ...getErrorMessage(
+              error.response,
+              baseAxios.isCancel(caught) ? 'abort' : '',
+              errorEnvelope.exception,
+              options.silent,
+            ),
             errorData: baseAxios.isCancel(caught) ? {} : get(error, 'response.data'),
           });
         });

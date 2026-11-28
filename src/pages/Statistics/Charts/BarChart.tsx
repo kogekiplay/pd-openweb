@@ -57,6 +57,25 @@ export const formatDataCount = (data, isVertical: boolean, newYaxisList) => {
   });
 };
 
+export const formatStackedScaleData = (data: Array<{ originalId?: string; value?: unknown }>) => {
+  return _.flatMap(_.toArray(_.groupBy(data, 'originalId')), items => {
+    const stackValues = items.reduce(
+      (result, item) => {
+        const value = Number(item.value);
+
+        if (Number.isFinite(value)) {
+          result[value >= 0 ? 'positive' : 'negative'] += value;
+        }
+
+        return result;
+      },
+      { negative: 0, positive: 0 },
+    );
+
+    return [{ value: stackValues.negative }, { value: stackValues.positive }];
+  });
+};
+
 export const formatChartData = (data, yaxisList, splitControlId?, xaxesControlId?) => {
   if (_.isEmpty(data)) return [];
   let result = [];
@@ -372,8 +391,9 @@ export default class extends Component<any, any> {
       showPileTotal && isPile && (yaxisList.length > 1 || split.controlId)
         ? formatDataCount(data, isVertical, newYaxisList)
         : [];
-    const maxValue = getMaxValue(data);
-    const minValue = getMinValue(data);
+    const scaleData = isPile ? formatStackedScaleData(data) : data;
+    const maxValue = getMaxValue(scaleData);
+    const minValue = getMinValue(scaleData);
     const colors = getChartColors(style, themeColor, projectId);
     const isNewChart = _.isUndefined(reportId) && _.isEmpty(style);
     const isAlienationColor = getIsAlienationColor(props.reportData);

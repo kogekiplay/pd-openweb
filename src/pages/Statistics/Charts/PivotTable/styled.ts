@@ -147,7 +147,7 @@ const PivotTableContent = styled.div<PivotContentProps>`
       width: max-content;
     }
   }
-  .line-content:not(.hap-table-cell-ellipsis),
+  .line-content:not(.ant-table-cell-ellipsis),
   .cell-content {
     white-space: pre-wrap;
   }

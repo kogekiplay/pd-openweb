@@ -39,6 +39,8 @@ export interface QiniuUploadParams {
   url: string;
   /** 分片大小（字节）。<=0 或文件小于它时走直传 */
   chunkSize?: number;
+  maxRetries?: number | undefined;
+  resume?: QiniuUploadResume;
   /** x: 开头的自定义变量（只在直传时随表单发出，与换掉之前的实现一致） */
   customVars?: Record<string, string>;
   /** 表单里的文件名 */
@@ -79,6 +81,10 @@ interface ResumeCache {
   time: number;
 }
 
+export interface QiniuUploadResume {
+  checkpoint?: ResumeCache;
+}
+
 /** abort 时用来 reject 的内部标记，不是给调用方看的 */
 interface AbortSignalError {
   __aborted: true;
@@ -101,7 +107,10 @@ function parseJson<T = QiniuResponse>(text: string): T | null {
 
 interface QiniuRequestError extends UploadErrorInfo {
   restartRequired?: boolean;
+  retryable?: boolean;
 }
+
+const RETRYABLE_CHUNK_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
 
 /** 保留响应中的业务错误码和文案，HTTP 401 也可能是安全扫描失败。 */
 function httpError(
@@ -109,12 +118,14 @@ function httpError(
   response: UploadErrorInfo['response'],
   restartRequired: boolean,
 ): QiniuRequestError {
+  const retryable = !Number.isFinite(response?.code) && RETRYABLE_CHUNK_STATUSES.has(xhr.status);
   return {
     code: UploadError.HTTP_ERROR,
     status: xhr.status,
     message: xhr.statusText || 'request failed',
     response,
-    restartRequired,
+    restartRequired: restartRequired && !retryable,
+    retryable,
   };
 }
 
@@ -162,7 +173,10 @@ function post(
     };
     // 【status 为 0 的两种情况要分开】abort 是我们自己叫停的，不该报错给用户；
     // 其余的 0 是真的没连上（跨域被拦、断网、证书问题…）。
-    xhr.onerror = () => reject({ code: UploadError.HTTP_ERROR, status: xhr.status, message: 'network error' });
+    xhr.onerror = () =>
+      reject({ code: UploadError.HTTP_ERROR, status: xhr.status, message: 'network error', retryable: true });
+    xhr.ontimeout = () =>
+      reject({ code: UploadError.HTTP_ERROR, status: xhr.status, message: 'request timeout', retryable: true });
     // 自己叫停的：用一个只有本模块认识的标记 reject，下面 fail() 见到它就静默
     xhr.onabort = () => reject({ __aborted: true } as AbortSignalError);
 
@@ -171,7 +185,7 @@ function post(
 }
 
 export function uploadToQiniu(params: QiniuUploadParams, handlers: QiniuUploadHandlers): QiniuUploadTask {
-  const { file, key, token, customVars, fname } = params;
+  const { file, key, token, customVars, fname, maxRetries = 3, resume } = params;
   // 【原样使用，只去掉结尾的斜杠】相对路径（/file/mingdao/upload）与完整域名都成立
   const base = String(params.url || '').replace(/\/+$/, '');
   const chunkSize = params.chunkSize || 0;
@@ -182,6 +196,7 @@ export function uploadToQiniu(params: QiniuUploadParams, handlers: QiniuUploadHa
   let finalizing = false;
   let resumeCheckpoint: string | null = null;
   let current: XMLHttpRequest | null = null;
+  let cancelRetry: (() => void) | undefined;
   const register = (x: XMLHttpRequest) => {
     current = x;
     if (aborted) x.abort();
@@ -193,7 +208,7 @@ export function uploadToQiniu(params: QiniuUploadParams, handlers: QiniuUploadHa
     if (aborted || err?.__aborted) return; // 自己叫停的，不报错
     const restartRequired = finalizing || err?.restartRequired === true;
     if (useChunk && restartRequired) clearCache();
-    const { restartRequired: _restartRequired, ...error } = err || {};
+    const { restartRequired: _restartRequired, retryable: _retryable, ...error } = err || {};
     handlers.onError(error.code ? error : { code: UploadError.GENERIC_ERROR, message: String(err) }, restartRequired);
   };
 
@@ -212,11 +227,19 @@ export function uploadToQiniu(params: QiniuUploadParams, handlers: QiniuUploadHa
       { requiredField: 'key', total: file.size, onProgress: handlers.onProgress },
       register,
     );
-    handlers.onComplete(res);
+    if (!aborted) handlers.onComplete(res);
   }
 
   // ── 分片：mkblk 逐片 + mkfile 收尾 ──────────────────────────────────────
   function readCache(): ResumeCache | null {
+    if (resume?.checkpoint) {
+      const checkpoint = resume.checkpoint;
+      if (Date.now() - checkpoint.time < ONE_DAY && checkpoint.total === file.size) {
+        resumeCheckpoint = JSON.stringify(checkpoint);
+        return checkpoint;
+      }
+      delete resume.checkpoint;
+    }
     let raw: string | null;
     try {
       raw = localStorage.getItem(file.name);
@@ -236,12 +259,40 @@ export function uploadToQiniu(params: QiniuUploadParams, handlers: QiniuUploadHa
   }
 
   function clearCache() {
+    if (resume) delete resume.checkpoint;
     if (!resumeCheckpoint) return;
     try {
       // 同名上传可能已写入新的续传点，只清理本次读取或写入的版本。
       if (localStorage.getItem(file.name) === resumeCheckpoint) localStorage.removeItem(file.name);
     } catch {
       // 存储不可用时上传仍需成功或触发失败回调。
+    }
+  }
+
+  async function uploadBlock(blob: Blob, blockSize: number, offset: number): Promise<QiniuResponse> {
+    const retryLimit = Number.isSafeInteger(maxRetries) && maxRetries > 0 ? maxRetries : 0;
+    for (let attempt = 0; ; attempt += 1) {
+      if (aborted) throw { __aborted: true } satisfies AbortSignalError;
+      try {
+        return await post(
+          `${base}/mkblk/${blockSize}`,
+          blob,
+          { requiredField: 'ctx', headers: auth, baseLoaded: offset, total: file.size, onProgress: handlers.onProgress },
+          register,
+        );
+      } catch (error) {
+        if (aborted || attempt >= retryLimit || !(error as QiniuRequestError | undefined)?.retryable) throw error;
+        // A lost mkblk result leaves an unreferenced context. Direct upload
+        // and mkfile can already have committed an object, so only retry here.
+        await new Promise<void>(resolve => {
+          const timer = setTimeout(resolve, 1000);
+          cancelRetry = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+        });
+        cancelRetry = undefined;
+      }
     }
   }
 
@@ -256,29 +307,26 @@ export function uploadToQiniu(params: QiniuUploadParams, handlers: QiniuUploadHa
       const blockSize = Math.min(chunkSize, file.size - offset);
       const blob = file.slice(offset, offset + blockSize);
 
-      const res = await post(
-        `${base}/mkblk/${blockSize}`,
-        blob,
-        { requiredField: 'ctx', headers: auth, baseLoaded: offset, total: file.size, onProgress: handlers.onProgress },
-        register,
-      );
+      const res = await uploadBlock(blob, blockSize, offset);
+      if (aborted) return;
 
       // post 已校验 ctx，保留完整服务端响应给错误回调。
       ctxList.push(res.ctx!);
       offset += blockSize;
 
       const percent = Math.round((offset / file.size) * 100);
-      handlers.onProgress(offset, file.size, percent);
 
       // 每片成功后落一次续传点，与换掉之前的字段完全一致
+      const cache: ResumeCache = { ctx: ctxList.join(','), percent, total: file.size, offset, time: Date.now() };
+      if (resume) resume.checkpoint = cache;
       try {
-        const cache: ResumeCache = { ctx: ctxList.join(','), percent, total: file.size, offset, time: Date.now() };
         const checkpoint = JSON.stringify(cache);
         localStorage.setItem(file.name, checkpoint);
         resumeCheckpoint = checkpoint;
       } catch {
         /* 存不下就算了，只是丢掉续传能力，不影响本次上传 */
       }
+      handlers.onProgress(offset, file.size, percent);
     }
 
     if (aborted) return;
@@ -303,6 +351,7 @@ export function uploadToQiniu(params: QiniuUploadParams, handlers: QiniuUploadHa
   return {
     abort() {
       aborted = true;
+      cancelRetry?.();
       if (current) current.abort();
     },
   };

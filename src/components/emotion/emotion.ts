@@ -2,8 +2,20 @@ import twemoji from '@twemoji/api';
 import _ from 'lodash';
 import { getCaretPosition, setCaretPosition } from 'src/utils/common';
 import emotionData from './data';
+import {
+  addEmotionHistory,
+  buildEmotionCatalog,
+  getEmotionHistoryKey,
+  getLegacyEmotionHistoryKey,
+  readEmotionHistory,
+  renderEmotionHistoryItemHtml,
+  resolveLegacyHtmlItem,
+  saveEmotionHistory,
+} from './history';
 import { TWEMOJI_ASSET_CODES } from './twemojiAssets';
 import './emotion.css';
+
+const emotionCatalog = buildEmotionCatalog(emotionData as any);
 
 /**
  * twemoji 的配置。跟着 parse(node, options) 传，不写模块级全局属性 ——
@@ -159,7 +171,11 @@ function Emotion(this: EmotionInstance, el, options?: EmotionOptions) {
  */
 // Constructor path only: jQuery.extend skips undefined and keeps the default history key.
 Emotion.prototype.getDefaultTab = function getDefaultTab(options: typeof Emotion.options): 0 | 1 {
-  if (!window.localStorage || !window.localStorage[options.historyKey]) {
+  const historyItems = readEmotionHistory(emotionCatalog, options.historyKey, {
+    legacyKey: getLegacyEmotionHistoryKey(),
+    migrateLegacy: true,
+  });
+  if (!historyItems.length) {
     return 1;
   }
 
@@ -178,7 +194,7 @@ Emotion.options = {
   hideClassic: false, // 是否隐藏经典表情
   historySize: 40,
   autoHide: true,
-  historyKey: `${md.global.Account.accountId || ''}_emotions`,
+  historyKey: getEmotionHistoryKey(),
   relatedLeftSpace: 0, // 与相对元素的位置
   relatedTopSpace: 0, // 与相对元素的位置
   placement: 'left top', // 表情面板显示的位置，第一个值x轴 left or right，第二个值y轴 top or bottom
@@ -496,33 +512,19 @@ Emotion.prototype.select = function select(event) {
  * @private
  */
 Emotion.prototype._storeHistory = function _storeHistory(emotionStr: string) {
-  if (window.localStorage) {
-    if (!window.localStorage[this.options.historyKey]) {
-      window.localStorage[this.options.historyKey] = JSON.stringify([emotionStr]);
-      return;
-    }
+  const matchedItem = resolveLegacyHtmlItem(emotionCatalog, emotionStr);
+  if (!matchedItem) return;
 
-    var htyEmotions = JSON.parse(window.localStorage[this.options.historyKey]);
-    // 如果要记录的表情已存在，则将该表情的位置提前
-    var index = _.indexOf(htyEmotions, emotionStr);
-    if (index !== -1) {
-      htyEmotions.splice(index, 1);
-    }
-
-    htyEmotions.unshift(emotionStr);
-
-    if (htyEmotions.length > this.options.historySize) {
-      htyEmotions.pop();
-    }
-
-    window.localStorage[this.options.historyKey] = JSON.stringify(htyEmotions);
-  }
+  const existing = readEmotionHistory(emotionCatalog, this.options.historyKey, {
+    legacyKey: getLegacyEmotionHistoryKey(),
+    migrateLegacy: false,
+  });
+  const nextHistory = addEmotionHistory(existing, matchedItem, this.options.historySize);
+  saveEmotionHistory(nextHistory, this.options.historyKey);
 };
 
 Emotion.prototype.clearHistory = function () {
-  if (window.localStorage) {
-    window.localStorage[this.options.historyKey] = [];
-  }
+  saveEmotionHistory([], this.options.historyKey);
 };
 
 /**
@@ -586,21 +588,16 @@ Emotion.prototype.load = function (index: number) {
   var content = '';
 
   // 加载历史记录
-  if (_this.options.history && index === 0 && window.localStorage && window.localStorage[this.options.historyKey]) {
-    $.each(JSON.parse(window.localStorage[_this.options.historyKey]), function (_i, item) {
-      /* 【这里只该做一件事：tab 被关掉时，别把对应的表情留在历史里】
-         原先写成三条正向白名单，最后一条是 item.indexOf('emotion/default') —— 靠图片路径认人。
-         emoji 面板改成渲染 Unicode 字符之后，格子长这样：
-           <a class="emotionItem emoji emojiChar" code="😄">😄</a>
-         里面一个 emotion/ 路径都没有，于是**每一个 Unicode 表情都被这条白名单挡掉**，
-         选过的表情在历史页一个都不显示，而且不报任何错。
-         改成按意图写的反向过滤：是熊/是 Aru 就看对应开关，其余一律保留。 */
-      const isBear = item.indexOf('emotion/bear') !== -1;
-      const isAru = item.indexOf('emotion/aru') !== -1;
-
-      if (isBear ? _this.options.mdBear : isAru ? _this.options.showAru : true) {
-        content += item;
-      }
+  if (_this.options.history && index === 0) {
+    const historyItems = readEmotionHistory(emotionCatalog, _this.options.historyKey, {
+      legacyKey: getLegacyEmotionHistoryKey(),
+      migrateLegacy: true,
+    });
+    historyItems.forEach(item => {
+      if (item.kind === 'bear' && !_this.options.mdBear) return;
+      if (item.kind === 'aru' && !_this.options.showAru) return;
+      if (item.kind === 'classic' && _this.options.hideClassic) return;
+      content += renderEmotionHistoryItemHtml(item, { imgPath: _this.options.imgPath });
     });
     $targetEmotion.html(content);
   }

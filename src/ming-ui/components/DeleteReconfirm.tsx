@@ -1,14 +1,13 @@
-import { Fragment } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import _ from 'lodash';
 import { Button, Checkbox, Dialog, RadioGroup } from 'ming-ui';
 import './less/DeleteReconfirm.less';
 
 const noop = () => {};
 
 /** V 是确认项的值：一项时勾上才能删，多项时要选中其中一项 */
-interface DeleteReconfirmOptions<V> {
+export interface DeleteReconfirmOptions<V> {
   style?: CSSProperties | undefined;
   /** 确认项那一块的样式 */
   bodyStyle?: CSSProperties | undefined;
@@ -29,87 +28,73 @@ interface DeleteReconfirmOptions<V> {
   clickOmitText?: boolean | undefined;
 }
 
-export default <V,>({
+interface DeleteReconfirmDialogProps<V> extends DeleteReconfirmOptions<V> {
+  onClose: () => void;
+}
+
+export function DeleteReconfirmDialog<V>({
   style,
   bodyStyle = {},
   footer,
   className,
   description,
   title,
-  data,
+  data = [],
   expandBtn,
   okText,
   onOk = noop,
   onCancel = noop,
   clickOmitText = false,
-}: DeleteReconfirmOptions<V>) => {
-  const container = document.createElement('div');
-  document.body.appendChild(container);
-  let confirmValue: V | undefined;
+  onClose,
+}: DeleteReconfirmDialogProps<V>) {
+  const [selectedValue, setSelectedValue] = useState<V | undefined>(undefined);
+  const settledRef = useRef(false);
 
-  const handleClick = (type: string) => {
-    if (type === 'cancel') {
-      onCancel();
-    }
+  const isSelectionValid = data.some(item => item.value === selectedValue);
 
-    // 删除按钮只有选中了 data 里的某一项才可点（见下面的 onChange），所以这里 confirmValue 一定有值
-    if (type === 'ok' && confirmValue !== undefined) {
-      onOk(confirmValue);
-    }
+  const settle = (action: 'ok' | 'cancel') => {
+    if (settledRef.current) return;
+    if (action === 'ok' && !isSelectionValid) return;
 
-    closeLayer();
-  };
-
-  const renderFooter = () => {
-    return (
-      <div className="deleteReconfirmFooter">
-        {expandBtn}
-        <Button type="link" onClick={() => handleClick('cancel')}>
-          {_l('取消')}
-        </Button>
-        <Button type="danger" disabled className="deleteReconfirmOkBtn Button--disabled">
-          {okText || _l('删除')}
-        </Button>
-      </div>
-    );
-  };
-
-  const onChange = (value: V | undefined) => {
-    confirmValue = value;
-    if (_.find(data, item => item.value === value)) {
-      $('.deleteReconfirmFooter .deleteReconfirmOkBtn')
-        .removeAttr('disabled')
-        .removeClass('Button--disabled')
-        .on('click', () => {
-          handleClick('ok');
-        });
-    } else {
-      $('.deleteReconfirmFooter .deleteReconfirmOkBtn').prop('disabled', true).addClass('Button--disabled');
+    // 前置一次性执行锁：在调用任何业务回调前先占位，避免重复点击或关闭链二次触发。
+    settledRef.current = true;
+    try {
+      if (action === 'ok') {
+        onOk(selectedValue as V);
+      } else {
+        onCancel();
+      }
+    } finally {
+      onClose();
     }
   };
 
-  const root = createRoot(container);
+  const renderFooter = () => (
+    <div className="deleteReconfirmFooter">
+      {expandBtn}
+      <Button type="link" onClick={() => settle('cancel')}>
+        {_l('取消')}
+      </Button>
+      <Button
+        type="danger"
+        disabled={!isSelectionValid}
+        className={`deleteReconfirmOkBtn${isSelectionValid ? '' : ' Button--disabled'}`}
+        onClick={() => settle('ok')}
+      >
+        {okText || _l('删除')}
+      </Button>
+    </div>
+  );
 
-  let isClosed = false;
-  const closeLayer = () => {
-    if (isClosed) return;
-    isClosed = true;
-    setTimeout(() => {
-      root.unmount();
-      document.body.contains(container) && document.body.removeChild(container);
-      onCancel && onCancel();
-    }, 0);
-  };
-
-  root.render(
+  return (
     <Dialog
       style={style}
       className={className}
       visible
       title={<span style={{ color: 'var(--color-error-text)' }}>{title}</span>}
-      onCancel={closeLayer}
+      onCancel={() => settle('cancel')}
       description={description}
-      footer={_.isUndefined(footer) ? renderFooter() : footer}
+      footer={footer === undefined ? renderFooter() : footer}
     >
       <div style={bodyStyle}>
         {data.length > 1 ? (
@@ -117,8 +102,9 @@ export default <V,>({
             needDefaultUpdate
             data={data}
             vertical
+            checkedValue={selectedValue}
             radioItemClassName="deleteReconfirmRadioItem"
-            onChange={onChange}
+            onChange={(value: V | undefined) => setSelectedValue(value)}
           />
         ) : (
           <div>
@@ -127,24 +113,46 @@ export default <V,>({
                 <Fragment key={String(value)}>
                   <Checkbox
                     style={{ display: 'inline' }}
+                    checked={selectedValue === value}
                     value={value}
                     text={null}
-                    onClick={(checkd, value) => onChange(checkd ? value : undefined)}
+                    onClick={(checked: boolean, val: V | undefined) => setSelectedValue(checked ? val : undefined)}
                   />
                   <span>{text}</span>
                 </Fragment>
               ) : (
                 <Checkbox
-                  key={index}
+                  key={String(value ?? index)}
+                  checked={selectedValue === value}
                   value={value}
                   text={text}
-                  onClick={(checkd, value) => onChange(checkd ? value : undefined)}
+                  onClick={(checked: boolean, val: V | undefined) => setSelectedValue(checked ? val : undefined)}
                 />
               ),
             )}
           </div>
         )}
       </div>
-    </Dialog>,
+    </Dialog>
   );
+}
+
+export default <V,>(options: DeleteReconfirmOptions<V>) => {
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  let unmounted = false;
+
+  const unmountLayer = () => {
+    if (unmounted) return;
+    unmounted = true;
+    setTimeout(() => {
+      root.unmount();
+      if (document.body.contains(container)) {
+        document.body.removeChild(container);
+      }
+    }, 0);
+  };
+
+  root.render(<DeleteReconfirmDialog {...options} onClose={unmountLayer} />);
 };

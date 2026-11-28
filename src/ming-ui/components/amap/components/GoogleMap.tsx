@@ -6,6 +6,7 @@ import { Dialog, Icon, LoadDiv } from 'ming-ui';
 import markImg from '../img/mark_r.png';
 import { getMapKey } from '../MapLoader';
 import CustomLocation from './CustomLocation';
+import { getGoogleMapLanguage } from './googleMapLanguage';
 import loadGoogleMapApi from './loadGoogleMapApi';
 import OperatorIcon from './OperatorIcon';
 import '../../less/MDMap.less';
@@ -45,6 +46,7 @@ function createLoadedGoogleMap({ GoogleMap, Marker, useLoadScript }) {
     const { isLoaded, loadError } = useLoadScript({
       googleMapsApiKey: gMapKey,
       libraries: ['maps', 'places'],
+      language: getGoogleMapLanguage(),
     });
 
     if (loadError) {
@@ -214,7 +216,7 @@ export default function GoogleMapCom(props) {
       // 根据placeId获取详细地址(包含name)
       const place = new google.maps.places.Place({
         id: e.placeId,
-        requestedLanguage: window.getCurrentLang() || 'zh-CN',
+        requestedLanguage: getGoogleMapLanguage(),
       });
 
       place.fetchFields({ fields: ['displayName', 'location', 'formattedAddress'] }).then(res => {

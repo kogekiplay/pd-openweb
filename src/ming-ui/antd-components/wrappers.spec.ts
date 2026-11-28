@@ -71,11 +71,18 @@ function load(name: keyof Wrappers): Wrappers[typeof name] {
         useMemo: (factory: () => unknown) => factory(),
         useContext: () => ({ getPrefixCls: (suffix?: string) => suffix ? 'ant-' + suffix : 'ant' }),
       };
+      if (name === 'Modal' && request === 'react') return {
+        ...React,
+        useMemo: (factory: () => unknown) => factory(),
+        useRef: (initial: unknown) => ({ current: initial }),
+        useEffect: () => {},
+      };
       if (request === 'ming-ui/hooks/useColorMix') return (mixes: unknown, forwardedRef: Ref) => {
         colorMixCalls.push(mixes);
         return composeRef(() => {}, forwardedRef);
       };
       if (request === './staticActions') return require(path.join(__dirname, 'Modal/staticActions.ts'));
+      if (request === './escClose') return require(path.join(__dirname, 'Modal/escClose.ts'));
       if (request.endsWith('.less')) return {};
       return require(request);
     },

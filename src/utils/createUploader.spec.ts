@@ -99,6 +99,7 @@ type UploaderOption = {
   auto_start?: boolean;
   max_file_count?: number;
   max_file_size?: string | number;
+  before_upload_check?: (up: Uploader, files: UploaderFile[]) => Promise<unknown>;
   filters?:
     | { title?: string; extensions: string }[]
     | { mime_types?: { title?: string; extensions: string }[]; max_file_size?: string; prevent_duplicates?: boolean };
@@ -328,6 +329,67 @@ test('超过 max_file_size 发 FILE_SIZE_ERROR（-600，与 plupload 同值）',
   assert.ok(err, '应当发出 Error 事件');
   assert.strictEqual(err![1].code, mod.UploadError.FILE_SIZE_ERROR);
   assert.strictEqual(mod.UploadError.FILE_SIZE_ERROR, -600);
+});
+
+test('只为仍在队列且校验通过的文件请求凭证，并保持每批索引', async () => {
+  const batches: UploadTokenRequest[][] = [];
+  const { uploader } = makeUploader({
+    auto_start: false,
+    max_file_size: 100,
+    getToken: files => {
+      const batch = batches.push(files);
+      return tokenStub(files).then(tokens => tokens.map((token, index) => {
+        const { ext } = files[index];
+        return { ...token, uptoken: `${batch}:${ext}`, key: `${batch}/file${ext}` };
+      }));
+    },
+  });
+  uploader.bind('FilesAdded', (up, files) => {
+    const removed = files.find(file => file.name === 'removed.txt');
+    if (removed) up.removeFile(removed);
+  });
+
+  uploader.addFile([fakeFile('large.png', 101), fakeFile('first.pdf')]);
+  uploader.addFile([
+    fakeFile('picture.jpg'), fakeFile(''), fakeFile('blocked.exe'), fakeFile(`${'a'.repeat(256)}.png`),
+    fakeFile('removed.txt'), fakeFile('last.csv'),
+  ]);
+  await tick();
+
+  assert.deepStrictEqual(batches, [
+    [{ bucket: 3, ext: '.pdf' }],
+    [{ bucket: 4, ext: '.jpg' }, { bucket: 3, ext: '.csv' }],
+  ]);
+  assert.deepStrictEqual(
+    uploader.files.map(file => [file.name, file.token, file.key]),
+    [['first.pdf', '1:.pdf', '1/file.pdf'], ['picture.jpg', '2:.jpg', '2/file.jpg'], ['last.csv', '2:.csv', '2/file.csv']],
+  );
+});
+
+test('异步校验剔除文件后再取凭证，取凭证期间 stop 后等待显式 start', async () => {
+  const requests: UploadTokenRequest[][] = [];
+  const qiniuCalls: QiniuCall[] = [];
+  let resolveTokens: (tokens: UploadTokenInfo[]) => void = () => {};
+  const { uploader, mod } = makeUploader({
+    before_upload_check: async (up, files) => {
+      await Promise.resolve();
+      up.removeFile(files[0]);
+    },
+    getToken: files => {
+      requests.push(files);
+      return new Promise(resolve => { resolveTokens = resolve; });
+    },
+  }, qiniuCalls);
+  uploader.addFile([fakeFile('removed.png'), fakeFile('accepted.pdf')]);
+  await tick();
+  assert.deepStrictEqual(requests, [[{ bucket: 3, ext: '.pdf' }]]);
+  uploader.stop();
+  resolveTokens(await tokenStub(requests[0]));
+  await tick();
+  assert.strictEqual(qiniuCalls.length, 0);
+  assert.strictEqual(uploader.files[0].status, mod.FileStatus.QUEUED);
+  uploader.start();
+  assert.strictEqual(qiniuCalls.length, 1);
 });
 
 // ── 4b. filters.mime_types 后缀白名单（plupload 的同名选项；换实现时漏过一次）─────────
@@ -586,7 +648,7 @@ test('auto_start:false 且未调用 start() 时不会自动上传', async () => 
 test('auto_start:false 时完成或停止上一批后，新批次需要再次调用 start()', async () => {
   for (const end of ['complete', 'stop'] as const) {
     const calls: QiniuCall[] = [];
-    const { uploader, events } = makeUploader({ auto_start: false }, calls);
+    const { uploader, events, mod } = makeUploader({ auto_start: false }, calls);
     uploader.addFile([fakeFile('first.png')]);
     uploader.start();
     await tick();
@@ -597,6 +659,7 @@ test('auto_start:false 时完成或停止上一批后，新批次需要再次调
     } else {
       uploader.stop();
       assert.strictEqual(calls[0].aborted, true);
+      assert.strictEqual(uploader.files[0].status, mod.FileStatus.QUEUED);
     }
 
     uploader.addFile([fakeFile('second.png')]);
@@ -604,9 +667,10 @@ test('auto_start:false 时完成或停止上一批后，新批次需要再次调
     assert.strictEqual(calls.length, 1, `上一批 ${end} 后，凭证到位不应启动新批次`);
 
     uploader.start();
-    assert.strictEqual(calls.length, 2);
+    assert.strictEqual(calls.length, end === 'stop' ? 3 : 2);
     const uploads = events.filter(event => event[0] === 'BeforeUpload');
-    assert.strictEqual(uploads[1][1][1].name, 'second.png');
+    assert.strictEqual(uploads.at(-1)?.[1][1].name, 'second.png');
+    if (end === 'stop') assert.strictEqual(uploads[1][1][1].name, 'first.png');
   }
 });
 

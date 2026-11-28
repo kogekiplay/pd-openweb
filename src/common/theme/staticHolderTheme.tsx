@@ -1,4 +1,5 @@
 import { ConfigProvider } from 'antd';
+import AntdConfigProvider from 'src/common/providers/theme/AntdConfigProvider';
 import { currentThemeSeed } from './applyThemeVars';
 import { antdTheme } from './palette';
 
@@ -17,6 +18,6 @@ import { antdTheme } from './palette';
  */
 export function installStaticHolderTheme(): void {
   ConfigProvider.config({
-    holderRender: children => <ConfigProvider theme={antdTheme(currentThemeSeed())}>{children}</ConfigProvider>,
+    holderRender: children => <AntdConfigProvider theme={antdTheme(currentThemeSeed())}>{children}</AntdConfigProvider>,
   });
 }

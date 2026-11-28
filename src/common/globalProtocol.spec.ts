@@ -264,6 +264,15 @@ async function scenarios(source: string) {
   assert.match(nonceText, /^fixed-uuid_\d+$/);
   invalid.setReply({ state: 1, encrypted: true, key: 42, data: 'cipher' });
   await assert.rejects(invalid.context.mdyAPI('Other', 'MalformedEncrypted', {}), /Invalid API response envelope/);
+
+  const unavailable = boot(source);
+  const failure = { response: { status: 503, data: { exception: 'service unavailable' } } };
+  unavailable.setFailure(failure);
+  await assert.rejects(unavailable.context.mdyAPI('Other', 'Unavailable', {}, { silent: true }));
+  assert.deepStrictEqual(unavailable.alerts, []);
+  unavailable.setFailure(failure);
+  await assert.rejects(unavailable.context.mdyAPI('Other', 'Unavailable', {}));
+  assert.equal(unavailable.alerts.length, 1);
   console.log('Global GET, sync, API errors, abort, SSE, AES and cache protocol passed');
 })().catch((error: unknown) => {
   console.error(error);

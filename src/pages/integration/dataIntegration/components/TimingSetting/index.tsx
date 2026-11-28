@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import cx from 'classnames';
 import dayjs from 'dayjs';
 import _ from 'lodash';
@@ -8,6 +8,7 @@ import { Tooltip } from 'ming-ui/antd-components';
 import datasourceApi from 'src/pages/integration/api/datasource';
 import scheduleConfigApi from 'src/pages/integration/api/scheduleConfig';
 import { navigateTo } from 'src/router/navigateTo';
+import { getIntegrationErrorMessage, getScheduleConfigUpdateError } from '../../requestResult';
 import CommonSelect from '../CommonSelect';
 
 const SettingWrapper = styled.div`
@@ -100,6 +101,8 @@ export default function TimingSetting(props) {
   } = props;
   const [setting, setSetting] = useState(settingValue || { readIntervalType: 0, readType: 0, config: {} });
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const requestPending = useRef(false);
   const [fields, setFields] = useState(sourceFields);
 
   useEffect(() => {
@@ -137,7 +140,7 @@ export default function TimingSetting(props) {
           res.readType === 1 && !sourceFields ? onSetSourceFields(() => setLoading(false)) : setLoading(false);
         } else {
           setLoading(false);
-          alert((res || {}).errorMsgList[0] || res.errorMsg || _l('获取失败'), 2);
+          alert(getIntegrationErrorMessage(res, _l('获取失败')), 2);
         }
       })
       .catch(() => {
@@ -181,7 +184,8 @@ export default function TimingSetting(props) {
       });
   };
 
-  const onSave = () => {
+  const onSave = async () => {
+    if (requestPending.current) return;
     if (setting.readIntervalType === 1 && !setting.readTime) {
       alert(_l('请选择每天读取具体时间'), 3);
       return;
@@ -194,15 +198,25 @@ export default function TimingSetting(props) {
       }
     }
 
-    scheduleConfigApi.update({ projectId, ...setting }).then(res => {
-      if (res && !res.errorMsgList) {
-        alert(_l('保存成功'));
-        onUpdateSuccess(setting);
-        onClose();
-      } else {
-        alert(res.errorMsgList[0] || res.errorMsg || _l('保存失败'), 2);
+    requestPending.current = true;
+    setSaving(true);
+    try {
+      const result = await scheduleConfigApi.update({ projectId, ...setting }, { silent: true });
+      const error = getScheduleConfigUpdateError(result, _l('保存失败'));
+      if (error) {
+        alert(error, 2);
+        return;
       }
-    });
+    } catch (error) {
+      alert(getIntegrationErrorMessage(error, _l('保存失败')), 2);
+      return;
+    } finally {
+      requestPending.current = false;
+      setSaving(false);
+    }
+    alert(_l('保存成功'));
+    onUpdateSuccess(setting);
+    onClose();
   };
 
   if (loading) {
@@ -371,7 +385,7 @@ export default function TimingSetting(props) {
             </div>
           ) : (
             <div className="flexRow alignItemsCenter">
-              <Button onClick={onSave}>{_l('保存')}</Button>
+              <Button onClick={onSave} disabled={saving}>{_l('保存')}</Button>
               <Button type="ghost" className="mLeft16" onClick={onClose}>
                 {_l('取消')}
               </Button>

@@ -2,6 +2,7 @@ import React from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import previewAttachments, { transformQiniuUrl } from 'src/components/previewAttachments/previewAttachments';
+import { getVotePreviewArgs } from './utils';
 
 /**
  * 单条投票项
@@ -36,7 +37,12 @@ class VoteItem extends React.Component<any, any> {
           <label htmlFor={itemDomId}>{option.name}</label>
         </div>
         {option.file && option.file !== 'undefined' ? (
-          <div onClick={() => previewAttachments(transformQiniuUrl(option.file))}>
+          <div
+            onClick={() => {
+              const { file, ext } = getVotePreviewArgs(option.file);
+              previewAttachments(transformQiniuUrl(file, ext ? { ext } : {}));
+            }}
+          >
             <img className="mTop10 mLeft30" height={90} src={option.thumbnailFile} />
           </div>
         ) : undefined}

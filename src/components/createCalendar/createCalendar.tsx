@@ -12,10 +12,22 @@ import createShare from 'src/components/createShare/createShare';
 import UploadFiles from 'src/components/UploadFiles';
 import { htmlDecodeReg, htmlEncodeReg, pathCompletion } from 'src/utils/common';
 import defineMethods from 'src/utils/defineMethods';
+import { createBusyRequestTracker, formatBusyDateRange } from './busyState';
 import SelectTimezone from './component/SelectTimezone';
 import timezone from './timezone';
 import taskHtml from './tpl/createCalendar.html';
 import './css/createCalendar.less';
+
+const busyRequestTracker = createBusyRequestTracker();
+const busyIconRoots = new WeakMap<HTMLElement, ReturnType<typeof createRoot>>();
+
+function getBusyIconRoot(el: HTMLElement): ReturnType<typeof createRoot> {
+  const existing = busyIconRoots.get(el);
+  if (existing) return existing;
+  const created = createRoot(el);
+  busyIconRoots.set(el, created);
+  return created;
+}
 
 const RangePicker = DatePicker.RangePicker;
 
@@ -159,8 +171,11 @@ const createCalendarMethods = defineMethods<CreateCalendarFields>()({
         // Dialog.confirm 也默认关掉了回车触发），真正的提交是模板里的 #calendarSubmitBtn
         CreateCalendar.methods.send();
       },
-      onCancel: () => {},
+      onCancel: () => {
+        busyRequestTracker.invalidate();
+      },
       handleClose: () => {
+        busyRequestTracker.invalidate();
         $('.createCalendar_container').parent().remove();
         $('.PositionContainer-wrapper').remove();
       },
@@ -220,6 +235,7 @@ const createCalendarMethods = defineMethods<CreateCalendarFields>()({
 
           _this.settings.allDay = checked;
           _this.initDateEvent();
+          CreateCalendar.methods.checkAllUserBusy();
         }}
       />,
     );
@@ -367,6 +383,7 @@ const createCalendarMethods = defineMethods<CreateCalendarFields>()({
       onOk: selectValue => {
         settings.Start = selectValue[0].format('YYYY-MM-DD HH:mm');
         settings.End = selectValue[1].format('YYYY-MM-DD HH:mm');
+        CreateCalendar.methods.checkAllUserBusy();
       },
       autoFillEndTime: 1,
     };
@@ -1175,6 +1192,7 @@ CreateCalendar.methods = {
 
   // 日程成员忙碌状态
   checkAllUserBusy: function () {
+    busyRequestTracker.nextBatch();
     $('.createAddMemberBox .imgMemberBox').each(function (this: HTMLElement) {
       CreateCalendar.methods.checkUserBusyState($(this));
     });
@@ -1205,6 +1223,8 @@ CreateCalendar.methods = {
       return false;
     }
 
+    const { batchId, memberRequestId } = busyRequestTracker.startMember(accountId);
+
     ajaxRequest
       .getUserBusyStatus({
         accountID: accountId,
@@ -1212,80 +1232,93 @@ CreateCalendar.methods = {
         endDate: moment(end).toISOString(),
       })
       .then(function (source) {
-        if (source.code === 1) {
+        if (!busyRequestTracker.isCurrent(accountId, batchId, memberRequestId)) {
+          return;
+        }
+        if (source && source.code === 1) {
           var data = source.data;
-          if (data.isBusy) {
+          const busyIconEl = $elem.find('.busyIconWrap')[0];
+          if (data && data.isBusy) {
             $elem.attr('busy', 'busy').addClass('imgMemberBusy');
 
-            var calendars = data.calendars;
+            var calendars = data.calendars || [];
 
-            const root = createRoot($elem.find('.busyIconWrap')[0]);
-            root.render(
-              <Tooltip
-                placement="bottom"
-                type="white"
-                title={
-                  <div className="memberBusyCalendarsWrap">
-                    <div
-                      style={{
-                        color: 'var(--color-error-text)',
-                      }}
-                      className="mBottom5"
-                    >
-                      {_l('他的日程与您创建的日程有冲突')}
-                    </div>
-                    <div className="memberCalendars mBottom20">
-                      {calendars.map((calendar, index) => {
-                        var calendarTime = '';
-                        if (calendar.allDay == 'true') {
-                          calendarTime =
-                            moment(calendar.startTime).format(getFormatText(calendar.startTime, 'YYYY-MM-DD')) +
-                            ' - ' +
-                            moment(calendar.endTime).format(getFormatText(calendar.endTime, 'YYYY-MM-DD ')) +
-                            _l('(全天)');
-                        } else {
-                          calendarTime =
-                            moment(calendar.startTime).format(getFormatText(calendar.startTime, 'YYYY-MM-DD HH:mm')) +
-                            ' - ' +
-                            moment(calendar.endTime).format(getFormatText(calendar.endTime, 'YYYY-MM-DD HH:mm'));
-                        }
-
-                        return (
-                          <div key={index} className="memberCalendarItem">
-                            <div className="memberCalendarTime textTertiary">{calendarTime}</div>
-                            <div className="memberCalendarName overflow_ellipsis">
-                              <a
-                                className="overflow_ellipsis"
-                                target="_blank"
-                                href={pathCompletion(`/apps/calendar/detail_${calendar.calendarID}`)}
-                              >
-                                {htmlEncodeReg(calendar.calendarName)}
-                              </a>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <div className="loobCalendars">
-                      <a
-                        className="lookAllCalendars"
-                        target="_blank"
-                        href={pathCompletion(`/apps/calendar/home?userID=${accountId}&date=${start}&view=agendaWeek`)}
+            if (busyIconEl) {
+              const root = getBusyIconRoot(busyIconEl);
+              root.render(
+                <Tooltip
+                  placement="bottom"
+                  type="white"
+                  title={
+                    <div className="memberBusyCalendarsWrap">
+                      <div
+                        style={{
+                          color: 'var(--color-error-text)',
+                        }}
+                        className="mBottom5"
                       >
-                        {_l('查看他的空闲时间 >')}
-                      </a>
+                        {_l('他的日程与您创建的日程有冲突')}
+                      </div>
+                      <div className="memberCalendars mBottom20">
+                        {calendars.map((calendar, index) => {
+                          var calendarTime = '';
+                          if (calendar.allDay == 'true') {
+                            calendarTime =
+                              moment(calendar.startTime).format(getFormatText(calendar.startTime, 'YYYY-MM-DD')) +
+                              ' - ' +
+                              moment(calendar.endTime).format(getFormatText(calendar.endTime, 'YYYY-MM-DD ')) +
+                              _l('(全天)');
+                          } else {
+                            calendarTime =
+                              moment(calendar.startTime).format(getFormatText(calendar.startTime, 'YYYY-MM-DD HH:mm')) +
+                              ' - ' +
+                              moment(calendar.endTime).format(getFormatText(calendar.endTime, 'YYYY-MM-DD HH:mm'));
+                          }
+
+                          return (
+                            <div key={calendar.calendarID || index} className="memberCalendarItem">
+                              <div className="memberCalendarTime textTertiary">{calendarTime}</div>
+                              <div className="memberCalendarName overflow_ellipsis">
+                                <a
+                                  className="overflow_ellipsis"
+                                  target="_blank"
+                                  href={pathCompletion(`/apps/calendar/detail_${calendar.calendarID}`)}
+                                >
+                                  {htmlEncodeReg(calendar.calendarName)}
+                                </a>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="loobCalendars">
+                        <a
+                          className="lookAllCalendars"
+                          target="_blank"
+                          href={pathCompletion(`/apps/calendar/home?userID=${accountId}&date=${start}&view=agendaWeek`)}
+                        >
+                          {_l('查看他的空闲时间 >')}
+                        </a>
+                      </div>
                     </div>
-                  </div>
-                }
-              >
-                <span className="busyIcon pointer"></span>
-              </Tooltip>,
-            );
+                  }
+                >
+                  <span className="busyIcon pointer"></span>
+                </Tooltip>,
+              );
+            }
           } else {
             $imgMemberMessage.find('.hoverMemberContainer').hide();
             $elem.attr('busy', '').removeClass('imgMemberBusy');
+            if (busyIconEl) {
+              const root = getBusyIconRoot(busyIconEl);
+              root.render(<span className="busyIcon pointer"></span>);
+            }
           }
         }
+      })
+      .catch(function () {
+        // Ignore transient busy check failures
       });
     return undefined;
   },
@@ -1293,13 +1326,7 @@ CreateCalendar.methods = {
   // 获取日程时间
   getDialogTime: function () {
     var settings = CreateCalendar.settings;
-    var startDate = settings.Start;
-    var endDate = settings.End;
-
-    return {
-      start: settings.allDay ? moment(startDate).format('YYYY-MM-DD') + ' 00:00' : startDate,
-      end: settings.allDay ? moment(endDate).format('YYYY-MM-DD') + ' 23:59' : endDate,
-    };
+    return formatBusyDateRange(settings.Start, settings.End, Boolean(settings.allDay));
   },
 
   // 是否查看创建的日程
@@ -1490,6 +1517,7 @@ CreateCalendar.methods = {
           source.data.startDate = start;
           source.data.endDate = end;
           source.data.isRecur = isRecur;
+          busyRequestTracker.invalidate();
           $('.createCalendar_container').parent().remove();
 
           if (_.isFunction(settings.callback)) {

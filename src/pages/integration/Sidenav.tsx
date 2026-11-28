@@ -4,8 +4,6 @@ import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { MdLink } from 'ming-ui';
-import { hasPermission } from 'src/components/checkPermission';
-import { PERMISSION_ENUM } from 'src/pages/Admin/enum';
 import { VersionProductType } from 'src/utils/enum';
 import { getFeatureStatus } from 'src/utils/project';
 import { dataIntegrationList, list } from './config';
@@ -62,15 +60,9 @@ class Sidenav extends React.Component<any, any> {
     }
   }
   override render() {
-    const { match = { params: {} }, myPermissions = [], menuAuth = {}, currentProjectId } = this.props;
+    const { match = { params: {} }, menuAuth = {}, currentProjectId } = this.props;
     const { type = '' } = match.params;
-    const hasDataIntegrationAuth =
-      !_.get(window, 'md.global.SysSettings.hideDataPipeline') &&
-      hasPermission(myPermissions, [
-        PERMISSION_ENUM.CREATE_SYNC_TASK,
-        PERMISSION_ENUM.MANAGE_SYNC_TASKS,
-        PERMISSION_ENUM.MANAGE_DATA_SOURCES,
-      ]);
+    const hasDataIntegrationAuth = !_.get(window, 'md.global.SysSettings.hideDataPipeline') && menuAuth.hasAccess;
 
     return (
       <Wrap>
@@ -100,7 +92,9 @@ class Sidenav extends React.Component<any, any> {
                   (o.type === 'dataConnect' && menuAuth.noCreateTaskMenu) ||
                   (o.type === 'task' && menuAuth.noSyncTaskMenu) ||
                   (o.type === 'source' && menuAuth.noSourceMenu) ||
-                  (o.type === 'dataMirror' && !getFeatureStatus(currentProjectId, VersionProductType.dataMirror))
+                  (o.type === 'dataMirror' &&
+                    (menuAuth.noMirrorMenu || !getFeatureStatus(currentProjectId, VersionProductType.dataMirror))) ||
+                  (o.type === 'stats' && menuAuth.noStatsMenu)
                 ) {
                   return null;
                 }

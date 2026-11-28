@@ -1,7 +1,9 @@
+import { createContext, useContext } from 'react';
 import type { PropsWithChildren } from 'react';
 import { StyleProvider, autoPrefixTransformer, legacyLogicalPropertiesTransformer } from '@ant-design/cssinjs';
 import { ConfigProvider } from 'antd';
-import { antdConfigProviderProps } from 'src/common/config/theme/antdConfig';
+import type { ThemeConfig } from 'antd';
+import { getAntdConfigProviderProps } from 'src/common/config/theme/antdConfig';
 import { getAntdThemeConfig } from 'src/common/config/theme/antdTheme';
 
 /**
@@ -36,12 +38,19 @@ export const getAntdStyleProviderProps = (): StyleCompatibilityProps => {
 };
 
 export const getCurrentAntdThemeConfig = getAntdThemeConfig;
-export default function AntdConfigProvider({ children }: PropsWithChildren) {
+const compatibilityContext = createContext(false);
+
+export default function AntdConfigProvider({ children, theme }: PropsWithChildren<{ theme?: ThemeConfig }>) {
+  const hasProvider = useContext(compatibilityContext);
+  if (hasProvider && !theme) return <>{children}</>;
+
   return (
-    <StyleProvider {...getAntdStyleProviderProps()}>
-      <ConfigProvider {...antdConfigProviderProps} theme={getCurrentAntdThemeConfig()}>
-        {children}
-      </ConfigProvider>
-    </StyleProvider>
+    <compatibilityContext.Provider value>
+      <StyleProvider {...getAntdStyleProviderProps()}>
+        <ConfigProvider {...getAntdConfigProviderProps()} theme={theme || getCurrentAntdThemeConfig()}>
+          {children}
+        </ConfigProvider>
+      </StyleProvider>
+    </compatibilityContext.Provider>
   );
 }

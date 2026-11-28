@@ -19,8 +19,8 @@ export default function WithTitle(props) {
   const { title, component: Comp, preCallback, ...rest } = props;
   const routeProps = useRouteProps();
 
-  // preCallback 在 v4 里是 componentDidMount 时调一次。这里用 ref 保证同样只调一次：
-  // element 会随每次导航重新渲染，直接在渲染里调会重复触发。
+  // genRouteComponent 按逻辑路由给 element 设置 key。切换逻辑路由会重新挂载，
+  // 同一路由的 exact/splat 切换继续共用本次挂载，preCallback 只执行一次。
   const called = React.useRef(false);
   React.useEffect(() => {
     if (called.current) return;

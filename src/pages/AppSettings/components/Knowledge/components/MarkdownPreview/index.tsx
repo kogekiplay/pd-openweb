@@ -1,4 +1,5 @@
 import MarkdownIt from 'markdown-it';
+import { sanitizeMarkdownPreviewHtml } from 'src/utils/core/sanitizeHtml';
 import './index.less';
 
 const mdParser = new MarkdownIt({
@@ -13,10 +14,12 @@ const mdParser = new MarkdownIt({
 // http://u:p@h.com/x 被【截断】成 http://u，剩下的部分变纯文本。
 mdParser.linkify.set({ fuzzyLink: true, urlAuth: true });
 
+export const renderMarkdown = (content: string): string => sanitizeMarkdownPreviewHtml(mdParser.render(content));
+
 const MarkdownPreview = ({ content }) => {
   if (!content) return null;
 
-  return <div className="markdownPreview" dangerouslySetInnerHTML={{ __html: mdParser.render(content) }} />;
+  return <div className="markdownPreview" dangerouslySetInnerHTML={{ __html: renderMarkdown(content) }} />;
 };
 
 export default MarkdownPreview;

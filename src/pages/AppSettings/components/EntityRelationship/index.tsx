@@ -70,8 +70,11 @@ function EntityRelationship(props) {
   const layoutModuleRef = useRef(null);
   const controlShowAllMap = useRef({});
   const isShowAllControls = useRef(false);
+  const layoutVersionRef = useRef(0);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
+    mountedRef.current = true;
     let mounted = true;
 
     async function loadComp() {
@@ -166,6 +169,8 @@ function EntityRelationship(props) {
 
     return () => {
       mounted = false;
+      mountedRef.current = false;
+      layoutVersionRef.current += 1;
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
@@ -221,8 +226,11 @@ function EntityRelationship(props) {
           controlShowAllMap.current[l.worksheetId] = false;
         });
         if (!res.length) return;
-        onLayout(res);
-        onFitRect({ maxScale: 1 });
+        onLayout(res).then(committed => {
+          if (committed) {
+            onFitRect({ maxScale: 1 });
+          }
+        });
       });
   };
 
@@ -235,17 +243,26 @@ function EntityRelationship(props) {
         l.controls.find(m => m.dataSource === worksheetId),
     );
     setFilterWorksheet(selected);
-    onLayout(filterList, { light: worksheetId });
-    onCenterCell(worksheetId);
+    onLayout(filterList, { light: worksheetId }).then(committed => {
+      if (committed && worksheetId) {
+        onCenterCell(worksheetId);
+      }
+    });
   };
 
   const onCloseFilter = () => {
-    onLayout(allData.current);
-    onCenterCell(filterWorksheet.worksheetId);
+    const targetWorksheetId = filterWorksheet?.worksheetId;
     setFilterWorksheet(undefined);
+    onLayout(allData.current).then(committed => {
+      if (committed && targetWorksheetId) {
+        onCenterCell(targetWorksheetId);
+      }
+    });
   };
 
   const onLayout = async (list, options = {}) => {
+    if (!graphRef.current || !layoutModuleRef.current) return false;
+    const layoutVersion = ++layoutVersionRef.current;
     const { light = undefined } = options;
 
     const data = list.map(l => ({
@@ -423,6 +440,10 @@ function EntityRelationship(props) {
 
     await dagreLayout.execute({ nodes, edges });
 
+    if (!mountedRef.current || layoutVersion !== layoutVersionRef.current || !graphRef.current) {
+      return false;
+    }
+
     const laidOut = [];
     dagreLayout.forEachNode(node => laidOut.push({ ...node._original, x: node.x, y: node.y }));
 
@@ -441,6 +462,7 @@ function EntityRelationship(props) {
     // 边不再从 layout 的返回值取：dagre 不改边，而 x6 需要的是原始那套
     // router/connector 配置，直接用入参更忠实。
     graphRef.current.fromJSON({ nodes: newNodes, edges });
+    return true;
   };
 
   const onCreate = async (_type, param) => {
@@ -470,9 +492,11 @@ function EntityRelationship(props) {
     let list = allData.current.concat(info);
     setWorksheetList(list);
     allData.current = list;
-    onLayout(list);
     setCreateNewVisible(false);
-    onCenterCell(res.workSheetId);
+    const committed = await onLayout(list);
+    if (committed) {
+      onCenterCell(res.workSheetId);
+    }
   };
 
   const setGraphZoom = (type: boolean) => {
@@ -487,6 +511,7 @@ function EntityRelationship(props) {
   };
 
   const onFitRect = ({ maxScale } = {}) => {
+    if (!graphRef.current) return;
     const rectWidth = $('#relationshipWrap').width();
     const rectHeight = $('#relationshipWrap').height();
     graphRef.current.zoomToFit({
@@ -539,6 +564,7 @@ function EntityRelationship(props) {
   };
 
   const onCenterCell = (worksheetId: string) => {
+    if (!graphRef.current) return;
     const cell = graphRef.current.getCellById(worksheetId);
 
     if (cell) {

@@ -37,9 +37,15 @@ const scheduleConfig = {
    * @returns {Promise<Boolean, ErrorModel>}
    **/
   update: function (args: ApiArgs, options?: ApiOptions) {
-    base.ajaxOptions.url = base.server(options) + 'scheduleConfig/update';
-    base.ajaxOptions.type = 'POST';
-    return mdyAPI(controllerName, 'scheduleConfigupdate', JSON.stringify(args), $.extend(base, options));
+    return mdyAPI(controllerName, 'scheduleConfigupdate', JSON.stringify(args), {
+      ...options,
+      ajaxOptions: {
+        ...base.ajaxOptions,
+        url: base.server(options) + 'scheduleConfig/update',
+        type: 'POST',
+        ...options?.ajaxOptions,
+      },
+    });
   },
 
   /**

@@ -7,6 +7,7 @@ import upgradeController from 'src/api/upgrade';
 import preall from 'src/common/preall';
 import { getRequest } from 'src/utils/common';
 import mdLogo from './images/mdLogo.png';
+import { resolveCanvasBackgroundColor } from './resolveCanvasBackground';
 import './index.less';
 
 const contactInfo = [
@@ -80,7 +81,7 @@ class ContractCom extends Component<any, any> {
       canvas.height = height * scaleBy;
       context.scale(scaleBy, scaleBy);
       html2canvas($wrap, {
-        backgroundColor: 'var(--color-background-primary)',
+        backgroundColor: resolveCanvasBackgroundColor($wrap),
         allowTaint: true,
         scale: scaleBy,
         logging: false,

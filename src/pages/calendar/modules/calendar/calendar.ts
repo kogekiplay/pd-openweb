@@ -1,3 +1,6 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import type { Root } from 'react-dom/client';
 import type {
   DateClickInfo,
   DateSelectInfo,
@@ -18,19 +21,60 @@ import calendarEdit from '../calendarDetail';
 import afterRefreshOp from '../calendarDetail/lib/afterRefreshOp';
 import recurCalendarUpdate from '../calendarDetail/lib/recurCalendarUpdateDialog';
 import Comm from '../comm/comm';
+import CalendarSettings from './CalendarSettings';
+import {
+  loadCalendarSettings,
+  saveCalendarSettings,
+  type CalendarDisplaySettings,
+} from './calendarPreferences';
 import { toTimeDelta } from './delta';
+import { computeDropResizeRange, createPendingMutationGuard } from './eventMutation';
 import {
   createCalendarInstance,
   destroyCalendar,
   changeView as fcChangeView,
   getDate as fcGetDate,
   getViewName as fcGetViewName,
+  isListMode,
   refetchEvents as fcRefetchEvents,
+  setListMode,
   toV2View,
   toV7View,
+  updateCalendarOptions,
 } from './fcInstance';
 import listHtml from './tpl/list.html';
 import './calendar.less';
+
+const pendingMutationGuard = createPendingMutationGuard();
+let displaySettings: CalendarDisplaySettings = loadCalendarSettings();
+let listRequestId = 0;
+let settingsRoot: Root | null = null;
+let settingsContainer: HTMLDivElement | null = null;
+
+function buildViewsConfig(weekDays: 5 | 7) {
+  return {
+    dayGridMonth: { titleFormat: { year: 'numeric', month: 'long' } as const, dayHeaderFormat: { weekday: 'short' } as const },
+    timeGridWeek: {
+      titleFormat: { year: 'numeric', month: 'long', day: 'numeric' } as const,
+      dayHeaderFormat: { day: '2-digit', weekday: 'short' } as const,
+      weekends: weekDays === 7,
+    },
+    timeGridDay: {
+      titleFormat: { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' } as const,
+    },
+  };
+}
+
+function unmountSettingsModal() {
+  if (settingsRoot) {
+    settingsRoot.unmount();
+    settingsRoot = null;
+  }
+  if (settingsContainer && settingsContainer.parentNode) {
+    settingsContainer.parentNode.removeChild(settingsContainer);
+    settingsContainer = null;
+  }
+}
 
 /**
  * v7 的事件对象是 EventApi，自定义字段收在 extendedProps 里；
@@ -38,7 +82,7 @@ import './calendar.less';
  * 这样回调体不用逐行改，改动集中在签名上。
  */
 function v2Event(e: any): FcEvent {
-  return { ...(e.extendedProps || {}), id: e.id, title: e.title, start: e.start, end: e.end };
+  return { ...(e.extendedProps || {}), id: e.id, title: e.title, start: e.start, end: e.end, allDay: e.allDay };
 }
 
 /** fullcalendar v3 的事件对象 */
@@ -106,67 +150,39 @@ Calendar.settings = {
 
 Calendar.Method = {
   loadFullCalendar: function (parameter: Record<string, any>) {
+    displaySettings = loadCalendarSettings();
     createCalendarInstance(document.getElementById('calendar'), {
       headerToolbar: {
         left: 'today prev,next title refresh',
         center: '',
-        // v2 的 agendaDay/agendaWeek/month 改成 v7 的名字；"列表"不再靠往工具栏
-        // 注入一个假按钮再 destroy 掉日历，直接用 v7 内置的 listMonth 视图。
-        // 放 right 而不是 center：v7 的工具栏是 space-between 的三块，放 center
-        // 时这组按钮会停在偏左的位置，右边空一大片（1440 宽下右侧空约 360px）。
-        right: 'timeGridDay,timeGridWeek,dayGridMonth,listMonth',
+        right: 'settings dayView,weekView,monthView,listView',
       },
-      // v7：buttonText 被移除，改成 buttons 映射的 .text，且 key 必须是精确视图名
+      // v7：buttonText 被移除，改成 buttons 映射的 .text
       buttons: {
         today: { text: _l('今天') },
-        refresh: { text: _l('刷新'), click: () => fcRefetchEvents() },
-        timeGridDay: { text: _l('日') },
-        timeGridWeek: { text: _l('周') },
-        dayGridMonth: { text: _l('月') },
-        listMonth: { text: _l('列表') },
+        refresh: { text: _l('刷新'), click: () => Calendar.Method.rememberClick() },
+        settings: { text: _l('设置'), click: () => Calendar.Method.openDisplaySettings() },
+        dayView: { text: _l('日'), click: () => Calendar.Method.enterGridView('agendaDay') },
+        weekView: { text: _l('周'), click: () => Calendar.Method.enterGridView('agendaWeek') },
+        monthView: { text: _l('月'), click: () => Calendar.Method.enterGridView('month') },
+        listView: { text: _l('列表'), click: () => Calendar.Method.enterListView() },
       },
       timeZone: 'local',
       locale: getCookie('i18n_langtag') || window.getDefaultLangKey(),
       initialDate: parameter.date,
-      firstDay: 0, // 第一列显示周几  0：周日
+      firstDay: displaySettings.firstDay,
       initialView: toV7View(parameter.currentView),
       slotDuration: '00:30:00',
       scrollTime: parameter.scrollTime,
-      // 【删掉了 height 与 handleWindowResize 两个选项】两者都是死配置，删掉与现状等价：
-      //
-      // height 原来写的是
-      //   $(window).height() - $('.fc-day-grid').height() - $('#topBarContainer').height() - 15
-      // 但 .fc-day-grid 在【构造日历的这一刻还没渲染出来】，jQuery 取不到元素，
-      // .height() 返回 undefined，整个表达式恒为 NaN。浏览器丢弃非法的 inline height，
-      // 所以 FullCalendar 一直在用它自己的默认高度 —— 这行从来没生效过
-      //（迁移前后逐字相同，不是 v7 引入的）。留着只会每次渲染刷一条
-      //   `NaN` is an invalid value for the `height` css style property
-      //
-      // handleWindowResize 是 v2/v3 的选项，v7 已移除；传进去只会得到
-      //   FullCalendar: Unknown option `handleWindowResize`
-      // v7 自己用 ResizeObserver 处理尺寸变化，没有关掉它的开关。
       selectable: true,
       selectMirror: true,
       editable: true,
       dayMaxEventRows: eventLimitNum(),
       moreLinkClick: 'popover',
-      // v7 内置的当前时间红线 —— 取代原来往 .fc-time-grid 手工塞 .rect div 的那段
       nowIndicator: true,
-      // v2 的 axisFormat
       slotHeaderFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
-      // v2 的 timeFormat
       eventTimeFormat: { hour: 'numeric', minute: '2-digit', hour12: false },
-      // v2 的 titleFormat / columnFormat 是「一个对象里按视图分」，v7 要拆进 views
-      views: {
-        dayGridMonth: { titleFormat: { year: 'numeric', month: 'long' }, dayHeaderFormat: { weekday: 'short' } },
-        timeGridWeek: {
-          titleFormat: { year: 'numeric', month: 'long', day: 'numeric' },
-          dayHeaderFormat: { day: '2-digit', weekday: 'short' },
-        },
-        timeGridDay: {
-          titleFormat: { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' },
-        },
-      },
+      views: buildViewsConfig(displaySettings.weekDays),
       // v2 是 events: { url, data }，由库自己发请求并按 startParam/endParam 传时间范围。
       // v7 用函数式事件源：范围由 info.start / info.end 给出，我们自己发请求。
       events: function (
@@ -279,10 +295,17 @@ Calendar.Method = {
       // 记住当前视图（仍按 v2 的名字写回 localStorage，与旧版本互相兼容），
       // 再做一次视图相关的样式调整。
       datesSet: function (info: DatesSetInfo) {
-        safeLocalStorageSetItem('lastView', toV2View(info.view.type));
+        if (isListMode()) {
+          Calendar.Method.syncToolbarState('list');
+          return;
+        }
+        const v2View = toV2View(info.view.type);
+        safeLocalStorageSetItem('lastView', v2View);
+        Calendar.Method.syncToolbarState(v2View);
         Calendar.Method.editViewStyle();
       },
       loading: function (isLoading: boolean) {
+        if (isListMode()) return;
         if (isLoading) {
           $('#calendarLoading').show();
           $('#calInvite').removeClass('bgColorPrimary');
@@ -433,15 +456,8 @@ Calendar.Method = {
     // v7 用的是 .fc-toolbar-chunk，$('.fc-center') 是空集合，按钮从来没被插进去过。
     // 留着只会让人以为列表按钮是这里来的。
 
-    // 添加新建日程按钮
-    var fcToolbar = $('.fc-toolbar');
-    if (fcToolbar.children('.addNewCalendarBox').length == 0) {
-      fcToolbar.prepend(
-        '<div class="addNewCalendarBox bgColorPrimary hoverBgColorPrimaryDark" id="addNewCalendar"><i class="icon-plus"></i>' +
-          _l('新日程') +
-          '</div>',
-      );
-    }
+    // 添加新建日程按钮（React 19 异步提交后由 syncToolbarState 兜底补挂）
+    Calendar.Method.ensureToolbarWidgets();
 
     var $container = $('#container');
     var hoverTitleTimer: NodeJS.Timeout | undefined;
@@ -552,10 +568,12 @@ Calendar.Method = {
       '.notAllDayOver',
     );
 
-    // 创建日程
-    $('#addNewCalendar').on('click', function () {
-      createCalendar();
-    });
+    // 创建日程（委托到 #calendar，避免 React 19 异步提交前按钮尚未挂载导致绑不上）
+    $('#calendar')
+      .off('click.addNewCalendar')
+      .on('click.addNewCalendar', '#addNewCalendar', function () {
+        createCalendar();
+      });
 
     $('.fc-button-group button').addClass('colorPrimary borderColorPrimary');
     $('.fc-prev-button,.fc-next-button,.fc-today-button').hover(
@@ -571,11 +589,123 @@ Calendar.Method = {
     });
   },
 
+  ensureToolbarWidgets: function () {
+    var fcToolbar = $('#calendar .fc-toolbar');
+    if (fcToolbar.length && fcToolbar.children('.addNewCalendarBox').length == 0) {
+      fcToolbar.prepend(
+        '<div class="addNewCalendarBox bgColorPrimary hoverBgColorPrimaryDark" id="addNewCalendar"><i class="icon-plus"></i>' +
+          _l('新日程') +
+          '</div>',
+      );
+    }
+  },
+
+  syncToolbarState: function (explicitView?: string) {
+    Calendar.Method.ensureToolbarWidgets();
+    var viewName = explicitView || Calendar.Method.getViewName() || 'agendaDay';
+    var isList = viewName === 'list';
+
+    var viewToButton: Record<string, string> = {
+      agendaDay: '.fc-dayView-button',
+      agendaWeek: '.fc-weekView-button',
+      month: '.fc-monthView-button',
+      list: '.fc-listView-button',
+    };
+
+    $('#calendar .fc-dayView-button, #calendar .fc-weekView-button, #calendar .fc-monthView-button, #calendar .fc-listView-button').removeClass(
+      'fc-button-active',
+    );
+    var activeSelector = viewToButton[viewName];
+    if (activeSelector) {
+      $('#calendar ' + activeSelector).addClass('fc-button-active');
+    }
+
+    // 仅周/月视图展示日历设置入口（每周天数 & 周起始日）
+    var showSettings = viewName === 'agendaWeek' || viewName === 'month';
+    $('#calendar .fc-settings-button').toggle(showSettings);
+
+    // 列表模式隐藏网格与翻页按钮，展示独立跨月分页列表
+    $('#calendar .fc-today-button, #calendar .fc-prev-button, #calendar .fc-next-button').toggle(!isList);
+    $('#calendar .fc-view').toggle(!isList);
+    $('#calendarList').toggle(isList);
+
+    if (isList && CurrentDate) {
+      var days = [0, 1, 2, 3, 4, 5, 6].map(function (item) {
+        return moment().day(item).format('dddd');
+      });
+      var listTitle =
+        _l('%0年%1月%2日', CurrentDate.getFullYear(), CurrentDate.getMonth() + 1, CurrentDate.getDate()) +
+        ' ' +
+        days[CurrentDate.getDay()];
+      $('#calendar .fc-toolbar-title').text(listTitle);
+    }
+  },
+
+  enterListView: function (skipSave?: boolean) {
+    setListMode(true, () => Calendar.Method.refreshListView(true));
+    if (!skipSave) {
+      safeLocalStorageSetItem('lastView', 'list');
+    }
+    Calendar.Method.syncToolbarState('list');
+    Calendar.Method.calendarList(
+      moment().format('YYYY-MM-DD HH:mm:ss'),
+      moment().add(2, 'months').startOf('month').format('YYYY-MM-DD'),
+      true,
+    );
+  },
+
+  enterGridView: function (v2View: string) {
+    var wasList = isListMode();
+    listRequestId += 1;
+    setListMode(false);
+    safeLocalStorageSetItem('lastView', v2View);
+    $('#calendarLoading').hide();
+    $('#calendar').css('visibility', 'visible');
+    Calendar.Method.syncToolbarState(v2View);
+    fcChangeView(v2View);
+    if (wasList) {
+      fcRefetchEvents();
+    }
+  },
+
+  refreshListView: function (preserveScroll?: boolean) {
+    var currentQueryEnd = $('#calendarListMore').attr('queryend') || $('#calendarListMoreData').text().trim();
+    var endDate = currentQueryEnd
+      ? moment(currentQueryEnd).format('YYYY-MM-DD')
+      : moment().add(2, 'months').startOf('month').format('YYYY-MM-DD');
+    var scrollTop = preserveScroll ? $('.calendarList').scrollTop() || 0 : 0;
+    Calendar.Method.calendarList(moment().format('YYYY-MM-DD HH:mm:ss'), endDate, true, scrollTop);
+  },
+
+  openDisplaySettings: function () {
+    unmountSettingsModal();
+    settingsContainer = document.createElement('div');
+    document.body.appendChild(settingsContainer);
+    settingsRoot = createRoot(settingsContainer);
+
+    var currentView = Calendar.Method.getViewName();
+    settingsRoot.render(
+      React.createElement(CalendarSettings, {
+        settings: displaySettings,
+        showWeekDays: currentView !== 'month',
+        onClose: unmountSettingsModal,
+        onSave: (nextSettings: CalendarDisplaySettings) => {
+          displaySettings = saveCalendarSettings(nextSettings);
+          updateCalendarOptions({
+            firstDay: displaySettings.firstDay,
+            views: buildViewsConfig(displaySettings.weekDays),
+          });
+          unmountSettingsModal();
+        },
+      }),
+    );
+  },
+
   // 日程初始化
   init: function () {
     var lastView = window.localStorage.getItem('lastView');
     var scrollTime = moment(CurrentDate.getTime() - 170 * 60 * 1000).format('HH:mm:ss'); // 时间轴居中差不多差170分钟
-    var parameter = {
+    var parameter: Record<string, any> = {
       date: CurrentDate,
       scrollTime: scrollTime,
     };
@@ -591,24 +721,17 @@ Calendar.Method = {
 
     if (lastView == 'list') {
       parameter.currentView = 'agendaDay';
-      Calendar.Method.calendarList(
-        moment().format('YYYY-MM-DD HH:mm:ss'),
-        moment().add('2', 'months').format('YYYY-MM-01'),
-        true,
-      ); // 添加列表数据
+      setListMode(true, () => Calendar.Method.refreshListView(true));
       destroyCalendar();
       Calendar.Method.loadFullCalendar(parameter);
-
-      $('#calendar').find('.fc-view-container,.fc-left').hide();
-      $('#calendarList').css('display', 'block');
-      // v2 时代靠给 view.name 赋值伪装成 list 视图；v7 有内置 listMonth，直接切过去
-      fcChangeView('list');
+      Calendar.Method.enterListView(true);
     } else {
-      if (['agendaDay', 'agendaWeek', 'month'].indexOf(lastView) == -1) {
+      if (['agendaDay', 'agendaWeek', 'month'].indexOf(lastView || '') == -1) {
         lastView = 'agendaDay';
         safeLocalStorageSetItem('lastView', 'agendaDay');
       }
 
+      setListMode(false);
       parameter.currentView = lastView;
       Calendar.Method.loadFullCalendar(parameter);
     }
@@ -734,13 +857,30 @@ Calendar.Method = {
       return;
     }
 
+    if (event.canEdit === false) {
+      alert(_l('您没有权限修改该日程'), 3);
+      revertFunc();
+      return;
+    }
+
+    var eventKey = String(event.id || event.eventID || '');
+    var releasePending = pendingMutationGuard.tryAcquire(eventKey);
+    if (!releasePending) {
+      revertFunc();
+      return;
+    }
+
+    var cancelChange = function () {
+      releasePending();
+      revertFunc();
+    };
+
     if (event.hasMember) {
-      // Calendar.Method.afterRefreshOp(event, delta, revertFunc);
       afterRefreshOp(function (...args) {
-        Calendar.Method.ajaxAfterDrop(event, delta, revertFunc, args[0], args[1]);
-      }, revertFunc);
+        Calendar.Method.ajaxAfterDrop(event, delta, revertFunc, args[0], args[1], releasePending);
+      }, cancelChange);
     } else {
-      Calendar.Method.ajaxAfterDrop(event, delta, revertFunc, false, false);
+      Calendar.Method.ajaxAfterDrop(event, delta, revertFunc, false, false, releasePending);
     }
   },
 
@@ -748,37 +888,36 @@ Calendar.Method = {
    * 编辑日程时间
    * @param  {Object} event  拖拽事件
    * @param  {Object} delta  变化时间
-   * @param  {Function} reverFunc 还原日程位置
+   * @param  {Function} revertFunc 还原日程位置
    * @param  {Boolean} reType 是否发送邀请
    * @param  {Boolean} directRun 非重复日发送邀请则无需继续弹框确认
-   * @return {[type]}        [description]
+   * @param  {Function} releasePending 释放并发锁
    */
-  ajaxAfterDrop: function (event, delta, revertFunc, reType, directRun) {
+  ajaxAfterDrop: function (event, delta, revertFunc, reType, directRun, releasePending = () => {}) {
+    var cancelChange = function () {
+      releasePending();
+      revertFunc();
+    };
+
     var editCalendaTimeFun = function (isAllCalendar) {
       var calendarID = event.id;
       var recurTime = event.recurTime; // 复发时间
-      var starDate = moment(event.start).format('YYYY-MM-DD HH:mm');
-      var endDate = moment(event.end).format('YYYY-MM-DD HH:mm');
-      var isAllDay = event.isAllDay;
-      // 【不要写 delta._days / ._milliseconds】那是 moment.Duration 的内部字段，
-      // FullCalendar v7 换成了自己的 { years, months, days, milliseconds }，见 ./delta.ts
+      var isAllDay = Boolean(event.allDay || event.isAllDay);
       const { dayDelta, minuteDelta } = toTimeDelta(delta);
-
-      if (isAllCalendar) {
-        starDate = event.oldStartTime;
-        endDate = event.oldEndTime;
-      }
-
-      if (isAllDay) {
-        starDate = starDate.split(' ')[0];
-        endDate = moment(event.end).day(-1).format('YYYY-MM-DD');
-      }
+      const { startIso, endIso } = computeDropResizeRange({
+        start: event.start,
+        end: event.end,
+        oldStartTime: event.oldStartTime,
+        oldEndTime: event.oldEndTime,
+        isAllDay,
+        isAllCalendar: Boolean(isAllCalendar),
+      });
 
       calendarAjax
         .editCalendarTime({
           calendarID: calendarID,
-          start: moment(starDate).toISOString(),
-          end: moment(endDate).toISOString(),
+          start: startIso,
+          end: endIso,
           dayDelta: dayDelta,
           minuteDelta: minuteDelta,
           isAll: isAllDay,
@@ -788,12 +927,20 @@ Calendar.Method = {
           isAllCalendar: isAllCalendar,
         })
         .then(function (resource) {
-          if (resource.code == 1) {
+          if (resource && resource.code == 1) {
             alert(_l('操作成功'));
             Calendar.Method.rememberClick(); // 刷新日程
           } else {
+            revertFunc();
             alert(_l('操作失败'), 3);
           }
+        })
+        .catch(function () {
+          revertFunc();
+          alert(_l('操作失败'), 3);
+        })
+        .finally(function () {
+          releasePending();
         });
     };
 
@@ -804,7 +951,7 @@ Calendar.Method = {
         recurCalendarUpdateFun: editCalendaTimeFun,
       },
       { originRecur: event.isRecur, isChildCalendar: event.isChildCalendar },
-      { directRun, callback: revertFunc },
+      { directRun, callback: cancelChange },
     );
   },
 
@@ -954,27 +1101,26 @@ Calendar.Method = {
 
   // 记住点击  周 天 月 列表
   rememberClick: function () {
+    if (isListMode()) {
+      Calendar.Method.refreshListView(true);
+      return;
+    }
     var $calendar = $('#calendar');
     if ($calendar.length > 0) {
-      // 原来按视图名分四支：日/周/月都是 fcRefetchEvents()，只有"列表"因为是【假视图】
-      //（destroy 掉日历、另发 getCalendarList2、套 tpl/list.html）才要去 trigger
-      // 自定义的 refreshList 事件。v7 的 listMonth 是内置真视图，refetchEvents 一并刷新，
-      // 四支合成一支。
-      //
-      // 而且那一支现在【本来就失效了】：refreshList 绑在 .fc-list-button 上，那个按钮
-      // 是往 v2 的 .fc-center 里注入的，v7 的工具栏没有 .fc-center，按钮从来没被插进去，
-      // trigger 落在空集合上静默无事 —— 结果是列表视图下这次刷新根本不发生。
       fcRefetchEvents();
     }
   },
 
   rememberClickRefresh: function () {
     $('#calendar').show();
-    if (Calendar.Method.getViewName == 'list') {
-      $('#calendarList').show();
-    }
-
     $('#invitedMain').hide();
+
+    if (Calendar.Method.getViewName() === 'list' || window.localStorage.getItem('lastView') === 'list') {
+      $('#calendarList').show();
+      Calendar.Method.syncToolbarState('list');
+      Calendar.Method.refreshListView(false);
+      return;
+    }
 
     Calendar.settings.lastTime = fcGetDate();
     destroyCalendar();
@@ -984,6 +1130,10 @@ Calendar.Method = {
 
   // 日程列表加载
   calendarList: function (startDate2, endDate2, isFirst, scrollTop) {
+    const requestId = ++listRequestId;
+    if (isFirst) {
+      $('#calendarLoading').show();
+    }
     calendarAjax
       .getCalendarList2({
         memberIDs: Calendar.Comm.settings.otherUsers.join(','),
@@ -996,11 +1146,12 @@ Calendar.Method = {
         endDate: endDate2,
       })
       .then(function (resource) {
-        if (resource.msg == '操作成功') {
-          var data = resource.data;
+        if (requestId !== listRequestId || !isListMode()) return;
+        if (resource && (Number(resource.code) === 1 || resource.msg == '操作成功')) {
+          var data = resource.data || {};
           data.isFirst = isFirst;
           data.colorClass = Calendar.Method.colorClass;
-          var queryend = moment(endDate2).add(1, 'M').format('YYYY-MM-DD');
+          var queryend = moment(endDate2).add(1, 'month').format('YYYY-MM-DD');
           if (isFirst) {
             data.queryEnd = queryend;
             var nowDate = CurrentDate;
@@ -1009,16 +1160,16 @@ Calendar.Method = {
               return moment().day(item).format('dddd');
             });
             data.dateWeek = days[nowDate.getDay()];
-            $('#calendar')
-              .find('.fc-center h2')
-              .html(data.dateTime + ' ' + data.dateWeek);
-            var listHeihgt = $(window).height() - $('.nativeHeaderWrap').height() - 118;
+            $('#calendar .fc-toolbar-title').text(data.dateTime.trim() + ' ' + data.dateWeek);
+            var listHeihgt = $(window).height() - ($('.nativeHeaderWrap').height() || 0) - 118;
             $('#calendarList')
               .html(Calendar.Comm.doT.template(listHtml)(Object.assign({}, data, { moment })))
               .find('.calendarList')
               .css('height', listHeihgt); // 往页面添加列表元素
             $('#calendarList .calendarNoList').css('height', listHeihgt + 45);
-            $('.calendarList').scrollTop(scrollTop);
+            if (typeof scrollTop === 'number') {
+              $('.calendarList').scrollTop(scrollTop);
+            }
           } else if (!isFirst) {
             $('#calendarListMore').attr({ queryend: queryend, restCalCount: data.restCalCount });
             if (parseInt(data.restCalCount, 10) == 0) {
@@ -1032,6 +1183,17 @@ Calendar.Method = {
               );
             }
           }
+        } else {
+          alert(_l('日程列表加载失败'), 3);
+        }
+      })
+      .catch(function () {
+        if (requestId !== listRequestId) return;
+        alert(_l('日程列表加载失败'), 3);
+      })
+      .finally(function () {
+        if (requestId === listRequestId) {
+          $('#calendarLoading').hide();
         }
       });
   },
@@ -1105,8 +1267,8 @@ Calendar.Event = function () {
       var startDate2 = $(this).attr('queryend');
       var restCalCount = $(this).attr('restCalCount');
 
-      if (parseInt(restCalCount, 10) > 0) {
-        Calendar.Method.calendarList(moment(startDate2).add('month', -1).format('YYYY-MM-DD'), startDate2, false);
+      if (parseInt(restCalCount || '0', 10) > 0 && startDate2) {
+        Calendar.Method.calendarList(moment(startDate2).subtract(1, 'month').format('YYYY-MM-DD'), startDate2, false);
       }
     });
 

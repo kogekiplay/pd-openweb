@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import _ from 'lodash';
 import { emitter } from 'src/utils/common';
 import { getCurrentProject } from 'src/utils/project';
+import { computeWatermarkLayout } from './waterMarkLayout';
 
 /**
  * 返回当前显示设备的物理像素分辨率与CSS像素分辨率之比
@@ -34,7 +35,6 @@ const WaterMark = props => {
     className,
     markStyle,
     markClassName,
-    // antd 内容层 zIndex 基本上在 10 以下 https://github.com/ant-design/ant-design/blob/6192403b2ce517c017f9e58a32d58774921c10cd/components/style/themes/default.less#L335
     zIndex = 9,
     gapX = 212,
     gapY = 222,
@@ -57,42 +57,98 @@ const WaterMark = props => {
   const prefixCls = getPrefixCls('pro-layout-watermark', customizePrefixCls);
   const wrapperCls = classNames(`${prefixCls}-wrapper`, className);
   const waterMakrCls = classNames(prefixCls, markClassName);
+  const initialLayout = computeWatermarkLayout({
+    gapX,
+    gapY,
+    width,
+    height,
+    offsetLeft,
+    offsetTop,
+    fontSize,
+    image,
+    content,
+  });
   const [base64Url, setBase64Url] = useState('');
+  const [tileWidth, setTileWidth] = useState(() => initialLayout.width + initialLayout.gap[0]);
 
   useEffect(() => {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     const ratio = getPixelRatio(ctx);
-
-    const canvasWidth = `${(gapX + width) * ratio}px`;
-    const canvasHeight = `${(gapY + height) * ratio}px`;
-    const canvasOffsetLeft = offsetLeft || gapX / 2;
-    const canvasOffsetTop = offsetTop || gapY / 2;
-
-    canvas.setAttribute('width', canvasWidth);
-    canvas.setAttribute('height', canvasHeight);
+    const layout = computeWatermarkLayout({
+      gapX,
+      gapY,
+      width,
+      height,
+      offsetLeft,
+      offsetTop,
+      fontSize,
+      image,
+      content,
+    });
+    const angleRad = (Math.PI / 180) * Number(rotate);
 
     if (ctx) {
-      // 旋转字符 rotate
-      ctx.translate(canvasOffsetLeft * ratio, canvasOffsetTop * ratio);
-      ctx.rotate((Math.PI / 180) * Number(rotate));
-      const markWidth = width * ratio;
-      const markHeight = height * ratio;
-
       if (image) {
+        const cssWidth = gapX + width;
+        const cssHeight = gapY + height;
+        const canvasOffsetLeft = offsetLeft || gapX / 2;
+        const canvasOffsetTop = offsetTop || gapY / 2;
+
+        canvas.setAttribute('width', `${cssWidth * ratio}px`);
+        canvas.setAttribute('height', `${cssHeight * ratio}px`);
+        ctx.translate(canvasOffsetLeft * ratio, canvasOffsetTop * ratio);
+        ctx.rotate(angleRad);
+
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.referrerPolicy = 'no-referrer';
         img.src = image;
         img.onload = () => {
-          ctx.drawImage(img, 0, 0, markWidth, markHeight);
+          ctx.drawImage(img, 0, 0, width * ratio, height * ratio);
+          setTileWidth(cssWidth);
           setBase64Url(canvas.toDataURL());
         };
       } else if (content) {
-        const markSize = Number(fontSize) * ratio;
-        ctx.font = `${fontStyle} normal ${fontWeight} ${markSize}px/${markHeight}px ${fontFamily}`;
+        const lines = (Array.isArray(content) ? content : [content]).map(item => String(item ?? ''));
+        const markSize = layout.fontSize * ratio;
+        const lineHeight = Math.ceil(layout.fontSize * 1.4);
+        const fontDeclaration = `${fontStyle} normal ${fontWeight} ${markSize}px ${fontFamily}`;
+
+        ctx.font = fontDeclaration;
+        const measuredLineWidth = lines.reduce((maxWidth, line) => {
+          const measured = typeof ctx.measureText === 'function' ? ctx.measureText(line).width / ratio : 0;
+          return Math.max(maxWidth, Number.isFinite(measured) ? measured : 0);
+        }, 0);
+
+        const contentWidthCss = Math.max(layout.width, Math.ceil(measuredLineWidth));
+        const contentHeightCss = Math.max(height, lines.length * lineHeight);
+        const rotatedWidth = Math.ceil(
+          Math.abs(contentWidthCss * Math.cos(angleRad)) + Math.abs(contentHeightCss * Math.sin(angleRad)),
+        );
+        const rotatedHeight = Math.ceil(
+          Math.abs(contentWidthCss * Math.sin(angleRad)) + Math.abs(contentHeightCss * Math.cos(angleRad)),
+        );
+        const cssWidth = Math.max(gapX + width, rotatedWidth + Math.round(gapX * 0.6));
+        const cssHeight = Math.max(gapY + height, rotatedHeight + Math.round(gapY * 0.6));
+
+        canvas.setAttribute('width', `${cssWidth * ratio}px`);
+        canvas.setAttribute('height', `${cssHeight * ratio}px`);
+
+        // 更改 canvas 宽高会重置上下文状态，需在重设尺寸后重新设置字体和居中旋转绘制。
+        ctx.font = fontDeclaration;
         ctx.fillStyle = fontColor;
-        ctx.fillText(content, 0, 0);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.translate((cssWidth * ratio) / 2, (cssHeight * ratio) / 2);
+        ctx.rotate(angleRad);
+
+        const startY = -((lines.length - 1) * lineHeight * ratio) / 2;
+        lines.forEach((line, index) => {
+          ctx.fillText(line, 0, startY + index * lineHeight * ratio);
+        });
+
+        setTileWidth(cssWidth);
         setBase64Url(canvas.toDataURL());
       }
     } else {
@@ -133,7 +189,7 @@ const WaterMark = props => {
           top: 0,
           width: '100%',
           height: '100%',
-          backgroundSize: `${gapX + width}px`,
+          backgroundSize: `${tileWidth}px`,
           pointerEvents: 'none',
           backgroundRepeat: 'repeat',
           backgroundImage: `url('${base64Url}')`,
