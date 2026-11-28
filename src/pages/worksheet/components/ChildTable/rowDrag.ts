@@ -25,76 +25,87 @@ export interface RowDragOptions {
   onReorder?: ((fromRowId: string, toRowId: string, position: RowDragPosition) => void) | undefined;
 }
 
-export interface ViewModeSortSaveFinishResult<T> {
-  shouldRollback: boolean;
-  rollbackRows?: T[] | undefined;
-}
-
-export interface ViewModeSortGuard<T> {
-  begin: (
+export interface ViewModeSortQueue<T> {
+  enqueue: (
     previousRows: T[],
     orderedRows: T[],
-  ) => {
-    seq: number;
-    finish: (err: unknown) => ViewModeSortSaveFinishResult<T>;
-  };
+    submit: (rowsToSave: T[], done: (err: unknown) => void) => void,
+    onRollback: (rollbackRows: T[]) => void,
+  ) => void;
   reset: () => void;
 }
 
 /**
- * 查看态连续拖拽排序的并发回滚保护：
- * - 单调递增请求代际序号，过期请求（早于最新拖拽发起）失败时绝不覆盖较新的本地/已确认顺序；
- * - 维护上次服务端已确认顺序（confirmedRows），仅在最新代际请求失败时回滚到已确认顺序。
+ * 查看态拖拽排序的严格串行提交器（single in-flight + latest-coalescing queue）：
+ * - 同一时刻最多 1 个排序保存请求在途；
+ * - 在途期间再次拖拽只合并更新最新待提交顺序，不并发发出第二条请求；
+ * - 在途请求成功：更新 confirmedRows 为该顺序，若仍有待提交顺序则立即续发；
+ * - 在途请求失败：若仍有更新的待提交顺序则继续提交最新目标；队列已空时回滚至 confirmedRows，
+ *   确保界面顺序始终与服务端最后确认顺序 100% 一致。
  */
-export function createViewModeSortGuard<T>(): ViewModeSortGuard<T> {
-  let requestSeq = 0;
-  let lastConfirmedSeq = 0;
-  let inFlightCount = 0;
+export function createViewModeSortQueue<T>(): ViewModeSortQueue<T> {
+  let generation = 0;
+  let inFlight = false;
   let confirmedRows: T[] | null = null;
+  let pendingTargetRows: T[] | null = null;
+  let pendingSubmit: ((rowsToSave: T[], done: (err: unknown) => void) => void) | null = null;
+  let pendingOnRollback: ((rollbackRows: T[]) => void) | null = null;
+
+  const flush = (expectedGen: number) => {
+    if (inFlight || !pendingTargetRows || !pendingSubmit) {
+      return;
+    }
+
+    const targetRows = pendingTargetRows.slice();
+    const submitFn = pendingSubmit;
+    const rollbackFn = pendingOnRollback;
+    pendingTargetRows = null;
+    inFlight = true;
+    let settled = false;
+
+    submitFn(targetRows, (err: unknown) => {
+      if (settled || expectedGen !== generation) {
+        return;
+      }
+      settled = true;
+      inFlight = false;
+
+      if (!err) {
+        confirmedRows = targetRows.slice();
+        if (pendingTargetRows) {
+          flush(expectedGen);
+        }
+        return;
+      }
+
+      if (pendingTargetRows) {
+        flush(expectedGen);
+        return;
+      }
+
+      if (confirmedRows && rollbackFn) {
+        rollbackFn(confirmedRows.slice());
+      }
+    });
+  };
 
   return {
-    begin(previousRows: T[], orderedRows: T[]) {
-      if (inFlightCount === 0) {
+    enqueue(previousRows, orderedRows, submit, onRollback) {
+      if (!inFlight) {
         confirmedRows = previousRows.slice();
       }
-      inFlightCount += 1;
-      const seq = ++requestSeq;
-      const orderedSnapshot = orderedRows.slice();
-      let settled = false;
-
-      return {
-        seq,
-        finish(err: unknown): ViewModeSortSaveFinishResult<T> {
-          if (settled) {
-            return { shouldRollback: false };
-          }
-          settled = true;
-          inFlightCount = Math.max(0, inFlightCount - 1);
-
-          if (!err) {
-            if (seq >= lastConfirmedSeq) {
-              lastConfirmedSeq = seq;
-              confirmedRows = orderedSnapshot.slice();
-            }
-            return { shouldRollback: false };
-          }
-
-          if (seq !== requestSeq) {
-            return { shouldRollback: false };
-          }
-
-          return {
-            shouldRollback: true,
-            rollbackRows: confirmedRows ? confirmedRows.slice() : previousRows.slice(),
-          };
-        },
-      };
+      pendingTargetRows = orderedRows.slice();
+      pendingSubmit = submit;
+      pendingOnRollback = onRollback;
+      flush(generation);
     },
     reset() {
-      requestSeq += 1;
-      lastConfirmedSeq = requestSeq;
-      inFlightCount = 0;
+      generation += 1;
+      inFlight = false;
       confirmedRows = null;
+      pendingTargetRows = null;
+      pendingSubmit = null;
+      pendingOnRollback = null;
     },
   };
 }

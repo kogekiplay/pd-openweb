@@ -21,6 +21,7 @@ import {
   groupingTimeBlock,
   sortGrouping,
 } from 'src/pages/worksheet/views/GunterView/util';
+import { ensureUngroupedBucket } from 'src/pages/worksheet/views/GunterView/virtual';
 import { getFilledRequestParams } from 'src/utils/common';
 import { controlState, isTimeStyle } from 'src/utils/control';
 import { formatQuickFilter } from 'src/utils/filter';
@@ -465,12 +466,14 @@ export const createRecord = (id, isMilepost = false) => {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { controls, gunterView } = getState().sheet;
     const { grouping, viewConfig, periodList } = gunterView;
-    const { startId, endId, startType, endType, milepost } = viewConfig;
+    const { startId, endId, startType, endType, milepost, viewControl } = viewConfig;
     const titleControl = _.find(controls, { attribute: 1 }) || {};
+    const targetId = id || '-1';
+    const baseGrouping = ensureUngroupedBucket(grouping, viewControl, targetId) as typeof grouping;
     let editIndex = null;
-    let newGrouping = grouping.map(group => {
-      if (group.key === id) {
-        editIndex = group.openCount;
+    let newGrouping = baseGrouping.map(group => {
+      if (group.key === targetId) {
+        editIndex = group.openCount || 0;
         const record = {
           isEdit: true,
           [titleControl.controlId]: null,
@@ -483,7 +486,7 @@ export const createRecord = (id, isMilepost = false) => {
           left: null,
           right: null,
           width: null,
-          groupId: id,
+          groupId: targetId,
           isMilepost,
         };
 
@@ -493,7 +496,7 @@ export const createRecord = (id, isMilepost = false) => {
 
         return {
           ...group,
-          rows: group.rows.concat(record),
+          rows: (group.rows || []).concat(record),
         };
       }
 
@@ -954,18 +957,21 @@ export const addNewRecord = (record, addIndex?) => {
     }
 
     const colorControl = _.find(controls, { controlId: viewConfig.colorId });
-    let newGrouping = grouping.map(item => {
+    const baseGrouping = ensureUngroupedBucket(grouping, viewConfig.viewControl, groupKey) as typeof grouping;
+    let newGrouping = baseGrouping.map(item => {
       if (item.key === groupKey) {
         const newRecord = formatRecordTime(
           fillRecordTimeBlockColor({ ...record, groupId: groupKey }, colorControl),
           viewConfig,
         );
+        const existingRows: RecordRow[] = item.rows || [];
         const newRows: RecordRow[] = addIndex
-          ? item.rows.slice(0, addIndex).concat(newRecord, item.rows.slice(addIndex))
-          : item.rows.concat(newRecord);
+          ? existingRows.slice(0, addIndex).concat(newRecord, existingRows.slice(addIndex))
+          : existingRows.concat(newRecord);
 
         return {
           ...item,
+          totalNum: typeof item.totalNum === 'number' ? item.totalNum + 1 : newRows.length,
           rows: newRows,
         };
       }

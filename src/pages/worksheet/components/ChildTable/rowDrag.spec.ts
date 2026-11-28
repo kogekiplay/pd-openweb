@@ -10,14 +10,13 @@
   const ROOT = path.resolve(__dirname, '../../../../..');
 
   interface RowDragModule {
-    createViewModeSortGuard: <T>() => {
-      begin: (
+    createViewModeSortQueue: <T>() => {
+      enqueue: (
         previousRows: T[],
         orderedRows: T[],
-      ) => {
-        seq: number;
-        finish: (err: unknown) => { shouldRollback: boolean; rollbackRows?: T[] };
-      };
+        submit: (rowsToSave: T[], done: (err: unknown) => void) => void,
+        onRollback: (rollbackRows: T[]) => void,
+      ) => void;
       reset: () => void;
     };
     reorderRowsById: <T extends { rowid?: string }>(
@@ -187,7 +186,7 @@
     };
   }
 
-  const { canEnableChildTableDragAndInsert, createViewModeSortGuard, reorderRowsById } = loadRowDrag();
+  const { canEnableChildTableDragAndInsert, createViewModeSortQueue, reorderRowsById } = loadRowDrag();
 
   test('reorderRowsById moves row before and after target without mutating input', () => {
     const rows = [{ rowid: 'r1' }, { rowid: 'r2' }, { rowid: 'r3' }, { rowid: 'r4' }];
@@ -380,54 +379,105 @@
       path.join(ROOT, 'src/pages/worksheet/components/ChildTable/ChildTable.tsx'),
       'utf8',
     );
-    assert.match(childTableSource, /viewModeSortGuard\.begin/);
-    assert.match(childTableSource, /outcome\.shouldRollback && outcome\.rollbackRows/);
-    assert.match(childTableSource, /type:\s*'UPDATE_STATE',\s*state:\s*outcome\.rollbackRows/);
+    assert.match(childTableSource, /viewModeSortQueue\.enqueue/);
+    assert.match(childTableSource, /type:\s*'UPDATE_STATE',\s*state:\s*rollbackRows/);
   });
 
-  test('concurrent consecutive drags: stale req1 failing after req2 succeeds must NOT overwrite req2 order', () => {
-    const guard = createViewModeSortGuard<{ rowid: string }>();
+  test('strict serial sort queue: consecutive drags serialize (1 in-flight), req1 ok + req2 fail rolls back to req1 confirmed order', () => {
+    const queue = createViewModeSortQueue<{ rowid: string }>();
     const initial = [{ rowid: 'r1' }, { rowid: 'r2' }, { rowid: 'r3' }];
-    const afterDrag1 = [{ rowid: 'r3' }, { rowid: 'r1' }, { rowid: 'r2' }];
-    const afterDrag2 = [{ rowid: 'r2' }, { rowid: 'r3' }, { rowid: 'r1' }];
+    const order1 = [{ rowid: 'r3' }, { rowid: 'r1' }, { rowid: 'r2' }];
+    const order2 = [{ rowid: 'r2' }, { rowid: 'r3' }, { rowid: 'r1' }];
 
-    // Two consecutive drags while both requests are in-flight
-    const req1 = guard.begin(initial, afterDrag1);
-    const req2 = guard.begin(afterDrag1, afterDrag2);
-    assert.equal(req1.seq, 1);
-    assert.equal(req2.seq, 2);
+    const submitted: Array<{ rows: Array<{ rowid: string }>; done: (err: unknown) => void }> = [];
+    let uiRows = initial;
+    const submit = (rowsToSave: Array<{ rowid: string }>, done: (err: unknown) => void) => {
+      submitted.push({ rows: rowsToSave, done });
+    };
+    const onRollback = (rollbackRows: Array<{ rowid: string }>) => {
+      uiRows = rollbackRows;
+    };
 
-    // Request 2 completes first and succeeds
-    assert.deepEqual(req2.finish(null), { shouldRollback: false });
+    // Drag 1 starts immediately
+    uiRows = order1;
+    queue.enqueue(initial, order1, submit, onRollback);
+    assert.equal(submitted.length, 1);
+    assert.deepEqual(submitted[0]?.rows, order1);
 
-    // Request 1 completes later and FAILS — stale failure must NOT roll back req2's confirmed order
-    const staleOutcome = req1.finish(new Error('req1 timeout'));
-    assert.equal(staleOutcome.shouldRollback, false);
-    assert.equal(staleOutcome.rollbackRows, undefined);
+    // Drag 2 while drag 1 is in-flight -> must NOT send a 2nd concurrent request yet
+    uiRows = order2;
+    queue.enqueue(order1, order2, submit, onRollback);
+    assert.equal(submitted.length, 1, 'Only 1 request allowed in-flight');
 
-    // Subsequent drag 3 fails -> must roll back to req2's confirmed order (afterDrag2), not initial!
-    const afterDrag3 = [{ rowid: 'r1' }, { rowid: 'r2' }, { rowid: 'r3' }];
-    const req3 = guard.begin(afterDrag2, afterDrag3);
-    const req3Outcome = req3.finish(new Error('req3 failed'));
-    assert.equal(req3Outcome.shouldRollback, true);
-    assert.deepEqual(req3Outcome.rollbackRows, afterDrag2);
+    // Request 1 succeeds -> immediately flushes Request 2
+    submitted[0]!.done(null);
+    assert.equal(submitted.length, 2);
+    assert.deepEqual(submitted[1]?.rows, order2);
+    assert.deepEqual(uiRows, order2);
+
+    // Request 2 fails -> rolls back to Request 1 confirmed order (order1), matching server
+    submitted[1]!.done(new Error('req2 failed'));
+    assert.deepEqual(uiRows, order1);
   });
 
-  test('concurrent consecutive drags: if req1 fails first then req2 fails, rollback restores initial confirmed order', () => {
-    const guard = createViewModeSortGuard<{ rowid: string }>();
+  test('strict serial sort queue: req1 fail + req2 ok keeps order2 without intermediate rollback', () => {
+    const queue = createViewModeSortQueue<{ rowid: string }>();
     const initial = [{ rowid: 'r1' }, { rowid: 'r2' }, { rowid: 'r3' }];
-    const afterDrag1 = [{ rowid: 'r3' }, { rowid: 'r1' }, { rowid: 'r2' }];
-    const afterDrag2 = [{ rowid: 'r2' }, { rowid: 'r3' }, { rowid: 'r1' }];
+    const order1 = [{ rowid: 'r3' }, { rowid: 'r1' }, { rowid: 'r2' }];
+    const order2 = [{ rowid: 'r2' }, { rowid: 'r3' }, { rowid: 'r1' }];
 
-    const req1 = guard.begin(initial, afterDrag1);
-    const req2 = guard.begin(afterDrag1, afterDrag2);
+    const submitted: Array<{ rows: Array<{ rowid: string }>; done: (err: unknown) => void }> = [];
+    let uiRows = initial;
+    let rollbackCalls = 0;
+    const submit = (rowsToSave: Array<{ rowid: string }>, done: (err: unknown) => void) => {
+      submitted.push({ rows: rowsToSave, done });
+    };
+    const onRollback = (rollbackRows: Array<{ rowid: string }>) => {
+      rollbackCalls += 1;
+      uiRows = rollbackRows;
+    };
 
-    // req1 fails while req2 is still latest -> ignored
-    assert.equal(req1.finish(new Error('req1 failed')).shouldRollback, false);
+    uiRows = order1;
+    queue.enqueue(initial, order1, submit, onRollback);
+    uiRows = order2;
+    queue.enqueue(order1, order2, submit, onRollback);
+    assert.equal(submitted.length, 1);
 
-    // req2 fails as latest -> rolls back to initial confirmed rows (not unconfirmed afterDrag1)
-    const outcome2 = req2.finish(new Error('req2 failed'));
-    assert.equal(outcome2.shouldRollback, true);
-    assert.deepEqual(outcome2.rollbackRows, initial);
+    // Request 1 fails -> queue still has order2, so no rollback; immediately flushes order2
+    submitted[0]!.done(new Error('req1 failed'));
+    assert.equal(rollbackCalls, 0);
+    assert.equal(submitted.length, 2);
+    assert.deepEqual(submitted[1]?.rows, order2);
+
+    // Request 2 succeeds -> UI stays at order2
+    submitted[1]!.done(null);
+    assert.equal(rollbackCalls, 0);
+    assert.deepEqual(uiRows, order2);
+  });
+
+  test('strict serial sort queue: both req1 and req2 fail -> rolls back to initial confirmed order', () => {
+    const queue = createViewModeSortQueue<{ rowid: string }>();
+    const initial = [{ rowid: 'r1' }, { rowid: 'r2' }, { rowid: 'r3' }];
+    const order1 = [{ rowid: 'r3' }, { rowid: 'r1' }, { rowid: 'r2' }];
+    const order2 = [{ rowid: 'r2' }, { rowid: 'r3' }, { rowid: 'r1' }];
+
+    const submitted: Array<{ rows: Array<{ rowid: string }>; done: (err: unknown) => void }> = [];
+    let uiRows = initial;
+    const submit = (rowsToSave: Array<{ rowid: string }>, done: (err: unknown) => void) => {
+      submitted.push({ rows: rowsToSave, done });
+    };
+    const onRollback = (rollbackRows: Array<{ rowid: string }>) => {
+      uiRows = rollbackRows;
+    };
+
+    uiRows = order1;
+    queue.enqueue(initial, order1, submit, onRollback);
+    uiRows = order2;
+    queue.enqueue(order1, order2, submit, onRollback);
+
+    submitted[0]!.done(new Error('req1 failed'));
+    assert.equal(submitted.length, 2);
+    submitted[1]!.done(new Error('req2 failed'));
+    assert.deepEqual(uiRows, initial);
   });
 })();

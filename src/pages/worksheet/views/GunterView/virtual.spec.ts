@@ -7,6 +7,11 @@
   };
 
   interface VirtualModule {
+    ensureUngroupedBucket: <TGroup extends { key?: string; rows?: unknown[]; openCount?: number; totalNum?: number; hide?: boolean; subVisible?: boolean }>(
+      grouping?: TGroup[],
+      viewControl?: unknown,
+      targetKey?: string,
+    ) => TGroup[];
     getGunterRowCount: (grouping?: Array<{ openCount?: number }>, includeAddRow?: boolean) => number;
     getGunterScrollerHeight: (
       grouping?: Array<{ openCount?: number }>,
@@ -52,7 +57,13 @@
     return moduleLike.exports as unknown as VirtualModule;
   }
 
-  const { getGunterRowCount, getGunterScrollerHeight, getGunterVisibleRange, getVisibleGunterGroups } = loadVirtual();
+  const {
+    ensureUngroupedBucket,
+    getGunterRowCount,
+    getGunterScrollerHeight,
+    getGunterVisibleRange,
+    getVisibleGunterGroups,
+  } = loadVirtual();
 
   const sampleGroups = [
     {
@@ -178,5 +189,138 @@
     assert.equal(visible[0]?.groupVisible, false);
     assert.equal(visible[0]?.addRowVisible, true);
     assert.deepEqual(visible[0]?.rows, []);
+  });
+
+  test('gunterview createRecord (quick add) and addNewRecord (form add) initialize ungrouped bucket when grouping is []', () => {
+    // 1. Direct helper check
+    const ensured = ensureUngroupedBucket([], '', '-1');
+    assert.equal(ensured.length, 1);
+    assert.equal(ensured[0]?.key, '-1');
+    assert.deepEqual(ensured[0]?.rows, []);
+    assert.equal(ensured[0]?.openCount, 0);
+    assert.equal(ensured[0]?.totalNum, 0);
+    assert.equal(ensured[0]?.hide, true);
+    assert.equal(ensured[0]?.subVisible, true);
+    // Grouped views must NOT synthesize an ungrouped bucket
+    assert.deepEqual(ensureUngroupedBucket([], 'group_field_id', '-1'), []);
+
+    // 2. End-to-end Redux action execution for createRecord & addNewRecord when grouping = []
+    const root = path.resolve(__dirname, '../../../../..');
+    const gunterActionsPath = path.join(root, 'src/pages/worksheet/redux/actions/gunterview.ts');
+    const { code } = transformFileSync(gunterActionsPath, {
+      babelrc: false,
+      plugins: ['@babel/plugin-transform-modules-commonjs'],
+    });
+    const mod: { exports: Record<string, unknown> } = { exports: {} };
+    const virtualExports = loadVirtual();
+    const localRequire = (specifier: string): unknown => {
+      if (specifier === 'lodash') return require('lodash');
+      if (specifier === 'moment') return require('moment');
+      if (
+        specifier === 'worksheet/views/GunterView/virtual' ||
+        specifier === 'src/pages/worksheet/views/GunterView/virtual'
+      ) {
+        return virtualExports;
+      }
+      if (
+        specifier === 'worksheet/views/GunterView/util' ||
+        specifier === 'src/pages/worksheet/views/GunterView/util'
+      ) {
+        return {
+          groupingTimeBlock: (g: unknown) => g,
+          fillRecordTimeBlockColor: (r: unknown) => r,
+          formatRecordTime: (r: Record<string, unknown>) => ({ ...r, diff: 1 }),
+          getRecordIndex: () => 0,
+        };
+      }
+      if (specifier === 'src/pages/worksheet/views/GunterView/config') {
+        return { PERIOD_TYPE: { day: 0 } };
+      }
+      return {};
+    };
+    Reflect.set(globalThis, 'safeParse', (v: unknown, type?: string) => {
+      if (typeof v !== 'string') return v ?? (type === 'array' ? [] : {});
+      try {
+        return JSON.parse(v);
+      } catch {
+        return type === 'array' ? [] : {};
+      }
+    });
+    new Function('module', 'exports', 'require', code)(mod, mod.exports, localRequire);
+
+    const createRecord = mod.exports['createRecord'] as (
+      id: string,
+      isMilepost?: boolean,
+    ) => (dispatch: (a: unknown) => void, getState: () => unknown) => void;
+    const addNewRecord = mod.exports['addNewRecord'] as (
+      record: Record<string, unknown>,
+    ) => (dispatch: (a: unknown) => void, getState: () => unknown) => void;
+
+    const runWithState = (initialGrouping: unknown[]) => {
+      const state = {
+        sheet: {
+          controls: [{ controlId: 'title_cid', attribute: 1, type: 2 }],
+          gunterView: {
+            grouping: initialGrouping,
+            periodList: [],
+            withoutArrangementVisible: true,
+            viewConfig: {
+              viewControl: '',
+              startId: 'start_cid',
+              endId: 'end_cid',
+              startType: 15,
+              endType: 15,
+              colorId: '',
+              milepost: '',
+            },
+          },
+        },
+      };
+      const actions: Array<{ type: string; data: unknown }> = [];
+      const dispatch = (action: unknown) => {
+        if (typeof action === 'function') {
+          (action as (d: typeof dispatch, g: () => typeof state) => void)(dispatch, () => state);
+          return;
+        }
+        const a = action as { type: string; data: unknown };
+        actions.push(a);
+        if (a.type === 'CHANGE_GUNTER_GROUPING') {
+          state.sheet.gunterView.grouping = a.data as unknown[];
+        }
+      };
+      return { state, actions, dispatch };
+    };
+
+    // Quick add on empty grouping = [] -> creates editable row inside -1 bucket with editIndex = 0
+    const quickCtx = runWithState([]);
+    createRecord('-1', false)(quickCtx.dispatch, () => quickCtx.state);
+    const editAction = quickCtx.actions.find(a => a.type === 'CHANGE_GUNTER_EDIT_INDEX');
+    assert.equal(editAction?.data, 0);
+    const quickGroups = quickCtx.state.sheet.gunterView.grouping as Array<{
+      key: string;
+      openCount: number;
+      rows: Array<{ isEdit?: boolean; groupId?: string }>;
+    }>;
+    assert.equal(quickGroups.length, 1);
+    assert.equal(quickGroups[0]?.key, '-1');
+    assert.equal(quickGroups[0]?.openCount, 1);
+    assert.equal(quickGroups[0]?.rows.length, 1);
+    assert.equal(quickGroups[0]?.rows[0]?.isEdit, true);
+
+    // Form add on empty grouping = [] -> inserts first saved record into -1 bucket immediately
+    const formCtx = runWithState([]);
+    addNewRecord({ rowid: 'rec-first', title_cid: 'First Task' })(formCtx.dispatch, () => formCtx.state);
+    const formGroups = formCtx.state.sheet.gunterView.grouping as Array<{
+      key: string;
+      openCount: number;
+      totalNum: number;
+      rows: Array<{ rowid?: string; groupId?: string }>;
+    }>;
+    assert.equal(formGroups.length, 1);
+    assert.equal(formGroups[0]?.key, '-1');
+    assert.equal(formGroups[0]?.openCount, 1);
+    assert.equal(formGroups[0]?.totalNum, 1);
+    assert.equal(formGroups[0]?.rows.length, 1);
+    assert.equal(formGroups[0]?.rows[0]?.rowid, 'rec-first');
   });
 })();

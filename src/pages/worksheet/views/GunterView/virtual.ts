@@ -47,12 +47,48 @@ export interface VisibleGunterGroup<
 
 export const EMPTY_UNGROUPED_GUNTER_GROUP: GunterGroupLike = {
   key: '-1',
+  name: '',
   hide: true,
-  groupingIndex: 0,
+  groupingIndex: -1,
   openCount: 0,
+  totalNum: 0,
   subVisible: true,
   rows: [],
 };
+
+export function createEmptyUngroupedBucket(key = '-1'): GunterGroupLike {
+  return {
+    key,
+    name: '',
+    hide: true,
+    groupingIndex: -1,
+    openCount: 0,
+    totalNum: 0,
+    subVisible: true,
+    rows: [],
+    startTime: '',
+    endTime: '',
+  };
+}
+
+/**
+ * 未分组视图且当前 grouping 尚未包含目标未分组桶（如接口返回 data: [] 时 grouping 为空数组），
+ * 补齐标准未分组桶，保证行内快捷新增（createRecord）与表单新增（addNewRecord）都能落入甘特图。
+ */
+export function ensureUngroupedBucket<TGroup extends GunterGroupLike>(
+  grouping: TGroup[] = [],
+  viewControl?: unknown,
+  targetKey = '-1',
+): TGroup[] {
+  const isUngrouped = !viewControl || (Array.isArray(viewControl) && viewControl.length === 0);
+  if (!isUngrouped) {
+    return grouping;
+  }
+  if (grouping.some(group => group.key === targetKey)) {
+    return grouping;
+  }
+  return grouping.concat(createEmptyUngroupedBucket(targetKey) as TGroup);
+}
 
 export const getGunterRowCount = (grouping: GunterGroupLike[] = [], includeAddRow = false): number => {
   const lastGroup = grouping.length ? grouping[grouping.length - 1] : undefined;
