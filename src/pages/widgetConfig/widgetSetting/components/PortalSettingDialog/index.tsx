@@ -25,7 +25,7 @@ const PortalWrap = styled.div`
   }
   .labelWrap {
     display: flex;
-    margin-top: 8px;
+    margin-top: var(--space-2);
   }
 `;
 

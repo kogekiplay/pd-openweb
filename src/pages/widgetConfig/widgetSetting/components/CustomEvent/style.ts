@@ -98,8 +98,8 @@ export const CustomActionWrap = styled.div`
     .alertContent {
       min-width: 0;
       line-height: 20px;
-      padding-top: 8px;
-      padding-bottom: 8px;
+      padding-top: var(--space-2);
+      padding-bottom: var(--space-2);
       overflow-wrap: anywhere;
     }
   }

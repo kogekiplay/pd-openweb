@@ -79,7 +79,7 @@ const OperateWrap = styled.div<{ $separate?: boolean }>`
     align-items: center;
 
     .icon {
-      font-size: 20px;
+      font-size: var(--font-2xl);
       color: var(--color-text-tertiary);
     }
     .themeIcon {
@@ -132,7 +132,7 @@ const HorizontalConfiguredContent = styled.div<{
     `}
 
   .expandChildTableHeader {
-    padding: 16px 16px 0;
+    padding: var(--space-4) var(--space-4) 0;
     align-items: center;
 
     .mobileSearchInputComp.inputBlur {
@@ -143,7 +143,7 @@ const HorizontalConfiguredContent = styled.div<{
   .horizontalScrollContent {
     flex: 1;
     min-height: 0;
-    padding: 0 16px;
+    padding: 0 var(--space-4);
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
     scrollbar-color: var(--color-text-disabled) transparent;
@@ -177,12 +177,12 @@ const HorizontalConfiguredContent = styled.div<{
 `;
 
 const RowHeightPopupContent = styled.div`
-  padding: 0 16px 12px;
+  padding: 0 var(--space-4) var(--space-3);
 
   .header {
     width: 100%;
     line-height: 24px;
-    padding: 16px 0 10px;
+    padding: var(--space-4) 0 10px;
     justify-content: space-between;
   }
 

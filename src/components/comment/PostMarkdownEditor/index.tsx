@@ -164,7 +164,7 @@ const EditorWrap = styled.div<EditorStyleProps>`
     h4,
     h5,
     h6 {
-      margin: 14px 0 8px;
+      margin: 14px 0 var(--space-2);
       padding: 0;
       border-bottom: 0;
       font-weight: 600;
@@ -173,11 +173,11 @@ const EditorWrap = styled.div<EditorStyleProps>`
     }
 
     h1 {
-      font-size: 18px;
+      font-size: var(--font-xl);
     }
 
     h2 {
-      font-size: 16px;
+      font-size: var(--font-lg);
     }
 
     h3 {
@@ -187,7 +187,7 @@ const EditorWrap = styled.div<EditorStyleProps>`
     h4,
     h5,
     h6 {
-      font-size: 14px;
+      font-size: var(--font-md);
     }
 
     > :first-child {
@@ -196,13 +196,13 @@ const EditorWrap = styled.div<EditorStyleProps>`
 
     ul,
     ol {
-      margin: 0 0 8px;
+      margin: 0 0 var(--space-2);
       padding-left: 22px;
     }
 
     blockquote {
-      margin: 8px 0;
-      padding: 2px 0 2px 12px;
+      margin: var(--space-2) 0;
+      padding: 2px 0 2px var(--space-3);
       border-left: 3px solid var(--color-border-primary);
       color: var(--color-text-secondary);
     }
@@ -210,7 +210,7 @@ const EditorWrap = styled.div<EditorStyleProps>`
     // vditor 默认用高度 + 背景色画粗分隔线，这里统一成正文的 1px 线
     hr {
       height: 0;
-      margin: 12px 0;
+      margin: var(--space-3) 0;
       border: 0;
       border-top: 1px solid var(--color-hr);
       background-color: transparent;
@@ -223,7 +223,7 @@ const EditorWrap = styled.div<EditorStyleProps>`
     }
 
     [data-type='code'] code {
-      padding: 1px 4px;
+      padding: 1px var(--space-1);
       border-radius: 3px;
       background: var(--color-background-secondary);
       font-family: Menlo, Consolas, monospace;
@@ -233,7 +233,7 @@ const EditorWrap = styled.div<EditorStyleProps>`
     table {
       width: fit-content;
       max-width: 100%;
-      margin: 8px 0;
+      margin: var(--space-2) 0;
     }
 
     // 正文表格不做斑马纹；需盖过 MdMarkdown 暗色主题里带 !important 的行背景
@@ -263,7 +263,7 @@ const EditorWrap = styled.div<EditorStyleProps>`
     justify-content: center;
     width: 20px;
     height: 20px;
-    font-size: 20px;
+    font-size: var(--font-2xl);
     border: 0;
     padding: 0;
     background: none;

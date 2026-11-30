@@ -42,7 +42,7 @@ const BarWrap = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 `;
 
 // 帮助会话输入框上方常驻栏（对齐老帮助中心 sendHeader）：左「帮助文档」跳帮助站点，

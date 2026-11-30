@@ -41,6 +41,13 @@ const SPEC_RE = /\.spec\.[jt]sx?$/;
  */
 const SKIP_DIRS: Set<string> = new Set(['node_modules', 'dist', 'build', 'library', '.git']);
 
+/**
+ * 单文件级别的第三方产物豁免（与 SKIP_DIRS 跳过 library 第三方产物同原则）：
+ * - src/ming-ui/components/ScrollView/overlayscrollbars.css 是上游 vendored 的 MIT 第三方库
+ *   （OverlayScrollbars 2.11.4），因移除 `@property` 以兼容 Chrome 103 WebView 而内嵌，并非业务手写颜色。
+ */
+const SKIP_FILES: Set<string> = new Set(['src/ming-ui/components/ScrollView/overlayscrollbars.css']);
+
 /** #rgb / #rrggbb / #rrggbbaa / rgb() / rgba() / hsl() / hsla() */
 const COLOR_RE = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/g;
 
@@ -96,6 +103,7 @@ function collect(): Record<string, number> {
   const tally: Record<string, number> = {};
   for (const file of walk(path.join(ROOT, 'src'), [])) {
     const rel: string = path.relative(ROOT, file).split(path.sep).join('/');
+    if (SKIP_FILES.has(rel)) continue;
     const n = countColorsInSource(fs.readFileSync(file, 'utf8'));
     if (!n) continue;
     const area = areaOf(rel);

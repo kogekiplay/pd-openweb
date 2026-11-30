@@ -42,7 +42,7 @@ const fallbackToEl = resolveCanvasBackgroundColor(wrapEl, '#ffffff', {
 });
 assert.equal(fallbackToEl, '#fafafa');
 
-// 3. Ignores transparent / rgba(0, 0, 0, 0) and falls back to concrete #ffffff
+// 3. Ignores transparent / rgba(0, 0, 0, 0) and falls back to concrete #ffffff or default 'white'
 const fallbackToWhite = resolveCanvasBackgroundColor(wrapEl, '#ffffff', {
   documentElement: rootEl,
   getComputedStyle: () => ({
@@ -52,7 +52,16 @@ const fallbackToWhite = resolveCanvasBackgroundColor(wrapEl, '#ffffff', {
 });
 assert.equal(fallbackToWhite, '#ffffff');
 
-// 4. Verify real html2canvas 1.4.1 color parser accepts resolved color (and rejects raw var())
+const fallbackToDefault = resolveCanvasBackgroundColor(wrapEl, undefined, {
+  documentElement: rootEl,
+  getComputedStyle: () => ({
+    backgroundColor: 'rgba(0, 0, 0, 0)',
+    getPropertyValue: () => '',
+  }),
+});
+assert.equal(fallbackToDefault, 'white');
+
+// 4. Verify real html2canvas 1.4.1 color parser accepts resolved color & default 'white' (and rejects raw var())
 const html2canvasColor = require('html2canvas/dist/lib/css/types/color') as {
   color: { parse: (ctx: unknown, token: unknown) => number };
 };
@@ -65,6 +74,13 @@ const html2canvasParser = require('html2canvas/dist/lib/css/syntax/parser') as {
 assert.ok(html2canvasTokenizer);
 const parsedGood = html2canvasColor.color.parse({}, html2canvasParser.Parser.create(resolvedToken).parseComponentValue());
 assert.equal(typeof parsedGood, 'number');
+const parsedDefault = html2canvasColor.color.parse(
+  {},
+  html2canvasParser.Parser.create(fallbackToDefault).parseComponentValue(),
+);
+const parsedHexWhite = html2canvasColor.color.parse({}, html2canvasParser.Parser.create('#ffffff').parseComponentValue());
+assert.equal(parsedDefault, 4294967295);
+assert.equal(parsedDefault, parsedHexWhite);
 
 assert.throws(() => {
   html2canvasColor.color.parse(

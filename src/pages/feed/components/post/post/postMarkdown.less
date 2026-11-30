@@ -27,18 +27,18 @@
   h4,
   h5,
   h6 {
-    margin: 14px 0 8px;
+    margin: 14px 0 var(--space-2);
     font-weight: 600;
     line-height: 1.4;
     color: var(--color-text-title);
   }
 
   h1 {
-    font-size: 18px;
+    font-size: var(--font-xl);
   }
 
   h2 {
-    font-size: 16px;
+    font-size: var(--font-lg);
   }
 
   h3 {
@@ -48,12 +48,12 @@
   h4,
   h5,
   h6 {
-    font-size: 14px;
+    font-size: var(--font-md);
   }
 
   ul,
   ol {
-    margin: 0 0 8px;
+    margin: 0 0 var(--space-2);
     padding-left: 22px;
   }
 
@@ -96,26 +96,26 @@
 
     input {
       margin: 0 0.2em 0.25em -1.6em;
-      font-size: 12px;
+      font-size: var(--font-xs);
       vertical-align: middle;
     }
   }
 
   blockquote {
-    margin: 8px 0;
-    padding: 2px 0 2px 12px;
+    margin: var(--space-2) 0;
+    padding: 2px 0 2px var(--space-3);
     border-left: 3px solid var(--color-border-primary);
     color: var(--color-text-secondary);
   }
 
   hr {
-    margin: 12px 0;
+    margin: var(--space-3) 0;
     border: 0;
     border-top: 1px solid var(--color-hr);
   }
 
   code {
-    padding: 1px 4px;
+    padding: 1px var(--space-1);
     border-radius: 3px;
     background: var(--color-background-secondary);
     font-family: Menlo, Consolas, monospace;
@@ -123,7 +123,7 @@
   }
 
   pre {
-    margin: 8px 0;
+    margin: var(--space-2) 0;
     border-radius: 4px;
     background: var(--color-background-secondary);
     overflow-x: auto;
@@ -133,7 +133,7 @@
     // 高亮主题（monokai）的深色底、浅色字同样由这里覆盖，正文只保留它的语法着色
     > code {
       display: block;
-      padding: 10px 12px;
+      padding: 10px var(--space-3);
       color: var(--color-text-primary);
       background: none;
       text-shadow: none;
@@ -142,7 +142,7 @@
 
     // monokai 的 pre code.hljs 自带 1em 内边距且样式表后加载，需更高优先级覆盖
     > code.hljs {
-      padding: 10px 12px;
+      padding: 10px var(--space-3);
     }
 
     .vditor-linenumber__rows {
@@ -154,7 +154,7 @@
   // 外边距挪到包裹层：pre 包进去后不再是正文直接子节点，首尾去边距的规则需要作用在包裹层上
   .postMarkdownCodeBlock {
     position: relative;
-    margin: 8px 0;
+    margin: var(--space-2) 0;
 
     > pre {
       margin: 0;
@@ -179,7 +179,7 @@
     border-radius: 4px;
     background: var(--color-background-primary);
     color: var(--color-text-secondary);
-    font-size: 14px;
+    font-size: var(--font-md);
     cursor: pointer;
     opacity: 0;
 
@@ -201,7 +201,7 @@
     display: block;
     width: fit-content;
     max-width: 100%;
-    margin: 8px 0;
+    margin: var(--space-2) 0;
     overflow-x: auto;
     border-collapse: collapse;
 

@@ -1,4 +1,4 @@
-const DEFAULT_CANVAS_BG = '#ffffff';
+const DEFAULT_CANVAS_BG = 'white';
 const TRANSPARENT_ALPHA_ZERO = /^rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0(?:\.0+)?\s*\)$/;
 
 function isUsableCanvasColor(value: string | null | undefined): value is string {

@@ -23,7 +23,7 @@ const CheckedWorkflowWrap = styled.div`
   }
   .workflowListWrap .listItem,
   .headerCon.listItem {
-    padding: 12px 24px;
+    padding: var(--space-3) var(--space-6);
     border-bottom: 1px solid var(--color-border-secondary);
     display: flex;
     align-items: center;
@@ -47,7 +47,7 @@ const CheckedWorkflowWrap = styled.div`
       justify-content: center;
       width: 36px;
       .icon {
-        font-size: 24px;
+        font-size: var(--font-3xl);
       }
     }
   }
