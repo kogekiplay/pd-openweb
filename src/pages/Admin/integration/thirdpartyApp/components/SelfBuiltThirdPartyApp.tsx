@@ -10,6 +10,7 @@ import { handleMask } from 'src/pages/Admin/util';
 import copy from 'src/utils/copyToClipboard';
 import createUploader from 'src/utils/createUploader';
 import RegExpValidator from 'src/utils/expression';
+import { formatThirdPartyAppCopyText } from './copyAppInfo';
 
 const UploadContent = styled.div`
   align-items: flex-end;
@@ -48,12 +49,25 @@ const ThirdPartyAppWrapper = styled.div`
     text-align: center;
     justify-content: center;
   }
+
+  .hoverCopyIcon {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    &.isVisible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+  }
 `;
 
 const ApplicationTriggerWrapper = styled.div`
   background-color: var(--color-background-primary);
   .item {
-    width: 130px;
+    min-width: 130px;
+    width: auto;
+    white-space: nowrap;
     padding: 10px var(--space-6);
     &:hover {
       color: var(--color-white);
@@ -69,6 +83,7 @@ export interface MoreopState {
 export interface MoreopProps {
   onEdit: () => void;
   onDelete: () => void;
+  onCopyInfo: () => void;
 }
 
 class Moreop extends Component<MoreopProps, MoreopState> {
@@ -105,6 +120,15 @@ class Moreop extends Component<MoreopProps, MoreopState> {
               }}
             >
               {_l('删除')}
+            </div>
+            <div
+              className="item pointer"
+              onClick={() => {
+                this.setState({ menuVisible: false });
+                this.props.onCopyInfo();
+              }}
+            >
+              {_l('复制接入信息')}
             </div>
           </ApplicationTriggerWrapper>
         }
@@ -223,6 +247,7 @@ export default class SelfBuiltThirdPartyApp extends Component<any, any> {
       currentAppItem: null,
       requestLoading: false,
       imageLoading: false,
+      hoveredAppKeyId: null,
       hoveredSecretId: null,
     };
   }
@@ -258,7 +283,35 @@ export default class SelfBuiltThirdPartyApp extends Component<any, any> {
         title: _l('App Key'),
         dataIndex: 'appKey',
         width: 150,
+        ellipsis: true,
         className: 'flex minWidth0 pRight12 overflow_ellipsis',
+        render: (_text, item) => {
+          const isHovered = this.state.hoveredAppKeyId === item.appId;
+
+          return (
+            <div
+              className="flexRow valignWrapper minWidth0 w100"
+              onMouseEnter={() => this.setState({ hoveredAppKeyId: item.appId })}
+              onMouseLeave={() => this.setState({ hoveredAppKeyId: null })}
+            >
+              <Tooltip title={item.appKey}>
+                <div className="overflow_ellipsis">{item.appKey}</div>
+              </Tooltip>
+              <Tooltip title={isHovered ? _l('复制 App Key') : ''}>
+                <Icon
+                  className={`pointer mLeft8 flexShrink0 textSecondary hoverCopyIcon ${isHovered ? 'isVisible' : ''}`}
+                  icon="content_copy"
+                  aria-hidden={!isHovered}
+                  onClick={e => {
+                    e.stopPropagation();
+                    if (!isHovered) return;
+                    this.handleCopyAppKey(item);
+                  }}
+                />
+              </Tooltip>
+            </div>
+          );
+        },
       },
       {
         title: _l('App Secret'),
@@ -278,18 +331,35 @@ export default class SelfBuiltThirdPartyApp extends Component<any, any> {
               <Tooltip title={item.appSecret}>
                 <div className="overflow_ellipsis mRight10">{handleMask(item.appSecret, !appSecretVisible)}</div>
               </Tooltip>
-              <Icon
-                className="pointer flexShrink0"
-                icon={appSecretVisible ? 'visibility_off' : 'eye'}
-                onClick={() => this.handleSetAppSecretVisible(item)}
-              />
-              {isHovered && (
+              <Tooltip title={appSecretVisible ? _l('隐藏') : _l('显示')}>
+                <Icon
+                  className="pointer flexShrink0"
+                  icon={appSecretVisible ? 'visibility_off' : 'eye'}
+                  onClick={() => this.handleSetAppSecretVisible(item)}
+                />
+              </Tooltip>
+              <Tooltip title={_l('复制 App Key、App Secret 和回调地址')}>
                 <Icon
                   className="pointer mLeft8 flexShrink0 textSecondary"
-                  icon="content_copy"
-                  onClick={() => this.handleCopyAppSecret(item)}
+                  icon="copy_all"
+                  onClick={e => {
+                    e.stopPropagation();
+                    this.handleCopyAppInfo(item);
+                  }}
                 />
-              )}
+              </Tooltip>
+              <Tooltip title={isHovered ? _l('复制 App Secret') : ''}>
+                <Icon
+                  className={`pointer mLeft8 flexShrink0 textSecondary hoverCopyIcon ${isHovered ? 'isVisible' : ''}`}
+                  icon="content_copy"
+                  aria-hidden={!isHovered}
+                  onClick={e => {
+                    e.stopPropagation();
+                    if (!isHovered) return;
+                    this.handleCopyAppSecret(item);
+                  }}
+                />
+              </Tooltip>
             </div>
           );
         },
@@ -313,7 +383,13 @@ export default class SelfBuiltThirdPartyApp extends Component<any, any> {
         width: 60,
         fixed: 'right',
         render: (_text, record) => {
-          return <Moreop onEdit={() => this.handleEdit(record)} onDelete={() => this.handleDelete(record)} />;
+          return (
+            <Moreop
+              onEdit={() => this.handleEdit(record)}
+              onDelete={() => this.handleDelete(record)}
+              onCopyInfo={() => this.handleCopyAppInfo(record)}
+            />
+          );
         },
       },
     ];
@@ -350,8 +426,16 @@ export default class SelfBuiltThirdPartyApp extends Component<any, any> {
       applicationList: newApplicationList,
     });
   };
+  handleCopyAppKey = item => {
+    copy(item.appKey || '');
+    alert(_l('复制成功'), 1);
+  };
   handleCopyAppSecret = item => {
-    copy(item.appSecret);
+    copy(item.appSecret || '');
+    alert(_l('复制成功'), 1);
+  };
+  handleCopyAppInfo = item => {
+    copy(formatThirdPartyAppCopyText(item, _l('回调地址')));
     alert(_l('复制成功'), 1);
   };
   handleCreateApp = () => {
