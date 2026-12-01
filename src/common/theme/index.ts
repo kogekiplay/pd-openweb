@@ -8,6 +8,8 @@
  */
 export { antdTheme, buildThemeVars, themeVarsToCssText, PLATFORM_PRIMARY } from './palette';
 export type { ThemeMode, ThemeVars } from './palette';
+export { AntdThemeResolverContext, defaultAntdThemeResolver } from './antdThemeResolver';
+export type { AntdThemeResolver } from './antdThemeResolver';
 export {
   applyAppTheme,
   applyThemeVars,

@@ -10,7 +10,11 @@ import App from './App';
 import { createNavigationHistory } from './navigationHistory';
 import { confirmNavigation } from './NavigationPrompt';
 
-export function mountMainApp(extraChildren?: ReactNode): void {
+export interface MountMainAppOptions {
+  wrapTree?: ((children: ReactNode) => ReactNode) | undefined;
+}
+
+export function mountMainApp(extraChildren?: ReactNode, options?: MountMainAppOptions): void {
   const container = document.getElementById('app');
   if (!container) {
     throw new Error('Missing #app mount container');
@@ -18,6 +22,12 @@ export function mountMainApp(extraChildren?: ReactNode): void {
 
   const root = createRoot(container);
   const history = createNavigationHistory(confirmNavigation);
+  const routerTree = (
+    <Router history={history as unknown as Parameters<typeof Router>[0]['history']}>
+      <App />
+      {extraChildren}
+    </Router>
+  );
 
   // 全仓原先【没有】根级带 theme 的 ConfigProvider：113 处 ConfigProvider 几乎全是
   // button={{ autoInsertSpace: false }} 这种局部配置，不带 theme，嵌套时会继承
@@ -29,10 +39,7 @@ export function mountMainApp(extraChildren?: ReactNode): void {
     <Provider store={store}>
       <GlobalStoreProvider>
         <AntdConfigProvider theme={antdTheme(PLATFORM_PRIMARY)}>
-          <Router history={history as unknown as Parameters<typeof Router>[0]['history']}>
-            <App />
-            {extraChildren}
-          </Router>
+          {options?.wrapTree ? options.wrapTree(routerTree) : routerTree}
         </AntdConfigProvider>
       </GlobalStoreProvider>
     </Provider>,

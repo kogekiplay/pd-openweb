@@ -1,0 +1,309 @@
+/* Linear 嵌入式画布与冷静中性外壳（Option A） */
+
+html[data-pd-desktop='1'] {
+  #containerWrapper {
+    background: var(--pd-shell-bg);
+  }
+
+  .appCenterHeaderMask {
+    display: none !important;
+  }
+
+  .appCenterHeader {
+    height: 48px;
+    padding-left: var(--space-4);
+    padding-right: var(--space-3);
+    background: var(--pd-shell-bg) !important;
+    box-shadow: none !important;
+    border-bottom: 1px solid var(--pd-border-hairline);
+    --dashboard-search-bg: var(--pd-subtle-bg);
+    --dashboard-search-hover-bg: var(--pd-hover-bg);
+
+    > div:nth-child(2) > div {
+      height: 32px;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-md);
+      background: var(--pd-subtle-bg);
+      border: 1px solid var(--pd-border-hairline);
+      font-size: var(--font-sm);
+      color: var(--pd-text-secondary);
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      .icon {
+        font-size: var(--font-md);
+        color: var(--pd-text-tertiary);
+      }
+
+      span {
+        color: var(--pd-text-secondary);
+      }
+
+      &:focus-visible {
+        outline: none;
+        border-color: var(--pd-accent);
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+    }
+  }
+
+  .appPkgHeaderWrap {
+    height: 48px;
+    background: var(--pd-shell-bg) !important;
+    color: var(--pd-text-primary);
+    box-shadow: none !important;
+    border-bottom: 1px solid var(--pd-border-hairline);
+
+    .appDetailWrap .appIconAndName,
+    .appName {
+      color: var(--pd-text-primary) !important;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .homepageIconWrap {
+      background: var(--pd-subtle-bg) !important;
+      border-radius: var(--radius-sm);
+      transition: background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      .homepageIcon .icon {
+        color: var(--pd-text-secondary) !important;
+      }
+
+      .homepageIcon .item {
+        background-color: var(--pd-text-secondary) !important;
+      }
+    }
+
+    .appConfigIcon > .icon,
+    .appIntroIcon,
+    .helpIcon,
+    .commonUserHandleWrap .icon,
+    .appPkgHeaderSearch .icon,
+    .workflowHelpIconWrap .icon {
+      color: var(--pd-text-secondary) !important;
+      transition:
+        color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+    }
+
+    .backlogWrap,
+    .appExtensionWrap .appExtensionItem {
+      color: var(--pd-text-secondary) !important;
+      border-radius: var(--radius-sm);
+      transition:
+        color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+    }
+
+    .roledebugSelectWrap,
+    .roleSelectCon {
+      background: var(--pd-subtle-bg) !important;
+      color: var(--pd-text-secondary) !important;
+      border: 1px solid var(--pd-border-hairline) !important;
+      border-radius: var(--radius-sm);
+
+      a {
+        color: var(--pd-text-secondary) !important;
+      }
+    }
+
+    .appItemsWrap {
+      height: 48px;
+      align-items: center;
+      gap: 2px;
+
+      li {
+        height: 32px;
+        border-radius: var(--radius-sm);
+        color: var(--pd-text-secondary);
+        font-weight: 500;
+        transition:
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        .sortableItem {
+          color: var(--pd-text-secondary);
+        }
+
+        &.active {
+          background: var(--pd-accent-soft) !important;
+          color: var(--pd-accent-text) !important;
+
+          .sortableItem {
+            color: var(--pd-accent-text) !important;
+            font-weight: 600;
+          }
+        }
+      }
+    }
+  }
+
+  .sideNavWrapper {
+    background-color: var(--pd-shell-bg) !important;
+    border-right: 1px solid var(--pd-border-hairline);
+    transition: width var(--pd-duration-normal) var(--pd-ease-in-out-quart);
+
+    .sideNavMask {
+      display: none !important;
+    }
+
+    .moduleEntry,
+    .resourceEntry {
+      border-radius: var(--radius-md);
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        transform var(--pd-duration-instant) var(--pd-ease-out-expo);
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+
+      &:active {
+        transform: scale(0.98);
+      }
+    }
+
+    .moduleEntry {
+      .entryIcon {
+        color: var(--pd-text-secondary);
+      }
+
+      .name,
+      .fullName {
+        color: var(--pd-text-secondary);
+      }
+
+      &.active {
+        background: var(--pd-accent-soft) !important;
+
+        .entryIcon {
+          color: var(--pd-accent) !important;
+        }
+
+        .name,
+        .fullName {
+          color: var(--pd-accent-text) !important;
+          font-weight: 500;
+          opacity: 1;
+        }
+      }
+    }
+  }
+
+  body.inAppScope {
+    #containerWrapper {
+      background: var(--pd-shell-bg);
+    }
+
+    #container {
+      margin: var(--space-2) var(--space-3) var(--space-3) var(--space-2);
+      border-radius: var(--radius-lg);
+      background: var(--pd-surface-bg);
+      border: 1px solid var(--pd-border-hairline);
+      box-shadow: var(--pd-shadow-card);
+    }
+  }
+
+  .workSheetLeft {
+    background-color: var(--pd-shell-bg) !important;
+    border-right: 1px solid var(--pd-border-hairline);
+    transition: width var(--pd-duration-normal) var(--pd-ease-in-out-quart);
+
+    .workSheetItem {
+      margin: 2px var(--space-2);
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-sm);
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      .nameWrap {
+        height: 36px;
+        color: var(--pd-text-primary);
+      }
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+
+      &.active {
+        background-color: var(--pd-accent-soft) !important;
+        color: var(--pd-accent-text) !important;
+
+        .nameWrap,
+        .name {
+          color: var(--pd-accent-text) !important;
+          font-weight: 500;
+        }
+
+        .name::before {
+          display: none;
+        }
+      }
+    }
+
+    &.workSheetLeftHide {
+      .workSheetItem {
+        margin: 2px var(--space-1);
+        padding: 0;
+
+        .nameWrap {
+          padding: 0 var(--space-2);
+        }
+      }
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-pd-desktop='1'] {
+    .appCenterHeader > div:nth-child(2) > div:hover {
+      background: var(--pd-hover-bg);
+      border-color: var(--pd-border-subtle);
+    }
+
+    .appPkgHeaderWrap {
+      .homepageIconWrap:hover,
+      .backlogWrap:hover,
+      .appExtensionWrap .appExtensionItem:hover,
+      .appPkgHeaderSearch:hover,
+      .workflowHelpIconWrap:hover {
+        background: var(--pd-hover-bg) !important;
+      }
+
+      .appConfigIcon > .icon:hover,
+      .appIntroIcon:hover,
+      .commonUserHandleWrap .icon:hover,
+      .backlogWrap:hover,
+      .appExtensionWrap .appExtensionItem:hover {
+        color: var(--pd-text-primary) !important;
+      }
+
+      .appItemsWrap li:not(.active):hover {
+        background: var(--pd-hover-bg) !important;
+        color: var(--pd-text-primary);
+
+        .sortableItem {
+          color: var(--pd-text-primary);
+        }
+      }
+    }
+
+    .sideNavWrapper {
+      .moduleEntry:not(.active):hover,
+      .resourceEntry:hover {
+        background: var(--pd-hover-bg) !important;
+      }
+    }
+
+    .workSheetLeft .workSheetItem:not(.active):hover {
+      background-color: var(--pd-hover-bg) !important;
+    }
+  }
+}

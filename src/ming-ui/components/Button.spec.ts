@@ -183,9 +183,18 @@ async function main() {
   assert.equal(rendered.props['loadingClassName'], undefined);
   assert.equal(rendered.props['data-purpose'], 'save');
   assert.equal(read(rendered.props['style'], 'height'), 44);
+  assert.equal(rendered.props['onKeyDown'], undefined, 'Button does not block keyboard events by default');
+  let keyDownEvents = 0;
   let prevented = 0;
-  call(undefined, rendered.props['onKeyDown'], { preventDefault: () => prevented++ });
-  assert.equal(prevented, 1);
+  const withKeyDown = fixture({
+    onKeyDown: () => {
+      keyDownEvents++;
+    },
+  });
+  const keyDownHandler = withKeyDown.render().props['onKeyDown'];
+  call(undefined, keyDownHandler, { key: 'Enter', preventDefault: () => prevented++ });
+  assert.equal(keyDownEvents, 1, 'Caller onKeyDown is forwarded intact');
+  assert.equal(prevented, 0, 'Button never auto-calls preventDefault on keyboard input');
 
   for (const old of before ? [false, true] : [false]) {
     const task = deferred();

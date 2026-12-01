@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import { Routes } from 'react-router';
 import { ConfigProvider } from 'antd';
 import _ from 'lodash';
-import { antdTheme, AppThemeScope, getCachedAppColor } from 'src/common/theme';
+import { AntdThemeResolverContext, AppThemeScope, getCachedAppColor } from 'src/common/theme';
 import { navigateTo } from 'router/navigateTo';
 import { LoadDiv } from 'ming-ui';
 import ajaxRequest from 'src/api/homeApp';
@@ -168,10 +168,14 @@ let Application = class Application extends Component<any, any> {
     // （主色太浅时白字读不清）。三处 ConfigProvider 必须走同一个函数，
     // 否则弹层里的按钮会和主界面不一样深。见 common/theme/palette.ts。
     return (
-      <ConfigProvider theme={antdTheme(seed || iconColor)}>
-        <AppThemeScope seed={iconColor} loaded={!!loadedAppId} appId={appId} />
-        {this.renderContent()}
-      </ConfigProvider>
+      <AntdThemeResolverContext.Consumer>
+        {resolveAntdTheme => (
+          <ConfigProvider theme={resolveAntdTheme(seed || iconColor)}>
+            <AppThemeScope seed={iconColor} loaded={!!loadedAppId} appId={appId} />
+            {this.renderContent()}
+          </ConfigProvider>
+        )}
+      </AntdThemeResolverContext.Consumer>
     );
   }
 

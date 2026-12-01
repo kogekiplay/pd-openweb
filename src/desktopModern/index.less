@@ -1,30 +1,10 @@
-/* Phase 0 桌面现代化独立样式骨架
-   硬约束：全部选择器严格限定在 html[data-pd-desktop='1'] 作用域下，
-   禁止裸 html / body / :root / .adm-* / 未限定 .ant-*，确保零跨端污染。 */
+/* 桌面现代化独立样式入口（Phase 1）
+   硬约束：
+   1. 全部规则严格限定在 html[data-pd-desktop='1'] 作用域下，零跨端污染；
+   2. 零硬编码色值、零裸圆角、零档位裸 px、零 color-mix/oklch/:has/@property；
+   3. 严禁给 WorksheetTable/FixedTable 的 .cell 挂载 transition。 */
 
-html[data-pd-desktop='1'] {
-  --pd-duration-instant: 90ms;
-  --pd-duration-fast: 150ms;
-  --pd-duration-normal: 220ms;
-  --pd-duration-slow: 320ms;
-
-  --pd-ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --pd-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
-  --pd-ease-decelerate: cubic-bezier(0, 0, 0, 1);
-  --pd-ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html[data-pd-desktop='1'] {
-    --pd-duration-instant: 1ms;
-    --pd-duration-fast: 1ms;
-    --pd-duration-normal: 1ms;
-    --pd-duration-slow: 1ms;
-
-    *,
-    *::before,
-    *::after {
-      scroll-behavior: auto !important;
-    }
-  }
-}
+@import './styles/tokens.less';
+@import './styles/shell.less';
+@import './styles/dashboard.less';
+@import './styles/primitives.less';

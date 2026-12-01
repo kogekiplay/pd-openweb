@@ -229,9 +229,6 @@ export default class Button extends Component<ButtonProps, ButtonState> {
         disabled={disabled || loading}
         className={btnCls}
         onClick={clickHandler}
-        onKeyDown={e => {
-          e.preventDefault();
-        }}
       >
         {!loading && icon && <Icon icon={icon} />}
         {content}

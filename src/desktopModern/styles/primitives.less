@@ -1,0 +1,169 @@
+/* 触感微交互、对话框入场与浮层质感（绝不触碰 WorksheetTable/FixedTable .cell） */
+
+@keyframes pdDialogEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pdMaskFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+html[data-pd-desktop='1'] {
+  .ming.Button {
+    font-weight: 500;
+    transition:
+      background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo),
+      transform var(--pd-duration-instant) var(--pd-ease-out-expo);
+
+    &--tiny {
+      padding: 0 var(--space-3);
+      min-width: 52px;
+    }
+
+    &--small {
+      padding: 0 var(--space-3);
+      min-width: 64px;
+    }
+
+    &--mdnormal {
+      padding: 0 var(--space-4);
+    }
+
+    &--mdbig {
+      padding: 0 var(--space-5);
+      min-width: 84px;
+    }
+
+    &--medium {
+      padding: 0 var(--space-5);
+      min-width: 84px;
+    }
+
+    &--large {
+      padding: 0 var(--space-6);
+      min-width: 96px;
+    }
+
+    &--primary:not(:disabled):not(.Button--disabled) {
+      background: var(--pd-accent-solid);
+      color: var(--pd-accent-on-solid);
+      box-shadow: var(--pd-inset-highlight);
+    }
+
+    &--secondary:not(:disabled):not(.Button--disabled) {
+      background: var(--pd-subtle-bg);
+      color: var(--pd-text-primary);
+      border: 1px solid var(--pd-border-hairline);
+    }
+
+    &--ghostgray:not(:disabled):not(.Button--disabled) {
+      border-color: var(--pd-border-subtle);
+      color: var(--pd-text-primary);
+    }
+
+    &--disabled,
+    &:disabled {
+      box-shadow: none;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+
+    &:active:not(:disabled):not(.Button--disabled):not(.Button--loading) {
+      transform: scale(0.98);
+    }
+  }
+
+  .mui-dialog-container {
+    > .mui-dialog-mask {
+      animation: pdMaskFadeIn var(--pd-duration-fast) var(--pd-ease-out-expo);
+    }
+
+    > .mui-dialog-scroll-container > .mui-dialog-dialog {
+      border-radius: var(--radius-lg);
+      background-color: var(--pd-elevated-bg);
+      border: 1px solid var(--pd-border-hairline);
+      box-shadow: var(--pd-shadow-float);
+      animation: pdDialogEnter var(--pd-duration-normal) var(--pd-ease-out-expo);
+
+      &.mui-dialog-anim {
+        transition:
+          transform var(--pd-duration-normal) var(--pd-ease-out-expo),
+          opacity var(--pd-duration-normal) var(--pd-ease-out-expo);
+      }
+
+      > .mui-dialog-header > .mui-dialog-default-title {
+        color: var(--pd-text-primary);
+        letter-spacing: -0.01em;
+      }
+    }
+  }
+
+  .ant-popover-inner,
+  .ant-dropdown-menu,
+  .ant-select-dropdown {
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--pd-shadow-float);
+  }
+
+  .ant-modal-content,
+  .ant-modal-container {
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--pd-shadow-float);
+  }
+
+  .ant-drawer-content {
+    background-color: var(--pd-elevated-bg);
+    box-shadow: var(--pd-shadow-float);
+  }
+
+  .ant-dropdown-menu-item,
+  .ant-select-item-option {
+    border-radius: var(--radius-xs);
+  }
+
+  .ant-btn {
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-pd-desktop='1'] {
+    .ming.Button--secondary:not(:disabled):not(.Button--disabled):hover {
+      background: var(--pd-hover-bg);
+      border-color: var(--pd-border-subtle);
+    }
+
+    .ming.Button--ghostgray:not(:disabled):not(.Button--disabled):hover {
+      background: var(--pd-hover-bg);
+      border-color: var(--pd-border-strong);
+      color: var(--pd-text-primary);
+    }
+  }
+}

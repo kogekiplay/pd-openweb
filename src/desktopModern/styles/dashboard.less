@@ -1,0 +1,165 @@
+/* Bento 模块化工作台首页 */
+
+html[data-pd-desktop='1'] {
+  .dashboardWrapper {
+    background-color: var(--pd-shell-bg) !important;
+    background-image: var(--pd-glow-ambient);
+    background-repeat: no-repeat;
+
+    .dashboardMask {
+      display: none !important;
+    }
+
+    .dashboardContent {
+      .dashboardHeader {
+        padding: var(--space-6) 0 var(--space-4);
+
+        > .overflow_ellipsis {
+          font-weight: 600;
+          letter-spacing: -0.015em;
+          color: var(--pd-text-primary);
+
+          .bold {
+            font-weight: 600;
+          }
+        }
+
+        .headerIcon {
+          border-radius: var(--radius-sm);
+          transition:
+            background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+            color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+          i {
+            color: var(--pd-text-secondary);
+          }
+
+          &:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--pd-focus-ring);
+          }
+        }
+      }
+
+      .sortItem,
+      .bulletinBoard,
+      .appCollectCard,
+      .recentCard,
+      .rowCollectCard,
+      .chartCollectCard,
+      > .flexRow > .flex,
+      > .flex {
+        border-radius: var(--radius-lg) !important;
+        background: var(--pd-surface-bg) !important;
+        border: 1px solid var(--pd-border-hairline);
+        box-shadow: var(--pd-shadow-card) !important;
+        transition:
+          box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo),
+          border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          transform var(--pd-duration-fast) var(--pd-ease-out-expo);
+      }
+
+      .cardTitle .titleText {
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--pd-text-primary);
+      }
+
+      .cardTitle .viewAll {
+        border-radius: var(--radius-sm);
+        color: var(--pd-text-tertiary);
+        transition:
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          color var(--pd-duration-fast) var(--pd-ease-out-expo);
+      }
+
+      .processItem {
+        border-radius: var(--radius-md);
+        transition: background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        .countText {
+          font-family: var(--pd-font-sans);
+          font-weight: 600;
+          letter-spacing: -0.02em;
+          color: var(--pd-text-primary);
+        }
+      }
+
+      .tabItem {
+        border-radius: var(--radius-sm);
+        color: var(--pd-text-secondary);
+        transition:
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        .itemText {
+          font-weight: 500;
+        }
+
+        &::after {
+          height: 2px;
+          border-radius: var(--radius-pill);
+          transition: background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+        }
+
+        &.isCur {
+          color: var(--pd-accent-text);
+
+          .itemText {
+            font-weight: 600;
+          }
+
+          &::after {
+            background-color: var(--pd-accent);
+          }
+        }
+      }
+
+      .listItem {
+        border-radius: var(--radius-sm);
+        transition: background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+      }
+    }
+  }
+
+  .containerImage[style*='url('] .dashboardWrapper {
+    background-color: transparent !important;
+    background-image: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-pd-desktop='1'] {
+    .dashboardWrapper .dashboardContent {
+      .dashboardHeader .headerIcon:hover {
+        background: var(--pd-hover-bg);
+
+        i {
+          color: var(--pd-text-primary);
+        }
+      }
+
+      .sortItem:hover,
+      .bulletinBoard:hover,
+      .appCollectCard:hover,
+      .recentCard:hover,
+      .rowCollectCard:hover,
+      .chartCollectCard:hover {
+        border-color: var(--pd-border-subtle);
+        box-shadow: var(--pd-shadow-card-hover) !important;
+        transform: translateY(-1px);
+      }
+
+      .cardTitle .viewAll:hover,
+      .processItem:hover,
+      .tabItem:hover,
+      .listItem:hover {
+        background-color: var(--pd-hover-bg);
+      }
+
+      .cardTitle .viewAll:hover {
+        color: var(--pd-text-primary);
+      }
+    }
+  }
+}

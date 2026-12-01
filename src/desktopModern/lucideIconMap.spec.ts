@@ -1,0 +1,228 @@
+import type { Context, CSSProperties, HTMLAttributes, ReactElement, ReactNode } from 'react';
+
+const assert: typeof import('node:assert/strict') = require('node:assert/strict');
+const fs: typeof import('node:fs') = require('node:fs');
+const path: typeof import('node:path') = require('node:path');
+const React: typeof import('react') = require('react');
+const { renderToStaticMarkup }: typeof import('react-dom/server') = require('react-dom/server');
+const { installRequireHook } = require('../../scripts/spec-harness.ts') as { installRequireHook: () => void };
+
+installRequireHook();
+
+interface IconRendererParamsLike {
+  icon?: string | undefined;
+  hint?: string | undefined;
+  fontClass: string;
+  prefix: string;
+  type: string;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
+  title?: string | undefined;
+  otherProps: Record<string, unknown>;
+}
+
+type IconRendererLike = (params: IconRendererParamsLike) => ReactNode | null | undefined;
+type SvgComponentLike = React.ComponentType<Record<string, unknown>>;
+
+interface IconPropsLike extends HTMLAttributes<HTMLElement> {
+  icon?: string | undefined;
+  hint?: string | undefined;
+  fontClass?: string | undefined;
+  prefix?: string | undefined;
+  type?: string | undefined;
+}
+
+const { IconRendererContext } = require('../ming-ui/components/IconRendererContext.ts') as {
+  IconRendererContext: Context<IconRendererLike | null>;
+};
+const Icon = (
+  require('../ming-ui/components/Icon.tsx') as { default: React.ComponentType<IconPropsLike> }
+).default;
+const { LUCIDE_ICON_MAP, getDesktopLucideIcon, renderDesktopLucideIcon } = require('./lucideIconMap.tsx') as {
+  LUCIDE_ICON_MAP: Readonly<Record<string, SvgComponentLike>>;
+  getDesktopLucideIcon: (icon?: string) => SvgComponentLike | null;
+  renderDesktopLucideIcon: IconRendererLike;
+};
+
+// 1. 包体红线：lucideIconMap.tsx 严禁 import * from 'lucide-react'
+const mapSource = fs.readFileSync(path.join(__dirname, 'lucideIconMap.tsx'), 'utf8');
+assert.equal(
+  /import\s+\*\s+as\s+\w+\s+from\s+['"]lucide-react['"]/.test(mapSource),
+  false,
+  'lucideIconMap.tsx 禁止通配导入 lucide-react',
+);
+
+// 2. Top 高频壳层与工具栏图标均映射到有效的 Lucide 组件
+const requiredIcons = [
+  'search',
+  'add',
+  'close',
+  'more_horiz',
+  'more_vert',
+  'settings',
+  'setting',
+  'filter',
+  'swap_vert',
+  'arrow-down-border',
+  'arrow-right-border',
+  'arrow-left-border',
+  'arrow-up-border',
+  'fullscreen',
+  'exit_full_screen',
+  'content_copy',
+  'copy',
+  'copy_all',
+  'trash',
+  'delete2',
+  'delete',
+  'edit',
+  'star',
+  'star_hollow',
+  'help',
+  'notifications',
+  'event',
+  'sidebar_calendar',
+  'home',
+  'refresh',
+  'download',
+  'upload',
+  'eye',
+  'visibility_off',
+  'done',
+  'ok',
+  'info',
+  'error1',
+  'task-new-detail',
+  'external_link',
+  'launch',
+  'link2',
+  'menu_left',
+  'menu_right',
+  'apps',
+  'workflow',
+  'worksheet',
+];
+
+for (const name of requiredIcons) {
+  const comp = getDesktopLucideIcon(name);
+  assert.ok(comp, `缺少高频图标映射: ${name}`);
+  const svgHtml = renderToStaticMarkup(React.createElement(comp, { width: '1em', height: '1em' }));
+  assert.match(svgHtml, /^<svg\b/, `图标 ${name} 必须渲染为有效 <svg>`);
+}
+
+// 3. 未命中映射表与自定义 fontClass/prefix 返回 null
+assert.equal(getDesktopLucideIcon('nonexistent_ming_glyph_xyz'), null);
+assert.equal(getDesktopLucideIcon(''), null);
+assert.equal(getDesktopLucideIcon(undefined), null);
+assert.equal(
+  renderDesktopLucideIcon({
+    icon: 'nonexistent_ming_glyph_xyz',
+    fontClass: 'icon',
+    prefix: 'icon-',
+    type: 'default',
+    otherProps: {},
+  }),
+  null,
+);
+assert.equal(
+  renderDesktopLucideIcon({
+    icon: 'search',
+    fontClass: 'custom-font',
+    prefix: 'custom-font-',
+    type: 'default',
+    otherProps: {},
+  }),
+  null,
+);
+
+// 4. 无 Provider 时 Icon 输出原 <i>（0 SVG），100% 保持经典行为
+const classicHtml = renderToStaticMarkup(
+  React.createElement(Icon, {
+    icon: 'search',
+    className: 'Red Font16',
+    hint: '全局搜索',
+    style: { opacity: 0.9 },
+  }),
+);
+assert.equal(classicHtml.includes('<svg'), false, '无 Provider 时绝不能渲染 SVG');
+assert.match(classicHtml, /^<i\b[^>]*class="ming Icon icon-default icon icon-search Red Font16"/);
+assert.match(classicHtml, /title="全局搜索"/);
+assert.match(classicHtml, /opacity:0\.9/);
+
+// 5. 有 Provider 时：命中图标输出 <i class="... pd-lucide-icon ..."><svg .../></i> 并透传 className / title / onClick
+let clicked = 0;
+const handleClick = () => {
+  clicked += 1;
+};
+const modernEl = renderDesktopLucideIcon({
+  icon: 'search',
+  hint: '搜索',
+  fontClass: 'icon',
+  prefix: 'icon-',
+  type: 'default',
+  className: 'Red Font18',
+  style: { marginRight: 4 },
+  title: '搜索',
+  otherProps: { onClick: handleClick, 'data-testid': 'search-icon' },
+}) as ReactElement<Record<string, unknown>>;
+assert.ok(React.isValidElement<Record<string, unknown>>(modernEl));
+assert.equal(modernEl.type, 'i');
+assert.equal(modernEl.props['onClick'], handleClick);
+assert.equal(modernEl.props['data-testid'], 'search-icon');
+(modernEl.props['onClick'] as () => void)();
+assert.equal(clicked, 1, '点击事件必须透传到外层 <i>');
+
+const modernHtml = renderToStaticMarkup(
+  React.createElement(
+    IconRendererContext.Provider,
+    { value: renderDesktopLucideIcon },
+    React.createElement(Icon, {
+      icon: 'search',
+      className: 'Red Font18',
+      hint: '搜索工作台',
+      title: '被覆盖的标题',
+      style: { marginRight: 4 },
+    }),
+  ),
+);
+assert.match(modernHtml, /^<i\b[^>]*class="ming Icon pd-lucide-icon icon-default icon icon-search Red Font18"/);
+assert.match(modernHtml, /title="搜索工作台"/);
+assert.match(modernHtml, /<svg\b[^>]*width="1em"[^>]*height="1em"/);
+assert.match(modernHtml, /stroke-width="1\.75"/);
+assert.match(modernHtml, /aria-hidden="true"/);
+
+// 6. star 与 star_hollow 填充语义区分
+const filledStarHtml = renderToStaticMarkup(
+  React.createElement(
+    IconRendererContext.Provider,
+    { value: renderDesktopLucideIcon },
+    React.createElement(Icon, { icon: 'star' }),
+  ),
+);
+const hollowStarHtml = renderToStaticMarkup(
+  React.createElement(
+    IconRendererContext.Provider,
+    { value: renderDesktopLucideIcon },
+    React.createElement(Icon, { icon: 'star_hollow' }),
+  ),
+);
+assert.match(filledStarHtml, /fill="currentColor"/);
+assert.match(hollowStarHtml, /fill="none"/);
+
+// 7. 有 Provider 但未命中映射表时，Icon 自动回退经典 iconfont <i>（0 SVG）
+const fallbackHtml = renderToStaticMarkup(
+  React.createElement(
+    IconRendererContext.Provider,
+    { value: renderDesktopLucideIcon },
+    React.createElement(Icon, { icon: 'legacy_only_glyph', className: 'Font14', title: '经典图标' }),
+  ),
+);
+assert.equal(fallbackHtml.includes('<svg'), false, '未命中映射表必须回退经典 <i>');
+assert.equal(fallbackHtml.includes('pd-lucide-icon'), false);
+assert.match(fallbackHtml, /class="ming Icon icon-default icon icon-legacy_only_glyph Font14"/);
+assert.match(fallbackHtml, /title="经典图标"/);
+
+const uniqueComponents = new Set(Object.values(LUCIDE_ICON_MAP));
+console.log(
+  `desktopModern/lucideIconMap.spec: ${Object.keys(LUCIDE_ICON_MAP).length} 条映射（${uniqueComponents.size} 个具名 Lucide 图标）与 Icon 上下文回退断言全部通过`,
+);

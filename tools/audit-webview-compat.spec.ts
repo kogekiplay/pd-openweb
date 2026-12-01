@@ -1,8 +1,10 @@
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
 const { spawnSync }: typeof import('node:child_process') = require('node:child_process');
+const { createHash }: typeof import('node:crypto') = require('node:crypto');
 const fs: typeof import('node:fs') = require('node:fs');
 const os: typeof import('node:os') = require('node:os');
 const path: typeof import('node:path') = require('node:path');
+const { gzipSync }: typeof import('node:zlib') = require('node:zlib');
 const {
   checkCssTextCompat,
   checkProtectedEntries,
@@ -421,19 +423,25 @@ import 'src/common/shared';
     'isolated/build/files/viewembed.html',
     '<base href="/site/dist/single/pack/"><link rel="stylesheet" href="./embed.b23.css">',
   );
-  put('isolated/build/files/index.html', '<link rel="stylesheet" href="/dist/pack/pages/legacy.css">');
   const mainManifest = 'isolated/build/dist/manifest.json';
   const sharedEntry = { css: { css: 'shared.css' } };
   const desktopKey = 'desktop-modern-0ce63e7b7d3d5f0698e0ce92508fa1eb';
   const desktopEntry = { css: '7f7024a37b7b97413159.css', js: `${desktopKey}.abc123.entry.js` };
-  const hashedManifest = JSON.stringify({ ...sharedEntry, [desktopKey]: desktopEntry });
+  const classicEntry = { css: 'classic.css', js: 'index-abcd.123abc.entry.js' };
+  const baselineManifest = { ...sharedEntry, 'index-abcd': classicEntry };
+  const hashedManifest = JSON.stringify({ ...baselineManifest, [desktopKey]: desktopEntry });
+  const classicTemplate = 'isolated/build/files/index.html';
   const desktopTemplate = 'isolated/build/files/desktop-modern.html';
   const desktopUrl = `https://cdn.example.com/site/dist/pack/${desktopEntry.css}?v=2`;
   const desktopJsUrl = `https://cdn.example.com/site/dist/pack/${desktopEntry.js}?v=2`;
   const desktopLink = `<link rel="stylesheet" href="${desktopUrl}">`;
   const desktopScript = `<script src="${desktopJsUrl}"></script>`;
   const blockingDesktop = `<head>${desktopLink}</head><body>${desktopScript}</body>`;
+  const classicLink = `<link rel="stylesheet" href="/dist/pack/${classicEntry.css}">`;
+  const classicScript = `<script src="/dist/pack/${classicEntry.js}"></script>`;
+  const blockingClassic = `<head>${classicLink}</head><body>${classicScript}</body>`;
   put(mainManifest, hashedManifest);
+  put(classicTemplate, blockingClassic);
   put(desktopTemplate, blockingDesktop);
   put('isolated/build/dist/single/manifest.json', '{"css":{"css":"pack/shared.css"}}');
   put('isolated/build/dist/singleExtractModules/manifest.json', '{"css":{"css":"shared.css"}}');
@@ -448,11 +456,17 @@ import 'src/common/shared';
   const legacyCss = '.legacy { color: color-mix(in srgb, red, white); }';
   const distFixture = 'isolated/build/dist';
   const desktopJs = `${distFixture}/pack/${desktopEntry.js}`;
+  const desktopCss = `${distFixture}/pack/${desktopEntry.css}`;
+  const classicJs = `${distFixture}/pack/${classicEntry.js}`;
+  const classicCss = `${distFixture}/pack/${classicEntry.css}`;
   const runtimeOptions = Array.from({ length: 20 }, (_, index) => `/desktop-modern/app/${index}`);
   const desktopStartup = `
 document.documentElement.setAttribute('data-pd-desktop', '1');
 mountMainApp(${JSON.stringify(runtimeOptions)});`;
   assert.ok(Buffer.byteLength(desktopStartup) > 500);
+  const classicStartup = 'mountMainApp();';
+  put(classicJs, classicStartup);
+  put(classicCss, safeCss);
   put(desktopJs, desktopStartup);
   const mobileCoreAsset = `${distFixture}/${coreAssets.at(-1)}`;
   for (const asset of coreAssets) {
@@ -472,24 +486,157 @@ mountMainApp(${JSON.stringify(runtimeOptions)});`;
     '--protected-entries',
     '--dist-core',
   ]);
-  assert.match(audit(0, '--dist-core').stdout, /--dist-core 通过，检查 39 个文件，发现 0 处问题。/);
+  const cleanDist = audit(0, '--dist-core');
+  assert.match(cleanDist.stdout, /--dist-core 通过，检查 42 个文件，发现 0 处问题。/);
+  const jsDelta = (gzipSync(desktopStartup).byteLength - gzipSync(classicStartup).byteLength) / 1024;
+  assert.ok(
+    cleanDist.stdout.includes(
+      `桌面入口增量：JS +${jsDelta.toFixed(1)} KiB gzip (预算 ≤25 KiB)，CSS +0.0 KiB gzip (预算 ≤12 KiB)`,
+    ),
+    cleanDist.stdout,
+  );
   assert.match(audit(1, '--dist').stderr, /pack\/pages\/legacy\.css:1 color-mix\(/);
   console.log(
     'PASS default and --dist-core accept clean core CSS with flat legacy chunks, while --dist reports legacy CSS',
   );
 
-  put(mainManifest, JSON.stringify({ ...sharedEntry, 'desktop-modern-not-hex': desktopEntry }));
+  put(mainManifest, JSON.stringify({ ...baselineManifest, 'desktop-modern-not-hex': desktopEntry }));
   const missingDesktop = audit(1, '--dist-core');
   assert.match(missingDesktop.stderr, /主站 manifest 缺少 desktop-modern-<hash> 或 desktopModernCss 入口/);
-  put(mainManifest, JSON.stringify({ ...sharedEntry, desktopModernCss: desktopEntry }));
+  put(mainManifest, JSON.stringify({ ...baselineManifest, desktopModernCss: desktopEntry }));
   audit(0, '--dist-core');
   put(
     mainManifest,
-    JSON.stringify({ ...sharedEntry, [desktopKey]: { js: desktopEntry.js }, desktopModernCss: desktopEntry }),
+    JSON.stringify({ ...baselineManifest, [desktopKey]: { js: desktopEntry.js }, desktopModernCss: desktopEntry }),
   );
   assert.match(audit(1, '--dist-core').stderr, /核心入口 desktop-modern-[0-9a-f]+ 缺少有效的 CSS 产物路径/);
   put(mainManifest, hashedManifest);
   console.log('PASS --dist-core requires a hex desktop manifest key and accepts the legacy desktopModernCss key');
+
+  put(mainManifest, JSON.stringify({ ...sharedEntry, [desktopKey]: desktopEntry }));
+  assert.match(audit(1, '--dist-core').stderr, /预算要求主站 manifest 中有唯一的 index-<hash> 入口/);
+  put(mainManifest, hashedManifest);
+  fs.rmSync(path.join(root, classicCss));
+  assert.match(audit(1, '--dist-core').stderr, /经典入口 index-abcd 缺少有效的 CSS 产物/);
+  put(classicCss, safeCss);
+  put(classicTemplate, classicLink);
+  assert.match(audit(1, '--dist-core').stderr, /index\.html 经典入口缺少直接引用的 manifest JS 产物/);
+  put(classicTemplate, blockingClassic);
+  console.log('PASS --dist-core requires a complete classic entry to measure the budget');
+
+  const gzipPayload = Array.from({ length: 1200 }, (_, index) =>
+    createHash('sha256').update(`desktop fixture ${index}`).digest('base64'),
+  ).join('\n');
+  const compressedOnly = `\n/* ${'x'.repeat(gzipPayload.length)} */`;
+  put(desktopJs, desktopStartup + compressedOnly);
+  put(desktopCss, safeCss + compressedOnly);
+  audit(0, '--dist-core');
+  put(desktopCss, safeCss);
+  put(desktopJs, `${desktopStartup}\n/* ${gzipPayload} */`);
+  const overJs = audit(1, '--dist-core');
+  assert.match(overJs.stderr, /JS gzip 增量 \d+ 字节超出预算 25 KiB/);
+  assert.doesNotMatch(overJs.stderr, /CSS gzip 增量 .*超出预算/);
+  assert.match(overJs.stdout, /桌面入口增量：JS \+[\d.]+ KiB gzip.*CSS \+0\.0 KiB gzip/);
+  put(desktopJs, desktopStartup);
+  put(desktopCss, `${safeCss}\n/* ${gzipPayload} */`);
+  const overCss = audit(1, '--dist-core');
+  assert.match(overCss.stderr, /CSS gzip 增量 \d+ 字节超出预算 12 KiB/);
+  assert.doesNotMatch(overCss.stderr, /JS gzip 增量 .*超出预算/);
+  assert.match(overCss.stdout, /桌面入口增量：JS \+[\d.]+ KiB gzip.*CSS \+[\d.]+ KiB gzip/);
+  put(desktopCss, safeCss);
+  console.log('PASS --dist-core measures gzip deltas and blocks JS and CSS overages independently');
+
+  const extraJs = `${distFixture}/pack/extra.123abc.chunk.js`;
+  const extraCss = `${distFixture}/pack/extra.123abc.chunk.css`;
+  const extraJsHref = '/dist/pack/extra.123abc.chunk.js';
+  const extraCssHref = '/dist/pack/extra.123abc.chunk.css';
+  const extraScript = `<script defer src="${extraJsHref}"></script>`;
+  const extraLink = `<link rel="stylesheet" media="print" href="${extraCssHref}">`;
+  put(extraJs, `self.extraChunkPayload = ${JSON.stringify(gzipPayload)};`);
+  put(extraCss, `.extra-chunk { --payload: ${JSON.stringify(gzipPayload)}; }`);
+  put(desktopTemplate, blockingDesktop.replace('</head>', `<template>${extraLink}${extraScript}</template></head>`));
+  audit(0, '--dist-core');
+
+  put(desktopTemplate, blockingDesktop.replace('</body>', `${extraScript}</body>`));
+  const extraJsOverBudget = audit(1, '--dist-core');
+  assert.match(extraJsOverBudget.stderr, /desktop-modern\.html .*JS gzip 增量 \d+ 字节超出预算 25 KiB/);
+  assert.doesNotMatch(extraJsOverBudget.stderr, /CSS gzip 增量 .*超出预算/);
+  put(desktopTemplate, blockingDesktop.replace('</head>', `${extraLink}</head>`));
+  const extraCssOverBudget = audit(1, '--dist-core');
+  assert.match(extraCssOverBudget.stderr, /desktop-modern\.html .*CSS gzip 增量 \d+ 字节超出预算 12 KiB/);
+  assert.doesNotMatch(extraCssOverBudget.stderr, /JS gzip 增量 .*超出预算/);
+
+  const sharedExtras = extraLink + extraScript;
+  put(classicTemplate, blockingClassic.replace('</body>', `${sharedExtras}</body>`));
+  put(
+    desktopTemplate,
+    blockingDesktop.replace(
+      '</body>',
+      `${sharedExtras}${sharedExtras.replaceAll(/chunk\.(js|css)"/g, 'chunk.$1?v=2"')}</body>`,
+    ),
+  );
+  const deduplicated = audit(0, '--dist-core');
+  assert.equal(deduplicated.stdout.split('\n')[1], cleanDist.stdout.split('\n')[1]);
+
+  const scriptPreload = `<link rel="preload" as=" ScRiPt " href="${extraJsHref}">`;
+  const modulePreload = `<link rel="modulepreload" href="${extraJsHref}">`;
+  const stylePreload = `<link rel="preload" as=" \tSTyLe " href="${extraCssHref}">`;
+  put(classicTemplate, blockingClassic);
+  for (const [preload, overage, unaffected] of [
+    [scriptPreload, /JS gzip 增量 \d+ 字节超出预算 25 KiB/, /CSS gzip 增量 .*超出预算/],
+    [modulePreload, /JS gzip 增量 \d+ 字节超出预算 25 KiB/, /CSS gzip 增量 .*超出预算/],
+    [stylePreload, /CSS gzip 增量 \d+ 字节超出预算 12 KiB/, /JS gzip 增量 .*超出预算/],
+  ] as const) {
+    put(desktopTemplate, blockingDesktop.replace('</head>', `${preload}</head>`));
+    const overBudget = audit(1, '--dist-core');
+    assert.match(overBudget.stderr, overage, preload);
+    assert.doesNotMatch(overBudget.stderr, unaffected, preload);
+  }
+  const preloads = scriptPreload + modulePreload + stylePreload;
+  put(classicTemplate, blockingClassic.replace('</head>', `${preloads}</head>`));
+  put(
+    desktopTemplate,
+    blockingDesktop
+      .replace('</head>', `${preloads.replaceAll(/chunk\.(js|css)"/g, 'chunk.$1?v=2"')}${extraLink}</head>`)
+      .replace('</body>', `${extraScript}</body>`),
+  );
+  const deduplicatedPreloads = audit(0, '--dist-core');
+  assert.equal(deduplicatedPreloads.stdout.split('\n')[1], cleanDist.stdout.split('\n')[1]);
+  console.log('PASS --dist-core counts script and style preloads, including modulepreload, without double counting');
+
+  put(classicTemplate, blockingClassic);
+  put(
+    desktopTemplate,
+    blockingDesktop.replace('</body>', `<script type="application/json" src="${extraJsHref}"></script></body>`),
+  );
+  const nonExecutableScript = audit(0, '--dist-core');
+  assert.equal(nonExecutableScript.stdout.split('\n')[1], cleanDist.stdout.split('\n')[1]);
+  console.log('PASS --dist-core excludes non-executable script elements from the budget');
+
+  assert.equal(fs.readFileSync(path.join(root, mainManifest), 'utf8'), hashedManifest);
+  put(desktopTemplate, blockingDesktop);
+  fs.rmSync(path.join(root, extraJs));
+  fs.rmSync(path.join(root, extraCss));
+  console.log('PASS --dist-core counts HTML-only JS and CSS, deduplicates URLs and subtracts shared assets');
+
+  put(
+    desktopTemplate,
+    blockingDesktop.replace('<head>', '<head><base href="https://cdn.example.com/ui/">').replace(
+      '</body>',
+      `<script src="./missing.js"></script>
+       <link rel="stylesheet" href="https://cdn.example.com/site/dist/pack/missing.css">
+       <script src="http://["></script>
+       <script src="https://external.example/widget.js"></script></body>`,
+    ),
+  );
+  const unresolved = audit(1, '--dist-core');
+  assert.match(unresolved.stderr, /desktop-modern\.html .*本地 JS 资源.*\.\/missing\.js/);
+  assert.match(unresolved.stderr, /desktop-modern\.html .*本地 CSS 资源.*\/missing\.css/);
+  assert.match(unresolved.stderr, /desktop-modern\.html .*本地 JS 资源.*http:\/\/\[/);
+  assert.doesNotMatch(unresolved.stderr, /external\.example/);
+  assert.match(unresolved.stdout, /桌面入口增量：无法计算/);
+  put(desktopTemplate, blockingDesktop);
+  console.log('PASS --dist-core blocks missing local and malformed direct references');
 
   fs.rmSync(path.join(root, desktopTemplate));
   assert.match(audit(1, '--dist-core').stderr, /desktop-modern\.html 缺少桌面 HTML 入口/);
@@ -603,7 +750,7 @@ mountMainApp(${JSON.stringify(runtimeOptions)});`;
   const legacyAsset = `${distFixture}/pack/pages/legacy.css`;
   put(legacyAsset, `${legacyCss}\n.parent {\n  .child { color: red; }\n}`);
   const nestedChunk = audit(1);
-  assert.match(nestedChunk.stdout, /--dist-core 失败，检查 39 个文件，发现 1 处问题。/);
+  assert.match(nestedChunk.stdout, /--dist-core 失败，检查 42 个文件，发现 1 处问题。/);
   assert.match(nestedChunk.stderr, /pack\/pages\/legacy\.css:3 CSS 存在未展平的嵌套选择器/);
   assert.doesNotMatch(nestedChunk.stderr, /color-mix/);
   console.log('PASS the default gate blocks unflattened nesting in a non-core CSS chunk');

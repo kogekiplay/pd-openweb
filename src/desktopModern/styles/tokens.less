@@ -1,0 +1,95 @@
+/* 桌面现代化基础 Token：字体栈、动效物理曲线、等宽数字、Lucide 图标对齐与细滚动条 */
+
+html[data-pd-desktop='1'] {
+  --pd-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'HarmonyOS Sans SC',
+    'Microsoft YaHei UI', sans-serif;
+  --pd-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+
+  --pd-duration-instant: 80ms;
+  --pd-duration-fast: 140ms;
+  --pd-duration-normal: 200ms;
+  --pd-duration-slow: 260ms;
+
+  --pd-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --pd-ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --pd-ease-spring-snappy: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+  --pd-ease-standard: var(--pd-ease-out-expo);
+  --pd-ease-emphasized: var(--pd-ease-out-expo);
+  --pd-ease-decelerate: var(--pd-ease-out-expo);
+  --pd-ease-accelerate: var(--pd-ease-in-out-quart);
+
+  body {
+    font-family: var(--pd-font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    background-color: var(--pd-shell-bg);
+    color: var(--pd-text-primary);
+  }
+
+  .processItem .countText,
+  .itemCount,
+  .sheetViewTable,
+  .mdAntTable,
+  .ant-pagination,
+  .ant-statistic-content,
+  .ant-badge-count,
+  .sideNavWrapper .count,
+  .appPkgHeaderWrap .count {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .pd-lucide-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    vertical-align: -0.125em;
+    flex-shrink: 0;
+
+    &::before {
+      content: none !important;
+    }
+
+    > svg {
+      display: block;
+      width: 1em;
+      height: 1em;
+    }
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--pd-scrollbar-thumb);
+    border-radius: var(--radius-pill);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--pd-scrollbar-thumb-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-pd-desktop='1'] {
+    --pd-duration-instant: 0ms;
+    --pd-duration-fast: 0ms;
+    --pd-duration-normal: 0ms;
+    --pd-duration-slow: 0ms;
+    scroll-behavior: auto;
+
+    .mui-dialog-container > .mui-dialog-mask,
+    .mui-dialog-container > .mui-dialog-scroll-container > .mui-dialog-dialog {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

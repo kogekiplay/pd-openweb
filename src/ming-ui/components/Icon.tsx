@@ -1,6 +1,8 @@
+import { useContext } from 'react';
 import type { HTMLAttributes, Ref } from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
+import { IconRendererContext } from './IconRendererContext';
 
 // 其余属性原样落到 <i> 上，所以 props 就是 <i> 的 HTML 属性再加下面几项
 interface IconProps extends HTMLAttributes<HTMLElement> {
@@ -19,6 +21,7 @@ interface IconProps extends HTMLAttributes<HTMLElement> {
 }
 
 function Icon(props: IconProps) {
+  const renderer = useContext(IconRendererContext);
   const { icon, className, style, type = 'default', ...otherProps } = props;
   let { fontClass, prefix } = props;
 
@@ -30,6 +33,25 @@ function Icon(props: IconProps) {
     prefix = fontClass + '-';
   }
 
+  const resolvedTitle = props.hint ?? props.title;
+
+  if (renderer) {
+    const rendered = renderer({
+      icon,
+      hint: props.hint,
+      fontClass,
+      prefix,
+      type,
+      className,
+      style,
+      title: resolvedTitle,
+      otherProps,
+    });
+    if (rendered != null) {
+      return rendered;
+    }
+  }
+
   return (
     <i
       {...otherProps}
@@ -37,7 +59,7 @@ function Icon(props: IconProps) {
       className={cx('ming Icon', `icon-${type}`, fontClass, prefix + icon, className)}
       // 原来是 title={props.hint}：没给 hint 时把调用方自己传的 title 也盖成 undefined，
       // 动态侧栏「官方群组」徽标的提示就一直出不来。hint 优先，没有再用 title
-      title={props.hint ?? props.title}
+      title={resolvedTitle}
     />
   );
 }

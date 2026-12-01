@@ -1,3 +1,6 @@
+import { applyDesktopSkin, clearDesktopSkin } from './skinRuntime';
+import type { DesktopSkinTarget } from './skinRuntime';
+
 export const DESKTOP_MODERN_ATTR = 'data-pd-desktop';
 export const DESKTOP_MODERN_STORAGE_KEY = 'pd_desktop_modern';
 
@@ -179,6 +182,7 @@ function cleanupDesktopModernDom(doc: Document): void {
       docEl.removeAttribute(name);
     }
   }
+  clearDesktopSkin(docEl as unknown as DesktopSkinTarget);
 }
 
 export function syncDesktopModernScope(pathname?: string, search?: string, hash?: string): boolean {
@@ -216,6 +220,7 @@ export function syncDesktopModernScope(pathname?: string, search?: string, hash?
 
   if (enabled) {
     document.documentElement?.setAttribute(DESKTOP_MODERN_ATTR, '1');
+    applyDesktopSkin(document.documentElement as unknown as DesktopSkinTarget);
   } else {
     cleanupDesktopModernDom(document);
   }

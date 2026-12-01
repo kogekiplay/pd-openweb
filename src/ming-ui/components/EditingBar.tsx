@@ -19,6 +19,7 @@ import { SPRING_STIFF_300 } from 'src/utils/spring';
 // 所以这个差异在当前代码里取不到。真要传 top 的话得改回手写 style。
 const ConBox = styled(motion.div)`
   position: absolute;
+  top: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -126,8 +127,8 @@ export default function EditingBar(props) {
   }, [saveShortCut, okDisabled]);
   return (
     <ConBox
-      initial={{ top: defaultTop }}
-      animate={{ top: visible ? visibleTop : defaultTop }}
+      initial={{ y: defaultTop }}
+      animate={{ y: visible ? visibleTop : defaultTop }}
       transition={SPRING_STIFF_300}
       style={{ overflow: visible ? undefined : 'hidden', ...style }}
       onClick={e => e.stopPropagation()}
