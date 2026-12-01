@@ -1,0 +1,257 @@
+import { useMemo } from 'react';
+import { Button, Drawer } from 'antd';
+import cx from 'classnames';
+import { Icon } from 'ming-ui';
+import type { UserDrawerThemeExtraProps } from 'src/common/theme/appearancePanelSlot';
+import type { ThemeMode } from 'src/common/theme/palette';
+import { emitter, setBodyThemeMode } from 'src/utils/common';
+import { setStoredThemeMode } from 'src/utils/platform/theme/themeStorage';
+import {
+  DEFAULT_DESKTOP_PREFS,
+  resolveEffectiveDesktopSkin,
+  resolvePreferredThemeModeForSkin,
+  writeDesktopPrefs,
+} from './preferences';
+import type {
+  DesktopAppearancePrefs,
+  DesktopDensity,
+  DesktopMotionPreference,
+  DesktopRadiusScale,
+  DesktopSkinId,
+} from './preferences';
+import { resolveCurrentPrefsScope, runWithViewTransition } from './skinRuntime';
+import { buildDesktopSkinVars } from './skins';
+
+export const APPEARANCE_PANEL_OPEN_EVENT = 'pd:open-appearance-panel';
+
+interface SkinCardOption {
+  id: DesktopSkinId;
+  title: string;
+  subtitle: string;
+  previewMode?: ThemeMode | undefined;
+}
+
+const SKIN_OPTIONS: readonly SkinCardOption[] = [
+  { id: 'pure-minimal', title: '纯净极简白', subtitle: 'Pure Minimal', previewMode: 'light' },
+  { id: 'warm-paper', title: '温润纸感', subtitle: 'Warm Paper', previewMode: 'light' },
+  { id: 'deep-space', title: '深空护眼暗', subtitle: 'Deep Space', previewMode: 'dark' },
+  { id: 'translucent-frost', title: '微透质感', subtitle: 'Translucent Frost' },
+];
+
+const DENSITY_OPTIONS: ReadonlyArray<{ id: DesktopDensity; label: string }> = [
+  { id: 'compact', label: '紧凑' },
+  { id: 'default', label: '标准' },
+  { id: 'comfortable', label: '舒展' },
+];
+
+const RADIUS_OPTIONS: ReadonlyArray<{ id: DesktopRadiusScale; label: string }> = [
+  { id: 'sharp', label: '锐利' },
+  { id: 'default', label: '标准' },
+  { id: 'rounded', label: '圆润' },
+];
+
+const MOTION_OPTIONS: ReadonlyArray<{ id: DesktopMotionPreference; label: string }> = [
+  { id: 'full', label: '标准动效' },
+  { id: 'reduced', label: '减弱动效' },
+];
+
+export function AppearanceTriggerItem({ onClose }: UserDrawerThemeExtraProps) {
+  const handleOpen = () => {
+    onClose();
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new Event(APPEARANCE_PANEL_OPEN_EVENT));
+    }
+  };
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      className="flexRow alignItemsCenter pointer itemWrap pd-appearance-trigger"
+      onClick={handleOpen}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleOpen();
+        }
+      }}
+    >
+      <Icon className="textTertiary Font22" icon="apps" />
+      <div className="flex mLeft15">外观偏好</div>
+      <Icon className="textTertiary Font12" icon="arrow-right-border" />
+    </div>
+  );
+}
+
+export interface AppearancePanelDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  mode: ThemeMode;
+  seed: string;
+  prefs: DesktopAppearancePrefs;
+}
+
+export function AppearancePanelDrawer({ open, onClose, mode, seed, prefs }: AppearancePanelDrawerProps) {
+  const activeSkin = resolveEffectiveDesktopSkin(mode, prefs.skin);
+
+  const skinSwatches = useMemo(
+    () =>
+      SKIN_OPTIONS.map(option => {
+        const previewMode = option.previewMode ?? mode;
+        const vars = buildDesktopSkinVars(previewMode, seed, { ...prefs, skin: option.id });
+        return {
+          ...option,
+          shellBg: vars['--pd-shell-bg'],
+          surfaceBg: vars['--pd-surface-bg'],
+          accentBg: vars['--pd-accent-solid'],
+          borderColor: vars['--pd-border-subtle'],
+        };
+      }),
+    [mode, seed, prefs],
+  );
+
+  const applyPrefsChange = (nextPrefs: DesktopAppearancePrefs, syncMode?: ThemeMode) => {
+    const scope = resolveCurrentPrefsScope();
+    runWithViewTransition(() => {
+      if (syncMode && syncMode !== mode) {
+        setBodyThemeMode(syncMode);
+        if (typeof window !== 'undefined') {
+          (window as unknown as { themeMode?: ThemeMode }).themeMode = syncMode;
+        }
+        setStoredThemeMode(syncMode);
+        emitter.emit('CHANGE_THEME_MODE', syncMode);
+      }
+      writeDesktopPrefs(nextPrefs, scope);
+    }, nextPrefs);
+  };
+
+  const handleSelectSkin = (skinId: DesktopSkinId) => {
+    const nextPrefs: DesktopAppearancePrefs = { ...prefs, skin: skinId };
+    const nextMode = resolvePreferredThemeModeForSkin(skinId, mode);
+    applyPrefsChange(nextPrefs, nextMode);
+  };
+
+  const handleReset = () => {
+    const scope = resolveCurrentPrefsScope();
+    runWithViewTransition(() => {
+      writeDesktopPrefs({ ...DEFAULT_DESKTOP_PREFS }, scope);
+    }, DEFAULT_DESKTOP_PREFS);
+  };
+
+  return (
+    <Drawer
+      open={open}
+      onClose={onClose}
+      width={360}
+      title="外观偏好"
+      className="pd-appearance-drawer"
+      extra={
+        <Button size="small" onClick={handleReset}>
+          恢复默认
+        </Button>
+      }
+    >
+      <div className="pd-appearance-section">
+        <div className="pd-appearance-section-title">界面皮肤</div>
+        <div className="pd-skin-grid" role="radiogroup" aria-label="界面皮肤">
+          {skinSwatches.map(item => {
+            const selected = activeSkin === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-pressed={selected}
+                className={cx('pd-skin-card', { 'is-active': selected })}
+                onClick={() => handleSelectSkin(item.id)}
+              >
+                <span
+                  className="pd-skin-swatch"
+                  style={{ background: item.shellBg, borderColor: item.borderColor }}
+                  aria-hidden="true"
+                >
+                  <span style={{ width: '28%', background: item.shellBg, borderRight: `1px solid ${item.borderColor}` }} />
+                  <span style={{ flex: 1, background: item.surfaceBg, display: 'flex', alignItems: 'flex-end' }}>
+                    <span style={{ width: '42%', height: '30%', background: item.accentBg }} />
+                  </span>
+                </span>
+                <span className="Font13 bold">{item.title}</span>
+                <span className="Font12 textTertiary">{item.subtitle}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="pd-appearance-section">
+        <div className="pd-appearance-section-title">界面密度</div>
+        <div className="pd-segment-group" role="radiogroup" aria-label="界面密度">
+          {DENSITY_OPTIONS.map(option => {
+            const selected = prefs.density === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-pressed={selected}
+                className={cx('pd-segment-btn', { 'is-active': selected })}
+                onClick={() => applyPrefsChange({ ...prefs, density: option.id })}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+        <div className="pd-appearance-section-desc">
+          仅作用于导航、卡片、表单与后台表格，不改变工作表虚拟滚动网格行高。
+        </div>
+      </div>
+
+      <div className="pd-appearance-section">
+        <div className="pd-appearance-section-title">圆角风格</div>
+        <div className="pd-segment-group" role="radiogroup" aria-label="圆角风格">
+          {RADIUS_OPTIONS.map(option => {
+            const selected = prefs.radius === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-pressed={selected}
+                className={cx('pd-segment-btn', { 'is-active': selected })}
+                onClick={() => applyPrefsChange({ ...prefs, radius: option.id })}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="pd-appearance-section">
+        <div className="pd-appearance-section-title">动效模式</div>
+        <div className="pd-segment-group" role="radiogroup" aria-label="动效模式">
+          {MOTION_OPTIONS.map(option => {
+            const selected = prefs.motion === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-pressed={selected}
+                className={cx('pd-segment-btn', { 'is-active': selected })}
+                onClick={() => applyPrefsChange({ ...prefs, motion: option.id })}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </Drawer>
+  );
+}

@@ -1,3 +1,4 @@
+import { useContext } from 'react';
 import { Popover } from 'antd';
 import cx from 'classnames';
 import localForage from 'localforage';
@@ -6,6 +7,7 @@ import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import accountSettingApi from 'src/api/accountSetting';
 import loginApi from 'src/api/login';
+import { UserDrawerThemeExtraContext } from 'src/common/theme/appearancePanelSlot';
 import { dialogKeyboardShortcuts } from 'src/pages/chat/components/KeyboardShortcuts';
 import MyStatus from 'src/pages/chat/components/MyStatus';
 import Avatar from 'src/pages/PageHeader/components/Avatar';
@@ -92,6 +94,7 @@ const logout = () => {
 
 export default (props: UserDrawerProps) => {
   const { onClose, onChangeSettingDrawerVisible } = props;
+  const renderThemeExtra = useContext(UserDrawerThemeExtraContext);
 
   const { Account } = md.global;
   const projectLength = Account.projects.length;
@@ -205,6 +208,7 @@ export default (props: UserDrawerProps) => {
             <ThemeMode />
           </div>
         )}
+        {renderThemeExtra ? renderThemeExtra({ onClose }) : null}
         <div
           className="flexRow alignItemsCenter pointer itemWrap"
           onClick={() => {

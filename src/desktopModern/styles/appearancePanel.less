@@ -1,0 +1,148 @@
+/* 桌面外观偏好面板（UserDrawer 入口与抽屉内 4 皮肤 + 3 维控制项） */
+
+html[data-pd-desktop='1'] {
+  .pd-appearance-trigger {
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+    color: var(--pd-text-primary);
+    transition:
+      background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+  }
+
+  .pd-appearance-drawer {
+    background: var(--pd-elevated-bg);
+    color: var(--pd-text-primary);
+    border-left: 1px solid var(--pd-border-hairline);
+    box-shadow: var(--pd-shadow-float);
+  }
+
+  .pd-appearance-section {
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--pd-border-hairline);
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    .pd-appearance-section-title {
+      font-size: var(--font-sm);
+      font-weight: 600;
+      color: var(--pd-text-primary);
+      margin-bottom: var(--space-3);
+    }
+
+    .pd-appearance-section-desc {
+      font-size: var(--font-xs);
+      color: var(--pd-text-tertiary);
+      margin-top: var(--space-2);
+    }
+  }
+
+  .pd-skin-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .pd-skin-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    background: var(--pd-surface-bg);
+    border: 1px solid var(--pd-border-hairline);
+    color: var(--pd-text-primary);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+    &.is-active,
+    &[aria-pressed='true'] {
+      border-color: var(--pd-accent);
+      background: var(--pd-accent-soft);
+      box-shadow: 0 0 0 1px var(--pd-accent);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+  }
+
+  .pd-skin-swatch {
+    width: 100%;
+    height: 44px;
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+    border: 1px solid var(--pd-border-hairline);
+    overflow: hidden;
+    display: flex;
+    align-items: stretch;
+  }
+
+  .pd-segment-group {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    background: var(--pd-subtle-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+  }
+
+  .pd-segment-btn {
+    height: var(--pd-control-height-sm, 28px);
+    padding: 0 var(--space-2);
+    border: none;
+    background: transparent;
+    color: var(--pd-text-secondary);
+    font-size: var(--font-xs);
+    font-weight: 500;
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+    cursor: pointer;
+    transition:
+      background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+    &.is-active,
+    &[aria-pressed='true'] {
+      background: var(--pd-surface-bg);
+      color: var(--pd-accent-text);
+      font-weight: 600;
+      box-shadow: var(--pd-shadow-card);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-pd-desktop='1'] {
+    .pd-appearance-trigger:hover {
+      background-color: var(--pd-hover-bg);
+    }
+
+    .pd-skin-card:not(.is-active):not([aria-pressed='true']):hover {
+      border-color: var(--pd-border-subtle);
+      background: var(--pd-hover-bg);
+    }
+
+    .pd-segment-btn:not(.is-active):not([aria-pressed='true']):hover {
+      color: var(--pd-text-primary);
+      background: var(--pd-hover-bg);
+    }
+  }
+}

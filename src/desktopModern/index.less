@@ -1,10 +1,14 @@
-/* 桌面现代化独立样式入口（Phase 1）
+/* 桌面现代化独立样式入口（Phase 2）
    硬约束：
    1. 全部规则严格限定在 html[data-pd-desktop='1'] 作用域下，零跨端污染；
    2. 零硬编码色值、零裸圆角、零档位裸 px、零 color-mix/oklch/:has/@property；
-   3. 严禁给 WorksheetTable/FixedTable 的 .cell 挂载 transition。 */
+   3. 严禁给 WorksheetTable/FixedTable 的 .cell 挂载 transition 或改写行高。 */
 
 @import './styles/tokens.less';
 @import './styles/shell.less';
 @import './styles/dashboard.less';
 @import './styles/primitives.less';
+@import './styles/worksheet.less';
+@import './styles/admin.less';
+@import './styles/frost.less';
+@import './styles/appearancePanel.less';

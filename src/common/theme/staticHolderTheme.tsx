@@ -1,7 +1,64 @@
-import { ConfigProvider } from 'antd';
+import { isValidElement } from 'react';
+import { ConfigProvider, message, notification } from 'antd';
+import { isPlainObject } from 'lodash';
 import AntdConfigProvider from 'src/common/providers/theme/AntdConfigProvider';
 import { currentThemeSeed } from './applyThemeVars';
-import { antdTheme } from './palette';
+import { hasStandaloneRootWrapper, resolveStandaloneAntdTheme, wrapStandaloneRootTree } from './standaloneRootHost';
+
+type MessageConfig = Parameters<typeof message.open>[0];
+let staticMethodsWrapped = false;
+
+function isMessageConfig(content: Parameters<typeof message.success>[0]): content is MessageConfig {
+  return (
+    typeof content === 'object' &&
+    content !== null &&
+    !isValidElement(content) &&
+    isPlainObject(content) &&
+    'content' in content
+  );
+}
+
+function wrapMessageConfig(config: MessageConfig, seed: string): MessageConfig {
+  const wrapped = { ...config, content: wrapStandaloneRootTree(config.content, seed) };
+  if (config.icon != null && typeof config.icon !== 'boolean') wrapped.icon = wrapStandaloneRootTree(config.icon, seed);
+  return wrapped;
+}
+
+function wrapStaticFeedbackMethods(): void {
+  if (staticMethodsWrapped) return;
+  staticMethodsWrapped = true;
+
+  const openMessage = message.open;
+  message.open = config =>
+    openMessage(hasStandaloneRootWrapper() ? wrapMessageConfig(config, currentThemeSeed()) : config);
+
+  for (const type of ['success', 'info', 'warning', 'error', 'loading'] as const) {
+    const original = message[type];
+    message[type] = (...args) => {
+      if (!hasStandaloneRootWrapper()) return original(...args);
+      const snapshotSeed = currentThemeSeed();
+      const [content, ...rest] = args;
+      const wrapped = isMessageConfig(content)
+        ? wrapMessageConfig(content, snapshotSeed)
+        : wrapStandaloneRootTree(content, snapshotSeed);
+      return original(wrapped, ...rest);
+    };
+  }
+
+  for (const type of ['open', 'success', 'info', 'warning', 'error'] as const) {
+    const original = notification[type];
+    notification[type] = config => {
+      if (!hasStandaloneRootWrapper()) return original(config);
+      const snapshotSeed = currentThemeSeed();
+      const wrapped = { ...config };
+      for (const key of ['message', 'title', 'description', 'actions', 'btn', 'icon', 'closeIcon'] as const) {
+        const node = config[key];
+        if (node != null && typeof node !== 'boolean') wrapped[key] = wrapStandaloneRootTree(node, snapshotSeed);
+      }
+      return original(wrapped);
+    };
+  }
+}
 
 /**
  * 让 antd 的静态方法（message / notification / Modal.info 这些）也走主题。
@@ -12,12 +69,15 @@ import { antdTheme } from './palette';
  * 「[antd: message] Static function can not consume context like dynamic theme. Please use 'App' component instead.」
  * antd 给这种场景留的口子就是 ConfigProvider.config({ holderRender })。
  *
- * 【为什么切应用之后也跟得上、不用订阅】message / notification 的全局 holder 只建一次，但每次调用前都会 sync
- * 让它重渲染，holderRender 也就每次重新执行；Modal 的静态方法则是每次调用各渲染一次。所以这里按【当时】的应用色
- * 现取 antdTheme，不缓存。暗色和别处一样靠 CSS 变量，不在这里另开算法 —— 与那三处 ConfigProvider 保持同一个入口。
+ * Modal 的静态方法各自创建 holder。message / notification 共享 holder，因此每条反馈在打开时包装内容。
  */
 export function installStaticHolderTheme(): void {
   ConfigProvider.config({
-    holderRender: children => <AntdConfigProvider theme={antdTheme(currentThemeSeed())}>{children}</AntdConfigProvider>,
+    holderRender: children => {
+      const seed = currentThemeSeed();
+      if (hasStandaloneRootWrapper()) return wrapStandaloneRootTree(children, seed);
+      return <AntdConfigProvider theme={resolveStandaloneAntdTheme(seed)}>{children}</AntdConfigProvider>;
+    },
   });
+  wrapStaticFeedbackMethods();
 }

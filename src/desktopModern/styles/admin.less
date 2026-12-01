@@ -1,0 +1,138 @@
+/* 组织管理后台壳层、侧栏密度、首页 Bento 卡片与 .mdAntTable 统一风格 */
+
+html[data-pd-desktop='1'] {
+  .AppAdmin #mainContainer {
+    background-color: var(--pd-shell-bg);
+  }
+
+  #menuList {
+    .menuContainer {
+      background-color: var(--pd-shell-bg) !important;
+      border-right: 1px solid var(--pd-border-hairline);
+    }
+
+    .listContainer {
+      .subTitle,
+      .shrinkNav,
+      .item a {
+        height: var(--pd-nav-item-height, 36px);
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+        color: var(--pd-text-secondary);
+        transition:
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: 0 0 0 2px var(--pd-focus-ring);
+        }
+      }
+
+      .shrinkNav.activeSubTitle,
+      .item.active a {
+        background-color: var(--pd-accent-soft) !important;
+        color: var(--pd-accent-text) !important;
+        font-weight: 500;
+
+        i,
+        .icon {
+          color: var(--pd-accent) !important;
+        }
+      }
+    }
+  }
+
+  .orgManagementWrap {
+    background-color: var(--pd-surface-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-lg, var(--radius-lg));
+    box-shadow: var(--pd-shadow-card);
+  }
+
+  .orgManagementHeader {
+    border-bottom: 1px solid var(--pd-border-hairline);
+
+    .tabItem {
+      font-weight: 500;
+      color: var(--pd-text-secondary);
+      border-radius: var(--pd-radius-xs, var(--radius-xs)) var(--pd-radius-xs, var(--radius-xs)) 0 0;
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &.active {
+        color: var(--pd-accent-text);
+        border-bottom-color: var(--pd-accent);
+        font-weight: 600;
+      }
+    }
+  }
+
+  .basicInfo .infoCard,
+  .infoWrap .content,
+  .analysis .content {
+    background: var(--pd-surface-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-lg, var(--radius-lg));
+    box-shadow: var(--pd-shadow-card);
+    padding: var(--pd-card-padding, var(--space-5));
+    transition:
+      border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo),
+      transform var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+    .ant-btn-primary:not(:disabled) {
+      background: var(--pd-accent-solid);
+      color: var(--pd-accent-on-solid);
+    }
+  }
+
+  .mdAntTable {
+    .ant-table {
+      font-variant-numeric: tabular-nums lining-nums;
+
+      thead > tr > th {
+        background: var(--pd-subtle-bg);
+        font-weight: 500;
+        color: var(--pd-text-secondary);
+        border-bottom: 1px solid var(--pd-border-hairline);
+      }
+
+      tbody > tr > td {
+        height: var(--pd-admin-row-height, 44px);
+        color: var(--pd-text-primary);
+        border-bottom: 1px solid var(--pd-border-hairline);
+      }
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-pd-desktop='1'] {
+    #menuList .listContainer {
+      .subTitle:hover,
+      .shrinkNav:not(.activeSubTitle):hover,
+      .item:not(.active) a:hover {
+        background-color: var(--pd-hover-bg);
+        color: var(--pd-text-primary);
+      }
+    }
+
+    .orgManagementHeader .tabItem:not(.active):hover {
+      background-color: var(--pd-hover-bg);
+      color: var(--pd-text-primary);
+    }
+
+    .basicInfo .infoCard:hover,
+    .infoWrap .content:hover,
+    .analysis .content:hover {
+      border-color: var(--pd-border-subtle);
+      box-shadow: var(--pd-shadow-card-hover);
+      transform: translateY(-1px);
+    }
+
+    .mdAntTable .ant-table tbody > tr:hover > td {
+      background: var(--pd-hover-bg) !important;
+    }
+  }
+}

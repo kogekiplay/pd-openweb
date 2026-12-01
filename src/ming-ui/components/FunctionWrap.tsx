@@ -3,8 +3,10 @@ import { ConfigProvider } from 'antd';
 import _ from 'lodash';
 import { StyleSheetManager } from 'styled-components';
 import shouldForwardProp from 'src/common/shouldForwardProp';
+import { currentThemeSeed } from 'src/common/theme/applyThemeVars';
+import { antdTheme } from 'src/common/theme/palette';
+import { hasStandaloneRootWrapper, wrapStandaloneRootTree } from 'src/common/theme/standaloneRootHost';
 import { browserIsMobile } from 'src/utils/common';
-import { antdTheme } from 'src/common/theme';
 
 /**
  * 使用方法
@@ -75,37 +77,43 @@ export default function (Comp, props: Record<string, any> = {}) {
      主色从 documentElement 的 inline style 上读 —— 主题引擎写在那儿，
      与当前在哪个应用、走哪条路由无关。弹窗是短命的，挂载时读一次即可。 */
   const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim();
+  const snapshotSeed = currentThemeSeed() || primaryColor;
 
+  const content = (
+    <StyleSheetManager shouldForwardProp={shouldForwardProp}>
+      <Comp
+        {...(props.visibleName ? { [props.visibleName]: true } : { visible: true })}
+        {...props}
+        onClose={(...args) => {
+          destroy();
+          if (_.isFunction(props.onClose)) {
+            props.onClose(...args);
+          }
+        }}
+        onCancel={() => {
+          destroy();
+          if (_.isFunction(props.onCancel)) {
+            props.onCancel();
+          }
+        }}
+        {...(props.closeFnName
+          ? {
+              [props.closeFnName]: () => {
+                destroy();
+                if (_.isFunction(props[props.closeFnName])) {
+                  props[props.closeFnName]();
+                }
+              },
+            }
+          : {})}
+      />
+    </StyleSheetManager>
+  );
   root.render(
-    <ConfigProvider {...(primaryColor ? { theme: antdTheme(primaryColor) } : {})}>
-      <StyleSheetManager shouldForwardProp={shouldForwardProp}>
-        <Comp
-          {...(props.visibleName ? { [props.visibleName]: true } : { visible: true })}
-          {...props}
-          onClose={(...args) => {
-            destroy();
-            if (_.isFunction(props.onClose)) {
-              props.onClose(...args);
-            }
-          }}
-          onCancel={() => {
-            destroy();
-            if (_.isFunction(props.onCancel)) {
-              props.onCancel();
-            }
-          }}
-          {...(props.closeFnName
-            ? {
-                [props.closeFnName]: () => {
-                  destroy();
-                  if (_.isFunction(props[props.closeFnName])) {
-                    props[props.closeFnName]();
-                  }
-                },
-              }
-            : {})}
-        />
-      </StyleSheetManager>
-    </ConfigProvider>,
+    hasStandaloneRootWrapper() ? (
+      wrapStandaloneRootTree(content, snapshotSeed)
+    ) : (
+      <ConfigProvider {...(primaryColor ? { theme: antdTheme(primaryColor) } : {})}>{content}</ConfigProvider>
+    ),
   );
 }

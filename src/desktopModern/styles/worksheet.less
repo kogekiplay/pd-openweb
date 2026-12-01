@@ -1,0 +1,142 @@
+/* 工作表外围工具栏、视图栏、记录详情文档化抽屉与低对比 Shimmer 骨架屏
+   铁律：绝不给 WorksheetTable / FixedTable 的 .cell 挂载 transition、animation 或改写行高。 */
+
+@keyframes pdShimmerPulse {
+  0%,
+  100% {
+    background-color: var(--pd-subtle-bg);
+  }
+  50% {
+    background-color: var(--pd-hover-bg);
+  }
+}
+
+html[data-pd-desktop='1'] {
+  .pd-shimmer {
+    background-color: var(--pd-subtle-bg);
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+    animation: pdShimmerPulse 1.6s ease-in-out infinite;
+  }
+
+  .worksheetSheet {
+    .sheetHeader {
+      background: var(--pd-surface-bg);
+      border-bottom: 1px solid var(--pd-border-hairline);
+    }
+
+    .viewTabs {
+      border-bottom: 1px solid var(--pd-border-hairline);
+    }
+
+    .quickFilterWrap {
+      background: var(--pd-surface-bg);
+      border-bottom: 1px solid var(--pd-border-hairline);
+    }
+
+    .addRow {
+      height: var(--pd-control-height-sm, 30px);
+      line-height: var(--pd-control-height-sm, 30px);
+      background: var(--pd-accent-solid) !important;
+      color: var(--pd-accent-on-solid) !important;
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      box-shadow: var(--pd-inset-highlight);
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo),
+        transform var(--pd-duration-instant) var(--pd-ease-out-expo);
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+
+      &:active {
+        transform: scale(0.98);
+      }
+    }
+  }
+
+  .batchOperateCon {
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-lg, var(--radius-lg));
+    box-shadow: var(--pd-shadow-float);
+  }
+
+  .workSheetRecordInfo {
+    .recordInfoCon {
+      background-color: var(--pd-surface-bg);
+      border-radius: var(--pd-radius-lg, var(--radius-lg));
+      border: 1px solid var(--pd-border-hairline);
+      box-shadow: var(--pd-shadow-float);
+
+      .recordHeader {
+        padding: 0 var(--space-5) 0 var(--space-6);
+        background-color: var(--pd-surface-bg);
+        border-bottom: 1px solid var(--pd-border-hairline);
+
+        .prevRecordBtn,
+        .nextRecordBtn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 28px;
+          height: 28px;
+          border-radius: var(--pd-radius-sm, var(--radius-sm));
+          color: var(--pd-text-secondary);
+          transition:
+            background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+            color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+          &:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--pd-focus-ring);
+          }
+        }
+      }
+
+      .recordBody {
+        background: var(--pd-surface-bg);
+      }
+
+      .recordInfoForm .customFieldsContainer {
+        .customFormItem {
+          padding-top: var(--pd-form-gap, var(--space-2));
+          padding-bottom: var(--pd-form-gap, var(--space-2));
+        }
+
+        .controlName,
+        .controlLabel {
+          font-weight: 500;
+          color: var(--pd-text-secondary);
+        }
+
+        .customFormControlBox {
+          border-radius: var(--pd-radius-sm, var(--radius-sm));
+          border-color: var(--pd-border-hairline);
+          transition:
+            border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+            background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+        }
+      }
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-pd-desktop='1'] {
+    .workSheetRecordInfo .recordInfoCon {
+      .recordHeader {
+        .prevRecordBtn:not(.disable):hover,
+        .nextRecordBtn:not(.disable):hover {
+          background-color: var(--pd-hover-bg);
+          color: var(--pd-text-primary);
+        }
+      }
+
+      .recordInfoForm .customFieldsContainer .customFormControlBox:hover {
+        border-color: var(--pd-border-subtle);
+      }
+    }
+  }
+}

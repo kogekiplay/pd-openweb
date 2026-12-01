@@ -738,7 +738,10 @@ for (const c of parityCases) {
 
 // 6. skinRuntime 激活写入、明暗切换、退出零残留与防重入同步验证
 {
-  const { DESKTOP_SKIN_VAR_KEYS } = require('./skins.ts') as { DESKTOP_SKIN_VAR_KEYS: readonly string[] };
+  const { buildDesktopSkinVars, DESKTOP_SKIN_VAR_KEYS } = require('./skins.ts') as {
+    buildDesktopSkinVars: (mode: 'light' | 'dark', seed?: string | null, prefs?: Record<string, unknown>) => Record<string, string>;
+    DESKTOP_SKIN_VAR_KEYS: readonly string[];
+  };
   const {
     DESKTOP_SKIN_ATTR,
     applyDesktopSkin,
@@ -823,11 +826,19 @@ for (const c of parityCases) {
     g['document'] = { documentElement: fakeDocEl };
     g['MutationObserver'] = FakeMutationObserver;
 
-    // 6a. 浅色激活写入 pure-minimal 与全部皮肤变量
+    // 6a. 浅色激活写入 pure-minimal 与全部皮肤变量，且观察全部 4 个受管 data-pd-* 属性
     attrs.set(DESKTOP_MODERN_ATTR, '1');
     const dispose = installDesktopSkinSync();
     assert.strictEqual(observedTarget, fakeDocEl);
-    assert.deepStrictEqual(observedFilter, ['data-theme', DESKTOP_MODERN_ATTR, 'style']);
+    assert.deepStrictEqual(observedFilter, [
+      'data-theme',
+      DESKTOP_MODERN_ATTR,
+      'data-pd-skin',
+      'data-pd-density',
+      'data-pd-radius',
+      'data-pd-motion',
+      'style',
+    ]);
     assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'pure-minimal');
     for (const key of DESKTOP_SKIN_VAR_KEYS) {
       assert.ok(styleProps.get(key), `浅色激活后必须写入变量 ${key}`);
@@ -955,7 +966,7 @@ for (const c of parityCases) {
   assert.strictEqual(prevented, 0, 'Enter/Tab 不得被 Button 自动 preventDefault');
 }
 
-// 9. DesktopModernProvider 4 层固定拓扑 + 嵌套 Application AntdThemeResolverContext 亮暗双皮肤与回退验证
+// 9. DesktopModernProvider 5 层固定拓扑 + 嵌套 Application AntdThemeResolverContext + UserDrawer 插槽 + 独立 Root 适配器联测
 {
   const React = require('react') as typeof import('react');
   const { renderToStaticMarkup } = require('react-dom/server') as typeof import('react-dom/server');
@@ -967,24 +978,53 @@ for (const c of parityCases) {
     AntdThemeResolverContext: React.Context<(seed?: string | null) => Record<string, unknown>>;
     defaultAntdThemeResolver: (seed?: string | null) => Record<string, unknown>;
   };
-  const { antdTheme, PLATFORM_PRIMARY } = require('../common/theme/palette.ts') as {
+  const { UserDrawerThemeExtraContext } = require('../common/theme/appearancePanelSlot.ts') as {
+    UserDrawerThemeExtraContext: React.Context<unknown>;
+  };
+  const standaloneHost = require('../common/theme/standaloneRootHost.ts') as {
+    StandaloneCssVarsContext: React.Context<Record<string, string> | null>;
+    registerStandaloneRootAdapter: (adapter: unknown) => () => void;
+    resolveStandaloneAntdTheme: (seed?: string | null) => Record<string, unknown>;
+    wrapStandaloneRootTree: (children: React.ReactNode, seed?: string | null) => React.ReactNode;
+    hasStandaloneRootWrapper: () => boolean;
+    subscribeThemeAccountContext: (listener: () => void) => () => void;
+    notifyThemeAccountContextChanged: () => void;
+  };
+  const { antdTheme, buildThemeVars, PLATFORM_PRIMARY } = require('../common/theme/palette.ts') as {
     antdTheme: (seed?: string | null) => Record<string, unknown>;
+    buildThemeVars: (seed?: string | null, mode?: 'light' | 'dark') => Record<string, string>;
     PLATFORM_PRIMARY: string;
   };
+  const prefsMod = require('./preferences.ts') as {
+    DEFAULT_DESKTOP_PREFS: Record<string, unknown>;
+    readDesktopPrefs: (scope?: unknown) => Record<string, unknown>;
+    subscribeDesktopPrefs: (listener: (prefs: Record<string, unknown>) => void) => () => void;
+    writeDesktopPrefs: (prefs: Record<string, unknown>, scope?: unknown) => void;
+  };
   const { buildDesktopAntdTheme } = require('./antdBridge.ts') as {
-    buildDesktopAntdTheme: (mode: 'light' | 'dark', appSeed?: string | null) => Record<string, unknown>;
+    buildDesktopAntdTheme: (
+      mode: 'light' | 'dark',
+      appSeed?: string | null,
+      prefs?: Record<string, unknown>,
+    ) => Record<string, unknown>;
   };
   const { buildDesktopSkinVars } = require('./skins.ts') as {
-    buildDesktopSkinVars: (mode: 'light' | 'dark', appSeed?: string | null) => Record<string, string>;
+    buildDesktopSkinVars: (
+      mode: 'light' | 'dark',
+      appSeed?: string | null,
+      prefs?: Record<string, unknown>,
+    ) => Record<string, string>;
   };
 
-  // 9a. antdThemeResolver.ts 严禁出现任何桌面专属标记（保证 common.js 零污染）
-  const resolverSource = fs.readFileSync(path.resolve(__dirname, '../common/theme/antdThemeResolver.ts'), 'utf8');
-  assert.strictEqual(
-    /desktopModern|desktop-modern|data-pd-desktop|__PD_DESKTOP/i.test(resolverSource),
-    false,
-    'antdThemeResolver.ts 禁止包含任何桌面现代化专属标记',
-  );
+  // 9a. antdThemeResolver.ts 与 appearancePanelSlot.ts 严禁出现任何桌面专属标记（保证 common.js 零污染）
+  for (const cleanFile of ['../common/theme/antdThemeResolver.ts', '../common/theme/appearancePanelSlot.ts']) {
+    const cleanSource = fs.readFileSync(path.resolve(__dirname, cleanFile), 'utf8');
+    assert.strictEqual(
+      /desktopModern|desktop-modern|data-pd-desktop|__PD_DESKTOP/i.test(cleanSource),
+      false,
+      `${cleanFile} 禁止包含任何桌面现代化专属标记`,
+    );
+  }
 
   // 经典无 Provider 场景：Consumer 默认回落 defaultAntdThemeResolver -> antdTheme
   let classicConsumerTheme: Record<string, unknown> | null = null;
@@ -1002,18 +1042,37 @@ for (const c of parityCases) {
   const FakeMotionConfig = ({ children }: { children?: React.ReactNode }) => React.createElement('div', null, children);
   const FakeAntdConfigProvider = ({ children }: { theme?: Record<string, unknown>; children?: React.ReactNode }) =>
     React.createElement('div', null, children);
+  const FakeAppearanceDrawer = ({ open }: { open: boolean }) =>
+    React.createElement('aside', { 'data-drawer-open': String(open) });
+  const FakeAppearanceTrigger = () => React.createElement('div', null, '外观偏好');
   const fakeLucideRenderer = () => null;
+  const OPEN_EVENT = 'pd:open-appearance-panel';
 
-  let stateSlot: unknown;
-  let stateInitialized = false;
+  const providerStates: unknown[] = [];
+  let stateCursor = 0;
   let pendingEffect: (() => (() => void) | void) | null = null;
   let effectCleanup: (() => void) | void;
   let observerCb: (() => void) | null = null;
+  let currentGlobalSeed = PLATFORM_PRIMARY;
   const attrs = new Map<string, string>();
   const fakeDocEl = {
     getAttribute: (k: string) => attrs.get(k) ?? null,
     setAttribute: (k: string, v: string) => attrs.set(k, v),
     removeAttribute: (k: string) => attrs.delete(k),
+  };
+  const winEventMap = new Map<string, Set<() => void>>();
+  const fakeProviderWin = {
+    addEventListener: (type: string, fn: () => void) => {
+      if (!winEventMap.has(type)) winEventMap.set(type, new Set());
+      winEventMap.get(type)?.add(fn);
+    },
+    removeEventListener: (type: string, fn: () => void) => {
+      winEventMap.get(type)?.delete(fn);
+    },
+    dispatchEvent: (ev: { type: string }) => {
+      for (const fn of winEventMap.get(ev.type) ?? []) fn();
+      return true;
+    },
   };
 
   class FakeProviderObserver {
@@ -1026,6 +1085,7 @@ for (const c of parityCases) {
     }
   }
 
+  let hookedForMainProvider = true;
   const loadProvider = () => {
     const mod: { exports: { default?: (props: { children: React.ReactNode }) => React.ReactElement<Record<string, unknown>> } } =
       { exports: {} };
@@ -1039,41 +1099,69 @@ for (const c of parityCases) {
         return {
           ...React,
           useState(init: unknown) {
-            if (!stateInitialized) {
-              stateInitialized = true;
-              stateSlot = typeof init === 'function' ? (init as () => unknown)() : init;
+            if (!hookedForMainProvider) {
+              return React.useState(init);
+            }
+            const idx = stateCursor++;
+            if (idx >= providerStates.length) {
+              providerStates[idx] = typeof init === 'function' ? (init as () => unknown)() : init;
             }
             const setState = (updater: unknown) => {
-              stateSlot = typeof updater === 'function' ? (updater as (prev: unknown) => unknown)(stateSlot) : updater;
+              providerStates[idx] =
+                typeof updater === 'function'
+                  ? (updater as (prev: unknown) => unknown)(providerStates[idx])
+                  : updater;
             };
-            return [stateSlot, setState];
+            return [providerStates[idx], setState];
           },
           useEffect(effect: () => (() => void) | void) {
+            if (!hookedForMainProvider) {
+              return React.useEffect(effect);
+            }
             if (!pendingEffect) pendingEffect = effect;
           },
-          useCallback<T>(fn: T): T {
+          useCallback<T>(fn: T, deps?: unknown[]): T {
+            if (!hookedForMainProvider) {
+              return React.useCallback(fn as unknown as (...args: never[]) => unknown, deps ?? []) as unknown as T;
+            }
             return fn;
           },
-          useMemo(factory: () => unknown) {
+          useMemo(factory: () => unknown, deps?: unknown[]) {
+            if (!hookedForMainProvider) {
+              return React.useMemo(factory, deps ?? []);
+            }
             return factory();
           },
         };
       }
+      if (req === 'antd') return { ConfigProvider: FakeAntdConfigProvider };
       if (req === 'motion/react') return { MotionConfig: FakeMotionConfig };
       if (req === 'src/common/providers/theme/AntdConfigProvider') return { __esModule: true, default: FakeAntdConfigProvider };
       if (req === 'src/common/theme/antdThemeResolver') return { AntdThemeResolverContext };
+      if (req === 'src/common/theme/appearancePanelSlot') return { UserDrawerThemeExtraContext };
+      if (req === 'src/common/theme/standaloneRootHost') return standaloneHost;
       if (req === 'src/common/theme/applyThemeVars') {
         return {
           currentThemeMode: () => (attrs.get('data-theme') === 'dark' ? 'dark' : 'light'),
-          currentThemeSeed: () => PLATFORM_PRIMARY,
+          currentThemeSeed: () => currentGlobalSeed,
         };
       }
       if (req === 'src/common/theme/palette') {
-        return { antdTheme, PLATFORM_PRIMARY };
+        return { antdTheme, buildThemeVars, PLATFORM_PRIMARY };
       }
       if (req === 'src/ming-ui/components/IconRendererContext') return { IconRendererContext };
       if (req === './antdBridge') return { buildDesktopAntdTheme };
+      if (req === './skins') return { buildDesktopSkinVars };
+      if (req === './AppearancePanel') {
+        return {
+          APPEARANCE_PANEL_OPEN_EVENT: OPEN_EVENT,
+          AppearancePanelDrawer: FakeAppearanceDrawer,
+          AppearanceTriggerItem: FakeAppearanceTrigger,
+        };
+      }
       if (req === './lucideIconMap') return { renderDesktopLucideIcon: fakeLucideRenderer };
+      if (req === './preferences') return prefsMod;
+      if (req === './skinRuntime') return { resolveCurrentPrefsScope: () => ({}) };
       return require(req);
     });
     assert.ok(mod.exports.default, 'DesktopModernProvider 默认导出缺失');
@@ -1081,19 +1169,39 @@ for (const c of parityCases) {
   };
 
   const DesktopModernProvider = loadProvider();
+  const renderProvider = (children: React.ReactNode) => {
+    hookedForMainProvider = true;
+    stateCursor = 0;
+    return DesktopModernProvider({ children });
+  };
   const routerSubtree = React.createElement('section', { id: 'router-subtree-sentinel' }, 'Router');
 
   const g = globalThis as unknown as Record<string, unknown>;
+  const prevWindow = g['window'];
   const prevDocument = g['document'];
   const prevMutationObserver = g['MutationObserver'];
+  const prevLocalStorage = g['localStorage'];
+  const prevSessionStorage = g['sessionStorage'];
+  const localMap = new Map<string, string>();
+  const sessionMap = new Map<string, string>();
 
   try {
+    g['window'] = fakeProviderWin;
     g['document'] = { documentElement: fakeDocEl };
     g['MutationObserver'] = FakeProviderObserver;
+    g['localStorage'] = {
+      getItem: (k: string) => localMap.get(k) ?? null,
+      setItem: (k: string, v: string) => localMap.set(k, v),
+      removeItem: (k: string) => localMap.delete(k),
+    };
+    g['sessionStorage'] = {
+      getItem: (k: string) => sessionMap.get(k) ?? null,
+      setItem: (k: string, v: string) => sessionMap.set(k, v),
+      removeItem: (k: string) => sessionMap.delete(k),
+    };
 
     const inspectTree = (tree: React.ReactElement<Record<string, unknown>>) => {
       assert.strictEqual(tree.type, FakeMotionConfig, '第 1 层必须恒为 MotionConfig');
-      assert.strictEqual(tree.props['reducedMotion'], 'user');
       const iconLayer = tree.props['children'] as React.ReactElement<Record<string, unknown>>;
       assert.strictEqual(iconLayer.type, IconRendererContext.Provider, '第 2 层必须恒为 IconRendererContext.Provider');
       const resolverLayer = iconLayer.props['children'] as React.ReactElement<Record<string, unknown>>;
@@ -1102,30 +1210,45 @@ for (const c of parityCases) {
         AntdThemeResolverContext.Provider,
         '第 3 层必须恒为 AntdThemeResolverContext.Provider',
       );
-      const antdLayer = resolverLayer.props['children'] as React.ReactElement<Record<string, unknown>>;
-      assert.strictEqual(antdLayer.type, FakeAntdConfigProvider, '第 4 层必须恒为 AntdConfigProvider');
+      const drawerExtraLayer = resolverLayer.props['children'] as React.ReactElement<Record<string, unknown>>;
+      assert.strictEqual(
+        drawerExtraLayer.type,
+        UserDrawerThemeExtraContext.Provider,
+        '第 4 层必须恒为 UserDrawerThemeExtraContext.Provider',
+      );
+      const antdLayer = drawerExtraLayer.props['children'] as React.ReactElement<Record<string, unknown>>;
+      assert.strictEqual(antdLayer.type, FakeAntdConfigProvider, '第 5 层必须恒为 AntdConfigProvider');
       const themeProp = antdLayer.props['theme'] as Record<string, unknown> | undefined;
       assert.ok(themeProp && typeof themeProp === 'object', 'AntdConfigProvider 的 theme 必须始终为非空 ThemeConfig');
-      assert.strictEqual(antdLayer.props['children'], routerSubtree, 'Router 子树必须始终位于同一位置且引用不变');
+      const antdChildren = antdLayer.props['children'] as React.ReactElement<Record<string, unknown>>[];
+      assert.strictEqual(Array.isArray(antdChildren), true);
+      assert.strictEqual(antdChildren[0], routerSubtree, 'Router 子树必须始终位于索引 0 且引用不变');
+      assert.strictEqual(antdChildren[1].type, FakeAppearanceDrawer, '索引 1 必须恒为 AppearancePanelDrawer');
       return {
+        reducedMotion: tree.props['reducedMotion'],
         iconRenderer: iconLayer.props['value'],
         resolveAntdTheme: resolverLayer.props['value'] as (seed?: string | null) => Record<string, unknown>,
+        userDrawerExtra: drawerExtraLayer.props['value'],
+        drawerOpen: Boolean(antdChildren[1].props['open']),
         outerTheme: themeProp,
       };
     };
 
     // 9b. 初始激活（浅色 + 暗色）：内层 Application 通过 AntdThemeResolverContext.Consumer 解析 #ff9800 / #00bcd4
     attrs.set(DESKTOP_MODERN_ATTR, '1');
-    const initial = inspectTree(DesktopModernProvider({ children: routerSubtree }));
+    const initial = inspectTree(renderProvider(routerSubtree));
     effectCleanup = pendingEffect?.();
     assert.strictEqual(initial.iconRenderer, fakeLucideRenderer);
+    assert.strictEqual(typeof initial.userDrawerExtra, 'function', '激活态 UserDrawerThemeExtraContext 必须非空');
+    assert.strictEqual(initial.drawerOpen, false);
+    assert.strictEqual(standaloneHost.hasStandaloneRootWrapper(), true, '挂载后必须注册独立 Root 宿主适配器');
 
     for (const mode of ['light', 'dark'] as const) {
       if (mode === 'dark') attrs.set('data-theme', 'dark');
       else attrs.delete('data-theme');
       observerCb?.();
 
-      const observed = inspectTree(DesktopModernProvider({ children: routerSubtree }));
+      const observed = inspectTree(renderProvider(routerSubtree));
       const expectedSkin = buildDesktopSkinVars(mode, '#ff9800');
 
       for (const appSeed of ['#ff9800', '#00bcd4']) {
@@ -1166,36 +1289,156 @@ for (const c of parityCases) {
       }
     }
 
-    // 9c. 连续切换 '1' -> removed -> '1' -> removed：4 层拓扑零变化，退出时内层切回经典 antdTheme
+    // 9c. 触发外观面板打开 + 切换 prefs（减弱动效/圆角）+ 连续切换 data-pd-desktop：5 层拓扑零变化
     attrs.delete('data-theme');
+    observerCb?.();
+    fakeProviderWin.dispatchEvent({ type: OPEN_EVENT });
+    const withDrawerOpen = inspectTree(renderProvider(routerSubtree));
+    assert.strictEqual(withDrawerOpen.drawerOpen, true);
+
+    prefsMod.writeDesktopPrefs({ ...prefsMod.DEFAULT_DESKTOP_PREFS, motion: 'reduced', radius: 'rounded' });
+    const withReducedMotion = inspectTree(renderProvider(routerSubtree));
+    assert.strictEqual(withReducedMotion.reducedMotion, 'always');
+
     const transitions = [false, true, false];
     for (const active of transitions) {
       if (active) attrs.set(DESKTOP_MODERN_ATTR, '1');
       else attrs.delete(DESKTOP_MODERN_ATTR);
       observerCb?.();
-      const observed = inspectTree(DesktopModernProvider({ children: routerSubtree }));
+      const observed = inspectTree(renderProvider(routerSubtree));
       assert.strictEqual(observed.iconRenderer, active ? fakeLucideRenderer : null);
+      assert.strictEqual(
+        observed.userDrawerExtra === null,
+        !active,
+        active ? '激活态 UserDrawerThemeExtraContext 不得为 null' : '退出态 UserDrawerThemeExtraContext 必须为 null',
+      );
       const resolvedApp = observed.resolveAntdTheme('#ff9800');
       assert.deepStrictEqual(
         resolvedApp,
-        active ? buildDesktopAntdTheme('light', '#ff9800') : antdTheme('#ff9800'),
+        active
+          ? buildDesktopAntdTheme('light', '#ff9800', { ...prefsMod.DEFAULT_DESKTOP_PREFS, motion: 'reduced', radius: 'rounded' })
+          : antdTheme('#ff9800'),
         active ? '重入激活态内层必须恢复桌面主题' : '退出态内层必须切回经典 antdTheme',
       );
     }
 
+    // 9d. 独立 Root 适配器联测：锁定应用 A 快照（共享 CSS 变量 + Context + 主题，后台切应用 B 绝不串色），退出桌面作用域回退
+    attrs.set(DESKTOP_MODERN_ATTR, '1');
+    attrs.delete('data-theme');
+    prefsMod.writeDesktopPrefs({ ...prefsMod.DEFAULT_DESKTOP_PREFS });
+    currentGlobalSeed = '#ff9800';
+    assert.strictEqual(standaloneHost.hasStandaloneRootWrapper(), true);
+    assert.deepStrictEqual(
+      standaloneHost.resolveStandaloneAntdTheme('#ff9800'),
+      buildDesktopAntdTheme('light', '#ff9800', prefsMod.DEFAULT_DESKTOP_PREFS),
+    );
+
+    const standaloneProbe = () => {
+      const resolve = React.useContext(AntdThemeResolverContext);
+      const iconFn = React.useContext(IconRendererContext);
+      const cssVars = React.useContext(standaloneHost.StandaloneCssVarsContext);
+      const resolved = resolve();
+      const btn = (resolved['components'] as Record<string, Record<string, string>>)['Button'];
+      return React.createElement('div', {
+        'data-btn-primary': btn['colorPrimary'],
+        'data-has-icon-renderer': String(Boolean(iconFn)),
+        'data-ctx-color-primary': cssVars?.['--color-primary'] ?? '',
+        'data-ctx-accent-solid': cssVars?.['--pd-accent-solid'] ?? '',
+      });
+    };
+
+    hookedForMainProvider = false;
+    const wrappedForAppA = standaloneHost.wrapStandaloneRootTree(React.createElement(standaloneProbe), '#ff9800');
+    // 模拟后台全局切到应用 B（#00bcd4），独立 Root 必须仍锁定应用 A（#ff9800）
+    currentGlobalSeed = '#00bcd4';
+    const appAExpectedBtn = (
+      buildDesktopAntdTheme('light', '#ff9800', prefsMod.DEFAULT_DESKTOP_PREFS)['components'] as Record<
+        string,
+        Record<string, string>
+      >
+    )['Button']['colorPrimary'];
+    const appBExpectedBtn = (
+      buildDesktopAntdTheme('light', '#00bcd4', prefsMod.DEFAULT_DESKTOP_PREFS)['components'] as Record<
+        string,
+        Record<string, string>
+      >
+    )['Button']['colorPrimary'];
+    const appAExpectedThemeVars = buildThemeVars('#ff9800', 'light');
+    const appAExpectedSkinVars = buildDesktopSkinVars('light', '#ff9800', prefsMod.DEFAULT_DESKTOP_PREFS);
+    const appBExpectedThemeVars = buildThemeVars('#00bcd4', 'light');
+    assert.notStrictEqual(appAExpectedBtn, appBExpectedBtn);
+    assert.notStrictEqual(appAExpectedThemeVars['--color-primary'], appBExpectedThemeVars['--color-primary']);
+    const standaloneActiveHtml = renderToStaticMarkup(wrappedForAppA as React.ReactElement);
+    assert.ok(standaloneActiveHtml.includes('data-pd-snapshot-root="1"'), '独立 Root 必须渲染 data-pd-snapshot-root="1"');
+    assert.ok(
+      standaloneActiveHtml.includes(`--color-primary:${appAExpectedThemeVars['--color-primary']}`),
+      '独立 Root 内联 style 必须锁定应用 A 的 --color-primary',
+    );
+    assert.ok(
+      standaloneActiveHtml.includes(`--pd-accent-solid:${appAExpectedSkinVars['--pd-accent-solid']}`),
+      '独立 Root 内联 style 必须锁定应用 A 的 --pd-accent-solid',
+    );
+    assert.ok(
+      standaloneActiveHtml.includes(`data-ctx-color-primary="${appAExpectedThemeVars['--color-primary']}"`),
+      'StandaloneCssVarsContext 必须透传应用 A 的 --color-primary',
+    );
+    assert.ok(
+      standaloneActiveHtml.includes(`data-ctx-accent-solid="${appAExpectedSkinVars['--pd-accent-solid']}"`),
+      'StandaloneCssVarsContext 必须透传应用 A 的 --pd-accent-solid',
+    );
+    assert.ok(
+      standaloneActiveHtml.includes(`data-btn-primary="${appAExpectedBtn}"`),
+      `独立 Root 必须锁定应用 A 配色 ${appAExpectedBtn}，不得串成应用 B`,
+    );
+    assert.ok(standaloneActiveHtml.includes('data-has-icon-renderer="true"'));
+
+    // 退出桌面作用域：hasStandaloneRootWrapper() 立即返回 false，且解析器与包装器回落纯经典路径
+    attrs.delete(DESKTOP_MODERN_ATTR);
+    assert.strictEqual(standaloneHost.hasStandaloneRootWrapper(), false, '退出桌面作用域后 hasStandaloneRootWrapper 必须立即为 false');
+    assert.deepStrictEqual(standaloneHost.resolveStandaloneAntdTheme('#ff9800'), antdTheme('#ff9800'));
+    const rawNode = React.createElement('span', null, 'classic-passthrough');
+    assert.strictEqual(standaloneHost.wrapStandaloneRootTree(rawNode, '#ff9800'), rawNode, '退出桌面作用域后不得再包裹独立 Root');
+    const classicAppABtn = (antdTheme('#ff9800')['components'] as Record<string, Record<string, string>>)['Button'][
+      'colorPrimary'
+    ];
+    const standaloneClassicHtml = renderToStaticMarkup(wrappedForAppA as React.ReactElement);
+    assert.ok(standaloneClassicHtml.includes(`data-btn-primary="${classicAppABtn}"`));
+    assert.ok(standaloneClassicHtml.includes('data-has-icon-renderer="false"'));
+
     if (typeof effectCleanup === 'function') effectCleanup();
+    assert.strictEqual(standaloneHost.hasStandaloneRootWrapper(), false, '卸载 Provider 后必须注销独立 Root 适配器');
   } finally {
+    if (prevWindow === undefined) delete g['window'];
+    else g['window'] = prevWindow;
     if (prevDocument === undefined) delete g['document'];
     else g['document'] = prevDocument;
     if (prevMutationObserver === undefined) delete g['MutationObserver'];
     else g['MutationObserver'] = prevMutationObserver;
+    if (prevLocalStorage === undefined) delete g['localStorage'];
+    else g['localStorage'] = prevLocalStorage;
+    if (prevSessionStorage === undefined) delete g['sessionStorage'];
+    else g['sessionStorage'] = prevSessionStorage;
   }
 }
 
-// 10. 样式回归护栏：弹窗纯 opacity 入场、禁用主按钮不被覆写、prefers-reduced-motion 零通配 *
+// 10. 样式回归护栏：全量 Phase 2 样式 0 处 transition: all / 0 处表格 .cell 过渡 / frost @supports + print / 零通配 *
 {
-  const primitivesLess = fs.readFileSync(path.join(__dirname, 'styles/primitives.less'), 'utf8');
-  const tokensLess = fs.readFileSync(path.join(__dirname, 'styles/tokens.less'), 'utf8');
+  const styleFiles = ['primitives.less', 'tokens.less', 'frost.less', 'worksheet.less', 'admin.less', 'appearancePanel.less'];
+  const styleContents: Record<string, string> = {};
+  for (const file of styleFiles) {
+    const content = fs.readFileSync(path.join(__dirname, 'styles', file), 'utf8');
+    styleContents[file] = content;
+    assert.strictEqual(/\btransition\s*:\s*all\b/i.test(content), false, `${file} 禁止出现 transition: all`);
+    assert.strictEqual(
+      /\.(?:WorksheetTable|FixedTable|sheetViewTable)[^{]*\.cell\b/.test(content),
+      false,
+      `${file} 禁止对 WorksheetTable/FixedTable .cell 挂载样式或过渡`,
+    );
+  }
+
+  const primitivesLess = styleContents['primitives.less'];
+  const tokensLess = styleContents['tokens.less'];
+  const frostLess = styleContents['frost.less'];
 
   const dialogKeyframes = /@keyframes\s+pdDialogEnter\s*\{([\s\S]*?)\n\}/.exec(primitivesLess)?.[1] ?? '';
   assert.ok(dialogKeyframes.includes('opacity'), 'pdDialogEnter 必须包含 opacity 淡入');
@@ -1222,8 +1465,572 @@ for (const c of parityCases) {
   assert.match(reducedMotionBlock, /--pd-duration-fast:\s*0ms/);
   assert.match(reducedMotionBlock, /--pd-duration-normal:\s*0ms/);
   assert.match(reducedMotionBlock, /--pd-duration-slow:\s*0ms/);
+  assert.match(tokensLess, /html\[data-pd-desktop='1'\]\[data-pd-motion='reduced'\]/);
+  assert.match(tokensLess, /html\[data-pd-desktop='1'\]\[data-pd-skin-switching='1'\]/);
+
+  // frost.less 仅在 @supports (backdrop-filter: 块中启用毛玻璃且必含 @media print 兜底；
+  // 弹窗/抽屉毛玻璃必须落在 ::before 伪元素，容器本身设 backdrop-filter: none 避免形成 fixed 包含块
+  const beforeSupports = frostLess.split(/@supports\s*\(backdrop-filter:/)[0] ?? '';
+  assert.strictEqual(/backdrop-filter\s*:/.test(beforeSupports), false, 'frost.less 毛玻璃必须包裹在 @supports 内');
+  assert.match(frostLess, /@supports\s*\(backdrop-filter:/);
+  assert.match(
+    frostLess,
+    /\.mui-dialog-dialog[\s\S]*?backdrop-filter:\s*none;[\s\S]*?&::before\s*\{[\s\S]*?backdrop-filter:\s*saturate\(160%\)\s*blur\(16px\)/,
+    'frost.less 必须让 .mui-dialog-dialog 自身 backdrop-filter: none 并将毛玻璃放在 ::before 伪元素',
+  );
+  assert.match(frostLess, /@media\s+print\s*\{[\s\S]*backdrop-filter:\s*none\s*!important/);
 }
 
-console.log(
-  `desktopModern/scope.spec: ${parityCases.length} 组首屏等价断言 + 真实 React Router 单监听器/入口规范化/主题存储/皮肤运行时/Provider拓扑稳定/样式护栏/Zero-FOUC/Button键盘无障碍联测全部通过`,
-);
+// 11. desktop-modern.html 4 皮肤 + 4 维属性 + subPath + 账号隔离 + 损坏 JSON 降级 Zero-FOUC 沙箱验证
+{
+  const runFullHeadSandbox = (opts: {
+    pathname?: string;
+    themeMode?: string;
+    customSubPath?: string;
+    accountId?: string;
+    localStore?: Record<string, string>;
+    sessionStore?: Record<string, string>;
+  }) => {
+    const attrs = new Map<string, string>([
+      ['data-pd-stale', '1'],
+      ['data-pd-density', 'stale'],
+    ]);
+    const docEl = {
+      setAttribute: (k: string, v: string) => attrs.set(k, v),
+      removeAttribute: (k: string) => attrs.delete(k),
+      getAttribute: (k: string) => attrs.get(k) ?? null,
+      getAttributeNames: () => [...attrs.keys()],
+    };
+    const fakeWin: Record<string, unknown> = {
+      __customSubPath__: opts.customSubPath ?? '',
+      md: { global: { Account: { isPortal: false, accountId: opts.accountId } } },
+      matchMedia: () => ({ matches: false }),
+    };
+    fakeWin['self'] = fakeWin;
+    fakeWin['top'] = fakeWin;
+    const localMap = opts.localStore ?? {};
+    const sessionMap = opts.sessionStore ?? {};
+    const fakeLocalStorage = {
+      themeMode: opts.themeMode ?? 'light',
+      getItem: (k: string) => (Object.prototype.hasOwnProperty.call(localMap, k) ? localMap[k] : null),
+    };
+    const fakeSessionStorage = {
+      getItem: (k: string) => (Object.prototype.hasOwnProperty.call(sessionMap, k) ? sessionMap[k] : null),
+    };
+
+    // eslint-disable-next-line no-new-func
+    new Function(
+      'window',
+      'document',
+      'location',
+      'navigator',
+      'localStorage',
+      'sessionStorage',
+      'URLSearchParams',
+      inlineHeadScript,
+    )(
+      fakeWin,
+      { documentElement: docEl },
+      { pathname: opts.pathname ?? '/dashboard', search: '', hash: '' },
+      { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/128.0.0.0' },
+      fakeLocalStorage,
+      fakeSessionStorage,
+      URLSearchParams,
+    );
+    return attrs;
+  };
+
+  // 11a. 4 套皮肤 + 4 维属性（含 subPath 规范化）
+  const warmAttrs = runFullHeadSandbox({
+    pathname: '/HAP/dashboard',
+    customSubPath: '/HAP/',
+    accountId: 'user/a',
+    localStore: {
+      'pd_desktop_prefs_v1:/hap:user%2Fa': JSON.stringify({
+        version: 1,
+        skin: 'warm-paper',
+        density: 'compact',
+        radius: 'rounded',
+        motion: 'reduced',
+      }),
+    },
+  });
+  assert.strictEqual(warmAttrs.get('data-pd-desktop'), '1');
+  assert.strictEqual(warmAttrs.get('data-pd-skin'), 'warm-paper');
+  assert.strictEqual(warmAttrs.get('data-pd-density'), 'compact');
+  assert.strictEqual(warmAttrs.get('data-pd-radius'), 'rounded');
+  assert.strictEqual(warmAttrs.get('data-pd-motion'), 'reduced');
+
+  // 11b. 暗色下自动落 deep-space；微透玻璃在暗色与亮色均保持 translucent-frost
+  const darkAttrs = runFullHeadSandbox({ themeMode: 'dark' });
+  assert.strictEqual(darkAttrs.get('data-theme'), 'dark');
+  assert.strictEqual(darkAttrs.get('data-pd-skin'), 'deep-space');
+
+  const frostLight = runFullHeadSandbox({
+    themeMode: 'light',
+    sessionStore: { 'pd_desktop_prefs_session_v1:/': JSON.stringify({ version: 1, skin: 'translucent-frost' }) },
+  });
+  assert.strictEqual(frostLight.get('data-pd-skin'), 'translucent-frost');
+  assert.strictEqual(frostLight.get('data-theme'), undefined);
+
+  const frostDark = runFullHeadSandbox({
+    themeMode: 'dark',
+    sessionStore: { 'pd_desktop_prefs_session_v1:/': JSON.stringify({ version: 1, skin: 'translucent-frost' }) },
+  });
+  assert.strictEqual(frostDark.get('data-theme'), 'dark');
+  assert.strictEqual(frostDark.get('data-pd-skin'), 'translucent-frost');
+
+  // 11c. 账号隔离：用户 B 绝不能读到用户 A 的 localStorage 或 sessionStorage hint；
+  // 且未知身份（无 accountId）也绝不能读到上一登录用户的 sessionHint
+  const userBAttrs = runFullHeadSandbox({
+    accountId: 'user-b',
+    localStore: {
+      'pd_desktop_prefs_v1:/:user-a': JSON.stringify({ version: 1, skin: 'warm-paper', density: 'compact' }),
+    },
+    sessionStore: {
+      'pd_desktop_prefs_session_v1:/': JSON.stringify({
+        version: 1,
+        accountId: 'user-a',
+        skin: 'warm-paper',
+        density: 'compact',
+      }),
+    },
+  });
+  assert.strictEqual(userBAttrs.get('data-pd-skin'), 'pure-minimal');
+  assert.strictEqual(userBAttrs.get('data-pd-density'), 'default');
+
+  const unknownIdentityAttrs = runFullHeadSandbox({
+    sessionStore: {
+      'pd_desktop_prefs_session_v1:/': JSON.stringify({
+        version: 1,
+        accountId: 'A',
+        skin: 'warm-paper',
+        density: 'compact',
+        radius: 'rounded',
+        motion: 'reduced',
+      }),
+    },
+  });
+  assert.strictEqual(unknownIdentityAttrs.get('data-pd-skin'), 'pure-minimal', '未知身份不得泄露上一用户皮肤');
+  assert.strictEqual(unknownIdentityAttrs.get('data-pd-density'), 'default', '未知身份不得泄露上一用户密度');
+  assert.strictEqual(unknownIdentityAttrs.get('data-pd-radius'), 'default', '未知身份不得泄露上一用户圆角');
+  assert.strictEqual(unknownIdentityAttrs.get('data-pd-motion'), 'full', '未知身份不得泄露上一用户动效');
+
+  // 11f. desktop-modern.html <head><style> 5 个渲染态壳底色与 skins.ts --pd-shell-bg 逐字节对齐
+  {
+    const { buildDesktopSkinVars } = require('./skins.ts') as {
+      buildDesktopSkinVars: (
+        mode: 'light' | 'dark',
+        seed?: string | null,
+        prefs?: Record<string, unknown>,
+      ) => Record<string, string>;
+    };
+    const { DEFAULT_DESKTOP_PREFS } = require('./preferences.ts') as {
+      DEFAULT_DESKTOP_PREFS: Record<string, unknown>;
+    };
+    const headStyleText = $('head style')
+      .toArray()
+      .map((node: unknown) => $(node).html() || '')
+      .join('\n');
+    const extractShellBg = (selectorRe: RegExp, label: string): string => {
+      const m = selectorRe.exec(headStyleText);
+      assert.ok(m && m[1], `desktop-modern.html <head><style> 缺少 ${label} 背景声明`);
+      return m[1].trim().toLowerCase();
+    };
+    const expectedStates: Array<{
+      label: string;
+      mode: 'light' | 'dark';
+      skin: string;
+      re: RegExp;
+    }> = [
+      {
+        label: 'pure-minimal',
+        mode: 'light',
+        skin: 'pure-minimal',
+        re: /html\[data-pd-desktop='1'\]\[data-pd-skin='pure-minimal'\]\s*\{[^}]*background-color:\s*(#[0-9a-f]{6})/i,
+      },
+      {
+        label: 'warm-paper',
+        mode: 'light',
+        skin: 'warm-paper',
+        re: /html\[data-pd-desktop='1'\]\[data-pd-skin='warm-paper'\]\s*\{[^}]*background-color:\s*(#[0-9a-f]{6})/i,
+      },
+      {
+        label: 'deep-space',
+        mode: 'dark',
+        skin: 'deep-space',
+        re: /html\[data-pd-desktop='1'\]\[data-pd-skin='deep-space'\]\s*\{[^}]*background-color:\s*(#[0-9a-f]{6})/i,
+      },
+      {
+        label: 'translucent-frost light',
+        mode: 'light',
+        skin: 'translucent-frost',
+        re: /html\[data-pd-desktop='1'\]\[data-pd-skin='translucent-frost'\]\s*\{[^}]*background-color:\s*(#[0-9a-f]{6})/i,
+      },
+      {
+        label: 'translucent-frost dark',
+        mode: 'dark',
+        skin: 'translucent-frost',
+        re: /html\[data-pd-desktop='1'\]\[data-pd-skin='translucent-frost'\]\[data-theme='dark'\]\s*\{[^}]*background-color:\s*(#[0-9a-f]{6})/i,
+      },
+    ];
+    for (const st of expectedStates) {
+      const actualBg = extractShellBg(st.re, st.label);
+      const expectedBg = buildDesktopSkinVars(st.mode, null, {
+        ...DEFAULT_DESKTOP_PREFS,
+        skin: st.skin,
+      })['--pd-shell-bg'].toLowerCase();
+      assert.strictEqual(actualBg, expectedBg, `${st.label} 首屏壳底色必须与 skins.ts --pd-shell-bg 逐字节一致`);
+    }
+  }
+
+  // 11d. 损坏 JSON 与未知版本优雅降级到默认值
+  const corruptAttrs = runFullHeadSandbox({
+    sessionStore: { 'pd_desktop_prefs_session_v1:/': '{not-valid-json' },
+  });
+  assert.strictEqual(corruptAttrs.get('data-pd-skin'), 'pure-minimal');
+  assert.strictEqual(corruptAttrs.get('data-pd-density'), 'default');
+  assert.strictEqual(corruptAttrs.get('data-pd-radius'), 'default');
+  assert.strictEqual(corruptAttrs.get('data-pd-motion'), 'full');
+
+  const wrongVerAttrs = runFullHeadSandbox({
+    sessionStore: { 'pd_desktop_prefs_session_v1:/': JSON.stringify({ version: 99, skin: 'warm-paper' }) },
+  });
+  assert.strictEqual(wrongVerAttrs.get('data-pd-skin'), 'pure-minimal');
+
+  // 11e. 受保护路径清空全部 data-pd-*
+  const printAttrs = runFullHeadSandbox({ pathname: '/printForm/1' });
+  assert.strictEqual([...printAttrs.keys()].filter(k => k.startsWith('data-pd-')).length, 0);
+}
+
+// 12. skinRuntime Phase 2：4 皮肤/4 维属性/快路径防漂移/runWithViewTransition 与退出清理验证
+async function runPhase2SkinRuntimeChecks() {
+  const {
+    DESKTOP_SKIN_ATTR,
+    DESKTOP_DENSITY_ATTR,
+    DESKTOP_RADIUS_ATTR,
+    DESKTOP_MOTION_ATTR,
+    DESKTOP_SKIN_SWITCHING_ATTR,
+    applyDesktopSkin,
+    clearDesktopSkin,
+    runWithViewTransition,
+  } = require('./skinRuntime.ts') as {
+    DESKTOP_SKIN_ATTR: string;
+    DESKTOP_DENSITY_ATTR: string;
+    DESKTOP_RADIUS_ATTR: string;
+    DESKTOP_MOTION_ATTR: string;
+    DESKTOP_SKIN_SWITCHING_ATTR: string;
+    applyDesktopSkin: (el?: unknown, prefs?: Record<string, unknown>) => void;
+    clearDesktopSkin: (el?: unknown) => void;
+    runWithViewTransition: (fn: () => void, prefs?: { motion: 'full' | 'reduced' }) => void;
+  };
+  const { buildDesktopSkinVars, DESKTOP_SKIN_VAR_KEYS } = require('./skins.ts') as {
+    buildDesktopSkinVars: (mode: 'light' | 'dark', seed?: string | null, prefs?: Record<string, unknown>) => Record<string, string>;
+    DESKTOP_SKIN_VAR_KEYS: readonly string[];
+  };
+
+  const attrs = new Map<string, string>();
+  const styleProps = new Map<string, string>();
+  const fakeDocEl = {
+    style: {
+      setProperty: (k: string, v: string) => styleProps.set(k, v),
+      removeProperty: (k: string) => styleProps.delete(k),
+      getPropertyValue: (k: string) => styleProps.get(k) ?? '',
+    },
+    setAttribute: (k: string, v: string) => attrs.set(k, v),
+    removeAttribute: (k: string) => attrs.delete(k),
+    getAttribute: (k: string) => attrs.get(k) ?? null,
+  };
+
+  let finishVt!: () => void;
+  let vtCalls = 0;
+  let reducedMedia = false;
+  const fakeDoc: Record<string, unknown> = {
+    documentElement: fakeDocEl,
+    startViewTransition: (cb: () => void) => {
+      vtCalls += 1;
+      cb();
+      return {
+        finished: new Promise<void>(resolve => {
+          finishVt = resolve;
+        }),
+      };
+    },
+  };
+  const fakeWin = {
+    matchMedia: () => ({ matches: reducedMedia }),
+  };
+
+  const g = globalThis as unknown as Record<string, unknown>;
+  const prevWindow = g['window'];
+  const prevDocument = g['document'];
+
+  try {
+    g['window'] = fakeWin;
+    g['document'] = fakeDoc;
+
+    // 12a. 4 皮肤 + 4 维属性写入与快路径属性篡改恢复
+    attrs.set(DESKTOP_MODERN_ATTR, '1');
+    const customPrefs = {
+      version: 1,
+      skin: 'warm-paper',
+      density: 'compact',
+      radius: 'sharp',
+      motion: 'reduced',
+    };
+    applyDesktopSkin(fakeDocEl, customPrefs);
+    assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'warm-paper');
+    assert.strictEqual(attrs.get(DESKTOP_DENSITY_ATTR), 'compact');
+    assert.strictEqual(attrs.get(DESKTOP_RADIUS_ATTR), 'sharp');
+    assert.strictEqual(attrs.get(DESKTOP_MOTION_ATTR), 'reduced');
+    assert.strictEqual(
+      styleProps.get('--pd-radius-md'),
+      buildDesktopSkinVars('light', null, customPrefs)['--pd-radius-md'],
+    );
+
+    // 外部篡改 data-pd-density 后必须通过快路径检测立即恢复
+    attrs.set(DESKTOP_DENSITY_ATTR, 'tampered');
+    applyDesktopSkin(fakeDocEl, customPrefs);
+    assert.strictEqual(attrs.get(DESKTOP_DENSITY_ATTR), 'compact');
+
+    // 微透玻璃皮肤写入 --pd-frost-* 变量
+    applyDesktopSkin(fakeDocEl, { ...customPrefs, skin: 'translucent-frost', motion: 'full' });
+    assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'translucent-frost');
+    assert.ok(styleProps.get('--pd-frost-surface'));
+    assert.ok(styleProps.get('--pd-frost-elevated'));
+
+    // 12b. runWithViewTransition 正常挂清与连续重叠 T1/T2 世代令牌保护
+    let appliedCount = 0;
+    runWithViewTransition(
+      () => {
+        appliedCount += 1;
+        assert.strictEqual(attrs.get(DESKTOP_SKIN_SWITCHING_ATTR), '1', '切肤回调执行期必须挂 data-pd-skin-switching=1');
+      },
+      { motion: 'full' },
+    );
+    assert.strictEqual(appliedCount, 1);
+    assert.strictEqual(vtCalls, 1);
+    assert.strictEqual(attrs.get(DESKTOP_SKIN_SWITCHING_ATTR), '1');
+    finishVt();
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.strictEqual(attrs.has(DESKTOP_SKIN_SWITCHING_ATTR), false, 'vt.finished 结束后必须清理 data-pd-skin-switching');
+
+    // 连续两次重叠过渡：T1 先完成时不得提前清掉 T2 的 switching 标记，待 T2 完成后才清理
+    const finishers: Array<() => void> = [];
+    const origStartVt = fakeDoc['startViewTransition'];
+    fakeDoc['startViewTransition'] = (cb: () => void) => {
+      vtCalls += 1;
+      cb();
+      return {
+        finished: new Promise<void>(resolve => {
+          finishers.push(resolve);
+        }),
+      };
+    };
+    runWithViewTransition(() => {}, { motion: 'full' });
+    runWithViewTransition(() => {}, { motion: 'full' });
+    assert.strictEqual(finishers.length, 2);
+    assert.strictEqual(attrs.get(DESKTOP_SKIN_SWITCHING_ATTR), '1');
+    finishers[0]();
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.strictEqual(
+      attrs.get(DESKTOP_SKIN_SWITCHING_ATTR),
+      '1',
+      '旧过渡 T1 结束时不得提前移除新过渡 T2 的 data-pd-skin-switching',
+    );
+    finishers[1]();
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.strictEqual(
+      fakeDocEl.getAttribute(DESKTOP_SKIN_SWITCHING_ATTR),
+      null,
+      '最新过渡 T2 结束后必须清除 data-pd-skin-switching',
+    );
+    fakeDoc['startViewTransition'] = origStartVt;
+    vtCalls = 1;
+
+    // 12c. 减弱动效或系统 reduced-motion 下跳过 startViewTransition 直接同步执行
+    runWithViewTransition(() => {
+      appliedCount += 1;
+    }, { motion: 'reduced' });
+    assert.strictEqual(appliedCount, 2);
+    assert.strictEqual(vtCalls, 1, 'motion=reduced 不得调用 startViewTransition');
+    assert.strictEqual(attrs.has(DESKTOP_SKIN_SWITCHING_ATTR), false);
+
+    reducedMedia = true;
+    runWithViewTransition(() => {
+      appliedCount += 1;
+    }, { motion: 'full' });
+    assert.strictEqual(appliedCount, 3);
+    assert.strictEqual(vtCalls, 1, '系统 prefers-reduced-motion=reduce 不得调用 startViewTransition');
+
+    // 12d. startViewTransition 抛错与三路 Promise（updateCallbackDone / ready / finished）全拒绝均零 unhandledRejection
+    reducedMedia = false;
+    const unhandledRejections: unknown[] = [];
+    const onUnhandled = (reason: unknown) => {
+      unhandledRejections.push(reason);
+    };
+    process.on('unhandledRejection', onUnhandled);
+    try {
+      fakeDoc['startViewTransition'] = (cb: () => void) => {
+        let cbErr: unknown;
+        try {
+          cb();
+        } catch (err) {
+          cbErr = err;
+        }
+        const reason = cbErr ?? new Error('VT aborted');
+        return {
+          updateCallbackDone: Promise.reject(reason),
+          ready: Promise.reject(reason),
+          finished: Promise.reject(reason),
+        };
+      };
+      runWithViewTransition(
+        () => {
+          appliedCount += 1;
+          throw new Error('simulated callback failure');
+        },
+        { motion: 'full' },
+      );
+      await new Promise(resolve => setImmediate(resolve));
+      assert.strictEqual(unhandledRejections.length, 0, 'ViewTransition 三路 Promise 拒绝不得产生 unhandledRejection');
+      assert.strictEqual(attrs.has(DESKTOP_SKIN_SWITCHING_ATTR), false, 'ViewTransition 异常中止后必须清除 switching 属性');
+    } finally {
+      process.off('unhandledRejection', onUnhandled);
+    }
+
+    fakeDoc['startViewTransition'] = () => {
+      throw new Error('VT unsupported in background tab');
+    };
+    runWithViewTransition(() => {
+      appliedCount += 1;
+    }, { motion: 'full' });
+    assert.strictEqual(appliedCount, 5);
+    assert.strictEqual(attrs.has(DESKTOP_SKIN_SWITCHING_ATTR), false);
+
+    // 12e. 账号元数据晚到（直接赋值 window.md.global.Account 与 notifyThemeAccountContextChanged）即时同步 DOM + subscribeDesktopPrefs
+    {
+      const { installDesktopSkinSync } = require('./skinRuntime.ts') as { installDesktopSkinSync: () => () => void };
+      const { subscribeDesktopPrefs } = require('./preferences.ts') as {
+        subscribeDesktopPrefs: (listener: (prefs: Record<string, unknown>) => void) => () => void;
+      };
+      const { notifyThemeAccountContextChanged } = require('../common/theme/standaloneRootHost.ts') as {
+        notifyThemeAccountContextChanged: () => void;
+      };
+
+      const lateLocal = new Map<string, string>([
+        [
+          'pd_desktop_prefs_v1:/:B',
+          JSON.stringify({ version: 1, skin: 'warm-paper', density: 'compact', radius: 'rounded', motion: 'reduced' }),
+        ],
+        [
+          'pd_desktop_prefs_v1:/:C',
+          JSON.stringify({ version: 1, skin: 'translucent-frost', density: 'comfortable', radius: 'sharp', motion: 'full' }),
+        ],
+      ]);
+      const lateSession = new Map<string, string>();
+      const prevLS = g['localStorage'];
+      const prevSS = g['sessionStorage'];
+      const prevMO = g['MutationObserver'];
+      const lateWin: Record<string, unknown> = {
+        matchMedia: () => ({ matches: false }),
+        md: { global: {} as Record<string, unknown> },
+      };
+      const notified: Array<Record<string, unknown>> = [];
+      let disposeLate: (() => void) | null = null;
+      let unsubPrefs: (() => void) | null = null;
+
+      try {
+        g['window'] = lateWin;
+        g['localStorage'] = {
+          getItem: (k: string) => lateLocal.get(k) ?? null,
+          setItem: (k: string, v: string) => lateLocal.set(k, v),
+          removeItem: (k: string) => lateLocal.delete(k),
+        };
+        g['sessionStorage'] = {
+          getItem: (k: string) => lateSession.get(k) ?? null,
+          setItem: (k: string, v: string) => lateSession.set(k, v),
+          removeItem: (k: string) => lateSession.delete(k),
+        };
+        g['MutationObserver'] = class {
+          observe() {}
+          takeRecords() {
+            return [];
+          }
+          disconnect() {}
+        };
+
+        attrs.set(DESKTOP_MODERN_ATTR, '1');
+        attrs.delete('data-theme');
+        disposeLate = installDesktopSkinSync();
+        assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'pure-minimal');
+        unsubPrefs = subscribeDesktopPrefs(p => notified.push(p));
+
+        // 直接赋值 window.md.global.Account = { accountId: 'B' } 即时刷新 DOM 与广播订阅者
+        (lateWin['md'] as { global: Record<string, unknown> }).global['Account'] = { accountId: 'B' };
+        assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'warm-paper', '直接赋值 Account=B 必须即时刷新 DOM 皮肤');
+        assert.strictEqual(attrs.get(DESKTOP_DENSITY_ATTR), 'compact', '直接赋值 Account=B 必须即时刷新 DOM 密度');
+        assert.strictEqual(notified.length >= 1 && notified[notified.length - 1]['skin'], 'warm-paper');
+
+        // 通过 notifyThemeAccountContextChanged 切到账号 C 也必须即时刷新 DOM 与广播订阅者
+        ((lateWin['md'] as { global: { Account: Record<string, unknown> } }).global.Account)['accountId'] = 'C';
+        notifyThemeAccountContextChanged();
+        assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'translucent-frost');
+        assert.strictEqual(attrs.get(DESKTOP_DENSITY_ATTR), 'comfortable');
+        assert.strictEqual(notified[notified.length - 1]['skin'], 'translucent-frost');
+
+        disposeLate();
+        disposeLate = null;
+        unsubPrefs();
+        unsubPrefs = null;
+      } finally {
+        unsubPrefs?.();
+        disposeLate?.();
+        g['window'] = fakeWin;
+        if (prevLS === undefined) delete g['localStorage'];
+        else g['localStorage'] = prevLS;
+        if (prevSS === undefined) delete g['sessionStorage'];
+        else g['sessionStorage'] = prevSS;
+        if (prevMO === undefined) delete g['MutationObserver'];
+        else g['MutationObserver'] = prevMO;
+      }
+    }
+
+    // 12f. clearDesktopSkin 清空全部 5 个 data-pd-* 属性与全部 --pd-* CSS 变量
+    attrs.set(DESKTOP_SKIN_SWITCHING_ATTR, '1');
+    clearDesktopSkin(fakeDocEl);
+    for (const attr of [
+      DESKTOP_SKIN_ATTR,
+      DESKTOP_DENSITY_ATTR,
+      DESKTOP_RADIUS_ATTR,
+      DESKTOP_MOTION_ATTR,
+      DESKTOP_SKIN_SWITCHING_ATTR,
+    ]) {
+      assert.strictEqual(attrs.has(attr), false, `clearDesktopSkin 必须移除 ${attr}`);
+    }
+    for (const key of DESKTOP_SKIN_VAR_KEYS) {
+      if (key.startsWith('--pd-')) {
+        assert.strictEqual(styleProps.has(key), false, `clearDesktopSkin 不得残留 ${key}`);
+      }
+    }
+  } finally {
+    if (prevWindow === undefined) delete g['window'];
+    else g['window'] = prevWindow;
+    if (prevDocument === undefined) delete g['document'];
+    else g['document'] = prevDocument;
+  }
+}
+
+runPhase2SkinRuntimeChecks()
+  .then(() => {
+    console.log(
+      `desktopModern/scope.spec: ${parityCases.length} 组首屏等价断言 + 真实 React Router 单监听器/入口规范化/主题存储/Phase2 4皮肤Zero-FOUC/皮肤运行时与VT/5层Provider拓扑与独立Root适配器/样式护栏/Button键盘无障碍联测全部通过`,
+    );
+  })
+  .catch((err: unknown) => {
+    console.error(err);
+    process.exitCode = 1;
+  });

@@ -125,6 +125,7 @@ function load(name: string): Record<string, unknown> {
       if (request === 'lodash') return lodash;
       if (request === 'classnames') return require('classnames');
       if (request === 'prop-types') return require('prop-types');
+      if (request === 'src/common/theme/standaloneRootHost') return { StandaloneCssVarsContext: null };
       if (request.startsWith('@babel/runtime/')) return require(request);
       if (request.startsWith('ming-ui/components/')) return { __esModule: true, default: request };
       if (request.endsWith('.less')) return {};

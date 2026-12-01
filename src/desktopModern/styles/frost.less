@@ -1,0 +1,95 @@
+/* 微透玻璃皮肤（translucent-frost）渐进增强与打印实色兜底
+   仅作用于非滚动顶栏与浮层；弹窗/抽屉毛玻璃落在独立 ::before 背景伪元素，
+   确保容器本身绝不成为内部 position: fixed 子元素的包含块；
+   绝对禁止对滚动容器、WorksheetTable/FixedTable、X6 画布、FullCalendar 祖先启用 backdrop-filter。 */
+
+html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
+  #topBarContent {
+    background: var(--pd-surface-bg);
+    border-bottom: 1px solid var(--pd-border-hairline);
+  }
+
+  .mui-dialog-dialog,
+  .ant-modal-container,
+  .ant-drawer-section,
+  .ant-popover-container,
+  .ant-dropdown-menu,
+  .ant-select-dropdown,
+  .pd-appearance-drawer {
+    background: var(--pd-elevated-bg);
+    border-color: var(--pd-border-subtle);
+  }
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
+    #topBarContent {
+      background: var(--pd-frost-surface) !important;
+      -webkit-backdrop-filter: saturate(160%) blur(14px);
+      backdrop-filter: saturate(160%) blur(14px);
+      border-bottom-color: var(--pd-frost-border);
+    }
+
+    .ant-popover-container,
+    .ant-dropdown-menu,
+    .ant-select-dropdown {
+      background: var(--pd-frost-elevated) !important;
+      -webkit-backdrop-filter: saturate(160%) blur(16px);
+      backdrop-filter: saturate(160%) blur(16px);
+      border: 1px solid var(--pd-frost-border);
+    }
+
+    .mui-dialog-dialog,
+    .ant-modal-container,
+    .ant-drawer-section,
+    .pd-appearance-drawer {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: transparent !important;
+      isolation: isolate;
+      border: 1px solid var(--pd-frost-border);
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: -1;
+        pointer-events: none;
+        border-radius: inherit;
+        background: var(--pd-frost-elevated);
+        -webkit-backdrop-filter: saturate(160%) blur(16px);
+        backdrop-filter: saturate(160%) blur(16px);
+      }
+    }
+  }
+}
+
+@media print {
+  html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
+    #topBarContent,
+    .mui-dialog-dialog,
+    .ant-modal-container,
+    .ant-drawer-section,
+    .ant-popover-container,
+    .ant-dropdown-menu,
+    .ant-select-dropdown,
+    .pd-appearance-drawer {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      background: var(--pd-surface-bg) !important;
+      border-color: var(--pd-border-strong) !important;
+    }
+
+    .mui-dialog-dialog::before,
+    .ant-modal-container::before,
+    .ant-drawer-section::before,
+    .pd-appearance-drawer::before {
+      display: none !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+  }
+}

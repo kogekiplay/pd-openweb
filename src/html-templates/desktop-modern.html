@@ -14,8 +14,23 @@
             html[data-pd-desktop='1'] {
                 background-color: #f7f8fa;
             }
+            html[data-pd-desktop='1'][data-pd-skin='pure-minimal'] {
+                background-color: #f7f8fa;
+            }
+            html[data-pd-desktop='1'][data-pd-skin='warm-paper'] {
+                background-color: #f5f2ec;
+            }
             html[data-pd-desktop='1'][data-theme='dark'] {
                 background-color: #0b0d11;
+            }
+            html[data-pd-desktop='1'][data-pd-skin='deep-space'] {
+                background-color: #0b0d11;
+            }
+            html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
+                background-color: #edf3f9;
+            }
+            html[data-pd-desktop='1'][data-pd-skin='translucent-frost'][data-theme='dark'] {
+                background-color: #0d1117;
             }
         </style>
         <script>
@@ -28,12 +43,12 @@
                     modernStorage = localStorage.getItem('pd_desktop_modern');
                 } catch (e) {}
 
-                if (
+                var isDark =
                     themeMode === 'dark' ||
                     (themeMode === 'system' &&
                         window.matchMedia &&
-                        window.matchMedia('(prefers-color-scheme: dark)').matches)
-                ) {
+                        window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (isDark) {
                     docEl.setAttribute('data-theme', 'dark');
                 }
 
@@ -153,6 +168,93 @@
                 }
 
                 docEl.setAttribute('data-pd-desktop', '1');
+
+                var normSub = '/';
+                if (rawSub) {
+                    var trimmedSub = rawSub.replace(/^\/+|\/+$/g, '');
+                    if (trimmedSub) normSub = '/' + trimmedSub;
+                }
+                var accountId = '';
+                try {
+                    if (
+                        window.md &&
+                        window.md.global &&
+                        window.md.global.Account &&
+                        typeof window.md.global.Account.accountId === 'string'
+                    ) {
+                        accountId = window.md.global.Account.accountId.trim();
+                    }
+                } catch (e) {}
+
+                var parsePrefsObj = function (raw) {
+                    if (!raw || typeof raw !== 'string') return null;
+                    try {
+                        var parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                            if (parsed.version !== undefined && parsed.version !== 1) return null;
+                            return parsed;
+                        }
+                    } catch (e) {}
+                    return null;
+                };
+
+                var sessionHint = null;
+                try {
+                    if (typeof sessionStorage !== 'undefined' && sessionStorage && typeof sessionStorage.getItem === 'function') {
+                        sessionHint = parsePrefsObj(sessionStorage.getItem('pd_desktop_prefs_session_v1:' + normSub));
+                    }
+                } catch (e) {}
+
+                var storedPrefs = null;
+                if (accountId) {
+                    try {
+                        storedPrefs = parsePrefsObj(
+                            localStorage.getItem('pd_desktop_prefs_v1:' + normSub + ':' + encodeURIComponent(accountId)),
+                        );
+                    } catch (e) {}
+                    if (!storedPrefs && sessionHint && sessionHint.accountId === accountId) {
+                        storedPrefs = sessionHint;
+                    }
+                } else if (sessionHint && !sessionHint.accountId) {
+                    storedPrefs = sessionHint;
+                }
+
+                var pickEnum = function (val, allowed, fallback) {
+                    for (var k = 0; k < allowed.length; k++) {
+                        if (allowed[k] === val) return val;
+                    }
+                    return fallback;
+                };
+
+                var prefSkin = pickEnum(
+                    storedPrefs && storedPrefs.skin,
+                    ['auto', 'pure-minimal', 'deep-space', 'warm-paper', 'translucent-frost'],
+                    'auto',
+                );
+                var prefDensity = pickEnum(
+                    storedPrefs && storedPrefs.density,
+                    ['compact', 'default', 'comfortable'],
+                    'default',
+                );
+                var prefRadius = pickEnum(
+                    storedPrefs && storedPrefs.radius,
+                    ['sharp', 'default', 'rounded'],
+                    'default',
+                );
+                var prefMotion = pickEnum(storedPrefs && storedPrefs.motion, ['full', 'reduced'], 'full');
+                var effectiveSkin =
+                    prefSkin === 'translucent-frost'
+                        ? 'translucent-frost'
+                        : isDark
+                          ? 'deep-space'
+                          : prefSkin === 'warm-paper'
+                            ? 'warm-paper'
+                            : 'pure-minimal';
+
+                docEl.setAttribute('data-pd-skin', effectiveSkin);
+                docEl.setAttribute('data-pd-density', prefDensity);
+                docEl.setAttribute('data-pd-radius', prefRadius);
+                docEl.setAttribute('data-pd-motion', prefMotion);
             })();
         </script>
     </head>

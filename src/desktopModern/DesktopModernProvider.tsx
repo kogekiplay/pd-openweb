@@ -1,14 +1,31 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { PropsWithChildren } from 'react';
+import type { CSSProperties, PropsWithChildren } from 'react';
+import { ConfigProvider } from 'antd';
 import { MotionConfig } from 'motion/react';
 import AntdConfigProvider from 'src/common/providers/theme/AntdConfigProvider';
 import { AntdThemeResolverContext } from 'src/common/theme/antdThemeResolver';
+import { UserDrawerThemeExtraContext } from 'src/common/theme/appearancePanelSlot';
+import type { UserDrawerThemeExtraProps } from 'src/common/theme/appearancePanelSlot';
 import { currentThemeMode, currentThemeSeed } from 'src/common/theme/applyThemeVars';
-import { antdTheme, PLATFORM_PRIMARY } from 'src/common/theme/palette';
+import { antdTheme, buildThemeVars, PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import type { ThemeMode } from 'src/common/theme/palette';
+import {
+  registerStandaloneRootAdapter,
+  StandaloneCssVarsContext,
+  subscribeThemeAccountContext,
+} from 'src/common/theme/standaloneRootHost';
 import { IconRendererContext } from 'src/ming-ui/components/IconRendererContext';
 import { buildDesktopAntdTheme } from './antdBridge';
+import {
+  APPEARANCE_PANEL_OPEN_EVENT,
+  AppearancePanelDrawer,
+  AppearanceTriggerItem,
+} from './AppearancePanel';
 import { renderDesktopLucideIcon } from './lucideIconMap';
+import { readDesktopPrefs, subscribeDesktopPrefs } from './preferences';
+import type { DesktopAppearancePrefs } from './preferences';
+import { resolveCurrentPrefsScope } from './skinRuntime';
+import { buildDesktopSkinVars } from './skins';
 
 const DESKTOP_MODERN_ATTR = 'data-pd-desktop';
 
@@ -18,67 +35,243 @@ interface DesktopModernState {
   seed: string;
 }
 
+function isSamePrefs(a: DesktopAppearancePrefs, b: DesktopAppearancePrefs): boolean {
+  return a.skin === b.skin && a.density === b.density && a.radius === b.radius && a.motion === b.motion;
+}
+
+function safeCurrentSeed(): string {
+  try {
+    return currentThemeSeed();
+  } catch {
+    return '';
+  }
+}
+
+function isDesktopModernDomActive(): boolean {
+  return typeof document !== 'undefined' && document.documentElement?.getAttribute(DESKTOP_MODERN_ATTR) === '1';
+}
+
 function readDesktopModernState(): DesktopModernState {
   if (typeof document === 'undefined' || !document.documentElement) {
     return { active: false, mode: 'light', seed: '' };
   }
-  const docEl = document.documentElement;
-  const active = docEl.getAttribute(DESKTOP_MODERN_ATTR) === '1';
+  const active = isDesktopModernDomActive();
   const mode = currentThemeMode();
-  let seed = '';
-  try {
-    seed = currentThemeSeed();
-  } catch {
-    seed = '';
-  }
-  return { active, mode, seed };
+  return { active, mode, seed: safeCurrentSeed() };
 }
 
-export default function DesktopModernProvider({ children }: PropsWithChildren) {
-  const [state, setState] = useState<DesktopModernState>(readDesktopModernState);
+interface StandaloneRootProps extends PropsWithChildren {
+  snapshotSeed?: string | null | undefined;
+}
+
+function StandaloneDesktopRootWrapper({ children, snapshotSeed }: StandaloneRootProps) {
+  const lockedSeed = snapshotSeed || PLATFORM_PRIMARY;
+  const [env, setEnv] = useState<{ active: boolean; mode: ThemeMode }>(() => {
+    const current = readDesktopModernState();
+    return { active: current.active, mode: current.mode };
+  });
+  const [prefs, setPrefs] = useState<DesktopAppearancePrefs>(() => readDesktopPrefs(resolveCurrentPrefsScope()));
 
   useEffect(() => {
-    if (typeof document === 'undefined' || !document.documentElement) return undefined;
-    const docEl = document.documentElement;
-
-    const update = () => {
-      const next = readDesktopModernState();
-      setState(prev =>
-        prev.active === next.active && prev.mode === next.mode && prev.seed === next.seed ? prev : next,
-      );
+    const refreshPrefs = (nextPrefs?: DesktopAppearancePrefs) => {
+      const candidate = nextPrefs ?? readDesktopPrefs(resolveCurrentPrefsScope());
+      setPrefs(prev => (isSamePrefs(prev, candidate) ? prev : candidate));
     };
 
-    update();
+    const unsubscribePrefs = subscribeDesktopPrefs(nextPrefs => {
+      refreshPrefs(nextPrefs);
+    });
+    const unsubscribeAccount = subscribeThemeAccountContext(() => {
+      refreshPrefs();
+    });
 
-    if (typeof MutationObserver === 'undefined') return undefined;
-    const observer = new MutationObserver(update);
+    if (typeof document === 'undefined' || !document.documentElement || typeof MutationObserver === 'undefined') {
+      return () => {
+        unsubscribePrefs();
+        unsubscribeAccount();
+      };
+    }
+
+    const docEl = document.documentElement;
+    const syncEnv = () => {
+      const active = isDesktopModernDomActive();
+      const mode = currentThemeMode();
+      setEnv(prev => (prev.active === active && prev.mode === mode ? prev : { active, mode }));
+      refreshPrefs();
+    };
+
+    syncEnv();
+    const observer = new MutationObserver(syncEnv);
     observer.observe(docEl, {
       attributes: true,
-      attributeFilter: ['data-theme', DESKTOP_MODERN_ATTR, 'style'],
+      attributeFilter: ['data-theme', DESKTOP_MODERN_ATTR],
     });
 
     return () => {
+      unsubscribePrefs();
+      unsubscribeAccount();
       observer.disconnect();
     };
   }, []);
 
-  // 始终传入非空 ThemeConfig 并保持固定 4 层 Provider 拓扑，
-  // 避免在退出/重入桌面作用域时卸载重挂下层 Router / Application 子树。
+  const resolveAntdTheme = useCallback(
+    (seed?: string | null) =>
+      env.active
+        ? buildDesktopAntdTheme(env.mode, seed || lockedSeed, prefs)
+        : antdTheme(seed || lockedSeed),
+    [env.active, env.mode, lockedSeed, prefs],
+  );
+
+  const resolvedTheme = useMemo(() => resolveAntdTheme(lockedSeed), [resolveAntdTheme, lockedSeed]);
+
+  const snapshotCssVars = useMemo<Record<string, string>>(
+    () =>
+      env.active
+        ? { ...buildThemeVars(lockedSeed, env.mode), ...buildDesktopSkinVars(env.mode, lockedSeed, prefs) }
+        : buildThemeVars(lockedSeed, env.mode),
+    [env.active, env.mode, lockedSeed, prefs],
+  );
+  const snapshotStyle = snapshotCssVars as CSSProperties;
+
+  return (
+    <MotionConfig reducedMotion={env.active && prefs.motion === 'reduced' ? 'always' : 'user'}>
+      <IconRendererContext.Provider value={env.active ? renderDesktopLucideIcon : null}>
+        <AntdThemeResolverContext.Provider value={resolveAntdTheme}>
+          <StandaloneCssVarsContext.Provider value={snapshotCssVars}>
+            <AntdConfigProvider theme={resolvedTheme}>
+              <ConfigProvider
+                modal={{ styles: { wrapper: snapshotStyle, container: snapshotStyle } }}
+                drawer={{ styles: { wrapper: snapshotStyle, section: snapshotStyle } }}
+                popover={{ styles: { root: snapshotStyle } }}
+                dropdown={{ styles: { root: snapshotStyle } }}
+                select={{ styles: { popup: { root: snapshotStyle } } }}
+              >
+                <div style={{ display: 'contents', ...snapshotStyle }} data-pd-snapshot-root="1">
+                  {children}
+                </div>
+              </ConfigProvider>
+            </AntdConfigProvider>
+          </StandaloneCssVarsContext.Provider>
+        </AntdThemeResolverContext.Provider>
+      </IconRendererContext.Provider>
+    </MotionConfig>
+  );
+}
+
+export default function DesktopModernProvider({ children }: PropsWithChildren) {
+  const [state, setState] = useState<DesktopModernState>(readDesktopModernState);
+  const [prefs, setPrefs] = useState<DesktopAppearancePrefs>(() => readDesktopPrefs(resolveCurrentPrefsScope()));
+  const [panelOpen, setPanelOpen] = useState(false);
+
+  useEffect(() => {
+    const refreshPrefs = (nextPrefs?: DesktopAppearancePrefs) => {
+      const candidate = nextPrefs ?? readDesktopPrefs(resolveCurrentPrefsScope());
+      setPrefs(prev => (isSamePrefs(prev, candidate) ? prev : candidate));
+    };
+
+    const unsubscribePrefs = subscribeDesktopPrefs(nextPrefs => {
+      refreshPrefs(nextPrefs);
+    });
+    const unsubscribeAccount = subscribeThemeAccountContext(() => {
+      refreshPrefs();
+    });
+
+    const handleOpenPanel = () => {
+      setPanelOpen(true);
+    };
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener(APPEARANCE_PANEL_OPEN_EVENT, handleOpenPanel);
+    }
+
+    const unregisterStandalone = registerStandaloneRootAdapter({
+      isActive: isDesktopModernDomActive,
+      resolveAntdTheme: (seed?: string | null) => {
+        if (!isDesktopModernDomActive()) {
+          return antdTheme(seed || PLATFORM_PRIMARY);
+        }
+        return buildDesktopAntdTheme(
+          currentThemeMode(),
+          seed || safeCurrentSeed() || undefined,
+          readDesktopPrefs(resolveCurrentPrefsScope()),
+        );
+      },
+      wrapStandaloneTree: (tree, snapshotSeed) => (
+        <StandaloneDesktopRootWrapper snapshotSeed={snapshotSeed}>{tree}</StandaloneDesktopRootWrapper>
+      ),
+    });
+
+    let observer: MutationObserver | null = null;
+    if (typeof document !== 'undefined' && document.documentElement) {
+      const docEl = document.documentElement;
+      const update = () => {
+        const next = readDesktopModernState();
+        setState(prev =>
+          prev.active === next.active && prev.mode === next.mode && prev.seed === next.seed ? prev : next,
+        );
+        refreshPrefs();
+      };
+      update();
+
+      if (typeof MutationObserver !== 'undefined') {
+        observer = new MutationObserver(update);
+        observer.observe(docEl, {
+          attributes: true,
+          attributeFilter: ['data-theme', DESKTOP_MODERN_ATTR, 'style'],
+        });
+      }
+    }
+
+    return () => {
+      unsubscribePrefs();
+      unsubscribeAccount();
+      unregisterStandalone();
+      observer?.disconnect();
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener(APPEARANCE_PANEL_OPEN_EVENT, handleOpenPanel);
+      }
+    };
+  }, []);
+
+  const handleClosePanel = useCallback(() => {
+    setPanelOpen(false);
+  }, []);
+
+  const renderAppearanceTrigger = useMemo(
+    () =>
+      state.active
+        ? (triggerProps: UserDrawerThemeExtraProps) => <AppearanceTriggerItem {...triggerProps} />
+        : null,
+    [state.active],
+  );
+
+  // 始终传入非空 ThemeConfig 并保持固定 Provider 拓扑与 children 位置，
+  // 避免在退出/重入桌面作用域、切换偏好或开关面板时卸载重挂下层 Router / Application 子树。
   const resolveAntdTheme = useCallback(
     (seed?: string | null) =>
       state.active
-        ? buildDesktopAntdTheme(state.mode, seed || state.seed || undefined)
+        ? buildDesktopAntdTheme(state.mode, seed || state.seed || undefined, prefs)
         : antdTheme(seed || state.seed || PLATFORM_PRIMARY),
-    [state.active, state.mode, state.seed],
+    [state.active, state.mode, state.seed, prefs],
   );
 
   const resolvedAntdTheme = useMemo(() => resolveAntdTheme(), [resolveAntdTheme]);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={state.active && prefs.motion === 'reduced' ? 'always' : 'user'}>
       <IconRendererContext.Provider value={state.active ? renderDesktopLucideIcon : null}>
         <AntdThemeResolverContext.Provider value={resolveAntdTheme}>
-          <AntdConfigProvider theme={resolvedAntdTheme}>{children}</AntdConfigProvider>
+          <UserDrawerThemeExtraContext.Provider value={renderAppearanceTrigger}>
+            <AntdConfigProvider theme={resolvedAntdTheme}>
+              {children}
+              <AppearancePanelDrawer
+                open={state.active && panelOpen}
+                onClose={handleClosePanel}
+                mode={state.mode}
+                seed={state.seed || PLATFORM_PRIMARY}
+                prefs={prefs}
+              />
+            </AntdConfigProvider>
+          </UserDrawerThemeExtraContext.Provider>
         </AntdThemeResolverContext.Provider>
       </IconRendererContext.Provider>
     </MotionConfig>

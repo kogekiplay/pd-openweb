@@ -1,5 +1,6 @@
 import type { ThemeConfig } from 'antd';
 import type { ThemeMode } from '../common/theme/palette';
+import type { DesktopAppearancePrefs } from './preferences';
 
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
 const { readFileSync }: typeof import('node:fs') = require('node:fs');
@@ -14,19 +15,24 @@ const {
   buildThemeVars,
   PLATFORM_PRIMARY,
 }: typeof import('../common/theme/palette') = require('../common/theme/palette');
+const { DEFAULT_DESKTOP_PREFS }: typeof import('./preferences') = require('./preferences');
 const {
   buildDesktopAntdTheme,
 }: {
-  buildDesktopAntdTheme: (mode: ThemeMode, seed?: string | null) => ThemeConfig;
+  buildDesktopAntdTheme: (mode: ThemeMode, seed?: string | null, prefs?: DesktopAppearancePrefs) => ThemeConfig;
 } = require('./antdBridge');
 const {
   buildDesktopSkinVars,
   DESKTOP_SKIN_VAR_KEYS,
   resolveDesktopSkinId,
 }: {
-  buildDesktopSkinVars: (mode: ThemeMode, seed?: string | null) => Record<string, string>;
+  buildDesktopSkinVars: (
+    mode: ThemeMode,
+    seed?: string | null,
+    prefs?: DesktopAppearancePrefs,
+  ) => Record<string, string>;
   DESKTOP_SKIN_VAR_KEYS: readonly string[];
-  resolveDesktopSkinId: (mode: ThemeMode) => string;
+  resolveDesktopSkinId: (mode: ThemeMode, skin?: DesktopAppearancePrefs['skin']) => string;
 } = require('./skins');
 
 const appSeeds = [
@@ -62,7 +68,60 @@ const legacySkinKeys = {
   '--color-text-primary': '--pd-text-primary',
   '--color-text-secondary': '--pd-text-secondary',
   '--color-text-tertiary': '--pd-text-tertiary',
+  '--color-background-tertiary': '--pd-subtle-bg',
+  '--color-border-tertiary': '--pd-border-hairline',
+  '--color-text-title': '--pd-text-primary',
 } as const;
+
+const renderStates = [
+  ['light', 'pure-minimal'],
+  ['light', 'warm-paper'],
+  ['dark', 'deep-space'],
+  ['light', 'translucent-frost'],
+  ['dark', 'translucent-frost'],
+] as const satisfies readonly (readonly [ThemeMode, DesktopAppearancePrefs['skin']])[];
+
+const componentFamilies = [
+  'Button',
+  'Input',
+  'InputNumber',
+  'Select',
+  'DatePicker',
+  'Checkbox',
+  'Radio',
+  'Switch',
+  'Tag',
+  'Modal',
+  'Drawer',
+  'Dropdown',
+  'Popover',
+  'Tooltip',
+  'Menu',
+  'Tree',
+  'Tabs',
+  'Table',
+  'Pagination',
+  'Collapse',
+  'Message',
+  'Notification',
+  'Slider',
+] as const satisfies readonly (keyof NonNullable<ThemeConfig['components']>)[];
+
+const densityVars = {
+  '--pd-control-height-sm': [22, 24, 28],
+  '--pd-control-height': [28, 32, 36],
+  '--pd-control-height-lg': [36, 40, 44],
+  '--pd-card-padding': [12, 16, 20],
+  '--pd-nav-item-height': [28, 34, 40],
+  '--pd-form-gap': [8, 12, 16],
+  '--pd-admin-row-height': [32, 40, 48],
+};
+const radiusVars = {
+  '--pd-radius-xs': [2, 4, 6],
+  '--pd-radius-sm': [4, 6, 8],
+  '--pd-radius-md': [6, 8, 12],
+  '--pd-radius-lg': [8, 12, 16],
+};
 
 function assertContrast(text: string, bg: string | InstanceType<typeof TinyColor>, minimum: number, label: string) {
   const ratio = readability(text, bg);
@@ -87,9 +146,11 @@ function renderNestedAntdToken(platformTheme: ThemeConfig, appTheme: ThemeConfig
   return resolvedToken;
 }
 
-for (const mode of ['light', 'dark'] satisfies ThemeMode[]) {
-  assert.equal(resolveDesktopSkinId(mode), mode === 'light' ? 'pure-minimal' : 'deep-space');
-  const platformTheme = buildDesktopAntdTheme(mode, PLATFORM_PRIMARY);
+for (const [mode, skinId] of renderStates) {
+  const prefs: DesktopAppearancePrefs = { ...DEFAULT_DESKTOP_PREFS, skin: skinId };
+  const frost = skinId === 'translucent-frost';
+  assert.equal(resolveDesktopSkinId(mode, prefs.skin), skinId);
+  const platformTheme = buildDesktopAntdTheme(mode, PLATFORM_PRIMARY, prefs);
   const lessFile = mode === 'dark' ? 'theme-dark.less' : 'theme-default.less';
   const less = readFileSync(path.join(__dirname, '../common/mdcss/themes', lessFile), 'utf8');
   const statusColors = ['success', 'warning', 'error'].map(status => {
@@ -105,17 +166,22 @@ for (const mode of ['light', 'dark'] satisfies ThemeMode[]) {
   let minimumFocus = Infinity;
   const minimumButton = { default: Infinity, hover: Infinity, active: Infinity };
   let minimumStatus = Infinity;
+  const frostMinimums = {
+    white: { text: Infinity, accent: Infinity, focus: Infinity },
+    black: { text: Infinity, accent: Infinity, focus: Infinity },
+  };
   for (const seed of appSeeds) {
-    const skin = buildDesktopSkinVars(mode, seed);
-    const label = `${mode} ${seed}`;
+    const skin = buildDesktopSkinVars(mode, seed, prefs);
+    const label = `${skinId}/${mode} ${seed}`;
     assert.deepEqual(Object.keys(skin), DESKTOP_SKIN_VAR_KEYS, `${label}: scope cleanup keys`);
     for (const [key, value] of Object.entries(skin)) {
       assert.doesNotMatch(value, forbiddenValue, `${label} ${key}`);
       if (key === '--pd-glow-ambient') assert.match(value, /^radial-gradient\(640px circle at 12% 0%, /);
       else if (key.includes('shadow') || key === '--pd-inset-highlight') assert.match(value, /^(?:inset )?0 /);
+      else if (key.startsWith('--pd-radius-') || key in densityVars) assert.match(value, /^\d+px$/, `${label} ${key}`);
       else assert.match(value, /^(?:#[\da-f]{6}|rgba\([^)]+\))$/i, `${label} ${key}`);
     }
-    if (mode === 'light') assert.equal(new TinyColor(skin['--pd-hover-bg']).getAlpha(), 0.065);
+    if (skinId === 'pure-minimal') assert.equal(new TinyColor(skin['--pd-hover-bg']).getAlpha(), 0.065);
     for (const [legacy, modern] of Object.entries(legacySkinKeys)) {
       assert.equal(skin[legacy], skin[modern], `${label} ${legacy}`);
     }
@@ -125,12 +191,27 @@ for (const mode of ['light', 'dark'] satisfies ThemeMode[]) {
     const elevated = skin['--pd-elevated-bg'];
     const subtle = new TinyColor(skin['--pd-subtle-bg']);
     const hover = new TinyColor(skin['--pd-hover-bg']);
+    const input = skin['--color-background-input'];
+    for (const bg of [shell, surface, elevated, input]) assert.equal(new TinyColor(bg).getAlpha(), 1, label);
+    assert.equal(input, subtle.onBackground(surface).toHexString(), label);
+    assertContrast(skin['--pd-input-border'], input, 3, `${label} input border`);
+    const frostSurface = new TinyColor(skin['--pd-frost-surface']);
+    const frostElevated = new TinyColor(skin['--pd-frost-elevated']);
+    if (frost) {
+      assert.equal(shell, mode === 'light' ? '#edf3f9' : '#0d1117', `${label} shell`);
+      for (const value of [frostSurface, frostElevated]) {
+        assert.ok(value.getAlpha() > 0 && value.getAlpha() < 1, `${label} frost alpha`);
+      }
+    }
     const neutralSurfaces = {
       shell,
       surface,
       subtleOverShell: subtle.onBackground(shell),
       subtleOverSurface: subtle.onBackground(surface),
       elevated,
+      ...(frost
+        ? { frostSurface: frostSurface.onBackground(shell), frostElevated: frostElevated.onBackground(shell) }
+        : {}),
     };
     for (const textKey of ['--pd-text-primary', '--pd-text-secondary', '--pd-text-tertiary'] as const) {
       for (const [layer, bg] of Object.entries(neutralSurfaces)) {
@@ -141,6 +222,31 @@ for (const mode of ['light', 'dark'] satisfies ThemeMode[]) {
     const soft = new TinyColor(skin['--pd-accent-soft']);
     const softHover = new TinyColor(skin['--pd-accent-soft-hover']);
     const focus = new TinyColor(skin['--pd-focus-ring']);
+    if (frost) {
+      for (const backdrop of ['white', 'black'] as const) {
+        const minimum = frostMinimums[backdrop];
+        for (const [layer, glass] of [
+          ['surface', frostSurface],
+          ['elevated', frostElevated],
+        ] as const) {
+          const background = glass.onBackground(backdrop);
+          const on = `${label} ${layer} on ${backdrop}`;
+          for (const key of ['--pd-text-primary', '--pd-text-secondary', '--pd-text-tertiary'] as const) {
+            minimum.text = Math.min(minimum.text, assertContrast(skin[key], background, 4.5, `${on} ${key}`));
+          }
+          for (const accentBg of [background, soft.onBackground(background), softHover.onBackground(background)]) {
+            minimum.accent = Math.min(
+              minimum.accent,
+              assertContrast(skin['--pd-accent-text'], accentBg, 4.5, `${on} accent`),
+            );
+          }
+          minimum.focus = Math.min(
+            minimum.focus,
+            assertContrast(focus.onBackground(background).toHexString(), background, 3, `${on} focus`),
+          );
+        }
+      }
+    }
     for (const [layer, background] of Object.entries({
       ...neutralSurfaces,
       hoverOverShell: hover.onBackground(shell),
@@ -172,7 +278,7 @@ for (const mode of ['light', 'dark'] satisfies ThemeMode[]) {
       }
     }
 
-    const config = buildDesktopAntdTheme(mode, seed);
+    const config = buildDesktopAntdTheme(mode, seed, prefs);
     assert.equal(config.algorithm, mode === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm);
     const token = theme.getDesignToken(config);
     const expectedPrimary = buildThemeVars(seed, mode)['--color-primary'];
@@ -184,6 +290,13 @@ for (const mode of ['light', 'dark'] satisfies ThemeMode[]) {
     assert.equal(token.colorText, skin['--pd-text-primary']);
     assert.deepEqual([token.borderRadius, token.borderRadiusSM, token.borderRadiusLG], [8, 6, 12]);
     assert.equal(config.token?.colorPrimary, seed);
+    assert.deepEqual(
+      Object.keys(config.components ?? {}).sort(),
+      [...componentFamilies].sort(),
+      `${label} component mapping`,
+    );
+    assert.equal(config.components?.Input?.colorBgContainer, input);
+    assert.equal(config.components?.Input?.colorBorder, skin['--pd-input-border']);
 
     const appToken = renderNestedAntdToken(platformTheme, config);
     assert.equal(appToken.colorPrimary, expectedPrimary, `${label} nested Antd primary`);
@@ -213,15 +326,63 @@ for (const mode of ['light', 'dark'] satisfies ThemeMode[]) {
   }
 
   for (const seed of [null, undefined, '', 'not-a-color', 'oklch(0.7 0.2 50)']) {
-    assert.deepEqual(buildDesktopSkinVars(mode, seed), buildDesktopSkinVars(mode, PLATFORM_PRIMARY));
-    assert.deepEqual(buildDesktopAntdTheme(mode, seed), buildDesktopAntdTheme(mode, PLATFORM_PRIMARY));
+    assert.deepEqual(buildDesktopSkinVars(mode, seed, prefs), buildDesktopSkinVars(mode, PLATFORM_PRIMARY, prefs));
+    assert.deepEqual(buildDesktopAntdTheme(mode, seed, prefs), buildDesktopAntdTheme(mode, PLATFORM_PRIMARY, prefs));
   }
   console.log(
-    `PASS ${mode} ${appSeeds.length} seeds: minimum text ${minimumText.toFixed(4)}, ` +
+    `PASS ${skinId} ${mode} ${appSeeds.length} seeds: minimum text ${minimumText.toFixed(4)}, ` +
       `accent ${minimumAccent.toFixed(4)}, accent on solid ${minimumSolid.toFixed(4)}, ` +
       `focus ${minimumFocus.toFixed(4)}, status ${minimumStatus.toFixed(4)}, ` +
       `nested Antd Button ${Object.entries(minimumButton)
         .map(([state, ratio]) => `${state} ${ratio.toFixed(4)}`)
         .join(', ')}`,
   );
+  if (frost) {
+    for (const [backdrop, { text, accent, focus }] of Object.entries(frostMinimums)) {
+      console.log(
+        `PASS Frost ${mode} on ${backdrop}: text ${text.toFixed(4)}, accent ${accent.toFixed(4)}, focus ${focus.toFixed(4)}`,
+      );
+    }
+  }
 }
+
+for (const [radiusIndex, radius] of (['sharp', 'default', 'rounded'] as const).entries()) {
+  for (const [densityIndex, density] of (['compact', 'default', 'comfortable'] as const).entries()) {
+    const prefs: DesktopAppearancePrefs = { ...DEFAULT_DESKTOP_PREFS, radius, density, motion: 'reduced' };
+    for (const mode of ['light', 'dark'] as const) {
+      const skin = buildDesktopSkinVars(mode, PLATFORM_PRIMARY, prefs);
+      for (const [key, levels] of Object.entries(radiusVars)) assert.equal(skin[key], `${levels[radiusIndex]}px`);
+      for (const [key, levels] of Object.entries(densityVars)) assert.equal(skin[key], `${levels[densityIndex]}px`);
+      const config = buildDesktopAntdTheme(mode, PLATFORM_PRIMARY, prefs);
+      assert.equal(config.token?.motion, undefined);
+      assert.deepEqual(
+        [config.token?.motionDurationFast, config.token?.motionDurationMid, config.token?.motionDurationSlow],
+        ['0s', '0s', '0s'],
+      );
+      const token = theme.getDesignToken(config);
+      assert.deepEqual(
+        [token.borderRadiusXS, token.borderRadiusSM, token.borderRadius, token.borderRadiusLG],
+        Object.values(radiusVars).map(levels => levels[radiusIndex]),
+        `${mode} ${radius} radius tokens`,
+      );
+      assert.deepEqual(
+        [token.controlHeightSM, token.controlHeight, token.controlHeightLG],
+        Object.values(densityVars)
+          .slice(0, 3)
+          .map(levels => levels[densityIndex]),
+        `${mode} ${density} control height tokens`,
+      );
+      assert.equal(token.motion, true);
+      assert.deepEqual(
+        [token.motionDurationFast, token.motionDurationMid, token.motionDurationSlow],
+        ['0s', '0s', '0s'],
+      );
+    }
+  }
+}
+for (const mode of ['light', 'dark'] as const) {
+  assert.deepEqual(buildDesktopSkinVars(mode), buildDesktopSkinVars(mode, null, DEFAULT_DESKTOP_PREFS));
+  assert.deepEqual(buildDesktopAntdTheme(mode), buildDesktopAntdTheme(mode, null, DEFAULT_DESKTOP_PREFS));
+  assert.equal(theme.getDesignToken(buildDesktopAntdTheme(mode)).motion, true);
+}
+console.log('PASS CSS/Antd density and radius combinations, motion preference, and default compatibility');

@@ -3,6 +3,7 @@ import type { ThemeConfig } from 'antd';
 import { readability, TinyColor } from '@ctrl/tinycolor';
 import type { ThemeMode } from 'src/common/theme';
 import { antdTheme, mixWithTransparent, PLATFORM_PRIMARY } from 'src/common/theme/palette';
+import type { DesktopAppearancePrefs } from './preferences';
 import { buildDesktopSkinVars } from './skins';
 
 const FONT_FAMILY = [
@@ -16,14 +17,34 @@ const FONT_FAMILY = [
   'sans-serif',
 ].join(', ');
 
-export function buildDesktopAntdTheme(mode: ThemeMode, appSeed?: string | null): ThemeConfig {
+export function buildDesktopAntdTheme(
+  mode: ThemeMode,
+  appSeed?: string | null,
+  prefs?: DesktopAppearancePrefs,
+): ThemeConfig {
   const safeSeed = appSeed && new TinyColor(appSeed).isValid ? appSeed : PLATFORM_PRIMARY;
-  const skin = buildDesktopSkinVars(mode, safeSeed);
+  const skin = buildDesktopSkinVars(mode, safeSeed, prefs);
   const sharedTheme = antdTheme(safeSeed);
   const dark = mode === 'dark';
-  const radii = { borderRadius: 8, borderRadiusSM: 6, borderRadiusLG: 12 };
+  const radii = {
+    borderRadiusXS: Number.parseInt(skin['--pd-radius-xs'], 10),
+    borderRadiusSM: Number.parseInt(skin['--pd-radius-sm'], 10),
+    borderRadius: Number.parseInt(skin['--pd-radius-md'], 10),
+    borderRadiusLG: Number.parseInt(skin['--pd-radius-lg'], 10),
+  };
+  const control = {
+    controlHeightSM: Number.parseInt(skin['--pd-control-height-sm'], 10),
+    controlHeight: Number.parseInt(skin['--pd-control-height'], 10),
+    controlHeightLG: Number.parseInt(skin['--pd-control-height-lg'], 10),
+  };
+  const navItemHeight = Number.parseInt(skin['--pd-nav-item-height'], 10);
+  const cardPadding = Number.parseInt(skin['--pd-card-padding'], 10);
   const surface = skin['--pd-surface-bg'];
   const subtle = skin['--pd-subtle-bg'];
+  const hover = skin['--pd-hover-bg'];
+  const inputBg = skin['--color-background-input'];
+  const inputBorder = skin['--pd-input-border'];
+  const focus = skin['--pd-focus-ring'];
   const elevated = skin['--pd-elevated-bg'];
   const text = skin['--pd-text-primary'];
   const border = skin['--pd-border-subtle'];
@@ -44,13 +65,16 @@ export function buildDesktopAntdTheme(mode: ThemeMode, appSeed?: string | null):
     !dark && sharedHover !== buttonColor && readability(sharedHover, buttonText) >= 4.5
       ? sharedHover
       : buttonBase.mix(buttonTone, 9).toHexString();
+  const buttonActive = buttonBase.mix(buttonTone, 17).toHexString();
+  const solidControl = { colorPrimary: buttonColor, colorPrimaryHover: buttonHover, colorPrimaryActive: buttonActive };
   const field = {
     ...radii,
-    colorBgContainer: subtle,
-    colorBorder: border,
-    activeBorderColor: accent,
-    hoverBorderColor: accentText,
+    colorBgContainer: inputBg,
+    colorBorder: inputBorder,
+    activeBorderColor: focus,
+    hoverBorderColor: focus,
   };
+  const inputStates = { activeBg: inputBg, hoverBg: inputBg, activeShadow: `0 0 0 2px ${focus}` };
   const overlay = { ...radii, colorBgElevated: elevated, boxShadowSecondary: floatShadow };
   const drawer = {
     ...overlay,
@@ -85,38 +109,98 @@ export function buildDesktopAntdTheme(mode: ThemeMode, appSeed?: string | null):
       colorTextSecondary: skin['--pd-text-secondary'],
       colorTextTertiary: skin['--pd-text-tertiary'],
       ...radii,
+      ...control,
+      ...(prefs?.motion === 'reduced'
+        ? { motionDurationFast: '0s', motionDurationMid: '0s', motionDurationSlow: '0s' }
+        : {}),
       boxShadowSecondary: floatShadow,
       fontFamily: FONT_FAMILY,
     },
     components: {
       Button: {
         ...radii,
-        colorPrimary: buttonColor,
-        colorPrimaryHover: buttonHover,
-        colorPrimaryActive: buttonBase.mix(buttonTone, 17).toHexString(),
+        ...solidControl,
         primaryColor: buttonText,
         solidTextColor: buttonText,
       },
-      Input: {
+      Input: { ...field, ...inputStates },
+      InputNumber: {
         ...field,
-        activeBg: subtle,
-        hoverBg: skin['--pd-hover-bg'],
-        activeShadow: `0 0 0 2px ${skin['--pd-focus-ring']}`,
+        ...inputStates,
+        handleBg: surface,
+        handleBorderColor: inputBorder,
+        handleHoverColor: accentText,
       },
       Select: {
         ...field,
         ...overlay,
-        selectorBg: subtle,
-        activeOutlineColor: skin['--pd-focus-ring'],
-        optionActiveBg: skin['--pd-hover-bg'],
+        selectorBg: inputBg,
+        activeOutlineColor: focus,
+        optionActiveBg: hover,
         optionSelectedBg: soft,
         optionSelectedColor: accentText,
       },
+      DatePicker: {
+        ...field,
+        ...overlay,
+        ...inputStates,
+        ...solidControl,
+        cellHoverBg: hover,
+        cellActiveWithRangeBg: soft,
+        cellHoverWithRangeBg: softHover,
+        cellRangeBorderColor: focus,
+        controlItemBgActive: soft,
+      },
+      Checkbox: {
+        ...radii,
+        ...solidControl,
+        colorBgContainer: inputBg,
+        colorBorder: inputBorder,
+        colorWhite: buttonText,
+      },
+      Radio: {
+        ...radii,
+        ...solidControl,
+        colorBorder: inputBorder,
+        buttonBg: inputBg,
+        buttonCheckedBg: soft,
+        buttonColor: text,
+        buttonSolidCheckedColor: buttonText,
+        buttonSolidCheckedBg: buttonColor,
+        buttonSolidCheckedHoverBg: buttonHover,
+        buttonSolidCheckedActiveBg: buttonActive,
+      },
+      Switch: { ...solidControl, colorTextLightSolid: buttonText, handleBg: buttonText },
+      Tag: { ...radii, defaultBg: subtle, defaultColor: accentText, solidTextColor: buttonText },
       Modal: { ...overlay, contentBg: elevated, headerBg: elevated, footerBg: elevated, boxShadow: floatShadow },
       Drawer: drawer,
       Dropdown: overlay,
       Popover: arrowOverlay,
       Tooltip: { ...arrowOverlay, colorBgSpotlight: elevated, colorTextLightSolid: text },
+      Menu: {
+        ...overlay,
+        itemBg: surface,
+        itemColor: text,
+        itemBorderRadius: radii.borderRadius,
+        itemHeight: navItemHeight,
+        itemHoverBg: hover,
+        itemSelectedBg: soft,
+        itemSelectedColor: accentText,
+        darkItemBg: surface,
+        darkItemHoverBg: hover,
+        darkItemSelectedBg: soft,
+        darkItemSelectedColor: accentText,
+      },
+      Tree: {
+        ...radii,
+        colorBgContainer: surface,
+        titleHeight: navItemHeight,
+        nodeHoverBg: hover,
+        nodeSelectedBg: soft,
+        nodeSelectedColor: accentText,
+        directoryNodeSelectedBg: soft,
+        directoryNodeSelectedColor: accentText,
+      },
       Tabs: {
         ...radii,
         cardBg: subtle,
@@ -132,9 +216,37 @@ export function buildDesktopAntdTheme(mode: ThemeMode, appSeed?: string | null):
         headerBg: subtle,
         headerColor: text,
         borderColor: border,
-        rowHoverBg: skin['--pd-hover-bg'],
+        rowHoverBg: hover,
         rowSelectedBg: soft,
         rowSelectedHoverBg: softHover,
+      },
+      Pagination: {
+        ...radii,
+        itemSize: control.controlHeight,
+        itemSizeSM: control.controlHeightSM,
+        itemSizeLG: control.controlHeightLG,
+        itemBg: surface,
+        itemInputBg: inputBg,
+        itemActiveBg: soft,
+        itemActiveColor: accentText,
+        itemActiveColorHover: accentText,
+      },
+      Collapse: {
+        ...radii,
+        headerBg: subtle,
+        contentBg: surface,
+        contentPadding: cardPadding,
+      },
+      Message: { ...overlay, contentBg: elevated, contentPadding: cardPadding },
+      Notification: { ...overlay, progressBg: focus },
+      Slider: {
+        railBg: skin['--pd-border-strong'],
+        railHoverBg: inputBorder,
+        trackBg: focus,
+        trackHoverBg: accentText,
+        handleColor: focus,
+        handleActiveColor: accentText,
+        handleActiveOutlineColor: focus,
       },
     },
   };

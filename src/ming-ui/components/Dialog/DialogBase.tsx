@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
+import { StandaloneCssVarsContext } from 'src/common/theme/standaloneRootHost';
 import type { DialogBaseProps } from './types';
 import '../less/Dialog.less';
 
@@ -13,6 +14,9 @@ export interface DialogBaseState {
 }
 
 class DialogBase extends Component<DialogBaseProps, DialogBaseState> {
+  static override contextType = StandaloneCssVarsContext;
+
+  declare context: React.ContextType<typeof StandaloneCssVarsContext>;
   declare target: HTMLDivElement | null;
   declare dialogId: number;
   declare id: number | undefined;
@@ -268,10 +272,14 @@ class DialogBase extends Component<DialogBaseProps, DialogBaseState> {
   override render() {
     const { autoZIndex, dialogClasses, containerClassName, style, overlayClosable } = this.props;
     const { dislocateIndex } = this.state;
+    const snapshotVars = this.context;
     const dialogContainerStyle: React.CSSProperties = {};
 
     if (autoZIndex) {
       dialogContainerStyle.zIndex = this.getZIndex();
+    }
+    if (snapshotVars && typeof snapshotVars === 'object') {
+      Object.assign(dialogContainerStyle, snapshotVars);
     }
 
     const containerClassList = ['mui-dialog-scroll-container'];

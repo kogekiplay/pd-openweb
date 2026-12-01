@@ -1,6 +1,10 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import _ from 'lodash';
+import { StyleSheetManager } from 'styled-components';
+import shouldForwardProp from 'src/common/shouldForwardProp';
+import { currentThemeSeed } from 'src/common/theme/applyThemeVars';
+import { hasStandaloneRootWrapper, wrapStandaloneRootTree } from 'src/common/theme/standaloneRootHost';
 import RecordInfo from './RecordInfoWrapper';
 
 export default class Record extends React.Component<any, any> {
@@ -36,5 +40,16 @@ export function openRecordInfo(props) {
     }
   }
 
-  root.render(<RecordInfo visible {...props} hideRecordInfo={destory} />);
+  if (!hasStandaloneRootWrapper()) {
+    root.render(<RecordInfo visible {...props} hideRecordInfo={destory} />);
+    return;
+  }
+
+  const snapshotSeed = props.appColor || currentThemeSeed();
+  const content = (
+    <StyleSheetManager shouldForwardProp={shouldForwardProp}>
+      <RecordInfo visible {...props} hideRecordInfo={destory} />
+    </StyleSheetManager>
+  );
+  root.render(wrapStandaloneRootTree(content, snapshotSeed));
 }

@@ -1,8 +1,10 @@
 import { readability, TinyColor } from '@ctrl/tinycolor';
 import type { ThemeMode } from 'src/common/theme';
 import { buildThemeVars, mixWithTransparent, PLATFORM_PRIMARY } from 'src/common/theme/palette';
+import { DEFAULT_DESKTOP_PREFS, resolveEffectiveDesktopSkin } from './preferences';
+import type { DesktopAppearancePrefs, DesktopSkinId, DesktopSkinPreference } from './preferences';
 
-export type DesktopSkinId = 'pure-minimal' | 'deep-space';
+export type { DesktopSkinId } from './preferences';
 export type DesktopSkinVars = Record<string, string>;
 
 function solid(r: number, g: number, b: number) {
@@ -78,6 +80,82 @@ const DEEP_SPACE: typeof PURE_MINIMAL = {
   '--pd-scrollbar-thumb-hover': overlay(255, 255, 255, 0.31),
 };
 
+const WARM_PAPER: typeof PURE_MINIMAL = {
+  ...PURE_MINIMAL,
+  '--pd-shell-bg': solid(245, 242, 236),
+  '--pd-surface-bg': solid(252, 251, 248),
+  '--pd-subtle-bg': overlay(45, 35, 24, 0.045),
+  '--pd-hover-bg': overlay(45, 35, 24, 0.075),
+  '--pd-elevated-bg': solid(255, 254, 251),
+  '--pd-border-hairline': overlay(71, 48, 29, 0.09),
+  '--pd-border-subtle': overlay(71, 48, 29, 0.14),
+  '--pd-border-strong': overlay(71, 48, 29, 0.22),
+  '--pd-text-primary': solid(47, 36, 27),
+  '--pd-text-secondary': solid(89, 71, 56),
+  '--pd-text-tertiary': solid(108, 88, 70),
+  '--pd-shadow-card': [
+    `0 1px 2px ${overlay(71, 48, 29, 0.06)}`,
+    `0 4px 10px ${overlay(71, 48, 29, 0.04)}`,
+    `0 0 0 1px ${overlay(71, 48, 29, 0.09)}`,
+  ].join(', '),
+  '--pd-shadow-card-hover': [
+    `0 2px 5px ${overlay(71, 48, 29, 0.07)}`,
+    `0 8px 20px ${overlay(71, 48, 29, 0.08)}`,
+    `0 0 0 1px ${overlay(71, 48, 29, 0.14)}`,
+  ].join(', '),
+  '--pd-shadow-float': [
+    `0 4px 10px ${overlay(71, 48, 29, 0.1)}`,
+    `0 16px 36px ${overlay(71, 48, 29, 0.13)}`,
+    `0 0 0 1px ${overlay(71, 48, 29, 0.14)}`,
+  ].join(', '),
+  '--pd-scrollbar-thumb': overlay(71, 48, 29, 0.22),
+  '--pd-scrollbar-thumb-hover': overlay(71, 48, 29, 0.34),
+};
+
+const FROST = {
+  light: {
+    ...PURE_MINIMAL,
+    '--pd-shell-bg': solid(237, 243, 249),
+    '--pd-surface-bg': solid(249, 252, 255),
+    '--pd-elevated-bg': solid(252, 253, 255),
+    '--pd-text-tertiary': solid(90, 101, 116),
+  },
+  dark: {
+    ...DEEP_SPACE,
+    '--pd-shell-bg': solid(13, 17, 23),
+    '--pd-surface-bg': solid(22, 29, 39),
+    '--pd-subtle-bg': solid(27, 34, 45),
+    '--pd-hover-bg': solid(32, 41, 55),
+    '--pd-elevated-bg': solid(32, 40, 52),
+    '--pd-text-tertiary': solid(146, 159, 177),
+  },
+};
+
+const RADIUS = { sharp: [2, 4, 6, 8], default: [4, 6, 8, 12], rounded: [6, 8, 12, 16] } as const;
+const DENSITY = {
+  compact: [22, 28, 36, 12, 28, 8, 32],
+  default: [24, 32, 40, 16, 34, 12, 40],
+  comfortable: [28, 36, 44, 20, 40, 16, 48],
+} as const;
+
+function appearanceVars({ radius, density }: DesktopAppearancePrefs) {
+  const [xs, sm, md, lg] = RADIUS[radius];
+  const [controlSm, control, controlLg, padding, navigation, gap, row] = DENSITY[density];
+  return {
+    '--pd-radius-xs': `${xs}px`,
+    '--pd-radius-sm': `${sm}px`,
+    '--pd-radius-md': `${md}px`,
+    '--pd-radius-lg': `${lg}px`,
+    '--pd-control-height-sm': `${controlSm}px`,
+    '--pd-control-height': `${control}px`,
+    '--pd-control-height-lg': `${controlLg}px`,
+    '--pd-card-padding': `${padding}px`,
+    '--pd-nav-item-height': `${navigation}px`,
+    '--pd-form-gap': `${gap}px`,
+    '--pd-admin-row-height': `${row}px`,
+  };
+}
+
 const WHITE = solid(255, 255, 255);
 const BLACK = solid(0, 0, 0);
 const DARK_INK = PURE_MINIMAL['--pd-text-primary'];
@@ -95,6 +173,12 @@ const ACCENT_VAR_KEYS = [
   '--pd-glow-ambient',
 ] as const;
 
+const EXTRA_SURFACE_KEYS = [
+  '--pd-frost-surface',
+  '--pd-frost-elevated',
+  '--pd-frost-border',
+  '--pd-input-border',
+] as const;
 const LEGACY_SURFACE_KEYS = {
   '--color-background-primary': '--pd-surface-bg',
   '--color-background-secondary': '--pd-shell-bg',
@@ -105,19 +189,35 @@ const LEGACY_SURFACE_KEYS = {
   '--color-text-primary': '--pd-text-primary',
   '--color-text-secondary': '--pd-text-secondary',
   '--color-text-tertiary': '--pd-text-tertiary',
+  '--color-background-input': '--pd-subtle-bg',
+  '--color-background-tertiary': '--pd-subtle-bg',
+  '--color-border-tertiary': '--pd-border-hairline',
+  '--color-text-title': '--pd-text-primary',
 } as const satisfies Record<string, keyof typeof PURE_MINIMAL>;
 
 type DesktopSkinVarKey =
-  keyof typeof PURE_MINIMAL | (typeof ACCENT_VAR_KEYS)[number] | keyof typeof LEGACY_SURFACE_KEYS;
+  | keyof typeof PURE_MINIMAL
+  | (typeof ACCENT_VAR_KEYS)[number]
+  | (typeof EXTRA_SURFACE_KEYS)[number]
+  | keyof ReturnType<typeof appearanceVars>
+  | keyof typeof LEGACY_SURFACE_KEYS;
 
 export const DESKTOP_SKIN_VAR_KEYS: readonly string[] = Object.freeze([
   ...Object.keys(PURE_MINIMAL),
+  ...EXTRA_SURFACE_KEYS,
+  ...Object.keys(appearanceVars(DEFAULT_DESKTOP_PREFS)),
   ...ACCENT_VAR_KEYS,
   ...Object.keys(LEGACY_SURFACE_KEYS),
 ]);
 
-export function resolveDesktopSkinId(mode: ThemeMode): DesktopSkinId {
-  return mode === 'dark' ? 'deep-space' : 'pure-minimal';
+export function resolveDesktopSkinId(mode: ThemeMode, skinPref?: DesktopSkinPreference): DesktopSkinId {
+  return resolveEffectiveDesktopSkin(mode, skinPref);
+}
+
+function skinSurfaces(mode: ThemeMode, skin: DesktopSkinId) {
+  if (skin === 'translucent-frost') return FROST[mode];
+  if (skin === 'warm-paper') return WARM_PAPER;
+  return mode === 'dark' ? DEEP_SPACE : PURE_MINIMAL;
 }
 
 function accessibleAccent(color: TinyColor, endpoint: string, backgrounds: TinyColor[], minimum: number): string {
@@ -143,8 +243,10 @@ function accessibleSolidAccent(color: TinyColor): { background: string; foregrou
 export function buildDesktopSkinVars(
   mode: ThemeMode,
   appSeed?: string | null,
+  prefs: DesktopAppearancePrefs = DEFAULT_DESKTOP_PREFS,
 ): DesktopSkinVars & Record<DesktopSkinVarKey, string> {
-  const vars = mode === 'dark' ? DEEP_SPACE : PURE_MINIMAL;
+  const skin = resolveEffectiveDesktopSkin(mode, prefs.skin);
+  const vars = skinSurfaces(mode, skin);
   const palette = buildThemeVars(appSeed ?? PLATFORM_PRIMARY, mode);
   const primary = new TinyColor(palette['--color-primary']);
   const { r, g, b, a } = primary.toRgb();
@@ -152,20 +254,41 @@ export function buildDesktopSkinVars(
   const softHover = new TinyColor(palette['--color-primary-transparent']);
   const shell = new TinyColor(vars['--pd-shell-bg']);
   const surface = new TinyColor(vars['--pd-surface-bg']);
+  const elevated = new TinyColor(vars['--pd-elevated-bg']);
   const subtle = new TinyColor(vars['--pd-subtle-bg']);
   const hover = new TinyColor(vars['--pd-hover-bg']);
+  const frost = skin === 'translucent-frost';
+  const frostSurface = frost ? mixWithTransparent(surface, 0.92) : surface.toHexString();
+  const frostElevated = frost ? mixWithTransparent(elevated, 0.96) : elevated.toHexString();
+  const input = subtle.onBackground(surface);
   const surfaces = [
     shell,
     surface,
-    new TinyColor(vars['--pd-elevated-bg']),
+    elevated,
     subtle.onBackground(shell),
-    subtle.onBackground(surface),
+    input,
     hover.onBackground(shell),
     hover.onBackground(surface),
   ];
+  if (frost) {
+    for (const glass of [new TinyColor(frostSurface), new TinyColor(frostElevated)]) {
+      surfaces.push(glass.onBackground(shell), glass.onBackground(WHITE), glass.onBackground(BLACK));
+    }
+  }
   const accentBackgrounds = surfaces.flatMap(layer => [layer, soft.onBackground(layer), softHover.onBackground(layer)]);
   const endpoint = mode === 'dark' ? WHITE : BLACK;
   const solidAccent = accessibleSolidAccent(new TinyColor(palette['--color-primary-solid']));
+  const extraSurfaces = {
+    '--pd-frost-surface': frostSurface,
+    '--pd-frost-elevated': frostElevated,
+    '--pd-frost-border': frost ? vars['--pd-border-strong'] : vars['--pd-border-subtle'],
+    '--pd-input-border': accessibleAccent(
+      new TinyColor(vars['--pd-border-strong']).onBackground(input),
+      endpoint,
+      surfaces,
+      FOCUS_CONTRAST,
+    ),
+  } satisfies Record<(typeof EXTRA_SURFACE_KEYS)[number], string>;
   const accents = {
     '--pd-accent': a === 1 ? primary.toHexString() : overlay(r, g, b, a),
     '--pd-accent-text': accessibleAccent(
@@ -185,5 +308,6 @@ export function buildDesktopSkinVars(
   const legacy = Object.fromEntries(
     Object.entries(LEGACY_SURFACE_KEYS).map(([alias, key]) => [alias, vars[key]]),
   ) as Record<keyof typeof LEGACY_SURFACE_KEYS, string>;
-  return { ...vars, ...accents, ...legacy } satisfies DesktopSkinVars;
+  legacy['--color-background-input'] = input.toHexString();
+  return { ...vars, ...extraSurfaces, ...appearanceVars(prefs), ...accents, ...legacy } satisfies DesktopSkinVars;
 }

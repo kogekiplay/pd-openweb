@@ -22,6 +22,16 @@ export {
 export type { ElementLike } from './applyThemeVars';
 export { installStaticHolderTheme } from './staticHolderTheme';
 export {
+  hasStandaloneRootWrapper,
+  notifyThemeAccountContextChanged,
+  registerStandaloneRootAdapter,
+  resolveStandaloneAntdTheme,
+  StandaloneCssVarsContext,
+  subscribeThemeAccountContext,
+  wrapStandaloneRootTree,
+} from './standaloneRootHost';
+export type { StandaloneRootAdapter } from './standaloneRootHost';
+export {
   default as AppThemeScope,
   getAppIdFromLocation,
   getCachedAppColor,

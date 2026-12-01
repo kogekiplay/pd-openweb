@@ -1,4 +1,4 @@
-/* 桌面现代化基础 Token：字体栈、动效物理曲线、等宽数字、Lucide 图标对齐与细滚动条 */
+/* 桌面现代化基础 Token：字体栈、动效物理曲线、等宽数字、Lucide 图标对齐、细滚动条与 4 维属性支持 */
 
 html[data-pd-desktop='1'] {
   --pd-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'HarmonyOS Sans SC',
@@ -35,8 +35,15 @@ html[data-pd-desktop='1'] {
   .ant-pagination,
   .ant-statistic-content,
   .ant-badge-count,
+  .ant-progress-text,
   .sideNavWrapper .count,
-  .appPkgHeaderWrap .count {
+  .appPkgHeaderWrap .count,
+  .basicInfo .infoCard,
+  .infoWrap .content,
+  .analysis .content,
+  .quotaManagement,
+  .worksheetSheet .summaryRow,
+  .workSheetRecordInfo .customFieldsContainer {
     font-variant-numeric: tabular-nums lining-nums;
   }
 
@@ -78,6 +85,47 @@ html[data-pd-desktop='1'] {
   }
 }
 
+html[data-pd-desktop='1'][data-pd-motion='reduced'] {
+  --pd-duration-instant: 0ms;
+  --pd-duration-fast: 0ms;
+  --pd-duration-normal: 0ms;
+  --pd-duration-slow: 0ms;
+  scroll-behavior: auto;
+
+  .mui-dialog-container > .mui-dialog-mask,
+  .mui-dialog-container > .mui-dialog-scroll-container > .mui-dialog-dialog,
+  .pd-shimmer {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html[data-pd-desktop='1'][data-pd-skin-switching='1'] {
+  .appCenterHeader,
+  .appPkgHeaderWrap,
+  .sideNavWrapper,
+  .sideNavWrapper .moduleEntry,
+  .sideNavWrapper .resourceEntry,
+  .workSheetLeft,
+  .workSheetLeft .workSheetItem,
+  #menuList .menuContainer,
+  #menuList .item a,
+  .dashboardWrapper .sortItem,
+  .basicInfo .infoCard,
+  .ming.Button,
+  .mui-dialog-dialog,
+  .ant-popover-inner,
+  .ant-dropdown-menu,
+  .ant-modal-container,
+  .ant-drawer-content,
+  .ant-select-dropdown,
+  .pd-appearance-drawer,
+  .pd-skin-card,
+  .pd-segment-btn {
+    transition: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html[data-pd-desktop='1'] {
     --pd-duration-instant: 0ms;
@@ -87,7 +135,8 @@ html[data-pd-desktop='1'] {
     scroll-behavior: auto;
 
     .mui-dialog-container > .mui-dialog-mask,
-    .mui-dialog-container > .mui-dialog-scroll-container > .mui-dialog-dialog {
+    .mui-dialog-container > .mui-dialog-scroll-container > .mui-dialog-dialog,
+    .pd-shimmer {
       animation: none !important;
       transition: none !important;
     }
