@@ -1,7 +1,9 @@
 import { Component } from 'react';
 import { Dropdown, Menu } from 'antd';
 import cx from 'classnames';
-import { bool, func, number } from 'prop-types';
+import { motion } from 'motion/react';
+import type { MotionValue } from 'motion/react';
+import { bool, func, number, object } from 'prop-types';
 import { Icon, MdLink } from 'ming-ui';
 import ClickAway from 'ming-ui/components/ClickAway';
 import { navigateTo } from 'src/router/navigateTo';
@@ -12,6 +14,7 @@ const UnwrappedIndexSide = class IndexSide extends Component<any, any> {
   static override propTypes = {
     onClose: func,
     posX: number,
+    motionX: object,
     visible: bool,
   };
   static defaultProps = {
@@ -33,14 +36,9 @@ const UnwrappedIndexSide = class IndexSide extends Component<any, any> {
   };
 
   override render() {
-    const { posX } = this.props;
-    return (
-      <div
-        className={cx('indexSideWrap')}
-        style={{
-          transform: `translate3d(${posX}px,0,0)`,
-        }}
-      >
+    const { posX, motionX } = this.props as { posX: number; motionX?: MotionValue<number> };
+    const body = (
+      <>
         <div className="indexSideHeaderWrap">
           <MdLink className="homepageWrap" to={'/dashboard'}>
             <div className="homepage">
@@ -67,6 +65,25 @@ const UnwrappedIndexSide = class IndexSide extends Component<any, any> {
           </Dropdown>
         </div>
         <Content {...this.props} />
+      </>
+    );
+
+    if (motionX) {
+      return (
+        <motion.div className={cx('indexSideWrap')} style={{ x: motionX }}>
+          {body}
+        </motion.div>
+      );
+    }
+
+    return (
+      <div
+        className={cx('indexSideWrap')}
+        style={{
+          transform: `translate3d(${posX}px,0,0)`,
+        }}
+      >
+        {body}
       </div>
     );
   }

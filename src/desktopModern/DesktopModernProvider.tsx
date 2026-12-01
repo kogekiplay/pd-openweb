@@ -14,6 +14,7 @@ import {
   StandaloneCssVarsContext,
   subscribeThemeAccountContext,
 } from 'src/common/theme/standaloneRootHost';
+import { TableDimensionAdapterContext } from 'src/common/theme/tableDensityContext';
 import { IconRendererContext } from 'src/ming-ui/components/IconRendererContext';
 import { buildDesktopAntdTheme } from './antdBridge';
 import {
@@ -26,6 +27,7 @@ import { readDesktopPrefs, subscribeDesktopPrefs } from './preferences';
 import type { DesktopAppearancePrefs } from './preferences';
 import { resolveCurrentPrefsScope } from './skinRuntime';
 import { buildDesktopSkinVars } from './skins';
+import { createDesktopTableDimensionAdapter } from './tableDensity';
 
 const DESKTOP_MODERN_ATTR = 'data-pd-desktop';
 
@@ -132,25 +134,28 @@ function StandaloneDesktopRootWrapper({ children, snapshotSeed }: StandaloneRoot
     [env.active, env.mode, lockedSeed, prefs],
   );
   const snapshotStyle = snapshotCssVars as CSSProperties;
+  const tableDimensionAdapter = env.active ? createDesktopTableDimensionAdapter(prefs.density) : null;
 
   return (
     <MotionConfig reducedMotion={env.active && prefs.motion === 'reduced' ? 'always' : 'user'}>
       <IconRendererContext.Provider value={env.active ? renderDesktopLucideIcon : null}>
         <AntdThemeResolverContext.Provider value={resolveAntdTheme}>
           <StandaloneCssVarsContext.Provider value={snapshotCssVars}>
-            <AntdConfigProvider theme={resolvedTheme}>
-              <ConfigProvider
-                modal={{ styles: { wrapper: snapshotStyle, container: snapshotStyle } }}
-                drawer={{ styles: { wrapper: snapshotStyle, section: snapshotStyle } }}
-                popover={{ styles: { root: snapshotStyle } }}
-                dropdown={{ styles: { root: snapshotStyle } }}
-                select={{ styles: { popup: { root: snapshotStyle } } }}
-              >
-                <div style={{ display: 'contents', ...snapshotStyle }} data-pd-snapshot-root="1">
-                  {children}
-                </div>
-              </ConfigProvider>
-            </AntdConfigProvider>
+            <TableDimensionAdapterContext.Provider value={tableDimensionAdapter}>
+              <AntdConfigProvider theme={resolvedTheme}>
+                <ConfigProvider
+                  modal={{ styles: { wrapper: snapshotStyle, container: snapshotStyle } }}
+                  drawer={{ styles: { wrapper: snapshotStyle, section: snapshotStyle } }}
+                  popover={{ styles: { root: snapshotStyle } }}
+                  dropdown={{ styles: { root: snapshotStyle } }}
+                  select={{ styles: { popup: { root: snapshotStyle } } }}
+                >
+                  <div style={{ display: 'contents', ...snapshotStyle }} data-pd-snapshot-root="1">
+                    {children}
+                  </div>
+                </ConfigProvider>
+              </AntdConfigProvider>
+            </TableDimensionAdapterContext.Provider>
           </StandaloneCssVarsContext.Provider>
         </AntdThemeResolverContext.Provider>
       </IconRendererContext.Provider>
@@ -255,22 +260,25 @@ export default function DesktopModernProvider({ children }: PropsWithChildren) {
   );
 
   const resolvedAntdTheme = useMemo(() => resolveAntdTheme(), [resolveAntdTheme]);
+  const tableDimensionAdapter = state.active ? createDesktopTableDimensionAdapter(prefs.density) : null;
 
   return (
     <MotionConfig reducedMotion={state.active && prefs.motion === 'reduced' ? 'always' : 'user'}>
       <IconRendererContext.Provider value={state.active ? renderDesktopLucideIcon : null}>
         <AntdThemeResolverContext.Provider value={resolveAntdTheme}>
           <UserDrawerThemeExtraContext.Provider value={renderAppearanceTrigger}>
-            <AntdConfigProvider theme={resolvedAntdTheme}>
-              {children}
-              <AppearancePanelDrawer
-                open={state.active && panelOpen}
-                onClose={handleClosePanel}
-                mode={state.mode}
-                seed={state.seed || PLATFORM_PRIMARY}
-                prefs={prefs}
-              />
-            </AntdConfigProvider>
+            <TableDimensionAdapterContext.Provider value={tableDimensionAdapter}>
+              <AntdConfigProvider theme={resolvedAntdTheme}>
+                {children}
+                <AppearancePanelDrawer
+                  open={state.active && panelOpen}
+                  onClose={handleClosePanel}
+                  mode={state.mode}
+                  seed={state.seed || PLATFORM_PRIMARY}
+                  prefs={prefs}
+                />
+              </AntdConfigProvider>
+            </TableDimensionAdapterContext.Provider>
           </UserDrawerThemeExtraContext.Provider>
         </AntdThemeResolverContext.Provider>
       </IconRendererContext.Provider>

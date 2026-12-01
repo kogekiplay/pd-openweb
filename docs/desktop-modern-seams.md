@@ -1,0 +1,138 @@
+# 桌面现代化接缝登记与演练
+
+登记基线为上游 `d3866c315`。下表覆盖到当前工作树的全部变更路径，范围为 `src/desktopModern/`、`tools/` 与 `docs/` 之外。表里也登记了 Chrome 103 兼容改动和相应测试，因为它们会与同批上游补丁相遇。每个路径单独登记，禁止通配。
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `CI/generate.spec.ts` | 检查 classic / desktop HTML 和首屏样式加载顺序 | 独立模板及 manifest fixture | 同步入口命名、脚本注入及 CSS 顺序断言 |
+| `CI/generate.ts` | 交付独立入口及 Chrome 103 安全的核心 CSS | 按模板与 manifest 分流 | 保留经典／移动资源入口、共有资源顺序及内联 JSON 转义 |
+| `CI/serve.spec.ts` | 验证开发服务器与 Nginx 宿主分流一致 | 调用真实请求处理器 | 同步 UA、查询参数和重定向链用例 |
+| `CI/serve.ts` | 显式现代入口分流和受保护宿主回退 | 独立路由匹配，其他请求走原 rewrite | 与两份 Nginx 配置同步 UA、路由和查询参数语义 |
+| `CI/webpack.config.ts` | 注册入口并将公共 Less 送入兼容编译 | 入口分区与核心样式单独打包 | 保留 normalize、全局 Less、basic.css 顺序和移动分包 |
+| `docker/nginx.conf` | 阻止移动或嵌入宿主进入专用入口 | 仅改写显式入口，移动和经典各自落点 | 与 CI/serve.ts 对齐 UA、Portal 及参数判断 |
+| `docker/rewrite.setting` | 将专用路径指向独立 HTML | 精确匹配专用 URL | 保留经典、移动及 Portal rewrite 顺序 |
+| `package.json` | 登记兼容、几何、对比度和回退演练入口 | npm scripts 仅调用对应工具 | 保留上游脚本及依赖配置 |
+| `src/common/mdcss/basic.css` | 分离公共样式加载并降级旧 WebView CSS | 使用独立选择器和公共变量 | 保持移动核心样式顺序，禁止 CSS 传递导入 Less |
+| `src/common/mdcss/cssImportGraph.spec.ts` | 锁定公共 CSS 导入闭包和入口顺序 | 独立源码测试 | 同步构建入口，保留 CSS 闭包禁止 Less 的断言 |
+| `src/common/mdcss/themes/antd-color.less` | Antd 公共反馈色与阴影的透明阶降级 | 沿用公共 sRGB token | 保留共享控件状态和原透明度 |
+| `src/common/theme/antdThemeResolver.ts` | 应用级 Antd 主题解析槽 | Context 默认返回平台 resolver | 保留经典主题及应用种子回退 |
+| `src/common/theme/appearancePanelSlot.ts` | 用户面板外观入口插槽 | Context 默认无内容 | 保留原菜单行为，保持插槽通用 |
+| `src/common/theme/index.ts` | 导出公共主题、独立 Root 与表格尺寸契约 | 仅导出公共模块 | 保持导出与可选扩展向后兼容 |
+| `src/common/theme/palette.spec.ts` | 验证明暗主题透明阶、通道和功能色 | 纯函数用例 | 随 token 增减更新覆盖和前后对比 |
+| `src/common/theme/palette.ts` | 生成 Chrome 103 安全的透明阶与应用种子色 | 统一 TinyColor 衍生及经典变量名 | 保留变量命名、明暗和透明度语义 |
+| `src/common/theme/standaloneRootHost.spec.ts` | 验证 Root 适配注册、失活及快照时序 | 隔离沙箱与真实主题断言 | 保留同一实例锁色和经典回退用例 |
+| `src/common/theme/standaloneRootHost.ts` | 注册独立 Root 适配及账号上下文订阅 | 默认经典 resolver，宿主可选注册 | 保留引用相等注销、失活回退和 CSS Context |
+| `src/common/theme/staticHolderTheme.tsx` | 静态 Modal 与单条反馈锁主题快照 | 按活动宿主包装，经典透传 | 保留反馈操作、图标、布尔值及原 Antd 方法签名 |
+| `src/common/theme/tableDensityContext.ts` | 暴露行高与表头高度 resolver | Context 默认为 null，纯公共契约 | 保留基础尺寸参数和可选表头 resolver |
+| `src/components/Form/DesktopForm/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/components/Form/MobileForm/components/MobileCardCellControls/SummaryCom.tsx` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
+| `src/components/Form/components/Files/ImageCard/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/components/Form/components/Files/LargeImageCard/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/components/Form/components/Files/SmallCard/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/components/Mingo/ChatBot/components/MessageList.tsx` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
+| `src/components/UploadFiles/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/components/kc/folderSelectDialog/folderSelectStyle.css` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/components/recordCard/RecordCard.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/components/shareAttachment/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/components/worksheetConfigHeader/index.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/html-templates/desktop-modern.html` | 专用入口及首屏皮肤和开关 | 仅由专用路径交付，受保护宿主和开关清除标记 | 同步入口构建、首屏偏好校验及经典画布回退 |
+| `src/html-templates/index.html` | 经典首屏暗色画布 | 保留原 webpack 主站入口 | 保留主题预注入，维持独立入口边界 |
+| `src/ming-ui/components/Button.spec.ts` | 验证通用按钮键盘事件契约 | 独立渲染与事件测试 | 保留默认透传及显式监听语义 |
+| `src/ming-ui/components/Button.tsx` | 为通用按钮保持可选键盘处理 | 调用方显式传入回调 | 保留未传回调时的经典事件传播 |
+| `src/ming-ui/components/Dialog/DialogBase.tsx` | 将独立 Root 的变量带入 Dialog portal | Context 为 null 时沿用原 style | 保留顶层节点、prop 转发及 portal 行为 |
+| `src/ming-ui/components/Dialog/dialogBoundary.spec.ts` | 验证 Dialog 及 portal 边界 | 沙箱仅注入公共 Context stub | 保留根节点与 children 契约 |
+| `src/ming-ui/components/EditingBar.tsx` | 编辑栏以位移驱动显示状态 | 沿用组件既有显示状态 | 保留隐藏、退出与焦点处理 |
+| `src/ming-ui/components/FixedTable/behavior.spec.ts` | 验证九宫格、重测与万行滚动锚点 | 独立挂载和更新 fixture | 保留一次重测及所有冻结区同步断言 |
+| `src/ming-ui/components/FixedTable/index.tsx` | 尺寸变化时恢复滚动锚点并统一重测 | 仅在行高或表头改变时重算锚点 | 保留原滚动条真源、冻结区和命令式句柄 |
+| `src/ming-ui/components/FixedTable/scrollAnchor.spec.ts` | 覆盖万行等高、分组、底栏和往返切换 | 单测以调用次数约束复杂度 | 保留首尾、混合尺寸与视口钳位断言 |
+| `src/ming-ui/components/FixedTable/scrollAnchor.ts` | 等高除法与变高前缀和重建滚动坐标 | 纯数值运算，无 DOM | 保留比例偏移和最大滚动距离钳位 |
+| `src/ming-ui/components/FunctionWrap.tsx` | 函数式弹窗挂载时捕获应用主题 | 活动宿主包装，经典沿用原主题入口 | 保留销毁微任务及 popstate 顺序 |
+| `src/ming-ui/components/Icon.tsx` | 通用图标可选渲染器 | Context 缺省走 iconfont | 保留经典图标渲染、事件和属性契约 |
+| `src/ming-ui/components/IconRendererContext.ts` | 提供通用图标渲染接口 | 空 Context，调用者注入实现 | 保持通用类型与 iconfont 回退 |
+| `src/ming-ui/components/PullToRefreshWrapper/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/ming-ui/components/less/ColorPicker.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/ming-ui/components/less/DatePicker.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/ming-ui/components/less/MDMap.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/ming-ui/components/less/TimePicker.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/ming-ui/functions/dialogSelectApp/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/ming-ui/functions/dialogSelectIcon/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/ming-ui/functions/quickSelectDept/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/ming-ui/functions/quickSelectRole/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/FormSet/components/columnRules/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/Mobile/App/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/Mobile/CustomPage/ChartContent.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/Mobile/Members/List/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/Mobile/MyHome/index.tsx` | 移动个人页读写主题模式 | 共享存储访问器及会话回退 | 保留已有主题交互及存储键 |
+| `src/pages/Mobile/RecordList/GroupFilter/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/Mobile/RecordList/View/CalendarView/components/SchedulePopup/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/Mobile/RecordList/View/CalendarView/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/Mobile/RelationRow/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/Mobile/components/RecordInfo/RecordAction/AiActionButtons/index.less` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
+| `src/pages/Mobile/components/RecordInfo/RecordInfo.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/Mobile/index.less` | 文字透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/PageHeader/AppPkgHeader/AppDetail/index.less` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
+| `src/pages/PageHeader/AppPkgHeader/index.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/PageHeader/NativeHeader/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/PageHeader/components/CommonUserHandle/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/PageHeader/components/IndexSide/Animated.spec.ts` | 验证侧栏动画生命周期 | 独立组件沙箱 | 同步动画时序、关闭及卸载测试 |
+| `src/pages/PageHeader/components/IndexSide/Animated.tsx` | 统一侧栏动画并协调面板位移 | 由通用侧栏组件处理动画状态 | 保留侧栏状态、减弱动效及退出后的清理 |
+| `src/pages/PageHeader/components/IndexSide/index.tsx` | 接收侧栏动画位移并应用到面板 | 通过可选通用组件属性传递 | 保留默认侧栏行为及所有调用方契约 |
+| `src/pages/PageHeader/components/PortalUserSet/PortalUserInfoDrawer.tsx` | Portal 主题模式安全读写 | 共享存储助手，不引入外观入口 | 保留 Portal 默认主题和应用顺序 |
+| `src/pages/PublicWorksheet/index.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/chat/containers/UserDrawer/ThemeMode.tsx` | 用户抽屉主题模式安全读写 | 使用公共主题存储访问器 | 保持原明／暗／系统切换语义 |
+| `src/pages/chat/containers/UserDrawer/index.tsx` | 用户抽屉接收可选外观面板入口 | 仅消费公共可空 Context | 保留未注册时经典菜单及关闭时序 |
+| `src/pages/chat/lib/addressBook/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/kc/common/AttachmentsPreview/attachmentsPreview.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/kc/common/AttachmentsPreview/codeViewer/codeViewer.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/kc/common/AttachmentsPreview/previewHeader/CommonHeader/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/task/containers/taskDetail/taskBasic/taskBasic.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/style.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/Member/index.less` | 功能色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/Tag/index.less` | 功能色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/workflow/WorkflowSettings/Detail/index.less` | 墨色／纸色透明阶、功能色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/index.less` | 墨色／纸色透明阶、应用色透明阶、功能色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/workflow/WorkflowSettings/Header/index.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/workflow/WorkflowSettings/History/index.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/workflow/components/ExecDialog/index.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/workflow/components/SheetWorkflow/index.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/common/CreateCustomBtn/CreateCustomBtn.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/common/ViewConfig/components/SelectStartOrEndControl/SelectStartOrEnd.less` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
+| `src/pages/worksheet/common/WorkSheetLeft/WorkSheetLeft.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ImportConfig/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/common/recordInfo/RecordInfo.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/common/recordInfo/index.tsx` | 独立记录详情 Root 捕获主题 | 仅活动宿主启用包装，经典直接渲染 | 保留关闭回调、卸载顺序和原 prop 转发 |
+| `src/pages/worksheet/components/CellControls/CellControls.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/components/CellControls/comps/RelateRecordTags.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/components/ChildTable/MobileTable.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/components/DialogImportExcelCreate/SetImportExcelCreateWorksheetOrApp/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/components/RelateRecordCards/RelateRecordCards.tsx` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
+| `src/pages/worksheet/components/RelateRecordDropdown/style.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/components/ViewItems/ViewItems.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/components/WorksheetRecordLog/WorksheetRecordLogValue.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/components/WorksheetTable/components/Cell.tsx` | 同步行高枚举和单行垂直对齐 | 显式枚举优先，回退经典尺寸映射 | 保持多行顶对齐并使用真实表头高度 |
+| `src/pages/worksheet/components/WorksheetTable/dimension.spec.ts` | 验证分组标题、加载更多和普通行的尺寸 | 执行实际尺寸计算声明 | 保留单行和多行分组的高度契约 |
+| `src/pages/worksheet/components/WorksheetTable/index.tsx` | 表头、常规行、总高与焦点共享尺寸来源 | 可空尺寸 Context，保留自定义行高 | 保留分组、子表底栏和多行高度，避免重复重测 |
+| `src/pages/worksheet/components/WorksheetTable/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/views/CalendarView/index.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/views/DetailView/index.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/views/GunterView/Chart/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/views/GunterView/components/GunterScroll/index.spec.ts` | 验证甘特滚动组件的公共样式依赖 | 独立沙箱样式 mock | 与覆盖式滚动条样式导入同步 |
+| `src/pages/worksheet/views/GunterView/components/GunterScroll/index.ts` | 直接加载覆盖式滚动条 CSS | 样式经既有构建链 | 保持滚动节点及样式加载顺序 |
+| `src/pages/worksheet/views/GunterView/components/SelectionIndicator/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/views/ResourceView/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/router/Application/index.tsx` | 应用内层 Antd 主题使用可选 resolver | 共享 Context 缺省保留经典应用色 | 保留平台与应用两级 provider 的嵌套顺序 |
+| `src/router/globalEvents.ts` | 路由启动时安全读取和存储主题模式 | 公共存储助手降级 | 保持全局主题事件和初始化顺序 |
+| `src/router/index.tsx` | 经典入口调用公共挂载函数 | 无参数调用，独立入口各自接入 | 保留原入口路径和经典树 |
+| `src/router/mountApp.tsx` | 复用主站启动链和可选树包装 | 仅消费传入的插槽与包装函数 | 保留路由、初始化顺序和经典默认路径 |
+| `src/utils/platform/theme/theme.ts` | 复用公共主题通道与存储接口 | 平台通用函数及 sRGB 转换 | 保留现有主题事件和状态写入行为 |
+| `src/utils/platform/theme/themeStorage.ts` | 封装主题存储和受限环境会话降级 | 安全读写既有主题键 | 保留本地存储异常与跨页面行为 |
+
+## 两级回退
+
+1. **Tier 1，关闭入口推广和外观。** 将用户落点切回经典 `/dashboard`（或部署子路径下的同一路由）。对仍访问专用入口的页面，在首屏脚本执行前由部署设置 `window.__PD_DESKTOP_MODERN_ENABLED__ = false`。URL 和本地存储的开关优先于全局默认值。遇到已显式开启的客户端，用 `?pd_modern=0` 覆盖当前请求。确认根节点无 `data-pd-*`，亮暗画布与经典一致，经典 `/dashboard` 实际交付 `index.html`，移动宿主交付 `mobile.html`。显式 `/desktop-modern` 路由仍可交付独立 HTML，因此要切换下载入口时同时切换用户落点。
+2. **Tier 2，原子切换产物。** 在发布系统选取已验证的上一版完整产物或上一稳定 Git 标签对应的镜像。以一次部署切换 HTML、manifest、`dist`、静态文件以及配套路由配置。留存旧资产供在途客户端，切换后复查经典与移动直接资源及 HTTP 状态。若需回退仓库历史，由维护者在独立分支回退相应提交，经验证后再合入。演练以虚拟移除桌面入口 HTML、命名资产与 manifest 中的哈希产物验证经典引用完整性，线上切换仍使用完整版本产物。
+
+## HAP 7.6.x 及后续补丁合并规程
+
+1. **先做合并演练。** 在实际打补丁前运行 `npm run check:modernization-drills`。根据登记表核对业务与构建接缝。工具在临时共享克隆中为四个高频业务文件制作模拟上游提交，使用真实 `git merge` 合入当前状态。克隆以只读方式引用源仓库现有对象，未提交快照与演练对象写入临时克隆。遇冲突会显示文件并清理克隆。维护者再于集成分支用真实上游补丁重跑合并，按表中契约处理重叠代码。
+2. **再验证合并结果与回退。** 对真实补丁合并后的树运行源码兼容与单向依赖门禁、表格锚点和行为单测，并执行 `npm run check:modernization-drills`。由发布流程提供构建产物后再执行一次，须看到 Tier 2 检查通过。最后抽检桌面入口、经典桌面与移动入口，验证万行表密度切换和两级回退。缺少 `build/` 时只会演练源码与 Tier 1。

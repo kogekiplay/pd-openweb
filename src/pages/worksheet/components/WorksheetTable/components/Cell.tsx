@@ -298,6 +298,7 @@ function Cell(props) {
     disableQuickEdit,
     fixedColumnCount,
     columnHeadHeight,
+    wrapControlName,
     recordColorConfig,
     cellErrors,
     rowHeightEnum,
@@ -364,7 +365,14 @@ function Cell(props) {
     `col-${columnIndex}`,
     `cell-${cellIndex}`,
     'cell',
-    `rowHeight-${findIndex(ROW_HEIGHT, h => h === rowHeight) || 0}`,
+    `rowHeight-${
+      typeof rowHeightEnum === 'number'
+        ? rowHeightEnum
+        : Math.max(
+            0,
+            findIndex(ROW_HEIGHT, h => h === rowHeight),
+          )
+    }`,
     {
       rowIsEmpty: isEmpty(row) && cellType === 'data',
       [`control-val-${control.controlId}`]: cellType !== 'head',
@@ -428,12 +436,13 @@ function Cell(props) {
     })(),
   );
 
-  if (grid.id.startsWith('bottom') || grid.id.startsWith('top')) {
+  if (grid.id.startsWith('top')) {
+    cellStyle.height = columnHeadHeight ?? 34;
+  } else if (grid.id.startsWith('bottom')) {
     cellStyle.height = 34;
   }
 
-  if (grid.id.startsWith('top') && columnHeadHeight > 34) {
-    cellStyle.height = columnHeadHeight;
+  if (grid.id.startsWith('top') && columnHeadHeight > 34 && wrapControlName !== false) {
     className += ' wrapControlName';
     if (headTitleCenter) {
       className += ' headAlignCenter';
@@ -674,7 +683,8 @@ function Cell(props) {
               highlight:
                 needHightLight ||
                 String(window[`activeRowIndex-${tableId}`]) === String(isHorizontal ? rowIndex : columnIndex),
-              verticalCenter: rowHeight === 34,
+              verticalCenter:
+                rowHeight === 34 || rowHeightEnum === 0 || (rowHeightEnum === undefined && rowHeight <= 44),
             },
           )}
           style={{

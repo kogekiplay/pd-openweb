@@ -31,6 +31,8 @@ export {
   wrapStandaloneRootTree,
 } from './standaloneRootHost';
 export type { StandaloneRootAdapter } from './standaloneRootHost';
+export { TableDimensionAdapterContext } from './tableDensityContext';
+export type { TableDimensionAdapter } from './tableDensityContext';
 export {
   default as AppThemeScope,
   getAppIdFromLocation,

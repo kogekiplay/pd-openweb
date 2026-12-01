@@ -27,10 +27,24 @@ const effects: Array<() => unknown> = [],
   trace: unknown[] = [];
 let handle: Record<string, unknown> = {},
   sizeVersion = 0;
+let persistentHooks: { refs: typeof refs; effectDeps: Array<readonly unknown[] | undefined> } | undefined;
+let refIndex = 0;
+let effectIndex = 0;
+function scheduleEffect(callback: () => unknown, deps?: readonly unknown[]) {
+  if (persistentHooks) {
+    const index = effectIndex++;
+    const previous = persistentHooks.effectDeps[index];
+    persistentHooks.effectDeps[index] = deps;
+    if (deps && previous?.length === deps.length && deps.every((value, i) => Object.is(value, previous[i]))) return;
+  }
+  effects.push(callback);
+}
 const React = {
   Fragment: 'Fragment',
   useRef(initial: unknown) {
-    const reference = { current: initial };
+    const reference = persistentHooks
+      ? (persistentHooks.refs[refIndex++] ??= { current: initial })
+      : { current: initial };
     refs.push(reference);
     return reference;
   },
@@ -48,12 +62,8 @@ const React = {
   useCallback(callback: unknown) {
     return callback;
   },
-  useEffect(callback: () => unknown) {
-    effects.push(callback);
-  },
-  useLayoutEffect(callback: () => unknown) {
-    effects.push(callback);
-  },
+  useEffect: scheduleEffect,
+  useLayoutEffect: scheduleEffect,
   useImperativeHandle(_ref: unknown, factory: () => Record<string, unknown>) {
     handle = factory();
   },
@@ -61,7 +71,14 @@ const React = {
 const jsx = (type: unknown, props: Record<string, unknown>): Tree => ({ type, props });
 class ElementFixture {
   scrollLeft = 0;
-  scrollTop = 0;
+  private top = 0;
+  scrollLimit = Infinity;
+  get scrollTop() {
+    return this.top;
+  }
+  set scrollTop(top: number) {
+    this.top = Math.max(0, Math.min(top, this.scrollLimit));
+  }
   clientHeight = 100;
   scrollHeight = 300;
   closest(_selector: string) {
@@ -149,6 +166,7 @@ function load(file: string): Record<string, unknown> {
       if (name === './ScrollBar') return { __esModule: true, default: 'ScrollBar' };
       if (name === '../Skeleton') return { __esModule: true, default: 'Skeleton' };
       if (name === './useRefCache') return load('useRefCache.ts');
+      if (name === './scrollAnchor') return require('./scrollAnchor.ts');
       if (name === '../gridCellStyle') return load('../gridCellStyle.ts');
       if (name.endsWith('.less')) return {};
       return require(name);
@@ -193,15 +211,21 @@ const props = {
   tableData: data,
   renderEmpty: (args: unknown) => jsx('Empty', { args }),
 };
-function frame(patch: Record<string, unknown> = {}) {
+function frame(patch: Record<string, unknown> = {}, gridElements?: Map<unknown, Viewport>) {
   effects.length = refs.length = timers.length = 0;
+  refIndex = effectIndex = 0;
   const tree = fixed({ ...props, ...patch, ref: { current: null } });
   const nodes = trees(tree);
   const grids = nodes.filter(node => node.type === 'Grid');
   const dom = refs[0];
   assert.ok(dom);
   dom.current = root;
-  for (const grid of grids) callable(grid.props['setRef'])({ element: new Viewport() });
+  for (const grid of grids) {
+    const id = grid.props['id'];
+    const element = gridElements?.get(id) ?? new Viewport();
+    gridElements?.set(id, element);
+    callable(grid.props['setRef'])({ element });
+  }
   for (const scroll of nodes.filter(node => node.type === 'ScrollBar'))
     callable(scroll.props['setRef'])(scroll.props['type'] === 'x' ? x : y);
   return { tree, nodes, grids, dom, handle: { ...handle }, effectCallbacks: effects.slice() };
@@ -360,6 +384,113 @@ callable(pair[1])('value', 2);
 assert.equal(current['value'], 2);
 callable(pair[1])('optional', undefined);
 assert.ok(!('optional' in current));
+
+persistentHooks = { refs: [], effectDeps: [] };
+const gridElements = new Map<unknown, Viewport>();
+const densityViewportHeight = 440;
+function measure(
+  rowHeight: number,
+  columnHeadHeight: number,
+  columnWidth: number,
+  rowCount = 10_000,
+  lateGridMax?: number,
+) {
+  const mounted = frame(
+    {
+      height: densityViewportHeight,
+      rowCount,
+      rowHeight,
+      columnHeadHeight,
+      getColumnWidth: () => columnWidth,
+    },
+    gridElements,
+  );
+  const scrollbar = mounted.nodes.find(node => node.type === 'ScrollBar' && node.props['type'] === 'y');
+  assert.ok(isRecord(scrollbar?.props['style']));
+  assert.ok(isRecord(scrollbar.props['contentStyle']));
+  assert.equal(scrollbar.props['style']['top'], columnHeadHeight);
+  assert.equal(scrollbar.props['style']['bottom'], 28);
+  assert.equal(scrollbar.props['contentStyle']['height'], rowCount * rowHeight + 10);
+  y.scrollHeight = rowCount * rowHeight + 10;
+  y.clientHeight = densityViewportHeight - columnHeadHeight - 28 - 1;
+  y.scrollLimit = y.scrollHeight - y.clientHeight;
+  y.scrollTop = y.scrollTop; // The browser clamps the viewport before layout effects when the spacer shrinks.
+  for (const [id, element] of gridElements) {
+    if (typeof id === 'string' && id.startsWith('main-')) {
+      element.scrollLimit = lateGridMax ?? y.scrollLimit;
+      element.scrollTop = element.scrollTop;
+    }
+  }
+  mounted.effectCallbacks.forEach(callback => callback());
+  return mounted;
+}
+function scrollTable(mounted: ReturnType<typeof measure>, top: number, left = 70) {
+  const vertical = mounted.nodes.find(node => node.type === 'ScrollBar' && node.props['type'] === 'y');
+  const horizontal = mounted.nodes.find(node => node.type === 'ScrollBar' && node.props['type'] === 'x');
+  assert.ok(vertical && horizontal && mounted.grids.length === 9);
+  y.scrollTop = top;
+  x.scrollLeft = left;
+  callable(vertical.props['setScrollY'])(y.scrollTop);
+  callable(horizontal.props['setScrollX'])(left);
+}
+function assertSynced(top: number, left = 70) {
+  assert.equal(y.scrollTop, top);
+  const tableCache = windowFixture['cache'];
+  assert.ok(isRecord(tableCache));
+  assert.equal(tableCache['top'], top);
+  for (const name of ['main-left', 'main-center', 'main-right']) {
+    assert.equal(gridElements.get(name)?.scrollTop, top, name);
+  }
+  assert.equal(x.scrollLeft, left);
+  for (const name of ['top-center', 'main-center', 'bottom-center']) {
+    assert.equal(gridElements.get(name)?.scrollLeft, left, name);
+  }
+}
+const initial = measure(34, 34, 150);
+const targetRow = 5000;
+scrollTable(initial, targetRow * 34 + 17);
+const initialVersion = sizeVersion;
+for (const [height, headHeight, columnWidth, offset, version] of [
+  [44, 40, 160, 22, initialVersion + 1],
+  [38, 36, 160, 19, initialVersion + 2],
+  [32, 32, 160, 16, initialVersion + 3],
+  [34, 34, 160, 17, initialVersion + 4],
+  [34, 38, 160, 17, initialVersion + 5],
+]) {
+  measure(height, headHeight, columnWidth);
+  measure(height, headHeight, columnWidth); // Commit the remeasure.
+  const top = targetRow * height + offset;
+  assert.equal(sizeVersion, version, 'A dimension change remeasures all grids once, even with a width change');
+  assert.equal(Math.floor(y.scrollTop / height), targetRow);
+  assertSynced(top);
+}
+measure(34, 38, 160, 10_001);
+assert.equal(sizeVersion, initialVersion + 5, 'Appending data leaves dimensions and measurement version alone');
+
+let mounted = measure(44, 40, 160);
+measure(44, 40, 160);
+scrollTable(mounted, y.scrollLimit);
+const bottomVersion = sizeVersion;
+measure(32, 32, 160);
+mounted = measure(32, 32, 160);
+assertSynced(319631);
+assert.equal(y.scrollLimit - y.scrollTop, 0, '44 → 32 stays at the actual DOM bottom');
+assert.equal(sizeVersion, bottomVersion + 1);
+
+scrollTable(mounted, y.scrollLimit);
+measure(44, 40, 160, 10_000, 319631);
+assert.equal(gridElements.get('main-center')?.scrollTop, 319631, 'The first grid commit still clamps at the old max');
+measure(44, 40, 160);
+assertSynced(439639);
+assert.equal(y.scrollLimit - y.scrollTop, 0, '32 → 44 stays at the actual DOM bottom after the remeasure commit');
+assert.equal(sizeVersion, bottomVersion + 2);
+
+scrollTable(measure(44, 40, 160), 9000 * 44 + 22);
+measure(32, 32, 160);
+measure(32, 32, 160);
+assertSynced(9000 * 32 + 16);
+assert.equal(sizeVersion, bottomVersion + 3, 'Clamping mid-table during shrink still uses the prior row anchor');
+persistentHooks = undefined;
 console.log(
-  'Actual FixedTable nine grids, normalized cells, cache identity/mutate/delete, public refs, scrollbar/pan, empty/loading and row reorder passed',
+  'PASS FixedTable nine grids: 10,000 rows, bottom gaps 0/0px, three-density row 5000 anchor and one remeasure per switch',
 );

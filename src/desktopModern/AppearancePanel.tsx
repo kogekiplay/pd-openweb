@@ -205,7 +205,7 @@ export function AppearancePanelDrawer({ open, onClose, mode, seed, prefs }: Appe
           })}
         </div>
         <div className="pd-appearance-section-desc">
-          仅作用于导航、卡片、表单与后台表格，不改变工作表虚拟滚动网格行高。
+          {_l('同步作用于导航、卡片、表单、后台表格与工作表网格行高（紧凑 32px / 标准 38px / 舒展 44px）')}
         </div>
       </div>
 

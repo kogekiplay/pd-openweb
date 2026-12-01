@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { animate, useMotionValue, useMotionValueEvent } from 'motion/react';
+import { animate, useMotionValue, useReducedMotionConfig } from 'motion/react';
 import { SPRING_DEFAULT } from 'src/utils/spring';
 import IndexSide from './index';
 
@@ -7,37 +7,45 @@ import IndexSide from './index';
 const CLOSED_X = -352;
 
 /**
- * 把原来散在三个页头里的 `<Motion style={{ x: spring(visible ? 0 : -352) }}>`
- * 收成一处（NativeHeader / HubAndPluginHeader / AppPkgHeader-AppDetail）。
+ * 统一三处页头的侧栏滑入动画（NativeHeader / HubAndPluginHeader / AppPkgHeader-AppDetail）。
  *
- * 为什么不能直接用 <motion.div animate={{ x }}>：IndexSide 消费的是【数字本身】，
- * 不只是拿它做 transform：
- *   - IndexSide/index.tsx:41  transform: translate3d(${posX}px,0,0)   ← 纯样式，可以交给 Motion
- *   - IndexSide/Content.tsx:218  {loading && posX !== 0 ? <Skeleton/> : 内容}  ← 【逻辑分支】
- * 第二条是"面板还没完全展开时，加载中就显示骨架屏"。把动画交给 Motion 直接驱动 DOM，
- * 这个判断就拿不到值了。所以这里把动画值镜像回 React state，语义与迁移前完全一致
- * （每帧一次 re-render —— react-motion 本来就是这样，不是新增开销）。
- *
- * ⚠ 不要"优化"成 useSpring(visible ? 0 : CLOSED_X)：那样【不会动】。
- * useSpring → useFollowValue，其 useInsertionEffect 的依赖数组是
- * [value, JSON.stringify(options)]，【source 不在里面】；source 传普通数字时
- * attachFollow 只在挂载时按当时的目标挂一次，之后数字再变也不会重新追踪。
- * 不报错、不告警，只是面板不动了。所以这里用显式的 animate(motionValue, to, ...)。
+ * 性能设计：
+ *   - 动画位移通过 MotionValue (`motionX`) 直驱 GPU 合成层 `<motion.div style={{ x: motionX }}>`，
+ *     彻底消除每帧 `setState` 触发的 60fps 全子树 React 重渲染；
+ *   - `Content.tsx` 仅在 `loading && posX !== 0` 时展示骨架屏，因此仅在状态切换与 `onComplete`
+ *     落地时更新一次 `settledPosX`，动画中间帧 0 次 React 重渲染；
+ *   - 通过 `useReducedMotionConfig()` 合并外层 `<MotionConfig reducedMotion="always" | "never" | "user">`
+ *     与系统 `prefers-reduced-motion`，减弱动效模式下直接瞬达目标位置。
  */
-export default function AnimatedIndexSide(props) {
+export default function AnimatedIndexSide(props: { visible?: boolean; [key: string]: unknown }) {
   const { visible } = props;
   const target = visible ? 0 : CLOSED_X;
-  // 挂载即取目标值：原来的 <Motion> 没有 defaultStyle，react-motion 在这种情况下
-  // 直接从目标值起步、不播入场动画。保持一致。
+  const shouldReduceMotion = Boolean(useReducedMotionConfig());
+  // 挂载即取目标值：保持无首帧入场动画的既有语义。
   const x = useMotionValue(target);
-  const [posX, setPosX] = useState(target);
-
-  useMotionValueEvent(x, 'change', setPosX);
+  const [settledPosX, setSettledPosX] = useState(target);
 
   useEffect(() => {
-    const controls = animate(x, target, SPRING_DEFAULT);
-    return () => controls.stop();
-  }, [target]);
+    if (shouldReduceMotion || x.get() === target) {
+      x.set(target);
+      setSettledPosX(target);
+      return undefined;
+    }
 
-  return <IndexSide {...props} posX={posX} />;
+    if (target === CLOSED_X) {
+      setSettledPosX(CLOSED_X);
+    }
+
+    const controls = animate(x, target, {
+      ...SPRING_DEFAULT,
+      onComplete: () => {
+        setSettledPosX(target);
+      },
+    });
+    return () => {
+      controls.stop();
+    };
+  }, [target, shouldReduceMotion, x]);
+
+  return <IndexSide {...props} posX={settledPosX} motionX={x} />;
 }

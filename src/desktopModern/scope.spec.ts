@@ -981,6 +981,20 @@ for (const c of parityCases) {
   const { UserDrawerThemeExtraContext } = require('../common/theme/appearancePanelSlot.ts') as {
     UserDrawerThemeExtraContext: React.Context<unknown>;
   };
+  const { TableDimensionAdapterContext } = require('../common/theme/tableDensityContext.ts') as {
+    TableDimensionAdapterContext: React.Context<{
+      densityKey: string;
+      resolveRowHeight: (base: number, rowHeightEnum?: number) => number;
+      resolveHeadHeight?: (base: number) => number;
+    } | null>;
+  };
+  const tableDensityMod = require('./tableDensity.ts') as {
+    createDesktopTableDimensionAdapter: (density: 'compact' | 'default' | 'comfortable') => {
+      densityKey: string;
+      resolveRowHeight: (base: number, rowHeightEnum?: number) => number;
+      resolveHeadHeight?: (base: number) => number;
+    };
+  };
   const standaloneHost = require('../common/theme/standaloneRootHost.ts') as {
     StandaloneCssVarsContext: React.Context<Record<string, string> | null>;
     registerStandaloneRootAdapter: (adapter: unknown) => () => void;
@@ -1139,6 +1153,7 @@ for (const c of parityCases) {
       if (req === 'src/common/providers/theme/AntdConfigProvider') return { __esModule: true, default: FakeAntdConfigProvider };
       if (req === 'src/common/theme/antdThemeResolver') return { AntdThemeResolverContext };
       if (req === 'src/common/theme/appearancePanelSlot') return { UserDrawerThemeExtraContext };
+      if (req === 'src/common/theme/tableDensityContext') return { TableDimensionAdapterContext };
       if (req === 'src/common/theme/standaloneRootHost') return standaloneHost;
       if (req === 'src/common/theme/applyThemeVars') {
         return {
@@ -1161,6 +1176,7 @@ for (const c of parityCases) {
       }
       if (req === './lucideIconMap') return { renderDesktopLucideIcon: fakeLucideRenderer };
       if (req === './preferences') return prefsMod;
+      if (req === './tableDensity') return tableDensityMod;
       if (req === './skinRuntime') return { resolveCurrentPrefsScope: () => ({}) };
       return require(req);
     });
@@ -1216,8 +1232,14 @@ for (const c of parityCases) {
         UserDrawerThemeExtraContext.Provider,
         '第 4 层必须恒为 UserDrawerThemeExtraContext.Provider',
       );
-      const antdLayer = drawerExtraLayer.props['children'] as React.ReactElement<Record<string, unknown>>;
-      assert.strictEqual(antdLayer.type, FakeAntdConfigProvider, '第 5 层必须恒为 AntdConfigProvider');
+      const tableDensityLayer = drawerExtraLayer.props['children'] as React.ReactElement<Record<string, unknown>>;
+      assert.strictEqual(
+        tableDensityLayer.type,
+        TableDimensionAdapterContext.Provider,
+        '第 5 层必须恒为 TableDimensionAdapterContext.Provider',
+      );
+      const antdLayer = tableDensityLayer.props['children'] as React.ReactElement<Record<string, unknown>>;
+      assert.strictEqual(antdLayer.type, FakeAntdConfigProvider, '第 6 层必须恒为 AntdConfigProvider');
       const themeProp = antdLayer.props['theme'] as Record<string, unknown> | undefined;
       assert.ok(themeProp && typeof themeProp === 'object', 'AntdConfigProvider 的 theme 必须始终为非空 ThemeConfig');
       const antdChildren = antdLayer.props['children'] as React.ReactElement<Record<string, unknown>>[];
@@ -1229,6 +1251,11 @@ for (const c of parityCases) {
         iconRenderer: iconLayer.props['value'],
         resolveAntdTheme: resolverLayer.props['value'] as (seed?: string | null) => Record<string, unknown>,
         userDrawerExtra: drawerExtraLayer.props['value'],
+        tableDensityAdapter: tableDensityLayer.props['value'] as {
+          densityKey: string;
+          resolveRowHeight: (base: number, rowHeightEnum?: number) => number;
+          resolveHeadHeight?: (base: number) => number;
+        } | null,
         drawerOpen: Boolean(antdChildren[1].props['open']),
         outerTheme: themeProp,
       };
@@ -1289,12 +1316,24 @@ for (const c of parityCases) {
       }
     }
 
-    // 9c. 触发外观面板打开 + 切换 prefs（减弱动效/圆角）+ 连续切换 data-pd-desktop：5 层拓扑零变化
+    // 9c. 触发外观面板打开 + 切换三档密度（32/38/44px）与 prefs + 连续切换 data-pd-desktop：6 层拓扑零变化
     attrs.delete('data-theme');
     observerCb?.();
     fakeProviderWin.dispatchEvent({ type: OPEN_EVENT });
     const withDrawerOpen = inspectTree(renderProvider(routerSubtree));
     assert.strictEqual(withDrawerOpen.drawerOpen, true);
+
+    for (const [density, expectedRowHeight] of [
+      ['compact', 32],
+      ['default', 38],
+      ['comfortable', 44],
+    ] as const) {
+      prefsMod.writeDesktopPrefs({ ...prefsMod.DEFAULT_DESKTOP_PREFS, density });
+      const densityObserved = inspectTree(renderProvider(routerSubtree));
+      assert.ok(densityObserved.tableDensityAdapter, `激活态 ${density} 必须注入 TableDimensionAdapter`);
+      assert.strictEqual(densityObserved.tableDensityAdapter?.densityKey, density);
+      assert.strictEqual(densityObserved.tableDensityAdapter?.resolveRowHeight(34, 0), expectedRowHeight);
+    }
 
     prefsMod.writeDesktopPrefs({ ...prefsMod.DEFAULT_DESKTOP_PREFS, motion: 'reduced', radius: 'rounded' });
     const withReducedMotion = inspectTree(renderProvider(routerSubtree));
@@ -1312,6 +1351,11 @@ for (const c of parityCases) {
         !active,
         active ? '激活态 UserDrawerThemeExtraContext 不得为 null' : '退出态 UserDrawerThemeExtraContext 必须为 null',
       );
+      if (active) {
+        assert.strictEqual(observed.tableDensityAdapter?.resolveRowHeight(34, 0), 38);
+      } else {
+        assert.strictEqual(observed.tableDensityAdapter, null, '退出桌面作用域时 TableDimensionAdapterContext 必须回退 null');
+      }
       const resolvedApp = observed.resolveAntdTheme('#ff9800');
       assert.deepStrictEqual(
         resolvedApp,
@@ -1322,21 +1366,22 @@ for (const c of parityCases) {
       );
     }
 
-    // 9d. 独立 Root 适配器联测：锁定应用 A 快照（共享 CSS 变量 + Context + 主题，后台切应用 B 绝不串色），退出桌面作用域回退
+    // 9d. 独立 Root 适配器联测：锁定应用 A 快照（共享 CSS 变量 + Context + 主题 + 表格密度，后台切应用 B 绝不串色），退出桌面作用域回退
     attrs.set(DESKTOP_MODERN_ATTR, '1');
     attrs.delete('data-theme');
-    prefsMod.writeDesktopPrefs({ ...prefsMod.DEFAULT_DESKTOP_PREFS });
+    prefsMod.writeDesktopPrefs({ ...prefsMod.DEFAULT_DESKTOP_PREFS, density: 'comfortable' });
     currentGlobalSeed = '#ff9800';
     assert.strictEqual(standaloneHost.hasStandaloneRootWrapper(), true);
     assert.deepStrictEqual(
       standaloneHost.resolveStandaloneAntdTheme('#ff9800'),
-      buildDesktopAntdTheme('light', '#ff9800', prefsMod.DEFAULT_DESKTOP_PREFS),
+      buildDesktopAntdTheme('light', '#ff9800', { ...prefsMod.DEFAULT_DESKTOP_PREFS, density: 'comfortable' }),
     );
 
     const standaloneProbe = () => {
       const resolve = React.useContext(AntdThemeResolverContext);
       const iconFn = React.useContext(IconRendererContext);
       const cssVars = React.useContext(standaloneHost.StandaloneCssVarsContext);
+      const tableAdapter = React.useContext(TableDimensionAdapterContext);
       const resolved = resolve();
       const btn = (resolved['components'] as Record<string, Record<string, string>>)['Button'];
       return React.createElement('div', {
@@ -1344,32 +1389,38 @@ for (const c of parityCases) {
         'data-has-icon-renderer': String(Boolean(iconFn)),
         'data-ctx-color-primary': cssVars?.['--color-primary'] ?? '',
         'data-ctx-accent-solid': cssVars?.['--pd-accent-solid'] ?? '',
+        'data-table-row-height': tableAdapter ? String(tableAdapter.resolveRowHeight(34, 0)) : 'classic',
       });
     };
 
     hookedForMainProvider = false;
     const wrappedForAppA = standaloneHost.wrapStandaloneRootTree(React.createElement(standaloneProbe), '#ff9800');
-    // 模拟后台全局切到应用 B（#00bcd4），独立 Root 必须仍锁定应用 A（#ff9800）
+    // 模拟后台全局切到应用 B（#00bcd4），独立 Root 必须仍锁定应用 A（#ff9800）并透传 44px comfortable 表格密度
     currentGlobalSeed = '#00bcd4';
+    const comfortablePrefs = { ...prefsMod.DEFAULT_DESKTOP_PREFS, density: 'comfortable' };
     const appAExpectedBtn = (
-      buildDesktopAntdTheme('light', '#ff9800', prefsMod.DEFAULT_DESKTOP_PREFS)['components'] as Record<
+      buildDesktopAntdTheme('light', '#ff9800', comfortablePrefs)['components'] as Record<
         string,
         Record<string, string>
       >
     )['Button']['colorPrimary'];
     const appBExpectedBtn = (
-      buildDesktopAntdTheme('light', '#00bcd4', prefsMod.DEFAULT_DESKTOP_PREFS)['components'] as Record<
+      buildDesktopAntdTheme('light', '#00bcd4', comfortablePrefs)['components'] as Record<
         string,
         Record<string, string>
       >
     )['Button']['colorPrimary'];
     const appAExpectedThemeVars = buildThemeVars('#ff9800', 'light');
-    const appAExpectedSkinVars = buildDesktopSkinVars('light', '#ff9800', prefsMod.DEFAULT_DESKTOP_PREFS);
+    const appAExpectedSkinVars = buildDesktopSkinVars('light', '#ff9800', comfortablePrefs);
     const appBExpectedThemeVars = buildThemeVars('#00bcd4', 'light');
     assert.notStrictEqual(appAExpectedBtn, appBExpectedBtn);
     assert.notStrictEqual(appAExpectedThemeVars['--color-primary'], appBExpectedThemeVars['--color-primary']);
     const standaloneActiveHtml = renderToStaticMarkup(wrappedForAppA as React.ReactElement);
     assert.ok(standaloneActiveHtml.includes('data-pd-snapshot-root="1"'), '独立 Root 必须渲染 data-pd-snapshot-root="1"');
+    assert.ok(
+      standaloneActiveHtml.includes('data-table-row-height="44"'),
+      '独立 Root 必须向子表透传当前桌面密度适配器（comfortable -> 44px）',
+    );
     assert.ok(
       standaloneActiveHtml.includes(`--color-primary:${appAExpectedThemeVars['--color-primary']}`),
       '独立 Root 内联 style 必须锁定应用 A 的 --color-primary',
@@ -1392,7 +1443,7 @@ for (const c of parityCases) {
     );
     assert.ok(standaloneActiveHtml.includes('data-has-icon-renderer="true"'));
 
-    // 退出桌面作用域：hasStandaloneRootWrapper() 立即返回 false，且解析器与包装器回落纯经典路径
+    // 退出桌面作用域：hasStandaloneRootWrapper() 立即返回 false，且解析器与包装器回落纯经典路径（TableDimensionAdapterContext = null）
     attrs.delete(DESKTOP_MODERN_ATTR);
     assert.strictEqual(standaloneHost.hasStandaloneRootWrapper(), false, '退出桌面作用域后 hasStandaloneRootWrapper 必须立即为 false');
     assert.deepStrictEqual(standaloneHost.resolveStandaloneAntdTheme('#ff9800'), antdTheme('#ff9800'));
@@ -1404,6 +1455,7 @@ for (const c of parityCases) {
     const standaloneClassicHtml = renderToStaticMarkup(wrappedForAppA as React.ReactElement);
     assert.ok(standaloneClassicHtml.includes(`data-btn-primary="${classicAppABtn}"`));
     assert.ok(standaloneClassicHtml.includes('data-has-icon-renderer="false"'));
+    assert.ok(standaloneClassicHtml.includes('data-table-row-height="classic"'), '退出桌面作用域后独立 Root 表格密度必须回退 null');
 
     if (typeof effectCleanup === 'function') effectCleanup();
     assert.strictEqual(standaloneHost.hasStandaloneRootWrapper(), false, '卸载 Provider 后必须注销独立 Root 适配器');

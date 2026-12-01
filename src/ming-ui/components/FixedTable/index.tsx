@@ -9,6 +9,7 @@ import { getScrollBarWidth } from 'src/utils/common';
 import styled from 'src/utils/typedStyled';
 import Skeleton from '../Skeleton';
 import Grid from './Grid';
+import { computeAnchoredScrollTop, computeScrollAnchor, resolveScrollAfterResize } from './scrollAnchor';
 import ScrollBar from './ScrollBar';
 import type { EmptyFixedTableProps, FixedTableCache, FixedTableProps, GridId, GridProps, HammerCache } from './types';
 import { useRefCache } from './useRefCache';
@@ -129,7 +130,7 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
     sheetColumnWidths = {},
     rowHeight = 34,
     getColumnWidth,
-    getRowHeight = () => props.rowHeight || 34,
+    getRowHeight: customGetRowHeight,
     leftFixedCount = 0,
     rightFixedCount = 0,
     hasSubListFooter,
@@ -140,6 +141,10 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
     onScroll = () => {},
     renderCompInMainCenter,
   } = props;
+  const getRowHeight = useCallback(
+    (index: number) => (customGetRowHeight ? customGetRowHeight(index) : rowHeight || 34),
+    [customGetRowHeight, rowHeight],
+  );
   let height = props.height;
   let withFooterHeight = props.height;
   const hasFooter = tableFooter && tableFooter.height;
@@ -165,17 +170,42 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
   // 递增它只为触发一次重渲，从而让所有可见网格重新测量——见下面 forceUpdate 的说明。
   const [, bumpSizeVersion] = useState(0);
   window['cache'] = cache;
-  const tableSize = useMemo(
-    () => ({
-      width: sum([...new Array(columnCount)].map((_a, i) => getColumnWidth(i) || 200)),
-      height: sum([...new Array(rowCount)].map((_a, i) => getRowHeight(i) || 34)) - (hasSubListFooter ? 8 : 0),
-    }),
-    [getRowHeight, columnCount, rowCount, sheetColumnWidths, width],
-  );
+  const rowMeasurement = useMemo(() => {
+    const firstHeight = rowCount > 0 ? getRowHeight(0) || 34 : 0;
+    let totalHeight = firstHeight;
+    let uniformHeight = firstHeight || undefined;
+    for (let index = 1; index < rowCount; index++) {
+      const measuredHeight = getRowHeight(index) || 34;
+      if (uniformHeight !== measuredHeight) uniformHeight = undefined;
+      totalHeight += measuredHeight;
+    }
+    return { totalHeight: totalHeight - (hasSubListFooter ? 8 : 0), uniformHeight };
+  }, [getRowHeight, rowCount, hasSubListFooter, columnCount, sheetColumnWidths, width]);
+  const tableSize = {
+    width: useMemo(
+      () => sum([...new Array(columnCount)].map((_a, i) => getColumnWidth(i) || 200)),
+      [getRowHeight, columnCount, rowCount, sheetColumnWidths, width],
+    ),
+    height: rowMeasurement.totalHeight,
+  };
+  const prevMeasureRef = useRef<{
+    rowHeight: number;
+    columnHeadHeight: number;
+    getRowHeight: typeof getRowHeight;
+    rowCount: number;
+    totalHeight: number;
+    uniformHeight: number | undefined;
+    width: number;
+    xIsScroll: boolean;
+    maxScrollTop: number;
+  } | null>(null);
+  const pendingScroll = useRef<ReturnType<typeof resolveScrollAfterResize> | null>(null);
+  const skipWidthUpdate = useRef(false);
   const XIsScroll = useMemo(
     () => tableSize.width > width,
     [width, tableSize.width, leftFixedCount, rightFixedCount, columnCount],
   );
+  const verticalSpacerHeight = tableSize.height + (XIsScroll ? 10 : 0);
   const YIsScroll = useMemo(
     () =>
       !disableYScroll && tableSize.height > height - (showHead ? columnHeadHeight : 0) - (bottomFixedCount ? 28 : 0),
@@ -278,7 +308,7 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
             height: 'auto',
           },
           contentStyle: {
-            height: tableSize.height + (XIsScroll ? 10 : 0),
+            height: verticalSpacerHeight,
           },
           setRef: ref => {
             cache.scrollY = ref;
@@ -291,7 +321,7 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
         }}
       />
     ),
-    [tableSize.height, XIsScroll, bottomFixedCount],
+    [verticalSpacerHeight, bottomFixedCount, topFixedCount, columnHeadHeight],
   );
   const horizontalScroll = useMemo(
     () => (
@@ -481,7 +511,74 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
       }, 10);
     }
   }, [loading]);
-  useEffect(forceUpdate, [tableSize.width]);
+  useLayoutEffect(() => {
+    const previous = prevMeasureRef.current;
+    const viewport = conRef.current?.querySelector<HTMLElement>('.scroll-y .scroll-viewport');
+    const contentViewportHeight = Math.max(0, height - (showHead ? columnHeadHeight : 0) - (bottomFixedCount ? 28 : 0));
+    const nextMaxScrollTop = Math.max(
+      0,
+      viewport && viewport.clientHeight > 0
+        ? viewport.scrollHeight - viewport.clientHeight
+        : verticalSpacerHeight - contentViewportHeight,
+    );
+    const measurement = {
+      rowHeight,
+      columnHeadHeight,
+      getRowHeight,
+      rowCount,
+      totalHeight: tableSize.height,
+      uniformHeight: rowMeasurement.uniformHeight,
+      width: tableSize.width,
+      xIsScroll: XIsScroll,
+      maxScrollTop: nextMaxScrollTop,
+    };
+    prevMeasureRef.current = measurement;
+    const dimensionsChanged =
+      previous?.rowCount &&
+      rowCount > 0 &&
+      (previous.rowHeight !== rowHeight || previous.columnHeadHeight !== columnHeadHeight);
+    let restore = pendingScroll.current;
+    pendingScroll.current = null;
+    if (dimensionsChanged) {
+      const viewportTop = viewport?.scrollTop ?? cache.top;
+      // A shorter scroll range can clamp the viewport before this layout effect runs.
+      const wasClamped =
+        nextMaxScrollTop < previous.maxScrollTop && viewportTop >= nextMaxScrollTop && viewportTop < cache.top;
+      const effectivePrevTop = wasClamped ? cache.top : viewportTop;
+      restore = resolveScrollAfterResize(effectivePrevTop, previous.maxScrollTop, nextMaxScrollTop, () => {
+        const anchor = computeScrollAnchor(
+          effectivePrevTop,
+          previous.rowCount,
+          previous.getRowHeight,
+          previous.uniformHeight,
+        );
+        // A zero viewport leaves the full row range available. The scrollbar supplies the actual bound.
+        return computeAnchoredScrollTop(anchor, rowCount, getRowHeight, 0, rowMeasurement.uniformHeight);
+      });
+      pendingScroll.current = restore;
+      skipWidthUpdate.current = previous.width !== tableSize.width;
+      forceUpdate();
+    }
+    if (!restore || rowCount <= 0) return;
+
+    // Reapply after the remeasure commit in case the grids still had their old scroll range on the first write.
+    const top = restore.atBottom ? nextMaxScrollTop : Math.min(restore.top, nextMaxScrollTop);
+    if (viewport) viewport.scrollTop = top;
+    set('top', top);
+    setScrollY(cache, top);
+    if (measurement.xIsScroll) {
+      const left = cache.scrollX?.scrollLeft ?? cache.left;
+      set('left', left);
+      setScrollX(cache, left);
+    }
+  });
+  useEffect(() => {
+    if (skipWidthUpdate.current) {
+      skipWidthUpdate.current = false;
+      return;
+    }
+    forceUpdate();
+  }, [tableSize.width]);
 
   // 当表格结构变化时更新滚动元素缓存
   useEffect(() => {
@@ -552,7 +649,18 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
   useEffect(() => {
     const raf = requestAnimationFrame(refreshScrollbars);
     return () => cancelAnimationFrame(raf);
-  }, [refreshScrollbars, YIsScroll, XIsScroll, tableSize.height, tableSize.width, height, width, loading, rowCount]);
+  }, [
+    refreshScrollbars,
+    YIsScroll,
+    XIsScroll,
+    tableSize.height,
+    tableSize.width,
+    height,
+    width,
+    loading,
+    rowCount,
+    columnHeadHeight,
+  ]);
   return (
     <Con ref={conRef} className={className} style={{ width, height: hasFooter ? withFooterHeight : height }}>
       <TableBorder

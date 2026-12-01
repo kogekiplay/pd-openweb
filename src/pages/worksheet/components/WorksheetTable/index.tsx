@@ -1,4 +1,13 @@
-import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import React, {
+  forwardRef,
+  useCallback,
+  useContext,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
 import _, { get, noop } from 'lodash';
@@ -13,6 +22,7 @@ import { useRefStore } from 'worksheet/hooks';
 import useVerticalTableWidth from 'worksheet/hooks/userVerticalTableWidth';
 import useStablePropsObject from 'worksheet/hooks/useStablePropsObject';
 import useTableWidth from 'worksheet/hooks/useTableWidth';
+import { TableDimensionAdapterContext } from 'src/common/theme/tableDensityContext';
 import { emitter } from 'src/utils/common';
 import { getScrollBarWidth } from 'src/utils/common';
 import { getControlStyles } from 'src/utils/control';
@@ -224,7 +234,7 @@ function WorksheetTable(props, ref) {
     setHeightAsRowCount,
     rowCount,
     minRowCount,
-    rowHeight = 34,
+    rowHeight: rawRowHeight = 34,
     rowHeightEnum,
     showRowHead = true,
     showSearchEmpty = true,
@@ -254,13 +264,16 @@ function WorksheetTable(props, ref) {
     chatButton,
     onColumnHeadHeightUpdate = () => {},
     isDraft,
-    getRowHeight = () => props.rowHeight || 34,
+    getRowHeight: rawGetRowHeight,
     inView,
     onScroll = () => {},
     cellProps = EMPTY_OBJECT,
     // onHoverColumnChange = () => {},
     renderCompInMainCenter,
   }: { controls: FormControl[]; [key: string]: any } = props;
+  const dimensionAdapter = useContext(TableDimensionAdapterContext);
+  const baseRowHeight = rawRowHeight ?? 34;
+  const effectiveRowHeight = dimensionAdapter?.resolveRowHeight(baseRowHeight, rowHeightEnum) ?? baseRowHeight;
   const { emptyIcon, emptyText, sheetIsFiltered, allowAdd, noRecordAllowAdd, showNewRecord } = props; // 空状态
   const { keyWords } = props; // 搜索
   const {
@@ -376,14 +389,34 @@ function WorksheetTable(props, ref) {
   }
 
   const subListDataLength = isSubList && data.filter(r => r.rowid).length;
+  const subListFooterIndex = isSubList && _.last(data)?.isSubListFooter ? data.length - 1 : -1;
+  const groupedRows = dimensionAdapter && isGroupTableView ? data : undefined;
+  const effectiveGetRowHeight = useCallback(
+    (index: number): number => {
+      const raw = rawGetRowHeight ? rawGetRowHeight(index) : baseRowHeight;
+      if (!dimensionAdapter || raw !== baseRowHeight) return raw;
+      const rowId = groupedRows?.[index]?.rowid;
+      if (rowId === 'groupTitle' || rowId === 'loadGroupMore') return raw;
+      return index === subListFooterIndex ? 26 : effectiveRowHeight;
+    },
+    [dimensionAdapter, rawGetRowHeight, baseRowHeight, effectiveRowHeight, subListFooterIndex, groupedRows],
+  );
   const cellColumnCount =
     columnsCount -
     (visibleColumns.filter(c => c.type === 'emptyForResize').length || 0) -
     (direction === 'vertical' && cellProps.renderVerticalAddLine ? 1 : 0);
   let tableHeight = height;
-  const YIsScroll =
-    _.sum(new Array(tableRowCount).fill(0).map((_a, i) => getRowHeight(i) || 34)) >
-    height - (direction === 'vertical' ? 0 : 34) - (showSummary ? 28 : 0);
+  const totalRowHeight = useMemo(() => {
+    let total = 0;
+    for (let index = 0; index < tableRowCount; index++) {
+      total += effectiveGetRowHeight(index) || 34;
+    }
+    return total;
+  }, [tableRowCount, effectiveGetRowHeight]);
+  const unwrappedHeadHeight = dimensionAdapter?.resolveHeadHeight?.(34) ?? 34;
+  const scrollHeadHeight =
+    direction === 'vertical' || (dimensionAdapter && !showHead) ? 0 : wrapControlName ? 34 : unwrappedHeadHeight;
+  const YIsScroll = totalRowHeight > height - scrollHeadHeight - (showSummary ? 28 : 0);
   // 计算 useTableWidth 的参数
   const tableWidthParams = useMemo(
     () => ({
@@ -406,12 +439,12 @@ function WorksheetTable(props, ref) {
   );
   const columnHeadHeight = useMemo(() => {
     if (!wrapControlName) {
-      return 34;
+      return unwrappedHeadHeight;
     }
 
     const headHeight = getTableHeadHeight(visibleColumns.map((c, i) => ({ ...c, width: getColumnWidth(i) })));
     return headHeight + 16;
-  }, [visibleColumns]);
+  }, [visibleColumns, wrapControlName, unwrappedHeadHeight, dimensionAdapter]);
 
   useEffect(() => {
     onColumnHeadHeightUpdate(columnHeadHeight);
@@ -431,15 +464,15 @@ function WorksheetTable(props, ref) {
     }
 
     tableHeight =
-      _.sum(new Array(tableRowCount).fill(0).map((_a, i) => getRowHeight(i) || 34)) +
+      totalRowHeight +
       (showHead && direction === 'horizontal' ? columnHeadHeight : 0) +
       (XIsScroll ? getScrollBarWidth() : 0);
     if (showSummary) {
       tableHeight += 28;
     }
 
-    if (isSubList && (_.last(data) || {}).isSubListFooter) {
-      tableHeight -= rowHeight - 26;
+    if (!dimensionAdapter && subListFooterIndex >= 0) {
+      tableHeight -= effectiveRowHeight - 26;
     }
   }
   /* 【masterFormData() 跟行无关，别放在 data.map 里面】它取的是「子表所在的那条主记录」的表单数据，
@@ -639,16 +672,25 @@ function WorksheetTable(props, ref) {
 
   function focusRow(rowIndex: number) {
     const mainCenterEl = document.querySelector(`.sheetViewTable.id-${tableId}-id .main-center`);
-    const scrollYEl = document.querySelector(`.sheetViewTable.id-${tableId}-id .scroll-y`);
+    const scrollYEl = document.querySelector(
+      `.sheetViewTable.id-${tableId}-id .scroll-y${dimensionAdapter ? ' .scroll-viewport' : ''}`,
+    );
     if (!mainCenterEl || !scrollYEl) return;
     const contentHeight = mainCenterEl.clientHeight;
     const contentScrollTop = scrollYEl.scrollTop;
-    const targetRowFullVisible =
-      rowIndex * rowHeight >= contentScrollTop && (rowIndex + 1) * rowHeight < contentScrollTop + contentHeight;
-    const closeToBottom = rowIndex * rowHeight - contentScrollTop > contentHeight / 2;
+    let rowTop = rowIndex * effectiveRowHeight;
+    if (dimensionAdapter && (rawGetRowHeight || groupedRows || subListFooterIndex >= 0)) {
+      rowTop = 0;
+      for (let index = 0; index < rowIndex; index++) {
+        rowTop += effectiveGetRowHeight(index) || 34;
+      }
+    }
+    const rowBottom = rowTop + (dimensionAdapter ? effectiveGetRowHeight(rowIndex) || 34 : effectiveRowHeight);
+    const targetRowFullVisible = rowTop >= contentScrollTop && rowBottom < contentScrollTop + contentHeight;
+    const closeToBottom = rowTop - contentScrollTop > contentHeight / 2;
 
     if (!targetRowFullVisible) {
-      tableHandle().setScroll(0, closeToBottom ? (rowIndex + 1) * rowHeight - contentHeight : rowIndex * rowHeight);
+      tableHandle().setScroll(0, closeToBottom ? rowBottom - contentHeight : rowTop);
     }
   }
 
@@ -736,12 +778,23 @@ function WorksheetTable(props, ref) {
     .map((_a, i) => getColumnWidth(i))
     .join(',');
 
+  const previousDimensions = useRef({ rowHeight: effectiveRowHeight, columnHeadHeight });
   useEffect(() => {
+    const previous = previousDimensions.current;
+    previousDimensions.current = { rowHeight: effectiveRowHeight, columnHeadHeight };
+    // FixedTable already remeasures all grids when the row or header height changes.
+    if (
+      tableRowCount > 0 &&
+      (previous.rowHeight !== effectiveRowHeight || previous.columnHeadHeight !== columnHeadHeight)
+    ) {
+      return;
+    }
     // 显示列变更，列宽变更
     tableHandle().forceUpdate();
   }, [
     tableType,
-    rowHeight,
+    effectiveRowHeight,
+    columnHeadHeight,
     rowHeadWidth,
     expandCellAppendWidth,
     fixedColumnCount,
@@ -947,10 +1000,11 @@ function WorksheetTable(props, ref) {
     visibleColumns,
     columns,
     cellColumnCount,
-    rowHeight,
+    rowHeight: effectiveRowHeight,
     rowHeightEnum,
     fixedColumnCount,
     columnHeadHeight,
+    wrapControlName,
     recordColorConfig,
     cellErrors,
     lineEditable: !readonly && lineEditable,
@@ -1088,15 +1142,15 @@ function WorksheetTable(props, ref) {
         })}
         width={width}
         height={tableHeight}
-        hasSubListFooter={isSubList && (_.last(data) || {}).isSubListFooter}
+        hasSubListFooter={!dimensionAdapter && subListFooterIndex >= 0}
         columnHeadHeight={columnHeadHeight} // 列头高度
         setHeightAsRowCount={setHeightAsRowCount}
         sheetColumnWidths={sheetColumnWidths}
-        rowHeight={rowHeight}
+        rowHeight={effectiveRowHeight}
         defaultScrollLeft={defaultScrollLeft}
         onScroll={onScroll}
         getColumnWidth={getColumnWidth}
-        getRowHeight={getRowHeight}
+        getRowHeight={effectiveGetRowHeight}
         rowCount={tableRowCount}
         columnCount={columnsCount}
         leftFixedCount={fixedColumnCount >= cellColumnCount ? 1 : fixedColumnCount + 1}
