@@ -24,6 +24,7 @@ type PaletteModule = {
   buildThemeVars: (seed: string, mode?: 'light' | 'dark') => ThemeVars;
   themeVarsToCssText: (vars: ThemeVars) => string;
   onSolidPrimary: (primary: string) => string;
+  mixWithTransparent: (color: string, ratio: number) => string;
 };
 
 function loadPalette(): PaletteModule {
@@ -37,7 +38,7 @@ function loadPalette(): PaletteModule {
   return mod.exports as unknown as PaletteModule;
 }
 
-const { buildThemeVars, themeVarsToCssText } = loadPalette();
+const { buildThemeVars, themeVarsToCssText, mixWithTransparent } = loadPalette();
 const { theme } = require('antd');
 const { TinyColor } = require('@ctrl/tinycolor');
 
@@ -244,4 +245,168 @@ for (const key of [
   assert.strictEqual(buildThemeVars('#ffff00', 'light')['--color-on-primary'], '#000000', '纯黄这种极端浅色，兜底翻墨色');
 }
 
-console.log('palette.spec: 16 组断言全部通过');
+// 17. Chrome 103 安全透明阶与 RGB 通道变量（明暗两态严格验证）
+{
+  const inkSteps: Array<[string, number]> = [
+    ['--color-overlay-ink-2', 0.02],
+    ['--color-overlay-ink-4', 0.04],
+    ['--color-overlay-ink-5', 0.05],
+    ['--color-overlay-ink-6', 0.06],
+    ['--color-overlay-ink-8', 0.08],
+    ['--color-overlay-ink-9', 0.09],
+    ['--color-overlay-ink-10', 0.1],
+    ['--color-overlay-ink-12', 0.12],
+    ['--color-overlay-ink-13', 0.13],
+    ['--color-overlay-ink-15', 0.15],
+    ['--color-overlay-ink-16', 0.16],
+    ['--color-overlay-ink-18', 0.18],
+    ['--color-overlay-ink-20', 0.2],
+    ['--color-overlay-ink-24', 0.24],
+  ];
+
+  for (const [key, a] of inkSteps) {
+    assert.strictEqual(light[key], `rgba(21, 21, 21, ${a})`, `亮色 ${key} 不匹配`);
+    assert.strictEqual(dark[key], `rgba(230, 230, 230, ${a})`, `暗色 ${key} 不匹配`);
+  }
+
+  const paperSteps: Array<[string, number]> = [
+    ['--color-overlay-paper-3', 0.03],
+    ['--color-overlay-paper-4', 0.04],
+    ['--color-overlay-paper-5', 0.05],
+    ['--color-overlay-paper-6', 0.06],
+    ['--color-overlay-paper-8', 0.08],
+    ['--color-overlay-paper-9', 0.09],
+    ['--color-overlay-paper-10', 0.1],
+    ['--color-overlay-paper-12', 0.12],
+    ['--color-overlay-paper-20', 0.2],
+  ];
+
+  for (const [key, a] of paperSteps) {
+    assert.strictEqual(light[key], `rgba(255, 255, 255, ${a})`, `亮色 ${key} 不匹配`);
+    assert.strictEqual(dark[key], `rgba(22, 22, 22, ${a})`, `暗色 ${key} 不匹配`);
+  }
+
+  const primarySteps: Array<[string, number]> = [
+    ['--color-primary-4', 0.04],
+    ['--color-primary-6', 0.06],
+    ['--color-primary-8', 0.08],
+    ['--color-primary-10', 0.1],
+    ['--color-primary-12', 0.12],
+    ['--color-primary-13', 0.13],
+    ['--color-primary-15', 0.15],
+    ['--color-primary-16', 0.16],
+    ['--color-primary-20', 0.2],
+    ['--color-primary-24', 0.24],
+    ['--color-primary-30', 0.3],
+    ['--color-primary-40', 0.4],
+    ['--color-primary-50', 0.5],
+    ['--color-primary-90', 0.9],
+  ];
+
+  for (const [key, a] of primarySteps) {
+    assert.strictEqual(light[key], `rgba(${rgbOf(SEED)}, ${a})`, `亮色 ${key} 不匹配`);
+    assert.strictEqual(dark[key], `rgba(${rgbOf(antdDark.colorPrimary)}, ${a})`, `暗色 ${key} 不匹配`);
+  }
+
+  for (const [key, a] of [
+    ['--color-on-app-ink-24', 0.24],
+    ['--color-on-app-ink-30', 0.3],
+    ['--color-on-app-ink-40', 0.4],
+    ['--color-on-app-ink-50', 0.5],
+    ['--color-on-app-ink-60', 0.6],
+    ['--color-on-app-ink-70', 0.7],
+    ['--color-on-app-ink-75', 0.75],
+    ['--color-on-app-ink-80', 0.8],
+  ] as const) {
+    assert.strictEqual(light[key], `rgba(${rgbOf(light['--color-on-app-ink'] ?? '')}, ${a})`);
+    assert.strictEqual(dark[key], `rgba(${rgbOf(dark['--color-on-app-ink'] ?? '')}, ${a})`);
+  }
+
+  for (const [key, a] of [
+    ['--color-on-app-paper-30', 0.3],
+    ['--color-on-app-paper-60', 0.6],
+    ['--color-on-app-paper-65', 0.65],
+    ['--color-on-app-paper-70', 0.7],
+    ['--color-on-app-paper-75', 0.75],
+    ['--color-on-app-paper-80', 0.8],
+    ['--color-on-app-paper-85', 0.85],
+    ['--color-on-app-paper-90', 0.9],
+  ] as const) {
+    assert.strictEqual(light[key], `rgba(${rgbOf(light['--color-on-app-paper'] ?? '')}, ${a})`);
+    assert.strictEqual(dark[key], `rgba(${rgbOf(dark['--color-on-app-paper'] ?? '')}, ${a})`);
+  }
+
+  assert.strictEqual(light['--color-primary-bg-12'], new TinyColor('#ffffff').mix(SEED, 12).toHexString());
+  assert.strictEqual(
+    dark['--color-primary-bg-12'],
+    new TinyColor('#161616').mix(antdDark.colorPrimary, 12).toHexString(),
+  );
+
+  assert.strictEqual(light['--color-error-6'], 'rgba(244, 67, 54, 0.06)');
+  assert.strictEqual(dark['--color-error-6'], 'rgba(244, 67, 54, 0.06)');
+  assert.strictEqual(light['--color-error-20'], 'rgba(244, 67, 54, 0.2)');
+  assert.strictEqual(dark['--color-error-40'], 'rgba(244, 67, 54, 0.4)');
+  assert.strictEqual(light['--color-task-20'], 'rgba(1, 202, 131, 0.2)');
+  assert.strictEqual(dark['--color-task-20'], 'rgba(1, 202, 131, 0.2)');
+
+  assert.strictEqual(light['--color-text-title-50'], `rgba(${rgbOf(light['--color-text-title'] ?? '')}, 0.5)`);
+  assert.strictEqual(dark['--color-text-title-50'], `rgba(${rgbOf(dark['--color-text-title'] ?? '')}, 0.5)`);
+
+  assert.strictEqual(light['--color-primary-rgb'], rgbOf(SEED));
+  assert.strictEqual(dark['--color-primary-rgb'], rgbOf(antdDark.colorPrimary));
+  assert.strictEqual(light['--color-overlay-ink-rgb'], '21, 21, 21');
+  assert.strictEqual(dark['--color-overlay-ink-rgb'], '230, 230, 230');
+  assert.strictEqual(light['--color-overlay-paper-rgb'], '255, 255, 255');
+  assert.strictEqual(dark['--color-overlay-paper-rgb'], '22, 22, 22');
+}
+
+// 18. 半透明种子色的乘法 alpha 精度（含极小乘积 alpha 不被舍入为 0，明暗两态均验）
+{
+  const TRANSLUCENT_SEED = 'rgba(233, 30, 99, 0.5)';
+  assert.strictEqual(mixWithTransparent(TRANSLUCENT_SEED, 0.5), 'rgba(233, 30, 99, 0.25)');
+  assert.strictEqual(mixWithTransparent(TRANSLUCENT_SEED, 0.1), 'rgba(233, 30, 99, 0.05)');
+  assert.strictEqual(mixWithTransparent('rgba(233, 30, 99, 0.04)', 0.1), 'rgba(233, 30, 99, 0.004)');
+
+  const lightTranslucent = buildThemeVars(TRANSLUCENT_SEED, 'light');
+  const darkTranslucent = buildThemeVars(TRANSLUCENT_SEED, 'dark');
+  const lightPrimaryTc = new TinyColor(lightTranslucent['--color-primary'] ?? '');
+  const darkPrimaryTc = new TinyColor(darkTranslucent['--color-primary'] ?? '');
+
+  assert.ok(lightPrimaryTc.getAlpha() < 1, '亮色半透明种子应保留 <1 的 alpha');
+  assert.ok(darkPrimaryTc.getAlpha() < 1, '暗色半透明种子应保留 <1 的 alpha');
+
+  for (const [key, ratio] of [
+    ['--color-primary-10', 0.1],
+    ['--color-primary-50', 0.5],
+    ['--color-primary-90', 0.9],
+  ] as const) {
+    assert.strictEqual(
+      lightTranslucent[key],
+      mixWithTransparent(lightTranslucent['--color-primary'] ?? '', ratio),
+      `亮色半透明种子 ${key} 必须按 baseAlpha * ${ratio} 乘法计算`,
+    );
+    assert.strictEqual(
+      darkTranslucent[key],
+      mixWithTransparent(darkTranslucent['--color-primary'] ?? '', ratio),
+      `暗色半透明种子 ${key} 必须按 baseAlpha * ${ratio} 乘法计算`,
+    );
+  }
+
+  // 极小乘积 alpha：半透明种子 alpha=0.04 经 10% 混合后必须非零（不被 TinyColor 2 位舍入抹成 0）
+  const lowAlphaSeed = 'rgba(233, 30, 99, 0.04)';
+  const extractAlpha = (rgbaStr: string): number => {
+    const match = rgbaStr.match(/rgba\([^,]+,[^,]+,[^,]+,\s*([0-9.e-]+)\)/i);
+    assert.ok(match && match[1], `应输出 rgba 字符串，实际得到: ${rgbaStr}`);
+    return Number(match[1]);
+  };
+  for (const mode of ['light', 'dark'] as const) {
+    const vars = buildThemeVars(lowAlphaSeed, mode);
+    const baseAlpha = new TinyColor(vars['--color-primary'] ?? '').getAlpha();
+    const expectedAlpha = Number((baseAlpha * 0.1).toFixed(4));
+    const actualAlpha = extractAlpha(vars['--color-primary-10'] ?? '');
+    assert.ok(actualAlpha > 0, `${mode} 极小半透明乘积 alpha 不能被舍入成 0`);
+    assert.strictEqual(actualAlpha, expectedAlpha, `${mode} 极小半透明乘积 alpha 精度不符`);
+  }
+}
+
+console.log('palette.spec: 18 组断言全部通过');

@@ -1,0 +1,621 @@
+const assert: typeof import('node:assert/strict') = require('node:assert/strict');
+const { spawnSync }: typeof import('node:child_process') = require('node:child_process');
+const fs: typeof import('node:fs') = require('node:fs');
+const os: typeof import('node:os') = require('node:os');
+const path: typeof import('node:path') = require('node:path');
+const {
+  checkCssTextCompat,
+  checkProtectedEntries,
+  checkUnidirectionalImports,
+}: import('./audit-webview-compat.ts').WebviewCompatExports = require('./audit-webview-compat.ts');
+
+assert.deepEqual(
+  checkCssTextCompat(
+    `
+/* .comment { :has() { color: color-mix(in srgb, red, white); } } */
+.plain[data-label="}"] { content: 'oklch(0 0 0) { @property'; }
+.image { background: url(data:image/test,color-mix\\(x\\)); }
+@supports (color: color-mix(in srgb, red, white)) {
+  @media (hover: hover) { .safe { color: color-mix(in srgb, red, white); } }
+}
+@supports ((color: oklch(50% 0 0)) and (display: grid)) {
+  .safe { color: oklch(50% 0 0); }
+}
+@supports (selector(:has(*))) { .safe:has(*) { color: red; } }
+@supports at-rule(@property) { @property --test { syntax: '<color>'; inherits: false; initial-value: red; } }
+@supports (@property) { @property --test { syntax: '<color>'; inherits: false; initial-value: red; } }
+@supports (selector(:has(*)) or (selector(:has(.item)) and (display: grid))) {
+  @media (min-width: 1px) { .safe:has(.item) { color: red; } }
+}
+@supports (display: grid) and at-rule(@property) { @property --combined { inherits: false; } }
+@media (min-width: 1px) { .safe { color: red; } }
+@keyframes move { 0% { opacity: 0; } to { opacity: 1; } }
+@-webkit-keyframes glow { from { opacity: 0; } 50%, to { opacity: 1; } }
+.plain { --custom: { something: "{ green }"; }; }
+`,
+    'safe.css',
+  ),
+  [],
+);
+console.log('PASS CSS allows matching @supports, keyframes, strings, comments, and URLs');
+
+const unsafe = checkCssTextCompat(
+  `
+.mix { color: color-mix(in srgb, red, white); }
+.lch { color: oklch(50% 0 0); }
+.lab { color: oklab(50% 0 0); }
+.p3 { color: color(display-p3 1 0 0); }
+@property --main { syntax: '<color>'; }
+.card:has(> .checked) { color: red; }
+.parent {
+  .child { color: red; }
+  @media (width > 5px) { & > .other { color: red; } }
+}
+@supports (display: grid) { .wrong-feature { color: oklch(50% 0 0); } }
+@supports not (color: oklch(50% 0 0)) { .negated { color: oklch(50% 0 0); } }
+@supports (color: oklch(50% 0 0)) or (display: grid) { .or { color: oklch(50% 0 0); } }
+@supports (--color: oklch(50% 0 0)) { .custom { color: oklch(50% 0 0); } }
+@supports (color: var(--fallback, oklch(50% 0 0))) { .substitution { color: oklch(50% 0 0); } }
+`,
+  'compiled.css',
+);
+assert.deepEqual(
+  unsafe.map(issue => [issue.filename, issue.line, issue.snippet.split(/[ ({]/, 1)[0]]),
+  [
+    ['compiled.css', 2, 'color-mix'],
+    ['compiled.css', 3, 'oklch'],
+    ['compiled.css', 4, 'oklab'],
+    ['compiled.css', 5, 'color'],
+    ['compiled.css', 6, '@property'],
+    ['compiled.css', 7, ':has'],
+    ['compiled.css', 9, '.child'],
+    ['compiled.css', 10, '@media'],
+    ['compiled.css', 10, '&'],
+    ['compiled.css', 12, 'oklch'],
+    ['compiled.css', 13, 'oklch'],
+    ['compiled.css', 14, 'oklch'],
+    ['compiled.css', 15, 'oklch'],
+    ['compiled.css', 16, 'oklch'],
+  ],
+);
+assert.match(unsafe[6].message, /未展平/);
+assert.deepEqual(
+  checkCssTextCompat(
+    `
+// .fake:has(*) { color: oklab(50% 0 0); }
+@property: red;
+.parent { &:hover { color: @property; } }
+`,
+    'nested.less',
+  ),
+  [],
+);
+assert.equal(checkCssTextCompat('.parent { & { color: oklch(50% 0 0); } }', 'nested.less').length, 1);
+console.log('PASS CSS rejects unguarded features and compiled nesting with precise lines, and accepts LESS nesting');
+
+const unrelatedSupports = checkCssTextCompat(
+  `
+@supports (display: grid) { .bad:has(*) { color: red; } @property --bad { inherits: false; } }
+@supports not selector(:has(*)) { .bad:has(*) { color: red; } }
+@supports selector(:has(*)) or (display: grid) { .bad:has(*) { color: red; } }
+@supports (not selector(:has(*))) and (display: grid) { .bad:has(*) { color: red; } }
+@supports not at-rule(@property) { @property --bad { inherits: false; } }
+@supports at-rule(@property) or (display: grid) { @property --bad { inherits: false; } }
+@supports selector(.foo) { .bad:has(*) { color: red; } }
+@supports selector(:has(*)) { @property --bad { inherits: false; } }
+`,
+  'supports.css',
+);
+assert.deepEqual(
+  unrelatedSupports.map(issue => [issue.line, issue.message.split(' ', 1)[0]]),
+  [
+    [2, ':has('],
+    [2, '@property'],
+    [3, ':has('],
+    [4, ':has('],
+    [5, ':has('],
+    [6, '@property'],
+    [7, '@property'],
+    [8, ':has('],
+    [9, '@property'],
+  ],
+);
+console.log('PASS irrelevant, negated and partly guarded @supports cannot protect :has() or @property');
+
+for (const rule of ['@media (min-width: 1px)', '@supports (display: grid)', '@container (width > 1px)', '@layer ui']) {
+  const css = `.a { ${rule} { color: red; } }`;
+  const issues = checkCssTextCompat(css, 'nested.css');
+  assert.equal(issues.length, 1, css);
+  assert.match(issues[0].message, /未展平的嵌套规则/);
+  assert.equal(checkCssTextCompat(css, 'nested.less').length, 0);
+}
+console.log('PASS compiled at-rule blocks inside selectors are rejected, with LESS nesting still allowed');
+
+const escapedCss = [
+  String.raw`/* .comment { color: \63 olor-mix(in srgb, red, white); } */`,
+  String.raw`.content { content: "\63 olor-mix(in srgb, red, white)"; }`,
+  String.raw`.hex { color: \63 olor-mix(in srgb, red 50%, transparent); }`,
+  String.raw`.dash { color: color\2d mix(in srgb, red, white); }`,
+  String.raw`.has\3a has(*) { color: red; }`,
+  String.raw`@\70 roperty --unsafe { inherits: false; }`,
+  String.raw`.literal { color: color\-mix(in srgb, red, white); }`,
+  String.raw`.multiline { color: \000063` + '\r\nolor-mix(in srgb, red, white); }',
+  '.following { color: oklch(50% 0 0); }',
+].join('\n');
+assert.deepEqual(
+  checkCssTextCompat(escapedCss, 'escaped.css').map(issue => [
+    issue.line,
+    issue.message.split(' ', 1)[0],
+    issue.snippet,
+  ]),
+  [
+    [3, 'color-mix(', String.raw`\63 olor-mix(in srgb, red 50%, transparent); }`],
+    [4, 'color-mix(', String.raw`color\2d mix(in srgb, red, white); }`],
+    [5, ':has(', String.raw`\3a has(*) { color: red; }`],
+    [6, '@property', String.raw`@\70 roperty --unsafe { inherits: false; }`],
+    [7, 'color-mix(', String.raw`color\-mix(in srgb, red, white); }`],
+    [8, 'color-mix(', String.raw`\000063`],
+    [10, 'oklch(', 'oklch(50% 0 0); }'],
+  ],
+);
+assert.deepEqual(
+  checkCssTextCompat(
+    String.raw`
+@su\70 ports (color: color\2d mix(in srgb, red, white)) {
+  .literal\{ { color: \63 olor-mix(in srgb, red, white); }
+}`,
+    'guarded-escape.css',
+  ),
+  [],
+);
+console.log('PASS CSS escapes cannot hide incompatible features and preserve original diagnostic lines and snippets');
+
+const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'audit-webview-compat-')));
+function put(relative: string, contents: string) {
+  const filename = path.join(root, relative);
+  fs.mkdirSync(path.dirname(filename), { recursive: true });
+  fs.writeFileSync(filename, contents);
+}
+
+function requiredHtml(build: string) {
+  for (const page of [
+    'index',
+    'mobile',
+    'mobileChart',
+    'mobileFlowChart',
+    'mobileGunter',
+    'mobileLog',
+    'nativeEmbedCustomWidget',
+    'viewembed',
+    'custompageembed',
+    'chartembed',
+    'chatbotembed',
+    'recordshare',
+    'workflowrecordshare',
+    'custompageshare',
+    'viewshare',
+    'publicQuery',
+    'publicworksheet',
+    'chatbotshare',
+    'calendar-share',
+    'mingoshare',
+    'statisticschartshare',
+    'kcshare',
+    'kcsharefolder',
+    'excelfile',
+    'portalLogin',
+    'portalFindPassWord',
+    'privacyOrAgreen',
+    'recordfileupload',
+  ]) {
+    put(`${build}/files/${page}.html`, '<!doctype html><title>Protected fixture</title>');
+  }
+}
+
+try {
+  put(
+    'src/pages/Mobile/clean.tsx',
+    `
+// import 'src/desktop-modern/comment';
+const example = "require('src/desktop-modern/string')";
+import 'src/common/shared';
+  `,
+  );
+  put('src/pages/Mobile/excluded.spec.ts', "import 'src/desktop-modern/fixture';");
+  assert.deepEqual(checkUnidirectionalImports(root), { fileCount: 1, issues: [] });
+
+  put('src/pages/Mobile/bad.tsx', "\nimport 'src/desktop-modern/scope';");
+  const firstImport = checkUnidirectionalImports(root);
+  assert.equal(firstImport.issues.length, 1);
+  assert.equal(firstImport.issues[0].filename, path.join(root, 'src/pages/Mobile/bad.tsx'));
+  assert.equal(firstImport.issues[0].line, 2);
+  assert.match(firstImport.issues[0].message, /反向依赖 desktopModern 或 desktop-modern/);
+  assert.equal(firstImport.issues[0].snippet, 'src/pages/Mobile/bad.tsx -> src/desktop-modern/scope');
+  console.log("PASS counterexample: Mobile/bad.tsx importing 'src/desktop-modern/scope' is blocked");
+
+  put('src/common/preall.tsx', "const scope = import('../desktop-modern/scope');");
+  put('src/utils/common.ts', 'import scope = require("../desktop-modern/scope");');
+  put('src/components/Form/core/index.jsx', "const scope = require('src/desktop-modern/scope');");
+  put('src/ming-ui/clean.less', '.example { content: "@import \'src/desktop-modern/example\'"; }');
+  put('src/ming-ui/scope.less', '@import (reference) /* a } */ "src/desktop-modern/scope.less";');
+  put('src/pages/Mobile/scope.css', '@import url(../../desktop-modern/scope.css);');
+  const unidirectional = checkUnidirectionalImports(root);
+  assert.equal(unidirectional.fileCount, 8);
+  assert.deepEqual(
+    unidirectional.issues.map(issue => path.relative(root, issue.filename)),
+    [
+      'src/common/preall.tsx',
+      'src/utils/common.ts',
+      'src/ming-ui/scope.less',
+      'src/components/Form/core/index.jsx',
+      'src/pages/Mobile/bad.tsx',
+      'src/pages/Mobile/scope.css',
+    ],
+  );
+  console.log('PASS import boundary recognizes static and dynamic import, require, and CSS/LESS @import');
+
+  put('src/pages/Mobile/a.ts', "import 'src/components/b.js'; import './excluded.spec';");
+  put('src/components/b.ts', "export { scope } from 'src/desktopModern/scope';");
+  put('src/desktopModern/scope.ts', 'export const scope = true;');
+  put('src/router/index.tsx', "import 'worksheet/bridge'; import 'node_modules/fake';");
+  put('src/pages/worksheet/bridge/index.tsx', "export * from 'statistics/helper';");
+  put('src/pages/Statistics/helper.ts', "import '../../router/index'; import '../../desktop-modern/other';");
+  put('src/desktop-modern/other/index.ts', "import 'src/never-reached';");
+  put('node_modules/fake/index.js', "import 'src/desktopModern/skip';");
+  const linked = checkUnidirectionalImports(root);
+  assert.ok(
+    linked.issues.some(
+      issue => issue.snippet === 'src/pages/Mobile/a.ts -> src/components/b.ts -> src/desktopModern/scope.ts',
+    ),
+  );
+  assert.ok(
+    linked.issues.some(
+      issue =>
+        issue.snippet ===
+        'src/router/index.tsx -> src/pages/worksheet/bridge/index.tsx -> src/pages/Statistics/helper.ts -> src/desktop-modern/other/index.ts',
+    ),
+  );
+  assert.ok(!linked.issues.some(issue => /fake|excluded|never-reached/.test(issue.snippet)));
+  put('src/pages/Mobile/a.ts', "import 'src/components/detour'; import 'src/components/b.js';");
+  put('src/components/detour.ts', "import './b';");
+  assert.deepEqual(
+    checkUnidirectionalImports(root)
+      .issues.filter(issue => /desktopModern\/scope\.ts$/.test(issue.snippet))
+      .map(issue => issue.snippet),
+    ['src/pages/Mobile/a.ts -> src/components/b.ts -> src/desktopModern/scope.ts'],
+  );
+  console.log(
+    'PASS BFS handles aliases, index files and cycles, and reports shortest mobile and classic import chains',
+  );
+
+  const build = path.join(root, 'build');
+  requiredHtml('build');
+  put('build/dist/single/manifest.json', '{}');
+  put('build/dist/singleExtractModules/manifest.json', '{}');
+  put('build/files/mobile.html', '<link rel=stylesheet href="/dist/pack/mobile.css">');
+  put('build/dist/pack/mobile.css', '.mobile { color: red; }');
+  put('build/dist/manifest.json', '{"desktopModernCss":{"css":"hashed.css"}}');
+  assert.deepEqual(checkProtectedEntries(build), { fileCount: 32, issues: [] });
+  fs.rmSync(path.join(build, 'files/index.html'));
+  assert.deepEqual(checkProtectedEntries(build).issues, [
+    { filename: path.join(build, 'files/index.html'), message: '缺少必检受保护入口' },
+  ]);
+  put('build/files/index.html', '<!doctype html><title>Classic</title>');
+  fs.rmSync(path.join(build, 'files/mobile.html'));
+  assert.deepEqual(checkProtectedEntries(build).issues, [
+    { filename: path.join(build, 'files/mobile.html'), message: '缺少必检受保护入口' },
+  ]);
+  console.log('PASS missing index.html or mobile.html fails the protected-entry audit');
+
+  put('build/files/mobile.html', '<script>const flag = "__PD_DESKTOP_MODERN_CSS__";</script>');
+  const firstEntry = checkProtectedEntries(build);
+  assert.equal(firstEntry.issues.length, 1);
+  assert.equal(firstEntry.issues[0].filename, path.join(build, 'files/mobile.html'));
+  assert.match(firstEntry.issues[0].message, /__PD_DESKTOP_MODERN_CSS__/);
+  console.log('PASS counterexample: mobile.html containing __PD_DESKTOP_MODERN_CSS__ is blocked');
+
+  put('build/dist/single/manifest.json', '{"mobile":{"css":"pack/desktop-modern.css"}}');
+  put('build/dist/singleExtractModules/manifest.json', '{"desktopModernHelpers":{"js":"injected.js"}}');
+  put('build/dist/singleExtractModules/pack/injected.js', 'const first = 1;');
+  put('build/dist/pack/hashed.css', '.desktop { color: red; }');
+  put(
+    'build/files/nativeEmbedCustomWidget.html',
+    '<script src="/dist/singleExtractModules/pack/injected.js?v=1"></script>',
+  );
+  put(
+    'build/files/portal.html',
+    '<link href="/dist/pack/hashed.css"><link href="https://external.example/%64esktopModernCss.css">',
+  );
+  const entries = checkProtectedEntries(build);
+  assert.equal(entries.issues.filter(issue => /manifest/.test(issue.message)).length, 2);
+  assert.deepEqual(
+    entries.issues.filter(issue => /直接引用/.test(issue.message)).map(issue => issue.snippet),
+    [
+      '/dist/singleExtractModules/pack/injected.js?v=1',
+      '/dist/pack/hashed.css',
+      'https://external.example/%64esktopModernCss.css',
+    ],
+  );
+  console.log(
+    'PASS protected manifests and direct desktop assets are blocked, including hashed and URL-encoded filenames',
+  );
+
+  put('docker/portal.rewrite.setting', 'rewrite ^/legacy /legacy.example.html break;\n');
+  put('docker/rewrite.setting', 'rewrite ^/desktop-modern$ /desktop-modern.html break;\n');
+  put('build/files/desktop-modern.html', '<html data-pd-desktop="1"></html>');
+  put('build/files/legacy.example.html', '<script src="./relative.js"></script>');
+  put('build/files/relative.js', 'const name = "desktop-modern";');
+  put(
+    'build/files/index.html',
+    '<script src="https://cdn.example.com/files/hap/dist/pack/common.abc123.entry.js?v=4"></script>',
+  );
+  const commonJs = 'build/dist/pack/common.abc123.entry.js';
+  put(commonJs, 'window.__PD_SYNC_DESKTOP_SCOPE__ = true;');
+  put('build/files/viewembed.html', '<link rel="stylesheet" href="/prefix/dist/pack/embed.f00.css">');
+  put('build/dist/pack/embed.f00.css', '[data-pd-desktop] { color: black; }');
+  assert.deepEqual(
+    checkProtectedEntries(build)
+      .issues.filter(issue => /直接资产包含/.test(issue.message))
+      .map(issue => path.relative(build, issue.filename)),
+    ['dist/pack/common.abc123.entry.js', 'dist/pack/embed.f00.css', 'files/relative.js'],
+  );
+  assert.ok(!checkProtectedEntries(build).issues.some(issue => issue.filename.endsWith('/desktop-modern.html')));
+  console.log(
+    'PASS protected entries scan CDN-hashed JS, prefixed CSS and relative assets in deployed rewrite targets',
+  );
+  for (const marker of ['__PD_SYNC_DESKTOP_SCOPE__', '__PD_DESKTOP_BOOT__', '__PD_SYNC_DESKTOP_BOOT__']) {
+    put(commonJs, `window.${marker} = true;`);
+    const issue = checkProtectedEntries(build).issues.find(issue => issue.filename === path.join(root, commonJs));
+    assert.ok(issue?.message.includes(marker), marker);
+  }
+  console.log('PASS shared common.js rejects the desktop scope hook and both desktop hook prefixes');
+
+  const isolated = path.join(root, 'isolated');
+  put(
+    'isolated/tools/audit-webview-compat.ts',
+    fs.readFileSync(path.join(__dirname, 'audit-webview-compat.ts'), 'utf8'),
+  );
+  function audit(expected: number, ...flags: string[]) {
+    const result = spawnSync(process.execPath, [path.join(isolated, 'tools/audit-webview-compat.ts'), ...flags], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        NODE_PATH: [path.join(__dirname, '../node_modules'), process.env.NODE_PATH]
+          .filter(Boolean)
+          .join(path.delimiter),
+      },
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, expected, `${result.stdout}\n${result.stderr}`);
+    return result;
+  }
+
+  const defaults = audit(0);
+  assert.match(defaults.stdout, /--source-protected 通过[\s\S]*--unidirectional 通过/);
+  assert.doesNotMatch(defaults.stdout, /--dist|--protected-entries/);
+  for (const flag of ['--dist', '--dist-core']) {
+    assert.match(audit(1, flag).stderr, /build\/dist 构建产物目录不存在/);
+  }
+  console.log('PASS CLI defaults to source checks without a build and explicit dist modes fail without build/dist');
+
+  put('isolated/src/common/preall.tsx', "import 'ming-ui/styleBridge';");
+  put('isolated/src/ming-ui/styleBridge.ts', "import 'mobile/component';");
+  put('isolated/src/pages/Mobile/component/index.tsx', "import 'src/components/deps/entry.less';");
+  put('isolated/src/components/deps/entry.less', '@import "shared.less";');
+  const sharedStyle = 'isolated/src/components/deps/shared.less';
+  put(sharedStyle, '.shared { color: color-mix(in srgb, red, white); }');
+  put('isolated/src/router/index.tsx', "import 'src/pages/Desktop/legacy.css';");
+  put('isolated/src/pages/Desktop/legacy.css', '.desktop { color: color-mix(in srgb, red, white); }');
+  const incompatibleShared = audit(1, '--source-protected');
+  assert.match(incompatibleShared.stderr, /src\/components\/deps\/shared\.less:1 color-mix\(/);
+  assert.doesNotMatch(incompatibleShared.stderr, /Desktop\/legacy\.css/);
+  put(sharedStyle, '.shared { color: red; }');
+  console.log('PASS --source-protected checks shared CSS reached through source and LESS imports');
+
+  requiredHtml('isolated/build');
+  const mobileHref = '<link rel="stylesheet" href="/dist/singleExtractModules/pack/shared.css">';
+  const commonHref =
+    '<link rel="stylesheet" href="https://cdn.example.com/prefix/dist/singleExtractModules/pack/common.b12.css">';
+  put('isolated/build/files/mobile.html', mobileHref + commonHref);
+  put(
+    'isolated/build/files/viewembed.html',
+    '<base href="/site/dist/single/pack/"><link rel="stylesheet" href="./embed.b23.css">',
+  );
+  put('isolated/build/files/index.html', '<link rel="stylesheet" href="/dist/pack/pages/legacy.css">');
+  const mainManifest = 'isolated/build/dist/manifest.json';
+  const sharedEntry = { css: { css: 'shared.css' } };
+  const desktopKey = 'desktop-modern-0ce63e7b7d3d5f0698e0ce92508fa1eb';
+  const desktopEntry = { css: '7f7024a37b7b97413159.css', js: `${desktopKey}.abc123.entry.js` };
+  const hashedManifest = JSON.stringify({ ...sharedEntry, [desktopKey]: desktopEntry });
+  const desktopTemplate = 'isolated/build/files/desktop-modern.html';
+  const desktopUrl = `https://cdn.example.com/site/dist/pack/${desktopEntry.css}?v=2`;
+  const desktopJsUrl = `https://cdn.example.com/site/dist/pack/${desktopEntry.js}?v=2`;
+  const desktopLink = `<link rel="stylesheet" href="${desktopUrl}">`;
+  const desktopScript = `<script src="${desktopJsUrl}"></script>`;
+  const blockingDesktop = `<head>${desktopLink}</head><body>${desktopScript}</body>`;
+  put(mainManifest, hashedManifest);
+  put(desktopTemplate, blockingDesktop);
+  put('isolated/build/dist/single/manifest.json', '{"css":{"css":"pack/shared.css"}}');
+  put('isolated/build/dist/singleExtractModules/manifest.json', '{"css":{"css":"shared.css"}}');
+  const coreAssets = [
+    'pack/shared.css',
+    `pack/${desktopEntry.css}`,
+    'single/pack/shared.css',
+    'singleExtractModules/pack/shared.css',
+  ];
+  const safeCss = '.entry { color: red; }';
+  const mobileCore = '.adm-popup-body { color: red; }\n@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }';
+  const legacyCss = '.legacy { color: color-mix(in srgb, red, white); }';
+  const distFixture = 'isolated/build/dist';
+  const desktopJs = `${distFixture}/pack/${desktopEntry.js}`;
+  const runtimeOptions = Array.from({ length: 20 }, (_, index) => `/desktop-modern/app/${index}`);
+  const desktopStartup = `
+document.documentElement.setAttribute('data-pd-desktop', '1');
+mountMainApp(${JSON.stringify(runtimeOptions)});`;
+  assert.ok(Buffer.byteLength(desktopStartup) > 500);
+  put(desktopJs, desktopStartup);
+  const mobileCoreAsset = `${distFixture}/${coreAssets.at(-1)}`;
+  for (const asset of coreAssets) {
+    const filename = `${distFixture}/${asset}`;
+    put(filename, filename === mobileCoreAsset ? mobileCore : safeCss);
+  }
+  put(`${distFixture}/pack/pages/legacy.css`, legacyCss);
+  const sharedMobileAsset = `${distFixture}/singleExtractModules/pack/common.b12.css`;
+  const embedAsset = `${distFixture}/single/pack/embed.b23.css`;
+  put(sharedMobileAsset, safeCss);
+  put(embedAsset, safeCss);
+
+  const builtDefaults = audit(0);
+  assert.deepEqual(builtDefaults.stdout.match(/^--[\w-]+(?= 通过)/gm), [
+    '--source-protected',
+    '--unidirectional',
+    '--protected-entries',
+    '--dist-core',
+  ]);
+  assert.match(audit(0, '--dist-core').stdout, /--dist-core 通过，检查 39 个文件，发现 0 处问题。/);
+  assert.match(audit(1, '--dist').stderr, /pack\/pages\/legacy\.css:1 color-mix\(/);
+  console.log(
+    'PASS default and --dist-core accept clean core CSS with flat legacy chunks, while --dist reports legacy CSS',
+  );
+
+  put(mainManifest, JSON.stringify({ ...sharedEntry, 'desktop-modern-not-hex': desktopEntry }));
+  const missingDesktop = audit(1, '--dist-core');
+  assert.match(missingDesktop.stderr, /主站 manifest 缺少 desktop-modern-<hash> 或 desktopModernCss 入口/);
+  put(mainManifest, JSON.stringify({ ...sharedEntry, desktopModernCss: desktopEntry }));
+  audit(0, '--dist-core');
+  put(
+    mainManifest,
+    JSON.stringify({ ...sharedEntry, [desktopKey]: { js: desktopEntry.js }, desktopModernCss: desktopEntry }),
+  );
+  assert.match(audit(1, '--dist-core').stderr, /核心入口 desktop-modern-[0-9a-f]+ 缺少有效的 CSS 产物路径/);
+  put(mainManifest, hashedManifest);
+  console.log('PASS --dist-core requires a hex desktop manifest key and accepts the legacy desktopModernCss key');
+
+  fs.rmSync(path.join(root, desktopTemplate));
+  assert.match(audit(1, '--dist-core').stderr, /desktop-modern\.html 缺少桌面 HTML 入口/);
+  for (const html of [
+    `<head><script>document.head.innerHTML += ${JSON.stringify(desktopLink)};</script></head>`,
+    `<head><link rel="preload" as="style" href="${desktopUrl}"></head>`,
+    `<head><template>${desktopLink}</template></head>`,
+    '<head><link rel="stylesheet" href="/dist/pack/shared.css"></head>',
+    `<head><!-- ${desktopLink} --></head>`,
+    `<head></head><body>${desktopLink}</body>`,
+    desktopLink,
+    ...['disabled', 'onload=""', 'media="not all"', 'media="print"', 'rel="preload stylesheet"'].map(
+      attrs =>
+        `<head><link ${attrs} ${attrs.startsWith('rel=') ? '' : 'rel="stylesheet"'} href="${desktopUrl}"></head>`,
+    ),
+  ]) {
+    put(desktopTemplate, html + desktopScript);
+    const unlinkedDesktop = audit(1, '--dist-core');
+    assert.match(unlinkedDesktop.stderr, /desktop-modern\.html 桌面入口缺少静态 <link rel="stylesheet">/);
+    assert.ok(unlinkedDesktop.stderr.includes(desktopEntry.css));
+  }
+  for (const media of ['', 'ALL', 'ScReEn']) {
+    put(desktopTemplate, `<head><link rel="StyleSheet" media="${media}" href="${desktopUrl}"></head>${desktopScript}`);
+    audit(0, '--dist-core');
+  }
+  put(desktopTemplate, blockingDesktop);
+  console.log('PASS --dist-core requires an enabled, blocking stylesheet in the explicit desktop head');
+
+  const emptyDesktop =
+    '"use strict";(()=>{(self.webpackChunkmingdao_web=self.webpackChunkmingdao_web||[]).push([[1477],{64874(){}},e=>{var _=a=>e(a),b=_(64874)}]);})();\n';
+  assert.equal(Buffer.byteLength(emptyDesktop), 146);
+  put(desktopJs, emptyDesktop);
+  assert.match(audit(1, '--dist-core').stderr, /桌面 JS 入口产物仅 146 字节，须大于 500 字节/);
+  const paddedShell = `${emptyDesktop.replace('[1477]', '["desktop-modern"]')} /* mountMainApp ${'x'.repeat(500)} */`;
+  put(desktopJs, paddedShell);
+  assert.match(audit(1, '--dist-core').stderr, /桌面 JS 入口产物缺少启动特征/);
+  fs.rmSync(path.join(root, desktopJs));
+  assert.match(audit(1, '--dist-core').stderr, /桌面入口 desktop-modern-[0-9a-f]+ 的 JS 产物不存在/);
+  put(desktopJs, desktopStartup);
+  audit(0, '--dist-core');
+  console.log('PASS --dist-core rejects missing and tree-shaken desktop JS and accepts executable desktop startup');
+
+  put(`${distFixture}/old/${desktopEntry.js}`, desktopStartup);
+  for (const script of [
+    '',
+    `<!-- ${desktopScript} -->`,
+    `<template>${desktopScript}</template>`,
+    `<noscript>${desktopScript}</noscript>`,
+    `<script type="application/json" src="${desktopJsUrl}"></script>`,
+    `<script type="text/javascript; charset=utf-8" src="${desktopJsUrl}"></script>`,
+    `<script nomodule src="${desktopJsUrl}"></script>`,
+    `<link rel="modulepreload" href="${desktopJsUrl}">`,
+    `<script src="/dist/old/${desktopEntry.js}"></script>`,
+  ]) {
+    put(desktopTemplate, `<head>${desktopLink}</head><body>${script}</body>`);
+    const missingScript = audit(1, '--dist-core');
+    assert.match(
+      missingScript.stderr,
+      /desktop-modern\.html 桌面入口缺少引用 manifest JS 产物的可执行 <script src="\.\.\.">/,
+      script,
+    );
+    assert.ok(missingScript.stderr.includes(`dist/pack/${desktopEntry.js}`));
+  }
+  for (const script of [
+    `<script defer type="text/javascript" src="./dist/pack/${desktopEntry.js}"></script>`,
+    `<script type="module" src="/site/dist/pack/${desktopEntry.js}"></script>`,
+    desktopScript,
+  ]) {
+    put(desktopTemplate, `<head>${desktopLink}</head><body>${script}</body>`);
+    audit(0, '--dist-core');
+  }
+  put(desktopTemplate, blockingDesktop);
+  console.log('PASS --dist-core requires an executable script tag for the exact manifest desktop JS');
+
+  for (const asset of coreAssets) {
+    const filename = `${distFixture}/${asset}`;
+    const good = filename === mobileCoreAsset ? mobileCore : safeCss;
+    put(filename, `${legacyCss}\n${good}`);
+    const brokenCore = audit(1, '--dist-core');
+    assert.ok(brokenCore.stderr.includes(`build/dist/${asset}:1 color-mix(`), brokenCore.stderr);
+    put(filename, good);
+  }
+  console.log('PASS --dist-core blocks unguarded color-mix in all three main CSS entries and the hashed desktop entry');
+
+  put(sharedMobileAsset, legacyCss);
+  put(embedAsset, '.embed:has(*) { color: blue; }');
+  const incompatibleLinks = audit(1, '--dist-core');
+  assert.match(incompatibleLinks.stderr, /singleExtractModules\/pack\/common\.b12\.css:1 color-mix\(/);
+  assert.match(incompatibleLinks.stderr, /single\/pack\/embed\.b23\.css:1 :has\(/);
+  put(sharedMobileAsset, safeCss);
+  put(embedAsset, safeCss);
+  console.log('PASS --dist-core blocks unguarded modern CSS in actual mobile common.css and viewembed stylesheets');
+
+  fs.rmSync(path.join(root, embedAsset));
+  assert.match(audit(1, '--dist-core').stderr, /viewembed\.html 受保护入口的直接样式表无法映射到构建产物/);
+  put(embedAsset, safeCss);
+
+  put(mobileCoreAsset, '@keyframes fadeIn { to { opacity: 1; } }');
+  put(sharedMobileAsset, '.adm-popup-body { color: red; }');
+  const splitMobile = audit(1, '--dist-core');
+  assert.match(splitMobile.stderr, /首个样式表缺少 basic\.css 的 \.adm-popup-body/);
+  put(mobileCoreAsset, '.adm-popup-body { color: red; }\n@keyframes other { to { opacity: 1; } }');
+  assert.match(audit(1, '--dist-core').stderr, /animate\.css 的 @keyframes fadeIn/);
+  put(mobileCoreAsset, mobileCore);
+  put(sharedMobileAsset, safeCss);
+  put('isolated/build/files/mobile.html', commonHref + mobileHref);
+  assert.match(audit(1, '--dist-core').stderr, /mobile\.html 首个样式表必须是 manifest 的核心 css 入口/);
+  put('isolated/build/files/mobile.html', mobileHref + commonHref);
+  console.log('PASS --dist-core blocks split or reordered mobile core CSS');
+
+  const legacyAsset = `${distFixture}/pack/pages/legacy.css`;
+  put(legacyAsset, `${legacyCss}\n.parent {\n  .child { color: red; }\n}`);
+  const nestedChunk = audit(1);
+  assert.match(nestedChunk.stdout, /--dist-core 失败，检查 39 个文件，发现 1 处问题。/);
+  assert.match(nestedChunk.stderr, /pack\/pages\/legacy\.css:3 CSS 存在未展平的嵌套选择器/);
+  assert.doesNotMatch(nestedChunk.stderr, /color-mix/);
+  console.log('PASS the default gate blocks unflattened nesting in a non-core CSS chunk');
+
+  put(legacyAsset, legacyCss);
+  fs.rmSync(path.join(root, distFixture, 'pack', desktopEntry.css));
+  const brokenBuild = audit(1, '--dist-core');
+  assert.match(brokenBuild.stderr, /manifest\.json 核心入口 desktop-modern-[0-9a-f]+ 的 CSS 产物不存在/);
+  fs.rmSync(path.join(root, distFixture, 'singleExtractModules/manifest.json'));
+  const missingManifest = audit(1, '--dist-core');
+  assert.match(missingManifest.stderr, /singleExtractModules[/\\]manifest\.json 缺少构建 manifest/);
+  console.log('PASS --dist-core fails when a core CSS artifact or a required manifest is missing');
+} finally {
+  fs.rmSync(root, { recursive: true, force: true });
+}

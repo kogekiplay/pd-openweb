@@ -132,7 +132,7 @@ let SelectionIndicator = class SelectionIndicator extends React.Component<any, a
         {editIndex !== null && (
           <SelectionIndicatorWrapper
             color={
-              searchRecordId ? 'rgba(255, 147, 0, .09);' : 'color-mix(in srgb, var(--color-primary) 6%, transparent)'
+              searchRecordId ? 'rgba(255, 147, 0, .09);' : 'var(--color-primary-6)'
             }
             style={{
               top: editIndex * rowHeight + headerHeight + chartScroll.y,

@@ -10,7 +10,7 @@
  *   node tools/capture-contrast.ts        # 打出可粘贴的源码
  * 在目标页面控制台里跑，直接看返回的数组。
  *
- * 【判据用 WCAG AA】正文 4.5:1，大号（>=18.66px）或加粗大字（>=14px 且 >=600）3:1。
+ * 【判据用 WCAG AA】正文 4.5:1，大号（>=24px）或加粗大字（>=18.66px 且 >=700）3:1。
  *
  * 【这个文件必须用纯 JS 语法写，不能加类型标注】理由同 geometry-probe.ts：
  * 它要被原样粘进浏览器控制台。写成 .ts 只是为了进类型门禁。
@@ -35,6 +35,12 @@
  *   探针只负责报数，判断是人的事。
  */
 export function captureContrast() {
+  // getComputedStyle 返回 CSS px。18pt = 24px，14pt ≈ 18.67px。
+  function requiredContrast(sizePx, weight) {
+    const largeText = sizePx >= 24 || (weight >= 700 && sizePx >= 18.66);
+    return largeText ? 3 : 4.5;
+  }
+
   function parse(c) {
     const m = (c || '').match(/rgba?\(([^)]+)\)/);
     if (!m) return null;
@@ -110,8 +116,7 @@ export function captureContrast() {
     const cr = ratio(eff, bg);
 
     const size = parseFloat(s.fontSize);
-    const bold = parseInt(s.fontWeight, 10) >= 600;
-    const need = size >= 18.66 || (size >= 14 && bold) ? 3 : 4.5;
+    const need = requiredContrast(size, parseFloat(s.fontWeight));
     if (cr >= need) continue;
 
     let cls = '';

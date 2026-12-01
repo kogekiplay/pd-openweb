@@ -69,8 +69,30 @@ const ALPHA: Record<ThemeMode, { focusOuter: number; transparent: number; transp
  *
  * · --color-app 系列：真·死变量（全仓无赋值），已在同批改指 --color-primary 后删除。
  */
-function alpha(color: string, a: number): string {
-  return new TinyColor(color).setAlpha(a).toRgbString();
+function alpha(color: string | TinyColor, a: number): string {
+  return (color instanceof TinyColor ? color.clone() : new TinyColor(color)).setAlpha(a).toRgbString();
+}
+
+/**
+ * 与透明色按比例混色：对半透明基色执行乘法 alpha（`baseAlpha * ratio`），
+ * 与原生透明混色乘法规则在明暗两态下保持精确一致；对不透明基色等价于 `alpha(color, ratio)`。
+ */
+export function mixWithTransparent(color: string | TinyColor, ratio: number): string {
+  const tc = color instanceof TinyColor ? color.clone() : new TinyColor(color);
+  const mixedAlpha = tc.getAlpha() * ratio;
+  if (mixedAlpha <= 0) {
+    return tc.setAlpha(0).toRgbString();
+  }
+  if (mixedAlpha >= 1) {
+    return tc.setAlpha(1).toRgbString();
+  }
+  const formatted = Number(mixedAlpha.toFixed(4)) || Number(mixedAlpha.toPrecision(2));
+  return tc.setAlpha(0.5).toRgbString().replace(/0\.5\)$/, `${formatted})`);
+}
+
+function rgbChannels(color: string | TinyColor): string {
+  const { r, g, b } = (color instanceof TinyColor ? color : new TinyColor(color)).toRgb();
+  return `${r}, ${g}, ${b}`;
 }
 
 /**
@@ -209,6 +231,15 @@ export function buildThemeVars(seed: string, mode: ThemeMode = 'light'): ThemeVa
 
   const a = ALPHA[mode];
   const primary = token.colorPrimary;
+  const neutrals = tintedNeutrals(primary, mode);
+  const overlayInk =
+    mode === 'dark' ? new TinyColor({ r: 230, g: 230, b: 230 }) : new TinyColor({ r: 21, g: 21, b: 21 });
+  const overlayPaper = new TinyColor(mode === 'dark' ? DARK_PAGE_BG : PURE_PAPER);
+  const errorBase = new TinyColor({ r: 244, g: 67, b: 54 });
+  const taskBase = new TinyColor({ r: 1, g: 202, b: 131 });
+  const textTitle = neutrals['--color-text-title'] ?? overlayInk;
+  const appInk = onInk(primary);
+  const appPaper = onPaper(primary);
 
   return {
     // ——— 主色（theme-default.less 的 7 个）———
@@ -244,7 +275,72 @@ export function buildThemeVars(seed: string, mode: ThemeMode = 'light'): ThemeVa
 
     // ——— 带主题倾向的中性色阶 ———
     // 图标、次要文字、分隔线、浅底都走这一套；不含页面底/卡片底/输入框底/正文主文字。
-    ...tintedNeutrals(primary, mode),
+    ...neutrals,
+
+    // ——— Chrome 103 安全的透明阶与 RGB 通道变量 ———
+    // 取代透明混色语法，覆盖共享组件层、移动端、受保护入口与后续桌面端半透明叠层需求。
+    '--color-overlay-ink-2': mixWithTransparent(overlayInk, 0.02),
+    '--color-overlay-ink-4': mixWithTransparent(overlayInk, 0.04),
+    '--color-overlay-ink-5': mixWithTransparent(overlayInk, 0.05),
+    '--color-overlay-ink-6': mixWithTransparent(overlayInk, 0.06),
+    '--color-overlay-ink-8': mixWithTransparent(overlayInk, 0.08),
+    '--color-overlay-ink-9': mixWithTransparent(overlayInk, 0.09),
+    '--color-overlay-ink-10': mixWithTransparent(overlayInk, 0.1),
+    '--color-overlay-ink-12': mixWithTransparent(overlayInk, 0.12),
+    '--color-overlay-ink-13': mixWithTransparent(overlayInk, 0.13),
+    '--color-overlay-ink-15': mixWithTransparent(overlayInk, 0.15),
+    '--color-overlay-ink-16': mixWithTransparent(overlayInk, 0.16),
+    '--color-overlay-ink-18': mixWithTransparent(overlayInk, 0.18),
+    '--color-overlay-ink-20': mixWithTransparent(overlayInk, 0.2),
+    '--color-overlay-ink-24': mixWithTransparent(overlayInk, 0.24),
+    '--color-overlay-paper-3': mixWithTransparent(overlayPaper, 0.03),
+    '--color-overlay-paper-4': mixWithTransparent(overlayPaper, 0.04),
+    '--color-overlay-paper-5': mixWithTransparent(overlayPaper, 0.05),
+    '--color-overlay-paper-6': mixWithTransparent(overlayPaper, 0.06),
+    '--color-overlay-paper-8': mixWithTransparent(overlayPaper, 0.08),
+    '--color-overlay-paper-9': mixWithTransparent(overlayPaper, 0.09),
+    '--color-overlay-paper-10': mixWithTransparent(overlayPaper, 0.1),
+    '--color-overlay-paper-12': mixWithTransparent(overlayPaper, 0.12),
+    '--color-overlay-paper-20': mixWithTransparent(overlayPaper, 0.2),
+    '--color-primary-4': mixWithTransparent(primary, 0.04),
+    '--color-primary-6': mixWithTransparent(primary, 0.06),
+    '--color-primary-8': mixWithTransparent(primary, 0.08),
+    '--color-primary-10': mixWithTransparent(primary, 0.1),
+    '--color-primary-12': mixWithTransparent(primary, 0.12),
+    '--color-primary-13': mixWithTransparent(primary, 0.13),
+    '--color-primary-15': mixWithTransparent(primary, 0.15),
+    '--color-primary-16': mixWithTransparent(primary, 0.16),
+    '--color-primary-20': mixWithTransparent(primary, 0.2),
+    '--color-primary-24': mixWithTransparent(primary, 0.24),
+    '--color-primary-30': mixWithTransparent(primary, 0.3),
+    '--color-primary-40': mixWithTransparent(primary, 0.4),
+    '--color-primary-50': mixWithTransparent(primary, 0.5),
+    '--color-primary-90': mixWithTransparent(primary, 0.9),
+    '--color-primary-bg-12': overlayPaper.clone().mix(primary, 12).toHexString(),
+    '--color-on-app-ink-24': mixWithTransparent(appInk, 0.24),
+    '--color-on-app-ink-30': mixWithTransparent(appInk, 0.3),
+    '--color-on-app-ink-40': mixWithTransparent(appInk, 0.4),
+    '--color-on-app-ink-50': mixWithTransparent(appInk, 0.5),
+    '--color-on-app-ink-60': mixWithTransparent(appInk, 0.6),
+    '--color-on-app-ink-70': mixWithTransparent(appInk, 0.7),
+    '--color-on-app-ink-75': mixWithTransparent(appInk, 0.75),
+    '--color-on-app-ink-80': mixWithTransparent(appInk, 0.8),
+    '--color-on-app-paper-30': mixWithTransparent(appPaper, 0.3),
+    '--color-on-app-paper-60': mixWithTransparent(appPaper, 0.6),
+    '--color-on-app-paper-65': mixWithTransparent(appPaper, 0.65),
+    '--color-on-app-paper-70': mixWithTransparent(appPaper, 0.7),
+    '--color-on-app-paper-75': mixWithTransparent(appPaper, 0.75),
+    '--color-on-app-paper-80': mixWithTransparent(appPaper, 0.8),
+    '--color-on-app-paper-85': mixWithTransparent(appPaper, 0.85),
+    '--color-on-app-paper-90': mixWithTransparent(appPaper, 0.9),
+    '--color-error-6': mixWithTransparent(errorBase, 0.06),
+    '--color-error-20': mixWithTransparent(errorBase, 0.2),
+    '--color-error-40': mixWithTransparent(errorBase, 0.4),
+    '--color-task-20': mixWithTransparent(taskBase, 0.2),
+    '--color-text-title-50': mixWithTransparent(textTitle, 0.5),
+    '--color-primary-rgb': rgbChannels(primary),
+    '--color-overlay-ink-rgb': rgbChannels(overlayInk),
+    '--color-overlay-paper-rgb': rgbChannels(overlayPaper),
 
     // ——— 主题色【之上】的前景色 ———
     // 应用顶栏/左侧导航的底色就是应用色（或它的淡底），上面的文字和图标是
@@ -256,8 +352,8 @@ export function buildThemeVars(seed: string, mode: ThemeMode = 'light'): ThemeVa
     // 实测 rgba(墨,0.4) 落在淡底上：纯黑 2.82，混 8% 是 2.65-2.74，混 18% 掉到 2.47。
     // 8% 是「看得出色相倾向」与「几乎不掉对比度」的折中。
     // 真正让顶栏有主题感的是背景和边框那一侧（它们改用主色，见 AppPkgHeader/index.less）。
-    '--color-on-app-ink': onInk(primary),
-    '--color-on-app-paper': onPaper(primary),
+    '--color-on-app-ink': appInk,
+    '--color-on-app-paper': appPaper,
 
     // ——— 主题色的【实心面】：按钮、徽标、分页当前页 ———
     // 见 solidPrimary 的说明：主色太浅就换用它的深色档，而不是把白字翻成黑字。

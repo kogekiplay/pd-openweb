@@ -154,9 +154,12 @@ const ENTRIES = {
   vendors: ['src/library/jquery/global'],
   // antd 5 的产物里不再有 css，原来靠 babel-plugin-import 的 style:'css' 逐组件引入，
   // 那条链上会带进 antd 的基础重置样式。插件拆掉后必须显式补回来，否则按钮/表单的
-  // 盒模型、字体、行高会退回浏览器默认值。放在 basic.css 【之前】，本仓样式仍然压得住它。
+  // 盒模型、字体、行高会退回浏览器默认值。放在 global.less / basic.css 【之前】，本仓样式仍然压得住它。
+  // global.less 必须显式列在入口里走 less-loader（不能藏在 basic.css 的 @import 里），
+  // 否则其中所有嵌套选择器会绕过 LESS 编译以 Chrome 120+ 原生嵌套形式下发，导致 Chrome 103 样式失效。
   css: [
     'antd/dist/reset.css',
+    'src/common/mdcss/themes/global.less',
     'src/common/mdcss/basic.css',
     'src/common/mdcss/iconfont/mdfont.css',
     'src/common/mdcss/animate.css',
@@ -310,6 +313,9 @@ const NO_SPLIT_PAGE_DIRS = [
 ];
 
 const NO_SPLIT_PAGE_REGEXP = new RegExp(`[\\\\/]src[\\\\/]pages[\\\\/](${NO_SPLIT_PAGE_DIRS.join('|')})[\\\\/]`);
+const DESKTOP_MODERN_MODULE_REGEXP = /[\\/]src[\\/]desktopModern[\\/]/;
+const CORE_CSS_ENTRY_REGEXP =
+  /(?:[\\/]node_modules[\\/]antd[\\/]dist[\\/]reset\.css|[\\/]src[\\/]common[\\/]mdcss[\\/](?:themes[\\/][^\\/]+\.less|basic\.css|iconfont[\\/]mdfont\.css|animate\.css))(?:\?|$|\|)/i;
 
 const getModuleResourceCandidates = module => {
   const candidates = [];
@@ -333,10 +339,22 @@ const getModuleResourceCandidates = module => {
 
 const getModuleResource = module => getModuleResourceCandidates(module)[0] || '';
 
+const isNodeModule = module => {
+  const name =
+    (typeof module.nameForCondition === 'function' ? module.nameForCondition() : '') || module.resource || '';
+  return /[\\/]node_modules[\\/]/.test(name);
+};
+
+const isCoreCssEntryModule = module =>
+  getModuleResourceCandidates(module).some(resource => CORE_CSS_ENTRY_REGEXP.test(resource));
+
 const isNoSplitPageModule = module =>
   getModuleResourceCandidates(module).some(resource => NO_SPLIT_PAGE_REGEXP.test(resource));
 
-const shouldSplitModule = module => !isNoSplitPageModule(module);
+const isDesktopModernModule = module =>
+  getModuleResourceCandidates(module).some(resource => DESKTOP_MODERN_MODULE_REGEXP.test(resource));
+
+const shouldSplitModule = module => !isNoSplitPageModule(module) && !isDesktopModernModule(module);
 
 const getSplitChunksConfig = alonePath => {
   const minChunks = ENV.isProduction ? 2 : 1;
@@ -362,12 +380,15 @@ const getSplitChunksConfig = alonePath => {
           priority: -10,
           reuseExistingChunk: true,
           minSize: 30000,
+          // 排除 ENTRIES.css 的 5 个核心样式文件，避免 basic.css / mdfont.css 被拆到 common.css
+          // 导致层叠顺序错落到 animate.css 之后。
+          test: module => !isCoreCssEntryModule(module),
         },
         node_modules: {
           minSize: 30000,
           name: 'node_modules',
           minChunks,
-          test: /[\\/]node_modules[\\/]/,
+          test: module => !isCoreCssEntryModule(module) && isNodeModule(module),
         },
         default: false,
       },

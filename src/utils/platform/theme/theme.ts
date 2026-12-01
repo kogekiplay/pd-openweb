@@ -1,6 +1,12 @@
-export { getDefaultThemeMode, setBodyThemeMode } from 'src/utils/common';
-
 import { TinyColor } from '@ctrl/tinycolor';
+export { getDefaultThemeMode, setBodyThemeMode } from 'src/utils/common';
+export {
+  getStoredThemeMode,
+  hasStoredThemeMode,
+  resetThemeModeSessionForTest,
+  setStoredThemeMode,
+} from './themeStorage';
+
 export function setAppThemeColor(color: string): boolean {
   const parsedColor = new TinyColor(color);
   if (!parsedColor.isValid) return false;

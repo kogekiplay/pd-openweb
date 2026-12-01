@@ -43,7 +43,7 @@ const RoleSelectWrap = styled.div`
       background: var(--color-background-hover);
     }
     &.current {
-      background: color-mix(in srgb, var(--color-primary) 10%, transparent) !important;
+      background: var(--color-primary-10) !important;
     }
   }
   .emptyWrap {
@@ -61,7 +61,7 @@ const RoleSelectWrap = styled.div`
       background: var(--color-background-hover);
     }
     &.current {
-      background: color-mix(in srgb, var(--color-primary) 10%, transparent) !important;
+      background: var(--color-primary-10) !important;
     }
     .iconBox {
       width: 28px;

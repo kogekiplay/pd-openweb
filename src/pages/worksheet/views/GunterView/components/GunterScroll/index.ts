@@ -1,5 +1,5 @@
 import { OverlayScrollbars } from 'overlayscrollbars';
-import 'overlayscrollbars/styles/overlayscrollbars.css';
+import 'src/ming-ui/components/ScrollView/overlayscrollbars.css';
 
 /**
  * 甘特图的滚动容器，替代原来 vendored 的 iScroll 5.2.0-snapshot（2322 行第三方源码）。

@@ -1,7 +1,7 @@
 @delColor: var(--color-error);
 
 .headerColorSwitch {
-  color: color-mix(in srgb, var(--color-on-app-paper) 80%, transparent);
+  color: var(--color-on-app-paper-80);
 
   &:hover {
     color: var(--color-white);
@@ -65,10 +65,10 @@
       }
     }
     .roledebugSelectWrap {
-      background: color-mix(in srgb, var(--color-on-app-ink) 30%, transparent) !important;
-      color: color-mix(in srgb, var(--color-on-app-paper) 80%, transparent) !important;
+      background: var(--color-on-app-ink-30) !important;
+      color: var(--color-on-app-paper-80) !important;
       a {
-        color: color-mix(in srgb, var(--color-on-app-paper) 80%, transparent) !important;
+        color: var(--color-on-app-paper-80) !important;
       }
       .roledebugSelectWrap-iconWrap:hover,
       .text:hover,
@@ -76,13 +76,13 @@
         color: var(--color-on-app-paper) !important;
       }
       &:hover {
-        border: 1px solid color-mix(in srgb, var(--color-on-app-paper) 30%, transparent) !important;
+        border: 1px solid var(--color-on-app-paper-30) !important;
       }
     }
   }
   &.light {
     .emptyGroupIcon {
-      color: color-mix(in srgb, var(--color-on-app-ink) 40%, transparent) !important;
+      color: var(--color-on-app-ink-40) !important;
     }
     .workSheetItem .nameWrap {
       color: rgb(21, 21, 21) !important;
@@ -90,15 +90,15 @@
     .appConfigIcon > .icon,
     .appIntroIcon,
     .appNameHeaderBoxPortal .icon {
-      color: color-mix(in srgb, var(--color-on-app-ink) 40%, transparent) !important;
+      color: var(--color-on-app-ink-40) !important;
       &:hover {
-        color: color-mix(in srgb, var(--color-on-app-ink) 50%, transparent) !important;
+        color: var(--color-on-app-ink-50) !important;
       }
     }
     .appItemsWrap .topTri {
-      border-top-color: color-mix(in srgb, var(--color-on-app-ink) 40%, transparent) !important;
+      border-top-color: var(--color-on-app-ink-40) !important;
       &:hover {
-        border-top-color: color-mix(in srgb, var(--color-on-app-ink) 50%, transparent) !important;
+        border-top-color: var(--color-on-app-ink-50) !important;
       }
     }
     .appItemsWrap {
@@ -107,45 +107,45 @@
       }
     }
     .homepageIconWrap {
-      background: color-mix(in srgb, var(--color-primary) 4%, transparent) !important;
+      background: var(--color-primary-4) !important;
       .homepageIcon .icon {
-        color: color-mix(in srgb, var(--color-on-app-ink) 30%, transparent);
+        color: var(--color-on-app-ink-30);
       }
       .homepageIcon .item {
-        background: color-mix(in srgb, var(--color-on-app-ink) 30%, transparent);
+        background: var(--color-on-app-ink-30);
       }
       &:hover {
-        background: color-mix(in srgb, var(--color-primary) 8%, transparent) !important;
+        background: var(--color-primary-8) !important;
         .homepageIcon .icon {
-          color: color-mix(in srgb, var(--color-on-app-ink) 70%, transparent);
+          color: var(--color-on-app-ink-70);
         }
         .homepageIcon .item {
-          background: color-mix(in srgb, var(--color-on-app-ink) 70%, transparent);
+          background: var(--color-on-app-ink-70);
         }
       }
     }
     .appIconAndName {
-      color: color-mix(in srgb, var(--color-on-app-ink) 80%, transparent) !important;
+      color: var(--color-on-app-ink-80) !important;
     }
     .sortableItem {
-      color: color-mix(in srgb, var(--color-on-app-ink) 70%, transparent);
+      color: var(--color-on-app-ink-70);
     }
     .leftPointer {
-      border-right-color: color-mix(in srgb, var(--color-on-app-ink) 70%, transparent);
+      border-right-color: var(--color-on-app-ink-70);
       &:not(.disable):hover {
         border-right-color: var(--color-on-app-ink) !important;
       }
       &.disable {
-        border-right-color: color-mix(in srgb, var(--color-on-app-ink) 40%, transparent);
+        border-right-color: var(--color-on-app-ink-40);
       }
     }
     .rightPointer {
-      border-left-color: color-mix(in srgb, var(--color-on-app-ink) 70%, transparent);
+      border-left-color: var(--color-on-app-ink-70);
       &:not(.disable):hover {
         border-left-color: var(--color-on-app-ink) !important;
       }
       &.disable {
-        border-left-color: color-mix(in srgb, var(--color-on-app-ink) 40%, transparent);
+        border-left-color: var(--color-on-app-ink-40);
       }
     }
     /* 【带文字的和纯图标的拆开】原来三个选择器合用 50%，实测生产上「待办」只有 3.64。
@@ -154,15 +154,15 @@
        图标那条留在 50%：非文本对比只要 3:1，本来就够，跟着一起压深反而变闷。 */
     .backlogWrap,
     .appExtensionWrap .appExtensionItem {
-      color: color-mix(in srgb, var(--color-on-app-ink) 80%, transparent) !important;
+      color: var(--color-on-app-ink-80) !important;
       &:hover {
         color: var(--color-on-app-ink) !important;
       }
     }
     .commonUserHandleWrap .icon {
-      color: color-mix(in srgb, var(--color-on-app-ink) 50%, transparent) !important;
+      color: var(--color-on-app-ink-50) !important;
       &:hover {
-        color: color-mix(in srgb, var(--color-on-app-ink) 60%, transparent) !important;
+        color: var(--color-on-app-ink-60) !important;
       }
     }
     .backlogWrap,
@@ -176,27 +176,27 @@
     }
     .LeftAppGroupWrap {
       .appGroupWrap::after {
-        background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+        background-color: var(--color-primary-10);
       }
       .moreIcon,
       .arrowIcon,
       .openIcon {
-        color: color-mix(in srgb, var(--color-on-app-ink) 30%, transparent) !important;
+        color: var(--color-on-app-ink-30) !important;
       }
       .appGroup {
-        color: color-mix(in srgb, var(--color-on-app-ink) 50%, transparent);
+        color: var(--color-on-app-ink-50);
         &.close {
-          color: color-mix(in srgb, var(--color-on-app-ink) 75%, transparent) !important;
+          color: var(--color-on-app-ink-75) !important;
         }
       }
     }
     .roledebugSelectWrap {
-      background: color-mix(in srgb, var(--color-primary) 10%, transparent) !important;
+      background: var(--color-primary-10) !important;
       /* 同上面 .backlogWrap：ink 50% 压在应用色 10% 浅底上实测只有 2.63，
          这是「选择角色」那段文字，12~13px 要 4.5。提到 80%（5.69），hover 给满。 */
-      color: color-mix(in srgb, var(--color-on-app-ink) 80%, transparent) !important;
+      color: var(--color-on-app-ink-80) !important;
       a {
-        color: color-mix(in srgb, var(--color-on-app-ink) 80%, transparent) !important;
+        color: var(--color-on-app-ink-80) !important;
       }
       .roledebugSelectWrap-iconWrap:hover,
       .text:hover,
@@ -204,16 +204,16 @@
         color: var(--color-on-app-ink) !important;
       }
       .roledebugSelectWrap-iconWrap:hover::after {
-        background: color-mix(in srgb, var(--color-primary) 20%, transparent);
+        background: var(--color-primary-20);
       }
     }
     .roleSelectCon {
-      background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      background: var(--color-primary-10);
       /* 同上面两处：这是「选择角色」那段文字，ink 40% 压在应用色 10% 浅底上只有 2.64。
          提到 80%（5.69），hover 给满。
          【注意它不是 .roledebugSelectWrap】两个长得几乎一样、都在顶栏、都叫"选择角色"，
          我一开始改错了那个，量出来纹丝不动才发现。 */
-      color: color-mix(in srgb, var(--color-on-app-ink) 80%, transparent);
+      color: var(--color-on-app-ink-80);
       span:hover,
       i:hover {
         color: var(--color-on-app-ink);
@@ -222,86 +222,86 @@
   }
   &.black {
     .roleSelectCon {
-      background: color-mix(in srgb, var(--color-primary) 15%, transparent);
-      color: color-mix(in srgb, var(--color-on-app-paper) 70%, transparent);
+      background: var(--color-primary-15);
+      color: var(--color-on-app-paper-70);
       span:hover,
       i:hover {
         color: var(--color-on-app-paper);
       }
       &:hover,
       &.active {
-        border: 1px solid color-mix(in srgb, var(--color-on-app-paper) 30%, transparent) !important;
+        border: 1px solid var(--color-on-app-paper-30) !important;
       }
       &.active {
         color: var(--color-on-app-paper);
       }
     }
     .homepageIconWrap {
-      background: color-mix(in srgb, var(--color-primary) 10%, transparent) !important;
+      background: var(--color-primary-10) !important;
       .homepageIcon .icon {
-        color: color-mix(in srgb, var(--color-on-app-paper) 85%, transparent);
+        color: var(--color-on-app-paper-85);
       }
       .homepageIcon .item {
-        background: color-mix(in srgb, var(--color-on-app-paper) 85%, transparent);
+        background: var(--color-on-app-paper-85);
       }
     }
     .appItemsWrap {
       li:hover {
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+        background: var(--color-primary-10);
         .sortableItem {
           color: var(--color-white);
         }
       }
       li.active {
-        background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+        background: var(--color-primary-15);
         .sortableItem {
           color: var(--color-white);
         }
       }
       li .sortableItem {
-        color: color-mix(in srgb, var(--color-on-app-paper) 85%, transparent);
+        color: var(--color-on-app-paper-85);
       }
     }
     .backlogWrap {
-      color: color-mix(in srgb, var(--color-on-app-paper) 85%, transparent) !important;
+      color: var(--color-on-app-paper-85) !important;
     }
     .appGroup {
       .nameWrap {
-        color: color-mix(in srgb, var(--color-on-app-paper) 65%, transparent) !important;
+        color: var(--color-on-app-paper-65) !important;
       }
       &.close {
         .nameWrap {
-          color: color-mix(in srgb, var(--color-on-app-paper) 90%, transparent) !important;
+          color: var(--color-on-app-paper-90) !important;
         }
       }
     }
     .rightArea:hover {
-      background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      background-color: var(--color-primary-10);
     }
     .workSheetLeft .workSheetItem:hover {
-      background-color: color-mix(in srgb, var(--color-primary) 10%, transparent) !important;
+      background-color: var(--color-primary-10) !important;
     }
     .emptyAppItemWrap .emptyAppItem:hover,
     .emptyAppItemWrap .emptyAppItem.active,
     .roledebugSelectWrap {
-      background-color: color-mix(in srgb, var(--color-primary) 15%, transparent) !important;
+      background-color: var(--color-primary-15) !important;
       .roledebugSelectWrap-iconWrap:hover::after {
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+        background: var(--color-primary-10);
       }
     }
   }
 
   &.theme {
     .roleSelectCon {
-      background: color-mix(in srgb, var(--color-on-app-ink) 30%, transparent);
-      color: color-mix(in srgb, var(--color-on-app-paper) 80%, transparent);
+      background: var(--color-on-app-ink-30);
+      color: var(--color-on-app-paper-80);
       span:hover,
       i:hover {
         color: var(--color-on-app-paper);
       }
       &:hover,
       &.active {
-        border: 1px solid color-mix(in srgb, var(--color-on-app-paper) 30%, transparent) !important;
+        border: 1px solid var(--color-on-app-paper-30) !important;
       }
       &.active {
         color: var(--color-on-app-paper);
@@ -309,16 +309,16 @@
     }
     .roledebugSelectWrap {
       .roledebugSelectWrap-iconWrap:hover::after {
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+        background: var(--color-primary-10);
       }
     }
   }
 
   .LeftAppGroupWrap {
     .appGroup {
-      color: color-mix(in srgb, var(--color-on-app-paper) 75%, transparent);
+      color: var(--color-on-app-paper-75);
       &.close {
-        color: color-mix(in srgb, var(--color-on-app-paper) 90%, transparent) !important;
+        color: var(--color-on-app-paper-90) !important;
         .arrowIcon {
           display: block !important;
         }
@@ -327,7 +327,7 @@
     .moreIcon,
     .arrowIcon,
     .openIcon {
-      color: color-mix(in srgb, var(--color-on-app-paper) 70%, transparent) !important;
+      color: var(--color-on-app-paper-70) !important;
     }
   }
 
@@ -349,7 +349,7 @@
       color: var(--color-white);
 
       &:hover {
-        color: color-mix(in srgb, var(--color-on-app-paper) 90%, transparent);
+        color: var(--color-on-app-paper-90);
       }
     }
     .leftAppStyleAppName {
@@ -403,13 +403,13 @@
       display: flex;
       align-items: center;
       padding: var(--space-2);
-      background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      background: var(--color-primary-10);
       border-radius: 8px;
       margin: 0 5px 0 10px;
       cursor: pointer;
       width: max-content;
       &:hover {
-        background: color-mix(in srgb, var(--color-primary) 20%, transparent);
+        background: var(--color-primary-20);
       }
     }
 
@@ -418,7 +418,7 @@
       border-radius: 20px;
       position: relative;
       &:hover {
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+        background: var(--color-primary-10);
       }
     }
 
@@ -461,7 +461,7 @@
     .appConfigIcon {
       position: relative;
       padding-left: 3px;
-      color: color-mix(in srgb, var(--color-on-app-paper) 60%, transparent);
+      color: var(--color-on-app-paper-60);
       margin: 0 var(--space-2) 0 0;
       height: max-content;
 
@@ -531,8 +531,8 @@
     background-color: var(--color-background-primary);
     z-index: 10;
     box-shadow:
-      0px 4px 16px 1px color-mix(in srgb, var(--color-on-app-ink) 24%, transparent),
-      0 0 1px 0 color-mix(in srgb, var(--color-overlay-ink) 12%, transparent);
+      0px 4px 16px 1px var(--color-on-app-ink-24),
+      0 0 1px 0 var(--color-overlay-ink-12);
     /* 浮动弹层补圆角：有投影没圆角，是圆角那批漏掉的一类（同一轮扫出 10 处） */
     border-radius: var(--radius-md);
     transform: scale(0);
@@ -604,7 +604,7 @@
       border-radius: 20px;
       position: relative;
       &:hover {
-        background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+        background-color: var(--color-primary-10);
       }
     }
     .count {
@@ -659,7 +659,7 @@
 
       &:hover,
       &.active {
-        background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+        background: var(--color-primary-15);
 
         .emptyGroupIcon {
           color: var(--color-white);
@@ -673,7 +673,7 @@
     }
 
     .emptyGroupIcon {
-      color: color-mix(in srgb, var(--color-on-app-paper) 60%, transparent);
+      color: var(--color-on-app-paper-60);
     }
   }
 
@@ -682,7 +682,7 @@
     .workflowHelpIconWrap {
       .icon {
         transition: all 0.25s;
-        color: color-mix(in srgb, var(--color-on-app-paper) 80%, transparent);
+        color: var(--color-on-app-paper-80);
 
         &:hover {
           color: var(--color-white);
@@ -718,7 +718,7 @@
 
   .leftPointer {
     .tri(@dir: right);
-    color: color-mix(in srgb, var(--color-on-app-paper) 80%, transparent);
+    color: var(--color-on-app-paper-80);
 
     &:not(.disable):hover {
       color: var(--color-white);
@@ -726,7 +726,7 @@
     }
 
     &.disable {
-      border-right-color: color-mix(in srgb, var(--color-on-app-paper) 60%, transparent);
+      border-right-color: var(--color-on-app-paper-60);
     }
   }
 
@@ -738,7 +738,7 @@
     }
 
     &.disable {
-      border-left-color: color-mix(in srgb, var(--color-on-app-paper) 30%, transparent);
+      border-left-color: var(--color-on-app-paper-30);
     }
   }
 }
@@ -801,12 +801,12 @@
 
   &.active,
   &:hover {
-    background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    background-color: var(--color-primary-8);
     font-weight: bold;
   }
 
   &.active {
-    background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+    background-color: var(--color-primary-15);
     .sortableItem::before {
       content: '';
       position: absolute;

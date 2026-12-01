@@ -127,9 +127,11 @@ const SummaryWrap = styled.div`
       width: auto !important;
     }
 
-    &:has(.cellOptions),
-    .childTableCellValue:has(.cellOptions) {
-      max-width: 100%;
+    @supports selector(:has(*)) {
+      &:has(.cellOptions),
+      .childTableCellValue:has(.cellOptions) {
+        max-width: 100%;
+      }
     }
 
     .mobileRelateRecordWrap {

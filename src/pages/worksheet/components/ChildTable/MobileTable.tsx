@@ -95,7 +95,7 @@ const FlattenContent = styled.div`
     padding-left: 10px;
     border-radius: var(--radius-sm);
     &.expandHeader {
-      background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      background-color: var(--color-primary-10);
     }
     .delete,
     .edit {

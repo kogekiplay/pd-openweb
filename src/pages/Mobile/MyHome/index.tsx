@@ -8,6 +8,7 @@ import login from 'src/api/login';
 import { navigateToLogin } from 'src/router/navigateTo';
 import { emitter, getDefaultThemeMode, pathCompletion, setBodyThemeMode } from 'src/utils/common';
 import { isSandboxEnvironment } from 'src/utils/domain/app/sandbox';
+import { getStoredThemeMode, setStoredThemeMode } from 'src/utils/platform/theme/themeStorage';
 import { getCurrentProject } from 'src/utils/project';
 import { removePssId } from 'src/utils/pssId';
 import TabBar from '../components/TabBar';
@@ -27,7 +28,7 @@ class MyHome extends Component<any, any> {
       visible: false,
       actionKey: getCookie('i18n_langtag') || window.getDefaultLangKey(),
       themeVisible: false,
-      themeKey: localStorage.getItem('themeMode') || getDefaultThemeMode(),
+      themeKey: getStoredThemeMode(getDefaultThemeMode()),
     };
   }
 
@@ -87,7 +88,7 @@ class MyHome extends Component<any, any> {
 
   handleTheme = ({ key }) => {
     this.setState({ themeKey: key, themeVisible: false });
-    localStorage.setItem('themeMode', key);
+    setStoredThemeMode(key);
     window.themeMode = key;
     setBodyThemeMode(key);
     if (['dark', 'light'].includes(key)) {

@@ -11,7 +11,7 @@
     align-items: center;
     /* 跟 worksheetConfigHeader 用同一档主色淡底 —— 两者都是
        「顶层路由 + 属于某个应用」的编辑页头栏，视觉上应当是一类东西。 */
-    background: color-mix(in srgb, var(--color-primary) 12%, var(--color-background-primary));
+    background: var(--color-primary-bg-12);
     z-index: 2;
     box-shadow: var(--shadow-sm);
     &.workflowReleaseHeader {
@@ -29,7 +29,7 @@
       .workflowReturn {
         color: var(--color-white);
         &:hover {
-          background: color-mix(in srgb, var(--color-overlay-ink) 24%, transparent);
+          background: var(--color-overlay-ink-24);
         }
       }
     }

@@ -10,6 +10,7 @@ import AvatorInfo from 'src/pages/Personal/personalInfo/modules/AvatorInfo.jsx';
 import 'src/pages/Personal/personalInfo/modules/index.less';
 import { formatDataForPortalControl, renderText } from 'src/pages/Role/PortalCon/tabCon/util';
 import { browserIsMobile, emitter, getDefaultThemeMode, setBodyThemeMode } from 'src/utils/common';
+import { getStoredThemeMode, setStoredThemeMode } from 'src/utils/platform/theme/themeStorage';
 import BindContactDialog from './BindContactDialog';
 import ChangeAccountDialog from './ChangeAccountDialog';
 import DelDialog from './DelDialog';
@@ -100,13 +101,13 @@ export default function PortalUserInfoDrawer(props) {
 
   const currentLangKey = getCookie('i18n_langtag') || window.getDefaultLangKey();
   const langDropdownData = window.getAllowLangConfig().map(item => ({ text: item.value, value: item.key }));
-  const [themeMode, setThemeMode] = useState(() => localStorage.getItem('themeMode') || getDefaultThemeMode());
+  const [themeMode, setThemeMode] = useState(() => getStoredThemeMode(getDefaultThemeMode()));
 
   const handleThemeChange = useCallback(value => {
     setThemeMode(value);
     setBodyThemeMode(value);
     window.themeMode = value;
-    localStorage.setItem('themeMode', value);
+    setStoredThemeMode(value);
     if (['dark', 'light'].includes(value)) {
       emitter.emit('CHANGE_THEME_MODE', value);
     } else {

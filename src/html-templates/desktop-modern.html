@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0,user-scalable=no, viewport-fit=cover" />
+        <meta name="renderer" content="webkit" />
+        <meta name="force-rendering" content="webkit" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+        <title content="加载中"></title>
+        <style>
+            html[data-theme='dark'] {
+                background-color: #161616;
+            }
+        </style>
+        <script>
+            (function () {
+                var docEl = document.documentElement;
+                var themeMode = '';
+                var modernStorage = null;
+                try {
+                    themeMode = localStorage.themeMode || '';
+                    modernStorage = localStorage.getItem('pd_desktop_modern');
+                } catch (e) {}
+
+                if (
+                    themeMode === 'dark' ||
+                    (themeMode === 'system' &&
+                        window.matchMedia &&
+                        window.matchMedia('(prefers-color-scheme: dark)').matches)
+                ) {
+                    docEl.setAttribute('data-theme', 'dark');
+                }
+
+                var clearDesktopAttrs = function () {
+                    docEl.removeAttribute('data-pd-desktop');
+                    if (typeof docEl.getAttributeNames === 'function') {
+                        var names = docEl.getAttributeNames();
+                        for (var n = 0; n < names.length; n++) {
+                            if (names[n].indexOf('data-pd-') === 0) {
+                                docEl.removeAttribute(names[n]);
+                            }
+                        }
+                    }
+                };
+
+                var search = location.search || '';
+                var queryFlag = null;
+                if (search && typeof URLSearchParams === 'function') {
+                    var q = search.charAt(0) === '?' ? search.slice(1) : search;
+                    queryFlag = new URLSearchParams(q).get('pd_modern');
+                }
+                var flagEnabled =
+                    queryFlag === '0'
+                        ? false
+                        : queryFlag === '1'
+                          ? true
+                          : modernStorage === '0'
+                            ? false
+                            : modernStorage === '1'
+                              ? true
+                              : window.__PD_DESKTOP_MODERN_ENABLED__ !== false;
+
+                if (!flagEnabled) {
+                    clearDesktopAttrs();
+                    return;
+                }
+
+                var ua = (navigator.userAgent || '').toLowerCase();
+                var isMobileOrApp =
+                    Boolean(window.isMingDaoApp) ||
+                    ua.indexOf('mingdao application') >= 0 ||
+                    /iphone|ipad|ipod|android|midp|rv:1\.2\.3\.4|ucweb|windows ce|windows mobile|miniprogram|mobile huaweibrowser|\bmobile\b/i.test(
+                        ua,
+                    ) ||
+                    (ua.indexOf('openharmony') >= 0 && !/\(\s*pc\s*;/i.test(ua));
+                if (isMobileOrApp) {
+                    clearDesktopAttrs();
+                    return;
+                }
+
+                var isPortal =
+                    Boolean(window.md && window.md.global && window.md.global.Account && window.md.global.Account.isPortal) ||
+                    Boolean(window.isPublicApp) ||
+                    (typeof window.subPath === 'string' &&
+                        window.subPath.toLowerCase().slice(-7) === '/portal');
+                if (isPortal) {
+                    clearDesktopAttrs();
+                    return;
+                }
+
+                var isInIframe = false;
+                try {
+                    isInIframe = window.self !== window.top;
+                } catch (e) {
+                    isInIframe = true;
+                }
+                if (isInIframe) {
+                    clearDesktopAttrs();
+                    return;
+                }
+
+                var hash = (location.hash || '').toLowerCase();
+                if (hash.indexOf('#publicapp') >= 0) {
+                    clearDesktopAttrs();
+                    return;
+                }
+
+                var rawPath = (location.pathname || '/').trim().toLowerCase();
+                var pathname = rawPath.charAt(0) === '/' ? rawPath : '/' + rawPath;
+                var rawSub =
+                    typeof window.__customSubPath__ === 'string'
+                        ? window.__customSubPath__.trim().toLowerCase()
+                        : '';
+                if (rawSub) {
+                    var sub = rawSub.charAt(0) === '/' ? rawSub : '/' + rawSub;
+                    while (sub.length > 1 && sub.charAt(sub.length - 1) === '/') {
+                        sub = sub.slice(0, -1);
+                    }
+                    if (sub.length > 1) {
+                        if (pathname === sub) {
+                            pathname = '/';
+                        } else if (pathname.indexOf(sub + '/') === 0) {
+                            pathname = pathname.slice(sub.length) || '/';
+                        }
+                    }
+                }
+
+                var protectedPrefixes = [
+                    '/mobile',
+                    '/print',
+                    '/portal',
+                    '/public',
+                    '/embed',
+                    '/viewembed',
+                    '/sso',
+                    '/auth',
+                ];
+                if (pathname.indexOf('/tpauthportal') >= 0) {
+                    clearDesktopAttrs();
+                    return;
+                }
+                for (var i = 0; i < protectedPrefixes.length; i++) {
+                    if (pathname.indexOf(protectedPrefixes[i]) === 0) {
+                        clearDesktopAttrs();
+                        return;
+                    }
+                }
+
+                docEl.setAttribute('data-pd-desktop', '1');
+            })();
+        </script>
+    </head>
+    <body>
+        <script src="webpack[index]?src/desktopModern/entry.tsx"></script>
+    </body>
+</html>

@@ -13,7 +13,7 @@ const AppDialog = styled(Dialog)`
   }
   .mui-dialog-footer {
     .Button--disabled {
-      background: color-mix(in srgb, var(--color-primary) 50%, transparent);
+      background: var(--color-primary-50);
     }
   }
   .addAppWrapper {

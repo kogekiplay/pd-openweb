@@ -1,7 +1,9 @@
-.aiActionPopupBody {
-  .messageListContent {
-    > *:not(.noPaddingBottom):not(:has(~ *:not(.noPaddingBottom))) {
-      min-height: calc(100dvh - 536px) !important;
+@supports selector(:has(*)) {
+  .aiActionPopupBody {
+    .messageListContent {
+      > *:not(.noPaddingBottom):not(:has(~ *:not(.noPaddingBottom))) {
+        min-height: calc(100dvh - 536px) !important;
+      }
     }
   }
 }

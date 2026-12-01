@@ -184,6 +184,10 @@ function decodeManifest(value: unknown, scriptEntries: readonly string[], styleE
   return result;
 }
 
+function safeJsonForInlineScript(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+
 async function generate(): Promise<void> {
   mkdir(htmlDestPath);
   for (const filename of fs.readdirSync(htmlTemplatesPath).filter((name: string) => name.endsWith('.html'))) {
@@ -252,11 +256,11 @@ async function generate(): Promise<void> {
           window.MDPublishVersion = "${version}";
           window.FE_RELEASE_TIME = "${moment().format('YYYY/MM/DD HH:mm:SS')}";
           window.isProduction = ${isProduction};
-          var __api_server__ = eval(${JSON.stringify(apiMap)});
+          var __api_server__ = eval(${safeJsonForInlineScript(apiMap)});
           var __webpack_public_path__ = "${entry ? getPublicPath(entry.type) : ''}";
           var urlPathname = new URL(location.href);
           var title = urlPathname.searchParams.get('pagetitle');
-          var __customSubPath__ = '';
+          var __customSubPath__ = window.__customSubPath__ || '';
 
           if (window.__customSubPath__) {
             __api_server__.main = window.__customSubPath__ + __api_server__.main;

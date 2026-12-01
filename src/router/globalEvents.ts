@@ -1,6 +1,7 @@
 import _ from 'lodash';
 import { compatibleWorksheetRoute } from 'src/pages/Portal/util.js';
 import { emitter, getDefaultThemeMode, setBodyThemeMode } from 'src/utils/common';
+import { getStoredThemeMode, hasStoredThemeMode, setStoredThemeMode } from 'src/utils/platform/theme/themeStorage';
 import { navigateTo } from './navigateTo';
 
 let escCloseInited = false;
@@ -149,11 +150,11 @@ export const initThemeMode = () => {
   const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
   const onChangeThemeMode = e => {
-    if (!localStorage.getItem('themeMode')) {
-      localStorage.setItem('themeMode', getDefaultThemeMode());
+    if (!hasStoredThemeMode()) {
+      setStoredThemeMode(getDefaultThemeMode());
     }
 
-    const savedThemeMode = localStorage.getItem('themeMode');
+    const savedThemeMode = getStoredThemeMode(getDefaultThemeMode());
     if (savedThemeMode === 'dark' || savedThemeMode === 'light') {
       window.themeMode = savedThemeMode;
       setBodyThemeMode(window.themeMode);
@@ -167,10 +168,10 @@ export const initThemeMode = () => {
   mediaQuery.addEventListener('change', onChangeThemeMode);
   window.onChangeThemeMode = value => {
     if (['dark', 'light'].includes(value)) {
-      localStorage.setItem('themeMode', value);
+      setStoredThemeMode(value);
       onChangeThemeMode({});
     } else {
-      localStorage.setItem('themeMode', 'system');
+      setStoredThemeMode('system');
       onChangeThemeMode(window.matchMedia('(prefers-color-scheme: dark)'));
     }
   };

@@ -79,7 +79,7 @@ const GunterScroll = requireEsm('./index.ts', {
       },
     }),
   },
-  'overlayscrollbars/styles/overlayscrollbars.css': {},
+  'src/ming-ui/components/ScrollView/overlayscrollbars.css': {},
 }).default;
 
 const scroll = new GunterScroll({});

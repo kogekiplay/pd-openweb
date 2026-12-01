@@ -90,7 +90,7 @@ const Tag = styled.div`
   &.allowOpenRecord { background-color: var(--color-primary-transparent); }
   &.allowOpenRecord:hover {
     color: var(--color-primary-text);
-    background-color: color-mix(in srgb, var(--color-primary) 16%, transparent);
+    background-color: var(--color-primary-16);
     cursor: pointer;
   }
   .icon-close {
@@ -113,7 +113,7 @@ const Tag = styled.div`
     justify-content: center;
     align-items: center;
     &:hover {
-      background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      background: var(--color-primary-10);
     }
   }
 `;

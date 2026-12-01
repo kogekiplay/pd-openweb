@@ -53,7 +53,7 @@ const DeptSelectWrap = styled.div`
       border-radius: var(--radius-sm);
       &.active {
         .quick-department_content {
-          background: color-mix(in srgb, var(--color-primary) 10%, transparent) !important;
+          background: var(--color-primary-10) !important;
         }
       }
       .rotateDept {

@@ -138,7 +138,7 @@
       }
     }
     &.active {
-      box-shadow: 0 0 10px color-mix(in srgb, var(--color-primary) 90%, transparent);
+      box-shadow: 0 0 10px var(--color-primary-90);
       .workflowStartNull {
         background: var(--color-background-primary) !important;
         border-color: var(--color-border-primary) !important;
@@ -148,13 +148,13 @@
     &.errorShadow {
       box-shadow:
         0 0 1px 1px var(--color-error),
-        0 1px 4px color-mix(in srgb, var(--color-overlay-ink) 16%, transparent);
+        0 1px 4px var(--color-overlay-ink-16);
     }
     &.errorShadow.active {
       box-shadow:
         0 0 1px 1px var(--color-error),
-        0 2px 6px color-mix(in srgb, var(--color-error) 40%, transparent),
-        0 6px 24px color-mix(in srgb, var(--color-primary) 40%, transparent);
+        0 2px 6px var(--color-error-40),
+        0 6px 24px var(--color-primary-40);
     }
     &.workflowItemDisabled {
       .workflowName,
@@ -288,7 +288,7 @@
         display: inline-block;
         max-width: 100%;
         &:hover {
-          background: color-mix(in srgb, var(--color-overlay-paper) 8%, transparent);
+          background: var(--color-overlay-paper-8);
         }
       }
       .workflowNodeName {
@@ -472,7 +472,7 @@
       justify-content: center;
       align-items: center;
       border-radius: 6px;
-      box-shadow: 0 0 10px color-mix(in srgb, var(--color-primary) 90%, transparent);
+      box-shadow: 0 0 10px var(--color-primary-90);
       background: var(--color-background-primary);
       margin: var(--space-5) 0;
       position: relative;
@@ -524,7 +524,7 @@
     cursor: pointer;
     font-size: var(--font-lg);
     color: var(--color-text-secondary);
-    background: color-mix(in srgb, var(--color-overlay-paper) 10%, transparent);
+    background: var(--color-overlay-paper-10);
     border-radius: var(--radius-sm);
     margin-right: var(--space-2);
     &:not(.disabled):hover {

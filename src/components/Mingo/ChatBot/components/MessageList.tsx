@@ -39,8 +39,10 @@ const MessageListWrap = styled(ScrollView)`
     width: 100%;
     margin: 0 auto;
     padding: var(--space-5) 0 30px;
-    > *:not(.noPaddingBottom):not(:has(~ *:not(.noPaddingBottom))) {
-      min-height: calc(100dvh - 336px);
+    @supports selector(:has(*)) {
+      > *:not(.noPaddingBottom):not(:has(~ *:not(.noPaddingBottom))) {
+        min-height: calc(100dvh - 336px);
+      }
     }
   }
   &.isMobile {

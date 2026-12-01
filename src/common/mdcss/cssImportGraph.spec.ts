@@ -1,28 +1,17 @@
 /**
- * 从 .css 文件 @import 进来的 .less，【不能写 `//` 注释】。
+ * 守住两条与 `.css` `@import` 链路相关的硬约束：
  *
- * 起因是一次真实的自伤：给 src/common/mdcss/themes/antd-color.less 加了几行
- * `//` 说明，整个 dev server 立刻构建失败：
- *   Module build failed (from ./node_modules/css-loader/dist/cjs.js):
- *   SyntaxError (192:16) Unknown word .ant-popover-arrow-content
- * 现象很唬人 —— 全站主题样式整条消失，左侧导航被挤成一列竖排文字、
- * 公司名一个字一行，看着像布局组件炸了，其实只是一个样式模块没编译出来。
+ * 1. 【任何 `.css` 的 `@import` 传递闭包中禁止出现 `.less` 文件】
+ *    webpack 对 `.less` 的规则只作用于作为入口或被 JS/TS/LESS import 的 `.less`。
+ *    如果把 `.less` 藏在 `.css` 的 `@import` 里，它会由 `css-loader` 按纯 CSS 交给 postcss：
+ *    不仅 `//` 注释会当场炸构建，而且所有 LESS 嵌套选择器都会绕过 `less-loader` 直接变成
+ *    Chrome 120+ 原生 CSS 嵌套下发到线上，导致 Android 13 / Chrome 103 移动端 WebView 样式失效。
+ *    `src/common/mdcss/themes/global.less` 已显式提升到 `CI/webpack.config.ts` 的 `ENTRIES.css` 中，
+ *    紧排在 `antd/dist/reset.css` 之后、`src/common/mdcss/basic.css` 之前，确保 100% 走 `less-loader`
+ *    展平选择器并保持原有层叠顺序。
  *
- * 【为什么这些 .less 不走 less-loader】
- * webpack 对 `.less` 的规则只作用于「被 JS/TS import 的 .less」。而
- * src/common/mdcss/basic.css 是 .css，它里面的 `@import './themes/global.less'`
- * 由 css-loader 自己解析，链路上的文件一律按【纯 CSS】交给 postcss ——
- * 嵌套规则 postcss 认（原生 CSS 嵌套），但 `//` 不是合法 CSS，当场报 Unknown word。
- * 同一个目录下、被 tsx import 的 .less 写 `//` 完全没问题，所以这事很反直觉：
- * 是不是合法取决于【这个文件被谁引进来】，而不是它的后缀。
- *
- * 【为什么 less.render 验不出来】
- * 我当时用 `less.render()` 单独编译了这几个文件，四个全过 —— 因为那是 LESS 编译器，
- * 而这条链路上根本没有 LESS 编译器。用错了验证工具，比没验证更危险：
- * 它给了一个「已验证」的假信号。要验就得走真实的 webpack 链路，或者像本 spec 这样
- * 直接把「这些文件按纯 CSS 解析」这个约束钉死。
- *
- * 修法：这些文件里一律用 /* *\/ 注释（LESS 和 CSS 都合法，两条链路都安全）。
+ * 2. 【所有 `.css` 传递闭包中禁止出现行首 `//` 注释】
+ *    纯 CSS 不支持 `//` 单行注释，一律使用 `/* *\/`。
  */
 const assert = require('assert');
 const fs = require('fs');
@@ -75,17 +64,84 @@ while (queue.length) {
   }
 }
 
-// 下限断言：主题那几个 .less 必须在图里，否则是 @import 解析坏了而不是「图是空的」
-// graph 是 Set，展开后元素推成 unknown，标一下才能用字符串方法
-const lessInGraph = [...graph].filter(f => f.endsWith('.less'));
+// 1. 禁止任何 .css 通过 @import 把 .less 拉进纯 CSS 链路（绕过 less-loader）
+const lessInGraph = [...graph]
+  .filter(f => f.endsWith('.less'))
+  .map(f => path.relative(ROOT, f))
+  .sort();
 
-assert.ok(
-  lessInGraph.some(f => f.endsWith('themes/antd-color.less')),
-  '没在 @import 图里找到 themes/antd-color.less —— @import 解析逻辑大概率坏了，' +
-    `当前图里只有 ${graph.size} 个文件、${lessInGraph.length} 个 .less`,
+assert.deepStrictEqual(
+  lessInGraph,
+  [],
+  '发现 .css 文件通过 @import 引入了 .less（会绕过 less-loader 导致嵌套选择器在 Chrome 103 失效）：\n  ' +
+    lessInGraph.join('\n  '),
 );
 
-// `//` 只在行首/空白后才算注释，免得把 url(https://...) 误判
+// 2. 确认 CI/webpack.config.ts 的 ENTRIES.css 显式包含 global.less，且排在 reset.css 之后、basic.css 之前
+const webpackConfigFactory = require(path.join(ROOT, 'CI/webpack.config.ts'));
+const mainConfig = webpackConfigFactory('');
+const cssEntries: string[] = mainConfig.entry.css;
+const resetIdx = cssEntries.indexOf('antd/dist/reset.css');
+const globalIdx = cssEntries.indexOf('src/common/mdcss/themes/global.less');
+const basicIdx = cssEntries.indexOf('src/common/mdcss/basic.css');
+
+assert.ok(resetIdx >= 0, 'CI/webpack.config.ts ENTRIES.css 缺少 antd/dist/reset.css');
+assert.ok(globalIdx >= 0, 'CI/webpack.config.ts ENTRIES.css 必须显式包含 src/common/mdcss/themes/global.less');
+assert.ok(basicIdx >= 0, 'CI/webpack.config.ts ENTRIES.css 缺少 src/common/mdcss/basic.css');
+assert.ok(
+  resetIdx < globalIdx && globalIdx < basicIdx,
+  `ENTRIES.css 层叠顺序不正确：reset(${resetIdx}) < global.less(${globalIdx}) < basic.css(${basicIdx})`,
+);
+
+// 确认桌面现代化由独立入口 desktop-modern.html 驱动，不污染共享 ENTRIES 或受保护构建，
+// 且 splitChunks 绝不把 src/desktopModern 抽进 common，singleExtractModules 保留 5 个核心样式在 css 入口中
+assert.strictEqual(mainConfig.entry.desktopModernCss, undefined, '不再使用共享 desktopModernCss 手动入口');
+const mainCommonTest = mainConfig.optimization.splitChunks.cacheGroups.common.test;
+assert.strictEqual(
+  mainCommonTest({ resource: path.join(ROOT, 'src/desktopModern/scope.ts') }),
+  false,
+  'src/desktopModern 模块禁止被抽入共享 common chunk',
+);
+assert.strictEqual(
+  mainCommonTest({ resource: path.join(ROOT, 'src/desktopModern/index.less') }),
+  false,
+  'src/desktopModern 样式禁止被抽入共享 common chunk',
+);
+
+const singleExtractConfig = webpackConfigFactory('singleExtractModules');
+const seCommonTest = singleExtractConfig.optimization.splitChunks.cacheGroups.common.test;
+const seNodeModulesTest = singleExtractConfig.optimization.splitChunks.cacheGroups.node_modules.test;
+for (const coreCss of [
+  path.join(ROOT, 'node_modules/antd/dist/reset.css'),
+  path.join(ROOT, 'src/common/mdcss/themes/global.less'),
+  path.join(ROOT, 'src/common/mdcss/basic.css'),
+  path.join(ROOT, 'src/common/mdcss/iconfont/mdfont.css'),
+  path.join(ROOT, 'src/common/mdcss/animate.css'),
+]) {
+  assert.strictEqual(seCommonTest({ resource: coreCss }), false, `singleExtractModules common 必须排除核心样式 ${coreCss}`);
+  assert.strictEqual(
+    seNodeModulesTest({ resource: coreCss, nameForCondition: () => coreCss }),
+    false,
+    `singleExtractModules node_modules 必须排除核心样式 ${coreCss}`,
+  );
+}
+
+const ciUtils = require(path.join(ROOT, 'CI/utils.ts'));
+const indexEntries = ciUtils.findEntryMap('index');
+assert.ok(
+  Object.keys(indexEntries).some(k => k.startsWith('desktop-modern-')),
+  '主站入口发现必须自动包含 desktop-modern.html',
+);
+for (const protectedType of ['single', 'singleExtractModules']) {
+  const entries = ciUtils.findEntryMap(protectedType);
+  assert.strictEqual(
+    Object.keys(entries).some(k => k.startsWith('desktop-modern-')),
+    false,
+    `受保护构建 ${protectedType} 不应包含 desktop-modern 入口`,
+  );
+}
+
+// 3. `//` 只在行首/空白后才算注释，免得把 url(https://...) 误判
 const offenders: string[] = [];
 
 for (const file of [...graph].sort()) {
@@ -105,4 +161,4 @@ assert.deepStrictEqual(
     offenders.join('\n  '),
 );
 
-console.log(`css @import graph tests passed（图中 ${graph.size} 个文件，其中 ${lessInGraph.length} 个 .less）`);
+console.log(`css @import graph tests passed（图中 ${graph.size} 个 .css 文件，0 个 .less，global.less 已走 less-loader）`);

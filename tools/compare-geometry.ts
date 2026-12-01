@@ -4,8 +4,9 @@
  * 用法：
  *   node tools/compare-geometry.ts <before.json> <after.json>
  *   node tools/compare-geometry.ts <before.json> <after.json> --all   # 不截断，全列
+ *   node tools/compare-geometry.ts <before.json> <after.json> --require-present <substr> --max-vanished <N>
  *
- * 退出码：有超阈值变化 = 1，没有 = 0。可以直接当门禁用。
+ * 退出码：几何或存在性门禁失败 = 1，通过 = 0，参数错误或快照不可比 = 2。
  *
  * 【阈值不是一个数，是按维度分的】—— 这是这个工具的核心判断：
  * · 字号、行高：**0 容差**。14px 变 15px 就是改了，没有"差不多"。
@@ -17,8 +18,8 @@
  *
  * 【为什么要区分"新增/消失"和"变化"】
  * 两份快照之间元素集合本来就可能不同（异步内容、hover 态、列表条数）。
- * 把它们混进"变化"里会让人以为版面炸了。分开列，而且**新增/消失不计入退出码** ——
- * 它们几乎总是采集时机差异，不是改动造成的。真要看，用 --all。
+ * 默认只报告元素集合差异。可用 --max-vanished 限定消失数量，
+ * 并重复使用 --require-present 断言 after 中包含指定元素。
  *
  * 【一个会让整份对比失效的前提】
  * 两份快照的 `视口`、`暗色`、`路由` 必须相同，`采集间漂移元素数` 必须都是 0。
@@ -30,7 +31,6 @@
  * 拿它当判据会让每一页都误报中止。详见 geometry-probe.ts 的坑三。
  */
 const fs = require('fs');
-const path = require('path');
 
 /** 各维度的容差，见文件头说明。 */
 const TOLERANCE: Record<string, number> = {
@@ -80,15 +80,39 @@ function exceeds(field: string, a: any, b: any): boolean {
   return true; // 类型不同或字符串不等，一律算变化
 }
 
-const argv: string[] = process.argv.slice(2);
-const showAll = argv.includes('--all');
-const files = argv.filter(a => !a.startsWith('--'));
-
-if (files.length !== 2) {
-  console.error('用法: node tools/compare-geometry.ts <before.json> <after.json> [--all]');
+function usage(message: string): never {
+  console.error(message);
+  console.error(
+    '用法: node tools/compare-geometry.ts <before.json> <after.json> [--all] [--require-present <substr>]... [--max-vanished <N>]',
+  );
   process.exit(2);
 }
 
+const argv = process.argv.slice(2);
+const files: string[] = [];
+const required: string[] = [];
+let showAll = false;
+let maxVanished: number | undefined;
+for (let i = 0; i < argv.length; i++) {
+  const arg = argv[i];
+  if (arg === '--all') {
+    showAll = true;
+  } else if (arg === '--require-present' || arg === '--max-vanished') {
+    const value = argv[++i];
+    if (!value || value.startsWith('--')) usage(`${arg} 缺少参数值`);
+    if (arg === '--require-present') {
+      required.push(value);
+    } else {
+      if (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value))) usage(`${arg} 需要非负整数`);
+      maxVanished = Number(value);
+    }
+  } else {
+    if (arg.startsWith('--')) usage(`未知选项 ${arg}`);
+    files.push(arg);
+  }
+}
+
+if (files.length !== 2) usage('需要两份几何快照');
 const before = load(files[0] ?? '');
 const after = load(files[1] ?? '');
 
@@ -174,11 +198,24 @@ if (!changes.length) {
 }
 
 if (vanished.length || appeared.length) {
-  console.log(`\n元素集合差异（不计入退出码，多半是采集时机）：消失 ${vanished.length}、新增 ${appeared.length}`);
+  const note = maxVanished === undefined ? '（不计入退出码，多半是采集时机）' : '';
+  console.log(`\n元素集合差异${note}：消失 ${vanished.length}、新增 ${appeared.length}`);
   if (showAll) {
     for (const k of vanished.slice(0, 20)) console.log('  - ' + k.split('>').slice(-3).join('>'));
     for (const k of appeared.slice(0, 20)) console.log('  + ' + k.split('>').slice(-3).join('>'));
   }
 }
 
-process.exit(changes.length ? 1 : 0);
+// geometry-probe.ts 只采集可见元素，因此 after 中的 key 即为存在性依据。
+const afterKeys = [...mapAfter.keys()];
+const missing = required.filter(substr => !afterKeys.some(key => key.includes(substr)));
+for (const substr of missing) {
+  console.error(`--require-present ${JSON.stringify(substr)} 失败：after 快照中没有匹配的可见元素。`);
+}
+const tooManyVanished = maxVanished !== undefined && vanished.length > maxVanished;
+if (tooManyVanished) {
+  console.error(`--max-vanished ${maxVanished} 失败：消失 ${vanished.length} 个元素：`);
+  for (const key of vanished) console.error(`  - ${key}`);
+}
+
+process.exit(changes.length || missing.length || tooManyVanished ? 1 : 0);

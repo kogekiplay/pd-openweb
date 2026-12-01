@@ -4,6 +4,7 @@ import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { emitter, getDefaultThemeMode, setBodyThemeMode } from 'src/utils/common';
+import { getStoredThemeMode, setStoredThemeMode } from 'src/utils/platform/theme/themeStorage';
 
 const Wrap = styled.div`
   background: var(--color-background-secondary);
@@ -56,13 +57,13 @@ const themeModes: ThemeModeOption[] = [
 ];
 
 export default () => {
-  const [themeMode, setThemeMode] = useState(localStorage.getItem('themeMode') || getDefaultThemeMode());
+  const [themeMode, setThemeMode] = useState(() => getStoredThemeMode(getDefaultThemeMode()));
 
   const onChange = (value: ThemeModeValue) => {
     setThemeMode(value);
     setBodyThemeMode(value);
     window.themeMode = value;
-    localStorage.setItem('themeMode', value);
+    setStoredThemeMode(value);
     if (['dark', 'light'].includes(value)) {
       emitter.emit('CHANGE_THEME_MODE', value);
     } else {

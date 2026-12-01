@@ -36,7 +36,7 @@ const ModalContent = styled.div`
     }
     .active {
       color: var(--color-primary-text) !important;
-      background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      background-color: var(--color-primary-10);
     }
   }
   .scrollView {

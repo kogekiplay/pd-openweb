@@ -6,10 +6,10 @@
 
 .nativeHeaderWrap {
   .flexCenterHeight();
-  --dot-wrap-bg: color-mix(in srgb, var(--color-overlay-ink) 4%, transparent);
+  --dot-wrap-bg: var(--color-overlay-ink-4);
   --dot-bg: rgba(0, 0, 0, 0.6);
   [data-theme='dark'] & {
-    --dot-wrap-bg: color-mix(in srgb, var(--color-overlay-paper) 4%, transparent);
+    --dot-wrap-bg: var(--color-overlay-paper-4);
     --dot-bg: rgba(255, 255, 255, 0.6);
   }
   height: 50px;
@@ -27,7 +27,7 @@
       border-radius: 8px;
       box-sizing: content-box;
       &:hover {
-        background-color: color-mix(in srgb, var(--color-overlay-ink) 8%, transparent);
+        background-color: var(--color-overlay-ink-8);
         .icon {
           color: var(--color-primary) !important;
         }

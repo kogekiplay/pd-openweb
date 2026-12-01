@@ -1,10 +1,10 @@
 @import 'src/pages/worksheet/views/ResourceView/index.less';
 
 @DEFAULT_COLOR: var(--color-primary-transparent);
-@DEFAULT_BORDER_COLOR: color-mix(in srgb, var(--color-overlay-ink) 12%, transparent);
+@DEFAULT_BORDER_COLOR: var(--color-overlay-ink-12);
 
 [data-theme='dark'] {
-  @DEFAULT_BORDER_COLOR: color-mix(in srgb, var(--color-overlay-paper) 12%, transparent);
+  @DEFAULT_BORDER_COLOR: var(--color-overlay-paper-12);
 }
 
 /* 「月视图高度 = 宽松」时事件卡片的样子：两行、40px 高。
@@ -718,7 +718,7 @@
       background: var(--color-background-hover);
     }
     &.show {
-      background: color-mix(in srgb, var(--color-primary) 12%, transparent) !important;
+      background: var(--color-primary-12) !important;
     }
   }
   .rect {
