@@ -136,7 +136,52 @@ html[data-pd-desktop='1'] {
     }
   }
 
+  .customFieldsContainer {
+    .customFormItemLabel {
+      font-weight: 500;
+      color: var(--pd-text-secondary);
+      letter-spacing: -0.005em;
+
+      .controlLabelName {
+        font-weight: 500;
+        color: var(--pd-text-secondary);
+      }
+    }
+
+    .customFormControlBox {
+      color: var(--pd-text-primary);
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      border-color: var(--pd-border-hairline);
+      transition:
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &:focus,
+      &.controlEditFocus {
+        border-color: var(--pd-accent);
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+    }
+
+    .customFormErrorMessage {
+      border-radius: var(--pd-radius-xs, var(--radius-xs));
+      background-color: var(--color-error-solid);
+      box-shadow: var(--pd-shadow-card);
+
+      .customFormErrorArrow {
+        border-color: transparent transparent transparent var(--color-error-solid);
+      }
+    }
+  }
+
   .workSheetRecordInfo {
+    .editingBar > div {
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--pd-border-hairline);
+      box-shadow: var(--pd-shadow-float);
+    }
+
     .recordInfoCon {
       background-color: var(--pd-surface-bg);
       border-radius: var(--pd-radius-lg, var(--radius-lg));
@@ -149,12 +194,13 @@ html[data-pd-desktop='1'] {
         border-bottom: 1px solid var(--pd-border-hairline);
 
         .prevRecordBtn,
-        .nextRecordBtn {
+        .nextRecordBtn,
+        .refreshBtn,
+        .favBtn,
+        .closeBtn {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 28px;
-          height: 28px;
           border-radius: var(--pd-radius-sm, var(--radius-sm));
           color: var(--pd-text-secondary);
           transition:
@@ -166,30 +212,127 @@ html[data-pd-desktop='1'] {
             box-shadow: 0 0 0 2px var(--pd-focus-ring);
           }
         }
+
+        .prevRecordBtn,
+        .nextRecordBtn {
+          width: 28px;
+          height: 28px;
+        }
+
+        .refreshBtn {
+          width: 28px;
+          height: 28px;
+          align-self: center;
+        }
+
+        .aiActionButtons {
+          border-radius: var(--pd-radius-sm, var(--radius-sm));
+          border: 1px solid var(--pd-border-hairline);
+          background-color: var(--pd-subtle-bg);
+          transition:
+            background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+            border-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+          .aiButtonsCount {
+            background-color: var(--pd-surface-bg);
+            color: var(--pd-text-secondary);
+            border-radius: var(--radius-pill);
+          }
+        }
       }
 
       .recordBody {
         background: var(--pd-surface-bg);
+
+        .recordInfoInfo .discussLogFile {
+          background-color: var(--pd-subtle-bg);
+          border-left: 1px solid var(--pd-border-hairline) !important;
+
+          .header {
+            border-bottom: 1px solid var(--pd-border-hairline) !important;
+          }
+
+          .discussType {
+            background-color: var(--pd-hover-bg);
+            border-radius: var(--pd-radius-sm, var(--radius-sm));
+
+            > div {
+              border-radius: var(--pd-radius-xs, var(--radius-xs));
+              color: var(--pd-text-secondary);
+              transition:
+                background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+                color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+              &.isCur {
+                background-color: var(--pd-surface-bg);
+                color: var(--pd-accent-text);
+                box-shadow: var(--pd-shadow-card);
+              }
+            }
+          }
+        }
       }
 
-      .recordInfoForm .customFieldsContainer {
-        .customFormItem {
-          padding-top: var(--pd-form-gap, var(--space-2));
-          padding-bottom: var(--pd-form-gap, var(--space-2));
+      .recordInfoForm {
+        .recordInfoFormHeader {
+          .worksheetName {
+            color: var(--pd-text-secondary);
+            font-weight: 500;
+            transition: color var(--pd-duration-fast) var(--pd-ease-out-expo);
+          }
+
+          .lastLog,
+          .owner {
+            color: var(--pd-text-tertiary);
+          }
+
+          .owner {
+            &::before {
+              background-color: var(--pd-border-hairline);
+            }
+
+            .ownerBlock {
+              border-radius: var(--radius-pill);
+              transition: background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+            }
+          }
+
+          .recordTitle,
+          .recordTitleForSection {
+            font-weight: 600 !important;
+            letter-spacing: -0.015em;
+            line-height: 1.32;
+            color: var(--pd-text-primary);
+          }
+
+          .lockedUserInfo {
+            padding: var(--space-1) var(--space-2);
+            border-radius: var(--pd-radius-sm, var(--radius-sm));
+            background-color: var(--pd-subtle-bg);
+            border: 1px solid var(--pd-border-hairline);
+          }
         }
 
-        .controlName,
-        .controlLabel {
-          font-weight: 500;
-          color: var(--pd-text-secondary);
-        }
+        .customFieldsContainer {
+          .customFormItem {
+            padding-top: var(--pd-form-gap, var(--space-2));
+            padding-bottom: var(--pd-form-gap, var(--space-2));
+          }
 
-        .customFormControlBox {
-          border-radius: var(--pd-radius-sm, var(--radius-sm));
-          border-color: var(--pd-border-hairline);
-          transition:
-            border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
-            background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+          .controlName,
+          .controlLabel {
+            font-weight: 500;
+            color: var(--pd-text-secondary);
+          }
+
+          .customFormControlBox {
+            border-radius: var(--pd-radius-sm, var(--radius-sm));
+            border-color: var(--pd-border-hairline);
+            transition:
+              border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+              background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+              box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+          }
         }
       }
     }
@@ -233,9 +376,27 @@ html[data-pd-desktop='1'][data-pd-density='comfortable'] {
     .workSheetRecordInfo .recordInfoCon {
       .recordHeader {
         .prevRecordBtn:not(.disable):hover,
-        .nextRecordBtn:not(.disable):hover {
+        .nextRecordBtn:not(.disable):hover,
+        .refreshBtn:not(.disable):hover,
+        .favBtn:hover,
+        .closeBtn:hover {
           background-color: var(--pd-hover-bg);
           color: var(--pd-text-primary);
+        }
+
+        .aiActionButtons:hover {
+          background-color: var(--pd-hover-bg);
+          border-color: var(--pd-border-subtle);
+        }
+      }
+
+      .recordInfoForm .recordInfoFormHeader {
+        .worksheetName:hover {
+          color: var(--pd-accent-text);
+        }
+
+        .owner .ownerBlock:not(.disabled):hover {
+          background-color: var(--pd-hover-bg);
         }
       }
 

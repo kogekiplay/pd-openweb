@@ -183,6 +183,16 @@ const EXTRA_SURFACE_KEYS = [
   '--pd-frost-border',
   '--pd-input-border',
 ] as const;
+
+function withShadowLevels(vars: typeof PURE_MINIMAL) {
+  return {
+    ...vars,
+    '--pd-shadow-sm': vars['--pd-shadow-card'],
+    '--pd-shadow-md': vars['--pd-shadow-card-hover'],
+  };
+}
+
+type SurfaceVarKey = keyof ReturnType<typeof withShadowLevels>;
 const LEGACY_SURFACE_KEYS = {
   '--color-background-primary': '--pd-surface-bg',
   '--color-background-secondary': '--pd-shell-bg',
@@ -197,17 +207,21 @@ const LEGACY_SURFACE_KEYS = {
   '--color-background-tertiary': '--pd-subtle-bg',
   '--color-border-tertiary': '--pd-border-hairline',
   '--color-text-title': '--pd-text-primary',
-} as const satisfies Record<string, keyof typeof PURE_MINIMAL>;
+  '--shadow-sm': '--pd-shadow-sm',
+  '--shadow-md': '--pd-shadow-md',
+  '--shadow-lg': '--pd-shadow-float',
+  '--shadow-xl': '--pd-shadow-float',
+} as const satisfies Record<string, SurfaceVarKey>;
 
 type DesktopSkinVarKey =
-  | keyof typeof PURE_MINIMAL
+  | SurfaceVarKey
   | (typeof ACCENT_VAR_KEYS)[number]
   | (typeof EXTRA_SURFACE_KEYS)[number]
   | keyof ReturnType<typeof appearanceVars>
   | keyof typeof LEGACY_SURFACE_KEYS;
 
 export const DESKTOP_SKIN_VAR_KEYS: readonly string[] = Object.freeze([
-  ...Object.keys(PURE_MINIMAL),
+  ...Object.keys(withShadowLevels(PURE_MINIMAL)),
   ...EXTRA_SURFACE_KEYS,
   ...Object.keys(appearanceVars(DEFAULT_DESKTOP_PREFS)),
   ...ACCENT_VAR_KEYS,
@@ -269,7 +283,7 @@ export function buildDesktopSkinVars(
   prefs: DesktopAppearancePrefs = DEFAULT_DESKTOP_PREFS,
 ): DesktopSkinVars & Record<DesktopSkinVarKey, string> {
   const skin = resolveEffectiveDesktopSkin(mode, prefs.skin);
-  const vars = skinSurfaces(mode, skin);
+  const vars = withShadowLevels(skinSurfaces(mode, skin));
   const curatedSeed = resolveCuratedSkinAccent(skin, mode);
   const effectiveSeed = appSeed && new TinyColor(appSeed).isValid ? appSeed : curatedSeed;
   const palette = buildThemeVars(effectiveSeed, mode);

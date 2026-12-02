@@ -1217,6 +1217,7 @@ for (const c of parityCases) {
       if (req === './preferences') return prefsMod;
       if (req === './tableDensity') return tableDensityMod;
       if (req === './skinRuntime') return { resolveCurrentPrefsScope: () => ({}) };
+      if (req === 'src/common/mdcss/fonts.css') return {};
       return require(req);
     });
     assert.ok(mod.exports.default, 'DesktopModernProvider 默认导出缺失');

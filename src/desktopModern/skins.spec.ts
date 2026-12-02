@@ -73,7 +73,15 @@ const legacySkinKeys = {
   '--color-background-tertiary': '--pd-subtle-bg',
   '--color-border-tertiary': '--pd-border-hairline',
   '--color-text-title': '--pd-text-primary',
+  '--shadow-sm': '--pd-shadow-sm',
+  '--shadow-md': '--pd-shadow-md',
+  '--shadow-lg': '--pd-shadow-float',
+  '--shadow-xl': '--pd-shadow-float',
 } as const;
+
+const tokens = readFileSync(path.join(__dirname, 'styles/tokens.less'), 'utf8');
+const fontStack = /--pd-font-sans:\s*([^;]+);/.exec(tokens)?.[1]?.replace(/\s+/g, ' ');
+assert.ok(fontStack?.startsWith("'Inter', "));
 
 const renderStates = [
   ['light', 'pure-minimal'],
@@ -194,8 +202,12 @@ for (const [mode, skinId] of renderStates) {
     }
     if (skinId === 'pure-minimal') assert.equal(new TinyColor(skin['--pd-hover-bg']).getAlpha(), 0.065);
     for (const [legacy, modern] of Object.entries(legacySkinKeys)) {
+      assert.ok(DESKTOP_SKIN_VAR_KEYS.includes(legacy), `${label} ${legacy} must be registered for scope cleanup`);
       assert.equal(skin[legacy], skin[modern], `${label} ${legacy}`);
     }
+    assert.equal(skin['--pd-shadow-sm'], skin['--pd-shadow-card'], label);
+    assert.equal(skin['--pd-shadow-md'], skin['--pd-shadow-card-hover'], label);
+    assert.equal(new Set([skin['--shadow-sm'], skin['--shadow-md'], skin['--shadow-lg']]).size, 3, label);
 
     const shell = skin['--pd-shell-bg'];
     const surface = skin['--pd-surface-bg'];
@@ -292,6 +304,7 @@ for (const [mode, skinId] of renderStates) {
     const config = buildDesktopAntdTheme(mode, seed, prefs);
     assert.equal(config.algorithm, mode === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm);
     const token = theme.getDesignToken(config);
+    assert.equal(token.fontFamily, fontStack, `${label} Antd and CSS font stack`);
     const expectedPrimary = buildThemeVars(seed, mode)['--color-primary'];
     assert.equal(token.colorPrimary, expectedPrimary, `${label} effective Antd primary`);
     assert.equal(token.colorPrimary, skin['--pd-accent']);

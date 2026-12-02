@@ -31,6 +31,7 @@ import type { DesktopAppearancePrefs } from './preferences';
 import { resolveCurrentPrefsScope } from './skinRuntime';
 import { buildDesktopSkinVars, resolveCuratedSkinAccent } from './skins';
 import { createDesktopTableDimensionAdapter } from './tableDensity';
+import 'src/common/mdcss/fonts.css';
 
 const DESKTOP_MODERN_ATTR = 'data-pd-desktop';
 

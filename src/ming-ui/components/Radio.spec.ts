@@ -21,6 +21,10 @@ function invoke(receiver: unknown, fn: unknown, ...args: unknown[]): unknown {
   if (typeof fn !== 'function') throw new TypeError('Missing observed function');
   return Reflect.apply(fn, receiver, args);
 }
+function legacyMarkup(markup: string): string {
+  return markup.replace(/ role="radio" aria-checked="(?:false|true)"(?: aria-disabled="true")? tabindex="-?[01]"/g, '');
+}
+
 function fixture(old = false) {
   const modules = new Map<string, unknown>();
   function load(name: string): unknown {
@@ -79,6 +83,21 @@ function fixture(old = false) {
       },
       click() {
         invoke(undefined, this.render().props['onClick']);
+      },
+      keyDown(key: string, { child = false, repeat = false, defaultPrevented = false } = {}) {
+        let prevented = false;
+        const label = { click: () => this.click() };
+        invoke(undefined, this.render().props['onKeyDown'], {
+          key,
+          repeat,
+          defaultPrevented,
+          currentTarget: label,
+          target: child ? {} : label,
+          preventDefault: () => {
+            prevented = true;
+          },
+        });
+        return prevented;
       },
       checked() {
         return read(read(instance, 'state'), 'checked');
@@ -250,7 +269,7 @@ function main() {
   for (const props of appearances)
     if (old)
       assert.equal(
-        ReactDOM.renderToStaticMarkup(current.radio(props).render()),
+        legacyMarkup(ReactDOM.renderToStaticMarkup(current.radio(props).render())),
         ReactDOM.renderToStaticMarkup(old.radio(props).render()),
       );
   for (const props of [
@@ -288,6 +307,40 @@ function main() {
   disabled.click();
   assert.equal(blocked, 0);
   assert.equal(disabled.checked(), undefined);
+  assert.equal(disabled.render().props['aria-disabled'], true);
+  assert.equal(disabled.render().props['tabIndex'], -1);
+  assert.equal(disabled.keyDown(' '), false);
+  assert.equal(disabled.keyDown('Enter'), false);
+  assert.equal(blocked, 0);
+  const keyboardValue = { id: 'keyboard' };
+  const keyboardCalls: unknown[] = [];
+  const keyboard = current.radio({ value: keyboardValue, onClick: (value: unknown) => keyboardCalls.push(value) });
+  assert.equal(keyboard.render().props['role'], 'radio');
+  assert.equal(keyboard.render().props['aria-checked'], false);
+  assert.equal(keyboard.render().props['aria-disabled'], undefined);
+  assert.equal(keyboard.render().props['tabIndex'], 0);
+  assert.equal(keyboard.keyDown('Enter', { child: true }), false);
+  assert.equal(keyboard.keyDown(' ', { defaultPrevented: true }), false);
+  assert.equal(keyboard.keyDown('Tab'), false);
+  assert.deepEqual(keyboardCalls, []);
+  assert.equal(keyboard.keyDown(' '), true);
+  assert.equal(keyboard.render().props['aria-checked'], true);
+  assert.equal(keyboard.keyDown(' ', { repeat: true }), true);
+  assert.equal(keyboardCalls.length, 1);
+  assert.equal(keyboard.keyDown('Enter'), true);
+  assert.deepEqual(keyboardCalls, [keyboardValue, keyboardValue]);
+  assert.equal(keyboard.render().props['aria-checked'], true);
+  const controlledCalls: unknown[] = [];
+  const controlledKeyboard = current.radio({
+    checked: false,
+    value: keyboardValue,
+    onClick: (value: unknown) => controlledCalls.push(value),
+  });
+  assert.equal(controlledKeyboard.keyDown('Enter'), true);
+  assert.equal(controlledCalls[0], keyboardValue);
+  assert.equal(controlledKeyboard.render().props['aria-checked'], false);
+  controlledKeyboard.update({ checked: true });
+  assert.equal(controlledKeyboard.render().props['aria-checked'], true);
   const changed = current.radio({ checked: false });
   changed.update({ checked: true });
   assert.equal(changed.checked(), true);
@@ -310,7 +363,7 @@ function main() {
   for (const props of groupCases)
     if (old)
       assert.equal(
-        ReactDOM.renderToStaticMarkup(current.group({ ...props, data: data() }).render()),
+        legacyMarkup(ReactDOM.renderToStaticMarkup(current.group({ ...props, data: data() }).render())),
         ReactDOM.renderToStaticMarkup(old.group({ ...props, data: data() }).render()),
       );
   for (const f of old ? [current, old] : [current]) {

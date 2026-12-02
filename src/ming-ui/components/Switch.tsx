@@ -96,6 +96,10 @@ class Switch extends Component<any, any> {
     const { checked, needAnimate } = this.state;
     return (
       <label
+        role="switch"
+        aria-checked={Boolean(checked)}
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : 0}
         className={cx(
           'ming Switch',
           checked ? 'Switch--on' : 'Switch--off',
@@ -110,6 +114,12 @@ class Switch extends Component<any, any> {
         onClick={e => {
           e.stopPropagation();
           this.handleClick();
+        }}
+        onKeyDown={event => {
+          if (disabled || event.target !== event.currentTarget || event.defaultPrevented) return;
+          if (event.key !== ' ' && event.key !== 'Enter') return;
+          event.preventDefault();
+          if (!event.repeat) event.currentTarget.click();
         }}
         checked={this.state.checked}
         style={primaryColor && { background: checked && primaryColor }}

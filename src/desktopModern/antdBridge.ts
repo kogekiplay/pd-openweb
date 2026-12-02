@@ -8,13 +8,13 @@ import type { DesktopAppearancePrefs } from './preferences';
 import { buildDesktopSkinVars, resolveCuratedSkinAccent } from './skins';
 
 const FONT_FAMILY = [
-  'system-ui',
+  "'Inter'",
   '-apple-system',
   'BlinkMacSystemFont',
-  '"Segoe UI"',
-  '"PingFang SC"',
-  '"Hiragino Sans GB"',
-  '"Microsoft YaHei"',
+  "'SF Pro Text'",
+  "'PingFang SC'",
+  "'HarmonyOS Sans SC'",
+  "'Microsoft YaHei UI'",
   'sans-serif',
 ].join(', ');
 

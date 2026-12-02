@@ -1,6 +1,6 @@
 # 桌面现代化接缝登记与演练
 
-登记基线为上游 `d3866c315`。下表覆盖到当前工作树的全部变更路径，必登记范围为 `src/desktopModern/`、`tools/` 与 `docs/` 之外。Wave 0 也登记了专用入口的工作表样式，以记录与公共加行控件的边界。表里也登记了 Chrome 103 兼容改动和相应测试，因为它们会与同批上游补丁相遇。每个路径单独登记，禁止通配。
+登记基线为上游 `d3866c315`。必登记范围为 `src/desktopModern/`、`tools/` 与 `docs/` 之外。下表还逐项登记 Wave 0 和 Wave 1 改动的专用入口文件，便于合并时复核公共组件与桌面宿主的边界。Chrome 103 兼容改动及相应测试也随同登记。每个路径单独登记，禁止通配。
 
 | 文件 | 用途 | 隔离机制 | 上游合并复核 |
 | --- | --- | --- | --- |
@@ -17,6 +17,9 @@
 | `package.json` | 登记工程检查，移除旧日期选择器与触发器包，声明 DOM 测试依赖 | 安装后写入安装戳，浮层适配器显式声明初始化副作用 | 核对脚本、仍有调用方的运行时依赖及生产树摇 |
 | `src/common/mdcss/basic.css` | 分离公共样式加载并降级旧 WebView CSS | 使用独立选择器和公共变量 | 保持移动核心样式顺序，禁止 CSS 传递导入 Less |
 | `src/common/mdcss/cssImportGraph.spec.ts` | 锁定公共 CSS 导入闭包和入口顺序 | 独立源码测试 | 同步构建入口，保留 CSS 闭包禁止 Less 的断言 |
+| `src/common/mdcss/fonts.css` | 声明 Inter Latin 可变字重与字符范围 | 桌面宿主引入，使用本地 WOFF2 和 `font-display: swap` | 核对字重范围、标点覆盖、资源路径与其他语言字体回退 |
+| `src/common/mdcss/fonts/INTER_LICENSE.txt` | 随字体分发 Inter 的 SIL OFL 1.1 许可证 | 保存上游字体包的版权声明和许可证 | 更新字体时同步核对上游许可证 |
+| `src/common/mdcss/fonts/inter-latin-wght-normal.woff2` | 提供本地 Inter Latin 可变字体子集 | 独立静态资源，由字体样式按 Unicode 范围加载 | 核对上游来源、`wOF2` 魔数、字重和子集体积 |
 | `src/common/mdcss/rc-trigger-popup.css` | 提供兼容旧触发器样式导入的定位、隐藏和动画规则 | Webpack 按原路径映射，遮罩引用 `--color-background-overlay` | 保留旧类名和关键帧，核对明暗主题遮罩值 |
 | `src/common/mdcss/themes/antd-color.less` | Antd 公共反馈色与阴影的透明阶降级 | 沿用公共 sRGB token | 保留共享控件状态和原透明度 |
 | `src/common/preall.tsx` | 页面启动时配置 React 树外的静态浮层 | 通过公共主题入口配置桌面主题宿主及移动渲染器 | 保留平台主题、静态浮层和 URL 主题同步的初始化顺序 |
@@ -44,11 +47,22 @@
 | `src/components/recordCard/RecordCard.less` | 应用色透明阶兼容降级，修复卡片外框与封面分隔线 | 沿用原选择器，边框使用 `--color-border-primary` | 核对明暗主题边框和透明阶，保留上游选择器变更 |
 | `src/components/shareAttachment/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/components/worksheetConfigHeader/index.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
-| `src/desktopModern/styles/worksheet.less` | 将桌面加行按钮样式限定在工作表表头 | 专用宿主选择器内使用 `.sheetHeader .addRow` | 核对表头按钮和其他加行控件的样式边界 |
+| `src/desktopModern/DesktopModernProvider.tsx` | 在现代桌面入口加载本地 Inter 字体声明 | 由专用 Provider 导入字体 CSS | 核对字体资产只随桌面入口加载及 Provider 初始化顺序 |
+| `src/desktopModern/antdBridge.ts` | 让 Antd 使用桌面正文的 Inter 字体栈 | 由桌面主题配置提供 `fontFamily` | 与 `styles/tokens.less` 同步字体栈及中文回退 |
+| `src/desktopModern/lucideIconMap.spec.ts` | 验证高频图标覆盖与 SVG 渲染 | 使用实际映射表和 React 静态渲染 | 保留 200+ 映射、品牌图标回退及按名导入断言 |
+| `src/desktopModern/lucideIconMap.tsx` | 扩展通用图标名到 Lucide 的映射 | 经桌面图标 Context 注入，未映射项使用 iconfont | 核对按名导入、既有图标名及品牌图标回退 |
+| `src/desktopModern/scope.spec.ts` | 验证桌面 Provider 可带字体声明启动 | 手工 CJS loader 精确替换字体 CSS 导入 | 更改字体入口路径时同步 stub 和 Provider 拓扑测试 |
+| `src/desktopModern/skins.spec.ts` | 验证阴影桥接、字体一致性与主题对比度 | 用真实皮肤变量和 Antd 主题执行矩阵测试 | 保留四个阴影键、清理键及 5 × 21 对比度用例 |
+| `src/desktopModern/skins.ts` | 将旧阴影变量映射到桌面皮肤的三个层级 | 通过已登记的皮肤变量注入及清理 | 保留小、中、浮层阴影区分及经典变量回退 |
+| `src/desktopModern/styles/primitives.less` | 定义桌面原语焦点、加载、交互动效及浮层外观 | 样式限定于桌面宿主，并尊重减弱动效 | 核对明暗状态、焦点可见性及 Antd 浮层覆盖顺序 |
+| `src/desktopModern/styles/tokens.less` | 定义桌面字体栈、控件动效及图标对齐 | 通过桌面宿主变量及属性按偏好生效 | 核对 Inter 回退链、减弱动效和 Lucide 与 iconfont 对齐 |
+| `src/desktopModern/styles/worksheet.less` | 调整桌面工作表及记录表单外观，保留表头加行边界 | 用专用宿主及业务容器选择器限定样式 | 核对表头按钮、记录表单和工作表单元格样式边界 |
 | `src/html-templates/desktop-modern.html` | 专用入口及首屏皮肤和开关 | 仅由专用路径交付，受保护宿主和开关清除标记 | 同步入口构建、首屏偏好校验及经典画布回退 |
 | `src/html-templates/index.html` | 经典首屏暗色画布 | 保留原 webpack 主站入口 | 保留主题预注入，维持独立入口边界 |
 | `src/ming-ui/components/Button.spec.ts` | 验证通用按钮键盘事件契约 | 独立渲染与事件测试 | 保留默认透传及显式监听语义 |
 | `src/ming-ui/components/Button.tsx` | 为通用按钮保持可选键盘处理 | 调用方显式传入回调 | 保留未传回调时的经典事件传播 |
+| `src/ming-ui/components/Checkbox.spec.ts` | 覆盖复选框键盘、混合状态和历史回调 | 在现有渲染及回调测试中执行事件处理器 | 保留受控旧值、非受控新值、鼠标事件及禁用断言 |
+| `src/ming-ui/components/Checkbox.tsx` | 暴露复选框语义并支持键盘切换 | Space 和 Enter 复用点击路径，子元素保留自身事件 | 保留受控与非受控回调参数、混合状态及禁用行为 |
 | `src/ming-ui/components/Dialog/DialogBase.tsx` | 将独立 Root 的变量带入 Dialog portal | Context 为 null 时沿用原 style | 保留顶层节点、prop 转发及 portal 行为 |
 | `src/ming-ui/components/Dialog/dialogBoundary.spec.ts` | 验证 Dialog 及 portal 边界 | 沙箱仅注入公共 Context stub | 保留根节点与 children 契约 |
 | `src/ming-ui/components/EditingBar.tsx` | 编辑栏以位移驱动显示状态 | 沿用组件既有显示状态 | 保留隐藏、退出与焦点处理 |
@@ -63,7 +77,13 @@
 | `src/ming-ui/components/MobileDatePicker/index.less` | 合入移动端日期选择器基础布局与主题 token 样式 | 仅使用公共 CSS 变量，兼容 Chrome 103 WebView | 保留既有 DOM 类名、选中态及明暗主题视觉一致 |
 | `src/ming-ui/components/MobileDatePicker/index.spec.ts` | 验证移动端日期时间选择器渲染、边界与回调契约 | 独立 Node + React 19 渲染与行为单测 | 同步 6 档精度、Time 自定义配置、容错及回调断言 |
 | `src/ming-ui/components/MobileDatePicker/index.tsx` | 移动端日期时间选择器入口改为委托原生 React 19 实现 | 保持导出路径、props 与 8 处调用方契约不变 | 保留 precision、dateConfig、minuteStep 与清除逻辑 |
+| `src/ming-ui/components/Modal.spec.ts` | 验证模态遮罩、打开属性、动效和关闭图标 | 检查传给 Antd 的属性并渲染实际图标 | 保留经典、现代、减弱动效及调用方覆盖断言 |
+| `src/ming-ui/components/Modal.tsx` | 模态壳使用主题遮罩、桌面动效和通用关闭图标 | 根据宿主属性选择默认过渡，显式属性优先 | 保留 `open` 优先级、`visible` 兼容、遮罩覆盖和关闭按钮几何 |
 | `src/ming-ui/components/PullToRefreshWrapper/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/ming-ui/components/Radio.spec.ts` | 覆盖单选框键盘、选中语义和历史回调 | 复用组件与单选组测试夹具 | 保留值标识、禁用行为及受控和非受控选择断言 |
+| `src/ming-ui/components/Radio.tsx` | 暴露单选框语义并支持键盘选中 | Space 和 Enter 复用原点击处理 | 保留值回调及单选组的受控更新 |
+| `src/ming-ui/components/Switch.spec.ts` | 验证开关键盘和指针的回调一致性 | React 19 在模拟 DOM 中处理真实事件 | 保留回调双参数、受控旧值及禁用断言 |
+| `src/ming-ui/components/Switch.tsx` | 暴露开关语义并支持键盘切换 | Space 和 Enter 复用点击路径与既有动效 | 保留受控和非受控回调、禁用行为及旧样式类名 |
 | `src/ming-ui/components/less/ColorPicker.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/ming-ui/components/less/DatePicker.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/ming-ui/components/less/MDMap.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
@@ -121,6 +141,7 @@
 | `src/pages/worksheet/common/WorkSheetLeft/groupHeight.spec.ts` | 验证不同密度与反向过渡 | 使用布局替身与可控计时器 | 保留自然高度、内容变更和取消过渡用例 |
 | `src/pages/worksheet/common/WorkSheetLeft/useGroupHeight.ts` | 管理两级导航分组的高度过渡 | 使用真实 DOM 高度并清理计时器 | 保留首次挂载、展开后自然高度和中断行为 |
 | `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ImportConfig/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/common/recordInfo/RecordForm/FormHeader.tsx` | 记录表单表头的下拉和脱敏图标接入通用 Icon | 通过宿主图标 Context 选择 Lucide 或 iconfont | 保留图标尺寸、脱敏点击行为和上游表头交互 |
 | `src/pages/worksheet/common/recordInfo/RecordInfo.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/worksheet/common/recordInfo/index.tsx` | 独立记录详情 Root 捕获主题 | 仅活动宿主启用包装，经典直接渲染 | 保留关闭回调、卸载顺序和原 prop 转发 |
 | `src/pages/worksheet/components/CellControls/CellControls.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |

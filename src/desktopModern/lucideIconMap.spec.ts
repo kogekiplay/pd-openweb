@@ -52,7 +52,25 @@ assert.equal(
   'lucideIconMap.tsx 禁止通配导入 lucide-react',
 );
 
-// 2. Top 高频壳层与工具栏图标均映射到有效的 Lucide 组件
+// 2. Top 高频壳层与工具栏图标均映射到有效的 Lucide 组件，且总映射键数达到 200+
+const allEntries = Object.entries(LUCIDE_ICON_MAP);
+assert.ok(allEntries.length >= 200, `LUCIDE_ICON_MAP 键数应 >= 200，实际为 ${allEntries.length}`);
+for (const [name, comp] of allEntries) {
+  assert.ok(comp, `图标 ${name} 映射值不得为空/undefined`);
+  const compType = typeof comp;
+  assert.ok(
+    compType === 'function' || (compType === 'object' && comp !== null),
+    `图标 ${name} 必须为有效 React 组件`,
+  );
+  const svgHtml = renderToStaticMarkup(React.createElement(comp, { width: '1em', height: '1em' }));
+  assert.match(svgHtml, /^<svg\b/, `图标 ${name} 必须渲染为有效 <svg>`);
+}
+
+// 严禁映射业务品牌图标或应用自选品牌标
+for (const forbiddenBrandIcon of ['wechat_pay', 'invite-ding', 'order-alipay', 'mdy', 'hap']) {
+  assert.equal(getDesktopLucideIcon(forbiddenBrandIcon), null, `禁止映射业务品牌图标: ${forbiddenBrandIcon}`);
+}
+
 const requiredIcons = [
   'search',
   'add',
@@ -101,13 +119,60 @@ const requiredIcons = [
   'apps',
   'workflow',
   'worksheet',
+  // Wave 1 新增高频图标
+  'expand_more',
+  'cancel',
+  'backspace',
+  'drag',
+  'arrow-right-tip',
+  'moreop',
+  'person',
+  'check_circle',
+  'expand_less',
+  'content-copy',
+  'link1',
+  'swap_horiz',
+  'attachment',
+  'share',
+  'auto_awesome',
+  'rename_input',
+  'navigate_next',
+  'h5_search',
+  'print',
+  'workflow_cancel',
+  'minus',
+  'group',
+  'connect',
+  'arrow_forward',
+  'hr_ok',
+  'delete1',
+  'import_export',
+  'access_time',
+  'language',
+  'arrow_down',
+  'key1',
+  'bellSchedule',
+  'navigate_before',
+  'department',
+  'business',
+  'hr_delete',
+  'dashboard',
+  'location',
+  'add1',
+  'delete_12',
+  'manage',
+  'new_excel',
+  'formula',
+  'add_circle_outline',
+  'insert_photo_21',
+  'qr_code_19',
+  'play_circle_filled',
+  'lock',
 ];
 
 for (const name of requiredIcons) {
   const comp = getDesktopLucideIcon(name);
   assert.ok(comp, `缺少高频图标映射: ${name}`);
-  const svgHtml = renderToStaticMarkup(React.createElement(comp, { width: '1em', height: '1em' }));
-  assert.match(svgHtml, /^<svg\b/, `图标 ${name} 必须渲染为有效 <svg>`);
 }
 
 // 3. 未命中映射表与自定义 fontClass/prefix 返回 null

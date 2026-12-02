@@ -43,6 +43,14 @@ html[data-pd-desktop='1'] {
     color: var(--pd-text-primary);
   }
 
+  body:not(#ja),
+  body:not(#ja) input,
+  body:not(#ja) textarea,
+  body:not(#ja) select,
+  body:not(#ja) button {
+    font-family: var(--pd-font-sans) !important;
+  }
+
   .processItem .countText,
   .itemCount,
   .sheetViewTable,
@@ -57,7 +65,23 @@ html[data-pd-desktop='1'] {
   .infoWrap .content,
   .analysis .content,
   .quotaManagement,
+  .agentBillingDetailTable,
+  .monthlyRemaining,
+  .newInvoiceConfig,
+  .statisticsCard,
+  .statisticsCard .count,
+  .statisticsCard .contentWrapper,
+  .ChartDialog .count,
+  .boardTitleWrap,
+  .workflowHistoryWrap .historyList,
+  .workflowHistoryWrap .time,
   .worksheetSheet .summaryRow,
+  .summaryCellHead,
+  .summaryValue,
+  .numberControlBox,
+  .workSheetRecordInfo .lastLog,
+  .workSheetRecordInfo .aiButtonsCount,
+  .workSheetRecordInfo .discussCount,
   .workSheetRecordInfo .customFieldsContainer {
     font-variant-numeric: tabular-nums lining-nums;
   }
@@ -104,7 +128,18 @@ html[data-pd-desktop='1'][data-pd-motion='reduced'] {
 
   .mui-dialog-container > .mui-dialog-mask,
   .mui-dialog-container > .mui-dialog-scroll-container > .mui-dialog-dialog,
-  .pd-shimmer {
+  .pd-shimmer,
+  .loadingSkeleton li,
+  .MdLoader,
+  .MdLoader-circular,
+  .MdLoader-path,
+  .ant-modal,
+  .ant-modal-mask,
+  .mdModal .ant-modal-container,
+  .guidanceCircle,
+  .guidanceInfo,
+  .ming.Switch,
+  .ming.Switch .dot {
     animation: none !important;
     transition: none !important;
   }
@@ -124,10 +159,10 @@ html[data-pd-desktop='1'][data-pd-skin-switching='1'] {
   .basicInfo .infoCard,
   .ming.Button,
   .mui-dialog-dialog,
-  .ant-popover-inner,
+  .ant-popover-container,
   .ant-dropdown-menu,
   .ant-modal-container,
-  .ant-drawer-content,
+  .ant-drawer-section,
   .ant-select-dropdown,
   .pd-appearance-drawer,
   .pd-skin-card,
@@ -146,7 +181,18 @@ html[data-pd-desktop='1'][data-pd-skin-switching='1'] {
 
     .mui-dialog-container > .mui-dialog-mask,
     .mui-dialog-container > .mui-dialog-scroll-container > .mui-dialog-dialog,
-    .pd-shimmer {
+    .pd-shimmer,
+    .loadingSkeleton li,
+    .MdLoader,
+    .MdLoader-circular,
+    .MdLoader-path,
+    .ant-modal,
+    .ant-modal-mask,
+    .mdModal .ant-modal-container,
+    .guidanceCircle,
+    .guidanceInfo,
+    .ming.Switch,
+    .ming.Switch .dot {
       animation: none !important;
       transition: none !important;
     }

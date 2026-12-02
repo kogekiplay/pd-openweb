@@ -157,7 +157,7 @@ export default function FormHeader(props) {
                     />
                   </span>
                   <span className="textPrimary mLeft4">{ownerAccount.fullname}</span>
-                  <i className="icon icon-arrow-down Hand Font12 textSecondary mLeft4"></i>
+                  <Icon icon="arrow-down" className="Hand Font12 textSecondary mLeft4" />
                 </span>
               </span>
             )}
@@ -168,8 +168,9 @@ export default function FormHeader(props) {
         <span className={cx({ maskHoverTheme: maskPermissions })}>
           {recordTitle}
           {maskPermissions && (
-            <i
-              className="icon icon-eye_off Hand Font20 textDisabled mLeft4"
+            <Icon
+              icon="eye_off"
+              className="Hand Font20 textDisabled mLeft4"
               style={{ verticalAlign: 'middle' }}
               onClick={e => {
                 if (!maskPermissions) return;
@@ -178,7 +179,7 @@ export default function FormHeader(props) {
                   handleUnMask();
                 }
               }}
-            ></i>
+            />
           )}
         </span>
       </div>

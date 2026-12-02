@@ -1,4 +1,4 @@
-/* 触感微交互、对话框入场与浮层质感（绝不触碰 WorksheetTable/FixedTable .cell） */
+/* 触感微交互、对话框入场、Antd 6 浮层与 ming-ui 高频原语质感（绝不触碰 WorksheetTable/FixedTable .cell） */
 
 @keyframes pdDialogEnter {
   from {
@@ -15,6 +15,32 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes pdModalBreath {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pdLoaderArc {
+  0% {
+    stroke-dasharray: 16, 150;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 52, 150;
+    stroke-dashoffset: -22px;
+  }
+  100% {
+    stroke-dasharray: 16, 150;
+    stroke-dashoffset: -74px;
   }
 }
 
@@ -89,13 +115,200 @@ html[data-pd-desktop='1'] {
     }
   }
 
+  /* ming-ui 菜单与内缩胶囊悬停项 */
+  .ming.Menu,
+  .MenuBox {
+    padding: var(--space-1) 0;
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-float);
+  }
+
+  .MenuBox .ming.Menu {
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .ming.Item .Item-content {
+    margin: 0 var(--space-1);
+    border-radius: var(--pd-radius-xs, var(--radius-xs));
+    transition:
+      background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+    &:not(.disabled):hover {
+      background-color: var(--pd-hover-bg) !important;
+    }
+  }
+
+  /* ming-ui 输入框、多行文本与下拉（采用 >= 3:1 对比度的 --pd-input-border） */
+  .ming.Input {
+    height: var(--pd-control-height, 32px);
+    border: 1px solid var(--pd-input-border);
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+    background-color: var(--pd-surface-bg);
+    color: var(--pd-text-primary);
+    transition:
+      border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo),
+      background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+    &.Input--small {
+      height: var(--pd-control-height-sm, 28px);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: var(--pd-accent);
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+  }
+
+  .ming.Textarea {
+    border: 1px solid var(--pd-input-border);
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+    background-color: var(--pd-surface-bg);
+    color: var(--pd-text-primary);
+    transition:
+      border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+    &:focus {
+      outline: none;
+      border-color: var(--pd-accent);
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+  }
+
+  .ming.Dropdown {
+    .Dropdown--border {
+      height: var(--pd-control-height, 32px);
+      border-color: var(--pd-input-border);
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      background-color: var(--pd-surface-bg);
+      transition:
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &.active,
+      &:focus-visible {
+        outline: none;
+        border-color: var(--pd-accent);
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+    }
+  }
+
+  /* ming-ui Checkbox / Radio / Switch 键盘聚焦与弹簧手感 */
+  .ming.Checkbox {
+    .Checkbox-box {
+      border-radius: var(--pd-radius-xs, var(--radius-xs));
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+    }
+
+    &:not(.checked):not(.Checkbox--disabled) .Checkbox-box {
+      border-color: var(--pd-input-border);
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      .Checkbox-box {
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+    }
+  }
+
+  .ming.Radio {
+    .Radio-box {
+      transition:
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &-round {
+        transition:
+          width var(--pd-duration-fast) var(--pd-ease-spring-snappy),
+          height var(--pd-duration-fast) var(--pd-ease-spring-snappy),
+          top var(--pd-duration-fast) var(--pd-ease-spring-snappy),
+          left var(--pd-duration-fast) var(--pd-ease-spring-snappy);
+      }
+    }
+
+    &:not(.checked):not(.Radio--disabled) .Radio-box {
+      border-color: var(--pd-input-border);
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      .Radio-box {
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+    }
+  }
+
+  .ming.Switch {
+    border-radius: var(--radius-pill);
+    transition:
+      background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+    &.animate {
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      .dot {
+        transition:
+          left var(--pd-duration-normal) var(--pd-ease-spring-snappy),
+          transform var(--pd-duration-instant) var(--pd-ease-out-expo);
+      }
+    }
+
+    .dot {
+      box-shadow: var(--pd-shadow-card);
+      transition:
+        left var(--pd-duration-normal) var(--pd-ease-spring-snappy),
+        transform var(--pd-duration-instant) var(--pd-ease-out-expo);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+  }
+
+  /* 全站 LoadDiv (.MdLoader)：极简细线单色弧形加载器 */
+  .MdLoader {
+    animation: none;
+  }
+
+  .MdLoader-circular {
+    animation: mdLoaderRotate 0.85s linear infinite;
+  }
+
+  .MdLoader-path {
+    stroke: var(--pd-text-tertiary);
+    stroke-width: 1.75;
+    stroke-dasharray: 24, 150;
+    stroke-dashoffset: 0;
+    stroke-linecap: round;
+    animation: pdLoaderArc 1.4s var(--pd-ease-out-expo) infinite;
+  }
+
   .mui-dialog-container {
     > .mui-dialog-mask {
       animation: pdMaskFadeIn var(--pd-duration-fast) var(--pd-ease-out-expo);
     }
 
     > .mui-dialog-scroll-container > .mui-dialog-dialog {
-      border-radius: var(--radius-lg);
+      border-radius: var(--pd-radius-lg, var(--radius-lg));
       background-color: var(--pd-elevated-bg);
       border: 1px solid var(--pd-border-hairline);
       box-shadow: var(--pd-shadow-float);
@@ -114,37 +327,148 @@ html[data-pd-desktop='1'] {
     }
   }
 
-  .ant-popover-inner,
+  /* Antd 6 浮层与弹窗表面（压过 antd-color.less 的旧阴影与卡片底色） */
+  .ant-popover {
+    --ant-tooltip-arrow-background-color: var(--pd-elevated-bg);
+
+    .ant-popover-container {
+      background-color: var(--pd-elevated-bg) !important;
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+      box-shadow: var(--pd-shadow-float) !important;
+    }
+  }
+
   .ant-dropdown-menu,
-  .ant-select-dropdown {
-    background-color: var(--pd-elevated-bg);
-    border: 1px solid var(--pd-border-hairline);
-    border-radius: var(--radius-md);
-    box-shadow: var(--pd-shadow-float);
+  .ant-select-dropdown,
+  .ant-picker-dropdown .ant-picker-panel-container {
+    background-color: var(--pd-elevated-bg) !important;
+    border: 1px solid var(--pd-border-hairline) !important;
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-float) !important;
   }
 
   .ant-modal-content,
   .ant-modal-container {
-    background-color: var(--pd-elevated-bg);
+    background-color: var(--pd-elevated-bg) !important;
     border: 1px solid var(--pd-border-hairline);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--pd-shadow-float);
+    border-radius: var(--pd-radius-lg, var(--radius-lg));
+    box-shadow: var(--pd-shadow-float) !important;
   }
 
-  .ant-drawer-content {
-    background-color: var(--pd-elevated-bg);
-    box-shadow: var(--pd-shadow-float);
+  .mdModal {
+    .ant-modal-container {
+      border-radius: var(--pd-radius-lg, var(--radius-lg));
+      border: 1px solid var(--pd-border-hairline);
+      box-shadow: var(--pd-shadow-float) !important;
+      animation: pdModalBreath var(--pd-duration-normal) var(--pd-ease-out-expo);
+    }
+
+    &.fullScreen .ant-modal-container {
+      border-radius: 0;
+      border: none;
+    }
+  }
+
+  .ant-drawer {
+    .ant-drawer-section {
+      background-color: var(--pd-elevated-bg) !important;
+      box-shadow: var(--pd-shadow-float) !important;
+    }
+
+    .ant-drawer-header {
+      background-color: var(--pd-elevated-bg) !important;
+      border-bottom: 1px solid var(--pd-border-hairline);
+    }
+  }
+
+  /* Antd 6 表单控件克制聚焦环（解除 antd-color.less 的 box-shadow: none !important 反杀） */
+  .ant-select:not(.customAntSelect).ant-select-focused:not(.ant-select-disabled):not(.ant-select-customize-input) {
+    --ant-select-border-color: var(--pd-accent);
+    border-color: var(--pd-accent) !important;
+    box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
+  }
+
+  .ant-picker:not(.customAntPicker).ant-picker-focused,
+  .ant-input-affix-wrapper-focused,
+  .ant-input:focus,
+  .ant-input-number-focused {
+    border-color: var(--pd-accent) !important;
+    box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
+  }
+
+  /* Antd 语义 Tag 恢复清晰语义色，普通默认 Tag 保持中性微表面 */
+  .ant-tag {
+    background-color: var(--pd-subtle-bg) !important;
+    border-color: var(--pd-border-hairline) !important;
+    color: var(--pd-text-primary) !important;
+    border-radius: var(--pd-radius-xs, var(--radius-xs));
+
+    .ant-tag-close-icon {
+      color: currentColor !important;
+      opacity: 0.72;
+    }
+
+    &.ant-tag-success,
+    &.ant-tag-green {
+      background-color: var(--color-success-bg) !important;
+      border-color: var(--color-success-border) !important;
+      color: var(--color-success-text) !important;
+    }
+
+    &.ant-tag-warning,
+    &.ant-tag-orange,
+    &.ant-tag-gold {
+      background-color: var(--color-warning-bg) !important;
+      border-color: var(--color-warning-border) !important;
+      color: var(--color-warning-text) !important;
+    }
+
+    &.ant-tag-error,
+    &.ant-tag-red {
+      background-color: var(--color-error-bg) !important;
+      border-color: var(--color-error-border) !important;
+      color: var(--color-error-text) !important;
+    }
+
+    &.ant-tag-processing,
+    &.ant-tag-blue,
+    &.ant-tag-cyan {
+      background-color: var(--color-info-bg) !important;
+      border-color: var(--color-info-border) !important;
+      color: var(--color-primary-text) !important;
+    }
+
+    &.ant-tag-purple,
+    &.ant-tag-magenta {
+      background-color: var(--color-mingo-transparent) !important;
+      border-color: var(--color-mingo-light) !important;
+      color: var(--color-mingo) !important;
+    }
+  }
+
+  /* Antd 6 Tooltip 紧凑微描边 */
+  .ant-tooltip {
+    .ant-tooltip-container,
+    .ant-tooltip-inner {
+      padding: var(--space-1) var(--space-2);
+      font-size: var(--font-xs);
+      line-height: 1.4;
+      border-radius: var(--pd-radius-xs, var(--radius-xs));
+      border: 1px solid var(--pd-border-hairline);
+      box-shadow: var(--pd-shadow-card);
+    }
   }
 
   .ant-dropdown-menu-item,
   .ant-select-item-option {
-    border-radius: var(--radius-xs);
+    border-radius: var(--pd-radius-xs, var(--radius-xs));
   }
 
   .ant-btn {
     &:focus-visible {
-      outline: none;
-      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      outline: none !important;
+      box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
     }
 
     &:active:not(:disabled) {
@@ -164,6 +488,17 @@ html[data-pd-desktop='1'] {
       background: var(--pd-hover-bg);
       border-color: var(--pd-border-strong);
       color: var(--pd-text-primary);
+    }
+
+    .ming.Input:hover:not(:disabled):not(:focus),
+    .ming.Textarea:hover:not(:disabled):not(:focus),
+    .ming.Dropdown .Dropdown--border:hover:not(.active) {
+      border-color: var(--pd-border-strong);
+    }
+
+    .ming.Checkbox:not(.checked):not(.Checkbox--disabled):hover .Checkbox-box,
+    .ming.Radio:not(.checked):not(.Radio--disabled):hover .Radio-box {
+      border-color: var(--pd-border-strong);
     }
   }
 }

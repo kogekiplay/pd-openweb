@@ -5,6 +5,7 @@ import PropTypes, { string } from 'prop-types';
 import styled from 'styled-components';
 import { BgIconButton, Button } from 'ming-ui';
 import ErrorBoundary from './ErrorBoundary';
+import Icon from './Icon';
 import './less/Modal.less';
 
 /* 这排图标（AI 填写 / 草稿 / 分享 / 放大）和右上角那个关闭叉是【两套各自定位的东西】，
@@ -68,13 +69,15 @@ export default function MdModal(props) {
     width = window.innerWidth > 1600 ? 1600 : window.innerWidth - 32 * 2;
   }
 
+  const root = document.documentElement;
+  const isDesktopModern = root.getAttribute('data-pd-desktop') === '1';
+  const disableMotion = !isDesktopModern || root.getAttribute('data-pd-motion') === 'reduced';
   const modalProps = {
     ...defaultProps,
     ...{
       className: 'mdModal',
       wrapClassName: 'mdModalWrap',
-      transitionName: 'none',
-      maskTransitionName: 'none',
+      ...(disableMotion ? { transitionName: 'none', maskTransitionName: 'none' } : {}),
       centered: true,
       keyboard: false,
       maskClosable: false,
@@ -85,12 +88,18 @@ export default function MdModal(props) {
   modalProps.closeIcon = !_.isUndefined(closeIcon) ? (
     closeIcon
   ) : (
-    <i
+    <Icon
+      icon="close"
       style={_.assign(
-        { display: 'inline-block', width: closeSize, height: closeSize, lineHeight: closeSize + 'px' },
+        {
+          display: isDesktopModern ? undefined : 'inline-block',
+          width: closeSize,
+          height: closeSize,
+          lineHeight: closeSize + 'px',
+        },
         props.closeStyle,
       )}
-      className="ming Icon icon-default icon icon-close textTertiary Font22"
+      className="textTertiary Font22"
     />
   );
   modalProps.className = `mdModal ${props.className || ''}`;
@@ -116,7 +125,7 @@ export default function MdModal(props) {
   // 一个都搜不到，很容易以为是别人的代码。ming-ui 的 Tooltip 壳是同一类情况。
   modalProps.styles = {
     ...(props.styles || {}),
-    mask: { backgroundColor: 'rgba(0, 0, 0, .7)', ...(props.maskStyle || {}) },
+    mask: { backgroundColor: 'var(--color-background-overlay)', ...(props.maskStyle || {}) },
     body: Object.assign({}, props.bodyStyle || {}),
   };
   // mask 可能被消费方传成布尔；统一归一成对象，再把 maskClosable 并进去。

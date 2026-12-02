@@ -113,9 +113,18 @@ class Radio<V = unknown> extends Component<RadioProps<V>, { checked: boolean | u
 
     return (
       <label
-        // 原来还有 checked={checked}：<label> 没有这个属性，React 不会把它写进 DOM，也没有样式或代码读它
+        role="radio"
+        aria-checked={Boolean(checked)}
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : 0}
         className={cx('ming Radio', { 'Radio--disabled': disabled, checked }, className)}
         onClick={this.handleClick}
+        onKeyDown={event => {
+          if (disabled || event.target !== event.currentTarget || event.defaultPrevented) return;
+          if (event.key !== ' ' && event.key !== 'Enter') return;
+          event.preventDefault();
+          if (!event.repeat) event.currentTarget.click();
+        }}
         title={disableTitle ? undefined : hint}
         style={noMargin ? { marginRight: 0 } : {}}
       >

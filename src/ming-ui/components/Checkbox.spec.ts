@@ -21,6 +21,13 @@ function invoke(receiver: unknown, fn: unknown, ...args: unknown[]): unknown {
   if (typeof fn !== 'function') throw new TypeError('Missing observed function');
   return Reflect.apply(fn, receiver, args);
 }
+function legacyMarkup(markup: string): string {
+  return markup.replace(
+    / role="checkbox" aria-checked="(?:false|true|mixed)"(?: aria-disabled="true")? tabindex="-?[01]"/g,
+    '',
+  );
+}
+
 function moduleFixture(old = false) {
   const modules = new Map<string, unknown>();
   function load(name: string): unknown {
@@ -87,6 +94,26 @@ function moduleFixture(old = false) {
         const event = { nativeEvent: { stopImmediatePropagation: () => {} } };
         invoke(undefined, this.render().props['onClick'], event);
         return event;
+      },
+      keyDown(key: string, { child = false, repeat = false, defaultPrevented = false } = {}) {
+        let prevented = false;
+        let clickEvent: unknown;
+        const label = {
+          click: () => {
+            clickEvent = this.click();
+          },
+        };
+        invoke(undefined, this.render().props['onKeyDown'], {
+          key,
+          repeat,
+          defaultPrevented,
+          currentTarget: label,
+          target: child ? {} : label,
+          preventDefault: () => {
+            prevented = true;
+          },
+        });
+        return { prevented, clickEvent };
       },
       checked() {
         return read(read(instance, 'state'), 'checked');
@@ -212,7 +239,7 @@ function main() {
     const f = current.checkbox(props);
     if (old)
       assert.equal(
-        ReactDOM.renderToStaticMarkup(f.render()),
+        legacyMarkup(ReactDOM.renderToStaticMarkup(f.render())),
         ReactDOM.renderToStaticMarkup(old.checkbox(props).render()),
       );
   }
@@ -242,6 +269,52 @@ function main() {
   disabled.click();
   assert.equal(blocked, 0);
   assert.equal(disabled.checked(), false);
+  assert.equal(disabled.render().props['aria-disabled'], true);
+  assert.equal(disabled.render().props['tabIndex'], -1);
+  assert.equal(disabled.keyDown(' ').prevented, false);
+  assert.equal(disabled.keyDown('Enter').prevented, false);
+  assert.equal(blocked, 0);
+
+  const keyboardValue = { id: 'keyboard' };
+  const keyboardCalls: unknown[][] = [];
+  const keyboard = current.checkbox({
+    value: keyboardValue,
+    onClick: (...args: unknown[]) => keyboardCalls.push(args),
+  });
+  assert.equal(keyboard.render().props['role'], 'checkbox');
+  assert.equal(keyboard.render().props['aria-checked'], false);
+  assert.equal(keyboard.render().props['aria-disabled'], undefined);
+  assert.equal(keyboard.render().props['tabIndex'], 0);
+  assert.equal(keyboard.keyDown('Enter', { child: true }).prevented, false);
+  assert.equal(keyboard.keyDown(' ', { defaultPrevented: true }).prevented, false);
+  assert.equal(keyboard.keyDown('Tab').prevented, false);
+  assert.deepEqual(keyboardCalls, []);
+  const space = keyboard.keyDown(' ');
+  assert.equal(space.prevented, true);
+  assert.deepEqual(keyboardCalls[0], [true, keyboardValue, space.clickEvent]);
+  assert.ok(space.clickEvent);
+  assert.equal(keyboard.render().props['aria-checked'], true);
+  assert.equal(keyboard.keyDown(' ', { repeat: true }).prevented, true);
+  assert.equal(keyboardCalls.length, 1);
+  const enter = keyboard.keyDown('Enter');
+  assert.equal(enter.prevented, true);
+  assert.deepEqual(keyboardCalls[1], [false, keyboardValue, enter.clickEvent]);
+  assert.equal(keyboard.render().props['aria-checked'], false);
+  for (const mixed of [{ indeterminate: true }, { clearselected: true }]) {
+    assert.equal(current.checkbox(mixed).render().props['aria-checked'], 'mixed');
+  }
+  for (const checked of [false, true]) {
+    const calls: unknown[][] = [];
+    const controlledKeyboard = current.checkbox({
+      checked,
+      value: keyboardValue,
+      onClick: (...args: unknown[]) => calls.push(args),
+    });
+    const { clickEvent } = controlledKeyboard.keyDown('Enter');
+    assert.deepEqual(calls, [[checked, keyboardValue, clickEvent]]);
+    assert.equal(controlledKeyboard.checked(), checked);
+    assert.equal(controlledKeyboard.render().props['aria-checked'], checked);
+  }
   const controlled = current.checkbox({ checked: false });
   controlled.update({ checked: true });
   assert.equal(controlled.checked(), true);
@@ -260,7 +333,7 @@ function main() {
     { data, checkedValues: [], defaultCheckedValues: ['a'] },
     { data, vertical: true, className: 'rows', size: 'small' },
   ]) {
-    if (old) assert.equal(current.groupHtml(props), old.groupHtml(props));
+    if (old) assert.equal(legacyMarkup(current.groupHtml(props)), old.groupHtml(props));
   }
   assert.deepEqual(
     data,

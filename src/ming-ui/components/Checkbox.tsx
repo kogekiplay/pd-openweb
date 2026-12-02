@@ -162,9 +162,10 @@ class Checkbox<V = unknown> extends React.Component<CheckboxProps<V>, { checked:
       styleType = '',
       textPosition = 'left',
     } = this.props;
+    const { checked } = this.state;
     let icon: React.JSX.Element | null = null;
 
-    if (!indeterminate && this.state.checked) {
+    if (!indeterminate && checked) {
       icon = <Icon icon="ok" />;
     }
 
@@ -175,13 +176,16 @@ class Checkbox<V = unknown> extends React.Component<CheckboxProps<V>, { checked:
     return (
       <label
         style={style}
-        // 原来还有 checked={this.state.checked}：<label> 没有这个属性，React 不会把它写进 DOM，也没有样式或代码读它
+        role="checkbox"
+        aria-checked={indeterminate || clearselected ? 'mixed' : Boolean(checked)}
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : 0}
         className={cx(
           disabled ? 'Checkbox--disabled' : '',
           styleType === 'light' ? 'Checkbox--light' : '',
           'ming Checkbox overflow_ellipsis',
           {
-            checked: !indeterminate && this.state.checked,
+            checked: !indeterminate && checked,
             indeterminate,
             clearselected,
           },
@@ -190,6 +194,13 @@ class Checkbox<V = unknown> extends React.Component<CheckboxProps<V>, { checked:
         onClick={event => {
           event.nativeEvent.stopImmediatePropagation();
           this.handleClick(event);
+        }}
+        onKeyDown={event => {
+          if (disabled || event.target !== event.currentTarget || event.defaultPrevented) return;
+          if (event.key !== ' ' && event.key !== 'Enter') return;
+          event.preventDefault();
+          // Keep the MouseEvent contract for legacy onClick callbacks.
+          if (!event.repeat) event.currentTarget.click();
         }}
         title={title}
       >
