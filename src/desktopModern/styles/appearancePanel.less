@@ -48,6 +48,21 @@ html[data-pd-desktop='1'] {
       font-size: var(--font-xs);
       color: var(--pd-text-tertiary);
       margin-top: var(--space-2);
+      line-height: 1.5;
+    }
+
+    .pd-appearance-subblock {
+      margin-top: var(--space-3);
+
+      &:first-of-type {
+        margin-top: 0;
+      }
+    }
+
+    .pd-appearance-sublabel {
+      font-size: var(--font-xs);
+      color: var(--pd-text-secondary);
+      margin-bottom: var(--space-2);
     }
   }
 
@@ -60,7 +75,7 @@ html[data-pd-desktop='1'] {
   .pd-skin-card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-1);
     padding: var(--space-3);
     border-radius: var(--pd-radius-md, var(--radius-md));
     background: var(--pd-surface-bg);
@@ -84,16 +99,69 @@ html[data-pd-desktop='1'] {
       outline: none;
       box-shadow: 0 0 0 2px var(--pd-focus-ring);
     }
+
+    .pd-skin-title {
+      margin-top: var(--space-1);
+      color: var(--pd-text-primary);
+    }
+
+    .pd-skin-subtitle {
+      line-height: 1.35;
+      color: var(--pd-text-tertiary);
+    }
   }
 
   .pd-skin-swatch {
     width: 100%;
-    height: 44px;
+    height: 48px;
     border-radius: var(--pd-radius-sm, var(--radius-sm));
     border: 1px solid var(--pd-border-hairline);
     overflow: hidden;
     display: flex;
     align-items: stretch;
+
+    .pd-skin-swatch-nav {
+      width: 30%;
+      padding: 6px 5px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .pd-skin-swatch-pill {
+      display: block;
+      height: 7px;
+      border-radius: var(--radius-xs);
+    }
+
+    .pd-skin-swatch-line {
+      display: block;
+      height: 5px;
+      width: 72%;
+      border-radius: var(--radius-xs);
+    }
+
+    .pd-skin-swatch-canvas {
+      flex: 1;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pd-skin-swatch-bar {
+      display: block;
+      height: 7px;
+      width: 68%;
+      border-radius: var(--radius-xs);
+    }
+
+    .pd-skin-swatch-accent {
+      display: block;
+      width: 44%;
+      height: 10px;
+      border-radius: var(--radius-xs);
+    }
   }
 
   .pd-segment-group {

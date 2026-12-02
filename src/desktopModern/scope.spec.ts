@@ -868,13 +868,16 @@ for (const c of parityCases) {
     for (const key of DESKTOP_SKIN_VAR_KEYS) {
       assert.ok(styleProps.get(key), `浅色激活后必须写入变量 ${key}`);
     }
+    const expectedWarmPrimary = styleProps.get('--color-primary');
+    assert.strictEqual(expectedWarmPrimary, '#2f638f', 'warm-paper 激活后共享 --color-primary 必须同步为陶青蓝 #2f638f');
     const lightShell = styleProps.get('--pd-shell-bg');
 
-    // 6b. 切暗色：自动更新为 deep-space
+    // 6b. 切暗色：自动更新为 deep-space，共享主色同步为柔光冰靛 #5b9bff
     attrs.set('data-theme', 'dark');
     notifyObservers('data-theme');
     assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'deep-space');
     assert.notStrictEqual(styleProps.get('--pd-shell-bg'), lightShell);
+    assert.ok(styleProps.get('--color-primary'), '暗色激活后必须写入共享 --color-primary');
 
     // 6c. 退出桌面作用域：清理 data-pd-skin 与全部 --pd-* 变量，并恢复经典平台底座变量
     attrs.delete(DESKTOP_MODERN_ATTR);
@@ -885,9 +888,9 @@ for (const c of parityCases) {
         assert.strictEqual(styleProps.has(key), false, `退出后不得残留桌面变量 ${key}`);
       }
     }
-    assert.ok(styleProps.get('--color-primary'), '退出后必须通过 installPlatformTheme 恢复经典主题底座变量');
+    assert.ok(styleProps.get('--color-primary'), '退出后必须通过 installPlatformTheme / syncThemeFromLocation 恢复经典主题底座变量');
 
-    // 6d. 同皮肤同种子下，部分接管变量被外部单独篡改后必须立即全量恢复（而非仅校验前两个变量就短路返回）
+    // 6d. 同皮肤同种子下，部分接管变量或共享 --color-primary 被外部篡改（例如工作台旧粉色）后必须立即全量恢复且零死循环
     attrs.set(DESKTOP_MODERN_ATTR, '1');
     attrs.delete('data-theme');
     notifyObservers(DESKTOP_MODERN_ATTR);
@@ -897,10 +900,16 @@ for (const c of parityCases) {
     const expectedTextSecondary = styleProps.get('--color-text-secondary');
     assert.ok(expectedBorderPrimary && expectedAccentSoft && expectedTextSecondary);
 
+    styleProps.set('--color-primary', '#eb2f96');
     styleProps.set('--color-border-primary', 'tampered-border');
     styleProps.set('--pd-accent-soft', 'tampered-soft');
     styleProps.set('--color-text-secondary', 'tampered-text');
     notifyObservers('style');
+    assert.strictEqual(
+      styleProps.get('--color-primary'),
+      expectedWarmPrimary,
+      '被外部篡改的 --color-primary 必须立即恢复为主题精选色',
+    );
     assert.strictEqual(
       styleProps.get('--color-border-primary'),
       expectedBorderPrimary,
@@ -1003,7 +1012,8 @@ for (const c of parityCases) {
     AntdThemeResolverContext: React.Context<(seed?: string | null) => Record<string, unknown>>;
     defaultAntdThemeResolver: (seed?: string | null) => Record<string, unknown>;
   };
-  const { UserDrawerThemeExtraContext } = require('../common/theme/appearancePanelSlot.ts') as {
+  const { AppearancePanelBridgeContext, UserDrawerThemeExtraContext } = require('../common/theme/appearancePanelSlot.ts') as {
+    AppearancePanelBridgeContext: React.Context<{ open: () => void } | null>;
     UserDrawerThemeExtraContext: React.Context<unknown>;
   };
   const { TableDimensionAdapterContext } = require('../common/theme/tableDensityContext.ts') as {
@@ -1037,6 +1047,7 @@ for (const c of parityCases) {
   const prefsMod = require('./preferences.ts') as {
     DEFAULT_DESKTOP_PREFS: Record<string, unknown>;
     readDesktopPrefs: (scope?: unknown) => Record<string, unknown>;
+    resolveEffectiveDesktopSkin: (mode: 'light' | 'dark', skinPref?: string) => string;
     subscribeDesktopPrefs: (listener: (prefs: Record<string, unknown>) => void) => () => void;
     writeDesktopPrefs: (prefs: Record<string, unknown>, scope?: unknown) => void;
   };
@@ -1047,12 +1058,13 @@ for (const c of parityCases) {
       prefs?: Record<string, unknown>,
     ) => Record<string, unknown>;
   };
-  const { buildDesktopSkinVars } = require('./skins.ts') as {
+  const { buildDesktopSkinVars, resolveCuratedSkinAccent } = require('./skins.ts') as {
     buildDesktopSkinVars: (
       mode: 'light' | 'dark',
       appSeed?: string | null,
       prefs?: Record<string, unknown>,
     ) => Record<string, string>;
+    resolveCuratedSkinAccent: (skinId: string, mode: 'light' | 'dark') => string;
   };
 
   // 9a. antdThemeResolver.ts 与 appearancePanelSlot.ts 严禁出现任何桌面专属标记（保证 common.js 零污染）
@@ -1177,7 +1189,9 @@ for (const c of parityCases) {
       if (req === 'motion/react') return { MotionConfig: FakeMotionConfig };
       if (req === 'src/common/providers/theme/AntdConfigProvider') return { __esModule: true, default: FakeAntdConfigProvider };
       if (req === 'src/common/theme/antdThemeResolver') return { AntdThemeResolverContext };
-      if (req === 'src/common/theme/appearancePanelSlot') return { UserDrawerThemeExtraContext };
+      if (req === 'src/common/theme/appearancePanelSlot') {
+        return { AppearancePanelBridgeContext, UserDrawerThemeExtraContext };
+      }
       if (req === 'src/common/theme/tableDensityContext') return { TableDimensionAdapterContext };
       if (req === 'src/common/theme/standaloneRootHost') return standaloneHost;
       if (req === 'src/common/theme/applyThemeVars') {
@@ -1191,7 +1205,7 @@ for (const c of parityCases) {
       }
       if (req === 'src/ming-ui/components/IconRendererContext') return { IconRendererContext };
       if (req === './antdBridge') return { buildDesktopAntdTheme };
-      if (req === './skins') return { buildDesktopSkinVars };
+      if (req === './skins') return { buildDesktopSkinVars, resolveCuratedSkinAccent };
       if (req === './AppearancePanel') {
         return {
           APPEARANCE_PANEL_OPEN_EVENT: OPEN_EVENT,
@@ -1257,14 +1271,20 @@ for (const c of parityCases) {
         UserDrawerThemeExtraContext.Provider,
         '第 4 层必须恒为 UserDrawerThemeExtraContext.Provider',
       );
-      const tableDensityLayer = drawerExtraLayer.props['children'] as React.ReactElement<Record<string, unknown>>;
+      const bridgeLayer = drawerExtraLayer.props['children'] as React.ReactElement<Record<string, unknown>>;
+      assert.strictEqual(
+        bridgeLayer.type,
+        AppearancePanelBridgeContext.Provider,
+        '第 5 层必须恒为 AppearancePanelBridgeContext.Provider',
+      );
+      const tableDensityLayer = bridgeLayer.props['children'] as React.ReactElement<Record<string, unknown>>;
       assert.strictEqual(
         tableDensityLayer.type,
         TableDimensionAdapterContext.Provider,
-        '第 5 层必须恒为 TableDimensionAdapterContext.Provider',
+        '第 6 层必须恒为 TableDimensionAdapterContext.Provider',
       );
       const antdLayer = tableDensityLayer.props['children'] as React.ReactElement<Record<string, unknown>>;
-      assert.strictEqual(antdLayer.type, FakeAntdConfigProvider, '第 6 层必须恒为 AntdConfigProvider');
+      assert.strictEqual(antdLayer.type, FakeAntdConfigProvider, '第 7 层必须恒为 AntdConfigProvider');
       const themeProp = antdLayer.props['theme'] as Record<string, unknown> | undefined;
       assert.ok(themeProp && typeof themeProp === 'object', 'AntdConfigProvider 的 theme 必须始终为非空 ThemeConfig');
       const antdChildren = antdLayer.props['children'] as React.ReactElement<Record<string, unknown>>[];
@@ -1276,6 +1296,7 @@ for (const c of parityCases) {
         iconRenderer: iconLayer.props['value'],
         resolveAntdTheme: resolverLayer.props['value'] as (seed?: string | null) => Record<string, unknown>,
         userDrawerExtra: drawerExtraLayer.props['value'],
+        appearancePanelBridge: bridgeLayer.props['value'] as { open: () => void } | null,
         tableDensityAdapter: tableDensityLayer.props['value'] as {
           densityKey: string;
           resolveRowHeight: (base: number, rowHeightEnum?: number) => number;
@@ -1286,12 +1307,13 @@ for (const c of parityCases) {
       };
     };
 
-    // 9b. 初始激活（浅色 + 暗色）：内层 Application 通过 AntdThemeResolverContext.Consumer 解析 #ff9800 / #00bcd4
+    // 9b. 初始激活（浅色 + 暗色）：桌面模式统一锁定当前皮肤精选和谐色，不受旧粉色/亮橙应用色冲坏
     attrs.set(DESKTOP_MODERN_ATTR, '1');
     const initial = inspectTree(renderProvider(routerSubtree));
     effectCleanup = pendingEffect?.();
     assert.strictEqual(initial.iconRenderer, fakeLucideRenderer);
     assert.strictEqual(typeof initial.userDrawerExtra, 'function', '激活态 UserDrawerThemeExtraContext 必须非空');
+    assert.strictEqual(typeof initial.appearancePanelBridge?.open, 'function', '激活态 AppearancePanelBridgeContext 必须暴露 open()');
     assert.strictEqual(initial.drawerOpen, false);
     assert.strictEqual(standaloneHost.hasStandaloneRootWrapper(), true, '挂载后必须注册独立 Root 宿主适配器');
 
@@ -1301,9 +1323,11 @@ for (const c of parityCases) {
       observerCb?.();
 
       const observed = inspectTree(renderProvider(routerSubtree));
-      const expectedSkin = buildDesktopSkinVars(mode, '#ff9800');
+      const expectedSkinId = prefsMod.resolveEffectiveDesktopSkin(mode, 'auto');
+      const expectedCuratedSeed = resolveCuratedSkinAccent(expectedSkinId, mode);
+      const expectedSkin = buildDesktopSkinVars(mode, expectedCuratedSeed);
 
-      for (const appSeed of ['#ff9800', '#00bcd4']) {
+      for (const appSeed of ['#ff9800', '#eb2f96']) {
         let nestedTheme: Record<string, unknown> | null = null;
         renderToStaticMarkup(
           React.createElement(
@@ -1318,8 +1342,12 @@ for (const c of parityCases) {
           ),
         );
         assert.ok(nestedTheme, '内层 Consumer 必须解析出非空 ThemeConfig');
-        const expectedDesktop = buildDesktopAntdTheme(mode, appSeed);
-        assert.deepStrictEqual(nestedTheme, expectedDesktop, `${mode}/${appSeed} 内层必须命中 buildDesktopAntdTheme`);
+        const expectedDesktop = buildDesktopAntdTheme(mode, expectedCuratedSeed);
+        assert.deepStrictEqual(
+          nestedTheme,
+          expectedDesktop,
+          `${mode}/${appSeed} 桌面模式内层必须统一锁定皮肤精选色 ${expectedCuratedSeed}`,
+        );
 
         const btn = (nestedTheme['components'] as Record<string, Record<string, string>>)['Button'];
         const tok = nestedTheme['token'] as Record<string, string>;
@@ -1341,9 +1369,12 @@ for (const c of parityCases) {
       }
     }
 
-    // 9c. 触发外观面板打开 + 切换三档密度（32/38/44px）与 prefs + 连续切换 data-pd-desktop：6 层拓扑零变化
+    // 9c. 通过 AppearancePanelBridgeContext.open() 与事件均可打开外观面板 + 切换三档密度（32/38/44px）与 prefs + 连续切换 data-pd-desktop：7 层拓扑零变化
     attrs.delete('data-theme');
     observerCb?.();
+    inspectTree(renderProvider(routerSubtree)).appearancePanelBridge?.open();
+    const withBridgeOpen = inspectTree(renderProvider(routerSubtree));
+    assert.strictEqual(withBridgeOpen.drawerOpen, true, 'AppearancePanelBridgeContext.open() 必须打开外观偏好抽屉');
     fakeProviderWin.dispatchEvent({ type: OPEN_EVENT });
     const withDrawerOpen = inspectTree(renderProvider(routerSubtree));
     assert.strictEqual(withDrawerOpen.drawerOpen, true);
@@ -1376,6 +1407,11 @@ for (const c of parityCases) {
         !active,
         active ? '激活态 UserDrawerThemeExtraContext 不得为 null' : '退出态 UserDrawerThemeExtraContext 必须为 null',
       );
+      assert.strictEqual(
+        observed.appearancePanelBridge === null,
+        !active,
+        active ? '激活态 AppearancePanelBridgeContext 不得为 null' : '退出态 AppearancePanelBridgeContext 必须为 null',
+      );
       if (active) {
         assert.strictEqual(observed.tableDensityAdapter?.resolveRowHeight(34, 0), 38);
       } else {
@@ -1385,21 +1421,26 @@ for (const c of parityCases) {
       assert.deepStrictEqual(
         resolvedApp,
         active
-          ? buildDesktopAntdTheme('light', '#ff9800', { ...prefsMod.DEFAULT_DESKTOP_PREFS, motion: 'reduced', radius: 'rounded' })
+          ? buildDesktopAntdTheme('light', resolveCuratedSkinAccent('warm-paper', 'light'), {
+              ...prefsMod.DEFAULT_DESKTOP_PREFS,
+              motion: 'reduced',
+              radius: 'rounded',
+            })
           : antdTheme('#ff9800'),
-        active ? '重入激活态内层必须恢复桌面主题' : '退出态内层必须切回经典 antdTheme',
+        active ? '重入激活态内层必须恢复桌面主题精选色' : '退出态内层必须切回经典 antdTheme',
       );
     }
 
-    // 9d. 独立 Root 适配器联测：锁定应用 A 快照（共享 CSS 变量 + Context + 主题 + 表格密度，后台切应用 B 绝不串色），退出桌面作用域回退
+    // 9d. 独立 Root 适配器联测：桌面激活态统一锁定皮肤精选色与表格密度，退出桌面作用域回落经典应用色
     attrs.set(DESKTOP_MODERN_ATTR, '1');
     attrs.delete('data-theme');
     prefsMod.writeDesktopPrefs({ ...prefsMod.DEFAULT_DESKTOP_PREFS, density: 'comfortable' });
     currentGlobalSeed = '#ff9800';
+    const warmCuratedSeed = resolveCuratedSkinAccent('warm-paper', 'light');
     assert.strictEqual(standaloneHost.hasStandaloneRootWrapper(), true);
     assert.deepStrictEqual(
       standaloneHost.resolveStandaloneAntdTheme('#ff9800'),
-      buildDesktopAntdTheme('light', '#ff9800', { ...prefsMod.DEFAULT_DESKTOP_PREFS, density: 'comfortable' }),
+      buildDesktopAntdTheme('light', warmCuratedSeed, { ...prefsMod.DEFAULT_DESKTOP_PREFS, density: 'comfortable' }),
     );
 
     const standaloneProbe = () => {
@@ -1420,26 +1461,16 @@ for (const c of parityCases) {
 
     hookedForMainProvider = false;
     const wrappedForAppA = standaloneHost.wrapStandaloneRootTree(React.createElement(standaloneProbe), '#ff9800');
-    // 模拟后台全局切到应用 B（#00bcd4），独立 Root 必须仍锁定应用 A（#ff9800）并透传 44px comfortable 表格密度
     currentGlobalSeed = '#00bcd4';
     const comfortablePrefs = { ...prefsMod.DEFAULT_DESKTOP_PREFS, density: 'comfortable' };
-    const appAExpectedBtn = (
-      buildDesktopAntdTheme('light', '#ff9800', comfortablePrefs)['components'] as Record<
+    const curatedExpectedBtn = (
+      buildDesktopAntdTheme('light', warmCuratedSeed, comfortablePrefs)['components'] as Record<
         string,
         Record<string, string>
       >
     )['Button']['colorPrimary'];
-    const appBExpectedBtn = (
-      buildDesktopAntdTheme('light', '#00bcd4', comfortablePrefs)['components'] as Record<
-        string,
-        Record<string, string>
-      >
-    )['Button']['colorPrimary'];
-    const appAExpectedThemeVars = buildThemeVars('#ff9800', 'light');
-    const appAExpectedSkinVars = buildDesktopSkinVars('light', '#ff9800', comfortablePrefs);
-    const appBExpectedThemeVars = buildThemeVars('#00bcd4', 'light');
-    assert.notStrictEqual(appAExpectedBtn, appBExpectedBtn);
-    assert.notStrictEqual(appAExpectedThemeVars['--color-primary'], appBExpectedThemeVars['--color-primary']);
+    const curatedExpectedThemeVars = buildThemeVars(warmCuratedSeed, 'light');
+    const curatedExpectedSkinVars = buildDesktopSkinVars('light', warmCuratedSeed, comfortablePrefs);
     const standaloneActiveHtml = renderToStaticMarkup(wrappedForAppA as React.ReactElement);
     assert.ok(standaloneActiveHtml.includes('data-pd-snapshot-root="1"'), '独立 Root 必须渲染 data-pd-snapshot-root="1"');
     assert.ok(
@@ -1447,24 +1478,24 @@ for (const c of parityCases) {
       '独立 Root 必须向子表透传当前桌面密度适配器（comfortable -> 44px）',
     );
     assert.ok(
-      standaloneActiveHtml.includes(`--color-primary:${appAExpectedThemeVars['--color-primary']}`),
-      '独立 Root 内联 style 必须锁定应用 A 的 --color-primary',
+      standaloneActiveHtml.includes(`--color-primary:${curatedExpectedThemeVars['--color-primary']}`),
+      '独立 Root 内联 style 必须锁定当前皮肤精选 --color-primary',
     );
     assert.ok(
-      standaloneActiveHtml.includes(`--pd-accent-solid:${appAExpectedSkinVars['--pd-accent-solid']}`),
-      '独立 Root 内联 style 必须锁定应用 A 的 --pd-accent-solid',
+      standaloneActiveHtml.includes(`--pd-accent-solid:${curatedExpectedSkinVars['--pd-accent-solid']}`),
+      '独立 Root 内联 style 必须锁定当前皮肤精选 --pd-accent-solid',
     );
     assert.ok(
-      standaloneActiveHtml.includes(`data-ctx-color-primary="${appAExpectedThemeVars['--color-primary']}"`),
-      'StandaloneCssVarsContext 必须透传应用 A 的 --color-primary',
+      standaloneActiveHtml.includes(`data-ctx-color-primary="${curatedExpectedThemeVars['--color-primary']}"`),
+      'StandaloneCssVarsContext 必须透传当前皮肤精选 --color-primary',
     );
     assert.ok(
-      standaloneActiveHtml.includes(`data-ctx-accent-solid="${appAExpectedSkinVars['--pd-accent-solid']}"`),
-      'StandaloneCssVarsContext 必须透传应用 A 的 --pd-accent-solid',
+      standaloneActiveHtml.includes(`data-ctx-accent-solid="${curatedExpectedSkinVars['--pd-accent-solid']}"`),
+      'StandaloneCssVarsContext 必须透传当前皮肤精选 --pd-accent-solid',
     );
     assert.ok(
-      standaloneActiveHtml.includes(`data-btn-primary="${appAExpectedBtn}"`),
-      `独立 Root 必须锁定应用 A 配色 ${appAExpectedBtn}，不得串成应用 B`,
+      standaloneActiveHtml.includes(`data-btn-primary="${curatedExpectedBtn}"`),
+      `独立 Root 必须锁定当前皮肤精选主按钮色 ${curatedExpectedBtn}`,
     );
     assert.ok(standaloneActiveHtml.includes('data-has-icon-renderer="true"'));
 
@@ -1506,6 +1537,7 @@ for (const c of parityCases) {
     'tokens.less',
     'frost.less',
     'worksheet.less',
+    'workflow.less',
     'admin.less',
     'appearancePanel.less',
   ];
@@ -1523,6 +1555,7 @@ for (const c of parityCases) {
 
   const shellLess = styleContents['shell.less'];
   const worksheetLess = styleContents['worksheet.less'];
+  const workflowLess = styleContents['workflow.less'];
   const primitivesLess = styleContents['primitives.less'];
   const tokensLess = styleContents['tokens.less'];
   const frostLess = styleContents['frost.less'];
@@ -1622,10 +1655,11 @@ for (const c of parityCases) {
     /\.LeftAppGroupWrap[\s\S]*\.workSheetLeft\s+\.workSheetItem:not\(\.active\):hover[\s\S]*background-color\s*:\s*var\(--pd-hover-bg\)\s*!important\s*;/,
   );
 
-  // Chrome 103 兼容：shell.less 与 worksheet.less 禁止 CSS4 :not(a b) 或 :not(a, b) 复杂选择器
+  // Chrome 103 兼容：shell.less、worksheet.less 与 workflow.less 禁止 CSS4 :not(a b) 或 :not(a, b) 复杂选择器
   for (const [name, css] of [
     ['shell.less', shellLess],
     ['worksheet.less', worksheetLess],
+    ['workflow.less', workflowLess],
   ] as const) {
     const notArgs = [...css.matchAll(/:not\(([^)]+)\)/g)].map(m => m[1]);
     for (const arg of notArgs) {
@@ -1636,6 +1670,14 @@ for (const c of parityCases) {
       );
     }
   }
+
+  // workflow.less 与 shell.less：工作流编辑器点阵画布/去冰蓝顶栏/悬浮缩放条/零 backdrop-filter + 右侧聊天栏与表单配置顶栏和谐化
+  assert.strictEqual(/backdrop-filter\s*:/i.test(workflowLess), false, 'workflow.less 禁止对画布/滚动容器使用 backdrop-filter');
+  assert.match(workflowLess, /\.workflowSettingsHeader:not\(\.workflowReleaseHeader\)[\s\S]*background:\s*var\(--pd-surface-bg\);/);
+  assert.match(workflowLess, /\.workflowEdit[\s\S]*radial-gradient\(circle,\s*var\(--pd-border-strong\)\s*1px,\s*transparent\s*1px\)/);
+  assert.match(workflowLess, /\.workflowEditBtn:not\(\.mobile\)[\s\S]*border-radius:\s*var\(--pd-radius-md,\s*var\(--radius-md\)\);/);
+  assert.match(shellLess, /\.ChatList-wrapper\s*\{[\s\S]*background-color:\s*var\(--pd-shell-bg\)\s*!important;/);
+  assert.match(shellLess, /\.worksheetConfigHeader[\s\S]*background-color:\s*var\(--pd-surface-bg\)\s*!important;/);
 
   // worksheet.less：单行数据单元格三档垂直居中与单行文本裁剪，且严守 .cell 零 height / 零 transition / 零 animation
   const sheetTableBlocks = [
@@ -2267,6 +2309,7 @@ async function runPhase2SkinRuntimeChecks() {
       appSeed?: string | null,
       prefs?: Record<string, unknown>,
     ) => Record<string, string>;
+    resolveCuratedSkinAccent: (skinId: string, mode: 'light' | 'dark') => string;
   };
 
   const loadAppearancePanel = () => {
@@ -2308,10 +2351,10 @@ async function runPhase2SkinRuntimeChecks() {
           };
         }
         if (req === 'src/utils/common') {
-          return { emitter: { emit: () => {} }, setBodyThemeMode: () => {} };
+          return { emitter: { emit: () => {} }, getDefaultThemeMode: () => 'light', setBodyThemeMode: () => {} };
         }
         if (req === 'src/utils/platform/theme/themeStorage') {
-          return { setStoredThemeMode: () => {} };
+          return { getStoredThemeMode: () => 'light', setStoredThemeMode: () => {} };
         }
         if (req === './preferences') return prefsMod;
         if (req === './skins') return skinsMod;
@@ -2421,13 +2464,18 @@ async function runPhase2SkinRuntimeChecks() {
       prefs: { ...prefsMod.DEFAULT_DESKTOP_PREFS },
     }),
   );
+  assert.ok(drawerHtml.includes('明暗模式'), 'AppearancePanelDrawer 必须包含「明暗模式」分区');
+  assert.ok(drawerHtml.includes('浅色') && drawerHtml.includes('深色') && drawerHtml.includes('跟随系统'));
+  assert.ok(drawerHtml.includes('界面主题'), 'AppearancePanelDrawer 必须包含「界面主题」分区');
   assert.ok(drawerHtml.includes('温润纸感'), 'AppearancePanelDrawer 必须包含温润纸感');
   assert.ok(drawerHtml.includes('Warm Paper · 默认'), '温润纸感必须标记为默认');
   assert.ok(drawerHtml.indexOf('温润纸感') < drawerHtml.indexOf('纯净极简白'), '温润纸感必须排在第一项');
+  assert.strictEqual(drawerHtml.includes('主题色'), false, 'AppearancePanelDrawer 不得包含自由选色器');
+  assert.ok(drawerHtml.includes('圆角与动效'), 'AppearancePanelDrawer 必须包含「圆角与动效」分区');
   assert.ok(drawerHtml.includes('界面版本'), 'AppearancePanelDrawer 底部必须包含「界面版本」分区');
   assert.ok(drawerHtml.includes('切换经典界面'), 'AppearancePanelDrawer 底部必须包含「切换经典界面」按钮');
 
-  // 13d. UserDrawer/index.tsx 严格零 DESKTOP_MARKER 污染且包含经典切回新版入口
+  // 13d. UserDrawer/index.tsx 严格零 DESKTOP_MARKER 污染，新版激活折叠旧独立「主题」行，经典态保留且含切回新版入口
   const userDrawerSrc = fs.readFileSync(
     path.resolve(__dirname, '../pages/chat/containers/UserDrawer/index.tsx'),
     'utf8',
@@ -2437,6 +2485,7 @@ async function runPhase2SkinRuntimeChecks() {
     false,
     'UserDrawer/index.tsx 严禁出现任何桌面现代化专属标记或反向导入',
   );
+  assert.match(userDrawerSrc, /!renderThemeExtra\s*&&\s*window\.themeModeVisible/);
   assert.match(userDrawerSrc, /pd_classic_ui=1/);
   assert.match(userDrawerSrc, /pd_classic_ui=;\s*path=\/;\s*max-age=0;\s*SameSite=Lax/);
   assert.match(userDrawerSrc, /pd_modern/);

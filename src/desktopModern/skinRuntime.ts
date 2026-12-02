@@ -1,5 +1,7 @@
-import { currentThemeMode, currentThemeSeed, installPlatformTheme } from 'src/common/theme/applyThemeVars';
+import { syncThemeFromLocation } from 'src/common/theme/AppThemeScope';
+import { currentThemeMode, installPlatformTheme } from 'src/common/theme/applyThemeVars';
 import type { ElementLike } from 'src/common/theme/applyThemeVars';
+import { buildThemeVars } from 'src/common/theme/palette';
 import type { ThemeMode } from 'src/common/theme/palette';
 import { subscribeThemeAccountContext } from 'src/common/theme/standaloneRootHost';
 import {
@@ -10,7 +12,7 @@ import {
   subscribeDesktopPrefs,
 } from './preferences';
 import type { DesktopAppearancePrefs, DesktopPrefsScope } from './preferences';
-import { buildDesktopSkinVars, DESKTOP_SKIN_VAR_KEYS } from './skins';
+import { buildDesktopSkinVars, DESKTOP_SKIN_VAR_KEYS, resolveCuratedSkinAccent } from './skins';
 
 const DESKTOP_MODERN_ATTR = 'data-pd-desktop';
 export const DESKTOP_SKIN_ATTR = 'data-pd-skin';
@@ -103,12 +105,17 @@ function resolveMode(target: DesktopSkinTarget): ThemeMode {
   return 'light';
 }
 
-function safeCurrentSeed(): string | null {
-  try {
-    return currentThemeSeed();
-  } catch {
-    return null;
+const SHARED_PRIMARY_VAR_PREFIXES = ['--color-primary', '--color-link', '--app-highlight-color'] as const;
+
+function buildCuratedSharedPrimaryVars(curatedSeed: string, mode: ThemeMode): Record<string, string> {
+  const palette = buildThemeVars(curatedSeed, mode);
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(palette)) {
+    if (SHARED_PRIMARY_VAR_PREFIXES.some(prefix => key.startsWith(prefix))) {
+      out[key] = value;
+    }
   }
+  return out;
 }
 
 function watchConfigurableProperty(
@@ -267,13 +274,15 @@ export function applyDesktopSkin(el?: DesktopSkinTarget, prefsOverride?: Desktop
   }
 
   const mode = resolveMode(target);
-  const seed = safeCurrentSeed();
   const prefs = prefsOverride
     ? normalizeDesktopPrefs(prefsOverride)
     : readDesktopPrefs(resolveCurrentPrefsScope());
   const skinId = resolveEffectiveDesktopSkin(mode, prefs.skin);
-  const vars = buildDesktopSkinVars(mode, seed, prefs);
-  const signature = `${skinId}|${mode}|${seed ?? ''}|${prefs.density}|${prefs.radius}|${prefs.motion}`;
+  const curatedSeed = resolveCuratedSkinAccent(skinId, mode);
+  const sharedPrimaryVars = buildCuratedSharedPrimaryVars(curatedSeed, mode);
+  const skinVars = buildDesktopSkinVars(mode, curatedSeed, prefs);
+  const vars: Record<string, string> = { ...sharedPrimaryVars, ...skinVars };
+  const signature = `${skinId}|${mode}|${curatedSeed}|${prefs.density}|${prefs.radius}|${prefs.motion}`;
   const isDocEl = isDocumentElement(target);
 
   if (isDocEl && lastAppliedSignature === signature) {
@@ -336,7 +345,15 @@ export function clearDesktopSkin(el?: DesktopSkinTarget): void {
     if (isDocEl) {
       lastAppliedSignature = null;
       if (target.style && typeof target.style.setProperty === 'function') {
-        installPlatformTheme();
+        if (typeof window !== 'undefined' && window.location) {
+          try {
+            syncThemeFromLocation();
+          } catch {
+            installPlatformTheme();
+          }
+        } else {
+          installPlatformTheme();
+        }
       }
     }
   } finally {

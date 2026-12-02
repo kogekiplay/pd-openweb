@@ -1,6 +1,6 @@
 import { readability, TinyColor } from '@ctrl/tinycolor';
 import type { ThemeMode } from 'src/common/theme';
-import { buildThemeVars, mixWithTransparent, PLATFORM_PRIMARY } from 'src/common/theme/palette';
+import { buildThemeVars, mixWithTransparent } from 'src/common/theme/palette';
 import { DEFAULT_DESKTOP_PREFS, resolveEffectiveDesktopSkin } from './preferences';
 import type { DesktopAppearancePrefs, DesktopSkinId, DesktopSkinPreference } from './preferences';
 
@@ -210,8 +210,27 @@ export const DESKTOP_SKIN_VAR_KEYS: readonly string[] = Object.freeze([
   ...Object.keys(LEGACY_SURFACE_KEYS),
 ]);
 
+const CURATED_SKIN_ACCENTS = {
+  'warm-paper': solid(47, 99, 143),
+  'pure-minimal': solid(37, 99, 235),
+  'deep-space': solid(91, 155, 255),
+  'translucent-frost-light': solid(14, 116, 144),
+  'translucent-frost-dark': solid(56, 189, 248),
+} as const;
+
 export function resolveDesktopSkinId(mode: ThemeMode, skinPref?: DesktopSkinPreference): DesktopSkinId {
   return resolveEffectiveDesktopSkin(mode, skinPref);
+}
+
+export function resolveCuratedSkinAccent(skinId: DesktopSkinId, mode: ThemeMode): string {
+  if (skinId === 'translucent-frost') {
+    return mode === 'dark'
+      ? CURATED_SKIN_ACCENTS['translucent-frost-dark']
+      : CURATED_SKIN_ACCENTS['translucent-frost-light'];
+  }
+  if (skinId === 'deep-space') return CURATED_SKIN_ACCENTS['deep-space'];
+  if (skinId === 'pure-minimal') return CURATED_SKIN_ACCENTS['pure-minimal'];
+  return CURATED_SKIN_ACCENTS['warm-paper'];
 }
 
 function skinSurfaces(mode: ThemeMode, skin: DesktopSkinId) {
@@ -247,7 +266,9 @@ export function buildDesktopSkinVars(
 ): DesktopSkinVars & Record<DesktopSkinVarKey, string> {
   const skin = resolveEffectiveDesktopSkin(mode, prefs.skin);
   const vars = skinSurfaces(mode, skin);
-  const palette = buildThemeVars(appSeed ?? PLATFORM_PRIMARY, mode);
+  const curatedSeed = resolveCuratedSkinAccent(skin, mode);
+  const effectiveSeed = appSeed && new TinyColor(appSeed).isValid ? appSeed : curatedSeed;
+  const palette = buildThemeVars(effectiveSeed, mode);
   const primary = new TinyColor(palette['--color-primary']);
   const { r, g, b, a } = primary.toRgb();
   const soft = new TinyColor(palette['--color-primary-transparent-light']);

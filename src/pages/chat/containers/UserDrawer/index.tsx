@@ -246,7 +246,7 @@ export default (props: UserDrawerProps) => {
             <Icon className="textTertiary Font12" icon="arrow-right" />
           </div>
         </Popover>
-        {window.themeModeVisible && (
+        {!renderThemeExtra && window.themeModeVisible && (
           <div className="flexRow alignItemsCenter pointer itemWrap notHover Relative">
             <Icon className="textTertiary Font22" icon="dark-mode" />
             <div className="flex mLeft15">{_l('主题')}</div>

@@ -18,7 +18,7 @@
 | `src/common/theme/AppThemeScope.spec.ts` | 验证工作台上色、应用优先和平台回退 | 通过公共主题入口验证种子和根节点主色 | 保留部署子路径、应用会话和公共模块边界用例 |
 | `src/common/theme/AppThemeScope.tsx` | 按路由选择应用色、工作台组织色或平台色 | 公共主题引擎负责规范化组织色与切换路由 | 保留应用 URL 优先级、应用会话回退与工作台路由范围 |
 | `src/common/theme/antdThemeResolver.ts` | 应用级 Antd 主题解析槽 | Context 默认返回平台 resolver | 保留经典主题及应用种子回退 |
-| `src/common/theme/appearancePanelSlot.ts` | 用户面板外观入口插槽 | Context 默认无内容 | 保留原菜单行为，保持插槽通用 |
+| `src/common/theme/appearancePanelSlot.ts` | 用户面板外观插槽与外观偏好打开入口 | Context 默认为 null，宿主可提供打开回调 | 保留原菜单行为与经典回退 |
 | `src/common/theme/index.ts` | 导出公共主题、工作台组织色、独立 Root 与表格尺寸契约 | 仅导出公共模块 | 保持导出与可选扩展向后兼容 |
 | `src/common/theme/palette.spec.ts` | 验证明暗主题透明阶、通道和功能色 | 纯函数用例 | 随 token 增减更新覆盖和前后对比 |
 | `src/common/theme/palette.ts` | 生成 Chrome 103 安全的透明阶与应用种子色 | 统一 TinyColor 衍生及经典变量名 | 保留变量命名、明暗和透明度语义 |
@@ -61,6 +61,7 @@
 | `src/ming-ui/functions/quickSelectDept/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/ming-ui/functions/quickSelectRole/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/AppHomepage/AppCenter/index.tsx` | 将当前组织工作台配置接入公共主题 | 随配置和组织变化同步，由路由处理离开时的主题切换 | 保留即时选色、组织请求作用域和顶栏遮罩更新 |
+| `src/pages/AppHomepage/Dashboard/DashboardSetting.tsx` | 在自定义工作台提供外观偏好入口 | 宿主提供回调时展示引导，经典版沿用主题色区块 | 保留先关闭工作台抽屉再打开外观偏好的顺序及经典高级主题逻辑 |
 | `src/pages/FormSet/components/columnRules/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Mobile/App/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Mobile/CustomPage/ChartContent.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |

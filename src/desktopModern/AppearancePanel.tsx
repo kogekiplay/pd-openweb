@@ -1,11 +1,11 @@
-import { Fragment, useMemo } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Button, Drawer } from 'antd';
 import cx from 'classnames';
 import { Icon } from 'ming-ui';
 import type { UserDrawerThemeExtraProps } from 'src/common/theme/appearancePanelSlot';
 import type { ThemeMode } from 'src/common/theme/palette';
-import { emitter, setBodyThemeMode } from 'src/utils/common';
-import { setStoredThemeMode } from 'src/utils/platform/theme/themeStorage';
+import { emitter, getDefaultThemeMode, setBodyThemeMode } from 'src/utils/common';
+import { getStoredThemeMode, setStoredThemeMode } from 'src/utils/platform/theme/themeStorage';
 import {
   DEFAULT_DESKTOP_PREFS,
   resolveEffectiveDesktopSkin,
@@ -20,10 +20,12 @@ import type {
   DesktopSkinId,
 } from './preferences';
 import { resolveCurrentPrefsScope, runWithViewTransition } from './skinRuntime';
-import { buildDesktopSkinVars } from './skins';
+import { buildDesktopSkinVars, resolveCuratedSkinAccent } from './skins';
 
 export const APPEARANCE_PANEL_OPEN_EVENT = 'pd:open-appearance-panel';
 export const CLASSIC_UI_COOKIE_SET = 'pd_classic_ui=1; path=/; max-age=31536000; SameSite=Lax';
+
+export type ThemeModePreference = 'light' | 'dark' | 'system';
 
 export function buildUrlWithoutModernParam(href: string): string {
   try {
@@ -60,6 +62,24 @@ export function switchToClassicUi(env?: {
   return nextHref;
 }
 
+function readStoredThemeModePreference(fallback: ThemeMode): ThemeModePreference {
+  try {
+    const stored = getStoredThemeMode(typeof getDefaultThemeMode === 'function' ? getDefaultThemeMode() : fallback);
+    if (stored === 'light' || stored === 'dark' || stored === 'system') return stored;
+  } catch {
+    // 忽略测试环境或受限存储读取失败
+  }
+  return fallback;
+}
+
+function resolveEffectiveModeForPreference(pref: ThemeModePreference): ThemeMode {
+  if (pref === 'light' || pref === 'dark') return pref;
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  return 'light';
+}
+
 interface SkinCardOption {
   id: DesktopSkinId;
   title: string;
@@ -67,11 +87,17 @@ interface SkinCardOption {
   previewMode?: ThemeMode | undefined;
 }
 
+const THEME_MODE_OPTIONS: ReadonlyArray<{ id: ThemeModePreference; label: string }> = [
+  { id: 'light', label: '浅色' },
+  { id: 'dark', label: '深色' },
+  { id: 'system', label: '跟随系统' },
+];
+
 const SKIN_OPTIONS: readonly SkinCardOption[] = [
   { id: 'warm-paper', title: '温润纸感', subtitle: 'Warm Paper · 默认', previewMode: 'light' },
-  { id: 'pure-minimal', title: '纯净极简白', subtitle: 'Pure Minimal', previewMode: 'light' },
-  { id: 'deep-space', title: '深空护眼暗', subtitle: 'Deep Space', previewMode: 'dark' },
-  { id: 'translucent-frost', title: '微透质感', subtitle: 'Translucent Frost' },
+  { id: 'pure-minimal', title: '纯净极简白', subtitle: 'Pure Minimal · 清透干练', previewMode: 'light' },
+  { id: 'deep-space', title: '深空护眼暗', subtitle: 'Deep Space · 低眩光暗色', previewMode: 'dark' },
+  { id: 'translucent-frost', title: '微透质感', subtitle: 'Translucent Frost · 轻透玻璃' },
 ];
 
 const DENSITY_OPTIONS: ReadonlyArray<{ id: DesktopDensity; label: string }> = [
@@ -145,53 +171,74 @@ export interface AppearancePanelDrawerProps {
   open: boolean;
   onClose: () => void;
   mode: ThemeMode;
-  seed: string;
+  seed?: string | undefined;
   prefs: DesktopAppearancePrefs;
 }
 
-export function AppearancePanelDrawer({ open, onClose, mode, seed, prefs }: AppearancePanelDrawerProps) {
+export function AppearancePanelDrawer({ open, onClose, mode, prefs }: AppearancePanelDrawerProps) {
   const activeSkin = resolveEffectiveDesktopSkin(mode, prefs.skin);
+  const [themeModePref, setThemeModePref] = useState<ThemeModePreference>(() => readStoredThemeModePreference(mode));
+
+  useEffect(() => {
+    setThemeModePref(readStoredThemeModePreference(mode));
+  }, [open, mode]);
 
   const skinSwatches = useMemo(
     () =>
       SKIN_OPTIONS.map(option => {
         const previewMode = option.previewMode ?? mode;
-        const vars = buildDesktopSkinVars(previewMode, seed, { ...prefs, skin: option.id });
+        const curatedSeed = resolveCuratedSkinAccent(option.id, previewMode);
+        const vars = buildDesktopSkinVars(previewMode, curatedSeed, { ...prefs, skin: option.id });
         return {
           ...option,
           shellBg: vars['--pd-shell-bg'],
           surfaceBg: vars['--pd-surface-bg'],
+          subtleBg: vars['--pd-subtle-bg'],
           accentBg: vars['--pd-accent-solid'],
+          accentSoft: vars['--pd-accent-soft'],
           borderColor: vars['--pd-border-subtle'],
         };
       }),
-    [mode, seed, prefs],
+    [mode, prefs],
   );
 
-  const applyPrefsChange = (nextPrefs: DesktopAppearancePrefs, syncMode?: ThemeMode) => {
+  const commitThemeModePreference = (nextModePref: ThemeModePreference) => {
+    setThemeModePref(nextModePref);
+    setBodyThemeMode(nextModePref);
+    if (typeof window !== 'undefined') {
+      (window as unknown as { themeMode?: ThemeModePreference }).themeMode = nextModePref;
+    }
+    setStoredThemeMode(nextModePref);
+    emitter.emit('CHANGE_THEME_MODE', resolveEffectiveModeForPreference(nextModePref));
+  };
+
+  const applyPrefsChange = (nextPrefs: DesktopAppearancePrefs, syncMode?: ThemeModePreference) => {
     const scope = resolveCurrentPrefsScope();
     runWithViewTransition(() => {
-      if (syncMode && syncMode !== mode) {
-        setBodyThemeMode(syncMode);
-        if (typeof window !== 'undefined') {
-          (window as unknown as { themeMode?: ThemeMode }).themeMode = syncMode;
-        }
-        setStoredThemeMode(syncMode);
-        emitter.emit('CHANGE_THEME_MODE', syncMode);
+      if (syncMode) {
+        commitThemeModePreference(syncMode);
       }
       writeDesktopPrefs(nextPrefs, scope);
     }, nextPrefs);
   };
 
+  const handleSelectThemeMode = (nextModePref: ThemeModePreference) => {
+    runWithViewTransition(() => {
+      commitThemeModePreference(nextModePref);
+    }, prefs);
+  };
+
   const handleSelectSkin = (skinId: DesktopSkinId) => {
     const nextPrefs: DesktopAppearancePrefs = { ...prefs, skin: skinId };
-    const nextMode = resolvePreferredThemeModeForSkin(skinId, mode);
-    applyPrefsChange(nextPrefs, nextMode);
+    const preferredMode = resolvePreferredThemeModeForSkin(skinId, mode);
+    const shouldSyncMode = skinId !== 'translucent-frost' && (preferredMode !== mode || themeModePref === 'system');
+    applyPrefsChange(nextPrefs, shouldSyncMode ? preferredMode : undefined);
   };
 
   const handleReset = () => {
     const scope = resolveCurrentPrefsScope();
     runWithViewTransition(() => {
+      commitThemeModePreference('light');
       writeDesktopPrefs({ ...DEFAULT_DESKTOP_PREFS }, scope);
     }, DEFAULT_DESKTOP_PREFS);
   };
@@ -200,7 +247,7 @@ export function AppearancePanelDrawer({ open, onClose, mode, seed, prefs }: Appe
     <Drawer
       open={open}
       onClose={onClose}
-      width={360}
+      width={380}
       title="外观偏好"
       className="pd-appearance-drawer"
       extra={
@@ -210,8 +257,30 @@ export function AppearancePanelDrawer({ open, onClose, mode, seed, prefs }: Appe
       }
     >
       <div className="pd-appearance-section">
-        <div className="pd-appearance-section-title">界面皮肤</div>
-        <div className="pd-skin-grid" role="radiogroup" aria-label="界面皮肤">
+        <div className="pd-appearance-section-title">明暗模式</div>
+        <div className="pd-segment-group" role="radiogroup" aria-label="明暗模式">
+          {THEME_MODE_OPTIONS.map(option => {
+            const selected = themeModePref === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-pressed={selected}
+                className={cx('pd-segment-btn', { 'is-active': selected })}
+                onClick={() => handleSelectThemeMode(option.id)}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="pd-appearance-section">
+        <div className="pd-appearance-section-title">界面主题</div>
+        <div className="pd-skin-grid" role="radiogroup" aria-label="界面主题">
           {skinSwatches.map(item => {
             const selected = activeSkin === item.id;
             return (
@@ -229,17 +298,25 @@ export function AppearancePanelDrawer({ open, onClose, mode, seed, prefs }: Appe
                   style={{ background: item.shellBg, borderColor: item.borderColor }}
                   aria-hidden="true"
                 >
-                  <span style={{ width: '28%', background: item.shellBg, borderRight: `1px solid ${item.borderColor}` }} />
-                  <span style={{ flex: 1, background: item.surfaceBg, display: 'flex', alignItems: 'flex-end' }}>
-                    <span style={{ width: '42%', height: '30%', background: item.accentBg }} />
+                  <span
+                    className="pd-skin-swatch-nav"
+                    style={{ background: item.shellBg, borderRight: `1px solid ${item.borderColor}` }}
+                  >
+                    <span className="pd-skin-swatch-pill" style={{ background: item.accentSoft }} />
+                    <span className="pd-skin-swatch-line" style={{ background: item.subtleBg }} />
+                  </span>
+                  <span className="pd-skin-swatch-canvas" style={{ background: item.surfaceBg }}>
+                    <span className="pd-skin-swatch-bar" style={{ background: item.subtleBg }} />
+                    <span className="pd-skin-swatch-accent" style={{ background: item.accentBg }} />
                   </span>
                 </span>
-                <span className="Font13 bold">{item.title}</span>
-                <span className="Font12 textTertiary">{item.subtitle}</span>
+                <span className="Font13 bold pd-skin-title">{item.title}</span>
+                <span className="Font12 textTertiary pd-skin-subtitle">{item.subtitle}</span>
               </button>
             );
           })}
         </div>
+        <div className="pd-appearance-section-desc">每套主题已锁定和谐配色，保持全站视觉舒适统一</div>
       </div>
 
       <div className="pd-appearance-section">
@@ -268,46 +345,48 @@ export function AppearancePanelDrawer({ open, onClose, mode, seed, prefs }: Appe
       </div>
 
       <div className="pd-appearance-section">
-        <div className="pd-appearance-section-title">圆角风格</div>
-        <div className="pd-segment-group" role="radiogroup" aria-label="圆角风格">
-          {RADIUS_OPTIONS.map(option => {
-            const selected = prefs.radius === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                aria-pressed={selected}
-                className={cx('pd-segment-btn', { 'is-active': selected })}
-                onClick={() => applyPrefsChange({ ...prefs, radius: option.id })}
-              >
-                {option.label}
-              </button>
-            );
-          })}
+        <div className="pd-appearance-section-title">圆角与动效</div>
+        <div className="pd-appearance-subblock">
+          <div className="pd-appearance-sublabel">圆角风格</div>
+          <div className="pd-segment-group" role="radiogroup" aria-label="圆角风格">
+            {RADIUS_OPTIONS.map(option => {
+              const selected = prefs.radius === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  aria-pressed={selected}
+                  className={cx('pd-segment-btn', { 'is-active': selected })}
+                  onClick={() => applyPrefsChange({ ...prefs, radius: option.id })}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
-
-      <div className="pd-appearance-section">
-        <div className="pd-appearance-section-title">动效模式</div>
-        <div className="pd-segment-group" role="radiogroup" aria-label="动效模式">
-          {MOTION_OPTIONS.map(option => {
-            const selected = prefs.motion === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                aria-pressed={selected}
-                className={cx('pd-segment-btn', { 'is-active': selected })}
-                onClick={() => applyPrefsChange({ ...prefs, motion: option.id })}
-              >
-                {option.label}
-              </button>
-            );
-          })}
+        <div className="pd-appearance-subblock">
+          <div className="pd-appearance-sublabel">动效模式</div>
+          <div className="pd-segment-group" role="radiogroup" aria-label="动效模式">
+            {MOTION_OPTIONS.map(option => {
+              const selected = prefs.motion === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  aria-pressed={selected}
+                  className={cx('pd-segment-btn', { 'is-active': selected })}
+                  onClick={() => applyPrefsChange({ ...prefs, motion: option.id })}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 

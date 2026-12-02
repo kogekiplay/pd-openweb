@@ -2,9 +2,10 @@ import { theme } from 'antd';
 import type { ThemeConfig } from 'antd';
 import { readability, TinyColor } from '@ctrl/tinycolor';
 import type { ThemeMode } from 'src/common/theme';
-import { antdTheme, mixWithTransparent, PLATFORM_PRIMARY } from 'src/common/theme/palette';
+import { antdTheme, mixWithTransparent } from 'src/common/theme/palette';
+import { resolveEffectiveDesktopSkin } from './preferences';
 import type { DesktopAppearancePrefs } from './preferences';
-import { buildDesktopSkinVars } from './skins';
+import { buildDesktopSkinVars, resolveCuratedSkinAccent } from './skins';
 
 const FONT_FAMILY = [
   'system-ui',
@@ -22,7 +23,8 @@ export function buildDesktopAntdTheme(
   appSeed?: string | null,
   prefs?: DesktopAppearancePrefs,
 ): ThemeConfig {
-  const safeSeed = appSeed && new TinyColor(appSeed).isValid ? appSeed : PLATFORM_PRIMARY;
+  const skinId = resolveEffectiveDesktopSkin(mode, prefs?.skin);
+  const safeSeed = appSeed && new TinyColor(appSeed).isValid ? appSeed : resolveCuratedSkinAccent(skinId, mode);
   const skin = buildDesktopSkinVars(mode, safeSeed, prefs);
   const sharedTheme = antdTheme(safeSeed);
   const dark = mode === 'dark';

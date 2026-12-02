@@ -24,6 +24,7 @@ const {
 const {
   buildDesktopSkinVars,
   DESKTOP_SKIN_VAR_KEYS,
+  resolveCuratedSkinAccent,
   resolveDesktopSkinId,
 }: {
   buildDesktopSkinVars: (
@@ -32,6 +33,7 @@ const {
     prefs?: DesktopAppearancePrefs,
   ) => Record<string, string>;
   DESKTOP_SKIN_VAR_KEYS: readonly string[];
+  resolveCuratedSkinAccent: (skin: 'pure-minimal' | 'deep-space' | 'warm-paper' | 'translucent-frost', mode: ThemeMode) => string;
   resolveDesktopSkinId: (mode: ThemeMode, skin?: DesktopAppearancePrefs['skin']) => string;
 } = require('./skins');
 
@@ -170,7 +172,9 @@ for (const [mode, skinId] of renderStates) {
     white: { text: Infinity, accent: Infinity, focus: Infinity },
     black: { text: Infinity, accent: Infinity, focus: Infinity },
   };
-  for (const seed of appSeeds) {
+  const curatedSeed = resolveCuratedSkinAccent(skinId, mode);
+  const seedsToVerify = [curatedSeed, ...appSeeds];
+  for (const seed of seedsToVerify) {
     const skin = buildDesktopSkinVars(mode, seed, prefs);
     const label = `${skinId}/${mode} ${seed}`;
     assert.deepEqual(Object.keys(skin), DESKTOP_SKIN_VAR_KEYS, `${label}: scope cleanup keys`);
@@ -326,11 +330,11 @@ for (const [mode, skinId] of renderStates) {
   }
 
   for (const seed of [null, undefined, '', 'not-a-color', 'oklch(0.7 0.2 50)']) {
-    assert.deepEqual(buildDesktopSkinVars(mode, seed, prefs), buildDesktopSkinVars(mode, PLATFORM_PRIMARY, prefs));
-    assert.deepEqual(buildDesktopAntdTheme(mode, seed, prefs), buildDesktopAntdTheme(mode, PLATFORM_PRIMARY, prefs));
+    assert.deepEqual(buildDesktopSkinVars(mode, seed, prefs), buildDesktopSkinVars(mode, curatedSeed, prefs));
+    assert.deepEqual(buildDesktopAntdTheme(mode, seed, prefs), buildDesktopAntdTheme(mode, curatedSeed, prefs));
   }
   console.log(
-    `PASS ${skinId} ${mode} ${appSeeds.length} seeds: minimum text ${minimumText.toFixed(4)}, ` +
+    `PASS ${skinId} ${mode} (curated ${curatedSeed}) ${seedsToVerify.length} seeds: minimum text ${minimumText.toFixed(4)}, ` +
       `accent ${minimumAccent.toFixed(4)}, accent on solid ${minimumSolid.toFixed(4)}, ` +
       `focus ${minimumFocus.toFixed(4)}, status ${minimumStatus.toFixed(4)}, ` +
       `nested Antd Button ${Object.entries(minimumButton)
@@ -380,6 +384,11 @@ for (const [radiusIndex, radius] of (['sharp', 'default', 'rounded'] as const).e
     }
   }
 }
+assert.equal(resolveCuratedSkinAccent('warm-paper', 'light'), '#2f638f');
+assert.equal(resolveCuratedSkinAccent('pure-minimal', 'light'), '#2563eb');
+assert.equal(resolveCuratedSkinAccent('deep-space', 'dark'), '#5b9bff');
+assert.equal(resolveCuratedSkinAccent('translucent-frost', 'light'), '#0e7490');
+assert.equal(resolveCuratedSkinAccent('translucent-frost', 'dark'), '#38bdf8');
 assert.equal(resolveDesktopSkinId('light'), 'warm-paper');
 assert.equal(resolveDesktopSkinId('light', DEFAULT_DESKTOP_PREFS.skin), 'warm-paper');
 assert.equal(resolveDesktopSkinId('dark'), 'deep-space');

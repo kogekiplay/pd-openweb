@@ -4,8 +4,11 @@ import { ConfigProvider } from 'antd';
 import { MotionConfig } from 'motion/react';
 import AntdConfigProvider from 'src/common/providers/theme/AntdConfigProvider';
 import { AntdThemeResolverContext } from 'src/common/theme/antdThemeResolver';
-import { UserDrawerThemeExtraContext } from 'src/common/theme/appearancePanelSlot';
-import type { UserDrawerThemeExtraProps } from 'src/common/theme/appearancePanelSlot';
+import {
+  AppearancePanelBridgeContext,
+  UserDrawerThemeExtraContext,
+} from 'src/common/theme/appearancePanelSlot';
+import type { AppearancePanelBridge, UserDrawerThemeExtraProps } from 'src/common/theme/appearancePanelSlot';
 import { currentThemeMode, currentThemeSeed } from 'src/common/theme/applyThemeVars';
 import { antdTheme, buildThemeVars, PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import type { ThemeMode } from 'src/common/theme/palette';
@@ -23,10 +26,10 @@ import {
   AppearanceTriggerItem,
 } from './AppearancePanel';
 import { renderDesktopLucideIcon } from './lucideIconMap';
-import { readDesktopPrefs, subscribeDesktopPrefs } from './preferences';
+import { readDesktopPrefs, resolveEffectiveDesktopSkin, subscribeDesktopPrefs } from './preferences';
 import type { DesktopAppearancePrefs } from './preferences';
 import { resolveCurrentPrefsScope } from './skinRuntime';
-import { buildDesktopSkinVars } from './skins';
+import { buildDesktopSkinVars, resolveCuratedSkinAccent } from './skins';
 import { createDesktopTableDimensionAdapter } from './tableDensity';
 
 const DESKTOP_MODERN_ATTR = 'data-pd-desktop';
@@ -116,12 +119,17 @@ function StandaloneDesktopRootWrapper({ children, snapshotSeed }: StandaloneRoot
     };
   }, []);
 
+  const curatedSeed = useMemo(
+    () => resolveCuratedSkinAccent(resolveEffectiveDesktopSkin(env.mode, prefs.skin), env.mode),
+    [env.mode, prefs.skin],
+  );
+
   const resolveAntdTheme = useCallback(
     (seed?: string | null) =>
       env.active
-        ? buildDesktopAntdTheme(env.mode, seed || lockedSeed, prefs)
+        ? buildDesktopAntdTheme(env.mode, curatedSeed, prefs)
         : antdTheme(seed || lockedSeed),
-    [env.active, env.mode, lockedSeed, prefs],
+    [env.active, env.mode, curatedSeed, lockedSeed, prefs],
   );
 
   const resolvedTheme = useMemo(() => resolveAntdTheme(lockedSeed), [resolveAntdTheme, lockedSeed]);
@@ -129,9 +137,9 @@ function StandaloneDesktopRootWrapper({ children, snapshotSeed }: StandaloneRoot
   const snapshotCssVars = useMemo<Record<string, string>>(
     () =>
       env.active
-        ? { ...buildThemeVars(lockedSeed, env.mode), ...buildDesktopSkinVars(env.mode, lockedSeed, prefs) }
+        ? { ...buildThemeVars(curatedSeed, env.mode), ...buildDesktopSkinVars(env.mode, curatedSeed, prefs) }
         : buildThemeVars(lockedSeed, env.mode),
-    [env.active, env.mode, lockedSeed, prefs],
+    [env.active, env.mode, curatedSeed, lockedSeed, prefs],
   );
   const snapshotStyle = snapshotCssVars as CSSProperties;
   const tableDimensionAdapter = env.active ? createDesktopTableDimensionAdapter(prefs.density) : null;
@@ -194,11 +202,13 @@ export default function DesktopModernProvider({ children }: PropsWithChildren) {
         if (!isDesktopModernDomActive()) {
           return antdTheme(seed || PLATFORM_PRIMARY);
         }
-        return buildDesktopAntdTheme(
-          currentThemeMode(),
-          seed || safeCurrentSeed() || undefined,
-          readDesktopPrefs(resolveCurrentPrefsScope()),
+        const activeMode = currentThemeMode();
+        const activePrefs = readDesktopPrefs(resolveCurrentPrefsScope());
+        const activeCuratedSeed = resolveCuratedSkinAccent(
+          resolveEffectiveDesktopSkin(activeMode, activePrefs.skin),
+          activeMode,
         );
+        return buildDesktopAntdTheme(activeMode, activeCuratedSeed, activePrefs);
       },
       wrapStandaloneTree: (tree, snapshotSeed) => (
         <StandaloneDesktopRootWrapper snapshotSeed={snapshotSeed}>{tree}</StandaloneDesktopRootWrapper>
@@ -249,14 +259,29 @@ export default function DesktopModernProvider({ children }: PropsWithChildren) {
     [state.active],
   );
 
+  const appearancePanelBridge = useMemo<AppearancePanelBridge | null>(
+    () =>
+      state.active
+        ? {
+            open: () => setPanelOpen(true),
+          }
+        : null,
+    [state.active],
+  );
+
+  const curatedSeed = useMemo(
+    () => resolveCuratedSkinAccent(resolveEffectiveDesktopSkin(state.mode, prefs.skin), state.mode),
+    [state.mode, prefs.skin],
+  );
+
   // 始终传入非空 ThemeConfig 并保持固定 Provider 拓扑与 children 位置，
   // 避免在退出/重入桌面作用域、切换偏好或开关面板时卸载重挂下层 Router / Application 子树。
   const resolveAntdTheme = useCallback(
     (seed?: string | null) =>
       state.active
-        ? buildDesktopAntdTheme(state.mode, seed || state.seed || undefined, prefs)
+        ? buildDesktopAntdTheme(state.mode, curatedSeed, prefs)
         : antdTheme(seed || state.seed || PLATFORM_PRIMARY),
-    [state.active, state.mode, state.seed, prefs],
+    [state.active, state.mode, state.seed, curatedSeed, prefs],
   );
 
   const resolvedAntdTheme = useMemo(() => resolveAntdTheme(), [resolveAntdTheme]);
@@ -267,18 +292,20 @@ export default function DesktopModernProvider({ children }: PropsWithChildren) {
       <IconRendererContext.Provider value={state.active ? renderDesktopLucideIcon : null}>
         <AntdThemeResolverContext.Provider value={resolveAntdTheme}>
           <UserDrawerThemeExtraContext.Provider value={renderAppearanceTrigger}>
-            <TableDimensionAdapterContext.Provider value={tableDimensionAdapter}>
-              <AntdConfigProvider theme={resolvedAntdTheme}>
-                {children}
-                <AppearancePanelDrawer
-                  open={state.active && panelOpen}
-                  onClose={handleClosePanel}
-                  mode={state.mode}
-                  seed={state.seed || PLATFORM_PRIMARY}
-                  prefs={prefs}
-                />
-              </AntdConfigProvider>
-            </TableDimensionAdapterContext.Provider>
+            <AppearancePanelBridgeContext.Provider value={appearancePanelBridge}>
+              <TableDimensionAdapterContext.Provider value={tableDimensionAdapter}>
+                <AntdConfigProvider theme={resolvedAntdTheme}>
+                  {children}
+                  <AppearancePanelDrawer
+                    open={state.active && panelOpen}
+                    onClose={handleClosePanel}
+                    mode={state.mode}
+                    seed={curatedSeed}
+                    prefs={prefs}
+                  />
+                </AntdConfigProvider>
+              </TableDimensionAdapterContext.Provider>
+            </AppearancePanelBridgeContext.Provider>
           </UserDrawerThemeExtraContext.Provider>
         </AntdThemeResolverContext.Provider>
       </IconRendererContext.Provider>

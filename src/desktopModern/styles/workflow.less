@@ -1,0 +1,370 @@
+/* 工作流编辑器桌面视觉精修（建筑级点阵画布、去冰蓝顶栏、悬浮胶囊缩放条、现代节点卡片与和谐细节面板）
+   硬约束：全部规则限定在 html[data-pd-desktop='1']；零硬编码色值、零裸圆角、零档位裸 px、零 backdrop-filter 滚动祖先、Chrome 103 兼容。 */
+
+html[data-pd-desktop='1'] {
+  .workflowSettings {
+    .workflowSettingsHeader:not(.workflowReleaseHeader) {
+      background: var(--pd-surface-bg);
+      border-bottom: 1px solid var(--pd-border-hairline);
+      box-shadow: none;
+
+      > .iconWrap {
+        border-radius: var(--pd-radius-md, var(--radius-md));
+        box-shadow: var(--pd-inset-highlight), var(--pd-shadow-card);
+      }
+
+      .workflowReturn {
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+        color: var(--pd-text-secondary);
+        transition:
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          color var(--pd-duration-fast) var(--pd-ease-out-expo);
+      }
+
+      .workflowHeaderTab {
+        border-bottom-width: 2px;
+        font-weight: 500;
+        transition:
+          color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          border-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        &:not(:hover):not(.active) {
+          color: var(--pd-text-secondary) !important;
+          border-bottom-color: transparent !important;
+        }
+
+        &.active {
+          color: var(--pd-accent-text) !important;
+          border-bottom-color: var(--pd-accent) !important;
+          font-weight: 600;
+        }
+      }
+
+      .workflowSettingsHeaderUpdateBtn {
+        border-radius: var(--radius-pill);
+      }
+    }
+
+    .workflowEdit {
+      background-color: var(--pd-shell-bg);
+      background-image: radial-gradient(circle, var(--pd-border-strong) 1px, transparent 1px);
+      background-size: 20px 20px;
+      background-position: 10px 10px;
+
+      .workflowBox::before,
+      .workflowBox ~ .workflowLineBtn::before {
+        background-color: var(--pd-border-strong);
+      }
+
+      .workflowExecLine,
+      .workflowExecTopLine,
+      .workflowExecBottomLine {
+        background-color: var(--pd-accent);
+      }
+
+      .workflowBoxPending {
+        .workflowExecLine,
+        .workflowExecTopLine,
+        .workflowExecBottomLine {
+          background-color: var(--pd-border-strong);
+        }
+      }
+
+      .workflowBoxBranchPending > .workflowExecBottomLine {
+        background-color: var(--pd-border-strong);
+      }
+
+      .BGBlue {
+        background-color: var(--pd-accent-solid);
+        background-image: linear-gradient(180deg, var(--color-overlay-paper-12) 0%, var(--color-overlay-ink-12) 100%);
+      }
+
+      .BGBlueAsh {
+        background-color: var(--color-hr);
+        background-image: linear-gradient(180deg, var(--color-overlay-paper-12) 0%, var(--color-overlay-ink-12) 100%);
+      }
+
+      .BGYellow {
+        background-color: var(--color-warning-solid);
+        background-image: linear-gradient(180deg, var(--color-overlay-paper-10) 0%, var(--color-overlay-ink-16) 100%);
+      }
+
+      .BGGreen {
+        background-color: var(--color-success-solid);
+        background-image: linear-gradient(180deg, var(--color-overlay-paper-12) 0%, var(--color-overlay-ink-12) 100%);
+      }
+
+      .BGRed {
+        background-color: var(--color-error-solid);
+        background-image: linear-gradient(180deg, var(--color-overlay-paper-10) 0%, var(--color-overlay-ink-12) 100%);
+      }
+
+      .BGDarkViolet {
+        background-color: var(--color-mingo);
+        background-image: linear-gradient(180deg, var(--color-overlay-paper-12) 0%, var(--color-overlay-ink-16) 100%);
+      }
+
+      .BGSkyBlue {
+        background-color: var(--color-cyan);
+        background-image: linear-gradient(180deg, var(--color-overlay-paper-8) 0%, var(--color-overlay-ink-20) 100%);
+      }
+
+      .BGDarkBlue {
+        background-color: var(--color-link-hover);
+        background-image: linear-gradient(180deg, var(--color-overlay-paper-12) 0%, var(--color-overlay-ink-12) 100%);
+      }
+
+      .BGGray {
+        background-color: var(--pd-text-tertiary);
+        background-image: linear-gradient(180deg, var(--color-overlay-paper-10) 0%, var(--color-overlay-ink-12) 100%);
+      }
+
+      .workflowItem {
+        border-radius: var(--pd-radius-lg, var(--radius-lg));
+        background: var(--pd-surface-bg);
+        border: 1px solid var(--pd-border-hairline);
+        box-shadow: var(--pd-shadow-card);
+        transition:
+          box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo),
+          border-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        &.active {
+          border-color: var(--pd-accent);
+          box-shadow:
+            0 0 0 2px var(--pd-accent),
+            var(--pd-shadow-float);
+        }
+
+        &.errorShadow {
+          border-color: var(--color-error);
+          box-shadow:
+            0 0 0 1px var(--color-error),
+            var(--pd-shadow-card);
+        }
+
+        &.errorShadow.active {
+          border-color: var(--color-error);
+          box-shadow:
+            0 0 0 2px var(--color-error),
+            var(--pd-shadow-float);
+        }
+
+        .workflowAvatars .workflowAvatar {
+          border: 3px solid var(--pd-surface-bg);
+          box-shadow: var(--pd-shadow-card);
+        }
+
+        .workflowName {
+          border-top-left-radius: calc(var(--pd-radius-lg, var(--radius-lg)) - 1px);
+          border-top-right-radius: calc(var(--pd-radius-lg, var(--radius-lg)) - 1px);
+          font-size: var(--font-md);
+          font-weight: 600;
+          letter-spacing: -0.01em;
+
+          &.workflowBranchItem {
+            border-radius: calc(var(--pd-radius-lg, var(--radius-lg)) - 1px);
+            font-weight: 500;
+            color: var(--pd-text-primary);
+
+            .workflowBranchItemTag {
+              background: var(--pd-subtle-bg);
+              color: var(--pd-text-secondary);
+              border: 1px solid var(--pd-border-hairline);
+              border-radius: var(--pd-radius-sm, var(--radius-sm));
+            }
+
+            .workflowGotoTarget {
+              border-bottom-color: var(--pd-border-hairline);
+            }
+
+            .conditionSplit {
+              color: var(--pd-text-tertiary);
+
+              &::before {
+                border-bottom-color: var(--pd-border-subtle);
+              }
+
+              span {
+                background: var(--pd-surface-bg);
+              }
+            }
+          }
+        }
+
+        .workflowContent {
+          color: var(--pd-text-secondary);
+
+          .workflowContentBG {
+            background: var(--pd-subtle-bg);
+            border-radius: var(--pd-radius-sm, var(--radius-sm));
+          }
+
+          .workflowStartNull {
+            border-color: var(--pd-accent);
+            color: var(--pd-accent-text);
+            background: var(--pd-accent-soft);
+            border-radius: var(--radius-pill);
+            transition:
+              background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+              color var(--pd-duration-fast) var(--pd-ease-out-expo);
+          }
+        }
+
+        .workflowNodeCopy {
+          background: var(--pd-elevated-bg);
+          border-color: var(--pd-surface-bg);
+          color: var(--pd-text-secondary);
+          box-shadow: var(--pd-shadow-card);
+        }
+
+        .delNodeBox {
+          border-radius: calc(var(--pd-radius-lg, var(--radius-lg)) - 1px);
+        }
+      }
+
+      .workflowLineBtn {
+        .icon-custom_add_circle {
+          background: var(--pd-surface-bg);
+          color: var(--pd-text-tertiary);
+          box-shadow: var(--pd-shadow-card);
+          transition:
+            color var(--pd-duration-fast) var(--pd-ease-out-expo),
+            background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+            box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+        }
+
+        .workflowAddActionBox {
+          border-radius: var(--pd-radius-lg, var(--radius-lg));
+          background: var(--pd-surface-bg);
+          border: 1px solid var(--pd-accent);
+          box-shadow:
+            0 0 0 2px var(--pd-accent-soft),
+            var(--pd-shadow-float);
+        }
+      }
+    }
+
+    .workflowDetail {
+      background: var(--pd-surface-bg);
+      border-left: 1px solid var(--pd-border-hairline);
+      box-shadow: var(--pd-shadow-float);
+    }
+  }
+
+  .workflowEditBtn:not(.mobile) {
+    top: 68px;
+    left: 20px;
+    height: 36px;
+    padding: 0 6px;
+    gap: 2px;
+    background: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-card);
+    font-variant-numeric: tabular-nums;
+    color: var(--pd-text-secondary);
+
+    &.addTop {
+      top: 108px;
+    }
+
+    i {
+      width: 28px;
+      height: 28px;
+      margin-right: 0;
+      background: transparent;
+      color: var(--pd-text-secondary);
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &.colorPrimary {
+        background: var(--pd-accent-soft) !important;
+        color: var(--pd-accent-text) !important;
+      }
+    }
+
+    .workflowEditBtnLine {
+      width: 1px;
+      height: 16px;
+      margin: 0 var(--space-1);
+      background: var(--pd-border-subtle);
+    }
+  }
+
+  .createNodeDialog {
+    background: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-lg, var(--radius-lg));
+    box-shadow: var(--pd-shadow-float);
+    overflow: hidden;
+
+    .createNodeDialogHeader {
+      background: var(--pd-accent-solid);
+      color: var(--pd-accent-on-solid);
+    }
+
+    .createNodeDialogNav {
+      background: var(--pd-shell-bg);
+      border-right: 1px solid var(--pd-border-hairline);
+    }
+
+    .createNodeSearch input {
+      background: var(--pd-subtle-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+    }
+
+    .nodeList li {
+      border-radius: var(--pd-radius-md, var(--radius-md));
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-pd-desktop='1'] {
+    .workflowSettings {
+      .workflowSettingsHeader:not(.workflowReleaseHeader) {
+        .workflowReturn:hover {
+          background: var(--pd-hover-bg);
+          color: var(--pd-text-primary);
+        }
+
+        .workflowHeaderTab:not(.active):hover {
+          color: var(--pd-text-primary) !important;
+        }
+      }
+
+      .workflowEdit {
+        .workflowItem:hover {
+          border-color: var(--pd-border-subtle);
+          box-shadow: var(--pd-shadow-card-hover);
+        }
+
+        .workflowItem.active:hover {
+          border-color: var(--pd-accent);
+          box-shadow:
+            0 0 0 2px var(--pd-accent),
+            var(--pd-shadow-float);
+        }
+
+        .workflowItem .workflowContent .workflowStartNull:hover {
+          background: var(--pd-accent-solid);
+          color: var(--pd-accent-on-solid);
+        }
+
+        .workflowLineBtn .icon-custom_add_circle:hover {
+          color: var(--pd-accent);
+          background: var(--pd-elevated-bg);
+          box-shadow: var(--pd-shadow-card-hover);
+        }
+      }
+    }
+
+    .workflowEditBtn:not(.mobile) i:not(.disabled):hover {
+      background: var(--pd-hover-bg);
+      color: var(--pd-text-primary);
+    }
+  }
+}

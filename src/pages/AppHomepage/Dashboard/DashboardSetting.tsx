@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Drawer, Input } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Button, Dialog, Icon, QiniuUpload, Radio, Slider, SortableList, Switch } from 'ming-ui';
 import projectSettingApi from 'src/api/projectSetting';
+import { AppearancePanelBridgeContext } from 'src/common/theme/appearancePanelSlot';
 import { upgradeVersionDialog } from 'src/components/upgradeVersion';
 import { getRgbaByColor } from 'src/utils/controlCommon';
 import BulletinSetting from './BulletinSetting';
@@ -150,6 +151,25 @@ const SettingItem = styled.div`
   }
 `;
 
+const AppearanceLinkCard = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--radius-md);
+
+  p {
+    flex: 1 1 200px;
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-sm);
+  }
+`;
+
 const SloganInput = styled(Input)`
   &.ant-input-affix-wrapper {
     transition: none !important;
@@ -255,6 +275,7 @@ export default function DashboardSetting(props) {
   const { slogan, bulletinBoards, color, boardSwitch, logoSwitch, logo, logoHeight } = platformSetting;
   const { markedAppDisplay, displayCommonApp, rowCollect, todoDisplay, displayApp, displayChart, sortItems } =
     homeSetting;
+  const appearanceBridge = useContext(AppearancePanelBridgeContext);
   const [bulletinSetVisible, setBulletinSetVisible] = useState(false);
   const [enableSlider, setEnableSlider] = useState(false);
   const [sortVisible, setSortVisible] = useState(false);
@@ -411,44 +432,61 @@ export default function DashboardSetting(props) {
               </Button>
             </SettingItem>
 
-            <SettingItem>
-              <div className="settingHeader">
-                <div className="titleText">{_l('主题色')}</div>
-              </div>
-              <div className="themeColorWrapper">
-                {themeColors.map((item, i) => {
-                  return (
-                    <div
-                      key={i}
-                      className={cx('colorItem', { isActive: currentColor === item })}
-                      style={{ backgroundColor: getRgbaByColor(item, '0.12') }}
-                      onClick={() => {
-                        updatePlatformSetting({ color: item, advancedSetting: {} });
-                      }}
-                    >
-                      <div className="insideBlock" style={{ backgroundColor: item }}>
-                        {currentColor === item && <Icon icon="done" />}
-                      </div>
-                    </div>
-                  );
-                })}
-                {!window.platformENV.isOverseas &&
-                  !window.platformENV.isLocal &&
-                  advancedThemes.map((item, i) => (
-                    <AdvancedThemeItem
-                      key={i}
-                      onClick={() => currentColor !== item.themeKey && onSetAdvancedTheme(item)}
-                    >
-                      <img src={item.themeIcon} />
-                      {currentColor === item.themeKey && (
-                        <div className="themeMask">
-                          <Icon icon="done" />
+            {appearanceBridge ? (
+              <SettingItem>
+                <AppearanceLinkCard>
+                  <p>{_l('界面主题与配色已统一由「外观偏好」管理（每套主题自带协调配色）')}</p>
+                  <Button
+                    type="ghost"
+                    onClick={() => {
+                      onClose();
+                      appearanceBridge.open();
+                    }}
+                  >
+                    {_l('打开外观偏好')}
+                  </Button>
+                </AppearanceLinkCard>
+              </SettingItem>
+            ) : (
+              <SettingItem>
+                <div className="settingHeader">
+                  <div className="titleText">{_l('主题色')}</div>
+                </div>
+                <div className="themeColorWrapper">
+                  {themeColors.map((item, i) => {
+                    return (
+                      <div
+                        key={i}
+                        className={cx('colorItem', { isActive: currentColor === item })}
+                        style={{ backgroundColor: getRgbaByColor(item, '0.12') }}
+                        onClick={() => {
+                          updatePlatformSetting({ color: item, advancedSetting: {} });
+                        }}
+                      >
+                        <div className="insideBlock" style={{ backgroundColor: item }}>
+                          {currentColor === item && <Icon icon="done" />}
                         </div>
-                      )}
-                    </AdvancedThemeItem>
-                  ))}
-              </div>
-            </SettingItem>
+                      </div>
+                    );
+                  })}
+                  {!window.platformENV.isOverseas &&
+                    !window.platformENV.isLocal &&
+                    advancedThemes.map((item, i) => (
+                      <AdvancedThemeItem
+                        key={i}
+                        onClick={() => currentColor !== item.themeKey && onSetAdvancedTheme(item)}
+                      >
+                        <img src={item.themeIcon} />
+                        {currentColor === item.themeKey && (
+                          <div className="themeMask">
+                            <Icon icon="done" />
+                          </div>
+                        )}
+                      </AdvancedThemeItem>
+                    ))}
+                </div>
+              </SettingItem>
+            )}
           </div>
         )}
 
