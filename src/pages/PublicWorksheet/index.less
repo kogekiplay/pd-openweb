@@ -47,9 +47,20 @@ body,
     position: relative;
     width: 800px;
     margin: 200px auto 5px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border-secondary);
     background-color: var(--color-background-primary);
-    box-shadow: 0px 1px 4px #00000029;
+    box-shadow: var(--shadow-md);
+
+    .customFieldsContainer .customFormItemLabel {
+      font-weight: 500;
+      color: var(--color-text-secondary);
+
+      .controlLabelName {
+        font-weight: 500;
+        color: var(--color-text-secondary);
+      }
+    }
 
     .infoCon {
       position: relative;
@@ -63,9 +74,11 @@ body,
     }
     .worksheetName {
       white-space: break-spaces;
-      line-height: 1em;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
       font-size: 32px;
       font-weight: 600;
+      color: var(--color-text-primary);
       margin: var(--space-8) 0 var(--space-5);
     }
 
@@ -124,7 +137,7 @@ body,
     display: flex;
     align-items: center;
     font-size: var(--font-xs);
-    color: rgba(0, 0, 0, 0.6);
+    color: var(--color-text-secondary);
     margin: 0 auto;
     width: 800px;
     padding: 10px var(--space-8) var(--space-3);
@@ -146,6 +159,7 @@ body,
     .formContent {
       width: 100% !important;
       margin: 0;
+      border: none;
       border-radius: 0;
       box-shadow: none;
     }
@@ -194,10 +208,12 @@ body,
 
 @media (min-width: 1200px) {
   .formContent {
-    width: 1100px !important;
+    width: 820px !important;
+    max-width: calc(100vw - 48px);
   }
   .mingdaoCon {
-    width: 1100px !important;
+    width: 820px !important;
+    max-width: calc(100vw - 48px);
   }
 }
 

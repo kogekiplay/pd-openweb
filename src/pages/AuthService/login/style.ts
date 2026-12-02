@@ -26,7 +26,7 @@ export const Wrap = styled.div`
     .changeBtn {
       font-size: var(--font-md);
       color: var(--color-primary-text);
-      font-weight: bold;
+      font-weight: 500;
       &:hover {
         color: var(--color-primary-light);
       }
@@ -54,21 +54,30 @@ export const Wrap = styled.div`
   .btnForLogin {
     font-weight: 600;
     width: 100%;
-    height: 48px;
-    line-height: 48px;
+    height: 46px;
+    line-height: 46px;
     display: block;
     background: var(--color-primary-solid);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     font-size: var(--font-lg);
     color: var(--color-on-primary);
     margin-top: var(--space-8);
     text-align: center;
+    transition:
+      background-color 0.16s ease,
+      box-shadow 0.16s ease,
+      transform 0.08s ease;
 
     &:hover {
       background: var(--color-primary-dark);
     }
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+    }
     &:active {
       background: var(--color-primary-dark);
+      transform: scale(0.99);
     }
   }
 
@@ -137,7 +146,7 @@ export const Wrap = styled.div`
     }
 
     .title {
-      font-weight: bold;
+      font-weight: 500;
       font-size: var(--font-md);
       color: var(--color-text-title);
       margin: var(--space-8) auto 0;
@@ -146,8 +155,8 @@ export const Wrap = styled.div`
 
     a {
       width: 100%;
-      line-height: 48px;
-      height: 48px;
+      line-height: 46px;
+      height: 46px;
       background: var(--color-background-primary);
       border-radius: var(--radius-sm);
       border: 1px solid var(--color-border-primary);
@@ -160,9 +169,13 @@ export const Wrap = styled.div`
       justify-content: center;
       margin-bottom: var(--space-2);
       margin-top: var(--space-1);
-      font-weight: 700;
+      font-weight: 500;
       font-size: 15px;
       color: var(--color-text-primary);
+      transition:
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        box-shadow 0.16s ease;
 
       i {
         display: inline-block;
@@ -177,8 +190,13 @@ export const Wrap = styled.div`
         -moz-osx-font-smoothing: grayscale;
       }
       &:hover {
+        border-color: var(--color-border-hover);
         box-shadow: var(--shadow-sm);
-        background-color: var(--color-background-tertiary);
+        background-color: var(--color-background-hover);
+      }
+      &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
       }
       span.txt {
         max-width: 80%;

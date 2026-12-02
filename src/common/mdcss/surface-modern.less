@@ -1,0 +1,34 @@
+/* 跨端轻量现代视觉共享层（供公开表单、登录认证等独立页面引入；不含桌面侧栏/顶栏壳层规则）
+   硬约束：零硬编码色、零裸圆角、零档位裸 px、Chrome 103 兼容。 */
+
+@import './fonts.css';
+
+:root {
+  --pd-surface-font-sans:
+    'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI',
+    sans-serif;
+  --pd-surface-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html,
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body:not(#ja),
+body:not(#ja) input,
+body:not(#ja) textarea,
+body:not(#ja) select,
+body:not(#ja) button {
+  font-family: var(--pd-surface-font-sans) !important;
+}
+
+.pd-surface-tabular,
+.ant-pagination,
+.ant-statistic-content,
+.ant-badge-count,
+.customFieldsContainer .numberControlBox {
+  font-variant-numeric: tabular-nums lining-nums;
+}

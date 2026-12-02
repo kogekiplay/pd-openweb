@@ -32,14 +32,25 @@ export const WrapCom = styled.div`
       box-sizing: border-box;
       margin: 0 auto;
       background: var(--color-background-primary);
-      border-radius: 12px;
+      border: 1px solid var(--color-border-secondary);
+      border-radius: var(--radius-lg);
       margin-bottom: 15px;
       position: relative;
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--shadow-lg);
       transition:
         min-width 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
         max-width 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
         padding 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+      .mesDiv {
+        border-radius: var(--radius-sm);
+        transition:
+          border-color 0.16s ease,
+          box-shadow 0.16s ease;
+        input:focus {
+          border-color: var(--color-primary);
+          box-shadow: 0 0 0 2px var(--color-primary-transparent);
+        }
+      }
       .authServiceLang {
         position: absolute;
         top: 36px;
@@ -99,7 +110,8 @@ export const WrapCom = styled.div`
         .title {
           text-align: left;
           font-size: 28px;
-          font-weight: bold;
+          font-weight: 600;
+          letter-spacing: -0.02em;
           color: var(--color-text-primary);
           line-height: 1.35;
 
@@ -140,6 +152,7 @@ export const WrapCom = styled.div`
         width: 100%;
         max-width: 100%;
         padding: var(--space-8) var(--space-6) 23px;
+        border: none;
         border-radius: 0;
         box-shadow: none;
         &.createOrgContainer {

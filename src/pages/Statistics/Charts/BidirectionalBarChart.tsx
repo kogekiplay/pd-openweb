@@ -7,6 +7,7 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { isFormatNumber } from 'statistics/common/controlUtils';
 import { formatSummaryName } from 'statistics/common/reportDataUtils';
 import { formatterTooltipTitle } from 'statistics/common/timeUtils';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { formatChartData as formatBarChartData } from './BarChart';
 import {
   formatNumberValue,
@@ -52,7 +53,11 @@ export default class extends Component<any, any> {
     this.g2plotComponent = null;
     this.isUnmounted = false;
   }
+  private unsubscribeChartTheme?: () => void;
+
   override componentDidMount() {
+    this.isUnmounted = false;
+    this.unsubscribeChartTheme = subscribeChartThemeChange(this.refreshChart);
     loadG2Plot().then(data => {
       if (this.isUnmounted) {
         return;
@@ -63,6 +68,7 @@ export default class extends Component<any, any> {
     });
   }
   override componentWillUnmount() {
+    this.unsubscribeChartTheme?.();
     this.isUnmounted = true;
     this.destroyBidirectionalBarChart();
   }
@@ -78,6 +84,7 @@ export default class extends Component<any, any> {
     const oldRightYDisplay = oldRightY.display.ydisplay;
     const shouldRecreate = this.props.isLinkageData !== prevProps.isLinkageData;
     const shouldUpdate =
+      this.props.isThumbnail !== prevProps.isThumbnail ||
       displaySetup.fontStyle !== oldDisplaySetup.fontStyle ||
       displaySetup.hideOverlapText !== oldDisplaySetup.hideOverlapText ||
       displaySetup.showLegend !== oldDisplaySetup.showLegend ||
@@ -107,11 +114,13 @@ export default class extends Component<any, any> {
       return;
     }
 
-    if (shouldUpdate && this.BidirectionalBarChart) {
-      const config = this.getComponentConfig(this.props);
-      this.BidirectionalBarChart.update(config);
-    }
+    if (shouldUpdate) this.refreshChart();
   }
+  private refreshChart = () => {
+    if (!this.BidirectionalBarChart) return;
+    const config = this.getComponentConfig(this.props);
+    this.BidirectionalBarChart.update(config);
+  };
   destroyBidirectionalBarChart = () => {
     if (this.BidirectionalBarChart) {
       this.BidirectionalBarChart.destroy();
@@ -145,7 +154,8 @@ export default class extends Component<any, any> {
   getComponentConfig(props) {
     const { themeColor, projectId, customPageConfig = {}, reportData, linkageMatch, isThumbnail, layoutType } = props;
     const { chartColor, chartColorIndex = 1, pageStyleType = 'light', widgetBgColor } = customPageConfig;
-    const isDark = window.themeMode === 'dark' || (pageStyleType === 'dark' && isThumbnail);
+    const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
+    const chartTheme = resolveChartThemeTokens({ isDark, widgetBgColor });
     const { map, contrastMap, displaySetup, yaxisList, summary, rightY, xaxes, split, sorts } = reportData;
     const { xdisplay, ydisplay, legendType, showLegend, showChartType, percent, mobileShowNumber } = displaySetup;
     const showNumber = displaySetup.showDimension || displaySetup.showNumber;
@@ -174,7 +184,7 @@ export default class extends Component<any, any> {
 
     const lineConfig = {
       style: {
-        stroke: isDark ? '#ffffff6b' : undefined,
+        stroke: chartTheme.gridLineColor,
         lineDash: ydisplay.lineStyle === 1 ? [] : [4, 5],
       },
     };
@@ -236,7 +246,7 @@ export default class extends Component<any, any> {
               }
             },
             style: {
-              fill: isDark ? '#ffffffb0' : undefined,
+              fill: chartTheme.textSecondary,
             },
           }
         : null,
@@ -248,7 +258,7 @@ export default class extends Component<any, any> {
               autoHide: true,
               autoEllipsis: true,
               style: {
-                fill: isDark ? '#ffffffb0' : undefined,
+                fill: chartTheme.textSecondary,
               },
             }
           : null,
@@ -265,7 +275,7 @@ export default class extends Component<any, any> {
                   return value ? formatrChartAxisValue(Number(value), false, yaxisList) : null;
                 },
                 style: {
-                  fill: isDark ? '#ffffffb0' : undefined,
+                  fill: chartTheme.textSecondary,
                 },
               }
             : null,
@@ -284,7 +294,7 @@ export default class extends Component<any, any> {
                   return value ? formatrChartAxisValue(Number(value), false, rightY.yaxisList) : null;
                 },
                 style: {
-                  fill: isDark ? '#ffffffb0' : undefined,
+                  fill: chartTheme.textSecondary,
                 },
               }
             : null,
@@ -294,9 +304,7 @@ export default class extends Component<any, any> {
         },
       },
       rawFields: ['originalId'],
-      theme: {
-        background: isDark || widgetBgColor === 'transparent' ? widgetBgColor : '#ffffffcc',
-      },
+      theme: chartTheme.plotTheme,
       color: data => {
         const id = data['series-field-key'];
         let color = colors[0];
@@ -327,7 +335,7 @@ export default class extends Component<any, any> {
             radio: { style: { r: 6 } },
             itemName: {
               style: {
-                fill: isDark ? '#ffffffb0' : undefined,
+                fill: chartTheme.textSecondary,
               },
             },
           }
@@ -374,18 +382,7 @@ export default class extends Component<any, any> {
           }
           return undefined;
         },
-        domStyles: isDark
-          ? {
-              'g2-tooltip': {
-                color: '#ffffffcc',
-                backgroundColor: widgetBgColor,
-                boxShadow: `${widgetBgColor} 0px 0px 10px`,
-              },
-              'g2-tooltip-list-item': {
-                color: '#ffffffcc',
-              },
-            }
-          : undefined,
+        domStyles: chartTheme.tooltipDomStyles,
       },
     };
 

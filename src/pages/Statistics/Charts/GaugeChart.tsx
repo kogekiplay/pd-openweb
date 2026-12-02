@@ -3,6 +3,7 @@ import { generate } from '@ant-design/colors';
 import { TinyColor } from '@ctrl/tinycolor';
 import _ from 'lodash';
 import { SYS_CHART_COLORS } from 'src/pages/Admin/settings/config';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { formatNumberValue, formatrChartValue, getChartColors, getStyleColor } from './common';
 import loadG2Plot from './loadG2Plot';
 
@@ -12,7 +13,7 @@ const initRegisterShape = G2 => {
     draw(cfg, container) {
       // 使用 customInfo 传递参数
       const { indicator, defaultColor } = cfg.customInfo;
-      const { pointer, pin } = indicator;
+      const { pointer, pin, centerFill } = indicator;
 
       const group = container.addGroup();
       // 获取极坐标系下画布中心点
@@ -86,7 +87,7 @@ const initRegisterShape = G2 => {
             x: center.x,
             y: center.y,
             r: 2,
-            fill: '#ffffffcc',
+            fill: centerFill,
           },
         });
       }
@@ -133,7 +134,11 @@ export default class extends Component<any, any> {
     this.isUnmounted = false;
     this.renderTimer = null;
   }
+  private unsubscribeChartTheme?: () => void;
+
   override componentDidMount() {
+    this.isUnmounted = false;
+    this.unsubscribeChartTheme = subscribeChartThemeChange(this.refreshChart);
     loadG2Plot().then(data => {
       if (this.isUnmounted) {
         return;
@@ -144,6 +149,7 @@ export default class extends Component<any, any> {
     });
   }
   override componentWillUnmount() {
+    this.unsubscribeChartTheme?.();
     this.isUnmounted = true;
     clearTimeout(this.renderTimer);
     this.destroyGaugeChart();
@@ -154,6 +160,7 @@ export default class extends Component<any, any> {
     const shouldRecreate =
       displaySetup.showChartType !== oldDisplaySetup.showChartType || this.props.direction !== prevProps.direction;
     const shouldUpdate =
+      this.props.isThumbnail !== prevProps.isThumbnail ||
       displaySetup.showDimension !== oldDisplaySetup.showDimension ||
       displaySetup.showNumber !== oldDisplaySetup.showNumber ||
       displaySetup.magnitudeUpdateFlag !== oldDisplaySetup.magnitudeUpdateFlag ||
@@ -171,26 +178,28 @@ export default class extends Component<any, any> {
     }
 
     if (shouldRecreate) {
-      this.scheduleRenderGaugeChart(this.props);
+      this.scheduleRenderGaugeChart();
       return;
     }
 
-    if (shouldUpdate && this.GaugeChart) {
-      const GaugeChartConfig = this.getComponentConfig(this.props);
-      this.GaugeChart.update(GaugeChartConfig);
-    }
+    if (shouldUpdate) this.refreshChart();
   }
+  private refreshChart = () => {
+    if (!this.GaugeChart) return;
+    const GaugeChartConfig = this.getComponentConfig(this.props);
+    this.GaugeChart.update(GaugeChartConfig);
+  };
   destroyGaugeChart = () => {
     if (this.GaugeChart) {
       this.GaugeChart.destroy();
       this.GaugeChart = null;
     }
   };
-  scheduleRenderGaugeChart = props => {
+  scheduleRenderGaugeChart = () => {
     this.destroyGaugeChart();
     clearTimeout(this.renderTimer);
     this.renderTimer = setTimeout(() => {
-      this.renderGaugeChart(props);
+      this.renderGaugeChart(this.props);
     }, 0);
   };
   renderGaugeChart(props) {
@@ -212,8 +221,9 @@ export default class extends Component<any, any> {
   }
   getComponentConfig(props) {
     const { themeColor, projectId, customPageConfig = {}, reportData, isThumbnail } = props;
-    const { chartColor, chartColorIndex = 1, pageStyleType = 'light' } = customPageConfig;
-    const isDark = window.themeMode === 'dark' || (pageStyleType === 'dark' && isThumbnail);
+    const { chartColor, chartColorIndex = 1, pageStyleType, widgetBgColor } = customPageConfig;
+    const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
+    const chartTheme = resolveChartThemeTokens({ isDark, widgetBgColor });
     const { map, yaxisList, displaySetup } = reportData;
     const { showChartType, showDimension, showNumber, colorRules } = displaySetup;
     const showPercent = displaySetup.percent.enable;
@@ -224,7 +234,7 @@ export default class extends Component<any, any> {
         : styleConfig;
     const {
       indicatorVisible,
-      fontColor = 'rgba(0, 0, 0, 1)',
+      fontColor = chartTheme.textPrimary,
       gaugeColorType = 1,
       sectionColorConfig = {},
       isApplyGaugeColor,
@@ -339,6 +349,7 @@ export default class extends Component<any, any> {
 
     const base = {
       percent,
+      theme: chartTheme.plotTheme,
       appendPadding: [10, 10, showChartType == 2 ? 65 : 50, 10],
       range: {
         color: gaugeColorType === 2 && !_.isEmpty(sectionColorConfig) ? getSectionColors() : getGaugeColor(),
@@ -347,18 +358,19 @@ export default class extends Component<any, any> {
       },
       indicator: {
         shape: 'custom-gauge-indicator',
+        centerFill: chartTheme.surfaceColor,
         pointer: {
           style: {
-            stroke: '#D0D0D0',
+            stroke: chartTheme.gridLineColor,
             lineWidth: 1,
-            fill: '#151515',
+            fill: chartTheme.textPrimary,
           },
         },
         pin: {
           style: {
             lineWidth: 2,
-            stroke: '#D0D0D0',
-            fill: '#D0D0D0',
+            stroke: chartTheme.gridLineColor,
+            fill: chartTheme.gridLineColor,
           },
         },
       },
@@ -392,7 +404,7 @@ export default class extends Component<any, any> {
             }
           },
           style: {
-            fill: isDark ? '#ffffffcc' : undefined,
+            fill: chartTheme.axisLabelColor,
           },
         },
         tickMethod: applySectionScale ? () => getTicks() : undefined,
@@ -411,7 +423,8 @@ export default class extends Component<any, any> {
                   return `${showNumber ? value : ''} ${showPercent ? percentValue : ''}`;
                 },
                 style: {
-                  color: isDark ? '#ffffff' : getFontColor(),
+                  color: isDark ? chartTheme.textPrimary : getFontColor(),
+                  fontFamily: chartTheme.fontFamily,
                   opacity: 1,
                   fontSize: '20px',
                   lineHeight: '24px',
@@ -427,7 +440,8 @@ export default class extends Component<any, any> {
           ? {
               formatter: () => `${numberControlName}`,
               style: {
-                color: isDark ? '#ffffff' : '#9e9e9e',
+                color: chartTheme.textSecondary,
+                fontFamily: chartTheme.fontFamily,
                 lineHeight: 4,
                 fontSize: '13px',
               },

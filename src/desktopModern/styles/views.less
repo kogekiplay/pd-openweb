@@ -1,0 +1,166 @@
+/* 多视图（RecordCard / BoardView / GalleryView / 统计外框与透视表）桌面现代精修
+   硬约束：
+   1. 全部规则严格限定在 html[data-pd-desktop='1']；
+   2. 零硬编码色、零裸圆角、零档位裸 px、零 transition: all、零 CSS4 复杂 :not()；
+   3. 严禁触碰 FixedTable/WorksheetTable .cell 及日历格/甘特条/地图标记的渲染几何坐标。 */
+
+html[data-pd-desktop='1'] {
+  /* RecordCard：去掉 2016 实心三角折角选中标，改用现代主色描边 + 轻高亮表面 */
+  .worksheetRecordCard {
+    background-color: var(--pd-surface-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-card);
+    transition:
+      border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo),
+      background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+    .cover {
+      border-left-color: var(--pd-border-hairline);
+    }
+
+    &.selected {
+      border: 1.5px solid var(--pd-accent) !important;
+      background-color: var(--pd-accent-soft) !important;
+      box-shadow:
+        0 0 0 1px var(--pd-accent-soft),
+        var(--pd-shadow-card);
+
+      .selectedIcon {
+        display: none !important;
+      }
+    }
+  }
+
+  /* 看板视图（BoardView）：现代列容器、6px 细滚动条与柔和虚线拖拽占位框 */
+  .worksheetBoardViewWrap {
+    background-color: var(--pd-shell-bg);
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .boardDataRecordListWrap {
+      background-color: var(--pd-subtle-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+      margin-right: var(--space-3);
+    }
+
+    .boardTitleWrap {
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .isDragTempBlock {
+      background: var(--pd-accent-soft);
+      border: 1.5px dashed var(--pd-accent);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+    }
+  }
+
+  .groupBoardWrap {
+    background-color: var(--pd-shell-bg);
+
+    .groupBoardScroll {
+      .groupBoardHeader {
+        background-color: var(--pd-shell-bg);
+
+        .groupHeaderItemWrap {
+          border-bottom-color: var(--pd-border-hairline);
+        }
+      }
+
+      .groupBoardContent .groupByControl {
+        background-color: var(--pd-shell-bg);
+      }
+    }
+
+    .isDragTempBlock {
+      background: var(--pd-accent-soft);
+      border: 1.5px dashed var(--pd-accent);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+    }
+  }
+
+  /* 画廊视图（GalleryView）：细腻边框与柔和阴影，保留底部添加占位卡清晰外观 */
+  .galleryScrollWrap {
+    background-color: var(--pd-shell-bg);
+
+    .galleryViewContentWrap {
+      .groupByControlForGallery {
+        background-color: var(--pd-shell-bg);
+      }
+
+      .galleryItem > div {
+        background: var(--pd-surface-bg) !important;
+        border: 1px solid var(--pd-border-hairline);
+        border-radius: var(--pd-radius-md, var(--radius-md));
+        box-shadow: var(--pd-shadow-card) !important;
+        transition:
+          border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+      }
+
+      .addNewGallery .addRow {
+        background: var(--pd-surface-bg) !important;
+        border: 1px dashed var(--pd-border-subtle);
+        border-radius: var(--pd-radius-md, var(--radius-md));
+        box-shadow: none !important;
+        color: var(--pd-text-secondary);
+        transition:
+          border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          color var(--pd-duration-fast) var(--pd-ease-out-expo);
+      }
+    }
+  }
+
+  /* 统计外框与透视表：柔和圆角与表头分割线（不覆盖用户自定义大屏背景色与报表系列色） */
+  .statisticsCard {
+    border-radius: var(--pd-radius-lg, var(--radius-lg));
+    border: 1px solid var(--pd-border-hairline);
+    box-shadow: var(--pd-shadow-card);
+
+    .header {
+      border-bottom: 1px solid var(--pd-border-hairline);
+    }
+  }
+
+  .pivotTable .ant-table {
+    thead > tr > th {
+      border-color: var(--pd-border-hairline);
+      font-weight: 500;
+    }
+
+    tbody > tr > td {
+      border-color: var(--pd-border-hairline);
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-pd-desktop='1'] {
+    .worksheetRecordCard:not(.selected):not(.disabledLink):hover {
+      background-color: var(--pd-surface-bg);
+      border-color: var(--pd-border-strong);
+      box-shadow: var(--pd-shadow-card-hover);
+    }
+
+    .galleryScrollWrap .galleryViewContentWrap {
+      .galleryItem > div:hover {
+        border-color: var(--pd-border-subtle);
+        box-shadow: var(--pd-shadow-card-hover) !important;
+      }
+
+      .addNewGallery .addRow:hover {
+        background: var(--pd-accent-soft) !important;
+        border-color: var(--pd-accent);
+        color: var(--pd-accent-text);
+        box-shadow: none !important;
+      }
+    }
+  }
+}

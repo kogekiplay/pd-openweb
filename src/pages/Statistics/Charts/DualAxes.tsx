@@ -7,6 +7,7 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { isFormatNumber } from 'statistics/common/controlUtils';
 import { formatSummaryName } from 'statistics/common/reportDataUtils';
 import { formatterTooltipTitle } from 'statistics/common/timeUtils';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { toFixed } from 'src/utils/control';
 import { formatChartData as formatBarChartData, formatDataCount } from './BarChart';
 import {
@@ -81,7 +82,11 @@ export default class extends Component<any, any> {
     this.DualAxesComponent = null;
     this.isUnmounted = false;
   }
+  private unsubscribeChartTheme?: () => void;
+
   override componentDidMount() {
+    this.isUnmounted = false;
+    this.unsubscribeChartTheme = subscribeChartThemeChange(this.refreshChart);
     loadG2Plot().then(data => {
       if (this.isUnmounted) {
         return;
@@ -92,6 +97,7 @@ export default class extends Component<any, any> {
     });
   }
   override componentWillUnmount() {
+    this.unsubscribeChartTheme?.();
     this.isUnmounted = true;
     this.destroyDualAxesChart();
   }
@@ -113,6 +119,7 @@ export default class extends Component<any, any> {
       rightY.display.isPile !== oldRightY.display.isPile ||
       this.props.isLinkageData !== prevProps.isLinkageData;
     const shouldUpdate =
+      this.props.isThumbnail !== prevProps.isThumbnail ||
       displaySetup.fontStyle !== oldDisplaySetup.fontStyle ||
       displaySetup.showLegend !== oldDisplaySetup.showLegend ||
       displaySetup.legendType !== oldDisplaySetup.legendType ||
@@ -157,11 +164,13 @@ export default class extends Component<any, any> {
     }
 
     // 显示设置
-    if (shouldUpdate && this.DualAxes) {
-      const config = this.getComponentConfig(this.props);
-      this.DualAxes.update(config);
-    }
+    if (shouldUpdate) this.refreshChart();
   }
+  private refreshChart = () => {
+    if (!this.DualAxes) return;
+    const config = this.getComponentConfig(this.props);
+    this.DualAxes.update(config);
+  };
   destroyDualAxesChart = () => {
     if (this.DualAxes) {
       this.DualAxes.destroy();
@@ -194,7 +203,8 @@ export default class extends Component<any, any> {
   getComponentConfig(props) {
     const { themeColor, projectId, customPageConfig = {}, reportData, linkageMatch, isThumbnail, layoutType } = props;
     const { chartColor, chartColorIndex = 1, pageStyleType = 'light', widgetBgColor } = customPageConfig;
-    const isDark = window.themeMode === 'dark' || (pageStyleType === 'dark' && isThumbnail);
+    const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
+    const chartTheme = resolveChartThemeTokens({ isDark, widgetBgColor });
     const { map, contrastMap, displaySetup, yaxisList, rightY, yreportType, xaxes, split, sorts } = reportData;
     const styleConfig = reportData.style || {};
     const style =
@@ -335,9 +345,6 @@ export default class extends Component<any, any> {
       isStack: displaySetup.isPile,
       seriesField: 'groupName',
       rawFields: ['groupName', 'controlId', 'originalId'].concat(split.controlId ? undefined : 'value'),
-      theme: {
-        background: isDark || widgetBgColor === 'transparent' ? widgetBgColor : '#ffffffcc',
-      },
       color: data => {
         const controlId = formatControlInfo(data.groupName).id;
         const controlIndex = _.findIndex(yaxisList, { controlId });
@@ -384,7 +391,7 @@ export default class extends Component<any, any> {
               return formatrChartValue(value, false, newYaxisList, value ? undefined : id);
             },
             style: {
-              fill: isDark ? '#ffffffb0' : undefined,
+              fill: chartTheme.textSecondary,
             },
           }
         : false,
@@ -405,7 +412,7 @@ export default class extends Component<any, any> {
         return formatrChartValue(contentValue, false, yaxisList, contentValue ? undefined : controlId);
       },
       style: {
-        fill: isDark ? '#ffffff61' : undefined,
+        fill: chartTheme.textSecondary,
       },
     };
     const lineConfig = {
@@ -438,6 +445,7 @@ export default class extends Component<any, any> {
     const topPadding = position === 'bottom' ? 20 : 15;
 
     const baseConfig = {
+      theme: chartTheme.plotTheme,
       supportCSSTransform: true,
       data: data.length || lineData.length ? [data, lineData] : [emptyData, []],
       appendPadding: [topPadding, 0, 5, 0],
@@ -452,7 +460,7 @@ export default class extends Component<any, any> {
               ? {
                   text: ydisplay.title,
                   style: {
-                    fill: isDark ? '#ffffffb0' : undefined,
+                    fill: chartTheme.textSecondary,
                   },
                 }
               : null,
@@ -460,7 +468,7 @@ export default class extends Component<any, any> {
             line: ydisplay.showDial
               ? {
                   style: {
-                    stroke: isDark ? '#ffffff6b' : undefined,
+                    stroke: chartTheme.gridLineColor,
                     lineDash: ydisplay.lineStyle === 1 ? [] : [4, 5],
                   },
                 }
@@ -472,7 +480,7 @@ export default class extends Component<any, any> {
                   return value ? formatrChartAxisValue(Number(value), false, newYaxisList) : null;
                 },
                 style: {
-                  fill: isDark ? '#ffffffb0' : undefined,
+                  fill: chartTheme.textSecondary,
                 },
               }
             : null,
@@ -486,7 +494,7 @@ export default class extends Component<any, any> {
               ? {
                   text: rightYDisplay.title,
                   style: {
-                    fill: isDark ? '#ffffffb0' : undefined,
+                    fill: chartTheme.textSecondary,
                   },
                 }
               : null,
@@ -507,7 +515,7 @@ export default class extends Component<any, any> {
                   return value ? formatrChartAxisValue(Number(value), false, newRightYaxisList) : null;
                 },
                 style: {
-                  fill: isDark ? '#ffffffb0' : undefined,
+                  fill: chartTheme.textSecondary,
                 },
               }
             : null,
@@ -569,18 +577,7 @@ export default class extends Component<any, any> {
             value: emptyShowType === 2 ? '--' : (0).toFixed(dot),
           };
         },
-        domStyles: isDark
-          ? {
-              'g2-tooltip': {
-                color: '#ffffffcc',
-                backgroundColor: widgetBgColor,
-                boxShadow: `${widgetBgColor} 0px 0px 10px`,
-              },
-              'g2-tooltip-list-item': {
-                color: '#ffffffcc',
-              },
-            }
-          : undefined,
+        domStyles: chartTheme.tooltipDomStyles,
       },
       xAxis: {
         title:
@@ -588,7 +585,7 @@ export default class extends Component<any, any> {
             ? {
                 text: xdisplay.title,
                 style: {
-                  fill: isDark ? '#ffffffb0' : undefined,
+                  fill: chartTheme.textSecondary,
                 },
               }
             : null,
@@ -601,7 +598,7 @@ export default class extends Component<any, any> {
                 return xaxes.particleSizeType === 6 && xaxes.showFormat === '0' ? _l('%0时', name) : name;
               },
               style: {
-                fill: isDark ? '#ffffffb0' : undefined,
+                fill: chartTheme.textSecondary,
               },
             }
           : null,
@@ -615,7 +612,7 @@ export default class extends Component<any, any> {
             radio: { style: { r: 6 } },
             itemName: {
               style: {
-                fill: isDark ? '#ffffffb0' : undefined,
+                fill: chartTheme.textSecondary,
               },
             },
           }

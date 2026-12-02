@@ -3,6 +3,7 @@ import { Col, Row } from 'antd';
 import { TinyColor } from '@ctrl/tinycolor';
 import cx from 'classnames';
 import _ from 'lodash';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { formatrChartValue, getChartColors, getStyleColor } from './common';
 import loadG2Plot from './loadG2Plot';
 
@@ -21,6 +22,12 @@ const getControlMinAndMax = map => {
   return data;
 };
 
+function getProgressTheme({ customPageConfig = {}, isThumbnail }) {
+  const { pageStyleType, widgetBgColor } = customPageConfig;
+  const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
+  return resolveChartThemeTokens({ isDark, widgetBgColor });
+}
+
 class ProgressChart extends Component<any, any> {
   declare isUnmounted: boolean;
   declare renderTimer: NodeJS.Timeout | null;
@@ -38,7 +45,14 @@ class ProgressChart extends Component<any, any> {
     this.isUnmounted = false;
     this.renderTimer = null;
   }
+  private unsubscribeChartTheme?: () => void;
+
   override componentDidMount() {
+    this.isUnmounted = false;
+    this.unsubscribeChartTheme = subscribeChartThemeChange(() => {
+      this.refreshChart();
+      this.forceUpdate();
+    });
     loadG2Plot().then(data => {
       if (this.isUnmounted) {
         return;
@@ -49,6 +63,7 @@ class ProgressChart extends Component<any, any> {
     });
   }
   override componentWillUnmount() {
+    this.unsubscribeChartTheme?.();
     this.isUnmounted = true;
     clearTimeout(this.renderTimer);
     this.destroyProgressChart();
@@ -65,33 +80,40 @@ class ProgressChart extends Component<any, any> {
       displaySetup.showNumber !== oldDisplaySetup.showNumber ||
       !_.isEqual(displaySetup.colorRules, oldDisplaySetup.colorRules) ||
       style.showValueType !== oldStyle.showValueType ||
-      this.props.color !== prevProps.color;
+      this.props.color !== prevProps.color ||
+      this.props.isThumbnail !== prevProps.isThumbnail ||
+      !_.isEqual(
+        _.pick(this.props.customPageConfig, ['pageStyleType', 'widgetBgColor']),
+        _.pick(prevProps.customPageConfig, ['pageStyleType', 'widgetBgColor']),
+      );
 
     if (!this.g2plotComponent) {
       return;
     }
 
     if (shouldRecreate) {
-      this.scheduleRenderProgressChart(this.props);
+      this.scheduleRenderProgressChart();
       return;
     }
 
-    if (shouldUpdate && this.ProgressChart) {
-      const { ProgressChartConfig } = this.getComponentConfig(this.props);
-      this.ProgressChart.update(ProgressChartConfig);
-    }
+    if (shouldUpdate) this.refreshChart();
   }
+  private refreshChart = () => {
+    if (!this.ProgressChart) return;
+    const { ProgressChartConfig } = this.getComponentConfig(this.props);
+    this.ProgressChart.update(ProgressChartConfig);
+  };
   destroyProgressChart = () => {
     if (this.ProgressChart) {
       this.ProgressChart.destroy();
       this.ProgressChart = null;
     }
   };
-  scheduleRenderProgressChart = props => {
+  scheduleRenderProgressChart = () => {
     this.destroyProgressChart();
     clearTimeout(this.renderTimer);
     this.renderTimer = setTimeout(() => {
-      this.renderProgressChart(props);
+      this.renderProgressChart(this.props);
     }, 0);
   };
   renderProgressChart(props) {
@@ -105,15 +127,16 @@ class ProgressChart extends Component<any, any> {
     this.ProgressChart.render();
   }
   getComponentConfig(props) {
-    const { data, yAxis, controlMinAndMax, isThumbnail, reportData, isDark } = props;
+    const { data, yAxis, controlMinAndMax, isThumbnail, reportData } = props;
+    const chartTheme = getProgressTheme(props);
     const { yaxisList, displaySetup, style } = reportData;
     const { showChartType, showNumber, colorRules } = displaySetup;
     const showValueType = style.showValueType === 3 ? '13' : (style.showValueType ?? 1).toString();
     const { clientWidth } = this.chartEl;
-    const { clientHeight } = document.querySelector(
+    const chartWrapper = document.querySelector(
       isThumbnail ? `.statisticsCard-${reportData.reportId} .chartWrapper` : '.ChartDialog .chart .flex',
     );
-    const size = Math.min(clientWidth, clientHeight);
+    const size = Math.min(clientWidth, chartWrapper?.clientHeight ?? clientWidth);
     const percentValue = data.value / (data.targetValue || 1);
     const rule = _.get(colorRules[0], 'dataBarRule') || {};
 
@@ -175,6 +198,7 @@ class ProgressChart extends Component<any, any> {
         height: size,
         autoFit: false,
         percent: percentValue,
+        theme: chartTheme.plotTheme,
         color: [color || '#f1f1f1', color ? new TinyColor(color).setAlpha(0.3).toString() : '#f1f1f1'],
         innerRadius: 0.9,
         radius: 1,
@@ -183,7 +207,8 @@ class ProgressChart extends Component<any, any> {
             ? {
                 offsetY: 10,
                 style: {
-                  color: isDark ? '#ffffffcc' : '#333',
+                  color: chartTheme.textPrimary,
+                  fontFamily: chartTheme.fontFamily,
                   fontWeight: 'bold',
                   fontSize: '20px',
                   textAlign: 'center',
@@ -194,7 +219,12 @@ class ProgressChart extends Component<any, any> {
             : null,
           content: {
             offsetY: 5,
-            style: { color: isDark ? '#ffffffcc' : '#333', fontSize: '13px', fontWeight: 400, opacity: 0.65 },
+            style: {
+              color: chartTheme.textSecondary,
+              fontFamily: chartTheme.fontFamily,
+              fontSize: '13px',
+              fontWeight: 400,
+            },
             formatter: () => yAxis.rename || yAxis.controlName,
           },
         },
@@ -219,7 +249,9 @@ class ProgressChart extends Component<any, any> {
           },
         },
         theme: {
+          ...chartTheme.plotTheme,
           styleSheet: {
+            ...chartTheme.plotTheme.styleSheet,
             brandColor: color || '#f1f1f1',
           },
         },
@@ -231,21 +263,23 @@ class ProgressChart extends Component<any, any> {
             ? {
                 offsetY: 10,
                 style: {
-                  color: isDark ? '#ffffffcc' : '#151515',
+                  color: chartTheme.textPrimary,
+                  fontFamily: chartTheme.fontFamily,
                   fontWeight: 'bold',
                   fontSize: '20px',
                   textAlign: 'center',
-                  textShadow: '#fff 1px 0 10px',
+                  textShadow: `0 0 4px ${chartTheme.surfaceColor}`,
                 },
                 customHtml: titleCustomHtml,
               }
             : null,
           content: {
             style: {
-              color: isDark ? '#ffffffcc' : '#151515',
+              color: chartTheme.textSecondary,
+              fontFamily: chartTheme.fontFamily,
               fontSize: '13px',
               fontWeight: 400,
-              textShadow: '#fff 1px 0 10px',
+              textShadow: `0 0 4px ${chartTheme.surfaceColor}`,
             },
             formatter: () => yAxis.rename || yAxis.controlName,
           },
@@ -264,6 +298,7 @@ class ProgressChart extends Component<any, any> {
       width: '100%',
       autoFit: true,
       percent: percentValue,
+      theme: chartTheme.plotTheme,
       color: [color || '#f1f1f1', color ? new TinyColor(color).setAlpha(0.3).toString() : '#f1f1f1'],
     };
 
@@ -274,21 +309,24 @@ class ProgressChart extends Component<any, any> {
   }
   renderProgress() {
     const { data, yAxis, reportData } = this.props;
+    const { textPrimary, textSecondary, fontFamily } = getProgressTheme(this.props);
     const { yaxisList, displaySetup, style } = reportData;
     const { currentValueName = _l('实际'), targetValueName = _l('目标') } = style;
     const { ydot } = yaxisList[0];
 
     return (
       <Fragment>
-        <div className="Font13 textSecondary">{yAxis.rename || yAxis.controlName}</div>
+        <div className="Font13" style={{ color: textSecondary, fontFamily }}>
+          {yAxis.rename || yAxis.controlName}
+        </div>
         <div className="flexRow alignItemsCenter mTop7 mBottom7 printStatisticSign">
           <div className="flex overflowHidden" style={{ borderRadius: 2 }} ref={el => { this.chartEl = el; }} />
           <div
-            className="Font20 ellipsis mLeft12 bold textPrimary"
-            style={{ lineHeight: '18px' }}
+            className="Font20 ellipsis mLeft12 bold"
+            style={{ lineHeight: '18px', color: textPrimary, fontFamily }}
           >{`${((data.value / (data.targetValue || 1)) * 100).toFixed(ydot ? Number(ydot) : 2)}%`}</div>
         </div>
-        <div className="Font13 textPrimary">
+        <div className="Font13" style={{ color: textPrimary, fontFamily }}>
           {displaySetup.showNumber &&
             `${currentValueName}: ${formatrChartValue(data.value || 0, false, yaxisList, '', false)}`}
           {displaySetup.showNumber && displaySetup.showDimension && ' | '}
@@ -322,9 +360,8 @@ class ProgressChart extends Component<any, any> {
 }
 
 export default props => {
-  const { themeColor, projectId, customPageConfig = {}, reportData, isThumbnail } = props;
-  const { chartColor, chartColorIndex = 1, pageStyleType = 'light' } = customPageConfig;
-  const isDark = window.themeMode === 'dark' || (pageStyleType === 'dark' && isThumbnail);
+  const { themeColor, projectId, customPageConfig = {}, reportData } = props;
+  const { chartColor, chartColorIndex = 1 } = customPageConfig;
   const { map, yaxisList, config } = reportData;
   const { targetList } = config;
   const styleConfig = reportData.style || {};
@@ -349,7 +386,6 @@ export default props => {
             color={map[data.controlId] ? color[index % color.length] : null}
             data={map[data.controlId] || { value: 0, targetValue: targetList[index] ? targetList[index].value : 0 }}
             controlMinAndMax={controlMinAndMax}
-            isDark={isDark}
             yAxis={data}
           />
         ))}

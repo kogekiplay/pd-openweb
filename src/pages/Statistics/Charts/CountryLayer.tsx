@@ -12,6 +12,7 @@ import reportRequestAjax from '../api/report';
 import { formatSummaryName } from 'statistics/common/reportDataUtils';
 import { countryLayerCodeMap } from 'statistics/enum';
 import * as actions from 'statistics/redux/actions';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import type { RootState } from 'src/redux/types';
 import { version } from '../common/reportConfigUtils';
 import { fillValueMap } from '../common/reportDataUtils';
@@ -202,6 +203,7 @@ interface CountryChart {
   };
   addLayer: (layer: DotLayer) => void;
   changeData: (data: CountryMapItem[]) => void;
+  update: (options: Partial<CountryChartConfig>) => void;
   destroy: () => void;
   drillDown: (view: { level: LayerLevel; adcode: string | number; granularity?: LayerLevel }, config?: unknown) => void;
   drillUp: (config?: unknown, level?: LayerLevel) => void;
@@ -254,6 +256,39 @@ const municipality = ['110000', '310000', '120000', '500000', '810000', '820000'
 const municipalityRegExp = /^(11|12|31|50|81|82)/;
 const colorsLength = 6;
 
+function getCountryTheme({ customPageConfig = {}, isThumbnail }: CountryLayerProps) {
+  const { pageStyleType, widgetBgColor } = customPageConfig;
+  const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
+  return { isDark, ...resolveChartThemeTokens({ isDark, widgetBgColor }) };
+}
+
+function getMapAppearance(props: CountryLayerProps) {
+  const { isDark, textPrimary, surfaceColor, gridLineColor } = getCountryTheme(props);
+  const isBubbleStyle = props.reportData.displaySetup.showChartType === 2;
+  return {
+    style: {
+      opacity: 1,
+      stroke: isBubbleStyle ? surfaceColor : gridLineColor,
+      lineWidth: 0.6,
+      lineOpacity: 1,
+    },
+    label: {
+      visible: true,
+      field: 'name',
+      style: {
+        fill: textPrimary,
+        fontSize: 10,
+        stroke: surfaceColor,
+        strokeWidth: 1,
+        textAllowOverlap: false,
+        padding: [5, 5],
+      },
+    },
+    state: { active: { stroke: textPrimary, lineWidth: 1 } },
+    ...(isBubbleStyle ? { color: isDark ? 'transparent' : MAP_FALLBACK_COLOR } : {}),
+  };
+}
+
 const setColorLavel = (data: CountryMapItem[]): CountryMapItem[] => {
   const res = data
     .filter((item): item is CountryMapItem & { value: number | string } => Boolean(item.value))
@@ -299,6 +334,9 @@ export class CountryLayer extends Component<CountryLayerProps, CountryLayerState
   declare isLinkageData: boolean | undefined;
   declare colors: string[];
   declare layerData: Partial<Record<LayerDataKey, LayerData>>;
+  private isMountedComponent = false;
+  private unsubscribeChartTheme?: () => void;
+  private loadedChart: CountryChart | null = null;
 
   constructor(props: CountryLayerProps) {
     super(props);
@@ -318,7 +356,13 @@ export class CountryLayer extends Component<CountryLayerProps, CountryLayerState
     this.layerData = {};
   }
   override componentDidMount() {
+    this.isMountedComponent = true;
+    this.unsubscribeChartTheme = subscribeChartThemeChange(() => {
+      this.loadedChart?.update(getMapAppearance(this.props));
+      this.forceUpdate();
+    });
     Promise.all([import('@antv/l7plot')]).then(([l7plot]) => {
+      if (!this.isMountedComponent) return;
       this.Choropleth = (_.get(l7plot, 'Choropleth.default') ||
         _.get(l7plot, 'default.Choropleth') ||
         l7plot.Choropleth) as unknown as ChartConstructor;
@@ -343,10 +387,10 @@ export class CountryLayer extends Component<CountryLayerProps, CountryLayerState
     });
   }
   override componentWillUnmount() {
-    this.CountryLayerChart && this.CountryLayerChart.destroy();
-    if (this.resizeObserver && this.chartEl) {
-      this.resizeObserver.unobserve(this.chartEl);
-    }
+    this.isMountedComponent = false;
+    this.unsubscribeChartTheme?.();
+    this.resizeObserver?.disconnect();
+    this.destroyChart();
   }
 
   override componentDidUpdate(prevProps: CountryLayerProps) {
@@ -366,6 +410,8 @@ export class CountryLayer extends Component<CountryLayerProps, CountryLayerState
         )
       ) {
         this.resetChart(this.props);
+      } else if (this.props.isThumbnail !== prevProps.isThumbnail) {
+        this.loadedChart?.update(getMapAppearance(this.props));
       }
 
       if (this.props.isLinkageData !== prevProps.isLinkageData) {
@@ -389,10 +435,13 @@ export class CountryLayer extends Component<CountryLayerProps, CountryLayerState
     }
 
     const config = this.getChartConfig(props);
-    this.CountryLayerChart = new this.Choropleth(this.chartEl, config);
-    this.CountryLayerChart.on('loaded', () => {
-      const chart = this.CountryLayerChart;
-      if (!chart) return;
+    const chart = new this.Choropleth(this.chartEl, config);
+    this.CountryLayerChart = chart;
+    chart.on('loaded', () => {
+      if (this.CountryLayerChart !== chart) return;
+      this.loadedChart = chart;
+      const appearance = getMapAppearance(this.props);
+      if (!_.isEqual(_.pick(config, Object.keys(appearance)), appearance)) chart.update(appearance);
       if (this.isViewOriginalData || this.isLinkageData) {
         chart.on('fillAreaLayer:click', this.handleClick);
       }
@@ -408,8 +457,15 @@ export class CountryLayer extends Component<CountryLayerProps, CountryLayerState
       }
     });
   };
+  private destroyChart = () => {
+    const chart = this.CountryLayerChart;
+    this.loadedChart = null;
+    this.CountryLayerChart = null;
+    this.DotLayerChart = null;
+    chart?.destroy();
+  };
   resetChart = (props?: CountryLayerProps) => {
-    this.CountryLayerChart && this.CountryLayerChart.destroy();
+    this.destroyChart();
     this.renderChart(props || this.props);
     this.setState({ path: [] });
   };
@@ -721,11 +777,10 @@ export class CountryLayer extends Component<CountryLayerProps, CountryLayerState
     return sort === 2 ? generateColors.reverse() : generateColors;
   };
   getChartConfig(props: CountryLayerProps): CountryChartConfig {
-    const { themeColor, projectId, customPageConfig = {}, reportData, isThumbnail } = props;
+    const { themeColor, projectId, customPageConfig = {}, reportData } = props;
     const { country, displaySetup, map, yaxisList, summary, locationMap = {} } = reportData;
     const { colorRules } = displaySetup;
-    const { chartColor, chartColorIndex = 1, pageStyleType = 'light' } = customPageConfig;
-    const isDark = window.themeMode === 'dark' || (pageStyleType === 'dark' && isThumbnail);
+    const { chartColor, chartColorIndex = 1 } = customPageConfig;
     const styleConfig = reportData.style || {};
     const style =
       chartColor && chartColorIndex >= (styleConfig.chartColorIndex || 0)
@@ -778,28 +833,7 @@ export class CountryLayer extends Component<CountryLayerProps, CountryLayerState
         coast: { opacity: 0, width: 0 },
         hkm: false,
       },
-      style: {
-        opacity: 1,
-        stroke: MAP_FALLBACK_COLOR,
-        lineWidth: 0.6,
-        lineOpacity: 1,
-      },
-      label: {
-        visible: true,
-        field: 'name',
-        style: {
-          fill: '#000',
-          opacity: 0.8,
-          fontSize: 10,
-          stroke: '#fff',
-          strokeWidth: 1,
-          textAllowOverlap: false,
-          padding: [5, 5],
-        },
-      },
-      state: {
-        active: { stroke: isDark ? '#fff' : 'black', lineWidth: 1 },
-      },
+      ...getMapAppearance(props),
       tooltip: {
         customTitle: (data: CountryMapItem) => {
           const { name, value } = data;
@@ -818,8 +852,6 @@ export class CountryLayer extends Component<CountryLayerProps, CountryLayerState
     }
 
     if (isBubbleStyle) {
-      config.color = isDark ? 'transparent' : MAP_FALLBACK_COLOR;
-      config.style['stroke'] = '#fff';
       config.dotLayerConfig = this.getDotLayerConfig({ data, locationMap });
     } else {
       if (isRuleColor) {
@@ -965,8 +997,9 @@ export class CountryLayer extends Component<CountryLayerProps, CountryLayerState
     const { count, originalCount, dropdownVisible, offset, path } = this.state;
     const { xaxes, displaySetup, country, summary } = this.props.reportData;
     const chooserange = xaxes.advancedSetting?.['chooserange'];
+    const { textPrimary, textSecondary, fontFamily } = getCountryTheme(this.props);
     return (
-      <div className="flex flexColumn chartWrapper countryLayerChart Relative">
+      <div className="flex flexColumn chartWrapper countryLayerChart Relative" style={{ color: textPrimary, fontFamily }}>
         <Dropdown
           open={dropdownVisible}
           onOpenChange={dropdownVisible => {
@@ -988,7 +1021,7 @@ export class CountryLayer extends Component<CountryLayerProps, CountryLayerState
         ) : null}
         {country.filterCode == '910000' || (chooserange && chooserange !== 'CN') ? (
           <Fragment>
-            <div className="flexRow valignWrapper h100 justifyContent textSecondary Font16">
+            <div className="flexRow valignWrapper h100 justifyContent Font16" style={{ color: textSecondary }}>
               {_l('海外地区暂不支持')}
             </div>
             <div

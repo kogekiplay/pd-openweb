@@ -14,6 +14,13 @@ export type { ThemeMode, ThemeVars } from './palette';
 export { AntdThemeResolverContext, defaultAntdThemeResolver } from './antdThemeResolver';
 export type { AntdThemeResolver } from './antdThemeResolver';
 export {
+  isChartDarkMode,
+  resolveChartCanvasBackground,
+  resolveChartThemeTokens,
+  resolveChartTooltipDomStyles,
+  subscribeChartThemeChange,
+} from './chartTheme';
+export {
   applyAppTheme,
   applyThemeVars,
   clearThemeVars,

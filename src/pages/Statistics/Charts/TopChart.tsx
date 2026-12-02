@@ -7,6 +7,7 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon, ScrollView, UserCard } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import copper_crown from 'statistics/assets/topChart/copper_crown.png';
 import copper_medal from 'statistics/assets/topChart/copper_medal.png';
 import gold_crown from 'statistics/assets/topChart/gold_crown.png';
@@ -124,6 +125,7 @@ interface TopChartProps {
     chartColor?: Record<string, unknown>;
     chartColorIndex?: number;
     pageStyleType?: string;
+    widgetBgColor?: string;
   };
   onOpenChartDialog: (data: TopChartRequest) => void;
   requestOriginalData: (data: TopChartRequest) => void;
@@ -185,10 +187,16 @@ const getProgressWidth = (value: unknown, maxValue: number) => {
   return Math.min(Math.max((numericValue / numericMaxValue) * 100, 0), 100);
 };
 
-const TopChartContent = styled.div`
+type ChartTheme = ReturnType<typeof resolveChartThemeTokens>;
+
+const TopChartContent = styled.div<{ $chartTheme: ChartTheme; yaxisListLength: number }>`
   .item {
     padding: 6px var(--space-3) 6px 0;
     border-radius: var(--radius-sm);
+  }
+  .itemHeader,
+  .item .index {
+    color: ${props => props.$chartTheme.textSecondary};
   }
   .index {
     width: 50px;
@@ -202,9 +210,9 @@ const TopChartContent = styled.div`
     text-align: right;
   }
   .valueProgressWrap {
-    flex: ${props => (props.yaxisListLength === 1 ? 2 : 1)}
+    flex: ${props => (props.yaxisListLength === 1 ? 2 : 1)};
     height: 12px;
-    background-color: ${props => (props.isDark ? '#ffffff99' : '#efedee')}
+    background-color: ${props => props.$chartTheme.subtleBackground};
     border-radius: var(--radius-sm);
     overflow: hidden;
     .progress {
@@ -219,7 +227,7 @@ const TopChartContent = styled.div`
     flex: 2;
   }
   .item:hover {
-    background-color: ${props => (props.isDark ? '#ffffff1a' : '#f7f7f7')}
+    background-color: ${props => props.$chartTheme.hoverBackground};
   }
   .top {
     width: 20px;
@@ -267,6 +275,7 @@ export default class extends Component<TopChartProps, TopChartState> {
   declare chartWrapEl: HTMLDivElement | null | undefined;
   declare isViewOriginalData: boolean | undefined;
   declare isLinkageData: boolean | undefined;
+  private unsubscribeChartTheme?: () => void;
 
   constructor(props: TopChartProps) {
     super(props);
@@ -281,7 +290,12 @@ export default class extends Component<TopChartProps, TopChartState> {
     };
   }
   override componentDidMount() {
+    this.unsubscribeChartTheme = subscribeChartThemeChange(() => this.forceUpdate());
     this.setCount(this.props);
+  }
+
+  override componentWillUnmount() {
+    this.unsubscribeChartTheme?.();
   }
 
   override componentDidUpdate(prevProps: TopChartProps) {
@@ -431,7 +445,7 @@ export default class extends Component<TopChartProps, TopChartState> {
     const { xaxes, yaxisList, style = {} } = this.props.reportData;
     const { valueProgressVisible } = style;
     return (
-      <div className={cx('flexRow valignWrapper item textTertiary')}>
+      <div className="flexRow valignWrapper item itemHeader">
         <div className="index alignItemsCenter justifyContentCenter flexRow">{_l('排行')}</div>
         <div className="name ellipsis mRight8" style={valueProgressVisible ? { width: '20%' } : { flex: 1 }}>
           {xaxes.rename || xaxes.controlName}
@@ -455,7 +469,7 @@ export default class extends Component<TopChartProps, TopChartState> {
 
     const renderName = () => {
       const config = {
-        className: cx('name ellipsis mRight8 textPrimary'),
+        className: 'name ellipsis mRight8',
         style: valueProgressVisible ? { width: '20%' } : { flex: 1 },
       };
 
@@ -505,7 +519,7 @@ export default class extends Component<TopChartProps, TopChartState> {
           }
         }}
       >
-        <div className={cx('index alignItemsCenter justifyContentCenter flexRow textSecondary')}>
+        <div className="index alignItemsCenter justifyContentCenter flexRow">
           {this.renderIndex(index + 1)}
         </div>
         {renderName()}
@@ -524,7 +538,7 @@ export default class extends Component<TopChartProps, TopChartState> {
           {yaxisList.map(item => (
             <div
               key={item.controlId}
-              className={cx('value ellipsis textPrimary')}
+              className="value ellipsis"
               style={{ width: `${100 / yaxisList.length}%` }}
             >
               {formatrChartValue(data[item.controlId], false, yaxisList, item.controlId, false)}
@@ -534,10 +548,8 @@ export default class extends Component<TopChartProps, TopChartState> {
       </div>
     );
   }
-  renderTopChart() {
-    const { customPageConfig = {}, reportData, isThumbnail, isMobile } = this.props;
-    const { pageStyleType = 'light' } = customPageConfig;
-    const isDark = window.themeMode === 'dark' || (pageStyleType === 'dark' && isThumbnail);
+  renderTopChart(chartTheme: ChartTheme) {
+    const { reportData, isMobile } = this.props;
     const { map, yaxisList, sorts } = reportData;
     const data = formatTopChartData(map);
     const progressControlId = getProgressControlId(sorts, yaxisList);
@@ -546,7 +558,11 @@ export default class extends Component<TopChartProps, TopChartState> {
       .filter(value => Number.isFinite(value));
     const maxValue = _.max(values) || 0;
     return (
-      <TopChartContent className={cx('h100 topChart', { isMobile })} isDark={isDark} yaxisListLength={yaxisList.length}>
+      <TopChartContent
+        className={cx('h100 topChart', { isMobile })}
+        $chartTheme={chartTheme}
+        yaxisListLength={yaxisList.length}
+      >
         <ScrollView>
           <Fragment>
             {yaxisList.length > 1 && this.renderHeader()}
@@ -558,12 +574,17 @@ export default class extends Component<TopChartProps, TopChartState> {
   }
   override render() {
     const { count, originalCount, dropdownVisible, offset } = this.state;
-    const { summary, displaySetup = {} } = this.props.reportData;
+    const { reportData, customPageConfig = {}, isThumbnail } = this.props;
+    const { summary, displaySetup = {} } = reportData;
+    const { pageStyleType, widgetBgColor } = customPageConfig;
+    const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
+    const chartTheme = resolveChartThemeTokens({ isDark, widgetBgColor });
     const showTotal = displaySetup.showTotal && !_.isEmpty(summary);
 
     return (
       <div
         className="flex flexColumn chartWrapper minHeight0 topChart Relative"
+        style={{ color: chartTheme.textPrimary, fontFamily: chartTheme.fontFamily }}
         ref={el => {
           this.chartWrapEl = el;
         }}
@@ -587,7 +608,7 @@ export default class extends Component<TopChartProps, TopChartState> {
             </Tooltip>
           </div>
         ) : null}
-        <div className={showTotal ? 'showTotalHeight' : 'h100'}>{this.renderTopChart()}</div>
+        <div className={showTotal ? 'showTotalHeight' : 'h100'}>{this.renderTopChart(chartTheme)}</div>
       </div>
     );
   }

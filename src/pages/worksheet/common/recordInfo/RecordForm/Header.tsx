@@ -261,7 +261,7 @@ export default function InfoHeader(props) {
           }}
         >
           <span>
-            <i className={`icon ${sideVisible ? 'icon-sidebar_close' : 'icon-sidebar_open'}`} />
+            <Icon icon={sideVisible ? 'sidebar_close' : 'sidebar_open'} />
           </span>
         </Tooltip>
         {!sideVisible && !!displayDiscussCount && (
@@ -283,7 +283,7 @@ export default function InfoHeader(props) {
           onCancel();
         }}
       >
-        <i className="icon icon-close" />
+        <Icon icon="close" />
       </IconBtn>
     );
     return notDialog ? (
@@ -416,7 +416,7 @@ export default function InfoHeader(props) {
                 offset: [0, 0],
               }}
             >
-              <i className="icon icon-task-later" />
+              <Icon icon="task-later" />
             </Tooltip>
           </span>
           {!isPublicShare ? (

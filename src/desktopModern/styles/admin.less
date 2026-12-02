@@ -70,6 +70,44 @@ html[data-pd-desktop='1'].AppAdmin {
     }
   }
 
+  .orgManagementContent {
+    .appManagementCount,
+    .filterWrap,
+    .filterWrapper {
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .filterWrap,
+    .filterWrapper {
+      border-color: var(--pd-border-hairline);
+    }
+  }
+
+  .ant-pagination {
+    font-variant-numeric: tabular-nums lining-nums;
+
+    .ant-pagination-item,
+    .ant-pagination-prev .ant-pagination-item-link,
+    .ant-pagination-next .ant-pagination-item-link {
+      border-radius: var(--pd-radius-xs, var(--radius-xs));
+      border-color: var(--pd-border-hairline);
+      transition:
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+    }
+
+    .ant-pagination-item-active {
+      border-color: var(--pd-accent);
+      background-color: var(--pd-accent-soft) !important;
+
+      a {
+        color: var(--pd-accent-text);
+        font-weight: 600;
+      }
+    }
+  }
+
   .basicInfo .infoCard,
   .infoWrap .content,
   .analysis .content {
@@ -91,6 +129,67 @@ html[data-pd-desktop='1'].AppAdmin {
 }
 
 html[data-pd-desktop='1'] {
+  .manageAppWrap {
+    background-color: var(--pd-surface-bg);
+
+    .manageAppLeft {
+      background-color: var(--pd-shell-bg);
+      border-right: 1px solid var(--pd-border-hairline);
+
+      .line {
+        border-top-color: var(--pd-border-hairline);
+      }
+
+      .configItem {
+        height: var(--pd-nav-item-height, 36px);
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+        color: var(--pd-text-secondary);
+        transition:
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: 0 0 0 2px var(--pd-focus-ring);
+        }
+
+        &.active {
+          background-color: var(--pd-accent-soft);
+          color: var(--pd-accent-text);
+          font-weight: 500;
+
+          i,
+          .icon {
+            color: var(--pd-accent);
+          }
+
+          &::before {
+            top: 10px;
+            background-color: var(--pd-accent);
+            border-radius: var(--radius-pill);
+          }
+        }
+      }
+    }
+
+    .tabWrap {
+      border-bottom-color: var(--pd-border-hairline);
+
+      .tabItem {
+        color: var(--pd-text-secondary);
+        transition:
+          color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          border-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        &.active {
+          border-bottom-color: var(--pd-accent);
+          color: var(--pd-accent-text);
+          font-weight: 600;
+        }
+      }
+    }
+  }
+
   .mdAntTable {
     .ant-table {
       font-variant-numeric: tabular-nums lining-nums;
@@ -137,6 +236,11 @@ html[data-pd-desktop='1'] {
   }
 
   html[data-pd-desktop='1'] {
+    .manageAppWrap .manageAppLeft .configItem:not(.active):hover {
+      background-color: var(--pd-hover-bg);
+      color: var(--pd-text-primary);
+    }
+
     .mdAntTable .ant-table tbody > tr:hover > td {
       background: var(--pd-hover-bg) !important;
     }

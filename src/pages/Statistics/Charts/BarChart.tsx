@@ -7,6 +7,7 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { isFormatNumber } from 'statistics/common/controlUtils';
 import { formatSummaryName, getIsAlienationColor } from 'statistics/common/reportDataUtils';
 import { formatterTooltipTitle } from 'statistics/common/timeUtils';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { toFixed } from 'src/utils/control';
 import {
   formatControlInfo,
@@ -154,7 +155,11 @@ export default class extends Component<any, any> {
     this.g2plotComponent = null;
     this.isUnmounted = false;
   }
+  private unsubscribeChartTheme?: () => void;
+
   override componentDidMount() {
+    this.isUnmounted = false;
+    this.unsubscribeChartTheme = subscribeChartThemeChange(this.refreshChart);
     loadG2Plot().then(data => {
       if (this.isUnmounted) {
         return;
@@ -165,6 +170,7 @@ export default class extends Component<any, any> {
     });
   }
   override componentWillUnmount() {
+    this.unsubscribeChartTheme?.();
     this.isUnmounted = true;
     this.destroyBarChart();
   }
@@ -177,6 +183,7 @@ export default class extends Component<any, any> {
       displaySetup.isPerPile !== oldDisplaySetup.isPerPile ||
       this.props.isLinkageData !== prevProps.isLinkageData;
     const shouldUpdate =
+      this.props.isThumbnail !== prevProps.isThumbnail ||
       displaySetup.fontStyle !== oldDisplaySetup.fontStyle ||
       displaySetup.showLegend !== oldDisplaySetup.showLegend ||
       displaySetup.legendType !== oldDisplaySetup.legendType ||
@@ -216,11 +223,13 @@ export default class extends Component<any, any> {
     }
 
     // 显示设置
-    if (shouldUpdate && this.BarChart) {
-      const { BarChartConfig } = this.getComponentConfig(this.props);
-      this.BarChart.update(BarChartConfig);
-    }
+    if (shouldUpdate) this.refreshChart();
   }
+  private refreshChart = () => {
+    if (!this.BarChart) return;
+    const { BarChartConfig } = this.getComponentConfig(this.props);
+    this.BarChart.update(BarChartConfig);
+  };
   destroyBarChart = () => {
     if (this.BarChart) {
       this.BarChart.destroy();
@@ -358,7 +367,8 @@ export default class extends Component<any, any> {
   getComponentConfig(props) {
     const { themeColor, projectId, customPageConfig = {}, reportData, linkageMatch, isThumbnail, layoutType } = props;
     const { chartColor, chartColorIndex = 1, pageStyleType = 'light', widgetBgColor } = customPageConfig;
-    const isDark = window.themeMode === 'dark' || (pageStyleType === 'dark' && isThumbnail);
+    const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
+    const chartTheme = resolveChartThemeTokens({ isDark, widgetBgColor });
     const { map, displaySetup, xaxes, yaxisList, split, reportId, summary } = reportData;
     const styleConfig = reportData.style || {};
     const style =
@@ -484,11 +494,11 @@ export default class extends Component<any, any> {
       xField: isVertical ? 'originalId' : 'value',
       yField: isVertical ? 'value' : 'originalId',
       xAxis: isVertical
-        ? this.getxAxis(displaySetup, xaxes, isDark)
-        : this.getyAxis(displaySetup, newYaxisList, isDark),
+        ? this.getxAxis(displaySetup, xaxes, chartTheme)
+        : this.getyAxis(displaySetup, newYaxisList, chartTheme),
       yAxis: isVertical
-        ? this.getyAxis(displaySetup, newYaxisList, isDark)
-        : this.getxAxis(displaySetup, xaxes, isDark),
+        ? this.getyAxis(displaySetup, newYaxisList, chartTheme)
+        : this.getxAxis(displaySetup, xaxes, chartTheme),
       animation: true,
       slider:
         style.showXAxisSlider && isVertical
@@ -499,9 +509,7 @@ export default class extends Component<any, any> {
             }
           : undefined,
       rawFields: ['groupName', 'controlId', 'originalId'].concat(split.controlId ? undefined : 'value'),
-      theme: {
-        background: isDark || widgetBgColor === 'transparent' ? widgetBgColor : '#ffffffcc',
-      },
+      theme: chartTheme.plotTheme,
       color: isFunColor ? getFunColor : colors,
       legend:
         showLegend && (yaxisList.length > 1 || split.controlId)
@@ -512,7 +520,7 @@ export default class extends Component<any, any> {
               radio: { style: { r: 6 } },
               itemName: {
                 style: {
-                  fill: isDark ? '#ffffffcc' : undefined,
+                  fill: chartTheme.legendTextColor,
                 },
               },
             }
@@ -579,18 +587,7 @@ export default class extends Component<any, any> {
             };
           }
         },
-        domStyles: isDark
-          ? {
-              'g2-tooltip': {
-                color: '#ffffffcc',
-                backgroundColor: widgetBgColor,
-                boxShadow: `${widgetBgColor} 0px 0px 10px`,
-              },
-              'g2-tooltip-list-item': {
-                color: '#ffffffcc',
-              },
-            }
-          : undefined,
+        domStyles: chartTheme.tooltipDomStyles,
       },
       label:
         labelShowNumber || showPercent
@@ -652,7 +649,7 @@ export default class extends Component<any, any> {
                 }
               },
               style: {
-                fill: isDark ? '#ffffffb0' : undefined,
+                fill: chartTheme.textSecondary,
               },
             }
           : false,
@@ -687,7 +684,7 @@ export default class extends Component<any, any> {
       BarChartConfig: baseConfig,
     };
   }
-  getyAxis(displaySetup, yaxisList, isDark) {
+  getyAxis(displaySetup, yaxisList, chartTheme: ReturnType<typeof resolveChartThemeTokens>) {
     const { isPerPile, ydisplay } = displaySetup;
     return {
       minLimit: _.isNumber(ydisplay.minValue) ? ydisplay.minValue : null,
@@ -697,7 +694,7 @@ export default class extends Component<any, any> {
           ? {
               text: ydisplay.title,
               style: {
-                fill: isDark ? '#ffffffb0' : undefined,
+                fill: chartTheme.axisLabelColor,
               },
             }
           : null,
@@ -707,7 +704,7 @@ export default class extends Component<any, any> {
               return value ? formatrChartAxisValue(Number(value), isPerPile, yaxisList) : null;
             },
             style: {
-              fill: isDark ? '#ffffffb0' : undefined,
+              fill: chartTheme.axisLabelColor,
             },
           }
         : null,
@@ -715,7 +712,7 @@ export default class extends Component<any, any> {
         line: ydisplay.showDial
           ? {
               style: {
-                stroke: isDark ? '#ffffff6b' : undefined,
+                stroke: chartTheme.gridLineColor,
                 lineDash: ydisplay.lineStyle === 1 ? [] : [4, 5],
               },
             }
@@ -723,7 +720,7 @@ export default class extends Component<any, any> {
       },
     };
   }
-  getxAxis(displaySetup, { particleSizeType, showFormat = '0' }, isDark) {
+  getxAxis(displaySetup, { particleSizeType, showFormat = '0' }, chartTheme: ReturnType<typeof resolveChartThemeTokens>) {
     const { fontStyle, xdisplay, ydisplay } = displaySetup;
     const { xaxes } = this.props.reportData;
     return {
@@ -732,7 +729,7 @@ export default class extends Component<any, any> {
           ? {
               text: xaxes.rename || xdisplay.title,
               style: {
-                fill: isDark ? '#ffffffb0' : undefined,
+                fill: chartTheme.axisLabelColor,
               },
             }
           : null,
@@ -745,7 +742,7 @@ export default class extends Component<any, any> {
               return particleSizeType === 6 && showFormat === '0' ? _l('%0时', name) : name;
             },
             style: {
-              fill: isDark ? '#ffffffb0' : undefined,
+              fill: chartTheme.axisLabelColor,
             },
           }
         : null,

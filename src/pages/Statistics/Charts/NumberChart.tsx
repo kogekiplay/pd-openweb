@@ -6,6 +6,7 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon, SvgIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { browserIsMobile } from 'src/utils/common';
 import { toFixed } from 'src/utils/control';
 import { isFormatNumber, isTimeControl } from '../common/controlUtils';
@@ -16,7 +17,10 @@ import { formatrChartValue, getStyleColor } from './common';
 
 const isMobile = browserIsMobile();
 
-const Wrap = styled.div`
+const Wrap = styled.div<{ $textPrimary: string; $textSecondary: string }>`
+  --number-chart-text-primary: ${props => props.$textPrimary};
+  --number-chart-text-secondary: ${props => props.$textSecondary};
+  color: var(--number-chart-text-primary);
   justify-content: center;
   &.oneNumberWrap {
     height: 40%;
@@ -179,9 +183,8 @@ const NumberChartContent = styled.div`
     font-size: ${props => props.fontSize}px !important;
     line-height: ${props => props.fontSize + 5}px !important;
     width: 100%;
-    color: var(--color-text-title);
+    color: var(--number-chart-text-primary);
     font-weight: 500;
-    font-family: system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   }
 `;
 
@@ -299,6 +302,7 @@ export const replaceColor = (data, customPageConfig = {}, themeColor) => {
 
 export default class extends Component<any, any> {
   declare isUnmounted: boolean | undefined;
+  private unsubscribeChartTheme?: () => void;
 
   constructor(props) {
     super(props);
@@ -313,6 +317,8 @@ export default class extends Component<any, any> {
     };
   }
   override componentDidMount() {
+    this.isUnmounted = false;
+    this.unsubscribeChartTheme = subscribeChartThemeChange(() => this.forceUpdate());
     this.updatePresetBgImage();
     this.updateNumberHeader();
   }
@@ -328,6 +334,7 @@ export default class extends Component<any, any> {
     }
   }
   override componentWillUnmount() {
+    this.unsubscribeChartTheme?.();
     this.isUnmounted = true;
   }
   getPresetBgImageIndex = props => {
@@ -584,7 +591,7 @@ export default class extends Component<any, any> {
 
     return (
       <div className="w100 flexRow textWrap flexWrap contrastWrap Font14">
-        <div className="mRight5 textSecondary">
+        <div className="mRight5" style={{ color: 'var(--number-chart-text-secondary)' }}>
           {name}
           {isContrastValue && tipsText && ` (${tipsText})`}
         </div>
@@ -615,7 +622,9 @@ export default class extends Component<any, any> {
             </div>
           </Tooltip>
         ) : (
-          <span className="textPrimary range">{contrastValue ? 0 : '- -'}</span>
+          <span className="range" style={{ color: 'var(--number-chart-text-primary)' }}>
+            {contrastValue ? 0 : '- -'}
+          </span>
         )}
       </div>
     );
@@ -685,11 +694,11 @@ export default class extends Component<any, any> {
           return pageStyleType === 'dark' && !isThumbnail ? themeColor : fontColor;
         })();
     const getTitleColor = (() => {
-      if (numberChartStyle.bgStyleValue && oneNumber) {
+      if (numberChartStyle.bgStyleValue && oneNumber && titleColor !== 'var(--color-text-primary)') {
         return titleColor;
       }
 
-      return undefined;
+      return 'var(--number-chart-text-primary)';
     })();
     const isOpacity = !_.isEmpty(linkageMatch) && isLinkageMatch ? linkageMatch.value !== data.originalId : false;
     return (
@@ -728,7 +737,10 @@ export default class extends Component<any, any> {
                   </div>
                 )}
                 <div className="flexRow">
-                  <div className="ellipsis count" style={{ color: getFontColor }}>
+                  <div
+                    className="ellipsis count"
+                    style={{ color: getFontColor === 'var(--color-text-primary)' ? undefined : getFontColor }}
+                  >
                     {formatrValue || 0}
                   </div>
                 </div>
@@ -780,9 +792,9 @@ export default class extends Component<any, any> {
     );
   }
   override render() {
-    const { mobileCount = 1, layoutType, reportData, sourceType, isThumbnail, customPageConfig } = this.props;
-    const { pageStyleType = 'light' } = customPageConfig;
-    const isDark = window.themeMode === 'dark' || (pageStyleType === 'dark' && isThumbnail);
+    const { mobileCount = 1, layoutType, reportData, sourceType, isThumbnail, customPageConfig = {} } = this.props;
+    const { pageStyleType, widgetBgColor } = customPageConfig;
+    const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
     const {
       name,
       xaxes,
@@ -802,6 +814,9 @@ export default class extends Component<any, any> {
       : fillMap(map, contrast, contrastMap);
     const totalIsHide = yaxisList.length === 1 && yaxisList[0].emptyShowType === 0 && !summary.sum;
     const oneNumber = !xaxes.controlId && yaxisList.length === 1;
+    const backgroundStyle = oneNumber ? this.getBgStyles() : {};
+    const chartBgColor = backgroundStyle.backgroundColor ?? widgetBgColor;
+    const { textPrimary, textSecondary, fontFamily } = resolveChartThemeTokens({ isDark, widgetBgColor: chartBgColor });
     const defaultColumnCount = oneNumber ? 1 : numberChartStyle.columnCount || 4;
     const columnCount = isMobile || layoutType === 'mobile' ? mobileCount : defaultColumnCount;
     const showTotal = displaySetup.showTotal && xaxes.controlId;
@@ -817,10 +832,11 @@ export default class extends Component<any, any> {
           { oneNumberWrap: oneNumber && !isThumbnail },
         )}
         columnCount={newColumnCount}
-        isDark={isDark}
+        $textPrimary={textPrimary}
+        $textSecondary={textSecondary}
         bgStyleValue={oneNumber ? numberChartStyle.bgStyleValue : undefined}
         onClick={event => (oneNumber ? this.handleClick(event, list[0]) : _.noop())}
-        style={oneNumber ? this.getBgStyles() : {}}
+        style={{ fontFamily, ...backgroundStyle }}
       >
         {oneNumber && this.renderBgImage()}
         <Row gutter={[8, 0]}>

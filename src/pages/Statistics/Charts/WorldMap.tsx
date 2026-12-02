@@ -8,6 +8,7 @@ import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { isFormatNumber } from 'statistics/common/controlUtils';
 import { formatSummaryName } from 'statistics/common/reportDataUtils';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { getMapKey } from 'src/ming-ui/components/amap/MapLoader';
 import { formatrChartValue, getChartColors } from './common';
 
@@ -148,6 +149,11 @@ const getPointData = reportData => {
 
 export default class extends Component<any, any> {
   declare chartEl: HTMLDivElement | null | undefined;
+  private isMountedComponent = false;
+  private renderId = 0;
+  private unsubscribeChartTheme?: () => void;
+  private pointLayer?: import('@antv/l7').PointLayer;
+  private mapStyle?: 'dark' | 'light';
 
   constructor(props) {
     super(props);
@@ -163,7 +169,13 @@ export default class extends Component<any, any> {
     this.g2plotComponent = {};
   }
   override componentDidMount() {
+    this.isMountedComponent = true;
+    this.unsubscribeChartTheme = subscribeChartThemeChange(() => {
+      this.refreshChartTheme();
+      this.forceUpdate();
+    });
     Promise.all([import('@antv/l7'), import('@antv/l7-maps')]).then(([l7, maps]) => {
+      if (!this.isMountedComponent) return;
       const { LayerPopup, PointLayer, Scene } = l7;
       const { GaodeMap } = maps;
       this.LayerPopup = LayerPopup;
@@ -174,7 +186,9 @@ export default class extends Component<any, any> {
     });
   }
   override componentWillUnmount() {
-    this.scene && this.scene.destroy();
+    this.isMountedComponent = false;
+    this.unsubscribeChartTheme?.();
+    this.destroyChart();
   }
 
   override componentDidUpdate(prevProps) {
@@ -194,6 +208,8 @@ export default class extends Component<any, any> {
         )
       ) {
         this.resetChart(this.props);
+      } else if (this.props.isThumbnail !== prevProps.isThumbnail) {
+        this.refreshChartTheme();
       }
 
       if (this.props.isLinkageData !== prevProps.isLinkageData) {
@@ -297,14 +313,30 @@ export default class extends Component<any, any> {
       dropdownVisible: false,
     });
   };
-  // getMapKey 已改异步（原先是同步 XHR，见 MapLoader.ts）。
-  // 两个调用点（componentDidMount 与 componentDidUpdate 那条）都不取返回值，改 async 是安全的。
+  private getChartTheme() {
+    const { customPageConfig = {}, isThumbnail } = this.props;
+    const { pageStyleType, widgetBgColor } = customPageConfig;
+    const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
+    return { isDark, ...resolveChartThemeTokens({ isDark, widgetBgColor }) };
+  }
+
+  private refreshChartTheme() {
+    const { isDark, textPrimary } = this.getChartTheme();
+    const mapStyle = isDark ? 'dark' : 'light';
+    if (this.scene?.loaded && this.mapStyle !== mapStyle) {
+      this.scene.setMapStyle(mapStyle);
+      this.mapStyle = mapStyle;
+    }
+    this.pointLayer?.active({ color: textPrimary, mix: 0.6 });
+  }
+
   async renderWorldMap(props) {
-    const { themeColor, projectId, customPageConfig = {}, reportData, isThumbnail } = props;
-    const { chartColor, chartColorIndex = 1, pageStyleType = 'light' } = customPageConfig;
+    if (!this.chartEl || !this.Scene || !this.GaodeMap) return;
+    const renderId = ++this.renderId;
+    const { themeColor, projectId, customPageConfig = {}, reportData } = props;
+    const { chartColor, chartColorIndex = 1 } = customPageConfig;
     const styleConfig = reportData.style || {};
     const { displaySetup, split, xaxes, yaxisList } = reportData;
-    const isDark = window.themeMode === 'dark' || (pageStyleType === 'dark' && isThumbnail);
     const style =
       chartColor && chartColorIndex >= (styleConfig.chartColorIndex || 0)
         ? { ...styleConfig, ...chartColor }
@@ -318,11 +350,13 @@ export default class extends Component<any, any> {
       xaxes.controlType !== 40;
 
     const { key } = (await getMapKey('amap')) || {};
+    if (!this.isMountedComponent || renderId !== this.renderId || !this.chartEl) return;
 
-    this.scene = new this.Scene({
+    this.mapStyle = this.getChartTheme().isDark ? 'dark' : 'light';
+    const scene = new this.Scene({
       id: this.chartEl,
       map: new this.GaodeMap({
-        style: isDark ? 'dark' : 'light',
+        style: this.mapStyle,
         center: [10, 40],
         zoom: 1,
         maxZoom: 10,
@@ -330,8 +364,10 @@ export default class extends Component<any, any> {
       }),
       logoVisible: false,
     });
+    this.scene = scene;
     const sourceData = getPointData(reportData);
-    this.scene.on('loaded', () => {
+    scene.on('loaded', () => {
+      if (this.scene !== scene) return;
       const pointLayer = new this.PointLayer({})
         .source(sourceData)
         .shape('circle')
@@ -340,10 +376,6 @@ export default class extends Component<any, any> {
         })
         .color('colorIndex', colorIndex => {
           return colors[colorIndex % colors.length] || colors[0];
-        })
-        .active({
-          color: '#000',
-          mix: 0.6,
         })
         .style({
           opacity: 0.3,
@@ -354,8 +386,10 @@ export default class extends Component<any, any> {
         pointLayer.on('click', this.handleClickPoint);
       }
 
-      this.scene.addLayer(pointLayer);
-      this.scene.addPopup(
+      scene.addLayer(pointLayer);
+      this.pointLayer = pointLayer;
+      this.refreshChartTheme();
+      scene.addPopup(
         new this.LayerPopup({
           items: [
             {
@@ -387,8 +421,14 @@ export default class extends Component<any, any> {
     });
     this.setCount(props);
   }
+  private destroyChart() {
+    const scene = this.scene;
+    this.scene = null;
+    this.pointLayer = undefined;
+    scene?.destroy();
+  }
   resetChart(props) {
-    this.scene && this.scene.destroy();
+    this.destroyChart();
     this.renderWorldMap(props);
   }
   setCount(props) {
@@ -421,8 +461,9 @@ export default class extends Component<any, any> {
   override render() {
     const { count, originalCount, dropdownVisible, offset } = this.state;
     const { summary, displaySetup = {} } = this.props.reportData;
+    const { textPrimary, textSecondary, fontFamily } = this.getChartTheme();
     return (
-      <div className="flex flexColumn chartWrapper Relative">
+      <div className="flex flexColumn chartWrapper Relative" style={{ color: textPrimary, fontFamily }}>
         <Dropdown
           open={dropdownVisible}
           onOpenChange={dropdownVisible => {
@@ -451,7 +492,8 @@ export default class extends Component<any, any> {
         <ZoomWrapper className="flexColumn alignItemsCenter justifyContentCenter card">
           <Tooltip title={_l('放大')}>
             <Icon
-              className="pointer Font20 textSecondary"
+              className="pointer Font20"
+              style={{ color: textSecondary }}
               icon="add"
               onClick={() => {
                 this.scene && this.scene.loaded && this.scene.zoomIn();
@@ -460,7 +502,8 @@ export default class extends Component<any, any> {
           </Tooltip>
           <Tooltip title={_l('完整显示')}>
             <Icon
-              className="pointer Font17 textSecondary mTop10 mBottom10"
+              className="pointer Font17 mTop10 mBottom10"
+              style={{ color: textSecondary }}
               icon="gps_fixed"
               onClick={() => {
                 this.scene && this.scene.loaded && this.scene.setZoom(1);
@@ -469,7 +512,8 @@ export default class extends Component<any, any> {
           </Tooltip>
           <Tooltip title={_l('缩小')}>
             <Icon
-              className="pointer Font20 textSecondary"
+              className="pointer Font20"
+              style={{ color: textSecondary }}
               icon="minus"
               onClick={() => {
                 this.scene && this.scene.loaded && this.scene.zoomOut();

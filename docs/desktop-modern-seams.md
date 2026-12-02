@@ -1,6 +1,6 @@
 # 桌面现代化接缝登记与演练
 
-登记基线为上游 `d3866c315`。必登记范围为 `src/desktopModern/`、`tools/` 与 `docs/` 之外。下表还逐项登记 Wave 0 和 Wave 1 改动的专用入口文件，便于合并时复核公共组件与桌面宿主的边界。Chrome 103 兼容改动及相应测试也随同登记。每个路径单独登记，禁止通配。
+登记基线为上游 `d3866c315`。必登记范围为 `src/desktopModern/`、`tools/` 与 `docs/` 之外。下表还逐项登记 Wave 0 至 Wave 2 改动的专用入口文件，便于合并时复核公共组件与桌面宿主的边界。Chrome 103 兼容改动及相应测试也随同登记。每个路径单独登记，禁止通配。
 
 | 文件 | 用途 | 隔离机制 | 上游合并复核 |
 | --- | --- | --- | --- |
@@ -17,10 +17,11 @@
 | `package.json` | 登记工程检查，移除旧日期选择器与触发器包，声明 DOM 测试依赖 | 安装后写入安装戳，浮层适配器显式声明初始化副作用 | 核对脚本、仍有调用方的运行时依赖及生产树摇 |
 | `src/common/mdcss/basic.css` | 分离公共样式加载并降级旧 WebView CSS | 使用独立选择器和公共变量 | 保持移动核心样式顺序，禁止 CSS 传递导入 Less |
 | `src/common/mdcss/cssImportGraph.spec.ts` | 锁定公共 CSS 导入闭包和入口顺序 | 独立源码测试 | 同步构建入口，保留 CSS 闭包禁止 Less 的断言 |
-| `src/common/mdcss/fonts.css` | 声明 Inter Latin 可变字重与字符范围 | 桌面宿主引入，使用本地 WOFF2 和 `font-display: swap` | 核对字重范围、标点覆盖、资源路径与其他语言字体回退 |
+| `src/common/mdcss/fonts.css` | 声明 Inter Latin 可变字重与字符范围 | 桌面、移动和轻量共享样式显式引入，使用本地 WOFF2 和 `font-display: swap` | 核对字重范围、标点覆盖、资源路径与其他语言字体回退 |
 | `src/common/mdcss/fonts/INTER_LICENSE.txt` | 随字体分发 Inter 的 SIL OFL 1.1 许可证 | 保存上游字体包的版权声明和许可证 | 更新字体时同步核对上游许可证 |
 | `src/common/mdcss/fonts/inter-latin-wght-normal.woff2` | 提供本地 Inter Latin 可变字体子集 | 独立静态资源，由字体样式按 Unicode 范围加载 | 核对上游来源、`wOF2` 魔数、字重和子集体积 |
 | `src/common/mdcss/rc-trigger-popup.css` | 提供兼容旧触发器样式导入的定位、隐藏和动画规则 | Webpack 按原路径映射，遮罩引用 `--color-background-overlay` | 保留旧类名和关键帧，核对明暗主题遮罩值 |
+| `src/common/mdcss/surface-modern.less` | 为公开表单和认证页共享 Inter 字体、字形渲染及等宽数字样式 | 由独立入口显式加载，保留日语字体回退 | 核对字体资产路径、入口样式顺序与 Chrome 103 兼容性 |
 | `src/common/mdcss/themes/antd-color.less` | Antd 公共反馈色与阴影的透明阶降级 | 沿用公共 sRGB token | 保留共享控件状态和原透明度 |
 | `src/common/preall.tsx` | 页面启动时配置 React 树外的静态浮层 | 通过公共主题入口配置桌面主题宿主及移动渲染器 | 保留平台主题、静态浮层和 URL 主题同步的初始化顺序 |
 | `src/common/theme/AppThemeScope.spec.ts` | 验证工作台上色、应用优先和平台回退 | 通过公共主题入口验证种子和根节点主色 | 保留部署子路径、应用会话和公共模块边界用例 |
@@ -29,7 +30,9 @@
 | `src/common/theme/antdMobileReact19.ts` | 为移动端命令式浮层注册 React 19 渲染器 | 按容器复用 `createRoot`，微任务清理，Webpack 映射到组件使用的 ESM 单例 | 核对注册幂等、卸载时序及桌面入口移动组件和样式体积 |
 | `src/common/theme/antdThemeResolver.ts` | 应用级 Antd 主题解析槽 | Context 默认返回平台 resolver | 保留经典主题及应用种子回退 |
 | `src/common/theme/appearancePanelSlot.ts` | 用户面板外观插槽与外观偏好打开入口 | Context 默认为 null，宿主可提供打开回调 | 保留原菜单行为与经典回退 |
-| `src/common/theme/index.ts` | 导出公共主题契约并统一配置静态浮层 | 公共初始化入口接入桌面主题宿主及移动渲染器 | 保持公共导出兼容、浮层注册幂等和宿主初始化顺序 |
+| `src/common/theme/chartTheme.spec.ts` | 验证图表主题、换肤重绘和 16 个接入点 | 模拟 DOM 中挂载真实 G2Plot 折线图，配合源码断言 | 保留系统暗色、Tooltip 对比度、订阅清理与系列色断言 |
+| `src/common/theme/chartTheme.ts` | 统一图表的明暗态、画布、字体和 Tooltip 样式 | 读取根节点计算后的主题变量，共享有去抖的主题订阅 | 保留透明默认值、自定义背景优先级、SSR 回退及末次订阅清理 |
+| `src/common/theme/index.ts` | 导出公共主题与图表主题契约并统一配置静态浮层 | 图表运行时独立封装，公共初始化接入桌面宿主及移动渲染器 | 保持公共导出兼容、浮层注册幂等和宿主初始化顺序 |
 | `src/common/theme/palette.spec.ts` | 验证明暗主题透明阶、通道和功能色 | 纯函数用例 | 随 token 增减更新覆盖和前后对比 |
 | `src/common/theme/palette.ts` | 生成 Chrome 103 安全的透明阶与应用种子色 | 统一 TinyColor 衍生及经典变量名 | 保留变量命名、明暗和透明度语义 |
 | `src/common/theme/standaloneRootHost.spec.ts` | 验证 Root 适配注册、失活及快照时序 | 隔离沙箱与真实主题断言 | 保留同一实例锁色和经典回退用例 |
@@ -47,15 +50,19 @@
 | `src/components/recordCard/RecordCard.less` | 应用色透明阶兼容降级，修复卡片外框与封面分隔线 | 沿用原选择器，边框使用 `--color-border-primary` | 核对明暗主题边框和透明阶，保留上游选择器变更 |
 | `src/components/shareAttachment/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/components/worksheetConfigHeader/index.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
-| `src/desktopModern/DesktopModernProvider.tsx` | 在现代桌面入口加载本地 Inter 字体声明 | 由专用 Provider 导入字体 CSS | 核对字体资产只随桌面入口加载及 Provider 初始化顺序 |
+| `src/desktopModern/DesktopModernProvider.tsx` | 在现代桌面入口加载本地 Inter 字体声明 | 由专用 Provider 导入字体 CSS | 核对桌面字体加载与 Provider 初始化顺序 |
 | `src/desktopModern/antdBridge.ts` | 让 Antd 使用桌面正文的 Inter 字体栈 | 由桌面主题配置提供 `fontFamily` | 与 `styles/tokens.less` 同步字体栈及中文回退 |
+| `src/desktopModern/index.less` | 将多视图样式接入桌面现代样式入口 | 从专用样式入口加载 `styles/views.less` | 核对视图样式与工作表及业务样式的覆盖顺序 |
 | `src/desktopModern/lucideIconMap.spec.ts` | 验证高频图标覆盖与 SVG 渲染 | 使用实际映射表和 React 静态渲染 | 保留 200+ 映射、品牌图标回退及按名导入断言 |
 | `src/desktopModern/lucideIconMap.tsx` | 扩展通用图标名到 Lucide 的映射 | 经桌面图标 Context 注入，未映射项使用 iconfont | 核对按名导入、既有图标名及品牌图标回退 |
 | `src/desktopModern/scope.spec.ts` | 验证桌面 Provider 可带字体声明启动 | 手工 CJS loader 精确替换字体 CSS 导入 | 更改字体入口路径时同步 stub 和 Provider 拓扑测试 |
 | `src/desktopModern/skins.spec.ts` | 验证阴影桥接、字体一致性与主题对比度 | 用真实皮肤变量和 Antd 主题执行矩阵测试 | 保留四个阴影键、清理键及 5 × 21 对比度用例 |
 | `src/desktopModern/skins.ts` | 将旧阴影变量映射到桌面皮肤的三个层级 | 通过已登记的皮肤变量注入及清理 | 保留小、中、浮层阴影区分及经典变量回退 |
+| `src/desktopModern/styles/admin.less` | 调整后台管理内容面、分页与应用列表 | 以桌面宿主属性和后台容器限定覆盖 | 核对后台路由下的列表、分页交互及经典样式边界 |
 | `src/desktopModern/styles/primitives.less` | 定义桌面原语焦点、加载、交互动效及浮层外观 | 样式限定于桌面宿主，并尊重减弱动效 | 核对明暗状态、焦点可见性及 Antd 浮层覆盖顺序 |
 | `src/desktopModern/styles/tokens.less` | 定义桌面字体栈、控件动效及图标对齐 | 通过桌面宿主变量及属性按偏好生效 | 核对 Inter 回退链、减弱动效和 Lucide 与 iconfont 对齐 |
+| `src/desktopModern/styles/views.less` | 调整记录卡片、看板、画廊、统计卡及透视表外观 | 在桌面宿主内以业务容器限定表面、边框和选中态 | 核对卡片、拖拽占位、透视表以及与表格和其他视图几何的边界 |
+| `src/desktopModern/styles/workflow.less` | 调整流程编辑、历史和流程弹窗外观 | 桌面宿主内限定容器并复用语义变量 | 核对节点面板、历史列表、弹窗及工作流状态色 |
 | `src/desktopModern/styles/worksheet.less` | 调整桌面工作表及记录表单外观，保留表头加行边界 | 用专用宿主及业务容器选择器限定样式 | 核对表头按钮、记录表单和工作表单元格样式边界 |
 | `src/html-templates/desktop-modern.html` | 专用入口及首屏皮肤和开关 | 仅由专用路径交付，受保护宿主和开关清除标记 | 同步入口构建、首屏偏好校验及经典画布回退 |
 | `src/html-templates/index.html` | 经典首屏暗色画布 | 保留原 webpack 主站入口 | 保留主题预注入，维持独立入口边界 |
@@ -92,8 +99,12 @@
 | `src/ming-ui/functions/dialogSelectIcon/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/ming-ui/functions/quickSelectDept/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/ming-ui/functions/quickSelectRole/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/Admin/app/useAnalytics/components/LineChart/index.tsx` | 后台分析折线及双轴图跟随图表主题 | 按挂载生命周期刷新 G2Plot 的轴、图例和 Tooltip | 保留时间格式、指标单位、自定义 Tooltip 和各指标系列色 |
 | `src/pages/AppHomepage/AppCenter/index.tsx` | 将当前组织工作台配置接入公共主题 | 随配置和组织变化同步，由路由处理离开时的主题切换 | 保留即时选色、组织请求作用域和顶栏遮罩更新 |
 | `src/pages/AppHomepage/Dashboard/DashboardSetting.tsx` | 在自定义工作台提供外观偏好入口 | 宿主提供回调时展示引导，经典版沿用主题色区块 | 保留先关闭工作台抽屉再打开外观偏好的顺序及经典高级主题逻辑 |
+| `src/pages/AuthService/index.tsx` | 认证页启动时加载轻量共享外观 | 由独立入口加载 `surface-modern.less` | 保留 React Root、路由及样式加载顺序 |
+| `src/pages/AuthService/login/style.ts` | 调整登录和认证方式按钮的视觉状态 | 在现有登录容器内使用主题圆角、语义色及键盘焦点样式 | 核对各登录方式的焦点、悬停、按压和尺寸 |
+| `src/pages/AuthService/style.ts` | 调整认证卡片、标题和输入焦点 | 在认证外壳内使用语义边框及阴影，并沿用窄屏分支 | 核对移动卡片边界、不同认证流程的容器宽度及焦点 |
 | `src/pages/FormSet/components/columnRules/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Mobile/App/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Mobile/CustomPage/ChartContent.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
@@ -105,7 +116,7 @@
 | `src/pages/Mobile/RelationRow/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Mobile/components/RecordInfo/RecordAction/AiActionButtons/index.less` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
 | `src/pages/Mobile/components/RecordInfo/RecordInfo.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
-| `src/pages/Mobile/index.less` | 文字透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/Mobile/index.less` | 加载 Inter，桥接 Antd Mobile 明暗色并调整安全区及浮层圆角 | 在移动入口使用公共 sRGB 和语义变量，沿用移动组件容器 | 核对字体回退、安全区下限、浮层状态及旧 ActionSheet 类名的调用方 |
 | `src/pages/PageHeader/AppPkgHeader/AppDetail/index.less` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
 | `src/pages/PageHeader/AppPkgHeader/LeftAppGroup/index.tsx` | 一级分组按内容高度展开与收起 | 共用导航分组的测量与过渡 | 保留展开状态、持久化和拖拽行为 |
 | `src/pages/PageHeader/AppPkgHeader/index.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
@@ -115,7 +126,23 @@
 | `src/pages/PageHeader/components/IndexSide/Animated.tsx` | 统一侧栏动画并协调面板位移 | 由通用侧栏组件处理动画状态 | 保留侧栏状态、减弱动效及退出后的清理 |
 | `src/pages/PageHeader/components/IndexSide/index.tsx` | 接收侧栏动画位移并应用到面板 | 通过可选通用组件属性传递 | 保留默认侧栏行为及所有调用方契约 |
 | `src/pages/PageHeader/components/PortalUserSet/PortalUserInfoDrawer.tsx` | Portal 主题模式安全读写 | 共享存储助手，不引入外观入口 | 保留 Portal 默认主题和应用顺序 |
-| `src/pages/PublicWorksheet/index.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/PublicWorksheet/index.less` | 保留透明阶兼容降级，调整公开表单卡片、标签和页脚 | 使用语义色、圆角和阴影，按屏幕宽度调整容器 | 核对 Chrome 103、明暗文本对比度、桌面限宽及移动全宽 |
+| `src/pages/PublicWorksheet/index.tsx` | 公开表单启动时加载轻量共享外观 | 由独立入口加载 `surface-modern.less` | 保留挂载流程及表单样式加载顺序 |
+| `src/pages/Statistics/Charts/BarChart.tsx` | 柱形和条形统计图跟随共享图表主题 | 用主题配置刷新 G2Plot 实例的画布、轴、图例和 Tooltip | 保留横竖轴格式、堆叠总数及业务系列色 |
+| `src/pages/Statistics/Charts/BidirectionalBarChart.tsx` | 双向条形图跟随共享图表主题 | 挂载时订阅变化并刷新两侧轴、网格及 Tooltip | 保留左右轴刻度、联动和业务颜色 |
+| `src/pages/Statistics/Charts/CountryLayer.tsx` | 按主题刷新填色地图标签、描边和摘要文本 | 仅向已加载的 L7Plot 实例更新外观，限制异步回调的实例范围 | 保留分级业务色、气泡层、钻取路径及缩放 |
+| `src/pages/Statistics/Charts/DualAxes.tsx` | 双轴图统一根图层和子视图主题 | 从顶层 G2Plot 配置应用主题并随宿主刷新 | 保留各轴单位、柱线几何及各自业务色 |
+| `src/pages/Statistics/Charts/FunnelChart.tsx` | 漏斗图随主题换肤并保持 Tooltip 可读 | G2Plot 实例订阅主题并刷新布局相关样式 | 保留漏斗形状、转化文案和条件色 |
+| `src/pages/Statistics/Charts/GaugeChart.tsx` | 仪表盘指针、刻度和统计文字跟随主题 | 在仪表盘配置中传入已计算的画布和指针颜色 | 保留自定义指针几何、区间色、阈值与数值格式 |
+| `src/pages/Statistics/Charts/LineChart.tsx` | 折线、面积及对比图统一主题 | 常规和对比配置分别使用共享 Tooltip 样式 | 保留时序合并、辅助线、联动及对比系列色 |
+| `src/pages/Statistics/Charts/NumberChart.tsx` | 指标数字和辅助文本跟随图表主题 | 重新渲染时按实际数字卡背景取文字颜色，沿用业务色优先级 | 保留旧存储色值、条件规则、对比样式及自定义背景 |
+| `src/pages/Statistics/Charts/PieChart.tsx` | 饼图和环图统一画布、图例、总计与 Tooltip | 已挂载 G2Plot 实例随主题变化刷新 | 保留图例交互、统计格式、Tooltip 显隐和系列色 |
+| `src/pages/Statistics/Charts/ProgressChart.tsx` | 直条、环形和液位进度图共享主题与统计文字色 | 图表实例和普通文本都随主题更新，液位保留业务主色 | 核对百分比、目标值、进度色及图表类型切换 |
+| `src/pages/Statistics/Charts/RadarChart.tsx` | 雷达图统一极坐标轴、网格、图例与 Tooltip | 挂载时订阅主题并更新 G2Plot 配置 | 保留辅助线、缩略图刻度及业务系列色 |
+| `src/pages/Statistics/Charts/ScatterChart.tsx` | 散点图统一坐标轴、网格和 Tooltip | 更新既有实例的主题配置 | 保留分组、点大小、象限配置和业务系列色 |
+| `src/pages/Statistics/Charts/TopChart.tsx` | 排行榜标题、数值和进度轨道跟随主题 | 主题订阅刷新排名容器的语义表面与文字 | 保留排序、条形进度色、奖牌及联动 |
+| `src/pages/Statistics/Charts/WordCloudChart.tsx` | 词云字体、画布和 Tooltip 跟随主题 | 更新实例主题和词云字体配置 | 保留词条大小、分组、布局与业务色 |
+| `src/pages/Statistics/Charts/WorldMap.tsx` | 世界地图底图、点高亮和摘要文字跟随主题 | 对已加载的 L7 场景切换底图样式，忽略失效的异步初始化 | 保留缩放、点位系列色、悬浮内容和点击联动 |
 | `src/pages/chat/containers/UserDrawer/ThemeMode.tsx` | 用户抽屉主题模式安全读写 | 使用公共主题存储访问器 | 保持原明／暗／系统切换语义 |
 | `src/pages/chat/containers/UserDrawer/index.tsx` | 用户抽屉接收可选外观面板入口 | 仅消费公共可空 Context | 保留未注册时经典菜单及关闭时序 |
 | `src/pages/chat/lib/addressBook/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
@@ -142,6 +169,7 @@
 | `src/pages/worksheet/common/WorkSheetLeft/useGroupHeight.ts` | 管理两级导航分组的高度过渡 | 使用真实 DOM 高度并清理计时器 | 保留首次挂载、展开后自然高度和中断行为 |
 | `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ImportConfig/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/worksheet/common/recordInfo/RecordForm/FormHeader.tsx` | 记录表单表头的下拉和脱敏图标接入通用 Icon | 通过宿主图标 Context 选择 Lucide 或 iconfont | 保留图标尺寸、脱敏点击行为和上游表头交互 |
+| `src/pages/worksheet/common/recordInfo/RecordForm/Header.tsx` | 将详情表头的侧栏、关闭和待办图标接入通用 Icon | 使用现有 Icon 渲染器及按钮容器 | 保留侧栏切换、关闭、待办提示和经典 iconfont 回退 |
 | `src/pages/worksheet/common/recordInfo/RecordInfo.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/worksheet/common/recordInfo/index.tsx` | 独立记录详情 Root 捕获主题 | 仅活动宿主启用包装，经典直接渲染 | 保留关闭回调、卸载顺序和原 prop 转发 |
 | `src/pages/worksheet/components/CellControls/CellControls.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |

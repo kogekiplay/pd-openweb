@@ -7,6 +7,7 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { isFormatNumber } from 'statistics/common/controlUtils';
 import { formatSummaryName } from 'statistics/common/reportDataUtils';
 import { formatterTooltipTitle } from 'statistics/common/timeUtils';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { formatNumberFromInput } from 'src/utils/control';
 import { formatrChartAxisValue, formatrChartValue, getChartColors, getLegendType, getStyleColor } from './common';
 import loadG2Plot from './loadG2Plot';
@@ -110,7 +111,11 @@ export default class extends Component<any, any> {
     this.g2plotComponent = null;
     this.isUnmounted = false;
   }
+  private unsubscribeChartTheme?: () => void;
+
   override componentDidMount() {
+    this.isUnmounted = false;
+    this.unsubscribeChartTheme = subscribeChartThemeChange(this.refreshChart);
     Promise.all([loadG2Plot(), import('@antv/util')]).then(data => {
       if (this.isUnmounted) {
         return;
@@ -122,6 +127,7 @@ export default class extends Component<any, any> {
     });
   }
   override componentWillUnmount() {
+    this.unsubscribeChartTheme?.();
     this.isUnmounted = true;
     this.destroyScatterChart();
   }
@@ -130,6 +136,7 @@ export default class extends Component<any, any> {
     const { displaySetup: oldDisplaySetup, style: oldStyle } = prevProps.reportData;
     const shouldRecreate = this.props.isLinkageData !== prevProps.isLinkageData;
     const shouldUpdate =
+      this.props.isThumbnail !== prevProps.isThumbnail ||
       displaySetup.showLegend !== oldDisplaySetup.showLegend ||
       displaySetup.legendType !== oldDisplaySetup.legendType ||
       displaySetup.showNumber !== oldDisplaySetup.showNumber ||
@@ -159,11 +166,13 @@ export default class extends Component<any, any> {
       return;
     }
 
-    if (shouldUpdate && this.ScatterChart) {
-      const config = this.getComponentConfig(this.props);
-      this.ScatterChart.update(config);
-    }
+    if (shouldUpdate) this.refreshChart();
   }
+  private refreshChart = () => {
+    if (!this.ScatterChart) return;
+    const config = this.getComponentConfig(this.props);
+    this.ScatterChart.update(config);
+  };
   destroyScatterChart = () => {
     if (this.ScatterChart) {
       this.ScatterChart.destroy();
@@ -298,7 +307,8 @@ export default class extends Component<any, any> {
   getComponentConfig(props) {
     const { themeColor, projectId, customPageConfig = {}, reportData, linkageMatch, isThumbnail, layoutType } = props;
     const { chartColor, chartColorIndex = 1, pageStyleType = 'light', widgetBgColor } = customPageConfig;
-    const isDark = window.themeMode === 'dark' || (pageStyleType === 'dark' && isThumbnail);
+    const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
+    const chartTheme = resolveChartThemeTokens({ isDark, widgetBgColor });
     const { map, displaySetup, xaxes, yaxisList, split, valueMap = {} } = reportData;
     const { xdisplay, ydisplay, colorRules, showChartType } = displaySetup;
     const styleConfig = reportData.style || {};
@@ -340,9 +350,7 @@ export default class extends Component<any, any> {
       colorField: split.controlId,
       size: [5, 20],
       rawFields: ['originalId', xField],
-      theme: {
-        background: isDark || widgetBgColor === 'transparent' ? widgetBgColor : '#ffffffcc',
-      },
+      theme: chartTheme.plotTheme,
       color: data => {
         const controlId = data[split.controlId];
         let color = colors[0];
@@ -373,7 +381,7 @@ export default class extends Component<any, any> {
               position,
               itemName: {
                 style: {
-                  fill: isDark ? '#ffffffb0' : undefined,
+                  fill: chartTheme.textSecondary,
                 },
               },
             }
@@ -435,7 +443,7 @@ export default class extends Component<any, any> {
               return item ? item.name || _l('空') : originalId;
             },
             style: {
-              fill: isDark ? '#ffffffb0' : undefined,
+              fill: chartTheme.textSecondary,
             },
           }
         : null,
@@ -445,18 +453,7 @@ export default class extends Component<any, any> {
         showTitle: true,
         title: formatterTooltipTitle(xaxes, 'originalId') || 'originalId',
         fields: [xField, yField, sizeField, split.controlId],
-        domStyles: isDark
-          ? {
-              'g2-tooltip': {
-                color: '#ffffffcc',
-                backgroundColor: widgetBgColor,
-                boxShadow: `${widgetBgColor} 0px 0px 10px`,
-              },
-              'g2-tooltip-list-item': {
-                color: '#ffffffcc',
-              },
-            }
-          : undefined,
+        domStyles: chartTheme.tooltipDomStyles,
       },
       yAxis: {
         nice: true,
@@ -469,7 +466,7 @@ export default class extends Component<any, any> {
                 return value ? formatrChartAxisValue(Number(formatNumberFromInput(value)), false, yaxisList) : null;
               },
               style: {
-                fill: isDark ? '#ffffffb0' : undefined,
+                fill: chartTheme.textSecondary,
               },
             }
           : null,
@@ -491,20 +488,20 @@ export default class extends Component<any, any> {
                 return value ? formatrChartAxisValue(Number(formatNumberFromInput(value)), false, yaxisList) : null;
               },
               style: {
-                fill: isDark ? '#ffffffb0' : undefined,
+                fill: chartTheme.textSecondary,
               },
             }
           : null,
         grid: {
           line: {
             style: {
-              stroke: isDark ? '#ffffff6b' : '#eee',
+              stroke: chartTheme.gridLineColor,
             },
           },
         },
         line: {
           style: {
-            stroke: isDark ? '#ffffff6b' : 'var(--color-text-tertiary)',
+            stroke: chartTheme.gridLineColor,
           },
         },
       },

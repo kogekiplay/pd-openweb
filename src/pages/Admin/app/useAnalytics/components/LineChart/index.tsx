@@ -1,6 +1,7 @@
 import React from 'react';
 import _ from 'lodash';
 import moment from 'moment';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { formatFileSize } from 'src/utils/common';
 import { formatter } from '../../util';
 
@@ -55,6 +56,7 @@ const getDualAxesData = (data = []) => {
 export default class LineChart extends React.Component<any, any> {
   declare isMountedComponent: boolean;
   declare lineChartEle: HTMLDivElement | null | undefined;
+  private unsubscribeChartTheme?: () => void;
 
   constructor(props) {
     super(props);
@@ -65,6 +67,9 @@ export default class LineChart extends React.Component<any, any> {
   }
   override componentDidMount() {
     this.isMountedComponent = true;
+    this.unsubscribeChartTheme = subscribeChartThemeChange(() => {
+      if (this.chart) this.renderChart();
+    });
     loadG2Plot().then(data => {
       if (!this.isMountedComponent) return;
 
@@ -78,6 +83,8 @@ export default class LineChart extends React.Component<any, any> {
       (!_.isEqual(prevProps.data, this.props.data) ||
         !_.isEqual(prevProps.chartInfo, this.props.chartInfo) ||
         prevProps.currentDimension !== this.props.currentDimension ||
+        prevProps.isThumbnail !== this.props.isThumbnail ||
+        prevProps.pageStyleType !== this.props.pageStyleType ||
         prevProps.selectedDate !== this.props.selectedDate)
     ) {
       this.renderChart();
@@ -85,6 +92,7 @@ export default class LineChart extends React.Component<any, any> {
   }
   override componentWillUnmount() {
     this.isMountedComponent = false;
+    this.unsubscribeChartTheme?.();
     this.destroyChart();
   }
   destroyChart = () => {
@@ -118,7 +126,9 @@ export default class LineChart extends React.Component<any, any> {
     return totalTxtWidth ? totalTxtWidth + 12 : defaultOffset;
   };
   renderChart = () => {
-    const { chartInfo = {}, currentDimension, selectedDate, data = [] } = this.props;
+    const { chartInfo = {}, currentDimension, selectedDate, data = [], pageStyleType, isThumbnail } = this.props;
+    const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
+    const chartTheme = resolveChartThemeTokens({ isDark });
     const { type, total, total1, total2, subTypeTotal = [], hideLegendValue } = chartInfo;
     const { Line, DualAxes } = this.g2plotComponent || {};
     if (!this.lineChartEle || !Line || !DualAxes) return;
@@ -208,7 +218,7 @@ export default class LineChart extends React.Component<any, any> {
               },
               style: {
                 fontSize: 13,
-                fill: window.themeMode === 'dark' ? '#fafafa' : '#151515',
+                fill: chartTheme.legendTextColor,
               },
             },
             itemSpacing: 50,
@@ -239,7 +249,7 @@ export default class LineChart extends React.Component<any, any> {
                 ? `${currentDate}-${nextDate}${isWeek ? '(' + _l('第%0周', moment(title).week()) + ')' : ''}`
                 : currentDate;
 
-              return `<div class="g2TooltipWrap bgCard">
+              return `<div class="g2TooltipWrap">
               <div class="g2-tooltip-title">${customTitle}</div>
               <ul class="g2-tooltip-list">
               ${(function () {
@@ -283,7 +293,7 @@ export default class LineChart extends React.Component<any, any> {
               },
               style: {
                 fontSize: 13,
-                fill: window.themeMode === 'dark' ? '#fafafa' : '#151515',
+                fill: chartTheme.legendTextColor,
                 opacity: hideLegendValue ? 0 : 1,
               },
             },
@@ -375,7 +385,7 @@ export default class LineChart extends React.Component<any, any> {
               },
               style: {
                 fontSize: 13,
-                fill: window.themeMode === 'dark' ? '#fafafa' : '#151515',
+                fill: chartTheme.legendTextColor,
               },
             },
             maxWidth: Math.min(
@@ -393,7 +403,7 @@ export default class LineChart extends React.Component<any, any> {
               const currentTotal = _.reduce(items, (sum, item) => (sum = sum + Number(item.value)), 0);
               let unit = currentTotal > 0 ? _.get(items, '[0].data.unit') : total.slice(total.length - 2);
 
-              return `<div class="g2TooltipWrap bgCard">
+              return `<div class="g2TooltipWrap">
                 <div class="g2-tooltip-title">${title}</div>
                 <div class="bold mTop12">${_l('总计：')}${
                   currentTotal > 0 ? formatter(currentTotal.toFixed(2)) + ' ' + unit : 0 + ' ' + unit
@@ -425,6 +435,9 @@ export default class LineChart extends React.Component<any, any> {
         this.destroyChart();
         return;
     }
+
+    chartConfig.theme = chartTheme.plotTheme;
+    chartConfig.tooltip.domStyles = chartTheme.tooltipDomStyles;
 
     if (_.includes(['1w', '1M'], currentDimension)) {
       const isWeek = currentDimension === '1w';

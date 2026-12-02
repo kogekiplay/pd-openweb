@@ -6,6 +6,7 @@ import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { isFormatNumber } from 'statistics/common/controlUtils';
 import { formatSummaryName, getIsAlienationColor } from 'statistics/common/reportDataUtils';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { browserIsMobile } from 'src/utils/common';
 import {
   formatNumberValue,
@@ -60,7 +61,11 @@ export default class extends Component<any, any> {
     this.PieComponent = null;
     this.isUnmounted = false;
   }
+  private unsubscribeChartTheme?: () => void;
+
   override componentDidMount() {
+    this.isUnmounted = false;
+    this.unsubscribeChartTheme = subscribeChartThemeChange(this.refreshChart);
     loadG2Plot().then(data => {
       if (this.isUnmounted) {
         return;
@@ -71,6 +76,7 @@ export default class extends Component<any, any> {
     });
   }
   override componentWillUnmount() {
+    this.unsubscribeChartTheme?.();
     this.isUnmounted = true;
     this.destroyPieChart();
   }
@@ -81,6 +87,7 @@ export default class extends Component<any, any> {
       displaySetup.showChartType !== oldDisplaySetup.showChartType ||
       this.props.isLinkageData !== prevProps.isLinkageData;
     const shouldUpdate =
+      this.props.isThumbnail !== prevProps.isThumbnail ||
       displaySetup.showTotal !== oldDisplaySetup.showTotal ||
       displaySetup.showLegend !== oldDisplaySetup.showLegend ||
       displaySetup.legendType !== oldDisplaySetup.legendType ||
@@ -105,11 +112,13 @@ export default class extends Component<any, any> {
       return;
     }
 
-    if (shouldUpdate && this.PieChart) {
-      const pieConfig = this.getPieConfig(this.props);
-      this.PieChart.update(pieConfig);
-    }
+    if (shouldUpdate) this.refreshChart();
   }
+  private refreshChart = () => {
+    if (!this.PieChart) return;
+    const pieConfig = this.getPieConfig(this.props);
+    this.PieChart.update(pieConfig);
+  };
   destroyPieChart = () => {
     if (this.PieChart) {
       this.PieChart.destroy();
@@ -257,7 +266,8 @@ export default class extends Component<any, any> {
   getPieConfig(props) {
     const { themeColor, projectId, customPageConfig = {}, reportData, linkageMatch, isThumbnail, layoutType } = props;
     const { chartColor, chartColorIndex = 1, pageStyleType = 'light', widgetBgColor } = customPageConfig;
-    const isDark = window.themeMode === 'dark' || (pageStyleType === 'dark' && isThumbnail);
+    const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
+    const chartTheme = resolveChartThemeTokens({ isDark, widgetBgColor });
     const { map, displaySetup, yaxisList, summary, xaxes, reportId } = reportData;
     const { percent } = displaySetup;
     const styleConfig = reportData.style || {};
@@ -304,9 +314,7 @@ export default class extends Component<any, any> {
           formatter: findName,
         },
       },
-      theme: {
-        background: isDark || widgetBgColor === 'transparent' ? widgetBgColor : '#ffffffcc',
-      },
+      theme: chartTheme.plotTheme,
       color: data => {
         const index = _.findIndex(baseConfig.data, { originalId: data.originalId });
         let color = colors[index % colors.length];
@@ -338,7 +346,7 @@ export default class extends Component<any, any> {
               radio: { style: { r: 6 } },
               itemName: {
                 style: {
-                  fill: isDark ? '#ffffffb0' : undefined,
+                  fill: chartTheme.legendTextColor,
                 },
               },
             }
@@ -363,18 +371,7 @@ export default class extends Component<any, any> {
                     : '--',
                 };
               },
-              domStyles: isDark
-                ? {
-                    'g2-tooltip': {
-                      color: '#ffffffcc',
-                      backgroundColor: widgetBgColor,
-                      boxShadow: `${widgetBgColor} 0px 0px 10px`,
-                    },
-                    'g2-tooltip-list-item': {
-                      color: '#ffffffcc',
-                    },
-                  }
-                : undefined,
+              domStyles: chartTheme.tooltipDomStyles,
             },
       statistic:
         displaySetup.showTotal || !data.length
@@ -385,7 +382,8 @@ export default class extends Component<any, any> {
                   fontSize: 14,
                   fontWeight: 300,
                   transform: `translate(-50%, -100%) scale(${titleScale})`,
-                  color: isDark ? '#ffffffb0' : undefined,
+                  color: chartTheme.textSecondary,
+                  fontFamily: chartTheme.fontFamily,
                 },
                 formatter: datum => (datum ? datum.name || datum.originalId : formatSummaryName(summary)),
               },
@@ -395,7 +393,8 @@ export default class extends Component<any, any> {
                   fontWeight: 500,
                   transform: `translate(-50%, 0px) scale(${contentScale})`,
                   width: `${_.min([clientWidth, clientHeight]) / 3}px`,
-                  color: isDark ? '#ffffffb0' : undefined,
+                  color: chartTheme.textPrimary,
+                  fontFamily: chartTheme.fontFamily,
                 },
                 formatter: datum => {
                   const value = datum ? datum.originalValue : summary.sum;
@@ -423,7 +422,7 @@ export default class extends Component<any, any> {
                 return `${dimensionText} ${numberText} ${percentText}`;
               },
               style: {
-                fill: isDark ? '#ffffffb0' : undefined,
+                fill: chartTheme.textSecondary,
               },
             }
           : false,

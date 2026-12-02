@@ -6,6 +6,7 @@ import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { isFormatNumber } from 'statistics/common/controlUtils';
 import { formatSummaryName } from 'statistics/common/reportDataUtils';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { toFixed } from 'src/utils/control';
 import { formatrChartValue, formatYaxisList, getChartColors, getLegendType, getStyleColor } from './common';
 import loadG2Plot from './loadG2Plot';
@@ -180,7 +181,11 @@ export default class extends Component<any, any> {
     this.FunnelComponent = null;
     this.isUnmounted = false;
   }
+  private unsubscribeChartTheme?: () => void;
+
   override componentDidMount() {
+    this.isUnmounted = false;
+    this.unsubscribeChartTheme = subscribeChartThemeChange(this.refreshChart);
     loadG2Plot().then(data => {
       if (this.isUnmounted) {
         return;
@@ -191,6 +196,7 @@ export default class extends Component<any, any> {
     });
   }
   override componentWillUnmount() {
+    this.unsubscribeChartTheme?.();
     this.isUnmounted = true;
     this.destroyFunnelChart();
   }
@@ -202,6 +208,7 @@ export default class extends Component<any, any> {
       displaySetup.isAccumulate !== oldDisplaySetup.isAccumulate ||
       this.props.isLinkageData !== prevProps.isLinkageData;
     const shouldUpdate =
+      this.props.isThumbnail !== prevProps.isThumbnail ||
       displaySetup.showLegend !== oldDisplaySetup.showLegend ||
       displaySetup.legendType !== oldDisplaySetup.legendType ||
       displaySetup.showNumber !== oldDisplaySetup.showNumber ||
@@ -229,11 +236,13 @@ export default class extends Component<any, any> {
     }
 
     // 显示设置
-    if (shouldUpdate && this.FunnelChart) {
-      const config = this.getComponentConfig(this.props);
-      this.FunnelChart.update(config);
-    }
+    if (shouldUpdate) this.refreshChart();
   }
+  private refreshChart = () => {
+    if (!this.FunnelChart) return;
+    const config = this.getComponentConfig(this.props);
+    this.FunnelChart.update(config);
+  };
   destroyFunnelChart = () => {
     if (this.FunnelChart) {
       this.FunnelChart.destroy();
@@ -357,7 +366,8 @@ export default class extends Component<any, any> {
     const { themeColor, projectId, customPageConfig = {}, reportData, linkageMatch, isThumbnail, layoutType } = props;
     const { chartColor, chartColorIndex = 1, pageStyleType = 'light', widgetBgColor } = customPageConfig;
     const { map, contrastMap, displaySetup, yaxisList, xaxes } = reportData;
-    const isDark = window.themeMode === 'dark' || (pageStyleType === 'dark' && isThumbnail);
+    const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
+    const chartTheme = resolveChartThemeTokens({ isDark, widgetBgColor });
     const styleConfig = reportData.style || {};
     const style =
       chartColor && chartColorIndex >= (styleConfig.chartColorIndex || 0)
@@ -412,24 +422,11 @@ export default class extends Component<any, any> {
               : '--',
           };
         },
-        domStyles: isDark
-          ? {
-              'g2-tooltip': {
-                color: '#ffffffcc',
-                backgroundColor: widgetBgColor,
-                boxShadow: `${widgetBgColor} 0px 0px 10px`,
-              },
-              'g2-tooltip-list-item': {
-                color: '#ffffffcc',
-              },
-            }
-          : undefined,
+        domStyles: chartTheme.tooltipDomStyles,
       },
       isTransposed: displaySetup.showChartType === 2,
       shape: style.funnelShape,
-      theme: {
-        background: isDark || widgetBgColor === 'transparent' ? widgetBgColor : '#ffffffcc',
-      },
+      theme: chartTheme.plotTheme,
       color: ({ name }: { name?: string; [key: string]: any }) => {
         const index = _.findIndex(data, { name });
         const { id, value } = _.find(data, { name }) || {};
@@ -457,7 +454,7 @@ export default class extends Component<any, any> {
             radio: { style: { r: 6 } },
             itemName: {
               style: {
-                fill: isDark ? '#ffffffb0' : undefined,
+                fill: chartTheme.textSecondary,
               },
             },
           }
@@ -489,7 +486,7 @@ export default class extends Component<any, any> {
               return conversionText + `${toFixed(percentage, 2)}%`;
             },
             style: {
-              fill: isDark ? '#ffffffb0' : undefined,
+              fill: chartTheme.textSecondary,
             },
           }
         : false,

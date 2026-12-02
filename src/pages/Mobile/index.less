@@ -1,20 +1,41 @@
+@import '../../common/mdcss/fonts.css';
 @import './mobileModal.less';
 
 #app,
 html,
 body {
   height: 100%;
-  padding-bottom: calc(~'constant(safe-area-inset-bottom) - var(--space-5)');
-  padding-bottom: calc(~'env(safe-area-inset-bottom) - var(--space-5)');
+  padding-bottom: max(0px, calc(~'constant(safe-area-inset-bottom) - var(--space-5)'));
+  padding-bottom: max(0px, calc(~'env(safe-area-inset-bottom) - var(--space-5)'));
   background: var(--color-background-secondary) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 :root:root {
   --adm-color-primary: var(--color-primary);
+  --adm-color-background: var(--color-background-secondary);
+  --adm-color-box: var(--color-background-card);
+  --adm-color-text: var(--color-text-primary);
+  --adm-color-text-secondary: var(--color-text-secondary);
+  --adm-color-weak: var(--color-text-tertiary);
+  --adm-color-border: var(--color-border-secondary);
+  --adm-color-fill-content: var(--color-background-secondary);
+  --adm-font-family:
+    'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+
   .adm-button {
     height: 36px;
     --border-radius: 18px;
   }
+}
+
+body:not(#ja),
+body:not(#ja) input,
+body:not(#ja) textarea,
+body:not(#ja) select,
+body:not(#ja) button {
+  font-family: var(--adm-font-family) !important;
 }
 
 input {
@@ -33,7 +54,7 @@ input::placeholder {
     .closeIcon {
       width: 24px;
       height: 24px;
-      border-radius: 12px;
+      border-radius: var(--radius-circle);
       background-color: var(--color-border-secondary);
       display: flex;
       align-items: center;
@@ -84,31 +105,9 @@ input::placeholder {
 }
 
 .actionSheetModal {
-  border-top-left-radius: 10px;
-  border-top-right-radius: 10px;
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
   overflow: hidden;
-}
-
-.mobileActionSheetList {
-  .actionHandleList {
-    max-height: 500px;
-    overflow: auto;
-  }
-  .am-list-item {
-    padding-left: 0;
-  }
-  .am-list-content {
-    text-align: center !important;
-  }
-  .delete .am-list-content {
-    color: var(--color-error-text) !important;
-  }
-  .am-whitespace {
-    background-color: var(--color-border-secondary);
-  }
-  .disabled .am-list-content {
-    color: var(--color-text-title-50) !important;
-  }
 }
 
 .mobilePopup {
@@ -126,10 +125,6 @@ input::placeholder {
 
 .adm-toast-mask {
   .adm-toast-main {
-    // padding: 9px 12px;
-    // border-radius: 19px;
-    // background-color: var(--color-background-inverse);
-    // box-shadow: var(--shadow-lg);
     .adm-auto-center-content {
       word-break: break-word;
     }

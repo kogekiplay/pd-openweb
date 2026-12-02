@@ -5,6 +5,7 @@ import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { isFormatNumber } from 'statistics/common/controlUtils';
 import { formatSummaryName } from 'statistics/common/reportDataUtils';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { formatChartData } from './BarChart';
 import { formatrChartValue, formatYaxisList, getChartColors } from './common';
 import loadG2Plot from './loadG2Plot';
@@ -27,7 +28,11 @@ export default class extends Component<any, any> {
     this.g2plotComponent = null;
     this.isUnmounted = false;
   }
+  private unsubscribeChartTheme?: () => void;
+
   override componentDidMount() {
+    this.isUnmounted = false;
+    this.unsubscribeChartTheme = subscribeChartThemeChange(this.refreshChart);
     loadG2Plot().then(data => {
       if (this.isUnmounted) {
         return;
@@ -38,6 +43,7 @@ export default class extends Component<any, any> {
     });
   }
   override componentWillUnmount() {
+    this.unsubscribeChartTheme?.();
     this.isUnmounted = true;
     this.destroyWordCloudChart();
   }
@@ -46,6 +52,7 @@ export default class extends Component<any, any> {
     const { displaySetup: oldDisplaySetup } = prevProps.reportData;
     const shouldRecreate = this.props.isLinkageData !== prevProps.isLinkageData;
     const shouldUpdate =
+      this.props.isThumbnail !== prevProps.isThumbnail ||
       displaySetup.showChartType !== oldDisplaySetup.showChartType ||
       displaySetup.ydisplay.minValue !== oldDisplaySetup.ydisplay.minValue ||
       displaySetup.ydisplay.maxValue !== oldDisplaySetup.ydisplay.maxValue ||
@@ -65,11 +72,13 @@ export default class extends Component<any, any> {
       return;
     }
 
-    if (shouldUpdate && this.WordCloudChart) {
-      const WordCloudChartConfig = this.getComponentConfig(this.props);
-      this.WordCloudChart.update(WordCloudChartConfig);
-    }
+    if (shouldUpdate) this.refreshChart();
   }
+  private refreshChart = () => {
+    if (!this.WordCloudChart) return;
+    const WordCloudChartConfig = this.getComponentConfig(this.props);
+    this.WordCloudChart.update(WordCloudChartConfig);
+  };
   destroyWordCloudChart = () => {
     if (this.WordCloudChart) {
       this.WordCloudChart.destroy();
@@ -189,7 +198,8 @@ export default class extends Component<any, any> {
   getComponentConfig(props) {
     const { themeColor, projectId, customPageConfig = {}, reportData, isThumbnail } = props;
     const { chartColor, chartColorIndex = 1, pageStyleType = 'light', widgetBgColor } = customPageConfig;
-    const isDark = window.themeMode === 'dark' || (pageStyleType === 'dark' && isThumbnail);
+    const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
+    const chartTheme = resolveChartThemeTokens({ isDark, widgetBgColor });
     const { map, displaySetup, yaxisList } = reportData;
     const styleConfig = reportData.style || {};
     const style =
@@ -207,24 +217,12 @@ export default class extends Component<any, any> {
       colorField: 'name',
       spiral: displaySetup.showChartType === 1 ? 'rectangular' : 'archimedean',
       wordStyle: {
+        fontFamily: chartTheme.fontFamily,
         fontSize: [ydisplay.minValue || 20, ydisplay.maxValue || 60],
       },
-      theme: {
-        background: isDark || widgetBgColor === 'transparent' ? widgetBgColor : '#ffffffcc',
-      },
+      theme: chartTheme.plotTheme,
       tooltip: {
-        domStyles: isDark
-          ? {
-              'g2-tooltip': {
-                color: '#ffffffcc',
-                backgroundColor: widgetBgColor,
-                boxShadow: `${widgetBgColor} 0px 0px 10px`,
-              },
-              'g2-tooltip-list-item': {
-                color: '#ffffffcc',
-              },
-            }
-          : undefined,
+        domStyles: chartTheme.tooltipDomStyles,
       },
       color: ({ datum }) => {
         if (datum) {
