@@ -1,64 +1,138 @@
 .datepicker-modal {
+  position: fixed !important;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-background-overlay);
   z-index: 1000 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transform: none !important;
   overflow: hidden;
-  position: fixed !important;
+
   .datepicker {
-    background-color: var(--color-background-card) !important;
-    border-radius: 12px 12px 0 0;
-    z-index: 1000;
-    .datepicker-header {
-      padding: 0 48px;
-      height: 44px;
-      line-height: 44px;
-      color: var(--color-text-title);
+    position: absolute;
+    left: 0;
+    bottom: 0;
+  }
+}
+
+.datepicker {
+  position: relative;
+  width: 100%;
+  z-index: 1000;
+  font-size: var(--font-lg);
+  text-align: center;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  background-color: var(--color-background-card) !important;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+
+  .datepicker-header {
+    padding: 0 48px;
+    height: 44px;
+    line-height: 44px;
+    color: var(--color-text-title);
+    font-size: 15px;
+    font-weight: 600;
+    box-sizing: border-box;
+  }
+
+  .datepicker-caption {
+    display: flex;
+    gap: 5px;
+    padding: 6px var(--space-2) var(--space-1);
+    box-sizing: border-box;
+
+    .datepicker-caption-item {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 40px;
+      margin: 0 !important;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 500;
+      line-height: 36px;
+      color: var(--color-text-primary);
     }
-    .datepicker-caption {
-      gap: 5px;
-      padding: 6px var(--space-2) var(--space-1);
-      box-sizing: border-box;
 
-      .datepicker-caption-item {
-        flex: 1 1 0;
-        min-width: 0;
-        margin: 0 !important;
-        font-size: 15px;
-        font-weight: 500;
-        line-height: 36px;
-        color: var(--color-text-primary);
-      }
-      .datepicker-caption-item:nth-child(1),
-      .datepicker-caption-item:nth-child(3) {
-        flex: 1.42 1 0;
-      }
+    .datepicker-caption-item:nth-child(1),
+    .datepicker-caption-item:nth-child(3) {
+      flex: 1.42 1 0;
     }
-    .datepicker-content {
-      gap: 5px;
-      padding-left: var(--space-2);
-      padding-right: var(--space-2);
-      box-sizing: border-box;
+  }
 
-      .datepicker-col-1 {
-        flex: 1 1 0;
-        min-width: 0;
-        margin: 0 !important;
-      }
-      .datepicker-col-1:nth-child(1),
-      .datepicker-col-1:nth-child(3) {
-        flex: 1.42 1 0;
+  .datepicker-content {
+    display: flex;
+    gap: 5px;
+    padding: var(--space-2);
+    box-sizing: border-box;
+
+    .datepicker-col-1 {
+      flex: 1 1 0;
+      min-width: 0;
+      margin: 0 !important;
+    }
+
+    .datepicker-col-1:nth-child(1),
+    .datepicker-col-1:nth-child(3) {
+      flex: 1.42 1 0;
+    }
+
+    .datepicker-viewport {
+      height: 200px;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+
+      &::after {
+        content: '';
+        position: absolute;
+        z-index: 2;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        pointer-events: none;
+        background: linear-gradient(
+          var(--color-background-card),
+          transparent 45%,
+          transparent 55%,
+          var(--color-background-card)
+        );
       }
 
-      .datepicker-viewport {
-        .datepicker-wheel {
-          border: none !important;
-          .datepicker-scroll > li {
+      .datepicker-wheel {
+        position: absolute;
+        height: 40px;
+        top: 50%;
+        margin-top: -20px;
+        width: 100%;
+        border: none !important;
+
+        .datepicker-scroll {
+          list-style-type: none;
+          margin: 0;
+          padding: 0;
+
+          & > li {
+            height: 40px;
+            line-height: 40px;
             font-size: 15px;
+            cursor: pointer;
             overflow: hidden;
             white-space: nowrap;
             text-overflow: ellipsis;
             color: var(--color-text-primary);
+
+            &.disabled {
+              color: var(--color-text-disabled);
+            }
+
             &:nth-child(6):not(.disabled) {
               font-size: var(--font-2xl);
               font-weight: bold;
@@ -66,30 +140,76 @@
             }
           }
         }
-        &::after {
-          background: linear-gradient(
-            var(--color-background-card),
-            rgba(245, 245, 245, 0) 52%,
-            rgb(255 255 255 / 0%) 48%,
-            var(--color-background-card)
-          );
+      }
+    }
+  }
+
+  .datepicker-navbar {
+    padding: 0 18px !important;
+    overflow: hidden;
+    box-sizing: border-box;
+    border-bottom: initial !important;
+
+    .datepicker-navbar-btn {
+      float: right;
+      padding: initial;
+      height: 44px;
+      line-height: 44px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+
+      &:nth-child(1) {
+        color: var(--color-primary-text);
+      }
+
+      &:nth-child(2) {
+        color: var(--color-text-tertiary);
+      }
+    }
+  }
+
+  &.ios {
+    .datepicker-navbar {
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      left: 0;
+      width: 100%;
+      pointer-events: none;
+
+      .datepicker-navbar-btn {
+        pointer-events: auto;
+
+        &:nth-child(2) {
+          float: left;
         }
       }
     }
+
+    .datepicker-content {
+      padding-top: 48px;
+    }
+
+    .datepicker-header + .datepicker-content,
+    .datepicker-caption + .datepicker-content {
+      padding-top: var(--space-2);
+    }
+  }
+
+  &.android,
+  &.android-dark {
     .datepicker-navbar {
-      padding: 0 18px !important;
-      border-bottom: initial !important;
+      display: flex;
+      border-top: 1px solid var(--color-border-primary);
+
       .datepicker-navbar-btn {
-        padding: initial;
-        height: 44px;
-        line-height: 44px;
-        font-size: 15px;
-        font-weight: 600;
-        &:nth-child(1) {
-          color: var(--color-primary-text);
-        }
+        float: none;
+        flex: 1;
+
         &:nth-child(2) {
-          color: var(--color-text-tertiary);
+          border-left: 1px solid var(--color-border-primary);
         }
       }
     }
@@ -97,6 +217,7 @@
 
   .customHeaderBox {
     position: relative;
+
     .headerText {
       display: inline-block;
       max-width: 120px;
@@ -104,15 +225,19 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+
     .btnClear {
       position: absolute;
       right: 36px;
       z-index: 999;
       color: var(--color-error-text);
       font-weight: 600;
+      cursor: pointer;
     }
+
     .btnDisable {
       opacity: 0.5;
+      cursor: default;
     }
   }
 }

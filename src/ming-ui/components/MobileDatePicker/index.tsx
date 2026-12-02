@@ -1,23 +1,40 @@
 import { useEffect, useMemo, useState } from 'react';
-import DatePicker from 'react-mobile-datepicker';
+import type { ReactNode } from 'react';
 import moment from 'moment';
-import PropTypes from 'prop-types';
+import WheelDatePicker, { clampDate, resolveSafeBounds, toValidDate } from './WheelDatePicker';
+import type { DateConfigInput, DateInput } from './WheelDatePicker';
 import './index.less';
 
-const getDate = (date, minuteStep) => {
-  if (date) {
-    date = new Date(moment(date));
-  } else if (minuteStep) {
-    date = new Date(moment().set({ m: 0, s: 0 }));
-  } else {
-    date = new Date();
-  }
+export type MobileDatePickerPrecision = 'year' | 'month' | 'date' | 'hour' | 'minite' | 'second';
 
-  return date;
-};
+export interface MobileDatePickerProps {
+  isOpen?: boolean | undefined;
+  isPopup?: boolean | undefined;
+  theme?: string | undefined;
+  customHeader?: ReactNode | undefined;
+  showHeader?: boolean | undefined;
+  showFooter?: boolean | undefined;
+  showCaption?: boolean | undefined;
+  value?: DateInput | undefined;
+  min?: DateInput | undefined;
+  max?: DateInput | undefined;
+  precision?: MobileDatePickerPrecision | string | undefined;
+  dateConfig?: DateConfigInput | undefined;
+  minuteStep?: number | undefined;
+  headerFormat?: string | undefined;
+  confirmText?: ReactNode | undefined;
+  cancelText?: ReactNode | undefined;
+  showType?: string | undefined;
+  disabled?: boolean | undefined;
+  onSelect?: ((date: Date) => void) | undefined;
+  onCancel?: (() => void) | undefined;
+  onClose?: (() => void) | undefined;
+  onChange?: ((date: Date) => void) | undefined;
+}
 
-const getWeekdayText = day => [_l('日'), _l('一'), _l('二'), _l('三'), _l('四'), _l('五'), _l('六')][day];
-const PRECISION_UNIT = {
+const DEFAULT_DATE_STRING_RE = /^[A-Za-z]{3} [A-Za-z]{3} \d{1,2} \d{4} \d{2}:\d{2}:\d{2} GMT[+-]\d{4} \(.+\)$/;
+
+const PRECISION_UNIT: Record<string, moment.unitOfTime.StartOf> = {
   year: 'year',
   month: 'month',
   date: 'day',
@@ -26,103 +43,156 @@ const PRECISION_UNIT = {
   second: 'second',
 };
 
-const getPrecisionRangeDate = (date, precision, type: string) => {
-  if (!date) return date;
+const getWeekdayText = (day: number): string =>
+  [_l('日'), _l('一'), _l('二'), _l('三'), _l('四'), _l('五'), _l('六')][day] || '';
 
-  const momentDate = moment(date);
+const getDate = (date: DateInput, minuteStep?: number): Date => {
+  const parsed = toValidDate(date);
+  if (parsed) {
+    return parsed;
+  }
+  if (minuteStep) {
+    return moment().set({ m: 0, s: 0, ms: 0 }).toDate();
+  }
+  return new Date();
+};
 
-  if (!momentDate.isValid()) return date;
+const getPrecisionRangeDate = (timestamp: number | undefined, precision: string, type: 'min' | 'max'): Date | undefined => {
+  if (timestamp === undefined || !Number.isFinite(timestamp)) return undefined;
+
+  const momentDate = moment(timestamp);
+  if (!momentDate.isValid()) return undefined;
 
   const unit = PRECISION_UNIT[precision] || 'second';
-
   return momentDate[type === 'max' ? 'endOf' : 'startOf'](unit).toDate();
 };
 
-const getDateInRange = (date, min, max) => {
-  if (min && moment(date).isBefore(min)) return min;
-  if (max && moment(date).isAfter(max)) return max;
-
-  return date;
+const getDateInRange = (date: Date, min?: Date, max?: Date): Date => {
+  if (!min && !max) return date;
+  const bounds = resolveSafeBounds(min, max);
+  return clampDate(date, bounds.min, bounds.max);
 };
 
-export default function MobileDatePicker(props) {
+export function snapMinuteByStep(nextDate: Date, prevDate: Date, minuteStep?: number): Date {
+  if (!minuteStep || !Number.isFinite(minuteStep) || minuteStep <= 1) {
+    return nextDate;
+  }
+
+  const nextMoment = moment(nextDate);
+  const prevMoment = moment(prevDate);
+  const currentMinute = nextMoment.minute();
+  const remainder = currentMinute % minuteStep;
+
+  if (!remainder) {
+    return nextDate;
+  }
+
+  if (nextMoment.isBefore(prevMoment)) {
+    return nextMoment.clone().set({ m: currentMinute - remainder }).toDate();
+  }
+  if (prevMoment.isBefore(nextMoment)) {
+    return nextMoment.clone().set({ m: currentMinute - remainder + minuteStep }).toDate();
+  }
+  return nextDate;
+}
+
+export default function MobileDatePicker(props: MobileDatePickerProps) {
   const {
-    isOpen,
+    isOpen = false,
+    isPopup = true,
+    theme = 'ios',
     customHeader,
+    showHeader = true,
+    showFooter = true,
+    showCaption = true,
     value,
     onSelect,
     onCancel,
     onClose,
+    onChange,
     precision = 'second',
+    dateConfig: customDateConfig,
     confirmText,
     cancelText,
+    headerFormat = 'YYYY/MM/DD',
     minuteStep,
     min,
     max,
-    ...rest
   } = props;
 
-  const clearDisable =
-    !value || /^[A-Za-z]{3} [A-Za-z]{3} \d{1,2} \d{4} \d{2}:\d{2}:\d{2} GMT[+-]\d{4} \(.+\)$/.test(value);
+  const clearDisable = !value || DEFAULT_DATE_STRING_RE.test(String(value));
+
   // Parent form rerenders may recreate equal Date bounds; stable timestamps preserve the user's wheel selection.
-  const minTimestamp = min ? moment(min).valueOf() : undefined;
-  const maxTimestamp = max ? moment(max).valueOf() : undefined;
+  const minValid = toValidDate(min);
+  const maxValid = toValidDate(max);
+  const minTimestamp = minValid ? minValid.getTime() : undefined;
+  const maxTimestamp = maxValid ? maxValid.getTime() : undefined;
+
   const pickerMin = useMemo(() => getPrecisionRangeDate(minTimestamp, precision, 'min'), [minTimestamp, precision]);
   const pickerMax = useMemo(() => getPrecisionRangeDate(maxTimestamp, precision, 'max'), [maxTimestamp, precision]);
-  const [dateTime, setDateTime] = useState(getDateInRange(getDate(value, minuteStep), pickerMin, pickerMax));
+  const [dateTime, setDateTime] = useState<Date>(() => getDateInRange(getDate(value, minuteStep), pickerMin, pickerMax));
 
   useEffect(() => {
     setDateTime(getDateInRange(getDate(value, minuteStep), pickerMin, pickerMax));
   }, [value, minuteStep, pickerMin, pickerMax]);
 
-  const year = {
-    format: 'YYYY',
-    caption: _l('年'),
-    step: 1,
-  };
-  const month = {
-    format: 'MM',
-    caption: _l('月'),
-    step: 1,
-  };
-  const date = {
-    format: currentDate => `${moment(currentDate).format('DD')} ${getWeekdayText(currentDate.getDay())}`,
-    caption: _l('日/周'),
-    step: 1,
-  };
-  const hour = {
-    format: 'hh',
-    caption: _l('时'),
-    step: 1,
-  };
-  const minute = {
-    format: 'mm',
-    caption: _l('分'),
-    step: minuteStep || 1,
-  };
-  const second = {
-    format: 'ss',
-    caption: _l('秒'),
-    step: 1,
-  };
-  const dateConfig = {
-    year: { year },
-    month: { year, month },
-    date: { year, month, date },
-    hour: { year, month, date, hour },
-    minite: { year, month, date, hour, minute },
-    second: { year, month, date, hour, minute, second },
-  };
+  const effectiveDateConfig = useMemo<DateConfigInput>(() => {
+    if (customDateConfig) {
+      return customDateConfig;
+    }
+
+    const year = {
+      format: 'YYYY',
+      caption: _l('年'),
+      step: 1,
+    };
+    const month = {
+      format: 'MM',
+      caption: _l('月'),
+      step: 1,
+    };
+    const date = {
+      format: (currentDate: Date) => `${moment(currentDate).format('DD')} ${getWeekdayText(currentDate.getDay())}`,
+      caption: _l('日/周'),
+      step: 1,
+    };
+    const hour = {
+      format: 'hh',
+      caption: _l('时'),
+      step: 1,
+    };
+    const minute = {
+      format: 'mm',
+      caption: _l('分'),
+      step: minuteStep && Number.isFinite(minuteStep) && minuteStep > 0 ? minuteStep : 1,
+    };
+    const second = {
+      format: 'ss',
+      caption: _l('秒'),
+      step: 1,
+    };
+
+    const presetMap: Record<MobileDatePickerPrecision, DateConfigInput> = {
+      year: { year },
+      month: { year, month },
+      date: { year, month, date },
+      hour: { year, month, date, hour },
+      minite: { year, month, date, hour, minute },
+      second: { year, month, date, hour, minute, second },
+    };
+
+    return presetMap[precision as MobileDatePickerPrecision] || presetMap.second;
+  }, [customDateConfig, minuteStep, precision]);
 
   const handleClear = () => {
     if (clearDisable) return;
-    onCancel();
+    onCancel?.();
   };
 
-  const renderHeader = customHeader => {
+  const renderHeader = (headerContent: ReactNode) => {
     return (
       <div className="customHeaderBox">
-        <span className="headerText">{customHeader}</span>
+        <span className="headerText">{headerContent}</span>
         <span className={`btnClear ${clearDisable ? 'btnDisable' : ''}`} onClick={handleClear}>
           {_l('清除')}
         </span>
@@ -130,13 +200,24 @@ export default function MobileDatePicker(props) {
     );
   };
 
+  const handleDateChange = (nextDate: Date) => {
+    const snapped = snapMinuteByStep(nextDate, dateTime, minuteStep);
+    const bounded = getDateInRange(snapped, pickerMin, pickerMax);
+    setDateTime(bounded);
+    onChange?.(bounded);
+  };
+
   return (
-    <DatePicker
+    <WheelDatePicker
       customHeader={renderHeader(customHeader)}
       isOpen={isOpen}
-      dateConfig={dateConfig[precision]}
-      showCaption={true}
-      theme={'ios'}
+      isPopup={isPopup}
+      showHeader={showHeader}
+      showFooter={showFooter}
+      showCaption={showCaption}
+      dateConfig={effectiveDateConfig}
+      theme={theme}
+      headerFormat={headerFormat}
       value={dateTime}
       min={pickerMin}
       max={pickerMax}
@@ -144,82 +225,7 @@ export default function MobileDatePicker(props) {
       onCancel={onClose}
       confirmText={confirmText || _l('确认')}
       cancelText={cancelText || _l('取消')}
-      onChange={date => {
-        if (minuteStep === 1) {
-          setDateTime(date);
-          return;
-        }
-
-        const currentMinute = moment(date).minute();
-
-        if (moment(date).isBefore(moment(dateTime)) && currentMinute % minuteStep) {
-          setDateTime(
-            new Date(
-              moment(date).set({
-                m: currentMinute - (currentMinute % minuteStep),
-              }),
-            ),
-          );
-        } else if (moment(dateTime).isBefore(moment(date)) && currentMinute % minuteStep) {
-          setDateTime(
-            new Date(
-              moment(date).set({
-                m: currentMinute - (currentMinute % minuteStep) + minuteStep,
-              }),
-            ),
-          );
-        } else {
-          setDateTime(date);
-        }
-      }}
-      {...rest}
+      onChange={handleDateChange}
     />
   );
 }
-
-MobileDatePicker.propTypes = {
-  /**
-   * 是否显示日期组件
-   */
-  isOpen: PropTypes.bool,
-  /**
-   * 头部显示信息
-   */
-  customHeader: PropTypes.oneOfType([PropTypes.string, PropTypes.element]),
-  /**
-   * 值为date类型
-   */
-  value: PropTypes.any,
-  /**
-   * 确认选中日期回调，参数date为选中时间
-   */
-  onSelect: PropTypes.func,
-  /**
-   * 取消回调
-   */
-  onCancel: PropTypes.func,
-  /**
-   * 日期显示精准度
-   * time:精确时间YYYY-MM-DD HH:mm:ss
-   * date:精确时间YYYY-MM-DD
-   */
-  showType: PropTypes.string,
-  /**
-   *  日期显示精确度
-   *  year: YYYY
-   *  month: YYYY-MM
-   *  date: YYYY-MM-DD
-   *  hour:  YYYY-MM-DD HH
-   *  minite: YYYY-MM-DD HH:mm
-   *  second: YYYY-MM-DD HH:mm:ss
-   */
-  precision: PropTypes.string,
-  /**
-   * 确认文本
-   */
-  confirmText: PropTypes.element,
-  /**
-   * 取消文本
-   */
-  cancelText: PropTypes.element,
-};
