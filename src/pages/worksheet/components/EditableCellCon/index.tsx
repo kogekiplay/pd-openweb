@@ -76,7 +76,10 @@ function EditableCellCon(props) {
       >
         {children}
         {!isediting && (
+          // iconRef 仅唯一绑定在外层 .editIcon 容器上，避免原先编辑/清空双 <i> 共用同一 ref 导致引用被隐藏的 .clearbtn 覆盖；
+          // ClickAway 通过 node.contains(target) 判定点击边界，挂在容器上同时覆盖编辑图标、清空图标与按钮内边距。
           <span
+            ref={iconRef}
             className={cx('editIcon textTertiary hoverColorPrimary', { canClear: !!onClear })}
             onClick={e => {
               e.stopPropagation();
@@ -87,9 +90,8 @@ function EditableCellCon(props) {
               }
             }}
           >
-            <i ref={iconRef} className={`editbtn icon icon-${iconName} Font16 Hand ${iconClassName}`} />
+            <i className={`editbtn icon icon-${iconName} Font16 Hand ${iconClassName}`} />
             <i
-              ref={iconRef}
               className={`clearbtn icon icon-cancel Font16 Hand ${iconClassName}`}
               onClick={e => {
                 e.stopPropagation();

@@ -1,6 +1,6 @@
 # 桌面现代化接缝登记与演练
 
-登记基线为上游 `d3866c315`。下表覆盖到当前工作树的全部变更路径，范围为 `src/desktopModern/`、`tools/` 与 `docs/` 之外。表里也登记了 Chrome 103 兼容改动和相应测试，因为它们会与同批上游补丁相遇。每个路径单独登记，禁止通配。
+登记基线为上游 `d3866c315`。下表覆盖到当前工作树的全部变更路径，必登记范围为 `src/desktopModern/`、`tools/` 与 `docs/` 之外。Wave 0 也登记了专用入口的工作表样式，以记录与公共加行控件的边界。表里也登记了 Chrome 103 兼容改动和相应测试，因为它们会与同批上游补丁相遇。每个路径单独登记，禁止通配。
 
 | 文件 | 用途 | 隔离机制 | 上游合并复核 |
 | --- | --- | --- | --- |
@@ -8,18 +8,25 @@
 | `CI/generate.ts` | 交付独立入口及 Chrome 103 安全的核心 CSS | 按模板与 manifest 分流 | 保留经典／移动资源入口、共有资源顺序及内联 JSON 转义 |
 | `CI/serve.spec.ts` | 验证开发服务器与 Nginx 宿主分流一致 | 调用真实请求处理器 | 同步 UA、查询参数和重定向链用例 |
 | `CI/serve.ts` | 显式现代入口分流和受保护宿主回退 | 独立路由匹配，其他请求走原 rewrite | 与两份 Nginx 配置同步 UA、路由和查询参数语义 |
-| `CI/webpack.config.ts` | 注册入口并将公共 Less 送入兼容编译 | 入口分区与核心样式单独打包 | 保留 normalize、全局 Less、basic.css 顺序和移动分包 |
+| `CI/utils.spec.ts` | 验证各构建模式只从 HTML 模板发现入口 | 以实际模板目录对照入口映射 | 保留真实入口及 README 排除断言 |
+| `CI/utils.ts` | 入口映射仅扫描 `.html` 模板 | 在读取模板前过滤扩展名 | 保留入口类型筛选和散列命名 |
+| `CI/webpack.config.ts` | 注册入口、兼容编译公共 Less、对齐 Chrome 103 压缩目标并接入移动端浮层 | 入口分区、核心样式单独打包、精确映射浮层 CSS 和渲染器 | 保留核心 CSS 顺序与移动分包，核对 Chrome 103 目标、浮层渲染器单例和 `globals` 初始化顺序 |
+| `bun.lock` | 锁定移除旧包后的依赖图及 DOM 测试依赖 | 由 Bun 同步依赖声明与锁文件 | 随 `package.json` 更新并运行安装一致性检查 |
 | `docker/nginx.conf` | 阻止移动或嵌入宿主进入专用入口 | 仅改写显式入口，移动和经典各自落点 | 与 CI/serve.ts 对齐 UA、Portal 及参数判断 |
 | `docker/rewrite.setting` | 将专用路径指向独立 HTML | 精确匹配专用 URL | 保留经典、移动及 Portal rewrite 顺序 |
-| `package.json` | 登记兼容、几何、对比度和回退演练入口 | npm scripts 仅调用对应工具 | 保留上游脚本及依赖配置 |
+| `package.json` | 登记工程检查，移除旧日期选择器与触发器包，声明 DOM 测试依赖 | 安装后写入安装戳，浮层适配器显式声明初始化副作用 | 核对脚本、仍有调用方的运行时依赖及生产树摇 |
 | `src/common/mdcss/basic.css` | 分离公共样式加载并降级旧 WebView CSS | 使用独立选择器和公共变量 | 保持移动核心样式顺序，禁止 CSS 传递导入 Less |
 | `src/common/mdcss/cssImportGraph.spec.ts` | 锁定公共 CSS 导入闭包和入口顺序 | 独立源码测试 | 同步构建入口，保留 CSS 闭包禁止 Less 的断言 |
+| `src/common/mdcss/rc-trigger-popup.css` | 提供兼容旧触发器样式导入的定位、隐藏和动画规则 | Webpack 按原路径映射，遮罩引用 `--color-background-overlay` | 保留旧类名和关键帧，核对明暗主题遮罩值 |
 | `src/common/mdcss/themes/antd-color.less` | Antd 公共反馈色与阴影的透明阶降级 | 沿用公共 sRGB token | 保留共享控件状态和原透明度 |
+| `src/common/preall.tsx` | 页面启动时配置 React 树外的静态浮层 | 通过公共主题入口配置桌面主题宿主及移动渲染器 | 保留平台主题、静态浮层和 URL 主题同步的初始化顺序 |
 | `src/common/theme/AppThemeScope.spec.ts` | 验证工作台上色、应用优先和平台回退 | 通过公共主题入口验证种子和根节点主色 | 保留部署子路径、应用会话和公共模块边界用例 |
 | `src/common/theme/AppThemeScope.tsx` | 按路由选择应用色、工作台组织色或平台色 | 公共主题引擎负责规范化组织色与切换路由 | 保留应用 URL 优先级、应用会话回退与工作台路由范围 |
+| `src/common/theme/antdMobileReact19.spec.ts` | 验证 React 19 下真实 Toast、Dialog、ActionSheet 的渲染与清理 | Node DOM 测试使用包的 CJS 公共接口 | 保留 20 轮开关、root 复用和过期清理断言 |
+| `src/common/theme/antdMobileReact19.ts` | 为移动端命令式浮层注册 React 19 渲染器 | 按容器复用 `createRoot`，微任务清理，Webpack 映射到组件使用的 ESM 单例 | 核对注册幂等、卸载时序及桌面入口移动组件和样式体积 |
 | `src/common/theme/antdThemeResolver.ts` | 应用级 Antd 主题解析槽 | Context 默认返回平台 resolver | 保留经典主题及应用种子回退 |
 | `src/common/theme/appearancePanelSlot.ts` | 用户面板外观插槽与外观偏好打开入口 | Context 默认为 null，宿主可提供打开回调 | 保留原菜单行为与经典回退 |
-| `src/common/theme/index.ts` | 导出公共主题、工作台组织色、独立 Root 与表格尺寸契约 | 仅导出公共模块 | 保持导出与可选扩展向后兼容 |
+| `src/common/theme/index.ts` | 导出公共主题契约并统一配置静态浮层 | 公共初始化入口接入桌面主题宿主及移动渲染器 | 保持公共导出兼容、浮层注册幂等和宿主初始化顺序 |
 | `src/common/theme/palette.spec.ts` | 验证明暗主题透明阶、通道和功能色 | 纯函数用例 | 随 token 增减更新覆盖和前后对比 |
 | `src/common/theme/palette.ts` | 生成 Chrome 103 安全的透明阶与应用种子色 | 统一 TinyColor 衍生及经典变量名 | 保留变量命名、明暗和透明度语义 |
 | `src/common/theme/standaloneRootHost.spec.ts` | 验证 Root 适配注册、失活及快照时序 | 隔离沙箱与真实主题断言 | 保留同一实例锁色和经典回退用例 |
@@ -34,9 +41,10 @@
 | `src/components/Mingo/ChatBot/components/MessageList.tsx` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
 | `src/components/UploadFiles/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/components/kc/folderSelectDialog/folderSelectStyle.css` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
-| `src/components/recordCard/RecordCard.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/components/recordCard/RecordCard.less` | 应用色透明阶兼容降级，修复卡片外框与封面分隔线 | 沿用原选择器，边框使用 `--color-border-primary` | 核对明暗主题边框和透明阶，保留上游选择器变更 |
 | `src/components/shareAttachment/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/components/worksheetConfigHeader/index.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/desktopModern/styles/worksheet.less` | 将桌面加行按钮样式限定在工作表表头 | 专用宿主选择器内使用 `.sheetHeader .addRow` | 核对表头按钮和其他加行控件的样式边界 |
 | `src/html-templates/desktop-modern.html` | 专用入口及首屏皮肤和开关 | 仅由专用路径交付，受保护宿主和开关清除标记 | 同步入口构建、首屏偏好校验及经典画布回退 |
 | `src/html-templates/index.html` | 经典首屏暗色画布 | 保留原 webpack 主站入口 | 保留主题预注入，维持独立入口边界 |
 | `src/ming-ui/components/Button.spec.ts` | 验证通用按钮键盘事件契约 | 独立渲染与事件测试 | 保留默认透传及显式监听语义 |
@@ -95,6 +103,8 @@
 | `src/pages/kc/common/AttachmentsPreview/codeViewer/codeViewer.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/kc/common/AttachmentsPreview/previewHeader/CommonHeader/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/task/containers/taskDetail/taskBasic/taskBasic.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/ChatBot/MarkdownWithCSS.spec.ts` | 验证明暗主题下 Markdown 链接与高亮颜色 | 对照公共主题变量并计算五组主题的对比度 | 保留 4.5:1 断言及 Chrome 103 语法检查 |
+| `src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/ChatBot/MarkdownWithCSS.ts` | 让聊天 Markdown 随宿主主题切换 | 链接、高亮、焦点和边框用公共语义色 | 复核明暗主题中的链接、提示块、表格及焦点可见性 |
 | `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/style.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/workflow/WorkflowSettings/Detail/components/Member/index.less` | 功能色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/workflow/WorkflowSettings/Detail/components/Tag/index.less` | 功能色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
@@ -117,6 +127,8 @@
 | `src/pages/worksheet/components/CellControls/comps/RelateRecordTags.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/worksheet/components/ChildTable/MobileTable.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/worksheet/components/DialogImportExcelCreate/SetImportExcelCreateWorksheetOrApp/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/components/EditableCellCon/index.spec.ts` | 验证单元格编辑图标边界与 React 19 ref 回调 | 执行实际组件并隔离弹层与点击边界依赖 | 保留唯一 ref、编辑和清空事件及合并 ref 断言 |
+| `src/pages/worksheet/components/EditableCellCon/index.tsx` | 修复编辑和清空图标共用 ref 导致的点击边界错位 | ref 只绑定外层 `.editIcon` 容器 | 保留编辑、清空、点击外部与 React 19 ref 清理行为 |
 | `src/pages/worksheet/components/RelateRecordCards/RelateRecordCards.tsx` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
 | `src/pages/worksheet/components/RelateRecordDropdown/style.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/worksheet/components/ViewItems/ViewItems.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |

@@ -119,7 +119,6 @@
     "prismjs": "1.30.0",
     "prop-types": "15.8.1",
     "query-string": "9.5.1",
-    "rc-trigger": "^5.3.4",
     "react": "19.3.0",
     "react-avatar-edit": "^1.2.0",
     "react-colorful": "5.8.1",
@@ -131,7 +130,6 @@
     "react-intersection-observer": "^11.0.1",
     "react-lottie": "1.2.10",
     "react-markdown-editor-lite": "1.4.2",
-    "react-mobile-datepicker": "^4.0.2",
     "react-redux": "^9.3.0",
     "react-router": "8.4.0",
     "react-runner": "^1.0.5",
@@ -197,6 +195,7 @@
     "fs-extra": "11.4.0",
     "gettext-parser": "9.1.1",
     "globals": "^17.12.0",
+    "happy-dom": "21.0.4",
     "html-minifier-terser": "7.2.0",
     "http-proxy-middleware": "^4.2.0",
     "jiti": "^2.7.0",
@@ -244,6 +243,7 @@
   "sideEffects": [
     "*.less",
     "*.css",
+    "src/common/theme/antdMobileReact19.ts",
     "src/components/autoTextarea/autoTextarea.*",
     "src/pages/integration/svgIcon.*"
   ],

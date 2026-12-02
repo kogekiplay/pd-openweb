@@ -148,7 +148,8 @@ const getModuleRules = () => {
 // Entry points configuration
 const ENTRIES = {
   cookies: ['src/common/cookies'],
-  globals: ['src/common/global'],
+  // This entry exposes the mobile Toast via window.alert before page bootstrap.
+  globals: ['src/common/theme/antdMobileReact19', 'src/common/global'],
   // plupload 已移除：上传改成自己实现的七牛 v1 分片（见 src/utils/uploader/qiniuV1.ts），
   // 这里只剩 jQuery 的全局注入。
   vendors: ['src/library/jquery/global'],
@@ -509,6 +510,9 @@ module.exports = function (alonePath = '') {
         // Babel 7 vendor output still requests helpers/esm/*, removed from runtime 8 exports.
         // Keep package resolution (and its import/default conditions) on the public helpers/* export.
         '@babel/runtime/helpers/esm/*': '@babel/runtime/helpers/*',
+        // Node uses the CJS utility. In Webpack the components and the adapter must share the ESM utility.
+        'antd-mobile/cjs/utils/unstable-render.js$': 'antd-mobile/es/utils/unstable-render.js',
+        'rc-trigger/assets/index.css$': path.join(PATHS.src, 'common/mdcss/rc-trigger-popup.css'),
         worksheet: 'src/pages/worksheet',
         mobile: 'src/pages/Mobile',
         statistics: 'src/pages/Statistics',
@@ -532,7 +536,7 @@ module.exports = function (alonePath = '') {
     optimization: {
       minimizer: [
         new EsbuildPlugin({
-          target: 'chrome58',
+          target: 'chrome103',
           minify: true,
           legalComments: 'none',
         }),

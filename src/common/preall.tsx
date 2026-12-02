@@ -31,13 +31,12 @@ interface GlobalMetaRequest {
   skipLanguageReload?: boolean | undefined;
 }
 
-// 装平台调色板。放在模块级是因为【72 个入口全都 import 这个文件】，
-// 这里是唯一一处「必经、且早于任何渲染」的位置。
+// 在共用页面启动阶段装平台调色板，早于页面渲染。
 //
 // 装完之后 theme-default.less / theme-dark.less 里那些主色字面值就只剩
 // 「JS 还没执行时那一帧的兜底」这一个作用了 —— inline style 恒压过它们。
 installPlatformTheme();
-// antd 静态方法（全局 alert 用的 message 等）渲染在 React 树外，也让它们走同一个主题入口
+// 配置 React 树外的静态浮层，包括 antd 的主题宿主和 antd-mobile 的 React 19 渲染器。
 installStaticHolderTheme();
 // 首屏按 URL 认领应用色。覆盖的是那批「属于应用、却不在 Application 路由树里」
 // 的顶层页面（字段编辑、表单设计、打印…），它们刷新时没有 appPkg 可用。

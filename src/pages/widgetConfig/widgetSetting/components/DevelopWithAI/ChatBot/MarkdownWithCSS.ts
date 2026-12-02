@@ -7,9 +7,7 @@ const borderBeamAnimation = keyframes`
 `;
 
 export const MarkdownWithCSS = styled.div`
-  /* light */
    {
-    color-scheme: light;
     -ms-text-size-adjust: 100%;
     -webkit-text-size-adjust: 100%;
     margin: 0;
@@ -59,7 +57,7 @@ export const MarkdownWithCSS = styled.div`
 
   a {
     background-color: transparent;
-    color: #0969da;
+    color: var(--color-link);
     text-decoration: none;
   }
 
@@ -87,7 +85,7 @@ export const MarkdownWithCSS = styled.div`
   }
 
   mark {
-    background-color: #fff8c5;
+    background-color: var(--color-warning-bg);
     color: var(--color-text-primary);
   }
 
@@ -133,7 +131,7 @@ export const MarkdownWithCSS = styled.div`
 
   hr {
     border: none;
-    border-bottom: 1px solid #d1d9e0;
+    border-bottom: 1px solid var(--color-border-primary);
     margin: var(--space-8) 0;
   }
 
@@ -185,8 +183,12 @@ export const MarkdownWithCSS = styled.div`
     text-decoration: underline;
   }
 
+  a[href]:hover {
+    color: var(--color-link-hover);
+  }
+
   ::placeholder {
-    color: #59636e;
+    color: var(--color-text-tertiary);
     opacity: 1;
   }
 
@@ -223,7 +225,7 @@ export const MarkdownWithCSS = styled.div`
   [role='button']:focus,
   input[type='radio']:focus,
   input[type='checkbox']:focus {
-    outline: 2px solid #0969da;
+    outline: 2px solid var(--color-primary-focus);
     outline-offset: -2px;
     box-shadow: none;
   }
@@ -239,7 +241,7 @@ export const MarkdownWithCSS = styled.div`
   [role='button']:focus-visible,
   input[type='radio']:focus-visible,
   input[type='checkbox']:focus-visible {
-    outline: 2px solid #0969da;
+    outline: 2px solid var(--color-primary-focus);
     outline-offset: -2px;
     box-shadow: none;
   }
@@ -304,7 +306,7 @@ export const MarkdownWithCSS = styled.div`
   h6 {
     font-weight: 600;
     font-size: 0.6em;
-    color: #59636e;
+    color: var(--color-text-secondary);
   }
 
   p {
@@ -315,8 +317,8 @@ export const MarkdownWithCSS = styled.div`
   blockquote {
     margin: 0;
     padding: 0 1em;
-    color: #59636e;
-    border-left: 0.25em solid #d1d9e0;
+    color: var(--color-text-secondary);
+    border-left: 0.25em solid var(--color-border-primary);
   }
 
   ul,
@@ -415,7 +417,7 @@ export const MarkdownWithCSS = styled.div`
   }
 
   .absent {
-    color: #d1242f;
+    color: var(--color-error-text);
   }
 
   .anchor {
@@ -588,7 +590,7 @@ export const MarkdownWithCSS = styled.div`
   table th,
   table td {
     padding: 6px 13px;
-    border: 1px solid #d1d9e0;
+    border: 1px solid var(--color-border-primary);
     min-width: 100px;
   }
 
@@ -635,7 +637,7 @@ export const MarkdownWithCSS = styled.div`
     padding: 7px;
     margin: 13px 0 0;
     overflow: hidden;
-    border: 1px solid #d1d9e0;
+    border: 1px solid var(--color-border-primary);
   }
 
   span.frame span img {
@@ -817,8 +819,8 @@ export const MarkdownWithCSS = styled.div`
 
   .footnotes {
     font-size: var(--font-xs);
-    color: #59636e;
-    border-top: 1px solid #d1d9e0;
+    color: var(--color-text-secondary);
+    border-top: 1px solid var(--color-border-primary);
   }
 
   .footnotes ol {
@@ -843,7 +845,7 @@ export const MarkdownWithCSS = styled.div`
     left: calc(1.5rem * -1);
     pointer-events: none;
     content: '';
-    border: 2px solid #0969da;
+    border: 2px solid var(--color-primary-focus);
     border-radius: 6px;
   }
 
@@ -1055,7 +1057,7 @@ export const MarkdownWithCSS = styled.div`
     padding: 0.5rem 1rem;
     margin-bottom: 1rem;
     color: inherit;
-    border-left: 0.25em solid #d1d9e0;
+    border-left: 0.25em solid var(--color-border-primary);
   }
 
   .markdown-alert > :first-child {
@@ -1074,43 +1076,43 @@ export const MarkdownWithCSS = styled.div`
   }
 
   .markdown-alert.markdown-alert-note {
-    border-left-color: #0969da;
+    border-left-color: var(--color-info);
   }
 
   .markdown-alert.markdown-alert-note .markdown-alert-title {
-    color: #0969da;
+    color: var(--color-link);
   }
 
   .markdown-alert.markdown-alert-important {
-    border-left-color: #8250df;
+    border-left-color: var(--color-mingo);
   }
 
   .markdown-alert.markdown-alert-important .markdown-alert-title {
-    color: #8250df;
+    color: var(--color-primary-text);
   }
 
   .markdown-alert.markdown-alert-warning {
-    border-left-color: #9a6700;
+    border-left-color: var(--color-warning);
   }
 
   .markdown-alert.markdown-alert-warning .markdown-alert-title {
-    color: #9a6700;
+    color: var(--color-warning-text);
   }
 
   .markdown-alert.markdown-alert-tip {
-    border-left-color: #1a7f37;
+    border-left-color: var(--color-success);
   }
 
   .markdown-alert.markdown-alert-tip .markdown-alert-title {
-    color: #1a7f37;
+    color: var(--color-success-text);
   }
 
   .markdown-alert.markdown-alert-caution {
-    border-left-color: #cf222e;
+    border-left-color: var(--color-error);
   }
 
   .markdown-alert.markdown-alert-caution .markdown-alert-title {
-    color: #d1242f;
+    color: var(--color-error-text);
   }
 
   > *:first-child > .heading-element:first-child {
@@ -1118,7 +1120,7 @@ export const MarkdownWithCSS = styled.div`
   }
   code[class*='language-'],
   pre[class*='language-'] {
-    color: black;
+    color: var(--color-text-primary);
     background: none;
     font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
     font-size: 1em;
@@ -1162,8 +1164,8 @@ export const MarkdownWithCSS = styled.div`
     position: relative;
     padding: 0.2em;
     border-radius: 0.3em;
-    color: #c92c2c;
-    border: 1px solid rgba(0, 0, 0, 0.1);
+    color: var(--color-error-text);
+    border: 1px solid var(--color-border-secondary);
     display: inline;
     white-space: normal;
     background-color: var(--color-background-secondary);

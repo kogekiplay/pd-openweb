@@ -249,6 +249,7 @@ function getEntryFromHtml(filename: string, type?: string): HtmlEntry | undefine
 function findEntryMap(type?: string): Record<string, string> {
   const entrySet: Record<string, string> = {};
   fs.readdirSync(htmlTemplatesPath).forEach((filename: string) => {
+    if (!filename.endsWith('.html')) return;
     const entry = getEntryFromHtml(filename, type);
 
     if (entry && entry.src) {

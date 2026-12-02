@@ -6,6 +6,9 @@
  *   applyThemeVars.ts 写 DOM，无 React。
  *   AppThemeScope.tsx React 侧的挂载点，渲染 null，只有副作用。
  */
+import { installAntdMobileReact19 } from './antdMobileReact19';
+import { installStaticHolderTheme as installAntdStaticHolderTheme } from './staticHolderTheme';
+
 export { antdTheme, buildThemeVars, themeVarsToCssText, PLATFORM_PRIMARY } from './palette';
 export type { ThemeMode, ThemeVars } from './palette';
 export { AntdThemeResolverContext, defaultAntdThemeResolver } from './antdThemeResolver';
@@ -20,7 +23,6 @@ export {
   resetToPlatformTheme,
 } from './applyThemeVars';
 export type { ElementLike } from './applyThemeVars';
-export { installStaticHolderTheme } from './staticHolderTheme';
 export {
   hasStandaloneRootWrapper,
   notifyThemeAccountContextChanged,
@@ -40,3 +42,8 @@ export {
   setDashboardThemeColor,
   syncThemeFromLocation,
 } from './AppThemeScope';
+
+export function installStaticHolderTheme(): void {
+  installAntdMobileReact19();
+  installAntdStaticHolderTheme();
+}
