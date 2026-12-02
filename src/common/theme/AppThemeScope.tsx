@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { TinyColor } from '@ctrl/tinycolor';
 import _ from 'lodash';
 import { applyAppTheme, resetToPlatformTheme } from './applyThemeVars';
 
@@ -31,9 +32,18 @@ import { applyAppTheme, resetToPlatformTheme } from './applyThemeVars';
  * 加新路由时在这里补前缀即可，比放宽正则安全。
  */
 const APP_ID_IN_PATH = /\/(?:app|worksheetapi|printForm)\/([0-9a-f-]{36})(?:\/|$)/i;
+const APP_CENTER_PATH = /^\/(?:dashboard|app\/(?:my|lib)|favorite)(?:\/|$)/i;
+
+function getThemePathname(): string {
+  const { pathname } = location;
+  const subPath = window.__customSubPath__?.replace(/\/+$/, '');
+  return subPath && (pathname === subPath || pathname.startsWith(`${subPath}/`))
+    ? pathname.slice(subPath.length) || '/'
+    : pathname;
+}
 
 export function getAppIdFromLocation(): string | undefined {
-  const inPath = APP_ID_IN_PATH.exec(location.pathname);
+  const inPath = APP_ID_IN_PATH.exec(getThemePathname());
   if (inPath) return inPath[1];
 
   const params = new URLSearchParams(location.search);
@@ -59,16 +69,6 @@ export function getCachedAppColor(appId?: string): string | undefined {
   return _.get(cached, 'iconColor');
 }
 
-/**
- * 按【当前 URL】把主题调到位：URL 属于某个应用就用那个应用的色，否则回平台色。
- *
- * 【为什么主题要由路由驱动，而不是由组件挂载驱动】
- * 原来是 AppThemeScope 挂载时上色、卸载时 resetToPlatformTheme。
- * 从应用页跳到 /worksheet/field/edit 这类【顶层但仍属于该应用】的页面时，
- * 顺序是「新页面想要应用色」→「Application 卸载把它重置成平台色」，
- * 后者永远赢 —— 这是个改不掉的时序竞争，只要还靠挂载/卸载就一直存在。
- * 改成每次导航按 URL 重算之后，这个竞争不存在了。
- */
 /**
  * 这些顶层路由属于某个应用，但 URL 里【说不出是哪个】—— 只有 worksheetId
  * 或 flowId。它们是 withoutHeaderPathList（router/config.ts:320+）里那批
@@ -115,6 +115,7 @@ const APP_OWNED_TOPLEVEL = new RegExp(
  * 所以它不会把应用色粘到 /admin、/dashboard 这些平台页上。
  */
 const APP_SCOPE_KEY = 'themeAppScope';
+let dashboardThemeColor: string | null = null;
 
 function rememberAppScope(appId: string): void {
   try {
@@ -140,6 +141,7 @@ function forgetAppScope(): void {
   }
 }
 
+/** 由目标路由决定主题，应用优先，其次是工作台组织色和平台色。 */
 export function syncThemeFromLocation(): void {
   const appId = getAppIdFromLocation();
 
@@ -154,7 +156,8 @@ export function syncThemeFromLocation(): void {
   // ② 属于应用但 URL 说不出 —— 用记忆里的那个。
   //    记忆也没有（比如直接把链接贴进新标签页）就保持现状，
   //    等页面自己把 appId 交给 AppThemeScope。
-  if (APP_OWNED_TOPLEVEL.test(location.pathname)) {
+  const pathname = getThemePathname();
+  if (APP_OWNED_TOPLEVEL.test(pathname)) {
     const color = getCachedAppColor(readAppScope());
     if (color) applyAppTheme(color);
     return;
@@ -162,7 +165,18 @@ export function syncThemeFromLocation(): void {
 
   // ③ 确认是平台页 —— 记忆一起清掉，否则回头再进 ② 会带着上一个应用的色。
   forgetAppScope();
-  resetToPlatformTheme();
+  const color = APP_CENTER_PATH.test(pathname) ? dashboardThemeColor : null;
+  color ? applyAppTheme(color) : resetToPlatformTheme();
+}
+
+export function setDashboardThemeColor(color?: string | null): void {
+  const seed = new TinyColor(color || '');
+  dashboardThemeColor = seed.isValid ? seed.toHexString() : null;
+
+  const pathname = getThemePathname();
+  if (APP_CENTER_PATH.test(pathname) && !getAppIdFromLocation() && !APP_OWNED_TOPLEVEL.test(pathname)) {
+    dashboardThemeColor ? applyAppTheme(dashboardThemeColor) : resetToPlatformTheme();
+  }
 }
 
 interface Props {

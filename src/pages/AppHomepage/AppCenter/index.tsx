@@ -5,6 +5,7 @@ import styled from 'styled-components';
 import { LoadDiv, WaterMark } from 'ming-ui';
 import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import homeAppAjax from 'src/api/homeApp';
+import { setDashboardThemeColor } from 'src/common/theme';
 import { getMyPermissions } from 'src/components/checkPermission';
 import AppLib from 'src/pages/AppHomepage/AppLib';
 import { getTodoCount } from 'src/pages/workflow/MyProcess/Entry';
@@ -12,6 +13,7 @@ import { navigateTo } from 'src/router/navigateTo';
 import { emitter } from 'src/utils/common';
 import { getRgbaByColor } from 'src/utils/controlCommon';
 import { getCurrentProject } from 'src/utils/project';
+import type { ProjectInfo } from 'src/utils/projectTypes';
 import withRouter from '../../../router/withRouter';
 import Dashboard from '../Dashboard';
 import { getDashboardColor } from '../Dashboard/utils';
@@ -53,6 +55,8 @@ const list = [
 ];
 const LoadableRecordFav = lazy(() => import('../RecordFav'));
 
+type PlatformSetting = Partial<HapApi.MD.Web.Ajax.ResultModel.App.HomePlatformSettingDto>;
+
 const getKey = () => {
   let key = 'app';
   list.forEach(o => {
@@ -68,27 +72,14 @@ function AppCenter(props) {
 
   const projects = _.get(md, 'global.Account.projects');
 
-  const project = getCurrentProject(projectId || localStorage.getItem('currentProjectId'));
-  const [currentProject, setCurrentProject] = useState(
-    !_.isEmpty(project)
-      ? project
-      : projects[0] || {
-          companyName: _l('外部协作'),
-          projectId: 'external',
-        },
-  );
+  const [currentProject, setCurrentProject] = useState<ProjectInfo>(() => {
+    const project = getCurrentProject(projectId || localStorage.getItem('currentProjectId'));
+    return !_.isEmpty(project) ? project : projects[0] || { companyName: _l('外部协作'), projectId: 'external' };
+  });
+  const currentProjectId = currentProject.projectId || 'external';
   const [countData, setCountData] = useState({});
-  const [platformSetting, setPlatformSetting] = useState<{
-    projectId?: string | undefined;
-    bulletinBoards?: HapApi.MD.Web.Ajax.ResultModel.App.BulletinBoardDto[] | undefined;
-    color?: string | undefined;
-    slogan?: string | undefined;
-    logo?: string | undefined;
-    logoSwitch?: boolean | undefined;
-    boardSwitch?: boolean | undefined;
-    logoHeight?: number | undefined;
-    advancedSetting?: Record<string, string> | undefined;
-  }>({});
+  const [projectSetting, setProjectSetting] = useState<{ projectId: string; setting: PlatformSetting }>();
+  const platformSetting = projectSetting && projectSetting.projectId === currentProjectId ? projectSetting.setting : {};
   const [isLoading, setIsLoading] = useState(true);
   const [myPermissions, setMyPermissions] = useState<number[]>([]);
   const [advancedThemes, setAdvancedThemes] = useState([]);
@@ -105,10 +96,11 @@ function AppCenter(props) {
           ...getAdvancedThemeAssetUrls(currentThemeKey, themeAssetUrlPrefix),
         }
     : {};
-  const dashboardColor = getDashboardColor((platformSetting || {}).color);
+  const dashboardColor = getDashboardColor(platformSetting.color);
   // 顶栏与内容分别加载，用继承的变量覆盖整个 AppCenter 生命周期。
   // Dashboard 卸载或顶栏延后挂载，都不应丢失组织主题色。
   useEffect(() => {
+    setDashboardThemeColor(dashboardColor.themeColor);
     const updateHeaderTheme = (mode: string | undefined) => {
       document.documentElement.style.setProperty(
         '--app-center-header-mask-bg',
@@ -122,14 +114,47 @@ function AppCenter(props) {
       emitter.removeListener('CHANGE_THEME_MODE', updateHeaderTheme);
       document.documentElement.style.removeProperty('--app-center-header-mask-bg');
     };
-  }, [dashboardColor.themeColor]);
+  }, [currentProjectId, dashboardColor.themeColor]);
+
+  useEffect(() => {
+    if (!projectId) return;
+    const project = getCurrentProject(projectId);
+    if (!_.isEmpty(project)) {
+      setCurrentProject(current => (current.projectId === projectId ? current : project));
+    }
+  }, [projectId]);
+
+  useEffect(() => {
+    setProjectSetting(undefined);
+    setMyPermissions([]);
+    if (currentProjectId === 'external') {
+      setIsLoading(false);
+      return undefined;
+    }
+
+    let active = true;
+    setIsLoading(true);
+    homeAppAjax
+      .getHomePlatformSetting({ projectId: currentProjectId })
+      .then(res => {
+        if (active && res) setProjectSetting({ projectId: currentProjectId, setting: res });
+      })
+      .catch(_.noop)
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    getMyPermissions(currentProjectId, false).then(permissionIds => {
+      if (active) setMyPermissions(permissionIds);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [currentProjectId]);
 
   useEffect(() => {
     emitter.addListener('CHANGE_CURRENT_PROJECT', changeProject);
-    loadPlatformSetting(currentProject.projectId);
     getTodoCount().then(data => setCountData(data));
-    currentProject.project !== 'external' &&
-      getMyPermissions(currentProject.projectId, false).then(permissionIds => setMyPermissions(permissionIds));
     !window.platformENV.isOverseas &&
       !window.platformENV.isLocal &&
       fetch(`${themeAssetUrlPrefix}/themes.json?${moment().format('YYYY_MM_DD_') + Math.floor(moment().hour() / 24)}`)
@@ -150,39 +175,15 @@ function AppCenter(props) {
 
   const keyStr = getKey();
 
-  function changeProject(project) {
+  function changeProject(project: ProjectInfo) {
     getKey() === 'app' && navigateTo('/app/my', false, true);
     setCurrentProject(project);
-    loadPlatformSetting(project.projectId);
-    project.projectId !== 'external' &&
-      getMyPermissions(project.projectId, false).then(permissionIds => setMyPermissions(permissionIds));
   }
 
-  const loadPlatformSetting = (projectId: string) => {
-    if (projectId === 'external') {
-      setPlatformSetting({});
-      setIsLoading(false);
-      return;
-    }
-
-    setIsLoading(true);
-    homeAppAjax
-      .getHomePlatformSetting({
-        projectId,
-      })
-      .then(res => {
-        if (res) {
-          setPlatformSetting(res);
-          setIsLoading(false);
-        }
-      })
-      .catch(() => setIsLoading(false));
-  };
-
   const updatePlatformSetting = (updateObj, cb) => {
-    const oldValue = platformSetting;
-    const newSetting = { ...oldValue, ...updateObj };
-    setPlatformSetting(newSetting);
+    const newSetting = { ...platformSetting, ...updateObj };
+    const nextProjectSetting = { projectId: currentProjectId, setting: newSetting };
+    setProjectSetting(nextProjectSetting);
 
     if (updateObj.editingKey !== 'logo') {
       homeAppAjax
@@ -194,7 +195,7 @@ function AppCenter(props) {
         })
         .catch(() => {
           alert(_l('更新工作台配置失败！'), 2);
-          setPlatformSetting(oldValue);
+          setProjectSetting(current => (current === nextProjectSetting ? projectSetting : current));
         });
     }
   };

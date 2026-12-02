@@ -79,6 +79,29 @@ html[data-pd-desktop='1'] {
         padding-right: var(--space-2);
       }
 
+      &.rowHeight-0:not(.row-head):not(.row-foot):not(.isediting) {
+        padding-top: 9px;
+        padding-bottom: 9px;
+
+        &.workSheetTextCell {
+          > span:not(.editIcon):not(.guideText):not(.linelimit),
+          > a {
+            display: block;
+            max-height: 20px;
+            line-height: 20px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+
+          > span.linelimit {
+            max-height: 20px;
+            line-height: 20px;
+            overflow: hidden;
+          }
+        }
+      }
+
       &.focus:not(.control-10.isediting):not(.control-11.isediting) {
         box-shadow: inset 0 0 0 2px var(--pd-accent) !important;
       }
@@ -157,6 +180,11 @@ html[data-pd-desktop='1'][data-pd-density='compact'] {
       padding-left: 6px;
       padding-right: 6px;
     }
+
+    .cell.rowHeight-0:not(.row-head):not(.row-foot):not(.isediting) {
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
   }
 }
 
@@ -165,6 +193,11 @@ html[data-pd-desktop='1'][data-pd-density='comfortable'] {
     .cell:not(.row-head) {
       padding-left: var(--space-3);
       padding-right: var(--space-3);
+    }
+
+    .cell.rowHeight-0:not(.row-head):not(.row-foot):not(.isediting) {
+      padding-top: var(--space-3);
+      padding-bottom: var(--space-3);
     }
   }
 }

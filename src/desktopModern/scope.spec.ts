@@ -7,16 +7,24 @@ const { transformFileSync } = require('../../scripts/spec-harness.ts');
 interface ScopeModule {
   DESKTOP_MODERN_ATTR: string;
   DESKTOP_MODERN_STORAGE_KEY: string;
+  CLASSIC_UI_COOKIE_NAME: string;
+  hasClassicUiCookie: (cookieString?: string) => boolean;
   normalizeDesktopPathname: (pathname: string, customSubPath?: string) => string;
   isProtectedDesktopPath: (pathname: string, customSubPath?: string) => boolean;
   isPublicAppHash: (hash: string) => boolean;
-  isDesktopModernFlagEnabled: (search: string, storageValue: string | null, globalFlag?: boolean) => boolean;
+  isDesktopModernFlagEnabled: (
+    search: string,
+    storageValue: string | null,
+    globalFlag?: boolean,
+    classicUiCookie?: boolean,
+  ) => boolean;
   shouldEnableDesktopModern: (input: {
     pathname: string;
     search: string;
     hash?: string;
     customSubPath?: string;
     storageValue: string | null;
+    classicUiCookie?: boolean;
     globalFlag?: boolean;
     isMingDaoApp: boolean;
     isMobile: boolean;
@@ -41,6 +49,7 @@ function loadScope(): ScopeModule {
 const {
   DESKTOP_MODERN_ATTR,
   DESKTOP_MODERN_STORAGE_KEY,
+  hasClassicUiCookie,
   normalizeDesktopPathname,
   isProtectedDesktopPath,
   isPublicAppHash,
@@ -69,6 +78,8 @@ interface ParityCase {
   customSubPath?: string;
   storageValue?: string | null;
   storageThrows?: boolean;
+  cookie?: string;
+  cookieThrows?: boolean;
   globalFlag?: boolean;
   isMingDaoApp?: boolean;
   userAgent?: string;
@@ -98,7 +109,16 @@ function runHeadScriptInSandbox(c: ParityCase): boolean {
       return [...attrs.keys()];
     },
   };
-  const fakeDoc = { documentElement: docEl };
+  const fakeDoc: Record<string, unknown> = { documentElement: docEl };
+  if (c.cookieThrows) {
+    Object.defineProperty(fakeDoc, 'cookie', {
+      get() {
+        throw new Error('SecurityError: cookie blocked');
+      },
+    });
+  } else {
+    fakeDoc['cookie'] = c.cookie ?? '';
+  }
   const fakeLocation = {
     pathname: c.pathname,
     search: c.search ?? '',
@@ -176,6 +196,10 @@ assert.strictEqual(isPublicAppHash('#normal'), false);
 const parityCases: ParityCase[] = [
   { label: '专属入口默认开启', pathname: '/dashboard', expected: true },
   { label: 'query pd_modern=0 强制关闭', pathname: '/dashboard', search: '?foo=1&pd_modern=0', storageValue: '1', expected: false },
+  { label: 'Cookie pd_classic_ui=1 关闭桌面现代化', pathname: '/dashboard', cookie: 'foo=1; pd_classic_ui=1; bar=2', storageValue: '1', expected: false },
+  { label: 'query pd_modern=1 覆盖 Cookie pd_classic_ui=1', pathname: '/dashboard', search: '?pd_modern=1', cookie: 'pd_classic_ui=1', expected: true },
+  { label: '非精确 Cookie 名称/值不得误判', pathname: '/dashboard', cookie: 'my_pd_classic_ui=1; pd_classic_ui=10; pd_classic_ui=', expected: true },
+  { label: 'Cookie 抛错降级不崩且允许开启', pathname: '/dashboard', cookieThrows: true, expected: true },
   { label: 'localStorage=0 关闭', pathname: '/dashboard', storageValue: '0', expected: false },
   { label: 'query pd_modern=1 覆盖 localStorage=0', pathname: '/dashboard', search: '?pd_modern=1', storageValue: '0', expected: true },
   { label: 'globalFlag=false 关闭', pathname: '/dashboard', globalFlag: false, expected: false },
@@ -213,6 +237,7 @@ for (const c of parityCases) {
     hash: c.hash ?? '',
     customSubPath: c.customSubPath ?? '',
     storageValue: c.storageThrows ? null : (c.storageValue ?? null),
+    classicUiCookie: c.cookieThrows ? false : hasClassicUiCookie(c.cookie),
     globalFlag: c.globalFlag,
     isMingDaoApp: Boolean(c.isMingDaoApp) || Boolean(c.userAgent?.toLowerCase().includes('mingdao application')),
     isMobile:
@@ -826,7 +851,7 @@ for (const c of parityCases) {
     g['document'] = { documentElement: fakeDocEl };
     g['MutationObserver'] = FakeMutationObserver;
 
-    // 6a. 浅色激活写入 pure-minimal 与全部皮肤变量，且观察全部 4 个受管 data-pd-* 属性
+    // 6a. 浅色激活写入默认 warm-paper 与全部皮肤变量，且观察全部 4 个受管 data-pd-* 属性
     attrs.set(DESKTOP_MODERN_ATTR, '1');
     const dispose = installDesktopSkinSync();
     assert.strictEqual(observedTarget, fakeDocEl);
@@ -839,7 +864,7 @@ for (const c of parityCases) {
       'data-pd-motion',
       'style',
     ]);
-    assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'pure-minimal');
+    assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'warm-paper');
     for (const key of DESKTOP_SKIN_VAR_KEYS) {
       assert.ok(styleProps.get(key), `浅色激活后必须写入变量 ${key}`);
     }
@@ -866,7 +891,7 @@ for (const c of parityCases) {
     attrs.set(DESKTOP_MODERN_ATTR, '1');
     attrs.delete('data-theme');
     notifyObservers(DESKTOP_MODERN_ATTR);
-    assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'pure-minimal');
+    assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'warm-paper');
     const expectedBorderPrimary = styleProps.get('--color-border-primary');
     const expectedAccentSoft = styleProps.get('--pd-accent-soft');
     const expectedTextSecondary = styleProps.get('--color-text-secondary');
@@ -896,7 +921,7 @@ for (const c of parityCases) {
     styleProps.set('--color-border-primary', 'tampered-direct');
     applyDesktopSkin(fakeDocEl);
     assert.strictEqual(styleProps.get('--color-border-primary'), expectedBorderPrimary);
-    assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'pure-minimal');
+    assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'warm-paper');
     clearDesktopSkin(fakeDocEl);
     assert.strictEqual(attrs.has(DESKTOP_SKIN_ATTR), false);
     assert.strictEqual(styleProps.has('--pd-shell-bg'), false);
@@ -918,7 +943,7 @@ for (const c of parityCases) {
     .toArray()
     .map((node: unknown) => $(node).html() || '')
     .join('\n');
-  assert.match(headStyles, /html\[data-pd-desktop=['"]1['"]\]\s*\{[^}]*background-color:\s*#f7f8fa/i);
+  assert.match(headStyles, /html\[data-pd-desktop=['"]1['"]\]\s*\{[^}]*background-color:\s*#f5f2ec/i);
   assert.match(
     headStyles,
     /html\[data-pd-desktop=['"]1['"]\]\[data-theme=['"]dark['"]\]\s*\{[^}]*background-color:\s*#0b0d11/i,
@@ -1473,9 +1498,17 @@ for (const c of parityCases) {
   }
 }
 
-// 10. 样式回归护栏：全量 Phase 2 样式 0 处 transition: all / 0 处表格 .cell 过渡 / frost @supports + print / 零通配 *
+// 10. 样式回归护栏：全量 Phase 2 样式 0 处 transition: all / 0 处表格 .cell 过渡 / frost @supports + print / 零通配 * / 左侧导航与单行单元格回归
 {
-  const styleFiles = ['primitives.less', 'tokens.less', 'frost.less', 'worksheet.less', 'admin.less', 'appearancePanel.less'];
+  const styleFiles = [
+    'shell.less',
+    'primitives.less',
+    'tokens.less',
+    'frost.less',
+    'worksheet.less',
+    'admin.less',
+    'appearancePanel.less',
+  ];
   const styleContents: Record<string, string> = {};
   for (const file of styleFiles) {
     const content = fs.readFileSync(path.join(__dirname, 'styles', file), 'utf8');
@@ -1488,9 +1521,143 @@ for (const c of parityCases) {
     );
   }
 
+  const shellLess = styleContents['shell.less'];
+  const worksheetLess = styleContents['worksheet.less'];
   const primitivesLess = styleContents['primitives.less'];
   const tokensLess = styleContents['tokens.less'];
   const frostLess = styleContents['frost.less'];
+
+  // shell.less：左侧导航栏不得被压成 48px；.LeftAppGroupWrap .workSheetLeft 透明去边框且不得覆盖树形缩进 padding-left
+  const extractBraceBlock = (src: string, anchor: RegExp, label: string): string => {
+    const m = anchor.exec(src);
+    assert.ok(m, `缺少样式块：${label}`);
+    const openIdx = src.indexOf('{', m.index);
+    assert.ok(openIdx >= 0, `样式块缺少左大括号：${label}`);
+    let depth = 0;
+    for (let i = openIdx; i < src.length; i++) {
+      if (src[i] === '{') depth++;
+      else if (src[i] === '}') {
+        depth--;
+        if (depth === 0) return src.slice(openIdx + 1, i);
+      }
+    }
+    throw new Error(`样式块未闭合：${label}`);
+  };
+  const topLevelDecls = (block: string): string => {
+    let depth = 0;
+    let out = '';
+    for (let i = 0; i < block.length; i++) {
+      const ch = block[i];
+      if (ch === '{') depth++;
+      else if (ch === '}') depth--;
+      else if (depth === 0) out += ch;
+    }
+    return out;
+  };
+
+  const pkgHeaderBlock = extractBraceBlock(shellLess, /\n\s*\.appPkgHeaderWrap\s*\{/, 'shell.less .appPkgHeaderWrap');
+  assert.strictEqual(
+    /\bheight\s*:\s*48px\b/.test(topLevelDecls(pkgHeaderBlock)),
+    false,
+    'shell.less .appPkgHeaderWrap 禁止无条件设置 height: 48px，否则会压塌 body.leftNavigationStyleWrap 左侧导航栏',
+  );
+  const topNavHeaderBlock = extractBraceBlock(
+    shellLess,
+    /body:not\(\.leftNavigationStyleWrap\)\s+\.appPkgHeaderWrap\s*\{/,
+    'shell.less body:not(.leftNavigationStyleWrap) .appPkgHeaderWrap',
+  );
+  assert.match(topNavHeaderBlock, /\bheight\s*:\s*48px\s*;/);
+  assert.match(topNavHeaderBlock, /\bborder-bottom\s*:\s*1px\s+solid\s+var\(--pd-border-hairline\)\s*;/);
+
+  const leftNavHeaderBlock = extractBraceBlock(
+    shellLess,
+    /body\.leftNavigationStyleWrap\s+\.appPkgHeaderWrap\s*\{/,
+    'shell.less body.leftNavigationStyleWrap .appPkgHeaderWrap',
+  );
+  assert.match(leftNavHeaderBlock, /\bheight\s*:\s*100%\s*;/);
+  assert.match(leftNavHeaderBlock, /\bborder-bottom\s*:\s*none\s*;/);
+
+  const leftAppGroupBlock = extractBraceBlock(pkgHeaderBlock, /\.LeftAppGroupWrap\s*\{/, 'shell.less .LeftAppGroupWrap');
+  const leftGroupSheetBlock = extractBraceBlock(
+    leftAppGroupBlock,
+    /\.workSheetLeft\s*\{/,
+    'shell.less .LeftAppGroupWrap .workSheetLeft',
+  );
+  assert.match(leftGroupSheetBlock, /background-color\s*:\s*transparent\s*!important\s*;/);
+  assert.match(leftGroupSheetBlock, /border-right\s*:\s*none\s*!important\s*;/);
+
+  const leftGroupItemBlock = extractBraceBlock(
+    leftGroupSheetBlock,
+    /\.workSheetItem\s*\{/,
+    'shell.less .LeftAppGroupWrap .workSheetLeft .workSheetItem',
+  );
+  const leftGroupItemDecls = topLevelDecls(leftGroupItemBlock);
+  assert.strictEqual(
+    /\bpadding(?:-left)?\s*:/.test(leftGroupItemDecls),
+    false,
+    '.LeftAppGroupWrap .workSheetLeft .workSheetItem 禁止覆盖 padding-left，以保留 46px/62px 树形分组缩进',
+  );
+
+  const standaloneWorkSheetLeftBlock = extractBraceBlock(
+    shellLess,
+    /\n  \.workSheetLeft\s*\{/,
+    'shell.less standalone .workSheetLeft',
+  );
+  const standaloneItemDecls = topLevelDecls(
+    extractBraceBlock(standaloneWorkSheetLeftBlock, /\.workSheetItem\s*\{/, 'shell.less .workSheetLeft .workSheetItem'),
+  );
+  assert.strictEqual(
+    /\bpadding(?:-left)?\s*:/.test(standaloneItemDecls),
+    false,
+    'shell.less 通用 .workSheetLeft .workSheetItem 禁止写 padding / padding-left 覆盖 LeftAppGroup 树形缩进',
+  );
+
+  assert.match(leftAppGroupBlock, /color\s*:\s*var\(--pd-text-secondary\)\s*!important\s*;/);
+  assert.match(leftAppGroupBlock, /color\s*:\s*var\(--pd-text-tertiary\)\s*!important\s*;/);
+  assert.match(leftGroupItemBlock, /color\s*:\s*var\(--pd-text-primary\)\s*!important\s*;/);
+  assert.match(leftGroupItemBlock, /background-color\s*:\s*var\(--pd-accent-soft\)\s*!important\s*;/);
+  assert.match(leftGroupItemBlock, /color\s*:\s*var\(--pd-accent-text\)\s*!important\s*;/);
+  assert.match(
+    shellLess,
+    /\.LeftAppGroupWrap[\s\S]*\.workSheetLeft\s+\.workSheetItem:not\(\.active\):hover[\s\S]*background-color\s*:\s*var\(--pd-hover-bg\)\s*!important\s*;/,
+  );
+
+  // Chrome 103 兼容：shell.less 与 worksheet.less 禁止 CSS4 :not(a b) 或 :not(a, b) 复杂选择器
+  for (const [name, css] of [
+    ['shell.less', shellLess],
+    ['worksheet.less', worksheetLess],
+  ] as const) {
+    const notArgs = [...css.matchAll(/:not\(([^)]+)\)/g)].map(m => m[1]);
+    for (const arg of notArgs) {
+      assert.strictEqual(
+        /[\s,]/.test(arg.trim()),
+        false,
+        `${name} 禁止使用 Chrome 103 不兼容的 CSS4 :not(${arg}) 选择器`,
+      );
+    }
+  }
+
+  // worksheet.less：单行数据单元格三档垂直居中与单行文本裁剪，且严守 .cell 零 height / 零 transition / 零 animation
+  const sheetTableBlocks = [
+    extractBraceBlock(worksheetLess, /\n  \.sheetViewTable\s*\{/, 'worksheet.less default .sheetViewTable'),
+    extractBraceBlock(
+      worksheetLess,
+      /data-pd-density='compact'\]\s*\{[\s\S]*?\.sheetViewTable\s*\{/,
+      'worksheet.less compact .sheetViewTable',
+    ),
+    extractBraceBlock(
+      worksheetLess,
+      /data-pd-density='comfortable'\]\s*\{[\s\S]*?\.sheetViewTable\s*\{/,
+      'worksheet.less comfortable .sheetViewTable',
+    ),
+  ];
+  for (const blk of sheetTableBlocks) {
+    assert.strictEqual(/(?:^|[;\s{])height\s*:/m.test(blk), false, 'worksheet.less .sheetViewTable .cell 禁止设 height');
+    assert.strictEqual(/\b(?:transition|animation)\s*:/i.test(blk), false, 'worksheet.less .sheetViewTable .cell 禁止设 transition/animation');
+  }
+  assert.match(sheetTableBlocks[0], /&\.rowHeight-0:not\(\.row-head\):not\(\.row-foot\):not\(\.isediting\)[\s\S]*padding-top:\s*9px;/);
+  assert.match(sheetTableBlocks[1], /\.cell\.rowHeight-0:not\(\.row-head\):not\(\.row-foot\):not\(\.isediting\)[\s\S]*padding-top:\s*6px;/);
+  assert.match(sheetTableBlocks[2], /\.cell\.rowHeight-0:not\(\.row-head\):not\(\.row-foot\):not\(\.isediting\)[\s\S]*padding-top:\s*var\(--space-3\);/);
 
   const dialogKeyframes = /@keyframes\s+pdDialogEnter\s*\{([\s\S]*?)\n\}/.exec(primitivesLess)?.[1] ?? '';
   assert.ok(dialogKeyframes.includes('opacity'), 'pdDialogEnter 必须包含 opacity 淡入');
@@ -1592,7 +1759,7 @@ for (const c of parityCases) {
     return attrs;
   };
 
-  // 11a. 4 套皮肤 + 4 维属性（含 subPath 规范化）
+  // 11a. 4 套皮肤 + 4 维属性（含 subPath 规范化与显式 pure-minimal）
   const warmAttrs = runFullHeadSandbox({
     pathname: '/HAP/dashboard',
     customSubPath: '/HAP/',
@@ -1612,6 +1779,14 @@ for (const c of parityCases) {
   assert.strictEqual(warmAttrs.get('data-pd-density'), 'compact');
   assert.strictEqual(warmAttrs.get('data-pd-radius'), 'rounded');
   assert.strictEqual(warmAttrs.get('data-pd-motion'), 'reduced');
+
+  const minimalAttrs = runFullHeadSandbox({
+    accountId: 'user-minimal',
+    localStore: {
+      'pd_desktop_prefs_v1:/:user-minimal': JSON.stringify({ version: 1, skin: 'pure-minimal' }),
+    },
+  });
+  assert.strictEqual(minimalAttrs.get('data-pd-skin'), 'pure-minimal');
 
   // 11b. 暗色下自动落 deep-space；微透玻璃在暗色与亮色均保持 translucent-frost
   const darkAttrs = runFullHeadSandbox({ themeMode: 'dark' });
@@ -1637,18 +1812,18 @@ for (const c of parityCases) {
   const userBAttrs = runFullHeadSandbox({
     accountId: 'user-b',
     localStore: {
-      'pd_desktop_prefs_v1:/:user-a': JSON.stringify({ version: 1, skin: 'warm-paper', density: 'compact' }),
+      'pd_desktop_prefs_v1:/:user-a': JSON.stringify({ version: 1, skin: 'pure-minimal', density: 'compact' }),
     },
     sessionStore: {
       'pd_desktop_prefs_session_v1:/': JSON.stringify({
         version: 1,
         accountId: 'user-a',
-        skin: 'warm-paper',
+        skin: 'pure-minimal',
         density: 'compact',
       }),
     },
   });
-  assert.strictEqual(userBAttrs.get('data-pd-skin'), 'pure-minimal');
+  assert.strictEqual(userBAttrs.get('data-pd-skin'), 'warm-paper');
   assert.strictEqual(userBAttrs.get('data-pd-density'), 'default');
 
   const unknownIdentityAttrs = runFullHeadSandbox({
@@ -1656,14 +1831,14 @@ for (const c of parityCases) {
       'pd_desktop_prefs_session_v1:/': JSON.stringify({
         version: 1,
         accountId: 'A',
-        skin: 'warm-paper',
+        skin: 'pure-minimal',
         density: 'compact',
         radius: 'rounded',
         motion: 'reduced',
       }),
     },
   });
-  assert.strictEqual(unknownIdentityAttrs.get('data-pd-skin'), 'pure-minimal', '未知身份不得泄露上一用户皮肤');
+  assert.strictEqual(unknownIdentityAttrs.get('data-pd-skin'), 'warm-paper', '未知身份不得泄露上一用户皮肤');
   assert.strictEqual(unknownIdentityAttrs.get('data-pd-density'), 'default', '未知身份不得泄露上一用户密度');
   assert.strictEqual(unknownIdentityAttrs.get('data-pd-radius'), 'default', '未知身份不得泄露上一用户圆角');
   assert.strictEqual(unknownIdentityAttrs.get('data-pd-motion'), 'full', '未知身份不得泄露上一用户动效');
@@ -1740,15 +1915,15 @@ for (const c of parityCases) {
   const corruptAttrs = runFullHeadSandbox({
     sessionStore: { 'pd_desktop_prefs_session_v1:/': '{not-valid-json' },
   });
-  assert.strictEqual(corruptAttrs.get('data-pd-skin'), 'pure-minimal');
+  assert.strictEqual(corruptAttrs.get('data-pd-skin'), 'warm-paper');
   assert.strictEqual(corruptAttrs.get('data-pd-density'), 'default');
   assert.strictEqual(corruptAttrs.get('data-pd-radius'), 'default');
   assert.strictEqual(corruptAttrs.get('data-pd-motion'), 'full');
 
   const wrongVerAttrs = runFullHeadSandbox({
-    sessionStore: { 'pd_desktop_prefs_session_v1:/': JSON.stringify({ version: 99, skin: 'warm-paper' }) },
+    sessionStore: { 'pd_desktop_prefs_session_v1:/': JSON.stringify({ version: 99, skin: 'pure-minimal' }) },
   });
-  assert.strictEqual(wrongVerAttrs.get('data-pd-skin'), 'pure-minimal');
+  assert.strictEqual(wrongVerAttrs.get('data-pd-skin'), 'warm-paper');
 
   // 11e. 受保护路径清空全部 data-pd-*
   const printAttrs = runFullHeadSandbox({ pathname: '/printForm/1' });
@@ -1976,7 +2151,7 @@ async function runPhase2SkinRuntimeChecks() {
       const lateLocal = new Map<string, string>([
         [
           'pd_desktop_prefs_v1:/:B',
-          JSON.stringify({ version: 1, skin: 'warm-paper', density: 'compact', radius: 'rounded', motion: 'reduced' }),
+          JSON.stringify({ version: 1, skin: 'pure-minimal', density: 'compact', radius: 'rounded', motion: 'reduced' }),
         ],
         [
           'pd_desktop_prefs_v1:/:C',
@@ -2018,14 +2193,14 @@ async function runPhase2SkinRuntimeChecks() {
         attrs.set(DESKTOP_MODERN_ATTR, '1');
         attrs.delete('data-theme');
         disposeLate = installDesktopSkinSync();
-        assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'pure-minimal');
+        assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'warm-paper');
         unsubPrefs = subscribeDesktopPrefs(p => notified.push(p));
 
         // 直接赋值 window.md.global.Account = { accountId: 'B' } 即时刷新 DOM 与广播订阅者
         (lateWin['md'] as { global: Record<string, unknown> }).global['Account'] = { accountId: 'B' };
-        assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'warm-paper', '直接赋值 Account=B 必须即时刷新 DOM 皮肤');
+        assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'pure-minimal', '直接赋值 Account=B 必须即时刷新 DOM 皮肤');
         assert.strictEqual(attrs.get(DESKTOP_DENSITY_ATTR), 'compact', '直接赋值 Account=B 必须即时刷新 DOM 密度');
-        assert.strictEqual(notified.length >= 1 && notified[notified.length - 1]['skin'], 'warm-paper');
+        assert.strictEqual(notified.length >= 1 && notified[notified.length - 1]['skin'], 'pure-minimal');
 
         // 通过 notifyThemeAccountContextChanged 切到账号 C 也必须即时刷新 DOM 与广播订阅者
         ((lateWin['md'] as { global: { Account: Record<string, unknown> } }).global.Account)['accountId'] = 'C';
@@ -2074,6 +2249,198 @@ async function runPhase2SkinRuntimeChecks() {
     if (prevDocument === undefined) delete g['document'];
     else g['document'] = prevDocument;
   }
+}
+
+// 13. 双向一键切换（新版 <-> 经典版）：Cookie/URL 清洗纯函数、AppearancePanel 入口与 UserDrawer 零污染边界断言
+{
+  const React = require('react') as typeof import('react');
+  const { renderToStaticMarkup } = require('react-dom/server') as typeof import('react-dom/server');
+  const prefsMod = require('./preferences.ts') as {
+    DEFAULT_DESKTOP_PREFS: Record<string, unknown>;
+    resolveEffectiveDesktopSkin: (mode: 'light' | 'dark', skinPref?: string) => string;
+    resolvePreferredThemeModeForSkin: (skinPref: string, currentMode: 'light' | 'dark') => 'light' | 'dark';
+    writeDesktopPrefs: (prefs: Record<string, unknown>, scope?: unknown) => void;
+  };
+  const skinsMod = require('./skins.ts') as {
+    buildDesktopSkinVars: (
+      mode: 'light' | 'dark',
+      appSeed?: string | null,
+      prefs?: Record<string, unknown>,
+    ) => Record<string, string>;
+  };
+
+  const loadAppearancePanel = () => {
+    const mod: { exports: Record<string, unknown> } = { exports: {} };
+    const { code } = transformFileSync(path.join(__dirname, 'AppearancePanel.tsx'), {
+      babelrc: false,
+      plugins: ['@babel/plugin-transform-modules-commonjs'],
+    });
+    // eslint-disable-next-line no-new-func
+    new Function('module', 'exports', 'require', '_l', code)(
+      mod,
+      mod.exports,
+      (req: string) => {
+        if (req === 'react') return React;
+        if (req === 'antd') {
+          return {
+            Button: ({ children, className, onClick }: { children?: React.ReactNode; className?: string; onClick?: () => void }) =>
+              React.createElement('button', { className, onClick }, children),
+            Drawer: ({
+              open,
+              title,
+              extra,
+              children,
+            }: {
+              open?: boolean;
+              title?: React.ReactNode;
+              extra?: React.ReactNode;
+              children?: React.ReactNode;
+            }) =>
+              open
+                ? React.createElement('aside', { 'data-drawer': '1' }, title, extra, children)
+                : null,
+          };
+        }
+        if (req === 'ming-ui') {
+          return {
+            Icon: ({ icon, className }: { icon?: string; className?: string }) =>
+              React.createElement('i', { className, 'data-icon': icon }),
+          };
+        }
+        if (req === 'src/utils/common') {
+          return { emitter: { emit: () => {} }, setBodyThemeMode: () => {} };
+        }
+        if (req === 'src/utils/platform/theme/themeStorage') {
+          return { setStoredThemeMode: () => {} };
+        }
+        if (req === './preferences') return prefsMod;
+        if (req === './skins') return skinsMod;
+        if (req === './skinRuntime') {
+          return {
+            resolveCurrentPrefsScope: () => ({}),
+            runWithViewTransition: (fn: () => void) => fn(),
+          };
+        }
+        return require(req);
+      },
+      (s: string) => s,
+    );
+    return mod.exports as {
+      CLASSIC_UI_COOKIE_SET: string;
+      buildUrlWithoutModernParam: (href: string) => string;
+      switchToClassicUi: (env?: {
+        doc?: { cookie: string };
+        loc?: { href: string; replace: (url: string) => void; reload: () => void };
+      }) => string;
+      AppearanceTriggerItem: (props: { onClose: () => void }) => React.ReactElement;
+      AppearancePanelDrawer: (props: {
+        open: boolean;
+        onClose: () => void;
+        mode: 'light' | 'dark';
+        seed: string;
+        prefs: typeof prefsMod.DEFAULT_DESKTOP_PREFS;
+      }) => React.ReactElement;
+    };
+  };
+
+  const {
+    CLASSIC_UI_COOKIE_SET,
+    buildUrlWithoutModernParam,
+    switchToClassicUi,
+    AppearanceTriggerItem,
+    AppearancePanelDrawer,
+  } = loadAppearancePanel();
+
+  // 13a. URL 清洗：剥离 pd_modern，保留其余查询参数与 hash
+  assert.strictEqual(
+    buildUrlWithoutModernParam('https://app.test/dashboard?pd_modern=1&tab=2#sec'),
+    'https://app.test/dashboard?tab=2#sec',
+  );
+  assert.strictEqual(
+    buildUrlWithoutModernParam('https://app.test/dashboard?pd_modern=1'),
+    'https://app.test/dashboard',
+  );
+  assert.strictEqual(
+    buildUrlWithoutModernParam('https://app.test/dashboard?tab=2#sec'),
+    'https://app.test/dashboard?tab=2#sec',
+  );
+
+  // 13b. switchToClassicUi：写 pd_classic_ui=1 Cookie，带 pd_modern 时 replace，干净 URL 时 reload
+  {
+    const doc = { cookie: '' };
+    const replaced: string[] = [];
+    let reloads = 0;
+    const next = switchToClassicUi({
+      doc,
+      loc: {
+        href: 'https://app.test/app/123?pd_modern=1&view=grid#row1',
+        replace: url => replaced.push(url),
+        reload: () => {
+          reloads += 1;
+        },
+      },
+    });
+    assert.strictEqual(doc.cookie, CLASSIC_UI_COOKIE_SET);
+    assert.strictEqual(hasClassicUiCookie(doc.cookie), true);
+    assert.strictEqual(next, 'https://app.test/app/123?view=grid#row1');
+    assert.deepStrictEqual(replaced, ['https://app.test/app/123?view=grid#row1']);
+    assert.strictEqual(reloads, 0);
+  }
+  {
+    const doc = { cookie: '' };
+    const replaced: string[] = [];
+    let reloads = 0;
+    const next = switchToClassicUi({
+      doc,
+      loc: {
+        href: 'https://app.test/app/123?view=grid',
+        replace: url => replaced.push(url),
+        reload: () => {
+          reloads += 1;
+        },
+      },
+    });
+    assert.strictEqual(doc.cookie, CLASSIC_UI_COOKIE_SET);
+    assert.strictEqual(next, 'https://app.test/app/123?view=grid');
+    assert.deepStrictEqual(replaced, []);
+    assert.strictEqual(reloads, 1);
+  }
+
+  // 13c. AppearanceTriggerItem 与 AppearancePanelDrawer 入口断言
+  const triggerHtml = renderToStaticMarkup(React.createElement(AppearanceTriggerItem, { onClose: () => {} }));
+  assert.ok(triggerHtml.includes('外观偏好'), 'AppearanceTriggerItem 必须渲染「外观偏好」');
+  assert.ok(triggerHtml.includes('切换经典界面'), 'AppearanceTriggerItem 必须在下方渲染「切换经典界面」');
+  assert.ok(triggerHtml.includes('pd-classic-switch-trigger'));
+
+  const drawerHtml = renderToStaticMarkup(
+    React.createElement(AppearancePanelDrawer, {
+      open: true,
+      onClose: () => {},
+      mode: 'light',
+      seed: '#2196f3',
+      prefs: { ...prefsMod.DEFAULT_DESKTOP_PREFS },
+    }),
+  );
+  assert.ok(drawerHtml.includes('温润纸感'), 'AppearancePanelDrawer 必须包含温润纸感');
+  assert.ok(drawerHtml.includes('Warm Paper · 默认'), '温润纸感必须标记为默认');
+  assert.ok(drawerHtml.indexOf('温润纸感') < drawerHtml.indexOf('纯净极简白'), '温润纸感必须排在第一项');
+  assert.ok(drawerHtml.includes('界面版本'), 'AppearancePanelDrawer 底部必须包含「界面版本」分区');
+  assert.ok(drawerHtml.includes('切换经典界面'), 'AppearancePanelDrawer 底部必须包含「切换经典界面」按钮');
+
+  // 13d. UserDrawer/index.tsx 严格零 DESKTOP_MARKER 污染且包含经典切回新版入口
+  const userDrawerSrc = fs.readFileSync(
+    path.resolve(__dirname, '../pages/chat/containers/UserDrawer/index.tsx'),
+    'utf8',
+  );
+  assert.strictEqual(
+    /desktopModern|desktop-modern|__PD_(?:SYNC_)?DESKTOP_[\w-]*|data-pd-desktop/i.test(userDrawerSrc),
+    false,
+    'UserDrawer/index.tsx 严禁出现任何桌面现代化专属标记或反向导入',
+  );
+  assert.match(userDrawerSrc, /pd_classic_ui=1/);
+  assert.match(userDrawerSrc, /pd_classic_ui=;\s*path=\/;\s*max-age=0;\s*SameSite=Lax/);
+  assert.match(userDrawerSrc, /pd_modern/);
+  assert.ok(userDrawerSrc.includes('切换新版界面'), 'UserDrawer/index.tsx 必须包含「切换新版界面」菜单项');
 }
 
 runPhase2SkinRuntimeChecks()

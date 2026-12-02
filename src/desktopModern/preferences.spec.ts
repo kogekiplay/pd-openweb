@@ -24,9 +24,9 @@ for (const invalid of ['{', 'null', '[]', 42, false, { version: 2, skin: 'warm-p
   assert.deepEqual(normalizeDesktopPrefs(invalid), DEFAULT_DESKTOP_PREFS);
 }
 for (const [skin, light, dark, preferred] of [
-  ['auto', 'pure-minimal', 'deep-space', null],
+  ['auto', 'warm-paper', 'deep-space', null],
   ['pure-minimal', 'pure-minimal', 'deep-space', 'light'],
-  ['deep-space', 'pure-minimal', 'deep-space', 'dark'],
+  ['deep-space', 'warm-paper', 'deep-space', 'dark'],
   ['warm-paper', 'warm-paper', 'deep-space', 'light'],
   ['translucent-frost', 'translucent-frost', 'translucent-frost', null],
 ] as const) {
@@ -36,7 +36,7 @@ for (const [skin, light, dark, preferred] of [
     assert.equal(resolvePreferredThemeModeForSkin(skin, mode), preferred ?? mode);
   }
 }
-assert.equal(resolveEffectiveDesktopSkin('light'), 'pure-minimal');
+assert.equal(resolveEffectiveDesktopSkin('light'), 'warm-paper');
 assert.equal(resolveEffectiveDesktopSkin('dark'), 'deep-space');
 assert.equal(buildDesktopPrefsStorageKey(), null);
 assert.equal(buildDesktopPrefsStorageKey({ accountId: ' ' }), null);

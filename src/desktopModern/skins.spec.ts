@@ -380,6 +380,10 @@ for (const [radiusIndex, radius] of (['sharp', 'default', 'rounded'] as const).e
     }
   }
 }
+assert.equal(resolveDesktopSkinId('light'), 'warm-paper');
+assert.equal(resolveDesktopSkinId('light', DEFAULT_DESKTOP_PREFS.skin), 'warm-paper');
+assert.equal(resolveDesktopSkinId('dark'), 'deep-space');
+assert.equal(resolveDesktopSkinId('dark', DEFAULT_DESKTOP_PREFS.skin), 'deep-space');
 for (const mode of ['light', 'dark'] as const) {
   assert.deepEqual(buildDesktopSkinVars(mode), buildDesktopSkinVars(mode, null, DEFAULT_DESKTOP_PREFS));
   assert.deepEqual(buildDesktopAntdTheme(mode), buildDesktopAntdTheme(mode, null, DEFAULT_DESKTOP_PREFS));

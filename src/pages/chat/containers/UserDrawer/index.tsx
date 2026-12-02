@@ -13,7 +13,7 @@ import MyStatus from 'src/pages/chat/components/MyStatus';
 import Avatar from 'src/pages/PageHeader/components/Avatar';
 import { navigateTo } from 'src/router/navigateTo';
 import { navigateToLogin } from 'src/router/navigateTo';
-import { getAppFeaturesVisible, pathCompletion } from 'src/utils/common';
+import { browserIsMobile, getAppFeaturesVisible, pathCompletion } from 'src/utils/common';
 import { isSandboxEnvironment } from 'src/utils/domain/app/sandbox';
 import { removePssId } from 'src/utils/pssId';
 import { PopoverWrap, Wrap } from '../ChatList/Avatar/styled';
@@ -78,6 +78,51 @@ const renderProjectsPopover = (props: Pick<UserDrawerProps, 'onClose'>) => {
       })}
     </PopoverWrap>
   );
+};
+
+const CLASSIC_UI_COOKIE_RE = /(?:^|;\s*)pd_classic_ui=1(?:\s*;|$)/;
+
+const canRestoreModernUi = () => {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+  if (window.isMingDaoApp || browserIsMobile()) return false;
+  try {
+    if (CLASSIC_UI_COOKIE_RE.test(document.cookie || '')) return true;
+  } catch {
+    // 忽略 Cookie 访问受限场景
+  }
+  try {
+    const search = window.location.search || '';
+    if (search && typeof URLSearchParams === 'function') {
+      const q = search.startsWith('?') ? search.slice(1) : search;
+      if (new URLSearchParams(q).get('pd_modern') === '0') return true;
+    }
+  } catch {
+    // 忽略异常查询串
+  }
+  return false;
+};
+
+const restoreModernUi = () => {
+  try {
+    document.cookie = 'pd_classic_ui=; path=/; max-age=0; SameSite=Lax';
+  } catch {
+    // 忽略 Cookie 访问受限场景
+  }
+  try {
+    const currentHref = window.location.href;
+    const url = new URL(currentHref);
+    if (url.searchParams.get('pd_modern') === '0') {
+      url.searchParams.delete('pd_modern');
+    }
+    const nextHref = url.toString();
+    if (nextHref && nextHref !== currentHref) {
+      window.location.replace(nextHref);
+    } else {
+      window.location.reload();
+    }
+  } catch {
+    window.location.reload();
+  }
 };
 
 const logout = () => {
@@ -208,7 +253,29 @@ export default (props: UserDrawerProps) => {
             <ThemeMode />
           </div>
         )}
-        {renderThemeExtra ? renderThemeExtra({ onClose }) : null}
+        {renderThemeExtra ? (
+          renderThemeExtra({ onClose })
+        ) : canRestoreModernUi() ? (
+          <div
+            role="button"
+            tabIndex={0}
+            className="flexRow alignItemsCenter pointer itemWrap"
+            onClick={() => {
+              onClose();
+              restoreModernUi();
+            }}
+            onKeyDown={e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClose();
+                restoreModernUi();
+              }
+            }}
+          >
+            <Icon className="textTertiary Font22" icon="refresh" />
+            <div className="flex mLeft15">{_l('切换新版界面')}</div>
+          </div>
+        ) : null}
         <div
           className="flexRow alignItemsCenter pointer itemWrap"
           onClick={() => {

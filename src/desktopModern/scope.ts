@@ -3,6 +3,9 @@ import type { DesktopSkinTarget } from './skinRuntime';
 
 export const DESKTOP_MODERN_ATTR = 'data-pd-desktop';
 export const DESKTOP_MODERN_STORAGE_KEY = 'pd_desktop_modern';
+export const CLASSIC_UI_COOKIE_NAME = 'pd_classic_ui';
+
+const CLASSIC_UI_COOKIE_RE = /(?:^|;\s*)pd_classic_ui=1(?:\s*;|$)/;
 
 const PROTECTED_PATH_PREFIXES = [
   '/mobile',
@@ -21,6 +24,7 @@ export interface DesktopModernInput {
   hash?: string | undefined;
   customSubPath?: string | undefined;
   storageValue: string | null;
+  classicUiCookie?: boolean | undefined;
   globalFlag?: boolean | undefined;
   isMingDaoApp: boolean;
   isMobile: boolean;
@@ -102,10 +106,16 @@ export function isProtectedDesktopPath(pathname: string, customSubPath?: string)
   return PROTECTED_PATH_PREFIXES.some(prefix => normalized.startsWith(prefix));
 }
 
+export function hasClassicUiCookie(cookieString?: string): boolean {
+  if (!cookieString) return false;
+  return CLASSIC_UI_COOKIE_RE.test(cookieString);
+}
+
 /**
  * 专属入口 desktop-modern.html 的开关判定：
  * - query `pd_modern=0` 强制关闭（优先级最高）
- * - query `pd_modern=1` 强制开启（高于 localStorage=0）
+ * - query `pd_modern=1` 强制开启（高于 Cookie 与 localStorage=0）
+ * - Cookie `pd_classic_ui=1` 手动切回经典版关闭
  * - localStorage `pd_desktop_modern=0` 关闭
  * - globalFlag === false 关闭
  * - 其余情况在专属桌面现代入口默认开启
@@ -114,6 +124,7 @@ export function isDesktopModernFlagEnabled(
   search: string,
   storageValue: string | null,
   globalFlag?: boolean,
+  classicUiCookie?: boolean,
 ): boolean {
   const rawSearch = (search || '').trim();
   if (rawSearch) {
@@ -123,6 +134,7 @@ export function isDesktopModernFlagEnabled(
     if (queryFlag === '0') return false;
     if (queryFlag === '1') return true;
   }
+  if (classicUiCookie) return false;
   if (storageValue === '0') return false;
   if (storageValue === '1') return true;
   if (globalFlag === false) return false;
@@ -139,7 +151,7 @@ export function shouldEnableDesktopModern(input: DesktopModernInput): boolean {
   if (isProtectedDesktopPath(input.pathname, input.customSubPath)) {
     return false;
   }
-  return isDesktopModernFlagEnabled(input.search, input.storageValue, input.globalFlag);
+  return isDesktopModernFlagEnabled(input.search, input.storageValue, input.globalFlag, input.classicUiCookie);
 }
 
 function readStorageFlag(): string | null {
@@ -148,6 +160,15 @@ function readStorageFlag(): string | null {
     return localStorage.getItem(DESKTOP_MODERN_STORAGE_KEY);
   } catch {
     return null;
+  }
+}
+
+function readClassicUiCookie(): boolean {
+  try {
+    if (typeof document === 'undefined') return false;
+    return hasClassicUiCookie(document.cookie);
+  } catch {
+    return false;
   }
 }
 
@@ -211,6 +232,7 @@ export function syncDesktopModernScope(pathname?: string, search?: string, hash?
     hash: rawHash,
     customSubPath,
     storageValue: readStorageFlag(),
+    classicUiCookie: readClassicUiCookie(),
     globalFlag: win.__PD_DESKTOP_MODERN_ENABLED__,
     isMingDaoApp,
     isMobile,

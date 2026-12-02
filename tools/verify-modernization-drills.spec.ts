@@ -122,9 +122,20 @@ try {
   const mobile = template('mobile.html');
   const route = loadRoutes(root);
   tierOneRollback(modern, classic, mobile, route);
+  const wrongDefaultSkin = modern.replace(
+    "docEl.setAttribute('data-pd-skin', effectiveSkin);",
+    "docEl.setAttribute('data-pd-skin', 'pure-minimal');",
+  );
+  assert.notEqual(wrongDefaultSkin, modern);
+  assert.throws(() => tierOneRollback(wrongDefaultSkin, classic, mobile, route), /Tier 1 浅色默认皮肤/);
+  const wrongDefaultCanvas = modern.replaceAll('background-color: #f5f2ec;', 'background-color: #f7f8fa;');
+  assert.notEqual(wrongDefaultCanvas, modern);
+  assert.throws(() => tierOneRollback(wrongDefaultCanvas, classic, mobile, route), /Tier 1 浅色默认画布/);
   const staleModern = modern.replace("names[n].indexOf('data-pd-') === 0", "names[n].indexOf('data-never-') === 0");
   assert.notEqual(staleModern, modern);
   assert.throws(() => tierOneRollback(staleModern, classic, mobile, route), /Tier 1 全局关闭/);
+  const unscopedCanvas = modern.replace('</style>', 'html { background-color: #f5f2ec; }\n</style>');
+  assert.throws(() => tierOneRollback(unscopedCanvas, classic, mobile, route), /Tier 1 全局关闭/);
   assert.throws(
     () =>
       tierOneRollback(modern, classic, mobile, (url, agent) =>
@@ -132,9 +143,7 @@ try {
       ),
     /files\/index\.html/,
   );
-  console.log(
-    'PASS Tier 1 real pre-paint and request routing, including stale attributes and classic route regressions',
-  );
+  console.log('PASS Tier 1 warm-paper defaults, rollback attributes and canvases, and classic request routing');
 
   const build = path.join(fixture, 'build');
   write(

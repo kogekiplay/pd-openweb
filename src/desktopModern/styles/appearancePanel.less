@@ -1,7 +1,8 @@
 /* 桌面外观偏好面板（UserDrawer 入口与抽屉内 4 皮肤 + 3 维控制项） */
 
 html[data-pd-desktop='1'] {
-  .pd-appearance-trigger {
+  .pd-appearance-trigger,
+  .pd-classic-switch-trigger {
     border-radius: var(--pd-radius-sm, var(--radius-sm));
     color: var(--pd-text-primary);
     transition:
@@ -12,6 +13,13 @@ html[data-pd-desktop='1'] {
       outline: none;
       box-shadow: 0 0 0 2px var(--pd-focus-ring);
     }
+  }
+
+  .pd-classic-switch-btn {
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+    border-color: var(--pd-border-subtle);
+    color: var(--pd-text-primary);
+    background: var(--pd-surface-bg);
   }
 
   .pd-appearance-drawer {
@@ -131,8 +139,15 @@ html[data-pd-desktop='1'] {
 
 @media (hover: hover) and (pointer: fine) {
   html[data-pd-desktop='1'] {
-    .pd-appearance-trigger:hover {
+    .pd-appearance-trigger:hover,
+    .pd-classic-switch-trigger:hover {
       background-color: var(--pd-hover-bg);
+    }
+
+    .pd-classic-switch-btn:hover {
+      border-color: var(--pd-border-strong);
+      background-color: var(--pd-hover-bg);
+      color: var(--pd-text-primary);
     }
 
     .pd-skin-card:not(.is-active):not([aria-pressed='true']):hover {

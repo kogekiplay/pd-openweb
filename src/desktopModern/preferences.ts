@@ -61,7 +61,7 @@ export function normalizeDesktopPrefs(raw: unknown): DesktopAppearancePrefs {
 export function resolveEffectiveDesktopSkin(mode: ThemeMode, skinPref?: DesktopSkinPreference): DesktopSkinId {
   if (skinPref === 'translucent-frost') return skinPref;
   if (mode === 'dark') return 'deep-space';
-  return skinPref === 'warm-paper' ? skinPref : 'pure-minimal';
+  return skinPref === 'pure-minimal' ? skinPref : 'warm-paper';
 }
 
 export function resolvePreferredThemeModeForSkin(skinPref: DesktopSkinPreference, currentMode: ThemeMode): ThemeMode {

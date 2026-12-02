@@ -37,5 +37,6 @@ export {
   default as AppThemeScope,
   getAppIdFromLocation,
   getCachedAppColor,
+  setDashboardThemeColor,
   syncThemeFromLocation,
 } from './AppThemeScope';

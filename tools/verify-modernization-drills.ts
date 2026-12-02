@@ -258,10 +258,13 @@ function tierOneRollback(modern: string, classic: string, mobile: string, route:
     load(mobile)('script[src]').last().attr('src'),
     'webpack[singleExtractModules]?src/pages/Mobile/index.tsx',
   );
-  assert.equal(prePaint(modern, '?pd_modern=1', true, 'light', {}).attrs['data-pd-desktop'], '1');
+  const enabled = prePaint(modern, '?pd_modern=1', true, 'light', {});
+  assert.equal(enabled.attrs['data-pd-desktop'], '1', 'Tier 1 开启桌面入口');
+  assert.equal(enabled.attrs['data-pd-skin'], 'warm-paper', 'Tier 1 浅色默认皮肤');
+  assert.equal(enabled.canvas, '#f5f2ec', 'Tier 1 浅色默认画布');
   const stale = {
     'data-pd-desktop': '1',
-    'data-pd-skin': 'translucent-frost',
+    'data-pd-skin': 'warm-paper',
     'data-pd-density': 'compact',
     'data-pd-radius': 'rounded',
     'data-pd-motion': 'reduced',
@@ -269,6 +272,7 @@ function tierOneRollback(modern: string, classic: string, mobile: string, route:
   };
   for (const mode of ['light', 'dark']) {
     const baseline = prePaint(classic, '', true, mode, {});
+    assert.ok(Object.keys(baseline.attrs).every(name => !name.startsWith('data-pd-')), `Tier 1 经典入口 (${mode})`);
     assert.deepEqual(prePaint(modern, '', false, mode, stale), baseline, `Tier 1 全局关闭 (${mode})`);
     assert.deepEqual(prePaint(modern, '?pd_modern=0', true, mode, stale, '1'), baseline, `Tier 1 URL 关闭 (${mode})`);
   }
@@ -385,7 +389,7 @@ function main(root: string): void {
 
   const template = (name: string) => fs.readFileSync(path.join(root, 'src/html-templates', name), 'utf8');
   tierOneRollback(template('desktop-modern.html'), template('index.html'), template('mobile.html'), loadRoutes(root));
-  console.log('PASS Tier 1（全局与 URL 关闭后零属性残留，亮暗画布一致，经典与移动分流正常）');
+  console.log('PASS Tier 1（浅色默认 warm-paper，关闭后零属性残留，亮暗画布和入口分流与经典一致）');
 
   const build = path.join(root, 'build');
   if (!fs.existsSync(build)) {

@@ -15,9 +15,11 @@
 | `src/common/mdcss/basic.css` | 分离公共样式加载并降级旧 WebView CSS | 使用独立选择器和公共变量 | 保持移动核心样式顺序，禁止 CSS 传递导入 Less |
 | `src/common/mdcss/cssImportGraph.spec.ts` | 锁定公共 CSS 导入闭包和入口顺序 | 独立源码测试 | 同步构建入口，保留 CSS 闭包禁止 Less 的断言 |
 | `src/common/mdcss/themes/antd-color.less` | Antd 公共反馈色与阴影的透明阶降级 | 沿用公共 sRGB token | 保留共享控件状态和原透明度 |
+| `src/common/theme/AppThemeScope.spec.ts` | 验证工作台上色、应用优先和平台回退 | 通过公共主题入口验证种子和根节点主色 | 保留部署子路径、应用会话和公共模块边界用例 |
+| `src/common/theme/AppThemeScope.tsx` | 按路由选择应用色、工作台组织色或平台色 | 公共主题引擎负责规范化组织色与切换路由 | 保留应用 URL 优先级、应用会话回退与工作台路由范围 |
 | `src/common/theme/antdThemeResolver.ts` | 应用级 Antd 主题解析槽 | Context 默认返回平台 resolver | 保留经典主题及应用种子回退 |
 | `src/common/theme/appearancePanelSlot.ts` | 用户面板外观入口插槽 | Context 默认无内容 | 保留原菜单行为，保持插槽通用 |
-| `src/common/theme/index.ts` | 导出公共主题、独立 Root 与表格尺寸契约 | 仅导出公共模块 | 保持导出与可选扩展向后兼容 |
+| `src/common/theme/index.ts` | 导出公共主题、工作台组织色、独立 Root 与表格尺寸契约 | 仅导出公共模块 | 保持导出与可选扩展向后兼容 |
 | `src/common/theme/palette.spec.ts` | 验证明暗主题透明阶、通道和功能色 | 纯函数用例 | 随 token 增减更新覆盖和前后对比 |
 | `src/common/theme/palette.ts` | 生成 Chrome 103 安全的透明阶与应用种子色 | 统一 TinyColor 衍生及经典变量名 | 保留变量命名、明暗和透明度语义 |
 | `src/common/theme/standaloneRootHost.spec.ts` | 验证 Root 适配注册、失活及快照时序 | 隔离沙箱与真实主题断言 | 保留同一实例锁色和经典回退用例 |
@@ -58,6 +60,7 @@
 | `src/ming-ui/functions/dialogSelectIcon/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/ming-ui/functions/quickSelectDept/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/ming-ui/functions/quickSelectRole/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/AppHomepage/AppCenter/index.tsx` | 将当前组织工作台配置接入公共主题 | 随配置和组织变化同步，由路由处理离开时的主题切换 | 保留即时选色、组织请求作用域和顶栏遮罩更新 |
 | `src/pages/FormSet/components/columnRules/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Mobile/App/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Mobile/CustomPage/ChartContent.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
@@ -129,7 +132,7 @@
 
 ## 两级回退
 
-1. **Tier 1，关闭入口推广和外观。** 将用户落点切回经典 `/dashboard`（或部署子路径下的同一路由）。对仍访问专用入口的页面，在首屏脚本执行前由部署设置 `window.__PD_DESKTOP_MODERN_ENABLED__ = false`。URL 和本地存储的开关优先于全局默认值。遇到已显式开启的客户端，用 `?pd_modern=0` 覆盖当前请求。确认根节点无 `data-pd-*`，亮暗画布与经典一致，经典 `/dashboard` 实际交付 `index.html`，移动宿主交付 `mobile.html`。显式 `/desktop-modern` 路由仍可交付独立 HTML，因此要切换下载入口时同时切换用户落点。
+1. **Tier 1，关闭入口推广和外观。** 将用户落点切回经典 `/dashboard`（或部署子路径下的同一路由）。对仍访问专用入口的页面，在首屏脚本执行前由部署设置 `window.__PD_DESKTOP_MODERN_ENABLED__ = false`。URL 和本地存储的开关优先于全局默认值。遇到已显式开启的客户端，用 `?pd_modern=0` 覆盖当前请求。开启时验证 `data-pd-desktop="1"`、浅色默认皮肤 `warm-paper` 和画布 `#f5f2ec`。关闭时确认根节点无 `data-pd-*`，亮暗画布与经典一致，经典 `/dashboard` 实际交付 `index.html`，移动宿主交付 `mobile.html`。显式 `/desktop-modern` 路由仍可交付独立 HTML，因此要切换下载入口时同时切换用户落点。
 2. **Tier 2，原子切换产物。** 在发布系统选取已验证的上一版完整产物或上一稳定 Git 标签对应的镜像。以一次部署切换 HTML、manifest、`dist`、静态文件以及配套路由配置。留存旧资产供在途客户端，切换后复查经典与移动直接资源及 HTTP 状态。若需回退仓库历史，由维护者在独立分支回退相应提交，经验证后再合入。演练以虚拟移除桌面入口 HTML、命名资产与 manifest 中的哈希产物验证经典引用完整性，线上切换仍使用完整版本产物。
 
 ## HAP 7.6.x 及后续补丁合并规程

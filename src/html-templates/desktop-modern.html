@@ -12,7 +12,7 @@
                 background-color: #161616;
             }
             html[data-pd-desktop='1'] {
-                background-color: #f7f8fa;
+                background-color: #f5f2ec;
             }
             html[data-pd-desktop='1'][data-pd-skin='pure-minimal'] {
                 background-color: #f7f8fa;
@@ -70,16 +70,22 @@
                     var q = search.charAt(0) === '?' ? search.slice(1) : search;
                     queryFlag = new URLSearchParams(q).get('pd_modern');
                 }
+                var hasClassicCookie = false;
+                try {
+                    hasClassicCookie = /(?:^|;\s*)pd_classic_ui=1(?:\s*;|$)/.test(document.cookie || '');
+                } catch (e) {}
                 var flagEnabled =
                     queryFlag === '0'
                         ? false
                         : queryFlag === '1'
                           ? true
-                          : modernStorage === '0'
+                          : hasClassicCookie
                             ? false
-                            : modernStorage === '1'
-                              ? true
-                              : window.__PD_DESKTOP_MODERN_ENABLED__ !== false;
+                            : modernStorage === '0'
+                              ? false
+                              : modernStorage === '1'
+                                ? true
+                                : window.__PD_DESKTOP_MODERN_ENABLED__ !== false;
 
                 if (!flagEnabled) {
                     clearDesktopAttrs();
@@ -247,9 +253,9 @@
                         ? 'translucent-frost'
                         : isDark
                           ? 'deep-space'
-                          : prefSkin === 'warm-paper'
-                            ? 'warm-paper'
-                            : 'pure-minimal';
+                          : prefSkin === 'pure-minimal'
+                            ? 'pure-minimal'
+                            : 'warm-paper';
 
                 docEl.setAttribute('data-pd-skin', effectiveSkin);
                 docEl.setAttribute('data-pd-density', prefDensity);

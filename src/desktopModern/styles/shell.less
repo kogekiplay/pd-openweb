@@ -50,11 +50,9 @@ html[data-pd-desktop='1'] {
   }
 
   .appPkgHeaderWrap {
-    height: 48px;
     background: var(--pd-shell-bg) !important;
     color: var(--pd-text-primary);
     box-shadow: none !important;
-    border-bottom: 1px solid var(--pd-border-hairline);
 
     .appDetailWrap .appIconAndName,
     .appName {
@@ -139,6 +137,102 @@ html[data-pd-desktop='1'] {
         }
       }
     }
+
+    .LeftAppGroupWrap {
+      .appGroupWrap::after {
+        background-color: var(--pd-border-hairline);
+      }
+
+      .appGroup {
+        color: var(--pd-text-secondary) !important;
+
+        .nameWrap {
+          color: var(--pd-text-secondary) !important;
+
+          svg {
+            color: var(--pd-text-secondary) !important;
+          }
+        }
+
+        &.close {
+          color: var(--pd-text-secondary) !important;
+
+          .nameWrap {
+            color: var(--pd-text-secondary) !important;
+
+            svg {
+              color: var(--pd-text-secondary) !important;
+            }
+          }
+        }
+      }
+
+      .moreIcon,
+      .arrowIcon,
+      .openIcon {
+        color: var(--pd-text-tertiary) !important;
+      }
+
+      .workSheetLeft {
+        background-color: transparent !important;
+        border-right: none !important;
+
+        .workSheetItem {
+          margin: 2px var(--space-2) 2px 0;
+          border-top-left-radius: 0;
+          border-bottom-left-radius: 0;
+          border-top-right-radius: var(--pd-radius-sm, var(--radius-sm));
+          border-bottom-right-radius: var(--pd-radius-sm, var(--radius-sm));
+
+          .nameWrap,
+          .name {
+            color: var(--pd-text-primary) !important;
+          }
+
+          .iconWrap svg {
+            color: var(--pd-text-secondary) !important;
+          }
+
+          &.active {
+            background-color: var(--pd-accent-soft) !important;
+            color: var(--pd-accent-text) !important;
+
+            .nameWrap,
+            .name {
+              color: var(--pd-accent-text) !important;
+              font-weight: 500;
+            }
+
+            .iconWrap svg {
+              color: var(--pd-accent-text) !important;
+            }
+
+            .name::before {
+              display: none;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  body:not(.leftNavigationStyleWrap) .appPkgHeaderWrap {
+    height: 48px;
+    border-bottom: 1px solid var(--pd-border-hairline);
+  }
+
+  body.leftNavigationStyleWrap .appPkgHeaderWrap {
+    height: 100%;
+    border-bottom: none;
+
+    .commonUserHandleWrap {
+      border-top: 1px solid var(--pd-border-hairline);
+
+      .icon,
+      .headerColorSwitch {
+        color: var(--pd-text-secondary) !important;
+      }
+    }
   }
 
   .sideNavWrapper {
@@ -216,7 +310,9 @@ html[data-pd-desktop='1'] {
 
     .workSheetItem {
       margin: 2px var(--space-2);
-      padding: 0 var(--space-3);
+      padding-top: 0;
+      padding-bottom: 0;
+      padding-right: var(--space-3);
       border-radius: var(--radius-sm);
       transition:
         background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
@@ -292,6 +388,43 @@ html[data-pd-desktop='1'] {
         .sortableItem {
           color: var(--pd-text-primary);
         }
+      }
+
+      .LeftAppGroupWrap {
+        .appGroup:hover,
+        .appGroup.close:hover {
+          color: var(--pd-text-primary) !important;
+
+          .nameWrap {
+            color: var(--pd-text-primary) !important;
+
+            svg {
+              color: var(--pd-text-primary) !important;
+            }
+          }
+        }
+
+        .moreIcon:hover,
+        .arrowIcon:hover,
+        .openIcon:hover {
+          color: var(--pd-text-primary) !important;
+        }
+
+        .rightArea:hover,
+        .moreWrap:hover {
+          background-color: var(--pd-hover-bg) !important;
+        }
+
+        .workSheetLeft .workSheetItem:not(.active):hover {
+          background-color: var(--pd-hover-bg) !important;
+        }
+      }
+    }
+
+    body.leftNavigationStyleWrap .appPkgHeaderWrap {
+      .commonUserHandleWrap .icon:hover,
+      .commonUserHandleWrap .headerColorSwitch:hover {
+        color: var(--pd-text-primary) !important;
       }
     }
 
