@@ -1,14 +1,10 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
-// remarkable 2 去掉了 default export，Remarkable 改为具名导出。
-import { Remarkable } from 'remarkable';
-// v2 删掉了 linkify 选项（只 console.warn 然后静默无效），改由插件提供。
-// 注意它那条警告文案已过期：它写 default 导入，实际导出是具名的 { linkify }。
-import { linkify } from 'remarkable/linkify';
 import { highlight, languages } from 'prismjs/components/prism-core';
 import 'prismjs/components/prism-clike';
 import 'prismjs/components/prism-javascript';
 import cx from 'classnames';
 import { get } from 'lodash';
+import MarkdownIt from 'markdown-it';
 import MarkdownWithCSS from 'src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/ChatBot/MarkdownWithCSS';
 import { browserIsMobile } from 'src/utils/common';
 import 'prismjs/themes/prism.css';
@@ -20,16 +16,23 @@ function mergeContent(content) {
     .filter(item => item.type === 'text')
     .map(item => item.text)
     .join('\n');
-} // 创建基础 remarkable 实例
+}
 
 function createMarkdownInstance() {
-  // 不加 .use(linkify) 的话，聊天消息里的裸 URL / 邮箱不再自动成为可点链接。
-  // 实测 v1(linkify:true) 与 v2(.use(linkify)) 在 6 个用例上 5 个逐字节相同，
-  // 唯一差异是 v2 连中文 IDN 域名（http://例子.中国/路径）也能识别，属改善。
-  return new Remarkable({
+  const md = new MarkdownIt({
     html: false,
+    maxNesting: 20,
+    linkify: true,
     typographer: false,
-  }).use(linkify);
+  });
+  // 聊天沿用 URL、www 和邮箱触发自动链接的范围。
+  md.linkify.set({ fuzzyLink: true });
+  const matchLinks = md.linkify.match.bind(md.linkify);
+  md.linkify.match = text => (/www|@|:\/\//.test(text) ? matchLinks(text) : []);
+  md.validateLink = url => !/^data:/i.test(url.trim()) && MarkdownIt.prototype.validateLink(url);
+  md.renderer.rules.s_open = () => '<del>';
+  md.renderer.rules.s_close = () => '</del>';
+  return md;
 }
 
 function sanitizeMdTagChunk(chunk) {
@@ -59,21 +62,17 @@ export default function ({ className, isStreaming, style = {}, markdown, renderC
   if (isStreaming) {
     markdown = sanitizeMdTagChunk(markdown);
     markdown = markdown.replace(/<\/?(?:F(?:I(?:N(?:A(?:L(?:_(?:A(?:N(?:S(?:W(?:E(?:R)?)?)?)?)?)?)?)?)?)?)?)?$/, '');
-  } // 使用 remarkable 的原生渲染，只自定义代码块处理
+  }
 
   const content = useMemo(() => {
-    // 存储自定义块的映射
-    const customBlocks = []; // 创建临时的 remarkable 实例用于本次渲染
-
-    const tempMd = createMarkdownInstance(); // 自定义代码块渲染规则
+    const customBlocks = [];
+    const tempMd = createMarkdownInstance();
 
     tempMd.renderer.rules.fence = function (tokens, idx) {
       const token = tokens[idx];
-      const lang = token.params || ''; // 检查是否是自定义语言标识
+      const lang = token.info.trim();
 
-      const isCustomLang = renderCustomBlock && lang.startsWith('custom_block_');
-
-      if (renderCustomBlock && isCustomLang) {
+      if (renderCustomBlock && lang.startsWith('custom_block_')) {
         // 为自定义块创建占位符
         const blockId = `custom-block-${customBlocks.length}`;
         customBlocks.push({
@@ -86,7 +85,7 @@ export default function ({ className, isStreaming, style = {}, markdown, renderC
 
       const grammar = languages[lang] || languages.javascript;
       const highlighted = highlight(token.content, grammar, lang);
-      return `<pre><code class="${lang}">${highlighted}</code></pre>`;
+      return `<pre><code class="${tempMd.utils.escapeHtml(lang)}">${highlighted}</code></pre>`;
     }; // 渲染 markdown
 
     const html = tempMd.render(markdown || '');

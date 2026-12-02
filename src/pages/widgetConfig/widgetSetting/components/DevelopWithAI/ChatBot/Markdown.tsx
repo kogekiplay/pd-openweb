@@ -1,9 +1,8 @@
 import React, { useMemo } from 'react';
-// remarkable 2 去掉了 default export，Remarkable 改为具名导出。
-import { Remarkable } from 'remarkable';
 import { highlight, languages } from 'prismjs/components/prism-core';
 import 'prismjs/components/prism-clike';
 import 'prismjs/components/prism-javascript';
+import MarkdownIt from 'markdown-it';
 import MarkdownWithCSS from './MarkdownWithCSS';
 
 function genContentFromWithImage(content) {
@@ -28,7 +27,9 @@ const Markdown = React.memo(
       flag,
     } = props;
     const markdown = useMemo(() => {
-      const md = new Remarkable({
+      const md = new MarkdownIt({
+        html: false,
+        maxNesting: 20,
         breaks: true,
         typographer: true,
         highlight(str, lang) {
@@ -40,21 +41,25 @@ const Markdown = React.memo(
           return highlight(str, languages.js);
         },
       });
+      md.validateLink = url => !/^data:/i.test(url.trim()) && MarkdownIt.prototype.validateLink(url);
+      md.renderer.rules.s_open = () => '<del>';
+      md.renderer.rules.s_close = () => '</del>';
 
       // 自定义链接渲染规则，让链接在新页面打开
-      md.renderer.rules.link_open = function (tokens, idx) {
+      md.renderer.rules.link_open = (tokens, idx, options, _env, renderer) => {
         const token = tokens[idx];
-        const href = token.href;
-        const title = token.title ? ` title="${token.title}"` : '';
-        return `<a href="${href}"${title} target="_blank" rel="noopener noreferrer">`;
+        token.attrSet('target', '_blank');
+        token.attrSet('rel', 'noopener noreferrer');
+        return renderer.renderToken(tokens, idx, options);
       };
 
       // 如果是流式传输，只对 jsx 代码块特殊处理
-      const defaultFence = md.renderer.rules.fence; // 保存默认的fence处理器
+      const defaultFence = md.renderer.rules.fence;
+      const { escapeHtml } = md.utils;
 
-      md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+      md.renderer.rules.fence = (tokens, idx, options, env, renderer) => {
         const token = tokens[idx];
-        const lang = token.params.split(/\s+/)[0]; // 获取语言标识
+        const lang = token.info.trim().split(/\s+/)[0];
 
         if (lang === 'mdy.free_field') {
           // 提取 title 和 filename
@@ -77,9 +82,9 @@ const Markdown = React.memo(
             });
           }
 
-          return `<div class="code-card" data-message-id="${id}">
-  <div class="title">${title || '字段控件'}</div>
-  <div class="file-name">${fileName || 'Free_field.jsx'}</div>
+          return `<div class="code-card" data-message-id="${escapeHtml(String(id))}">
+  <div class="title">${escapeHtml(title || '字段控件')}</div>
+  <div class="file-name">${escapeHtml(fileName || 'Free_field.jsx')}</div>
   ${codeIsClosed === false ? '<div class="border-beam"></div>' : ''}
 </div>`;
         }
@@ -89,11 +94,11 @@ const Markdown = React.memo(
             type: lang,
             content: token.content,
             isStreaming,
-          });
+          }) ?? '';
         }
 
         // 其他语言的代码块使用默认的fence处理器
-        return defaultFence.call(self, tokens, idx, options, env, self);
+        return defaultFence(tokens, idx, options, env, renderer);
       };
 
       return md;

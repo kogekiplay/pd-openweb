@@ -132,7 +132,12 @@ let timerId = 0;
 Reflect.set(globalThis, 'Node', FakeNode);
 Reflect.set(globalThis, 'Element', FakeElement);
 Reflect.set(globalThis, '$', jquery);
-Reflect.set(globalThis, 'document', { body, documentElement: html, createElement: () => new FakeElement() });
+Reflect.set(globalThis, 'document', {
+  body,
+  documentElement: html,
+  createElement: () => new FakeElement(),
+  querySelectorAll: (selector: string) => selectors.get(selector) || [],
+});
 Reflect.set(globalThis, 'window', {
   jQuery: jquery,
   setTimeout: (fn: unknown) => {

@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Plot } from '@antv/g2plot';
 import _ from 'lodash';
 import moment from 'moment';
 import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
@@ -56,6 +57,9 @@ const getDualAxesData = (data = []) => {
 export default class LineChart extends React.Component<any, any> {
   declare isMountedComponent: boolean;
   declare lineChartEle: HTMLDivElement | null | undefined;
+  declare chart: Pick<Plot<object>, 'render' | 'update' | 'destroy'> | null;
+  declare chartType: string | null;
+  declare g2plotComponent: typeof import('@antv/g2plot') | null;
   private unsubscribeChartTheme?: () => void;
 
   constructor(props) {
@@ -130,8 +134,9 @@ export default class LineChart extends React.Component<any, any> {
     const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
     const chartTheme = resolveChartThemeTokens({ isDark });
     const { type, total, total1, total2, subTypeTotal = [], hideLegendValue } = chartInfo;
-    const { Line, DualAxes } = this.g2plotComponent || {};
-    if (!this.lineChartEle || !Line || !DualAxes) return;
+    if (!this.lineChartEle || !this.g2plotComponent) return;
+    const { Line, DualAxes } = this.g2plotComponent;
+    if (!Line || !DualAxes) return;
 
     let isAllZero = _.isEmpty(data) || data.every(item => item.value === 0);
     let maxValue = !_.isEmpty(data) && !isAllZero ? Math.max(...data.map(item => item.value)) : 1000;

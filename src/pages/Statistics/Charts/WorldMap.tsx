@@ -149,6 +149,7 @@ const getPointData = reportData => {
 
 export default class extends Component<any, any> {
   declare chartEl: HTMLDivElement | null | undefined;
+  declare PointLayer: typeof import('@antv/l7').PointLayer;
   private isMountedComponent = false;
   private renderId = 0;
   private unsubscribeChartTheme?: () => void;
@@ -368,7 +369,8 @@ export default class extends Component<any, any> {
     const sourceData = getPointData(reportData);
     scene.on('loaded', () => {
       if (this.scene !== scene) return;
-      const pointLayer = new this.PointLayer({})
+      const pointLayer = new this.PointLayer({});
+      pointLayer
         .source(sourceData)
         .shape('circle')
         .size('mag', mag => {

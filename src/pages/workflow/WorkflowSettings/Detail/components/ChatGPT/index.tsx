@@ -1,12 +1,11 @@
 import { Fragment, useEffect, useState } from 'react';
-// remarkable 2 去掉了 default export，Remarkable 改为具名导出。
-import { Remarkable, utils } from 'remarkable';
 import { highlight, languages } from 'prismjs/components/prism-core';
 import 'prismjs/components/prism-clike';
 import 'prismjs/components/prism-javascript';
 import cx from 'classnames';
 import { createParser } from 'eventsource-parser';
 import _ from 'lodash';
+import MarkdownIt from 'markdown-it';
 import styled from 'styled-components';
 import filterXss from 'xss';
 import { Checkbox, Dialog, ScrollView, Textarea } from 'ming-ui';
@@ -17,10 +16,6 @@ import ResponseError from 'src/components/Mingo/ChatBot/components/ResponseError
 import 'src/pages/kc/common/AttachmentsPreview/codeViewer/codeViewer.less';
 import { genBotSessionId } from 'src/utils/agentSession';
 import { AI_FEATURE_TYPE } from 'src/utils/enum';
-
-// v2 删掉了整个 lib/ 目录（只剩 bin/dist/linkify），这两个函数改由根导出的 utils 提供。
-// 在模块作用域解构，下面所有调用点一行都不用动。
-const { escapeHtml, replaceEntities } = utils;
 
 const Null = styled.div`
   > div {
@@ -333,15 +328,20 @@ export default ({ processId, nodeId, codeType = 1, onSave = () => {}, onClose = 
   };
 
   const getMarkdownContent = text => {
-    const md = new Remarkable({
+    const md = new MarkdownIt({
+      html: false,
+      maxNesting: 20,
       highlight(str) {
         return highlight(str, languages.js);
       },
     });
+    md.validateLink = url => !/^data:/i.test(url.trim()) && MarkdownIt.prototype.validateLink(url);
+    md.renderer.rules.s_open = () => '<del>';
+    md.renderer.rules.s_close = () => '</del>';
 
-    md.renderer.rules.link_open = function (tokens, idx) {
-      const title = tokens[idx].title ? ' title="' + escapeHtml(replaceEntities(tokens[idx].title)) + '"' : '';
-      return '<a target="_blank" href="' + escapeHtml(tokens[idx].href) + '"' + title + '>';
+    md.renderer.rules.link_open = (tokens, idx, options, _env, renderer) => {
+      tokens[idx].attrSet('target', '_blank');
+      return renderer.renderToken(tokens, idx, options);
     };
 
     return filterXss(md.render(text));

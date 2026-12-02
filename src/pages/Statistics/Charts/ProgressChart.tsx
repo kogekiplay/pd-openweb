@@ -1,5 +1,6 @@
 import { Component, Fragment } from 'react';
 import { Col, Row } from 'antd';
+import type { Plot } from '@antv/g2plot';
 import { TinyColor } from '@ctrl/tinycolor';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -22,7 +23,13 @@ const getControlMinAndMax = map => {
   return data;
 };
 
-function getProgressTheme({ customPageConfig = {}, isThumbnail }) {
+function getProgressTheme({
+  customPageConfig = {},
+  isThumbnail,
+}: {
+  customPageConfig?: { pageStyleType?: string; widgetBgColor?: string } | undefined;
+  isThumbnail?: boolean | undefined;
+}) {
   const { pageStyleType, widgetBgColor } = customPageConfig;
   const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
   return resolveChartThemeTokens({ isDark, widgetBgColor });
@@ -32,6 +39,7 @@ class ProgressChart extends Component<any, any> {
   declare isUnmounted: boolean;
   declare renderTimer: NodeJS.Timeout | null;
   declare chartEl: HTMLDivElement | null | undefined;
+  declare ProgressChart: Pick<Plot<object>, 'render' | 'update' | 'destroy'> | null;
 
   constructor(props) {
     super(props);

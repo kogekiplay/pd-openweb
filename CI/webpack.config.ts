@@ -367,6 +367,7 @@ const getSplitChunksConfig = alonePath => {
       chunks: 'initial',
       minSize: 2000000,
       cacheGroups: {
+        ...ASYNC_VENDOR_CACHE_GROUPS,
         worksheet: {
           name: 'worksheet',
           minChunks,

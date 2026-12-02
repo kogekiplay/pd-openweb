@@ -1,9 +1,10 @@
-import { Component, lazy, Suspense } from 'react';
+import { Component } from 'react';
 import styled from 'styled-components';
-import { Button, LoadDiv } from 'ming-ui';
+import { Button } from 'ming-ui';
 import accountAjax from 'src/api/account';
 import { browserIsMobile, getToken } from 'src/utils/common';
 import { requireBase64FileToken } from 'src/utils/commonRequestBoundary';
+import AvatarCropper from './AvatarCropper';
 
 const MAX_FILE_SIZE = 1024 * 1024 * 10;
 const DESKTOP_EDITOR_SIZE = 500;
@@ -12,13 +13,11 @@ const DEFAULT_CROP_RADIUS = 200;
 const DESKTOP_PREVIEW_SIZE = 400;
 const MOBILE_PREVIEW_SIZE = 80;
 
-const LoadableAvatar = lazy(() => import('react-avatar-edit'));
-
 const Wrap = styled.div`
   position: fixed;
   bottom: 0;
   height: 50px;
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  border-top: 1px solid var(--color-border-secondary);
   padding: 6px var(--space-5);
   display: flex;
   width: 100%;
@@ -29,11 +28,10 @@ const Wrap = styled.div`
     flex: 1;
     height: 36px;
     background: var(--color-background-primary);
-    border-radius: 22px;
+    border-radius: var(--radius-pill);
     opacity: 1;
     border: 1px solid var(--color-border-primary);
     color: var(--color-text-secondary);
-    border: 1px solid var(--color-border-primary);
     line-height: 36px;
     &.save {
       background: var(--color-primary-solid);
@@ -136,10 +134,10 @@ export default class AvatarEditor extends Component<any, any> {
     };
   };
 
-  getAvatarImageSrc = (image: HTMLImageElement) => {
+  getAvatarImageSrc = (image: HTMLImageElement | ImageBitmap) => {
     const editorSize = this.getEditorSize();
-    const imageWidth = image.naturalWidth || image.width;
-    const imageHeight = image.naturalHeight || image.height;
+    const imageWidth = 'naturalWidth' in image ? image.naturalWidth || image.width : image.width;
+    const imageHeight = 'naturalHeight' in image ? image.naturalHeight || image.height : image.height;
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');
 
@@ -147,7 +145,7 @@ export default class AvatarEditor extends Component<any, any> {
     canvas.height = editorSize;
 
     if (!imageWidth || !imageHeight || !context) {
-      return image.src;
+      return 'src' in image ? image.src : '';
     }
 
     const scale = Math.min(1, editorSize / imageWidth, editorSize / imageHeight);
@@ -170,40 +168,70 @@ export default class AvatarEditor extends Component<any, any> {
   };
 
   loadAvatarFile = file => {
-    const objectUrl = URL.createObjectURL(file);
-    const image = new Image();
     const avatarLoadKey = `${Date.now()}-${file.name}`;
-
     this.revokeAvatarObjectUrl();
-    this.avatarObjectUrl = objectUrl;
     this.avatarLoadKey = avatarLoadKey;
 
-    image.onload = () => {
-      if (this.isUnmounted || this.avatarLoadKey !== avatarLoadKey) {
-        URL.revokeObjectURL(objectUrl);
-        return;
-      }
+    const loadViaObjectUrl = () => {
+      const objectUrl = URL.createObjectURL(file);
+      const image = new Image();
+      this.avatarObjectUrl = objectUrl;
 
-      this.revokeAvatarObjectUrl();
+      image.onload = () => {
+        if (this.isUnmounted || this.avatarLoadKey !== avatarLoadKey) {
+          URL.revokeObjectURL(objectUrl);
+          return;
+        }
 
-      this.setState({
-        src: this.getAvatarImageSrc(image),
-        preview: null,
-        ...this.getAvatarEditorConfig(),
-      });
+        this.revokeAvatarObjectUrl();
+
+        this.setState({
+          src: this.getAvatarImageSrc(image),
+          preview: null,
+          ...this.getAvatarEditorConfig(),
+        });
+      };
+
+      image.onerror = () => {
+        this.revokeAvatarObjectUrl();
+
+        if (this.isUnmounted || this.avatarLoadKey !== avatarLoadKey) {
+          return;
+        }
+
+        alert(_l('图片加载失败'), 2);
+      };
+
+      image.src = objectUrl;
     };
 
-    image.onerror = () => {
-      this.revokeAvatarObjectUrl();
+    // 现代浏览器优先通过 createImageBitmap 解码，原生应用 EXIF 方向并避免额外 ObjectURL 驻留
+    if (typeof window !== 'undefined' && typeof window.createImageBitmap === 'function') {
+      window
+        .createImageBitmap(file)
+        .then(bitmap => {
+          try {
+            if (this.isUnmounted || this.avatarLoadKey !== avatarLoadKey) {
+              return;
+            }
+            this.setState({
+              src: this.getAvatarImageSrc(bitmap),
+              preview: null,
+              ...this.getAvatarEditorConfig(),
+            });
+          } finally {
+            bitmap.close?.();
+          }
+        })
+        .catch(() => {
+          if (!this.isUnmounted && this.avatarLoadKey === avatarLoadKey) {
+            loadViaObjectUrl();
+          }
+        });
+      return;
+    }
 
-      if (this.isUnmounted || this.avatarLoadKey !== avatarLoadKey) {
-        return;
-      }
-
-      alert(_l('图片加载失败'), 2);
-    };
-
-    image.src = objectUrl;
+    loadViaObjectUrl();
   };
 
   onSave = () => {
@@ -274,30 +302,20 @@ export default class AvatarEditor extends Component<any, any> {
     return (
       <div className="mTop25">
         <div className="flexRow" style={{ minHeight: editorSize }}>
-          <Suspense
-            fallback={
-              <div style={{ width: editorSize, height: editorSize }} className="flexRow alignItemsCenter">
-                <LoadDiv />
-              </div>
-            }
-          >
-            <LoadableAvatar
-              key={`${src || 'empty'}-${editorImageWidth}-${editorCropRadius}-${minCropRadius}`}
-              label={label || _l('上传图片')}
-              labelStyle={{ display: 'block', cursor: 'pointer', fontWeight: 700, fontSize: '16px' }}
-              width={src ? editorImageWidth : editorSize}
-              height={editorSize}
-              imageWidth={src ? editorImageWidth : editorSize}
-              exportAsSquare
-              {...(isMobile ? {} : { exportSize: 400 })}
-              cropRadius={editorCropRadius}
-              minCropRadius={minCropRadius}
-              onCrop={this.onCrop}
-              onClose={this.onClose}
-              onBeforeFileLoad={this.onBeforeFileLoad}
-              src={src}
-            />
-          </Suspense>
+          <AvatarCropper
+            key={`${src || 'empty'}-${editorImageWidth}-${editorCropRadius}-${minCropRadius}`}
+            label={label || _l('上传图片')}
+            width={src ? editorImageWidth : editorSize}
+            height={editorSize}
+            exportAsSquare
+            {...(isMobile ? {} : { exportSize: 400 })}
+            cropRadius={editorCropRadius}
+            minCropRadius={minCropRadius}
+            onCrop={this.onCrop}
+            onClose={this.onClose}
+            onBeforeFileLoad={this.onBeforeFileLoad}
+            src={src}
+          />
           {!(from === 'integration' && !preview) && (
             <div className="reviewBox">
               <span className="Block textTertiary mBottom16">{_l('预览')}</span>

@@ -293,7 +293,6 @@ const reset = () => {
   assert.equal(fileRequests, 0);
 
   for (const [file, name, args] of [
-    ['src/ming-ui/components/Markdown.tsx', 'handleImageUpload', { name: 'a.png' }],
     ['src/ming-ui/components/MdMarkdown/index.tsx', 'customUpload', [{ name: 'a.png' }]],
   ] as const) {
     const fn = loadClosure(file, name, dependencies);

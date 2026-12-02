@@ -17,7 +17,12 @@ import { formatrChartValue, getStyleColor } from './common';
 
 const isMobile = browserIsMobile();
 
-const Wrap = styled.div<{ $textPrimary: string; $textSecondary: string }>`
+const Wrap = styled.div<{
+  $textPrimary: string;
+  $textSecondary: string;
+  columnCount: number;
+  bgStyleValue?: string | undefined;
+}>`
   --number-chart-text-primary: ${props => props.$textPrimary};
   --number-chart-text-secondary: ${props => props.$textSecondary};
   color: var(--number-chart-text-primary);
@@ -276,7 +281,11 @@ const getControlMinAndMax = map => {
   return result;
 };
 
-export const replaceColor = (data, customPageConfig = {}, themeColor) => {
+export const replaceColor = (
+  data,
+  customPageConfig: { numberChartColor?: string; numberChartColorIndex?: number } = {},
+  themeColor,
+) => {
   const { numberChartColor, numberChartColorIndex = 1 } = customPageConfig;
 
   const resolveColor = color => {

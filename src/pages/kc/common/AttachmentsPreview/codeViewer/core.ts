@@ -1,13 +1,8 @@
-// remarkable 2 去掉了 default export，Remarkable 改为具名导出。
-import { Remarkable, utils } from 'remarkable';
 import { highlight, languages } from 'prismjs/components/prism-core';
 import 'prismjs/components/prism-clike';
 import 'prismjs/components/prism-javascript';
+import MarkdownIt from 'markdown-it';
 import xss from 'xss';
-
-// v2 删掉了整个 lib/ 目录（只剩 bin/dist/linkify），这两个函数改由根导出的 utils 提供。
-// 在模块作用域解构，下面所有调用点一行都不用动。
-const { escapeHtml, replaceEntities } = utils;
 
 function warpCode(content) {
   return filerXss(`<pre class="mdcode"><code class="language-">${content}</code></pre>`);
@@ -38,28 +33,34 @@ export function renderMarkdown(src, cb = () => {}) {
     .then(res => res.text())
     .then(text => {
       if (new Blob([text]).size < 5 * 1024 * 1024) {
-        const md = new Remarkable({
+        const md = new MarkdownIt({
+          html: false,
+          maxNesting: 20,
           highlight(str) {
             return `<div class="mdcode"><code class="language-">${highlight(str, languages.js)}</code></div>`;
           },
         });
+        md.validateLink = url => !/^data:/i.test(url.trim()) && MarkdownIt.prototype.validateLink(url);
+        md.renderer.rules.s_open = () => '<del>';
+        md.renderer.rules.s_close = () => '</del>';
 
         // mermaid 围栏：不做代码高亮，输出占位 div（内含原始源码），由预览层注入 DOM 后异步渲染成图
         const defaultFence = md.renderer.rules.fence;
 
-        md.renderer.rules.fence = function (tokens, idx, options, env, instance) {
-          const lang = (tokens[idx].params || '').trim().split(/\s+/)[0];
+        md.renderer.rules.fence = (tokens, idx, options, env, renderer) => {
+          const token = tokens[idx];
+          const lang = token.info.trim().split(/\s+/)[0];
 
           if (lang === 'mermaid') {
-            return `<div class="md-mermaid">${escapeHtml(tokens[idx].content)}</div>`;
+            return `<div class="md-mermaid">${md.utils.escapeHtml(token.content)}</div>`;
           }
 
-          return defaultFence.call(this, tokens, idx, options, env, instance);
+          return defaultFence(tokens, idx, options, env, renderer);
         };
 
-        md.renderer.rules.link_open = function (tokens, idx /* , options, env */) {
-          const title = tokens[idx].title ? ' title="' + escapeHtml(replaceEntities(tokens[idx].title)) + '"' : '';
-          return '<a target="_blank" href="' + escapeHtml(tokens[idx].href) + '"' + title + '>';
+        md.renderer.rules.link_open = (tokens, idx, options, _env, renderer) => {
+          tokens[idx].attrSet('target', '_blank');
+          return renderer.renderToken(tokens, idx, options);
         };
 
         cb(null, `<div class="markdown-body">${filerXss(md.render(text))}</div>`);

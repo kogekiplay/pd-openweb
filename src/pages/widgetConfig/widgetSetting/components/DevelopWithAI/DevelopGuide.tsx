@@ -1,9 +1,8 @@
 import { Fragment, useState } from 'react';
-// remarkable 2 去掉了 default export，Remarkable 改为具名导出。
-import { Remarkable } from 'remarkable';
 import { highlight, languages } from 'prismjs/components/prism-core';
 import 'prismjs/components/prism-clike';
 import 'prismjs/components/prism-javascript';
+import MarkdownIt from 'markdown-it';
 import styled from 'styled-components';
 import { Modal } from 'ming-ui';
 import { MarkdownWithCSS } from './ChatBot/MarkdownWithCSS';
@@ -73,13 +72,18 @@ function NameDisplay({ formData, env }) {
 
 const md = mdParts.join('\n\n');
 
-const mdRemarkable = new Remarkable({
+const markdownRenderer = new MarkdownIt({
+  html: false,
+  maxNesting: 20,
   breaks: true,
   typographer: true,
   highlight(str) {
     return highlight(str, languages.js);
   },
 });
+markdownRenderer.validateLink = url => !/^data:/i.test(url.trim()) && MarkdownIt.prototype.validateLink(url);
+markdownRenderer.renderer.rules.s_open = () => '<del>';
+markdownRenderer.renderer.rules.s_close = () => '</del>';
 
 export default function DevelopGuide() {
   const [visible, setVisible] = useState(false);
@@ -90,7 +94,7 @@ export default function DevelopGuide() {
           <Con>
             <MarkdownWithCSS
               dangerouslySetInnerHTML={{
-                __html: mdRemarkable.render(md),
+                __html: markdownRenderer.render(md),
               }}
             />
           </Con>

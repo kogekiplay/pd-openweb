@@ -22,24 +22,25 @@ import Sheet from './lottie/table.json';
 
 const Wrap = styled.div`
   background-color: var(--color-background-primary);
-  border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) var(--radius-sm);
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--radius-md);
   overflow: hidden;
   box-shadow: var(--shadow-lg);
   .title {
     padding: 0 var(--space-3) var(--space-3);
   }
   .typeMenuWrap {
-    border-right: 1px solid var(--color-border-primary);
+    border-right: 1px solid var(--color-border-secondary);
     width: 180px;
     background: var(--color-background-secondary);
     padding: var(--space-4) 6px;
     .viewTypeItem {
       line-height: 36px;
-      border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) var(--radius-sm);
+      border-radius: var(--radius-sm);
       padding: 0 13px;
       position: relative;
       &:hover {
-        background: rgba(0, 0, 0, 0.04);
+        background: var(--color-background-hover);
       }
       .viewName {
         font-weight: 400;
@@ -65,10 +66,10 @@ const Wrap = styled.div`
       width: 152px;
       max-width: 152px;
       height: 36px;
-      border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) var(--radius-sm);
+      border-radius: var(--radius-sm);
       padding: 0 6px;
       &:hover {
-        background: rgba(0, 0, 0, 0.04);
+        background: var(--color-background-hover);
       }
     }
     .addCustomView {
@@ -146,8 +147,9 @@ const Wrap = styled.div`
 const GuildWrap = styled.div`
   width: 280px;
   background: var(--color-background-card);
+  border: 1px solid var(--color-border-secondary);
   box-shadow: var(--shadow-lg);
-  border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) var(--radius-sm);
+  border-radius: var(--radius-md);
   left: 100%;
   justify-content: space-between;
   padding: var(--space-5) var(--space-5) var(--space-4) var(--space-5);
@@ -222,8 +224,7 @@ const GuildText = {
     img: Resource,
   },
 };
-const LoadableLottie = lazy(() => import('react-lottie'));
-const LOTTIE_EVENT_LISTENERS = [];
+const LoadableLottie = lazy(() => import('./LottiePreview'));
 export default class AddViewDisplayMenu extends Component<any, any> {
   static override propTypes = {};
   static defaultProps = {};
@@ -342,17 +343,7 @@ export default class AddViewDisplayMenu extends Component<any, any> {
                   </div>
                   <div className="rightCon">
                     <Suspense fallback={null}>
-                      <LoadableLottie
-                        options={{
-                          autoplay: true,
-                          loop: false,
-                          animationData: GuildText[id].img,
-                          rendererSettings: {
-                            preserveAspectRatio: 'xMidYMid slice',
-                          },
-                        }}
-                        eventListeners={LOTTIE_EVENT_LISTENERS}
-                      />
+                      <LoadableLottie animationData={GuildText[id].img} loop={false} autoplay />
                     </Suspense>
                   </div>
                 </GuildWrap>

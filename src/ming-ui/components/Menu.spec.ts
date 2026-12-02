@@ -79,6 +79,7 @@ Reflect.set(globalThis, 'document', {
   documentElement: Object.assign(documentRoot, { clientWidth: 500 }),
   body,
   querySelector: (selector: string) => selectors.get(selector)?.[0] || null,
+  querySelectorAll: (selector: string) => selectors.get(selector) || [],
   addEventListener: (_event: string, listener: unknown) => listeners.add(listener),
   removeEventListener: (_event: string, listener: unknown) => listeners.delete(listener),
 });

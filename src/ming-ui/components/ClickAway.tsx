@@ -61,15 +61,18 @@ export function getDomNode(value: unknown, visited = new Set<object>()): Node | 
 
 export function getClickAwayExceptions(values: readonly unknown[] = []): Node[] {
   return values.flatMap(value => {
-    if (window.jQuery && (value instanceof window.jQuery || typeof value === 'string')) {
-      const nodes: unknown =
-        typeof value === 'string'
-          ? window.jQuery(value).toArray()
-          : object(value) && typeof value['toArray'] === 'function'
-            ? Reflect.apply(value['toArray'], value, [])
-            : [];
+    if (typeof value === 'string') {
+      try {
+        return Array.from(document.querySelectorAll(value));
+      } catch (error) {
+        if (!object(error) || error['name'] !== 'SyntaxError') throw error;
+        return window.jQuery ? window.jQuery(value).toArray() : [];
+      }
+    }
+    if (object(value) && typeof value['toArray'] === 'function') {
+      const nodes: unknown = Reflect.apply(value['toArray'], value, []);
       if (!Array.isArray(nodes)) return [];
-      return Array.from(nodes).flatMap((item: unknown) => {
+      return nodes.flatMap((item: unknown) => {
         const node = getDomNode(item);
         return node ? [node] : [];
       });
@@ -90,7 +93,7 @@ function shouldTriggerClickAway({
   exceptions: readonly Node[];
   specialFilter?: ((target: Node) => unknown) | undefined;
 }): boolean {
-  if (!isDomNode(target) || !el || !window.jQuery) return false;
+  if (!isDomNode(target) || !el) return false;
   return (
     !el.contains(target) &&
     exceptions.every(node => !node.contains(target)) &&
