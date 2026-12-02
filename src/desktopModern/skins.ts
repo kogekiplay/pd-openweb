@@ -131,7 +131,7 @@ const FROST = {
   },
 };
 
-const RADIUS = { sharp: [2, 4, 6, 8], default: [4, 6, 8, 12], rounded: [6, 8, 12, 16] } as const;
+const RADIUS = { sharp: [2, 3, 4, 6], default: [4, 6, 8, 12], rounded: [6, 10, 14, 18] } as const;
 const DENSITY = {
   compact: [22, 28, 36, 12, 28, 8, 32],
   default: [24, 32, 40, 16, 34, 12, 40],
@@ -146,6 +146,10 @@ function appearanceVars({ radius, density }: DesktopAppearancePrefs) {
     '--pd-radius-sm': `${sm}px`,
     '--pd-radius-md': `${md}px`,
     '--pd-radius-lg': `${lg}px`,
+    '--radius-xs': `${xs}px`,
+    '--radius-sm': `${sm}px`,
+    '--radius-md': `${md}px`,
+    '--radius-lg': `${lg}px`,
     '--pd-control-height-sm': `${controlSm}px`,
     '--pd-control-height': `${control}px`,
     '--pd-control-height-lg': `${controlLg}px`,

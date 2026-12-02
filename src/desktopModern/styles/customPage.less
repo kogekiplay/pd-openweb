@@ -1,0 +1,91 @@
+/* 自定义页面桌面现代化适配（和谐顶栏、去冷蓝画布、全站圆角与卡片质感接入，绝不破坏背景图与显式深色大屏）
+   硬约束：严格限定在 html[data-pd-desktop='1']；零硬编码色值、零裸圆角、零档位裸 px、零 backdrop-filter、Chrome 103 兼容。 */
+
+html[data-pd-desktop='1'] {
+  .CustomPageContentWrap {
+    > header.customPageHeader:not(.hide):not(.embedPageHeader):not([style*='z-index: 0']):not([style*='ffffffcc']) {
+      background-color: var(--pd-surface-bg) !important;
+      border-bottom: 1px solid var(--pd-border-hairline);
+      box-shadow: none !important;
+      --title-color: var(--pd-text-primary);
+      --icon-color: var(--pd-text-secondary);
+      --icon-hover-color: var(--pd-accent);
+
+      .pageName {
+        color: var(--pd-text-primary);
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .hoverGray {
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+        transition:
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          color var(--pd-duration-fast) var(--pd-ease-out-expo);
+      }
+    }
+
+    > .content > .customPageContent:first-child:not([style*='ffffffcc']) {
+      background-color: var(--pd-shell-bg) !important;
+      --title-color: var(--pd-text-primary);
+      --icon-color: var(--pd-text-secondary);
+      --icon-hover-color: var(--pd-accent);
+      --bg-color: var(--pd-border-hairline);
+      --widget-color: var(--pd-surface-bg);
+      --widget-title-color: var(--pd-text-primary);
+      --widget-icon-color: var(--pd-text-secondary);
+      --widget-icon-hover-color: var(--pd-accent);
+    }
+
+    .cardStyleWrap {
+      border-radius: var(--pd-radius-lg, var(--radius-lg)) !important;
+    }
+
+    .componentsWrap > .react-grid-layout > .resizableWrap > .widgetContent:not(.richText):not(.tabs):not(.card):not(.image):not(.subsection) {
+      border-radius: var(--pd-radius-lg, var(--radius-lg)) !important;
+    }
+
+    .tabsBody .widgetContent:not(.richText):not(.tabs):not(.card):not(.image):not(.subsection) {
+      border-radius: var(--pd-radius-md, var(--radius-md)) !important;
+    }
+
+    .statisticsCard {
+      border-radius: inherit;
+    }
+
+    > .content > .customPageContent:not([style*='ffffffcc']) {
+      .cardStyleWrap {
+        background-color: var(--pd-surface-bg) !important;
+        border: 1px solid var(--pd-border-hairline) !important;
+        box-shadow: var(--pd-shadow-card);
+
+        .tabsHeader::after {
+          background: var(--pd-border-hairline);
+        }
+      }
+
+      .componentsWrap > .react-grid-layout > .resizableWrap > .widgetContent:not(.richText):not(.tabs):not(.card):not(.image):not(.subsection) {
+        background-color: var(--pd-surface-bg) !important;
+        border: 1px solid var(--pd-border-hairline);
+        box-shadow: var(--pd-shadow-card);
+      }
+
+      .tabsBody .widgetContent:not(.richText):not(.tabs):not(.card):not(.image):not(.subsection) {
+        background-color: var(--pd-surface-bg) !important;
+
+        &.solidBorder {
+          border: 1px solid var(--pd-border-hairline) !important;
+        }
+      }
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-pd-desktop='1'] {
+    .CustomPageContentWrap > header.customPageHeader:not(.hide):not(.embedPageHeader):not([style*='z-index: 0']):not([style*='ffffffcc']) .hoverGray:hover {
+      background-color: var(--pd-hover-bg);
+      color: var(--pd-text-primary);
+    }
+  }
+}

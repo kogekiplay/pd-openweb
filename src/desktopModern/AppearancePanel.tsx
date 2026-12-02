@@ -94,10 +94,10 @@ const THEME_MODE_OPTIONS: ReadonlyArray<{ id: ThemeModePreference; label: string
 ];
 
 const SKIN_OPTIONS: readonly SkinCardOption[] = [
-  { id: 'warm-paper', title: '温润纸感', subtitle: 'Warm Paper · 默认', previewMode: 'light' },
-  { id: 'pure-minimal', title: '纯净极简白', subtitle: 'Pure Minimal · 清透干练', previewMode: 'light' },
-  { id: 'deep-space', title: '深空护眼暗', subtitle: 'Deep Space · 低眩光暗色', previewMode: 'dark' },
-  { id: 'translucent-frost', title: '微透质感', subtitle: 'Translucent Frost · 轻透玻璃' },
+  { id: 'warm-paper', title: '温润纸感', subtitle: '舒缓柔和 · 默认', previewMode: 'light' },
+  { id: 'pure-minimal', title: '纯净极简白', subtitle: '清透干练', previewMode: 'light' },
+  { id: 'deep-space', title: '深空护眼暗', subtitle: '低眩光护眼', previewMode: 'dark' },
+  { id: 'translucent-frost', title: '微透质感', subtitle: '轻透玻璃层次' },
 ];
 
 const DENSITY_OPTIONS: ReadonlyArray<{ id: DesktopDensity; label: string }> = [

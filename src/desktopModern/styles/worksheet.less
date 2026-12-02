@@ -28,6 +28,28 @@ html[data-pd-desktop='1'] {
       border-bottom: 1px solid var(--pd-border-hairline);
     }
 
+    .workSheetViewItem {
+      &.active {
+        .name {
+          color: var(--pd-accent-text);
+        }
+
+        .icon-arrow-down {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 0 var(--space-2) 0 var(--space-1);
+          color: var(--pd-text-tertiary);
+        }
+
+        &::after {
+          height: 2px;
+          background-color: var(--pd-accent);
+          border-radius: var(--radius-pill);
+        }
+      }
+    }
+
     .quickFilterWrap {
       background: var(--pd-surface-bg);
       border-bottom: 1px solid var(--pd-border-hairline);
@@ -204,6 +226,10 @@ html[data-pd-desktop='1'][data-pd-density='comfortable'] {
 
 @media (hover: hover) and (pointer: fine) {
   html[data-pd-desktop='1'] {
+    .worksheetSheet .workSheetViewItem.active .icon-arrow-down:hover {
+      color: var(--pd-accent-text);
+    }
+
     .workSheetRecordInfo .recordInfoCon {
       .recordHeader {
         .prevRecordBtn:not(.disable):hover,

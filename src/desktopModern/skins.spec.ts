@@ -120,10 +120,16 @@ const densityVars = {
 };
 const radiusVars = {
   '--pd-radius-xs': [2, 4, 6],
-  '--pd-radius-sm': [4, 6, 8],
-  '--pd-radius-md': [6, 8, 12],
-  '--pd-radius-lg': [8, 12, 16],
+  '--pd-radius-sm': [3, 6, 10],
+  '--pd-radius-md': [4, 8, 14],
+  '--pd-radius-lg': [6, 12, 18],
 };
+const globalRadiusKeys = [
+  ['--radius-xs', '--pd-radius-xs'],
+  ['--radius-sm', '--pd-radius-sm'],
+  ['--radius-md', '--pd-radius-md'],
+  ['--radius-lg', '--pd-radius-lg'],
+] as const;
 
 function assertContrast(text: string, bg: string | InstanceType<typeof TinyColor>, minimum: number, label: string) {
   const ratio = readability(text, bg);
@@ -182,7 +188,8 @@ for (const [mode, skinId] of renderStates) {
       assert.doesNotMatch(value, forbiddenValue, `${label} ${key}`);
       if (key === '--pd-glow-ambient') assert.match(value, /^radial-gradient\(640px circle at 12% 0%, /);
       else if (key.includes('shadow') || key === '--pd-inset-highlight') assert.match(value, /^(?:inset )?0 /);
-      else if (key.startsWith('--pd-radius-') || key in densityVars) assert.match(value, /^\d+px$/, `${label} ${key}`);
+      else if (key.startsWith('--pd-radius-') || key.startsWith('--radius-') || key in densityVars)
+        assert.match(value, /^\d+px$/, `${label} ${key}`);
       else assert.match(value, /^(?:#[\da-f]{6}|rgba\([^)]+\))$/i, `${label} ${key}`);
     }
     if (skinId === 'pure-minimal') assert.equal(new TinyColor(skin['--pd-hover-bg']).getAlpha(), 0.065);
@@ -356,6 +363,10 @@ for (const [radiusIndex, radius] of (['sharp', 'default', 'rounded'] as const).e
     for (const mode of ['light', 'dark'] as const) {
       const skin = buildDesktopSkinVars(mode, PLATFORM_PRIMARY, prefs);
       for (const [key, levels] of Object.entries(radiusVars)) assert.equal(skin[key], `${levels[radiusIndex]}px`);
+      for (const [legacyKey, pdKey] of globalRadiusKeys) {
+        assert.equal(skin[legacyKey], skin[pdKey], `${mode} ${radius} ${legacyKey} must match ${pdKey}`);
+        assert.ok(DESKTOP_SKIN_VAR_KEYS.includes(legacyKey), `${legacyKey} must be registered in DESKTOP_SKIN_VAR_KEYS`);
+      }
       for (const [key, levels] of Object.entries(densityVars)) assert.equal(skin[key], `${levels[densityIndex]}px`);
       const config = buildDesktopAntdTheme(mode, PLATFORM_PRIMARY, prefs);
       assert.equal(config.token?.motion, undefined);

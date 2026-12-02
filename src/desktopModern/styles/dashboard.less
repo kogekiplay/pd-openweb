@@ -49,7 +49,7 @@ html[data-pd-desktop='1'] {
       .chartCollectCard,
       > .flexRow > .flex,
       > .flex {
-        border-radius: var(--radius-lg) !important;
+        border-radius: var(--pd-radius-lg, var(--radius-lg)) !important;
         background: var(--pd-surface-bg) !important;
         border: 1px solid var(--pd-border-hairline);
         box-shadow: var(--pd-shadow-card) !important;
@@ -59,6 +59,14 @@ html[data-pd-desktop='1'] {
           transform var(--pd-duration-fast) var(--pd-ease-out-expo);
       }
 
+      .sortItem {
+        margin-bottom: var(--pd-card-padding, var(--space-4));
+      }
+
+      .cardTitle {
+        padding-left: var(--pd-card-padding, var(--space-4));
+      }
+
       .cardTitle .titleText {
         font-weight: 600;
         letter-spacing: -0.01em;
@@ -66,7 +74,7 @@ html[data-pd-desktop='1'] {
       }
 
       .cardTitle .viewAll {
-        border-radius: var(--radius-sm);
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
         color: var(--pd-text-tertiary);
         transition:
           background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
@@ -74,7 +82,7 @@ html[data-pd-desktop='1'] {
       }
 
       .processItem {
-        border-radius: var(--radius-md);
+        border-radius: var(--pd-radius-md, var(--radius-md));
         transition: background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
 
         .countText {
@@ -86,7 +94,7 @@ html[data-pd-desktop='1'] {
       }
 
       .tabItem {
-        border-radius: var(--radius-sm);
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
         color: var(--pd-text-secondary);
         transition:
           background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
@@ -116,7 +124,8 @@ html[data-pd-desktop='1'] {
       }
 
       .listItem {
-        border-radius: var(--radius-sm);
+        min-height: var(--pd-nav-item-height, 34px);
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
         transition: background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
       }
     }

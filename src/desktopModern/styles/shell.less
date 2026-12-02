@@ -20,9 +20,9 @@ html[data-pd-desktop='1'] {
     --dashboard-search-hover-bg: var(--pd-hover-bg);
 
     > div:nth-child(2) > div {
-      height: 32px;
+      height: var(--pd-control-height, 32px);
       padding: 0 var(--space-3);
-      border-radius: var(--radius-md);
+      border-radius: var(--pd-radius-md, var(--radius-md));
       background: var(--pd-subtle-bg);
       border: 1px solid var(--pd-border-hairline);
       font-size: var(--font-sm);
@@ -246,7 +246,8 @@ html[data-pd-desktop='1'] {
 
     .moduleEntry,
     .resourceEntry {
-      border-radius: var(--radius-md);
+      min-height: var(--pd-nav-item-height, 34px);
+      border-radius: var(--pd-radius-md, var(--radius-md));
       transition:
         background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
         color var(--pd-duration-fast) var(--pd-ease-out-expo),
@@ -296,7 +297,7 @@ html[data-pd-desktop='1'] {
 
     #container {
       margin: var(--space-2) var(--space-3) var(--space-3) var(--space-2);
-      border-radius: var(--radius-lg);
+      border-radius: var(--pd-radius-lg, var(--radius-lg));
       background: var(--pd-surface-bg);
       border: 1px solid var(--pd-border-hairline);
       box-shadow: var(--pd-shadow-card);
@@ -313,13 +314,13 @@ html[data-pd-desktop='1'] {
       padding-top: 0;
       padding-bottom: 0;
       padding-right: var(--space-3);
-      border-radius: var(--radius-sm);
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
       transition:
         background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
         color var(--pd-duration-fast) var(--pd-ease-out-expo);
 
       .nameWrap {
-        height: 36px;
+        height: var(--pd-nav-item-height, 34px);
         color: var(--pd-text-primary);
       }
 

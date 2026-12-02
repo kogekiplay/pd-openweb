@@ -1533,10 +1533,12 @@ for (const c of parityCases) {
 {
   const styleFiles = [
     'shell.less',
+    'dashboard.less',
     'primitives.less',
     'tokens.less',
     'frost.less',
     'worksheet.less',
+    'customPage.less',
     'workflow.less',
     'admin.less',
     'appearancePanel.less',
@@ -1555,10 +1557,13 @@ for (const c of parityCases) {
 
   const shellLess = styleContents['shell.less'];
   const worksheetLess = styleContents['worksheet.less'];
+  const customPageLess = styleContents['customPage.less'];
   const workflowLess = styleContents['workflow.less'];
+  const adminLess = styleContents['admin.less'];
   const primitivesLess = styleContents['primitives.less'];
   const tokensLess = styleContents['tokens.less'];
   const frostLess = styleContents['frost.less'];
+  const indexLess = fs.readFileSync(path.join(__dirname, 'index.less'), 'utf8');
 
   // shell.less：左侧导航栏不得被压成 48px；.LeftAppGroupWrap .workSheetLeft 透明去边框且不得覆盖树形缩进 padding-left
   const extractBraceBlock = (src: string, anchor: RegExp, label: string): string => {
@@ -1655,21 +1660,60 @@ for (const c of parityCases) {
     /\.LeftAppGroupWrap[\s\S]*\.workSheetLeft\s+\.workSheetItem:not\(\.active\):hover[\s\S]*background-color\s*:\s*var\(--pd-hover-bg\)\s*!important\s*;/,
   );
 
-  // Chrome 103 兼容：shell.less、worksheet.less 与 workflow.less 禁止 CSS4 :not(a b) 或 :not(a, b) 复杂选择器
+  // Chrome 103 兼容：shell.less、worksheet.less、customPage.less 与 workflow.less 禁止 CSS4 :not(a b) 或 :not(a, b) 复杂选择器
   for (const [name, css] of [
     ['shell.less', shellLess],
     ['worksheet.less', worksheetLess],
+    ['customPage.less', customPageLess],
     ['workflow.less', workflowLess],
+    ['admin.less', adminLess],
   ] as const) {
     const notArgs = [...css.matchAll(/:not\(([^)]+)\)/g)].map(m => m[1]);
     for (const arg of notArgs) {
+      const stripped = arg.replace(/'[^']*'|"[^"]*"/g, '').trim();
       assert.strictEqual(
-        /[\s,]/.test(arg.trim()),
+        /[\s,]/.test(stripped),
         false,
         `${name} 禁止使用 Chrome 103 不兼容的 CSS4 :not(${arg}) 选择器`,
       );
     }
   }
+
+  // tokens.less：.pd-lucide-icon 必须使用 :where() 零优先级防止压过 display: none，且修复 .ming.Item 绝对定位图标垂直居中
+  assert.match(tokensLess, /:where\(html\[data-pd-desktop='1'\]\s+\.pd-lucide-icon\)\s*\{[\s\S]*display:\s*inline-flex;/);
+  assert.match(
+    tokensLess,
+    /\.ming\.Item\s+\.Item-content\s+\.Icon\.pd-lucide-icon\s*\{[\s\S]*top:\s*0;[\s\S]*bottom:\s*0;[\s\S]*height:\s*100%;/,
+  );
+
+  // admin.less：管理后台专属卡片（含 .analysis .content）必须严格限定在 html[data-pd-desktop='1'].AppAdmin 下
+  const adminScopedBlock = extractBraceBlock(
+    adminLess,
+    /html\[data-pd-desktop='1'\]\.AppAdmin\s*\{/,
+    'admin.less html[data-pd-desktop=1].AppAdmin',
+  );
+  assert.match(adminScopedBlock, /#mainContainer\s*\{/);
+  assert.match(adminScopedBlock, /\.analysis\s+\.content\s*\{/);
+  const adminUnscopedBlock = extractBraceBlock(
+    adminLess,
+    /\nhtml\[data-pd-desktop='1'\]\s*\{/,
+    'admin.less unscoped html[data-pd-desktop=1]',
+  );
+  assert.strictEqual(
+    /\.analysis\s+\.content|\.basicInfo\s+\.infoCard|\.infoWrap\s+\.content|#mainContainer|#menuList/.test(
+      adminUnscopedBlock,
+    ),
+    false,
+    'admin.less 管理后台专属选择器不得出现在未带 .AppAdmin 的根块中',
+  );
+
+  // customPage.less：被 index.less 引入、严格在 html[data-pd-desktop='1'] 下、零 backdrop-filter、接入 --pd-radius-*
+  assert.match(indexLess, /@import\s+['"]\.\/styles\/customPage\.less['"]\s*;/);
+  assert.match(customPageLess, /^[\s\S]*?html\[data-pd-desktop='1'\]\s*\{/);
+  assert.strictEqual(/backdrop-filter\s*:/i.test(customPageLess), false, 'customPage.less 禁止使用 backdrop-filter');
+  assert.match(customPageLess, /\.cardStyleWrap\s*\{[\s\S]*border-radius:\s*var\(--pd-radius-lg,\s*var\(--radius-lg\)\)/);
+  assert.match(customPageLess, /\.widgetContent:not\(\.richText\)[\s\S]*border-radius:\s*var\(--pd-radius-(?:lg|md),\s*var\(--radius-(?:lg|md)\)\)/);
+  assert.match(shellLess, /\.workSheetItem[\s\S]*\.nameWrap\s*\{[\s\S]*height:\s*var\(--pd-nav-item-height,\s*34px\);/);
 
   // workflow.less 与 shell.less：工作流编辑器点阵画布/去冰蓝顶栏/悬浮缩放条/零 backdrop-filter + 右侧聊天栏与表单配置顶栏和谐化
   assert.strictEqual(/backdrop-filter\s*:/i.test(workflowLess), false, 'workflow.less 禁止对画布/滚动容器使用 backdrop-filter');
@@ -2468,7 +2512,7 @@ async function runPhase2SkinRuntimeChecks() {
   assert.ok(drawerHtml.includes('浅色') && drawerHtml.includes('深色') && drawerHtml.includes('跟随系统'));
   assert.ok(drawerHtml.includes('界面主题'), 'AppearancePanelDrawer 必须包含「界面主题」分区');
   assert.ok(drawerHtml.includes('温润纸感'), 'AppearancePanelDrawer 必须包含温润纸感');
-  assert.ok(drawerHtml.includes('Warm Paper · 默认'), '温润纸感必须标记为默认');
+  assert.ok(drawerHtml.includes('舒缓柔和 · 默认'), '温润纸感必须标记为默认');
   assert.ok(drawerHtml.indexOf('温润纸感') < drawerHtml.indexOf('纯净极简白'), '温润纸感必须排在第一项');
   assert.strictEqual(drawerHtml.includes('主题色'), false, 'AppearancePanelDrawer 不得包含自由选色器');
   assert.ok(drawerHtml.includes('圆角与动效'), 'AppearancePanelDrawer 必须包含「圆角与动效」分区');

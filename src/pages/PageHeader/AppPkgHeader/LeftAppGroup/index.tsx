@@ -15,6 +15,7 @@ import appManagementApi from 'src/api/appManagement';
 import CreateNew from 'worksheet/common/WorkSheetLeft/CreateNew';
 import Drag from 'worksheet/common/WorkSheetLeft/Drag';
 import { convertColor } from 'worksheet/common/WorkSheetLeft/WorkSheetItem';
+import useGroupHeight from 'worksheet/common/WorkSheetLeft/useGroupHeight';
 import {
   addAppSection,
   clearSheetList,
@@ -87,9 +88,9 @@ const AppSectionItem = props => {
   const [dialogImportExcel, setDialogImportExcel] = useState(false);
   const [isDrag, setIsDrag] = useState(false);
   const [createType, setCreateType] = useState('');
-  const [sectionsHeight, setSectionsHeight] = useState({});
   const isActive = !childrenVisible && isCurrentChildren;
   const singleRef = useRef<any>(undefined);
+  const sectionItemsRef = useGroupHeight(childrenVisible && !isDrag, !isDrag);
 
   useEffect(() => {
     const id = `AppSectionRef-${item.workSheetId}`;
@@ -261,25 +262,12 @@ const AppSectionItem = props => {
 
               if (classList.contains('appGroup') || classList.contains('nameWrap') || classList.contains('arrowIcon')) {
                 props.setUnfoldAppSectionId(!childrenVisible ? item.workSheetId : null);
-                const elWrap = document.querySelector(`.appGroupWrap-${item.workSheetId} .workSheetLeft>.flex`);
-                const childrens = elWrap.querySelectorAll(':scope > div');
-                let height = 8;
-                childrens.forEach(el => {
-                  const groupItems = el.querySelector('.groupItems');
-                  height = height + 44 + (groupItems ? parseFloat(groupItems.style.height) : 0);
-                });
-                setSectionsHeight({ ...sectionsHeight, [item.workSheetId]: height });
-                setTimeout(() => {
-                  setSectionsHeight({ ...sectionsHeight, [item.workSheetId]: undefined });
-                }, 300);
-                setTimeout(() => {
-                  setChildrenVisible(!childrenVisible);
-                  if (childrenVisible) {
-                    localStorage.setItem(childrenHideKey, 1);
-                  } else {
-                    localStorage.removeItem(childrenHideKey);
-                  }
-                }, 0);
+                setChildrenVisible(!childrenVisible);
+                if (childrenVisible) {
+                  localStorage.setItem(childrenHideKey, 1);
+                } else {
+                  localStorage.removeItem(childrenHideKey);
+                }
               }
             }}
             onMouseDown={() => {
@@ -353,18 +341,7 @@ const AppSectionItem = props => {
             )}
           </div>
         )}
-        <div
-          className={cx('overflowHidden heightTransition', {
-            hide: sectionsHeight[item.workSheetId] ? false : !childrenVisible || isDrag,
-          })}
-          style={{
-            height: sectionsHeight[item.workSheetId]
-              ? !childrenVisible || isDrag
-                ? 0
-                : sectionsHeight[item.workSheetId]
-              : undefined,
-          }}
-        >
+        <div ref={sectionItemsRef} className="overflowHidden heightTransition">
           <SinglelLeftGroup
             ref={singleRef}
             projectId={projectId}

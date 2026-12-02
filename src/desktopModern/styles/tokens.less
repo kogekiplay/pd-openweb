@@ -1,5 +1,20 @@
 /* 桌面现代化基础 Token：字体栈、动效物理曲线、等宽数字、Lucide 图标对齐、细滚动条与 4 维属性支持 */
 
+:where(html[data-pd-desktop='1'] .pd-lucide-icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+}
+
+:where(html[data-pd-desktop='1'] .pd-lucide-icon > svg) {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
 html[data-pd-desktop='1'] {
   --pd-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'HarmonyOS Sans SC',
     'Microsoft YaHei UI', sans-serif;
@@ -47,23 +62,18 @@ html[data-pd-desktop='1'] {
     font-variant-numeric: tabular-nums lining-nums;
   }
 
-  .pd-lucide-icon {
+  .pd-lucide-icon::before {
+    content: none !important;
+  }
+
+  .ming.Item .Item-content .Icon.pd-lucide-icon {
+    top: 0;
+    bottom: 0;
+    height: 100%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    line-height: 1;
-    vertical-align: -0.125em;
-    flex-shrink: 0;
-
-    &::before {
-      content: none !important;
-    }
-
-    > svg {
-      display: block;
-      width: 1em;
-      height: 1em;
-    }
+    vertical-align: middle;
   }
 
   ::-webkit-scrollbar {

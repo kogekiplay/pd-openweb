@@ -1,7 +1,9 @@
-/* 组织管理后台壳层、侧栏密度、首页 Bento 卡片与 .mdAntTable 统一风格 */
+/* 组织管理后台壳层、侧栏密度、首页 Bento 卡片与 .mdAntTable 统一风格
+   硬约束：管理后台专属选择器（含 .analysis .content / .basicInfo .infoCard / .infoWrap .content）
+   严格限定在 html[data-pd-desktop='1'].AppAdmin 之下，杜绝泄漏至自定义页面统计卡片。 */
 
-html[data-pd-desktop='1'] {
-  .AppAdmin #mainContainer {
+html[data-pd-desktop='1'].AppAdmin {
+  #mainContainer {
     background-color: var(--pd-shell-bg);
   }
 
@@ -86,7 +88,9 @@ html[data-pd-desktop='1'] {
       color: var(--pd-accent-on-solid);
     }
   }
+}
 
+html[data-pd-desktop='1'] {
   .mdAntTable {
     .ant-table {
       font-variant-numeric: tabular-nums lining-nums;
@@ -108,7 +112,7 @@ html[data-pd-desktop='1'] {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html[data-pd-desktop='1'] {
+  html[data-pd-desktop='1'].AppAdmin {
     #menuList .listContainer {
       .subTitle:hover,
       .shrinkNav:not(.activeSubTitle):hover,
@@ -130,7 +134,9 @@ html[data-pd-desktop='1'] {
       box-shadow: var(--pd-shadow-card-hover);
       transform: translateY(-1px);
     }
+  }
 
+  html[data-pd-desktop='1'] {
     .mdAntTable .ant-table tbody > tr:hover > td {
       background: var(--pd-hover-bg) !important;
     }

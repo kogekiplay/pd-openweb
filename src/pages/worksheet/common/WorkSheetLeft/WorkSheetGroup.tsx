@@ -9,6 +9,7 @@ import { getTranslateInfo } from 'src/utils/app';
 import Drag from './Drag';
 import MoreOperation from './MoreOperation';
 import WorkSheetItem, { convertColor } from './WorkSheetItem';
+import useGroupHeight from './useGroupHeight';
 
 export default function WorkSheetGroup(props) {
   const { appItem, ...otherProps } = props;
@@ -29,7 +30,10 @@ export default function WorkSheetGroup(props) {
   );
   const [popupVisible, setPopupVisible] = useState(false);
   const [isDrag, setIsDrag] = useState(false);
-  const [groupHide, setGroupHide] = useState(false);
+  const groupItemsRef = useGroupHeight(
+    sheetListVisible && childrenVisible && !isDrag,
+    sheetListVisible && !isDrag,
+  );
   const isActive = !childrenVisible && isCurrentChildren;
   const showIcon =
     currentPcNaviStyle === 3 && hideFirstSection && appItem.firstGroupIndex === 0
@@ -128,17 +132,10 @@ export default function WorkSheetGroup(props) {
               if (classList.contains('nameWrap') || classList.contains('name') || classList.contains('arrowIcon')) {
                 if (!childrenVisible) {
                   localStorage.setItem(childrenOpenKey, 1);
-                  setGroupHide(false);
-                  setTimeout(() => {
-                    setChildrenVisible(!childrenVisible);
-                  }, 0);
                 } else {
                   localStorage.removeItem(childrenOpenKey);
-                  setChildrenVisible(!childrenVisible);
-                  setTimeout(() => {
-                    setGroupHide(true);
-                  }, 300);
                 }
+                setChildrenVisible(!childrenVisible);
               }
             } else {
               setPopupVisible(!popupVisible);
@@ -203,10 +200,7 @@ export default function WorkSheetGroup(props) {
             ))}
         </div>
         {sheetListVisible && (
-          <div
-            className={cx('groupItems overflowHidden', { hide: isDrag || groupHide })}
-            style={{ height: childrenVisible ? (childrenItems.length ? childrenItems.length * 44 + 1 : 0) : 0 }}
-          >
+          <div ref={groupItemsRef} className="groupItems overflowHidden">
             {renderGroupItems()}
           </div>
         )}

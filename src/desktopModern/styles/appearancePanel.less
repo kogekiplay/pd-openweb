@@ -27,10 +27,19 @@ html[data-pd-desktop='1'] {
     color: var(--pd-text-primary);
     border-left: 1px solid var(--pd-border-hairline);
     box-shadow: var(--pd-shadow-float);
+
+    .ant-drawer-header {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--pd-border-hairline);
+    }
+
+    .ant-drawer-body {
+      padding: var(--space-2) var(--space-4) var(--space-4);
+    }
   }
 
   .pd-appearance-section {
-    padding: var(--space-4) 0;
+    padding: var(--space-3) 0;
     border-bottom: 1px solid var(--pd-border-hairline);
 
     &:last-child {
@@ -41,18 +50,18 @@ html[data-pd-desktop='1'] {
       font-size: var(--font-sm);
       font-weight: 600;
       color: var(--pd-text-primary);
-      margin-bottom: var(--space-3);
+      margin-bottom: var(--space-2);
     }
 
     .pd-appearance-section-desc {
       font-size: var(--font-xs);
       color: var(--pd-text-tertiary);
       margin-top: var(--space-2);
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
     .pd-appearance-subblock {
-      margin-top: var(--space-3);
+      margin-top: var(--space-2);
 
       &:first-of-type {
         margin-top: 0;
@@ -62,21 +71,21 @@ html[data-pd-desktop='1'] {
     .pd-appearance-sublabel {
       font-size: var(--font-xs);
       color: var(--pd-text-secondary);
-      margin-bottom: var(--space-2);
+      margin-bottom: var(--space-1);
     }
   }
 
   .pd-skin-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
+    gap: var(--space-2);
   }
 
   .pd-skin-card {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
-    padding: var(--space-3);
+    padding: var(--space-2);
     border-radius: var(--pd-radius-md, var(--radius-md));
     background: var(--pd-surface-bg);
     border: 1px solid var(--pd-border-hairline);
@@ -101,19 +110,25 @@ html[data-pd-desktop='1'] {
     }
 
     .pd-skin-title {
-      margin-top: var(--space-1);
+      margin-top: 2px;
       color: var(--pd-text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .pd-skin-subtitle {
       line-height: 1.35;
       color: var(--pd-text-tertiary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   }
 
   .pd-skin-swatch {
     width: 100%;
-    height: 48px;
+    height: 40px;
     border-radius: var(--pd-radius-sm, var(--radius-sm));
     border: 1px solid var(--pd-border-hairline);
     overflow: hidden;
