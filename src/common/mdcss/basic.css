@@ -26,8 +26,8 @@ button {
 
 body {
   font-family:
-    'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Micro Hei',
-    sans-serif !important;
+    'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI',
+    sans-serif;
   width: 100%;
   height: 100%;
 }

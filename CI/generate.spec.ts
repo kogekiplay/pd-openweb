@@ -7,6 +7,11 @@ const harness: import('../scripts/spec-harness').SpecHarness = require('../scrip
 const root = path.resolve(__dirname, '..');
 const originalSource = process.env['CI_GENERATE_BEFORE_SOURCE'];
 const source = fs.readFileSync(path.join(__dirname, 'generate.ts'), 'utf8');
+const ciUtils: {
+  getEntryName: (src: string, filename: string) => string;
+  getEntryFromHtml: (filename: string) => { type: string; src: string | null; origin: string } | undefined;
+} = require('./utils.ts');
+
 interface Scenario {
   type?: string;
   name?: string;
@@ -14,6 +19,7 @@ interface Scenario {
   nodeEnv?: 'production' | 'development';
   apiServer?: string;
   manifest: unknown;
+  useRealTemplate?: boolean;
 }
 interface Generated {
   html: string;
@@ -24,8 +30,10 @@ async function generate(scenario: Scenario, codeSource = source): Promise<Genera
   const filename = scenario.filename || 'fixture.html';
   const nodeEnv = scenario.nodeEnv || 'production';
   const templatePath = '/fixtures/templates';
-  const template =
+  const fixture =
     '<!doctype html><html><head><script>/* zero-fouc-marker */</script></head><body><script src="webpack[index]?fixture"></script></body></html>';
+  const realEntry = scenario.useRealTemplate ? ciUtils.getEntryFromHtml(filename) : undefined;
+  const template = realEntry ? fs.readFileSync(path.join(root, 'src/html-templates', filename), 'utf8') : fixture;
   const manifestPath = path.join(root, 'build/dist', type === 'index' ? '' : type, 'manifest.json');
   const outputs = new Map<string, string>();
   const manifestReads: string[] = [];
@@ -67,8 +75,8 @@ async function generate(scenario: Scenario, codeSource = source): Promise<Genera
       if (name === './utils.ts')
         return {
           htmlTemplatesPath: templatePath,
-          getEntryName: () => scenario.name || 'fixture-entry',
-          getEntryFromHtml: () => ({ type, src: 'fixture', origin: 'webpack[index]?fixture' }),
+          getEntryName: realEntry ? ciUtils.getEntryName : () => scenario.name || 'fixture-entry',
+          getEntryFromHtml: () => realEntry ?? { type, src: 'fixture', origin: 'webpack[index]?fixture' },
         };
       if (name === './publishConfig.ts')
         return { apiServer: scenario.apiServer || '/wwwapi/', webpackPublicPath: '/dist/pack/' };
@@ -144,58 +152,45 @@ async function main(): Promise<void> {
       /Invalid (webpack manifest|manifest entry|manifest js|manifest css)/,
     );
 
-  // 1. 纯净经典 index.html 与受保护模板均 0 桌面现代化残留
-  const indexAndModernManifest = {
-    ...named,
-    'desktop-modern-fixture': { js: 'desktop-modern.entry.js', css: 'desktop-modern.abc123.css' },
-  };
-  const pureIndex = await generate({ filename: 'index.html', type: 'index', manifest: indexAndModernManifest });
-  assert.deepEqual(paths(pureIndex.html).styles, ['/dist/pack/base.css', '/dist/pack/fixture.css']);
-  assert.doesNotMatch(
-    pureIndex.html,
-    /__PD_DESKTOP_MODERN_CSS__|__PD_DESKTOP_MODERN_JS__|desktop-modern\.abc123\.css|desktop-modern\.entry\.js/,
-  );
+  const { getEntryName, getEntryFromHtml } = ciUtils;
+  const indexKey = getEntryName('src/router/', 'index.html');
+  const desktopAssets = { js: 'index.app.entry.js', css: 'index.app.css' };
+  const indexManifest = { ...named, [indexKey]: desktopAssets };
+  const index = await generate({ filename: 'index.html', useRealTemplate: true, manifest: indexManifest });
+  assert.deepEqual(paths(index.html).styles, ['/dist/pack/base.css', '/dist/pack/index.app.css']);
+  assert.ok(paths(index.html).scripts.includes('/dist/pack/index.app.entry.js'));
+  const $index = cheerio.load(index.html);
+  const headScript = $index('head script:not([src])').text();
+  assert.match(headScript, /data-pd-desktop/);
+  assert.doesNotMatch(headScript, /pd_modern|pd_desktop_modern|__PD_DESKTOP_MODERN_ENABLED__/);
+  const indexStyle = $index('head link[href="/dist/pack/index.app.css"]');
+  assert.equal(indexStyle.attr('rel'), 'stylesheet');
+  assert.equal(indexStyle.attr('disabled'), undefined);
+  assert.equal(indexStyle.attr('onload'), undefined);
+  assert.match(index.html, /__customSubPath__\s*=\s*window\.__customSubPath__\s*\|\|\s*['"]{2}/);
 
-  // 2. 独立入口 desktop-modern.html 以原生阻塞 <link> 注入桌面增强 CSS，实现真 Zero-FOUC
-  const modernEntry = await generate({
-    filename: 'desktop-modern.html',
-    type: 'index',
-    name: 'desktop-modern-fixture',
-    manifest: indexAndModernManifest,
-  });
-  assert.deepEqual(paths(modernEntry.html).styles, ['/dist/pack/base.css', '/dist/pack/desktop-modern.abc123.css']);
-  assert.ok(paths(modernEntry.html).scripts.includes('/dist/pack/desktop-modern.entry.js'));
-  assert.doesNotMatch(modernEntry.html, /__PD_DESKTOP_MODERN_CSS__|__PD_DESKTOP_MODERN_JS__/);
-
-  // 3. __customSubPath__ 保留已有全局变量，不被重置为空串
-  assert.match(pureIndex.html, /__customSubPath__\s*=\s*window\.__customSubPath__\s*\|\|\s*['"]{2}/);
-
-  // 4. 内联 <script> 中 JSON.stringify 对 `<` 做 \u003c 转义，防止 </script> 闭合注入
   const escapedScript = await generate({
     filename: 'index.html',
-    type: 'index',
+    useRealTemplate: true,
     apiServer: '/wwwapi/</script><img src=x>',
-    manifest: indexAndModernManifest,
+    manifest: indexManifest,
   });
   assert.doesNotMatch(escapedScript.html, /\/wwwapi\/<\/script>/);
   assert.match(escapedScript.html, /\\u003c\/script>/);
 
-  for (const protectedTemplate of [
-    { filename: 'mobile.html', type: 'index' },
-    { filename: 'mobileChart.html', type: 'single' },
-    { filename: 'custompageshare.html', type: 'singleExtractModules' },
-    { filename: 'nativeEmbedCustomWidget.html', type: 'single' },
-    { filename: 'portalLogin.html', type: 'index' },
-  ]) {
-    const prodRes = await generate({
-      filename: protectedTemplate.filename,
-      type: protectedTemplate.type,
-      manifest: indexAndModernManifest,
+  for (const filename of ['mobile.html', 'mobileChart.html', 'custompageshare.html', 'nativeEmbedCustomWidget.html', 'portalLogin.html']) {
+    const entry = getEntryFromHtml(filename);
+    assert.ok(entry?.src);
+    const entryKey = getEntryName(entry.src, filename);
+    const assets = { js: `${entryKey}.js`, css: `${entryKey}.css` };
+    const prod = await generate({
+      filename,
+      type: entry.type,
+      useRealTemplate: true,
+      manifest: { ...indexManifest, [entryKey]: assets },
     });
-    assert.doesNotMatch(
-      prodRes.html,
-      /__PD_DESKTOP_MODERN_CSS__|__PD_DESKTOP_MODERN_JS__|desktop-modern\.abc123\.css|desktop-modern\.entry\.js/,
-    );
+    assert.ok(paths(prod.html).scripts.some(value => value.endsWith(assets.js)), filename);
+    assert.doesNotMatch(prod.html, /data-pd-desktop|__PD_DESKTOP_MODERN_CSS__|__PD_DESKTOP_MODERN_JS__|index\.app\./, filename);
   }
 
   if (originalSource) {
@@ -204,7 +199,7 @@ async function main(): Promise<void> {
       assert.equal((await generate(scenario, before)).html, (await generate(scenario)).html);
   }
   console.log(
-    `Actual production HTML generation passed: ${cases.length} layouts, pure index.html & dedicated desktop-modern.html isolation, __customSubPath__ preservation, inline script escaping, aggregate arrays, unused fields, missing entries and 7 invalid consumed payloads${originalSource ? ', historical HTML byte comparison' : ''}`,
+    `Actual production HTML generation passed: ${cases.length} layouts, single modern index.html and protected entry isolation, __customSubPath__ preservation, inline script escaping, aggregate arrays, unused fields, missing entries and 7 invalid consumed payloads${originalSource ? ', historical HTML byte comparison' : ''}`,
   );
 }
 main().catch(error => {

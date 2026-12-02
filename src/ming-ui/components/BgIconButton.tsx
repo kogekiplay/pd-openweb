@@ -5,6 +5,7 @@ import PropTypes from 'prop-types';
 import { Tooltip } from 'ming-ui/antd-components';
 import { browserIsMobile } from 'src/utils/common';
 import styled from 'src/utils/typedStyled';
+import Icon from './Icon';
 
 const isMobile = browserIsMobile();
 
@@ -65,8 +66,8 @@ interface BgIconButtonProps {
   iconStyle?: CSSProperties | undefined;
   /** 'small' 用小一号的图标和文字 */
   size?: 'normal' | 'small' | undefined;
-  /** 图标名，渲染成 icon-<icon>；给了 iconComponent 就不用它（propTypes 里标了必填，实际有调用方只给 iconComponent） */
-  icon?: string | undefined;
+  /** 图标名，渲染成 <Icon icon={icon} />；传 ReactNode 或 iconComponent 时按原节点渲染 */
+  icon?: ReactNode | undefined;
   /** 自定义图标节点，优先于 icon */
   iconComponent?: ReactNode;
   text?: ReactNode;
@@ -112,8 +113,10 @@ function BgIconButton({
       >
         {iconComponent ? (
           iconComponent
+        ) : typeof icon === 'string' ? (
+          <Icon icon={icon} className={cx('btnIcon', iconClassName)} style={iconStyle} />
         ) : (
-          <i className={cx(`btnIcon icon icon-${icon}`, iconClassName)} style={iconStyle}></i>
+          icon
         )}
         {text && <span className="btnText">{text}</span>}
       </Con>

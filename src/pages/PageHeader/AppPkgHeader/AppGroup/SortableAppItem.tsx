@@ -238,7 +238,7 @@ let SortableAppItem = class SortableAppItem extends Component<any, any> {
               <SvgIcon
                 size={20}
                 url={value.iconUrl}
-                fill={['light'].includes(appPkg.themeType) ? appPkg.iconColor : '#fff'}
+                fill="currentColor"
                 className="mRight5"
               />
             )}

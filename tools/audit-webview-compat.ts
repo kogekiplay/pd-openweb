@@ -2,7 +2,7 @@
  * Chrome 103 WebView 兼容及桌面现代化边界门禁。
  *
  * 默认检查源码，且在 build/files 与 build/dist 同时存在时检查受保护入口和核心 CSS。
- * --dist-core 检查核心 CSS、受保护入口的直接样式表、产物 CSS 嵌套及桌面入口增量包体预算。
+ * --dist-core 检查核心 CSS、受保护入口的直接样式表、产物 CSS 嵌套及桌面入口包体预算。
  * --dist 对所有产物 CSS 做完整检查，用于审计存量兼容问题。
  */
 const fs: typeof import('node:fs') = require('node:fs');
@@ -19,11 +19,10 @@ interface Issue {
 interface Result {
   fileCount: number;
   issues: Issue[];
-  desktopEntryIncrement?: string;
+  desktopEntrySize?: string;
 }
 
 const REQUIRED_ENTRIES = [
-  'index.html',
   'mobile.html',
   'mobileChart.html',
   'mobileFlowChart.html',
@@ -54,13 +53,13 @@ const REQUIRED_ENTRIES = [
 ];
 const DESKTOP_MARKER = /desktopModern|desktop-modern|__PD_(?:SYNC_)?DESKTOP_[\w-]*|data-pd-desktop/i;
 const DESKTOP_IMPORT = /(?:^|[\\/])(?:desktopModern|desktop-modern)(?=$|[\\/.?#])/i;
-const DESKTOP_TEMPLATE = 'desktop-modern.html';
-const DESKTOP_ENTRY_KEY = /^desktop-modern-[0-9a-f]+$/;
-const CLASSIC_ENTRY_KEY = /^index-[0-9a-f]+$/;
-const DESKTOP_STARTUP_VALUE = /(?:^|[^\w-])(?:data-pd-desktop|desktop-modern|mountMainApp)(?![\w-])/;
+const DESKTOP_TEMPLATE = 'index.html';
+const DESKTOP_ENTRY_KEY = /^index-[0-9a-f]+$/;
+const DESKTOP_STARTUP_VALUE = /(?:^|[^\w-])data-pd-desktop(?![\w-])/;
 const MIN_DESKTOP_JS_BYTES = 500;
 const KIB = 1024;
-const DESKTOP_ENTRY_BUDGET_KIB = { js: 25, css: 12 };
+// 上一次双入口构建的主站直接资源基线向上取整（含静态语言脚本，JS 3792、CSS 540 KiB），加原有增量预算。
+const DESKTOP_ENTRY_BUDGET_KIB = { js: 3817, css: 552 };
 const JAVASCRIPT_MIME =
   /^(?:application\/(?:x-)?(?:ecmascript|javascript)|text\/(?:(?:x-)?(?:ecmascript|javascript)|javascript1\.[0-5]|jscript|livescript))$/i;
 const ASSET_ORIGIN = 'https://build.invalid';
@@ -468,7 +467,7 @@ function entryAssets(
 function readProtectedEntries(buildDir: string, issues: Issue[], cssOnly = false): ProtectedEntry[] {
   const entries: ProtectedEntry[] = [];
   for (const [name, required] of protectedEntryNames(buildDir)) {
-    if (cssOnly && (name === 'index.html' || (!required && !/^(?:mobile|public)|share|embed/i.test(name)))) {
+    if (cssOnly && !required && !/^(?:mobile|public)|share|embed/i.test(name)) {
       continue;
     }
     const filename = path.join(buildDir, 'files', name);
@@ -510,7 +509,7 @@ function checkProtectedEntries(buildDir: string): Result {
       } else if (value && typeof value === 'object') {
         for (const [key, asset] of Object.entries(value)) {
           const entryPath = keyPath ? `${keyPath}.${key}` : key;
-          const desktopKey = DESKTOP_MARKER.test(key);
+          const desktopKey = DESKTOP_MARKER.test(key) || (!keyPath && DESKTOP_ENTRY_KEY.test(key));
           if (!desktopEntry && desktopKey && variant) {
             result.issues.push({ filename, message: `受保护构建的 manifest 包含桌面资产条目 ${entryPath}` });
           }
@@ -669,15 +668,36 @@ function sharedSourceRoots(rootDir: string): string[] {
   return files;
 }
 
+function protectedTemplateSourceRoots(rootDir: string, desktopRoot: string, issues: Issue[]): string[] {
+  const { load }: typeof import('cheerio') = require('cheerio');
+  const templates = filesUnder(path.join(rootDir, 'src/html-templates'), name => name.endsWith('.html'), false);
+  return templates.flatMap(filename => {
+    if (path.basename(filename) === DESKTOP_TEMPLATE) return [];
+    const $ = load(fs.readFileSync(filename, 'utf8'));
+    return $('script[src]').toArray().flatMap(element => {
+      const entry = /^webpack\[(?:index|single|singleExtractModules)\]\?(src\/[\w./-]+)$/.exec(element.attribs.src)?.[1];
+      if (!entry) return [];
+      const source = sourceCandidates(path.resolve(rootDir, entry), false).find(isFile);
+      if (source === desktopRoot || DESKTOP_IMPORT.test(entry)) {
+        issues.push({ filename, message: '受保护模板引用桌面入口或桌面模块', snippet: entry });
+        return [];
+      }
+      return source ? [source] : [];
+    });
+  });
+}
+
 function scanSourceGraph(rootDir: string) {
   rootDir = fs.realpathSync(rootDir);
   const sharedRoots = sharedSourceRoots(rootDir);
-  const classicRoot = path.join(rootDir, 'src/router/index.tsx');
-  const roots = isFile(classicRoot) ? [...sharedRoots, classicRoot] : sharedRoots;
+  const desktopRoot = path.join(rootDir, 'src/router/index.tsx');
+  const appRoot = path.join(rootDir, 'src/router/mountApp.tsx');
+  const issues: Issue[] = [];
+  const roots = [...sharedRoots, ...protectedTemplateSourceRoots(rootDir, desktopRoot, issues)];
+  if (isFile(appRoot)) roots.push(appRoot);
   const parents = new Map<string, string | undefined>(roots.map(file => [file, undefined]));
   const dependencies = new Map<string, string[]>();
   const resolved = new Map<string, string | undefined>();
-  const issues: Issue[] = [];
   const relative = (filename: string) => path.relative(rootDir, filename).split(path.sep).join('/');
 
   function projectSource(filename: string) {
@@ -720,7 +740,7 @@ function scanSourceGraph(rootDir: string) {
         target = resolveSource(base, stylesheet);
         if (target) break;
       }
-      if (DESKTOP_IMPORT.test(request) || (target && DESKTOP_IMPORT.test(relative(target)))) {
+      if (target === desktopRoot || DESKTOP_IMPORT.test(request) || (target && DESKTOP_IMPORT.test(relative(target)))) {
         const intended = target ?? bases.find(projectSource);
         const chain = [intended ? relative(intended) : request];
         for (let importer = filename; importer; importer = parents.get(importer)) chain.push(relative(importer));
@@ -728,7 +748,7 @@ function scanSourceGraph(rootDir: string) {
         issues.push({
           filename,
           line: lineAt(index),
-          message: '受保护源码反向依赖 desktopModern 或 desktop-modern',
+          message: '受保护源码反向依赖桌面入口或桌面模块',
           snippet: chain.reverse().join(' -> '),
         });
       } else if (target) {
@@ -750,7 +770,7 @@ function checkSourceCss(rootDir: string, graph: ReturnType<typeof scanSourceGrap
     ...filesUnder(path.join(rootDir, 'src/common/mdcss'), name => name.endsWith('.css')),
     ...filesUnder(path.join(rootDir, 'src/common/mdcss/themes'), name => name.endsWith('.less'), false),
   ]);
-  // 经典主站的独立 PC 页面参与依赖红线检查，共享或移动端可达的样式参与兼容检查。
+  // 主站共享路由参与依赖红线检查，共享或移动端可达的样式参与兼容检查。
   const shared = new Set(graph.sharedRoots);
   for (const file of shared) {
     if (STYLE_FILE.test(file)) files.add(file);
@@ -776,13 +796,6 @@ function hasDesktopStartup(filename: string, text: string): boolean {
 
   function visit(node: import('typescript').Node): true | undefined {
     const parent = node.parent;
-    if (ts.isIdentifier(node) && node.text === 'mountMainApp') {
-      if (
-        (ts.isCallExpression(parent) && parent.expression === node) ||
-        (ts.isPropertyAccessExpression(parent) && parent.name === node)
-      )
-        return true;
-    }
     if (ts.isStringLiteralLike(node) || ts.isRegularExpressionLiteral(node)) {
       // 块名数组、对象键和独立字符串不能证明模块包含启动逻辑。
       if (
@@ -850,82 +863,23 @@ function directEntryFiles(buildDir: string, name: string, html: string, result: 
   return { js, css };
 }
 
-function checkDesktopEntryBudget(
-  buildDir: string,
-  manifestFile: string,
-  manifest: Record<string, unknown>,
-  desktop: ReturnType<typeof directEntryFiles>,
-  result: Result,
-): string[] | undefined {
-  const classicKeys = Object.keys(manifest).filter(key => CLASSIC_ENTRY_KEY.test(key));
-  if (classicKeys.length !== 1) {
-    result.issues.push({
-      filename: manifestFile,
-      message: '桌面入口增量预算要求主站 manifest 中有唯一的 index-<hash> 入口',
-    });
-    return;
-  }
-
-  const classicEntry = manifest[classicKeys[0]];
-  const { filename: classicJs } = manifestEntryAsset(buildDir, '', classicEntry, 'js');
-  const { filename: classicCss } = manifestEntryAsset(buildDir, '', classicEntry, 'css');
-  if (!classicJs || !classicCss) {
-    const missing = [!classicJs && 'JS', !classicCss && 'CSS'].filter(Boolean).join(' 和 ');
-    result.issues.push({
-      filename: manifestFile,
-      message: `经典入口 ${classicKeys[0]} 缺少有效的 ${missing} 产物，无法计算桌面入口增量`,
-    });
-    return;
-  }
-
-  const classicName = 'index.html';
-  const classicHtml = path.join(buildDir, 'files', classicName);
-  if (!isFile(classicHtml)) {
-    result.issues.push({ filename: classicHtml, message: '缺少经典 HTML 入口，无法计算桌面入口增量' });
-    return;
-  }
-
-  result.fileCount++;
-  const issueCount = result.issues.length;
-  const classic = directEntryFiles(buildDir, classicName, fs.readFileSync(classicHtml, 'utf8'), result);
-  for (const [kind, asset] of [
-    ['js', classicJs],
-    ['css', classicCss],
-  ] as const) {
-    if (classic[kind].has(asset)) continue;
-    result.issues.push({
-      filename: classicHtml,
-      message: `经典入口缺少直接引用的 manifest ${kind.toUpperCase()} 产物`,
-      snippet: path.relative(buildDir, asset),
-    });
-  }
-  if (result.issues.length !== issueCount) return;
-
-  const gzipSizes = new Map<string, number>();
-  function totalGzipBytes(files: Set<string>): number {
-    let total = 0;
-    for (const file of files) {
-      const bytes = gzipSizes.get(file) ?? gzipSync(fs.readFileSync(file)).byteLength;
-      gzipSizes.set(file, bytes);
-      total += bytes;
-    }
-    return total;
-  }
-  result.desktopEntryIncrement = (['js', 'css'] as const)
+function checkDesktopEntryBudget(buildDir: string, desktop: ReturnType<typeof directEntryFiles>, result: Result): string[] {
+  result.desktopEntrySize = (['js', 'css'] as const)
     .map(kind => {
-      const size = totalGzipBytes(desktop[kind]) - totalGzipBytes(classic[kind]);
+      const files = desktop[kind];
+      const size = [...files].reduce((bytes, file) => bytes + gzipSync(fs.readFileSync(file)).byteLength, 0);
       const budget = DESKTOP_ENTRY_BUDGET_KIB[kind];
       const label = kind.toUpperCase();
       if (size > budget * KIB) {
         result.issues.push({
           filename: path.join(buildDir, 'files', DESKTOP_TEMPLATE),
-          message: `桌面入口直接资产的 ${label} gzip 增量 ${size} 字节超出预算 ${budget} KiB`,
+          message: `桌面入口直接资产的 ${label} gzip 总量 ${size} 字节超出预算 ${budget} KiB`,
         });
       }
-      return `${label} ${size >= 0 ? '+' : ''}${(size / KIB).toFixed(1)} KiB gzip (预算 ≤${budget} KiB)`;
+      return `${label} ${(size / KIB).toFixed(1)} KiB gzip (预算 ≤${budget} KiB)`;
     })
     .join('，');
-  return [...gzipSizes.keys()];
+  return [...desktop.js, ...desktop.css];
 }
 
 function checkDistCore(buildDir: string): Result {
@@ -936,7 +890,6 @@ function checkDistCore(buildDir: string): Result {
   const mainCssFiles = new Set<string>();
   const desktopStyles = new Set<string>();
   let desktopScripts = new Set<string>();
-  let mainManifest: { filename: string; entries: Record<string, unknown> } | undefined;
   let budgetFiles: string[] = [];
 
   for (const variant of DIST_VARIANTS) {
@@ -959,14 +912,13 @@ function checkDistCore(buildDir: string): Result {
     }
 
     const desktopKeys = Object.keys(manifest).filter(key => DESKTOP_ENTRY_KEY.test(key));
-    if (!desktopKeys.length && Object.hasOwn(manifest, 'desktopModernCss')) desktopKeys.push('desktopModernCss');
-    if (!variant && !desktopKeys.length) {
-      result.issues.push({ filename, message: '主站 manifest 缺少 desktop-modern-<hash> 或 desktopModernCss 入口' });
+    if (!variant && desktopKeys.length !== 1) {
+      result.issues.push({ filename, message: '主站 manifest 必须包含唯一 index-<hash> 入口' });
     }
-    if (!variant && desktopKeys.length) {
-      desktopScripts = checkDesktopScripts(buildDir, filename, manifest, desktopKeys, result);
-      mainManifest = { filename, entries: manifest };
+    if (variant && desktopKeys.length) {
+      result.issues.push({ filename, message: '独立页构建的 manifest 包含桌面 index-<hash> 入口' });
     }
+    if (!variant) desktopScripts = checkDesktopScripts(buildDir, filename, manifest, desktopKeys, result);
 
     for (const key of ['css', ...desktopKeys]) {
       const { reference, filename: asset } = manifestEntryAsset(buildDir, variant, manifest[key], 'css');
@@ -986,6 +938,7 @@ function checkDistCore(buildDir: string): Result {
 
   const desktopHtml = path.join(buildDir, 'files', DESKTOP_TEMPLATE);
   if (isFile(desktopHtml)) {
+    const issueCount = result.issues.length;
     result.fileCount++;
     const html = fs.readFileSync(desktopHtml, 'utf8');
     const assets = entryAssets(buildDir, DESKTOP_TEMPLATE, html, 'desktop');
@@ -1007,11 +960,9 @@ function checkDistCore(buildDir: string): Result {
         snippet: path.relative(buildDir, asset),
       });
     }
-    const issueCount = result.issues.length;
     const directFiles = directEntryFiles(buildDir, DESKTOP_TEMPLATE, html, result);
-    if (mainManifest && result.issues.length === issueCount) {
-      budgetFiles =
-        checkDesktopEntryBudget(buildDir, mainManifest.filename, mainManifest.entries, directFiles, result) ?? [];
+    if (desktopScripts.size && desktopStyles.size && result.issues.length === issueCount) {
+      budgetFiles = checkDesktopEntryBudget(buildDir, directFiles, result);
     }
   } else {
     result.issues.push({ filename: desktopHtml, message: '缺少桌面 HTML 入口' });
@@ -1101,7 +1052,7 @@ function main(args: string[], rootDir: string): number {
     const { fileCount, issues } = result;
     console.log(`${flag} ${issues.length ? '失败' : '通过'}，检查 ${fileCount} 个文件，发现 ${issues.length} 处问题。`);
     if (flag === '--dist-core') {
-      console.log(`  桌面入口增量：${result.desktopEntryIncrement ?? '无法计算，请检查主站 manifest 和入口产物。'}`);
+      console.log(`  桌面入口总量：${result.desktopEntrySize ?? '无法计算，请检查主站 manifest 和入口产物。'}`);
     }
     for (const { filename, line, message, snippet } of issues) {
       const location = path.isAbsolute(filename) ? path.relative(rootDir, filename) : filename;

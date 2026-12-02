@@ -11,22 +11,240 @@
             html[data-theme='dark'] {
                 background-color: #161616;
             }
+            html[data-pd-desktop='1'] {
+                background-color: #f5f2ec;
+            }
+            html[data-pd-desktop='1'][data-pd-skin='pure-minimal'] {
+                background-color: #f7f8fa;
+            }
+            html[data-pd-desktop='1'][data-pd-skin='warm-paper'] {
+                background-color: #f5f2ec;
+            }
+            html[data-pd-desktop='1'][data-theme='dark'] {
+                background-color: #0b0d11;
+            }
+            html[data-pd-desktop='1'][data-pd-skin='deep-space'] {
+                background-color: #0b0d11;
+            }
+            html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
+                background-color: #edf3f9;
+            }
+            html[data-pd-desktop='1'][data-pd-skin='translucent-frost'][data-theme='dark'] {
+                background-color: #0d1117;
+            }
         </style>
         <script>
             (function () {
+                var docEl = document.documentElement;
                 var themeMode = '';
                 try {
                     themeMode = localStorage.themeMode || '';
                 } catch (e) {}
 
-                if (
+                var isDark =
                     themeMode === 'dark' ||
                     (themeMode === 'system' &&
                         window.matchMedia &&
-                        window.matchMedia('(prefers-color-scheme: dark)').matches)
-                ) {
-                    document.documentElement.setAttribute('data-theme', 'dark');
+                        window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (isDark) {
+                    docEl.setAttribute('data-theme', 'dark');
                 }
+
+                var clearDesktopAttrs = function () {
+                    docEl.removeAttribute('data-pd-desktop');
+                    if (typeof docEl.getAttributeNames === 'function') {
+                        var names = docEl.getAttributeNames();
+                        for (var n = 0; n < names.length; n++) {
+                            if (names[n].indexOf('data-pd-') === 0) {
+                                docEl.removeAttribute(names[n]);
+                            }
+                        }
+                    } else if (docEl.attributes) {
+                        for (var a = docEl.attributes.length - 1; a >= 0; a--) {
+                            var attr = docEl.attributes[a];
+                            if (attr.name.indexOf('data-pd-') === 0) docEl.removeAttribute(attr.name);
+                        }
+                    }
+                };
+
+                try {
+                    if (/(?:^|;\s*)pd_classic_ui=1(?:\s*;|$)/.test(document.cookie)) {
+                        document.cookie = 'pd_classic_ui=; path=/; max-age=0; SameSite=Lax';
+                    }
+                } catch (e) {}
+
+                var ua = (navigator.userAgent || '').toLowerCase();
+                var isMobileOrApp =
+                    Boolean(window.isMingDaoApp) ||
+                    ua.indexOf('mingdao application') >= 0 ||
+                    /iphone|ipad|ipod|android|midp|rv:1\.2\.3\.4|ucweb|windows ce|windows mobile|miniprogram|mobile huaweibrowser|\bmobile\b/i.test(
+                        ua,
+                    ) ||
+                    (ua.indexOf('openharmony') >= 0 && !/\(\s*pc\s*;/i.test(ua));
+                if (isMobileOrApp) {
+                    clearDesktopAttrs();
+                    return;
+                }
+
+                var isPortal =
+                    Boolean(window.md && window.md.global && window.md.global.Account && window.md.global.Account.isPortal) ||
+                    Boolean(window.isPublicApp) ||
+                    (typeof window.subPath === 'string' &&
+                        window.subPath.toLowerCase().slice(-7) === '/portal');
+                if (isPortal) {
+                    clearDesktopAttrs();
+                    return;
+                }
+
+                var isInIframe = false;
+                try {
+                    isInIframe = window.self !== window.top;
+                } catch (e) {
+                    isInIframe = true;
+                }
+                if (isInIframe) {
+                    clearDesktopAttrs();
+                    return;
+                }
+
+                var hash = (location.hash || '').toLowerCase();
+                if (hash.indexOf('#publicapp') >= 0) {
+                    clearDesktopAttrs();
+                    return;
+                }
+
+                var rawPath = (location.pathname || '/').trim().toLowerCase();
+                var pathname = rawPath.charAt(0) === '/' ? rawPath : '/' + rawPath;
+                var rawSub =
+                    typeof window.__customSubPath__ === 'string'
+                        ? window.__customSubPath__.trim().toLowerCase()
+                        : '';
+                if (rawSub) {
+                    var sub = rawSub.charAt(0) === '/' ? rawSub : '/' + rawSub;
+                    while (sub.length > 1 && sub.charAt(sub.length - 1) === '/') {
+                        sub = sub.slice(0, -1);
+                    }
+                    if (sub.length > 1) {
+                        if (pathname === sub) {
+                            pathname = '/';
+                        } else if (pathname.indexOf(sub + '/') === 0) {
+                            pathname = pathname.slice(sub.length) || '/';
+                        }
+                    }
+                }
+
+                var protectedPrefixes = [
+                    '/mobile',
+                    '/print',
+                    '/portal',
+                    '/public',
+                    '/embed',
+                    '/viewembed',
+                    '/sso',
+                    '/auth',
+                ];
+                if (pathname.indexOf('/tpauthportal') >= 0) {
+                    clearDesktopAttrs();
+                    return;
+                }
+                for (var i = 0; i < protectedPrefixes.length; i++) {
+                    if (pathname.indexOf(protectedPrefixes[i]) === 0) {
+                        clearDesktopAttrs();
+                        return;
+                    }
+                }
+
+                docEl.setAttribute('data-pd-desktop', '1');
+
+                var normSub = '/';
+                if (rawSub) {
+                    var trimmedSub = rawSub.replace(/^\/+|\/+$/g, '');
+                    if (trimmedSub) normSub = '/' + trimmedSub;
+                }
+                var accountId = '';
+                try {
+                    if (
+                        window.md &&
+                        window.md.global &&
+                        window.md.global.Account &&
+                        typeof window.md.global.Account.accountId === 'string'
+                    ) {
+                        accountId = window.md.global.Account.accountId.trim();
+                    }
+                } catch (e) {}
+
+                var parsePrefsObj = function (raw) {
+                    if (!raw || typeof raw !== 'string') return null;
+                    try {
+                        var parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                            if (parsed.version !== undefined && parsed.version !== 1) return null;
+                            return parsed;
+                        }
+                    } catch (e) {}
+                    return null;
+                };
+
+                var sessionHint = null;
+                try {
+                    if (typeof sessionStorage !== 'undefined' && sessionStorage && typeof sessionStorage.getItem === 'function') {
+                        sessionHint = parsePrefsObj(sessionStorage.getItem('pd_desktop_prefs_session_v1:' + normSub));
+                    }
+                } catch (e) {}
+
+                var storedPrefs = null;
+                if (accountId) {
+                    try {
+                        storedPrefs = parsePrefsObj(
+                            localStorage.getItem('pd_desktop_prefs_v1:' + normSub + ':' + encodeURIComponent(accountId)),
+                        );
+                    } catch (e) {}
+                    if (!storedPrefs && sessionHint && sessionHint.accountId === accountId) {
+                        storedPrefs = sessionHint;
+                    }
+                } else if (sessionHint) {
+                    var hintAccount = sessionHint.accountId;
+                    if (hintAccount == null || (typeof hintAccount === 'string' && !hintAccount.trim())) {
+                        storedPrefs = sessionHint;
+                    }
+                }
+
+                var pickEnum = function (val, allowed, fallback) {
+                    for (var k = 0; k < allowed.length; k++) {
+                        if (allowed[k] === val) return val;
+                    }
+                    return fallback;
+                };
+
+                var prefSkin = pickEnum(
+                    storedPrefs && storedPrefs.skin,
+                    ['auto', 'pure-minimal', 'deep-space', 'warm-paper', 'translucent-frost'],
+                    'auto',
+                );
+                var prefDensity = pickEnum(
+                    storedPrefs && storedPrefs.density,
+                    ['compact', 'default', 'comfortable'],
+                    'default',
+                );
+                var prefRadius = pickEnum(
+                    storedPrefs && storedPrefs.radius,
+                    ['sharp', 'default', 'rounded'],
+                    'default',
+                );
+                var prefMotion = pickEnum(storedPrefs && storedPrefs.motion, ['full', 'reduced'], 'full');
+                var effectiveSkin =
+                    prefSkin === 'translucent-frost'
+                        ? 'translucent-frost'
+                        : isDark
+                          ? 'deep-space'
+                          : prefSkin === 'pure-minimal'
+                            ? 'pure-minimal'
+                            : 'warm-paper';
+
+                docEl.setAttribute('data-pd-skin', effectiveSkin);
+                docEl.setAttribute('data-pd-density', prefDensity);
+                docEl.setAttribute('data-pd-radius', prefRadius);
+                docEl.setAttribute('data-pd-motion', prefMotion);
             })();
         </script>
     </head>

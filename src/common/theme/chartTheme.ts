@@ -165,7 +165,7 @@ function watchChartTheme(): () => void {
   if (document.documentElement) {
     observer?.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['data-theme', 'data-pd-skin', 'data-pd-desktop'],
+      attributeFilter: ['data-theme', 'data-pd-skin'],
     });
   }
   if (document.body) observer?.observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });

@@ -1,17 +1,20 @@
 import { useLayoutEffect } from 'react';
 import { useLocation } from 'react-router';
-import { syncDesktopModernScope } from './scope';
+import { isMobileUserAgent, syncDesktopModernScope } from './scope';
 
 interface EntryNormalizeWindow {
   __customSubPath__?: string | undefined;
+  isMingDaoApp?: boolean | undefined;
   location?: {
     pathname?: string | undefined;
     search?: string | undefined;
     hash?: string | undefined;
+    replace?: (url: string) => void;
   };
   history?: {
     replaceState?: (data: unknown, unused: string, url?: string | URL | null) => void;
   };
+  navigator?: { userAgent?: string | undefined };
   addEventListener?: (type: string, listener: () => void) => void;
   removeEventListener?: (type: string, listener: () => void) => void;
 }
@@ -46,9 +49,10 @@ export function normalizeDesktopModernEntryUrl(): boolean {
 
   const search = win.location?.search ?? '';
   const hash = win.location?.hash ?? '';
-  const nextUrl = `${basePrefix}/dashboard${search}${hash}`;
-  if (typeof win.history?.replaceState === 'function') {
-    win.history.replaceState(null, '', nextUrl);
+  if (win.isMingDaoApp || isMobileUserAgent(win.navigator?.userAgent ?? '')) {
+    win.location?.replace?.(`${basePrefix}/mobile/dashboard${search}${hash}`);
+  } else {
+    win.history?.replaceState?.(null, '', `${basePrefix}/dashboard${search}${hash}`);
   }
   return true;
 }
@@ -66,8 +70,8 @@ export function DesktopModernScopeObserver(): null {
   const location = useLocation();
 
   useLayoutEffect(() => {
-    syncDesktopModernScope(location.pathname, location.search, location.hash);
-  }, [location.pathname, location.search, location.hash]);
+    syncDesktopModernScope(location.pathname, location.hash);
+  }, [location.pathname, location.hash]);
 
   useLayoutEffect(() => {
     if (typeof window === 'undefined') return undefined;

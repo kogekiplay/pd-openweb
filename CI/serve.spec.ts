@@ -269,7 +269,7 @@ assert.ok(
     throw new Error(`CI/serve 重定向循环: ${startUrl} -> ${hops.join(' -> ')}`);
   };
 
-  // 解析 docker/nginx.conf 中 location / 块并逐字节校验三条 UA 正则完全相等
+  // 解析 docker/nginx.conf 中 location / 块并逐字节校验两条 UA 正则完全相等
   const nginxConf = fs.readFileSync(path.join(__dirname, '../docker/nginx.conf'), 'utf8');
   const rootLocationMatch = nginxConf.match(/location \/ \{([\s\S]*?)include rewrite\.setting;/);
   assert.ok(rootLocationMatch && rootLocationMatch[1], '未在 docker/nginx.conf 找到 location / 块');
@@ -286,12 +286,6 @@ assert.ok(
     nginxUaPatterns[1],
     'CI/serve.ts NGINX_MOBILE_UA_PATTERN_2 必须与 docker/nginx.conf 第 2 条 $mobile 正则逐字节一致',
   );
-  assert.strictEqual(
-    serveModule.DESKTOP_MODERN_EXTRA_BLOCK_UA_PATTERN,
-    nginxUaPatterns[4],
-    'CI/serve.ts DESKTOP_MODERN_EXTRA_BLOCK_UA_PATTERN 必须与 docker/nginx.conf 额外桌面拦截正则逐字节一致',
-  );
-
   // 严格按 Nginx ngx_http_arg 原生语义读取原始查询参数（键名忽略大小写、值不 URL 解码）
   const readNginxRawArg = (rawUrl: string, key: string): string => {
     const qIdx = rawUrl.indexOf('?');
@@ -315,10 +309,10 @@ assert.ok(
     const pathname = parsed.pathname;
     const search = parsed.search;
     const pcSlide = readNginxRawArg(rawUrl, 'pc_slide');
-    const vars: Record<string, string> = { mobile: '0', pd_desktop_blocked: '0', pd_desktop_target: '' };
+    const vars: Record<string, string> = { mobile: '0' };
 
     const blockRe =
-      /set \$(mobile|pd_desktop_blocked|pd_desktop_target) (?:"([^"]*)"|'([^']*)'|([^\s;]+));|if \(\$(http_user_agent|arg_pc_slide|request_uri|mobile|pd_desktop_blocked|pd_desktop_target)\s*(~\*|=|~)\s*(?:"([^"]+)"|'([^']+)'|([^\s)]+))\)\s*\{([^}]*)\}/g;
+      /set \$(mobile) (?:"([^"]*)"|'([^']*)'|([^\s;]+));|if \(\$(http_user_agent|arg_pc_slide|request_uri|mobile)\s*(~\*|=|~)\s*(?:"([^"]+)"|'([^']+)'|([^\s)]+))\)\s*\{([^}]*)\}/g;
 
     for (const m of rootLocation.matchAll(blockRe)) {
       if (m[1]) {
@@ -338,7 +332,7 @@ assert.ok(
 
       if (!cond) continue;
 
-      const setMatch = body.match(/set \$(mobile|pd_desktop_blocked|pd_desktop_target) (?:"([^"]*)"|'([^']*)'|([^\s;]+));/);
+      const setMatch = body.match(/set \$(mobile) (?:"([^"]*)"|'([^']*)'|([^\s;]+));/);
       if (setMatch && setMatch[1]) {
         vars[setMatch[1]] = setMatch[2] ?? setMatch[3] ?? setMatch[4] ?? '';
       }
@@ -386,9 +380,9 @@ assert.ok(
     expectedFirstHop?: string;
     expectedHtml: string;
   }> = [
-    { label: '桌面 Chrome (/desktop-modern)', url: '/desktop-modern', ua: desktopUa, expectedHops: 0, expectedHtml: 'desktop-modern.html' },
-    { label: '桌面 Chrome (/desktop-modern.html)', url: '/desktop-modern.html?tab=1', ua: desktopUa, expectedHops: 0, expectedHtml: 'desktop-modern.html' },
-    { label: 'PC OpenHarmony', url: '/desktop-modern.html', ua: openHarmonyPcUa, expectedHops: 0, expectedHtml: 'desktop-modern.html' },
+    { label: '桌面 Chrome (/desktop-modern)', url: '/desktop-modern', ua: desktopUa, expectedHops: 1, expectedFirstHop: '/dashboard', expectedHtml: 'index.html' },
+    { label: '桌面 Chrome (/desktop-modern.html)', url: '/desktop-modern.html?tab=1', ua: desktopUa, expectedHops: 1, expectedFirstHop: '/dashboard?tab=1', expectedHtml: 'index.html' },
+    { label: 'PC OpenHarmony', url: '/desktop-modern.html', ua: openHarmonyPcUa, expectedHops: 1, expectedFirstHop: '/dashboard', expectedHtml: 'index.html' },
     { label: 'iPhone', url: '/desktop-modern.html', ua: iphoneUa, expectedHops: 1, expectedFirstHop: '/mobile/dashboard', expectedHtml: 'mobile.html' },
     { label: 'Android Mobile', url: '/desktop-modern.html', ua: androidMobileUa, expectedHops: 1, expectedFirstHop: '/mobile/dashboard', expectedHtml: 'mobile.html' },
     { label: 'Kindle', url: '/desktop-modern.html', ua: kindleUa, expectedHops: 1, expectedFirstHop: '/mobile/dashboard', expectedHtml: 'mobile.html' },
@@ -397,11 +391,11 @@ assert.ok(
     { label: 'Mingdao Application', url: '/desktop-modern.html', ua: mingdaoAndroid103Ua, expectedHops: 1, expectedFirstHop: '/mobile/dashboard', expectedHtml: 'mobile.html' },
     { label: '桌面 UA + pc_slide=true', url: '/desktop-modern.html?pc_slide=true', ua: desktopUa, expectedHops: 1, expectedFirstHop: '/mobile/dashboard?pc_slide=true', expectedHtml: 'mobile.html' },
     { label: '桌面 UA + 大写 PC_SLIDE=true', url: '/desktop-modern.html?PC_SLIDE=true', ua: desktopUa, expectedHops: 1, expectedFirstHop: '/mobile/dashboard?PC_SLIDE=true', expectedHtml: 'mobile.html' },
-    { label: '桌面 UA + 编码 pc_slide=%74rue（不解码，不拦截）', url: '/desktop-modern.html?pc_slide=%74rue', ua: desktopUa, expectedHops: 0, expectedHtml: 'desktop-modern.html' },
-    { label: 'Android 平板（不含 Mobile）', url: '/desktop-modern.html', ua: androidTabletUa, expectedHops: 1, expectedFirstHop: '/dashboard', expectedHtml: 'index.html' },
-    { label: 'iPad', url: '/desktop-modern.html', ua: ipadUa, expectedHops: 1, expectedFirstHop: '/dashboard', expectedHtml: 'index.html' },
+    { label: '桌面 UA + 编码 pc_slide=%74rue（不解码，不拦截）', url: '/desktop-modern.html?pc_slide=%74rue', ua: desktopUa, expectedHops: 1, expectedFirstHop: '/dashboard?pc_slide=%74rue', expectedHtml: 'index.html' },
+    { label: 'Android 平板（不含 Mobile）', url: '/desktop-modern.html', ua: androidTabletUa, expectedHops: 1, expectedFirstHop: '/mobile/dashboard', expectedHtml: 'mobile.html' },
+    { label: 'iPad', url: '/desktop-modern.html', ua: ipadUa, expectedHops: 1, expectedFirstHop: '/mobile/dashboard', expectedHtml: 'mobile.html' },
     { label: '非 PC OpenHarmony Phone', url: '/desktop-modern.html', ua: openHarmonyPhoneUa, expectedHops: 1, expectedFirstHop: '/mobile/dashboard', expectedHtml: 'mobile.html' },
-    { label: '非 PC OpenHarmony Tablet', url: '/desktop-modern.html', ua: openHarmonyTabletUa, expectedHops: 1, expectedFirstHop: '/dashboard', expectedHtml: 'index.html' },
+    { label: '非 PC OpenHarmony Tablet', url: '/desktop-modern.html', ua: openHarmonyTabletUa, expectedHops: 1, expectedFirstHop: '/mobile/dashboard', expectedHtml: 'mobile.html' },
     { label: 'Mingdao Application + ?source=portaluser', url: '/desktop-modern.html?source=portaluser', ua: mingdaoAndroid103Ua, expectedHops: 1, expectedFirstHop: '/dashboard?source=portaluser', expectedHtml: 'index.html' },
   ];
 
@@ -420,11 +414,11 @@ assert.ok(
     assert.strictEqual(serveChain.finalHtml, nginxChain.finalHtml, `CI/serve 与 Nginx 在「${c.label}」下最终交付 HTML 不一致`);
   }
 
-  // 非 /desktop-modern 路径（含 /dashboard?pd_modern=1）均维持经典入口 /files/index.html
-  for (const classicUrl of ['/dashboard?pd_modern=1', '/dashboard', '/portal/app/1', '/printForm/1']) {
+  // 普通桌面路径与共用主入口的受保护路径均交付 /files/index.html。
+  for (const indexUrl of ['/dashboard?pd_modern=0', '/dashboard', '/portal/app/1', '/printForm/1']) {
     for (const ua of [desktopUa, mingdaoAndroid103Ua]) {
-      const result = dispatchServeOnce(classicUrl, ua);
-      assert.strictEqual(result.nextCalled, true, `${classicUrl} 应交给经典重写`);
+      const result = dispatchServeOnce(indexUrl, ua);
+      assert.strictEqual(result.nextCalled, true, `${indexUrl} 应交给主入口重写`);
       assert.strictEqual(result.url, '/files/index.html');
     }
   }

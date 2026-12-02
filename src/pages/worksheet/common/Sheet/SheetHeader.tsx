@@ -431,10 +431,11 @@ function SheetHeader(props) {
                       <span
                         className={cx('worksheetFilterBtn colorPrimary bgColorPrimaryTransparent active filterEntry')}
                       >
-                        <i className="icon icon-worksheet_filter" />
+                        <Icon icon="worksheet_filter" />
                         <span className="selectedFilterName ellipsis">{_l('来自统计图的筛选')}</span>
-                        <i
-                          className="icon icon-close resetFilterBtn hoverColorPrimaryDark"
+                        <Icon
+                          icon="close"
+                          className="resetFilterBtn hoverColorPrimaryDark"
                           onClick={() => {
                             location.search = '';
                           }}
@@ -559,7 +560,7 @@ function SheetHeader(props) {
                 className="addRow mLeft8 overflow_ellipsis WordBreak addRecordEntry"
                 onClick={() => openNewRecord({ allowShowMingoCreate: true })}
               >
-                <span className="Icon icon icon-plus Font13 mRight5" />
+                <Icon icon="plus" className="Font13 mRight5" />
                 <span className="bold">{advancedSetting.btnname || entityName || _l('记录')}</span>
               </span>
             )}

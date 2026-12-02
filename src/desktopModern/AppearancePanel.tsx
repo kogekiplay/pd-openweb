@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button, Drawer } from 'antd';
 import cx from 'classnames';
 import { Icon } from 'ming-ui';
@@ -23,44 +23,8 @@ import { resolveCurrentPrefsScope, runWithViewTransition } from './skinRuntime';
 import { buildDesktopSkinVars, resolveCuratedSkinAccent } from './skins';
 
 export const APPEARANCE_PANEL_OPEN_EVENT = 'pd:open-appearance-panel';
-export const CLASSIC_UI_COOKIE_SET = 'pd_classic_ui=1; path=/; max-age=31536000; SameSite=Lax';
 
 export type ThemeModePreference = 'light' | 'dark' | 'system';
-
-export function buildUrlWithoutModernParam(href: string): string {
-  try {
-    const url = new URL(href);
-    if (!url.searchParams.has('pd_modern')) return href;
-    url.searchParams.delete('pd_modern');
-    return url.toString();
-  } catch {
-    return href;
-  }
-}
-
-export function switchToClassicUi(env?: {
-  doc?: { cookie: string };
-  loc?: { href: string; replace: (url: string) => void; reload: () => void };
-}): string {
-  const doc = env?.doc ?? (typeof document !== 'undefined' ? document : undefined);
-  const loc = env?.loc ?? (typeof window !== 'undefined' ? window.location : undefined);
-  if (doc) {
-    try {
-      doc.cookie = CLASSIC_UI_COOKIE_SET;
-    } catch {
-      // 受限上下文禁止写入 Cookie 时静默降级
-    }
-  }
-  if (!loc) return '';
-  const currentHref = loc.href || '';
-  const nextHref = buildUrlWithoutModernParam(currentHref);
-  if (nextHref && nextHref !== currentHref) {
-    loc.replace(nextHref);
-  } else {
-    loc.reload();
-  }
-  return nextHref;
-}
 
 function readStoredThemeModePreference(fallback: ThemeMode): ThemeModePreference {
   try {
@@ -125,45 +89,23 @@ export function AppearanceTriggerItem({ onClose }: UserDrawerThemeExtraProps) {
     }
   };
 
-  const handleSwitchClassic = () => {
-    onClose();
-    switchToClassicUi();
-  };
-
   return (
-    <Fragment>
-      <div
-        role="button"
-        tabIndex={0}
-        className="flexRow alignItemsCenter pointer itemWrap pd-appearance-trigger"
-        onClick={handleOpen}
-        onKeyDown={e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            handleOpen();
-          }
-        }}
-      >
-        <Icon className="textTertiary Font22" icon="apps" />
-        <div className="flex mLeft15">外观偏好</div>
-        <Icon className="textTertiary Font12" icon="arrow-right-border" />
-      </div>
-      <div
-        role="button"
-        tabIndex={0}
-        className="flexRow alignItemsCenter pointer itemWrap pd-classic-switch-trigger"
-        onClick={handleSwitchClassic}
-        onKeyDown={e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            handleSwitchClassic();
-          }
-        }}
-      >
-        <Icon className="textTertiary Font22" icon="refresh" />
-        <div className="flex mLeft15">切换经典界面</div>
-      </div>
-    </Fragment>
+    <div
+      role="button"
+      tabIndex={0}
+      className="flexRow alignItemsCenter pointer itemWrap pd-appearance-trigger"
+      onClick={handleOpen}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleOpen();
+        }
+      }}
+    >
+      <Icon className="textTertiary Font22" icon="apps" />
+      <div className="flex mLeft15">外观偏好</div>
+      <Icon className="textTertiary Font12" icon="arrow-right-border" />
+    </div>
   );
 }
 
@@ -388,21 +330,6 @@ export function AppearancePanelDrawer({ open, onClose, mode, prefs }: Appearance
             })}
           </div>
         </div>
-      </div>
-
-      <div className="pd-appearance-section">
-        <div className="pd-appearance-section-title">界面版本</div>
-        <Button
-          block
-          className="pd-classic-switch-btn"
-          onClick={() => {
-            onClose();
-            switchToClassicUi();
-          }}
-        >
-          切换经典界面
-        </Button>
-        <div className="pd-appearance-section-desc">切回经典界面后，可随时在个人抽屉中一键切回新版。</div>
       </div>
     </Drawer>
   );

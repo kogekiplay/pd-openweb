@@ -93,7 +93,7 @@ assert.ok(
   `ENTRIES.css 层叠顺序不正确：reset(${resetIdx}) < global.less(${globalIdx}) < basic.css(${basicIdx})`,
 );
 
-// 确认桌面现代化由独立入口 desktop-modern.html 驱动，不污染共享 ENTRIES 或受保护构建，
+// 桌面增强由 index.html 加载。移动端和独立页的共享分包继续排除桌面模块。
 // 且 splitChunks 绝不把 src/desktopModern 抽进 common，singleExtractModules 保留 5 个核心样式在 css 入口中
 assert.strictEqual(mainConfig.entry.desktopModernCss, undefined, '不再使用共享 desktopModernCss 手动入口');
 const mainCommonTest = mainConfig.optimization.splitChunks.cacheGroups.common.test;
@@ -128,18 +128,18 @@ for (const coreCss of [
 
 const ciUtils = require(path.join(ROOT, 'CI/utils.ts'));
 const indexEntries = ciUtils.findEntryMap('index');
-assert.ok(
-  Object.keys(indexEntries).some(k => k.startsWith('desktop-modern-')),
-  '主站入口发现必须自动包含 desktop-modern.html',
-);
+const desktopEntry = ciUtils.getEntryName('src/router/', 'index.html');
+assert.equal(indexEntries[desktopEntry], 'src/router/');
+assert.equal(mainConfig.entry[desktopEntry], undefined, '入口由 HTML 发现');
+assert.ok(Object.keys(indexEntries).every(key => !key.startsWith('desktop-modern-')));
+assert.equal(ciUtils.getEntryFromHtml('mobile.html').type, 'singleExtractModules');
 for (const protectedType of ['single', 'singleExtractModules']) {
   const entries = ciUtils.findEntryMap(protectedType);
-  assert.strictEqual(
-    Object.keys(entries).some(k => k.startsWith('desktop-modern-')),
-    false,
-    `受保护构建 ${protectedType} 不应包含 desktop-modern 入口`,
-  );
+  assert.ok(Object.values(entries).every(entry => !/^src\/(?:router(?:\/|$)|desktopModern(?:\/|$))/.test(String(entry))));
 }
+assert.equal(seCommonTest({ resource: path.join(ROOT, 'src/desktopModern/index.less') }), false);
+assert.equal(seCommonTest({ resource: path.join(ROOT, 'src/desktopModern/scope.ts') }), false);
+assert.equal(webpackConfigFactory('single').optimization.splitChunks, undefined);
 
 // 3. `//` 只在行首/空白后才算注释，免得把 url(https://...) 误判
 const offenders: string[] = [];

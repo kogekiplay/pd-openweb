@@ -201,20 +201,17 @@ function loadRoutes(root: string): Route {
 
 function prePaint(
   html: string,
-  search: string,
-  enabled: boolean,
+  pathname: string,
+  userAgent: string,
   mode: string,
   initial: Record<string, string>,
-  storedFlag: string | null = null,
 ) {
   const attrs = new Map(Object.entries(initial));
-  const window: { __PD_DESKTOP_MODERN_ENABLED__: boolean; self?: unknown; top?: unknown } = {
-    __PD_DESKTOP_MODERN_ENABLED__: enabled,
-  };
+  const window: { self?: unknown; top?: unknown } = {};
   window.self = window.top = window;
   const $ = load(html);
   const inline = $('head script:not([src])').toArray();
-  const location = { pathname: '/dashboard', search, hash: '' };
+  const location = { pathname, hash: '' };
   for (const script of inline) {
     runInNewContext(
       $(script).text(),
@@ -228,40 +225,39 @@ function prePaint(
         },
         location,
         window,
-        navigator: { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X) Chrome/128.0.0.0' },
-        localStorage: { themeMode: mode, getItem: (key: string) => (key === 'pd_desktop_modern' ? storedFlag : null) },
-        URLSearchParams,
+        navigator: { userAgent },
+        localStorage: { themeMode: mode, getItem: () => null },
       },
       { timeout: 1000 },
     );
   }
   // Match the active first-paint background declarations against the resulting HTML attributes.
   for (const [name, value] of attrs) $('html').attr(name, value);
-  const canvas = [
-    ...$('head style')
-      .text()
-      .matchAll(/([^{}]+)\{\s*background-color:\s*([^;]+);/g),
-  ]
-    .filter(([, selector]) => $('html').is(selector.trim()))
-    .at(-1)?.[2];
+  const rules = $('head style').text().matchAll(/([^{}]+)\{\s*background-color:\s*([^;]+);/g);
+  const matched = [...rules].filter(([, selector]) => $('html').is(selector.trim()));
+  // First-paint background rules use html with zero or more attribute selectors.
+  const specificity = (selector: string) => (selector.match(/\[/g) ?? []).length;
+  const canvas = matched.sort((a, b) => specificity(a[1]) - specificity(b[1])).at(-1)?.[2];
   return { attrs: Object.fromEntries(attrs), canvas };
 }
 
-function tierOneRollback(modern: string, classic: string, mobile: string, route: Route): void {
+function tierOneEntry(index: string, mobile: string, route: Route): void {
   const desktopUA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X) Chrome/128.0.0.0';
   const mobileUA = 'Mozilla/5.0 (iPhone) Mobile Safari/604.1';
-  assert.equal(route('/desktop-modern', desktopUA), '/files/desktop-modern.html');
-  assert.equal(route('/dashboard?pd_modern=0', desktopUA), '/files/index.html');
-  assert.equal(route('/desktop-modern?pd_modern=0', mobileUA), '/files/mobile.html');
-  assert.equal(load(classic)('script[src]').last().attr('src'), 'webpack[index]?src/router/');
-  assert.equal(
-    load(mobile)('script[src]').last().attr('src'),
-    'webpack[singleExtractModules]?src/pages/Mobile/index.tsx',
-  );
-  const enabled = prePaint(modern, '?pd_modern=1', true, 'light', {});
-  assert.equal(enabled.attrs['data-pd-desktop'], '1', 'Tier 1 开启桌面入口');
-  assert.equal(enabled.attrs['data-pd-skin'], 'warm-paper', 'Tier 1 浅色默认皮肤');
-  assert.equal(enabled.canvas, '#f5f2ec', 'Tier 1 浅色默认画布');
+  assert.equal(route('/dashboard', desktopUA), '/files/index.html');
+  assert.equal(route('/desktop-modern?tab=1', desktopUA), '/files/index.html');
+  assert.equal(route('/desktop-modern.html?tab=1', mobileUA), '/files/mobile.html');
+  assert.equal(load(index)('script[src]').last().attr('src'), 'webpack[index]?src/router/');
+  assert.equal(load(mobile)('script[src]').last().attr('src'), 'webpack[singleExtractModules]?src/pages/Mobile/index.tsx');
+  assert.doesNotMatch(mobile, /data-pd-|desktop[/-]?modern/i, 'Tier 1 移动入口隔离');
+
+  const light = prePaint(index, '/dashboard', desktopUA, 'light', {});
+  assert.equal(light.attrs['data-pd-desktop'], '1', 'Tier 1 开启桌面入口');
+  assert.equal(light.attrs['data-pd-skin'], 'warm-paper', 'Tier 1 浅色默认皮肤');
+  assert.equal(light.canvas, '#f5f2ec', 'Tier 1 浅色默认画布');
+  const dark = prePaint(index, '/dashboard', desktopUA, 'dark', {});
+  assert.equal(dark.attrs['data-pd-skin'], 'deep-space', 'Tier 1 深色默认皮肤');
+  assert.equal(dark.canvas, '#0b0d11', 'Tier 1 深色默认画布');
   const stale = {
     'data-pd-desktop': '1',
     'data-pd-skin': 'warm-paper',
@@ -270,11 +266,13 @@ function tierOneRollback(modern: string, classic: string, mobile: string, route:
     'data-pd-motion': 'reduced',
     'data-pd-unknown': '1',
   };
-  for (const mode of ['light', 'dark']) {
-    const baseline = prePaint(classic, '', true, mode, {});
-    assert.ok(Object.keys(baseline.attrs).every(name => !name.startsWith('data-pd-')), `Tier 1 经典入口 (${mode})`);
-    assert.deepEqual(prePaint(modern, '', false, mode, stale), baseline, `Tier 1 全局关闭 (${mode})`);
-    assert.deepEqual(prePaint(modern, '?pd_modern=0', true, mode, stale, '1'), baseline, `Tier 1 URL 关闭 (${mode})`);
+  for (const [pathname, ua] of [['/print/1', desktopUA], ['/dashboard', mobileUA]]) {
+    assert.deepEqual(prePaint(index, pathname, ua, 'light', stale), { attrs: {}, canvas: undefined }, 'Tier 1 受保护浅色画布');
+    assert.deepEqual(
+      prePaint(index, pathname, ua, 'dark', stale),
+      { attrs: { 'data-theme': 'dark' }, canvas: '#161616' },
+      'Tier 1 受保护深色画布',
+    );
   }
 }
 
@@ -315,15 +313,22 @@ function srcSetReferences(srcset = ''): string[] {
   return refs;
 }
 
-function localResources(html: string, name: string): Set<string> {
+function localResources(html: string, name: string, kind?: 'js' | 'css'): Set<string> {
   const $ = load(html);
   const pageUrl = new URL(`/${name}`, BUILD_ORIGIN);
   const href = $('base[href]').first().attr('href');
   const base = href ? new URL(href, pageUrl) : pageUrl;
   const files = new Set<string>();
-  for (const { attribs, name: tag } of $(
-    'script[src], link[href], img, input[type=image][src], audio[src], video, source, track[src], iframe[src], embed[src], object[data]',
-  ).toArray()) {
+  const selector = kind === 'js'
+    ? 'script[src]:not([nomodule])'
+    : kind === 'css'
+      ? 'head link[rel="stylesheet"]:not([disabled]):not([onload])'
+      : 'script[src], link[href], img, input[type=image][src], audio[src], video, source, track[src], iframe[src], embed[src], object[data]';
+  for (const { attribs, name: tag } of $(selector).toArray()) {
+    if (kind === 'js' && !/^(?:module|(?:text|application)\/(?:java|ecma)script)?$/i.test(attribs.type?.trim() ?? '')) {
+      continue;
+    }
+    if (kind === 'css' && !/^(?:screen|all)?$/i.test(attribs.media?.trim() ?? '')) continue;
     if (
       tag === 'link' &&
       !(attribs.rel ?? '')
@@ -343,37 +348,40 @@ function localResources(html: string, name: string): Set<string> {
   return files;
 }
 
-function tierTwoRollback(build: string): { index: number; mobile: number } {
+function tierTwoAssets(build: string): { index: number; mobile: number } {
   const manifest: Record<string, { js?: string; css?: string }> = JSON.parse(
     fs.readFileSync(path.join(build, 'dist/manifest.json'), 'utf8'),
   );
-  const desktopEntries = Object.entries(manifest).filter(([name]) => name.startsWith('desktop-modern-'));
-  assert.ok(desktopEntries.length, 'Tier 2 缺少桌面入口 manifest 记录');
-  const removed = new Set(['files/desktop-modern.html']);
-  for (const [name, entry] of desktopEntries) {
-    assert.ok(entry?.js && entry?.css, `Tier 2 ${name} 缺少 JS/CSS manifest 路径`);
-    for (const ref of [entry.js, entry.css]) {
-      const base = new URL(/^(?:\.\/)?pack\//.test(ref) ? '/dist/' : '/dist/pack/', BUILD_ORIGIN);
-      const filename = localBuildPath(ref, base);
-      assert.ok(filename, `Tier 2 ${name} 的 manifest 路径无法解析：${ref}`);
-      removed.add(filename);
-    }
+  const desktopEntries = Object.entries(manifest).filter(([name]) => /^index-[0-9a-f]+$/.test(name));
+  assert.equal(desktopEntries.length, 1, 'Tier 2 主站 manifest 必须包含唯一 index-<hash> 入口');
+  const [[name, entry]] = desktopEntries;
+  const indexHtml = fs.readFileSync(path.join(build, 'files/index.html'), 'utf8');
+  const desktopFiles = new Set<string>();
+  for (const kind of ['js', 'css'] as const) {
+    const ref = entry?.[kind];
+    assert.ok(typeof ref === 'string' && ref, `Tier 2 ${name} 缺少 ${kind.toUpperCase()} manifest 路径`);
+    const base = new URL(/^(?:\.\/)?pack\//.test(ref) ? '/dist/' : '/dist/pack/', BUILD_ORIGIN);
+    const filename = localBuildPath(ref, base);
+    const direct = localResources(indexHtml, 'index.html', kind);
+    assert.ok(filename && direct.has(filename), `Tier 2 index.html 缺少直接引用的 ${kind.toUpperCase()} 资源 ${ref}`);
+    desktopFiles.add(filename);
   }
-  const surviving = (name: string): number => {
-    const html = fs.readFileSync(path.join(build, 'files', name), 'utf8');
-    const files = localResources(html, name);
-    assert.ok(files.size, `Tier 2 ${name} 缺少本地资源`);
-    for (const filename of files) {
-      if (removed.has(filename) || /^desktop-modern(?:[.-]|$)/i.test(path.basename(filename))) {
-        throw new Error(`Tier 2 ${name} 引用将被移除的桌面资产 ${filename}`);
+  const checkedResources = (page: string, html: string): number => {
+    const resources = localResources(html, page);
+    assert.ok(resources.size, `Tier 2 ${page} 缺少本地资源`);
+    for (const filename of resources) {
+      if (page === 'mobile.html' && desktopFiles.has(filename)) {
+        throw new Error(`Tier 2 ${page} 引用桌面资产 ${filename}`);
       }
       if (!fs.statSync(path.join(build, filename), { throwIfNoEntry: false })?.isFile()) {
-        throw new Error(`Tier 2 ${name} 悬空本地引用 ${filename}`);
+        throw new Error(`Tier 2 ${page} 悬空本地引用 ${filename}`);
       }
     }
-    return files.size;
+    return resources.size;
   };
-  return { index: surviving('index.html'), mobile: surviving('mobile.html') };
+  const mobileHtml = fs.readFileSync(path.join(build, 'files/mobile.html'), 'utf8');
+  assert.doesNotMatch(mobileHtml, /data-pd-|desktop[/-]?modern/i, 'Tier 2 移动入口隔离');
+  return { index: checkedResources('index.html', indexHtml), mobile: checkedResources('mobile.html', mobileHtml) };
 }
 
 function main(root: string): void {
@@ -388,16 +396,16 @@ function main(root: string): void {
   console.log(`PASS 上游合并演练（${snapshot}，${UPSTREAM_EDITS.length} 个业务文件，0 冲突）`);
 
   const template = (name: string) => fs.readFileSync(path.join(root, 'src/html-templates', name), 'utf8');
-  tierOneRollback(template('desktop-modern.html'), template('index.html'), template('mobile.html'), loadRoutes(root));
-  console.log('PASS Tier 1（浅色默认 warm-paper，关闭后零属性残留，亮暗画布和入口分流与经典一致）');
+  tierOneEntry(template('index.html'), template('mobile.html'), loadRoutes(root));
+  console.log('PASS Tier 1（统一桌面入口、书签重定向与受保护宿主首屏隔离）');
 
   const build = path.join(root, 'build');
   if (!fs.existsSync(build)) {
     console.log('SKIP Tier 2（build/ 不存在）');
     return;
   }
-  const resources = tierTwoRollback(build);
-  console.log(`PASS Tier 2（经典 ${resources.index} 个、移动 ${resources.mobile} 个直接本地资源，0 悬空）`);
+  const resources = tierTwoAssets(build);
+  console.log(`PASS Tier 2（桌面 ${resources.index} 个、移动 ${resources.mobile} 个直接本地资源，0 悬空）`);
 }
 
 if (require.main === module) {
@@ -409,11 +417,11 @@ if (require.main === module) {
   }
 }
 
-module.exports = { seamRegistryAudit, upstreamMergeDrill, tierOneRollback, tierTwoRollback, loadRoutes };
+module.exports = { seamRegistryAudit, upstreamMergeDrill, tierOneEntry, tierTwoAssets, loadRoutes };
 export type ModernizationDrills = {
   seamRegistryAudit: typeof seamRegistryAudit;
   upstreamMergeDrill: typeof upstreamMergeDrill;
-  tierOneRollback: typeof tierOneRollback;
-  tierTwoRollback: typeof tierTwoRollback;
+  tierOneEntry: typeof tierOneEntry;
+  tierTwoAssets: typeof tierTwoAssets;
   loadRoutes: typeof loadRoutes;
 };

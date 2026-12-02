@@ -355,6 +355,7 @@ const isNoSplitPageModule = module =>
 const isDesktopModernModule = module =>
   getModuleResourceCandidates(module).some(resource => DESKTOP_MODERN_MODULE_REGEXP.test(resource));
 
+// index.html owns the desktop shell. Keep its modules and styles out of shared page chunks.
 const shouldSplitModule = module => !isNoSplitPageModule(module) && !isDesktopModernModule(module);
 
 const getSplitChunksConfig = alonePath => {
@@ -384,7 +385,7 @@ const getSplitChunksConfig = alonePath => {
           minSize: 30000,
           // 排除 ENTRIES.css 的 5 个核心样式文件，避免 basic.css / mdfont.css 被拆到 common.css
           // 导致层叠顺序错落到 animate.css 之后。
-          test: module => !isCoreCssEntryModule(module),
+          test: module => !isCoreCssEntryModule(module) && !isDesktopModernModule(module),
         },
         node_modules: {
           minSize: 30000,

@@ -3,7 +3,7 @@ const { execFileSync }: typeof import('node:child_process') = require('node:chil
 const fs: typeof import('node:fs') = require('node:fs');
 const { tmpdir }: typeof import('node:os') = require('node:os');
 const path: typeof import('node:path') = require('node:path');
-const { seamRegistryAudit, upstreamMergeDrill, tierOneRollback, tierTwoRollback, loadRoutes } =
+const { seamRegistryAudit, upstreamMergeDrill, tierOneEntry, tierTwoAssets, loadRoutes } =
   require('./verify-modernization-drills.ts') as import('./verify-modernization-drills').ModernizationDrills;
 
 const root = path.resolve(__dirname, '..');
@@ -117,68 +117,68 @@ try {
   );
 
   const template = (name: string) => fs.readFileSync(path.join(root, 'src/html-templates', name), 'utf8');
-  const modern = template('desktop-modern.html');
-  const classic = template('index.html');
+  const index = template('index.html');
   const mobile = template('mobile.html');
   const route = loadRoutes(root);
-  tierOneRollback(modern, classic, mobile, route);
-  const wrongDefaultSkin = modern.replace(
+  tierOneEntry(index, mobile, route);
+  const wrongDefaultSkin = index.replace(
     "docEl.setAttribute('data-pd-skin', effectiveSkin);",
     "docEl.setAttribute('data-pd-skin', 'pure-minimal');",
   );
-  assert.notEqual(wrongDefaultSkin, modern);
-  assert.throws(() => tierOneRollback(wrongDefaultSkin, classic, mobile, route), /Tier 1 浅色默认皮肤/);
-  const wrongDefaultCanvas = modern.replaceAll('background-color: #f5f2ec;', 'background-color: #f7f8fa;');
-  assert.notEqual(wrongDefaultCanvas, modern);
-  assert.throws(() => tierOneRollback(wrongDefaultCanvas, classic, mobile, route), /Tier 1 浅色默认画布/);
-  const staleModern = modern.replace("names[n].indexOf('data-pd-') === 0", "names[n].indexOf('data-never-') === 0");
-  assert.notEqual(staleModern, modern);
-  assert.throws(() => tierOneRollback(staleModern, classic, mobile, route), /Tier 1 全局关闭/);
-  const unscopedCanvas = modern.replace('</style>', 'html { background-color: #f5f2ec; }\n</style>');
-  assert.throws(() => tierOneRollback(unscopedCanvas, classic, mobile, route), /Tier 1 全局关闭/);
+  assert.notEqual(wrongDefaultSkin, index);
+  assert.throws(() => tierOneEntry(wrongDefaultSkin, mobile, route), /Tier 1 浅色默认皮肤/);
+  const wrongDefaultCanvas = index.replaceAll('background-color: #f5f2ec;', 'background-color: #f7f8fa;');
+  assert.notEqual(wrongDefaultCanvas, index);
+  assert.throws(() => tierOneEntry(wrongDefaultCanvas, mobile, route), /Tier 1 浅色默认画布/);
+  const staleModern = index.replace("names[n].indexOf('data-pd-') === 0", "names[n].indexOf('data-never-') === 0");
+  assert.notEqual(staleModern, index);
+  assert.throws(() => tierOneEntry(staleModern, mobile, route), /Tier 1 受保护浅色画布/);
+  const unscopedCanvas = index.replace('</style>', 'html { background-color: #f5f2ec; }\n</style>');
+  assert.throws(() => tierOneEntry(unscopedCanvas, mobile, route), /Tier 1 受保护浅色画布/);
   assert.throws(
     () =>
-      tierOneRollback(modern, classic, mobile, (url, agent) =>
+      tierOneEntry(index, mobile, (url, agent) =>
         url.startsWith('/dashboard') ? '/files/desktop-modern.html' : route(url, agent),
       ),
     /files\/index\.html/,
   );
-  console.log('PASS Tier 1 warm-paper defaults, rollback attributes and canvases, and classic request routing');
+  console.log('PASS Tier 1 warm-paper defaults, protected canvases, and unified desktop request routing');
 
   const build = path.join(fixture, 'build');
   write(
     build,
     'dist/manifest.json',
     JSON.stringify({
-      'desktop-modern-test': { js: 'desktop-modern-test.js', css: 'pack/9d1f0be.css' },
+      'index-abcd': { js: 'index.js', css: 'pack/9d1f0be.css' },
     }),
   );
-  write(build, 'dist/pack/desktop-modern-test.js', 'desktop');
   write(build, 'dist/pack/9d1f0be.css', 'desktop stylesheet');
-  write(build, 'dist/pack/index.js', 'classic');
+  write(build, 'dist/pack/index.js', 'desktop');
   write(build, 'dist/pack/mobile.css', 'mobile');
   write(build, 'files/staticfiles/favicon.png', 'icon');
-  const classicEntry = `
+  const indexEntry = `
+    <head><link rel="stylesheet" href="/dist/pack/9d1f0be.css"></head>
     <script src="/deploy/dist/pack/index.js?test"></script>
     <link rel="preload" as="script" href="/dist/pack/index.js">
     <link rel="icon" href="/favicon.png">
     <img srcset="data:image/gif;base64,R0lGODlh 1x, /favicon.png 2x">
     <script src="https://external.example/sdk.js"></script>
   `;
-  write(build, 'files/index.html', classicEntry);
+  write(build, 'files/index.html', indexEntry);
   const mobileEntry = '<link rel="stylesheet" href="https://cdn.example/release/dist/pack/mobile.css">';
   write(build, 'files/mobile.html', mobileEntry);
-  assert.deepEqual(tierTwoRollback(build), { index: 2, mobile: 1 });
-  write(build, 'files/index.html', `${classicEntry}<script src="/dist/pack/missing.js"></script>`);
-  assert.throws(() => tierTwoRollback(build), /index\.html 悬空本地引用 dist\/pack\/missing\.js/);
-  write(build, 'files/index.html', classicEntry);
+  assert.deepEqual(tierTwoAssets(build), { index: 3, mobile: 1 });
+  write(build, 'files/index.html', `${indexEntry}<script src="/dist/pack/missing.js"></script>`);
+  assert.throws(() => tierTwoAssets(build), /index\.html 悬空本地引用 dist\/pack\/missing\.js/);
+  write(build, 'files/index.html', indexEntry);
   write(build, 'files/mobile.html', `${mobileEntry}<link rel="stylesheet" href="/dist/pack/9d1f0be.css">`);
-  assert.throws(() => tierTwoRollback(build), /mobile\.html 引用将被移除的桌面资产 dist\/pack\/9d1f0be\.css/);
-  assert.ok(
-    fs.existsSync(path.join(build, 'dist/pack/9d1f0be.css')),
-    'Removal is simulated without touching build assets',
-  );
-  console.log('PASS Tier 2 direct asset survival, including dangling resources and hashed desktop stylesheet leaks');
+  assert.throws(() => tierTwoAssets(build), /mobile\.html 引用桌面资产 dist\/pack\/9d1f0be\.css/);
+  write(build, 'files/mobile.html', mobileEntry);
+  write(build, 'files/index.html', indexEntry.replace('rel="stylesheet"', 'rel="preload" as="style"'));
+  assert.throws(() => tierTwoAssets(build), /index\.html 缺少直接引用的 CSS 资源/);
+  write(build, 'files/index.html', indexEntry.replace('<script src=', '<script type="application/json" src='));
+  assert.throws(() => tierTwoAssets(build), /index\.html 缺少直接引用的 JS 资源/);
+  console.log('PASS Tier 2 direct index assets, dangling resources, and hashed desktop stylesheet leaks');
 } finally {
   fs.rmSync(fixture, { recursive: true, force: true });
 }

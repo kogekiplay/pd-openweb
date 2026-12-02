@@ -1,23 +1,24 @@
 # 桌面现代化接缝登记与演练
 
-登记基线为上游 `d3866c315`。必登记范围为 `src/desktopModern/`、`tools/` 与 `docs/` 之外。下表还逐项登记 Wave 0 至 Wave 3 改动的专用入口文件，便于合并时复核公共组件与桌面宿主的边界。Chrome 103 兼容改动及相应测试也随同登记。每个路径单独登记，禁止通配。
+登记基线为上游 `d3866c315`。必登记范围为 `src/desktopModern/`、`tools/` 与 `docs/` 之外。下表还逐项登记 Wave 0 至 Wave 3 的专用入口改动及本轮单一桌面入口整合涉及的全部路径，含已删除文件。Chrome 103 兼容改动及相应测试也随同登记。每个路径单独登记，禁止通配。
 
 | 文件 | 用途 | 隔离机制 | 上游合并复核 |
 | --- | --- | --- | --- |
-| `CI/generate.spec.ts` | 检查 classic / desktop HTML 和首屏样式加载顺序 | 独立模板及 manifest fixture | 同步入口命名、脚本注入及 CSS 顺序断言 |
-| `CI/generate.ts` | 交付独立入口及 Chrome 103 安全的核心 CSS | 按模板与 manifest 分流 | 保留经典／移动资源入口、共有资源顺序及内联 JSON 转义 |
-| `CI/serve.spec.ts` | 验证开发服务器与 Nginx 宿主分流一致 | 调用真实请求处理器 | 同步 UA、查询参数和重定向链用例 |
-| `CI/serve.ts` | 显式现代入口分流和受保护宿主回退 | 独立路由匹配，其他请求走原 rewrite | 与两份 Nginx 配置同步 UA、路由和查询参数语义 |
+| `CI/generate.spec.ts` | 验证唯一桌面 HTML 的首屏脚本及阻塞样式 | 以实际模板和各构建模式的 manifest 检查输出 | 核对单页隔离、子路径及脚本转义 |
+| `CI/generate.ts` | 生成主站与独立入口 HTML，交付 Chrome 103 安全的核心 CSS | 按模板和 manifest 注入 JS/CSS | 保留资源顺序、内联 JSON 转义及同步样式表 |
+| `CI/serve.spec.ts` | 验证开发服务器与 Nginx 的旧书签重定向 | 用真实请求处理器对照 Nginx 规则 | 同步 UA、查询参数、单跳 302 和最终 HTML |
+| `CI/serve.ts` | 将旧桌面书签重定向到当前设备的工作台 | 旧书签匹配后返回 302，主站路径由 rewrite 进入 index.html | 与 Nginx 同步 UA、Portal 和原始查询参数语义 |
 | `CI/utils.spec.ts` | 验证各构建模式只从 HTML 模板发现入口 | 以实际模板目录对照入口映射 | 保留真实入口及 README 排除断言 |
 | `CI/utils.ts` | 入口映射仅扫描 `.html` 模板 | 在读取模板前过滤扩展名 | 保留入口类型筛选和散列命名 |
-| `CI/webpack.config.ts` | 注册入口、兼容编译公共 Less、对齐 Chrome 103 压缩目标、接入移动浮层并拆分单页异步依赖 | 核心样式独立打包，精确映射浮层资源，为单页复用仅匹配异步模块的分组 | 核对初始脚本及核心 CSS 顺序、`lottie-web` 分组、Chrome 103 和浮层渲染器单例 |
+| `CI/webpack.config.ts` | 发现唯一主站入口，编译公共 Less，隔离桌面分包及单页异步依赖 | 从共享分组排除桌面模块，公共核心 CSS 独立打包 | 核对 Chrome 103 目标、入口资源顺序、lottie-web 分组及浮层单例 |
 | `bun.lock` | 同步旧组件依赖和 Markdown 解析器清理，锁定 `lottie-web` 与 DOM 测试依赖 | 由 Bun 同步依赖声明与锁文件 | 随 `package.json` 更新并运行安装一致性检查 |
-| `docker/nginx.conf` | 阻止移动或嵌入宿主进入专用入口 | 仅改写显式入口，移动和经典各自落点 | 与 CI/serve.ts 对齐 UA、Portal 及参数判断 |
-| `docker/rewrite.setting` | 将专用路径指向独立 HTML | 精确匹配专用 URL | 保留经典、移动及 Portal rewrite 顺序 |
+| `docker/nginx.conf` | 按设备将旧桌面书签重定向到工作台 | 查询参数随 302 保留，移动判定沿用 $mobile | 与 CI/serve.ts 核对 UA、Portal 例外及单跳落点 |
+| `docker/rewrite.setting` | 移除旧桌面 HTML 的内部改写 | 主站写入 index.html，移动与公开入口使用各自 HTML | 保留受保护路由及静态文件的 rewrite 顺序 |
+| `docs/desktop-modern-seams.md` | 登记单入口整合涉及的全部路径和演练标准 | 每路径只登记一次，含已删除文件 | 对照工作树及上游基线检查漏登和重复 |
 | `package.json` | 登记工程检查、DOM 测试依赖和 `lottie-web`，移除旧日期选择器、触发器、Markdown 与 React 包装器依赖 | 安装后写入安装戳，浮层适配器显式声明初始化副作用 | 核对脚本、开发依赖、运行时调用方与生产分包 |
-| `scripts/typecheck/strict-debt.json` | 收缩严格类型欠债清单 | 用仓库的 strict 门禁移出已经通过的文件 | 复核合并后的 strict 诊断及清单净缩减 |
-| `src/common/mdcss/basic.css` | 分离公共样式加载并降级旧 WebView CSS | 使用独立选择器和公共变量 | 保持移动核心样式顺序，禁止 CSS 传递导入 Less |
-| `src/common/mdcss/cssImportGraph.spec.ts` | 锁定公共 CSS 导入闭包和入口顺序 | 独立源码测试 | 同步构建入口，保留 CSS 闭包禁止 Less 的断言 |
+| `scripts/typecheck/strict-debt.json` | 移除已删除或已通过严格类型检查的文件路径 | 用 strict 欠债门禁生成缩减清单 | 确认清单净缩减且清单外零诊断 |
+| `src/common/mdcss/basic.css` | 升级公共正文字体并保留 Chrome 103 兼容样式 | 默认正文使用 Inter 字体链，保留 body#ja 日文字体链 | 保持移动核心样式顺序，禁止 CSS 传递导入 Less |
+| `src/common/mdcss/cssImportGraph.spec.ts` | 锁定 CSS 导入闭包、核心样式顺序及桌面分包边界 | 从实际模板和 Webpack 配置检查入口发现 | 核对移动与独立页的共享分组，保留 CSS 闭包禁止 Less 的断言 |
 | `src/common/mdcss/fonts.css` | 声明 Inter Latin 可变字重与字符范围 | 桌面、移动和轻量共享样式显式引入，使用本地 WOFF2 和 `font-display: swap` | 核对字重范围、标点覆盖、资源路径与其他语言字体回退 |
 | `src/common/mdcss/fonts/INTER_LICENSE.txt` | 随字体分发 Inter 的 SIL OFL 1.1 许可证 | 保存上游字体包的版权声明和许可证 | 更新字体时同步核对上游许可证 |
 | `src/common/mdcss/fonts/inter-latin-wght-normal.woff2` | 提供本地 Inter Latin 可变字体子集 | 独立静态资源，由字体样式按 Unicode 范围加载 | 核对上游来源、`wOF2` 魔数、字重和子集体积 |
@@ -30,9 +31,9 @@
 | `src/common/theme/antdMobileReact19.spec.ts` | 验证 React 19 下真实 Toast、Dialog、ActionSheet 的渲染与清理 | Node DOM 测试使用包的 CJS 公共接口 | 保留 20 轮开关、root 复用和过期清理断言 |
 | `src/common/theme/antdMobileReact19.ts` | 为移动端命令式浮层注册 React 19 渲染器 | 按容器复用 `createRoot`，微任务清理，Webpack 映射到组件使用的 ESM 单例 | 核对注册幂等、卸载时序及桌面入口移动组件和样式体积 |
 | `src/common/theme/antdThemeResolver.ts` | 应用级 Antd 主题解析槽 | Context 默认返回平台 resolver | 保留经典主题及应用种子回退 |
-| `src/common/theme/appearancePanelSlot.ts` | 用户面板外观插槽与外观偏好打开入口 | Context 默认为 null，宿主可提供打开回调 | 保留原菜单行为与经典回退 |
+| `src/common/theme/appearancePanelSlot.ts` | 提供用户抽屉的外观偏好插槽 | 公共 Context 默认值为空，由桌面宿主提供回调 | 核对受保护入口和抽屉关闭时序 |
 | `src/common/theme/chartTheme.spec.ts` | 验证图表主题、换肤重绘和 16 个接入点 | 模拟 DOM 中挂载真实 G2Plot 折线图，配合源码断言 | 保留系统暗色、Tooltip 对比度、订阅清理与系列色断言 |
-| `src/common/theme/chartTheme.ts` | 统一图表的明暗态、画布、字体和 Tooltip 样式 | 读取根节点计算后的主题变量，共享有去抖的主题订阅 | 保留透明默认值、自定义背景优先级、SSR 回退及末次订阅清理 |
+| `src/common/theme/chartTheme.ts` | 统一图表的明暗态、画布、字体和 Tooltip 样式 | 从主题和皮肤属性订阅变化，通过计算样式读取变量 | 保留桌面宿主切换后的皮肤刷新、SSR 回退及末次订阅清理 |
 | `src/common/theme/index.ts` | 导出公共主题与图表主题契约并统一配置静态浮层 | 图表运行时独立封装，公共初始化接入桌面宿主及移动渲染器 | 保持公共导出兼容、浮层注册幂等和宿主初始化顺序 |
 | `src/common/theme/palette.spec.ts` | 验证明暗主题透明阶、通道和功能色 | 纯函数用例 | 随 token 增减更新覆盖和前后对比 |
 | `src/common/theme/palette.ts` | 生成 Chrome 103 安全的透明阶与应用种子色 | 统一 TinyColor 衍生及经典变量名 | 保留变量命名、明暗和透明度语义 |
@@ -53,22 +54,30 @@
 | `src/components/recordCard/RecordCard.less` | 应用色透明阶兼容降级，修复卡片外框与封面分隔线 | 沿用原选择器，边框使用 `--color-border-primary` | 核对明暗主题边框和透明阶，保留上游选择器变更 |
 | `src/components/shareAttachment/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/components/worksheetConfigHeader/index.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/desktopModern/AppearancePanel.tsx` | 移除退役界面开关，统一桌面外观偏好 | 保留公共外观入口和已有账户偏好存储 | 核对皮肤、明暗、密度、圆角和动效控件 |
 | `src/desktopModern/DesktopModernProvider.tsx` | 在现代桌面入口加载本地 Inter 字体声明 | 由专用 Provider 导入字体 CSS | 核对桌面字体加载与 Provider 初始化顺序 |
 | `src/desktopModern/antdBridge.ts` | 让 Antd 使用桌面正文的 Inter 字体栈 | 由桌面主题配置提供 `fontFamily` | 与 `styles/tokens.less` 同步字体栈及中文回退 |
+| `src/desktopModern/bootstrap.ts` | 同步 SPA 宿主作用域并归一化旧书签 | 使用 Router 的 location 和 hashchange，避免添加第二个 history 监听器 | 核对子路径、查询参数、哈希和设备落点 |
+| `src/desktopModern/entry.tsx` | 删除旧桌面启动模块 | 现代化启动逻辑由 src/router/index.tsx 直接调用 | 检查 Webpack manifest 和宿主依赖方向 |
 | `src/desktopModern/index.less` | 将多视图样式接入桌面现代样式入口 | 从专用样式入口加载 `styles/views.less` | 核对视图样式与工作表及业务样式的覆盖顺序 |
-| `src/desktopModern/lucideIconMap.spec.ts` | 验证高频图标覆盖与 SVG 渲染 | 使用实际映射表和 React 静态渲染 | 保留 200+ 映射、品牌图标回退及按名导入断言 |
-| `src/desktopModern/lucideIconMap.tsx` | 扩展通用图标名到 Lucide 的映射 | 经桌面图标 Context 注入，未映射项使用 iconfont | 核对按名导入、既有图标名及品牌图标回退 |
-| `src/desktopModern/scope.spec.ts` | 验证桌面 Provider 可带字体声明启动 | 手工 CJS loader 精确替换字体 CSS 导入 | 更改字体入口路径时同步 stub 和 Provider 拓扑测试 |
+| `src/desktopModern/lucideIconMap.spec.ts` | 验证高频图标、线面变体与 SVG 渲染 | 使用实际映射表和 React 静态渲染 | 核对新增细分映射、按名导入及 iconfont 回退 |
+| `src/desktopModern/lucideIconMap.tsx` | 扩展导航、工作表、消息和任务的 Lucide 映射 | 由桌面图标 Context 注入，未映射图标使用 iconfont | 核对选中态填充、既有图标名和品牌图标回退 |
+| `src/desktopModern/scope.spec.ts` | 验证实际 index.html 首屏和运行时宿主守卫等价 | 用同一宿主矩阵执行首屏脚本和运行时，并检查 Provider 与独立 Root | 核对 Cookie 清理、主题首屏、受保护 SPA 导航和书签归一化 |
+| `src/desktopModern/scope.ts` | 以路径与宿主为准激活桌面作用域 | 忽略退役开关，静默过期旧 Cookie，拒绝受保护宿主 | 核对 UA、部署子路径、公开哈希、iframe 与清理时机 |
 | `src/desktopModern/skins.spec.ts` | 验证阴影桥接、字体一致性与主题对比度 | 用真实皮肤变量和 Antd 主题执行矩阵测试 | 保留四个阴影键、清理键及 5 × 21 对比度用例 |
 | `src/desktopModern/skins.ts` | 将旧阴影变量映射到桌面皮肤的三个层级 | 通过已登记的皮肤变量注入及清理 | 保留小、中、浮层阴影区分及经典变量回退 |
 | `src/desktopModern/styles/admin.less` | 调整后台管理内容面、分页与应用列表 | 以桌面宿主属性和后台容器限定覆盖 | 核对后台路由下的列表、分页交互及经典样式边界 |
-| `src/desktopModern/styles/primitives.less` | 定义桌面原语焦点、加载、交互动效及浮层外观 | 样式限定于桌面宿主，并尊重减弱动效 | 核对明暗状态、焦点可见性及 Antd 浮层覆盖顺序 |
+| `src/desktopModern/styles/appearancePanel.less` | 删除经典界面按钮遗留规则 | 保留桌面作用域内的外观入口、皮肤和偏好控件样式 | 核对焦点和悬停样式及 Less 编译 |
+| `src/desktopModern/styles/primitives.less` | 调整桌面原语焦点、交互动效和保存并继续按钮层级 | 按桌面宿主及按钮类名限定样式 | 核对主按钮、次按钮、禁用与减弱动效 |
+| `src/desktopModern/styles/shell.less` | 调整应用顶栏图标、导航指针和选中态 | 使用桌面宿主选择器及语义色 | 核对图标颜色继承、禁用、悬停与选中状态 |
 | `src/desktopModern/styles/tokens.less` | 定义桌面字体栈、控件动效及图标对齐 | 通过桌面宿主变量及属性按偏好生效 | 核对 Inter 回退链、减弱动效和 Lucide 与 iconfont 对齐 |
 | `src/desktopModern/styles/views.less` | 调整记录卡片、看板、画廊、统计卡及透视表外观 | 在桌面宿主内以业务容器限定表面、边框和选中态 | 核对卡片、拖拽占位、透视表以及与表格和其他视图几何的边界 |
 | `src/desktopModern/styles/workflow.less` | 调整流程编辑、历史和流程弹窗外观 | 桌面宿主内限定容器并复用语义变量 | 核对节点面板、历史列表、弹窗及工作流状态色 |
-| `src/desktopModern/styles/worksheet.less` | 调整桌面工作表及记录表单外观，保留表头加行边界 | 用专用宿主及业务容器选择器限定样式 | 核对表头按钮、记录表单和工作表单元格样式边界 |
-| `src/html-templates/desktop-modern.html` | 专用入口及首屏皮肤和开关 | 仅由专用路径交付，受保护宿主和开关清除标记 | 同步入口构建、首屏偏好校验及经典画布回退 |
-| `src/html-templates/index.html` | 经典首屏暗色画布 | 保留原 webpack 主站入口 | 保留主题预注入，维持独立入口边界 |
+| `src/desktopModern/styles/worksheet.less` | 调整桌面工作表、记录表单和分组筛选侧栏 | 作用域限于桌面宿主和对应业务容器 | 核对筛选计数、树节点、单元格与表头尺寸 |
+| `src/html-templates/desktop-modern.html` | 删除旧桌面专用 HTML | 首屏皮肤脚本合入 index.html，旧书签由服务器重定向 | 确认发布产物不再生成此文件 |
+| `src/html-templates/index.html` | 作为唯一桌面 HTML，同步注入首屏主题和皮肤偏好 | 在首屏执行宿主守卫，继续引用原 webpack 主站入口 | 核对主题画布、Cookie 清理、子路径与受保护宿主隔离 |
+| `src/ming-ui/components/BgIconButton.spec.ts` | 验证通用背景图标按钮的渲染契约 | 以测试渲染覆盖字符串、自定义节点和 iconComponent | 核对桌面 Lucide 与共享 iconfont 回退 |
+| `src/ming-ui/components/BgIconButton.tsx` | 字符串图标接入通用 Icon，接受显式节点 | 通过公共图标渲染器槽维持桌面和移动宿主边界 | 核对 iconComponent 优先级、样式透传及按钮事件 |
 | `src/ming-ui/components/Button.spec.ts` | 验证通用按钮键盘事件契约 | 独立渲染与事件测试 | 保留默认透传及显式监听语义 |
 | `src/ming-ui/components/Button.tsx` | 为通用按钮保持可选键盘处理 | 调用方显式传入回调 | 保留未传回调时的经典事件传播 |
 | `src/ming-ui/components/Checkbox.spec.ts` | 覆盖复选框键盘、混合状态和历史回调 | 在现有渲染及回调测试中执行事件处理器 | 保留受控旧值、非受控新值、鼠标事件及禁用断言 |
@@ -91,8 +100,8 @@
 | `src/ming-ui/components/MobileDatePicker/index.less` | 合入移动端日期选择器基础布局与主题 token 样式 | 仅使用公共 CSS 变量，兼容 Chrome 103 WebView | 保留既有 DOM 类名、选中态及明暗主题视觉一致 |
 | `src/ming-ui/components/MobileDatePicker/index.spec.ts` | 验证移动端日期时间选择器渲染、边界与回调契约 | 独立 Node + React 19 渲染与行为单测 | 同步 6 档精度、Time 自定义配置、容错及回调断言 |
 | `src/ming-ui/components/MobileDatePicker/index.tsx` | 移动端日期时间选择器入口改为委托原生 React 19 实现 | 保持导出路径、props 与 8 处调用方契约不变 | 保留 precision、dateConfig、minuteStep 与清除逻辑 |
-| `src/ming-ui/components/Modal.spec.ts` | 验证模态遮罩、打开属性、动效和关闭图标 | 检查传给 Antd 的属性并渲染实际图标 | 保留经典、现代、减弱动效及调用方覆盖断言 |
-| `src/ming-ui/components/Modal.tsx` | 模态壳使用主题遮罩、桌面动效和通用关闭图标 | 根据宿主属性选择默认过渡，显式属性优先 | 保留 `open` 优先级、`visible` 兼容、遮罩覆盖和关闭按钮几何 |
+| `src/ming-ui/components/Modal.spec.ts` | 验证遮罩、打开属性、默认及减弱动效和关闭图标 | 检查传给 Antd 的属性并渲染实际图标 | 保留显式过渡覆盖、图标回退及无桌面标记的默认动效用例 |
+| `src/ming-ui/components/Modal.tsx` | 统一模态默认动效并保留减弱动效偏好 | 通过图标渲染 Context 适配关闭图标，显式过渡属性优先 | 保留 open 和 visible 语义、减弱动效、遮罩覆盖与关闭按钮几何 |
 | `src/ming-ui/components/PositionContainer.spec.ts` | 验证定位容器使用原生选择器解析点击例外 | 模拟 DOM 提供 `querySelectorAll` | 保留组合事件路径、异常点击例外及浮层卸载断言 |
 | `src/ming-ui/components/PullToRefreshWrapper/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/ming-ui/components/Radio.spec.ts` | 覆盖单选框键盘、选中语义和历史回调 | 复用组件与单选组测试夹具 | 保留值标识、禁用行为及受控和非受控选择断言 |
@@ -126,6 +135,8 @@
 | `src/pages/Mobile/components/RecordInfo/RecordInfo.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Mobile/index.less` | 加载 Inter，桥接 Antd Mobile 明暗色并调整安全区及浮层圆角 | 在移动入口使用公共 sRGB 和语义变量，沿用移动组件容器 | 核对字体回退、安全区下限、浮层状态及旧 ActionSheet 类名的调用方 |
 | `src/pages/PageHeader/AppPkgHeader/AppDetail/index.less` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
+| `src/pages/PageHeader/AppPkgHeader/AppDetail/index.tsx` | 应用名称旁图标使用应用色底和白色字形 | 保留原图标 URL、应用色来源及点击区域 | 核对尺寸、主题色与应用切换 |
+| `src/pages/PageHeader/AppPkgHeader/AppGroup/SortableAppItem.tsx` | 导航图标继承父项文字颜色 | SVG 使用 currentColor，桌面壳定义活动颜色 | 保留可排序项、选中态、悬停和自定义 SVG |
 | `src/pages/PageHeader/AppPkgHeader/LeftAppGroup/index.tsx` | 一级分组按内容高度展开与收起 | 共用导航分组的测量与过渡 | 保留展开状态、持久化和拖拽行为 |
 | `src/pages/PageHeader/AppPkgHeader/index.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/PageHeader/NativeHeader/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
@@ -154,8 +165,8 @@
 | `src/pages/Statistics/Charts/TopChart.tsx` | 排行榜标题、数值和进度轨道跟随主题 | 主题订阅刷新排名容器的语义表面与文字 | 保留排序、条形进度色、奖牌及联动 |
 | `src/pages/Statistics/Charts/WordCloudChart.tsx` | 词云字体、画布和 Tooltip 跟随主题 | 更新实例主题和词云字体配置 | 保留词条大小、分组、布局与业务色 |
 | `src/pages/Statistics/Charts/WorldMap.tsx` | 世界地图底图、点高亮和摘要文字跟随主题 | 对已加载的 L7 场景切换底图样式，忽略失效的异步初始化 | 保留缩放、点位系列色、悬浮内容和点击联动 |
-| `src/pages/chat/containers/UserDrawer/ThemeMode.tsx` | 用户抽屉主题模式安全读写 | 使用公共主题存储访问器 | 保持原明／暗／系统切换语义 |
-| `src/pages/chat/containers/UserDrawer/index.tsx` | 用户抽屉接收可选外观面板入口 | 仅消费公共可空 Context | 保留未注册时经典菜单及关闭时序 |
+| `src/pages/chat/containers/UserDrawer/ThemeMode.tsx` | 删除已无消费者的独立主题组件 | 明暗和系统偏好从桌面外观面板进入 | 合并后确认无导入或旧菜单复现 |
+| `src/pages/chat/containers/UserDrawer/index.tsx` | 桌面个人抽屉只提供现代外观入口 | 通过公共可空 Context 消费外观入口 | 核对宿主隔离、抽屉关闭次序与退役菜单移除 |
 | `src/pages/chat/lib/addressBook/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/kc/common/AttachmentsPreview/attachmentsPreview.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/kc/common/AttachmentsPreview/codeViewer/core.ts` | 附件 Markdown 预览改用 `markdown-it` | 保留 Prism 和 XSS 过滤，Mermaid 围栏生成转义源码占位 | 保留新窗口链接、文件大小回退、代码结构和图表初始化契约 |
@@ -179,6 +190,7 @@
 | `src/pages/workflow/components/ExecDialog/index.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/workflow/components/SheetWorkflow/index.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/worksheet/common/CreateCustomBtn/CreateCustomBtn.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/common/Sheet/SheetHeader.tsx` | 工作表的筛选、关闭、加行使用通用 Icon | 通过共享渲染器适配宿主，保留原点击和辅助类名 | 核对筛选重置、加行权限和操作入口布局 |
 | `src/pages/worksheet/common/ViewConfig/components/SelectStartOrEndControl/SelectStartOrEnd.less` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
 | `src/pages/worksheet/common/WorkSheetLeft/WorkSheetGroup.tsx` | 子分组按内容高度展开与收起 | 通过容器 ref 测量，展开后恢复自然高度 | 保留折叠导航弹层、展开状态与拖拽收起 |
 | `src/pages/worksheet/common/WorkSheetLeft/WorkSheetLeft.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
@@ -215,18 +227,23 @@
 | `src/pages/worksheet/views/ResourceView/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/router/Application/index.tsx` | 应用内层 Antd 主题使用可选 resolver | 共享 Context 缺省保留经典应用色 | 保留平台与应用两级 provider 的嵌套顺序 |
 | `src/router/globalEvents.ts` | 路由启动时安全读取和存储主题模式 | 公共存储助手降级 | 保持全局主题事件和初始化顺序 |
-| `src/router/index.tsx` | 经典入口调用公共挂载函数 | 无参数调用，独立入口各自接入 | 保留原入口路径和经典树 |
-| `src/router/mountApp.tsx` | 复用主站启动链和可选树包装 | 仅消费传入的插槽与包装函数 | 保留路由、初始化顺序和经典默认路径 |
+| `src/router/index.tsx` | 挂载唯一桌面入口的样式、Provider、皮肤同步和路由观察器 | 公共挂载函数接收包装函数，观察器在 Router 内运行 | 核对旧书签归一化、路由监听与首屏同步顺序 |
+| `src/router/mountApp.tsx` | 复用主站启动链和可选树包装 | 仅消费传入的插槽与包装函数 | 保持路由、初始化顺序和共享挂载契约 |
 | `src/utils/commonRequestConsumers.spec.ts` | 移除已删除 Markdown 包装器的上传测试项 | 继续从真实消费方源码提取上传方法 | 保留仍使用请求边界的上传入口及其断言 |
 | `src/utils/platform/theme/theme.ts` | 复用公共主题通道与存储接口 | 平台通用函数及 sRGB 转换 | 保留现有主题事件和状态写入行为 |
 | `src/utils/platform/theme/themeStorage.ts` | 封装主题存储和受限环境会话降级 | 安全读写既有主题键 | 保留本地存储异常与跨页面行为 |
+| `tools/audit-webview-compat.spec.ts` | 验证单入口 Chrome 103 门禁和反向依赖防护 | 构造直连、哈希资源、分包泄漏和 gzip 超限反例 | 保留公开、内嵌、移动和独立构建的负向断言 |
+| `tools/audit-webview-compat.ts` | 验证受保护入口隔离、Chrome 103 兼容及桌面直接资源预算 | 以 index 哈希入口识别桌面资源，从受保护模板追踪源码依赖 | 核对 manifest、阻塞样式、可执行脚本和 gzip 总量 |
+| `tools/verify-modernization-drills.spec.ts` | 验证新版 Tier 1 路由首屏及 Tier 2 直接资源 | 用实际模板和带哈希的最小构建夹具执行演练 | 保留错误画布、孤儿资源、移动泄漏和合并冲突反例 |
+| `tools/verify-modernization-drills.ts` | 演练单入口路由、首屏、资源完整性及上游合并 | 使用服务器处理器、真实模板、生成 manifest 和临时共享克隆 | 核对现代桌面与移动隔离、接缝完整及零冲突 |
 
-## 两级回退
+## 单入口验收与版本回退
 
-1. **Tier 1，关闭入口推广和外观。** 将用户落点切回经典 `/dashboard`（或部署子路径下的同一路由）。对仍访问专用入口的页面，在首屏脚本执行前由部署设置 `window.__PD_DESKTOP_MODERN_ENABLED__ = false`。URL 和本地存储的开关优先于全局默认值。遇到已显式开启的客户端，用 `?pd_modern=0` 覆盖当前请求。开启时验证 `data-pd-desktop="1"`、浅色默认皮肤 `warm-paper` 和画布 `#f5f2ec`。关闭时确认根节点无 `data-pd-*`，亮暗画布与经典一致，经典 `/dashboard` 实际交付 `index.html`，移动宿主交付 `mobile.html`。显式 `/desktop-modern` 路由仍可交付独立 HTML，因此要切换下载入口时同时切换用户落点。
-2. **Tier 2，原子切换产物。** 在发布系统选取已验证的上一版完整产物或上一稳定 Git 标签对应的镜像。以一次部署切换 HTML、manifest、`dist`、静态文件以及配套路由配置。留存旧资产供在途客户端，切换后复查经典与移动直接资源及 HTTP 状态。若需回退仓库历史，由维护者在独立分支回退相应提交，经验证后再合入。演练以虚拟移除桌面入口 HTML、命名资产与 manifest 中的哈希产物验证经典引用完整性，线上切换仍使用完整版本产物。
+1. **Tier 1 验证入口和首屏。** 普通桌面 `/dashboard` 与旧桌面书签最终交付 `index.html`，移动书签跳到 `/mobile/dashboard` 并交付 `mobile.html`。验证桌面浅色 `warm-paper` 画布和深色 `deep-space` 画布，同时确认打印和移动宿主清除桌面标记并沿用各自的画布。
+2. **Tier 2 验证发布资源。** 对照主站 manifest 的唯一 `index-<hash>`，确认 `index.html` 直接加载对应 JS 及同步样式表。检查 `index.html` 和 `mobile.html` 的本地直接资源可解析且存在，移动端与桌面入口资产隔离。
+3. **回退使用完整版本产物。** 在发布系统选取上一版已验证产物或上一稳定 Git 标签对应的镜像，一次切换 HTML、manifest、`dist`、静态文件及路由配置。留存旧资产供在途客户端使用，切换后复查桌面与移动端 HTTP 状态及直接资源。
 
 ## HAP 7.6.x 及后续补丁合并规程
 
 1. **先做合并演练。** 在实际打补丁前运行 `npm run check:modernization-drills`。根据登记表核对业务与构建接缝。工具在临时共享克隆中为四个高频业务文件制作模拟上游提交，使用真实 `git merge` 合入当前状态。克隆以只读方式引用源仓库现有对象，未提交快照与演练对象写入临时克隆。遇冲突会显示文件并清理克隆。维护者再于集成分支用真实上游补丁重跑合并，按表中契约处理重叠代码。
-2. **再验证合并结果与回退。** 对真实补丁合并后的树运行源码兼容与单向依赖门禁、表格锚点和行为单测，并执行 `npm run check:modernization-drills`。由发布流程提供构建产物后再执行一次，须看到 Tier 2 检查通过。最后抽检桌面入口、经典桌面与移动入口，验证万行表密度切换和两级回退。缺少 `build/` 时只会演练源码与 Tier 1。
+2. **再验证合并结果与发布产物。** 对真实补丁合并后的树运行源码兼容与单向依赖门禁、表格锚点和行为单测，并执行 `npm run check:modernization-drills`。由发布流程提供构建产物后再执行一次，须看到 Tier 2 检查通过。最后抽检桌面与移动入口，验证万行表密度切换和已验证版本的完整切换。缺少 `build/` 时只会演练源码与 Tier 1。

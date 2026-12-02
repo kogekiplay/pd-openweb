@@ -83,10 +83,17 @@ html[data-pd-desktop='1'] {
       min-width: 96px;
     }
 
-    &--primary:not(:disabled):not(.Button--disabled) {
+    &--primary:not(:disabled):not(.Button--disabled):not(.saveAndContinueBtn):not(.cancelBtn) {
       background: var(--pd-accent-solid);
       color: var(--pd-accent-on-solid);
       box-shadow: var(--pd-inset-highlight);
+    }
+
+    &.saveAndContinueBtn {
+      background: var(--pd-surface-bg) !important;
+      color: var(--pd-text-primary) !important;
+      border: 1px solid var(--pd-border-strong) !important;
+      box-shadow: none !important;
     }
 
     &--secondary:not(:disabled):not(.Button--disabled) {
@@ -479,6 +486,12 @@ html[data-pd-desktop='1'] {
 
 @media (hover: hover) and (pointer: fine) {
   html[data-pd-desktop='1'] {
+    .ming.Button.saveAndContinueBtn:not(:disabled):not(.Button--disabled):hover {
+      background: var(--pd-hover-bg) !important;
+      border-color: var(--pd-accent) !important;
+      color: var(--pd-accent-text) !important;
+    }
+
     .ming.Button--secondary:not(:disabled):not(.Button--disabled):hover {
       background: var(--pd-hover-bg);
       border-color: var(--pd-border-subtle);

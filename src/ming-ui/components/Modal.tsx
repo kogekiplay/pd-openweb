@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Modal } from 'antd';
 import _ from 'lodash';
 import PropTypes, { string } from 'prop-types';
@@ -6,6 +6,7 @@ import styled from 'styled-components';
 import { BgIconButton, Button } from 'ming-ui';
 import ErrorBoundary from './ErrorBoundary';
 import Icon from './Icon';
+import { IconRendererContext } from './IconRendererContext';
 import './less/Modal.less';
 
 /* 这排图标（AI 填写 / 草稿 / 分享 / 放大）和右上角那个关闭叉是【两套各自定位的东西】，
@@ -64,14 +65,13 @@ export default function MdModal(props) {
   const showConfirm = props.onOk || props.okText || props.cancelText;
   const [left, setLeft] = useState(0);
   const [isLarge, setIsLarge] = useState(localStorage.getItem('NEW_RECORD_IS_LARGE') === 'true');
+  const iconRenderer = useContext(IconRendererContext);
 
   if (allowScale && isLarge) {
     width = window.innerWidth > 1600 ? 1600 : window.innerWidth - 32 * 2;
   }
 
-  const root = document.documentElement;
-  const isDesktopModern = root.getAttribute('data-pd-desktop') === '1';
-  const disableMotion = !isDesktopModern || root.getAttribute('data-pd-motion') === 'reduced';
+  const disableMotion = document.documentElement.getAttribute('data-pd-motion') === 'reduced';
   const modalProps = {
     ...defaultProps,
     ...{
@@ -92,7 +92,7 @@ export default function MdModal(props) {
       icon="close"
       style={_.assign(
         {
-          display: isDesktopModern ? undefined : 'inline-block',
+          display: iconRenderer ? undefined : 'inline-block',
           width: closeSize,
           height: closeSize,
           lineHeight: closeSize + 'px',

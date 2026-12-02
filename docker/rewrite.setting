@@ -90,9 +90,6 @@ rewrite (?i)^/sso/workweixin  /sso-workweixin.html break;
 rewrite (?i)^/zendesk/sso  /sso-zendesk.html break;
 rewrite (?i)^/microsoftAuth /microsoftAuth.html break;
 
-# 桌面现代化独立入口
-rewrite (?i)^/desktop-modern(\.html)?$ /desktop-modern.html break;
-
 # 主站
 rewrite (?i)^/custom /index.html break;
 rewrite (?i)^/app /index.html break;

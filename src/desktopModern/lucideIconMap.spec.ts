@@ -287,7 +287,81 @@ assert.equal(fallbackHtml.includes('pd-lucide-icon'), false);
 assert.match(fallbackHtml, /class="ming Icon icon-default icon icon-legacy_only_glyph Font14"/);
 assert.match(fallbackHtml, /title="经典图标"/);
 
+// 8. 永久防退化守卫：全仓 src/（排除 library 与 spec）中所有 icon={cond ? 'A' : 'B'} 三元切换图标禁止出现单边映射
+{
+  const srcRoot = path.resolve(__dirname, '..');
+  const oneSided: string[] = [];
+  const ternaryRe = /\bicon=\{\s*[^?{}]+\?\s*['"]([a-zA-Z0-9_-]+)['"]\s*:\s*['"]([a-zA-Z0-9_-]+)['"]\s*\}/g;
+
+  const scanDir = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        if (entry.name === 'library' || entry.name === 'node_modules') continue;
+        scanDir(path.join(dir, entry.name));
+        continue;
+      }
+      if (!/\.(?:tsx|jsx|ts|js)$/.test(entry.name) || /\.spec\./.test(entry.name)) continue;
+      const fullPath = path.join(dir, entry.name);
+      const text = fs.readFileSync(fullPath, 'utf8');
+      for (const match of text.matchAll(ternaryRe)) {
+        const a = match[1];
+        const b = match[2];
+        if (!a || !b) continue;
+        const hasA = getDesktopLucideIcon(a) !== null;
+        const hasB = getDesktopLucideIcon(b) !== null;
+        if (hasA !== hasB) {
+          const rel = path.relative(srcRoot, fullPath);
+          oneSided.push(`${rel}: ${a} (${hasA ? 'mapped' : 'missing'}) <-> ${b} (${hasB ? 'mapped' : 'missing'})`);
+        }
+      }
+    }
+  };
+  scanDir(srcRoot);
+  assert.deepEqual(
+    oneSided,
+    [],
+    `发现单边映射的三元切换图标（会导致展开/收起时 Lucide 与老 Iconfont 跳变）：\n  ${oneSided.join('\n  ')}`,
+  );
+}
+
+// 9. SheetHeader 顶栏操作图标 + ChatList/Toolbar & SessionListDrawer 图标全部命中 Lucide
+for (const sheetIcon of [
+  'search',
+  'worksheet_filter',
+  'close',
+  'worksheet_column_chart',
+  'discussion',
+  'worksheet_import',
+  'drafts_approval',
+  'plus',
+]) {
+  assert.ok(getDesktopLucideIcon(sheetIcon), `SheetHeader 顶栏图标未命中 Lucide: ${sheetIcon}`);
+}
+
+for (const chatIcon of [
+  'chat-full',
+  'chat-line',
+  'search',
+  'fav-full',
+  'fav-line',
+  'home_page',
+  'set_top',
+  'unpin',
+  'clean',
+  'clean_all',
+  'launch',
+  'close',
+  'contacts-book',
+  'notifications',
+  'notifications_off',
+  'chat1',
+  'task-reply-msg',
+  'group',
+]) {
+  assert.ok(getDesktopLucideIcon(chatIcon), `ChatList/SessionListDrawer 图标未命中 Lucide: ${chatIcon}`);
+}
+
 const uniqueComponents = new Set(Object.values(LUCIDE_ICON_MAP));
 console.log(
-  `desktopModern/lucideIconMap.spec: ${Object.keys(LUCIDE_ICON_MAP).length} 条映射（${uniqueComponents.size} 个具名 Lucide 图标）与 Icon 上下文回退断言全部通过`,
+  `desktopModern/lucideIconMap.spec: ${Object.keys(LUCIDE_ICON_MAP).length} 条映射（${uniqueComponents.size} 个具名 Lucide 图标）与 0 单边三元守卫全部通过`,
 );

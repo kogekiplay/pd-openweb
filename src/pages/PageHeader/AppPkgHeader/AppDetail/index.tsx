@@ -819,7 +819,6 @@ let AppInfo = class AppInfo extends Component<any, any> {
       fixed,
       pcDisplay,
       currentPcNaviStyle,
-      themeType,
       sourceType,
       ssoAddress,
       exported,
@@ -942,8 +941,20 @@ let AppInfo = class AppInfo extends Component<any, any> {
                 })}
                 onClick={this.handleAppNameClick}
               >
-                <div className="appIconWrap">
-                  <SvgIcon url={iconUrl} fill={['black', 'light'].includes(themeType) ? iconColor : '#FFF'} size={24} />
+                <div
+                  className="appIconWrap"
+                  style={{
+                    backgroundColor: iconColor || 'var(--color-primary)',
+                    width: 28,
+                    height: 28,
+                    borderRadius: 'var(--radius-sm)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <SvgIcon url={iconUrl} fill="#FFF" size={18} />
                 </div>
                 <span
                   className={cx('appName', {

@@ -55,6 +55,58 @@ html[data-pd-desktop='1'] {
       border-bottom: 1px solid var(--pd-border-hairline);
     }
 
+    .groupFilterWrap {
+      background: var(--pd-surface-bg);
+      border-right: 1px solid var(--pd-border-hairline);
+
+      .searchBar {
+        border-bottom: 1px solid var(--pd-border-hairline);
+
+        .icon {
+          color: var(--pd-text-secondary);
+        }
+
+        input {
+          color: var(--pd-text-primary);
+
+          &::placeholder {
+            color: var(--pd-text-tertiary);
+          }
+        }
+      }
+
+      .groupWrap {
+        .gList {
+          .gListDiv {
+            border-radius: var(--pd-radius-sm, var(--radius-sm));
+            color: var(--pd-text-primary);
+            transition:
+              background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+              color var(--pd-duration-fast) var(--pd-ease-out-expo);
+          }
+
+          .count {
+            color: var(--pd-text-secondary);
+            font-variant-numeric: tabular-nums lining-nums;
+          }
+
+          &.current .gListDiv {
+            background: var(--pd-accent-soft);
+            color: var(--pd-accent-text);
+            font-weight: 500;
+
+            .count {
+              color: var(--pd-accent-text);
+            }
+          }
+        }
+
+        &.isTree .iconArrow {
+          color: var(--pd-text-secondary);
+        }
+      }
+    }
+
     .sheetHeader .addRow {
       height: var(--pd-control-height-sm, 30px);
       line-height: var(--pd-control-height-sm, 30px);
@@ -371,6 +423,21 @@ html[data-pd-desktop='1'][data-pd-density='comfortable'] {
   html[data-pd-desktop='1'] {
     .worksheetSheet .workSheetViewItem.active .icon-arrow-down:hover {
       color: var(--pd-accent-text);
+    }
+
+    .worksheetSheet .groupFilterWrap {
+      .searchBar .icon:hover {
+        color: var(--pd-text-primary);
+      }
+
+      .groupWrap .gList:not(.current) .gListDiv:hover {
+        background: var(--pd-hover-bg);
+      }
+
+      .groupWrap.isTree .iconArrow:hover {
+        background: var(--pd-hover-bg);
+        color: var(--pd-text-primary);
+      }
     }
 
     .workSheetRecordInfo .recordInfoCon {

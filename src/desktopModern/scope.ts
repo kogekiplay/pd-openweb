@@ -2,10 +2,6 @@ import { applyDesktopSkin, clearDesktopSkin } from './skinRuntime';
 import type { DesktopSkinTarget } from './skinRuntime';
 
 export const DESKTOP_MODERN_ATTR = 'data-pd-desktop';
-export const DESKTOP_MODERN_STORAGE_KEY = 'pd_desktop_modern';
-export const CLASSIC_UI_COOKIE_NAME = 'pd_classic_ui';
-
-const CLASSIC_UI_COOKIE_RE = /(?:^|;\s*)pd_classic_ui=1(?:\s*;|$)/;
 
 const PROTECTED_PATH_PREFIXES = [
   '/mobile',
@@ -20,15 +16,12 @@ const PROTECTED_PATH_PREFIXES = [
 
 export interface DesktopModernInput {
   pathname: string;
-  search: string;
   hash?: string | undefined;
   customSubPath?: string | undefined;
-  storageValue: string | null;
-  classicUiCookie?: boolean | undefined;
-  globalFlag?: boolean | undefined;
   isMingDaoApp: boolean;
   isMobile: boolean;
   isPortal: boolean;
+  isPublicApp: boolean;
   isInIframe: boolean;
 }
 
@@ -37,7 +30,6 @@ interface DesktopModernRuntimeWindow {
   isPublicApp?: boolean | undefined;
   subPath?: string | undefined;
   __customSubPath__?: string | undefined;
-  __PD_DESKTOP_MODERN_ENABLED__?: boolean | undefined;
   md?: {
     global?: {
       Account?: {
@@ -49,7 +41,6 @@ interface DesktopModernRuntimeWindow {
   top?: unknown;
   location?: {
     pathname?: string | undefined;
-    search?: string | undefined;
     hash?: string | undefined;
   };
   navigator?: {
@@ -106,69 +97,23 @@ export function isProtectedDesktopPath(pathname: string, customSubPath?: string)
   return PROTECTED_PATH_PREFIXES.some(prefix => normalized.startsWith(prefix));
 }
 
-export function hasClassicUiCookie(cookieString?: string): boolean {
-  if (!cookieString) return false;
-  return CLASSIC_UI_COOKIE_RE.test(cookieString);
-}
-
-/**
- * 专属入口 desktop-modern.html 的开关判定：
- * - query `pd_modern=0` 强制关闭（优先级最高）
- * - query `pd_modern=1` 强制开启（高于 Cookie 与 localStorage=0）
- * - Cookie `pd_classic_ui=1` 手动切回经典版关闭
- * - localStorage `pd_desktop_modern=0` 关闭
- * - globalFlag === false 关闭
- * - 其余情况在专属桌面现代入口默认开启
- */
-export function isDesktopModernFlagEnabled(
-  search: string,
-  storageValue: string | null,
-  globalFlag?: boolean,
-  classicUiCookie?: boolean,
-): boolean {
-  const rawSearch = (search || '').trim();
-  if (rawSearch) {
-    const query = rawSearch.startsWith('?') ? rawSearch.slice(1) : rawSearch;
-    const params = new URLSearchParams(query);
-    const queryFlag = params.get('pd_modern');
-    if (queryFlag === '0') return false;
-    if (queryFlag === '1') return true;
-  }
-  if (classicUiCookie) return false;
-  if (storageValue === '0') return false;
-  if (storageValue === '1') return true;
-  if (globalFlag === false) return false;
-  return true;
-}
-
 export function shouldEnableDesktopModern(input: DesktopModernInput): boolean {
-  if (input.isMingDaoApp || input.isMobile || input.isPortal || input.isInIframe) {
+  if (input.isMingDaoApp || input.isMobile || input.isPortal || input.isPublicApp || input.isInIframe) {
     return false;
   }
   if (isPublicAppHash(input.hash || '')) {
     return false;
   }
-  if (isProtectedDesktopPath(input.pathname, input.customSubPath)) {
-    return false;
-  }
-  return isDesktopModernFlagEnabled(input.search, input.storageValue, input.globalFlag, input.classicUiCookie);
+  return !isProtectedDesktopPath(input.pathname, input.customSubPath);
 }
 
-function readStorageFlag(): string | null {
+function clearLegacyDesktopCookie(doc: Document): void {
   try {
-    if (typeof localStorage === 'undefined') return null;
-    return localStorage.getItem(DESKTOP_MODERN_STORAGE_KEY);
+    if (/(?:^|;\s*)pd_classic_ui=1(?:\s*;|$)/.test(doc.cookie)) {
+      doc.cookie = 'pd_classic_ui=; path=/; max-age=0; SameSite=Lax';
+    }
   } catch {
-    return null;
-  }
-}
-
-function readClassicUiCookie(): boolean {
-  try {
-    if (typeof document === 'undefined') return false;
-    return hasClassicUiCookie(document.cookie);
-  } catch {
-    return false;
+    // Cookie access can be blocked by the host.
   }
 }
 
@@ -206,14 +151,14 @@ function cleanupDesktopModernDom(doc: Document): void {
   clearDesktopSkin(docEl as unknown as DesktopSkinTarget);
 }
 
-export function syncDesktopModernScope(pathname?: string, search?: string, hash?: string): boolean {
+export function syncDesktopModernScope(pathname?: string, hash?: string): boolean {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return false;
   }
 
+  clearLegacyDesktopCookie(document);
   const win = window as unknown as DesktopModernRuntimeWindow;
   const rawPathname = pathname ?? win.location?.pathname ?? '/';
-  const rawSearch = search ?? win.location?.search ?? '';
   const rawHash = hash ?? win.location?.hash ?? '';
   const customSubPath = typeof win.__customSubPath__ === 'string' ? win.__customSubPath__ : '';
   const userAgent =
@@ -222,21 +167,17 @@ export function syncDesktopModernScope(pathname?: string, search?: string, hash?
   const isMobile = isMobileUserAgent(userAgent);
   const isPortal =
     Boolean(win.md?.global?.Account?.isPortal) ||
-    Boolean(win.isPublicApp) ||
     (typeof win.subPath === 'string' && win.subPath.toLowerCase().endsWith('/portal'));
   const isInIframe = detectInIframe(win);
 
   const enabled = shouldEnableDesktopModern({
     pathname: rawPathname,
-    search: rawSearch,
     hash: rawHash,
     customSubPath,
-    storageValue: readStorageFlag(),
-    classicUiCookie: readClassicUiCookie(),
-    globalFlag: win.__PD_DESKTOP_MODERN_ENABLED__,
     isMingDaoApp,
     isMobile,
     isPortal,
+    isPublicApp: Boolean(win.isPublicApp),
     isInIframe,
   });
 
@@ -248,15 +189,4 @@ export function syncDesktopModernScope(pathname?: string, search?: string, hash?
   }
 
   return enabled;
-}
-
-export function setDesktopModernEnabled(enabled: boolean): boolean {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(DESKTOP_MODERN_STORAGE_KEY, enabled ? '1' : '0');
-    }
-  } catch {
-    // 隐私模式或禁用本地存储时静默降级
-  }
-  return syncDesktopModernScope();
 }

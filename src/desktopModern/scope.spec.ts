@@ -6,33 +6,10 @@ const { transformFileSync } = require('../../scripts/spec-harness.ts');
 
 interface ScopeModule {
   DESKTOP_MODERN_ATTR: string;
-  DESKTOP_MODERN_STORAGE_KEY: string;
-  CLASSIC_UI_COOKIE_NAME: string;
-  hasClassicUiCookie: (cookieString?: string) => boolean;
   normalizeDesktopPathname: (pathname: string, customSubPath?: string) => string;
   isProtectedDesktopPath: (pathname: string, customSubPath?: string) => boolean;
   isPublicAppHash: (hash: string) => boolean;
-  isDesktopModernFlagEnabled: (
-    search: string,
-    storageValue: string | null,
-    globalFlag?: boolean,
-    classicUiCookie?: boolean,
-  ) => boolean;
-  shouldEnableDesktopModern: (input: {
-    pathname: string;
-    search: string;
-    hash?: string;
-    customSubPath?: string;
-    storageValue: string | null;
-    classicUiCookie?: boolean;
-    globalFlag?: boolean;
-    isMingDaoApp: boolean;
-    isMobile: boolean;
-    isPortal: boolean;
-    isInIframe: boolean;
-  }) => boolean;
-  syncDesktopModernScope: (pathname?: string, search?: string, hash?: string) => boolean;
-  setDesktopModernEnabled: (enabled: boolean) => boolean;
+  syncDesktopModernScope: (pathname?: string, hash?: string) => boolean;
 }
 
 function loadScope(): ScopeModule {
@@ -48,27 +25,16 @@ function loadScope(): ScopeModule {
 
 const {
   DESKTOP_MODERN_ATTR,
-  DESKTOP_MODERN_STORAGE_KEY,
-  hasClassicUiCookie,
   normalizeDesktopPathname,
   isProtectedDesktopPath,
   isPublicAppHash,
-  shouldEnableDesktopModern,
   syncDesktopModernScope,
-  setDesktopModernEnabled,
 } = loadScope();
 
-// 抽取真实 src/html-templates/desktop-modern.html 中的 <head> 同步内联脚本
-const templateHtml = fs.readFileSync(
-  path.resolve(__dirname, '../html-templates/desktop-modern.html'),
-  'utf8',
-);
+const templateHtml = fs.readFileSync(path.resolve(__dirname, '../html-templates/index.html'), 'utf8');
 const $ = cheerio.load(templateHtml);
-const inlineHeadScript = $('head script')
-  .toArray()
-  .map((node: unknown) => $(node).html() || '')
-  .join('\n');
-assert.ok(inlineHeadScript.includes('data-pd-desktop'), 'desktop-modern.html 必须包含 <head> 内联守卫脚本');
+const inlineHeadScript = $('head script').text();
+assert.ok(inlineHeadScript.includes('data-pd-desktop'), 'index.html 必须包含 <head> 内联守卫脚本');
 
 interface ParityCase {
   label: string;
@@ -76,11 +42,10 @@ interface ParityCase {
   search?: string;
   hash?: string;
   customSubPath?: string;
-  storageValue?: string | null;
+  legacySettings?: boolean;
   storageThrows?: boolean;
   cookie?: string;
-  cookieThrows?: boolean;
-  globalFlag?: boolean;
+  cookieThrows?: 'get' | 'set';
   isMingDaoApp?: boolean;
   userAgent?: string;
   isMobile?: boolean;
@@ -90,97 +55,85 @@ interface ParityCase {
   isInIframe?: boolean;
   iframeThrows?: boolean;
   expected: boolean;
+  clearsCookie?: boolean;
 }
 
-function runHeadScriptInSandbox(c: ParityCase): boolean {
-  const attrs = new Map<string, string>();
-  attrs.set('data-pd-stale', '1');
-  const docEl = {
-    setAttribute(name: string, value: string) {
-      attrs.set(name, value);
+function runScopeInSandbox(c: ParityCase, runHead: boolean) {
+  const attrs = new Map([['data-pd-stale', '1']]);
+  const cookieWrites: string[] = [];
+  const doc = {
+    documentElement: {
+      setAttribute: (name: string, value: string) => attrs.set(name, value),
+      removeAttribute: (name: string) => attrs.delete(name),
+      getAttribute: (name: string) => attrs.get(name) ?? null,
+      getAttributeNames: () => [...attrs.keys()],
     },
-    removeAttribute(name: string) {
-      attrs.delete(name);
+    get cookie() {
+      if (c.cookieThrows === 'get') throw new Error('SecurityError');
+      return c.cookie ?? '';
     },
-    getAttribute(name: string) {
-      return attrs.get(name) ?? null;
-    },
-    getAttributeNames() {
-      return [...attrs.keys()];
+    set cookie(value: string) {
+      if (c.cookieThrows === 'set') throw new Error('SecurityError');
+      cookieWrites.push(value);
     },
   };
-  const fakeDoc: Record<string, unknown> = { documentElement: docEl };
-  if (c.cookieThrows) {
-    Object.defineProperty(fakeDoc, 'cookie', {
-      get() {
-        throw new Error('SecurityError: cookie blocked');
-      },
-    });
-  } else {
-    fakeDoc['cookie'] = c.cookie ?? '';
-  }
-  const fakeLocation = {
-    pathname: c.pathname,
-    search: c.search ?? '',
-    hash: c.hash ?? '',
+  const location = { pathname: c.pathname, search: c.search ?? '', hash: c.hash ?? '' };
+  const navigator = {
+    userAgent:
+      c.userAgent ??
+      (c.isMobile ? 'Mozilla/5.0 (iPhone) Mobile' : 'Mozilla/5.0 (Macintosh; Intel Mac OS X) Chrome/128.0.0.0'),
   };
-  const ua =
-    c.userAgent ??
-    (c.isMobile
-      ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) Mobile'
-      : 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/128.0.0.0');
-  const fakeNavigator = { userAgent: ua };
-  const fakeWin: Record<string, unknown> = {
+  const win: Record<string, unknown> = {
+    location,
+    navigator,
     isMingDaoApp: Boolean(c.isMingDaoApp),
     isPublicApp: Boolean(c.isPublicApp),
     subPath: c.subPath,
     __customSubPath__: c.customSubPath,
-    __PD_DESKTOP_MODERN_ENABLED__: c.globalFlag,
+    __PD_DESKTOP_MODERN_ENABLED__: c.legacySettings ? false : undefined,
     md: { global: { Account: { isPortal: Boolean(c.isPortal) } } },
     matchMedia: () => ({ matches: false }),
   };
-  fakeWin['self'] = fakeWin;
-  if (c.iframeThrows) {
-    Object.defineProperty(fakeWin, 'top', {
-      get() {
-        throw new Error('SecurityError');
-      },
-    });
+  win['self'] = win;
+  Object.defineProperty(win, 'top', {
+    get() {
+      if (c.iframeThrows) throw new Error('SecurityError');
+      return c.isInIframe ? {} : win;
+    },
+  });
+  const storage = {
+    get themeMode() {
+      if (c.storageThrows) throw new Error('SecurityError');
+      return 'light';
+    },
+    getItem(key: string) {
+      if (c.storageThrows) throw new Error('SecurityError');
+      return c.legacySettings && key === 'pd_desktop_modern' ? '0' : null;
+    },
+  };
+
+  if (runHead) {
+    new Function('window', 'document', 'location', 'navigator', 'localStorage', inlineHeadScript)(
+      win, doc, location, navigator, storage,
+    );
   } else {
-    fakeWin['top'] = c.isInIframe ? {} : fakeWin;
-  }
-
-  const fakeStorage = c.storageThrows
-    ? {
-        get themeMode(): string {
-          throw new Error('SecurityError: storage blocked');
-        },
-        getItem(): string | null {
-          throw new Error('SecurityError: storage blocked');
-        },
+    const g = globalThis as unknown as Record<string, unknown>;
+    const previous = { window: g['window'], document: g['document'], localStorage: g['localStorage'] };
+    Object.assign(g, { window: win, document: doc, localStorage: storage });
+    try {
+      assert.equal(syncDesktopModernScope(), c.expected, c.label);
+    } finally {
+      for (const [name, value] of Object.entries(previous)) {
+        if (value === undefined) delete g[name];
+        else g[name] = value;
       }
-    : {
-        themeMode: 'light',
-        getItem(key: string) {
-          return key === DESKTOP_MODERN_STORAGE_KEY ? (c.storageValue ?? null) : null;
-        },
-      };
-
-  // eslint-disable-next-line no-new-func
-  new Function('window', 'document', 'location', 'navigator', 'localStorage', 'URLSearchParams', inlineHeadScript)(
-    fakeWin,
-    fakeDoc,
-    fakeLocation,
-    fakeNavigator,
-    fakeStorage,
-    URLSearchParams,
-  );
-
+    }
+  }
   const enabled = attrs.get(DESKTOP_MODERN_ATTR) === '1';
   if (!enabled) {
-    assert.strictEqual(attrs.has('data-pd-stale'), false, `${c.label}: 拒绝时必须同步清理残留 data-pd-*`);
+    assert.ok(![...attrs.keys()].some(name => name.startsWith('data-pd-')), `${c.label}: 残留 data-pd-*`);
   }
-  return enabled;
+  return { enabled, cookieWrites, attrs: Object.fromEntries(attrs) };
 }
 
 // 1. 路径规范化与 #publicapp 判定
@@ -192,18 +145,16 @@ assert.strictEqual(isPublicAppHash('#publicapp'), true);
 assert.strictEqual(isPublicAppHash('#PUBLICAPP/foo'), true);
 assert.strictEqual(isPublicAppHash('#normal'), false);
 
-// 2. 真实 desktop-modern.html <head> 内联脚本与 shouldEnableDesktopModern() 100% 等价矩阵
+// 2. 用相同宿主输入执行真实首屏脚本和运行时守卫。
 const parityCases: ParityCase[] = [
-  { label: '专属入口默认开启', pathname: '/dashboard', expected: true },
-  { label: 'query pd_modern=0 强制关闭', pathname: '/dashboard', search: '?foo=1&pd_modern=0', storageValue: '1', expected: false },
-  { label: 'Cookie pd_classic_ui=1 关闭桌面现代化', pathname: '/dashboard', cookie: 'foo=1; pd_classic_ui=1; bar=2', storageValue: '1', expected: false },
-  { label: 'query pd_modern=1 覆盖 Cookie pd_classic_ui=1', pathname: '/dashboard', search: '?pd_modern=1', cookie: 'pd_classic_ui=1', expected: true },
-  { label: '非精确 Cookie 名称/值不得误判', pathname: '/dashboard', cookie: 'my_pd_classic_ui=1; pd_classic_ui=10; pd_classic_ui=', expected: true },
-  { label: 'Cookie 抛错降级不崩且允许开启', pathname: '/dashboard', cookieThrows: true, expected: true },
-  { label: 'localStorage=0 关闭', pathname: '/dashboard', storageValue: '0', expected: false },
-  { label: 'query pd_modern=1 覆盖 localStorage=0', pathname: '/dashboard', search: '?pd_modern=1', storageValue: '0', expected: true },
-  { label: 'globalFlag=false 关闭', pathname: '/dashboard', globalFlag: false, expected: false },
-  { label: '隐私模式 localStorage 抛错降级不崩且允许开启', pathname: '/dashboard', storageThrows: true, expected: true },
+  { label: '普通桌面默认开启', pathname: '/dashboard', expected: true },
+  { label: '忽略旧 URL、存储和全局开关', pathname: '/dashboard', search: '?foo=1&pd_modern=0', legacySettings: true, expected: true },
+  { label: '桌面清理旧 Cookie', pathname: '/dashboard', cookie: 'foo=1; pd_classic_ui=1; bar=2', clearsCookie: true, expected: true },
+  { label: '受保护入口清理旧 Cookie', pathname: '/print/123', cookie: 'pd_classic_ui=1', clearsCookie: true, expected: false },
+  { label: '保持其余 Cookie', pathname: '/dashboard', cookie: 'my_pd_classic_ui=1; pd_classic_ui=10', expected: true },
+  { label: 'Cookie 读取受限', pathname: '/dashboard', cookieThrows: 'get', expected: true },
+  { label: 'Cookie 写入受限', pathname: '/dashboard', cookie: 'pd_classic_ui=1', cookieThrows: 'set', expected: true },
+  { label: '本地存储受限', pathname: '/dashboard', storageThrows: true, expected: true },
   { label: '#publicapp 强拒绝', pathname: '/app/example', search: '?pd_modern=1', hash: '#publicapp', expected: false },
   { label: '#PUBLICAPP 大小写无关强拒绝', pathname: '/app/example', search: '?pd_modern=1', hash: '#PUBLICAPP', expected: false },
   { label: '大小写无关 customSubPath 剥离命中 /print', pathname: '/HAP/PrInTfOrM/123', customSubPath: '/hap/', search: '?pd_modern=1', expected: false },
@@ -230,36 +181,15 @@ const parityCases: ParityCase[] = [
 ];
 
 for (const c of parityCases) {
-  const fromHeadScript = runHeadScriptInSandbox(c);
-  const fromScopeFn = shouldEnableDesktopModern({
-    pathname: c.pathname,
-    search: c.search ?? '',
-    hash: c.hash ?? '',
-    customSubPath: c.customSubPath ?? '',
-    storageValue: c.storageThrows ? null : (c.storageValue ?? null),
-    classicUiCookie: c.cookieThrows ? false : hasClassicUiCookie(c.cookie),
-    globalFlag: c.globalFlag,
-    isMingDaoApp: Boolean(c.isMingDaoApp) || Boolean(c.userAgent?.toLowerCase().includes('mingdao application')),
-    isMobile:
-      Boolean(c.isMobile) ||
-      Boolean(c.userAgent?.toLowerCase().includes('openharmony') && !/\(\s*pc\s*;/i.test(c.userAgent || '')) ||
-      Boolean(c.userAgent?.toLowerCase().includes('android')),
-    isPortal: Boolean(c.isPortal) || Boolean(c.isPublicApp) || Boolean(c.subPath?.toLowerCase().endsWith('/portal')),
-    isInIframe: Boolean(c.isInIframe) || Boolean(c.iframeThrows),
-  });
-
-  assert.strictEqual(fromScopeFn, c.expected, `shouldEnableDesktopModern(${c.label}) 与预期不符`);
-  assert.strictEqual(
-    fromHeadScript,
-    fromScopeFn,
-    `desktop-modern.html 内联脚本与 scope.ts 在「${c.label}」下结果不一致（head=${fromHeadScript}, scope=${fromScopeFn}）`,
-  );
+  const head = runScopeInSandbox(c, true);
+  assert.equal(head.enabled, c.expected, c.label);
+  assert.deepEqual(head, runScopeInSandbox(c, false), `${c.label}: 首屏与运行时守卫必须一致`);
+  assert.deepEqual(head.cookieWrites, c.clearsCookie ? ['pd_classic_ui=; path=/; max-age=0; SameSite=Lax'] : [], c.label);
 }
 
 // 3. 运行时 DOM 同步与 SPA 切换零残留清理（含开发模式无独立 <link> 时靠移除 data-pd-* 生效）
 {
   const docAttrs = new Map<string, string>();
-  const storage = new Map<string, string>();
   const fakeDocEl = {
     setAttribute(name: string, value: string) {
       docAttrs.set(name, value);
@@ -293,37 +223,25 @@ for (const c of parityCases) {
   try {
     g['window'] = fakeWin;
     g['document'] = { documentElement: fakeDocEl };
-    g['localStorage'] = {
-      getItem: (k: string) => storage.get(k) ?? null,
-      setItem: (k: string, v: string) => storage.set(k, v),
-    };
+    g['localStorage'] = { getItem: () => null };
 
-    assert.strictEqual(syncDesktopModernScope('/hap/dashboard', '', ''), true);
+    assert.strictEqual(syncDesktopModernScope('/hap/dashboard', ''), true);
     assert.strictEqual(docAttrs.get(DESKTOP_MODERN_ATTR), '1');
 
     // SPA 跳往带大小写混合前缀的 /HAP/PrInTfOrM/123：立即清空 data-pd-*
     docAttrs.set('data-pd-density', 'compact');
-    assert.strictEqual(syncDesktopModernScope('/HAP/PrInTfOrM/123', '?pd_modern=1', ''), false);
+    assert.strictEqual(syncDesktopModernScope('/HAP/PrInTfOrM/123', ''), false);
     assert.strictEqual(docAttrs.has(DESKTOP_MODERN_ATTR), false);
     assert.strictEqual(docAttrs.has('data-pd-density'), false);
 
     // 回到正常路径恢复
-    assert.strictEqual(syncDesktopModernScope('/hap/dashboard', '', ''), true);
+    assert.strictEqual(syncDesktopModernScope('/hap/dashboard', ''), true);
     assert.strictEqual(docAttrs.get(DESKTOP_MODERN_ATTR), '1');
 
     // SPA 跳往 #publicapp：立即清空
-    assert.strictEqual(syncDesktopModernScope('/hap/app/example', '?pd_modern=1', '#publicapp'), false);
+    assert.strictEqual(syncDesktopModernScope('/hap/app/example', '#publicapp'), false);
     assert.strictEqual(docAttrs.has(DESKTOP_MODERN_ATTR), false);
 
-    // 显式关闭开关
-    assert.strictEqual(setDesktopModernEnabled(false), false);
-    assert.strictEqual(storage.get(DESKTOP_MODERN_STORAGE_KEY), '0');
-    assert.strictEqual(docAttrs.has(DESKTOP_MODERN_ATTR), false);
-
-    // 重新开启
-    assert.strictEqual(setDesktopModernEnabled(true), true);
-    assert.strictEqual(storage.get(DESKTOP_MODERN_STORAGE_KEY), '1');
-    assert.strictEqual(docAttrs.get(DESKTOP_MODERN_ATTR), '1');
   } finally {
     if (prevWindow === undefined) delete g['window'];
     else g['window'] = prevWindow;
@@ -488,6 +406,21 @@ for (const c of parityCases) {
     fakeWin['location'] = { pathname: '/hap/dashboard', search: '', hash: '' };
     assert.strictEqual(normalizeDesktopModernEntryUrl(), false);
     assert.strictEqual(replacedUrls.length, 2);
+
+    const desktopNavigator = fakeWin['navigator'];
+    const redirects: string[] = [];
+    fakeWin['navigator'] = { userAgent: 'Mozilla/5.0 (iPad) Safari' };
+    fakeWin['location'] = {
+      pathname: '/HAP/desktop-modern',
+      search: '?tab=1',
+      hash: '#top',
+      replace: (url: string) => redirects.push(url),
+    };
+    assert.strictEqual(normalizeDesktopModernEntryUrl(), true);
+    assert.deepEqual(redirects, ['/HAP/mobile/dashboard?tab=1#top']);
+    assert.strictEqual(replacedUrls.length, 2);
+    fakeWin['navigator'] = desktopNavigator;
+    fakeWin['location'] = { pathname: '/hap/dashboard', search: '', hash: '' };
 
     // 4d. 模拟 unstable_HistoryRouter 占用 realHistory 唯一的 listen 槽位
     const renderObserverInRouter = (loc: { pathname: string; search: string; hash: string }) => {
@@ -1787,7 +1720,7 @@ for (const c of parityCases) {
   assert.match(frostLess, /@media\s+print\s*\{[\s\S]*backdrop-filter:\s*none\s*!important/);
 }
 
-// 11. desktop-modern.html 4 皮肤 + 4 维属性 + subPath + 账号隔离 + 损坏 JSON 降级 Zero-FOUC 沙箱验证
+// 11. index.html 4 皮肤 + 4 维属性 + subPath + 账号隔离 + 损坏 JSON 降级 Zero-FOUC 沙箱验证
 {
   const runFullHeadSandbox = (opts: {
     pathname?: string;
@@ -1948,7 +1881,7 @@ for (const c of parityCases) {
       .join('\n');
     const extractShellBg = (selectorRe: RegExp, label: string): string => {
       const m = selectorRe.exec(headStyleText);
-      assert.ok(m && m[1], `desktop-modern.html <head><style> 缺少 ${label} 背景声明`);
+      assert.ok(m && m[1], `index.html <head><style> 缺少 ${label} 背景声明`);
       return m[1].trim().toLowerCase();
     };
     const expectedStates: Array<{
@@ -2338,7 +2271,7 @@ async function runPhase2SkinRuntimeChecks() {
   }
 }
 
-// 13. 双向一键切换（新版 <-> 经典版）：Cookie/URL 清洗纯函数、AppearancePanel 入口与 UserDrawer 零污染边界断言
+// 13. 外观面板与个人抽屉只提供现代外观入口
 {
   const React = require('react') as typeof import('react');
   const { renderToStaticMarkup } = require('react-dom/server') as typeof import('react-dom/server');
@@ -2414,12 +2347,6 @@ async function runPhase2SkinRuntimeChecks() {
       (s: string) => s,
     );
     return mod.exports as {
-      CLASSIC_UI_COOKIE_SET: string;
-      buildUrlWithoutModernParam: (href: string) => string;
-      switchToClassicUi: (env?: {
-        doc?: { cookie: string };
-        loc?: { href: string; replace: (url: string) => void; reload: () => void };
-      }) => string;
       AppearanceTriggerItem: (props: { onClose: () => void }) => React.ReactElement;
       AppearancePanelDrawer: (props: {
         open: boolean;
@@ -2431,74 +2358,10 @@ async function runPhase2SkinRuntimeChecks() {
     };
   };
 
-  const {
-    CLASSIC_UI_COOKIE_SET,
-    buildUrlWithoutModernParam,
-    switchToClassicUi,
-    AppearanceTriggerItem,
-    AppearancePanelDrawer,
-  } = loadAppearancePanel();
-
-  // 13a. URL 清洗：剥离 pd_modern，保留其余查询参数与 hash
-  assert.strictEqual(
-    buildUrlWithoutModernParam('https://app.test/dashboard?pd_modern=1&tab=2#sec'),
-    'https://app.test/dashboard?tab=2#sec',
-  );
-  assert.strictEqual(
-    buildUrlWithoutModernParam('https://app.test/dashboard?pd_modern=1'),
-    'https://app.test/dashboard',
-  );
-  assert.strictEqual(
-    buildUrlWithoutModernParam('https://app.test/dashboard?tab=2#sec'),
-    'https://app.test/dashboard?tab=2#sec',
-  );
-
-  // 13b. switchToClassicUi：写 pd_classic_ui=1 Cookie，带 pd_modern 时 replace，干净 URL 时 reload
-  {
-    const doc = { cookie: '' };
-    const replaced: string[] = [];
-    let reloads = 0;
-    const next = switchToClassicUi({
-      doc,
-      loc: {
-        href: 'https://app.test/app/123?pd_modern=1&view=grid#row1',
-        replace: url => replaced.push(url),
-        reload: () => {
-          reloads += 1;
-        },
-      },
-    });
-    assert.strictEqual(doc.cookie, CLASSIC_UI_COOKIE_SET);
-    assert.strictEqual(hasClassicUiCookie(doc.cookie), true);
-    assert.strictEqual(next, 'https://app.test/app/123?view=grid#row1');
-    assert.deepStrictEqual(replaced, ['https://app.test/app/123?view=grid#row1']);
-    assert.strictEqual(reloads, 0);
-  }
-  {
-    const doc = { cookie: '' };
-    const replaced: string[] = [];
-    let reloads = 0;
-    const next = switchToClassicUi({
-      doc,
-      loc: {
-        href: 'https://app.test/app/123?view=grid',
-        replace: url => replaced.push(url),
-        reload: () => {
-          reloads += 1;
-        },
-      },
-    });
-    assert.strictEqual(doc.cookie, CLASSIC_UI_COOKIE_SET);
-    assert.strictEqual(next, 'https://app.test/app/123?view=grid');
-    assert.deepStrictEqual(replaced, []);
-    assert.strictEqual(reloads, 1);
-  }
-
-  // 13c. AppearanceTriggerItem 与 AppearancePanelDrawer 入口断言
+  const { AppearanceTriggerItem, AppearancePanelDrawer } = loadAppearancePanel();
   const triggerHtml = renderToStaticMarkup(React.createElement(AppearanceTriggerItem, { onClose: () => {} }));
   assert.ok(triggerHtml.includes('外观偏好'), 'AppearanceTriggerItem 必须渲染「外观偏好」');
-  assert.ok(triggerHtml.includes('切换经典界面'), 'AppearanceTriggerItem 必须在下方渲染「切换经典界面」');
-  assert.ok(triggerHtml.includes('pd-classic-switch-trigger'));
+  assert.doesNotMatch(triggerHtml, /pd-classic|切换经典界面/);
 
   const drawerHtml = renderToStaticMarkup(
     React.createElement(AppearancePanelDrawer, {
@@ -2517,10 +2380,8 @@ async function runPhase2SkinRuntimeChecks() {
   assert.ok(drawerHtml.indexOf('温润纸感') < drawerHtml.indexOf('纯净极简白'), '温润纸感必须排在第一项');
   assert.strictEqual(drawerHtml.includes('主题色'), false, 'AppearancePanelDrawer 不得包含自由选色器');
   assert.ok(drawerHtml.includes('圆角与动效'), 'AppearancePanelDrawer 必须包含「圆角与动效」分区');
-  assert.ok(drawerHtml.includes('界面版本'), 'AppearancePanelDrawer 底部必须包含「界面版本」分区');
-  assert.ok(drawerHtml.includes('切换经典界面'), 'AppearancePanelDrawer 底部必须包含「切换经典界面」按钮');
+  assert.doesNotMatch(drawerHtml, /pd-classic|界面版本|切换经典界面/);
 
-  // 13d. UserDrawer/index.tsx 严格零 DESKTOP_MARKER 污染，新版激活折叠旧独立「主题」行，经典态保留且含切回新版入口
   const userDrawerSrc = fs.readFileSync(
     path.resolve(__dirname, '../pages/chat/containers/UserDrawer/index.tsx'),
     'utf8',
@@ -2530,11 +2391,8 @@ async function runPhase2SkinRuntimeChecks() {
     false,
     'UserDrawer/index.tsx 严禁出现任何桌面现代化专属标记或反向导入',
   );
-  assert.match(userDrawerSrc, /!renderThemeExtra\s*&&\s*window\.themeModeVisible/);
-  assert.match(userDrawerSrc, /pd_classic_ui=1/);
-  assert.match(userDrawerSrc, /pd_classic_ui=;\s*path=\/;\s*max-age=0;\s*SameSite=Lax/);
-  assert.match(userDrawerSrc, /pd_modern/);
-  assert.ok(userDrawerSrc.includes('切换新版界面'), 'UserDrawer/index.tsx 必须包含「切换新版界面」菜单项');
+  assert.match(userDrawerSrc, /renderThemeExtra\?\.\(\{ onClose \}\)/);
+  assert.doesNotMatch(userDrawerSrc, /themeModeVisible|pd_classic_ui|pd_modern|切换新版界面/);
 }
 
 runPhase2SkinRuntimeChecks()
