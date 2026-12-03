@@ -234,11 +234,13 @@ body,
           width: 16px;
           height: 16px;
           margin-right: 6px !important;
+        }
 
-          &-round {
-            width: 10px;
-            height: 10px;
-          }
+        &:not(.checked) .Radio-box-round {
+          width: 0;
+          height: 0;
+          top: 50%;
+          left: 50%;
         }
 
         &.checked {
@@ -246,6 +248,13 @@ body,
           background: var(--color-primary-bg);
           color: var(--color-primary-text);
           font-weight: 500;
+
+          .Radio-box-round {
+            width: 8px;
+            height: 8px;
+            top: 3px;
+            left: 3px;
+          }
         }
       }
     }
@@ -408,8 +417,9 @@ body,
         padding-bottom: env(safe-area-inset-bottom);
 
         &:not(.TxtLeft):not(.TxtRight) .submitBtn {
-          width: 100%;
-          max-width: 100%;
+          display: block;
+          width: 100% !important;
+          max-width: 100% !important;
         }
 
         .submitBtn {

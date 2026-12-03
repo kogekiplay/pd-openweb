@@ -256,6 +256,26 @@
   assert.equal(/^\s*\.bgHeader\s*\{\s*height:\s*180px\s*!important;/m.test(indexLess), false, '不得保留全局 180px 裸 .bgHeader 蓝墙');
   assert.match(indexLess, /@media\s*\(min-width:\s*1200px\)\s*\{\s*\.publicWorksheet:not\(\.hideBg\)/, '大屏宽度规则必须限定在 .publicWorksheet:not(.hideBg) 内');
   assert.match(indexLess, /\.RadioGroupCon\.isPlainOption/, '必须包含公开表单移动端单选触控选择块样式');
+  assert.equal(
+    /\.Radio-box\s*\{[^}]*&-round\s*\{/s.test(indexLess),
+    false,
+    '.isPlainOption 内不得无条件覆盖 .Radio-box-round 尺寸（否则未选中单选框会露出蓝点）',
+  );
+  assert.match(
+    indexLess,
+    /&:not\(\.checked\)\s+\.Radio-box-round\s*\{[^}]*width:\s*0;[^}]*height:\s*0;/s,
+    '必须显式收零未选中态 .Radio-box-round',
+  );
+  assert.match(
+    indexLess,
+    /&\.checked\s*\{[\s\S]*?\.Radio-box-round\s*\{[^}]*width:\s*8px;[^}]*height:\s*8px;[^}]*top:\s*3px;[^}]*left:\s*3px;/s,
+    '选中态 .Radio-box-round 必须在 16px 外框内精确居中（8px / top:3px / left:3px）',
+  );
+  assert.match(
+    indexLess,
+    /&:not\(\.TxtLeft\):not\(\.TxtRight\)\s+\.submitBtn\s*\{[^}]*display:\s*block;[^}]*width:\s*100%\s*!important;[^}]*max-width:\s*100%\s*!important;/s,
+    '移动端默认提交按钮必须铺满通栏',
+  );
   assert.match(publicTsx, /buildThemeVars\(/, 'PublicWorksheet 必须注入 buildThemeVars 主题变量');
   assert.equal(/3px 3px 0 0/.test(publicTsx), false, 'TopBar 不得残留硬编码 3px 3px 0 0 圆角');
   assert.match(fillTsx, /minHeight=\{0\}/, '公开表单只读描述必须去掉强制 64px minHeight');
