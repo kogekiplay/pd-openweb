@@ -14,7 +14,6 @@ import {
   LoadDiv,
   MdLink,
   ScrollView,
-  SvgIcon,
   Switch,
   UserHead,
 } from 'ming-ui';
@@ -23,6 +22,7 @@ import { checkIsAppAdmin, dialogSelectUser } from 'ming-ui/functions';
 import ajaxRequest from 'src/api/appManagement';
 import homeAppAjax from 'src/api/homeApp';
 import projectAjax from 'src/api/project';
+import AppIconTile from 'src/components/AppIconTile';
 import { hasPermission } from 'src/components/checkPermission';
 import { getMyPermissions } from 'src/components/checkPermission';
 import { purchaseMethodFunc } from 'src/components/pay/versionUpgrade/PurchaseMethodModal';
@@ -252,8 +252,16 @@ export default class AppManagement extends Component<any, any> {
     return (
       <div className="flexRow manageList overflowHidden" key={item.appId}>
         <div className="flex flexRow appName">
-          <div className={cx('iconWrap mLeft10', { unable: !item.status })} style={{ backgroundColor: item.iconColor }}>
-            <SvgIcon url={item.iconUrl} fill="#fff" size={24} />
+          <AppIconTile
+            className="iconWrap mLeft10"
+            icon={item.icon}
+            iconUrl={item.iconUrl}
+            iconColor={item.iconColor}
+            size={32}
+            iconSize={18}
+            radiusToken="md"
+            style={!item.status ? { filter: 'grayscale(1)', opacity: 0.55 } : undefined}
+          >
             {item.createType === 1 && (
               <div className="linkIcon">
                 <Tooltip title={_l('外部链接')}>
@@ -261,7 +269,7 @@ export default class AppManagement extends Component<any, any> {
                 </Tooltip>
               </div>
             )}
-          </div>
+          </AppIconTile>
           <div className="flex name mLeft10 overflowHidden">
             <div
               className={cx('flexRow nameBox colorPrimary', { unable: !item.status })}

@@ -3,10 +3,11 @@ import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
 import { bool, func, oneOf, string } from 'prop-types';
-import { Icon, MdLink, SvgIcon } from 'ming-ui';
+import { Icon, MdLink } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ClickAway from 'ming-ui/components/ClickAway';
 import { dialogSelectIcon } from 'ming-ui/functions';
+import AppIconTile from 'src/components/AppIconTile';
 import CopyApp from 'src/pages/AppHomepage/components/CopyApp';
 import LineClampTextBox from 'src/pages/AppHomepage/components/LineClampTextBox';
 import VerifyDel from 'src/pages/AppHomepage/components/VerifyDel';
@@ -67,6 +68,7 @@ const UnwrappedMyAppItem = class MyAppItem extends Component<any, any> {
         'navColor',
         'lightColor',
         'icon',
+        'iconUrl',
         'groupIds',
         'urlTemplate',
         'pcDisplay',
@@ -190,7 +192,7 @@ const UnwrappedMyAppItem = class MyAppItem extends Component<any, any> {
       groupId,
       groupType,
       type,
-      lightColor,
+      icon,
       iconUrl,
       name,
       permissionType,
@@ -220,10 +222,7 @@ const UnwrappedMyAppItem = class MyAppItem extends Component<any, any> {
       isGoodsStatus,
       exported,
     } = this.props;
-    const iconColor = this.props.iconColor || 'var(--color-primary)';
-    const navColor = this.props.navColor || iconColor;
-    const black = '#1b2025' === navColor;
-    const light = [lightColor, '#ffffff', '#f5f6f7'].includes(navColor);
+    const iconColor = this.props.iconColor;
     const appName =
       _.get(
         _.find(appLang, {
@@ -258,15 +257,18 @@ const UnwrappedMyAppItem = class MyAppItem extends Component<any, any> {
               }
             }}
           >
-            <div
+            <AppIconTile
               className="myAppItemDetail"
-              style={{
-                backgroundColor: light ? lightColor : navColor || iconColor,
-              }}
+              icon={icon}
+              iconUrl={iconUrl}
+              iconColor={iconColor}
+              size={64}
+              iconSize={34}
+              radiusToken="xl"
+              variant="app"
             >
-              <SvgIcon url={iconUrl} fill={black || light ? iconColor : '#fff'} size={48} />
               <AppStatusComp {..._.pick(this.props, ['isGoodsStatus', 'isNew', 'fixed', 'appStatus'])} />
-            </div>
+            </AppIconTile>
             {type === 'external' ? (
               <div className="externalAppInfo">
                 <div className="appName overflow_ellipsis" title={appName}>

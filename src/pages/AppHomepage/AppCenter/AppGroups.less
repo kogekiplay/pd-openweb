@@ -99,8 +99,8 @@
     &.active {
       .myAppItemWrap {
         background-color: @appItemHoverColor;
-        border-radius: 12px;
-        transform: translateY(-10px);
+        border-radius: var(--radius-lg);
+        transform: translateY(-2px);
       }
       .appItemIcon {
         opacity: 1;
@@ -110,8 +110,10 @@
   .myAppItemWrap {
     position: relative;
     margin: 0 var(--space-2);
-    height: 152px;
-    transition: 0.25s ease-out;
+    height: 136px;
+    transition:
+      transform 0.2s ease-out,
+      background-color 0.2s ease-out;
     cursor: pointer;
     &:hover > .appItemIcon {
       opacity: 1;
@@ -171,9 +173,9 @@
       }
     }
     .myAppItemDetail {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-xl);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -182,7 +184,7 @@
       cursor: pointer;
 
       .icon {
-        font-size: 48px;
+        font-size: 34px;
         color: var(--color-white);
       }
     }
@@ -204,44 +206,43 @@
   width: 132px;
   box-sizing: border-box;
   margin: 0 var(--space-2);
-  height: 152px;
+  height: 136px;
   padding: 10px var(--space-3);
 
   .addAppItem {
     position: relative;
-    border-radius: 50%;
+    box-sizing: border-box;
+    border-radius: var(--radius-xl);
+    border: 1.5px dashed var(--color-border-strong);
     background-color: var(--color-background-secondary);
     color: var(--color-text-tertiary);
-    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s ease;
     cursor: pointer;
-    width: 80px;
-    height: 80px;
+    width: 64px;
+    height: 64px;
     margin: 0 auto;
     &:hover {
-      background-color: var(--color-border-secondary);
+      border-color: var(--color-primary);
+      background-color: var(--color-background-hover);
+      color: var(--color-primary-text);
+      transform: translateY(-2px);
     }
-    &::before,
-    &::after {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: 50%;
-    }
-    &::before {
-      width: 30px;
-      border-top: 4px solid;
-      margin: -2px 0 0 -15px;
-    }
-    &::after {
-      height: 30px;
-      border-left: 4px solid;
-      margin: -15px 0 0 -2px;
+    .addAppItemIcon {
+      font-size: var(--font-3xl);
     }
   }
   .info {
     font-size: var(--font-md);
-    margin-top: 11px;
+    margin-top: var(--space-3);
     text-align: center;
+    color: var(--color-text-secondary);
   }
 }
 .addAppItemMenu {
@@ -273,7 +274,7 @@
   background: transparent !important;
   .myAppItemWrap {
     background-color: @appItemHoverColor !important;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
   }
 
   .appItemIcon {

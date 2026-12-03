@@ -315,6 +315,8 @@ const NO_SPLIT_PAGE_DIRS = [
 
 const NO_SPLIT_PAGE_REGEXP = new RegExp(`[\\\\/]src[\\\\/]pages[\\\\/](${NO_SPLIT_PAGE_DIRS.join('|')})[\\\\/]`);
 const DESKTOP_MODERN_MODULE_REGEXP = /[\\/]src[\\/]desktopModern[\\/]/;
+const APP_ICON_RECOMMENDER_REGEXP = /[\\/]src[\\/]utils[\\/]domain[\\/]app[\\/]appIconRecommender\.ts(?:$|[?|])/;
+const asyncAppIconRecommender = createAsyncVendorCacheGroup('async-app-icon-recommender', APP_ICON_RECOMMENDER_REGEXP);
 const CORE_CSS_ENTRY_REGEXP =
   /(?:[\\/]node_modules[\\/]antd[\\/]dist[\\/]reset\.css|[\\/]src[\\/]common[\\/]mdcss[\\/](?:themes[\\/][^\\/]+\.less|basic\.css|iconfont[\\/]mdfont\.css|animate\.css))(?:\?|$|\|)/i;
 
@@ -355,8 +357,12 @@ const isNoSplitPageModule = module =>
 const isDesktopModernModule = module =>
   getModuleResourceCandidates(module).some(resource => DESKTOP_MODERN_MODULE_REGEXP.test(resource));
 
-// index.html owns the desktop shell. Keep its modules and styles out of shared page chunks.
-const shouldSplitModule = module => !isNoSplitPageModule(module) && !isDesktopModernModule(module);
+const isAppIconRecommenderModule = module =>
+  getModuleResourceCandidates(module).some(resource => APP_ICON_RECOMMENDER_REGEXP.test(resource));
+
+// Shell assets belong to index.html, and app recommendations are fetched when needed.
+const shouldSplitModule = module =>
+  !isNoSplitPageModule(module) && !isDesktopModernModule(module) && !isAppIconRecommenderModule(module);
 
 const getSplitChunksConfig = alonePath => {
   const minChunks = ENV.isProduction ? 2 : 1;
@@ -369,6 +375,7 @@ const getSplitChunksConfig = alonePath => {
       minSize: 2000000,
       cacheGroups: {
         ...ASYNC_VENDOR_CACHE_GROUPS,
+        asyncAppIconRecommender,
         worksheet: {
           name: 'worksheet',
           minChunks,
@@ -385,7 +392,7 @@ const getSplitChunksConfig = alonePath => {
           minSize: 30000,
           // 排除 ENTRIES.css 的 5 个核心样式文件，避免 basic.css / mdfont.css 被拆到 common.css
           // 导致层叠顺序错落到 animate.css 之后。
-          test: module => !isCoreCssEntryModule(module) && !isDesktopModernModule(module),
+          test: module => !isCoreCssEntryModule(module) && !isDesktopModernModule(module) && !isAppIconRecommenderModule(module),
         },
         node_modules: {
           minSize: 30000,
@@ -403,6 +410,7 @@ const getSplitChunksConfig = alonePath => {
     minSize: 2000000,
     cacheGroups: {
       ...ASYNC_VENDOR_CACHE_GROUPS,
+      asyncAppIconRecommender,
       common: {
         name: 'common',
         minChunks,

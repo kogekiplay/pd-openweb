@@ -77,7 +77,7 @@ const GroupItemCon = styled.div`
     .fontIcon {
       color: ${({ themeColor }) => `${themeColor} !important`};
     }
-    svg {
+    :not(.pd-lucide-icon) > svg {
       fill: ${({ themeColor }) => themeColor};
     }
     .name {
@@ -158,7 +158,7 @@ export default function GroupItem(props) {
       themeColor={dashboardColor.themeColor}
       textColor={dashboardColor.textColor}
       activeColor={dashboardColor.activeColor}
-      className={cx(className, {
+      className={cx('appGroupNavItem', className, {
         hover: menuVisible,
         isDragging,
         active:
@@ -171,7 +171,7 @@ export default function GroupItem(props) {
     >
       <VerticalMiddle>
         {fontIcon ? (
-          <i className={`fontIcon icon icon-${fontIcon} Font16 textSecondary mRight8`} />
+          <Icon icon={fontIcon} className="fontIcon Font16 textSecondary mRight8" />
         ) : (
           <GroupItemIcon
             size={18}
@@ -224,25 +224,23 @@ export default function GroupItem(props) {
                   }
                 >
                   <MoreBtnCon>
-                    <i className="icon icon-more_horiz Font18 textTertiary Hand" />
+                    <Icon icon="more_horiz" className="Font18 textTertiary Hand" />
                   </MoreBtnCon>
                 </Trigger>
               )}
 
               <Tooltip placement="right" title={isMarked ? _l('取消标星') : _l('标星')}>
-                <i
-                  className={cx(
-                    `star icon icon-${isMarked ? 'task-star' : 'star_outline'} Font18 textTertiary mLeft5 stopPropagation`,
-                    {
-                      isMarked,
-                    },
-                  )}
+                <Icon
+                  icon={isMarked ? 'task-star' : 'star_outline'}
+                  className={cx('star Font18 textTertiary mLeft5 stopPropagation', {
+                    isMarked,
+                  })}
                   onClick={() => onMark(id)}
                 />
               </Tooltip>
             </VerticalMiddle>
             {itemType !== 'star' && count !== 0 && <span className="num textTertiary">{count}</span>}
-            {itemType !== 'star' && isMarked && <i className={cx('visibleStar icon-task-star Font18  mLeft8')} />}
+            {itemType !== 'star' && isMarked && <Icon icon="task-star" className="visibleStar Font18 mLeft8" />}
           </React.Fragment>
         )}
       </VerticalMiddle>

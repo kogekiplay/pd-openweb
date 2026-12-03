@@ -10,7 +10,7 @@
 | `CI/serve.ts` | 将旧桌面书签重定向到当前设备的工作台 | 旧书签匹配后返回 302，主站路径由 rewrite 进入 index.html | 与 Nginx 同步 UA、Portal 和原始查询参数语义 |
 | `CI/utils.spec.ts` | 验证各构建模式只从 HTML 模板发现入口 | 以实际模板目录对照入口映射 | 保留真实入口及 README 排除断言 |
 | `CI/utils.ts` | 入口映射仅扫描 `.html` 模板 | 在读取模板前过滤扩展名 | 保留入口类型筛选和散列命名 |
-| `CI/webpack.config.ts` | 发现唯一主站入口，编译公共 Less，隔离桌面分包及单页异步依赖 | 从共享分组排除桌面模块，公共核心 CSS 独立打包 | 核对 Chrome 103 目标、入口资源顺序、lottie-web 分组及浮层单例 |
+| `CI/webpack.config.ts` | 发现唯一主站入口，编译公共 Less，隔离桌面分包及单页异步依赖 | 桌面模块和应用图标推荐器排除出公共分组，推荐器使用独立异步分组 | 核对 Chrome 103 目标、入口资源顺序、推荐器、lottie-web 分组及浮层单例 |
 | `bun.lock` | 同步旧组件依赖和 Markdown 解析器清理，锁定 `lottie-web` 与 DOM 测试依赖 | 由 Bun 同步依赖声明与锁文件 | 随 `package.json` 更新并运行安装一致性检查 |
 | `docker/nginx.conf` | 按设备将旧桌面书签重定向到工作台 | 查询参数随 302 保留，移动判定沿用 $mobile | 与 CI/serve.ts 核对 UA、Portal 例外及单跳落点 |
 | `docker/rewrite.setting` | 移除旧桌面 HTML 的内部改写 | 主站写入 index.html，移动与公开入口使用各自 HTML | 保留受保护路由及静态文件的 rewrite 顺序 |
@@ -18,13 +18,14 @@
 | `package.json` | 登记工程检查、DOM 测试依赖和 `lottie-web`，移除旧日期选择器、触发器、Markdown 与 React 包装器依赖 | 安装后写入安装戳，浮层适配器显式声明初始化副作用 | 核对脚本、开发依赖、运行时调用方与生产分包 |
 | `scripts/typecheck/strict-debt.json` | 移除已删除或已通过严格类型检查的文件路径 | 用 strict 欠债门禁生成缩减清单 | 确认清单净缩减且清单外零诊断 |
 | `src/common/mdcss/basic.css` | 升级公共正文字体并保留 Chrome 103 兼容样式 | 默认正文使用 Inter 字体链，保留 body#ja 日文字体链 | 保持移动核心样式顺序，禁止 CSS 传递导入 Less |
-| `src/common/mdcss/cssImportGraph.spec.ts` | 锁定 CSS 导入闭包、核心样式顺序及桌面分包边界 | 从实际模板和 Webpack 配置检查入口发现 | 核对移动与独立页的共享分组，保留 CSS 闭包禁止 Less 的断言 |
+| `src/common/mdcss/cssImportGraph.spec.ts` | 锁定 CSS 导入闭包、核心样式顺序及桌面分包边界 | 从实际模板和 Webpack 配置检查入口发现及推荐器异步分组 | 核对移动与独立页的共享分组、图标算法的不同打包边界和 CSS 闭包 |
 | `src/common/mdcss/fonts.css` | 声明 Inter Latin 可变字重与字符范围 | 桌面、移动和轻量共享样式显式引入，使用本地 WOFF2 和 `font-display: swap` | 核对字重范围、标点覆盖、资源路径与其他语言字体回退 |
 | `src/common/mdcss/fonts/INTER_LICENSE.txt` | 随字体分发 Inter 的 SIL OFL 1.1 许可证 | 保存上游字体包的版权声明和许可证 | 更新字体时同步核对上游许可证 |
 | `src/common/mdcss/fonts/inter-latin-wght-normal.woff2` | 提供本地 Inter Latin 可变字体子集 | 独立静态资源，由字体样式按 Unicode 范围加载 | 核对上游来源、`wOF2` 魔数、字重和子集体积 |
 | `src/common/mdcss/rc-trigger-popup.css` | 提供兼容旧触发器样式导入的定位、隐藏和动画规则 | Webpack 按原路径映射，遮罩引用 `--color-background-overlay` | 保留旧类名和关键帧，核对明暗主题遮罩值 |
 | `src/common/mdcss/surface-modern.less` | 为公开表单和认证页共享 Inter 字体、字形渲染及等宽数字样式 | 由独立入口显式加载，保留日语字体回退 | 核对字体资产路径、入口样式顺序与 Chrome 103 兼容性 |
 | `src/common/mdcss/themes/antd-color.less` | Antd 公共反馈色与阴影的透明阶降级 | 沿用公共 sRGB token | 保留共享控件状态和原透明度 |
+| `src/common/mdcss/themes/theme-default.less` | 提供大尺寸图标的公共圆角令牌 | `--radius-xl` 由平台底座定义，可随桌面偏好覆盖 | 核对默认 16px、桌面三档圆角和经典回退 |
 | `src/common/preall.tsx` | 页面启动时配置 React 树外的静态浮层 | 通过公共主题入口配置桌面主题宿主及移动渲染器 | 保留平台主题、静态浮层和 URL 主题同步的初始化顺序 |
 | `src/common/theme/AppThemeScope.spec.ts` | 验证工作台上色、应用优先和平台回退 | 通过公共主题入口验证种子和根节点主色 | 保留部署子路径、应用会话和公共模块边界用例 |
 | `src/common/theme/AppThemeScope.tsx` | 按路由选择应用色、工作台组织色或平台色 | 公共主题引擎负责规范化组织色与切换路由 | 保留应用 URL 优先级、应用会话回退与工作台路由范围 |
@@ -41,8 +42,12 @@
 | `src/common/theme/standaloneRootHost.ts` | 注册独立 Root 适配及账号上下文订阅 | 默认经典 resolver，宿主可选注册 | 保留引用相等注销、失活回退和 CSS Context |
 | `src/common/theme/staticHolderTheme.tsx` | 静态 Modal 与单条反馈锁主题快照 | 按活动宿主包装，经典透传 | 保留反馈操作、图标、布尔值及原 Antd 方法签名 |
 | `src/common/theme/tableDensityContext.ts` | 暴露行高与表头高度 resolver | Context 默认为 null，纯公共契约 | 保留基础尺寸参数和可选表头 resolver |
+| `src/components/AppIconTile/AppIconTile.spec.ts` | 验证共享图标块的尺寸、保色和主题订阅 | 用 React DOM 和模拟观察器覆盖 SSR 与挂载 | 保留状态标裁切、单观察器复用及最后卸载清理断言 |
+| `src/components/AppIconTile/index.less` | 设置应用图标块布局、居中与裁切 | 外层定位叠加状态标，内层裁切图标表面 | 核对卡片和顶栏尺寸及溢出徽标 |
+| `src/components/AppIconTile/index.tsx` | 统一渲染亮暗应用及应用项图标 | 用共享观察器读取宿主明暗和皮肤，沿用文件存储地址与图标渲染契约 | 核对多色 SVG、无 DOM 回退、尺寸和状态叠加 |
 | `src/components/Form/DesktopForm/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/components/Form/MobileForm/components/MobileCardCellControls/SummaryCom.tsx` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
+| `src/components/Form/MobileForm/widgets/Radio/index.tsx` | 统一公开表单单选项的横排和纵排识别 | 复用控件分类与禁用态判断 | 核对横排样式、纵排间距及禁用态 |
 | `src/components/Form/components/Files/ImageCard/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/components/Form/components/Files/LargeImageCard/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/components/Form/components/Files/SmallCard/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
@@ -60,18 +65,19 @@
 | `src/desktopModern/bootstrap.ts` | 同步 SPA 宿主作用域并归一化旧书签 | 使用 Router 的 location 和 hashchange，避免添加第二个 history 监听器 | 核对子路径、查询参数、哈希和设备落点 |
 | `src/desktopModern/entry.tsx` | 删除旧桌面启动模块 | 现代化启动逻辑由 src/router/index.tsx 直接调用 | 检查 Webpack manifest 和宿主依赖方向 |
 | `src/desktopModern/index.less` | 将多视图样式接入桌面现代样式入口 | 从专用样式入口加载 `styles/views.less` | 核对视图样式与工作表及业务样式的覆盖顺序 |
-| `src/desktopModern/lucideIconMap.spec.ts` | 验证高频图标、后台侧栏映射、线面变体与 SVG 渲染 | 使用实际映射表和 React 静态渲染 | 核对新增细分映射、按名导入及 iconfont 回退 |
-| `src/desktopModern/lucideIconMap.tsx` | 扩展后台侧栏和高频导航的 Lucide 映射 | 由桌面图标 Context 注入，未映射图标使用 iconfont | 核对选中态填充、既有图标名和品牌图标回退 |
+| `src/desktopModern/lucideIconMap.spec.ts` | 验证高频图标、后台侧栏及全局导航映射 | 使用实际映射表和 React 静态渲染 | 核对商店、协作、扩展、网格和 AI 图标以及 iconfont 回退 |
+| `src/desktopModern/lucideIconMap.tsx` | 扩展后台侧栏、全局导航和 AI 弹窗的 Lucide 映射 | 由桌面图标 Context 注入，未映射图标使用 iconfont | 核对具名导入、选中态填充、既有图标名和品牌图标回退 |
 | `src/desktopModern/preferences.spec.ts` | 验证默认皮肤、旧版偏好迁移及 v2 选择持久化 | 用模拟存储覆盖账号、部署路径及存储异常 | 保留迁移写回、会话提示及手动切回温润纸感用例 |
 | `src/desktopModern/preferences.ts` | 默认使用微透质感并将旧版温润纸感和自动偏好升级为 v2 | 沿用既有存储键，按账号与部署路径读写并刷新会话提示 | 核对一次性写回、未来版本回退及 v2 温润纸感保留 |
 | `src/desktopModern/scope.spec.ts` | 验证实际 index.html 首屏和运行时宿主守卫等价 | 用同一宿主矩阵执行首屏脚本和运行时，并检查 Provider 与独立 Root | 核对首屏偏好版本、亮暗画布、受保护 SPA 导航和书签归一化 |
 | `src/desktopModern/scope.ts` | 以路径与宿主为准激活桌面作用域 | 忽略退役开关，静默过期旧 Cookie，拒绝受保护宿主 | 核对 UA、部署子路径、公开哈希、iframe 与清理时机 |
-| `src/desktopModern/skins.spec.ts` | 验证亮暗默认微透质感、阴影桥接、字体一致性与主题对比度 | 用真实皮肤变量和 Antd 主题执行矩阵测试 | 核对默认画布、四个阴影键、清理键及 5 × 21 对比度用例 |
-| `src/desktopModern/skins.ts` | 将旧阴影变量映射到桌面皮肤的三个层级 | 通过已登记的皮肤变量注入及清理 | 保留小、中、浮层阴影区分及经典变量回退 |
+| `src/desktopModern/skinRuntime.ts` | 对齐 DOM 皮肤变量与桌面 Provider 并恢复经典主题 | 按当前皮肤注入精选色及中性变量，离开后从路由恢复 | 核对组织色擦除、变量清理与作用域切换 |
+| `src/desktopModern/skins.spec.ts` | 验证默认画布、皮肤对比度、圆角和组织色隔离 | 使用真实皮肤变量、Antd 主题及 DOM 主题运行时 | 核对四个阴影键、亮暗选中对比度、三档大圆角及退出恢复 |
+| `src/desktopModern/skins.ts` | 统一桌面中性变量、阴影层级和应用图标圆角 | 经桌面皮肤变量表注入和清理 | 核对禁用底色、强边框、阴影回退及三档圆角 |
 | `src/desktopModern/styles/admin.less` | 调整后台管理侧栏间距、Lucide 状态与内容面 | 以桌面宿主属性和后台容器限定覆盖 | 核对分组高度、图标尺寸与状态、分页交互及经典样式边界 |
 | `src/desktopModern/styles/appearancePanel.less` | 删除经典界面按钮遗留规则 | 保留桌面作用域内的外观入口、皮肤和偏好控件样式 | 核对焦点和悬停样式及 Less 编译 |
-| `src/desktopModern/styles/primitives.less` | 调整桌面原语焦点、交互动效和保存并继续按钮层级 | 按桌面宿主及按钮类名限定样式 | 核对主按钮、次按钮、禁用与减弱动效 |
-| `src/desktopModern/styles/shell.less` | 调整应用顶栏图标、导航指针和选中态 | 使用桌面宿主选择器及语义色 | 核对图标颜色继承、禁用、悬停与选中状态 |
+| `src/desktopModern/styles/primitives.less` | 调整弹窗标题圆角裁切以及桌面原语焦点和动效 | 按桌面宿主及控件类名限定样式 | 核对标题和容器圆角、关闭按钮区、禁用与减弱动效 |
+| `src/desktopModern/styles/shell.less` | 调整全局导航、工作台分组和应用顶栏的图标与选中态 | 使用桌面宿主选择器及语义色 | 核对图标颜色继承、禁用、悬停、折叠与选中状态 |
 | `src/desktopModern/styles/tokens.less` | 定义桌面字体栈、控件动效及图标对齐 | 通过桌面宿主变量及属性按偏好生效 | 核对 Inter 回退链、减弱动效和 Lucide 与 iconfont 对齐 |
 | `src/desktopModern/styles/views.less` | 调整记录卡片、看板、画廊、统计卡及透视表外观 | 在桌面宿主内以业务容器限定表面、边框和选中态 | 核对卡片、拖拽占位、透视表以及与表格和其他视图几何的边界 |
 | `src/desktopModern/styles/workflow.less` | 调整流程编辑、历史和流程弹窗外观 | 桌面宿主内限定容器并复用语义变量 | 核对节点面板、历史列表、弹窗及工作流状态色 |
@@ -112,21 +118,38 @@
 | `src/ming-ui/components/Switch.tsx` | 暴露开关语义并支持键盘切换 | Space 和 Enter 复用点击路径与既有动效 | 保留受控和非受控回调、禁用行为及旧样式类名 |
 | `src/ming-ui/components/less/ColorPicker.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/ming-ui/components/less/DatePicker.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/ming-ui/components/less/Dialog.less` | 修复公共弹窗标题区左右上角圆角 | 复用弹窗原有 Less 圆角变量 | 核对标题背景、关闭按钮区及原布局间距 |
 | `src/ming-ui/components/less/MDMap.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/ming-ui/components/less/TimePicker.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/ming-ui/functions/dialogSelectApp/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
-| `src/ming-ui/functions/dialogSelectIcon/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/ming-ui/functions/dialogSelectIcon/SelectIcon.tsx` | 为图标选择弹窗提供智能候选和现代精选色板 | 由弹窗入口异步加载，通过公共浮层宿主判断桌面增强 | 核对组织色、经典回退、手动选择及导航色回传 |
+| `src/ming-ui/functions/dialogSelectIcon/index.less` | 为图标选择器的智能候选和折叠色板提供样式 | 随弹窗组件加载，通过弹窗选择器及公共 sRGB 变量限定 | 核对主题对比度、透明阶和经典布局 |
+| `src/ming-ui/functions/dialogSelectIcon/index.tsx` | 将完整图标选择器延迟到打开弹窗时加载 | 复用 FunctionWrap，保留同步挂载、主题快照和关闭行为 | 核对直接入口的 gzip、受保护产物和弹窗加载边界 |
 | `src/ming-ui/functions/quickSelectDept/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/ming-ui/functions/quickSelectRole/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/Admin/app/appManagement/AppList.tsx` | 在后台应用列表复用统一应用图标 | 状态徽标仍由列表提供，图标块负责表面 | 核对列表布局、权限和状态徽标 |
 | `src/pages/Admin/app/useAnalytics/components/LineChart/index.tsx` | 后台分析折线及双轴图跟随图表主题 | 按挂载生命周期刷新 G2Plot 的轴、图例和 Tooltip | 保留时间格式、指标单位、自定义 Tooltip 和各指标系列色 |
 | `src/pages/Admin/menu/index.less` | 对齐组织管理侧栏标题图标、分组列表和选中标记 | 样式限定于后台菜单容器 | 核对列表内外边距、选中标记垂直居中与经典布局 |
 | `src/pages/Admin/menu/index.tsx` | 按实际内容高度展开组织管理侧栏分组，统一使用公共 Icon | 由分组列表管理过渡和清理，Icon 通过公共渲染槽适配宿主 | 核对快速切换、内容变化、减弱动效、权限过滤与图标回退 |
 | `src/pages/Admin/menu/menuHeight.spec.ts` | 验证侧栏测量、展开收起及图标契约 | 用模拟布局和组件生命周期驱动菜单测试 | 保留内容高度、过渡中断、减弱动效和公共 Icon 断言 |
+| `src/pages/AppHomepage/AppCenter/AppGroups.less` | 调整应用分组侧栏及卡片布局 | 使用分组容器和公共间距、圆角令牌 | 核对折叠、悬停、拖拽和溢出状态 |
+| `src/pages/AppHomepage/AppCenter/SideNav.tsx` | 统一工作台入口和收藏选中态的图标 | 通过公共 Icon 及现有侧栏状态渲染 | 核对收藏态、管理入口和折叠图标回退 |
+| `src/pages/AppHomepage/AppCenter/components/AddAppItem.tsx` | 为快速创建及导入初始化推荐图标和颜色 | 从创建事件按需读取推荐器，沿用组织可用色及创建 API | 核对未命名应用、导入数据和创建异常 |
+| `src/pages/AppHomepage/AppCenter/components/AppList.less` | 对齐应用列表主题圆角及卡片容器样式 | 通过既有应用列表选择器限定 | 核对图标与卡片几何及交互状态 |
+| `src/pages/AppHomepage/AppCenter/components/CreateAppDialog.tsx` | 为创建应用提供即时推荐预览、手动微调及恢复推荐 | 使用共享图标块和组织允许色，沿用保存回调及请求字段 | 核对手动选择保留、请求去重和导航色 |
+| `src/pages/AppHomepage/AppCenter/components/ExternalLinkDialog.tsx` | 为外链应用创建匹配名称的图标和颜色 | 沿用外链保存路径和组织色板 | 核对 URL 校验、主题字段及保存回调 |
+| `src/pages/AppHomepage/AppCenter/components/GroupItem.tsx` | 将应用分组图标、收藏及操作入口接入公共 Icon | 保留现有分组事件与收藏状态 | 核对事件传播、菜单及拖拽项目样式 |
+| `src/pages/AppHomepage/AppCenter/components/Groups.tsx` | 统一应用分组折叠和新增入口 | 在既有侧栏容器内关联折叠状态及公共 Icon | 核对权限、展开收起和新增分组 |
+| `src/pages/AppHomepage/AppCenter/components/MyAppItem.tsx` | 应用卡片采用共享宝石图标块 | 复用原图标和颜色数据，状态徽标作为外层叠加 | 核对拖拽、点击、打开方式和状态样式 |
 | `src/pages/AppHomepage/AppCenter/index.tsx` | 将当前组织工作台配置接入公共主题 | 随配置和组织变化同步，由路由处理离开时的主题切换 | 保留即时选色、组织请求作用域和顶栏遮罩更新 |
+| `src/pages/AppHomepage/Dashboard/AddCollectApp.tsx` | 为新增收藏列表统一应用及应用项的图标层级 | 应用及应用项分别使用图标块两种变体 | 核对选择状态、分组和工作表数据 |
 | `src/pages/AppHomepage/Dashboard/DashboardSetting.tsx` | 在自定义工作台提供外观偏好入口 | 宿主提供回调时展示引导，经典版沿用主题色区块 | 保留先关闭工作台抽屉再打开外观偏好的顺序及经典高级主题逻辑 |
+| `src/pages/AppHomepage/Dashboard/RecentOrCollectAppList.tsx` | 在最近和收藏列表采用共享图标块 | 区分应用与应用项变体并保留状态徽标 | 核对操作关闭、交互及分类尺寸 |
+| `src/pages/AppHomepage/Dashboard/style.less` | 对齐工作台控件圆角 | 复用公共语义变量和原选择器 | 核对卡片及弹层布局 |
 | `src/pages/AuthService/index.tsx` | 认证页启动时加载轻量共享外观 | 由独立入口加载 `surface-modern.less` | 保留 React Root、路由及样式加载顺序 |
 | `src/pages/AuthService/login/style.ts` | 调整登录和认证方式按钮的视觉状态 | 在现有登录容器内使用主题圆角、语义色及键盘焦点样式 | 核对各登录方式的焦点、悬停、按压和尺寸 |
 | `src/pages/AuthService/style.ts` | 调整认证卡片、标题和输入焦点 | 在认证外壳内使用语义边框及阴影，并沿用窄屏分支 | 核对移动卡片边界、不同认证流程的容器宽度及焦点 |
+| `src/pages/FormExtend/PublicWorksheetConfig/components/BgContainer.tsx` | 公开表单无封面时收拢头部留白 | 新增可选紧凑布局，由运行时公开页显式启用 | 核对预览和编辑器默认尺寸、封面及头像 |
 | `src/pages/FormSet/components/columnRules/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Mobile/App/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Mobile/CustomPage/ChartContent.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
@@ -140,21 +163,28 @@
 | `src/pages/Mobile/components/RecordInfo/RecordInfo.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Mobile/index.less` | 加载 Inter，桥接 Antd Mobile 明暗色并调整安全区及浮层圆角 | 在移动入口使用公共 sRGB 和语义变量，沿用移动组件容器 | 核对字体回退、安全区下限、浮层状态及旧 ActionSheet 类名的调用方 |
 | `src/pages/PageHeader/AppPkgHeader/AppDetail/index.less` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
-| `src/pages/PageHeader/AppPkgHeader/AppDetail/index.tsx` | 应用名称旁图标使用应用色底和白色字形 | 保留原图标 URL、应用色来源及点击区域 | 核对尺寸、主题色与应用切换 |
+| `src/pages/PageHeader/AppPkgHeader/AppDetail/index.tsx` | 应用名称旁使用共享宝石图标块 | 复用原图标 URL、应用色及点击区域 | 核对尺寸、主题切换和应用菜单 |
 | `src/pages/PageHeader/AppPkgHeader/AppGroup/SortableAppItem.tsx` | 导航图标继承父项文字颜色 | SVG 使用 currentColor，桌面壳定义活动颜色 | 保留可排序项、选中态、悬停和自定义 SVG |
 | `src/pages/PageHeader/AppPkgHeader/LeftAppGroup/index.tsx` | 一级分组按内容高度展开与收起 | 共用导航分组的测量与过渡 | 保留展开状态、持久化和拖拽行为 |
 | `src/pages/PageHeader/AppPkgHeader/index.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/PageHeader/AppPkgSimpleHeader/index.tsx` | 在轻量应用顶栏统一应用图标 | 复用共享图标块和原数据源、导航行为 | 核对 Logo 尺寸、经典回退和入口隔离 |
 | `src/pages/PageHeader/NativeHeader/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/PageHeader/components/CommonUserHandle/ConnectAiDialog/index.less` | 修复连接 AI 弹窗标题渐变及分段栏组织色污染 | 复用皮肤中性面与可读前景，保留经典变量回退 | 核对关闭按钮区和亮暗选中对比度 |
+| `src/pages/PageHeader/components/CommonUserHandle/ConnectAiEntry.tsx` | 将连接 AI 改为原生按钮和 Sparkles | 沿用加载、授权和弹窗路径，使用语义主题色 | 核对键盘焦点、加载禁用及公共图标回退 |
 | `src/pages/PageHeader/components/CommonUserHandle/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/PageHeader/components/IndexSide/Animated.spec.ts` | 验证侧栏动画生命周期 | 独立组件沙箱 | 同步动画时序、关闭及卸载测试 |
 | `src/pages/PageHeader/components/IndexSide/Animated.tsx` | 统一侧栏动画并协调面板位移 | 由通用侧栏组件处理动画状态 | 保留侧栏状态、减弱动效及退出后的清理 |
+| `src/pages/PageHeader/components/IndexSide/SideAppItem.tsx` | 左侧全局导航快捷应用使用共享图标块 | 保留原尺寸、事件和应用图标数据路径 | 核对窄侧栏对齐、展开和切换应用 |
 | `src/pages/PageHeader/components/IndexSide/index.tsx` | 接收侧栏动画位移并应用到面板 | 通过可选通用组件属性传递 | 保留默认侧栏行为及所有调用方契约 |
 | `src/pages/PageHeader/components/PortalUserSet/PortalUserInfoDrawer.tsx` | Portal 主题模式安全读写 | 共享存储助手，不引入外观入口 | 保留 Portal 默认主题和应用顺序 |
 | `src/pages/Personal/personalInfo/modules/AvatarCropper.tsx` | 提供 React 19 Canvas 头像裁剪器 | 在组件内处理裁剪几何、指针和导出，沿用父组件回调 | 核对圆形和方形导出、边界钳位、指针释放与移动触摸 |
 | `src/pages/Personal/personalInfo/modules/AvatorInfo.spec.ts` | 验证头像裁剪几何、渲染和依赖边界 | 对纯函数与真实组件源码执行独立断言 | 保留进出裁剪区、缩放钳位、导出以及旧包移除测试 |
 | `src/pages/Personal/personalInfo/modules/AvatorInfo.tsx` | 接入原生裁剪器并处理头像图像解码 | 使用浏览器图像解码及对象 URL 回退，继续由父组件管理文件和保存 | 保留文件限制、方向处理、取消、预览及上传契约 |
-| `src/pages/PublicWorksheet/index.less` | 保留透明阶兼容降级，调整公开表单卡片、标签和页脚 | 使用语义色、圆角和阴影，按屏幕宽度调整容器 | 核对 Chrome 103、明暗文本对比度、桌面限宽及移动全宽 |
+| `src/pages/PublicWorksheet/FillWorksheet.tsx` | 为公开表单内容建立间距和样式挂载点 | 使用独立表单内容容器和既有校验路径 | 核对嵌入态、填写、校验与提交行为 |
+| `src/pages/PublicWorksheet/PublicWorksheet.tsx` | 按封面及 URL 配置选择公开表单布局，隔离主题变量 | 通过布局纯函数与表单容器局部变量收敛 | 核对两种布局、无背景、无封面与加载状态 |
+| `src/pages/PublicWorksheet/index.less` | 处理公开表单封面、无封面头部、卡片与页脚布局 | 使用局部语义色、公共间距和 Chrome 103 兼容规则 | 核对桌面限宽、移动全宽、嵌入态及生产直接 CSS |
 | `src/pages/PublicWorksheet/index.tsx` | 公开表单启动时加载轻量共享外观 | 由独立入口加载 `surface-modern.less` | 保留挂载流程及表单样式加载顺序 |
+| `src/pages/PublicWorksheet/layout.spec.ts` | 验证公开表单布局选择及 Less 兼容 | 隔离测试布局纯函数并检查受保护入口样式 | 核对封面参数、紧凑头部及 Chrome 103 回退 |
 | `src/pages/Statistics/Charts/BarChart.tsx` | 柱形和条形统计图跟随共享图表主题 | 用主题配置刷新 G2Plot 实例的画布、轴、图例和 Tooltip | 保留横竖轴格式、堆叠总数及业务系列色 |
 | `src/pages/Statistics/Charts/BidirectionalBarChart.tsx` | 双向条形图跟随共享图表主题 | 挂载时订阅变化并刷新两侧轴、网格及 Tooltip | 保留左右轴刻度、联动和业务颜色 |
 | `src/pages/Statistics/Charts/CountryLayer.tsx` | 按主题刷新填色地图标签、描边和摘要文本 | 仅向已加载的 L7Plot 实例更新外观，限制异步回调的实例范围 | 保留分级业务色、气泡层、钻取路径及缩放 |
@@ -170,6 +200,7 @@
 | `src/pages/Statistics/Charts/TopChart.tsx` | 排行榜标题、数值和进度轨道跟随主题 | 主题订阅刷新排名容器的语义表面与文字 | 保留排序、条形进度色、奖牌及联动 |
 | `src/pages/Statistics/Charts/WordCloudChart.tsx` | 词云字体、画布和 Tooltip 跟随主题 | 更新实例主题和词云字体配置 | 保留词条大小、分组、布局与业务色 |
 | `src/pages/Statistics/Charts/WorldMap.tsx` | 世界地图底图、点高亮和摘要文字跟随主题 | 对已加载的 L7 场景切换底图样式，忽略失效的异步初始化 | 保留缩放、点位系列色、悬浮内容和点击联动 |
+| `src/pages/chat/containers/Apps/index.tsx` | 聊天应用和应用项快捷入口使用共享图标块 | 按实体类型选图标变体，保留消息和菜单交互 | 核对工作表、应用入口及多色图标 |
 | `src/pages/chat/containers/UserDrawer/ThemeMode.tsx` | 删除已无消费者的独立主题组件 | 明暗和系统偏好从桌面外观面板进入 | 合并后确认无导入或旧菜单复现 |
 | `src/pages/chat/containers/UserDrawer/index.tsx` | 桌面个人抽屉只提供现代外观入口 | 通过公共可空 Context 消费外观入口 | 核对宿主隔离、抽屉关闭次序与退役菜单移除 |
 | `src/pages/chat/lib/addressBook/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
@@ -209,7 +240,9 @@
 | `src/pages/worksheet/components/CellControls/CellControls.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/worksheet/components/CellControls/comps/RelateRecordTags.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/worksheet/components/ChildTable/MobileTable.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/components/DialogImportExcelCreate/DialogCreateApp/index.tsx` | 在修改 Excel 导入应用名称或图标时传入目标组织 | 通过原应用信息更新回调传递组织 ID | 核对手工图标、即时名称更新及组织配色 |
 | `src/pages/worksheet/components/DialogImportExcelCreate/SetImportExcelCreateWorksheetOrApp/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/components/DialogImportExcelCreate/index.tsx` | 上传 Excel 后按文件名及目标组织触发外观推荐 | 沿用上传回调和应用信息更新流程 | 核对导入配置、目标组织及快速更换文件 |
 | `src/pages/worksheet/components/EditableCellCon/index.spec.ts` | 验证单元格编辑图标边界与 React 19 ref 回调 | 执行实际组件并隔离弹层与点击边界依赖 | 保留唯一 ref、编辑和清空事件及合并 ref 断言 |
 | `src/pages/worksheet/components/EditableCellCon/index.tsx` | 修复编辑和清空图标共用 ref 导致的点击边界错位 | ref 只绑定外层 `.editIcon` 容器 | 保留编辑、清空、点击外部与 React 19 ref 清理行为 |
 | `src/pages/worksheet/components/RelateRecordCards/RelateRecordCards.tsx` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
@@ -223,6 +256,9 @@
 | `src/pages/worksheet/components/WorksheetTable/dimension.spec.ts` | 验证分组标题、加载更多和普通行的尺寸 | 执行实际尺寸计算声明 | 保留单行和多行分组的高度契约 |
 | `src/pages/worksheet/components/WorksheetTable/index.tsx` | 表头、常规行、总高与焦点共享尺寸来源 | 可空尺寸 Context，保留自定义行高 | 保留分组、子表底栏和多行高度，避免重复重测 |
 | `src/pages/worksheet/components/WorksheetTable/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/redux/actions/excelCreateAppAndSheet.ts` | 在 Excel 应用名称变化后按需推荐图标和配色 | 先更新导入状态，再异步加载推荐器并校验当前状态 | 核对并发名称更新、手动覆盖、组织色及加载失败回退 |
+| `src/pages/worksheet/redux/actions/excelCreateAppVisual.spec.ts` | 验证 Excel 图标推荐的异步状态一致性 | 用受控加载及 Redux 状态夹具模拟多次更新 | 核对较早的结果被忽略、手动选择及加载失败 |
+| `src/pages/worksheet/redux/reducers/excelCreateAppAndSheet.ts` | 提供 Excel 导入的同步默认图标及应用信息状态 | 推荐计算由创建动作按需加载，reducer 接收状态更新 | 核对默认 `0_lego`、入口隔离及旧导入字段兼容 |
 | `src/pages/worksheet/views/CalendarView/index.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/worksheet/views/DetailView/index.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/worksheet/views/GunterView/Chart/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
@@ -235,6 +271,10 @@
 | `src/router/index.tsx` | 挂载唯一桌面入口的样式、Provider、皮肤同步和路由观察器 | 公共挂载函数接收包装函数，观察器在 Router 内运行 | 核对旧书签归一化、路由监听与首屏同步顺序 |
 | `src/router/mountApp.tsx` | 复用主站启动链和可选树包装 | 仅消费传入的插槽与包装函数 | 保持路由、初始化顺序和共享挂载契约 |
 | `src/utils/commonRequestConsumers.spec.ts` | 移除已删除 Markdown 包装器的上传测试项 | 继续从真实消费方源码提取上传方法 | 保留仍使用请求边界的上传入口及其断言 |
+| `src/utils/domain/app/appIconPalette.spec.ts` | 验证应用图标色彩算法的系统色、透明度和对比度 | 真实系统色与四种皮肤参加亮暗及变体矩阵 | 核对 18 个系统色、渐变两端和原始 SVG 保色 |
+| `src/utils/domain/app/appIconPalette.ts` | 计算应用图标浅色柔光与暗色琉璃视觉样式 | 复用 TinyColor，仅根据已有图标字段与宿主偏好派生 | 核对浅色白标、暗色彩标、低饱和回退和对比度 |
+| `src/utils/domain/app/appIconRecommender.spec.ts` | 验证应用推荐业务域、文件名和组织色筛选 | 对照仓内图标索引与确定性输出 | 核对长词优先、英文边界、已用色和可用图标回退 |
+| `src/utils/domain/app/appIconRecommender.ts` | 按业务域推荐图标和十二色配色 | 仅供创建及编辑链路按需消费，沿用图标色及导航色协议 | 核对真实图标键、组织色和同步入口隔离 |
 | `src/utils/platform/theme/theme.ts` | 复用公共主题通道与存储接口 | 平台通用函数及 sRGB 转换 | 保留现有主题事件和状态写入行为 |
 | `src/utils/platform/theme/themeStorage.ts` | 封装主题存储和受限环境会话降级 | 安全读写既有主题键 | 保留本地存储异常与跨页面行为 |
 | `tools/audit-webview-compat.spec.ts` | 验证单入口 Chrome 103 门禁和反向依赖防护 | 构造直连、哈希资源、分包泄漏和 gzip 超限反例 | 保留公开、内嵌、移动和独立构建的负向断言 |

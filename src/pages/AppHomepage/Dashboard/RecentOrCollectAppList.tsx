@@ -4,14 +4,14 @@ import _ from 'lodash';
 import collectAppEmptyPng from 'staticfiles/images/collect_app.png';
 import recentEmptyPng from 'staticfiles/images/time.png';
 import styled from 'styled-components';
-import { Icon, MdLink, SortableList, SvgIcon } from 'ming-ui';
+import { Icon, MdLink, SortableList } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import autoSize from 'ming-ui/components/AutoSize';
+import AppIconTile from 'src/components/AppIconTile';
 import { navigateTo } from 'src/router/navigateTo';
 import { addBehaviorLog } from 'src/utils/project';
 import AppStatusComp from '../AppCenter/components/AppStatus';
 import { getAppItemUrl, getAppNavigateUrl, transferExternalLinkUrl } from '../AppCenter/utils';
-import { getAppOrItemColor } from './utils';
 import './style.less';
 
 const Wrapper = styled.div`
@@ -31,8 +31,8 @@ const Wrapper = styled.div`
   .appItemWrapper {
     flex: 1;
     min-width: 180px;
-    height: 50px;
-    border-radius: 8px;
+    height: 54px;
+    border-radius: var(--radius-md);
     margin: var(--space-1) 0;
     cursor: pointer;
     &:hover {
@@ -51,14 +51,7 @@ const AppItem = styled.div`
   padding: var(--space-2);
 
   .appIcon {
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
+    flex-shrink: 0;
   }
   .textContent {
     margin-left: 10px;
@@ -104,10 +97,10 @@ const ListItemSkeleton = styled.div`
   margin-right: 48px;
   margin-bottom: var(--space-5);
   .iconSkeleton {
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
-    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: var(--radius-md);
     background: var(--color-background-secondary);
   }
   .textSkeleton {
@@ -231,19 +224,18 @@ const RecentOrCollectAppList = (props: any) => {
       <MdLink className="stopPropagation" to={getToUrl({ item, projectId })} onClick={onAppItemClick}>
         <AppItem>
           <div className="flexRow alignItemsCenter">
-            <div
+            <AppIconTile
               className="appIcon"
-              style={{
-                backgroundColor: item.type ? getAppOrItemColor(item, true).bg : getAppOrItemColor(item).bg,
-              }}
+              icon={item.type ? undefined : item.icon}
+              iconUrl={item.type ? item.itemUrl : item.iconUrl}
+              iconColor={item.iconColor}
+              size={36}
+              iconSize={20}
+              radiusToken="md"
+              variant={item.type ? 'item' : 'app'}
             >
-              <SvgIcon
-                url={item.type ? item.itemUrl : item.iconUrl}
-                fill={item.type ? getAppOrItemColor(item, true).iconColor : getAppOrItemColor(item).iconColor}
-                size={20}
-              />
               <AppStatusComp {..._.pick(item, ['isGoodsStatus', 'isNew', 'fixed', 'appStatus'])} isRecent={true} />
-            </div>
+            </AppIconTile>
             <div className="textContent">
               <div className="titleName overflow_ellipsis" title={item.type ? itemName : appName}>
                 {item.type ? itemName : appName}

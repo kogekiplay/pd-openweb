@@ -3,7 +3,7 @@ import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { ScrollView, SvgIcon } from 'ming-ui';
+import { Icon, ScrollView, SvgIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import privateSource from 'src/api/privateSource';
 import { hasPermission } from 'src/components/checkPermission';
@@ -330,6 +330,9 @@ export default function SideNav(props) {
       return '';
     }
 
+    const isEntryActive = active === entry.type;
+    const entryIcon = entry.type === 'favorite' ? (isEntryActive ? 'star' : 'star_outline') : entry.icon;
+
     const content = (
       <ModuleEntry
         key={index}
@@ -337,7 +340,7 @@ export default function SideNav(props) {
         textColor={dashboardColor.textColor}
         activeColor={dashboardColor.activeColor}
         className={cx('moduleEntry', {
-          active: active === entry.type,
+          active: isEntryActive,
           libraryEntry: 'lib' === entry.type,
           isExpanded,
         })}
@@ -364,7 +367,7 @@ export default function SideNav(props) {
             : _.noop
         }
       >
-        <i className={`entryIcon icon icon-${entry.icon}`} />
+        <Icon icon={entryIcon} className="entryIcon" />
         <span className="name">{entry.name}</span>
         <span className="fullName ellipsis">{entry.fullName || entry.name}</span>
       </ModuleEntry>
@@ -439,7 +442,7 @@ export default function SideNav(props) {
           }
         }}
       >
-        {entry.icon && <i className={`entryIcon icon icon-${entry.icon}`} style={{ color: entry.color }} />}
+        {entry.icon && <Icon icon={entry.icon} className="entryIcon" style={{ color: entry.color }} />}
         {entry.iconUrl && <SvgIcon size="18" fill={entry.color} url={entry.iconUrl} />}
         <span className="fullName ellipsis">{entry.name}</span>
       </ResourceEntry>
@@ -505,7 +508,7 @@ export default function SideNav(props) {
                   <span className="fullName Font12 textSecondary flex" style={{ marginLeft: '25px' }}>
                     {'v' + md.global.Config.Version}
                   </span>
-                  <i className={`entryIcon icon ${isExpanded ? 'icon-menu_left' : 'icon-menu_right'} textSecondary`} />
+                  <Icon icon={isExpanded ? 'menu_left' : 'menu_right'} className="entryIcon textSecondary" />
                 </ResourceEntry>
               </Tooltip>
             </div>

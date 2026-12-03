@@ -370,7 +370,7 @@ export default class FillWorksheet extends React.Component<any, any> {
                     data={desc || ''}
                     className="worksheetDescription WordBreak mdEditorContent "
                     disabled={true}
-                    minHeight={64}
+                    minHeight={0}
                   />
                 </div>
               )}

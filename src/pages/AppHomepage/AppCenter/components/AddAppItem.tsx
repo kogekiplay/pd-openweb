@@ -1,15 +1,13 @@
 import React, { Component, Fragment, lazy, Suspense } from 'react';
-import { generate } from '@ant-design/colors';
 import _ from 'lodash';
 import { array, bool, func, string } from 'prop-types';
-import { Dialog } from 'ming-ui';
+import { Dialog, Icon } from 'ming-ui';
 import homeAppAjax from 'src/api/homeApp';
 import { mapAttachmentForRequest } from 'src/components/Agent/agentService';
 import { hasPermission } from 'src/components/checkPermission';
 import { MINGO_TASK_TYPE } from 'src/components/Mingo/ChatBot/enum';
 import { buriedUpgradeVersionDialog } from 'src/components/upgradeVersion';
 import { PERMISSION_ENUM } from 'src/pages/Admin/enum';
-import { SYS_COLOR } from 'src/pages/Admin/settings/config';
 import { navigateTo } from 'src/router/navigateTo';
 import { emitter } from 'src/utils/common';
 import { VersionProductType } from 'src/utils/enum';
@@ -132,26 +130,26 @@ export default class AddAppItem extends Component<any, any> {
     ];
   };
 
-  handleClick = ({ id, href, dbInstanceId }) => {
+  handleClick = async ({ id, href, dbInstanceId }) => {
     const { projectId } = this.props;
 
     switch (id) {
-      case 'createFromEmpty':
-        const COLORS = getThemeColors(projectId);
-        const iconColor = COLORS[_.random(0, COLORS.length - 1)] || SYS_COLOR[0]?.color;
-        if (!iconColor) return;
-        const lightColor = generate(iconColor)[0];
+      case 'createFromEmpty': {
+        const name = _l('未命名应用');
+        const { recommendAppVisual } = await import('src/utils/domain/app/appIconRecommender');
+        const visual = recommendAppVisual(name, { allowedColors: getThemeColors(projectId) });
         this.props.createAppFromEmpty({
           projectId,
-          name: _l('未命名应用'),
-          icon: '0_lego',
-          iconColor,
-          navColor: iconColor,
-          lightColor,
+          name,
+          icon: visual.icon,
+          iconColor: visual.iconColor,
+          navColor: visual.navColor,
+          lightColor: visual.lightColor,
           permissionType: 200,
           dbInstanceId,
         });
         break;
+      }
       case 'buildService':
         window.open(href);
         break;
@@ -163,20 +161,29 @@ export default class AddAppItem extends Component<any, any> {
     }
   };
 
-  handleAiCreateApp = data => {
+  handleAiCreateApp = async data => {
     const { createAppDbInstanceId } = this.state;
     const { projectId } = this.props;
-    const COLORS = getThemeColors(projectId);
-    const iconColor = COLORS[_.random(0, COLORS.length - 1)] || SYS_COLOR[0]?.color;
-    if (!iconColor) return;
-    const lightColor = generate(iconColor)[0];
+    let visualDefaults: { icon: string; iconColor: string; navColor: string; lightColor: string } | undefined;
+
+    if (!data?.icon || !data?.iconColor) {
+      const { recommendAppVisual } = await import('src/utils/domain/app/appIconRecommender');
+      const visual = recommendAppVisual(data?.name || _l('未命名应用'), {
+        description: data?.shortdesc,
+        allowedColors: getThemeColors(projectId),
+      });
+      visualDefaults = {
+        icon: visual.icon,
+        iconColor: visual.iconColor,
+        navColor: visual.navColor,
+        lightColor: visual.lightColor,
+      };
+    }
+
     this.props.createAppFromEmpty(
       {
         projectId,
-        icon: '0_lego',
-        iconColor,
-        navColor: iconColor,
-        lightColor,
+        ...visualDefaults,
         permissionType: 200,
         dbInstanceId: createAppDbInstanceId,
         ...data,
@@ -318,7 +325,9 @@ export default class AddAppItem extends Component<any, any> {
               <div onClick={this.handleAddAppItemClick}>{children}</div>
             ) : (
               <Fragment>
-                <div className="addAppItem" onClick={this.handleAddAppItemClick} />
+                <div className="addAppItem" onClick={this.handleAddAppItemClick}>
+                  <Icon icon="plus" className="addAppItemIcon" />
+                </div>
                 <div className="info">{_l('新建应用')}</div>
               </Fragment>
             )}

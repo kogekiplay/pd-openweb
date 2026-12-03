@@ -1,9 +1,5 @@
-import _ from 'lodash';
-import { getThemeColors } from 'src/utils/project';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import type { ReduxAction } from 'src/redux/types';
-
-const projectId = localStorage.getItem('currentProjectId') || _.get(md, 'global.Account.projects[0].projectId');
-const COLORS = getThemeColors(projectId);
 
 export const excelDetailData = (state = [], action: ReduxAction) => {
   switch (action.type) {
@@ -24,8 +20,8 @@ export const currentSheetInfo = (state = {}, action: ReduxAction) => {
 };
 
 export const appInfo = (
-  state = { appName: _l('未命名应用'), icon: '0_lego', iconColor: COLORS[_.random(0, COLORS.length - 1)] },
-  action,
+  state = { appName: _l('未命名应用'), icon: '0_lego', iconColor: PLATFORM_PRIMARY },
+  action: ReduxAction,
 ) => {
   switch (action.type) {
     case 'UPDATE_APP_INFO':

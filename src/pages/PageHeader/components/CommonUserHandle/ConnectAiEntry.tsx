@@ -1,26 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
-import cx from 'classnames';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import openAuthorAjax from 'src/api/openAuthor';
 import ConnectAiDialog from './ConnectAiDialog';
 
-const ConnectAiButton = styled.div`
+const ConnectAiButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 34px;
-  padding: 0 var(--space-4);
+  height: var(--pd-control-height, 32px);
+  padding: 0 var(--space-3);
   margin-right: var(--space-3);
-  border-radius: 20px;
-  border: 1px solid #6f00ff;
+  border-radius: var(--radius-pill);
+  background: var(--pd-subtle-bg, var(--color-mingo-transparent-light));
+  border: 1px solid var(--pd-border-subtle, var(--color-border-primary));
   cursor: pointer;
   color: var(--color-text-primary);
+  font: inherit;
 
   .Icon {
     margin-right: 6px;
     font-size: var(--font-xl);
-    color: #6f00ff;
+    color: var(--pd-accent, var(--color-mingo));
   }
 
   .icon-loading_button {
@@ -28,17 +29,20 @@ const ConnectAiButton = styled.div`
     animation: rotate 0.6s infinite linear;
   }
 
-  &:hover {
-    background: rgba(111, 0, 255, 0.12);
+  &:enabled:hover {
+    background: var(--pd-accent-soft, var(--color-mingo-transparent));
+    border-color: var(--pd-accent, var(--color-mingo-light));
+    color: var(--pd-accent-text, var(--color-mingo));
   }
 
-  &.disabled {
+  &:focus-visible {
+    outline: 2px solid var(--pd-focus-ring, var(--color-mingo));
+    outline-offset: 2px;
+  }
+
+  &:disabled {
     cursor: not-allowed;
     opacity: 0.6;
-
-    &:hover {
-      background: transparent;
-    }
   }
 `;
 
@@ -83,8 +87,8 @@ export default function ConnectAiEntry({ projectId }: { projectId?: string; [key
 
   return (
     <>
-      <ConnectAiButton className={cx({ disabled: loading })} aria-disabled={loading} onClick={handleOpen}>
-        <Icon icon={loading ? 'loading_button' : 'workflow_c'} />
+      <ConnectAiButton type="button" disabled={loading} onClick={handleOpen}>
+        <Icon icon={loading ? 'loading_button' : 'auto_awesome'} />
         <span className="bold">{_l('连接 AI')}</span>
       </ConnectAiButton>
       {visible && (

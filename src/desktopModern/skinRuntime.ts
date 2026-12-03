@@ -71,6 +71,8 @@ let isSyncingSkin = false;
 let activeObserver: MutationObserver | null = null;
 let lastAppliedSignature: string | null = null;
 let activeViewTransitionId = 0;
+let installedVarKeys = DESKTOP_SKIN_VAR_KEYS;
+const installedTargets = new WeakSet<DesktopSkinTarget>();
 
 function prefsSignature(scope: DesktopPrefsScope, prefs: DesktopAppearancePrefs): string {
   return `${scope.subPath ?? ''}|${scope.accountId ?? ''}|${prefs.skin}|${prefs.density}|${prefs.radius}|${prefs.motion}`;
@@ -103,19 +105,6 @@ function resolveMode(target: DesktopSkinTarget): ThemeMode {
     return currentThemeMode();
   }
   return 'light';
-}
-
-const SHARED_PRIMARY_VAR_PREFIXES = ['--color-primary', '--color-link', '--app-highlight-color'] as const;
-
-function buildCuratedSharedPrimaryVars(curatedSeed: string, mode: ThemeMode): Record<string, string> {
-  const palette = buildThemeVars(curatedSeed, mode);
-  const out: Record<string, string> = {};
-  for (const [key, value] of Object.entries(palette)) {
-    if (SHARED_PRIMARY_VAR_PREFIXES.some(prefix => key.startsWith(prefix))) {
-      out[key] = value;
-    }
-  }
-  return out;
 }
 
 function watchConfigurableProperty(
@@ -279,9 +268,9 @@ export function applyDesktopSkin(el?: DesktopSkinTarget, prefsOverride?: Desktop
     : readDesktopPrefs(resolveCurrentPrefsScope());
   const skinId = resolveEffectiveDesktopSkin(mode, prefs.skin);
   const curatedSeed = resolveCuratedSkinAccent(skinId, mode);
-  const sharedPrimaryVars = buildCuratedSharedPrimaryVars(curatedSeed, mode);
+  const palette = buildThemeVars(curatedSeed, mode);
   const skinVars = buildDesktopSkinVars(mode, curatedSeed, prefs);
-  const vars: Record<string, string> = { ...sharedPrimaryVars, ...skinVars };
+  const vars: Record<string, string> = { ...palette, ...skinVars };
   const signature = `${skinId}|${mode}|${curatedSeed}|${prefs.density}|${prefs.radius}|${prefs.motion}`;
   const isDocEl = isDocumentElement(target);
 
@@ -308,6 +297,8 @@ export function applyDesktopSkin(el?: DesktopSkinTarget, prefsOverride?: Desktop
     target.setAttribute?.(DESKTOP_RADIUS_ATTR, prefs.radius);
     target.setAttribute?.(DESKTOP_MOTION_ATTR, prefs.motion);
     if (target.style && typeof target.style.setProperty === 'function') {
+      if (installedVarKeys === DESKTOP_SKIN_VAR_KEYS) installedVarKeys = Object.keys(vars);
+      installedTargets.add(target);
       for (const [key, value] of Object.entries(vars)) {
         target.style.setProperty(key, value);
       }
@@ -337,8 +328,9 @@ export function clearDesktopSkin(el?: DesktopSkinTarget): void {
     if (isDocEl) {
       ++activeViewTransitionId;
     }
+    const keys = installedTargets.delete(target) ? installedVarKeys : DESKTOP_SKIN_VAR_KEYS;
     if (target.style && typeof target.style.removeProperty === 'function') {
-      for (const key of DESKTOP_SKIN_VAR_KEYS) {
+      for (const key of keys) {
         target.style.removeProperty(key);
       }
     }
@@ -349,11 +341,10 @@ export function clearDesktopSkin(el?: DesktopSkinTarget): void {
           try {
             syncThemeFromLocation();
           } catch {
-            installPlatformTheme();
+            // 路由不可用时仍按主题运行时一侧的当前色恢复。
           }
-        } else {
-          installPlatformTheme();
         }
+        installPlatformTheme();
       }
     }
   } finally {

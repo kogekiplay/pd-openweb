@@ -310,6 +310,14 @@ html[data-pd-desktop='1'] {
         color: var(--pd-text-secondary);
       }
 
+      .entryIcon.pd-lucide-icon {
+        font-size: var(--font-2xl);
+      }
+
+      &.isExpanded .entryIcon.pd-lucide-icon {
+        font-size: var(--font-xl);
+      }
+
       .name,
       .fullName {
         color: var(--pd-text-secondary);
@@ -329,6 +337,96 @@ html[data-pd-desktop='1'] {
           opacity: 1;
         }
       }
+    }
+
+    .resourceEntry .entryIcon.pd-lucide-icon {
+      font-size: var(--font-xl);
+      color: var(--pd-text-secondary);
+    }
+  }
+
+  .appCenterGroups {
+    background-color: var(--pd-shell-bg);
+    border-right: 1px solid var(--pd-border-hairline);
+
+    .appGroupNavItem {
+      background: transparent !important;
+      color: var(--pd-text-secondary) !important;
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      .fontIcon,
+      .pd-lucide-icon {
+        color: var(--pd-text-secondary) !important;
+      }
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+
+      &.active {
+        background-color: var(--pd-accent-soft) !important;
+        color: var(--pd-accent-text) !important;
+
+        .fontIcon,
+        .pd-lucide-icon {
+          color: var(--pd-accent) !important;
+        }
+
+        :not(.pd-lucide-icon) > svg {
+          fill: var(--pd-accent) !important;
+        }
+
+        .name {
+          color: var(--pd-accent-text) !important;
+          font-weight: 500;
+        }
+      }
+    }
+  }
+
+  .newAppBtn {
+    background: var(--pd-accent-solid) !important;
+    color: var(--pd-accent-on-solid) !important;
+    border-radius: var(--pd-radius-md, var(--radius-md)) !important;
+    height: var(--pd-control-height, 34px) !important;
+    line-height: var(--pd-control-height, 34px) !important;
+    font-weight: 500 !important;
+    box-shadow: var(--pd-inset-highlight);
+    transition:
+      background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      filter var(--pd-duration-fast) var(--pd-ease-out-expo),
+      transform var(--pd-duration-instant) var(--pd-ease-out-expo);
+
+    .icon,
+    .Icon {
+      color: var(--pd-accent-on-solid) !important;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+
+  .appCenterGroups + div,
+  .dashboardWrapper {
+    div:not(.flexRow) > .ellipsis.active {
+      color: var(--pd-accent-text) !important;
+      background-color: var(--pd-accent-soft) !important;
+    }
+
+    li.isActive > .liContent > .itemText,
+    .moreTab span.isActive {
+      color: var(--pd-accent-text) !important;
+      border-color: var(--pd-accent) !important;
     }
   }
 
@@ -495,6 +593,51 @@ html[data-pd-desktop='1'] {
       .moduleEntry:not(.active):hover,
       .resourceEntry:hover {
         background: var(--pd-hover-bg) !important;
+      }
+
+      .moduleEntry:not(.active):hover {
+        .entryIcon,
+        .name,
+        .fullName {
+          color: var(--pd-text-primary) !important;
+        }
+      }
+    }
+
+    .appCenterGroups .appGroupNavItem:not(.active):not(.isDragging):hover,
+    .appCenterGroups .appGroupNavItem.hover:not(.active):not(.isDragging) {
+      background-color: var(--pd-hover-bg) !important;
+      color: var(--pd-text-primary) !important;
+
+      .fontIcon,
+      .pd-lucide-icon {
+        color: var(--pd-text-primary) !important;
+      }
+    }
+
+    .newAppBtn:hover {
+      background: var(--pd-accent-solid) !important;
+      filter: brightness(0.94);
+    }
+
+    .appCenterGroups + div,
+    .dashboardWrapper {
+      div:not(.flexRow) > .ellipsis:not(.active):hover {
+        color: var(--pd-accent-text) !important;
+        background-color: var(--pd-accent-soft) !important;
+      }
+
+      .moreTab:hover span,
+      .moreTab:hover i {
+        color: var(--pd-accent-text) !important;
+      }
+    }
+
+    .groupTabClickPopup:hover {
+      color: var(--pd-accent-text) !important;
+
+      i {
+        color: var(--pd-accent-text) !important;
       }
     }
 

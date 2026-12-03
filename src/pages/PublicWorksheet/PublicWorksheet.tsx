@@ -12,6 +12,8 @@ import PublicAppLangDropdown from 'src/components/PublicAppLangDropdown';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
 import ShareCardConfig from 'src/components/ShareCardConfig';
 import { SHARECARDTYPS } from 'src/components/ShareCardConfig/config';
+import { buildThemeVars, PLATFORM_PRIMARY } from 'src/common/theme/palette';
+import type { ThemeVars } from 'src/common/theme/palette';
 import { getPageThemeColor, readPageConfig } from 'src/pages/FormExtend/pageConfig';
 import type { PublicPageConfig } from 'src/pages/FormExtend/pageConfig';
 import BgContainer from 'src/pages/FormExtend/PublicWorksheetConfig/components/BgContainer';
@@ -26,15 +28,55 @@ import NotFillStatus from './NotFillStatus';
 import { getAfterSubmitJumpUrl } from './utils';
 import './index.less';
 
-const TopBar = styled.div(
-  ({ color, hasBorderRadius }) =>
-    `height: 10px; background: ${color}; opacity: .4; border-radius: ${hasBorderRadius ? '3px 3px 0 0' : 'none'};`,
-);
+const TopBar = styled.div(({ color }) => `height: 4px; background: ${color}; opacity: 1; border-radius: 0;`);
 
 const PreFillWrap = styled.div``;
 
+export interface PublicWorksheetLayoutInput {
+  coverPic?: string | null;
+  coverParam?: string | readonly string[] | null;
+  layout?: string | number | boolean | null;
+  bgParam?: string | readonly string[] | null;
+  loading?: boolean;
+}
+
+export interface PublicWorksheetLayoutState {
+  hideBg: boolean;
+  hasEffectiveCover: boolean;
+  layoutMode: 1 | 2;
+  showInlineCover: boolean;
+  compactNoCover: boolean;
+  showTopBar: boolean;
+}
+
+export function resolvePublicWorksheetLayoutState({
+  coverPic,
+  coverParam,
+  layout,
+  bgParam,
+  loading = false,
+}: PublicWorksheetLayoutInput): PublicWorksheetLayoutState {
+  const hideBg = bgParam === 'no';
+  const layoutMode: 1 | 2 = Number(layout) === 2 ? 2 : 1;
+  const hasEffectiveCover = Boolean(coverPic && String(coverPic).trim()) && coverParam !== 'no';
+  const showInlineCover = !loading && hasEffectiveCover && (layoutMode === 2 || hideBg);
+  const compactNoCover = !hideBg && !hasEffectiveCover;
+  // 无封面独立态保留 4px 实心主题色顶细线；有封面态（背景封面或卡片内横幅）隐藏 TopBar，避免半透条糊在封面上
+  const showTopBar = !hideBg && !loading && !hasEffectiveCover;
+  return {
+    hideBg,
+    hasEffectiveCover,
+    layoutMode,
+    showInlineCover,
+    compactNoCover,
+    showTopBar,
+  };
+}
+
 export default class PublicWorksheet extends React.Component<any, any> {
   declare shareId: string | undefined;
+  private cachedThemeSeed: string | undefined;
+  private cachedThemeVars: ThemeVars = {};
 
   static override propTypes = {
     isPreview: PropTypes.bool,
@@ -180,6 +222,15 @@ export default class PublicWorksheet extends React.Component<any, any> {
     return getPageThemeColor({ themeBgColor, themeColor });
   };
 
+  getFormThemeVars = (themeSeed?: string): ThemeVars => {
+    const resolvedSeed = themeSeed || PLATFORM_PRIMARY;
+    if (this.cachedThemeSeed !== resolvedSeed) {
+      this.cachedThemeSeed = resolvedSeed;
+      this.cachedThemeVars = buildThemeVars(resolvedSeed, 'light');
+    }
+    return this.cachedThemeVars;
+  };
+
   renderPreFillDesc() {
     const { preFillDescVisible, publicWorksheetInfo, loading, status } = this.state;
     const preFillDesc = _.get(publicWorksheetInfo, 'extendDatas.preFillDesc');
@@ -223,12 +274,19 @@ export default class PublicWorksheet extends React.Component<any, any> {
 
     const request = getRequest();
     const { bg, cover, header } = request;
-    const hideBg = bg === 'no';
 
     const config = readPageConfig(getPageConfig(_.get(publicWorksheetInfo, 'extendDatas.pageConfigs'), pageConfigKey));
     const { themeBgColor, layout, cover: coverPic, showQrcode, themeColor } = config;
-    const bgShowTop = (layout === 2 || hideBg) && !loading;
-    const theme = this.getThemeBgColor({ themeBgColor, themeColor });
+    const { hideBg, hasEffectiveCover, layoutMode, showInlineCover, compactNoCover, showTopBar } =
+      resolvePublicWorksheetLayoutState({
+        coverPic,
+        coverParam: cover,
+        layout,
+        bgParam: bg,
+        loading,
+      });
+    const theme = this.getThemeBgColor({ themeBgColor, themeColor }) || PLATFORM_PRIMARY;
+    const formThemeVars = this.getFormThemeVars(theme);
 
     if (status === 300016) {
       return <RestrictAccessStatus />;
@@ -247,9 +305,8 @@ export default class PublicWorksheet extends React.Component<any, any> {
     const renderContent = () => {
       return (
         <React.Fragment>
-          <div className={cx('formContent flexColumn', { mTop10: bgShowTop })}>
-
-            {bgShowTop && coverPic && cover !== 'no' && (
+          <div className="formContent flexColumn">
+            {showInlineCover && coverPic && (
               <FormTopImgCon>
                 <img src={coverPic} />
               </FormTopImgCon>
@@ -278,11 +335,7 @@ export default class PublicWorksheet extends React.Component<any, any> {
                     </div>
                   </Absolute>
                 )}
-                <TopBar
-                  color={theme}
-                  hasBorderRadius={!bgShowTop || !coverPic}
-                  className={cx({ hide: (bgShowTop && coverPic) || loading })}
-                />
+                {showTopBar && <TopBar color={theme} className="publicWorksheetTopBar" />}
               </React.Fragment>
             )}
 
@@ -354,11 +407,26 @@ export default class PublicWorksheet extends React.Component<any, any> {
       );
     };
 
+    const rootBgColor = loading
+      ? 'var(--color-background-disabled)'
+      : hideBg
+        ? 'var(--color-background-primary)'
+        : hasEffectiveCover
+          ? generate(theme)[0]
+          : 'var(--color-background-secondary)';
+
     return (
       <div
-        className={cx('publicWorksheet', { hideBg })}
+        className={cx('publicWorksheet', {
+          hideBg,
+          hasCover: hasEffectiveCover,
+          noCover: !hasEffectiveCover,
+          layoutCoverBg: layoutMode === 1,
+          layoutCoverInline: layoutMode === 2,
+        })}
         style={{
-          backgroundColor: loading ? 'var(--color-background-disabled)' : !hideBg ? generate(theme!)[0] : '#fff',
+          ...(formThemeVars as React.CSSProperties),
+          backgroundColor: rootBgColor,
         }}
       >
         {!loading && (
@@ -403,12 +471,13 @@ export default class PublicWorksheet extends React.Component<any, any> {
           />
         ) : (
           <ScrollView className="flex">
-            {(hideBg || bgShowTop) && !loading ? (
+            {(hideBg || layoutMode === 2) && !loading ? (
               renderContent()
             ) : (
               <BgContainer
-                coverUrl={coverPic}
+                coverUrl={hasEffectiveCover ? coverPic || '' : ''}
                 theme={loading ? 'var(--color-background-disabled)' : theme}
+                compactNoCover={compactNoCover}
                 isDisplayAvatar={!isPreview && writeScope !== 1 && !loading}
               >
                 {renderContent()}

@@ -4,6 +4,7 @@ const assert: typeof import('node:assert/strict') = require('node:assert/strict'
 const fs: typeof import('node:fs') = require('node:fs');
 const path: typeof import('node:path') = require('node:path');
 const React: typeof import('react') = require('react');
+const { Boxes, LayoutGrid, Puzzle, Sparkles, Store }: typeof import('lucide-react') = require('lucide-react');
 const { renderToStaticMarkup }: typeof import('react-dom/server') = require('react-dom/server');
 const { installRequireHook } = require('../../scripts/spec-harness.ts') as { installRequireHook: () => void };
 
@@ -135,6 +136,11 @@ const requiredIcons = [
   'attachment',
   'share',
   'auto_awesome',
+  'custom_store',
+  'merchant',
+  'cooperation',
+  'extension_black1',
+  'grid_view',
   'rename_input',
   'navigate_next',
   'h5_search',
@@ -174,6 +180,12 @@ for (const name of requiredIcons) {
   const comp = getDesktopLucideIcon(name);
   assert.ok(comp, `缺少高频图标映射: ${name}`);
 }
+assert.equal(getDesktopLucideIcon('auto_awesome'), Sparkles);
+assert.equal(getDesktopLucideIcon('custom_store'), Store);
+assert.equal(getDesktopLucideIcon('merchant'), Store);
+assert.equal(getDesktopLucideIcon('cooperation'), Boxes);
+assert.equal(getDesktopLucideIcon('extension_black1'), Puzzle);
+assert.equal(getDesktopLucideIcon('grid_view'), LayoutGrid);
 
 // 3. 未命中映射表与自定义 fontClass/prefix 返回 null
 assert.equal(getDesktopLucideIcon('nonexistent_ming_glyph_xyz'), null);

@@ -34,7 +34,7 @@ const {
   ) => Record<string, string>;
   DESKTOP_SKIN_VAR_KEYS: readonly string[];
   resolveCuratedSkinAccent: (skin: 'pure-minimal' | 'deep-space' | 'warm-paper' | 'translucent-frost', mode: ThemeMode) => string;
-  resolveDesktopSkinId: (mode: ThemeMode, skin?: DesktopAppearancePrefs['skin']) => string;
+  resolveDesktopSkinId: (mode: ThemeMode, skin?: DesktopAppearancePrefs['skin']) => import('./preferences').DesktopSkinId;
 } = require('./skins');
 
 const appSeeds = [
@@ -65,8 +65,11 @@ const legacySkinKeys = {
   '--color-background-secondary': '--pd-shell-bg',
   '--color-background-card': '--pd-elevated-bg',
   '--color-background-hover': '--pd-hover-bg',
+  '--color-background-disabled': '--pd-subtle-bg',
   '--color-border-primary': '--pd-border-subtle',
   '--color-border-secondary': '--pd-border-hairline',
+  '--color-border-hover': '--pd-border-strong',
+  '--color-border-strong': '--pd-border-strong',
   '--color-text-primary': '--pd-text-primary',
   '--color-text-secondary': '--pd-text-secondary',
   '--color-text-tertiary': '--pd-text-tertiary',
@@ -375,6 +378,8 @@ for (const [radiusIndex, radius] of (['sharp', 'default', 'rounded'] as const).e
     const prefs: DesktopAppearancePrefs = { ...DEFAULT_DESKTOP_PREFS, radius, density, motion: 'reduced' };
     for (const mode of ['light', 'dark'] as const) {
       const skin = buildDesktopSkinVars(mode, PLATFORM_PRIMARY, prefs);
+      assert.equal(skin['--radius-xl'], `${[10, 16, 20][radiusIndex]}px`);
+      assert.ok(DESKTOP_SKIN_VAR_KEYS.includes('--radius-xl'));
       for (const [key, levels] of Object.entries(radiusVars)) assert.equal(skin[key], `${levels[radiusIndex]}px`);
       for (const [legacyKey, pdKey] of globalRadiusKeys) {
         assert.equal(skin[legacyKey], skin[pdKey], `${mode} ${radius} ${legacyKey} must match ${pdKey}`);
@@ -421,5 +426,64 @@ for (const [mode, shell] of [['light', '#edf3f9'], ['dark', '#0d1117']] as const
   assert.deepEqual(defaultVars, buildDesktopSkinVars(mode, null, DEFAULT_DESKTOP_PREFS));
   assert.deepEqual(buildDesktopAntdTheme(mode), buildDesktopAntdTheme(mode, null, DEFAULT_DESKTOP_PREFS));
   assert.equal(theme.getDesignToken(buildDesktopAntdTheme(mode)).motion, true);
+}
+
+const declarations = new Map<string, string>();
+const attributes = new Map([['data-pd-desktop', '1']]);
+const target = {
+  style: {
+    setProperty: (key: string, value: string) => declarations.set(key, value),
+    getPropertyValue: (key: string) => declarations.get(key) ?? '',
+    removeProperty: (key: string) => declarations.delete(key),
+  },
+  getAttribute: (name: string) => attributes.get(name) ?? null,
+  setAttribute: (name: string, value: string) => attributes.set(name, value),
+  removeAttribute: (name: string) => attributes.delete(name),
+};
+const { applyDesktopSkin, clearDesktopSkin } = require('./skinRuntime') as {
+  applyDesktopSkin: (element: typeof target, prefs: DesktopAppearancePrefs) => void;
+  clearDesktopSkin: (element: typeof target) => void;
+};
+const { setDashboardThemeColor } = require('../common/theme/AppThemeScope') as {
+  setDashboardThemeColor: (color: string | null) => void;
+};
+const fakeLocation = { pathname: '/dashboard', search: '' };
+const globals = { document: { documentElement: target }, window: { location: fakeLocation }, location: fakeLocation };
+const originalGlobals = Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
+const pink = new TinyColor({ r: 235, g: 47, b: 150 }).toHexString();
+
+try {
+  for (const [key, value] of Object.entries(globals)) {
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+  }
+  setDashboardThemeColor(pink);
+  for (const mode of ['light', 'dark'] as const) {
+    if (mode === 'dark') attributes.set('data-theme', 'dark');
+    const organization = buildThemeVars(pink, mode);
+    for (const [key, value] of Object.entries(organization)) declarations.set(key, value);
+    for (const skin of ['pure-minimal', 'warm-paper', 'deep-space', 'translucent-frost'] as const) {
+      const prefs = { ...DEFAULT_DESKTOP_PREFS, skin };
+      const seed = resolveCuratedSkinAccent(resolveDesktopSkinId(mode, skin), mode);
+      const skinVars = buildDesktopSkinVars(mode, seed, prefs);
+      const providerVars = { ...buildThemeVars(seed, mode), ...skinVars };
+      applyDesktopSkin(target, prefs);
+      for (const [key, value] of Object.entries(providerVars)) assert.equal(declarations.get(key), value, key);
+      const activeBg = new TinyColor(skinVars['--color-background-primary'] ?? '');
+      assertContrast(skinVars['--pd-accent-text'] ?? '', activeBg, 4.5, `${skin} ${mode} active AI segment`);
+      declarations.set('--color-background-disabled', organization['--color-background-disabled'] ?? '');
+      applyDesktopSkin(target, prefs);
+      assert.equal(declarations.get('--color-background-disabled'), skinVars['--pd-subtle-bg']);
+    }
+    attributes.delete('data-pd-desktop');
+    clearDesktopSkin(target);
+    assert.deepEqual(Object.fromEntries(declarations), organization, '退出后恢复原工作台主题和中性色');
+    attributes.set('data-pd-desktop', '1');
+  }
+} finally {
+  setDashboardThemeColor(null);
+  for (const [key, original] of originalGlobals) {
+    if (original) Object.defineProperty(globalThis, key, original);
+    else Reflect.deleteProperty(globalThis, key);
+  }
 }
 console.log('PASS CSS/Antd density and radius combinations, motion preference, and default compatibility');

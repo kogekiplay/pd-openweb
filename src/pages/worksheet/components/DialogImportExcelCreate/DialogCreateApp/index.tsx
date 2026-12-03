@@ -28,9 +28,9 @@ export default class DialogCreateApp extends Component<any, any> {
   }
 
   handleModify = obj => {
-    const { appInfo = {} } = this.props;
+    const { appInfo = {}, projectId } = this.props;
     const appObj = obj.name ? { ...appInfo, appName: obj.name } : { ...appInfo, ...obj };
-    this.props.updateAppInfo({ ...appInfo, ...appObj });
+    this.props.updateAppInfo({ ...appInfo, ...appObj }, projectId);
   };
 
   // 编辑表名称
@@ -172,7 +172,7 @@ export default class DialogCreateApp extends Component<any, any> {
                       this.inputBox.innerHTML = val;
                     }
 
-                    this.props.updateAppInfo({ ...appInfo, appName: val });
+                    this.props.updateAppInfo({ ...appInfo, appName: val }, projectId);
                   }}
                   onBlur={() => {
                     this.setState({ editAppName: false });

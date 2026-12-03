@@ -327,9 +327,14 @@ html[data-pd-desktop='1'] {
           opacity var(--pd-duration-normal) var(--pd-ease-out-expo);
       }
 
-      > .mui-dialog-header > .mui-dialog-default-title {
-        color: var(--pd-text-primary);
-        letter-spacing: -0.01em;
+      > .mui-dialog-header {
+        border-radius: var(--pd-radius-lg, var(--radius-lg)) var(--pd-radius-lg, var(--radius-lg)) 0 0;
+        background-clip: padding-box;
+
+        > .mui-dialog-default-title {
+          color: var(--pd-text-primary);
+          letter-spacing: -0.01em;
+        }
       }
     }
   }

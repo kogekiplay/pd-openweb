@@ -5,9 +5,10 @@ import { Popover } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Icon, LoadDiv, SvgIcon } from 'ming-ui';
+import { Icon, LoadDiv } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import homeAppApi from 'src/api/homeApp';
+import AppIconTile from 'src/components/AppIconTile';
 import { getAppNavigateUrl, transferExternalLinkUrl } from 'src/pages/AppHomepage/AppCenter/utils';
 import type { RootState } from 'src/redux/types';
 import { navigateTo } from 'src/router/navigateTo';
@@ -22,7 +23,7 @@ const Wrap = styled.div``;
 const AppWrap = styled.div`
   width: 26px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   position: relative;
   &.active::before {
     content: '';
@@ -193,10 +194,16 @@ const Apps = (props: AppsProps) => {
                   className={cx('flexRow alignItemsCenter justifyContentCenter pointer mBottom10', {
                     active: appId === app.id,
                   })}
-                  style={{ backgroundColor: app.iconColor }}
                   onClick={() => handleOpenApp(app)}
                 >
-                  <SvgIcon url={app.iconUrl} fill="#fff" size={20} />
+                  <AppIconTile
+                    icon={app.icon}
+                    iconUrl={app.iconUrl}
+                    iconColor={app.iconColor}
+                    size={26}
+                    iconSize={16}
+                    radiusToken="sm"
+                  />
                 </AppWrap>
               </Tooltip>
             ))}
@@ -220,11 +227,15 @@ const Apps = (props: AppsProps) => {
                         className={cx('itemWrap pointer flexRow alignItemsCenter', { active: appId === app.id })}
                         onClick={() => handleOpenApp(app)}
                       >
-                        <AppWrap
-                          className="flexRow alignItemsCenter justifyContentCenter"
-                          style={{ backgroundColor: app.iconColor }}
-                        >
-                          <SvgIcon url={app.iconUrl} fill="#fff" size={18} />
+                        <AppWrap className="flexRow alignItemsCenter justifyContentCenter">
+                          <AppIconTile
+                            icon={app.icon}
+                            iconUrl={app.iconUrl}
+                            iconColor={app.iconColor}
+                            size={26}
+                            iconSize={16}
+                            radiusToken="sm"
+                          />
                         </AppWrap>
                         <div className="flex mLeft8 ellipsis" title={app.name}>
                           {app.name}

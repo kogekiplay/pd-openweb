@@ -2,10 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useSetState } from 'react-use';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Checkbox, Dialog, FunctionWrap, Icon, SvgIcon } from 'ming-ui';
+import { Checkbox, Dialog, FunctionWrap, Icon } from 'ming-ui';
 import homeAppAjax from 'src/api/homeApp';
+import AppIconTile from 'src/components/AppIconTile';
 import { getFilterApps } from '../AppCenter/utils';
-import { getAppOrItemColor } from './utils';
 
 const ContentWrapper = styled.div`
   height: 100%;
@@ -90,16 +90,11 @@ const Item = styled.div`
   }
 
   .appIcon {
-    width: 24px;
-    height: 24px;
-    line-height: 16px;
-    min-width: 24px;
-    border-radius: 50%;
     margin: 0 10px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
+    flex-shrink: 0;
+  }
+  .itemIcon {
+    flex-shrink: 0;
   }
   &.isItem {
     padding-left: 48px;
@@ -205,9 +200,16 @@ function AddCollectApp(props) {
                   }}
                 />
                 <Checkbox checked={isAppChecked} />
-                <div className="appIcon" style={{ backgroundColor: getAppOrItemColor(app).bg }}>
-                  <SvgIcon url={app.iconUrl} fill={getAppOrItemColor(app).iconColor} size={20} />
-                </div>
+                <AppIconTile
+                  className="appIcon"
+                  icon={app.icon}
+                  iconUrl={app.iconUrl}
+                  iconColor={app.iconColor}
+                  size={28}
+                  iconSize={16}
+                  radiusToken="sm"
+                  variant="app"
+                />
                 <div className="overflow_ellipsis">{appName}</div>
               </Item>
               {isExpand &&
@@ -235,8 +237,16 @@ function AddCollectApp(props) {
                       }}
                     >
                       <Checkbox className="mRight10" checked={isItemChecked} />
-                      <SvgIcon url={item.iconUrl} fill={getAppOrItemColor(app).bg} size={16} />
-                      <div className="overflow_ellipsis mLeft6">{workSheetName}</div>
+                      <AppIconTile
+                        className="itemIcon"
+                        iconUrl={item.iconUrl}
+                        iconColor={app.iconColor}
+                        size={24}
+                        iconSize={14}
+                        radiusToken="sm"
+                        variant="item"
+                      />
+                      <div className="overflow_ellipsis mLeft8">{workSheetName}</div>
                     </Item>
                   );
                 })}

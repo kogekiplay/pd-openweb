@@ -131,7 +131,7 @@ const FROST = {
   },
 };
 
-const RADIUS = { sharp: [2, 3, 4, 6], default: [4, 6, 8, 12], rounded: [6, 10, 14, 18] } as const;
+const RADIUS = { sharp: [2, 3, 4, 6, 10], default: [4, 6, 8, 12, 16], rounded: [6, 10, 14, 18, 20] } as const;
 const DENSITY = {
   compact: [22, 28, 36, 12, 28, 8, 32],
   default: [24, 32, 40, 16, 34, 12, 40],
@@ -139,7 +139,7 @@ const DENSITY = {
 } as const;
 
 function appearanceVars({ radius, density }: DesktopAppearancePrefs) {
-  const [xs, sm, md, lg] = RADIUS[radius];
+  const [xs, sm, md, lg, xl] = RADIUS[radius];
   const [controlSm, control, controlLg, padding, navigation, gap, row] = DENSITY[density];
   return {
     '--pd-radius-xs': `${xs}px`,
@@ -150,6 +150,7 @@ function appearanceVars({ radius, density }: DesktopAppearancePrefs) {
     '--radius-sm': `${sm}px`,
     '--radius-md': `${md}px`,
     '--radius-lg': `${lg}px`,
+    '--radius-xl': `${xl}px`,
     '--pd-control-height-sm': `${controlSm}px`,
     '--pd-control-height': `${control}px`,
     '--pd-control-height-lg': `${controlLg}px`,
@@ -198,8 +199,11 @@ const LEGACY_SURFACE_KEYS = {
   '--color-background-secondary': '--pd-shell-bg',
   '--color-background-card': '--pd-elevated-bg',
   '--color-background-hover': '--pd-hover-bg',
+  '--color-background-disabled': '--pd-subtle-bg',
   '--color-border-primary': '--pd-border-subtle',
   '--color-border-secondary': '--pd-border-hairline',
+  '--color-border-hover': '--pd-border-strong',
+  '--color-border-strong': '--pd-border-strong',
   '--color-text-primary': '--pd-text-primary',
   '--color-text-secondary': '--pd-text-secondary',
   '--color-text-tertiary': '--pd-text-tertiary',

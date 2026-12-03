@@ -4,11 +4,11 @@ import { bindActionCreators } from 'redux';
 import _ from 'lodash';
 import { navigateTo } from 'router/navigateTo';
 import styled from 'styled-components';
-import { SvgIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import appManagementApi from 'src/api/appManagement';
 import homeApp from 'src/api/homeApp';
+import AppIconTile from 'src/components/AppIconTile';
 import { routerConfigs } from 'src/pages/AppSettings/routerConfig.js';
 import { syncAppDetail } from 'src/pages/PageHeader/redux/action';
 import { getTranslateInfo } from 'src/utils/app';
@@ -43,7 +43,9 @@ const titleInfo = {
 
 function AppPkgSimpleHeader(props) {
   const { appId, navTab } = _.get(props, 'match.params') || '';
-  const [appDetail, setAppDetail] = useState({});
+  const [appDetail, setAppDetail] = useState<
+    Pick<Awaited<ReturnType<typeof homeApp.getApp>>, 'name' | 'icon' | 'iconUrl' | 'iconColor'>
+  >({});
   const routerInfo = _.find(['logs', 'analytics', 'settings'], it => props.path.indexOf(it) > -1);
   const text = titleInfo[routerInfo] || '';
   const currentSettingMenu = (_.find(routerConfigs, v => v.type === navTab) || { text: _l('选项集') }).text;
@@ -107,9 +109,16 @@ function AppPkgSimpleHeader(props) {
       />
 
       <Tooltip placement="bottomLeft" title={_l('应用：%0', name)}>
-        <div className="applicationIcon" style={{ backgroundColor: appDetail.iconColor }}>
-          <SvgIcon url={appDetail.iconUrl} fill="#fff" size={18} />
-        </div>
+        <span className="applicationIcon">
+          <AppIconTile
+            icon={appDetail.icon}
+            iconUrl={appDetail.iconUrl}
+            iconColor={appDetail.iconColor}
+            size={28}
+            iconSize={16}
+            radiusToken="sm"
+          />
+        </span>
       </Tooltip>
 
       <div className="flex nativeTitle Font17 bold mLeft10">{text}</div>

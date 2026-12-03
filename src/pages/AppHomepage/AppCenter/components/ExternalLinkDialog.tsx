@@ -1,14 +1,13 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useSetState } from 'react-use';
-import { generate } from '@ant-design/colors';
 import Trigger from '@rc-component/trigger';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Checkbox, Icon, Input, TagTextarea } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import Dialog from 'ming-ui/components/Dialog';
-import { SYS_COLOR } from 'src/pages/Admin/settings/config';
 import { SYSTEM_LIST, USER_LIST } from 'src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/config';
+import { recommendAppVisual } from 'src/utils/domain/app/appIconRecommender';
 import { getThemeColors } from 'src/utils/project';
 import { LINK_PARA_FIELDS, PUBLISH_CONFIG_OPTIONS } from '../constant';
 
@@ -173,16 +172,15 @@ export default function ExternalLinkDialog(props) {
     if (isEdit) {
       onAppChange({ projectId, appId: record.id, ...appInfo }, true);
     } else {
-      const COLORS = getThemeColors(projectId);
-      const iconColor = COLORS[_.random(0, COLORS.length - 1)] || SYS_COLOR[0]?.color;
-      if (!iconColor) return;
-      const lightColor = generate(iconColor)[0];
+      const visual = recommendAppVisual(appInfo.name || _l('未命名应用'), {
+        allowedColors: getThemeColors(projectId),
+      });
       createAppFromEmpty({
         projectId,
-        icon: '0_lego',
-        iconColor,
-        navColor: iconColor,
-        lightColor,
+        icon: visual.icon,
+        iconColor: visual.iconColor,
+        navColor: visual.navColor,
+        lightColor: visual.lightColor,
         createType: 1, //外部链接类型
         ...appInfo,
       });

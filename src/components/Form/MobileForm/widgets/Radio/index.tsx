@@ -39,13 +39,17 @@ const RadioWidget = props => {
     props.onChange(JSON.stringify(key ? [key] : []));
   };
 
+  const isHorizontal = direction === '0' || direction === '2';
+  const isPlainOption = enumDefault2 !== 1 && !disabled && !vertical && isHorizontal;
+
   return (
     <div
       className={cx('customFormControlBox customFormControlNoBorder RadioGroupCon', {
         readonlyShowAll: disabled && readonlyshowall === '1',
         flexColumn: vertical,
-        horizonArrangement: direction === '0' || direction === '2',
+        horizonArrangement: isHorizontal,
         verticalArrangement: direction === '1',
+        isPlainOption,
       })}
     >
       {displayOptions.map((item, index: number) => {

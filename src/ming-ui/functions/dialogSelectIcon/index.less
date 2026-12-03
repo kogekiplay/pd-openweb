@@ -17,6 +17,54 @@
   .ant-tabs-body-holder {
     margin-top: 6px;
   }
+  .sectionCollapseBtn {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-1) 0;
+    border: none;
+    background: transparent;
+    color: var(--color-text-primary);
+    font-size: var(--font-sm);
+    cursor: pointer;
+    text-align: left;
+    &:hover {
+      color: var(--color-primary-text);
+    }
+  }
+  .recommendedIconsSection {
+    margin-bottom: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--color-background-secondary);
+    border: 1px solid var(--color-border-secondary);
+  }
+  .recommendedIconsTitle {
+    font-size: var(--font-xs);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-2);
+  }
+  .recommendedIconsRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .recommendedIconBtn {
+    padding: 2px;
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.15s ease;
+    &:hover {
+      border-color: var(--color-border-strong);
+    }
+    &.active {
+      border-color: var(--color-primary);
+    }
+  }
   .colorsWrap {
     display: flex;
     padding: var(--space-3) 0;

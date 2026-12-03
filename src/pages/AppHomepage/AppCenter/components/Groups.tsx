@@ -4,7 +4,7 @@ import _ from 'lodash';
 import { arrayOf, bool, shape, string } from 'prop-types';
 import { navigateTo } from 'router/navigateTo';
 import styled from 'styled-components';
-import { Dialog, ScrollView, SortableList } from 'ming-ui';
+import { Dialog, Icon, ScrollView, SortableList } from 'ming-ui';
 import type { SortableRenderItemOptions } from 'ming-ui/components/SortableList';
 import homeAppAjax from 'src/api/homeApp';
 import { FlexCenter, VerticalMiddle } from 'worksheet/components/Basics';
@@ -143,9 +143,7 @@ export default function Groups(props) {
         safeLocalStorageSetItem('homeGroupsIsFolded', !isFolded ? '1' : '');
       }}
     >
-      <i
-        className={`expandIcon Right Hand Font20 textSecondary icon ${!isFolded ? 'icon-menu_left' : 'icon-menu'}`}
-      ></i>
+      <Icon icon={!isFolded ? 'menu_left' : 'menu'} className="expandIcon Right Hand Font20 textSecondary" />
     </BaseBtnCon>
   );
 
@@ -219,7 +217,7 @@ export default function Groups(props) {
   };
 
   return (
-    <Con className={cx({ isFolded })}>
+    <Con className={cx('appCenterGroups', { isFolded })}>
       {trashVisible && (
         <AppTrash
           isHomePage
@@ -261,7 +259,7 @@ export default function Groups(props) {
             <VerticalMiddle className="header mTop20">
               <span className="Font15">{_l('分组')}</span>
               <BaseBtnCon className="mRight5" onClick={() => setAddGroupVisible(true)}>
-                <i className="Font24 textTertiary Hand icon icon-add"></i>
+                <Icon icon="add" className="Font24 textTertiary Hand" />
               </BaseBtnCon>
             </VerticalMiddle>
           </PaddingCon>

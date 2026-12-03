@@ -23,8 +23,8 @@
     &.active {
       .myAppItemWrap {
         background-color: @appItemHoverColor;
-        border-radius: 12px;
-        transform: translateY(-10px);
+        border-radius: var(--radius-lg);
+        transform: translateY(-2px);
       }
       .appItemIcon {
         opacity: 1;
@@ -34,8 +34,10 @@
   .myAppItemWrap {
     position: relative;
     margin: 0 var(--space-2);
-    height: 160px;
-    transition: 0.25s ease-out;
+    height: 136px;
+    transition:
+      transform 0.2s ease-out,
+      background-color 0.2s ease-out;
     cursor: pointer;
     &:hover > .appItemIcon {
       opacity: 1;
@@ -96,9 +98,9 @@
       }
     }
     .myAppItemDetail {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-xl);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -107,7 +109,7 @@
       cursor: pointer;
 
       .icon {
-        font-size: 48px;
+        font-size: 34px;
         color: var(--color-white);
       }
     }

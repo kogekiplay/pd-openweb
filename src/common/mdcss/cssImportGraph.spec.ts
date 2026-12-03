@@ -111,6 +111,16 @@ assert.strictEqual(
 const singleExtractConfig = webpackConfigFactory('singleExtractModules');
 const seCommonTest = singleExtractConfig.optimization.splitChunks.cacheGroups.common.test;
 const seNodeModulesTest = singleExtractConfig.optimization.splitChunks.cacheGroups.node_modules.test;
+const recommender = path.join(ROOT, 'src/utils/domain/app/appIconRecommender.ts');
+const iconPalette = path.join(ROOT, 'src/utils/domain/app/appIconPalette.ts');
+for (const config of [mainConfig, singleExtractConfig]) {
+  const { common, asyncAppIconRecommender } = config.optimization.splitChunks.cacheGroups;
+  assert.equal(common.test({ resource: recommender }), false);
+  assert.equal(common.test({ resource: iconPalette }), true);
+  assert.equal(asyncAppIconRecommender.chunks, 'async');
+  assert.equal(asyncAppIconRecommender.test.test(recommender), true);
+  assert.equal(asyncAppIconRecommender.test.test(iconPalette), false);
+}
 for (const coreCss of [
   path.join(ROOT, 'node_modules/antd/dist/reset.css'),
   path.join(ROOT, 'src/common/mdcss/themes/global.less'),

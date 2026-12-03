@@ -8,11 +8,12 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { func, oneOf } from 'prop-types';
 import styled from 'styled-components';
-import { Icon, Menu, MenuItem, Qr, Skeleton, SvgIcon, UpgradeIcon } from 'ming-ui';
+import { Icon, Menu, MenuItem, Qr, Skeleton, UpgradeIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import { dialogSelectIcon } from 'ming-ui/functions';
 import appManagementApi from 'src/api/appManagement';
+import AppIconTile from 'src/components/AppIconTile';
 import DragMask from 'worksheet/common/DragMask';
 import { refreshSheetList } from 'worksheet/redux/actions/sheetList';
 import ProductLicenseInfo from 'src/components/productLicenseInfo';
@@ -809,6 +810,7 @@ let AppInfo = class AppInfo extends Component<any, any> {
     const { appStatus } = this.props;
     const { appConfigVisible, data } = this.state;
     const {
+      icon,
       iconUrl,
       iconColor,
       description,
@@ -941,21 +943,15 @@ let AppInfo = class AppInfo extends Component<any, any> {
                 })}
                 onClick={this.handleAppNameClick}
               >
-                <div
+                <AppIconTile
                   className="appIconWrap"
-                  style={{
-                    backgroundColor: iconColor || 'var(--color-primary)',
-                    width: 28,
-                    height: 28,
-                    borderRadius: 'var(--radius-sm)',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <SvgIcon url={iconUrl} fill="#FFF" size={18} />
-                </div>
+                  icon={icon}
+                  iconUrl={iconUrl}
+                  iconColor={iconColor}
+                  size={28}
+                  iconSize={16}
+                  radiusToken="sm"
+                />
                 <span
                   className={cx('appName', {
                     overflow_ellipsis: !isLeftAppStyle,

@@ -182,13 +182,13 @@ class DialogImportExcelCreate extends Component<any, any> {
       });
   };
   fileUploaded = file => {
-    const { appInfo } = this.props;
+    const { appInfo, projectId } = this.props;
     const { name, key, type, serverName } = file;
     let temp = name.split('.');
     temp.splice(temp.length - 1);
     let appName = temp.join('.');
 
-    this.props.updateAppInfo({ ...appInfo, appName });
+    this.props.updateAppInfo({ ...appInfo, appName }, projectId);
     this.setState({ filePath: serverName + key });
     this.getToken({ filePath: serverName + key, fileType: type, fileName: appName });
   };

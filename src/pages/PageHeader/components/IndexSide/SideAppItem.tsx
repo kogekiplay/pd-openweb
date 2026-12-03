@@ -1,8 +1,9 @@
 import { memo } from 'react';
 import cx from 'classnames';
 import styled from 'styled-components';
-import { Icon, MdLink, SvgIcon } from 'ming-ui';
+import { Icon, MdLink } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
+import AppIconTile from 'src/components/AppIconTile';
 import { getAppNavigateUrl, transferExternalLinkUrl } from 'src/pages/AppHomepage/AppCenter/utils';
 import { getAppStatusText } from 'src/pages/PageHeader/util';
 import { addBehaviorLog } from 'src/utils/project';
@@ -28,6 +29,7 @@ const AppStatus = styled.div`
 function SideAppItem({
   type,
   id,
+  icon,
   iconUrl,
   handleMarkApp,
   closeIndexSide,
@@ -65,9 +67,15 @@ function SideAppItem({
       }}
     >
       <li>
-        <div className="iconWrap" style={{ backgroundColor: iconColor || 'var(--color-primary)' }}>
-          <SvgIcon url={iconUrl} fill="#fff" size={18} />
-        </div>
+        <AppIconTile
+          className="iconWrap"
+          icon={icon}
+          iconUrl={iconUrl}
+          iconColor={iconColor}
+          size={32}
+          iconSize={18}
+          radiusToken="md"
+        />
         <div className="appInfo">
           <div className="flexRow">
             <span className="Font14 overflow_ellipsis">{name}</span>
