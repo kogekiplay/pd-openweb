@@ -700,6 +700,7 @@ for (const c of parityCases) {
     buildDesktopSkinVars: (mode: 'light' | 'dark', seed?: string | null, prefs?: Record<string, unknown>) => Record<string, string>;
     DESKTOP_SKIN_VAR_KEYS: readonly string[];
   };
+  const { buildThemeVars } = require('../common/theme/palette.ts') as typeof import('../common/theme/palette');
   const {
     DESKTOP_SKIN_ATTR,
     applyDesktopSkin,
@@ -784,7 +785,7 @@ for (const c of parityCases) {
     g['document'] = { documentElement: fakeDocEl };
     g['MutationObserver'] = FakeMutationObserver;
 
-    // 6a. 浅色激活写入默认 warm-paper 与全部皮肤变量，且观察全部 4 个受管 data-pd-* 属性
+    // 6a. 浅色激活写入默认 translucent-frost 与全部皮肤变量，且观察全部 4 个受管 data-pd-* 属性
     attrs.set(DESKTOP_MODERN_ATTR, '1');
     const dispose = installDesktopSkinSync();
     assert.strictEqual(observedTarget, fakeDocEl);
@@ -797,20 +798,20 @@ for (const c of parityCases) {
       'data-pd-motion',
       'style',
     ]);
-    assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'warm-paper');
+    assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'translucent-frost');
     for (const key of DESKTOP_SKIN_VAR_KEYS) {
       assert.ok(styleProps.get(key), `浅色激活后必须写入变量 ${key}`);
     }
-    const expectedWarmPrimary = styleProps.get('--color-primary');
-    assert.strictEqual(expectedWarmPrimary, '#2f638f', 'warm-paper 激活后共享 --color-primary 必须同步为陶青蓝 #2f638f');
-    const lightShell = styleProps.get('--pd-shell-bg');
+    const expectedLightPrimary = styleProps.get('--color-primary');
+    assert.strictEqual(expectedLightPrimary, '#0e7490');
+    assert.strictEqual(styleProps.get('--pd-shell-bg'), '#edf3f9');
 
-    // 6b. 切暗色：自动更新为 deep-space，共享主色同步为柔光冰靛 #5b9bff
+    // 6b. 切暗色后保留 translucent-frost 并应用暗色令牌
     attrs.set('data-theme', 'dark');
     notifyObservers('data-theme');
-    assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'deep-space');
-    assert.notStrictEqual(styleProps.get('--pd-shell-bg'), lightShell);
-    assert.ok(styleProps.get('--color-primary'), '暗色激活后必须写入共享 --color-primary');
+    assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'translucent-frost');
+    assert.strictEqual(styleProps.get('--pd-shell-bg'), '#0d1117');
+    assert.strictEqual(styleProps.get('--color-primary'), buildThemeVars('#38bdf8', 'dark')['--color-primary']);
 
     // 6c. 退出桌面作用域：清理 data-pd-skin 与全部 --pd-* 变量，并恢复经典平台底座变量
     attrs.delete(DESKTOP_MODERN_ATTR);
@@ -827,7 +828,7 @@ for (const c of parityCases) {
     attrs.set(DESKTOP_MODERN_ATTR, '1');
     attrs.delete('data-theme');
     notifyObservers(DESKTOP_MODERN_ATTR);
-    assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'warm-paper');
+    assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'translucent-frost');
     const expectedBorderPrimary = styleProps.get('--color-border-primary');
     const expectedAccentSoft = styleProps.get('--pd-accent-soft');
     const expectedTextSecondary = styleProps.get('--color-text-secondary');
@@ -840,7 +841,7 @@ for (const c of parityCases) {
     notifyObservers('style');
     assert.strictEqual(
       styleProps.get('--color-primary'),
-      expectedWarmPrimary,
+      expectedLightPrimary,
       '被外部篡改的 --color-primary 必须立即恢复为主题精选色',
     );
     assert.strictEqual(
@@ -863,7 +864,7 @@ for (const c of parityCases) {
     styleProps.set('--color-border-primary', 'tampered-direct');
     applyDesktopSkin(fakeDocEl);
     assert.strictEqual(styleProps.get('--color-border-primary'), expectedBorderPrimary);
-    assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'warm-paper');
+    assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'translucent-frost');
     clearDesktopSkin(fakeDocEl);
     assert.strictEqual(attrs.has(DESKTOP_SKIN_ATTR), false);
     assert.strictEqual(styleProps.has('--pd-shell-bg'), false);
@@ -879,16 +880,16 @@ for (const c of parityCases) {
   }
 }
 
-// 7. desktop-modern.html 首屏 Zero-FOUC 亮暗背景校验
+// 7. index.html 首屏 Zero-FOUC 默认亮暗背景校验
 {
   const headStyles = $('head style')
     .toArray()
     .map((node: unknown) => $(node).html() || '')
     .join('\n');
-  assert.match(headStyles, /html\[data-pd-desktop=['"]1['"]\]\s*\{[^}]*background-color:\s*#f5f2ec/i);
+  assert.match(headStyles, /html\[data-pd-desktop=['"]1['"]\]\s*\{[^}]*background-color:\s*#edf3f9/i);
   assert.match(
     headStyles,
-    /html\[data-pd-desktop=['"]1['"]\]\[data-theme=['"]dark['"]\]\s*\{[^}]*background-color:\s*#0b0d11/i,
+    /html\[data-pd-desktop=['"]1['"]\]\[data-theme=['"]dark['"]\]\s*\{[^}]*background-color:\s*#0d1117/i,
   );
 }
 
@@ -1355,7 +1356,7 @@ for (const c of parityCases) {
       assert.deepStrictEqual(
         resolvedApp,
         active
-          ? buildDesktopAntdTheme('light', resolveCuratedSkinAccent('warm-paper', 'light'), {
+          ? buildDesktopAntdTheme('light', resolveCuratedSkinAccent('translucent-frost', 'light'), {
               ...prefsMod.DEFAULT_DESKTOP_PREFS,
               motion: 'reduced',
               radius: 'rounded',
@@ -1370,11 +1371,11 @@ for (const c of parityCases) {
     attrs.delete('data-theme');
     prefsMod.writeDesktopPrefs({ ...prefsMod.DEFAULT_DESKTOP_PREFS, density: 'comfortable' });
     currentGlobalSeed = '#ff9800';
-    const warmCuratedSeed = resolveCuratedSkinAccent('warm-paper', 'light');
+    const frostCuratedSeed = resolveCuratedSkinAccent('translucent-frost', 'light');
     assert.strictEqual(standaloneHost.hasStandaloneRootWrapper(), true);
     assert.deepStrictEqual(
       standaloneHost.resolveStandaloneAntdTheme('#ff9800'),
-      buildDesktopAntdTheme('light', warmCuratedSeed, { ...prefsMod.DEFAULT_DESKTOP_PREFS, density: 'comfortable' }),
+      buildDesktopAntdTheme('light', frostCuratedSeed, { ...prefsMod.DEFAULT_DESKTOP_PREFS, density: 'comfortable' }),
     );
 
     const standaloneProbe = () => {
@@ -1398,13 +1399,13 @@ for (const c of parityCases) {
     currentGlobalSeed = '#00bcd4';
     const comfortablePrefs = { ...prefsMod.DEFAULT_DESKTOP_PREFS, density: 'comfortable' };
     const curatedExpectedBtn = (
-      buildDesktopAntdTheme('light', warmCuratedSeed, comfortablePrefs)['components'] as Record<
+      buildDesktopAntdTheme('light', frostCuratedSeed, comfortablePrefs)['components'] as Record<
         string,
         Record<string, string>
       >
     )['Button']['colorPrimary'];
-    const curatedExpectedThemeVars = buildThemeVars(warmCuratedSeed, 'light');
-    const curatedExpectedSkinVars = buildDesktopSkinVars('light', warmCuratedSeed, comfortablePrefs);
+    const curatedExpectedThemeVars = buildThemeVars(frostCuratedSeed, 'light');
+    const curatedExpectedSkinVars = buildDesktopSkinVars('light', frostCuratedSeed, comfortablePrefs);
     const standaloneActiveHtml = renderToStaticMarkup(wrappedForAppA as React.ReactElement);
     assert.ok(standaloneActiveHtml.includes('data-pd-snapshot-root="1"'), '独立 Root 必须渲染 data-pd-snapshot-root="1"');
     assert.ok(
@@ -1779,8 +1780,8 @@ for (const c of parityCases) {
     return attrs;
   };
 
-  // 11a. 4 套皮肤 + 4 维属性（含 subPath 规范化与显式 pure-minimal）
-  const warmAttrs = runFullHeadSandbox({
+  // 11a. v1 温润纸感在首屏迁为微透质感，保留其他偏好（含 subPath 及账号 ID 规范化）
+  const migratedAttrs = runFullHeadSandbox({
     pathname: '/HAP/dashboard',
     customSubPath: '/HAP/',
     accountId: 'user/a',
@@ -1794,38 +1795,36 @@ for (const c of parityCases) {
       }),
     },
   });
-  assert.strictEqual(warmAttrs.get('data-pd-desktop'), '1');
-  assert.strictEqual(warmAttrs.get('data-pd-skin'), 'warm-paper');
-  assert.strictEqual(warmAttrs.get('data-pd-density'), 'compact');
-  assert.strictEqual(warmAttrs.get('data-pd-radius'), 'rounded');
-  assert.strictEqual(warmAttrs.get('data-pd-motion'), 'reduced');
+  assert.strictEqual(migratedAttrs.get('data-pd-desktop'), '1');
+  assert.strictEqual(migratedAttrs.get('data-pd-skin'), 'translucent-frost');
+  assert.strictEqual(migratedAttrs.get('data-pd-density'), 'compact');
+  assert.strictEqual(migratedAttrs.get('data-pd-radius'), 'rounded');
+  assert.strictEqual(migratedAttrs.get('data-pd-motion'), 'reduced');
 
-  const minimalAttrs = runFullHeadSandbox({
-    accountId: 'user-minimal',
-    localStore: {
-      'pd_desktop_prefs_v1:/:user-minimal': JSON.stringify({ version: 1, skin: 'pure-minimal' }),
-    },
-  });
-  assert.strictEqual(minimalAttrs.get('data-pd-skin'), 'pure-minimal');
+  // 11b. 首屏对不同版本偏好的解析结果与运行时一致
+  const { normalizeDesktopPrefs, resolveEffectiveDesktopSkin } =
+    require('./preferences.ts') as typeof import('./preferences');
+  for (const mode of ['light', 'dark'] as const) {
+    const defaultAttrs = runFullHeadSandbox({ themeMode: mode });
+    assert.strictEqual(defaultAttrs.get('data-theme'), mode === 'dark' ? 'dark' : undefined);
+    assert.strictEqual(defaultAttrs.get('data-pd-skin'), 'translucent-frost');
 
-  // 11b. 暗色下自动落 deep-space；微透玻璃在暗色与亮色均保持 translucent-frost
-  const darkAttrs = runFullHeadSandbox({ themeMode: 'dark' });
-  assert.strictEqual(darkAttrs.get('data-theme'), 'dark');
-  assert.strictEqual(darkAttrs.get('data-pd-skin'), 'deep-space');
-
-  const frostLight = runFullHeadSandbox({
-    themeMode: 'light',
-    sessionStore: { 'pd_desktop_prefs_session_v1:/': JSON.stringify({ version: 1, skin: 'translucent-frost' }) },
-  });
-  assert.strictEqual(frostLight.get('data-pd-skin'), 'translucent-frost');
-  assert.strictEqual(frostLight.get('data-theme'), undefined);
-
-  const frostDark = runFullHeadSandbox({
-    themeMode: 'dark',
-    sessionStore: { 'pd_desktop_prefs_session_v1:/': JSON.stringify({ version: 1, skin: 'translucent-frost' }) },
-  });
-  assert.strictEqual(frostDark.get('data-theme'), 'dark');
-  assert.strictEqual(frostDark.get('data-pd-skin'), 'translucent-frost');
+    for (const version of [undefined, 1, 2, 3]) {
+      for (const skin of ['auto', 'warm-paper', 'pure-minimal', 'deep-space', 'translucent-frost', 'invalid']) {
+        const raw = JSON.stringify({ version, skin, density: 'compact', radius: 'rounded', motion: 'reduced' });
+        const prefs = normalizeDesktopPrefs(raw);
+        const expectedSkin = resolveEffectiveDesktopSkin(mode, prefs.skin);
+        const attrs = runFullHeadSandbox({
+          themeMode: mode,
+          sessionStore: { 'pd_desktop_prefs_session_v1:/': raw },
+        });
+        assert.strictEqual(attrs.get('data-pd-skin'), expectedSkin, `${mode} v${version} ${skin}`);
+        assert.strictEqual(attrs.get('data-pd-density'), prefs.density);
+        assert.strictEqual(attrs.get('data-pd-radius'), prefs.radius);
+        assert.strictEqual(attrs.get('data-pd-motion'), prefs.motion);
+      }
+    }
+  }
 
   // 11c. 账号隔离：用户 B 绝不能读到用户 A 的 localStorage 或 sessionStorage hint；
   // 且未知身份（无 accountId）也绝不能读到上一登录用户的 sessionHint
@@ -1843,7 +1842,7 @@ for (const c of parityCases) {
       }),
     },
   });
-  assert.strictEqual(userBAttrs.get('data-pd-skin'), 'warm-paper');
+  assert.strictEqual(userBAttrs.get('data-pd-skin'), 'translucent-frost');
   assert.strictEqual(userBAttrs.get('data-pd-density'), 'default');
 
   const unknownIdentityAttrs = runFullHeadSandbox({
@@ -1858,12 +1857,12 @@ for (const c of parityCases) {
       }),
     },
   });
-  assert.strictEqual(unknownIdentityAttrs.get('data-pd-skin'), 'warm-paper', '未知身份不得泄露上一用户皮肤');
+  assert.strictEqual(unknownIdentityAttrs.get('data-pd-skin'), 'translucent-frost', '未知身份不得泄露上一用户皮肤');
   assert.strictEqual(unknownIdentityAttrs.get('data-pd-density'), 'default', '未知身份不得泄露上一用户密度');
   assert.strictEqual(unknownIdentityAttrs.get('data-pd-radius'), 'default', '未知身份不得泄露上一用户圆角');
   assert.strictEqual(unknownIdentityAttrs.get('data-pd-motion'), 'full', '未知身份不得泄露上一用户动效');
 
-  // 11f. desktop-modern.html <head><style> 5 个渲染态壳底色与 skins.ts --pd-shell-bg 逐字节对齐
+  // 11f. index.html <head><style> 5 个渲染态壳底色与 skins.ts --pd-shell-bg 逐字节对齐
   {
     const { buildDesktopSkinVars } = require('./skins.ts') as {
       buildDesktopSkinVars: (
@@ -1882,7 +1881,7 @@ for (const c of parityCases) {
     const extractShellBg = (selectorRe: RegExp, label: string): string => {
       const m = selectorRe.exec(headStyleText);
       assert.ok(m && m[1], `index.html <head><style> 缺少 ${label} 背景声明`);
-      return m[1].trim().toLowerCase();
+      return m[1];
     };
     const expectedStates: Array<{
       label: string;
@@ -1926,7 +1925,7 @@ for (const c of parityCases) {
       const expectedBg = buildDesktopSkinVars(st.mode, null, {
         ...DEFAULT_DESKTOP_PREFS,
         skin: st.skin,
-      })['--pd-shell-bg'].toLowerCase();
+      })['--pd-shell-bg'];
       assert.strictEqual(actualBg, expectedBg, `${st.label} 首屏壳底色必须与 skins.ts --pd-shell-bg 逐字节一致`);
     }
   }
@@ -1935,7 +1934,7 @@ for (const c of parityCases) {
   const corruptAttrs = runFullHeadSandbox({
     sessionStore: { 'pd_desktop_prefs_session_v1:/': '{not-valid-json' },
   });
-  assert.strictEqual(corruptAttrs.get('data-pd-skin'), 'warm-paper');
+  assert.strictEqual(corruptAttrs.get('data-pd-skin'), 'translucent-frost');
   assert.strictEqual(corruptAttrs.get('data-pd-density'), 'default');
   assert.strictEqual(corruptAttrs.get('data-pd-radius'), 'default');
   assert.strictEqual(corruptAttrs.get('data-pd-motion'), 'full');
@@ -1943,7 +1942,7 @@ for (const c of parityCases) {
   const wrongVerAttrs = runFullHeadSandbox({
     sessionStore: { 'pd_desktop_prefs_session_v1:/': JSON.stringify({ version: 99, skin: 'pure-minimal' }) },
   });
-  assert.strictEqual(wrongVerAttrs.get('data-pd-skin'), 'warm-paper');
+  assert.strictEqual(wrongVerAttrs.get('data-pd-skin'), 'translucent-frost');
 
   // 11e. 受保护路径清空全部 data-pd-*
   const printAttrs = runFullHeadSandbox({ pathname: '/printForm/1' });
@@ -2019,7 +2018,7 @@ async function runPhase2SkinRuntimeChecks() {
     // 12a. 4 皮肤 + 4 维属性写入与快路径属性篡改恢复
     attrs.set(DESKTOP_MODERN_ATTR, '1');
     const customPrefs = {
-      version: 1,
+      version: 2,
       skin: 'warm-paper',
       density: 'compact',
       radius: 'sharp',
@@ -2213,7 +2212,7 @@ async function runPhase2SkinRuntimeChecks() {
         attrs.set(DESKTOP_MODERN_ATTR, '1');
         attrs.delete('data-theme');
         disposeLate = installDesktopSkinSync();
-        assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'warm-paper');
+        assert.strictEqual(attrs.get(DESKTOP_SKIN_ATTR), 'translucent-frost');
         unsubPrefs = subscribeDesktopPrefs(p => notified.push(p));
 
         // 直接赋值 window.md.global.Account = { accountId: 'B' } 即时刷新 DOM 与广播订阅者
@@ -2375,9 +2374,15 @@ async function runPhase2SkinRuntimeChecks() {
   assert.ok(drawerHtml.includes('明暗模式'), 'AppearancePanelDrawer 必须包含「明暗模式」分区');
   assert.ok(drawerHtml.includes('浅色') && drawerHtml.includes('深色') && drawerHtml.includes('跟随系统'));
   assert.ok(drawerHtml.includes('界面主题'), 'AppearancePanelDrawer 必须包含「界面主题」分区');
-  assert.ok(drawerHtml.includes('温润纸感'), 'AppearancePanelDrawer 必须包含温润纸感');
-  assert.ok(drawerHtml.includes('舒缓柔和 · 默认'), '温润纸感必须标记为默认');
-  assert.ok(drawerHtml.indexOf('温润纸感') < drawerHtml.indexOf('纯净极简白'), '温润纸感必须排在第一项');
+  const drawer = cheerio.load(drawerHtml);
+  const skinCards = drawer('.pd-skin-card');
+  assert.strictEqual(skinCards.first().find('.pd-skin-title').text(), '微透质感');
+  assert.strictEqual(skinCards.first().find('.pd-skin-subtitle').text(), '轻透玻璃层次 · 默认');
+  assert.strictEqual(skinCards.first().attr('aria-checked'), 'true');
+  const warmCard = skinCards.filter(
+    (_: number, card: unknown) => drawer(card).find('.pd-skin-title').text() === '温润纸感',
+  );
+  assert.strictEqual(warmCard.find('.pd-skin-subtitle').text(), '舒缓柔和');
   assert.strictEqual(drawerHtml.includes('主题色'), false, 'AppearancePanelDrawer 不得包含自由选色器');
   assert.ok(drawerHtml.includes('圆角与动效'), 'AppearancePanelDrawer 必须包含「圆角与动效」分区');
   assert.doesNotMatch(drawerHtml, /pd-classic|界面版本|切换经典界面/);

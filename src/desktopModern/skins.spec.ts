@@ -413,12 +413,12 @@ assert.equal(resolveCuratedSkinAccent('pure-minimal', 'light'), '#2563eb');
 assert.equal(resolveCuratedSkinAccent('deep-space', 'dark'), '#5b9bff');
 assert.equal(resolveCuratedSkinAccent('translucent-frost', 'light'), '#0e7490');
 assert.equal(resolveCuratedSkinAccent('translucent-frost', 'dark'), '#38bdf8');
-assert.equal(resolveDesktopSkinId('light'), 'warm-paper');
-assert.equal(resolveDesktopSkinId('light', DEFAULT_DESKTOP_PREFS.skin), 'warm-paper');
-assert.equal(resolveDesktopSkinId('dark'), 'deep-space');
-assert.equal(resolveDesktopSkinId('dark', DEFAULT_DESKTOP_PREFS.skin), 'deep-space');
-for (const mode of ['light', 'dark'] as const) {
-  assert.deepEqual(buildDesktopSkinVars(mode), buildDesktopSkinVars(mode, null, DEFAULT_DESKTOP_PREFS));
+for (const [mode, shell] of [['light', '#edf3f9'], ['dark', '#0d1117']] as const) {
+  assert.equal(resolveDesktopSkinId(mode), 'translucent-frost');
+  assert.equal(resolveDesktopSkinId(mode, DEFAULT_DESKTOP_PREFS.skin), 'translucent-frost');
+  const defaultVars = buildDesktopSkinVars(mode);
+  assert.equal(defaultVars['--pd-shell-bg'], shell);
+  assert.deepEqual(defaultVars, buildDesktopSkinVars(mode, null, DEFAULT_DESKTOP_PREFS));
   assert.deepEqual(buildDesktopAntdTheme(mode), buildDesktopAntdTheme(mode, null, DEFAULT_DESKTOP_PREFS));
   assert.equal(theme.getDesignToken(buildDesktopAntdTheme(mode)).motion, true);
 }

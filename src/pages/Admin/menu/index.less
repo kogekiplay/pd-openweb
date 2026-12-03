@@ -86,6 +86,10 @@
     .titleIconBox {
       width: 40px;
       height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
       text-align: center;
       line-height: 40px;
       border-radius: 50%;
@@ -100,6 +104,8 @@
   }
 
   .manageItems {
+    margin: 0;
+    padding: 0;
     transition: height 0.2s;
   }
   .item {
@@ -151,7 +157,8 @@
           height: 16px;
           background: var(--color-primary);
           border-radius: 10px;
-          top: 12px;
+          top: 50%;
+          transform: translateY(-50%);
           left: 0;
         }
       }

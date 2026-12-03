@@ -1,10 +1,11 @@
-import { Component } from 'react';
+import { Component, useLayoutEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { shallowEqual } from 'react-redux';
 import { generatePath, matchPath } from 'react-router';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
-import { MdLink, UpgradeIcon } from 'ming-ui';
+import { Icon, MdLink, UpgradeIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { navigateTo } from 'src/router/navigateTo';
 import { getPathWithoutSubPath } from 'src/utils/common';
@@ -13,6 +14,114 @@ import { getCurrentProject, getFeatureStatus } from 'src/utils/project';
 import withRouter from '../../../router/withRouter';
 import { getProjectIdFromPath } from '../config';
 import './index.less';
+
+const ADMIN_SUBLIST_TRANSITION_MS = 200;
+
+export const stripIconPrefix = (icon?: string): string => (icon ? icon.replace(/^icon-/, '') : '');
+
+export interface AdminSubListElementLike {
+  style: {
+    height: string;
+    transitionProperty: string;
+    transitionDuration: string;
+  };
+  scrollHeight: number;
+  offsetHeight: number;
+  getBoundingClientRect(): { height: number };
+}
+
+export function shouldReduceAdminMenuMotion(): boolean {
+  if (typeof document !== 'undefined' && document.documentElement?.getAttribute('data-pd-motion') === 'reduced') {
+    return true;
+  }
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  return false;
+}
+
+function settleAdminSubListHeight(element: AdminSubListElementLike, expanded: boolean): void {
+  element.style.height = expanded ? 'auto' : '0px';
+  element.style.transitionDuration = '';
+}
+
+export function animateAdminSubListHeight(
+  element: AdminSubListElementLike,
+  expanded: boolean,
+  reducedMotion: boolean = shouldReduceAdminMenuMotion(),
+): (() => void) | undefined {
+  const { style } = element;
+
+  if (reducedMotion) {
+    const previousTransition = style.transitionProperty;
+    style.transitionProperty = 'none';
+    settleAdminSubListHeight(element, expanded);
+    void element.offsetHeight;
+    style.transitionProperty = previousTransition;
+    return undefined;
+  }
+
+  const startHeight = element.getBoundingClientRect().height;
+  const previousTransition = style.transitionProperty;
+  style.transitionProperty = 'none';
+
+  // 在 0px 高度下读取内容真实 scrollHeight，避免快速连点反向时当前高度撑大测量值
+  style.height = '0px';
+  const targetHeight = expanded ? element.scrollHeight : 0;
+
+  if (startHeight === targetHeight) {
+    settleAdminSubListHeight(element, expanded);
+    style.transitionProperty = previousTransition;
+    return undefined;
+  }
+
+  style.height = `${startHeight}px`;
+  // 提交起点高度后再恢复 CSS height 过渡
+  void element.offsetHeight;
+  style.transitionProperty = previousTransition;
+  style.transitionDuration = `${ADMIN_SUBLIST_TRANSITION_MS}ms`;
+  style.height = `${targetHeight}px`;
+
+  const timer = setTimeout(() => {
+    settleAdminSubListHeight(element, expanded);
+  }, ADMIN_SUBLIST_TRANSITION_MS);
+
+  return () => clearTimeout(timer);
+}
+
+interface AdminMenuSubListProps {
+  expanded: boolean;
+  className?: string;
+  children?: ReactNode;
+}
+
+export function AdminMenuSubList({ expanded, className, children }: AdminMenuSubListProps) {
+  const ref = useRef<HTMLUListElement>(null);
+  const previous = useRef<{ element: HTMLUListElement; expanded: boolean } | null>(null);
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    const last = previous.current;
+    if (!element) {
+      previous.current = null;
+      return undefined;
+    }
+
+    previous.current = { element, expanded };
+    if (last?.element === element && last.expanded !== expanded) {
+      return animateAdminSubListHeight(element, expanded);
+    }
+
+    settleAdminSubListHeight(element, expanded);
+    return undefined;
+  }, [expanded]);
+
+  return (
+    <ul ref={ref} className={className}>
+      {children}
+    </ul>
+  );
+}
 
 // 路由迁到 v7 后，router.config.ts 里的 path 已经【相对化】了（'home/:projectId'
 // 而不是 '/admin/home/:projectId'）—— 因为 v7 的嵌套 Routes 匹配的是父路由
@@ -185,7 +294,7 @@ let AdminLeftMenu = class AdminLeftMenu extends Component<any, any> {
             })
           }
         >
-          {icon && <i className={cx('Font20 textPrimary mRight10 homeIcon', icon)} />}
+          {icon && <Icon icon={stripIconPrefix(icon)} className="Font20 textPrimary mRight10 homeIcon" />}
           {!isExtend && key === 'home' ? (
             ''
           ) : (
@@ -238,18 +347,18 @@ let AdminLeftMenu = class AdminLeftMenu extends Component<any, any> {
               title={isExtend ? _l('隐藏侧边栏') : _l('展开侧边栏')}
             >
               <span
-                className={cx(
-                  'Hand Font12 textSecondary titleIconBox Block',
-                  isExtend ? 'icon-back-02' : 'icon-next-02',
-                )}
+                className="Hand Font12 textSecondary titleIconBox"
                 onClick={this.handleTransition.bind(this)}
-              ></span>
+              >
+                <Icon icon={isExtend ? 'back-02' : 'next-02'} className="Font14" />
+              </span>
             </Tooltip>
           </div>
           <div className="listContainer pTop8 pBottom30">
             {isExtend
               ? menuList.map((item, index: number) => {
                   const { key, title, icon } = item;
+                  const isExpanded = Boolean(this.state[`${key}Expand`]);
                   let { subMenuList = [] } = item;
                   subMenuList = _.filter(
                     subMenuList,
@@ -259,7 +368,7 @@ let AdminLeftMenu = class AdminLeftMenu extends Component<any, any> {
                   );
                   return (
                     <div
-                      key={index}
+                      key={key || index}
                       className={cx({
                         Hidden: !subMenuList.length,
                       })}
@@ -273,13 +382,11 @@ let AdminLeftMenu = class AdminLeftMenu extends Component<any, any> {
                             });
                           }}
                         >
-                          <i className={cx('Font20 textPrimary mRight10', icon)} />
+                          <Icon icon={stripIconPrefix(icon)} className="Font20 textPrimary mRight10" />
                           <span className="flex">{title}</span>
-                          <i
-                            className={cx('expandIcon Font16 textSecondary mRight12', {
-                              'icon-arrow-up-border': !this.state[`${key}Expand`],
-                              'icon-arrow-down-border': this.state[`${key}Expand`],
-                            })}
+                          <Icon
+                            icon={isExpanded ? 'arrow-down-border' : 'arrow-up-border'}
+                            className="expandIcon Font16 textSecondary mRight12"
                           />
                         </div>
                       ) : (
@@ -288,14 +395,9 @@ let AdminLeftMenu = class AdminLeftMenu extends Component<any, any> {
                       {key === 'home' ? (
                         ''
                       ) : (
-                        <ul
-                          className="manageItems overflowHidden"
-                          style={{
-                            height: !this.state[`${key}Expand`] ? 0 : subMenuList.length * 48,
-                          }}
-                        >
+                        <AdminMenuSubList expanded={isExpanded} className="manageItems overflowHidden">
                           {_.map(subMenuList, this.renderLinkItem)}
-                        </ul>
+                        </AdminMenuSubList>
                       )}
                     </div>
                   );
@@ -333,12 +435,7 @@ let AdminLeftMenu = class AdminLeftMenu extends Component<any, any> {
                           popup={
                             <div className="hoverMenuWrap">
                               <div className="textTertiary Font12 pLeft20 mBottom10">{title}</div>
-                              <ul
-                                className="manageItems overflowHidden"
-                                style={{
-                                  height: subMenuList.length * 48,
-                                }}
-                              >
+                              <ul className="manageItems overflowHidden">
                                 {_.map(subMenuList, this.renderLinkItem)}
                               </ul>
                             </div>
@@ -363,7 +460,7 @@ let AdminLeftMenu = class AdminLeftMenu extends Component<any, any> {
                               })
                             }
                           >
-                            <i className={cx('Font20 textPrimary mRight10', icon)} />
+                            <Icon icon={stripIconPrefix(icon)} className="Font20 textPrimary mRight10" />
                           </div>
                         </Trigger>
                       )}

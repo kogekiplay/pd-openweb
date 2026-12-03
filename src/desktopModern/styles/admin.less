@@ -13,7 +13,24 @@ html[data-pd-desktop='1'].AppAdmin {
       border-right: 1px solid var(--pd-border-hairline);
     }
 
+    .title .titleIconBox .pd-lucide-icon {
+      font-size: var(--font-lg) !important;
+      color: var(--pd-text-secondary) !important;
+    }
+
     .listContainer {
+      .manageItems {
+        margin: 0;
+        padding: 0;
+        transition: height var(--pd-duration-normal, 200ms) var(--pd-ease-out-expo);
+      }
+
+      .subTitle,
+      .shrinkNav,
+      .item {
+        margin-bottom: var(--space-1);
+      }
+
       .subTitle,
       .shrinkNav,
       .item a {
@@ -24,6 +41,15 @@ html[data-pd-desktop='1'].AppAdmin {
           background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
           color var(--pd-duration-fast) var(--pd-ease-out-expo);
 
+        .pd-lucide-icon:not(.expandIcon) {
+          font-size: var(--font-xl) !important;
+          color: var(--pd-text-secondary) !important;
+        }
+
+        .expandIcon.pd-lucide-icon {
+          color: var(--pd-text-tertiary) !important;
+        }
+
         &:focus-visible {
           outline: none;
           box-shadow: 0 0 0 2px var(--pd-focus-ring);
@@ -31,14 +57,26 @@ html[data-pd-desktop='1'].AppAdmin {
       }
 
       .shrinkNav.activeSubTitle,
-      .item.active a {
+      .item.active a,
+      .item a.activeItem {
         background-color: var(--pd-accent-soft) !important;
         color: var(--pd-accent-text) !important;
         font-weight: 500;
 
+        .subName {
+          color: var(--pd-accent-text) !important;
+        }
+
         i,
-        .icon {
+        .icon,
+        .pd-lucide-icon {
           color: var(--pd-accent) !important;
+        }
+
+        &.activeExtend::after {
+          top: 50%;
+          transform: translateY(-50%);
+          background: var(--pd-accent);
         }
       }
     }
@@ -215,9 +253,13 @@ html[data-pd-desktop='1'] {
     #menuList .listContainer {
       .subTitle:hover,
       .shrinkNav:not(.activeSubTitle):hover,
-      .item:not(.active) a:hover {
+      .item:not(.active) a:not(.activeItem):hover {
         background-color: var(--pd-hover-bg);
         color: var(--pd-text-primary);
+
+        .pd-lucide-icon:not(.expandIcon) {
+          color: var(--pd-text-primary) !important;
+        }
       }
     }
 

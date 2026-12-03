@@ -361,6 +361,25 @@ for (const chatIcon of [
   assert.ok(getDesktopLucideIcon(chatIcon), `ChatList/SessionListDrawer 图标未命中 Lucide: ${chatIcon}`);
 }
 
+// 10. 组织管理左侧导航一级分组与收起/展开图标全部命中 Lucide
+for (const adminMenuIcon of [
+  'home_page',
+  'group',
+  'business',
+  'widgets',
+  'worksheet_public',
+  'payment3',
+  'device_hub',
+  'security',
+  'wysiwyg',
+  'back-02',
+  'next-02',
+  'arrow-up-border',
+  'arrow-down-border',
+]) {
+  assert.ok(getDesktopLucideIcon(adminMenuIcon), `组织管理左侧导航图标未命中 Lucide: ${adminMenuIcon}`);
+}
+
 const uniqueComponents = new Set(Object.values(LUCIDE_ICON_MAP));
 console.log(
   `desktopModern/lucideIconMap.spec: ${Object.keys(LUCIDE_ICON_MAP).length} 条映射（${uniqueComponents.size} 个具名 Lucide 图标）与 0 单边三元守卫全部通过`,

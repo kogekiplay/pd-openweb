@@ -127,13 +127,16 @@ try {
   );
   assert.notEqual(wrongDefaultSkin, index);
   assert.throws(() => tierOneEntry(wrongDefaultSkin, mobile, route), /Tier 1 浅色默认皮肤/);
-  const wrongDefaultCanvas = index.replaceAll('background-color: #f5f2ec;', 'background-color: #f7f8fa;');
-  assert.notEqual(wrongDefaultCanvas, index);
-  assert.throws(() => tierOneEntry(wrongDefaultCanvas, mobile, route), /Tier 1 浅色默认画布/);
+  const wrongLightCanvas = index.replaceAll('background-color: #edf3f9;', 'background-color: #f5f2ec;');
+  assert.notEqual(wrongLightCanvas, index);
+  assert.throws(() => tierOneEntry(wrongLightCanvas, mobile, route), /Tier 1 浅色默认画布/);
+  const wrongDarkCanvas = index.replaceAll('background-color: #0d1117;', 'background-color: #0b0d11;');
+  assert.notEqual(wrongDarkCanvas, index);
+  assert.throws(() => tierOneEntry(wrongDarkCanvas, mobile, route), /Tier 1 深色默认画布/);
   const staleModern = index.replace("names[n].indexOf('data-pd-') === 0", "names[n].indexOf('data-never-') === 0");
   assert.notEqual(staleModern, index);
   assert.throws(() => tierOneEntry(staleModern, mobile, route), /Tier 1 受保护浅色画布/);
-  const unscopedCanvas = index.replace('</style>', 'html { background-color: #f5f2ec; }\n</style>');
+  const unscopedCanvas = index.replace('</style>', 'html { background-color: #edf3f9; }\n</style>');
   assert.throws(() => tierOneEntry(unscopedCanvas, mobile, route), /Tier 1 受保护浅色画布/);
   assert.throws(
     () =>
@@ -142,7 +145,7 @@ try {
       ),
     /files\/index\.html/,
   );
-  console.log('PASS Tier 1 warm-paper defaults, protected canvases, and unified desktop request routing');
+  console.log('PASS Tier 1 translucent-frost defaults, protected canvases, and unified desktop request routing');
 
   const build = path.join(fixture, 'build');
   write(

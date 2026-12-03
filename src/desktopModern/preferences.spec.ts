@@ -3,6 +3,7 @@ const {
   buildDesktopPrefsSessionKey,
   buildDesktopPrefsStorageKey,
   clearDesktopPrefsSessionHint,
+  CURRENT_DESKTOP_PREFS_VERSION,
   DEFAULT_DESKTOP_PREFS,
   normalizeDesktopPrefs,
   notifyDesktopPrefsChanged,
@@ -13,20 +14,34 @@ const {
   writeDesktopPrefs,
 }: typeof import('./preferences') = require('./preferences.ts');
 
-const warm = normalizeDesktopPrefs({ skin: 'warm-paper', density: 'compact', radius: 'sharp', motion: 'reduced' });
-const frost = normalizeDesktopPrefs({ skin: 'translucent-frost', density: 'comfortable', radius: 'rounded' });
+assert.equal(CURRENT_DESKTOP_PREFS_VERSION, 2);
+assert.deepEqual(DEFAULT_DESKTOP_PREFS, {
+  version: 2,
+  skin: 'auto',
+  density: 'default',
+  radius: 'default',
+  motion: 'full',
+});
+const warm = {
+  ...DEFAULT_DESKTOP_PREFS,
+  skin: 'warm-paper',
+  density: 'compact',
+  radius: 'sharp',
+  motion: 'reduced',
+} as const;
+const frost = normalizeDesktopPrefs({ version: 2, skin: 'translucent-frost', density: 'comfortable', radius: 'rounded' });
 assert.deepEqual(normalizeDesktopPrefs(JSON.stringify(warm)), warm);
 assert.deepEqual(normalizeDesktopPrefs({ skin: 'warm-paper', density: 'huge', radius: false, motion: 'none' }), {
   ...DEFAULT_DESKTOP_PREFS,
-  skin: 'warm-paper',
+  skin: 'translucent-frost',
 });
-for (const invalid of ['{', 'null', '[]', 42, false, { version: 2, skin: 'warm-paper' }]) {
+for (const invalid of ['{', 'null', '[]', 42, false, { version: 3, skin: 'warm-paper' }, { version: '2' }]) {
   assert.deepEqual(normalizeDesktopPrefs(invalid), DEFAULT_DESKTOP_PREFS);
 }
 for (const [skin, light, dark, preferred] of [
-  ['auto', 'warm-paper', 'deep-space', null],
+  ['auto', 'translucent-frost', 'translucent-frost', null],
   ['pure-minimal', 'pure-minimal', 'deep-space', 'light'],
-  ['deep-space', 'warm-paper', 'deep-space', 'dark'],
+  ['deep-space', 'translucent-frost', 'deep-space', 'dark'],
   ['warm-paper', 'warm-paper', 'deep-space', 'light'],
   ['translucent-frost', 'translucent-frost', 'translucent-frost', null],
 ] as const) {
@@ -36,8 +51,8 @@ for (const [skin, light, dark, preferred] of [
     assert.equal(resolvePreferredThemeModeForSkin(skin, mode), preferred ?? mode);
   }
 }
-assert.equal(resolveEffectiveDesktopSkin('light'), 'warm-paper');
-assert.equal(resolveEffectiveDesktopSkin('dark'), 'deep-space');
+assert.equal(resolveEffectiveDesktopSkin('light'), 'translucent-frost');
+assert.equal(resolveEffectiveDesktopSkin('dark'), 'translucent-frost');
 assert.equal(buildDesktopPrefsStorageKey(), null);
 assert.equal(buildDesktopPrefsStorageKey({ accountId: ' ' }), null);
 assert.equal(buildDesktopPrefsStorageKey({ subPath: ' /Hap/ ', accountId: 'A' }), 'pd_desktop_prefs_v1:/hap:A');
@@ -66,14 +81,56 @@ const b = { subPath: '/hap', accountId: 'B' };
 const other = { subPath: '/other', accountId: 'A' };
 const anonymous = { subPath: '/hap' };
 const hintKey = buildDesktopPrefsSessionKey(a.subPath);
+const storedKeyA = buildDesktopPrefsStorageKey(a);
+assert.ok(storedKeyA);
 const notifications: unknown[] = [];
 const unsubscribe = subscribeDesktopPrefs((prefs, scope) => notifications.push([prefs, scope]));
 try {
   setStorage('localStorage', local);
   setStorage('sessionStorage', session);
   assert.deepEqual(readDesktopPrefs(anonymous), DEFAULT_DESKTOP_PREFS);
+  assert.deepEqual(readDesktopPrefs(a), DEFAULT_DESKTOP_PREFS);
+  assert.equal(local.getItem(storedKeyA), null);
+
+  for (const [legacyVersion, legacySkin, migratedSkin] of [
+    [1, 'auto', 'translucent-frost'],
+    [1, 'pure-minimal', 'pure-minimal'],
+    [1, 'deep-space', 'deep-space'],
+    [1, 'translucent-frost', 'translucent-frost'],
+    [undefined, 'warm-paper', 'translucent-frost'],
+    [1, 'warm-paper', 'translucent-frost'],
+  ] as const) {
+    local.setItem(storedKeyA, JSON.stringify({ ...warm, version: legacyVersion, skin: legacySkin }));
+    const migrated = { ...warm, skin: migratedSkin };
+    assert.deepEqual(readDesktopPrefs(a), migrated);
+    assert.equal(local.getItem(storedKeyA), JSON.stringify(migrated));
+    assert.deepEqual(JSON.parse(session.values.get(hintKey) ?? '{}'), { ...migrated, accountId: 'A' });
+  }
+
+  const legacyWarm = JSON.stringify({ ...warm, version: 1 });
+  const migratedWarm = { ...warm, skin: 'translucent-frost' };
+  local.setItem(storedKeyA, legacyWarm);
+  setStorage('localStorage', {
+    ...local,
+    setItem() {
+      throw new Error('Storage is read-only');
+    },
+  });
+  assert.deepEqual(readDesktopPrefs(a), migratedWarm);
+  assert.equal(local.getItem(storedKeyA), legacyWarm);
+  assert.deepEqual(JSON.parse(session.values.get(hintKey) ?? '{}'), { ...migratedWarm, accountId: 'A' });
+  setStorage('localStorage', local);
+  assert.deepEqual(readDesktopPrefs(a), migratedWarm);
+  assert.equal(local.getItem(storedKeyA), JSON.stringify(migratedWarm));
+
   writeDesktopPrefs(warm, a);
+  const switchedBack = JSON.stringify(warm, null, 2);
+  assert.equal(local.getItem(storedKeyA), JSON.stringify(warm));
+  local.setItem(storedKeyA, switchedBack);
   assert.deepEqual(readDesktopPrefs(a), warm);
+  session.removeItem(hintKey);
+  assert.deepEqual(readDesktopPrefs(a), warm);
+  assert.equal(local.getItem(storedKeyA), switchedBack, '读取 v2 温润纸感时无需再次写入');
   assert.deepEqual(readDesktopPrefs(anonymous), DEFAULT_DESKTOP_PREFS);
   assert.deepEqual(JSON.parse(session.values.get(hintKey) ?? '{}'), { ...warm, accountId: 'A' });
   assert.deepEqual(readDesktopPrefs(b), DEFAULT_DESKTOP_PREFS);
@@ -103,9 +160,11 @@ try {
   assert.deepEqual(notifications.at(-1), [warm, { accountId: 'B' }]);
   assert.deepEqual([...local.values], localBeforeNotify);
   assert.deepEqual([...session.values], hintsBeforeNotify);
-  local.setItem(buildDesktopPrefsStorageKey(a) ?? '', JSON.stringify({ ...frost, version: 2 }));
+  const future = JSON.stringify({ ...frost, version: 3 });
+  local.setItem(storedKeyA, future);
   assert.deepEqual(readDesktopPrefs(a), warm);
-  local.setItem(buildDesktopPrefsStorageKey(a) ?? '', JSON.stringify(warm));
+  assert.equal(local.getItem(storedKeyA), future);
+  local.setItem(storedKeyA, JSON.stringify(warm));
 
   clearDesktopPrefsSessionHint('/hap/');
   assert.deepEqual(readDesktopPrefs(anonymous), DEFAULT_DESKTOP_PREFS);
@@ -153,4 +212,4 @@ try {
   });
 }
 
-console.log('PASS desktop preferences validate enums, isolate deployments and accounts, and handle storage failures');
+console.log('PASS desktop preferences default, migrate legacy records once, isolate accounts, and handle storage failures');

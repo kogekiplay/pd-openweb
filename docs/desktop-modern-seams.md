@@ -54,19 +54,21 @@
 | `src/components/recordCard/RecordCard.less` | 应用色透明阶兼容降级，修复卡片外框与封面分隔线 | 沿用原选择器，边框使用 `--color-border-primary` | 核对明暗主题边框和透明阶，保留上游选择器变更 |
 | `src/components/shareAttachment/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/components/worksheetConfigHeader/index.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
-| `src/desktopModern/AppearancePanel.tsx` | 移除退役界面开关，统一桌面外观偏好 | 保留公共外观入口和已有账户偏好存储 | 核对皮肤、明暗、密度、圆角和动效控件 |
+| `src/desktopModern/AppearancePanel.tsx` | 统一桌面外观偏好，将微透质感置于首位并标记为默认 | 通过公共外观入口写入当前版本的账户偏好 | 核对手动切回温润纸感、恢复默认及明暗切换 |
 | `src/desktopModern/DesktopModernProvider.tsx` | 在现代桌面入口加载本地 Inter 字体声明 | 由专用 Provider 导入字体 CSS | 核对桌面字体加载与 Provider 初始化顺序 |
 | `src/desktopModern/antdBridge.ts` | 让 Antd 使用桌面正文的 Inter 字体栈 | 由桌面主题配置提供 `fontFamily` | 与 `styles/tokens.less` 同步字体栈及中文回退 |
 | `src/desktopModern/bootstrap.ts` | 同步 SPA 宿主作用域并归一化旧书签 | 使用 Router 的 location 和 hashchange，避免添加第二个 history 监听器 | 核对子路径、查询参数、哈希和设备落点 |
 | `src/desktopModern/entry.tsx` | 删除旧桌面启动模块 | 现代化启动逻辑由 src/router/index.tsx 直接调用 | 检查 Webpack manifest 和宿主依赖方向 |
 | `src/desktopModern/index.less` | 将多视图样式接入桌面现代样式入口 | 从专用样式入口加载 `styles/views.less` | 核对视图样式与工作表及业务样式的覆盖顺序 |
-| `src/desktopModern/lucideIconMap.spec.ts` | 验证高频图标、线面变体与 SVG 渲染 | 使用实际映射表和 React 静态渲染 | 核对新增细分映射、按名导入及 iconfont 回退 |
-| `src/desktopModern/lucideIconMap.tsx` | 扩展导航、工作表、消息和任务的 Lucide 映射 | 由桌面图标 Context 注入，未映射图标使用 iconfont | 核对选中态填充、既有图标名和品牌图标回退 |
-| `src/desktopModern/scope.spec.ts` | 验证实际 index.html 首屏和运行时宿主守卫等价 | 用同一宿主矩阵执行首屏脚本和运行时，并检查 Provider 与独立 Root | 核对 Cookie 清理、主题首屏、受保护 SPA 导航和书签归一化 |
+| `src/desktopModern/lucideIconMap.spec.ts` | 验证高频图标、后台侧栏映射、线面变体与 SVG 渲染 | 使用实际映射表和 React 静态渲染 | 核对新增细分映射、按名导入及 iconfont 回退 |
+| `src/desktopModern/lucideIconMap.tsx` | 扩展后台侧栏和高频导航的 Lucide 映射 | 由桌面图标 Context 注入，未映射图标使用 iconfont | 核对选中态填充、既有图标名和品牌图标回退 |
+| `src/desktopModern/preferences.spec.ts` | 验证默认皮肤、旧版偏好迁移及 v2 选择持久化 | 用模拟存储覆盖账号、部署路径及存储异常 | 保留迁移写回、会话提示及手动切回温润纸感用例 |
+| `src/desktopModern/preferences.ts` | 默认使用微透质感并将旧版温润纸感和自动偏好升级为 v2 | 沿用既有存储键，按账号与部署路径读写并刷新会话提示 | 核对一次性写回、未来版本回退及 v2 温润纸感保留 |
+| `src/desktopModern/scope.spec.ts` | 验证实际 index.html 首屏和运行时宿主守卫等价 | 用同一宿主矩阵执行首屏脚本和运行时，并检查 Provider 与独立 Root | 核对首屏偏好版本、亮暗画布、受保护 SPA 导航和书签归一化 |
 | `src/desktopModern/scope.ts` | 以路径与宿主为准激活桌面作用域 | 忽略退役开关，静默过期旧 Cookie，拒绝受保护宿主 | 核对 UA、部署子路径、公开哈希、iframe 与清理时机 |
-| `src/desktopModern/skins.spec.ts` | 验证阴影桥接、字体一致性与主题对比度 | 用真实皮肤变量和 Antd 主题执行矩阵测试 | 保留四个阴影键、清理键及 5 × 21 对比度用例 |
+| `src/desktopModern/skins.spec.ts` | 验证亮暗默认微透质感、阴影桥接、字体一致性与主题对比度 | 用真实皮肤变量和 Antd 主题执行矩阵测试 | 核对默认画布、四个阴影键、清理键及 5 × 21 对比度用例 |
 | `src/desktopModern/skins.ts` | 将旧阴影变量映射到桌面皮肤的三个层级 | 通过已登记的皮肤变量注入及清理 | 保留小、中、浮层阴影区分及经典变量回退 |
-| `src/desktopModern/styles/admin.less` | 调整后台管理内容面、分页与应用列表 | 以桌面宿主属性和后台容器限定覆盖 | 核对后台路由下的列表、分页交互及经典样式边界 |
+| `src/desktopModern/styles/admin.less` | 调整后台管理侧栏间距、Lucide 状态与内容面 | 以桌面宿主属性和后台容器限定覆盖 | 核对分组高度、图标尺寸与状态、分页交互及经典样式边界 |
 | `src/desktopModern/styles/appearancePanel.less` | 删除经典界面按钮遗留规则 | 保留桌面作用域内的外观入口、皮肤和偏好控件样式 | 核对焦点和悬停样式及 Less 编译 |
 | `src/desktopModern/styles/primitives.less` | 调整桌面原语焦点、交互动效和保存并继续按钮层级 | 按桌面宿主及按钮类名限定样式 | 核对主按钮、次按钮、禁用与减弱动效 |
 | `src/desktopModern/styles/shell.less` | 调整应用顶栏图标、导航指针和选中态 | 使用桌面宿主选择器及语义色 | 核对图标颜色继承、禁用、悬停与选中状态 |
@@ -75,7 +77,7 @@
 | `src/desktopModern/styles/workflow.less` | 调整流程编辑、历史和流程弹窗外观 | 桌面宿主内限定容器并复用语义变量 | 核对节点面板、历史列表、弹窗及工作流状态色 |
 | `src/desktopModern/styles/worksheet.less` | 调整桌面工作表、记录表单和分组筛选侧栏 | 作用域限于桌面宿主和对应业务容器 | 核对筛选计数、树节点、单元格与表头尺寸 |
 | `src/html-templates/desktop-modern.html` | 删除旧桌面专用 HTML | 首屏皮肤脚本合入 index.html，旧书签由服务器重定向 | 确认发布产物不再生成此文件 |
-| `src/html-templates/index.html` | 作为唯一桌面 HTML，同步注入首屏主题和皮肤偏好 | 在首屏执行宿主守卫，继续引用原 webpack 主站入口 | 核对主题画布、Cookie 清理、子路径与受保护宿主隔离 |
+| `src/html-templates/index.html` | 作为唯一桌面 HTML，同步解析偏好版本并应用首屏主题 | 在首屏执行宿主守卫，继续引用原 webpack 主站入口 | 核对 v2 及旧版偏好、微透质感亮暗底色与受保护宿主隔离 |
 | `src/ming-ui/components/BgIconButton.spec.ts` | 验证通用背景图标按钮的渲染契约 | 以测试渲染覆盖字符串、自定义节点和 iconComponent | 核对桌面 Lucide 与共享 iconfont 回退 |
 | `src/ming-ui/components/BgIconButton.tsx` | 字符串图标接入通用 Icon，接受显式节点 | 通过公共图标渲染器槽维持桌面和移动宿主边界 | 核对 iconComponent 优先级、样式透传及按钮事件 |
 | `src/ming-ui/components/Button.spec.ts` | 验证通用按钮键盘事件契约 | 独立渲染与事件测试 | 保留默认透传及显式监听语义 |
@@ -117,6 +119,9 @@
 | `src/ming-ui/functions/quickSelectDept/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/ming-ui/functions/quickSelectRole/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Admin/app/useAnalytics/components/LineChart/index.tsx` | 后台分析折线及双轴图跟随图表主题 | 按挂载生命周期刷新 G2Plot 的轴、图例和 Tooltip | 保留时间格式、指标单位、自定义 Tooltip 和各指标系列色 |
+| `src/pages/Admin/menu/index.less` | 对齐组织管理侧栏标题图标、分组列表和选中标记 | 样式限定于后台菜单容器 | 核对列表内外边距、选中标记垂直居中与经典布局 |
+| `src/pages/Admin/menu/index.tsx` | 按实际内容高度展开组织管理侧栏分组，统一使用公共 Icon | 由分组列表管理过渡和清理，Icon 通过公共渲染槽适配宿主 | 核对快速切换、内容变化、减弱动效、权限过滤与图标回退 |
+| `src/pages/Admin/menu/menuHeight.spec.ts` | 验证侧栏测量、展开收起及图标契约 | 用模拟布局和组件生命周期驱动菜单测试 | 保留内容高度、过渡中断、减弱动效和公共 Icon 断言 |
 | `src/pages/AppHomepage/AppCenter/index.tsx` | 将当前组织工作台配置接入公共主题 | 随配置和组织变化同步，由路由处理离开时的主题切换 | 保留即时选色、组织请求作用域和顶栏遮罩更新 |
 | `src/pages/AppHomepage/Dashboard/DashboardSetting.tsx` | 在自定义工作台提供外观偏好入口 | 宿主提供回调时展示引导，经典版沿用主题色区块 | 保留先关闭工作台抽屉再打开外观偏好的顺序及经典高级主题逻辑 |
 | `src/pages/AuthService/index.tsx` | 认证页启动时加载轻量共享外观 | 由独立入口加载 `surface-modern.less` | 保留 React Root、路由及样式加载顺序 |
@@ -239,7 +244,7 @@
 
 ## 单入口验收与版本回退
 
-1. **Tier 1 验证入口和首屏。** 普通桌面 `/dashboard` 与旧桌面书签最终交付 `index.html`，移动书签跳到 `/mobile/dashboard` 并交付 `mobile.html`。验证桌面浅色 `warm-paper` 画布和深色 `deep-space` 画布，同时确认打印和移动宿主清除桌面标记并沿用各自的画布。
+1. **Tier 1 验证入口和首屏。** 普通桌面 `/dashboard` 与旧桌面书签最终交付 `index.html`，移动书签跳到 `/mobile/dashboard` 并交付 `mobile.html`。验证默认 `translucent-frost` 的浅色画布 `#edf3f9` 和深色画布 `#0d1117`，同时确认打印和移动宿主清除桌面标记并沿用各自的画布。
 2. **Tier 2 验证发布资源。** 对照主站 manifest 的唯一 `index-<hash>`，确认 `index.html` 直接加载对应 JS 及同步样式表。检查 `index.html` 和 `mobile.html` 的本地直接资源可解析且存在，移动端与桌面入口资产隔离。
 3. **回退使用完整版本产物。** 在发布系统选取上一版已验证产物或上一稳定 Git 标签对应的镜像，一次切换 HTML、manifest、`dist`、静态文件及路由配置。留存旧资产供在途客户端使用，切换后复查桌面与移动端 HTTP 状态及直接资源。
 

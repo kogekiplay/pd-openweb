@@ -6,8 +6,10 @@ export type DesktopDensity = 'compact' | 'default' | 'comfortable';
 export type DesktopRadiusScale = 'sharp' | 'default' | 'rounded';
 export type DesktopMotionPreference = 'full' | 'reduced';
 
+export const CURRENT_DESKTOP_PREFS_VERSION = 2;
+
 export interface DesktopAppearancePrefs {
-  version: 1;
+  version: typeof CURRENT_DESKTOP_PREFS_VERSION;
   skin: DesktopSkinPreference;
   density: DesktopDensity;
   radius: DesktopRadiusScale;
@@ -20,7 +22,7 @@ export interface DesktopPrefsScope {
 }
 
 export const DEFAULT_DESKTOP_PREFS: Readonly<DesktopAppearancePrefs> = Object.freeze({
-  version: 1,
+  version: CURRENT_DESKTOP_PREFS_VERSION,
   skin: 'auto',
   density: 'default',
   radius: 'default',
@@ -34,7 +36,8 @@ function readObject(raw: unknown): Record<string, unknown> | undefined {
     const value: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
     if (value && typeof value === 'object' && !Array.isArray(value)) {
       const prefs = value as Record<string, unknown>;
-      if (prefs['version'] === undefined || prefs['version'] === 1) return prefs;
+      const version = prefs['version'];
+      if (version === undefined || version === 1 || version === CURRENT_DESKTOP_PREFS_VERSION) return prefs;
     }
   } catch {
     // A malformed stored value is equivalent to a missing preference.
@@ -49,9 +52,16 @@ function enumValue<T extends string>(value: unknown, allowed: readonly T[], fall
 export function normalizeDesktopPrefs(raw: unknown): DesktopAppearancePrefs {
   const value = readObject(raw);
   if (!value) return { ...DEFAULT_DESKTOP_PREFS };
+  const rawSkin = enumValue(
+    value['skin'],
+    ['auto', 'pure-minimal', 'deep-space', 'warm-paper', 'translucent-frost'],
+    'auto',
+  );
+  const migrateSkin =
+    value['version'] !== CURRENT_DESKTOP_PREFS_VERSION && (rawSkin === 'warm-paper' || rawSkin === 'auto');
   return {
-    version: 1,
-    skin: enumValue(value['skin'], ['auto', 'pure-minimal', 'deep-space', 'warm-paper', 'translucent-frost'], 'auto'),
+    version: CURRENT_DESKTOP_PREFS_VERSION,
+    skin: migrateSkin ? 'translucent-frost' : rawSkin,
     density: enumValue(value['density'], ['compact', 'default', 'comfortable'], 'default'),
     radius: enumValue(value['radius'], ['sharp', 'default', 'rounded'], 'default'),
     motion: enumValue(value['motion'], ['full', 'reduced'], 'full'),
@@ -59,9 +69,10 @@ export function normalizeDesktopPrefs(raw: unknown): DesktopAppearancePrefs {
 }
 
 export function resolveEffectiveDesktopSkin(mode: ThemeMode, skinPref?: DesktopSkinPreference): DesktopSkinId {
-  if (skinPref === 'translucent-frost') return skinPref;
+  if (!skinPref || skinPref === 'auto' || skinPref === 'translucent-frost') return 'translucent-frost';
   if (mode === 'dark') return 'deep-space';
-  return skinPref === 'pure-minimal' ? skinPref : 'warm-paper';
+  if (skinPref === 'pure-minimal' || skinPref === 'warm-paper') return skinPref;
+  return 'translucent-frost';
 }
 
 export function resolvePreferredThemeModeForSkin(skinPref: DesktopSkinPreference, currentMode: ThemeMode): ThemeMode {
@@ -121,6 +132,9 @@ export function readDesktopPrefs(scope?: DesktopPrefsScope): DesktopAppearancePr
 
   const stored = readObject(withStorage('localStorage', storage => storage.getItem(storageKey)));
   const prefs = normalizeDesktopPrefs(stored ?? (hint?.['accountId'] === accountId ? hint : undefined));
+  if (stored && stored['version'] !== CURRENT_DESKTOP_PREFS_VERSION) {
+    withStorage('localStorage', storage => storage.setItem(storageKey, JSON.stringify(prefs)));
+  }
   withStorage('sessionStorage', storage => storage.setItem(sessionKey, JSON.stringify({ ...prefs, accountId })));
   return prefs;
 }

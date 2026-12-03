@@ -7,6 +7,7 @@ import type { ThemeMode } from 'src/common/theme/palette';
 import { emitter, getDefaultThemeMode, setBodyThemeMode } from 'src/utils/common';
 import { getStoredThemeMode, setStoredThemeMode } from 'src/utils/platform/theme/themeStorage';
 import {
+  CURRENT_DESKTOP_PREFS_VERSION,
   DEFAULT_DESKTOP_PREFS,
   resolveEffectiveDesktopSkin,
   resolvePreferredThemeModeForSkin,
@@ -58,10 +59,10 @@ const THEME_MODE_OPTIONS: ReadonlyArray<{ id: ThemeModePreference; label: string
 ];
 
 const SKIN_OPTIONS: readonly SkinCardOption[] = [
-  { id: 'warm-paper', title: '温润纸感', subtitle: '舒缓柔和 · 默认', previewMode: 'light' },
+  { id: 'translucent-frost', title: '微透质感', subtitle: '轻透玻璃层次 · 默认' },
+  { id: 'warm-paper', title: '温润纸感', subtitle: '舒缓柔和', previewMode: 'light' },
   { id: 'pure-minimal', title: '纯净极简白', subtitle: '清透干练', previewMode: 'light' },
   { id: 'deep-space', title: '深空护眼暗', subtitle: '低眩光护眼', previewMode: 'dark' },
-  { id: 'translucent-frost', title: '微透质感', subtitle: '轻透玻璃层次' },
 ];
 
 const DENSITY_OPTIONS: ReadonlyArray<{ id: DesktopDensity; label: string }> = [
@@ -171,7 +172,7 @@ export function AppearancePanelDrawer({ open, onClose, mode, prefs }: Appearance
   };
 
   const handleSelectSkin = (skinId: DesktopSkinId) => {
-    const nextPrefs: DesktopAppearancePrefs = { ...prefs, skin: skinId };
+    const nextPrefs: DesktopAppearancePrefs = { ...prefs, version: CURRENT_DESKTOP_PREFS_VERSION, skin: skinId };
     const preferredMode = resolvePreferredThemeModeForSkin(skinId, mode);
     const shouldSyncMode = skinId !== 'translucent-frost' && (preferredMode !== mode || themeModePref === 'system');
     applyPrefsChange(nextPrefs, shouldSyncMode ? preferredMode : undefined);

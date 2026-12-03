@@ -253,14 +253,14 @@ function tierOneEntry(index: string, mobile: string, route: Route): void {
 
   const light = prePaint(index, '/dashboard', desktopUA, 'light', {});
   assert.equal(light.attrs['data-pd-desktop'], '1', 'Tier 1 开启桌面入口');
-  assert.equal(light.attrs['data-pd-skin'], 'warm-paper', 'Tier 1 浅色默认皮肤');
-  assert.equal(light.canvas, '#f5f2ec', 'Tier 1 浅色默认画布');
+  assert.equal(light.attrs['data-pd-skin'], 'translucent-frost', 'Tier 1 浅色默认皮肤');
+  assert.equal(light.canvas, '#edf3f9', 'Tier 1 浅色默认画布');
   const dark = prePaint(index, '/dashboard', desktopUA, 'dark', {});
-  assert.equal(dark.attrs['data-pd-skin'], 'deep-space', 'Tier 1 深色默认皮肤');
-  assert.equal(dark.canvas, '#0b0d11', 'Tier 1 深色默认画布');
+  assert.equal(dark.attrs['data-pd-skin'], 'translucent-frost', 'Tier 1 深色默认皮肤');
+  assert.equal(dark.canvas, '#0d1117', 'Tier 1 深色默认画布');
   const stale = {
     'data-pd-desktop': '1',
-    'data-pd-skin': 'warm-paper',
+    'data-pd-skin': 'translucent-frost',
     'data-pd-density': 'compact',
     'data-pd-radius': 'rounded',
     'data-pd-motion': 'reduced',
