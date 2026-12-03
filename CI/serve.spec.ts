@@ -223,7 +223,11 @@ assert.ok(
     'Mozilla/5.0 (Linux; Android 13; PEQM00) AppleWebKit/537.36 Chrome/103.0.5060.129 Mobile Safari/537.36 Mingdao Application';
   const androidTabletUa =
     'Mozilla/5.0 (Linux; Android 13; SM-X900) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36';
+  const androidTabletProductionUa =
+    'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
   const ipadUa = 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Safari/604.1';
+  const ipadMobileSafariUa =
+    'Mozilla/5.0 (iPad; CPU OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1';
   const openHarmonyPhoneUa =
     'Mozilla/5.0 (Phone; OpenHarmony 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36';
   const openHarmonyTabletUa =
@@ -392,10 +396,22 @@ assert.ok(
     { label: '桌面 UA + pc_slide=true', url: '/desktop-modern.html?pc_slide=true', ua: desktopUa, expectedHops: 1, expectedFirstHop: '/mobile/dashboard?pc_slide=true', expectedHtml: 'mobile.html' },
     { label: '桌面 UA + 大写 PC_SLIDE=true', url: '/desktop-modern.html?PC_SLIDE=true', ua: desktopUa, expectedHops: 1, expectedFirstHop: '/mobile/dashboard?PC_SLIDE=true', expectedHtml: 'mobile.html' },
     { label: '桌面 UA + 编码 pc_slide=%74rue（不解码，不拦截）', url: '/desktop-modern.html?pc_slide=%74rue', ua: desktopUa, expectedHops: 1, expectedFirstHop: '/dashboard?pc_slide=%74rue', expectedHtml: 'index.html' },
-    { label: 'Android 平板（不含 Mobile）', url: '/desktop-modern.html', ua: androidTabletUa, expectedHops: 1, expectedFirstHop: '/mobile/dashboard', expectedHtml: 'mobile.html' },
-    { label: 'iPad', url: '/desktop-modern.html', ua: ipadUa, expectedHops: 1, expectedFirstHop: '/mobile/dashboard', expectedHtml: 'mobile.html' },
-    { label: '非 PC OpenHarmony Phone', url: '/desktop-modern.html', ua: openHarmonyPhoneUa, expectedHops: 1, expectedFirstHop: '/mobile/dashboard', expectedHtml: 'mobile.html' },
-    { label: '非 PC OpenHarmony Tablet', url: '/desktop-modern.html', ua: openHarmonyTabletUa, expectedHops: 1, expectedFirstHop: '/mobile/dashboard', expectedHtml: 'mobile.html' },
+    { label: 'Android 平板（不含 Mobile）', url: '/desktop-modern.html', ua: androidTabletUa, expectedHops: 1, expectedFirstHop: '/dashboard', expectedHtml: 'index.html' },
+    { label: '线上 Android 10 平板', url: '/app/my', ua: androidTabletProductionUa, expectedHops: 0, expectedHtml: 'index.html' },
+    { label: 'iPad', url: '/desktop-modern.html', ua: ipadUa, expectedHops: 1, expectedFirstHop: '/dashboard', expectedHtml: 'index.html' },
+    { label: 'iPad Mobile Safari', url: '/desktop-modern.html', ua: ipadMobileSafariUa, expectedHops: 1, expectedFirstHop: '/dashboard', expectedHtml: 'index.html' },
+    { label: 'OpenHarmony Phone', url: '/desktop-modern.html', ua: openHarmonyPhoneUa, expectedHops: 1, expectedFirstHop: '/mobile/dashboard', expectedHtml: 'mobile.html' },
+    { label: 'OpenHarmony Tablet', url: '/desktop-modern.html', ua: openHarmonyTabletUa, expectedHops: 1, expectedFirstHop: '/dashboard', expectedHtml: 'index.html' },
+    { label: 'OpenHarmony Tablet + Mobile', url: '/desktop-modern.html', ua: `${openHarmonyTabletUa} Mobile`, expectedHops: 1, expectedFirstHop: '/dashboard', expectedHtml: 'index.html' },
+    { label: '其他 Mobile 浏览器', url: '/desktop-modern.html', ua: 'Mozilla/5.0 Mobile Safari/537.36', expectedHops: 1, expectedFirstHop: '/mobile/dashboard', expectedHtml: 'mobile.html' },
+    ...['Mingdao Application', 'MiniProgram', 'Feishu TTWebView'].map(host => ({
+      label: `Android 平板 ${host}`,
+      url: '/desktop-modern.html',
+      ua: `${androidTabletUa} ${host}`,
+      expectedHops: 1,
+      expectedFirstHop: '/mobile/dashboard',
+      expectedHtml: 'mobile.html',
+    })),
     { label: 'Mingdao Application + ?source=portaluser', url: '/desktop-modern.html?source=portaluser', ua: mingdaoAndroid103Ua, expectedHops: 1, expectedFirstHop: '/dashboard?source=portaluser', expectedHtml: 'index.html' },
   ];
 

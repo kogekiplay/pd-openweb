@@ -72,19 +72,14 @@ export function normalizeDesktopPathname(pathname: string, customSubPath?: strin
 
 export function isMobileUserAgent(userAgent: string): boolean {
   const ua = (userAgent || '').toLowerCase();
-  if (!ua) return false;
-  if (
-    ua.includes('mingdao application') ||
-    /iphone|ipad|ipod|android|midp|rv:1\.2\.3\.4|ucweb|windows ce|windows mobile|miniprogram|mobile huaweibrowser|\bmobile\b/i.test(
-      ua,
-    )
-  ) {
-    return true;
-  }
-  if (ua.includes('openharmony') && !/\(\s*pc\s*;/i.test(ua)) {
-    return true;
-  }
-  return false;
+  const hasMobileToken = /\bmobile\b/.test(ua);
+  // Keep the UA checks in sync with the first-paint guard in index.html.
+  return (
+    /mingdao application|miniprogram|feishu ttwebview/.test(ua) ||
+    /iphone|ipod|midp|rv:1\.2\.3\.4|ucweb|windows ce|windows mobile|mobile huaweibrowser/.test(ua) ||
+    (hasMobileToken && (ua.includes('android') || !/ipad|\btablet\b/.test(ua))) ||
+    (ua.includes('openharmony') && !/\(\s*(?:pc|tablet)\s*;/.test(ua))
+  );
 }
 
 export function isPublicAppHash(hash: string): boolean {
@@ -164,7 +159,7 @@ export function syncDesktopModernScope(pathname?: string, hash?: string): boolea
   const userAgent =
     win.navigator?.userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '') ?? '';
   const isMingDaoApp = Boolean(win.isMingDaoApp) || userAgent.toLowerCase().includes('mingdao application');
-  const isMobile = isMobileUserAgent(userAgent);
+  const isMobile = isMingDaoApp || isMobileUserAgent(userAgent);
   const isPortal =
     Boolean(win.md?.global?.Account?.isPortal) ||
     (typeof win.subPath === 'string' && win.subPath.toLowerCase().endsWith('/portal'));

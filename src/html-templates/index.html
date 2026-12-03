@@ -74,13 +74,13 @@
                 } catch (e) {}
 
                 var ua = (navigator.userAgent || '').toLowerCase();
+                var hasMobileToken = /\bmobile\b/.test(ua);
                 var isMobileOrApp =
                     Boolean(window.isMingDaoApp) ||
-                    ua.indexOf('mingdao application') >= 0 ||
-                    /iphone|ipad|ipod|android|midp|rv:1\.2\.3\.4|ucweb|windows ce|windows mobile|miniprogram|mobile huaweibrowser|\bmobile\b/i.test(
-                        ua,
-                    ) ||
-                    (ua.indexOf('openharmony') >= 0 && !/\(\s*pc\s*;/i.test(ua));
+                    /mingdao application|miniprogram|feishu ttwebview/.test(ua) ||
+                    /iphone|ipod|midp|rv:1\.2\.3\.4|ucweb|windows ce|windows mobile|mobile huaweibrowser/.test(ua) ||
+                    (hasMobileToken && (ua.indexOf('android') >= 0 || !/ipad|\btablet\b/.test(ua))) ||
+                    (ua.indexOf('openharmony') >= 0 && !/\(\s*(?:pc|tablet)\s*;/.test(ua));
                 if (isMobileOrApp) {
                     clearDesktopAttrs();
                     return;

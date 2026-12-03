@@ -7,6 +7,7 @@ const { transformFileSync } = require('../../scripts/spec-harness.ts');
 interface ScopeModule {
   DESKTOP_MODERN_ATTR: string;
   normalizeDesktopPathname: (pathname: string, customSubPath?: string) => string;
+  isMobileUserAgent: (userAgent: string) => boolean;
   isProtectedDesktopPath: (pathname: string, customSubPath?: string) => boolean;
   isPublicAppHash: (hash: string) => boolean;
   syncDesktopModernScope: (pathname?: string, hash?: string) => boolean;
@@ -26,6 +27,7 @@ function loadScope(): ScopeModule {
 const {
   DESKTOP_MODERN_ATTR,
   normalizeDesktopPathname,
+  isMobileUserAgent,
   isProtectedDesktopPath,
   isPublicAppHash,
   syncDesktopModernScope,
@@ -146,6 +148,40 @@ assert.strictEqual(isPublicAppHash('#PUBLICAPP/foo'), true);
 assert.strictEqual(isPublicAppHash('#normal'), false);
 
 // 2. 用相同宿主输入执行真实首屏脚本和运行时守卫。
+const androidTabletUa =
+  'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
+const samsungTabletUa =
+  'Mozilla/5.0 (Linux; Android 13; SM-X900) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36';
+const ipadMobileSafariUa =
+  'Mozilla/5.0 (iPad; CPU OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1';
+const tabletUas: Array<[string, string]> = [
+  ['Android 10; K', androidTabletUa],
+  ['Samsung SM-X900', samsungTabletUa],
+  ['iPad Safari', 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) Version/17.0 Safari/604.1'],
+  ['iPad Mobile Safari', ipadMobileSafariUa],
+  ['OpenHarmony Tablet', 'Mozilla/5.0 (Tablet; OpenHarmony 5.0)'],
+  ['其他 Tablet Mobile 浏览器', 'Mozilla/5.0 (Tablet) Mobile Safari/537.36'],
+];
+const mobileUas: Array<[string, string]> = [
+  ['Android 手机', 'Mozilla/5.0 (Linux; Android 13; Pixel 7) Chrome/116.0.0.0 Mobile Safari/537.36'],
+  ['Android + Mobile + Tablet', 'Mozilla/5.0 (Linux; Android 13; Tablet) Mobile Safari/537.36'],
+  ['iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile/15E148 Safari/604.1'],
+  ['平板明道 App', `${androidTabletUa} Mingdao Application`],
+  ['iPad 小程序', `${ipadMobileSafariUa} MiniProgram`],
+  ['平板飞书 WebView', `${samsungTabletUa} Feishu TTWebView`],
+  ['OpenHarmony 手机', 'Mozilla/5.0 (Phone; OpenHarmony 5.0)'],
+  ['其他 Mobile 浏览器', 'Mozilla/5.0 (Other) Mobile Safari/537.36'],
+  ...['iPod', 'MIDP', 'rv:1.2.3.4', 'UCWEB', 'Windows CE', 'Windows Mobile', 'Mobile HuaweiBrowser'].map(
+    (marker): [string, string] => [marker, `Mozilla/5.0 (Tablet) ${marker}`],
+  ),
+];
+for (const [label, userAgent] of tabletUas) {
+  assert.equal(isMobileUserAgent(userAgent), false, label);
+}
+for (const [label, userAgent] of mobileUas) {
+  assert.equal(isMobileUserAgent(userAgent), true, label);
+}
+
 const parityCases: ParityCase[] = [
   { label: '普通桌面默认开启', pathname: '/dashboard', expected: true },
   { label: '忽略旧 URL、存储和全局开关', pathname: '/dashboard', search: '?foo=1&pd_modern=0', legacySettings: true, expected: true },
@@ -159,11 +195,23 @@ const parityCases: ParityCase[] = [
   { label: '#PUBLICAPP 大小写无关强拒绝', pathname: '/app/example', search: '?pd_modern=1', hash: '#PUBLICAPP', expected: false },
   { label: '大小写无关 customSubPath 剥离命中 /print', pathname: '/HAP/PrInTfOrM/123', customSubPath: '/hap/', search: '?pd_modern=1', expected: false },
   { label: '大小写无关 customSubPath 剥离放行普通路径', pathname: '/HAP/app/123', customSubPath: '/hap/', expected: true },
-  { label: 'Mingdao App 标志强拒绝', pathname: '/dashboard', search: '?pd_modern=1', isMingDaoApp: true, expected: false },
-  { label: 'Mingdao App UA 强拒绝', pathname: '/dashboard', search: '?pd_modern=1', userAgent: 'Mozilla/5.0 Mingdao Application Android', expected: false },
+  { label: '平板 Mingdao App 标志强拒绝', pathname: '/dashboard', search: '?pd_modern=1', userAgent: androidTabletUa, isMingDaoApp: true, expected: false },
   { label: '移动端 UA 强拒绝', pathname: '/dashboard', search: '?pd_modern=1', isMobile: true, expected: false },
-  { label: '非 PC OpenHarmony 强拒绝', pathname: '/dashboard', userAgent: 'Mozilla/5.0 (Phone; OpenHarmony 5.0)', expected: false },
   { label: 'PC OpenHarmony 放行', pathname: '/dashboard', userAgent: 'Mozilla/5.0 (PC; OpenHarmony 5.0)', expected: true },
+  ...tabletUas.flatMap(([label, userAgent]) => [
+    { label: `${label} 普通桌面放行`, pathname: '/app/my', userAgent, expected: true },
+    ...['/mobile/dashboard', '/public/form/xxx', '/portal/app/123', '/print/123', '/embed/chart/123'].map(
+      pathname => ({ label: `${label} ${pathname} 强拒绝`, pathname, userAgent, expected: false }),
+    ),
+    { label: `${label} iframe 强拒绝`, pathname: '/app/my', userAgent, isInIframe: true, expected: false },
+  ]),
+  ...mobileUas.map(([label, userAgent]) => ({
+    label: `${label} 强拒绝`,
+    pathname: '/app/my',
+    search: '?pd_modern=1',
+    userAgent,
+    expected: false,
+  })),
   { label: '外部门户 isPortal 强拒绝', pathname: '/dashboard', search: '?pd_modern=1', isPortal: true, expected: false },
   { label: 'isPublicApp 强拒绝', pathname: '/dashboard', search: '?pd_modern=1', isPublicApp: true, expected: false },
   { label: 'subPath=/portal 强拒绝', pathname: '/dashboard', search: '?pd_modern=1', subPath: '/portal', expected: false },
@@ -409,16 +457,21 @@ for (const c of parityCases) {
 
     const desktopNavigator = fakeWin['navigator'];
     const redirects: string[] = [];
-    fakeWin['navigator'] = { userAgent: 'Mozilla/5.0 (iPad) Safari' };
     fakeWin['location'] = {
       pathname: '/HAP/desktop-modern',
       search: '?tab=1',
       hash: '#top',
       replace: (url: string) => redirects.push(url),
     };
+    fakeWin['navigator'] = { userAgent: androidTabletUa };
+    assert.strictEqual(normalizeDesktopModernEntryUrl(), true);
+    assert.strictEqual(replacedUrls[2], '/HAP/dashboard?tab=1#top');
+    assert.deepEqual(redirects, []);
+
+    fakeWin['navigator'] = { userAgent: 'Mozilla/5.0 (iPhone) Mobile Safari' };
     assert.strictEqual(normalizeDesktopModernEntryUrl(), true);
     assert.deepEqual(redirects, ['/HAP/mobile/dashboard?tab=1#top']);
-    assert.strictEqual(replacedUrls.length, 2);
+    assert.strictEqual(replacedUrls.length, 3);
     fakeWin['navigator'] = desktopNavigator;
     fakeWin['location'] = { pathname: '/hap/dashboard', search: '', hash: '' };
 
