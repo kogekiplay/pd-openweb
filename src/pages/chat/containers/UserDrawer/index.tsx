@@ -145,7 +145,7 @@ export default (props: UserDrawerProps) => {
                 onClose();
               }}
             >
-              <Icon className="textTertiary Font22" icon="business" />
+              <Icon className="textTertiary Font22" icon="admin_panel_settings" />
               <div className="flex mLeft15">{_l('组织管理')}</div>
             </div>
           ) : (
@@ -158,7 +158,7 @@ export default (props: UserDrawerProps) => {
               getPopupContainer={() => document.querySelector('.userDrawerWrap')}
             >
               <div className="flexRow alignItemsCenter pointer itemWrap mTop10">
-                <Icon className="textTertiary Font22" icon="business" />
+                <Icon className="textTertiary Font22" icon="admin_panel_settings" />
                 <div className="flex mLeft15">{_l('组织管理')}</div>
                 <Icon className="textTertiary Font12" icon="arrow-right" />
               </div>

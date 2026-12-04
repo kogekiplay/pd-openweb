@@ -103,7 +103,7 @@ export function AppearanceTriggerItem({ onClose }: UserDrawerThemeExtraProps) {
         }
       }}
     >
-      <Icon className="textTertiary Font22" icon="apps" />
+      <Icon className="textTertiary Font22" icon="color_lens" />
       <div className="flex mLeft15">外观偏好</div>
       <Icon className="textTertiary Font12" icon="arrow-right-border" />
     </div>

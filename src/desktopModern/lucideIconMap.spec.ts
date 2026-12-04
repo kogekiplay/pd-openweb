@@ -4,7 +4,8 @@ const assert: typeof import('node:assert/strict') = require('node:assert/strict'
 const fs: typeof import('node:fs') = require('node:fs');
 const path: typeof import('node:path') = require('node:path');
 const React: typeof import('react') = require('react');
-const { Boxes, LayoutGrid, Puzzle, Sparkles, Store }: typeof import('lucide-react') = require('lucide-react');
+const { Boxes, Building2, LayoutGrid, Palette, Puzzle, ShieldCheck, Sparkles, Store }: typeof import('lucide-react') =
+  require('lucide-react');
 const { renderToStaticMarkup }: typeof import('react-dom/server') = require('react-dom/server');
 const { installRequireHook } = require('../../scripts/spec-harness.ts') as { installRequireHook: () => void };
 
@@ -160,7 +161,9 @@ const requiredIcons = [
   'bellSchedule',
   'navigate_before',
   'department',
+  'admin_panel_settings',
   'business',
+  'color_lens',
   'hr_delete',
   'dashboard',
   'location',
@@ -186,6 +189,19 @@ assert.equal(getDesktopLucideIcon('merchant'), Store);
 assert.equal(getDesktopLucideIcon('cooperation'), Boxes);
 assert.equal(getDesktopLucideIcon('extension_black1'), Puzzle);
 assert.equal(getDesktopLucideIcon('grid_view'), LayoutGrid);
+
+// 用户抽屉与顶栏入口图标语义区分：组织管理 / 我的组织 / 外观偏好各自命中且互不重复
+const adminPanelIcon = getDesktopLucideIcon('admin_panel_settings');
+const businessIcon = getDesktopLucideIcon('business');
+const colorLensIcon = getDesktopLucideIcon('color_lens');
+assert.equal(adminPanelIcon, ShieldCheck);
+assert.equal(businessIcon, Building2);
+assert.equal(colorLensIcon, Palette);
+assert.equal(
+  new Set([adminPanelIcon, businessIcon, colorLensIcon]).size,
+  3,
+  'admin_panel_settings、business、color_lens 必须各自命中且互不重复',
+);
 
 // 3. 未命中映射表与自定义 fontClass/prefix 返回 null
 assert.equal(getDesktopLucideIcon('nonexistent_ming_glyph_xyz'), null);

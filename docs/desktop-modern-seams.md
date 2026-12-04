@@ -172,6 +172,7 @@
 | `src/pages/PageHeader/components/CommonUserHandle/ConnectAiDialog/index.less` | 修复连接 AI 弹窗标题渐变及分段栏组织色污染 | 复用皮肤中性面与可读前景，保留经典变量回退 | 核对关闭按钮区和亮暗选中对比度 |
 | `src/pages/PageHeader/components/CommonUserHandle/ConnectAiEntry.tsx` | 将连接 AI 改为原生按钮和 Sparkles | 沿用加载、授权和弹窗路径，使用语义主题色 | 核对键盘焦点、加载禁用及公共图标回退 |
 | `src/pages/PageHeader/components/CommonUserHandle/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/PageHeader/components/CommonUserHandle/index.tsx` | 顶栏组织管理入口改用公共 Icon 与 `admin_panel_settings` | 通过公共图标渲染槽在桌面命中 Lucide，经典与移动回退 iconfont | 核对顶栏组织管理入口布局、权限判断及与抽屉图标语义一致 |
 | `src/pages/PageHeader/components/IndexSide/Animated.spec.ts` | 验证侧栏动画生命周期 | 独立组件沙箱 | 同步动画时序、关闭及卸载测试 |
 | `src/pages/PageHeader/components/IndexSide/Animated.tsx` | 统一侧栏动画并协调面板位移 | 由通用侧栏组件处理动画状态 | 保留侧栏状态、减弱动效及退出后的清理 |
 | `src/pages/PageHeader/components/IndexSide/SideAppItem.tsx` | 左侧全局导航快捷应用使用共享图标块 | 保留原尺寸、事件和应用图标数据路径 | 核对窄侧栏对齐、展开和切换应用 |

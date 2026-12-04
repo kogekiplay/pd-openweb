@@ -137,7 +137,7 @@ let CommonUserHandle = class CommonUserHandle extends Component<any, any> {
             {type === 'dashboard' && hasProjectAdminAuth && !isSandboxEnvironment() && (
               <MdLink to={`/admin/home/${currentProject.projectId}`}>
                 <EntryWrap>
-                  <i className="icon icon-business Font20 TxtMiddle"></i>
+                  <Icon icon="admin_panel_settings" className="Font20 TxtMiddle" />
                   <span className="mLeft5 TxtMiddle">{_l('组织管理')}</span>
                 </EntryWrap>
               </MdLink>

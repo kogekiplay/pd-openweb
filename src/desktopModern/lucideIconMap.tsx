@@ -201,6 +201,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   home_set: Settings,
   manage: Wrench,
   'design-services': Palette,
+  color_lens: Palette,
   extension: Puzzle,
   extension_black1: Puzzle,
 
@@ -442,6 +443,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   'limit-principal': UserCog,
   department: Network,
   'main-department': Network,
+  admin_panel_settings: ShieldCheck,
   business: Building2,
 
   // 文件、知识库与草稿
