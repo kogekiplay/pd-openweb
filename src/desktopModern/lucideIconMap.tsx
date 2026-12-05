@@ -557,7 +557,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   follow: Bell,
 });
 
-const FILLED_ICONS = new Set(['star', 'star_3', 'home_page_fill', 'chat-full', 'fav-full']);
+const FILLED_ICONS = new Set(['star', 'star_3', 'task-star', 'home_page_fill', 'chat-full', 'fav-full']);
 
 export function getDesktopLucideIcon(icon?: string): LucideIcon | null {
   if (!icon) return null;
@@ -594,6 +594,7 @@ export const renderDesktopLucideIcon: IconRenderer = (params: IconRendererParams
         height="1em"
         strokeWidth={1.75}
         fill={FILLED_ICONS.has(params.icon) ? 'currentColor' : 'none'}
+        style={{ pointerEvents: 'none' }}
         aria-hidden="true"
       />
     </i>

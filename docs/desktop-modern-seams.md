@@ -355,6 +355,7 @@
 | `src/pages/AuthService/login/Container.tsx` | 以公共复选框呈现自动登录选项 | 复用受控状态和现有登录回调 | 核对点击、键盘、复选框状态和会话记忆 |
 | `src/pages/AuthService/style.spec.ts` | 验证登录画布、卡片及宿主兼容约束 | 检查实际生成的认证样式与组件源码 | 核对自定义背景优先级、移动规则及 Chrome 103 |
 | `src/pages/PageHeader/AppCenterHeader/index.tsx` | 应用中心顶栏接入公共图标渲染 | 既有图标名经 Icon 组件解析 | 核对组织切换、创建入口及 AI 入口 |
+| `src/pages/PageHeader/AppPkgHeader/LeftAppGroup/index.less` | 补充左侧应用分组拖拽落位高亮与尾部空白落位区样式 | 复用语义变量与原分组容器选择器 | 核对明暗及彩色侧栏的移入高亮与滚动高度 |
 | `src/pages/PageHeader/components/AddMenu/index.tsx` | 全局新建菜单接入公共图标 | 沿用原菜单操作及 iconfont 回退 | 核对项目、工作表、任务、日程及邀请入口 |
 | `src/pages/PageHeader/components/SwitchProject/index.tsx` | 组织切换菜单接入公共图标 | 保留触发器与既有图标名称 | 核对跨组织切换、邀请及下拉状态 |
 | `src/pages/calendar/modules/toolbar/toolbar.tsx` | 日历分类使用共享加载占位 HTML | 同步写入固定字符串，沿用分类回调清理 | 核对分类加载和完成后移除 `.MdLoader` |
@@ -373,6 +374,10 @@
 | `src/pages/workflow/components/ExecDialog/components/StepItem/index.tsx` | 同步构造审批意见链接 HTML | 保留相同链接检测、实体转义和 `filterXSS` | 核对现有链接、纯文本、属性和过滤行为 |
 | `src/pages/worksheet/common/WorkSheetFilter/components/FilterItem.tsx` | 筛选条件面板接入公共图标 | 保留筛选操作及图标样式类 | 核对保存、复制、切换权限和删除 |
 | `src/pages/worksheet/common/WorkSheetFilter/components/FilterTitleList.tsx` | 筛选列表接入公共图标与错误语义色 | 保留拖拽、可见性和编辑权限 | 核对列表排序、权限、失效筛选及搜索 |
+| `src/pages/worksheet/common/WorkSheetLeft/Drag.tsx` | 升级应用左侧导航拖拽排序命中区、零抖动落位线与尾部落位区 | 由 React-DnD 驱动真实起止回调，保留全部 4 种导航样式与后端排序接口 | 核对三级树移动、卡片视图 `onlyIconDrag` 及无意义邻位抑制 |
+| `src/pages/worksheet/common/WorkSheetLeft/WorkSheetLeft.tsx` | 在经典顶栏模式左侧列表末尾接入尾部落位区 | 仅非 `secondLevelGroup` 模式挂载，保留原滚动容器与新建入口 | 核对列表末尾拖放、收起态与权限隔离 |
+| `src/pages/worksheet/common/WorkSheetLeft/dragSortUtils.spec.ts` | 验证分组点击折叠过滤、拖拽分区命中、尾部落位与树重排 | 纯函数与模拟 DOM 节点单测，零外部依赖 | 随导航层级或拖拽规则变更同步更新断言 |
+| `src/pages/worksheet/common/WorkSheetLeft/dragSortUtils.ts` | 抽离分组点击折叠判定、拖拽分区命中与树重排纯逻辑 | 独立纯函数模块，由导航组件和 `Drag` 复用 | 核对四套导航样式、三级树约束与跨分组排序 ID 提取 |
 | `src/pages/worksheet/components/BaseColumnHead/BaseColumnHead.tsx` | 通用表头接入公共图标 | 保留排序、字段说明和遮罩状态 | 核对菜单、图标对齐与共享表头回退 |
 | `src/pages/worksheet/components/ChildTable/ChildTable.tsx` | 子表工具栏及行操作接入公共图标 | 沿用添加、导入、搜索和可编辑判断 | 核对行按钮及桌面与移动布局 |
 | `src/pages/worksheet/components/ChildTable/RowDetailModal.tsx` | 子表行详情导航接入公共图标 | 沿用切行、删除和关闭回调 | 核对首末行状态与操作权限 |

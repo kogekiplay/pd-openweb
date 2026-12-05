@@ -13,6 +13,7 @@ import * as sheetListActions from 'src/pages/worksheet/redux/actions/sheetList';
 import type { RootState } from 'src/redux/types';
 import { getAppFeaturesVisible } from 'src/utils/common';
 import CreateAppItem from './CreateAppItem';
+import { NavTailDropZone } from './Drag';
 import WorkSheetGroup from './WorkSheetGroup';
 import WorkSheetItem from './WorkSheetItem';
 import './WorkSheetLeft.less';
@@ -135,20 +136,39 @@ class WorkSheetLeft extends Component<any, any> {
         <div className="flex flexColumn overflowHidden">
           <Wrap>
             <DndProvider key="navigationList" context={window} backend={HTML5Backend}>
-              {data.map((item, index: number) => this.renderSheetAppItem(item, workSheetItemProps, index))}
+              {secondLevelGroup ? (
+                data.map((item, index: number) => this.renderSheetAppItem(item, workSheetItemProps, index))
+              ) : (
+                <div className="workSheetLeftScrollBody flexColumn">
+                  {data.map((item, index: number) => this.renderSheetAppItem(item, workSheetItemProps, index))}
+                  <CreateAppItem
+                    isCharge={isCharge}
+                    isUnfold={isUnfold}
+                    projectId={projectId}
+                    appId={appId}
+                    groupId={groupId}
+                    sheetListActions={sheetListActions}
+                    getSheetList={this.getSheetList}
+                    appPkg={appPkg}
+                  />
+                  {isCharge && data.length > 0 && (
+                    <NavTailDropZone
+                      appPkg={appPkg}
+                      isCharge={isCharge}
+                      acceptLayer={1}
+                      parentId={groupId}
+                      lastItem={{
+                        ...data[data.length - 1],
+                        layerIndex: 1,
+                        isAppItem: data[data.length - 1].type !== 2,
+                        parentId: groupId,
+                        index: data.length - 1,
+                      }}
+                    />
+                  )}
+                </div>
+              )}
             </DndProvider>
-            {!secondLevelGroup && (
-              <CreateAppItem
-                isCharge={isCharge}
-                isUnfold={isUnfold}
-                projectId={projectId}
-                appId={appId}
-                groupId={groupId}
-                sheetListActions={sheetListActions}
-                getSheetList={this.getSheetList}
-                appPkg={appPkg}
-              />
-            )}
           </Wrap>
         </div>
         {!secondLevelGroup && (

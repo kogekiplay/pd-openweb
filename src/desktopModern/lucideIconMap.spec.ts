@@ -292,25 +292,35 @@ assert.match(modernHtml, /^<i\b[^>]*class="ming Icon pd-lucide-icon icon-default
 assert.match(modernHtml, /title="搜索工作台"/);
 assert.match(modernHtml, /<svg\b[^>]*width="1em"[^>]*height="1em"/);
 assert.match(modernHtml, /stroke-width="1\.75"/);
+assert.match(modernHtml, /pointer-events:none/);
 assert.match(modernHtml, /aria-hidden="true"/);
 
-// 6. star 与 star_hollow 填充语义区分
-const filledStarHtml = renderToStaticMarkup(
-  React.createElement(
-    IconRendererContext.Provider,
-    { value: renderDesktopLucideIcon },
-    React.createElement(Icon, { icon: 'star' }),
-  ),
-);
-const hollowStarHtml = renderToStaticMarkup(
-  React.createElement(
-    IconRendererContext.Provider,
-    { value: renderDesktopLucideIcon },
-    React.createElement(Icon, { icon: 'star_hollow' }),
-  ),
-);
-assert.match(filledStarHtml, /fill="currentColor"/);
-assert.match(hollowStarHtml, /fill="none"/);
+const modernSvgChild = modernEl.props['children'] as ReactElement<{ style?: CSSProperties }>;
+assert.ok(React.isValidElement(modernSvgChild), '外层 <i> 内必须渲染 Lucide SVG 子元素');
+assert.equal(modernSvgChild.props.style?.pointerEvents, 'none', 'Lucide SVG 必须设置 pointerEvents: none');
+
+// 6. star / star_3 / task-star 实心与 star_hollow / star-hollow / star_outline 空心语义区分
+for (const filledIcon of ['star', 'star_3', 'task-star']) {
+  const html = renderToStaticMarkup(
+    React.createElement(
+      IconRendererContext.Provider,
+      { value: renderDesktopLucideIcon },
+      React.createElement(Icon, { icon: filledIcon }),
+    ),
+  );
+  assert.match(html, /fill="currentColor"/, `收藏实心图标 ${filledIcon} 必须使用 fill="currentColor"`);
+  assert.match(html, /pointer-events:none/, `图标 ${filledIcon} 内部 SVG 必须透传 pointer-events:none`);
+}
+for (const hollowIcon of ['star_hollow', 'star-hollow', 'star_outline']) {
+  const html = renderToStaticMarkup(
+    React.createElement(
+      IconRendererContext.Provider,
+      { value: renderDesktopLucideIcon },
+      React.createElement(Icon, { icon: hollowIcon }),
+    ),
+  );
+  assert.match(html, /fill="none"/, `未收藏空心图标 ${hollowIcon} 必须使用 fill="none"`);
+}
 
 // 7. 有 Provider 但未命中映射表时，Icon 自动回退经典 iconfont <i>（0 SVG）
 const fallbackHtml = renderToStaticMarkup(

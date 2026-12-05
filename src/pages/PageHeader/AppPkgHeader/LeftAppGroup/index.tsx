@@ -13,7 +13,8 @@ import { Icon, Menu, MenuItem, ScrollView, Skeleton, SvgIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import appManagementApi from 'src/api/appManagement';
 import CreateNew from 'worksheet/common/WorkSheetLeft/CreateNew';
-import Drag from 'worksheet/common/WorkSheetLeft/Drag';
+import Drag, { NavTailDropZone } from 'worksheet/common/WorkSheetLeft/Drag';
+import { shouldToggleGroupOnClick } from 'worksheet/common/WorkSheetLeft/dragSortUtils';
 import { convertColor } from 'worksheet/common/WorkSheetLeft/WorkSheetItem';
 import useGroupHeight from 'worksheet/common/WorkSheetLeft/useGroupHeight';
 import {
@@ -244,8 +245,11 @@ const AppSectionItem = props => {
         appItem={item}
         appPkg={appPkg}
         isCharge={sheet.isCharge}
+        onDragStart={() => {
+          setIsDrag(true);
+        }}
         onDragEnd={() => {
-          window.dragNow = null;
+          setIsDrag(false);
         }}
       >
         {!hideAppSection() && (
@@ -258,32 +262,16 @@ const AppSectionItem = props => {
               backgroundColor: isActive && bgColor(),
             }}
             onClick={e => {
-              const { classList } = e.target;
-
-              if (classList.contains('appGroup') || classList.contains('nameWrap') || classList.contains('arrowIcon')) {
-                props.setUnfoldAppSectionId(!childrenVisible ? item.workSheetId : null);
-                setChildrenVisible(!childrenVisible);
-                if (childrenVisible) {
-                  localStorage.setItem(childrenHideKey, 1);
-                } else {
-                  localStorage.removeItem(childrenHideKey);
-                }
+              if (edit || !shouldToggleGroupOnClick(e.target, e.currentTarget)) {
+                return;
               }
-            }}
-            onMouseDown={() => {
-              window.dragNow = Date.now();
-            }}
-            onMouseMove={() => {
-              const now = Date.now();
-
-              if (window.dragNow && now - window.dragNow > 50) {
-                setIsDrag(true);
-                setChildrenVisible(false);
+              props.setUnfoldAppSectionId(!childrenVisible ? item.workSheetId : null);
+              setChildrenVisible(!childrenVisible);
+              if (childrenVisible) {
+                localStorage.setItem(childrenHideKey, '1');
+              } else {
+                localStorage.removeItem(childrenHideKey);
               }
-            }}
-            onMouseUp={() => {
-              window.dragNow = null;
-              setIsDrag(false);
             }}
           >
             <div className="flex ellipsis bold nameWrap flexRow alignItemsCenter">
@@ -535,23 +523,36 @@ const LeftAppGroup = props => {
             {skeletonVisible && <Skeleton className="w100 h100 Absolute" />}
             <DndProvider key="navigationList" context={window} backend={HTML5Backend}>
               <ScrollView className={cx({ hide: skeletonVisible })}>
-                {appSectionDetail.map((data, index: number) => (
-                  <AppSectionItem
-                    key={data.workSheetId}
-                    ids={ids}
-                    skeletonVisible={skeletonVisible}
-                    item={{
-                      ...data,
-                      index,
-                    }}
-                    unfoldAppSectionId={unfoldAppSectionId}
-                    setUnfoldAppSectionId={setUnfoldAppSectionId}
-                    appSectionDetail={appSectionDetail}
-                    {...props}
-                    onUpdateAppSectionItem={handleUpdateAppSectionItem}
-                    onDelAppSection={handleDelAppSection}
-                  />
-                ))}
+                <div className="leftAppGroupScrollBody flexColumn">
+                  {appSectionDetail.map((data, index: number) => (
+                    <AppSectionItem
+                      key={data.workSheetId}
+                      ids={ids}
+                      skeletonVisible={skeletonVisible}
+                      item={{
+                        ...data,
+                        index,
+                      }}
+                      unfoldAppSectionId={unfoldAppSectionId}
+                      setUnfoldAppSectionId={setUnfoldAppSectionId}
+                      appSectionDetail={appSectionDetail}
+                      {...props}
+                      onUpdateAppSectionItem={handleUpdateAppSectionItem}
+                      onDelAppSection={handleDelAppSection}
+                    />
+                  ))}
+                  {props.sheet?.isCharge && appSectionDetail.length > 0 && (
+                    <NavTailDropZone
+                      appPkg={appPkg}
+                      isCharge={props.sheet.isCharge}
+                      acceptLayer={0}
+                      lastItem={{
+                        ...appSectionDetail[appSectionDetail.length - 1],
+                        index: appSectionDetail.length - 1,
+                      }}
+                    />
+                  )}
+                </div>
               </ScrollView>
             </DndProvider>
           </Fragment>

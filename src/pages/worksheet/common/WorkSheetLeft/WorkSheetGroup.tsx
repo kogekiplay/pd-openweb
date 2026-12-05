@@ -7,6 +7,7 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { canEditApp } from 'src/pages/worksheet/redux/actions/util';
 import { getTranslateInfo } from 'src/utils/app';
 import Drag from './Drag';
+import { shouldToggleGroupOnClick } from './dragSortUtils';
 import MoreOperation from './MoreOperation';
 import WorkSheetItem, { convertColor } from './WorkSheetItem';
 import useGroupHeight from './useGroupHeight';
@@ -119,19 +120,20 @@ export default function WorkSheetGroup(props) {
         appItem={appItem}
         appPkg={appPkg}
         isCharge={isCharge}
+        onDragStart={() => {
+          setIsDrag(true);
+        }}
         onDragEnd={() => {
-          window.dragNow = null;
+          setIsDrag(false);
         }}
       >
         <div
           className={cx('workSheetItem flexRow workSheetGroup', `workSheetItem-${workSheetId}`)}
           onClick={e => {
             if (sheetListVisible) {
-              const { classList } = e.target;
-
-              if (classList.contains('nameWrap') || classList.contains('name') || classList.contains('arrowIcon')) {
+              if (shouldToggleGroupOnClick(e.target, e.currentTarget)) {
                 if (!childrenVisible) {
-                  localStorage.setItem(childrenOpenKey, 1);
+                  localStorage.setItem(childrenOpenKey, '1');
                 } else {
                   localStorage.removeItem(childrenOpenKey);
                 }
@@ -140,21 +142,6 @@ export default function WorkSheetGroup(props) {
             } else {
               setPopupVisible(!popupVisible);
             }
-          }}
-          onMouseDown={() => {
-            window.dragNow = Date.now();
-          }}
-          onMouseMove={() => {
-            const now = Date.now();
-
-            if (window.dragNow && now - window.dragNow > 50) {
-              setIsDrag(true);
-              setChildrenVisible(false);
-            }
-          }}
-          onMouseUp={() => {
-            window.dragNow = null;
-            setIsDrag(false);
           }}
           style={{
             backgroundColor: isActive && bgColor(),

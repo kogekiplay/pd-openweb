@@ -21,8 +21,24 @@
       }
     }
   }
+  .scrollViewContainer .scroll-viewport {
+    display: flex;
+    flex-direction: column;
+  }
   .scroll-viewport > div:first-child {
     margin-top: 6px;
+  }
+  .workSheetLeftScrollBody {
+    flex: 1 0 auto;
+  }
+  .pd-drag-drop-into > .workSheetGroup {
+    background-color: var(--pd-drag-into-bg, var(--color-primary-transparent)) !important;
+    box-shadow: inset 0 0 0 1.5px var(--pd-drag-color, var(--color-primary));
+    border-radius: var(--radius-sm);
+  }
+  .pd-nav-tail-dropzone {
+    flex: 1 0 auto;
+    min-height: 120px;
   }
   .workSheetItem {
     color: inherit;
