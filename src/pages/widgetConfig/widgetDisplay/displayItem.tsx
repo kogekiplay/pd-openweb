@@ -68,7 +68,7 @@ const DisplayItemWrap = styled.div`
   }
   &.isActive,
   &:hover {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 15%, transparent);
+    box-shadow: 0 0 0 2px var(--color-primary-15);
     background-color: var(--color-background-primary);
     border-radius: var(--radius-sm);
     & > div:nth-child(1) > .operationWrap {

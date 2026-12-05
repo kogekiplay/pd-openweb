@@ -9,6 +9,7 @@ const { sentryWebpackPlugin } = require('@sentry/webpack-plugin');
 const MomentLocalesPlugin = require('moment-locales-webpack-plugin');
 const { EsbuildPlugin } = require('esbuild-loader');
 const { getWebpackCacheDirectory, getWebpackCacheName } = require('./webpackCache.ts');
+const { getEntryFromHtml, getEntryName } = require('./utils.ts');
 
 // Environment and build configuration
 const ENV = {
@@ -166,6 +167,19 @@ const ENTRIES = {
     'src/common/mdcss/iconfont/mdfont.css',
     'src/common/mdcss/animate.css',
   ],
+};
+
+const getEntries = (alonePath: string, pageEntries: Record<string, string>): import('webpack').EntryObject => {
+  const entries: import('webpack').EntryObject = { ...ENTRIES, ...pageEntries };
+  if (alonePath === 'single' && Object.keys(pageEntries).length) {
+    const filename = 'publicworksheet.html';
+    const page = getEntryFromHtml(filename, 'single');
+    const name = page?.src && getEntryName(page.src, filename);
+    if (name && pageEntries[name]) {
+      entries[name] = { import: pageEntries[name], dependOn: 'globals' };
+    }
+  }
+  return entries;
 };
 
 const recheckAvailableModulesAfterSplitChunks: import('webpack').WebpackPluginInstance = {
@@ -348,6 +362,8 @@ const DESKTOP_MODERN_MODULE_REGEXP = /[\\/]src[\\/]desktopModern[\\/]/;
 const GUNTER_VIEW_IMPLEMENTATION_REGEXP =
   /[\\/]src[\\/]pages[\\/]worksheet[\\/]views[\\/]GunterView[\\/](?!(?:config|util|virtual)\.ts(?:[?|]|$))/;
 const APP_ICON_RECOMMENDER_REGEXP = /[\\/]src[\\/]utils[\\/]domain[\\/]app[\\/]appIconRecommender\.ts(?:$|[?|])/;
+const ON_DEMAND_ASSISTANT_AND_CHAT_REGEXP =
+  /[\\/]src[\\/](?:components[\\/](?:Agent[\\/]|Mingo[\\/](?:modules[\\/]|ChatBot[\\/]components[\\/]|HelpAgentChat\.tsx))|pages[\\/]chat[\\/]containers[\\/]ChatPanel(?:Session(?:Info)?|Header)?[\\/])/;
 const asyncAppIconRecommender = createAsyncVendorCacheGroup('async-app-icon-recommender', APP_ICON_RECOMMENDER_REGEXP);
 const CORE_CSS_ENTRY_REGEXP =
   /(?:[\\/]node_modules[\\/]antd[\\/]dist[\\/]reset\.css|[\\/]src[\\/]common[\\/]mdcss[\\/](?:themes[\\/][^\\/]+\.less|basic\.css|iconfont[\\/]mdfont\.css|animate\.css))(?:\?|$|\|)/i;
@@ -401,7 +417,9 @@ const shouldSplitModule = module =>
   !isNoSplitPageModule(module) &&
   !isDesktopModernModule(module) &&
   !isAppIconRecommenderModule(module) &&
-  !isGunterViewImplementation(module);
+  !isGunterViewImplementation(module) &&
+  // The desktop HTML loads common eagerly, even when all of a module's callers are lazy.
+  !getModuleResourceCandidates(module).some(resource => ON_DEMAND_ASSISTANT_AND_CHAT_REGEXP.test(resource));
 
 const getSplitChunksConfig = alonePath => {
   const minChunks = ENV.isProduction ? 2 : 1;
@@ -517,9 +535,9 @@ const getInfrastructureLoggingConfig = () => {
 };
 
 // Main webpack configuration
-module.exports = function (alonePath = '') {
+module.exports = function (alonePath = '', pageEntries: Record<string, string> = {}) {
   return {
-    entry: ENTRIES,
+    entry: getEntries(alonePath, pageEntries),
     output: getOutputConfig(alonePath),
     mode: ENV.isProduction ? 'production' : 'development',
     cache: getCacheConfig(alonePath),

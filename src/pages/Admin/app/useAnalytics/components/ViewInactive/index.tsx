@@ -26,7 +26,7 @@ const DialogContent = styled.div`
   .description {
     width: 100%;
     padding: 10px var(--space-4);
-    background: color-mix(in srgb, var(--color-primary) 5%, transparent);
+    background: var(--color-primary-6);
     border-radius: var(--radius-sm);
     font-weight: 600;
     margin: var(--space-5) 0;

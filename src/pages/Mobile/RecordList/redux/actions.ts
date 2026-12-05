@@ -109,7 +109,7 @@ function fireWhenViewLoaded(view: any = {}, { controls = [] }: { controls?: Form
 
 // 处理分组数据
 function getGroupData({ data = [], view = {}, controls = [], groupKey, moreRows = [], currentKeyPageIndex = 1 }) {
-  let result = data;
+  const result = data.slice();
   const index = _.findIndex(result, v => v.key === groupKey);
 
   if (index > -1) {
@@ -124,11 +124,37 @@ function getGroupData({ data = [], view = {}, controls = [], groupKey, moreRows 
   return viewControls ? sortDataByGroupItems(result, view, controls) : result;
 }
 
+type RowRequests = {
+  version: number;
+  groupVersion: number;
+  request?: ReturnType<typeof sheetAjax.getFilterRows> | undefined;
+};
+const requestsByStore = new WeakMap<GetState, RowRequests>();
+
+function rowRequestsFor(getState: GetState) {
+  const requests: RowRequests = requestsByStore.get(getState) ?? { version: 0, groupVersion: 0 };
+  requestsByStore.set(getState, requests);
+  return requests;
+}
+
+function startRowQuery(dispatch: AppDispatch, getState: GetState) {
+  const requests = rowRequestsFor(getState);
+  const version = ++requests.version;
+  const { base, groupDataInfo } = getState().mobile;
+  if (base.type !== 'single') requests.request?.abort?.();
+  requests.request = undefined;
+  if (groupDataInfo.isGroupLoading) {
+    dispatch({ type: 'UPDATE_GROUP_DATA_INFO', data: { isGroupLoading: false } });
+  }
+  return version;
+}
+
 export const updateBase = base => (dispatch: AppDispatch, getState: GetState) => {
   const {
     worksheetInfo: { views, template },
   } = getState().mobile;
-  const prevViewId = _.get(getState(), 'mobile.base.viewId');
+  const prevBase = getState().mobile.base;
+  const prevViewId = prevBase.viewId;
   const viewChanged = prevViewId && base.viewId && prevViewId !== base.viewId;
   const view = _.find(views, v => v.viewId === base.viewId) || {};
   dispatch({ type: 'WORKSHEET_UPDATE_BASE', base });
@@ -139,6 +165,12 @@ export const updateBase = base => (dispatch: AppDispatch, getState: GetState) =>
   }
 
   dispatch({ type: 'MOBILE_UPDATE_BASE', base });
+  const nextBase = getState().mobile.base;
+  if (nextBase.worksheetId !== prevBase.worksheetId || nextBase.viewId !== prevViewId) {
+    startRowQuery(dispatch, getState);
+    dispatch({ type: 'MOBILE_FETCH_SHEETROW_SUCCESS' });
+    dispatch(updateIsPullRefreshing(false));
+  }
 };
 
 export const loadWorksheet = (noNeedGetApp?: unknown) => (dispatch: AppDispatch, getState: GetState) => {
@@ -359,11 +391,6 @@ export const loadSavedFilters = (worksheetId: string) => (dispatch: AppDispatch)
   });
 };
 
-const promiseRequests: Record<
-  string,
-  ApiResultOf<HapApi.MD.Web.Ajax.ResultModel.Worksheet.WorksheetRowsResult> | undefined
-> = {};
-
 export const fetchSheetRows =
   (param: Record<string, any> = {}) =>
   (dispatch: AppDispatch, getState: GetState) => {
@@ -383,6 +410,19 @@ export const fetchSheetRows =
     } = getState().mobile;
 
     const { appId, worksheetId, viewId, maxCount, type } = base;
+    if ((param.worksheetId && param.worksheetId !== worksheetId) || (param.viewId && viewId && param.viewId !== viewId)) {
+      return undefined;
+    }
+    const requests = rowRequestsFor(getState);
+    const version = startRowQuery(dispatch, getState);
+    const isCurrent = () => {
+      const currentBase = getState().mobile.base;
+      return version === requests.version && worksheetId === currentBase.worksheetId && viewId === currentBase.viewId;
+    };
+    const finish = () => {
+      dispatch({ type: 'MOBILE_FETCH_SHEETROW_SUCCESS' });
+      dispatch(updateIsPullRefreshing(false));
+    };
     let { views = [], template = {} } = worksheetInfo;
     views =
       base.type === 'single'
@@ -391,8 +431,10 @@ export const fetchSheetRows =
             v => _.get(v, 'advancedSetting.showhide') !== 'hide' && _.get(v, 'advancedSetting.showhide') !== 'spc&happ',
           );
     const view = _.find(views, v => v.viewId === viewId) || views[0];
-    let hasGroupFilter = !_.isEmpty(view.navGroup) && view.navGroup.length > 0; // 是否存在分组列表
-    if (hasGroupFilter && !_.includes([0, 1, 3, 4, 6], view.viewType)) return;
+    if (!worksheetId || !view || (view.navGroup?.length && !_.includes([0, 1, 3, 4, 6], view.viewType))) {
+      finish();
+      return undefined;
+    }
     const defaultViewId = _.get(views[0], 'viewId');
     const showCurrentView = _.some(views, v => v.viewId === viewId);
     const isMobileSingleView = type === 'single';
@@ -437,10 +479,6 @@ export const fetchSheetRows =
       extraParams.kanbanSize = param.kanbanSize;
     }
 
-    if (!worksheetId) {
-      return;
-    }
-
     // 筛选列表分栏模式下&不显示‘全部’项初始不调用接口
     if (
       !_.isEmpty(view.navGroup) &&
@@ -450,19 +488,13 @@ export const fetchSheetRows =
       _.isEmpty(mobileNavGroupFilters)
     ) {
       dispatch(changeMobileSheetRows([]));
-      return;
+      finish();
+      return undefined;
     }
 
     if (maxCount) {
       pageIndex = 1;
       pageSize = maxCount;
-    }
-
-    const requestId = viewId || defaultViewId;
-    const promiseRequest = promiseRequests[requestId];
-
-    if (promiseRequest && promiseRequest.abort && base.type !== 'single') {
-      promiseRequest.abort();
     }
 
     dispatch({ type: 'MOBILE_FETCH_SHEETROW_START' });
@@ -500,12 +532,10 @@ export const fetchSheetRows =
     }
 
     const currentRequest = sheetAjax.getFilterRows(params);
-    promiseRequests[requestId] = currentRequest;
-    currentRequest
+    requests.request = currentRequest;
+    return currentRequest
       .then(sheetRowsAndTem => {
-        if (promiseRequests[requestId] !== currentRequest) {
-          return;
-        }
+        if (!isCurrent()) return;
 
         const newData = sheetRowsAndTem && sheetRowsAndTem.data ? sheetRowsAndTem.data : [];
         let listData = getGroupData({
@@ -572,7 +602,6 @@ export const fetchSheetRows =
             data: listData,
           });
           dispatch(updateFormatData(listData));
-          dispatch({ type: 'MOBILE_CHANGE_CALENDAR_LOADING', data: false });
         }
 
         dispatch(changeSheetControls());
@@ -590,19 +619,14 @@ export const fetchSheetRows =
       })
       .catch(() => {})
       .finally(() => {
-        if (promiseRequests[requestId] !== currentRequest) {
-          return;
-        }
-
-        dispatch({ type: 'MOBILE_FETCH_SHEETROW_SUCCESS' });
-        dispatch(updateIsPullRefreshing(false));
-        promiseRequests[requestId] = undefined;
+        if (!isCurrent()) return;
+        requests.request = undefined;
+        if (isCalendar) dispatch({ type: 'MOBILE_CHANGE_CALENDAR_LOADING', data: false });
+        finish();
       });
   };
 
-export const loadGroupMore = groupKey => (dispatch: AppDispatch, getState: GetState) => {
-  dispatch({ type: 'UPDATE_GROUP_DATA_INFO', data: { isGroupLoading: true } });
-
+export const loadGroupMore = groupKey => async (dispatch: AppDispatch, getState: GetState) => {
   const {
     base,
     filters,
@@ -620,7 +644,16 @@ export const loadGroupMore = groupKey => (dispatch: AppDispatch, getState: GetSt
   let { views = [], template = {} } = worksheetInfo;
   const view = _.find(views, v => v.viewId === viewId) || views[0];
   const { keyWords, requestParams } = filters;
-  const { groupData, currentKeyPageIndex = 1 } = groupDataInfo;
+  const { currentKeyPageIndex = 1, isGroupLoading } = groupDataInfo;
+  if (isGroupLoading || !view || !groupDataInfo.groupData.some(group => group.key === groupKey)) return;
+
+  const requests = rowRequestsFor(getState);
+  const { version } = requests;
+  const groupVersion = ++requests.groupVersion;
+  const isCurrentView = () => {
+    const currentBase = getState().mobile.base;
+    return requests.version === version && currentBase.worksheetId === worksheetId && currentBase.viewId === viewId;
+  };
   const { chartId } = getRequest();
 
   const params = getFilledRequestParams({
@@ -642,13 +675,17 @@ export const loadGroupMore = groupKey => (dispatch: AppDispatch, getState: GetSt
     requestParams,
   });
 
-  sheetAjax.getFilterRows(params).then(({ data = [] }) => {
+  dispatch({ type: 'UPDATE_GROUP_DATA_INFO', data: { isGroupLoading: true } });
+  try {
+    const { data = [] } = await sheetAjax.getFilterRows(params);
+    if (!isCurrentView() || groupVersion !== requests.groupVersion) return;
+    const { groupData } = getState().mobile.groupDataInfo;
+    if (!groupData.some(group => group.key === groupKey)) return;
     const { rows = [] } = _.find(data, v => v.key === groupKey) || {};
 
     dispatch({
       type: 'UPDATE_GROUP_DATA_INFO',
       data: {
-        isGroupLoading: false,
         groupData: getGroupData({
           data: groupData,
           view,
@@ -666,23 +703,27 @@ export const loadGroupMore = groupKey => (dispatch: AppDispatch, getState: GetSt
     const btnIds = getSheetOperateButtonIds(operatesButtons);
 
     if (!_.isEmpty(rowIds) && !_.isEmpty(btnIds)) {
-      sheetAjax.checkWorksheetRowsBtn({ worksheetId, rowIds, btnIds }).then(result => {
-        const currentBase = getState().mobile.base;
-
-        if (currentBase.worksheetId !== worksheetId || currentBase.viewId !== viewId) {
-          return;
-        }
-
-        const buttonsCheckStatus = {};
-        result.forEach(item => {
-          item.rowIds.forEach((rowId: string) => {
-            buttonsCheckStatus[`${rowId}-${item.btnId}`] = true;
+      sheetAjax
+        .checkWorksheetRowsBtn({ worksheetId, rowIds, btnIds })
+        .then(result => {
+          if (!isCurrentView()) return;
+          const buttonsCheckStatus = {};
+          result.forEach(item => {
+            item.rowIds.forEach((rowId: string) => {
+              buttonsCheckStatus[`${rowId}-${item.btnId}`] = true;
+            });
           });
-        });
-        dispatch(updateButtonsCheckStatus(buttonsCheckStatus, { rowIds, btnIds }));
-      });
+          dispatch(updateButtonsCheckStatus(buttonsCheckStatus, { rowIds, btnIds }));
+        })
+        .catch(() => {});
     }
-  });
+  } catch {
+    // Leave the group and page index available for retry.
+  } finally {
+    if (isCurrentView() && groupVersion === requests.groupVersion) {
+      dispatch({ type: 'UPDATE_GROUP_DATA_INFO', data: { isGroupLoading: false } });
+    }
+  }
 };
 
 export const changeMobileSheetRows = data => (dispatch: AppDispatch) => {
@@ -796,7 +837,10 @@ export const resetSheetView = () => (dispatch: AppDispatch) => {
   dispatch(fetchSheetRows());
 };
 
-export const emptySheetRows = () => (dispatch: AppDispatch) => {
+export const emptySheetRows = () => (dispatch: AppDispatch, getState: GetState) => {
+  startRowQuery(dispatch, getState);
+  dispatch({ type: 'MOBILE_FETCH_SHEETROW_SUCCESS' });
+  dispatch(updateIsPullRefreshing(false));
   dispatch(changeMobileSheetRows([]));
   dispatch({ type: 'MOBILE_WORK_SHEET_INFO', data: {} });
 };

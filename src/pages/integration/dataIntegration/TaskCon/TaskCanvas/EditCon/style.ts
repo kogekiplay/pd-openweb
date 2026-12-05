@@ -119,7 +119,7 @@ export const WrapL = styled.div`
         font-weight: 400;
       }
       &.isCur {
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+        background: var(--color-primary-10);
         border: 1px solid var(--color-primary);
         color: var(--color-primary-text);
       }

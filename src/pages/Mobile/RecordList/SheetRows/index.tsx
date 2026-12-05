@@ -207,6 +207,8 @@ class SheetRows extends Component<any, any> {
     const { groupData } = groupDataInfo;
     const { currentGroupKey } = this.state;
     const isGroup = _.get(view, 'advancedSetting.groupsetting');
+    const previewGroup =
+      previewRecordId && isGroup && currentGroupKey ? _.find(groupData, v => v.key === currentGroupKey) : undefined;
 
     return (
       <Fragment>
@@ -239,11 +241,7 @@ class SheetRows extends Component<any, any> {
           canLoadSwitchRecord={true}
           isCharge={isCharge}
           worksheetInfo={worksheetInfo}
-          currentSheetRows={
-            previewRecordId && isGroup && currentGroupKey
-              ? (_.find(groupData, v => v.key === currentGroupKey) || {}).rows.map(o => safeParse(o))
-              : currentSheetRows
-          }
+          currentSheetRows={previewGroup?.rows?.map(o => safeParse(o)) ?? currentSheetRows}
           loadNextPageRecords={this.props.changePageIndex}
           loadedRecordsOver={!(!sheetRowLoading && sheetView.isMore)}
           changeMobileSheetRows={this.props.changeMobileSheetRows}

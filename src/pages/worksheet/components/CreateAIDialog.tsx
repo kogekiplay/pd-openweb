@@ -54,7 +54,7 @@ const AIActionDialogWrap = styled(Dialog)`
       background: var(--color-background-secondary);
     }
     &.active {
-      background: var(--ai-item-selected-background, color-mix(in srgb, var(--app-primary-color) 6%, transparent));
+      background: var(--ai-item-selected-background, var(--color-primary-6));
       border: 1px solid var(--app-primary-color);
       .summary {
         color: var(--app-primary-color);

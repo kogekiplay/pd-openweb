@@ -66,7 +66,7 @@ export const Wrap = styled.div`
       }
     }
     &:hover {
-      background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      background: var(--color-primary-10);
       border: 2px dashed var(--color-primary);
       .delete {
         display: block;

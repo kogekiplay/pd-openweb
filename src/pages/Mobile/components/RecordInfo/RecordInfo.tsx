@@ -41,7 +41,7 @@ import { Abnormal, Loading } from './RecordState';
 import './RecordInfo.less';
 
 const imgAndVideoReg = /(swf|avi|flv|mpg|rm|mov|wav|asf|3gp|mkv|rmvb|mp4|gif|png|jpg|jpeg|webp|svg|psd|bmp|tif|tiff)/i;
-let RecordInfo = class RecordInfo extends Component<any, any> {
+class RecordInfo extends Component<any, any> {
   declare submitType: string;
   declare ignoreUpdateRelationCount: boolean | undefined;
   declare recordEditLock: RecordEditLock | undefined;
@@ -50,6 +50,11 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
   declare confirmHandler: ReturnType<typeof ActionSheet.show> | null;
   /** ChatCount 组件实例 ref（唯一挂载点 ref={this.chatCountRef}） */
   declare chatCountRef: React.RefObject<ChatCount | null>;
+  declare refreshEvents: Record<string, (options?: { noLoading?: boolean }) => void>;
+  private disposed = false;
+  private rowVersion = 0;
+  private loadVersion = 0;
+  private payVersion = 0;
 
   constructor(props) {
     super(props);
@@ -82,7 +87,6 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
     this.refreshEvents = {};
     this.cellObjs = {};
     this.confirmHandler = null;
-    this.debounceRefresh = _.debounce(this.refreshEvent, 1000);
     this.draftType = 'save'; // save: 保存  submit: 提交,
 
     this.chatCountRef = createRef<ChatCount>();
@@ -112,26 +116,35 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
   customwidget = React.createRef();
 
   override componentDidMount() {
+    this.disposed = false;
     emitter.addListener('MOBILE_RELOAD_RECORD_INFO', this.debounceRefresh);
     this.loadRecord();
     this.getPayConfig();
-
-    if (this.props.isLandPage) {
-      worksheetApi
-        .getWorksheetInfo({
-          worksheetId: this.props.worksheetId,
-        })
-        .then(res => {
-          this.setState({
-            landPageWorksheetInfo: res,
-          });
-        });
-    }
+    this.loadLandPageWorksheetInfo();
   }
 
+  loadLandPageWorksheetInfo = () => {
+    if (this.props.isLandPage) {
+      const version = this.rowVersion;
+      return worksheetApi
+        .getWorksheetInfo({ worksheetId: this.props.worksheetId })
+        .then(res => {
+          if (this.isCurrentRow(version)) this.setState({ landPageWorksheetInfo: res });
+        })
+        .catch(error => {
+          if (this.isCurrentRow(version)) console.error(error);
+        });
+    }
+    return undefined;
+  };
+
   override componentDidUpdate(prevProps) {
-    const { relationRow } = this.props;
+    const { relationRow, recordId, worksheetId, viewId } = this.props;
     const { currentTab, isEditRecord } = this.state;
+    if (recordId !== prevProps.recordId || worksheetId !== prevProps.worksheetId || viewId !== prevProps.viewId) {
+      this.changeRecord(recordId !== prevProps.recordId ? recordId : this.state.recordId);
+      return;
+    }
 
     if (
       this.customwidget &&
@@ -154,8 +167,58 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
   }
 
   override componentWillUnmount() {
-    this.recordEditLock?.destroy();
+    this.disposed = true;
+    this.invalidateRow();
     emitter.removeListener('MOBILE_RELOAD_RECORD_INFO', this.debounceRefresh);
+  }
+
+  private isCurrentRow(version: number) {
+    return !this.disposed && version === this.rowVersion;
+  }
+
+  private isCurrentLoad(version: number) {
+    return !this.disposed && version === this.loadVersion;
+  }
+
+  private clearRecordEditLock() {
+    this.recordEditLock?.checkAndLock.cancel();
+    this.recordEditLock?.destroy();
+    this.recordEditLock = undefined;
+  }
+
+  private invalidateRow() {
+    this.rowVersion += 1;
+    this.loadVersion += 1;
+    this.payVersion += 1;
+    this.debounceRefresh.cancel();
+    this.refreshEvents = {};
+    this.clearRecordEditLock();
+  }
+
+  private changeRecord(recordId: string) {
+    if (this.disposed) return;
+    this.invalidateRow();
+    const version = this.rowVersion;
+    this.setState(
+      {
+        recordId,
+        loading: true,
+        abnormal: false,
+        payConfig: {},
+        submitLoading: false,
+        refreshBtnNeedLoading: false,
+        isSettingTempData: false,
+        restoreVisible: false,
+        editLockedUser: null,
+        isRecordLock: false,
+      },
+      () => {
+        if (!this.isCurrentRow(version)) return;
+        this.loadRecord();
+        this.getPayConfig();
+        this.loadLandPageWorksheetInfo();
+      },
+    );
   }
 
   getIsEditLockOpen = recordInfo => {
@@ -171,30 +234,44 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
     );
   };
   refreshEvent = ({ worksheetId, recordId }: { worksheetId?: string; recordId?: string; [key: string]: any }) => {
-    if (worksheetId === this.props.worksheetId && recordId === this.props.recordId) {
+    if (!this.disposed && worksheetId === this.props.worksheetId && recordId === this.state.recordId) {
       this.refreshRecord();
     }
-  }; // 获取支付信息
+  };
 
+  private readonly debounceRefresh = _.debounce(this.refreshEvent, 1000);
+
+  // 获取支付信息
   getPayConfig = () => {
+    if (this.disposed) return undefined;
+    const version = ++this.payVersion;
+    const isCurrent = () => !this.disposed && version === this.payVersion;
     const { worksheetId, viewId, enablePayment, from } = this.props;
     const { recordId } = this.state;
-    if (!((enablePayment || location.search.includes('payshare=true')) && from !== 21)) return;
-    paymentAjax
+    const isOtherPayment = location.search.includes('payshare=true');
+    if (!(enablePayment || isOtherPayment) || from === RECORD_INFO_FROM.DRAFT) return undefined;
+    return paymentAjax
       .checkPayOrderForRowDetail({
         worksheetId,
         rowId: recordId,
         viewId,
-        isOtherPayment: location.search.includes('payshare=true'),
+        isOtherPayment,
       })
       .then(res => {
+        if (!isCurrent()) return;
         this.setState({
           payConfig: res,
           random: Date.now(),
         });
+      })
+      .catch(error => {
+        if (isCurrent()) console.error(error);
       });
   };
   loadRecord = async ({ needReLoadSheetSwitch = true } = {}, cb = _.noop) => {
+    if (this.disposed) return;
+    const version = ++this.loadVersion;
+    const isCurrent = () => this.isCurrentLoad(version);
     const {
       from,
       view = {},
@@ -232,11 +309,13 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
         relationWorksheetId,
         discussId: this.discussId,
       });
+      if (!isCurrent()) return;
 
       if (needReLoadSheetSwitch) {
         switchPermit = await worksheetApi.getSwitchPermit({
           worksheetId,
         });
+        if (!isCurrent()) return;
       }
 
       data.worksheetName = getTranslateInfo(appId, null, worksheetId).name || data.worksheetName; // 设置隐藏字段的 hidden 属性
@@ -275,22 +354,21 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
         recordInfo.allowDelete = false;
       }
 
+      this.clearRecordEditLock();
       if (this.getIsEditLockOpen(recordInfo)) {
-        if (this.recordEditLock) {
-          this.recordEditLock.destroy();
-          this.recordEditLock.checkAndLock.cancel();
-        }
-
         this.recordEditLock = new RecordEditLock({
           worksheetId,
           recordId,
           rowEditLock: safeParse(_.get(recordInfo, 'advancedSetting.roweditlock')) || {},
-          updateLockedUser: userInfo =>
-            this.setState({
-              editLockedUser: userInfo,
-            }),
-          onLockCallBack: () => this.handleCancelSave(),
-          onRefreshRecord: () => this.handleCancelSave(this.refreshRecord),
+          updateLockedUser: userInfo => {
+            if (isCurrent()) this.setState({ editLockedUser: userInfo });
+          },
+          onLockCallBack: () => {
+            if (isCurrent()) this.handleCancelSave();
+          },
+          onRefreshRecord: () => {
+            if (isCurrent()) this.handleCancelSave(this.refreshRecord);
+          },
         });
       }
 
@@ -314,13 +392,16 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
           }),
           tempFormData: data.formData,
           loading: false,
+          abnormal: false,
           refreshBtnNeedLoading: false,
           switchPermit,
           isRecordLock: data.isLock,
         },
         (...args) => {
+          if (!isCurrent()) return;
           cb(...args);
-          this.getPortalConfigSet();
+          if (!isCurrent()) return;
+          this.getPortalConfigSet(version);
 
           if (_.isFunction(this.props.updateRow) && !data.isViewData && _.isFunction(this.props.onClose)) {
             const rowData = safeParse(data.rowData);
@@ -332,7 +413,7 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
             this.props.onClose();
           }
 
-          if (window.isWeiXin) {
+          if (isCurrent() && window.isWeiXin) {
             ShareCardConfig({
               title: renderCellText((data.formData || []).find(o => o.attribute === 1)),
               projectId: recordInfo?.projectId,
@@ -344,6 +425,7 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
         },
       );
     } catch (thrown) {
+      if (!isCurrent()) return;
       const err = thrown as ApiRejection;
       console.error(err);
 
@@ -363,16 +445,19 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
     }
   };
   updateRecordLock = () => {
+    if (this.disposed) return;
+    const version = this.loadVersion;
     const { recordInfo } = this.state;
 
     if (recordInfo?.roleType === 2 && !isPublicLink()) {
       updateRecordLockStatus(
         {
-          ..._.pick(this.props, ['appId', 'viewId', 'worksheetId', 'recordId']),
+          ..._.pick(this.props, ['appId', 'viewId', 'worksheetId']),
+          recordId: this.state.recordId,
           updateType: this.state.isRecordLock ? 42 : 41,
         },
         (_err, resdata) => {
-          if (resdata) {
+          if (resdata && this.isCurrentLoad(version)) {
             this.setState({
               isRecordLock: resdata.sys_lock,
             });
@@ -390,13 +475,15 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
     }
   };
   refreshRecord = () => {
-    if (this.state.isEditRecord || this.state.refreshBtnNeedLoading) {
+    if (this.disposed || this.state.isEditRecord || this.state.refreshBtnNeedLoading) {
       return;
     }
 
     const isPublicForm = _.get(window, 'shareState.isPublicForm') && window.shareState.shareId;
+    const version = this.rowVersion;
 
     this.setState({ refreshBtnNeedLoading: true }, () => {
+      if (!this.isCurrentRow(version)) return;
       addBehaviorLog('worksheetRecord', this.props.worksheetId, { rowId: this.state.recordBase?.recordId }); // 埋点
       this.loadRecord(
         {
@@ -420,7 +507,7 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
       this.chatCountRef.current.getDiscussionsCount();
     }
   };
-  getPortalConfigSet = async () => {
+  getPortalConfigSet = async (version: number) => {
     const { appId, getDataType } = this.props;
     const { recordInfo, recordBase } = this.state;
     const { viewId } = recordBase;
@@ -452,9 +539,12 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
       }
     }
 
-    portalConfigSet.allowExAccountDiscuss = portalConfigSet.allowExAccountDiscuss && portalConfigSet.isEnable;
+    if (!this.isCurrentLoad(version)) return;
     this.setState({
-      externalPortalConfig: portalConfigSet,
+      externalPortalConfig: {
+        ...portalConfigSet,
+        allowExAccountDiscuss: portalConfigSet.allowExAccountDiscuss && portalConfigSet.isEnable,
+      },
     });
   };
   handleFormChange = (data, ids = []) => {
@@ -484,12 +574,14 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
     }
   };
   loadTempValue = updateTime => {
+    const version = this.loadVersion;
     const { recordBase, tempFormData, formChanged } = this.state;
     const { recordId, viewId } = recordBase;
     if (!viewId) return;
     let tempData: string | null | undefined;
 
     const handleFillValue = () => {
+      if (!this.isCurrentLoad(version)) return;
       if (tempData && !formChanged) {
         let savedData: TempRecordSnapshot | undefined;
         try {
@@ -560,7 +652,7 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
             () => {},
           );
           setTimeout(() => {
-            if (this.customwidget.current && this.customwidget.current.dataFormat) {
+            if (this.isCurrentLoad(version) && this.customwidget.current?.dataFormat) {
               this.customwidget.current.dataFormat.controlIds = tempFormData
                 .filter(c => value[c.controlId] && !((c.type === 29 && c.enumDefault !== 1) || c.type === 34))
                 .map(c => c.controlId);
@@ -581,6 +673,7 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
           handleFillValue();
         })
         .catch(error => {
+          if (!this.isCurrentLoad(version)) return;
           console.error(error);
           this.setState({ isSettingTempData: false });
         });
@@ -625,6 +718,7 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
     });
   };
   handleCancelSave = (cb = () => {}) => {
+    const version = this.rowVersion;
     const { updateEditStatus = () => {} } = this.props;
     const { recordBase } = this.state;
     this.recordEditLock?.cancelEditLock();
@@ -638,7 +732,8 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
         random: Date.now(),
       },
       () => {
-        this.customwidget.current.dataFormat.callStore('cancelChange');
+        if (!this.isCurrentRow(version)) return;
+        this.customwidget.current?.dataFormat?.callStore('cancelChange');
         this.abortChildTable();
         _.isFunction(cb) && cb();
       },
@@ -670,6 +765,9 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
     });
   };
   handleSave = (error, { data, updateControlIds, isQuickUpdateCheck }) => {
+    if (this.disposed) return;
+    const version = this.rowVersion;
+    const isCurrent = () => this.isCurrentRow(version);
     const {
       allowEmptySubmit,
       isRelateRecord,
@@ -728,17 +826,19 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
           recordId: recordBase.recordId,
           rules: _.get(this.props, 'worksheetInfo.rules'),
           triggerUniqueError: badData => {
-            if (this.customwidget.current && _.isFunction(this.customwidget.current.uniqueErrorUpdate)) {
+            if (isCurrent() && _.isFunction(this.customwidget.current?.uniqueErrorUpdate)) {
               this.customwidget.current.uniqueErrorUpdate(badData);
             }
           },
           onSubmitEnd: () => {
+            if (!isCurrent()) return;
             this.setState({
               submitLoading: false,
             });
             onClose();
           },
           onSubmitSuccess: rowData => {
+            if (!isCurrent()) return;
             // 更新草稿列表
             if (_.isFunction(updateDraftList)) {
               updateDraftList(recordBase.recordId);
@@ -755,7 +855,9 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
           },
         },
         err => {
+          if (!isCurrent()) return;
           setTimeout(() => {
+            if (!isCurrent()) return;
             this.setState({
               submitLoading: false,
             });
@@ -788,20 +890,23 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
         workId,
         data,
         updateControlIds,
-        updateSuccess,
+        updateSuccess: updateSuccess && ((ids, changes, row) => {
+          if (isCurrent()) updateSuccess(ids, changes, row);
+        }),
         isDraft,
         allowEmptySubmit,
         draftType: this.draftType,
         triggerUniqueError: badData => {
-          if (this.customwidget.current && _.isFunction(this.customwidget.current.uniqueErrorUpdate)) {
+          if (isCurrent() && _.isFunction(this.customwidget.current?.uniqueErrorUpdate)) {
             this.customwidget.current.uniqueErrorUpdate(badData);
           }
         },
         alertLockError: () => {
-          alert(_l('记录已锁定，无法保存'), 3);
+          if (isCurrent()) alert(_l('记录已锁定，无法保存'), 3);
         },
       },
       (err, resdata, logId) => {
+        if (!isCurrent()) return;
         this.setState({
           submitLoading: false,
         });
@@ -1184,7 +1289,7 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
   loadSwitchRecord = props => {
     const { currentSheetRows = [], loadNextPageRecords = () => {}, loadedRecordsOver } = props || this.props;
     const { recordId, loading, isNextRecord } = this.state;
-    if (loading || _.isEmpty(currentSheetRows)) return;
+    if (this.disposed || loading || _.isEmpty(currentSheetRows)) return;
 
     const index = _.findIndex(currentSheetRows, record => {
       return record && record.rowid === recordId;
@@ -1208,19 +1313,7 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
 
     addBehaviorLog('worksheetRecord', this.props.worksheetId, { rowId: newRecordId }); // 埋点
 
-    this.setState(
-      {
-        recordId: newRecordId,
-        loading: true,
-        currentRecordIndex: _.findIndex(currentSheetRows, record => {
-          return record && record.rowid === newRecordId;
-        }),
-      },
-      () => {
-        this.loadRecord();
-        this.getPayConfig();
-      },
-    );
+    this.changeRecord(newRecordId);
   };
   handleDeleteSuccess = (rowid: string) => {
     const { isModal, onClose = () => {}, deleteRow, deleteCallback = () => {} } = this.props;
@@ -1481,9 +1574,8 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
       </Wrap>
     );
   }
-};
-RecordInfo = connect(
+}
+export default connect(
   (state: RootState) => ({ ..._.pick(state.mobile, ['relationRow']) }),
   dispatch => bindActionCreators({ ..._.pick(actions, ['updateRelationRows', 'updateActionParams']) }, dispatch),
 )(RecordInfo);
-export default RecordInfo;

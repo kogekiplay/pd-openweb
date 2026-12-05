@@ -111,7 +111,7 @@ assert.equal(helpers.addSubPathOfRoutes(routes), routes, 'No configured prefix p
 window.subPath = '/tenant';
 for (const agent of [
   'iPhone OS',
-  'Android',
+  'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36',
   'miniprogram',
   'Mingdao Application',
   'mobile HuaweiBrowser',
@@ -120,6 +120,9 @@ for (const agent of [
   navigator.userAgent = agent;
   assert.equal(helpers.browserIsMobile(), true);
 }
+navigator.userAgent =
+  'Mozilla/5.0 (Linux; Android 14; Pixel Tablet) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36';
+assert.equal(helpers.browserIsMobile(), false, 'Android tablets without a Mobile token keep the desktop route');
 navigator.userAgent = 'Mozilla Desktop';
 assert.equal(helpers.browserIsMobile(), false);
 navigator.userAgent = 'Mozilla/5.0 ( PC ; OpenHarmony)';

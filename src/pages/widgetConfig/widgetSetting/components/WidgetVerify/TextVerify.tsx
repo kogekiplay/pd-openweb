@@ -110,7 +110,7 @@ const FormatInfo = styled.div`
       margin: 0;
       background: var(--color-background-secondary);
       &:hover {
-        background: color-mix(in srgb, var(--color-primary) 5%, transparent);
+        background: var(--color-primary-6);
       }
       .editFilter {
         display: none;

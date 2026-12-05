@@ -1,13 +1,17 @@
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
 const fs: typeof import('node:fs') = require('node:fs');
 const path: typeof import('node:path') = require('node:path');
+const os: typeof import('node:os') = require('node:os');
+const vm: typeof import('node:vm') = require('node:vm');
 const cheerio: typeof import('cheerio') = require('cheerio');
+const webpack: typeof import('webpack') = require('webpack');
 const harness: import('../scripts/spec-harness').SpecHarness = require('../scripts/spec-harness.ts');
 
 const root = path.resolve(__dirname, '..');
 const originalSource = process.env['CI_GENERATE_BEFORE_SOURCE'];
 const source = fs.readFileSync(path.join(__dirname, 'generate.ts'), 'utf8');
 const ciUtils: {
+  findEntryMap: (type: string) => Record<string, string>;
   getEntryName: (src: string, filename: string) => string;
   getEntryFromHtml: (filename: string) => { type: string; src: string | null; origin: string } | undefined;
 } = require('./utils.ts');
@@ -109,6 +113,64 @@ named['css'] = { css: 'base.css', js: { unused: true } };
 named['fixture-entry'] = { js: 'fixture.js', css: 'fixture.css' };
 // AssetsPlugin puts unnamed asynchronous chunks/assets under an empty key.
 const aggregate = { js: ['async-a.js', 'async-b.js'], css: ['async-a.css'], png: ['image.png'] };
+
+async function verifySingleRuntime(config: import('webpack').EntryObject, publicName: string, authName: string) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'single-entry-spec-'));
+  try {
+    fs.writeFileSync(path.join(directory, 'shared.js'), 'module.exports = "shared-module-marker";');
+    fs.writeFileSync(path.join(directory, 'cookies.js'), 'globalThis.trace.push("cookies");');
+    for (const name of ['globals', 'public', 'auth']) {
+      fs.writeFileSync(path.join(directory, `${name}.js`), `globalThis.trace.push("${name}:" + require("./shared"));`);
+    }
+    const publicEntry = config[publicName];
+    assert.ok(publicEntry && typeof publicEntry === 'object' && !Array.isArray(publicEntry));
+    const compiler = webpack({
+      context: directory,
+      mode: 'production',
+      entry: {
+        cookies: './cookies.js',
+        globals: './globals.js',
+        [publicName]: { ...publicEntry, import: './public.js' },
+        [authName]: './auth.js',
+      },
+      output: { path: directory, filename: '[name].entry.js', publicPath: '/dist/single/pack/' },
+      optimization: { runtimeChunk: 'single', minimize: false },
+    });
+    assert.ok(compiler);
+    try {
+      const stats = await new Promise<import('webpack').Stats>((resolve, reject) => {
+        compiler.run((error, result) => {
+          if (error || !result) reject(error ?? new Error('Missing fixture compiler stats'));
+          else resolve(result);
+        });
+      });
+      assert.equal(stats.hasErrors(), false, stats.toString({ errors: true, all: false }));
+    } finally {
+      await new Promise<void>((resolve, reject) => {
+        compiler.close(error => (error ? reject(error) : resolve()));
+      });
+    }
+    const text = (name: string) => fs.readFileSync(path.join(directory, `${name}.entry.js`), 'utf8');
+    assert.match(text('globals'), /shared-module-marker/);
+    assert.doesNotMatch(text(publicName), /shared-module-marker/);
+    assert.match(text(authName), /shared-module-marker/);
+
+    const execute = (names: string[]) => {
+      const trace: string[] = [];
+      const sandbox = { trace };
+      const context = vm.createContext({ ...sandbox, self: sandbox });
+      names.forEach(name => vm.runInContext(text(name), context));
+      return trace;
+    };
+    assert.deepEqual(execute(['runtime', 'cookies', 'globals', publicName]), [
+      'cookies', 'globals:shared-module-marker', 'public:shared-module-marker',
+    ]);
+    assert.deepEqual(execute(['runtime', 'cookies', authName]), ['cookies', 'auth:shared-module-marker']);
+  } finally {
+    fs.rmSync(directory, { force: true, recursive: true });
+  }
+}
+
 async function main(): Promise<void> {
   const cases: Scenario[] = [];
   for (const type of ['index', 'single', 'singleExtractModules']) {
@@ -153,6 +215,70 @@ async function main(): Promise<void> {
     );
 
   const { getEntryName, getEntryFromHtml } = ciUtils;
+  const webpackConfig: (type: string, entries?: Record<string, string>) => {
+    entry: import('webpack').EntryObject;
+    optimization: NonNullable<import('webpack').Configuration['optimization']>;
+  } = require('./webpack.config.ts');
+  const singleEntries = ciUtils.findEntryMap('single');
+  const singleConfig = webpackConfig('single', singleEntries);
+  const noGlobals = new Set([
+    'auth-chat-tools', 'auth-dingding', 'auth-feishu', 'auth-microsoft', 'auth-welink', 'auth-workdd', 'auth-workwx',
+    'sso-dingding', 'sso-sso', 'sso-workweixin', 'free-field-sandbox', 'widget-container',
+  ]);
+  assert.equal(Object.keys(singleEntries).length, 47);
+  const singleManifest = {
+    ...named,
+    globals: { js: 'globals.js', css: 'globals.css' },
+    ...Object.fromEntries(Object.keys(singleEntries).map(key => [key, { js: `${key}.js`, css: `${key}.css` }])),
+    '': aggregate,
+  };
+  const seenExceptions = new Set<string>();
+  for (const filename of fs.readdirSync(path.join(root, 'src/html-templates')).filter(name => name.endsWith('.html'))) {
+    const entry = getEntryFromHtml(filename);
+    if (entry?.type !== 'single') continue;
+    assert.ok(entry.src);
+    const key = getEntryName(entry.src, filename);
+    const stem = path.parse(filename).name;
+    const isException = noGlobals.has(stem);
+    if (isException) seenExceptions.add(stem);
+    const expectedScripts = ['runtime', 'cookies', ...(isException ? [] : ['vendors', 'globals']), key];
+    assert.deepEqual(paths((await generate({
+      filename,
+      type: 'single',
+      useRealTemplate: true,
+      manifest: singleManifest,
+    })).html), {
+      scripts: expectedScripts.map(name => `/dist/single/pack/${name}.js`),
+      styles: isException ? [] : ['base', 'globals', key].map(name => `/dist/single/pack/${name}.css`),
+    }, filename);
+    assert.deepEqual(singleConfig.entry[key], stem === 'publicworksheet'
+      ? { import: entry.src, dependOn: 'globals' }
+      : entry.src, filename);
+  }
+  assert.deepEqual(seenExceptions, noGlobals);
+  assert.equal(singleConfig.optimization.runtimeChunk, 'single');
+  assert.ok(Array.isArray(singleConfig.entry['globals']));
+  const publicName = Object.keys(singleEntries).find(name => name.startsWith('publicworksheet-'));
+  const authName = Object.keys(singleEntries).find(name => name.startsWith('auth-feishu-'));
+  assert.ok(publicName && authName);
+  await verifySingleRuntime(singleConfig.entry, publicName, authName);
+  const { globals: _globals, ...missingGlobals } = singleManifest;
+  await assert.rejects(generate({
+    filename: 'publicworksheet.html',
+    type: 'single',
+    useRealTemplate: true,
+    manifest: missingGlobals,
+  }), /requires the globals script/);
+  const mainSplitChunks = webpackConfig('').optimization.splitChunks;
+  assert.ok(mainSplitChunks);
+  const common = mainSplitChunks.cacheGroups?.['common'];
+  const worksheet = mainSplitChunks.cacheGroups?.['worksheet'];
+  assert.ok(common && typeof common === 'object' && typeof common.test === 'function');
+  assert.ok(worksheet && typeof worksheet === 'object' && typeof worksheet.test === 'function');
+  assert.equal(common.test({ resource: '/repo/src/components/Agent/ChatPanel/index.tsx' } as never, {} as never), false);
+  assert.equal(common.test({ resource: '/repo/src/pages/chat/containers/ChatPanelSession/index.tsx' } as never, {} as never), false);
+  assert.equal(worksheet.test({ resource: '/repo/src/pages/worksheet/common/Sheet/Sheet.tsx' } as never, {} as never), true);
+
   const indexKey = getEntryName('src/router/', 'index.html');
   const desktopAssets = { js: 'index.app.entry.js', css: 'index.app.css' };
   const indexManifest = { ...named, [indexKey]: desktopAssets };
@@ -199,7 +325,7 @@ async function main(): Promise<void> {
       assert.equal((await generate(scenario, before)).html, (await generate(scenario)).html);
   }
   console.log(
-    `Actual production HTML generation passed: ${cases.length} layouts, single modern index.html and protected entry isolation, __customSubPath__ preservation, inline script escaping, aggregate arrays, unused fields, missing entries and 7 invalid consumed payloads${originalSource ? ', historical HTML byte comparison' : ''}`,
+    `Actual production HTML generation passed: ${cases.length} layouts, 47 single entries (12 exceptions), shared-runtime fixture, desktop chunk boundaries, protected entry isolation, inline script escaping and manifest validation${originalSource ? ', historical HTML byte comparison' : ''}`,
   );
 }
 main().catch(error => {

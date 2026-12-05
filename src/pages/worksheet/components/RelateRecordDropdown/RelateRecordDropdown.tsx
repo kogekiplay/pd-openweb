@@ -5,7 +5,7 @@ import cx from 'classnames';
 import _, { find, get, uniq } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { ClickAway, SortableList } from 'ming-ui';
+import { ClickAway, Icon, SortableList } from 'ming-ui';
 import { RecordFormContext } from 'worksheet/common/recordInfo/RecordForm';
 import RelateRecordCards from 'worksheet/components/RelateRecordCards';
 import { FROM } from 'src/components/Form/core/config';
@@ -571,7 +571,7 @@ export default class RelateRecordDropdown extends React.Component<any, any> {
               this.setState({ newrecordVisible: true });
             }}
           >
-            <i className="icon icon-plus" />
+            <Icon icon="plus" />
           </span>
         )}
       </React.Fragment>
@@ -651,13 +651,13 @@ export default class RelateRecordDropdown extends React.Component<any, any> {
                       {record.rowid ? title : _l('关联当前%0', this.entityName)}
                     </span>
                     {active && (this.allowRemove || record.isNewAdd) && (
-                      <i
-                        className="icon icon-close"
+                      <Icon
+                        icon="close"
                         onClick={e => {
                           e.stopPropagation();
                           this.handleDelete(record);
                         }}
-                      ></i>
+                      />
                     )}
                   </div>
                 </ViewHoverRelateRecordCard>
@@ -704,7 +704,7 @@ export default class RelateRecordDropdown extends React.Component<any, any> {
               this.setState({ newrecordVisible: true });
             }}
           >
-            <i className="icon icon-plus" />
+            <Icon icon="plus" />
           </span>
         )}
       </React.Fragment>
@@ -906,11 +906,12 @@ export default class RelateRecordDropdown extends React.Component<any, any> {
       >
         {content}
         {!disabled && !(this.active && keywords) && !showDialogSelect && (
-          <i className={`icon ${this.isMobile ? 'icon-arrow-right-border' : 'icon-arrow-down-border'} dropIcon`}></i>
+          <Icon icon={this.isMobile ? 'arrow-right-border' : 'arrow-down-border'} className="dropIcon" />
         )}
         {!disabled && showDialogSelect && (insheet ? isediting : true) && (
-          <i
-            className={cx('icon icon-table selectDialogIcon hoverColorPrimary', { clearVisible: showClearIcon })}
+          <Icon
+            icon="table"
+            className={cx('selectDialogIcon hoverColorPrimary', { clearVisible: showClearIcon })}
             onClick={e => {
               e.stopPropagation();
               e.preventDefault();
@@ -946,11 +947,12 @@ export default class RelateRecordDropdown extends React.Component<any, any> {
                 isDraft: control.isDraft,
               });
             }}
-          ></i>
+          />
         )}
         {showClearIcon && (
-          <i
-            className="icon icon-cancel Hand clearIcon"
+          <Icon
+            icon="cancel"
+            className="Hand clearIcon"
             onClick={e => {
               e.stopPropagation();
               if (keywords) {
@@ -961,7 +963,7 @@ export default class RelateRecordDropdown extends React.Component<any, any> {
                 this.handleClear();
               }
             }}
-          ></i>
+          />
         )}
       </div>
     );

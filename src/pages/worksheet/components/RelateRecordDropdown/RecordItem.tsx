@@ -3,6 +3,7 @@ import cx from 'classnames';
 import _, { get } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { getTitleTextFromRelateControl } from 'src/utils/control';
 import { renderText as renderCellText } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
@@ -196,7 +197,7 @@ export default class RecordItem extends React.PureComponent<any, RecordItemState
         </div>
         {selected && multiple && (
           <span className={`${baseCle}-selectedIcon`}>
-            <i className="icon icon-done" />
+            <Icon icon="done" />
           </span>
         )}
       </div>

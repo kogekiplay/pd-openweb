@@ -175,8 +175,8 @@
   .extraAction {
     position: fixed;
     bottom: 80px;
-    padding-bottom: calc(~'constant(safe-area-inset-bottom) - var(--space-5)');
-    padding-bottom: calc(~'env(safe-area-inset-bottom) - var(--space-5)');
+    padding-bottom: max(0px, calc(~'constant(safe-area-inset-bottom) - var(--space-5)'));
+    padding-bottom: max(0px, calc(~'env(safe-area-inset-bottom) - var(--space-5)'));
     right: 20px;
     z-index: 100;
     &.low {
@@ -252,7 +252,7 @@
   background-color: var(--color-background-card);
   box-shadow: var(--shadow-md);
   z-index: 99;
-  padding-bottom: calc(~'constant(safe-area-inset-bottom) - var(--space-5)');
-  padding-bottom: calc(~'env(safe-area-inset-bottom) - var(--space-5)');
+  padding-bottom: max(0px, calc(~'constant(safe-area-inset-bottom) - var(--space-5)'));
+  padding-bottom: max(0px, calc(~'env(safe-area-inset-bottom) - var(--space-5)'));
   color: var(--color-text-secondary);
 }

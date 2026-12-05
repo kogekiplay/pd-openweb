@@ -178,11 +178,86 @@ html[data-pd-desktop='1'] {
     }
   }
 
+  /* 工作表批量操作条：内缩悬浮操作岛，消除贴顶四角圆角露出底层 .sheetHeader 残角 */
   .batchOperateCon {
+    top: var(--space-2);
+    left: var(--space-3);
+    right: var(--space-3);
+    width: auto;
+    height: auto;
+    min-height: 68px;
+    padding: var(--space-2) var(--space-4);
     background-color: var(--pd-elevated-bg);
     border: 1px solid var(--pd-border-hairline);
     border-radius: var(--pd-radius-lg, var(--radius-lg));
     box-shadow: var(--pd-shadow-float);
+
+    .selected {
+      margin-top: 0;
+
+      .selectedStatus {
+        display: inline-flex;
+        align-items: center;
+        height: 24px;
+        padding: 0 var(--space-2);
+        margin-left: 0;
+        font-size: var(--font-xs);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums lining-nums;
+        color: var(--pd-accent-text);
+        background-color: var(--pd-accent-soft);
+        border-radius: var(--radius-pill);
+      }
+    }
+
+    .operate {
+      margin-top: var(--space-1);
+      align-items: center;
+      gap: 2px;
+    }
+
+    .iconText,
+    .customButtonExecCon .expandBtn {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      line-height: 28px;
+      padding: 0 var(--space-2);
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      color: var(--pd-text-primary);
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+    }
+
+    .customButtonExecCon .splitter {
+      border: none;
+      width: 1px;
+      height: 14px;
+      background-color: var(--pd-border-hairline);
+      margin: 0 var(--space-2);
+    }
+
+    .delete {
+      .text,
+      .icon {
+        color: var(--color-error-text);
+      }
+    }
+
+    &.single {
+      min-height: 44px;
+      padding: var(--space-1) var(--space-3);
+
+      .selected {
+        margin: 0 var(--space-2) 0 0;
+        line-height: 24px;
+      }
+
+      .operate {
+        margin-top: 0;
+      }
+    }
   }
 
   /* 高级筛选浮层：现代浮层表面与内缩胶囊悬停（消灭实心蓝反白） */
@@ -440,7 +515,7 @@ html[data-pd-desktop='1'] {
 
     .worksheetRocordLogCard {
       position: relative;
-      margin-left: var(--space-3);
+      margin-left: var(--space-4);
       margin-bottom: var(--space-3);
       padding: var(--space-3) var(--space-4);
       background-color: var(--pd-surface-bg);
@@ -461,23 +536,66 @@ html[data-pd-desktop='1'] {
         z-index: 1;
       }
 
+      /* 默认从首卡圆点圆心向下起笔，规避 .selectCon 位于首卡前导致 :first-child 不生效的悬空溢线 */
       &::after {
         content: '';
         position: absolute;
         left: -10px;
-        top: 0;
-        bottom: -12px;
+        top: 21px;
+        bottom: -13px;
         width: 1px;
         background-color: var(--pd-border-hairline);
       }
 
-      &:last-child::after {
-        bottom: 18px;
+      & + .worksheetRocordLogCard::after {
+        top: -1px;
+      }
+
+      &:last-child::after,
+      &:last-of-type::after {
+        display: none;
+      }
+
+      & + .worksheetRocordLogCard:last-child::after,
+      & + .worksheetRocordLogCard:last-of-type::after {
+        display: block;
+        top: -1px;
+        bottom: auto;
+        height: 22px;
       }
 
       .worksheetRocordLogCardHrTime {
         border-top-color: var(--pd-border-hairline);
         color: var(--pd-text-tertiary);
+      }
+    }
+
+    /* 子表日志计数与「查看详情」同行基线对齐，收敛为克制主色交互链接 */
+    .worksheetRecordLogSubList {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      column-gap: var(--space-2);
+      row-gap: 2px;
+      padding-top: 0;
+      white-space: normal;
+
+      .worksheetRecordLogSubListItem {
+        margin: 0;
+        color: var(--pd-text-secondary);
+        font-variant-numeric: tabular-nums lining-nums;
+      }
+
+      .WorksheetRecordLogOpen {
+        display: inline-flex;
+        align-items: center;
+        padding: 0 var(--space-1);
+        border-radius: var(--pd-radius-xs, var(--radius-xs));
+        color: var(--pd-accent-text);
+        font-weight: 500;
+        transition:
+          color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
       }
     }
   }
@@ -554,11 +672,62 @@ html[data-pd-desktop='1'] {
         background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
         box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
 
-      &:focus,
+      &:not(.controlDisabled):not(.formBoxNoBorder):focus,
       &.controlEditFocus {
-        border-color: var(--pd-accent);
-        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+        border-color: var(--pd-accent) !important;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
       }
+    }
+
+    /* 新建态输入边界统一采用 >= 3:1 对比度的 --pd-input-border */
+    .customFormItemControlCreate.customFormItemControl {
+      .customFormControlBox:not(.customFormMarkdown):not(.formBoxNoBorder),
+      .RelateRecordDropdown .RelateRecordDropdown-selected:not(.readonly),
+      .customAntPicker:not(.controlDisabled) {
+        border-color: var(--pd-input-border);
+        background-color: var(--pd-surface-bg);
+      }
+
+      .ant-select.customAntSelect:not(.optionDisabled) {
+        --ant-select-border-color: var(--pd-input-border);
+        --ant-select-background-color: var(--pd-surface-bg);
+      }
+    }
+
+    /* 解除 DesktopForm/style.less 的 box-shadow: none !important，统一表单聚焦/展开态 2px 聚焦环 */
+    .ant-select.customAntSelect.ant-select-open:not(.ant-select-disabled),
+    .ant-select.customAntSelect.ant-select-focused:not(.ant-select-disabled):not(.optionDisabled) {
+      --ant-select-border-color: var(--pd-accent);
+      border-color: var(--pd-accent) !important;
+      box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
+    }
+
+    .customAntPicker.ant-picker-focused:not(.controlDisabled),
+    .RelateRecordDropdown .RelateRecordDropdown-selected.active:not(.readonly) {
+      border-color: var(--pd-accent) !important;
+      box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
+    }
+
+    /* Tab 键导航聚焦：收敛旧 3px 粗外框为同款 2px 聚焦环 */
+    .customFormItemControl.customFormItemTabFocus {
+      .customFormRelationBtn,
+      .RelateRecordDropdown .RelateRecordDropdown-selected:not(.readonly),
+      .customFormControlBox.relateRecordBtn:not(.formBoxNoBorder):not(.controlDisabled),
+      .location,
+      .customFormLocation,
+      .customAntPicker,
+      .CityPicker-input-container .customFormButton,
+      .customCascader.custom-cascader .cascader-input {
+        outline: none !important;
+        outline-offset: 0 !important;
+        border-color: var(--pd-accent) !important;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
+      }
+    }
+
+    /* 修复表单按钮清空叉在暗色下悬停变暗黑字的问题 */
+    .customFormItemControl .customFormButton:not(.controlDisabled):hover .customFormButtoDel:hover {
+      color: var(--pd-text-primary) !important;
     }
 
     .customFormErrorMessage {
@@ -569,6 +738,45 @@ html[data-pd-desktop='1'] {
       .customFormErrorArrow {
         border-color: transparent transparent transparent var(--color-error-solid);
       }
+    }
+  }
+
+  /* 关联记录卡片与图片附件卡片统一圆角与细边框 */
+  .recordCoverCard {
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    border-color: var(--pd-border-hairline);
+    transition:
+      border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+  }
+
+  .attachmentImageCard .attachmentFile,
+  .UploadFiles-file {
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    border: 1px solid var(--pd-border-hairline);
+    overflow: hidden;
+  }
+
+  /* 新建记录抽屉/弹窗：顶栏分割线、现代标题字距、底栏分割线与暗色加载遮罩语义化 */
+  .workSheetNewRecord {
+    .newRecordHeader {
+      border-bottom: 1px solid var(--pd-border-hairline);
+
+      .title {
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        color: var(--pd-text-primary);
+      }
+    }
+
+    .ant-modal-footer,
+    > .footerBox {
+      border-top: 1px solid var(--pd-border-hairline);
+    }
+
+    .footerBox .loadingMask {
+      background: var(--pd-frost-surface, var(--pd-surface-bg));
+      opacity: 0.86;
     }
   }
 
@@ -586,9 +794,19 @@ html[data-pd-desktop='1'] {
       box-shadow: var(--pd-shadow-float);
 
       .recordHeader {
+        align-items: center;
         padding: 0 var(--space-5) 0 var(--space-6);
         background-color: var(--pd-surface-bg);
         border-bottom: 1px solid var(--pd-border-hairline);
+
+        > .flexRow {
+          align-items: center;
+          height: 100%;
+        }
+
+        .customButtons {
+          margin-top: 0;
+        }
 
         .prevRecordBtn,
         .nextRecordBtn,
@@ -598,6 +816,7 @@ html[data-pd-desktop='1'] {
           display: inline-flex;
           align-items: center;
           justify-content: center;
+          align-self: center;
           border-radius: var(--pd-radius-sm, var(--radius-sm));
           color: var(--pd-text-secondary);
           transition:
@@ -611,15 +830,10 @@ html[data-pd-desktop='1'] {
         }
 
         .prevRecordBtn,
-        .nextRecordBtn {
-          width: 28px;
-          height: 28px;
-        }
-
+        .nextRecordBtn,
         .refreshBtn {
           width: 28px;
           height: 28px;
-          align-self: center;
         }
 
         .aiActionButtons {
@@ -646,7 +860,31 @@ html[data-pd-desktop='1'] {
           border-left: 1px solid var(--pd-border-hairline) !important;
 
           .header {
+            height: 44px;
+            padding: 0 var(--space-4);
             border-bottom: 1px solid var(--pd-border-hairline) !important;
+
+            /* 压过 RecordInfo.less 对 .talk:first-child(padding-left:0) 与 .tab0(padding-right:15px / ::after竖线) 的高特异性覆盖 */
+            > .talk,
+            > .talk:first-child,
+            > .talk.tab0,
+            > .talk.tab-1 {
+              display: inline-flex;
+              align-items: center;
+              height: 30px;
+              line-height: 30px;
+              padding: 0 var(--space-3);
+              max-width: none;
+
+              &::after {
+                display: none;
+              }
+
+              .txt {
+                padding: 0;
+                border-bottom: none !important;
+              }
+            }
           }
 
           .discussType {
@@ -805,6 +1043,12 @@ html[data-pd-desktop='1'][data-pd-density='comfortable'] {
       color: var(--pd-text-primary) !important;
     }
 
+    .logBox:not(.mobileLogBox) .worksheetRecordLogSubList .WorksheetRecordLogOpen:hover {
+      color: var(--pd-accent-text);
+      background-color: var(--pd-accent-soft);
+      text-decoration: underline;
+    }
+
     .childTableCon .operate {
       .operateButton:not(.disabled):hover,
       .addRowByLine:not(.disabled):hover,
@@ -860,6 +1104,82 @@ html[data-pd-desktop='1'][data-pd-density='comfortable'] {
       .recordInfoForm .customFieldsContainer .customFormControlBox:hover {
         border-color: var(--pd-border-subtle);
       }
+    }
+
+    .batchOperateCon {
+      .iconText:hover,
+      .customButtonExecCon .expandBtn:hover {
+        background-color: var(--pd-hover-bg);
+      }
+
+      .delete:hover {
+        background-color: var(--color-error-bg);
+
+        .text,
+        .icon {
+          color: var(--color-error-text);
+        }
+      }
+    }
+  }
+}
+
+/* 平板与纯触控端兜底：消除依赖 hover 才显现的表格行首、表单清空/刷新与附件操作死角 */
+@media (hover: none) and (pointer: coarse) {
+  html[data-pd-desktop='1'] {
+    .sheetViewTable .row-head {
+      &.hasBatch.showCheckbox,
+      &.hasBatch.recordOperateVisible {
+        .number {
+          display: none;
+        }
+
+        .checkbox {
+          display: inline-block;
+          opacity: 0.72;
+        }
+
+        &.selected .checkbox {
+          opacity: 1;
+        }
+      }
+
+      .moreOperate {
+        visibility: visible;
+        opacity: 0.72;
+      }
+    }
+
+    .recordCoverCard {
+      .operateButton,
+      .hoverShow {
+        visibility: visible;
+        opacity: 0.72;
+      }
+    }
+
+    .recordTagDeleteBtn,
+    .RelateRecordDropdown-selected .activeSelectedItem .icon-close,
+    .customAntPicker .ant-picker-clear {
+      opacity: 0.72;
+    }
+
+    .RelateRecordDropdown-selected:not(.emptyRecord) .clearIcon,
+    .customFieldsContainer .customFormItemControl .RefreshBtn,
+    .customFieldsContainer .customFormItemControl .customFormButton:not(.controlDisabled) .customFormButtoDel {
+      display: inline-block;
+      opacity: 0.72;
+    }
+
+    .attachmentImageCard .attachmentFile .filePanel,
+    .UploadFiles-file .UploadFiles-filePanel {
+      opacity: 0.72;
+    }
+
+    .attachmentSmallCard .operateBtns,
+    .attachmentListCard .operateBtns {
+      display: flex;
+      opacity: 0.72;
     }
   }
 }

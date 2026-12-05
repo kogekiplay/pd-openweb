@@ -43,7 +43,7 @@ const Wrap = styled.div`
       }
       &.isActive {
         color: var(--color-primary);
-        background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+        background: var(--color-primary-8);
       }
     }
   }

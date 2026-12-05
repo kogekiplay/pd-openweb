@@ -76,7 +76,7 @@
   border-right: 10px solid transparent !important;
   border-bottom: 10px solid var(--color-border-tertiary) !important;
   border-left: 10px solid transparent !important;
-  border-bottom-color: color-mix(in srgb, var(--color-overlay-ink) 20%, transparent);
+  border-bottom-color: var(--color-overlay-ink-20);
   content: '';
 }
 

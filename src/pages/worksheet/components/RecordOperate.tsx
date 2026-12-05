@@ -592,7 +592,7 @@ export default function RecordOperate(props) {
               !showEditForm && <Empty>{_l('无可用的操作')}</Empty>}
             {customButtonLoading && (!defaultCustomButtons || !!defaultCustomButtons.length) && (
               <Loading>
-                <i className="icon icon-loading_button"></i>
+                <Icon icon="loading_button" />
               </Loading>
             )}
             <React.Fragment>
@@ -899,7 +899,7 @@ export default function RecordOperate(props) {
               : noop
           }
         >
-          <i className="icon icon-more_horiz"></i>
+          <Icon icon="more_horiz" />
         </MoreOperate>
       )}
     </Trigger>

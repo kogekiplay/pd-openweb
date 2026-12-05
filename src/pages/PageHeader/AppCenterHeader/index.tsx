@@ -85,7 +85,7 @@ const ProjectItem = styled.div`
   line-height: 40px;
   &.active {
     color: var(--color-primary-text);
-    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    background: var(--color-primary-8);
   }
   &:not(.active):hover {
     background: var(--color-background-hover);

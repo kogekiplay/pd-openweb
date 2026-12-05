@@ -2,7 +2,7 @@ import React from 'react';
 import { shallowEqual } from 'react-redux';
 import _, { find, get, isEmpty } from 'lodash';
 import PropTypes from 'prop-types';
-import { LoadDiv, ScrollView } from 'ming-ui';
+import { Icon, LoadDiv, ScrollView } from 'ming-ui';
 import publicWorksheetAjax from 'src/api/publicWorksheet';
 import sheetAjax from 'src/api/worksheet';
 import { getFilter } from 'worksheet/common/WorkSheetFilter/util';
@@ -480,7 +480,7 @@ export default class RelateRecordList extends React.PureComponent<any, any> {
                 !keyWords &&
                 !loading && (
                   <TextAbsoluteCenter style={{ color: 'var(--color-text-tertiary)' }}>
-                    <i className="icon Icon icon-ic-line Font56 textDisabled"></i>
+                    <Icon icon="ic-line" className="Font56 textDisabled" />
                     <div className="mTop10">
                       {error
                         ? error === 'notCorrectCondition'
@@ -546,7 +546,7 @@ export default class RelateRecordList extends React.PureComponent<any, any> {
                   onNewRecord(e);
                 }}
               >
-                <i className="icon icon-plus mRight5"></i>
+                <Icon icon="plus" className="mRight5" />
                 {createRecordName ||
                   (control && control.sourceBtnName) ||
                   entityName ||

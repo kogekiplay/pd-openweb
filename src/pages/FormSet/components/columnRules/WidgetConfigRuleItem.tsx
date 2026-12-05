@@ -89,7 +89,7 @@ const RuleStyleWrapper = styled.div`
         line-height: 46px;
         text-align: center;
         &:hover {
-          background-color: color-mix(in srgb, var(--color-primary) 6%, transparent);
+          background-color: var(--color-primary-6);
         }
 
         &:nth-child(1) {

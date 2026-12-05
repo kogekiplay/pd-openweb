@@ -533,7 +533,7 @@ async function run() {
   callback<(event: { target: { value: string } }) => void>(input, 'onChange')({ target: { value: 'text' } });
   assert.deepEqual(searchChanges, ['text']);
   const address = walk(compHost.result).find(
-    node => node.props['className'] === 'icon icon-topbar-addressList openAddress',
+    node => node.props['icon'] === 'topbar-addressList' && node.props['className'] === 'openAddress',
   );
   assert.ok(address);
   callback<(event: { stopPropagation: () => void }) => void>(address, 'onClick')({ stopPropagation() {} });

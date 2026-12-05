@@ -205,7 +205,7 @@ function buildSingleEntryExtractModulesWebpack() {
 
 // 构建不走主站公共资源的单入口页面资源。
 function buildSingleEntryWebpack() {
-  return runWebpackTask(merge(webpackConfig('single'), { entry: findEntryMap('single') }));
+  return runWebpackTask(webpackConfig('single', findEntryMap('single')));
 }
 
 // 构建明道函数运行核心库。
@@ -438,10 +438,8 @@ async function release() {
   // 峰值内存却从约 8GB 涨到 11.7GB。原因是每个编译内部已经用 thread-loader
   // 把核心跑满，并行只是让它们互抢同一批 CPU 与磁盘 IO —— 严格更差。
   //
-  // 真正的大头是「单页编译」1m21s（37%）：它的 splitChunks 是 undefined，
-  // 每个单入口页各自打一份公共依赖，落盘 170MiB，时间基本花在写文件上。
-  // 要提速应该从那里下手（给 single 开 splitChunks），但那会改变产物结构、
-  // 影响这些页面 HTML 引用的 chunk 名，属于另一件需要单独验证的事。
+  // 单页编译依赖同一套 runtime。公开表单通过 dependOn 复用 HTML 已加载的 globals，
+  // 其它入口继续使用各自的依赖图。
   await phase('主站编译', buildWebpack);
   await phase('单页公共模块编译', buildSingleEntryExtractModulesWebpack);
   await phase('单页编译', buildSingleEntryWebpack);

@@ -1,0 +1,154 @@
+import type { SpecHarness } from '../../../scripts/spec-harness';
+
+const assert: typeof import('node:assert/strict') = require('node:assert/strict');
+const path: typeof import('node:path') = require('node:path');
+const harness: SpecHarness = require('../../../scripts/spec-harness.ts');
+
+function load(file: string, mocks: Record<string, unknown>, globals: Record<string, unknown> = {}) {
+  const compiled = harness.transformFileSync(path.join(__dirname, file));
+  assert.ok(compiled?.code);
+  const module = { exports: {} };
+  new Function('module', 'exports', 'require', ...Object.keys(globals), compiled.code)(
+    module,
+    module.exports,
+    (name: string) => name in mocks ? mocks[name] : require(name),
+    ...Object.values(globals),
+  );
+  return module.exports;
+}
+
+async function main() {
+  const { FILL_STATUS } = load('enum.ts', {}) as { FILL_STATUS: Record<string, string> };
+  const shareId = 'a'.repeat(32);
+  const location = { pathname: '/form/invalid', search: '' };
+  const alerts: string[] = [];
+  const messages: unknown[] = [];
+  const window = {
+    location,
+    addEventListener() {},
+    removeEventListener() {},
+    parent: { postMessage: (...args: unknown[]) => messages.push(args) },
+  };
+  const data = {
+    shareId,
+    appId: 'app',
+    projectId: 'project',
+    worksheetId: 'sheet',
+    visibleType: 2,
+    isWithinLimitWriteTime: true,
+    weChatSetting: {},
+    writeScope: 1,
+    hidedControlIds: [],
+    originalControls: [],
+    controls: [],
+    abilityExpand: { autoFillField: {} },
+  };
+  let failure = '';
+  let requests = 0;
+  const action = load('action.ts', {
+    'src/api/global': {},
+    'src/api/login': {},
+    'src/api/publicWorksheet': {
+      async getPublicWorksheet() {
+        requests++;
+        if (failure === 'restriction') throw { errorCode: 300016 };
+        return { ...data, cacheDraft: failure === 'form' };
+      },
+    },
+    'src/api/worksheet': {
+      async getControlRules() {
+        if (failure === 'rules') throw null;
+        return [{ id: 'rule' }];
+      },
+    },
+    'src/common/preall': () => {},
+    'src/components/Form/core/utils': {},
+    'src/pages/FormExtend/enum': { themes: [] },
+    'src/pages/FormExtend/utils': { getDisabledControls: () => [], overridePos: () => [] },
+    'src/pages/widgetConfig/config/widget': {},
+    'src/utils/app': {
+      getTranslateInfo: () => ({}),
+      async shareGetAppLangDetail() {
+        if (failure === 'translation') throw new Error('translation');
+      },
+    },
+    'src/utils/common': {},
+    'src/utils/control': {},
+    'src/utils/pssId': {},
+    'src/utils/translate': {
+      replaceAdvancedSettingTranslateInfo: () => ({}),
+      replaceControlsTranslateInfo: () => [],
+      replaceRulesTranslateInfo: (_app: string, _sheet: string, rules: unknown) => rules,
+    },
+    '../FormExtend/enum': {},
+    '../widgetConfig/util': {},
+    './enum': { FILL_STATUS },
+    './utils': { canSubmitByLimitFrequency: () => true },
+    localforage: { getItem: () => Promise.reject(new Error('draft data')) },
+  }, {
+    window,
+    location,
+    md: { global: { Account: {} } },
+    localStorage: { getItem: () => null },
+    getCurrentLangCode: () => 'en',
+    safeLocalStorageSetItem() {},
+  });
+  const stubs = [
+    'ming-ui', 'ming-ui/components/DocumentTitle', 'worksheet/components/Basics',
+    'worksheet/components/ShareState', 'src/components/PublicAppLangDropdown', 'src/components/restrictAccessStatus',
+    'src/components/ShareCardConfig', 'src/components/ShareCardConfig/config', 'src/common/theme/palette',
+    'src/pages/FormExtend/pageConfig', 'src/pages/FormExtend/PublicWorksheetConfig/components/BgContainer',
+    'src/pages/FormExtend/PublicWorksheetConfig/components/Qr', 'src/pages/FormExtend/utils', 'src/utils/common',
+    '../Admin/pay/PrePayorder', './FillWorksheet', './NotFillStatus', './utils', './index.less',
+  ];
+  const { default: PublicWorksheet } = load('PublicWorksheet.tsx', {
+    ...Object.fromEntries(stubs.map(name => [name, {}])),
+    './action': action,
+    './enum': { FILL_STATUS },
+  }, { window, location, _l: (value: string) => value, alert: (text: string) => alerts.push(text) }) as {
+    default: new (props: object) => {
+      state: Record<string, unknown>;
+      setState: (values: object) => void;
+      componentDidMount: () => void;
+      componentWillUnmount: () => void;
+      loadPublicWorksheet: () => Promise<void>;
+      notifyParentSubmitted: () => void;
+    };
+  };
+  function mount() {
+    const page = new PublicWorksheet({});
+    page.setState = values => { page.state = { ...page.state, ...values }; };
+    page.componentDidMount();
+    return page;
+  }
+  const invalid = mount();
+  assert.equal(requests, 0);
+  assert.equal(invalid.state['loading'], false);
+  assert.equal(invalid.state['status'], FILL_STATUS['CLOSE']);
+  assert.equal(alerts.length, 1);
+  invalid.componentWillUnmount();
+
+  location.pathname = `/form/${shareId}`;
+  failure = 'rules';
+  const valid = mount();
+  for (const mode of ['rules', 'translation', 'form']) {
+    failure = mode;
+    await valid.loadPublicWorksheet();
+    assert.equal(valid.state['loading'], false, mode);
+    assert.equal(valid.state['loadError'], true, mode);
+  }
+  failure = 'restriction';
+  await valid.loadPublicWorksheet();
+  assert.equal(valid.state['status'], 300016);
+  assert.equal(valid.state['loadError'], false);
+  failure = '';
+  await valid.loadPublicWorksheet();
+  assert.equal(valid.state['status'], FILL_STATUS['NORMAL']);
+  assert.deepEqual(valid.state['rules'], [{ id: 'rule' }]);
+  assert.equal(valid.state['loading'], false);
+  valid.notifyParentSubmitted();
+  assert.deepEqual(messages, [[{ type: 'PUBLIC_WORKSHEET_SUBMITTED', worksheetId: 'sheet' }, '*']]);
+  valid.componentWillUnmount();
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

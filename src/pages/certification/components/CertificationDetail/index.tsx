@@ -55,9 +55,9 @@ const Wrapper = styled.div`
     font-weight: 600;
     cursor: pointer;
     color: var(--color-primary-text);
-    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    background: var(--color-primary-10);
     &:hover {
-      background: color-mix(in srgb, var(--color-primary) 20%, transparent);
+      background: var(--color-primary-20);
     }
 
     &.delCert {

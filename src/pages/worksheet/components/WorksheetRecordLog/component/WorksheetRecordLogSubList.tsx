@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Dialog } from 'ming-ui';
+import { Dialog, LoadDiv } from 'ming-ui';
 import { browserIsMobile } from 'src/utils/common';
-import WorksheetRecordLogSubTable from './WorksheetRecordLogSubTable';
 import '../WorksheetRecordLogValue.less';
+
+const WorksheetRecordLogSubTable = lazy(() => import('./WorksheetRecordLogSubTable'));
 
 function WorksheetRecordLogSubList(props) {
   const { prop } = props;
@@ -68,7 +69,11 @@ function WorksheetRecordLogSubList(props) {
         onCancel={() => setDialog(false)}
       >
         <h3 className="tableTitle">{name}</h3>
-        <WorksheetRecordLogSubTable {...props} />
+        {dialog && !isMobile && (
+          <Suspense fallback={<LoadDiv />}>
+            <WorksheetRecordLogSubTable {...props} />
+          </Suspense>
+        )}
       </Dialog>
     </div>
   );

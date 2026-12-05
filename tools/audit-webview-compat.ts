@@ -1,13 +1,14 @@
 /**
  * Chrome 103 WebView 兼容及桌面现代化边界门禁。
  *
- * 默认检查源码，且在 build/files 与 build/dist 同时存在时检查受保护入口和核心 CSS。
- * --dist-core 检查核心 CSS、受保护入口的直接样式表、产物 CSS 嵌套及桌面入口包体预算。
- * --dist 对所有产物 CSS 做完整检查，用于审计存量兼容问题。
+ * 默认检查源码业务混色和受保护入口，产物存在时同时执行核心 CSS 和三端直连预算。
+ * --dist-core 检查核心 CSS、受保护入口的直接样式表、产物 CSS 嵌套和业务混色。
+ * --dist 完整检查产物 CSS，并报告已核对的上游 CKEditor 选择器。
  */
 const fs: typeof import('node:fs') = require('node:fs');
 const path: typeof import('node:path') = require('node:path');
 const { gzipSync }: typeof import('node:zlib') = require('node:zlib');
+const { createHash }: typeof import('node:crypto') = require('node:crypto');
 
 interface Issue {
   filename: string;
@@ -20,6 +21,8 @@ interface Result {
   fileCount: number;
   issues: Issue[];
   desktopEntrySize?: string;
+  protectedEntrySizes?: Record<string, string>;
+  upstreamCkeditorSelectors?: number;
 }
 
 const REQUIRED_ENTRIES = [
@@ -58,9 +61,22 @@ const DESKTOP_ENTRY_KEY = /^index-[0-9a-f]+$/;
 const DESKTOP_STARTUP_VALUE = /(?:^|[^\w-])data-pd-desktop(?![\w-])/;
 const MIN_DESKTOP_JS_BYTES = 500;
 const KIB = 1024;
-// Wave 5 发布产物的直连资源为 2968.9 KiB JS 和 190.0 KiB CSS，包含静态语言脚本。
-// 为后续迭代预留约 201 KiB JS 和 70 KiB CSS。
-const DESKTOP_ENTRY_BUDGET_KIB = { js: 3170, css: 260 };
+// Wave 6 发布测量，包括实际直连静态脚本。每个入口按 JS / CSS 独立留约 4% 热修余量。
+const DESKTOP_ENTRY_BUDGET_KIB = { js: 2917, css: 199 };
+const MOBILE_ENTRY_BUDGET_KIB = { js: 2381, css: 114 };
+const PUBLIC_WORKSHEET_ENTRY_BUDGET_KIB = { js: 1293, css: 68 };
+const PROTECTED_ENTRY_BUDGETS = new Map([
+  ['mobile.html', MOBILE_ENTRY_BUDGET_KIB],
+  ['publicworksheet.html', PUBLIC_WORKSHEET_ENTRY_BUDGET_KIB],
+]);
+// 三个编译目录内是字节相同的 CKEditor 上游 CSS。只接受该文件已有的 14 条 :has。
+const CKEDITOR_CSS_COMPAT_SHA256 = 'e7cee134df2e78a95a371d1c22931f52fc04f5e6162fabc8c05c1e46522a5799';
+const CKEDITOR_HAS_LIMIT = 14;
+// FullCalendar 的上游主题含一对互补的 @supports，保留 Chrome 103 的伪元素回退。
+const CALENDAR_COLOR_MIX_WITH_FALLBACK =
+  '@supports (color:color-mix(in lab,red,red)){.fc-classic-hsC{background-color:color-mix(in oklab,var(--fc-event-color) var(--fc-classic-background-event-opacity),transparent)}}' +
+  '@supports not (color:color-mix(in lab,red,red)){.fc-classic-hsC{isolation:isolate;position:relative}.fc-classic-hsC:before{background-color:var(--fc-event-color);content:"";inset:0;opacity:var(--fc-classic-background-event-opacity);position:absolute;z-index:-1}}';
+const COLOR_MIX_COMPAT_PROBE = 'color-mix(in srgb, red 50%, blue)';
 const JAVASCRIPT_MIME =
   /^(?:application\/(?:x-)?(?:ecmascript|javascript)|text\/(?:(?:x-)?(?:ecmascript|javascript)|javascript1\.[0-5]|jscript|livescript))$/i;
 const ASSET_ORIGIN = 'https://build.invalid';
@@ -71,6 +87,7 @@ const CSS_URL = String.raw`(?<![\w-])url\(\s*(?:${CSS_STRING}|(?:\\[\s\S]|[^"'()
 const CSS_ESCAPE = String.raw`\\(?:[0-9a-f]{1,6}(?:\r\n|[ \t\r\n\f])?|[^\r\n\f0-9a-f])`;
 const CSS_TOKENS = String.raw`${CSS_URL}|${CSS_STRING}|/\*[\s\S]*?(?:\*/|$)|${CSS_ESCAPE}`;
 const CSS_COLOR = String.raw`(?<![\w\u0080-\uFFFF-])(?:color-mix|oklch|oklab|color)\(`;
+const COLOR_MIX_CALL = /(?<![\w\u0080-\uFFFF-])color-mix\s*\(/gi;
 const CSS_FEATURE = new RegExp(
   String.raw`${CSS_COLOR}|:has\(|(?<![\w\u0080-\uFFFF-])@property(?![\w\u0080-\uFFFF-])`,
   'gi',
@@ -191,7 +208,12 @@ interface CssBlock {
   features: ReadonlySet<string>;
 }
 
-function checkCssTextCompat(css: string, filename: string, mode: 'full' | 'nesting' = 'full'): Issue[] {
+function checkCssTextCompat(
+  css: string,
+  filename: string,
+  mode: 'full' | 'nesting' | 'color-mix-only' = 'full',
+  colorMixRatchet?: 'source' | 'dist',
+): Issue[] {
   const less = path.extname(filename).toLowerCase() === '.less';
   const checkFeatures = mode === 'full';
   const { syntax, originalOffset } = prepareCss(css, less);
@@ -218,9 +240,22 @@ function checkCssTextCompat(css: string, filename: string, mode: 'full' | 'nesti
     for (const match of statement.matchAll(CSS_FEATURE)) {
       const feature = match[0].replace(/\($/, '').toLowerCase();
       if (less && feature === '@property') continue;
+      if (colorMixRatchet && feature === 'color-mix') continue;
       if (!parent?.features.has(feature)) report(start + match.index, `${match[0]} 缺少 @supports 特性保护`);
     }
   }
+
+  if (colorMixRatchet) {
+    const calendarStart = colorMixRatchet === 'dist' ? css.indexOf(CALENDAR_COLOR_MIX_WITH_FALLBACK) : -1;
+    for (const match of syntax.matchAll(COLOR_MIX_CALL)) {
+      const offset = originalOffset(match.index);
+      if (calendarStart >= 0 && offset >= calendarStart && offset < calendarStart + CALENDAR_COLOR_MIX_WITH_FALLBACK.length) {
+        continue;
+      }
+      report(match.index, 'color-mix() 超出业务样式零基线');
+    }
+  }
+  if (mode === 'color-mix-only') return issues;
 
   for (const token of syntax.matchAll(/[()[\]{};]/g)) {
     const char = token[0];
@@ -330,7 +365,7 @@ function manifestEntryAsset(buildDir: string, variant: string, entry: unknown, k
 
 function protectedEntryNames(buildDir: string): Map<string, boolean> {
   const names = new Map(REQUIRED_ENTRIES.map(entry => [entry, true]));
-  names.set('portal.html', false);
+  for (const optional of ['portal.html', 'sso.html', 'browser.html']) names.set(optional, false);
   for (const config of ['rewrite.setting', 'portal.rewrite.setting']) {
     const filename = path.join(buildDir, '..', 'docker', config);
     if (!isFile(filename)) continue;
@@ -766,6 +801,36 @@ function checkUnidirectionalImports(rootDir: string): Result {
   return { fileCount, issues };
 }
 
+function checkScriptColorMix(source: string, filename: string, allowProbe: boolean): Issue[] {
+  if (source.search(COLOR_MIX_CALL) < 0) return [];
+  const ts: typeof import('typescript') = require('typescript');
+  const tree = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
+  const lineAt = lineLocator(source);
+  const issues: Issue[] = [];
+  function visit(node: import('typescript').Node) {
+    if (ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node)) {
+      const text = node.text;
+      const isProbe =
+        allowProbe && text === COLOR_MIX_COMPAT_PROBE &&
+        ts.isVariableDeclaration(node.parent) && node.parent.name.getText(tree) === 'COLOR_MIX_SUPPORT_VALUE';
+      if (!isProbe) {
+        const syntax = maskCss(text, false);
+        for (const match of syntax.matchAll(COLOR_MIX_CALL)) {
+          issues.push({
+            filename,
+            line: lineAt(node.getStart(tree) + match.index),
+            message: 'color-mix() 超出业务样式零基线',
+            snippet: text.slice(match.index, match.index + 100).split(/[\r\n]/)[0],
+          });
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(tree);
+  return issues;
+}
+
 function checkSourceCss(rootDir: string, graph: ReturnType<typeof scanSourceGraph>): Result {
   const files = new Set([
     ...filesUnder(path.join(rootDir, 'src/common/mdcss'), name => name.endsWith('.css')),
@@ -777,18 +842,40 @@ function checkSourceCss(rootDir: string, graph: ReturnType<typeof scanSourceGrap
     if (STYLE_FILE.test(file)) files.add(file);
     for (const target of graph.dependencies.get(file) ?? []) shared.add(target);
   }
-  return {
-    fileCount: files.size,
-    issues: [...files].flatMap(filename => checkCssTextCompat(fs.readFileSync(filename, 'utf8'), filename)),
-  };
+  const src = path.join(rootDir, 'src');
+  const checkedFiles = new Set([
+    ...files,
+    ...filesUnder(src, name => SOURCE_EXTENSIONS.includes(path.extname(name)) && !EXCLUDED_SOURCE.test(name))
+      .filter(filename => !filename.startsWith(path.join(src, 'library') + path.sep)),
+  ]);
+  const probe = path.join(src, 'utils/platform/theme/colorMix.ts');
+  const issues = [...checkedFiles].flatMap(filename => {
+    const source = fs.readFileSync(filename, 'utf8');
+    return STYLE_FILE.test(filename)
+      ? checkCssTextCompat(source, filename, files.has(filename) ? 'full' : 'color-mix-only', 'source')
+      : checkScriptColorMix(source, filename, filename === probe);
+  });
+  return { fileCount: checkedFiles.size, issues };
 }
 
 function checkDistCss(distDir: string): Result {
   const files = filesUnder(distDir, name => name.endsWith('.css'));
-  return {
-    fileCount: files.length,
-    issues: files.flatMap(filename => checkCssTextCompat(fs.readFileSync(filename, 'utf8'), filename)),
-  };
+  const result: Result = { fileCount: files.length, issues: [], upstreamCkeditorSelectors: 0 };
+  for (const filename of files) {
+    const css = fs.readFileSync(filename, 'utf8');
+    const issues = checkCssTextCompat(css, filename, 'full', 'dist');
+    if (
+      issues.length > 0 &&
+      issues.length <= CKEDITOR_HAS_LIMIT &&
+      issues.every(issue => issue.message === ':has( 缺少 @supports 特性保护') &&
+      createHash('sha256').update(css).digest('hex') === CKEDITOR_CSS_COMPAT_SHA256
+    ) {
+      result.upstreamCkeditorSelectors += issues.length;
+    } else {
+      result.issues.push(...issues);
+    }
+  }
+  return result;
 }
 
 function hasDesktopStartup(filename: string, text: string): boolean {
@@ -864,23 +951,28 @@ function directEntryFiles(buildDir: string, name: string, html: string, result: 
   return { js, css };
 }
 
-function checkDesktopEntryBudget(buildDir: string, desktop: ReturnType<typeof directEntryFiles>, result: Result): string[] {
-  result.desktopEntrySize = (['js', 'css'] as const)
+function checkEntryBudget(
+  buildDir: string,
+  name: string,
+  assets: ReturnType<typeof directEntryFiles>,
+  budgets: typeof DESKTOP_ENTRY_BUDGET_KIB,
+  result: Result,
+): string {
+  return (['js', 'css'] as const)
     .map(kind => {
-      const files = desktop[kind];
+      const files = assets[kind];
       const size = [...files].reduce((bytes, file) => bytes + gzipSync(fs.readFileSync(file)).byteLength, 0);
-      const budget = DESKTOP_ENTRY_BUDGET_KIB[kind];
+      const budget = budgets[kind];
       const label = kind.toUpperCase();
       if (size > budget * KIB) {
         result.issues.push({
-          filename: path.join(buildDir, 'files', DESKTOP_TEMPLATE),
-          message: `桌面入口直接资产的 ${label} gzip 总量 ${size} 字节超出预算 ${budget} KiB`,
+          filename: path.join(buildDir, 'files', name),
+          message: `入口直接资产的 ${label} gzip 总量 ${size} 字节超出预算 ${budget} KiB`,
         });
       }
       return `${label} ${(size / KIB).toFixed(1)} KiB gzip (预算 ≤${budget} KiB)`;
     })
     .join('，');
-  return [...desktop.js, ...desktop.css];
 }
 
 function checkDistCore(buildDir: string): Result {
@@ -891,7 +983,7 @@ function checkDistCore(buildDir: string): Result {
   const mainCssFiles = new Set<string>();
   const desktopStyles = new Set<string>();
   let desktopScripts = new Set<string>();
-  let budgetFiles: string[] = [];
+  const budgetFiles = new Set<string>();
 
   for (const variant of DIST_VARIANTS) {
     const filename = path.join(distDir, variant, 'manifest.json');
@@ -963,7 +1055,8 @@ function checkDistCore(buildDir: string): Result {
     }
     const directFiles = directEntryFiles(buildDir, DESKTOP_TEMPLATE, html, result);
     if (desktopScripts.size && desktopStyles.size && result.issues.length === issueCount) {
-      budgetFiles = checkDesktopEntryBudget(buildDir, directFiles, result);
+      result.desktopEntrySize = checkEntryBudget(buildDir, DESKTOP_TEMPLATE, directFiles, DESKTOP_ENTRY_BUDGET_KIB, result);
+      for (const file of [...directFiles.js, ...directFiles.css]) budgetFiles.add(file);
     }
   } else {
     result.issues.push({ filename: desktopHtml, message: '缺少桌面 HTML 入口' });
@@ -973,6 +1066,12 @@ function checkDistCore(buildDir: string): Result {
   for (const entry of readProtectedEntries(buildDir, result.issues, true)) {
     result.fileCount++;
     if (entry.name === 'mobile.html') mobile = entry;
+    const budget = PROTECTED_ENTRY_BUDGETS.get(entry.name);
+    if (budget) {
+      const direct = directEntryFiles(buildDir, entry.name, entry.html, result);
+      (result.protectedEntrySizes ??= {})[entry.name] = checkEntryBudget(buildDir, entry.name, direct, budget, result);
+      for (const file of [...direct.js, ...direct.css]) budgetFiles.add(file);
+    }
     for (const { filename, reference } of entry.assets) {
       if (filename) {
         coreFiles.add(filename);
@@ -1007,9 +1106,9 @@ function checkDistCore(buildDir: string): Result {
         });
       }
     }
-    for (const issue of checkCssTextCompat(css, filename, mode)) result.issues.push(issue);
+    for (const issue of checkCssTextCompat(css, filename, mode, 'dist')) result.issues.push(issue);
   }
-  result.fileCount += files.size + budgetFiles.filter(file => !files.has(file) && !desktopScripts.has(file)).length;
+  result.fileCount += files.size + [...budgetFiles].filter(file => !files.has(file) && !desktopScripts.has(file)).length;
   return result;
 }
 
@@ -1054,7 +1153,9 @@ function main(args: string[], rootDir: string): number {
     console.log(`${flag} ${issues.length ? '失败' : '通过'}，检查 ${fileCount} 个文件，发现 ${issues.length} 处问题。`);
     if (flag === '--dist-core') {
       console.log(`  桌面入口总量：${result.desktopEntrySize ?? '无法计算，请检查主站 manifest 和入口产物。'}`);
+      for (const [name, size] of Object.entries(result.protectedEntrySizes ?? {})) console.log(`  ${name} 入口总量：${size}`);
     }
+    if (result.upstreamCkeditorSelectors) console.log(`  保留已核对的上游 CKEditor :has() ${result.upstreamCkeditorSelectors} 处。`);
     for (const { filename, line, message, snippet } of issues) {
       const location = path.isAbsolute(filename) ? path.relative(rootDir, filename) : filename;
       console.error(`  ${location}${line ? `:${line}` : ''} ${message}${snippet ? ` — ${snippet}` : ''}`);

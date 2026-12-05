@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 
 const Con = styled.div`
   display: inline-block;
@@ -43,8 +44,8 @@ export default function RecordTag(props) {
   return (
     <Con onClick={onClick}>
       {!disabled && (
-        <DeleteButton onClick={click(onDelete)}>
-          <i className="icon icon-minus-square"></i>
+        <DeleteButton className="recordTagDeleteBtn" onClick={click(onDelete)}>
+          <Icon icon="minus-square" />
         </DeleteButton>
       )}
       <Title className="ellipsis" title={title}>

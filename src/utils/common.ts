@@ -769,33 +769,36 @@ export const addToken = (url: string, verificationId = true) => {
  * 判断当前设备是否为移动端
  */
 export const browserIsMobile = () => {
-  const sUserAgent = navigator.userAgent.toLowerCase();
-  const bIsIphoneOs = sUserAgent.match(/iphone os/i)?.[0] === 'iphone os';
-  const bIsMidp = sUserAgent.match(/midp/i)?.[0] === 'midp';
-  const bIsUc7 = sUserAgent.match(/rv:1.2.3.4/i)?.[0] === 'rv:1.2.3.4';
-  const bIsUc = sUserAgent.match(/ucweb/i)?.[0] === 'ucweb';
-  const bIsAndroid = sUserAgent.match(/android/i)?.[0] === 'android';
-  const bIsCE = sUserAgent.match(/windows ce/i)?.[0] === 'windows ce';
-  const bIsWM = sUserAgent.match(/windows mobile/i)?.[0] === 'windows mobile';
-  const bIsApp = sUserAgent.match(/mingdao application/i)?.[0] === 'mingdao application';
-  const bIsMiniProgram = sUserAgent.match(/miniprogram/i)?.[0] === 'miniprogram';
-  const isHuawei = sUserAgent.match(/mobile huaweibrowser/i)?.[0] === 'mobile huaweibrowser';
-  const isHarmony = sUserAgent.match(/openharmony/i)?.[0] === 'openharmony' && !/\(\s*pc\s*;/i.test(sUserAgent);
-  const isAndroid = sUserAgent.match(/android/i)?.[0] === 'android';
+  const sUserAgent = (navigator.userAgent || '').toLowerCase();
+  const hasMobileToken = /\bmobile\b/.test(sUserAgent);
+  const bIsIphoneOs = /iphone|ipod/.test(sUserAgent);
+  const bIsMidp = /midp/.test(sUserAgent);
+  const bIsUc7 = /rv:1\.2\.3\.4/.test(sUserAgent);
+  const bIsUc = /ucweb/.test(sUserAgent);
+  const bIsAndroidMobile = sUserAgent.includes('android') && hasMobileToken;
+  const bIsCE = /windows ce/.test(sUserAgent);
+  const bIsWM = /windows mobile/.test(sUserAgent);
+  const bIsApp = /mingdao application/.test(sUserAgent);
+  const bIsMiniProgram = /miniprogram/.test(sUserAgent);
+  const bIsFeishuWebView = /feishu ttwebview/.test(sUserAgent);
+  const isHuawei = /mobile huaweibrowser/.test(sUserAgent);
+  const isHarmony = sUserAgent.includes('openharmony') && !/\(\s*(?:pc|tablet)\s*;/.test(sUserAgent);
+  const bIsOtherMobile = hasMobileToken && !/ipad|\btablet\b/.test(sUserAgent);
 
   const value =
     bIsIphoneOs ||
     bIsMidp ||
     bIsUc7 ||
     bIsUc ||
-    bIsAndroid ||
+    bIsAndroidMobile ||
     bIsCE ||
     bIsWM ||
     bIsApp ||
     bIsMiniProgram ||
+    bIsFeishuWebView ||
     isHuawei ||
     isHarmony ||
-    isAndroid;
+    bIsOtherMobile;
 
   if (sUserAgent.includes('dingtalk') || sUserAgent.includes('wxwork') || sUserAgent.includes('feishu')) {
     // 钉钉和微信设备针对侧边栏打开判断为 mobile 环境

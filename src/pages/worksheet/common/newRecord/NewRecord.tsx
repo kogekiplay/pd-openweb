@@ -332,7 +332,7 @@ function NewRecord(props) {
 
   const dialogProps = {
     headerComp: (
-      <HeaderComp>
+      <HeaderComp className="newRecordHeader">
         <div className="title">{newTitle}</div>
       </HeaderComp>
     ),
@@ -448,8 +448,6 @@ function NewRecord(props) {
             focusable={{ trap: false }}
             allowScale
             bodyStyle={{ paddingBottom: 0, paddingTop: 50 }}
-            transitionName="none"
-            maskTransitionName="none"
           >
             {content}
           </Modal>

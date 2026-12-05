@@ -39,6 +39,7 @@ import MobileSearchInput from 'worksheet/components/SearchInput';
 import { CONTROL_EDITABLE_WHITELIST } from 'worksheet/constants/enum';
 import { CHILD_TABLE_ALLOW_IMPORT_CONTROL_TYPES, ROW_HEIGHT } from 'worksheet/constants/enum';
 import { SHEET_VIEW_HIDDEN_TYPES, SYSTEM_CONTROLS, WORKSHEETTABLE_FROM_MODULE } from 'worksheet/constants/enum';
+import { TableDimensionAdapterContext, type TableDimensionAdapter } from 'src/common/theme/tableDensityContext';
 import { FORM_ERROR_TYPE_TEXT, FROM, WIDGET_VALUE_ID } from 'src/components/Form/core/config';
 import DataFormat from 'src/components/Form/core/DataFormat';
 import { selectRecords } from 'src/components/SelectRecords';
@@ -1797,6 +1798,10 @@ class ChildTable extends React.Component<any, any> {
   };
 
   override render() {
+    return <TableDimensionAdapterContext.Consumer>{this.renderWithDimensions}</TableDimensionAdapterContext.Consumer>;
+  }
+
+  renderWithDimensions = (dimensionAdapter: TableDimensionAdapter | null) => {
     const {
       mode,
       maxHeight,
@@ -1999,12 +2004,18 @@ class ChildTable extends React.Component<any, any> {
     // 若把 canDragRow/canInsertRow 通过闭包传进去，会捕获旧值（如加行前 canDragRow 尚为 false）导致手柄不显示。
     this.canDragRow = canDragRow;
     this.canInsertRow = canInsertRow;
+    const effectiveRowHeight = dimensionAdapter?.resolveRowHeight(rowHeight, rowheight) ?? rowHeight;
+    const effectiveHeadHeight = headHeight === 34 ? (dimensionAdapter?.resolveHeadHeight?.(34) ?? 34) : headHeight;
     let tableHeight =
-      (fullShowTable ? rowCount || 1 : maxShowRowCount) * rowHeight + headHeight + (showSummary ? 34 : 0);
+      (fullShowTable ? rowCount || 1 : maxShowRowCount) * effectiveRowHeight +
+      effectiveHeadHeight +
+      (showSummary ? 34 : 0);
 
-    if (maxHeight && tableHeight > maxHeight) {
+    const isHeightCappedByMaxHeight = Boolean(maxHeight && tableHeight > maxHeight);
+    if (isHeightCappedByMaxHeight) {
       tableHeight = maxHeight;
     }
+    const shouldSetHeightAsRowCount = fullShowTable && !isHeightCappedByMaxHeight;
 
     let tableFooter;
 
@@ -2058,6 +2069,14 @@ class ChildTable extends React.Component<any, any> {
         ),
       };
     }
+
+    const tableFooterHeight = tableFooter?.height ?? 0;
+    const emptySearchHeight = keywords && !rowCount ? effectiveHeadHeight + 36 : 0;
+    // AutoSize measures the width and FixedTable stays in flow, including its scrollbar and footer.
+    // Reserve space for the absolute empty search message while leaving the table free to grow.
+    const tableContainerStyle = shouldSetHeightAsRowCount
+      ? { minHeight: Math.max(tableHeight, emptySearchHeight) + tableFooterHeight }
+      : { height: tableHeight + tableFooterHeight };
 
     const operateComp = (
       <Fragment>
@@ -2455,7 +2474,7 @@ class ChildTable extends React.Component<any, any> {
             </div>
           )}
           {!isMobile && !loading && (
-            <div className="Relative" style={{ height: tableFooter ? tableHeight + tableFooter.height : tableHeight }}>
+            <div className="Relative" style={tableContainerStyle}>
               <WorksheetTable
                 direction={layoutDirection}
                 showControlStyle
@@ -2500,8 +2519,8 @@ class ChildTable extends React.Component<any, any> {
                 columnStyles={columnStyles}
                 scrollBarHoverShow
                 ref={this.worksheettable}
-                setHeightAsRowCount={fullShowTable}
-                forceScrollOffset={fullShowTable && { height: true }}
+                setHeightAsRowCount={shouldSetHeightAsRowCount}
+                forceScrollOffset={shouldSetHeightAsRowCount && { height: true }}
                 clickEnterEditing
                 cellErrors={cellErrors}
                 clearCellError={this.handleClearCellError}
@@ -2511,6 +2530,7 @@ class ChildTable extends React.Component<any, any> {
                 noRenderEmpty={!keywords}
                 keyWords={keywords}
                 rowHeight={rowHeight}
+                rowHeightEnum={rowheight}
                 worksheetId={control.dataSource}
                 projectId={projectId}
                 appId={appId}
@@ -2923,7 +2943,7 @@ class ChildTable extends React.Component<any, any> {
                     const scrollY = tableDom && tableDom.querySelector('.scroll-y');
 
                     if (scrollY) {
-                      const newRowBottomToTop = (upRowIndex + 2) * rowHeight;
+                      const newRowBottomToTop = (upRowIndex + 2) * effectiveRowHeight;
                       const conHeight = scrollY.clientHeight;
                       const conScrollTop = scrollY.scrollTop;
                       const newRowVisible = newRowBottomToTop - conScrollTop < conHeight;
@@ -2948,8 +2968,11 @@ class ChildTable extends React.Component<any, any> {
                     }, 200);
                   },
                 }}
-                onColumnHeadHeightUpdate={newColumnHeadWidth => {
-                  this.setState({ headHeight: newColumnHeadWidth });
+                onColumnHeadHeightUpdate={newColumnHeadHeight => {
+                  const nextHeadHeight = titleWrap ? newColumnHeadHeight : 34;
+                  if (nextHeadHeight !== headHeight) {
+                    this.setState({ headHeight: nextHeadHeight });
+                  }
                 }}
               />
             </div>
@@ -3121,7 +3144,7 @@ class ChildTable extends React.Component<any, any> {
         </div>
       </ChildTableContext.Provider>
     );
-  }
+  };
 }
 
 const mapStateToProps = (state: ChildTableState) => ({

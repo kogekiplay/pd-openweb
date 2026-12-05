@@ -1,17 +1,27 @@
-﻿import Agent from 'src/components/Agent';
-// import CustomBot from './modules/CustomBot';
-import MingoWelcome from './ChatBot/components/MingoWelcome';
+import { lazy, Suspense } from 'react';
+import LoadDiv from 'ming-ui/components/LoadDiv';
 import { MINGO_TASK_TYPE } from './ChatBot/enum';
-import HelpAgentChat from './HelpAgentChat';
-import CustomBot from './modules/AgentPromptGenBot';
-import AppInfoOptimizationBot from './modules/AppInfoOptimizationBot';
-import CreateRecordBot from './modules/CreateRecordBot';
-import CreateWorksheetBot from './modules/CreateWorksheetBot';
-import CreateWorksheetDataBot from './modules/CreateWorksheetDataBot';
+
+const Agent = lazy(() => import('src/components/Agent'));
+const MingoWelcome = lazy(() => import('./ChatBot/components/MingoWelcome'));
+const HelpAgentChat = lazy(() => import('./HelpAgentChat'));
+const CustomBot = lazy(() => import('./modules/AgentPromptGenBot'));
+const AppInfoOptimizationBot = lazy(() => import('./modules/AppInfoOptimizationBot'));
+const CreateRecordBot = lazy(() => import('./modules/CreateRecordBot'));
+const CreateWorksheetBot = lazy(() => import('./modules/CreateWorksheetBot'));
+const CreateWorksheetDataBot = lazy(() => import('./modules/CreateWorksheetDataBot'));
 
 const agentRuntime = { autoFocus: true };
 
-export default function MingoEntry({
+export default function MingoEntry(props: Parameters<typeof MingoTask>[0]) {
+  return (
+    <Suspense fallback={<LoadDiv />}>
+      <MingoTask {...props} />
+    </Suspense>
+  );
+}
+
+function MingoTask({
   taskType,
   sheetList,
   base,

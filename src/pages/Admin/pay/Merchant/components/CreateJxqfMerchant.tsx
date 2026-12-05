@@ -51,7 +51,7 @@ const Erweima = styled.div`
 `;
 
 const Description = styled.div`
-  background: color-mix(in srgb, var(--color-primary) 5%, transparent);
+  background: var(--color-primary-6);
   border-radius: var(--radius-sm);
   padding: var(--space-2) 10px;
   color: var(--color-text-tertiary);

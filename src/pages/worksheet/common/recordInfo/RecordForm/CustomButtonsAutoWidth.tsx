@@ -4,7 +4,7 @@ import cx from 'classnames';
 import _, { get } from 'lodash';
 import { arrayOf, bool, func, number, shape, string } from 'prop-types';
 import styled from 'styled-components';
-import { Button, Menu, SvgIcon } from 'ming-ui';
+import { Button, Icon, Menu, SvgIcon } from 'ming-ui';
 import autoSize from 'ming-ui/components/AutoSize';
 import CustomButtons from 'worksheet/common/recordInfo/RecordForm/CustomButtons';
 import GroupedMenuItem, {
@@ -295,7 +295,7 @@ function renderGroupIcon(group) {
     return <SvgIcon className="groupedIcon" url={iconUrl} fill={color} size={16} />;
   }
 
-  return <i className={`icon icon-${icon || 'custom_actions'} groupedIcon`} style={{ color }} />;
+  return <Icon icon={icon || 'custom_actions'} className="groupedIcon" style={{ color }} />;
 }
 
 /** 把布局段平铺为可渲染单元；组内动作全部停用/不可见后无按钮的空组直接过滤，不再渲染占位 */
@@ -449,7 +449,7 @@ function GroupedIconTextButton(props) {
           return <span className={cx('groupedIcon icon icon-' + (icon || 'custom_actions'))} style={{ color }} />;
         })()}
         <span className="groupedName">{group.name}</span>
-        <i className="groupedChevron icon icon-arrow-down" />
+        <Icon icon="arrow-down" className="groupedChevron" />
       </GroupedIconTextCon>
     </Trigger>
   );
@@ -483,7 +483,7 @@ function GroupedTopButton(props) {
         <div className="groupedContent">
           {renderGroupIcon(group)}
           <span className="groupedName">{group.name}</span>
-          <i className="groupedChevron icon icon-arrow-down" />
+          <Icon icon="arrow-down" className="groupedChevron" />
         </div>
       </GroupedHoverButton>
     </span>
@@ -634,7 +634,7 @@ function Buttons(props) {
         operateHeight={operateHeight}
         moreWidth={moreWidth}
       >
-        <i className="icon icon-more_horiz Font20"></i>
+        <Icon icon="more_horiz" className="Font20" />
       </DropButton>
     );
   } else if (type === 'button') {
@@ -648,14 +648,14 @@ function Buttons(props) {
         type="ghost"
       >
         <span className="breakAll overflow_ellipsis">{_l('更多')}</span>
-        <i className="dropIcon icon icon-arrow-down-border Font12 mLeft6 mRight0" />
+        <Icon icon="arrow-down-border" className="dropIcon Font12 mLeft6 mRight0" />
       </DropButton>
     );
   } else {
     moreContent = (
       <MoreBtn>
         {_l('更多')}
-        <i className="icon icon-arrow-down-border"></i>
+        <Icon icon="arrow-down-border" />
       </MoreBtn>
     );
   }

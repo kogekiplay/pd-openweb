@@ -65,7 +65,7 @@ export const StepsWrap = styled(Steps)`
   }
   .ant-steps-item-finish {
     .ant-steps-item-icon {
-      background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+      background-color: var(--color-primary-15);
       border-color: transparent;
     }
     .ant-steps-item-title {

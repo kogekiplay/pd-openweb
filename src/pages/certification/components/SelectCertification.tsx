@@ -29,7 +29,7 @@ const SelectDialog = styled(Dialog)`
       border-color: var(--color-background-secondary);
     }
     &.isActive {
-      background: color-mix(in srgb, var(--color-primary) 5%, transparent);
+      background: var(--color-primary-6);
       border-color: var(--color-primary);
     }
   }

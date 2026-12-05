@@ -77,6 +77,7 @@ export default class PublicWorksheet extends React.Component<any, any> {
   declare shareId: string | undefined;
   private cachedThemeSeed: string | undefined;
   private cachedThemeVars: ThemeVars = {};
+  private loadVersion = 0;
 
   static override propTypes = {
     isPreview: PropTypes.bool,
@@ -119,42 +120,51 @@ export default class PublicWorksheet extends React.Component<any, any> {
 
       if (!urlMatch) {
         alert(_l('地址有误，无法找到相关数据！'), 2);
+        this.setState({ loading: false, status: FILL_STATUS.CLOSE });
+        return;
       }
 
       const shareId = urlMatch[1];
       window.publicWorksheetShareId = shareId;
       this.shareId = shareId;
-      getPublicWorksheet(
-        {
-          shareId,
-        },
-        info => {
-          this.setState({ loading: false, ...info });
-          if (info.status === FILL_STATUS.NOT_IN_FILL_TIME) {
-            alert(_l('你访问的表单暂未开放!'), 3);
-          }
-
-          if (info.status === 300016) {
-            return;
-          }
-
-          if (window.isWeiXin) {
-            ShareCardConfig({
-              title: `${_.get(info, 'publicWorksheetInfo.name')} - ${_l('公开填写')}`,
-              desc: _l('请填写内容'),
-              projectId: _.get(info, 'publicWorksheetInfo.projectId'),
-              worksheetId: _.get(info, 'publicWorksheetInfo.worksheetId'),
-              type: SHARECARDTYPS.PUBLICWORKSHEET,
-            });
-          }
-        },
-      );
+      this.loadPublicWorksheet();
     }
   }
 
   override componentWillUnmount() {
+    this.loadVersion += 1;
     !this.props.isPreview && window.removeEventListener('popstate', this.pageBack);
   }
+
+  loadPublicWorksheet = () => {
+    const { shareId } = this;
+    if (!shareId) return undefined;
+
+    const version = ++this.loadVersion;
+    this.setState({ loading: true, loadError: false });
+    return getPublicWorksheet({ shareId }, info => {
+      if (version !== this.loadVersion) return;
+      if (!info) {
+        this.setState({ loading: false, loadError: true });
+        return;
+      }
+
+      this.setState({ loading: false, ...info });
+      if (info.status === FILL_STATUS.NOT_IN_FILL_TIME) {
+        alert(_l('你访问的表单暂未开放!'), 3);
+      }
+
+      if (info.status !== 300016 && window.isWeiXin) {
+        ShareCardConfig({
+          title: `${_.get(info, 'publicWorksheetInfo.name')} - ${_l('公开填写')}`,
+          desc: _l('请填写内容'),
+          projectId: _.get(info, 'publicWorksheetInfo.projectId'),
+          worksheetId: _.get(info, 'publicWorksheetInfo.worksheetId'),
+          type: SHARECARDTYPS.PUBLICWORKSHEET,
+        });
+      }
+    });
+  };
 
   pageBack = (event: PopStateEvent) => {
     if (event.state && event.state.page === 'wechat_redirect') {
@@ -269,7 +279,8 @@ export default class PublicWorksheet extends React.Component<any, any> {
 
   override render() {
     const { isPreview } = this.props;
-    const { loading, publicWorksheetInfo = {}, formData, rules, status, qrurl, pageConfigKey, submitRes } = this.state;
+    const { loading, loadError, publicWorksheetInfo = {}, formData, rules, status, qrurl, pageConfigKey, submitRes } =
+      this.state;
     const { worksheetId, writeScope, appId, projectId } = publicWorksheetInfo;
 
     const request = getRequest();
@@ -293,7 +304,7 @@ export default class PublicWorksheet extends React.Component<any, any> {
     }
 
     const isFill = _.includes([FILL_STATUS.NORMAL, FILL_STATUS.NOT_IN_FILL_TIME], status);
-    const langDropdown = !loading && header !== 'no' && window.top === window.self && (
+    const langDropdown = !loading && !loadError && !!appId && header !== 'no' && window.top === window.self && (
       <PublicAppLangDropdown
         className="publicWorksheetLang"
         appId={appId}
@@ -368,7 +379,12 @@ export default class PublicWorksheet extends React.Component<any, any> {
             )}
 
             {!loading &&
-              (!isFill ? (
+              (loadError ? (
+                <div className="flexColumn alignItemsCenter pAll20" role="alert">
+                  <p>{_l('加载失败，请重试')}</p>
+                  <Button onClick={this.loadPublicWorksheet}>{_l('重试')}</Button>
+                </div>
+              ) : !isFill ? (
                 <NotFillStatus
                   publicWorksheetInfo={publicWorksheetInfo}
                   status={status}
@@ -435,7 +451,9 @@ export default class PublicWorksheet extends React.Component<any, any> {
               status !== FILL_STATUS.NEED_FILL_PASSWORD
                 ? worksheetId
                   ? publicWorksheetInfo.name || _l('公开表单')
-                  : _l('你访问的表单不存在')
+                  : loadError
+                    ? _l('公开表单')
+                    : _l('你访问的表单不存在')
                 : _l('填写密码')
             }
           />

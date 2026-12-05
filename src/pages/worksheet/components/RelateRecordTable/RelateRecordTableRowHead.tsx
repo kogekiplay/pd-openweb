@@ -3,7 +3,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Checkbox, ConfirmPanel, Dialog } from 'ming-ui';
+import { Checkbox, ConfirmPanel, Dialog, Icon } from 'ming-ui';
 import { FlexCenter } from 'worksheet/components/Basics';
 import ChangeSheetLayout from 'worksheet/components/ChangeSheetLayout';
 import RecordOperate from 'worksheet/components/RecordOperate';
@@ -230,7 +230,7 @@ export default function RowHead(props) {
             }
           }}
         >
-          <i className="icon icon-close deleteRow Font18 Hand"></i>
+          <Icon icon="close" className="deleteRow Font18 Hand" />
         </div>
       )
     ));
@@ -294,7 +294,7 @@ export default function RowHead(props) {
             {operateContent}
             {row.rowid && allowOpenRecord && tableType === 'classic' && (
               <OpenRecordBtn className="openRecord allowOutClick" onClick={() => openRecord(row.rowid)}>
-                <i className="icon icon-worksheet_enlarge allowOutClick Hand hoverColorPrimary" />
+                <Icon icon="worksheet_enlarge" className="allowOutClick Hand hoverColorPrimary" />
               </OpenRecordBtn>
             )}
           </Fragment>

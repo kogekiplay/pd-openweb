@@ -299,6 +299,17 @@ a.ck.ck-button:focus {
   border: none !important;
 }
 
+/* CKEditor 5 Chrome 103 降级：替代 :has(.ck-list__item:nth-child(n+5))，保证窄屏第 5 个及以后链接选项可滚动触达 */
+.ck.ck-form.ck-link-form .ck-link-form__providers-list {
+  max-height: calc(~'var(--ck-link-provider-list-item-height) * 4 + var(--ck-spacing-large) + 1px');
+  overflow: auto;
+}
+
+/* CKEditor 5 Chrome 103 降级：原规则与 :has() 逗号并列导致整条失效，拆出独立 :last-child 恢复表尾间距 */
+.ck-editor__editable.ck-editor__editable_inline > .ck-widget.ck-widget_with-selection-handle.layout-table:last-child {
+  margin-bottom: var(--ck-spacing-large);
+}
+
 /* 深色模式下的 CKEditor 样式（html 属性选择器提高优先级，覆盖 ckeditor5.css 里 :root 的变量） */
 html[data-theme='dark'] {
   /*

@@ -486,7 +486,7 @@ export async function getFormData(data, status: string) {
 }
 
 export function getPublicWorksheet(params, cb = () => {}) {
-  publicWorksheetAjax
+  return publicWorksheetAjax
     .getPublicWorksheet({
       ...params,
       langType: getCurrentLangCode(),
@@ -553,28 +553,25 @@ export function getPublicWorksheet(params, cb = () => {}) {
       window.appInfo = { id: data.appId };
 
       data.shareAuthor && (window.shareAuthor = data.shareAuthor);
-      worksheetAjax
-        .getControlRules({
-          worksheetId: data.worksheetId,
-          type: 1, // 1字段显隐
-        })
-        .then(async rules => {
-          cb({
-            publicWorksheetInfo: {
-              ...data,
-              logoUrl: data.logo,
-              themeIndex: data.themeColor,
-              themeBgColor: getThemeBgColor(data.themeColor, data.themeBgColor),
-              coverUrl: data.cover,
-            },
-            formData: await getFormData(data, status),
-            rules: replaceRulesTranslateInfo(data.appId, data.worksheetId, rules),
-            status,
-          });
-        });
+      const rules = await worksheetAjax.getControlRules({
+        worksheetId: data.worksheetId,
+        type: 1, // 1字段显隐
+      });
+      cb({
+        publicWorksheetInfo: {
+          ...data,
+          logoUrl: data.logo,
+          themeIndex: data.themeColor,
+          themeBgColor: getThemeBgColor(data.themeColor, data.themeBgColor),
+          coverUrl: data.cover,
+        },
+        formData: await getFormData(data, status),
+        rules: replaceRulesTranslateInfo(data.appId, data.worksheetId, rules),
+        status,
+      });
     })
     .catch(err => {
-      cb(err.errorCode === 300016 ? { status: 300016 } : false);
+      cb(err?.errorCode === 300016 ? { status: 300016 } : false);
     });
 }
 

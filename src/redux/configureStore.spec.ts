@@ -42,6 +42,7 @@ assert.equal(reducer(initialized, { type: 'count' }).post.two, 1);
 assert.equal(combinations, 3);
 
 const devTools: unknown[] = [];
+const exemptions: unknown[] = [];
 for (const env of ['production', 'development']) {
   const result = load(
     'configureStore.ts',
@@ -51,6 +52,8 @@ for (const env of ['production', 'development']) {
         : {
             configureStore: (options: Parameters<typeof toolkit.configureStore>[0]) => {
               devTools.push(options.devTools);
+              assert.equal(typeof options.middleware, 'function');
+              exemptions.push(Reflect.apply(options.middleware!, undefined, [(config: unknown) => config]));
               return toolkit.configureStore(options);
             },
           },
@@ -62,3 +65,20 @@ for (const env of ['production', 'development']) {
   );
 }
 assert.deepEqual(devTools, [false, true]);
+const statePaths = [
+  'kc.params',
+  'kc.list',
+  'kc.selectedItems',
+  'sheet.sheetview.abortController',
+  'sheet.gunterView.chartScroll',
+  'sheet.gunterView.groupingScroll',
+];
+for (const options of exemptions) {
+  assert.deepEqual(options, {
+    serializableCheck: {
+      ignoredPaths: statePaths,
+      ignoredActions: ['CHANGE_GUNTER_CHART_SCROLL', 'CHANGE_GUNTER_GROUPING_SCROLL'],
+    },
+    immutableCheck: { ignoredPaths: statePaths },
+  });
+}

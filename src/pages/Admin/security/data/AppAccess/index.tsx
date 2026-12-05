@@ -12,7 +12,7 @@ import { arrayToObject, objectToArray } from '../utils';
 import AddAndEditAppAccess from './AddAndEditAppAccess';
 
 const Description = styled.div`
-  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  background: var(--color-primary-10);
   border-radius: var(--radius-sm);
   padding: 10px var(--space-3);
   margin-bottom: var(--space-5);

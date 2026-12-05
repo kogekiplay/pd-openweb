@@ -320,6 +320,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   textsms: MessageSquare,
   newchat: MessageSquarePlus,
   feed: MessageSquare,
+  'dynamic-empty': MessageSquare,
   'contacts-book': BookUser,
   add_reaction: Smile,
   smile: Smile,
@@ -338,6 +339,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   watch_later: Clock,
   task: CheckSquare,
   'task-responsible': CheckSquare,
+  task_basic_application: CheckSquare,
   hourglass: Hourglass,
 
   // 首页与导航壳层
@@ -459,6 +461,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   people_5: Users,
   'topbar-addressList': Users,
   task_custom_personnel: Users,
+  hr_home: Users,
   manage_accounts: UserCog,
   'limit-principal': UserCog,
   department: Network,
@@ -484,6 +487,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   assignment: ClipboardList,
   book: BookOpen,
   knowledge1: BookOpen,
+  sidebar_knowledge: FolderOpen,
   'knowledge-log': History,
   history_edu: History,
   'draft-box': FileText,

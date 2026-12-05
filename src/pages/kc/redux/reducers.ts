@@ -20,15 +20,6 @@ type KcSelectedItemsAction =
   | { type: 'KC_UPDATE_SELECTED_ITEMS'; value: Set<ApiPayload> }
   | { type: 'KC_SELECT_ALL_ITEMS'; value: boolean; selectedItems: Set<ApiPayload> };
 
-function kcListElement(state: HTMLDivElement | null = null, action: ValueAction<HTMLDivElement | null>) {
-  switch (action.type) {
-    case 'KC_UPDATE_LIST_ELEMENT':
-      return action.value;
-    default:
-      return state;
-  }
-}
-
 function loading(state = true, action: ReduxAction) {
   switch (action.type) {
     default:
@@ -209,7 +200,6 @@ export function temp(state = false, action: ReduxAction) {
 }
 
 export default combineReducers({
-  kcListElement,
   loading,
   baseUrl,
   listLoading,

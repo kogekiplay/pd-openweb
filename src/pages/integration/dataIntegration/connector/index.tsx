@@ -22,7 +22,7 @@ const ConnectorWrapper = styled.div`
 
   .headerWrapper {
     height: 400px;
-    background-color: color-mix(in srgb, var(--color-primary) 4%, transparent);
+    background-color: var(--color-primary-4);
     box-sizing: border-box;
 
     .headerContent {

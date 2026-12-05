@@ -43,8 +43,8 @@ const Wrap = styled.div`
     padding: 0 var(--space-3) 0 0;
     &.isCurrent {
       box-shadow:
-        0 1px 2px color-mix(in srgb, var(--color-primary) 16%, transparent),
-        0 2px 6px color-mix(in srgb, var(--color-primary) 50%, transparent);
+        0 1px 2px var(--color-primary-16),
+        0 2px 6px var(--color-primary-50);
     }
     &.isErr {
       border: 1px solid var(--color-error);

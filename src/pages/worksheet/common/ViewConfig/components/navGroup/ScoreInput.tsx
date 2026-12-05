@@ -17,7 +17,7 @@ const DropWrap = styled.div`
       background: var(--color-background-hover);
     }
     &.cur {
-      background: color-mix(in srgb, var(--color-primary) 20%, transparent);
+      background: var(--color-primary-20);
       .icon {
         color: var(--color-primary);
         display: inline-block;

@@ -1,6 +1,7 @@
 import React from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 
 export default function SwitchRecord(props) {
@@ -20,7 +21,7 @@ export default function SwitchRecord(props) {
         }
       >
         <Tooltip title={_l('上一条')} shortcut={window.isMacOs ? '⌘⇧,' : 'Ctrl+Shift+,'}>
-          <i className="icon icon-arrow-up-border InlineBlock" />
+          <Icon icon="arrow-up-border" className="InlineBlock" />
         </Tooltip>
       </span>
       <span
@@ -34,7 +35,7 @@ export default function SwitchRecord(props) {
         }
       >
         <Tooltip title={_l('下一条')} shortcut={window.isMacOs ? '⌘⇧.' : 'Ctrl+Shift+.'}>
-          <i className="icon icon-arrow-down-border InlineBlock" />
+          <Icon icon="arrow-down-border" className="InlineBlock" />
         </Tooltip>
       </span>
     </React.Fragment>

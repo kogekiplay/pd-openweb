@@ -4,13 +4,13 @@
 
 | 文件 | 用途 | 隔离机制 | 上游合并复核 |
 | --- | --- | --- | --- |
-| `CI/generate.spec.ts` | 验证唯一桌面 HTML 的首屏脚本及阻塞样式 | 以实际模板和各构建模式的 manifest 检查输出 | 核对单页隔离、子路径及脚本转义 |
-| `CI/generate.ts` | 生成主站与独立入口 HTML，交付 Chrome 103 安全的核心 CSS | 按模板和 manifest 注入 JS/CSS | 保留资源顺序、内联 JSON 转义及同步样式表 |
+| `CI/generate.spec.ts` | 验证桌面及 47 个独立入口的资源顺序和依赖 | 用真实模板、manifest 及小型 Webpack 编译检查 | 核对 12 个不加载 globals 的例外、路径隔离和脚本转义 |
+| `CI/generate.ts` | 生成入口 HTML 并校验公开表单的 globals 依赖 | 按当前编译的 manifest 注入 JS/CSS | 保留脚本、样式顺序及内联 JSON 转义 |
 | `CI/serve.spec.ts` | 验证开发服务器与 Nginx 的旧书签重定向 | 用真实请求处理器对照 Nginx 规则 | 同步 UA、查询参数、单跳 302 和最终 HTML |
 | `CI/serve.ts` | 将旧桌面书签重定向到当前设备的工作台 | 旧书签匹配后返回 302，主站路径由 rewrite 进入 index.html | 与 Nginx 同步 UA、Portal 和原始查询参数语义 |
 | `CI/utils.spec.ts` | 验证各构建模式只从 HTML 模板发现入口 | 以实际模板目录对照入口映射 | 保留真实入口及 README 排除断言 |
 | `CI/utils.ts` | 入口映射仅扫描 `.html` 模板 | 在读取模板前过滤扩展名 | 保留入口类型筛选和散列命名 |
-| `CI/webpack.config.ts` | 配置桌面和单页分包、异步供应商及 4 KiB 资源外置 | 甘特实现留在异步组，单页公共编译在共享分包后再核对父入口可用模块 | 核对 Chrome 103、资源子路径、冷路由与入口预算 |
+| `CI/webpack.config.ts` | 配置分包、公开表单同编译去重及桌面异步聊天边界 | 白名单为公开表单声明 globals 依赖，排除助手和会话重模块进入桌面 common | 核对例外入口、工作表核心、异步 chunk 和首屏预算 |
 | `bun.lock` | 同步旧组件依赖和 Markdown 解析器清理，锁定 `lottie-web` 与 DOM 测试依赖 | 由 Bun 同步依赖声明与锁文件 | 随 `package.json` 更新并运行安装一致性检查 |
 | `docker/nginx.conf` | 按设备重定向旧桌面书签及携带会话 Cookie 的无参数根路径 GET | 沿用 `$mobile`，根路径快路径使用禁止缓存的 302，由工作台校验会话 | 保留带参及无 Cookie 根路径的登录改写，核对 UA、Portal 例外和过期会话回退 |
 | `docker/rewrite.setting` | 移除旧桌面 HTML 的内部改写 | 主站写入 index.html，移动与公开入口使用各自 HTML | 保留受保护路由及静态文件的 rewrite 顺序 |
@@ -54,7 +54,7 @@
 | `src/components/Mingo/ChatBot/components/MessageList.tsx` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
 | `src/components/Mingo/ChatBot/components/ReactRemarkable.tsx` | 聊天 Markdown 改用 `markdown-it` | 保留组件入口，通过围栏钩子处理 Prism 与 React 自定义块 | 核对自动链接、记录跳转、流式链接及自定义块顺序 |
 | `src/components/Mingo/ChatBot/components/markdownMigration.spec.ts` | 验证 Markdown 迁移后的聊天、字段开发、附件和插件输出 | 用真实解析器和渲染入口断言 DOM 及回调 | 保留链接、换行、HTML 转义、Mermaid 源码和代码块用例 |
-| `src/components/UploadFiles/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/components/UploadFiles/index.less` | 兼容化上传组件色阶及底部分隔线 | 沿用选择器与公共边框令牌 | 核对弹窗和上传列表的明暗边界 |
 | `src/components/kc/folderSelectDialog/folderSelectStyle.css` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/components/recordCard/RecordCard.less` | 应用色透明阶兼容降级，修复卡片外框与封面分隔线 | 沿用原选择器，边框使用 `--color-border-primary` | 核对明暗主题边框和透明阶，保留上游选择器变更 |
 | `src/components/shareAttachment/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
@@ -86,8 +86,8 @@
 | `src/html-templates/index.html` | 作为唯一桌面 HTML，同步解析偏好版本并应用首屏主题 | 在首屏执行宿主守卫，继续引用原 webpack 主站入口 | 核对 v2 及旧版偏好、微透质感亮暗底色与受保护宿主隔离 |
 | `src/ming-ui/components/BgIconButton.spec.ts` | 验证通用背景图标按钮的渲染契约 | 以测试渲染覆盖字符串、自定义节点和 iconComponent | 核对桌面 Lucide 与共享 iconfont 回退 |
 | `src/ming-ui/components/BgIconButton.tsx` | 字符串图标接入通用 Icon，接受显式节点 | 通过公共图标渲染器槽维持桌面和移动宿主边界 | 核对 iconComponent 优先级、样式透传及按钮事件 |
-| `src/ming-ui/components/Button.spec.ts` | 验证通用按钮键盘事件契约 | 独立渲染与事件测试 | 保留默认透传及显式监听语义 |
-| `src/ming-ui/components/Button.tsx` | 为通用按钮保持可选键盘处理 | 调用方显式传入回调 | 保留未传回调时的经典事件传播 |
+| `src/ming-ui/components/Button.spec.ts` | 验证通用按钮键盘、动作和 React 19 锚点契约 | 执行真实 ref 回调和异步动作 | 核对挂载和卸载锚点及事件透传 |
+| `src/ming-ui/components/Button.tsx` | 保持可选键盘处理并为浮层提供原生按钮锚点 | class 实例通过 nativeElement 暴露当前 button ref | 核对 React 19 Trigger 的定位以及原有事件传递 |
 | `src/ming-ui/components/Checkbox.spec.ts` | 覆盖复选框键盘、混合状态和历史回调 | 在现有渲染及回调测试中执行事件处理器 | 保留受控旧值、非受控新值、鼠标事件及禁用断言 |
 | `src/ming-ui/components/Checkbox.tsx` | 暴露复选框语义并支持键盘切换 | Space 和 Enter 复用点击路径，子元素保留自身事件 | 保留受控与非受控回调参数、混合状态及禁用行为 |
 | `src/ming-ui/components/ClickAway.spec.ts` | 验证无全局 jQuery 时的点击外部事件和例外 | 在模拟 DOM 中挂载 React 组件并发送原生鼠标事件 | 保留 ref、集合、原生选择器、旧伪类回退、自定义过滤及卸载用例 |
@@ -162,8 +162,8 @@
 | `src/pages/Mobile/RecordList/View/CalendarView/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Mobile/RelationRow/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Mobile/components/RecordInfo/RecordAction/AiActionButtons/index.less` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
-| `src/pages/Mobile/components/RecordInfo/RecordInfo.less` | 统一移动记录详情样式并使用 sRGB 透明阶 | 通过移动记录宿主选择器使用语义变量 | 核对明暗、记录弹层及独立页 |
-| `src/pages/Mobile/index.less` | 加载 Inter，桥接 Antd Mobile 明暗色并调整安全区及浮层圆角 | 在移动入口使用公共 sRGB 和语义变量，沿用移动组件容器 | 核对字体回退、安全区下限、浮层状态及旧 ActionSheet 类名的调用方 |
+| `src/pages/Mobile/components/RecordInfo/RecordInfo.less` | 调节移动记录详情底部安全区及操作栏样式 | 保留旧 iOS constant 与 env 回退 | 核对 iPhone 底边、安卓和详情滚动 |
+| `src/pages/Mobile/index.less` | 保持移动端输入控制及 iOS 表单可用性 | 样式限定为移动入口，遵循触控宿主 | 核对输入和字号变化 |
 | `src/pages/PageHeader/AppPkgHeader/AppDetail/index.less` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
 | `src/pages/PageHeader/AppPkgHeader/AppDetail/index.tsx` | 应用名称旁使用共享宝石图标块 | 复用原图标 URL、应用色及点击区域 | 核对尺寸、主题切换和应用菜单 |
 | `src/pages/PageHeader/AppPkgHeader/AppGroup/SortableAppItem.tsx` | 导航图标继承父项文字颜色 | SVG 使用 currentColor，桌面壳定义活动颜色 | 保留可排序项、选中态、悬停和自定义 SVG |
@@ -184,7 +184,7 @@
 | `src/pages/Personal/personalInfo/modules/AvatorInfo.spec.ts` | 验证头像裁剪几何、渲染和依赖边界 | 对纯函数与真实组件源码执行独立断言 | 保留进出裁剪区、缩放钳位、导出以及旧包移除测试 |
 | `src/pages/Personal/personalInfo/modules/AvatorInfo.tsx` | 接入原生裁剪器并处理头像图像解码 | 使用浏览器图像解码及对象 URL 回退，继续由父组件管理文件和保存 | 保留文件限制、方向处理、取消、预览及上传契约 |
 | `src/pages/PublicWorksheet/FillWorksheet.tsx` | 为公开表单内容建立间距和样式挂载点 | 使用独立表单内容容器和既有校验路径 | 核对嵌入态、填写、校验与提交行为 |
-| `src/pages/PublicWorksheet/PublicWorksheet.tsx` | 按封面及 URL 配置选择公开表单布局，隔离主题变量 | 通过布局纯函数与表单容器局部变量收敛 | 核对两种布局、无背景、无封面与加载状态 |
+| `src/pages/PublicWorksheet/PublicWorksheet.tsx` | 处理无效公开链接和可重试加载失败 | 以当前加载代次提交结果并保留访问受限状态 | 核对密码、微信回跳及 iframe 提交协议 |
 | `src/pages/PublicWorksheet/index.less` | 处理公开表单封面、无封面头部、卡片与页脚布局 | 使用局部语义色、公共间距和 Chrome 103 兼容规则 | 核对桌面限宽、移动全宽、嵌入态及生产直接 CSS |
 | `src/pages/PublicWorksheet/index.tsx` | 公开表单启动时加载轻量共享外观 | 由独立入口加载 `surface-modern.less` | 保留挂载流程及表单样式加载顺序 |
 | `src/pages/PublicWorksheet/layout.spec.ts` | 验证公开表单布局选择及 Less 兼容 | 隔离测试布局纯函数并检查受保护入口样式 | 核对封面参数、紧凑头部及 Chrome 103 回退 |
@@ -195,7 +195,7 @@
 | `src/pages/Statistics/Charts/FunnelChart.tsx` | 漏斗图随主题换肤并保持 Tooltip 可读 | G2Plot 实例订阅主题并刷新布局相关样式 | 保留漏斗形状、转化文案和条件色 |
 | `src/pages/Statistics/Charts/GaugeChart.tsx` | 仪表盘指针、刻度和统计文字跟随主题 | 在仪表盘配置中传入已计算的画布和指针颜色 | 保留自定义指针几何、区间色、阈值与数值格式 |
 | `src/pages/Statistics/Charts/LineChart.tsx` | 折线、面积及对比图统一主题 | 常规和对比配置分别使用共享 Tooltip 样式 | 保留时序合并、辅助线、联动及对比系列色 |
-| `src/pages/Statistics/Charts/NumberChart.tsx` | 指标数字和辅助文本跟随图表主题 | 重新渲染时按实际数字卡背景取文字颜色，沿用业务色优先级 | 保留旧存储色值、条件规则、对比样式及自定义背景 |
+| `src/pages/Statistics/Charts/NumberChart.tsx` | 修复数字图表在多行数据和小尺寸下的布局 | 数值主体、标题和趋势区使用既有卡片结构及局部样式 | 核对四列场景下多行数据、垂直居中和滚动 |
 | `src/pages/Statistics/Charts/PieChart.tsx` | 饼图和环图统一画布、图例、总计与 Tooltip | 已挂载 G2Plot 实例随主题变化刷新 | 保留图例交互、统计格式、Tooltip 显隐和系列色 |
 | `src/pages/Statistics/Charts/ProgressChart.tsx` | 直条、环形和液位进度图共享主题与统计文字色 | 图表实例和普通文本都随主题更新，液位保留业务主色 | 核对百分比、目标值、进度色及图表类型切换 |
 | `src/pages/Statistics/Charts/RadarChart.tsx` | 雷达图统一极坐标轴、网格、图例与 Tooltip | 挂载时订阅主题并更新 G2Plot 配置 | 保留辅助线、缩略图刻度及业务系列色 |
@@ -280,8 +280,8 @@
 | `src/utils/domain/app/appIconRecommender.ts` | 按业务域推荐图标和十二色配色 | 仅供创建及编辑链路按需消费，沿用图标色及导航色协议 | 核对真实图标键、组织色和同步入口隔离 |
 | `src/utils/platform/theme/theme.ts` | 复用公共主题通道与存储接口 | 平台通用函数及 sRGB 转换 | 保留现有主题事件和状态写入行为 |
 | `src/utils/platform/theme/themeStorage.ts` | 封装主题存储和受限环境会话降级 | 安全读写既有主题键 | 保留本地存储异常与跨页面行为 |
-| `tools/audit-webview-compat.spec.ts` | 验证单入口 Chrome 103 门禁和反向依赖防护 | 构造直连、哈希资源、分包泄漏和 gzip 超限反例 | 保留公开、内嵌、移动和独立构建的负向断言 |
-| `tools/audit-webview-compat.ts` | 验证受保护入口隔离、Chrome 103 兼容及桌面直接资源预算 | 以 index 哈希入口识别桌面资源，从受保护模板追踪源码依赖 | 核对 manifest、阻塞样式、可执行脚本和 gzip 总量 |
+| `tools/audit-webview-compat.spec.ts` | 验证 Chrome 103、三端预算与反向依赖防护 | 构造直连资源超限、业务混色及上游 CSS 指纹变化反例 | 保留桌面、公开、内嵌、移动和独立构建的负向断言 |
+| `tools/audit-webview-compat.ts` | 锁定入口隔离、业务混色零基线和三端直连资源预算 | 按真实 HTML 去重测 gzip，限定已核实上游 CSS 的源码特征及摘要 | 核对首屏资源、约 4% 余量、CKEditor 指纹及日历回退 |
 | `tools/verify-modernization-drills.spec.ts` | 验证新版 Tier 1 路由首屏及 Tier 2 直接资源 | 用实际模板和带哈希的最小构建夹具执行演练 | 保留错误画布、孤儿资源、移动泄漏和合并冲突反例 |
 | `tools/verify-modernization-drills.ts` | 演练单入口路由、首屏、资源完整性及上游合并 | 使用服务器处理器、真实模板、生成 manifest 和临时共享克隆 | 核对现代桌面与移动隔离、接缝完整及零冲突 |
 
@@ -300,7 +300,7 @@
 | `src/pages/Mobile/Process/ProcessMatters.tsx` | 修复移动待办的分页、切换和错误重试 | 使用请求序号忽略已失效结果 | 核对筛选、重试、空状态和计数 |
 | `src/pages/Mobile/Process/index.less` | 统一移动流程页与记录视图内嵌样式 | 在移动流程宿主内使用主题令牌 | 核对空态与加载状态 |
 | `src/pages/Mobile/Record/index.tsx` | 延迟创建移动记录弹层 Store 并修正背景 | 首次打开建立 Store，后续打开复用 | 核对关闭卸载内容、再次打开和独立记录页 |
-| `src/pages/Mobile/RecordList/SheetRows/index.tsx` | 预览开启后才解析分组记录 | 沿用记录 ID 和关闭回调 | 核对分组与未分组的切换记录行为 |
+| `src/pages/Mobile/RecordList/SheetRows/index.tsx` | 在分组刷新移除展开项时回退到当前记录 | 先解析有效分组再消费记录数组 | 核对已有预览、分组消失与切换记录 |
 | `src/pages/Mobile/components/RecordInfo/RecordAction/index.less` | 对齐移动记录操作栏与按钮 | 使用语义边框及主题颜色 | 核对正常、编辑和禁用状态 |
 | `src/pages/PageHeader/components/GlobalSearch/GlobalSearch.spec.ts` | 验证全局搜索键盘、导航和请求边界 | 用独立夹具覆盖搜索交互 | 核对焦点、快捷键及异步竞态 |
 | `src/pages/PageHeader/components/GlobalSearch/index.less` | 统一全局搜索浮层样式 | 通过搜索浮层类名限定桌面主题 | 核对高亮、明暗对比及窄视口 |
@@ -345,7 +345,7 @@
 
 | 文件 | 用途 | 隔离机制 | 上游合并复核 |
 | --- | --- | --- | --- |
-| `scripts/build.ts` | 在发布打包时裁剪简中词库 | 按 `zh_Hans/mdTranslation.js` 精确选择发布产物 | 核对开发复制流程、静态目录和其他语言的文件内容 |
+| `scripts/build.ts` | 装配单页入口依赖并裁剪发布时的简中词库 | 仅 single 编译消费带依赖的入口映射，词库处理限定发布路径 | 核对构建变体、开发复制和其他语言文件 |
 | `scripts/pruneLocaleTranslations.spec.ts` | 对照完整词库的真实翻译输出和 gzip 体积 | 在独立 VM 中执行生产翻译函数和脚本 | 随词库更新复核全键、传参、元数据和大小上限 |
 | `scripts/pruneLocaleTranslations.ts` | 移除简中翻译中与键回退等价的条目 | 解析原始字面量，保留全局声明和必要条目 | 核对语境后缀、参数替换、反斜杠及原型查找 |
 | `src/components/kc/folderSelectDialog/folderSelectDialog.tsx` | 文件夹选择器使用共享加载占位 HTML | 固定字符串供既有 jQuery 与模板路径使用 | 核对展开、切换路径及占位移除 |
@@ -379,7 +379,7 @@
 | `src/pages/worksheet/common/WorkSheetLeft/dragSortUtils.spec.ts` | 验证分组点击折叠过滤、拖拽分区命中、尾部落位与树重排 | 纯函数与模拟 DOM 节点单测，零外部依赖 | 随导航层级或拖拽规则变更同步更新断言 |
 | `src/pages/worksheet/common/WorkSheetLeft/dragSortUtils.ts` | 抽离分组点击折叠判定、拖拽分区命中与树重排纯逻辑 | 独立纯函数模块，由导航组件和 `Drag` 复用 | 核对四套导航样式、三级树约束与跨分组排序 ID 提取 |
 | `src/pages/worksheet/components/BaseColumnHead/BaseColumnHead.tsx` | 通用表头接入公共图标 | 保留排序、字段说明和遮罩状态 | 核对菜单、图标对齐与共享表头回退 |
-| `src/pages/worksheet/components/ChildTable/ChildTable.tsx` | 子表工具栏及行操作接入公共图标 | 沿用添加、导入、搜索和可编辑判断 | 核对行按钮及桌面与移动布局 |
+| `src/pages/worksheet/components/ChildTable/ChildTable.tsx` | 按密度修复子表覆盖后续字段并保持工具栏图标 | 公共尺寸 Consumer 与记录 Context 并存，展开时自然撑高、限高时内部滚动 | 核对三档密度、折行、横向滚动和页脚 |
 | `src/pages/worksheet/components/ChildTable/RowDetailModal.tsx` | 子表行详情导航接入公共图标 | 沿用切行、删除和关闭回调 | 核对首末行状态与操作权限 |
 | `src/pages/worksheet/components/Pagination.tsx` | 分页控件接入公共图标 | 保留页码和翻页回调 | 核对端点禁用与共享调用方 |
 | `src/pages/worksheet/components/RelateRecordTable/RelateRecordBtn.tsx` | 关联表操作入口接入公共图标 | 复用链接、导入和选择记录行为 | 核对禁用、移动回退和下拉菜单 |
@@ -389,6 +389,128 @@
 | `src/pages/worksheet/components/WorksheetTable/components/NoRecords.tsx` | 统一工作表空态、插图和操作样式 | 使用局部语义变量及现有权限和回调 | 核对普通空态、查询空态和移动回退 |
 | `src/utils/loadDivHtml.spec.ts` | 对照旧 React 占位组件的实际 HTML | 比较共享字符串及默认组件的静态渲染 | 随默认尺寸和 SVG 结构变化更新断言 |
 | `src/utils/loadDivHtml.ts` | 提供同步加载占位的纯字符串 | 固定默认尺寸、样式类和 SVG 属性 | 核对 `LoadDiv` 的默认 DOM 与样式 |
+
+## Wave 6 新增接缝
+
+本节补录 Wave 6 新增登记路径。已登记的构建入口、通用按钮、公开表单、移动记录、子表及数字图表在原表内更新。
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `src/components/Agent/ui/ProjectSwitch.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/components/Form/MobileForm/style.less` | 调整移动表单样式 | 在既有选择器内使用语义变量与兼容尺寸 | 核对正常、窄屏及交互状态 |
+| `src/components/Form/components/Files/ListCard/index.less` | 调整附件列表卡片样式 | 在既有选择器内使用语义变量与兼容尺寸 | 核对正常、窄屏及交互状态 |
+| `src/components/Mingo/Entry.spec.ts` | 验证 Mingo 欢迎页与 Agent 的独立加载 | 在实际懒加载入口观测模块请求和回调 | 核对未打开时无重型导入及首次聚焦参数 |
+| `src/components/Mingo/Entry.tsx` | 按助手任务懒加载 Mingo 实现 | 在已有抽屉入口以内使用 Suspense 和加载态 | 核对欢迎页、恢复会话、任务切换和首次展开 |
+| `src/components/SelectRecords/SelectDialog.tsx` | 规范记录选择器空态与操作图标 | 复用公共 Icon 和局部空态 SVG | 核对查询无结果、选择行为和共享样式 |
+| `src/components/UserInfoComponents/UserBaseProfile.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/ming-ui/components/less/RichText.less` | 修复富文本链接相关浮层列表的空间和滚动 | 使用 CKEditor 已有尺寸变量及局部选择器 | 核对长列表、弹层布局及上下游 CKEditor 样式 |
+| `src/ming-ui/functions/quickSelectUser/Comps.tsx` | 对齐快速人员选择的图标和分隔线 | 复用公共 Icon 与语义边框 | 核对搜索、清空、选择和焦点 |
+| `src/ming-ui/functions/quickSelectUser/selection.spec.ts` | 验证从通讯录选择人员的触发器契约 | 用共享 Icon 的图标名与交互类定位测试节点 | 核对打开通讯录、搜索焦点和选择回调 |
+| `src/pages/Admin/app/appManagement/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/app/exclusiveComp/component/MoveDataBaseDialog.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/app/exclusiveComp/component/MoveWorkflowDialog.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/app/globalVariable/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/app/useAnalytics/components/ViewInactive/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/integration/platformIntegration/components/SyncDialog/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/integration/platformIntegration/microsoft/style.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/integration/systemServices/weixin/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/organization/billCenter/expansionService/style.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/organization/systemSetting/component/PositionInfo/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/pay/Invoice/components/CreateTaxNumber.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/pay/Merchant/components/CreateJxqfMerchant.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/pay/Merchant/components/createMerchant.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/pay/components/StepsWrap.ts` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/security/account/UseInfoDisplaySettings/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/security/data/AppAccess/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/security/securityOthers/AIModelRule/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/settings/components/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/user/membersDepartments/structure/components/departmentView/departmentTree.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/user/membersDepartments/structure/components/tabList/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/user/roleManage/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/user/roleManage/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/AppHomepage/AppCenter/appHomeReducer.spec.ts` | 覆盖工作台切换组织与分组时的乱序和失败 | 由可控 Promise 驱动真实 actions/reducer | 核对旧回包、取消、独立实例和骨架收口 |
+| `src/pages/AppHomepage/AppCenter/appHomeReducer.tsx` | 隔离 Dashboard 主请求及分组请求的回包顺序 | 按 reducer dispatch 记录请求代次和取消句柄 | 核对组织切换、失败停止加载和多语言数据 |
+| `src/pages/AppSettings/components/Aggregation/components/style.ts` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/AppSettings/components/AppOfflineSubmit/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/AppSettings/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/FormSet/components/columnRules/WidgetConfigRuleItem.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/FormSet/containers/FunctionalSwitch/style.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Mobile/AppHome/AppHome.spec.ts` | 验证移动工作台的卸载清理与搜索键 | 执行实际防抖和列表渲染 | 核对事件生命周期及列表重新排序 |
+| `src/pages/Mobile/AppHome/index.tsx` | 清理移动工作台防抖并稳定搜索列表键 | 同步取滚动值、卸载取消任务并按应用 ID 标识结果 | 核对滚动恢复、卸载及排序 |
+| `src/pages/Mobile/Discuss/index.less` | 调整移动讨论页样式 | 在既有选择器内使用语义变量与兼容尺寸 | 核对正常、窄屏及交互状态 |
+| `src/pages/Mobile/RecordList/index.less` | 调整移动记录列表底部安全区样式 | 在既有选择器内使用语义变量与兼容尺寸 | 核对正常、窄屏及交互状态 |
+| `src/pages/Mobile/RecordList/recordRequests.spec.ts` | 验证移动记录列表查询乱序与预览回退 | 使用可控请求和真实组件渲染 | 核对独立 store、分组消失、失败与重试 |
+| `src/pages/Mobile/RecordList/redux/actions.ts` | 隔离移动工作表行和分组请求的竞争 | 以 store、工作表、视图和查询代次保护提交 | 核对旧回包、请求失败和分组续页重试 |
+| `src/pages/Mobile/SearchRecord/index.less` | 调整移动记录搜索页样式 | 在既有选择器内使用语义变量与兼容尺寸 | 核对正常、窄屏及交互状态 |
+| `src/pages/Mobile/components/RecordInfo/RecordInfo.spec.ts` | 复现移动快切时支付和详情乱序 | 驱动实际切行、换 props 和卸载并控制回包 | 核对最新数据、锁回调和防抖取消 |
+| `src/pages/Mobile/components/RecordInfo/RecordInfo.tsx` | 保护移动记录详情的主数据、支付和锁状态 | 切行和卸载令旧代次失效，并取消延后刷新 | 核对 A 到 B 的支付与主数据回包及卸载 |
+| `src/pages/PageHeader/AppPkgHeader/AppDetail/NavigationConfig/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/PageHeader/components/CommonUserHandle/HelpCollection.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/PageHeader/components/PortalUserSet/style.ts` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Print/components/SideBar/LayoutSetting.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/PublicWorksheet/action.ts` | 将公开表单规则、翻译及表单数据接入同一失败边界 | 保留公开 API 和受限状态，依序等待必需数据 | 核对失败重试、密码及微信回跳 |
+| `src/pages/PublicWorksheet/load.spec.ts` | 验证公开表单加载异常和 iframe 协议 | 实际组件与 action 配合模拟接口 | 核对无效链接、三种失败、300016、重试和提交通知 |
+| `src/pages/Role/PortalCon/setting/LoginSet/style.ts` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Role/style.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Role/style.ts` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Statistics/Charts/NumberChart.layout.spec.ts` | 覆盖数字图表的卡片布局修复 | 按实际样式和渲染分支断言 | 核对普通尺寸与边界尺寸的排版 |
+| `src/pages/calendar/modules/calendar/calendar.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/certification/IdentityAuth.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/certification/components/CertificationDetail/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/certification/components/SelectCertification.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/chat/components/Inbox/components/baseComponent/appFilter.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/chat/components/Inbox/components/inboxHeader.tsx` | 更新收件箱标题栏的置顶、设置与静音操作的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
+| `src/pages/feed/components/post/postListHead/postFilter.css` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/EditCon/style.ts` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/TaskNode.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/integration/dataIntegration/connector/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/integration/dataIntegration/dataMirror/components/MirrorList.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/integration/dataIntegration/dataMirror/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/integration/dataIntegration/source/components/SourceList/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/integration/dataIntegration/task/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/kc/common/KcMain/KcMain.tsx` | 注册并卸载 KC 列表 DOM ref | 稳定回调关联当前 store 的注册项 | 核对列表替换、挂载和快速离开 |
+| `src/pages/kc/redux/actions/kcAction.ts` | 以 store 键控的 ref 获取 KC 滚动视口 | WeakMap 在 Redux state 外持有 DOM | 核对 40px 续页阈值和旧清理回调 |
+| `src/pages/kc/redux/actions/kcListElement.spec.ts` | 验证 KC ref 注册及近底续页 | 用模拟视口执行实际 thunk | 核对两个 store、替换清理和 40px 判定 |
+| `src/pages/kc/redux/reducers.ts` | 从知识中心状态移除列表 DOM | Redux 仅保留列表与当前目录等状态 | 核对选择、分页和滚动行为 |
+| `src/pages/task/containers/attachment/attachment.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/task/containers/folderChart/css/folderChart.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/task/containers/taskGantt/component/ganttDialog/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/task/containers/taskNavigation/taskNavigation.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/widgetConfig/widgetDisplay/displayItem.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/widgetConfig/widgetSetting/components/OptionList/SelectOptions.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetVerify/TextVerify.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/widgetConfig/widgetSetting/components/relationSearch/styled.ts` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/workflow/WorkflowList/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/workflow/components/selectAIModelDialog/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/worksheet/common/ViewConfig/components/navGroup/ScoreInput.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/worksheet/common/newRecord/NewRecord.tsx` | 提供新建记录弹窗头部样式锚点 | 在既有 HeaderComp 树与回调内添加类名 | 核对嵌入表单、普通创建和弹窗标题 |
+| `src/pages/worksheet/common/recordInfo/RecordForm/CustomButtonsAutoWidth.tsx` | 更新记录详情的自定义按钮和菜单的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
+| `src/pages/worksheet/common/recordInfo/RecordForm/SwitchRecord.tsx` | 更新记录详情的切行按钮的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
+| `src/pages/worksheet/components/ChildTable/dimension.spec.ts` | 验证完整子表自然撑开及限高滚动 | 读取实际高度逻辑和 JSX 传参，注入真实桌面密度适配器 | 核对经典和三档桌面密度、空态、汇总、页脚和折行 |
+| `src/pages/worksheet/components/CreateAIDialog.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/worksheet/components/DiscussLogFile/PayLog/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/worksheet/components/Guidance/Guidance.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/worksheet/components/RecordOperate.tsx` | 更新记录操作菜单和加载态的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
+| `src/pages/worksheet/components/RelateRecordCards/RecordCoverCard.tsx` | 更新关联记录封面卡片的替换与删除操作的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
+| `src/pages/worksheet/components/RelateRecordCards/RecordTag.tsx` | 更新记录标签删除操作的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
+| `src/pages/worksheet/components/RelateRecordDropdown/RecordItem.tsx` | 更新关联记录下拉项的选中状态的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
+| `src/pages/worksheet/components/RelateRecordDropdown/RelateRecordDropdown.tsx` | 更新关联记录下拉的新增和排序操作的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
+| `src/pages/worksheet/components/RelateRecordDropdown/RelateRecordList.tsx` | 更新关联记录列表的空态和新增入口的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
+| `src/pages/worksheet/components/RelateRecordTable/Operate.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/worksheet/components/RelateRecordTable/RelateRecordTableRowHead.tsx` | 更新关联表行头的删除与展开操作的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
+| `src/pages/worksheet/components/RelateRecordTable/TableComp.tsx` | 更新关联表工具栏与展开操作的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
+| `src/pages/worksheet/components/WorksheetRecordLog/component/WorksheetRecordLogSubList.spec.ts` | 覆盖日志摘要和详情表加载边界 | 使用真实 Suspense 和模拟详情模块 | 核对手机不加载、桌面点击后渲染 |
+| `src/pages/worksheet/components/WorksheetRecordLog/component/WorksheetRecordLogSubList.tsx` | 按需加载日志详情子表和桌面 Table | 仅在桌面详情可见时触发懒加载 | 核对移动统计摘要和桌面首次打开 |
+| `src/pages/worksheet/components/WorksheetTable/components/RowHead.tsx` | 更新工作表行头的更多及展开操作的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
+| `src/redux/configureStore.spec.ts` | 验证 Redux 中间件豁免范围 | 读取实际 configureStore 传参 | 锁定六条状态豁免和两条甘特 action 豁免 |
+| `src/redux/configureStore.ts` | 移除 KC 列表 DOM 的 Redux 状态与 action 豁免 | 仅为剩余六条既有状态保留检查豁免 | 核对知识中心和甘特状态中间件 |
+| `src/utils/common.ts` | 使 Android 与 OpenHarmony 平板保留桌面路由 | UA 移动词及协同客户端侧栏条件分别判断 | 核对 Android 手机、两类平板和钉钉侧栏 |
+| `src/utils/commonProtocol.spec.ts` | 同步共享浏览器协议的 Android 夹具 | 用带 Mobile 的手机 UA 和不带标记的平板 UA | 核对平板、桌面和客户端侧栏分流 |
+| `src/utils/sso.ts` | 同步 SSO 客户端的 UA 移动端识别 | 保留登录侧栏覆盖以及平板桌面分流 | 核对 SSO 回跳和三入口 UA 等价 |
+| `src/utils/tabletUaParity.spec.ts` | 验证桌面作用域、共享路由与 SSO 的 UA 一致性 | 同一矩阵驱动三个真实入口 | 核对 Android、OpenHarmony、iPad 及工作台侧栏 |
+| `tools/audit-colors.baseline.json` | 将硬编码颜色按分区锁到 Wave 6 实测值 | 沿用审计器的同一计数口径 | 保留业务组件及工作表分区的净减量 |
+| `tools/audit-radius.baseline.json` | 将非令牌圆角按分区锁到 Wave 6 实测值 | 沿用已有圆角豁免及分区 | 保留业务组件分区净减量 |
 
 ## 单入口验收与版本回退
 

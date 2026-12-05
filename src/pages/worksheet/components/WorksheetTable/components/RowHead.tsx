@@ -5,7 +5,7 @@ import { find, get, isEmpty } from 'lodash';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Checkbox, Menu, MenuItem } from 'ming-ui';
+import { Checkbox, Icon, Menu, MenuItem } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import addRecord from 'worksheet/common/newRecord/addRecord';
 import { updateRecordLockStatus } from 'worksheet/common/recordInfo/crtl';
@@ -537,10 +537,11 @@ export default function RowHead(props) {
                       </Menu>
                     }
                   >
-                    <i
-                      className="icon icon-expand_more Hand Font20 showMore"
+                    <Icon
+                      icon="expand_more"
+                      className="Hand Font20 showMore"
                       style={{ position: 'absolute', top: 2, right: -22 }}
-                    ></i>
+                    />
                   </Trigger>
                 )}
               </div>
@@ -554,7 +555,7 @@ export default function RowHead(props) {
         (() => {
           const btn = (
             <OpenRecordBtn className="openRecord" onClick={() => onOpenRecord()}>
-              <i className="icon icon-worksheet_enlarge Hand hoverColorPrimary" />
+              <Icon icon="worksheet_enlarge" className="Hand hoverColorPrimary" />
             </OpenRecordBtn>
           );
 

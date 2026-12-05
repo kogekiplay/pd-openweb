@@ -3,6 +3,7 @@ import cx from 'classnames';
 import _, { get, identity } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { getTitleControlId } from 'src/components/Form/core/utils';
 import previewAttachments, { transformQiniuUrl } from 'src/components/previewAttachments/previewAttachments';
@@ -175,7 +176,7 @@ export default function RecordCoverCard(props) {
         borderColor: get(recordCardStyle, 'cardStyle.borderColor') || 'var(--color-border-secondary)',
         ...(fullShowCard ? { width: '100%' } : {}),
       }}
-      className={cx(className, allowlink !== '0' && 'Hand')}
+      className={cx('recordCoverCard', className, allowlink !== '0' && 'Hand')}
       canView={allowlink !== '0'}
       isMobile={isMobile}
     >
@@ -189,7 +190,7 @@ export default function RecordCoverCard(props) {
                 onClick={click(onReplaceRecord)}
                 isMobile={isMobile}
               >
-                <i className="icon icon-swap_horiz"></i>
+                <Icon icon="swap_horiz" />
               </CardButton>
             </Tooltip>
           )}
@@ -199,7 +200,7 @@ export default function RecordCoverCard(props) {
             onClick={click(onDelete)}
             isMobile={isMobile}
           >
-            <i className="icon icon-close"></i>
+            <Icon icon="close" />
           </CardButton>
         </div>
       )}
@@ -212,7 +213,7 @@ export default function RecordCoverCard(props) {
         {coverComp}
         {DragHandle && (
           <DragHandle>
-            <i className="icon icon-drag dragger hoverShow textTertiary Font16 hoverColorPrimary"></i>
+            <Icon icon="drag" className="dragger hoverShow textTertiary Font16 hoverColorPrimary" />
           </DragHandle>
         )}
         <Content>
@@ -230,14 +231,15 @@ export default function RecordCoverCard(props) {
             >
               {title}
               {titleMasked && !forceShowFullValue && (
-                <i
-                  className="icon icon-eye_off hoverColorPrimary Hand maskData Font16 textTertiary mLeft4 mTop4 hoverShow"
+                <Icon
+                  icon="eye_off"
+                  className="hoverColorPrimary Hand maskData Font16 textTertiary mLeft4 mTop4 hoverShow"
                   style={{ verticalAlign: 'middle' }}
                   onClick={e => {
                     e.stopPropagation();
                     setForceShowFullValue(true);
                   }}
-                ></i>
+                />
               )}
             </Title>
           )}

@@ -117,7 +117,7 @@ export const WrapNav = styled.div`
       padding: 10px 18px;
     }
     &.bTBorder {
-      border-bottom: 1px solid --color-background-disabled;
+      border-bottom: 1px solid var(--color-background-disabled);
     }
     &.roleSet {
       overflow: auto;
@@ -130,7 +130,7 @@ export const WrapNav = styled.div`
         .tag {
           padding: 0 6px;
           color: var(--color-primary-text);
-          background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+          background: var(--color-primary-10);
           border-radius: 11px;
           line-height: 22px;
           height: 22px;

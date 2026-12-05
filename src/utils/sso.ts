@@ -6,17 +6,37 @@ import { decodeSsoLoginStatus, decodeSsoTransport } from './ssoTypes';
 import type { SsoDecodedRequest, SsoOpaqueRequest, SsoQuery, SsoTransport } from './ssoTypes';
 
 export const browserIsMobile = () => {
-  let sUserAgent = navigator.userAgent.toLowerCase();
-  let bIsIpad = /ipad/i.test(sUserAgent);
-  let bIsIphoneOs = /iphone os/i.test(sUserAgent);
-  let bIsMidp = /midp/i.test(sUserAgent);
-  let bIsUc7 = sUserAgent.match(/rv:1.2.3.4/i)?.[0] === 'rv:1.2.3.4';
-  let bIsUc = /ucweb/i.test(sUserAgent);
-  let bIsAndroid = /android/i.test(sUserAgent);
-  let bIsCE = /windows ce/i.test(sUserAgent);
-  let bIsWM = /windows mobile/i.test(sUserAgent);
+  const sUserAgent = (navigator.userAgent || '').toLowerCase();
+  const hasMobileToken = /\bmobile\b/.test(sUserAgent);
+  const bIsIphoneOs = /iphone|ipod/.test(sUserAgent);
+  const bIsMidp = /midp/.test(sUserAgent);
+  const bIsUc7 = /rv:1\.2\.3\.4/.test(sUserAgent);
+  const bIsUc = /ucweb/.test(sUserAgent);
+  const bIsAndroidMobile = sUserAgent.includes('android') && hasMobileToken;
+  const bIsCE = /windows ce/.test(sUserAgent);
+  const bIsWM = /windows mobile/.test(sUserAgent);
+  const bIsApp = /mingdao application/.test(sUserAgent);
+  const bIsMiniProgram = /miniprogram/.test(sUserAgent);
+  const bIsFeishuWebView = /feishu ttwebview/.test(sUserAgent);
+  const isHuawei = /mobile huaweibrowser/.test(sUserAgent);
+  const isHarmony = sUserAgent.includes('openharmony') && !/\(\s*(?:pc|tablet)\s*;/.test(sUserAgent);
+  const bIsOtherMobile = hasMobileToken && !/ipad|\btablet\b/.test(sUserAgent);
 
-  return bIsIpad || bIsIphoneOs || bIsMidp || bIsUc7 || bIsUc || bIsAndroid || bIsCE || bIsWM;
+  return (
+    bIsIphoneOs ||
+    bIsMidp ||
+    bIsUc7 ||
+    bIsUc ||
+    bIsAndroidMobile ||
+    bIsCE ||
+    bIsWM ||
+    bIsApp ||
+    bIsMiniProgram ||
+    bIsFeishuWebView ||
+    isHuawei ||
+    isHarmony ||
+    bIsOtherMobile
+  );
 };
 
 function get(url: string, fn: (this: XMLHttpRequest, responseText: string) => void): void {

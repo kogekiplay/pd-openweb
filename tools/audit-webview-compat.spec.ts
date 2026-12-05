@@ -376,10 +376,19 @@ import 'src/common/shared';
   console.log('PASS shared common.js rejects the desktop scope hook and both desktop hook prefixes');
 
   const isolated = path.join(root, 'isolated');
+  const upstreamCkeditorCss = '.ck-editor:has(.ck-check) { display: block; }';
+  const upstreamCkeditorHash = createHash('sha256').update(upstreamCkeditorCss).digest('hex');
   put(
     'isolated/tools/audit-webview-compat.ts',
     fs.readFileSync(path.join(__dirname, 'audit-webview-compat.ts'), 'utf8')
-      .replace(/const DESKTOP_ENTRY_BUDGET_KIB = \{ js: \d+, css: \d+ \};/, 'const DESKTOP_ENTRY_BUDGET_KIB = { js: 25, css: 12 };'),
+      .replace(
+        /const (DESKTOP|MOBILE|PUBLIC_WORKSHEET)_ENTRY_BUDGET_KIB = \{ js: \d+, css: \d+ \};/g,
+        'const $1_ENTRY_BUDGET_KIB = { js: 25, css: 12 };',
+      )
+      .replace(
+        /const CKEDITOR_CSS_COMPAT_SHA256 = '[a-f0-9]{64}';/,
+        `const CKEDITOR_CSS_COMPAT_SHA256 = '${upstreamCkeditorHash}';`,
+      ),
   );
   function audit(expected: number, ...flags: string[]) {
     const result = spawnSync(process.execPath, [path.join(isolated, 'tools/audit-webview-compat.ts'), ...flags], {
@@ -411,12 +420,17 @@ import 'src/common/shared';
   const sharedStyle = 'isolated/src/components/deps/shared.less';
   put(sharedStyle, '.shared { color: color-mix(in srgb, red, white); }');
   put('isolated/src/router/index.tsx', "import 'src/pages/Desktop/legacy.css';");
-  put('isolated/src/pages/Desktop/legacy.css', '.desktop { color: color-mix(in srgb, red, white); }');
+  put('isolated/src/pages/Desktop/legacy.css', '.desktop { color: oklch(0.5 0.2 0); }');
   const incompatibleShared = audit(1, '--source-protected');
   assert.match(incompatibleShared.stderr, /src\/components\/deps\/shared\.less:1 color-mix\(/);
   assert.doesNotMatch(incompatibleShared.stderr, /Desktop\/legacy\.css/);
   put(sharedStyle, '.shared { color: red; }');
   console.log('PASS --source-protected checks shared CSS reached through source and LESS imports');
+  const styledPath = 'isolated/src/pages/Desktop/Styled.tsx';
+  put(styledPath, "const example = styled.div`color: color-mix(in srgb, red, white);`;");
+  assert.match(audit(1, '--source-protected').stderr, /Desktop\/Styled\.tsx:1 color-mix\(\) 超出业务样式零基线/);
+  put(styledPath, '// color: color-mix(in srgb, red, white);');
+  audit(0, '--source-protected');
 
   requiredHtml('isolated/build');
   const mobileHref = '<link rel="stylesheet" href="/dist/singleExtractModules/pack/shared.css">';
@@ -450,7 +464,7 @@ import 'src/common/shared';
   ];
   const safeCss = '.entry { color: red; }';
   const mobileCore = '.adm-popup-body { color: red; }\n@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }';
-  const legacyCss = '.legacy { color: color-mix(in srgb, red, white); }';
+  const legacyCss = '.legacy { color: oklch(0.5 0.2 0); }';
   const distFixture = 'isolated/build/dist';
   const desktopJs = `${distFixture}/pack/${desktopEntry.js}`;
   const desktopCss = `${distFixture}/pack/${desktopEntry.css}`;
@@ -488,7 +502,19 @@ mountMainApp(${JSON.stringify(runtimeOptions)});`;
     ),
     cleanDist.stdout,
   );
-  assert.match(audit(1, '--dist').stderr, /pack\/pages\/legacy\.css:1 color-mix\(/);
+  assert.match(audit(1, '--dist').stderr, /pack\/pages\/legacy\.css:1 oklch\(/);
+  const guardedMix = `${distFixture}/pack/guarded-mix.css`;
+  put(guardedMix, '@supports (color: color-mix(in srgb, red, blue)) { .table { color: red; } }');
+  assert.match(audit(1, '--dist-core').stderr, /guarded-mix\.css:1 color-mix\(\) 超出业务样式零基线/);
+  fs.rmSync(path.join(root, guardedMix));
+  const vendorCss = `${distFixture}/pack/editor.css`;
+  put(vendorCss, upstreamCkeditorCss);
+  const knownVendor = audit(1, '--dist');
+  assert.match(knownVendor.stdout, /上游 CKEditor :has\(\) 1 处/);
+  assert.doesNotMatch(knownVendor.stderr, /editor\.css/);
+  put(vendorCss, upstreamCkeditorCss + '\n.ck-editor:has(.new-feature) { display: block; }');
+  assert.match(audit(1, '--dist').stderr, /editor\.css:2 :has\(/);
+  fs.rmSync(path.join(root, vendorCss));
   console.log(
     'PASS default and --dist-core accept clean core CSS with flat legacy chunks, while --dist reports legacy CSS',
   );
@@ -532,6 +558,21 @@ mountMainApp(${JSON.stringify(runtimeOptions)});`;
   const extraLink = `<link rel="stylesheet" media="print" href="${extraCssHref}">`;
   put(extraJs, `self.extraChunkPayload = ${JSON.stringify(gzipPayload)};`);
   put(extraCss, `.extra-chunk { --payload: ${JSON.stringify(gzipPayload)}; }`);
+  const mobileTemplate = 'isolated/build/files/mobile.html';
+  const publicTemplate = 'isolated/build/files/publicworksheet.html';
+  const originalPublic = fs.readFileSync(path.join(root, publicTemplate), 'utf8');
+  put(mobileTemplate, mobileHref + commonHref + extraScript);
+  const mobileOverBudget = audit(1, '--dist-core');
+  assert.match(mobileOverBudget.stderr, /mobile\.html .*JS gzip 总量 \d+ 字节超出预算 25 KiB/);
+  put(mobileTemplate, mobileHref + commonHref + extraLink);
+  assert.match(audit(1, '--dist-core').stderr, /mobile\.html .*CSS gzip 总量 \d+ 字节超出预算 12 KiB/);
+  put(mobileTemplate, mobileHref + commonHref);
+  put(publicTemplate, `<script src="${extraJsHref}"></script>`);
+  const publicOverBudget = audit(1, '--dist-core');
+  assert.match(publicOverBudget.stderr, /publicworksheet\.html .*JS gzip 总量 \d+ 字节超出预算 25 KiB/);
+  put(publicTemplate, extraLink);
+  assert.match(audit(1, '--dist-core').stderr, /publicworksheet\.html .*CSS gzip 总量 \d+ 字节超出预算 12 KiB/);
+  put(publicTemplate, originalPublic);
   put(desktopTemplate, blockingDesktop.replace('</head>', `<template>${extraLink}${extraScript}</template></head>`));
   audit(0, '--dist-core');
 
@@ -676,17 +717,18 @@ mountMainApp(${JSON.stringify(runtimeOptions)});`;
   put(desktopTemplate, blockingDesktop);
   console.log('PASS --dist-core requires an executable script tag for the exact manifest desktop JS');
 
+  const legacyColorMix = '.legacy { color: color-mix(in srgb, red, white); }';
   for (const asset of coreAssets) {
     const filename = `${distFixture}/${asset}`;
     const good = filename === mobileCoreAsset ? mobileCore : safeCss;
-    put(filename, `${legacyCss}\n${good}`);
+    put(filename, `${legacyColorMix}\n${good}`);
     const brokenCore = audit(1, '--dist-core');
     assert.ok(brokenCore.stderr.includes(`build/dist/${asset}:1 color-mix(`), brokenCore.stderr);
     put(filename, good);
   }
   console.log('PASS --dist-core blocks unguarded color-mix in all three main CSS entries and the hashed desktop entry');
 
-  put(sharedMobileAsset, legacyCss);
+  put(sharedMobileAsset, legacyColorMix);
   put(embedAsset, '.embed:has(*) { color: blue; }');
   const incompatibleLinks = audit(1, '--dist-core');
   assert.match(incompatibleLinks.stderr, /singleExtractModules\/pack\/common\.b12\.css:1 color-mix\(/);

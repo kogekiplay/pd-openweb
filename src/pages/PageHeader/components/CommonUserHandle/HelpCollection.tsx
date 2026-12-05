@@ -86,7 +86,7 @@ const CollectionWrap = styled.div`
     padding: 10px 15px;
     box-sizing: border-box;
     &:hover {
-      background: color-mix(in srgb, var(--color-primary) 5%, transparent);
+      background: var(--color-primary-6);
     }
     .hapAI {
       height: 32px;

@@ -16,10 +16,16 @@ import {
 import { clearSelect } from './selectAction';
 import type { AppDispatch, GetState } from 'src/redux/types';
 
-export function updateKcListElement(ele) {
-  return {
-    type: 'KC_UPDATE_LIST_ELEMENT',
-    value: ele,
+const kcListElements = new WeakMap<GetState, HTMLDivElement>();
+
+export function registerKcListElement(element: HTMLDivElement) {
+  return (_dispatch: AppDispatch, getState: GetState) => {
+    kcListElements.set(getState, element);
+    return () => {
+      if (kcListElements.get(getState) === element) {
+        kcListElements.delete(getState);
+      }
+    };
   };
 }
 
@@ -173,14 +179,8 @@ export function loadMoreKcNodes(cb = () => {}) {
 
 export function triggerLoadMoreNodes() {
   return (dispatch: AppDispatch, getState: GetState) => {
-    const kcState = getState().kc;
-    const { kcListElement, list, totalCount } = kcState;
-
-    if (!kcListElement) {
-      return;
-    }
-
-    const el = kcListElement.querySelector('.kclistScrollContent .scroll-viewport');
+    const { list, totalCount } = getState().kc;
+    const el = kcListElements.get(getState)?.querySelector('.kclistScrollContent .scroll-viewport');
 
     if (list.size < totalCount && el && el.scrollTop + $(el).height() + 40 > el.scrollHeight) {
       dispatch(loadMoreKcNodes());

@@ -362,6 +362,13 @@ async function generate(): Promise<void> {
           scriptEntries,
           styleEntries,
         );
+        if (
+          entry.type === 'single' &&
+          filename === 'publicworksheet.html' &&
+          (!scriptEntries.includes('globals') || !manifestData['globals']?.js)
+        ) {
+          throw new Error('publicworksheet.html requires the globals script from the single manifest');
+        }
 
         $entryScript.replaceWith(
           scriptEntries

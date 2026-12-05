@@ -886,7 +886,7 @@ class RelateRecordCards extends Component<any, any> {
                 >
                   {isLoadingMore && (
                     <span className="loading">
-                      <i className="icon icon-loading_button"></i>
+                      <Icon icon="loading_button" />
                     </span>
                   )}
                   {_l('加载更多')}
@@ -1087,7 +1087,7 @@ class RelateRecordCards extends Component<any, any> {
                       this.renderDropDownRecordsCon()
                     ) : (
                       <Button className="relateRecordBtn relateRecordCardsMainBtn" onClick={this.handleClick}>
-                        <i className={`icon ${allowNewRecord ? 'icon-plus' : 'icon-link_record'} mRight5 Font16`}></i>
+                        <Icon icon={allowNewRecord ? 'plus' : 'link_record'} className="mRight5 Font16" />
                         <span className="overflow_ellipsis WordBreak" title={mainBtnText}>
                           {mainBtnText}
                         </span>
@@ -1218,7 +1218,7 @@ class RelateRecordCards extends Component<any, any> {
                 }}
               >
                 <div className="scanButton">
-                  <i className="scanIcon icon icon-qr_code_19 Font20 textSecondary"></i>
+                  <Icon icon="qr_code_19" className="scanIcon Font20 textSecondary" />
                   {!addRelationButtonVisible && _l('扫码关联%0', sourceEntityName || '')}
                   {/*!records.length && <i className="rightArrow icon icon-arrow-right-border Font16 textDisabled"></i>*/}
                 </div>

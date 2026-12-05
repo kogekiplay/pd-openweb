@@ -83,9 +83,9 @@ const Wrap = styled.div`
       }
     }
     &.cancelRefundBtn {
-      background: color-mix(in srgb, var(--color-primary) 13%, transparent);
+      background: var(--color-primary-13);
       &:hover {
-        background: color-mix(in srgb, var(--color-primary) 23%, transparent);
+        background: var(--color-primary-24);
       }
     }
     &.okBtn {

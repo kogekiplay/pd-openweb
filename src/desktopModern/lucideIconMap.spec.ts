@@ -455,6 +455,11 @@ for (const track5bIcon of [
 assert.equal(getDesktopLucideIcon('score-up'), ArrowUp, 'score-up 应映射为升序/升级箭头 ArrowUp');
 assert.equal(getDesktopLucideIcon('score-down'), ArrowDown, 'score-down 应映射为降序箭头 ArrowDown');
 
+// 12. Wave 6 Track 6B：IndexSide 顶部 4 个原生入口图标映射回归
+for (const indexSideIcon of ['dynamic-empty', 'task_basic_application', 'sidebar_knowledge', 'hr_home']) {
+  assert.ok(getDesktopLucideIcon(indexSideIcon), `IndexSide 顶部入口图标未命中 Lucide: ${indexSideIcon}`);
+}
+
 const uniqueComponents = new Set(Object.values(LUCIDE_ICON_MAP));
 console.log(
   `desktopModern/lucideIconMap.spec: ${Object.keys(LUCIDE_ICON_MAP).length} 条映射（${uniqueComponents.size} 个具名 Lucide 图标）与 0 单边三元守卫全部通过`,

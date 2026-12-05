@@ -180,7 +180,7 @@ class InboxHeader extends React.Component<InboxHeaderProps, InboxHeaderState> {
       <div className="ChatPanel-addToolbar-menu">
         {!md.global.Account.isPortal && (
           <div className="menuItem" onClick={this.handleStick.bind(this)}>
-            <i className="icon-set_top" />
+            <Icon icon="set_top" />
             <div className="menuItem-text ellipsis">{isTop ? _l('取消置顶') : _l('置顶')}</div>
           </div>
         )}
@@ -211,7 +211,7 @@ class InboxHeader extends React.Component<InboxHeaderProps, InboxHeaderState> {
         builtinPlacements={Config.builtinPlacements}
         popupAlign={{ offset: [80, 10] }}
       >
-        <i className={cx('icon-settings mLeft10 Hand iconSetting', { colorPrimary: settingVisible })} />
+        <Icon icon="settings" className={cx('mLeft10 Hand iconSetting', { colorPrimary: settingVisible })} />
       </Trigger>
     );
   }
@@ -229,7 +229,7 @@ class InboxHeader extends React.Component<InboxHeaderProps, InboxHeaderState> {
     return (
       <div className="inboxHeader">
         <div className="inboxType Absolute">
-          {isSilent && <i className="icon-notifications_off textTertiary mRight10"></i>}
+          {isSilent && <Icon icon="notifications_off" className="textTertiary mRight10" />}
           {title}
           {this.renderSetting()}
         </div>

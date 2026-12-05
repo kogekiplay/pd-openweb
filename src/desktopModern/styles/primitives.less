@@ -512,6 +512,99 @@ html[data-pd-desktop='1'] {
       transform: scale(0.98);
     }
   }
+
+  /* 三大高频浮层统一高程表面与细描边（关联记录下拉列表、用户名片、收件箱筛选） */
+  .RelateRecordList,
+  .userCardSite .cardContentBox,
+  .InboxFilterWrapper,
+  .inboxAppFilterWrapper {
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-float);
+  }
+
+  /* UserCard 暗色未激活地球标低对比修复 */
+  .userCardSite .smallEarth {
+    color: var(--pd-text-tertiary) !important;
+  }
+
+  /* DialogSelectUser 清洗激活 Tab 实色方斑并补全顶部搜索框聚焦环 */
+  .GSelect-box {
+    .GSelect-head-navbar__item {
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      color: var(--pd-text-secondary);
+      font-weight: 500;
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &::after {
+        height: 2px;
+        border-radius: var(--radius-pill);
+      }
+
+      &.GSelect-head-navbar__item--active {
+        background-color: transparent !important;
+        color: var(--pd-accent-text);
+        font-weight: 600;
+
+        &::after {
+          background-color: var(--pd-accent);
+        }
+      }
+    }
+
+    .GSelect-head-searchArea input {
+      border: 1px solid var(--pd-input-border);
+      background-color: var(--pd-subtle-bg);
+      color: var(--pd-text-primary);
+      transition:
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &:focus {
+        outline: none;
+        background-color: var(--pd-surface-bg);
+        border-color: var(--pd-accent);
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+    }
+  }
+
+  /* 全屏附件预览器顶栏复古硬编码灰/红按钮收敛为语义色 */
+  .attachmentsPreview {
+    .filePreviewHeader.previewHeader {
+      .setWPSPreview:not(.usingWPS):not(.editFileBtn) {
+        background: var(--color-overlay-paper-16);
+        border: 1px solid var(--color-overlay-paper-20);
+        border-radius: var(--radius-pill);
+      }
+
+      .download.disable,
+      .uploadNewVersion.disable {
+        background-color: var(--color-error-solid);
+        opacity: 0.72;
+      }
+
+      .close {
+        transition:
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        &:hover {
+          background-color: var(--color-error-solid);
+          color: var(--color-white);
+        }
+      }
+    }
+
+    &.light .filePreviewHeader.previewHeader .close:hover {
+      background-color: var(--color-error-bg);
+      color: var(--color-error-text);
+    }
+  }
 }
 
 /* 深空暗色（非微透）统一浮层细描边，防止菜单、筛选浮层与命令面板融底 */
@@ -520,6 +613,10 @@ html[data-pd-desktop='1'][data-pd-skin='deep-space'] {
   .MenuBox,
   .workSheetFilter:not(.singleFilter),
   .globalSearchPalette,
+  .RelateRecordList,
+  .userCardSite .cardContentBox,
+  .InboxFilterWrapper,
+  .inboxAppFilterWrapper,
   .ant-popover-container,
   .ant-dropdown-menu,
   .ant-select-dropdown,
@@ -564,6 +661,16 @@ html[data-pd-desktop='1'][data-pd-skin='deep-space'] {
     .ming.Checkbox:not(.checked):not(.Checkbox--disabled):hover .Checkbox-box,
     .ming.Radio:not(.checked):not(.Radio--disabled):hover .Radio-box {
       border-color: var(--pd-border-strong);
+    }
+
+    .GSelect-box .GSelect-head-navbar__item:not(.GSelect-head-navbar__item--active):hover {
+      background-color: var(--pd-hover-bg);
+      color: var(--pd-text-primary);
+    }
+
+    .GSelect-box .GSelect-head-searchArea input:hover:not(:focus) {
+      border-color: var(--pd-border-strong);
+      background-color: var(--pd-hover-bg);
     }
   }
 }

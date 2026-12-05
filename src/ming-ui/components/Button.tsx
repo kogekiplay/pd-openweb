@@ -42,6 +42,10 @@ export default class Button extends Component<ButtonProps, ButtonState> {
   private actionGeneration = 0;
   private measurementTimer: ReturnType<typeof setTimeout> | undefined;
 
+  get nativeElement() {
+    return this.button;
+  }
+
   static override propTypes = {
     /**
      * 按钮子节点

@@ -30,7 +30,7 @@ export const Content = styled.div`
   hr {
     margin: var(--space-3) 7px;
     border: none;
-    border-top: 1px solid --color-background-disabled;
+    border-top: 1px solid var(--color-border-secondary);
   }
   .moreBtn {
     color: var(--color-primary-text);
@@ -250,7 +250,7 @@ export function Search(props: SearchProps) {
   }, []);
   return (
     <SearchUsers>
-      <i className="icon icon-search search" />
+      <Icon icon="search" className="search" />
       <input
         name="quickSelectUserComps"
         className="searchInput"
@@ -262,11 +262,12 @@ export function Search(props: SearchProps) {
         onChange={e => setKeywords(e.target.value)}
         onKeyDown={onKeyDown}
       />
-      {keywords && <i className="icon icon-cancel close" onClick={() => setKeywords('')} />}
+      {keywords && <Icon icon="cancel" className="close" onClick={() => setKeywords('')} />}
       {!isHidAddUser && type !== 'external' && type !== 'range' && (
         <Tooltip zIndex={10002} placement="bottom" title={_l('从通讯录中选择')}>
-          <i
-            className="icon icon-topbar-addressList openAddress"
+          <Icon
+            icon="topbar-addressList"
+            className="openAddress"
             onClick={e => {
               e.stopPropagation();
               SelectUserSettings.includeUndefinedAndMySelf = parentProps.includeUndefinedAndMySelf;

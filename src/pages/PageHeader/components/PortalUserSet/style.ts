@@ -207,7 +207,7 @@ export const Wrap = styled.div`
       vertical-align: middle;
     }
     &:hover {
-      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+      background: var(--color-primary-12);
       color: var(--color-primary-text);
       .icon {
         color: var(--color-primary);

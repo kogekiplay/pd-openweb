@@ -36,11 +36,18 @@ const Wrap = styled.div<{
     align-items: flex-start;
     overflow-y: auto;
     overflow-x: hidden;
+    > .ant-row {
+      width: 100%;
+    }
   }
   &.verticalAlign-center {
-    align-items: center;
-    overflow-y: hidden;
+    align-items: flex-start;
+    overflow-y: auto;
     overflow-x: hidden;
+    > .ant-row {
+      width: 100%;
+      margin: auto 0;
+    }
   }
   .wrap-center,
   .wrap-left {
@@ -75,6 +82,14 @@ const Wrap = styled.div<{
     justify-content: flex-start;
     .svgIconWrap {
       margin-right: var(--space-4);
+    }
+  }
+  &.multiRow {
+    .wrap-center {
+      padding: var(--space-2) var(--space-2);
+    }
+    .wrap-left {
+      padding: var(--space-3) var(--space-6);
     }
   }
   .svgIconWrap {
@@ -280,6 +295,16 @@ const getControlMinAndMax = map => {
   });
   return result;
 };
+
+export const isNumberChartMultiRow = ({
+  oneNumber,
+  count,
+  columnCount,
+}: {
+  oneNumber: boolean;
+  count: number;
+  columnCount: number;
+}): boolean => !oneNumber && columnCount > 0 && count > columnCount;
 
 export const replaceColor = (
   data,
@@ -831,6 +856,7 @@ export default class extends Component<any, any> {
     const showTotal = displaySetup.showTotal && xaxes.controlId;
     const count = list.length + (showTotal ? 1 : 0);
     const newColumnCount = columnCount > count ? count : columnCount;
+    const isMultiRow = isNumberChartMultiRow({ oneNumber, count, columnCount: newColumnCount });
     const span = Math.ceil(24 / newColumnCount);
     const controlMinAndMax = getControlMinAndMax(map);
     return (
@@ -838,7 +864,7 @@ export default class extends Component<any, any> {
         className={cx(
           'numberChart flexRow h100 Relative',
           `verticalAlign-${numberChartStyle.allowScroll ? 'top' : 'center'}`,
-          { oneNumberWrap: oneNumber && !isThumbnail },
+          { oneNumberWrap: oneNumber && !isThumbnail, multiRow: isMultiRow },
         )}
         columnCount={newColumnCount}
         $textPrimary={textPrimary}

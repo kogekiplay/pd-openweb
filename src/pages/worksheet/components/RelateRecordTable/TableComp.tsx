@@ -6,6 +6,7 @@ import { find, findIndex, get, includes, isArray, isEmpty, isEqual, uniq, uniqBy
 import _ from 'lodash';
 import { arrayOf, bool, func, number, shape } from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { getSheetViewRows, getTreeExpandCellWidth } from 'worksheet/common/TreeTableHelper';
 import RowHeadColumn from 'worksheet/components/BaseColumnHead/RowHeadColumn';
 import WorksheetTable from 'worksheet/components/WorksheetTable';
@@ -649,7 +650,7 @@ function TableComp(props) {
         return (
           <ColumnPopupOperateCon>
             <span className="iconButton">
-              <i className="icon icon-worksheet_enlarge"></i>
+              <Icon icon="worksheet_enlarge" />
             </span>
           </ColumnPopupOperateCon>
         );

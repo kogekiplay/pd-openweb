@@ -266,6 +266,15 @@ html[data-pd-desktop='1'] {
   body.leftNavigationStyleWrap .appPkgHeaderWrap {
     height: 100%;
     border-bottom: none;
+    border-right: 1px solid var(--pd-border-hairline);
+
+    .topRadius,
+    .bottomRadius,
+    .topBorderRadius,
+    .bottomBorderRadius,
+    .borderLine {
+      display: none !important;
+    }
 
     .commonUserHandleWrap {
       border-top: 1px solid var(--pd-border-hairline);
@@ -273,6 +282,81 @@ html[data-pd-desktop='1'] {
       .icon,
       .headerColorSwitch {
         color: var(--pd-text-secondary) !important;
+      }
+    }
+  }
+
+  /* 新建菜单：解除外层实色阻断，并修复子菜单浅色悬停白标隐身 */
+  .createNewMenu {
+    background-color: transparent !important;
+
+    .subMenu .Item-content:hover .icon {
+      color: var(--pd-accent-text) !important;
+    }
+  }
+
+  /* IndexSide 侧滑抽屉现代化：表面描边、聚焦搜索框、胶囊应用行与常驻星标 */
+  .indexSideWrap {
+    background-color: var(--pd-elevated-bg);
+    border-right: 1px solid var(--pd-border-hairline);
+    box-shadow: var(--pd-shadow-float);
+
+    .indexSideHeaderWrap {
+      border-bottom: 1px solid var(--pd-border-hairline);
+
+      .homepageWrap {
+        background-color: var(--pd-subtle-bg);
+        color: var(--pd-text-secondary);
+        border-radius: var(--radius-pill);
+        transition:
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          color var(--pd-duration-fast) var(--pd-ease-out-expo);
+      }
+    }
+
+    .inputWrap {
+      padding-top: var(--space-3);
+
+      input {
+        background-color: var(--pd-subtle-bg);
+        border: 1px solid var(--pd-input-border);
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+        color: var(--pd-text-primary);
+        transition:
+          border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        &:focus {
+          outline: none;
+          background-color: var(--pd-surface-bg);
+          border-color: var(--pd-accent);
+          box-shadow: 0 0 0 2px var(--pd-focus-ring);
+        }
+      }
+    }
+
+    .cooperateWrap {
+      border-bottom-color: var(--pd-border-hairline);
+
+      .cooperateItem {
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+        transition: background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+      }
+    }
+
+    li {
+      margin: 2px var(--space-2);
+      padding: 0 var(--space-3);
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      transition: background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      .projectName {
+        color: var(--pd-text-tertiary);
+      }
+
+      .markAppWrap .icon-task-star {
+        visibility: visible;
       }
     }
   }
@@ -479,8 +563,29 @@ html[data-pd-desktop='1'] {
           font-weight: 500;
         }
 
+        .iconWrap svg {
+          color: var(--pd-accent-text) !important;
+          fill: var(--pd-accent-text) !important;
+        }
+
         .name::before {
           display: none;
+        }
+      }
+
+      /* 折叠状态下含激活子项的分组对齐现代强调色，消除旧内联背景/图标色割裂 */
+      &.workSheetGroup[style*='background-color'] {
+        background-color: var(--pd-accent-soft) !important;
+
+        .nameWrap,
+        .name {
+          color: var(--pd-accent-text) !important;
+          font-weight: 500;
+        }
+
+        .iconWrap svg {
+          color: var(--pd-accent-text) !important;
+          fill: var(--pd-accent-text) !important;
         }
       }
     }
@@ -497,6 +602,25 @@ html[data-pd-desktop='1'] {
     }
   }
 
+  /* 窄栏左树悬浮子菜单圆角与浮层阴影美化 */
+  .rc-trigger-popup > .card.z-depth-2 {
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-float) !important;
+
+    .workSheetLeft.BorderRight0 {
+      background-color: transparent !important;
+      border-right: none !important;
+    }
+  }
+
+  /* 固定态消息/收藏/Mingo 抽屉保持实色表面与 1px 细描边（绝不对滚动容器加 backdrop-filter） */
+  #chat > div:not(.ChatList-wrapper) {
+    background-color: var(--pd-surface-bg);
+    border-left: 1px solid var(--pd-border-hairline);
+  }
+
   .ChatList-wrapper {
     background-color: var(--pd-shell-bg) !important;
     border-left: 1px solid var(--pd-border-hairline);
@@ -504,6 +628,16 @@ html[data-pd-desktop='1'] {
     .divider {
       background-color: var(--pd-border-hairline);
     }
+
+    .SessionList-item {
+      margin: 2px var(--space-1);
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      transition: background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+    }
+  }
+
+  .SessionList-clearAll .text {
+    color: var(--pd-text-secondary) !important;
   }
 
   .commonTopBarMenu .pd-lucide-icon {
@@ -533,7 +667,7 @@ html[data-pd-desktop='1'] {
     }
   }
 
-  /* Inbox 顶栏轻盈胶囊 Tab */
+  /* Inbox 顶栏轻盈胶囊 Tab 与消息体细实线/圆角卡片/徽章圆角防裁切 */
   .inboxHeader {
     border-bottom-color: var(--pd-border-hairline);
 
@@ -560,6 +694,23 @@ html[data-pd-desktop='1'] {
         color: var(--pd-accent-text) !important;
         font-weight: 600;
       }
+    }
+  }
+
+  .inboxBox .messageItem {
+    .itemMain {
+      border-bottom: 1px solid var(--pd-border-hairline);
+    }
+
+    .msgIcon {
+      border-radius: var(--pd-radius-md, var(--radius-md));
+    }
+
+    .comeFrom {
+      background-color: var(--pd-subtle-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      overflow: hidden;
     }
   }
 
@@ -957,6 +1108,22 @@ html[data-pd-desktop='1'] {
       background-color: var(--pd-hover-bg) !important;
     }
 
+    .ChatList-wrapper .SessionList-item:hover {
+      background-color: var(--pd-hover-bg);
+    }
+
+    .indexSideWrap {
+      .indexSideHeaderWrap .homepageWrap:hover {
+        background-color: var(--pd-accent-soft);
+        color: var(--pd-accent-text);
+      }
+
+      .cooperateWrap .cooperateItem:hover,
+      li:hover {
+        background-color: var(--pd-hover-bg);
+      }
+    }
+
     .inboxHeader .inboxItem:not(.borderColorPrimary):hover {
       background-color: var(--pd-hover-bg);
       color: var(--pd-text-primary) !important;
@@ -971,6 +1138,36 @@ html[data-pd-desktop='1'] {
       .chatSettingCloseBtn:hover {
         background-color: var(--pd-hover-bg);
         color: var(--pd-text-primary);
+      }
+    }
+  }
+}
+
+/* 平板与纯触控端兜底：左导航操作按钮与侧滑抽屉标星/分组折叠常驻可见 */
+@media (hover: none) and (pointer: coarse) {
+  html[data-pd-desktop='1'] {
+    .workSheetLeft:not(.workSheetLeftHide) .workSheetItem .rightArea {
+      display: flex;
+      opacity: 0.72;
+    }
+
+    .appPkgHeaderWrap .LeftAppGroupWrap {
+      .rightArea,
+      .moreWrap {
+        display: flex;
+        opacity: 0.72;
+      }
+    }
+
+    .indexSideWrap {
+      li .markAppWrap,
+      .sideAppGroupTitleWrap .displayState {
+        visibility: visible;
+        opacity: 0.72;
+      }
+
+      li .markAppWrap .icon-task-star {
+        opacity: 1;
       }
     }
   }

@@ -8,7 +8,7 @@ import moment from 'moment';
 import { bool, func, shape, string } from 'prop-types';
 import { arrayOf } from 'prop-types';
 import styled from 'styled-components';
-import { Dialog, Input } from 'ming-ui';
+import { Dialog, Icon, Input } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import addRecord from 'worksheet/common/newRecord/addRecord';
 import WorkSheetFilter from 'worksheet/common/WorkSheetFilter';
@@ -104,7 +104,7 @@ const IconBtn = styled.span`
   padding: 0 var(--space-1);
   border-radius: var(--radius-sm);
   &.active {
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    background: var(--color-primary-transparent);
   }
   &:hover {
     background: var(--color-background-hover);
@@ -197,15 +197,16 @@ export function SearchInput(props) {
               }}
             />
             {props.keywords && (
-              <i
-                className="icon icon-close clearIcon"
+              <Icon
+                icon="close"
+                className="clearIcon"
                 onClick={e => {
                   e.stopPropagation();
                   setKeywords('');
                   onSearch('');
                   setVisible(false);
                 }}
-              ></i>
+              />
             )}
           </SearchInputCon>
         }
@@ -221,7 +222,7 @@ export function SearchInput(props) {
         <Tooltip title={_l('搜索')} placement="top">
           <span className="Relative" style={{ height: 24, marginRight: 5 }}>
             <IconBtn className={cx('searchIcon Hand hoverColorPrimary', { active: props.keywords })}>
-              <i className="icon icon-search"></i>
+              <Icon icon="search" />
             </IconBtn>
           </span>
         </Tooltip>
@@ -553,7 +554,7 @@ function Operate(props) {
                   });
                 }}
               >
-                <i className="icon icon-table_convert" />
+                <Icon icon="table_convert" />
               </IconBtn>
             </Tooltip>
           )}
@@ -631,7 +632,7 @@ function Operate(props) {
                   }}
                 >
                   <IconBtn className="Hand hoverColorPrimary">
-                    <i className="icon icon-task-later" />
+                    <Icon icon="task-later" />
                   </IconBtn>
                 </span>
               </Tooltip>
@@ -671,7 +672,7 @@ function Operate(props) {
                 }}
               >
                 <IconBtn className="Hand hoverColorPrimary">
-                  <i className="icon icon-worksheet_enlarge" />
+                  <Icon icon="worksheet_enlarge" />
                 </IconBtn>
               </span>
             </Tooltip>

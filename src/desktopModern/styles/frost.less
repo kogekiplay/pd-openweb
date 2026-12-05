@@ -4,8 +4,9 @@
    绝对禁止对滚动容器、WorksheetTable/FixedTable、X6 画布、FullCalendar 祖先启用 backdrop-filter。 */
 
 html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
-  #topBarContent {
-    background: var(--pd-surface-bg);
+  #topBarContent,
+  body:not(.leftNavigationStyleWrap) .appPkgHeaderWrap {
+    background: var(--pd-surface-bg) !important;
     border-bottom: 1px solid var(--pd-border-hairline);
   }
 
@@ -18,10 +19,21 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
   .ming.Menu,
   .MenuBox,
   .workSheetFilter:not(.singleFilter),
+  .RelateRecordList,
+  .userCardSite .cardContentBox,
+  .InboxFilterWrapper,
+  .inboxAppFilterWrapper,
+  .indexSideWrap,
+  .batchOperateCon,
   .globalSearchPalette,
   .pd-appearance-drawer {
     background: var(--pd-elevated-bg);
     border-color: var(--pd-border-subtle);
+  }
+
+  .createNewMenu {
+    background: transparent !important;
+    background-color: transparent !important;
   }
 
   .MenuBox .ming.Menu,
@@ -33,7 +45,8 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
 
 @supports (backdrop-filter: blur(1px)) {
   html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
-    #topBarContent {
+    #topBarContent,
+    body:not(.leftNavigationStyleWrap) .appPkgHeaderWrap {
       background: var(--pd-frost-surface) !important;
       -webkit-backdrop-filter: saturate(160%) blur(14px);
       backdrop-filter: saturate(160%) blur(14px);
@@ -45,12 +58,22 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .ant-select-dropdown,
     .ming.Menu,
     .MenuBox,
-    .workSheetFilter:not(.singleFilter) {
+    .workSheetFilter:not(.singleFilter),
+    .RelateRecordList,
+    .userCardSite .cardContentBox,
+    .InboxFilterWrapper,
+    .inboxAppFilterWrapper,
+    .batchOperateCon {
       background: var(--pd-frost-elevated) !important;
       background-color: var(--pd-frost-elevated) !important;
       -webkit-backdrop-filter: saturate(160%) blur(16px);
       backdrop-filter: saturate(160%) blur(16px);
       border: 1px solid var(--pd-frost-border) !important;
+    }
+
+    .createNewMenu {
+      background: transparent !important;
+      background-color: transparent !important;
     }
 
     .MenuBox .ming.Menu,
@@ -65,6 +88,7 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .mui-dialog-dialog,
     .ant-modal-container,
     .ant-drawer-section,
+    .indexSideWrap,
     .globalSearchPalette,
     .pd-appearance-drawer {
       -webkit-backdrop-filter: none;
@@ -90,13 +114,26 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
       }
     }
 
-    /* 解除 primitives.less 实色内层对 ::before 毛玻璃的反杀遮盖 */
+    .indexSideWrap {
+      border-top: none;
+      border-bottom: none;
+      border-left: none;
+      border-right: 1px solid var(--pd-frost-border);
+    }
+
+    /* 解除 primitives.less / NewRecord / 浮动消息抽屉实色内层对 ::before 毛玻璃的反杀遮盖
+       （固定态 FixingWrap 位于 Drawer 外部，自然保持实色表面且不对滚动容器启用毛玻璃） */
     .ant-modal-content,
     .ant-modal-header,
     .ant-modal-body,
     .ant-modal-footer,
+    .workSheetNewRecord .newRecordHeader,
+    .workSheetNewRecord .ant-modal-body,
+    .workSheetNewRecord .ant-modal-footer,
     .ant-drawer .ant-drawer-header,
     .ant-drawer .ant-drawer-body,
+    .ant-drawer .ant-drawer-body > .bgPrimary,
+    .ant-drawer .ant-drawer-body .SessionList-clearAll.bgPrimary,
     .ant-drawer .ant-drawer-footer {
       background: transparent !important;
       background-color: transparent !important;
@@ -116,12 +153,15 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
 @media print {
   html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     #topBarContent,
+    body:not(.leftNavigationStyleWrap) .appPkgHeaderWrap,
     .mui-dialog-dialog,
     .ant-modal-container,
     .ant-modal-content,
     .ant-drawer-section,
     .ant-drawer .ant-drawer-header,
     .ant-drawer .ant-drawer-body,
+    .ant-drawer .ant-drawer-body > .bgPrimary,
+    .ant-drawer .ant-drawer-body .SessionList-clearAll.bgPrimary,
     .ant-drawer .ant-drawer-footer,
     .ant-popover-container,
     .ant-dropdown-menu,
@@ -129,6 +169,13 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .ming.Menu,
     .MenuBox,
     .workSheetFilter:not(.singleFilter),
+    .RelateRecordList,
+    .userCardSite .cardContentBox,
+    .InboxFilterWrapper,
+    .inboxAppFilterWrapper,
+    .indexSideWrap,
+    .batchOperateCon,
+    .workSheetNewRecord .newRecordHeader,
     .globalSearchPalette,
     .pd-appearance-drawer {
       -webkit-backdrop-filter: none !important;
@@ -146,6 +193,7 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .mui-dialog-dialog::before,
     .ant-modal-container::before,
     .ant-drawer-section::before,
+    .indexSideWrap::before,
     .globalSearchPalette::before,
     .pd-appearance-drawer::before {
       display: none !important;

@@ -91,7 +91,7 @@ const ModelList = styled.ul`
       background-color: var(--color-background-hover);
     }
     &.active {
-      background-color: color-mix(in srgb, var(--color-primary) 6%, transparent);
+      background-color: var(--color-primary-6);
     }
     .dot {
       width: 6px;
@@ -115,7 +115,7 @@ const ModelList = styled.ul`
 const ContentBox = styled.div`
   min-width: 0;
   &.blue {
-    background: color-mix(in srgb, var(--color-primary) 4%, transparent);
+    background: var(--color-primary-4);
   }
   .number {
     margin-right: 3px;

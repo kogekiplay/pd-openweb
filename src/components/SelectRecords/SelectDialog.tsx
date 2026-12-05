@@ -17,7 +17,7 @@ import {
   values,
 } from 'lodash';
 import styled from 'styled-components';
-import { Button, Checkbox, Menu, MenuItem, Modal } from 'ming-ui';
+import { Button, Checkbox, Icon, Menu, MenuItem, Modal } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import addRecord from 'worksheet/common/newRecord/addRecord';
 import { openRecordInfo } from 'worksheet/common/recordInfo';
@@ -33,7 +33,6 @@ import Pagination from 'worksheet/components/Pagination';
 import WorksheetTable from 'worksheet/components/WorksheetTable';
 import { RELATE_RECORD_SHOW_TYPE } from 'worksheet/constants/enum';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
-import emptyPng from 'src/pages/worksheet/assets/record.png';
 import 'src/pages/worksheet/components/WorksheetTable/components/ColumnHead/ColumnHead.less';
 import { checkIsTextControl, isRelateRecordTableControl } from 'src/utils/control';
 import type { FormControl, RecordRow } from 'src/utils/controlTypes';
@@ -136,27 +135,96 @@ const Footer = styled.div`
 `;
 
 const SearchIcon = styled.div`
-  width: 130px;
-  height: 130px;
+  width: 88px;
+  height: 88px;
   background-color: var(--color-background-secondary);
-  display: inline-block;
-  border-radius: 130px;
-  text-align: center;
-  line-height: 130px;
-  font-size: 80px;
-  color: var(--color-text-placeholder);
+  border: 1px solid var(--color-border-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--color-text-tertiary);
   margin-bottom: var(--space-3);
   flex-shrink: 0;
-  .iconBox {
-    width: 130px;
-    height: 130px;
-    display: inline-block;
-    border-radius: 50%;
-    background: url(${emptyPng}) no-repeat;
-    background-size: 130px 130px;
-    background-color: var(--color-background-secondary);
+  .emptyRecordSvg {
+    width: 48px;
+    height: 48px;
+    display: block;
   }
 `;
+
+function EmptyRecordIllustration() {
+  return (
+    <svg
+      className="emptyRecordSvg"
+      viewBox="0 0 48 48"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <rect
+        x="8"
+        y="9"
+        width="26"
+        height="30"
+        rx="4"
+        fill="var(--color-background-primary)"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeOpacity="0.45"
+      />
+      <line
+        x1="14"
+        y1="17"
+        x2="28"
+        y2="17"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeOpacity="0.45"
+      />
+      <line
+        x1="14"
+        y1="23"
+        x2="24"
+        y2="23"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeOpacity="0.35"
+      />
+      <line
+        x1="14"
+        y1="29"
+        x2="20"
+        y2="29"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeOpacity="0.35"
+      />
+      <circle
+        cx="31"
+        cy="31"
+        r="7.5"
+        fill="var(--color-background-secondary)"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeOpacity="0.72"
+      />
+      <line
+        x1="36.5"
+        y1="36.5"
+        x2="41"
+        y2="41"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeOpacity="0.72"
+      />
+    </svg>
+  );
+}
 
 const RefreshBtn = styled.div`
   position: absolute;
@@ -583,7 +651,7 @@ export default function SelectDialog({ ...args }) {
     >
       <Con>
         <RefreshBtn onClick={refresh}>
-          <i className="icon icon-task-later hoverColorPrimary"></i>
+          <Icon icon="task-later" className="hoverColorPrimary" />
         </RefreshBtn>
         <Header
           showNewRecord={showNewRecord}
@@ -750,7 +818,7 @@ export default function SelectDialog({ ...args }) {
                                       closeMenu();
                                     }}
                                   >
-                                    <i className="icon icon-lock"></i>
+                                    <Icon icon="lock" className="Static" />
                                     {_l('冻结')}
                                   </MenuItem>
                                 )}
@@ -761,7 +829,7 @@ export default function SelectDialog({ ...args }) {
                                       closeMenu();
                                     }}
                                   >
-                                    <i className="icon icon-task-new-no-locked"></i>
+                                    <Icon icon="task-new-no-locked" className="Static" />
                                     {_l('解冻')}
                                   </MenuItem>
                                 )}
@@ -775,7 +843,7 @@ export default function SelectDialog({ ...args }) {
                                       closeMenu();
                                     }}
                                   >
-                                    <i className="icon icon-eye_off"></i>
+                                    <Icon icon="eye_off" className="Static" />
                                     {_l('解码')}
                                   </MenuItem>
                                 )}
@@ -814,7 +882,7 @@ export default function SelectDialog({ ...args }) {
                       )}
                       emptyIcon={
                         <SearchIcon>
-                          <i className="iconBox" />
+                          <EmptyRecordIllustration />
                         </SearchIcon>
                       }
                       emptyText={
@@ -862,7 +930,7 @@ export default function SelectDialog({ ...args }) {
                 recordsLoading={recordsLoading}
                 emptyIcon={
                   <SearchIcon>
-                    <i className="iconBox" />
+                    <EmptyRecordIllustration />
                   </SearchIcon>
                 }
                 emptyText={

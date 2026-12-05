@@ -42,7 +42,6 @@ class AppHome extends React.Component<any, any> {
       recentType: 'app',
     };
     this.contentRef = createRef();
-    this.handleScroll = _.debounce(this.handleScroll.bind(this), 300);
     this.isSetScrollTop = false;
   }
   override componentDidMount() {
@@ -55,6 +54,7 @@ class AppHome extends React.Component<any, any> {
     this.props.updateAppScrollY(0);
   }
   override componentWillUnmount() {
+    this.updateScrollY.cancel();
     $('html').removeClass('appHomeMobile');
     window.removeEventListener('popstate', this.closePage);
   }
@@ -74,8 +74,10 @@ class AppHome extends React.Component<any, any> {
     }
   }
 
-  handleScroll = e => {
-    this.props.updateAppHomeScrollY(e.target.scrollTop);
+  updateScrollY = _.debounce((scrollTop: number) => this.props.updateAppHomeScrollY(scrollTop), 300);
+
+  handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    this.updateScrollY(e.currentTarget.scrollTop);
   };
 
   getProject = (isPullRefresh = false) => {
@@ -198,9 +200,9 @@ class AppHome extends React.Component<any, any> {
     return (
       <div className="h100" style={{ overflow: 'auto' }}>
         <div className="appCon flexRow alignItemsCenter">
-          {_.map(searchResult, item => {
-            return <ApplicationItem data={item} myPlatformLang={myPlatformLang} />;
-          })}
+          {_.map(searchResult, item => (
+            <ApplicationItem key={item.id} data={item} myPlatformLang={myPlatformLang} />
+          ))}
         </div>
       </div>
     );

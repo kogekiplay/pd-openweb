@@ -178,6 +178,12 @@ async function main() {
     style: { height: 44 },
   });
   const rendered = native.render();
+  const anchor = { nodeName: 'BUTTON' };
+  assert.equal(read(native.instance, 'nativeElement'), undefined);
+  call(undefined, rendered.props['ref'], anchor);
+  assert.equal(read(native.instance, 'nativeElement'), anchor);
+  call(undefined, rendered.props['ref'], null);
+  assert.equal(read(native.instance, 'nativeElement'), null);
   assert.equal(rendered.props['action'], undefined, 'Component action never leaks to the DOM');
   assert.equal(rendered.props['loading'], undefined);
   assert.equal(rendered.props['loadingClassName'], undefined);

@@ -319,6 +319,7 @@ function handleDashboardOrAppResponse(
   dispatch: (action: AppHomeAction) => void,
   data,
   isDashboard?: boolean | undefined,
+  preserveSelection = false,
 ) {
   if (
     _.every(
@@ -350,8 +351,7 @@ function handleDashboardOrAppResponse(
         aloneApps: [],
         markedApps: [],
         markedGroup: [],
-        activeGroup: undefined,
-        activeGroupApps: [],
+        ...(!preserveSelection ? { activeGroup: undefined, activeGroupApps: [] } : {}),
         groups: [],
         noApps: true,
         recentApps: [],
@@ -360,10 +360,7 @@ function handleDashboardOrAppResponse(
       },
     });
     if (!isDashboard) {
-      dispatch({
-        type: 'UPDATE_APPS_LOADING',
-        value: false,
-      });
+      if (!preserveSelection) dispatch({ type: 'UPDATE_APPS_LOADING', value: false });
       dispatch({
         type: 'UPDATE_GROUPS_LOADING',
         value: false,
@@ -404,8 +401,7 @@ function handleDashboardOrAppResponse(
           }
         : {
             markedApps: data.markedApps || [],
-            activeGroup: undefined,
-            activeGroupApps: [],
+            ...(!preserveSelection ? { activeGroup: undefined, activeGroupApps: [] } : {}),
           }),
     },
   });
@@ -417,7 +413,7 @@ function handleDashboardOrAppResponse(
 
 // 分组名称多语言
 function getGroupsLangs(dispatch: (action: AppHomeAction) => void, projectId: string) {
-  appManagementAjax.getProjectLangs({ projectId, type: 20 }).then(res => {
+  return appManagementAjax.getProjectLangs({ projectId, type: 20 }).then(res => {
     dispatch({
       type: 'PROJECT_GROUPS_NAME_LANG',
       data: _.keyBy(
@@ -431,10 +427,10 @@ function getGroupsLangs(dispatch: (action: AppHomeAction) => void, projectId: st
 // 应用名称多语言
 function getAppLangs(dispatch: (action: AppHomeAction) => void, projectId: string, noCache = false) {
   if (md.global.Account.lang === '') {
-    return;
+    return undefined;
   }
 
-  homeAppAjax
+  return homeAppAjax
     .myPlatformLang({
       projectId,
       noCache,
@@ -447,15 +443,27 @@ function getAppLangs(dispatch: (action: AppHomeAction) => void, projectId: strin
     });
 }
 
+type HomeRequests = {
+  version: number;
+  selectionVersion: number;
+  request?: { abort?: () => void } | undefined;
+};
+
+// useReducer dispatch stays stable even as callers rebuild CreateActions with new state.
+const requestsByDispatch = new WeakMap<CreateActions['dispatch'], HomeRequests>();
+
 export class CreateActions {
   // dispatch / state 只在构造函数里赋值，TS 不当作字段声明，
   // 不写这两行每次 this.dispatch(...) / this.state.x 都报 TS2339（本文件 46 条）。
   declare dispatch: (action: AppHomeAction) => void;
   declare state: ControlValue;
+  private readonly requests: HomeRequests;
 
   constructor(props) {
     this.dispatch = props.dispatch;
     this.state = props.state;
+    this.requests = requestsByDispatch.get(this.dispatch) ?? { version: 0, selectionVersion: 0 };
+    requestsByDispatch.set(this.dispatch, this.requests);
     this.updateAppBelongGroups = this.updateAppBelongGroups.bind(this);
   }
   updateKeywords(keywords: string) {
@@ -464,27 +472,40 @@ export class CreateActions {
       value: keywords,
     });
   }
-  loadDashboardInfo({ projectId, noCache }: { projectId?: string | undefined; [key: string]: any }) {
+  private startHomeLoad(projectId: string | undefined, noCache?: boolean) {
+    const version = ++this.requests.version;
+    this.requests.selectionVersion += 1;
+    this.requests.request?.abort?.();
+    this.requests.request = undefined;
+    const isCurrent = () => this.requests.version === version;
+    if (projectId) {
+      const dispatchIfCurrent = (action: AppHomeAction) => {
+        if (isCurrent()) this.dispatch(action);
+      };
+      getAppLangs(dispatchIfCurrent, projectId, noCache)?.catch(() => {});
+      getGroupsLangs(dispatchIfCurrent, projectId).catch(() => {});
+    }
+    return isCurrent;
+  }
+
+  async loadDashboardInfo({ projectId, noCache }: { projectId?: string | undefined; [key: string]: any }) {
+    const isCurrent = this.startHomeLoad(projectId, noCache);
     this.dispatch({
       type: 'UPDATE_DASHBOARD_LOADING',
       value: true,
     });
-    if (projectId) {
-      getAppLangs(this.dispatch, projectId, noCache);
-      getGroupsLangs(this.dispatch, projectId);
+    try {
+      const request = homeAppAjax.myPlatform({ projectId, containsLinks: true });
+      this.requests.request = request;
+      const data = await request;
+      if (isCurrent()) handleDashboardOrAppResponse(this.dispatch, data, true);
+    } catch {
+      if (isCurrent()) this.dispatch({ type: 'UPDATE_DASHBOARD_LOADING', value: false });
+    } finally {
+      if (isCurrent()) this.requests.request = undefined;
     }
-
-    if (window.dashboardAjax) {
-      window.dashboardAjax.abort();
-    }
-
-    window.dashboardAjax = homeAppAjax.myPlatform({ projectId, containsLinks: true });
-    window.dashboardAjax.then(data => {
-      delete window.dashboardAjax;
-      handleDashboardOrAppResponse(this.dispatch, data, true);
-    });
   }
-  loadAppAndGroups({
+  async loadAppAndGroups({
     projectId,
     activeGroupType,
     activeGroupId,
@@ -495,6 +516,11 @@ export class CreateActions {
     projectId?: string;
     [key: string]: any;
   }) {
+    if (projectId === 'external') projectId = undefined;
+    const isCurrent = this.startHomeLoad(projectId, noCache);
+    const selectionVersion = this.requests.selectionVersion;
+    const ownsSelection = () => this.requests.selectionVersion === selectionVersion;
+
     if (!activeGroupId) {
       localStorage.removeItem(`latest_group_${md.global.Account.accountId}`);
     }
@@ -514,27 +540,18 @@ export class CreateActions {
       type: 'UPDATE_DASHBOARD_LOADING',
       value: true,
     });
-    if (projectId === 'external') {
-      projectId = undefined;
-    }
+    try {
+      const request = homeAppAjax.getMyApp({ projectId, containsLinks: true });
+      this.requests.request = request;
+      const data = await request;
+      if (!isCurrent()) return;
 
-    if (projectId) {
-      getAppLangs(this.dispatch, projectId, noCache);
-      getGroupsLangs(this.dispatch, projectId);
-    }
-
-    if (window.homeGetMyAppAjax) {
-      window.homeGetMyAppAjax.abort();
-    }
-
-    window.homeGetMyAppAjax = homeAppAjax.getMyApp({ projectId, containsLinks: true });
-    window.homeGetMyAppAjax.then(data => {
-      delete window.homeGetMyAppAjax;
-      handleDashboardOrAppResponse(this.dispatch, data);
+      handleDashboardOrAppResponse(this.dispatch, data, false, !ownsSelection());
       this.dispatch({
         type: 'UPDATE_GROUPS_LOADING',
         value: false,
       });
+      if (!ownsSelection()) return;
       if (!activeGroupId) {
         this.dispatch({
           type: 'UPDATE_GROUP_APPS',
@@ -550,25 +567,32 @@ export class CreateActions {
       } else {
         this.loadGroup({ activeGroupId, activeGroupType, projectId });
       }
-    });
+    } catch {
+      if (!isCurrent()) return;
+      this.dispatch({ type: 'UPDATE_GROUPS_LOADING', value: false });
+      this.dispatch({ type: 'UPDATE_DASHBOARD_LOADING', value: false });
+      if (ownsSelection()) this.dispatch({ type: 'UPDATE_APPS_LOADING', value: false });
+    } finally {
+      if (isCurrent()) this.requests.request = undefined;
+    }
   }
-  loadOwnedApps({ projectId }: { projectId?: string | undefined; [key: string]: any }) {
+  async loadOwnedApps({ projectId }: { projectId?: string | undefined; [key: string]: any }) {
+    const version = ++this.requests.selectionVersion;
     this.dispatch({
       type: 'UPDATE_APPS_LOADING',
       value: true,
     });
-    homeAppAjax.getOwnedApp({ projectId, containsLinks: true }).then(data => {
-      this.dispatch({
-        type: 'UPDATE_OWNED_APPS',
-        value: data,
-      });
-      this.dispatch({
-        type: 'UPDATE_APPS_LOADING',
-        value: false,
-      });
-    });
+    try {
+      const data = await homeAppAjax.getOwnedApp({ projectId, containsLinks: true });
+      if (version === this.requests.selectionVersion) this.dispatch({ type: 'UPDATE_OWNED_APPS', value: data });
+    } catch {
+      // Keep the last successful list available.
+    } finally {
+      if (version === this.requests.selectionVersion) this.dispatch({ type: 'UPDATE_APPS_LOADING', value: false });
+    }
   }
-  loadGroup({ activeGroupId, activeGroupType, projectId }: { projectId?: string | undefined; [key: string]: any }) {
+  async loadGroup({ activeGroupId, activeGroupType, projectId }: { projectId?: string | undefined; [key: string]: any }) {
+    const version = ++this.requests.selectionVersion;
     safeLocalStorageSetItem(
       `latest_group_${md.global.Account.accountId}`,
       JSON.stringify({
@@ -589,17 +613,19 @@ export class CreateActions {
       activeGroup: {},
     });
 
-    homeAppAjax.getGroup({ id: activeGroupId, groupType: activeGroupType, projectId }).then(data => {
+    try {
+      const data = await homeAppAjax.getGroup({ id: activeGroupId, groupType: activeGroupType, projectId });
+      if (version !== this.requests.selectionVersion) return;
       this.dispatch({
         type: 'UPDATE_GROUP_APPS',
         apps: data.apps,
         activeGroup: data,
       });
-      this.dispatch({
-        type: 'UPDATE_APPS_LOADING',
-        value: false,
-      });
-    });
+    } catch {
+      // The empty group state remains available after a failed request.
+    } finally {
+      if (version === this.requests.selectionVersion) this.dispatch({ type: 'UPDATE_APPS_LOADING', value: false });
+    }
   }
   addGroup({
     projectId,

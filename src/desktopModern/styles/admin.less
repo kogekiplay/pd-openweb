@@ -164,6 +164,264 @@ html[data-pd-desktop='1'].AppAdmin {
       color: var(--pd-accent-on-solid);
     }
   }
+
+  /* 成员/部门、组织角色与职位信息自研表格及工具栏现代对齐 */
+  .usersTable {
+    font-variant-numeric: tabular-nums lining-nums;
+
+    thead th {
+      background: var(--pd-subtle-bg);
+      background-color: var(--pd-subtle-bg);
+      color: var(--pd-text-secondary);
+      font-weight: 500;
+      border-bottom: 1px solid var(--pd-border-hairline);
+
+      &.checkBox,
+      &.nameTh,
+      &.actTh {
+        background: var(--pd-subtle-bg);
+        background-color: var(--pd-subtle-bg);
+      }
+    }
+
+    tbody {
+      tr {
+        height: var(--pd-admin-row-height, 44px);
+      }
+
+      tr td {
+        height: var(--pd-admin-row-height, 44px);
+        color: var(--pd-text-primary);
+        border-bottom: 1px solid var(--pd-border-hairline);
+
+        &.checkBox,
+        &.nameTh,
+        &.actTh {
+          background: var(--pd-surface-bg);
+          background-color: var(--pd-surface-bg);
+        }
+      }
+    }
+  }
+
+  .typeLabBox {
+    border-bottom-color: var(--pd-border-hairline);
+
+    li {
+      border-bottom-color: transparent;
+      color: var(--pd-text-secondary);
+      transition:
+        color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &.current {
+        border-bottom-color: var(--pd-accent);
+        color: var(--pd-accent-text);
+        font-weight: 600;
+      }
+    }
+  }
+
+  .actBtn {
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+    border: 1px solid var(--pd-border-subtle);
+    background-color: var(--pd-surface-bg);
+    color: var(--pd-text-primary);
+    font-weight: 500;
+    transition:
+      border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+
+    &.primaryBtn,
+    &.addUser {
+      background: var(--pd-accent-solid);
+      border-color: var(--pd-accent-solid);
+      color: var(--pd-accent-on-solid);
+    }
+
+    &.disabledBtn {
+      border-color: var(--pd-border-hairline);
+      color: var(--pd-text-tertiary);
+    }
+  }
+
+  .structureNavigator .searchContainer,
+  .roleManageLeft .searchContainer,
+  .PositionL .searchContainer {
+    background: var(--pd-subtle-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+    transition:
+      border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+    &:focus-within {
+      background: var(--pd-surface-bg);
+      border-color: var(--pd-accent);
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+
+    .searchResult {
+      background: var(--pd-elevated-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+      box-shadow: var(--pd-shadow-float);
+    }
+  }
+}
+
+/* 应用角色权限（/role）：内缩胶囊导航、权限表头与底栏按钮现代后台规范 */
+html[data-pd-desktop='1'].roleBody {
+  .navCon {
+    li {
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+
+      &.cur {
+        background: var(--pd-accent-soft) !important;
+        color: var(--pd-accent-text) !important;
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+        font-weight: 500 !important;
+
+        &::before {
+          display: none;
+        }
+
+        .Icon,
+        .roleIcon {
+          color: var(--pd-accent);
+        }
+      }
+    }
+  }
+
+  .authTable {
+    .tableHeader {
+      background-color: var(--pd-subtle-bg);
+      border-bottom: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-sm, var(--radius-sm)) var(--pd-radius-sm, var(--radius-sm)) 0 0;
+      color: var(--pd-text-secondary);
+
+      .tableHeaderItem,
+      .tableHeaderItemMax {
+        font-weight: 500;
+      }
+    }
+
+    .tableRow {
+      border-bottom-color: var(--pd-border-hairline);
+    }
+  }
+
+  .saveBtn {
+    background: var(--pd-accent-solid);
+    color: var(--pd-accent-on-solid);
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+    font-weight: 500;
+    transition:
+      background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+  }
+
+  .delBtn,
+  .toUser {
+    background-color: var(--pd-surface-bg);
+    border: 1px solid var(--pd-border-subtle);
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+    color: var(--pd-text-primary);
+    font-weight: 500;
+    transition:
+      border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+  }
+}
+
+/* 个人中心（/personal）：对齐 Admin 的内缩圆角胶囊导航与暗色安全卡片边界 */
+html[data-pd-desktop='1'].AppPersonal {
+  .mainBoxAccount {
+    background-color: var(--pd-shell-bg);
+
+    .leftNavHairGlass {
+      display: none;
+    }
+  }
+
+  .accountTabWrap {
+    background-color: var(--pd-shell-bg) !important;
+    border-right: 1px solid var(--pd-border-hairline);
+  }
+
+  .accountTab {
+    padding: var(--space-4) var(--space-3);
+
+    li {
+      height: var(--pd-nav-item-height, 36px);
+      line-height: var(--pd-nav-item-height, 36px);
+      padding: 0 var(--space-3);
+      margin-bottom: var(--space-1);
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      color: var(--pd-text-secondary);
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+
+      &.active {
+        background-color: var(--pd-accent-soft) !important;
+        color: var(--pd-accent-text) !important;
+        font-weight: 500;
+
+        span {
+          color: var(--pd-accent-text) !important;
+        }
+
+        i,
+        .icon,
+        .pd-lucide-icon {
+          color: var(--pd-accent) !important;
+        }
+      }
+    }
+  }
+
+  .eduOrWorkItemBox {
+    background-color: var(--pd-surface-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-card);
+    transition:
+      border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+  }
 }
 
 html[data-pd-desktop='1'] {
@@ -274,6 +532,69 @@ html[data-pd-desktop='1'] {
       border-color: var(--pd-border-subtle);
       box-shadow: var(--pd-shadow-card-hover);
       transform: translateY(-1px);
+    }
+
+    .usersTable tbody > tr:hover > td {
+      background: var(--pd-hover-bg);
+      background-color: var(--pd-hover-bg);
+    }
+
+    .typeLabBox li:not(.current):hover {
+      border-bottom-color: var(--pd-border-strong);
+      color: var(--pd-text-primary);
+    }
+
+    .actBtn:not(.primaryBtn):not(.addUser):not(.disabledBtn):hover {
+      background-color: var(--pd-hover-bg);
+      border-color: var(--pd-border-strong);
+      color: var(--pd-text-primary);
+    }
+
+    .actBtn.primaryBtn:not(.disabledBtn):hover,
+    .actBtn.addUser:not(.disabledBtn):hover {
+      background: var(--pd-accent-solid);
+      border-color: var(--pd-accent-solid);
+      color: var(--pd-accent-on-solid);
+      filter: brightness(0.94);
+    }
+
+    .structureNavigator .searchContainer:hover,
+    .roleManageLeft .searchContainer:hover,
+    .PositionL .searchContainer:hover {
+      background-color: var(--pd-hover-bg);
+      border-color: var(--pd-border-subtle);
+    }
+  }
+
+  html[data-pd-desktop='1'].roleBody {
+    .navCon li:not(.cur):hover {
+      background-color: var(--pd-hover-bg);
+      color: var(--pd-text-primary);
+    }
+
+    .saveBtn:not(.disabled):hover {
+      background: var(--pd-accent-solid);
+      color: var(--pd-accent-on-solid);
+      filter: brightness(0.94);
+    }
+
+    .delBtn:not(.disabled):hover,
+    .toUser:not(.disabled):hover {
+      background-color: var(--pd-hover-bg);
+      border-color: var(--pd-border-strong);
+      color: var(--pd-text-primary);
+    }
+  }
+
+  html[data-pd-desktop='1'].AppPersonal {
+    .accountTab li:not(.active):hover {
+      background-color: var(--pd-hover-bg);
+      color: var(--pd-text-primary);
+    }
+
+    .eduOrWorkItemBox:hover {
+      border-color: var(--pd-border-subtle);
+      box-shadow: var(--pd-shadow-card-hover);
     }
   }
 

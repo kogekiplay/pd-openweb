@@ -46,6 +46,7 @@ class KcMain extends Component<any, any> {
   declare jqns: number | undefined;
   declare kcApp: HTMLDivElement | null | undefined;
   declare dragSelect: DragSelect | null | undefined;
+  private unregisterKcListElement: (() => void) | undefined;
 
   static override propTypes = {
     path: PropTypes.string,
@@ -65,7 +66,7 @@ class KcMain extends Component<any, any> {
     selectAll: PropTypes.bool,
     listLoading: PropTypes.bool,
     params: PropTypes.shape({}),
-    updateKcListElement: PropTypes.func,
+    registerKcListElement: PropTypes.func,
     searchNodes: PropTypes.func,
     startGlobalSearch: PropTypes.func,
     loadMoreKcNodes: PropTypes.func,
@@ -106,10 +107,9 @@ class KcMain extends Component<any, any> {
     };
   }
   override componentDidMount() {
-    const { path, appBaseUrl, updateKcListElement, changeFolder, updateKcBaseUrl } = this.props;
+    const { path, appBaseUrl, changeFolder, updateKcBaseUrl } = this.props;
     this.jqns = Math.floor(Math.random() * 100000);
     updateKcBaseUrl(appBaseUrl || '/apps/kc');
-    updateKcListElement(this.kclist);
     if (!path) {
       navigateTo(appBaseUrl + '/my');
     } else {
@@ -139,8 +139,14 @@ class KcMain extends Component<any, any> {
   }
 
   override componentWillUnmount() {
+    this.unregisterKcListElement?.();
     $(document).off('.' + this.jqns);
   }
+
+  setKcListRef = (element: HTMLDivElement | null) => {
+    this.unregisterKcListElement?.();
+    this.unregisterKcListElement = element ? this.props.registerKcListElement(element) : undefined;
+  };
 
   handleRegisterNodeItemEvent = () => {
     const _this = this;
@@ -299,7 +305,7 @@ class KcMain extends Component<any, any> {
         { relative: !validList.size && !addFolder && !listLoading },
         { noListItem: !validList.size },
       ),
-      ref: kclistcon => (this.kclist = kclistcon),
+      ref: this.setKcListRef,
     };
 
     if (!validList.size && !addFolder) {
@@ -679,7 +685,7 @@ const mapStateToProps = (state: RootState) => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-  updateKcListElement: bindActionCreators(kcActions.updateKcListElement, dispatch),
+  registerKcListElement: bindActionCreators(kcActions.registerKcListElement, dispatch),
   changeFolder: bindActionCreators(kcActions.changeFolder, dispatch),
   changeSortBy: bindActionCreators(kcActions.changeSortBy, dispatch),
   searchNodes: bindActionCreators(kcActions.searchNodes, dispatch),

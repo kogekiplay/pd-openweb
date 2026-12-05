@@ -21,7 +21,7 @@ const ContentWrap = styled.ul`
   }
   > li.active,
   > li:hover {
-    background: color-mix(in srgb, var(--color-primary) 11%, transparent);
+    background: var(--color-primary-12);
     border: 1px solid var(--color-primary);
   }
   .emptyWrap {

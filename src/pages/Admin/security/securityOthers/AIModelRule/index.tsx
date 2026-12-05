@@ -10,7 +10,7 @@ import Search from 'src/pages/workflow/components/Search';
 import EditRuleDrawer from './EditRuleDrawer';
 
 const Description = styled.div`
-  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  background: var(--color-primary-10);
   border-radius: var(--radius-sm);
   padding: var(--space-3) var(--space-4);
   margin-bottom: var(--space-5);

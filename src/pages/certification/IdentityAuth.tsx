@@ -18,7 +18,7 @@ const Wrapper = styled.div`
   .tips {
     width: 100%;
     padding: var(--space-4) var(--space-6);
-    background: color-mix(in srgb, var(--color-primary) 3%, transparent);
+    background: var(--color-primary-4);
   }
   .paddingInline24 {
     padding: 0 var(--space-6);

@@ -86,7 +86,7 @@ export const AddRelate = styled.div`
         background-color: var(--color-background-hover);
       }
       &.active {
-        background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+        background-color: var(--color-primary-10);
       }
 
       .Width18 {
