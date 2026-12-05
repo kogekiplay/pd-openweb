@@ -9,12 +9,12 @@ const SkeletonWrap = styled.div`
     width: 110px;
     height: 20px;
     margin-left: 5%;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
   }
   .app {
-    width: 55px;
-    height: 55px;
-    border-radius: 50%;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-xl);
   }
   .appList {
     display: flex;
@@ -27,26 +27,24 @@ const SkeletonWrap = styled.div`
     margin-top: var(--space-5);
   }
   .name {
-    width: 55px;
+    width: 56px;
     margin-top: var(--space-3);
     height: 13px;
-    border-radius: 8px;
+    border-radius: var(--radius-xs);
     &.subName {
-      width: 35px;
+      width: 36px;
       margin-top: 6px;
     }
   }
   .skeletonItem {
-    background: #000000;
-    opacity: 0.02;
+    background-color: var(--color-border-secondary);
   }
 
   .billboards {
     height: 160px;
     margin: 0 var(--space-4) var(--space-8);
-    background: #000000;
-    opacity: 0.02;
-    border-radius: 8px;
+    background-color: var(--color-border-secondary);
+    border-radius: var(--radius-md);
   }
 `;
 

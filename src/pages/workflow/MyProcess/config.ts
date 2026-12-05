@@ -98,38 +98,38 @@ export const TYPE_TO_STYLE = {
 
 export const FLOW_NODE_TYPE_STATUS = {
   3: {
-    0: { text: _l('待填写'), color: '#757575' },
-    1: { text: _l('我已填写'), color: '#fff', shallowBg: '#0096fe' },
-    2: { text: _l('我已转交'), color: '#757575' },
-    3: { text: _l('我已转交'), color: '#757575' },
-    5: { text: _l('无需填写'), color: '#757575' },
-    22: { text: _l('我已填写'), color: '#fff', shallowBg: '#0096fe' },
+    0: { text: _l('待填写'), color: 'var(--color-text-secondary)' },
+    1: { text: _l('我已填写'), color: 'var(--color-primary-text)', shallowBg: 'var(--color-primary-transparent)' },
+    2: { text: _l('我已转交'), color: 'var(--color-text-secondary)' },
+    3: { text: _l('我已转交'), color: 'var(--color-text-secondary)' },
+    5: { text: _l('无需填写'), color: 'var(--color-text-secondary)' },
+    22: { text: _l('我已填写'), color: 'var(--color-primary-text)', shallowBg: 'var(--color-primary-transparent)' },
   },
   4: {
-    0: { text: _l('待审批'), color: '#757575' },
-    1: { text: _l('我已通过'), color: '#fff ', shallowBg: '#4CAF50' },
-    2: { text: _l('我已加签'), color: '#757575' },
-    3: { text: _l('我已转审'), color: '#757575' },
-    4: { text: _l('流程否决'), color: '#fff', shallowBg: '#F44336' },
-    5: { text: _l('无需审批'), color: '#757575' },
-    8: { text: _l('我已转审'), color: '#757575' },
-    16: { text: _l('我已加签'), color: '#757575' },
-    17: { text: _l('我已加签'), color: '#757575' },
-    22: { text: _l('流程否决'), color: '#fff', shallowBg: '#F44336' },
+    0: { text: _l('待审批'), color: 'var(--color-text-secondary)' },
+    1: { text: _l('我已通过'), color: 'var(--color-success-text)', shallowBg: 'var(--color-success-bg)' },
+    2: { text: _l('我已加签'), color: 'var(--color-text-secondary)' },
+    3: { text: _l('我已转审'), color: 'var(--color-text-secondary)' },
+    4: { text: _l('流程否决'), color: 'var(--color-error-text)', shallowBg: 'var(--color-error-bg)' },
+    5: { text: _l('无需审批'), color: 'var(--color-text-secondary)' },
+    8: { text: _l('我已转审'), color: 'var(--color-text-secondary)' },
+    16: { text: _l('我已加签'), color: 'var(--color-text-secondary)' },
+    17: { text: _l('我已加签'), color: 'var(--color-text-secondary)' },
+    22: { text: _l('流程否决'), color: 'var(--color-error-text)', shallowBg: 'var(--color-error-bg)' },
   },
   5: {
-    0: { text: _l('待查看'), color: '#1677ff', shallowBg: '#1677ff26' },
-    1: { text: _l('已查看'), color: '#757575' },
+    0: { text: _l('待查看'), color: 'var(--color-primary-text)', shallowBg: 'var(--color-primary-transparent)' },
+    1: { text: _l('已查看'), color: 'var(--color-text-secondary)' },
   },
 };
 
 export const INSTANCELOG_STATUS = {
   1: { text: _l('等待') },
-  2: { text: _l('流程通过'), bg: '#4CAF50', shallowBg: '#4CAF5026', icon: 'done' },
-  3: { text: _l('流程中止'), bg: '#ffa340', shallowBg: '#ffa34026' },
-  4: { text: _l('流程中止'), bg: '#ffa340', shallowBg: '#ffa34026' },
-  5: { text: _l('流程否决'), bg: '#F44336', shallowBg: '#F4433626', icon: 'clear' },
-  6: { text: _l('流程中止'), bg: '#ffa340', shallowBg: '#ffa34026' },
+  2: { text: _l('流程通过'), bg: 'var(--color-success-text)', shallowBg: 'var(--color-success-bg)', icon: 'done' },
+  3: { text: _l('流程中止'), bg: 'var(--color-warning-text)', shallowBg: 'var(--color-warning-bg)' },
+  4: { text: _l('流程中止'), bg: 'var(--color-warning-text)', shallowBg: 'var(--color-warning-bg)' },
+  5: { text: _l('流程否决'), bg: 'var(--color-error-text)', shallowBg: 'var(--color-error-bg)', icon: 'clear' },
+  6: { text: _l('流程中止'), bg: 'var(--color-warning-text)', shallowBg: 'var(--color-warning-bg)' },
 };
 
 const getYear = () => {

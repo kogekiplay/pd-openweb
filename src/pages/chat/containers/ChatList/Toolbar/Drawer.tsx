@@ -1,17 +1,18 @@
-import { cloneElement, Fragment, useCallback, useEffect, useState } from 'react';
+import { cloneElement, Fragment, lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import { Drawer } from 'antd';
 import _ from 'lodash';
 import styled from 'styled-components';
 import DragMask from 'worksheet/common/DragMask';
-import Favorite from 'src/pages/chat/containers/FavoriteDrawer';
-import Mingo from 'src/pages/chat/containers/MingoDrawer';
-import SessionList from 'src/pages/chat/containers/SessionListDrawer';
 import * as actions from 'src/pages/chat/redux/actions';
 import type { ChatToolbarConfig } from 'src/pages/chat/redux/types';
 import type { RootState } from 'src/redux/types';
 import type { ReactElement } from 'react';
+
+const Favorite = lazy(() => import('src/pages/chat/containers/FavoriteDrawer'));
+const Mingo = lazy(() => import('src/pages/chat/containers/MingoDrawer'));
+const SessionList = lazy(() => import('src/pages/chat/containers/SessionListDrawer'));
 
 const FixingWrap = styled.div`
   border-left: 2px solid var(--color-border-secondary);
@@ -76,6 +77,7 @@ export type NativeSetItemWithNumberValue = typeof localStorage.setItem & {
 const ToolbarDrawer = (props: ToolbarDrawerProps) => {
   const { type, fixing, visible, width, onClose } = props;
   const [dragMaskVisible, setDragMaskVisible] = useState(false);
+  const [hasOpened, setHasOpened] = useState(visible);
   const bodyWidth = getBodyWidth();
   const maxDrawerWidth = MAX_DRAWER_WIDTH_BY_TYPE[type] || DEFAULT_MAX_DRAWER_WIDTH;
   // 注：min/maxDrawerWidht 是 dragLeft（左侧留白）的边界，与抽屉宽度反向——
@@ -105,6 +107,7 @@ const ToolbarDrawer = (props: ToolbarDrawerProps) => {
 
   useEffect(() => {
     if (visible) {
+      setHasOpened(true);
       handleResize();
     }
   }, [visible, handleResize]);
@@ -146,7 +149,7 @@ const ToolbarDrawer = (props: ToolbarDrawerProps) => {
         visible && (
           <FixingWrap style={{ width: drawerWidht }}>
             {renderDrag()}
-            {props.children}
+            <Suspense fallback={null}>{props.children}</Suspense>
           </FixingWrap>
         )
       ) : (
@@ -176,9 +179,9 @@ const ToolbarDrawer = (props: ToolbarDrawerProps) => {
           }}
         >
           {renderDrag()}
-          {cloneElement(props.children, {
-            drawerVisible: visible,
-          })}
+          <Suspense fallback={null}>
+            {(visible || hasOpened) && cloneElement(props.children, { drawerVisible: visible })}
+          </Suspense>
         </Drawer>
       )}
     </Fragment>

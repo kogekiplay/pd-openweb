@@ -163,10 +163,10 @@
     .allRead {
       color: var(--color-text-secondary);
       padding: 3px 15px 3px 9px;
-      border-radius: 25px;
+      border-radius: var(--radius-pill);
       &:hover {
         color: var(--color-primary-text);
-        background-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
+        background-color: var(--color-primary-transparent);
       }
     }
     .passApprove,
@@ -226,7 +226,7 @@
     .icon-close {
       color: var(--color-primary);
       &:hover {
-        color: color-mix(in srgb, var(--color-primary-focus) 70%, transparent);
+        color: var(--color-primary-text);
       }
     }
     &.active {

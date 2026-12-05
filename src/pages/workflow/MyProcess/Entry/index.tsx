@@ -7,34 +7,32 @@ import instance from 'src/pages/workflow/api/instanceVersion';
 import store from 'src/redux/configureStore';
 import './index.less';
 
-let request: ApiResult | null = null;
+async function fetchTodoCount(params: ApiArgs) {
+  let list: number[];
+  try {
+    const result: unknown = await instance.getTodoCount(params);
+    list = Array.isArray(result) ? result : [];
+  } catch (error) {
+    console.error('Failed to fetch workflow todo counts', error);
+    list = [];
+  }
 
-export const getTodoCount = (params = {}) => {
-  return new Promise(resolve => {
-    if (request) {
-      request.abort();
-    }
+  const [mySponsor = 0, , , waitingWrite = 0, waitingApproval = 0, waitingExamine = 0] = list;
+  const waitingDispose = waitingWrite + waitingApproval;
+  const myProcessCount = waitingDispose + waitingExamine;
+  return { mySponsor, waitingWrite, waitingApproval, waitingExamine, waitingDispose, myProcessCount };
+}
 
-    request = instance.getTodoCount(params);
-    request.then(list => {
-      const mySponsor = list[0]; // 我的发起
-      const waitingWrite = list[3]; // 待填写
-      const waitingApproval = list[4]; // 待审批
-      const waitingExamine = list[5]; // 待查看
+const pendingTodoCounts = new Map<string, ReturnType<typeof fetchTodoCount>>();
 
-      const waitingDispose = waitingWrite + waitingApproval; // 待处理
-      const myProcessCount = waitingDispose + waitingExamine; // 我的流程总数
+export const getTodoCount = (params: ApiArgs = {}) => {
+  const key = JSON.stringify(params);
+  const pending = pendingTodoCounts.get(key);
+  if (pending) return pending;
 
-      resolve({
-        mySponsor,
-        waitingWrite,
-        waitingApproval,
-        waitingExamine,
-        waitingDispose,
-        myProcessCount,
-      });
-    });
-  });
+  const request = fetchTodoCount(params).finally(() => pendingTodoCounts.delete(key));
+  pendingTodoCounts.set(key, request);
+  return request;
 };
 
 export default class Entry extends Component<any, any> {

@@ -1,4 +1,5 @@
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
+const test: typeof import('node:test').test = Reflect.get(globalThis, 'test') ?? require('node:test').test;
 const {
   transformFileSync,
 }: import('../../scripts/spec-harness.ts').SpecHarness = require('../../scripts/spec-harness.ts');
@@ -131,4 +132,11 @@ for (const control of [english, simplified, traditional]) {
   }
 }
 
-console.log('formatNumberToWords spec: English and Chinese amount formatting passed');
+test('the en-US-only entry preserves English currency formatting across unit boundaries', () => {
+  const { ToWords: RootToWords } = require('to-words');
+  const legacy = new RootToWords({ localeCode: 'en-US', converterOptions: { currency: true } });
+  for (const value of [0.01, 0.995, 99.999, 1_000.01, 1_000_000.05, -12_345.675]) {
+    const rounded = Number(toFixed(value, 2));
+    assert.equal(formatNumberToWords(english, { value }), `SAY ${legacy.convert(rounded).toLocaleUpperCase()}`);
+  }
+});

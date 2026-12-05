@@ -128,12 +128,67 @@ html[data-pd-desktop='1'] {
         border-radius: var(--pd-radius-sm, var(--radius-sm));
         transition: background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
       }
+
+      .appItemWrapper:focus-within .markStarIcon,
+      .chartItem:focus-within .dragWrap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .appItemWrapper .markStarIcon:focus-visible,
+      .chartItem .dragWrap:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
     }
   }
 
   .containerImage[style*='url('] .dashboardWrapper {
     background-color: transparent !important;
     background-image: none;
+  }
+}
+
+/* 微透皮肤下 Bento 卡片使用高不透明 --pd-frost-surface + 内高光（严禁对卡片挂载 backdrop-filter） */
+html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
+  .dashboardWrapper .dashboardContent {
+    .sortItem,
+    .bulletinBoard,
+    .appCollectCard,
+    .recentCard,
+    .rowCollectCard,
+    .chartCollectCard,
+    > .flexRow > .flex,
+    > .flex {
+      background: var(--pd-frost-surface) !important;
+      border-color: var(--pd-frost-border);
+      box-shadow:
+        var(--pd-inset-highlight),
+        var(--pd-shadow-card) !important;
+    }
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  html[data-pd-desktop='1'] {
+    .dashboardWrapper .dashboardContent {
+      .appItemWrapper .markStarIcon,
+      .chartItem .dragWrap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.72;
+      }
+
+      .chartItem .dragWrap {
+        width: 28px;
+        height: 28px;
+        top: 14px;
+        left: 4px;
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+      }
+    }
   }
 }
 

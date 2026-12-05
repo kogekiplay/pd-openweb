@@ -1,4 +1,5 @@
-import { Component, Fragment } from 'react';
+import { Component, Fragment, lazy, Suspense, useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Route, Routes } from 'react-router';
 import { Popover } from 'antd';
 import _ from 'lodash';
@@ -8,9 +9,8 @@ import privateGuide from 'src/api/privateGuide';
 import preall from 'src/common/preall';
 import { syncThemeFromLocation } from 'src/common/theme';
 import ChatList from 'src/pages/chat/containers/ChatList';
-import ChatPanel from 'src/pages/chat/containers/ChatPanel';
 import { ROUTE_CONFIG_PORTAL } from 'src/pages/Portal/config';
-import PortalPageHeaderRoute from 'src/pages/Portal/PageHeader';
+import type { RootState } from 'src/redux/types';
 import { getAppFeaturesVisible } from 'src/utils/common';
 import socketInit from '../socket';
 import { ROUTE_CONFIG, withoutChatUrl } from './config';
@@ -21,6 +21,25 @@ import NotFoundRedirect from './NotFoundRedirect';
 import PageHeaderRoute from './PageHeader';
 import withRouter from './withRouter';
 import './index.less';
+
+const ChatPanel = lazy(() => import('src/pages/chat/containers/ChatPanel'));
+const PortalPageHeaderRoute = lazy(() => import('src/pages/Portal/PageHeader'));
+
+function ChatPanelSlot() {
+  const hasSessions = useSelector(({ chat }: RootState) =>
+    Boolean(chat.currentSession.value || chat.currentSessionList.length || chat.currentInboxList.length),
+  );
+  const [hasOpened, setHasOpened] = useState(hasSessions);
+  useEffect(() => {
+    if (hasSessions) setHasOpened(true);
+  }, [hasSessions]);
+
+  return hasSessions || hasOpened ? (
+    <Suspense fallback={null}>
+      <ChatPanel />
+    </Suspense>
+  ) : null;
+}
 
 class App extends Component<any, any> {
   constructor(props) {
@@ -133,7 +152,9 @@ class App extends Component<any, any> {
       return (
         <div id="wrapper" className="flexColumn">
           <div className="flexColumn flex" id="containerWrapper">
-            <PortalPageHeaderRoute />
+            <Suspense fallback={null}>
+              <PortalPageHeaderRoute />
+            </Suspense>
             <section id="container">
               <Routes>{this.genRouteComponent(ROUTE_CONFIG_PORTAL)}</Routes>
             </section>
@@ -154,7 +175,7 @@ class App extends Component<any, any> {
             </Routes>
           </section>
         </div>
-        <section id="chatPanel">{rp && <ChatPanel />}</section>
+        <section id="chatPanel">{rp && <ChatPanelSlot />}</section>
 
         {this.checkUpgrade()}
 

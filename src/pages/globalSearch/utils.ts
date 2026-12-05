@@ -1,5 +1,42 @@
 import _ from 'lodash';
 
+export interface GlobalSearchUrlParams {
+  searchKey?: string | null | undefined;
+  searchType?: string | null | undefined;
+  appId?: string | null | undefined;
+}
+
+export const buildGlobalSearchUrl = ({ searchKey, searchType, appId }: GlobalSearchUrlParams = {}): string => {
+  const query: string[] = [`search_key=${encodeURIComponent(searchKey ?? '')}`];
+
+  if (searchType) {
+    query.push(`search_type=${encodeURIComponent(searchType)}`);
+  }
+
+  if (appId) {
+    query.push(`appId=${encodeURIComponent(appId)}`);
+  }
+
+  return `/search?${query.join('&')}`;
+};
+
+export class RequestSequenceGuard {
+  private seq = 0;
+
+  next(): number {
+    this.seq += 1;
+    return this.seq;
+  }
+
+  isLatest(token: number): boolean {
+    return token === this.seq;
+  }
+
+  invalidate(): void {
+    this.seq += 1;
+  }
+}
+
 export const getAppResultCodeText = (code, name: string) => {
   if (code === 2) {
     return _l('数据正在初始化，请耐心等待');

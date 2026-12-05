@@ -7,7 +7,7 @@ import store from 'src/redux/configureStore';
 import { getClassNameByExt, pathCompletion } from 'src/utils/common';
 import RegExpValidator from 'src/utils/expression';
 import { GLOBAL_SEARCH_LIST_SETTING } from '../enum';
-import { getImgUrl } from '../utils';
+import { buildGlobalSearchUrl, getImgUrl } from '../utils';
 import TextHeightLine from './TextHeightLine';
 
 const Box = styled.div`
@@ -93,6 +93,7 @@ export default function List(props) {
     className = '',
     start = false,
     onStartBetween = null,
+    disableLegacyKeyNav = false,
   } = props;
 
   const settingInfo = GLOBAL_SEARCH_LIST_SETTING[dataKey];
@@ -105,9 +106,10 @@ export default function List(props) {
   let count = 0;
 
   useEffect(() => {
+    if (disableLegacyKeyNav) return undefined;
     document.addEventListener('keydown', switchHandle);
     return () => document.removeEventListener('keydown', switchHandle);
-  }, []);
+  }, [disableLegacyKeyNav]);
 
   useEffect(() => {
     setList(data[settingInfo.prefix + 'List']);
@@ -209,7 +211,8 @@ export default function List(props) {
 
             return (
               <li
-                className={cx('listItem valignWrapper', { highlight: start && current === index })}
+                className={cx('listItem valignWrapper', { highlight: !disableLegacyKeyNav && start && current === index })}
+                data-palette-result-item="true"
                 key={`globalSearchAllList-${item[settingInfo.listKey]}`}
                 onClick={() => skipHandle(item)}
               >
@@ -266,10 +269,13 @@ export default function List(props) {
           })}
       </ul>
       {viewAll && data.count > 5 && (
-        <div className={cx('pLeft20 showMore', { highlight: start && current === -2 })}>
+        <div
+          className={cx('pLeft20 showMore', { highlight: !disableLegacyKeyNav && start && current === -2 })}
+          data-palette-result-item="true"
+        >
           <Icon icon="more_horiz" className="textTertiary Font18" />
           <a
-            href={pathCompletion(`/search?search_key=${searchKeyword}&search_type=${settingInfo.key}`)}
+            href={pathCompletion(buildGlobalSearchUrl({ searchKey: searchKeyword, searchType: settingInfo.key }))}
             className="text mLeft24 textTertiary"
             onClick={clickShowHandle}
           >

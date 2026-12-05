@@ -7,7 +7,7 @@ import * as actions from 'src/pages/chat/redux/actions';
 import store from 'src/redux/configureStore';
 import { pathCompletion } from 'src/utils/common';
 import { USER_LIST_NAME } from '../enum';
-import { getImgUrl } from '../utils';
+import { buildGlobalSearchUrl, getImgUrl } from '../utils';
 import TextHeightLine from './TextHeightLine';
 
 const Box = styled.div`
@@ -114,6 +114,7 @@ export default function UserList(props) {
             return (
               <li
                 className="userListItem valignWrapper"
+                data-palette-result-item="true"
                 key={`userListItem-${type}-${item[USER_LIST_NAME[type].idKey] || item.groupID}`}
                 onClick={() => openChat(item)}
               >
@@ -141,13 +142,15 @@ export default function UserList(props) {
           })}
       </ul>
       {count > 20 && (needShowMore || needShowAll) && (showMore || showAll) && (
-        <div className={cx('userListShowMore valignWrapper', { userListHr: showHr })}>
+        <div className={cx('userListShowMore valignWrapper', { userListHr: showHr })} data-palette-result-item="true">
           <Icon icon="more_horiz" className="textTertiary Font18" />
           <a
             href={
               showMore
                 ? ''
-                : pathCompletion(`/search?search_key=${searchKeyword}&search_type=${USER_LIST_NAME[type].searchType}`)
+                : pathCompletion(
+                    buildGlobalSearchUrl({ searchKey: searchKeyword, searchType: USER_LIST_NAME[type].searchType }),
+                  )
             }
             className="text mLeft18 textTertiary"
             onClick={clickShowHandle}

@@ -17,28 +17,34 @@ import GlobalSearchEmpty from '../components/GlobalSearchEmpty';
 import List from '../components/List';
 import OrgSelect from '../components/OrgSelect';
 import UserList from '../components/UserList';
-import { getCurrentProjectId } from '../utils';
+import { getCurrentProjectId, RequestSequenceGuard } from '../utils';
 import './GlobalSearchAllContent.less';
 
 const ClickAwayable = ClickAway;
 export default class GlobalSearchAllContent extends Component<any, any> {
-  private rightRequestVersion = 0;
+  private leftSeq = new RequestSequenceGuard();
+  private appSeq = new RequestSequenceGuard();
+  private recordSeq = new RequestSequenceGuard();
+  private rightSeq = new RequestSequenceGuard();
+  private filterCountSeq = new RequestSequenceGuard();
+  private unmounted = false;
   declare leftAjax: ApiResult | null | undefined;
   declare rightAjax: AddressBookRequest<AddressBookSearchResult> | undefined;
 
   constructor(props) {
     super(props);
+    const appId = _.get(this.props, 'match.params.appId');
     this.state = {
       leftLoading: true,
       rightLoading: true,
       searchKeyword: '',
       result: false,
       rightResult: false,
-      searchScope: this.props.match.params.appId ? localStorage.getItem('GLOBAL_SEARCH_SCOPE_MING') || 'record' : 'all',
+      searchScope: appId ? localStorage.getItem('GLOBAL_SEARCH_SCOPE_MING') || 'record' : 'all',
       loadAppData: false,
       appData: undefined,
       recordData: undefined,
-      isApp: this.props.match.params.appId ? true : false,
+      isApp: Boolean(appId),
       appProjectId: getCurrentProjectId(),
       recordProjectId: getCurrentProjectId(),
       highlightType: '',
@@ -52,7 +58,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
     this.requestDebounce(this.props.searchKeyword);
     this.getFilterCount();
 
-    if (this.props.match.params.appId) {
+    if (_.get(this.props, 'match.params.appId')) {
       this.getAppDetail();
     }
   }
@@ -61,6 +67,26 @@ export default class GlobalSearchAllContent extends Component<any, any> {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.searchKeyword !== prevProps.searchKeyword) {
         const { searchKeyword } = this.props;
+        if (!searchKeyword) {
+          this.requestDebounce.cancel();
+          this.leftSeq.invalidate();
+          this.appSeq.invalidate();
+          this.recordSeq.invalidate();
+          this.rightSeq.invalidate();
+          this.leftAjax && this.leftAjax.abort();
+          this.rightAjax && this.rightAjax.abort();
+          this.setState({
+            searchKeyword: '',
+            leftLoading: false,
+            rightLoading: false,
+            loadAppData: false,
+            result: false,
+            rightResult: false,
+            appData: undefined,
+            recordData: undefined,
+          });
+          return;
+        }
         this.requestDebounce(searchKeyword);
       }
     }
@@ -70,16 +96,18 @@ export default class GlobalSearchAllContent extends Component<any, any> {
     const { recordProjectId } = this.state;
     const proObj = getCurrentProject(recordProjectId, true);
 
-    if (getFeatureStatus(recordProjectId, VersionProductType.globalSearch) !== '1' || proObj.licenseType === 2) {
+    if (!recordProjectId || getFeatureStatus(recordProjectId, VersionProductType.globalSearch) !== '1' || proObj.licenseType === 2) {
       this.setState({ filterCount: 0 });
       return;
     }
 
+    const seq = this.filterCountSeq.next();
     smartSearchCtrl
       .getFilterCount({
         projectId: recordProjectId,
       })
       .then(res => {
+        if (this.unmounted || !this.filterCountSeq.isLatest(seq)) return;
         this.setState({
           filterCount: res,
         });
@@ -87,7 +115,10 @@ export default class GlobalSearchAllContent extends Component<any, any> {
   };
 
   getAppDetail = () => {
-    homeAppAjax.getApp({ appId: this.props.match.params.appId }).then(res => {
+    const appId = _.get(this.props, 'match.params.appId');
+    if (!appId) return;
+    homeAppAjax.getApp({ appId }).then(res => {
+      if (this.unmounted) return;
       this.setState({ appInfo: res });
     });
   };
@@ -113,7 +144,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
   };
 
   requestDebounce = _.debounce(searchKeyword => {
-    if (!searchKeyword) return;
+    if (!searchKeyword || this.unmounted) return;
 
     this.setState(
       {
@@ -128,12 +159,13 @@ export default class GlobalSearchAllContent extends Component<any, any> {
         this.getAppData();
       },
     );
-  }, 500);
+  }, 200);
 
   request() {
     const { searchKeyword, searchScope } = this.state;
 
     if (searchScope === 'record') {
+      this.leftSeq.invalidate();
       this.setState({ leftLoading: false });
       return;
     }
@@ -142,27 +174,30 @@ export default class GlobalSearchAllContent extends Component<any, any> {
       this.leftAjax.abort();
     }
 
+    const seq = this.leftSeq.next();
     this.leftAjax = smartSearchCtrl.searchByTypes({
       keywords: searchKeyword,
       searchTypes: ['post', 'task', 'kcnode'],
     });
 
-    this.leftAjax.then(data => {
-      this.setState({
-        leftLoading: false,
-      });
-      if (data && data.length > 0) {
+    this.leftAjax.then(
+      data => {
+        if (this.unmounted || !this.leftSeq.isLatest(seq)) return;
+        this.leftAjax = null;
         this.setState({
-          result: data,
+          leftLoading: false,
+          result: data && data.length > 0 ? data : [],
         });
-      } else {
+      },
+      () => {
+        if (this.unmounted || !this.leftSeq.isLatest(seq)) return;
+        this.leftAjax = null;
         this.setState({
+          leftLoading: false,
           result: [],
         });
-      }
-
-      this.leftAjax = null;
-    });
+      },
+    );
   }
 
   async getAppData(options = {}) {
@@ -170,11 +205,13 @@ export default class GlobalSearchAllContent extends Component<any, any> {
     const { type = undefined } = options;
 
     if (md.global.Account.projects.length === 0) {
+      this.appSeq.invalidate();
+      this.recordSeq.invalidate();
       this.setState({ loadAppData: false });
       return;
     }
 
-    const param = {
+    const param: Record<string, any> = {
       keywords: searchKeyword,
       searchType: type || 0,
       searchRange: searchScope === 'all' ? 2 : 1,
@@ -187,42 +224,74 @@ export default class GlobalSearchAllContent extends Component<any, any> {
     };
 
     if (type === 7) {
-      param.projectId = appProjectId;
+      param['projectId'] = appProjectId;
     } else if (type === 8) {
-      param.projectId = recordProjectId;
+      param['projectId'] = recordProjectId;
     }
 
     if (searchScope === 'record') {
-      param.appId = this.props.match.params.appId || '';
+      param['appId'] = _.get(this.props, 'match.params.appId') || '';
 
       if (appInfo && appInfo.projectId) {
-        param.projectId = appInfo.projectId;
+        param['projectId'] = appInfo.projectId;
       }
     }
 
-    const proObj = getCurrentProject(param.projectId, true);
+    const proObj = getCurrentProject(param['projectId'], true);
 
     if (
       type === 8 &&
       (getFeatureStatus(recordProjectId, VersionProductType.globalSearch) === '2' || proObj.licenseType === 2)
     ) {
+      this.recordSeq.invalidate();
       this.setState({ loadAppData: false, recordData: { list: [], resultCode: 3 } });
       return;
     }
 
-    smartSearchCtrl.searchApp(param).then(res => {
-      if (!type) {
-        this.setState({
-          appData: res.apps || {},
-          recordData: { ...res.rows, resultCode: proObj.licenseType === 2 ? 3 : res.resultCode },
-          loadAppData: false,
-        });
-      } else if (type === 7) {
-        this.setState({ appData: res.apps, loadAppData: false });
-      } else {
-        this.setState({ recordData: { ...res.rows, resultCode: res.resultCode }, loadAppData: false });
-      }
-    });
+    const appSeq = !type || type === 7 ? this.appSeq.next() : null;
+    const recordSeq = !type || type === 8 ? this.recordSeq.next() : null;
+
+    smartSearchCtrl.searchApp(param).then(
+      res => {
+        if (this.unmounted) return;
+        if (!type) {
+          const appFresh = appSeq !== null && this.appSeq.isLatest(appSeq);
+          const recordFresh = recordSeq !== null && this.recordSeq.isLatest(recordSeq);
+          if (!appFresh && !recordFresh) return;
+
+          const nextState: Record<string, any> = {};
+          if (appFresh) {
+            nextState['appData'] = res.apps || {};
+          }
+          if (recordFresh) {
+            nextState['recordData'] = { ...res.rows, resultCode: proObj.licenseType === 2 ? 3 : res.resultCode };
+          }
+          if (appFresh && recordFresh) {
+            nextState['loadAppData'] = false;
+          }
+          this.setState(nextState);
+        } else if (type === 7) {
+          if (appSeq === null || !this.appSeq.isLatest(appSeq)) return;
+          this.setState({ appData: res.apps, loadAppData: false });
+        } else {
+          if (recordSeq === null || !this.recordSeq.isLatest(recordSeq)) return;
+          this.setState({ recordData: { ...res.rows, resultCode: res.resultCode }, loadAppData: false });
+        }
+      },
+      () => {
+        if (this.unmounted) return;
+        const stillLatest =
+          (!type &&
+            appSeq !== null &&
+            recordSeq !== null &&
+            this.appSeq.isLatest(appSeq) &&
+            this.recordSeq.isLatest(recordSeq)) ||
+          (type === 7 && appSeq !== null && this.appSeq.isLatest(appSeq)) ||
+          (type === 8 && recordSeq !== null && this.recordSeq.isLatest(recordSeq));
+        if (!stillLatest) return;
+        this.setState({ loadAppData: false });
+      },
+    );
   }
 
   getStart = (type = '') => {
@@ -268,24 +337,41 @@ export default class GlobalSearchAllContent extends Component<any, any> {
     const { searchKeyword } = this.state;
 
     this.rightAjax && this.rightAjax.abort();
-    const requestVersion = ++this.rightRequestVersion;
+    const requestSeq = this.rightSeq.next();
     this.rightAjax = CommonAjax.getAllChatAddressbookByKeywords({
       keywords: searchKeyword,
     });
-    this.rightAjax.then(result => {
-      if (requestVersion !== this.rightRequestVersion || searchKeyword !== this.state['searchKeyword']) return;
-      this.setState({
-        rightLoading: false,
-        rightResult: result,
-      });
-    });
+    this.rightAjax.then(
+      result => {
+        if (this.unmounted || !this.rightSeq.isLatest(requestSeq) || searchKeyword !== this.state['searchKeyword']) {
+          return;
+        }
+        this.setState({
+          rightLoading: false,
+          rightResult: result,
+        });
+      },
+      () => {
+        if (this.unmounted || !this.rightSeq.isLatest(requestSeq)) return;
+        this.setState({
+          rightLoading: false,
+          rightResult: {},
+        });
+      },
+    );
   }
 
   override componentWillUnmount() {
+    this.unmounted = true;
     try {
+      this.leftAjax && this.leftAjax.abort();
       this.rightAjax && this.rightAjax.abort();
     } finally {
-      this.rightRequestVersion += 1;
+      this.leftSeq.invalidate();
+      this.appSeq.invalidate();
+      this.recordSeq.invalidate();
+      this.rightSeq.invalidate();
+      this.filterCountSeq.invalidate();
       this.requestDebounce.cancel();
     }
   }
@@ -419,6 +505,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
             currentProjectName={_.get(_.find(md.global.Account.projects, { projectId: appProjectId }), 'companyName')}
             needTitle={true}
             needShowMore={true}
+            disableLegacyKeyNav={this.props['disableLegacyKeyNav']}
             start={highlightType ? highlightType === 'app' : this.getStart('app')}
             onStartBetween={() => this.onStartBetween('app')}
             extendButtons={
@@ -447,14 +534,15 @@ export default class GlobalSearchAllContent extends Component<any, any> {
             dataKey={'record'}
             currentProjectId={recordProjectId}
             searchKeyword={searchKeyword}
-            currentProjectName={_.find(md.global.Account.projects, { projectId: recordProjectId }).companyName}
+            currentProjectName={_.get(_.find(md.global.Account.projects, { projectId: recordProjectId }), 'companyName')}
             needTitle={true}
             viewAll={true}
             explore={recordData && recordData.resultCode === 4}
             resultCode={recordData && recordData.resultCode}
+            disableLegacyKeyNav={this.props['disableLegacyKeyNav']}
             start={highlightType ? highlightType === 'record' : this.getStart('record')}
             onStartBetween={() => this.onStartBetween('record')}
-            appId={searchScope === 'record' ? this.props.match.params.appId : ''}
+            appId={searchScope === 'record' ? _.get(this.props, 'match.params.appId') : ''}
             viewName={searchScope !== 'record'}
             closeDialog={this.props.onClose}
             extendButtons={
@@ -554,6 +642,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
           needTitle={true}
           viewAll={true}
           closeDialog={this.props.onClose}
+          disableLegacyKeyNav={this.props['disableLegacyKeyNav']}
           start={highlightType ? highlightType === item.type : this.getStart(item.type)}
           onStartBetween={() => this.onStartBetween(item.type)}
         />

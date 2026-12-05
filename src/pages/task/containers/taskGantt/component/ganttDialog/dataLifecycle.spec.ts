@@ -155,7 +155,10 @@ interface DialogFixture extends FixtureComponent {
   render(): unknown;
 }
 const target = { exports: {} as Record<string, unknown> };
-new Function('module', 'exports', 'require', '$', 'console', transformFileSync(path.join(__dirname, 'index.tsx')).code)(
+const compiled = transformFileSync(path.join(__dirname, 'index.tsx'), {
+  plugins: ['@babel/plugin-transform-dynamic-import', '@babel/plugin-transform-modules-commonjs'],
+});
+new Function('module', 'exports', 'require', '$', 'console', compiled.code)(
   target,
   target.exports,
   (name: string) => {

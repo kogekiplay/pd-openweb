@@ -139,6 +139,186 @@ html[data-pd-desktop='1'] {
       font-variant-numeric: tabular-nums lining-nums;
     }
   }
+
+  /* 层级视图（HierarchyView）：收敛粗滚动条与 3px 硬描边 */
+  .structureViewWrap {
+    background-color: var(--pd-shell-bg);
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .hierarchyViewLeftBoundary.isOver {
+      border-right: 2px solid var(--pd-accent);
+    }
+  }
+
+  .recordItemWrap {
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-card);
+
+    &.normalOver {
+      box-shadow: 0 0 0 2px var(--pd-accent);
+    }
+
+    &.directParentOver {
+      box-shadow: 0 0 0 2px var(--pd-border-strong);
+    }
+
+    .dragDropRecordWrap {
+      background-color: var(--pd-surface-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+
+      &.highLight {
+        border: 2px solid var(--color-warning);
+      }
+    }
+  }
+
+  /* 甘特视图（GunterView）：统一外框表头底色与目录细分割线（不触碰甘特条几何坐标） */
+  .gunterView {
+    .gunterDirectory {
+      background-color: var(--pd-surface-bg);
+      border-right: 1px solid var(--pd-border-hairline);
+
+      .gunterDirectoryHeader {
+        background-color: var(--pd-subtle-bg);
+        border-bottom: 1px solid var(--pd-border-hairline);
+      }
+
+      .groupingControlHeader {
+        color: var(--pd-text-secondary);
+        font-weight: 500;
+      }
+    }
+
+    .gunterChart {
+      background-color: var(--pd-surface-bg);
+
+      .gunterChartHeader {
+        background-color: var(--pd-subtle-bg);
+
+        .headerScroll {
+          border-bottom: 1px solid var(--pd-border-hairline);
+        }
+
+        .majorTimeAxis,
+        .minorTimeAxis {
+          font-variant-numeric: tabular-nums lining-nums;
+        }
+      }
+
+      .gunterChartScroller .item {
+        border-right-color: var(--pd-border-hairline);
+      }
+    }
+
+    .gunterDivider {
+      border-color: var(--pd-border-subtle);
+      background-color: var(--pd-elevated-bg);
+      border-radius: 0 var(--pd-radius-sm, var(--radius-sm)) var(--pd-radius-sm, var(--radius-sm)) 0;
+    }
+
+    .os-theme-gunter-scrollbar {
+      --os-size: 6px;
+      --os-handle-bg: var(--pd-scrollbar-thumb);
+      --os-handle-bg-hover: var(--pd-scrollbar-thumb-hover);
+      --os-handle-bg-active: var(--pd-scrollbar-thumb-hover);
+    }
+  }
+
+  /* 日历视图（CalendarView）：美化顶部切换器与外框（严禁修改 .fc-event 几何尺寸与坐标） */
+  .boxCalendar {
+    background: var(--pd-surface-bg);
+    color: var(--pd-text-primary);
+
+    .fc-toolbar.fc-header-toolbar {
+      background: var(--pd-surface-bg);
+      border-bottom: 1px solid var(--pd-border-hairline);
+    }
+
+    .fc-toolbar-title {
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--pd-text-primary);
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .fc-button-group {
+      background: var(--pd-subtle-bg);
+      padding: 2px;
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      border: 1px solid var(--pd-border-hairline);
+    }
+
+    .fc-button {
+      font-weight: 500 !important;
+      color: var(--pd-text-secondary) !important;
+      border-radius: var(--pd-radius-xs, var(--radius-xs)) !important;
+
+      &:not(:disabled).fc-button-active {
+        background-color: var(--pd-surface-bg) !important;
+        color: var(--pd-accent-text) !important;
+        box-shadow: var(--pd-shadow-card) !important;
+
+        &::after {
+          border-color: var(--pd-accent) !important;
+        }
+      }
+    }
+
+    .fc-scrollgrid {
+      border-color: var(--pd-border-hairline);
+    }
+
+    .fc-day-other {
+      background: var(--pd-subtle-bg);
+    }
+
+    .calendarCon .scheduleBtn {
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      color: var(--pd-text-secondary);
+
+      &.show {
+        background: var(--pd-accent-soft) !important;
+        color: var(--pd-accent-text);
+
+        .num,
+        .ming {
+          color: var(--pd-accent-text);
+        }
+      }
+    }
+  }
+
+  .externalEvents {
+    background: var(--pd-shell-bg);
+    border-right: 1px solid var(--pd-border-hairline);
+
+    .fcEventCon {
+      background: var(--pd-surface-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+      box-shadow: var(--pd-shadow-card);
+    }
+  }
+
+  /* 日历「+N 更多」弹层 portal 到 body，须写在 .boxCalendar 外 */
+  .fc-more-popover {
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-float);
+
+    > .fc-col-header-cell {
+      background: var(--pd-elevated-bg);
+      border-bottom: 1px solid var(--pd-border-hairline);
+      color: var(--pd-text-primary);
+      font-weight: 600;
+    }
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

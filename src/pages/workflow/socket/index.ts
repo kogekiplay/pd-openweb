@@ -3,24 +3,19 @@ import _ from 'lodash';
 import { mdNotification } from 'ming-ui/functions';
 import homeAppAjax from 'src/api/homeApp';
 import sheetAjax from 'src/api/worksheet';
-import addRecord from 'worksheet/common/newRecord/addRecord';
-import { openRecordInfo } from 'worksheet/common/recordInfo';
 import { emitter } from 'src/utils/common';
 import { equalToLocalPushUniqueId, pathCompletion } from 'src/utils/common';
 import { PUSH_TYPE } from '../WorkflowSettings/enum';
 import { playPromptSound } from './promptSound';
 
-const getWorksheetInfo = (worksheetId: string) => {
-  // 失败时 resolve 的是空串 —— 调用方照样解构 { appId }，从 '' 上取到 undefined，不会抛
-  return new Promise<ApiPayload | ''>(resolve => {
-    sheetAjax.getWorksheetInfo({ worksheetId }).then(result => {
-      if (result.resultCode === 1) {
-        resolve(result);
-      } else {
-        resolve('');
-      }
-    });
-  });
+const getWorksheetInfo = async (worksheetId: string): Promise<ApiPayload | ''> => {
+  const result = await sheetAjax.getWorksheetInfo({ worksheetId });
+  return result.resultCode === 1 ? result : '';
+};
+
+const handleRecordOpenError = (error: unknown) => {
+  console.error('Failed to open record from workflow notification', error);
+  alert(_l('打开记录失败，请重试'), 2);
 };
 
 const getAppSimpleInfo = workSheetId => {
@@ -99,35 +94,43 @@ export default () => {
         }
 
         if (rowId) {
-          getWorksheetInfo(worksheetId).then(data => {
-            openRecordInfo({
-              worksheetId: worksheetId,
-              recordId: rowId,
-              from: 21,
-              worksheetInfo: data,
-              allowAdd: data.allowAdd,
-              // 草稿点击“提交”转为正式记录后，将记录加为当前表的最新记录
-              addNewRecord: record => {
-                emitter.emit('ADD_RECORD_TO_SHEETVIEW', { worksheetId, record });
-              },
-            });
-          });
+          getWorksheetInfo(worksheetId)
+            .then(async data => {
+              const { openRecordInfo } = await import('worksheet/common/recordInfo');
+              openRecordInfo({
+                worksheetId,
+                recordId: rowId,
+                from: 21,
+                worksheetInfo: data,
+                allowAdd: data.allowAdd,
+                // 草稿点击“提交”转为正式记录后，将记录加为当前表的最新记录
+                addNewRecord: record => {
+                  emitter.emit('ADD_RECORD_TO_SHEETVIEW', { worksheetId, record });
+                },
+              });
+            })
+            .catch(handleRecordOpenError);
         } else {
-          addRecord({
-            worksheetId: worksheetId,
-            onAdd: data => {
-              alert(data ? _l('添加成功') : _l('添加失败'));
-              if (data) {
-                emitter.emit('ADD_RECORD_TO_SHEETVIEW', { worksheetId, record: data });
-              }
-            },
-          });
+          import('worksheet/common/newRecord/addRecord')
+            .then(({ default: addRecord }) =>
+              addRecord({
+                worksheetId,
+                onAdd: data => {
+                  alert(data ? _l('添加成功') : _l('添加失败'));
+                  if (data) {
+                    emitter.emit('ADD_RECORD_TO_SHEETVIEW', { worksheetId, record: data });
+                  }
+                },
+              }),
+            )
+            .catch(handleRecordOpenError);
         }
       }
 
       if (pushType === PUSH_TYPE.DETAIL) {
-        getWorksheetInfo(worksheetId).then(({ appId }) => {
-          if (appId) {
+        getWorksheetInfo(worksheetId)
+          .then(async ({ appId }) => {
+            if (!appId) return;
             if (openMode === 2) {
               window.open(pathCompletion(`/app/${appId}/${worksheetId}/${viewId || 'undefined'}/row/${rowId}`));
             } else {
@@ -139,16 +142,17 @@ export default () => {
                   closeWhenNotViewData: true,
                 });
               } else {
+                const { openRecordInfo } = await import('worksheet/common/recordInfo');
                 openRecordInfo({
-                  appId: appId,
-                  worksheetId: worksheetId,
+                  appId,
+                  worksheetId,
                   recordId: rowId,
                   viewId,
                 });
               }
             }
-          }
-        });
+          })
+          .catch(handleRecordOpenError);
       }
 
       if (_.includes([PUSH_TYPE.VIEW, PUSH_TYPE.PAGE], pushType)) {

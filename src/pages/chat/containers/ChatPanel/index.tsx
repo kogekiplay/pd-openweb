@@ -96,6 +96,18 @@ class ChatPanel extends Component<ChatPanelProps, ChatPanelState> {
     return true;
   }
 
+  override componentDidMount() {
+    const { currentSession, currentSessionList, currentInboxList } = this.props;
+    if (!currentSession.value || currentSession.isRender === false) return;
+    if (
+      currentSessionList.some(item => (item.groupId || item.accountId) === currentSession.value) ||
+      currentInboxList.some(item => item.id === currentSession.value)
+    ) {
+      return;
+    }
+    this.loadSession(currentSession);
+  }
+
   override componentDidUpdate(prevProps: ChatPanelProps) {
     if (!shallowEqual(prevProps, this.props)) {
       const { currentSession: newCurrentSession } = this.props;
@@ -122,14 +134,18 @@ class ChatPanel extends Component<ChatPanelProps, ChatPanelState> {
       }
 
       if (newCurrentSession.value !== currentSession.value) {
-        if (newCurrentSession.iconType) {
-          this.inboxSessionItem(newCurrentSession);
-        } else {
-          this.chatSessionItem(newCurrentSession);
-        }
+        this.loadSession(newCurrentSession);
       }
     }
   }
+  loadSession(session: ChatSession) {
+    if (session.iconType) {
+      this.inboxSessionItem(session);
+    } else {
+      this.chatSessionItem(session);
+    }
+  }
+
   chatSessionItem(session: ChatSession) {
     this.setState({ isError: false, loading: true });
     if (this.ajax && this.ajax.abort) {

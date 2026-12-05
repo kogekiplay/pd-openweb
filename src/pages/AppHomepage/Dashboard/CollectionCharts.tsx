@@ -20,23 +20,38 @@ const ChartListWrapper = styled.div`
     width: calc(50% - 10px);
     height: 300px;
     border: 1px solid var(--color-border-secondary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     padding: 10px var(--space-5) var(--space-5) var(--space-5);
     background: var(--color-background-card);
     .dragWrap {
       display: none;
+      align-items: center;
+      justify-content: center;
       position: absolute;
       left: 8px;
       top: 22px;
       color: var(--color-text-tertiary);
       cursor: pointer;
+      border-radius: var(--radius-xs);
       &:hover {
         color: var(--color-primary-text);
+        opacity: 1;
+      }
+      &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring, var(--color-primary-focus));
       }
     }
-    &:hover {
+    &:hover,
+    &:focus-within {
       .dragWrap {
-        display: block;
+        display: inline-flex;
+      }
+    }
+    @media (hover: none) and (pointer: coarse) {
+      .dragWrap {
+        display: inline-flex;
+        opacity: 0.72;
       }
     }
     .reportName {
@@ -80,7 +95,7 @@ export default function CollectionCharts(props) {
       <React.Fragment>
         <DragHandle>
           <Tooltip title={_l('拖拽')}>
-            <span className="dragWrap">
+            <span className="dragWrap" role="button" tabIndex={0} aria-label={_l('拖拽排序')}>
               <Icon icon="drag" className="Font14" />
             </span>
           </Tooltip>

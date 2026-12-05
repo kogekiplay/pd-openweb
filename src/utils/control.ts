@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import _, { find, get, includes, isArray, isEmpty } from 'lodash';
 import moment from 'moment';
 import nzh from 'nzh';
-import { ToWords } from 'to-words';
+import { ToWords } from 'to-words/en-US';
 import { v4 as uuidv4 } from 'uuid';
 import { RELATE_RECORD_SHOW_TYPE, RELATION_SEARCH_SHOW_TYPE, SYSTEM_CONTROLS } from 'worksheet/constants/enum';
 import { CONTROL_EDITABLE_WHITELIST } from 'worksheet/constants/enum';
@@ -1437,9 +1437,6 @@ export const formatNumberToWords = (control: FormControl = {}, relateControl: Fo
     return (isSpecialArea ? zhTw || '' : '') + tempValue;
   } else if (currencytype === 1) {
     const toWords = new ToWords({
-      localeCode: 'en-US',
-      // ToWords 的 ConverterOptions 类型里 currencyOptions 是必填；这里按需展开，
-      // 少给的时候库自己有默认值，所以宽成 any 而不是硬凑一个假的 currencyOptions。
       converterOptions: {
         currency: true,
         ignoreDecimal: false,
@@ -1448,10 +1445,12 @@ export const formatNumberToWords = (control: FormControl = {}, relateControl: Fo
         ...(currency
           ? {
               currencyOptions: {
-                singular: code, // // 主货币（单数形式）
+                name: code || '',
+                singular: code, // 主货币（单数形式）
                 plural: pluralCode, // 主货币（复数形式）
                 symbol: symbol,
                 fractionalUnit: {
+                  name: subCode || '',
                   singular: subCode, // 辅助货币（单数形式）
                   plural: subPluralCode, // 辅助货币（复数形式）
                   symbol: '',
@@ -1459,7 +1458,7 @@ export const formatNumberToWords = (control: FormControl = {}, relateControl: Fo
               },
             }
           : {}),
-      } as any,
+      },
     });
     // to-words 7 在半分位上换了舍入方向（4.5 从 en-US 的 banker rounding 变成常规），
     // 金额大写与旁边的数字差一分是发票/合同事故。先按 2 位小数预舍入再转，

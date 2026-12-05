@@ -1,8 +1,125 @@
 import _ from 'lodash';
 import { compatibleWorksheetRoute } from 'src/pages/Portal/util.js';
-import { emitter, getDefaultThemeMode, setBodyThemeMode } from 'src/utils/common';
+import { browserIsMobile, emitter, getDefaultThemeMode, getPathWithoutSubPath, setBodyThemeMode } from 'src/utils/common';
 import { getStoredThemeMode, hasStoredThemeMode, setStoredThemeMode } from 'src/utils/platform/theme/themeStorage';
 import { navigateTo } from './navigateTo';
+
+export interface ShortcutEventLike {
+  key?: string;
+  keyCode?: number;
+  metaKey?: boolean;
+  ctrlKey?: boolean;
+  altKey?: boolean;
+  shiftKey?: boolean;
+  isComposing?: boolean;
+  defaultPrevented?: boolean;
+  target?: EventTarget | null;
+}
+
+export interface ShortcutContextOptions {
+  isMobile?: boolean;
+  isPortal?: boolean;
+  isPublicApp?: boolean;
+  hasEditingCell?: boolean;
+  activeElement?: EventTarget | null;
+}
+
+export function isEditableShortcutTarget(target: EventTarget | null | undefined): boolean {
+  if (!target || typeof target !== 'object') return false;
+  const el = target as HTMLElement;
+  const tagName = typeof el.tagName === 'string' ? el.tagName.toLowerCase() : '';
+  if (tagName === 'input' || tagName === 'textarea' || tagName === 'select') {
+    return true;
+  }
+  if (el.isContentEditable) {
+    return true;
+  }
+  if (typeof el.getAttribute === 'function') {
+    const contentEditable = el.getAttribute('contenteditable');
+    if (contentEditable === '' || contentEditable === 'true') {
+      return true;
+    }
+    if (el.getAttribute('role') === 'textbox') {
+      return true;
+    }
+  }
+  if (typeof el.closest === 'function') {
+    if (el.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""], [role="textbox"]')) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function resolveGlobalSearchShortcut(
+  event: ShortcutEventLike,
+  options: ShortcutContextOptions = {},
+): 'toggle' | 'open' | null {
+  if (
+    options.isMobile ||
+    options.isPortal ||
+    options.isPublicApp ||
+    event.defaultPrevented ||
+    event.isComposing ||
+    event.keyCode === 229
+  ) {
+    return null;
+  }
+
+  const key = typeof event.key === 'string' ? event.key.toLowerCase() : '';
+
+  if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && key === 'k') {
+    return 'toggle';
+  }
+
+  if (!event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey && key === 'f') {
+    if (options.hasEditingCell) return null;
+    if (isEditableShortcutTarget(event.target) || isEditableShortcutTarget(options.activeElement)) {
+      return null;
+    }
+    return 'open';
+  }
+
+  return null;
+}
+
+export function buildGlobalSearchMatchFromPathname(pathname: string): { params: { appId?: string } } {
+  const normalized = getPathWithoutSubPath(pathname || '/');
+  const match = /^\/app\/([^/]+)/.exec(normalized);
+  const candidate = match?.[1];
+  if (candidate && candidate !== 'my' && candidate !== 'lib') {
+    return { params: { appId: candidate } };
+  }
+  return { params: {} };
+}
+
+let globalSearchShortcutInited = false;
+export const initGlobalSearchShortcut = () => {
+  if (globalSearchShortcutInited) return;
+  globalSearchShortcutInited = true;
+
+  window.addEventListener('keydown', e => {
+    const action = resolveGlobalSearchShortcut(e, {
+      isMobile: browserIsMobile(),
+      isPortal: Boolean(_.get(window, 'md.global.Account.isPortal')),
+      isPublicApp: Boolean(window.isPublicApp),
+      hasEditingCell: Boolean(window.hasEditingCell),
+      activeElement: document.activeElement,
+    });
+    if (!action) return;
+
+    e.preventDefault();
+    const match = buildGlobalSearchMatchFromPathname(window.location.pathname);
+    // 严格动态懒加载，绝不顶层静态引入 GlobalSearch 以免拉入首屏同步包
+    void import('src/pages/PageHeader/components/GlobalSearch').then(mod => {
+      if (action === 'toggle') {
+        mod.toggleGlobalSearch({ match });
+      } else {
+        mod.default({ match });
+      }
+    });
+  });
+};
 
 let escCloseInited = false;
 export const initEscClose = () => {
@@ -53,6 +170,7 @@ export const initEscClose = () => {
 
 export default () => {
   initEscClose();
+  initGlobalSearchShortcut();
 
   const parseUrl = (url: string) => {
     var a = document.createElement('a');

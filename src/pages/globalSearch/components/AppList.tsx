@@ -5,6 +5,7 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon, SvgIcon } from 'ming-ui';
 import smartSearchAjax from 'src/api/smartSearch';
+import AppIconTile from 'src/components/AppIconTile';
 import { transferExternalLinkUrl } from 'src/pages/AppHomepage/AppCenter/utils';
 import store from 'src/redux/configureStore';
 import { pathCompletion } from 'src/utils/common';
@@ -12,7 +13,7 @@ import { renderText } from 'src/utils/control';
 import { VersionProductType } from 'src/utils/enum';
 import { addBehaviorLog, getCurrentProject, getFeatureStatus } from 'src/utils/project';
 import { GLOBAL_SEARCH_LIST_SETTING, SEARCH_APP_ITEM_TYPE } from '../enum';
-import { getAppResultCodeText } from '../utils';
+import { buildGlobalSearchUrl, getAppResultCodeText } from '../utils';
 import TextHeightLine from './TextHeightLine';
 
 const Box = styled.div`
@@ -186,6 +187,7 @@ export default function AppList(props) {
     getNextPage = () => {},
     currentProjectId,
     update = () => {},
+    disableLegacyKeyNav = false,
   } = props;
 
   const settingInfo = GLOBAL_SEARCH_LIST_SETTING[dataKey];
@@ -204,9 +206,10 @@ export default function AppList(props) {
   let count = 0;
 
   useEffect(() => {
+    if (disableLegacyKeyNav) return undefined;
     document.addEventListener('keydown', switchHandle);
     return () => document.removeEventListener('keydown', switchHandle);
-  }, []);
+  }, [disableLegacyKeyNav]);
 
   useEffect(() => {
     if (sortTime === timeKey) return;
@@ -411,36 +414,46 @@ export default function AppList(props) {
       <ul className="list">
         {list &&
           list.map((item, index: number) => {
+            const safeColor = typeof item.color === 'string' && item.color.length >= 7 ? item.color : '';
             return (
               <li
                 className={cx('listItem valignWrapper', {
-                  highlight: (start && current === index) || optionVisibleId === item.rowId,
+                  highlight: (!disableLegacyKeyNav && start && current === index) || optionVisibleId === item.rowId,
                 })}
+                data-palette-result-item="true"
                 key={`globalSearchAllList-${item.rowId || item.appId}-${dataKey}${index}`}
                 onClick={() => skipHandle(item)}
               >
-                <div
-                  className="avatarCon"
-                  style={{
-                    background:
-                      dataKey === 'record'
-                        ? `rgba(${parseInt(item.color.slice(1, 3), 16)}, ${parseInt(
-                            item.color.slice(3, 5),
-                            16,
-                          )}, ${parseInt(item.color.slice(5), 16)}, 0.06)`
-                        : item.itemType === 3
-                          ? item.color
-                          : 'rgba(178, 178, 178, 0.14)',
-                  }}
-                >
-                  <SvgIcon
-                    url={item.iconUrl}
-                    fill={
-                      dataKey === 'record' ? item.color : item.itemType === 3 ? '#fff' : 'var(--color-text-secondary)'
-                    }
-                    size={18}
+                {dataKey === 'app' && item.itemType === 3 ? (
+                  <AppIconTile
+                    className="mLeft14 mRight8 flexShrink0"
+                    iconUrl={item.iconUrl}
+                    iconColor={item.color}
+                    size={32}
+                    iconSize={18}
+                    radiusToken="sm"
+                    variant="app"
                   />
-                </div>
+                ) : (
+                  <div
+                    className="avatarCon"
+                    style={{
+                      background:
+                        dataKey === 'record' && safeColor
+                          ? `rgba(${parseInt(safeColor.slice(1, 3), 16)}, ${parseInt(
+                              safeColor.slice(3, 5),
+                              16,
+                            )}, ${parseInt(safeColor.slice(5), 16)}, 0.06)`
+                          : 'var(--color-background-secondary)',
+                    }}
+                  >
+                    <SvgIcon
+                      url={item.iconUrl}
+                      fill={dataKey === 'record' ? item.color : 'var(--color-text-secondary)'}
+                      size={18}
+                    />
+                  </div>
+                )}
                 <div className={cx('listItemInfo', { listItemInfoColumCenter: item.itemType === 3 })}>
                   <p className="listItemInfoTitle Font14 Bold mBottom0">
                     <TextHeightLine
@@ -478,7 +491,7 @@ export default function AppList(props) {
                   )}
                 </div>
                 {dataKey === 'record' && (
-                  <div class="moreActionMask" onClick={e => e.stopPropagation()}>
+                  <div className="moreActionMask" onClick={e => e.stopPropagation()}>
                     <Trigger
                       popupVisible={optionVisibleId === item.rowId}
                       action={['click']}
@@ -509,18 +522,33 @@ export default function AppList(props) {
           })}
       </ul>
       {needShowMore && data.total > 5 && (
-        <div className={cx('pLeft20 showMore', { highlight: start && current === -2 })}>
+        <div
+          className={cx('pLeft20 showMore', { highlight: !disableLegacyKeyNav && start && current === -2 })}
+          data-palette-result-item="true"
+          onClick={expandHandle}
+        >
           <Icon icon={expand ? 'expand_less' : 'more_horiz'} className="textTertiary Font18" />
-          <a className="text mLeft24 textTertiary" onClick={expandHandle}>
+          <a
+            className="text mLeft24 textTertiary"
+            onClick={event => {
+              event.stopPropagation();
+              expandHandle();
+            }}
+          >
             {expand ? _l('收起') : _l('显示更多')}
           </a>
         </div>
       )}
       {viewAll && data.total > 5 && (
-        <div className={cx('pLeft20 showMore', { highlight: start && current === -2 })}>
+        <div
+          className={cx('pLeft20 showMore', { highlight: !disableLegacyKeyNav && start && current === -2 })}
+          data-palette-result-item="true"
+        >
           <Icon icon="more_horiz" className="textTertiary Font18" />
           <a
-            href={pathCompletion(`/search?search_key=${searchKeyword}&search_type=${settingInfo.key}&appId=${id}`)}
+            href={pathCompletion(
+              buildGlobalSearchUrl({ searchKey: searchKeyword, searchType: settingInfo.key, appId: id }),
+            )}
             className="text mLeft24 textTertiary"
             onClick={clickShowHandle}
           >

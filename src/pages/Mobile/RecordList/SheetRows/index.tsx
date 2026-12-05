@@ -240,7 +240,7 @@ class SheetRows extends Component<any, any> {
           isCharge={isCharge}
           worksheetInfo={worksheetInfo}
           currentSheetRows={
-            isGroup && currentGroupKey
+            previewRecordId && isGroup && currentGroupKey
               ? (_.find(groupData, v => v.key === currentGroupKey) || {}).rows.map(o => safeParse(o))
               : currentSheetRows
           }

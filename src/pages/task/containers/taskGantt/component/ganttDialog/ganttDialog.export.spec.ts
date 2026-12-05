@@ -301,7 +301,7 @@ function loadDialog(variant: 'orig' | 'current', deps: Record<string, unknown>) 
   const filename = path.join(DIR, 'index.tsx');
   const babelOpts = {
     presets: [require.resolve('@babel/preset-react')],
-    plugins: ['@babel/plugin-transform-modules-commonjs'],
+    plugins: ['@babel/plugin-transform-dynamic-import', '@babel/plugin-transform-modules-commonjs'],
   };
   const code =
     variant === 'orig'

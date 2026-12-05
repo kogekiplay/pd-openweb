@@ -34,7 +34,8 @@ const PATHS = {
 const ASSET_CONFIG = {
   parser: {
     dataUrlCondition: {
-      maxSize: ENV.isProduction ? 20000 : 1000000,
+      // Webpack's limit is inclusive. Keep only assets smaller than 4 KiB inline.
+      maxSize: ENV.isProduction ? 4096 - 1 : 1000000,
     },
   },
   generator: {
@@ -167,6 +168,25 @@ const ENTRIES = {
   ],
 };
 
+const recheckAvailableModulesAfterSplitChunks: import('webpack').WebpackPluginInstance = {
+  apply(compiler) {
+    const name = 'RecheckAvailableModulesAfterSplitChunks';
+    compiler.hooks.thisCompilation.tap(name, compilation => {
+      let needsRecheck = true;
+      compilation.hooks.unseal.tap(name, () => {
+        needsRecheck = true;
+      });
+      // SplitChunks runs at stage 10. A second optimizer pass lets Webpack remove modules
+      // now available from the shared initial chunks of every parent in the same compilation.
+      compilation.hooks.optimizeChunks.tap({ name, stage: 20 }, () => {
+        if (!needsRecheck) return undefined;
+        needsRecheck = false;
+        return true;
+      });
+    });
+  },
+};
+
 // Plugin configurations
 const getPlugins = alonePath => {
   const plugins = [
@@ -182,6 +202,10 @@ const getPlugins = alonePath => {
       localesToKeep: ['es-us', 'zh-cn', 'zh-tw', 'ja', 'th', 'ms'],
     }),
   ];
+
+  if (alonePath === 'singleExtractModules') {
+    plugins.push(recheckAvailableModulesAfterSplitChunks);
+  }
 
   if (ENV.isProduction) {
     plugins.push(
@@ -270,7 +294,10 @@ const ASYNC_VENDOR_CACHE_GROUPS = {
     /[\\/]node_modules[\\/](@amap[\\/]amap-jsapi-loader[\\/]|@antv[\\/](l7|l7-[^\\/]+|l7plot)[\\/]|@mapbox[\\/][^\\/]+[\\/]|@turf[\\/][^\\/]+[\\/]|earcut[\\/]|element-resize-detector[\\/]|geojson-vt[\\/]|mapbox-gl[\\/]|maplibre-gl[\\/]|pbf[\\/]|supercluster[\\/])/,
   ),
   asyncX6: createAsyncVendorCacheGroup('async-x6', /[\\/]node_modules[\\/](@antv[\\/]x6|@antv[\\/]x6-[^\\/]+)[\\/]/),
-  asyncCalendar: createAsyncVendorCacheGroup('async-calendar', /[\\/]node_modules[\\/]@fullcalendar[\\/]/),
+  asyncCalendar: createAsyncVendorCacheGroup(
+    'async-calendar',
+    /[\\/]node_modules[\\/](@fullcalendar[\\/]|@full-ui[\\/]headless-calendar[\\/]|temporal-polyfill[\\/])/,
+  ),
   asyncGoogleMap: createAsyncVendorCacheGroup(
     'async-google-map',
     /[\\/]node_modules[\\/]@react-google-maps[\\/]api[\\/]/,
@@ -280,7 +307,10 @@ const ASYNC_VENDOR_CACHE_GROUPS = {
     /[\\/]node_modules[\\/](@zxing[\\/]library|html5-qrcode|jsqr)[\\/]/,
   ),
   asyncPdf: createAsyncVendorCacheGroup('async-pdf', /[\\/]node_modules[\\/]jspdf[\\/]/),
-  asyncLottie: createAsyncVendorCacheGroup('async-lottie', /[\\/]node_modules[\\/](lottie-web|react-lottie)[\\/]/),
+  asyncLottie: createAsyncVendorCacheGroup('async-lottie', /[\\/]node_modules[\\/]lottie-web[\\/]/),
+  asyncHtml2Canvas: createAsyncVendorCacheGroup('async-html2canvas', /[\\/]node_modules[\\/](html2canvas|dom-to-image)[\\/]/),
+  asyncPrism: createAsyncVendorCacheGroup('async-prism', /[\\/]node_modules[\\/]prismjs[\\/]/),
+  asyncBarcode: createAsyncVendorCacheGroup('async-barcode', /[\\/]node_modules[\\/]jsbarcode[\\/]/),
   asyncKatex: createAsyncVendorCacheGroup('async-katex', /[\\/]node_modules[\\/]katex[\\/]/),
 };
 
@@ -315,6 +345,8 @@ const NO_SPLIT_PAGE_DIRS = [
 
 const NO_SPLIT_PAGE_REGEXP = new RegExp(`[\\\\/]src[\\\\/]pages[\\\\/](${NO_SPLIT_PAGE_DIRS.join('|')})[\\\\/]`);
 const DESKTOP_MODERN_MODULE_REGEXP = /[\\/]src[\\/]desktopModern[\\/]/;
+const GUNTER_VIEW_IMPLEMENTATION_REGEXP =
+  /[\\/]src[\\/]pages[\\/]worksheet[\\/]views[\\/]GunterView[\\/](?!(?:config|util|virtual)\.ts(?:[?|]|$))/;
 const APP_ICON_RECOMMENDER_REGEXP = /[\\/]src[\\/]utils[\\/]domain[\\/]app[\\/]appIconRecommender\.ts(?:$|[?|])/;
 const asyncAppIconRecommender = createAsyncVendorCacheGroup('async-app-icon-recommender', APP_ICON_RECOMMENDER_REGEXP);
 const CORE_CSS_ENTRY_REGEXP =
@@ -360,9 +392,16 @@ const isDesktopModernModule = module =>
 const isAppIconRecommenderModule = module =>
   getModuleResourceCandidates(module).some(resource => APP_ICON_RECOMMENDER_REGEXP.test(resource));
 
+// Redux still uses the shared Gantt configuration and date helpers synchronously.
+const isGunterViewImplementation = module =>
+  getModuleResourceCandidates(module).some(resource => GUNTER_VIEW_IMPLEMENTATION_REGEXP.test(resource));
+
 // Shell assets belong to index.html, and app recommendations are fetched when needed.
 const shouldSplitModule = module =>
-  !isNoSplitPageModule(module) && !isDesktopModernModule(module) && !isAppIconRecommenderModule(module);
+  !isNoSplitPageModule(module) &&
+  !isDesktopModernModule(module) &&
+  !isAppIconRecommenderModule(module) &&
+  !isGunterViewImplementation(module);
 
 const getSplitChunksConfig = alonePath => {
   const minChunks = ENV.isProduction ? 2 : 1;
@@ -544,6 +583,7 @@ module.exports = function (alonePath = '') {
       },
     },
     optimization: {
+      ...(alonePath === 'singleExtractModules' ? { removeAvailableModules: true } : {}),
       minimizer: [
         new EsbuildPlugin({
           target: 'chrome103',

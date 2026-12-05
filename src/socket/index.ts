@@ -7,7 +7,7 @@ import appSocketInit from 'src/pages/Admin/app/appManagement/socket';
 import knowledgeSocketInit from 'src/pages/AppSettings/components/Knowledge/socket';
 import appManageSocket from 'src/pages/AppSettings/components/socket';
 import workflowSocketInit from 'src/pages/workflow/socket';
-import { wsexcelSocketInit } from 'src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ImportDataFromExcel';
+import { wsexcelSocketInit } from 'src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/wsexcelSocket';
 import { wsexcelbatchSocketInit } from 'src/pages/worksheet/components/DialogImportExcelCreate/socketHandlers/wsexcelbatch';
 import { getPssId } from 'src/utils/pssId';
 import customNotice from './customNotice';

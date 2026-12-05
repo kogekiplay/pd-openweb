@@ -3,6 +3,8 @@
     display: flex;
     flex-direction: column;
     padding-bottom: var(--space-3) !important;
+    padding-bottom: calc(~'var(--space-3) + constant(safe-area-inset-bottom)') !important;
+    padding-bottom: calc(~'var(--space-3) + env(safe-area-inset-bottom)') !important;
     max-height: calc(~'100% - 40px');
   }
   .popupWrapper {
@@ -68,36 +70,6 @@
     .splitLine {
       height: 1px;
       background-color: var(--color-border-secondary);
-    }
-  }
-}
-
-.failureInfoModal {
-  height: calc(~'100% - 40px');
-  background-color: var(--color-background-disabled);
-  border-radius: 12px 12px 0 0;
-  .am-modal-content {
-    border-radius: 12px 12px 0 0;
-    .am-modal-header {
-      padding: 0;
-      .header {
-        height: 44px;
-        line-height: 44px;
-        font-size: 17px;
-        font-weight: 700;
-        padding: 0 var(--space-4);
-        background-color: var(--color-background-primary);
-        color: var(--color-text-title);
-        .closeIcon {
-          color: var(--color-primary);
-          line-height: 44px;
-        }
-      }
-    }
-    .am-modal-body {
-      height: calc(~'100% - 44px');
-      background-color: var(--color-background-disabled);
-      padding-top: 10px;
     }
   }
 }

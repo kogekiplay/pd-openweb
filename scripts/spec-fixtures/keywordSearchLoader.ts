@@ -14,7 +14,11 @@ function makeSearch(){
   if(name==='react'&&file===globalPrefix+'components/UserList.tsx')return{...React,useState:(initial:unknown)=>[initial,()=>{}],useEffect:()=>{}};
   if(name==='antd')return{Skeleton:Leaf};
   if(name==='src/redux/configureStore')return{dispatch:(value:unknown)=>dispatch(value)};
-  if(file.startsWith(globalPrefix)&&name==='../utils')return{getCurrentProjectId:()=>undefined,getImgUrl:(value:unknown)=>value};
+  if(file.startsWith(globalPrefix)&&name==='../utils')return{
+   ...require('../../src/pages/globalSearch/utils.ts'),
+   getCurrentProjectId:()=>undefined,
+   getImgUrl:(value:unknown)=>value,
+  };
   if(file===globalPrefix+'components/UserList.tsx'&&name==='./TextHeightLine')return Leaf;
   return undefined;
  },sdkOverride(){if(failure!==undefined)throw failure;if(special)return special;const p=pending();requests.push(p);return{value:p.request};}});dispatch=f.dispatch;

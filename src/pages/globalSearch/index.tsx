@@ -22,10 +22,15 @@ import SelectSort from './components/SelectSort';
 import UserList from './components/UserList';
 import GlobalSearchSide from './containers/GlobalSearchSide';
 import { NEED_ALL_ORG_TAB, SEARCH_APP_SEARCH_TYPE } from './enum';
-import { getCurrentProjectId } from './utils';
+import { buildGlobalSearchUrl, getCurrentProjectId, RequestSequenceGuard } from './utils';
 import './index.less';
 
 class GlobalSearch extends Component<any, any> {
+  private dataSeq = new RequestSequenceGuard();
+  private appDataSeq = new RequestSequenceGuard();
+  private filterCountSeq = new RequestSequenceGuard();
+  private unmounted = false;
+
   constructor(props) {
     super(props);
     this.state = {
@@ -71,6 +76,14 @@ class GlobalSearch extends Component<any, any> {
     }
   }
 
+  override componentWillUnmount() {
+    this.unmounted = true;
+    this.dataSeq.invalidate();
+    this.appDataSeq.invalidate();
+    this.filterCountSeq.invalidate();
+    this.handleScrollEnd.cancel();
+  }
+
   initParam() {
     const urlParam = getRequest(this.props.search);
     const { searchType, projectId, appProjectId } = this.state;
@@ -114,11 +127,13 @@ class GlobalSearch extends Component<any, any> {
       return;
     }
 
+    const filterSeq = this.filterCountSeq.next();
     smartSearchAjax
       .getFilterCount({
         projectId: proId,
       })
       .then(res => {
+        if (this.unmounted || !this.filterCountSeq.isLatest(filterSeq)) return;
         this.setState({
           filterCount: res,
         });
@@ -175,17 +190,28 @@ class GlobalSearch extends Component<any, any> {
     }
 
     if (searchType === 'all') {
-      smartSearchAjax.search(searchParam).then(res => {
-        this.setState({
-          loading: false,
-          data: res,
-        });
-      });
+      const dataSeq = this.dataSeq.next();
+      const appSeq = this.appDataSeq.next();
+
+      smartSearchAjax.search(searchParam).then(
+        res => {
+          if (this.unmounted || !this.dataSeq.isLatest(dataSeq)) return;
+          this.setState({
+            loading: false,
+            data: res,
+          });
+        },
+        () => {
+          if (this.unmounted || !this.dataSeq.isLatest(dataSeq)) return;
+          this.setState({ loading: false });
+        },
+      );
       if (md.global.Account.projects.length === 0) {
         this.setState({ otherLoading: false });
       } else {
         smartSearchAjax.searchApp(searchAppParam).then(
           resApp => {
+            if (this.unmounted || !this.appDataSeq.isLatest(appSeq)) return;
             this.setState({
               otherLoading: false,
               resultCode: resApp.resultCode,
@@ -193,6 +219,7 @@ class GlobalSearch extends Component<any, any> {
             });
           },
           () => {
+            if (this.unmounted || !this.appDataSeq.isLatest(appSeq)) return;
             this.setState({ otherLoading: false });
           },
         );
@@ -215,51 +242,59 @@ class GlobalSearch extends Component<any, any> {
         return;
       }
 
+      const dataSeq = this.dataSeq.next();
       const promise = _.has(SEARCH_APP_SEARCH_TYPE, searchType)
         ? smartSearchAjax.searchApp(searchAppParam)
         : smartSearchAjax.search(searchParam);
 
-      promise.then(res => {
-        const _data = searchType === 'app' ? res.apps : searchType === 'record' ? res.rows : res;
-        const _state = {
-          loading: false,
-          otherLoading: false,
-          total: _.has(SEARCH_APP_SEARCH_TYPE, searchType)
-            ? _data.total || 0
-            : _data && _data[0]
-              ? _data[0].count || 0
-              : 0,
-          searchAppResCode: res.resultCode,
-        };
+      promise.then(
+        res => {
+          if (this.unmounted || !this.dataSeq.isLatest(dataSeq)) return;
+          const _data = searchType === 'app' ? res.apps : searchType === 'record' ? res.rows : res;
+          const _state = {
+            loading: false,
+            otherLoading: false,
+            total: _.has(SEARCH_APP_SEARCH_TYPE, searchType)
+              ? _data.total || 0
+              : _data && _data[0]
+                ? _data[0].count || 0
+                : 0,
+            searchAppResCode: res.resultCode,
+          };
 
-        if (['app', 'record'].indexOf(searchType) > -1) {
-          let key = searchType === 'app' ? 'apps' : 'rows';
+          if (['app', 'record'].indexOf(searchType) > -1) {
+            let key = searchType === 'app' ? 'apps' : 'rows';
 
-          if (pageIndex === 1) {
-            _state.appData = res;
-          } else if (searchType === 'app') {
-            _state.appData = res;
-            _state.appData.apps.list = appData.apps.list.concat(_data.list);
+            if (pageIndex === 1) {
+              _state.appData = res;
+            } else if (searchType === 'app') {
+              _state.appData = res;
+              _state.appData.apps.list = appData.apps.list.concat(_data.list);
+            } else {
+              _state.appData = res;
+              _state.appData.rows.list = appData.rows.list.concat(_data.list);
+              _state.appData.rows.titleControls = appData.rows.titleControls.concat(_data.titleControls);
+            }
+
+            _state.loadEnd =
+              searchType === 'record' ? !res.rows.nextPage : !(_state.total > _state.appData[key].list.length);
           } else {
-            _state.appData = res;
-            _state.appData.rows.list = appData.rows.list.concat(_data.list);
-            _state.appData.rows.titleControls = appData.rows.titleControls.concat(_data.titleControls);
+            _state.data = _data;
+            if (pageIndex !== 1) {
+              _state.data[0][searchType + 'List'] = (data && data[0] ? data[0][searchType + 'List'] || [] : []).concat(
+                _data && _data[0] ? _data[0][searchType + 'List'] || [] : [],
+              );
+              _state.loadEnd = !(_state.total > (_state.data[0] ? _state.data[0][searchType + 'List'].length : 0));
+            }
           }
 
-          _state.loadEnd =
-            searchType === 'record' ? !res.rows.nextPage : !(_state.total > _state.appData[key].list.length);
-        } else {
-          _state.data = _data;
-          if (pageIndex !== 1) {
-            _state.data[0][searchType + 'List'] = (data && data[0] ? data[0][searchType + 'List'] || [] : []).concat(
-              _data && _data[0] ? _data[0][searchType + 'List'] || [] : [],
-            );
-            _state.loadEnd = !(_state.total > (_state.data[0] ? _state.data[0][searchType + 'List'].length : 0));
-          }
-        }
-
-        this.setState({ ..._state });
-      });
+          this.setState({ ..._state });
+        },
+        () => {
+          if (this.unmounted || !this.dataSeq.isLatest(dataSeq)) return;
+          this.setState({ loading: false, otherLoading: false });
+        },
+      );
     }
   };
 
@@ -278,28 +313,36 @@ class GlobalSearch extends Component<any, any> {
       onlyTitle: onlyTitle,
       bombLayer: searchType === 'all' ? true : false,
     };
-    smartSearchAjax.searchApp(param).then(res => {
-      let _data = _.cloneDeep(appData);
+    const appSeq = this.appDataSeq.next();
+    smartSearchAjax.searchApp(param).then(
+      res => {
+        if (this.unmounted || !this.appDataSeq.isLatest(appSeq)) return;
+        let _data = _.cloneDeep(appData || {});
 
-      if (type === 7) {
-        _data.apps = res.apps;
-      } else {
-        _data.rows = res.rows;
-        _data.resultCode = res.resultCode;
-      }
+        if (type === 7) {
+          _data.apps = res.apps;
+        } else {
+          _data.rows = res.rows;
+          _data.resultCode = res.resultCode;
+        }
 
-      this.setState({
-        loading: false,
-        resultCode: type === 7 ? resultCode : res.resultCode,
-        appData: _data,
-      });
-    });
+        this.setState({
+          loading: false,
+          resultCode: type === 7 ? resultCode : res.resultCode,
+          appData: _data,
+        });
+      },
+      () => {
+        if (this.unmounted || !this.appDataSeq.isLatest(appSeq)) return;
+        this.setState({ loading: false });
+      },
+    );
   };
 
   onChange = value => {
     const { searchKey, searchType, loading, otherLoading } = this.state;
     if (value.searchType === searchType || loading || otherLoading) return;
-    navigateTo(`/search?search_key=${searchKey || ''}&search_type=${value.searchType || ''}`);
+    navigateTo(buildGlobalSearchUrl({ searchKey, searchType: value.searchType }));
   };
 
   getStart = (type = '') => {
@@ -621,7 +664,7 @@ class GlobalSearch extends Component<any, any> {
                 if (value.searchType === searchType) return;
 
                 this.setState({ data: undefined, appData: undefined });
-                navigateTo(`/search?search_key=${searchKey}&search_type=${value.searchType}`);
+                navigateTo(buildGlobalSearchUrl({ searchKey, searchType: value.searchType }));
               }}
             />
             <div className="GlobalSearchContent">

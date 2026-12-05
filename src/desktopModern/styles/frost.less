@@ -15,9 +15,19 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
   .ant-popover-container,
   .ant-dropdown-menu,
   .ant-select-dropdown,
+  .ming.Menu,
+  .MenuBox,
+  .workSheetFilter:not(.singleFilter),
+  .globalSearchPalette,
   .pd-appearance-drawer {
     background: var(--pd-elevated-bg);
     border-color: var(--pd-border-subtle);
+  }
+
+  .MenuBox .ming.Menu,
+  .workSheetFilter .ming.Menu {
+    background: transparent;
+    border-color: transparent;
   }
 }
 
@@ -32,20 +42,35 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
 
     .ant-popover-container,
     .ant-dropdown-menu,
-    .ant-select-dropdown {
+    .ant-select-dropdown,
+    .ming.Menu,
+    .MenuBox,
+    .workSheetFilter:not(.singleFilter) {
       background: var(--pd-frost-elevated) !important;
+      background-color: var(--pd-frost-elevated) !important;
       -webkit-backdrop-filter: saturate(160%) blur(16px);
       backdrop-filter: saturate(160%) blur(16px);
-      border: 1px solid var(--pd-frost-border);
+      border: 1px solid var(--pd-frost-border) !important;
+    }
+
+    .MenuBox .ming.Menu,
+    .workSheetFilter .ming.Menu {
+      background: transparent !important;
+      background-color: transparent !important;
+      border: none !important;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
 
     .mui-dialog-dialog,
     .ant-modal-container,
     .ant-drawer-section,
+    .globalSearchPalette,
     .pd-appearance-drawer {
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
       background: transparent !important;
+      background-color: transparent !important;
       isolation: isolate;
       border: 1px solid var(--pd-frost-border);
 
@@ -64,6 +89,27 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
         backdrop-filter: saturate(160%) blur(16px);
       }
     }
+
+    /* 解除 primitives.less 实色内层对 ::before 毛玻璃的反杀遮盖 */
+    .ant-modal-content,
+    .ant-modal-header,
+    .ant-modal-body,
+    .ant-modal-footer,
+    .ant-drawer .ant-drawer-header,
+    .ant-drawer .ant-drawer-body,
+    .ant-drawer .ant-drawer-footer {
+      background: transparent !important;
+      background-color: transparent !important;
+    }
+
+    .ant-modal-container .ant-modal-content {
+      border: none;
+      box-shadow: none !important;
+    }
+
+    .ant-drawer .ant-drawer-header {
+      border-bottom-color: var(--pd-frost-border);
+    }
   }
 }
 
@@ -72,10 +118,18 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     #topBarContent,
     .mui-dialog-dialog,
     .ant-modal-container,
+    .ant-modal-content,
     .ant-drawer-section,
+    .ant-drawer .ant-drawer-header,
+    .ant-drawer .ant-drawer-body,
+    .ant-drawer .ant-drawer-footer,
     .ant-popover-container,
     .ant-dropdown-menu,
     .ant-select-dropdown,
+    .ming.Menu,
+    .MenuBox,
+    .workSheetFilter:not(.singleFilter),
+    .globalSearchPalette,
     .pd-appearance-drawer {
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
@@ -83,9 +137,16 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
       border-color: var(--pd-border-strong) !important;
     }
 
+    .MenuBox .ming.Menu,
+    .workSheetFilter .ming.Menu {
+      background: transparent !important;
+      border-color: transparent !important;
+    }
+
     .mui-dialog-dialog::before,
     .ant-modal-container::before,
     .ant-drawer-section::before,
+    .globalSearchPalette::before,
     .pd-appearance-drawer::before {
       display: none !important;
       -webkit-backdrop-filter: none !important;

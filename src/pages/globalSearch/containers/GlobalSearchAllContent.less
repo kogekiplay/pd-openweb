@@ -16,8 +16,9 @@
       position: relative;
       padding: 10px var(--space-2) 0;
       flex: 1;
+      min-width: 0;
       overflow-x: hidden;
-      overflow-y: scroll;
+      overflow-y: auto;
       .searchScope {
         margin-left: 13px;
         span {
@@ -26,7 +27,7 @@
           padding: var(--space-2) 14px;
           margin-right: var(--space-4);
           line-height: 30px;
-          border-radius: 54px;
+          border-radius: var(--radius-pill);
           color: var(--color-text-secondary);
           border: 1px solid var(--color-border-primary);
           cursor: pointer;
@@ -47,7 +48,8 @@
       }
     }
     .rightCon {
-      width: 234px;
+      width: 224px;
+      flex-shrink: 0;
       .globalSearchAllContentUserListCon {
         padding: 0 6px;
       }
@@ -79,6 +81,39 @@
     }
     .searchContentText {
       margin-left: 13px;
+    }
+  }
+}
+
+.globalSearchPalette #GlobalSearchAllContentDiv {
+  background-color: transparent;
+  border-radius: 0;
+
+  .globalSearchAllContent {
+    .leftCon {
+      border-right-color: var(--pd-border-hairline, var(--color-border-tertiary));
+    }
+
+    [data-palette-result-item='true'].palette-active {
+      background: var(--pd-accent-soft, var(--color-background-hover)) !important;
+      box-shadow: inset 2px 0 0 var(--pd-accent, var(--color-primary));
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .globalSearchPalette #GlobalSearchAllContentDiv .globalSearchAllContent {
+    flex-direction: column;
+    overflow-y: auto;
+
+    .leftCon {
+      overflow-y: visible;
+      border-right: none;
+      border-bottom: 1px solid var(--pd-border-hairline, var(--color-border-tertiary));
+    }
+
+    .rightCon {
+      width: 100%;
     }
   }
 }

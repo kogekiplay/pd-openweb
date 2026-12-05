@@ -1,15 +1,19 @@
 .sheetWorkflowWrapper {
   .workflowCard {
     font-size: var(--font-sm);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     padding: var(--space-5);
-    box-shadow: 0px 1px 2px 0px #0000000f;
-    transition: box-shadow 0.2s;
+    border: 1px solid var(--color-border-primary);
+    box-shadow: var(--shadow-sm);
+    transition:
+      box-shadow 0.2s,
+      border-color 0.2s;
     background: var(--color-background-primary);
     position: relative;
     overflow: hidden;
     &:hover {
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      border-color: var(--color-border-hover);
+      box-shadow: var(--shadow-md);
     }
 
     .branchNodeLine {
@@ -82,10 +86,31 @@
       flex-wrap: wrap;
     }
     .state {
-      color: var(--color-white);
+      color: var(--color-text-secondary);
       padding: 1px 11px;
-      border-radius: 25px;
-      background-color: var(--color-border-secondary);
+      border-radius: var(--radius-pill);
+      background-color: var(--color-background-secondary);
+      border: 1px solid var(--color-border-secondary);
+      &[style*='--color-success-text'] {
+        background-color: var(--color-success-bg) !important;
+        color: var(--color-success-text) !important;
+        border-color: var(--color-success-border);
+      }
+      &[style*='--color-warning-text'] {
+        background-color: var(--color-warning-bg) !important;
+        color: var(--color-warning-text) !important;
+        border-color: var(--color-warning-border);
+      }
+      &[style*='--color-error-text'] {
+        background-color: var(--color-error-bg) !important;
+        color: var(--color-error-text) !important;
+        border-color: var(--color-error-border);
+      }
+      &[style*='--color-text-disabled'] {
+        background-color: var(--color-background-secondary) !important;
+        color: var(--color-text-secondary) !important;
+        border-color: var(--color-border-primary);
+      }
     }
   }
   .withoutData {

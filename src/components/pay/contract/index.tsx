@@ -1,6 +1,5 @@
 import { Component, Fragment } from 'react';
 import { createRoot } from 'react-dom/client';
-import html2canvas from 'html2canvas';
 import moment from 'moment';
 import { Button } from 'ming-ui';
 import upgradeController from 'src/api/upgrade';
@@ -80,16 +79,19 @@ class ContractCom extends Component<any, any> {
       canvas.width = width * scaleBy;
       canvas.height = height * scaleBy;
       context.scale(scaleBy, scaleBy);
-      html2canvas($wrap, {
-        backgroundColor: resolveCanvasBackgroundColor($wrap),
-        allowTaint: true,
-        scale: scaleBy,
-        logging: false,
-        width: width,
-        height: height,
-        canvas: canvas,
-        useCORS: true,
-      })
+      import('html2canvas')
+        .then(({ default: html2canvas }) =>
+          html2canvas($wrap, {
+            backgroundColor: resolveCanvasBackgroundColor($wrap),
+            allowTaint: true,
+            scale: scaleBy,
+            logging: false,
+            width: width,
+            height: height,
+            canvas: canvas,
+            useCORS: true,
+          }),
+        )
         .then(canvasData => {
           // 必须 return，否则内层 promise 的 reject 不会传到下面的 catch。
           return import('jspdf').then(jsPDF => {

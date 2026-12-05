@@ -4,7 +4,6 @@ import { bindActionCreators } from 'redux';
 import { DndProvider, useDrop } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { useSetState } from 'react-use';
-import domtoimage from 'dom-to-image';
 import { saveAs } from 'file-saver';
 import _ from 'lodash';
 import styled from 'styled-components';
@@ -231,25 +230,26 @@ function HierarchyVertical(props) {
     }
   }, []);
 
-  const genScreenshot = () => {
+  const genScreenshot = async () => {
     const $wrap = document.querySelector('.hierarchyViewWrap');
+    if (!($wrap instanceof HTMLElement)) return;
     const height = $wrap.scrollHeight;
     const width = $wrap.scrollWidth;
-    let copyDom = $wrap.cloneNode(true);
-    copyDom.style.width = width;
-    copyDom.style.height = height;
-    document.querySelector('body').appendChild(copyDom);
+    const copyDom = $wrap.cloneNode(true) as HTMLElement;
+    copyDom.style.width = `${width}px`;
+    copyDom.style.height = `${height}px`;
+    document.body.appendChild(copyDom);
     const name = (view.name || 'scrennshot') + '.png';
 
     try {
-      domtoimage.toBlob(copyDom, { bgcolor: '#f5f5f5', width: width, height: height }).then(function (blob) {
-        saveAs(blob, name);
-        document.querySelector('body').removeChild(copyDom);
-      });
+      const { default: domtoimage } = await import('dom-to-image');
+      const blob = await domtoimage.toBlob(copyDom, { bgcolor: '#f5f5f5', width, height });
+      saveAs(blob, name);
     } catch (error) {
       console.log(error);
       alert(_l('生成失败'), 2);
-      document.querySelector('body').removeChild(copyDom);
+    } finally {
+      copyDom.remove();
     }
   };
 

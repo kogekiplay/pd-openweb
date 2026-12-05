@@ -10,7 +10,7 @@
 | `CI/serve.ts` | 将旧桌面书签重定向到当前设备的工作台 | 旧书签匹配后返回 302，主站路径由 rewrite 进入 index.html | 与 Nginx 同步 UA、Portal 和原始查询参数语义 |
 | `CI/utils.spec.ts` | 验证各构建模式只从 HTML 模板发现入口 | 以实际模板目录对照入口映射 | 保留真实入口及 README 排除断言 |
 | `CI/utils.ts` | 入口映射仅扫描 `.html` 模板 | 在读取模板前过滤扩展名 | 保留入口类型筛选和散列命名 |
-| `CI/webpack.config.ts` | 发现唯一主站入口，编译公共 Less，隔离桌面分包及单页异步依赖 | 桌面模块和应用图标推荐器排除出公共分组，推荐器使用独立异步分组 | 核对 Chrome 103 目标、入口资源顺序、推荐器、lottie-web 分组及浮层单例 |
+| `CI/webpack.config.ts` | 配置桌面和单页分包、异步供应商及 4 KiB 资源外置 | 甘特实现留在异步组，单页公共编译在共享分包后再核对父入口可用模块 | 核对 Chrome 103、资源子路径、冷路由与入口预算 |
 | `bun.lock` | 同步旧组件依赖和 Markdown 解析器清理，锁定 `lottie-web` 与 DOM 测试依赖 | 由 Bun 同步依赖声明与锁文件 | 随 `package.json` 更新并运行安装一致性检查 |
 | `docker/nginx.conf` | 按设备重定向旧桌面书签及携带会话 Cookie 的无参数根路径 GET | 沿用 `$mobile`，根路径快路径使用禁止缓存的 302，由工作台校验会话 | 保留带参及无 Cookie 根路径的登录改写，核对 UA、Portal 例外和过期会话回退 |
 | `docker/rewrite.setting` | 移除旧桌面 HTML 的内部改写 | 主站写入 index.html，移动与公开入口使用各自 HTML | 保留受保护路由及静态文件的 rewrite 顺序 |
@@ -144,7 +144,7 @@
 | `src/pages/AppHomepage/AppCenter/index.tsx` | 将当前组织工作台配置接入公共主题 | 随配置和组织变化同步，由路由处理离开时的主题切换 | 保留即时选色、组织请求作用域和顶栏遮罩更新 |
 | `src/pages/AppHomepage/Dashboard/AddCollectApp.tsx` | 为新增收藏列表统一应用及应用项的图标层级 | 应用及应用项分别使用图标块两种变体 | 核对选择状态、分组和工作表数据 |
 | `src/pages/AppHomepage/Dashboard/DashboardSetting.tsx` | 在自定义工作台提供外观偏好入口 | 宿主提供回调时展示引导，经典版沿用主题色区块 | 保留先关闭工作台抽屉再打开外观偏好的顺序及经典高级主题逻辑 |
-| `src/pages/AppHomepage/Dashboard/RecentOrCollectAppList.tsx` | 在最近和收藏列表采用共享图标块 | 区分应用与应用项变体并保留状态徽标 | 核对操作关闭、交互及分类尺寸 |
+| `src/pages/AppHomepage/Dashboard/RecentOrCollectAppList.tsx` | 对齐最近和收藏应用的卡片布局 | 复用应用和应用项的共享图标块 | 核对操作关闭、交互及分类尺寸 |
 | `src/pages/AppHomepage/Dashboard/style.less` | 对齐工作台控件圆角 | 复用公共语义变量和原选择器 | 核对卡片及弹层布局 |
 | `src/pages/AuthService/index.tsx` | 认证页启动时加载轻量共享外观 | 由独立入口加载 `surface-modern.less` | 保留 React Root、路由及样式加载顺序 |
 | `src/pages/AuthService/login/index.tsx` | 在会话检测和自动登录期间隐藏登录页 | 串行检测会话及自动登录，等待时沿用 `preall` 的加载指示器 | 保留平台初始化、Entra 直连、客户端 SSO、账号回填及组织登录配置 |
@@ -162,7 +162,7 @@
 | `src/pages/Mobile/RecordList/View/CalendarView/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Mobile/RelationRow/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Mobile/components/RecordInfo/RecordAction/AiActionButtons/index.less` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
-| `src/pages/Mobile/components/RecordInfo/RecordInfo.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/Mobile/components/RecordInfo/RecordInfo.less` | 统一移动记录详情样式并使用 sRGB 透明阶 | 通过移动记录宿主选择器使用语义变量 | 核对明暗、记录弹层及独立页 |
 | `src/pages/Mobile/index.less` | 加载 Inter，桥接 Antd Mobile 明暗色并调整安全区及浮层圆角 | 在移动入口使用公共 sRGB 和语义变量，沿用移动组件容器 | 核对字体回退、安全区下限、浮层状态及旧 ActionSheet 类名的调用方 |
 | `src/pages/PageHeader/AppPkgHeader/AppDetail/index.less` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
 | `src/pages/PageHeader/AppPkgHeader/AppDetail/index.tsx` | 应用名称旁使用共享宝石图标块 | 复用原图标 URL、应用色及点击区域 | 核对尺寸、主题切换和应用菜单 |
@@ -226,8 +226,8 @@
 | `src/pages/workflow/WorkflowSettings/EditFlow/index.less` | 墨色／纸色透明阶、应用色透明阶、功能色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/workflow/WorkflowSettings/Header/index.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/workflow/WorkflowSettings/History/index.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
-| `src/pages/workflow/components/ExecDialog/index.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
-| `src/pages/workflow/components/SheetWorkflow/index.less` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/workflow/components/ExecDialog/index.less` | 对齐流程操作弹窗视觉与语义色 | 沿用弹窗选择器及应用色的 sRGB 透明变量 | 核对表单、按钮与暗色状态 |
+| `src/pages/workflow/components/SheetWorkflow/index.less` | 对齐工作表流程触发样式及应用色透明阶 | 复用公共 sRGB 变量和原选择器 | 核对触发按钮、选中状态和暗色 |
 | `src/pages/worksheet/common/CreateCustomBtn/CreateCustomBtn.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/worksheet/common/Sheet/SheetHeader.tsx` | 工作表的筛选、关闭、加行使用通用 Icon | 通过共享渲染器适配宿主，保留原点击和辅助类名 | 核对筛选重置、加行权限和操作入口布局 |
 | `src/pages/worksheet/common/ViewConfig/components/SelectStartOrEndControl/SelectStartOrEnd.less` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
@@ -270,7 +270,7 @@
 | `src/pages/worksheet/views/GunterView/components/SelectionIndicator/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/worksheet/views/ResourceView/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/router/Application/index.tsx` | 应用内层 Antd 主题使用可选 resolver | 共享 Context 缺省保留经典应用色 | 保留平台与应用两级 provider 的嵌套顺序 |
-| `src/router/globalEvents.ts` | 路由启动时安全读取和存储主题模式 | 公共存储助手降级 | 保持全局主题事件和初始化顺序 |
+| `src/router/globalEvents.ts` | 处理搜索面板全局快捷键并保留主题存储行为 | 通过路由全局事件识别可接管的输入环境 | 核对快捷键、输入法、焦点及主题初始化顺序 |
 | `src/router/index.tsx` | 挂载唯一桌面入口的样式、Provider、皮肤同步和路由观察器 | 公共挂载函数接收包装函数，观察器在 Router 内运行 | 核对旧书签归一化、路由监听与首屏同步顺序 |
 | `src/router/mountApp.tsx` | 复用主站启动链和可选树包装 | 仅消费传入的插槽与包装函数 | 保持路由、初始化顺序和共享挂载契约 |
 | `src/utils/commonRequestConsumers.spec.ts` | 移除已删除 Markdown 包装器的上传测试项 | 继续从真实消费方源码提取上传方法 | 保留仍使用请求边界的上传入口及其断言 |
@@ -284,6 +284,60 @@
 | `tools/audit-webview-compat.ts` | 验证受保护入口隔离、Chrome 103 兼容及桌面直接资源预算 | 以 index 哈希入口识别桌面资源，从受保护模板追踪源码依赖 | 核对 manifest、阻塞样式、可执行脚本和 gzip 总量 |
 | `tools/verify-modernization-drills.spec.ts` | 验证新版 Tier 1 路由首屏及 Tier 2 直接资源 | 用实际模板和带哈希的最小构建夹具执行演练 | 保留错误画布、孤儿资源、移动泄漏和合并冲突反例 |
 | `tools/verify-modernization-drills.ts` | 演练单入口路由、首屏、资源完整性及上游合并 | 使用服务器处理器、真实模板、生成 manifest 和临时共享克隆 | 核对现代桌面与移动隔离、接缝完整及零冲突 |
+
+## Wave 4 新增接缝
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `scripts/spec-fixtures/keywordSearchLoader.ts` | 为既有关键词回归测试加载真实的请求序号守卫 | 继续隔离浏览器项目选择及图片展示 | 核对请求失效、卸载清理及接口参数契约 |
+| `src/components/pay/contract/index.tsx` | 按需加载合同截图依赖 | 下载时加载画布和 PDF 模块 | 验证背景色解析和失败后版式复位 |
+| `src/pages/AppHomepage/Dashboard/BulletinBoard.tsx` | 统一工作台公告布局及状态 | 在现有公告组件中使用桌面样式和语义色 | 核对编辑权限、公告链接和空态 |
+| `src/pages/AppHomepage/Dashboard/CollectionCharts.tsx` | 对齐收藏图表区域样式 | 保留现有图表与加载逻辑 | 核对收藏切换和空态 |
+| `src/pages/Mobile/AppHome/components/AppGroupSkeleton.tsx` | 对齐应用分组骨架与实际网格 | 使用移动端语义色和尺寸 | 核对加载到实际应用的过渡 |
+| `src/pages/Mobile/AppHome/components/ApplicationItem/index.tsx` | 统一移动应用卡片视觉和交互 | 使用应用卡片局部样式和语义变量 | 核对普通应用、集成应用和入口行为 |
+| `src/pages/Mobile/Process/Card/index.less` | 对齐移动流程卡片间距和状态色 | 通过流程卡片选择器作用于当前宿主 | 核对高亮、选中和暗色 |
+| `src/pages/Mobile/Process/ProcessMatters.spec.ts` | 验证移动待办请求竞争与失败重试 | 使用可控的列表请求执行断言 | 核对搜索、分页和卸载后的请求结果 |
+| `src/pages/Mobile/Process/ProcessMatters.tsx` | 修复移动待办的分页、切换和错误重试 | 使用请求序号忽略已失效结果 | 核对筛选、重试、空状态和计数 |
+| `src/pages/Mobile/Process/index.less` | 统一移动流程页与记录视图内嵌样式 | 在移动流程宿主内使用主题令牌 | 核对空态与加载状态 |
+| `src/pages/Mobile/Record/index.tsx` | 延迟创建移动记录弹层 Store 并修正背景 | 首次打开建立 Store，后续打开复用 | 核对关闭卸载内容、再次打开和独立记录页 |
+| `src/pages/Mobile/RecordList/SheetRows/index.tsx` | 预览开启后才解析分组记录 | 沿用记录 ID 和关闭回调 | 核对分组与未分组的切换记录行为 |
+| `src/pages/Mobile/components/RecordInfo/RecordAction/index.less` | 对齐移动记录操作栏与按钮 | 使用语义边框及主题颜色 | 核对正常、编辑和禁用状态 |
+| `src/pages/PageHeader/components/GlobalSearch/GlobalSearch.spec.ts` | 验证全局搜索键盘、导航和请求边界 | 用独立夹具覆盖搜索交互 | 核对焦点、快捷键及异步竞态 |
+| `src/pages/PageHeader/components/GlobalSearch/index.less` | 统一全局搜索浮层样式 | 通过搜索浮层类名限定桌面主题 | 核对高亮、明暗对比及窄视口 |
+| `src/pages/PageHeader/components/GlobalSearch/index.tsx` | 整合命令面板搜索及键盘导航 | 沿用搜索接口和应用宿主路由 | 核对键盘与鼠标操作、异步响应和返回焦点 |
+| `src/pages/PageHeader/components/GlobalSearch/paletteUtils.ts` | 提供全局搜索面板的结果和操作处理 | 集中纯转换以及键盘目标计算 | 核对类别、选择和空结果 |
+| `src/pages/chat/containers/ChatList/Avatar/index.tsx` | 按需加载聊天设置抽屉 | 由抽屉可见性和 Suspense 控制模块加载 | 核对关闭销毁及重新读取设置 |
+| `src/pages/chat/containers/ChatList/Toolbar/Drawer.tsx` | 延迟加载右侧工具栏抽屉 | 首次打开加载模块，浮动抽屉保留内容 | 核对固定和弹出模式、尺寸及未读入口 |
+| `src/pages/chat/containers/ChatPanel/index.tsx` | 打开异步面板后恢复当前会话 | 初次挂载时读取最新 Redux 选择及会话缓存 | 核对普通会话、消息通知和重新打开 |
+| `src/pages/globalSearch/components/AppList.tsx` | 对齐搜索结果的应用卡片 | 复用应用图标和结果导航 | 核对点击、键盘高亮和权限 |
+| `src/pages/globalSearch/components/List.tsx` | 对齐通用搜索结果行 | 沿用搜索结果类型与路由 | 核对行布局及高亮 |
+| `src/pages/globalSearch/components/UserList.tsx` | 对齐搜索结果的联系人展示 | 沿用人员选择和信息入口 | 核对联系人行为与显示 |
+| `src/pages/globalSearch/containers/GlobalSearchAllContent.less` | 对齐搜索结果区域布局 | 通过搜索结果宿主限定样式 | 核对类别、空态及窄视口 |
+| `src/pages/globalSearch/containers/GlobalSearchAllContent.tsx` | 统一搜索结果列表状态和跳转 | 在既有分类和分页接口中管理结果 | 核对更多结果、搜索切换及空态 |
+| `src/pages/globalSearch/index.tsx` | 统一完整搜索页状态及导航 | 经路由与搜索参数衔接顶栏 | 核对直接访问、搜索类别和返回 |
+| `src/pages/globalSearch/utils.ts` | 共享搜索结果与导航辅助逻辑 | 集中从结果到路由参数的转换 | 核对已有跳转契约和链接参数 |
+| `src/pages/task/containers/taskGantt/component/ganttDialog/dataLifecycle.spec.ts` | 验证任务甘特数据及导出生命周期 | 异步截图模块用测试桩加载 | 核对请求失败和导出后清理 |
+| `src/pages/task/containers/taskGantt/component/ganttDialog/ganttDialog.export.spec.ts` | 验证任务甘特截图与失败回退 | 使用异步导入转换替换截图模块 | 核对失败后可重试和临时节点清理 |
+| `src/pages/task/containers/taskGantt/component/ganttDialog/index.tsx` | 点击导出时加载任务甘特截图模块 | 复用导出错误恢复及临时节点清理 | 核对截图和取消后重试 |
+| `src/pages/workflow/MyProcess/AppFilter/index.less` | 将应用筛选悬停色改用兼容变量 | 复用主题的主色透明阶 | 核对 Chrome 103 及明暗状态 |
+| `src/pages/workflow/MyProcess/Card/index.less` | 对齐流程卡片和按钮状态 | 通过流程卡片类名使用语义色 | 核对悬停、选中和焦点 |
+| `src/pages/workflow/MyProcess/Card/index.tsx` | 对齐流程摘要卡片的结构与操作 | 沿用流程数据和操作回调 | 核对流程状态及列表行为 |
+| `src/pages/workflow/MyProcess/Entry/getTodoCount.spec.ts` | 验证待办计数并发和失败恢复 | 用独立可控请求测试参数去重 | 核对不同参数、失败收敛与重试 |
+| `src/pages/workflow/MyProcess/Entry/index.tsx` | 修复待办计数并发时的挂起 | 按参数复用在途请求，失败回退到零值 | 核对顶栏、工作台和归档请求 |
+| `src/pages/workflow/MyProcess/Filter/index.less` | 对齐待办筛选视觉 | 复用兼容的语义色及边框 | 核对筛选状态和 Chrome 103 |
+| `src/pages/workflow/MyProcess/config.spec.ts` | 覆盖待办状态配置和颜色兼容 | 按实际配置及样式文件断言 | 核对状态统计及裸 color-mix 回归 |
+| `src/pages/workflow/MyProcess/config.ts` | 集中流程状态展示和标签配置 | 保留业务状态枚举和值域 | 核对审批、待办和结束状态 |
+| `src/pages/workflow/MyProcess/index.less` | 统一流程工作台整体样式 | 沿用流程工作台的语义样式作用域 | 核对现有布局与 Chrome 103 回退 |
+| `src/pages/workflow/socket/index.ts` | 从流程推送按需打开记录界面 | 在创建和详情事件触发时加载模块 | 核对草稿、刷新已开详情及加载失败提示 |
+| `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ImportDataFromExcel.tsx` | 拆分 Excel 导入 Socket 监听与对话框 | 保留原事件初始化函数的转导出 | 核对导入、配置和重置流程 |
+| `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/wsexcelSocket.spec.ts` | 验证 Excel 导入通知及错误报告的加载时机 | 用通知和 Socket 测试桩执行事件链 | 核对账号过滤、计数文案和错误报告入口 |
+| `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/wsexcelSocket.ts` | 从轻量模块注册 Excel 导入完成通知 | 用户点击后再加载错误报告 | 核对过滤、关闭通知和加载失败重试 |
+| `src/pages/worksheet/views/HierarchyMixView/index.tsx` | 按需加载组合层级视图的截图模块 | 在下载时使用异步截图并清理临时节点 | 核对图片尺寸及失败重试 |
+| `src/pages/worksheet/views/HierarchyVerticalView/index.tsx` | 按需加载纵向层级视图的截图模块 | 在下载时使用异步截图并清理临时节点 | 核对图片尺寸及失败重试 |
+| `src/router/App.tsx` | 延迟加载主壳聊天面板和门户页头 | 以会话状态及门户身份触发独立边界 | 核对常驻 ChatList、首次会话和门户导航 |
+| `src/socket/index.ts` | 主 Socket 使用轻量 Excel 导入监听 | 直接引用独立事件模块 | 核对初始化顺序与事件注册 |
+| `src/utils/control.ts` | 英文金额转大写只加载 en-US 词库 | 沿用金额预舍入和现有币种选项 | 核对繁简中文及自定义币种 |
+| `src/utils/formatNumberToWords.spec.ts` | 锁定单语言入口的金额显示兼容性 | 对照原 en-US 根入口和金额边界用例 | 核对半分位、负值、自定义币种和繁简中文 |
 
 ## 单入口验收与版本回退
 

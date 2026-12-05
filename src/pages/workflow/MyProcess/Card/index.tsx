@@ -3,8 +3,9 @@ import { Checkbox } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
-import { Icon, SvgIcon, UserHead } from 'ming-ui';
+import { Icon, UserHead } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
+import AppIconTile from 'src/components/AppIconTile';
 import { FLOW_FAIL_REASON } from 'src/pages/workflow/WorkflowSettings/History/config';
 import type { FormControl } from 'src/utils/controlTypes';
 import { dateConvertToUserZone } from 'src/utils/project';
@@ -48,10 +49,19 @@ export default class Card extends Component<any, any> {
         <div className="valignWrapper">
           <div className="examineTime">{this.renderTime()}</div>
           <div
+            role="button"
+            tabIndex={0}
             className="alreadyRead"
             onClick={event => {
               event.stopPropagation();
-              this.props.onAlreadyRead(item);
+              this.props['onAlreadyRead'](item);
+            }}
+            onKeyDown={event => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                event.stopPropagation();
+                this.props['onAlreadyRead'](item);
+              }
             }}
           >
             <Icon icon="ok" />
@@ -83,11 +93,14 @@ export default class Card extends Component<any, any> {
       const { operationType, operationTime } = workItem;
 
       if (type === 0) {
-        const instanceStatus = status === 3 || status === 4 ? instanceLog.status : status;
-        const { text, bg, shallowBg } = INSTANCELOG_STATUS[instanceStatus];
+        const instanceStatus = status === 3 || status === 4 ? instanceLog?.status : status;
+        const { text, bg, shallowBg } = INSTANCELOG_STATUS[instanceStatus] || {};
         RenderState = (
           <Fragment>
-            <div className="state bold valignWrapper" style={{ backgroundColor: shallowBg }}>
+            <div
+              className={cx('state bold valignWrapper', { 'state--tinted': Boolean(shallowBg) })}
+              style={{ backgroundColor: shallowBg }}
+            >
               <div className="Font13" style={{ color: bg }}>
                 {text}
               </div>
@@ -106,10 +119,14 @@ export default class Card extends Component<any, any> {
           </Fragment>
         );
       } else {
-        if (FLOW_NODE_TYPE_STATUS[flowNodeType][operationType]) {
-          const { text, color, shallowBg } = FLOW_NODE_TYPE_STATUS[flowNodeType][operationType];
+        const nodeStatus = FLOW_NODE_TYPE_STATUS[flowNodeType]?.[operationType];
+        if (nodeStatus) {
+          const { text, color, shallowBg } = nodeStatus;
           RenderState = (
-            <div className="state bold valignWrapper" style={{ color, backgroundColor: shallowBg }}>
+            <div
+              className={cx('state bold valignWrapper', { 'state--tinted': Boolean(shallowBg) })}
+              style={{ color, backgroundColor: shallowBg }}
+            >
               {text}
             </div>
           );
@@ -130,7 +147,7 @@ export default class Card extends Component<any, any> {
               <Fragment>
                 {timeConsuming}
                 <div
-                  style={{ height: 15, width: 1, backgroundColor: 'var(--color-text-tertiary)' }}
+                  style={{ height: 15, width: 1, backgroundColor: 'var(--color-border-primary)' }}
                   className="mLeft10"
                 />
               </Fragment>
@@ -168,7 +185,10 @@ export default class Card extends Component<any, any> {
         const instanceStatus = status === 3 || status === 4 ? (instanceLog ? instanceLog.status : status) : status;
         const { text, bg, shallowBg } = INSTANCELOG_STATUS[instanceStatus] || {};
         RenderResultState = (
-          <div className="state bold valignWrapper" style={{ backgroundColor: shallowBg }}>
+          <div
+            className={cx('state bold valignWrapper', { 'state--tinted': Boolean(shallowBg) })}
+            style={{ backgroundColor: shallowBg }}
+          >
             <div className="Font13" style={{ color: bg }}>
               {text}
             </div>
@@ -315,12 +335,19 @@ export default class Card extends Component<any, any> {
   }
   renderApp() {
     const { item } = this.props;
-    const { app, process } = item;
+    const { app = {}, process = {} } = item;
     return (
       <div className="valignWrapper flex overflowHidden mRight10">
-        <div className="appIcon" style={{ backgroundColor: app.iconColor }}>
-          <SvgIcon url={app.iconUrl} fill="#fff" size={18} addClassName="mTop2" />
-        </div>
+        <AppIconTile
+          className="appIconTile"
+          icon={app.icon}
+          iconUrl={app.iconUrl}
+          iconColor={app.iconColor}
+          size={22}
+          iconSize={14}
+          radiusToken="sm"
+          variant="app"
+        />
         <span className="textSecondary bold ellipsis" style={{ maxWidth: 460 }}>
           {app.name}
           <span className="dot" />
@@ -388,10 +415,23 @@ export default class Card extends Component<any, any> {
       </div>
     );
   }
+  handleCardKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.props['onClick']?.(event);
+    }
+  };
   override render() {
     const { onClick, approveChecked } = this.props;
     return (
-      <div className="cardWrapper pointer" onClick={onClick}>
+      <div
+        role="button"
+        tabIndex={0}
+        className={cx('cardWrapper pointer', { 'cardWrapper--checked': approveChecked })}
+        onClick={onClick}
+        onKeyDown={this.handleCardKeyDown}
+      >
         {this.renderHeader()}
         {this.renderBody()}
         {this.renderFooter()}

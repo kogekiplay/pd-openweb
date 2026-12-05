@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Provider } from 'react-redux';
 import cx from 'classnames';
 import { createGlobalStyle } from 'styled-components';
@@ -74,10 +74,11 @@ export const RecordInfoModal = (props: any) => {
     updateRow,
   } = props;
   const { className, visible, onClose } = props;
-  const store = useMemo(configureStore, []);
+  const storeRef = useRef<ReturnType<typeof configureStore> | null>(null);
   const [isEditable, setIsEditable] = useState(false);
 
   if (!visible) return null;
+  const store = storeRef.current ?? (storeRef.current = configureStore());
 
   const Content = (
     <Provider store={store}>
@@ -112,7 +113,7 @@ export const RecordInfoModal = (props: any) => {
       position="bottom"
       className={cx('mobileModal RecordInfoModal', className)}
       layerId={rowId}
-      bodyStyle={{ backgroundColor: 'var(--color-background-primary)!important' }}
+      bodyStyle={{ backgroundColor: 'var(--color-background-primary)' }}
       onClose={onClose}
       visible={visible}
     >

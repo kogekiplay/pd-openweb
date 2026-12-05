@@ -1,76 +1,11 @@
 import { Component } from 'react';
-import _ from 'lodash';
 import PropTypes from 'prop-types';
 import { antNotification } from 'ming-ui';
 import ConfigControl from './ConfigControl';
-import ErrorDialog from './ErrorDialog';
 import ImportConfig from './ImportConfig';
 import ImportExcel from './ImportExcel';
 
-export const wsexcelSocketInit = () => {
-  if (!window.IM) return;
-
-  IM.socket.on(
-    'wsexcel',
-    ({
-      accountIds,
-      addCount,
-      errorCount,
-      repeatCount,
-      skipCount,
-      updateCount,
-      id,
-      wsServiceErrorCount,
-      repeated,
-      isErrorMsg,
-    }) => {
-      if (_.includes(accountIds, md.global.Account.accountId)) {
-        const formatNum = num => {
-          return num.toString().replace(/(\d{1,3})(?=(?:\d{3})+$)/g, '$1,');
-        };
-
-        const aCount = addCount;
-        const eCount = errorCount;
-        const rCount = repeatCount;
-        const sCount = skipCount;
-        const uCount = updateCount;
-
-        const title = () => {
-          const txt1 = [
-            repeated !== 3 ? _l('新增%0行', formatNum(aCount)) : '',
-            uCount || repeated === 3 ? _l('更新%0行', formatNum(uCount)) : '',
-            eCount ? _l('其中%0行错误', formatNum(eCount)) : '',
-          ]
-            .filter(o => o)
-            .join(', ');
-          const txt2 =
-            sCount && rCount && sCount - rCount
-              ? '；' +
-                _l('跳过%0行（%1行重复，%2行错误）', formatNum(sCount), formatNum(rCount), formatNum(sCount - rCount))
-              : sCount && rCount
-                ? '；' + _l('跳过%0行重复', formatNum(sCount))
-                : sCount
-                  ? '；' + _l('跳过%0行错误', formatNum(sCount))
-                  : '';
-
-          return txt1 + txt2;
-        };
-
-        antNotification.close(id);
-        antNotification.success({
-          key: 'wsServiceErrorCountDialog',
-          message: _l('导入完成'),
-          description: wsServiceErrorCount > 0 ? _l('导入完成，部分数据未导入。请查看错误报告后重试') : title(),
-          btnText: isErrorMsg ? _l('查看错误报告') : '',
-          onBtnClick: () => {
-            ErrorDialog({ fileKey: id });
-            antNotification.close('wsServiceErrorCountDialog');
-          },
-        });
-      }
-    },
-  );
-};
+export { wsexcelSocketInit } from './wsexcelSocket';
 
 function getInitialImportState() {
   return {

@@ -101,11 +101,14 @@
   .batchApprovalFooter {
     display: flex;
     padding: 17px 13px;
+    padding-bottom: calc(~'17px + constant(safe-area-inset-bottom)');
+    padding-bottom: calc(~'17px + env(safe-area-inset-bottom)');
     font-weight: 700;
-    box-shadow: 0 -6px 12px rgba(0, 0, 0, 0.12);
+    box-shadow: var(--shadow-lg);
     background-color: var(--color-background-card);
+    border-top: 1px solid var(--color-border-secondary);
     font-size: 15px;
-    border-radius: 8px 8px 0 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
     z-index: 2;
     position: absolute;
     bottom: 0;
@@ -114,12 +117,16 @@
     .rejectApprove {
       color: var(--color-text-tertiary);
       text-align: center;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       padding: var(--space-1) 15px;
-      border-radius: 24px;
+      border-radius: var(--radius-pill);
       border: 1px solid var(--color-border-primary);
       background-color: var(--color-background-primary);
       .MdLoader-path {
-        stroke: #fff;
+        stroke: var(--color-white);
       }
     }
     .passApprove {
@@ -156,6 +163,19 @@
 
     &.bottom100 {
       bottom: 100px;
+    }
+  }
+  .processLoadErrorBar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-text-secondary);
+    font-size: var(--font-sm);
+    .retryBtn {
+      margin-left: var(--space-2);
+      color: var(--color-primary-text);
+      font-weight: 500;
     }
   }
 }

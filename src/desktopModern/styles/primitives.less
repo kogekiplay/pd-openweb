@@ -385,6 +385,7 @@ html[data-pd-desktop='1'] {
   .ant-drawer {
     .ant-drawer-section {
       background-color: var(--pd-elevated-bg) !important;
+      border: 1px solid var(--pd-border-hairline);
       box-shadow: var(--pd-shadow-float) !important;
     }
 
@@ -486,6 +487,28 @@ html[data-pd-desktop='1'] {
     &:active:not(:disabled) {
       transform: scale(0.98);
     }
+  }
+}
+
+/* 深空暗色（非微透）统一浮层细描边，防止菜单、筛选浮层与命令面板融底 */
+html[data-pd-desktop='1'][data-pd-skin='deep-space'] {
+  .ming.Menu,
+  .MenuBox,
+  .workSheetFilter:not(.singleFilter),
+  .globalSearchPalette,
+  .ant-popover-container,
+  .ant-dropdown-menu,
+  .ant-select-dropdown,
+  .ant-modal-container,
+  .ant-drawer-section,
+  .mui-dialog-dialog,
+  .fc-more-popover {
+    border: 1px solid var(--pd-border-hairline);
+  }
+
+  .MenuBox .ming.Menu,
+  .workSheetFilter .ming.Menu {
+    border: none;
   }
 }
 

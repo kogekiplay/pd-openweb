@@ -58,8 +58,9 @@ const DESKTOP_ENTRY_KEY = /^index-[0-9a-f]+$/;
 const DESKTOP_STARTUP_VALUE = /(?:^|[^\w-])data-pd-desktop(?![\w-])/;
 const MIN_DESKTOP_JS_BYTES = 500;
 const KIB = 1024;
-// 上一次双入口构建的主站直接资源基线向上取整（含静态语言脚本，JS 3792、CSS 540 KiB），加原有增量预算。
-const DESKTOP_ENTRY_BUDGET_KIB = { js: 3817, css: 552 };
+// Wave 4 发布产物的直连资源为 3032.1 KiB JS 和 187.9 KiB CSS，包含静态语言脚本。
+// 为后续迭代预留约 203 KiB JS 和 72 KiB CSS。
+const DESKTOP_ENTRY_BUDGET_KIB = { js: 3235, css: 260 };
 const JAVASCRIPT_MIME =
   /^(?:application\/(?:x-)?(?:ecmascript|javascript)|text\/(?:(?:x-)?(?:ecmascript|javascript)|javascript1\.[0-5]|jscript|livescript))$/i;
 const ASSET_ORIGIN = 'https://build.invalid';

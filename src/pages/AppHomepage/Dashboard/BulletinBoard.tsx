@@ -35,24 +35,50 @@ const CarouselWrapper = styled(Carousel)`
       }
     }
   }
+  .bulletinSlide {
+    overflow: hidden;
+    outline: none;
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--pd-focus-ring, var(--color-primary-focus));
+    }
+  }
   .image {
     background-color: var(--color-background-inverse);
     background-repeat: no-repeat;
     background-position: center;
     background-size: cover;
-    transition: all 2s ease;
+    transition: transform 0.24s ease-out;
     &:hover {
-      transform: scale(1.05);
+      transform: scale(1.03);
     }
   }
   .explain {
     position: absolute;
     bottom: 0;
+    left: 0;
+    right: 0;
     width: 100%;
     max-height: 100%;
-    padding: ${({ isMobile }) => (isMobile ? '10px 70px 10px 16px' : '24px 160px 16px 16px')};
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(9, 5, 5, 0.03) 16%, rgba(0, 0, 0, 0.28) 100%);
+    padding: ${({ isMobile }) =>
+      isMobile ? 'var(--space-4) 70px 10px var(--space-4)' : 'var(--space-8) 160px var(--space-4) var(--space-4)'};
+    isolation: isolate;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        var(--color-background-inverse) 54%,
+        var(--color-background-inverse) 100%
+      );
+      opacity: 0.78;
+    }
     .titleText {
+      position: relative;
+      z-index: 1;
       color: var(--color-white);
       font-size: ${({ isMobile }) => (isMobile ? '15px' : '17px')};
       font-weight: bold;
@@ -68,7 +94,7 @@ const BulletinSkeleton = styled.div`
     width: 100%;
     height: 100%;
     background-color: var(--color-background-secondary);
-    border-radius: 11px;
+    border-radius: var(--radius-md);
   }
 `;
 
@@ -92,12 +118,27 @@ export default function BulletinBoard(props) {
         .map((item, i) => {
           const imageUrl = isMobile ? `${item.url}${item.url.includes('?') ? '&' : '?'}imageView2/2/h/400` : item.url;
 
+          const openLink = item.link ? () => window.open(item.link) : undefined;
+
           return (
             <div
               key={i}
-              className="Relative"
+              className="Relative bulletinSlide"
               style={{ height: `${height}px` }}
-              onClick={item.link ? () => window.open(item.link) : _.noop}
+              role={openLink ? 'button' : undefined}
+              tabIndex={openLink ? 0 : undefined}
+              aria-label={openLink ? item.title || _l('查看公告') : undefined}
+              onClick={openLink || _.noop}
+              onKeyDown={
+                openLink
+                  ? e => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openLink();
+                      }
+                    }
+                  : undefined
+              }
             >
               <div
                 className={cx('image', { pointer: item.link })}

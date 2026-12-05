@@ -592,6 +592,199 @@ html[data-pd-desktop='1'] {
       border-radius: var(--pd-radius-md, var(--radius-md));
     }
   }
+
+  .myProcessWrapper {
+    background-color: var(--pd-shell-bg);
+
+    .myProcessheader {
+      background-color: var(--pd-surface-bg);
+      border-bottom: 1px solid var(--pd-border-hairline);
+      box-shadow: none;
+
+      .title span {
+        letter-spacing: -0.01em;
+      }
+    }
+
+    .statesTab {
+      .item {
+        color: var(--pd-text-secondary);
+        transition: color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        &:before {
+          height: 2px;
+          border-radius: var(--radius-pill);
+          background-color: var(--pd-accent);
+        }
+
+        &.active {
+          color: var(--pd-accent-text);
+        }
+      }
+
+      .processCount {
+        font-variant-numeric: tabular-nums lining-nums;
+      }
+
+      .cuttingLine {
+        background-color: var(--pd-border-subtle);
+      }
+    }
+
+    .filterWrapper {
+      .allRead,
+      .passApprove,
+      .rejectApprove {
+        border-radius: var(--radius-pill);
+        transition:
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          color var(--pd-duration-fast) var(--pd-ease-out-expo);
+      }
+
+      .passApprove,
+      .rejectApprove {
+        border-color: var(--pd-border-subtle);
+        background-color: var(--pd-surface-bg);
+      }
+    }
+
+    .filterNav {
+      background-color: var(--pd-subtle-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+
+      .item {
+        color: var(--pd-text-secondary);
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+        transition:
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          color var(--pd-duration-fast) var(--pd-ease-out-expo);
+      }
+
+      .active {
+        background-color: var(--pd-surface-bg);
+        color: var(--pd-accent-text);
+        box-shadow: var(--pd-shadow-card);
+      }
+    }
+
+    .processFilterTarget {
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &.active {
+        background-color: var(--pd-accent-soft);
+        color: var(--pd-accent-text) !important;
+      }
+    }
+
+    .processFilterDrawerWrapper {
+      .wrapper {
+        background-color: var(--pd-surface-bg);
+        border: 1px solid var(--pd-border-hairline);
+        border-radius: var(--pd-radius-lg, var(--radius-lg));
+        box-shadow: var(--pd-shadow-card);
+      }
+
+      .header {
+        border-bottom-color: var(--pd-border-hairline);
+      }
+
+      .itemWrapper,
+      .inputWrapper input {
+        border-color: var(--pd-input-border);
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+        background-color: var(--pd-surface-bg);
+      }
+
+      .appItem .content,
+      .processesItem {
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+        transition: background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        &.active {
+          background-color: var(--pd-accent-soft);
+          color: var(--pd-accent-text);
+        }
+      }
+    }
+
+    .cardWrapper {
+      background-color: var(--pd-surface-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-lg, var(--radius-lg));
+      box-shadow: var(--pd-shadow-card);
+      transition:
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo),
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &.cardWrapper--checked {
+        border-color: var(--pd-accent);
+      }
+
+      &:focus-visible {
+        border-color: var(--pd-accent);
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+
+      .cardHeader {
+        font-variant-numeric: tabular-nums lining-nums;
+
+        .state {
+          border-radius: var(--radius-pill);
+        }
+      }
+
+      .cardBody .avatarWrapper {
+        background-color: var(--pd-subtle-bg);
+        border-color: var(--pd-border-hairline);
+        border-radius: var(--radius-pill);
+      }
+    }
+  }
+
+  .sheetWorkflowWrapper {
+    .workflowCard {
+      background-color: var(--pd-surface-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-lg, var(--radius-lg));
+      box-shadow: var(--pd-shadow-card);
+      transition:
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo),
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+    }
+  }
+
+  .workflowStepHeader {
+    .stepTitle {
+      border-radius: var(--radius-pill);
+    }
+
+    .workflowStepIcon {
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      box-shadow: var(--pd-shadow-card);
+    }
+
+    .headerBtn {
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+    }
+
+    .iconWrap {
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      transition: background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+    }
+
+    .operationTime {
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -653,6 +846,30 @@ html[data-pd-desktop='1'] {
     }
 
     .workflowHistoryWrap .workflowHistoryContentWrap li.historyListItem:hover {
+      background-color: var(--pd-hover-bg);
+    }
+
+    .myProcessWrapper {
+      .statesTab .item:not(.active):hover {
+        color: var(--pd-text-primary);
+      }
+
+      .processFilterTarget:not(.active):hover {
+        background-color: var(--pd-hover-bg);
+      }
+
+      .cardWrapper:hover {
+        border-color: var(--pd-border-subtle);
+        box-shadow: var(--pd-shadow-card-hover);
+      }
+    }
+
+    .sheetWorkflowWrapper .workflowCard:hover {
+      border-color: var(--pd-border-subtle);
+      box-shadow: var(--pd-shadow-card-hover);
+    }
+
+    .workflowStepHeader .iconWrap:hover {
       background-color: var(--pd-hover-bg);
     }
   }

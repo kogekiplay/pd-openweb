@@ -1,6 +1,5 @@
 import { Component, Fragment, type MouseEvent } from 'react';
 import axios from 'axios';
-import html2canvas from 'html2canvas';
 import _ from 'lodash';
 import moment from 'moment';
 import PropTypes from 'prop-types';
@@ -224,7 +223,8 @@ export default class GanttDialog extends Component<GanttDialogProps, GanttDialog
       return undefined;
     }
 
-    html2canvas(target)
+    import('html2canvas')
+      .then(({ default: html2canvas }) => html2canvas(target))
       .then(canvas => {
         try {
           const newCanvas = document.getElementById('ganttCanvas');

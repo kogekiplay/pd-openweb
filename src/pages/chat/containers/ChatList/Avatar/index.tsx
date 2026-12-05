@@ -1,15 +1,16 @@
-import { Fragment, useState } from 'react';
+import { Fragment, lazy, Suspense, useState } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import { Drawer } from 'antd';
 import _ from 'lodash';
 import { Tooltip } from 'ming-ui/antd-components';
-import Setting from 'src/pages/chat/containers/SettingDrawer';
 import User from 'src/pages/chat/containers/UserDrawer';
 import * as actions from 'src/pages/chat/redux/actions';
 import Avatar from 'src/pages/PageHeader/components/Avatar';
 import type { RootState } from 'src/redux/types';
 import type { UserDrawerProps } from 'src/pages/chat/containers/UserDrawer';
+
+const Setting = lazy(() => import('src/pages/chat/containers/SettingDrawer'));
 
 /**
  * 本组件真实 4 个 props：
@@ -105,7 +106,9 @@ const AvatarSetting = (props: AvatarSettingProps) => {
           zIndex: 20,
         }}
       >
-        <Setting defaultNavType={defaultNavType} onClose={() => setToolbarConfig({ settingDrawerVisible: false })} />
+        <Suspense fallback={null}>
+          <Setting defaultNavType={defaultNavType} onClose={() => setToolbarConfig({ settingDrawerVisible: false })} />
+        </Suspense>
       </Drawer>
     </Fragment>
   );

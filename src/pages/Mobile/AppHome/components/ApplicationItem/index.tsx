@@ -1,10 +1,10 @@
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Icon, SvgIcon } from 'ming-ui';
+import { Icon } from 'ming-ui';
+import AppIconTile from 'src/components/AppIconTile';
 import AppStatus from 'src/pages/AppHomepage/AppCenter/components/AppStatus';
 import { transferExternalLinkUrl } from 'src/pages/AppHomepage/AppCenter/utils';
-import { getAppOrItemColor } from 'src/pages/AppHomepage/Dashboard/utils.js';
 import { generateRandomPassword } from 'src/utils/common';
 import { addBehaviorLog } from 'src/utils/project';
 
@@ -12,7 +12,7 @@ const AppItemWrap = styled.div`
   display: flex;
   align-items: center;
   background-color: var(--color-background-tertiary);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   width: calc(50% - 5px);
   height: 56px;
   margin-bottom: 10px;
@@ -21,24 +21,21 @@ const AppItemWrap = styled.div`
   &.empty {
     background-color: var(--color-background-primary);
   }
+  .appIconTile {
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
   .iconWrap {
     width: ${({ radius }) => radius + 'px'};
     height: ${({ radius }) => radius + 'px'};
-    border-radius: 50%;
+    border-radius: var(--radius-md);
     color: var(--color-white);
     font-size: 32px;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
     margin-right: 10px;
-
-    .svgWrap {
-      height: inherit;
-      & > div {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: inherit;
-      }
-    }
   }
   .appName {
     min-width: 0;
@@ -88,6 +85,58 @@ export default function ApplicationItem(props) {
   const itemName = _.get(_.find(myPlatformLang, { key: itemId }), 'value') || data.itemName;
 
   const { className, index, iconSize, radius = 40 } = rest;
+  const resolvedIconUrl = type ? itemUrl || iconUrl : iconUrl;
+
+  const renderTile = (tileSize: number, tileIconSize: number, radiusToken: 'sm' | 'md' | 'lg' | 'xl') => {
+    if (id === 'add') {
+      return (
+        <div
+          className={cx('appIconTile', { iconWrap: direction === 'horizontal' })}
+          style={{
+            width: tileSize,
+            height: tileSize,
+            borderRadius: `var(--radius-${radiusToken})`,
+            backgroundColor: 'var(--color-background-secondary)',
+            border: '1px dashed var(--color-border-primary)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Icon icon={icon || 'plus'} className="Font24 textSecondary" />
+        </div>
+      );
+    }
+
+    if (resolvedIconUrl || !icon) {
+      return (
+        <AppIconTile
+          className="appIconTile"
+          icon={icon}
+          iconUrl={resolvedIconUrl}
+          iconColor={data.iconColor}
+          size={tileSize}
+          iconSize={tileIconSize}
+          radiusToken={radiusToken}
+          variant={type ? 'item' : 'app'}
+        />
+      );
+    }
+
+    return (
+      <div
+        className="iconWrap"
+        style={{
+          width: tileSize,
+          height: tileSize,
+          borderRadius: `var(--radius-${radiusToken})`,
+          backgroundColor: data.iconColor || 'var(--color-primary-solid)',
+        }}
+      >
+        <Icon icon={icon} style={{ fontSize: tileIconSize, color: 'var(--color-white)' }} />
+      </div>
+    );
+  };
 
   // 应用/应用项 水平显示
   if (direction === 'horizontal') {
@@ -99,6 +148,8 @@ export default function ApplicationItem(props) {
         />
       );
     }
+
+    const horizontalRadiusToken = radius >= 52 ? 'xl' : radius >= 30 ? 'md' : 'sm';
 
     return (
       <AppItemWrap
@@ -126,21 +177,7 @@ export default function ApplicationItem(props) {
           window.mobileNavigateTo(`/mobile/app/${id}`);
         }}
       >
-        <div
-          className="iconWrap"
-          style={{ backgroundColor: type ? getAppOrItemColor(data, true).bg : getAppOrItemColor(data).bg }}
-        >
-          {iconUrl ? (
-            <SvgIcon
-              className="svgWrap"
-              url={type ? itemUrl : iconUrl}
-              fill={type ? getAppOrItemColor(data, true).iconColor : getAppOrItemColor(data).iconColor}
-              size={iconSize || 30}
-            />
-          ) : (
-            <Icon icon={icon} className="Font30" />
-          )}
-        </div>
+        {renderTile(radius, iconSize || Math.round(radius * 0.56), horizontalRadiusToken)}
         <div className="appName flex">
           <div className={cx('name', { app: !type, ellipsis: type })}>{type ? itemName : name}</div>
           {type ? <div className="des ellipsis Font12 textTertiary">{name}</div> : null}
@@ -185,18 +222,9 @@ export default function ApplicationItem(props) {
       >
         <div
           className="myAppItemDetail TxtCenter Relative"
-          style={{ backgroundColor: type ? getAppOrItemColor(data, true).bg : getAppOrItemColor(data).bg }}
+          style={{ backgroundColor: 'transparent', borderRadius: 'var(--radius-xl)' }}
         >
-          {iconUrl ? (
-            <SvgIcon
-              className="svgWrap"
-              url={type ? itemUrl : iconUrl}
-              fill={type ? getAppOrItemColor(data, true).iconColor : getAppOrItemColor(data).iconColor}
-              size={32}
-            />
-          ) : (
-            <Icon icon={icon} className="Font30" />
-          )}
+          {renderTile(56, 30, 'xl')}
           {id === 'add' || (!fixed && !isUpgrade && !isNew && isGoodsStatus) ? null : (
             <AppStatus isGoodsStatus={isGoodsStatus} isNew={isNew} fixed={fixed} isUpgrade={isUpgrade} />
           )}

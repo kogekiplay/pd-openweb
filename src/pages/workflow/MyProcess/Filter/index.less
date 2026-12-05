@@ -41,11 +41,11 @@
     padding: 0 var(--space-4);
     border-bottom: 1px solid var(--color-border-secondary);
     .reset {
-      /* 「重置」是文字，而且本来就按 90% 淡了一档；基色换成深一档的，
-         hover 态（下面那行）已经是 --color-primary-text，这样两个态才是同一套。 */
-      color: color-mix(in srgb, var(--color-primary-text) 90%, transparent);
+      color: var(--color-primary-text);
+      opacity: 0.9;
       margin: 0 var(--space-5);
       &:hover {
+        opacity: 1;
         color: var(--color-primary-text) !important;
       }
     }
@@ -206,7 +206,7 @@
         background-color: var(--color-background-hover);
       }
       &.active {
-        background-color: color-mix(in srgb, var(--color-primary-focus) 10%, transparent);
+        background-color: var(--color-primary-transparent);
       }
     }
   }
@@ -218,7 +218,7 @@
       background-color: var(--color-background-hover);
     }
     &.active {
-      background-color: color-mix(in srgb, var(--color-primary-focus) 10%, transparent);
+      background-color: var(--color-primary-transparent);
     }
   }
 }

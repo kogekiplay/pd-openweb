@@ -109,6 +109,8 @@ const tabs = [
 export default class ProcessMatters extends Component<any, any> {
   declare request: ApiResult | undefined;
   declare signature: Signature | null | undefined;
+  private isUnmounted = false;
+  private listRequestSeq = 0;
 
   constructor(props) {
     super(props);
@@ -122,6 +124,7 @@ export default class ProcessMatters extends Component<any, any> {
       pageSize: 30,
       list: [],
       loading: false,
+      loadError: false,
       isMore: true,
       bottomTab: bottomTab,
       topTab: savedTabs.topTab
@@ -156,6 +159,32 @@ export default class ProcessMatters extends Component<any, any> {
 
     localStorage.removeItem('currentProcessTab');
   }
+  override componentWillUnmount() {
+    this.isUnmounted = true;
+    this.listRequestSeq += 1;
+    this.request?.abort();
+    this.request = undefined;
+  }
+  resetAndReloadList(nextState: Record<string, any>) {
+    this.listRequestSeq += 1;
+    if (this.request) {
+      this.request.abort();
+      this.request = undefined;
+    }
+    this.setState(
+      {
+        loading: false,
+        loadError: false,
+        pageIndex: 1,
+        isMore: true,
+        list: [],
+        ...nextState,
+      },
+      () => {
+        this.getTodoList();
+      },
+    );
+  }
   getTodoList() {
     const param: Record<string, any> = {};
     const { loading, isMore, topTab, bottomTab, searchValue, sortParam, queryParam } = this.state;
@@ -165,8 +194,11 @@ export default class ProcessMatters extends Component<any, any> {
       return;
     }
 
+    const requestSeq = ++this.listRequestSeq;
+
     this.setState({
       loading: true,
+      loadError: false,
     });
 
     if (this.request) {
@@ -181,8 +213,8 @@ export default class ProcessMatters extends Component<any, any> {
       param.apkId = appId;
     }
 
-    const { pageIndex, pageSize, list } = this.state;
-    this.request = instanceVersion.getTodoList({
+    const { pageIndex, pageSize } = this.state;
+    const request = instanceVersion.getTodoList({
       pageSize,
       pageIndex,
       ...(topTab ? topTab.param : bottomTab.param),
@@ -190,15 +222,31 @@ export default class ProcessMatters extends Component<any, any> {
       ...formatQueryParam(queryParam),
       ...param,
     });
+    this.request = request;
 
-    this.request.then(result => {
-      this.setState({
-        list: list.concat(result),
-        loading: false,
-        pageIndex: pageIndex + 1,
-        isMore: result.length === pageSize,
+    request
+      .then(result => {
+        if (this.isUnmounted || this.listRequestSeq !== requestSeq || this.request !== request) {
+          return;
+        }
+        const items = Array.isArray(result) ? result : [];
+        this.setState((prevState: { list: typeof items }) => ({
+          list: pageIndex === 1 ? items : prevState.list.concat(items),
+          loading: false,
+          loadError: false,
+          pageIndex: pageIndex + 1,
+          isMore: items.length === pageSize,
+        }));
+      })
+      .catch(() => {
+        if (this.isUnmounted || this.listRequestSeq !== requestSeq || this.request !== request) {
+          return;
+        }
+        this.setState({
+          loading: false,
+          loadError: true,
+        });
       });
-    });
   }
   getTodoCount() {
     const { appId } = getRequest();
@@ -207,40 +255,39 @@ export default class ProcessMatters extends Component<any, any> {
       Promise.all([
         instanceVersion.getTodoListFilter({ type: 4 }).then(),
         instanceVersion.getTodoListFilter({ type: 3 }).then(),
-      ]).then(result => {
-        const [approveList, writeList] = result;
-        const approve = _.find(approveList, { app: { id: appId } });
-        const write = _.find(writeList, { app: { id: appId } });
-        const appCount = {
-          approveCount: approve ? approve.count : 0,
-          writeCount: write ? write.count : 0,
-        };
-        this.setState({
-          appCount,
-        });
-        if (!appCount.approveCount && !appCount.writeCount) {
-          history.replaceState(null, '', location.origin + location.pathname);
-          getTodoCount().then(countData => {
-            this.setState(
-              {
-                countData,
-                loading: false,
-                pageIndex: 1,
-                isMore: true,
-              },
-              () => {
-                this.getTodoList();
-              },
-            );
+      ])
+        .then(result => {
+          if (this.isUnmounted) return;
+          const [approveList, writeList] = result;
+          const approve = _.find(approveList, { app: { id: appId } });
+          const write = _.find(writeList, { app: { id: appId } });
+          const appCount = {
+            approveCount: approve ? approve.count : 0,
+            writeCount: write ? write.count : 0,
+          };
+          this.setState({
+            appCount,
           });
-        }
-      });
+          if (!appCount.approveCount && !appCount.writeCount) {
+            history.replaceState(null, '', location.origin + location.pathname);
+            getTodoCount()
+              .then(countData => {
+                if (this.isUnmounted) return;
+                this.resetAndReloadList({ countData });
+              })
+              .catch(() => {});
+          }
+        })
+        .catch(() => {});
     } else {
-      getTodoCount().then(countData => {
-        this.setState({
-          countData,
-        });
-      });
+      getTodoCount()
+        .then(countData => {
+          if (this.isUnmounted) return;
+          this.setState({
+            countData,
+          });
+        })
+        .catch(() => {});
     }
   }
   saveCurrentTab = (topTab, bottomTab) => {
@@ -251,37 +298,25 @@ export default class ProcessMatters extends Component<any, any> {
   };
   handleChangeCompleteTab = tab => {
     this.saveCurrentTab(tab.tabs[0], tab);
-    this.setState(
-      {
-        loading: false,
-        pageIndex: 1,
-        isMore: true,
-        list: [],
-        bottomTab: tab,
-        topTab: tab.tabs[0],
-      },
-      () => {
-        this.getTodoList();
-      },
-    );
+    this.resetAndReloadList({
+      bottomTab: tab,
+      topTab: tab.tabs[0],
+    });
   };
   handleChangeTopTab = tab => {
     this.saveCurrentTab(tab, this.state.bottomTab);
-    this.setState(
-      {
-        loading: false,
-        pageIndex: 1,
-        isMore: true,
-        list: [],
-        topTab: tab,
-      },
-      () => {
-        this.getTodoList();
-      },
-    );
+    this.resetAndReloadList({
+      topTab: tab,
+    });
   };
   handleScrollEnd = () => {
+    if (this.state['loadError']) return;
     this.getTodoList();
+  };
+  handleRetryLoad = () => {
+    this.setState({ loadError: false }, () => {
+      this.getTodoList();
+    });
   };
   handleApproveDone = ({ workId }: { workId?: string; [key: string]: any }) => {
     const { list, countData, appCount, topTab = {} } = this.state;
@@ -402,25 +437,19 @@ export default class ProcessMatters extends Component<any, any> {
         selects,
       })
       .then(result => {
-        const { success = [], fail = [] } = result;
+        if (this.isUnmounted) return;
+        const { success = [], fail = [] } = result || {};
 
         const callBack = () => {
           handler.close();
-          this.setState(
-            {
-              batchLoadingType: false,
-              batchApproval: false,
-              rejectVisible: false,
-              approveCards: [],
-              list: [],
-              pageIndex: 1,
-              isMore: true,
-            },
-            () => {
-              this.getTodoCount();
-              this.getTodoList();
-            },
-          );
+          if (this.isUnmounted) return;
+          this.resetAndReloadList({
+            batchLoadingType: '',
+            batchApproval: false,
+            rejectVisible: false,
+            approveCards: [],
+          });
+          this.getTodoCount();
         };
 
         const handler = ActionSheet.show({
@@ -444,7 +473,7 @@ export default class ProcessMatters extends Component<any, any> {
                         const [id, workId] = key.split(',');
                         const card = _.find(cards, { id, workId });
                         return card ? (
-                          <div className="textPrimary Font15 mBottom3">{`${card.entityName}: ${card.title || _l('未命名')}`}</div>
+                          <div key={key} className="textPrimary Font15 mBottom3">{`${card.entityName}: ${card.title || _l('未命名')}`}</div>
                         ) : null;
                       })}
                     </div>
@@ -458,6 +487,11 @@ export default class ProcessMatters extends Component<any, any> {
           ),
           onClose: callBack,
         });
+      })
+      .catch(() => {
+        if (this.isUnmounted) return;
+        this.setState({ batchLoadingType: '' });
+        alert(_l('操作失败，请重试'), 2);
       });
   };
   renderSignatureDialog() {
@@ -728,18 +762,9 @@ export default class ProcessMatters extends Component<any, any> {
           onClose={() => this.setState({ sortVisible: false })}
           sort={sortParam}
           onSort={data => {
-            this.setState(
-              {
-                loading: false,
-                pageIndex: 1,
-                isMore: true,
-                list: [],
-                sortParam: data,
-              },
-              () => {
-                this.getTodoList();
-              },
-            );
+            this.resetAndReloadList({
+              sortParam: data,
+            });
           }}
         />
         <Filter
@@ -749,18 +774,9 @@ export default class ProcessMatters extends Component<any, any> {
           onClose={() => this.setState({ filterVisible: false })}
           query={queryParam}
           onQuery={data => {
-            this.setState(
-              {
-                loading: false,
-                pageIndex: 1,
-                isMore: true,
-                list: [],
-                queryParam: data,
-              },
-              () => {
-                this.getTodoList();
-              },
-            );
+            this.resetAndReloadList({
+              queryParam: data,
+            });
           }}
         />
       </div>
@@ -776,8 +792,21 @@ export default class ProcessMatters extends Component<any, any> {
       </div>
     );
   }
+  renderLoadError() {
+    return (
+      <div className="withoutData">
+        <div className="icnoWrapper">
+          <Icon icon="error1" />
+        </div>
+        <span>{_l('加载失败，请检查网络后重试')}</span>
+        <Button color="primary" size="small" className="mTop16" onClick={this.handleRetryLoad}>
+          {_l('重新加载')}
+        </Button>
+      </div>
+    );
+  }
   renderContent() {
-    const { batchApproval, list, loading, pageIndex, filter, bottomTab, topTab, approveCards } = this.state;
+    const { batchApproval, list, loading, loadError, pageIndex, filter, bottomTab, topTab, approveCards } = this.state;
     return (
       <ScrollView className="flex" onScrollEnd={this.handleScrollEnd}>
         {list.map(item => (
@@ -816,7 +845,16 @@ export default class ProcessMatters extends Component<any, any> {
             <LoadDiv size="middle" />
           </div>
         ) : null}
-        {!loading && _.isEmpty(list) ? this.renderWithoutData() : null}
+        {!loading && loadError && _.isEmpty(list) ? this.renderLoadError() : null}
+        {!loading && loadError && !_.isEmpty(list) ? (
+          <div className="processLoadErrorBar">
+            <span>{_l('加载失败')}</span>
+            <span className="retryBtn pointer" onClick={this.handleRetryLoad}>
+              {_l('点击重试')}
+            </span>
+          </div>
+        ) : null}
+        {!loading && !loadError && _.isEmpty(list) ? this.renderWithoutData() : null}
       </ScrollView>
     );
   }

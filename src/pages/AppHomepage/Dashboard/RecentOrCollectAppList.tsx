@@ -35,11 +35,18 @@ const Wrapper = styled.div`
     border-radius: var(--radius-md);
     margin: var(--space-1) 0;
     cursor: pointer;
-    &:hover {
+    &:hover,
+    &:focus-within {
       background: var(--color-background-hover);
       .markStarIcon {
-        display: block;
+        display: inline-flex;
       }
+    }
+  }
+  @media (hover: none) and (pointer: coarse) {
+    .appItemWrapper .markStarIcon {
+      display: inline-flex;
+      opacity: 0.72;
     }
   }
 `;
@@ -67,15 +74,22 @@ const AppItem = styled.div`
   }
   .markStarIcon {
     display: none;
+    align-items: center;
+    justify-content: center;
     text-align: center;
     width: 32px;
     height: 32px;
     min-width: 32px;
     line-height: 32px;
     margin-right: -4px;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     &:hover {
       background: var(--color-background-hover);
+      opacity: 1;
+    }
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--pd-focus-ring, var(--color-primary-focus));
     }
 
     .icon-task-star {
@@ -250,6 +264,10 @@ const RecentOrCollectAppList = (props: any) => {
           <Tooltip title={item.isMarked ? _l('取消收藏') : _l('收藏')} placement="bottom">
             <div
               className="markStarIcon stopPropagation"
+              role="button"
+              tabIndex={0}
+              aria-label={item.isMarked ? _l('取消收藏') : _l('收藏')}
+              aria-pressed={!!item.isMarked}
               onClick={e => {
                 e.stopPropagation();
                 e.preventDefault();
@@ -259,6 +277,18 @@ const RecentOrCollectAppList = (props: any) => {
                   appId: item.id,
                   ..._.pick(item, ['type', 'itemId', 'itemName', 'itemUrl']),
                 });
+              }}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.stopPropagation();
+                  e.preventDefault();
+                  onMarkApp({
+                    projectId,
+                    isMark: !item.isMarked,
+                    appId: item.id,
+                    ..._.pick(item, ['type', 'itemId', 'itemName', 'itemUrl']),
+                  });
+                }
               }}
             >
               <Icon className="Font16" icon={item.isMarked ? 'task-star' : 'star-hollow'} />
