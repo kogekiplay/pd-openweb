@@ -58,15 +58,24 @@ const SignaturePopup = styled.div`
     }
   }
   .signatureCanvas {
-    width: 100%;
+    width: calc(100% - var(--space-5) * 2);
     height: 200px;
+    margin: 0 var(--space-5) var(--space-4);
+    box-sizing: border-box;
     display: block;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    img {
+      object-fit: contain;
+    }
   }
 `;
 const SignatureWrap = styled.div`
   position: relative;
   height: 130px;
-  background-color: #ffffff;
+  background-color: var(--color-white);
   background-repeat: no-repeat;
   background-size: contain;
   background-position: center;

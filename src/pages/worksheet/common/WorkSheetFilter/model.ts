@@ -79,6 +79,7 @@ export function formatForSave(
 export class Actions {
   readonly dispatch: FilterDispatch;
   private error: FilterState['error'];
+  private loadVersion = 0;
   private readonly lifetime: FilterActionLifetime | undefined;
   constructor(dispatch: FilterDispatch, state?: FilterState, lifetime?: FilterActionLifetime) {
     this.dispatch = dispatch;
@@ -104,17 +105,21 @@ export class Actions {
   }
 
   setActiveFilter = (filter?: EditingFilter) => {
+    if (!filter) this.loadVersion++;
     this.dispatch({
       type: 'UPDATE',
       value: {
         needSave: false,
         activeFilter: filter,
+        ...(!filter ? { loading: false } : {}),
       },
     });
   };
 
   loadFilters = (worksheetId: string, cb: (filters: EditingFilter[]) => void = () => {}) => {
-    const isCurrent = this.lifetime?.capture() || (() => true);
+    const version = ++this.loadVersion;
+    const isMounted = this.lifetime?.capture() || (() => true);
+    const isCurrent = () => version === this.loadVersion && isMounted();
     if (!worksheetId) return undefined;
     return worksheetAjax
       .getWorksheetFilters({ worksheetId })
@@ -136,7 +141,6 @@ export class Actions {
       })
       .then(filters => {
         if (filters === undefined || !isCurrent()) return;
-        cb(filters);
         this.dispatch({
           type: 'UPDATE',
           value: {
@@ -145,6 +149,7 @@ export class Actions {
             ...this.recover(),
           },
         });
+        cb(filters);
       });
   };
 
@@ -412,6 +417,7 @@ export class Actions {
   };
 
   reset = () => {
+    this.loadVersion++;
     this.error = undefined;
     this.dispatch({
       type: 'RESET',

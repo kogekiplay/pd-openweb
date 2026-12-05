@@ -50,6 +50,7 @@ const STATS = args.includes('--stats');
 
 // 与 tsc-gate.js 同款的诊断头行解析。缩进行是同一条诊断的展开说明，不单独计数。
 const HEAD = /^(\S[^(]*)\((\d+),(\d+)\): (error|warning) (TS\d+): (.*)$/;
+const GLOBAL_DIAGNOSTIC = /^(?:error|warning) TS\d+:/m;
 
 // tsconfig.json 里还没打开、但终点配置要开的严格开关。某个开关在 tsconfig.json 里永久打开后，
 // 从这里删掉即可（留着也无害，只是重复）。
@@ -78,7 +79,18 @@ function runStrictTsc(): StrictRunResult {
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
   });
-  const out = `${res.stdout || ''}${res.stderr || ''}`;
+  const out = `${res.stdout || ''}\n${res.stderr || ''}`;
+  // Native tsc returns 1 for ordinary diagnostics when running with --noEmit.
+  if (res.error || res.signal || (res.status !== 0 && res.status !== 1) || res.stderr?.trim()) {
+    console.error(`strict 编译未正常退出（${res.error?.message || res.signal || `退出码 ${res.status}`}）。`);
+    console.error((res.stderr || res.stdout || '').slice(0, 1000));
+    process.exit(2);
+  }
+  if (GLOBAL_DIAGNOSTIC.test(out)) {
+    console.error('strict 编译出现无法归属到文件的全局诊断：');
+    out.split('\n').filter(line => GLOBAL_DIAGNOSTIC.test(line)).slice(0, 20).forEach(line => console.error(line));
+    process.exit(2);
+  }
   return { out, ms: Date.now() - started };
 }
 
@@ -111,6 +123,10 @@ function allCompiledFiles() {
     cwd: ROOT,
     encoding: 'utf8',
   });
+  if (res.error || res.status !== 0) {
+    console.error(`strict 无法列出工作区文件（${res.error?.message || res.signal || `退出码 ${res.status}`}）。`);
+    process.exit(2);
+  }
   // --cached 与 --others 理论上不重叠，去重只是保险；泛型必须写，否则推成 Set<unknown>
   return (
     [...new Set<string>(String(res.stdout || '').split('\n'))]

@@ -48,9 +48,9 @@ const ContentWrap = styled.div`
         .tag {
           height: 24px;
           line-height: 24px;
-          border-radius: 24px;
-          background: #d8eeff;
-          color: var(--color-link-hover);
+          border-radius: var(--radius-pill);
+          background: var(--color-primary-transparent);
+          color: var(--color-primary-text);
           border: 1px solid var(--color-primary-transparent);
           padding: 0px var(--space-3);
           font-size: var(--font-xs);

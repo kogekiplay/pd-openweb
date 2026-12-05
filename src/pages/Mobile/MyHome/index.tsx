@@ -128,7 +128,7 @@ class MyHome extends Component<any, any> {
                 </div>
               }
               extra={
-                <div className="Font15 textPrimary ellipsis" style={{ maxWidth: 180 }}>
+                <div className="Font15 textPrimary ellipsis extraText">
                   {currentProject.companyName}
                 </div>
               }
@@ -147,7 +147,7 @@ class MyHome extends Component<any, any> {
                   </div>
                 }
                 extra={
-                  <div className="Font15 textPrimary ellipsis" style={{ maxWidth: 180 }}>
+                  <div className="Font15 textPrimary ellipsis extraText">
                     {THEME_LIST.find(item => item.key === this.state.themeKey)?.text}
                   </div>
                 }

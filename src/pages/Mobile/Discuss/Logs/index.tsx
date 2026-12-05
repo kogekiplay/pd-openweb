@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Component } from 'react';
 import styled from 'styled-components';
 import WorksheetRocordLog from 'src/pages/worksheet/components/WorksheetRecordLog/WorksheetRocordLog';
@@ -8,8 +9,16 @@ const LogsContent = styled.div`
   background-color: var(--color-background-secondary);
 `;
 
-class Logs extends Component<any, any> {
-  constructor(props) {
+interface LogsProps {
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  rowId: string;
+  originalData?: FormControl[] | undefined;
+  refreshDiscussCount: () => void;
+}
+
+class Logs extends Component<LogsProps> {
+  constructor(props: LogsProps) {
     super(props);
     this.state = {};
   }

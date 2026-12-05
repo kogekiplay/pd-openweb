@@ -26,13 +26,13 @@ const Wrapper = styled.div`
     font-size: var(--font-xs);
     line-height: 16px;
     padding: 0 10px;
-    border-radius: 16px;
-    background: #d8eeff;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary-transparent);
     color: var(--color-primary-text);
     border: 1px solid var(--color-primary-transparent);
     &.invalid {
       color: var(--color-error-text);
-      background: rgba(244, 67, 54, 0.06);
+      background: var(--color-error-bg);
       border-color: var(--color-error);
     }
   }

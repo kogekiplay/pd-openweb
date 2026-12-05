@@ -353,6 +353,15 @@ html[data-pd-desktop='1'] {
     }
   }
 
+  /* 排除内嵌在视图配置与图表配置滚动区中的 .workSheetFilter，避免误中浮层框与阴影 */
+  .worksheetViewConfig .workSheetFilter:not(.singleFilter),
+  .ChartDialog .workSheetFilter:not(.singleFilter) {
+    border-radius: 0;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
   /* 现役主筛选弹层、二级添加字段浮层、条件聚焦环与关联选择去实心蓝 */
   .filterTrigger .pdFilterPanel {
     background-color: var(--pd-elevated-bg);

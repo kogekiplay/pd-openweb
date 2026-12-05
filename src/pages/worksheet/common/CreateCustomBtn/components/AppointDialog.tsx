@@ -180,7 +180,7 @@ class AppointDialog extends React.Component<any, any> {
             const { advancedSetting = {} } = d;
             let { defsource } = advancedSetting;
 
-            if ([9, 10, 11].includes(d.type)) {
+            if (d.type !== undefined && [9, 10, 11].includes(d.type)) {
               const dataDefsource = safeParse(defsource, 'array');
               defsource = JSON.stringify([
                 {

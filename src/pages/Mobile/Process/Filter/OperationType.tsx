@@ -29,7 +29,12 @@ const operationTypeData = [
   },
 ];
 
-export default props => {
+interface Props {
+  operationType?: string | undefined;
+  onChange: (value: string | undefined) => void;
+}
+
+export default (props: Props) => {
   const { operationType, onChange } = props;
   return (
     <div className="flexColumn mBottom20">

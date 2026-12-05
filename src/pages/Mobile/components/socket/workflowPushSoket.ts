@@ -5,6 +5,7 @@ import { PUSH_TYPE } from 'src/pages/workflow/WorkflowSettings/enum';
 import { equalToLocalPushUniqueId, pathCompletion } from 'src/utils/common';
 import { compatibleMDJS } from 'src/utils/project';
 import modalMessage from './modalMessage';
+import { createSocketSubscription } from './retainSocketEvent';
 
 const getAppSimpleInfo = workSheetId => {
   return homeAppAjax.getAppSimpleInfo({ workSheetId }, { silent: true });
@@ -20,12 +21,8 @@ const playAudio = audioSrc => {
   window.workflowAudioPlayer.play();
 };
 
-export default () => {
-  if (!window.IM) return;
-
-  md.global.Config.pushUniqueId = (+new Date()).toString();
-
-  IM.socket.on('workflow_push', result => {
+const retainWorkflowPush = createSocketSubscription('workflow_push', () => {
+  return function handleWorkflowPush(result: ApiPayload) {
     compatibleMDJS('workflowPushMessage', { message: result }, () => {
       const pushType = parseInt(Object.keys(result)[0]);
       const {
@@ -117,5 +114,12 @@ export default () => {
         actionFun(result[pushType], pushType);
       }
     });
-  });
-};
+  };
+});
+
+export default function workflowPushSoket() {
+  const socket = window.IM?.socket;
+  if (!socket) return undefined;
+  if (!md.global.Config.pushUniqueId) md.global.Config.pushUniqueId = Date.now().toString();
+  return retainWorkflowPush(socket);
+}

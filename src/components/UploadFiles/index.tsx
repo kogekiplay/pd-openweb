@@ -21,7 +21,6 @@ import {
   checkAccountUploadLimit,
   checkFileAvailable,
   findIndex,
-  findIsId,
   formatKcAttachmentData,
   formatResponseData,
   formatTemporaryData,
@@ -31,9 +30,9 @@ import {
   openMdDialog,
 } from './utils';
 import './index.less';
-import { UploadError } from 'src/utils/uploader/constants';
+import { FileStatus, UploadError } from 'src/utils/uploader/constants';
 /** 真实上传器类型（`UploaderEventArgs[*][0]` / `UploaderOption.remove_files_callback` 都是它）。 */
-import type { Uploader } from 'src/utils/uploader/types';
+import type { Uploader, UploaderFile } from 'src/utils/uploader/types';
 
 export interface UploadFilesRegistration {
   manualRef?: ((instance: UploadFiles) => void) | null | undefined;
@@ -45,6 +44,9 @@ export function registerUploadFiles(props: UploadFilesRegistration, instance: Up
 export default class UploadFiles extends Component<any, any> {
   declare id: string;
   declare _uploading: boolean | undefined;
+  private disposed = false;
+  private pendingQueueUpdates = 0;
+  private readonly pendingQuotaIds = new Set<string>();
   declare qiniuUploadRef: QiniuUpload | null | undefined;
   declare nativeFile: HTMLDivElement | null | undefined;
   declare uploadFilesWrapper: HTMLDivElement | null | undefined;
@@ -268,37 +270,71 @@ export default class UploadFiles extends Component<any, any> {
     );
   }
 
-  /**
-   * `uploader` 的真实来源（三处全部是已 typed 的第三方槽）：
-   * - `QiniuUpload` 的 `onAdd` → `UploaderEventArgs['FilesAdded'][0]`；
-   * - `onError` → `UploaderEventArgs['Error'][0]`；
-   * - `options.remove_files_callback` → `(up: Uploader, files: UploaderFile[]) => void`。
-   * body 只用 `uploader.files` 与 `uploader.removeFile(...)`，两者都在 `Uploader` 接口上。
-   */
-  onRemoveAll(uploader: Uploader) {
-    uploader.files.forEach(item => {
-      //解决removeFile会修改uploader内部队列，导致遍历索引变化，遗漏删除文件问题
-      setTimeout(() => {
-        uploader.removeFile({ id: item.id });
-      }, 0);
-    });
+  override componentWillUnmount() {
+    this.disposed = true;
+    this.pendingQuotaIds.clear();
+  }
+
+  private notifyQueueComplete(uploader: Uploader) {
+    if (this.disposed || !this._uploading || this.pendingQueueUpdates || this.pendingQuotaIds.size ||
+      uploader.files.some(file => file.status === FileStatus.QUEUED || file.status === FileStatus.UPLOADING)) return;
     this._uploading = false;
     this.props.onUploadComplete(true);
   }
 
-  /** 调用点唯一：`onError={(uploader, error) => _this.removeErrorFile(uploader, error?.file?.id)}`，
-   *  故 `uploader` 同样是 `UploaderEventArgs['Error'][0]`；body 只用 `uploader.removeFile`。 */
-  removeErrorFile = (uploader: Uploader, fileId: string | undefined) => {
-    if (!fileId) return;
-
-    if (uploader.removeFile) {
-      uploader.removeFile({ id: fileId });
-    }
-
+  private removeUploadBatch(uploader: Uploader, ids: readonly string[]) {
+    if (this.disposed || !ids.length) return;
+    const rejectedIds = new Set(ids);
+    this.errorFiles = this.errorFiles.filter(file => !rejectedIds.has(file.id));
+    this.pendingQueueUpdates++;
+    for (const id of ids) uploader.removeFile({ id });
     this.setState(
-      ({ temporaryData }) => ({ temporaryData: temporaryData.filter(item => item.id !== fileId) }),
-      () => this.props.onTemporaryDataUpdate(this.state.temporaryData),
+      ({ temporaryData }) => ({
+        temporaryData: temporaryData.filter(file => !rejectedIds.has(file.fileID || file.id)),
+      }),
+      () => {
+        this.pendingQueueUpdates--;
+        if (this.disposed) return;
+        this.props.onTemporaryDataUpdate(this.state.temporaryData);
+        for (const id of ids) this.pendingQuotaIds.delete(id);
+        this.notifyQueueComplete(uploader);
+      },
     );
+  }
+
+  private async checkUploadQuota(
+    uploader: Uploader,
+    files: readonly UploaderFile[],
+    params: { projectId: string; appId: string; fromType: number } | undefined,
+    onLimitReached: () => void,
+  ) {
+    const ids = files.map(file => file.id);
+    for (const id of ids) this.pendingQuotaIds.add(id);
+    const release = () => {
+      for (const id of ids) this.pendingQuotaIds.delete(id);
+      this.notifyQueueComplete(uploader);
+    };
+    let available: boolean;
+    try {
+      available = await checkAccountUploadLimit(getFilesSize(files), params);
+    } catch {
+      if (!this.disposed && ids.some(id => this.pendingQuotaIds.has(id))) {
+        alert(_l('无法检查附件上传额度，请重试'), 2);
+        this.removeUploadBatch(uploader, ids);
+      }
+      return;
+    }
+    if (this.disposed || !ids.some(id => this.pendingQuotaIds.has(id))) return;
+    if (available) {
+      release();
+    } else {
+      this.removeUploadBatch(uploader, ids);
+      onLimitReached();
+    }
+  }
+
+  removeErrorFile = (uploader: Uploader, fileId: string | undefined) => {
+    if (fileId) this.removeUploadBatch(uploader, [fileId]);
   };
 
   onOpenFolderSelectDialog() {
@@ -379,24 +415,8 @@ export default class UploadFiles extends Component<any, any> {
   }
   // 唯一调用点 File.tsx:973 `removeUploadingFile(base.id)`，base.id 来自 UploaderFile.id（string）。
   removeUploadingFile = (id: string) => {
-    if (this.currentFile) {
-      this.currentFile.stop();
-      this.currentFile.removeFile({ id });
-      this.currentFile.start();
-    }
-
-    const newTemporaryData = this.state.temporaryData.filter(item => item.id !== id);
-    this.setState(
-      {
-        temporaryData: newTemporaryData,
-      },
-      () => {
-        this.props.onTemporaryDataUpdate(newTemporaryData);
-        if (!newTemporaryData.length) {
-          this.props.onUploadComplete(true);
-        }
-      },
-    );
+    const uploader = this.qiniuUploadRef?.uploader || this.currentFile;
+    if (uploader) this.removeUploadBatch(uploader, [id]);
   };
   openLinkDialog() {
     const _this = this;
@@ -747,8 +767,8 @@ export default class UploadFiles extends Component<any, any> {
               alert(_l('含有不支持格式的文件'), 3);
               return;
             },
-            remove_files_callback: uploader => {
-              this.onRemoveAll(uploader);
+            remove_files_callback: (uploader, files) => {
+              this.removeUploadBatch(uploader, files.map(file => file.id));
             },
           }}
           onAdd={(uploader, files) => {
@@ -767,7 +787,10 @@ export default class UploadFiles extends Component<any, any> {
               const { temporaryData = [], originCount = 0, kcAttachmentData = [] } = _this.state;
               const tempCount = originCount + temporaryData.length + kcAttachmentData.length;
               const isAvailable = checkFileAvailable(advancedSetting, files, tempCount);
-              !isAvailable && _this.onRemoveAll(uploader);
+              if (!isAvailable) {
+                _this.removeUploadBatch(uploader, files.map(file => file.id));
+                return false;
+              }
             }
 
             // 判断已上传的总大小是否超出限制
@@ -779,52 +802,14 @@ export default class UploadFiles extends Component<any, any> {
 
             if (totalSize > maxTotalSize) {
               alert(_l('附件总大小超过 %0，请您分批次上传', formatFileSize(maxTotalSize * 1024 * 1024)), 3);
-              _this.onRemoveAll(uploader);
+              _this.removeUploadBatch(uploader, files.map(file => file.id));
               return false;
-            }
-
-            //判断应用上传量是否达到上限
-            if (projectId && !window.isPublicApp && !window.isPublicWorksheet && !isPublicWorkflow) {
-              const params = { projectId, appId, fromType: 9 };
-              checkAccountUploadLimit(filesSize, params).then(available => {
-                if (!available) {
-                  upgradeVersionDialog({
-                    projectId,
-                    isFree: licenseType === 0,
-                    hint: _l('应用附件上传量已到最大值'),
-                    removeFooter: !window.platformENV.isPlatform,
-                    okText: _l('购买上传量扩展包'),
-                    onOk: () => window.open(pathCompletion(`/admin/expansionservice/${projectId}/storage`)),
-                  });
-                  // 这里是异步的，等这个 available 值拿到后 files 可能已经上传完毕渲染完了，也可能正在上传，这个时候需要把 temporaryData 里面的文件（本次上传的文件）清除掉
-                  _this.setState({
-                    temporaryData: _this.state.temporaryData.filter(item => !findIsId(item.fileID || item.id, files)),
-                  });
-                  _this.onRemoveAll(uploader);
-                  return false;
-                }
-                return undefined;
-              });
-            } else if (!isPublic && !noTotal && !window.isPublicApp) {
-              // 判断个人上传流量是否达到上限
-              checkAccountUploadLimit(filesSize).then(available => {
-                if (!available) {
-                  openMdDialog();
-                  // 这里是异步的，等这个 available 值拿到后 files 可能已经上传完毕渲染完了，也可能正在上传，这个时候需要把 temporaryData 里面的文件（本次上传的文件）清除掉
-                  _this.setState({
-                    temporaryData: _this.state.temporaryData.filter(item => !findIsId(item.fileID || item.id, files)),
-                  });
-                  _this.onRemoveAll(uploader);
-                  return false;
-                }
-                return undefined;
-              });
             }
 
             // 判断上传文件的格式
             if (isValid(files)) {
               alert(_l('含有不支持格式的文件'), 3);
-              _this.onRemoveAll(uploader);
+              _this.removeUploadBatch(uploader, files.map(file => file.id));
               return false;
             }
 
@@ -834,7 +819,7 @@ export default class UploadFiles extends Component<any, any> {
 
               if (file.size === 0) {
                 alert(_l('不支持上传空文件'), 3);
-                _this.onRemoveAll(uploader);
+                _this.removeUploadBatch(uploader, files.map(file => file.id));
                 return false;
               }
             }
@@ -854,16 +839,10 @@ export default class UploadFiles extends Component<any, any> {
                   alert(n, 2);
                 });
                 if (errors.length === files.length) {
-                  _this.onRemoveAll(uploader);
+                  _this.removeUploadBatch(uploader, files.map(file => file.id));
                   return undefined;
                 } else {
-                  files.forEach(item => {
-                    if (_.find(removeFiles, { id: item.id })) {
-                      setTimeout(() => {
-                        uploader.removeFile({ id: item.id });
-                      }, 0);
-                    }
-                  });
+                  _this.removeUploadBatch(uploader, removeFiles.map(file => file.id));
                   files = files.filter(n => !_.find(removeFiles, { id: n.id }));
                 }
               }
@@ -878,20 +857,28 @@ export default class UploadFiles extends Component<any, any> {
             // 限制文件数量
             if (temporaryDataLength > 100) {
               alert(_l('附件数量超过限制，一次上传不得超过100个附件'), 3);
+              _this.removeUploadBatch(uploader, files.map(file => file.id));
               return false;
             } else if (currentFileLength > 100) {
               alert(_l('附件数量超过限制，一次上传不得超过100个附件'), 3);
               const num = currentFileLength - 100;
-              files.splice(files.length - num, num).map(file => {
-                uploader.removeFile({ id: file.id });
-              });
+              _this.removeUploadBatch(uploader, files.splice(-num).map(file => file.id));
+              if (!files.length) return false;
+            }
 
-              // onAdd 开始时已触发 onUploadComplete(false)，若本次新增全部被裁剪掉，需要复位完成态
-              if (!files.length) {
-                _this._uploading = false;
-                _this.props.onUploadComplete(true);
-                return false;
-              }
+            if (projectId && !window.isPublicApp && !window.isPublicWorksheet && !isPublicWorkflow) {
+              void _this.checkUploadQuota(uploader, files, { projectId, appId, fromType: 9 }, () => {
+                upgradeVersionDialog({
+                  projectId,
+                  isFree: licenseType === 0,
+                  hint: _l('应用附件上传量已到最大值'),
+                  removeFooter: !window.platformENV.isPlatform,
+                  okText: _l('购买上传量扩展包'),
+                  onOk: () => window.open(pathCompletion(`/admin/expansionservice/${projectId}/storage`)),
+                });
+              });
+            } else if (!isPublic && !noTotal && !window.isPublicApp) {
+              void _this.checkUploadQuota(uploader, files, undefined, openMdDialog);
             }
 
             const addFiles: { id: string; fileSize: number; progress: number; base: { isPic: boolean; fileExt: string; fileName: string; id: string } }[] = [];
@@ -951,12 +938,9 @@ export default class UploadFiles extends Component<any, any> {
               () => _this.props.onTemporaryDataUpdate(_this.state.temporaryData),
             );
           }}
-          onUploadComplete={() => {
+          onUploadComplete={uploader => {
             // 等待成功及失败回调的列表更新提交，避免父级使用旧附件列表结束上传。
-            _this.setState({}, () => {
-              _this._uploading = false;
-              _this.props.onUploadComplete(true);
-            });
+            if (!_this.disposed) _this.setState({}, () => _this.notifyQueueComplete(uploader));
           }}
           onError={(uploader, error) => {
             _this.removeErrorFile(uploader, error?.file?.id);

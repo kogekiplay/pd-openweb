@@ -1,3 +1,5 @@
+import type { CSSProperties, MouseEventHandler } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { openRelateRelateRecordTable } from 'worksheet/components/RelateRecordTableDialog';
@@ -24,7 +26,22 @@ const Con = styled.div`
   }
 `;
 
-export default function RelationSearch(props) {
+interface Props {
+  isCharge?: boolean | undefined;
+  editable?: boolean | undefined;
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  viewId?: string | undefined;
+  recordId?: string | undefined;
+  cell: FormControl;
+  rowFormData?: FormControl[] | (() => FormControl[]) | undefined;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
+  onClick?: MouseEventHandler<HTMLDivElement> | undefined;
+}
+
+export default function RelationSearch(props: Props) {
   const {
     isCharge,
     editable,

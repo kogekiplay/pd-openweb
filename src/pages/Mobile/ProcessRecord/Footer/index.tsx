@@ -24,11 +24,14 @@ export default class Footer extends Component<any, any> {
     };
   }
 
+  private releaseWorkflow: (() => void) | undefined;
+
   override componentDidMount() {
-    customBtnWorkflow();
+    this.releaseWorkflow = customBtnWorkflow();
   }
 
   override componentWillUnmount() {
+    this.releaseWorkflow?.();
     this.actionVerifyPasswordHandler && this.actionVerifyPasswordHandler.close();
     this.actionOperationHandler && this.actionOperationHandler.close();
     this.actionSelectOperationHandler && this.actionSelectOperationHandler.close();

@@ -80,6 +80,9 @@ const Entrance = React.forwardRef<EntranceRef, EntranceProps>((componentProps, r
   const storeCenter = useRef<Record<string, SubListStore>>({});
   const changeStatus = useRef(false);
   const submitBegin = useRef(false);
+  const pendingSubmitOptions = useRef<StoreRuleOptions | undefined>(undefined);
+  const configVersion = useRef(0);
+  const readyConfigVersion = useRef<number | undefined>(undefined);
   const containerRef = useRef<HTMLDivElement | null>(null); // 专门用于获取真实DOM的ref
 
   const firstRenderMap = useRef({
@@ -125,10 +128,14 @@ const Entrance = React.forwardRef<EntranceRef, EntranceProps>((componentProps, r
     getRules?: boolean | undefined;
     getSearchConfig?: boolean | undefined;
   }) => {
-    getConfigAction(dispatch, {
+    const version = ++configVersion.current;
+    updateConfigLockAction(dispatch, false);
+    void getConfigAction(dispatch, {
       props,
       getRules,
       getSearchConfig,
+      isCurrent: () => version === configVersion.current,
+      onReady: () => { readyConfigVersion.current = version; },
     });
   };
   /**
@@ -161,18 +168,23 @@ const Entrance = React.forwardRef<EntranceRef, EntranceProps>((componentProps, r
    */
 
   const submitFormData = (options?: StoreRuleOptions) => {
-    if (!dataFormat.current) return;
+    if (!dataFormat.current) return false;
+    pendingSubmitOptions.current = options;
     submitFormDataAction(dispatch, {
       props,
       getState,
       options,
       dataFormat: dataFormat.current,
-      updateSubmitBegin: bool => (submitBegin.current = bool),
+      updateSubmitBegin: bool => {
+        submitBegin.current = bool;
+        if (!bool) pendingSubmitOptions.current = undefined;
+      },
       getSubmitBegin: () => submitBegin.current,
       getControlRefs: () => controlRefs.current,
       getFormContainer: () => containerRef.current,
       newErrorDialog,
     });
+    return undefined;
   };
   /**
    * 组件onChange方法
@@ -506,6 +518,15 @@ const Entrance = React.forwardRef<EntranceRef, EntranceProps>((componentProps, r
     updateLoadingItems({ ...dataFormat.current.loadingInfo });
   }; // 初始化数据
 
+  useLayoutEffect(() => () => {
+    configVersion.current++;
+  }, [props.appId, props.worksheetId]);
+
+  useLayoutEffect(() => () => {
+    submitBegin.current = false;
+    pendingSubmitOptions.current = undefined;
+  }, [props.appId, props.worksheetId, props.recordId]);
+
   useEffect(() => {
     const { rulesLoading, searchConfig } = state;
     const { data, disabled, isWorksheetQuery } = props;
@@ -543,14 +564,14 @@ const Entrance = React.forwardRef<EntranceRef, EntranceProps>((componentProps, r
   }, [state]); // 监听 是否执行getConfig，如果执行，则等待配置加载完再初始化数据
 
   useEffect(() => {
-    if (state.rules && state.searchConfig && state.configLock) {
+    if (state.rules && state.searchConfig && state.configLock && readyConfigVersion.current === configVersion.current) {
       initSourceAction(props.data, props.disabled);
       updateConfigLockAction(dispatch, false);
     }
   }, [state.rules, state.searchConfig, state.configLock]);
   useEffect(() => {
     if (Object.values(state.loadingItems).every(i => !i) && submitBegin.current) {
-      submitFormData();
+      submitFormData(pendingSubmitOptions.current);
     }
   }, [state.loadingItems, state.renderData]); // 监听 flag 和 data.length
 
@@ -573,7 +594,7 @@ const Entrance = React.forwardRef<EntranceRef, EntranceProps>((componentProps, r
       getRules: true,
       getSearchConfig: true,
     });
-  }, [props.worksheetId]); // 监听 recordId
+  }, [props.appId, props.worksheetId]); // 监听 recordId
 
   useEffect(() => {
     if (firstRenderMap.current.recordId) {

@@ -88,6 +88,9 @@ const react = {
     if (cleanupFunction) current.effects.set(current.cursor, cleanupFunction);
     current.cursor++;
   },
+  useLayoutEffect(fn: () => unknown) {
+    react.useEffect(fn);
+  },
   useImperativeHandle(ref: { current: unknown } | null, fn: () => unknown) {
     if (ref) ref.current = fn();
     current.cursor++;

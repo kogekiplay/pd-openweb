@@ -1,34 +1,37 @@
 import { createRoot } from 'react-dom/client';
 
-const previewAttachments = function (options, extra?) {
-  import('src/pages/kc/common/AttachmentsPreview').then(AttachmentsPreview => {
-    AttachmentsPreview = AttachmentsPreview.default;
-    const rootContainer = document.createElement('div');
-    document.body.appendChild(rootContainer);
-    const root = createRoot(rootContainer);
+const previewAttachments = async function (options, extra?) {
+  let container: HTMLDivElement | undefined;
+  let root: ReturnType<typeof createRoot> | undefined;
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    try {
+      root?.unmount();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      container?.remove();
+    }
+    try {
+      if (typeof options.closeCallback === 'function') options.closeCallback();
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
-    root.render(
-      <AttachmentsPreview
-        extra={extra || {}}
-        options={options}
-        onClose={() => {
-          try {
-            root.unmount();
-          } catch (err) {
-            console.error(err);
-          }
-
-          if (rootContainer) {
-            rootContainer.remove();
-          }
-
-          if (typeof options.closeCallback === 'function') {
-            options.closeCallback();
-          }
-        }}
-      />,
-    );
-  });
+  try {
+    const { default: AttachmentsPreview } = await import('src/pages/kc/common/AttachmentsPreview');
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    root.render(<AttachmentsPreview extra={extra || {}} options={options} onClose={close} />);
+  } catch (error) {
+    close();
+    console.error(error);
+    alert(_l('附件预览加载失败，请重新打开预览'), 2);
+  }
 };
 
 export default previewAttachments;

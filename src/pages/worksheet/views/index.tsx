@@ -11,6 +11,7 @@ import SheetView from 'worksheet/views/SheetView';
 import TreeTableView from 'worksheet/views/TreeTableView';
 import { REFRESH_TIME_VALUES } from 'src/pages/worksheet/common/ViewConfig/config';
 import { hierarchyViewCanSelectFields } from 'src/pages/worksheet/views/HierarchyView/util';
+import { updateHierarchyConfigLevel } from './hierarchyConfig';
 import ViewContext from './ViewContext';
 import type { FormControl } from 'src/utils/controlTypes';
 
@@ -84,20 +85,6 @@ function ViewLoadingContent() {
       />
     </Loading>
   );
-}
-
-export function updateHierarchyConfigLevel(view) {
-  const viewId = view.viewId;
-  const defaultlayertime = get(view, 'advancedSetting.defaultlayertime');
-  const defaultlayer = get(view, 'advancedSetting.defaultlayer');
-  const config = safeParse(localStorage.getItem(`hierarchyConfig-${viewId}`));
-  const { levelUpdateTime } = config;
-
-  if (defaultlayer && defaultlayertime) {
-    if (!levelUpdateTime || Number(defaultlayertime) > Number(levelUpdateTime)) {
-      safeLocalStorageSetItem(`hierarchyConfig-${viewId}`, JSON.stringify({ ...config, level: Number(defaultlayer) }));
-    }
-  }
 }
 
 function View(props) {

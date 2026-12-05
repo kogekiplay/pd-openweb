@@ -99,7 +99,7 @@ async function main() {
     'src/components/ShareCardConfig', 'src/components/ShareCardConfig/config', 'src/common/theme/palette',
     'src/pages/FormExtend/pageConfig', 'src/pages/FormExtend/PublicWorksheetConfig/components/BgContainer',
     'src/pages/FormExtend/PublicWorksheetConfig/components/Qr', 'src/pages/FormExtend/utils', 'src/utils/common',
-    '../Admin/pay/PrePayorder', './FillWorksheet', './NotFillStatus', './utils', './index.less',
+    './payment', './FillWorksheet', './NotFillStatus', './utils', './index.less',
   ];
   const { default: PublicWorksheet } = load('PublicWorksheet.tsx', {
     ...Object.fromEntries(stubs.map(name => [name, {}])),

@@ -7,11 +7,10 @@ import moment from 'moment';
 import styled from 'styled-components';
 import { Dialog, Icon, LoadDiv, ScrollView } from 'ming-ui';
 import publicWorksheetAjax from 'src/api/publicWorksheet';
-import ApplyInvoiceBtn from 'src/pages/invoice/ApplyInvoiceBtn';
 import { browserIsMobile } from 'src/utils/common';
 import { getTitleTextFromControls } from 'src/utils/control';
 import { getRgbaByColor } from 'src/utils/controlCommon';
-import { handlePrePayOrder } from '../Admin/pay/PrePayorder';
+import { openPublicWorksheetPayment, PublicInvoiceButton } from './payment';
 import { canSubmitByLimitFrequency } from './utils';
 
 const RecordDetail = lazy(() => import('./RecordDetail'));
@@ -292,7 +291,7 @@ export default function FilledRecord(props) {
                           e.stopPropagation();
                           item.orderId && isMobile
                             ? (location.href = `${md.global.Config.WebUrl}orderpay/${item.orderId}`)
-                            : handlePrePayOrder({
+                            : openPublicWorksheetPayment({
                                 worksheetId,
                                 rowId: item.rowid,
                                 paymentModule: 1,
@@ -307,7 +306,7 @@ export default function FilledRecord(props) {
                       </div>
                     )}
 
-                    <ApplyInvoiceBtn
+                    <PublicInvoiceButton
                       className="operateBtn invoice"
                       orderInfo={_.pick(item, ['orderId', 'orderStatus', 'amount'])}
                       isOpenInvoice={filledRecord.isOpenInvoice}

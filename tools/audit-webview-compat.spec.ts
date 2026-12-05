@@ -382,7 +382,7 @@ import 'src/common/shared';
     'isolated/tools/audit-webview-compat.ts',
     fs.readFileSync(path.join(__dirname, 'audit-webview-compat.ts'), 'utf8')
       .replace(
-        /const (DESKTOP|MOBILE|PUBLIC_WORKSHEET)_ENTRY_BUDGET_KIB = \{ js: \d+, css: \d+ \};/g,
+        /const (DESKTOP|MOBILE|PUBLIC_WORKSHEET)_ENTRY_BUDGET_KIB = \{ js: \d+(?:\.\d+)?, css: \d+(?:\.\d+)? \};/g,
         'const $1_ENTRY_BUDGET_KIB = { js: 25, css: 12 };',
       )
       .replace(

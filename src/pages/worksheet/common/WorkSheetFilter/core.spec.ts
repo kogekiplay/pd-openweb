@@ -517,6 +517,22 @@ async function run() {
   latest('getWorksheetFilters').resolve([body]);
   await currentLoad;
   assert.equal(array(read(lifecycleState, 'filters')).length, 1);
+  const responses: string[] = [];
+  const a = call(lifecycleActions, 'loadFilters', ['A', () => responses.push('A')]);
+  const aRequest = latest('getWorksheetFilters');
+  const b = call(lifecycleActions, 'loadFilters', ['B', () => responses.push('B')]);
+  latest('getWorksheetFilters').resolve([{ ...body, name: 'B' }]);
+  await b;
+  aRequest.resolve([{ ...body, name: 'A' }]);
+  await a;
+  assert.deepEqual(responses, ['B']);
+  assert.equal(read(array(read(lifecycleState, 'filters'))[0], 'name'), 'B');
+  const clearing = call(lifecycleActions, 'loadFilters', ['A', () => responses.push('cleared')]);
+  call(lifecycleActions, 'reset', []);
+  latest('getWorksheetFilters').reject(new Error('late failure'));
+  await clearing;
+  assert.deepEqual(lifecycleState, {});
+  assert.deepEqual(responses, ['B']);
   console.log(
     'Actual worksheet filter core helpers/actions/reducer/API failure and retry, mutable date/conditions, refs and finite boundaries passed',
   );

@@ -1,5 +1,5 @@
 import { combineReducers } from 'redux';
-import { List, Set } from 'immutable';
+import { uniqBy } from 'lodash';
 import type { ReduxAction, ValueAction } from 'src/redux/types';
 import { NODE_SORT_BY, NODE_SORT_TYPE, PICK_TYPE } from '../constant/enum';
 
@@ -12,13 +12,14 @@ interface KcListState {
 // 节点（文件夹 / 文件）来自接口，形状未类型化，按接口原样值记
 type KcListAction =
   | { type: 'KC_CLEAR_LIST' | 'KC_CLEAR_KC' }
-  | { type: 'KC_REPLACE_NODES'; value: List<ApiPayload> }
-  | { type: 'KC_FETCH_NODES_SUCCESS'; value: ApiPayload[] }
+  | { type: 'KC_REPLACE_NODES'; value: ApiPayload[]; selectedItems?: ApiPayload[] }
+  | { type: 'KC_FETCH_NODES_SUCCESS'; value: ApiPayload[]; selectedItems?: ApiPayload[] }
   | { type: 'KC_ADD_NEWFOLDER_SUCCESS'; value: ApiPayload };
 
 type KcSelectedItemsAction =
-  | { type: 'KC_UPDATE_SELECTED_ITEMS'; value: Set<ApiPayload> }
-  | { type: 'KC_SELECT_ALL_ITEMS'; value: boolean; selectedItems: Set<ApiPayload> };
+  | { type: 'KC_FETCH_NODES_SUCCESS' | 'KC_REPLACE_NODES'; selectedItems?: ApiPayload[] }
+  | { type: 'KC_UPDATE_SELECTED_ITEMS'; value: ApiPayload[] }
+  | { type: 'KC_SELECT_ALL_ITEMS'; value: boolean; selectedItems: ApiPayload[] };
 
 function loading(state = true, action: ReduxAction) {
   switch (action.type) {
@@ -88,17 +89,17 @@ function currentRoot(state: number | ApiPayload = PICK_TYPE.MY, action: ValueAct
   }
 }
 
-function list(state: List<ApiPayload> = List(), action: KcListAction) {
+function list(state: ApiPayload[] = [], action: KcListAction) {
   switch (action.type) {
     case 'KC_CLEAR_LIST':
     case 'KC_CLEAR_KC':
-      return List();
+      return [];
     case 'KC_REPLACE_NODES':
       return action.value;
     case 'KC_FETCH_NODES_SUCCESS':
       return state.concat(action.value);
     case 'KC_ADD_NEWFOLDER_SUCCESS':
-      return state.unshift(action.value);
+      return [action.value, ...state];
     default:
       return state;
   }
@@ -156,7 +157,6 @@ function isGlobalSearch(state = false, action: ValueAction<boolean>) {
 // 选择
 export function selectAll(state = false, action: ValueAction<boolean>) {
   switch (action.type) {
-    case 'KC_CHANGE_SELECT_ALL':
     case 'KC_SELECT_ALL_ITEMS':
       return action.value;
     default:
@@ -164,12 +164,15 @@ export function selectAll(state = false, action: ValueAction<boolean>) {
   }
 }
 
-export function selectedItems(state: Set<ApiPayload> = Set(), action: KcSelectedItemsAction) {
+export function selectedItems(state: ApiPayload[] = [], action: KcSelectedItemsAction) {
   switch (action.type) {
     case 'KC_UPDATE_SELECTED_ITEMS':
-      return action.value;
+      return uniqBy(action.value, 'id');
     case 'KC_SELECT_ALL_ITEMS':
-      return action.selectedItems;
+      return uniqBy(action.selectedItems, 'id');
+    case 'KC_FETCH_NODES_SUCCESS':
+    case 'KC_REPLACE_NODES':
+      return action.selectedItems ? uniqBy(action.selectedItems, 'id') : state;
     default:
       return state;
   }

@@ -1,5 +1,4 @@
 import React, { Component, Fragment } from 'react';
-import { shallowEqual } from 'react-redux';
 import { ActionSheet, Button, Dialog, Popup } from 'antd-mobile';
 import cx from 'classnames';
 import _, { get } from 'lodash';
@@ -65,25 +64,32 @@ class RecordAction extends Component<any, any> {
     this.editable = editable == 'true';
     this.actionDeleteHandler = null;
   }
-  override componentDidMount() {
-    if (this.props.isBatchOperate && !this.props.recordActionVisible) return;
-    customBtnWorkflow();
-    emitter.on('RECORD_WORKFLOW_UPDATE', this.handleRecordWorkflowUpdate);
-  }
+  private releaseWorkflow: (() => void) | undefined;
+  private isListeningForWorkflow = false;
 
-  override componentDidUpdate(prevProps) {
-    if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.recordActionVisible !== prevProps.recordActionVisible && prevProps.isBatchOperate) {
-        customBtnWorkflow();
-      }
+  private listenForWorkflow() {
+    if (this.props.isBatchOperate && !this.props.recordActionVisible) return;
+    this.releaseWorkflow ??= customBtnWorkflow();
+    if (!this.isListeningForWorkflow) {
+      emitter.on('RECORD_WORKFLOW_UPDATE', this.handleRecordWorkflowUpdate);
+      this.isListeningForWorkflow = true;
     }
   }
+
+  override componentDidMount() {
+    this.listenForWorkflow();
+  }
+
+  override componentDidUpdate() {
+    this.listenForWorkflow();
+  }
+
   override componentWillUnmount() {
     this.actionDeleteHandler && this.actionDeleteHandler.close();
     emitter.off('RECORD_WORKFLOW_UPDATE', this.handleRecordWorkflowUpdate);
-
-    if (!window.IM) return;
-    IM.socket.off('workflow');
+    this.releaseWorkflow?.();
+    this.releaseWorkflow = undefined;
+    this.isListeningForWorkflow = false;
   }
 
   recef = React.createRef();

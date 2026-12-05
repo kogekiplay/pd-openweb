@@ -12,8 +12,8 @@
     z-index: 100;
     .guide {
       position: absolute;
-      border-radius: 8px;
-      box-shadow: rgba(0, 0, 0, 0.8) 0px 0px 0px 1000px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--color-background-overlay) 0px 0px 0px 1000px;
     }
     .guide1 {
       width: 46%;
@@ -40,9 +40,9 @@
     .ok,
     .ok2 {
       padding: 5px 10px;
-      border-radius: 25px;
+      border-radius: var(--radius-pill);
       border: 1px solid var(--color-white);
-      background-color: rgba(255, 255, 255, 0.3);
+      background-color: var(--color-background-overlay-white);
     }
     .ok {
       right: 20px;
@@ -107,7 +107,7 @@
           align-items: center;
           margin-left: var(--space-3);
           padding: 0 var(--space-3) 0 10px;
-          border-radius: 14px;
+          border-radius: var(--radius-pill);
           line-height: 28px;
           text-align: center;
           font-size: var(--font-xs);
@@ -138,11 +138,7 @@
         .appSearchWrapper {
           height: 36px;
           line-height: 36px;
-          border-radius: 36px;
-          padding: 11px 13px;
-          height: 36px;
-          line-height: 36px;
-          border-radius: 36px;
+          border-radius: var(--radius-pill);
           background-color: var(--color-background-input);
           padding: 0px 13px;
           display: flex;
@@ -229,7 +225,7 @@
       padding-top: 5px;
       padding-bottom: 5px;
       margin-top: 10px;
-      border-radius: 25px;
+      border-radius: var(--radius-pill);
       background-color: var(--color-primary);
     }
 

@@ -41,13 +41,22 @@ const ModalContent = styled.div`
       margin-bottom: 10px;
       padding: 6px 0;
       text-align: center;
-      border-radius: 14px;
+      border-radius: var(--radius-pill);
       background-color: var(--color-background-secondary);
     }
     .active {
       color: var(--color-primary-text) !important;
       background-color: var(--color-primary-10);
     }
+  }
+  .filterCloseBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    cursor: pointer;
   }
   .scrollView {
     overflow: auto;
@@ -246,9 +255,11 @@ function ChartComponent(props) {
   const DialogContent = () => {
     return (
       <Fragment>
-        <div className="titleWrapper flexRow valignWrapper pAll15">
+        <div className="titleWrapper flexRow valignWrapper pTop10 pBottom10 pLeft15 pRight8">
           <div className="Font13 textTertiary flex Bold">{_l('筛选与排序')}</div>
-          <Icon className="Font20 textTertiary" icon="cancel" onClick={handleOpenFilterModal} />
+          <span className="filterCloseBtn" onClick={handleOpenFilterModal}>
+            <Icon className="Font20 textTertiary" icon="cancel" />
+          </span>
         </div>
         <div className="flex scrollView">
           {data.appType === 1 && (
@@ -292,7 +303,7 @@ function ChartComponent(props) {
     loading,
     pageConfig: {
       ...pageConfig,
-      pageStyleType: 'light',
+      pageStyleType: pageConfig.pageStyleType || 'light',
     },
     themeColor,
     mobileFontSize,
@@ -309,27 +320,9 @@ function ChartComponent(props) {
         onOpenFilterModal={handleOpenFilterModal}
         {...chartProps}
       />
-      <Popup
-        style={{ height: isMobileChartPage ? '80%' : null }}
-        visible={filterVisible}
-        onClose={handleOpenFilterModal}
-        onMaskClick={handleOpenFilterModal}
-        className={cx('mobileNewRecordDialog', { horizontalChartDialog: zoomVisible })}
-      >
-        {zoomVisible ? (
-          <HorizontalChartContent
-            height={document.documentElement.clientWidth}
-            width={document.documentElement.clientHeight / 2}
-          >
-            <ModalContent className="leftAlign flexColumn h100">{DialogContent()}</ModalContent>
-          </HorizontalChartContent>
-        ) : (
-          <ModalContent className="leftAlign flexColumn h100">{DialogContent()}</ModalContent>
-        )}
-      </Popup>
       <Popup visible={zoomVisible} onClose={handleOpenZoomModal} className="h100" position="left">
         <HorizontalChartContent
-          className="leftAlign pAll20"
+          className="horizontalChartContent leftAlign pAll20"
           height={document.documentElement.clientWidth}
           width={document.documentElement.clientHeight}
         >
@@ -352,6 +345,30 @@ function ChartComponent(props) {
             />
           )}
         </HorizontalChartContent>
+      </Popup>
+      <Popup
+        destroyOnClose
+        style={{
+          ...(isMobileChartPage ? { height: '80%' } : {}),
+          zIndex: 1010,
+          ['--z-index' as string]: '1010',
+        }}
+        visible={filterVisible}
+        onClose={handleOpenFilterModal}
+        onMaskClick={handleOpenFilterModal}
+        className={cx('mobileNewRecordDialog', { horizontalChartDialog: zoomVisible })}
+      >
+        {zoomVisible ? (
+          <HorizontalChartContent
+            className="horizontalChartContent"
+            height={document.documentElement.clientWidth}
+            width={document.documentElement.clientHeight / 2}
+          >
+            <ModalContent className="leftAlign flexColumn h100">{DialogContent()}</ModalContent>
+          </HorizontalChartContent>
+        ) : (
+          <ModalContent className="leftAlign flexColumn h100">{DialogContent()}</ModalContent>
+        )}
       </Popup>
     </Fragment>
   );

@@ -1,8 +1,16 @@
+import type { ReactNode } from 'react';
 import { isFunction } from 'lodash';
 import PropTypes from 'prop-types';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
 
-export default function Abnormal(props) {
+interface Props {
+  resultCode?: number | undefined;
+  entityName?: string | undefined;
+  empty?: boolean | undefined;
+  renderAbnormal?: false | (() => ReactNode) | undefined;
+}
+
+export default function Abnormal(props: Props) {
   const { resultCode, entityName, empty, renderAbnormal } = props;
 
   if (resultCode === 300016) {

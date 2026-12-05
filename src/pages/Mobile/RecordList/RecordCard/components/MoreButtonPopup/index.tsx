@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+import type { RecordRow } from 'src/utils/controlTypes';
 import { Fragment, memo } from 'react';
 import { useSetState } from 'react-use';
 import styled from 'styled-components';
@@ -28,7 +30,15 @@ const MoreButtonPopupContent = styled.div`
   padding: 0 18px var(--space-3);
 `;
 
-const MoreButtonPopup = props => {
+interface MoreButtonPopupProps {
+  title?: ReactNode;
+  showMore: boolean;
+  showType?: string | undefined;
+  row?: RecordRow | undefined;
+  children?: ReactNode;
+}
+
+const MoreButtonPopup = (props: MoreButtonPopupProps) => {
   const { title, showMore, showType, children } = props;
 
   const [{ visible }, setState] = useSetState({

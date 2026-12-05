@@ -9,7 +9,12 @@ import DataFormat from 'src/components/Form/core/DataFormat';
 import { parsedRecords, runtimeValue } from 'src/components/Form/core/formUtils/valueBoundary';
 import { SYSTEM_CONTROL, WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
 import { formatSearchConfigs } from 'src/pages/widgetConfig/util';
-import { deleteRecord, updateRecordControl, updateRelateRecords } from 'src/pages/worksheet/common/recordInfo/crtl';
+import {
+  deleteRecord,
+  RECORD_CONTROL_SAVE_REJECTED,
+  updateRecordControl,
+  updateRelateRecords,
+} from 'src/pages/worksheet/common/recordInfo/crtl';
 import type { TreeExpansionOptions } from 'src/pages/worksheet/common/TreeTableHelper';
 import { formatValuesOfCondition, getFilter } from 'src/pages/worksheet/common/WorkSheetFilter/util';
 import { getTranslateInfo } from 'src/utils/app';
@@ -694,48 +699,55 @@ export function updateCell(
     const state = getState();
     const { base, controls } = state;
     const { relateWorksheetInfo, searchConfig } = base;
-    if (!relateWorksheetInfo || !row.rowid || !cell.controlId) return;
+    if (!relateWorksheetInfo || !row.rowid || !cell.controlId) return undefined;
 
     const worksheetInfo = relateWorksheetInfo;
     const rowId = row.rowid;
     const cellId = cell.controlId;
     function handleUpdateCell(cells: FormControl[]) {
-      updateRecordControl({
+      return updateRecordControl({
         ...(worksheetInfo.appId !== undefined ? { appId: worksheetInfo.appId } : {}),
         ...(worksheetInfo.worksheetId !== undefined ? { worksheetId: worksheetInfo.worksheetId } : {}),
         recordId: rowId,
         cells,
         cell,
         ...(worksheetInfo.rules ? { rules: worksheetInfo.rules.map(rule => ({ ...rule })) } : {}),
-      }).then(updatedRow => {
-        if (isFunction(options.updateSuccessCb)) {
-          options.updateSuccessCb(updatedRow);
-        }
+      }).then(
+        updatedRow => {
+          if (isFunction(options.updateSuccessCb)) {
+            options.updateSuccessCb(updatedRow);
+          }
 
-        // 处理新增自定义选项
-        const updatedControl = find(controls, { controlId: cell.controlId });
+          // 处理新增自定义选项
+          const updatedControl = find(controls, { controlId: cell.controlId });
 
-        if (
-          updatedControl &&
-          includes([WIDGETS_TO_API_TYPE_ENUM.MULTI_SELECT, WIDGETS_TO_API_TYPE_ENUM.DROP_DOWN], cell.type) &&
-          /{/.test(cell.value)
-        ) {
-          const newOption = {
-            index: (updatedControl.options || []).length + 1,
-            isDeleted: false,
-            key: last(JSON.parse(updatedRow[cellId])),
-            ...JSON.parse(last(JSON.parse(cell.value))),
-          };
-          dispatch({
-            type: 'UPDATE_CONTROLS',
-            controls: controls.map((c: FormControl) =>
-              c.controlId === cell.controlId ? { ...c, options: [...(c.options || []), newOption] } : c,
-            ),
-          });
-        }
+          if (
+            updatedControl &&
+            includes([WIDGETS_TO_API_TYPE_ENUM.MULTI_SELECT, WIDGETS_TO_API_TYPE_ENUM.DROP_DOWN], cell.type) &&
+            /{/.test(cell.value)
+          ) {
+            const newOption = {
+              index: (updatedControl.options || []).length + 1,
+              isDeleted: false,
+              key: last(JSON.parse(updatedRow[cellId])),
+              ...JSON.parse(last(JSON.parse(cell.value))),
+            };
+            dispatch({
+              type: 'UPDATE_CONTROLS',
+              controls: controls.map((c: FormControl) =>
+                c.controlId === cell.controlId ? { ...c, options: [...(c.options || []), newOption] } : c,
+              ),
+            });
+          }
 
-        dispatch(updateRecord({ ...updatedRow, allowedit: true, allowdelete: true }));
-      });
+          dispatch(updateRecord({ ...updatedRow, allowedit: true, allowdelete: true }));
+        },
+        (error: unknown) => {
+          if (error !== RECORD_CONTROL_SAVE_REJECTED) {
+            alertIfNotUnauthorized(error, _l('提交失败，请稍后重试'), 2);
+          }
+        },
+      );
     }
 
     const dataFormat = new DataFormat({
@@ -785,7 +797,7 @@ export function updateCell(
         c.editType = cell.editType;
       }
     });
-    handleUpdateCell(updatedCells);
+    return handleUpdateCell(updatedCells);
   };
 }
 

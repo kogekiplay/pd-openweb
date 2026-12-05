@@ -1,77 +1,53 @@
-import { Set } from 'immutable';
+import { uniqBy } from 'lodash';
 import type { AppDispatch, GetState } from 'src/redux/types';
 
-export function selectAllItems(forceSelectAll, cb) {
+function coversList(items: ApiPayload[], list: ApiPayload[]) {
+  const ids = new Set(items.map(item => item.id));
+  return list.every(item => !item || ids.has(item.id));
+}
+
+export function selectAllItems(forceSelectAll?: boolean, cb?: () => void) {
   return (dispatch: AppDispatch, getState: GetState) => {
-    const kcState = getState().kc;
-    let { selectAll } = kcState;
-    const { list, selectedItems } = kcState;
-    selectAll = forceSelectAll || !(selectAll && list.size === selectedItems.size);
-    const newSelectedItems = selectAll
-      ? Set(list.filter(i => i)) // 全选
-      : Set(); // 全部取消
+    const { list, selectedItems, selectAll } = getState().kc;
+    const nextSelectAll = !!forceSelectAll || !(selectAll && coversList(selectedItems, list));
     dispatch({
       type: 'KC_SELECT_ALL_ITEMS',
-      value: selectAll,
-      selectedItems: newSelectedItems,
+      value: nextSelectAll,
+      selectedItems: nextSelectAll ? uniqBy(list.filter(Boolean), 'id') : [],
     });
-    if (typeof cb === 'function') {
-      cb();
-    }
+    if (typeof cb === 'function') cb();
   };
 }
 
 export function clearSelect() {
-  return dispatch => {
+  return (dispatch: AppDispatch) => {
+    dispatch({ type: 'KC_SELECT_ALL_ITEMS', value: false, selectedItems: [] });
+  };
+}
+
+export function selectItem(item: ApiPayload) {
+  return (dispatch: AppDispatch, getState: GetState) => {
+    const { selectedItems } = getState().kc;
+    const matches = (node: ApiPayload) => node.id === item.id;
     dispatch({
-      type: 'KC_SELECT_ALL_ITEMS',
-      value: false,
-      selectedItems: Set(),
+      type: 'KC_UPDATE_SELECTED_ITEMS',
+      value: selectedItems.some(matches) ? selectedItems.filter(node => !matches(node)) : [...selectedItems, item],
     });
   };
 }
 
-export function selectItem(item) {
+export function selectItems(items: ApiPayload[]) {
   return (dispatch: AppDispatch, getState: GetState) => {
-    const kcState = getState().kc;
-    const { selectedItems } = kcState;
-    dispatch({
-      type: 'KC_UPDATE_SELECTED_ITEMS',
-      value: selectedItems.contains(item)
-        ? selectedItems.remove(item) // 已选中，为取消选择操作
-        : selectedItems.add(item), // 未选中，为选择操作
-    });
+    const { list } = getState().kc;
+    const selection = uniqBy(items.filter(Boolean), 'id');
+    dispatch({ type: 'KC_SELECT_ALL_ITEMS', value: coversList(selection, list), selectedItems: selection });
   };
 }
 
-export function selectItems(items) {
+export function selectSingleItem(item?: ApiPayload) {
   return (dispatch: AppDispatch, getState: GetState) => {
-    const kcState = getState().kc;
-    const { list } = kcState;
-    items = Set(items);
-    dispatch({
-      type: 'KC_UPDATE_SELECTED_ITEMS',
-      value: items,
-    });
-    dispatch({
-      type: 'KC_CHANGE_SELECT_ALL',
-      value: items.equals(Set(list.filter(i => i))),
-    });
-  };
-}
-
-export function selectSingleItem(item) {
-  return (dispatch: AppDispatch, getState: GetState) => {
-    const kcState = getState().kc;
-    const { list } = kcState;
-    const newSelectedItems = Set(item ? [item] : []);
-    dispatch({
-      type: 'KC_UPDATE_SELECTED_ITEMS',
-      value: newSelectedItems,
-    });
-    dispatch({
-      type: 'KC_CHANGE_SELECT_ALL',
-      value: newSelectedItems.equals(Set(list.filter(i => i))) && !kcState.params.keywords,
-    });
+    const { list, params } = getState().kc;
+    const selection = item ? [item] : [];
+    dispatch({ type: 'KC_SELECT_ALL_ITEMS', value: coversList(selection, list) && !params.keywords, selectedItems: selection });
   };
 }

@@ -4,7 +4,6 @@ import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import { Drawer } from 'antd';
 import cx from 'classnames';
-import { List } from 'immutable';
 import { min } from 'lodash';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
@@ -55,10 +54,10 @@ class KcMain extends Component<any, any> {
     query: PropTypes.shape({
       q: PropTypes.string,
     }),
-    list: PropTypes.shape({}),
+    list: PropTypes.arrayOf(PropTypes.object),
     totalCount: PropTypes.number,
     currentRoot: PropTypes.oneOfType([PropTypes.number, PropTypes.shape({})]),
-    selectedItems: PropTypes.shape({}),
+    selectedItems: PropTypes.arrayOf(PropTypes.object),
     currentFolder: PropTypes.shape({}),
     isGlobalSearch: PropTypes.bool,
     isRecycle: PropTypes.bool,
@@ -95,7 +94,6 @@ class KcMain extends Component<any, any> {
   constructor(props) {
     super(props);
     this.state = {
-      selectedItems: List(),
       isList: true, // 显示为列表
       isShowDetail: false, // 显示节点详情
       isPinDetail: false,
@@ -223,7 +221,7 @@ class KcMain extends Component<any, any> {
 
   hasMultipleSelectedItems = () => {
     const { selectAll, selectedItems, list } = this.props;
-    return selectedItems.size > 1 || (selectAll && list.size > 1);
+    return selectedItems.length > 1 || (selectAll && list.length > 1);
   };
   override render() {
     const {
@@ -276,15 +274,11 @@ class KcMain extends Component<any, any> {
       detailAttamentsPreviewActive,
     } = this.state;
     const validList = list.filter(x => x);
-    const selectAllUnchecked =
-      selectAll && list.size !== selectedItems.size
-        ? list.filter(item => !selectedItems.some(selectItem => selectItem.id === item.id))
-        : null;
+    const selectedIds = new Set(selectedItems.map(item => item.id));
+    const selectAllUnchecked = selectAll ? validList.filter(item => !selectedIds.has(item.id)) : [];
     const selectedCount = selectAll
-      ? list.size === selectedItems.size
-        ? totalCount - list.size + validList.size
-        : totalCount - selectAllUnchecked.size
-      : selectedItems.size;
+      ? totalCount - selectAllUnchecked.length - (list.length - validList.length)
+      : selectedItems.length;
 
     // 添加文件夹
     const addFolder = newFolderVisible && (
@@ -302,13 +296,13 @@ class KcMain extends Component<any, any> {
         'noContextMenu noSelect cursorDefault',
         { noMultiItemsSelected: !this.hasMultipleSelectedItems() },
         isList || isRecycle ? 'kclist' : 'thumbnail',
-        { relative: !validList.size && !addFolder && !listLoading },
-        { noListItem: !validList.size },
+        { relative: !validList.length && !addFolder && !listLoading },
+        { noListItem: !validList.length },
       ),
       ref: this.setKcListRef,
     };
 
-    if (!validList.size && !addFolder) {
+    if (!validList.length && !addFolder) {
       kclist = (
         <div {...kclistProps}>
           {listLoading ? (
@@ -382,7 +376,7 @@ class KcMain extends Component<any, any> {
                         className={cx({ 'first-child': i === 0, 'last-child': i === last })}
                         animation={i < 20 ? 'fadeInUp ani' + min([i * 100, 900]) : ''}
                         isRecycle={isRecycle}
-                        selected={selectedItems.contains(item) || (selectAll && list.size === selectedItems.size)}
+                        selected={selectedIds.has(item.id)}
                         handlePreview={this.handlePreview}
                         selectedItems={selectedItems}
                         removeNode={removeNode}
@@ -399,8 +393,7 @@ class KcMain extends Component<any, any> {
                         onAddLinkFile={addLinkFile}
                       />
                     ),
-                )
-                .toArray()}
+                )}
             </DragSelect>
             {listLoading && <LoadDiv size="big" className="mTop10 mBottom10" key="nodeListLoading" />}
           </ScrollView>
@@ -420,7 +413,7 @@ class KcMain extends Component<any, any> {
           {isPreviewFile && (
             <AttachmentsPreview
               options={{
-                attachments: list.filter(item => item && item.type !== 1).toArray(),
+                attachments: list.filter(item => item && item.type !== 1).map(item => ({ ...item })),
                 hideFunctions: isRecycle ? ['share'] : [],
                 callFrom: 'kc',
                 fromType: 7,
@@ -430,7 +423,7 @@ class KcMain extends Component<any, any> {
                 performUpdateItem: updateNodeItem,
                 performRemoveItems: removeNodeItem,
                 loadMoreAttachments:
-                  list.size < totalCount
+                  list.length < totalCount
                     ? () =>
                         new Promise((resolve, reject) => {
                           loadMoreKcNodes(data => {
@@ -488,13 +481,13 @@ class KcMain extends Component<any, any> {
               isShowDetail ? 'showDetail' : 'removeDetail',
             )}
           >
-            <div className={cx('kcToolbar boxSizing', { hide: !validList.size })}>
+            <div className={cx('kcToolbar boxSizing', { hide: !validList.length })}>
               <Tooltip title={_l('全选')}>
                 <span className="selectAll boderRadAll_3" onClick={() => selectAllItems(false)}>
-                  <i className={cx('icon-ok', { hide: !(selectAll && list.size === selectedItems.size) })} />
+                  <i className={cx('icon-ok', { hide: !(selectAll && !selectAllUnchecked.length) })} />
                 </span>
               </Tooltip>
-              <span className={cx('kcToolbarSingle', { hide: selectedItems.size >= 2 || !isList })}>
+              <span className={cx('kcToolbarSingle', { hide: selectedItems.length >= 2 || !isList })}>
                 <span
                   className={cx('kcToolbarLabel', { disabledSort: currentRoot === PICK_TYPE.RECENT })}
                   onClick={() => changeSortBy(NODE_SORT_BY.NAME)}
@@ -542,7 +535,7 @@ class KcMain extends Component<any, any> {
                   <span className="size ellipsis">{_l('大小')}</span>
                 </div>
               </span>
-              <span className={cx('kcToolbarMultiple', { hide: selectedItems.size < 2 })}>
+              <span className={cx('kcToolbarMultiple', { hide: selectedItems.length < 2 })}>
                 {_l('已选中') + selectedCount + _l('项')}
                 <Tooltip title={_l('批量下载')}>
                   <span className={cx({ hide: isRecycle })}>
@@ -616,7 +609,7 @@ class KcMain extends Component<any, any> {
               }}
               handlePreview={this.handlePreview}
               handleAddLinkFile={this.handleAddLinkFile}
-              download={selectedItems.size === 1 ? handleDownloadOne : batchDownload}
+              download={selectedItems.length === 1 ? handleDownloadOne : batchDownload}
               showDetail={this.showDetail}
               onStarNode={starNode}
               onAddLinkFile={addLinkFile}
@@ -644,12 +637,12 @@ class KcMain extends Component<any, any> {
           onClose={isPinDetail ? null : () => this.setState({ isShowDetail: false })}
         >
           <Detail
-            data={selectedItems.size === 1 ? selectedItems.toArray()[0] : selectedItems}
+            data={selectedCount === 1 && selectedItems.length === 1 ? selectedItems[0] : selectedItems}
             togglePinned={this.togglePinDetail}
             isPinned={isPinDetail}
             performUpdateItem={updateNodeItem}
             selectAllSize={selectAll ? selectedCount : 0}
-            selectAllUnchecked={selectAllUnchecked}
+            selectAllUnchecked={selectAllUnchecked.length ? selectAllUnchecked : null}
             rootType={typeof currentRoot === 'object' ? PICK_TYPE.ROOT : currentRoot}
             parentId={currentFolder ? currentFolder.id : null}
             rootId={typeof currentRoot === 'object' ? currentRoot.id : null}

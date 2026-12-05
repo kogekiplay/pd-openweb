@@ -1,10 +1,39 @@
+import type { CSSProperties, ReactNode } from 'react';
+import type { RecordInfoData, RecordInfoProps, RecordInfoState, RecordWorksheetInfo } from './recordInfoTypes';
+import type { FormControl } from 'src/utils/controlTypes';
 import { get, pick } from 'lodash';
 import PropTypes from 'prop-types';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import DiscussLogFile from '../../components/DiscussLogFile';
 
-export default function RecordInfoRight(props) {
+interface Props extends
+  Pick<RecordInfoProps, 'workflow' | 'isOpenNewAddedRecord' | 'projectId' | 'instanceId' | 'workId' | 'isCharge' | 'controls'>,
+  Pick<RecordInfoState, 'loading' | 'discussCount' | 'sheetSwitchPermit' | 'formFlag' | 'payConfig'> {
+  workflowStatus?: unknown;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
+  recordbase: Pick<RecordInfoProps, 'isSubList' | 'appSectionId'> & {
+    appId?: string | undefined;
+    viewId?: string | undefined;
+    viewType?: number | undefined;
+    worksheetId?: string | undefined;
+    recordId?: string | undefined;
+    recordTitle: string;
+    roleType: RecordInfoData['roleType'];
+  };
+  approval?: ReactNode;
+  onFold?: (() => void) | undefined;
+  formdata: FormControl[];
+  updatePayConfig?: (() => void) | undefined;
+  worksheetOperationLogPermission?: RecordWorksheetInfo['worksheetOperationLogPermission'];
+  allowExAccountDiscuss?: boolean | undefined;
+  exAccountDiscussEnum?: number | undefined;
+  approved?: boolean | undefined;
+  isHide?: boolean | undefined;
+}
+
+export default function RecordInfoRight(props: Props) {
   const {
     loading,
     workflowStatus,
@@ -33,7 +62,7 @@ export default function RecordInfoRight(props) {
     !isOpenPermit(permitList.approveDetailsSwitch, sheetSwitchPermit, viewId) ||
     (md.global.Account.isPortal && !props.approved);
 
-  if (!payConfig.rowDetailIsShowOrder) {
+  if (!(payConfig as { rowDetailIsShowOrder?: boolean }).rowDetailIsShowOrder) {
     hiddenTabs.push('pay');
   }
 

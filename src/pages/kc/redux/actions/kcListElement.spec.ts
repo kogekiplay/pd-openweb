@@ -27,7 +27,8 @@ const element = {
   },
 };
 type ViewportContainer = typeof element;
-const getState = () => ({ kc: { list: { size: 10 }, totalCount: 20 } });
+const list = Array.from({ length: 10 }, (_, index) => ({ id: String(index) }));
+const getState = () => ({ kc: { list, totalCount: 20 } });
 const anotherGetState = () => getState();
 let loads = 0;
 const dispatch = (value: unknown) => {

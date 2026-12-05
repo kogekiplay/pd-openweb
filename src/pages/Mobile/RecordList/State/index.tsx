@@ -2,8 +2,13 @@ import { Component, Fragment } from 'react';
 import alreadyDelete from './assets/alreadyDelete.png';
 import withoutPermission from './assets/withoutPermission.png';
 
-export default class WorksheetUnNormal extends Component<any, any> {
-  constructor(props) {
+interface WorksheetUnNormalProps {
+  type: 'sheet' | 'view';
+  resultCode?: number | undefined;
+}
+
+export default class WorksheetUnNormal extends Component<WorksheetUnNormalProps> {
+  constructor(props: WorksheetUnNormalProps) {
     super(props);
   }
   renderSheetEmptyState() {

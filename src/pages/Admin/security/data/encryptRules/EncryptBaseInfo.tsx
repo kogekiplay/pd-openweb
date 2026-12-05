@@ -185,38 +185,42 @@ export default class EncryptBaseInfo extends Component<any, any> {
             <div className="Gray mBottom30">
               {handleMask(ruleDetail.encryptUrl, maskEncryptUrl)}
               <Tooltip title={maskEncryptUrl ? _l('解码') : _l('掩码')}>
-                <i
-                  className={`icon Font14 textDisabled mLeft10 ${maskEncryptUrl ? 'icon-eye_off' : 'icon-eye'}`}
+                <Icon
+                  icon={maskEncryptUrl ? 'eye_off' : 'eye'}
+                  className="Font14 textDisabled mLeft10"
                   onClick={() => this.setState({ maskEncryptUrl: !maskEncryptUrl })}
-                ></i>
+                />
               </Tooltip>
               <Tooltip title={_l('复制')}>
-                <i
-                  className="icon icon-content_copy Font14 textDisabled mLeft10 pointer"
+                <Icon
+                  icon="content_copy"
+                  className="Font14 textDisabled mLeft10 pointer"
                   onClick={() => {
                     copy(ruleDetail.encryptUrl);
                     alert(_l('复制成功'), 1);
                   }}
-                ></i>
+                />
               </Tooltip>
             </div>
             <div>{_l('解密请求地址')}</div>
             <div className="Gray mBottom30">
               {handleMask(ruleDetail.decryptUrl, maskDecryptUrl)}
               <Tooltip title={maskDecryptUrl ? _l('解码') : _l('掩码')}>
-                <i
-                  className={`icon Font14 textDisabled mLeft10 ${maskDecryptUrl ? 'icon-eye_off' : 'icon-eye'}`}
+                <Icon
+                  icon={maskDecryptUrl ? 'eye_off' : 'eye'}
+                  className="Font14 textDisabled mLeft10"
                   onClick={() => this.setState({ maskDecryptUrl: !maskDecryptUrl })}
-                ></i>
+                />
               </Tooltip>
               <Tooltip title={_l('复制')}>
-                <i
-                  className="icon icon-content_copy Font14 textDisabled mLeft10 pointer"
+                <Icon
+                  icon="content_copy"
+                  className="Font14 textDisabled mLeft10 pointer"
                   onClick={() => {
                     copy(ruleDetail.decryptUrl);
                     alert(_l('复制成功'), 1);
                   }}
-                ></i>
+                />
               </Tooltip>
             </div>
             <div>Token</div>
@@ -225,19 +229,21 @@ export default class EncryptBaseInfo extends Component<any, any> {
                 <Fragment>
                   {handleMask(ruleDetail.token, maskToken)}
                   <Tooltip title={maskToken ? _l('解码') : _l('掩码')}>
-                    <i
-                      className={`icon Font14 textDisabled mLeft10 ${maskToken ? 'icon-eye_off' : 'icon-eye'}`}
+                    <Icon
+                      icon={maskToken ? 'eye_off' : 'eye'}
+                      className="Font14 textDisabled mLeft10"
                       onClick={() => this.setState({ maskToken: !maskToken })}
-                    ></i>
+                    />
                   </Tooltip>
                   <Tooltip title={_l('复制')}>
-                    <i
-                      className="icon icon-content_copy Font14 textDisabled mLeft10 pointer"
+                    <Icon
+                      icon="content_copy"
+                      className="Font14 textDisabled mLeft10 pointer"
                       onClick={() => {
                         copy(ruleDetail.token);
                         alert(_l('复制成功'), 1);
                       }}
-                    ></i>
+                    />
                   </Tooltip>
                 </Fragment>
               ) : (
@@ -251,38 +257,42 @@ export default class EncryptBaseInfo extends Component<any, any> {
             <div className="Gray mBottom30 keyInfo">
               {handleMask(ruleDetail.key, maskKey)}
               <Tooltip title={maskKey ? _l('解码') : _l('掩码')}>
-                <i
-                  className={`icon Font14 textDisabled mLeft10 ${maskKey ? 'icon-eye_off' : 'icon-eye'}`}
+                <Icon
+                  icon={maskKey ? 'eye_off' : 'eye'}
+                  className="Font14 textDisabled mLeft10"
                   onClick={() => this.setState({ maskKey: !maskKey })}
-                ></i>
+                />
               </Tooltip>
               <Tooltip title={_l('复制')}>
-                <i
-                  className="icon icon-content_copy Font14 textDisabled mLeft10 pointer"
+                <Icon
+                  icon="content_copy"
+                  className="Font14 textDisabled mLeft10 pointer"
                   onClick={() => {
                     copy(ruleDetail.key);
                     alert(_l('复制成功'), 1);
                   }}
-                ></i>
+                />
               </Tooltip>
             </div>
             <div>IV</div>
             <div className="Gray mBottom30">
               {handleMask(ruleDetail.iv, maskIv)}
               <Tooltip title={maskIv ? _l('解码') : _l('掩码')}>
-                <i
-                  className={`icon Font14 textDisabled mLeft10 ${maskIv ? 'icon-eye_off' : 'icon-eye'}`}
+                <Icon
+                  icon={maskIv ? 'eye_off' : 'eye'}
+                  className="Font14 textDisabled mLeft10"
                   onClick={() => this.setState({ maskIv: !maskIv })}
-                ></i>
+                />
               </Tooltip>
               <Tooltip title={_l('复制')}>
-                <i
-                  className="icon icon-content_copy Font14 textDisabled mLeft10 pointer"
+                <Icon
+                  icon="content_copy"
+                  className="Font14 textDisabled mLeft10 pointer"
                   onClick={() => {
                     copy(ruleDetail.iv);
                     alert(_l('复制成功'), 1);
                   }}
-                ></i>
+                />
               </Tooltip>
             </div>
           </Fragment>

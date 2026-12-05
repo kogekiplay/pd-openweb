@@ -11,7 +11,8 @@ import { getTranslateInfo } from 'src/utils/app';
 import { pathCompletion } from 'src/utils/common';
 import { controlState } from 'src/utils/control';
 import { dateConvertToUserZone } from 'src/utils/project';
-import { handleChangeOwner, updateRecordOwner } from '../crtl';
+import { handleChangeOwner } from '../changeOwner';
+import { updateRecordOwner } from '../crtl';
 
 export default function FormHeader(props) {
   const {

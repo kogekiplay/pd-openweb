@@ -107,7 +107,7 @@ html[data-pd-desktop='1'] {
       min-width: 96px;
     }
 
-    &--primary:not(:disabled):not(.Button--disabled):not(.saveAndContinueBtn):not(.cancelBtn):not(.headerBtn) {
+    &--primary:not(:disabled):not(.Button--disabled):not(.saveAndContinueBtn):not(.cancelBtn):not(.headerBtn):not(.closeConfigPage) {
       background: var(--pd-accent-solid);
       color: var(--pd-accent-on-solid);
       box-shadow: var(--pd-inset-highlight);
@@ -630,7 +630,10 @@ html[data-pd-desktop='1'][data-pd-skin='deep-space'] {
   .ant-modal-container,
   .ant-drawer-section,
   .mui-dialog-dialog,
-  .fc-more-popover {
+  .fc-more-popover,
+  .cascader-trigger-popup .cascader-content,
+  .mui-datetimerangepicker,
+  .backupRestoreCon {
     border: 1px solid var(--pd-border-hairline);
   }
 

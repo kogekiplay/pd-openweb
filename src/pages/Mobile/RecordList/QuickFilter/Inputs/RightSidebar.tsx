@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 
@@ -20,7 +21,13 @@ const Con = styled.div`
   }
 `;
 
-export default function RightSidebar(props) {
+interface RightSidebarProps {
+  name?: string | undefined;
+  onHideSidebar: () => void;
+  children?: ReactNode;
+}
+
+export default function RightSidebar(props: RightSidebarProps) {
   const { onHideSidebar, children } = props;
   const width = document.documentElement.clientWidth - 60;
   return (

@@ -4,7 +4,7 @@ import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _, { get, includes } from 'lodash';
 import styled from 'styled-components';
-import { Menu, MenuItem } from 'ming-ui';
+import { Icon, Menu, MenuItem } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import worksheetAjax from 'src/api/worksheet';
 import { canAdjustWidth } from 'src/pages/widgetConfig/util/setting';
@@ -170,7 +170,7 @@ export default function WidgetOperation(props) {
             >
               <Tooltip placement="bottom" trigger={['hover']} title={_l('宽度(占比)')}>
                 <div className="operationIconWrap" onClick={e => e.stopPropagation()}>
-                  <i className="icon-resize_width" />
+                  <Icon icon="resize_width" />
                 </div>
               </Tooltip>
             </Trigger>
@@ -183,7 +183,7 @@ export default function WidgetOperation(props) {
                 handleOperate('hide');
               }}
             >
-              <i className="icon-visibility_off1" />
+              <Icon icon="visibility_off1" />
             </div>
           </Tooltip>
         </div>
@@ -203,7 +203,7 @@ export default function WidgetOperation(props) {
               handleOperate('delete', queryConfig);
             }}
           >
-            <i className="icon-hr_delete" />
+            <Icon icon="hr_delete" />
           </div>
         </Tooltip>
       );
@@ -254,7 +254,7 @@ export default function WidgetOperation(props) {
                 e.stopPropagation();
               }}
             >
-              <i className="icon-hr_delete" />
+              <Icon icon="hr_delete" />
             </div>
           </Tooltip>
         </DeleteConfirm>
@@ -282,7 +282,7 @@ export default function WidgetOperation(props) {
               e.stopPropagation();
             }}
           >
-            <i className="icon-hr_delete" />
+            <Icon icon="hr_delete" />
           </div>
         </Tooltip>
       </DeleteConfirm>
@@ -308,7 +308,7 @@ export default function WidgetOperation(props) {
                 });
               }}
             >
-              <i className="icon-custom-01" />
+              <Icon icon="custom-01" />
             </div>
           </Tooltip>
         )}
@@ -321,7 +321,7 @@ export default function WidgetOperation(props) {
                 handleOperate('setAsTitle');
               }}
             >
-              <i className="icon-ic_title" />
+              <Icon icon="ic_title" />
             </div>
           </Tooltip>
         )}
@@ -333,7 +333,7 @@ export default function WidgetOperation(props) {
               handleOperate('copy', queryConfig);
             }}
           >
-            <i className="icon-copy" />
+            <Icon icon="copy" />
           </div>
         </Tooltip>
 
@@ -346,7 +346,7 @@ export default function WidgetOperation(props) {
                 handleOperate('template');
               }}
             >
-              <i className="icon-borg" />
+              <Icon icon="borg" />
             </div>
           </Tooltip>
         )}
@@ -360,7 +360,7 @@ export default function WidgetOperation(props) {
                 handleOperate('batch', { shiftKey: e.shiftKey });
               }}
             >
-              <i className="icon-ok" />
+              <Icon icon="ok" />
             </div>
           </Tooltip>
         )}

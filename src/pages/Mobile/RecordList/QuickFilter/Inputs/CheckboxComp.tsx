@@ -1,9 +1,17 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { func, number, shape } from 'prop-types';
 import { Checkbox } from 'ming-ui';
 import { FILTER_CONDITION_TYPE } from 'src/pages/worksheet/common/WorkSheetFilter/enum';
 import { Option } from './Options';
 
-export default function CheckboxComp(props) {
+interface CheckboxProps {
+  control: Pick<FormControl, 'controlName'>;
+  filterType?: number | undefined;
+  onChange?: ((filter: { filterType: number; value: number }) => void) | undefined;
+  onRemove: () => void;
+}
+
+export default function CheckboxComp(props: CheckboxProps) {
   const { control, filterType, onChange = () => {}, onRemove } = props;
   return (
     <div className="controlWrapper">

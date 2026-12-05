@@ -1,3 +1,4 @@
+import type { MomentInput } from 'moment';
 import { useState } from 'react';
 import Trigger from '@rc-component/trigger';
 import moment from 'moment';
@@ -44,7 +45,20 @@ const Wrap = styled.div`
   }
 `;
 
-export default function ExportTrigger(props) {
+interface Props {
+  worksheetId?: string | undefined;
+  rowId?: string | undefined;
+  projectId?: string | undefined;
+  filters?: {
+    opeartorIds?: (string | undefined)[] | undefined;
+    controlIds?: (string | undefined)[] | undefined;
+    startDate?: MomentInput;
+    endDate?: MomentInput;
+    requestType?: number | undefined;
+  } | undefined;
+}
+
+export default function ExportTrigger(props: Props) {
   const { worksheetId, rowId, filters = {}, projectId } = props;
   const [visible, setVisible] = useState(false);
   const featureStatus = getFeatureStatus(projectId, VersionProductType.batchDownloadFiles);

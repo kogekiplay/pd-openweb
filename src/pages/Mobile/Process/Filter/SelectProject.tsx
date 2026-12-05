@@ -1,7 +1,12 @@
 import cx from 'classnames';
 import { OptionWrap } from './styled';
 
-export default props => {
+interface Props {
+  companyId?: string | undefined;
+  onChange: (change: { companyId: string | undefined }) => void;
+}
+
+export default (props: Props) => {
   const { companyId, onChange } = props;
   const { projects } = md.global.Account;
   return (

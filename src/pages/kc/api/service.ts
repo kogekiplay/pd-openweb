@@ -1,21 +1,6 @@
-import { assign, map, trim } from 'lodash';
+import { assign, trim } from 'lodash';
 import kc from 'src/api/kc';
 import { NODE_TYPE } from '../constant/enum';
-import { IdItem } from '../utils';
-
-/** 给有 id 的条目（root, node）添上 hashCode 方法，方便 Immutable.js 操作 */
-function assignHashFunc(obj) {
-  map(obj, (v, i) => {
-    if (v && typeof v === 'object') {
-      assignHashFunc(v);
-      if (typeof v.id === 'string') {
-        obj[i] = new IdItem(v);
-      }
-    }
-  });
-  return obj;
-}
-
 const rootCache = {};
 
 /**
@@ -25,12 +10,11 @@ const rootCache = {};
 function getRoots(args) {
   return kc
     .getRoots(args)
-    .then(assignHashFunc)
     .then(roots => {
       if (roots && roots.length) {
         roots.forEach(root => {
           if (root) {
-            rootCache[root.id] = assignHashFunc(assign({}, rootCache[root.id], root));
+            rootCache[root.id] = assign({}, rootCache[root.id], root);
           }
         });
       }
@@ -43,10 +27,9 @@ function getRoots(args) {
 function getRootDetail(rootId: string, options?: ApiOptions) {
   return kc
     .getRootDetail({ id: rootId }, options || {})
-    .then(assignHashFunc)
     .then(root => {
       if (root) {
-        rootCache[root.id] = assignHashFunc(assign({}, rootCache[root.id], root));
+        rootCache[root.id] = assign({}, rootCache[root.id], root);
       }
 
       return root;
@@ -123,7 +106,7 @@ function getReadablePosition(position) {
  * @return {Node[]}          子节点列表
  */
 function getNodes(args) {
-  return kc.getNodes(args).then(assignHashFunc);
+  return kc.getNodes(args);
 }
 
 /**
@@ -136,7 +119,7 @@ function getNodes(args) {
  * @return {Node[]}          子节点列表
  */
 function getNodesTotalFolderCountAndFileSize(args) {
-  return kc.getNodesTotalFolderCountAndFileSize(args).then(assignHashFunc);
+  return kc.getNodesTotalFolderCountAndFileSize(args);
 }
 
 /**
@@ -146,7 +129,7 @@ function getNodesTotalFolderCountAndFileSize(args) {
  * @return {object} Success:{boolean},winIdArr: {array}
  **/
 function removeNode(args) {
-  return kc.removeNode(args).then(assignHashFunc);
+  return kc.removeNode(args);
 }
 
 /**
@@ -155,7 +138,7 @@ function removeNode(args) {
  * @param {boolean} isPermanent 是否是彻底删除
  **/
 function removeNodeByParentId(args) {
-  return kc.removeNodeByParentId(args).then(assignHashFunc);
+  return kc.removeNodeByParentId(args);
 }
 
 /**
@@ -164,7 +147,7 @@ function removeNodeByParentId(args) {
  * @return {object}
  **/
 function restoreNode(args) {
-  return kc.restoreNode(args).then(assignHashFunc);
+  return kc.restoreNode(args);
 }
 
 /**
@@ -173,7 +156,7 @@ function restoreNode(args) {
  * @return {object}
  **/
 function restoreNodeByParentId(args) {
-  return kc.restoreNodeByParentId(args).then(assignHashFunc);
+  return kc.restoreNodeByParentId(args);
 }
 
 /**
@@ -211,7 +194,7 @@ function moveNodeByParentId(args) {
  * @return {{key,value}}            [0-Fail 1-Success 2-没有权限 3-节点名称存在 4-节点路径已不存在 5- 节点已删除]
  **/
 function copyNode(args) {
-  return kc.copyNode(args).then(assignHashFunc);
+  return kc.copyNode(args);
 }
 
 /**
@@ -224,7 +207,7 @@ function copyNode(args) {
  * @return {{key,value}}            [0-Fail 1-Success 2-没有权限 3-节点名称存在 4-节点路径已不存在 5- 节点已删除]
  **/
 function copyNodeByParentId(args) {
-  return kc.copyNodeByParentId(args).then(assignHashFunc);
+  return kc.copyNodeByParentId(args);
 }
 
 /**
@@ -234,7 +217,7 @@ function copyNodeByParentId(args) {
  * @return {boolean} Success      执行结果
  **/
 function updateRootStar(rootId, isStar) {
-  return kc.starRoot({ id: rootId, star: isStar }).then(assignHashFunc);
+  return kc.starRoot({ id: rootId, star: isStar });
 }
 
 /**
@@ -243,7 +226,7 @@ function updateRootStar(rootId, isStar) {
  * @return {Node}      节点信息，如果是文件夹包含子节点
  */
 function getNodeByPath(path: string) {
-  return kc.getNodeDetail({ path }).then(assignHashFunc);
+  return kc.getNodeDetail({ path });
 }
 
 /**
@@ -252,7 +235,7 @@ function getNodeByPath(path: string) {
  * @return {Node}      节点信息，如果是文件夹包含子节点
  */
 function getNodeById(id) {
-  return kc.getNodeDetail({ id }).then(assignHashFunc);
+  return kc.getNodeDetail({ id });
 }
 
 /**
@@ -261,7 +244,7 @@ function getNodeById(id) {
  * @param  {String} versionId 节点 versionId
  */
 function getNodeByVersionId(id, versionId?, isOldest?) {
-  return kc.getNodeDetail(id, versionId, isOldest).then(assignHashFunc);
+  return kc.getNodeDetail(id, versionId, isOldest);
 }
 
 /**
@@ -272,12 +255,12 @@ function getNodeByVersionId(id, versionId?, isOldest?) {
  * @param {String} args.parentId
  */
 function addFolder(args) {
-  return kc.addNode(assign({ type: NODE_TYPE.FOLDER }, args)).then(assignHashFunc);
+  return kc.addNode(assign({ type: NODE_TYPE.FOLDER }, args));
 }
 
 // 使用七牛回调而非客户端通知
 function addFile(args) {
-  return kc.addNode(assign({ type: NODE_TYPE.FILE }, args)).then(assignHashFunc);
+  return kc.addNode(assign({ type: NODE_TYPE.FILE }, args));
 }
 
 /**
@@ -286,7 +269,7 @@ function addFile(args) {
  * @param {boolean} args.star true - 收藏  false - 不收藏
  **/
 function starNode(args) {
-  return kc.starNode(args).then(assignHashFunc);
+  return kc.starNode(args);
 }
 
 /**
@@ -298,7 +281,7 @@ function starNode(args) {
  * @param {Enum<NODE_VISIBLE_TYPE>} [args.visibleType] 可见类型
  **/
 function updateNode(args) {
-  return kc.updateNode(args).then(assignHashFunc);
+  return kc.updateNode(args);
 }
 
 /**
@@ -306,7 +289,7 @@ function updateNode(args) {
  *  {string} id  节点ID
  **/
 function getNodeLogDetail(args) {
-  return kc.getNodeLogDetail(args).then(assignHashFunc);
+  return kc.getNodeLogDetail(args);
 }
 
 /**
@@ -314,14 +297,14 @@ function getNodeLogDetail(args) {
  * {string} id  共享文件夹ID
  **/
 function getRootLogDetail(args) {
-  return kc.getRootLogDetail(args).then(assignHashFunc);
+  return kc.getRootLogDetail(args);
 }
 
 /**
  * 获取我的文件日志详情
  **/
 function getMyLogDetail(args?) {
-  return kc.getMyLogDetail(args).then(assignHashFunc);
+  return kc.getMyLogDetail(args);
 }
 
 /** 添加节点预览次数 */
@@ -336,7 +319,7 @@ function addNodeViewCount(id, versionId?) {
  * @property {Number} total 总共
  */
 function getUsage() {
-  return kc.getUsage().then(assignHashFunc);
+  return kc.getUsage();
 }
 
 function getTotalUsedSize() {
@@ -352,7 +335,7 @@ function getTotalUsedSize() {
  * @param {Number} args.limit 每页条数
  **/
 function globalSearch(args) {
-  return kc.globalSearch(args).then(assignHashFunc);
+  return kc.globalSearch(args);
 }
 
 export default {

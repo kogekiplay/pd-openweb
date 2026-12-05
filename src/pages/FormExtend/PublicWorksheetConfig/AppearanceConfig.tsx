@@ -338,7 +338,7 @@ class AppearanceConfig extends React.Component<AppearanceConfigProps, Appearance
           <UploadBtn
             className={cx('mTop10', { disabled: isUploading })}
             height="44"
-            bg="#fff"
+            bg="var(--color-background-card)"
             color="var(--color-text-title)"
             hoverBg="var(--color-background-secondary)"
             borderRadius="6"

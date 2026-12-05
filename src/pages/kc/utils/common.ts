@@ -180,6 +180,12 @@ export function handleAddLinkFile(args) {
   });
 }
 
+function getExcludedNodeIds(list: ApiPayload[], selectedItems: ApiPayload[]) {
+  const selectedIds = new Set(selectedItems.map(item => item.id));
+  const excludedIds = list.filter(item => item && !selectedIds.has(item.id)).map(item => item.id);
+  return excludedIds.length ? excludedIds : null;
+}
+
 /** 批量下载 */
 export function handleBatchDownload(args) {
   const { list, selectedItems, root, folder, selectAll } = args;
@@ -187,13 +193,7 @@ export function handleBatchDownload(args) {
   const folderId = folder ? folder.id : undefined;
 
   if (selectAll) {
-    const excludeNodeIds =
-      list.size !== selectedItems.size
-        ? list
-            .filter(item => !selectedItems.some(selectedItem => selectedItem.id === item.id))
-            .map(item => item.id)
-            .toArray()
-        : null;
+    const excludeNodeIds = getExcludedNodeIds(list, selectedItems);
 
     if (!_.isEmpty(folder)) {
       downloadOne(folderId, excludeNodeIds);
@@ -201,10 +201,7 @@ export function handleBatchDownload(args) {
       downloadAll(root, excludeNodeIds);
     }
   } else {
-    const ids = selectedItems
-      .map(item => item.id)
-      .toArray()
-      .join(',');
+    const ids = selectedItems.map(item => item.id).join(',');
     batchDownload(ids, folderId, fileName);
   }
 }
@@ -224,15 +221,13 @@ export function handleShareNode(item, updateKcNodeItem = () => {}) {
             ? item.previewUrl.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, 'imageView2/2/w/490')
             : `${item.previewUrl}&imageView2/2/w/490`
           : undefined,
-        node: item,
+        node: { ...item },
         isKcFolder: item.type === NODE_TYPE.FOLDER,
       },
       {
         performUpdateItem: visibleType => {
           if (visibleType) {
-            item.visibleType = visibleType;
-            item.isOpenShare = visibleType === NODE_VISIBLE_TYPE.PUBLIC;
-            updateKcNodeItem(item);
+            updateKcNodeItem({ ...item, visibleType, isOpenShare: visibleType === NODE_VISIBLE_TYPE.PUBLIC });
           }
         },
       },
@@ -321,14 +316,14 @@ export function handleRemoveNode(args) {
   } = args;
 
   /* 列表为空不执行*/
-  if (list.size === 0) {
+  if (list.length === 0) {
     // setState({ selectAll: false });
     return false;
   }
 
   /* 单选但无权限操作*/
-  if (selectedItems.size === 1) {
-    const item = selectedItems.toArray()[0];
+  if (selectedItems.length === 1) {
+    const item = selectedItems[0];
     const permission = getPermission(root);
     const isCreateUser = item.owner.accountId === md.global.Account.accountId;
 
@@ -356,7 +351,7 @@ export function handleRemoveNode(args) {
         '</div></span>';
   confirm('', confirmMessage, false, '', '', confirmTitle).then(() => {
     let message: string | { success?: any; error?: any } = '';
-    const ids = selectedItems.map(item => item.id).toArray();
+    const ids = selectedItems.map(item => item.id);
     let ajax;
 
     switch (nodeStatus) {
@@ -375,13 +370,7 @@ export function handleRemoveNode(args) {
         locationType: getLocationType(folder, root),
         isPermanent: nodeStatus !== NODE_STATUS.RECYCLED,
         keywords,
-        excludeNodeIds:
-          list.size !== selectedItems.size
-            ? list
-                .filter(item => !selectedItems.some(selectedItem => selectedItem.id === item.id))
-                .map(item => item.id)
-                .toArray()
-            : null,
+        excludeNodeIds: getExcludedNodeIds(list, selectedItems),
       });
     } else {
       ajax = kcService.removeNode({
@@ -421,8 +410,8 @@ export function handleRemoveNode(args) {
  */
 export function handleMoveOrCopyClick(args, cb = () => {}) {
   const { type, rootId, folder, fromRoot } = args;
-  const { selectedItems } = args;
-  const selectedItemIds = selectedItems.map(item => item.id).toArray();
+  const selectedItems = args.selectedItems ?? [];
+  const selectedItemIds = selectedItems.map(item => item.id);
   const notCreateItems = selectedItems.find(item => item.owner.accountId !== md.global.Account.accountId);
   const isAppointRoot =
     type === NODE_OPERATOR_TYPE.MOVE &&
@@ -492,7 +481,7 @@ export function handleMoveOrCopy(options) {
   const { result, type, baseUrl, selectedItems, selectAll, list, keywords, folder, root, reloadList, clearSelect } =
     options;
   let message: string | { success?: any; error?: any } = '';
-  const ids = selectedItems.map(item => item.id).toArray();
+  const ids = selectedItems.map(item => item.id);
   // idsLength = selectAll ? totalCount : ids.length;
   let ajax = '';
 
@@ -513,13 +502,7 @@ export function handleMoveOrCopy(options) {
       parentId: getParentId(folder, root),
       fromType: getLocationType(folder, root),
       keywords: keywords || '',
-      excludeNodeIds:
-        list.size !== selectedItems.size
-          ? list
-              .filter(item => !selectedItems.some(selectedItem => selectedItem.id === item.id))
-              .map(item => item.id)
-              .toArray()
-          : null,
+      excludeNodeIds: getExcludedNodeIds(list, selectedItems),
     };
 
     if (type === NODE_OPERATOR_TYPE.MOVE) {
@@ -661,16 +644,10 @@ export function handleRestoreNode(args) {
           parentId: getParentId(folder, root),
           locationType: getLocationType(folder, root),
           keywords,
-          excludeNodeIds:
-            list.size !== selectedItems.size
-              ? list
-                  .filter(item => !selectedItems.some(selectedItem => selectedItem.id === item.id))
-                  .map(item => item.id)
-                  .toArray()
-              : null,
+          excludeNodeIds: getExcludedNodeIds(list, selectedItems),
         })
       : kcService.restoreNode({
-          ids: selectedItems.map(item => item.id).toArray(),
+          ids: selectedItems.map(item => item.id),
         });
 
     ajax

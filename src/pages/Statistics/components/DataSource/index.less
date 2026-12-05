@@ -137,9 +137,10 @@
     background-color: var(--color-background-hover);
   }
   .active {
-    background-color: var(--color-primary) !important;
+    background-color: var(--color-primary-transparent) !important;
+    color: var(--color-primary-text) !important;
     .icon-done {
-      color: var(--color-primary);
+      color: var(--color-primary-text);
     }
   }
   .rangePickerInput {
@@ -157,7 +158,7 @@
 }
 
 .rangeDayOverlayMenu .active {
-  color: var(--color-white);
+  color: var(--color-primary-text);
   background-color: var(--color-primary-transparent);
 }
 

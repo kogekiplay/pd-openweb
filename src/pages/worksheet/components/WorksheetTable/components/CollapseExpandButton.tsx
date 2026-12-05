@@ -31,7 +31,11 @@ const Con = styled.div`
   }
 `;
 
-function CollapseExpandButton(props) {
+interface Props {
+  folded?: boolean | undefined;
+}
+
+function CollapseExpandButton(props: Props) {
   const { folded } = props;
   return (
     <Con folded={folded}>

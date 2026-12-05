@@ -60,9 +60,9 @@ const TagCon = styled.ul`
       flex: 1;
     }
     .delTag {
-      color: rgba(0, 0, 0, 0.3);
+      color: var(--color-text-tertiary);
       &:hover {
-        color: rgba(0, 0, 0, 0.5);
+        color: var(--color-text-secondary);
       }
     }
   }

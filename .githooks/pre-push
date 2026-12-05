@@ -12,7 +12,7 @@
 #
 # ⚠ 两个开关是【分离】的，别用一个去关另一个：
 #     SKIP_TESTS=1      只跳过行为门禁
-#     SKIP_TYPECHECK=1  只跳过类型门禁（后缀并存 + 语法 + 语义差分）
+#     SKIP_TYPECHECK=1  只跳过类型门禁（后缀并存 + 语法 + 语义差分 + strict）
 #   历史缺陷：SKIP_TYPECHECK=1 曾经 `exit 0` 掉整个 hook，导致行为门禁被静默一并关掉，
 #   而且不给任何提示。用文档里那个逃生口的人会在毫不知情的情况下失去行为门禁。
 #   修法就是下面这个顺序——行为门禁在任何早退之前执行。
@@ -86,3 +86,6 @@ node --max-old-space-size=8192 scripts/typecheck/tsc-syntax-gate.ts
 
 echo "pre-push: 语义差分门禁（冷跑，约 30s）..."
 node --max-old-space-size=8192 scripts/typecheck/tsc-gate.ts --no-incremental
+
+echo "pre-push: strict 欠债闸门（约 7s）..."
+node scripts/typecheck/tsc-strict-gate.ts

@@ -50,7 +50,7 @@ export const SettingItem = styled.div`
       .Dropdown--border {
         border-color: var(--color-error);
       }
-      background-color: rgba(244, 67, 154, 0.1);
+      background-color: var(--color-error-bg);
     }
   }
   .ming.Radio {
@@ -223,7 +223,7 @@ export const DropdownPlaceholder = styled.div`
     cursor: not-allowed;
   }
   &.deleted {
-    background-color: rgba(251, 238, 241);
+    background-color: var(--color-error-bg);
     color: var(--color-error-text);
     border: 1px solid var(--color-error);
     cursor: pointer;
@@ -527,13 +527,13 @@ export const EmptySheetPlaceHolder = styled.div`
 export const ControlTag = styled.div`
   line-height: 24px;
   padding: 0 var(--space-3);
-  border-radius: 16px;
-  background: #d8eeff;
-  color: var(--color-primary);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-transparent);
+  color: var(--color-primary-text);
   border: 1px solid var(--color-primary-transparent);
   &.invalid {
     color: var(--color-error-text);
-    background: rgba(244, 67, 54, 0.06);
+    background: var(--color-error-bg);
     border-color: var(--color-error);
   }
 `;

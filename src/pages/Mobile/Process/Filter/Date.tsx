@@ -11,7 +11,17 @@ const InputCon = styled(Input)`
   background-color: var(--color-background-secondary);
 `;
 
-export default props => {
+interface DateRange {
+  startDate?: string | undefined;
+  endDate?: string | undefined;
+}
+
+interface Props {
+  date?: DateRange | undefined;
+  onChange: (date: DateRange) => void;
+}
+
+export default (props: Props) => {
   const { date = {}, onChange } = props;
   const { startDate, endDate } = date;
   const [startDateVisible, setStartDateVisible] = useState(false);

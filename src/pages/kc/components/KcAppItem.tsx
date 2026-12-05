@@ -54,7 +54,7 @@ export default class KcAppItem extends React.Component<any, KcAppItemState> {
 
   override componentDidUpdate(prevProps) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.selectedItems.size > 1) {
+      if (this.props.selectedItems.length > 1) {
         this.setState({
           clickMoreActionsBtn: false,
         });

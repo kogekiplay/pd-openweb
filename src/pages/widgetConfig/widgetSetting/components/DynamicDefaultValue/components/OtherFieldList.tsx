@@ -2,6 +2,7 @@ import type { MouseEventHandler } from 'react';
 import { Fragment } from 'react';
 import _ from 'lodash';
 import moment from 'moment';
+import { Icon } from 'ming-ui';
 import { renderText as renderCellText } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
 import { CUR_DEPARTMENT, CUR_ROLE, CUR_USER } from '../config';
@@ -132,7 +133,7 @@ export default ({
                     <FieldInfo key={accountId}>
                       {accountId === 'user-self' ? (
                         <div className="departWrap">
-                          <i className="icon-account_circle"></i>
+                          <Icon icon="account_circle" />
                         </div>
                       ) : (
                         <img
@@ -154,7 +155,7 @@ export default ({
                           else rest.onDynamicValueChange(dynamicValue.filter((_item, at) => at !== index));
                         }}
                       >
-                        <i className="icon-close" />
+                        <Icon icon="close" />
                       </div>
                     </FieldInfo>
                   );
@@ -166,7 +167,7 @@ export default ({
                   return (
                     <FieldInfo key={organizeId}>
                       <div className="departWrap">
-                        <i className="icon-group"></i>
+                        <Icon icon="group" />
                       </div>
                       <div className="name">{organizeName}</div>
                       <div
@@ -177,7 +178,7 @@ export default ({
                           else rest.onDynamicValueChange(dynamicValue.filter((_item, at) => at !== index));
                         }}
                       >
-                        <i className="icon-close" />
+                        <Icon icon="close" />
                       </div>
                     </FieldInfo>
                   );
@@ -188,7 +189,7 @@ export default ({
                   return (
                     <FieldInfo key={departmentId}>
                       <div className="departWrap">
-                        <i className="icon-department"></i>
+                        <Icon icon="department" />
                       </div>
                       <div className="name">{departmentName}</div>
                       <div
@@ -199,7 +200,7 @@ export default ({
                           else rest.onDynamicValueChange(dynamicValue.filter((_item, at) => at !== index));
                         }}
                       >
-                        <i className="icon-close" />
+                        <Icon icon="close" />
                       </div>
                     </FieldInfo>
                   );
@@ -282,17 +283,15 @@ export default ({
 
                       return (
                         <RelateControl key={index}>
-                          <i
-                            className={`${type === 'cascader' ? 'icon-cascade_selection' : 'icon-link-worksheet-relate'}`}
-                          />
+                          <Icon icon={type === 'cascader' ? 'cascade_selection' : 'link-worksheet-relate'} />
                           <span className="overflow_ellipsis">{name}</span>
-                          <i
-                            className="icon-close"
+                          <Icon
+                            icon="close"
                             onClick={e => {
                               e.stopPropagation();
                               removeRelateSheet?.(removeValue);
                             }}
-                          ></i>
+                          />
                         </RelateControl>
                       );
                     });
@@ -300,17 +299,15 @@ export default ({
 
                   return (
                     <RelateControl>
-                      <i
-                        className={`${type === 'cascader' ? 'icon-cascade_selection' : 'icon-link-worksheet-relate'}`}
-                      />
+                      <Icon icon={type === 'cascader' ? 'cascade_selection' : 'link-worksheet-relate'} />
                       <span className="overflow_ellipsis">{dynamicDisplayValue(value)}</span>
-                      <i
-                        className="icon-close"
+                      <Icon
+                        icon="close"
                         onClick={e => {
                           e.stopPropagation();
                           removeRelateSheet?.(removeValue);
                         }}
-                      ></i>
+                      />
                     </RelateControl>
                   );
                 }
@@ -335,7 +332,7 @@ export default ({
           rest.onDynamicValueChange([]);
         }}
       >
-        <span className="icon icon-cancel Font15"></span>
+        <Icon icon="cancel" className="Font15" />
       </div>
     )}
   </OtherFieldList>

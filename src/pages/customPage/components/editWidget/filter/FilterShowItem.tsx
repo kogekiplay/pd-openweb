@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useLayoutEffect, useState } from 'react';
 import { Select } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -35,7 +35,7 @@ function FilterShowItem(props) {
   const { navshow = '1', navfilters } = advancedSetting;
   const [filterVisible, setFilterVisible] = useState(false);
   const [showCustomVisible, setShowCustomVisible] = useState(false);
-  const [relateControls, setRelateControls] = useState([]);
+  const [relateControls, setRelateControls] = useState<FormControl[]>([]);
   const showNavfilters = advancedSetting.showNavfilters
     ? JSON.parse(advancedSetting.showNavfilters)
     : navfilters
@@ -43,7 +43,9 @@ function FilterShowItem(props) {
       : [];
   const globalSheetControls = allControls.filter(data => data && data.controlId !== control.controlId);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    let active = true;
+    setRelateControls([]);
     if (control.type === 29 && control.dataSource) {
       sheetApi
         .getWorksheetInfo({
@@ -52,10 +54,14 @@ function FilterShowItem(props) {
           relationWorksheetId: sheet.worksheetId,
         })
         .then(data => {
-          setRelateControls(_.get(data, ['template', 'controls']));
+          if (active) setRelateControls(data.template?.controls || []);
+        })
+        .catch(() => {
+          if (active) alert(_l('加载关联表字段失败，请重试'), 2);
         });
     }
-  }, [control.controlId]);
+    return () => { active = false; };
+  }, [control.controlId, control.type, control.dataSource, sheet.worksheetId]);
 
   return (
     <div className="mBottom15">

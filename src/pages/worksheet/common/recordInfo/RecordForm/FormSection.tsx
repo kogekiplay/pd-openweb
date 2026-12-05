@@ -3,7 +3,7 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon, ScrollView } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
-import { renderTabs } from 'src/components/Form/components/SectionTableNav';
+import { renderTabs } from 'src/components/Form/components/renderSectionTabs';
 import { FROM } from 'src/components/Form/core/config';
 import { browserIsMobile } from 'src/utils/common';
 import type { ControlAdvancedSetting } from 'src/utils/controlTypes';

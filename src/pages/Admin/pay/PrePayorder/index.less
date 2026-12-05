@@ -66,7 +66,7 @@
   .orderPayCon {
     height: 230px;
     background: var(--color-background-secondary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     .amountWrap {
       padding-top: 70px;
     }
@@ -75,7 +75,7 @@
     width: 160px;
     height: 160px;
     padding: var(--space-3) 10px 0;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     margin: 0 var(--space-8) auto;
     border: 1px solid var(--color-border-secondary);
   }
@@ -134,7 +134,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 6px;
+      border-radius: var(--radius-md);
       color: var(--color-white);
       margin-right: var(--space-2);
       &.wechatBgColor {
@@ -158,8 +158,8 @@
   max-height: unset !important;
   padding-top: 140px;
   border-radius: 0 !important;
-  border-top-left-radius: 8px !important;
-  border-top-right-radius: 8px !important;
+  border-top-left-radius: var(--radius-md) !important;
+  border-top-right-radius: var(--radius-md) !important;
   text-align: center !important;
   .mui-dialog-header {
     display: none;
@@ -174,19 +174,19 @@
     height: 44px;
     line-height: 44px;
     background-color: var(--color-primary);
-    border-radius: 22px;
+    border-radius: var(--radius-pill);
     font-size: 15px;
   }
   .cancelPay {
     border: 1px solid var(--color-border-primary);
-    border-radius: 22px;
+    border-radius: var(--radius-pill);
     line-height: 44px;
     font-weight: 600;
   }
   .mobilePay {
     padding: 0;
     min-width: 0;
-    border-radius: 22px;
+    border-radius: var(--radius-pill);
   }
   .amount {
     font-family:
@@ -211,7 +211,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 6px;
+      border-radius: var(--radius-md);
       color: var(--color-white);
       margin-right: var(--space-2);
       &.wechatBgColor {

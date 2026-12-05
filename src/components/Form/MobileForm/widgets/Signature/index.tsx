@@ -39,21 +39,37 @@ const SignaturePopup = styled(Popup)`
     }
     .signatureHeader {
       flex-shrink: 0;
+      align-items: center;
+      .signatureHeaderAction {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        cursor: pointer;
+      }
     }
     .signatureCanvasWrap {
-      width: 100%;
+      width: calc(100% - var(--space-4) * 2);
+      margin: 0 var(--space-4) var(--space-3);
+      box-sizing: border-box;
       overflow: hidden;
       touch-action: none;
+      background: var(--color-white);
+      border: 1px solid var(--color-border-primary);
+      border-radius: var(--radius-sm);
     }
     .signatureCanvas {
       display: block;
       width: 100%;
       height: 100%;
-      background: var(--color-background-card);
+      background: var(--color-white);
       touch-action: none;
     }
     .lastSignatureImg {
       display: block;
+      background: var(--color-white);
       object-fit: contain;
     }
     ${Footer} {
@@ -78,7 +94,11 @@ const SignaturePopup = styled(Popup)`
     .adm-popup-body-position-bottom {
       height: 100vh;
       max-height: 100dvh;
-      padding-bottom: 0 !important;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+      padding-left: env(safe-area-inset-left, 0px);
       border-radius: 0 !important;
     }
     .signaturePopupBody {
@@ -96,7 +116,6 @@ const SignaturePopup = styled(Popup)`
     }
     .signatureCanvasWrap {
       flex: 1 1 auto;
-      width: 100%;
       min-height: 0;
     }
     ${Footer} {
@@ -112,6 +131,11 @@ const HorizontalSignatureContent = styled.div`
   position: relative;
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-right, 0px);
+  padding-right: env(safe-area-inset-bottom, 0px);
+  padding-bottom: env(safe-area-inset-left, 0px);
+  padding-left: env(safe-area-inset-top, 0px);
   transform: rotate(90deg);
   transform-origin: top left;
   height: ${props => `${props.height}px`};
@@ -544,16 +568,16 @@ const Signature = props => {
   const renderSignature = () => {
     const signatureContent = (
       <div className="signaturePopupBody flexColumn leftAlign">
-        <div className="signatureHeader flexRow pTop15 pLeft20 pRight20 pBottom8">
+        <div className="signatureHeader flexRow pTop15 pLeft20 pRight12 pBottom8">
           <div className="Font18 textPrimary flex bold ellipsis">{_l('请在下方空白区域横向书写签名')}</div>
           {!isAutoLandscape && (
-            <Icon
-              className="Font20 textTertiary mRight12"
-              icon={isLandscape ? 'close_fullscreen' : 'task-new-fullscreen'}
-              onClick={switchSignatureDirection}
-            />
+            <span className="signatureHeaderAction mRight4" onClick={switchSignatureDirection}>
+              <Icon className="Font20 textTertiary" icon={isLandscape ? 'close_fullscreen' : 'task-new-fullscreen'} />
+            </span>
           )}
-          <i className="icon-close textTertiary Font20" onClick={closePopup}></i>
+          <span className="signatureHeaderAction" onClick={closePopup}>
+            <i className="icon-close textTertiary Font20"></i>
+          </span>
         </div>
         {lastInfo ? (
           <div className="signatureCanvasWrap flex">

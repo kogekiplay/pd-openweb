@@ -2,7 +2,16 @@
   background-color: var(--color-background-primary);
 
   .discussHeader {
-    height: 44px;
+    min-height: 44px;
+    .closeBtn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
   }
 
   .contentInput {
@@ -19,8 +28,9 @@
   }
 
   .handleBar {
-    height: 50px;
-    padding: 0 15px;
+    min-height: 50px;
+    padding: 0 15px env(safe-area-inset-bottom, 0px);
+    box-sizing: border-box;
     background-color: var(--color-background-primary);
 
     .icon {
@@ -33,7 +43,7 @@
       height: 36px;
       display: flex;
       align-items: center;
-      border-radius: 24px;
+      border-radius: var(--radius-pill);
       font-size: var(--font-md);
       padding: 0 15px;
       color: var(--color-white);
@@ -61,10 +71,10 @@
       .item {
         min-width: 100px;
         height: 100%;
-        border-radius: 10px;
+        border-radius: var(--radius-md);
         margin-right: 10px;
         overflow: hidden;
-        background-color: rgba(0, 0, 0, 0.4);
+        background-color: var(--color-background-overlay);
       }
 
       .attachmentFiles {

@@ -1,9 +1,31 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import cx from 'classnames';
 import _ from 'lodash';
 import MobilePopup from 'ming-ui/components/MobilePopup';
 import DiscussInfo from './DiscussInfo';
 
-export default props => {
+interface DiscussRouteParams {
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  rowId?: string | undefined;
+  viewId?: string | undefined;
+}
+
+interface DiscussProps extends DiscussRouteParams {
+  isModal?: boolean | undefined;
+  match?: { params: DiscussRouteParams } | undefined;
+  projectId?: string | undefined;
+  discussionCount?: number | undefined;
+  getDiscussionsCount?: (() => void) | undefined;
+  className?: string | undefined;
+  visible?: boolean | undefined;
+  onClose?: (() => void) | undefined;
+  onAddCount?: (() => void) | undefined;
+  originalData?: FormControl[] | undefined;
+  formData?: FormControl[] | undefined;
+}
+
+export default (props: DiscussProps) => {
   const { isModal, match, appId, worksheetId, rowId, viewId, projectId, discussionCount, getDiscussionsCount } = props;
   const { className, visible, onClose, onAddCount = _.noop, originalData } = props;
 

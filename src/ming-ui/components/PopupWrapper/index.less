@@ -2,7 +2,7 @@
   overflow: hidden;
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
-  border-radius: 12px 12px 0 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   &.heightPopupBody40 {
     height: calc(~'100% - 40px');
     .popupWrapper {
@@ -51,11 +51,17 @@
     }
 
     .popupTitle {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      max-width: 150px;
+      flex: 1;
+      min-width: 0;
+      padding: 0 var(--space-2);
+      text-align: center;
       color: var(--color-text-title);
+    }
+
+    .leftBtnBox {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
     }
 
     .btnCancel {
@@ -67,8 +73,10 @@
     }
 
     .rightBtnBox {
+      flex-shrink: 0;
       display: flex;
-      gap: var(--space-4);
+      align-items: center;
+      gap: var(--space-3);
 
       .btnClear {
         color: var(--color-error-text);
@@ -84,34 +92,41 @@
     }
 
     .widthIconTitle-center {
-      max-width: 180px;
+      max-width: calc(~'100% - 96px');
       color: var(--color-text-title);
       font-size: var(--font-xl);
     }
     .widthIconTitle-left {
-      max-width: 200px;
+      max-width: calc(~'100% - 56px');
       color: var(--color-text-tertiary);
       font-size: var(--font-sm);
     }
     .closeIcon {
       position: absolute;
-      right: 16px;
-      top: 10px;
+      right: 10px;
+      top: 4px;
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-circle);
       background-color: var(--color-border-secondary);
       font-size: var(--font-xl);
       color: var(--color-text-tertiary);
+      cursor: pointer;
     }
     .leftBox {
       position: absolute;
-      left: 16px;
-      top: 10px;
+      left: 10px;
+      top: 4px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: var(--font-xl);
+      cursor: pointer;
     }
   }
   .popupContentBox {

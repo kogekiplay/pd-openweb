@@ -299,12 +299,12 @@ export default class FileComponent extends Component<any, FileComponentState> {
       <Fragment>
         {isKc && (
           <div className="UploadFiles-video-kcIcon">
-            <i className="icon icon-knowledge1" />
+            <Icon icon="knowledge1" />
           </div>
         )}
         {this.renderFileImage(fileResponse.previewUrl)}
         <div className="UploadFiles-video">
-          <i className="icon icon-video2" />
+          <Icon icon="video2" />
           {formatTime(fileResponse.duration)}
         </div>
       </Fragment>
@@ -351,7 +351,7 @@ export default class FileComponent extends Component<any, FileComponentState> {
       <Fragment>
         {isKc && (
           <div className="UploadFiles-kcIcon">
-            <i className="icon icon-knowledge1" />
+            <Icon icon="knowledge1" />
           </div>
         )}
         {this.renderFileImage(twice.previewUrl ? twice.previewUrl : `${fileResponse.viewUrl}|imageView2/1/w/200/h/140`)}
@@ -360,7 +360,7 @@ export default class FileComponent extends Component<any, FileComponentState> {
       <div className="UploadFiles-fileAccessory">
         {isKc && (
           <div className="UploadFiles-kcIcon">
-            <i className="icon icon-knowledge1" />
+            <Icon icon="knowledge1" />
           </div>
         )}
         <div className="UploadFiles-fileIconWrapper">
@@ -459,7 +459,7 @@ export default class FileComponent extends Component<any, FileComponentState> {
                     }}
                     className="UploadFiles-panelBtn UploadFiles-panelBtn-delete"
                   >
-                    <i className="icon-trash" />
+                    <Icon icon="trash" />
                   </div>
                 </Tooltip>
               </div>
@@ -476,7 +476,7 @@ export default class FileComponent extends Component<any, FileComponentState> {
                   }}
                   className="UploadFiles-panelBtn UploadFiles-panelBtn-delete"
                 >
-                  <i className="icon-trash" />
+                  <Icon icon="trash" />
                 </div>
               </Tooltip>
               <Tooltip title={_l('重命名')}>
@@ -486,7 +486,7 @@ export default class FileComponent extends Component<any, FileComponentState> {
                   }}
                   className="UploadFiles-panelBtn UploadFiles-panelBtn-edit"
                 >
-                  <i className="hoverColorPrimary icon-rename_input" />
+                  <Icon icon="rename_input" className="hoverColorPrimary" />
                 </div>
               </Tooltip>
             </div>
@@ -506,7 +506,7 @@ export default class FileComponent extends Component<any, FileComponentState> {
       <Fragment>
         {isKc ? (
           <div className="UploadFiles-kcIcon">
-            <i className="icon icon-knowledge1" />
+            <Icon icon="knowledge1" />
           </div>
         ) : null}
         {this.renderFileImage(
@@ -525,7 +525,7 @@ export default class FileComponent extends Component<any, FileComponentState> {
       <div className="UploadFiles-fileAccessory">
         {isKc && (
           <div className="UploadFiles-kcIcon">
-            <i className="icon icon-knowledge1" />
+            <Icon icon="knowledge1" />
           </div>
         )}
         <div
@@ -626,7 +626,7 @@ export default class FileComponent extends Component<any, FileComponentState> {
                   }}
                   className="UploadFiles-panelBtn UploadFiles-panelBtn-delete"
                 >
-                  <i className="icon-trash" />
+                  <Icon icon="trash" />
                 </div>
               </Tooltip>
             </div>
@@ -642,7 +642,7 @@ export default class FileComponent extends Component<any, FileComponentState> {
                   }}
                   className="UploadFiles-panelBtn UploadFiles-panelBtn-delete"
                 >
-                  <i className="icon-trash" />
+                  <Icon icon="trash" />
                 </div>
               </Tooltip>
               <Tooltip title={_l('重命名')}>
@@ -652,7 +652,7 @@ export default class FileComponent extends Component<any, FileComponentState> {
                   }}
                   className="UploadFiles-panelBtn UploadFiles-panelBtn-edit"
                 >
-                  <i className="hoverColorPrimary icon-rename_input" />
+                  <Icon icon="rename_input" className="hoverColorPrimary" />
                 </div>
               </Tooltip>
             </div>
@@ -689,7 +689,7 @@ export default class FileComponent extends Component<any, FileComponentState> {
       <Fragment>
         {isKc ? (
           <div className="UploadFiles-kcIcon">
-            <i className="icon icon-knowledge1" />
+            <Icon icon="knowledge1" />
           </div>
         ) : null}
         {this.renderFileImage(
@@ -702,7 +702,7 @@ export default class FileComponent extends Component<any, FileComponentState> {
       <div className="UploadFiles-fileAccessory">
         {isKc && (
           <div className="UploadFiles-kcIcon">
-            <i className="icon icon-knowledge1" />
+            <Icon icon="knowledge1" />
           </div>
         )}
         <div
@@ -826,7 +826,7 @@ export default class FileComponent extends Component<any, FileComponentState> {
                     }}
                     className="UploadFiles-panelBtn UploadFiles-panelBtn-delete"
                   >
-                    <i className="icon-trash" />
+                    <Icon icon="trash" />
                   </div>
                 </Tooltip>
               )}
@@ -841,7 +841,7 @@ export default class FileComponent extends Component<any, FileComponentState> {
                     }}
                     className="UploadFiles-panelBtn"
                   >
-                    <i className="hoverColorPrimary icon-download" />
+                    <Icon icon="download" className="hoverColorPrimary" />
                   </div>
                 </Tooltip>
               )}
@@ -856,7 +856,7 @@ export default class FileComponent extends Component<any, FileComponentState> {
                       this.handleOpenMenu(event);
                     }}
                   >
-                    <i className={cx('icon-more_horiz', { colorPrimary: !!moreVisible })} />
+                    <Icon icon="more_horiz" className={cx({ colorPrimary: !!moreVisible })} />
                     <Tooltip title={_l('更多')}>
                       <div
                         className="UploadFiles-panelBtnMask"
@@ -973,7 +973,7 @@ export default class FileComponent extends Component<any, FileComponentState> {
                     this.props.removeUploadingFile(base.id);
                   }}
                 >
-                  <i className="hoverColorPrimary icon-close" />
+                  <Icon icon="close" className="hoverColorPrimary" />
                 </div>
               </Tooltip>
             </div>

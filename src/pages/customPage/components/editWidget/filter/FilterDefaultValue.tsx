@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useLayoutEffect, useRef } from 'react';
 import { connect } from 'react-redux';
 import _ from 'lodash';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'pages/widgetConfig/config/widget';
@@ -35,8 +35,12 @@ function FilterDefaultValue(props) {
     'maxValue',
   );
   const { showDefsource } = filter;
+  const requestVersion = useRef(0);
+  useLayoutEffect(() => () => {
+    requestVersion.current++;
+  }, [filter.filterId, dataType, projectId, sheet.worksheetId, firstControlData.controlId, firstControlData.dataSource]);
 
-  const handleGetShowDefsource = conditions => {
+  const handleGetShowDefsource = (conditions: ApiPayload[], version: number) => {
     worksheetApi
       .getWorksheetFilterById({
         filterId: '',
@@ -45,11 +49,15 @@ function FilterDefaultValue(props) {
         items: conditions,
       })
       .then(data => {
+        if (version !== requestVersion.current) return;
         const { items = [] } = data;
         setFilter({
           showDefsource: _.get(items[0], 'values'),
           values: formatFilterValues(dataType, _.get(items[0], 'values')),
         });
+      })
+      .catch(() => {
+        if (version === requestVersion.current) alert(_l('加载筛选默认值失败，请重试'), 2);
       });
   };
 
@@ -83,6 +91,7 @@ function FilterDefaultValue(props) {
         }}
         worksheetControls={allControls}
         updateViewSet={data => {
+          const version = ++requestVersion.current;
           if (transitionTypes.includes(dataType) && !_.isEmpty(data.values)) {
             handleGetShowDefsource([
               {
@@ -91,7 +100,7 @@ function FilterDefaultValue(props) {
                 dataType,
                 values: data.values,
               },
-            ]);
+            ], version);
           } else {
             setFilter({
               ...data,

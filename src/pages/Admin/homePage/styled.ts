@@ -39,7 +39,7 @@ export const HomePageWrap = styled.div`
     flex-wrap: wrap;
     .infoCard {
       background: var(--color-background-primary);
-      border-radius: 6px;
+      border-radius: var(--radius-md);
       min-height: 187px;
       padding: var(--space-5) var(--space-6);
       flex: 1;
@@ -83,7 +83,7 @@ export const HomePageWrap = styled.div`
         padding: 6px 21px;
         font-size: var(--font-md);
         color: var(--color-white);
-        border-radius: 16px;
+        border-radius: var(--radius-pill);
         background: var(--color-success-solid);
         cursor: pointer;
         display: flex;
@@ -101,7 +101,7 @@ export const HomePageWrap = styled.div`
         padding: 6px 21px;
         font-size: var(--font-md);
         color: var(--color-white) !important;
-        border-radius: 16px;
+        border-radius: var(--radius-pill);
         background: var(--color-primary-solid);
         cursor: pointer;
         display: flex;
@@ -119,7 +119,7 @@ export const HomePageWrap = styled.div`
         padding: 6px var(--space-4);
         font-size: var(--font-md);
         color: var(--color-text-primary);
-        border-radius: 16px;
+        border-radius: var(--radius-pill);
         border: 1px solid var(--color-border-primary);
         cursor: pointer;
         &:hover {
@@ -134,7 +134,7 @@ export const HomePageWrap = styled.div`
         color: var(--color-warning-text);
         margin-left: 10px;
         display: inline-block;
-        border-radius: 50px;
+        border-radius: var(--radius-pill);
       }
       .eyeIcon {
         width: 20px;
@@ -252,7 +252,7 @@ export const HomePageWrap = styled.div`
     padding: var(--space-8) var(--space-6) 50px var(--space-6);
     position: relative;
     box-shadow: var(--shadow-sm);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     .computeMethod {
       position: absolute;
       top: 12px;
@@ -300,7 +300,7 @@ export const HomePageWrap = styled.div`
           }
         }
         &:hover {
-          border-radius: 15px;
+          border-radius: var(--radius-lg);
           background-color: var(--color-background-hover);
           .detailBtn {
             display: inline-block;
@@ -322,15 +322,15 @@ export const HomePageWrap = styled.div`
   .recharge {
     padding: 6px var(--space-4);
     transition: background-color 0.25s;
-    background: rgba(18, 148, 247, 0.1);
+    background: var(--color-primary-transparent-light);
     font-weight: 600;
-    color: rgba(18, 148, 247);
-    border-radius: 16px;
+    color: var(--color-primary-text);
+    border-radius: var(--radius-pill);
     cursor: pointer;
     order: 2;
     font-size: var(--font-md);
     &:hover {
-      background: rgba(18, 148, 247, 0.2);
+      background: var(--color-primary-transparent);
     }
   }
   .trialAuthenticate {
@@ -351,9 +351,9 @@ export const HomePageWrap = styled.div`
     .inviteUser {
       padding: 0 var(--space-6);
       line-height: 32px;
-      border-radius: 24px;
+      border-radius: var(--radius-pill);
       position: unset;
-      background-color: rgb(76, 175, 80, 0.1);
+      background-color: var(--color-success-bg);
       color: var(--color-success-text);
       margin: 0 auto;
       display: inline-block;
@@ -387,15 +387,15 @@ export const HomePageWrap = styled.div`
         align-items: center;
         height: 28px;
         padding: 0 var(--space-3);
-        border: 1px solid #4caf50;
-        border-radius: 14px;
-        color: #4caf50;
+        border: 1px solid var(--color-success);
+        border-radius: var(--radius-pill);
+        color: var(--color-success-text);
         font-weight: 600;
         cursor: pointer;
 
         &:hover {
-          color: #fff;
-          background-color: #4caf50;
+          color: var(--color-white);
+          background-color: var(--color-success-solid);
         }
       }
     }
@@ -427,7 +427,7 @@ export const HomePageWrap = styled.div`
       padding: 0 var(--space-3);
       color: var(--color-white);
       border-radius: var(--radius-sm);
-      background: linear-gradient(281deg, var(--color-warning) 0%, #ffad12 100%);
+      background: linear-gradient(281deg, var(--color-warning) 0%, var(--color-warning-solid) 100%);
       z-index: 2;
       i {
         margin-right: var(--space-1);
@@ -442,7 +442,7 @@ export const HomePageWrap = styled.div`
       line-height: 24px;
       background: var(--color-warning-solid);
       color: var(--color-white);
-      border-radius: 12px;
+      border-radius: var(--radius-pill);
       cursor: pointer;
       font-weight: 600;
     }
@@ -463,7 +463,7 @@ export const HomePageWrap = styled.div`
       top: 22px;
       left: -18px;
       border-radius: 50%;
-      background-color: #00c43b;
+      background-color: var(--color-success);
       &::before {
         content: '';
         position: absolute;
@@ -472,7 +472,7 @@ export const HomePageWrap = styled.div`
         width: 12px;
         height: 12px;
         border-radius: 50%;
-        background-color: rgba(0, 196, 59, 0.1);
+        background-color: var(--color-success-bg);
       }
     }
     .Font11 {
@@ -518,7 +518,7 @@ export const HomePageWrap = styled.div`
     .licenseFlag {
       background-color: var(--color-text-disabled);
       &::before {
-        background-color: rgba(189, 189, 189, 0.1);
+        background-color: var(--color-background-tertiary);
       }
     }
   }
@@ -545,7 +545,7 @@ export const HomePageWrap = styled.div`
       align-items: center;
       justify-content: center;
       text-align: center;
-      border-radius: 10px;
+      border-radius: var(--radius-lg);
       flex: 1;
       &:hover {
         background-color: var(--color-background-hover);
@@ -573,7 +573,7 @@ export const HomePageWrap = styled.div`
       padding: var(--space-4);
       background-color: var(--color-background-primary);
       box-shadow: var(--shadow-sm);
-      border-radius: 6px;
+      border-radius: var(--radius-md);
     }
     ul {
       display: flex;

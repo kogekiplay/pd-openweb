@@ -682,7 +682,7 @@ function selectFolder() {
     folderDg({
       dialogTitle: _l('选择路径'),
       isFolderNode: 1,
-      selectedItems: null,
+      selectedItems: [],
       zIndex: 9999,
     })
       .then(result => {

@@ -93,7 +93,7 @@ interface Actions {
   ) => void;
   getConfigAction: (
     dispatch: (action: Action) => void,
-    ctx: { props: Props; getRules?: boolean; getSearchConfig?: boolean },
+    ctx: { props: Props; getRules?: boolean; getSearchConfig?: boolean; isCurrent?: () => boolean; onReady?: () => void },
   ) => Promise<void>;
   handleChangeAction: (
     dispatch: (action: Action) => void,
@@ -127,13 +127,21 @@ const alerts: unknown[] = [];
 const scheduled: Array<() => void> = [];
 let dynamic = false;
 const ruleMessages: { errorMessage: string; ignoreErrorMessage: boolean }[] = [];
+const deferredConfigs = new Map<string, { resolve: (value: unknown) => void; reject: (error: Error) => void }>();
+let deferConfig = false;
+const configPromise = (kind: string, args: unknown) => new Promise((resolve, reject) => {
+  if (!args || typeof args !== 'object' || !('worksheetId' in args)) throw new TypeError('Missing worksheet ID');
+  deferredConfigs.set(`${kind}-${args.worksheetId}`, { resolve, reject });
+});
 const api = {
   getControlRules: (args: unknown) => {
     calls.push({ kind: 'rules', args });
+    if (deferConfig) return configPromise('rules', args);
     return rulesFailure ? Promise.reject(new Error('network')) : Promise.resolve(rulesResponse);
   },
   getQueryBySheetId: (args: unknown) => {
     calls.push({ kind: 'query', args });
+    if (deferConfig) return configPromise('query', args);
     return Promise.resolve(queryResponse);
   },
   checkFieldUnique: (args: unknown) => {
@@ -310,6 +318,48 @@ async function run(): Promise<void> {
     assert.equal(state.rulesLoading, false);
     rulesFailure = false;
   }
+  deferConfig = true;
+  let requestVersion = 0;
+  const callbacksByWorksheet: string[] = [];
+  const ready: string[] = [];
+  const requestConfig = (worksheetId: string) => {
+    const version = ++requestVersion;
+    return actions.getConfigAction(dispatch, {
+      props: { worksheetId, onRulesLoad: () => callbacksByWorksheet.push(worksheetId) },
+      getRules: true, getSearchConfig: true,
+      isCurrent: () => version === requestVersion,
+      onReady: () => ready.push(worksheetId),
+    });
+  };
+  const previous = requestConfig('A');
+  deferredConfigs.get('rules-A')!.resolve([{ type: 0, ruleItems: [] }]);
+  await settle();
+  const current = requestConfig('B');
+  const currentRules = [{ type: 1, ruleItems: [] }];
+  deferredConfigs.get('rules-B')!.resolve(currentRules);
+  await settle();
+  const currentQueries = [{ id: 'query-B' }];
+  deferredConfigs.get('query-B')!.resolve({ queries: currentQueries });
+  await current;
+  const alertsBefore = alerts.length;
+  deferredConfigs.get('query-A')!.reject(new Error('stale A'));
+  await previous;
+  assert.deepEqual(callbacksByWorksheet, ['B']);
+  assert.deepEqual(ready, ['B']);
+  assert.deepEqual(state.rules, currentRules);
+  assert.deepEqual(state.searchConfig, currentQueries);
+  assert.equal(state.configLock, true);
+  assert.equal(alerts.length, alertsBefore);
+  const obsolete = requestConfig('A');
+  const replacement = requestConfig('B');
+  deferredConfigs.get('rules-A')!.resolve([]);
+  await obsolete;
+  deferredConfigs.get('rules-B')!.resolve(currentRules);
+  await settle();
+  deferredConfigs.get('query-B')!.resolve({ queries: currentQueries });
+  await replacement;
+  assert.deepEqual(callbacksByWorksheet, ['B', 'B']);
+  deferConfig = false;
   actions.handleChangeAction(dispatch, { ...context(), cid: 'field', value: 'new', item: dataFormat.data[0] });
   assert.equal(dataFormat.getDataSource()[0].value, 'new');
   assert.equal(state.renderData[0].value, 'new');

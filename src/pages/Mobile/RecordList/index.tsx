@@ -13,7 +13,7 @@ import { RecordInfoModal } from 'mobile/Record';
 import { openAddRecord } from 'mobile/Record/addRecord';
 import { VIEW_DISPLAY_TYPE } from 'worksheet/constants/enum';
 import { addNewRecord } from 'src/pages/worksheet/redux/actions';
-import { updateHierarchyConfigLevel } from 'src/pages/worksheet/views';
+import { updateHierarchyConfigLevel } from 'src/pages/worksheet/views/hierarchyConfig';
 import { getShowViews } from 'src/pages/worksheet/views/util';
 import type { RootState } from 'src/redux/types';
 import { getRequest, pathCompletion } from 'src/utils/common';

@@ -129,18 +129,19 @@ function SelectControl({ value, controls = [], onChange, onClear }) {
       classNamePopup="addControlDrop"
       comp={() => (
         <SelectedControlCon>
-          <i className={`controlTypeIcon icon-${getIconByType(selectedControl.type)}`}></i>
+          <Icon icon={getIconByType(selectedControl.type)} className="controlTypeIcon" />
           <div className="controlName ellipsis">{selectedControl.controlName}</div>
           <div className="flex"></div>
           <div className="endIcon">
-            <i
-              className="icon removeIcon icon-cancel"
+            <Icon
+              icon="cancel"
+              className="removeIcon"
               onClick={e => {
                 e.stopPropagation();
                 onClear();
               }}
-            ></i>
-            <i className="icon dropDownIcon icon-arrow-down-border"></i>
+            />
+            <Icon icon="arrow-down-border" className="dropDownIcon" />
           </div>
         </SelectedControlCon>
       )}
@@ -221,7 +222,7 @@ function SelectColorShowType(props) {
           onClick={() => onChange(RECORD_COLOR_SHOW_TYPE[showType])}
         >
           Aa
-          {value === RECORD_COLOR_SHOW_TYPE[showType] && <i className="selected icon-check_circle"></i>}
+          {value === RECORD_COLOR_SHOW_TYPE[showType] && <Icon icon="check_circle" className="selected" />}
         </span>
       ))}
     </SelectColorShowTypeCon>
@@ -257,7 +258,7 @@ function RecordColor(params) {
             {_l('字段')}
             {selectedControl && selectedControl.enumDefault2 !== 1 && (
               <Tooltip className="mLeft6" title={_l('当前选择的字段未启用颜色')}>
-                <i className="icon icon-error1 Font16" style={{ color: 'var(--color-warning)' }}></i>
+                <Icon icon="error1" className="Font16" style={{ color: 'var(--color-warning)' }} />
               </Tooltip>
             )}
           </div>
@@ -355,7 +356,7 @@ function RecordColor(params) {
           classNamePopup="addControlDrop"
           comp={() => (
             <AddButton className="mTop4 Bold Font13 colorPrimary TxtCenter">
-              <i className="icon icon-add Font16 mRight5"></i>
+              <Icon icon="add" className="Font16 mRight5" />
               {_l('选择字段')}
             </AddButton>
           )}

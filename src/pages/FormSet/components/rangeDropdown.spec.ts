@@ -316,7 +316,13 @@ check('getShowViews type propagation and view-consumer fixes erase identically a
     'src/pages/worksheet/components/ViewItems/ViewItems.tsx',
   ]) {
     const old = cp.execFileSync('git', ['show', `${h.BASE}:${rel}`], { cwd: h.ROOT, encoding: 'utf8' });
-    assert.equal(h.compile(fs.readFileSync(path.join(h.ROOT, rel), 'utf8'), rel), h.compile(old, rel), rel);
+    const expected = rel === 'src/pages/Mobile/RecordList/index.tsx'
+      ? old.replace(
+          "import { updateHierarchyConfigLevel } from 'src/pages/worksheet/views';",
+          "import { updateHierarchyConfigLevel } from 'src/pages/worksheet/views/hierarchyConfig';",
+        )
+      : old;
+    assert.equal(h.compile(fs.readFileSync(path.join(h.ROOT, rel), 'utf8'), rel), h.compile(expected, rel), rel);
   }
 });
 console.log(`${checks} print/button range dropdown checks passed`);

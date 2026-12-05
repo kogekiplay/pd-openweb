@@ -6,7 +6,7 @@
     display: flex;
     align-items: center;
     background-color: var(--color-background-tertiary);
-    border-radius: 24px;
+    border-radius: var(--radius-pill);
     padding: 7px 10px;
     .icon-h5_search {
       font-size: var(--font-2xl);
@@ -60,9 +60,9 @@
   }
 
   .btnsWrapper {
-    height: 50px;
+    min-height: 50px;
     background-color: var(--color-background-primary);
-    padding: 0 10px;
+    padding: 0 10px env(safe-area-inset-bottom, 0px);
     box-sizing: border-box;
   }
 }
@@ -75,8 +75,8 @@
     height: 95%;
   }
   &.topRadius .adm-popup-body-position-bottom {
-    border-top-right-radius: 15px;
-    border-top-left-radius: 15px;
+    border-top-right-radius: var(--radius-lg);
+    border-top-left-radius: var(--radius-lg);
     overflow: hidden;
   }
 }

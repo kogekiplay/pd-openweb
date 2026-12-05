@@ -127,9 +127,9 @@ export const DynamicValueInputWrap = styled(FlexCenter)<{
 `;
 export const OtherFieldWrap = styled(FlexCenter)`
   margin-right: 6px;
-  border-radius: 16px;
-  background: #d8eeff;
-  color: var(--color-primary);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-transparent);
+  color: var(--color-primary-text);
   border: 1px solid var(--color-primary-transparent);
   padding: 0 var(--space-3);
   font-size: var(--font-xs);
@@ -154,16 +154,16 @@ export const OtherFieldWrap = styled(FlexCenter)`
   }
   .recordName {
     margin: 0 6px;
-    color: #45637b;
+    color: var(--color-text-secondary);
   }
   &:hover {
     i {
-      color: rgba(51, 51, 51, 0.4);
+      color: var(--color-text-secondary);
     }
   }
   i {
     margin-left: 6px;
-    color: rgba(51, 51, 51, 0.2);
+    color: var(--color-text-tertiary);
   }
   &.isGreenTag {
     background: var(--color-success-bg);
@@ -295,10 +295,10 @@ export const OptionControl = styled(FlexCenter)`
     display: flex;
     align-items: center;
     height: 24px;
-    background: rgba(0, 0, 0, 0.08);
+    background: var(--color-background-tertiary);
     margin: var(--space-1) 6px 0 0;
     padding: 0 10px;
-    border-radius: 12px;
+    border-radius: var(--radius-pill);
     &.isDeleted {
       .text,
       i {

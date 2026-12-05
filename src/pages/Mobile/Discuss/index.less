@@ -2,8 +2,9 @@
   padding-top: var(--space-2);
   box-sizing: border-box;
   .participation {
-    height: 50px;
-    padding: 0 var(--space-5);
+    min-height: 50px;
+    padding: 0 var(--space-5) env(safe-area-inset-bottom, 0px);
+    box-sizing: border-box;
     background-color: var(--color-background-card) !important;
     .text {
       flex: 1;
@@ -26,21 +27,26 @@
   }
   .icon.close {
     position: absolute;
-    right: 10px;
-    top: 12px;
+    right: 6px;
+    top: 6px;
     z-index: 2;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
   .closeDiscuss {
     color: var(--color-text-secondary);
     font-weight: 500;
     position: absolute;
-    top: 15px;
+    top: 9px;
     right: 10px;
     z-index: 2;
-    height: 24px;
-    line-height: 24px;
+    height: 36px;
+    line-height: 36px;
     padding: 0 var(--space-3);
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     font-size: var(--font-sm);
     background-color: var(--color-background-secondary);
   }

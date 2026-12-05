@@ -325,30 +325,62 @@ async function verifyMobileRuntime(
   }
 }
 
-async function verifyDesktopAntdSplit(optimization: NonNullable<import('webpack').Configuration['optimization']>) {
+async function verifyDesktopAsyncSplit(optimization: NonNullable<import('webpack').Configuration['optimization']>) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'desktop-chunks-spec-'));
   try {
-    for (const component of ['button', 'table', 'steps', 'pagination', 'tree']) {
-      const module = path.join(directory, 'node_modules/antd/es', component);
-      fs.mkdirSync(module, { recursive: true });
-      fs.writeFileSync(path.join(module, 'index.js'), `module.exports = "${component}";`);
+    function fixture(filename: string, source: string) {
+      const fullPath = path.join(directory, filename);
+      fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+      fs.writeFileSync(fullPath, source);
     }
-    fs.writeFileSync(path.join(directory, 'desktop.js'), `
+    for (const component of ['button', 'table', 'steps', 'pagination', 'tree']) {
+      fixture(`node_modules/antd/es/${component}/index.js`, `module.exports = "${component}";`);
+    }
+    const asyncVendors = [
+      ['svg.js', 'async-svg'],
+      ['immutable', 'async-immutable'],
+      ['react-grid-layout', 'async-grid-layout'],
+      ['react-draggable', 'async-grid-layout'],
+      ['react-resizable', 'async-grid-layout'],
+      ['pmtiles', 'async-pmtiles'],
+    ] as const;
+    for (const [vendor] of asyncVendors) {
+      fixture(`node_modules/${vendor}/index.js`, `module.exports = "${vendor}${'x'.repeat(31000)}";`);
+    }
+    const worksheet = './src/pages/worksheet';
+    const worksheetModules = [
+      `${worksheet}/views/components/createRecord.tsx`,
+      `${worksheet}/components/ChildTableDialog.tsx`,
+      `${worksheet}/common/WorksheetBody/ImportDataFromExcel/ConfigControl/index.tsx`,
+      './src/components/shareAttachment/shareAttachment.tsx',
+    ];
+    for (const [index, file] of worksheetModules.entries()) {
+      fixture(file, `module.exports = "${index}${'a'.repeat(31000)}";`);
+    }
+    fixture('desktop.js', `
       globalThis.button = require("antd/es/button");
       globalThis.openAdmin = () => import(/* webpackChunkName: "admin-table" */ "./admin");
       globalThis.openPayment = () => import(/* webpackChunkName: "payment-steps" */ "./payment");
+      globalThis.openWorksheetViews = () => import(/* webpackChunkName: "worksheet-views" */ "./worksheet-views");
+      globalThis.openOtherViews = () => import(/* webpackChunkName: "other-views" */ "./other-views");
     `);
-    fs.writeFileSync(path.join(directory, 'admin.js'), `
+    fixture('admin.js', `
       module.exports = [require("antd/es/table"), require("antd/es/tree"), require("antd/es/pagination")];
     `);
-    fs.writeFileSync(path.join(directory, 'payment.js'), `
+    fixture('payment.js', `
       module.exports = [require("antd/es/steps"), require("antd/es/pagination")];
     `);
+    const viewRequires = [...asyncVendors.map(([vendor]) => vendor), ...worksheetModules].map(
+      file => `require(${JSON.stringify(file)})`,
+    );
+    fixture('worksheet-views.js', `module.exports = [${viewRequires.join(', ')}];`);
+    fixture('other-views.js', `module.exports = [${viewRequires.join(', ')}];`);
     const { compilation } = await compile({
       context: directory,
       mode: 'production',
       entry: { desktop: './desktop.js' },
       output: { path: directory },
+      experiments: { typescript: false },
       optimization: { ...optimization, minimize: false },
     });
     const initial = compilation.entrypoints.get('desktop');
@@ -364,6 +396,22 @@ async function verifyDesktopAntdSplit(optimization: NonNullable<import('webpack'
     }
     for (const consumer of ['admin-table', 'payment-steps']) {
       assert.ok(compilation.namedChunkGroups.get(consumer)?.chunks.includes(deferredAntd), consumer);
+    }
+    for (const [vendor, name] of asyncVendors) {
+      const chunk = compilation.namedChunks.get(name);
+      assert.ok(chunk && !chunk.canBeInitial(), vendor);
+      assert.ok([...chunkModules(compilation, chunk)].some(id => id.includes(`/node_modules/${vendor}/`)), vendor);
+      for (const consumer of ['worksheet-views', 'other-views']) {
+        assert.ok(compilation.namedChunkGroups.get(consumer)?.chunks.includes(chunk), consumer);
+      }
+    }
+    for (const sharedName of ['worksheet', 'common', 'node_modules']) {
+      const chunk = compilation.namedChunks.get(sharedName);
+      if (!chunk) continue;
+      for (const id of chunkModules(compilation, chunk)) {
+        assert.ok(!worksheetModules.some(file => id.includes(file.slice(1))), id);
+        assert.ok(!asyncVendors.some(([vendor]) => id.includes(`/node_modules/${vendor}/`)), id);
+      }
     }
   } finally {
     fs.rmSync(directory, { force: true, recursive: true });
@@ -510,8 +558,11 @@ async function main(): Promise<void> {
   for (const name of [
     'components/DialogImportExcelCreate/index.tsx',
     'components/ViewItems/lottie/table.json',
+    'components/ChildTableDialog.tsx',
     'common/WorksheetBody/ImportDataFromExcel/index.ts',
+    'common/WorksheetBody/ImportDataFromExcel/ConfigControl/index.tsx',
     'common/PrintQrBarCode/GeneratingPdf.tsx',
+    'views/components/createRecord.tsx',
   ]) {
     const resource = `/repo/src/pages/worksheet/${name}`;
     const module = { resource, context: path.dirname(resource) } as never;
@@ -534,7 +585,17 @@ async function main(): Promise<void> {
     assert.equal(antd.test.test(resource), true, component);
   }
   assert.equal(vendors.test({ resource: '/repo/node_modules/antd/es/button/index.js' } as never, {} as never), true);
-  await verifyDesktopAntdSplit(mainOptimization);
+  for (const vendor of ['svg.js', 'immutable', 'react-grid-layout', 'react-draggable', 'react-resizable', 'pmtiles']) {
+    const resource = `/repo/node_modules/${vendor}/dist/index.js`;
+    const module = { resource } as never;
+    assert.equal(vendors.test(module, {} as never), false, vendor);
+    assert.equal(common.test(module, {} as never), false, vendor);
+  }
+  assert.equal(
+    common.test({ resource: '/repo/src/components/shareAttachment/shareAttachment.tsx' } as never, {} as never),
+    false,
+  );
+  await verifyDesktopAsyncSplit(mainOptimization);
 
   const mobileConfig = webpackConfig('singleExtractModules');
   const mobileEntries = ciUtils.findEntryMap('singleExtractModules');
@@ -596,7 +657,7 @@ async function main(): Promise<void> {
       assert.equal((await generate(scenario, before)).html, (await generate(scenario)).html);
   }
   console.log(
-    `Actual production HTML generation passed: ${cases.length} layouts, 47 single entries (12 exceptions), zero cookies/globals overlap, desktop async Ant Design, four H5 cold routes, on-demand Markdown and protected entry isolation${originalSource ? ', historical HTML byte comparison' : ''}`,
+    `Actual production HTML generation passed: ${cases.length} layouts, 47 single entries (12 exceptions), zero cookies/globals overlap, desktop on-demand modules, four H5 cold routes, on-demand Markdown and protected entry isolation${originalSource ? ', historical HTML byte comparison' : ''}`,
   );
 }
 main().catch(error => {

@@ -263,10 +263,21 @@ export default class FillWorksheet extends React.Component<any, any> {
           (!res.isPaySuccessAddRecord || browserIsMobile()) && submitSuccess();
 
           window.onbeforeunload = null;
-          this.setState({
-            submitLoading: false,
-          });
-          onSubmit(res, data, submitSuccess);
+          const payment: Promise<void> | undefined = onSubmit(res, data, submitSuccess);
+          if (payment) {
+            this.issubmitting = true;
+            void payment
+              .catch((error: unknown) => {
+                console.error(error);
+                alert(_l('加载失败，请稍后重试'), 2);
+              })
+              .finally(() => {
+                this.issubmitting = false;
+                if (this.customwidget.current) this.setState({ submitLoading: false });
+              });
+          } else {
+            this.setState({ submitLoading: false });
+          }
         },
       );
     };

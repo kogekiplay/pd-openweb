@@ -384,12 +384,26 @@ const ON_DEMAND_WORKSHEET_PATTERNS = [
   /[\\/]worksheet[\\/]views[\\/](?:MapView|HierarchyMixView|HierarchyVerticalView)[\\/]/,
   /[\\/]worksheet[\\/]views[\\/](?:ResourceView|HierarchyView)[\\/](?!(?:config|util)\.ts(?:[?|]|$))/,
   /[\\/]worksheet[\\/]views[\\/]CustomWidgetView[\\/](?!valueBoundary\.ts(?:[?|]|$))/,
+  /[\\/]worksheet[\\/]views[\\/]components[\\/]createRecord\.tsx(?:[?|]|$)/,
+  /[\\/]worksheet[\\/]components[\\/]ChildTableDialog\.tsx(?:[?|]|$)/,
   /[\\/]worksheet[\\/]components[\\/]ViewItems[\\/]lottie[\\/]/,
   /[\\/]worksheet[\\/]components[\\/]DialogImportExcelCreate[\\/](?!(?:socketHandlers[\\/]|DialogUpload[\\/]UploadFile\.|SetImportExcelCreateWorksheetOrApp[\\/](?:WorksheetItem\.|index\.less)))/,
-  /[\\/]worksheet[\\/]common[\\/]WorksheetBody[\\/]ImportDataFromExcel[\\/](?:index\.ts|ImportDataFromExcel\.tsx|ImportExcel[\\/]|ImportConfig[\\/])/,
+  /[\\/]worksheet[\\/]common[\\/]WorksheetBody[\\/]ImportDataFromExcel[\\/](?:index\.ts|ImportDataFromExcel\.tsx|ImportExcel[\\/]|ImportConfig[\\/]|ConfigControl[\\/])/,
   /[\\/]worksheet[\\/]common[\\/]PrintQrBarCode[\\/](?!(?:enum|genQrDataurl)\.ts(?:[?|]|$))/,
 ];
 const DESKTOP_ASYNC_ANTD_REGEXP = /[\\/]node_modules[\\/]antd[\\/](?:es|lib)[\\/](?:table|steps|tree|pagination)[\\/]/;
+const SVG_JS_REGEXP = /[\\/]node_modules[\\/]svg\.js[\\/]/;
+const IMMUTABLE_REGEXP = /[\\/]node_modules[\\/]immutable[\\/]/;
+const GRID_LAYOUT_REGEXP = /[\\/]node_modules[\\/](?:react-grid-layout|react-draggable|react-resizable)[\\/]/;
+const PMTILES_REGEXP = /[\\/]node_modules[\\/]pmtiles[\\/]/;
+const ATTACHMENT_SHARE_REGEXP = /[\\/]src[\\/]components[\\/]shareAttachment[\\/]/;
+const DESKTOP_ASYNC_VENDOR_PATTERNS = [
+  DESKTOP_ASYNC_ANTD_REGEXP,
+  SVG_JS_REGEXP,
+  IMMUTABLE_REGEXP,
+  GRID_LAYOUT_REGEXP,
+  PMTILES_REGEXP,
+];
 // markdown-it has its own nested entities version. Linkify and workflow steps also use linkify-it.
 const SHARED_MARKDOWN_REGEXP =
   /(?:[\\/]node_modules[\\/](?:markdown-it|mdurl|punycode\.js)[\\/]|[\\/]src[\\/]components[\\/]Mingo[\\/]ChatBot[\\/]components[\\/]ReactRemarkable\.tsx(?:[?|]|$))/;
@@ -444,8 +458,10 @@ const isAppIconRecommenderModule = module =>
 const isGunterViewImplementation = module =>
   getModuleResourceCandidates(module).some(resource => GUNTER_VIEW_IMPLEMENTATION_REGEXP.test(resource));
 
-const isDesktopAsyncAntdModule = module =>
-  getModuleResourceCandidates(module).some(resource => DESKTOP_ASYNC_ANTD_REGEXP.test(resource));
+const isDesktopAsyncVendorModule = module =>
+  getModuleResourceCandidates(module).some(resource =>
+    DESKTOP_ASYNC_VENDOR_PATTERNS.some(pattern => pattern.test(resource)),
+  );
 
 const isOnDemandWorksheetModule = module => {
   // A module's directory alone cannot distinguish a dialog implementation from a shared helper.
@@ -459,10 +475,12 @@ const shouldSplitModule = module =>
   !isDesktopModernModule(module) &&
   !isAppIconRecommenderModule(module) &&
   !isGunterViewImplementation(module) &&
-  !isDesktopAsyncAntdModule(module) &&
+  !isDesktopAsyncVendorModule(module) &&
   !isOnDemandWorksheetModule(module) &&
   // The desktop HTML loads common eagerly, even when all of a module's callers are lazy.
-  !getModuleResourceCandidates(module).some(resource => ON_DEMAND_ASSISTANT_AND_CHAT_REGEXP.test(resource));
+  !getModuleResourceCandidates(module).some(
+    resource => ON_DEMAND_ASSISTANT_AND_CHAT_REGEXP.test(resource) || ATTACHMENT_SHARE_REGEXP.test(resource),
+  );
 
 const getSplitChunksConfig = alonePath => {
   const minChunks = ENV.isProduction ? 2 : 1;
@@ -517,6 +535,10 @@ const getSplitChunksConfig = alonePath => {
       ...ASYNC_VENDOR_CACHE_GROUPS,
       asyncAppIconRecommender,
       asyncAntdTableSteps: createAsyncVendorCacheGroup('async-antd-table-steps', DESKTOP_ASYNC_ANTD_REGEXP),
+      asyncSvg: createAsyncVendorCacheGroup('async-svg', SVG_JS_REGEXP),
+      asyncImmutable: createAsyncVendorCacheGroup('async-immutable', IMMUTABLE_REGEXP),
+      asyncGridLayout: createAsyncVendorCacheGroup('async-grid-layout', GRID_LAYOUT_REGEXP),
+      asyncPmtiles: createAsyncVendorCacheGroup('async-pmtiles', PMTILES_REGEXP),
       common: {
         name: 'common',
         minChunks,
@@ -529,7 +551,7 @@ const getSplitChunksConfig = alonePath => {
         minSize: 30000,
         name: 'node_modules',
         minChunks,
-        test: module => isNodeModule(module) && !isDesktopAsyncAntdModule(module),
+        test: module => isNodeModule(module) && !isDesktopAsyncVendorModule(module),
       },
       worksheet: {
         name: 'worksheet',

@@ -1,3 +1,6 @@
+import type { CustomPageConfig } from 'src/pages/customPage/configTypes';
+import type { AppWidget } from 'src/pages/customPage/redux/types';
+import type { AppDetail } from 'src/pages/PageHeader/redux/types';
 import { lazy, Suspense } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
@@ -11,7 +14,22 @@ const LoadableTabs = lazy(() =>
   })),
 );
 
-const TabsContent = props => {
+interface TabsContentProps {
+  widget: AppWidget;
+  layoutType: 'mobile';
+  isMobile: boolean;
+  ids: { appId?: string | undefined; worksheetId?: string | undefined };
+  apk: AppDetail;
+  themeColor?: string | undefined;
+  editable: boolean;
+  components: AppWidget[];
+  customPageConfig?: CustomPageConfig | undefined;
+  updateComponents?: ((components: AppWidget[]) => void) | undefined;
+  loadFilterComponentCount?: number | undefined;
+  updateLoadFilterComponentCount?: ((count: number) => void) | undefined;
+}
+
+const TabsContent = (props: TabsContentProps) => {
   return (
     <Suspense fallback={null}>
       <LoadableTabs {...props} />

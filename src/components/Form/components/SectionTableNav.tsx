@@ -1,15 +1,11 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
-import cx from 'classnames';
+import { useEffect, useRef, useState } from 'react';
 import _ from 'lodash';
 import { motion } from 'motion/react';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Icon, SvgIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
-import { getTitleStyle } from 'src/utils/controlCommon';
-import type { FormControl } from 'src/utils/controlTypes';
 import { SPRING_DEFAULT } from 'src/utils/spring';
-import { isRelateRecordTableStore } from 'src/utils/subListStoreTypes';
+import { renderTabs } from './renderSectionTabs';
 
 const Con = styled.div`
   display: flex;
@@ -21,57 +17,6 @@ const TabCon = styled.div`
   flex: 1;
   overflow: hidden;
 `;
-const Tab = styled.div`
-  flex: 0 0 auto;
-  position: relative;
-  line-height: 55px;
-  padding: 0 19px;
-  font-size: 15px;
-  color: var(--color-text-title);
-  text-align: center;
-  cursor: pointer;
-  font-weight: bold;
-  max-width: 220px;
-  display: flex;
-  align-items: center;
-  &:hover {
-    background-color: rgba(0, 0, 0, 0.04);
-    &:after {
-      display: none;
-    }
-  }
-  &:after {
-    content: ' ';
-    position: absolute;
-    top: 18px;
-    bottom: 18px;
-    width: 1px;
-    background-color: rgba(0, 0, 0, 0.04);
-    right: 0px;
-  }
-  &:last-child:after {
-    display: none;
-  }
-  &.active:before {
-    content: ' ';
-    position: absolute;
-    left: 0px;
-    right: 0px;
-    height: 3px;
-    background-color: var(--color-primary);
-    bottom: 0px;
-  }
-  .tabName {
-    ${props => props.titleColor && `color: ${props.titleColor};`};
-    ${props => props.titleStyle && `${props.titleStyle};`};
-  }
-`;
-const Num = styled.div`
-  display: inline-block;
-  color: var(--color-text-secondary);
-  white-space: pre;
-`;
-
 const ScrollBtn = styled.div`
   width: 36px;
   line-height: 56px;
@@ -86,99 +31,6 @@ const SplitBtn = styled.div`
     margin: 18px 0;
   }
 `;
-
-const IconCon = styled.span`
-  line-height: 18px;
-  display: inline-block;
-  ${props => (props.isFixedRight ? 'margin-left: 10px;' : ' margin-right: 10px;')}
-`;
-
-export function renderTabs(props) {
-  const {
-    widgetStyle = {},
-    controls = [],
-    activeControlId,
-    onClick,
-    showTip = false,
-    isFixedLeft,
-  }: { controls: FormControl[]; [key: string]: any } = props;
-
-  function renderIcon(control) {
-    let iconUrl = control.iconUrl;
-    const showIcon = _.get(widgetStyle, 'showicon') || '1';
-    const isFixedActive = _.includes(['3', '4'], widgetStyle.tabposition) && activeControlId === control.controlId;
-    const isFixedRight = widgetStyle.tabposition === '4';
-
-    if (showIcon !== '1') return null;
-
-    if (_.includes([51, 52], control.type)) {
-      const icon = _.get(control, 'advancedSetting.icon');
-
-      if (!icon) {
-        const defaultIcon = control.type === 51 ? 'Worksheet_query' : 'subheader';
-        return (
-          <IconCon isFixedRight={isFixedRight}>
-            <Icon icon={defaultIcon} className="Font20" style={{ color: 'var(--color-text-secondary)' }} />
-          </IconCon>
-        );
-      }
-
-      iconUrl = safeParse(icon).iconUrl;
-    }
-
-    return (
-      iconUrl && (
-        <IconCon isFixedRight={isFixedRight}>
-          <SvgIcon
-            url={iconUrl}
-            fill={isFixedActive ? 'var(--color-primary)' : 'var(--color-text-secondary)'}
-            size={20}
-          />
-        </IconCon>
-      )
-    );
-  }
-
-  return (
-    <Fragment>
-      {controls.map((control, i) => {
-        let showNum =
-          _.get(control, 'advancedSetting.showcount') !== '1' &&
-          control.type !== 51 &&
-          _.isNumber(Number(control.value)) &&
-          !_.isNaN(Number(control.value)) &&
-          Number(control.value) !== 0;
-        let num = control.value || 0;
-
-        if (control.type === 29 && isRelateRecordTableStore(control.store) && !control.store.getState().loading) {
-          num = control.store.getState().tableState.count;
-        }
-
-        const titleStyle = getTitleStyle(control.advancedSetting.titlestyle);
-        return (
-          <Tooltip key={i} placement="right" title={!showTip ? '' : control.controlName}>
-            <Tab
-              key={i}
-              titleStyle={titleStyle}
-              titleColor={control.advancedSetting.titlecolor}
-              title={control.controlName}
-              className={cx('ellipsis sectionTabItem', activeControlId === control.controlId ? 'active' : '')}
-              onClick={() => {
-                if (activeControlId !== control.controlId) {
-                  onClick(control.controlId, control);
-                }
-              }}
-            >
-              {renderIcon(control)}
-              <span className="ellipsis tabName">{control.controlName}</span>
-              {showNum && !!num && <Num>{isFixedLeft ? num : `（${num}）`}</Num>}
-            </Tab>
-          </Tooltip>
-        );
-      })}
-    </Fragment>
-  );
-}
 
 export default function SectionTableNav(props) {
   const { style = {}, sideVisible, formWidth, showSplitIcon, isSplit, setSplit } = props;

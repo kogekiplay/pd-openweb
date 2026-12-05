@@ -14,9 +14,9 @@ export const Con = styled.div`
       right: 0;
       bottom: 0;
       border-radius: var(--radius-sm) var(--radius-sm) 0px 0px;
-      border-top: 1px solid #000;
-      border-left: 1px solid #000;
-      border-right: 1px solid #000;
+      border-top: 1px solid var(--color-border-primary);
+      border-left: 1px solid var(--color-border-primary);
+      border-right: 1px solid var(--color-border-primary);
     }
     .moreActive {
       z-index: 1;
@@ -54,7 +54,7 @@ export const Con = styled.div`
     margin: var(--space-4) 0 var(--space-3) 0;
     padding: 0 var(--space-4);
     border: 1px solid var(--color-border-primary);
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     box-sizing: border-box;
     background: var(--color-background-primary);
     .searchIcon {

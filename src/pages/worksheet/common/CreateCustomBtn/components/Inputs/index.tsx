@@ -1,8 +1,16 @@
+import type { DynamicDefaultValueProps } from 'src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue';
+import type { FormControl } from 'src/utils/controlTypes';
 import _ from 'lodash';
 import DynamicDefaultValue from 'src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue';
 import './style.less';
 
-export default function Input(props) {
+type Props = Pick<DynamicDefaultValueProps, 'allControls' | 'globalSheetInfo' | 'onChange' | 'writeObject'> & {
+  data?: FormControl | undefined;
+  item?: { controlId?: string | undefined; defsource?: string | undefined } | undefined;
+  titleControl?: FormControl | undefined;
+};
+
+export default function Input(props: Props) {
   // [1, 2, 5].includes(type); //文本、邮箱
   // [(6, 8, 3, 28)].includes(type); //数值、金额、手机、等级
   // [(15, 16, 17, 18)].includes(type); //日期
@@ -16,7 +24,7 @@ export default function Input(props) {
   // [34].includes(type); //子表
 
   const getAdvancedSetting = () => {
-    const { data = {} } = props;
+    const { data = {} }: { data?: FormControl | undefined } = props;
     let { advancedSetting = {} } = data;
     let { defsource = '' } = advancedSetting;
 

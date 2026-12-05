@@ -89,6 +89,15 @@ interface SubmitOptions {
   draftType?: 'save' | 'submit' | undefined;
 }
 
+interface RecordSubmission {
+  recordId: string | undefined;
+  worksheetId: string | undefined;
+  options: SubmitOptions;
+  context: number;
+  started: boolean;
+  timer?: ReturnType<typeof setTimeout>;
+}
+
 const Drag = styled(DragCore)`
   z-index: 11;
   width: 10px;
@@ -134,10 +143,8 @@ export default class RecordInfo extends Component<RecordInfoProps, RecordInfoSta
   declare refreshEvents: Record<string, RecordRefreshCallback>;
   /** 子组件注册上来的单元格实例，key 是 controlId */
   declare cellObjs: { [controlId: string]: { item: FormControl; cell: unknown } };
-  /** save: 保存  submit: 提交 */
-  declare draftType: 'save' | 'submit' | undefined;
-  /** onSubmit 的入参暂存，等表单校验回调时再取出来用 */
-  declare submitOptions: SubmitOptions | undefined;
+  private submission: RecordSubmission | undefined;
+  private submissionContext = 0;
   /** saveTempRecordValueToLocal 的返回值；只写不读，留着是为了保持原行为 */
   declare tempSaving: ReturnType<typeof saveTempRecordValueToLocal>;
   declare recordEditLock: RecordEditLock | undefined;
@@ -253,7 +260,6 @@ export default class RecordInfo extends Component<RecordInfoProps, RecordInfoSta
     this.debounceRefresh = _.debounce(this.refreshEvent, 1000);
     this.refreshEvents = {};
     this.cellObjs = {};
-    this.draftType = 'save'; // save: 保存  submit: 提交,
   }
 
   override componentDidMount() {
@@ -264,7 +270,20 @@ export default class RecordInfo extends Component<RecordInfoProps, RecordInfoSta
     this.getPayConfig(this.state.recordId);
   }
 
-  override componentDidUpdate(prevProps: RecordInfoProps) {
+  override componentDidUpdate(prevProps: RecordInfoProps, prevState: RecordInfoState) {
+    if (
+      prevProps.recordId !== this.props.recordId || prevProps.worksheetId !== this.props.worksheetId ||
+      prevState.recordId !== this.state.recordId || prevState.worksheetId !== this.state.worksheetId
+    ) {
+      this.submissionContext++;
+      const submission = this.submission;
+      if (submission) {
+        this.submission = undefined;
+        this.setState({ submitLoading: false });
+        if (!submission.started) this.cancelWaitingSubmission(submission);
+      }
+    }
+
     if (!shallowEqual(prevProps, this.props)) {
       if ((this.props.recordId !== prevProps.recordId || this.props.flag !== prevProps.flag) && this.props.recordId) {
         this.setState({
@@ -304,6 +323,9 @@ export default class RecordInfo extends Component<RecordInfoProps, RecordInfoSta
 
   override componentWillUnmount() {
     this.disposed = true;
+    const submission = this.submission;
+    this.submission = undefined;
+    if (submission && !submission.started) this.cancelWaitingSubmission(submission);
     this.loadVersion += 1;
     this.payVersion += 1;
     window.removeEventListener('keydown', this.handleRecordInfoKeyDown);
@@ -996,61 +1018,114 @@ export default class RecordInfo extends Component<RecordInfoProps, RecordInfoSta
     });
   };
 
-  onSubmit = ({
-    callback,
-    noSave,
-    ignoreError,
-    ignoreAlert = false,
-    ignoreDialog = false,
-    silent = false,
-    draftType,
-  }: SubmitOptions = {}) => {
+  private isCurrentSubmission(submission: RecordSubmission) {
+    const { recordId, worksheetId } = this.state;
+    return (
+      !this.disposed &&
+      this.submission === submission &&
+      submission.context === this.submissionContext &&
+      submission.recordId === recordId &&
+      submission.worksheetId === worksheetId
+    );
+  }
+
+  private cancelWaitingSubmission(submission: RecordSubmission) {
+    clearTimeout(submission.timer);
+    submission.options.callback?.({ error: new Error('Record changed before submission') });
+  }
+
+  private beginSubmission(options: SubmitOptions): RecordSubmission {
+    const { recordId, worksheetId } = this.state;
+    const submission = { recordId, worksheetId, options, context: this.submissionContext, started: false };
+    this.submission = submission;
+    this.setState({ submitLoading: true });
+    return submission;
+  }
+
+  onSubmit = (options: SubmitOptions = {}) => {
     if (window.isPublicApp) {
       alert(_l('预览模式下，不能操作'), 3);
       return;
     }
+    if (this.submission) {
+      options.callback?.({ error: new Error('A record submission is already pending') });
+      return;
+    }
 
-    this.draftType = draftType;
-    this.submitOptions = { callback, noSave, ignoreError };
-    this.setState({ submitLoading: true });
-    setTimeout(
-      () => {
-        this.hasFocusingRelateRecordTags = false;
-        const form = this.recordform?.current;
-        if (this.disposed) return;
+    const submission = this.beginSubmission(options);
+    const { callback, ignoreAlert = false, ignoreDialog = false, silent = false } = options;
+    let validationFailed = false;
+    submission.timer = setTimeout(() => {
+      if (!this.isCurrentSubmission(submission)) return;
+      this.hasFocusingRelateRecordTags = false;
+      const form = this.recordform?.current;
+      try {
         if (
           !form ||
           typeof form.submitFormData !== 'function' ||
           typeof form.uniqueErrorUpdate !== 'function' ||
           typeof form.updateRenderData !== 'function'
         ) {
-          this.setState({ submitLoading: false });
-          callback?.({ error: new TypeError('Record form is not ready') });
-          return;
+          throw new TypeError('Record form is not ready');
         }
-        try {
-          form.submitFormData({ ignoreAlert, silent, ignoreDialog });
-        } catch (error) {
+
+        const accepted: unknown = form.submitFormData({
+          ignoreAlert,
+          silent,
+          ignoreDialog,
+          onRecordSave: (error: boolean | undefined, result: RecordSaveResult) => {
+            if (this.isCurrentSubmission(submission)) {
+              validationFailed = !!error && !options.ignoreError;
+              this.onSave(error, result, submission);
+            } else if (
+              validationFailed &&
+              !error &&
+              !this.disposed &&
+              !this.submission &&
+              submission.context === this.submissionContext
+            ) {
+              validationFailed = false;
+              this.onSave(error, result, this.beginSubmission({ ...options, callback: undefined }));
+            }
+          },
+        });
+        if (accepted === false) throw new TypeError('Record form is not ready');
+      } catch (error) {
+        if (this.isCurrentSubmission(submission)) {
+          this.submission = undefined;
           this.setState({ submitLoading: false });
           callback?.({ error });
-          console.error(error);
         }
-      },
-      this.hasFocusingRelateRecordTags || window.cellTextIsBlurring ? 1000 : 0,
-    );
+        console.error(error);
+      }
+    }, this.hasFocusingRelateRecordTags || window.cellTextIsBlurring ? 1000 : 0);
   };
 
   onSave = (
     error: boolean | undefined,
     { data, updateControlIds, handleRuleError, handleServiceError, alertLockError }: RecordSaveResult,
+    pendingSubmission?: RecordSubmission,
   ) => {
-    if (this.disposed) return undefined;
+    if (this.disposed || (this.submission && !pendingSubmission)) return undefined;
+    const submission = pendingSubmission ?? this.beginSubmission({});
+    if (!this.isCurrentSubmission(submission) || submission.started) return undefined;
+    submission.started = true;
+    const { callback = () => {}, noSave, ignoreError, draftType } = submission.options;
     const { from, updateDraftList, addNewRecord } = this.props;
-    const { callback = () => {}, noSave, ignoreError } = this.submitOptions || {};
+    let finished = false;
+    const finish = (result?: Parameters<typeof callback>[0]) => {
+      if (finished) return;
+      finished = true;
+      if (this.isCurrentSubmission(submission)) {
+        this.submission = undefined;
+        this.setState({ submitLoading: false });
+      }
+      if (result === undefined) callback();
+      else callback(result);
+    };
     data = data.filter(c => !isRelateRecordTableControl(c, { ignoreInFormTable: true }));
     if (error && !ignoreError) {
-      callback({ error: true });
-      this.setState({ submitLoading: false });
+      finish({ error: true });
       return undefined;
     }
 
@@ -1068,33 +1143,32 @@ export default class RecordInfo extends Component<RecordInfoProps, RecordInfoSta
       isRelateRecord,
     } = this.props;
     const { appId, viewId, worksheetId, recordId, recordinfo } = this.state;
-    let hasError;
-
-    if (hasError && !ignoreError) {
-      alert(_l('请正确填写%0', recordinfo.entityName || ''), 3);
-      if (_.isFunction(callback)) {
-        callback({ error: true });
-      }
-
-      this.setState({
-        submitLoading: false,
-      });
-      return false;
-    }
-
     if (noSave) {
-      this.setState({
-        submitLoading: false,
-      });
-      callback();
+      finish();
       return undefined;
     }
 
     this.abortChildTable();
 
+    const currentForm = () => this.isCurrentSubmission(submission) ? this.recordform?.current : undefined;
+    const saveErrorHandlers = {
+      triggerUniqueError: (badData: unknown) => currentForm()?.uniqueErrorUpdate?.(badRecordIds(badData)),
+      setSubListUniqueError: (badData: unknown) => {
+        currentForm()?.dataFormat?.callStore('setUniqueError', { badData: badRecordIds(badData) });
+      },
+      setRuleError: (badData: unknown) => {
+        if (this.isCurrentSubmission(submission)) handleRuleError(badRecordIds(badData));
+      },
+      alertLockError: () => {
+        if (this.isCurrentSubmission(submission)) alertLockError();
+      },
+      setServiceError: (badData: unknown) => {
+        if (this.isCurrentSubmission(submission)) handleServiceError(badRecordIds(badData));
+      },
+    };
     const isDraft = from === RECORD_INFO_FROM.DRAFT && !isRelateRecord;
 
-    if (isDraft && this.draftType === 'submit') {
+    if (isDraft && draftType === 'submit') {
       // 提交草稿（转为正常记录）
       handleSubmitDraft(
         {
@@ -1104,22 +1178,10 @@ export default class RecordInfo extends Component<RecordInfoProps, RecordInfoSta
           appId,
           recordId,
           rules: this.props.worksheetInfo?.rules,
-          triggerUniqueError: (badData: unknown) => {
-            if (this.recordform?.current && _.isFunction(this.recordform?.current.uniqueErrorUpdate)) {
-              this.recordform?.current.uniqueErrorUpdate(badRecordIds(badData));
-            }
-          },
-          setSubListUniqueError: (badData: unknown) => {
-            if (this.recordform?.current?.dataFormat) {
-              this.recordform.current.dataFormat.callStore('setUniqueError', { badData: badRecordIds(badData) });
-            }
-          },
-          setRuleError: (badData: unknown) => handleRuleError(badRecordIds(badData)),
-          alertLockError: () => alertLockError(),
-          setServiceError: (badData: unknown) => handleServiceError(badRecordIds(badData)),
+          ...saveErrorHandlers,
           onSubmitEnd: () => {
-            this.setState({ submitLoading: false });
-            this.hideRecordInfo();
+            if (this.isCurrentSubmission(submission)) this.hideRecordInfo();
+            finish();
           },
           onSubmitSuccess: rowData => {
             // 更新草稿列表
@@ -1134,14 +1196,7 @@ export default class RecordInfo extends Component<RecordInfoProps, RecordInfoSta
           },
         },
         (err: unknown) => {
-          setTimeout(() => {
-            this.setState({
-              submitLoading: false,
-            });
-          }, 600);
-          if (err) {
-            callback({ error: err });
-          }
+          if (err) finish({ error: err });
         },
       );
       return undefined;
@@ -1162,47 +1217,28 @@ export default class RecordInfo extends Component<RecordInfoProps, RecordInfoSta
         updateSuccess,
         isDraft: from === RECORD_INFO_FROM.DRAFT && !isRelateRecord,
         allowEmptySubmit,
-        triggerUniqueError: (badData: unknown) => {
-          if (this.recordform?.current && _.isFunction(this.recordform?.current.uniqueErrorUpdate)) {
-            this.recordform?.current.uniqueErrorUpdate(badRecordIds(badData));
-          }
-        },
-        setSubListUniqueError: (badData: unknown) => {
-          if (this.recordform?.current?.dataFormat) {
-            this.recordform.current.dataFormat.callStore('setUniqueError', { badData: badRecordIds(badData) });
-          }
-        },
-        setRuleError: (badData: unknown) => handleRuleError(badRecordIds(badData)),
-        alertLockError: () => alertLockError(),
-        setServiceError: (badData: unknown) => handleServiceError(badRecordIds(badData)),
+        ...saveErrorHandlers,
       },
       (err: unknown, rawResponse: unknown, rawLogId: unknown) => {
-        setTimeout(() => {
-          this.setState({
-            submitLoading: false,
-          });
-        }, 600);
-        if (!err) {
-          let resdata: RecordInfoRow;
-          try {
-            resdata = recordRow(rawResponse);
-          } catch (failure) {
-            callback({ error: failure });
-            this.setState({ submitLoading: false });
-            console.error(failure);
+        if (finished) return;
+        if (err) {
+          finish({ error: err });
+          return;
+        }
+        const logId = typeof rawLogId === 'string' ? rawLogId : undefined;
+        try {
+          const resdata = recordRow(rawResponse);
+          updateRows([recordId], _.omit(resdata, ['allowedit', 'allowdelete']), _.pick(resdata, updateControlIds));
+          if (_.isFunction(updateDraftList)) updateDraftList(recordId, resdata);
+          if (!this.isCurrentSubmission(submission)) {
+            finish({ logId });
             return;
           }
-          const logId = typeof rawLogId === 'string' ? rawLogId : undefined;
           if (!recordinfo.formData) throw new TypeError('Missing loaded record fields');
           let newFormData: FormControl[] = recordinfo.formData.map((c: FormControl) => {
-            let value = resdata[String(c.controlId)];
+            const value = resdata[String(c.controlId)];
             return _.assign({}, c, { value, count: resdata[`rq${c.controlId}`] });
           });
-          updateRows([recordId], _.omit(resdata, ['allowedit', 'allowdelete']), _.pick(resdata, updateControlIds));
-          // 更新草稿列表
-          if (_.isFunction(updateDraftList)) {
-            updateDraftList(recordId, resdata);
-          }
 
           if (window.customWidgetViewIsActive) {
             emitter.emit('POST_MESSAGE_TO_CUSTOM_WIDGET', {
@@ -1212,7 +1248,7 @@ export default class RecordInfo extends Component<RecordInfoProps, RecordInfoSta
           }
 
           this.refreshAsyncLoadControl();
-          if (this.recordform?.current?.dataFormat) {
+          if (this.isCurrentSubmission(submission) && this.recordform?.current?.dataFormat) {
             this.recordform.current.dataFormat.callStore('reset');
           }
 
@@ -1224,10 +1260,6 @@ export default class RecordInfo extends Component<RecordInfoProps, RecordInfoSta
           }
 
           this.getPayConfig();
-          if (_.isFunction(callback)) {
-            callback({ logId });
-          }
-
           this.setState({ iseditting: false });
           this.recordEditLock?.cancelEditLock();
           // 处理选项自定义选项
@@ -1259,9 +1291,12 @@ export default class RecordInfo extends Component<RecordInfoProps, RecordInfoSta
 
             this.refreshEvents['loadcustombtns']();
           }
-        } else {
-          callback({ error: err });
+        } catch (error) {
+          console.error(error);
+          finish({ error });
+          return;
         }
+        finish({ logId });
       },
     );
     return undefined;

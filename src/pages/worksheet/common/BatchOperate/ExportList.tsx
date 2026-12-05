@@ -1,3 +1,6 @@
+import type { SheetRowsSummary, SheetSortControl } from 'worksheet/redux/reducers/sheetviewTypes';
+import type { WorksheetFilterCondition, WorksheetFilters, WorksheetView } from 'worksheet/types';
+import type { SheetSwitchPermitItem } from 'src/utils/worksheetTypes';
 import { Fragment, useEffect, useState } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
@@ -37,7 +40,27 @@ const EXPORT_LIST = [
   },
 ];
 
-export default function ExportList(props) {
+export interface ExportListProps {
+  isCharge?: boolean | undefined;
+  permissionType?: number | string | null | undefined;
+  count: number;
+  allWorksheetIsSelected?: boolean | undefined;
+  appId?: string | undefined;
+  view: WorksheetView;
+  worksheetId?: string | undefined;
+  filters?: Partial<WorksheetFilters> | undefined;
+  sheetSwitchPermit?: SheetSwitchPermitItem[] | undefined;
+  selectedRows?: RecordRow[] | undefined;
+  controls: FormControl[];
+  worksheetInfo?: { downLoadUrl?: string | undefined; projectId?: string | undefined } | undefined;
+  rowsSummary: SheetRowsSummary;
+  quickFilter?: WorksheetFilterCondition[] | undefined;
+  sortControls?: SheetSortControl[] | undefined;
+  filtersGroup?: WorksheetFilterCondition[] | undefined;
+  navGroupFilters?: WorksheetFilterCondition[] | undefined;
+}
+
+export default function ExportList(props: ExportListProps) {
   const {
     isCharge,
     permissionType,
@@ -56,7 +79,7 @@ export default function ExportList(props) {
     sortControls,
     filtersGroup,
     navGroupFilters,
-  }: { selectedRows: RecordRow[]; controls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const { downLoadUrl, projectId } = worksheetInfo;
   const [menuVisible, setMenuVisible] = useState(false);
   const attachmentControls =

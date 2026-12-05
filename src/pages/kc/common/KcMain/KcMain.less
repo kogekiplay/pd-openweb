@@ -132,7 +132,7 @@ html.AppKc {
 }
 .kcRightHead .kcRightHeadOperate .kcRightAdd {
   padding: 0 18px 0 14px;
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
 }
 .kcRightHead .kcRightHeadOperate .kcRightAdd .icon-plus {
   font-size: var(--font-sm);
@@ -171,7 +171,7 @@ html.AppKc {
   top: 16px;
   left: 18px;
   right: 18px;
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-sm);
 }
 .kcToolbarSingle,
 .kcToolbarB {
@@ -257,7 +257,7 @@ html.AppKc {
   top: 16px;
 }
 #kclistContainer > ul {
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-sm);
   border-bottom-left-radius: var(--radius-sm);
   border-bottom-right-radius: var(--radius-sm);
 }
@@ -454,12 +454,12 @@ html.AppKc {
 }
 #kclistContainer.thumbnail li.thumbnailItem:hover {
   z-index: 3;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-md);
 }
 #kclistContainer.thumbnail li.thumbnailItem.active {
   z-index: 4;
   border-color: var(--color-primary);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-md);
 }
 #kclistContainer.thumbnail li.thumbnailItem:hover .thumbnailImg img {
   opacity: 0.8;
@@ -468,7 +468,7 @@ html.AppKc {
   display: block !important;
   border-color: var(--color-background-primary);
   background: var(--color-background-primary);
-  box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-sm);
 }
 #kclistContainer.thumbnail li.thumbnailItem:hover .icon-ok {
   display: block !important;
@@ -477,7 +477,7 @@ html.AppKc {
   display: block !important;
   border-color: var(--color-primary);
   background: var(--color-primary);
-  box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-sm);
 }
 
 #kclistContainer.thumbnail li.thumbnailItem:hover {
@@ -625,7 +625,7 @@ html.AppKc {
 #kclistContainer.thumbnail .clearStyle {
   text-align: center;
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--color-background-primary);
   position: absolute;
   top: 0;
   left: 18px;
@@ -675,9 +675,9 @@ html.AppKc {
 .noListMessage .recently {
   display: block;
   background-image: url('./images/noFile.png');
-  background-color: rgba(255, 255, 255, 0.5);
-  -webkit-box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+  background-color: var(--color-background-secondary);
+  -webkit-box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm);
   background-repeat: no-repeat;
   background-size: 86px 75px;
   background-position: 32px 38px;
@@ -688,8 +688,8 @@ html.AppKc {
 }
 .noListMessage .noFile:not(.noUpload):not(.noSearchFile):not(.isReadOnly):hover {
   background-color: var(--color-background-primary);
-  -webkit-box-shadow: 0 0 8px rgba(0, 0, 0, 0.15);
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.15);
+  -webkit-box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-md);
   cursor: pointer;
 }
 .noListMessage .noUpload {
@@ -708,7 +708,7 @@ html.AppKc {
 }
 .noListMessage .Font14,
 .noListMessage .Font17 {
-  color: rgba(0, 0, 0, 0.54);
+  color: var(--color-text-secondary);
   line-height: 35px;
 }
 .kcMainContent.showDetail {
@@ -769,7 +769,7 @@ html.AppKc {
   top: 50px;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--color-background-overlay);
   text-align: center;
   color: var(--color-white);
   font-size: var(--font-md);

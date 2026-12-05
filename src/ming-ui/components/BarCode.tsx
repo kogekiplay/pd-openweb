@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import JsBarcode from 'jsbarcode';
+import type JsBarcode from 'jsbarcode';
 
 interface BarcodeProps {
   value?: string | undefined;
@@ -22,8 +22,14 @@ interface BarcodeProps {
 
 type BarcodeElement = SVGSVGElement | HTMLCanvasElement | HTMLImageElement | null;
 
-export default class Barcode extends Component<BarcodeProps> {
+interface BarcodeState {
+  drawBarcode?: typeof JsBarcode;
+}
+
+export default class Barcode extends Component<BarcodeProps, BarcodeState> {
   declare barcode: BarcodeElement;
+  override state: BarcodeState = {};
+  private mounted = false;
 
   static defaultProps = {
     format: 'CODE128',
@@ -48,15 +54,27 @@ export default class Barcode extends Component<BarcodeProps> {
   }
 
   override componentDidMount() {
+    this.mounted = true;
     if (this.props.renderWidth && this.barcode) {
       (this.barcode as unknown as { width: number }).width = this.props.renderWidth;
     }
 
-    this.update();
+    void import('jsbarcode').then(
+      ({ default: drawBarcode }) => {
+        if (this.mounted) this.setState({ drawBarcode });
+      },
+      (error: unknown) => {
+        if (this.mounted) console.error('Unable to load jsbarcode', error);
+      },
+    );
   }
 
   override componentDidUpdate() {
     this.update();
+  }
+
+  override componentWillUnmount() {
+    this.mounted = false;
   }
 
   handleBarcode = (r: BarcodeElement) => {
@@ -64,6 +82,9 @@ export default class Barcode extends Component<BarcodeProps> {
   };
 
   update() {
+    const { drawBarcode } = this.state;
+    if (!drawBarcode || !this.barcode) return;
+
     const {
       value,
       format,
@@ -80,7 +101,7 @@ export default class Barcode extends Component<BarcodeProps> {
       marginBottom,
     } = this.props;
 
-    JsBarcode(this.barcode, value || '', {
+    drawBarcode(this.barcode, value || '', {
       format,
       width,
       height,

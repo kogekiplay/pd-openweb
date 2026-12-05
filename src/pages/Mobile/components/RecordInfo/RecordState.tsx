@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { SpinLoading } from 'antd-mobile';
 import { Icon } from 'ming-ui';
 
@@ -9,7 +10,12 @@ export const Loading = () => {
   );
 };
 
-export const Abnormal = props => {
+interface AbnormalProps {
+  errorMsg?: ReactNode;
+  onClose?: (() => void) | undefined;
+}
+
+export const Abnormal = (props: AbnormalProps) => {
   const { errorMsg, onClose } = props;
   return (
     <div className="flexColumn h100 valignWrapper justifyContentCenter">

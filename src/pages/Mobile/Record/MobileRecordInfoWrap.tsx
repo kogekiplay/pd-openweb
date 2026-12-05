@@ -3,7 +3,18 @@ import useHistoryBackClose from 'src/utils/mobileNavigation';
 import { RecordInfoModal } from './index';
 
 // 处理打开记录详情通过浏览器返回逐层关闭
-export default function MobileRecordInfoWrap(props) {
+interface MobileRecordInfoWrapProps {
+  className?: string | undefined;
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  viewId?: string | undefined;
+  rowId?: string | undefined;
+  visible?: boolean | undefined;
+  updateMobileInfo?: ((info: { appId?: string; worksheetId?: string; rowId?: string }) => void) | undefined;
+  onClose?: (() => void) | undefined;
+}
+
+export default function MobileRecordInfoWrap(props: MobileRecordInfoWrapProps) {
   const [recordId, setRecordId] = useState(props.rowId);
   const isOpen = !!props.visible && !!props.rowId && !!recordId;
 

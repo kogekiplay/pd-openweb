@@ -13,7 +13,10 @@ import {
   ArrowUpDown,
   ArrowUpNarrowWide,
   AtSign,
+  BadgeJapaneseYen,
+  Banknote,
   BarChart3,
+  Barcode,
   Bell,
   BellOff,
   Bold,
@@ -38,6 +41,8 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Circle,
+  CircleChevronDown,
+  CircleEllipsis,
   CircleHelp,
   CircleMinus,
   CirclePlus,
@@ -46,8 +51,10 @@ import {
   ClipboardList,
   Clock,
   CloudUpload,
+  Code,
   Code2,
   Compass,
+  Component,
   Copy,
   CornerUpLeft,
   CreditCard,
@@ -59,6 +66,7 @@ import {
   EyeOff,
   FileCheck,
   FileCode2,
+  FileSearch,
   FileSpreadsheet,
   FileText,
   FileUp,
@@ -68,9 +76,11 @@ import {
   FolderClosed,
   FolderLock,
   FolderOpen,
+  FolderTree,
   FolderX,
   FunctionSquare,
   Gift,
+  GitBranch,
   Globe,
   GripVertical,
   Hash,
@@ -78,20 +88,25 @@ import {
   History,
   Home,
   Hourglass,
+  IdCard,
   Image,
   Import,
   Info,
   Italic,
   KeyRound,
   Languages,
+  Layers,
   LayoutDashboard,
   LayoutGrid,
   Link2,
   Link2Off,
   List,
+  ListChecks,
+  ListOrdered,
   Loader2,
   Lock,
   LogOut,
+  Mail,
   Map,
   MapPin,
   MapPinOff,
@@ -105,7 +120,9 @@ import {
   Minus,
   MoreHorizontal,
   MoreVertical,
+  MousePointerClick,
   Network,
+  PaintBucket,
   Palette,
   PanelLeft,
   PanelLeftClose,
@@ -115,6 +132,7 @@ import {
   Paperclip,
   Pause,
   PenLine,
+  PenTool,
   Pencil,
   Phone,
   Pin,
@@ -126,29 +144,36 @@ import {
   Printer,
   Puzzle,
   QrCode,
+  ReceiptText,
   RefreshCw,
   Repeat,
   Rocket,
   RotateCcw,
   RotateCw,
   Save,
+  ScanText,
   Scissors,
   Search,
+  SearchCode,
   Send,
   Settings,
   Share2,
   ShieldCheck,
   Sigma,
   SlidersHorizontal,
+  SlidersVertical,
   Smartphone,
   Smile,
   Sparkles,
   Square,
+  SquareMousePointer,
   Star,
   StarOff,
   Store,
   SunMoon,
   Table2,
+  ToggleLeft,
+  ToggleRight,
   Trash2,
   TrendingUp,
   Type,
@@ -160,6 +185,7 @@ import {
   UserPlus,
   UserX,
   Users,
+  Webhook,
   Workflow,
   Wrench,
   X,
@@ -433,6 +459,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   link1: Link2,
   link2: Link2,
   link_record: Link2,
+  'link-worksheet-relate': Link2,
   link_Dismiss: Link2Off,
   connect: Plug,
   attachment: Paperclip,
@@ -574,13 +601,74 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   'dark-mode': SunMoon,
   gift: Gift,
   follow: Bell,
+
+  // Wave 8 字段类型图标（25 项，消除全站字段列表与配置面混排）
+  text_bold2: Type,
+  call: Phone,
+  email: Mail,
+  looks_six: Hash,
+  id_number: IdCard,
+  amount_rmb: BadgeJapaneseYen,
+  arrow_drop_down_circle: CircleChevronDown,
+  multi_select: ListChecks,
+  divider: Minus,
+  amount_capital: Banknote,
+  lookup: FileSearch,
+  category: Layers,
+  auto_number: ListOrdered,
+  checkbox_01: CheckSquare,
+  task_functions: Sigma,
+  location_on: MapPin,
+  rich_text: FileText,
+  gesture: PenTool,
+  cascade_selection: GitBranch,
+  ocr: ScanText,
+  code: Code,
+  'a-barcode': Barcode,
+  api: Webhook,
+  Worksheet_query: SearchCode,
+  'custom-01': Component,
+
+  // Wave 8 配置侧栏与高频动作图标（12 项 + 三元配对防跳变）
+  ic_toggle_off: ToggleLeft,
+  ic_toggle_on: ToggleRight,
+  smart_button_black_24dp: MousePointerClick,
+  background_color: PaintBucket,
+  phone: Smartphone,
+  group_navigation: FolderTree,
+  sys_12_4_puzzle: Puzzle,
+  sp_payment_white: CreditCard,
+  Invoice: ReceiptText,
+  parameter: SlidersVertical,
+  circle_three: CircleEllipsis,
+  call_to_action_on: SquareMousePointer,
+  'zendeskHelp-qrcode': QrCode,
+  preview: Eye,
+  play_circle_outline: PlayCircle,
+  Collection: CreditCard,
 });
 
 const FILLED_ICONS = new Set(['star', 'star_3', 'task-star', 'home_page_fill', 'chat-full', 'fav-full']);
 
+function parseDesktopIconProp(icon?: string): { normalizedName: string; extraClasses: string[] } {
+  if (!icon) {
+    return { normalizedName: '', extraClasses: [] };
+  }
+  const tokens = icon.trim().split(/\s+/).filter(Boolean);
+  const [rawName, ...extraClasses] = tokens;
+  if (!rawName) {
+    return { normalizedName: '', extraClasses: [] };
+  }
+  const normalizedName = rawName.startsWith('icon-') ? rawName.slice(5) : rawName;
+  return { normalizedName, extraClasses };
+}
+
 export function getDesktopLucideIcon(icon?: string): LucideIcon | null {
-  if (!icon) return null;
-  return Object.prototype.hasOwnProperty.call(LUCIDE_ICON_MAP, icon) ? (LUCIDE_ICON_MAP[icon] ?? null) : null;
+  const { normalizedName } = parseDesktopIconProp(icon);
+  if (!normalizedName) return null;
+  return Object.prototype.hasOwnProperty.call(LUCIDE_ICON_MAP, normalizedName)
+    ? (LUCIDE_ICON_MAP[normalizedName] ?? null)
+    : null;
 }
 
 export const renderDesktopLucideIcon: IconRenderer = (params: IconRendererParams) => {
@@ -588,7 +676,8 @@ export const renderDesktopLucideIcon: IconRenderer = (params: IconRendererParams
     return null;
   }
 
-  const LucideComponent = getDesktopLucideIcon(params.icon);
+  const { normalizedName, extraClasses } = parseDesktopIconProp(params.icon);
+  const LucideComponent = getDesktopLucideIcon(normalizedName);
   if (!LucideComponent) {
     return null;
   }
@@ -603,7 +692,8 @@ export const renderDesktopLucideIcon: IconRenderer = (params: IconRendererParams
         'ming Icon pd-lucide-icon',
         `icon-${params.type}`,
         params.fontClass,
-        params.prefix + params.icon,
+        params.prefix + normalizedName,
+        extraClasses,
         params.className,
       )}
       title={params.title}
@@ -612,7 +702,7 @@ export const renderDesktopLucideIcon: IconRenderer = (params: IconRendererParams
         width="1em"
         height="1em"
         strokeWidth={1.75}
-        fill={FILLED_ICONS.has(params.icon) ? 'currentColor' : 'none'}
+        fill={FILLED_ICONS.has(normalizedName) ? 'currentColor' : 'none'}
         style={{ pointerEvents: 'none' }}
         aria-hidden="true"
       />

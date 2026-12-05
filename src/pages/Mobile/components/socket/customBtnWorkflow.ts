@@ -3,6 +3,7 @@ import { FLOW_FAIL_REASON } from 'src/pages/workflow/WorkflowSettings/History/co
 import { emitter } from 'src/utils/common';
 import { equalToLocalPushUniqueId, getDataFromLocalPushUniqueId } from 'src/utils/common';
 import modalMessage from './modalMessage';
+import { createSocketSubscription } from './retainSocketEvent';
 
 const STATUS: Record<number, { id: string; text: string; action: string; promptType: number }> = {
   0: { id: 'closed', text: _l('流程未启用'), action: 'error', promptType: 2 },
@@ -33,10 +34,9 @@ const getSingleNoticeDescription = ({ cause, causeMsg, type, status = 1, execute
   return isOperate ? _l('正在等待%0', TYPES[type]) : getHint();
 };
 
-export default () => {
-  if (!window.IM) return;
-  let complete = {};
-  IM.socket.on('workflow', data => {
+const retainWorkflow = createSocketSubscription('workflow', () => {
+  const complete: Record<string, ApiPayload> = {};
+  return function handleWorkflow(data) {
     const { pushUniqueId, status, type, worksheetId, rowId, storeId, total, finished, title, close } = data;
 
     const recordId = rowId.indexOf('_') > 0 ? (rowId.match(/(.+?)_/) || '')[1] : rowId;
@@ -102,5 +102,9 @@ export default () => {
         isPcAlert: true,
       });
     }
-  });
-};
+  };
+});
+
+export default function customBtnWorkflow() {
+  return retainWorkflow(window.IM?.socket);
+}

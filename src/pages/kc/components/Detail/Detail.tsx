@@ -135,7 +135,11 @@ class Detail extends React.Component<any, any> {
     if (this.props.data.id) {
       service
         .getNodeById(this.props.data.id)
-        .then(node => this._isMounted && this.setState({ shareUrl: node.shareUrl }))
+        .then(node => {
+          if (!this._isMounted) return;
+          if (node == null) throw new Error('Missing knowledge center node');
+          this.setState({ shareUrl: node ? node.shareUrl : undefined });
+        })
         .catch(() => {
           alert(_l('获取分享链接失败'));
         });
@@ -151,7 +155,7 @@ class Detail extends React.Component<any, any> {
       // 全选状态下  有不选中的项处理
       if (typeof totalFileSize === 'number' && nextProps.selectAllUnchecked) {
         folderCount =
-          totalFolderCount - nextProps.selectAllUnchecked.filter(item => item.type == NODE_TYPE.FOLDER).size;
+          totalFolderCount - nextProps.selectAllUnchecked.filter(item => item.type == NODE_TYPE.FOLDER).length;
         fileSize =
           totalFileSize -
           nextProps.selectAllUnchecked
@@ -185,7 +189,7 @@ class Detail extends React.Component<any, any> {
       let folderCount = 0;
       let fileSize = 0;
 
-      if (!nextProps.data.id && nextProps.data.size > 1) {
+      if (Array.isArray(nextProps.data)) {
         nextProps.data.map(item => (item.type === NODE_TYPE.FOLDER ? folderCount++ : (fileSize += item.size)));
 
         this.setState({ folderCount, fileSize });
@@ -684,7 +688,7 @@ class Detail extends React.Component<any, any> {
         <span className="pinDetailCon abs">
           <Checkbox text={_l('保持展开')} checked={this.props.isPinned} onClick={this.props.togglePinned} />
         </span>
-        {!this.props.data.size ? (
+        {!(this.props.selectAllSize || this.props.data.length) ? (
           <div className="slideDetailNoItem Font14">
             <div className="slideDetailNoItemPic" />
             {_l('选择一个文件或文件夹')}，<br />
@@ -694,7 +698,7 @@ class Detail extends React.Component<any, any> {
           <div className="slideDetailItem Font14">
             <div className="slideDetailItemPic" />
             {_l('当前选中了 %0 个文件夹', this.state.folderCount)}，
-            {_l('%0个文件', (this.props.selectAllSize || this.props.data.size) - this.state.folderCount)}
+            {_l('%0个文件', (this.props.selectAllSize || this.props.data.length) - this.state.folderCount)}
             <br />
             <span>{_l('文件共 %0', humanFileSize(this.state.fileSize))}</span>
           </div>

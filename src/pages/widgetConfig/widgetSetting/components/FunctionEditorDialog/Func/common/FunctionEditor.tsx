@@ -140,11 +140,11 @@ function createTagEle(text: string) {
   dom.style.fontSize = '12px';
   dom.style.height = '24px';
   dom.style.lineHeight = '22px';
-  dom.style.color = 'var(--color-link-hover)';
+  dom.style.color = 'var(--color-primary-text)';
   dom.style.padding = '0 13px';
-  dom.style.borderRadius = '24px';
+  dom.style.borderRadius = 'var(--radius-pill)';
   dom.style.border = '1px solid var(--color-primary-transparent)';
-  dom.style.background = '#d8eeff';
+  dom.style.background = 'var(--color-primary-transparent)';
 
   return dom;
 }

@@ -127,12 +127,23 @@ function getGroupData({ data = [], view = {}, controls = [], groupKey, moreRows 
 type RowRequests = {
   version: number;
   groupVersion: number;
+  worksheetVersion: number;
+  appVersion: number;
+  savedFiltersVersion: number;
+  worksheetLoad?: { noNeedGetApp: unknown } | undefined;
+  savedFiltersLoading?: boolean | undefined;
   request?: ReturnType<typeof sheetAjax.getFilterRows> | undefined;
 };
 const requestsByStore = new WeakMap<GetState, RowRequests>();
 
 function rowRequestsFor(getState: GetState) {
-  const requests: RowRequests = requestsByStore.get(getState) ?? { version: 0, groupVersion: 0 };
+  const requests: RowRequests = requestsByStore.get(getState) ?? {
+    version: 0,
+    groupVersion: 0,
+    worksheetVersion: 0,
+    appVersion: 0,
+    savedFiltersVersion: 0,
+  };
   requestsByStore.set(getState, requests);
   return requests;
 }
@@ -154,7 +165,8 @@ export const updateBase = base => (dispatch: AppDispatch, getState: GetState) =>
     worksheetInfo: { views, template },
   } = getState().mobile;
   const prevBase = getState().mobile.base;
-  const prevViewId = prevBase.viewId;
+  const { worksheetId: prevWorksheetId, viewId: prevViewId } = prevBase;
+  const prevAppId = prevBase.type === 'single' ? prevBase.singleAppId : prevBase.appId;
   const viewChanged = prevViewId && base.viewId && prevViewId !== base.viewId;
   const view = _.find(views, v => v.viewId === base.viewId) || {};
   dispatch({ type: 'WORKSHEET_UPDATE_BASE', base });
@@ -166,16 +178,44 @@ export const updateBase = base => (dispatch: AppDispatch, getState: GetState) =>
 
   dispatch({ type: 'MOBILE_UPDATE_BASE', base });
   const nextBase = getState().mobile.base;
-  if (nextBase.worksheetId !== prevBase.worksheetId || nextBase.viewId !== prevViewId) {
+  const nextAppId = nextBase.type === 'single' ? nextBase.singleAppId : nextBase.appId;
+  const appChanged = nextAppId !== prevAppId || nextBase.type !== prevBase.type;
+  const worksheetChanged = nextBase.worksheetId !== prevWorksheetId || appChanged;
+  if (worksheetChanged || nextBase.viewId !== prevViewId) {
+    const requests = rowRequestsFor(getState);
+    const { worksheetLoad, savedFiltersLoading } = requests;
+    requests.worksheetVersion++;
+    if (appChanged) requests.appVersion++;
+    requests.savedFiltersVersion++;
+    requests.worksheetLoad = undefined;
+    requests.savedFiltersLoading = false;
     startRowQuery(dispatch, getState);
     dispatch({ type: 'MOBILE_FETCH_SHEETROW_SUCCESS' });
     dispatch(updateIsPullRefreshing(false));
+    if (worksheetChanged) {
+      dispatch({ type: 'UPDATE_SAVED_FILTERS', filters: [] });
+    } else if (worksheetLoad) {
+      dispatch(loadWorksheet(worksheetLoad.noNeedGetApp));
+    } else if (savedFiltersLoading) {
+      dispatch(loadSavedFilters(nextBase.worksheetId));
+    }
   }
 };
 
 export const loadWorksheet = (noNeedGetApp?: unknown) => (dispatch: AppDispatch, getState: GetState) => {
   const { base, appDetail, filterControls = [] } = getState().mobile;
+  const { worksheetId, viewId: requestedViewId } = base;
   const appId = base.type === 'single' ? base.singleAppId : base.appId;
+  const requests = rowRequestsFor(getState);
+  let version = ++requests.worksheetVersion;
+  let expectedViewId = requestedViewId;
+  requests.worksheetLoad = { noNeedGetApp };
+  const isCurrent = () => {
+    const current = getState().mobile.base;
+    const currentAppId = current.type === 'single' ? current.singleAppId : current.appId;
+    return requests.worksheetVersion === version && current.worksheetId === worksheetId &&
+      current.viewId === expectedViewId && currentAppId === appId;
+  };
   const { filters } = getState().sheet;
   const { appSection } = appDetail;
   const { appNaviStyle } = appDetail.detail || {};
@@ -191,12 +231,12 @@ export const loadWorksheet = (noNeedGetApp?: unknown) => (dispatch: AppDispatch,
     dispatch(updateActiveSavedFilter([]));
   }
 
-  if (appNaviStyle === 2 && currentNavWorksheetInfo && currentNavWorksheetInfo.worksheetId) {
+  if (appNaviStyle === 2 && worksheetId && currentNavWorksheetInfo?.worksheetId === worksheetId) {
     dispatch({ type: 'WORKSHEET_INIT', value: currentNavWorksheetInfo });
     dispatch({ type: 'WORKSHEET_PERMISSION_INIT', value: currentNavWorksheetInfo.switches || [] });
     dispatch({ type: 'MOBILE_WORK_SHEET_INFO', data: currentNavWorksheetInfo });
     dispatch({ type: 'MOBILE_WORK_SHEET_UPDATE_LOADING', loading: false });
-    currentNavWorksheetInfo.worksheetId && dispatch(loadSavedFilters(currentNavWorksheetId));
+    dispatch(loadSavedFilters(worksheetId));
     // getFilters === 'true' 用于兼容从APP直接访问通过/mobile/mobileView嵌入隐藏的视图
 
     const views =
@@ -212,7 +252,7 @@ export const loadWorksheet = (noNeedGetApp?: unknown) => (dispatch: AppDispatch,
     dispatch({ type: 'MOBILE_WORK_SHEET_UPDATE_LOADING', loading: true });
   }
 
-  sheetAjax
+  const worksheetRequest = sheetAjax
     .getWorksheetInfo({
       worksheetId: base.worksheetId,
       getTemplate: true,
@@ -221,6 +261,9 @@ export const loadWorksheet = (noNeedGetApp?: unknown) => (dispatch: AppDispatch,
       getSwitchPermit: true,
     })
     .then(workSheetInfo => {
+      if (!isCurrent()) return;
+      requests.worksheetLoad = undefined;
+      requests.savedFiltersLoading = false;
       compatibleMDJS('workItemInfo', { item: workSheetInfo });
       const addBehaviorLogInfo = sessionStorage.getItem('addBehaviorLogInfo')
         ? JSON.parse(sessionStorage.getItem('addBehaviorLogInfo'))
@@ -297,8 +340,10 @@ export const loadWorksheet = (noNeedGetApp?: unknown) => (dispatch: AppDispatch,
         );
       }
 
-      if (view) {
-        dispatch(updateBase({ ...base, viewId: view.viewId }));
+      if (view && requestedViewId !== view.viewId) {
+        dispatch(updateBase({ viewId: view.viewId }));
+        version = requests.worksheetVersion;
+        expectedViewId = view.viewId;
       }
 
       if (workSheetInfo.template) {
@@ -332,8 +377,14 @@ export const loadWorksheet = (noNeedGetApp?: unknown) => (dispatch: AppDispatch,
       dispatch({ type: 'MOBILE_WORK_SHEET_UPDATE_LOADING', loading: false });
       dispatch({ type: 'WORKSHEET_UPDATE_FILTERS', filters: { ...filters, filterControls } });
       dispatch(fireWhenViewLoaded(view, { controls: workSheetInfo.template?.controls }));
+    })
+    .catch(error => {
+      if (!isCurrent()) return;
+      console.error(error);
+      requests.worksheetLoad = undefined;
+      dispatch({ type: 'MOBILE_WORK_SHEET_UPDATE_LOADING', loading: false });
     });
-  if (noNeedGetApp) return;
+  if (noNeedGetApp) return worksheetRequest;
 
   const detail = appDetail.detail || {};
 
@@ -346,15 +397,19 @@ export const loadWorksheet = (noNeedGetApp?: unknown) => (dispatch: AppDispatch,
       type: 'MOBILE_APP_COLOR',
       value: detail.iconColor,
     });
-    return;
+    return worksheetRequest;
   }
 
-  homeAppAjax
+  const appVersion = ++requests.appVersion;
+  const appRequest = homeAppAjax
     .getApp({
       appId,
       getLang: true,
     })
     .then(data => {
+      const currentBase = getState().mobile.base;
+      const currentAppId = currentBase.type === 'single' ? currentBase.singleAppId : currentBase.appId;
+      if (requests.appVersion !== appVersion || currentAppId !== appId) return;
       dispatch({
         type: 'UPDATE_APP_DETAIL',
         data: {
@@ -375,12 +430,24 @@ export const loadWorksheet = (noNeedGetApp?: unknown) => (dispatch: AppDispatch,
         type: 'MOBILE_APP_COLOR',
         value: data.iconColor,
       });
-    });
+    })
+    .catch(() => {});
+  return Promise.all([worksheetRequest, appRequest]);
 };
 
-export const loadSavedFilters = (worksheetId: string) => (dispatch: AppDispatch) => {
-  if (!worksheetId) return;
-  sheetAjax.getWorksheetFilters({ worksheetId }).then(data => {
+export const loadSavedFilters = (worksheetId: string) => (dispatch: AppDispatch, getState: GetState) => {
+  const base = getState().mobile.base;
+  if (!worksheetId || worksheetId !== base.worksheetId) return undefined;
+  const { viewId } = base;
+  const requests = rowRequestsFor(getState);
+  const version = ++requests.savedFiltersVersion;
+  requests.savedFiltersLoading = true;
+  const isCurrent = () => {
+    const current = getState().mobile.base;
+    return version === requests.savedFiltersVersion && worksheetId === current.worksheetId && viewId === current.viewId;
+  };
+  return sheetAjax.getWorksheetFilters({ worksheetId }).then(data => {
+    if (!isCurrent()) return;
     let filters = data.map(formatOriginFilterGroupValue);
 
     if (md.global.Account.isPortal) {
@@ -388,6 +455,8 @@ export const loadSavedFilters = (worksheetId: string) => (dispatch: AppDispatch)
     }
 
     dispatch({ type: 'UPDATE_SAVED_FILTERS', filters });
+  }).catch(() => {}).finally(() => {
+    if (isCurrent()) requests.savedFiltersLoading = false;
   });
 };
 
@@ -498,7 +567,7 @@ export const fetchSheetRows =
     }
 
     dispatch({ type: 'MOBILE_FETCH_SHEETROW_START' });
-    dispatch({ type: 'MOBILE_UPDATE_SHEET_VIEW', sheetView: { pageIndex } });
+    if (isKanban || isCalendar) dispatch({ type: 'MOBILE_UPDATE_SHEET_VIEW', sheetView: { pageIndex } });
     const rowRequest = {
       worksheetId,
       appId,
@@ -612,6 +681,7 @@ export const fetchSheetRows =
         dispatch({
           type: 'MOBILE_UPDATE_SHEET_VIEW',
           sheetView: {
+            pageIndex,
             isMore,
             count: sheetRowsAndTem.count,
           },
@@ -742,8 +812,9 @@ export const changePageIndex = (pageIndex: number) => (dispatch: AppDispatch, ge
   const index = pageIndex || sheetView.pageIndex + 1;
 
   if ((!sheetRowLoading && sheetView.isMore) || isPullRefreshing || pageIndex === 1) {
-    dispatch(fetchSheetRows({ pageIndex: index }));
+    return dispatch(fetchSheetRows({ pageIndex: index }));
   }
+  return undefined;
 };
 
 export const updateQuickFilter =

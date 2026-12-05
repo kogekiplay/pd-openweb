@@ -3,7 +3,7 @@ import { useKey } from 'react-use';
 import { get } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Modal } from 'ming-ui';
+import { Icon, Modal } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import functionWrap from 'ming-ui/components/FunctionWrap';
 import RelateRecordTable from 'worksheet/components/RelateRecordTable';
@@ -39,6 +39,7 @@ const Header = styled.div`
   display: flex;
   align-items: center;
   flex-shrink: 0;
+  border-bottom: 1px solid var(--color-border-secondary);
   .main {
     font-size: 17px;
     color: var(--color-text-title);
@@ -198,7 +199,7 @@ export default function RelateRecordTableDialog(props) {
                 }
               }}
             >
-              <i className="icon icon-task-later"></i>
+              <Icon icon="task-later" />
             </IconBtn>
           </Tooltip>
           <Tooltip
@@ -216,13 +217,13 @@ export default function RelateRecordTableDialog(props) {
                 }
               }}
             >
-              <i className={`icon icon-${isFullScreen ? 'worksheet_narrow' : 'worksheet_enlarge'}`}></i>
+              <Icon icon={isFullScreen ? 'worksheet_narrow' : 'worksheet_enlarge'} />
             </IconBtn>
           </Tooltip>
           {!callFromDialog && (
             <Tooltip title={_l('关闭')} shortcut={'Esc'} placement="bottom">
               <IconBtn className="hoverColorPrimary" onClick={handleClose}>
-                <i className="icon icon-close"></i>
+                <Icon icon="close" />
               </IconBtn>
             </Tooltip>
           )}

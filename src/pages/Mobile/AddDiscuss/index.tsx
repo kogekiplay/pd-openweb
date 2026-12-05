@@ -206,13 +206,15 @@ let AddDiscuss = class AddDiscuss extends Component<any, any> {
     const { replyId, replyName } = discussionInfo;
     return (
       <div className="addDiscuss flexColumn h100">
-        <div className="discussHeader valignWrapper pLeft10 pRight10">
+        <div className="discussHeader valignWrapper pLeft10 pRight4">
           {replyName ? (
             <div className="flex colorPrimary ellipsis">{_l('回复%0 :', replyName)}</div>
           ) : (
             <div className="flex textSecondary">{_l('发表讨论')}</div>
           )}
-          <Icon icon="cancel" className="close Font22 textTertiary" onClick={this.props.onClose} />
+          <span className="closeBtn" onClick={this.props.onClose}>
+            <Icon icon="cancel" className="close Font22 textTertiary" />
+          </span>
         </div>
         <Textarea
           manualRef={ele => {

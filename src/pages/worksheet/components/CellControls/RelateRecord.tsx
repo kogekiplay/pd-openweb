@@ -19,8 +19,8 @@ import {
 } from 'src/utils/control';
 import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 import { formatRecordToRelateRecord } from 'src/utils/record';
-import { openChildTable } from '../ChildTableDialog';
 import EditableCellCon from '../EditableCellCon';
+import { openChildTable } from '../openChildTable';
 import { openRelateRelateRecordTable } from '../RelateRecordTableDialog';
 import RelateRecordTags from './comps/RelateRecordTags';
 

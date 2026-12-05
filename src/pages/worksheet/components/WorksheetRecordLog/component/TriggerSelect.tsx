@@ -1,8 +1,15 @@
+import type { ReactElement } from 'react';
 import { useState } from 'react';
 import Trigger from '@rc-component/trigger';
 import '../WorksheetRecordLogValue.less';
 
-function TriggerSelect(props) {
+interface Props {
+  text: string;
+  onSelect: () => void;
+  children: ReactElement;
+}
+
+function TriggerSelect(props: Props) {
   const { text, onSelect, children } = props;
   const [visible, setVisible] = useState(false);
 

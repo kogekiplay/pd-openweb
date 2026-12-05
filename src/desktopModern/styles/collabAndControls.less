@@ -1,0 +1,405 @@
+/* 协同模块（知识库 / 独立日程 / 动态）与桌面深水控件（级联 / 日期区间 / 子表全屏 / 定位地图 / 富文本）现代化样式
+   限定于桌面现代模式宿主标记，零硬编码色值、零裸圆角、兼容 Chrome 103。 */
+
+html[data-pd-desktop='1'] {
+  /* ================= 1. 协同共享左栏 mdLeftNav 浅色对比修复与边界收敛 ================= */
+  .mdLeftNav {
+    border-right: 1px solid var(--pd-border-hairline);
+
+    .Splitter {
+      border-top-color: var(--pd-border-hairline);
+    }
+
+    .panelHead {
+      color: var(--pd-text-secondary);
+
+      .panelIcon {
+        color: var(--pd-text-secondary);
+        transition: color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        &:hover {
+          color: var(--pd-text-primary);
+        }
+      }
+    }
+
+    .nullData {
+      color: var(--pd-text-tertiary);
+    }
+  }
+
+  .yunFileNav {
+    .folderHeader {
+      color: var(--pd-text-secondary);
+
+      .addNewFolder {
+        color: var(--pd-text-secondary);
+        transition: color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        &:hover {
+          color: var(--pd-text-primary);
+        }
+      }
+
+      .optionsLayer {
+        background-color: var(--pd-elevated-bg);
+        border: 1px solid var(--pd-border-hairline);
+        border-radius: var(--pd-radius-md, var(--radius-md));
+        box-shadow: var(--pd-shadow-float);
+        overflow: hidden;
+      }
+    }
+
+    .folderList .folderSetting .settingsLayer {
+      background-color: var(--pd-elevated-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+      box-shadow: var(--pd-shadow-float);
+      overflow: hidden;
+    }
+
+    .fileSearch:focus-within {
+      border-bottom-color: var(--pd-accent);
+    }
+  }
+
+  .feedLeftNav .notGroupHint {
+    color: var(--pd-text-tertiary) !important;
+  }
+
+  /* ================= 2. 知识库 kc 工具栏、列表外框与行面升级 ================= */
+  .kcMain {
+    .kcRightHead {
+      background: var(--pd-surface-bg);
+      box-shadow: none;
+      border-bottom: 1px solid var(--pd-border-hairline);
+    }
+
+    .kcToolbar {
+      background: var(--pd-surface-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md)) var(--pd-radius-md, var(--radius-md)) 0 0;
+      box-shadow: none;
+    }
+
+    #kclistContainer > ul {
+      border: 1px solid var(--pd-border-hairline);
+      border-top: none;
+      border-radius: 0 0 var(--pd-radius-md, var(--radius-md)) var(--pd-radius-md, var(--radius-md));
+      box-shadow: none;
+      overflow: hidden;
+    }
+
+    .kclist li.flexRow {
+      background: var(--pd-surface-bg);
+      border-bottom-color: var(--pd-border-hairline);
+
+      &:hover {
+        background: var(--pd-hover-bg);
+      }
+
+      &.last-child {
+        border-radius: 0 0 var(--pd-radius-md, var(--radius-md)) var(--pd-radius-md, var(--radius-md));
+      }
+    }
+  }
+
+  /* ================= 3. 独立日程 calendar FullCalendar 变量补齐与详情输入聚焦环 ================= */
+  .AppCalendar {
+    .fc-view,
+    .fc-toolbar {
+      --fc-classic-border: var(--pd-border-hairline);
+      --fc-classic-strong-border: var(--pd-border-subtle);
+      --fc-classic-background: var(--pd-surface-bg);
+      --fc-classic-faint: var(--pd-subtle-bg);
+      --fc-classic-muted: var(--pd-hover-bg);
+      --fc-classic-foreground: var(--pd-text-primary);
+      --fc-classic-muted-foreground: var(--pd-text-secondary);
+      --fc-classic-faint-foreground: var(--pd-text-tertiary);
+      --fc-classic-today: var(--pd-accent-soft);
+      --fc-classic-highlight: var(--pd-accent-soft);
+    }
+
+    .fc-view.fc-timeGridDay-view,
+    .fc-view.fc-dayGridDay-view {
+      --fc-classic-today: transparent;
+    }
+
+    .fc-toolbar {
+      background-color: var(--pd-surface-bg);
+      border-bottom: 1px solid var(--pd-border-hairline);
+    }
+
+    .fc-popover {
+      background-color: var(--pd-elevated-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+      box-shadow: var(--pd-shadow-float);
+      overflow: hidden;
+    }
+  }
+
+  .calendarDetail {
+    .calBox {
+      border-color: var(--pd-border-hairline);
+      background-color: var(--pd-surface-bg);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+    }
+
+    .calRow:not(:last-child) {
+      border-bottom-color: var(--pd-border-hairline);
+    }
+
+    .intervalBox,
+    .remindBox,
+    .recurCountBox,
+    .untilDateBox,
+    input[type='text'],
+    textarea {
+      transition:
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &:focus {
+        outline: none;
+        border-color: var(--pd-accent) !important;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+        border-radius: var(--pd-radius-xs, var(--radius-xs));
+      }
+    }
+  }
+
+  /* ================= 4. 动态 feed 发布器去旧粗框与暗色三角修复 ================= */
+  .myUpdateItem {
+    border: 1px solid var(--pd-input-border);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    background-color: var(--pd-surface-bg);
+    transition:
+      border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+    &:focus-within {
+      border-color: var(--pd-accent);
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+
+    .faceArea {
+      border-bottom-color: var(--pd-border-hairline);
+    }
+  }
+
+  .myUpdateItem_Tag {
+    background: none;
+  }
+
+  .myUpdateItem_Content .arrowUpOuter {
+    border-color: transparent transparent var(--pd-border-subtle);
+  }
+
+  .updaterDialog_Main {
+    background-color: var(--pd-subtle-bg);
+    border-color: var(--pd-border-hairline);
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+
+    .visualDocTextBox,
+    .visualPicTextBox {
+      background-color: var(--pd-surface-bg);
+      border-color: var(--pd-border-subtle);
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+    }
+  }
+
+  /* ================= 5. 深水控件：Cascader 级联选择 ================= */
+  .custom-cascader {
+    .cascader-input {
+      border-color: var(--pd-input-border);
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      transition:
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &:hover:not(.disabled) {
+        border-color: var(--pd-border-strong);
+      }
+
+      &.focused:not(.disabled) {
+        border-color: var(--pd-accent) !important;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+
+      .cascader-input-suffix .cascader-clear-icon {
+        background: transparent;
+      }
+    }
+  }
+
+  .cascader-trigger-popup .cascader-content {
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-float);
+
+    .cascader-panel {
+      border-right: 1px solid var(--pd-border-hairline);
+
+      &:last-child {
+        border-right: none;
+      }
+
+      .cascader-option {
+        &:hover {
+          background-color: var(--pd-hover-bg);
+        }
+
+        .cascader-option-label {
+          border-radius: var(--pd-radius-xs, var(--radius-xs));
+
+          &.cascader-option-label-selected {
+            background-color: var(--pd-accent-soft);
+            color: var(--pd-accent-text);
+          }
+        }
+      }
+    }
+  }
+
+  /* ================= 6. 深水控件：NewDateTimePicker 日期区间浮层 ================= */
+  .mui-datetimerangepicker {
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-float);
+    overflow: hidden;
+
+    .mui-datetimerangepicker-row {
+      .mui-datetimerangepicker-col:nth-child(2) {
+        border-left-color: var(--pd-border-hairline);
+      }
+
+      &.partial,
+      &.toolbar {
+        background-color: var(--pd-subtle-bg);
+        border-top: 1px solid var(--pd-border-hairline);
+      }
+    }
+  }
+
+  /* ================= 7. 子表全屏弹窗恢复圆角外框与顶栏分割线 ================= */
+  .mdModal.childTableFromRecordFullScreen {
+    .ant-modal-container {
+      border-radius: var(--pd-radius-lg, var(--radius-lg)) var(--pd-radius-lg, var(--radius-lg)) 0 0;
+      border: 1px solid var(--pd-border-hairline);
+      border-bottom: none;
+      overflow: hidden;
+    }
+
+    .ant-modal-body > div > div:first-child {
+      border-bottom: 1px solid var(--pd-border-hairline);
+    }
+  }
+
+  /* ================= 8. 定位选点弹窗 MDMap 搜索框与经纬度输入框聚焦环 ================= */
+  .MDMap {
+    .MDMapSidebar {
+      border-right-color: var(--pd-border-hairline);
+    }
+
+    .MDMapInput {
+      background: var(--pd-subtle-bg);
+      color: var(--pd-text-primary);
+      border: 1px solid var(--pd-input-border);
+      border-radius: var(--radius-pill);
+      transition:
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &:hover {
+        border-color: var(--pd-border-strong);
+      }
+
+      &:focus {
+        outline: none;
+        background: var(--pd-surface-bg);
+        border-color: var(--pd-accent);
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+    }
+
+    .MDMapCustom .ant-input {
+      border-color: var(--pd-input-border);
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      transition:
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &:hover {
+        border-color: var(--pd-border-strong);
+      }
+
+      &:focus {
+        border-color: var(--pd-accent) !important;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
+      }
+    }
+  }
+
+  /* ================= 9. CKEditor 浅色模式对齐现代皮肤表面与圆角 ================= */
+  &:not([data-theme='dark']) {
+    --ck-border-radius: var(--pd-radius-sm, var(--radius-sm));
+    --ck-custom-background: var(--pd-elevated-bg);
+    --ck-custom-border: var(--pd-border-hairline);
+    --ck-color-base-background: var(--pd-surface-bg);
+    --ck-color-base-foreground: var(--pd-subtle-bg);
+    --ck-color-base-border: var(--pd-border-hairline);
+    --ck-color-base-text: var(--pd-text-primary);
+    --ck-color-text: var(--pd-text-primary);
+    --ck-color-toolbar-background: var(--pd-subtle-bg);
+    --ck-color-toolbar-border: var(--pd-border-hairline);
+    --ck-color-panel-background: var(--pd-elevated-bg);
+    --ck-color-panel-border: var(--pd-border-hairline);
+    --ck-color-dropdown-panel-background: var(--pd-elevated-bg);
+    --ck-color-dropdown-panel-border: var(--pd-border-hairline);
+    --ck-color-list-background: var(--pd-elevated-bg);
+    --ck-color-list-button-hover-background: var(--pd-hover-bg);
+    --ck-color-button-default-hover-background: var(--pd-hover-bg);
+    --ck-color-button-default-active-background: var(--pd-hover-bg);
+    --ck-color-button-on-background: var(--pd-accent-soft);
+    --ck-color-button-on-hover-background: var(--pd-accent-soft);
+    --ck-color-button-on-active-background: var(--pd-accent-soft);
+    --ck-color-button-on-color: var(--pd-accent-text);
+    --ck-color-input-background: var(--pd-surface-bg);
+    --ck-color-input-border: var(--pd-input-border);
+    --ck-color-input-text: var(--pd-text-primary);
+    --ck-color-focus-border: var(--pd-accent);
+    --ck-color-focus-outer-shadow: var(--pd-focus-ring);
+    --ck-drop-shadow: var(--pd-shadow-float);
+
+    .ck.ck-toolbar {
+      background: var(--pd-subtle-bg);
+      border-color: var(--pd-border-hairline);
+    }
+
+    .ck.ck-editor__main > .ck-editor__editable {
+      background: var(--pd-surface-bg);
+      border-color: var(--pd-border-hairline);
+    }
+  }
+}
+
+/* 微透皮肤浮层渐进增强（仅作用于独立非滚动浮层，绝不挂在滚动容器或日历网格祖先） */
+@supports (backdrop-filter: blur(1px)) {
+  html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
+    .cascader-trigger-popup .cascader-content,
+    .mui-datetimerangepicker,
+    .AppCalendar .fc-popover,
+    .yunFileNav .folderHeader .optionsLayer,
+    .yunFileNav .folderList .folderSetting .settingsLayer {
+      background: var(--pd-frost-elevated) !important;
+      background-color: var(--pd-frost-elevated) !important;
+      -webkit-backdrop-filter: saturate(160%) blur(16px);
+      backdrop-filter: saturate(160%) blur(16px);
+      border: 1px solid var(--pd-frost-border) !important;
+    }
+  }
+}

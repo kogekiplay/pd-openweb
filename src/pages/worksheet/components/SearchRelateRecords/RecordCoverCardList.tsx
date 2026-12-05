@@ -10,7 +10,23 @@ const Con = styled.div`
   grid-gap: 12px;
 `;
 
-export default function RecordCoverCardList(props) {
+interface Props {
+  col?: number | undefined;
+  records: RecordRow[];
+  controls: FormControl[];
+  control?: Omit<FormControl, 'showControls'> & { showControls?: string[] | undefined };
+  viewId?: string | undefined;
+  disabled?: boolean | undefined;
+  allowRemove?: boolean | undefined;
+  isCharge?: boolean | undefined;
+  getCoverUrl?: ((record: RecordRow) => string | undefined) | undefined;
+  sourceEntityName?: string | undefined;
+  allowlink?: string | undefined;
+  onCardClick?: ((record: RecordRow) => void) | undefined;
+  onDelete?: ((record: RecordRow) => void) | undefined;
+}
+
+export default function RecordCoverCardList(props: Props) {
   const {
     col = 3,
     records,
@@ -25,7 +41,7 @@ export default function RecordCoverCardList(props) {
     allowlink,
     onCardClick = () => {},
     onDelete = () => {},
-  }: { records: RecordRow[]; controls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const showControls = get(props, 'control.showControls') || [];
   return (
     <Con
@@ -37,7 +53,7 @@ export default function RecordCoverCardList(props) {
         <RecordCoverCard
           style={{ margin: 0 }}
           key={i}
-          controls={showControls.map((scid: FormControl) => find(controls, c => c.controlId === scid)).filter(identity)}
+          controls={showControls.map((scid: string) => find(controls, c => c.controlId === scid)).filter(identity)}
           parentControl={control}
           data={record}
           viewId={viewId}

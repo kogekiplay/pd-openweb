@@ -28,9 +28,9 @@ const Con = styled.div`
     line-height: 22px;
     color: var(--color-primary-text);
     padding: 0 var(--space-2);
-    border-radius: 24px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--color-primary-transparent);
-    background: #d8eeff;
+    background: var(--color-primary-transparent);
     font-weight: 500;
   }
   ul {

@@ -9,27 +9,29 @@
     height: 85%;
   }
   &.topRadius .adm-popup-body-position-bottom {
-    border-top-right-radius: 15px;
-    border-top-left-radius: 15px;
+    border-top-right-radius: var(--radius-lg);
+    border-top-left-radius: var(--radius-lg);
     overflow: hidden;
   }
   .adm-popup-body-position-bottom {
-    padding-bottom: calc(~'constant(safe-area-inset-bottom) - var(--space-5)') !important;
-    padding-bottom: calc(~'env(safe-area-inset-bottom) - var(--space-5)') !important;
+    padding-bottom: constant(safe-area-inset-bottom) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
     background-color: var(--color-background-card);
   }
   .header {
     justify-content: space-between;
+    align-items: center;
     padding: 15px 15px var(--space-5);
     color: var(--color-text-tertiary);
     .closeIcon {
-      width: 24px;
-      height: 24px;
-      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-circle);
       background-color: var(--color-border-secondary);
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
   }
   &.RecordInfoModal,

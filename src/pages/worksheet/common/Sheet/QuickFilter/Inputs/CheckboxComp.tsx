@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import _ from 'lodash';
 import { func, string } from 'prop-types';
 import styled from 'styled-components';
@@ -24,7 +25,13 @@ const Con = styled.div`
   }
 `;
 
-export default function CheckboxComp(props) {
+interface Props {
+  filterType?: number | undefined;
+  control?: FormControl | undefined;
+  onChange?: ((change: { filterType: number; value: 1 }) => void) | undefined;
+}
+
+export default function CheckboxComp(props: Props) {
   const { filterType, onChange = () => {}, control: { advancedSetting = {} } = {} } = props;
 
   const itemnames = getSwitchItemNames(props.control);

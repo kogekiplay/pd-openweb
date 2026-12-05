@@ -70,7 +70,7 @@ const PivotTableContent = styled.div<PivotContentProps>`
       border-top: none !important;
     }
     thead tr:first-child th {
-      border-top: 1px solid --color-background-disabled;
+      border-top: 1px solid var(--color-background-disabled);
     }
   }
   &.firefoxScroll {

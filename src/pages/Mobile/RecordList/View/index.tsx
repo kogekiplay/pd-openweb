@@ -63,6 +63,8 @@ class View extends Component<any, any> {
     this.checkWorksheetRowsBtnDebounced = _.debounce(this.checkWorksheetRowsBtn, 120);
     this.buttonsCheckRequestKey = '';
   }
+  private releaseWorkflowPush: (() => void) | undefined;
+
   override componentDidMount() {
     const { view, base = {} } = this.props;
     const { getFilters, openMode } = getRequest();
@@ -92,7 +94,7 @@ class View extends Component<any, any> {
     emitter.addListener('MOBILE_RELOAD_RECORD_INFO', this.refreshList);
 
     if (base.type !== 'single') {
-      workflowPushSoket();
+      this.releaseWorkflowPush = workflowPushSoket();
     }
 
     this.props.handleLoadOperateButtons({ worksheetInfo: this.props.worksheetInfo });
@@ -113,8 +115,7 @@ class View extends Component<any, any> {
     window.APP_OPEN_NEW_PAGE = undefined;
     this.checkWorksheetRowsBtnDebounced.cancel();
     emitter.removeListener('MOBILE_RELOAD_RECORD_INFO', this.refreshList);
-    if (!window.IM) return;
-    IM.socket.off('workflow_push');
+    this.releaseWorkflowPush?.();
   }
   getOperateButtons = props => {
     const { view, sheetButtons, printList, sheetSwitchPermit } = props;

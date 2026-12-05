@@ -596,16 +596,23 @@ check('all three actual theme consumers preserve preset, source, inherited-key a
     }
 });
 
-function elementTree(value: any): any {
+function elementTree(value: any, legacyUploadBackground = false): any {
   if (typeof value === 'function') return '[callback not invoked]';
-  if (Array.isArray(value)) return value.map(elementTree);
+  if (Array.isArray(value)) return value.map(child => elementTree(child, legacyUploadBackground));
   if (realReact.isValidElement(value))
     return {
       type: typeof value.type === 'string' ? value.type : value.type === realReact.Fragment ? 'Fragment' : 'leaf',
-      props: elementTree(value.props),
+      props: elementTree(value.props, legacyUploadBackground),
     };
   if (value && typeof value === 'object')
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, elementTree(v)]));
+    return Object.fromEntries(
+      Object.entries(value).map(([key, child]) => [
+        key,
+        legacyUploadBackground && key === 'bg' && child === '#fff'
+          ? 'var(--color-background-card)'
+          : elementTree(child, legacyUploadBackground),
+      ]),
+    );
   return value;
 }
 check('actual upload rendering keeps native URL behavior and cover properties without mounting or uploading', () => {
@@ -619,7 +626,7 @@ check('actual upload rendering keeps native URL behavior and cover properties wi
       handleChangePageConfig() {},
     };
     const run = (variant: 'old' | 'current') =>
-      outcome(() => elementTree(consumer(rel, 'renderUpload', variant, json).call(host)));
+      outcome(() => elementTree(consumer(rel, 'renderUpload', variant, json).call(host), variant === 'old'));
     assert.deepEqual(run('current'), run('old'));
   }
 });

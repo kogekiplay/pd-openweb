@@ -11,10 +11,7 @@ export default props => {
   const { isModal, match } = props;
   const { className, visible, onClose, onSave } = props;
 
-  useEffect(() => {
-    if (isModal) return;
-    workflowPushSoket();
-  }, []);
+  useEffect(() => (isModal ? undefined : workflowPushSoket()), [isModal]);
 
   if (isModal) {
     if (!visible) return null;

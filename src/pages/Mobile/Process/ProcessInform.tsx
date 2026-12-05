@@ -37,10 +37,16 @@ export default class ProcessInform extends Component<any, any> {
       queryParam: {},
     };
   }
+  private releaseWorkflowPush: (() => void) | undefined;
+
   override componentDidMount() {
     this.getTodoList();
     this.getTodoCount();
-    workflowPushSoket();
+    this.releaseWorkflowPush = workflowPushSoket();
+  }
+
+  override componentWillUnmount() {
+    this.releaseWorkflowPush?.();
   }
 
   getTodoList() {

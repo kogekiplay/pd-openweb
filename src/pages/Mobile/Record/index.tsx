@@ -29,9 +29,7 @@ const RecordInfoPage = props => {
     from = Number(params.rowId);
   }
 
-  useEffect(() => {
-    workflowPushSoket();
-  }, []);
+  useEffect(() => workflowPushSoket(), []);
 
   return (
     <>

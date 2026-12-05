@@ -20,11 +20,11 @@ import BgContainer from 'src/pages/FormExtend/PublicWorksheetConfig/components/B
 import Qr from 'src/pages/FormExtend/PublicWorksheetConfig/components/Qr';
 import { getPageConfig } from 'src/pages/FormExtend/utils';
 import { getRequest } from 'src/utils/common';
-import { handlePrePayOrder } from '../Admin/pay/PrePayorder';
 import { getFormData, getPublicWorksheet, getPublicWorksheetInfo } from './action';
 import { FILL_STATUS } from './enum';
 import FillWorksheet from './FillWorksheet';
 import NotFillStatus from './NotFillStatus';
+import { openPublicWorksheetPayment } from './payment';
 import { getAfterSubmitJumpUrl } from './utils';
 import './index.less';
 
@@ -189,36 +189,37 @@ export default class PublicWorksheet extends React.Component<any, any> {
 
     const { notDialog } = getRequest() || {};
 
-    isPayOrder &&
-      rowId &&
-      handlePrePayOrder({
-        worksheetId,
-        rowId,
-        paymentModule: 1,
-        payNow: isAtOncePayment,
-        paySuccessReturnUrl: jumpUrl,
-        isPaySuccessAddRecord,
-        notDialog,
-        payFinished: ({ onCancel, isSuccess, amount, orderId }) => {
-          if (isPaySuccessAddRecord && isSuccess) {
-            submitSuccess();
-            this.notifyParentSubmitted();
-            if (!notDialog) {
-              this.setState({
-                status: FILL_STATUS.COMPLETED,
-                fillData: data,
-                submitRes: {
-                  isPaySuccessAddRecord: true,
-                  isOpenInvoice,
-                  amount,
-                  orderId,
-                },
-              });
-              onCancel();
-            }
-          }
-        },
-      });
+    const payment =
+      isPayOrder && rowId
+        ? openPublicWorksheetPayment({
+            worksheetId,
+            rowId,
+            paymentModule: 1,
+            payNow: isAtOncePayment,
+            paySuccessReturnUrl: jumpUrl,
+            isPaySuccessAddRecord,
+            notDialog,
+            payFinished: ({ onCancel, isSuccess, amount, orderId }) => {
+              if (isPaySuccessAddRecord && isSuccess) {
+                submitSuccess();
+                this.notifyParentSubmitted();
+                if (!notDialog) {
+                  this.setState({
+                    status: FILL_STATUS.COMPLETED,
+                    fillData: data,
+                    submitRes: {
+                      isPaySuccessAddRecord: true,
+                      isOpenInvoice,
+                      amount,
+                      orderId,
+                    },
+                  });
+                  onCancel();
+                }
+              }
+            },
+          })
+        : undefined;
 
     !isPayOrder && jumpUrl && (location.href = jumpUrl);
 
@@ -226,6 +227,7 @@ export default class PublicWorksheet extends React.Component<any, any> {
       this.setState({ status: FILL_STATUS.COMPLETED, fillData: data });
       this.notifyParentSubmitted();
     }
+    return payment;
   };
 
   getThemeBgColor = ({ themeBgColor, themeColor }: Pick<PublicPageConfig, 'themeBgColor' | 'themeColor'>) => {

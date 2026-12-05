@@ -10,13 +10,13 @@
 | `CI/serve.ts` | 将旧桌面书签重定向到当前设备的工作台 | 旧书签匹配后返回 302，主站路径由 rewrite 进入 index.html | 与 Nginx 同步 UA、Portal 和原始查询参数语义 |
 | `CI/utils.spec.ts` | 验证各构建模式只从 HTML 模板发现入口 | 以实际模板目录对照入口映射 | 保留真实入口及 README 排除断言 |
 | `CI/utils.ts` | 入口映射仅扫描 `.html` 模板 | 在读取模板前过滤扩展名 | 保留入口类型筛选和散列命名 |
-| `CI/webpack.config.ts` | 配置分包、公开表单同编译去重及桌面异步聊天边界 | 在独立编译声明 globals 依赖 cookies，按入口注入 Markdown 并分离桌面异步功能 | 核对例外入口、工作表核心、异步 chunk 和首屏预算 |
+| `CI/webpack.config.ts` | 配置分包、公开表单同编译去重及桌面异步功能边界 | 在独立编译声明 globals 依赖 cookies，按入口注入 Markdown，桌面共享组排除按需加载的网格、地图瓦片及层级连线 | 核对例外入口、工作表核心、异步 chunk 和首屏预算 |
 | `bun.lock` | 同步旧组件依赖和 Markdown 解析器清理，锁定 `lottie-web` 与 DOM 测试依赖 | 由 Bun 同步依赖声明与锁文件 | 随 `package.json` 更新并运行安装一致性检查 |
 | `docker/nginx.conf` | 按设备重定向旧桌面书签及携带会话 Cookie 的无参数根路径 GET | 沿用 `$mobile`，根路径快路径使用禁止缓存的 302，由工作台校验会话 | 保留带参及无 Cookie 根路径的登录改写，核对 UA、Portal 例外和过期会话回退 |
 | `docker/rewrite.setting` | 移除旧桌面 HTML 的内部改写 | 主站写入 index.html，移动与公开入口使用各自 HTML | 保留受保护路由及静态文件的 rewrite 顺序 |
 | `docs/desktop-modern-seams.md` | 登记单入口整合涉及的全部路径和演练标准 | 每路径只登记一次，含已删除文件 | 对照工作树及上游基线检查漏登和重复 |
 | `package.json` | 登记工程检查、DOM 测试依赖和 `lottie-web`，移除旧日期选择器、触发器、Markdown 与 React 包装器依赖 | 安装后写入安装戳，浮层适配器显式声明初始化副作用 | 核对脚本、开发依赖、运行时调用方与生产分包 |
-| `scripts/typecheck/strict-debt.json` | 移除已删除或已通过严格类型检查的文件路径 | 以 strict 实测为准，Wave 7 移出已清零的审批弹窗入口 | 确认清单净缩减且清单外零诊断 |
+| `scripts/typecheck/strict-debt.json` | 移除已删除或已通过严格类型检查的文件路径 | 以 strict 实测为准，Wave 8 移出已清零的 33 个文件 | 确认清单净缩减且清单外零诊断 |
 | `src/common/mdcss/basic.css` | 升级公共正文字体并保留 Chrome 103 兼容样式 | 默认正文使用 Inter 字体链，保留 body#ja 日文字体链 | 保持移动核心样式顺序，禁止 CSS 传递导入 Less |
 | `src/common/mdcss/cssImportGraph.spec.ts` | 锁定 CSS 导入闭包、核心样式顺序及桌面分包边界 | 从实际模板和 Webpack 配置检查入口发现及推荐器异步分组 | 核对移动与独立页的共享分组、图标算法的不同打包边界和 CSS 闭包 |
 | `src/common/mdcss/fonts.css` | 声明 Inter Latin 可变字重与字符范围 | 桌面、移动和轻量共享样式显式引入，使用本地 WOFF2 和 `font-display: swap` | 核对字重范围、标点覆盖、资源路径与其他语言字体回退 |
@@ -520,7 +520,7 @@
 | --- | --- | --- | --- |
 | `scripts/hap755-semantic.spec.ts` | 验证甘特导出筛选快照及窗口选项 | 在真实工具栏外注入甘特 Context 适配夹具 | 核对加载禁用、参数和同步新窗口调用 |
 | `scripts/spec-harness.ts` | 统一异步回归的可控 Promise 夹具 | 由 Node 测试辅助层提供，保持 ES2022 工具类型范围 | 核对异常和乱序用例仍驱动真实模块 |
-| `scripts/typecheck/baseline.json` | 收紧 Wave 7 TypeScript 语义差分基线 | 用仓库脚本生成 文件与诊断代码 多重集 | 逐个键确认计数只减不增 |
+| `scripts/typecheck/baseline.json` | 收紧 TypeScript 语义差分基线 | 用仓库脚本生成文件与诊断代码多重集，Wave 8 移除 9 条诊断 | 逐个键确认计数只减不增 |
 | `src/common/cookies.ts` | 在页面启动时安装 URL.canParse 兼容实现 | 由已有 cookies 引导入口安装，原生实现优先 | 核对加载先后、跨源语言和 Cookie 行为 |
 | `src/common/latestRequest.ts` | 为异步读取提供请求身份与失效控制 | 由每个消费者按实例持有 | 核对切换、关闭与过期响应 |
 | `src/common/urlCanParsePolyfill.spec.ts` | 补齐 Chrome 103 URL 解析能力及回归验证 | 只在 URL.canParse 缺失时安装，沿用 URL 构造器语义 | 核对无效输入、相对地址和原生保留 |
@@ -650,6 +650,153 @@
 | `src/pages/worksheet/views/components/BaseCard.tsx` | 统一非默认视图与共享视图控件样式 | 使用现有视图配置和公共样式变量 | 核对详情、层级和字段可见性 |
 | `src/pages/worksheet/views/components/ColumnVisibilityControl.tsx` | 统一非默认视图与共享视图控件样式 | 使用现有视图配置和公共样式变量 | 核对详情、层级和字段可见性 |
 | `src/utils/worksheetBoundaries.spec.ts` | 验证工作表布局 action 与请求作用域边界 | 在真实 thunk 的测试沙箱装载请求协调模块 | 核对布局重置与本地列宽历史兼容 |
+
+## Wave 8 新增接缝
+
+本节按路径登记 Wave 8 新增接缝。此前登记的路径仍在原节，避免同一文件重复登记。
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `.githooks/pre-push` | 在推送前执行 strict 欠债门禁 | 语义差分与 strict 欠债清单依次检查 | 核对门禁顺序和失败退出 |
+| `scripts/typecheck/tsc-strict-gate.spec.ts` | 验证 strict 门禁对编译器异常的处理 | 注入真实格式的诊断和模拟进程退出状态 | 核对信号、全局诊断、低诊断数和统计模式 |
+| `scripts/typecheck/tsc-strict-gate.ts` | 校验清单外零诊断并阻止编译异常绕过 | 编译器退出失败或诊断无法归属时直接中止 | 核对合法存量诊断、崩溃和异常空输出 |
+| `src/components/Form/DesktopForm/widgets/Signature/index.tsx` | 统一签名控件与弹层视觉、输入状态 | 按签名容器和现有设备入口限定样式 | 核对透明度、落笔、取消和提交 |
+| `src/components/Form/MobileForm/widgets/Cascader/style.ts` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/components/Form/MobileForm/widgets/Signature/index.tsx` | 统一签名控件与弹层视觉、输入状态 | 按签名容器和现有设备入口限定样式 | 核对透明度、落笔、取消和提交 |
+| `src/components/Form/components/SectionTableNav.tsx` | 拆分导航标签和桌面水平滚动动画 | 固定侧栏复用纯标签渲染，水平导航单独引用 motion | 核对左右布局、点击和水平滚动 |
+| `src/components/Form/components/renderSectionTabs.spec.ts` | 拆分导航标签和桌面水平滚动动画 | 固定侧栏复用纯标签渲染，水平导航单独引用 motion | 核对左右布局、点击和水平滚动 |
+| `src/components/Form/components/renderSectionTabs.tsx` | 拆分导航标签和桌面水平滚动动画 | 固定侧栏复用纯标签渲染，水平导航单独引用 motion | 核对左右布局、点击和水平滚动 |
+| `src/components/Form/index.tsx` | 保护切换工作表后的规则与查询状态 | 以表单实例的配置版本校验异步结果 | 核对乱序成功、失败、回调和卸载 |
+| `src/components/Form/store/actions.spec.ts` | 保护切换工作表后的规则与查询状态 | 以表单实例的配置版本校验异步结果 | 核对乱序成功、失败、回调和卸载 |
+| `src/components/Form/store/actions.tsx` | 保护切换工作表后的规则与查询状态 | 以表单实例的配置版本校验异步结果 | 核对乱序成功、失败、回调和卸载 |
+| `src/components/UploadFiles/File.tsx` | 统一附件操作区图标 | 通过共享 Icon 保持经典和受保护入口回退 | 核对附件分享、下载与禁用行为 |
+| `src/components/UploadFiles/index.tsx` | 按批次结算上传额度和队列状态 | 以本批文件身份清理并从剩余队列推导完成态 | 核对并发批次、额度拒绝与卸载 |
+| `src/components/UploadFiles/uploadBatch.spec.ts` | 按批次结算上传额度和队列状态 | 以本批文件身份清理并从剩余队列推导完成态 | 核对并发批次、额度拒绝与卸载 |
+| `src/components/previewAttachments/previewAttachments.spec.ts` | 限制附件预览懒载故障并允许重开 | 在预览入口结算失败和关闭回调 | 核对加载失败、关闭和恢复后的重试 |
+| `src/components/previewAttachments/previewAttachments.tsx` | 限制附件预览懒载故障并允许重开 | 在预览入口结算失败和关闭回调 | 核对加载失败、关闭和恢复后的重试 |
+| `src/ming-ui/components/BarCode.spec.ts` | 按绘制时机加载条码编码器 | 加载后按当前值绘制并校验挂载状态 | 核对慢网更新、CODE128、EAN 和卸载 |
+| `src/ming-ui/components/BarCode.tsx` | 按绘制时机加载条码编码器 | 加载后按当前值绘制并校验挂载状态 | 核对慢网更新、CODE128、EAN 和卸载 |
+| `src/ming-ui/components/PopupWrapper/index.less` | 对齐公共弹层壳的布局与样式 | 保留共享弹层宿主和原有入口 | 核对触控、滚动、层级和关闭行为 |
+| `src/ming-ui/components/PopupWrapper/index.tsx` | 对齐公共弹层壳的布局与样式 | 保留共享弹层宿主和原有入口 | 核对触控、滚动、层级和关闭行为 |
+| `src/ming-ui/components/Signature.tsx` | 统一签名控件与弹层视觉、输入状态 | 按签名容器和现有设备入口限定样式 | 核对透明度、落笔、取消和提交 |
+| `src/ming-ui/components/amap/components/OperatorIcon.tsx` | 统一地图操作图标 | 经共享 Icon 保留不启用桌面宿主时的图标回退 | 核对按钮状态、触控和浮层 |
+| `src/pages/Admin/homePage/styled.ts` | 收敛后台管理页面的硬编码色与控件样式 | 在后台现有容器复用语义变量与共享图标 | 核对账单、安全、成员目录和明暗模式 |
+| `src/pages/Admin/organization/billCenter/billInfo/index.tsx` | 收敛后台管理页面的硬编码色与控件样式 | 在后台现有容器复用语义变量与共享图标 | 核对账单、安全、成员目录和明暗模式 |
+| `src/pages/Admin/pay/PrePayorder/index.less` | 收敛后台管理页面的硬编码色与控件样式 | 在后台现有容器复用语义变量与共享图标 | 核对账单、安全、成员目录和明暗模式 |
+| `src/pages/Admin/security/data/encryptRules/EncryptBaseInfo.tsx` | 收敛后台管理页面的硬编码色与控件样式 | 在后台现有容器复用语义变量与共享图标 | 核对账单、安全、成员目录和明暗模式 |
+| `src/pages/Admin/user/membersDepartments/structure/index.less` | 收敛后台管理页面的硬编码色与控件样式 | 在后台现有容器复用语义变量与共享图标 | 核对账单、安全、成员目录和明暗模式 |
+| `src/pages/FormExtend/InvoiceConfig/CustomRemark.tsx` | 对齐表单发布与公开设置外观 | 沿用现有业务容器并复用公共色与圆角变量 | 核对预览、配置弹层和公开表单回退 |
+| `src/pages/FormExtend/PublicQuery/QueryConfigDialog.tsx` | 对齐表单发布与公开设置外观 | 沿用现有业务容器并复用公共色与圆角变量 | 核对预览、配置弹层和公开表单回退 |
+| `src/pages/FormExtend/PublicWorksheetConfig/AppearanceConfig.tsx` | 对齐表单发布与公开设置外观 | 沿用现有业务容器并复用公共色与圆角变量 | 核对预览、配置弹层和公开表单回退 |
+| `src/pages/FormExtend/PublicWorksheetConfig/PublicConfig/ReceiptSettings.tsx` | 对齐表单发布与公开设置外观 | 沿用现有业务容器并复用公共色与圆角变量 | 核对预览、配置弹层和公开表单回退 |
+| `src/pages/FormExtend/index.less` | 对齐表单发布与公开设置外观 | 沿用现有业务容器并复用公共色与圆角变量 | 核对预览、配置弹层和公开表单回退 |
+| `src/pages/FormExtend/utils.spec.ts` | 对照封面上传行为与历史渲染结果 | 历史夹具仅映射已批准的上传区主题背景色 | 核对 URL、封面字段和空态上传 |
+| `src/pages/FormSet/components/rangeDropdown.spec.ts` | 对照打印范围、视图选择及调用方类型擦除结果 | 历史源码快照仅同步移动列表的层级配置导入路径 | 核对标签筛选、打印参数和移动冷启动依赖 |
+| `src/pages/FormSet/containers/AIAction/EditAIActionDrawer.tsx` | 统一表单配置、动作抽屉及打印控件外观 | 保留原配置容器和业务入口并复用公共令牌 | 核对配置态、打印预览与明暗主题 |
+| `src/pages/FormSet/containers/CustomBtnFormSet/style.ts` | 统一表单配置、动作抽屉及打印控件外观 | 保留原配置容器和业务入口并复用公共令牌 | 核对配置态、打印预览与明暗主题 |
+| `src/pages/FormSet/containers/Print/style.less` | 统一表单配置、动作抽屉及打印控件外观 | 保留原配置容器和业务入口并复用公共令牌 | 核对配置态、打印预览与明暗主题 |
+| `src/pages/FormSet/index.less` | 统一表单配置、动作抽屉及打印控件外观 | 保留原配置容器和业务入口并复用公共令牌 | 核对配置态、打印预览与明暗主题 |
+| `src/pages/Mobile/AddDiscuss/index.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/Mobile/AddDiscuss/index.tsx` | 对齐移动页面操作区的主题和控件外观 | 保留当前移动宿主及页面导航路径 | 核对触控、导航和明暗样式 |
+| `src/pages/Mobile/AppHome/index.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/Mobile/CustomPage/TabsContent.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/Discuss/Logs/index.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/Discuss/index.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/Members/index.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/Mobile/MyHome/index.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/Mobile/Process/Filter/Date.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/Process/Filter/OperationType.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/Process/Filter/SelectProject.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/Process/Filter/Status.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/Process/ProcessInform.tsx` | 按移动记录与审批生命周期管理工作流监听 | 为同一 socket 保留可精确解绑的订阅身份 | 核对共享监听、连续开关、嵌套挂载和 socket 替换 |
+| `src/pages/Mobile/ProcessRecord/Footer/index.tsx` | 按移动记录与审批生命周期管理工作流监听 | 为同一 socket 保留可精确解绑的订阅身份 | 核对共享监听、连续开关、嵌套挂载和 socket 替换 |
+| `src/pages/Mobile/ProcessRecord/index.tsx` | 按移动记录与审批生命周期管理工作流监听 | 为同一 socket 保留可精确解绑的订阅身份 | 核对共享监听、连续开关、嵌套挂载和 socket 替换 |
+| `src/pages/Mobile/Record/MobileRecordInfoWrap.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/RecordCollect/SearchWrap.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/RecordList/QuickFilter/Inputs/CheckboxComp.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/RecordList/QuickFilter/Inputs/RightSidebar.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/RecordList/QuickFilter/index.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/Mobile/RecordList/RecordCard/RecordCardIO.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/RecordList/RecordCard/components/MoreButtonPopup/index.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/RecordList/State/index.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/RecordList/View/index.tsx` | 按移动记录与审批生命周期管理工作流监听 | 为同一 socket 保留可精确解绑的订阅身份 | 核对共享监听、连续开关、嵌套挂载和 socket 替换 |
+| `src/pages/Mobile/RecordList/index.tsx` | 切断移动记录列表对桌面视图入口的依赖 | 按轻量模块存取层级配置及时间戳 | 核对默认层数、用户配置及普通列表冷启动 |
+| `src/pages/Mobile/components/Chart/index.less` | 对齐移动图表容器、标题与数据反馈 | 使用移动容器和共享语义令牌 | 核对窄屏、加载、空态及图表交互 |
+| `src/pages/Mobile/components/Chart/index.tsx` | 对齐移动图表容器、标题与数据反馈 | 使用移动容器和共享语义令牌 | 核对窄屏、加载、空态及图表交互 |
+| `src/pages/Mobile/components/RecordCardListDialog/QuickFilterView.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/components/RecordCardListDialog/index.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/Mobile/components/RecordInfo/RecordAction/index.tsx` | 按移动记录与审批生命周期管理工作流监听 | 为同一 socket 保留可精确解绑的订阅身份 | 核对共享监听、连续开关、嵌套挂载和 socket 替换 |
+| `src/pages/Mobile/components/RecordInfo/RecordState.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/components/socket/customBtnWorkflow.ts` | 按移动记录与审批生命周期管理工作流监听 | 为同一 socket 保留可精确解绑的订阅身份 | 核对共享监听、连续开关、嵌套挂载和 socket 替换 |
+| `src/pages/Mobile/components/socket/retainSocketEvent.ts` | 按移动记录与审批生命周期管理工作流监听 | 为同一 socket 保留可精确解绑的订阅身份 | 核对共享监听、连续开关、嵌套挂载和 socket 替换 |
+| `src/pages/Mobile/components/socket/workflowPushSoket.ts` | 按移动记录与审批生命周期管理工作流监听 | 为同一 socket 保留可精确解绑的订阅身份 | 核对共享监听、连续开关、嵌套挂载和 socket 替换 |
+| `src/pages/Mobile/components/socket/workflowSubscriptions.spec.ts` | 按移动记录与审批生命周期管理工作流监听 | 为同一 socket 保留可精确解绑的订阅身份 | 核对共享监听、连续开关、嵌套挂载和 socket 替换 |
+| `src/pages/Mobile/mobileModal.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/PublicWorksheet/FilledRecord.tsx` | 在公开表单及历史记录按需加载支付与开票 | 保持原支付回调和完成态，按订单资格加载发票入口 | 核对取消、失败重试、支付成功后新增和开票进度 |
+| `src/pages/PublicWorksheet/NotFillStatus.tsx` | 在公开表单及历史记录按需加载支付与开票 | 保持原支付回调和完成态，按订单资格加载发票入口 | 核对取消、失败重试、支付成功后新增和开票进度 |
+| `src/pages/PublicWorksheet/payment.spec.ts` | 在公开表单及历史记录按需加载支付与开票 | 保持原支付回调和完成态，按订单资格加载发票入口 | 核对取消、失败重试、支付成功后新增和开票进度 |
+| `src/pages/PublicWorksheet/payment.tsx` | 在公开表单及历史记录按需加载支付与开票 | 保持原支付回调和完成态，按订单资格加载发票入口 | 核对取消、失败重试、支付成功后新增和开票进度 |
+| `src/pages/Statistics/Charts/PivotTable/styled.ts` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/Statistics/components/DataSource/index.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/calendar/modules/css/share.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/customPage/components/editWidget/filter/FilterDefaultValue.tsx` | 约束自定义页面筛选的异步回填 | 按同一挂载内的最新请求与来源提交筛选值 | 核对连选、清空、切源及乱序返回 |
+| `src/pages/customPage/components/editWidget/filter/FilterShowItem.tsx` | 约束自定义页面筛选的异步回填 | 按同一挂载内的最新请求与来源提交筛选值 | 核对连选、清空、切源及乱序返回 |
+| `src/pages/customPage/components/editWidget/filter/filterRequests.spec.ts` | 约束自定义页面筛选的异步回填 | 按同一挂载内的最新请求与来源提交筛选值 | 核对连选、清空、切源及乱序返回 |
+| `src/pages/feed/components/updater/updater.css` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/kc/api/service.ts` | 知识中心改用有序普通数组和可序列化节点 | 在数据边界保留节点快照，按 ID 进行选择和删除 | 核对分页、拖选、反选、批量协议和默认 Redux 中间件 |
+| `src/pages/kc/common/AttachmentsPreview/actions/action.ts` | 知识中心改用有序普通数组和可序列化节点 | 在数据边界保留节点快照，按 ID 进行选择和删除 | 核对分页、拖选、反选、批量协议和默认 Redux 中间件 |
+| `src/pages/kc/common/KcLeft/KcLeft.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/kc/common/KcMain/KcMain.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/kc/components/Detail/Detail.tsx` | 知识中心改用有序普通数组和可序列化节点 | 在数据边界保留节点快照，按 ID 进行选择和删除 | 核对分页、拖选、反选、批量协议和默认 Redux 中间件 |
+| `src/pages/kc/components/KcAppItem.tsx` | 知识中心改用有序普通数组和可序列化节点 | 在数据边界保留节点快照，按 ID 进行选择和删除 | 核对分页、拖选、反选、批量协议和默认 Redux 中间件 |
+| `src/pages/kc/utils/common.ts` | 知识中心改用有序普通数组和可序列化节点 | 在数据边界保留节点快照，按 ID 进行选择和删除 | 核对分页、拖选、反选、批量协议和默认 Redux 中间件 |
+| `src/pages/kc/utils/index.tsx` | 知识中心改用有序普通数组和可序列化节点 | 在数据边界保留节点快照，按 ID 进行选择和删除 | 核对分页、拖选、反选、批量协议和默认 Redux 中间件 |
+| `src/pages/kc/utils/kcevent.ts` | 知识中心改用有序普通数组和可序列化节点 | 在数据边界保留节点快照，按 ID 进行选择和删除 | 核对分页、拖选、反选、批量协议和默认 Redux 中间件 |
+| `src/pages/widgetConfig/styled/index.ts` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/widgetConfig/widgetDisplay/components/WidgetOperation.tsx` | 统一字段配置操作图标和控件外观 | 通过共享 Icon 与配置容器限定语义样式 | 核对字段操作、动态值浮层和经典回退 |
+| `src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/components/OtherFieldList.tsx` | 统一字段配置操作图标和控件外观 | 通过共享 Icon 与配置容器限定语义样式 | 核对字段操作、动态值浮层和经典回退 |
+| `src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/styled.ts` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/widgetConfig/widgetSetting/components/FilterData/FilterText.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/common/FunctionEditor.tsx` | 统一字段配置操作图标和控件外观 | 通过共享 Icon 与配置容器限定语义样式 | 核对字段操作、动态值浮层和经典回退 |
+| `src/pages/widgetConfig/widgetSetting/components/NoTitleControlDialog.tsx` | 统一字段配置操作图标和控件外观 | 通过共享 Icon 与配置容器限定语义样式 | 核对字段操作、动态值浮层和经典回退 |
+| `src/pages/worksheet/common/BatchOperate/ExportList.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/worksheet/common/CreateCustomBtn/components/AppointDialog.tsx` | 处理动态默认值变更允许缺失的控件类型 | 类型存在时执行选项分支，沿用默认值写回 | 核对清空与单选、多选默认值格式 |
+| `src/pages/worksheet/common/CreateCustomBtn/components/Inputs/index.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/worksheet/common/Sheet/QuickFilter/Inputs/CheckboxComp.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/worksheet/common/Sheet/QuickFilter/Inputs/index.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/worksheet/common/Sheet/QuickFilter/index.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/worksheet/common/Sheet/SheetFooter.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/CustomBtn.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
+| `src/pages/worksheet/common/ViewConfig/components/recordColor/index.tsx` | 对齐记录颜色配置面板的控件样式 | 以配置容器限定令牌和操作图标 | 核对预览、选择和清除颜色 |
+| `src/pages/worksheet/common/WorkSheetFilter/core.spec.ts` | 防止晚到的工作表筛选覆盖当前选择 | 以每个筛选实例的请求序号限定提交 | 核对 URL 还原、连选、清空与切换工作表 |
+| `src/pages/worksheet/common/WorkSheetFilter/index.tsx` | 防止晚到的工作表筛选覆盖当前选择 | 以每个筛选实例的请求序号限定提交 | 核对 URL 还原、连选、清空与切换工作表 |
+| `src/pages/worksheet/common/WorkSheetFilter/model.ts` | 防止晚到的工作表筛选覆盖当前选择 | 以每个筛选实例的请求序号限定提交 | 核对 URL 还原、连选、清空与切换工作表 |
+| `src/pages/worksheet/common/WorkSheetFilter/panel.spec.ts` | 验证筛选面板公开方法和生命周期 | 在 Node React 夹具中执行布局 effect 及其清理 | 核对重置、面板转发和卸载行为 |
+| `src/pages/worksheet/common/recordInfo/RecordForm/Abnormal.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/worksheet/common/recordInfo/RecordForm/FormSection.tsx` | 拆分导航标签和桌面水平滚动动画 | 固定侧栏复用纯标签渲染，水平导航单独引用 motion | 核对左右布局、点击和水平滚动 |
+| `src/pages/worksheet/common/recordInfo/RecordInfo.tsx` | 隔离记录提交与收尾回调的身份 | 按每次提交保留验证结果和回调，测试沙箱隔离浏览器类型 | 核对失焦延迟、草稿、双提交和卸载 |
+| `src/pages/worksheet/common/recordInfo/RecordInfoRight.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/worksheet/common/recordInfo/changeOwner.ts` | 从共享记录控制器移出更换负责人选人树 | 仅记录标题操作引用专用选人模块 | 核对已选负责人、取消和当前用户替换 |
+| `src/pages/worksheet/common/recordInfo/crtl.spec.ts` | 结算关联单元格保存和拒绝 | 原请求拒绝穿透控制器，由关联表处理失败重试 | 核对网络异常、规则码和成功写回 |
+| `src/pages/worksheet/common/recordInfo/crtl.ts` | 结算关联单元格保存和拒绝 | 原请求拒绝穿透控制器，由关联表处理失败重试 | 核对网络异常、规则码和成功写回 |
+| `src/pages/worksheet/common/recordInfo/recordSubmission.spec.ts` | 隔离记录提交与收尾回调的身份 | 按每次提交保留验证结果和回调，测试沙箱隔离浏览器类型 | 核对失焦延迟、草稿、双提交和卸载 |
+| `src/pages/worksheet/components/CellControls/BarCode.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/worksheet/components/CellControls/RelateRecord.tsx` | 按打开事件挂载桌面子表弹窗 | 异步入口复用弹窗实现，内嵌子表接口保留同步 | 核对首次打开、嵌套、取消、提交和失败重试 |
+| `src/pages/worksheet/components/CellControls/RelationSearch.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/worksheet/components/ChildTable/dialogContract.spec.ts` | 按打开事件挂载桌面子表弹窗 | 异步入口复用弹窗实现，内嵌子表接口保留同步 | 核对首次打开、嵌套、取消、提交和失败重试 |
+| `src/pages/worksheet/components/ChildTableDialog.tsx` | 按打开事件挂载桌面子表弹窗 | 异步入口复用弹窗实现，内嵌子表接口保留同步 | 核对首次打开、嵌套、取消、提交和失败重试 |
+| `src/pages/worksheet/components/ExportSheetButton/index.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/worksheet/components/RelateRecordTable/redux/action.ts` | 结算关联单元格保存和拒绝 | 原请求拒绝穿透控制器，由关联表处理失败重试 | 核对网络异常、规则码和成功写回 |
+| `src/pages/worksheet/components/RelateRecordTableDialog.tsx` | 统一关联表弹窗操作图标 | 通过共享 Icon 保留原有弹层和经典样式入口 | 核对全屏、刷新、关闭和记录选择 |
+| `src/pages/worksheet/components/SearchRelateRecords/RecordCoverCardList.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/worksheet/components/WorksheetRecordLog/component/ExportTrigger.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/worksheet/components/WorksheetRecordLog/component/TriggerSelect.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/worksheet/components/WorksheetTable/components/CollapseExpandButton.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/worksheet/components/openChildTable.spec.ts` | 按打开事件挂载桌面子表弹窗 | 异步入口复用弹窗实现，内嵌子表接口保留同步 | 核对首次打开、嵌套、取消、提交和失败重试 |
+| `src/pages/worksheet/components/openChildTable.ts` | 按打开事件挂载桌面子表弹窗 | 异步入口复用弹窗实现，内嵌子表接口保留同步 | 核对首次打开、嵌套、取消、提交和失败重试 |
+| `src/pages/worksheet/views/hierarchyConfig.spec.ts` | 切断移动记录列表对桌面视图入口的依赖 | 按轻量模块存取层级配置及时间戳 | 核对默认层数、用户配置及普通列表冷启动 |
+| `src/pages/worksheet/views/hierarchyConfig.ts` | 切断移动记录列表对桌面视图入口的依赖 | 按轻量模块存取层级配置及时间戳 | 核对默认层数、用户配置及普通列表冷启动 |
+| `src/pages/worksheet/views/index.tsx` | 切断移动记录列表对桌面视图入口的依赖 | 按轻量模块存取层级配置及时间戳 | 核对默认层数、用户配置及普通列表冷启动 |
 
 ## 单入口验收与版本回退
 

@@ -496,6 +496,114 @@ for (const [iconName, expected] of wave7dIcons) {
   );
 }
 
+// 14. Wave 8 Track 8C：空格类名透传、icon- 双前缀归一化 + 37 枚字段与配置侧栏图标回归
+{
+  const wave8FieldIcons = [
+    'text_bold2',
+    'call',
+    'email',
+    'looks_six',
+    'id_number',
+    'amount_rmb',
+    'arrow_drop_down_circle',
+    'multi_select',
+    'divider',
+    'amount_capital',
+    'lookup',
+    'category',
+    'auto_number',
+    'checkbox_01',
+    'task_functions',
+    'location_on',
+    'rich_text',
+    'gesture',
+    'cascade_selection',
+    'ocr',
+    'code',
+    'a-barcode',
+    'api',
+    'Worksheet_query',
+    'custom-01',
+  ];
+  const wave8ConfigIcons = [
+    'ic_toggle_off',
+    'ic_toggle_on',
+    'smart_button_black_24dp',
+    'background_color',
+    'phone',
+    'group_navigation',
+    'sys_12_4_puzzle',
+    'sp_payment_white',
+    'Invoice',
+    'parameter',
+    'circle_three',
+    'call_to_action_on',
+    'zendeskHelp-qrcode',
+    'preview',
+    'play_circle_outline',
+    'Collection',
+  ];
+  for (const name of [...wave8FieldIcons, ...wave8ConfigIcons]) {
+    assert.ok(getDesktopLucideIcon(name), `Wave 8C 图标未命中 Lucide: ${name}`);
+  }
+
+  // 空格类名拆分与尾随工具类无损透传
+  assert.equal(getDesktopLucideIcon('arrow-down-border Font14'), getDesktopLucideIcon('arrow-down-border'));
+  assert.equal(getDesktopLucideIcon('  close   Font14 mRight8  '), getDesktopLucideIcon('close'));
+  assert.equal(getDesktopLucideIcon('   '), null);
+
+  const spacedHtml = renderToStaticMarkup(
+    React.createElement(
+      IconRendererContext.Provider,
+      { value: renderDesktopLucideIcon },
+      React.createElement(Icon, {
+        icon: 'arrow-down-border Font14 mRight8',
+        className: 'Gray_9e',
+      }),
+    ),
+  );
+  assert.match(
+    spacedHtml,
+    /^<i\b[^>]*class="ming Icon pd-lucide-icon icon-default icon icon-arrow-down-border Font14 mRight8 Gray_9e"/,
+    '空格类名必须归一化首词并无损透传尾随工具类到外层 <i>',
+  );
+  assert.match(spacedHtml, /<svg\b/, '空格类名命中后必须渲染 Lucide SVG');
+
+  // 实心图标带尾随空格工具类时仍保持 fill="currentColor"
+  const spacedFilledHtml = renderToStaticMarkup(
+    React.createElement(
+      IconRendererContext.Provider,
+      { value: renderDesktopLucideIcon },
+      React.createElement(Icon, { icon: 'star Font16' }),
+    ),
+  );
+  assert.match(spacedFilledHtml, /fill="currentColor"/, '实心图标附带空格类名时仍应保留 fill="currentColor"');
+
+  // icon- 双前缀归一化与透传
+  assert.equal(getDesktopLucideIcon('icon-search'), getDesktopLucideIcon('search'));
+  assert.equal(getDesktopLucideIcon('icon-link2 mRight8'), getDesktopLucideIcon('link2'));
+  assert.equal(getDesktopLucideIcon('icon-'), null);
+  assert.equal(getDesktopLucideIcon('icon-nonexistent_xyz'), null);
+
+  const prefixedHtml = renderToStaticMarkup(
+    React.createElement(
+      IconRendererContext.Provider,
+      { value: renderDesktopLucideIcon },
+      React.createElement(Icon, {
+        icon: 'icon-backspace mRight8',
+        className: 'Font16',
+      }),
+    ),
+  );
+  assert.match(
+    prefixedHtml,
+    /^<i\b[^>]*class="ming Icon pd-lucide-icon icon-default icon icon-backspace mRight8 Font16"/,
+    'icon- 前缀图标必须归一化去掉双前缀并透传尾随工具类',
+  );
+  assert.equal(prefixedHtml.includes('icon-icon-'), false, '归一化后禁止输出 icon-icon- 双前缀');
+  assert.match(prefixedHtml, /<svg\b/, 'icon- 前缀图标命中后必须渲染 Lucide SVG');
+}
+
 const uniqueComponents = new Set(Object.values(LUCIDE_ICON_MAP));
 console.log(
   `desktopModern/lucideIconMap.spec: ${Object.keys(LUCIDE_ICON_MAP).length} 条映射（${uniqueComponents.size} 个具名 Lucide 图标）与 0 单边三元守卫全部通过`,

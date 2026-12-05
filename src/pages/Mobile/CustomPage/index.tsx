@@ -113,12 +113,14 @@ let CustomPage = class CustomPage extends Component<any, any> {
     };
   }
 
+  releaseWorkflowPush: (() => void) | undefined;
+
   override componentDidMount() {
     this.getPage(this.props);
     this.getPageInfo(this.props);
 
     if (!window.isMingDaoApp) {
-      workflowPushSoket();
+      this.releaseWorkflowPush = workflowPushSoket();
     }
   }
 
@@ -136,9 +138,7 @@ let CustomPage = class CustomPage extends Component<any, any> {
 
   override componentWillUnmount() {
     $(window).off('orientationchange');
-    if (!window.IM) return;
-    IM.socket.off('workflow_push');
-    IM.socket.off('workflow');
+    this.releaseWorkflowPush?.();
   }
 
   getPage(props) {

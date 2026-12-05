@@ -1,3 +1,5 @@
+import type { CSSProperties, MouseEventHandler } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import cx from 'classnames';
 import _ from 'lodash';
 import { func, number, shape, string } from 'prop-types';
@@ -18,7 +20,21 @@ const Con = styled.div`
   }
 `;
 
-export default function OptionsSteps(props) {
+interface Props {
+  className?: string | undefined;
+  recordId?: string | undefined;
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  viewId?: string | undefined;
+  style?: CSSProperties | undefined;
+  rowFormData?: FormControl[] | (() => FormControl[]) | null | undefined;
+  cell?: FormControl | undefined;
+  rowHeight?: number | undefined;
+  onClick?: MouseEventHandler<HTMLDivElement> | undefined;
+  isSubList?: boolean | undefined;
+}
+
+export default function OptionsSteps(props: Props) {
   const { className, recordId = '', style, rowFormData, cell = {}, rowHeight = 34, onClick, isSubList = false } = props;
   return (
     <Con className={cx(className, 'cellControl flexRow')} style={style} imgHeight={rowHeight - 9} onClick={onClick}>

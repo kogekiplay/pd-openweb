@@ -1,3 +1,5 @@
+import type { MouseEventHandler } from 'react';
+import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { Skeleton } from 'antd-mobile';
@@ -45,12 +47,32 @@ function useViewportObserver(options: ObserverOptions): ReturnType<typeof useInV
   return Reflect.apply(useInView, undefined, [options]);
 }
 
-const RecordCardIO = props => {
+interface RecordCardIOProps {
+  colNum?: number | undefined;
+  viewRootEl?: Element | null | undefined;
+  view: { viewId?: string | undefined; displayControls?: string[] | undefined };
+  data: RecordRow;
+  appId?: string | undefined;
+  projectId?: string | undefined;
+  controls: FormControl[];
+  allowAdd?: boolean | undefined;
+  batchOptVisible?: boolean | undefined;
+  batchOptCheckedData?: string[] | undefined;
+  sheetSwitchPermit?: readonly object[] | undefined;
+  currentSheetRows?: RecordRow[] | undefined;
+  groupDataInfo?: object | undefined;
+  changeBatchOptData?: ((rowIds: string[]) => void) | undefined;
+  onDeleteSuccess?: (() => void) | undefined;
+  updateRow?: ((rowId: string, data: RecordRow) => void) | undefined;
+  onClick?: MouseEventHandler<HTMLDivElement> | undefined;
+}
+
+const RecordCardIO = (props: RecordCardIOProps) => {
   const { viewRootEl, colNum, ...rest } = props;
   const recordCardRef = useRef<HTMLDivElement | null>(null);
   const observerEnabled = viewRootEl instanceof Element;
 
-  const skeletonHeight = props.view?.displayControls?.length * 30 || 200;
+  const skeletonHeight = props.view?.displayControls?.length! * 30 || 200;
 
   const [realCardHeight, setRealCardHeight] = useState(skeletonHeight);
   const skeletonRows = Math.floor(realCardHeight / 40);
@@ -95,7 +117,7 @@ const RecordCardIO = props => {
     <RecordCardIOWrap
       className="recordCardIOWrap overflowHidden"
       ref={setCardRef}
-      $colNum={colNum}
+      $colNum={colNum!}
       style={shouldRender ? undefined : { height: realCardHeight }}
     >
       {shouldRender ? (

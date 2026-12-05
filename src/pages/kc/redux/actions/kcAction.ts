@@ -3,7 +3,7 @@ import kcService from '../../api/service';
 import type { AppDispatch, GetState } from 'src/redux/types';
 import { navigateTo } from 'src/router/navigateTo';
 import { NODE_SORT_TYPE, NODE_STATUS, PICK_TYPE, ROOT_PERMISSION_TYPE } from '../../constant/enum';
-import { getDefaultSortType, getParentId, getRootByPath, getRootId, IdItem, validateFileName } from '../../utils';
+import { getDefaultSortType, getParentId, getRootByPath, getRootId, validateFileName } from '../../utils';
 import {
   handleAddLinkFile,
   handleBatchDownload,
@@ -128,10 +128,7 @@ export function fetchKcNodes(path, id, cb) {
           status,
         })
         .then(data => {
-          dispatch({
-            type: 'KC_FETCH_NODES_SUCCESS',
-            value: data.list,
-          });
+          dispatch(appendKcNodes(data.list));
           dispatch({
             type: 'KC_UPDATE_TOTALCOUNT',
             value: data.totalCount,
@@ -181,7 +178,7 @@ export function triggerLoadMoreNodes() {
     const { list, totalCount } = getState().kc;
     const el = kcListElements.get(getState)?.querySelector('.kclistScrollContent .scroll-viewport');
 
-    if (list.size < totalCount && el && el.scrollTop + $(el).height() + 40 > el.scrollHeight) {
+    if (list.length < totalCount && el && el.scrollTop + $(el).height() + 40 > el.scrollHeight) {
       dispatch(loadMoreKcNodes());
     }
   };
@@ -233,10 +230,7 @@ export function globalSearch(keywords: string) {
         limit,
       })
       .then(data => {
-        dispatch({
-          type: 'KC_FETCH_NODES_SUCCESS',
-          value: data.list,
-        });
+        dispatch(appendKcNodes(data.list));
         dispatch({
           type: 'KC_UPDATE_TOTALCOUNT',
           value: data.totalCount,
@@ -436,50 +430,51 @@ export function addNewFolder(folderName, cb = () => {}) {
   };
 }
 
-export function updateNodeItem(item) {
+function appendKcNodes(nodes: ApiPayload[]) {
   return (dispatch: AppDispatch, getState: GetState) => {
-    item = new IdItem(item);
-    const kcState = getState().kc;
-    const { list, selectedItems } = kcState;
-    const selectedItem = selectedItems.find(i => i.id === item.id);
-    const index = list.findIndex(i => i.id === item.id);
+    const { list, selectedItems, selectAll } = getState().kc;
+    const loadedIds = new Set(list.filter(Boolean).map(item => item.id));
+    dispatch({
+      type: 'KC_FETCH_NODES_SUCCESS',
+      value: nodes,
+      ...(selectAll ? { selectedItems: [...selectedItems, ...nodes.filter(item => item && !loadedIds.has(item.id))] } : {}),
+    });
+  };
+}
 
-    if (selectedItem) {
-      dispatch({
-        type: 'KC_UPDATE_SELECTED_ITEMS',
-        value: selectedItems.remove(selectedItem).add(item),
-      });
-    }
+export function updateNodeItem(item: ApiPayload) {
+  return (dispatch: AppDispatch, getState: GetState) => {
+    const { list, selectedItems } = getState().kc;
+    const matches = (node: ApiPayload) => node?.id === item.id;
+    const replace = (node: ApiPayload) => (matches(node) ? item : node);
 
-    if (index > -1) {
+    const inSelection = selectedItems.some(matches);
+    const inList = list.some(matches);
+    if (inSelection || inList) {
       dispatch({
         type: 'KC_REPLACE_NODES',
-        value: list.update(index, () => item),
+        value: inList ? list.map(replace) : list,
+        ...(inSelection ? { selectedItems: selectedItems.map(replace) } : {}),
       });
     }
   };
 }
 
-export function removeNodeItem(ids) {
+export function removeNodeItem(ids: string | string[] | undefined) {
   return (dispatch: AppDispatch, getState: GetState) => {
-    ids = _.isArray(ids) ? ids : [ids];
-    const kcState = getState().kc;
-    let { list, selectedItems } = kcState;
-    const compareId = id => item => item && item.id === id;
+    const deletedIds = new Set(Array.isArray(ids) ? ids : ids ? [ids] : []);
+    const { list, selectedItems } = getState().kc;
+    const keep = (item: ApiPayload) => !item || !deletedIds.has(item.id);
+    const remaining = list.filter(keep);
+    const remainingSelected = selectedItems.filter(keep);
 
-    for (let i = 0; i < ids.length; i++) {
-      list = list.remove(list.findIndex(compareId(ids[i])));
-      selectedItems = selectedItems.remove(list.find(compareId(ids[i])));
+    if (remaining.length !== list.length || remainingSelected.length !== selectedItems.length) {
+      dispatch({
+        type: 'KC_REPLACE_NODES',
+        value: remaining.length === list.length ? list : remaining,
+        ...(remainingSelected.length === selectedItems.length ? {} : { selectedItems: remainingSelected }),
+      });
     }
-
-    dispatch({
-      type: 'KC_UPDATE_SELECTED_ITEMS',
-      value: selectedItems,
-    });
-    dispatch({
-      type: 'KC_REPLACE_NODES',
-      value: list,
-    });
   };
 }
 
@@ -529,8 +524,7 @@ export function starNode(item) {
         }
 
         alert(isStared ? _l('标星成功') : _l('取消标星成功'));
-        item.isStared = isStared;
-        dispatch(updateNodeItem(item));
+        dispatch(updateNodeItem({ ...item, isStared }));
       })
       .catch(() => alert(_l('操作失败，请稍后重试')), 3);
   };

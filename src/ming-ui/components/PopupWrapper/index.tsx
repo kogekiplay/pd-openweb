@@ -88,11 +88,9 @@ const PopupWrapper = ({
     >
       <div className="popupWrapper">
         {headerType === 'default' && (
-          <div className="popupHeaderBox ">
-            {/* 中间：标题 */}
-            <div className="popupTitle ellipsis">{title}</div>
-            {/* 左侧：取消按钮 */}
-            <div>
+          <div className="popupHeaderBox">
+            {/* 左侧：取消/返回按钮 */}
+            <div className="leftBtnBox">
               {onClose && !onBack && (
                 <span className="btnCancel" onClick={onClose}>
                   {_l('取消')}
@@ -105,6 +103,8 @@ const PopupWrapper = ({
                 </span>
               )}
             </div>
+            {/* 中间：标题 */}
+            <div className="popupTitle ellipsis">{title}</div>
             {/* 右侧：确定和清除按钮 */}
             <div className="rightBtnBox">
               {onClear && (
@@ -123,13 +123,13 @@ const PopupWrapper = ({
         {headerType === 'withIcon' && (
           <div className={cx('popupHeaderBox', `justify-${headerTitleAlign}`)}>
             {onClear && (
-              <div className="leftBox">
-                <Icon icon="clean" onClick={onClear} />
+              <div className="leftBox" onClick={onClear}>
+                <Icon icon="clean" />
               </div>
             )}
             <div className={cx('ellipsis', `widthIconTitle-${headerTitleAlign}`)}>{title}</div>
-            <div className="closeIcon">
-              <Icon icon="close" onClick={onClose} />
+            <div className="closeIcon" onClick={onClose}>
+              <Icon icon="close" />
             </div>
           </div>
         )}

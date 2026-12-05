@@ -1,5 +1,4 @@
 import _, { isEmpty } from 'lodash';
-import { quickSelectUser } from 'ming-ui/functions';
 import publicWorksheetApi from 'src/api/publicWorksheet';
 import worksheetAjax from 'src/api/worksheet';
 import { getRowDetail, type RecordDetail } from 'worksheet/api';
@@ -444,7 +443,9 @@ interface UpdateRecordControlOptions {
   cells?: FormControl[];
 }
 
-export function updateRecordControl({
+export const RECORD_CONTROL_SAVE_REJECTED = Symbol('record control save rejected');
+
+export async function updateRecordControl({
   appId,
   viewId,
   worksheetId,
@@ -452,41 +453,26 @@ export function updateRecordControl({
   cell,
   rules,
   cells = [],
-}: UpdateRecordControlOptions) {
-  return new Promise<RecordRow>((resolve, reject) => {
-    if (_.isEmpty(cells) && cell) {
-      cells = [cell];
-    }
-
-    worksheetAjax
-      .updateWorksheetRow({
-        appId,
-        viewId,
-        worksheetId: worksheetId,
-        rowId: recordId,
-        newOldControl: cells,
-      })
-      .then((data: UpdateRowResult) => {
-        if (!data.data) {
-          if (data.resultCode === 32) {
-            const errorResult = getRuleErrorInfo(rules, data.badData);
-
-            const firstError = errorResult[0]?.errorInfo[0];
-            if (firstError) {
-              alert(_l('编辑失败，%0', firstError.errorMessage || ''), 2);
-            }
-
-            reject();
-            return;
-          }
-
-          handleRecordError(data.resultCode, cell);
-          reject();
-        } else {
-          resolve(data.data);
-        }
-      });
+}: UpdateRecordControlOptions): Promise<RecordRow> {
+  const data: UpdateRowResult = await worksheetAjax.updateWorksheetRow({
+    appId,
+    viewId,
+    worksheetId,
+    rowId: recordId,
+    newOldControl: _.isEmpty(cells) && cell ? [cell] : cells,
   });
+  if (data.data) return data.data;
+
+  if (data.resultCode === 32) {
+    const firstError = getRuleErrorInfo(rules, data.badData)[0]?.errorInfo[0];
+    if (firstError) {
+      alert(_l('编辑失败，%0', firstError.errorMessage || ''), 2);
+    }
+  } else {
+    handleRecordError(data.resultCode, cell);
+  }
+
+  throw RECORD_CONTROL_SAVE_REJECTED;
 }
 
 interface DeleteRecordOptions {
@@ -675,61 +661,6 @@ export function updateRecordOwner({
         }
       })
       .catch(reject);
-  });
-}
-
-interface ChangeOwnerOptions {
-  recordId?: string;
-  ownerAccountId?: string;
-  appId?: string;
-  projectId?: string;
-  /** 选人浮层的锚点元素 */
-  target?: HTMLElement | null;
-  changeOwner: (users: { accountId?: string | undefined; fullname?: string | undefined }[], accountId?: string) => void;
-}
-
-export function handleChangeOwner({
-  recordId,
-  ownerAccountId,
-  appId,
-  projectId,
-  target,
-  changeOwner,
-}: ChangeOwnerOptions) {
-  quickSelectUser(target, {
-    sourceId: recordId,
-    projectId: projectId,
-
-    showMoreInvite: false,
-    isTask: false,
-    tabType: 3,
-    appId,
-    includeUndefinedAndMySelf: true,
-    selectedAccountIds: [ownerAccountId],
-    offset: {
-      top: 16,
-      left: 0,
-    },
-    zIndex: 10001,
-    SelectUserSettings: {
-      unique: true,
-      projectId: projectId,
-      selectedAccountIds: [ownerAccountId],
-      callback(users: { accountId?: string | undefined; fullname?: string | undefined }[]) {
-        if (users[0].accountId === md.global.Account.accountId) {
-          users[0].fullname = md.global.Account.fullname;
-        }
-
-        changeOwner(users, users[0].accountId);
-      },
-    },
-    selectCb(users: { accountId?: string | undefined; fullname?: string | undefined }[]) {
-      if (users[0].accountId === md.global.Account.accountId) {
-        users[0].fullname = md.global.Account.fullname;
-      }
-
-      changeOwner(users, users[0].accountId);
-    },
   });
 }
 

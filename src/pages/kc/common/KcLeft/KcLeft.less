@@ -102,7 +102,7 @@
   float: right;
   margin-top: var(--space-3);
   font-size: var(--font-md); /* width: 30px; */
-  color: #fbc02d;
+  color: var(--color-yellow-dark);
   z-index: 10;
 }
 .yunFileNav .folderList .folderItem:hover .isStared {
@@ -121,7 +121,7 @@
   float: right;
   margin-top: 14px;
   font-size: var(--font-md);
-  color: #afb3bc;
+  color: var(--color-text-tertiary);
   z-index: 10;
 }
 .yunFileNav .folderList .folderSetting .settingsLayer {
@@ -247,7 +247,7 @@
 }
 .yunFileNav .myFolderSetting {
   font-size: var(--font-lg);
-  color: #afb3bc;
+  color: var(--color-text-tertiary);
   position: absolute;
   margin: var(--space-3);
   right: 0px;
@@ -299,7 +299,7 @@
     background: var(--color-background-secondary);
     padding: 0 10px;
     margin: 0 14px 10px;
-    border-radius: 28px;
+    border-radius: var(--radius-pill);
     .icon-search {
       font-size: var(--font-2xl);
       color: var(--color-text-disabled);
@@ -381,7 +381,5 @@
 }
 
 .nullDataHintBox {
-  -webkit-box-shadow: 0px 1px 10px 0px rgba(245, 68, 68, 1);
-  -moz-box-shadow: 0px 1px 10px 0px rgba(245, 68, 68, 1);
-  box-shadow: 0px 1px 10px 0px rgba(245, 68, 68, 1);
+  box-shadow: 0 0 0 2px var(--color-error-border);
 }

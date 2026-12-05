@@ -1,4 +1,3 @@
-import { Set } from 'immutable';
 import { assign, max, min, trim } from 'lodash';
 import _ from 'lodash';
 import kcService from '../api/service';
@@ -37,13 +36,13 @@ function handleShortCut(evt, fns, datafn) {
     }
 
     /* Ctrl + c */
-    if (evt.which === 67 && !window.getSelection().toString() && selectedItems.size !== 0) {
+    if (evt.which === 67 && !window.getSelection().toString() && selectedItems.length !== 0) {
       moveOrCopyClick(NODE_OPERATOR_TYPE.COPY);
       evt.preventDefault();
     }
 
     /* Ctrl + x */
-    if (evt.which === 88 && selectedItems.size !== 0) {
+    if (evt.which === 88 && selectedItems.length !== 0) {
       moveOrCopyClick(NODE_OPERATOR_TYPE.MOVE, typeof currentRoot === 'object' ? currentRoot.id : null);
       evt.preventDefault();
     }
@@ -73,7 +72,7 @@ function handleShortCut(evt, fns, datafn) {
 
     /* Enter */
     if (evt.which === 13 && hasOnlyOneSelectedItem(selectAll, selectedItems, list) && !previewFile) {
-      const item = selectedItems.first();
+      const item = selectedItems[0] || list[0];
 
       if (item.type !== NODE_TYPE.FOLDER) {
         handlePreview(item);
@@ -84,7 +83,7 @@ function handleShortCut(evt, fns, datafn) {
 
     /* F2 */
     if (evt.which === 113 && !previewFile && hasOnlyOneSelectedItem(selectAll, selectedItems, list)) {
-      const item = selectedItems.first();
+      const item = selectedItems[0] || list[0];
 
       if (item.canEdit) {
         // updateNodeName(item);
@@ -265,14 +264,14 @@ export function registerNodeItemEvent(element, args) {
 }
 
 function hasOnlyOneSelectedItem(selectAll, selectedItems, list) {
-  return selectedItems.size === 1 || (selectAll && list.size === 1);
+  return selectedItems.length === 1 || (selectAll && list.length === 1);
 }
 
 /** 每个 item 元素的 mousedown 事件 */
 function handleItemMouseDown(args) {
   const { item, evt, selectSingleItem, startDragItems, getLatestData, changeRightMenuOption } = args;
   const { isRecycle, list, selectAll, dragSelectEle, selectedItems } = getLatestData();
-  const selected = (selectAll && list.size === selectedItems.size) || selectedItems.contains(item);
+  const selected = selectedItems.some(selectedItem => selectedItem.id === item.id);
   const $target = $(evt.target);
 
   if (
@@ -328,10 +327,13 @@ export function handleDragSelectClickOnly(args) {
   if (evt.ctrlKey || evt.metaKey) {
     selectItem(clickedItem);
   } else if (evt.shiftKey) {
-    if (selectedItems.size) {
-      const indexes = selectedItems.map(item => list.indexOf(item)).toArray();
+    const indexes = selectedItems
+      .map(item => list.findIndex(node => node?.id === item.id))
+      .filter(index => index >= 0);
+    if (indexes.length) {
       let ends = [min(indexes), max(indexes)];
-      const clickedIndex = list.indexOf(clickedItem);
+      const clickedIndex = list.findIndex(node => node?.id === clickedItem.id);
+      if (clickedIndex < 0) return;
 
       if (clickedIndex < ends[0]) {
         ends = [clickedIndex, ends[0]];
@@ -353,21 +355,23 @@ export function handleDragSelectClickOnly(args) {
 
 export function handleDragSelect(args) {
   const { children, evt, selectItems } = args;
-  let { selectedItems, selectedItemsBeforeDragSelect } = args;
-  const newSelectedItems = Set(children)
-    .filter(child => child.props && child.props.item)
-    .map(child => child.props.item);
+  const { selectedItems, selectedItemsBeforeDragSelect } = args;
+  const draggedItems = Array.from(
+    children,
+    (child: React.ReactElement<{ item?: ApiPayload }>) => child?.props?.item,
+  ).filter((item): item is ApiPayload => !!item);
 
   if (evt && (evt.ctrlKey || evt.metaKey)) {
-    selectedItemsBeforeDragSelect = selectedItemsBeforeDragSelect || selectedItems;
-    selectedItems = selectedItemsBeforeDragSelect
-      .union(newSelectedItems)
-      .subtract(selectedItemsBeforeDragSelect.intersect(newSelectedItems));
+    const before: ApiPayload[] = selectedItemsBeforeDragSelect || selectedItems;
+    const beforeIds = new Set(before.map(item => item.id));
+    const draggedIds = new Set(draggedItems.map(item => item.id));
+    selectItems([
+      ...before.filter(item => !draggedIds.has(item.id)),
+      ...draggedItems.filter(item => !beforeIds.has(item.id)),
+    ]);
   } else {
-    selectedItems = newSelectedItems;
+    selectItems(draggedItems);
   }
-
-  selectItems(selectedItems);
 }
 
 /** 在 item 元素节点间隙开始拖拽 */

@@ -1,8 +1,20 @@
+import type { FilterCondition } from 'worksheet/common/WorkSheetFilter/model';
 import { Popup } from 'antd-mobile';
 import { QuickFilter } from 'mobile/RecordList/QuickFilter';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function QuickFilterView(props) {
+interface QuickFilterViewProps {
+  controls?: FormControl[] | undefined;
+  worksheetInfo?: { worksheetId?: string; projectId?: string; appId?: string } | undefined;
+  fastFilters?: FilterCondition[] | undefined;
+  quickFilters?: FilterCondition[] | undefined;
+  view?: { viewId?: string | undefined; advancedSetting?: Record<string, string> | undefined } | undefined;
+  filtersVisible: boolean;
+  onChangeFiltersVisible: (visible: boolean) => void;
+  onChangeQuickFilter: (filters: FilterCondition[]) => void;
+}
+
+export default function QuickFilterView(props: QuickFilterViewProps) {
   const {
     controls = [],
     worksheetInfo = {},
@@ -11,7 +23,7 @@ export default function QuickFilterView(props) {
     filtersVisible,
     onChangeFiltersVisible,
     onChangeQuickFilter,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
   return (
     <Popup
       bodyStyle={{

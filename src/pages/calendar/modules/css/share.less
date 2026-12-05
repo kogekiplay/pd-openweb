@@ -79,7 +79,7 @@
   }
 
   .calendarMenu .calendarNumber {
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     /* 徽标底用实心档：白字压 --color-error 只有 3.68，而徽标是 12px 白字、要 4.5；换成 --color-error-solid 后 5.62。
        这一档明暗同值 —— 文字档暗色下是浅粉，当背景用方向正好反了（实测白字只剩 2.15）。 */
     background: var(--color-error-solid);
@@ -100,7 +100,7 @@
   }
 
   .calendarMenu .calendarTypeTitle {
-    color: rgba(255, 255, 255, 0.87);
+    color: var(--color-text-secondary);
     width: 100%;
     padding: 10px 18px 0;
   }
@@ -124,7 +124,7 @@
   }
 
   .calendarMenu .selectOther {
-    color: rgba(255, 255, 255, 0.87);
+    color: var(--color-text-secondary);
     width: 100%;
     padding: var(--space-4) 18px 0;
     height: 48px;
@@ -139,7 +139,7 @@
   }
 
   #hideOneself {
-    color: rgba(255, 255, 255, 0.87);
+    color: var(--color-text-secondary);
     line-height: 20px;
     padding: var(--space-5) 0 10px 0;
     display: none;
@@ -462,7 +462,7 @@
   .messageDivHeader .messageAccountClose {
     width: 100%;
     text-align: center;
-    color: #fb2229;
+    color: var(--color-error-text);
     font-size: var(--font-xs);
     height: 50px;
     line-height: 50px;
@@ -687,7 +687,7 @@
   }
 
   .calendarDetailBtn span.blue:hover {
-    background: #06c;
+    background: var(--color-primary-dark);
   }
 
   .calendarDetailBtn span.green {
@@ -703,15 +703,15 @@
   }
 
   .calendarDetailBtn span.red:hover {
-    background: #f00;
+    background: var(--color-error-hover);
   }
 
   .calendarDetailBtn span.gray {
-    background: #607d8b;
+    background: var(--color-hr);
   }
 
   .calendarDetailBtn span.gray:hover {
-    background: #455a64;
+    background: var(--color-cyan-dark);
   }
 
   .calendarDetailBtn #btnRefuse {
@@ -727,8 +727,8 @@
   }
 
   .calendarDetailBtn #addOutlook:hover {
-    border: 1px solid #06c;
-    color: #06c;
+    border: 1px solid var(--color-primary-dark);
+    color: var(--color-primary-dark);
   }
 
   .calendarCenterLabel {
@@ -802,8 +802,8 @@
 
   #attendp {
     width: 432px;
-    border-bottom: 1px #fff solid;
-    border-top: 1px #fff solid;
+    border-bottom: 1px solid var(--color-background-primary);
+    border-top: 1px solid var(--color-background-primary);
     border-collapse: collapse;
   }
 
@@ -846,7 +846,7 @@
     left: -1px;
     padding: 5px 0;
     background: var(--color-background-primary);
-    box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-md);
     -moz-border-radius: var(--radius-sm);
     -webkit-border-radius: var(--radius-sm);
     border-radius: var(--radius-sm);
@@ -946,8 +946,8 @@
   .SelTaskDetailMain #btnNoTaskBreak:hover,
   .SelTaskDetailMain #btnYesDelete:hover,
   .SelTaskDetailMain #btnNoDelete:hover {
-    border-color: #06c;
-    color: #06c;
+    border-color: var(--color-primary-dark);
+    color: var(--color-primary-text);
   }
 
   .SelTaskDetailMain .SelTaskDetailMainBtnStyle {
@@ -1028,7 +1028,7 @@
     font-size: var(--font-lg);
     color: var(--color-text-primary);
     display: none;
-    border: 1px solid rgb(169, 169, 169);
+    border: 1px solid var(--color-border-primary);
   }
 
   #refuserBox .refuseOpTd {

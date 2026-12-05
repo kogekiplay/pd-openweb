@@ -208,45 +208,39 @@ export const getConfigAction = async (
     props,
     getRules,
     getSearchConfig,
-  }: { props: StoreProps; getRules?: boolean | undefined; getSearchConfig?: boolean | undefined },
+    isCurrent = () => true,
+    onReady = () => {},
+  }: {
+    props: StoreProps;
+    getRules?: boolean | undefined;
+    getSearchConfig?: boolean | undefined;
+    isCurrent?: () => boolean;
+    onReady?: () => void;
+  },
 ) => {
   const { appId, worksheetId, onRulesLoad = () => {} } = props;
-  let rules;
-  let config;
-
-  if ((getRules || getSearchConfig) && !worksheetId) {
-    updateConfigLockAction(dispatch, false);
-    updateRulesLoadingAction(dispatch, false);
-    alert(_l('表单配置加载失败，请刷新后重试'), 3);
-    return;
-  }
+  if (!isCurrent()) return;
 
   try {
-    // 获取字段显示规则
-    if (getRules) {
-      rules = await sheetAjax.getControlRules({ worksheetId, type: 1 });
-      rules = replaceRulesTranslateInfo(appId || '', worksheetId || '', rules);
-      onRulesLoad(rules);
-      dispatch({
-        type: 'SET_RULES',
-        payload: rules,
-      });
-    }
+    if ((getRules || getSearchConfig) && !worksheetId) throw new Error('Missing worksheet ID');
 
-    // 获取查询配置
-    if (getSearchConfig) {
-      config = await sheetAjax.getQueryBySheetId({ worksheetId });
-      dispatch({
-        type: 'SET_SEARCH_CONFIG',
-        payload: formatSearchConfigs(config),
-      });
-    }
+    const rules = getRules ? await sheetAjax.getControlRules({ worksheetId, type: 1 }) : undefined;
+    if (!isCurrent()) return;
+    const config = getSearchConfig ? await sheetAjax.getQueryBySheetId({ worksheetId }) : undefined;
+    if (!isCurrent()) return;
 
-    dispatch({
-      type: 'SET_CONFIG_LOCK',
-      payload: true,
-    });
+    if (rules !== undefined) {
+      const translatedRules = replaceRulesTranslateInfo(appId || '', worksheetId || '', rules);
+      onRulesLoad(translatedRules);
+      if (!isCurrent()) return;
+      dispatch({ type: 'SET_RULES', payload: translatedRules });
+    }
+    if (getSearchConfig) dispatch({ type: 'SET_SEARCH_CONFIG', payload: formatSearchConfigs(config) });
+
+    onReady();
+    updateConfigLockAction(dispatch, true);
   } catch {
+    if (!isCurrent()) return;
     updateConfigLockAction(dispatch, false);
     updateRulesLoadingAction(dispatch, false);
     alert(_l('表单配置加载失败，请刷新后重试'), 3);
@@ -501,7 +495,9 @@ export const submitFormDataAction = (
 
   const { loadingItems, rules } = getState();
   updateSubmitBegin(true);
-  const { onSave, from, entityName = _l('记录') } = props;
+  const { from, entityName = _l('记录') } = props;
+  const submitSave = options?.['onRecordSave'] as StoreProps['onSave'];
+  const onSave = typeof submitSave === 'function' ? submitSave : props.onSave;
   const { data, updateControlIds, error, ids } = getSubmitDataAction(dispatch, {
     props,
     getState,

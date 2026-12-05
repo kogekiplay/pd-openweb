@@ -28,6 +28,7 @@ import { handleRecordError } from 'src/utils/record';
 import { replaceBtnsTranslateInfo } from 'src/utils/translate';
 import { getGroupControlId } from 'src/utils/worksheet';
 import ExportList from './ExportList';
+import type { ExportListProps } from './ExportList';
 import PrintList from './PrintList';
 import SubButton from './SubButton';
 import './BatchOperate.less';
@@ -719,7 +720,7 @@ class BatchOperate extends React.Component<any, any> {
               }}
               {...this.getFilterArgs()}
             />
-            {showExport && <ExportList {...this.props} />}
+            {showExport && <ExportList {...(this.props as ExportListProps)} />}
             {canDelete && (
               <IconText
                 dataEvent="delete"

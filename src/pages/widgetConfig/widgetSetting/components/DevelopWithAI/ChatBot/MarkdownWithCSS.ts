@@ -265,7 +265,7 @@ export const MarkdownWithCSS = styled.div`
     background-color: var(--color-background-secondary);
     border: solid 1px var(--color-border-secondary);
     border-bottom-color: var(--color-border-secondary);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     box-shadow: inset 0 -1px 0 var(--color-border-secondary);
   }
 
@@ -719,8 +719,8 @@ export const MarkdownWithCSS = styled.div`
     margin: 0;
     font-size: 85%;
     white-space: break-spaces;
-    background-color: #818b981f;
-    border-radius: 6px;
+    background-color: var(--color-background-tertiary);
+    border-radius: var(--radius-md);
   }
 
   code br,
@@ -766,7 +766,7 @@ export const MarkdownWithCSS = styled.div`
     line-height: 1.45;
     color: var(--color-text-primary);
     background-color: var(--color-background-secondary);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   pre code,
@@ -846,7 +846,7 @@ export const MarkdownWithCSS = styled.div`
     pointer-events: none;
     content: '';
     border: 2px solid var(--color-primary-focus);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   .footnotes li:target {
@@ -858,17 +858,17 @@ export const MarkdownWithCSS = styled.div`
   }
 
   .pl-c {
-    color: #59636e;
+    color: var(--color-text-secondary);
   }
 
   .pl-c1,
   .pl-s .pl-v {
-    color: #0550ae;
+    color: var(--color-primary-text);
   }
 
   .pl-e,
   .pl-en {
-    color: #6639ba;
+    color: var(--color-mingo);
   }
 
   .pl-smi,
@@ -877,11 +877,11 @@ export const MarkdownWithCSS = styled.div`
   }
 
   .pl-ent {
-    color: #0550ae;
+    color: var(--color-primary-text);
   }
 
   .pl-k {
-    color: #cf222e;
+    color: var(--color-error-text);
   }
 
   .pl-s,
@@ -891,42 +891,42 @@ export const MarkdownWithCSS = styled.div`
   .pl-sr .pl-cce,
   .pl-sr .pl-sre,
   .pl-sr .pl-sra {
-    color: #0a3069;
+    color: var(--color-link);
   }
 
   .pl-v,
   .pl-smw {
-    color: #953800;
+    color: var(--color-warning-text);
   }
 
   .pl-bu {
-    color: #82071e;
+    color: var(--color-error-text);
   }
 
   .pl-ii {
-    color: #f6f8fa;
-    background-color: #82071e;
+    color: var(--color-white);
+    background-color: var(--color-error-solid);
   }
 
   .pl-c2 {
-    color: #f6f8fa;
-    background-color: #cf222e;
+    color: var(--color-white);
+    background-color: var(--color-error-solid);
   }
 
   .pl-sr .pl-cce {
     font-weight: bold;
-    color: #116329;
+    color: var(--color-success-text);
   }
 
   .pl-ml {
-    color: #3b2300;
+    color: var(--color-warning-text);
   }
 
   .pl-mh,
   .pl-mh .pl-en,
   .pl-ms {
     font-weight: bold;
-    color: #0550ae;
+    color: var(--color-primary-text);
   }
 
   .pl-mi {
@@ -940,41 +940,41 @@ export const MarkdownWithCSS = styled.div`
   }
 
   .pl-md {
-    color: #82071e;
+    color: var(--color-error-text);
     background-color: var(--color-error-bg);
   }
 
   .pl-mi1 {
-    color: #116329;
-    background-color: #dafbe1;
+    color: var(--color-success-text);
+    background-color: var(--color-success-bg);
   }
 
   .pl-mc {
-    color: #953800;
-    background-color: #ffd8b5;
+    color: var(--color-warning-text);
+    background-color: var(--color-warning-bg);
   }
 
   .pl-mi2 {
-    color: #d1d9e0;
-    background-color: #0550ae;
+    color: var(--color-white);
+    background-color: var(--color-primary-solid);
   }
 
   .pl-mdr {
     font-weight: bold;
-    color: #8250df;
+    color: var(--color-mingo);
   }
 
   .pl-ba {
-    color: #59636e;
+    color: var(--color-text-secondary);
   }
 
   .pl-sg {
-    color: #818b98;
+    color: var(--color-text-tertiary);
   }
 
   .pl-corl {
     text-decoration: underline;
-    color: #0a3069;
+    color: var(--color-link);
   }
 
   [role='button']:focus:not(:focus-visible),
@@ -1144,10 +1144,10 @@ export const MarkdownWithCSS = styled.div`
   /* Code blocks */
   pre[class*='language-'] {
     position: relative;
-    border-left: 10px solid #358ccb;
-    box-shadow: -1px 0 0 0 #358ccb, 0 0 0 1px var(--color-border-primary);
+    border-left: 10px solid var(--color-primary);
+    box-shadow: -1px 0 0 0 var(--color-primary), 0 0 0 1px var(--color-border-primary);
     background-color: var(--color-background-secondary);
-    background-image: linear-gradient(transparent 50%, rgba(69, 142, 209, 0.04) 50%);
+    background-image: linear-gradient(transparent 50%, var(--color-primary-transparent-light) 50%);
     background-size: 3em 3em;
     background-origin: content-box;
     background-attachment: local;
@@ -1179,11 +1179,11 @@ export const MarkdownWithCSS = styled.div`
   .token.prolog,
   .token.doctype,
   .token.cdata {
-    color: #7d8b99;
+    color: var(--color-text-tertiary);
   }
 
   .token.punctuation {
-    color: #5f6364;
+    color: var(--color-text-secondary);
   }
 
   .token.property,
@@ -1194,7 +1194,7 @@ export const MarkdownWithCSS = styled.div`
   .token.constant,
   .token.symbol,
   .token.deleted {
-    color: #c92c2c;
+    color: var(--color-error-text);
   }
 
   .token.selector,
@@ -1204,33 +1204,33 @@ export const MarkdownWithCSS = styled.div`
   .token.function,
   .token.builtin,
   .token.inserted {
-    color: #2f9c0a;
+    color: var(--color-success-text);
   }
 
   .token.operator,
   .token.entity,
   .token.url,
   .token.variable {
-    color: #a67f59;
-    background: rgba(255, 255, 255, 0.5);
+    color: var(--color-warning-text);
+    background: transparent;
   }
 
   .token.atrule,
   .token.attr-value,
   .token.keyword,
   .token.class-name {
-    color: #1990b8;
+    color: var(--color-primary-text);
   }
 
   .token.regex,
   .token.important {
-    color: #e90;
+    color: var(--color-warning-text);
   }
 
   .language-css .token.string,
   .style .token.string {
-    color: #a67f59;
-    background: rgba(255, 255, 255, 0.5);
+    color: var(--color-warning-text);
+    background: transparent;
   }
 
   .token.important {
@@ -1271,7 +1271,7 @@ export const MarkdownWithCSS = styled.div`
       position: absolute;
       aspect-ratio: 1/1;
       width: calc(var(--size, 120px));
-      background: linear-gradient(to left, var(--color-from, #6e09f920), var(--color-to, var(--color-mingo)), transparent);
+      background: linear-gradient(to left, var(--color-from, var(--color-mingo-transparent)), var(--color-to, var(--color-mingo)), transparent);
       offset-anchor: calc(var(--anchor, 90)) 50%;
       offset-path: rect(0 auto auto 0 round calc(var(--size, 120px)));
       animation: ${borderBeamAnimation} calc(var(--duration, 6s)) infinite linear;

@@ -1,10 +1,17 @@
+import type { RecordRow } from 'src/utils/controlTypes';
 import React from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 
-export default function SwitchRecord(props) {
+interface Props {
+  currentSheetRows: RecordRow[];
+  currentIndex: number;
+  onSwitch: (isNext: boolean) => void;
+}
+
+export default function SwitchRecord(props: Props) {
   const { currentSheetRows, currentIndex, onSwitch } = props;
   const canPrev = currentSheetRows.length > 0 && currentIndex !== 0;
   const canNext = currentSheetRows.length > 0 && currentIndex !== currentSheetRows.length - 1;

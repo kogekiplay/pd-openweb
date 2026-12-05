@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useReducer, useRef } from 'react';
+import { forwardRef, useLayoutEffect, useImperativeHandle, useReducer, useRef } from 'react';
 import type { WorkSheetFilterHandle, WorkSheetFilterProps } from './filterPanelTypes';
 import FiltersPopup from './FiltersPopup';
 import { createActions, createReducer, initialState } from './model';
@@ -16,14 +16,15 @@ const WorkSheetFilter = forwardRef<WorkSheetFilterHandle, WorkSheetFilterProps>(
     },
   });
   const popupHandleRef = useRef<Pick<WorkSheetFilterHandle, 'handleWorksheetHeadAddFilter'> | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     lifecycle.current.active = true;
     return () => {
       lifecycle.current.active = false;
       lifecycle.current.epoch++;
     };
-  }, []);
-  const actions = createActions(dispatch, state, lifetime.current);
+  }, [props.worksheetId]);
+  const actionsRef = useRef<ReturnType<typeof createActions> | undefined>(undefined);
+  const actions = actionsRef.current ?? (actionsRef.current = createActions(dispatch, state, lifetime.current));
   useImperativeHandle(ref, () => ({
     reset: actions.reset,
     handleWorksheetHeadAddFilter(control) {

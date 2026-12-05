@@ -623,7 +623,7 @@ export default function BillInfo({ match }) {
       </Fragment>
     ) : (
       <Fragment>
-        <i className="icon icon-system Font24 textSecondary" />
+        <Icon icon="system" className="Font24 textSecondary" />
         <span>{_l('系统')}</span>
       </Fragment>
     );
@@ -695,7 +695,7 @@ export default function BillInfo({ match }) {
                           </Fragment>
                         ) : (
                           <Fragment>
-                            <i className="icon icon-system Font24 textSecondary" />
+                            <Icon icon="system" className="Font24 textSecondary" />
                             <span>{_l('系统')}</span>
                           </Fragment>
                         )}
@@ -740,7 +740,7 @@ export default function BillInfo({ match }) {
                           </Fragment>
                         ) : (
                           <Fragment>
-                            <i className="icon icon-system Font24 textSecondary" />
+                            <Icon icon="system" className="Font24 textSecondary" />
                             <span>{_l('系统')}</span>
                           </Fragment>
                         )}
@@ -787,7 +787,7 @@ export default function BillInfo({ match }) {
                         popupAlign={{ points: ['tr', 'bc'], offset: [0, -15] }}
                       >
                         <div className="operation textTertiary item">
-                          <i className="icon-moreop Font18 pointer" />
+                          <Icon icon="moreop" className="Font18 pointer" />
                         </div>
                       </Trigger>
                     </Fragment>
@@ -837,7 +837,7 @@ export default function BillInfo({ match }) {
                     </Fragment>
                   ) : (
                     <Fragment>
-                      <i className="icon icon-system Font24 textSecondary" />
+                      <Icon icon="system" className="Font24 textSecondary" />
                       <span>{_l('系统')}</span>
                     </Fragment>
                   )}
@@ -883,7 +883,7 @@ export default function BillInfo({ match }) {
       </div>
       <div className="orgManagementContent flexColumn">
         <div className="accountInfo">
-          <i className="icon-sp_account_balance_wallet_white Font24" />
+          <Icon icon="sp_account_balance_wallet_white" className="Font24" />
           <span>{_l('信用点')}</span>
           <span className={cx('balance Font24', { mRight0: hideBalance })}>
             {balance === undefined ? '-' : hideBalance ? '*****' : formatNumberThousand(balance)}
@@ -924,7 +924,7 @@ export default function BillInfo({ match }) {
                   }
                   placement="bottom"
                 >
-                  <i className="icon icon-help Font14 mLeft0 textDisabled hoverColorPrimary TxtMiddle" />
+                  <Icon icon="help" className="Font14 mLeft0 textDisabled hoverColorPrimary TxtMiddle" />
                 </Tooltip>
               )}
             </AIWelfarePointLine>
@@ -958,7 +958,7 @@ export default function BillInfo({ match }) {
                   '异步执行的工作流扣费存在约 5 分钟延迟，同时系统会将 5 分钟内相同操作自动合并成一条扣费记录，如5分钟内相同流程的扣费信息',
                 )}
               >
-                <i className="icon icon-help Font14 mLeft5 textDisabled hoverColorPrimary TxtMiddle" />
+                <Icon icon="help" className="Font14 mLeft5 textDisabled hoverColorPrimary TxtMiddle" />
               </Tooltip>
             </li>
             {isSaas && (
@@ -997,15 +997,15 @@ export default function BillInfo({ match }) {
               >
                 <Tooltip title={_l('按照时间筛选')} placement="top">
                   <div className="date textSecondary">
-                    <i className="Font18 icon-sidebar_calendar" />
+                    <Icon icon="sidebar_calendar" className="Font18" />
                   </div>
                 </Tooltip>
               </Trigger>
               {activeStartDate ? (
                 <div className="dateRange">
                   {_l('%0 ~ %1', activeStartDate, activeEndDate)}
-                  <i
-                    className="icon-close"
+                  <Icon
+                    icon="close"
                     onClick={() => {
                       if (isAiBenefitType) {
                         setAiBenefitParas({ startDate: '', endDate: '' });
@@ -1029,13 +1029,13 @@ export default function BillInfo({ match }) {
                   }
                 }}
               >
-                <i className="icon icon-refresh1 textSecondary Font18 LineHeight24 pointer" />
+                <Icon icon="refresh1" className="textSecondary Font18 LineHeight24 pointer" />
               </div>
             </Tooltip>
             {!isAiBenefitType && (
               <Tooltip title={_l('导出')} placement="top">
                 <div className={cx('exportBtn mLeft10', { disabledExportBtn })} onClick={exportOrderRecord}>
-                  <i className="icon icon-download textSecondary Font18 LineHeight24" />
+                  <Icon icon="download" className="textSecondary Font18 LineHeight24" />
                 </div>
               </Tooltip>
             )}

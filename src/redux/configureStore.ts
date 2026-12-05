@@ -2,18 +2,10 @@
 import { configureStore as createReduxStore } from '@reduxjs/toolkit';
 import { makeRootReducer } from './reducers';
 
-// Immutable.js collections can update their cached hash on reads.
-const IGNORED_PATHS = ['kc.list', 'kc.selectedItems'];
-
 export function configureStore() {
   return createReduxStore({
     reducer: makeRootReducer(),
     devTools: process.env['NODE_ENV'] !== 'production',
-    middleware: getDefaultMiddleware =>
-      getDefaultMiddleware({
-        serializableCheck: { ignoredPaths: IGNORED_PATHS },
-        immutableCheck: { ignoredPaths: IGNORED_PATHS },
-      }),
   });
 }
 

@@ -18,15 +18,19 @@ const SignatureBox = styled.div`
   .signatureCanvas {
     width: 100%;
     height: 200px;
+    box-sizing: border-box;
     border-radius: var(--radius-sm);
-    background: var(--color-background-tertiary);
+    border: 1px solid var(--color-border-primary);
+    background: var(--color-white);
     vertical-align: top;
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
     img {
       max-width: 100%;
       max-height: 100%;
+      object-fit: contain;
     }
   }
   .flexRow {

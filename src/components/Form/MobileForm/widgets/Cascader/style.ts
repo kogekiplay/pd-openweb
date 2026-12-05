@@ -35,7 +35,7 @@ export const OptionWrap = styled.div`
   .simpleContent {
     flex: 1;
     word-break: break-all;
-    white-space: wrap !important;
+    white-space: normal !important;
   }
 `;
 
@@ -67,7 +67,7 @@ export const PopupContentBox = styled.div`
     &-text {
       font-size: 15px !important;
       word-break: break-all;
-      white-space: wrap !important;
+      white-space: normal !important;
     }
   }
 
@@ -96,7 +96,7 @@ export const PopupContentBox = styled.div`
   .breadcrumbBox {
     padding: 10px 15px;
     word-break: break-all;
-    white-space: wrap;
+    white-space: normal;
     font-size: 15px;
     color: var(--color-primary-text);
   }

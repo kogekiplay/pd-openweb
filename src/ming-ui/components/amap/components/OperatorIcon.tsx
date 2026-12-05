@@ -15,14 +15,28 @@ interface OperatorIconProps {
   setZoom: (direction: 'plus' | 'minus') => void;
 }
 
-const ToolbarIconWrap = styled.div`
+const ToolbarIconWrap = styled.div<{ isMobile?: boolean; icon?: string }>`
   width: 30px;
   text-align: center;
   right: 10px;
   top: ${({ isMobile, icon }) => (icon === 'gpsFixed' ? (isMobile ? '140px' : '470px') : isMobile ? '180px' : '520px')};
   z-index: 10;
   padding: 6px;
-  border-radius: ${icon => (icon === 'gpsFixed' ? ' 50%' : 'unset')};
+  border-radius: ${({ icon }) => (icon === 'gpsFixed' ? 'var(--radius-circle)' : 'var(--radius-sm)')};
+  background: var(--color-background-primary);
+  box-shadow: var(--shadow-md);
+`;
+
+const CloseIconWrap = styled.div<{ isMobile?: boolean }>`
+  right: 10px;
+  top: 10px;
+  z-index: 10;
+  width: ${({ isMobile }) => (isMobile ? '36px' : '28px')};
+  height: ${({ isMobile }) => (isMobile ? '36px' : '28px')};
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-circle);
   background: var(--color-background-primary);
   box-shadow: var(--shadow-md);
 `;
@@ -33,24 +47,13 @@ export default class OperatorIcon extends Component<OperatorIconProps> {
     const position = defaultLocation?.position;
     return (
       <Fragment>
-        <div
-          className="Absolute"
-          style={{
-            right: 12,
-            top: 11,
-            borderRadius: '50%',
-            background: 'var(--color-background-primary)',
-            width: 16,
-            height: 16,
-            zIndex: 9,
-          }}
-        />
-        <Icon
-          icon="cancel"
-          className="textTertiary Font20 Absolute hoverColorPrimary pointer"
-          style={{ right: 10, top: 10, zIndex: 10 }}
+        <CloseIconWrap
+          isMobile={isMobile}
+          className="textTertiary Absolute hoverColorPrimary pointer"
           onClick={onClose}
-        />
+        >
+          <Icon icon="close" className="Font16" />
+        </CloseIconWrap>
 
         {position && (
           <ToolbarIconWrap

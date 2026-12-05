@@ -1,0 +1,342 @@
+/* 六大搭建配置核心面精修（widgetConfig / FormSet / FormExtend / AppSettings / Statistics / ViewConfig）
+   铁律：零硬编码色值、零裸圆角、仅具名属性过渡、绝不给 X6 画布或滚动容器挂 backdrop-filter。 */
+
+html[data-pd-desktop='1'] {
+  /* 表单搭建三合一顶栏收敛与次按钮恢复 */
+  .worksheetConfigHeader {
+    background-color: var(--pd-surface-bg) !important;
+    border-bottom: 1px solid var(--pd-border-hairline);
+    box-shadow: none !important;
+
+    .goback {
+      color: var(--pd-text-secondary);
+      transition: color var(--pd-duration-fast) var(--pd-ease-out-expo);
+    }
+
+    .closeConfigPage.ming.Button {
+      background: var(--pd-subtle-bg) !important;
+      color: var(--pd-text-primary) !important;
+      border: 1px solid var(--pd-border-subtle) !important;
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      box-shadow: none !important;
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+    }
+
+    .saveConfigPage.ming.Button {
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+    }
+  }
+
+  /* 业务规则错误提示框与过滤公式字段胶囊暗色自适应 */
+  .formSetWorksheet .editRuleBox .conditionContainer .actionItemCon .errorInputBox,
+  .actionItemCon .errorInputBox {
+    background: var(--pd-subtle-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+    color: var(--pd-text-primary);
+    transition:
+      background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+      border-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+  }
+
+  .fieldEditTxtFilter span.dynamicsourceSpan {
+    background: var(--pd-accent-soft);
+    border: 1px solid var(--pd-border-subtle);
+    color: var(--pd-accent-text);
+    border-radius: var(--radius-pill);
+
+    &.isWrong {
+      background: var(--color-error-bg);
+      border-color: var(--color-error-border);
+      color: var(--color-error-text);
+    }
+
+    i {
+      color: var(--pd-text-secondary);
+      opacity: 0.8;
+
+      &.icon {
+        color: var(--pd-text-secondary);
+        opacity: 0.72;
+      }
+    }
+  }
+
+  /* 业务规则与动态下拉选中项去满铺实心蓝 */
+  .ruleListSelectDropdown,
+  .dynamicSelectDropdown {
+    .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+      background-color: var(--pd-accent-soft) !important;
+      color: var(--pd-accent-text) !important;
+      font-weight: 500 !important;
+    }
+  }
+
+  /* 统计时间范围弹层与自定义范围菜单对比度修复 */
+  .chartTimeModal {
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-float);
+
+    .scopeDataItem {
+      border-radius: var(--pd-radius-xs, var(--radius-xs));
+      color: var(--pd-text-primary);
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+    }
+
+    .active {
+      background-color: var(--pd-accent-soft) !important;
+      color: var(--pd-accent-text) !important;
+      font-weight: 500;
+
+      .icon-done {
+        color: var(--pd-accent-text) !important;
+      }
+    }
+  }
+
+  .rangeDayOverlayMenu .active {
+    background-color: var(--pd-accent-soft) !important;
+    color: var(--pd-accent-text) !important;
+    font-weight: 500;
+  }
+
+  /* AppSettings 实体关系图基数标签暗色可读性修复（不挂载 backdrop-filter） */
+  #relationshipWrap .x6-edge-label text {
+    fill: var(--pd-text-secondary) !important;
+  }
+
+  /* 恢复 ChartDialog / FormSet / widgetConfig / FormExtend / ViewConfig 焦点环 */
+  .ChartDialogSetting .chartSelect.ant-select-focused:not(.ant-select-disabled),
+  .ChartDialogSetting .chartSelect.ant-select-open:not(.ant-select-disabled),
+  .chartModal .chartSelect.ant-select-focused:not(.ant-select-disabled),
+  .chartModal .chartSelect.ant-select-open:not(.ant-select-disabled),
+  .editRuleBox .conditionContainer .conditionItemContent .dynamicSource.ant-select-focused:not(.ant-select-disabled),
+  .editRuleBox .conditionContainer .conditionItemContent .dynamicSource.ant-select-open:not(.ant-select-disabled),
+  .editRuleBox .conditionContainer .ruleListSelect.ant-select-focused:not(.ant-select-disabled),
+  .editRuleBox .conditionContainer .ruleListSelect.ant-select-open:not(.ant-select-disabled),
+  .filterDialog .conditionItemForDynamicStyle .conditionItemContent .dynamicSource.ant-select-focused:not(.ant-select-disabled),
+  .filterDialog .conditionItemForDynamicStyle .conditionItemContent .dynamicSource.ant-select-open:not(.ant-select-disabled),
+  .conditionItemContent .dynamicSource.ant-select-focused:not(.ant-select-disabled),
+  .conditionItemContent .dynamicSource.ant-select-open:not(.ant-select-disabled) {
+    --ant-select-border-color: var(--pd-accent) !important;
+    border-color: var(--pd-accent) !important;
+    box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
+  }
+
+  .ChartDialogSetting .chartInput:focus,
+  .ChartDialogSetting .chartInput.ant-input-affix-wrapper-focused,
+  .ChartDialogSetting .chartInput.ant-picker-focused,
+  .chartModal .chartInput:focus,
+  .chartModal .chartInput.ant-input-affix-wrapper-focused,
+  .chartModal .chartInput.ant-picker-focused,
+  .editRuleBox .ruleNameInput:focus,
+  .publicConfigSettingDrawer .ant-drawer-body .settingContent .ant-picker.ant-picker-focused,
+  .publicConfigSettingDrawer .ant-drawer-body .settingContent .passwordInput:focus,
+  .worksheetViewConfig .viewTitle input:focus {
+    outline: none;
+    border-color: var(--pd-accent) !important;
+    box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
+  }
+
+  /* FormSet / FormExtend 左侧 CardNav 现代内缩圆角胶囊侧栏 */
+  .formSetWorksheet .columnRulesBox .sidenavBox,
+  .formExtendWrapper .extensionWrap .sideNavBox {
+    background: var(--pd-shell-bg);
+    border-right: 1px solid var(--pd-border-hairline);
+
+    .title {
+      margin: var(--space-4) var(--space-4) var(--space-1);
+      font-size: var(--font-xs);
+      font-weight: 600;
+      color: var(--pd-text-tertiary);
+    }
+
+    ul {
+      margin: var(--space-1) var(--space-2) 0;
+      padding: 0;
+
+      > li {
+        margin-top: 2px;
+        padding: var(--space-2) var(--space-3);
+        border: 1px solid transparent;
+        border-radius: var(--pd-radius-sm, var(--radius-sm)) !important;
+        background: transparent;
+        color: var(--pd-text-secondary);
+        box-shadow: none;
+        transition:
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        .Icon,
+        .icon {
+          color: var(--pd-text-secondary);
+        }
+
+        p {
+          color: var(--pd-text-tertiary);
+        }
+
+        &.current {
+          background: var(--pd-accent-soft);
+          border-color: transparent;
+          box-shadow: none;
+          color: var(--pd-accent-text);
+
+          .Icon,
+          .icon {
+            color: var(--pd-accent);
+          }
+        }
+      }
+    }
+  }
+
+  /* AppSettings 左栏现代胶囊导航、暗色激活 Tab 提亮与备份菜单柔和化 */
+  .manageAppWrap {
+    background-color: var(--pd-surface-bg);
+
+    .manageAppLeft {
+      background-color: var(--pd-shell-bg);
+      border-right: 1px solid var(--pd-border-hairline);
+
+      .line {
+        border-top-color: var(--pd-border-hairline);
+      }
+
+      .configItem {
+        height: var(--pd-nav-item-height, 36px);
+        margin-bottom: 2px;
+        padding-left: var(--space-3);
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+        color: var(--pd-text-secondary);
+        transition:
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        i {
+          color: var(--pd-text-secondary);
+        }
+
+        &.active {
+          background-color: var(--pd-accent-soft);
+          color: var(--pd-accent-text);
+          font-weight: 500;
+
+          i {
+            color: var(--pd-accent);
+          }
+
+          &::before {
+            display: none;
+          }
+        }
+
+        &.del {
+          color: var(--color-error-text);
+
+          i {
+            color: var(--color-error-text) !important;
+          }
+        }
+
+        &.collapseItem {
+          padding-left: 0;
+        }
+      }
+    }
+
+    .tabWrap {
+      border-bottom-color: var(--pd-border-hairline);
+
+      .tabItem {
+        color: var(--pd-text-secondary);
+        transition: color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        &.active {
+          border-bottom-color: var(--pd-accent);
+          color: var(--pd-accent-text);
+          font-weight: 600;
+        }
+      }
+    }
+  }
+
+  .backupRestoreCon {
+    padding: var(--space-1);
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-float);
+
+    .backupRestoreItem {
+      padding: 0 var(--space-3);
+      border-radius: var(--pd-radius-xs, var(--radius-xs));
+      color: var(--pd-text-primary);
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-pd-desktop='1'] {
+    .worksheetConfigHeader {
+      .goback:hover {
+        color: var(--pd-text-primary);
+      }
+
+      .closeConfigPage.ming.Button:not(:disabled):hover {
+        background: var(--pd-hover-bg) !important;
+        border-color: var(--pd-border-strong) !important;
+        color: var(--pd-text-primary) !important;
+      }
+    }
+
+    .formSetWorksheet .editRuleBox .conditionContainer .actionItemCon .errorInputBox:hover,
+    .actionItemCon .errorInputBox:hover {
+      background: var(--pd-hover-bg);
+      border-color: var(--pd-border-subtle);
+    }
+
+    .chartTimeModal .scopeDataItem:not(.active):hover {
+      background-color: var(--pd-hover-bg);
+    }
+
+    .formSetWorksheet .columnRulesBox .sidenavBox ul > li:not(.current):hover,
+    .formExtendWrapper .extensionWrap .sideNavBox ul > li:not(.current):hover {
+      background: var(--pd-hover-bg);
+      color: var(--pd-text-primary);
+
+      .Icon,
+      .icon {
+        color: var(--pd-text-primary);
+      }
+    }
+
+    .manageAppWrap .manageAppLeft .configItem:not(.active):hover {
+      background-color: var(--pd-hover-bg);
+      color: var(--pd-text-primary);
+
+      i {
+        color: var(--pd-text-primary);
+      }
+    }
+
+    .manageAppWrap .tabWrap .tabItem:not(.active):hover {
+      color: var(--pd-text-primary);
+    }
+
+    .backupRestoreCon .backupRestoreItem:hover {
+      background-color: var(--pd-hover-bg);
+      color: var(--pd-accent-text);
+    }
+  }
+}

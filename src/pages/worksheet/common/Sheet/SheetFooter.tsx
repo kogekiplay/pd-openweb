@@ -1,3 +1,4 @@
+import type { WorksheetView } from 'worksheet/types';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import { get } from 'lodash';
@@ -34,7 +35,16 @@ const Con = styled.div`
   }
 `;
 
-function SheetFooter(props) {
+interface Props {
+  view?: WorksheetView | undefined;
+  base: RootState['sheet']['base'];
+  sheetViewData: RootState['sheet']['sheetview']['sheetViewData'];
+  sheetFetchParams: RootState['sheet']['sheetview']['sheetFetchParams'];
+  changePageSize: typeof changePageSize;
+  changePageIndex: typeof changePageIndex;
+}
+
+function SheetFooter(props: Props) {
   const { view, base, sheetViewData, sheetFetchParams, changePageSize, changePageIndex } = props;
   const { count, pageCountAbnormal } = sheetViewData;
   const { pageIndex, pageSize } = sheetFetchParams;

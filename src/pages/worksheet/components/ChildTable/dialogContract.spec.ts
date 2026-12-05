@@ -116,7 +116,7 @@ async function scenario(
       classnames: require('classnames'),
       lodash,
       'styled-components': { div: styled, span: styled, createGlobalStyle: styled },
-      'ming-ui': { Button, Dialog: {}, Modal: () => null },
+      'ming-ui': { Button, Dialog: {}, Icon: () => null, Modal: () => null },
       'ming-ui/antd-components': { Tooltip: () => null },
       'ming-ui/components/FunctionWrap': () => null,
       'src/api/worksheet': {

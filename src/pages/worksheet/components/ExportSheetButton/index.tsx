@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useState } from 'react';
 import { bool, func, shape, string } from 'prop-types';
 import styled from 'styled-components';
@@ -17,7 +18,14 @@ const IconBtn = styled.span`
   }
 `;
 
-export default function ExportSheetButton(props) {
+interface Props {
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
+  noLoading?: boolean | undefined;
+  exportSheet?: ((onDownload: () => void) => void) | undefined;
+}
+
+export default function ExportSheetButton(props: Props) {
   const { className, style, noLoading, exportSheet = () => {} } = props;
   const [loading, setLoading] = useState(false);
   return (

@@ -1,3 +1,7 @@
+import type { ComponentType } from 'react';
+import type { QuickFilterDisplayCondition } from 'worksheet/types';
+import type { FormControl } from 'src/utils/controlTypes';
+import type { QuickFilterInputValue } from '../types';
 import _ from 'lodash';
 import { shape } from 'prop-types';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
@@ -16,15 +20,10 @@ import Time from './Time';
 import UnNormal from './UnNormal';
 import Users from './Users';
 
-const Comps: Record<
-  number,
-  typeof Areas | typeof CheckboxComp | typeof DateTime | typeof Number | typeof RelateRecord | typeof Users
-> = {};
+type ConditionProps = Props & { isMultiple: boolean; value: QuickFilterInputValue };
+const Comps: Partial<Record<number, ComponentType<ConditionProps>>> = {};
 
-function mapToComp(
-  keys: number[],
-  Comp: typeof Areas | typeof CheckboxComp | typeof DateTime | typeof Number | typeof RelateRecord | typeof Users,
-) {
+function mapToComp(keys: number[], Comp: ComponentType<ConditionProps>) {
   keys.forEach(key => (Comps[key] = Comp));
 }
 
@@ -106,7 +105,24 @@ export const AreasTypes = [
 mapToComp(AreasTypes, Areas);
 
 mapToComp([-10000], UnNormal); // 异常状态
-export default function Input(props) {
+type InputCondition = Omit<QuickFilterDisplayCondition, 'value'> & { value?: QuickFilterInputValue };
+
+interface Props extends InputCondition {
+  control: FormControl;
+  from?: string | undefined;
+  showTextAdvanced?: boolean | undefined;
+  appendToBody?: boolean | undefined;
+  isDark?: boolean | undefined;
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  viewId?: string | undefined;
+  filtersData?: InputCondition[] | undefined;
+  onChange?: ((change?: InputCondition, options?: { forceUpdate?: boolean }) => void) | undefined;
+  onEnterDown?: (() => void) | undefined;
+}
+
+export default function Input(props: Props) {
   const { advancedSetting = {} } = props;
   const { allowitem } = advancedSetting;
   const isMultiple = String(allowitem) === '2';

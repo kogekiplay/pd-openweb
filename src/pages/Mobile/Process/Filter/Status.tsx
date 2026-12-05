@@ -16,7 +16,12 @@ const statusData = [
   },
 ];
 
-export default props => {
+interface Props {
+  status?: number | undefined;
+  onChange: (status: number | undefined) => void;
+}
+
+export default (props: Props) => {
   const { status, onChange } = props;
   return (
     <div className="flexColumn mBottom20">

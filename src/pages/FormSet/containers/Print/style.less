@@ -30,7 +30,7 @@
       line-height: 38px;
       height: 38px;
       background: var(--color-primary-solid) 0% 0% no-repeat padding-box;
-      border-radius: 32px;
+      border-radius: var(--radius-pill);
       text-align: center;
       font-size: var(--font-sm);
       letter-spacing: 0px;
@@ -45,7 +45,7 @@
         position: absolute;
         width: 220px;
         background: var(--color-background-primary) 0% 0% no-repeat padding-box;
-        box-shadow: 0px 4px 16px #0000003d;
+        box-shadow: var(--shadow-lg);
         border-radius: var(--radius-sm);
         padding: 6px 0;
         right: 0;
@@ -82,7 +82,7 @@
             height: 15px;
             border-radius: 50%;
             line-height: 15px;
-            background-color: #ffa90e;
+            background-color: var(--color-warning);
             color: var(--color-white);
             text-align: center;
 
@@ -143,10 +143,10 @@
         color: var(--color-primary);
       }
       .icon-new_excel {
-        color: rgb(76, 175, 80);
+        color: var(--color-success);
       }
       .icon-doc {
-        color: #465a65;
+        color: var(--color-text-secondary);
       }
       .printName {
         width: fit-content;
@@ -209,7 +209,7 @@
         display: flex;
 
         &.defaulteTem {
-          background: #465a65;
+          background: var(--color-background-inverse);
         }
 
         .iconTitle {
@@ -327,7 +327,7 @@
             color: var(--color-error-text);
 
             &:hover {
-              background: red;
+              background: var(--color-error-solid);
               color: var(--color-white);
             }
           }
@@ -421,7 +421,7 @@
         position: absolute;
         padding: var(--space-2) 0;
         background: var(--color-background-primary);
-        box-shadow: 0px 4px 16px #0000003d;
+        box-shadow: var(--shadow-lg);
         border-radius: var(--radius-sm);
         z-index: 1;
         text-align: left;
@@ -467,7 +467,7 @@
             color: var(--color-error-text);
 
             &:hover {
-              background: red;
+              background: var(--color-error-solid);
               color: var(--color-white);
             }
           }
@@ -529,7 +529,7 @@
     height: 64px;
     font-size: var(--font-md);
     line-height: 48px;
-    border-radius: 6px 6px 6px 6px;
+    border-radius: var(--radius-md);
     padding: var(--space-2);
     cursor: pointer;
     margin-bottom: var(--space-1);
@@ -540,7 +540,7 @@
       display: inline-block;
       text-align: center;
       background: var(--color-background-secondary);
-      border-radius: 35px 35px 35px 35px;
+      border-radius: var(--radius-pill);
       margin-right: var(--space-4);
       &.kuaimaiIconBox {
         background-color: transparent;
@@ -576,7 +576,7 @@
 
     .iconbox {
       background: var(--color-background-primary);
-      box-shadow: 0px 0px 4px 1px rgba(0, 0, 0, 0.0784);
+      box-shadow: var(--shadow-sm);
       &.kuaimaiIconBox {
         background-color: transparent;
         box-shadow: none;

@@ -3,7 +3,7 @@ import { useKey } from 'react-use';
 import cx from 'classnames';
 import _, { get, includes } from 'lodash';
 import styled, { createGlobalStyle } from 'styled-components';
-import { Button, Dialog, Modal } from 'ming-ui';
+import { Button, Dialog, Icon, Modal } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import functionWrap from 'ming-ui/components/FunctionWrap';
 import sheetAjax from 'src/api/worksheet';
@@ -371,7 +371,7 @@ export default function ChildTableDialog(props: ChildTableDialogProps) {
                   }
                 }}
               >
-                <i className={`icon icon-${isFullScreen ? 'worksheet_narrow' : 'worksheet_enlarge'}`}></i>
+                <Icon icon={isFullScreen ? 'worksheet_narrow' : 'worksheet_enlarge'} />
               </IconBtn>
             </Tooltip>
             {!callFromDialog && (
@@ -396,7 +396,7 @@ export default function ChildTableDialog(props: ChildTableDialogProps) {
                     });
                   }}
                 >
-                  <i className="icon icon-close"></i>
+                  <Icon icon="close" />
                 </IconBtn>
               </Tooltip>
             )}

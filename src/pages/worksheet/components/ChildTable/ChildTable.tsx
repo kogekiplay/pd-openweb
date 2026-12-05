@@ -67,7 +67,7 @@ import { getSheetStylesOfRelateRecordTable } from 'src/utils/worksheet';
 import { replaceControlsTranslateInfo } from 'src/utils/translate';
 import ColumnHead from '../BaseColumnHead';
 import RowHeadColumn from '../BaseColumnHead/RowHeadColumn';
-import { openChildTable } from '../ChildTableDialog';
+import { openChildTable } from '../openChildTable';
 import ExportSheetButton from '../ExportSheetButton';
 import { importFileToChildTable } from '../ImportFileToChildTable';
 import WorksheetTable from '../WorksheetTable';

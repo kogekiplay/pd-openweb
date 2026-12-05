@@ -9,9 +9,9 @@ import FixedContent from 'src/components/FixedContent';
 import { INVOICE_STATUS } from 'src/pages/invoice/constant';
 import { getRequest } from 'src/utils/common';
 import { renderText } from 'src/utils/control';
-import ApplyInvoiceBtn from '../invoice/ApplyInvoiceBtn';
 import { FILL_STATUS } from './enum';
 import FilledRecord from './FilledRecord';
+import { PublicInvoiceButton } from './payment';
 import { canSubmitByLimitFrequency } from './utils';
 
 const Con = styled.div`
@@ -192,14 +192,14 @@ export default function NotFillStatus(props) {
           )}
 
           {isPaySuccessAddRecord && (
-            <ApplyInvoiceBtn
+            <PublicInvoiceButton
               icon="wysiwyg"
               className="invoiceBtn mTop20 bold"
               orderInfo={{ orderId, orderStatus: 1, amount }}
               isOpenInvoice={isOpenInvoice}
               invoiceStatus={INVOICE_STATUS.UN_INVOICED}
               worksheetId={worksheetId}
-              landPageOpen={request.notDialog}
+              landPageOpen={request['notDialog']}
             />
           )}
 

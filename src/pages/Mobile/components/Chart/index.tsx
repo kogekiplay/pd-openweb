@@ -313,23 +313,27 @@ function ChartWrapper(props) {
                 <Fragment>
                   <Icon
                     icon="navigate_before"
-                    className={cx('Font24 textTertiary mRight10', { allow: beforeAllow })}
+                    className={cx('chartHeaderAction Font24 textTertiary mRight4', { allow: beforeAllow })}
                     onClick={beforeAllow && onLoadBeforeData.bind(null, index - 1)}
                   />
                   <Icon
                     icon="navigate_next"
-                    className={cx('Font24 textTertiary mRight20', { allow: nextAllow })}
+                    className={cx('chartHeaderAction Font24 textTertiary mRight8', { allow: nextAllow })}
                     onClick={nextAllow && onLoadNextData.bind(null, index + 1)}
                   />
                 </Fragment>
               )}
-              <Icon className="Font20 textTertiary mRight10" icon="import_export" onClick={onOpenFilterModal} />
+              <Icon
+                className="chartHeaderAction Font20 textTertiary mRight4"
+                icon="import_export"
+                onClick={onOpenFilterModal}
+              />
               {isHorizontal ? (
-                <Icon className="Font20 textTertiary" icon="close" onClick={onOpenZoomModal} />
+                <Icon className="chartHeaderAction Font20 textTertiary" icon="close" onClick={onOpenZoomModal} />
               ) : (
                 isVertical && (
                   <Icon
-                    className={cx('Font18 textTertiary', { Visibility: isMobileChartPage })}
+                    className={cx('chartHeaderAction Font18 textTertiary', { Visibility: isMobileChartPage })}
                     icon="task-new-fullscreen"
                     onClick={onOpenZoomModal}
                   />

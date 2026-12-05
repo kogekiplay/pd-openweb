@@ -48,13 +48,13 @@ const Wrapper = styled.div`
     height: 30px;
     line-height: 30px;
     cursor: pointer;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     margin-right: 5px;
     &:hover {
       background: var(--color-background-disabled);
     }
     .icon-article {
-      color: #707070;
+      color: var(--color-text-secondary);
     }
   }
   .content {
@@ -70,7 +70,7 @@ const Wrapper = styled.div`
   }
   .actionWrap {
     border: 1px solid var(--color-border-primary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     padding: var(--space-5) var(--space-8) 30px var(--space-6);
     margin-bottom: 35px;
   }
@@ -82,18 +82,18 @@ const Wrapper = styled.div`
     text-align: center;
     line-height: 44px;
     .icon-AI_Agent {
-      color: #8a8a8a;
+      color: var(--color-text-secondary);
       line-height: 44px;
     }
   }
   .actionBtn {
     padding: 0 var(--space-8);
-    border-radius: 30px;
+    border-radius: var(--radius-pill);
     line-height: 28px;
     cursor: pointer;
     &.testBtn {
-      color: #50ae54;
-      border: 1px solid #50ae54;
+      color: var(--color-success-text);
+      border: 1px solid var(--color-success);
     }
     &.settingBtn {
       color: var(--color-primary-text);
@@ -105,7 +105,7 @@ const Wrapper = styled.div`
   }
   .label {
     width: 130px;
-    color: #707070;
+    color: var(--color-text-secondary);
   }
   .promptWrap {
     .tagInputareaIuput,

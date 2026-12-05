@@ -34,7 +34,7 @@ export default function NoTitleControlDialog({ onClose }: NoTitleControlDialogPr
   return (
     <Dialog
       visible
-      title={<span style={{ color: '#000' }}>{_l('标题字段已删除，请重新设置')}</span>}
+      title={<span style={{ color: 'var(--color-text-title)' }}>{_l('标题字段已删除，请重新设置')}</span>}
       footer={null}
       onCancel={onClose}
     >

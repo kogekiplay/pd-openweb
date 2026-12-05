@@ -5,20 +5,6 @@ import qs from 'query-string';
 import Dialog from 'ming-ui/components/Dialog';
 import { NODE_SORT_BY, NODE_SORT_TYPE, PICK_TYPE, ROOT_PERMISSION_TYPE } from '../constant/enum';
 
-function smi(i32: number) {
-  return ((i32 >>> 1) & 0x40000000) | (i32 & 0xbfffffff);
-}
-
-function hashString(string) {
-  let hash = 0;
-
-  for (let ii = 0; ii < string.length; ii++) {
-    hash = Math.trunc(31 * hash + string.charCodeAt(ii));
-  }
-
-  return smi(hash);
-}
-
 export function getRootByPath(path) {
   let result: Record<string, any> = {};
 
@@ -111,19 +97,6 @@ export function humanFileSize(size, accuracy = 0, space = ' ', units = ['B', 'KB
   const i = Math.floor(Math.log(size) / Math.log(1024));
   return (size / Math.pow(1024, i)).toFixed(accuracy) * 1 + space + units[i];
 }
-
-/** 配合 new 使用：把 item 的字段拷到实例上，原型上补 hashCode / equals（按 id） */
-export function IdItem(this: { id?: string }, item) {
-  return assign(this, item);
-}
-
-IdItem.prototype.hashCode = function hashCode() {
-  return this.id ? hashString(this.id) : 0;
-};
-
-IdItem.prototype.equals = function equals(item) {
-  return this === item || (this && item && this.id === item.id);
-};
 
 /*
  * 获取root name 和 link

@@ -60,7 +60,14 @@ const AppContent = styled.div`
   }
 `;
 
-export default function SearchWrap(props) {
+interface SearchWrapProps {
+  projectId?: string | undefined;
+  selectAppId?: string | undefined;
+  apps?: { appId: string; appName: string }[] | undefined;
+  handleSearchList?: ((filters: { appId?: string | undefined; searchValue?: string | undefined }) => void) | undefined;
+}
+
+export default function SearchWrap(props: SearchWrapProps) {
   const { apps = [], handleSearchList = () => {} } = props;
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [searchValue, setSearchValue] = useState<string | undefined>();
