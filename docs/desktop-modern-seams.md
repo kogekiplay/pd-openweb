@@ -12,7 +12,7 @@
 | `CI/utils.ts` | 入口映射仅扫描 `.html` 模板 | 在读取模板前过滤扩展名 | 保留入口类型筛选和散列命名 |
 | `CI/webpack.config.ts` | 发现唯一主站入口，编译公共 Less，隔离桌面分包及单页异步依赖 | 桌面模块和应用图标推荐器排除出公共分组，推荐器使用独立异步分组 | 核对 Chrome 103 目标、入口资源顺序、推荐器、lottie-web 分组及浮层单例 |
 | `bun.lock` | 同步旧组件依赖和 Markdown 解析器清理，锁定 `lottie-web` 与 DOM 测试依赖 | 由 Bun 同步依赖声明与锁文件 | 随 `package.json` 更新并运行安装一致性检查 |
-| `docker/nginx.conf` | 按设备将旧桌面书签重定向到工作台 | 查询参数随 302 保留，移动判定沿用 $mobile | 与 CI/serve.ts 核对 UA、Portal 例外及单跳落点 |
+| `docker/nginx.conf` | 按设备重定向旧桌面书签及携带会话 Cookie 的无参数根路径 GET | 沿用 `$mobile`，根路径快路径使用禁止缓存的 302，由工作台校验会话 | 保留带参及无 Cookie 根路径的登录改写，核对 UA、Portal 例外和过期会话回退 |
 | `docker/rewrite.setting` | 移除旧桌面 HTML 的内部改写 | 主站写入 index.html，移动与公开入口使用各自 HTML | 保留受保护路由及静态文件的 rewrite 顺序 |
 | `docs/desktop-modern-seams.md` | 登记单入口整合涉及的全部路径和演练标准 | 每路径只登记一次，含已删除文件 | 对照工作树及上游基线检查漏登和重复 |
 | `package.json` | 登记工程检查、DOM 测试依赖和 `lottie-web`，移除旧日期选择器、触发器、Markdown 与 React 包装器依赖 | 安装后写入安装戳，浮层适配器显式声明初始化副作用 | 核对脚本、开发依赖、运行时调用方与生产分包 |
@@ -147,6 +147,8 @@
 | `src/pages/AppHomepage/Dashboard/RecentOrCollectAppList.tsx` | 在最近和收藏列表采用共享图标块 | 区分应用与应用项变体并保留状态徽标 | 核对操作关闭、交互及分类尺寸 |
 | `src/pages/AppHomepage/Dashboard/style.less` | 对齐工作台控件圆角 | 复用公共语义变量和原选择器 | 核对卡片及弹层布局 |
 | `src/pages/AuthService/index.tsx` | 认证页启动时加载轻量共享外观 | 由独立入口加载 `surface-modern.less` | 保留 React Root、路由及样式加载顺序 |
+| `src/pages/AuthService/login/index.tsx` | 在会话检测和自动登录期间隐藏登录页 | 串行检测会话及自动登录，等待时沿用 `preall` 的加载指示器 | 保留平台初始化、Entra 直连、客户端 SSO、账号回填及组织登录配置 |
+| `src/pages/AuthService/login/loginSessionGate.spec.ts` | 验证登录首帧、异常回退以及 Nginx 根路径分流 | 检查 React 实际提交的 DOM，并核对 Nginx 条件和原有根路径改写 | 覆盖已登录、未登录、自动登录、会话异常和企业直连 |
 | `src/pages/AuthService/login/style.ts` | 调整登录和认证方式按钮的视觉状态 | 在现有登录容器内使用主题圆角、语义色及键盘焦点样式 | 核对各登录方式的焦点、悬停、按压和尺寸 |
 | `src/pages/AuthService/style.ts` | 调整认证卡片、标题和输入焦点 | 在认证外壳内使用语义边框及阴影，并沿用窄屏分支 | 核对移动卡片边界、不同认证流程的容器宽度及焦点 |
 | `src/pages/FormExtend/PublicWorksheetConfig/components/BgContainer.tsx` | 公开表单无封面时收拢头部留白 | 新增可选紧凑布局，由运行时公开页显式启用 | 核对预览和编辑器默认尺寸、封面及头像 |
