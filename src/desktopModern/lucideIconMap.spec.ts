@@ -5,6 +5,7 @@ const fs: typeof import('node:fs') = require('node:fs');
 const path: typeof import('node:path') = require('node:path');
 const React: typeof import('react') = require('react');
 const {
+  ArchiveRestore,
   ArrowDown,
   ArrowDownWideNarrow,
   ArrowLeftRight,
@@ -17,9 +18,13 @@ const {
   CalendarCheck2,
   CalendarClock,
   CaseSensitive,
+  ChartGantt,
+  ChevronDown,
   CirclePlus,
   ClipboardCheck,
   Clock,
+  ClockAlert,
+  Copy,
   Eye,
   FileCheck,
   FileCheck2,
@@ -27,31 +32,47 @@ const {
   FileOutput,
   FilePenLine,
   GitFork,
+  Headset,
+  Image,
   ImageUp,
   Inbox,
+  Info,
   LayoutGrid,
+  Link,
   ListPlus,
+  Loader2,
   Mail,
   Megaphone,
   MessageSquarePlus,
   MessagesSquare,
+  Mic,
+  Monitor,
+  MonitorOff,
   Network,
   Paintbrush,
   Palette,
+  Paperclip,
   Puzzle,
   QrCode,
+  RefreshCw,
   Repeat,
   Reply,
+  RotateCcw,
   Save,
   Send,
+  Settings2,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  SquareFunction,
   Store,
   TableProperties,
+  TabletSmartphone,
+  Trash2,
   UserCheck,
   UserPlus,
   Volume2,
+  Wallet,
   Webhook,
 }: typeof import('lucide-react') = require('lucide-react');
 const { renderToStaticMarkup }: typeof import('react-dom/server') = require('react-dom/server');
@@ -683,6 +704,65 @@ for (const [iconName, expected] of wave7dIcons) {
   }
   for (const brandIcon of ['wechat', 'chatgpt', 'deepseek', 'Qwen']) {
     assert.equal(getDesktopLucideIcon(brandIcon), null, `Wave 9C 禁止映射第三方品牌图标: ${brandIcon}`);
+  }
+}
+
+// 16. Wave 10 Track 10D：5 项成对状态切换键 + 20 项高频通用语义图标映射回归
+{
+  const wave10dPairedIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['desktop', Monitor],
+    ['desktop_off', MonitorOff],
+    ['mobile_off', TabletSmartphone],
+    ['goprev', ArrowUp],
+    ['gonext', ArrowDown],
+    ['arrow-down-tip', ChevronDown],
+  ];
+  for (const [iconName, expected] of wave10dPairedIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 10D 成对切换图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+  // 确认与已有 mobile 构成完整状态切换配对
+  assert.ok(getDesktopLucideIcon('mobile'), 'mobile 必须已映射以与 mobile_off 构成成对切换');
+
+  const wave10dSemanticIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['url', Link],
+    ['loading', Loader2],
+    ['system', Settings2],
+    ['workflow_delayed', ClockAlert],
+    ['unarchive', ArchiveRestore],
+    ['support_agent', Headset],
+    ['wait', Clock],
+    ['info1', Info],
+    ['ic_attachment_black', Paperclip],
+    ['microphone', Mic],
+    ['copy_custom', Copy],
+    ['restart', RotateCcw],
+    ['picture', Image],
+    ['synchronization', RefreshCw],
+    ['gantt', ChartGantt],
+    ['sp_account_balance_wallet_white', Wallet],
+    ['tune_new', SlidersHorizontal],
+    ['task-new-copy', Copy],
+    ['delete_out', Trash2],
+    ['workflow_function', SquareFunction],
+  ];
+  assert.equal(wave10dSemanticIcons.length, 20, 'Wave 10D 必须覆盖全部 20 项高频通用语义图标');
+  for (const [iconName, expected] of wave10dSemanticIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 10D 高频语义图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+  for (const forbiddenBrandIcon of ['mingdao', 'wechat', 'alipay', 'ding', 'deepseek']) {
+    assert.equal(
+      getDesktopLucideIcon(forbiddenBrandIcon),
+      null,
+      `Wave 10D 禁止映射品牌图标: ${forbiddenBrandIcon}`,
+    );
   }
 }
 

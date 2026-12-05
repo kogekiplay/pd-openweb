@@ -115,9 +115,21 @@ type BuildStatus = 'building' | 'completed' | 'failed';
 type ChipTheme = { bg: string; border: string; color: string };
 
 const CHIP_THEME: Record<BuildStatus, ChipTheme> = {
-  building: { bg: 'rgba(255,152,0,0.12)', border: '#FFB74D', color: '#B36B00' },
-  completed: { bg: 'rgba(76,175,80,0.12)', border: '#81C784', color: '#2E7D32' },
-  failed: { bg: 'rgba(244,67,54,0.10)', border: '#EF9A9A', color: '#C62828' },
+  building: {
+    bg: 'var(--color-warning-bg)',
+    border: 'var(--color-warning-border)',
+    color: 'var(--color-warning-text)',
+  },
+  completed: {
+    bg: 'var(--color-success-bg)',
+    border: 'var(--color-success-border)',
+    color: 'var(--color-success-text)',
+  },
+  failed: {
+    bg: 'var(--color-error-bg)',
+    border: 'var(--color-error-border)',
+    color: 'var(--color-error-text)',
+  },
 };
 
 function chipTheme(value: unknown): ChipTheme {
@@ -133,7 +145,7 @@ const StatusChip = styled.span`
   min-width: 60px;
   height: 22px;
   padding: 0 var(--space-3);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: var(--font-xs);
   font-weight: 500;
   line-height: 20px;
@@ -178,15 +190,22 @@ const GenerateBtn = styled.button`
     width: 80px;
     height: 140%;
     transform: skewX(-20deg);
-    background-image: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0) 30%,
-      rgba(255, 255, 255, 0.8),
-      rgba(255, 255, 255, 0) 70%
-    );
-    opacity: 0.35;
+    background-image: linear-gradient(90deg, transparent 30%, var(--color-white), transparent 70%);
+    opacity: 0.3;
     pointer-events: none;
     animation: ${shine} 3s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:not(:disabled)::before {
+      animation: none;
+      display: none;
+    }
+  }
+
+  html[data-pd-motion='reduced'] &:not(:disabled)::before {
+    animation: none;
+    display: none;
   }
 
   &:disabled {

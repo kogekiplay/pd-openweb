@@ -8,6 +8,7 @@ const AreaCon = styled.div`
   display: flex;
   flex-wrap: wrap;
   .addBtn {
+    position: relative;
     display: inline-block;
     width: 26px;
     height: 26px;
@@ -17,6 +18,11 @@ const AreaCon = styled.div`
     line-height: 26px;
     font-size: var(--font-lg);
     color: var(--color-text-tertiary);
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+    }
   }
   .rightArrow {
     position: absolute;
@@ -31,7 +37,7 @@ const AreaItem = styled.span`
   display: inline-block;
   height: 28px;
   background: var(--color-background-secondary);
-  border-radius: 14px;
+  border-radius: var(--radius-pill);
   margin: 0 var(--space-2) 10px 0;
   padding-right: var(--space-3);
   line-height: 28px;

@@ -3,14 +3,14 @@ import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
-import { Button, Modal } from 'ming-ui';
+import { Button, Icon, Modal } from 'ming-ui';
 import Tooltip from 'ming-ui/antd-components/Tooltip';
 import functionWrap from 'ming-ui/components/FunctionWrap';
 
 const PcUploadModalWrap = styled(Modal)`
   .bgCloseIcon {
     font-size: var(--font-3xl);
-    color: #fff !important;
+    color: var(--color-white) !important;
   }
   .closeIcon {
     font-size: var(--font-3xl);
@@ -69,7 +69,7 @@ const PcUploadModalWrap = styled(Modal)`
         position: absolute;
         right: -10px;
         top: -10px;
-        color: #fff;
+        color: var(--color-white);
         line-height: 20px;
         text-align: center;
         width: 20px;
@@ -324,7 +324,7 @@ function PcUpload(props) {
     if (cameraStatus === CAMERA_STATUS.CAMERA_PERMISSION) {
       return (
         <Fragment>
-          <i className="icon icon-switch_camera emptyIcon" />
+          <Icon icon="switch_camera" className="emptyIcon" />
           <span className="emptyTitle">{_l('请允许使用摄像头')}</span>
           <span className="emptyDesc">{_l('为了使用摄像头拍照，请允许本网站获取摄像头权限。')}</span>
         </Fragment>
@@ -353,7 +353,7 @@ function PcUpload(props) {
               </div>
             )}
             <button type="button" className="cameraButton" onClick={handleTakePhoto}>
-              <i className="icon icon-camera_alt" />
+              <Icon icon="camera_alt" />
             </button>
             {photoList.length > 0 && (
               <Button className="primary uploadButton" onClick={handleComplete} size="large">
@@ -377,7 +377,7 @@ function PcUpload(props) {
           <div className="previewHeader">{_l('预览')}</div>
           <div className="imagePreviewWrap">
             <div className={cx('previewArrow', { disabled: !hasPrev })} onClick={goPrev}>
-              <i className="icon icon-arrow-left-border" />
+              <Icon icon="arrow-left-border" />
             </div>
             {currentFile && (
               <div className="previewImage">
@@ -386,12 +386,12 @@ function PcUpload(props) {
                   <span>
                     {currentFile.name} <span>{(currentFile.size / 1024).toFixed(0)}KB</span>
                   </span>
-                  <i className="icon icon-delete1" onClick={handleDelete} />
+                  <Icon icon="delete1" onClick={handleDelete} />
                 </div>
               </div>
             )}
             <div className={cx('previewArrow', { disabled: !hasNext })} onClick={goNext}>
-              <i className="icon icon-arrow-right-border" />
+              <Icon icon="arrow-right-border" />
             </div>
           </div>
 
@@ -429,9 +429,9 @@ function PcUpload(props) {
       closeIcon={
         <Tooltip title={_l('关闭Esc')} placement="bottom">
           {cameraStatus === CAMERA_STATUS.CAMERA_OPENED ? (
-            <i className="bgCloseIcon icon-delete_out" />
+            <Icon icon="delete_out" className="bgCloseIcon" />
           ) : (
-            <i className="closeIcon icon-close" />
+            <Icon icon="close" className="closeIcon" />
           )}
         </Tooltip>
       }

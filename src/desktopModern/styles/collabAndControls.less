@@ -503,6 +503,53 @@ html[data-pd-desktop='1'] {
         border: 1px solid var(--pd-border-hairline);
         border-radius: var(--pd-radius-md, var(--radius-md));
         box-shadow: var(--pd-shadow-float);
+        padding: var(--space-1);
+
+        li {
+          border-radius: var(--pd-radius-xs, var(--radius-xs));
+          color: var(--pd-text-primary);
+          transition:
+            background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+            color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+          i,
+          .icon,
+          .pd-lucide-icon {
+            color: var(--pd-text-tertiary);
+          }
+
+          &.delStage {
+            color: var(--color-error-text);
+
+            i,
+            .icon,
+            .pd-lucide-icon {
+              color: var(--color-error-text);
+            }
+          }
+
+          &:hover {
+            background-color: var(--pd-hover-bg);
+            color: var(--pd-text-primary);
+
+            i,
+            .icon,
+            .pd-lucide-icon {
+              color: var(--pd-text-secondary);
+            }
+
+            &.delStage {
+              background-color: var(--color-error-bg);
+              color: var(--color-error-text);
+
+              i,
+              .icon,
+              .pd-lucide-icon {
+                color: var(--color-error-text);
+              }
+            }
+          }
+        }
       }
     }
 

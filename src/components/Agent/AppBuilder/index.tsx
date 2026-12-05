@@ -134,7 +134,7 @@ const RawJson = styled.pre`
   margin: 0 auto;
   padding: var(--space-4) 18px;
   border: 1px solid var(--color-border-secondary);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--color-background-card);
   color: var(--color-text-primary);
   font-family: 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;

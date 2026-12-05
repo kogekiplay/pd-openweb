@@ -6,7 +6,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Button, RichText } from 'ming-ui';
+import { Button } from 'ming-ui';
 import { captcha } from 'ming-ui/functions';
 import CreateByMingDaoYun from 'src/components/CreateByMingDaoYun';
 import CustomFields from 'src/components/Form';
@@ -326,7 +326,16 @@ export default class FillWorksheet extends React.Component<any, any> {
   };
 
   override render() {
-    const { loading, publicWorksheetInfo = {}, rules, status, isPreview, themeBgColor, langDropdown } = this.props;
+    const {
+      loading,
+      publicWorksheetInfo = {},
+      rules,
+      status,
+      isPreview,
+      themeBgColor,
+      langDropdown,
+      RichText,
+    } = this.props;
     const { submitLoading, formData, showError, submitBtnLoading } = this.state;
     const {
       name,

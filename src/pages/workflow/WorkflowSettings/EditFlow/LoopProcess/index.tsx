@@ -5,7 +5,7 @@ import { ACTION_ID } from '../../enum';
 import { CreateNode, NodeOperate } from '../components';
 
 export default class LoopProcess extends Component<any, any> {
-  constructor(props) {
+  constructor(props: LoopProcess['props']) {
     super(props);
   }
 
@@ -40,7 +40,7 @@ export default class LoopProcess extends Component<any, any> {
     );
   }
 
-  openSubProcess = evt => {
+  openSubProcess = (evt: React.MouseEvent<HTMLElement>) => {
     const { item } = this.props;
 
     evt.stopPropagation();

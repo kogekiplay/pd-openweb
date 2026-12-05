@@ -20,7 +20,7 @@ export const getMembersList: GetMembersList = (appId: string) => (dispatch: AppD
     ajaxRequest.getRolesWithUsers({ appId }).then(),
   ]).then(res => {
     const [detail, list] = res;
-    const roleList = _.cloneDeep(list).map(item => ({
+    const roleList = _.cloneDeep(list).map((item: { roleId: string; name: string; [key: string]: unknown }) => ({
       ...item,
       name: getTranslateInfo(appId, null, item.roleId).name || item.name,
     }));

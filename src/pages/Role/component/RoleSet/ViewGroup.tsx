@@ -17,7 +17,7 @@ export default class ViewGroup extends PureComponent<ViewGroupProps, any> {
     children: PropTypes.any,
   };
 
-  componentWillEnter(callback) {
+  componentWillEnter(callback: () => void) {
     const { hasViews } = this.props;
 
     if (this.list && hasViews) {
@@ -25,7 +25,7 @@ export default class ViewGroup extends PureComponent<ViewGroupProps, any> {
     }
   }
 
-  componentWillLeave(callback) {
+  componentWillLeave(callback: () => void) {
     const { hasViews } = this.props;
 
     if (this.list && hasViews) {

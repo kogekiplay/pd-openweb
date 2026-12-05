@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Button, Popup } from 'antd-mobile';
 
 class ModalWrap extends Component<any, any> {
-  constructor(props) {
+  constructor(props: ModalWrap['props']) {
     super(props);
   }
   override render() {
@@ -25,7 +25,7 @@ class ModalWrap extends Component<any, any> {
   }
 }
 
-export default function functionModalWrap(props) {
+export default function functionModalWrap(props: object) {
   const div = document.createElement('div');
 
   document.body.appendChild(div);

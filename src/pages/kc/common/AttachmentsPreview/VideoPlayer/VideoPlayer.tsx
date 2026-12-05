@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import { shallowEqual } from 'react-redux';
+import type { SyntheticEvent } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import PropTypes from 'prop-types';
@@ -34,12 +34,17 @@ class VideoPlayer extends Component<any, VideoPlayerState> {
   }
 
   override componentDidUpdate(prevProps) {
-    if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.src !== prevProps.src) {
-        this.loadVideo(this.props.src);
-      }
+    if (this.props.src !== prevProps.src) {
+      this.loadVideo(this.props.src);
     }
   }
+
+  handleError = (event: SyntheticEvent<HTMLVideoElement>, attachment: unknown) => {
+    if (event.currentTarget === this.videoContent && attachment === this.props['attachment']) {
+      this.loadInOther();
+    }
+  };
+
   loadVideo(src) {
     const browserSupport = supportsVideo();
     const videoContent = this.videoContent;
@@ -48,10 +53,6 @@ class VideoPlayer extends Component<any, VideoPlayerState> {
       videoContent.src = src;
       this.setState({
         showMask: true,
-      });
-      videoContent.addEventListener('error', err => {
-        console.log('play video error ->', err);
-        this.loadInOther();
       });
     } else {
       this.loadInOther();
@@ -64,16 +65,18 @@ class VideoPlayer extends Component<any, VideoPlayerState> {
     this.props.changeStateOfAttachment();
   }
   override render() {
-    const { canDownload } = this.props;
+    const { attachment, canDownload, src } = this.props;
     return (
       <div className="videoPlayer">
         <video
+          key={src}
           className="videoContent"
           ref={content => {
             this.videoContent = content;
           }}
           preload="metadata"
           controlsList="nodownload"
+          onError={event => this.handleError(event, attachment)}
           onContextMenu={e => {
             if (!canDownload) {
               e.preventDefault();

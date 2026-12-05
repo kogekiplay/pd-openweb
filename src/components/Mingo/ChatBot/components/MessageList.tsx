@@ -41,6 +41,7 @@ const MessageListWrap = styled(ScrollView)`
     padding: var(--space-5) 0 30px;
     @supports selector(:has(*)) {
       > *:not(.noPaddingBottom):not(:has(~ *:not(.noPaddingBottom))) {
+        min-height: calc(100vh - 336px);
         min-height: calc(100dvh - 336px);
       }
     }
@@ -180,7 +181,7 @@ export const MessageItemWrap = styled.div`
     }
   }
   &.isShareMode {
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     display: flex;
     margin-left: -41px;
     .shareMode {
@@ -209,7 +210,7 @@ const MessageEditTextarea = styled(AutoHeightTextArea)`
 const ScrollToBottom = styled.div`
   width: 36px;
   height: 36px;
-  border-radius: 36px;
+  border-radius: var(--radius-circle);
   background: var(--color-background-primary);
   color: var(--color-text-secondary);
   border: 1px solid var(--color-border-primary);

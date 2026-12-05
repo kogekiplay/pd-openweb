@@ -96,36 +96,7 @@ const buildPath = path.join(__dirname, '../build');
 const htmlDestPath = path.join(__dirname, '../build/files');
 const execSync: typeof import('child_process').execSync = require('child_process').execSync;
 const version = execSync('git log --format="%H" -n 1').toString().trim();
-const mainCommonEntries = ['node_modules', 'cookies', 'vendors', 'worksheet', 'common', 'globals'];
-
-function getCommonEntries(type: string): readonly string[] {
-  if (!isProduction) {
-    return mainCommonEntries;
-  }
-
-  if (type === 'single') {
-    return ['cookies', 'vendors', 'globals'];
-  }
-
-  if (type === 'singleExtractModules') {
-    return ['node_modules', 'cookies', 'vendors', 'worksheet', 'common', 'globals'];
-  }
-
-  return mainCommonEntries;
-}
-
-function getInitialEntryChunks(value: unknown, entries: readonly string[]): string[] {
-  if (!isRecord(value)) throw new TypeError('Invalid webpack initial entry chunks');
-
-  return [...new Set(entries.flatMap(entry => {
-    if (!Object.hasOwn(value, entry)) return [];
-    const chunks = value[entry];
-    if (!Array.isArray(chunks) || !chunks.every(chunk => typeof chunk === 'string')) {
-      throw new TypeError(`Invalid webpack initial chunks for ${entry}`);
-    }
-    return chunks;
-  }))];
-}
+const devCommonEntries = ['node_modules', 'cookies', 'vendors', 'worksheet', 'common', 'globals'];
 
 function mkdir(dirPath: string): void {
   dirPath = path.resolve(__dirname, dirPath);
@@ -162,39 +133,13 @@ async function destHtml(filename: string, html: string): Promise<void> {
   );
 }
 
-interface ManifestAsset {
-  js?: string;
-  css?: string;
-}
-type Manifest = Record<string, ManifestAsset>;
-/** Only the named entries used by this HTML have a single js/css path.
- * AssetsPlugin also emits an unnamed bucket of asynchronous assets as arrays.
- */
-function decodeManifest(value: unknown, scriptEntries: readonly string[], styleEntries: readonly string[]): Manifest {
-  if (value === null || typeof value !== 'object' || Array.isArray(value))
-    throw new TypeError('Invalid webpack manifest');
-  const result: Manifest = {};
-  for (const key of new Set([...scriptEntries, ...styleEntries])) {
-    if (!Object.prototype.hasOwnProperty.call(value, key)) continue;
-    const rawAsset: unknown = Reflect.get(value, key);
-    if (rawAsset === null || typeof rawAsset !== 'object' || Array.isArray(rawAsset))
-      throw new TypeError(`Invalid manifest entry: ${key}`);
-    const data: Record<string, unknown> = {};
-    for (const [field, fieldValue] of Object.entries(rawAsset)) data[field] = fieldValue;
-    const outputAsset: ManifestAsset = {};
-    if (scriptEntries.includes(key)) {
-      if (data['js'] !== undefined && typeof data['js'] !== 'string')
-        throw new TypeError(`Invalid manifest js: ${key}`);
-      if (typeof data['js'] === 'string') outputAsset.js = data['js'];
-    }
-    if (styleEntries.includes(key)) {
-      if (data['css'] !== undefined && typeof data['css'] !== 'string')
-        throw new TypeError(`Invalid manifest css: ${key}`);
-      if (typeof data['css'] === 'string') outputAsset.css = data['css'];
-    }
-    result[key] = outputAsset;
+function getEntryFiles(value: unknown, name: string): string[] {
+  if (!isRecord(value)) throw new TypeError('Invalid webpack initial entry files');
+  const files = Object.hasOwn(value, name) ? value[name] : undefined;
+  if (!Array.isArray(files) || !files.every(file => typeof file === 'string' && /^[\w.-]+\.(js|css)$/.test(file))) {
+    throw new TypeError(`Invalid webpack initial files for ${name}`);
   }
-  return result;
+  return files;
 }
 
 function safeJsonForInlineScript(value: unknown): string {
@@ -203,6 +148,7 @@ function safeJsonForInlineScript(value: unknown): string {
 
 async function generate(): Promise<void> {
   mkdir(htmlDestPath);
+  const entryFilesByType = new Map<string, unknown>();
   for (const filename of fs.readdirSync(htmlTemplatesPath).filter((name: string) => name.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(htmlTemplatesPath, filename), 'utf8');
     const $: CheerioAPI = cheerio.load(html);
@@ -356,56 +302,40 @@ async function generate(): Promise<void> {
       if (!isProduction) {
         // 开发模式
         $entryScript.replaceWith(
-          ['runtime', ...getCommonEntries(entry.type), moduleName]
+          ['runtime', ...devCommonEntries, moduleName]
             .map(src => `<script src="${getPublicPath(entry.type) + src}.dev.js"></script>`)
             .join(''),
         );
       } else {
         // 发布模式
-        const dist = path.join(buildPath, 'dist', entry.type === 'index' ? '' : entry.type);
-        const baseEntries = noCommonResource ? ['cookies'] : getCommonEntries(entry.type);
-        const initialChunks = entry.type === 'singleExtractModules'
-          ? getInitialEntryChunks(
-              JSON.parse(fs.readFileSync(path.join(dist, 'pack/initial-entry-chunks.json'), 'utf8')),
-              [...baseEntries, moduleName],
-            )
-          : [];
-        const scriptEntries = [...new Set(['runtime', ...initialChunks, ...baseEntries, moduleName])];
-        const styleEntries = noCommonResource ? [] : ['css', ...scriptEntries];
-        const manifestData: Manifest = decodeManifest(
-          JSON.parse(fs.readFileSync(path.join(dist, 'manifest.json'), 'utf8')),
-          scriptEntries,
-          styleEntries,
-        );
-        for (const name of initialChunks) {
-          if (!manifestData[name]?.js) throw new Error(`Missing initial webpack chunk ${name} for ${filename}`);
+        if (!entryFilesByType.has(entry.type)) {
+          const dist = path.join(buildPath, 'dist', entry.type === 'index' ? '' : entry.type);
+          entryFilesByType.set(
+            entry.type,
+            JSON.parse(fs.readFileSync(path.join(dist, 'pack/initial-entry-files.json'), 'utf8')),
+          );
         }
-        if (
-          entry.type === 'single' &&
-          !noCommonResource &&
-          (!manifestData['globals']?.js || !manifestData['cookies']?.js)
-        ) {
-          throw new Error(`${filename} requires the globals script and its cookies dependency from the single manifest`);
-        }
+        const manifest = entryFilesByType.get(entry.type);
+        // Public worksheet's dependOn entries execute only when loaded in this order.
+        const bootstrap = noCommonResource ? ['cookies'] : ['cookies', 'vendors', 'globals'];
+        const files = [...new Set([...bootstrap, moduleName].flatMap(name => getEntryFiles(manifest, name)))];
 
         $entryScript.replaceWith(
-          scriptEntries
-            .filter(key => !!manifestData[key] && manifestData[key].js)
-            .map(key => {
-              const asset = manifestData[key];
-              return asset?.js ? `<script src="${getPublicPath(entry.type) + asset.js}"></script>` : '';
-            })
+          files
+            .filter(file => file.endsWith('.js'))
+            .map(file => `<script src="${getPublicPath(entry.type) + file}"></script>`)
             .join(''),
         );
 
         if (!noCommonResource) {
+          const coreStyles = getEntryFiles(manifest, 'css').filter(file => file.endsWith('.css'));
+          // The core entry's own stylesheet follows its shared chunks in Webpack's list.
+          const core = coreStyles.pop();
+          if (!core) throw new Error(`Missing core webpack stylesheet for ${filename}`);
+          const styles = new Set([core, ...files.filter(file => file.endsWith('.css')), ...coreStyles]);
           $('head').append(
-            styleEntries
-              .filter(key => !!manifestData[key] && manifestData[key].css)
-              .map(key => {
-                const asset = manifestData[key];
-                return asset?.css ? `<link rel="stylesheet" href="${getPublicPath(entry.type) + asset.css}" />` : '';
-              })
+            [...styles]
+              .map(file => `<link rel="stylesheet" href="${getPublicPath(entry.type) + file}" />`)
               .join(''),
           );
         }

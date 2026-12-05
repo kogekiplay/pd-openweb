@@ -15,7 +15,7 @@ const DialogWrap = styled(Dialog)`
     .Icon {
       width: 20px !important;
       height: 20px !important;
-      color: #757575 !important;
+      color: var(--color-text-tertiary) !important;
     }
   }
   .mui-dialog-body {
@@ -27,8 +27,8 @@ const DialogWrap = styled(Dialog)`
     align-items: center;
     width: 260px;
     height: 48px;
-    background: rgba(0, 0, 0, 0.04);
-    border-radius: 48px;
+    background: var(--color-background-secondary);
+    border-radius: var(--radius-pill);
     padding: 3px;
     margin: 0 auto;
 
@@ -36,19 +36,15 @@ const DialogWrap = styled(Dialog)`
       flex: 1;
       height: 42px;
       line-height: 42px;
-      border-radius: 48px;
+      border-radius: var(--radius-pill);
       font-size: 17px;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
-      /* 【这一处故意不迁到 --color-primary-text】下面那行底色是写死的白，暗色模式下还是白；
-         而 --color-primary-text 在暗色下取的是【更亮】的一档，压在白底上反而更糟。
-         真正的毛病是那个写死的白（暗色下整个药丸就不该是白的），那是另一回事。
-         这里 17px/600 属于 WCAG 的大字号，只要 3:1，主题色原色本来就够。 */
       &.isActive {
-        color: var(--color-primary);
-        background: #fff;
-        box-shadow: 0px 1px 2px 1px rgba(0, 0, 0, 0.08);
+        color: var(--color-primary-text);
+        background: var(--color-background-card);
+        box-shadow: var(--shadow-sm);
       }
     }
   }
@@ -60,13 +56,13 @@ const DialogWrap = styled(Dialog)`
     .versionItem {
       flex: 1;
       position: relative;
-      border: 1px solid #ddd;
-      border-radius: 8px;
+      border: 1px solid var(--color-border-primary);
+      border-radius: var(--radius-md);
       padding: 30px;
       box-sizing: border-box;
       font-size: var(--font-md);
       &:hover {
-        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.08);
+        box-shadow: var(--shadow-md);
       }
       .priceRow {
         align-items: end;
@@ -74,7 +70,7 @@ const DialogWrap = styled(Dialog)`
           line-height: 1;
         }
         .greenText {
-          color: #4caf50;
+          color: var(--color-success-text);
           font-weight: 600;
         }
       }
@@ -83,20 +79,20 @@ const DialogWrap = styled(Dialog)`
         height: 40px;
         line-height: 40px;
         text-align: center;
-        border-radius: 28px;
-        color: #fff;
-        background: var(--color-primary);
+        border-radius: var(--radius-pill);
+        color: var(--color-white);
+        background: var(--color-primary-solid);
         cursor: pointer;
         margin-bottom: 25px;
         font-size: var(--font-lg);
         font-weight: 600;
         &.disabled {
-          color: #757575;
-          background: #fff;
-          border: 1px solid #ddd;
+          color: var(--color-text-tertiary);
+          background: var(--color-background-secondary);
+          border: 1px solid var(--color-border-primary);
         }
         &:not(.disabled):hover {
-          background: #1565c0;
+          background: var(--color-primary-dark);
         }
       }
       .currentVersionTag {
@@ -106,10 +102,10 @@ const DialogWrap = styled(Dialog)`
         width: 68px;
         height: 26px;
         line-height: 26px;
-        border-radius: 0 8px;
-        background: #4caf50;
+        border-radius: 0 var(--radius-md);
+        background: var(--color-success-solid);
         font-weight: 600;
-        color: #fff;
+        color: var(--color-white);
         text-align: center;
       }
     }

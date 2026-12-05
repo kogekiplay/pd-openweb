@@ -59,14 +59,15 @@ const CoverImgWrap = styled.div`
     position: absolute;
     left: calc(50% - 25px);
     bottom: 80px;
-    background: rgba(0, 0, 0, 0.3);
+    background: var(--color-background-overlay);
     width: 50px;
     height: 50px;
     text-align: center;
     line-height: 50px;
     border-radius: 50%;
     font-size: 36px;
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--color-white);
+    opacity: 0.85;
   }
   .image {
     width: 100%;
@@ -124,7 +125,7 @@ const CarouselComponent = styled(Carousel)`
     margin: 0 !important;
   }
   .slick-dots li button {
-    box-shadow: 0 2px 6px 0px rgb(0 0 0 / 15%);
+    box-shadow: var(--shadow-sm);
   }
   .hideMore {
     cursor: pointer !important;
@@ -153,10 +154,12 @@ const CarouselComponent = styled(Carousel)`
     align-items: center;
     justify-content: center;
     margin-top: -24px;
-    background-color: rgb(51 51 51 / 40%);
+    background-color: var(--color-background-overlay);
+    opacity: 0.8;
     display: none !important;
     &:hover {
-      background-color: rgb(51 51 51 / 60%);
+      background-color: var(--color-background-overlay);
+      opacity: 1;
       .icon {
         opacity: 0.7;
       }
@@ -168,7 +171,7 @@ const CarouselComponent = styled(Carousel)`
     left: 0;
     z-index: 3;
     color: var(--color-white);
-    border-radius: 0px 6px 6px 0px;
+    border-radius: 0px var(--radius-sm) var(--radius-sm) 0px;
   }
 
   &.slick-slider .slick-next,
@@ -176,7 +179,7 @@ const CarouselComponent = styled(Carousel)`
     right: 0;
     z-index: 3;
     color: var(--color-white);
-    border-radius: 6px 0px 0px 6px;
+    border-radius: var(--radius-sm) 0px 0px var(--radius-sm);
   }
 `;
 
@@ -191,9 +194,9 @@ const CarouseWrap = styled.div`
     position: absolute;
     right: 0;
     bottom: 10px;
-    border-bottom-left-radius: 12px;
-    border-top-left-radius: 12px;
-    background: rgba(0, 0, 0, 0.6);
+    border-bottom-left-radius: var(--radius-lg);
+    border-top-left-radius: var(--radius-lg);
+    background: var(--color-background-overlay);
     color: var(--color-white);
     text-align: center;
   }
@@ -203,7 +206,7 @@ const CarouseWrap = styled.div`
     position: absolute;
     left: 0px;
     bottom: 0px;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%);
+    background: linear-gradient(180deg, transparent 0%, var(--color-black) 100%);
     opacity: 0.1;
     z-index: 4;
   }

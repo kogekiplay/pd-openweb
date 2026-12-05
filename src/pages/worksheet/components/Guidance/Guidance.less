@@ -4,9 +4,9 @@
   right: -316px;
   bottom: 24px;
   padding: var(--space-6);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background-color: var(--color-background-primary);
-  box-shadow: 0px 10px 20px 0px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-xl);
 
   .guideImg {
     width: 100%;
@@ -47,7 +47,7 @@
     min-width: 90px;
     line-height: 32px;
     min-height: 32px;
-    border-radius: 16px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-primary-dark);
     &:hover {
       background-color: var(--color-primary);
@@ -58,7 +58,7 @@
 .guidanceCircle {
   position: absolute;
   z-index: 20;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   border: 5px solid var(--color-primary-dark);
   pointer-events: none;
   animation-name: scaleAnimate;
@@ -68,7 +68,7 @@
   animation-iteration-count: infinite;
   animation-fill-mode: forwards;
   &.dark {
-    border-color: #000000cc;
+    border-color: var(--color-background-inverse);
     z-index: 100;
   }
 }
@@ -102,9 +102,9 @@
   font-weight: 600;
   padding: 9px 14px;
   margin-top: 5px;
-  border-radius: 0 16px 16px;
+  border-radius: 0 var(--radius-xl) var(--radius-xl);
   background-color: var(--color-primary-dark);
-  box-shadow: 0px 3px 8px 0px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-md);
   animation-name: translateXAnimate;
   animation-timing-function: cubic-bezier(0.16, 0.32, 0.62, 0.79);
   animation-duration: 1s;
@@ -112,7 +112,7 @@
   animation-iteration-count: infinite;
   animation-fill-mode: forwards;
   &.dark {
-    background-color: #000000cc;
+    background-color: var(--color-background-inverse);
   }
 }
 

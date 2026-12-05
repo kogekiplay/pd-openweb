@@ -19,7 +19,7 @@ const TABS = [
   { key: 'byUser', label: _l('按成员') },
 ];
 export default class UseAnalytics extends Component<any, any> {
-  constructor(props) {
+  constructor(props: { match: { params: { type?: string } } }) {
     super(props);
     const { type } = _.get(props, 'match.params');
     this.state = {

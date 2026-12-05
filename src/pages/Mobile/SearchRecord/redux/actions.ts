@@ -1,11 +1,21 @@
 import sheetAjax from 'src/api/worksheet';
+import type { AppDispatch } from 'src/redux/types';
 import { WORKSHEET_TABLE_PAGESIZE } from 'src/pages/worksheet/constants/enum';
 
 let request: ApiResult | null = null;
 
 export const changeSearchSheetRows =
-  ({ worksheetId, appId, viewId, keyWords, pageIndex }: { worksheetId?: string; appId?: string; viewId?: string; pageIndex?: number; [key: string]: any }, callback) =>
-  dispatch => {
+  (
+    { worksheetId, appId, viewId, keyWords, pageIndex }: {
+      worksheetId?: string;
+      appId?: string;
+      viewId?: string;
+      pageIndex?: number;
+      [key: string]: any;
+    },
+    callback?: (hasMore: boolean) => void,
+  ) =>
+  (dispatch: AppDispatch) => {
     if (request) {
       request.abort();
     }

@@ -118,7 +118,14 @@ const CardWrapper = styled.div`
   }
 `;
 
-export default function CreateSyncTask(props) {
+type Connector = { id: string; type: string; className?: string; iconBgColor?: string; formData?: object };
+
+export default function CreateSyncTask(props: {
+  currentProjectId: string;
+  source: Connector;
+  dest: Connector;
+  [key: string]: unknown;
+}) {
   const { currentProjectId, source, dest } = props;
   const [syncType, setSyncType] = useState(SYNC_TYPE.NO_SELECT);
 

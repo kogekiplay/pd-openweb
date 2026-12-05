@@ -29,7 +29,7 @@
     margin-left: 10px;
     font-size: var(--font-xs);
     width: 190px;
-    color: var(--color-text-placeholder);
+    color: var(--color-text-secondary);
   }
   &Name {
     color: var(--color-text-title);
@@ -59,7 +59,10 @@
     justify-content: flex-end;
     margin-left: 10px;
     .btn {
-      color: rgba(48, 53, 58, 0.43);
+      color: var(--color-text-tertiary);
+      &:hover {
+        color: var(--color-text-primary);
+      }
     }
   }
   &Error {

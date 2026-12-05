@@ -1,7 +1,7 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Dialog, FunctionWrap, LoadDiv, ScrollView, SvgIcon } from 'ming-ui';
+import { Dialog, FunctionWrap, Icon, LoadDiv, ScrollView, SvgIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import packageVersionAjax from 'src/pages/workflow/api/packageVersion';
 import { pathCompletion } from 'src/utils/common';
@@ -154,7 +154,7 @@ class SelectIntegrationApi extends Component<any, any> {
 
     return (
       <div className={cx('searchBox', { searchLink: type === 'link' })}>
-        <i className="icon-search Font18" onClick={() => this.handleSearch(type)}></i>
+        <Icon icon="search" className="Font18" onClick={() => this.handleSearch(type)} />
         <input
           name="functionsDialogSelectIntegrationApi"
           autoComplete="off"
@@ -170,10 +170,11 @@ class SelectIntegrationApi extends Component<any, any> {
           }}
         />
         {this.state[keyName] && (
-          <i
-            className="icon-cancel textTertiary Font15 pointer"
+          <Icon
+            icon="cancel"
+            className="textTertiary Font15 pointer"
             onClick={() => this.setState({ [keyName]: '', ...pageIndex }, () => this.handleSearch(type))}
-          ></i>
+          />
         )}
       </div>
     );
@@ -244,7 +245,7 @@ class SelectIntegrationApi extends Component<any, any> {
               ) : !linkLoading && _.isEmpty(linkList) ? (
                 <div className="emptyChildContent emptyLink">
                   <span className="emptyIcon">
-                    <i className="textDisabled icon-connect" />
+                    <Icon icon="connect" className="textDisabled" />
                   </span>
                   <span className="Font15 textTertiary Bold">{_l('暂无可用连接')}</span>
                 </div>
@@ -271,7 +272,7 @@ class SelectIntegrationApi extends Component<any, any> {
                         <img src={item.iconName} />
                       ) : (
                         <div className="defaultApi">
-                          <i className="icon-connect"></i>
+                          <Icon icon="connect" />
                         </div>
                       )}
                       <span className="ellipsis">{item.name}</span>
@@ -283,7 +284,7 @@ class SelectIntegrationApi extends Component<any, any> {
             </div>
             <div className="groupBottom" onClick={this.handleClick}>
               {_l('去集成中心添加')}
-              <i className="icon-launch mLeft8 Font14"></i>
+              <Icon icon="launch" className="mLeft8 Font14" />
             </div>
           </div>
 
@@ -293,7 +294,7 @@ class SelectIntegrationApi extends Component<any, any> {
             ) : !apiLoading && (_.isEmpty(apiList) || _.isEmpty(linkList)) ? (
               <div className="emptyChildContent">
                 <span className="emptyIcon">
-                  <i className="textDisabled icon-api" />
+                  <Icon icon="api" className="textDisabled" />
                 </span>
                 <span className="Font15 textTertiary Bold">{_l('暂无可用API')}</span>
               </div>
@@ -329,7 +330,7 @@ class SelectIntegrationApi extends Component<any, any> {
                               <img src={child.apiPackage.iconName} />
                             ) : (
                               <div className="defaultIcon">
-                                <i className="icon-connect"></i>
+                                <Icon icon="connect" />
                               </div>
                             )}
                           </Tooltip>

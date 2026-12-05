@@ -57,7 +57,7 @@ const WfCard = styled.div`
   position: relative;
   background: var(--color-background-card);
   border: 1px solid var(--color-border-secondary);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   padding: var(--space-4) var(--space-5);
   padding-right: 40px;
   box-shadow: var(--shadow-sm);
@@ -90,7 +90,7 @@ const TriggerBadge = styled.span<CardStyle>`
   align-items: center;
   height: 22px;
   padding: 0 10px;
-  border-radius: 11px;
+  border-radius: var(--radius-pill);
   border: 1px solid ${p => p.$border || 'var(--color-border-secondary)'};
   background: ${p => p.$bg || 'var(--color-background-card)'};
   font-size: var(--font-xs);

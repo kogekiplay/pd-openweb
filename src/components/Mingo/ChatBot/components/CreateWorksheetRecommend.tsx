@@ -40,7 +40,7 @@ const RecommendItem = styled.div`
   display: flex;
   flex-direction: column;
   gap: 3px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-secondary);
   padding: 10px;
   cursor: pointer;

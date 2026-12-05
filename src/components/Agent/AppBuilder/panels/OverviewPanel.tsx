@@ -6,7 +6,7 @@ const Wrap = styled.div`
   margin: 0 auto;
   background: var(--color-background-card);
   border: 1px solid var(--color-border-secondary);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   padding: 28px var(--space-8);
   box-shadow: var(--shadow-sm);
 `;

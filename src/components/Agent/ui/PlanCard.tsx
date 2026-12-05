@@ -1,6 +1,6 @@
 import styled, { css, keyframes } from 'styled-components';
 import { SvgIcon } from 'ming-ui';
-import { colors, radii, spacing } from './tokens';
+import { colors, spacing } from './tokens';
 
 // plan 产出的 appIcon 是 HAP customIcon 字体类（sys_ 前缀），按 URL 渲染 SVG。
 const customIconUrl = (fileName: string) => `https://fp1.mingdaoyun.cn/customIcon/${fileName}.svg`;
@@ -12,7 +12,7 @@ const flow = keyframes`
 
 const baseBorder = css`
   position: relative;
-  border-radius: ${radii.card};
+  border-radius: var(--radius-md);
   border: 1px solid ${colors.borderStrong};
   background: ${colors.backgroundCard};
 `;
@@ -65,13 +65,13 @@ const IconBox = styled.div`
   height: 32px;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: ${p => p.$color || 'var(--color-success)'};
-  color: #fff;
+  color: var(--color-white);
 
   i {
     font-size: var(--font-2xl);
-    color: #fff;
+    color: var(--color-white);
   }
 
   /* SvgIcon 外层 ReactSVG 包了一层 div，统一压成 flex 居中、消除行高基线偏移 */
@@ -149,7 +149,7 @@ export function PlanCard({
       role={onClick ? 'button' : undefined}
     >
       {!hideIcon && <IconBox $color={showPlaceholder ? 'var(--color-background-disabled)' : appColor}>
-        {appIcon ? <SvgIcon url={customIconUrl(appIcon)} fill="#fff" size={22} /> : null}
+        {appIcon ? <SvgIcon url={customIconUrl(appIcon)} fill="var(--color-white)" size={22} /> : null}
       </IconBox>}
       <Body>
         <Title title={displayTitle}>{displayTitle}</Title>

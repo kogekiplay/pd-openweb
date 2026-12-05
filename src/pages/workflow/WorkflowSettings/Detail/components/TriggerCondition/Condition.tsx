@@ -319,14 +319,14 @@ export default class Condition extends Component<any, any> {
             item.conditionId === '6') && (
             <Tooltip title={_l('当选择多个值，则表示是其中任何一个值时，即符合条件')} placement="bottomLeft">
               <span className="triggerTipIcon colorPrimary Block">
-                <i className="icon-info Font16" />
+                <Icon icon="info" className="Font16" />
               </span>
             </Tooltip>
           )}
           {(item.conditionId === '2' || item.conditionId === '4') && (
             <Tooltip title={_l('当选择多个值，则表示不是其中所有值时，才符合条件')} placement="bottomLeft">
               <span className="triggerTipIcon colorPrimary Block">
-                <i className="icon-info Font16" />
+                <Icon icon="info" className="Font16" />
               </span>
             </Tooltip>
           )}
@@ -408,7 +408,7 @@ export default class Condition extends Component<any, any> {
                   <div className="textSecondary">{_l('请选择')}</div>
                 )}
               </span>
-              <i className="ming Icon icon-default icon icon-arrow-down-border mLeft8 textSecondary" />
+              <Icon icon="arrow-down-border" className="mLeft8 textSecondary" />
             </div>
           </div>
         ) : (
@@ -428,7 +428,7 @@ export default class Condition extends Component<any, any> {
             onChange={(filedId: string) => this.switchField({ i, j, filedId })}
           />
         )}
-        <i className="icon-trash Font16 colorPrimary triggerTipIcon" onClick={() => this.deleteCondition(i, j)} />
+        <Icon icon="trash" className="Font16 colorPrimary triggerTipIcon" onClick={() => this.deleteCondition(i, j)} />
 
         {showControlsIndex === `${i}-${j}` && (
           <ActionFields
@@ -795,7 +795,7 @@ export default class Condition extends Component<any, any> {
                   {conditionValues[0] && conditionValues[0].value
                     ? moment(conditionValues[0].value).format(formatString)
                     : ''}
-                  <i className="icon-bellSchedule Font14 textSecondary" />
+                  <Icon icon="bellSchedule" className="Font14 textSecondary" />
                 </DateTime>
               </div>
             )}
@@ -823,7 +823,7 @@ export default class Condition extends Component<any, any> {
                   {conditionValues[0] && conditionValues[0].value
                     ? moment(conditionValues[0].value).format(formatString)
                     : ''}
-                  <i className="icon-bellSchedule Font14 textSecondary" />
+                  <Icon icon="bellSchedule" className="Font14 textSecondary" />
                 </DateTime>
               </div>
             )}
@@ -852,7 +852,7 @@ export default class Condition extends Component<any, any> {
                     {conditionValues[1] && conditionValues[1].value
                       ? moment(conditionValues[1].value).format(formatString)
                       : ''}
-                    <i className="icon-bellSchedule Font14 textSecondary" />
+                    <Icon icon="bellSchedule" className="Font14 textSecondary" />
                   </DateTime>
                 </div>
               )}
@@ -1027,7 +1027,7 @@ export default class Condition extends Component<any, any> {
                   showNow={false}
                   bordered={false}
                   allowClear={false}
-                  suffixIcon={<i className="icon-access_time Font14 textSecondary" />}
+                  suffixIcon={<Icon icon="access_time" className="Font14 textSecondary" />}
                   inputReadOnly
                   placeholder=""
                   format={timeFormat}
@@ -1053,7 +1053,7 @@ export default class Condition extends Component<any, any> {
                     showNow={false}
                     bordered={false}
                     allowClear={false}
-                    suffixIcon={<i className="icon-access_time Font14 textSecondary" />}
+                    suffixIcon={<Icon icon="access_time" className="Font14 textSecondary" />}
                     inputReadOnly
                     placeholder=""
                     format={timeFormat}
@@ -1463,8 +1463,9 @@ export default class Condition extends Component<any, any> {
             actualityValue={(data[i][j].toValue || []).join(', ')}
           />
         </span>
-        <i
-          className="icon-delete actionControlDel colorPrimary"
+        <Icon
+          icon="delete"
+          className="actionControlDel colorPrimary"
           onClick={() => this.updateDynamicConditionValue({ ...item, i, j, second, isDel: true })}
         />
       </div>

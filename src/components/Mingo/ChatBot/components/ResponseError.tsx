@@ -11,7 +11,7 @@ const Con = styled.div`
   font-size: var(--font-sm);
   color: var(--color-error);
   padding: 0 var(--space-3);
-  background: rgba(244, 67, 54, 0.04);
+  background: var(--color-error-bg);
   border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;

@@ -7,7 +7,7 @@ const Con = styled.div`
   margin-top: var(--space-2);
   .generate-card {
     margin-top: var(--space-2);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--color-border-primary);
     padding: var(--space-4) 14px 14px;
     background-color: var(--color-background-primary);

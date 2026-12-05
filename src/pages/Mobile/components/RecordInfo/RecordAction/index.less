@@ -27,9 +27,16 @@
     padding: 15px 15px var(--space-5);
     color: var(--color-text-tertiary);
     .closeIcon {
+      position: relative;
       width: 24px;
-      border-radius: 12px;
+      height: 24px;
+      border-radius: var(--radius-circle);
       background-color: var(--color-border-secondary);
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -6px;
+      }
     }
   }
   .btnsBox {

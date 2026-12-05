@@ -12,6 +12,8 @@ export interface CalendarEntrypointState {
 }
 
 export default class CalendarEntrypoint extends Component<any, CalendarEntrypointState> {
+  private dispose: (() => void) | undefined;
+
   constructor(props: any) {
     super(props);
     this.state = {
@@ -23,20 +25,32 @@ export default class CalendarEntrypoint extends Component<any, CalendarEntrypoin
   }
   override componentDidMount() {
     $('html').addClass('AppCalendar');
-    toolBar.bindEvent();
+    const unbindToolbar = toolBar.bindEvent();
 
     // 语言包不再动态 import：v2 那 40 个 vendor 语言文件是靠副作用往插件上注册的，
     // v7 的 locale 由 modules/calendar/fcInstance 在建实例时一次性注册（体积很小），
     // 顺带消掉了"语言包还没加载完就 init"的时序问题。
-    toolBar.init();
+    let disposeCalendar: () => void;
+    try {
+      disposeCalendar = toolBar.init();
+    } catch (error) {
+      unbindToolbar();
+      throw error;
+    }
 
-    const _this = this;
-    $('#calendar').on('openTask', function (_event, taskId: string) {
-      _this.setState({ openTaskDetail: true, taskId });
-    });
+    const $calendar = $('#calendar');
+    const onOpenTask = (_event: JQuery.TriggeredEvent, taskId: string) => this.setState({ openTaskDetail: true, taskId });
+    $calendar.on('openTask', onOpenTask);
+    this.dispose = () => {
+      $calendar.off('openTask', onOpenTask);
+      unbindToolbar();
+      disposeCalendar();
+    };
   }
   override componentWillUnmount() {
     $('html').removeClass('AppCalendar');
+    this.dispose?.();
+    this.dispose = undefined;
     destroyCalendar();
   }
   override render() {

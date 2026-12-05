@@ -30,7 +30,7 @@ const Content = styled.div`
   .appIcon {
     width: 28px;
     height: 28px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -96,9 +96,9 @@ export default function MobileMentionPopup({
               <div key={app.id} className="mentionAppItem" onClick={() => onSelect(app)}>
                 <div className="appIcon" style={{ background: app.iconColor || 'var(--color-mingo)' }}>
                   {app.iconUrl ? (
-                    <SvgIcon url={app.iconUrl} fill="#fff" size={22} />
+                    <SvgIcon url={app.iconUrl} fill="var(--color-white)" size={22} />
                   ) : (
-                    <Icon icon="dashboard" style={{ fontSize: 22, color: '#fff' }} />
+                    <Icon icon="dashboard" style={{ fontSize: 22, color: 'var(--color-white)' }} />
                   )}
                 </div>
                 <div className="appName">{app.name}</div>

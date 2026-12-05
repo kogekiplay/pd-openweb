@@ -115,6 +115,10 @@ const HorizontalConfiguredContent = styled.div<{
   ${props =>
     props.$isHorizontalPortrait &&
     `
+      padding-top: env(safe-area-inset-right, 0px);
+      padding-right: env(safe-area-inset-bottom, 0px);
+      padding-bottom: env(safe-area-inset-left, 0px);
+      padding-left: env(safe-area-inset-top, 0px);
       transform: rotate(90deg);
       transform-origin: top left;
       left: ${props.$height}px;
@@ -123,10 +127,13 @@ const HorizontalConfiguredContent = styled.div<{
     props.$isHorizontal &&
     !props.$isHorizontalPortrait &&
     `
+      padding-top: env(safe-area-inset-top, 0px);
       padding-left: constant(safe-area-inset-left);
-      padding-left: env(safe-area-inset-left);
+      padding-left: env(safe-area-inset-left, 0px);
       padding-right: constant(safe-area-inset-right);
-      padding-right: env(safe-area-inset-right);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: constant(safe-area-inset-bottom);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       max-height: 100vh;
       max-width: 100vw;
       max-height: 100dvh;
@@ -156,7 +163,7 @@ const HorizontalConfiguredContent = styled.div<{
 
     &::-webkit-scrollbar-thumb {
       background-color: var(--color-text-disabled);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
     }
   }
 
@@ -189,12 +196,18 @@ const RowHeightPopupContent = styled.div`
   }
 
   .closeIcon {
+    position: relative;
     width: 24px;
     height: 24px;
     line-height: 24px;
     text-align: center;
     border-radius: 50%;
     background: var(--color-border-secondary);
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+    }
   }
 
   .rowHeightItem {

@@ -5,6 +5,7 @@ import SortConditions from 'src/pages/worksheet/common/ViewConfig/components/Sor
 import { UN_SORT_WIDGET } from '../../../../config';
 import { RELATE_SORT_DISPLAY } from '../../../../config/setting';
 import { SettingItem } from '../../../../styled';
+import type { SettingSort } from '../../../../util/advancedSettingBoundary';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../../../util/setting';
 import type { FormControl } from 'src/utils/controlTypes';
 
@@ -13,8 +14,8 @@ const DISPLAY_OPTIONS = [
   { text: _l('自定义'), value: '1' },
 ];
 
-export default function SortConfig(props) {
-  const { data, controls = [], handleChange }: { controls: FormControl[]; [key: string]: any } = props;
+export default function SortConfig(props: { controls?: FormControl[]; [key: string]: any }) {
+  const { data, controls = [], handleChange } = props;
   const { rcsorttype } = getAdvanceSetting(data);
   const sorts = getAdvanceSetting(data, 'sorts') || [];
   const isRelateView = Boolean(data.viewId);
@@ -53,7 +54,7 @@ export default function SortConfig(props) {
           columns={controls.filter(o => !_.includes(UN_SORT_WIDGET, o.type))}
           sortConditions={choosesorts}
           showSystemControls
-          onChange={newSorts =>
+          onChange={(newSorts: SettingSort[]) =>
             handleChange(
               handleAdvancedSettingChange(data, {
                 choosesorts: JSON.stringify(newSorts),

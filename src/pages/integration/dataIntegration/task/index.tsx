@@ -67,7 +67,7 @@ const SyncTaskWrapper = styled.div`
   }
 `;
 
-export default function SyncTask(props) {
+export default function SyncTask(props: { currentProjectId: string; [key: string]: unknown }) {
   const [flag, refreshComponents] = useState(+new Date());
 
   return (

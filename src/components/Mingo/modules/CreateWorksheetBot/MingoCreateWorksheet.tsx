@@ -5,7 +5,7 @@ import { MINGO_TASK_STATUS } from 'src/components/Mingo/ChatBot/enum';
 
 const Con = styled.div`
   padding: 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-primary);
   background: var(--color-background-tertiary);
   margin-bottom: 10px;
@@ -19,7 +19,7 @@ const CreateWorksheetButton = styled.div`
   align-items: center;
   justify-content: center;
   margin-top: var(--space-3);
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
   color: var(--color-white);
   font-size: var(--font-sm);
   font-weight: bold;

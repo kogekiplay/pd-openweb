@@ -11,14 +11,14 @@ import { useAgentBus } from '../../agentBus';
 // 单选末题（含单题）选中选项即自动提交；多选末题只高亮，仍需手动点「提交」。
 // 提交：经 agentBus('ask:submit') 把作答交给 ChatPanel 打包成 ask_reply 用户消息发回。
 
-// 设计 token：卡片 #fafafa / 边框 #cccccc / r12；选项 260x56 r5 / 边框 #eaeaea / 选中 mingo 边框 + mingo 透明浅底；
+// 设计 token：次级卡片底 / 强分隔边框 / r12；选项 260x56 r5 / 轻分隔边框 / 选中 mingo 边框 + mingo 透明浅底；
 // 文字统一 14px（标题 weight 500、选项 400、按钮 700），徽标 11/400，分页计数 13/400。
 const Card = styled.div`
   display: flex;
   flex-direction: column;
   width: 100%;
   border: 1px solid var(--color-border-tertiary);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--color-background-secondary);
   ${({ $docked }) => ($docked ? 'max-height: 100%;' : 'margin: var(--space-4) 0;')}
 `;
@@ -446,14 +446,14 @@ AskSkeleton.propTypes = {
 };
 
 // —— ask_reply：用户作答回传后进入对话流，展示「问题 + 答案」总结卡（对齐设计稿作答后状态）。
-// 与提问卡同款边框卡片：#fafafa / 边框 #cccccc / r12；每题 标题(14/500) + 答案(14/400)，条目间分隔线。
+// 与提问卡同款边框卡片：卡片底 / 强分隔边框 / r12；每题 标题(14/500) + 答案(14/400)，条目间分隔线。
 const SummaryCard = styled.div`
   width: 100%;
   margin: 6px 0;
   /* 不设水平内边距：内边距落到每个条目上，分隔线才能顶到卡片左右边（与设计稿满宽分隔线一致） */
   padding: 0;
   border: 1px solid var(--color-border-tertiary);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--color-background-card);
   overflow: hidden;
   .qa {

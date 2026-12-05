@@ -22,4 +22,4 @@ function FullScreen(props: Partial<React.ComponentProps<typeof PrintQrBarCode>> 
 }
 
 export default PrintQrBarCode;
-export const printQrBarCode = props => functionWrap(FullScreen, props);
+export const printQrBarCode = (props: Parameters<typeof functionWrap>[1]) => functionWrap(FullScreen, props);

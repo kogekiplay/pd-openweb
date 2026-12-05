@@ -13,7 +13,7 @@ const Wrap = styled.div`
   .descContainer {
     width: 880px;
     margin: var(--space-6) auto 0;
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     background: var(--color-background-primary);
     .mdEditorHeader {
     }
@@ -45,14 +45,14 @@ const Wrap = styled.div`
         padding: 0 var(--space-6);
         color: var(--color-text-placeholder);
         border: 1px solid var(--color-border-secondary);
-        border-radius: 0 0 10px 10px;
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
       }
       .editorContent {
         overflow: hidden !important;
         .ck-content {
           padding: var(--space-3) var(--space-6);
           box-sizing: border-box;
-          border-radius: 0 0 10px 10px !important;
+          border-radius: 0 0 var(--radius-lg) var(--radius-lg) !important;
         }
         .ck-editor {
           min-height: 100%;
@@ -66,7 +66,7 @@ const Wrap = styled.div`
         .ck-focused {
           background: var(--color-background-primary) !important;
           border: 1px solid var(--color-primary) !important;
-          border-radius: 0 0 10px 10px !important;
+          border-radius: 0 0 var(--radius-lg) var(--radius-lg) !important;
         }
       }
       .mdEditorContent {

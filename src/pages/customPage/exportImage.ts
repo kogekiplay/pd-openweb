@@ -2,16 +2,46 @@ import domtoimage from 'dom-to-image';
 import _ from 'lodash';
 import { reportTypes } from 'statistics/Charts/reportTypes';
 
-const blobToImg = blob => {
-  return new Promise(resolve => {
-    const reader = new FileReader();
-    reader.addEventListener('load', () => {
-      const img = new Image();
-      img.src = reader.result;
-      img.addEventListener('load', () => resolve(img));
-    });
-    reader.readAsDataURL(blob);
+const waitForLoad = (target: EventTarget, start: () => void, message: string) =>
+  new Promise<void>((resolve, reject) => {
+    const cleanup = () => {
+      target.removeEventListener('load', loaded);
+      target.removeEventListener('error', failed);
+      target.removeEventListener('abort', failed);
+    };
+    const loaded = () => {
+      cleanup();
+      resolve();
+    };
+    const failed = () => {
+      cleanup();
+      reject(new Error(message));
+    };
+    target.addEventListener('load', loaded);
+    target.addEventListener('error', failed);
+    target.addEventListener('abort', failed);
+    try {
+      start();
+    } catch (error) {
+      cleanup();
+      reject(error);
+    }
   });
+
+const blobToImg = async (blob: Blob) => {
+  const reader = new FileReader();
+  await waitForLoad(reader, () => reader.readAsDataURL(blob), 'Could not read the export image');
+  const dataUrl = reader.result;
+  if (typeof dataUrl !== 'string') throw new Error('Missing export image data');
+  const img = new Image();
+  await waitForLoad(
+    img,
+    () => {
+      img.src = dataUrl;
+    },
+    'Could not decode the export image',
+  );
+  return img;
 };
 
 const imgToCanvas = img => {
@@ -87,68 +117,47 @@ const addUserWatermark = (canvas, currentProject) => {
   });
 };
 
-export const createFontLink = () => {
-  return new Promise(resolve => {
-    const link = document.createElement('link');
-    link.onload = resolve;
-    link.setAttribute('class', 'fontlinksheet');
-    link.setAttribute('rel', 'stylesheet');
-    link.setAttribute('type', 'text/css');
-    link.setAttribute('href', '/staticfiles/iconfont/iconfont.css');
-    document.head.appendChild(link);
-  });
+export const createFontLink = async () => {
+  const link = document.createElement('link');
+  link.className = 'fontlinksheet';
+  link.rel = 'stylesheet';
+  link.type = 'text/css';
+  link.href = '/staticfiles/iconfont/iconfont.css';
+  try {
+    await waitForLoad(link, () => document.head.appendChild(link), 'Could not load export fonts');
+    return link;
+  } catch (error) {
+    link.remove();
+    throw error;
+  }
 };
 
-export const exportImage = ({ pageBgColor, isUserWatermark, currentProject }): Promise<Blob | undefined> => {
-  return new Promise<Blob | undefined>(resolve => {
-    const wrap =
-      document.querySelector('.componentsWrap .react-grid-layout') || document.querySelector('.customPageContent');
-    if (!(wrap instanceof HTMLElement)) {
-      resolve(undefined);
-      return;
-    }
-    const { left: wrapLeft, top: wrapTop } = wrap.getBoundingClientRect();
-    const embedUrls = wrap.querySelectorAll('.widgetContent.embedUrl');
-    const countryLayers = [
-      ...wrap.querySelectorAll(`.statisticsCard-${reportTypes.CountryLayer}`),
-      ...wrap.querySelectorAll(`.statisticsCard-${reportTypes.WorldMap}`),
-    ]
-      .map(item => item.parentElement?.parentElement)
-      .filter((item): item is HTMLElement => item instanceof HTMLElement);
-    const { offsetWidth, offsetHeight } = wrap;
-    const fontlinksheet = document.querySelector('.fontlinksheet');
-    document.querySelectorAll('.mapboxgl-ctrl').forEach(item => {
-      item.remove();
-    });
-    domtoimage
-      .toBlob(wrap, {
-        bgcolor: pageBgColor || '#f5f5f5',
-        width: offsetWidth,
-        height: offsetHeight,
-      })
-      .then(async blob => {
-        const newImage = await blobToImg(blob);
-        const canvas = imgToCanvas(newImage);
-        const layouts = [...embedUrls, ...countryLayers].map(el => {
-          const { left, width, top, height } = el.getBoundingClientRect();
-          return {
-            left: left - wrapLeft + width / 2,
-            top: top - wrapTop + height / 2,
-          };
-        });
-        let newCanvas = await addHintWatermark(canvas, layouts);
+export const exportImage = async ({ pageBgColor, isUserWatermark, currentProject }): Promise<Blob | undefined> => {
+  const wrap =
+    document.querySelector('.componentsWrap .react-grid-layout') || document.querySelector('.customPageContent');
+  if (!(wrap instanceof HTMLElement)) return undefined;
 
-        if (isUserWatermark) {
-          newCanvas = await addUserWatermark(newCanvas, currentProject);
-        }
-
-        fontlinksheet && fontlinksheet.remove();
-        newCanvas.toBlob(blob => resolve(blob));
-      })
-      .catch((error, data) => {
-        fontlinksheet && fontlinksheet.remove();
-        console.log(error, data);
-        resolve(undefined);
-      });
+  const { left: wrapLeft, top: wrapTop } = wrap.getBoundingClientRect();
+  const embedUrls = wrap.querySelectorAll('.widgetContent.embedUrl');
+  const countryLayers = [
+    ...wrap.querySelectorAll(`.statisticsCard-${reportTypes.CountryLayer}`),
+    ...wrap.querySelectorAll(`.statisticsCard-${reportTypes.WorldMap}`),
+  ]
+    .map(item => item.parentElement?.parentElement)
+    .filter((item): item is HTMLElement => item instanceof HTMLElement);
+  const { offsetWidth, offsetHeight } = wrap;
+  const blob = await domtoimage.toBlob(wrap, {
+    bgcolor: pageBgColor || '#f5f5f5',
+    width: offsetWidth,
+    height: offsetHeight,
+    filter: (node: Node) => !(node instanceof Element && node.classList.contains('mapboxgl-ctrl')),
   });
+  const canvas = imgToCanvas(await blobToImg(blob));
+  const layouts = [...embedUrls, ...countryLayers].map(el => {
+    const { left, width, top, height } = el.getBoundingClientRect();
+    return { left: left - wrapLeft + width / 2, top: top - wrapTop + height / 2 };
+  });
+  await addHintWatermark(canvas, layouts);
+  if (isUserWatermark) await addUserWatermark(canvas, currentProject);
+  return new Promise(resolve => canvas.toBlob(result => resolve(result ?? undefined)));
 };

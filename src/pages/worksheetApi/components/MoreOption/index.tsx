@@ -5,7 +5,7 @@ import appManagementAjax from 'src/api/appManagement';
 import SecretKey from '../SecretKey';
 
 const UnwrappedMoreOption = class MoreOption extends Component<any, any> {
-  constructor(props) {
+  constructor(props: { data?: { remark?: string }; [key: string]: unknown }) {
     super(props);
     const { data = {} } = props;
     const { remark } = data;

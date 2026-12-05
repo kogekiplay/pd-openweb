@@ -59,7 +59,7 @@ const MingoContentWrap = styled.div`
       justify-content: center;
       padding: 0 var(--space-2);
       height: 30px;
-      border-radius: 30px;
+      border-radius: var(--radius-pill);
       color: var(--color-text-secondary);
       margin-bottom: 6px;
       .starIcon {

@@ -21,18 +21,24 @@ import FilterInput, { NumberTypes, TextTypes } from './Inputs';
 import { conditionAdapter, turnControl, validate } from './utils';
 
 const Con = styled.div`
-  padding-bottom: calc(constant(safe-area-inset-bottom) - var(--space-5));
-  padding-bottom: calc(env(safe-area-inset-bottom) - var(--space-5));
+  padding-bottom: max(0px, calc(constant(safe-area-inset-bottom) - 6px));
+  padding-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - 6px));
   background-color: var(--color-background-card);
   .header {
     padding: 10px 15px;
     justify-content: flex-end;
   }
   .close {
+    position: relative;
     font-weight: bold;
     padding: 5px;
     border-radius: 50%;
     background-color: var(--color-border-secondary);
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+    }
   }
   .body {
     padding: 0 15px;
@@ -65,7 +71,7 @@ const Con = styled.div`
 
 const Item = styled.div`
   .controlName {
-    color: ${({ requiredError }) => (requiredError ? 'red' : 'var(--color-text-title)')};
+    color: ${({ requiredError }) => (requiredError ? 'var(--color-error)' : 'var(--color-text-title)')};
   }
 `;
 const SpaceLine = styled.div`
@@ -80,7 +86,7 @@ const SavedItem = styled.div`
   display: inline-block;
   margin: 0 var(--space-3) var(--space-3) 0;
   padding: var(--space-1) var(--space-3);
-  border-radius: 28px;
+  border-radius: var(--radius-pill);
   max-width: 200px;
   -webkit-user-select: none;
   -moz-user-select: none;

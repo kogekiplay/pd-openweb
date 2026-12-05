@@ -91,35 +91,34 @@ export default function CustomPageHeader(props) {
     };
   }, [pageId]);
 
-  const saveImage = () => {
+  const saveImage = async () => {
     const imageName = `${showAppName ? `${showAppName}_` : ''}${showName}_${moment().format('_YYYYMMDDHHmmSS')}.png`;
     const isUserWatermark =
       md.global.Account.accountId &&
       (getCurrentProject(projectId, true).enabledWatermark ||
         (md.global.Account.watermark == 1 && md.global.Account.isPortal));
     setExportLoading(true);
-    window.customPageWindowResize && window.customPageWindowResize();
-    Promise.all([import('file-saver'), import('src/pages/customPage/exportImage')])
-      .then(([{ saveAs }, { createFontLink, exportImage }]) => {
-        return createFontLink()
-          .then(
-            // 函数组件里 this 本来就是 undefined；exportImage 是只收一个参数的箭头函数，绑什么都一样
-            exportImage.bind(null, {
-              pageBgColor: pageConfig.pageBgColor,
-              isUserWatermark,
-              currentProject:
-                md.global.Account.accountId && projectId !== 'external' ? getCurrentProject(projectId, true) : {},
-            }),
-          )
-          .then(blob => {
-            if (!blob) return;
-            saveAs(blob, imageName);
-          });
-      })
-      .catch(error => {
-        console.log(error);
-      })
-      .finally(() => setExportLoading(false));
+    let fontLink: HTMLLinkElement | undefined;
+    try {
+      window.customPageWindowResize?.();
+      const [{ saveAs }, { createFontLink, exportImage }] = await Promise.all([
+        import('file-saver'),
+        import('src/pages/customPage/exportImage'),
+      ]);
+      fontLink = await createFontLink();
+      const blob = await exportImage({
+        pageBgColor: pageConfig.pageBgColor,
+        isUserWatermark,
+        currentProject:
+          md.global.Account.accountId && projectId !== 'external' ? getCurrentProject(projectId, true) : {},
+      });
+      if (blob) saveAs(blob, imageName);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      fontLink?.remove();
+      setExportLoading(false);
+    }
   };
 
   const handleUpdatePage = obj => {

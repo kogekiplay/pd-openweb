@@ -8,7 +8,7 @@ import FilterConfig from 'src/pages/worksheet/common/WorkSheetFilter/common/Filt
 import type { FilterWireItem } from 'src/pages/worksheet/common/WorkSheetFilter/filterModelTypes';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function FilterData(props) {
+export default function FilterData(props: { controls: FormControl[]; [key: string]: any }) {
   const {
     projectId,
     appId,
@@ -16,13 +16,13 @@ export default function FilterData(props) {
     controls,
     config,
     onChangeConfig,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const { isFilter, filterConditions = [] } = config;
   const [visible, setVisible] = useState(false);
   const [filter, setFilter] = useState<FilterWireItem[]>([]);
   const filterItemTexts = filterData(controls, filterConditions);
 
-  const handleChangeConfig = data => {
+  const handleChangeConfig = (data: { isFilter?: boolean; filterConditions?: FilterWireItem[] }) => {
     onChangeConfig({
       ...config,
       ...data,

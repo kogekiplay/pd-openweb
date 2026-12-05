@@ -15,7 +15,7 @@
   vertical-align: middle;
   margin-right: 10px;
   padding: 0 9px;
-  border-radius: 40px;
+  border-radius: var(--radius-pill);
   color: var(--color-text-primary);
   background-color: var(--hap-relate-record-tag-background, var(--color-background-overlay-light));
 }
@@ -28,20 +28,22 @@
     padding: 0 var(--space-2);
     line-height: 21px;
     vertical-align: middle;
-    border-radius: 40px;
+    border-radius: var(--radius-pill);
     color: var(--color-text-primary);
     background-color: var(--color-background-overlay-light);
     .deleteIcon {
-      color: rgba(0, 0, 0, 0.7);
+      color: var(--color-text-secondary);
       &:hover {
-        color: rgba(0, 0, 0, 1);
+        color: var(--color-text-primary);
       }
     }
     &.colored {
       .deleteIcon {
-        color: rgba(255, 255, 255, 0.7);
+        color: var(--color-white);
+        opacity: 0.7;
         &:hover {
-          color: rgba(255, 255, 255, 1);
+          color: var(--color-white);
+          opacity: 1;
         }
       }
     }
@@ -192,11 +194,11 @@
     margin-bottom: var(--space-1);
     font-size: var(--font-sm);
     color: var(--color-text-primary);
-    background-color: rgba(80, 120, 150, 0.08);
+    background-color: var(--color-background-tertiary);
     height: 21px;
     line-height: 21px;
     margin-right: 6px;
-    border-radius: 13px;
+    border-radius: var(--radius-pill);
     padding: 0 var(--space-2);
     &.disabledDepartmentOrRole {
       color: var(--color-text-secondary) !important;
@@ -243,7 +245,7 @@
     height: 21px;
     line-height: 21px;
     margin-right: 6px;
-    border-radius: 13px;
+    border-radius: var(--radius-pill);
     .icon-close {
       line-height: 22px;
       &:hover {
@@ -581,7 +583,7 @@
     height: 21px;
     line-height: 21px;
     text-align: center;
-    border-radius: 21px;
+    border-radius: var(--radius-circle);
     border: 1px solid var(--color-border-primary);
   }
 }
@@ -674,11 +676,13 @@
     .ant-select-selection-item-remove {
       right: 14px;
       svg {
-        color: rgba(255, 255, 255, 0.7);
+        color: var(--color-white);
+        opacity: 0.7;
       }
       &:hover {
         svg {
-          color: rgba(255, 255, 255, 1);
+          color: var(--color-white);
+          opacity: 1;
         }
       }
     }
@@ -772,7 +776,7 @@
 .subList {
   .cell.cellControlErrorStatus:not(.isediting) {
     box-shadow: unset !important;
-    background-color: rgba(244, 67, 54, 0.08) !important;
+    background-color: var(--color-error-bg) !important;
     &:before {
       content: '';
       position: absolute;

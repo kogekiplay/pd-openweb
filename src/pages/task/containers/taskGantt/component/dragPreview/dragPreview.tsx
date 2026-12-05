@@ -3,7 +3,7 @@ import moment from 'moment';
 import './dragPreview.less';
 
 export default class DragPreview extends Component<any, any> {
-  constructor(props) {
+  constructor(props: DragPreview['props']) {
     super(props);
   }
 

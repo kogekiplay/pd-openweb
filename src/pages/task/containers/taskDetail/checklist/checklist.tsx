@@ -7,6 +7,7 @@ import { DragSource, DropTarget } from 'src/components/dnd/legacyDecorators';
 import cx from 'classnames';
 import copy from 'src/utils/copyToClipboard';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ClickAway from 'ming-ui/components/ClickAway';
 import Textarea from 'ming-ui/components/Textarea';
@@ -48,23 +49,23 @@ class ChecklistOperator extends Component<any, any> {
         onClickAway={() => this.props.isShowOperator()}
       >
         <li className="bgColorPrimary" onClick={() => this.props.updateChecklistName()}>
-          <i className="icon-edit" />
+          <Icon icon="edit" />
           {_l('重命名')}
         </li>
         <li className="bgColorPrimary clipboard">
-          <i className="icon-task-new-copy Font14" />
+          <Icon icon="task-new-copy" className="Font14" />
           {_l('复制清单')}
           <Tooltip
             title={_l('复制后，在要使用的清单中点击“添加检查项”并粘贴文本，将会自动创建复制的检查项。')}
             placement="bottomLeft"
           >
             <span className="mLeft25">
-              <i className="icon-help" />
+              <Icon icon="help" />
             </span>
           </Tooltip>
         </li>
         <li className="bgColorPrimary" onClick={() => this.props.removeCheckList()}>
-          <i className="icon-trash" />
+          <Icon icon="trash" />
           {_l('删除清单')}
         </li>
       </ClickAwayable>
@@ -268,7 +269,7 @@ let Checklist: any = class Checklist extends Component<any, any> {
       return (
         <div className="taskChecklist">
           <div className="taskChecklistHead">
-            <i className="icon-list" />
+            <Icon icon="list" />
             <div
               className={cx('taskChecklistName Font14', {
                 Hidden: this.state.isEditName,
@@ -291,8 +292,9 @@ let Checklist: any = class Checklist extends Component<any, any> {
               />
             ) : undefined}
             {this.props.noAuth ? undefined : (
-              <i
-                className={cx('icon-moreop pointer colorPrimary', {
+              <Icon
+                icon="moreop"
+                className={cx('pointer colorPrimary', {
                   Hidden: this.state.isEditName,
                 })}
                 onClick={() => this.setState({ isShowOperator: true })}
@@ -323,8 +325,9 @@ let Checklist: any = class Checklist extends Component<any, any> {
             ) : undefined}
             <Tooltip title={isHidden ? _l('展开') : _l('收起')}>
               <span className="taskDetailFold">
-                <i
-                  className={cx('pointer colorPrimary', isHidden ? 'icon-arrow-down-border' : 'icon-arrow-up-border')}
+                <Icon
+                  icon={isHidden ? 'arrow-down-border' : 'arrow-up-border'}
+                  className="pointer colorPrimary"
                   onClick={() => this.props.updateTaskFoldStatus(data.checkListId)}
                 />
               </span>
@@ -395,7 +398,7 @@ let Checklist: any = class Checklist extends Component<any, any> {
                     this.props.noDragIndexUpdate(this.props.index);
                   }}
                 >
-                  <i className="icon-plus" />
+                  <Icon icon="plus" />
                   {_l('一个检查项')}
                 </span>
               )}

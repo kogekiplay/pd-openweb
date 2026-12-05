@@ -25,6 +25,11 @@ try {
   assert.equal(pass.status, 0);
   assert.match(pass.stdout, /Running 1 spec.*concurrency 2/);
   assert.match(pass.stdout, /1\/1 passed/);
+  assert.doesNotMatch(pass.stdout, /Slowest/);
+  const timed = run(['--filter', 'pass', '--slowest', '10']);
+  assert.equal(timed.status, 0);
+  assert.match(timed.stdout, /Slowest 1 spec\(s\):\n  \d+ ms  src\/nested\/pass\.spec\.ts/);
+  assert.match(timed.stdout, /1\/1 passed/);
   const missing = run(['--filter', 'absent']);
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /No specs match/);
@@ -37,10 +42,12 @@ try {
   assert.equal(known.status, 0);
   assert.match(known.stdout, /known-failure.*known\.spec\.ts/);
   assert.match(known.stdout, /1 spec\(s\) contain quarantined/);
-  const timeout = run(['--filter', 'timeout', '--timeout', '1000']);
+  const timeout = run(['--timeout', '1000', '--slowest', '1']);
   assert.equal(timeout.status, 1);
   assert.match(timeout.stdout, /TIMEOUT.*timeout\.spec\.ts/);
   assert.match(timeout.stdout, /SIGKILL/);
+  assert.match(timeout.stdout, /Slowest 1 spec\(s\):\n  \d+ ms  CI\/timeout\.spec\.ts/);
+  assert.match(timeout.stdout, /2\/4 passed/);
   const defaults = run(['--filter', 'pass', '--concurrency', 'not-number', '--timeout']);
   assert.equal(defaults.status, 0);
   assert.match(defaults.stdout, /concurrency 1/);

@@ -42,8 +42,8 @@ interface ToolbarModule {
     isComplete: boolean;
   };
   Comm: typeof Comm;
-  Calendar: { init: () => void; rememberClickRefresh: () => void };
-  Event: () => void;
+  Calendar: typeof Calendar;
+  Event: () => () => void;
   Method: {
     init: () => void;
     getIcsUrl: () => void;
@@ -58,7 +58,7 @@ interface ToolbarModule {
     addOtherUser: (users: CalendarOtherUser[], isPrepend?: boolean) => void;
   };
   inviteCalendarMethod: InviteCalendarMethods;
-  Export: { init: () => void; bindEvent: () => void };
+  Export: { init: () => () => void; bindEvent: () => () => void };
 }
 
 const Toolbar = {} as ToolbarModule;
@@ -461,7 +461,7 @@ Toolbar.Event = function () {
       );
     });
 
-  $(document).on('click', function (event) {
+  const onDocumentClick = (event: JQuery.ClickEvent) => {
     var $target = $(event.target);
 
     // 任务分类隐藏
@@ -481,7 +481,9 @@ Toolbar.Event = function () {
     if (!$(event.target).closest('.classificationCalendarList .colorBlockMain').length) {
       $('.classificationCalendarList .colorBlockMain').hide();
     }
-  });
+  };
+  $(document).on('click', onDocumentClick);
+  return () => { $(document).off('click', onDocumentClick); };
 };
 
 // 绑定方法
@@ -993,10 +995,16 @@ Toolbar.Export = {
     }
 
     // 初始化执行
-    Toolbar.Calendar.init();
-    Toolbar.Method.init();
-    Toolbar.Method.calendarRemind();
-    Toolbar.Method.otherUsers();
+    const disposeCalendar = Toolbar.Calendar.init();
+    try {
+      Toolbar.Method.init();
+      Toolbar.Method.calendarRemind();
+      Toolbar.Method.otherUsers();
+    } catch (error) {
+      disposeCalendar();
+      throw error;
+    }
+    return disposeCalendar;
   },
   bindEvent: Toolbar.Event,
 };

@@ -1,8 +1,16 @@
 import React from 'react';
 import ClickAway from 'ming-ui/components/ClickAway';
 
+interface DepartmentActionProps {
+  isShowAct?: boolean | undefined;
+  isTop?: boolean | undefined;
+  isPosition?: boolean | undefined;
+  deleteFn: () => void;
+  setToTop?: (() => void) | undefined;
+}
+
 const UnwrappedDepartmentAction = class DepartmentAction extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: DepartmentActionProps) {
     super(props);
   }
 

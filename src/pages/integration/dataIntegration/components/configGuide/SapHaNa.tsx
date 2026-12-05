@@ -1,6 +1,6 @@
 import './index.less';
 
-export default function SapHaNa(props) {
+export default function SapHaNa(props: { type: string }) {
   const { type } = props;
   return type === 'source' ? (
     <div className="guideContent">

@@ -14,7 +14,7 @@ export default class DropdownWrapper extends Component<any, DropdownWrapperState
     visible: PropTypes.bool,
     downElement: PropTypes.element,
   };
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.state = {
       visible: false,

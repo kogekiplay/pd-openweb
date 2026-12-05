@@ -150,55 +150,57 @@ class PrintForm extends React.Component<any, any> {
     });
   };
 
-  getParamFn = (cb?: (() => void) | undefined) => {
-    if (location.href.indexOf('printForm') > -1) {
-      const { params = {} } = this.state;
-      const { key } = params;
-
-      webCacheAjax.get({ key, moduleType: 1 }).then(res => {
-        if (res.data) {
-          const data = safeParse(res.data) || {};
-          const { appDetail, worksheetInfo, shareShortUrls, shareUrl, ...cacheParams } = data;
-          const { params, printData } = this.state;
-          const isMobile = browserIsMobile();
-
-          if (isMobile && !getPssId() && data.clientId) {
-            window.clientId = data.clientId;
-            sessionStorage.setItem('clientId', data.clientId);
-          }
-
-          this.setState(
-            {
-              params: {
-                ...params,
-                ...cacheParams,
-                ...(isMobile ? { type: typeForCon.PREVIEW } : {}),
-              },
-              printData: {
-                allowDownloadPermission: data.allowDownloadPermission,
-                allowEditAfterPrint: data.allowEditAfterPrint,
-                ...printData,
-                name: data.name,
-              },
-              basicRowId: data.rowIds?.[0] || '',
-              cacheData: {
-                appDetail,
-                worksheetInfo,
-                shareShortUrls,
-                shareUrl,
-              },
-            },
-            () => {
-              cb ? cb() : this.getWorksheet();
-            },
-          );
-        } else {
-          cb && cb();
-        }
-      });
-    } else {
+  getParamFn = async (cb?: () => void) => {
+    if (location.href.indexOf('printForm') < 0) {
       // 表单设置 - 编辑模板进入
-      cb ? cb() : this.getWorksheet();
+      return cb ? cb() : this.getWorksheet();
+    }
+
+    const { params: { key } = {} } = this.state;
+    try {
+      const res = await webCacheAjax.get({ key, moduleType: 1 });
+      const data = res?.data && safeParse(res.data);
+      if (!data?.worksheetId) {
+        this.setState({ isLoading: false, error: 'previewCache' });
+        return;
+      }
+      const { appDetail, worksheetInfo, shareShortUrls, shareUrl, ...cacheParams } = data;
+      const { params, printData } = this.state;
+      const isMobile = browserIsMobile();
+
+      if (isMobile && !getPssId() && data.clientId) {
+        window.clientId = data.clientId;
+        sessionStorage.setItem('clientId', data.clientId);
+      }
+
+      this.setState(
+        {
+          error: false,
+          params: {
+            ...params,
+            ...cacheParams,
+            ...(isMobile ? { type: typeForCon.PREVIEW } : {}),
+          },
+          printData: {
+            allowDownloadPermission: data.allowDownloadPermission,
+            allowEditAfterPrint: data.allowEditAfterPrint,
+            ...printData,
+            name: data.name,
+          },
+          basicRowId: data.rowIds?.[0] || '',
+          cacheData: {
+            appDetail,
+            worksheetInfo,
+            shareShortUrls,
+            shareUrl,
+          },
+        },
+        () => {
+          cb ? cb() : this.getWorksheet();
+        },
+      );
+    } catch {
+      this.setState({ isLoading: false, error: 'previewCache' });
     }
   };
 
@@ -924,14 +926,6 @@ class PrintForm extends React.Component<any, any> {
     const { type, isDefault, worksheetId, viewId, rowIds } = params;
     let { receiveControls = [], systemControl = [] }: { receiveControls: FormControl[]; [key: string]: any } = printData;
 
-    if (!worksheetId) {
-      return '';
-    }
-
-    if (isLoading) {
-      return <LoadDiv className="loadDivPrint" />;
-    }
-
     if (error) {
       return (
         <div className="error TxtMiddle TxtCenter">
@@ -942,10 +936,20 @@ class PrintForm extends React.Component<any, any> {
             }}
           >
             <div className="unnormalIcon InlineBlock"></div>
-            <div className="textSecondary mTop30">{_l('记录或模板已删除')}</div>
+            <div className="textSecondary mTop30">
+              {error === 'previewCache' ? _l('加载失败，请重试') : _l('记录或模板已删除')}
+            </div>
           </div>
         </div>
       );
+    }
+
+    if (!worksheetId) {
+      return '';
+    }
+
+    if (isLoading) {
+      return <LoadDiv className="loadDivPrint" />;
     }
 
     let data = {

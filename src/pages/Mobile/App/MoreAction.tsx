@@ -16,11 +16,17 @@ const ModalWrap = styled(Popup)`
     .header {
       padding: var(--space-5) 15px 0;
       .closeIcon {
+        position: relative;
         width: 24px;
         height: 24px;
         text-align: center;
         border-radius: 50%;
         background-color: var(--color-border-secondary);
+        &::after {
+          content: '';
+          position: absolute;
+          inset: -6px;
+        }
         .icon {
           line-height: 24px;
         }
@@ -42,7 +48,10 @@ const ModalWrap = styled(Popup)`
       overflow-y: auto;
     }
     .active {
-      color: var(--color-yellow) !important;
+      color: var(--color-text-primary) !important;
+      &.icon {
+        color: var(--color-warning) !important;
+      }
     }
     .lightColor {
       color: var(--color-warning-text) !important;

@@ -19,8 +19,8 @@ const transitionTypes = [
   WIDGETS_TO_API_TYPE_ENUM.CASCADER,
 ];
 
-function FilterDefaultValue(props) {
-  const { appPkg, urlParams = [], filter, dataType, allControls, sheet, setFilter, firstControlData }: { allControls: FormControl[]; [key: string]: any } = props;
+function FilterDefaultValue(props: { allControls: FormControl[]; [key: string]: any }) {
+  const { appPkg, urlParams = [], filter, dataType, allControls, sheet, setFilter, firstControlData } = props;
   const { advancedSetting = {} } = filter;
   const { projectId } = appPkg;
   const defsource = _.pick(
@@ -90,7 +90,7 @@ function FilterDefaultValue(props) {
           navfilters: advancedSetting.showNavfilters ? advancedSetting.showNavfilters : advancedSetting.navfilters,
         }}
         worksheetControls={allControls}
-        updateViewSet={data => {
+        updateViewSet={(data: { values?: unknown[]; [key: string]: unknown }) => {
           const version = ++requestVersion.current;
           if (transitionTypes.includes(dataType) && !_.isEmpty(data.values)) {
             handleGetShowDefsource([

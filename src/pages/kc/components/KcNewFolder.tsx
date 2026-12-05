@@ -10,7 +10,7 @@ export default class KcNewFolder extends Component<any, any> {
     onHideAddNewFolder: PropTypes.func,
     setRef: PropTypes.func,
   };
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.state = {
       folderName: '',
@@ -25,7 +25,7 @@ export default class KcNewFolder extends Component<any, any> {
   handleNewFolder = () => {
     const { addNewFolder, onHideAddNewFolder } = this.props;
     const { folderName } = this.state;
-    addNewFolder(folderName, err => {
+    addNewFolder(folderName, (err: { validName?: string } | null | undefined) => {
       if (!err) {
         onHideAddNewFolder();
       } else if (err.validName) {
@@ -45,7 +45,7 @@ export default class KcNewFolder extends Component<any, any> {
     });
   };
 
-  handleKeyDownInFolder = evt => {
+  handleKeyDownInFolder = (evt: import('react').KeyboardEvent<HTMLInputElement>) => {
     if (evt.keyCode == 13) {
       this.handleNewFolder();
       evt.preventDefault();

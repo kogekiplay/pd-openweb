@@ -508,6 +508,79 @@ html[data-pd-desktop='1'] {
       font-weight: 600;
     }
   }
+
+  /* 资源视图（ResourceView）：左侧目录细分割线、搜索输入透明化与悬浮工具条现代浮层 */
+  .resourceView {
+    background-color: var(--pd-surface-bg);
+
+    .resourceViewLeftCon {
+      border-right: 1px solid var(--pd-border-hairline);
+      background-color: var(--pd-surface-bg);
+
+      .searchBar {
+        border-bottom: 1px solid var(--pd-border-hairline);
+
+        input {
+          background-color: transparent;
+          color: var(--pd-text-primary);
+        }
+      }
+    }
+
+    .resourceViewToolBar,
+    .valignWrappe {
+      background-color: var(--pd-elevated-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--pd-shadow-float);
+
+      .colorPrimary {
+        color: var(--pd-accent-text) !important;
+      }
+    }
+  }
+
+  /* 地图视图（MapView）：圆角悬浮控件条与地图卡片浮层（不触碰地图标记坐标） */
+  .mapViewWrap {
+    .mapViewToolBar {
+      .mapViewToolBtn {
+        background-color: var(--pd-elevated-bg);
+        border: 1px solid var(--pd-border-hairline);
+        border-radius: var(--pd-radius-md, var(--radius-md));
+        box-shadow: var(--pd-shadow-float);
+        color: var(--pd-text-secondary);
+        transition:
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          color var(--pd-duration-fast) var(--pd-ease-out-expo);
+      }
+
+      .zoomBox {
+        background-color: var(--pd-elevated-bg);
+        border: 1px solid var(--pd-border-hairline);
+        border-radius: var(--pd-radius-md, var(--radius-md));
+        box-shadow: var(--pd-shadow-float);
+        overflow: hidden;
+
+        .mapViewToolBtn {
+          border: none;
+          border-radius: 0;
+          box-shadow: none;
+        }
+
+        .separator {
+          background-color: var(--pd-border-hairline);
+        }
+      }
+    }
+
+    .mapViewCard {
+      background-color: var(--pd-elevated-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+      box-shadow: var(--pd-shadow-float);
+      color: var(--pd-text-primary);
+    }
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -535,6 +608,11 @@ html[data-pd-desktop='1'] {
         color: var(--pd-accent-text);
         box-shadow: none !important;
       }
+    }
+
+    .mapViewWrap .mapViewToolBar .mapViewToolBtn:hover {
+      background-color: var(--pd-hover-bg);
+      color: var(--pd-text-primary);
     }
   }
 }

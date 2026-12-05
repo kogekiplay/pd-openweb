@@ -34,7 +34,7 @@ const Wrap = styled.div`
 
 //  图表收藏
 export default class ChartCollect extends Component<any, any> {
-  constructor(props) {
+  constructor(props: ChartCollect['props']) {
     super(props);
     this.state = {
       loading: false,
@@ -73,7 +73,7 @@ export default class ChartCollect extends Component<any, any> {
           </div>
         ) : (
           <div>
-            {collectCharts.map(item => {
+            {collectCharts.map((item: { favoriteId: string; reportId: string; pageId: string; viewId: string }) => {
               return (
                 <div key={item.favoriteId} className="chartItemWrap flexColumn">
                   <MobileChart

@@ -59,7 +59,7 @@ ControlIconItem.propTypes = {
   control: shape({}),
 };
 
-export default function ControlSelect(props) {
+export default function ControlSelect(props: { controls?: FormControl[] | undefined; [key: string]: any }) {
   const {
     disabled,
     selected,
@@ -72,7 +72,7 @@ export default function ControlSelect(props) {
     children,
     isAppendToBody,
     onChange = () => {},
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const control = _.find(controls, { controlId: selected });
   return (
     <AddCondition

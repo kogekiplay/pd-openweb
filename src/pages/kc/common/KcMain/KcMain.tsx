@@ -7,7 +7,7 @@ import cx from 'classnames';
 import { min } from 'lodash';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { ScrollView } from 'ming-ui';
+import { Icon, ScrollView } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import LoadDiv from 'ming-ui/components/LoadDiv';
 import type { RootState } from 'src/redux/types';
@@ -484,7 +484,7 @@ class KcMain extends Component<any, any> {
             <div className={cx('kcToolbar boxSizing', { hide: !validList.length })}>
               <Tooltip title={_l('全选')}>
                 <span className="selectAll boderRadAll_3" onClick={() => selectAllItems(false)}>
-                  <i className={cx('icon-ok', { hide: !(selectAll && !selectAllUnchecked.length) })} />
+                  <Icon icon="ok" className={cx({ hide: !(selectAll && !selectAllUnchecked.length) })} />
                 </span>
               </Tooltip>
               <span className={cx('kcToolbarSingle', { hide: selectedItems.length >= 2 || !isList })}>
@@ -493,12 +493,11 @@ class KcMain extends Component<any, any> {
                   onClick={() => changeSortBy(NODE_SORT_BY.NAME)}
                 >
                   {_l('文件名')}
-                  <i
-                    className={cx(
-                      'colorPrimary',
-                      { hide: sortBy !== NODE_SORT_BY.NAME || currentRoot === PICK_TYPE.RECENT },
-                      sortType === NODE_SORT_TYPE.ASC ? 'icon-goprev' : 'icon-gonext',
-                    )}
+                  <Icon
+                    icon={sortType === NODE_SORT_TYPE.ASC ? 'goprev' : 'gonext'}
+                    className={cx('colorPrimary', {
+                      hide: sortBy !== NODE_SORT_BY.NAME || currentRoot === PICK_TYPE.RECENT,
+                    })}
                   />
                 </span>
                 <div className="kcToolbarRight transitions">
@@ -509,12 +508,11 @@ class KcMain extends Component<any, any> {
                       onClick={() => changeSortBy(NODE_SORT_BY.UPDATE_TIME)}
                     >
                       {_l('修改时间')}
-                      <i
-                        className={cx(
-                          'colorPrimary',
-                          { hide: sortBy !== NODE_SORT_BY.UPDATE_TIME || currentRoot === PICK_TYPE.RECENT },
-                          sortType === NODE_SORT_TYPE.ASC ? 'icon-goprev' : 'icon-gonext',
-                        )}
+                      <Icon
+                        icon={sortType === NODE_SORT_TYPE.ASC ? 'goprev' : 'gonext'}
+                        className={cx('colorPrimary', {
+                          hide: sortBy !== NODE_SORT_BY.UPDATE_TIME || currentRoot === PICK_TYPE.RECENT,
+                        })}
                       />
                     </span>
                   ) : (
@@ -523,12 +521,9 @@ class KcMain extends Component<any, any> {
                       onClick={() => changeSortBy(NODE_SORT_BY.UPDATE_TIME)}
                     >
                       {_l('删除时间')}
-                      <i
-                        className={cx(
-                          'colorPrimary',
-                          { hide: sortBy !== NODE_SORT_BY.UPDATE_TIME },
-                          sortType === NODE_SORT_TYPE.ASC ? 'icon-goprev' : 'icon-gonext',
-                        )}
+                      <Icon
+                        icon={sortType === NODE_SORT_TYPE.ASC ? 'goprev' : 'gonext'}
+                        className={cx('colorPrimary', { hide: sortBy !== NODE_SORT_BY.UPDATE_TIME })}
                       />
                     </span>
                   )}
@@ -539,13 +534,14 @@ class KcMain extends Component<any, any> {
                 {_l('已选中') + selectedCount + _l('项')}
                 <Tooltip title={_l('批量下载')}>
                   <span className={cx({ hide: isRecycle })}>
-                    <i className="icon-kc-hover-download colorPrimary pointer" onClick={batchDownload} />
+                    <Icon icon="kc-hover-download" className="colorPrimary pointer" onClick={batchDownload} />
                   </span>
                 </Tooltip>
                 <Tooltip title={_l('批量移动')}>
                   <span className={cx({ hide: isRecycle || isReadOnly })}>
-                    <i
-                      className="icon-task-replace colorPrimary pointer"
+                    <Icon
+                      icon="task-replace"
+                      className="colorPrimary pointer"
                       onClick={() =>
                         moveOrCopyClick(
                           NODE_OPERATOR_TYPE.MOVE,
@@ -561,25 +557,26 @@ class KcMain extends Component<any, any> {
                 </Tooltip>
                 <Tooltip title={_l('批量复制')}>
                   <span className={cx({ hide: isRecycle })}>
-                    <i
-                      className="icon-knowledge-more-folder colorPrimary pointer"
+                    <Icon
+                      icon="knowledge-more-folder"
+                      className="colorPrimary pointer"
                       onClick={() => moveOrCopyClick(NODE_OPERATOR_TYPE.COPY)}
                     />
                   </span>
                 </Tooltip>
                 <Tooltip title={_l('批量删除')}>
                   <span className={cx({ hide: isRecycle || isReadOnly })}>
-                    <i className="icon-trash colorPrimary pointer" onClick={() => removeNode(NODE_STATUS.RECYCLED)} />
+                    <Icon icon="trash" className="colorPrimary pointer" onClick={() => removeNode(NODE_STATUS.RECYCLED)} />
                   </span>
                 </Tooltip>
                 <Tooltip title={_l('批量彻底删除')}>
                   <span className={cx({ hide: !isRecycle })}>
-                    <i className="icon-trash colorPrimary pointer" onClick={() => removeNode(NODE_STATUS.DELETED)} />
+                    <Icon icon="trash" className="colorPrimary pointer" onClick={() => removeNode(NODE_STATUS.DELETED)} />
                   </span>
                 </Tooltip>
                 <Tooltip title={_l('批量还原')}>
                   <span className={cx({ hide: !isRecycle })}>
-                    <i className="icon-rotate colorPrimary pointer" onClick={restoreNode} />
+                    <Icon icon="rotate" className="colorPrimary pointer" onClick={restoreNode} />
                   </span>
                 </Tooltip>
               </span>

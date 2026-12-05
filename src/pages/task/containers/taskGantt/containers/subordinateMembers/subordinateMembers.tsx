@@ -2,7 +2,7 @@ import { Component } from 'react';
 import { connect } from 'react-redux';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
-import { UserHead } from 'ming-ui';
+import { Icon, UserHead } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ClickAway from 'ming-ui/components/ClickAway';
 import { dialogSelectUser } from 'ming-ui/functions';
@@ -208,12 +208,12 @@ class SubordinateMembers extends Component<any, SubordinateMembersState> {
     return (
       <ul className="ganttSubordinateMembersOp boxShadow5 boderRadAll_3">
         <li className="colorPrimary bgColorPrimary" onClick={() => this.lookOtherTasks(account)}>
-          <i className="icon-abstract" />
+          <Icon icon="abstract" />
           {_l('更多任务')}
         </li>
         {account.type === 4 ? (
           <li className="colorPrimary bgColorPrimary" onClick={() => this.removeMembers(account.accountId)}>
-            <i className="icon-trash" />
+            <Icon icon="trash" />
             {_l('移除')}
           </li>
         ) : undefined}
@@ -274,7 +274,7 @@ class SubordinateMembers extends Component<any, SubordinateMembersState> {
               className="ganttNetworkName colorPrimary overflow_ellipsis"
               onClick={() => this.setState({ showNetwork: !this.state.showNetwork })}
             >
-              {this.getNetWorkName()} <i className="icon-arrow-down-border" />
+              {this.getNetWorkName()} <Icon icon="arrow-down-border" />
             </div>
             {this.state.showNetwork ? (
               <ClickAwayable
@@ -289,7 +289,7 @@ class SubordinateMembers extends Component<any, SubordinateMembersState> {
                       className="overflow_ellipsis colorPrimary bgColorPrimary"
                       onClick={() => this.switchNetwork(project.projectId)}
                     >
-                      <i className="icon-business" />
+                      <Icon icon="business" />
                       {project.companyName}
                     </li>
                   );
@@ -306,7 +306,7 @@ class SubordinateMembers extends Component<any, SubordinateMembersState> {
           >
             {accountTasksKV.length === 2 && accountTasksKV[0].account.hidden && accountTasksKV[1].account.hidden ? (
               <div className="ganttSubordinateNull" style={this.ganttSubordinateNullStyle()}>
-                <i className="Font40 icon-group" />
+                <Icon icon="group" className="Font40" />
                 <div className="Font14 mTop15">{_l('您还没有下属')}</div>
                 <div className="mTop5 ganttTextAlignLeft">
                   {_l('可前往 组织管理-员工汇报关系中设置，或关注与您协作的同事，查看相关任务进展。')}
@@ -348,7 +348,7 @@ class SubordinateMembers extends Component<any, SubordinateMembersState> {
                       className="ganttMembersAddTask Font16 colorPrimary"
                       onClick={evt => this.createTask(item.account, evt)}
                     >
-                      <i className="icon-plus" />
+                      <Icon icon="plus" />
                     </span>
                   </Tooltip>
 
@@ -361,7 +361,7 @@ class SubordinateMembers extends Component<any, SubordinateMembersState> {
                       popupPlacement="bottomLeft"
                     >
                       <span className="ganttMembersOperation" onClick={evt => evt.stopPropagation()}>
-                        <i className="icon-moreop colorPrimary Font16" />
+                        <Icon icon="moreop" className="colorPrimary Font16" />
                       </span>
                     </Trigger>
                   ) : undefined}
@@ -371,10 +371,10 @@ class SubordinateMembers extends Component<any, SubordinateMembersState> {
           </ul>
 
           <div className="ganttSubordinate colorPrimary" onClick={evt => this.addFollowMembers(evt)}>
-            <i className="icon-hr_person_add Font18 mRight5" />
+            <Icon icon="hr_person_add" className="Font18 mRight5" />
             {_l('添加同事')}
             <Tooltip placement="top" title={this.tooltip()}>
-              <i className="icon-info Font14 mLeft5" />
+              <Icon icon="info" className="Font14 mLeft5" />
             </Tooltip>
           </div>
         </div>

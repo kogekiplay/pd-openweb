@@ -1,7 +1,7 @@
 import styled, { css } from 'styled-components';
 import type { ChatAttachment } from '../types';
 import { IconClose, IconFile } from './icons';
-import { colors, radii, spacing, transitions, typography } from './tokens';
+import { colors, spacing, transitions, typography } from './tokens';
 
 const Root = styled.div`
   display: flex;
@@ -22,7 +22,7 @@ const Card = styled.div`
   min-height: 106px;
   overflow: hidden;
   border: 1px solid ${colors.border};
-  border-radius: ${radii.card};
+  border-radius: var(--radius-md);
   background: ${colors.background};
 
   ${({ $status }) =>
@@ -88,7 +88,7 @@ const RemoveButton = styled.button`
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: ${radii.pill};
+  border-radius: var(--radius-pill);
   background: ${colors.background};
   color: ${colors.textMuted};
   opacity: 0;

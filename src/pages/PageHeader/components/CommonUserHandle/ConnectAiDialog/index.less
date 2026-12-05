@@ -68,7 +68,7 @@
   .configCard,
   .installCard {
     border: 1px solid var(--color-border-primary);
-    border-radius: 16px;
+    border-radius: var(--radius-xl);
     background: var(--color-background-primary);
     box-shadow: var(--shadow-sm);
   }
@@ -118,7 +118,7 @@
     height: 34px;
     padding: 0 var(--space-4);
     border: 1px solid var(--color-border-primary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--color-background-primary);
     font-size: var(--font-sm);
     font-weight: 600;
@@ -184,7 +184,7 @@
     display: flex;
     padding: var(--space-1);
     margin-top: 18px;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--pd-subtle-bg, var(--color-background-secondary));
   }
 
@@ -235,7 +235,7 @@
 
     &.ant-select,
     & .ant-select {
-      --ant-select-border-radius: 8px !important;
+      --ant-select-border-radius: var(--radius-md) !important;
       --ant-select-border-color: var(--color-border-primary) !important;
       box-shadow: none !important;
     }
@@ -257,7 +257,7 @@
     margin-top: 22px;
     padding: var(--space-4) 14px;
     background: var(--color-background-inverse);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     color: var(--color-text-inverse);
     font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
     font-size: var(--font-xs);
@@ -362,7 +362,7 @@
   .skillModuleItem {
     padding: 14px var(--space-4);
     border: 1px solid var(--color-border-primary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     cursor: pointer;
     .Checkbox-text {
       font-size: var(--font-md) !important;
@@ -430,7 +430,7 @@
 
   .installBtn {
     height: 44px;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     font-size: var(--font-md);
     font-weight: 600;
   }

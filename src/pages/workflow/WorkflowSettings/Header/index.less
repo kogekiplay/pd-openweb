@@ -20,7 +20,8 @@
       .workflowHeaderDesc div,
       .workflowHeaderTab:not(.active),
       .workflowReleaseBox {
-        color: rgba(255, 255, 255, 0.7) !important;
+        color: var(--color-white) !important;
+        opacity: 0.7;
       }
       .workflowHeaderTab.active,
       .icon-restore2:hover {
@@ -70,16 +71,11 @@
         border-bottom-color: transparent !important;
       }
     }
-    /* 【这个「已修改」胶囊在亮色下是白底白字，整个看不见】
-       上游 7.3.0（aa5338bdc）把底色从 --color-text-primary 改成了
-       --color-background-card，但字色还留着 --color-text-inverse ——
-       亮色主题里这两个都是 #ffffff。全仓就这一处这么撞，是上游的孤立笔误。
-
-       底色改回 --color-text-primary 只能修好亮色：暗色下它是 #e6e6e6，
-       配 --color-text-inverse 的 #ffffff 一样看不见（上游 7.2.0 的写法就有这个毛病，
-       只是没人在暗色下看过）。字色必须跟着换成 --color-background-card，
-       让这一对在两个主题里互为反色：
-         亮：#151515 底 / #ffffff 字   暗：#e6e6e6 底 / #222222 字 */
+    /* 【这个「已修改」胶囊在亮色下曾是白底白字，整个看不见】
+       上游 7.3.0 把底色从 --color-text-primary 改成了 --color-background-card，
+       但字色还留着 --color-text-inverse —— 亮色主题里两者都是纯白，形成孤立笔误。
+       底色改回 --color-text-primary 后，字色必须同步改为 --color-background-card，
+       确保这一对在亮暗两套主题里始终互为反色（亮色深底浅字、暗色浅底深字）。 */
     .workflowSettingsHeaderUpdateBtn {
       height: 22px;
       background: var(--color-text-primary);

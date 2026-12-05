@@ -1,13 +1,12 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
 import { generate } from '@ant-design/colors';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Button, Dialog, RichText, ScrollView, Skeleton } from 'ming-ui';
+import { Button, Dialog, ScrollView, Skeleton } from 'ming-ui';
 import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import { Absolute, FormTopImgCon } from 'worksheet/components/Basics';
-import { VerificationPass } from 'worksheet/components/ShareState';
 import PublicAppLangDropdown from 'src/components/PublicAppLangDropdown';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
 import ShareCardConfig from 'src/components/ShareCardConfig';
@@ -21,13 +20,106 @@ import { getPageConfig } from 'src/pages/FormExtend/utils';
 import { getRequest } from 'src/utils/common';
 import { getFormData, getPublicWorksheet, getPublicWorksheetInfo } from './action';
 import { FILL_STATUS } from './enum';
-import FillWorksheet from './FillWorksheet';
 import { openPublicWorksheetPayment } from './payment';
 import { getAfterSubmitJumpUrl } from './utils';
 import './index.less';
 
 const Qr = lazy(() => import('src/pages/FormExtend/PublicWorksheetConfig/components/Qr'));
 const NotFillStatus = lazy(() => import('./NotFillStatus'));
+
+function createFormSection<Props extends object>(
+  importSection: () => Promise<{ default: React.ComponentType<Props> }>,
+  Loading: React.ComponentType,
+) {
+  // All mounts of a section share the same import and retry result.
+  type Section = React.ComponentType<Props> | 'error' | undefined;
+  let section: Section;
+  let pending = false;
+  const listeners = new Set<() => void>();
+  const getSection = () => section;
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  };
+  const publish = (next: Section) => {
+    section = next;
+    listeners.forEach(listener => listener());
+  };
+  const load = async () => {
+    if (pending || (section && section !== 'error')) return;
+    pending = true;
+    publish(undefined);
+    let next: Section;
+    try {
+      ({ default: next } = await importSection());
+    } catch {
+      next = 'error';
+    }
+    pending = false;
+    publish(next);
+  };
+  return function FormSection(props: Props) {
+    const Section = useSyncExternalStore(subscribe, getSection);
+    useEffect(() => {
+      if (getSection() === undefined) void load();
+    }, []);
+    if (Section === 'error') {
+      return (
+        <div className="flexColumn alignItemsCenter pAll20" role="alert">
+          <p>{_l('加载失败，请重试')}</p>
+          <Button onClick={load}>{_l('重试')}</Button>
+        </div>
+      );
+    }
+    return Section ? <Section {...props} /> : <Loading />;
+  };
+}
+
+function FormSkeleton() {
+  return (
+    <div style={{ padding: 10 }} aria-busy="true">
+      <Skeleton
+        style={{ flex: 1 }}
+        direction="column"
+        widths={['30%', '40%', '90%', '60%']}
+        active
+        itemStyle={{ marginBottom: '10px' }}
+      />
+      <Skeleton
+        style={{ flex: 1 }}
+        direction="column"
+        widths={['40%', '55%', '100%', '80%']}
+        active
+        itemStyle={{ marginBottom: '10px' }}
+      />
+      <Skeleton
+        style={{ flex: 2 }}
+        direction="column"
+        widths={['45%', '100%', '100%', '100%']}
+        active
+        itemStyle={{ marginBottom: '10px' }}
+      />
+    </div>
+  );
+}
+
+const VerificationPass = createFormSection<{
+  validatorPassPromise: (value: string, captchaResult: object) => Promise<unknown>;
+}>(
+  () => import('worksheet/components/ShareState').then(({ VerificationPass }) => ({ default: VerificationPass })),
+  () => (
+    <div className="w100 h100 flexColumn alignItemsCenter justifyContentCenter bgPrimary" aria-busy="true">
+      <Skeleton style={{ width: 240 }} direction="column" widths={['70%', '100%', '100%']} active />
+    </div>
+  ),
+);
+const FillWorksheet = createFormSection(() => import('./FillWorksheet'), FormSkeleton);
+const RichText = createFormSection(
+  () => import('ming-ui/components/RichText'),
+  () => <Skeleton direction="column" widths={['80%', '60%']} active />,
+);
 
 const TopBar = styled.div(({ color }) => `height: 4px; background: ${color}; opacity: 1; border-radius: 0;`);
 
@@ -269,12 +361,14 @@ export default class PublicWorksheet extends React.Component<any, any> {
         onCancel={this.onClosePreFillDesc}
       >
         <PreFillWrap className="mdEditor">
-          <RichText
-            data={preFillDescConfig.content || ''}
-            className="worksheetDescription WordBreak mdEditorContent "
-            disabled={true}
-            minHeight={64}
-          />
+          {preFillDescVisible && preFillDescConfig.content && (
+            <RichText
+              data={preFillDescConfig.content}
+              className="worksheetDescription WordBreak mdEditorContent "
+              disabled={true}
+              minHeight={64}
+            />
+          )}
         </PreFillWrap>
       </Dialog>
     );
@@ -359,31 +453,7 @@ export default class PublicWorksheet extends React.Component<any, any> {
 
             {!isFill && langDropdown}
 
-            {loading && (
-              <div style={{ padding: 10 }}>
-                <Skeleton
-                  style={{ flex: 1 }}
-                  direction="column"
-                  widths={['30%', '40%', '90%', '60%']}
-                  active
-                  itemStyle={{ marginBottom: '10px' }}
-                />
-                <Skeleton
-                  style={{ flex: 1 }}
-                  direction="column"
-                  widths={['40%', '55%', '100%', '80%']}
-                  active
-                  itemStyle={{ marginBottom: '10px' }}
-                />
-                <Skeleton
-                  style={{ flex: 2 }}
-                  direction="column"
-                  widths={['45%', '100%', '100%', '100%']}
-                  active
-                  itemStyle={{ marginBottom: '10px' }}
-                />
-              </div>
-            )}
+            {loading && <FormSkeleton />}
 
             {!loading &&
               (loadError ? (
@@ -416,6 +486,7 @@ export default class PublicWorksheet extends React.Component<any, any> {
                 </Suspense>
               ) : (
                 <FillWorksheet
+                  RichText={RichText}
                   langDropdown={langDropdown}
                   rules={rules}
                   isPreview={isPreview}
@@ -471,7 +542,7 @@ export default class PublicWorksheet extends React.Component<any, any> {
         {!loading && status === FILL_STATUS.NEED_FILL_PASSWORD ? (
           <VerificationPass
             validatorPassPromise={(value, captchaResult) => {
-              return new Promise(async (resolve, reject) => {
+              return new Promise((resolve, reject) => {
                 if (value) {
                   const params = {
                     shareId: this.shareId,

@@ -12,23 +12,35 @@
 
 .printItemsBox {
   font-family: 'Arial,Microsoft YaHei,SimHei,SimSun' !important;
-  color: #000;
+  color: var(--color-black);
   width: var(--print-page-width, 800px);
   margin: var(--space-5) auto;
 
   .printContent {
+    --color-background-primary: var(--color-white);
+    --color-background-secondary: #fafafa;
+    --color-background-card: var(--color-white);
+    --color-text-primary: var(--color-black);
+    --color-text-title: var(--color-black);
+    --color-text-secondary: #5d5d5d;
+    --color-text-tertiary: #707070;
+    --color-border-primary: #ddd;
+    --color-border-secondary: #eaeaea;
+    --color-primary-text: #003eb3;
+    --ck-color-text: var(--color-black);
     width: var(--print-page-width, 800px);
     padding: 18px 36px;
     box-sizing: border-box;
-    background: #fff;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    background: var(--color-white);
+    color: var(--color-black);
+    box-shadow: var(--shadow-md);
   }
 
   .printItemSeparator {
     margin: 50px 0;
     width: var(--print-page-width, 800px);
     height: 5px;
-    background: #f0f0f0;
+    background: var(--color-background-disabled);
   }
 }
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import type { ReactNode } from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import './CheckBlock.less';
@@ -23,7 +24,7 @@ export default class CheckBlock extends React.Component<any, any> {
     const { data, value, onChange } = this.props;
     return (
       <div className="checkBlock">
-        {data.map((item, index) => (
+        {data.map((item: { text: ReactNode; value: number }, index: number) => (
           <div
             key={index}
             className={cx('block', { active: item.value === value })}

@@ -23,7 +23,7 @@ const isMobile = browserIsMobile();
 const Wrap = styled.div`
   overflow: hidden;
   border: 1px solid var(--color-border-tertiary);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--color-background-card);
   transition: border-color 0.2s ease;
   ${() => (md.global.SysSettings.aiBrandThemeColor ? `--color-mingo: ${md.global.SysSettings.aiBrandThemeColor};` : '')}

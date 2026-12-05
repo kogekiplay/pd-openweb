@@ -3,7 +3,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
 import PropTypes from 'prop-types';
-import { DatePicker, LoadDiv, UserHead } from 'ming-ui';
+import { DatePicker, Icon, LoadDiv, UserHead } from 'ming-ui';
 import DialogBase from 'ming-ui/components/Dialog/DialogBase';
 import ajaxRequest from 'src/api/form';
 import { getClassNameByExt } from 'src/utils/common';
@@ -364,14 +364,15 @@ export default class RelationControl extends Component<any, any> {
           )}
 
           <div className="flex relative flexColumn">
-            <i
-              className="icon-delete relationControlClose colorPrimary"
+            <Icon
+              icon="delete"
+              className="relationControlClose colorPrimary"
               onClick={() => {
                 this.onCancel();
               }}
             />
             <div className="relationControlSearch">
-              <i className="icon-search" />
+              <Icon icon="search" />
               <input
                 name="relationControlRelationControl"
                 autoComplete="off"
@@ -394,7 +395,7 @@ export default class RelationControl extends Component<any, any> {
               this.state.keywords ? (
                 <div className="relationControNull">
                   <div className="relationControNullIcon">
-                    <i className="icon-search" />
+                    <Icon icon="search" />
                   </div>
                   {_l('搜索无结果')}
                 </div>
@@ -414,7 +415,7 @@ export default class RelationControl extends Component<any, any> {
                 return (
                   <li key={i} className="relative" onClick={() => this.repeatDialog(item)}>
                     <div className="flexRow relationControlItem">
-                      <i className="icon-restore2" />
+                      <Icon icon="restore2" />
                       <span className="overflow_ellipsis flex">{_l('【重复日程】') + item.name}</span>
                       <UserHead
                         className="circle userAvarar"
@@ -474,8 +475,9 @@ export default class RelationControl extends Component<any, any> {
         {this.state.repeatVisible ? (
           <DialogBase {...repeatDialogOpts}>
             <div className="flexColumn relationControlBox relative">
-              <i
-                className="icon-delete relationControlClose colorPrimary"
+              <Icon
+                icon="delete"
+                className="relationControlClose colorPrimary"
                 onClick={() => this.setState({ repeatVisible: false, treeLeft: '', item: null })}
               />
               <div className="relationControlTypeName overflow_ellipsis mRight25 mLeft15">
@@ -490,10 +492,10 @@ export default class RelationControl extends Component<any, any> {
                 >
                   <span>
                     {moment(treeLeftArr[1]).format('YYYY-MM-DD')}
-                    <i className="icon-arrow-down-border mLeft5 Font14 listDateGray" />
+                    <Icon icon="arrow-down-border" className="mLeft5 Font14 listDateGray" />
                     <span className="mLeft10 mRight10 listDateGray">{_l('至')}</span>
                     {moment(treeLeftArr[2]).format('YYYY-MM-DD')}
-                    <i className="icon-arrow-down-border mLeft5 Font14 listDateGray" />
+                    <Icon icon="arrow-down-border" className="mLeft5 Font14 listDateGray" />
                   </span>
                 </DatePicker.RangePicker>
               </div>

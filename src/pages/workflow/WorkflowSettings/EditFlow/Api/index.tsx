@@ -4,7 +4,7 @@ import { pathCompletion } from 'src/utils/common';
 import { CreateNode, NodeOperate } from '../components';
 
 export default class Api extends Component<any, any> {
-  constructor(props) {
+  constructor(props: Api['props']) {
     super(props);
   }
 
@@ -51,7 +51,7 @@ export default class Api extends Component<any, any> {
     );
   }
 
-  openApi = evt => {
+  openApi = (evt: React.MouseEvent<HTMLElement>) => {
     const { item } = this.props;
 
     evt.stopPropagation();

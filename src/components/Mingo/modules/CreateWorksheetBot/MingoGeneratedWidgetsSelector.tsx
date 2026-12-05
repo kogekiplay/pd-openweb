@@ -20,7 +20,7 @@ import { parseStreamingJsonlData } from 'src/utils/sse';
 import { generatedWidget } from 'src/utils/sseTypes';
 
 const Con = styled.div`
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border-primary);
   padding: var(--space-3) 0;
   background-color: var(--color-background-primary);
@@ -96,7 +96,7 @@ const Con = styled.div`
   }
   .added-count {
     width: 100%;
-    border-radius: 32px;
+    border-radius: var(--radius-pill);
     font-size: var(--font-sm);
     color: var(--color-text-secondary);
     line-height: 32px;
@@ -108,7 +108,7 @@ const Con = styled.div`
     width: 230px;
     text-align: center;
     background: var(--color-mingo);
-    border-radius: 32px;
+    border-radius: var(--radius-pill);
     font-size: var(--font-md);
     font-weight: bold;
     color: var(--color-white);
@@ -157,7 +157,7 @@ const CreateWorksheetOfRelateRecordCon = styled.div`
   align-items: end;
   .confirmContent {
     animation: ${slideUp} 0.3s ease-in-out;
-    border-radius: 12px 12px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     background: var(--color-background-primary);
     padding: var(--space-5) var(--space-5) 100px;
     .confirmContent-title {
@@ -182,7 +182,7 @@ const CreateWorksheetOfRelateRecordCon = styled.div`
       width: 100%;
       text-align: center;
       background: var(--color-mingo);
-      border-radius: 34px;
+      border-radius: var(--radius-pill);
       font-size: var(--font-md);
       font-weight: bold;
       color: var(--color-white);

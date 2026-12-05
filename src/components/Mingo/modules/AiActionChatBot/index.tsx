@@ -135,7 +135,7 @@ const ChatBotHeader = styled.div`
       font-size: var(--font-md);
       color: var(--color-text-primary);
       cursor: pointer;
-      border-radius: 36px;
+      border-radius: var(--radius-pill);
       height: 36px;
       line-height: 34px;
       padding: 0 var(--space-4);

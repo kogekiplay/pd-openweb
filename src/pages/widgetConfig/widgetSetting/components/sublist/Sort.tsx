@@ -15,7 +15,7 @@ const defaultSort = [
   },
 ];
 
-export default function SubListSort(props) {
+export default function SubListSort(props: { controls: FormControl[]; [key: string]: any }) {
   const {
     data,
     controls,
@@ -24,7 +24,7 @@ export default function SubListSort(props) {
     onClose,
     advancedSettingKey = 'sorts',
     onlyShowSystemDateControl,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const [sorts, setSorts] = useState(sortSettings(getAdvanceSetting(data, advancedSettingKey)));
   return (
     <Dialog

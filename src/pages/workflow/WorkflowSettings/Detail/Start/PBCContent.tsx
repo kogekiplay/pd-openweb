@@ -3,7 +3,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { v4 as uuidv4, validate } from 'uuid';
-import { Checkbox, Dialog, Dropdown, Radio, Textarea } from 'ming-ui';
+import { Checkbox, Dialog, Dropdown, Icon, Radio, Textarea } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import flowNode from '../../../api/flowNode';
 import homeAppAjax from 'src/api/homeApp';
@@ -377,7 +377,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
                   cacheItem = _.cloneDeep(item);
                 }}
               >
-                <i className="icon-edit" />
+                <Icon icon="edit" />
               </span>
             </Tooltip>
             <Tooltip title={_l('删除')}>
@@ -403,7 +403,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
                   updateSource({ controls });
                 }}
               >
-                <i className="icon-trash" />
+                <Icon icon="trash" />
               </span>
             </Tooltip>
             <Tooltip title={_l('添加')}>
@@ -411,7 +411,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
                 className="Font16 textSecondary hoverColorPrimary pointer mLeft10"
                 onClick={() => addParameters(item)}
               >
-                <i className="icon-add" />
+                <Icon icon="add" />
               </span>
             </Tooltip>
           </div>
@@ -449,7 +449,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
       {!isIntegration && !isPlugin && (
         <div className="flowDetailStartHeader flexColumn BGBlueAsh">
           <div className="flowDetailStartIcon flexRow">
-            <i className="icon-pbc Font40 gray" />
+            <Icon icon="pbc" className="Font40 gray" />
           </div>
           <div className="Font16 mTop10">{_l('封装业务流程')}</div>
         </div>
@@ -476,12 +476,12 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
 
         <div className="addActionBtn mTop25 flexRow alignItemsCenter">
           <span className="borderColorPrimary" onClick={addParameters}>
-            <i className="icon-add Font16" />
+            <Icon icon="add" className="Font16" />
             {_l('添加参数')}
           </span>
           {!isPlugin && (
             <div className="hoverColorPrimary pointer textSecondary" onClick={() => generateJSON(data, updateSource)}>
-              <i className="Font14 icon-file_upload" />
+              <Icon icon="file_upload" className="Font14" />
               {_l('从JSON示例生成')}
             </div>
           )}
@@ -591,8 +591,9 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
                     onChange={evt => updateOptions('key', evt.target.value, selectItem, index)}
                     onBlur={evt => updateOptions('key', evt.target.value.trim(), selectItem, index, true)}
                   />
-                  <i
-                    className="icon-trash Font16 textSecondary hoverColorPrimary mLeft10 pointer"
+                  <Icon
+                    icon="trash"
+                    className="Font16 textSecondary hoverColorPrimary mLeft10 pointer"
                     onClick={() => {
                       let newOptions = selectItem.options.filter((_o, i) => i !== index);
 
@@ -603,8 +604,9 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
                       updateControls('options', newOptions, selectItem);
                     }}
                   />
-                  <i
-                    className="icon-add Font16 textSecondary hoverColorPrimary mLeft10 pointer"
+                  <Icon
+                    icon="add"
+                    className="Font16 textSecondary hoverColorPrimary mLeft10 pointer"
                     onClick={() =>
                       updateControls('options', selectItem.options.concat({ key: '', value: '' }), selectItem)
                     }

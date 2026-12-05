@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import _ from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
-import { Dialog, LoadDiv, Support } from 'ming-ui';
+import { Dialog, Icon, LoadDiv, Support } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import activityAJAX from '../../../api/activity';
 import activityV2 from '../../../apiV2/activity';
@@ -139,8 +139,9 @@ const SerialQueue = ({ processId, onClose }: DialogProps) => {
           return (
             <li className="list" key={index}>
               <div className="w150 mLeft16 bold flexRow alignItemsCenter">
-                <i
-                  className="icon-play-circle Font24 mRight6"
+                <Icon
+                  icon="play-circle"
+                  className="Font24 mRight6"
                   style={{ color: item.createDate ? 'var(--color-primary)' : 'var(--color-cyan-dark)' }}
                 />
                 {item.createDate ? _l('运行中') : _l('等待中')}
@@ -155,7 +156,7 @@ const SerialQueue = ({ processId, onClose }: DialogProps) => {
                 {index === 0 && (
                   <Tooltip title={_l('中止')}>
                     <span onClick={() => removePendingProcess(item.id)}>
-                      <i className="icon-delete Font16 pointer hoverColorPrimary textSecondary" />
+                      <Icon icon="delete" className="Font16 pointer hoverColorPrimary textSecondary" />
                     </span>
                   </Tooltip>
                 )}
@@ -271,7 +272,7 @@ function PartitionEntries({
             <div className="w40">
               {index === 0 && (
                 <button type="button" title={_l('取消')} onClick={() => cancelEntry(item.id)}>
-                  <i className="icon-delete Font16 hoverColorPrimary" />
+                  <Icon icon="delete" className="Font16 hoverColorPrimary" />
                 </button>
               )}
             </div>
@@ -387,7 +388,7 @@ function PartitionQueue({ processId, onClose }: DialogProps) {
           {_l('取消等待中的流程')}
         </button>
         <button type="button" className="mLeft15 hoverColorPrimary" title={_l('刷新')} onClick={refresh}>
-          <i className="icon-refresh1 Font16" />
+          <Icon icon="refresh1" className="Font16" />
         </button>
       </div>
       <div className="list bold textSecondary Font14 mTop20 pBottom5">
@@ -414,13 +415,13 @@ function PartitionQueue({ processId, onClose }: DialogProps) {
                 aria-expanded={revision !== undefined}
                 onClick={() => toggle(id)}
               >
-                <i className={`${revision === undefined ? 'icon-arrow-right-tip' : 'icon-arrow-down-tip'} mRight8`} />
+                <Icon icon={revision === undefined ? 'arrow-right-tip' : 'arrow-down-tip'} className="mRight8" />
                 {(item.partitionControls || []).map(control => control.value).join(' / ') || '—'}
               </button>
               <div className="w190">{formatTime(item.firstQueuedDate)}</div>
               <div className="w150">
                 <button type="button" className="hoverColorPrimary" title={_l('刷新')} onClick={() => toggle(id, true)}>
-                  <i className="icon-refresh1 Font16" />
+                  <Icon icon="refresh1" className="Font16" />
                 </button>
                 <button
                   type="button"
@@ -428,7 +429,7 @@ function PartitionQueue({ processId, onClose }: DialogProps) {
                   title={_l('取消')}
                   onClick={() => cancelPartition(id)}
                 >
-                  <i className="icon-delete Font16" />
+                  <Icon icon="delete" className="Font16" />
                 </button>
               </div>
             </div>

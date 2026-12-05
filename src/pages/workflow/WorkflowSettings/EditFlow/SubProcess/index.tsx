@@ -4,7 +4,7 @@ import { pathCompletion } from 'src/utils/common';
 import { CreateNode, NodeOperate } from '../components';
 
 export default class SubProcess extends Component<any, any> {
-  constructor(props) {
+  constructor(props: SubProcess['props']) {
     super(props);
   }
 
@@ -50,7 +50,7 @@ export default class SubProcess extends Component<any, any> {
     );
   }
 
-  openSubProcess = evt => {
+  openSubProcess = (evt: React.MouseEvent<HTMLElement>) => {
     const { item } = this.props;
 
     evt.stopPropagation();

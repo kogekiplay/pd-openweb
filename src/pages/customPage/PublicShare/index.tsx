@@ -53,41 +53,35 @@ const Entry = () => {
   const [mobileRefreshKey, setMobileRefreshKey] = useState(0);
 
   const getEntityShareById = useCallback(
-    data => {
-      return new Promise(async (resolve, reject) => {
-        try {
-          const result = await appManagementApi.getEntityShareById({
-            id,
-            sourceType: 21,
-            ...data,
-          });
-          const appIconColor = _.get(result, 'data.appIconColor');
-          appIconColor && document.body.style.setProperty('--app-primary-color', appIconColor);
-          const clientId = _.get(result, 'data.clientId');
-          window.clientId = clientId;
-          clientId && sessionStorage.setItem(id, clientId);
-
-          if (result.resultCode === 1) {
-            const { appId, projectId } = result.data || {};
-            const info = await shareGetAppLangDetail({
-              appId,
-              projectId,
-            });
-
-            if (info) {
-              window.appInfo = {
-                id: appId,
-              };
-              data.appName = getTranslateInfo(appId, null, appId).name || data.appName;
-              data.customerPageName = getTranslateInfo(appId, null, data.sourceId).name || data.customerPageName;
-            }
-          }
-
-          resolve(result);
-        } catch (err) {
-          reject(err);
-        }
+    async data => {
+      const result = await appManagementApi.getEntityShareById({
+        id,
+        sourceType: 21,
+        ...data,
       });
+      const appIconColor = _.get(result, 'data.appIconColor');
+      appIconColor && document.body.style.setProperty('--app-primary-color', appIconColor);
+      const clientId = _.get(result, 'data.clientId');
+      window.clientId = clientId;
+      clientId && sessionStorage.setItem(id, clientId);
+
+      if (result.resultCode === 1) {
+        const { appId, projectId } = result.data || {};
+        const info = await shareGetAppLangDetail({
+          appId,
+          projectId,
+        });
+
+        if (info) {
+          window.appInfo = {
+            id: appId,
+          };
+          data.appName = getTranslateInfo(appId, null, appId).name || data.appName;
+          data.customerPageName = getTranslateInfo(appId, null, data.sourceId).name || data.customerPageName;
+        }
+      }
+
+      return result;
     },
     [id],
   );
@@ -169,22 +163,11 @@ const Entry = () => {
       return (
         <VerificationPass
           validatorPassPromise={(value, captchaResult) => {
-            return new Promise(async (resolve, reject) => {
-              if (value) {
-                getEntityShareById({
-                  password: value,
-                  ...captchaResult,
-                }).then(data => {
-                  if (data.resultCode === 1) {
-                    setShare(data);
-                    resolve(data);
-                  } else {
-                    reject(SHARE_STATE[data.resultCode]);
-                  }
-                });
-              } else {
-                reject();
-              }
+            if (!value) return Promise.reject();
+            return getEntityShareById({ password: value, ...captchaResult }).then(data => {
+              if (data.resultCode !== 1) return Promise.reject(SHARE_STATE[data.resultCode]);
+              setShare(data);
+              return data;
             });
           }}
         />

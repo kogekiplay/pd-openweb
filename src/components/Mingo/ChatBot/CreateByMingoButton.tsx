@@ -7,7 +7,7 @@ const Con = styled.div`
   gap: 5px;
   cursor: pointer;
   border: 1px solid var(--color-border-primary);
-  border-radius: 34px;
+  border-radius: var(--radius-pill);
   line-height: 34px;
   padding: 0 15px;
   color: var(--color-text-title);

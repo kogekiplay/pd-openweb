@@ -5,7 +5,7 @@ import cx from 'classnames';
 import update from 'immutability-helper';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { LoadDiv } from 'ming-ui';
+import { Icon, LoadDiv } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import VerifyDel from 'src/pages/worksheet/views/components/VerifyDel';
 import { filterAndFormatterControls } from 'src/pages/worksheet/views/util';
@@ -29,7 +29,7 @@ const Wrap = styled.div`
   width: 440px;
   .ant-menu-item {
     clear: both;
-    color: rgba(0, 0, 0, 0.85);
+    color: var(--color-text-primary);
     cursor: pointer;
     font-size: var(--font-md);
     font-weight: 400;
@@ -41,7 +41,7 @@ const Wrap = styled.div`
   }
   .ant-menu-item:hover {
     background-color: var(--color-background-hover);
-    color: rgba(0, 0, 0, 0.85) !important;
+    color: var(--color-text-primary) !important;
   }
 `;
 
@@ -100,7 +100,8 @@ const HierarchyViewSettingWrap = styled.div(
     .info {
       display: flex;
       align-items: center;
-      i {
+      i,
+      .icon {
         cursor: pointer;
         font-size: var(--font-lg);
       }
@@ -319,7 +320,7 @@ export default function HierarchyViewSetting(props) {
                 setSetting({ popupVisible: false });
               }}
             >
-              <i className="icon-link2 textTertiary Font15"></i>
+              <Icon icon="link2" className="textTertiary Font15" />
               <span style={{ marginLeft: '6px' }} className="controlName Bold">
                 {controlName}
               </span>
@@ -343,19 +344,17 @@ export default function HierarchyViewSetting(props) {
               onClick={() => forCarSet && switchActive(index)}
             >
               <div className="info">
-                <i className="icon-view Font18 textTertiary"></i>
+                <Icon icon="view" className="Font18 textTertiary" />
                 <span className="controlName Font14 Bold overflow_ellipsis">{currentSheetInfo.name}</span>
                 <span className="textTertiary pLeft3 pRight3">({_l('本表')})</span>
               </div>
               {forCarSet && (
                 <div className="handle">
                   <div className="switchVisible">
-                    <i
-                      className={cx(
-                        activeIndex === index ? 'icon-arrow-up-border' : 'icon-arrow-down-border',
-                        'textTertiary',
-                      )}
-                    ></i>
+                    <Icon
+                      icon={activeIndex === index ? 'arrow-up-border' : 'arrow-down-border'}
+                      className="textTertiary"
+                    />
                   </div>
                 </div>
               )}
@@ -460,7 +459,7 @@ export default function HierarchyViewSetting(props) {
               onClick={() => forCarSet && switchActive(index)}
             >
               <div className="info">
-                <i className="icon-link2 textTertiary Font18"></i>
+                <Icon icon="link2" className="textTertiary Font18" />
                 <div className="controlName overflow_ellipsis Font14 Bold">
                   {item.controlName || item.worksheetName}
                 </div>
@@ -487,18 +486,19 @@ export default function HierarchyViewSetting(props) {
                       setSetting({ delIndex: -1 });
                     }}
                   >
-                    <i
-                      className="delete pointer icon-delete_12"
+                    <Icon
+                      icon="delete_12"
+                      className="delete pointer"
                       onClick={e => {
                         e.stopPropagation();
                         setSetting({ delIndex: index });
                       }}
-                    ></i>
+                    />
                   </VerifyDel>
                 )}
                 {forCarSet && (
                   <div className="switchVisible">
-                    <i className={cx(visible ? 'icon-arrow-up-border' : 'icon-arrow-down-border')}></i>
+                    <Icon icon={visible ? 'arrow-up-border' : 'arrow-down-border'} />
                   </div>
                 )}
               </div>
@@ -538,7 +538,7 @@ export default function HierarchyViewSetting(props) {
           popup={<Wrap className="Relative ant-dropdown-menu">{renderRelate()}</Wrap>}
         >
           <div className={cx('addRelate')} onClick={getAvailableControls}>
-            <i className="icon-add Font20"></i>
+            <Icon icon="add" className="Font20" />
             <span className="InlineBlock TxtTop">{_l('下一级关联')}</span>
           </div>
         </Trigger>

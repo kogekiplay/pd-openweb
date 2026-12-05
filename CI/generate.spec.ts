@@ -8,7 +8,6 @@ const webpack: typeof import('webpack') = require('webpack');
 const harness: import('../scripts/spec-harness').SpecHarness = require('../scripts/spec-harness.ts');
 
 const root = path.resolve(__dirname, '..');
-const originalSource = process.env['CI_GENERATE_BEFORE_SOURCE'];
 const source = fs.readFileSync(path.join(__dirname, 'generate.ts'), 'utf8');
 const ciUtils: {
   findEntryMap: (type: string) => Record<string, string>;
@@ -22,15 +21,14 @@ interface Scenario {
   filename?: string;
   nodeEnv?: 'production' | 'development';
   apiServer?: string;
-  manifest: unknown;
-  initialChunks?: unknown;
+  entryFiles: unknown;
   useRealTemplate?: boolean;
 }
 interface Generated {
   html: string;
   manifestReads: string[];
 }
-async function generate(scenario: Scenario, codeSource = source): Promise<Generated> {
+async function generate(scenario: Scenario): Promise<Generated> {
   const type = scenario.type || 'index';
   const filename = scenario.filename || 'fixture.html';
   const nodeEnv = scenario.nodeEnv || 'production';
@@ -39,7 +37,7 @@ async function generate(scenario: Scenario, codeSource = source): Promise<Genera
     '<!doctype html><html><head><script>/* zero-fouc-marker */</script></head><body><script src="webpack[index]?fixture"></script></body></html>';
   const realEntry = scenario.useRealTemplate ? ciUtils.getEntryFromHtml(filename) : undefined;
   const template = realEntry ? fs.readFileSync(path.join(root, 'src/html-templates', filename), 'utf8') : fixture;
-  const manifestPath = path.join(root, 'build/dist', type === 'index' ? '' : type, 'manifest.json');
+  const manifestPath = path.join(root, 'build/dist', type === 'index' ? '' : type, 'pack/initial-entry-files.json');
   const outputs = new Map<string, string>();
   const manifestReads: string[] = [];
   const fakeFs = {
@@ -52,13 +50,10 @@ async function generate(scenario: Scenario, codeSource = source): Promise<Genera
     readFileSync(file: string, encoding?: string) {
       let content: string;
       if (file === path.join(templatePath, filename)) content = template;
-      else if (file === path.join(path.dirname(manifestPath), 'pack/initial-entry-chunks.json')) {
-        assert.equal(type, 'singleExtractModules');
-        content = JSON.stringify(scenario.initialChunks ?? {});
-      } else {
+      else {
         assert.equal(file, manifestPath);
         manifestReads.push(file);
-        content = JSON.stringify(scenario.manifest);
+        content = JSON.stringify(scenario.entryFiles);
       }
       return encoding ? content : Buffer.from(content);
     },
@@ -67,7 +62,7 @@ async function generate(scenario: Scenario, codeSource = source): Promise<Genera
     },
   };
   const module: { exports: unknown } = { exports: {} };
-  const transformed = harness.transformSync(codeSource, {
+  const transformed = harness.transformSync(source, {
     filename: path.join(__dirname, 'generate.ts'),
     envName: 'production',
     comments: false,
@@ -111,12 +106,12 @@ function paths(html: string): { scripts: string[]; styles: string[] } {
       .get(),
   };
 }
-const commonNames = ['runtime', 'node_modules', 'cookies', 'vendors', 'worksheet', 'common', 'globals'];
-const named: Record<string, unknown> = Object.fromEntries(commonNames.map(name => [name, { js: name + '.js' }]));
-named['css'] = { css: 'base.css', js: { unused: true } };
-named['fixture-entry'] = { js: 'fixture.js', css: 'fixture.css' };
-// AssetsPlugin puts unnamed asynchronous chunks/assets under an empty key.
-const aggregate = { js: ['async-a.js', 'async-b.js'], css: ['async-a.css'], png: ['image.png'] };
+const bootstrapFiles = {
+  cookies: ['runtime.js', 'cookies.js'],
+  vendors: ['runtime.js', 'vendors.js'],
+  globals: ['globals.css', 'globals.js'],
+  css: ['runtime.js', 'globals.css', 'base.css', 'css.js'],
+};
 
 async function compile(config: import('webpack').Configuration): Promise<import('webpack').Stats> {
   const compiler = webpack(config);
@@ -209,39 +204,78 @@ async function verifyMobileRuntime(
     const markdownEntities = path.join(markdownPath, 'node_modules/entities');
     const htmlEntities = path.join(directory, 'node_modules/entities');
     const linkify = path.join(directory, 'node_modules/linkify-it');
+    const prism = path.join(directory, 'node_modules/prismjs');
     fs.mkdirSync(markdownEntities, { recursive: true });
     fs.mkdirSync(htmlEntities, { recursive: true });
     fs.mkdirSync(linkify, { recursive: true });
+    fs.mkdirSync(prism, { recursive: true });
     fs.writeFileSync(path.join(markdownEntities, 'index.js'), 'module.exports = "Markdown: ";');
     fs.writeFileSync(path.join(htmlEntities, 'index.js'), 'module.exports = "HTML entities";');
     fs.writeFileSync(path.join(linkify, 'index.js'), 'module.exports = value => value;');
     fs.writeFileSync(path.join(markdownPath, 'index.js'), 'module.exports = value => require("linkify-it")(require("entities") + value);');
+    fs.writeFileSync(path.join(prism, 'index.js'), 'module.exports = "syntax highlighting";');
     const write = (file: string, data: string) => fs.writeFileSync(path.join(directory, `${file}.js`), data);
-    const routes = ['AppHome', 'ProcessMatters', 'RecordList', 'Record'];
+    const routes = {
+      AppHome: 'mobile/AppHome',
+      ProcessMatters: 'mobile/Process/ProcessMatters',
+      RecordList: 'mobile/RecordList',
+      Record: 'mobile/Record',
+      CustomPage: 'mobile/CustomPage',
+    };
+    const routeNames = Object.keys(routes);
+    const configPath = 'src/pages/Mobile/config.ts';
+    const worksheetPath = 'src/pages/worksheet/components/WorksheetTable';
+    fs.mkdirSync(path.join(directory, worksheetPath), { recursive: true });
+    fs.mkdirSync(path.join(directory, path.dirname(configPath)), { recursive: true });
+    write(`${worksheetPath}/shared`, 'module.exports = "worksheet-shared";');
     write('shared', 'module.exports = "shared";');
-    write('recordAi', 'module.exports = require("markdown-it")("record AI");');
+    write('cold', 'module.exports = "cold-route-only";');
+    write('otherEntry', `module.exports = "other-entry-only-${'x'.repeat(31000)}";`);
+    write('cookies', 'globalThis.cookieBooted = true;');
+    write('vendors', 'globalThis.vendorsBooted = true;');
+    write('globals', 'globalThis.globalsBooted = true;');
+    write('recordAi', 'globalThis.highlight = require("prismjs"); module.exports = require("markdown-it")("record AI");');
+    fs.writeFileSync(path.join(directory, configPath), `globalThis.routes = {
+      ${Object.entries(routes).map(([name, request]) =>
+        `${name}: () => import(/* webpackChunkName: "${name}" */ "${request}")`,
+      ).join(',')},
+      App: () => import(/* webpackChunkName: "App" */ "mobile/App"),
+    };`);
     write('mobile', `
-      globalThis.page = "mobile:" + require("./shared");
+      globalThis.page = "mobile:" + require("./shared") + ":" + require("./${worksheetPath}/shared");
       globalThis.htmlEntities = require("entities");
       globalThis.linkified = require("linkify-it")("link without Markdown");
-      globalThis.routes = {
-        ${routes.map(route => `${route}: () => import(/* webpackChunkName: "${route}" */ "./${route}")`).join(',\n')}
-      };
+      require("./${configPath}");
     `);
-    for (const route of routes) {
+    for (const route of [...routeNames, 'App']) {
       write(route, `
-        globalThis.route = "${route}:" + require("./shared");
+        globalThis.route = "${route}:" + require("./shared") + ":" + require("./cold");
+        require("./${worksheetPath}/shared");
         ${route === 'Record' ? 'globalThis.openAI = () => import(/* webpackChunkName: "record-ai" */ "./recordAi");' : ''}
       `);
     }
     for (const name of ['viewembed', 'windowChat']) {
-      write(name, `globalThis.page = require("markdown-it")("${name}");`);
+      write(name, `require("./otherEntry"); globalThis.page = require("markdown-it")("${name}");`);
     }
+    const coreStyles = { apply(compiler: import('webpack').Compiler) {
+      compiler.hooks.thisCompilation.tap('FixtureCoreStyles', compilation => {
+        compilation.hooks.processAssets.tap({ name: 'FixtureCoreStyles', stage: webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONS }, () => {
+          compilation.emitAsset('fixture-core.css', new webpack.sources.RawSource('body {}'));
+          compilation.entrypoints.get('css')?.getEntrypointChunk().files.add('fixture-core.css');
+        });
+      });
+    } };
 
     const { compilation } = await compile({
       context: directory,
       mode: 'production',
-      entry: Object.fromEntries(Object.entries(entryNames).map(([name, key]) => [key, `./${name}.js`])),
+      entry: {
+        cookies: './cookies.js', vendors: './vendors.js', globals: './globals.js', css: './globals.js',
+        ...Object.fromEntries(Object.entries(entryNames).map(([name, key]) => [key, `./${name}.js`])),
+      },
+      resolve: { alias: Object.fromEntries([
+        ...Object.entries(routes), ['App', 'mobile/App'],
+      ].map(([name, request]) => [`${request}$`, path.join(directory, `${name}.js`)])) },
       output: {
         path: directory,
         filename: '[name].entry.js',
@@ -249,15 +283,13 @@ async function verifyMobileRuntime(
         publicPath: '/dist/singleExtractModules/pack/',
       },
       optimization: { ...optimization, minimize: false, concatenateModules: false },
-      // The two plain plugin instances are the H5 module recheck and initial chunk map producers.
-      plugins: plugins.filter(plugin => plugin && plugin.constructor === Object),
+      plugins: [...plugins.filter(plugin => plugin && plugin.constructor === Object), coreStyles],
     });
 
-    const chunkMap = JSON.parse(fs.readFileSync(path.join(directory, 'initial-entry-chunks.json'), 'utf8'));
-    assert.deepEqual(chunkMap, {
-      [entryNames['viewembed']!]: ['shared-markdown'],
-      [entryNames['windowChat']!]: ['shared-markdown'],
-    });
+    const chunkMap: Record<string, string[]> = JSON.parse(fs.readFileSync(path.join(directory, 'initial-entry-files.json'), 'utf8'));
+    for (const [entry, group] of compilation.entrypoints) {
+      assert.deepEqual(chunkMap[entry], group.getFiles(), entry);
+    }
     const mobile = compilation.entrypoints.get(entryNames['mobile']!);
     const markdown = compilation.namedChunks.get('shared-markdown');
     assert.ok(mobile && markdown && !mobile.chunks.includes(markdown));
@@ -269,29 +301,44 @@ async function verifyMobileRuntime(
       if (chunk !== markdown) assertDisjoint(chunkModules(compilation, chunk), markdownModules, 'One Markdown copy');
     }
     const initial = new Set(mobile.chunks.flatMap(chunk => [...chunkModules(compilation, chunk)]));
-    for (const name of routes) {
-      const route = compilation.namedChunks.get(name);
+    assert.ok([...initial].every(id => !id.includes('/prismjs/')));
+    const asyncChunks = new Set<import('webpack').Chunk>();
+    for (const name of routeNames) {
+      const route = compilation.namedChunkGroups.get(name);
       assert.ok(route, name);
-      const factories = chunkModules(compilation, route);
+      const factories = new Set(route.chunks.flatMap(chunk => [...chunkModules(compilation, chunk)]));
+      route.chunks.forEach(chunk => asyncChunks.add(chunk));
       assert.ok(factories.size, name);
       assertDisjoint(initial, factories, `${name} → initial`);
       assertDisjoint(markdownModules, factories, `${name} → Markdown`);
+      assert.ok([...factories].every(id => !id.includes('/prismjs/')), `${name} → Prism`);
     }
     assert.ok(compilation.namedChunkGroups.get('record-ai')?.chunks.includes(markdown));
 
-    const manifest = Object.fromEntries(
-      [...compilation.namedChunks].map(([name, chunk]) => [name, { js: [...chunk.files][0] }]),
-    );
+    const asyncFactories = new Set<string>();
+    for (const chunk of asyncChunks) {
+      const factories = chunkModules(compilation, chunk);
+      assertDisjoint(asyncFactories, factories, `Cold routes repeat factory in ${[...chunk.files]}`);
+      for (const id of factories) asyncFactories.add(id);
+    }
+    assert.ok([...asyncFactories].some(id => id.endsWith('/cold.js')));
+    const embedded = compilation.entrypoints.get(entryNames['viewembed']!);
+    assert.ok(embedded?.chunks.some(chunk => !chunk.name && [...chunkModules(compilation, chunk)].some(id => id.endsWith('/otherEntry.js'))));
+    assert.ok([...initial].every(id => !id.endsWith('/otherEntry.js')));
+    assert.ok(compilation.namedChunkGroups.get('App')?.chunks.every(chunk =>
+      chunk !== markdown && [...chunkModules(compilation, chunk)].every(id => !id.includes('/prismjs/')),
+    ));
+
     for (const [name, entryName] of Object.entries(entryNames)) {
       const { html } = await generate({
         filename: `${name}.html`,
         type: 'singleExtractModules',
         name: entryName,
-        manifest,
-        initialChunks: chunkMap,
+        entryFiles: chunkMap,
       });
       const scripts = paths(html).scripts.map(asset => path.basename(asset));
-      assert.deepEqual(scripts, ['runtime.entry.js', ...(name === 'mobile' ? [] : ['shared-markdown.entry.js']), `${entryName}.entry.js`]);
+      assert.deepEqual(scripts, [...new Set(['cookies', 'vendors', 'globals', entryName]
+        .flatMap(key => chunkMap[key] ?? []).filter(file => file.endsWith('.js')))]);
       const context = vm.createContext({ self: {}, setTimeout, clearTimeout });
       const loadScript = (asset: string) => vm.runInContext(fs.readFileSync(path.join(directory, asset), 'utf8'), context);
       Reflect.set(context, 'document', {
@@ -306,17 +353,18 @@ async function verifyMobileRuntime(
         },
       });
       for (const asset of scripts) loadScript(asset);
-      assert.equal(Reflect.get(context, 'page'), name === 'mobile' ? 'mobile:shared' : `Markdown: ${name}`);
+      assert.equal(Reflect.get(context, 'page'), name === 'mobile' ? 'mobile:shared:worksheet-shared' : `Markdown: ${name}`);
       if (name === 'mobile') {
         assert.equal(Reflect.get(context, 'htmlEntities'), 'HTML entities');
         assert.equal(Reflect.get(context, 'linkified'), 'link without Markdown');
-        for (const route of routes) {
+        for (const route of [...routeNames, 'App']) {
           await vm.runInContext(`routes.${route}()`, context);
-          assert.equal(Reflect.get(context, 'route'), `${route}:shared`);
+          assert.equal(Reflect.get(context, 'route'), `${route}:shared:cold-route-only`);
         }
         assert.ok(!scripts.some(name => name.startsWith('shared-markdown')), 'Cold routes make no Markdown request');
         const ai = await vm.runInContext('openAI()', context);
         assert.equal(ai.default, 'Markdown: record AI');
+        assert.equal(Reflect.get(context, 'highlight'), 'syntax highlighting');
         assert.equal(scripts.filter(name => name.startsWith('shared-markdown')).length, 1);
       }
     }
@@ -419,48 +467,35 @@ async function verifyDesktopAsyncSplit(optimization: NonNullable<import('webpack
 }
 
 async function main(): Promise<void> {
-  const cases: Scenario[] = [];
   for (const type of ['index', 'single', 'singleExtractModules']) {
-    const scenario = { type, manifest: { ...named, '': aggregate, unused: { js: 42, css: null } } };
-    const result = await generate(scenario);
+    const entryFiles = {
+      ...bootstrapFiles,
+      'fixture-entry': ['runtime.js', '587.chunk.js', '587.css', 'fixture.js', 'fixture.css'],
+      another: ['untouched.js', 'untouched.css'],
+    };
+    const result = await generate({ type, entryFiles });
     const prefix = type === 'index' ? '/dist/pack/' : '/dist/' + type + '/pack/';
-    const entries = type === 'single' ? ['runtime', 'cookies', 'vendors', 'globals'] : commonNames;
     assert.deepEqual(paths(result.html), {
-      scripts: [...entries.map(name => prefix + name + '.js'), prefix + 'fixture.js'],
-      styles: [prefix + 'base.css', prefix + 'fixture.css'],
+      scripts: ['runtime.js', 'cookies.js', 'vendors.js', 'globals.js', '587.chunk.js', 'fixture.js'].map(file => prefix + file),
+      styles: ['base.css', 'globals.css', '587.css', 'fixture.css'].map(file => prefix + file),
     });
-    assert.doesNotMatch(result.html, /async-a|async-b|image\.png/);
+    assert.doesNotMatch(result.html, /untouched/);
     assert.deepEqual(result.manifestReads, [
-      path.join(root, 'build/dist', type === 'index' ? '' : type, 'manifest.json'),
+      path.join(root, 'build/dist', type === 'index' ? '' : type, 'pack/initial-entry-files.json'),
     ]);
-    cases.push(scenario);
   }
-  const excluded: Scenario = {
-    name: 'auth-feishu-fixture',
-    manifest: { ...named, 'auth-feishu-fixture': { js: 'auth.js', css: 42 }, '': aggregate, css: null },
-  };
-  assert.deepEqual(paths((await generate(excluded)).html), {
-    scripts: ['/dist/pack/runtime.js', '/dist/pack/cookies.js', '/dist/pack/auth.js'],
-    styles: [],
-  });
-  cases.push(excluded);
-  const missing: Scenario = { manifest: { runtime: { js: 'runtime.js' }, 'fixture-entry': {}, '': aggregate } };
-  assert.deepEqual(paths((await generate(missing)).html), { scripts: ['/dist/pack/runtime.js'], styles: [] });
-  cases.push(missing);
-  for (const invalid of [
-    null,
-    [],
-    { runtime: null },
-    { runtime: { js: 42 } },
-    { runtime: { js: ['one.js'] } },
-    { css: { css: 42 } },
-    { 'fixture-entry': { css: ['one.css'] } },
-  ])
-    await assert.rejects(
-      generate({ manifest: invalid }),
-      /Invalid (webpack manifest|manifest entry|manifest js|manifest css)/,
-    );
+  for (const entryFiles of [null, [], { ...bootstrapFiles, 'fixture-entry': ['../unsafe.js'] }, bootstrapFiles]) {
+    await assert.rejects(generate({ entryFiles }), /Invalid webpack initial (entry files|files for fixture-entry)/);
+  }
+  await assert.rejects(generate({ entryFiles: { ...bootstrapFiles, css: [], 'fixture-entry': ['fixture.js'] } }),
+    /Missing core webpack stylesheet/);
+  const dev = await generate({ nodeEnv: 'development', entryFiles: {} });
+  assert.deepEqual(paths(dev.html).scripts, [
+    'runtime', 'node_modules', 'cookies', 'vendors', 'worksheet', 'common', 'globals', 'fixture-entry',
+  ].map(entry => `/dist/pack/${entry}.dev.js`));
+  assert.deepEqual(dev.manifestReads, []);
 
+  process.env['NODE_ENV'] = 'production';
   const { getEntryName, getEntryFromHtml } = ciUtils;
   const webpackConfig: (type: string, entries?: Record<string, string>) => {
     entry: import('webpack').EntryObject;
@@ -474,35 +509,34 @@ async function main(): Promise<void> {
     'sso-dingding', 'sso-sso', 'sso-workweixin', 'free-field-sandbox', 'widget-container',
   ]);
   assert.equal(Object.keys(singleEntries).length, 47);
-  const singleManifest: Record<string, unknown> = {
-    ...named,
-    globals: { js: 'globals.js', css: 'globals.css' },
-    ...Object.fromEntries(Object.keys(singleEntries).map(key => [key, { js: `${key}.js`, css: `${key}.css` }])),
-    '': aggregate,
-  };
   const seenExceptions = new Set<string>();
+  const templateCounts: Record<string, number> = {};
   for (const filename of fs.readdirSync(path.join(root, 'src/html-templates')).filter(name => name.endsWith('.html'))) {
     const entry = getEntryFromHtml(filename);
-    if (entry?.type !== 'single') continue;
+    if (!entry) continue;
     assert.ok(entry.src);
+    const { type } = entry;
+    templateCounts[type] = (templateCounts[type] ?? 0) + 1;
     const key = getEntryName(entry.src, filename);
     const stem = path.parse(filename).name;
     const isException = noGlobals.has(stem);
+    const prefix = type === 'index' ? '/dist/pack/' : `/dist/${type}/pack/`;
     if (isException) seenExceptions.add(stem);
     const expectedScripts = ['runtime', 'cookies', ...(isException ? [] : ['vendors', 'globals']), key];
     assert.deepEqual(paths((await generate({
-      filename,
-      type: 'single',
-      useRealTemplate: true,
-      manifest: singleManifest,
+      filename, type, useRealTemplate: true,
+      entryFiles: { ...bootstrapFiles, [key]: ['runtime.js', `${key}.js`, `${key}.css`] },
     })).html), {
-      scripts: expectedScripts.map(name => `/dist/single/pack/${name}.js`),
-      styles: isException ? [] : ['base', 'globals', key].map(name => `/dist/single/pack/${name}.css`),
+      scripts: expectedScripts.map(name => `${prefix}${name}.js`),
+      styles: isException ? [] : ['base', 'globals', key].map(name => `${prefix}${name}.css`),
     }, filename);
-    assert.deepEqual(singleConfig.entry[key], stem === 'publicworksheet'
-      ? { import: entry.src, dependOn: 'globals' }
-      : entry.src, filename);
+    if (type === 'single') {
+      assert.deepEqual(singleConfig.entry[key], stem === 'publicworksheet'
+        ? { import: entry.src, dependOn: 'globals' }
+        : entry.src, filename);
+    }
   }
+  assert.deepEqual(templateCounts, { index: 9, singleExtractModules: 5, single: 47 });
   assert.deepEqual(seenExceptions, noGlobals);
   assert.equal(singleConfig.optimization.runtimeChunk, 'single');
   assert.deepEqual(singleConfig.entry['globals'], {
@@ -513,20 +547,6 @@ async function main(): Promise<void> {
   const authName = Object.keys(singleEntries).find(name => name.startsWith('auth-feishu-'));
   assert.ok(publicName && authName);
   await verifySingleRuntime(singleConfig.entry, publicName, authName);
-  const { globals: _globals, ...missingGlobals } = singleManifest;
-  await assert.rejects(generate({
-    filename: 'publicworksheet.html',
-    type: 'single',
-    useRealTemplate: true,
-    manifest: missingGlobals,
-  }), /requires the globals script/);
-  const { cookies: _cookies, ...missingCookies } = singleManifest;
-  await assert.rejects(generate({
-    filename: 'publicworksheet.html',
-    type: 'single',
-    useRealTemplate: true,
-    manifest: missingCookies,
-  }), /cookies dependency/);
   const mainOptimization = webpackConfig('').optimization;
   const mainSplitChunks = mainOptimization.splitChunks;
   assert.ok(mainSplitChunks);
@@ -605,17 +625,10 @@ async function main(): Promise<void> {
     return [filename, entry];
   }));
   await verifyMobileRuntime(mobileConfig.optimization, mobileConfig.plugins, markdownProbeEntries);
-  await assert.rejects(generate({
-    type: 'singleExtractModules',
-    manifest: named,
-    initialChunks: { 'fixture-entry': ['shared-markdown'] },
-  }), /Missing initial webpack chunk shared-markdown/);
-
   const indexKey = getEntryName('src/router/', 'index.html');
-  const desktopAssets = { js: 'index.app.entry.js', css: 'index.app.css' };
-  const indexManifest = { ...named, [indexKey]: desktopAssets };
-  const index = await generate({ filename: 'index.html', useRealTemplate: true, manifest: indexManifest });
-  assert.deepEqual(paths(index.html).styles, ['/dist/pack/base.css', '/dist/pack/index.app.css']);
+  const indexFiles = { ...bootstrapFiles, [indexKey]: ['index.app.entry.js', 'index.app.css'] };
+  const index = await generate({ filename: 'index.html', useRealTemplate: true, entryFiles: indexFiles });
+  assert.deepEqual(paths(index.html).styles, ['/dist/pack/base.css', '/dist/pack/globals.css', '/dist/pack/index.app.css']);
   assert.ok(paths(index.html).scripts.includes('/dist/pack/index.app.entry.js'));
   const $index = cheerio.load(index.html);
   const headScript = $index('head script:not([src])').text();
@@ -631,7 +644,7 @@ async function main(): Promise<void> {
     filename: 'index.html',
     useRealTemplate: true,
     apiServer: '/wwwapi/</script><img src=x>',
-    manifest: indexManifest,
+    entryFiles: indexFiles,
   });
   assert.doesNotMatch(escapedScript.html, /\/wwwapi\/<\/script>/);
   assert.match(escapedScript.html, /\\u003c\/script>/);
@@ -645,20 +658,13 @@ async function main(): Promise<void> {
       filename,
       type: entry.type,
       useRealTemplate: true,
-      manifest: { ...indexManifest, [entryKey]: assets },
+      entryFiles: { ...bootstrapFiles, [entryKey]: [assets.js, assets.css] },
     });
     assert.ok(paths(prod.html).scripts.some(value => value.endsWith(assets.js)), filename);
     assert.doesNotMatch(prod.html, /data-pd-desktop|__PD_DESKTOP_MODERN_CSS__|__PD_DESKTOP_MODERN_JS__|index\.app\./, filename);
   }
 
-  if (originalSource) {
-    const before = fs.readFileSync(originalSource, 'utf8');
-    for (const scenario of cases)
-      assert.equal((await generate(scenario, before)).html, (await generate(scenario)).html);
-  }
-  console.log(
-    `Actual production HTML generation passed: ${cases.length} layouts, 47 single entries (12 exceptions), zero cookies/globals overlap, desktop on-demand modules, four H5 cold routes, on-demand Markdown and protected entry isolation${originalSource ? ', historical HTML byte comparison' : ''}`,
-  );
+  console.log('Production HTML verified: 61 templates, 12 exceptions, ordered styles, anonymous chunks, five H5 cold routes and Markdown isolation');
 }
 main().catch(error => {
   console.error(error);

@@ -1,4 +1,5 @@
 import React from 'react';
+import type { ReactNode } from 'react';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 
@@ -53,7 +54,7 @@ export default class Tabs extends React.Component<any, any> {
     const { tabs, active, className, tabStyle, center, onChange } = this.props;
     return (
       <TabsCon className={className} center={center}>
-        {tabs.map((tab, i) => (
+        {tabs.map((tab: { text: ReactNode; value: unknown }, i: number) => (
           <Tab
             key={i}
             style={tabStyle}

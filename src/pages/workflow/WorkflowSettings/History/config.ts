@@ -124,12 +124,12 @@ export const FLOW_FAIL_REASON: Record<number, string> = {
  * 状态对应的颜色值
  */
 export const STATUS2COLOR: Record<string, { color: string; bgColor: string }> = {
-  delete: { color: '#ffa340', bgColor: 'var(--color-warning-bg)' },
-  pending: { color: '#2195f3', bgColor: 'var(--color-info-bg)' },
-  fail: { color: '#F44336', bgColor: 'var(--color-error-bg)' },
-  suspend: { color: '#ffa340', bgColor: 'var(--color-warning-bg)' },
-  completed: { color: '#01ca83', bgColor: 'var(--color-success-bg)' },
-  revoke: { color: '#ffa340', bgColor: 'var(--color-warning-bg)' },
+  delete: { color: 'var(--color-warning-text)', bgColor: 'var(--color-warning-bg)' },
+  pending: { color: 'var(--color-primary-text)', bgColor: 'var(--color-info-bg)' },
+  fail: { color: 'var(--color-error-text)', bgColor: 'var(--color-error-bg)' },
+  suspend: { color: 'var(--color-warning-text)', bgColor: 'var(--color-warning-bg)' },
+  completed: { color: 'var(--color-success-text)', bgColor: 'var(--color-success-bg)' },
+  revoke: { color: 'var(--color-warning-text)', bgColor: 'var(--color-warning-bg)' },
 };
 
 /**

@@ -100,11 +100,10 @@ const PinCardCon = styled.div`
   bottom: 40px;
   flex-direction: row;
   width: 300px;
-  border-radius: var(--radius-sm);
-  background-color: var(--color-background-primary);
-  box-shadow:
-    rgba(0, 0, 0, 0.12) 0px 1px 4px 0px,
-    rgba(0, 0, 0, 0.12) 0px 0px 2px 0px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-primary);
+  background-color: var(--color-background-card);
+  box-shadow: var(--shadow-lg);
   color: var(--color-text-title);
   display: block;
   overflow: hidden;

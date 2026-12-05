@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { browserIsMobile } from 'src/utils/common';
 import GroupCon from './GroupCon';
 import type { FormControl } from 'src/utils/controlTypes';
@@ -9,7 +10,7 @@ import type { FormControl } from 'src/utils/controlTypes';
 const Wrap = styled.div`
   width: ${props => (!props.width ? '100%' : props.width + 'px')};
   height: 100%;
-  border-right: 2px solid var(--color-border-primary);
+  border-right: 1px solid var(--color-border-primary);
   background-color: var(--color-background-primary);
   flex-shrink: 0;
   .dataCon {
@@ -18,6 +19,7 @@ const Wrap = styled.div`
       min-height: 44px;
       width: 100%;
       padding: 0 var(--space-3);
+      border-bottom: 1px solid var(--color-border-secondary);
       .icon {
         line-height: 35px;
         font-size: var(--font-2xl);
@@ -38,6 +40,8 @@ const Wrap = styled.div`
         width: 100%;
         height: 36px;
         border: none;
+        background: transparent;
+        color: var(--color-text-primary);
         padding-left: 6px;
         font-size: var(--font-sm);
       }
@@ -72,7 +76,7 @@ export default function DataCon(props) {
         ) : (
           <div className={cx('searchBar flexRow', {})}>
             <React.Fragment>
-              <i className="icon icon-search"></i>
+              <Icon icon="search" />
               <input
                 name="resourceViewDataCon"
                 autoComplete="off"
@@ -85,12 +89,13 @@ export default function DataCon(props) {
               />
             </React.Fragment>
             {keywords && (
-              <i
-                className="icon icon-cancel Hand"
+              <Icon
+                icon="cancel"
+                className="Hand"
                 onClick={() => {
                   updateKeyWords('');
                 }}
-              ></i>
+              />
             )}
           </div>
         )}

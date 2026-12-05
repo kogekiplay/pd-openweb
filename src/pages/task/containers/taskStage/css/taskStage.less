@@ -92,21 +92,25 @@
       box-sizing: border-box;
     }
   }
-  .stageHeader .listStageDownOperator li:hover {
-    color: var(--color-white);
-    background-color: var(--color-primary-solid);
-  }
   .stageHeader .listStageDownOperator li {
     line-height: 35px;
     height: 35px;
     padding-left: 18px;
     cursor: pointer;
-    &:not(:hover) {
+    color: var(--color-text-primary);
+    i {
+      color: var(--color-text-tertiary);
+    }
+    &.delStage {
+      color: var(--color-error-text);
       i {
-        color: var(--color-text-tertiary);
-      }
-      &.delStage {
         color: var(--color-error-text);
+      }
+    }
+    &:hover {
+      background-color: var(--color-background-hover);
+      &.delStage {
+        background-color: var(--color-error-bg);
       }
     }
   }
@@ -164,8 +168,8 @@
     margin: 6px 5px;
     padding: 0 18px;
     cursor: pointer;
-    border-radius: 18px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
     &:hover {
       color: var(--color-white) !important;
     }
@@ -194,7 +198,7 @@
     padding: var(--space-2) 0 var(--space-2) 10px;
     cursor: pointer;
     background-color: var(--color-background-card);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-sm);
   }
   .listStageContent > ul > li.addNewTask {
     position: relative;
@@ -236,7 +240,7 @@
     height: 32px;
     line-height: 32px;
     padding: 0 30px;
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     color: var(--color-white);
   }
   .addNewTask .stageDate {
@@ -367,7 +371,7 @@
   #insertVirtual {
     height: 30px;
     border-radius: var(--radius-sm);
-    background-color: rgba(153, 153, 153, 0.4) !important;
+    background-color: var(--color-background-overlay-light) !important;
   }
   .draggableElement {
     position: absolute;
@@ -381,7 +385,7 @@
     transform: rotate(3deg);
     background-color: var(--color-background-primary);
     list-style: none;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-lg);
     /* 浮动弹层补圆角：有投影没圆角，是圆角那批漏掉的一类（同一轮扫出 10 处） */
     border-radius: var(--radius-sm);
   }
@@ -414,7 +418,7 @@
   #insertVirtualStage {
     width: 302px;
     border: 1px var(--color-border-tertiary) solid;
-    background-color: rgba(153, 153, 153, 0.4);
+    background-color: var(--color-background-overlay-light);
   }
   .draggableElementStage {
     position: absolute;
@@ -425,7 +429,7 @@
     -ms-transform: rotate(3deg);
     transform: rotate(3deg);
     list-style: none;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-lg);
     .icon-arrow-down-border {
       font-size: var(--font-md);
     }
@@ -453,7 +457,7 @@
   }
   .listStageContent .taskStar.icon-task-star {
     display: inline-block;
-    color: #fbc02d !important;
+    color: var(--color-yellow-dark) !important;
   }
   #taskList .addNew {
     font-size: 22px;
@@ -493,7 +497,7 @@
     height: 52px;
     line-height: 52px;
     border-radius: var(--radius-sm);
-    background: rgba(77, 77, 77, 0.5);
+    background: var(--color-background-overlay);
     color: var(--color-white);
     font-size: var(--font-md);
     cursor: pointer;
@@ -512,7 +516,7 @@
       border-radius: var(--radius-sm);
     }
     &:hover {
-      background: rgba(77, 77, 77, 0.75);
+      background: var(--color-background-inverse);
       i {
         color: var(--color-text-tertiary);
         background: var(--color-background-primary);
@@ -566,7 +570,7 @@
       margin: 5px 10px var(--space-1) 28px;
       position: relative;
       &:first-child {
-        border-top: 1px solid rgba(51, 51, 51, 0.1);
+        border-top: 1px solid var(--color-border-secondary);
         padding-top: 11px;
         margin-top: 10px;
       }

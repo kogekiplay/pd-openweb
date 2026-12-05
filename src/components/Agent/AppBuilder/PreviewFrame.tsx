@@ -32,7 +32,7 @@ const Container = styled.div`
     width: 100%;
     height: 100%;
     border: none;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: var(--color-background-primary);
     display: block;
     animation: ${shadowBreath} 3s ease-in-out infinite;

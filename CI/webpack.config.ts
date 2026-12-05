@@ -43,6 +43,7 @@ const ASSET_CONFIG = {
     filename: 'static/[name].[hash][ext]',
   },
 };
+const FILE_ICON_PNG = /[\\/]src[\\/]common[\\/]mdcss[\\/]newfileIcons[\\/][^\\/]+\.png(?:\?|$)/;
 
 // Loader configurations
 const LOADERS = {
@@ -91,8 +92,10 @@ const getModuleRules = () => {
     },
     {
       test: /\.(woff2|gif|jpg|png|svg|mp3|woff|eot|ttf)(\?[^?]*)?$/,
-      type: 'asset',
-      ...ASSET_CONFIG,
+      oneOf: [
+        { test: FILE_ICON_PNG, type: 'asset/resource', generator: ASSET_CONFIG.generator },
+        { type: 'asset', ...ASSET_CONFIG },
+      ],
     },
     {
       test: /\.[jt]sx?$/,
@@ -184,18 +187,69 @@ const getEntries = (alonePath: string, pageEntries: Record<string, string>): imp
 };
 
 const MARKDOWN_CHUNK_NAME = 'shared-markdown';
-const initialMarkdownChunks: import('webpack').WebpackPluginInstance = {
+const initialEntryFiles: import('webpack').WebpackPluginInstance = {
   apply(compiler) {
-    const name = 'InitialMarkdownChunks';
+    const name = 'InitialEntryFiles';
     compiler.hooks.thisCompilation.tap(name, compilation => {
       compilation.hooks.processAssets.tap({ name, stage: webpack.Compilation.PROCESS_ASSETS_STAGE_REPORT }, () => {
-        const entries: Record<string, string[]> = {};
-        for (const [entry, entrypoint] of compilation.entrypoints) {
-          if (entrypoint.chunks.some(chunk => chunk.name === MARKDOWN_CHUNK_NAME)) {
-            entries[entry] = [MARKDOWN_CHUNK_NAME];
+        const entries = Object.fromEntries([...compilation.entrypoints].map(([entry, entrypoint]) => [
+          entry,
+          entrypoint.getFiles().filter(file => /\.(?:js|css)$/.test(file)),
+        ]));
+        compilation.emitAsset('initial-entry-files.json', new webpack.sources.RawSource(JSON.stringify(entries)));
+      });
+    });
+  },
+};
+
+const MOBILE_COLD_ROUTES = new Set([
+  'mobile/AppHome',
+  'mobile/Process/ProcessMatters',
+  'mobile/RecordList',
+  'mobile/Record',
+  'mobile/CustomPage',
+]);
+const MOBILE_BOOTSTRAP_ENTRIES = new Set(['cookies', 'vendors', 'globals', 'css']);
+type MobileChunkMembership = {
+  usedByMobile: Set<import('webpack').Module>;
+  sharedByColdRoutes: Set<import('webpack').Module>;
+};
+const mobileChunkMembership = new WeakMap<import('webpack').ChunkGraph, MobileChunkMembership>();
+const trackMobileChunkMembership: import('webpack').WebpackPluginInstance = {
+  apply(compiler) {
+    const name = 'TrackMobileChunkMembership';
+    compiler.hooks.thisCompilation.tap(name, compilation => {
+      compilation.hooks.unseal.tap(name, () => mobileChunkMembership.delete(compilation.chunkGraph));
+      // Capture the entry and route consumers before SplitChunks merges unrelated consumers.
+      compilation.hooks.optimizeChunks.tap({ name, stage: 0 }, () => {
+        const graph = compilation.chunkGraph;
+        if (mobileChunkMembership.has(graph)) return;
+        const usedByMobile = new Set<import('webpack').Module>();
+        const sharedByColdRoutes = new Set<import('webpack').Module>();
+        const groups = [...compilation.entrypoints]
+          .filter(([entry]) => MOBILE_BOOTSTRAP_ENTRIES.has(entry) || /^mobile(?:-|$)/.test(entry))
+          .map(([, group]) => group);
+        const initialModules = new Set(groups.flatMap(group =>
+          group.chunks.flatMap(chunk => [...graph.getChunkModulesIterable(chunk)]),
+        ));
+        for (const module of initialModules) usedByMobile.add(module);
+
+        const seenColdModules = new Set<import('webpack').Module>();
+        for (const group of compilation.chunkGroups) {
+          const request = group.origins.find(origin =>
+            /[\\/]src[\\/]pages[\\/]Mobile[\\/]config\.ts$/.test(origin.module?.nameForCondition() ?? '') &&
+            (MOBILE_COLD_ROUTES.has(origin.request) || origin.request === 'mobile/App'),
+          )?.request;
+          if (!request) continue;
+          const modules = new Set(group.chunks.flatMap(chunk => [...graph.getChunkModulesIterable(chunk)]));
+          for (const module of modules) {
+            usedByMobile.add(module);
+            if (!MOBILE_COLD_ROUTES.has(request) || initialModules.has(module)) continue;
+            if (seenColdModules.has(module)) sharedByColdRoutes.add(module);
+            seenColdModules.add(module);
           }
         }
-        compilation.emitAsset('initial-entry-chunks.json', new webpack.sources.RawSource(JSON.stringify(entries)));
+        mobileChunkMembership.set(graph, { usedByMobile, sharedByColdRoutes });
       });
     });
   },
@@ -237,11 +291,13 @@ const getPlugins = alonePath => {
   ];
 
   if (alonePath === 'singleExtractModules') {
-    plugins.push(recheckAvailableModulesAfterSplitChunks, initialMarkdownChunks);
+    plugins.push(recheckAvailableModulesAfterSplitChunks);
+    if (ENV.isProduction) plugins.push(trackMobileChunkMembership);
   }
 
   if (ENV.isProduction) {
     plugins.push(
+      initialEntryFiles,
       new MiniCssExtractPlugin({
         filename: '[contenthash].css',
         ignoreOrder: true,
@@ -480,6 +536,17 @@ const isDesktopAsyncVendorModule = module =>
 const isInteractionOnlyModule = module =>
   getModuleResourceCandidates(module).some(resource => INTERACTION_ONLY_PATTERNS.some(pattern => pattern.test(resource)));
 
+const MOBILE_WORKSHEET_SUBDIRECTORY =
+  /[\\/]src[\\/]pages[\\/]worksheet[\\/](?:components[\\/](?:RelateRecordTable|WorksheetTable)|common[\\/](?:BatchOperate|ExportSheet))[\\/]/;
+const isMobileWorksheetModule = module =>
+  getModuleResourceCandidates(module).some(resource => MOBILE_WORKSHEET_SUBDIRECTORY.test(resource));
+
+type SplitChunkContext = { chunkGraph?: import('webpack').ChunkGraph };
+const isOtherEntryScript = (module, { chunkGraph }: SplitChunkContext = {}) => {
+  const membership = chunkGraph && mobileChunkMembership.get(chunkGraph);
+  return !!membership && !membership.usedByMobile.has(module) && /\.(?:[cm]?js|tsx?)(?:[?|]|$)/.test(getModuleResource(module));
+};
+
 const isOnDemandWorksheetModule = module => {
   // A module's directory alone cannot distinguish a dialog implementation from a shared helper.
   const resource = module.resource || module.nameForCondition?.() || module.identifier?.() || '';
@@ -517,14 +584,44 @@ const getSplitChunksConfig = alonePath => {
           // A synchronous consumer such as an embedded entry gets the same factories as an async AI route.
           chunks: 'all',
         },
+        ...(ENV.isProduction ? {
+          otherEntryScripts: {
+            chunks: 'all' as const,
+            name: false as const,
+            minChunks: 2,
+            minSize: 30000,
+            test: isOtherEntryScript,
+          },
+          mobileWorksheet: {
+            chunks: 'all' as const,
+            name: false as const,
+            priority: 55,
+            minChunks: 2,
+            minSize: 0,
+            test: isMobileWorksheetModule,
+          },
+          mobileColdRoutes: {
+            chunks: 'async' as const,
+            name: false as const,
+            priority: 80,
+            // Keep deduplication effective for factories shared by many async consumers.
+            enforce: true,
+            minChunks: 2,
+            minSize: 0,
+            test: (module, { chunkGraph }: SplitChunkContext = {}) =>
+              !!chunkGraph && (mobileChunkMembership.get(chunkGraph)?.sharedByColdRoutes.has(module) ?? false),
+          },
+        } : {}),
         worksheet: {
           name: 'worksheet',
           minChunks,
           minSize: 30000,
           priority: 50,
           reuseExistingChunk: true,
-          test: module =>
-            !isInteractionOnlyModule(module) && /[\\/]src[\\/]pages[\\/]worksheet[\\/]/.test(getModuleResource(module)),
+          test: (module, context) =>
+            !isInteractionOnlyModule(module) &&
+            (!ENV.isProduction || (!isMobileWorksheetModule(module) && !isOtherEntryScript(module, context))) &&
+            /[\\/]src[\\/]pages[\\/]worksheet[\\/]/.test(getModuleResource(module)),
         },
         common: {
           name: 'common',
@@ -534,17 +631,22 @@ const getSplitChunksConfig = alonePath => {
           minSize: 30000,
           // 排除 ENTRIES.css 的 5 个核心样式文件，避免 basic.css / mdfont.css 被拆到 common.css
           // 导致层叠顺序错落到 animate.css 之后。
-          test: module =>
+          test: (module, context) =>
             !isCoreCssEntryModule(module) &&
             !isDesktopModernModule(module) &&
             !isAppIconRecommenderModule(module) &&
-            !isInteractionOnlyModule(module),
+            !isInteractionOnlyModule(module) &&
+            (!ENV.isProduction || (!isMobileWorksheetModule(module) && !isOtherEntryScript(module, context))),
         },
         node_modules: {
           minSize: 30000,
           name: 'node_modules',
           minChunks,
-          test: module => !isCoreCssEntryModule(module) && !isInteractionOnlyModule(module) && isNodeModule(module),
+          test: (module, context) =>
+            !isCoreCssEntryModule(module) &&
+            !isInteractionOnlyModule(module) &&
+            (!ENV.isProduction || !isOtherEntryScript(module, context)) &&
+            isNodeModule(module),
         },
         default: false,
       },
@@ -577,7 +679,7 @@ const getSplitChunksConfig = alonePath => {
         test: module => isNodeModule(module) && !isDesktopAsyncVendorModule(module) && !isInteractionOnlyModule(module),
       },
       worksheet: {
-        name: 'worksheet',
+        name: ENV.isProduction ? false : 'worksheet',
         minChunks,
         minSize: 30000,
         priority: 50,

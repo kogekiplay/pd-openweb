@@ -3,7 +3,10 @@ import homeAppAjax from 'src/api/homeApp';
 import { getTranslateInfo } from 'src/utils/app';
 import { setAllWorksheetList, setWorksheetIsLoaded } from '../../store/actions';
 
-export function useSheetList({ appId, selectedWorksheetList = [], allWorksheetList = [], dispatch }: { appId?: string; [key: string]: any }) {
+export function useSheetList({ appId, selectedWorksheetList = [], allWorksheetList = [], dispatch }: {
+  appId?: string | undefined;
+  [key: string]: any;
+}) {
   // 如果 store 里已经有数据，直接使用
   const worksheetList = useMemo(() => {
     return allWorksheetList.length ? allWorksheetList : [];
@@ -38,7 +41,10 @@ export function useSheetList({ appId, selectedWorksheetList = [], allWorksheetLi
   // 过滤掉已选择的工作表
   const availableList = useMemo(
     () =>
-      worksheetList.filter(item => !selectedWorksheetList.some(selected => selected.worksheetId === item.worksheetId)),
+      worksheetList.filter(
+        (item: { worksheetId: string }) =>
+          !selectedWorksheetList.some((selected: { worksheetId: string }) => selected.worksheetId === item.worksheetId),
+      ),
     [worksheetList, selectedWorksheetList],
   );
 

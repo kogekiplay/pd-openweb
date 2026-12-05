@@ -27,7 +27,7 @@ const SectionHeader = styled.div`
   line-height: 1.4;
 `;
 
-// 方案胶囊：对应设计稿 容器62（高 34、圆角 14、底 #F5F5F5、无描边，book 18px + 方案名）
+// 方案胶囊：对应设计稿 容器62（高 34、胶囊圆角、区块底、无描边，book 18px + 方案名）
 // $clickable：作为「重新打开搭建预览」入口时，加手型 + hover 反馈，提示可点。
 const SchemePill = styled.div`
   display: flex;
@@ -35,7 +35,7 @@ const SchemePill = styled.div`
   gap: 10px;
   height: 34px;
   padding: 0 14px 0 var(--space-3);
-  border-radius: 14px;
+  border-radius: var(--radius-pill);
   background: var(--color-background-tertiary);
 
   i {
@@ -65,7 +65,7 @@ const SchemeName = styled.span`
   text-overflow: ellipsis;
 `;
 
-// 完成态折叠胶囊：对应设计稿 矩形22148（高 28、圆角 14、1px #DDDDDD 描边）
+// 完成态折叠胶囊：对应设计稿 矩形22148（高 28、胶囊圆角、1px 常规描边）
 const DonePill = styled.div`
   align-self: flex-start;
   display: inline-flex;
@@ -74,7 +74,7 @@ const DonePill = styled.div`
   height: 28px;
   padding: 0 var(--space-2) 0 14px;
   border: 1px solid var(--color-border-primary);
-  border-radius: 14px;
+  border-radius: var(--radius-pill);
   background: var(--color-background-card);
   cursor: pointer;
   user-select: none;
@@ -255,7 +255,7 @@ const Cross = styled.span`
   justify-content: center;
   flex-shrink: 0;
   background: var(--color-error);
-  color: #fff;
+  color: var(--color-white);
   i {
     font-size: 10px;
   }

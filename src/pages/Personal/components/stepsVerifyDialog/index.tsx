@@ -12,7 +12,7 @@ import '../InitBindAccountDialog/index.less';
 const StepsVerifyDialogWrap = styled(Dialog)`
   .methodItem {
     display: flex;
-    border-bottom: 1px solid #e8e8e8;
+    border-bottom: 1px solid var(--color-border-secondary);
     padding: 18px 0;
     &:last-child {
       border-bottom: none;
@@ -35,7 +35,8 @@ const QrCodeWrap = styled.div`
     right: 0;
     bottom: 0;
     top: 0;
-    background: rgba(250, 250, 250, 0.95);
+    background: var(--color-background-card);
+    color: var(--color-text-primary);
     i {
       color: var(--color-primary);
       margin: var(--space-5) 0 0;
@@ -48,7 +49,7 @@ const QrCodeWrap = styled.div`
       padding: 10px var(--space-6);
       background: var(--color-primary-solid);
       opacity: 1;
-      border-radius: 18px;
+      border-radius: var(--radius-pill);
       color: var(--color-white);
     }
   }

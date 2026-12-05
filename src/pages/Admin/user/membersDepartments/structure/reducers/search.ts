@@ -1,11 +1,17 @@
 import type { ReduxAction } from 'src/redux/types';
 import * as ACTIONS from '../actions/search';
 
-// 不同 action 各带其中一个字段：UPDATE_IS_SEARCHING 带 isSearching、SEARCH_SUCCESS 带 result（接口原样值）、
-// UPDATE_SEARCH_VALUYE 带 data（搜索框文字）
-type SearchAction = ReduxAction<{ isSearching?: boolean; result?: ApiPayload; data?: string }>;
+type SearchAction = ReduxAction<{
+  projectId?: string;
+  requestId?: number;
+  keywords?: string;
+  result?: ApiPayload;
+  data?: string;
+}>;
 
 const initialState = {
+  projectId: '' as string | undefined,
+  requestId: 0,
   keywords: '',
   isSearching: false,
   result: {},
@@ -13,18 +19,26 @@ const initialState = {
 };
 
 export default (state = initialState, action: SearchAction) => {
-  const { type, isSearching, result } = action;
+  const { type, projectId, requestId } = action;
+  const isCurrent = state.requestId === requestId && state.projectId === projectId;
 
   switch (type) {
     case 'PROJECT_ID_CHANGED':
-      return initialState;
-    case 'UPDATE_IS_SEARCHING':
-      return { ...state, isSearching };
+      return { ...initialState, requestId: state.requestId + 1 };
+    case 'UPDATE_PROJECT_ID':
+      return state.projectId === projectId ? state : { ...initialState, projectId, requestId: state.requestId + 1 };
+    case 'SEARCH_STARTED':
+      return requestId === state.requestId + 1
+        ? { ...state, projectId, requestId, keywords: action.keywords ?? '', isSearching: true }
+        : state;
     case 'SEARCH_SUCCESS':
-      return { ...state, result };
+      return isCurrent ? { ...state, result: action.result ?? {}, isSearching: false } : state;
+    case 'SEARCH_FAILURE':
+      return isCurrent ? { ...state, result: {}, isSearching: false } : state;
     case ACTIONS.CLEAR_KEYWORDS:
       return {
         ...state,
+        requestId: state.requestId + 1,
         keywords: '',
         result: {},
         isSearching: false,

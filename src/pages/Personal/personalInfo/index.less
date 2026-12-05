@@ -25,7 +25,7 @@
       padding: 6px var(--space-3);
       box-sizing: border-box;
       &.isErr {
-        border: 1px solid red;
+        border: 1px solid var(--color-error);
       }
     }
     .accountHeadBox {
@@ -52,7 +52,7 @@
         bottom: 0;
         left: 0;
         border-radius: 50%;
-        background: rgba(0, 0, 0, 0.4);
+        background: var(--color-background-overlay);
         text-align: center;
         line-height: 85px;
         color: var(--color-white);
@@ -74,7 +74,7 @@
     width: 60%;
     border-radius: var(--radius-sm);
     padding: var(--space-5);
-    box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.16);
+    box-shadow: var(--shadow-sm);
     box-sizing: border-box;
     margin-bottom: var(--space-4);
     cursor: pointer;
@@ -82,11 +82,32 @@
       display: none;
     }
     &:hover {
-      box-shadow: 0px 2px 5px 0px rgba(0, 0, 0, 0.16);
+      box-shadow: var(--shadow-md);
       .itemDate {
         display: none;
       }
       .itemOption {
+        display: block;
+      }
+    }
+    @media (hover: none) {
+      .itemHeader {
+        flex-wrap: wrap;
+        row-gap: var(--space-1);
+        .itemName {
+          flex: 1;
+          min-width: 0;
+          width: auto;
+        }
+        .itemDate,
+        .itemOption {
+          width: auto;
+        }
+      }
+      .itemOption {
+        display: block;
+      }
+      &:hover .itemDate {
         display: block;
       }
     }
@@ -126,16 +147,16 @@
     .freeTag {
       display: inline-block;
       padding: 2px 9px;
-      border-radius: 12px;
-      background-color: rgba(71, 177, 75, 0.08);
+      border-radius: var(--radius-pill);
+      background-color: var(--color-success-bg);
       color: var(--color-success-text);
       font-weight: bold;
     }
     .accountTag {
       display: inline-block;
       padding: 2px 9px;
-      border-radius: 12px;
-      background-color: rgba(255, 154, 0, 0.08);
+      border-radius: var(--radius-pill);
+      background-color: var(--color-warning-bg);
       color: var(--color-warning-text);
       font-weight: bold;
     }

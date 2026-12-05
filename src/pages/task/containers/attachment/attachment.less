@@ -21,13 +21,13 @@
     margin: 0 auto;
     cursor: pointer;
     text-align: center;
-    color: rgba(0, 0, 0, 0.4);
+    color: var(--color-text-tertiary);
   }
   /*toolbar*/
   .attachmentBar {
     width: 100%;
     padding: 6px var(--space-5);
-    box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-md);
     background-color: var(--color-background-secondary);
     position: relative;
     height: 42px;
@@ -62,7 +62,7 @@
     border-radius: var(--radius-sm) var(--radius-sm) 0 0;
     color: var(--color-text-tertiary);
     font-size: var(--font-sm);
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-sm);
   }
   .attachmentName {
     margin-left: var(--space-5);
@@ -94,7 +94,7 @@
     padding: 0 var(--space-5);
   }
   .taskAttachmentListBox ul {
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-sm);
     border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   }
   .taskAttachmentListBox li {
@@ -200,7 +200,7 @@
     background-color: var(--color-background-primary);
   }
   .taskThumbnailBox:hover {
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--shadow-lg);
   }
   .taskThumbnailBox:hover .taskThumbnailOperation {
     display: block;
@@ -320,8 +320,8 @@
     width: 150px;
     height: 150px;
     margin: -10px auto 10px;
-    background-color: rgba(255, 255, 255, 0.5);
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+    background-color: var(--color-background-tertiary);
+    box-shadow: var(--shadow-sm);
     border-radius: 50%;
   }
 

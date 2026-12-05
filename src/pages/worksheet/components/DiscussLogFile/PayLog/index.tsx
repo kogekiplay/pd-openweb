@@ -24,7 +24,7 @@ const WrapCon = styled.div`
 const Wrap = styled.div`
   background: var(--color-background-primary);
   box-shadow: var(--shadow-sm);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: var(--space-5);
   .payTitle {
     font-weight: 400;
@@ -69,9 +69,9 @@ const Wrap = styled.div`
     font-weight: bold;
     cursor: pointer;
 
-    background: rgba(244, 67, 54, 0.13);
+    background: var(--color-error-bg);
     &:hover {
-      background: rgba(244, 67, 54, 0.23);
+      opacity: 0.85;
     }
 
     &.invoiceBtn {
@@ -89,9 +89,9 @@ const Wrap = styled.div`
       }
     }
     &.okBtn {
-      background: rgba(76, 175, 80, 0.13);
+      background: var(--color-success-bg);
       &:hover {
-        background: rgba(76, 175, 80, 0.23);
+        opacity: 0.85;
       }
     }
     &.disable {
@@ -109,7 +109,7 @@ const EmptyWrap = styled.div`
   .iconWrap {
     width: 80px;
     height: 80px;
-    border-radius: 80%;
+    border-radius: 50%;
     background-color: var(--color-background-disabled);
   }
 `;

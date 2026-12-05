@@ -2,7 +2,17 @@
 import Trigger from '@rc-component/trigger';
 import { isFunction } from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { emitter } from 'src/utils/common';
+
+function isElementVisible(el: EventTarget | null): boolean {
+  if (!(el instanceof Element)) return false;
+  if (typeof (el as Element & { checkVisibility?: () => boolean }).checkVisibility === 'function') {
+    return (el as Element & { checkVisibility: () => boolean }).checkVisibility();
+  }
+  const htmlEl = el as HTMLElement;
+  return Boolean(htmlEl.offsetWidth || htmlEl.offsetHeight || el.getClientRects().length);
+}
 
 const Con = styled.div`
   .resizeDrag {
@@ -34,8 +44,8 @@ const PopupOperateCon = styled.div`
   .box {
     border-radius: var(--radius-sm);
     border: 1px solid var(--color-border-primary);
-    background-color: #fff;
-    box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+    background-color: var(--color-background-card);
+    box-shadow: var(--shadow-lg);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -46,7 +56,7 @@ const PopupOperateCon = styled.div`
       padding: 0 var(--space-2);
       .icon {
         font-size: var(--font-xl);
-        color: #9e9e9e;
+        color: var(--color-text-tertiary);
         cursor: pointer;
         top: 2px;
         position: relative;
@@ -55,7 +65,7 @@ const PopupOperateCon = styled.div`
         }
       }
       &:hover {
-        background-color: #f8f8f8;
+        background-color: var(--color-background-hover);
       }
     }
   }
@@ -166,7 +176,7 @@ export default function CellWithPopupOperate({
               return;
             }
 
-            if (e.nativeEvent.target?.checkVisibility?.()) {
+            if (isElementVisible(e.nativeEvent.target)) {
               setPopupVisible(false);
             }
           }}
@@ -176,16 +186,16 @@ export default function CellWithPopupOperate({
           ) : (
             <div className="box">
               <span className="iconButton" onClick={() => onOpenRecord(columnIndex - 1)}>
-                <i className="icon icon-worksheet_enlarge"></i>
+                <Icon icon="worksheet_enlarge" />
               </span>
               {allowCopy && (
                 <span className="iconButton" onClick={() => onCopyRecord(row)}>
-                  <i className="icon icon-copy"></i>
+                  <Icon icon="copy" />
                 </span>
               )}
               {allowDelete && cellProps.allowDelete && (
                 <span className="iconButton" onClick={() => onDeleteRecord(row)}>
-                  <i className="icon icon-trash delete"></i>
+                  <Icon icon="trash" className="delete" />
                 </span>
               )}
             </div>

@@ -324,7 +324,7 @@ export default function RecordBlock(props) {
             <Icon
               type="arrow-left-tip"
               className="moreLeft Absolute"
-              style={{ left: 0, top: '50%', transform: `translateY(-50%)`, color: 'rgba(0,0,0,0.5)' }}
+              style={{ left: 0, top: '50%', transform: `translateY(-50%)`, color: 'currentColor', opacity: 0.75 }}
             />
           )}
           <span className="flex rowInfo">{props.row.text}</span>
@@ -332,7 +332,7 @@ export default function RecordBlock(props) {
             <Icon
               type="arrow-right-tip"
               className="moreRight Absolute"
-              style={{ right: 0, top: '50%', transform: `translateY(-50%)`, color: 'rgba(0,0,0,0.5)' }}
+              style={{ right: 0, top: '50%', transform: `translateY(-50%)`, color: 'currentColor', opacity: 0.75 }}
             />
           )}
           {!endDisable && (

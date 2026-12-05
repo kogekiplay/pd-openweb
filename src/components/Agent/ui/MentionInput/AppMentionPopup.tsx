@@ -16,10 +16,8 @@ const Popup = styled.div`
   z-index: 10001;
   background: var(--color-background-card);
   border: 1px solid var(--color-border-secondary);
-  border-radius: 10px;
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.08),
-    0 2px 4px rgba(0, 0, 0, 0.06);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
   padding: 3px;
   overflow: hidden;
 
@@ -29,7 +27,7 @@ const Popup = styled.div`
     gap: 10px;
     height: 38px;
     padding: 0 5px;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     cursor: pointer;
 
     &.active {
@@ -40,7 +38,7 @@ const Popup = styled.div`
     .appIcon {
       width: 28px;
       height: 28px;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -162,9 +160,9 @@ export default function AppMentionPopup({
             >
               <div className="appIcon" style={{ background: app.iconColor || 'var(--color-mingo)' }}>
                 {app.iconUrl ? (
-                  <SvgIcon url={app.iconUrl} fill="#fff" size={18} />
+                  <SvgIcon url={app.iconUrl} fill="var(--color-white)" size={18} />
                 ) : (
-                  <Icon icon="dashboard" style={{ fontSize: 16, color: '#fff' }} />
+                  <Icon icon="dashboard" style={{ fontSize: 16, color: 'var(--color-white)' }} />
                 )}
               </div>
               <div className="appName" title={app.name}>

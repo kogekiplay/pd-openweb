@@ -3,7 +3,7 @@ import styled from 'styled-components';
 
 const Con = styled.div`
   padding: 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-primary);
   background: var(--color-primary-transparent);
   margin-bottom: 10px;
@@ -16,7 +16,7 @@ const ResultConfirmButton = styled.div`
   align-items: center;
   justify-content: center;
   margin-top: var(--space-3);
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
   color: var(--color-white);
   font-size: var(--font-sm);
   font-weight: bold;

@@ -100,7 +100,7 @@ const Wrap = styled.div`
   position: relative;
   margin: var(--space-4) 0;
   padding: var(--space-5) var(--space-6);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--color-background-secondary);
   border: 1px solid var(--color-border-secondary);
   overflow-x: auto;
@@ -139,7 +139,7 @@ const ToolBtn = styled.button`
   align-items: center;
   justify-content: center;
   border: 1px solid var(--color-border-secondary);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--color-background-primary);
   color: var(--color-text-secondary);
   cursor: pointer;
@@ -163,7 +163,7 @@ const Overlay = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.65);
+  background: var(--color-background-overlay);
   backdrop-filter: blur(3px);
 `;
 
@@ -174,8 +174,8 @@ const FullscreenBox = styled.div`
   display: flex;
   flex-direction: column;
   background: var(--color-background-primary);
-  border-radius: 12px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
   overflow: hidden;
 `;
 
@@ -224,9 +224,9 @@ const CloseBtn = styled.button`
 const ErrorWrap = styled.div`
   margin: var(--space-3) 0;
   padding: 10px 14px;
-  border-radius: 6px;
-  background: var(--color-error-bg, rgba(255, 77, 79, 0.06));
-  border: 1px solid var(--color-error-border, rgba(255, 77, 79, 0.2));
+  border-radius: var(--radius-sm);
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
   color: var(--color-error);
   font-size: var(--font-xs);
   font-family: 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
@@ -235,7 +235,7 @@ const ErrorWrap = styled.div`
 
 const Skeleton = styled.div`
   height: 120px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: linear-gradient(
     90deg,
     var(--color-background-tertiary) 25%,

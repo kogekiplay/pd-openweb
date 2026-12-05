@@ -6,10 +6,24 @@ const os: typeof import('node:os') = require('node:os');
 const path: typeof import('node:path') = require('node:path');
 const { gzipSync }: typeof import('node:zlib') = require('node:zlib');
 const {
+  ENTRY_BUDGET_BYTES,
   checkCssTextCompat,
   checkProtectedEntries,
+  checkScriptCompat,
   checkUnidirectionalImports,
 }: import('./audit-webview-compat.ts').WebviewCompatExports = require('./audit-webview-compat.ts');
+
+const wave10P1 = {
+  'index.html': { js: 1_945_599, css: 171_007 },
+  'mobile.html': { js: 1_940_479, css: 87_039 },
+  'publicworksheet.html': { js: 819_199, css: 39_935 },
+};
+for (const name of Object.keys(wave10P1) as Array<keyof typeof wave10P1>) {
+  for (const kind of ['js', 'css'] as const) {
+    const bytes = ENTRY_BUDGET_BYTES[name][kind];
+    assert.ok(Number.isSafeInteger(bytes) && bytes > 0 && bytes <= wave10P1[name][kind], `${name} ${kind} P1 budget`);
+  }
+}
 
 assert.deepEqual(
   checkCssTextCompat(
@@ -171,6 +185,61 @@ assert.deepEqual(
   [],
 );
 console.log('PASS CSS escapes cannot hide incompatible features and preserve original diagnostic lines and snippets');
+
+assert.deepEqual(
+  checkCssTextCompat(`
+.bad { color: light-dark(red, blue); translate: 2px; max-height: 100dvh; max-width: 100dvw; }
+.fallback { max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px); }
+.fallback { max-width: 100vw; max-width: 100dvw; --translate: 'translate: 2px'; }
+.wrong-property { height: 100vh; max-height: 100dvh; }
+.wrong-order { max-width: 100dvw; max-width: 100vw; }
+.translate { translate: 2px; }
+@supports not (translate: 0px) { .translate { transform: translate(2px, 0); } }
+@supports (translate: 0px) { .guarded { translate: 2px; } }
+@supports (selector(:has(*))) { .still-bad { min-height: 100dvh; } }
+.false-fallback { transform: scale(2); translate: 2px; }
+`, 'chrome-103.css').map(issue => [issue.line, issue.message]),
+  [
+    [2, 'light-dark( 缺少 @supports 特性保护'],
+    [2, '100dvh 缺少同一属性的前置 100vh 回退'],
+    [2, '100dvw 缺少同一属性的前置 100vw 回退'],
+    [5, '100dvh 缺少同一属性的前置 100vh 回退'],
+    [6, '100dvw 缺少同一属性的前置 100vw 回退'],
+    [10, '100dvh 缺少同一属性的前置 100vh 回退'],
+    [2, '独立 translate: 缺少 @supports 特性保护或 transform 回退'],
+    [11, '独立 translate: 缺少 @supports 特性保护或 transform 回退'],
+  ],
+);
+assert.deepEqual(
+  checkCssTextCompat(
+    '.bubble { translate: 2px; @supports not (translate: 0px) { transform: translate(2px, 0); } }',
+    'nested.less',
+  ),
+  [],
+);
+assert.deepEqual(
+  checkScriptCompat([
+    'const unguarded = el?.checkVisibility?.();',
+    "const safe = typeof el.checkVisibility === 'function' ? el.checkVisibility() : !!el.offsetWidth;",
+    "if (typeof (el as Element).checkVisibility === 'function') { (el as HTMLElement).checkVisibility(); }",
+    "if (typeof other.checkVisibility === 'function') { el.checkVisibility(); }",
+    "// el.checkVisibility() and '100dvh' are examples in a comment.",
+    'const inline = <div style={{ maxHeight: "100dvh", maxWidth: `100dvw` }} data-size="100dvh" />;',
+    'const cssFallback = styled.div`width: 100vw; width: 100dvw;`;',
+    'const cssNoFallback = styled.div`min-height: calc(100dvh - ${gap}px);`;',
+    "const safeFallback = typeof el.checkVisibility !== 'function' ? !!el.offsetWidth : el.checkVisibility();",
+    "if (el && typeof el.checkVisibility === 'function') el.checkVisibility();",
+    "function check(el) { if (typeof el.checkVisibility !== 'function') return !!el.offsetWidth; return el.checkVisibility(); }",
+  ].join('\n'), 'chrome-103.tsx').map(issue => [issue.line, issue.message]),
+  [
+    [1, 'Element.checkVisibility 缺少 typeof 特性检测'],
+    [4, 'Element.checkVisibility 缺少 typeof 特性检测'],
+    [6, 'JSX 内联样式不支持 100dvh 的 CSS 回退'],
+    [6, 'JSX 内联样式不支持 100dvw 的 CSS 回退'],
+    [8, '100dvh 缺少同一属性的前置 100vh 回退'],
+  ],
+);
+console.log('PASS Chrome 103 visibility, colors, independent translate and dynamic viewport fallbacks');
 
 const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'audit-webview-compat-')));
 function put(relative: string, contents: string) {
@@ -382,8 +451,12 @@ import 'src/common/shared';
     'isolated/tools/audit-webview-compat.ts',
     fs.readFileSync(path.join(__dirname, 'audit-webview-compat.ts'), 'utf8')
       .replace(
-        /const (DESKTOP|MOBILE|PUBLIC_WORKSHEET)_ENTRY_BUDGET_KIB = \{ js: \d+(?:\.\d+)?, css: \d+(?:\.\d+)? \};/g,
-        'const $1_ENTRY_BUDGET_KIB = { js: 25, css: 12 };',
+        /^const ENTRY_BUDGET_BYTES = \{[\s\S]*?^\} as const;$/m,
+        `const ENTRY_BUDGET_BYTES = {
+  'index.html': { js: 25600, css: 12288 },
+  'mobile.html': { js: 25600, css: 12288 },
+  'publicworksheet.html': { js: 25600, css: 12288 },
+} as const;`,
       )
       .replace(
         /const CKEDITOR_CSS_COMPAT_SHA256 = '[a-f0-9]{64}';/,
@@ -496,6 +569,24 @@ mountMainApp(${JSON.stringify(runtimeOptions)});`;
   assert.match(cleanDist.stdout, /--dist-core 通过.*发现 0 处问题。/);
   const jsSize = gzipSync(desktopStartup).byteLength / 1024;
   const cssSize = gzipSync(safeCss).byteLength / 1024;
+  const fixtureTool = 'isolated/tools/audit-webview-compat.ts';
+  const fixtureSource = fs.readFileSync(path.join(root, fixtureTool), 'utf8');
+  const setDesktopBudget = (js: number, css: number) => {
+    const updated = fixtureSource.replace(
+      "'index.html': { js: 25600, css: 12288 },",
+      `'index.html': { js: ${js}, css: ${css} },`,
+    );
+    assert.notEqual(updated, fixtureSource);
+    put(fixtureTool, updated);
+  };
+  setDesktopBudget(jsSize * 1024, cssSize * 1024);
+  audit(0, '--dist-core');
+  setDesktopBudget(jsSize * 1024 - 1, cssSize * 1024);
+  assert.match(audit(1, '--dist-core').stderr, /JS gzip 总量 \d+ 字节超出预算/);
+  setDesktopBudget(jsSize * 1024, cssSize * 1024 - 1);
+  assert.match(audit(1, '--dist-core').stderr, /CSS gzip 总量 \d+ 字节超出预算/);
+  put(fixtureTool, fixtureSource);
+  console.log('PASS gzip budgets accept the exact integer byte limit and reject one excess byte');
   assert.ok(
     cleanDist.stdout.includes(
       `桌面入口总量：JS ${jsSize.toFixed(1)} KiB gzip (预算 ≤25 KiB)，CSS ${cssSize.toFixed(1)} KiB gzip (预算 ≤12 KiB)`,

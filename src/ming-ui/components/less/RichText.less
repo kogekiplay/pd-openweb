@@ -76,6 +76,13 @@
 
     > :not(.ck-dialog-overlay) {
       translate: var(--md-rich-text-body-collection-offset-x) var(--md-rich-text-body-collection-offset-y);
+
+      @supports not (translate: 0px) {
+        transform: translate(
+          var(--md-rich-text-body-collection-offset-x),
+          var(--md-rich-text-body-collection-offset-y)
+        );
+      }
     }
   }
 }

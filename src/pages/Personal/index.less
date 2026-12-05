@@ -27,7 +27,7 @@
     display: flex;
     align-items: center;
     width: 100%;
-    border-radius: 0 20px 20px 0;
+    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
     cursor: pointer;
     height: 40px;
     line-height: 40px;
@@ -51,8 +51,8 @@
     background-color: var(--color-background-primary);
   }
   .accountTipIcon {
-    color: var(--color-white);
-    background-color: var(--color-border-primary);
+    color: var(--color-text-secondary);
+    background-color: var(--color-background-tertiary);
     border: 1px solid var(--color-border-primary);
     border-radius: 50%;
     width: 16px;
@@ -63,8 +63,9 @@
     vertical-align: middle;
   }
   .accountTipIcon:hover {
-    background-color: var(--color-text-secondary);
-    border: 1px solid var(--color-text-secondary);
+    color: var(--color-text-primary);
+    background-color: var(--color-background-hover);
+    border: 1px solid var(--color-border-strong);
   }
   .accountTipIcon > span {
     line-height: 16px;
@@ -86,7 +87,7 @@
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: rgba(255, 0, 0, 0.9);
+    background: var(--color-error);
     position: absolute;
     right: 0;
     top: 0;

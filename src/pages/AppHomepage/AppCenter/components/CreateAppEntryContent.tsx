@@ -36,7 +36,7 @@ const Wrapper = styled.div`
   }
   .sampleChip {
     padding: 7px var(--space-4);
-    border-radius: 22px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--color-border-primary);
     background: var(--color-background-card);
     font-size: var(--font-md);
@@ -80,7 +80,7 @@ const Wrapper = styled.div`
     flex-direction: column;
     padding: var(--space-5);
     border: 1px solid var(--color-border-secondary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     cursor: pointer;
     transition: all 0.2s ease;
     background: var(--color-background-card);
@@ -91,7 +91,7 @@ const Wrapper = styled.div`
     .cardIcon {
       width: 44px;
       height: 44px;
-      border-radius: 12px;
+      border-radius: var(--radius-lg);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -116,8 +116,8 @@ const Wrapper = styled.div`
     justify-content: center;
     gap: var(--space-1);
     padding: var(--space-2);
-    border: 1px dashed rgba(216, 216, 216, 1);
-    border-radius: 8px;
+    border: 1px dashed var(--color-border-primary);
+    border-radius: var(--radius-md);
     background: var(--color-background-tertiary);
     &:hover {
       background: var(--color-background-hover);
@@ -128,7 +128,7 @@ const Wrapper = styled.div`
     align-items: center;
     gap: 10px;
     padding: 10px var(--space-3);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     font-size: var(--font-md);
     color: var(--color-text-title);

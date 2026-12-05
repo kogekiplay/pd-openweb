@@ -2,7 +2,7 @@ import { Component } from 'react';
 import { pathCompletion } from 'src/utils/common';
 
 export default class DetailDialog extends Component<any, any> {
-  constructor(props) {
+  constructor(props: object) {
     super(props);
   }
 
@@ -17,7 +17,7 @@ export default class DetailDialog extends Component<any, any> {
             <span className="InlineBlock ">{_l('操作')}</span>
           </li>
           {!!data.length &&
-            data.map(item => {
+            data.map((item: { sourceId: string; sourceName: string }) => {
               return (
                 <li className="LineHeight35" key={item.sourceId}>
                   <span className="InlineBlock pLeft40 Width200 color_b overflow_ellipsis">{item.sourceName}</span>

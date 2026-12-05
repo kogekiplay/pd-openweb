@@ -16,6 +16,8 @@ const AppListLimitContainer = styled.div`
   }
 `;
 
+type AuthorizedApp = { appId: string };
+
 export default function AppListLimit({ projectId, appList = [], onChange = () => {} }: { projectId?: string; [key: string]: any }) {
   const [authApps, setAuthApps] = useState(appList || []);
 
@@ -31,7 +33,7 @@ export default function AppListLimit({ projectId, appList = [], onChange = () =>
           dialogSelectApp({
             projectId,
             title: _l('添加应用'),
-            onOk: selectedApps => {
+            onOk: (selectedApps: AuthorizedApp[]) => {
               const newAuthApps = _.uniqBy(authApps.concat(selectedApps), 'appId');
               setAuthApps(newAuthApps);
               onChange(newAuthApps);
@@ -45,8 +47,8 @@ export default function AppListLimit({ projectId, appList = [], onChange = () =>
       <AuthAppList
         className="appListLimit mTop10"
         authApps={authApps}
-        onRemove={id => {
-          const apps = authApps.filter(app => app.appId !== id);
+        onRemove={(id: string) => {
+          const apps = authApps.filter((app: AuthorizedApp) => app.appId !== id);
           setAuthApps(apps);
           onChange(apps);
         }}

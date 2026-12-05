@@ -66,7 +66,7 @@ const ActionCard = styled.div`
   position: relative;
   background: var(--color-background-card);
   border: 1px solid var(--color-border-secondary);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   padding: var(--space-4) var(--space-5);
   padding-right: 40px;
   box-shadow: var(--shadow-sm);
@@ -99,7 +99,7 @@ const TypeBadge = styled.span<CardStyle>`
   align-items: center;
   height: 22px;
   padding: 0 10px;
-  border-radius: 11px;
+  border-radius: var(--radius-pill);
   border: 1px solid ${p => p.$border || 'var(--color-border-secondary)'};
   /* 同色淡底：用类型语义色的浅底变量，胶囊与文字/描边色系统一 */
   background: ${p => p.$bg || 'transparent'};

@@ -3,4 +3,4 @@ import RefreshRecordDialog from './RefreshRecordDialog';
 
 export default RefreshRecordDialog;
 
-export const refreshRecord = props => functionWrap(RefreshRecordDialog, props);
+export const refreshRecord = (props: Parameters<typeof functionWrap>[1]) => functionWrap(RefreshRecordDialog, props);

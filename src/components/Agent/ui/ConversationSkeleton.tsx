@@ -25,7 +25,7 @@ const Shimmer = styled.div`
   background: linear-gradient(90deg, var(--skeleton-start), var(--skeleton-middle), var(--skeleton-end));
   background-size: 400% 100%;
   animation: ${shimmer} 2s ease infinite;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 `;
 
 const Header = styled.div`
@@ -50,7 +50,7 @@ const UserBubble = styled(Shimmer)`
   height: 38px;
   width: ${({ $w }) => $w || '60%'};
   max-width: 680px;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
 `;
 
 const Lines = styled.div`

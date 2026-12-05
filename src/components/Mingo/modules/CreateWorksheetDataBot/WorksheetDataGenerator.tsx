@@ -10,7 +10,7 @@ const borderBeamAnimation = keyframes`
 `;
 const Con = styled.div`
   position: relative;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border-primary);
   padding: var(--space-4) 14px 14px;
   background-color: var(--color-background-primary);
@@ -34,7 +34,7 @@ const Con = styled.div`
       margin-right: 6px;
       width: 22px;
       height: 22px;
-      border-radius: 22px;
+      border-radius: var(--radius-circle);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -63,7 +63,7 @@ const Con = styled.div`
     }
     &:hover {
       .selectedIcon:not(.disabled, .isSelected) {
-        background: #6e09f990;
+        background: var(--color-mingo-light);
         border-color: transparent;
         .icon-ok {
           visibility: visible;
@@ -89,7 +89,7 @@ const Con = styled.div`
       position: absolute;
       aspect-ratio: 1/1;
       width: 80px;
-      background: linear-gradient(to left, #6e09f920, var(--color-mingo), transparent);
+      background: linear-gradient(to left, var(--color-mingo-transparent), var(--color-mingo), transparent);
       offset-anchor: 90 50%;
       offset-path: rect(0 auto auto 0 round 80px);
       animation: ${borderBeamAnimation} 2s infinite linear;
@@ -105,7 +105,7 @@ export const AddButton = styled.div`
   width: 100%;
   text-align: center;
   background: var(--color-mingo);
-  border-radius: 36px;
+  border-radius: var(--radius-pill);
   font-size: var(--font-md);
   color: var(--color-white);
   cursor: pointer;

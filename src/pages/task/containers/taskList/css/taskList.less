@@ -93,10 +93,10 @@
     width: 35px;
     display: table-cell;
     font-size: var(--font-2xl);
-    color: #afb3bc;
+    color: var(--color-text-tertiary);
   }
   #taskList .markStar .icon-task-star {
-    color: #fbc02d !important;
+    color: var(--color-yellow-dark) !important;
     display: inline-block;
   }
   #taskList .markStar .icon-star-hollow {
@@ -165,11 +165,11 @@
     font-size: var(--font-sm);
     padding-left: 2px;
     padding-right: 5px;
-    border: 0px #fff solid;
+    border: 0px transparent solid;
     background-color: transparent;
   }
   #taskList .taskListName .txtName.editName {
-    border-color: #8db1c9;
+    border-color: var(--color-primary-border);
   }
   #taskList .taskListName .txtName.selectName {
     border-color: var(--color-primary-transparent);
@@ -247,7 +247,7 @@
     height: 150px;
     background-size: 150px 150px;
     display: inline-block;
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-sm);
     border-radius: 50%;
     margin-bottom: 14px;
   }
@@ -305,7 +305,7 @@
   }
   .newTaskTip {
     position: absolute;
-    background-color: #ff6637;
+    background-color: var(--color-error-solid);
     color: var(--color-white);
     display: inline-block;
     height: 22px;
@@ -402,7 +402,7 @@
   }
   #folderMember .downArrow {
     display: inline-block;
-    border: 6px #fff solid;
+    border: 6px transparent solid;
     padding: 0px;
     margin: 0px;
     border-top-color: var(--color-text-tertiary);
@@ -468,7 +468,7 @@
     background-color: var(--color-background-primary);
   }
   .myTaskSettingList {
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-lg);
   }
   .myTaskSettingList li {
     font-size: var(--font-xs);
@@ -555,7 +555,7 @@
     display: inline-block;
     border-radius: 50%;
     margin-bottom: 9px;
-    background-color: rgba(128, 128, 128, 0.16);
+    background-color: var(--color-background-tertiary);
   }
   .listCreateNew .creatNewContent span {
     display: block;

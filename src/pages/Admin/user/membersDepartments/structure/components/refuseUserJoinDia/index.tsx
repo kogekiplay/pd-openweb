@@ -29,7 +29,7 @@ export interface RefuseUserJoinDiaState {
 class RefuseUserJoinDia extends React.Component<any, RefuseUserJoinDiaState> {
   declare area: HTMLTextAreaElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.state = {
       refuseMessage: '',
@@ -105,4 +105,4 @@ class RefuseUserJoinDia extends React.Component<any, RefuseUserJoinDiaState> {
   }
 }
 
-export const refuseUserJoinFunc = props => FunctionWrap(RefuseUserJoinDia, props);
+export const refuseUserJoinFunc = (props: Parameters<typeof FunctionWrap>[1]) => FunctionWrap(RefuseUserJoinDia, props);

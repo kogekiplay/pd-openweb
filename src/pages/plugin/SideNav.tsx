@@ -19,10 +19,11 @@ const Wrap = styled.div`
     height: 44px;
   }
   li {
-    width: 230px;
-    height: 44px;
-    border-radius: 0px 22px 22px 0px;
-    padding-left: 18px;
+    width: auto;
+    height: 40px;
+    margin: 0 var(--space-3) var(--space-1);
+    border-radius: var(--radius-md);
+    padding: 0 var(--space-3);
     &:last-child {
       margin-bottom: 0;
     }
@@ -40,7 +41,7 @@ const Wrap = styled.div`
       display: inline-flex;
       align-items: center;
       width: 100%;
-      line-height: 44px;
+      line-height: 40px;
       color: var(--color-text-primary);
     }
     .freeTag {
@@ -102,7 +103,7 @@ class SideNav extends React.Component<any, any> {
     const featureType = getFeatureStatus(currentProjectId, VersionProductType.flowPlugin);
 
     return (
-      <Wrap>
+      <Wrap className="pluginSideNav">
         {sideNavList
           .filter(group => !(group.key === 'aiAssistant' && noAssistantAuth))
           .map((group, index) => {

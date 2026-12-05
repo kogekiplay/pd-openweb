@@ -3,9 +3,9 @@ import { DATABASE_TYPE } from '../../constant';
 import { ROLE_TYPE } from '../../constant';
 
 export const customFormData = (
-  databaseType,
-  dbRoleType,
-  isCreateConnector,
+  databaseType: string,
+  dbRoleType: string,
+  isCreateConnector: boolean,
   formData = {},
   allFieldDisabled: boolean,
 ) => {
@@ -546,7 +546,7 @@ export const customFormData = (
     });
 };
 
-export const getCardDescription = databaseType => {
+export const getCardDescription = (databaseType: string) => {
   switch (databaseType) {
     case DATABASE_TYPE.MYSQL:
     case DATABASE_TYPE.ALIYUN_MYSQL:

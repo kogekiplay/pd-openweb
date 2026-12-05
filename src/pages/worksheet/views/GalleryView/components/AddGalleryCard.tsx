@@ -6,7 +6,7 @@ import { canEditForGroupControl } from '../util';
 import type { FormControl } from 'src/utils/controlTypes';
 
 // 渲染分组下的新增记录入口，并按分组控件写入默认值。
-const AddGalleryCard = props => {
+const AddGalleryCard = (props: { controls?: FormControl[] | undefined; [key: string]: any }) => {
   const {
     rowKey,
     cardWidth,
@@ -18,8 +18,8 @@ const AddGalleryCard = props => {
     controls = [],
     galleryview = {},
     allowAddNewRecord = true,
-  }: { controls: FormControl[]; [key: string]: any } = props;
-  const currentView = views.find(o => o.viewId === base.viewId) || {};
+  } = props;
+  const currentView = views.find((o: { viewId?: string }) => o.viewId === base.viewId) || {};
   const { gallery = [] } = galleryview;
   const { groupsetting } = getAdvanceSetting(currentView);
   const control = controls.find((o: FormControl) => o.controlId === _.get(safeParse(groupsetting, 'array'), '[0].controlId'));
@@ -31,7 +31,7 @@ const AddGalleryCard = props => {
 
   // 新增记录时带上当前分组默认值，确保新记录直接落在本分组。
   const addRecordInfo = () => {
-    const dataRow = gallery.find(o => o.key === rowKey);
+    const dataRow = gallery.find((o: { key: string; name?: string }) => o.key === rowKey);
     addRecord({
       worksheetId: base.worksheetId,
       defaultFormData: getDefaultValue({
@@ -42,7 +42,7 @@ const AddGalleryCard = props => {
       defaultFormDataEditable: false,
       directAdd: true,
       isCharge,
-      onAdd: data => {
+      onAdd: (data: unknown) => {
         updateRow(data, rowKey);
       },
     });

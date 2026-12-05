@@ -28,7 +28,7 @@ const AIActionDialogWrap = styled(Dialog)`
     flex-shrink: 0;
     padding: 10px var(--space-3);
     border: 1px solid var(--color-border-primary);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     &.firstItem {
       margin-left: 0 !important;
     }
@@ -69,7 +69,7 @@ const AIActionDialogWrap = styled(Dialog)`
     right: 0;
     width: 32px;
     height: 100%;
-    background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, #ffffff 34%, #ffffff 100%);
+    background: linear-gradient(to right, transparent 0%, var(--color-background-card) 34%, var(--color-background-card) 100%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -77,18 +77,17 @@ const AIActionDialogWrap = styled(Dialog)`
     .switchIcon {
       width: 32px;
       height: 32px;
-      background: var(--color-background-primary);
+      background: var(--color-background-card);
       box-shadow: var(--shadow-lg);
       text-align: center;
       border-radius: 50%;
-      background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, #ffffff 34%, #ffffff 100%);
       cursor: pointer;
     }
   }
 
   .lastWrap {
     left: 0;
-    background: linear-gradient(to left, rgba(255, 255, 255, 0) 0%, #ffffff 34%, #ffffff 100%);
+    background: linear-gradient(to left, transparent 0%, var(--color-background-card) 34%, var(--color-background-card) 100%);
   }
 
   .line {

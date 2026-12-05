@@ -65,7 +65,7 @@ const Wrap = styled.div`
 export default class Dectypt extends Component<any, any> {
   declare uploaderWrap: QiniuUpload | null | undefined;
 
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.state = {
       file: {},
@@ -217,4 +217,4 @@ export default class Dectypt extends Component<any, any> {
   }
 }
 
-export const decryptFunc = props => FunctionWrap(Dectypt, props);
+export const decryptFunc = (props: Parameters<typeof FunctionWrap>[1]) => FunctionWrap(Dectypt, props);

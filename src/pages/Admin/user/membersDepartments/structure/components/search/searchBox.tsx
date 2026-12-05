@@ -17,7 +17,6 @@ class SearchBox extends Component<any, SearchBoxState> {
 
   constructor(props) {
     super(props);
-    this.ajaxObj = null;
     this.handleFocus = this.handleFocus.bind(this);
     this.handleBlur = this.handleBlur.bind(this);
     this.handleClear = this.handleClear.bind(this);
@@ -27,41 +26,47 @@ class SearchBox extends Component<any, SearchBoxState> {
     };
   }
 
-  handChange = debounce(value => {
+  scheduleSearch = debounce((value: string) => {
     const { dispatch } = this.props;
-
-    if (!value) {
-      this.handleClear();
-    } else {
-      this.setState(
-        {
-          showResult: true,
-        },
-        () => {
-          this.ajaxObj = dispatch(fetchSearchResult(value));
-        },
-      );
-    }
+    dispatch(fetchSearchResult(value));
+    this.setState({ showResult: true });
   }, 600);
+
+  override componentDidUpdate(prevProps: Readonly<typeof this.props>) {
+    if (prevProps['projectId'] !== this.props['projectId']) {
+      this.scheduleSearch.cancel();
+      this.setState({ searchValue: '', showResult: false });
+      if (this.input) this.input.value = '';
+    }
+  }
+
+  override componentWillUnmount() {
+    this.scheduleSearch.cancel();
+    this.props['dispatch'](clearSearchKeywords());
+  }
 
   handleClear = () => {
     const { dispatch, projectId } = this.props;
+    this.scheduleSearch.cancel();
+    dispatch(clearSearchKeywords());
     this.setState(
       {
         showResult: false,
         searchValue: '',
       },
       () => {
-        dispatch(clearSearchKeywords());
+        if (projectId !== this.props['projectId'] || this.state.searchValue) return;
         dispatch(loadAllUsers(projectId, 1));
         dispatch(expandedKeysUpdate([]));
         const afterRequest = () => {
-          dispatch({ type: 'UPDATE_SEARCH_VALUYE', data: '' });
+          if (projectId === this.props['projectId'] && !this.state.searchValue) {
+            dispatch({ type: 'UPDATE_SEARCH_VALUYE', data: '' });
+          }
         };
 
         dispatch(loadDepartments('', 1, afterRequest));
         this.handleReset();
-        this.input.value = '';
+        if (this.input) this.input.value = '';
       },
     );
   };
@@ -109,6 +114,8 @@ class SearchBox extends Component<any, SearchBoxState> {
         data={result}
         keywords={keywords}
         onUserClick={(accountId: string) => {
+          this.scheduleSearch.cancel();
+          dispatch(clearSearchKeywords());
           this.setState(
             {
               showResult: false,
@@ -117,12 +124,13 @@ class SearchBox extends Component<any, SearchBoxState> {
               dispatch(getCustomList([accountId]));
               dispatch(updateTypeCursor(0));
               dispatch(updateType(0));
-              dispatch(clearSearchKeywords());
               dispatch(updateSelectedAccountIds([]));
             },
           );
         }}
         onDepartmentClick={({ id: departmentId, name }: { name?: string; [key: string]: any }) => {
+          this.scheduleSearch.cancel();
+          dispatch(clearSearchKeywords());
           this.input.value = name;
           this.setState(
             {
@@ -131,7 +139,6 @@ class SearchBox extends Component<any, SearchBoxState> {
             },
             () => {
               dispatch(getFullTree({ departmentId, parentId: '', searchValue: name }));
-              dispatch(clearSearchKeywords());
             },
           );
         }}
@@ -161,13 +168,14 @@ class SearchBox extends Component<any, SearchBoxState> {
           defaultValue={searchValue}
           ref={input => { this.input = input; }}
           onChange={e => {
-            this.setState({ searchValue: e.target.value });
-            if (this.ajaxObj && this.ajaxObj.abort) {
-              this.ajaxObj.abort();
-              this.ajaxObj = null;
+            const value = e.target.value;
+            if (!value) {
+              this.handleClear();
+              return;
             }
-
-            this.handChange(e.target.value);
+            this.props['dispatch'](clearSearchKeywords());
+            this.setState({ searchValue: value, showResult: false });
+            this.scheduleSearch(value);
           }}
           onFocus={this.handleFocus}
           onBlur={this.handleBlur}

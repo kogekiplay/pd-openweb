@@ -242,7 +242,7 @@ export default class Message extends Component<any, any> {
           className="flexRow mTop15 colorPrimary workflowDetailAddBtn"
           onClick={() => this.setState({ showSelectUserDialog: true })}
         >
-          <i className="Font28 icon-task-add-member-circle mRight10" />
+          <Icon icon="task-add-member-circle" className="Font28 mRight10" />
           {_l('选择人员、号码或输入手机号')}
           <SelectUserDropDown
             appId={this.props.relationType === RELATION_TYPE.APP ? this.props.relationId : ''}
@@ -305,7 +305,7 @@ export default class Message extends Component<any, any> {
           {status === 2 && (
             <div className="flowTplHeader flexRow alignItemsCenter red">
               <Tooltip title={data.messageTemplate.failCause}>
-                <i className="Font16 icon-workflow_failure" />
+                <Icon icon="workflow_failure" className="Font16" />
               </Tooltip>
               <div className="mLeft10 flex bold">{_l('审核失败')}</div>
             </div>
@@ -440,7 +440,7 @@ export default class Message extends Component<any, any> {
             className="colorPrimary hoverColorPrimaryDark pointer"
             onClick={() => this.setState({ addNewTemplate: true, sign: '' })}
           >
-            <i className="icon-plus mRight5" />
+            <Icon icon="plus" className="mRight5" />
             {_l('创建新模板')}
           </div>
         </div>
@@ -455,7 +455,7 @@ export default class Message extends Component<any, any> {
             value={keywords}
             onChange={evt => this.setState({ keywords: evt.currentTarget.value.trim() })}
           />
-          <i className="icon-search Font20 textSecondary Absolute mTop8 mLeft10" />
+          <Icon icon="search" className="Font20 textSecondary Absolute mTop8 mLeft10" />
         </div>
 
         {templates.length ? (
@@ -483,7 +483,7 @@ export default class Message extends Component<any, any> {
           </ul>
         ) : (
           <div className="flexColumn mTop40 alignItemsCenter">
-            <i className="icon-forum textPlaceholder Font64" />
+            <Icon icon="forum" className="textPlaceholder Font64" />
             <div className="Font15 textSecondary mTop30">{_l('没有已审核模板、点击创建新模板')}</div>
           </div>
         )}
@@ -551,7 +551,7 @@ export default class Message extends Component<any, any> {
               this.setState({ addNewTemplate: false, isSelectNewTpl: false, sign: '', messageContent: '' });
             }}
           >
-            <i className="icon-backspace Font20" />
+            <Icon icon="backspace" className="Font20" />
             <span className="mLeft5">{_l('返回')}</span>
           </span>
         </div>
@@ -730,7 +730,7 @@ export default class Message extends Component<any, any> {
               }
             }}
           >
-            <i className="icon-backspace Font20" />
+            <Icon icon="backspace" className="Font20" />
             <span className="mLeft5">{_l('返回')}</span>
           </span>
         </div>

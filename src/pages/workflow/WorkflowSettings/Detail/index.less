@@ -25,7 +25,7 @@
       color: var(--color-success) !important;
     }
     .icon-doc {
-      color: #465a65 !important;
+      color: var(--color-cyan-dark) !important;
     }
   }
 }
@@ -75,7 +75,8 @@
         color: var(--color-white) !important;
         &:hover {
           i {
-            color: rgba(255, 255, 255, 0.8) !important;
+            color: var(--color-white) !important;
+            opacity: 0.8;
           }
         }
       }
@@ -92,10 +93,10 @@
         background: var(--color-warning);
       }
       &.BGDarkRed {
-        background: #a00416;
+        background: var(--color-error-solid);
       }
       &.BGBlueAsh {
-        background: #4c7d9e;
+        background: var(--color-cyan-dark);
       }
       &.BGBlue {
         background: var(--color-primary);
@@ -107,7 +108,7 @@
         background: var(--color-task);
       }
       &.BGDarkBlue {
-        background: #4158db;
+        background: var(--color-primary-dark);
       }
       &.BGRed {
         background: var(--color-calendar);
@@ -152,13 +153,13 @@
         background: var(--color-primary);
       }
       &.BGBlueAsh {
-        background: #4c7d9e;
+        background: var(--color-cyan-dark);
       }
       &.BGGreen {
         background: var(--color-task);
       }
       &.BGDarkBlue {
-        background: #4158db;
+        background: var(--color-primary-dark);
       }
       .flowDetailStartIcon {
         width: 68px;
@@ -175,7 +176,7 @@
             color: var(--color-warning);
           }
           &.gray {
-            color: #4c7d9e;
+            color: var(--color-cyan-dark);
           }
           &.green {
             color: var(--color-task);
@@ -252,13 +253,13 @@
             color: var(--color-link-hover);
           }
           .icon-deepseek {
-            color: #4d6bfe;
+            color: var(--color-primary);
           }
           .icon-chatgpt {
             color: var(--color-text-primary);
           }
           .icon-Qwen {
-            color: #615ced;
+            color: var(--color-mingo);
           }
         }
         .Dropdown--border {
@@ -516,7 +517,7 @@
           align-items: center;
           box-sizing: border-box;
           margin: 3px var(--space-1);
-          border-radius: 26px;
+          border-radius: var(--radius-pill);
           height: 28px;
           padding: 6px var(--space-3) 6px 10px;
           background-color: var(--color-background-tertiary);
@@ -674,7 +675,7 @@
     }
     .workflowDetailSelectApi {
       padding: var(--space-5);
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       border: 1px solid var(--color-border-primary);
       height: 88px;
       &.null {
@@ -688,7 +689,7 @@
       .workflowApiIcon {
         width: 48px;
         height: 48px;
-        border-radius: 8px;
+        border-radius: var(--radius-md);
         background-color: var(--color-border-secondary);
         display: flex;
         align-items: center;
@@ -743,13 +744,13 @@
         color: var(--color-link-hover);
       }
       .icon-deepseek {
-        color: #4d6bfe;
+        color: var(--color-primary);
       }
       .icon-chatgpt {
         color: var(--color-text-primary);
       }
       .icon-Qwen {
-        color: #615ced;
+        color: var(--color-mingo);
       }
     }
   }
@@ -810,7 +811,8 @@
     .MenuItem {
       &:hover {
         .fnName {
-          color: rgba(255, 255, 255, 0.8);
+          color: var(--color-white);
+          opacity: 0.8;
         }
       }
     }
@@ -926,7 +928,7 @@
       height: 28px;
       line-height: 28px;
       padding: 0 var(--space-3);
-      border-radius: 14px;
+      border-radius: var(--radius-pill);
       color: var(--color-white);
       cursor: pointer;
     }

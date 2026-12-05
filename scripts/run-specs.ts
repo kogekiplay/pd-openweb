@@ -12,6 +12,7 @@
  *   node scripts/run-specs.js                  # all specs, parallel
  *   node scripts/run-specs.js --filter router  # only paths containing "router"
  *   node scripts/run-specs.js --concurrency 1  # serial (readable interleaving)
+ *   node scripts/run-specs.ts --slowest 10     # show the 10 longest spec durations
  *   SKIP_TESTS=1 node scripts/run-specs.js     # opt out (mirrors SKIP_TYPECHECK)
  */
 
@@ -43,6 +44,7 @@ interface RunnerArgs {
   filter: string | null | undefined;
   concurrency: number;
   timeout: number;
+  slowest: number;
 }
 interface SpecResult {
   spec: string;
@@ -53,12 +55,13 @@ interface SpecResult {
   ms: number;
 }
 function parseArgs(argv: string[]): RunnerArgs {
-  const args: RunnerArgs = { filter: null, concurrency: DEFAULT_CONCURRENCY, timeout: DEFAULT_TIMEOUT_MS };
+  const args: RunnerArgs = { filter: null, concurrency: DEFAULT_CONCURRENCY, timeout: DEFAULT_TIMEOUT_MS, slowest: 0 };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--filter') args.filter = argv[++i];
     else if (argv[i] === '--concurrency') args.concurrency = Math.max(1, parseInt(String(argv[++i]), 10) || 1);
     else if (argv[i] === '--timeout')
       args.timeout = Math.max(1000, parseInt(String(argv[++i]), 10) || DEFAULT_TIMEOUT_MS);
+    else if (argv[i] === '--slowest') args.slowest = Math.max(0, parseInt(String(argv[++i]), 10) || 0);
   }
   return args;
 }
@@ -82,7 +85,7 @@ function discover(dir: string, out: string[], suffix: string | string[]): string
 
 function runOne(spec: string, timeoutMs: number): Promise<SpecResult> {
   return new Promise<SpecResult>(resolve => {
-    const started = Date.now();
+    const started = performance.now();
     execFile(
       process.execPath,
       [path.join(ROOT, spec)],
@@ -91,7 +94,7 @@ function runOne(spec: string, timeoutMs: number): Promise<SpecResult> {
         // execFile 超时杀进程时 err.killed 为 true。把它和普通断言失败分开，
         // 否则「挂住」会伪装成「断言不过」，排查方向完全跑偏。
         const timedOut = !!(err && err.killed);
-        resolve({ spec, ok: !err, timedOut, stdout, stderr, ms: Date.now() - started });
+        resolve({ spec, ok: !err, timedOut, stdout, stderr, ms: performance.now() - started });
       },
     );
   });
@@ -173,6 +176,12 @@ async function main(): Promise<void> {
     console.log(chalk.red(`\nFAIL  ${r.spec}`));
     const out = `${r.stdout}${r.stderr}`.trimEnd().split('\n');
     out.slice(-25).forEach(l => console.log(`      ${l}`));
+  }
+
+  if (args.slowest) {
+    const slowest = [...results].sort((a, b) => b.ms - a.ms || a.spec.localeCompare(b.spec)).slice(0, args.slowest);
+    console.log(chalk.gray(`\nSlowest ${slowest.length} spec(s):`));
+    for (const { ms, spec } of slowest) console.log(chalk.gray(`  ${Math.round(ms)} ms  ${spec}`));
   }
 
   const line = `${results.length - failed.length}/${results.length} passed in ${seconds}s`;

@@ -3,7 +3,15 @@ import { Dialog, Radio, VerifyPasswordConfirm } from 'ming-ui';
 import FunctionWrap from 'ming-ui/components/FunctionWrap';
 import workwxAjax from 'src/api/workWeiXin';
 
-export default function ClearISaventergrationModal(props) {
+interface ClearIntegrationProps {
+  projectId?: string | undefined;
+  integrationType?: number | undefined;
+  onCancel?: (() => void) | undefined;
+  onSave?: (() => void) | undefined;
+  onClose?: (() => void) | undefined;
+}
+
+export default function ClearISaventergrationModal(props: ClearIntegrationProps) {
   const { projectId, onCancel = () => {}, onSave = () => {}, integrationType, onClose = () => {} } = props;
   const [saveType, setSaveType] = useState('delete');
 
@@ -71,4 +79,4 @@ export default function ClearISaventergrationModal(props) {
   );
 }
 
-export const checkClearIntegrationDialog = props => FunctionWrap(ClearISaventergrationModal, { ...props });
+export const checkClearIntegrationDialog = (props: ClearIntegrationProps) => FunctionWrap(ClearISaventergrationModal, { ...props });

@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { Dialog, Switch } from 'ming-ui';
 import Ajax from 'src/api/workWeiXin';
 
-export default function SyncRootDepartment(props) {
+interface SyncRootDepartmentProps {
+  projectId: string;
+  syncRootDepartment?: boolean | undefined;
+  updateSyncRootDepartment: (value: boolean) => void;
+}
+
+export default function SyncRootDepartment(props: SyncRootDepartmentProps) {
   const [syncRootDepartment, setSyncRootDepartment] = useState(props.syncRootDepartment || false);
   const [isLoading, setIsLoading] = useState(false);
 

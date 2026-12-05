@@ -83,13 +83,14 @@ const ModalWrap = styled(Popup)`
         height: 22px;
         line-height: 22px;
         background: var(--color-background-secondary);
-        border-top-right-radius: 22px;
-        border-bottom-right-radius: 22px;
+        border-top-right-radius: var(--radius-pill);
+        border-bottom-right-radius: var(--radius-pill);
         padding-left: var(--space-5) !important;
         margin-left: -16px;
       }
     }
     .organization .addUserBtn {
+      position: relative;
       width: 26px;
       height: 26px;
       line-height: 26px;
@@ -99,6 +100,11 @@ const ModalWrap = styled(Popup)`
       vertical-align: top;
       align-items: center;
       justify-content: center;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -5px;
+      }
     }
   }
   .actionButtons {
@@ -114,11 +120,17 @@ const ModalWrap = styled(Popup)`
       margin-bottom: 10px;
       padding: 0 var(--space-4);
       .closeIcon {
+        position: relative;
         width: 24px;
         height: 24px;
         text-align: center;
         border-radius: 50%;
         background-color: var(--color-border-secondary);
+        &::after {
+          content: '';
+          position: absolute;
+          inset: -6px;
+        }
         .icon {
           line-height: 24px;
         }

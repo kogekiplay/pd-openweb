@@ -1,5 +1,6 @@
 import moment from 'moment';
 import { SYSTEM_CONTROLS } from 'src/pages/worksheet/constants/enum.js';
+import type { FormControl } from 'src/utils/controlTypes';
 
 export const COLORS_LIST = [
   '#12A0E7',
@@ -24,14 +25,14 @@ export const DATE_TIME_DATA_PARTICLE = [
 export const systemControls = SYSTEM_CONTROLS.filter(o => ['ownerid', 'caid', 'ctime'].includes(o.controlId));
 
 //是否支持拆分
-export const canArraySplit = control => {
+export const canArraySplit = (control: Pick<FormControl, 'type'>) => {
   // 单选/多选、成员、部门、组织角色字段
-  return [9, 10, 11, 26, 27, 48].includes(control.type);
+  return [9, 10, 11, 26, 27, 48].includes(control.type!);
 };
 
 //单选类型
-export const isUnique = control => {
-  return [9, 11].includes(control.type) || ([26, 27, 48].includes(control.type) && control.enumDefault !== 1);
+export const isUnique = (control: Pick<FormControl, 'type' | 'enumDefault'>) => {
+  return [9, 11].includes(control.type!) || ([26, 27, 48].includes(control.type!) && control.enumDefault !== 1);
 };
 
 export const GROUPLIMITTYPES = [9, 10, 11, 26, 27, 48];

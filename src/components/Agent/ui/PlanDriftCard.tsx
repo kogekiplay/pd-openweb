@@ -1,6 +1,6 @@
 import styled, { css } from 'styled-components';
 import { Icon } from 'ming-ui';
-import { colors, radii, spacing } from './tokens';
+import { colors, spacing } from './tokens';
 
 // plan 漂移确认卡片：build "继续" 时后端检测到本次方案与上次中断时的方案不一致（plan hash 不同），
 // 暂停主流程等用户二选一。action 取值对应后端 WorkflowConstants.PlanDriftActions。
@@ -21,7 +21,7 @@ const Card = styled.div`
   gap: var(--space-3);
   padding: var(--space-3) 14px;
   margin-top: var(--space-3);
-  border-radius: ${radii.card};
+  border-radius: var(--radius-md);
   border: 1px solid ${colors.border};
   background: ${colors.background};
 `;
@@ -33,13 +33,13 @@ const IconBox = styled.div`
   height: 32px;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: ${colors.warning};
-  color: #fff;
+  color: var(--color-white);
 
   i {
     font-size: var(--font-xl);
-    color: #fff;
+    color: var(--color-white);
   }
 `;
 
@@ -77,7 +77,7 @@ const ActionPill = styled.span`
   padding: 0 14px;
   font-size: var(--font-sm);
   font-weight: 600;
-  border-radius: ${radii.pill};
+  border-radius: var(--radius-pill);
   border: 1px solid ${colors.borderStrong};
   background: ${colors.background};
   color: ${colors.textMuted};

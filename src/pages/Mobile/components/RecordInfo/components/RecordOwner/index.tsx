@@ -11,7 +11,7 @@ import { compatibleMDJS } from 'src/utils/project';
 const OwnerOptionPopup = styled(Popup)`
   .ownerOptionBody {
     padding: 13px 15px;
-    border-radius: 12px 12px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 
     .headerBox {
       display: flex;
@@ -25,6 +25,7 @@ const OwnerOptionPopup = styled(Popup)`
       }
 
       .closeIconBox {
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -34,6 +35,11 @@ const OwnerOptionPopup = styled(Popup)`
         background-color: var(--color-background-secondary);
         color: var(--color-text-tertiary);
         font-size: var(--font-sm);
+        &::after {
+          content: '';
+          position: absolute;
+          inset: -6px;
+        }
       }
     }
     .optionBox {

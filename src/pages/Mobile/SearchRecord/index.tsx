@@ -11,7 +11,17 @@ import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 
 const pageSize = 20;
 
-function getFilterControls(searchId, keyWords) {
+type QueryValue = ReturnType<typeof getRequest>[string] | undefined;
+type SearchScope = {
+  appId: string;
+  worksheetId: string;
+  viewId: string;
+  filterId: QueryValue;
+  keyWords: QueryValue;
+  searchId: QueryValue;
+};
+
+function getFilterControls(searchId: QueryValue, keyWords: QueryValue) {
   return searchId && keyWords
     ? [
         {
@@ -33,56 +43,101 @@ function getFilterControls(searchId, keyWords) {
 }
 
 class Search extends Component<any, any> {
+  private searchKey = '';
+  private requestVersion = 0;
+  private rowsPending = false;
+
   constructor(props) {
     super(props);
     this.state = {
-      sheetInfo: {},
+      sheetInfo: null,
       rows: [],
       filterControls: [],
       isMore: true,
       loading: true,
+      requestError: false,
       pageIndex: 1,
     };
   }
   override componentDidMount() {
-    const { params } = this.props.match;
-    const { filterId } = getRequest();
+    void this.loadSearch();
+  }
 
-    const requestSheet = sheetApi.getWorksheetInfo({
-      appId: params.appId,
-      worksheetId: params.worksheetId,
-      getTemplate: true,
-      getViews: true,
+  override componentDidUpdate() {
+    if (this.searchKey !== this.getSearchKey()) void this.loadSearch();
+  }
+
+  override componentWillUnmount() {
+    this.requestVersion++;
+  }
+
+  getSearchScope = (): SearchScope => {
+    const { appId, worksheetId, viewId } = this.props.match.params;
+    const { filterId, keyWords, searchId } = getRequest();
+    return { appId, worksheetId, viewId, filterId, keyWords, searchId };
+  };
+
+  getSearchKey = () => JSON.stringify(this.getSearchScope());
+
+  isCurrentRequest = (version: number, key: string) => version === this.requestVersion && key === this.getSearchKey();
+
+  loadSearch = async () => {
+    const scope = this.getSearchScope();
+    const key = JSON.stringify(scope);
+    const version = ++this.requestVersion;
+    this.searchKey = key;
+    this.rowsPending = false;
+    this.setState({
+      sheetInfo: null,
+      rows: [],
+      filterControls: [],
+      isMore: true,
+      loading: true,
+      requestError: false,
+      pageIndex: 1,
     });
 
-    const requestFilters = filterId
-      ? sheetApi.getWorksheetFilterById({
-          filterId,
-        })
-      : undefined;
-
-    Promise.all([requestSheet, requestFilters]).then(result => {
-      const [sheet, filterData = {}] = result;
+    try {
+      const [sheet, filterData] = await Promise.all([
+        sheetApi.getWorksheetInfo({
+          appId: scope.appId,
+          worksheetId: scope.worksheetId,
+          getTemplate: true,
+          getViews: true,
+        }),
+        scope.filterId ? sheetApi.getWorksheetFilterById({ filterId: scope.filterId }) : undefined,
+      ]);
+      if (!this.isCurrentRequest(version, key)) return;
+      if (!sheet) {
+        this.setState({ loading: false, requestError: true });
+        return;
+      }
       this.setState(
         {
           sheetInfo: sheet,
-          filterControls: formatValuesOfOriginConditions(filterData.items || []),
+          filterControls: formatValuesOfOriginConditions(filterData?.items || []),
         },
         () => {
-          this.requestFilterRows();
+          if (this.isCurrentRequest(version, key)) void this.requestFilterRows();
         },
       );
-    });
-  }
-  requestFilterRows = () => {
-    const { params } = this.props.match;
-    const { pageIndex, filterControls, sheetInfo } = this.state;
-    const controls: FormControl[] = _.get(sheetInfo, ['template', 'controls']) || [];
-    const { keyWords, searchId } = getRequest();
+    } catch {
+      if (this.isCurrentRequest(version, key)) this.setState({ loading: false, requestError: true });
+    }
+  };
 
-    this.setState({
-      loading: true,
-    });
+  requestFilterRows = async () => {
+    const { pageIndex, filterControls, sheetInfo } = this.state;
+    const scope = this.getSearchScope();
+    const key = JSON.stringify(scope);
+    if (this.rowsPending || !sheetInfo || key !== this.searchKey) return;
+
+    const version = ++this.requestVersion;
+    this.rowsPending = true;
+    const { keyWords, searchId } = scope;
+    const controls: FormControl[] = _.get(sheetInfo, ['template', 'controls']) || [];
+
+    this.setState({ loading: true, requestError: false });
 
     const searchControl = _.find(controls, { controlId: searchId });
     let searchFilter = null;
@@ -91,56 +146,61 @@ class Search extends Component<any, any> {
       searchFilter = getFilterControls(searchId, keyWords);
     }
 
-    sheetApi
-      .getFilterRows({
-        appId: params.appId,
-        worksheetId: params.worksheetId,
+    try {
+      let { data } = await sheetApi.getFilterRows({
+        appId: scope.appId,
+        worksheetId: scope.worksheetId,
         searchType: 1,
         pageSize,
         pageIndex,
         status: 1,
-        viewId: params.viewId,
+        viewId: scope.viewId,
         keyWords: searchId ? undefined : keyWords,
         filterControls: searchFilter ? filterControls.concat(searchFilter) : filterControls,
-        langType: window.shareState.shareId ? getCurrentLangCode() : undefined,
-      })
-      .then(({ data }) => {
-        data = _.some(data, item => !item.rowid)
-          ? _.reduce(
-              data,
-              (result, item) => {
-                return result.concat(item.rows || []);
-              },
-              [],
-            ).map(v => JSON.parse(v))
-          : data;
-        const { rows } = this.state;
-        const newRows: RecordRow[] = rows.concat(data);
-
-        if (newRows.length === 1) {
-          const url = `/mobile/record/${params.appId}/${params.worksheetId}/${params.viewId}/${newRows[0].rowid}`;
-
-          if (window.isMingDaoApp) {
-            location.href = pathCompletion(url);
-          } else {
-            window.mobileNavigateTo(url, true);
-          }
-        }
-
-        this.setState({
-          rows: newRows,
-          isMore: data.length === pageSize,
-          pageIndex: pageIndex + 1,
-          loading: false,
-        });
+        langType: window.shareState?.shareId ? getCurrentLangCode() : undefined,
       });
+      if (!this.isCurrentRequest(version, key)) return;
+
+      data = _.some(data, item => !item.rowid)
+        ? _.reduce(
+            data,
+            (result, item) => {
+              return result.concat(item.rows || []);
+            },
+            [],
+          ).map(v => JSON.parse(v))
+        : data;
+      const { rows } = this.state;
+      const newRows: RecordRow[] = rows.concat(data);
+
+      if (newRows.length === 1) {
+        const url = `/mobile/record/${scope.appId}/${scope.worksheetId}/${scope.viewId}/${newRows[0].rowid}`;
+
+        if (window.isMingDaoApp) {
+          location.href = pathCompletion(url);
+        } else {
+          window.mobileNavigateTo(url, true);
+        }
+      }
+
+      if (this.isCurrentRequest(version, key)) {
+        this.setState({ rows: newRows, isMore: data.length === pageSize, pageIndex: pageIndex + 1, loading: false });
+      }
+    } catch {
+      if (this.isCurrentRequest(version, key)) this.setState({ loading: false, requestError: true });
+    } finally {
+      if (version === this.requestVersion) this.rowsPending = false;
+    }
   };
+
+  retrySearch = () => (this.state['sheetInfo'] ? this.requestFilterRows() : this.loadSearch());
+
   handleEndReached = event => {
     const { target } = event;
-    const { loading, isMore } = this.state;
+    const { loading, isMore, requestError } = this.state;
     const isEnd = target.scrollHeight - target.scrollTop <= target.clientHeight;
 
-    if (isEnd && !loading && isMore) {
+    if (isEnd && !loading && !requestError && isMore) {
       this.requestFilterRows();
     }
   };
@@ -182,7 +242,7 @@ class Search extends Component<any, any> {
     );
   };
   override render() {
-    const { loading, isMore, rows } = this.state;
+    const { loading, isMore, rows, requestError } = this.state;
     return (
       <div className="searchRecordWrapper flexColumn h100">
         {loading && _.isEmpty(rows) ? (
@@ -206,9 +266,17 @@ class Search extends Component<any, any> {
                   </div>
                 )}
               </Fragment>
-            ) : (
+            ) : !requestError ? (
               <div className="h100">
                 <WithoutSearchRows text={_l('没有搜索结果')} />
+              </div>
+            ) : null}
+            {requestError && (
+              <div className="flexRow justifyContentCenter alignItemsCenter pAll20" role="alert">
+                <span className="mRight10">{_l('加载失败，请重试')}</span>
+                <button type="button" className="Hand colorPrimary" onClick={this.retrySearch}>
+                  {_l('重试')}
+                </button>
               </div>
             )}
           </Fragment>

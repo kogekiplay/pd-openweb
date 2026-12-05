@@ -17,7 +17,13 @@ const EnlargeImageWrap = styled(Dialog)`
   }
 `;
 
-export function EnlargeImage(props) {
+interface EnlargeImageProps {
+  url?: string | undefined;
+  visible?: boolean | undefined;
+  onCancel?: ((event: KeyboardEvent) => void) | undefined;
+}
+
+export function EnlargeImage(props: EnlargeImageProps) {
   const { url, visible = true, onCancel } = props;
 
   useEffect(() => {
@@ -56,4 +62,4 @@ export function EnlargeImage(props) {
   );
 }
 
-export default props => FunctionWrap(EnlargeImage, props);
+export default (props: EnlargeImageProps) => FunctionWrap(EnlargeImage, props);

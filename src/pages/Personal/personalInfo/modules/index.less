@@ -15,11 +15,11 @@
       display: inline-block;
     }
     &.error {
-      border-color: #f00 !important;
+      border-color: var(--color-error) !important;
     }
     &.disabled {
       cursor: default;
-      background-color: light-dark(rgba(239, 239, 239, 0.3));
+      background-color: var(--color-background-disabled);
     }
   }
   .errorBox {
@@ -43,7 +43,7 @@
     .saveBtn {
       width: 92px;
       height: 36px;
-      border-radius: 18px;
+      border-radius: var(--radius-pill);
     }
   }
 }

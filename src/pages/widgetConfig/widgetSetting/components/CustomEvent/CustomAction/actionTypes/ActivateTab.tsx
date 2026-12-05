@@ -2,13 +2,14 @@ import { useEffect } from 'react';
 import { useSetState } from 'react-use';
 import _ from 'lodash';
 import { Dialog } from 'ming-ui';
+import type { RuleSelection } from 'src/pages/FormSet/components/columnRules/config';
 import { fixedBottomWidgets } from '../../../../../util';
 import { CustomActionWrap } from '../../style';
 import SelectFields from '../SelectFields';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function ActivateTab(props) {
-  const { actionData = {}, handleOk, allControls = [] }: { allControls: FormControl[]; [key: string]: any } = props;
+export default function ActivateTab(props: { allControls?: FormControl[]; [key: string]: any }) {
+  const { actionData = {}, handleOk, allControls = [] } = props;
   const [{ actionType, actionItems, visible }, setState] = useSetState({
     actionType: actionData.actionType,
     actionItems: actionData.actionItems || [],
@@ -43,7 +44,9 @@ export default function ActivateTab(props) {
           allControls={allControls.filter(fixedBottomWidgets).map(i => ({ ...i, relationControls: [] }))}
           actionType={actionType}
           actionItems={actionItems}
-          onSelectField={value => setState({ actionItems: _.isEmpty(value) ? value : [_.last(value)] })}
+          onSelectField={(value: RuleSelection[]) =>
+            setState({ actionItems: _.isEmpty(value) ? value : [_.last(value)] })
+          }
         />
       </CustomActionWrap>
     </Dialog>

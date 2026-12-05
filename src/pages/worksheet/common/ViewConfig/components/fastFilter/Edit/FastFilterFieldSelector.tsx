@@ -8,7 +8,7 @@ import type { FormControl } from 'src/utils/controlTypes';
 import { FASTFILTER_CONDITION_TYPE, getControlFormatType, getSetDefault } from '../util';
 
 // 快速筛选字段切换，替换字段时同步清理必填筛选配置。
-export default function FastFilterFieldSelector(props) {
+export default function FastFilterFieldSelector(props: { worksheetControls: FormControl[]; [key: string]: any }) {
   const {
     worksheetControls,
     currentSheetInfo,
@@ -18,7 +18,7 @@ export default function FastFilterFieldSelector(props) {
     view,
     setActiveFastFilterId,
     updateView,
-  }: { worksheetControls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const boxConT = useRef<HTMLDivElement | null>(null);
 
   return (
@@ -33,17 +33,17 @@ export default function FastFilterFieldSelector(props) {
           o =>
             (FASTFILTER_CONDITION_TYPE.some(type => type === o.type) ||
               (o.type === 30 && FASTFILTER_CONDITION_TYPE.some(type => type === getControlFormatType(o)))) &&
-            !fastFilters.map(o => o.controlId).includes(o.controlId),
+            !fastFilters.map((o: { controlId?: string }) => o.controlId).includes(o.controlId),
         )}
         onAdd={data => {
           const d = getSetDefault(data);
-          const fastFilterData = fastFilters.map(o => (o.controlId === activeFastFilterId ? d : o));
+          const fastFilterData = fastFilters.map((o: { controlId?: string }) => (o.controlId === activeFastFilterId ? d : o));
           const ids = safeParse(_.get(view, 'advancedSetting.requiredcids'), 'array');
 
           // 被替换的字段如果曾配置为必填筛选，需要同步从 requiredcids 中移除。
           if (ids.includes(control.controlId)) {
             updateView(fastFilterData, {
-              requiredcids: JSON.stringify(ids.filter(o => o !== control.controlId)),
+              requiredcids: JSON.stringify(ids.filter((o: unknown) => o !== control.controlId)),
             });
           } else {
             updateView(fastFilterData);

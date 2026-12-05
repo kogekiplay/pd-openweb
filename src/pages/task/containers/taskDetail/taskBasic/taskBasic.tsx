@@ -3,7 +3,7 @@ import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Dropdown, UserHead } from 'ming-ui';
+import { Dropdown, Icon, UserHead } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import RichText from 'ming-ui/components/RichText';
 import Textarea from 'ming-ui/components/Textarea';
@@ -186,7 +186,7 @@ class TaskBasic extends Component<any, any> {
                   className="folderBtn colorPrimary pointer"
                   onClick={() => this.props.showRelationControl(RELATION_TYPES.folder)}
                 >
-                  <i className="icon-edit" />
+                  <Icon icon="edit" />
                 </span>
               </Tooltip>
             )}
@@ -252,7 +252,7 @@ class TaskBasic extends Component<any, any> {
                 className="parentBtn colorPrimary pointer"
                 onClick={() => this.props.relationOnSubmit('', RELATION_TYPES.task)}
               >
-                <i className="icon-delete" />
+                <Icon icon="delete" />
               </span>
             </Tooltip>
             <Tooltip title={_l('重新关联母任务')}>
@@ -260,7 +260,7 @@ class TaskBasic extends Component<any, any> {
                 className="parentBtn colorPrimary pointer"
                 onClick={() => this.props.showRelationControl(RELATION_TYPES.task)}
               >
-                <i className="icon-edit" />
+                <Icon icon="edit" />
               </span>
             </Tooltip>
           </Fragment>
@@ -660,14 +660,15 @@ class TaskBasic extends Component<any, any> {
             />
             <Tooltip title={data.star ? _l('移除星标') : _l('添加星标')}>
               <span className="detailStar" onClick={this.updateTaskMemberStar}>
-                <i className={data.star ? 'icon-task-star' : 'icon-star-hollow'} />
+                <Icon icon={data.star ? 'task-star' : 'star-hollow'} />
               </span>
             </Tooltip>
           </div>
           <div className="taskContentBoxBG mTop10">
             <div className="detailSummary">
-              <i
-                className="icon-edit taskContentIcon Hand"
+              <Icon
+                icon="edit"
+                className="taskContentIcon Hand"
                 onClick={() => {
                   hasAuth && this.setState({ isEditing: true });
                 }}
@@ -722,7 +723,7 @@ class TaskBasic extends Component<any, any> {
               )}
             </div>
             <div className="detailAtts">
-              <i className="icon-ic_attachment_black taskContentIcon" />
+              <Icon icon="ic_attachment_black" className="taskContentIcon" />
               <div>
                 {!hasAuth && !data.attachments.length && <span className="detailAttsNull">{_l('无上传附件')}</span>}
                 {hasAuth && (
@@ -752,7 +753,7 @@ class TaskBasic extends Component<any, any> {
               </div>
             </div>
             <div className={cx('detailTaskLable', { Hidden: !showTags })}>
-              <i className="icon-task-label taskContentIcon" />
+              <Icon icon="task-label" className="taskContentIcon" />
               <SelectTag
                 focus={addTags}
                 defaultValue={data.tags}
@@ -766,7 +767,7 @@ class TaskBasic extends Component<any, any> {
             <div className="taskMembers">
               <Tooltip title={_l('任务参与者')}>
                 <span className="taskContentIcon">
-                  <i className="icon-group" />
+                  <Icon icon="group" />
                 </span>
               </Tooltip>
               <div className="membersList">
@@ -774,7 +775,7 @@ class TaskBasic extends Component<any, any> {
                 {hasAuth && (
                   <Tooltip title={_l('添加任务参与者')}>
                     <span className="colorPrimary detailAddMember" onClick={this.addMembers}>
-                      <i className="icon-task-add-member-circle" />
+                      <Icon icon="task-add-member-circle" />
                     </span>
                   </Tooltip>
                 )}

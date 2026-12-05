@@ -31,14 +31,14 @@ export function getGunterGroupControlInvalidText(
     : _l('该字段已删除');
 }
 
-export default function Group(props) {
+export default function Group(props: { worksheetControls?: FormControl[] | undefined; [key: string]: any }) {
   const {
     appId,
     view,
     updateCurrentView,
     worksheetControls = [],
     currentSheetInfo,
-  }: { worksheetControls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const { viewControl = '' } = view;
   const controlList = setSysWorkflowTimeControlFormat(
     worksheetControls.filter(isGunterGroupControl),

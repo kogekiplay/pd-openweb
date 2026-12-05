@@ -20,7 +20,7 @@ const Card = styled.div`
   align-items: flex-start;
   padding: 18px var(--space-5);
   border: 1px solid var(--color-border-secondary);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--color-background-card);
 `;
 
@@ -47,7 +47,7 @@ const Lines = styled.div`
 
 const Bar = styled(Shimmer)`
   height: 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   width: ${({ $w }) => $w || '100%'};
 `;
 

@@ -22,7 +22,7 @@ const CoverImageWrap = styled.div`
   width: 96px;
   flex-basis: 96px;
   flex-shrink: 0;
-  border-left: 1px solid rgba(0, 0, 0, 0.08);
+  border-left: 1px solid var(--color-border-secondary);
 
   .coverWrap {
     position: relative;
@@ -60,7 +60,7 @@ const CoverImageWrap = styled.div`
         position: absolute;
         width: 100%;
         height: 100%;
-        background: rgba(221, 221, 221, 0.24);
+        background: var(--color-background-overlay-light);
       }
     }
   }
@@ -68,7 +68,7 @@ const CoverImageWrap = styled.div`
   &.dir-top {
     width: 100%;
     border: none;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    border-bottom: 1px solid var(--color-border-secondary);
     &.display-circle,
     &.display-square {
       border-bottom: none;
@@ -92,7 +92,7 @@ const CoverImageWrap = styled.div`
     .coverWrap {
       width: 80px;
       height: 80px;
-      box-shadow: inset 0px 0px 0px 1px rgba(0, 0, 0, 0.04);
+      box-shadow: inset 0px 0px 0px 1px var(--color-border-secondary);
     }
   }
   &.display-circle {
@@ -105,7 +105,7 @@ const CoverImageWrap = styled.div`
           width: 100%;
           height: 100%;
           border-radius: 50%;
-          background: rgba(221, 221, 221, 0.24);
+          background: var(--color-background-overlay-light);
         }
       }
     }
@@ -137,8 +137,8 @@ const CoverImageWrap = styled.div`
     line-height: 20px;
     text-align: center;
     color: var(--color-white);
-    border-radius: 12px;
-    background-color: rgba(33, 33, 33, 0.24);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-background-overlay);
   }
 `;
 

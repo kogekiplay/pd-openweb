@@ -11,11 +11,11 @@ const Con = styled.div`
 
 const RecorderContent = styled.div`
   height: 36px;
-  border-radius: 36px;
+  border-radius: var(--radius-pill);
   .recorderIcon {
     width: 36px;
     height: 36px;
-    border-radius: 36px;
+    border-radius: var(--radius-circle);
     color: var(--color-text-secondary);
     font-size: 22px;
     cursor: pointer;
@@ -49,7 +49,7 @@ const RecorderContent = styled.div`
   .recorderClose {
     width: 28px;
     height: 28px;
-    border-radius: 28px;
+    border-radius: var(--radius-circle);
     font-size: var(--font-2xl);
     color: var(--color-text-tertiary);
     cursor: pointer;

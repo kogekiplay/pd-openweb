@@ -171,11 +171,17 @@
     justify-content: space-between;
     color: var(--color-text-tertiary);
     .closeIcon {
+      position: relative;
       width: 24px;
       height: 24px;
       text-align: center;
       border-radius: 50%;
       background-color: var(--color-border-secondary);
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -6px;
+      }
       .icon {
         line-height: 24px;
       }

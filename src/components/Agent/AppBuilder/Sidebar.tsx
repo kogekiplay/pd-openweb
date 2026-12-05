@@ -25,8 +25,8 @@ const Wrap = styled.div`
   overflow-y: auto;
 `;
 
-// 状态盒：36 高 / 5 圆角 / 1px 灰描边 / 白底；左对齐文字 + 右侧 8px 颜色点
-// building=橙点(#FF9800)、completed=绿点(#43A047)、failed=红点(#E53935)
+// 状态盒：36 高 / 5 圆角 / 1px 灰描边 / 卡片底；左对齐文字 + 右侧 8px 颜色点
+// building=警告橙点、completed=成功绿点、failed=错误红点
 const StatusBox = styled.button<{ $clickable: boolean }>`
   position: relative;
   margin: 0 10px var(--space-3);
@@ -66,15 +66,23 @@ const StatusDot = styled.span<{ $variant: Exclude<BuildPhase, 'idle'> }>`
   border-radius: 50%;
   flex-shrink: 0;
   background: ${p => {
-    if (p.$variant === 'building') return '#FF9800';
-    if (p.$variant === 'completed') return '#43A047';
-    return '#E53935';
+    if (p.$variant === 'building') return 'var(--color-warning)';
+    if (p.$variant === 'completed') return 'var(--color-success)';
+    return 'var(--color-error)';
   }};
   ${p =>
     p.$variant === 'building' &&
     css`
       animation: ${dotBreath} 1s ease-in-out infinite;
     `}
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+
+  html[data-pd-motion='reduced'] & {
+    animation: none;
+  }
 `;
 
 const AppInfo = styled.div`
@@ -114,7 +122,7 @@ const ExpandSidebarBtn = styled.button`
 const AppIcon = styled.div<{ $color?: string | undefined }>`
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: ${p => p.$color || 'var(--color-mingo)'};
   display: flex;
   align-items: center;
@@ -267,7 +275,7 @@ const SkelLines = styled.div`
 
 const SkelBar = styled(SkelShimmer)<{ $w?: string | undefined }>`
   height: 12px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   width: ${({ $w }) => $w || '100%'};
 `;
 
@@ -314,7 +322,11 @@ export default function Sidebar({
           </ExpandSidebarBtn>
         )}
         <AppIcon $color={appColor}>
-          {appIcon ? <SvgIcon url={customIconUrl(appIcon)} fill="#fff" size={22} /> : <AppEmblem icon="book" />}
+          {appIcon ? (
+            <SvgIcon url={customIconUrl(appIcon)} fill="var(--color-white)" size={22} />
+          ) : (
+            <AppEmblem icon="book" />
+          )}
         </AppIcon>
         <AppName title={appName}>{appName}</AppName>
       </AppInfo>

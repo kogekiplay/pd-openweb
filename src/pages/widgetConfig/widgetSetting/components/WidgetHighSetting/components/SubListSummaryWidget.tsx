@@ -33,7 +33,7 @@ const SubListSummaryDialog = styled(Dialog)`
   }
 `;
 
-const getTypeList = control => {
+const getTypeList = (control?: FormControl) => {
   if (!control) return [];
   let type = control.sourceControlType || control.type;
   const summaryInfo = getSummaryInfo(type, control);
@@ -41,8 +41,8 @@ const getTypeList = control => {
   return (summaryInfo.list || []).filter(_.identity).filter(item => !(item.type === 'COMMON' && !item.value));
 };
 
-export default function SubListSummaryWidget(props) {
-  const { data, controls = [], onChange, onClose }: { controls: FormControl[]; [key: string]: any } = props;
+export default function SubListSummaryWidget(props: { controls?: FormControl[]; [key: string]: any }) {
+  const { data, controls = [], onChange, onClose } = props;
   const { showControls = [] } = data;
   const originStatisticsSetting = getAdvanceSetting(data, 'statisticsseting') || [];
   const [settingList, setSettingList] = useState(originStatisticsSetting);
@@ -125,7 +125,7 @@ export default function SubListSummaryWidget(props) {
 
         <AddFields
           showSys={true}
-          handleClick={value => {
+          handleClick={(value: FormControl) => {
             const defaultType = _.get(_.head(getTypeList(value)), 'value');
             setSettingList(settingList.concat([{ id: value.controlId, type: defaultType }]));
           }}

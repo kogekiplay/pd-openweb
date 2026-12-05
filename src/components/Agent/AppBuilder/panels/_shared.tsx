@@ -21,7 +21,7 @@ export const PanelWrap = styled.div`
 export const Card = styled.div`
   background: var(--color-background-card);
   border: 1px solid var(--color-border-secondary);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   padding: 18px var(--space-5);
   display: flex;
   gap: 14px;
@@ -78,7 +78,7 @@ export const Badge = styled.span<CardStyle>`
   align-items: center;
   height: 20px;
   padding: 0 var(--space-2);
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   font-size: var(--font-xs);
   line-height: 20px;
   background: ${p => p.$bg || 'var(--color-background-tertiary)'};
@@ -229,7 +229,7 @@ const EditIconButton = styled.button`
 const PopoverWrap = styled.div`
   width: 450px;
   padding: var(--space-4);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--color-background-card);
   border: 1px solid var(--color-border-secondary);
   box-shadow: var(--shadow-lg);
@@ -254,7 +254,7 @@ const PopoverTextarea = styled.textarea`
   max-height: 200px;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border-secondary);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--color-background-card);
   color: var(--color-text-primary);
   font-size: var(--font-md);
@@ -283,9 +283,9 @@ const SendButton = styled.button`
   height: 32px;
   padding: 0 var(--space-5);
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--color-mingo);
-  color: #fff;
+  color: var(--color-white);
   font-size: var(--font-md);
   font-weight: 500;
   cursor: pointer;

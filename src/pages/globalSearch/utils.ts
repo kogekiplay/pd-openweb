@@ -37,7 +37,7 @@ export class RequestSequenceGuard {
   }
 }
 
-export const getAppResultCodeText = (code, name: string) => {
+export const getAppResultCodeText = (code: number | null | undefined, name: string) => {
   if (code === 2) {
     return _l('数据正在初始化，请耐心等待');
   }
@@ -61,6 +61,6 @@ export const getCurrentProjectId = () => {
   return localStorage.getItem('currentProjectId');
 };
 
-export const getImgUrl = url => {
+export const getImgUrl = (url: string | null | undefined) => {
   return url ? url.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, 'imageView2/1/w/100/h/100/q/90') : '';
 };

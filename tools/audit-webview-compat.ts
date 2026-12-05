@@ -61,13 +61,16 @@ const DESKTOP_ENTRY_KEY = /^index-[0-9a-f]+$/;
 const DESKTOP_STARTUP_VALUE = /(?:^|[^\w-])data-pd-desktop(?![\w-])/;
 const MIN_DESKTOP_JS_BYTES = 500;
 const KIB = 1024;
-// Wave 9 实测含静态脚本。各项预留 2.2%，同时受 P0 JS 和 Wave 8 CSS 上限约束。
-const DESKTOP_ENTRY_BUDGET_KIB = { js: 2499.9990234375, css: 185.490234375 };
-const MOBILE_ENTRY_BUDGET_KIB = { js: 1999.9990234375, css: 103.4052734375 };
-const PUBLIC_WORKSHEET_ENTRY_BUDGET_KIB = { js: 859.9990234375, css: 57.681640625 };
-const PROTECTED_ENTRY_BUDGETS = new Map([
-  ['mobile.html', MOBILE_ENTRY_BUDGET_KIB],
-  ['publicworksheet.html', PUBLIC_WORKSHEET_ENTRY_BUDGET_KIB],
+// 含静态脚本的 Wave 10 生产实测增加 2% 裕度，逐项受 P1 上限约束。门禁以整数 B 比较。
+const ENTRY_BUDGET_BYTES = {
+  'index.html': { js: 1_945_599, css: 171_007 },
+  'mobile.html': { js: 1_940_479, css: 85_508 },
+  'publicworksheet.html': { js: 779_436, css: 39_086 },
+} as const;
+type EntryBudget = Readonly<{ js: number; css: number }>;
+const PROTECTED_ENTRY_BUDGETS = new Map<string, EntryBudget>([
+  ['mobile.html', ENTRY_BUDGET_BYTES['mobile.html']],
+  ['publicworksheet.html', ENTRY_BUDGET_BYTES['publicworksheet.html']],
 ]);
 // 三个编译目录内是字节相同的 CKEditor 上游 CSS。只接受该文件已有的 14 条 :has。
 const CKEDITOR_CSS_COMPAT_SHA256 = 'e7cee134df2e78a95a371d1c22931f52fc04f5e6162fabc8c05c1e46522a5799';
@@ -86,8 +89,10 @@ const CSS_STRING = String.raw`"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'`;
 const CSS_URL = String.raw`(?<![\w-])url\(\s*(?:${CSS_STRING}|(?:\\[\s\S]|[^"'()\\])*)\)`;
 const CSS_ESCAPE = String.raw`\\(?:[0-9a-f]{1,6}(?:\r\n|[ \t\r\n\f])?|[^\r\n\f0-9a-f])`;
 const CSS_TOKENS = String.raw`${CSS_URL}|${CSS_STRING}|/\*[\s\S]*?(?:\*/|$)|${CSS_ESCAPE}`;
-const CSS_COLOR = String.raw`(?<![\w\u0080-\uFFFF-])(?:color-mix|oklch|oklab|color)\(`;
+const CSS_COLOR = String.raw`(?<![\w\u0080-\uFFFF-])(?:color-mix|oklch|oklab|color|light-dark)\(`;
 const COLOR_MIX_CALL = /(?<![\w\u0080-\uFFFF-])color-mix\s*\(/gi;
+const DYNAMIC_VIEWPORT = /(?<![\w.-])100dv([hw])\b/gi;
+const CHROME_103_CSS = /light-dark\(|\btranslate\s*:|100dv[hw]\b/i;
 const CSS_FEATURE = new RegExp(
   String.raw`${CSS_COLOR}|:has\(|(?<![\w\u0080-\uFFFF-])@property(?![\w\u0080-\uFFFF-])`,
   'gi',
@@ -173,13 +178,17 @@ function supportedFeatures(condition: string): Set<string> {
 
   if (condition.startsWith('(')) {
     const inside = condition.slice(1, -1).trim();
-    const declaration = /^(?!--)[\w-]+\s*:\s*([\s\S]+)$/.exec(inside);
+    const declaration = /^(?!--)([\w-]+)\s*:\s*([\s\S]+)$/.exec(inside);
     if (declaration) {
       // 变量替换可让浏览器延迟验证整个声明，无法借此证明颜色函数受支持。
-      if (/(?<![\w-])(?:var|env)\(/i.test(declaration[1])) return new Set();
-      return new Set(
-        Array.from(declaration[1].matchAll(new RegExp(CSS_COLOR, 'gi')), match => match[0].slice(0, -1).toLowerCase()),
+      const [, property, value] = declaration;
+      if (/(?<![\w-])(?:var|env)\(/i.test(value)) return new Set();
+      const features = new Set(
+        Array.from(value.matchAll(new RegExp(CSS_COLOR, 'gi')), match => match[0].slice(0, -1).toLowerCase()),
       );
+      if (property.toLowerCase() === 'translate') features.add('translate');
+      for (const match of value.matchAll(DYNAMIC_VIEWPORT)) features.add(match[0].toLowerCase());
+      return features;
     }
     return supportedFeatures(inside);
   }
@@ -206,21 +215,27 @@ interface CssBlock {
   keyframes: boolean;
   customPropertyValue: boolean;
   features: ReadonlySet<string>;
+  declarations: Map<string, Set<string>>;
+  scope: string;
+  negativeTranslate: boolean;
 }
 
 function checkCssTextCompat(
   css: string,
   filename: string,
-  mode: 'full' | 'nesting' | 'color-mix-only' = 'full',
+  mode: 'full' | 'nesting' | 'color-mix-only' | 'chrome103' = 'full',
   colorMixRatchet?: 'source' | 'dist',
 ): Issue[] {
-  const less = path.extname(filename).toLowerCase() === '.less';
+  const less = path.extname(filename).toLowerCase() === '.less' || mode === 'chrome103';
   const checkFeatures = mode === 'full';
   const { syntax, originalOffset } = prepareCss(css, less);
+  const checkChrome103 = CHROME_103_CSS.test(syntax);
   const issues: Issue[] = [];
   let lineAt: ReturnType<typeof lineLocator>;
   const blocks: CssBlock[] = [];
   const noFeatures = new Set<string>();
+  const translateFallbacks = new Set<string>();
+  const pendingTranslate: Array<{ offset: number; scope: string }> = [];
   let parens = 0;
   let brackets = 0;
   let start = 0;
@@ -245,6 +260,37 @@ function checkCssTextCompat(
     }
   }
 
+  function inspectDeclaration(statement: string, parent: CssBlock | undefined) {
+    if (!checkChrome103 || !parent || parent.customPropertyValue) return;
+    const match = /^\s*((?:--)?[\w-]+)\s*:\s*([\s\S]+)$/.exec(statement);
+    if (!match) return;
+    const [, name, rawValue] = match;
+    const property = name.toLowerCase();
+    const value = rawValue.toLowerCase().replace(/\s+/g, '').replace(/!important$/, '');
+    const offset = start + statement.indexOf(name);
+    if (!checkFeatures && /(?<![\w-])light-dark\(/i.test(rawValue) && !parent.features.has('light-dark')) {
+      report(offset, 'light-dark( 缺少 @supports 特性保护');
+    }
+    const hasTransformFallback = [...(parent.declarations.get('transform') ?? [])].some(transform =>
+      /^translate(?:[xyz]|3d)?\(/i.test(transform),
+    );
+    if (property === 'translate' && !parent.features.has('translate') && !hasTransformFallback) {
+      pendingTranslate.push({ offset, scope: parent.scope });
+    }
+    if (property === 'transform' && parent.negativeTranslate && /^translate(?:[xyz]|3d)?\(/i.test(rawValue)) {
+      translateFallbacks.add(parent.scope);
+    }
+    for (const unit of rawValue.matchAll(DYNAMIC_VIEWPORT)) {
+      if (!parent.features.has(unit[0].toLowerCase()) &&
+          !parent.declarations.get(property)?.has(value.replace(DYNAMIC_VIEWPORT, '100v$1'))) {
+        report(offset, `${unit[0]} 缺少同一属性的前置 100v${unit[1].toLowerCase()} 回退`);
+      }
+    }
+    const declarations = parent.declarations.get(property) ?? new Set<string>();
+    declarations.add(value);
+    parent.declarations.set(property, declarations);
+  }
+
   if (colorMixRatchet) {
     const calendarStart = colorMixRatchet === 'dist' ? css.indexOf(CALENDAR_COLOR_MIX_WITH_FALLBACK) : -1;
     for (const match of syntax.matchAll(COLOR_MIX_CALL)) {
@@ -255,7 +301,7 @@ function checkCssTextCompat(
       report(match.index, 'color-mix() 超出业务样式零基线');
     }
   }
-  if (mode === 'color-mix-only') return issues;
+  if (mode === 'color-mix-only' && !checkChrome103) return issues;
 
   for (const token of syntax.matchAll(/[()[\]{};]/g)) {
     const char = token[0];
@@ -271,24 +317,27 @@ function checkCssTextCompat(
     const atRule = /^@([\w-]+)/.exec(prelude)?.[1].toLowerCase();
     // @supports 规则头部本身是特性探针。
     if (checkFeatures && atRule !== 'supports') inspect(statement, parent);
+    if (char !== '{') inspectDeclaration(statement, parent);
 
     if (char === '{') {
       const keyframes = atRule === 'keyframes' || atRule === '-webkit-keyframes';
       const frame = parent?.keyframes;
       const customPropertyValue = !!parent?.customPropertyValue || /^--[\w-]+\s*:/.test(prelude);
-      if (!less && parent?.insideSelector && !frame && !customPropertyValue) {
+      if (!less && mode !== 'color-mix-only' && parent?.insideSelector && !frame && !customPropertyValue) {
         const nested = atRule ? '规则' : '选择器';
         report(start + statement.length - prelude.length, `CSS 存在未展平的嵌套${nested}`);
       }
       const features = parent?.features ?? noFeatures;
+      const condition = atRule === 'supports' ? prelude.slice('@supports'.length).trim() : '';
+      const negativeTranslate = /^not\s*\(\s*translate\s*:[^()]*\)$/i.test(condition);
       blocks.push({
         insideSelector: !keyframes && !frame && !customPropertyValue && (!atRule || !!parent?.insideSelector),
         keyframes,
         customPropertyValue,
-        features:
-          checkFeatures && atRule === 'supports'
-            ? new Set([...features, ...supportedFeatures(prelude.slice('@supports'.length))])
-            : features,
+        features: condition ? new Set([...features, ...supportedFeatures(condition)]) : features,
+        declarations: new Map(),
+        scope: negativeTranslate ? parent?.scope ?? '' : `${parent?.scope ?? ''}\n${prelude.trim().replace(/\s+/g, ' ')}`,
+        negativeTranslate: negativeTranslate || !!parent?.negativeTranslate,
       });
     } else if (char === '}') {
       blocks.pop();
@@ -296,6 +345,9 @@ function checkCssTextCompat(
     start = token.index + 1;
   }
   if (checkFeatures) inspect(syntax.slice(start), blocks.at(-1));
+  for (const { offset, scope } of pendingTranslate) {
+    if (!translateFallbacks.has(scope)) report(offset, '独立 translate: 缺少 @supports 特性保护或 transform 回退');
+  }
   return issues;
 }
 
@@ -801,15 +853,122 @@ function checkUnidirectionalImports(rootDir: string): Result {
   return { fileCount, issues };
 }
 
-function checkScriptColorMix(source: string, filename: string, allowProbe: boolean): Issue[] {
-  if (source.search(COLOR_MIX_CALL) < 0) return [];
+function checkScriptCompat(source: string, filename: string, allowProbe = false): Issue[] {
+  if (source.search(COLOR_MIX_CALL) < 0 && !CHROME_103_CSS.test(source) && !/\.\s*checkVisibility\b/.test(source)) {
+    return [];
+  }
   const ts: typeof import('typescript') = require('typescript');
   const tree = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
   const lineAt = lineLocator(source);
   const issues: Issue[] = [];
+
+  function unwrap(expression: import('typescript').Expression): import('typescript').Expression {
+    while (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression) ||
+           ts.isTypeAssertionExpression(expression) || ts.isNonNullExpression(expression)) {
+      expression = expression.expression;
+    }
+    return expression;
+  }
+
+  function guardedVisibilityAccess(access: import('typescript').PropertyAccessExpression) {
+    const receiver = unwrap(access.expression).getText(tree);
+    function testsFunction(condition: import('typescript').Expression): boolean | undefined {
+      const comparison = unwrap(condition);
+      if (!ts.isBinaryExpression(comparison)) return undefined;
+      const { kind } = comparison.operatorToken;
+      if (kind === ts.SyntaxKind.AmpersandAmpersandToken) {
+        return testsFunction(comparison.left) === true || testsFunction(comparison.right) === true ? true : undefined;
+      }
+      if (kind === ts.SyntaxKind.BarBarToken) {
+        return testsFunction(comparison.left) === false || testsFunction(comparison.right) === false ? false : undefined;
+      }
+      const equal = kind === ts.SyntaxKind.EqualsEqualsEqualsToken || kind === ts.SyntaxKind.EqualsEqualsToken;
+      if (!equal && kind !== ts.SyntaxKind.ExclamationEqualsEqualsToken && kind !== ts.SyntaxKind.ExclamationEqualsToken) {
+        return undefined;
+      }
+      const left = unwrap(comparison.left);
+      const right = unwrap(comparison.right);
+      const probe = ts.isTypeOfExpression(left) ? left : right;
+      const expected = probe === left ? right : left;
+      if (!ts.isTypeOfExpression(probe) || !ts.isStringLiteral(expected) || expected.text !== 'function') return undefined;
+      const checked = unwrap(probe.expression);
+      return ts.isPropertyAccessExpression(checked) && checked.name.text === 'checkVisibility' &&
+        unwrap(checked.expression).getText(tree) === receiver ? equal : undefined;
+    }
+
+    let child: import('typescript').Node = access;
+    for (let parent = access.parent; parent; child = parent, parent = parent.parent) {
+      if (ts.isTypeOfExpression(parent)) return true;
+      if (ts.isBlock(parent) && ts.isStatement(child)) {
+        const previous = parent.statements[parent.statements.indexOf(child) - 1];
+        if (previous && ts.isIfStatement(previous) && !previous.elseStatement && testsFunction(previous.expression) === false) {
+          const exit = ts.isBlock(previous.thenStatement) ? previous.thenStatement.statements.at(-1) : previous.thenStatement;
+          if (exit && (ts.isReturnStatement(exit) || ts.isThrowStatement(exit))) return true;
+        }
+      }
+      if (ts.isIfStatement(parent) || ts.isConditionalExpression(parent)) {
+        const positive = ts.isIfStatement(parent) ? parent.thenStatement : parent.whenTrue;
+        const negative = ts.isIfStatement(parent) ? parent.elseStatement : parent.whenFalse;
+        const condition = ts.isIfStatement(parent) ? parent.expression : parent.condition;
+        const result = testsFunction(condition);
+        if ((child === positive && result === true) || (child === negative && result === false)) return true;
+      }
+      if (ts.isBinaryExpression(parent) && child === parent.right) {
+        const result = testsFunction(parent.left);
+        if ((parent.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken && result === true) ||
+            (parent.operatorToken.kind === ts.SyntaxKind.BarBarToken && result === false)) return true;
+      }
+    }
+    return false;
+  }
+
+  function isInlineStyle(node: import('typescript').Node): boolean {
+    for (let parent = node.parent; parent; parent = parent.parent) {
+      if (ts.isJsxAttribute(parent)) return parent.name.getText(tree) === 'style';
+      if (ts.isJsxElement(parent) || ts.isJsxSelfClosingElement(parent)) return false;
+    }
+    return false;
+  }
+
   function visit(node: import('typescript').Node) {
+    if (ts.isPropertyAccessExpression(node) && node.name.text === 'checkVisibility' && !guardedVisibilityAccess(node)) {
+      issues.push({
+        filename,
+        line: lineAt(node.name.getStart(tree)),
+        message: 'Element.checkVisibility 缺少 typeof 特性检测',
+        snippet: node.getText(tree),
+      });
+    }
+    if (ts.isTemplateExpression(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      const start = node.getStart(tree) + 1;
+      let end = start;
+      let text = '';
+      if (ts.isTemplateExpression(node)) {
+        for (const span of node.templateSpans) {
+          const interpolation = source.indexOf('${', end);
+          const resume = span.literal.getStart(tree) + 1;
+          text += source.slice(end, interpolation) + source.slice(interpolation, resume).replace(/[^\r\n]/g, ' ');
+          end = resume;
+        }
+      }
+      text += source.slice(end, node.end - 1);
+      if (CHROME_103_CSS.test(text)) {
+        for (const issue of checkCssTextCompat(`{${text}}`, filename, 'chrome103')) {
+          issues.push({ ...issue, line: lineAt(start) + (issue.line ?? 1) - 1 });
+        }
+      }
+    }
     if (ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node)) {
       const text = node.text;
+      if ((text.search(DYNAMIC_VIEWPORT) >= 0 || /light-dark\(/i.test(text)) && isInlineStyle(node)) {
+        const unit = text.match(DYNAMIC_VIEWPORT)?.[0];
+        issues.push({
+          filename,
+          line: lineAt(node.getStart(tree)),
+          message: unit ? `JSX 内联样式不支持 ${unit} 的 CSS 回退` : 'JSX 内联样式不支持 light-dark(',
+          snippet: text,
+        });
+      }
       const isProbe =
         allowProbe && text === COLOR_MIX_COMPAT_PROBE &&
         ts.isVariableDeclaration(node.parent) && node.parent.name.getText(tree) === 'COLOR_MIX_SUPPORT_VALUE';
@@ -853,7 +1012,7 @@ function checkSourceCss(rootDir: string, graph: ReturnType<typeof scanSourceGrap
     const source = fs.readFileSync(filename, 'utf8');
     return STYLE_FILE.test(filename)
       ? checkCssTextCompat(source, filename, files.has(filename) ? 'full' : 'color-mix-only', 'source')
-      : checkScriptColorMix(source, filename, filename === probe);
+      : checkScriptCompat(source, filename, filename === probe);
   });
   return { fileCount: checkedFiles.size, issues };
 }
@@ -955,7 +1114,7 @@ function checkEntryBudget(
   buildDir: string,
   name: string,
   assets: ReturnType<typeof directEntryFiles>,
-  budgets: typeof DESKTOP_ENTRY_BUDGET_KIB,
+  budgets: EntryBudget,
   result: Result,
 ): string {
   return (['js', 'css'] as const)
@@ -963,14 +1122,15 @@ function checkEntryBudget(
       const files = assets[kind];
       const size = [...files].reduce((bytes, file) => bytes + gzipSync(fs.readFileSync(file)).byteLength, 0);
       const budget = budgets[kind];
+      const budgetKiB = budget / KIB;
       const label = kind.toUpperCase();
-      if (size > budget * KIB) {
+      if (size > budget) {
         result.issues.push({
           filename: path.join(buildDir, 'files', name),
-          message: `入口直接资产的 ${label} gzip 总量 ${size} 字节超出预算 ${budget} KiB`,
+          message: `入口直接资产的 ${label} gzip 总量 ${size} 字节超出预算 ${budgetKiB} KiB`,
         });
       }
-      return `${label} ${(size / KIB).toFixed(1)} KiB gzip (预算 ≤${budget} KiB)`;
+      return `${label} ${(size / KIB).toFixed(1)} KiB gzip (预算 ≤${budgetKiB} KiB)`;
     })
     .join('，');
 }
@@ -1055,7 +1215,7 @@ function checkDistCore(buildDir: string): Result {
     }
     const directFiles = directEntryFiles(buildDir, DESKTOP_TEMPLATE, html, result);
     if (desktopScripts.size && desktopStyles.size && result.issues.length === issueCount) {
-      result.desktopEntrySize = checkEntryBudget(buildDir, DESKTOP_TEMPLATE, directFiles, DESKTOP_ENTRY_BUDGET_KIB, result);
+      result.desktopEntrySize = checkEntryBudget(buildDir, DESKTOP_TEMPLATE, directFiles, ENTRY_BUDGET_BYTES[DESKTOP_TEMPLATE], result);
       for (const file of [...directFiles.js, ...directFiles.css]) budgetFiles.add(file);
     }
   } else {
@@ -1167,9 +1327,11 @@ function main(args: string[], rootDir: string): number {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2), path.resolve(__dirname, '..'));
 
-module.exports = { checkCssTextCompat, checkProtectedEntries, checkUnidirectionalImports };
+module.exports = { ENTRY_BUDGET_BYTES, checkCssTextCompat, checkProtectedEntries, checkScriptCompat, checkUnidirectionalImports };
 export type WebviewCompatExports = {
+  ENTRY_BUDGET_BYTES: typeof ENTRY_BUDGET_BYTES;
   checkCssTextCompat: typeof checkCssTextCompat;
   checkProtectedEntries: typeof checkProtectedEntries;
+  checkScriptCompat: typeof checkScriptCompat;
   checkUnidirectionalImports: typeof checkUnidirectionalImports;
 };

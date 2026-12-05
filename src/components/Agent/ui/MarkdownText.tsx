@@ -190,7 +190,7 @@ const Root = styled.div`
 
   code {
     padding: 1px 6px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--color-background-disabled);
     border: 1px solid var(--color-border-secondary);
     font-family: 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
@@ -218,7 +218,7 @@ const Root = styled.div`
 
   img {
     max-width: 100%;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     margin: var(--space-2) 0;
   }
 `;

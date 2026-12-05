@@ -28,7 +28,7 @@ const CardWrapper = styled.div`
 
 // 关联记录卡片和下拉框支持在视图中hover显示卡片
 export default class ViewHoverRelateRecordCard extends Component<any, any> {
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.state = {
       previewRecordId: null,
@@ -58,15 +58,15 @@ export default class ViewHoverRelateRecordCard extends Component<any, any> {
       completeControls([...formData, ...relationControls]),
     );
     const showFields = showControlIds
-      .map(scid => _.find(controls, c => c.controlId === scid))
+      .map((scid: FormControl['controlId']) => _.find(controls, c => c.controlId === scid))
       .filter(_.identity)
-      .filter(c => !_.includes([29, 30, 34, 51], c.type));
+      .filter((c: FormControl) => !_.includes([29, 30, 34, 51], c.type));
 
     const cover = getCoverUrl(coverCid, record, relationControls);
     const allowOpenRecord = advancedSetting.allowlink === '1';
     const { previewRecordId } = this.state;
 
-    const handleClick = e => {
+    const handleClick = (e: import('react').MouseEvent<HTMLElement>) => {
       e.stopPropagation();
       if (!allowOpenRecord) {
         return;

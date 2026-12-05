@@ -28,7 +28,7 @@ html {
   top: 50%;
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--color-background-overlay);
   border-radius: var(--radius-sm);
   color: var(--color-white);
   width: 208px;
@@ -48,7 +48,6 @@ html {
 
 .worksheetApiSide {
   width: 280px;
-  // box-shadow: 1px 0 0 rgba(0, 0, 0, 0.15);
   background: var(--color-background-disabled);
   box-sizing: border-box;
   padding: var(--space-3) 0;
@@ -140,7 +139,7 @@ html {
 }
 
 .worksheetApiLine {
-  border-bottom: 1px solid rgba(153, 153, 153, 0.3);
+  border-bottom: 1px solid var(--color-border-secondary);
   .descBox {
     display: flex;
     flex-direction: column;
@@ -157,7 +156,7 @@ html {
 .worksheetApiContent1 {
   background: var(--color-background-primary);
   padding: 48px var(--space-8) 48px 40px;
-  border-bottom: 1px solid rgba(153, 153, 153, 0.3);
+  border-bottom: 1px solid var(--color-border-secondary);
   flex: 1.5;
 
   .minWidthControlId {
@@ -293,7 +292,7 @@ html {
     height: 36px;
     padding: 0 15px;
     border: 1px solid var(--color-border-secondary);
-    border-radius: 20px;
+    border-radius: var(--radius-pill);
     &:hover {
       border-color: var(--color-primary);
       i,
@@ -305,10 +304,10 @@ html {
 }
 
 .worksheetApiContent2 {
-  background: #303336;
+  background: var(--color-background-inverse);
   padding: 48px 40px 48px var(--space-8);
   overflow-x: auto;
-  border-bottom: 1px solid rgba(153, 153, 153, 0.3);
+  border-bottom: 1px solid var(--color-border-secondary);
   flex: 1;
 }
 

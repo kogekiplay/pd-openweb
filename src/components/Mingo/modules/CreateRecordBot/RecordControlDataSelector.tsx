@@ -14,7 +14,7 @@ import { generatedControlValue } from 'src/utils/sseTypes';
 import type { GeneratedControlValue } from 'src/utils/sseTypes';
 
 const Con = styled.div`
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border-primary);
   padding: var(--space-3) 0;
   background-color: var(--color-background-primary);
@@ -115,7 +115,7 @@ const Con = styled.div`
     text-align: center;
     background: var(--color-background-primary);
     color: var(--color-text-title);
-    border-radius: 32px;
+    border-radius: var(--radius-pill);
     font-size: var(--font-md);
     font-weight: bold;
     cursor: pointer;

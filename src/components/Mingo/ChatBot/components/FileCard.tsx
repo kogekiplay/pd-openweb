@@ -11,7 +11,7 @@ const Con = styled.div`
   flex-direction: column;
   width: 140px;
   height: 106px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--color-border-primary);
   flex: 0 0 auto;

@@ -13,7 +13,7 @@ const RoleCard = styled.div`
   position: relative;
   background: var(--color-background-card);
   border: 1px solid var(--color-border-secondary);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   padding: var(--space-5);
   padding-right: 40px;
   box-shadow: var(--shadow-sm);
@@ -42,13 +42,13 @@ const RoleName = styled.div`
   line-height: 24px;
 `;
 
-// 外部门户角色标签（设计稿「外部」药丸：#1E1E1E 底、白字 12 粗体、圆角全）
+// 外部门户角色标签（设计稿「外部」药丸：反色底、白字 12 粗体、圆角全）
 const ExternalBadge = styled.span`
   display: inline-flex;
   align-items: center;
   height: 20px;
   padding: 0 var(--space-2);
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   background: var(--color-background-inverse);
   color: var(--color-text-inverse);
   font-size: var(--font-xs);

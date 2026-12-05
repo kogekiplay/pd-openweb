@@ -18,11 +18,15 @@ const ToolBarWrap = styled.div`
     flex-direction: column;
     align-items: center;
     margin-top: var(--space-4);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-primary);
+    background: var(--color-background-card);
+    overflow: hidden;
   }
   .separator {
     width: 70%;
     height: 1px;
-    background-color: var(--color-border-tertiary);
+    background-color: var(--color-border-secondary);
   }
 `;
 
@@ -30,28 +34,34 @@ const ToolbarIconWrap = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   padding: 6px;
-  background: var(--color-background-primary);
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-md);
   cursor: pointer;
   color: var(--color-text-secondary);
+  .zoomBox & {
+    border: none;
+    border-radius: 0;
+  }
 `;
 
 const ToolBar = props => {
   const { setMapCenter, handleZoom } = props;
 
   return (
-    <ToolBarWrap>
-      <ToolbarIconWrap className="boxShadow" onClick={setMapCenter}>
+    <ToolBarWrap className="mapViewToolBar">
+      <ToolbarIconWrap className="boxShadow mapViewToolBtn" onClick={setMapCenter}>
         <Icon icon="gps_fixed" className="Font18" />
       </ToolbarIconWrap>
       <div className="boxShadow zoomBox">
-        <ToolbarIconWrap onClick={() => handleZoom(1)}>
+        <ToolbarIconWrap className="mapViewToolBtn" onClick={() => handleZoom(1)}>
           <Icon icon="plus" className="Font14" />
         </ToolbarIconWrap>
         <div className="separator"></div>
-        <ToolbarIconWrap onClick={() => handleZoom(-1)}>
+        <ToolbarIconWrap className="mapViewToolBtn" onClick={() => handleZoom(-1)}>
           <Icon icon="minus" className="Font14" />
         </ToolbarIconWrap>
       </div>

@@ -144,7 +144,12 @@ export default function Resource(props) {
     const name = view.name + '.png';
 
     try {
-      domtoimage.toBlob(copyDom, { bgcolor: '#f5f5f5', width: width, height: height }).then(function (blob) {
+      const nodeBg = copyDom instanceof Element ? getComputedStyle(copyDom).backgroundColor : '';
+      const bodyBg = getComputedStyle(document.body).backgroundColor;
+      const rootBg = getComputedStyle(document.documentElement).getPropertyValue('--color-background-primary').trim();
+      const isOpaqueBg = (bg: string) => Boolean(bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)');
+      const bgcolor = isOpaqueBg(nodeBg) ? nodeBg : isOpaqueBg(bodyBg) ? bodyBg : rootBg || undefined;
+      domtoimage.toBlob(copyDom, { bgcolor, width: width, height: height }).then(function (blob) {
         saveAs(blob, name);
         document.querySelector('body').removeChild(copyDom);
       });

@@ -3,14 +3,14 @@ import { KnowledgeDetailViewMode } from '../../core/config';
 import ChunkPreview from './components/ChunkPreview';
 import KnowledgeWorksheet from './components/KnowledgeWorksheet';
 
-const KnowledgeDetail = props => {
+const KnowledgeDetail = (props: { appId: string; projectId: string; knowledgeId: string; backToList: () => void }) => {
   const { appId, projectId, knowledgeId, backToList } = props;
 
   const [viewMode, setViewMode] = useState(KnowledgeDetailViewMode.WORKSHEET);
   const [knowledgeDetail, setKnowledgeDetail] = useState({});
   const [knowledgeCollection, setKnowledgeCollection] = useState({});
 
-  const handleOpenChunkPreview = (knowledgeDetail, worksheet) => {
+  const handleOpenChunkPreview = (knowledgeDetail: object, worksheet: object) => {
     setViewMode(KnowledgeDetailViewMode.CHUNK_PREVIEW);
     setKnowledgeDetail(knowledgeDetail);
     setKnowledgeCollection(worksheet);

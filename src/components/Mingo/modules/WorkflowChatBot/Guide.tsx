@@ -6,8 +6,8 @@ const GuideWrap = styled.div`
   padding: 0 var(--space-4);
   height: 50px;
   background: var(--color-background-primary);
-  box-shadow: 0px 4px 8px 1px rgba(0, 0, 0, 0.2);
-  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-md);
   img {
     width: 20px;
     margin-right: 6px;

@@ -130,7 +130,7 @@ export default ({ projectId, type, onClose }: { projectId?: string; [key: string
       ref={$ref}
       className={type}
       type={type}
-      onClick={e => {
+      onClick={(e: { target: Node }) => {
         if (e.target.isEqualNode($ref.current)) {
           onClose();
         }

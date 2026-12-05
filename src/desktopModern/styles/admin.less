@@ -421,6 +421,85 @@ html[data-pd-desktop='1'].AppPersonal {
     transition:
       border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
       box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+    @media (hover: none) {
+      .itemHeader {
+        flex-wrap: wrap;
+        row-gap: var(--space-1);
+
+        .itemName {
+          flex: 1;
+          min-width: 0;
+          width: auto;
+        }
+
+        .itemDate,
+        .itemOption {
+          width: auto;
+        }
+      }
+
+      .itemOption {
+        display: block;
+      }
+
+      &:hover .itemDate {
+        display: block;
+      }
+    }
+  }
+}
+
+/* 插件中心（/plugin）：对齐 Admin / Personal 的内缩 8px 圆角胶囊导航 */
+html[data-pd-desktop='1'].plugin {
+  .pluginSideNav {
+    background-color: var(--pd-shell-bg);
+    border-right: 1px solid var(--pd-border-hairline);
+
+    li {
+      height: var(--pd-nav-item-height, 36px);
+      margin: 0 var(--space-3) var(--space-1);
+      padding: 0 var(--space-3);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      a {
+        height: 100%;
+        line-height: var(--pd-nav-item-height, 36px);
+        color: var(--pd-text-secondary);
+      }
+
+      span {
+        font-weight: 500;
+      }
+
+      i,
+      .icon,
+      .pd-lucide-icon {
+        color: var(--pd-text-secondary);
+      }
+
+      &:focus-within {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+
+      &.isCurrent {
+        background-color: var(--pd-accent-soft);
+
+        a {
+          color: var(--pd-accent-text);
+
+          i,
+          .icon,
+          .pd-lucide-icon {
+            color: var(--pd-accent);
+          }
+        }
+      }
+    }
   }
 }
 
@@ -595,6 +674,16 @@ html[data-pd-desktop='1'] {
     .eduOrWorkItemBox:hover {
       border-color: var(--pd-border-subtle);
       box-shadow: var(--pd-shadow-card-hover);
+    }
+  }
+
+  html[data-pd-desktop='1'].plugin {
+    .pluginSideNav li:not(.isCurrent):not(.isDisabled):hover {
+      background-color: var(--pd-hover-bg);
+
+      a {
+        color: var(--pd-text-primary);
+      }
     }
   }
 

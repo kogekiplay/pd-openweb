@@ -8,6 +8,7 @@ import { getTabTypeBySelectUser } from 'src/pages/worksheet/common/WorkSheetFilt
 const DepartmentsCon = styled.div`
   position: relative;
   .addBtn {
+    position: relative;
     display: inline-block;
     width: 26px;
     height: 26px;
@@ -17,6 +18,11 @@ const DepartmentsCon = styled.div`
     line-height: 26px;
     font-size: var(--font-lg);
     color: var(--color-text-tertiary);
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+    }
   }
   .rightArrow {
     position: absolute;
@@ -30,7 +36,7 @@ const DepartmentsItem = styled.span`
   display: inline-block;
   height: 28px;
   background: var(--color-background-secondary);
-  border-radius: 14px;
+  border-radius: var(--radius-pill);
   margin: 0 var(--space-2) 10px 0;
   padding-right: var(--space-3);
   line-height: 28px;

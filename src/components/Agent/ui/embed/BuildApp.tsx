@@ -38,7 +38,7 @@ const SchemePill = styled.div`
   max-width: 100%;
   height: 34px;
   padding: 0 14px 0 var(--space-3);
-  border-radius: 14px;
+  border-radius: var(--radius-pill);
   background: ${colors.backgroundSection};
 
   i {
@@ -65,7 +65,7 @@ const DonePill = styled.div`
   height: 28px;
   padding: 0 var(--space-2) 0 14px;
   border: 1px solid ${colors.borderStrong};
-  border-radius: 14px;
+  border-radius: var(--radius-pill);
   background: ${colors.background};
   cursor: pointer;
   user-select: none;

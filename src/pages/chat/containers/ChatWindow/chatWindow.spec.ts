@@ -1,7 +1,9 @@
 /** Real URL parser, entry, Window, SDK wrappers, socket registration, utility formatting and Redux consumption. */
 import type { ChatWindowFixture } from '../../../../../scripts/spec-fixtures/chatWindowLoader';
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
-const { makeFixture } = require('../../../../../scripts/spec-fixtures/chatWindowLoader.ts') as { makeFixture(): ChatWindowFixture };
+const { makeFixture } = require('../../../../../scripts/spec-fixtures/chatWindowLoader.ts') as {
+  makeFixture(options?: { deferEachRequest?: boolean }): ChatWindowFixture;
+};
 const qs: typeof import('query-string').default = require('query-string').default;
 type Data = Record<string, unknown>;
 let passed = 0;
@@ -50,30 +52,70 @@ async function main() {
     assert.equal(f.handlers.has('new message'), false);
     assert.deepEqual(f.contacts, [{ value: 'g', type: 2 }, { value: 'g', id: 'g' }]);
   });
-  await check('the existing module mount latch still permits one request/socket registration only', () => {
-    const f = makeFixture(); f.windowFor({ id: 'u', type: 1 }).componentDidMount();
-    f.windowFor({ id: 'other', type: 2 }).componentDidMount();
-    assert.equal(f.calls.length, 1); assert.equal(f.trace.filter(value => value === 'socketInit').length, 1);
+  await check('remount isolates a late request and removes only the first instance’s listeners', async () => {
+    const f = makeFixture({ deferEachRequest: true });
+    const first = f.windowFor({ id: 'u', type: 1 });
+    first.componentDidMount();
+    assert.equal(f.handlers.size, 3);
+    first.componentWillUnmount();
+    assert.equal(f.handlers.size, 0);
+    assert.equal(f.listeners.size, 0);
+    assert.equal(f.storage.has('chat_window_u'), false);
+
+    const second = f.windowFor({ id: 'other', type: 2 });
+    second.componentDidMount();
+    assert.equal(f.calls.length, 2);
+    assert.equal(f.trace.filter(value => value === 'socketInit').length, 1);
+    assert.equal(f.handlers.has('new group message'), true);
+    f.requests[1]!.resolve({ groupId: 'other', name: 'New window' });
+    await f.children[1];
+    const before = f.dispatched.slice();
+    f.requests[0]!.resolve({ accountId: 'u', fullname: 'Stale' });
+    await f.children[0];
+    assert.deepEqual(f.dispatched, before);
+    assert.equal(second.state['loading'], false);
+    assert.equal((f.getState()['currentSessionList'] as Data[])[0]?.['groupId'], 'other');
+    second.componentWillUnmount();
+    assert.equal(f.handlers.size, 0);
+    assert.equal(f.listeners.size, 0);
   });
-  await check('null or undefined lookup replies fail natively in the original asynchronous read', async () => {
+  await check('null or undefined lookup replies end loading with failure feedback', async () => {
     for (const value of [null, undefined]) {
       const f = makeFixture(), instance = f.windowFor({ id: 'u', type: '1' });
       instance.componentDidMount(); f.resolve(value);
-      await assert.rejects(f.children[0]!, TypeError);
-      assert.equal(f.dispatched.length, 0); assert.equal(instance.state['loading'], true);
+      await f.children[0];
+      assert.equal(f.dispatched.length, 0);
+      assert.deepEqual(instance.state, { loading: false, failed: true });
     }
   });
-  await check('SDK synchronous throws, invalid request handles and rejection reasons retain native failures', async () => {
+  await check('SDK synchronous throws and missing request handles end loading', () => {
     const failure = new Error('SDK failure');
     const f = makeFixture(); f.setSdkFailure(failure);
-    assert.throws(() => f.windowFor({ id: 'u', type: '1' }).componentDidMount(), error => error === failure);
-    assert.equal(f.trace.includes('socketInit'), false);
+    const failed = f.windowFor({ id: 'u', type: '1' }); failed.componentDidMount();
+    assert.deepEqual(failed.state, { loading: false, failed: true });
     const missing = makeFixture(); missing.setSdkResult(undefined);
-    assert.throws(() => missing.windowFor({ id: 'u', type: '1' }).componentDidMount(), TypeError);
-    const rejected = makeFixture(); rejected.windowFor({ id: 'g', type: '2' }).componentDidMount(); rejected.reject(failure);
-    await assert.rejects(rejected.children[0]!, error => error === failure); assert.equal(rejected.dispatched.length, 0);
+    const unavailable = missing.windowFor({ id: 'u', type: '1' }); unavailable.componentDidMount();
+    assert.deepEqual(unavailable.state, { loading: false, failed: true });
   });
-  await check('malformed raw queries display feedback without consuming the mount latch or starting a request', () => {
+  await check('the first rejected request can be retried without a second socket subscription', async () => {
+    const f = makeFixture({ deferEachRequest: true });
+    const instance = f.windowFor({ id: 'g', type: '2' });
+    instance.componentDidMount();
+    f.reject(new Error('SDK failure'));
+    await f.children[0];
+    assert.deepEqual(instance.state, { loading: false, failed: true });
+    assert.equal(f.dispatched.length, 0);
+    const retry = f.nodes(instance.render()).find(node => node.type === 'button');
+    assert.equal(typeof retry?.props['onClick'], 'function');
+    (retry!.props['onClick'] as () => void)();
+    assert.deepEqual(instance.state, { loading: true, failed: false });
+    f.requests[1]!.resolve({ groupId: 'g', name: 'Recovered' });
+    await f.children[1];
+    assert.deepEqual(instance.state, { loading: false, failed: false });
+    assert.equal(f.calls.length, 2);
+    assert.equal(f.socketListeners.get('new group message')?.size, 1);
+  });
+  await check('malformed raw queries display feedback without starting a request', () => {
     const f = makeFixture();
     for (const search of ['', '?id=u', '?id=u&type', '?id=u&type=9', '?id=u&type=1&type=2', '?id=u&id=v&type=1', '?type=1', '?id&type=2', '?id=&type=2', '?id=u&type=01', '?id=u&type=1e0']) {
       const nodes = f.nodes(f.entryFor(search));

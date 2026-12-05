@@ -1,6 +1,6 @@
 export const pageSize = 100;
 
-export const getIcon = data => {
+export const getIcon = (data: { memberType: number }) => {
   return [0].includes(data.memberType)
     ? 'business'
     : [1, 2].includes(data.memberType)
@@ -12,7 +12,7 @@ export const getIcon = data => {
           : '';
 };
 
-export const getColor = data => {
+export const getColor = (data: { memberType: number }) => {
   return [0, 1].includes(data.memberType)
     ? 'var(--color-primary)'
     : [3].includes(data.memberType)
@@ -20,7 +20,7 @@ export const getColor = data => {
       : 'var(--color-border-secondary)';
 };
 
-export const getTxtColor = data => {
+export const getTxtColor = (data: { memberType: number }) => {
   return [0, 1, 3].includes(data.memberType) ? 'textWhite' : 'textTertiary';
 };
 

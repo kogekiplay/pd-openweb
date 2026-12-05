@@ -71,7 +71,11 @@ export default class extends React.Component<any, any> {
     images: PropTypes.arrayOf(PropTypes.string),
     onChange: PropTypes.func,
   };
-  constructor(props) {
+  constructor(props: {
+    images: string[];
+    coverUrl?: string | undefined;
+    onChange?: ((url: string) => void) | undefined;
+  }) {
     super(props);
     this.state = {
       pageIndex: 0,
@@ -83,7 +87,7 @@ export default class extends React.Component<any, any> {
     return (
       <div>
         <PicList>
-          {images.slice(pageIndex * 12, (pageIndex + 1) * 12).map((url, index) => (
+          {images.slice(pageIndex * 12, (pageIndex + 1) * 12).map((url: string, index: number) => (
             <Pic
               key={index}
               onClick={() => onChange(`${md.global.FileStoreConfig.pubHost}/${url}`)}

@@ -50,6 +50,7 @@ let displaySettings: CalendarDisplaySettings = loadCalendarSettings();
 let listRequestId = 0;
 let settingsRoot: Root | null = null;
 let settingsContainer: HTMLDivElement | null = null;
+let disposeCalendarDom: (() => void) | undefined;
 
 function buildViewsConfig(weekDays: 5 | 7) {
   return {
@@ -101,8 +102,8 @@ interface FcEvent {
  */
 interface CalendarModule {
   Comm: any;
-  Event: any;
-  Export: any;
+  Event: () => () => void;
+  Export: { init: () => () => void; rememberClickRefresh: () => void };
   Method: any;
   settings: Record<string, any>;
   [key: string]: any;
@@ -150,6 +151,7 @@ Calendar.settings = {
 
 Calendar.Method = {
   loadFullCalendar: function (parameter: Record<string, any>) {
+    disposeCalendarDom?.();
     displaySettings = loadCalendarSettings();
     createCalendarInstance(document.getElementById('calendar'), {
       headerToolbar: {
@@ -465,7 +467,7 @@ Calendar.Method = {
     // 鼠标经过提示双击创建
     $container.on(
       {
-        mousemove: function (event) {
+        'mousemove.calendarView': function (event) {
           clearTimeout(hoverTitleTimer);
           $('.hoverTitleMessage,.showActiveTitleMessage').hide();
           if (
@@ -492,7 +494,7 @@ Calendar.Method = {
             $hoverTitleMessage.css({ left: pointX + 15, top: pointY + $(window).scrollTop() + 15 }).show();
           }, 250);
         },
-        mouseleave: function () {
+        'mouseleave.calendarView': function () {
           clearTimeout(hoverTitleTimer);
           $('.hoverTitleMessage,.showActiveTitleMessage').hide();
         },
@@ -501,7 +503,7 @@ Calendar.Method = {
     );
 
     // 鼠标经过title显示title内容
-    $container.on('mousemove', '.showActiveTitle', function (this: HTMLElement, event) {
+    $container.on('mousemove.calendarView', '.showActiveTitle', function (this: HTMLElement, event) {
       var $this = $(this);
       var pointX = event.clientX;
       var pointY = event.clientY;
@@ -558,10 +560,10 @@ Calendar.Method = {
     // 非全天日程经过加背景色
     $container.on(
       {
-        mouseover: function () {
+        'mouseover.calendarView': function () {
           $(this).css('background', $(this).attr('data-hoverBgColor').split(':')[1]);
         },
-        mouseout: function () {
+        'mouseout.calendarView': function () {
           $(this).css('background', 'none');
         },
       },
@@ -569,24 +571,31 @@ Calendar.Method = {
     );
 
     // 创建日程（委托到 #calendar，避免 React 19 异步提交前按钮尚未挂载导致绑不上）
-    $('#calendar')
-      .off('click.addNewCalendar')
-      .on('click.addNewCalendar', '#addNewCalendar', function () {
-        createCalendar();
-      });
+    const $calendar = $('#calendar');
+    $calendar.on('click.calendarView', '#addNewCalendar', function () {
+      createCalendar();
+    });
 
     $('.fc-button-group button').addClass('colorPrimary borderColorPrimary');
-    $('.fc-prev-button,.fc-next-button,.fc-today-button').hover(
-      function (this: HTMLElement) {
+    const $navButtons = $('.fc-prev-button,.fc-next-button,.fc-today-button');
+    $navButtons
+      .on('mouseenter.calendarView', function (this: HTMLElement) {
         $(this).addClass('bgColorPrimary');
-      },
-      function (this: HTMLElement) {
+      })
+      .on('mouseleave.calendarView', function (this: HTMLElement) {
         $(this).removeClass('bgColorPrimary');
-      },
-    );
-    $('.fc-today-button').on('click', function (this: HTMLElement) {
+      });
+    const $todayButton = $('.fc-today-button');
+    $todayButton.on('click.calendarView', function (this: HTMLElement) {
       $(this).removeClass('bgColorPrimary');
     });
+    disposeCalendarDom = () => {
+      clearTimeout(hoverTitleTimer);
+      $container.off('.calendarView');
+      $calendar.off('.calendarView');
+      $navButtons.off('.calendarView');
+      $todayButton.off('.calendarView');
+    };
   },
 
   ensureToolbarWidgets: function () {
@@ -1224,16 +1233,18 @@ Calendar.Method = {
 };
 
 Calendar.Event = function () {
-  window.onresize = function () {
+  const onResize = () => {
     Calendar.Method.editViewStyle();
   };
+  window.addEventListener('resize', onResize);
 
   // 列表空白点击创建日程 or 详情 or加载更多
-  $('#calendarList')
-    .on('click', '.calendarNoListBtn', function () {
+  const $calendarList = $('#calendarList');
+  $calendarList
+    .on('click.calendarList', '.calendarNoListBtn', function () {
       createCalendar();
     })
-    .on('click', '.calendarListModel li', function (this: HTMLElement, event) {
+    .on('click.calendarList', '.calendarListModel li', function (this: HTMLElement, event) {
       var $el = $(this);
       var pageX = event.clientX;
       var gapRight = $(window).width() - pageX; // 离右边距离
@@ -1263,7 +1274,7 @@ Calendar.Event = function () {
       });
       return undefined;
     })
-    .on('click', '#calendarListMore', function (this: HTMLElement) {
+    .on('click.calendarList', '#calendarListMore', function (this: HTMLElement) {
       var startDate2 = $(this).attr('queryend');
       var restCalCount = $(this).attr('restCalCount');
 
@@ -1272,25 +1283,43 @@ Calendar.Event = function () {
       }
     });
 
-  $(document).on('click', function (event) {
+  const onDocumentClick = (event: JQuery.ClickEvent) => {
     var $target = $(event.target);
 
     // 隐藏自定义title
     if (!$target.closest('.showActiveTitle').length) {
       $('.hoverContentColor').removeClass('hoverContentColor');
     }
-  });
+  };
+  $(document).on('click', onDocumentClick);
+
+  return () => {
+    $(document).off('click', onDocumentClick);
+    window.removeEventListener('resize', onResize);
+    $calendarList.off('.calendarList');
+  };
 };
 
 Calendar.Export = {
   init: function () {
     CurrentDate = new Date(moment().format());
     Calendar.Method.init();
-    Calendar.Event();
+    const unbindEvents = Calendar.Event();
 
-    setInterval(function () {
+    const clock = setInterval(function () {
       CurrentDate = new Date(moment().format());
     }, 6000);
+    let disposed = false;
+    return () => {
+      if (disposed) return;
+      disposed = true;
+      clearInterval(clock);
+      unbindEvents();
+      disposeCalendarDom?.();
+      disposeCalendarDom = undefined;
+      listRequestId++;
+      unmountSettingsModal();
+    };
   },
   rememberClickRefresh: Calendar.Method.rememberClickRefresh,
 };

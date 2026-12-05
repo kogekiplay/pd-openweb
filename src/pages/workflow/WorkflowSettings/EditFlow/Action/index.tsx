@@ -1,6 +1,7 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { ACTION_ID, APP_TYPE, followerUpdateTypeName } from '../../enum';
 import { getFollowerValueLabel } from '../../recordFollowers';
 import { getIcons } from '../../utils';
@@ -68,7 +69,7 @@ export default class Action extends Component<any, any> {
 
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('指定的节点对象已删除')}
         </div>
       );
@@ -100,7 +101,7 @@ export default class Action extends Component<any, any> {
 
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('工作表已删除')}
         </div>
       );
@@ -119,7 +120,7 @@ export default class Action extends Component<any, any> {
 
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('指定的节点对象已删除')}
         </div>
       );
@@ -131,7 +132,7 @@ export default class Action extends Component<any, any> {
         if (!item.controlName || !item.sourceEntityName) {
           return (
             <div className="pLeft8 pRight8 red">
-              <i className="icon-report Font18 mRight5" />
+              <Icon icon="report" className="Font18 mRight5" />
               {_l('未设置关联他表字段')}
             </div>
           );
@@ -152,7 +153,7 @@ export default class Action extends Component<any, any> {
 
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('指定的节点对象已删除')}
         </div>
       );
@@ -176,7 +177,7 @@ export default class Action extends Component<any, any> {
 
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('项目已删除')}
         </div>
       );
@@ -218,7 +219,7 @@ export default class Action extends Component<any, any> {
 
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('工作表已删除')}
         </div>
       );

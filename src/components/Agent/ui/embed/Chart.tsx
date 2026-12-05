@@ -5,7 +5,7 @@ import styled, { css, keyframes } from 'styled-components';
 import { Icon } from 'ming-ui';
 import { Dropdown, Spin } from 'ming-ui/antd-components';
 import loadG2Plot from 'src/pages/Statistics/Charts/loadG2Plot';
-import { colors, radii, shadows, spacing, transitions } from '../tokens';
+import { colors, shadows, spacing, transitions } from '../tokens';
 import {
   buildCreateChartPayload,
   canSaveChart,
@@ -241,7 +241,7 @@ const Wrap = styled.div`
   margin: ${spacing.md} 0;
   padding: ${spacing.section} ${spacing.section} ${spacing.xl};
   border: 1px solid ${colors.border};
-  border-radius: ${radii.card};
+  border-radius: var(--radius-md);
   background: ${colors.background};
 
   &:hover .chart-toolbar {
@@ -279,7 +279,7 @@ const ToolBtn = styled.button`
   align-items: center;
   justify-content: center;
   border: 1px solid ${colors.border};
-  border-radius: ${radii.item};
+  border-radius: var(--radius-sm);
   background: ${colors.background};
   color: ${colors.textMuted};
   cursor: pointer;
@@ -305,7 +305,7 @@ const Overlay = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.65);
+  background: var(--color-background-overlay);
   backdrop-filter: blur(3px);
 `;
 
@@ -316,7 +316,7 @@ const FullscreenBox = styled.div`
   width: 86vw;
   height: 84vh;
   background: ${colors.background};
-  border-radius: ${radii.card};
+  border-radius: var(--radius-md);
   box-shadow: ${shadows.floating};
   overflow: hidden;
 `;
@@ -494,7 +494,7 @@ const SkeletonWrap = styled.div`
   margin: ${spacing.md} 0;
   padding: ${spacing.section} ${spacing.section} ${spacing.xl};
   border: 1px solid ${colors.border};
-  border-radius: ${radii.card};
+  border-radius: var(--radius-md);
   background: ${colors.background};
 `;
 
@@ -516,7 +516,7 @@ const SkeletonBars = styled.div`
 const SkeletonBar = styled.div`
   flex: 1;
   height: ${p => p.$h};
-  border-radius: 6px 6px 0 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   ${shimmerBg}
 `;
 

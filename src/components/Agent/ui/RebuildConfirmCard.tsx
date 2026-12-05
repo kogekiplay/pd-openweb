@@ -1,6 +1,6 @@
 import styled, { css } from 'styled-components';
 import { Icon } from 'ming-ui';
-import { colors, radii, spacing } from './tokens';
+import { colors, spacing } from './tokens';
 
 // 意图弹层确认卡片（路径 E）：build "继续"/模糊表达时，后端对「有进度」会话跑意图分类器，
 // 判 rebuild / 低置信 / unrelated 后经 completed{status:awaiting_rebuild_confirmation} 弹层让用户定夺。
@@ -24,7 +24,7 @@ const Card = styled.div`
   gap: var(--space-3);
   padding: var(--space-3) 14px;
   margin-top: var(--space-3);
-  border-radius: ${radii.card};
+  border-radius: var(--radius-md);
   border: 1px solid ${colors.border};
   background: ${colors.background};
 `;
@@ -36,13 +36,13 @@ const IconBox = styled.div`
   height: 32px;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: ${colors.warning};
-  color: #fff;
+  color: var(--color-white);
 
   i {
     font-size: var(--font-xl);
-    color: #fff;
+    color: var(--color-white);
   }
 `;
 
@@ -80,7 +80,7 @@ const ActionPill = styled.span`
   padding: 0 14px;
   font-size: var(--font-sm);
   font-weight: 600;
-  border-radius: ${radii.pill};
+  border-radius: var(--radius-pill);
   border: 1px solid ${colors.borderStrong};
   background: ${colors.background};
   color: ${colors.textMuted};

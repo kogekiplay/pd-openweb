@@ -61,7 +61,7 @@ const NewConversationButton = styled.div`
   color: var(--color-text-primary);
   font-size: var(--font-sm);
   border: 1px solid var(--color-border-primary);
-  border-radius: 40px;
+  border-radius: var(--radius-pill);
   margin: 0 10px var(--space-5);
   flex-shrink: 0;
   .icon {

@@ -33,7 +33,7 @@ const Con = styled.div`
       color: var(--color-text-title);
       min-height: 28px;
       padding: 0 10px;
-      border-radius: 28px;
+      border-radius: var(--radius-pill);
       border: 1px solid var(--color-border-primary);
       &:hover {
         background: var(--color-background-hover);

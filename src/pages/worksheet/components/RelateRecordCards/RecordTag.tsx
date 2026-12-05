@@ -1,3 +1,4 @@
+import type { MouseEvent, MouseEventHandler } from 'react';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 
@@ -31,14 +32,22 @@ const Title = styled.div`
   width: 100%;
 `;
 
-function click(func) {
-  return e => {
+function click(func: () => void) {
+  return (e: MouseEvent<HTMLElement>) => {
     e.stopPropagation();
     func();
   };
 }
 
-export default function RecordTag(props) {
+interface RecordTagProps {
+  disabled?: boolean | undefined;
+  title?: string | undefined;
+  enumDefault?: number | undefined;
+  onClick?: MouseEventHandler<HTMLDivElement> | null | undefined;
+  onDelete: () => void;
+}
+
+export default function RecordTag(props: RecordTagProps) {
   const { disabled, title, onClick, onDelete } = props;
 
   return (

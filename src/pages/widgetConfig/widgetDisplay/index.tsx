@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import styled from 'styled-components';
 import { LoadDiv } from 'ming-ui';
 import DisplayRow from './displayRow';
@@ -22,7 +23,7 @@ const DisplayWrap = styled.div`
   }
 `;
 
-export default function WidgetPreview(props) {
+export default function WidgetPreview(props: ComponentProps<typeof DisplayRow> & { getLoading?: boolean | undefined }) {
   const { getLoading } = props;
   return (
     <DisplayWrap id="widgetConfigDisplayArea">

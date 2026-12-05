@@ -37,7 +37,7 @@ export default function CertInfo() {
 
   const getCertList = () => {
     certificationApi.getListCertInfo({ projectId: Config.projectId }).then(res => {
-      const authType = res?.length ? (res.filter(item => item.authType === 2).length ? 2 : 1) : 0;
+      const authType = res?.length ? (res.filter((item: { authType?: number }) => item.authType === 2).length ? 2 : 1) : 0;
       setAuthType(authType);
       setCertList(res || []);
     });
@@ -73,7 +73,7 @@ export default function CertInfo() {
             fromType={3}
             projectId={Config.projectId}
             authType={authType}
-            onUpdateCertStatus={value => setAuthType(value)}
+            onUpdateCertStatus={(value: number) => setAuthType(value)}
             certList={certList}
             onRefreshCertList={getCertList}
           />

@@ -141,7 +141,7 @@ const MingoWelcomeWrap = styled.div`
     min-height: 40px;
     padding: 7px 5px;
     line-height: 20px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     color: var(--color-text-primary);
     font-size: var(--font-md);
     cursor: pointer;
@@ -239,7 +239,7 @@ const MingoWelcomeWrap = styled.div`
     gap: var(--space-3);
     height: 40px;
     padding: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     color: var(--color-text-primary);
     font-size: var(--font-md);

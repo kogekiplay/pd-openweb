@@ -608,15 +608,18 @@
 }
 
 .postNewIndicator {
-  background: #fffee8 !important;
+  background: var(--color-warning-bg) !important;
+  color: var(--color-warning-text);
 }
 
 .postNewIndicator:hover {
-  background: #fffdde !important;
+  background: var(--color-warning-bg) !important;
+  box-shadow: inset 0 0 0 1px var(--color-warning-border);
 }
 
 .postNewIndicator:active {
-  background: #fffdd6 !important;
+  background: var(--color-warning-bg) !important;
+  box-shadow: inset 0 0 0 1px var(--color-warning-border);
 }
 
 .postListTitle {

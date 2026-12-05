@@ -3,7 +3,7 @@ import _ from 'lodash';
 import WeekdaySetting from '../components/WeekdaySetting';
 import { ShowFormat } from './DateConfig';
 
-export default function FormulaDateConfig(props) {
+export default function FormulaDateConfig(props: React.ComponentProps<typeof WeekdaySetting>) {
   const { data } = props;
   const { enumDefault, unit } = data;
 

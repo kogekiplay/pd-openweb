@@ -11,7 +11,7 @@ import { emitter } from 'src/utils/common';
 
 const Con = styled.div`
   padding: var(--space-3);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border-primary);
   background: var(--color-primary-transparent);
   margin-bottom: 10px;
@@ -32,7 +32,7 @@ const Con = styled.div`
     align-items: center;
     justify-content: center;
     margin-top: var(--space-3);
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     color: var(--color-white);
     font-size: var(--font-sm);
     font-weight: bold;
@@ -40,7 +40,7 @@ const Con = styled.div`
   }
   .icon-select-trigger {
     height: 36px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--color-border-primary);
     display: flex;
     align-items: center;
@@ -59,7 +59,7 @@ const Con = styled.div`
     .iconCon {
       width: 46px;
       height: 46px;
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       background: var(--color-background-tertiary);
       display: flex;
       align-items: center;
@@ -97,8 +97,8 @@ const IconSelector = styled.div`
         background: var(--color-background-hover);
       }
       &.active {
-        color: #732ed1;
-        background: #732ed112;
+        color: var(--color-mingo);
+        background: var(--color-mingo-transparent);
       }
     }
   }
@@ -172,7 +172,7 @@ export default function MingoEditWorksheetInfo({
                         <SvgIcon
                           url={`https://fp1.mingdaoyun.cn/customIcon/${icon.fileName}.svg`}
                           size={22}
-                          fill={selectedIconName === icon.fileName ? '#732ED1' : 'var(--color-text-secondary)'}
+                          fill={selectedIconName === icon.fileName ? 'var(--color-mingo)' : 'var(--color-text-secondary)'}
                         />
                       </div>
                     ))}
@@ -187,7 +187,7 @@ export default function MingoEditWorksheetInfo({
               <div className="icon-select-trigger">
                 <SvgIcon
                   url={`https://fp1.mingdaoyun.cn/customIcon/${selectedIconName}.svg`}
-                  fill={selectedIconName === selectedIconName ? '#732ED1' : 'var(--color-text-secondary)'}
+                  fill={selectedIconName ? 'var(--color-mingo)' : 'var(--color-text-secondary)'}
                   size={22}
                 />
                 <i className="icon icon-arrow-down-border textTertiary Font15"></i>
@@ -232,7 +232,7 @@ export default function MingoEditWorksheetInfo({
             <div className="iconCon">
               <SvgIcon
                 url={`https://fp1.mingdaoyun.cn/customIcon/${selectedIconName}.svg`}
-                fill={'#732ED1'}
+                fill={'var(--color-mingo)'}
                 size={22}
               />
             </div>

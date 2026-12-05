@@ -8,10 +8,11 @@ const React: typeof import('react') = require('react');
 const { createRoot }: typeof import('react-dom/client') = require('react-dom/client');
 const { Window }: typeof import('happy-dom') = require('happy-dom');
 const {
+  deferred,
   transformFileSync,
 }: import('../../../scripts/spec-harness').SpecHarness = require('../../../scripts/spec-harness.ts');
 
-test('public forms load QR on hover, status after completion, and history only for eligible respondents', async () => {
+test('public form chunks follow state and content, and failed chunks can be retried', async () => {
   const browser = new Window({ url: `https://example.test/public/form/${'a'.repeat(32)}` });
   const { document } = browser;
   Reflect.set(browser, 'platformENV', { isOverseas: true });
@@ -31,18 +32,32 @@ test('public forms load QR on hover, status after completion, and history only f
     React.createElement('div', { onClick }, children);
   const styled = Object.assign(() => () => container, { div: () => container, span: () => container });
   let historyRequests = 0;
+  let query: Record<string, string> = {};
+  const fillImport = deferred<never>();
+  let richTextFails = true;
+  const passwordImport = deferred<{
+    VerificationPass: () => import('react').ReactElement;
+  }>();
   const modules: Record<string, unknown> = {
     'styled-components': styled,
     'ming-ui': {
-      Button: container,
-      RichText: container,
       LoadDiv: container,
       ScrollView: container,
-      Skeleton: () => null,
-      Dialog: ({ visible, children }: { visible: boolean; children: import('react').ReactNode }) =>
-        visible ? children : null,
+      Skeleton: () => React.createElement('div', { 'data-skeleton': true }),
+      Button: ({ children, onClick }: { children?: import('react').ReactNode; onClick?: () => void }) =>
+        React.createElement('button', { onClick }, children),
+      Dialog: ({
+        visible,
+        children,
+        footer,
+      }: {
+        visible: boolean;
+        children: import('react').ReactNode;
+        footer?: import('react').ReactNode;
+      }) => (visible ? React.createElement(React.Fragment, null, children, footer) : null),
     },
     'antd-mobile': { Popup: container },
+    'ming-ui/components/RichText': ({ data }: { data: string }) => React.createElement('p', null, data),
     'worksheet/components/Basics': { Absolute: container, FormTopImgCon: container, Hr: container },
     'src/common/theme/palette': { buildThemeVars: () => ({}), PLATFORM_PRIMARY: '#1677ff' },
     'src/pages/FormExtend/pageConfig': {
@@ -59,7 +74,7 @@ test('public forms load QR on hover, status after completion, and history only f
         return { resultCode: 1, count: 1, data: [{ rowid: 'row', ctime: '2026-12-05' }] };
       },
     },
-    'src/utils/common': { browserIsMobile: () => false, getRequest: () => ({}) },
+    'src/utils/common': { browserIsMobile: () => false, getRequest: () => query },
     'src/utils/control': { getTitleTextFromControls: () => 'Existing response' },
     'src/utils/controlCommon': { getRgbaByColor: () => '' },
     'src/components/Form': () => null,
@@ -83,10 +98,26 @@ test('public forms load QR on hover, status after completion, and history only f
           return {
             ...action,
             getPublicWorksheet: (_request: unknown, callback: (info: object) => void) =>
-              callback({ publicWorksheetInfo: area, status: 'NORMAL', formData: [], rules: [] }),
+              callback({ publicWorksheetInfo: area, status: 'NEED_FILL_PASSWORD', formData: [], rules: [] }),
           };
         }
-        if (name === './FillWorksheet') return load('FillWorksheet.tsx');
+        if (name === 'worksheet/components/ShareState') {
+          chunks.push('Password');
+          return chunks.filter(chunk => chunk === 'Password').length === 1
+            ? Object.assign(passwordImport.promise, { __esModule: true })
+            : { VerificationPass: () => React.createElement('p', null, 'Password ready') };
+        }
+        if (name === './FillWorksheet') {
+          chunks.push('FillWorksheet');
+          if (chunks.filter(chunk => chunk === 'FillWorksheet').length === 1) {
+            return Object.assign(fillImport.promise, { __esModule: true });
+          }
+          return load('FillWorksheet.tsx');
+        }
+        if (name === 'ming-ui/components/RichText') {
+          chunks.push('RichText');
+          if (richTextFails) throw new Error('description chunk unavailable');
+        }
         if (name === './FilledRecord' || name === './NotFillStatus') {
           chunks.push(name);
           return load(`${name.slice(2)}.tsx`);
@@ -110,7 +141,7 @@ test('public forms load QR on hover, status after completion, and history only f
         return () => null;
       },
       (value: string) => value,
-      () => ({}),
+      (text: string | undefined) => (text ? JSON.parse(text) : {}),
       (callback: () => void) => callback(),
     );
     cache.set(file, module.exports);
@@ -120,8 +151,65 @@ test('public forms load QR on hover, status after completion, and history only f
   const { default: PublicWorksheet } = load('PublicWorksheet.tsx') as { default: new (props: object) => Page };
   const ref = React.createRef<Page>();
   const update = (state: Record<string, unknown>) => React.act(async () => ref.current?.setState(state));
+  const press = async (text: string) => {
+    const button = [...target.querySelectorAll('button')].find(node => node.textContent === text);
+    assert.ok(button, text);
+    await React.act(async () => {
+      button.click();
+    });
+  };
   try {
     await React.act(async () => root.render(React.createElement(PublicWorksheet, { ref })));
+    assert.deepEqual(chunks, ['Password']);
+    assert.equal(target.querySelectorAll('[data-skeleton]').length, 1);
+    await React.act(async () => {
+      passwordImport.reject(new Error('password chunk unavailable'));
+    });
+    assert.match(target.textContent, /加载失败，请重试/);
+    await press('重试');
+    assert.match(target.textContent, /Password ready/);
+    assert.deepEqual(chunks.splice(0), ['Password', 'Password']);
+
+    const emptyInstructions = {
+      ...area,
+      extendDatas: { preFillDesc: JSON.stringify({ enable: true, buttonName: 'Continue' }) },
+    };
+    await update({ status: 'NORMAL', publicWorksheetInfo: emptyInstructions });
+    assert.deepEqual(chunks, ['FillWorksheet']);
+    assert.equal(target.querySelectorAll('[data-skeleton]').length, 3);
+    await React.act(async () => {
+      fillImport.reject(new Error('fill chunk unavailable'));
+    });
+    assert.match(target.textContent, /加载失败，请重试/);
+    await press('重试');
+    assert.deepEqual(chunks.splice(0), ['FillWorksheet', 'FillWorksheet']);
+    assert.doesNotMatch(target.textContent, /加载失败，请重试|Password ready/);
+    const described = {
+      ...area,
+      desc: 'Form description',
+      extendDatas: {
+        preFillDesc: JSON.stringify({ enable: true, content: 'Before filling', buttonName: 'Continue' }),
+      },
+    };
+    await update({ publicWorksheetInfo: described });
+    assert.deepEqual(chunks, ['RichText']);
+    assert.equal(target.querySelectorAll('[role="alert"]').length, 2);
+    richTextFails = false;
+    await press('重试');
+    assert.deepEqual(chunks.splice(0), ['RichText', 'RichText']);
+    assert.match(target.textContent, /Form description/);
+    assert.match(target.textContent, /Before filling/);
+    await press('Continue');
+    assert.match(target.textContent, /Form description/);
+    assert.doesNotMatch(target.textContent, /Before filling/);
+    query = { description: 'no' };
+    await update({ publicWorksheetInfo: described });
+    assert.doesNotMatch(target.textContent, /Form description/);
+    assert.deepEqual(chunks, []);
+    await update({ status: 'NEED_FILL_PASSWORD' });
+    assert.match(target.textContent, /Password ready/);
+    await update({ status: 'NORMAL', publicWorksheetInfo: area });
+    assert.doesNotMatch(target.textContent, /Password ready/);
     assert.deepEqual(chunks, []);
     assert.equal(historyRequests, 0);
     const qrIcon = target.querySelector('.qrIcon');

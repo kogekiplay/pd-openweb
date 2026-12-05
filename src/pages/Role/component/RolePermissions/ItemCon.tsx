@@ -40,14 +40,14 @@ export default class Con extends React.Component<any, any> {
         {item.roleId !== '' && (
           <DropOption
             key={`${item.roleId}-li`}
-            dataList={dataList.filter(o => {
+            dataList={dataList.filter((o: { key: number }) => {
               if (!sysRoleType.includes(item.roleType)) {
                 return true;
               } else {
                 return o.key === 10;
               }
             })}
-            onAction={o => onAction(o, item)}
+            onAction={(o: { key: number }) => onAction(o, item)}
           />
         )}
       </li>

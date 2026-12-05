@@ -86,13 +86,18 @@ const SignaturePopup = styled(Popup)`
     .adm-popup-body-position-left {
       width: 100vw;
       height: 100vh;
+      max-width: 100vw;
       max-width: 100dvw;
+      max-height: 100vh;
       max-height: 100dvh;
       overflow: hidden;
       background: var(--color-background-card);
     }
     .adm-popup-body-position-bottom {
       height: 100vh;
+      max-width: 100vw;
+      max-width: 100dvw;
+      max-height: 100vh;
       max-height: 100dvh;
       box-sizing: border-box;
       padding-top: env(safe-area-inset-top, 0px);
@@ -210,8 +215,6 @@ const Signature = props => {
     ? {
         width: viewportSize.width,
         height: viewportSize.height,
-        maxWidth: '100dvw',
-        maxHeight: '100dvh',
         top: viewportSize.offsetTop,
         left: viewportSize.offsetLeft,
         bottom: isAutoLandscape ? 'auto' : undefined,

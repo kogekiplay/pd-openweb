@@ -6,7 +6,7 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import _ from 'lodash';
 import styled, { keyframes } from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
-import { LoadDiv } from 'ming-ui';
+import { Icon, LoadDiv } from 'ming-ui';
 import { RecordInfoModal } from 'mobile/Record';
 import addRecord from 'worksheet/common/newRecord/addRecord';
 import useButtonStatusOfRows from 'worksheet/hooks/useButtonStatusOfRows';
@@ -57,7 +57,7 @@ const getLocalMapZoom = (viewId: string) => {
 
 const Con = styled.div`
   position: relative;
-  height: 100vh;
+  height: 100%;
   display: flex;
 `;
 
@@ -69,10 +69,10 @@ const NewRecordBtn = styled.div`
   padding: 0 18px;
   min-width: 80px;
   height: 30px;
-  border-radius: 30px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
   white-space: nowrap;
-  background-color: var(--app-primary-color, var(--color-primary));
+  background-color: var(--app-primary-color, var(--color-primary-solid));
   ${({ clickLnglat }) => !clickLnglat && 'display: none;'}
   .icon {
     font-size: var(--font-sm);
@@ -95,7 +95,7 @@ export const Ripple = styled.div`
   position: absolute;
   width: 32px;
   height: 32px;
-  background: rgba(0, 0, 0);
+  background: var(--color-overlay-ink);
   border-radius: 50%;
   pointer-events: none;
 
@@ -596,7 +596,7 @@ function MapView(props) {
           >
             {/* 同 SheetHeader：底色是应用主题色，文字色要交给 --color-on-primary 算，
                 不能写死白。.textWhite 带 !important，必须摘掉才轮得到它。 */}
-            <span className="Icon icon icon-plus Font13 mRight5" style={{ color: 'var(--color-on-primary)' }} />
+            <Icon icon="plus" className="Font13 mRight5" style={{ color: 'var(--color-on-primary)' }} />
             <span className="bold" style={{ color: 'var(--color-on-primary)' }}>
               {advancedSetting.btnname || entityName || _l('记录')}
             </span>

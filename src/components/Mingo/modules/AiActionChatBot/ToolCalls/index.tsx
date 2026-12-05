@@ -78,7 +78,7 @@ const Con = styled.div`
 
 const CardCon = styled.div`
   border: 1px solid var(--color-border-primary);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   margin-bottom: var(--space-3);
   max-width: 100%;
   .card-header {
@@ -91,7 +91,7 @@ const CardCon = styled.div`
       margin-right: var(--space-2);
       font-size: var(--font-lg);
       color: var(--color-white);
-      border-radius: 12px;
+      border-radius: var(--radius-lg);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -114,7 +114,7 @@ const CardCon = styled.div`
   }
   &.folded {
     width: fit-content;
-    border-radius: 40px;
+    border-radius: var(--radius-pill);
     overflow: hidden;
     .card-header {
       border-bottom: none;

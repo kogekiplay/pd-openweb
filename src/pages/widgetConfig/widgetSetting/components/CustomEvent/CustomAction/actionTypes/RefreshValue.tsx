@@ -2,12 +2,13 @@ import { useEffect } from 'react';
 import { useSetState } from 'react-use';
 import _ from 'lodash';
 import { Dialog } from 'ming-ui';
+import type { RuleSelection } from 'src/pages/FormSet/components/columnRules/config';
 import { CustomActionWrap } from '../../style';
 import SelectFields from '../SelectFields';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function RefreshValue(props) {
-  const { actionData = {}, handleOk, allControls }: { allControls: FormControl[]; [key: string]: any } = props;
+export default function RefreshValue(props: { allControls: FormControl[]; [key: string]: any }) {
+  const { actionData = {}, handleOk, allControls } = props;
   const selectControls = allControls
     .filter(
       item =>
@@ -47,7 +48,7 @@ export default function RefreshValue(props) {
           allControls={selectControls}
           actionType="1"
           actionItems={actionItems}
-          onSelectField={value => setState({ actionItems: value })}
+          onSelectField={(value: RuleSelection[]) => setState({ actionItems: value })}
         />
       </CustomActionWrap>
     </Dialog>

@@ -3,7 +3,7 @@ import moment from 'moment';
 import styled, { css } from 'styled-components';
 import { Icon, PreferenceTime } from 'ming-ui';
 import { MarkdownText } from './MarkdownText';
-import { colors, radii, spacing, transitions, typography } from './tokens';
+import { colors, spacing, transitions, typography } from './tokens';
 
 const Root = styled.article`
   position: relative;
@@ -27,7 +27,7 @@ const Avatar = styled.div`
   align-items: center;
   justify-content: center;
   border: 1px solid ${colors.border};
-  border-radius: ${radii.pill};
+  border-radius: var(--radius-pill);
   background: ${colors.backgroundMuted};
   overflow: hidden;
   color: ${colors.textMuted};
@@ -59,7 +59,7 @@ const Content = styled.div`
     $role === 'user'
       ? css`
           padding: var(--space-2) 10px;
-          border-radius: ${radii.userBubble};
+          border-radius: var(--radius-sm);
           background: ${colors.brandSoftLight};
         `
       : css`
@@ -92,7 +92,7 @@ const Action = styled.button`
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: ${radii.item};
+  border-radius: var(--radius-sm);
   background: transparent;
   padding: 0 10px;
   color: ${colors.textMuted};

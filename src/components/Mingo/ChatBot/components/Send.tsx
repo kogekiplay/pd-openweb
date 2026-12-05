@@ -8,7 +8,7 @@ import AutoHeightTextArea from './AutoHeightTextArea';
 import SendButtons from './SendButtons';
 
 const Con = styled.div`
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border-tertiary);
   overflow: hidden;
   ${() => (md.global.SysSettings.aiBrandThemeColor ? `--color-mingo: ${md.global.SysSettings.aiBrandThemeColor};` : '')}

@@ -5,7 +5,16 @@ import workWeiXinAjax from 'src/api/workWeiXin';
 import { pathCompletion } from 'src/utils/common';
 
 // 流程待办同步
-export default function ProcessSync(props) {
+interface ProcessSyncProps {
+  projectId: string;
+  isLark?: boolean | undefined;
+  enableTodo?: boolean | undefined;
+  approveName?: string | undefined;
+  updateState?: ((patch: { enableTodo: boolean } | { approveName: string }) => void) | undefined;
+  getFeishuProjectSettingInfo?: (() => void) | undefined;
+}
+
+export default function ProcessSync(props: ProcessSyncProps) {
   const { projectId, isLark, updateState = () => { }, getFeishuProjectSettingInfo = () => { } } = props;
   const [isSync, setIsSync] = useState(props.enableTodo);
   const [approveName, setApproveName] = useState(props.approveName);
@@ -34,7 +43,7 @@ export default function ProcessSync(props) {
       });
   };
 
-  const onChangeApproveName = e => {
+  const onChangeApproveName = (e: { target: HTMLInputElement }) => {
     if (!_.trim(e.target.value)) {
       setApproveName(originApproveName);
       return;

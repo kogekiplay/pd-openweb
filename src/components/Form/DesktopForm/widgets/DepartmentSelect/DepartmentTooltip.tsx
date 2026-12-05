@@ -44,8 +44,8 @@ const DepartmentTooltip = forwardRef(function DepartmentTooltip(props: any, ref)
     if (item.departmentPath) {
       return item.departmentPath
         .slice()
-        .sort((a, b) => b.depth - a.depth)
-        .map(i => i.departmentName)
+        .sort((a: { depth: number }, b: { depth: number }) => b.depth - a.depth)
+        .map((i: { departmentName: string }) => i.departmentName)
         .concat(item.departmentName)
         .join('/');
     }

@@ -1,7 +1,7 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Dropdown, UserHead } from 'ming-ui';
+import { Dropdown, Icon, UserHead } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { dialogSelectJob, dialogSelectOrgRole } from 'ming-ui/functions';
 import { DEPARTMENT_ORGANIZE, USER_ORGANIZE, USER_TYPE } from '../../../enum';
@@ -141,7 +141,7 @@ export default class Member extends Component<any, any> {
       return (
         <Tooltip title={controlType !== 27 ? _l('使用人员的组织结构关系') : _l('使用部门的组织结构关系')}>
           <span>
-            <i className="icon-more_horiz flowDetailMemberOrganize" />
+            <Icon icon="more_horiz" className="flowDetailMemberOrganize" />
           </span>
         </Tooltip>
       );
@@ -158,7 +158,7 @@ export default class Member extends Component<any, any> {
         )}
       >
         {controlType !== 27 ? USER_ORGANIZE[roleTypeId] : DEPARTMENT_ORGANIZE[roleTypeId]}
-        <i className="icon-arrow-down-border mLeft5" />
+        <Icon icon="arrow-down-border" className="mLeft5" />
       </div>
     );
   }
@@ -210,7 +210,7 @@ export default class Member extends Component<any, any> {
         {item.extensionId
           ? item.extensionName || roleExtension[item.roleTypeId].delText
           : roleExtension[item.roleTypeId].placeholder}
-        <i className="icon-arrow-down-border mLeft5 textPrimary" />
+        <Icon icon="arrow-down-border" className="mLeft5 textPrimary" />
       </div>
     );
   }
@@ -365,7 +365,7 @@ export default class Member extends Component<any, any> {
           '由所选组织角色中设置的分管此部门的负责人进行审批。如：工会委员（组织角色）中张三分管部门A、B；则A、B部门的审批由张三作为负责人。',
         )}
       >
-        <i className="icon-info Font16 mLeft10" />
+        <Icon icon="info" className="Font16 mLeft10" />
       </Tooltip>
     );
   }
@@ -400,7 +400,7 @@ export default class Member extends Component<any, any> {
               {!(leastOne && accounts.length <= 1) && (
                 <Tooltip title={_l('刪除')}>
                   <span className="mLeft5 flowDetailMemberDel" onClick={() => this.removeMember(i)}>
-                    <i className={cx('icon-delete', inline ? 'Font14' : 'Font18')} />
+                    <Icon icon="delete" className={inline ? 'Font14' : 'Font18'} />
                   </span>
                 </Tooltip>
               )}
@@ -409,13 +409,13 @@ export default class Member extends Component<any, any> {
                 (item.roleName || item.entityName) &&
                 !item.count && (
                   <div className="flowDetailMemberError flex">
-                    <i className="mRight5 Font16 icon-info_outline" />
+                    <Icon icon="info_outline" className="mRight5 Font16" />
                     {nullText[item.type]}
                   </div>
                 )}
               {!inline && _.includes([USER_TYPE.ROLE], item.type) && item.count === -1 && (
                 <div className="flowDetailMemberError flex">
-                  <i className="mRight5 Font16 icon-info_outline" />
+                  <Icon icon="info_outline" className="mRight5 Font16" />
                   {_l('不支持包含全组织的角色')}
                 </div>
               )}

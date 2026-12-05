@@ -60,7 +60,7 @@ const PopupContainer = styled.div`
         .filterTabItem {
           padding: 0px 13px;
           height: 30px;
-          border-radius: 30px;
+          border-radius: var(--radius-pill);
           cursor: pointer;
           font-size: var(--font-sm);
           display: flex;
@@ -101,7 +101,7 @@ const PopupContainer = styled.div`
     margin: 0 -20px;
     border-top: 1px solid var(--color-border-primary);
     .confirmButton {
-      border-radius: 36px;
+      border-radius: var(--radius-pill);
       background-color: var(--color-mingo);
       &:hover {
         background-color: var(--color-mingo-dark);
@@ -138,7 +138,7 @@ const EntryCard = styled.div`
   width: 100%;
   min-width: 0;
   height: 74px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border-primary);
   position: relative;
   overflow: hidden;

@@ -8,16 +8,18 @@ interface Element { type: unknown; key?: unknown; props: Data; }
 interface Subject {
   props: Data; state: Data;
   componentDidMount(): void;
+  componentWillUnmount(): void;
   setState(patch: Data): void;
   render(): Element;
 }
 type Constructor = new (props: Data) => Subject;
 interface Call { controller: string; action: string; args: Data; options: Data; }
-function makeFixture(options: { uiLeaves?: readonly string[]; realGroupHelpers?: boolean; dynamicImports?: boolean; moduleOverride?: (file: string, request: string) => unknown; sdkOverride?: (call: Call) => { value: unknown } | undefined } = {}) {
+function makeFixture(options: { uiLeaves?: readonly string[]; realGroupHelpers?: boolean; dynamicImports?: boolean; deferEachRequest?: boolean; moduleOverride?: (file: string, request: string) => unknown; sdkOverride?: (call: Call) => { value: unknown } | undefined } = {}) {
   const leaves = new Map<string, unknown>();
   const cache = new Map<string, Data>();
   const calls: Call[] = [], trace: string[] = [], dispatched: Data[] = [];
   const handlers = new Map<string, (...args: unknown[]) => void>();
+  const socketListeners = new Map<string, Set<(...args: unknown[]) => void>>();
   const listeners = new Map<string, () => void>();
   const storage = new Map<string, string>(), opened: unknown[][] = [];
   const contacts: unknown[] = [], children: Promise<unknown>[] = [];
@@ -26,23 +28,63 @@ function makeFixture(options: { uiLeaves?: readonly string[]; realGroupHelpers?:
   Reflect.set(globalThis, 'md', md); Reflect.set(globalThis, 'localStorage', localStorage);
   Reflect.set(globalThis, '_l', (text: string) => text);
   Reflect.set(globalThis, 'safeLocalStorageSetItem', (key: string, value: string) => { trace.push('store:' + key); storage.set(key, value); });
-  Reflect.set(globalThis, 'window', { md, localStorage, innerHeight: 900, platformENV: { isLocal: true }, screen: { availHeight: 1000, availWidth: 1400 }, open: (...args: unknown[]) => { opened.push(args); }, addEventListener: (name: string, callback: () => void) => { trace.push('listen:' + name); listeners.set(name, callback); } });
+  const fixtureWindow = {
+    md, localStorage, innerHeight: 900, platformENV: { isLocal: true }, screen: { availHeight: 1000, availWidth: 1400 },
+    open: (...args: unknown[]) => { opened.push(args); },
+    addEventListener: (name: string, callback: () => void) => { trace.push('listen:' + name); listeners.set(name, callback); },
+    removeEventListener: (name: string, callback: () => void) => {
+      if (listeners.get(name) === callback) listeners.delete(name);
+    },
+  };
+  Reflect.set(globalThis, 'window', fixtureWindow);
   Reflect.set(globalThis, 'document', { getElementById: () => ({ id: 'app' }) });
   Reflect.set(globalThis, 'location', { search: '' });
-  Reflect.set(globalThis, 'IM', { socket: { on: (name: string, callback: (...args: unknown[]) => void) => { trace.push('on:' + name); handlers.set(name, callback); } } });
+  const im = { socket: {
+    on(name: string, callback: (...args: unknown[]) => void) {
+      trace.push('on:' + name);
+      const subscribers = socketListeners.get(name) ?? new Set();
+      subscribers.add(callback);
+      socketListeners.set(name, subscribers);
+      handlers.set(name, callback);
+    },
+    off(name: string, callback: (...args: unknown[]) => void) {
+      const subscribers = socketListeners.get(name);
+      if (!subscribers?.delete(callback)) return;
+      const remaining = [...subscribers].at(-1);
+      if (remaining) handlers.set(name, remaining);
+      else {
+        socketListeners.delete(name);
+        handlers.delete(name);
+      }
+    },
+    listeners: (name: string) => [...(socketListeners.get(name) ?? [])],
+  } };
+  Reflect.set(globalThis, 'IM', im);
   const Leaf = () => null;
   const contact = { Contact: { setCurrentChat: (value: unknown) => { trace.push('contact'); contacts.push(value); }, recordAction: () => { trace.push('record'); } } };
-  let resolve!: (value: unknown) => void, reject!: (reason: unknown) => void;
-  const request = Object.assign(new Promise<unknown>((yes, no) => { resolve = yes; reject = no; }), { abort() { trace.push('abort'); } });
-  const then = request.then.bind(request);
-  Object.defineProperty(request, 'then', { value: (...args: Parameters<typeof then>) => { trace.push('then'); const child = then(...args); children.push(child); void child.catch(() => {}); return child; } });
+  function deferred() {
+    let resolve!: (value: unknown) => void, reject!: (reason: unknown) => void;
+    const request = Object.assign(new Promise<unknown>((yes, no) => { resolve = yes; reject = no; }), { abort() { trace.push('abort'); } });
+    const then = request.then.bind(request);
+    Object.defineProperty(request, 'then', { value: (...args: Parameters<typeof then>) => { trace.push('then'); const child = then(...args); children.push(child); void child.catch(() => {}); return child; } });
+    return { request, resolve, reject };
+  }
+  const firstRequest = deferred();
+  const { request, resolve, reject } = firstRequest;
+  const requests: ReturnType<typeof deferred>[] = [];
   let sdkResult: unknown = request, sdkFailure: unknown;
-  const sdkOverride = options.sdkOverride;
+  const { deferEachRequest, sdkOverride } = options;
   const sdk = (controller: string, action: string, args: Data, options: Data) => {
     trace.push('sdk:' + controller + '.' + action); calls.push({ controller, action, args, options });
     if (sdkFailure !== undefined) throw sdkFailure;
     const override = sdkOverride?.({ controller, action, args, options });
-    return override ? override.value : sdkResult;
+    if (override) return override.value;
+    if (deferEachRequest && sdkResult === request) {
+      const pending = requests.length ? deferred() : firstRequest;
+      requests.push(pending);
+      return pending.request;
+    }
+    return sdkResult;
   };
   function load(file: string): Data {
     if (cache.has(file)) return cache.get(file)!;
@@ -54,7 +96,7 @@ function makeFixture(options: { uiLeaves?: readonly string[]; realGroupHelpers?:
       if (override !== undefined) return override;
       if (/\.(less|css|html)$/.test(name)) return '';
       if (name === 'src/common/preall') return (Type: unknown) => Type;
-      if (name === 'src/socket') return { socketInit: () => { trace.push('socketInit'); } };
+      if (name === 'src/socket') return { socketInit: () => { trace.push('socketInit'); Reflect.set(fixtureWindow, 'IM', im); } };
       if (name === 'src/redux/configureStore') return {};
       if (name === 'src/router/navigateTo') return { navigateToLogin: () => { trace.push('login'); } };
       if (name === 'react-dom/client') return { createRoot: (container: unknown) => { if (!container) throw new TypeError('Missing root'); return { render: () => { trace.push('root'); } }; } };
@@ -105,7 +147,7 @@ function makeFixture(options: { uiLeaves?: readonly string[]; realGroupHelpers?:
     const node = value as Element, children = node.props['children'];
     return [node, ...(Array.isArray(children) ? children.flat() : [children]).flatMap(nodes)];
   }
-  return { load, sdk, calls, trace, dispatched, handlers, listeners, storage, opened, contacts, children, request, resolve, reject,
+  return { load, sdk, calls, trace, dispatched, handlers, listeners, storage, opened, contacts, children, request, resolve, reject, requests, socketListeners,
     windowFor, entryFor, nodes, dispatch, getState: () => state,
     setSdkResult: (result: unknown) => { sdkResult = result; }, setSdkFailure: (failure: unknown) => { sdkFailure = failure; } };
 }

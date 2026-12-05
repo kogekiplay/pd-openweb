@@ -11,7 +11,7 @@ export const QUICK_CONNECT_TOOLS = [
     icon: 'claudecode',
     iconColor: '#D97757',
     injectChat: true,
-    getChatUrl: msg => `claude://code/new?q=${encodeURIComponent(msg)}`,
+    getChatUrl: (msg: string) => `claude://code/new?q=${encodeURIComponent(msg)}`,
   },
   {
     key: 'codex',
@@ -23,7 +23,7 @@ export const QUICK_CONNECT_TOOLS = [
       WebkitTextFillColor: 'transparent',
     },
     injectChat: true,
-    getChatUrl: msg => `codex://new?prompt=${encodeURIComponent(msg)}`,
+    getChatUrl: (msg: string) => `codex://new?prompt=${encodeURIComponent(msg)}`,
   },
   {
     key: 'cursor',
@@ -31,9 +31,9 @@ export const QUICK_CONNECT_TOOLS = [
     icon: 'cursor',
     iconColor: 'var(--color-text-primary)',
     injectChat: true,
-    getChatUrl: msg =>
+    getChatUrl: (msg: string) =>
       `cursor://anysphere.cursor-deeplink/prompt?text=${encodeURIComponent(msg.replace(/&/g, '\\u0026'))}`,
-    getMcpInstallUrl: (name: string, config) =>
+    getMcpInstallUrl: (name: string, config: string) =>
       `cursor://anysphere.cursor-deeplink/mcp/install?name=${encodeURIComponent(name)}&config=${encodeURIComponent(config)}`,
   },
   {

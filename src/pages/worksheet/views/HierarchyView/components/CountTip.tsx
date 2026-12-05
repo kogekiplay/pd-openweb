@@ -20,7 +20,7 @@ export default ({ count, rowId, visible, onClick }: { rowId?: string; [key: stri
   <CountTip
     className="countTip"
     visible={visible && count}
-    onClick={e => {
+    onClick={(e: import('react').MouseEvent<HTMLElement>) => {
       e.stopPropagation();
       if (count) {
         onClick({ rowId, visible: !visible });

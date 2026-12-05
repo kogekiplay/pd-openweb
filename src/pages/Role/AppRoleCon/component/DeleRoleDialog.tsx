@@ -4,6 +4,7 @@ import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { Dialog, Dropdown, Radio } from 'ming-ui';
+import type { DropdownProps } from 'ming-ui/components/Dropdown';
 import { rolePropType } from 'src/pages/Role/config';
 
 const Wrap = styled.div`
@@ -38,11 +39,11 @@ export default class extends React.PureComponent<any, any> {
   static defaultProps = {};
 
   override state = {
-    selectedRole: null,
+    selectedRole: null as string | null | undefined,
     deleteType: DELETE_TYPES.MOVE,
   };
 
-  renderMove(props) {
+  renderMove(props: DropdownProps<string | null>) {
     return (
       <div className={'roleSelect'}>
         <span className={cx('mRight15 textSecondary mLeft30')} style={{ whiteSpace: 'nowrap' }}>
@@ -65,7 +66,7 @@ export default class extends React.PureComponent<any, any> {
       data: _.map(roleList, ({ roleId, name }) => ({ value: roleId, text: name })),
       value: selectedRole,
       noData: _l('暂无可选的角色'),
-      onChange: value => {
+      onChange: (value: string | null | undefined) => {
         this.setState({
           selectedRole: value,
         });

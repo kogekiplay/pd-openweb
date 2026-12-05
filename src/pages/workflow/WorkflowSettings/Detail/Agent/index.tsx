@@ -524,7 +524,7 @@ export default class Agent extends Component<any, any> {
               disabled={recommendModelLoading}
               onClick={this.recommendModel}
             >
-              {recommendModelLoading && <i className="Font13 icon-loading_button mRight5" />}
+              {recommendModelLoading && <Icon icon="loading_button" className="Font13 mRight5" />}
               {_l('AI 推荐')}
             </button>
           )}
@@ -597,7 +597,7 @@ export default class Agent extends Component<any, any> {
               }}
             >
               {_l('AI 生成')}
-              <i className="Font14 icon-auto_awesome mLeft5" />
+              <Icon icon="auto_awesome" className="Font14 mLeft5" />
             </AI_HELP_BTN>
           )}
         </div>
@@ -664,7 +664,7 @@ export default class Agent extends Component<any, any> {
                   '该配置对数据处理及知识库检索工具生效。取消勾选后，工具执行时将忽略用户数据权限，Agent可访问并返回所有满足配置的数据，请谨慎操作。',
                 )}
               >
-                <i className="Font14 icon-help textTertiary mLeft5" />
+                <Icon icon="help" className="Font14 textTertiary mLeft5" />
               </Tooltip>
             </Fragment>
           )}
@@ -880,8 +880,9 @@ export default class Agent extends Component<any, any> {
                 )}
 
                 {!tool.range && _.includes([5, 6], item.type) && !selectToolId && !isDelete && (
-                  <i
-                    className="Font12 icon-task-new-detail colorPrimary hoverColorPrimaryDark pointer mLeft10"
+                  <Icon
+                    icon="task-new-detail"
+                    className="Font12 colorPrimary hoverColorPrimaryDark pointer mLeft10"
                     onClick={() =>
                       window.open(
                         pathCompletion(
@@ -893,8 +894,9 @@ export default class Agent extends Component<any, any> {
                 )}
 
                 {_.includes(EDITABLE_TOOL_TYPES, item.type) && !selectToolId && !isDelete && (
-                  <i
-                    className="Font16 textSecondary hoverColorPrimary pointer icon-edit mLeft10"
+                  <Icon
+                    icon="edit"
+                    className="Font16 textSecondary hoverColorPrimary pointer mLeft10"
                     onClick={() => this.setState({ selectToolId: item.toolId })}
                   />
                 )}
@@ -916,8 +918,9 @@ export default class Agent extends Component<any, any> {
             </div>
 
             <div className="mLeft12">
-              <i
-                className="Font16 pointer textTertiary hoverColorPrimary icon-trash"
+              <Icon
+                icon="trash"
+                className="Font16 pointer textTertiary hoverColorPrimary"
                 onClick={() => {
                   if (_.includes(DATA_PROCESSING_TOOL_TYPES.concat([9]), item.type)) {
                     this.updateTool(item.toolId, { enabled: !item.enabled });
@@ -949,8 +952,9 @@ export default class Agent extends Component<any, any> {
                 </div>
 
                 {_.includes([3, 4], item.type) && (
-                  <i
-                    className="Font16 pointer textTertiary hoverColorPrimary icon-settings mLeft15"
+                  <Icon
+                    icon="settings"
+                    className="Font16 pointer textTertiary hoverColorPrimary mLeft15"
                     onClick={() =>
                       worksheetFilter({
                         ...this.props,
@@ -970,8 +974,9 @@ export default class Agent extends Component<any, any> {
                   />
                 )}
 
-                <i
-                  className="Font16 pointer textTertiary hoverColorPrimary icon-closeelement-bg-circle mLeft15"
+                <Icon
+                  icon="closeelement-bg-circle"
+                  className="Font16 pointer textTertiary hoverColorPrimary mLeft15"
                   onClick={() =>
                     this.updateTool(item.toolId, {
                       configs: item.configs.filter(info => info.appId !== o.appId),
@@ -993,8 +998,9 @@ export default class Agent extends Component<any, any> {
                   <span className="mLeft5">{SEARCH_MODE_MAP[item.toolNode.searchMode]}</span>
                 </div>
               </div>
-              <i
-                className="Font16 pointer textTertiary hoverColorPrimary icon-edit mLeft15"
+              <Icon
+                icon="edit"
+                className="Font16 pointer textTertiary hoverColorPrimary mLeft15"
                 onClick={() => this.setState({ showVectorDialog: true, toolNode: item.toolNode })}
               />
             </SHEET_LIST>

@@ -606,7 +606,7 @@ html[data-pd-desktop='1'] {
     }
   }
 
-  /* 底部汇总栏：等宽数字消除 hover 显示 summaryName 时的水平跳动 */
+  /* 底部汇总栏：等宽数字消除 hover 显示 summaryName 时的水平跳动，修复暗色悬停塌陷 */
   .sheetSummaryInfo {
     .summaryValue {
       font-variant-numeric: tabular-nums lining-nums;
@@ -615,6 +615,10 @@ html[data-pd-desktop='1'] {
 
     .summaryName {
       flex-shrink: 0;
+    }
+
+    &:not(.disabled):hover {
+      background-color: var(--pd-row-hover-bg) !important;
     }
   }
 
@@ -1491,6 +1495,15 @@ html[data-pd-desktop='1'][data-pd-density='comfortable'] {
         display: flex;
         opacity: 0.72;
       }
+    }
+  }
+}
+
+@media (hover: none) {
+  html[data-pd-desktop='1'] {
+    .sheetSummaryInfo:not(.disabled) .iconArrow {
+      visibility: visible;
+      opacity: 0.6;
     }
   }
 }

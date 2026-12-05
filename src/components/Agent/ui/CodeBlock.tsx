@@ -4,7 +4,7 @@ import { EMBED_LANGUAGE_PREFIX, resolveEmbed } from './embed';
 import { ChartSkeleton } from './embed/Chart';
 import { IconCopy } from './icons';
 import { MermaidBlock } from './MermaidBlock';
-import { colors, radii, spacing, transitions, typography } from './tokens';
+import { colors, spacing, transitions, typography } from './tokens';
 
 // 图表围栏语言（mingo_embed_data_chart）：流式半包 JSON 时用它判断「确定是 chart」，先占位
 const CHART_EMBED_LANGUAGE = `${EMBED_LANGUAGE_PREFIX}chart`;
@@ -12,7 +12,7 @@ const CHART_EMBED_LANGUAGE = `${EMBED_LANGUAGE_PREFIX}chart`;
 const Root = styled.div`
   margin: ${spacing.md} 0;
   border: 1px solid ${colors.border};
-  border-radius: ${radii.card};
+  border-radius: var(--radius-md);
   background: ${colors.backgroundMuted};
   overflow: hidden;
 `;
@@ -42,7 +42,7 @@ const CopyButton = styled.button`
   height: 24px;
   padding: 0 var(--space-2);
   border: 1px solid ${colors.border};
-  border-radius: ${radii.item};
+  border-radius: var(--radius-sm);
   background: ${colors.background};
   color: ${colors.textMuted};
   font-size: var(--font-xs);

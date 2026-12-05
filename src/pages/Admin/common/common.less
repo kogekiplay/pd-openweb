@@ -19,7 +19,7 @@
   }
 
   .freeEnterpriseNoticeContainer .icon-error1 {
-    color: rgb(255, 145, 0);
+    color: var(--color-warning);
   }
 
   .adminMainContent {
@@ -121,7 +121,7 @@
     font-size: var(--font-md);
     text-align: center;
     background: var(--color-background-secondary);
-    box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-md);
     .menuTab {
       display: inline-block;
       overflow: hidden;
@@ -237,13 +237,13 @@
   .allLine {
     height: 1px;
     margin: 0 22px;
-    background: #b6b5b5;
+    background: var(--color-border-tertiary);
   }
 
   .allLineFull {
     height: 1px;
     margin: 0;
-    background: #b6b5b5;
+    background: var(--color-border-tertiary);
   }
 
   .lineTd {
@@ -254,7 +254,7 @@
   .allLineDeep {
     height: 2px;
     margin: 0 22px;
-    background: #5a5757;
+    background: var(--color-border-strong);
   }
 
   /* warp */
@@ -301,7 +301,7 @@
     width: 100%;
     margin-right: 10px;
     padding-top: 25px;
-    color: #969090;
+    color: var(--color-text-tertiary);
   }
 
   .mdDataGridView .gridFooter {
@@ -351,7 +351,7 @@
     padding: 0 var(--space-3) 0 0;
     margin-right: var(--space-5);
     background: var(--color-border-secondary);
-    border-radius: 16px;
+    border-radius: var(--radius-pill);
 
     .avatar {
       width: 30px;

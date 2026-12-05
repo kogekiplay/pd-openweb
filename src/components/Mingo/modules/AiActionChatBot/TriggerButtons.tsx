@@ -14,7 +14,7 @@ const Con = styled.div`
   .triggerButton {
     max-width: 100%;
     height: 36px;
-    border-radius: 36px;
+    border-radius: var(--radius-pill);
     padding: 0 var(--space-3);
     display: inline-flex;
     align-items: center;
@@ -35,7 +35,7 @@ const Con = styled.div`
   }
   .addActionButton {
     height: 36px;
-    border-radius: 36px;
+    border-radius: var(--radius-pill);
     padding: 0 var(--space-3);
     display: inline-flex;
     align-items: center;
