@@ -11,7 +11,6 @@ import { Tooltip } from 'ming-ui/antd-components';
 import webCacheAjax from 'src/api/webCache';
 import worksheetAjax from 'src/api/worksheet';
 import { getPrintCardInfoOfTemplate } from 'worksheet/common/PrintQrBarCode/enum';
-import { generatePdf } from 'worksheet/common/PrintQrBarCode/GeneratingPdf';
 import { buriedUpgradeVersionDialog } from 'src/components/upgradeVersion';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
@@ -192,7 +191,11 @@ export async function handleTemplateRecordPrint({
       rowId: recordId,
       getTemplate: true,
     });
-    generatePdf({
+    const pdf = await import('worksheet/common/PrintQrBarCode/GeneratingPdf').catch(() => {
+      alert(_l('加载失败，请重试'), 3);
+      return undefined;
+    });
+    pdf?.generatePdf({
       templateId: it.id,
       appId,
       worksheetId,

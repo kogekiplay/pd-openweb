@@ -21,7 +21,7 @@ const ToolBarWrap = styled(FlexCenter)`
   bottom: 20px;
   right: 20px;
   background-color: var(--color-background-card);
-  border-radius: 26px;
+  border-radius: var(--radius-pill);
   height: 44px;
   padding: 0 22px 0 var(--space-4);
   z-index: 9;
@@ -196,7 +196,7 @@ export default class ToolBar extends Component<any, ToolBarState> {
     const isMobile = browserIsMobile();
 
     return (
-      <ToolBarWrap isMobile={isMobile} className={cx('flexRow valignWrappe toolBarWrap', className)} style={style}>
+      <ToolBarWrap isMobile={isMobile} className={cx('flexRow valignWrapper toolBarWrap', className)} style={style}>
         {isMobile ? (
           <div onClick={this.changeMobileDisplayLevel}>
             {(_.find(DISPLAY_HIERARCHY, v => v.value === level) || {}).name || _l('展开')}

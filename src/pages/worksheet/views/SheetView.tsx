@@ -3,7 +3,7 @@ import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import cx from 'classnames';
-import _, { get, identity, isFunction, pick } from 'lodash';
+import _, { get, identity, pick } from 'lodash';
 import PropTypes, { bool, func, shape } from 'prop-types';
 import { v4 as uuidv4 } from 'uuid';
 import { Skeleton } from 'ming-ui';
@@ -27,6 +27,7 @@ import {
 } from 'worksheet/redux/actions';
 import * as sheetviewActions from 'worksheet/redux/actions/sheetview';
 import { isHaveCharge } from 'worksheet/redux/actions/util';
+import type { SheetFoldedMap } from 'worksheet/redux/reducers/sheetviewTypes';
 import DataFormat from 'src/components/Form/core/DataFormat';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/components/Form/core/enum';
 import type { FormRule } from 'src/components/Form/core/types';
@@ -502,7 +503,6 @@ class TableViewBase extends React.Component<any, any> {
     getWorksheetSheetViewSummary: PropTypes.func,
     updateSheetColumnWidths: PropTypes.func,
     updateWorksheetSomeControls: PropTypes.func,
-    initAbortController: PropTypes.func,
     abortRequest: PropTypes.func,
   };
 
@@ -563,9 +563,6 @@ class TableViewBase extends React.Component<any, any> {
     // 简化的缓存：只缓存最近一次的计算结果
     this._columnsCache = null;
     this._lastPropsHash = null;
-    if (isFunction(props.initAbortController)) {
-      props.initAbortController();
-    }
 
     this.handlePaste = this.handlePaste.bind(this);
   }
@@ -2072,6 +2069,32 @@ class TableViewBase extends React.Component<any, any> {
     );
   }
 
+  private groupedLayout?: {
+    sourceRows: RecordRow[];
+    foldedMap: SheetFoldedMap;
+    rowHeight: number;
+    rows: RecordRow[];
+    getRowHeight: (index: number) => number | undefined;
+  };
+
+  private getGroupedLayout(sourceRows: RecordRow[], foldedMap: SheetFoldedMap, rowHeight: number) {
+    const previous = this.groupedLayout;
+    if (previous?.sourceRows === sourceRows && previous.foldedMap === foldedMap && previous.rowHeight === rowHeight) {
+      return previous;
+    }
+    const rows = _.isEmpty(foldedMap) ? sourceRows : sourceRows.filter(({ groupKey }) => !foldedMap[String(groupKey)]);
+    return (this.groupedLayout = {
+      sourceRows,
+      foldedMap,
+      rowHeight,
+      rows,
+      getRowHeight: index => {
+        const row = rows[index];
+        return row && (row.rowid === 'groupTitle' ? 34 : rowHeight);
+      },
+    });
+  }
+
   override render() {
     const {
       type,
@@ -2157,20 +2180,9 @@ class TableViewBase extends React.Component<any, any> {
       fixedColumnCount = 1;
     }
 
-    if (isGroupTableView && !_.isEmpty(foldedMap)) {
-      rows = rows.filter(({ groupKey }) => !foldedMap[groupKey]);
-    }
-
-    const rowHeights =
-      isGroupTableView &&
-      rows.map((row: RecordRow) => {
-        if (row.rowid === 'groupTitle') {
-          return 34;
-        }
-
-        return ROW_HEIGHT[view.rowHeight] || 34;
-      });
-    const getRowHeight = (rowIndex: number) => rowHeights[rowIndex];
+    const rowHeight = ROW_HEIGHT[view.rowHeight] || 34;
+    const groupedLayout = isGroupTableView ? this.getGroupedLayout(rows, foldedMap, rowHeight) : undefined;
+    if (groupedLayout) rows = groupedLayout.rows;
     return (
       <React.Fragment>
         {!!recordInfoVisible && (
@@ -2292,12 +2304,8 @@ class TableViewBase extends React.Component<any, any> {
               }
               canSelectAll={!!rows.length}
               data={rows}
-              {...(ROW_HEIGHT[view.rowHeight] === 34 || !isGroupTableView
-                ? {}
-                : {
-                    getRowHeight,
-                  })}
-              rowHeight={ROW_HEIGHT[view.rowHeight] || 34}
+              getRowHeight={rowHeight === 34 ? undefined : groupedLayout?.getRowHeight}
+              rowHeight={rowHeight}
               rowHeightEnum={view.rowHeight}
               keyWords={filters.keyWords}
               sheetIsFiltered={
@@ -2535,7 +2543,6 @@ export default connect(
           'collapseAllTreeTableViewNode',
           'expandAllTreeTableViewNode',
           'updateTreeByRowChange',
-          'initAbortController',
           'abortRequest',
           'setColumnStyles',
           'getWorksheetSheetViewSummary',

@@ -53,9 +53,20 @@ const MobileTableContent = styled.div`
     background-color: var(--color-background-secondary);
   }
   .tableIndex {
-    width: 32px !important;
+    width: 36px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    .action {
+      min-width: 32px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1);
+    }
     .icon-trash {
-      margin-left: -4px;
+      margin-left: 0;
     }
   }
   .mobileTableItem {
@@ -70,8 +81,11 @@ const MobileTableContent = styled.div`
       vertical-align: top;
     }
   }
-  tbody tr:nth-child(even) {
-    background-color: #00000003;
+  .mobileTableRow {
+    border-bottom: 1px solid var(--color-border-secondary);
+    &:nth-child(even) {
+      background-color: var(--color-background-tertiary);
+    }
   }
   .showAll {
     color: var(--color-primary-text);
@@ -90,7 +104,9 @@ const FlattenContent = styled.div`
   }
   .rowHeader {
     height: 36px;
-    line-height: 40px;
+    line-height: 36px;
+    display: flex;
+    align-items: center;
     background-color: var(--color-background-secondary);
     padding-left: 10px;
     border-radius: var(--radius-sm);
@@ -373,11 +389,17 @@ export default function MobileTable(props: MobileTableProps) {
           (allowcancel && (useUserPermission && !!recordId ? row['allowdelete'] === true : true));
 
         return (
-          <div className="flexRow valignWrapper Font12" key={i}>
+          <div className="mobileTableRow flexRow valignWrapper Font12" key={i}>
             <div className="mobileTableItem tableIndex">
               {isEdit && !disabled && allowDelete && showNumber ? (
-                <div className="action" onClick={() => deleteRecord(row.rowid ?? '')}>
-                  <i className="icon icon-trash Font16 Red mRight10" style={{ marginLeft: -20 }}></i>
+                <div
+                  className="action"
+                  onClick={e => {
+                    e.stopPropagation();
+                    deleteRecord(row.rowid ?? '');
+                  }}
+                >
+                  <i className="icon icon-trash Font16 Red"></i>
                   <span
                     className={cx({ Red: _.some(controls, v => cellErrors[(row.rowid ?? '') + '-' + v.controlId]) })}
                   >
@@ -385,7 +407,15 @@ export default function MobileTable(props: MobileTableProps) {
                   </span>
                 </div>
               ) : isEdit && !disabled && allowDelete ? (
-                <i className="icon icon-trash Font16 Red" onClick={() => deleteRecord(row.rowid ?? '')}></i>
+                <div
+                  className="action"
+                  onClick={e => {
+                    e.stopPropagation();
+                    deleteRecord(row.rowid ?? '');
+                  }}
+                >
+                  <i className="icon icon-trash Font16 Red"></i>
+                </div>
               ) : showNumber ? (
                 i + 1
               ) : (

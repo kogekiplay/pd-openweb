@@ -11,7 +11,7 @@ const Option = styled.div`
   padding: 0 var(--space-3);
   height: 28px;
   border: 1px solid var(--color-border-primary);
-  border-radius: 26px;
+  border-radius: var(--radius-pill);
   max-width: 200px;
   user-select: none;
   &.checked {
@@ -23,9 +23,9 @@ const Option = styled.div`
         font-size: var(--font-lg);
         margin: 0 5px 0 -6px;
       }
-      color: var(--color-link-hover);
+      color: var(--color-primary-text);
       background-color: var(--color-primary-transparent);
-      border: 1px solid rgba(21, 101, 192, 0.17) !important;
+      border: 1px solid var(--color-info-border) !important;
     }
   }
   &:hover {

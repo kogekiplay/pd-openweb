@@ -9,16 +9,18 @@ import * as boardActions from 'src/pages/worksheet/redux/actions/boardView';
 import { setSysWorkflowTimeControlFormat } from 'src/pages/worksheet/views/CalendarView/util';
 import type { RootState } from 'src/redux/types';
 import { getAdvanceSetting } from 'src/utils/control';
+import type { FormControl } from 'src/utils/controlTypes';
 import CommonBoard from './CommonBoard';
 import GroupBoard from './GroupBoard';
 import { getViewSelectFields, hasSecondGroupControl } from './util';
-import type { FormControl } from 'src/utils/controlTypes';
 
 const BoardView = props => {
   const {
     viewId,
+    worksheetId,
     view,
     initBoardViewData,
+    cancelBoardRequests,
     navGroupFilters,
     controls,
     worksheetInfo,
@@ -52,14 +54,17 @@ const BoardView = props => {
     }));
   };
 
+  useEffect(() => () => cancelBoardRequests(), [viewId, worksheetId, cancelBoardRequests]);
+
   useEffect(() => {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
     if (
       cache.current.prevColorId &&
       view.advancedSetting.colorid &&
       view.advancedSetting.colorid !== cache.current.prevColorId
     ) {
       // 修改颜色字段时晚一点取, 不然返回的数据还是不包括新改的字段的值
-      setTimeout(() => {
+      timeout = setTimeout(() => {
         initBoardViewData(view, hasSecondGroup);
       }, 200);
     } else {
@@ -69,8 +74,10 @@ const BoardView = props => {
     cache.current.prevColorId = view.advancedSetting.colorid;
     setViewCardHeightMap({});
     updateBoardViewSortedOptionKeys([]);
+    return () => clearTimeout(timeout);
   }, [
     viewId,
+    worksheetId,
     view.viewControl,
     view.coverCid,
     view.advancedSetting.navshow,

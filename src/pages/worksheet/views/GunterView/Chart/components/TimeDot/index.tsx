@@ -5,6 +5,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
 import * as actions from 'worksheet/redux/actions/gunterview';
+import { withGunterScroll } from 'worksheet/views/GunterView/scrollContext';
 import type { RootState } from 'src/redux/types';
 import type { RecordRow } from 'src/utils/controlTypes';
 
@@ -96,9 +97,7 @@ let MonitorTimeDot = class MonitorTimeDot extends Component<any, any> {
     );
   }
 };
-MonitorTimeDot = connect((state: RootState) => ({ ..._.pick(state.sheet.gunterView, ['chartScroll']) }))(
-  MonitorTimeDot,
-);
+MonitorTimeDot = withGunterScroll(MonitorTimeDot);
 let TimeDot = class TimeDot extends Component<any, any> {
   constructor(props) {
     super(props);

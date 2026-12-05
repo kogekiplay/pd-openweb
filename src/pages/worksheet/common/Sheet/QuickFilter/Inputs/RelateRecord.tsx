@@ -68,7 +68,7 @@ const SelectedTags = styled.div`
     margin: 0 0 3px 6px;
     line-height: 24px;
     padding: 0 var(--space-6) 0 10px;
-    background-color: rgba(0, 100, 240, 0.08);
+    background-color: var(--color-primary-8);
     color: var(--color-text-title);
     border-radius: var(--radius-sm);
     .name {

@@ -41,7 +41,7 @@ export default function Board(props) {
     allowOperation,
     ...rest
   } = props;
-  const [{ loading, createRecordVisible, addRecordDefaultValue, isMore }, setState] = useSetState({
+  const [{ pageIndex, loading, createRecordVisible, addRecordDefaultValue, isMore }, setState] = useSetState({
     pageIndex: 1,
     createRecordVisible: false,
     addRecordDefaultValue: '',
@@ -87,27 +87,19 @@ export default function Board(props) {
     const threshold =
       $scrollerRef.current.scrollHeight - $contentRef.current.clientHeight - $scrollerRef.current.scrollTop;
 
-    if (!loading && threshold <= 100 && isMore && list.rows.length < list.totalNum) {
-      setState(state => {
-        const { pageIndex } = state;
-        const nextPageIndex = pageIndex + 1;
-        // react-use 的 useSetState 会把返回值 Object.assign 进上一份 state，原先返回 undefined 等于原样
-        if (pendingFlag.current) return state;
-        pendingFlag.current = true;
-        getSingleBoardPageData({
-          kanbanKey: list.key,
-          pageIndex: nextPageIndex,
-          alwaysCallback: () => {
-            pendingFlag.current = false;
-            setState({ loading: false });
-          },
-          checkIsMore: isMore => {
-            setState({ isMore });
-          },
-        });
-        return { ...state, pageIndex: nextPageIndex, loading: true };
-      });
-    }
+    if (loading || pendingFlag.current || threshold > 100 || !isMore || list.rows.length >= list.totalNum) return;
+    const nextPageIndex = pageIndex + 1;
+    pendingFlag.current = true;
+    setState({ loading: true });
+    getSingleBoardPageData({
+      kanbanKey: list.key,
+      pageIndex: nextPageIndex,
+      alwaysCallback: success => {
+        pendingFlag.current = false;
+        setState({ loading: false, ...(success ? { pageIndex: nextPageIndex } : {}) });
+      },
+      checkIsMore: isMore => setState({ isMore }),
+    });
   };
 
   const handleAddRecord = () => {

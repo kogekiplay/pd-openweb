@@ -17,20 +17,17 @@ import { getFilledRequestParams } from 'src/utils/common';
 import { getAdvanceSetting, isTimeStyle } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
 import { formatQuickFilter } from 'src/utils/filter';
+import { beginViewRequest, cancelViewRequests } from './viewRequests';
 
-let getRows: ApiResultOf<HapApi.MD.Web.Ajax.ResultModel.Worksheet.WorksheetRowsResult> | undefined;
-let getRowsIds = [];
+export const cancelCalendarRequests = () => (dispatch: AppDispatch) => cancelViewRequests(dispatch, 'calendar:');
 
-export const fetch = searchArgs => {
+export const fetch = args => {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { base, quickFilter = [] } = getState().sheet;
     const { worksheetId, viewId, appId, chartId } = base;
 
-    if (getRows && getRowsIds.includes(viewId)) {
-      getRows.abort();
-    }
-
-    getRowsIds.push(viewId);
+    const request = beginViewRequest(dispatch, getState, 'calendar:rows');
+    const searchArgs = { ...args };
     if (searchArgs.beginTime) {
       searchArgs.beginTime = moment(searchArgs.beginTime, 'YYYY-MM-DD HH:mm')
         .subtract(1, 'days')
@@ -42,7 +39,7 @@ export const fetch = searchArgs => {
     }
 
     dispatch({ type: 'WORKSHEET_VIEW_UPDATE_ROWS_LOADING', value: true });
-    getRows = sheetAjax.getFilterRows(
+    const rows = sheetAjax.getFilterRows(
       getFilledRequestParams({
         appId,
         viewId: viewId,
@@ -67,24 +64,19 @@ export const fetch = searchArgs => {
         langType: window.shareState.shareId ? getCurrentLangCode() : undefined,
       }),
     );
-    getRows
+    request.onCancel(() => rows.abort?.());
+    return rows
       .then(res => {
-        getRowsIds = getFilterRowsIds.filter(o => o !== viewId);
+        if (!request.isCurrent()) return;
         dispatch({ type: 'CHANGE_CALENDARLIST', data: res.data, resultCode: res.resultCode });
         dispatch({ type: 'WORKSHEET_VIEW_UPDATE_ROWS_LOADING', value: false });
         dispatch(updataEditable(true));
         dispatch(updateFormatData());
       })
-      /* 必须兜 catch：上面切视图/翻月份时会 abort 掉上一个请求，被 abort 的 promise
-         以 { errorCode: 1, errorMessage: '请求被取消' } 拒绝（见 src/common/global.ts
-         的 textStatus === 'abort'），没人接就是 "Uncaught (in promise)" 刷控制台。
-         取消是预期行为，静默；其余错误关掉 loading 再抛，别让日历停在加载态。 */
-      .catch(err => {
-        if (_.get(err, 'errorCode') !== 1) {
-          dispatch({ type: 'WORKSHEET_VIEW_UPDATE_ROWS_LOADING', value: false });
-          throw err;
-        }
-      });
+      .catch(() => {
+        if (request.isCurrent()) dispatch({ type: 'WORKSHEET_VIEW_UPDATE_ROWS_LOADING', value: false });
+      })
+      .finally(request.finish);
   };
 };
 
@@ -351,9 +343,6 @@ export const getEventScheduledData = (type: string) => {
   };
 };
 
-let getFilterRows: ApiResultOf<HapApi.MD.Web.Ajax.ResultModel.Worksheet.WorksheetRowsResult> | undefined;
-let getFilterRowsIds = [];
-
 export function getEventList({
   pageIndex = 1,
   typeEvent = 'eventNoScheduled',
@@ -369,9 +358,7 @@ export function getEventList({
     const currentView = getCurrentView(getState().sheet);
     const { calendarInfo = [] } = calendarData;
 
-    if (getFilterRows && getFilterRowsIds.includes(viewId)) {
-      getFilterRows.abort();
-    }
+    const request = beginViewRequest(dispatch, getState, 'calendar:events');
 
     dispatch({ type: 'CHANGE_CALENDAR_IS_OVER', data: true });
     let prams: WorksheetRowsRequest = {
@@ -384,7 +371,6 @@ export function getEventList({
       keyWords,
       filtersGroup: filters.filtersGroup,
     };
-    getFilterRowsIds.push(viewId);
     let list = [];
     calendarInfo.forEach(o => {
       list.push({
@@ -462,16 +448,17 @@ export function getEventList({
       };
     }
 
-    getFilterRows = sheetAjax.getFilterRows(
+    const rows = sheetAjax.getFilterRows(
       getFilledRequestParams({
         ...prams,
         filterControls: [...(filters.filterControls || []), ...(prams.filterControls || [])],
       }),
     );
     let l = calenderEventList[`${typeEvent}Dt`] || [];
-    getFilterRows
+    request.onCancel(() => rows.abort?.());
+    return rows
       .then(rowsData => {
-        getFilterRowsIds = getFilterRowsIds.filter(o => o !== viewId);
+        if (!request.isCurrent()) return;
         let s = rowsData.data;
 
         if (keyWords) {
@@ -575,13 +562,12 @@ export function getEventList({
           cb();
         }
       })
-      // 同上：切换/翻页会 abort 上一个请求，errorCode 1 是主动取消，静默即可。
-      .catch(err => {
-        if (_.get(err, 'errorCode') !== 1) {
-          dispatch({ type: 'CHANGE_CALENDAR_IS_OVER', data: false });
-          throw err;
-        }
-      });
+      .catch(() => {
+        if (!request.isCurrent()) return;
+        dispatch({ type: 'CHANGE_CALENDAR_IS_OVER', data: false });
+        dispatch({ type: 'CHANGE_CALENDAR_LOADING', data: false });
+      })
+      .finally(request.finish);
   };
 }
 

@@ -81,6 +81,8 @@ html[data-pd-desktop='1'] {
       }
 
       .content {
+        min-height: var(--pd-control-height, 32px);
+
         .ming.Input,
         .ming.Dropdown .Dropdown--border,
         .customFormControlBox:not(.ant-picker) {
@@ -96,10 +98,14 @@ html[data-pd-desktop='1'] {
         }
       }
 
-      .buttons .ming.Button {
+      .buttons {
         height: var(--pd-control-height, 32px);
-        line-height: var(--pd-control-height, 32px);
-        border-radius: var(--pd-radius-sm, var(--radius-sm));
+
+        .ming.Button {
+          height: var(--pd-control-height, 32px);
+          line-height: var(--pd-control-height, 32px);
+          border-radius: var(--pd-radius-sm, var(--radius-sm));
+        }
       }
     }
 
@@ -176,6 +182,20 @@ html[data-pd-desktop='1'] {
         transform: scale(0.98);
       }
     }
+  }
+
+  /* 底部分页栏：降阶至主表面背景与紧凑 40px 高度，消除暗色浮层倒挂 */
+  .sheetFooter {
+    height: 40px;
+    background: var(--pd-surface-bg);
+    border-top: 1px solid var(--pd-border-hairline);
+  }
+
+  /* 顶栏已激活筛选胶囊：使用高对比语义前景色 */
+  .worksheetFilterTrigger .selectedFilter {
+    background-color: var(--pd-accent-soft);
+    color: var(--pd-accent-text);
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
   }
 
   /* 工作表批量操作条：内缩悬浮操作岛，消除贴顶四角圆角露出底层 .sheetHeader 残角 */
@@ -333,6 +353,178 @@ html[data-pd-desktop='1'] {
     }
   }
 
+  /* 现役主筛选弹层、二级添加字段浮层、条件聚焦环与关联选择去实心蓝 */
+  .filterTrigger .pdFilterPanel {
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-lg, var(--radius-lg));
+    box-shadow: var(--pd-shadow-float);
+  }
+
+  .addFilterPopup:not(.inEmpty) {
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-float);
+  }
+
+  .worksheetFilterTextCondition.ant-select-focused.ant-select,
+  .worksheetFilterTextCondition.ant-select-focused .ant-select {
+    --ant-select-border-color: var(--pd-accent) !important;
+    box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
+  }
+
+  .worksheetFilterDateCondition .dateInputCon,
+  .worksheetFilterRelateRecordCondition .recordsCon,
+  .worksheetFilterUsersCondition .usersCon,
+  .filterTagCon {
+    border-color: var(--pd-input-border);
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+    background-color: var(--pd-surface-bg);
+
+    &:focus-within {
+      border-color: var(--pd-accent);
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+  }
+
+  .worksheetFilterRelateCondition .selectBox {
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-float);
+
+    ul li {
+      margin: 2px var(--space-2);
+      padding: 0 var(--space-3);
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+      color: var(--pd-text-primary);
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      i {
+        color: var(--pd-text-tertiary);
+      }
+
+      &:hover {
+        background-color: var(--pd-hover-bg);
+        color: var(--pd-accent-text);
+
+        i {
+          color: var(--pd-accent-text);
+        }
+      }
+    }
+  }
+
+  /* 分享有效期聚焦环与选项柔和选中、列宽面板、二维码浮层与导出搜索框 */
+  .validityDateConfig {
+    .dateSelect.ant-select-focused:not(.ant-select-disabled),
+    .dateSelect.ant-select-open:not(.ant-select-disabled) {
+      --ant-select-border-color: var(--pd-accent) !important;
+      box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
+    }
+
+    .ant-input:focus,
+    .ant-input.ant-input-focused,
+    .ant-picker.ant-picker-focused {
+      border-color: var(--pd-accent);
+      box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
+    }
+  }
+
+  .validityDateOption.ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+    background-color: var(--pd-accent-soft);
+    color: var(--pd-accent-text);
+    font-weight: 500;
+
+    .icon {
+      color: var(--pd-accent-text) !important;
+    }
+  }
+
+  .changeColumnWidthPanel {
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-float);
+  }
+
+  .qrHoverPanel {
+    background-color: var(--pd-elevated-bg) !important;
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-float);
+  }
+
+  .exportSheet .search_container .search_input {
+    border: 1px solid var(--pd-input-border);
+    background-color: var(--pd-surface-bg);
+    border-radius: var(--radius-pill);
+
+    &:focus-within {
+      border-color: var(--pd-accent);
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+  }
+
+  /* 讨论输入框统一焦点环、@提及与表情高程浮层、独立讨论抽屉表面统一 */
+  .commentBox {
+    border-color: var(--pd-input-border);
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+    background-color: var(--pd-surface-bg);
+
+    &.autoHeight {
+      border-color: var(--pd-accent);
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+    }
+  }
+
+  .mentionsAutocompleteList {
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-float);
+    padding: var(--space-1);
+
+    .mentionItem {
+      background-color: transparent;
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+
+      .fullname b {
+        background-color: var(--pd-accent-soft);
+        color: var(--pd-accent-text);
+        border-radius: var(--pd-radius-xs, var(--radius-xs));
+        padding: 0 2px;
+        font-weight: 500;
+      }
+
+      &.active,
+      &:hover {
+        background-color: var(--pd-hover-bg);
+      }
+    }
+  }
+
+  .mdEmotion {
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-float);
+  }
+
+  .Discussion {
+    background-color: var(--pd-subtle-bg);
+    border-left: 1px solid var(--pd-border-hairline);
+    box-shadow: var(--pd-shadow-float);
+
+    .discussLogFile {
+      background-color: var(--pd-subtle-bg);
+      border-left: none;
+    }
+  }
+
   /* 视图配置 720px 抽屉：复用管理后台侧栏胶囊导航与细分割线 */
   .worksheetViewConfig {
     max-width: calc(100vw - 48px);
@@ -442,6 +634,15 @@ html[data-pd-desktop='1'] {
 
     .importFromFile .content {
       line-height: 28px;
+    }
+
+    .importFromFile .dropdownButtonIcon {
+      height: 28px;
+      line-height: 28px;
+
+      &::before {
+        top: 6px;
+      }
     }
   }
 

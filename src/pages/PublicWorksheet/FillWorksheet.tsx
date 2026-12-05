@@ -341,7 +341,7 @@ export default class FillWorksheet extends React.Component<any, any> {
     const { header, submit, submitbottom, logo, title, description, footer } = request;
     const submitBottomMargin = /^\d+(\.\d+)?$/.test(String(submitbottom || '')) ? Number(submitbottom) : undefined;
     const isFixedLeft = !browserIsMobile() && _.get(advancedSetting, 'tabposition') === '3';
-    const isFixedRight = _.get(advancedSetting, 'tabposition') === '4';
+    const isFixedRight = !browserIsMobile() && _.get(advancedSetting, 'tabposition') === '4';
     const visibleHeaders = _.isUndefined(extendDatas.visibleHeaders)
       ? ['logo', 'title', 'description']
       : safeParse(extendDatas.visibleHeaders);
@@ -526,7 +526,7 @@ export default class FillWorksheet extends React.Component<any, any> {
                 lineHeight: '40px',
                 background: themeBgColor,
                 padding: 0,
-                color: !themeBgColor || new TinyColor(themeBgColor).isDark() ? '#fff' : 'rgba(0, 0, 0, 0.45)',
+                color: !themeBgColor || new TinyColor(themeBgColor).isDark() ? 'var(--color-white)' : 'var(--color-text-primary)',
               }}
               onClick={this.handleSubmit}
             >

@@ -114,6 +114,19 @@ function getCommonEntries(type: string): readonly string[] {
   return mainCommonEntries;
 }
 
+function getInitialEntryChunks(value: unknown, entries: readonly string[]): string[] {
+  if (!isRecord(value)) throw new TypeError('Invalid webpack initial entry chunks');
+
+  return [...new Set(entries.flatMap(entry => {
+    if (!Object.hasOwn(value, entry)) return [];
+    const chunks = value[entry];
+    if (!Array.isArray(chunks) || !chunks.every(chunk => typeof chunk === 'string')) {
+      throw new TypeError(`Invalid webpack initial chunks for ${entry}`);
+    }
+    return chunks;
+  }))];
+}
+
 function mkdir(dirPath: string): void {
   dirPath = path.resolve(__dirname, dirPath);
   if (fs.existsSync(dirPath)) {
@@ -349,25 +362,30 @@ async function generate(): Promise<void> {
         );
       } else {
         // 发布模式
-        const baseEntry = ['runtime', ...getCommonEntries(entry.type)];
-
-        const scriptEntries = [...(!noCommonResource ? baseEntry : ['runtime', 'cookies']), moduleName];
-        const styleEntries = noCommonResource ? [] : ['css', ...baseEntry, moduleName];
+        const dist = path.join(buildPath, 'dist', entry.type === 'index' ? '' : entry.type);
+        const baseEntries = noCommonResource ? ['cookies'] : getCommonEntries(entry.type);
+        const initialChunks = entry.type === 'singleExtractModules'
+          ? getInitialEntryChunks(
+              JSON.parse(fs.readFileSync(path.join(dist, 'pack/initial-entry-chunks.json'), 'utf8')),
+              [...baseEntries, moduleName],
+            )
+          : [];
+        const scriptEntries = [...new Set(['runtime', ...initialChunks, ...baseEntries, moduleName])];
+        const styleEntries = noCommonResource ? [] : ['css', ...scriptEntries];
         const manifestData: Manifest = decodeManifest(
-          JSON.parse(
-            fs
-              .readFileSync(path.join(buildPath, `dist/${entry.type === 'index' ? '' : `${entry.type}/`}manifest.json`))
-              .toString(),
-          ),
+          JSON.parse(fs.readFileSync(path.join(dist, 'manifest.json'), 'utf8')),
           scriptEntries,
           styleEntries,
         );
+        for (const name of initialChunks) {
+          if (!manifestData[name]?.js) throw new Error(`Missing initial webpack chunk ${name} for ${filename}`);
+        }
         if (
           entry.type === 'single' &&
-          filename === 'publicworksheet.html' &&
-          (!scriptEntries.includes('globals') || !manifestData['globals']?.js)
+          !noCommonResource &&
+          (!manifestData['globals']?.js || !manifestData['cookies']?.js)
         ) {
-          throw new Error('publicworksheet.html requires the globals script from the single manifest');
+          throw new Error(`${filename} requires the globals script and its cookies dependency from the single manifest`);
         }
 
         $entryScript.replaceWith(

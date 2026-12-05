@@ -11,6 +11,7 @@
 }
 
 .bottomProcessTabs {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   .adm-tabs-tab-line {
     display: none;
   }
@@ -57,7 +58,7 @@
     .inputWrap {
       height: 36px;
       padding: 0 15px;
-      border-radius: 25px;
+      border-radius: var(--radius-pill);
       background-color: var(--color-background-primary);
       position: relative;
     }
@@ -79,6 +80,8 @@
       width: 100%;
       border: none;
       padding-left: 10px;
+      background: transparent;
+      color: var(--color-text-primary);
     }
     .icon-close {
       position: absolute;
@@ -91,12 +94,17 @@
     height: 44px;
     padding: 0 15px;
     background-color: var(--color-background-primary);
-    border-radius: 0 0 8px 8px;
-    box-shadow: 0 6px 12px #0000001f;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    box-shadow: var(--shadow-md);
     position: absolute;
     top: 0;
     z-index: 2;
     width: 100%;
+  }
+  .batchApprovalList {
+    .scroll-viewport {
+      padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
+    }
   }
   .batchApprovalFooter {
     display: flex;
@@ -157,12 +165,12 @@
     background-color: var(--color-background-primary);
     position: fixed;
     right: 20px;
-    bottom: 70px;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
     z-index: 99;
     box-shadow: var(--shadow-lg);
 
     &.bottom100 {
-      bottom: 100px;
+      bottom: calc(100px + env(safe-area-inset-bottom, 0px));
     }
   }
   .processLoadErrorBar {

@@ -1,6 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import Trigger from '@rc-component/trigger';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ClickAway from 'ming-ui/components/ClickAway';
 import { FlexCenter } from 'worksheet/components/Basics';
@@ -285,23 +286,23 @@ export default function FiltersPopup(props: FiltersPopupProps) {
         {!filteredText && (
           <Tooltip title={readOnly ? '' : _l('筛选')} placement="bottom">
             <span className={className}>
-              <i
+              <Icon
+                icon="worksheet_filter"
                 className={
-                  readOnly
-                    ? 'icon icon-worksheet_filter textTertiary Hand Font18'
-                    : 'icon icon-worksheet_filter textTertiary Hand Font18 hoverColorPrimary'
+                  readOnly ? 'textTertiary Hand Font18' : 'textTertiary Hand Font18 hoverColorPrimary'
                 }
-              ></i>
+              />
             </span>
           </Tooltip>
         )}
         {filteredText && (
           <SelectedFilter className="selectedFilter">
-            <i className="icon icon-worksheet_filter filterIcon"></i>
+            <Icon icon="worksheet_filter" className="filterIcon" />
             <span className="text ellipsis">{filteredText}</span>
             {!readOnly && (
-              <i
-                className="icon icon-close closeIcon"
+              <Icon
+                icon="close"
+                className="closeIcon"
                 onClick={e => {
                   e.stopPropagation();
                   actions.setActiveFilter(undefined);
@@ -310,7 +311,7 @@ export default function FiltersPopup(props: FiltersPopupProps) {
                     filterControls: [],
                   });
                 }}
-              ></i>
+              />
             )}
           </SelectedFilter>
         )}

@@ -18,9 +18,9 @@ const IconWrapper = styled.div`
   height: ${props => props.height || 34}px;
   background: var(--color-background-tertiary);
   display: flex;
-  align-items: ${props => (props.headTitleCenter || props.height === 34 ? 'center' : 'flex-start')};
+  align-items: ${props => (props.headTitleCenter || props.singleLine ? 'center' : 'flex-start')};
   justify-content: center;
-  padding-top: ${props => (props.headTitleCenter || props.height === 34 ? '0' : '7px')};
+  padding-top: ${props => (props.headTitleCenter || props.singleLine ? '0' : '7px')};
   border-radius: var(--radius-sm);
   cursor: pointer;
   &:hover {
@@ -32,6 +32,7 @@ const PopupWrapper = styled.div`
   min-width: 320px;
   max-width: 320px;
   background: var(--color-background-primary);
+  border: 1px solid var(--color-border-secondary);
   box-shadow: var(--shadow-lg);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -217,7 +218,7 @@ function ColumnVisibilityControl(props) {
       zIndex={1000}
     >
       <Tooltip title={_l('显示列设置')} placement="top">
-        <IconWrapper height={columnHeadHeight} headTitleCenter={headTitleCenter}>
+        <IconWrapper height={columnHeadHeight} headTitleCenter={headTitleCenter} singleLine={titlewrap !== '1'}>
           <Icon icon="table_eye" className={`${hasHiddenColumns ? 'colorPrimary' : 'textSecondary'} Font18 Hand`} />
         </IconWrapper>
       </Tooltip>

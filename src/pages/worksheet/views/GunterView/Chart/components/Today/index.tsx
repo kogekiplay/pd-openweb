@@ -7,6 +7,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
 import * as actions from 'worksheet/redux/actions/gunterview';
+import { withGunterScroll } from 'worksheet/views/GunterView/scrollContext';
 import type { RootState } from 'src/redux/types';
 
 const TodayWrapper = styled.div`
@@ -45,6 +46,7 @@ let Today = class Today extends Component<any, any> {
   override componentWillUnmount() {
     const { chartScroll } = this.props.gunterView;
     chartScroll.off('scroll', this.debounceScroll);
+    this.debounceScroll.cancel();
   }
 
   override componentDidUpdate(prevProps) {
@@ -58,9 +60,9 @@ let Today = class Today extends Component<any, any> {
   }
 
   handleScroll = () => {
-    const { base, gunterView } = this.props;
+    const { gunterView } = this.props;
     const { chartScroll, periodList } = gunterView;
-    const todayEl = document.querySelector(`.gunterView-${base.viewId} .gunterChart .today`);
+    const todayEl = this.props.scrollController.root?.querySelector('.gunterChart .today');
 
     if (todayEl) {
       const parentNode = todayEl.parentNode;
@@ -127,5 +129,5 @@ let Today = class Today extends Component<any, any> {
 Today = connect(
   (state: RootState) => ({ ..._.pick(state.sheet, ['gunterView', 'base']) }),
   dispatch => bindActionCreators(actions, dispatch),
-)(Today);
+)(withGunterScroll(Today, { nested: true }));
 export default Today;

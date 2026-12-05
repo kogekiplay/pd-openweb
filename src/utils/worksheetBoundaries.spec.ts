@@ -329,6 +329,7 @@ if (process.env.WORKSHEET_NORMAL_ONLY !== '1') {
     'src/utils/worksheet': utils,
     './navFilter.js': {},
     './util.js': {},
+    './viewRequests': require('../pages/worksheet/redux/actions/viewRequests.ts'),
   };
   const layoutModule: { exports: Partial<LayoutActions> } = { exports: {} };
   const layoutSource =

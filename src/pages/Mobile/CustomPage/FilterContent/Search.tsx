@@ -22,16 +22,21 @@ const SearchRowsWrapper = styled.div`
   }
   form {
     padding: 0 5px;
+    input {
+      background: transparent;
+      color: var(--color-text-primary);
+    }
   }
 `;
 
 const Mask = styled.div`
   width: 100%;
   height: 100%;
-  background: #00000030;
+  background: var(--color-background-overlay-light);
   position: fixed;
   top: 0;
   left: 0;
+  z-index: 1;
 `;
 
 class Search extends Component<any, any> {
@@ -71,7 +76,7 @@ class Search extends Component<any, any> {
     return (
       <Fragment>
         <Mask onClick={this.handleVisibleChange}></Mask>
-        <div style={{ width: document.body.clientWidth }} className="pLeft10 pRight10">
+        <div style={{ width: document.body.clientWidth, position: 'relative', zIndex: 2 }} className="pLeft10 pRight10">
           <div className="bgPrimary card pLeft15 pRight15 pTop10 pBottom10">
             {textFilters.map((item, index: number) => (
               <div

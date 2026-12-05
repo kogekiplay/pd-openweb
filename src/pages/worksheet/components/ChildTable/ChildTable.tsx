@@ -2009,7 +2009,7 @@ class ChildTable extends React.Component<any, any> {
     let tableHeight =
       (fullShowTable ? rowCount || 1 : maxShowRowCount) * effectiveRowHeight +
       effectiveHeadHeight +
-      (showSummary ? 34 : 0);
+      (showSummary ? 28 : 0);
 
     const isHeightCappedByMaxHeight = Boolean(maxHeight && tableHeight > maxHeight);
     if (isHeightCappedByMaxHeight) {

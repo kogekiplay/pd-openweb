@@ -14,7 +14,7 @@ const PreviewContentWrapper = styled.div`
   display: flex;
   flex-direction: column;
   .iconWrap {
-    background: #ffffffe6;
+    background: var(--color-background-primary);
     padding: var(--space-2);
     font-size: var(--font-3xl);
     flex-direction: row-reverse;

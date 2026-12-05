@@ -20,7 +20,6 @@ import { openAddRecord as mobileAddRecord } from 'mobile/Record/addRecord';
 import exportSheet from 'worksheet/common/ExportSheet';
 import addRecord from 'worksheet/common/newRecord/addRecord';
 import { openRecordInfo } from 'worksheet/common/recordInfo';
-import { importDataFromExcel } from 'worksheet/common/WorksheetBody/ImportDataFromExcel';
 import previewAttachments from 'src/components/previewAttachments/previewAttachments';
 import { selectRecords } from 'src/components/SelectRecords';
 import { openMobileRecordInfo } from 'src/pages/Mobile/Record';
@@ -463,6 +462,7 @@ export const utils = {
       return Promise.resolve({});
     }
 
+    const { importDataFromExcel } = await import('worksheet/common/WorksheetBody/ImportDataFromExcel');
     return importDataFromExcel(options);
   },
   exportSheet: async (options = {}) => {

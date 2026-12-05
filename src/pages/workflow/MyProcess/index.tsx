@@ -54,6 +54,8 @@ export default class MyProcess extends Component<any, any> {
   declare removeEscEvent: (() => void) | undefined;
   declare filterEl: FilterConTent | null | undefined;
   declare request: ApiResult | undefined;
+  private mounted = false;
+  private allReadRequest?: ApiResult;
   declare doneTypeCountRequest: ApiResult | undefined;
   declare signature: Signature | null | undefined;
 
@@ -122,6 +124,7 @@ export default class MyProcess extends Component<any, any> {
   }
 
   override componentDidMount() {
+    this.mounted = true;
     this.getTodoList();
     getTodoCount().then(countData => {
       this.updateCountData(countData);
@@ -141,7 +144,10 @@ export default class MyProcess extends Component<any, any> {
   }
 
   override componentWillUnmount() {
-    const { request, doneTypeCountRequest } = this;
+    this.mounted = false;
+    const { request, doneTypeCountRequest, allReadRequest } = this;
+    this.allReadRequest = undefined;
+    allReadRequest?.abort?.();
     this.request = undefined;
     this.doneTypeCountRequest = undefined;
     request?.abort();
@@ -304,35 +310,30 @@ export default class MyProcess extends Component<any, any> {
         }
       });
   };
-  handleAllRead = () => {
-    const { filter, allReadLoading } = this.state;
-    const param = {
-      type: 5,
-    };
-
-    if (filter) {
-      Object.assign(param, filter);
-    }
-
-    if (allReadLoading) return;
-    this.setState({
-      allReadLoading: true,
-    });
-    instanceVersion.batch(param).then(result => {
-      if (result) {
-        alert(_l('操作成功'));
-        this.setState({
-          list: [],
-          isMore: false,
-          isResetFilter: true,
-          visible: false,
-          allReadLoading: false,
-        });
-        getTodoCount().then(countData => {
-          this.updateCountData(countData);
-        });
+  handleAllRead = async () => {
+    if (this.allReadRequest) return;
+    const { filter } = this.state;
+    const request = instanceVersion.batch({ type: 5, ...filter });
+    this.allReadRequest = request;
+    this.setState({ allReadLoading: true });
+    try {
+      const result = await request;
+      if (this.allReadRequest !== request || !result) return;
+      alert(_l('操作成功'));
+      this.setState({ list: [], isMore: false, isResetFilter: true, visible: false });
+      getTodoCount()
+        .then(countData => {
+          if (this.mounted) this.updateCountData(countData);
+        })
+        .catch(() => {});
+    } catch {
+      // The API handles error feedback. Keep the list available for a retry.
+    } finally {
+      if (this.allReadRequest === request) {
+        this.allReadRequest = undefined;
+        this.setState({ allReadLoading: false });
       }
-    });
+    }
   };
   handleRead = item => {
     const { list, visible } = this.state;
@@ -812,7 +813,7 @@ export default class MyProcess extends Component<any, any> {
                       if (allowApproveList.length) {
                         alert(_l('全选%0条可批量审批的记录', allowApproveList.length));
                         this.setState({
-                        approveCards: allowApproveList,
+                          approveCards: allowApproveList,
                         });
                       } else {
                         alert(_l('没有允许批量审批的记录，请打开记录逐条审批'), 3);
@@ -832,11 +833,13 @@ export default class MyProcess extends Component<any, any> {
                 </div>
               </div>
               <Popover
-                classNames={{ root: "myProcessApproveOverlay" }}
-                styles={{ root: {
-                  width: 320,
-                  maxWidth: 320,
-                } }}
+                classNames={{ root: 'myProcessApproveOverlay' }}
+                styles={{
+                  root: {
+                    width: 320,
+                    maxWidth: 320,
+                  },
+                }}
                 align={{
                   offset: [40, -5],
                 }}

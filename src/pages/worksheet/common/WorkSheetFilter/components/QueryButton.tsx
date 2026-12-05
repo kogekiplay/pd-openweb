@@ -7,12 +7,11 @@ const Con = styled.div`
   display: flex;
   flex-direction: row;
   height: 32px;
-  background: var(--color-background-primary);
-  border-radius: 16px;
+  border-radius: var(--radius-pill);
   color: var(--color-white);
   font-weight: bold;
   font-size: var(--font-sm);
-  background: #2f88e1;
+  background: var(--color-primary-solid);
   padding: 0 var(--space-4);
   margin-left: var(--space-4);
   cursor: pointer;

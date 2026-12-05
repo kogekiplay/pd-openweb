@@ -25,6 +25,7 @@ import {
   Calendar,
   CalendarCheck,
   Camera,
+  CaseSensitive,
   Check,
   CheckCheck,
   CheckCircle2,
@@ -211,6 +212,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
 
   // 筛选、排序与视图控制
   filter: SlidersHorizontal,
+  filter_list: SlidersHorizontal,
   worksheet_filter: Filter,
   linkage_filter: Filter,
   swap_vert: ArrowUpDown,
@@ -218,12 +220,16 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   import_export: ArrowUpDown,
   'descending-order2': ArrowDownWideNarrow,
   'ascending-order2': ArrowUpNarrowWide,
+  Subtable_Collapse: ArrowDownWideNarrow,
+  Subtable_Expand: ArrowUpNarrowWide,
   swap_horiz: ArrowLeftRight,
+  sp_post_exchange_white: ArrowLeftRight,
   sheets_rtl: ArrowLeftRight,
   table_convert: ArrowLeftRight,
   row_height: ChevronsDownUp,
   align_setting: SlidersHorizontal,
   'task-color': Palette,
+  case: CaseSensitive,
 
   // 方向、折叠与展开
   'arrow-down-border': ChevronDown,
@@ -285,6 +291,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   workflow_write: PenLine,
   'e-signature': PenLine,
   save: Save,
+  save1: Save,
 
   // 收藏与标记
   star: Star,
@@ -315,6 +322,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   'chat-message': MessageCircle,
   'chat-at': AtSign,
   'chat-shake': Zap,
+  replyto: MessageSquareReply,
   'task-reply-msg': MessageSquareReply,
   discussion: MessageSquareText,
   textsms: MessageSquare,
@@ -337,6 +345,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   access_time: Clock,
   clock: Clock,
   watch_later: Clock,
+  start_time: Clock,
   task: CheckSquare,
   'task-responsible': CheckSquare,
   task_basic_application: CheckSquare,
@@ -429,12 +438,14 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   attachment: Paperclip,
   share: Share2,
   publish: Send,
+  send: Send,
   print: Printer,
   cloud_printing: Printer,
 
   // 可见性、安全与账号
   eye: Eye,
   view_eye: Eye,
+  table_eye: Eye,
   visibility: Eye,
   visibility_off: EyeOff,
   visibility_off1: EyeOff,
@@ -450,6 +461,8 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   user: User,
   account_circle: CircleUser,
   person_new: UserPlus,
+  person_add: UserPlus,
+  countersign: UserPlus,
   invite: UserPlus,
   'task-add-member-circle': UserPlus,
   'task-folder-charge': UserCheck,
@@ -492,6 +505,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   history_edu: History,
   'draft-box': FileText,
   drafts_approval: FileCheck,
+  workflow_ea: FileCheck,
 
   // 数据表、工作流与字段类型
   workflow: Workflow,
@@ -525,6 +539,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   camera_alt: Camera,
   photo_camera_20: Camera,
   switch_camera: Camera,
+  qr_code: QrCode,
   qr_code_19: QrCode,
   location: MapPin,
   hr_work_location: MapPin,

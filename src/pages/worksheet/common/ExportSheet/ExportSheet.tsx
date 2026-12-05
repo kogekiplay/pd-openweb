@@ -480,7 +480,7 @@ export default class ExportSheet extends Component<any, any> {
 
               {/** 字段搜索框 */}
               <div className="search_input">
-                <i className="icon-search textTertiary Font16" />
+                <Icon icon="search" className="textTertiary Font16" />
                 <input
                   name="exportSheetExportSheet"
                   autoComplete="off"
@@ -501,7 +501,7 @@ export default class ExportSheet extends Component<any, any> {
                     key={column.controlId}
                     text={
                       <Fragment>
-                        <i className={`Font16 textTertiary mRight5 icon-${getIconByType(column.type)}`}></i>
+                        <Icon icon={getIconByType(column.type)} className="Font16 textTertiary mRight5" />
                         {column.controlName || ''}
                         {isCharge && !this.checkControlVisible(column) && (
                           <Icon type="workflow_hide" className="Font14 textTertiary mLeft5" />
@@ -561,7 +561,7 @@ export default class ExportSheet extends Component<any, any> {
                             '导出的Excel中对每个附件字段都会新增一列「预览链接」，点击后可以直接在浏览器中预览附件（按照查看者的账号权限）',
                           )}
                         >
-                          <i className="icon-info mLeft5 Font16 textTertiary"></i>
+                          <Icon icon="info" className="mLeft5 Font16 textTertiary" />
                         </Tooltip>
                       </span>
                     }
@@ -579,7 +579,7 @@ export default class ExportSheet extends Component<any, any> {
                             '对以下字段类型：数值、金额、等级、公式（数值类型）、汇总（数值类型），在导出时只保留纯数值（不含前后缀），便于在excel中分析或重新导入；取消勾选后，则按包含前后缀的文本导出。',
                           )}
                         >
-                          <i className="icon-info mLeft5 Font16 textTertiary"></i>
+                          <Icon icon="info" className="mLeft5 Font16 textTertiary" />
                         </Tooltip>
                       </span>
                     }
@@ -593,7 +593,7 @@ export default class ExportSheet extends Component<any, any> {
                       <span>
                         {_l('同时导出选项分值')}
                         <Tooltip title={_l('为赋予分值的单选、多选字段额外导出一列分值')}>
-                          <i className="icon-info mLeft5 Font16 textTertiary" />
+                          <Icon icon="info" className="mLeft5 Font16 textTertiary" />
                         </Tooltip>
                       </span>
                     }
@@ -649,7 +649,7 @@ export default class ExportSheet extends Component<any, any> {
                         </Fragment>
                       }
                     >
-                      <i className="icon-info mLeft5 Font16 textTertiary"></i>
+                      <Icon icon="info" className="mLeft5 Font16 textTertiary" />
                     </Tooltip>
                   </span>
                 }
@@ -677,7 +677,7 @@ export default class ExportSheet extends Component<any, any> {
                             </Fragment>
                           }
                         >
-                          <i className="icon-info mLeft5 Font16 textTertiary"></i>
+                          <Icon icon="info" className="mLeft5 Font16 textTertiary" />
                         </Tooltip>
                       </span>
                     }

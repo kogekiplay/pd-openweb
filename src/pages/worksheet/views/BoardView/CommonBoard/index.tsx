@@ -8,6 +8,7 @@ import useButtonStatusOfRows from 'worksheet/hooks/useButtonStatusOfRows';
 import { getIconByType } from 'src/pages/widgetConfig/util';
 import { emitter } from 'src/utils/common';
 import { getAdvanceSetting } from 'src/utils/control';
+import type { FormControl } from 'src/utils/controlTypes';
 import { filterButtonBySheetSwitchPermit, getSheetOperatesButtons } from 'src/utils/worksheet';
 import SelectField from '../../components/SelectField';
 import ViewEmpty from '../../components/ViewEmpty';
@@ -17,7 +18,6 @@ import { ITEM_TYPE } from '../config';
 import { dealBoardViewData, viewSortRecord } from '../util';
 import Board from './RecordList';
 import './index.less';
-import type { FormControl } from 'src/utils/controlTypes';
 
 export const RecordBoardWrap = styled.div`
   height: 100%;
@@ -131,6 +131,10 @@ function CommonBoard(props) {
     const { current: flag } = flagRef;
     flagRef.current = { ...flag, ...obj };
   };
+
+  useEffect(() => {
+    if (boardView.boardViewLoading) setFlagRef({ pending: false });
+  }, [viewId, worksheetId, boardView.boardViewLoading]);
 
   const scrollLoad = () => {
     const $listWrap = _.get($listWrapRef, 'current');
@@ -340,7 +344,12 @@ function CommonBoard(props) {
   };
 
   return (
-    <div className="worksheetBoardViewWrap" ref={el => { drop(el); }}>
+    <div
+      className="worksheetBoardViewWrap"
+      ref={el => {
+        drop(el);
+      }}
+    >
       <RecordBoardWrap ref={commonBoardRef}>{renderContent()}</RecordBoardWrap>
       <CustomDragLayer />
     </div>

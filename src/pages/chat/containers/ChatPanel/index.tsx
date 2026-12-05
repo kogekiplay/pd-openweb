@@ -1,4 +1,4 @@
-import { Component } from 'react';
+import { Component, lazy, Suspense } from 'react';
 import type { CSSProperties } from 'react';
 import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
@@ -6,15 +6,17 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { Icon } from 'ming-ui';
 import ClickAway from 'ming-ui/components/ClickAway';
+import ErrorBoundary from 'ming-ui/components/ErrorBoundary';
 import LoadDiv from 'ming-ui/components/LoadDiv';
 import type { AppDispatch, RootState } from 'src/redux/types';
 import type { ChatSession, ChatToolbarConfig } from '../../redux/types';
-import { Inbox } from '../../components/Inbox';
 import { requireInboxType } from '../../components/Inbox/identity';
 import * as actions from '../../redux/actions';
 import * as ajax from '../../utils/ajax';
-import ChatPanelSession from '../ChatPanelSession';
 import './index.less';
+
+const Inbox = lazy(() => import('../../components/Inbox').then(module => ({ default: module.Inbox })));
+const ChatPanelSession = lazy(() => import('../ChatPanelSession'));
 
 const ClickAwayable = ClickAway;
 const exceptions = [
@@ -250,12 +252,16 @@ class ChatPanel extends Component<ChatPanelProps, ChatPanelState> {
           onClick={this.handleClosePanel.bind(this)}
           className="ChatPanel-inbox-close colorPrimary"
         />
-        <Inbox
-          inboxType={requireInboxType(item.id)}
-          count={currentSession.value === item.id ? currentSession.count : 0}
-          weak_count={currentSession.value === item.id ? currentSession.weak_count : 0}
-          requestNow={currentSession.value === item.id ? item.requestNow : undefined}
-        />
+        <ErrorBoundary>
+          <Suspense fallback={<LoadDiv size="middle" />}>
+            <Inbox
+              inboxType={requireInboxType(item.id)}
+              count={currentSession.value === item.id ? currentSession.count : 0}
+              weak_count={currentSession.value === item.id ? currentSession.weak_count : 0}
+              requestNow={currentSession.value === item.id ? item.requestNow : undefined}
+            />
+          </Suspense>
+        </ErrorBoundary>
       </div>
     );
   }
@@ -284,7 +290,11 @@ class ChatPanel extends Component<ChatPanelProps, ChatPanelState> {
         })}
       >
         {currentSessionList.map((item: ChatSession) => (
-          <ChatPanelSession session={item} key={item.id} />
+          <ErrorBoundary key={item.id}>
+            <Suspense fallback={null}>
+              <ChatPanelSession session={item} />
+            </Suspense>
+          </ErrorBoundary>
         ))}
         {currentInboxList.map((item: ChatSession) => this.renderInbox(item))}
         {loading && (

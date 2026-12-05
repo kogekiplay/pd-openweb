@@ -259,25 +259,18 @@ async function run(): Promise<void> {
   received.length = 0;
   apiResponse = { data: [group('first', [row('r5')])], resultCode: 1 };
   const abortsBefore = aborts;
-  actions.initBoardViewData(view)(
-    action => {
-      received.push(action);
-    },
-    () => state,
-  );
-  actions.initBoardViewData(view)(
-    action => {
-      received.push(action);
-    },
-    () => state,
-  );
+  const dispatch = (action: TestAction) => {
+    received.push(action);
+  };
+  actions.initBoardViewData(view)(dispatch, () => state);
+  actions.initBoardViewData(view)(dispatch, () => state);
   assert.equal(aborts, abortsBefore + 1, 'A superseded single-view request must be aborted');
   await waitForApi();
   const translated = received.find(action => action.type === 'CHANGE_BOARD_VIEW_DATA')?.data as TestGroup[];
   assert.equal(translated[0]?.name, 'First option');
   assert.deepEqual(
     received.filter(action => action.type === 'CHANGE_BOARD_VIEW_LOADING').map(action => action.loading),
-    [true, true, false, false],
+    [true, true, false],
   );
 
   received.length = 0;

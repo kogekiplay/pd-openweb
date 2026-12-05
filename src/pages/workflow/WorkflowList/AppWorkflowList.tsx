@@ -95,7 +95,7 @@ function updateWorkflowMingoStore(appDetail: Record<string, any> = {}) {
 const CreateBtn = styled.div`
   .workflowAdd {
     line-height: 32px !important;
-    border-radius: 32px !important;
+    border-radius: var(--radius-pill) !important;
     padding: 0 var(--space-4) !important;
     opacity: 0.87;
     font-weight: bold;
@@ -112,7 +112,7 @@ const CreateBtnBig = styled.div`
   .workflowCreate,
   .flowSupport {
     line-height: 36px !important;
-    border-radius: 36px !important;
+    border-radius: var(--radius-pill) !important;
     padding: 0 var(--space-8) !important;
     opacity: 0.87;
     font-weight: bold;

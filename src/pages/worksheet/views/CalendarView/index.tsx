@@ -491,6 +491,7 @@ const MemoFullCalendar = React.memo(
 );
 
 class RecordCalendarBase extends Component<any, any> {
+  private eventsTimer?: ReturnType<typeof setTimeout>;
   constructor(props) {
     super(props);
     this.calendarComponentRef = React.createRef();
@@ -522,6 +523,12 @@ class RecordCalendarBase extends Component<any, any> {
     this.props.getCalendarData();
     this.props.fetchExternal();
     this.getEventsFn();
+  }
+
+  override componentWillUnmount() {
+    clearTimeout(this.eventsTimer);
+    this.calendarActionOff();
+    this.props.cancelCalendarRequests();
   }
 
   override componentDidUpdate(prevProps) {
@@ -713,8 +720,11 @@ class RecordCalendarBase extends Component<any, any> {
   };
 
   getEventsFn = () => {
-    setTimeout(() => {
-      if (!this.calendarComponentRef.current) {
+    clearTimeout(this.eventsTimer);
+    const { worksheetId, viewId } = this.props.base;
+    this.eventsTimer = setTimeout(() => {
+      const base = this.props.base;
+      if (!this.calendarComponentRef.current || base.worksheetId !== worksheetId || base.viewId !== viewId) {
         return;
       }
 

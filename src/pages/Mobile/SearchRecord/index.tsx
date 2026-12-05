@@ -193,7 +193,11 @@ class Search extends Component<any, any> {
           <Fragment>
             {rows.length ? (
               <Fragment>
-                <div className="searchSheetRowsWrapper h100 pTop10" onScroll={this.handleEndReached}>
+                <div
+                  className="searchSheetRowsWrapper h100 pTop10"
+                  style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))' }}
+                  onScroll={this.handleEndReached}
+                >
                   {rows.map(row => this.renderRow(row))}
                 </div>
                 {isMore && (

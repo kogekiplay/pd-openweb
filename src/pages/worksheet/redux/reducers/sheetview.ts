@@ -189,10 +189,6 @@ export function sheetViewData(state = initialSheetViewData, action: SheetViewAct
   }
 }
 
-export function abortController(state = new AbortController(), action: SheetViewAction) {
-  return action.type === 'WORKSHEET_SHEETVIEW_INIT_ABORT_CONTROLLER' ? new AbortController() : state;
-}
-
 export function foldedMap(state: SheetFoldedMap = {}, action: SheetViewAction): SheetFoldedMap {
   switch (action.type) {
     case 'WORKSHEET_SHEETVIEW_FETCH_ROWS_START':

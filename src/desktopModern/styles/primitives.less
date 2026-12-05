@@ -107,7 +107,7 @@ html[data-pd-desktop='1'] {
       min-width: 96px;
     }
 
-    &--primary:not(:disabled):not(.Button--disabled):not(.saveAndContinueBtn):not(.cancelBtn) {
+    &--primary:not(:disabled):not(.Button--disabled):not(.saveAndContinueBtn):not(.cancelBtn):not(.headerBtn) {
       background: var(--pd-accent-solid);
       color: var(--pd-accent-on-solid);
       box-shadow: var(--pd-inset-highlight);
@@ -612,6 +612,13 @@ html[data-pd-desktop='1'][data-pd-skin='deep-space'] {
   .ming.Menu,
   .MenuBox,
   .workSheetFilter:not(.singleFilter),
+  .filterTrigger > div > div,
+  .addFilterPopup:not(.inEmpty),
+  .mentionsAutocompleteList,
+  .mdEmotion,
+  .toolBarWrap,
+  .changeColumnWidthPanel,
+  .qrHoverPanel,
   .globalSearchPalette,
   .RelateRecordList,
   .userCardSite .cardContentBox,

@@ -8,7 +8,6 @@ import webCacheAjax from 'src/api/webCache';
 import worksheetAjax from 'src/api/worksheet';
 import BatchPrintErrorModal from 'worksheet/common/BatchPrintErrorModal';
 import { getPrintCardInfoOfTemplate } from 'worksheet/common/PrintQrBarCode/enum';
-import { generatePdf } from 'worksheet/common/PrintQrBarCode/GeneratingPdf';
 import {
   type BatchPrintError,
   getRowPrintCount,
@@ -294,13 +293,22 @@ export default function MobilePrintList(props) {
     };
   };
 
-  const openPrintPreview = async ({ printData, routeType = 'preview', template } = {}) => {
-    const { clientId, shareShortUrls, shareUrl } = await getPrintAuthInfo(printData).catch(() => ({}));
+  const openPrintPreview = async ({
+    printData,
+    routeType = 'preview',
+    template,
+  }: {
+    printData: ReturnType<typeof getSystemPrintData> | ReturnType<typeof getTemplatePrintData>;
+    routeType?: string | undefined;
+    template?: HapApi.MD.Entity.Worksheet.PrintListModel | undefined;
+  }) => {
+    const authorization = await getPrintAuthInfo(printData).catch(() => undefined);
 
-    if (!clientId) {
+    if (!authorization?.clientId) {
       alert(_l('打印授权失败，请稍后重试'), 3);
       return;
     }
+    const { clientId, shareShortUrls, shareUrl } = authorization;
 
     let printKey;
 
@@ -463,7 +471,11 @@ export default function MobilePrintList(props) {
         rowId,
         getTemplate: true,
       });
-      generatePdf({
+      const pdf = await import('worksheet/common/PrintQrBarCode/GeneratingPdf').catch(() => {
+        alert(_l('加载失败，请重试'), 3);
+        return undefined;
+      });
+      pdf?.generatePdf({
         templateId: it.id,
         appId,
         worksheetId,

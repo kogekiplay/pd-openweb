@@ -115,7 +115,7 @@ for (const [density, rowHeight, headHeight] of [
 
   const footer = { height: 36 };
   const withSummaryAndFooter = readSizing({ ...size, showSummary: true, tableFooter: footer });
-  assert.deepEqual(withSummaryAndFooter.style, { minHeight: fullHeight + 34 + footer.height }, density);
+  assert.deepEqual(withSummaryAndFooter.style, { minHeight: fullHeight + 28 + footer.height }, density);
   assert.equal(withSummaryAndFooter.table.setHeightAsRowCount, true, density);
 
   const maxHeight = fullHeight - 1;
@@ -127,7 +127,7 @@ for (const [density, rowHeight, headHeight] of [
 
   const limited = readSizing({ ...size, maxShowRowCount: 5, showSummary: true });
   assert.equal(limited.table.setHeightAsRowCount, false, density);
-  assert.equal(limited.table.height, 5 * rowHeight + headHeight + 34, density);
+  assert.equal(limited.table.height, 5 * rowHeight + headHeight + 28, density);
   assert.deepEqual(limited.style, { height: limited.table.height }, density);
 
   const empty = readSizing({ ...size, rowCount: 0, keywords: 'no results' });

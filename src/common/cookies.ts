@@ -1,5 +1,8 @@
 ﻿import { get } from 'lodash';
 import moment from 'moment';
+import { installUrlCanParse } from './urlCanParsePolyfill';
+
+installUrlCanParse();
 
 function isSameOriginWithTop() {
   try {

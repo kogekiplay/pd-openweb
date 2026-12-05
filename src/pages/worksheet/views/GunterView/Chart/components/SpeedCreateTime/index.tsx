@@ -6,6 +6,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
 import * as actions from 'worksheet/redux/actions/gunterview';
+import { withGunterScroll } from 'worksheet/views/GunterView/scrollContext';
 import { PERIOD_TYPE } from 'src/pages/worksheet/views/GunterView/config';
 import { getDays, getMonths, getWeeks, getWorkDays } from 'src/pages/worksheet/views/GunterView/util';
 import type { RootState } from 'src/redux/types';
@@ -154,11 +155,11 @@ let SpeedCreateTime = class SpeedCreateTime extends Component<any, any> {
   }
 
   override componentDidMount() {
-    const { gunterView, base } = this.props;
+    const { gunterView } = this.props;
     const { viewConfig } = gunterView;
     const { startId, endId } = viewConfig;
     this.debounceHandleMouseMove = _.throttle(this.handleMouseMove, 50);
-    this.gunterViewEl = document.querySelector(`.gunterView-${base.viewId} .gunterChartWrapper`);
+    this.gunterViewEl = this.props.scrollController.root?.querySelector('.gunterChartWrapper');
     if (this.gunterViewEl) {
       this.gunterViewEl.addEventListener('mousemove', this.debounceHandleMouseMove);
       this.gunterViewEl.addEventListener('mouseleave', this.handleMouseLeave);
@@ -342,5 +343,5 @@ let SpeedCreateTime = class SpeedCreateTime extends Component<any, any> {
 SpeedCreateTime = connect(
   (state: RootState) => ({ ..._.pick(state.sheet, ['gunterView', 'base']) }),
   dispatch => bindActionCreators(actions, dispatch),
-)(SpeedCreateTime);
+)(withGunterScroll(SpeedCreateTime, { nested: true }));
 export default SpeedCreateTime;

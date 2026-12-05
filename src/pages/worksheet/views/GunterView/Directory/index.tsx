@@ -6,6 +6,7 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import * as actions from 'worksheet/redux/actions/gunterview';
+import { withGunterScroll } from 'worksheet/views/GunterView/scrollContext';
 import type { RootState } from 'src/redux/types';
 import GroupWrap from './components/GroupWrap';
 import { RecordWrapper } from './components/Record';
@@ -87,7 +88,8 @@ let GunterDirectory = class GunterDirectory extends Component<any, any> {
     const { groupingScroll } = this.props;
     const { target } = event;
     const startClientX = event.clientX;
-    const startDragValue = target.parentElement.offsetLeft + target.parentElement.clientWidth + groupingScroll.x;
+    const startDragValue =
+      target.parentElement.offsetLeft + target.parentElement.clientWidth + (groupingScroll?.x || 0);
     const minWidth = 80;
     this.setState({
       dragValue: startDragValue,
@@ -103,7 +105,7 @@ let GunterDirectory = class GunterDirectory extends Component<any, any> {
         () => {
           const { base, groupingScroll } = this.props;
           safeLocalStorageSetItem(`gunterViewColumnWidthConfig-${base.viewId}`, JSON.stringify(data));
-          groupingScroll.refresh();
+          groupingScroll?.refresh();
         },
       );
     };
@@ -283,15 +285,9 @@ let GunterDirectory = class GunterDirectory extends Component<any, any> {
 };
 GunterDirectory = connect(
   (state: RootState) => ({
-    ..._.pick(state.sheet.gunterView, [
-      'loading',
-      'grouping',
-      'withoutArrangementVisible',
-      'viewConfig',
-      'groupingScroll',
-    ]),
+    ..._.pick(state.sheet.gunterView, ['loading', 'grouping', 'withoutArrangementVisible', 'viewConfig']),
     ..._.pick(state.sheet, ['base', 'controls']),
   }),
   dispatch => bindActionCreators(actions, dispatch),
-)(GunterDirectory);
+)(withGunterScroll(GunterDirectory));
 export default GunterDirectory;

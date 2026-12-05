@@ -2,6 +2,7 @@ import { Component, Fragment } from 'react';
 import { connect } from 'react-redux';
 import _ from 'lodash';
 import { Skeleton } from 'ming-ui';
+import { withGunterScroll } from 'worksheet/views/GunterView/scrollContext';
 import type { RootState } from 'src/redux/types';
 import MajorAxisLabel from '../MajorAxisLabel';
 import MinorAxisLabel from '../MinorAxisLabel';
@@ -59,15 +60,15 @@ let GunterChartHeader = class GunterChartHeader extends Component<any, any> {
               width: loading ? '100%' : wrapperWidth,
             }}
           >
-            {loading || _.isEmpty(chartScroll) ? this.renderLoading() : this.renderContent()}
+            {loading || !chartScroll ? this.renderLoading() : this.renderContent()}
           </div>
         </div>
-        {!loading && <Today />}
+        {!loading && chartScroll && <Today />}
       </div>
     );
   }
 };
 GunterChartHeader = connect((state: RootState) => ({ ..._.pick(state.sheet, ['gunterView', 'base']) }))(
-  GunterChartHeader,
+  withGunterScroll(GunterChartHeader, { nested: true }),
 );
 export default GunterChartHeader;

@@ -3,7 +3,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { func, object, oneOf, string } from 'prop-types';
 import styled from 'styled-components';
-import { Dialog, Dropdown, Signature, Textarea, VerifyPasswordInput } from 'ming-ui';
+import { Dialog, Dropdown, Icon, Signature, Textarea, VerifyPasswordInput } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { quickSelectUser } from 'ming-ui/functions';
 import delegationAJAX from '../../../../api/delegation';
@@ -22,7 +22,7 @@ const Member = styled.span`
   margin-top: 10px;
   margin-right: 10px;
   background: var(--color-background-secondary);
-  border-radius: 26px;
+  border-radius: var(--radius-pill);
   padding-right: 10px;
   position: relative;
   img {
@@ -387,8 +387,9 @@ export default class OtherAction extends Component<any, any> {
                   {user.fullname}
                 </span>
                 {_.includes(['after', 'before', 'addApprove', 'pass'], action) && (
-                  <i
-                    className="icon-close Font14 mLeft5 textSecondary pointer"
+                  <Icon
+                    icon="close"
+                    className="Font14 mLeft5 textSecondary pointer"
                     onClick={() =>
                       this.setState({ selectedUsers: selectedUsers.filter(o => o.accountId !== user.accountId) })
                     }
@@ -427,20 +428,20 @@ export default class OtherAction extends Component<any, any> {
                       </Fragment>
                     )}
                   >
-                    <i className="icon-info Font16" />
+                    <Icon icon="info" className="Font16" />
                   </Tooltip>
                 )}
               </Member>
             );
           })}
 
-          <i
-            className={cx(
-              'Font26 textSecondary hoverColorPrimary pointer mTop10 InlineBlock relative',
+          <Icon
+            icon={
               !_.includes(['after', 'before', 'addApprove', 'pass'], action) && !!selectedUsers.length
-                ? 'icon-task-folder-charge'
-                : 'icon-task-add-member-circle',
-            )}
+                ? 'task-folder-charge'
+                : 'task-add-member-circle'
+            }
+            className="Font26 textSecondary hoverColorPrimary pointer mTop10 InlineBlock relative"
             onClick={this.selectUser}
           />
         </div>
@@ -614,7 +615,7 @@ export default class OtherAction extends Component<any, any> {
                 }}
               >
                 <span>{_l('上次输入')}</span>
-                <i className={cx('Font14 mLeft3', hideOpinion ? 'icon-arrow-down-border' : 'icon-arrow-up-border')} />
+                <Icon icon={hideOpinion ? 'arrow-down-border' : 'arrow-up-border'} className="Font14 mLeft3" />
               </span>
             </div>
             {!hideOpinion && (
@@ -626,8 +627,9 @@ export default class OtherAction extends Component<any, any> {
                     onClick={() => this.setState({ content: item.opinion })}
                   >
                     {item.opinion}
-                    <i
-                      className="icon-delete Font16 hoverTextError pointer"
+                    <Icon
+                      icon="delete"
+                      className="Font16 hoverTextError pointer"
                       onClick={e => {
                         e.stopPropagation();
                         this.deleteOpinion(item.opinion);
@@ -745,13 +747,13 @@ export default class OtherAction extends Component<any, any> {
                       style={{
                         width: 30,
                         height: 30,
-                        borderRadius: 30,
-                        background: '#d85959',
+                        borderRadius: '50%',
+                        background: 'var(--color-error-solid)',
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      <i className="icon-priority_high Font16" />
+                      <Icon icon="priority_high" className="Font16" />
                     </div>
 
                     {resultCode === '-3' && (
@@ -844,7 +846,7 @@ export default class OtherAction extends Component<any, any> {
                           $('.approveDialog .customFieldsContainer .triggerTraget').click();
                         }}
                       >
-                        <i className="Font16 textSecondary icon-attachment" />
+                        <Icon icon="attachment" className="Font16 textSecondary" />
                       </AttachmentBtn>
                     </Tooltip>
                   )}

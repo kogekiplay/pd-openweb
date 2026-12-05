@@ -1,6 +1,7 @@
 import type { ComponentType, CSSProperties, ReactNode, Ref, RefObject } from 'react';
 import type { GridImperativeAPI } from 'react-window';
 import type { OverlayScrollbars } from 'overlayscrollbars';
+import type { measureRowHeights } from './rowMeasurement';
 
 export type GridId = `${'top' | 'main' | 'bottom'}-${'left' | 'center' | 'right'}`;
 export interface GridCoordinates {
@@ -49,6 +50,7 @@ export interface FixedTableLayoutProps {
   rowHeight?: number | undefined;
   getColumnWidth(index: number): number;
   getRowHeight?: ((index: number) => number) | undefined;
+  rowMeasurement?: ReturnType<typeof measureRowHeights> | undefined;
   leftFixedCount?: number | undefined;
   rightFixedCount?: number | undefined;
   hasSubListFooter?: boolean | undefined;

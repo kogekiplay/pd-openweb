@@ -13,7 +13,6 @@ import type {
   FunctionTask,
   FunctionWorker,
 } from './execTypes';
-import { initLang } from './local';
 
 function isMessageRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -293,9 +292,8 @@ function formatFunctionResult(control: FunctionEvaluationControl, value: unknown
 export default function (
   control: FunctionEvaluationControl,
   formData: FunctionEvaluationControl[],
-  { update, type, forceSyncRun = false, defaultExpression, langCode }: FunctionRunOptions = {},
+  { update, type, forceSyncRun = false, defaultExpression }: FunctionRunOptions = {},
 ): FunctionRunResult | undefined {
-  initLang(langCode);
   const run = functions;
   let expressionData: Record<string, unknown> = {};
 

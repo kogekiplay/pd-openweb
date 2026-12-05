@@ -51,16 +51,16 @@ const ParamsDropdown = styled(Dropdown)`
   .titleDisplay {
     line-height: 22px;
     padding: 0 var(--space-3);
-    border-radius: 16px;
-    color: var(--color-link);
-    background: #d8eeff;
+    border-radius: var(--radius-pill);
+    color: var(--color-primary-text);
+    background: var(--color-primary-transparent);
     border: 1px solid var(--color-primary-transparent);
     font-size: var(--font-xs);
     white-space: normal;
   }
   &.isDelete {
     color: var(--color-error-text);
-    background: rgba(244, 67, 54, 0.06);
+    background: var(--color-error-bg);
     .Dropdown--input {
       border-color: var(--color-error) !important;
     }
@@ -377,9 +377,10 @@ export default class Condition extends Component<ConditionProps, ConditionV2Stat
         >
           {control ? (
             <React.Fragment>
-              <i
-                className={`controlIcon icon icon-${getIconByType(control.originType === 37 ? 37 : control.type)}`}
-              ></i>
+              <Icon
+                icon={getIconByType(control.originType === 37 ? 37 : control.type)}
+                className="controlIcon"
+              />
               <span className={cx('columnName ellipsis', { errorName: isSheetFieldError })} title={control.controlName}>
                 {isSheetFieldError ? _l('%0(无效数据)', String(control.controlName)) : control.controlName}
               </span>
@@ -413,7 +414,7 @@ export default class Condition extends Component<ConditionProps, ConditionV2Stat
                   onDelete();
                 }}
               >
-                <i className="icon icon-close"></i>
+                <Icon icon="close" />
               </span>
             </React.Fragment>
           ) : (
@@ -431,7 +432,7 @@ export default class Condition extends Component<ConditionProps, ConditionV2Stat
                   onDelete();
                 }}
               >
-                <i className="icon icon-close"></i>
+                <Icon icon="close" />
               </span>
             </div>
           )}

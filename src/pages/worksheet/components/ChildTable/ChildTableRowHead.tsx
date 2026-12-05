@@ -2,7 +2,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import ChangeSheetLayout from 'worksheet/components/ChangeSheetLayout';
 import RecordOperate from 'worksheet/components/RecordOperate';
 import type { RecordRow } from 'src/utils/controlTypes';
@@ -330,6 +330,46 @@ const Con = styled.span`
       display: none;
     }
   }
+  &.rowHeight-0,
+  &.row-head {
+    display: flex;
+    align-items: center;
+    line-height: 1;
+    .rowIndex {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+    .moreOperate {
+      margin: 0 var(--space-2) 0 var(--space-3);
+    }
+    .operateBtn,
+    .open .icon {
+      top: 0;
+    }
+    &.hover .open {
+      display: inline-flex;
+      align-items: center;
+    }
+    &:not(.disabled).hover {
+      .delete,
+      .open,
+      .operateBtn,
+      .moreOperate {
+        display: inline-flex;
+        align-items: center;
+      }
+    }
+    &.showCheckbox {
+      .rowIndex {
+        display: inline-flex !important;
+      }
+    }
+    &.disabled:not(.showNumber) {
+      justify-content: center;
+    }
+  }
 `;
 
 export default function RowHead(props: RowHeadProps) {
@@ -439,20 +479,20 @@ export default function RowHead(props: RowHeadProps) {
         />
       )}
       {!disabled && isSavedData && allowAdd && !allowCancel && allowCopy && (
-        <i className="operateBtn icon icon-copy hand hoverColorPrimary" onClick={onCopy}></i>
+        <Icon icon="copy" className="operateBtn hand hoverColorPrimary" onClick={onCopy} />
       )}
       {!disabled &&
         isSavedData &&
         allowCancel &&
         !allowAdd &&
         ((useUserPermission ? row['allowdelete'] : true) ? (
-          <i className="operateBtn delete icon icon-trash hand" onClick={onDelete}></i>
+          <Icon icon="trash" className="operateBtn delete hand" onClick={onDelete} />
         ) : (
           <span className="operateBtn"></span>
         ))}
       {allowOpenRecord && (
         <span className="open" onClick={() => onOpen(rowIndex)}>
-          <i className="icon icon-worksheet_enlarge hoverColorPrimary"></i>
+          <Icon icon="worksheet_enlarge" className="hoverColorPrimary" />
         </span>
       )}
     </Con>

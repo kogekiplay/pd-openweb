@@ -5,8 +5,7 @@ import { includes } from 'lodash';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Menu, MenuItem } from 'ming-ui';
-import { UserHead } from 'ming-ui';
+import { Icon as MingIcon, Menu, MenuItem, UserHead } from 'ming-ui';
 import addRecord from 'worksheet/common/newRecord/addRecord';
 import CustomScore from 'src/ming-ui/components/CustomScore';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
@@ -92,7 +91,7 @@ const Icon = styled.div`
     }
   }
   &:hover {
-    background-color: rgba(0, 0, 0, 0.06);
+    background-color: var(--color-background-hover);
   }
 `;
 
@@ -229,14 +228,14 @@ export default function GroupByControl(props) {
     originControl.type !== WIDGETS_TO_API_TYPE_ENUM.SHEET_FIELD;
   return (
     <Con
-      className={className}
+      className={cx('groupByControl', className)}
       style={style}
       onClick={() => {
         onFold(!folded);
       }}
     >
       <Icon>
-        <i className={cx('icon icon-arrow-down', { folded })}> </i>
+        <MingIcon icon="arrow-down" className={cx({ folded })} />
       </Icon>
       <ControlContent
         projectId={projectId}
@@ -289,7 +288,7 @@ export default function GroupByControl(props) {
         }}
       >
         <Icon className="hoverShow" onClick={e => e.stopPropagation()}>
-          <i className="icon icon-more_horiz textTertiary"></i>
+          <MingIcon icon="more_horiz" className="textTertiary" />
         </Icon>
       </Trigger>
       {addRecordVisible && (
@@ -310,7 +309,7 @@ export default function GroupByControl(props) {
             });
           }}
         >
-          <i className="icon icon-add textTertiary"></i>
+          <MingIcon icon="add" className="textTertiary" />
         </Icon>
       )}
     </Con>

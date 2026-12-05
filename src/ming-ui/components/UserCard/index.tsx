@@ -13,8 +13,6 @@ import DepartmentFullName from 'src/components/UserInfoComponents/DepartmentFull
 import UserBaseProfile from 'src/components/UserInfoComponents/UserBaseProfile.jsx';
 import { maskValue } from 'src/pages/Admin/security/account/utils';
 import PersonalStatus from 'src/pages/chat/components/MyStatus/PersonalStatus';
-import * as actions from 'src/pages/chat/redux/actions';
-import store from 'src/redux/configureStore';
 import { browserIsMobile, getPathWithoutSubPath, pathCompletion } from 'src/utils/common';
 import copy from 'src/utils/copyToClipboard';
 import { EnlargeImage } from './EnlargeImage';
@@ -417,21 +415,22 @@ class UserCard extends React.Component<any, any> {
       ? newPageChat
       : document.querySelector('.mdModal.workSheetRecordInfo');
 
-    if (type === 1) {
-      if (isNewPageChat) {
-        window.open(pathCompletion(`/windowChat?id=${data.accountId}&type=${type}`));
-      } else {
-        store.dispatch(actions.addUserSession(data.accountId));
-      }
-    } else if (type === 2) {
-      if (isNewPageChat) {
-        window.open(pathCompletion(`/windowChat?id=${data.groupId}&type=${type}`));
-      } else {
-        store.dispatch(actions.addGroupSession(data.groupId));
-      }
+    this.setState({ visible: false });
+    if (type !== 1 && type !== 2) return undefined;
+
+    const id = type === 1 ? data.accountId : data.groupId;
+    if (isNewPageChat) {
+      window.open(pathCompletion(`/windowChat?id=${id}&type=${type}`));
+      return undefined;
     }
 
-    this.setState({ visible: false });
+    return Promise.all([import('src/redux/configureStore'), import('src/pages/chat/redux/actions')]).then(
+      ([{ default: store }, { addUserSession, addGroupSession }]) => {
+        if (type === 1) store.dispatch(addUserSession(id));
+        else store.dispatch(addGroupSession(id));
+      },
+      () => alert(_l('加载失败，请重试'), 3),
+    );
   };
 
   handleContentLoaded = () => {

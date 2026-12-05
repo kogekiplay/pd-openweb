@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { string } from 'prop-types';
 import styled from 'styled-components';
 import { emitter } from 'src/utils/common';
-import { getFunctionDescription } from '../enum';
+import { getFunctionDescription } from '../functionHelp';
 
 const Con = styled.div`
   height: 100%;

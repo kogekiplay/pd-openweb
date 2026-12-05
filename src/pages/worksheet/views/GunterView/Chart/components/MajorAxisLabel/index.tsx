@@ -1,9 +1,8 @@
 import { Component, createRef, Fragment } from 'react';
-import { connect } from 'react-redux';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { PERIOD_TYPE } from 'worksheet/views/GunterView/config';
-import type { RootState } from 'src/redux/types';
+import { withGunterScroll } from 'worksheet/views/GunterView/scrollContext';
 
 const AxisLabel = styled.div`
   font-size: var(--font-md);
@@ -129,7 +128,5 @@ let MajorAxisLabel = class MajorAxisLabel extends Component<any, any> {
     );
   }
 };
-MajorAxisLabel = connect((state: RootState) => ({ ..._.pick(state.sheet.gunterView, ['chartScroll']) }))(
-  MajorAxisLabel,
-);
+MajorAxisLabel = withGunterScroll(MajorAxisLabel);
 export default MajorAxisLabel;

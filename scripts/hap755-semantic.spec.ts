@@ -56,6 +56,7 @@ test('toolbar: save before opening, loading inhibits export, safe window feature
   const calls = [];
   const Class = load('src/pages/worksheet/views/GunterView/Chart/components/ToolBar/index.tsx', {
     'worksheet/views/GunterView/components/GunterExport/filterSnapshot': { saveGunterExportFilters: data => { calls.push(data); return 'unique'; } },
+    'worksheet/views/GunterView/scrollContext': { withGunterScroll: component => component },
     'src/utils/common': { pathCompletion: url => url },
   }).default;
   const props = { base: { appId: 'a', worksheetId: 'w', viewId: 'v' }, filters: {}, quickFilter: [], loading: false };

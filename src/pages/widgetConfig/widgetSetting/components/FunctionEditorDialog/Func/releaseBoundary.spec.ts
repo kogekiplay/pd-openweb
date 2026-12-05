@@ -11,9 +11,10 @@ Reflect.set(globalThis, 'window', { isIphone: false });
 Reflect.set(globalThis, '_l', (key: string, ...args: unknown[]) =>
   args.reduce<string>((text, arg, index) => text.replace(new RegExp('%' + index, 'g'), String(arg)), key),
 );
-function loader(revision?: string) {
+function loader(revision?: string, allowed?: (relative: string) => boolean) {
   const cache = new Map<string, Record<string, unknown>>();
   function load(relative: string): Record<string, unknown> {
+    if (allowed) assert.ok(allowed(relative), `Unexpected browser formula dependency ${relative}`);
     if (cache.has(relative)) return cache.get(relative)!;
     const source = revision
       ? cp.execFileSync('git', ['show', revision + ':' + relative], { cwd: root, encoding: 'utf8' })
@@ -145,18 +146,45 @@ assert.equal(invoke(current, 'run', {}, 'unknown'), undefined);
 const local = load(dir + '/local/index.ts');
 const oldLocal = oldRevision ? loader(oldRevision)(dir + '/local/index.ts') : undefined;
 for (const code of ['en', 'zh_hans', 'ja', 'no-such-lang', undefined, 0]) {
-  invoke(local, 'initLang', code);
+  const translate = invoke(local, 'getFormulaTranslation', code);
+  assert.equal(typeof translate, 'function');
   if (oldLocal) invoke(oldLocal, 'initLang', code);
   for (const [key, args] of [
     ['开始日期不是日期类型', []],
     ['name %0 %1', ['A', 2]],
     ['path\\name', []],
   ] as const) {
-    const got = invoke(local, 'getLang', key, ...args);
+    const got = Reflect.apply(translate as (...args: unknown[]) => unknown, undefined, [key, ...args]);
     assert.equal(typeof got, 'string');
     if (oldLocal) assert.equal(got, invoke(oldLocal, 'getLang', key, ...args));
     checked++;
   }
+}
+const browser = loader(undefined, relative =>
+  relative !== dir + '/functionHelp.ts' &&
+  (!relative.startsWith(dir + '/local/') || relative === dir + '/local/runtime.ts'),
+);
+const browserExec = browser(dir + '/exec.ts');
+for (const [expression, value] of [['SUM(1,2)', '3'], ['COMBIN(5,3)', '10']]) {
+  const control = { type: 6, advancedSetting: { defaultfunc: JSON.stringify({ expression }) } };
+  assert.deepEqual(invoke(browserExec, 'default', control, [], { forceSyncRun: true }), {
+    value,
+    expression: 'run.' + expression,
+  });
+}
+const originalTranslate = Reflect.get(globalThis, '_l');
+try {
+  for (const language of ['ja', 'en']) {
+    Reflect.set(globalThis, '_l', (key: string) => `${language}:${key}`);
+    const control = { type: 2, advancedSetting: { defaultfunc: '{"expression":"DATEIF(\\"invalid\\",\\"2026-10-03\\")"}' } };
+    const result = invoke(browserExec, 'default', control, []);
+    assert.ok(result && typeof result === 'object');
+    const error: unknown = Reflect.get(result, 'error');
+    assert.ok(error instanceof Error);
+    assert.equal(error.message, `${language}:开始日期不是日期类型`);
+  }
+} finally {
+  Reflect.set(globalThis, '_l', originalTranslate);
 }
 const methods: string[] = [];
 const store = {

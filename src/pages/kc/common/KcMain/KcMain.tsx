@@ -263,7 +263,7 @@ class KcMain extends Component<any, any> {
       loadListById,
       batchDownload,
     } = this.props;
-    const { keywords, sortBy, sortType } = params.toObject();
+    const { keywords, sortBy, sortType } = params;
     let kclist;
     const {
       isShowDetail,

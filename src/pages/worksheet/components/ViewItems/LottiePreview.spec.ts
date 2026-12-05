@@ -1,8 +1,10 @@
+process.env['NODE_ENV'] = 'development';
+
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
 const fs: typeof import('node:fs') = require('node:fs');
 const path: typeof import('node:path') = require('node:path');
 const { transformSync } = require('../../../../../scripts/spec-harness.ts') as {
-  transformSync: (source: string, options: { filename: string }) => { code: string };
+  transformSync: (source: string, options: import('@babel/core').InputOptions) => { code: string };
 };
 
 const previewFile = path.resolve(__dirname, 'LottiePreview.tsx');
@@ -12,7 +14,8 @@ const menuSource = fs.readFileSync(menuFile, 'utf8');
 
 // 1. 源码契约：AddViewDisplayMenu 彻底移除 react-lottie 引用，改为懒加载 LottiePreview 且保留 234px 防跳动预留
 assert.doesNotMatch(menuSource, /['"]react-lottie['"]/, 'AddViewDisplayMenu.tsx 不得残留 react-lottie 引用');
-assert.match(menuSource, /lazy\(\(\)\s*=>\s*import\(['"]\.\/LottiePreview['"]\)\)/);
+assert.doesNotMatch(menuSource, /^import .* from ['"]\.\/lottie\//m);
+assert.match(menuSource, /import\(['"]\.\/LottiePreview['"]\)/);
 assert.match(menuSource, /min-height:\s*234px;/);
 
 // 2. 轻量 Hook 沙盒验证 LottiePreview 正常播放、减弱动效静止首帧、切换 animationData 与卸载 destroy() 清理
@@ -226,3 +229,93 @@ try {
 }
 
 console.log('ViewItems/LottiePreview.spec: 播放/减弱动效首帧静止/切换销毁与零 react-lottie 契约全部通过');
+
+async function verifyHoverPreviews() {
+  const React: typeof import('react') = require('react');
+  const { Window }: typeof import('happy-dom') = require('happy-dom');
+  const browser = new Window();
+  const { document } = browser;
+  const container = document.createElement('div');
+  document.body.append(container);
+  Object.assign(globalThis, {
+    window: browser,
+    document,
+    IS_REACT_ACT_ENVIRONMENT: true,
+    md: { global: { Account: { projects: [] }, SysSettings: { enableMap: true } } },
+    _l: (text: string) => text,
+  });
+  const { createRoot } = require('react-dom/client');
+  const files = {
+    sheet: 'table', board: 'board', calendar: 'calendar', gallery: 'gallery', detail: 'detail',
+    structure: 'structure', map: 'map', gunter: 'gantt', resource: 'resources',
+  };
+  const views = Object.keys(files).map(id => ({ id, text: id }));
+  const imports: string[] = [];
+  let failBoard = true;
+  const Trigger = ({ children, popup }: { children: import('react').ReactNode; popup: import('react').ReactNode }) => {
+    const [visible, setVisible] = React.useState(false);
+    return React.createElement('section', {
+      onMouseOver: () => setVisible(true),
+      onMouseOut: () => setVisible(false),
+    }, children, visible && popup);
+  };
+  const code = transformSync(menuSource, {
+    filename: menuFile,
+    plugins: ['@babel/plugin-transform-dynamic-import', '@babel/plugin-transform-modules-commonjs'],
+  }).code;
+  const module = { exports: {} as { default?: import('react').ComponentType<Record<string, unknown>> } };
+  new Function('module', 'exports', 'require', code)(module, module.exports, (request: string): unknown => {
+    if (request === '@rc-component/trigger') return Trigger;
+    if (request === 'ming-ui') return { Icon: () => null };
+    if (request === 'src/components/checkPermission') return { checkPermission: () => false };
+    if (request === 'src/pages/Admin/enum') return { PERMISSION_ENUM: {} };
+    if (request === 'src/pages/worksheet/constants/enum.js') return { VIEW_TYPE_ICON: views };
+    if (request === './LottiePreview') {
+      return ({ animationData }: { animationData: { name: string } }) =>
+        React.createElement('output', null, animationData.name);
+    }
+    if (request.startsWith('./lottie/')) {
+      imports.push(request);
+      if (failBoard && request === './lottie/board.json') throw new Error('Chunk unavailable');
+      return { name: request };
+    }
+    if (request.startsWith('src/') || request === './img/customview.png') return {};
+    return require(request);
+  });
+  const { default: AddViewDisplayMenu } = module.exports;
+  assert.ok(AddViewDisplayMenu);
+  const selected: unknown[] = [];
+  const root = createRoot(container);
+  try {
+    await React.act(async () => root.render(React.createElement(AddViewDisplayMenu, { onClick: (view: unknown) => selected.push(view) })));
+    assert.deepEqual(imports, []);
+    const triggers = [...container.querySelectorAll('section')];
+    assert.equal(triggers.length, views.length);
+    const hover = async (index: number, entering: boolean) => {
+      await React.act(async () => {
+        triggers[index]?.dispatchEvent(new browser.MouseEvent(entering ? 'mouseover' : 'mouseout', { bubbles: true }));
+      });
+    };
+    await hover(1, true);
+    assert.equal(container.querySelector('output'), null);
+    await hover(1, false);
+    failBoard = false;
+    for (const [index, name] of Object.values(files).entries()) {
+      const expected = `./lottie/${name}.json`;
+      const previousCount = imports.length;
+      await hover(index, true);
+      assert.equal(container.querySelector('output')?.textContent, expected);
+      assert.deepEqual(imports.slice(previousCount), [expected]);
+      await hover(index, false);
+      assert.equal(container.querySelector('output'), null);
+    }
+    await React.act(async () => container.querySelector<import('happy-dom').HTMLElement>('.viewTypeItem')?.click());
+    assert.deepEqual(selected, [{ id: 'sheet' }]);
+  } finally {
+    await React.act(async () => root.unmount());
+    await browser.close();
+  }
+  console.log('AddViewDisplayMenu: nine on-hover payloads, failed-load retry and view selection passed');
+}
+
+verifyHoverPreviews().catch(error => { console.error(error); process.exitCode = 1; });

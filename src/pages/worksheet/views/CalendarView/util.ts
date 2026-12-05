@@ -13,7 +13,7 @@ import { isTimeStyle } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
 import { dateAppZoneToServerZone, dateConvertToServerZone } from 'src/utils/project';
 import { getRecordColor, getRecordColorConfig } from 'src/utils/record';
-import { DEFAULT_BORDER_COLOR_DARK, DEFAULT_BORDER_COLOR_LIGHT, DEFAULT_COLOR, DEFAULT_TEXT_COLOR } from './constants';
+import { DEFAULT_BORDER_COLOR, DEFAULT_COLOR, DEFAULT_TEXT_COLOR } from './constants';
 
 export const getHoverColor = color => {
   return OPTION_COLORS_LIST_HOVER[OPTION_COLORS_LIST.indexOf(color.toUpperCase())];
@@ -177,7 +177,7 @@ const getColorData = (calendarData, data, currentView, worksheetControls: FormCo
 const splitCalendarEventColors = recordColor => {
   return {
     backgroundColor: recordColor?.lightColor || DEFAULT_COLOR,
-    borderColor: window.themeMode === 'dark' ? DEFAULT_BORDER_COLOR_DARK : DEFAULT_BORDER_COLOR_LIGHT,
+    borderColor: DEFAULT_BORDER_COLOR,
     textColor: DEFAULT_TEXT_COLOR,
   };
 };

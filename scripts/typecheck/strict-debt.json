@@ -2359,7 +2359,6 @@
     "src/pages/workflow/components/ExecDialog/components/OtherAction/index.tsx",
     "src/pages/workflow/components/ExecDialog/components/PrintList/index.tsx",
     "src/pages/workflow/components/ExecDialog/components/StepItem/index.tsx",
-    "src/pages/workflow/components/ExecDialog/index.tsx",
     "src/pages/workflow/components/ExecDialog/utils.ts",
     "src/pages/workflow/components/FlowChart/index.tsx",
     "src/pages/workflow/components/PublishErrorDialog/index.tsx",

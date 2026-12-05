@@ -1,7 +1,7 @@
 import React, { createRef, useEffect, useState } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Button, Input } from 'ming-ui';
+import { Button, Icon as MingIcon, Input } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import type { FormControl } from 'src/utils/controlTypes';
 
@@ -121,7 +121,7 @@ export default function Header(props: SelectRecordsHeaderProps) {
       <Con>
         <QueryCon>
           <Icon>
-            <i className="icon icon-search"></i>
+            <MingIcon icon="search" />
           </Icon>
           <Input
             className="recordListKeyword"
@@ -147,7 +147,7 @@ export default function Header(props: SelectRecordsHeaderProps) {
                 onSearch('');
               }}
             >
-              <i className="icon icon-cancel Hand textTertiary Font16"></i>
+              <MingIcon icon="cancel" className="Hand textTertiary Font16" />
             </span>
           )}
         </QueryCon>
@@ -160,16 +160,16 @@ export default function Header(props: SelectRecordsHeaderProps) {
               onClick={onExpandFastFilters}
             >
               {filtersVisible ? (
-                <i className="icon icon-arrow-up-border" />
+                <MingIcon icon="arrow-up-border" />
               ) : (
-                <i className="icon icon-worksheet_filter" />
+                <MingIcon icon="worksheet_filter" />
               )}
             </FastFiltersExpandBtn>
           </Tooltip>
         )}
         {showNewRecord && (
           <AddNewRecordBtn type="primary" className="mLeft10" onClick={onNewRecord}>
-            <i className="icon icon-add mRight3 Font20"></i>
+            <MingIcon icon="add" className="mRight3 Font20" />
             {btnName || entityName || ''}
           </AddNewRecordBtn>
         )}

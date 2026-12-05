@@ -54,6 +54,7 @@ import lang_uz from './uz/language';
 import lang_vi from './vi/language';
 import lang_zh_hans from './zh_hans/language';
 import lang_zh_hant from './zh_hant/language';
+import { formatLangValue, translateWithHost } from './runtime';
 
 type LanguageTable = Readonly<Record<string, string>>;
 const languageMap: Readonly<Record<string, LanguageTable>> = {
@@ -119,56 +120,12 @@ const knownLanguages = new Set<unknown>(Object.values(languageMap));
 function isLanguageTable(value: unknown): value is LanguageTable {
   return knownLanguages.has(value);
 }
-function hostTranslation(key: string, args: unknown[]): string {
-  const result: unknown = Reflect.apply(_l, undefined, [key, ...args]);
-  if (typeof result !== 'string') throw new TypeError('Translation did not return text');
-  return result;
-}
-let translate = (key: string, ...args: unknown[]): string => {
-  if (typeof _l === 'function') {
-    return hostTranslation(key, args);
-  }
-
-  return formatLangValue(key, args);
-};
-
-function formatLangValue(value: string, args: unknown[] = []) {
-  let content = value;
-
-  if (args.length > 0) {
-    for (let i = 0; i < args.length; i++) {
-      // Native replace also accepts callbacks; keep that protocol without claiming the raw argument's type.
-      const next: unknown = Reflect.apply(String.prototype.replace, content, [new RegExp(`%${i}`, 'g'), args[i]]);
-      if (typeof next !== 'string') throw new TypeError('Language substitution did not return text');
-      content = next;
-    }
-  } else if (/.*%\d{5}/.test(content)) {
-    content = content.replace(/%\d{5}$/, '');
-  }
-
-  return content.replace(/\\/g, '');
-}
-
-export function initLang(langCode: unknown) {
+export function getFormulaTranslation(langCode: unknown): typeof translateWithHost {
   const language: unknown = Reflect.apply(Reflect.get, Reflect, [languageMap, langCode]);
 
   if (isLanguageTable(language)) {
-    translate = (key, ...args) => {
-      return formatLangValue(language[key] || key, args);
-    };
-
-    return;
+    return (key, ...args) => formatLangValue(language[key] || key, args);
   }
 
-  translate = (key, ...args) => {
-    if (typeof _l === 'function') {
-      return hostTranslation(key, args);
-    }
-
-    return formatLangValue(key, args);
-  };
-}
-
-export function getLang(key: string, ...args: unknown[]) {
-  return translate(key, ...args);
+  return translateWithHost;
 }

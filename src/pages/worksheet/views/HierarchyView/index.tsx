@@ -20,6 +20,7 @@ import { getDynamicValue } from 'src/components/Form/core/formUtils';
 import type { RootState } from 'src/redux/types';
 import { browserIsMobile } from 'src/utils/common';
 import { emitter } from 'src/utils/common';
+import type { FormControl } from 'src/utils/controlTypes';
 import { replaceControlsTranslateInfo } from 'src/utils/translate.js';
 import {
   filterButtonBySheetSwitchPermit,
@@ -39,7 +40,6 @@ import EmptyHierarchy from './EmptyHierarchy';
 import ToolBar from './ToolBar';
 import { hierarchyViewCanSelectFields } from './util';
 import './index.less';
-import type { FormControl } from 'src/utils/controlTypes';
 
 const RecordStructureWrap = styled.div`
   padding-left: 48px;
@@ -174,7 +174,7 @@ function Hierarchy(props) {
     },
   });
   const { viewControl, viewControls } = view;
-  const $wrapRef = useRef(null);
+  const $wrapRef = useRef<HTMLDivElement>(null);
   const cache = useRef<{ didMount?: boolean | undefined }>({});
   const [refreshFlag, setRefreshFlag] = useState<number | undefined>();
 
@@ -236,25 +236,29 @@ function Hierarchy(props) {
     }
   }, []);
 
-  const genScreenshot = () => {
-    const $wrap = document.querySelector('.hierarchyViewWrap');
+  const genScreenshot = async () => {
+    const $wrap = $wrapRef.current;
+    if (!$wrap) return;
     const height = $wrap.scrollHeight;
     const width = $wrap.scrollWidth;
-    let copyDom = $wrap.cloneNode(true);
-    copyDom.style.width = width;
-    copyDom.style.height = height;
-    document.querySelector('body').appendChild(copyDom);
+    const copyDom = $wrap.cloneNode(true) as HTMLElement;
+    copyDom.style.width = `${width}px`;
+    copyDom.style.height = `${height}px`;
+    document.body.appendChild(copyDom);
     const name = (view.name || 'scrennshot') + '.png';
 
     try {
-      domtoimage.toBlob(copyDom, { bgcolor: '#f5f5f5', width: width, height: height }).then(function (blob) {
-        saveAs(blob, name);
-        document.querySelector('body').removeChild(copyDom);
+      const blob = await domtoimage.toBlob(copyDom, {
+        bgcolor: getComputedStyle(copyDom).backgroundColor,
+        width,
+        height,
       });
+      saveAs(blob, name);
     } catch (error) {
       console.log(error);
       alert(_l('生成失败'), 2);
-      document.querySelector('body').removeChild(copyDom);
+    } finally {
+      copyDom.remove();
     }
   };
 

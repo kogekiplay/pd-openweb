@@ -5,7 +5,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { Icon, LoadDiv, Menu, MenuItem } from 'ming-ui';
 import webCacheAjax from 'src/api/webCache';
 import worksheetAjax from 'src/api/worksheet';
-import { printQrBarCode } from 'worksheet/common/PrintQrBarCode';
 import { getPrintCardInfoOfTemplate } from 'worksheet/common/PrintQrBarCode/enum';
 import { handleSystemPrintRecord, handleTemplateRecordPrint } from 'worksheet/common/recordInfo/RecordForm/PrintList';
 import IconText from 'worksheet/components/IconText';
@@ -17,7 +16,6 @@ import { VersionProductType } from 'src/utils/enum';
 import { addBehaviorLog, getFeatureStatus } from 'src/utils/project';
 import { sendCloudPrint } from 'src/utils/record';
 import BatchPrintErrorModal from '../BatchPrintErrorModal';
-import { generatePdf } from '../PrintQrBarCode/GeneratingPdf';
 import { normalizePrintableRows } from '../printRowUtils';
 import { type BatchPrintError, precheckPrint } from '../recordInfo/RecordForm/RecordPrint/printCount';
 
@@ -170,7 +168,7 @@ export default function PrintList(props) {
       loadPrintList();
     }
   }, [menuVisible]);
-  function handlePrintQrCode(
+  async function handlePrintQrCode(
     { id, printType = 1, rows = uniqueSelectedRows, error, printCount = count, templateName } = {} as {
       id?: string;
       printType?: number;
@@ -198,7 +196,11 @@ export default function PrintList(props) {
     }
 
     if (id) {
-      generatePdf({
+      const pdf = await import('../PrintQrBarCode/GeneratingPdf').catch(() => {
+        alert(_l('加载失败，请重试'), 3);
+        return undefined;
+      });
+      pdf?.generatePdf({
         templateId: id,
         appId,
         worksheetId,
@@ -220,7 +222,11 @@ export default function PrintList(props) {
         navGroupFilters,
       });
     } else {
-      printQrBarCode({
+      const labels = await import('worksheet/common/PrintQrBarCode').catch(() => {
+        alert(_l('加载失败，请重试'), 3);
+        return undefined;
+      });
+      labels?.printQrBarCode({
         isCharge,
         printType,
         appId,

@@ -4,7 +4,7 @@ import { saveAs } from 'file-saver';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Dialog } from 'ming-ui';
+import { Dialog, Icon as MingIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { TextBlock } from 'worksheet/components/Basics';
 import copy from 'src/utils/copyToClipboard';
@@ -202,14 +202,14 @@ export default class ShareUrl extends React.Component<any, ShareUrlState> {
 
     const renderButtons = (btn, index: number) =>
       btn.showCompletely ? (
-        <SeparateDisplayButton style={btn.style} theme={theme} onClick={btn.onClick}>
-          <i style={btn.iconStyle} className={`icon-${btn.icon}`}></i>
+        <SeparateDisplayButton key={index} style={btn.style} theme={theme} onClick={btn.onClick}>
+          <MingIcon style={btn.iconStyle} icon={btn.icon} />
           <span>{btn.text}</span>
         </SeparateDisplayButton>
       ) : (
         <Tooltip key={index} placement="bottom" title={btn.tip}>
           <Icon style={btn.style} theme={theme} className={btn.className} onClick={btn.onClick}>
-            <i style={btn.iconStyle} className={`icon-${btn.icon}`}></i>
+            <MingIcon style={btn.iconStyle} icon={btn.icon} />
           </Icon>
         </Tooltip>
       );
@@ -218,7 +218,7 @@ export default class ShareUrl extends React.Component<any, ShareUrlState> {
       const renderCopyDom = () => {
         return (
           <SeparateDisplayButton theme={theme} onClick={() => this.handleCopy(url)} style={showCompletely.style}>
-            <i className="icon-content-copy" style={showCompletely.iconStyle}></i>
+            <MingIcon icon="content-copy" style={showCompletely.iconStyle} />
             <span className="text">{copyText || _l('复制')}</span>
           </SeparateDisplayButton>
         );
@@ -262,21 +262,23 @@ export default class ShareUrl extends React.Component<any, ShareUrlState> {
                 </div>
                 {refreshShareUrl && (
                   <Tooltip placement="bottom" title={_l('重新生成链接')}>
-                    <i
-                      className="icon-refresh Font18 InlineBlock Hand textTertiary LineHeight36 mLeft10"
+                    <MingIcon
+                      icon="refresh"
+                      className="Font18 InlineBlock Hand textTertiary LineHeight36 mLeft10"
                       onClick={() => this.handleRefreshShareUrl()}
-                    ></i>
+                    />
                   </Tooltip>
                 )}
                 {editUrl && (
                   <Tooltip placement="bottom" title={editTip}>
-                    <i
-                      className="icon-edit Font18 InlineBlock Hand textTertiary LineHeight36"
+                    <MingIcon
+                      icon="edit"
+                      className="Font18 InlineBlock Hand textTertiary LineHeight36"
                       onClick={e => {
                         e.stopPropagation();
                         editUrl();
                       }}
-                    ></i>
+                    />
                   </Tooltip>
                 )}
               </React.Fragment>
@@ -284,7 +286,7 @@ export default class ShareUrl extends React.Component<any, ShareUrlState> {
             {inputBtns.map((btn, index: number) => (
               <Tooltip key={index} placement="bottom" title={btn.tip}>
                 <InputIcon theme={theme} onClick={btn.onClick}>
-                  <i style={btn.iconStyle} className={`icon-${btn.icon}`}></i>
+                  <MingIcon style={btn.iconStyle} icon={btn.icon} />
                 </InputIcon>
               </Tooltip>
             ))}
@@ -308,7 +310,7 @@ export default class ShareUrl extends React.Component<any, ShareUrlState> {
             ) : (
               <Tooltip placement="bottom" title={_l('复制链接')}>
                 <Icon theme={theme} className="copy" onClick={() => this.handleCopy(url)}>
-                  <i className="icon-content-copy"></i>
+                  <MingIcon icon="content-copy" />
                 </Icon>
               </Tooltip>
             )}
@@ -337,12 +339,12 @@ export default class ShareUrl extends React.Component<any, ShareUrlState> {
               >
                 {showCompletely.qr ? (
                   <SeparateDisplayButton theme={theme} style={showCompletely.style}>
-                    <i className="icon-qr_code Font22 LineHeight36" style={showCompletely.iconStyle}></i>
+                    <MingIcon icon="qr_code" className="Font22 LineHeight36" style={showCompletely.iconStyle} />
                     <span className="text">{_l('二维码')}</span>
                   </SeparateDisplayButton>
                 ) : (
                   <Icon theme={theme} className="Hand qrCode">
-                    <i className="icon-qr_code Font22 LineHeight36"></i>
+                    <MingIcon icon="qr_code" className="Font22 LineHeight36" />
                   </Icon>
                 )}
               </Popover>
@@ -357,10 +359,10 @@ export default class ShareUrl extends React.Component<any, ShareUrlState> {
                     this.setState({ chatVisible: !chatVisible });
                   }}
                 >
-                  <i
+                  <MingIcon
                     style={chatVisible ? { color: 'var(--color-primary)' } : { color: 'var(--color-warning)' }}
-                    className={`icon-${chatVisible ? 'arrow-up-border' : 'replyto'}`}
-                  ></i>
+                    icon={chatVisible ? 'arrow-up-border' : 'replyto'}
+                  />
                 </Icon>
               </Tooltip>
             )}

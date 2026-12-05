@@ -319,7 +319,7 @@ export default class Header extends Component<any, any> {
         })}
         onClick={onRefresh}
       >
-        <i className="icon-task-later" />
+        <Icon icon="task-later" />
       </span>
     );
   };

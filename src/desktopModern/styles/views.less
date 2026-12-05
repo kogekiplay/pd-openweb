@@ -20,6 +20,11 @@ html[data-pd-desktop='1'] {
       border-left-color: var(--pd-border-hairline);
     }
 
+    .emptyHolder {
+      background-color: var(--pd-border-subtle);
+      border-radius: var(--radius-pill);
+    }
+
     &.selected {
       border: 1.5px solid var(--pd-accent) !important;
       background-color: var(--pd-accent-soft) !important;
@@ -51,6 +56,12 @@ html[data-pd-desktop='1'] {
 
     .boardTitleWrap {
       font-variant-numeric: tabular-nums lining-nums;
+
+      .relationSheetType,
+      .recordCount {
+        background-color: var(--pd-subtle-bg);
+        border: 1px solid var(--pd-border-hairline);
+      }
     }
 
     .isDragTempBlock {
@@ -224,6 +235,94 @@ html[data-pd-desktop='1'] {
     }
   }
 
+  .sortableTreeNodeWrap svg polyline,
+  .sortableTreeNodeWrap svg path {
+    stroke: var(--pd-border-strong) !important;
+    stroke-width: 1.5px;
+  }
+
+  .toolBarWrap {
+    background-color: var(--pd-elevated-bg);
+    border: 1px solid var(--pd-border-hairline);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--pd-shadow-float);
+  }
+
+  /* 详情视图（DetailView）：左栏铺底、搜索栏底部分割线、完整卡片边框与主色选中态、去右栏双边框圆角缺口 */
+  .detailViewWrapper {
+    background-color: var(--pd-shell-bg);
+
+    .leftList {
+      > div:first-child {
+        background-color: var(--pd-surface-bg);
+        border-right-color: var(--pd-border-hairline);
+      }
+
+      .searchBar {
+        height: 44px;
+        align-items: center;
+        background-color: var(--pd-surface-bg);
+        border-bottom: 1px solid var(--pd-border-hairline);
+
+        .icon {
+          line-height: 1;
+          color: var(--pd-text-secondary);
+        }
+
+        input {
+          height: 42px;
+          background: transparent;
+          color: var(--pd-text-primary);
+
+          &::placeholder {
+            color: var(--pd-text-tertiary);
+          }
+        }
+
+        .expandIcon {
+          height: 44px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+      }
+
+      .detailItem {
+        padding: var(--space-1) var(--space-2);
+
+        .detailCardItem {
+          border: 1px solid var(--pd-border-hairline);
+          border-radius: var(--pd-radius-md, var(--radius-md));
+          background-color: var(--pd-surface-bg);
+          box-shadow: var(--pd-shadow-card);
+          transition:
+            border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+            box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo),
+            background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+        }
+
+        &.isActive .detailCardItem,
+        &.isActive.hasBgColor .detailCardItem {
+          border: 1.5px solid var(--pd-accent);
+          background-color: var(--pd-accent-soft);
+          box-shadow:
+            0 0 0 1px var(--pd-accent-soft),
+            var(--pd-shadow-card);
+        }
+      }
+
+      .detailNavDrag {
+        border-left-color: transparent;
+      }
+    }
+
+    .rightRecord .workSheetRecordInfo .recordInfoCon {
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+  }
+
   /* 甘特视图（GunterView）：统一外框表头底色与目录细分割线（不触碰甘特条几何坐标） */
   .gunterView {
     .gunterDirectory {
@@ -257,8 +356,14 @@ html[data-pd-desktop='1'] {
         }
       }
 
-      .gunterChartScroller .item {
-        border-right-color: var(--pd-border-hairline);
+      .gunterChartScroller {
+        .item {
+          border-right-color: var(--pd-border-hairline);
+        }
+
+        .weekEndDay {
+          border-right-color: var(--pd-border-subtle) !important;
+        }
       }
     }
 
@@ -276,10 +381,37 @@ html[data-pd-desktop='1'] {
     }
   }
 
-  /* 日历视图（CalendarView）：美化顶部切换器与外框（严禁修改 .fc-event 几何尺寸与坐标） */
+  /* 日历视图（CalendarView）：完整映射 FullCalendar v7 classic 变量并美化外框（严禁修改 .fc-event 几何尺寸与坐标） */
   .boxCalendar {
+    --fc-classic-border: var(--pd-border-hairline);
+    --fc-classic-strong-border: var(--pd-border-subtle);
+    --fc-classic-background: var(--pd-surface-bg);
+    --fc-classic-faint: var(--pd-subtle-bg);
+    --fc-classic-muted: var(--pd-hover-bg);
+    --fc-classic-foreground: var(--pd-text-primary);
+    --fc-classic-muted-foreground: var(--pd-text-secondary);
+    --fc-classic-faint-foreground: var(--pd-text-tertiary);
+    --fc-classic-today: var(--pd-accent-soft);
+    --fc-classic-highlight: var(--pd-accent-soft);
     background: var(--pd-surface-bg);
     color: var(--pd-text-primary);
+
+    .fc-view.fc-timeGridDay-view,
+    .fc-view.fc-dayGridDay-view {
+      --fc-classic-today: transparent;
+    }
+
+    .fc-event {
+      border-color: var(--pd-border-subtle);
+    }
+
+    .fc-dayGridMonth-view .fc-event {
+      border: 1px solid var(--pd-border-subtle);
+    }
+
+    .rectLine {
+      border-bottom-color: var(--color-error);
+    }
 
     .fc-toolbar.fc-header-toolbar {
       background: var(--pd-surface-bg);
@@ -354,6 +486,16 @@ html[data-pd-desktop='1'] {
 
   /* 日历「+N 更多」弹层 portal 到 body，须写在 .boxCalendar 外 */
   .fc-more-popover {
+    --fc-classic-border: var(--pd-border-hairline);
+    --fc-classic-strong-border: var(--pd-border-subtle);
+    --fc-classic-background: var(--pd-elevated-bg);
+    --fc-classic-faint: var(--pd-subtle-bg);
+    --fc-classic-muted: var(--pd-hover-bg);
+    --fc-classic-foreground: var(--pd-text-primary);
+    --fc-classic-muted-foreground: var(--pd-text-secondary);
+    --fc-classic-faint-foreground: var(--pd-text-tertiary);
+    --fc-classic-today: var(--pd-accent-soft);
+    --fc-classic-highlight: var(--pd-accent-soft);
     background-color: var(--pd-elevated-bg);
     border: 1px solid var(--pd-border-hairline);
     border-radius: var(--pd-radius-md, var(--radius-md));
@@ -372,6 +514,11 @@ html[data-pd-desktop='1'] {
   html[data-pd-desktop='1'] {
     .worksheetRecordCard:not(.selected):not(.disabledLink):hover {
       background-color: var(--pd-surface-bg);
+      border-color: var(--pd-border-strong);
+      box-shadow: var(--pd-shadow-card-hover);
+    }
+
+    .detailViewWrapper .leftList .detailItem:not(.isActive):hover .detailCardItem {
       border-color: var(--pd-border-strong);
       box-shadow: var(--pd-shadow-card-hover);
     }
@@ -402,6 +549,11 @@ html[data-pd-desktop='1'] {
     .statisticsCard.active .header .operateIconWrap,
     .statisticsCard:active .header .operateIconWrap {
       opacity: 1;
+    }
+
+    .groupByControl .hoverShow {
+      display: flex;
+      opacity: 0.72;
     }
   }
 }

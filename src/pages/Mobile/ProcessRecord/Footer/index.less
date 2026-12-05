@@ -17,6 +17,7 @@
   box-sizing: border-box;
   align-items: center;
   background-color: var(--color-background-primary);
+  border-top: 1px solid var(--color-border-secondary);
   padding: 0 10px;
   padding-bottom: var(--process-record-bottom-inset);
   padding-left: max(10px, env(safe-area-inset-left, 0px));
@@ -27,7 +28,7 @@
     padding: var(--space-2) 5px !important;
     border-radius: var(--radius-sm);
     color: var(--color-primary-text) !important;
-    background-color: rgb(152 194 255 / 10%);
+    background-color: var(--color-primary-transparent);
   }
   .optionBtn {
     text-align: center;
@@ -38,14 +39,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--color-border-tertiary);
     margin: 0 3px;
     height: 36px;
     padding: 0 10px;
     min-width: 0;
     .MdLoader-path {
-      stroke: #fff;
+      stroke: var(--color-white);
     }
     .icon {
       font-size: 22px;
@@ -65,12 +66,12 @@
       }
     }
     &.overrule,
+    &.revoke,
     &.taskRevokeEntrust {
       color: var(--color-white);
       background-color: @refuseColor;
       border: 1px solid @refuseColor;
     }
-    &.revoke,
     &.pass {
       color: var(--color-white);
       background-color: @passColor;
@@ -83,15 +84,19 @@
     }
   }
   .moreOperation {
-    width: 30px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
     text-align: center;
-    line-height: 34px;
+    line-height: 36px;
     color: var(--color-primary-text);
     background-color: var(--color-primary-transparent);
-    border-radius: 11px;
+    border-radius: var(--radius-md);
     & > i {
-      line-height: 34px;
+      line-height: 36px;
     }
   }
 }

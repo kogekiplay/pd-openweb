@@ -279,6 +279,47 @@
   assert.match(publicTsx, /buildThemeVars\(/, 'PublicWorksheet 必须注入 buildThemeVars 主题变量');
   assert.equal(/3px 3px 0 0/.test(publicTsx), false, 'TopBar 不得残留硬编码 3px 3px 0 0 圆角');
   assert.match(fillTsx, /minHeight=\{0\}/, '公开表单只读描述必须去掉强制 64px minHeight');
+  assert.match(
+    fillTsx,
+    /const\s+isFixedRight\s*=\s*!browserIsMobile\(\)\s*&&\s*_\.get\(advancedSetting,\s*'tabposition'\)\s*===\s*'4'/,
+    'isFixedRight 必须包含 !browserIsMobile() 守卫，防止移动端右侧标签分栏破版',
+  );
+  assert.equal(
+    /rgba\(0,\s*0,\s*0,\s*0\.45\)/.test(fillTsx),
+    false,
+    '浅色主题提交按钮不得使用低对比 rgba(0, 0, 0, 0.45)',
+  );
+  assert.match(
+    fillTsx,
+    /new\s+TinyColor\(themeBgColor\)\.isDark\(\)\s*\?\s*'var\(--color-white\)'\s*:\s*'var\(--color-text-primary\)'/,
+    '浅色主题提交按钮字色必须回退至高对比语义变量 var(--color-text-primary)',
+  );
+  assert.match(
+    indexLess,
+    /\.logo\s*\{[^}]*height:\s*36px\s*!important;[^}]*max-width:\s*min\(240px,\s*calc\(100%\s*-\s*56px\)\);[^}]*max-height:\s*40px;[^}]*object-fit:\s*contain;/s,
+    '移动端公开表单 Logo 高度必须保持清晰（36px）且不拉伸、不撞语言切换钮',
+  );
+  assert.equal(/max-height:\s*24px/.test(indexLess), false, '移动端 Logo 不得回退至 24px 过小尺寸');
+  assert.match(
+    indexLess,
+    /\.CheckboxGroupCon\s*\{[\s\S]*?min-height:\s*36px;/,
+    '必须包含公开表单平铺多选 .CheckboxGroupCon 触控胶囊样式',
+  );
+  assert.match(
+    indexLess,
+    /\.customFormTextarea:not\(\.controlDisabled\)/,
+    '必须将 .customFormTextarea 纳入现代输入框圆角/浅底样式',
+  );
+  assert.match(
+    indexLess,
+    /\.submitCon\s*\{[\s\S]*?&:last-child\s*\{[^}]*padding-bottom:\s*env\(safe-area-inset-bottom,\s*0px\);/s,
+    '无底部 .mingdaoCon 时必须由 .submitCon:last-child 承担底部安全区',
+  );
+  assert.match(
+    indexLess,
+    /\.mingdaoCon\s*\{[\s\S]*?padding:\s*var\(--space-3\)\s+0\s+calc\(var\(--space-5\)\s*\+\s*env\(safe-area-inset-bottom,\s*0px\)\);/s,
+    '有底部 .mingdaoCon 时必须由 .mingdaoCon 承担底部安全区',
+  );
   assert.match(bgContainerTsx, /compactNoCover\s*=\s*false/, 'BgContainer 必须通过显式默认 false 的 compactNoCover 控制无封面紧凑态');
 
   console.log('PASS PublicWorksheet/layout.spec: 封面/无封面/cover=no/hideBg 布局判定与 Chrome 103 守卫全部通过');

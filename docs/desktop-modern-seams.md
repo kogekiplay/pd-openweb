@@ -5,18 +5,18 @@
 | 文件 | 用途 | 隔离机制 | 上游合并复核 |
 | --- | --- | --- | --- |
 | `CI/generate.spec.ts` | 验证桌面及 47 个独立入口的资源顺序和依赖 | 用真实模板、manifest 及小型 Webpack 编译检查 | 核对 12 个不加载 globals 的例外、路径隔离和脚本转义 |
-| `CI/generate.ts` | 生成入口 HTML 并校验公开表单的 globals 依赖 | 按当前编译的 manifest 注入 JS/CSS | 保留脚本、样式顺序及内联 JSON 转义 |
+| `CI/generate.ts` | 生成入口 HTML 并校验公开表单的 globals 依赖 | 按当前编译的 manifest 和入口依赖注入 JS/CSS | 保留脚本、样式顺序及内联 JSON 转义 |
 | `CI/serve.spec.ts` | 验证开发服务器与 Nginx 的旧书签重定向 | 用真实请求处理器对照 Nginx 规则 | 同步 UA、查询参数、单跳 302 和最终 HTML |
 | `CI/serve.ts` | 将旧桌面书签重定向到当前设备的工作台 | 旧书签匹配后返回 302，主站路径由 rewrite 进入 index.html | 与 Nginx 同步 UA、Portal 和原始查询参数语义 |
 | `CI/utils.spec.ts` | 验证各构建模式只从 HTML 模板发现入口 | 以实际模板目录对照入口映射 | 保留真实入口及 README 排除断言 |
 | `CI/utils.ts` | 入口映射仅扫描 `.html` 模板 | 在读取模板前过滤扩展名 | 保留入口类型筛选和散列命名 |
-| `CI/webpack.config.ts` | 配置分包、公开表单同编译去重及桌面异步聊天边界 | 白名单为公开表单声明 globals 依赖，排除助手和会话重模块进入桌面 common | 核对例外入口、工作表核心、异步 chunk 和首屏预算 |
+| `CI/webpack.config.ts` | 配置分包、公开表单同编译去重及桌面异步聊天边界 | 在独立编译声明 globals 依赖 cookies，按入口注入 Markdown 并分离桌面异步功能 | 核对例外入口、工作表核心、异步 chunk 和首屏预算 |
 | `bun.lock` | 同步旧组件依赖和 Markdown 解析器清理，锁定 `lottie-web` 与 DOM 测试依赖 | 由 Bun 同步依赖声明与锁文件 | 随 `package.json` 更新并运行安装一致性检查 |
 | `docker/nginx.conf` | 按设备重定向旧桌面书签及携带会话 Cookie 的无参数根路径 GET | 沿用 `$mobile`，根路径快路径使用禁止缓存的 302，由工作台校验会话 | 保留带参及无 Cookie 根路径的登录改写，核对 UA、Portal 例外和过期会话回退 |
 | `docker/rewrite.setting` | 移除旧桌面 HTML 的内部改写 | 主站写入 index.html，移动与公开入口使用各自 HTML | 保留受保护路由及静态文件的 rewrite 顺序 |
 | `docs/desktop-modern-seams.md` | 登记单入口整合涉及的全部路径和演练标准 | 每路径只登记一次，含已删除文件 | 对照工作树及上游基线检查漏登和重复 |
 | `package.json` | 登记工程检查、DOM 测试依赖和 `lottie-web`，移除旧日期选择器、触发器、Markdown 与 React 包装器依赖 | 安装后写入安装戳，浮层适配器显式声明初始化副作用 | 核对脚本、开发依赖、运行时调用方与生产分包 |
-| `scripts/typecheck/strict-debt.json` | 移除已删除或已通过严格类型检查的文件路径 | 以 strict 实测为准，Wave 5 收回图标选择入口与登录入口条目 | 确认清单净缩减且清单外零诊断 |
+| `scripts/typecheck/strict-debt.json` | 移除已删除或已通过严格类型检查的文件路径 | 以 strict 实测为准，Wave 7 移出已清零的审批弹窗入口 | 确认清单净缩减且清单外零诊断 |
 | `src/common/mdcss/basic.css` | 升级公共正文字体并保留 Chrome 103 兼容样式 | 默认正文使用 Inter 字体链，保留 body#ja 日文字体链 | 保持移动核心样式顺序，禁止 CSS 传递导入 Less |
 | `src/common/mdcss/cssImportGraph.spec.ts` | 锁定 CSS 导入闭包、核心样式顺序及桌面分包边界 | 从实际模板和 Webpack 配置检查入口发现及推荐器异步分组 | 核对移动与独立页的共享分组、图标算法的不同打包边界和 CSS 闭包 |
 | `src/common/mdcss/fonts.css` | 声明 Inter Latin 可变字重与字符范围 | 桌面、移动和轻量共享样式显式引入，使用本地 WOFF2 和 `font-display: swap` | 核对字重范围、标点覆盖、资源路径与其他语言字体回退 |
@@ -281,7 +281,7 @@
 | `src/utils/platform/theme/theme.ts` | 复用公共主题通道与存储接口 | 平台通用函数及 sRGB 转换 | 保留现有主题事件和状态写入行为 |
 | `src/utils/platform/theme/themeStorage.ts` | 封装主题存储和受限环境会话降级 | 安全读写既有主题键 | 保留本地存储异常与跨页面行为 |
 | `tools/audit-webview-compat.spec.ts` | 验证 Chrome 103、三端预算与反向依赖防护 | 构造直连资源超限、业务混色及上游 CSS 指纹变化反例 | 保留桌面、公开、内嵌、移动和独立构建的负向断言 |
-| `tools/audit-webview-compat.ts` | 锁定入口隔离、业务混色零基线和三端直连资源预算 | 按真实 HTML 去重测 gzip，限定已核实上游 CSS 的源码特征及摘要 | 核对首屏资源、约 4% 余量、CKEditor 指纹及日历回退 |
+| `tools/audit-webview-compat.ts` | 锁定入口隔离、业务混色零基线和三端直连资源预算 | 按真实 HTML 去重测 gzip，限定已核实上游 CSS 的源码特征及摘要 | 核对首屏资源、按 2% 余量取整的预算、CKEditor 指纹及日历回退 |
 | `tools/verify-modernization-drills.spec.ts` | 验证新版 Tier 1 路由首屏及 Tier 2 直接资源 | 用实际模板和带哈希的最小构建夹具执行演练 | 保留错误画布、孤儿资源、移动泄漏和合并冲突反例 |
 | `tools/verify-modernization-drills.ts` | 演练单入口路由、首屏、资源完整性及上游合并 | 使用服务器处理器、真实模板、生成 manifest 和临时共享克隆 | 核对现代桌面与移动隔离、接缝完整及零冲突 |
 
@@ -511,6 +511,145 @@
 | `src/utils/tabletUaParity.spec.ts` | 验证桌面作用域、共享路由与 SSO 的 UA 一致性 | 同一矩阵驱动三个真实入口 | 核对 Android、OpenHarmony、iPad 及工作台侧栏 |
 | `tools/audit-colors.baseline.json` | 将硬编码颜色按分区锁到 Wave 6 实测值 | 沿用审计器的同一计数口径 | 保留业务组件及工作表分区的净减量 |
 | `tools/audit-radius.baseline.json` | 将非令牌圆角按分区锁到 Wave 6 实测值 | 沿用已有圆角豁免及分区 | 保留业务组件分区净减量 |
+
+## Wave 7 新增接缝
+
+本节补录 Wave 7 新增登记路径。此前登记的构建、样式和状态边界保留在原节。
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `scripts/hap755-semantic.spec.ts` | 验证甘特导出筛选快照及窗口选项 | 在真实工具栏外注入甘特 Context 适配夹具 | 核对加载禁用、参数和同步新窗口调用 |
+| `scripts/spec-harness.ts` | 统一异步回归的可控 Promise 夹具 | 由 Node 测试辅助层提供，保持 ES2022 工具类型范围 | 核对异常和乱序用例仍驱动真实模块 |
+| `scripts/typecheck/baseline.json` | 收紧 Wave 7 TypeScript 语义差分基线 | 用仓库脚本生成 文件与诊断代码 多重集 | 逐个键确认计数只减不增 |
+| `src/common/cookies.ts` | 在页面启动时安装 URL.canParse 兼容实现 | 由已有 cookies 引导入口安装，原生实现优先 | 核对加载先后、跨源语言和 Cookie 行为 |
+| `src/common/latestRequest.ts` | 为异步读取提供请求身份与失效控制 | 由每个消费者按实例持有 | 核对切换、关闭与过期响应 |
+| `src/common/urlCanParsePolyfill.spec.ts` | 补齐 Chrome 103 URL 解析能力及回归验证 | 只在 URL.canParse 缺失时安装，沿用 URL 构造器语义 | 核对无效输入、相对地址和原生保留 |
+| `src/common/urlCanParsePolyfill.ts` | 补齐 Chrome 103 URL 解析能力及回归验证 | 只在 URL.canParse 缺失时安装，沿用 URL 构造器语义 | 核对无效输入、相对地址和原生保留 |
+| `src/components/Form/MobileForm/components/ChildTable/MobileTable.tsx` | 对齐移动子表边界样式 | 在原子表布局内使用公共变量 | 核对窄屏子表和滚动 |
+| `src/components/MentionsInput/index.less` | 对齐评论和提及输入样式 | 使用局部选择器和公共令牌 | 核对弹层、焦点及窄屏输入 |
+| `src/components/SelectRecords/Header.tsx` | 对齐记录选择器标题栏控件 | 保留选择流程并复用公共样式 | 核对搜索、标题与操作区 |
+| `src/components/comment/PostMarkdownEditor/index.tsx` | 为全屏 Markdown 编辑器提供动态视口回退 | 先提供 vh，再按能力使用 dvh | 核对 Chrome 103 与现代浏览器全屏高度 |
+| `src/components/comment/css/commenter.less` | 对齐评论和提及输入样式 | 使用局部选择器和公共令牌 | 核对弹层、焦点及窄屏输入 |
+| `src/ming-ui/components/FixedTable/rowMeasurement.ts` | 共享表格行高测量与固定行高快路径 | 维持 FixedTable 尺寸接口与滚动锚点 | 核对虚拟行、动态行高和缓存失效 |
+| `src/ming-ui/components/FixedTable/types.ts` | 共享表格行高测量与固定行高快路径 | 维持 FixedTable 尺寸接口与滚动锚点 | 核对虚拟行、动态行高和缓存失效 |
+| `src/ming-ui/components/UserCard/index.tsx` | 将人员卡聊天依赖延后到当前页发消息 | 头像悬停只取资料，新窗口由同步点击打开 | 核对单聊、群聊和包加载失败重试 |
+| `src/ming-ui/components/UserCard/lazyChat.spec.ts` | 将人员卡聊天依赖延后到当前页发消息 | 头像悬停只取资料，新窗口由同步点击打开 | 核对单聊、群聊和包加载失败重试 |
+| `src/pages/Mobile/CustomPage/FilterContent/Search.tsx` | 统一移动自定义页搜索和预览表面 | 在原移动容器内复用公共色与圆角变量 | 核对筛选、预览和窄屏布局 |
+| `src/pages/Mobile/CustomPage/PreviewContent.tsx` | 统一移动自定义页搜索和预览表面 | 在原移动容器内复用公共色与圆角变量 | 核对筛选、预览和窄屏布局 |
+| `src/pages/Mobile/CustomPage/index.tsx` | 统一移动自定义页搜索和预览表面 | 在原移动容器内复用公共色与圆角变量 | 核对筛选、预览和窄屏布局 |
+| `src/pages/Mobile/ProcessRecord/Footer/index.less` | 对齐移动审批详情及底部操作 | 保留移动容器及触控操作路径 | 核对权限、操作区、安全区和窄屏 |
+| `src/pages/Mobile/ProcessRecord/ProcessRecordInfo.tsx` | 对齐移动审批详情及底部操作 | 保留移动容器及触控操作路径 | 核对权限、操作区、安全区和窄屏 |
+| `src/pages/Mobile/SearchRecord/index.tsx` | 对齐移动搜索与确认操作样式 | 按现有组件作用域使用语义变量 | 核对搜索状态与确认回调 |
+| `src/pages/Mobile/components/DeclareConfirm/index.tsx` | 对齐移动搜索与确认操作样式 | 按现有组件作用域使用语义变量 | 核对搜索状态与确认回调 |
+| `src/pages/Mobile/components/RecordInfo/MobilePrintList/index.tsx` | 按打印事件加载标签 PDF | 沿用原移动端权限、参数和记录预检 | 核对打印、取消、失败重试与加载边界 |
+| `src/pages/Mobile/components/RecordInfo/RecordAction/AiActionButtons/index.tsx` | 按可见状态加载移动 AI 对话框 | 由现有弹层托管 Suspense 和会话回调 | 核对冷路径无请求和对话开关、清理 |
+| `src/pages/Mobile/components/RecordInfo/RecordAction/AiActionButtons/lazyChat.spec.ts` | 按可见状态加载移动 AI 对话框 | 由现有弹层托管 Suspense 和会话回调 | 核对冷路径无请求和对话开关、清理 |
+| `src/pages/Statistics/Card/Card.tsx` | 管理桌面图表刷新与轮询的请求归属 | 由卡片生命周期释放旧轮询和在途任务 | 核对可见性、刷新、筛选和迟到回包 |
+| `src/pages/chat/components/Inbox/inboxIdentity.spec.ts` | 对照懒加载收件箱的会话标识 | 从真实 ChatPanel 的渲染树读取 props | 核对八种合法标识及未知类型保护 |
+| `src/pages/customPage/chartRuntime.spec.ts` | 约束自定义页请求的更新归属并验证图表刷新 | 页面与图表按当前请求和生命周期提交结果 | 核对切页、筛选、异常及时钟清理 |
+| `src/pages/customPage/components/WidgetContent/widthProvider.spec.ts` | 按实例管理自定义页宽度事件 | 注销匹配当前实例的回调 | 核对多实例挂卸载及尺寸更新 |
+| `src/pages/customPage/components/WidgetContent/widthProvider.tsx` | 按实例管理自定义页宽度事件 | 注销匹配当前实例的回调 | 核对多实例挂卸载及尺寸更新 |
+| `src/pages/customPage/index.tsx` | 约束自定义页请求的更新归属并验证图表刷新 | 页面与图表按当前请求和生命周期提交结果 | 核对切页、筛选、异常及时钟清理 |
+| `src/pages/customPage/pageContent/index.tsx` | 约束自定义页请求的更新归属并验证图表刷新 | 页面与图表按当前请求和生命周期提交结果 | 核对切页、筛选、异常及时钟清理 |
+| `src/pages/kc/common/KcLeft/KcLeft.tsx` | 同步知识中心筛选状态读取方式 | 普通对象参数仍由 Redux action 更新 | 核对搜索、排序和选中状态 |
+| `src/pages/kc/redux/actions/selectAction.ts` | 同步知识中心筛选状态读取方式 | 普通对象参数仍由 Redux action 更新 | 核对搜索、排序和选中状态 |
+| `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/common/FnList.tsx` | 提供独立的公式编辑器帮助 | 由编辑器入口读取说明和分类 | 核对帮助内容、顺序及普通表单包 |
+| `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/common/Tip.tsx` | 提供独立的公式编辑器帮助 | 由编辑器入口读取说明和分类 | 核对帮助内容、顺序及普通表单包 |
+| `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/enum.ts` | 运行同步公式并使用当前页面语言 | 只依赖运行函数与宿主翻译 | 保留同步结果、错误和 Worker 分支 |
+| `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/enumTyping.spec.ts` | 对照公式执行、帮助和独立交付协议 | 以真实模块和历史样本验证 | 核对函数表、同步数据和语言边界 |
+| `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/exec.ts` | 运行同步公式并使用当前页面语言 | 只依赖运行函数与宿主翻译 | 保留同步结果、错误和 Worker 分支 |
+| `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/execTypes.ts` | 运行同步公式并使用当前页面语言 | 只依赖运行函数与宿主翻译 | 保留同步结果、错误和 Worker 分支 |
+| `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/functionHelp.ts` | 提供独立的公式编辑器帮助 | 由编辑器入口读取说明和分类 | 核对帮助内容、顺序及普通表单包 |
+| `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/local/index.ts` | 保留独立公式库多语交付 | 在单次同步调用内应用交付语言 | 核对 Jint 启动、语言回退及调用形式 |
+| `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/local/runtime.ts` | 运行同步公式并使用当前页面语言 | 只依赖运行函数与宿主翻译 | 保留同步结果、错误和 Worker 分支 |
+| `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/releaseBoundary.spec.ts` | 对照公式执行、帮助和独立交付协议 | 以真实模块和历史样本验证 | 核对函数表、同步数据和语言边界 |
+| `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/releaseEntry.ts` | 保留独立公式库多语交付 | 在单次同步调用内应用交付语言 | 核对 Jint 启动、语言回退及调用形式 |
+| `src/pages/workflow/MyProcess/Entry/index.less` | 统一工作流列表、回收站及操作区样式 | 在原容器内采用语义图标和样式变量 | 核对操作权限、垃圾箱和列表展示 |
+| `src/pages/workflow/MyProcess/allRead.spec.ts` | 处理批量已读失败与请求状态恢复 | 按当前请求释放加载并保护列表状态 | 核对成功、业务失败和网络拒绝 |
+| `src/pages/workflow/MyProcess/index.tsx` | 处理批量已读失败与请求状态恢复 | 按当前请求释放加载并保护列表状态 | 核对成功、业务失败和网络拒绝 |
+| `src/pages/workflow/WorkflowList/AppWorkflowList.tsx` | 统一工作流列表、回收站及操作区样式 | 在原容器内采用语义图标和样式变量 | 核对操作权限、垃圾箱和列表展示 |
+| `src/pages/workflow/WorkflowList/components/Trash/index.tsx` | 统一工作流列表、回收站及操作区样式 | 在原容器内采用语义图标和样式变量 | 核对操作权限、垃圾箱和列表展示 |
+| `src/pages/workflow/components/ExecDialog/Header.tsx` | 统一审批弹窗子组件数据与类型边界 | 保留标题、更多操作及打印既有事件 | 核对加载、可见性、权限和打印 |
+| `src/pages/workflow/components/ExecDialog/components/OtherAction/index.tsx` | 统一审批弹窗子组件数据与类型边界 | 保留标题、更多操作及打印既有事件 | 核对加载、可见性、权限和打印 |
+| `src/pages/workflow/components/ExecDialog/components/PrintList/index.tsx` | 统一审批弹窗子组件数据与类型边界 | 保留标题、更多操作及打印既有事件 | 核对加载、可见性、权限和打印 |
+| `src/pages/workflow/components/ExecDialog/index.tsx` | 按当前审批记录处理权限和详情请求 | 校验请求身份并释放失败与关闭路径 | 核对快速切换、关闭、失败重试及 strict |
+| `src/pages/workflow/components/ExecDialog/runtime.spec.ts` | 按当前审批记录处理权限和详情请求 | 校验请求身份并释放失败与关闭路径 | 核对快速切换、关闭、失败重试及 strict |
+| `src/pages/workflow/components/SheetWorkflow/Action.tsx` | 统一工作流列表、回收站及操作区样式 | 在原容器内采用语义图标和样式变量 | 核对操作权限、垃圾箱和列表展示 |
+| `src/pages/worksheet/common/BatchOperate/BatchOperate.tsx` | 在批量或单条打印触发时加载标签与 PDF | 沿用打印预检与二维码公共实现 | 核对系统、批量、单条、失败和分页参数 |
+| `src/pages/worksheet/common/BatchOperate/PrintList.tsx` | 在批量或单条打印触发时加载标签与 PDF | 沿用打印预检与二维码公共实现 | 核对系统、批量、单条、失败和分页参数 |
+| `src/pages/worksheet/common/BatchOperate/lazyActions.spec.ts` | 在批量或单条打印触发时加载标签与 PDF | 沿用打印预检与二维码公共实现 | 核对系统、批量、单条、失败和分页参数 |
+| `src/pages/worksheet/common/ExportSheet/ExportSheet.less` | 对齐工作表导出弹窗的控件与外观 | 在现有导出弹窗内使用公共变量 | 核对导出选项、文件类型与权限 |
+| `src/pages/worksheet/common/ExportSheet/ExportSheet.tsx` | 对齐工作表导出弹窗的控件与外观 | 在现有导出弹窗内使用公共变量 | 核对导出选项、文件类型与权限 |
+| `src/pages/worksheet/common/FreeFieldSandbox/Runner.tsx` | 避免自由字段 Runner 重挂重复订阅 | 使用具名回调按实例注销 | 核对重挂、卸载和加载态回调次数 |
+| `src/pages/worksheet/common/FreeFieldSandbox/runnerSubscription.spec.ts` | 避免自由字段 Runner 重挂重复订阅 | 使用具名回调按实例注销 | 核对重挂、卸载和加载态回调次数 |
+| `src/pages/worksheet/common/Sheet/ImportMenu.tsx` | 按菜单或插件调用加载 Excel 导入弹窗 | 通过动态导入复用原导入函数和权限边界 | 核对失败提示、回调与 socket 通知 |
+| `src/pages/worksheet/common/Sheet/QuickFilter/Inputs/RelateRecord.tsx` | 对齐工作表筛选和视图控件 | 复用局部筛选容器和公共状态令牌 | 核对选择、清空、弹层及焦点行为 |
+| `src/pages/worksheet/common/Sheet/QuickFilter/Inputs/StyledOption.ts` | 对齐工作表筛选和视图控件 | 复用局部筛选容器和公共状态令牌 | 核对选择、清空、弹层及焦点行为 |
+| `src/pages/worksheet/common/Sheet/ViewControl.tsx` | 对齐工作表筛选和视图控件 | 复用局部筛选容器和公共状态令牌 | 核对选择、清空、弹层及焦点行为 |
+| `src/pages/worksheet/common/WorkSheetFilter/Filters.tsx` | 对齐工作表筛选和视图控件 | 复用局部筛选容器和公共状态令牌 | 核对选择、清空、弹层及焦点行为 |
+| `src/pages/worksheet/common/WorkSheetFilter/FiltersPopup.tsx` | 对齐工作表筛选和视图控件 | 复用局部筛选容器和公共状态令牌 | 核对选择、清空、弹层及焦点行为 |
+| `src/pages/worksheet/common/WorkSheetFilter/WorkSheetFilter.less` | 对齐工作表筛选和视图控件 | 复用局部筛选容器和公共状态令牌 | 核对选择、清空、弹层及焦点行为 |
+| `src/pages/worksheet/common/WorkSheetFilter/components/ConditionV2.tsx` | 对齐工作表筛选和视图控件 | 复用局部筛选容器和公共状态令牌 | 核对选择、清空、弹层及焦点行为 |
+| `src/pages/worksheet/common/WorkSheetFilter/components/QueryButton.tsx` | 对齐工作表筛选和视图控件 | 复用局部筛选容器和公共状态令牌 | 核对选择、清空、弹层及焦点行为 |
+| `src/pages/worksheet/common/recordInfo/RecordForm/PrintList.tsx` | 在批量或单条打印触发时加载标签与 PDF | 沿用打印预检与二维码公共实现 | 核对系统、批量、单条、失败和分页参数 |
+| `src/pages/worksheet/common/recordInfo/RecordForm/index.tsx` | 复用记录表单的 tab 计算并约束复算 | 使用已有字段合并逻辑及调用次数断言 | 核对空事件、动态 tab 与兼容输入 |
+| `src/pages/worksheet/common/recordInfo/RecordForm/tabMerge.spec.ts` | 复用记录表单的 tab 计算并约束复算 | 使用已有字段合并逻辑及调用次数断言 | 核对空事件、动态 tab 与兼容输入 |
+| `src/pages/worksheet/components/BaseColumnHead/style.less` | 对齐工作表编辑、分组、搜索和分享控件样式 | 沿用现有事件并使用公共图标与语义变量 | 核对编辑态、悬停、键盘与窄屏 |
+| `src/pages/worksheet/components/ChildTable/ChildTableRowHead.tsx` | 对齐工作表编辑、分组、搜索和分享控件样式 | 沿用现有事件并使用公共图标与语义变量 | 核对编辑态、悬停、键盘与窄屏 |
+| `src/pages/worksheet/components/GroupByControl.tsx` | 对齐工作表编辑、分组、搜索和分享控件样式 | 沿用现有事件并使用公共图标与语义变量 | 核对编辑态、悬停、键盘与窄屏 |
+| `src/pages/worksheet/components/SearchInput/SearchInput.less` | 对齐工作表编辑、分组、搜索和分享控件样式 | 沿用现有事件并使用公共图标与语义变量 | 核对编辑态、悬停、键盘与窄屏 |
+| `src/pages/worksheet/components/SearchInput/SearchInput.tsx` | 对齐工作表编辑、分组、搜索和分享控件样式 | 沿用现有事件并使用公共图标与语义变量 | 核对编辑态、悬停、键盘与窄屏 |
+| `src/pages/worksheet/components/ShareUrl/index.tsx` | 对齐工作表编辑、分组、搜索和分享控件样式 | 沿用现有事件并使用公共图标与语义变量 | 核对编辑态、悬停、键盘与窄屏 |
+| `src/pages/worksheet/components/WorksheetTable/rowFormData.spec.ts` | 推迟构造虚拟表格行字段并缓存未变行 | 按行缓存数据并沿用控件对象契约 | 核对逐行编辑、兼容字段与缓存更新 |
+| `src/pages/worksheet/components/WorksheetTable/rowFormData.ts` | 推迟构造虚拟表格行字段并缓存未变行 | 按行缓存数据并沿用控件对象契约 | 核对逐行编辑、兼容字段与缓存更新 |
+| `src/pages/worksheet/redux/actions/boardView.spec.ts` | 限定各工作表视图查询、分页及总数的请求归属 | 按 store、工作表、视图与查询用途管理请求 | 核对交替切换、拒绝、取消和乱序 |
+| `src/pages/worksheet/redux/actions/boardView.ts` | 限定各工作表视图查询、分页及总数的请求归属 | 按 store、工作表、视图与查询用途管理请求 | 核对交替切换、拒绝、取消和乱序 |
+| `src/pages/worksheet/redux/actions/calendarview.ts` | 限定各工作表视图查询、分页及总数的请求归属 | 按 store、工作表、视图与查询用途管理请求 | 核对交替切换、拒绝、取消和乱序 |
+| `src/pages/worksheet/redux/actions/gunterview.ts` | 限定各工作表视图查询、分页及总数的请求归属 | 按 store、工作表、视图与查询用途管理请求 | 核对交替切换、拒绝、取消和乱序 |
+| `src/pages/worksheet/redux/actions/index.ts` | 限定各工作表视图查询、分页及总数的请求归属 | 按 store、工作表、视图与查询用途管理请求 | 核对交替切换、拒绝、取消和乱序 |
+| `src/pages/worksheet/redux/actions/sheetview.spec.ts` | 限定各工作表视图查询、分页及总数的请求归属 | 按 store、工作表、视图与查询用途管理请求 | 核对交替切换、拒绝、取消和乱序 |
+| `src/pages/worksheet/redux/actions/sheetview.ts` | 限定各工作表视图查询、分页及总数的请求归属 | 按 store、工作表、视图与查询用途管理请求 | 核对交替切换、拒绝、取消和乱序 |
+| `src/pages/worksheet/redux/actions/sheetviewBoundaries.spec.ts` | 限定各工作表视图查询、分页及总数的请求归属 | 按 store、工作表、视图与查询用途管理请求 | 核对交替切换、拒绝、取消和乱序 |
+| `src/pages/worksheet/redux/actions/viewRequests.spec.ts` | 限定各工作表视图查询、分页及总数的请求归属 | 按 store、工作表、视图与查询用途管理请求 | 核对交替切换、拒绝、取消和乱序 |
+| `src/pages/worksheet/redux/actions/viewRequests.ts` | 限定各工作表视图查询、分页及总数的请求归属 | 按 store、工作表、视图与查询用途管理请求 | 核对交替切换、拒绝、取消和乱序 |
+| `src/pages/worksheet/redux/reducers/gunterview.ts` | 从工作表 Redux 状态移出请求控制器和滚动对象 | 由运行期请求和视图实例持有可变对象 | 核对序列化状态、旧数据及中间件豁免 |
+| `src/pages/worksheet/redux/reducers/index.ts` | 从工作表 Redux 状态移出请求控制器和滚动对象 | 由运行期请求和视图实例持有可变对象 | 核对序列化状态、旧数据及中间件豁免 |
+| `src/pages/worksheet/redux/reducers/sheetview.ts` | 从工作表 Redux 状态移出请求控制器和滚动对象 | 由运行期请求和视图实例持有可变对象 | 核对序列化状态、旧数据及中间件豁免 |
+| `src/pages/worksheet/redux/reducers/sheetviewTypes.ts` | 从工作表 Redux 状态移出请求控制器和滚动对象 | 由运行期请求和视图实例持有可变对象 | 核对序列化状态、旧数据及中间件豁免 |
+| `src/pages/worksheet/views/BoardView/CommonBoard/RecordList.tsx` | 对齐看板样式和切换生命周期 | 限制旧视图定时任务，沿用看板刷新入口 | 核对分组、快速切换和日期边界 |
+| `src/pages/worksheet/views/BoardView/CommonBoard/index.tsx` | 对齐看板样式和切换生命周期 | 限制旧视图定时任务，沿用看板刷新入口 | 核对分组、快速切换和日期边界 |
+| `src/pages/worksheet/views/BoardView/components/BoardTitle.tsx` | 对齐看板样式和切换生命周期 | 限制旧视图定时任务，沿用看板刷新入口 | 核对分组、快速切换和日期边界 |
+| `src/pages/worksheet/views/BoardView/index.tsx` | 对齐看板样式和切换生命周期 | 限制旧视图定时任务，沿用看板刷新入口 | 核对分组、快速切换和日期边界 |
+| `src/pages/worksheet/views/CalendarView/constants.ts` | 统一日历标识、显示及切换行为 | 由当前日历视图驱动局部渲染 | 核对事件、时间区间和 Chrome 103 回退 |
+| `src/pages/worksheet/views/CalendarView/index.tsx` | 统一日历标识、显示及切换行为 | 由当前日历视图驱动局部渲染 | 核对事件、时间区间和 Chrome 103 回退 |
+| `src/pages/worksheet/views/CalendarView/util.ts` | 统一日历标识、显示及切换行为 | 由当前日历视图驱动局部渲染 | 核对事件、时间区间和 Chrome 103 回退 |
+| `src/pages/worksheet/views/CustomWidgetView/widgetFunctions.ts` | 按菜单或插件调用加载 Excel 导入弹窗 | 通过动态导入复用原导入函数和权限边界 | 核对失败提示、回调与 socket 通知 |
+| `src/pages/worksheet/views/DetailView/index.tsx` | 统一非默认视图与共享视图控件样式 | 使用现有视图配置和公共样式变量 | 核对详情、层级和字段可见性 |
+| `src/pages/worksheet/views/GunterView/Chart/components/Header/index.tsx` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/Chart/components/MajorAxisLabel/index.tsx` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/Chart/components/SpeedCreateTime/index.tsx` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/Chart/components/TimeBlock/RecordBlock.tsx` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/Chart/components/TimeBlock/RecordWrapper.tsx` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/Chart/components/TimeCanvas/index.tsx` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/Chart/components/TimeDot/index.tsx` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/Chart/components/Today/index.tsx` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/Chart/components/ToolBar/Zoom.tsx` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/Chart/components/ToolBar/index.tsx` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/Chart/index.tsx` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/Directory/components/GroupWrap/index.tsx` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/Directory/index.tsx` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/delayedRefresh.spec.ts` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/index.tsx` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/scrollContext.tsx` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/scrollState.spec.ts` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/GunterView/scrollState.ts` | 协调甘特图滚动、刷新和视图生命周期 | 按甘特实例共享滚动状态并清理旧回调 | 核对双实例、缩放、分组滚动和卸载重开 |
+| `src/pages/worksheet/views/HierarchyView/ToolBar.tsx` | 统一非默认视图与共享视图控件样式 | 使用现有视图配置和公共样式变量 | 核对详情、层级和字段可见性 |
+| `src/pages/worksheet/views/HierarchyView/index.tsx` | 在层级截图结束时清理临时 DOM | 成功和失败都释放由该次截图创建的克隆 | 核对连续失败、导出和视图切换 |
+| `src/pages/worksheet/views/HierarchyView/screenshot.spec.ts` | 在层级截图结束时清理临时 DOM | 成功和失败都释放由该次截图创建的克隆 | 核对连续失败、导出和视图切换 |
+| `src/pages/worksheet/views/SheetView.tsx` | 约束主表视图刷新与请求清理 | 按已激活视图处理旧查询和卸载 | 核对分组、筛选、分页和重开 |
+| `src/pages/worksheet/views/components/BaseCard.tsx` | 统一非默认视图与共享视图控件样式 | 使用现有视图配置和公共样式变量 | 核对详情、层级和字段可见性 |
+| `src/pages/worksheet/views/components/ColumnVisibilityControl.tsx` | 统一非默认视图与共享视图控件样式 | 使用现有视图配置和公共样式变量 | 核对详情、层级和字段可见性 |
+| `src/utils/worksheetBoundaries.spec.ts` | 验证工作表布局 action 与请求作用域边界 | 在真实 thunk 的测试沙箱装载请求协调模块 | 核对布局重置与本地列宽历史兼容 |
 
 ## 单入口验收与版本回退
 

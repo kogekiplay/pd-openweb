@@ -27,7 +27,7 @@ const MenuBox = styled.div`
     color: var(--color-success) !important;
   }
   .icon-doc {
-    color: #465a65 !important;
+    color: var(--color-text-secondary) !important;
   }
   .actionText {
     margin-left: var(--space-5);

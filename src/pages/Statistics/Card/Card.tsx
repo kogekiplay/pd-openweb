@@ -28,8 +28,10 @@ const ChartDialog = lazy(() => import('../ChartDialog'));
 let isCheckLogin = true;
 
 class Card extends Component<any, any> {
-  declare timer: NodeJS.Timeout | undefined;
-  declare request: ApiResult | undefined;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private request: ApiResult | undefined;
+  private mounted = false;
+  private dataGeneration = 0;
 
   static defaultProps = {
     needEnlarge: true,
@@ -52,36 +54,55 @@ class Card extends Component<any, any> {
     this.isPublicShare = window.shareAuthor || _.get(window, 'shareState.shareId');
   }
   override componentDidMount() {
+    this.mounted = true;
+    document.addEventListener('visibilitychange', this.scheduleRefresh);
     this.getData(this.props);
   }
 
   override componentDidUpdate(prevProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (
+        this.props.pageId !== prevProps.pageId ||
+        this.props.report?.id !== prevProps.report?.id ||
         this.props.needUpdate !== prevProps.needUpdate ||
+        !_.isEqual(this.props.filters, prevProps.filters) ||
         !_.isEqual(this.props.filtersGroup, prevProps.filtersGroup) ||
         !_.isEqual(this.props.linkageFiltersGroup, prevProps.linkageFiltersGroup)
       ) {
         this.getData(this.props);
+      } else if (
+        this.props.customPageConfig?.refresh !== prevProps.customPageConfig?.refresh ||
+        this.props.needTimingRefresh !== prevProps.needTimingRefresh ||
+        this.props.needRefresh !== prevProps.needRefresh
+      ) {
+        this.scheduleRefresh();
       }
     }
   }
   override componentWillUnmount = () => {
-    clearInterval(this.timer);
+    this.mounted = false;
+    document.removeEventListener('visibilitychange', this.scheduleRefresh);
+    clearTimeout(this.timer);
     this.abortRequest();
   };
-  initInterval = () => {
-    clearInterval(this.timer);
-    const { customPageConfig = {} } = this.props;
+  scheduleRefresh = () => {
+    clearTimeout(this.timer);
+    const { customPageConfig = {}, needRefresh = true, needTimingRefresh } = this.props;
     const { refresh } = customPageConfig;
-    if (!refresh) return;
-    this.timer = setInterval(() => {
+    if (!this.mounted || this.request || document.hidden || !refresh || !needRefresh || !needTimingRefresh) return;
+    this.timer = setTimeout(() => {
+      if (!this.mounted || document.hidden || this.request) return;
       this.getData(this.props, false, true);
       if (isCheckLogin) {
         isCheckLogin = false;
-        login.checkLogin({}).then(data => {
-          isCheckLogin = data;
-        });
+        login
+          .checkLogin({})
+          .then(data => {
+            isCheckLogin = data;
+          })
+          .catch(() => {
+            isCheckLogin = true;
+          });
       }
     }, refresh * 1000);
   };
@@ -95,29 +116,21 @@ class Card extends Component<any, any> {
     });
   };
   abortRequest = () => {
-    if (this.request && this.request.abort) {
-      this.request.abort();
-    }
+    const request = this.request;
+    this.request = undefined;
+    request?.abort?.();
   };
   getData = (props, reload = false, refresh = false) => {
-    const {
-      needTimingRefresh,
-      needRefresh = true,
-      report = {},
-      filters,
-      filtersGroup,
-      linkageFiltersGroup,
-      pageId,
-      sourceType,
-    } = props || this.props;
+    const { report = {}, filters, filtersGroup, linkageFiltersGroup, pageId, sourceType } = props || this.props;
     const isEmbed = location.href.includes('embed/chart');
     const { isLinkageFilter, sorts } = this.state;
     const printFilter =
       location.href.includes('printPivotTable') && JSON.parse(sessionStorage.getItem(`printFilter-${report.id}`));
+    clearTimeout(this.timer);
     this.setState({ loading: true });
     this.abortRequest();
     const api = sourceType === 3 || isEmbed ? 'getFavoriteData' : refresh ? 'refreshData' : 'getData';
-    this.request = reportApi[api](
+    const request = reportApi[api](
       {
         reportId: report.id,
         pageId,
@@ -134,36 +147,34 @@ class Card extends Component<any, any> {
         silent: true,
       },
     );
-    this.request
-      .then(result => {
-        result.reportId = report.id;
-        this.setState(
-          {
-            reportData: fillValueMap(result, pageId),
-            loading: false,
-          },
-          () => {
-            this.props.onLoad(result);
-          },
-        );
+    this.request = request;
+    const generation = ++this.dataGeneration;
+    const isCurrent = () => this.mounted && this.request === request;
+    const showResult = (result, reportData) => {
+      this.setState({ reportData, loading: false }, () => {
+        if (this.mounted && generation === this.dataGeneration) this.props.onLoad(result);
+      });
+    };
+    return request
+      .then(response => {
+        if (!isCurrent()) return;
+        const result = { ...response, reportId: report.id };
+        showResult(result, fillValueMap(result, pageId));
       })
       .catch(error => {
-        if (error.errorCode === 1) return;
-        const result = {
-          reportId: report.id,
-          status: 0,
-        };
-        this.setState(
-          {
-            reportData: result,
-            loading: false,
-          },
-          () => {
-            this.props.onLoad(result);
-          },
-        );
+        if (!isCurrent()) return;
+        if (error?.errorCode === 1) {
+          this.setState({ loading: false });
+          return;
+        }
+        const result = { reportId: report.id, status: 0 };
+        showResult(result, result);
+      })
+      .finally(() => {
+        if (!isCurrent()) return;
+        this.request = undefined;
+        this.scheduleRefresh();
       });
-    needTimingRefresh && needRefresh && this.initInterval();
   };
   handleOperateClick = ({ settingVisible, sheetVisible = false, activeData }) => {
     this.setState({

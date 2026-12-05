@@ -75,6 +75,11 @@ import createEditorMentionAdapter, {
  * 且选中后按整行偏移删除触发词，富文本行里会删错内容，因此不使用。
  */
 
+const FullScreenModal = styled(Modal)`
+  height: 100vh;
+  height: 100dvh;
+`;
+
 const EditorWrap = styled.div<EditorStyleProps>`
   position: relative;
 
@@ -803,7 +808,7 @@ const PostMarkdownEditor = forwardRef<PostMarkdownEditorHandle, PostMarkdownEdit
       )}
 
       {fullScreenVisible && (
-        <Modal
+        <FullScreenModal
           open
           className="openMarkdownDialog"
           title={_l('编辑内容')}
@@ -812,7 +817,7 @@ const PostMarkdownEditor = forwardRef<PostMarkdownEditorHandle, PostMarkdownEdit
               <Icon icon="worksheet_narrow" />
             </button>
           }
-          style={{ top: 0, paddingBottom: 0, maxWidth: '100vw', height: '100dvh' }}
+          style={{ top: 0, paddingBottom: 0, maxWidth: '100vw' }}
           styles={{ container: { height: '100%', display: 'flex', flexDirection: 'column' }, body: { flex: 1, minHeight: 0 } }}
           closable={false}
           fullScreen
@@ -833,7 +838,7 @@ const PostMarkdownEditor = forwardRef<PostMarkdownEditorHandle, PostMarkdownEdit
             onChange={noop}
             onSubmit={onSubmit ? submitFromFullScreen : undefined}
           />
-        </Modal>
+        </FullScreenModal>
       )}
     </EditorWrap>
   );

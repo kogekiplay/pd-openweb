@@ -171,7 +171,8 @@ const ENTRIES = {
 
 const getEntries = (alonePath: string, pageEntries: Record<string, string>): import('webpack').EntryObject => {
   const entries: import('webpack').EntryObject = { ...ENTRIES, ...pageEntries };
-  if (alonePath === 'single' && Object.keys(pageEntries).length) {
+  if (alonePath === 'single') {
+    entries['globals'] = { import: ENTRIES.globals, dependOn: 'cookies' };
     const filename = 'publicworksheet.html';
     const page = getEntryFromHtml(filename, 'single');
     const name = page?.src && getEntryName(page.src, filename);
@@ -180,6 +181,24 @@ const getEntries = (alonePath: string, pageEntries: Record<string, string>): imp
     }
   }
   return entries;
+};
+
+const MARKDOWN_CHUNK_NAME = 'shared-markdown';
+const initialMarkdownChunks: import('webpack').WebpackPluginInstance = {
+  apply(compiler) {
+    const name = 'InitialMarkdownChunks';
+    compiler.hooks.thisCompilation.tap(name, compilation => {
+      compilation.hooks.processAssets.tap({ name, stage: webpack.Compilation.PROCESS_ASSETS_STAGE_REPORT }, () => {
+        const entries: Record<string, string[]> = {};
+        for (const [entry, entrypoint] of compilation.entrypoints) {
+          if (entrypoint.chunks.some(chunk => chunk.name === MARKDOWN_CHUNK_NAME)) {
+            entries[entry] = [MARKDOWN_CHUNK_NAME];
+          }
+        }
+        compilation.emitAsset('initial-entry-chunks.json', new webpack.sources.RawSource(JSON.stringify(entries)));
+      });
+    });
+  },
 };
 
 const recheckAvailableModulesAfterSplitChunks: import('webpack').WebpackPluginInstance = {
@@ -218,7 +237,7 @@ const getPlugins = alonePath => {
   ];
 
   if (alonePath === 'singleExtractModules') {
-    plugins.push(recheckAvailableModulesAfterSplitChunks);
+    plugins.push(recheckAvailableModulesAfterSplitChunks, initialMarkdownChunks);
   }
 
   if (ENV.isProduction) {
@@ -361,9 +380,22 @@ const NO_SPLIT_PAGE_REGEXP = new RegExp(`[\\\\/]src[\\\\/]pages[\\\\/](${NO_SPLI
 const DESKTOP_MODERN_MODULE_REGEXP = /[\\/]src[\\/]desktopModern[\\/]/;
 const GUNTER_VIEW_IMPLEMENTATION_REGEXP =
   /[\\/]src[\\/]pages[\\/]worksheet[\\/]views[\\/]GunterView[\\/](?!(?:config|util|virtual)\.ts(?:[?|]|$))/;
+const ON_DEMAND_WORKSHEET_PATTERNS = [
+  /[\\/]worksheet[\\/]views[\\/](?:MapView|HierarchyMixView|HierarchyVerticalView)[\\/]/,
+  /[\\/]worksheet[\\/]views[\\/](?:ResourceView|HierarchyView)[\\/](?!(?:config|util)\.ts(?:[?|]|$))/,
+  /[\\/]worksheet[\\/]views[\\/]CustomWidgetView[\\/](?!valueBoundary\.ts(?:[?|]|$))/,
+  /[\\/]worksheet[\\/]components[\\/]ViewItems[\\/]lottie[\\/]/,
+  /[\\/]worksheet[\\/]components[\\/]DialogImportExcelCreate[\\/](?!(?:socketHandlers[\\/]|DialogUpload[\\/]UploadFile\.|SetImportExcelCreateWorksheetOrApp[\\/](?:WorksheetItem\.|index\.less)))/,
+  /[\\/]worksheet[\\/]common[\\/]WorksheetBody[\\/]ImportDataFromExcel[\\/](?:index\.ts|ImportDataFromExcel\.tsx|ImportExcel[\\/]|ImportConfig[\\/])/,
+  /[\\/]worksheet[\\/]common[\\/]PrintQrBarCode[\\/](?!(?:enum|genQrDataurl)\.ts(?:[?|]|$))/,
+];
+const DESKTOP_ASYNC_ANTD_REGEXP = /[\\/]node_modules[\\/]antd[\\/](?:es|lib)[\\/](?:table|steps|tree|pagination)[\\/]/;
+// markdown-it has its own nested entities version. Linkify and workflow steps also use linkify-it.
+const SHARED_MARKDOWN_REGEXP =
+  /(?:[\\/]node_modules[\\/](?:markdown-it|mdurl|punycode\.js)[\\/]|[\\/]src[\\/]components[\\/]Mingo[\\/]ChatBot[\\/]components[\\/]ReactRemarkable\.tsx(?:[?|]|$))/;
 const APP_ICON_RECOMMENDER_REGEXP = /[\\/]src[\\/]utils[\\/]domain[\\/]app[\\/]appIconRecommender\.ts(?:$|[?|])/;
 const ON_DEMAND_ASSISTANT_AND_CHAT_REGEXP =
-  /[\\/]src[\\/](?:components[\\/](?:Agent[\\/]|Mingo[\\/](?:modules[\\/]|ChatBot[\\/]components[\\/]|HelpAgentChat\.tsx))|pages[\\/]chat[\\/]containers[\\/]ChatPanel(?:Session(?:Info)?|Header)?[\\/])/;
+  /[\\/]src[\\/](?:components[\\/](?:Agent[\\/]|Mingo[\\/](?:modules[\\/]|ChatBot[\\/]components[\\/]|HelpAgentChat\.tsx))|pages[\\/]chat[\\/](?:containers[\\/](?:ChatPanel(?:Session(?:Info)?|Header)?|MessageView)[\\/]|components[\\/]Inbox[\\/](?:index\.tsx|components[\\/])|lib[\\/]addressBook[\\/]))/;
 const asyncAppIconRecommender = createAsyncVendorCacheGroup('async-app-icon-recommender', APP_ICON_RECOMMENDER_REGEXP);
 const CORE_CSS_ENTRY_REGEXP =
   /(?:[\\/]node_modules[\\/]antd[\\/]dist[\\/]reset\.css|[\\/]src[\\/]common[\\/]mdcss[\\/](?:themes[\\/][^\\/]+\.less|basic\.css|iconfont[\\/]mdfont\.css|animate\.css))(?:\?|$|\|)/i;
@@ -412,12 +444,23 @@ const isAppIconRecommenderModule = module =>
 const isGunterViewImplementation = module =>
   getModuleResourceCandidates(module).some(resource => GUNTER_VIEW_IMPLEMENTATION_REGEXP.test(resource));
 
+const isDesktopAsyncAntdModule = module =>
+  getModuleResourceCandidates(module).some(resource => DESKTOP_ASYNC_ANTD_REGEXP.test(resource));
+
+const isOnDemandWorksheetModule = module => {
+  // A module's directory alone cannot distinguish a dialog implementation from a shared helper.
+  const resource = module.resource || module.nameForCondition?.() || module.identifier?.() || '';
+  return ON_DEMAND_WORKSHEET_PATTERNS.some(pattern => pattern.test(resource));
+};
+
 // Shell assets belong to index.html, and app recommendations are fetched when needed.
 const shouldSplitModule = module =>
   !isNoSplitPageModule(module) &&
   !isDesktopModernModule(module) &&
   !isAppIconRecommenderModule(module) &&
   !isGunterViewImplementation(module) &&
+  !isDesktopAsyncAntdModule(module) &&
+  !isOnDemandWorksheetModule(module) &&
   // The desktop HTML loads common eagerly, even when all of a module's callers are lazy.
   !getModuleResourceCandidates(module).some(resource => ON_DEMAND_ASSISTANT_AND_CHAT_REGEXP.test(resource));
 
@@ -433,6 +476,11 @@ const getSplitChunksConfig = alonePath => {
       cacheGroups: {
         ...ASYNC_VENDOR_CACHE_GROUPS,
         asyncAppIconRecommender,
+        sharedMarkdown: {
+          ...createAsyncVendorCacheGroup(MARKDOWN_CHUNK_NAME, SHARED_MARKDOWN_REGEXP),
+          // A synchronous consumer such as an embedded entry gets the same factories as an async AI route.
+          chunks: 'all',
+        },
         worksheet: {
           name: 'worksheet',
           minChunks,
@@ -468,6 +516,7 @@ const getSplitChunksConfig = alonePath => {
     cacheGroups: {
       ...ASYNC_VENDOR_CACHE_GROUPS,
       asyncAppIconRecommender,
+      asyncAntdTableSteps: createAsyncVendorCacheGroup('async-antd-table-steps', DESKTOP_ASYNC_ANTD_REGEXP),
       common: {
         name: 'common',
         minChunks,
@@ -480,7 +529,7 @@ const getSplitChunksConfig = alonePath => {
         minSize: 30000,
         name: 'node_modules',
         minChunks,
-        test: /[\\/]node_modules[\\/]/,
+        test: module => isNodeModule(module) && !isDesktopAsyncAntdModule(module),
       },
       worksheet: {
         name: 'worksheet',

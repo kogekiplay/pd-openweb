@@ -1,6 +1,8 @@
 import { Base64 } from 'js-base64';
 import type { FunctionEvaluationControl } from 'src/utils/functionLibraryTypes';
 import exec from './exec';
+import { getFormulaTranslation } from './local';
+import { withFormulaTranslation } from './local/runtime';
 import { readFunctionLibraryParameters } from './releaseParameterBoundary';
 
 function runWithParams(control: FunctionEvaluationControl, formData: FunctionEvaluationControl[], langCode: unknown) {
@@ -14,7 +16,7 @@ function runWithParams(control: FunctionEvaluationControl, formData: FunctionEva
     }
   }
 
-  const result = exec(control, formData, { type: 'lib', langCode });
+  const result = withFormulaTranslation(getFormulaTranslation(langCode), () => exec(control, formData, { type: 'lib' }));
 
   if (!result) {
     console.error('Function did not return a synchronous result');

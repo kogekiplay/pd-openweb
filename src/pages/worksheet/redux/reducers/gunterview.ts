@@ -1,23 +1,4 @@
-import _ from 'lodash';
 import type { ReduxAction } from 'src/redux/types';
-
-export function groupingScroll(state = null, action: ReduxAction) {
-  switch (action.type) {
-    case 'CHANGE_GUNTER_GROUPING_SCROLL':
-      return action.data;
-    default:
-      return state;
-  }
-}
-
-export function chartScroll(state = { on: _.noop, off: _.noop }, action: ReduxAction) {
-  switch (action.type) {
-    case 'CHANGE_GUNTER_CHART_SCROLL':
-      return action.data;
-    default:
-      return state;
-  }
-}
 
 export function loading(state = true, action: ReduxAction<{ data: boolean }>) {
   switch (action.type) {

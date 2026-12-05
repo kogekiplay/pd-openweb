@@ -1,4 +1,4 @@
-import React, { Component, lazy, Suspense } from 'react';
+import React, { Component, useEffect, useState } from 'react';
 import { shallowEqual } from 'react-redux';
 import Trigger from '@rc-component/trigger';
 import _ from 'lodash';
@@ -10,15 +10,7 @@ import { PERMISSION_ENUM } from 'src/pages/Admin/enum';
 import { VIEW_TYPE_ICON } from 'src/pages/worksheet/constants/enum.js';
 import { pathCompletion } from 'src/utils/common';
 import bg from './img/customview.png';
-import Board from './lottie/board.json';
-import Calendar from './lottie/calendar.json';
-import Detail from './lottie/detail.json';
-import Gallery from './lottie/gallery.json';
-import Gunter from './lottie/gantt.json';
-import Map from './lottie/map.json';
-import Resource from './lottie/resources.json';
-import Structure from './lottie/structure.json';
-import Sheet from './lottie/table.json';
+import type { LottiePreviewProps } from './LottiePreview';
 
 const Wrap = styled.div`
   background-color: var(--color-background-primary);
@@ -162,12 +154,7 @@ const GuildWrap = styled.div`
     }
   }
   .rightCon {
-    /* 必须预留高度：里面的 Lottie 是 lazy() 懒加载的，外面包着
-       <Suspense fallback={null}>，所以首帧这一栏是空的 —— 弹层先以 36px 高度出现，
-       chunk 加载完（实测约 300ms）再突然撑到 270px，看起来就是"闪一下跳一下"，
-       而不是任何动画。预留之后首帧即最终尺寸，Lottie 到位后原地出现。
-       234px 是实测值：9 种视图类型的引导图尺寸完全一致（弹层 270 / 本栏 234 /
-       svg 235x171）。将来换引导图导致高度变化时，这个值要跟着改。 */
+    /* 9 种引导图尺寸一致，预留高度避免预览在动画就绪时跳动。 */
     min-height: 234px;
     > div {
       text-align: center;
@@ -181,50 +168,71 @@ const GuildText = {
   sheet: {
     title: _l('表格视图'),
     desc: _l('结构化展示大量数据，编辑更方便'),
-    img: Sheet,
+    loadAnimation: () => import('./lottie/table.json'),
   },
   board: {
     title: _l('看板视图'),
     desc: _l('以卡片形式展示数据，分配更灵活'),
-    img: Board,
+    loadAnimation: () => import('./lottie/board.json'),
   },
   calendar: {
     title: _l('日历视图'),
     desc: _l('按所在日期排列数据，日程安排更直观'),
-    img: Calendar,
+    loadAnimation: () => import('./lottie/calendar.json'),
   },
   gallery: {
     title: _l('画廊视图'),
     desc: _l('以图片为主要元素查看数据，浏览更高效'),
-    img: Gallery,
+    loadAnimation: () => import('./lottie/gallery.json'),
   },
   detail: {
     title: _l('详情视图'),
     desc: _l('聚焦数据详细内容，阅读更方便'),
-    img: Detail,
+    loadAnimation: () => import('./lottie/detail.json'),
   },
   structure: {
     title: _l('层级视图'),
     desc: _l('根据父-子关系展示数据，结构更清晰'),
-    img: Structure,
+    loadAnimation: () => import('./lottie/structure.json'),
   },
   map: {
     title: _l('地图视图'),
     desc: _l('按定位显示数据，区域分布更直观'),
-    img: Map,
+    loadAnimation: () => import('./lottie/map.json'),
   },
   gunter: {
     title: _l('甘特图'),
     desc: _l('以时间轴展示数据，项目管理更方便'),
-    img: Gunter,
+    loadAnimation: () => import('./lottie/gantt.json'),
   },
   resource: {
     title: _l('资源视图'),
     desc: _l('按所属资源展示数据，资源调度更方便'),
-    img: Resource,
+    loadAnimation: () => import('./lottie/resources.json'),
   },
 };
-const LoadableLottie = lazy(() => import('./LottiePreview'));
+function ViewAnimation({ loadAnimation }: { loadAnimation: () => Promise<{ default: LottiePreviewProps['animationData'] }> }) {
+  const [preview, setPreview] = useState<{
+    Player: React.ComponentType<LottiePreviewProps>;
+    data: LottiePreviewProps['animationData'];
+  }>();
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([import('./LottiePreview'), loadAnimation()]).then(
+      ([{ default: Player }, { default: data }]) => {
+        if (active) setPreview({ Player, data });
+      },
+      // The view can still be selected. Reopening the preview retries the load.
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, [loadAnimation]);
+
+  return preview ? <preview.Player animationData={preview.data} loop={false} autoplay /> : null;
+}
 export default class AddViewDisplayMenu extends Component<any, any> {
   static override propTypes = {};
   static defaultProps = {};
@@ -235,7 +243,6 @@ export default class AddViewDisplayMenu extends Component<any, any> {
       myPlugins: [],
       orgPlugins: [],
       loading: true,
-      guild: '',
       retract: [],
     };
   }
@@ -342,9 +349,7 @@ export default class AddViewDisplayMenu extends Component<any, any> {
                     <div className="guildDesc mTop8 textSecondary LineHeight20 Font13">{GuildText[id].desc}</div>
                   </div>
                   <div className="rightCon">
-                    <Suspense fallback={null}>
-                      <LoadableLottie animationData={GuildText[id].img} loop={false} autoplay />
-                    </Suspense>
+                    <ViewAnimation loadAnimation={GuildText[id].loadAnimation} />
                   </div>
                 </GuildWrap>
               }
@@ -373,16 +378,6 @@ export default class AddViewDisplayMenu extends Component<any, any> {
                 onClick={() =>
                   onClick({
                     id,
-                  })
-                }
-                onMouseEnter={() =>
-                  this.setState({
-                    guild: id,
-                  })
-                }
-                onMouseLeave={() =>
-                  this.setState({
-                    guild: '',
                   })
                 }
               >

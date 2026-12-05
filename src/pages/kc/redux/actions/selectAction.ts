@@ -71,7 +71,7 @@ export function selectSingleItem(item) {
     });
     dispatch({
       type: 'KC_CHANGE_SELECT_ALL',
-      value: newSelectedItems.equals(Set(list.filter(i => i))) && !kcState.params.get('keywords'),
+      value: newSelectedItems.equals(Set(list.filter(i => i))) && !kcState.params.keywords,
     });
   };
 }

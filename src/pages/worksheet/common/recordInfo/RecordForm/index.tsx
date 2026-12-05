@@ -145,25 +145,28 @@ function getTopHeight() {
 }
 
 function mergeTabData(tabData: FormControl[] = [], eventData: FormControl[] = [], dealFrom: number) {
-  const filterFn = (data: FormControl[] = []) => {
-    // 标签页下无可见字段，隐藏标签页
-    return data
-      .filter(tab => {
-        if (tab.type === 52 && tab.controlId !== 'detail') {
-          const childWidgets = eventData.filter(i => i.sectionId === tab.controlId);
-          return !_.every(childWidgets, c => !(controlState(c, dealFrom).visible && !c.hidden));
-        }
+  const fieldById = new Map<string, FormControl>();
+  const visibleSections = new Set<string>();
+  const sections = new Set(
+    tabData.filter(tab => tab.type === 52 && tab.controlId !== 'detail').map(tab => tab.controlId),
+  );
+  for (const field of eventData) {
+    if (!fieldById.has(field.controlId)) fieldById.set(field.controlId, field);
+    if (
+      field.sectionId &&
+      sections.has(field.sectionId) &&
+      !visibleSections.has(field.sectionId) &&
+      controlState(field, dealFrom).visible &&
+      !field.hidden
+    ) {
+      visibleSections.add(field.sectionId);
+    }
+  }
 
-        return true;
-      })
-      .filter(t => controlState(t, dealFrom).visible && !t.hidden);
-  };
-
-  const tabControls = tabData.map(t => {
-    const cur = _.find(eventData, e => e.controlId === t.controlId);
-    return { ...t, fieldPermission: _.get(cur, 'fieldPermission') };
-  });
-  return filterFn(tabControls);
+  return tabData
+    .filter(tab => tab.type !== 52 || tab.controlId === 'detail' || visibleSections.has(tab.controlId))
+    .map(tab => ({ ...tab, fieldPermission: fieldById.get(tab.controlId)?.fieldPermission }))
+    .filter(tab => controlState(tab, dealFrom).visible && !tab.hidden);
 }
 
 function RecordForm(props) {
@@ -281,8 +284,11 @@ function RecordForm(props) {
       const runtimeControl = control.controlId === undefined ? undefined : runtimeControlMap[control.controlId];
 
       return runtimeControl && runtimeControl.store
-        ? { ...control, store: runtimeControl.store,
-            value: control.type === 34 && control.value === undefined ? runtimeControl.value : control.value }
+        ? {
+            ...control,
+            store: runtimeControl.store,
+            value: control.type === 34 && control.value === undefined ? runtimeControl.value : control.value,
+          }
         : control;
     }),
     recordId,
@@ -299,7 +305,7 @@ function RecordForm(props) {
   // 事件导致的显隐，分栏折叠处要控制
   const [eventData, setEventData] = useState();
   const baseTabControls = mergeTabData(tabData, getRulesData, dealFrom);
-  const tabControlsWithEvent = mergeTabData(tabData, eventData || getRulesData, dealFrom);
+  const tabControlsWithEvent = eventData ? mergeTabData(tabData, eventData, dealFrom) : baseTabControls;
   // 事件联动触发重算时，可能出现短暂空结果，导致底部关联表格标签栏不渲染
   const tabControls = tabControlsWithEvent.length ? tabControlsWithEvent : baseTabControls;
   const defaultTabId = _.get(_.head(tabControls), 'controlId');

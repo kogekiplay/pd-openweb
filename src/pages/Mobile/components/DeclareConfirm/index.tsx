@@ -9,31 +9,33 @@ import { browserIsMobile } from 'src/utils/common';
 
 const Con = styled.div`
   text-align: left;
+  background-color: var(--color-background-primary);
+  color: var(--color-text-primary);
 
   a {
     text-decoration: none;
   }
   .reject {
     width: 100px;
-    color: #0097ef;
-    background-color: #f5f5f5;
+    color: var(--color-primary-text);
+    background-color: var(--color-background-secondary);
     &::before {
-      border-color: #f5f5f5 !important;
+      border-color: var(--color-background-secondary) !important;
     }
   }
   .alreadyReject {
     width: 100px;
-    color: red;
-    background-color: #ffe9e7;
+    color: var(--color-error-text);
+    background-color: var(--color-error-bg);
     &::before {
-      border-color: #ffe9e7 !important;
+      border-color: var(--color-error-border) !important;
     }
   }
   .agree {
-    color: #fff;
-    background-color: #0097ef;
+    color: var(--color-white);
+    background-color: var(--color-primary-solid);
     &::before {
-      border-color: #0097ef !important;
+      border-color: var(--color-primary-solid) !important;
     }
   }
   .am-button-small {
@@ -48,11 +50,11 @@ const Con = styled.div`
     font-size: var(--font-md) !important;
     padding: 0 var(--space-8) !important;
     &.reject {
-      color: #757575;
-      background-color: #fff;
+      color: var(--color-text-secondary);
+      background-color: var(--color-background-primary);
       &:hover {
-        color: #1e88e5;
-        background-color: #f5f5f5;
+        color: var(--color-primary-text);
+        background-color: var(--color-background-hover);
       }
     }
     border: none;

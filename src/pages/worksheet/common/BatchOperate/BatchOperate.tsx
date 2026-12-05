@@ -11,7 +11,6 @@ import { mdNotification } from 'ming-ui/functions';
 import worksheetAjax from 'src/api/worksheet';
 import processAjax from 'src/pages/workflow/api/process';
 import { batchEditRecord } from 'worksheet/common/BatchEditRecord';
-import { printQrBarCode } from 'worksheet/common/PrintQrBarCode';
 import { refreshRecord } from 'worksheet/common/RefreshRecordDialog';
 import DropMotion from 'worksheet/components/Animations/DropMotion';
 import IconText from 'worksheet/components/IconText';
@@ -385,7 +384,7 @@ class BatchOperate extends React.Component<any, any> {
       return;
     }
 
-    printQrBarCode({
+    const options = {
       isCharge,
       printType,
       appId,
@@ -396,7 +395,11 @@ class BatchOperate extends React.Component<any, any> {
       controls,
       selectedRows,
       ...this.getFilterArgs(),
-    });
+    };
+    void import('worksheet/common/PrintQrBarCode').then(
+      ({ printQrBarCode }) => printQrBarCode(options),
+      () => alert(_l('加载失败，请重试'), 3),
+    );
   };
 
   findLastId(ids) {

@@ -10,6 +10,8 @@ export default function widthProvider(GridOutComponent) {
       ready: false,
     };
     mounted = false;
+    widthTimer?: ReturnType<typeof setTimeout>;
+    fullscreenTimer?: ReturnType<typeof setTimeout>;
 
     override componentDidMount() {
       this.mounted = true;
@@ -33,14 +35,16 @@ export default function widthProvider(GridOutComponent) {
           const countryLayerChart = document.querySelector('.countryLayerChart');
 
           if (countryLayerChart) {
-            setTimeout(() => this.onWindowResize(width), 0);
+            clearTimeout(this.widthTimer);
+            this.widthTimer = setTimeout(() => this.onWindowResize(width), 0);
           } else {
             this.onWindowResize(width);
           }
         }
 
         if (prevProps.isFullscreen !== this.props.isFullscreen && !this.props.isFullscreen) {
-          setTimeout(() => {
+          clearTimeout(this.fullscreenTimer);
+          this.fullscreenTimer = setTimeout(() => {
             this.onWindowResize();
           }, 100);
         }
@@ -49,7 +53,9 @@ export default function widthProvider(GridOutComponent) {
 
     override componentWillUnmount() {
       this.mounted = false;
-      delete window.customPageWindowResize;
+      clearTimeout(this.widthTimer);
+      clearTimeout(this.fullscreenTimer);
+      if (window.customPageWindowResize === this.onWindowResize) delete window.customPageWindowResize;
       this.resizeObserver && this.resizeObserver.disconnect();
     }
 

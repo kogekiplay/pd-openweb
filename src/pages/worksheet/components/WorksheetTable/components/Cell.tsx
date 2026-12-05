@@ -143,6 +143,10 @@ const AddChildBtn = styled.div`
   color: var(--color-text-tertiary);
   border-radius: var(--radius-sm);
   background: var(--color-background-primary);
+  &.verticalCenter {
+    top: 50%;
+    transform: translateY(-50%);
+  }
   .icon {
     font-size: var(--font-2xl);
   }
@@ -442,7 +446,7 @@ function Cell(props) {
     cellStyle.height = 34;
   }
 
-  if (grid.id.startsWith('top') && columnHeadHeight > 34 && wrapControlName !== false) {
+  if (grid.id.startsWith('top') && columnHeadHeight > 34 && Boolean(wrapControlName)) {
     className += ' wrapControlName';
     if (headTitleCenter) {
       className += ' headAlignCenter';
@@ -667,6 +671,8 @@ function Cell(props) {
     const addSubRecordVisible = allowAdd && lineEditable && addChildControl && controlState(addChildControl).editable;
 
     const showShortcutTip = !(isSubList || isRelateRecordList) && !get(treeTableViewData, 'expandedAllKeys.' + row.key);
+    const isSingleLineRow =
+      rowHeight === 34 || rowHeightEnum === 0 || (rowHeightEnum === undefined && rowHeight <= 44);
     return (
       <CellCon
         className={cx('expandCell', `row-${includes(['head', 'foot'], cellType) ? cellType : rowIndex}`, {
@@ -683,8 +689,7 @@ function Cell(props) {
               highlight:
                 needHightLight ||
                 String(window[`activeRowIndex-${tableId}`]) === String(isHorizontal ? rowIndex : columnIndex),
-              verticalCenter:
-                rowHeight === 34 || rowHeightEnum === 0 || (rowHeightEnum === undefined && rowHeight <= 44),
+              verticalCenter: isSingleLineRow,
             },
           )}
           style={{
@@ -737,7 +742,9 @@ function Cell(props) {
         {addSubRecordVisible && (
           <Tooltip mouseEnterDelay={0.6} title={_l('添加子记录')} placement="bottom">
             <AddChildBtn
-              className={cx('addChildBtn hoverShow hoverColorPrimary', tableType)}
+              className={cx('addChildBtn hoverShow hoverColorPrimary', tableType, {
+                verticalCenter: isSingleLineRow,
+              })}
               style={{ right: lineEditable && cellEditable ? 36 : 8 }}
               onClick={() => {
                 if (_.isFunction(actions.handleAddNewRecord)) {

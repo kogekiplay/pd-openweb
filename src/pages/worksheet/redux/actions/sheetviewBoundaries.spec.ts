@@ -6,6 +6,7 @@ globalThis.window = { shareState: {} };
 type Action = { type: string; [key: string]: unknown };
 type Thunk = (dispatch: (action: Action | Thunk) => unknown, getState: () => Record<string, unknown>) => unknown;
 interface Actions {
+  abortRequest: () => Thunk;
   fetchRows: (options?: { updateWorksheetControls?: boolean }) => Thunk;
   updateControlOfRow: (
     args: {
@@ -69,6 +70,7 @@ const stubs: Record<string, unknown> = {
     getFiltersForGroupedView: () => ({}),
     getListStyle: () => ({ time: 1, styles: [] }),
   },
+  './viewRequests': require('./viewRequests.ts'),
   './navFilter.js': { updateNavGroup: () => ({ type: 'TEST_NAV_REFRESH' }) },
   './util.js': { sortDataByGroupItems: (groups: unknown) => groups },
 };
@@ -99,7 +101,6 @@ function state(view = true): Record<string, unknown> {
       quickFilter: [],
       navGroupFilters: [],
       sheetview: {
-        abortController: new AbortController(),
         sheetFetchParams: { pageIndex: 1, sortControls: [] },
         sheetViewConfig: { columnStyles: {}, allWorksheetIsSelected: false, sheetSelectedRows: [] },
         sheetViewData: {
@@ -215,10 +216,13 @@ async function run(): Promise<void> {
   ]);
 
   const cancelled = state();
-  const sheet = cancelled['sheet'] as { sheetview: { abortController: AbortController } };
-  sheet.sheetview.abortController.abort();
+  const cancelledActions: Action[] = [];
+  const getCancelledState = () => cancelled;
+  const dispatch = (action: Action | Thunk): unknown =>
+    typeof action === 'function' ? action(dispatch, getCancelledState) : cancelledActions.push(action);
   fetchResponse = { resultCode: 1 };
-  const cancelledActions = runThunk(actions.fetchRows(), cancelled);
+  dispatch(actions.fetchRows());
+  dispatch(actions.abortRequest());
   await settle();
   assert.ok(
     !cancelledActions.some(action => action.type === 'WORKSHEET_SHEETVIEW_FETCH_ROWS'),

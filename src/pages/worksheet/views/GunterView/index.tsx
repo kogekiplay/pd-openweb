@@ -13,6 +13,8 @@ import { browserIsMobile } from 'src/utils/common';
 import GunterChart from './Chart';
 import SelectionIndicator from './components/SelectionIndicator';
 import GunterDirectory from './Directory';
+import { GunterScrollContext } from './scrollContext';
+import { createGunterScrollController } from './scrollState';
 import { getMaxTime } from './util';
 import './index.less';
 
@@ -31,6 +33,13 @@ const Drag = styled.div(
 );
 const isGunterExport = location.href.includes('gunterExport');
 let Gunter = class Gunter extends Component<any, any> {
+  readonly scrollController = createGunterScrollController();
+  unbindScroll?: () => void;
+  refreshTimer?: ReturnType<typeof setTimeout>;
+  setRoot = (node: HTMLDivElement | null) => {
+    this.scrollController.root = node;
+  };
+
   constructor(props) {
     super(props);
     const { view } = props;
@@ -43,6 +52,8 @@ let Gunter = class Gunter extends Component<any, any> {
 
   override componentDidMount() {
     const { view, updateViewConfig, noLoadAtDidMount } = this.props;
+    this.unbindScroll = this.props.bindGunterScroll(this.scrollController);
+    const binding = this.unbindScroll;
     const { calendartype } = view.advancedSetting;
     updateViewConfig();
     this.handleInitGroupingVisible(view.viewId);
@@ -59,20 +70,23 @@ let Gunter = class Gunter extends Component<any, any> {
 
       if (!noLoadAtDidMount) {
         this.props.fetchRows(grouping => {
-          this.props.updataPeriodType(periodType, getMaxTime(grouping));
+          if (this.unbindScroll === binding) this.props.updataPeriodType(periodType, getMaxTime(grouping));
         });
       } else {
         this.props.updataPeriodType(periodType);
       }
     }
 
-    const viewEl = document.querySelector(`.gunterView-${view.viewId}`);
+    const viewEl = this.scrollController.root;
     this.setState({
       maxWidth: viewEl ? (60 / 100) * viewEl.offsetWidth : 0,
     });
   }
 
   override componentWillUnmount() {
+    clearTimeout(this.refreshTimer);
+    this.unbindScroll?.();
+    this.unbindScroll = undefined;
     this.props.destroyGunterView();
   }
 
@@ -80,10 +94,17 @@ let Gunter = class Gunter extends Component<any, any> {
     if (!shallowEqual(prevProps, this.props)) {
       const { view } = this.props;
 
-      if (view.viewId !== prevProps.view.viewId) {
+      if (
+        view.viewId !== prevProps.view.viewId ||
+        view.worksheetId !== prevProps.view.worksheetId ||
+        this.props.base.chartId !== prevProps.base.chartId
+      ) {
+        clearTimeout(this.refreshTimer);
+        this.unbindScroll?.();
+        this.unbindScroll = this.props.bindGunterScroll(this.scrollController);
         this.handleInitGroupingVisible(view.viewId);
-        prevProps.updateViewConfig();
-        prevProps.resetLoadGunterView();
+        this.props.updateViewConfig();
+        this.props.resetLoadGunterView();
         this.setState({
           directoryWidth: this.getDirectoryWidth(view.viewId),
         });
@@ -95,7 +116,7 @@ let Gunter = class Gunter extends Component<any, any> {
         view.advancedSetting.navfilters !== prevProps.view.advancedSetting.navfilters ||
         !_.isEqual(view.moreSort, prevProps.view.moreSort)
       ) {
-        prevProps.resetLoadGunterView();
+        this.props.resetLoadGunterView();
         this.setState({
           directoryWidth: this.getDirectoryWidth(view.viewId),
         });
@@ -103,21 +124,21 @@ let Gunter = class Gunter extends Component<any, any> {
 
       if (view.advancedSetting.calendartype !== prevProps.view.advancedSetting.calendartype) {
         const type = view.advancedSetting.calendartype ? Number(view.advancedSetting.calendartype) : PERIOD_TYPE.day;
-        prevProps.changeViewType(type);
+        this.props.changeViewType(type, this.scrollController);
       }
 
       if (view.advancedSetting.unweekday !== prevProps.view.advancedSetting.unweekday) {
-        prevProps.updateViewConfig();
-        prevProps.refreshGunterView();
+        this.props.updateViewConfig();
+        this.props.refreshGunterView();
       }
 
       if (view.advancedSetting.colorid !== prevProps.view.advancedSetting.colorid) {
-        prevProps.updateViewConfig();
-        prevProps.updateRecordTimeBlockColor();
+        this.props.updateViewConfig();
+        this.props.updateRecordTimeBlockColor();
       }
 
       if (view.advancedSetting.clicktype !== prevProps.view.advancedSetting.clicktype) {
-        prevProps.updateViewConfig();
+        this.props.updateViewConfig();
       }
 
       if (
@@ -130,8 +151,8 @@ let Gunter = class Gunter extends Component<any, any> {
         view.advancedSetting.navtitle !== prevProps.view.advancedSetting.navtitle ||
         view.advancedSetting.customitems !== prevProps.view.advancedSetting.customitems
       ) {
-        prevProps.updateViewConfig();
-        prevProps.fetchRows();
+        this.props.updateViewConfig();
+        this.props.fetchRows();
       }
 
       if (
@@ -141,9 +162,10 @@ let Gunter = class Gunter extends Component<any, any> {
         view.coverCid !== prevProps.view.coverCid
       ) {
         // 等待 Worksheet/SaveWorksheetView 接口更新 displayControls 后再重新请求
-        setTimeout(() => {
-          prevProps.updateViewConfig();
-          prevProps.fetchRows();
+        clearTimeout(this.refreshTimer);
+        this.refreshTimer = setTimeout(() => {
+          this.props.updateViewConfig();
+          this.props.fetchRows();
         }, 200);
       }
     }
@@ -166,55 +188,56 @@ let Gunter = class Gunter extends Component<any, any> {
     const { directoryWidth, dragMaskVisible, maxWidth } = this.state;
     const isMobile = browserIsMobile() || layoutType === 'mobile';
     return (
-      <div
-        className={cx('gunterView flexRow', `gunterView-${view.viewId}`, {
-          gunterViewLoading: loading,
-        })}
-      >
-        {groupingVisible && !isMobile && (
-          <Fragment>
-            {dragMaskVisible && (
-              <DragMask
-                value={directoryWidth}
-                min={210}
-                max={maxWidth}
-                onChange={value => {
-                  const { chartScroll, groupingScroll } = this.props;
+      <GunterScrollContext.Provider value={this.scrollController}>
+        <div
+          ref={this.setRoot}
+          className={cx('gunterView flexRow', `gunterView-${view.viewId}`, {
+            gunterViewLoading: loading,
+          })}
+        >
+          {groupingVisible && !isMobile && (
+            <Fragment>
+              {dragMaskVisible && (
+                <DragMask
+                  value={directoryWidth}
+                  min={210}
+                  max={maxWidth}
+                  onChange={value => {
+                    const { chartScroll, groupingScroll } = this.scrollController.getSnapshot();
+                    this.setState({
+                      dragMaskVisible: false,
+                      directoryWidth: value,
+                    });
+                    safeLocalStorageSetItem(`gunterDirectoryWidth-${view.viewId}`, value);
+                    chartScroll?.refresh();
+                    chartScroll?._execEvent('scroll');
+                    groupingScroll?.refresh();
+                    groupingScroll?._execEvent('scroll');
+                  }}
+                />
+              )}
+              <GunterDirectory width={directoryWidth} />
+              <Drag
+                left={directoryWidth}
+                onMouseDown={() =>
                   this.setState({
-                    dragMaskVisible: false,
-                    directoryWidth: value,
-                  });
-                  safeLocalStorageSetItem(`gunterDirectoryWidth-${view.viewId}`, value);
-                  chartScroll.refresh();
-
-                  chartScroll._execEvent('scroll');
-
-                  groupingScroll.refresh();
-
-                  groupingScroll._execEvent('scroll');
-                }}
+                    dragMaskVisible: true,
+                  })
+                }
               />
-            )}
-            <GunterDirectory width={directoryWidth} />
-            <Drag
-              left={directoryWidth}
-              onMouseDown={() =>
-                this.setState({
-                  dragMaskVisible: true,
-                })
-              }
-            />
-          </Fragment>
-        )}
-        <GunterChart isMobile={isMobile} />
-        {!loading && !isMobile && <SelectionIndicator />}
-      </div>
+            </Fragment>
+          )}
+          <GunterChart isMobile={isMobile} />
+          {!loading && !isMobile && <SelectionIndicator />}
+        </div>
+      </GunterScrollContext.Provider>
     );
   }
 };
 Gunter = connect(
   (state: RootState) => ({
-    ..._.pick(state.sheet.gunterView, ['loading', 'groupingVisible', 'chartScroll', 'groupingScroll']),
+    ..._.pick(state.sheet.gunterView, ['loading', 'groupingVisible']),
+    base: state.sheet.base,
   }),
   dispatch => bindActionCreators(actions, dispatch),
 )(Gunter);

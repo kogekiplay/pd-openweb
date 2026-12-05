@@ -2,6 +2,7 @@ import { Component } from 'react';
 import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { browserIsMobile } from 'src/utils/common';
 import './SearchInput.less';
@@ -70,7 +71,7 @@ export default class SearchInput extends Component<any, any> {
       !isFocus && searchIcon ? (
         <span onClick={handleIconClick}>{searchIcon}</span>
       ) : (
-        <i className="icon icon-search textTertiary" onClick={handleIconClick} />
+        <Icon icon="search" className="textTertiary" onClick={handleIconClick} />
       );
     return (
       <div
@@ -129,8 +130,9 @@ export default class SearchInput extends Component<any, any> {
               }}
             />
           )}
-          <i
-            className={cx('icon icon-cancel Hand textTertiary', {
+          <Icon
+            icon="cancel"
+            className={cx('Hand textTertiary', {
               none: !value,
             })}
             onClick={() => {
@@ -148,7 +150,7 @@ export default class SearchInput extends Component<any, any> {
                   onOk(value, { isCaseSensitive: !isCaseSensitive });
                 }}
               >
-                <i className="icon icon-case"></i>
+                <Icon icon="case" />
               </div>
             </Tooltip>
           )}

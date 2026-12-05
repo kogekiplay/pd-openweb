@@ -10,11 +10,13 @@ import customApi from 'statistics/api/custom.js';
 import reportConfigApi from 'statistics/api/reportConfig';
 import { reportTypes } from 'statistics/Charts/common';
 import { formatFilterValuesToServer } from 'worksheet/common/Sheet/QuickFilter/utils';
+import { createLatestRequest } from 'src/common/latestRequest';
 import { defaultConfig } from 'src/pages/customPage/components/ConfigSideWrap/defaultConfig';
 import { formatControlsData } from 'src/pages/widgetConfig/util/data';
 import { formatValuesOfCondition } from 'src/pages/worksheet/common/WorkSheetFilter/util';
 import { updateSheetListAppItem } from 'src/pages/worksheet/redux/actions/sheetList';
 import type { RootState } from 'src/redux/types';
+import type { FormControl } from 'src/utils/controlTypes';
 import ConfigHeader from './ConfigHeader';
 import * as actions from './redux/action';
 import {
@@ -27,7 +29,6 @@ import {
 } from './util';
 import WebLayout from './webLayout';
 import './index.less';
-import type { FormControl } from 'src/utils/controlTypes';
 
 const MobileLayout = lazy(() => import('./mobileLayout'));
 
@@ -73,6 +74,8 @@ let CustomPage = class CustomPage extends Component<any, any> {
     displayType: 'web',
   };
 
+  readonly pageRequest = createLatestRequest();
+
   override componentDidMount() {
     this.props.updatePageInfo({
       loadFilterComponentCount: 0,
@@ -80,7 +83,12 @@ let CustomPage = class CustomPage extends Component<any, any> {
     this.getPageData();
   }
 
+  override componentDidUpdate(prevProps) {
+    if (prevProps.ids.worksheetId !== this.props.ids.worksheetId) this.getPageData();
+  }
+
   override componentWillUnmount() {
+    this.pageRequest.cancel();
     this.props.updatePageInfo({
       loadFilterComponentCount: 0,
     });
@@ -90,11 +98,11 @@ let CustomPage = class CustomPage extends Component<any, any> {
     const { ids, updatePageInfo, updateLoading } = this.props;
     const pageId = ids.worksheetId;
     updateLoading(true);
-    customApi
-      .getPage({
-        appId: pageId,
-      })
+    const request = customApi.getPage({ appId: pageId });
+    const { isCurrent, finish } = this.pageRequest.start(request);
+    return request
       .then(({ components, apk, version, adjustScreen, config, imageUrl, previewUrl }) => {
+        if (!isCurrent() || this.props.ids.worksheetId !== pageId) return;
         components = updateLayout(fillObjectId(components), config);
         updatePageInfo({
           components,
@@ -116,7 +124,14 @@ let CustomPage = class CustomPage extends Component<any, any> {
         this.$originImageUrl = imageUrl;
         this.$originPreviewUrl = previewUrl;
       })
-      .finally(() => updateLoading(false));
+      .catch(() => {
+        // The API handles error feedback.
+      })
+      .finally(() => {
+        if (!isCurrent() || this.props.ids.worksheetId !== pageId) return;
+        finish();
+        updateLoading(false);
+      });
   };
   handleBack = () => {
     const { updateModified, updateEditPageVisible } = this.props;

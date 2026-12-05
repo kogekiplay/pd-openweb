@@ -133,7 +133,7 @@ const GroupedHoverButton = styled(Button)`
         line-height: 1;
       }
       .groupedChevron {
-        color: #9d9d9d;
+        color: var(--color-text-tertiary);
         font-size: var(--font-xs);
         line-height: 1;
         flex-shrink: 0;
@@ -141,7 +141,7 @@ const GroupedHoverButton = styled(Button)`
       }
     }
   }
-  /* 视图行操作（isOperates）：基于详情样式的覆盖层 —— 白底 + #DDD 边、26/32 高、8px 横向 padding */
+  /* 视图行操作（isOperates）：基于详情样式的覆盖层 —— 主表面底 + 主边框、26/32 高、8px 横向 padding */
   ${props =>
     props.operateHeight &&
     `&.recordCustomButton.ming.Button {
@@ -152,8 +152,8 @@ const GroupedHoverButton = styled(Button)`
       min-width: 0 !important;
       padding: 0 var(--space-2) !important;
       font-size: var(--font-xs) !important;
-      background-color: #FFFFFF !important;
-      border: 1px solid #DDDDDD !important;
+      background-color: var(--color-background-primary) !important;
+      border: 1px solid var(--color-border-primary) !important;
       &:hover,
       &.active {
         background-color: var(--color-background-secondary) !important;
@@ -223,7 +223,7 @@ const GroupedIconTextCon = styled.div`
   .groupedChevron {
     margin-left: 3px;
     font-size: var(--font-xs);
-    color: #9d9d9d;
+    color: var(--color-text-tertiary);
     vertical-align: middle;
   }
 `;
@@ -248,7 +248,7 @@ function getButtonWidth(button, type, maxNameWidth?: number | undefined) {
       div.style.left = '200px';
       div.style.top = '200px';
       div.style.zIndex = '99999';
-      div.style.backgroundColor = '#ffffff';
+      div.style.backgroundColor = 'var(--color-background-primary)';
     }
 
     div.style.display = 'inline-block';
@@ -288,7 +288,7 @@ function renderGroupIcon(group) {
   const { icon, iconUrl, iconColor, showIcon, style } = group || {};
   // 仅图标 (style==='icon') 时强制保留图标，否则跟随 acstyle.icon（showIcon）开关
   if (showIcon === false && style !== 'icon') return null;
-  const color = iconColor || '#757575';
+  const color = iconColor || 'var(--color-text-secondary)';
   const useSvg = !!iconUrl && !!icon && (String(icon).endsWith('_svg') || String(icon).startsWith('sys_'));
 
   if (useSvg) {
@@ -431,7 +431,7 @@ function GroupedIconTextButton(props) {
           const { icon, iconUrl, iconColor, showIcon, style } = group;
           // 仅图标 (style==='icon') 时强制保留，否则跟随 acstyle.icon 开关
           if (showIcon === false && style !== 'icon') return null;
-          const color = iconColor || '#757575';
+          const color = iconColor || 'var(--color-text-secondary)';
           const useSvg = !!iconUrl && !!icon && (String(icon).endsWith('_svg') || String(icon).startsWith('sys_'));
 
           if (useSvg) {

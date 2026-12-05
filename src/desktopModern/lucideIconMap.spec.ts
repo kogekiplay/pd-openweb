@@ -6,15 +6,27 @@ const path: typeof import('node:path') = require('node:path');
 const React: typeof import('react') = require('react');
 const {
   ArrowDown,
+  ArrowDownWideNarrow,
+  ArrowLeftRight,
   ArrowUp,
+  ArrowUpNarrowWide,
   Boxes,
   Building2,
+  CaseSensitive,
+  Clock,
+  Eye,
+  FileCheck,
   LayoutGrid,
   Palette,
   Puzzle,
+  QrCode,
+  Save,
+  Send,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Store,
+  UserPlus,
 }: typeof import('lucide-react') = require('lucide-react');
 const { renderToStaticMarkup }: typeof import('react-dom/server') = require('react-dom/server');
 const { installRequireHook } = require('../../scripts/spec-harness.ts') as { installRequireHook: () => void };
@@ -458,6 +470,30 @@ assert.equal(getDesktopLucideIcon('score-down'), ArrowDown, 'score-down 应映�
 // 12. Wave 6 Track 6B：IndexSide 顶部 4 个原生入口图标映射回归
 for (const indexSideIcon of ['dynamic-empty', 'task_basic_application', 'sidebar_knowledge', 'hr_home']) {
   assert.ok(getDesktopLucideIcon(indexSideIcon), `IndexSide 顶部入口图标未命中 Lucide: ${indexSideIcon}`);
+}
+
+// 13. Wave 7 Track 7D：审批工作流、显隐列、讨论筛选、大小写敏感与二维码高频图标映射回归
+const wave7dIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+  ['sp_post_exchange_white', ArrowLeftRight],
+  ['person_add', UserPlus],
+  ['countersign', UserPlus],
+  ['save1', Save],
+  ['start_time', Clock],
+  ['workflow_ea', FileCheck],
+  ['send', Send],
+  ['table_eye', Eye],
+  ['filter_list', SlidersHorizontal],
+  ['Subtable_Collapse', ArrowDownWideNarrow],
+  ['Subtable_Expand', ArrowUpNarrowWide],
+  ['case', CaseSensitive],
+  ['qr_code', QrCode],
+];
+for (const [iconName, expected] of wave7dIcons) {
+  assert.equal(
+    getDesktopLucideIcon(iconName),
+    expected,
+    `Wave 7D 高频图标 ${iconName} 必须映射到预期 Lucide 组件`,
+  );
 }
 
 const uniqueComponents = new Set(Object.values(LUCIDE_ICON_MAP));

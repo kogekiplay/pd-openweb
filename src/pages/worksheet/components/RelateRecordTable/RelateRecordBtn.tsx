@@ -8,7 +8,6 @@ import { Icon, Menu, MenuItem } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import BatchOperate from 'worksheet/common/BatchOperate/BatchOperate';
 import PrintList from 'worksheet/common/BatchOperate/PrintList';
-import { importDataFromExcel } from 'worksheet/common/WorksheetBody/ImportDataFromExcel';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import type { RecordRow } from 'src/utils/controlTypes';
@@ -224,19 +223,23 @@ export default function RelateRecordBtn(props) {
                       return;
                     }
 
-                    importDataFromExcel({
-                      isFromRelateRecord: true,
-                      isCharge,
-                      appId,
-                      worksheetId: worksheetId,
-                      worksheetName: worksheetInfo.name,
-                      hideControlIds: [control.controlId, control.sourceControlId],
-                      extendOptions: {
-                        controlId: control.controlId,
-                        rowId: recordId,
-                        masterSheetId: masterWorksheetId,
-                      },
-                    });
+                    void import('worksheet/common/WorksheetBody/ImportDataFromExcel').then(
+                      ({ importDataFromExcel }) =>
+                        importDataFromExcel({
+                          isFromRelateRecord: true,
+                          isCharge,
+                          appId,
+                          worksheetId: worksheetId,
+                          worksheetName: worksheetInfo.name,
+                          hideControlIds: [control.controlId, control.sourceControlId],
+                          extendOptions: {
+                            controlId: control.controlId,
+                            rowId: recordId,
+                            masterSheetId: masterWorksheetId,
+                          },
+                        }),
+                      () => alert(_l('加载失败，请重试'), 3),
+                    );
                   }}
                 >
                   <Icon icon="worksheet_import" className="Font16 textSecondary" />

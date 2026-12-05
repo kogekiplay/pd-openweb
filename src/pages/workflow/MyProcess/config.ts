@@ -48,54 +48,6 @@ export const ACTION_TYPES = {
   },
 };
 
-export const TYPE_TO_STYLE = {
-  approve: {
-    icon: 'workflow_ea',
-    bg: '#a00416',
-    shallowBg: '#a0041633',
-  },
-  notice: {
-    icon: 'send',
-    bg: '#FFA340',
-    shallowBg: '#ffa34033',
-  },
-  edit: {
-    icon: 'edit',
-    bg: '#1677ff',
-    shallowBg: '#1677ff33',
-  },
-  workflow: {
-    icon: 'workflow',
-    bg: '#1677ff',
-    shallowBg: '#1677ff33',
-  },
-  default: {
-    icon: 'workflow',
-    bg: '#757575',
-    shallowBg: '#75757533',
-  },
-  delayed: {
-    icon: 'workflow_delayed',
-    bg: '#4c7d9e',
-    shallowBg: '#4c7d9e33',
-  },
-  subprocess: {
-    icon: 'subprocess',
-    bg: '#4c7d9e',
-    shallowBg: '#4c7d9e33',
-  },
-  print: {
-    icon: 'print',
-    bg: '#4c7d9e',
-    shallowBg: '#4c7d9e33',
-  },
-  pbc: {
-    icon: 'pbc',
-    bg: '#4c7d9e',
-    shallowBg: '#4c7d9e33',
-  },
-};
-
 export const FLOW_NODE_TYPE_STATUS = {
   3: {
     0: { text: _l('待填写'), color: 'var(--color-text-secondary)' },

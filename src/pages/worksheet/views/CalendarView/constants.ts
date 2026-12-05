@@ -80,8 +80,7 @@ const formatsByWeekBegin = Array.from({ length: 7 }, (_, weekBegin) => {
 export const getCalendarViewFormats = (weekBegin = 1) => formatsByWeekBegin[weekBegin] ?? formatsByWeekBegin[1];
 
 export const DEFAULT_COLOR = 'var(--color-primary-transparent)';
-export const DEFAULT_BORDER_COLOR_DARK = 'rgba(255, 255, 255, 0.12)';
-export const DEFAULT_BORDER_COLOR_LIGHT = 'rgba(0, 0, 0, 0.12)';
+export const DEFAULT_BORDER_COLOR = 'var(--color-border-primary)';
 export const DEFAULT_TEXT_COLOR = 'var(--color-text-primary)';
 
 export const EVENT_TAB_KEY_BY_INDEX = {

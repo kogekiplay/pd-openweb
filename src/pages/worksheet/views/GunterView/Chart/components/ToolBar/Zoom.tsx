@@ -8,6 +8,7 @@ import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import * as actions from 'worksheet/redux/actions/gunterview';
 import { PERIOD_TYPE, PERIODS } from 'worksheet/views/GunterView/config';
+import { withGunterScroll } from 'worksheet/views/GunterView/scrollContext';
 import type { RootState } from 'src/redux/types';
 import { browserIsMobile } from 'src/utils/common';
 
@@ -25,16 +26,15 @@ let Zoom = class Zoom extends Component<any, any> {
 
   constructor(props) {
     super(props);
-    window.isZoom = true;
     this.isMobile = browserIsMobile();
   }
 
   handleReduce = () => {
-    if (!window.isZoom) {
+    if (!this.props.scrollController.zoomReady) {
       return;
     }
 
-    window.isZoom = false;
+    this.props.scrollController.zoomReady = false;
     const { periodType } = this.props;
     PERIODS.forEach((item, index) => {
       if (item.value === periodType) {
@@ -55,11 +55,11 @@ let Zoom = class Zoom extends Component<any, any> {
     });
   };
   handleAdd = () => {
-    if (!window.isZoom) {
+    if (!this.props.scrollController.zoomReady) {
       return;
     }
 
-    window.isZoom = false;
+    this.props.scrollController.zoomReady = false;
     const { periodType } = this.props;
     PERIODS.forEach((item, index) => {
       if (item.value === periodType) {
@@ -117,5 +117,5 @@ let Zoom = class Zoom extends Component<any, any> {
 Zoom = connect(
   (state: RootState) => ({ ..._.pick(state.sheet.gunterView, ['periodType', 'zoom']) }),
   dispatch => bindActionCreators(actions, dispatch),
-)(Zoom);
+)(withGunterScroll(Zoom));
 export default Zoom;

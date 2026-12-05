@@ -7,7 +7,7 @@ import styled from 'styled-components';
 import { SearchFn } from 'src/pages/widgetConfig/util';
 import { emitter } from 'src/utils/common';
 import type { FormControl } from 'src/utils/controlTypes';
-import { functionDetails, functionTypes, getFunctionDescription } from '../enum';
+import { functionDetails, functionTypes, getFunctionDescription } from '../functionHelp';
 
 const ExpandIcon = styled.i<{ isActive?: boolean | undefined }>`
   display: inline-block;

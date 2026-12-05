@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import { useDeepCompareEffect } from 'react-use';
@@ -9,8 +9,10 @@ import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import report from 'statistics/api/report';
 import { reportTypes } from 'statistics/Charts/common';
+import type { ReportConfiguration } from 'statistics/common/reportConfigUtils';
 import { version } from 'statistics/common/reportConfigUtils';
 import { fillValueMap } from 'statistics/common/reportDataUtils';
+import { createLatestRequest } from 'src/common/latestRequest';
 import { formatFiltersGroup } from 'src/pages/customPage/components/editWidget/filter/util';
 import { formatLinkageFiltersGroup } from 'src/pages/customPage/util';
 import type { RootState } from 'src/redux/types';
@@ -19,6 +21,14 @@ import Chart from '../components/Chart';
 import ChartFilter from '../components/Chart/Filter';
 import ChartSort from '../components/Chart/Sort';
 import * as actions from './redux/actions';
+
+type MobileReportData = Partial<ReportConfiguration> &
+  Pick<ReportConfiguration['filter'], 'rangeType' | 'rangeValue' | 'filterRangeId'> & {
+    appType?: number | undefined;
+    particleSizeType?: number | undefined;
+    reportId?: string | undefined;
+    status?: number | undefined;
+  };
 
 const ModalContent = styled.div`
   background-color: var(--color-background-primary);
@@ -96,24 +106,36 @@ function ChartComponent(props) {
   const mobileCount = _.get(widget, 'config.mobileCount');
   const mobileFontSize = _.get(widget, 'config.mobileFontSize');
   const [loading, setLoading] = useState(true);
+  const [zoomLoading, setZoomLoading] = useState(false);
   const [filterVisible, setFilterVisible] = useState(false);
   const [zoomVisible, setZoomVisible] = useState(false);
-  const [data, setData] = useState({ name });
-  const [zoomData, setZoomData] = useState({ name });
-  const [defaultData, setDefaultData] = useState();
+  const [data, setData] = useState<MobileReportData>({ name });
+  const [zoomData, setZoomData] = useState<MobileReportData>({ name });
+  const [defaultData, setDefaultData] = useState<MobileReportData>();
   const pageConfig = {
     ...props.pageConfig,
     filters: filters.length ? filters : undefined,
     filtersGroup: filtersGroup.length ? filtersGroup : undefined,
   };
 
-  const request = useRef<ApiResult | null>(null);
+  const [mainRequest] = useState(createLatestRequest);
+  const [zoomRequest] = useState(createLatestRequest);
+
+  useLayoutEffect(
+    () => () => {
+      mainRequest.cancel();
+      zoomRequest.cancel();
+    },
+    [pageId, reportId],
+  );
 
   useDeepCompareEffect(() => {
-    handleReportRequest();
-  }, [reportId, filtersGroup, linkageFiltersGroup, needUpdate]);
+    setDefaultData(undefined);
+    handleReportRequest(undefined, true);
+    if (zoomVisible) handleNextReportRequest(zoomData.reportId || reportId);
+  }, [pageId, reportId, filters, filtersGroup, linkageFiltersGroup, needUpdate]);
 
-  const handleReportRequest = (param?) => {
+  const handleReportRequest = (param?, resetDefault = false) => {
     let requestParam = {
       pageId,
       reportId,
@@ -141,23 +163,24 @@ function ChartComponent(props) {
     }
 
     setLoading(true);
-    if (request.current && request.current.abort) {
-      request.current.abort();
-    }
-
-    request.current = report.getData(requestParam);
-    request.current.then(data => {
-      data.reportId = reportId;
-      const result = fillValueMap(data);
-      setData(result);
-      setZoomData(result);
-      if (_.isEmpty(defaultData)) {
-        setDefaultData(data);
-      }
-
-      setLoading(false);
-      onLoad && onLoad(data);
-    });
+    const request = report.getData(requestParam);
+    const { isCurrent, finish } = mainRequest.start(request);
+    return request
+      .then(data => {
+        if (!isCurrent()) return;
+        const result = fillValueMap({ ...data, reportId });
+        setData(result);
+        if (resetDefault || _.isEmpty(defaultData)) setDefaultData({ ...data, reportId });
+        onLoad?.({ ...data, reportId });
+      })
+      .catch(() => {
+        if (isCurrent()) setData({ name, reportId, status: 0 });
+      })
+      .finally(() => {
+        if (!isCurrent()) return;
+        finish();
+        setLoading(false);
+      });
   };
 
   const handleNextReportRequest = (reportId, param?) => {
@@ -179,7 +202,7 @@ function ChartComponent(props) {
         {
           rangeType: zoomData.rangeType,
           filterRangeId: zoomData.filterRangeId,
-          particleSizeType: zoomData.xaxes.particleSizeType || null,
+          particleSizeType: zoomData.xaxes?.particleSizeType || null,
           rangeValue: zoomData.rangeValue,
           sorts: zoomData.sorts,
         },
@@ -187,15 +210,21 @@ function ChartComponent(props) {
       );
     }
 
-    setLoading(true);
-    report
-      .getData(requestParam)
+    setZoomLoading(true);
+    const request = report.getData(requestParam);
+    const { isCurrent, finish } = zoomRequest.start(request);
+    return request
       .then(data => {
-        data.reportId = reportId;
-        const result = fillValueMap(data);
-        setZoomData(result);
+        if (isCurrent()) setZoomData(fillValueMap({ ...data, reportId }));
       })
-      .finally(() => setLoading(false));
+      .catch(() => {
+        // Keep the last successful zoom result available for retry.
+      })
+      .finally(() => {
+        if (!isCurrent()) return;
+        finish();
+        setZoomLoading(false);
+      });
   };
 
   const handleOpenFilterModal = () => {
@@ -204,6 +233,13 @@ function ChartComponent(props) {
   };
 
   const handleOpenZoomModal = () => {
+    if (zoomVisible) {
+      zoomRequest.cancel();
+      setZoomLoading(false);
+    } else {
+      setZoomData(data);
+      if (loading) handleNextReportRequest(reportId);
+    }
     setZoomVisible(!zoomVisible);
   };
 
@@ -304,6 +340,7 @@ function ChartComponent(props) {
               data={zoomData}
               widget={widget}
               {...chartProps}
+              loading={zoomLoading}
               onLoadBeforeData={(index: number) => {
                 const data = pageComponents[index];
                 handleNextReportRequest(data.value);
@@ -334,47 +371,43 @@ function ChartContent(props) {
     : {};
 
   useEffect(() => {
-    const customPageContent = document.querySelector('#componentsWrap');
-
-    if (!customPageContent) {
+    const root = document.querySelector('#componentsWrap');
+    const chart = root?.querySelector(`.widgetContent .analysis-${widget.id}`);
+    let observer: IntersectionObserver | undefined;
+    if (chart && typeof IntersectionObserver === 'function') {
+      observer = new IntersectionObserver(
+        entries => {
+          if (entries.some(entry => entry.isIntersecting)) {
+            observer?.disconnect();
+            setVisible(true);
+          }
+        },
+        { root },
+      );
+      observer.observe(chart);
+    } else {
       setVisible(true);
-      return undefined;
     }
 
-    const chart = customPageContent.querySelector(`.widgetContent .analysis-${widget.id}`);
-
-    const checkVisible = () => {
-      if (!chart) {
-        setVisible(true);
-        return;
-      }
-
-      if (!visible) {
-        const pageRect = customPageContent.getBoundingClientRect();
-        const rect = chart.getBoundingClientRect();
-        const value = rect.top <= pageRect.bottom;
-        value && setVisible(true);
-      }
-    };
-
-    customPageContent.addEventListener('scroll', checkVisible, false);
-    checkVisible();
     if (columnWidthConfig) {
       sessionStorage.setItem(`pivotTableColumnWidthConfig-${widget.value}`, columnWidthConfig);
     }
 
-    window[`refresh-${objectId}`] = () => {
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+    const refreshKey = `refresh-${objectId}`;
+    const refresh = () => {
       setVisible(false);
-      setTimeout(() => {
-        setVisible(true);
-      }, 100);
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => setVisible(true), 100);
     };
+    window[refreshKey] = refresh;
 
     return () => {
-      customPageContent.removeEventListener('scroll', checkVisible, false);
-      delete window[`refresh-${objectId}`];
+      observer?.disconnect();
+      clearTimeout(refreshTimer);
+      if (window[refreshKey] === refresh) delete window[refreshKey];
     };
-  }, []);
+  }, [widget.id, widget.value, objectId, columnWidthConfig]);
 
   if (
     !_.get(window, 'shareState.shareId') &&

@@ -10,7 +10,7 @@ import moment from 'moment';
 import { Icon } from 'ming-ui';
 import * as actions from 'worksheet/redux/actions/gunterview';
 import { PERIOD_TYPE } from 'worksheet/views/GunterView/config';
-import { setRecordDragging } from 'worksheet/views/GunterView/scrollState';
+import { withGunterScroll } from 'worksheet/views/GunterView/scrollContext';
 import { percentageToTime, timeToPercentage } from 'worksheet/views/GunterView/util';
 import EditableCard from 'src/pages/worksheet/views/components/EditableCard';
 import { renderTitleByViewtitle } from 'src/pages/worksheet/views/util.js';
@@ -18,8 +18,8 @@ import type { RootState } from 'src/redux/types';
 import { browserIsMobile } from 'src/utils/common';
 import { renderText as renderCellText } from 'src/utils/control';
 import { sortControlByIds } from 'src/utils/control';
-import { getRecordColorConfig } from 'src/utils/record';
 import type { FormControl, RecordRow } from 'src/utils/controlTypes';
+import { getRecordColorConfig } from 'src/utils/record';
 
 const isMobile = browserIsMobile();
 
@@ -69,11 +69,11 @@ const getLastWorkEndTime = (time, dayOff) => {
 let RowBlock = class RowBlock extends Component<any, any> {
   declare isScroll: boolean;
   declare timer: NodeJS.Timeout | null;
-  declare documentDragListeners: { onMouseMove: (event: globalThis.MouseEvent) => void; onMouseUp: () => void } | null | undefined;
+  declare documentDragListeners:
+    { onMouseMove: (event: globalThis.MouseEvent) => void; onMouseUp: () => void } | null | undefined;
 
   constructor(props) {
     super(props);
-    const { base } = props;
     this.state = {
       tooltipLeft: 0,
       dragStartTime: null,
@@ -85,7 +85,7 @@ let RowBlock = class RowBlock extends Component<any, any> {
     this.$ref = createRef(null);
     this.isScroll = false;
     this.timer = null;
-    this.gunterChartWrapperEl = document.querySelector(`.gunterView-${base.viewId} .gunterChartWrapper`);
+    this.gunterChartWrapperEl = this.props.scrollController.root?.querySelector('.gunterChartWrapper');
   }
 
   override componentDidUpdate(prevProps) {
@@ -104,7 +104,7 @@ let RowBlock = class RowBlock extends Component<any, any> {
 
   override componentWillUnmount() {
     this.removeDocumentDragListeners();
-    setRecordDragging(false);
+    this.props.scrollController.recordDragging = false;
     clearInterval(this.timer);
   }
 
@@ -428,7 +428,7 @@ let RowBlock = class RowBlock extends Component<any, any> {
 
   handleMouseDown = event => {
     if (event.target.classList.contains('recordTitle')) return;
-    setRecordDragging(true);
+    this.props.scrollController.recordDragging = true;
     event.stopPropagation();
     const { row, viewConfig } = this.props;
     const { startType, endType, periodType, milepost, minDayWidth } = viewConfig;
@@ -468,7 +468,7 @@ let RowBlock = class RowBlock extends Component<any, any> {
           currentChangeStartTime: null,
           currentChangeEndTime: null,
         });
-        setRecordDragging(!!changValue);
+        this.props.scrollController.recordDragging = !!changValue;
       } finally {
         this.removeDocumentDragListeners();
       }
@@ -477,7 +477,7 @@ let RowBlock = class RowBlock extends Component<any, any> {
     this.setDocumentDragListeners(handleMouseMove, handleMouseUp);
   };
   handleMouseDownStart = (event: Pick<ReactMouseEvent, 'stopPropagation' | 'clientX'>) => {
-    setRecordDragging(true);
+    this.props.scrollController.recordDragging = true;
     event.stopPropagation();
     const { viewConfig } = this.props;
     const { minDayWidth, startType, periodType } = viewConfig;
@@ -516,7 +516,7 @@ let RowBlock = class RowBlock extends Component<any, any> {
           currentChangeStartTime: null,
           currentChangeEndTime: null,
         });
-        setRecordDragging(!!changValue);
+        this.props.scrollController.recordDragging = !!changValue;
       } finally {
         this.removeDocumentDragListeners();
       }
@@ -525,7 +525,7 @@ let RowBlock = class RowBlock extends Component<any, any> {
     this.setDocumentDragListeners(handleMouseMove, handleMouseUp);
   };
   handleMouseDownEnd = (event: Pick<ReactMouseEvent, 'stopPropagation' | 'clientX'>) => {
-    setRecordDragging(true);
+    this.props.scrollController.recordDragging = true;
     event.stopPropagation();
     const { viewConfig } = this.props;
     const { minDayWidth, endType, periodType } = viewConfig;
@@ -562,7 +562,7 @@ let RowBlock = class RowBlock extends Component<any, any> {
           currentChangeStartTime: null,
           currentChangeEndTime: null,
         });
-        setRecordDragging(!!changValue);
+        this.props.scrollController.recordDragging = !!changValue;
       } finally {
         this.removeDocumentDragListeners();
       }
@@ -804,9 +804,9 @@ let RowBlock = class RowBlock extends Component<any, any> {
 };
 RowBlock = connect(
   (state: RootState) => ({
-    ..._.pick(state.sheet.gunterView, ['searchRecordId', 'viewConfig', 'chartScroll', 'grouping']),
+    ..._.pick(state.sheet.gunterView, ['searchRecordId', 'viewConfig', 'grouping']),
     ..._.pick(state.sheet, ['controls', 'base', 'isCharge', 'worksheetInfo', 'views', 'sheetSwitchPermit']),
   }),
   dispatch => bindActionCreators(actions, dispatch),
-)(RowBlock);
+)(withGunterScroll(RowBlock));
 export default RowBlock;

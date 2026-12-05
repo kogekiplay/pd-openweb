@@ -19,7 +19,7 @@ const MobileTableContent = styled.div`
     padding: 11px var(--space-3);
     border-bottom: 1px solid var(--color-border-secondary);
     background: var(--color-background-tertiary);
-    border-radius: 8px 8px 0 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
     .mobileTableItem {
       height: auto;
       min-height: 22px !important;
@@ -31,7 +31,7 @@ const MobileTableContent = styled.div`
   }
   .listCard {
     overflow: hidden;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--color-background-primary);
     border: 1px solid var(--color-border-primary);
     margin-bottom: 10px;
@@ -40,11 +40,21 @@ const MobileTableContent = styled.div`
     }
   }
   .listBody {
-    border-radius: 0 0 8px 8px;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
     overflow: hidden;
   }
   .tableIndex {
-    width: 24px !important;
+    width: 32px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    .action {
+      width: 32px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
     .icon-trash {
       margin-left: 0;
     }
@@ -102,7 +112,7 @@ const MobileTableContent = styled.div`
     justify-self: end;
   }
   .listRow.errorRow {
-    background-color: rgba(244, 67, 54, 0.1);
+    background-color: var(--color-error-bg);
   }
   .showAll {
     color: var(--color-primary-text);
@@ -176,7 +186,7 @@ export default function MobileTable(props) {
       showRows,
       row => /^temp/.test(row.rowid) || (allowcancel && (useUserPermission && !!recordId ? row.allowdelete : true)),
     ) > -1;
-  const columnTemplate = `${isEdit && !disabled && showHeaderDelete ? '22px ' : ''}${fieldColumnTemplate || 'minmax(0, 1fr)'} 18px`;
+  const columnTemplate = `${isEdit && !disabled && showHeaderDelete ? '32px ' : ''}${fieldColumnTemplate || 'minmax(0, 1fr)'} 18px`;
 
   const isShowAll = maxShowLength === rows.length;
 
@@ -232,7 +242,13 @@ export default function MobileTable(props) {
               >
                 {isEdit && !disabled && allowDelete && (
                   <div className="tableIndex">
-                    <div className="action" onClick={() => onDelete(row.rowid)}>
+                    <div
+                      className="action"
+                      onClick={e => {
+                        e.stopPropagation();
+                        onDelete(row.rowid);
+                      }}
+                    >
                       <i className="icon icon-trash Font16 Red"></i>
                     </div>
                   </div>

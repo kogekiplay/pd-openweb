@@ -15,6 +15,7 @@ import styled from 'styled-components';
 import { FixedTable } from 'ming-ui';
 import autoSize from 'ming-ui/components/AutoSize';
 import type { FixedTableHandle } from 'ming-ui/components/FixedTable';
+import { measureRowHeights } from 'ming-ui/components/FixedTable/rowMeasurement';
 import worksheetApi from 'src/api/worksheet';
 import DragMask from 'worksheet/common/DragMask';
 import { SHEET_VIEW_HIDDEN_TYPES, WORKSHEETTABLE_FROM_MODULE } from 'worksheet/constants/enum';
@@ -31,6 +32,7 @@ import { filterEmptyChildTableRows, getRecordControlStyles } from 'src/utils/rec
 import { checkRulesErrorOfRowControl } from 'src/utils/rule';
 import { Cell, NoRecords, NoSearch } from './components';
 import useRenderSlots from './renderSlots';
+import { createRowFormDataReader } from './rowFormData';
 import { checkCellFullVisible, getRulePermissions, getTableHeadHeight, handleLifeEffect } from './util';
 import './style.less';
 
@@ -342,7 +344,6 @@ function WorksheetTable(props, ref) {
     if (!tableRef.current) throw new TypeError('Missing fixed table handle');
     return tableRef.current;
   };
-  window.tableRef = tableRef;
   const handleUpdateRuleState = useCallback(updates => {
     const { fieldPermissions = {}, ruleControlAdvancedSettings: adv = {}, touchedRowIds = [] } = updates || {};
     updateRulePermissions(old => ({ ...(old || {}), ...fieldPermissions }));
@@ -406,13 +407,17 @@ function WorksheetTable(props, ref) {
     (visibleColumns.filter(c => c.type === 'emptyForResize').length || 0) -
     (direction === 'vertical' && cellProps.renderVerticalAddLine ? 1 : 0);
   let tableHeight = height;
-  const totalRowHeight = useMemo(() => {
-    let total = 0;
-    for (let index = 0; index < tableRowCount; index++) {
-      total += effectiveGetRowHeight(index) || 34;
-    }
-    return total;
-  }, [tableRowCount, effectiveGetRowHeight]);
+  const getVariableRowHeight =
+    rawGetRowHeight ||
+    (groupedRows && effectiveRowHeight !== baseRowHeight) ||
+    (dimensionAdapter && subListFooterIndex >= 0)
+      ? effectiveGetRowHeight
+      : undefined;
+  const rowMeasurement = useMemo(
+    () => measureRowHeights(tableRowCount, effectiveRowHeight, getVariableRowHeight),
+    [tableRowCount, effectiveRowHeight, getVariableRowHeight],
+  );
+  const totalRowHeight = rowMeasurement.totalHeight;
   const unwrappedHeadHeight = dimensionAdapter?.resolveHeadHeight?.(34) ?? 34;
   const scrollHeadHeight =
     direction === 'vertical' || (dimensionAdapter && !showHead) ? 0 : wrapControlName ? 34 : unwrappedHeadHeight;
@@ -481,29 +486,15 @@ function WorksheetTable(props, ref) {
   const masterExtraControls = masterFormData().filter(c => c.controlId.length === 24);
   const rowControls = controls || columns;
 
-  /* 【这份数据必须 useMemo】它是「行 × 控件」的全量展开，每次渲染重算一遍既费时间，
-     更要命的是产出【新数组】—— tableData 的稳定化按标识比值，这里一变，整包就变，
-     react-window 对单元格的 memo 全部落空，全表重渲。
-     依赖里带上 masterExtraControls 的内容签名：子表场景主记录的值变了要跟着重算，
-     主表场景它恒为空数组、签名恒为 ''，不会造成额外重算。 */
+  // Cell reads row controls by index. Build them only when a rendered cell needs them.
   const masterExtraKey = masterExtraControls.map(c => c.controlId + '=' + String(c.value)).join('|');
+  const readRowFormData = useMemo(
+    () => createRowFormDataReader(rowControls, masterExtraControls),
+    [rowControls, masterExtraKey],
+  );
   const tableDataWithRowFormData = useMemo(
-    () =>
-      data.map(row => {
-        const list = rowControls.map(c => {
-          const k = `${row.rowid}-${c.controlId}`;
-          const adv = ruleControlAdvancedSettings[k];
-          return {
-            ...c,
-            value: row[c.controlId],
-            fieldPermission: rulePermissions[k] || c.fieldPermission,
-            ...(adv ? { advancedSetting: adv } : {}),
-          };
-        });
-
-        return masterExtraControls.length ? list.concat(masterExtraControls) : list;
-      }),
-    [data, rowControls, ruleControlAdvancedSettings, rulePermissions, masterExtraKey],
+    () => readRowFormData(data, rulePermissions, ruleControlAdvancedSettings),
+    [readRowFormData, data, rulePermissions, ruleControlAdvancedSettings],
   );
 
   function showColumnWidthChangeMask({ columnWidth, defaultLeft, maskMinLeft, callback }) {
@@ -1150,7 +1141,8 @@ function WorksheetTable(props, ref) {
         defaultScrollLeft={defaultScrollLeft}
         onScroll={onScroll}
         getColumnWidth={getColumnWidth}
-        getRowHeight={effectiveGetRowHeight}
+        getRowHeight={getVariableRowHeight}
+        rowMeasurement={rowMeasurement}
         rowCount={tableRowCount}
         columnCount={columnsCount}
         leftFixedCount={fixedColumnCount >= cellColumnCount ? 1 : fixedColumnCount + 1}

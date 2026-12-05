@@ -65,6 +65,32 @@ const Con = styled.span`
       display: inline-block;
     }
   }
+  &.rowHeight-0,
+  &.row-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    .moreOperate,
+    .deleteRowIcon {
+      margin-top: 0;
+    }
+    &.hideNumber {
+      .moreOperate,
+      .deleteRowIcon {
+        display: inline-flex;
+        align-items: center;
+      }
+    }
+    &.hover,
+    &.moreOperateVisible {
+      .moreOperate,
+      .deleteRowIcon {
+        display: inline-flex;
+        align-items: center;
+      }
+    }
+  }
 `;
 
 const ColumnPopupCon = styled.div`

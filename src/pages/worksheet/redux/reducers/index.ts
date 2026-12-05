@@ -125,7 +125,7 @@ type ViewRowsLoadingAction =
         | 'CHANGE_MAP_VIEW_LOADING';
       loading: boolean;
     }
-  | { type: 'CHANGE_CALENDAR_LOADING' | 'CHANGE_GUNTER_LOADINNG' | 'CHANGE_RESOURCE_LOADING'; data: boolean }
+  | { type: 'CHANGE_GUNTER_LOADINNG' | 'CHANGE_RESOURCE_LOADING'; data: boolean }
   /** 层级视图这个 action 的 data 是一包状态（loading / pageIndex…），这里只取 loading */
   | { type: 'CHANGE_HIERARCHY_DATA_STATUS'; data: { loading?: boolean | undefined } };
 function viewRowsLoading(state = false, action: ViewRowsLoadingAction): boolean {
@@ -137,7 +137,6 @@ function viewRowsLoading(state = false, action: ViewRowsLoadingAction): boolean 
     case 'CHANGE_DETAIL_VIEW_LOADING':
     case 'CHANGE_MAP_VIEW_LOADING':
       return action.loading;
-    case 'CHANGE_CALENDAR_LOADING':
     case 'CHANGE_GUNTER_LOADINNG':
     case 'CHANGE_RESOURCE_LOADING':
       return action.data;

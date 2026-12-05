@@ -75,6 +75,40 @@
     }
     padding-right: 17px;
   }
+  &:not(.wrapControlName) {
+    .inner {
+      height: 100%;
+    }
+    .controlName {
+      display: flex;
+      align-items: center;
+      line-height: 1.25;
+      .textCon {
+        display: inline-flex;
+        align-items: center;
+        min-width: 0;
+      }
+      .text {
+        display: block;
+        max-width: 100%;
+      }
+    }
+    &.alignCenter .controlName {
+      justify-content: center;
+    }
+    .maskData,
+    .dropIcon {
+      top: 0;
+      bottom: 0;
+      height: auto !important;
+      display: flex;
+      align-items: center;
+      line-height: 1;
+    }
+    .descIcon {
+      vertical-align: middle;
+    }
+  }
   &.wrapControlName {
     .textCon {
       margin-top: var(--space-2);

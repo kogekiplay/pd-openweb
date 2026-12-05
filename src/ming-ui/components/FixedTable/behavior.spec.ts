@@ -27,9 +27,16 @@ const effects: Array<() => unknown> = [],
   trace: unknown[] = [];
 let handle: Record<string, unknown> = {},
   sizeVersion = 0;
-let persistentHooks: { refs: typeof refs; effectDeps: Array<readonly unknown[] | undefined> } | undefined;
+let persistentHooks:
+  | {
+      refs: typeof refs;
+      effectDeps: Array<readonly unknown[] | undefined>;
+      memos: Array<{ value: unknown; deps: readonly unknown[] } | undefined>;
+    }
+  | undefined;
 let refIndex = 0;
 let effectIndex = 0;
+let memoIndex = 0;
 function scheduleEffect(callback: () => unknown, deps?: readonly unknown[]) {
   if (persistentHooks) {
     const index = effectIndex++;
@@ -56,8 +63,16 @@ const React = {
       },
     ];
   },
-  useMemo(callback: () => unknown) {
-    return callback();
+  useMemo(callback: () => unknown, deps: readonly unknown[]) {
+    if (!persistentHooks) return callback();
+    const index = memoIndex++;
+    const previous = persistentHooks.memos[index];
+    if (previous?.deps.length === deps.length && deps.every((value, i) => Object.is(value, previous.deps[i]))) {
+      return previous.value;
+    }
+    const value = callback();
+    persistentHooks.memos[index] = { value, deps };
+    return value;
   },
   useCallback(callback: unknown) {
     return callback;
@@ -167,6 +182,7 @@ function load(file: string): Record<string, unknown> {
       if (name === '../Skeleton') return { __esModule: true, default: 'Skeleton' };
       if (name === './useRefCache') return load('useRefCache.ts');
       if (name === './scrollAnchor') return require('./scrollAnchor.ts');
+      if (name === './rowMeasurement') return require('./rowMeasurement.ts');
       if (name === '../gridCellStyle') return load('../gridCellStyle.ts');
       if (name.endsWith('.less')) return {};
       return require(name);
@@ -213,7 +229,7 @@ const props = {
 };
 function frame(patch: Record<string, unknown> = {}, gridElements?: Map<unknown, Viewport>) {
   effects.length = refs.length = timers.length = 0;
-  refIndex = effectIndex = 0;
+  refIndex = effectIndex = memoIndex = 0;
   const tree = fixed({ ...props, ...patch, ref: { current: null } });
   const nodes = trees(tree);
   const grids = nodes.filter(node => node.type === 'Grid');
@@ -301,7 +317,8 @@ assert.equal(sizeVersion, 1);
 callable(frame1.handle['setScroll'])(70, 80);
 assert.equal(x.scrollLeft, 70);
 assert.equal(y.scrollTop, 80);
-const cache1 = windowFixture['cache'];
+assert.equal(windowFixture['cache'], undefined, 'Grid cache must stay local to the table');
+const cache1 = frame1.grids[0]?.props['cache'];
 assert.ok(isRecord(cache1));
 callable(frame1.handle['setScrollX'])(130);
 assert.equal(x.scrollLeft, 70, 'Grid-only setScrollX never writes slider viewport');
@@ -385,8 +402,9 @@ assert.equal(current['value'], 2);
 callable(pair[1])('optional', undefined);
 assert.ok(!('optional' in current));
 
-persistentHooks = { refs: [], effectDeps: [] };
+persistentHooks = { refs: [], effectDeps: [], memos: [] };
 const gridElements = new Map<unknown, Viewport>();
+let measureCache: unknown;
 const densityViewportHeight = 440;
 function measure(
   rowHeight: number,
@@ -422,6 +440,7 @@ function measure(
     }
   }
   mounted.effectCallbacks.forEach(callback => callback());
+  measureCache = mounted.grids[0]?.props['cache'];
   return mounted;
 }
 function scrollTable(mounted: ReturnType<typeof measure>, top: number, left = 70) {
@@ -435,7 +454,7 @@ function scrollTable(mounted: ReturnType<typeof measure>, top: number, left = 70
 }
 function assertSynced(top: number, left = 70) {
   assert.equal(y.scrollTop, top);
-  const tableCache = windowFixture['cache'];
+  const tableCache = measureCache;
   assert.ok(isRecord(tableCache));
   assert.equal(tableCache['top'], top);
   for (const name of ['main-left', 'main-center', 'main-right']) {
@@ -494,3 +513,16 @@ persistentHooks = undefined;
 console.log(
   'PASS FixedTable nine grids: 10,000 rows, bottom gaps 0/0px, three-density row 5000 anchor and one remeasure per switch',
 );
+
+let rowHeightReads = 0;
+const getRowHeight = (index: number) => {
+  rowHeightReads++;
+  return index % 2 === 0 ? 32 : 34;
+};
+persistentHooks = { refs: [], effectDeps: [], memos: [] };
+frame({ rowCount: 10_000, getRowHeight, width: 500 });
+assert.equal(rowHeightReads, 10_000);
+frame({ rowCount: 10_000, getRowHeight, width: 480, sheetColumnWidths: { title: 260 } });
+assert.equal(rowHeightReads, 10_000, 'Changing column widths must not rescan variable row heights');
+frame({ rowCount: 10_001, getRowHeight, width: 480 });
+assert.equal(rowHeightReads, 20_001, 'Changing row count must remeasure variable heights');

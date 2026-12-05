@@ -23,6 +23,7 @@ interface Scenario {
   nodeEnv?: 'production' | 'development';
   apiServer?: string;
   manifest: unknown;
+  initialChunks?: unknown;
   useRealTemplate?: boolean;
 }
 interface Generated {
@@ -51,7 +52,10 @@ async function generate(scenario: Scenario, codeSource = source): Promise<Genera
     readFileSync(file: string, encoding?: string) {
       let content: string;
       if (file === path.join(templatePath, filename)) content = template;
-      else {
+      else if (file === path.join(path.dirname(manifestPath), 'pack/initial-entry-chunks.json')) {
+        assert.equal(type, 'singleExtractModules');
+        content = JSON.stringify(scenario.initialChunks ?? {});
+      } else {
         assert.equal(file, manifestPath);
         manifestReads.push(file);
         content = JSON.stringify(scenario.manifest);
@@ -114,43 +118,66 @@ named['fixture-entry'] = { js: 'fixture.js', css: 'fixture.css' };
 // AssetsPlugin puts unnamed asynchronous chunks/assets under an empty key.
 const aggregate = { js: ['async-a.js', 'async-b.js'], css: ['async-a.css'], png: ['image.png'] };
 
+async function compile(config: import('webpack').Configuration): Promise<import('webpack').Stats> {
+  const compiler = webpack(config);
+  assert.ok(compiler);
+  try {
+    const stats = await new Promise<import('webpack').Stats>((resolve, reject) => {
+      compiler.run((error, result) => {
+        if (error || !result) reject(error ?? new Error('Missing fixture compiler stats'));
+        else resolve(result);
+      });
+    });
+    assert.equal(stats.hasErrors(), false, stats.toString({ errors: true, all: false }));
+    return stats;
+  } finally {
+    await new Promise<void>((resolve, reject) => {
+      compiler.close(error => (error ? reject(error) : resolve()));
+    });
+  }
+}
+
+function chunkModules(compilation: import('webpack').Compilation, chunk: import('webpack').Chunk): Set<string> {
+  return new Set([...compilation.chunkGraph.getChunkModulesIterable(chunk)].map(module => module.identifier()));
+}
+
+function assertDisjoint(left: Set<string>, right: Set<string>, label: string) {
+  assert.deepEqual([...left].filter(id => right.has(id)), [], label);
+}
+
 async function verifySingleRuntime(config: import('webpack').EntryObject, publicName: string, authName: string) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'single-entry-spec-'));
   try {
     fs.writeFileSync(path.join(directory, 'shared.js'), 'module.exports = "shared-module-marker";');
-    fs.writeFileSync(path.join(directory, 'cookies.js'), 'globalThis.trace.push("cookies");');
+    fs.writeFileSync(path.join(directory, 'cookie-shared.js'), 'module.exports = "cookie-module-marker";');
+    fs.writeFileSync(path.join(directory, 'cookies.js'), 'globalThis.trace.push("cookies:" + require("./cookie-shared"));');
     for (const name of ['globals', 'public', 'auth']) {
-      fs.writeFileSync(path.join(directory, `${name}.js`), `globalThis.trace.push("${name}:" + require("./shared"));`);
+      const cookieText = name === 'globals' ? ' + ":" + require("./cookie-shared")' : '';
+      fs.writeFileSync(path.join(directory, `${name}.js`), `globalThis.trace.push("${name}:" + require("./shared")${cookieText});`);
     }
     const publicEntry = config[publicName];
+    const globalsEntry = config['globals'];
     assert.ok(publicEntry && typeof publicEntry === 'object' && !Array.isArray(publicEntry));
-    const compiler = webpack({
+    assert.ok(globalsEntry && typeof globalsEntry === 'object' && !Array.isArray(globalsEntry));
+    const { compilation } = await compile({
       context: directory,
       mode: 'production',
       entry: {
         cookies: './cookies.js',
-        globals: './globals.js',
+        globals: { ...globalsEntry, import: './globals.js' },
         [publicName]: { ...publicEntry, import: './public.js' },
         [authName]: './auth.js',
       },
       output: { path: directory, filename: '[name].entry.js', publicPath: '/dist/single/pack/' },
       optimization: { runtimeChunk: 'single', minimize: false },
     });
-    assert.ok(compiler);
-    try {
-      const stats = await new Promise<import('webpack').Stats>((resolve, reject) => {
-        compiler.run((error, result) => {
-          if (error || !result) reject(error ?? new Error('Missing fixture compiler stats'));
-          else resolve(result);
-        });
-      });
-      assert.equal(stats.hasErrors(), false, stats.toString({ errors: true, all: false }));
-    } finally {
-      await new Promise<void>((resolve, reject) => {
-        compiler.close(error => (error ? reject(error) : resolve()));
-      });
-    }
+    const cookies = compilation.namedChunks.get('cookies');
+    const globals = compilation.namedChunks.get('globals');
+    assert.ok(cookies && globals);
+    assertDisjoint(chunkModules(compilation, cookies), chunkModules(compilation, globals), 'cookies → globals');
     const text = (name: string) => fs.readFileSync(path.join(directory, `${name}.entry.js`), 'utf8');
+    assert.match(text('cookies'), /cookie-module-marker/);
+    assert.doesNotMatch(text('globals'), /cookie-module-marker/);
     assert.match(text('globals'), /shared-module-marker/);
     assert.doesNotMatch(text(publicName), /shared-module-marker/);
     assert.match(text(authName), /shared-module-marker/);
@@ -163,9 +190,181 @@ async function verifySingleRuntime(config: import('webpack').EntryObject, public
       return trace;
     };
     assert.deepEqual(execute(['runtime', 'cookies', 'globals', publicName]), [
-      'cookies', 'globals:shared-module-marker', 'public:shared-module-marker',
+      'cookies:cookie-module-marker', 'globals:shared-module-marker:cookie-module-marker', 'public:shared-module-marker',
     ]);
-    assert.deepEqual(execute(['runtime', 'cookies', authName]), ['cookies', 'auth:shared-module-marker']);
+    assert.deepEqual(execute(['runtime', 'cookies', authName]), ['cookies:cookie-module-marker', 'auth:shared-module-marker']);
+  } finally {
+    fs.rmSync(directory, { force: true, recursive: true });
+  }
+}
+
+async function verifyMobileRuntime(
+  optimization: NonNullable<import('webpack').Configuration['optimization']>,
+  plugins: NonNullable<import('webpack').Configuration['plugins']>,
+  entryNames: Record<string, string>,
+) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'h5-entry-spec-'));
+  try {
+    const markdownPath = path.join(directory, 'node_modules/markdown-it');
+    const markdownEntities = path.join(markdownPath, 'node_modules/entities');
+    const htmlEntities = path.join(directory, 'node_modules/entities');
+    const linkify = path.join(directory, 'node_modules/linkify-it');
+    fs.mkdirSync(markdownEntities, { recursive: true });
+    fs.mkdirSync(htmlEntities, { recursive: true });
+    fs.mkdirSync(linkify, { recursive: true });
+    fs.writeFileSync(path.join(markdownEntities, 'index.js'), 'module.exports = "Markdown: ";');
+    fs.writeFileSync(path.join(htmlEntities, 'index.js'), 'module.exports = "HTML entities";');
+    fs.writeFileSync(path.join(linkify, 'index.js'), 'module.exports = value => value;');
+    fs.writeFileSync(path.join(markdownPath, 'index.js'), 'module.exports = value => require("linkify-it")(require("entities") + value);');
+    const write = (file: string, data: string) => fs.writeFileSync(path.join(directory, `${file}.js`), data);
+    const routes = ['AppHome', 'ProcessMatters', 'RecordList', 'Record'];
+    write('shared', 'module.exports = "shared";');
+    write('recordAi', 'module.exports = require("markdown-it")("record AI");');
+    write('mobile', `
+      globalThis.page = "mobile:" + require("./shared");
+      globalThis.htmlEntities = require("entities");
+      globalThis.linkified = require("linkify-it")("link without Markdown");
+      globalThis.routes = {
+        ${routes.map(route => `${route}: () => import(/* webpackChunkName: "${route}" */ "./${route}")`).join(',\n')}
+      };
+    `);
+    for (const route of routes) {
+      write(route, `
+        globalThis.route = "${route}:" + require("./shared");
+        ${route === 'Record' ? 'globalThis.openAI = () => import(/* webpackChunkName: "record-ai" */ "./recordAi");' : ''}
+      `);
+    }
+    for (const name of ['viewembed', 'windowChat']) {
+      write(name, `globalThis.page = require("markdown-it")("${name}");`);
+    }
+
+    const { compilation } = await compile({
+      context: directory,
+      mode: 'production',
+      entry: Object.fromEntries(Object.entries(entryNames).map(([name, key]) => [key, `./${name}.js`])),
+      output: {
+        path: directory,
+        filename: '[name].entry.js',
+        chunkFilename: '[name].chunk.js',
+        publicPath: '/dist/singleExtractModules/pack/',
+      },
+      optimization: { ...optimization, minimize: false, concatenateModules: false },
+      // The two plain plugin instances are the H5 module recheck and initial chunk map producers.
+      plugins: plugins.filter(plugin => plugin && plugin.constructor === Object),
+    });
+
+    const chunkMap = JSON.parse(fs.readFileSync(path.join(directory, 'initial-entry-chunks.json'), 'utf8'));
+    assert.deepEqual(chunkMap, {
+      [entryNames['viewembed']!]: ['shared-markdown'],
+      [entryNames['windowChat']!]: ['shared-markdown'],
+    });
+    const mobile = compilation.entrypoints.get(entryNames['mobile']!);
+    const markdown = compilation.namedChunks.get('shared-markdown');
+    assert.ok(mobile && markdown && !mobile.chunks.includes(markdown));
+    const markdownModules = chunkModules(compilation, markdown);
+    assert.ok([...markdownModules].some(id => id.includes('node_modules/markdown-it')));
+    assert.ok([...markdownModules].some(id => id.includes('markdown-it/node_modules/entities')));
+    assert.ok(!markdownModules.has(path.join(htmlEntities, 'index.js')));
+    for (const chunk of compilation.chunks) {
+      if (chunk !== markdown) assertDisjoint(chunkModules(compilation, chunk), markdownModules, 'One Markdown copy');
+    }
+    const initial = new Set(mobile.chunks.flatMap(chunk => [...chunkModules(compilation, chunk)]));
+    for (const name of routes) {
+      const route = compilation.namedChunks.get(name);
+      assert.ok(route, name);
+      const factories = chunkModules(compilation, route);
+      assert.ok(factories.size, name);
+      assertDisjoint(initial, factories, `${name} → initial`);
+      assertDisjoint(markdownModules, factories, `${name} → Markdown`);
+    }
+    assert.ok(compilation.namedChunkGroups.get('record-ai')?.chunks.includes(markdown));
+
+    const manifest = Object.fromEntries(
+      [...compilation.namedChunks].map(([name, chunk]) => [name, { js: [...chunk.files][0] }]),
+    );
+    for (const [name, entryName] of Object.entries(entryNames)) {
+      const { html } = await generate({
+        filename: `${name}.html`,
+        type: 'singleExtractModules',
+        name: entryName,
+        manifest,
+        initialChunks: chunkMap,
+      });
+      const scripts = paths(html).scripts.map(asset => path.basename(asset));
+      assert.deepEqual(scripts, ['runtime.entry.js', ...(name === 'mobile' ? [] : ['shared-markdown.entry.js']), `${entryName}.entry.js`]);
+      const context = vm.createContext({ self: {}, setTimeout, clearTimeout });
+      const loadScript = (asset: string) => vm.runInContext(fs.readFileSync(path.join(directory, asset), 'utf8'), context);
+      Reflect.set(context, 'document', {
+        getElementsByTagName: () => [],
+        createElement: () => ({ setAttribute() {} }),
+        head: {
+          appendChild(script: { src: string; onload: (event: object) => void }) {
+            scripts.push(path.basename(script.src));
+            loadScript(path.basename(script.src));
+            script.onload({ type: 'load', target: script });
+          },
+        },
+      });
+      for (const asset of scripts) loadScript(asset);
+      assert.equal(Reflect.get(context, 'page'), name === 'mobile' ? 'mobile:shared' : `Markdown: ${name}`);
+      if (name === 'mobile') {
+        assert.equal(Reflect.get(context, 'htmlEntities'), 'HTML entities');
+        assert.equal(Reflect.get(context, 'linkified'), 'link without Markdown');
+        for (const route of routes) {
+          await vm.runInContext(`routes.${route}()`, context);
+          assert.equal(Reflect.get(context, 'route'), `${route}:shared`);
+        }
+        assert.ok(!scripts.some(name => name.startsWith('shared-markdown')), 'Cold routes make no Markdown request');
+        const ai = await vm.runInContext('openAI()', context);
+        assert.equal(ai.default, 'Markdown: record AI');
+        assert.equal(scripts.filter(name => name.startsWith('shared-markdown')).length, 1);
+      }
+    }
+  } finally {
+    fs.rmSync(directory, { force: true, recursive: true });
+  }
+}
+
+async function verifyDesktopAntdSplit(optimization: NonNullable<import('webpack').Configuration['optimization']>) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'desktop-chunks-spec-'));
+  try {
+    for (const component of ['button', 'table', 'steps', 'pagination', 'tree']) {
+      const module = path.join(directory, 'node_modules/antd/es', component);
+      fs.mkdirSync(module, { recursive: true });
+      fs.writeFileSync(path.join(module, 'index.js'), `module.exports = "${component}";`);
+    }
+    fs.writeFileSync(path.join(directory, 'desktop.js'), `
+      globalThis.button = require("antd/es/button");
+      globalThis.openAdmin = () => import(/* webpackChunkName: "admin-table" */ "./admin");
+      globalThis.openPayment = () => import(/* webpackChunkName: "payment-steps" */ "./payment");
+    `);
+    fs.writeFileSync(path.join(directory, 'admin.js'), `
+      module.exports = [require("antd/es/table"), require("antd/es/tree"), require("antd/es/pagination")];
+    `);
+    fs.writeFileSync(path.join(directory, 'payment.js'), `
+      module.exports = [require("antd/es/steps"), require("antd/es/pagination")];
+    `);
+    const { compilation } = await compile({
+      context: directory,
+      mode: 'production',
+      entry: { desktop: './desktop.js' },
+      output: { path: directory },
+      optimization: { ...optimization, minimize: false },
+    });
+    const initial = compilation.entrypoints.get('desktop');
+    const deferredAntd = compilation.namedChunks.get('async-antd-table-steps');
+    assert.ok(initial && deferredAntd);
+    assert.ok(!initial.chunks.includes(deferredAntd));
+    const deferredModules = chunkModules(compilation, deferredAntd);
+    for (const name of ['table', 'steps', 'pagination', 'tree']) {
+      assert.ok([...deferredModules].some(id => id.includes(`/antd/es/${name}/`)), name);
+    }
+    for (const chunk of compilation.chunks) {
+      if (chunk !== deferredAntd) assertDisjoint(chunkModules(compilation, chunk), deferredModules, 'One Ant Design copy');
+    }
+    for (const consumer of ['admin-table', 'payment-steps']) {
+      assert.ok(compilation.namedChunkGroups.get(consumer)?.chunks.includes(deferredAntd), consumer);
+    }
   } finally {
     fs.rmSync(directory, { force: true, recursive: true });
   }
@@ -218,6 +417,7 @@ async function main(): Promise<void> {
   const webpackConfig: (type: string, entries?: Record<string, string>) => {
     entry: import('webpack').EntryObject;
     optimization: NonNullable<import('webpack').Configuration['optimization']>;
+    plugins: NonNullable<import('webpack').Configuration['plugins']>;
   } = require('./webpack.config.ts');
   const singleEntries = ciUtils.findEntryMap('single');
   const singleConfig = webpackConfig('single', singleEntries);
@@ -226,7 +426,7 @@ async function main(): Promise<void> {
     'sso-dingding', 'sso-sso', 'sso-workweixin', 'free-field-sandbox', 'widget-container',
   ]);
   assert.equal(Object.keys(singleEntries).length, 47);
-  const singleManifest = {
+  const singleManifest: Record<string, unknown> = {
     ...named,
     globals: { js: 'globals.js', css: 'globals.css' },
     ...Object.fromEntries(Object.keys(singleEntries).map(key => [key, { js: `${key}.js`, css: `${key}.css` }])),
@@ -257,7 +457,10 @@ async function main(): Promise<void> {
   }
   assert.deepEqual(seenExceptions, noGlobals);
   assert.equal(singleConfig.optimization.runtimeChunk, 'single');
-  assert.ok(Array.isArray(singleConfig.entry['globals']));
+  assert.deepEqual(singleConfig.entry['globals'], {
+    import: ['src/common/theme/antdMobileReact19', 'src/common/global'],
+    dependOn: 'cookies',
+  });
   const publicName = Object.keys(singleEntries).find(name => name.startsWith('publicworksheet-'));
   const authName = Object.keys(singleEntries).find(name => name.startsWith('auth-feishu-'));
   assert.ok(publicName && authName);
@@ -269,7 +472,15 @@ async function main(): Promise<void> {
     useRealTemplate: true,
     manifest: missingGlobals,
   }), /requires the globals script/);
-  const mainSplitChunks = webpackConfig('').optimization.splitChunks;
+  const { cookies: _cookies, ...missingCookies } = singleManifest;
+  await assert.rejects(generate({
+    filename: 'publicworksheet.html',
+    type: 'single',
+    useRealTemplate: true,
+    manifest: missingCookies,
+  }), /cookies dependency/);
+  const mainOptimization = webpackConfig('').optimization;
+  const mainSplitChunks = mainOptimization.splitChunks;
   assert.ok(mainSplitChunks);
   const common = mainSplitChunks.cacheGroups?.['common'];
   const worksheet = mainSplitChunks.cacheGroups?.['worksheet'];
@@ -278,6 +489,66 @@ async function main(): Promise<void> {
   assert.equal(common.test({ resource: '/repo/src/components/Agent/ChatPanel/index.tsx' } as never, {} as never), false);
   assert.equal(common.test({ resource: '/repo/src/pages/chat/containers/ChatPanelSession/index.tsx' } as never, {} as never), false);
   assert.equal(worksheet.test({ resource: '/repo/src/pages/worksheet/common/Sheet/Sheet.tsx' } as never, {} as never), true);
+  for (const view of ['MapView', 'ResourceView', 'HierarchyView', 'HierarchyMixView', 'HierarchyVerticalView', 'CustomWidgetView']) {
+    const module = { resource: `/repo/src/pages/worksheet/views/${view}/index.tsx` } as never;
+    assert.equal(worksheet.test(module, {} as never), false, view);
+    assert.equal(common.test(module, {} as never), false, view);
+  }
+  for (const resource of ['HierarchyView/util.ts', 'ResourceView/config.ts', 'CustomWidgetView/valueBoundary.ts', 'TreeTableView/index.tsx']) {
+    assert.equal(worksheet.test({ resource: `/repo/src/pages/worksheet/views/${resource}` } as never, {} as never), true, resource);
+  }
+  for (const name of [
+    'components/DialogImportExcelCreate/socketHandlers/wsexcelbatch.ts',
+    'components/DialogImportExcelCreate/DialogUpload/UploadFile.tsx',
+    'components/DialogImportExcelCreate/SetImportExcelCreateWorksheetOrApp/WorksheetItem.tsx',
+    'common/WorksheetBody/ImportDataFromExcel/ErrorDialog/index.tsx',
+    'common/PrintQrBarCode/genQrDataurl.ts',
+  ]) {
+    const resource = `/repo/src/pages/worksheet/${name}`;
+    assert.equal(worksheet.test({ resource, context: path.dirname(resource) } as never, {} as never), true, name);
+  }
+  for (const name of [
+    'components/DialogImportExcelCreate/index.tsx',
+    'components/ViewItems/lottie/table.json',
+    'common/WorksheetBody/ImportDataFromExcel/index.ts',
+    'common/PrintQrBarCode/GeneratingPdf.tsx',
+  ]) {
+    const resource = `/repo/src/pages/worksheet/${name}`;
+    const module = { resource, context: path.dirname(resource) } as never;
+    assert.equal(worksheet.test(module, {} as never), false, name);
+    assert.equal(common.test(module, {} as never), false, name);
+  }
+  for (const resource of ['components/Inbox/index.tsx', 'containers/MessageView/index.tsx', 'lib/addressBook/index.tsx']) {
+    assert.equal(common.test({ resource: `/repo/src/pages/chat/${resource}` } as never, {} as never), false, resource);
+  }
+  const vendors = mainSplitChunks.cacheGroups?.['node_modules'];
+  const antd = mainSplitChunks.cacheGroups?.['asyncAntdTableSteps'];
+  assert.ok(vendors && typeof vendors === 'object' && typeof vendors.test === 'function');
+  assert.ok(antd && typeof antd === 'object' && !(antd instanceof RegExp) && antd.test instanceof RegExp);
+  assert.equal(antd.chunks, 'async');
+  for (const component of ['table', 'steps', 'tree', 'pagination']) {
+    const resource = `/repo/node_modules/antd/es/${component}/index.js`;
+    const module = { resource } as never;
+    assert.equal(vendors.test(module, {} as never), false, component);
+    assert.equal(common.test(module, {} as never), false, component);
+    assert.equal(antd.test.test(resource), true, component);
+  }
+  assert.equal(vendors.test({ resource: '/repo/node_modules/antd/es/button/index.js' } as never, {} as never), true);
+  await verifyDesktopAntdSplit(mainOptimization);
+
+  const mobileConfig = webpackConfig('singleExtractModules');
+  const mobileEntries = ciUtils.findEntryMap('singleExtractModules');
+  const markdownProbeEntries = Object.fromEntries(['mobile', 'viewembed', 'windowChat'].map(filename => {
+    const entry = Object.keys(mobileEntries).find(name => name.startsWith(`${filename}-`));
+    assert.ok(entry, filename);
+    return [filename, entry];
+  }));
+  await verifyMobileRuntime(mobileConfig.optimization, mobileConfig.plugins, markdownProbeEntries);
+  await assert.rejects(generate({
+    type: 'singleExtractModules',
+    manifest: named,
+    initialChunks: { 'fixture-entry': ['shared-markdown'] },
+  }), /Missing initial webpack chunk shared-markdown/);
 
   const indexKey = getEntryName('src/router/', 'index.html');
   const desktopAssets = { js: 'index.app.entry.js', css: 'index.app.css' };
@@ -325,7 +596,7 @@ async function main(): Promise<void> {
       assert.equal((await generate(scenario, before)).html, (await generate(scenario)).html);
   }
   console.log(
-    `Actual production HTML generation passed: ${cases.length} layouts, 47 single entries (12 exceptions), shared-runtime fixture, desktop chunk boundaries, protected entry isolation, inline script escaping and manifest validation${originalSource ? ', historical HTML byte comparison' : ''}`,
+    `Actual production HTML generation passed: ${cases.length} layouts, 47 single entries (12 exceptions), zero cookies/globals overlap, desktop async Ant Design, four H5 cold routes, on-demand Markdown and protected entry isolation${originalSource ? ', historical HTML byte comparison' : ''}`,
   );
 }
 main().catch(error => {

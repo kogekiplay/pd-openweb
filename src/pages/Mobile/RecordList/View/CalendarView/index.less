@@ -7,6 +7,16 @@
   overflow: hidden;
   background: var(--color-background-primary);
   font-size: var(--font-lg);
+  --fc-classic-border: var(--color-border-secondary);
+  --fc-classic-strong-border: var(--color-border-primary);
+  --fc-classic-background: var(--color-background-primary);
+  --fc-classic-faint: var(--color-background-secondary);
+  --fc-classic-muted: var(--color-background-hover);
+  --fc-classic-foreground: var(--color-text-primary);
+  --fc-classic-muted-foreground: var(--color-text-secondary);
+  --fc-classic-faint-foreground: var(--color-text-tertiary);
+  --fc-classic-today: transparent;
+  --fc-classic-highlight: var(--color-primary-transparent);
   .customCalendarHeader {
     padding: 10px var(--space-4);
     font-size: 1.5em;
@@ -73,7 +83,7 @@
   }
   .fc-scrollgrid td,
   .fc-scrollgrid th {
-    border-color: var(--color-overlay-ink-5) !important;
+    border-color: var(--color-border-secondary) !important;
     border-right: none;
   }
   .fc-scrollgrid {
@@ -108,7 +118,7 @@
     font-weight: normal;
   }
   // 非当前月日期的背景颜色
-  .fc .fc-day-other {
+  .fc-day-other {
     background: var(--color-background-secondary);
     .fc-daygrid-day-top {
       //非当前月的时间显示

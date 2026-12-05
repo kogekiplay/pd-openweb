@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
-import cx from 'classnames';
 import _, { get } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Slider } from 'ming-ui';
+import { Icon, Slider } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { copyViewConfig } from 'worksheet/common/CopyViewConfig';
 import CreateCustomBtn from 'worksheet/common/CreateCustomBtn';
@@ -329,13 +328,14 @@ function ViewControl(props) {
             }}
           >
             <Tooltip placement="bottom" title={_l('查找')}>
-              <i className={cx('icon icon-search textTertiary Font18 pointer hoverColorPrimary mTop2 mRight15')} />
+              <Icon icon="search" className="textTertiary Font18 pointer hoverColorPrimary mTop2 mRight15" />
             </Tooltip>
           </SearchRecord>
         )}
       <Tooltip placement="bottom" title={_l('刷新视图')}>
-        <i
-          className={cx('icon icon-task-later refresh textTertiary Font18 pointer hoverColorPrimary mTop2')}
+        <Icon
+          icon="task-later"
+          className="refresh textTertiary Font18 pointer hoverColorPrimary mTop2"
           onClick={() => {
             if (cache.current.isRefreshing) {
               alert(_l('刷新过于频繁，请稍后再试'), 3);

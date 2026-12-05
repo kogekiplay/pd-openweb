@@ -1,12 +1,13 @@
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useRef, useState } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { PopupWrapper } from 'ming-ui';
-import { MobileConfirmPopup } from 'ming-ui';
-import AiActionChatBot from 'src/components/Mingo/modules/AiActionChatBot';
+import { LoadDiv, MobileConfirmPopup, PopupWrapper } from 'ming-ui';
+import ErrorBoundary from 'ming-ui/components/ErrorBoundary';
 import './index.less';
 
-const BtnCon = styled.div`
+const AiActionChatBot = lazy(() => import('src/components/Mingo/modules/AiActionChatBot'));
+
+const BtnCon = styled.div<{ $isSlice: boolean }>`
   height: 36px;
   display: flex;
   align-items: center;
@@ -17,8 +18,8 @@ const BtnCon = styled.div`
   overflow: hidden;
   color: var(--color-text-primary);
   border: 1px solid var(--color-border-secondary);
-  ${({ isSlice }) =>
-    isSlice &&
+  ${({ $isSlice }) =>
+    $isSlice &&
     `flex: 1;
         flex-shrink: 0;
         justify-content: center;
@@ -78,7 +79,7 @@ const AiActionButtons = props => {
         <BtnCon
           className="aiActionBtnItem"
           key={btn.btnId}
-          isSlice={isSlice}
+          $isSlice={isSlice}
           data-action-btn
           onClick={() => handleClick(btn)}
         >
@@ -105,22 +106,26 @@ const AiActionButtons = props => {
         onClear={() => setShowConfirmPopup(true)}
       >
         {visible && (
-          <AiActionChatBot
-            ref={aiActionBtnRef}
-            appId={appId}
-            buttonId={currentActionItem.btnId}
-            worksheetId={worksheetId}
-            recordId={parseRowData.rowid}
-            recordData={parseRowData}
-            conversationId={'test-' + _.get(md, 'global.Account.accountId')}
-            showOperateHeader
-            worksheetInfo={worksheetInfo}
-            buttons={buttons}
-            defaultActiveButtonId={currentActionItem.btnId}
-            isMobile
-            isMobileSkip
-            onClose={() => setVisible(false)}
-          />
+          <ErrorBoundary>
+            <Suspense fallback={<LoadDiv />}>
+              <AiActionChatBot
+                ref={aiActionBtnRef}
+                appId={appId}
+                buttonId={currentActionItem.btnId}
+                worksheetId={worksheetId}
+                recordId={parseRowData.rowid}
+                recordData={parseRowData}
+                conversationId={'test-' + _.get(md, 'global.Account.accountId')}
+                showOperateHeader
+                worksheetInfo={worksheetInfo}
+                buttons={buttons}
+                defaultActiveButtonId={currentActionItem.btnId}
+                isMobile
+                isMobileSkip
+                onClose={() => setVisible(false)}
+              />
+            </Suspense>
+          </ErrorBoundary>
         )}
       </PopupWrapper>
       <MobileConfirmPopup

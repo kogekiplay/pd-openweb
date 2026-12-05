@@ -36,12 +36,9 @@ import type {
 import { getBoardItemKey, getCurrentView } from '../util';
 import { updateNavGroup } from './navFilter.js';
 import { getParaIds, sortDataByCustomItems } from './util';
-import { wrapAjax } from './util';
+import { beginViewRequest, cancelViewRequests } from './viewRequests';
 
-let boardPromiseObj: ReturnType<typeof worksheetAjax.getFilterRows> | undefined;
-let boardPromiseViewIds: Array<string | undefined> = [];
-
-const wrappedGetFilterRows = wrapAjax(worksheetAjax.getFilterRows);
+export const cancelBoardRequests = () => (dispatch: AppDispatch) => cancelViewRequests(dispatch, 'board:');
 
 function getQuickFilterForRequest({
   quickFilter = [],
@@ -190,7 +187,8 @@ export function initBoardViewData(view?: WorksheetView, hasSecondGroup?: boolean
     const { sheet } = getState();
     const para = getBoardViewPara(sheet, view);
 
-    if (!para) return;
+    if (!para || (view?.viewId && sheet.base.viewId && view.viewId !== sheet.base.viewId)) return undefined;
+    cancelViewRequests(dispatch, 'board:');
     if (hasSecondGroup) {
       para.kanbanSize = 50;
     }
@@ -203,7 +201,13 @@ export function initBoardViewData(view?: WorksheetView, hasSecondGroup?: boolean
       payload: { kanbanIndex: 1, hasMoreData: true },
     } satisfies BoardViewAction);
 
-    getBoardViewDataFillPage({ para, dispatch, view: view || getCurrentView(sheet), controls: sheet.controls });
+    return getBoardViewDataFillPage({
+      para,
+      dispatch,
+      getState,
+      view: view || getCurrentView(sheet),
+      controls: sheet.controls,
+    });
   };
 }
 
@@ -211,81 +215,77 @@ export function initBoardViewData(view?: WorksheetView, hasSecondGroup?: boolean
 function getBoardViewDataFillPage({
   para,
   dispatch,
+  getState,
   view,
   controls,
 }: {
   para: BoardRowsRequest;
   dispatch: AppDispatch;
+  getState: GetState;
   view: WorksheetView;
   controls: FormControl[];
 }) {
-  if (boardPromiseObj && boardPromiseObj.abort && _.includes(boardPromiseViewIds, view.viewId)) {
-    boardPromiseObj.abort();
-  }
+  const request = beginViewRequest(dispatch, getState, 'board:rows');
+  const rows = worksheetAjax.getFilterRows(getFilledRequestParams(para));
+  request.onCancel(() => rows.abort?.());
+  return rows
+    .then(({ data: rawData, resultCode }) => {
+      if (!request.isCurrent()) return;
+      const data = readBoardGroups(rawData);
+      if (resultCode !== 1) {
+        dispatch({
+          type: 'WORKSHEET_UPDATE_ACTIVE_VIEW_STATUS',
+          resultCode,
+        });
+      }
 
-  boardPromiseViewIds.push(view.viewId);
+      const translateInfo = getTranslateInfo(para.appId!, para.worksheetId, view.viewControl) as Record<
+        string,
+        string | undefined
+      >;
+      const formatData = sortDataByCustomItems(data, view, controls);
+      const groupControl = _.find(controls, { controlId: view.viewControl });
+      dispatch(
+        changeBoardViewData(
+          formatData.map(data => {
+            const name = translateInfo[data.key] || data.name;
 
-  boardPromiseObj = (para.type === 'single' ? worksheetAjax.getFilterRows : wrappedGetFilterRows)(
-    getFilledRequestParams(para),
-  );
+            if (_.get(groupControl, 'options.length')) {
+              return {
+                ...data,
+                name: _.get(_.find(groupControl!.options, { key: data.key }), 'value') || name,
+              };
+            }
 
-  boardPromiseObj.then(({ data: rawData, resultCode }) => {
-    const data = readBoardGroups(rawData);
-    boardPromiseViewIds = boardPromiseViewIds.filter(o => o !== view.viewId);
-    if (resultCode !== 1) {
-      dispatch({
-        type: 'WORKSHEET_UPDATE_ACTIVE_VIEW_STATUS',
-        resultCode,
-      });
-      dispatch({
-        type: 'CHANGE_BOARD_VIEW_LOADING',
-        loading: false,
-      } satisfies BoardViewAction);
-    }
-
-    const translateInfo = getTranslateInfo(para.appId!, para.worksheetId, view.viewControl) as Record<
-      string,
-      string | undefined
-    >;
-    const formatData = sortDataByCustomItems(data, view, controls);
-    const groupControl = _.find(controls, { controlId: view.viewControl });
-    dispatch(
-      changeBoardViewData(
-        formatData.map(data => {
-          const name = translateInfo[data.key] || data.name;
-
-          if (_.get(groupControl, 'options.length')) {
             return {
               ...data,
-              name: _.get(_.find(groupControl!.options, { key: data.key }), 'value') || name,
+              name,
             };
-          }
+          }),
+        ),
+      );
+      dispatch(initBoardViewRecordCount(dealBoardViewRecordCount(data)));
 
-          return {
-            ...data,
-            name,
-          };
-        }),
-      ),
-    );
-    dispatch(initBoardViewRecordCount(dealBoardViewRecordCount(data)));
-
-    dispatch({
-      type: 'CHANGE_BOARD_VIEW_LOADING',
-      loading: false,
-    } satisfies BoardViewAction);
-    dispatch({
-      type: 'CHANGE_BOARD_VIEW_STATE',
-      payload: { kanbanIndex: para.kanbanIndex, hasMoreData: !(data.length < 50) },
-    } satisfies BoardViewAction);
-  });
+      dispatch({
+        type: 'CHANGE_BOARD_VIEW_STATE',
+        payload: { kanbanIndex: para.kanbanIndex, hasMoreData: !(data.length < 50) },
+      } satisfies BoardViewAction);
+    })
+    .catch(() => {
+      // The API reports request failures.
+    })
+    .finally(() => {
+      if (request.isCurrent())
+        dispatch({ type: 'CHANGE_BOARD_VIEW_LOADING', loading: false } satisfies BoardViewAction);
+      request.finish();
+    });
 }
 
 export function getBoardViewPageData({ alwaysCallback = noop }: { alwaysCallback?: () => void }) {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { sheet } = getState();
     const { boardView } = sheet;
-    const { boardViewState, boardViewRecordCount, boardData } = boardView;
+    const { boardViewState } = boardView;
     const { hasMoreData, kanbanIndex } = boardViewState;
     const para = getBoardViewPara(sheet);
     const { relationWorksheetId, kanbanSize } = para || {};
@@ -294,11 +294,16 @@ export function getBoardViewPageData({ alwaysCallback = noop }: { alwaysCallback
 
     if (isRelateHide || !hasMoreData || !para) {
       alwaysCallback();
-      return;
+      return undefined;
     }
 
-    wrappedGetFilterRows(getFilledRequestParams({ ...para, kanbanIndex: kanbanIndex + 1 }))
-      .then(({ data: rawData }) => {
+    const request = beginViewRequest(dispatch, getState, 'board:page');
+    const rows = worksheetAjax.getFilterRows(getFilledRequestParams({ ...para, kanbanIndex: kanbanIndex + 1 }));
+    request.onCancel(() => rows.abort?.());
+    return rows
+      .then(({ data: rawData, resultCode }) => {
+        if (!request.isCurrent() || resultCode !== 1) return;
+        const { boardData, boardViewRecordCount } = getState().sheet.boardView;
         const data = readBoardGroups(rawData);
         // 将已经存在的看板过滤掉
         const existedKeys = boardData.map(item => item.key);
@@ -311,8 +316,13 @@ export function getBoardViewPageData({ alwaysCallback = noop }: { alwaysCallback
         if (data.length < 50) nextState = { ...nextState, hasMoreData: false };
         dispatch({ type: 'CHANGE_BOARD_VIEW_STATE', payload: nextState } satisfies BoardViewAction);
       })
+      .catch(() => {
+        // The API reports request failures.
+      })
       .finally(() => {
-        alwaysCallback();
+        const current = request.isCurrent();
+        request.finish();
+        if (current) alwaysCallback();
       });
   };
 }
@@ -332,24 +342,27 @@ export function getSingleBoardPageData({
 }: {
   pageIndex?: number;
   kanbanKey: string;
-  alwaysCallback: () => void;
+  alwaysCallback: (success: boolean) => void;
   checkIsMore: (isMore: boolean) => void;
 }) {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { sheet } = getState();
-    const { boardView } = sheet;
-    const { boardData } = boardView;
     const para = getBoardViewPara(sheet);
 
     if (!para) {
-      alwaysCallback();
-      return;
+      alwaysCallback(false);
+      return undefined;
     }
 
-    wrappedGetFilterRows(getFilledRequestParams({ ...para, pageIndex, kanbanKey }))
-      .then(({ data: rawData }) => {
+    let success = false;
+    const request = beginViewRequest(dispatch, getState, `board:group:${kanbanKey}`);
+    const rows = worksheetAjax.getFilterRows(getFilledRequestParams({ ...para, pageIndex, kanbanKey }));
+    request.onCancel(() => rows.abort?.());
+    return rows
+      .then(({ data: rawData, resultCode }) => {
+        if (!request.isCurrent() || resultCode !== 1) return;
+        const { boardData, boardViewRecordCount } = getState().sheet.boardView;
         const data = readBoardGroups(rawData);
-        dispatch({ type: 'CHANGE_BOARD_VIEW_LOADING', loading: false } satisfies BoardViewAction);
         const boardViewIndex = _.findIndex(boardData, item => item.key === kanbanKey);
         const nextData =
           _.get(
@@ -374,11 +387,22 @@ export function getSingleBoardPageData({
                   },
                 }),
         } satisfies BoardViewAction);
-        dispatch(initBoardViewRecordCount(dealBoardViewRecordCount(data)));
-        checkIsMore((nextData || []).length >= para.pageSize);
+        dispatch(
+          initBoardViewRecordCount({
+            ...boardViewRecordCount,
+            ...dealBoardViewRecordCount(data),
+          }),
+        );
+        checkIsMore(nextData.length >= para.pageSize);
+        success = true;
+      })
+      .catch(() => {
+        // The API reports request failures.
       })
       .finally(() => {
-        alwaysCallback();
+        const current = request.isCurrent();
+        request.finish();
+        if (current) alwaysCallback(success);
       });
   };
 }

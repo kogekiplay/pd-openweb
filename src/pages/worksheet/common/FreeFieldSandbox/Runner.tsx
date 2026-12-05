@@ -86,8 +86,7 @@ function getFullCode(code?: string) {
     const [formData, setFormData] = useState([]);
     const [env, setEnv] = useState({});
     useEffect(() => {
-      emitter.removeAllListeners('value-update-from-runner');
-      emitter.addListener('value-update-from-runner', params => {
+      const handleValueUpdate = params => {
         setValue(params.value);
         setFormData(params.formData);
         setEnv(params.env);
@@ -96,10 +95,13 @@ function getFullCode(code?: string) {
           setDidMount(true);
           cache.current.didMount = true;
         }
-      });
-      emitter.addListener('set-loading', loading => {
-        setLoading(loading);
-      });
+      };
+      emitter.addListener('value-update-from-runner', handleValueUpdate);
+      emitter.addListener('set-loading', setLoading);
+      return () => {
+        emitter.removeListener('value-update-from-runner', handleValueUpdate);
+        emitter.removeListener('set-loading', setLoading);
+      };
     }, []);
     return (!didMount || loading) ? <span /> : <FreeField value={value} currentControl={currentControl || {}} env={env || {}} formData={formData} onChange={(...args) => {
       emitter.emit('value-update-from-widget', ...args);
@@ -172,11 +174,12 @@ export default function Runner({
     runnerEmitter.current.emit('value-update-from-runner', params);
   }, [params]);
   useEffect(() => {
-    runnerEmitter.current.removeAllListeners('value-update-from-widget');
-    runnerEmitter.current.addListener('value-update-from-widget', (...args: unknown[]) => {
-      console.log('onChange', args);
-      onChange(...args);
-    });
+    const emitter = runnerEmitter.current;
+    const handleChange = (...args: unknown[]) => onChange(...args);
+    emitter.addListener('value-update-from-widget', handleChange);
+    return () => {
+      emitter.removeListener('value-update-from-widget', handleChange);
+    };
   }, [onChange]);
   useEffect(() => {
     if (error) {
@@ -187,10 +190,10 @@ export default function Runner({
     runnerEmitter.current.emit('value-update-from-runner', params);
   }, [element]);
   useEffect(() => {
-    runnerEmitter.current.emit('set-loading', true);
-    setTimeout(() => {
-      runnerEmitter.current.emit('set-loading', false);
-    }, 0);
+    const emitter = runnerEmitter.current;
+    emitter.emit('set-loading', true);
+    const timer = setTimeout(() => emitter.emit('set-loading', false), 0);
+    return () => clearTimeout(timer);
   }, [reRenderFlag]);
   return (
     <Con>

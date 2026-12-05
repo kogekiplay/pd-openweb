@@ -55,6 +55,7 @@ import type {
 } from '../reducers/sheetviewTypes';
 import { updateNavGroup } from './navFilter.js';
 import { sortDataByGroupItems } from './util.js';
+import { beginViewRequest, cancelViewRequests } from './viewRequests';
 
 interface SheetRowGroup {
   key: string;
@@ -337,7 +338,6 @@ export const fetchRows = ({
     let controls: FormControl[] = getState().sheet.controls;
     const view = _.find(views, { viewId });
     const isGroupedView = !!getGroupControlId(view);
-    const abortController = sheetview.abortController;
     let savedPageSize: number | undefined = parseInt(
       String(getLRUWorksheetConfig('WORKSHEET_VIEW_PAGESIZE', worksheetId)),
       10,
@@ -433,6 +433,10 @@ export const fetchRows = ({
       dispatch(changePageSize(savedPageSize, args.pageIndex, { refetch: false }));
     }
 
+    cancelViewRequests(dispatch, 'sheet:');
+    const request = beginViewRequest(dispatch, getState, 'sheet:rows');
+    const abortController = new AbortController();
+    request.onCancel(() => abortController.abort());
     dispatch({
       type: 'WORKSHEET_SHEETVIEW_FETCH_ROWS_START',
       value: {
@@ -445,8 +449,9 @@ export const fetchRows = ({
     const fetchRowsAjax = worksheetAjax.getFilterRows(getFilledRequestParams(args, filters.requestParams), {
       abortController,
     });
-    fetchRowsAjax
+    const fetchRowsResult = fetchRowsAjax
       .then(res => {
+        if (!request.isCurrent()) return;
         const responseData: unknown = res.data;
         let rows: SheetRow[] = [];
         let groups: SheetGroup[] | undefined;
@@ -520,38 +525,46 @@ export const fetchRows = ({
         }
       })
       .catch((err: unknown) => {
-        if (abortController.signal.aborted) return;
+        if (!request.isCurrent()) return;
         if (plainRecord(err)?.['errorCode'] === 300016) {
           dispatch({ type: 'WORKSHEET_SHEETVIEW_FETCH_ROWS', rows: [], resultCode: 300016 });
         } else {
-          dispatch({ type: 'WORKSHEET_SHEETVIEW_FETCH_ROWS', rows: sheetview.sheetViewData.rows });
+          const rows = getState().sheet.sheetview.sheetViewData.rows.map(row =>
+            row.rowid === 'loadGroupMore' && row.isLoading ? { ...row, isLoading: false } : row,
+          );
+          dispatch({ type: 'WORKSHEET_SHEETVIEW_FETCH_ROWS', rows });
           if (err instanceof Error) alert(_l('获取记录失败，请稍后重试'), 2);
         }
         dispatch({ type: 'WORKSHEET_VIEW_UPDATE_ROWS_LOADING', value: false });
-      });
+      })
+      .finally(request.finish);
     if (pageIndex === 1 && !chartId && !isGroupedView) {
-      const fetchRowsNumAjax = worksheetAjax.getFilterRowsTotalNum(getFilledRequestParams(args), { abortController });
-      fetchRowsNumAjax.then((data: unknown) => {
-        if (!data || data === '-1') {
-          dispatch({
-            type: 'WORKSHEET_SHEETVIEW_UPDATE_COUNT_ABNORMAL',
-          });
-        } else {
-          if (typeof data !== 'string' && typeof data !== 'number') {
+      const countRequest = beginViewRequest(dispatch, getState, 'sheet:count');
+      const countController = new AbortController();
+      countRequest.onCancel(() => countController.abort());
+      const fetchRowsNumAjax = worksheetAjax.getFilterRowsTotalNum(
+        getFilledRequestParams(args, filters.requestParams),
+        {
+          abortController: countController,
+        },
+      );
+      const fetchCountResult = fetchRowsNumAjax
+        .then((data: unknown) => {
+          if (!countRequest.isCurrent()) return;
+          const count = typeof data === 'string' || typeof data === 'number' ? parseInt(String(data), 10) : NaN;
+          if (count < 0 || Number.isNaN(count)) {
             dispatch({ type: 'WORKSHEET_SHEETVIEW_UPDATE_COUNT_ABNORMAL' });
-            return;
+          } else {
+            dispatch({ type: 'WORKSHEET_SHEETVIEW_UPDATE_COUNT', count });
           }
-          const count = (parseInt as (value: string | number, radix: number) => number)(data, 10);
-
-          if (!_.isNaN(count)) {
-            dispatch({
-              type: 'WORKSHEET_SHEETVIEW_UPDATE_COUNT',
-              count,
-            });
-          }
-        }
-      });
+        })
+        .catch(() => {
+          if (countRequest.isCurrent()) dispatch({ type: 'WORKSHEET_SHEETVIEW_UPDATE_COUNT_ABNORMAL' });
+        })
+        .finally(countRequest.finish);
+      return Promise.all([fetchRowsResult, fetchCountResult]);
     }
+    return fetchRowsResult;
   };
 };
 
@@ -559,18 +572,16 @@ export const loadGroupMore = (groupKey: string) => {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { base, filters, sheetview, quickFilter, navGroupFilters } = getState().sheet;
     const { appId, viewId, worksheetId, maxCount } = base;
-    const abortController = sheetview.abortController;
     let { sortControls } = sheetview.sheetFetchParams;
     const currentRows: SheetRow[] = get(sheetview, 'sheetViewData.rows', []);
     const loadMoreRow = find(currentRows, r => r.groupKey === groupKey && r.rowid === 'loadGroupMore');
-    const rows: SheetRow[] = currentRows.filter(r => !(r.groupKey === groupKey && r.rowid === 'loadGroupMore'));
     const groupFetchParams = sheetview.groupFetchParams;
     // Group keys can contain dots; select the exact group before resolving its pageIndex.
     const prevPageIndex = get(groupFetchParams[groupKey], 'pageIndex', 1);
     const nextPageIndex = prevPageIndex + 1;
 
     if (loadMoreRow?.isLoading) {
-      return;
+      return undefined;
     }
 
     const args = {
@@ -594,11 +605,17 @@ export const loadGroupMore = (groupKey: string) => {
       ),
     });
 
-    worksheetAjax
-      .getFilterRows(getFilledRequestParams(args, filters.requestParams), {
-        abortController,
-      })
+    const request = beginViewRequest(dispatch, getState, `sheet:group:${groupKey}`);
+    const abortController = new AbortController();
+    request.onCancel(() => abortController.abort());
+    return worksheetAjax
+      .getFilterRows(getFilledRequestParams(args, filters.requestParams), { abortController })
       .then(res => {
+        if (!request.isCurrent()) return;
+        if (res.resultCode !== undefined && res.resultCode !== 1) throw new Error('Grouped rows request failed');
+        const rows = getState().sheet.sheetview.sheetViewData.rows.filter(
+          row => !(row.groupKey === groupKey && row.rowid === 'loadGroupMore'),
+        );
         let lastRowIndex = _.findLastIndex(rows, r => r.groupKey === groupKey);
         const newRowsOfGroup = get(find(res.data, { key: groupKey }), 'rows', []).map((rowStr: string | RecordRow) => ({
           ...safeParse(rowStr),
@@ -637,15 +654,21 @@ export const loadGroupMore = (groupKey: string) => {
         });
       })
       .catch(() => {
+        if (!request.isCurrent()) return;
         dispatch({
           type: 'WORKSHEET_SHEETVIEW_FETCH_ROWS',
-          rows: currentRows,
+          rows: getState().sheet.sheetview.sheetViewData.rows.map(row =>
+            row.groupKey === groupKey && row.rowid === 'loadGroupMore' ? { ...row, isLoading: false } : row,
+          ),
         });
-      });
+      })
+      .finally(request.finish);
   };
 };
 
 export const setRowsEmpty = () => (dispatch: AppDispatch) => {
+  cancelViewRequests(dispatch, 'sheet:');
+  dispatch({ type: 'WORKSHEET_VIEW_UPDATE_ROWS_LOADING', value: false });
   dispatch({
     type: 'WORKSHEET_SHEETVIEW_FETCH_ROWS',
     rows: [],
@@ -1587,40 +1610,43 @@ export function getWorksheetSheetViewSummary({
     }
 
     if (!columnRpts.length) {
-      return;
+      return undefined;
     }
 
-    worksheetAjax
-      .getFilterRowsReport(
-        getFilledRequestParams({
-          appId,
-          viewId,
-          worksheetId,
-          reportId: chartId || undefined,
-          columnRpts,
-          filterControls: [],
-          keyWords: '',
-          searchType: 1,
-          ...(filters as Partial<WorksheetFilters>),
-          fastFilters: quickFilter
-            .concat(groupArgs.filters || [])
-            .map(f =>
-              _.pick(f, [
-                'controlId',
-                'dataType',
-                'spliceType',
-                'filterType',
-                'dateRange',
-                'value',
-                'values',
-                'minValue',
-                'maxValue',
-              ]),
-            ),
-          navGroupFilters,
-        }),
-      )
+    const request = beginViewRequest(dispatch, getState, `sheet:summary:${groupArgs.groupKey || ''}`);
+    const reportRequest = worksheetAjax.getFilterRowsReport(
+      getFilledRequestParams({
+        appId,
+        viewId,
+        worksheetId,
+        reportId: chartId || undefined,
+        columnRpts,
+        filterControls: [],
+        keyWords: '',
+        searchType: 1,
+        ...(filters as Partial<WorksheetFilters>),
+        fastFilters: quickFilter
+          .concat(groupArgs.filters || [])
+          .map(f =>
+            _.pick(f, [
+              'controlId',
+              'dataType',
+              'spliceType',
+              'filterType',
+              'dateRange',
+              'value',
+              'values',
+              'minValue',
+              'maxValue',
+            ]),
+          ),
+        navGroupFilters,
+      }),
+    );
+    request.onCancel(() => reportRequest.abort?.());
+    return reportRequest
       .then((data: unknown) => {
+        if (!request.isCurrent()) return;
         if (
           !Array.isArray(data) ||
           !data.every(
@@ -1643,7 +1669,11 @@ export function getWorksheetSheetViewSummary({
             : {},
           groupKey: groupArgs.groupKey,
         });
-      });
+      })
+      .catch(() => {
+        if (request.isCurrent()) alert(_l('获取统计失败，请稍后重试'), 2);
+      })
+      .finally(request.finish);
   };
 }
 
@@ -1943,19 +1973,8 @@ export function updateTreeByRowChange({
   };
 }
 
-export const initAbortController = (): SheetViewActionOf<'WORKSHEET_SHEETVIEW_INIT_ABORT_CONTROLLER'> => ({
-  type: 'WORKSHEET_SHEETVIEW_INIT_ABORT_CONTROLLER',
-});
-
 export function abortRequest() {
-  return (dispatch: AppDispatch, getState: GetState) => {
-    const abortController = get(getState(), 'sheet.sheetview.abortController');
-
-    if (abortController) {
-      abortController.abort();
-      dispatch(initAbortController());
-    }
-  };
+  return (dispatch: AppDispatch) => cancelViewRequests(dispatch, 'sheet:');
 }
 
 export function updateFolded(key: string, value: boolean) {

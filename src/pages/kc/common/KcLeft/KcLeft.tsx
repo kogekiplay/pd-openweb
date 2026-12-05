@@ -794,7 +794,7 @@ class KcLeft extends Component<any, any> {
 
 const mapStateToProps = state => ({
   usage: state.kc.kcUsage,
-  keywords: state.kc.params.get('keywords'),
+  keywords: state.kc.params.keywords,
   currentRoot: state.kc.currentRoot,
   currentFolder: state.kc.currentFolder,
   baseUrl: state.kc.baseUrl,

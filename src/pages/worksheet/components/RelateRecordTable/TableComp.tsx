@@ -29,8 +29,8 @@ import type { RelateRecordTableState } from './redux/types';
 const ColumnPopupOperateCon = styled.div`
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-primary);
-  background-color: #fff;
-  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+  background-color: var(--color-background-card);
+  box-shadow: var(--shadow-md);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -42,7 +42,7 @@ const ColumnPopupOperateCon = styled.div`
     padding: 0 var(--space-2);
     .icon {
       font-size: var(--font-xl);
-      color: #9e9e9e;
+      color: var(--color-text-tertiary);
       cursor: pointer;
       top: 2px;
       position: relative;
@@ -51,7 +51,7 @@ const ColumnPopupOperateCon = styled.div`
       }
     }
     &:hover {
-      background-color: #f8f8f8;
+      background-color: var(--color-background-hover);
     }
   }
 `;
@@ -513,6 +513,7 @@ function TableComp(props) {
       rules={relateWorksheetInfo.rules}
       rowHeadWidth={rowHeadWidth}
       rowHeight={ROW_HEIGHT[rowHeight] || 34}
+      rowHeightEnum={rowHeight}
       controls={controls}
       data={tableData}
       allowAdd={addVisible}

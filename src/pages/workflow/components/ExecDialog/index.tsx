@@ -17,21 +17,105 @@ import StepHeader from './StepHeader';
 import Steps from './Steps';
 import './index.less';
 
-const WorkflowHistory = props => {
+interface FlowNode {
+  id: string;
+  name: string;
+  type?: number;
+}
+
+interface Work {
+  type?: number;
+  operationTime?: string;
+}
+
+interface WorkflowData {
+  app: { id: string; name: string };
+  flowNode: FlowNode;
+  processId: string;
+  parentId: string;
+  processName: string;
+  status: number;
+  isApproval: boolean;
+  currentWorkIds: string[];
+  backFlowNodes: FlowNode[];
+  recordTitle?: boolean;
+  title?: string;
+  operationTypeList?: number[][];
+}
+
+interface WorkflowDetails extends WorkflowData {
+  currentWork: Work;
+  currentWorkItem?: Work;
+  works: Array<Work & { flowNode: FlowNode; explain?: string; explainMap?: Record<string, string> }>;
+  companyId: string;
+}
+
+interface ExecDialogProps {
+  id?: string | undefined;
+  workId?: string | undefined;
+  isLand?: boolean | undefined;
+  onRead?: (() => void) | undefined;
+  onSave?: (() => void) | undefined;
+  onError?: (() => void) | undefined;
+  onClose?: ((isError?: boolean) => void) | undefined;
+  onLoad?: (() => void) | undefined;
+}
+
+interface ExecDialogState {
+  data: Partial<WorkflowData>;
+  works: Work[];
+  currentWork: Work;
+  currentWorkItem: Work;
+  projectId: string;
+  errorMsg: string;
+  sheetSwitchPermit: Awaited<ReturnType<typeof worksheetApi.getSwitchPermit>>;
+  worksheetId: string;
+  rowId: string;
+  viewId: string;
+  nodeLoading: boolean;
+  worksheetLoading: boolean;
+}
+
+interface HistoryProps {
+  data: Partial<WorkflowData> & Pick<WorkflowData, 'app'>;
+  works: Work[];
+  currentWork: Work;
+  currentWorkItem: Work;
+  instanceId: string;
+  projectId: string;
+  rowId: string;
+  worksheetId: string;
+  controls?: unknown;
+  hideStep?: boolean;
+}
+
+interface RecordHeaderProps {
+  resultCode?: number;
+  isLoading: boolean;
+  onRefresh: () => void;
+  isRecordLock?: boolean;
+}
+
+// Steps infers `never[]` from its untyped default array, but accepts workflow IDs at runtime.
+const WorkflowSteps = Steps as (
+  props: Omit<Parameters<typeof Steps>[0], 'currents'> & { currents: string[] },
+) => ReturnType<typeof Steps>;
+
+const WorkflowHistory = (props: HistoryProps) => {
   return (
     <div className="flexColumn h100">
       <StepHeader
         appId={props.data.app.id}
         processId={props.data.processId}
         instanceId={props.instanceId}
-        processName={props.data.processName}
+        processName={props.data.processName || ''}
         currentWork={props.currentWork}
         isApproval={props.data.isApproval}
-        hideStep={props.hideStep}
+        hideStep={props.hideStep ?? false}
       />
       <ScrollView className="flex">
         <ul className="pAll16 pTop0">
-          <Steps
+          <WorkflowSteps
             projectId={props.projectId}
             appId={props.data.app.id}
             controls={props.controls}
@@ -41,7 +125,7 @@ const WorkflowHistory = props => {
             worksheetId={props.worksheetId}
             works={props.works}
             status={props.data.status}
-            currents={props.data.currentWorkIds}
+            currents={props.data.currentWorkIds || []}
           />
         </ul>
       </ScrollView>
@@ -49,7 +133,7 @@ const WorkflowHistory = props => {
   );
 };
 
-export default class ExecDialog extends Component<any, any> {
+export default class ExecDialog extends Component<ExecDialogProps, ExecDialogState> {
   static override propTypes = {
     id: string,
     isLand: bool,
@@ -69,7 +153,7 @@ export default class ExecDialog extends Component<any, any> {
     onClose: () => {},
   };
 
-  override state = {
+  override state: ExecDialogState = {
     data: {},
     works: [],
     currentWork: {},
@@ -84,145 +168,191 @@ export default class ExecDialog extends Component<any, any> {
     worksheetLoading: true,
   };
 
+  private active = false;
+  private detailsGeneration = 0;
+  private permitGeneration = 0;
+  private identity = '';
+
+  private getIdentity() {
+    return JSON.stringify([this.props.id, this.props.workId]);
+  }
+
   override componentDidMount() {
+    this.active = true;
+    this.identity = this.getIdentity();
     this.getData();
     this.getPermit();
   }
 
-  /**
-   * 获取节点的详细数据
-   */
+  override componentDidUpdate() {
+    const identity = this.getIdentity();
+    if (this.identity === identity) return;
+    this.identity = identity;
+    this.active = true;
+    this.setState({
+      data: {},
+      works: [],
+      currentWork: {},
+      currentWorkItem: {},
+      errorMsg: '',
+      projectId: '',
+      sheetSwitchPermit: [],
+      worksheetId: '',
+      rowId: '',
+      viewId: '',
+      nodeLoading: true,
+      worksheetLoading: true,
+    });
+    this.getData();
+    this.getPermit();
+  }
+
+  override componentWillUnmount() {
+    this.active = false;
+    this.detailsGeneration++;
+    this.permitGeneration++;
+  }
+
+  private close = (...args: [isError?: boolean]) => {
+    if (!this.active) return;
+    this.active = false;
+    this.detailsGeneration++;
+    this.permitGeneration++;
+    this.props.onClose?.(...args);
+  };
+
   getData = async () => {
-    let { id, workId, onRead, onSave, onClose } = this.props;
+    const { id, workId } = this.props;
+    const generation = ++this.detailsGeneration;
+    const identity = this.getIdentity();
+    const isCurrent = () => this.active && identity === this.getIdentity() && generation === this.detailsGeneration;
 
-    instanceVersion.get({ id, workId }).then(async res => {
+    try {
+      const res: WorkflowDetails = await instanceVersion.get({ id, workId });
+      if (!isCurrent()) return;
       const { status, currentWork, currentWorkItem, works, companyId, ...rest } = res;
+      const errorMsg = STATUS_ERROR_MESSAGE[status];
 
-      onRead();
-
-      if (_.includes([20001, 20018, 30001, 30002, 30003, 30004, 30006, 40007], status)) {
+      if (errorMsg) {
+        this.props.onRead?.();
+        if (!isCurrent()) return;
         if (status === 30006) {
-          alert(STATUS_ERROR_MESSAGE[status], 2);
-          onClose(true);
-          return;
+          alert(errorMsg, 2);
+          this.close(true);
+        } else {
+          this.setState({ errorMsg, nodeLoading: false });
         }
+        return;
+      }
 
-        this.setState({ errorMsg: STATUS_ERROR_MESSAGE[status], nodeLoading: false });
-      } else {
-        const { app, flowNode } = rest;
-        const appId = app.id;
+      const { app, flowNode } = rest;
+      const appId = app.id;
+      if (!window[`langData-${appId}`]) {
+        const langInfo = await homeAppApi.getAppLangInfo({ appId });
+        if (!isCurrent()) return;
 
-        if (!window[`langData-${appId}`]) {
-          const langInfo = await homeAppApi.getAppLangInfo({
+        if (langInfo && langInfo.appLangId && langInfo.version !== window[`langVersion-${appId}`]) {
+          const lang = await appManagementApi.getAppLangDetail({
             appId,
+            appLangId: langInfo.appLangId,
+            projectId: langInfo.projectId,
           });
-
-          if (langInfo && langInfo.appLangId && langInfo.version !== window[`langVersion-${appId}`]) {
-            const lang = await appManagementApi.getAppLangDetail({
-              appId,
-              appLangId: langInfo.appLangId,
-              projectId: langInfo.projectId,
-            });
-            window[`langData-${appId}`] = lang.items;
-            window[`langVersion-${appId}`] = langInfo.version;
-          }
-        }
-
-        app.name = getTranslateInfo(app.id, null, app.id).name || app.name;
-        flowNode.name = getTranslateInfo(app.id, rest.parentId, flowNode.id).nodename || flowNode.name;
-        rest.processName = getTranslateInfo(app.id, null, rest.parentId).name || rest.processName;
-        rest.backFlowNodes = rest.backFlowNodes.map(flowNode => {
-          return {
-            ...flowNode,
-            name: getTranslateInfo(app.id, rest.parentId, flowNode.id).nodename || flowNode.name,
-          };
-        });
-
-        this.setState({
-          data: Object.assign({}, rest, { status }),
-          currentWork,
-          currentWorkItem,
-          works: works.map(work => {
-            const { flowNode, explain, explainMap } = work;
-            return {
-              ...work,
-              explain: explainMap && explain ? explainMap[md.global.Account.lang] || explain : explain,
-              flowNode: {
-                ...flowNode,
-                name: getTranslateInfo(app.id, rest.parentId, flowNode.id).nodename || flowNode.name,
-              },
-            };
-          }),
-          projectId: companyId,
-          nodeLoading: false,
-        });
-
-        if ((currentWorkItem || {}).operationTime) {
-          onSave();
+          if (!isCurrent()) return;
+          window[`langData-${appId}`] = lang.items;
+          window[`langVersion-${appId}`] = langInfo.version;
         }
       }
-    });
-  };
-  getPermit = () => {
-    const { id, workId, onError, onClose } = this.props;
 
-    worksheetApi
-      .getWorkItem({
-        instanceId: id,
-        workId: workId,
-      })
-      .then(res => {
-        if (!res.worksheetId) {
-          onClose(true);
-          return;
-        }
-
-        worksheetApi.getSwitchPermit({ worksheetId: res.worksheetId }).then(sheetSwitchPermit => {
-          this.setState({
-            sheetSwitchPermit,
-            viewId: res.viewId,
-            worksheetId: res.worksheetId,
-            rowId: res.rowId,
-            worksheetLoading: false,
-          });
-          addBehaviorLog('worksheetRecord', res.worksheetId, { rowId: res.rowId }); // 埋点
-        });
-      })
-      .catch(() => {
-        onError();
+      const translateNode = (node: FlowNode) => ({
+        ...node,
+        name: getTranslateInfo(appId, rest.parentId, node.id).nodename || node.name,
       });
+      const data = {
+        ...rest,
+        status,
+        app: { ...app, name: getTranslateInfo(appId, null, appId).name || app.name },
+        flowNode: translateNode(flowNode),
+        processName: getTranslateInfo(appId, null, rest.parentId).name || rest.processName,
+        backFlowNodes: rest.backFlowNodes.map(translateNode),
+      };
+      this.props.onRead?.();
+      if (!isCurrent()) return;
+      this.setState({
+        data,
+        currentWork,
+        currentWorkItem: currentWorkItem || {},
+        works: works.map(({ flowNode, explain, explainMap, ...work }) => ({
+          ...work,
+          explain: explainMap && explain ? explainMap[md.global.Account.lang] || explain : explain,
+          flowNode: translateNode(flowNode),
+        })),
+        projectId: companyId,
+        errorMsg: '',
+        nodeLoading: false,
+      });
+      if (currentWorkItem?.operationTime && isCurrent()) this.props.onSave?.();
+    } catch {
+      if (!isCurrent()) return;
+      this.setState({ nodeLoading: false });
+      this.props.onError?.();
+    }
   };
 
-  /**
-   * 处理报错问题
-   */
-  onError = () => {
-    let { id, workId, onError } = this.props;
+  getPermit = async () => {
+    const { id, workId } = this.props;
+    const generation = ++this.permitGeneration;
+    const identity = this.getIdentity();
+    const isCurrent = () => this.active && identity === this.getIdentity() && generation === this.permitGeneration;
 
-    instanceVersion.get({ id, workId }).then(() => {
-      onError();
-    });
+    try {
+      const { worksheetId, viewId, rowId } = await worksheetApi.getWorkItem({ instanceId: id, workId });
+      if (!isCurrent()) return;
+      if (!worksheetId) {
+        this.setState({ worksheetLoading: false });
+        this.close(true);
+        return;
+      }
+
+      const sheetSwitchPermit = await worksheetApi.getSwitchPermit({ worksheetId });
+      if (!isCurrent()) return;
+      this.setState({ sheetSwitchPermit, viewId, worksheetId, rowId, worksheetLoading: false });
+      addBehaviorLog('worksheetRecord', worksheetId, { rowId });
+    } catch {
+      if (!isCurrent()) return;
+      this.setState({ worksheetLoading: false });
+      this.props.onError?.();
+    }
   };
 
-  /**
-   * 拥有者处理
-   */
-  ownerHandle = () => {
-    const { id, workId, onClose } = this.props;
-    const { currentWorkItem } = this.state;
-    const { type } = currentWorkItem;
+  onError = async () => {
+    const { id, workId } = this.props;
+    const generation = this.detailsGeneration;
+    const identity = this.getIdentity();
+    try {
+      await instanceVersion.get({ id, workId });
+    } catch {
+      // The caller still needs to be notified if the workflow lookup fails.
+    } finally {
+      if (this.active && identity === this.getIdentity() && generation === this.detailsGeneration)
+        this.props.onError?.();
+    }
+  };
 
-    instance[type === 4 ? 'forward' : 'transfer']({
-      id,
-      workId,
-      forwardAccountId: 'user-workflow',
-    }).then(() => {
-      onClose();
-    });
+  ownerHandle = async () => {
+    const { id, workId } = this.props;
+    const { type } = this.state.currentWorkItem;
+    const generation = this.detailsGeneration;
+    const identity = this.getIdentity();
+    try {
+      await instance[type === 4 ? 'forward' : 'transfer']({ id, workId, forwardAccountId: 'user-workflow' });
+      if (this.active && identity === this.getIdentity() && generation === this.detailsGeneration) this.close();
+    } catch {
+      // The API reports the failure. Leave the dialog open for another attempt.
+    }
   };
 
   override render() {
-    const { id, workId, isLand, onClose } = this.props;
+    const { id, workId, isLand } = this.props;
     const {
       data,
       works,
@@ -238,20 +368,21 @@ export default class ExecDialog extends Component<any, any> {
       worksheetLoading,
     } = this.state;
 
-    if (nodeLoading || worksheetLoading) return null;
+    if (!this.active || this.identity !== this.getIdentity() || nodeLoading || worksheetLoading) return null;
 
     const RecordInfoWrapperComp = isLand ? autoSize(RecordInfoWrapper) : RecordInfoWrapper;
 
     return (
       <RecordInfoWrapperComp
+        key={this.identity}
         notDialog={isLand}
         from={_.get(data, 'flowNode.type') === 5 ? 3 : 4}
         sheetSwitchPermit={sheetSwitchPermit}
         viewId={viewId}
         recordId={rowId}
         worksheetId={worksheetId}
-        recordTitle={data.recordTitle ? data.title.replace(/(<([^>]+)>)/gi, '') : ''}
-        renderHeader={({ resultCode, isLoading, onRefresh, isRecordLock }) => {
+        recordTitle={data.recordTitle && data.title ? data.title.replace(/(<([^>]+)>)/gi, '') : ''}
+        renderHeader={({ resultCode, isLoading, onRefresh, isRecordLock }: RecordHeaderProps) => {
           return (
             <Header
               projectId={projectId}
@@ -272,6 +403,7 @@ export default class ExecDialog extends Component<any, any> {
                 onRefresh();
               }}
               {...this.props}
+              onClose={this.close}
             />
           );
         }}
@@ -280,7 +412,7 @@ export default class ExecDialog extends Component<any, any> {
             <Fragment>
               <Icon type="info" style={{ color: 'var(--color-warning)' }} className="Font48" />
               <div className="Font17 Bold mTop15 textPrimary">{_l('当前记录无权限，无法查看')}</div>
-              {!!data.operationTypeList[0].length && (
+              {!!data.operationTypeList?.[0]?.length && (
                 <div className="mTop15 colorPrimary hoverColorPrimaryDark pointer Font14" onClick={this.ownerHandle}>
                   {_l('转交给流程拥有者处理')}
                 </div>
@@ -289,20 +421,22 @@ export default class ExecDialog extends Component<any, any> {
           );
         }}
         workflow={
-          <WorkflowHistory
-            projectId={projectId}
-            data={data}
-            works={works}
-            currentWorkItem={currentWorkItem || {}}
-            currentWork={currentWork}
-            rowId={rowId}
-            instanceId={id}
-            worksheetId={worksheetId}
-          />
+          data.app && (
+            <WorkflowHistory
+              projectId={projectId}
+              data={{ ...data, app: data.app }}
+              works={works}
+              currentWorkItem={currentWorkItem || {}}
+              currentWork={currentWork}
+              rowId={rowId}
+              instanceId={id || ''}
+              worksheetId={worksheetId}
+            />
+          )
         }
         instanceId={id}
         workId={workId}
-        hideRecordInfo={onClose}
+        hideRecordInfo={this.close}
         visible
         onError={this.onError}
       />

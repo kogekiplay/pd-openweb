@@ -3,13 +3,17 @@ import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
+import { withGunterScroll } from 'worksheet/views/GunterView/scrollContext';
 import { isWeekEndDay } from 'worksheet/views/GunterView/util';
 import type { RootState } from 'src/redux/types';
 
 let TimeCanvas = class TimeCanvas extends Component<any, any> {
+  refreshTimer?: ReturnType<typeof setTimeout>;
+  readonly $ref = createRef<HTMLDivElement>();
+  declare debounceUpdateHeight: ReturnType<typeof _.debounce>;
+
   constructor(props) {
     super(props);
-    this.$ref = createRef(null);
     this.debounceUpdateHeight = _.debounce(this.updateHeight, 500);
   }
 
@@ -20,7 +24,8 @@ let TimeCanvas = class TimeCanvas extends Component<any, any> {
         this.props.withoutArrangementVisible !== prevProps.withoutArrangementVisible
       ) {
         this.updateHeight(null, this.props);
-        setTimeout(() => {
+        clearTimeout(this.refreshTimer);
+        this.refreshTimer = setTimeout(() => {
           const { chartScroll, groupingScroll } = this.props;
           chartScroll.refresh();
           groupingScroll && groupingScroll.refresh();
@@ -38,12 +43,14 @@ let TimeCanvas = class TimeCanvas extends Component<any, any> {
 
   override componentWillUnmount() {
     window.removeEventListener('resize', this.debounceUpdateHeight);
+    this.debounceUpdateHeight.cancel();
+    clearTimeout(this.refreshTimer);
   }
 
   updateHeight = (event?, props?) => {
-    const { grouping, chartScroll, groupingScroll, base } = props || this.props;
-    const gunterChartWrapperEl = document.querySelector(`.gunterView-${base.viewId} .gunterChartWrapper`);
-    const gunterGroupingScrollerEl = document.querySelector(`.gunterView-${base.viewId} .gunterGroupingScroller`);
+    const { grouping, chartScroll, groupingScroll, scrollController } = props || this.props;
+    const gunterChartWrapperEl = scrollController.root?.querySelector('.gunterChartWrapper');
+    const gunterGroupingScrollerEl = scrollController.root?.querySelector('.gunterGroupingScroller');
     const height =
       document.body.clientHeight - (gunterChartWrapperEl ? gunterChartWrapperEl.getBoundingClientRect().top : 0);
     const maxHeight = grouping.length ? grouping[grouping.length - 1].openCount * 32 : 0;
@@ -102,9 +109,7 @@ TimeCanvas = connect((state: RootState) => ({
     'periodType',
     'viewConfig',
     'withoutArrangementVisible',
-    'chartScroll',
-    'groupingScroll',
   ]),
   ..._.pick(state.sheet, ['base']),
-}))(TimeCanvas);
+}))(withGunterScroll(TimeCanvas));
 export default TimeCanvas;

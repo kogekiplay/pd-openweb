@@ -142,7 +142,22 @@ export default class ProcessRecordInfo extends Component<any, any> {
           <Icon icon={typeof action.icon === 'string' ? action.icon : action.icon[appType]} className="Font18" />
           <span className="ellipsis">{name}</span>
         </div>
-        {isStash && <Icon className="Font22 mRight10 textTertiary" icon="save1" onClick={this.handleStash} />}
+        {isStash && (
+          <span
+            className="mRight4"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 36,
+              height: 36,
+              flexShrink: 0,
+            }}
+            onClick={this.handleStash}
+          >
+            <Icon className="Font22 textTertiary" icon="save1" />
+          </span>
+        )}
       </div>
     );
   }

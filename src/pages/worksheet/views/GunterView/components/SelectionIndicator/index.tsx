@@ -5,6 +5,7 @@ import { bindActionCreators } from 'redux';
 import _ from 'lodash';
 import styled from 'styled-components';
 import * as actions from 'worksheet/redux/actions/gunterview';
+import { withGunterScroll } from 'worksheet/views/GunterView/scrollContext';
 import type { RootState } from 'src/redux/types';
 
 const SelectionIndicatorWrapper = styled.div(
@@ -33,8 +34,9 @@ let SelectionIndicator = class SelectionIndicator extends React.Component<any, a
     if (!shallowEqual(prevProps, this.props)) {
       const { groupingScroll, grouping } = this.props;
 
-      if (groupingScroll && !prevProps.groupingScroll) {
-        groupingScroll.on('scrollStart', this.handleMouseLeave);
+      if (groupingScroll !== prevProps.groupingScroll) {
+        prevProps.groupingScroll?.off('scrollStart', this.handleMouseLeave);
+        groupingScroll?.on('scrollStart', this.handleMouseLeave);
       }
 
       if (!_.isEqual(grouping, prevProps.grouping) && groupingScroll && groupingScroll.y) {
@@ -44,12 +46,12 @@ let SelectionIndicator = class SelectionIndicator extends React.Component<any, a
   }
 
   override componentDidMount() {
-    const { chartScroll, groupingScroll, base } = this.props;
-    this.gunterViewEl = document.querySelector(`.gunterView-${base.viewId}`);
+    const { chartScroll, groupingScroll, scrollController } = this.props;
+    this.gunterViewEl = scrollController.root;
     this.gunterViewEl && this.gunterViewEl.addEventListener('mousemove', this.handleMouseMove);
     this.gunterViewEl && this.gunterViewEl.addEventListener('mouseleave', this.handleMouseLeave);
     this.appEl = document.querySelector('#app');
-    this.appEl.addEventListener('click', this.handleClick);
+    this.appEl?.addEventListener('click', this.handleClick);
     chartScroll.on('scrollStart', this.handleMouseLeave);
     groupingScroll && groupingScroll.on('scrollStart', this.handleMouseLeave);
   }
@@ -58,7 +60,7 @@ let SelectionIndicator = class SelectionIndicator extends React.Component<any, a
     const { chartScroll, groupingScroll } = this.props;
     this.gunterViewEl && this.gunterViewEl.removeEventListener('mousemove', this.handleMouseMove);
     this.gunterViewEl && this.gunterViewEl.removeEventListener('mouseleave', this.handleMouseLeave);
-    this.appEl.removeEventListener('click', this.handleClick);
+    this.appEl?.removeEventListener('click', this.handleClick);
     chartScroll.off('scrollStart', this.handleMouseLeave);
     groupingScroll && groupingScroll.off('scrollStart', this.handleMouseLeave);
   }
@@ -122,7 +124,7 @@ let SelectionIndicator = class SelectionIndicator extends React.Component<any, a
       <Fragment>
         {top !== null && (
           <SelectionIndicatorWrapper
-            color="rgba(0, 0, 0, .04)"
+            color="var(--color-background-hover)"
             style={{
               top,
               height,
@@ -131,9 +133,7 @@ let SelectionIndicator = class SelectionIndicator extends React.Component<any, a
         )}
         {editIndex !== null && (
           <SelectionIndicatorWrapper
-            color={
-              searchRecordId ? 'rgba(255, 147, 0, .09);' : 'var(--color-primary-6)'
-            }
+            color={searchRecordId ? 'var(--color-warning-bg)' : 'var(--color-primary-6)'}
             style={{
               top: editIndex * rowHeight + headerHeight + chartScroll.y,
               height: rowHeight,
@@ -146,9 +146,9 @@ let SelectionIndicator = class SelectionIndicator extends React.Component<any, a
 };
 SelectionIndicator = connect(
   (state: RootState) => ({
-    ..._.pick(state.sheet.gunterView, ['editIndex', 'grouping', 'searchRecordId', 'chartScroll', 'groupingScroll']),
+    ..._.pick(state.sheet.gunterView, ['editIndex', 'grouping', 'searchRecordId']),
     ..._.pick(state.sheet, ['base']),
   }),
   dispatch => bindActionCreators(actions, dispatch),
-)(SelectionIndicator);
+)(withGunterScroll(SelectionIndicator, { requireChart: true }));
 export default SelectionIndicator;

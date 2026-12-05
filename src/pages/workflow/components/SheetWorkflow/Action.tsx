@@ -16,7 +16,8 @@ const MenuItem = Menu.Item;
 const WrapCon = styled.div`
   &.hoverBtnWrap .btn {
     &.pass:hover {
-      background-color: rgba(76, 175, 80, 0.23);
+      background-color: var(--color-success-bg);
+      box-shadow: inset 0 0 0 1px var(--color-success-border);
     }
     &.handle:hover,
     &.revoke:hover,
@@ -24,10 +25,12 @@ const WrapCon = styled.div`
       background-color: var(--color-border-secondary);
     }
     &.overrule:hover {
-      background-color: rgba(244, 67, 54, 0.23);
+      background-color: var(--color-error-20);
+      box-shadow: inset 0 0 0 1px var(--color-error-border);
     }
     &.return:hover {
-      background-color: rgba(255, 152, 45, 0.23);
+      background-color: var(--color-warning-bg);
+      box-shadow: inset 0 0 0 1px var(--color-warning-border);
     }
   }
   .btn {
@@ -46,25 +49,25 @@ const WrapCon = styled.div`
     transition: 0.2s;
     &.pass {
       .icon {
-        color: rgba(76, 175, 80, 1);
+        color: var(--color-success);
       }
-      background-color: rgba(76, 175, 80, 0.13);
+      background-color: var(--color-success-bg);
     }
     &.revoke {
-      color: rgba(244, 67, 54, 1);
+      color: var(--color-error-text);
     }
     &.overrule {
       .icon {
-        color: rgba(244, 67, 54, 1);
+        color: var(--color-error);
       }
-      background-color: rgba(244, 67, 54, 0.13);
+      background-color: var(--color-error-bg);
     }
     &.return,
     &.taskRevoke {
       .icon {
-        color: rgba(255, 152, 45, 1);
+        color: var(--color-warning);
       }
-      background-color: rgba(255, 152, 45, 0.13);
+      background-color: var(--color-warning-bg);
     }
     &.reset {
       .icon {

@@ -29,9 +29,12 @@ const ModalWrap = styled(Popup)`
     color: var(--color-text-tertiary);
     text-align: center;
     padding: var(--space-1) 15px;
-    border-radius: 24px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--color-border-primary);
     background-color: var(--color-background-primary);
+  }
+  .rejectModalFooter {
+    padding: 10px 10px max(10px, env(safe-area-inset-bottom, 0px));
   }
   .rejectApprove {
     &.select {
@@ -653,7 +656,7 @@ export default class ProcessMatters extends Component<any, any> {
               </Fragment>
             )}
           </div>
-          <div className="flexRow valignWrapper pAll10">
+          <div className="flexRow valignWrapper rejectModalFooter">
             <div
               className="closeBtn flex bold mRight10"
               onClick={() => {
@@ -808,7 +811,7 @@ export default class ProcessMatters extends Component<any, any> {
   renderContent() {
     const { batchApproval, list, loading, loadError, pageIndex, filter, bottomTab, topTab, approveCards } = this.state;
     return (
-      <ScrollView className="flex" onScrollEnd={this.handleScrollEnd}>
+      <ScrollView className={cx('flex', { batchApprovalList: batchApproval })} onScrollEnd={this.handleScrollEnd}>
         {list.map(item => (
           <div className="pLeft10 pRight10" key={item.workId}>
             <Card
@@ -980,29 +983,31 @@ export default class ProcessMatters extends Component<any, any> {
           )}
           {this.renderInput()}
           {this.renderContent()}
-          <div className="processTabs bottomProcessTabs">
-            <Tabs
-              className="md-adm-tabs"
-              activeLineMode="fixed"
-              activeKey={_.get(bottomTab, 'id')}
-              onChange={id => {
-                this.handleClearQuery();
-                this.handleChangeCompleteTab(_.find(tabs, { id }));
-              }}
-            >
-              {tabs.map(tab => (
-                <Tabs.Tab
-                  title={
-                    <div className="flexColumn valignWrapper">
-                      <Icon className={tab.className} icon={tab.icon} />
-                      <span className="Font12 mTop2">{tab.name}</span>
-                    </div>
-                  }
-                  key={tab.id}
-                />
-              ))}
-            </Tabs>
-          </div>
+          {!batchApproval && (
+            <div className="processTabs bottomProcessTabs">
+              <Tabs
+                className="md-adm-tabs"
+                activeLineMode="fixed"
+                activeKey={_.get(bottomTab, 'id')}
+                onChange={id => {
+                  this.handleClearQuery();
+                  this.handleChangeCompleteTab(_.find(tabs, { id }));
+                }}
+              >
+                {tabs.map(tab => (
+                  <Tabs.Tab
+                    title={
+                      <div className="flexColumn valignWrapper">
+                        <Icon className={tab.className} icon={tab.icon} />
+                        <span className="Font12 mTop2">{tab.name}</span>
+                      </div>
+                    }
+                    key={tab.id}
+                  />
+                ))}
+              </Tabs>
+            </div>
+          )}
         </div>
         {!batchApproval && (
           <Back

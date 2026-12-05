@@ -11,6 +11,7 @@ import { Tooltip } from 'ming-ui/antd-components';
 import * as actions from 'worksheet/redux/actions/gunterview';
 import { saveGunterExportFilters } from 'worksheet/views/GunterView/components/GunterExport/filterSnapshot';
 import { PERIODS } from 'worksheet/views/GunterView/config';
+import { withGunterScroll } from 'worksheet/views/GunterView/scrollContext';
 import { getSearchData } from 'worksheet/views/util';
 import SearchRecord from 'src/pages/worksheet/views/components/SearchRecord';
 import type { RootState } from 'src/redux/types';
@@ -117,7 +118,7 @@ let ToolBar = class ToolBar extends Component<any, any> {
         value={periodType}
         variant="borderless"
         virtual={false}
-        onChange={changeViewType}
+        onChange={value => changeViewType(value, this.props.scrollController)}
       >
         {PERIODS.map(item => (
           <Select.Option key={item.value} value={item.value} className="gunterToolBarSelectOptionWrapper">
@@ -145,7 +146,7 @@ let ToolBar = class ToolBar extends Component<any, any> {
       ),
       onAction: (_action, index) => {
         const value = (_.find(PERIODS, (_v, i) => i === index) || []).value;
-        changeViewType(value);
+        changeViewType(value, this.props.scrollController);
         this.actionSheetHandler.close();
       },
     });
@@ -204,5 +205,5 @@ ToolBar = connect(
     mobileViewType: _.get(state.mobile, ['base', 'type']),
   }),
   dispatch => bindActionCreators(actions, dispatch),
-)(ToolBar);
+)(withGunterScroll(ToolBar));
 export default ToolBar;

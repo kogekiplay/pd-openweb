@@ -1,5 +1,5 @@
 import { combineReducers } from 'redux';
-import { List, Map, Set } from 'immutable';
+import { List, Set } from 'immutable';
 import type { ReduxAction, ValueAction } from 'src/redux/types';
 import { NODE_SORT_BY, NODE_SORT_TYPE, PICK_TYPE } from '../constant/enum';
 
@@ -48,23 +48,22 @@ function path(state = '', action: ValueAction<string>) {
   }
 }
 
-const defaultParams = Map({
+const defaultParams = {
   keywords: '',
   skip: 0,
   limit: 20,
   sortBy: NODE_SORT_BY.UPDATE_TIME,
   sortType: NODE_SORT_TYPE.DESC,
-});
+};
 
-function params(
-  state: Map<string, any> = defaultParams,
-  action: ValueAction<Record<string, unknown>>,
-): Map<string, any> {
+export type KcParams = typeof defaultParams;
+
+function params(state = defaultParams, action: ValueAction<Partial<KcParams>>) {
   switch (action.type) {
     case 'KC_CLEAR_KC':
       return defaultParams;
     case 'KC_UPDATE_PARAMS':
-      return state.merge(action.value);
+      return { ...state, ...action.value };
     default:
       return state;
   }

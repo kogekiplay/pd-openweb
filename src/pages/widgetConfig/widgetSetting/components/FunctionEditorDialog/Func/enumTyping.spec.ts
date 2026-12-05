@@ -65,8 +65,10 @@ const imports = {
   'src/utils/function-library': library,
   'src/utils/functionLibraryBoundary': numericBoundary,
   './local': local,
+  './local/runtime': local,
 };
 const current = load(enumPath, imports);
+const help = load(enumPath.replace(/enum\.ts$/, 'functionHelp.ts'), { lodash: require('lodash') });
 const beforeRevision = process.env['FORMULA_ENUM_BEFORE_REV'];
 const previous = beforeRevision ? load(enumPath, imports, beforeRevision) : undefined;
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -327,13 +329,14 @@ assert.deepEqual(
   'Every public formula must have a behaviour case',
 );
 assert.deepEqual(Object.keys(funcs).sort(), reference['functions'], 'Public formula registry remains complete');
-const details = JSON.stringify(record(current['functionDetails']));
+assert.deepEqual(Object.keys(current), ['functions'], 'The runtime imports neither editor help nor locale tables');
+const details = JSON.stringify(record(help['functionDetails']));
 assert.equal(
   crypto.createHash('sha256').update(details).digest('hex'),
   reference['detailsSha256'],
   'Published formula descriptions and order remain unchanged',
 );
-if (previous) assert.deepEqual(current['functionDetails'], previous['functionDetails']);
+if (previous) assert.deepEqual(help['functionDetails'], previous['functionDetails']);
 let comparisons = 0;
 const originalRandom = Math.random;
 Math.random = () => 0.25;

@@ -2,7 +2,6 @@ import { Fragment } from 'react';
 import { Menu, MenuItem } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { importAttachmentsDialog } from '../WorksheetBody/ImportAttachments';
-import { importDataFromExcel } from '../WorksheetBody/ImportDataFromExcel';
 import type { FormControl } from 'src/utils/controlTypes';
 
 export default function ImportMenu(props) {
@@ -26,7 +25,10 @@ export default function ImportMenu(props) {
           data-event="importExcel"
           onClick={() => {
             onMenuClick();
-            importDataFromExcel({ isCharge, appId, worksheetId, worksheetName });
+            void import('../WorksheetBody/ImportDataFromExcel').then(
+              ({ importDataFromExcel }) => importDataFromExcel({ isCharge, appId, worksheetId, worksheetName }),
+              () => alert(_l('加载失败，请重试'), 3),
+            );
           }}
         >
           {_l('导入 Excel')}

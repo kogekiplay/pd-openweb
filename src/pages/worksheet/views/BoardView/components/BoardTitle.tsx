@@ -8,14 +8,14 @@ import { getOptionChipStyle } from 'src/utils/optionColor';
 import { CAN_AS_BOARD_OPTION } from '../config';
 
 const BoardTitleWrap = styled(FlexCenter)`
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
   padding: 0 18px;
   line-height: 28px;
   margin: var(--space-2) 0;
   font-weight: 500;
 
   .boardTitle {
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     line-height: 28px;
     padding: 0 var(--space-3);
     max-width: 100%;
@@ -40,7 +40,7 @@ const BoardTitleWrap = styled(FlexCenter)`
      只要底是原色就无解，不是翻字色能救的。 */
   .relationSheetType {
     color: var(--color-primary-text);
-    background-color: rgba(0, 0, 0, 0.05);
+    background-color: var(--color-background-hover);
     cursor: pointer;
     font-size: 15px;
     &:hover {
@@ -65,12 +65,12 @@ const RecordCount = styled.div`
   margin-left: var(--space-2);
   line-height: 24px;
   min-width: 24px;
-  border-radius: 12px;
+  border-radius: var(--radius-pill);
   text-align: center;
   /* tertiary 对白底刚好 4.54，压在这块 5% 灰底上掉到 3.91、不够 4.5。
      这里是条数，不是弱化的辅助说明，降一档到 secondary。 */
   color: var(--color-text-secondary);
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: var(--color-background-hover);
 `;
 
 export default class BoardTitle extends Component<any, any> {
@@ -143,7 +143,7 @@ export default class BoardTitle extends Component<any, any> {
     return (
       <BoardTitleWrap className="boardTitleWrap">
         {this.renderBoardTitle()}
-        {!!count && <RecordCount>{count}</RecordCount>}
+        {!!count && <RecordCount className="recordCount">{count}</RecordCount>}
       </BoardTitleWrap>
     );
   }

@@ -158,7 +158,9 @@ async function main() {
     const sequence = ['post', 'post', 'post', 'post', 'post', 'post']; let reads = 0;
     const raw = { get id() { idsRead.push('item'); return sequence[reads++]; }, requestNow: 7 };
     p.props = { ...p.props, currentSession: current };
-    const tree = p.renderInbox(raw); const inbox = nodes(tree).find(n => n.type === Inbox)!;
+    const tree = p.renderInbox(raw);
+    const inbox = nodes(tree).find(n => Object.hasOwn(n.props, 'inboxType'));
+    assert.ok(inbox, 'The Inbox boundary receives the session identity');
     assert.equal(inbox.props['inboxType'], 'post'); assert.equal(inbox.props['requestNow'], 7);
     assert.deepEqual(idsRead, ['current', 'item', 'item', 'current', 'item', 'current', 'item', 'current', 'item', 'item']);
   });

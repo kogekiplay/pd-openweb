@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useEffect, useRef } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import { useFullscreen, useToggle } from 'react-use';
@@ -9,6 +9,7 @@ import styled from 'styled-components';
 import { LoadDiv } from 'ming-ui';
 import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import customApi from 'statistics/api/custom.js';
+import { createLatestRequest } from 'src/common/latestRequest';
 import { getEmbedValue } from 'src/components/Form/core/formUtils/helper';
 import { defaultConfig } from 'src/pages/customPage/components/ConfigSideWrap/defaultConfig';
 import {
@@ -151,7 +152,7 @@ function CustomPageContent(props) {
   const appName = getTranslateInfo(appPkg.id, null, appPkg.id).name || props.appName || apk.appName || '';
   const ref = useRef(document.body);
   const configRef = useRef(config);
-  const pageRequestRef = useRef(null);
+  const [pageRequest] = useState(createLatestRequest);
   const [show, toggle] = useToggle(false);
 
   const showFullscreen = () => {
@@ -210,28 +211,21 @@ function CustomPageContent(props) {
     }
 
     return () => {
-      if (_.isFunction(_.get(pageRequestRef, 'current.abort'))) {
-        pageRequestRef.current.abort();
-        pageRequestRef.current = null;
-      }
+      pageRequest.cancel();
 
       updateLoading(true);
     };
   }, [pageId]);
 
   const getPage = () => {
-    if (_.isFunction(_.get(pageRequestRef, 'current.abort'))) {
-      pageRequestRef.current.abort();
-    }
-
     const request = customApi.getPage({
       appId: pageId,
     });
 
-    pageRequestRef.current = request;
+    const { isCurrent, finish } = pageRequest.start(request);
     request
       .then(({ components, desc, apk, adjustScreen, urlParams, name, config, version, imageUrl, previewUrl }) => {
-        if (pageRequestRef.current !== request) return;
+        if (!isCurrent()) return;
 
         const componentsData = isMobile
           ? components.filter(item => item.mobile.visible)
@@ -257,9 +251,12 @@ function CustomPageContent(props) {
           document.body.classList.add('bodyScroll');
         }
       })
+      .catch(() => {
+        // The API handles error feedback.
+      })
       .finally(() => {
-        if (pageRequestRef.current !== request) return;
-        pageRequestRef.current = null;
+        if (!isCurrent()) return;
+        finish();
         updateLoading(false);
       });
   };

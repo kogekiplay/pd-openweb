@@ -2,7 +2,13 @@ import _ from 'lodash';
 import moment from 'moment';
 import sheetAjax from 'src/api/worksheet';
 import { getDynamicValue } from 'src/components/Form/core/formUtils';
+import type { WorksheetFilterCondition, WorksheetFilters } from 'src/pages/worksheet/types';
 import { PERIOD_TYPE } from 'src/pages/worksheet/views/GunterView/config';
+import {
+  getGunterScroll,
+  type GunterScrollController,
+  registerGunterScroll,
+} from 'src/pages/worksheet/views/GunterView/scrollState';
 import {
   changeViewConfig,
   fillRecordsTimeBlockColor,
@@ -22,14 +28,14 @@ import {
   sortGrouping,
 } from 'src/pages/worksheet/views/GunterView/util';
 import { ensureUngroupedBucket } from 'src/pages/worksheet/views/GunterView/virtual';
+import type { AppDispatch, GetState } from 'src/redux/types';
 import { getFilledRequestParams } from 'src/utils/common';
 import { controlState, isTimeStyle } from 'src/utils/control';
+import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 import { formatQuickFilter } from 'src/utils/filter';
 import { dateConvertToServerZone, dateConvertToUserZone } from 'src/utils/project';
 import { handleRecordError } from 'src/utils/record';
-import type { AppDispatch, GetState } from 'src/redux/types';
-import type { FormControl, RecordRow } from 'src/utils/controlTypes';
-import type { WorksheetFilterCondition, WorksheetFilters } from 'src/pages/worksheet/types';
+import { beginViewRequest, cancelViewRequests, worksheetViewKey } from './viewRequests';
 
 const updatePeriodList = ({ result, parent }) => {
   return (dispatch: AppDispatch, getState: GetState) => {
@@ -61,9 +67,6 @@ const getExportPeriodList = (type: number, { startTime, endTime }, viewConfig) =
   return undefined;
 };
 
-let viewRequest = new WeakMap();
-let fetchRowsRequestSeq = new WeakMap();
-
 // 导出页在工作表及默认筛选初始化完成后恢复快照，由甘特图挂载统一发起查询。
 export const restoreGunterExportFilters = ({
   filters,
@@ -82,42 +85,14 @@ export const fetchRows = callBackFun => {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { base, controls, views, filters, quickFilter = [] } = getState().sheet;
     const { filterControls } = getState().mobile;
+    const requestScope = beginViewRequest(dispatch, getState, 'gunter:rows');
     const requestViewId = base.viewId;
     const requestWorksheetId = base.worksheetId;
-    const requestKey = `${requestWorksheetId}-${requestViewId}`;
-    const currentViewRequest = viewRequest.get(dispatch) || {};
-    const currentRequestSeq = fetchRowsRequestSeq.get(dispatch) || {};
-    const requestSeq = (currentRequestSeq[requestKey] || 0) + 1;
-
-    fetchRowsRequestSeq.set(dispatch, {
-      ...currentRequestSeq,
-      [requestKey]: requestSeq,
-    });
-
-    if (window.isMingDaoApp) {
-      filters.filterControls = filterControls;
-    }
 
     const view = requestViewId ? _.find(views, { viewId: requestViewId }) || views[0] : views[0];
     const selectControl = _.find(controls, item => item.controlId === (view || {}).viewControl);
 
     dispatch({ type: 'CHANGE_GUNTER_LOADINNG', data: true });
-
-    let request = currentViewRequest[requestKey];
-
-    if (request && request.abort) {
-      request.abort();
-    }
-
-    const isStaleRequest = () => {
-      const { base: currentBase } = getState().sheet;
-      const storeRequestSeq = fetchRowsRequestSeq.get(dispatch) || {};
-      return (
-        currentBase.viewId !== requestViewId ||
-        currentBase.worksheetId !== requestWorksheetId ||
-        requestSeq !== storeRequestSeq[requestKey]
-      );
-    };
 
     const currentRequest = sheetAjax.getFilterRows(
       getFilledRequestParams({
@@ -126,120 +101,109 @@ export const fetchRows = callBackFun => {
         worksheetId: requestWorksheetId,
         relationWorksheetId: selectControl && selectControl.type === 29 ? selectControl.dataSource : null,
         ...filters,
+        ...(window.isMingDaoApp ? { filterControls } : {}),
         fastFilters: formatQuickFilter(quickFilter),
         langType: window.shareState.shareId ? getCurrentLangCode() : undefined,
       }),
     );
-    viewRequest.set(dispatch, {
-      ...currentViewRequest,
-      [requestKey]: currentRequest,
-    });
+    requestScope.onCancel(() => currentRequest.abort?.());
+    return currentRequest
+      .then(async ({ data, resultCode }) => {
+        if (!requestScope.isCurrent()) return;
+        if (resultCode !== undefined && resultCode !== 1) {
+          dispatch({ type: 'WORKSHEET_UPDATE_ACTIVE_VIEW_STATUS', resultCode });
+          return;
+        }
 
-    currentRequest.then(({ data }) => {
-      const storeViewRequest = viewRequest.get(dispatch) || {};
-
-      if (storeViewRequest[requestKey] === currentRequest) {
-        viewRequest.set(dispatch, {
-          ...storeViewRequest,
-          [requestKey]: undefined,
+        const isLocalhost = location.href.includes('localhost');
+        const isGunterExport = location.href.includes('gunterExport');
+        await new Promise<void>(resolve => {
+          const timer = setTimeout(resolve, isLocalhost || isGunterExport ? 1000 : 0);
+          requestScope.onCancel(() => {
+            clearTimeout(timer);
+            resolve();
+          });
         });
-      }
+        if (!requestScope.isCurrent()) return;
 
-      if (isStaleRequest()) {
-        return;
-      }
-
-      const isLocalhost = location.href.includes('localhost');
-      const isGunterExport = location.href.includes('gunterExport');
-      setTimeout(
-        () => {
-          if (isStaleRequest()) {
-            return;
-          }
-
-          const { gunterView } = getState().sheet;
-          const { viewId, colorId, startId, endId, startFormat, endFormat, showgroupcolor, startControl, endControl } =
-            gunterView.viewConfig;
-          const selectControlOptions = _.get(selectControl, 'options') || [];
-          const isStartTimeStyle = isTimeStyle(startControl);
-          const isEndTimeStyle = isTimeStyle(endControl);
-          const grouping = sortGrouping(
-            data.map(item => {
-              const rows: RecordRow[] = (item.rows || []).map(row => {
-                const data = formatRecordTime(safeParse(row || '{}'), gunterView.viewConfig);
-                const startTime =
-                  data.startTime && isStartTimeStyle
-                    ? moment(dateConvertToUserZone(data.startTime)).format(startFormat)
-                    : data.startTime;
-                const endTime =
-                  data.endTime && isEndTimeStyle
-                    ? moment(dateConvertToUserZone(data.endTime)).format(endFormat)
-                    : data.endTime;
-                data.originalStartTime = data.startTime;
-                data.originalEndTime = data.endTime;
-                data[startId] = startTime;
-                data[endId] = endTime;
-                data.startTime = startTime;
-                data.endTime = endTime;
-                return {
-                  ...data,
-                  groupId: item.key,
-                };
-              });
-              const times = getRowsTime(rows);
-              const key = `gunter-sub-visible-${item.key}`;
-              const name = _.get(selectControl, 'options.length')
-                ? _.get(_.find(selectControl.options, { key: item.key }), 'value') || item.name
-                : item.name;
-
+        const { gunterView } = getState().sheet;
+        const { viewId, colorId, startId, endId, startFormat, endFormat, showgroupcolor, startControl, endControl } =
+          gunterView.viewConfig;
+        const selectControlOptions = _.get(selectControl, 'options') || [];
+        const isStartTimeStyle = isTimeStyle(startControl);
+        const isEndTimeStyle = isTimeStyle(endControl);
+        const grouping = sortGrouping(
+          data.map(item => {
+            const rows: RecordRow[] = (item.rows || []).map(row => {
+              const data = formatRecordTime(safeParse(row || '{}'), gunterView.viewConfig);
+              const startTime =
+                data.startTime && isStartTimeStyle
+                  ? moment(dateConvertToUserZone(data.startTime)).format(startFormat)
+                  : data.startTime;
+              const endTime =
+                data.endTime && isEndTimeStyle
+                  ? moment(dateConvertToUserZone(data.endTime)).format(endFormat)
+                  : data.endTime;
+              data.originalStartTime = data.startTime;
+              data.originalEndTime = data.endTime;
+              data[startId] = startTime;
+              data[endId] = endTime;
+              data.startTime = startTime;
+              data.endTime = endTime;
               return {
-                ...item,
-                name,
-                ...times,
-                color:
-                  showgroupcolor === '1'
-                    ? _.get(_.find(selectControlOptions, { key: item.key }), 'color') || '#B1C4D5'
-                    : '#B1C4D5',
-                rows,
-                subVisible: localStorage.getItem(key) ? true : isGunterExport,
+                ...data,
+                groupId: item.key,
               };
-            }),
-            view,
-            controls,
-          );
+            });
+            const times = getRowsTime(rows);
+            const key = `gunter-sub-visible-${item.key}`;
+            const name = _.get(selectControl, 'options.length')
+              ? _.get(_.find(selectControl.options, { key: item.key }), 'value') || item.name
+              : item.name;
 
-          let groupingWithTime = grouping;
+            return {
+              ...item,
+              name,
+              ...times,
+              color:
+                showgroupcolor === '1'
+                  ? _.get(_.find(selectControlOptions, { key: item.key }), 'color') || '#B1C4D5'
+                  : '#B1C4D5',
+              rows,
+              subVisible: localStorage.getItem(key) ? true : isGunterExport,
+            };
+          }),
+          view,
+          controls,
+        );
 
-          if (isGunterExport) {
-            const { calendartype } = view.advancedSetting;
-            const gunterViewType = localStorage.getItem(`gunterViewType-${viewId}`);
-            const type = gunterViewType
-              ? Number(gunterViewType)
-              : calendartype
-                ? Number(calendartype)
-                : PERIOD_TYPE.day;
-            const exportViewConfig = changeViewConfig(type, gunterView.viewConfig);
-            dispatch({ type: 'CHANGE_GUNTER_PERIOD_TYPE', data: type });
-            dispatch({ type: 'CHANGE_GUNTER_VIEW_CONFIG', data: exportViewConfig });
-            const periodList = getExportPeriodList(type, getRowsTime(grouping), exportViewConfig);
-            dispatch(updatePeriodList(periodList));
-            groupingWithTime = groupingTimeBlock(grouping, periodList.result, exportViewConfig);
-          } else {
-            groupingWithTime = groupingTimeBlock(grouping, gunterView.periodList, gunterView.viewConfig);
-          }
+        let groupingWithTime = grouping;
 
-          const groupingWithColor = fillRecordsTimeBlockColor(
-            groupingWithTime,
-            _.find(controls, { controlId: colorId }),
-          );
-          dispatch(updateGroupingData(groupingWithColor));
-          callBackFun && callBackFun(groupingWithColor);
-          dispatch({ type: 'CHANGE_GUNTER_LOADINNG', data: false });
-          gunterView.chartScroll.enable && gunterView.chartScroll.enable();
-        },
-        isLocalhost || isGunterExport ? 1000 : 0,
-      );
-    });
+        if (isGunterExport) {
+          const { calendartype } = view.advancedSetting;
+          const gunterViewType = localStorage.getItem(`gunterViewType-${viewId}`);
+          const type = gunterViewType ? Number(gunterViewType) : calendartype ? Number(calendartype) : PERIOD_TYPE.day;
+          const exportViewConfig = changeViewConfig(type, gunterView.viewConfig);
+          dispatch({ type: 'CHANGE_GUNTER_PERIOD_TYPE', data: type });
+          dispatch({ type: 'CHANGE_GUNTER_VIEW_CONFIG', data: exportViewConfig });
+          const periodList = getExportPeriodList(type, getRowsTime(grouping), exportViewConfig);
+          dispatch(updatePeriodList(periodList));
+          groupingWithTime = groupingTimeBlock(grouping, periodList.result, exportViewConfig);
+        } else {
+          groupingWithTime = groupingTimeBlock(grouping, gunterView.periodList, gunterView.viewConfig);
+        }
+
+        const groupingWithColor = fillRecordsTimeBlockColor(groupingWithTime, _.find(controls, { controlId: colorId }));
+        dispatch(updateGroupingData(groupingWithColor));
+        if (requestScope.isCurrent()) callBackFun?.(groupingWithColor);
+      })
+      .catch(() => {
+        // The API reports request failures.
+      })
+      .finally(() => {
+        if (requestScope.isCurrent()) dispatch({ type: 'CHANGE_GUNTER_LOADINNG', data: false });
+        requestScope.finish();
+      });
   };
 };
 
@@ -253,7 +217,9 @@ export const updateGroupingData = grouping => {
     const { viewControl } = viewConfig;
     let lastOpenCount = 0;
     const newGrouping = grouping.map(item => {
-      const rowLength = withoutArrangementVisible ? item.rows.length : item.rows.filter((item: RecordRow) => item.diff > 0).length;
+      const rowLength = withoutArrangementVisible
+        ? item.rows.length
+        : item.rows.filter((item: RecordRow) => item.diff > 0).length;
       const count = 1 + (item.subVisible ? rowLength : 0);
       let openCount = lastOpenCount ? count + lastOpenCount : count;
       let subVisible = item.subVisible;
@@ -303,20 +269,13 @@ export const updateGroupingVisible = data => {
   };
 };
 
-export const updateGroupingScroll = scroll => {
-  return (dispatch: AppDispatch) => {
-    dispatch({ type: 'CHANGE_GUNTER_GROUPING_SCROLL', data: scroll });
-  };
-};
-
-export const updateChartScroll = scroll => {
-  return (dispatch: AppDispatch) => {
-    dispatch({ type: 'CHANGE_GUNTER_CHART_SCROLL', data: scroll });
-  };
-};
+export const bindGunterScroll = (controller: GunterScrollController) => (dispatch: AppDispatch, getState: GetState) =>
+  registerGunterScroll(dispatch, worksheetViewKey(getState().sheet.base), controller);
 
 export const destroyGunterView = () => {
-  return (dispatch: AppDispatch) => {
+  return (dispatch: AppDispatch, getState: GetState) => {
+    if (getGunterScroll(dispatch, worksheetViewKey(getState().sheet.base))) return;
+    cancelViewRequests(dispatch, 'gunter:');
     dispatch({ type: 'CHANGE_GUNTER_PERIOD_TYPE', data: null });
     dispatch({ type: 'CHANGE_GUNTER_PERIOD_LIST', data: [] });
     dispatch({ type: 'CHANGE_GUNTER_PERIOD_PARENT_LIST', data: [] });
@@ -335,14 +294,7 @@ export const refreshGunterView = time => {
 };
 
 export const resetLoadGunterView = () => {
-  return (dispatch: AppDispatch, getState: GetState) => {
-    const { gunterView } = getState().sheet;
-    const { chartScroll } = gunterView;
-
-    if (chartScroll && chartScroll.disable) {
-      chartScroll.disable();
-    }
-
+  return (dispatch: AppDispatch) => {
     dispatch(
       fetchRows(grouping => {
         dispatch(refreshGunterView(getMaxTime(grouping)));
@@ -1009,10 +961,15 @@ export const updateWithoutArrangementVisible = value => {
   };
 };
 
-export const changeViewType = value => {
+export const changeViewType = (value, controller?: GunterScrollController) => {
   return (dispatch: AppDispatch, getState: GetState) => {
-    const { gunterView } = getState().sheet;
-    const { chartScroll, periodList } = gunterView;
+    const { base, gunterView } = getState().sheet;
+    const { periodList } = gunterView;
+    const chartScroll = (controller || getGunterScroll(dispatch, worksheetViewKey(base)))?.getSnapshot().chartScroll;
+    if (!chartScroll) {
+      dispatch(updataPeriodType(value));
+      return;
+    }
     const scrollCenter = Math.abs(chartScroll.x) + chartScroll.wrapperWidth / 2;
     let leftValue = 0;
     let conterTime = null;
@@ -1021,7 +978,7 @@ export const changeViewType = value => {
       if (scrollCenter > leftValue) {
         leftValue = leftValue + periodList[i].width;
       } else {
-        conterTime = periodList[i - 1].time;
+        conterTime = periodList[i - 1]?.time ?? null;
         break;
       }
     }
@@ -1057,35 +1014,42 @@ export const updateGroupSubVisible = id => {
   };
 };
 
-export const updateGunterSearchRecord = record => {
+export const updateGunterSearchRecord = (record, controller?: GunterScrollController) => {
   return (dispatch: AppDispatch, getState: GetState) => {
-    const { gunterView } = getState().sheet;
-    const { grouping, withoutArrangementVisible, chartScroll, groupingScroll } = gunterView;
+    const { base, gunterView } = getState().sheet;
+    const { grouping, withoutArrangementVisible } = gunterView;
+    const request = beginViewRequest(dispatch, getState, 'gunter:search');
+    const scrollController = controller || getGunterScroll(dispatch, worksheetViewKey(base));
+    const chart = scrollController?.getSnapshot().chartScroll;
 
-    if (record) {
-      let time = 0;
+    if (record && chart) {
       const group = _.find(grouping, { key: record.groupId });
-
-      if (!group.subVisible) {
-        dispatch(updateGroupSubVisible(record.groupId));
-        time = 100;
-      }
-
-      setTimeout(() => {
-        const index = getRecordIndex(record.rowid, grouping, withoutArrangementVisible);
-        const top = (index ?? 0) * 32;
-        const percentage = (top / chartScroll.scrollerHeight) * 100;
-        const value = (percentage / 100) * Math.abs(chartScroll.maxScrollY);
-        chartScroll.scrollTo(chartScroll.x, -value);
-        groupingScroll && groupingScroll.scrollTo(groupingScroll.x, -value);
-        chartScroll._execEvent('scroll');
-        dispatch(updateEditIndex(index));
-        dispatch(refreshGunterView(record.startTime));
-        dispatch({ type: 'CHANGE_GUNTER_SEARCH_RECORD_ID', data: record.rowid });
-      }, time);
+      if (group && !group.subVisible) dispatch(updateGroupSubVisible(record.groupId));
+      const timer = setTimeout(
+        () => {
+          if (!request.isCurrent() || scrollController?.getSnapshot().chartScroll !== chart) {
+            request.finish();
+            return;
+          }
+          const index = getRecordIndex(record.rowid, getState().sheet.gunterView.grouping, withoutArrangementVisible);
+          const top = (index ?? 0) * 32;
+          const value = chart.scrollerHeight ? (top / chart.scrollerHeight) * Math.abs(chart.maxScrollY) : 0;
+          const { groupingScroll } = scrollController.getSnapshot();
+          chart.scrollTo(chart.x, -value);
+          groupingScroll?.scrollTo(groupingScroll.x, -value);
+          chart._execEvent('scroll');
+          dispatch(updateEditIndex(index));
+          dispatch(refreshGunterView(record.startTime));
+          dispatch({ type: 'CHANGE_GUNTER_SEARCH_RECORD_ID', data: record.rowid });
+          request.finish();
+        },
+        group && !group.subVisible ? 100 : 0,
+      );
+      request.onCancel(() => clearTimeout(timer));
     } else {
       dispatch(updateEditIndex(null));
       dispatch({ type: 'CHANGE_GUNTER_SEARCH_RECORD_ID', data: null });
+      request.finish();
     }
   };
 };

@@ -4,7 +4,7 @@ import { bindActionCreators } from 'redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { LoadDiv, ScrollView } from 'ming-ui';
+import { Icon, LoadDiv, ScrollView } from 'ming-ui';
 import DragMask from 'worksheet/common/DragMask';
 import RecordInfoWrapper from 'src/pages/worksheet/common/recordInfo/RecordInfoWrapper';
 import * as baseAction from 'src/pages/worksheet/redux/actions';
@@ -301,7 +301,7 @@ function DetailView(props) {
             >
               {isOpenGroup && (
                 <React.Fragment>
-                  <i className="icon icon-search"></i>
+                  <Icon icon="search" />
                   <input
                     name="viewsDetailView"
                     autoComplete="off"
@@ -314,21 +314,23 @@ function DetailView(props) {
                 </React.Fragment>
               )}
               {detailKeyWords && (
-                <i
-                  className="icon icon-cancel Hand"
+                <Icon
+                  icon="cancel"
+                  className="Hand"
                   onClick={() => {
                     fetchRows(1, '');
                     inputRef.current.value = '';
                   }}
-                ></i>
+                />
               )}
               {!detailKeyWords && (
-                <i
-                  className={cx(`icon Font12 icon-${!isOpenGroup ? 'next-02' : 'back-02'} Hand expandIcon`, {
+                <Icon
+                  icon={!isOpenGroup ? 'next-02' : 'back-02'}
+                  className={cx('Font12 Hand expandIcon', {
                     pLeft9: !isOpenGroup,
                   })}
                   onClick={() => changeGroupStatus(!isOpenGroup)}
-                ></i>
+                />
               )}
             </div>
             {renderLeftList()}

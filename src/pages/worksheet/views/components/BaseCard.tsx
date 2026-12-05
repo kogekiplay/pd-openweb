@@ -142,8 +142,8 @@ const RecordItemWrap = styled.div`
   }
   .emptyHolder {
     height: 6px;
-    background-color: rgba(0, 0, 0, 0.05);
-    border-radius: 12px;
+    background-color: var(--color-border-secondary);
+    border-radius: var(--radius-pill);
     width: 20px;
   }
   .moreOperate {

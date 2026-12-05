@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import _ from 'lodash';
 import * as actions from 'worksheet/redux/actions/gunterview';
-import { isRecordDragging } from 'worksheet/views/GunterView/scrollState';
+import { withGunterScroll } from 'worksheet/views/GunterView/scrollContext';
 import type { RootState } from 'src/redux/types';
 import { pathCompletion } from 'src/utils/common';
 import { addBehaviorLog } from 'src/utils/project';
@@ -20,7 +20,7 @@ let RecordWrapper = class RecordWrapper extends Component<any, any> {
   }
 
   handleClick = () => {
-    if (isRecordDragging()) {
+    if (this.props.scrollController.recordDragging) {
       return;
     }
 
@@ -84,5 +84,5 @@ RecordWrapper = connect(
     ..._.pick(state.sheet, ['isCharge', 'base', 'worksheetInfo', 'controls', 'sheetSwitchPermit']),
   }),
   dispatch => bindActionCreators(actions, dispatch),
-)(RecordWrapper);
+)(withGunterScroll(RecordWrapper));
 export default RecordWrapper;

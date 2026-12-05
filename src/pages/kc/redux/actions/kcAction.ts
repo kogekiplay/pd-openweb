@@ -1,5 +1,6 @@
 import _ from 'lodash';
 import kcService from '../../api/service';
+import type { AppDispatch, GetState } from 'src/redux/types';
 import { navigateTo } from 'src/router/navigateTo';
 import { NODE_SORT_TYPE, NODE_STATUS, PICK_TYPE, ROOT_PERMISSION_TYPE } from '../../constant/enum';
 import { getDefaultSortType, getParentId, getRootByPath, getRootId, IdItem, validateFileName } from '../../utils';
@@ -14,7 +15,6 @@ import {
   handleShareNode,
 } from '../../utils/common';
 import { clearSelect } from './selectAction';
-import type { AppDispatch, GetState } from 'src/redux/types';
 
 const kcListElements = new WeakMap<GetState, HTMLDivElement>();
 
@@ -75,7 +75,7 @@ export function fetchKcNodes(path, id, cb) {
     let type;
     const kcState = getState().kc;
     path = decodeURIComponent(path || kcState.path || '');
-    const { keywords, skip, limit, sortBy, sortType } = kcState.params.toObject();
+    const { keywords, skip, limit, sortBy, sortType } = kcState.params;
     let getNodeIdPromise = {};
     let status = NODE_STATUS.NORMAL;
     dispatch({
@@ -161,8 +161,7 @@ export function loadMoreKcNodes(cb = () => {}) {
   return (dispatch: AppDispatch, getState: GetState) => {
     const kcState = getState().kc;
     const { params, isGlobalSearch } = kcState;
-    // params 是 Immutable Map，toObject() 的返回在类型上是 unknown 索引
-    const { keywords, skip, limit } = params.toObject() as { keywords?: string; skip: number; limit: number };
+    const { keywords, skip, limit } = params;
     dispatch({
       type: 'KC_UPDATE_PARAMS',
       value: {
@@ -221,7 +220,7 @@ export function startGlobalSearch(keywords: string) {
 export function globalSearch(keywords: string) {
   return (dispatch: AppDispatch, getState: GetState) => {
     const kcState = getState().kc;
-    const { skip, limit, sortBy, sortType } = kcState.params.toObject();
+    const { skip, limit, sortBy, sortType } = kcState.params;
     dispatch({
       type: 'KC_FETCH_NODES_START',
     });
@@ -298,7 +297,7 @@ export function changeSortBy(newSortBy) {
   return (dispatch: AppDispatch, getState: GetState) => {
     let newSortType;
     const kcState = getState().kc;
-    const { sortBy, sortType } = kcState.params.toObject();
+    const { sortBy, sortType } = kcState.params;
 
     if (newSortBy === sortBy) {
       newSortType = sortType === NODE_SORT_TYPE.ASC ? NODE_SORT_TYPE.DESC : NODE_SORT_TYPE.ASC;
@@ -488,7 +487,7 @@ export function removeNode(nodeStatus) {
   return (dispatch: AppDispatch, getState: GetState) => {
     const kcState = getState().kc;
     const { list, totalCount, currentFolder, currentRoot, selectAll, selectedItems, params } = kcState;
-    const { keywords } = params.toObject();
+    const { keywords } = params;
     handleRemoveNode({
       list,
       nodeStatus,
@@ -541,7 +540,7 @@ export function moveOrCopyClick(type, rootId) {
   return (dispatch: AppDispatch, getState: GetState) => {
     const kcState = getState().kc;
     const { list, baseUrl, currentFolder, currentRoot, selectAll, selectedItems, params } = kcState;
-    const { keywords } = params.toObject();
+    const { keywords } = params;
     handleMoveOrCopyClick(
       {
         type,
@@ -580,7 +579,7 @@ export function restoreNode() {
   return (dispatch: AppDispatch, getState: GetState) => {
     const kcState = getState().kc;
     const { list, selectedItems, selectAll, currentFolder, currentRoot } = kcState;
-    const { keywords } = kcState.params.toObject();
+    const { keywords } = kcState.params;
     handleRestoreNode({
       list,
       folder: currentFolder,

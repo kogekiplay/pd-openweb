@@ -52,13 +52,13 @@ const SwitchTab = styled.div`
   font-weight: bold;
   background: var(--color-border-secondary);
   margin: 0 auto;
-  border-radius: 32px;
+  border-radius: var(--radius-pill);
   width: 187px;
   > span {
     cursor: pointer;
     height: 24px;
     line-height: 24px;
-    border-radius: 24px;
+    border-radius: var(--radius-pill);
     color: var(--color-text-secondary);
     width: 50%;
     text-align: center;
@@ -274,7 +274,7 @@ function Filters(props: FiltersPanelProps, ref: ForwardedRef<FiltersHandle>) {
     }
   }, [loading]);
   return (
-    <Con ref={conRef} style={style}>
+    <Con className="pdFilterPanel" ref={conRef} style={style}>
       {!isSavedEditing && showSavedFilters && (
         <SwitchTab>
           {tabs.map(tab => (

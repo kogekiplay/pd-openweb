@@ -49,6 +49,7 @@ import {
   refresh as sheetViewRefresh,
 } from './sheetview';
 import { isHaveCharge } from './util';
+import { cancelViewRequests, worksheetViewKey } from './viewRequests';
 
 export function fireWhenViewLoaded(view: WorksheetView = {}, { forceUpdate, controls } = {}) {
   return (dispatch: AppDispatch, getState: GetState) => {
@@ -171,21 +172,14 @@ export const updateBase = (base: Partial<WorksheetBase>) => {
       }
     }
 
-    dispatch({
-      type: 'WORKSHEET_UPDATE_BASE',
-      base: Object.assign({}, base, {
-        chartId: base.chartId || undefined,
-      }),
-    });
+    const nextBase = { ...base, chartId: base.chartId || undefined };
+    const scopeChanged = worksheetViewKey(sheet.base) !== worksheetViewKey({ ...sheet.base, ...nextBase });
+    if (scopeChanged) cancelViewRequests(dispatch);
+    dispatch({ type: 'WORKSHEET_UPDATE_BASE', base: nextBase });
+    if (viewChanged) dispatch({ type: 'WORKSHEET_SHEETVIEW_CLEAR' });
+    if (scopeChanged) dispatch({ type: 'WORKSHEET_VIEW_UPDATE_ROWS_LOADING', value: false });
     if (viewChanged) {
       const view = _.find(sheet.views, v => v.viewId === base.viewId);
-      dispatch({
-        type: 'WORKSHEET_SHEETVIEW_CLEAR',
-      });
-      dispatch({
-        type: 'WORKSHEET_VIEW_UPDATE_ROWS_LOADING',
-        value: false,
-      });
       if (view) {
         dispatch(fireWhenViewLoaded(view, { controls: sheet.controls }));
       }
@@ -193,14 +187,7 @@ export const updateBase = (base: Partial<WorksheetBase>) => {
   };
 };
 
-export const clearChartId = () => {
-  return dispatch => {
-    dispatch({
-      type: 'WORKSHEET_UPDATE_BASE',
-      base: { chartId: undefined },
-    });
-  };
-};
+export const clearChartId = () => updateBase({ chartId: undefined });
 
 // 更新个别字段
 export const updateWorksheetSomeControls = (
@@ -731,9 +718,8 @@ export function openNewRecord({ isDraft, allowShowMingoCreate } = {}) {
     const { base, views, worksheetInfo, navGroupFilters, sheetSwitchPermit, isCharge, appPkgData } = getState().sheet;
     const { appId, viewId, groupId, worksheetId } = base;
     const isManageView = isHaveCharge(appPkgData.appRoleType) && viewId === worksheetId;
-    const lastSheetSwitchPermit = isManageView && worksheetId
-      ? getHighAuthSheetSwitchPermit(sheetSwitchPermit, worksheetId)
-      : sheetSwitchPermit;
+    const lastSheetSwitchPermit =
+      isManageView && worksheetId ? getHighAuthSheetSwitchPermit(sheetSwitchPermit, worksheetId) : sheetSwitchPermit;
     const view = _.find(views, { viewId }) || (!viewId && views[0]) || {};
     const { advancedSetting = {} } = view;
     let { usenav } = advancedSetting;

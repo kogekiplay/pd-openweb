@@ -9,6 +9,7 @@ import { getScrollBarWidth } from 'src/utils/common';
 import styled from 'src/utils/typedStyled';
 import Skeleton from '../Skeleton';
 import Grid from './Grid';
+import { measureRowHeights } from './rowMeasurement';
 import { computeAnchoredScrollTop, computeScrollAnchor, resolveScrollAfterResize } from './scrollAnchor';
 import ScrollBar from './ScrollBar';
 import type { EmptyFixedTableProps, FixedTableCache, FixedTableProps, GridId, GridProps, HammerCache } from './types';
@@ -131,6 +132,7 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
     rowHeight = 34,
     getColumnWidth,
     getRowHeight: customGetRowHeight,
+    rowMeasurement: providedRowMeasurement,
     leftFixedCount = 0,
     rightFixedCount = 0,
     hasSubListFooter,
@@ -169,24 +171,16 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
   });
   // 递增它只为触发一次重渲，从而让所有可见网格重新测量——见下面 forceUpdate 的说明。
   const [, bumpSizeVersion] = useState(0);
-  window['cache'] = cache;
-  const rowMeasurement = useMemo(() => {
-    const firstHeight = rowCount > 0 ? getRowHeight(0) || 34 : 0;
-    let totalHeight = firstHeight;
-    let uniformHeight = firstHeight || undefined;
-    for (let index = 1; index < rowCount; index++) {
-      const measuredHeight = getRowHeight(index) || 34;
-      if (uniformHeight !== measuredHeight) uniformHeight = undefined;
-      totalHeight += measuredHeight;
-    }
-    return { totalHeight: totalHeight - (hasSubListFooter ? 8 : 0), uniformHeight };
-  }, [getRowHeight, rowCount, hasSubListFooter, columnCount, sheetColumnWidths, width]);
+  const rowMeasurement = useMemo(
+    () => providedRowMeasurement ?? measureRowHeights(rowCount, rowHeight, customGetRowHeight),
+    [providedRowMeasurement, rowCount, rowHeight, customGetRowHeight],
+  );
   const tableSize = {
     width: useMemo(
       () => sum([...new Array(columnCount)].map((_a, i) => getColumnWidth(i) || 200)),
-      [getRowHeight, columnCount, rowCount, sheetColumnWidths, width],
+      [getColumnWidth, columnCount, sheetColumnWidths, width],
     ),
-    height: rowMeasurement.totalHeight,
+    height: rowMeasurement.totalHeight - (hasSubListFooter ? 8 : 0),
   };
   const prevMeasureRef = useRef<{
     rowHeight: number;
@@ -289,7 +283,7 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
         getColumnWidth,
         getRowHeight,
         setRef: (ref: GridImperativeAPI | null) => {
-          if (ref) cache[t.id] = ref;
+          cache[t.id] = ref;
         },
       });
       if (hasTableData(props)) return <Grid<Data> key={t.id} {...grid} Cell={props.Cell} tableData={props.tableData} />;

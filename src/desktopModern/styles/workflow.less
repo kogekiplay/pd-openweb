@@ -601,9 +601,22 @@ html[data-pd-desktop='1'] {
       border-bottom: 1px solid var(--pd-border-hairline);
       box-shadow: none;
 
+      .title .icon {
+        color: var(--pd-accent);
+      }
+
       .title span {
         letter-spacing: -0.01em;
       }
+    }
+
+    .filterWrapper,
+    .content,
+    .loadoingWrapper {
+      width: 100%;
+      max-width: 1000px;
+      min-width: 0;
+      box-sizing: border-box;
     }
 
     .statesTab {
@@ -758,6 +771,13 @@ html[data-pd-desktop='1'] {
     }
   }
 
+  .sheetWorkflowDrawer {
+    .workflowStepFooter {
+      background-color: transparent;
+      border-top: 1px solid var(--pd-border-hairline);
+    }
+  }
+
   .workflowStepHeader {
     .stepTitle {
       border-radius: var(--radius-pill);
@@ -773,7 +793,60 @@ html[data-pd-desktop='1'] {
       transition:
         background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
         border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
-        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+        color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+
+      &.pass,
+      &.submit {
+        background: var(--color-success-solid);
+        color: var(--color-white);
+        border: 1px solid transparent;
+        box-shadow: var(--pd-inset-highlight);
+      }
+
+      &.urge:not(.Button--disabled) {
+        background: var(--pd-accent-solid);
+        color: var(--pd-accent-on-solid);
+        border: 1px solid transparent;
+        box-shadow: var(--pd-inset-highlight);
+      }
+
+      &.overrule,
+      &.revoke,
+      &.taskRevokeEntrust {
+        background: var(--color-error-bg);
+        color: var(--color-error-text);
+        border: 1px solid var(--color-error-border);
+        box-shadow: none;
+      }
+
+      &.return,
+      &.taskRevoke {
+        background: var(--color-warning-bg);
+        color: var(--color-warning-text);
+        border: 1px solid var(--color-warning-border);
+        box-shadow: none;
+      }
+
+      &.transferApprove,
+      &.sign,
+      &.transfer,
+      &.stash {
+        background: var(--pd-surface-bg);
+        color: var(--pd-text-primary);
+        border: 1px solid var(--pd-border-subtle);
+        box-shadow: none;
+
+        i,
+        .icon {
+          color: var(--pd-text-secondary);
+        }
+      }
     }
 
     .iconWrap {
@@ -783,6 +856,123 @@ html[data-pd-desktop='1'] {
 
     .operationTime {
       font-variant-numeric: tabular-nums lining-nums;
+    }
+  }
+
+  .approveDialog.approveDialogBtn {
+    .ming.Button.Button--primary:not(:disabled):not(.Button--disabled) {
+      background: var(--color-error-solid);
+      color: var(--color-white);
+      box-shadow: var(--pd-inset-highlight);
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+    }
+  }
+
+  .workflowStep {
+    .stepContentWrap {
+      background-color: var(--pd-surface-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+      box-shadow: var(--pd-shadow-card);
+    }
+
+    .stepContent {
+      border-bottom-color: var(--pd-border-hairline);
+
+      .stepDetail .infoSignature {
+        border: 1px solid var(--pd-border-hairline);
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+        background-color: var(--pd-subtle-bg);
+        overflow: hidden;
+      }
+    }
+
+    .flowPointer {
+      .pointerLine {
+        background-color: var(--pd-border-hairline);
+      }
+
+      .pointerItem {
+        background-color: var(--pd-border-strong);
+
+        &.active {
+          width: 14px;
+          height: 14px;
+          margin-top: -2px;
+          flex: 0 0 14px;
+          background-color: var(--pd-accent);
+          box-shadow: 0 0 0 3px var(--pd-accent-soft);
+
+          &::after {
+            display: none;
+          }
+        }
+      }
+    }
+  }
+
+  .workflowExecPrintTrigger {
+    > div {
+      background: var(--pd-elevated-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+      box-shadow: var(--pd-shadow-float);
+    }
+
+    .icon-doc {
+      color: var(--pd-text-secondary) !important;
+    }
+  }
+
+  .workflowList {
+    .workflowHeader {
+      background-color: var(--pd-surface-bg);
+      border-right: 1px solid var(--pd-border-hairline);
+      padding: var(--space-3) 0;
+
+      li {
+        margin: 2px var(--space-3);
+        padding: 0 var(--space-3);
+        height: var(--pd-nav-item-height, 36px);
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+        color: var(--pd-text-secondary);
+        transition:
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        &.active {
+          background: var(--pd-accent-soft);
+          color: var(--pd-accent-text);
+          font-weight: 600;
+
+          &::before {
+            display: none;
+          }
+        }
+      }
+    }
+
+    .manageListBox {
+      background: var(--pd-surface-bg);
+
+      .manageList {
+        border-bottom-color: var(--pd-border-hairline);
+        font-variant-numeric: tabular-nums lining-nums;
+        transition: background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        &.manageListHeader {
+          background: var(--pd-subtle-bg);
+          border-bottom-color: var(--pd-border-subtle);
+          border-radius: var(--pd-radius-sm, var(--radius-sm));
+          padding: var(--space-2) var(--space-3);
+          color: var(--pd-text-secondary);
+          font-weight: 500;
+        }
+      }
     }
   }
 }
@@ -869,8 +1059,73 @@ html[data-pd-desktop='1'] {
       box-shadow: var(--pd-shadow-card-hover);
     }
 
-    .workflowStepHeader .iconWrap:hover {
-      background-color: var(--pd-hover-bg);
+    .workflowStepHeader {
+      .iconWrap:hover {
+        background-color: var(--pd-hover-bg);
+      }
+
+      .headerBtn {
+        &.pass:not(:disabled):hover,
+        &.submit:not(:disabled):hover {
+          background: var(--color-success-solid);
+          filter: brightness(0.94);
+        }
+
+        &.overrule:not(:disabled):hover,
+        &.revoke:not(:disabled):hover,
+        &.taskRevokeEntrust:not(:disabled):hover {
+          background: var(--color-error-bg);
+          border-color: var(--color-error);
+          color: var(--color-error-text);
+        }
+
+        &.return:not(:disabled):hover,
+        &.taskRevoke:not(:disabled):hover {
+          background: var(--color-warning-bg);
+          border-color: var(--color-warning);
+          color: var(--color-warning-text);
+        }
+
+        &.transferApprove:not(:disabled):hover,
+        &.sign:not(:disabled):hover,
+        &.transfer:not(:disabled):hover,
+        &.stash:not(:disabled):hover {
+          background: var(--pd-hover-bg);
+          color: var(--pd-text-primary);
+          border-color: var(--pd-border-strong);
+
+          i,
+          .icon {
+            color: var(--pd-text-primary);
+          }
+        }
+      }
+    }
+
+    .approveDialog.approveDialogBtn {
+      .ming.Button.Button--primary:not(:disabled):not(.Button--disabled):hover {
+        background: var(--color-error-solid);
+        filter: brightness(0.94);
+      }
+    }
+
+    .workflowList {
+      .workflowHeader li:not(.active):hover {
+        background: var(--pd-hover-bg);
+        color: var(--pd-text-primary);
+      }
+
+      .manageListBox .manageList:not(.manageListHeader):hover {
+        background: var(--pd-hover-bg);
+      }
+    }
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  html[data-pd-desktop='1'] {
+    .workflowList .manageListBox .manageList .listBtn {
+      visibility: visible;
     }
   }
 }

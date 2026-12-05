@@ -155,9 +155,14 @@ let CustomPage = class CustomPage extends Component<any, any> {
       const pageComponents = reorderComponents(components);
       const newPageComponents = (pageComponents ? pageComponents : components).filter(item => item.mobile.visible);
       this.setState({
+        apk: currentNavWorksheetInfo.apk || {},
         pageComponents: newPageComponents,
         loading: false,
         pageName: currentNavWorksheetInfo.name,
+        pageConfig: replaceColor(
+          syncThemeConfig(currentNavWorksheetInfo.config || {}),
+          _.get(currentNavWorksheetInfo.apk, 'iconColor'),
+        ),
       });
       store.dispatch(updateFilterComponents(newPageComponents.filter(item => item.value && item.type === 6)));
     } else {
@@ -252,19 +257,22 @@ let CustomPage = class CustomPage extends Component<any, any> {
     const pageComponents = this.state.pageComponents.filter(c => !c.sectionId);
     const { params } = this.props.match;
     const layout = getLayout(pageComponents);
-    const bgIsDark = pageConfig.pageBgColor && !isLightColor(pageConfig.pageBgColor);
-    const widgetIsDark = pageConfig.widgetBgColor && !isLightColor(pageConfig.widgetBgColor);
+    const isThemeDark = window.themeMode === 'dark';
+    const bgIsDark = pageConfig.pageBgColor ? !isLightColor(pageConfig.pageBgColor) : isThemeDark;
+    const widgetIsDark = pageConfig.widgetBgColor ? !isLightColor(pageConfig.widgetBgColor) : isThemeDark;
+    const useInvertedPageColors = Boolean(pageConfig.pageBgColor) && bgIsDark && !isThemeDark;
+    const useInvertedWidgetColors = Boolean(pageConfig.widgetBgColor) && widgetIsDark && !isThemeDark;
     return (
       <div
         style={{
           backgroundColor: pageConfig.pageBgColor,
-          '--title-color': bgIsDark ? '#ffffffcc' : '#333',
-          '--icon-color': bgIsDark ? '#ffffffcc' : '#9e9e9e',
-          '--bg-color': bgIsDark ? '#e6e6e633' : '#e6e6e6',
+          '--title-color': useInvertedPageColors ? 'var(--color-white)' : 'var(--color-text-title)',
+          '--icon-color': useInvertedPageColors ? 'var(--color-white)' : 'var(--color-text-tertiary)',
+          '--bg-color': 'var(--color-border-primary)',
           '--widget-color': pageConfig.widgetBgColor,
-          '--widget-title-color': widgetIsDark ? '#ffffffcc' : '#333',
-          '--widget-icon-color': widgetIsDark ? '#ffffffcc' : '#9e9e9e',
-          '--widget-icon-hover-color': widgetIsDark ? '#ffffff' : '#1677ff',
+          '--widget-title-color': useInvertedWidgetColors ? 'var(--color-white)' : 'var(--color-text-title)',
+          '--widget-icon-color': useInvertedWidgetColors ? 'var(--color-white)' : 'var(--color-text-tertiary)',
+          '--widget-icon-hover-color': useInvertedWidgetColors ? 'var(--color-white)' : 'var(--color-primary)',
           '--app-primary-color': apk.iconColor,
         }}
       >
