@@ -4,8 +4,18 @@ const assert: typeof import('node:assert/strict') = require('node:assert/strict'
 const fs: typeof import('node:fs') = require('node:fs');
 const path: typeof import('node:path') = require('node:path');
 const React: typeof import('react') = require('react');
-const { Boxes, Building2, LayoutGrid, Palette, Puzzle, ShieldCheck, Sparkles, Store }: typeof import('lucide-react') =
-  require('lucide-react');
+const {
+  ArrowDown,
+  ArrowUp,
+  Boxes,
+  Building2,
+  LayoutGrid,
+  Palette,
+  Puzzle,
+  ShieldCheck,
+  Sparkles,
+  Store,
+}: typeof import('lucide-react') = require('lucide-react');
 const { renderToStaticMarkup }: typeof import('react-dom/server') = require('react-dom/server');
 const { installRequireHook } = require('../../scripts/spec-harness.ts') as { installRequireHook: () => void };
 
@@ -407,6 +417,33 @@ for (const adminMenuIcon of [
 ]) {
   assert.ok(getDesktopLucideIcon(adminMenuIcon), `组织管理左侧导航图标未命中 Lucide: ${adminMenuIcon}`);
 }
+
+// 11. Wave 5 Track 5B：Top 10 高频焦点裸 <i> 收口新增映射与排序箭头语义回归
+for (const track5bIcon of [
+  'descending-order2',
+  'ascending-order2',
+  'score-up',
+  'score-down',
+  'task-color',
+  'sheets_rtl',
+  'table_convert',
+  'task-responsible',
+  'invite',
+  'group_add',
+  'chat-bell-nopush',
+  'sidebar-start',
+  'drop_down_menu',
+  'maximizing_a',
+  'local_file',
+  'smilingFace',
+  'chat-at',
+  'chat-shake',
+  'outil_capture',
+]) {
+  assert.ok(getDesktopLucideIcon(track5bIcon), `Wave 5B 高频收口图标未命中 Lucide: ${track5bIcon}`);
+}
+assert.equal(getDesktopLucideIcon('score-up'), ArrowUp, 'score-up 应映射为升序/升级箭头 ArrowUp');
+assert.equal(getDesktopLucideIcon('score-down'), ArrowDown, 'score-down 应映射为降序箭头 ArrowDown');
 
 const uniqueComponents = new Set(Object.values(LUCIDE_ICON_MAP));
 console.log(

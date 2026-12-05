@@ -1,9 +1,8 @@
 import type { ShareAttachmentInput } from 'src/components/shareAttachment/shareAttachment';
-import { renderToString } from 'react-dom/server';
 import doT from 'dot';
 import _ from 'lodash';
 import qs from 'query-string';
-import { Dialog, LoadDiv } from 'ming-ui';
+import { Dialog } from 'ming-ui';
 import shareajax from 'src/api/share';
 import shareFolderAjax from 'src/api/shareFolder';
 import preall from 'src/common/preall';
@@ -12,6 +11,7 @@ import previewAttachments from 'src/components/previewAttachments/previewAttachm
 import { browserIsMobile, downloadFile, getClassNameByExt, pathCompletion } from 'src/utils/common';
 import defineMethods from 'src/utils/defineMethods';
 import RegExpValidator from 'src/utils/expression';
+import { loadDivHtml as loading } from 'src/utils/loadDivHtml';
 import MobileSharePreview from '../shareMobile/shareMobile';
 import fileItemHtml from './tpl/fileItem.html';
 import frameTplHtml from './tpl/frame.html';
@@ -19,8 +19,6 @@ import './css/style.less';
 
 var frameTpl = doT.template(frameTplHtml);
 var fileItemTpl = doT.template(fileItemHtml);
-
-const loading = renderToString(<LoadDiv />);
 
 /** 公开共享文件夹页（/apps/kcshareFolder/:shareId，访客可匿名打开）。节点都是接口原样返回的知识节点 */
 interface ShareFolderFields {

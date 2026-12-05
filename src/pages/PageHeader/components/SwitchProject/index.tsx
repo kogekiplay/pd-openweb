@@ -3,7 +3,7 @@ import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Menu, MenuItem, ScrollView } from 'ming-ui';
+import { Icon, Menu, MenuItem, ScrollView } from 'ming-ui';
 import { VerticalMiddle } from 'worksheet/components/Basics';
 import { emitter, getRequest, pathCompletion } from 'src/utils/common';
 import { getCurrentProject } from 'src/utils/project';
@@ -165,7 +165,7 @@ function SwitchProject() {
             >
               <div ref={createRef}>
                 <NewMenuItem className="colorPrimary">
-                  <i className="icon icon-add colorPrimary Font16 mRight6"></i>
+                  <Icon icon="add" className="Static colorPrimary Font16 mRight6" />
                   <span className="Font15">{_l('加入/创建组织')}</span>
                 </NewMenuItem>
               </div>
@@ -176,7 +176,7 @@ function SwitchProject() {
                 className="colorPrimary"
                 onClick={() => window.open(pathCompletion('/enterpriseRegister?type=add'))}
               >
-                <i className="icon icon-add colorPrimary Font16 mRight6"></i>
+                <Icon icon="add" className="Static colorPrimary Font16 mRight6" />
                 <span className="Font15">{_l('加入组织')}</span>
               </NewMenuItem>
             </div>
@@ -187,7 +187,7 @@ function SwitchProject() {
     >
       <ProjectSwitch className="Font17 Hand">
         <div className="companyName ellipsis">{currentProject.companyName}</div>
-        <i className="switchIcon icon icon-arrow-down-border"></i>
+        <Icon icon="arrow-down-border" className="switchIcon" />
       </ProjectSwitch>
     </Trigger>
   ) : (

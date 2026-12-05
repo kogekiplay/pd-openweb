@@ -1,6 +1,5 @@
 import React, { Component, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { renderToString } from 'react-dom/server';
 import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import Trigger from '@rc-component/trigger';
@@ -14,6 +13,7 @@ import ajaxRequest from 'src/api/taskCenter';
 import { expireDialogAsync } from 'src/components/upgradeVersion';
 import type { AppDispatch, RootState } from 'src/redux/types';
 import { navigateTo } from 'src/router/navigateTo';
+import { loadDivHtml as loading } from 'src/utils/loadDivHtml';
 import CopyFolder from '../../components/copyFolder/copyFolder';
 import FolderTemplate from '../../components/folderTemplate/folderTemplate';
 import config from '../../config/config';
@@ -46,8 +46,6 @@ import singleFolder from './tpl/singleFolder.html';
 import singleFolderComm from './tpl/singleFolderComm.html';
 import topFolder from './tpl/topFolder.html';
 import './taskNavigation.less';
-
-const loading = renderToString(<LoadDiv />);
 
 const taskNavigationSettings = {
   globalEvent: null,

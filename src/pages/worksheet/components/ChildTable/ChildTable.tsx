@@ -24,7 +24,7 @@ import moment from 'moment';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
-import { Button, Menu, MenuItem, Skeleton } from 'ming-ui';
+import { Button, Icon, Menu, MenuItem, Skeleton } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import worksheetAjax from 'src/api/worksheet';
 import { createRequestPool } from 'worksheet/api/standard';
@@ -2032,7 +2032,7 @@ class ChildTable extends React.Component<any, any> {
                   }
             }
           >
-            <i className={`icon ${allowAddByLine ? 'icon-plus' : 'icon-done_all'} mRight5 Font14`}></i>
+            <Icon icon={allowAddByLine ? 'plus' : 'done_all'} className="mRight5 Font14" />
             <span className="hoverShow content ellipsis" style={{ maxWidth: 200 }}>
               {allowAddByLine
                 ? layoutDirection === 'horizontal'
@@ -2048,7 +2048,7 @@ class ChildTable extends React.Component<any, any> {
                   e.stopPropagation();
                 }}
               >
-                <i className="icon icon-done_all mRight5 Font16"></i>
+                <Icon icon="done_all" className="mRight5 Font16" />
                 <span className="content ellipsis" style={{ maxWidth: 200 }}>
                   {_l('选择%0', batchAddControls[0] && batchAddControls[0].controlName)}
                 </span>
@@ -2068,7 +2068,7 @@ class ChildTable extends React.Component<any, any> {
               inputWidth={100}
               searchIcon={
                 <IconBtn className="Hand hoverColorPrimary">
-                  <i className="icon icon-search inherit" />
+                  <Icon icon="search" className="inherit" />
                 </IconBtn>
               }
               keywords={keywords}
@@ -2144,7 +2144,7 @@ class ChildTable extends React.Component<any, any> {
                 this.setState({ layoutDirection: layoutDirection === 'horizontal' ? 'vertical' : 'horizontal' })
               }
             >
-              <i className="icon icon-table_convert" />
+              <Icon icon="table_convert" />
             </IconBtn>
           </Tooltip>
         )}
@@ -2191,7 +2191,7 @@ class ChildTable extends React.Component<any, any> {
               }}
             >
               <IconBtn className="hoverColorPrimary">
-                <i className="icon icon-task-later" />
+                <Icon icon="task-later" />
               </IconBtn>
             </span>
           </Tooltip>
@@ -2216,7 +2216,7 @@ class ChildTable extends React.Component<any, any> {
               }
             >
               <IconBtn className="Hand hoverColorPrimary">
-                <i className="icon icon-worksheet_enlarge" />
+                <Icon icon="worksheet_enlarge" />
               </IconBtn>
             </span>
           </Tooltip>
@@ -2254,7 +2254,7 @@ class ChildTable extends React.Component<any, any> {
                         isExceed || disabledNew ? () => {} : () => this.handleAddRowsFromRelateRecord(batchAddControls)
                       }
                     >
-                      <i className="icon icon-done_all mRight5 Font16"></i>
+                      <Icon icon="done_all" className="mRight5 Font16" />
                       <span className="content ellipsis" style={{ maxWidth: 200 }}>
                         {_l('选择%0', batchAddControls[0] && batchAddControls[0].controlName)}
                       </span>
@@ -2265,7 +2265,7 @@ class ChildTable extends React.Component<any, any> {
                       className={cx('addRowByLine', { disabled: isExceed || disabledNew })}
                       onClick={isExceed || disabledNew ? () => {} : this.handleAddRowByLine}
                     >
-                      <i className="icon icon-plus mRight5 Font16"></i>
+                      <Icon icon="plus" className="mRight5 Font16" />
                       {layoutDirection === 'horizontal' ? _l('添加一行') : _l('添加一列')}
                     </span>
                   )}
@@ -2319,7 +2319,7 @@ class ChildTable extends React.Component<any, any> {
                       <div className={cx('importFromFile', { disabled: isExceed })}>
                         <Tooltip placement="bottom" title={<span className="preWrap">{_l('导入数据')}</span>}>
                           <div className="content" onClick={isExceed ? () => {} : () => this.handleImport()}>
-                            <i className="icon icon-worksheet_import Font16 textSecondary"></i>
+                            <Icon icon="worksheet_import" className="Font16 textSecondary" />
                           </div>
                         </Tooltip>
                         <DropIcon
@@ -2329,7 +2329,7 @@ class ChildTable extends React.Component<any, any> {
                             this.setState({ menuVisible: true });
                           }}
                         >
-                          <i className="icon icon-arrow-down"></i>
+                          <Icon icon="arrow-down" />
                         </DropIcon>
                       </div>
                     </Trigger>
@@ -2350,7 +2350,7 @@ class ChildTable extends React.Component<any, any> {
                     onClick={() => this.setState({ isBatchEditing: false, selectedRowIds: [] })}
                     style={{ paddingLeft: 10 }}
                   >
-                    <i className="icon icon-close textTertiary Font18 mRight5"></i>
+                    <Icon icon="close" className="textTertiary Font18 mRight5" />
                     {_l('退出')}
                   </span>
                   {allowEdit && (
@@ -2551,7 +2551,7 @@ class ChildTable extends React.Component<any, any> {
                       >
                         <Tooltip title={_l('添加一列')}>
                           <div className="IconCon Hand">
-                            <i className="verticalAddButtonIcon icon icon-plus Font16"></i>
+                            <Icon icon="plus" className="verticalAddButtonIcon Font16" />
                           </div>
                         </Tooltip>
                       </div>
@@ -2766,13 +2766,13 @@ class ChildTable extends React.Component<any, any> {
                             >
                               {frozenIndex === columnIndex && (
                                 <Fragment>
-                                  <i className="icon icon-task-new-no-locked font16 mRight6"></i>
+                                  <Icon icon="task-new-no-locked" className="Static font16 Font16 mRight6" />
                                   {_l('解冻')}
                                 </Fragment>
                               )}
                               {frozenIndex !== columnIndex && columnIndex <= maxAllowFrozenColumnIndex && (
                                 <Fragment>
-                                  <i className="icon icon-lock font16 mRight6"></i>
+                                  <Icon icon="lock" className="Static font16 Font16 mRight6" />
                                   {_l('冻结')}
                                 </Fragment>
                               )}
@@ -2789,7 +2789,7 @@ class ChildTable extends React.Component<any, any> {
                                 });
                               }}
                             >
-                              <i className="icon icon-eye_off"></i>
+                              <Icon icon="eye_off" className="Static Font16" />
                               {_l('解码')}
                             </MenuItem>
                           )}
@@ -2800,7 +2800,7 @@ class ChildTable extends React.Component<any, any> {
                                 closeMenu();
                               }}
                             >
-                              <i className="icon icon-hr_edit"></i>
+                              <Icon icon="hr_edit" className="Static Font16" />
                               {_l('编辑选中记录')}
                             </MenuItem>
                           )}
@@ -3009,7 +3009,7 @@ class ChildTable extends React.Component<any, any> {
                   className="addRowByDialog h5 ellipsis mRight10"
                   onClick={() => this.handleAddRowsFromRelateRecord(batchAddControls)}
                 >
-                  <i className="icon icon-done_all mRight5 Font16"></i>
+                  <Icon icon="done_all" className="mRight5 Font16" />
                   <span className="content ellipsis" style={{ maxWidth: 200 }}>
                     {_l('选择%0', batchAddControls[0] && batchAddControls[0].controlName)}
                   </span>
@@ -3027,7 +3027,7 @@ class ChildTable extends React.Component<any, any> {
                     });
                   }}
                 >
-                  <i className="icon icon-plus mRight5 Font16"></i>
+                  <Icon icon="plus" className="mRight5 Font16" />
                   {_l('添加')}
                 </span>
               )}

@@ -1,7 +1,6 @@
-import cx from 'classnames';
 import _, { get } from 'lodash';
 import PropTypes from 'prop-types';
-import { Menu, MenuItem } from 'ming-ui';
+import { Icon, Menu, MenuItem } from 'ming-ui';
 import { CONTROL_FILTER_WHITELIST } from 'worksheet/common/WorkSheetFilter/enum';
 import BaseColumnHead from 'worksheet/components/BaseColumnHead';
 import { controlBatchCanEdit } from 'src/utils/control';
@@ -82,13 +81,16 @@ export default function ColumnHead(props: RelateFilterColumnProps) {
                   closeMenu();
                 }}
               >
-                <i className={cx('icon', item.value === 1 ? 'icon-descending-order2' : 'icon-ascending-order2')}></i>
+                <Icon
+                  icon={item.value === 1 ? 'descending-order2' : 'ascending-order2'}
+                  className="Static Font16"
+                />
                 {item.text}
               </MenuItem>
             ))}
           {maskData && (
             <MenuItem onClick={onShowFullValue}>
-              <i className="icon icon-eye_off"></i>
+              <Icon icon="eye_off" className="Static Font16" />
               {_l('解码')}
             </MenuItem>
           )}
@@ -105,7 +107,7 @@ export default function ColumnHead(props: RelateFilterColumnProps) {
                   closeMenu();
                 }}
               >
-                <i className="icon icon-worksheet_filter"></i>
+                <Icon icon="worksheet_filter" className="Static Font16" />
                 {_l('筛选')}
               </MenuItem>
             )}
@@ -115,7 +117,7 @@ export default function ColumnHead(props: RelateFilterColumnProps) {
               closeMenu();
             }}
           >
-            <i className="icon icon-visibility_off"></i>
+            <Icon icon="visibility_off" className="Static Font16" />
             {_l('隐藏')}
           </MenuItem>
           {!!sheetHiddenColumnIds.length && (
@@ -125,7 +127,7 @@ export default function ColumnHead(props: RelateFilterColumnProps) {
                 closeMenu();
               }}
             >
-              <i className="icon icon-eye"></i>
+              <Icon icon="eye" className="Static Font16" />
               {_l('显示所有列')}
             </MenuItem>
           )}
@@ -138,7 +140,7 @@ export default function ColumnHead(props: RelateFilterColumnProps) {
                   closeMenu();
                 }}
               >
-                <i className="icon icon-lock"></i>
+                <Icon icon="lock" className="Static Font16" />
                 {_l('冻结')}
               </MenuItem>
             )}
@@ -152,7 +154,7 @@ export default function ColumnHead(props: RelateFilterColumnProps) {
                   closeMenu();
                 }}
               >
-                <i className="icon icon-task-new-no-locked"></i>
+                <Icon icon="task-new-no-locked" className="Static Font16" />
                 {_l('解冻所有列')}
               </MenuItem>
             )}
@@ -163,7 +165,7 @@ export default function ColumnHead(props: RelateFilterColumnProps) {
                 closeMenu();
               }}
             >
-              <i className="icon icon-hr_edit"></i>
+              <Icon icon="hr_edit" className="Static Font16" />
               {_l('编辑选中记录')}
             </MenuItem>
           )}

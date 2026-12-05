@@ -15,6 +15,7 @@ const { findEntryMap, webpackTaskFactory } = require('../CI/utils.ts');
 const webpackConfig = require('../CI/webpack.config.ts');
 const webpackConfigForMdFunction = require('../CI/webpack.mdfunction.config.ts');
 const webpackConfigForMingoEntryWidget = require('../CI/webpack.mingo-entry-widget.config.ts');
+const { pruneLocaleTranslations } = require('./pruneLocaleTranslations.ts');
 const { ROOT_PATH } = require('./utils.ts');
 
 const isProduction = process.env['NODE_ENV'] === 'production';
@@ -225,16 +226,21 @@ function cleanStatic() {
 }
 
 // 复制 locale 下的 js 翻译资源到静态资源语言目录。
-function copyLocaleFiles() {
+function copyLocaleFiles(pruneSimplifiedChinese: boolean) {
   const localePath = resolvePath('locale');
   const targetBasePath = resolvePath('build/files/staticfiles/lang');
 
   walkFiles(localePath, filePath => {
     if (path.extname(filePath) !== '.js') return;
 
-    const targetPath = path.join(targetBasePath, path.relative(localePath, filePath));
+    const relativePath = path.relative(localePath, filePath);
+    const targetPath = path.join(targetBasePath, relativePath);
     fs.mkdirSync(path.dirname(targetPath), { recursive: true });
-    fs.copyFileSync(filePath, targetPath);
+    if (pruneSimplifiedChinese && relativePath === path.join('zh_Hans', 'mdTranslation.js')) {
+      fs.writeFileSync(targetPath, pruneLocaleTranslations(fs.readFileSync(filePath, 'utf8')));
+    } else {
+      fs.copyFileSync(filePath, targetPath);
+    }
   });
 }
 
@@ -268,7 +274,7 @@ function buildStaticLanguages() {
 }
 
 // 复制构建后页面运行需要的字体、图片、静态页面和语言资源。
-function copyStatic() {
+function copyStatic(pruneSimplifiedChinese: boolean) {
   console.log('Copying static files');
   copyDir(resolvePath('src/common/mdcss/iconfont'), resolvePath('build/files/staticfiles/iconfont'));
   copyDir(resolvePath('staticfiles'), resolvePath('build/files/staticfiles'));
@@ -287,15 +293,15 @@ function copyStatic() {
     resolvePath('build/files/staticfiles/vditordist'),
   );
   copyDir(resolvePath('staticfiles/html'), resolvePath('build/files'));
-  copyLocaleFiles();
+  copyLocaleFiles(pruneSimplifiedChinese);
   buildStaticLanguages();
   console.log('Static files copied');
 }
 
 // 重新生成 build/files 下的静态资源目录。
-function copy() {
+function copy({ pruneSimplifiedChinese = false } = {}) {
   cleanStatic();
-  copyStatic();
+  copyStatic(pruneSimplifiedChinese);
 }
 
 // 清理项目根目录下所有 build 开头的构建产物目录。
@@ -479,7 +485,7 @@ function cleanFile() {
 async function publish() {
   cleanFile();
   await generateMainweb();
-  copy();
+  copy({ pruneSimplifiedChinese: true });
   editCode();
   console.log(chalk.green('publish success'));
 }

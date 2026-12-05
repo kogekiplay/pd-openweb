@@ -3,7 +3,7 @@ import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { Input } from 'ming-ui';
+import { Icon, Input } from 'ming-ui';
 import Menu from 'ming-ui/components/Menu';
 import MenuItem from 'ming-ui/components/MenuItem';
 import { filterOnlyShowField, isOtherShowFeild } from 'src/pages/widgetConfig/util';
@@ -156,7 +156,7 @@ export default class FilterItem extends Component<FilterItemProps, FilterItemSta
                 });
               }}
             >
-              <i className="icon icon-save"></i>
+              <Icon icon="save" className="Static Font16" />
               {_l('保存')}
             </NewMenuItem>
             {unsaved && (
@@ -169,7 +169,7 @@ export default class FilterItem extends Component<FilterItemProps, FilterItemSta
                   });
                 }}
               >
-                <i className="icon icon-content-copy"></i>
+                <Icon icon="content-copy" className="Static Font16" />
                 {_l('保存为')}
               </NewMenuItem>
             )}
@@ -183,7 +183,7 @@ export default class FilterItem extends Component<FilterItemProps, FilterItemSta
                   });
                 }}
               >
-                <i className="icon icon-content-copy"></i>
+                <Icon icon="content-copy" className="Static Font16" />
                 {_l('复制')}
               </NewMenuItem>
             )}
@@ -205,7 +205,7 @@ export default class FilterItem extends Component<FilterItemProps, FilterItemSta
                 );
               }}
             >
-              <i className="icon icon-edit"></i>
+              <Icon icon="edit" className="Static Font16" />
               {_l('重命名')}
             </NewMenuItem>
             <NewMenuItem
@@ -218,7 +218,10 @@ export default class FilterItem extends Component<FilterItemProps, FilterItemSta
                 });
               }}
             >
-              <i className={cx('icon', filter.type === FILTER_TYPE.PUBLIC ? 'icon-person' : 'icon-group')}></i>
+              <Icon
+                icon={filter.type === FILTER_TYPE.PUBLIC ? 'person' : 'group'}
+                className="Static Font16"
+              />
               {filter.type === FILTER_TYPE.PUBLIC ? _l('设为个人筛选') : _l('设为公共筛选')}
             </NewMenuItem>
             <hr />
@@ -232,7 +235,7 @@ export default class FilterItem extends Component<FilterItemProps, FilterItemSta
                 });
               }}
             >
-              <i className="icon icon-hr_delete"></i>
+              <Icon icon="hr_delete" className="Static Font16" />
               {_l('删除')}
             </NewMenuItem>
           </Menu>
@@ -247,7 +250,11 @@ export default class FilterItem extends Component<FilterItemProps, FilterItemSta
           },
         }}
       >
-        <i className="icon icon-more_horiz moreOperateBtn" onClick={() => this.setState({ operateVisible: true })}></i>
+        <Icon
+          icon="more_horiz"
+          className="moreOperateBtn"
+          onClick={() => this.setState({ operateVisible: true })}
+        />
       </Trigger>
     );
   };
@@ -387,12 +394,7 @@ export default class FilterItem extends Component<FilterItemProps, FilterItemSta
               onExpand();
             }}
           >
-            <i
-              className={cx('icon Hand', {
-                'icon-arrow-down-border': !expanded,
-                'icon-arrow-up-border': expanded,
-              })}
-            ></i>
+            <Icon icon={expanded ? 'arrow-up-border' : 'arrow-down-border'} className="Hand" />
           </span>
         </div>
         {expanded && (

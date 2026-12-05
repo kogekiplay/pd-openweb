@@ -1,14 +1,14 @@
 import { Component, Fragment } from 'react';
 import { createRoot } from 'react-dom/client';
-import { renderToString } from 'react-dom/server';
 import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import doT from 'dot';
 import _ from 'lodash';
-import { LoadDiv, UserHead } from 'ming-ui';
+import { UserHead } from 'ming-ui';
 import { dialogSelectUser } from 'ming-ui/functions';
 import ajaxRequest from 'src/api/taskCenter';
 import type { RootState } from 'src/redux/types';
+import { loadDivHtml as loading } from 'src/utils/loadDivHtml';
 import quickCreateTask from '../../components/quickCreateTask/quickCreateTask';
 import config from '../../config/config';
 import { updateTaskCharge } from '../../redux/actions';
@@ -17,8 +17,6 @@ import { checkIsProject, errorMessage, formatStatus, formatTaskTime } from '../.
 import TaskDetail from '../taskDetail/taskDetail';
 import treeMaster from './tpl/treeMaster.html';
 import './css/taskTree.less';
-
-const loading = renderToString(<LoadDiv />);
 
 const taskTreeSettings = {
   pageIndex: 1,

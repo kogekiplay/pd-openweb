@@ -44,7 +44,26 @@
   }
 }
 
+@keyframes pdShimmerSweep {
+  0% {
+    background-position: 120% 50%;
+  }
+  100% {
+    background-position: -120% 50%;
+  }
+}
+
 html[data-pd-desktop='1'] {
+  /* 统一低对比流光骨架屏原语（浅/暗皮肤自适应，压过 worksheet.less 旧脉冲定义） */
+  .pd-shimmer,
+  body .pd-shimmer {
+    background-color: var(--pd-subtle-bg);
+    background-image: linear-gradient(90deg, transparent 18%, var(--pd-hover-bg) 50%, transparent 82%);
+    background-size: 220% 100%;
+    background-position: 120% 50%;
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+    animation: pdShimmerSweep 1.6s ease-in-out infinite;
+  }
   .ming.Button {
     font-weight: 500;
     transition:
@@ -540,6 +559,26 @@ html[data-pd-desktop='1'][data-pd-skin='deep-space'] {
     .ming.Checkbox:not(.checked):not(.Checkbox--disabled):hover .Checkbox-box,
     .ming.Radio:not(.checked):not(.Radio--disabled):hover .Radio-box {
       border-color: var(--pd-border-strong);
+    }
+  }
+}
+
+html[data-pd-desktop='1'][data-pd-motion='reduced'] {
+  .pd-shimmer,
+  body .pd-shimmer {
+    background-image: none;
+    background-color: var(--pd-subtle-bg);
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-pd-desktop='1'] {
+    .pd-shimmer,
+    body .pd-shimmer {
+      background-image: none;
+      background-color: var(--pd-subtle-bg);
+      animation: none;
     }
   }
 }

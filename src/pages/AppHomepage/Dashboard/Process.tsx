@@ -28,7 +28,7 @@ const Wrapper = styled.div`
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     cursor: pointer;
 
     .countText {
@@ -72,8 +72,8 @@ const TodoTabList = styled.div`
       height: 20px;
       line-height: 20px;
       padding: 0 6px;
-      border-radius: 10px;
-      background: rgba(244, 67, 54, 0.16);
+      border-radius: var(--radius-pill);
+      background: var(--color-error-bg);
       color: var(--color-error-text);
       font-size: var(--font-xs);
       font-weight: bold;
@@ -132,16 +132,24 @@ const DataListWrapper = styled.div`
     padding: 0 6px;
     border-radius: var(--radius-sm);
     cursor: pointer;
-    &:hover {
+    transition: background-color 0.16s ease;
+    &:hover,
+    &:focus-visible {
       background: var(--color-background-hover);
       .rightText {
-        display: none;
+        opacity: 0;
+        transform: translateY(-2px);
+        pointer-events: none;
       }
       .dateText {
-        display: block;
-        min-width: 135px;
-        text-align: right;
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
       }
+    }
+    &:focus-visible {
+      outline: none;
+      box-shadow: inset 0 0 0 2px var(--pd-focus-ring, var(--color-primary-focus));
     }
     img {
       width: 20px;
@@ -149,13 +157,35 @@ const DataListWrapper = styled.div`
       height: 20px;
       border-radius: 50%;
     }
+    .metaSlot {
+      display: grid;
+      align-items: center;
+      justify-items: end;
+      flex-shrink: 0;
+      margin-left: var(--space-3);
+      min-width: 135px;
+      max-width: 180px;
+    }
+    .rightText,
+    .dateText {
+      grid-area: 1 / 1;
+      transition:
+        opacity 0.16s ease,
+        transform 0.16s ease;
+    }
     .rightText {
       color: var(--color-text-tertiary);
       max-width: 180px;
       text-align: right;
+      opacity: 1;
+      transform: translateY(0);
     }
     .dateText {
-      display: none;
+      opacity: 0;
+      transform: translateY(2px);
+      pointer-events: none;
+      text-align: right;
+      white-space: nowrap;
       span {
         color: var(--color-text-tertiary);
       }
@@ -170,6 +200,33 @@ const DataListWrapper = styled.div`
         cursor: pointer;
         &:hover {
           background: var(--color-background-hover);
+        }
+      }
+    }
+    @media (hover: none) {
+      .metaSlot {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-width: auto;
+        max-width: 240px;
+      }
+      .rightText,
+      .dateText {
+        grid-area: auto;
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+        transition: none;
+      }
+      .rightText {
+        max-width: 130px;
+      }
+      &:hover {
+        .rightText,
+        .dateText {
+          opacity: 1;
+          transform: none;
         }
       }
     }
@@ -196,7 +253,7 @@ const ProcessSkeleton = styled.div`
     width: 100%;
     height: 100%;
     background-color: var(--color-background-secondary);
-    border-radius: 11px;
+    border-radius: var(--radius-md);
   }
 `;
 const LoadableExecDialog = lazy(() => import('src/pages/workflow/components/ExecDialog'));
@@ -239,6 +296,17 @@ const processList = [
   },
 ];
 
+interface DashboardTodo {
+  id: string;
+  workId: string;
+  createDate: string;
+  title?: string;
+  flowNodeType?: number;
+  createAccount?: { avatar?: string };
+  app?: { name?: string };
+  process?: { name?: string };
+}
+
 export default function Process(props) {
   const {
     displayComplete,
@@ -256,8 +324,8 @@ export default function Process(props) {
   });
   const [currentTab, setCurrentTab] = useState(0);
   const [todoLoading, setTodoLoading] = useState(true);
-  const [todoList, setTodoList] = useState([]);
-  const [selectProcess, setSelectProcess] = useState(null);
+  const [todoList, setTodoList] = useState<DashboardTodo[]>([]);
+  const [selectProcess, setSelectProcess] = useState<DashboardTodo | null>(null);
   const [showViewAll, setShowViewAll] = useState(false);
   useEffect(() => {
     todoDisplay === 1 && fetchTodoList();
@@ -283,14 +351,14 @@ export default function Process(props) {
     });
   };
 
-  const handleRead = item => {
+  const handleRead = (item: DashboardTodo) => {
     const { waitingExamine, myProcessCount } = countData;
     const newList = todoList.filter(n => n.workId !== item.workId);
     setTodoList(newList);
     updateCountData({ ...countData, waitingExamine: waitingExamine - 1, myProcessCount: myProcessCount - 1 });
   };
 
-  const handleSave = item => {
+  const handleSave = (item: DashboardTodo) => {
     const { waitingWrite, waitingApproval, waitingDispose, myProcessCount } = countData;
     const newList = todoList.filter(n => n.workId !== item.workId);
     setTodoList(newList);
@@ -379,20 +447,34 @@ export default function Process(props) {
           >
             {todoList.map((item, index) => {
               return (
-                <div key={index} className="listItem" onClick={() => setSelectProcess(item)}>
+                <div
+                  key={item.workId || item.id || index}
+                  className="listItem"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setSelectProcess(item)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectProcess(item);
+                    }
+                  }}
+                >
                   <img src={_.get(item, 'createAccount.avatar')} />
                   <div className="bold mLeft8 overflow_ellipsis" title={item.title || _l('未命名')}>
                     {item.title || _l('未命名')}
                   </div>
                   <div className="flex"></div>
-                  <div
-                    className="rightText overflow_ellipsis"
-                    title={`${_.get(item, 'app.name')} · ${_.get(item, 'process.name')}`}
-                  >
-                    {`${_.get(item, 'app.name')} · ${_.get(item, 'process.name')}`}
-                  </div>
-                  <div className="dateText">
-                    <span>{createTimeSpan(item.createDate)}</span>
+                  <div className="metaSlot">
+                    <div
+                      className="rightText overflow_ellipsis"
+                      title={`${_.get(item, 'app.name')} · ${_.get(item, 'process.name')}`}
+                    >
+                      {`${_.get(item, 'app.name')} · ${_.get(item, 'process.name')}`}
+                    </div>
+                    <div className="dateText">
+                      <span>{createTimeSpan(item.createDate)}</span>
+                    </div>
                   </div>
                 </div>
               );
@@ -457,7 +539,7 @@ export default function Process(props) {
     return (
       <ProcessSkeleton>
         <div
-          className="skeletonBlock"
+          className="skeletonBlock pd-shimmer"
           style={{
             height: todoDisplay === 1 ? 192 : 152,
           }}

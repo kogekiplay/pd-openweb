@@ -2,6 +2,7 @@ import { Component } from 'react';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import chatAjax from 'src/api/chat';
 import { SOURCE_TYPE } from 'src/components/comment/config';
@@ -470,11 +471,11 @@ export default class SendToolbar extends Component<SendToolbarProps, SendToolbar
           }}
           id={`file-${id}`}
         >
-          <i className="icon-local_file" />
+          <Icon icon="local_file" />
           <div className="menuItem-text">{_l('本地文件')}</div>
         </div>
         <div className="menuItem" onClick={this.handleKnowledgeFile.bind(this)}>
-          <i className="icon-knowledge_file" />
+          <Icon icon="knowledge_file" />
           <div className="menuItem-text">{_l('知识中心')}</div>
         </div>
       </div>
@@ -497,7 +498,7 @@ export default class SendToolbar extends Component<SendToolbarProps, SendToolbar
       >
         <Tooltip title={_l('发送本地文件')}>
           <div className="icon-btn">
-            <i className="icon-attachment" />
+            <Icon icon="attachment" />
           </div>
         </Tooltip>
       </Trigger>
@@ -517,7 +518,7 @@ export default class SendToolbar extends Component<SendToolbarProps, SendToolbar
             }}
             className="icon-btn"
           >
-            <i className="icon-smilingFace" />
+            <Icon icon="smilingFace" />
           </div>
         </Tooltip>
         {this.renderFile()}
@@ -530,13 +531,13 @@ export default class SendToolbar extends Component<SendToolbarProps, SendToolbar
               }}
               className="icon-btn"
             >
-              <i className="icon-chat-at" />
+              <Icon icon="chat-at" />
             </div>
           </Tooltip>
         ) : id === 'file-transfer' ? undefined : (
           <Tooltip title={_l('抖动ta的屏幕')}>
             <div onClick={this.props.onShake.bind(this)} className="icon-btn">
-              <i className="icon-chat-shake" />
+              <Icon icon="chat-shake" />
             </div>
           </Tooltip>
         )}
@@ -545,7 +546,7 @@ export default class SendToolbar extends Component<SendToolbarProps, SendToolbar
             className={cx('icon-btn', { btnCapture: !window.isMDClient })}
             onClick={this.handleIpcRenderer.bind(this)}
           >
-            <i className="icon-outil_capture" />
+            <Icon icon="outil_capture" />
           </div>
         </Tooltip>
       </div>

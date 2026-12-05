@@ -1,17 +1,15 @@
 import defineMethods from 'src/utils/defineMethods';
-import { renderToString } from 'react-dom/server';
 import doT from 'dot';
 import _ from 'lodash';
-import { Dialog, LoadDiv } from 'ming-ui';
+import { Dialog } from 'ming-ui';
 import ajax from 'src/api/kc';
 import { expireDialogAsync } from 'src/components/upgradeVersion';
 import { getClassNameByExt, htmlEncodeReg } from 'src/utils/common';
+import { loadDivHtml as loading } from 'src/utils/loadDivHtml';
 import nodeTpl from './tpl/nodeTpl.html';
 import rootTpl from './tpl/rootTpl.html';
 import '../layerMain.css';
 import './folderSelectStyle.css';
-
-const loading = renderToString(<LoadDiv />);
 
 var PICK_TYPE = {
     MYFILE: 1,

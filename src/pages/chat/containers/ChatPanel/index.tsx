@@ -1,8 +1,10 @@
 import { Component } from 'react';
+import type { CSSProperties } from 'react';
 import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import ClickAway from 'ming-ui/components/ClickAway';
 import LoadDiv from 'ming-ui/components/LoadDiv';
 import type { AppDispatch, RootState } from 'src/redux/types';
@@ -243,7 +245,11 @@ class ChatPanel extends Component<ChatPanelProps, ChatPanelState> {
         className={cx('ChatPanel ChatPanel-inbox', { 'ChatPanel-active': currentSession.value === item.id })}
         key={item.id}
       >
-        <i onClick={this.handleClosePanel.bind(this)} className="ChatPanel-inbox-close icon-close colorPrimary" />
+        <Icon
+          icon="close"
+          onClick={this.handleClosePanel.bind(this)}
+          className="ChatPanel-inbox-close colorPrimary"
+        />
         <Inbox
           inboxType={requireInboxType(item.id)}
           count={currentSession.value === item.id ? currentSession.count : 0}
@@ -256,11 +262,19 @@ class ChatPanel extends Component<ChatPanelProps, ChatPanelState> {
   override render() {
     const { loading, isError, error } = this.state;
     const { currentSession, currentSessionList = [], currentInboxList = [], embed = false } = this.props;
+    const rightOffset = embed ? undefined : this.getRightValue();
+    const panelStyle: (CSSProperties & { '--chat-panel-right'?: string }) | undefined =
+      rightOffset !== undefined
+        ? {
+            right: rightOffset,
+            '--chat-panel-right': `${rightOffset}px`,
+          }
+        : undefined;
     return (
       <ClickAwayable
         onClickAwayExceptions={exceptions}
         onClickAway={embed ? _.noop : this.handleClickAway.bind(this)}
-        style={{ right: this.getRightValue() }}
+        style={panelStyle}
         className={cx('ChatPanel-wrapper', {
           'ChatPanel-position': !embed,
           'ChatPanel-boxShadow': !embed,

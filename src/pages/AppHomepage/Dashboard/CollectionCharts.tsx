@@ -1,11 +1,99 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
-import chartEmptyImg from 'staticfiles/images/chart.png';
 import styled from 'styled-components';
 import { Icon, LoadDiv, SortableList } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import favoriteApi from 'src/api/favorite';
 import { CardItem } from './utils';
 import './style.less';
+
+const ChartSkeletonList = styled.div`
+  padding: 0 var(--space-5) var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+
+  .chartSkeletonCard {
+    width: calc(50% - 10px);
+    height: 300px;
+    border: 1px solid var(--color-border-secondary);
+    border-radius: var(--radius-md);
+    padding: var(--space-5);
+    background: var(--color-background-card);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .chartSkeletonTitle {
+    width: 42%;
+    height: 16px;
+    border-radius: var(--radius-xs);
+    background-color: var(--color-background-secondary);
+  }
+
+  .chartSkeletonBody {
+    flex: 1;
+    width: 100%;
+    border-radius: var(--radius-md);
+    background-color: var(--color-background-secondary);
+  }
+`;
+
+const ChartEmptySvg = styled.svg`
+  width: 80px;
+  height: 80px;
+  margin-bottom: var(--space-2);
+  display: block;
+`;
+
+function ChartEmptyIllustration() {
+  return (
+    <ChartEmptySvg viewBox="0 0 80 80" fill="none" aria-hidden="true">
+      <rect
+        x="10"
+        y="14"
+        width="60"
+        height="52"
+        rx="10"
+        fill="var(--color-background-secondary)"
+        stroke="var(--color-border-primary)"
+        strokeWidth="1.5"
+      />
+      <line x1="18" y1="30" x2="62" y2="30" stroke="var(--color-border-secondary)" strokeWidth="1.25" />
+      <line x1="18" y1="43" x2="62" y2="43" stroke="var(--color-border-secondary)" strokeWidth="1.25" />
+      <line
+        x1="18"
+        y1="56"
+        x2="62"
+        y2="56"
+        stroke="var(--color-border-primary)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <rect x="23" y="42" width="8" height="14" rx="2.5" fill="var(--color-border-primary)" opacity="0.7" />
+      <rect x="36" y="34" width="8" height="22" rx="2.5" fill="var(--color-border-primary)" opacity="0.9" />
+      <rect
+        x="49"
+        y="24"
+        width="8"
+        height="32"
+        rx="2.5"
+        fill="var(--color-primary-transparent)"
+        stroke="var(--color-primary)"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M27 36L40 28L53 20"
+        stroke="var(--color-text-tertiary)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        opacity="0.65"
+      />
+      <circle cx="53" cy="20" r="2.5" fill="var(--color-primary)" />
+    </ChartEmptySvg>
+  );
+}
 
 const ChartListWrapper = styled.div`
   min-height: 300px;
@@ -132,7 +220,14 @@ export default function CollectionCharts(props) {
         </div>
       </div>
       {loading ? (
-        <LoadDiv className="mTop10" />
+        <ChartSkeletonList>
+          {[0, 1].map(key => (
+            <div key={key} className="chartSkeletonCard">
+              <div className="chartSkeletonTitle pd-shimmer" />
+              <div className="chartSkeletonBody pd-shimmer" />
+            </div>
+          ))}
+        </ChartSkeletonList>
       ) : chartList.length ? (
         <ChartListWrapper>
           <SortableList
@@ -147,7 +242,7 @@ export default function CollectionCharts(props) {
         </ChartListWrapper>
       ) : (
         <div className="emptyWrapper">
-          <img src={chartEmptyImg} />
+          <ChartEmptyIllustration />
           <span>{_l('没有图表')}</span>
         </div>
       )}

@@ -4,7 +4,7 @@ import cx from 'classnames';
 import { get, isEmpty } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Menu, MenuItem } from 'ming-ui';
+import { Icon, Menu, MenuItem } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import BatchOperate from 'worksheet/common/BatchOperate/BatchOperate';
 import PrintList from 'worksheet/common/BatchOperate/PrintList';
@@ -144,7 +144,7 @@ export default function RelateRecordBtn(props) {
   const [selectedRecords, setSelectedRecords] = useState<RecordRow[]>([]);
   const conRef = useRef<HTMLDivElement>(null);
   const btnText = addVisible ? btnName || entityName : _l('选择%0', entityName);
-  const iconName = addVisible ? 'icon-plus' : 'icon-link_record';
+  const iconName = addVisible ? 'plus' : 'link_record';
   const btnClick = addVisible ? onNew : onSelect;
   const noSelected = isEmpty(selectedRowIds);
   const showCodePrint = isOpenPermit(permitList.QrCodeSwitch, sheetSwitchPermit, view?.id);
@@ -192,7 +192,7 @@ export default function RelateRecordBtn(props) {
             >
               <Button className="relateRecordMainBtn" onClick={btnClick}>
                 <div className="content">
-                  <i className={`icon ${iconName} mRight5 Font16`}></i>
+                  <Icon icon={iconName} className="mRight5 Font16" />
                   <span className="overflow_ellipsis WordBreak">{btnText || _l('记录')}</span>
                 </div>
                 {addVisible && selectVisible && (
@@ -203,7 +203,7 @@ export default function RelateRecordBtn(props) {
                       setMenuVisible(true);
                     }}
                   >
-                    <i className="icon icon-arrow-down"></i>
+                    <Icon icon="arrow-down" />
                   </DropIcon>
                 )}
               </Button>
@@ -239,7 +239,7 @@ export default function RelateRecordBtn(props) {
                     });
                   }}
                 >
-                  <i className="icon icon-worksheet_import Font16 textSecondary"></i>
+                  <Icon icon="worksheet_import" className="Font16 textSecondary" />
                 </Button>
               </Tooltip>
             )}
@@ -258,7 +258,7 @@ export default function RelateRecordBtn(props) {
           {enterBatchEdit && (
             <Button className="mRight10" onClick={() => onBatchOperate({ action: 'exitBatchEditing' })}>
               <div className="content" style={{ paddingLeft: 10 }}>
-                <i className="icon icon-close textTertiary Font18 mRight5"></i>
+                <Icon icon="close" className="textTertiary Font18 mRight5" />
                 {_l('退出')}
               </div>
             </Button>
@@ -318,7 +318,7 @@ export default function RelateRecordBtn(props) {
               >
                 <div className="content">
                   {_l('打印')}
-                  <i className="icon icon-arrow-down-border mLeft5 textTertiary"></i>
+                  <Icon icon="arrow-down-border" className="mLeft5 textTertiary" />
                 </div>
               </Button>
             </PrintList>

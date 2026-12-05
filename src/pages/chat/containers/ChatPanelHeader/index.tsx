@@ -9,7 +9,7 @@ import { connect } from 'react-redux';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import styled from 'styled-components';
-import { LoadDiv } from 'ming-ui';
+import { Icon, LoadDiv } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import GroupController from 'src/api/group';
 import PersonalStatus from 'src/pages/chat/components/MyStatus/PersonalStatus';
@@ -238,11 +238,7 @@ class ChatPanelHeader extends Component<ChatPanelHeaderProps, ChatPanelHeaderSta
   renderIcon() {
     const { session } = this.props;
 
-    if (session.isPushNotice) {
-      return <i className="icon-notifications_off" />;
-    } else {
-      return <i className="icon-notifications" />;
-    }
+    return <Icon icon={session.isPushNotice ? 'notifications_off' : 'notifications'} />;
   }
   renderMenu() {
     const { session } = this.props;
@@ -254,7 +250,7 @@ class ChatPanelHeader extends Component<ChatPanelHeaderProps, ChatPanelHeaderSta
       <div className="ChatPanel-addToolbar-menu">
         {isSet ? (
           <div className="menuItem" onClick={this.handleStick.bind(this)}>
-            <i className="icon-set_top" />
+            <Icon icon="set_top" />
             <div className="menuItem-text overflow_ellipsis">{isTop ? _l('取消置顶') : _l('置顶')}</div>
           </div>
         ) : undefined}
@@ -268,7 +264,7 @@ class ChatPanelHeader extends Component<ChatPanelHeaderProps, ChatPanelHeaderSta
         ) : undefined}
         {!hideChat && isGroup ? (
           <div className="menuItem" onClick={this.handleSettingGroup}>
-            <i className="icon-group" />
+            <Icon icon="group" />
             <div className="menuItem-text overflow_ellipsis">{session.isPost ? _l('群组设置') : _l('聊天设置')}</div>
           </div>
         ) : undefined}
@@ -288,7 +284,7 @@ class ChatPanelHeader extends Component<ChatPanelHeaderProps, ChatPanelHeaderSta
         popup={this.renderMenu()}
         popupAlign={{ offset: [80, 10] }}
       >
-        <i className={cx('icon-settings colorPrimary', { iconHover: !triggerVisible })} />
+        <Icon icon="settings" className={cx('colorPrimary', { iconHover: !triggerVisible })} />
       </Trigger>
     );
   }
@@ -333,8 +329,9 @@ class ChatPanelHeader extends Component<ChatPanelHeaderProps, ChatPanelHeaderSta
         )}
         {session.isPost && (
           <Tooltip placement="bottomLeft" type="white" title={this.getGroupMessage()}>
-            <i
-              className={cx('mRight10 Font20', session.project ? 'icon-business' : 'icon-person_new')}
+            <Icon
+              icon={session.project ? 'business' : 'person_new'}
+              className="mRight10 Font20"
               style={{ color: session.project ? 'var(--color-primary)' : 'var(--color-warning)' }}
             />
           </Tooltip>
@@ -346,7 +343,7 @@ class ChatPanelHeader extends Component<ChatPanelHeaderProps, ChatPanelHeaderSta
           </span>
           {session.isGroup && !session.isPushNotice ? (
             <Tooltip placement="top" title={_l('关闭消息免打扰')}>
-              <i onClick={this.handleUpdateGroupPushNotice.bind(this)} className="icon-chat-bell-nopush" />
+              <Icon icon="chat-bell-nopush" onClick={this.handleUpdateGroupPushNotice.bind(this)} />
             </Tooltip>
           ) : undefined}
           {session.onStatusOption ? (
@@ -358,7 +355,7 @@ class ChatPanelHeader extends Component<ChatPanelHeaderProps, ChatPanelHeaderSta
         <div className="other" style={{ marginRight: isWindow ? 15 : 0 }}>
           {isFileTrsnsfer ? undefined : (
             <div className={cx('search-wrapper', { 'hidden-wrapper': !searchVisible })}>
-              <i onClick={this.handleSearch.bind(this)} className="icon-search colorPrimary iconHover" />
+              <Icon icon="search" onClick={this.handleSearch.bind(this)} className="colorPrimary iconHover" />
               <input
                 name="chatPanelHeader"
                 autoComplete="off"
@@ -374,18 +371,19 @@ class ChatPanelHeader extends Component<ChatPanelHeaderProps, ChatPanelHeaderSta
                 type="text"
                 value={value}
               />
-              <i onClick={this.handleSearchHidden.bind(this)} className="icon-delete colorPrimary iconHover" />
+              <Icon icon="delete" onClick={this.handleSearchHidden.bind(this)} className="colorPrimary iconHover" />
             </div>
           )}
           {session.isGroup || isFileTrsnsfer || hideChat ? undefined : (
             <Tooltip title={_l('发起聊天')}>
-              <i onClick={this.handleAddSession.bind(this)} className="icon-invite colorPrimary iconHover" />
+              <Icon icon="invite" onClick={this.handleAddSession.bind(this)} className="colorPrimary iconHover" />
             </Tooltip>
           )}
 
           {(session.isPost || session.accountId || isFileTrsnsfer) && (
             <Tooltip title={_l('查看文件')}>
-              <i
+              <Icon
+                icon="task-folder-solid"
                 onClick={this.props.onOpenFile.bind(this, !isOpenFile)}
                 className={cx('icon-task-folder-solid colorPrimary', { iconHover: !isOpenFile })}
               />
@@ -394,29 +392,24 @@ class ChatPanelHeader extends Component<ChatPanelHeaderProps, ChatPanelHeaderSta
 
           {session.isGroup ? (
             <Tooltip placement="top" title={infoVisible ? _l('隐藏会话详情') : _l('显示会话详情')}>
-              {infoVisible ? (
-                <i
-                  onClick={this.props.onSetInfoVisible.bind(this, false)}
-                  className="icon-sidebar-start colorPrimary iconHover"
-                />
-              ) : (
-                <i
-                  onClick={this.props.onSetInfoVisible.bind(this, true)}
-                  className="icon-drop_down_menu colorPrimary iconHover"
-                />
-              )}
+              <Icon
+                icon={infoVisible ? 'sidebar-start' : 'drop_down_menu'}
+                onClick={this.props.onSetInfoVisible.bind(this, !infoVisible)}
+                className={cx(infoVisible ? 'icon-sidebar-start' : 'icon-drop_down_menu', 'colorPrimary iconHover')}
+              />
             </Tooltip>
           ) : undefined}
           {!isFileTrsnsfer && (
             <Tooltip title={_l('新窗口聊天')}>
-              <i
+              <Icon
+                icon="maximizing_a"
                 onClick={this.handleOpenChatWindow.bind(this)}
-                className={`icon-maximizing_a colorPrimary iconHover`}
+                className="colorPrimary iconHover"
               />
             </Tooltip>
           )}
           {isWindow ? undefined : (
-            <i onClick={this.handleClosePanel.bind(this)} className="icon-close colorPrimary iconHover" />
+            <Icon icon="close" onClick={this.handleClosePanel.bind(this)} className="colorPrimary iconHover" />
           )}
         </div>
       </div>

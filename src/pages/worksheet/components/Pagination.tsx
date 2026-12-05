@@ -4,7 +4,7 @@ import cx from 'classnames';
 import _, { get } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Dropdown, Input } from 'ming-ui';
+import { Dropdown, Icon, Input } from 'ming-ui';
 
 const Con = styled.div`
   font-size: var(--font-md);
@@ -366,7 +366,7 @@ export default class Pagination extends React.Component<any, PaginationState> {
             </svg>
           </BarPage>
           <BarPage className={cx({ disabled: !canPrev })} onClick={canPrev ? onPrev : undefined}>
-            <i className="icon icon-arrow-left-border" />
+            <Icon icon="arrow-left-border" />
           </BarPage>
 
           {/* 计数异常时总页数不可信，隐藏数字页码并禁用末页按钮 */}
@@ -388,7 +388,7 @@ export default class Pagination extends React.Component<any, PaginationState> {
             )}
 
           <BarPage className={cx({ disabled: !canNext })} onClick={canNext ? onNext : undefined}>
-            <i className="icon icon-arrow-right-border" />
+            <Icon icon="arrow-right-border" />
           </BarPage>
           <BarPage
             as="button"
@@ -589,13 +589,13 @@ export default class Pagination extends React.Component<any, PaginationState> {
           </PageNum>
         </Trigger>
         <Btn className={pageIndex === 1 && 'disabled'} onClick={pageIndex === 1 ? () => {} : onPrev}>
-          <i className="icon icon-arrow-left-border" />
+          <Icon icon="arrow-left-border" />
         </Btn>
         <Btn
           className={pageIndex === this.pageNum && 'disabled'}
           onClick={pageIndex === this.pageNum ? () => {} : onNext}
         >
-          <i className="icon icon-arrow-right-border" />
+          <Icon icon="arrow-right-border" />
         </Btn>
       </Con>
     );

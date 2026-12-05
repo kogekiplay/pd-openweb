@@ -320,7 +320,10 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
                     closeMenu();
                   }}
                 >
-                  <i className={cx('icon', item.value === 1 ? 'icon-descending-order2' : 'icon-ascending-order2')}></i>
+                  <Icon
+                    icon={item.value === 1 ? 'descending-order2' : 'ascending-order2'}
+                    className="Static Font16"
+                  />
                   {item.text}
                 </MenuItem>
               ))}
@@ -352,7 +355,7 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
                   closeMenu();
                 }}
               >
-                <i className="icon icon-hr_edit"></i>
+                <Icon icon="hr_edit" className="Static Font16" />
                 {_l('编辑选中记录')}
               </MenuItem>
             )}
@@ -366,13 +369,13 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
                   closeMenu();
                 }}
               >
-                <i className="icon icon-worksheet_filter"></i>
+                <Icon icon="worksheet_filter" className="Static Font16" />
                 {_l('筛选')}
               </MenuItem>
             )}
             {maskData && (
               <MenuItem onClick={onShowFullValue}>
-                <i className="icon icon-eye_off"></i>
+                <Icon icon="eye_off" className="Static Font16" />
                 {_l('解码')}
               </MenuItem>
             )}
@@ -387,7 +390,7 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
                 closeMenu();
               }}
             >
-              <i className="icon icon-visibility_off"></i>
+              <Icon icon="visibility_off" className="Static Font16" />
               {_l('隐藏')}
             </MenuItem>
             {!!finalSheetHiddenColumns?.length && (
@@ -397,7 +400,7 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
                   closeMenu();
                 }}
               >
-                <i className="icon icon-eye"></i>
+                <Icon icon="eye" className="Static Font16" />
                 {_l('显示所有列')}
               </MenuItem>
             )}
@@ -416,7 +419,7 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
                     closeMenu();
                   }}
                 >
-                  <i className="icon icon-lock"></i>
+                  <Icon icon="lock" className="Static Font16" />
                   {_l('冻结')}
                 </MenuItem>
               )}
@@ -427,7 +430,7 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
                   closeMenu();
                 }}
               >
-                <i className="icon icon-task-new-no-locked"></i>
+                <Icon icon="task-new-no-locked" className="Static Font16" />
                 {_l('解冻')}
               </MenuItem>
             )}
@@ -495,16 +498,18 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
                     closeMenu();
                   }}
                 >
-                  <i className="icon icon-format_align_left"></i>
+                  <Icon icon="format_align_left" className="Static Font16" />
                   {_l('对齐')}
-                  <i
-                    className="icon icon-arrow-right-tip Right"
+                  <Icon
+                    icon="arrow-right-tip"
+                    className="Right Static"
                     style={{
                       fontSize: 12,
                       marginTop: 12,
                       marginRight: -8,
+                      height: 'auto',
                     }}
-                  ></i>
+                  />
                 </MenuItem>
               </Trigger>
             )}
@@ -583,14 +588,16 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
                             }}
                           >
                             {_l('图片填充方式')}
-                            <i
-                              className="icon icon-arrow-right-tip Right"
+                            <Icon
+                              icon="arrow-right-tip"
+                              className="Right Static"
                               style={{
                                 fontSize: 12,
                                 marginTop: 12,
                                 marginRight: -8,
+                                height: 'auto',
                               }}
-                            ></i>
+                            />
                           </MenuItem>
                         </Trigger>
                       )}
@@ -602,16 +609,18 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
                       closeMenu();
                     }}
                   >
-                    <i className="icon icon-task-color"></i>
+                    <Icon icon="task-color" className="Static Font16" />
                     {_l('样式')}
-                    <i
-                      className="icon icon-arrow-right-tip Right"
+                    <Icon
+                      icon="arrow-right-tip"
+                      className="Right Static"
                       style={{
                         fontSize: 12,
                         marginTop: 12,
                         marginRight: -8,
+                        height: 'auto',
                       }}
-                    ></i>
+                    />
                   </MenuItem>
                 </Trigger>
               )}
@@ -715,16 +724,18 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
               }
             >
               <MenuItem>
-                <i className="icon icon-sheets_rtl"></i>
+                <Icon icon="sheets_rtl" className="Static Font16" />
                 {_l('列宽')}
-                <i
-                  className="icon icon-arrow-right-tip Right"
+                <Icon
+                  icon="arrow-right-tip"
+                  className="Right Static"
                   style={{
                     fontSize: 12,
                     marginTop: 12,
                     marginRight: -8,
+                    height: 'auto',
                   }}
-                ></i>
+                />
               </MenuItem>
             </Trigger>
             {isCharge && (
@@ -734,7 +745,7 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
                   closeMenu();
                 }}
               >
-                <i className="icon icon-align_setting"></i>
+                <Icon icon="align_setting" className="Static Font16" />
                 {_l('批量设置')}
               </MenuItem>
             )}

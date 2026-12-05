@@ -1,4 +1,5 @@
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import addFriends from 'src/components/addFriends';
 import createCalendar from 'src/components/createCalendar/load';
 import createTask from 'src/components/createTask/load';
@@ -18,25 +19,25 @@ export default function UserMenu({ onClose = () => {} }) {
       <ul>
         {feedVisible && (
           <li onClick={() => createFeed()}>
-            <i className="icon icon-edit Font14" />
+            <Icon icon="edit" className="Font14" />
             {_l('创建动态')}
           </li>
         )}
         {taskVisible && (
           <li onClick={() => createTask()}>
-            <i className="icon icon-task-responsible" />
+            <Icon icon="task-responsible" />
             {_l('创建任务')}
           </li>
         )}
         {calendarVisible && (
           <li onClick={() => createCalendar()}>
-            <i className="icon icon-bellSchedule" />
+            <Icon icon="bellSchedule" />
             {_l('创建日程')}
           </li>
         )}
         {knowledgeVisible && (
           <li onClick={() => window.open(pathCompletion('/apps/kcupload'))}>
-            <i className="icon icon-cloud_upload" />
+            <Icon icon="cloud_upload" />
             {_l('上传文件')}
           </li>
         )}
@@ -47,11 +48,11 @@ export default function UserMenu({ onClose = () => {} }) {
         })}
       >
         <li onClick={() => addFriends({ selectProject: true })} className="inviteMember">
-          <i className="icon icon-invite" />
+          <Icon icon="invite" />
           {_l('邀请')}
         </li>
         <li onClick={() => createGroup({})} className="linkCreateGroup">
-          <i className="icon icon-group" />
+          <Icon icon="group" />
           {_l('群组')}
         </li>
       </ul>

@@ -1,17 +1,15 @@
-import { renderToString } from 'react-dom/server';
 import doT from 'dot';
 import _ from 'lodash';
 import moment from 'moment';
-import { Checkbox, DeleteReconfirm, Dialog, LoadDiv } from 'ming-ui';
+import { Checkbox, DeleteReconfirm, Dialog } from 'ming-ui';
 import ajaxRequest from 'src/api/taskCenter';
 import Store from 'src/redux/configureStore';
 import { navigateTo } from 'src/router/navigateTo';
+import { loadDivHtml as loading } from 'src/utils/loadDivHtml';
 import singleFolder from '../containers/taskNavigation/tpl/singleFolder.html';
 import singleFolderComm from '../containers/taskNavigation/tpl/singleFolderComm.html';
 import { addTask } from '../redux/actions';
 import { checkIsProject, errorMessage, formatStatus, formatTaskTime, taskStatusDialog } from './utils';
-
-const loading = renderToString(<LoadDiv />);
 
 // 加载loading
 export const listLoadingContent = (pageIndex: number) => {

@@ -1,11 +1,11 @@
 import { Component, Fragment } from 'react';
-import { renderToString } from 'react-dom/server';
 import cx from 'classnames';
+import { linkifyit } from 'linkify-it';
 import _ from 'lodash';
 import moment from 'moment';
 import { array, bool, func, number, object, string } from 'prop-types';
 import filterXSS from 'xss';
-import { Icon, Linkify, UserHead } from 'ming-ui';
+import { Icon, UserHead } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import previewAttachments from 'src/components/previewAttachments/previewAttachments';
 import WorksheetRecordLogDialog from 'src/pages/worksheet/components/WorksheetRecordLog/WorksheetRecordLogDialog';
@@ -19,6 +19,29 @@ import './index.less';
 const UNNECESSARY_OPERATION_CODE = 22;
 const CANCEL_ENTRUST_OPERATION_CODE = 14;
 const OVERRULE = 5;
+
+// Match ming-ui Linkify's URL detection and its default input length limit.
+const opinionLinkify = linkifyit({ fuzzyLink: true, urlAuth: true, fuzzyIP: true });
+opinionLinkify.add('weixin:', { validate: (text, pos, self) => self.testSchemaAt(text, 'http:', pos) });
+opinionLinkify.add('alipays:', { validate: (text, pos, self) => self.testSchemaAt(text, 'http:', pos) });
+
+function escapeOpinionHtml(text: string): string {
+  return _.escape(text).replace(/&#39;/g, '&#x27;');
+}
+
+function renderOpinionLinks(text: string): string {
+  const matches = text.length > 1000 ? null : opinionLinkify.match(text);
+  if (!matches) return escapeOpinionHtml(text);
+
+  let html = '';
+  let end = 0;
+  for (const { index, lastIndex, url, text: label } of matches) {
+    html += escapeOpinionHtml(text.slice(end, index));
+    html += `<a target="_blank" href="${escapeOpinionHtml(url)}">${escapeOpinionHtml(label)}</a>`;
+    end = lastIndex;
+  }
+  return html + escapeOpinionHtml(text.slice(end));
+}
 
 const getWaitText = (type, principal) => {
   const WAIT_TEXT: Record<number, string> = {
@@ -457,18 +480,18 @@ export default class StepItem extends Component<any, StepItemState> {
   /**
    * 生成链接
    */
-  generateLink(value) {
-    value = value || '';
+  generateLink(opinion: string | null | undefined) {
+    let value = opinion || '';
     const links = value.match(/<a.*?<\/a>/g) || [];
 
     links.forEach((item, index: number) => {
       value = value.replace(item, `$${index}$`);
     });
 
-    value = renderToString(<Linkify properties={{ target: '_blank' }}>{value}</Linkify>);
+    value = renderOpinionLinks(value);
 
     (value.match(/\$[^ \r\n]+?\$/g) || []).forEach((item, index: number) => {
-      value = value.replace(item, links[index]);
+      value = value.replace(item, String(links[index]));
     });
 
     return value;

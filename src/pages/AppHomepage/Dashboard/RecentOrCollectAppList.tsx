@@ -115,13 +115,13 @@ const ListItemSkeleton = styled.div`
     height: 36px;
     min-width: 36px;
     border-radius: var(--radius-md);
-    background: var(--color-background-secondary);
+    background-color: var(--color-background-secondary);
   }
   .textSkeleton {
     width: 60px;
     height: 20px;
-    border-radius: 11px;
-    background: var(--color-background-secondary);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-background-secondary);
     margin-left: 6px;
   }
 `;
@@ -142,8 +142,8 @@ const renderListSkeleton = () => {
   return Array.from({ length: 6 }).map((_, index) => {
     return (
       <ListItemSkeleton key={index}>
-        <div className="iconSkeleton"></div>
-        <div className="textSkeleton"></div>
+        <div className="iconSkeleton pd-shimmer"></div>
+        <div className="textSkeleton pd-shimmer"></div>
       </ListItemSkeleton>
     );
   });

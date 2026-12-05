@@ -1,11 +1,9 @@
 import styled from 'styled-components';
-import checkedIcon from './img/checkedIcon.png';
 import dingIcon from './img/ding.png';
 import feishuIcon from './img/feishu.png';
 import microsoftIcon from './img/microsoft.png';
 import personalQQIcon from './img/personalQQIcon.png';
 import ssoIcon from './img/ssoIcon.png';
-import unCheckedIcon from './img/unCheckedIcon.png';
 import weixinIcon from './img/weixinIcon.png';
 import workWeixinIcon from './img/workWeixinIcon.png';
 
@@ -104,22 +102,17 @@ export const Wrap = styled.div`
     }
   }
   .cbRememberPasswordDiv {
-    line-height: 18px;
+    line-height: 20px;
     cursor: pointer;
-  }
-  .cbRememberPasswordDiv .cb {
-    margin-right: 5px;
-    margin-top: 1px;
-    float: left;
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    cursor: pointer;
-    &.unCheckedIcon {
-      background: url(${unCheckedIcon}) no-repeat;
+    .Checkbox-text {
+      font-size: var(--font-md);
+      color: var(--color-text-primary);
     }
-    &.checkedIcon {
-      background: url(${checkedIcon}) no-repeat;
+    &:focus-visible {
+      outline: none;
+      .Checkbox-box {
+        box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+      }
     }
   }
   .tpLogin {

@@ -106,7 +106,7 @@ export default function BulletinBoard(props) {
   if (loading) {
     return (
       <BulletinSkeleton>
-        <div className="skeletonBlock" style={{ height: height - 48 }}></div>
+        <div className="skeletonBlock pd-shimmer" style={{ height: height - 48 }}></div>
       </BulletinSkeleton>
     );
   }

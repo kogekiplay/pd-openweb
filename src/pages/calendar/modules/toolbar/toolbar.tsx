@@ -1,12 +1,12 @@
 import { createRoot } from 'react-dom/client';
-import { renderToString } from 'react-dom/server';
 import _ from 'lodash';
 import moment from 'moment';
-import { Dialog, LoadDiv, UserCard, UserHead } from 'ming-ui';
+import { Dialog, UserCard, UserHead } from 'ming-ui';
 import { dialogSelectUser } from 'ming-ui/functions';
 import calendarAjax from 'src/api/calendar';
 import { htmlEncodeReg } from 'src/utils/common';
 import copy from 'src/utils/copyToClipboard';
+import { loadDivHtml } from 'src/utils/loadDivHtml';
 import Calendar from '../calendar/calendar';
 import { formatRecur } from '../calendarDetail/common';
 import {
@@ -490,7 +490,7 @@ Toolbar.Method = {
   init: function () {
     // 往页面上添加右边模块元素
     $('#calendarTypeList').html(Toolbar.Comm.doT.template(toolbarTpl)(Toolbar.Comm.settings));
-    $('#sortable').append(renderToString(<LoadDiv />));
+    $('#sortable').append(loadDivHtml);
     // 查找用户所有分类
     Toolbar.Comm.getUserAllCalCategories(function (categorys) {
       if (categorys) {

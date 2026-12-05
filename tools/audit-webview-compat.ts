@@ -58,9 +58,9 @@ const DESKTOP_ENTRY_KEY = /^index-[0-9a-f]+$/;
 const DESKTOP_STARTUP_VALUE = /(?:^|[^\w-])data-pd-desktop(?![\w-])/;
 const MIN_DESKTOP_JS_BYTES = 500;
 const KIB = 1024;
-// Wave 4 发布产物的直连资源为 3032.1 KiB JS 和 187.9 KiB CSS，包含静态语言脚本。
-// 为后续迭代预留约 203 KiB JS 和 72 KiB CSS。
-const DESKTOP_ENTRY_BUDGET_KIB = { js: 3235, css: 260 };
+// Wave 5 发布产物的直连资源为 2968.9 KiB JS 和 190.0 KiB CSS，包含静态语言脚本。
+// 为后续迭代预留约 201 KiB JS 和 70 KiB CSS。
+const DESKTOP_ENTRY_BUDGET_KIB = { js: 3170, css: 260 };
 const JAVASCRIPT_MIME =
   /^(?:application\/(?:x-)?(?:ecmascript|javascript)|text\/(?:(?:x-)?(?:ecmascript|javascript)|javascript1\.[0-5]|jscript|livescript))$/i;
 const ASSET_ORIGIN = 'https://build.invalid';

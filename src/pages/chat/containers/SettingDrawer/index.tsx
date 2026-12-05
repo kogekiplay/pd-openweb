@@ -95,7 +95,6 @@ const handleSureSettings = (settingNum: SureSettingName, value: SureSettingValue
     })
     .then(data => {
       if (data) {
-        alert(_l('设置成功'));
         if (_.isFunction(successCallback)) {
           successCallback();
         }
@@ -212,14 +211,23 @@ const Setting = (props: SettingProps) => {
   };
 
   return (
-    <Wrap className="flexRow w100 h100">
-      <div className="nav">
+    <Wrap className="flexRow w100 h100 chatSettingDrawer">
+      <div className="nav" role="tablist" aria-orientation="vertical">
         <div className="textPrimary bold Font22 pAll20">{_l('设置')}</div>
         {navs.map(nav => (
           <div
             key={nav.value}
+            role="tab"
+            tabIndex={0}
+            aria-selected={nav.value === navType}
             className={cx('navItem pointer', { active: nav.value === navType })}
             onClick={() => setNavType(nav.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setNavType(nav.value);
+              }
+            }}
           >
             {nav.name}
           </div>
@@ -227,7 +235,20 @@ const Setting = (props: SettingProps) => {
       </div>
       <div className="content flexColumn flex pAll20">
         <div className="flexRow alignItemsCenter justifyContentRight">
-          <Icon className="Font22 pointer textSecondary" icon="close" onClick={onClose} />
+          <Icon
+            className="Font22 pointer textSecondary chatSettingCloseBtn"
+            icon="close"
+            role="button"
+            tabIndex={0}
+            aria-label={_l('关闭')}
+            onClick={onClose}
+            onKeyDown={e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClose();
+              }
+            }}
+          />
         </div>
         {navType === 'auth' ? (
           <div className="flex minHeight0 overflowAuto">

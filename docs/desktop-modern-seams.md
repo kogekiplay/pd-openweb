@@ -16,7 +16,7 @@
 | `docker/rewrite.setting` | 移除旧桌面 HTML 的内部改写 | 主站写入 index.html，移动与公开入口使用各自 HTML | 保留受保护路由及静态文件的 rewrite 顺序 |
 | `docs/desktop-modern-seams.md` | 登记单入口整合涉及的全部路径和演练标准 | 每路径只登记一次，含已删除文件 | 对照工作树及上游基线检查漏登和重复 |
 | `package.json` | 登记工程检查、DOM 测试依赖和 `lottie-web`，移除旧日期选择器、触发器、Markdown 与 React 包装器依赖 | 安装后写入安装戳，浮层适配器显式声明初始化副作用 | 核对脚本、开发依赖、运行时调用方与生产分包 |
-| `scripts/typecheck/strict-debt.json` | 移除已删除或已通过严格类型检查的文件路径 | 用 strict 欠债门禁生成缩减清单 | 确认清单净缩减且清单外零诊断 |
+| `scripts/typecheck/strict-debt.json` | 移除已删除或已通过严格类型检查的文件路径 | 以 strict 实测为准，Wave 5 收回图标选择入口与登录入口条目 | 确认清单净缩减且清单外零诊断 |
 | `src/common/mdcss/basic.css` | 升级公共正文字体并保留 Chrome 103 兼容样式 | 默认正文使用 Inter 字体链，保留 body#ja 日文字体链 | 保持移动核心样式顺序，禁止 CSS 传递导入 Less |
 | `src/common/mdcss/cssImportGraph.spec.ts` | 锁定 CSS 导入闭包、核心样式顺序及桌面分包边界 | 从实际模板和 Webpack 配置检查入口发现及推荐器异步分组 | 核对移动与独立页的共享分组、图标算法的不同打包边界和 CSS 闭包 |
 | `src/common/mdcss/fonts.css` | 声明 Inter Latin 可变字重与字符范围 | 桌面、移动和轻量共享样式显式引入，使用本地 WOFF2 和 `font-display: swap` | 核对字重范围、标点覆盖、资源路径与其他语言字体回退 |
@@ -144,13 +144,13 @@
 | `src/pages/AppHomepage/AppCenter/index.tsx` | 将当前组织工作台配置接入公共主题 | 随配置和组织变化同步，由路由处理离开时的主题切换 | 保留即时选色、组织请求作用域和顶栏遮罩更新 |
 | `src/pages/AppHomepage/Dashboard/AddCollectApp.tsx` | 为新增收藏列表统一应用及应用项的图标层级 | 应用及应用项分别使用图标块两种变体 | 核对选择状态、分组和工作表数据 |
 | `src/pages/AppHomepage/Dashboard/DashboardSetting.tsx` | 在自定义工作台提供外观偏好入口 | 宿主提供回调时展示引导，经典版沿用主题色区块 | 保留先关闭工作台抽屉再打开外观偏好的顺序及经典高级主题逻辑 |
-| `src/pages/AppHomepage/Dashboard/RecentOrCollectAppList.tsx` | 对齐最近和收藏应用的卡片布局 | 复用应用和应用项的共享图标块 | 核对操作关闭、交互及分类尺寸 |
+| `src/pages/AppHomepage/Dashboard/RecentOrCollectAppList.tsx` | 对齐最近和收藏应用的卡片布局及加载占位 | 复用应用图标块和工作台骨架动效 | 核对操作关闭、分类尺寸和减弱动效 |
 | `src/pages/AppHomepage/Dashboard/style.less` | 对齐工作台控件圆角 | 复用公共语义变量和原选择器 | 核对卡片及弹层布局 |
 | `src/pages/AuthService/index.tsx` | 认证页启动时加载轻量共享外观 | 由独立入口加载 `surface-modern.less` | 保留 React Root、路由及样式加载顺序 |
 | `src/pages/AuthService/login/index.tsx` | 在会话检测和自动登录期间隐藏登录页 | 串行检测会话及自动登录，等待时沿用 `preall` 的加载指示器 | 保留平台初始化、Entra 直连、客户端 SSO、账号回填及组织登录配置 |
 | `src/pages/AuthService/login/loginSessionGate.spec.ts` | 验证登录首帧、异常回退以及 Nginx 根路径分流 | 检查 React 实际提交的 DOM，并核对 Nginx 条件和原有根路径改写 | 覆盖已登录、未登录、自动登录、会话异常和企业直连 |
-| `src/pages/AuthService/login/style.ts` | 调整登录和认证方式按钮的视觉状态 | 在现有登录容器内使用主题圆角、语义色及键盘焦点样式 | 核对各登录方式的焦点、悬停、按压和尺寸 |
-| `src/pages/AuthService/style.ts` | 调整认证卡片、标题和输入焦点 | 在认证外壳内使用语义边框及阴影，并沿用窄屏分支 | 核对移动卡片边界、不同认证流程的容器宽度及焦点 |
+| `src/pages/AuthService/login/style.ts` | 调整认证按钮和自动登录复选框的视觉状态 | 在登录容器内使用主题圆角、语义色及键盘焦点样式 | 核对各登录方式的交互及复选框焦点 |
+| `src/pages/AuthService/style.ts` | 调整认证卡片、标题及默认画布 | 使用语义阴影和渐变，沿用移动分支及自定义背景优先级 | 核对移动边界、自定义背景和认证流程容器 |
 | `src/pages/FormExtend/PublicWorksheetConfig/components/BgContainer.tsx` | 公开表单无封面时收拢头部留白 | 新增可选紧凑布局，由运行时公开页显式启用 | 核对预览和编辑器默认尺寸、封面及头像 |
 | `src/pages/FormSet/components/columnRules/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/Mobile/App/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
@@ -291,8 +291,8 @@
 | --- | --- | --- | --- |
 | `scripts/spec-fixtures/keywordSearchLoader.ts` | 为既有关键词回归测试加载真实的请求序号守卫 | 继续隔离浏览器项目选择及图片展示 | 核对请求失效、卸载清理及接口参数契约 |
 | `src/components/pay/contract/index.tsx` | 按需加载合同截图依赖 | 下载时加载画布和 PDF 模块 | 验证背景色解析和失败后版式复位 |
-| `src/pages/AppHomepage/Dashboard/BulletinBoard.tsx` | 统一工作台公告布局及状态 | 在现有公告组件中使用桌面样式和语义色 | 核对编辑权限、公告链接和空态 |
-| `src/pages/AppHomepage/Dashboard/CollectionCharts.tsx` | 对齐收藏图表区域样式 | 保留现有图表与加载逻辑 | 核对收藏切换和空态 |
+| `src/pages/AppHomepage/Dashboard/BulletinBoard.tsx` | 统一工作台公告布局及加载占位 | 在现有公告组件中使用语义色和工作台骨架动效 | 核对编辑权限、公告链接和空态 |
+| `src/pages/AppHomepage/Dashboard/CollectionCharts.tsx` | 对齐收藏图表的加载骨架与空态插图 | 使用局部语义样式，沿用图表和加载逻辑 | 核对收藏切换、动效偏好及空态 |
 | `src/pages/Mobile/AppHome/components/AppGroupSkeleton.tsx` | 对齐应用分组骨架与实际网格 | 使用移动端语义色和尺寸 | 核对加载到实际应用的过渡 |
 | `src/pages/Mobile/AppHome/components/ApplicationItem/index.tsx` | 统一移动应用卡片视觉和交互 | 使用应用卡片局部样式和语义变量 | 核对普通应用、集成应用和入口行为 |
 | `src/pages/Mobile/Process/Card/index.less` | 对齐移动流程卡片间距和状态色 | 通过流程卡片选择器作用于当前宿主 | 核对高亮、选中和暗色 |
@@ -308,7 +308,7 @@
 | `src/pages/PageHeader/components/GlobalSearch/paletteUtils.ts` | 提供全局搜索面板的结果和操作处理 | 集中纯转换以及键盘目标计算 | 核对类别、选择和空结果 |
 | `src/pages/chat/containers/ChatList/Avatar/index.tsx` | 按需加载聊天设置抽屉 | 由抽屉可见性和 Suspense 控制模块加载 | 核对关闭销毁及重新读取设置 |
 | `src/pages/chat/containers/ChatList/Toolbar/Drawer.tsx` | 延迟加载右侧工具栏抽屉 | 首次打开加载模块，浮动抽屉保留内容 | 核对固定和弹出模式、尺寸及未读入口 |
-| `src/pages/chat/containers/ChatPanel/index.tsx` | 打开异步面板后恢复当前会话 | 初次挂载时读取最新 Redux 选择及会话缓存 | 核对普通会话、消息通知和重新打开 |
+| `src/pages/chat/containers/ChatPanel/index.tsx` | 恢复异步面板当前会话并统一关闭图标 | 初次挂载时读取 Redux 选择和会话缓存，关闭按钮使用公共 Icon | 核对会话恢复、消息通知、关闭及重开 |
 | `src/pages/globalSearch/components/AppList.tsx` | 对齐搜索结果的应用卡片 | 复用应用图标和结果导航 | 核对点击、键盘高亮和权限 |
 | `src/pages/globalSearch/components/List.tsx` | 对齐通用搜索结果行 | 沿用搜索结果类型与路由 | 核对行布局及高亮 |
 | `src/pages/globalSearch/components/UserList.tsx` | 对齐搜索结果的联系人展示 | 沿用人员选择和信息入口 | 核对联系人行为与显示 |
@@ -338,6 +338,52 @@
 | `src/socket/index.ts` | 主 Socket 使用轻量 Excel 导入监听 | 直接引用独立事件模块 | 核对初始化顺序与事件注册 |
 | `src/utils/control.ts` | 英文金额转大写只加载 en-US 词库 | 沿用金额预舍入和现有币种选项 | 核对繁简中文及自定义币种 |
 | `src/utils/formatNumberToWords.spec.ts` | 锁定单语言入口的金额显示兼容性 | 对照原 en-US 根入口和金额边界用例 | 核对半分位、负值、自定义币种和繁简中文 |
+
+## Wave 5 新增接缝
+
+本节补录 Wave 5 首次触达的接缝。既有条目继续覆盖类型债务清单、公告、收藏图表、最近／收藏应用、认证页样式和聊天面板入口。
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `scripts/build.ts` | 在发布打包时裁剪简中词库 | 按 `zh_Hans/mdTranslation.js` 精确选择发布产物 | 核对开发复制流程、静态目录和其他语言的文件内容 |
+| `scripts/pruneLocaleTranslations.spec.ts` | 对照完整词库的真实翻译输出和 gzip 体积 | 在独立 VM 中执行生产翻译函数和脚本 | 随词库更新复核全键、传参、元数据和大小上限 |
+| `scripts/pruneLocaleTranslations.ts` | 移除简中翻译中与键回退等价的条目 | 解析原始字面量，保留全局声明和必要条目 | 核对语境后缀、参数替换、反斜杠及原型查找 |
+| `src/components/kc/folderSelectDialog/folderSelectDialog.tsx` | 文件夹选择器使用共享加载占位 HTML | 固定字符串供既有 jQuery 与模板路径使用 | 核对展开、切换路径及占位移除 |
+| `src/ming-ui/components/RichText.tsx` | 支持 CKEditor 加载失败后重试 | 拒绝时清理共享 Promise，编辑器实例提供重试入口 | 核对只读内容、首次点击加载、并发与重开 |
+| `src/ming-ui/components/richTextLoader.spec.ts` | 验证富文本失败重试与成功缓存 | 在模拟 DOM 中让共享样式模块导入首次失败 | 保留并发、回退内容和重开复用断言 |
+| `src/pages/AppHomepage/Dashboard/Process.tsx` | 调整工作台待办行交互及加载样式 | 使用待办组件内的焦点、悬停和触屏规则 | 核对键盘打开、触屏元信息及跳转 |
+| `src/pages/AuthService/login/Container.tsx` | 以公共复选框呈现自动登录选项 | 复用受控状态和现有登录回调 | 核对点击、键盘、复选框状态和会话记忆 |
+| `src/pages/AuthService/style.spec.ts` | 验证登录画布、卡片及宿主兼容约束 | 检查实际生成的认证样式与组件源码 | 核对自定义背景优先级、移动规则及 Chrome 103 |
+| `src/pages/PageHeader/AppCenterHeader/index.tsx` | 应用中心顶栏接入公共图标渲染 | 既有图标名经 Icon 组件解析 | 核对组织切换、创建入口及 AI 入口 |
+| `src/pages/PageHeader/components/AddMenu/index.tsx` | 全局新建菜单接入公共图标 | 沿用原菜单操作及 iconfont 回退 | 核对项目、工作表、任务、日程及邀请入口 |
+| `src/pages/PageHeader/components/SwitchProject/index.tsx` | 组织切换菜单接入公共图标 | 保留触发器与既有图标名称 | 核对跨组织切换、邀请及下拉状态 |
+| `src/pages/calendar/modules/toolbar/toolbar.tsx` | 日历分类使用共享加载占位 HTML | 同步写入固定字符串，沿用分类回调清理 | 核对分类加载和完成后移除 `.MdLoader` |
+| `src/pages/calendar/modules/toolbar/toolbarBoundary.spec.ts` | 验证分类加载及历史行为一致 | 旧路径使用真实 `LoadDiv`，新路径使用共享字符串 | 保留模板 DOM、请求及真实默认占位的对照 |
+| `src/pages/chat/components/SendToolbar/index.tsx` | 聊天发送栏接入公共图标 | 沿用既有上传、表情和会话操作 | 核对图标回退、文件菜单及截图入口 |
+| `src/pages/chat/containers/ChatPanel/index.less` | 聊天面板按视口限制展开尺寸 | 保留旧定位并使用面板尺寸变量 | 核对窄视口、边距和最大化 |
+| `src/pages/chat/containers/ChatPanelHeader/index.tsx` | 聊天标题栏操作接入公共图标 | 保留会话状态与现有点击处理 | 核对静音、搜索、文件、成员和关闭 |
+| `src/pages/chat/containers/SettingDrawer/index.tsx` | 调整聊天设置抽屉的页签及关闭交互 | 沿用抽屉可见性与页面局部布局 | 核对页签选择、键盘焦点和关闭 |
+| `src/pages/kc/folderShare/index.tsx` | 共享文件夹页使用固定加载占位 HTML | 由共享字符串输出既有 SVG 节点 | 核对公开入口、分页加载及完成后清理 |
+| `src/pages/task/containers/batchTask/batchTask.tsx` | 批量操作使用共享加载占位 HTML | jQuery 写入固定字符串，React 列表沿用组件 | 核对批量操作完成和失败后的占位清理 |
+| `src/pages/task/containers/folderChart/folderChart.tsx` | 项目统计模板使用共享加载占位 HTML | 将固定字符串传给既有统计模板 | 核对统计卡片与放大视图 |
+| `src/pages/task/containers/taskNavigation/taskNavigation.tsx` | 项目导航使用共享加载占位 HTML | 固定字符串供 jQuery 导航使用 | 核对导航刷新和独立 React 加载状态 |
+| `src/pages/task/containers/taskTree/taskTree.tsx` | 任务树节点使用共享加载占位 HTML | 在展开节点中同步插入固定字符串 | 核对层级展开、请求失败及加载清理 |
+| `src/pages/task/utils/taskComm.tsx` | 任务列表共享加载占位 HTML | 首屏和分页沿用独立外部容器 | 核对请求结束后移除对应占位 |
+| `src/pages/workflow/components/ExecDialog/components/StepItem/index.spec.ts` | 对照审批意见的旧链接输出 | 使用真实 Linkify、React 渲染和过滤器对照 | 保留链接、转义、已有锚点及长度边界 |
+| `src/pages/workflow/components/ExecDialog/components/StepItem/index.tsx` | 同步构造审批意见链接 HTML | 保留相同链接检测、实体转义和 `filterXSS` | 核对现有链接、纯文本、属性和过滤行为 |
+| `src/pages/worksheet/common/WorkSheetFilter/components/FilterItem.tsx` | 筛选条件面板接入公共图标 | 保留筛选操作及图标样式类 | 核对保存、复制、切换权限和删除 |
+| `src/pages/worksheet/common/WorkSheetFilter/components/FilterTitleList.tsx` | 筛选列表接入公共图标与错误语义色 | 保留拖拽、可见性和编辑权限 | 核对列表排序、权限、失效筛选及搜索 |
+| `src/pages/worksheet/components/BaseColumnHead/BaseColumnHead.tsx` | 通用表头接入公共图标 | 保留排序、字段说明和遮罩状态 | 核对菜单、图标对齐与共享表头回退 |
+| `src/pages/worksheet/components/ChildTable/ChildTable.tsx` | 子表工具栏及行操作接入公共图标 | 沿用添加、导入、搜索和可编辑判断 | 核对行按钮及桌面与移动布局 |
+| `src/pages/worksheet/components/ChildTable/RowDetailModal.tsx` | 子表行详情导航接入公共图标 | 沿用切行、删除和关闭回调 | 核对首末行状态与操作权限 |
+| `src/pages/worksheet/components/Pagination.tsx` | 分页控件接入公共图标 | 保留页码和翻页回调 | 核对端点禁用与共享调用方 |
+| `src/pages/worksheet/components/RelateRecordTable/RelateRecordBtn.tsx` | 关联表操作入口接入公共图标 | 复用链接、导入和选择记录行为 | 核对禁用、移动回退和下拉菜单 |
+| `src/pages/worksheet/components/RelateRecordTable/RelateRecordTableColumnHead.tsx` | 关联表列操作接入公共图标 | 保留排序、显示、隐藏和冻结状态 | 核对子表与关联表权限及菜单动作 |
+| `src/pages/worksheet/components/WorksheetTable/components/ColumnHead/ColumnHead.tsx` | 工作表列操作菜单接入公共图标 | 沿用原控件类型、菜单项及事件 | 核对排序、筛选、冻结和字段样式 |
+| `src/pages/worksheet/components/WorksheetTable/components/NoRecords.spec.ts` | 验证工作表空态插图和操作契约 | 用服务器渲染和事件夹具覆盖共享组件 | 核对显示分支、权限及创建回调 |
+| `src/pages/worksheet/components/WorksheetTable/components/NoRecords.tsx` | 统一工作表空态、插图和操作样式 | 使用局部语义变量及现有权限和回调 | 核对普通空态、查询空态和移动回退 |
+| `src/utils/loadDivHtml.spec.ts` | 对照旧 React 占位组件的实际 HTML | 比较共享字符串及默认组件的静态渲染 | 随默认尺寸和 SVG 结构变化更新断言 |
+| `src/utils/loadDivHtml.ts` | 提供同步加载占位的纯字符串 | 固定默认尺寸、样式类和 SVG 属性 | 核对 `LoadDiv` 的默认 DOM 与样式 |
 
 ## 单入口验收与版本回退
 

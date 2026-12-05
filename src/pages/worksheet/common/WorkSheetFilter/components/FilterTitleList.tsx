@@ -143,33 +143,35 @@ function FilterTitleItem(
       <VerticalMiddle className="content">
         {DragHandle && (
           <DragHandle>
-            <i className="icon icon-drag dragger hoverShow hoverColorPrimary"></i>
+            <Icon icon="drag" className="dragger hoverShow hoverColorPrimary" />
           </DragHandle>
         )}
-        <i className="icon icon-worksheet_filter filterIcon"></i>
+        <Icon icon="worksheet_filter" className="filterIcon" />
         <span title={name} className="Font14 mLeft10 ellipsis">
           {name}
         </span>
         {error && (
           <Tooltip title={_l('该筛选器中的筛选条件出错')}>
-            <i className="icon icon-error1 Font16 mLeft6" style={{ color: 'var(--color-error)' }}></i>
+            <Icon icon="error1" className="Font16 mLeft6" style={{ color: 'var(--color-error)' }} />
           </Tooltip>
         )}
       </VerticalMiddle>
       <div onClick={e => e.stopPropagation()}>
         {canEdit ? (
           <Tooltip placement="bottom" title={_l('编辑')}>
-            <i
-              className="icon icon-edit Hand editIcon hoverShow hoverColorPrimary Font16 mRight12"
+            <Icon
+              icon="edit"
+              className="Hand editIcon hoverShow hoverColorPrimary Font16 mRight12"
               onClick={() => onEditFilter(filter)}
-            ></i>
+            />
           </Tooltip>
         ) : (
           <Tooltip placement="bottom" title={_l('查看')}>
-            <i
-              className="icon icon-visibility Hand moreMenu hoverShow hoverColorPrimary Font16 mRight12"
+            <Icon
+              icon="visibility"
+              className="Hand moreMenu hoverShow hoverColorPrimary Font16 mRight12"
               onClick={() => onEditFilter(filter)}
-            ></i>
+            />
           </Tooltip>
         )}
         <Trigger
@@ -239,7 +241,7 @@ function FilterTitleItem(
           }
           onPopupVisibleChange={setMoreMenuActive}
         >
-          <i className="icon icon-more_horiz Hand moreMenu hoverShow hoverColorPrimary"></i>
+          <Icon icon="more_horiz" className="Hand moreMenu hoverShow hoverColorPrimary" />
         </Trigger>
       </div>
     </FilterTitleItemCon>

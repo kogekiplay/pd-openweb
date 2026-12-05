@@ -1,6 +1,5 @@
 import { Component } from 'react';
 import { createRoot } from 'react-dom/client';
-import { renderToString } from 'react-dom/server';
 import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import doT from 'dot';
@@ -8,10 +7,11 @@ import _ from 'lodash';
 import moment from 'moment';
 import filterXss from 'xss';
 import { Icon } from 'ming-ui';
-import { Dialog, LoadDiv } from 'ming-ui';
+import { Dialog } from 'ming-ui';
 import ajaxRequest from 'src/api/taskFolderStatistics';
 import DateFilter from 'src/components/DateFilter';
 import type { RootState } from 'src/redux/types';
+import { loadDivHtml as loading } from 'src/utils/loadDivHtml';
 import config from '../../config/config';
 import { listLoadingContent } from '../../utils/taskComm';
 import chargeList from './tpl/chargeList.html';
@@ -19,8 +19,6 @@ import customDom from './tpl/customDom.html';
 import folderChart from './tpl/folderChart.html';
 import folderChartMaxView from './tpl/folderChartMaxView.html';
 import './css/folderChart.less';
-
-const loading = renderToString(<LoadDiv />);
 
 const folderChartSettings = {
   type: 1,

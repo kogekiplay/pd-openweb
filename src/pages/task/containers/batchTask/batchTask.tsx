@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { renderToString } from 'react-dom/server';
 import doT from 'dot';
 import _ from 'lodash';
 import moment from 'moment';
@@ -10,6 +9,7 @@ import { dialogSelectUser, quickSelectUser } from 'ming-ui/functions';
 import ajaxRequest from 'src/api/taskCenter';
 import Store from 'src/redux/configureStore';
 import { htmlEncodeReg } from 'src/utils/common';
+import { loadDivHtml } from 'src/utils/loadDivHtml';
 import config from '../../config/config';
 import { afterDeleteTask, afterUpdateTaskDate } from '../../utils/taskComm';
 import { checkIsProject, errorMessage, taskStatusDialog } from '../../utils/utils';
@@ -505,7 +505,7 @@ BatchTask.bindDialog = function () {
   const { projectId } = Store.getState().task.taskConfig;
   $('#batchTask')
     .addClass('slideLeft')
-    .html(renderToString(<LoadDiv />));
+    .html(loadDivHtml);
 
   let lockedSize = 0;
   $.map($('.selectTask').toArray(), (_this: HTMLElement) => {

@@ -2,6 +2,7 @@ const assert = require('assert');
 const path = require('path');
 const React = require('react');
 const ReactDOMServer = require('react-dom/server');
+const filterXSS = require('xss');
 const { transformFileSync } = require('../../../../../../../scripts/spec-harness.ts');
 
 function requireEsm(file, stubs = {}) {
@@ -29,7 +30,6 @@ const EmptyComponent = props => React.createElement('span', null, props.children
 const StepItem = requireEsm('./index.jsx', {
   'ming-ui': {
     Icon: EmptyComponent,
-    Linkify: EmptyComponent,
     UserHead: EmptyComponent,
   },
   'ming-ui/antd-components': {
@@ -95,4 +95,48 @@ const approveMarkup = ReactDOMServer.renderToStaticMarkup(
 
 assert.match(approveMarkup, />批准</);
 
-console.log('ExecDialog StepItem operation log action tests passed');
+const Linkify = requireEsm('../../../../../../ming-ui/components/Linkify.tsx').default;
+function legacyGenerateLink(opinion: string | null | undefined): string {
+  let value = opinion || '';
+  const links = value.match(/<a.*?<\/a>/g) || [];
+  links.forEach((link, index) => {
+    value = value.replace(link, `$${index}$`);
+  });
+  value = ReactDOMServer.renderToString(React.createElement(Linkify, { properties: { target: '_blank' } }, value));
+  (value.match(/\$[^ \r\n]+?\$/g) || []).forEach((token, index) => {
+    value = value.replace(token, links[index]);
+  });
+  return value;
+}
+
+const stepItem = createStepItem({});
+const special = `<>&"' https://example.com/a?x=1&y=2`;
+const savedLink = '<a href="https://example.com/card" target="_blank">已有链接 &amp; 文案</a>';
+const invalidMarkup = '<a href="javascript:alert(1)" onclick="alert(1)">原有链接</a> <img src=x onerror=alert(1)>';
+for (const opinion of [
+  undefined,
+  null,
+  '',
+  special,
+  `${savedLink} ${special} ${savedLink}`,
+  'www.example.com, http://u:p@example.com/a 和 hi@example.com',
+  'http://127.0.0.1 weixin://example.com/pay alipays://example.com/pay',
+  'javascript:alert(1) <b>文本</b>',
+  invalidMarkup,
+  '$legacy$ https://example.com/$sample$',
+  `${'字'.repeat(1000 - ' https://example.com'.length)} https://example.com`,
+  `${'字'.repeat(1001 - ' https://example.com'.length)} https://example.com`,
+]) {
+  assert.equal(stepItem.generateLink(opinion), legacyGenerateLink(opinion));
+}
+
+assert.equal(
+  stepItem.generateLink(special),
+  '&lt;&gt;&amp;&quot;&#x27; <a target="_blank" href="https://example.com/a?x=1&amp;y=2">' +
+    'https://example.com/a?x=1&amp;y=2</a>',
+);
+assert.equal(stepItem.generateLink(savedLink), savedLink);
+const filtered = filterXSS(stepItem.generateLink(invalidMarkup));
+assert.equal(filtered, '<a href>原有链接</a> &lt;img src=x onerror=alert(1)&gt;');
+
+console.log('ExecDialog StepItem operation log and opinion link tests passed');

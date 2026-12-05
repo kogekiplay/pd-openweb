@@ -3,6 +3,7 @@ import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { redefineComplexControl } from 'worksheet/common/WorkSheetFilter/util';
 import { isOtherShowFeild } from 'src/pages/widgetConfig/util';
@@ -130,9 +131,9 @@ export default class BaseColumnHead extends React.Component<BaseColumnHeadProps,
     const { isAsc } = this.props;
 
     if (isAsc === true) {
-      return <i className="icon icon-score-up sortIcon" />;
+      return <Icon icon="score-up" className="sortIcon" />;
     } else if (isAsc === false) {
-      return <i className="icon icon-score-down sortIcon" />;
+      return <Icon icon="score-down" className="sortIcon" />;
     }
     return undefined;
   }
@@ -216,11 +217,11 @@ export default class BaseColumnHead extends React.Component<BaseColumnHeadProps,
             {canSort && typeof isAsc !== 'undefined' && <span className="sortIcon">{this.getSortIcon()}</span>}
             {control.desc && (
               <Tooltip placement="bottom" title={<span className="preWrap">{control.desc}</span>}>
-                <i className="icon-info descIcon"></i>
+                <Icon icon="info" className="descIcon" />
               </Tooltip>
             )}
           </div>
-          {maskData && <i className="icon icon-eye_off maskData Font16"></i>}
+          {maskData && <Icon icon="eye_off" className="maskData Font16" style={{ height: 32 }} />}
           {showDropdown && !disabled && (
             <span
               className="dropIcon"
@@ -229,7 +230,7 @@ export default class BaseColumnHead extends React.Component<BaseColumnHeadProps,
                 (className || '').indexOf('headAlignCenter') > -1 ? { lineHeight: Number(style.height) - 2 + 'px' } : {}
               }
             >
-              <i className="icon icon-arrow-down-border hoverColorPrimary Hand"></i>
+              <Icon icon="arrow-down-border" className="hoverColorPrimary Hand" />
             </span>
           )}
         </div>

@@ -3,6 +3,8 @@ const fs: typeof import('node:fs') = require('node:fs');
 const path: typeof import('node:path') = require('node:path');
 const cp: typeof import('node:child_process') = require('node:child_process');
 const { transformSync } = require('../../../../../scripts/spec-harness.ts');
+const { default: LoadDiv } = require('../../../../ming-ui/components/LoadDiv/index.tsx');
+const { loadDivHtml } = require('../../../../utils/loadDivHtml.ts');
 const lodash = require('lodash');
 const moment = require('moment');
 const dot = require('dot');
@@ -267,8 +269,9 @@ function harness(historical = false) {
     '../calendarDetail/common': recurrence,
     'src/utils/common': encode,
     'src/utils/copyToClipboard': () => {},
+    'src/utils/loadDivHtml': { loadDivHtml },
     'ming-ui/functions': {},
-    'ming-ui': { Dialog: dialog, LoadDiv: () => null, UserCard: () => null, UserHead: () => null },
+    'ming-ui': { Dialog: dialog, LoadDiv, UserCard: () => null, UserHead: () => null },
     'react-dom/server': require('react-dom/server'),
     'react-dom/client': {
       createRoot: () => {
@@ -436,6 +439,10 @@ async function main() {
         data: [{ accountID: 'other', fullName: 'Other', avatar: 'face.png' }],
       });
       h.invoke('Export.init');
+      assert.ok(
+        h.state().events.some(event => event.selector === '#sortable' && event.method === 'append' && event.args[0] === loadDivHtml),
+        'Calendar toolbar inserts the default spinner',
+      );
     });
   await compare(h => {
     h.responses.set('GetIcsUrl', { code: '1', data: 'https://example.test/calendar.ics' });

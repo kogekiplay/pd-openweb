@@ -256,13 +256,12 @@ export default function (props) {
                   />
                 )}
                 <div className="mTop24 clearfix Font14">
-                  <div
-                    className="cbRememberPasswordDiv textPrimary Font14 Left Hand flexRow alignItemsCenter"
-                    onClick={() => onChange({ isCheck: !isCheck })}
-                  >
-                    <Checkbox checked={isCheck} className="InlineBlock" />
-                    {_l('下次自动登录')}
-                  </div>
+                  <Checkbox
+                    checked={isCheck}
+                    text={_l('下次自动登录')}
+                    className="cbRememberPasswordDiv textPrimary Font14 Left flexRow alignItemsCenter"
+                    onClick={checked => onChange({ isCheck: !checked })}
+                  />
                   {modeType !== 2 && verifyType === 'password' && (
                     <div className="Right">
                       <a target="_blank" className="findPassword" onClick={() => navigateTo('/findPassword')}>

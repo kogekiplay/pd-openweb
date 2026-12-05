@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
-import { Button, Modal, ScrollView } from 'ming-ui';
+import { Button, Icon, Modal, ScrollView } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import IconBtn from 'worksheet/common/recordInfo/RecordForm/IconBtn.jsx';
 import { browserIsMobile } from 'src/utils/common';
@@ -56,7 +56,7 @@ export default function RowDetailModal(props: RowDetailModalProps) {
           className="switchButton"
           onClick={() => !switchDisabled.prev && onSwitch({ prev: true })}
         >
-          <i className="icon icon-arrow-up-border"></i>
+          <Icon icon="arrow-up-border" />
           <span className="text">{_l('上一条')}</span>
         </Button>
         <Button
@@ -66,7 +66,7 @@ export default function RowDetailModal(props: RowDetailModalProps) {
           className="switchButton"
           onClick={() => !switchDisabled.next && onSwitch({ next: true })}
         >
-          <i className="icon icon-arrow-down-border"></i>
+          <Icon icon="arrow-down-border" />
           <span className="text">{_l('下一条')}</span>
         </Button>
         <div className="flex" />
@@ -79,7 +79,7 @@ export default function RowDetailModal(props: RowDetailModalProps) {
                 onClose();
               }}
             >
-              <i className="icon icon-trash"></i>
+              <Icon icon="trash" />
             </IconBtn>
           </Tooltip>
         )}
@@ -92,7 +92,7 @@ export default function RowDetailModal(props: RowDetailModalProps) {
               }
             }}
           >
-            <i className="icon icon-close"></i>
+            <Icon icon="close" />
           </IconBtn>
         </Tooltip>
       </div>

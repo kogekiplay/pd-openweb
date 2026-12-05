@@ -289,7 +289,7 @@ function AppCenterHeader(props) {
                     >
                       <div ref={createRef}>
                         <NewMenuItem className="colorPrimary">
-                          <i className="icon icon-add colorPrimary Font16 mRight6"></i>
+                          <Icon icon="add" className="Static colorPrimary Font16 mRight6" />
                           <span className="Font15">{_l('加入/创建组织')}</span>
                         </NewMenuItem>
                       </div>
@@ -300,7 +300,7 @@ function AppCenterHeader(props) {
                         className="colorPrimary"
                         onClick={() => window.open(pathCompletion('/enterpriseRegister?type=add'))}
                       >
-                        <i className="icon icon-add colorPrimary Font16 mRight6"></i>
+                        <Icon icon="add" className="Static colorPrimary Font16 mRight6" />
                         <span className="Font15">{_l('加入组织')}</span>
                       </NewMenuItem>
                     </div>
@@ -314,7 +314,7 @@ function AppCenterHeader(props) {
                   {(_.find(projects, v => v.projectId === currentProject.projectId) || {}).companyName ||
                     currentProject.companyName}
                 </div>
-                <i className="switchIcon icon icon-arrow-down-border"></i>
+                <Icon icon="arrow-down-border" className="switchIcon" />
               </ProjectSwitch>
             </Trigger>
           )}
@@ -330,7 +330,7 @@ function AppCenterHeader(props) {
 
               {!window.platformENV.isLocal && (
                 <div className="upgrade Hand" onClick={handleUpgrade}>
-                  <i className="icon icon-auto_awesome Font16 TxtMiddle mRight5" />
+                  <Icon icon="auto_awesome" className="Font16 TxtMiddle mRight5" />
                   <span className="Font12 textWhite TxtMiddle bold">
                     {currentProject.licenseType == 2 ? _l('购买') : _l('升级')}
                   </span>

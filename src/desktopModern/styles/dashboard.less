@@ -141,6 +141,21 @@ html[data-pd-desktop='1'] {
         outline: none;
         box-shadow: 0 0 0 2px var(--pd-focus-ring);
       }
+
+      .skeletonBlock.pd-shimmer,
+      .iconSkeleton.pd-shimmer,
+      .chartSkeletonBody.pd-shimmer {
+        border-radius: var(--pd-radius-md, var(--radius-md));
+      }
+
+      .textSkeleton.pd-shimmer {
+        border-radius: var(--radius-pill);
+      }
+
+      .chartItem,
+      .chartSkeletonCard {
+        border-radius: var(--pd-radius-md, var(--radius-md));
+      }
     }
   }
 

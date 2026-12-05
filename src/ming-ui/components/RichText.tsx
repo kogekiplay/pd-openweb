@@ -27,29 +27,34 @@ function loadCkeditor() {
       import('ckeditor5/translations/zh-cn.js'),
       import('ckeditor5/translations/zh.js'),
       import('ckeditor5/ckeditor5.css'),
-    ]).then(
-      ([
-        reactModule,
-        editorModule,
-        enTranslations,
-        jaTranslations,
-        msTranslations,
-        thTranslations,
-        zhCnTranslations,
-        zhTranslations,
-      ]) => ({
-        CKEditor: reactModule.CKEditor,
-        editorModule,
-        translations: [
-          enTranslations.default || enTranslations,
-          jaTranslations.default || jaTranslations,
-          msTranslations.default || msTranslations,
-          thTranslations.default || thTranslations,
-          zhCnTranslations.default || zhCnTranslations,
-          zhTranslations.default || zhTranslations,
-        ],
-      }),
-    );
+    ])
+      .then(
+        ([
+          reactModule,
+          editorModule,
+          enTranslations,
+          jaTranslations,
+          msTranslations,
+          thTranslations,
+          zhCnTranslations,
+          zhTranslations,
+        ]) => ({
+          CKEditor: reactModule.CKEditor,
+          editorModule,
+          translations: [
+            enTranslations.default || enTranslations,
+            jaTranslations.default || jaTranslations,
+            msTranslations.default || msTranslations,
+            thTranslations.default || thTranslations,
+            zhCnTranslations.default || zhCnTranslations,
+            zhTranslations.default || zhTranslations,
+          ],
+        }),
+      )
+      .catch(error => {
+        ckeditorPromise = undefined;
+        throw error;
+      });
   }
 
   return ckeditorPromise;
@@ -535,6 +540,8 @@ const RichText = forwardRef((props, ref) => {
   } = props;
 
   const [ckeditor, setCkeditor] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const editorLoadingRef = useRef(false);
   const MDEditor = ckeditor && ckeditor.editorModule;
   const CKEditor = ckeditor && ckeditor.CKEditor;
   const editorDiv = useRef<HTMLDivElement>(null);
@@ -575,23 +582,33 @@ const RichText = forwardRef((props, ref) => {
   };
 
   function initEditor() {
-    loadCkeditor().then(component => {
-      setCkeditor(component);
-      setTimeout(() => {
-        if (!disabled && editorDom && editorDom.current && editorDom.current.editor) {
-          editorDom.current.editor.plugins.get('FileRepository').createUploadAdapter = loader => {
-            return new MyUploadAdapter(loader, tokenArgs, { bucket });
-          };
+    if (editorLoadingRef.current) return;
+    editorLoadingRef.current = true;
+    setLoadFailed(false);
+    loadCkeditor().then(
+      component => {
+        editorLoadingRef.current = false;
+        setCkeditor(component);
+        setTimeout(() => {
+          if (!disabled && editorDom && editorDom.current && editorDom.current.editor) {
+            editorDom.current.editor.plugins.get('FileRepository').createUploadAdapter = loader => {
+              return new MyUploadAdapter(loader, tokenArgs, { bucket });
+            };
 
-          if (clickInit || autoFocus) {
-            editorDom.current.editor.focus();
-            editorDom.current.editor.model.change(writer => {
-              writer.setSelection(writer.createPositionAt(editorDom.current.editor.model.document.getRoot(), 'end'));
-            });
+            if (clickInit || autoFocus) {
+              editorDom.current.editor.focus();
+              editorDom.current.editor.model.change(writer => {
+                writer.setSelection(writer.createPositionAt(editorDom.current.editor.model.document.getRoot(), 'end'));
+              });
+            }
           }
-        }
-      }, 20);
-    });
+        }, 20);
+      },
+      () => {
+        editorLoadingRef.current = false;
+        setLoadFailed(true);
+      },
+    );
   }
 
   useEffect(() => {
@@ -896,14 +913,17 @@ const RichText = forwardRef((props, ref) => {
         }
 
         if (!disabled && !MDEditor && clickInit) {
-          if (!disabled && !MDEditor) {
-            initEditor();
-          }
+          initEditor();
         }
       }}
       width={width}
     >
       {content}
+      {!disabled && loadFailed && (
+        <button type="button" className="ThemeColor3 Hand" onClick={initEditor}>
+          {_l('加载失败，请重试')}
+        </button>
+      )}
     </Wrapper>
   );
 });
