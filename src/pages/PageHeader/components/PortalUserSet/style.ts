@@ -104,7 +104,7 @@ export const WrapHeader = styled.div`
     }
   }
   .appFixed {
-    border-radius: 13px;
+    border-radius: var(--radius-pill);
     color: var(--color-white);
     height: 22px;
     line-height: 22px;
@@ -170,7 +170,7 @@ export const Wrap = styled.div`
     }
   }
   .logoutBox {
-    padding: var(--space-4) var(--space-6) var(--space-6);
+    padding: var(--space-4) var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
     gap: 10px;
   }
   .opt {
@@ -178,15 +178,15 @@ export const Wrap = styled.div`
     width: 36px;
     margin: 0;
     padding: 0;
-    background: #f0f0f0;
+    background: var(--color-background-secondary);
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     .icon {
       color: var(--color-text-secondary);
       font-size: var(--font-xl);
     }
     &:hover {
-      background: #e8e8e8;
+      background: var(--color-background-hover);
     }
   }
   /* 【整块淡底按钮，原来是写死的 antd v4 蓝】#e6f7ff / #1890ff / #bae7ff 分别是
@@ -199,7 +199,7 @@ export const Wrap = styled.div`
     border: none;
     background: var(--color-primary-bg);
     color: var(--color-primary-text);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     .icon {
       color: var(--color-primary);
     }
@@ -280,12 +280,15 @@ export const ModalWrap = styled(Popup)`
       line-height: 24px;
       padding: var(--space-5) 15px 0;
       .closeIcon {
-        width: 24px;
-        height: 24px;
+        width: 36px;
+        height: 36px;
         border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         background-color: var(--color-border-secondary);
         .icon {
-          line-height: 24px;
+          line-height: 1;
         }
       }
     }
@@ -293,7 +296,7 @@ export const ModalWrap = styled(Popup)`
       padding-left: var(--space-5);
       color: var(--color-text-primary);
       line-height: 50px;
-      padding-bottom: 15px;
+      padding-bottom: calc(15px + env(safe-area-inset-bottom, 0px));
     }
     .RedMenuItem {
       color: var(--color-error-text) !important;

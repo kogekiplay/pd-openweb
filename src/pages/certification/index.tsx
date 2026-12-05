@@ -45,7 +45,7 @@ const Wrapper = styled.div`
       width: 72px;
       height: 32px;
       line-height: 32px;
-      border-radius: 20px;
+      border-radius: var(--radius-pill);
       padding-left: 10px;
       margin-right: var(--space-5);
       cursor: pointer;
@@ -91,8 +91,9 @@ const Wrapper = styled.div`
     align-items: center;
     .qrWrapper {
       padding: var(--space-6);
-      box-shadow: 0px 5px 30px 1px rgba(0, 0, 0, 0.16);
-      border-radius: 26px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--color-border-secondary);
+      border-radius: var(--radius-xl);
       position: relative;
       cursor: pointer;
       &:hover {
@@ -115,7 +116,8 @@ const Wrapper = styled.div`
         width: 170px;
         height: 170px;
         backdrop-filter: blur(3px);
-        background-color: rgba(255, 255, 255, 0.8);
+        background-color: var(--color-background-card);
+        color: var(--color-text-primary);
         .icon-check_circle {
           color: var(--color-success);
         }
@@ -136,7 +138,7 @@ const TypeCard = styled.div`
   height: 380px;
   padding: var(--space-6);
   cursor: pointer;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   &:hover {
     background: var(--color-background-hover);
   }

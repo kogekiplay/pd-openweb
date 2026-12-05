@@ -4,31 +4,34 @@ const MOBILE_BREAKPOINT = '768px';
 
 export const PageWrap = styled.div`
   min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
   box-sizing: border-box;
-  background-color: #fafafa;
+  background-color: var(--color-background-secondary);
+  color: var(--color-text-primary);
 
   .titleTxt {
-    color: #333;
+    color: var(--color-text-primary);
   }
 
   .textString {
-    color: #757575;
+    color: var(--color-text-secondary);
   }
 
   .topLine {
-    border-top: 1px solid #e0e0e0;
+    border-top: 1px solid var(--color-border-primary);
   }
 
   .cancelBtn {
-    border-color: #eaeaea !important;
+    border-color: var(--color-border-secondary) !important;
+    color: var(--color-text-primary) !important;
   }
 
   @media (max-width: ${MOBILE_BREAKPOINT}) {
-    background-color: #fff;
-    padding: var(--space-4);
+    background-color: var(--color-background-primary);
+    padding: calc(40px + env(safe-area-inset-top, 0px)) var(--space-4)
+      calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
     align-items: flex-start;
-    padding-top: 40px;
   }
 `;
 
@@ -36,10 +39,11 @@ export const Card = styled.div`
   width: 400px;
   min-height: 400px;
   max-width: 100%;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   padding: var(--space-8);
-  background-color: #fff;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  background-color: var(--color-background-card);
+  border: 1px solid var(--color-border-secondary);
+  box-shadow: var(--shadow-lg);
   box-sizing: border-box;
 
   @media (max-width: ${MOBILE_BREAKPOINT}) {
@@ -67,7 +71,7 @@ export const LogoWrap = styled.div`
     justify-content: center;
   }
   &.logoPlaceholder {
-    background: #1a1a1a;
+    background: var(--color-background-inverse);
   }
 `;
 
@@ -75,7 +79,7 @@ export const ErrorIconWrap = styled.div`
   width: 100px;
   height: 100px;
   border-radius: 50%;
-  background: #fef3f2;
+  background: var(--color-error-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -88,11 +92,12 @@ export const ErrorContent = styled.div`
 
 export const BtnGroup = styled.div`
   .authorizeBtn {
-    background-color: var(--color-primary) !important;
-    border-color: var(--color-primary) !important;
+    background-color: var(--color-primary-solid) !important;
+    border-color: var(--color-primary-solid) !important;
+    color: var(--color-on-primary) !important;
     &:hover {
-      background-color: var(--color-primary-dark) !important;
-      border-color: var(--color-primary-dark) !important;
+      background-color: var(--color-primary-solid-hover) !important;
+      border-color: var(--color-primary-solid-hover) !important;
     }
   }
 `;

@@ -1,4 +1,4 @@
-import { Component, Fragment } from 'react';
+import { Component, Fragment, lazy, Suspense } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
@@ -17,7 +17,6 @@ import unauthorizedPic from 'src/components/UnusualContent/unauthorized.png';
 import { buriedUpgradeVersionDialog } from 'src/components/upgradeVersion';
 import IsAppAdmin from 'src/pages/Admin/components/IsAppAdmin';
 import { PERMISSION_ENUM } from 'src/pages/Admin/enum';
-import WorksheetRecordLogDialog from 'src/pages/worksheet/components/WorksheetRecordLog/WorksheetRecordLogDialog';
 import { navigateTo } from 'src/router/navigateTo';
 import { getTranslateInfo } from 'src/utils/app';
 import { getRequest } from 'src/utils/common';
@@ -36,6 +35,8 @@ import {
 } from '../../enum';
 import { completeAdminLogLinks } from '../../utils';
 import WorksheetLogDrawer from '../WorksheetLogDrawer';
+
+const WorksheetRecordLogDialog = lazy(() => import('src/pages/worksheet/components/WorksheetRecordLog/WorksheetRecordLogDialog'));
 
 const FlexWrap = styled.div`
   flex: 1;
@@ -1027,15 +1028,17 @@ export default class AppAndWorksheetLog extends Component<any, any> {
               />
             </FlexWrap>
             {showRecordLog && (
-              <WorksheetRecordLogDialog
-                appId={appId || _.get(currentRowInfo, 'application.appId')}
-                worksheetId={_.get(currentRowInfo, 'appItem.id')}
-                rowId={_.get(currentRowInfo, 'rowId')}
-                controls={controls}
-                filterUniqueIds={[currentRowInfo.uniqueId]}
-                visible
-                onClose={() => this.setState({ showRecordLog: false })}
-              />
+              <Suspense fallback={null}>
+                <WorksheetRecordLogDialog
+                  appId={appId || _.get(currentRowInfo, 'application.appId')}
+                  worksheetId={_.get(currentRowInfo, 'appItem.id')}
+                  rowId={_.get(currentRowInfo, 'rowId')}
+                  controls={controls}
+                  filterUniqueIds={[currentRowInfo.uniqueId]}
+                  visible
+                  onClose={() => this.setState({ showRecordLog: false })}
+                />
+              </Suspense>
             )}
           </FlexWrap>
         )}

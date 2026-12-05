@@ -18,7 +18,7 @@ import {
 } from 'src/pages/AuthService/util.js';
 import { navigateTo } from 'src/router/navigateTo';
 import { getRequest } from 'src/utils/common';
-import { encrypt } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 import { removePssId } from 'src/utils/pssId';
 import BtnList from './BtnList.jsx';
 import FormContainer from './Form.jsx';

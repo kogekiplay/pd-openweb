@@ -4,7 +4,7 @@ import { SEARCH_MODE_MAP } from '../../enum';
 import { CreateNode, NodeOperate } from '../components';
 
 export default class Vector extends Component<any, any> {
-  constructor(props) {
+  constructor(props: { processId: string; item: { id: string; typeId: number } }) {
     super(props);
   }
 

@@ -1,17 +1,15 @@
-import React, { Component, createRef, Fragment } from 'react';
+import React, { Component, createRef, Fragment, lazy, Suspense } from 'react';
 import { connect } from 'react-redux';
 import { Collapse, Dialog, List, SpinLoading, TabBar } from 'antd-mobile';
 import cx from 'classnames';
 import _ from 'lodash';
 import { Icon, PullToRefreshWrapper, SvgIcon, WaterMark } from 'ming-ui';
-import { Chatbot } from 'mobile/Chatbot';
 import DocumentTitle from 'mobile/components/DocumentTitle';
 import CustomPage from 'mobile/CustomPage';
 import RecordList from 'mobile/RecordList';
 import WorksheetUnNormal from 'mobile/RecordList/State';
 import { getEmbedValue } from 'src/components/Form/core/formUtils/helper';
 import UpgradeContent from 'src/components/UpgradeContent';
-import PortalUserSet from 'src/pages/PageHeader/components/PortalUserSet/index.jsx';
 import { transferValue } from 'src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/util';
 import { APP_ROLE_TYPE } from 'src/pages/worksheet/constants/enum.js';
 import { canEditApp } from 'src/pages/worksheet/redux/actions/util';
@@ -29,6 +27,9 @@ import guideImg from './img/guide.png';
 import MoreAction from './MoreAction';
 import * as actions from './redux/actions';
 import './index.less';
+
+const Chatbot = lazy(() => import('mobile/Chatbot').then(({ Chatbot }) => ({ default: Chatbot })));
+const PortalUserSet = lazy(() => import('src/pages/PageHeader/components/PortalUserSet'));
 
 let modal = null;
 
@@ -552,14 +553,16 @@ class App extends Component<any, any> {
 
     if (md.global.Account.isPortal) {
       return (
-        <PortalUserSet
-          appId={params.appId}
-          worksheetId={params.worksheetId}
-          isMobile={true}
-          name={appName}
-          iconUrl={detail.iconUrl}
-          iconColor={detail.iconColor}
-        />
+        <Suspense fallback={null}>
+          <PortalUserSet
+            appId={params.appId}
+            worksheetId={params.worksheetId}
+            isMobile={true}
+            name={appName}
+            iconUrl={detail.iconUrl}
+            iconColor={detail.iconColor}
+          />
+        </Suspense>
       );
     }
 
@@ -896,15 +899,17 @@ class App extends Component<any, any> {
     if (type === 3) {
       const { appId, worksheetId, viewId } = this.props.match.params;
       return (
-        <Chatbot
-          match={{
-            params: {
-              appId,
-              chatbotId: worksheetId,
-              conversationId: viewId,
-            },
-          }}
-        />
+        <Suspense fallback={<SpinLoading />}>
+          <Chatbot
+            match={{
+              params: {
+                appId,
+                chatbotId: worksheetId,
+                conversationId: viewId,
+              },
+            }}
+          />
+        </Suspense>
       );
     }
     return undefined;

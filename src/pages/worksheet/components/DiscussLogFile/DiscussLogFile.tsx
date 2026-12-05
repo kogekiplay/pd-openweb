@@ -1,11 +1,10 @@
-import React, { Component } from 'react';
+import React, { Component, lazy, Suspense } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import ErrorBoundary from 'ming-ui/components/ErrorBoundary';
 import discussionAjax from 'src/api/discussion';
 import { emitter, getRequest } from 'src/utils/common';
-import WorksheetRocordLog from '../WorksheetRecordLog/WorksheetRocordLog';
 import PayLog from './PayLog';
 import {
   formatDiscussTabText,
@@ -17,6 +16,8 @@ import {
 import WorkSheetComment from './WorkSheetComment';
 import './DiscussLogFile.less';
 
+const WorksheetRocordLog = lazy(() => import('../WorksheetRecordLog/WorksheetRocordLog'));
+
 class DiscussLogFile extends Component<any, any> {
   declare showTabs: Array<{ id: number; name: string; text: string }>;
 
@@ -26,7 +27,7 @@ class DiscussLogFile extends Component<any, any> {
     hiddenTabs: PropTypes.arrayOf(PropTypes.string),
   };
 
-  logRef = React.createRef();
+  logRef = React.createRef<{ reload: () => void }>();
 
   discussionCountRequestId = 0;
 
@@ -266,7 +267,9 @@ class DiscussLogFile extends Component<any, any> {
               </div>
             )}
             {status === 2 && !configLoading && forReacordDiscussion && (
-              <WorksheetRocordLog ref={this.logRef} {...this.props} />
+              <Suspense fallback={null}>
+                <WorksheetRocordLog ref={this.logRef} {...this.props} />
+              </Suspense>
             )}
           </div>
         )}

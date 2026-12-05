@@ -22,7 +22,7 @@ import AppAnalytics from 'src/pages/Admin/app/useAnalytics/components/AppAnalyti
 import CopyApp from 'src/pages/AppHomepage/components/CopyApp';
 import { unlockAppLockPassword } from 'src/pages/AppSettings/components/LockApp/AppLockPasswordDialog';
 import { pcNavList } from 'src/pages/PageHeader/AppPkgHeader/AppDetail/AppNavStyle';
-import GlobalSearch from 'src/pages/PageHeader/components/GlobalSearch';
+import launchGlobalSearch from 'src/pages/PageHeader/components/GlobalSearch/launch';
 import PortalUserSet from 'src/pages/PageHeader/components/PortalUserSet';
 import {
   changeAppColor,
@@ -790,7 +790,7 @@ let AppInfo = class AppInfo extends Component<any, any> {
     this.setState({
       globalSearchVisible: true,
     });
-    GlobalSearch({
+    launchGlobalSearch({
       match: this.props.match,
       onClose: () =>
         this.setState({

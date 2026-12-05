@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
 import filterXSS from 'xss';
 import { whiteList } from 'xss/lib/default';
@@ -35,7 +35,12 @@ export default ({
   const [cacheTestMap, setTestMap] = useState(testMap);
   const [isUploadingIndex, setUploadingIndex] = useState<string | number>('');
   const [auth2Id, setAuth2Id] = useState(authId);
-  let pollingTimer: NodeJS.Timeout | null = null;
+  const polling = useRef<{ timer?: ReturnType<typeof setTimeout> } | null>(null);
+  const stopPolling = () => {
+    clearTimeout(polling.current?.timer);
+    polling.current = null;
+  };
+  useEffect(() => stopPolling, [connectId]);
 
   const parseId = key => {
     return key
@@ -98,7 +103,7 @@ export default ({
             <Button
               className="mLeft10"
               type="ghost"
-              onClick={() => getOpenUrl(value => setTestMap(Object.assign({}, cacheTestMap, { [key]: value })))}
+              onClick={() => getOpenUrl(value => setTestMap(current => Object.assign({}, current, { [key]: value })))}
             >
               {_l('获取 code')}
             </Button>
@@ -184,32 +189,43 @@ export default ({
     });
   };
 
-  const getOpenUrl = callback => {
-    Oauth2Ajax.authorize({ id: connectId, debugger: true }, { isIntegration: true }).then(res => {
-      window.open(res.oauth2Url, '_blank', 'width=800,height=600');
-      clearInterval(pollingTimer);
-      pollingCodeFunc(res.state, callback);
-    });
-  };
+  const getOpenUrl = async (callback: (code: string) => void) => {
+    stopPolling();
+    const run: NonNullable<typeof polling.current> = {};
+    polling.current = run;
+    let authorization;
+    try {
+      authorization = await Oauth2Ajax.authorize({ id: connectId, debugger: true }, { isIntegration: true });
+    } catch {
+      if (polling.current === run) stopPolling();
+      return;
+    }
+    if (polling.current !== run) return;
+    window.open(authorization.oauth2Url, '_blank', 'width=800,height=600');
 
-  const pollingCodeFunc = (state, callback) => {
-    let pollingCount = 0;
-
-    pollingTimer = setInterval(() => {
-      if (pollingCount >= 50) {
-        clearInterval(pollingTimer);
-        alert(_l('获取超时，请重新获取'), 3);
-        return;
+    let attempts = 0;
+    const poll = async () => {
+      if (polling.current !== run) return;
+      attempts++;
+      let code: string | undefined;
+      try {
+        const result = await Oauth2Ajax.getCodeByState({ id: connectId, state: authorization.state }, { isIntegration: true });
+        code = result?.code;
+      } catch {
+        // 网络失败仍可在下一轮取得授权码。
       }
-
-      pollingCount++;
-      Oauth2Ajax.getCodeByState({ id: connectId, state }, { isIntegration: true }).then(res => {
-        if (res.code) {
-          clearInterval(pollingTimer);
-          callback(res.code);
-        }
-      });
-    }, 6000);
+      if (polling.current !== run) return;
+      if (code) {
+        stopPolling();
+        callback(code);
+      } else if (attempts === 50) {
+        stopPolling();
+        alert(_l('获取超时，请重新获取'), 3);
+      } else {
+        run.timer = setTimeout(poll, 6000);
+      }
+    };
+    run.timer = setTimeout(poll, 6000);
   };
 
   return (
@@ -222,7 +238,10 @@ export default ({
       type="scroll"
       title={title}
       description={description}
-      onCancel={onClose}
+      onCancel={() => {
+        stopPolling();
+        onClose();
+      }}
       onOk={() => {
         if (isRequired) {
           if (
@@ -233,6 +252,7 @@ export default ({
             return;
           }
 
+          stopPolling();
           onOk(cacheTestMap);
         } else {
           if (hasAuth && !auth2Id) {
@@ -240,6 +260,7 @@ export default ({
             return;
           }
 
+          stopPolling();
           onOk(cacheTestMap, auth2Id);
         }
       }}

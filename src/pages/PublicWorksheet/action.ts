@@ -111,13 +111,43 @@ export function getPublicWorksheetInfo(worksheetId: string, cb) {
   });
 }
 
+export function buildWeixinAuthUrl(
+  webUrl: string,
+  deploymentPath: string,
+  returnUrl: string,
+  authorizationUrl: string,
+  time: number,
+) {
+  const callback = new URL(webUrl);
+  const prefix = deploymentPath.split('/').filter(Boolean);
+  const configured = callback.pathname.split('/').filter(Boolean);
+  const hasPrefix = prefix.every((segment, index) => configured[index] === segment);
+  callback.pathname = '/' + [...(hasPrefix ? [] : prefix), ...configured, 'weixinAuth'].join('/');
+  callback.search = '';
+  callback.hash = '';
+  const entry = new URL(callback);
+
+  callback.searchParams.set('returnUrl', returnUrl);
+  callback.searchParams.set('time', String(time));
+  const auth = new URL(authorizationUrl);
+  auth.searchParams.set('redirect_uri', callback.href);
+  entry.searchParams.set('authUrl', auth.href);
+  return entry.href;
+}
+
+export function canViewFilledRecords({
+  abilityExpand,
+  writeScope,
+}: {
+  abilityExpand?: { allowViewChange?: { isAllowViewChange?: boolean } };
+  writeScope?: number;
+}) {
+  return !!abilityExpand?.allowViewChange?.isAllowViewChange && (writeScope !== 1 || window.isWeiXin);
+}
+
 function clearUrl() {
-  const urlParams = new URLSearchParams(location.search);
-  ['code', 'state', 'time', 'appid'].forEach(param => urlParams.delete(param));
-  const search = urlParams.toString();
-
-  const targetUrl = search ? `${location.origin}${location.pathname}?${search}` : location.origin + location.pathname;
-
+  const targetUrl = new URL(location.href);
+  ['code', 'state', 'time', 'appid'].forEach(param => targetUrl.searchParams.delete(param));
   history.replaceState({ page: 'wechat_redirect' }, '', targetUrl);
   history.pushState({}, '', targetUrl);
 }
@@ -537,13 +567,13 @@ export function getPublicWorksheet(params, cb = () => {}) {
       }
 
       if (status === FILL_STATUS.NEED_WECHAT_AUTH) {
-        const currentUrl = encodeURIComponent(location.href);
-        const baseUrl = `${md.global.Config.WebUrl}weixinAuth`;
-        const authUrl = `${data.returnUrl.replace(
-          '&redirect_uri=custom',
-          `&redirect_uri=${encodeURIComponent(`${baseUrl}?returnUrl=${currentUrl}&time=${new Date().getTime()}`)}`,
-        )}`;
-        location.href = `${baseUrl}?authUrl=${encodeURIComponent(authUrl)}`;
+        location.href = buildWeixinAuthUrl(
+          md.global.Config.WebUrl,
+          window.__customSubPath__ || '',
+          location.href,
+          data.returnUrl,
+          Date.now(),
+        );
         return;
       }
 

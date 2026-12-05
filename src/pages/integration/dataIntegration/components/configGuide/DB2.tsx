@@ -1,6 +1,6 @@
 import './index.less';
 
-export default function DB2Guide(props) {
+export default function DB2Guide(props: { type: string }) {
   const { type } = props;
   return type === 'source' ? (
     <div className="guideContent">

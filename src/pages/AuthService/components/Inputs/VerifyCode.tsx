@@ -11,10 +11,8 @@ import {
   SupportFindVerifyCodeUrl,
 } from 'src/pages/AuthService/config.js';
 import { isTel, toMDApp, validation } from 'src/pages/AuthService/util.js';
-import { emitter, encrypt } from 'src/utils/common';
-
-// 'inputCode',//验证码
-let sendVerifyCodeTimer: NodeJS.Timeout | null = null;
+import { emitter } from 'src/utils/common';
+import { loadEncryption } from 'src/utils/services/security/encryptionLoader';
 
 export default function (props) {
   const {
@@ -36,19 +34,23 @@ export default function (props) {
     verifyCodeText: '',
   });
 
+  const sendVerifyCodeTimer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const attempt = useRef<object | undefined>(undefined);
+  const inputSession = useRef({});
+  const appId = props.appId;
+
   useEffect(() => {
+    setState({ verifyCodeLoading: false, verifyCodeText: '' });
+    const sendByVoice = () => handleSendVerifyCode(CodeTypeEnum.voice);
+    emitter.addListener('ON_SEND_VERIFYCODE_VOICE', sendByVoice);
     return () => {
-      clearInterval(sendVerifyCodeTimer);
-      sendVerifyCodeTimer = null;
+      inputSession.current = {};
+      attempt.current = undefined;
+      clearInterval(sendVerifyCodeTimer.current);
+      sendVerifyCodeTimer.current = undefined;
       emitter.removeListener('ON_SEND_VERIFYCODE_VOICE', sendByVoice);
     };
-  }, []);
-
-  useEffect(() => {
-    emitter.addListener('ON_SEND_VERIFYCODE_VOICE', sendByVoice);
-  }, [emailOrTel]);
-
-  const sendByVoice = () => handleSendVerifyCode(CodeTypeEnum.voice);
+  }, [appId, emailOrTel, dialCode]);
 
   const warn = _.find(warnList, it => it.tipDom === 'inputCode');
   const CodeRef = useRef<HTMLInputElement>(null);
@@ -57,28 +59,47 @@ export default function (props) {
 
   // 获取验证码
   const handleSendVerifyCode = async (codeType: number) => {
-    let validationData = await validation({
-      isForSendCode: true,
-      keys,
-      type,
-      info: { emailOrTel, dialCode, canSendCodeByTel },
-    });
-    let isV = await validationData.isRight;
-    onChange({ warnList: validationData.warnList });
-    if (isV) {
-      const { type, sendVerifyCode, appId } = props;
+    if (attempt.current || (codeType !== CodeTypeEnum.voice && sendVerifyCodeTimer.current)) return;
+    const session = inputSession.current;
+    const current = {};
+    attempt.current = current;
+    const isCurrent = () => session === inputSession.current && attempt.current === current;
+    const finish = () => {
+      if (!isCurrent()) return;
+      attempt.current = undefined;
+      setState({ verifyCodeLoading: !!sendVerifyCodeTimer.current });
+    };
+    try {
+      const validationData = await validation({
+        isForSendCode: true,
+        keys,
+        type,
+        info: { emailOrTel, dialCode, canSendCodeByTel },
+      });
+      const isValid = await validationData.isRight;
+      if (!isCurrent()) return;
+      onChange({ warnList: validationData.warnList });
+      if (!isValid) return finish();
 
-      const callback = res => {
-        if (res.ret !== 0) {
-          setState({ verifyCodeLoading: false });
-          return;
-        } else {
-          setState({ verifyCodeLoading: true });
+      const { sendVerifyCode } = props;
+      const account = (isTel(emailOrTel) ? dialCode : '') + emailOrTel;
+      let handled = false;
+      const callback = async res => {
+        if (handled || !isCurrent()) return;
+        handled = true;
+        if (res.ret !== 0) return finish();
+        setState({ verifyCodeLoading: true });
+
+        let encryptedAccount;
+        try {
+          encryptedAccount = (await loadEncryption())(account);
+        } catch {
+          if (isCurrent()) updateWarn([{ tipDom: 'inputCode', warnTxt: _l('验证码发送失败'), isError: true }]);
+          return finish();
         }
-
-        const account = (isTel(emailOrTel) ? dialCode : '') + emailOrTel;
+        if (!isCurrent()) return;
         let param = {
-          account: encrypt(account),
+          account: encryptedAccount,
           verifyCodeType: codeType,
           ticket: res.ticket,
           randStr: res.randstr,
@@ -87,6 +108,8 @@ export default function (props) {
         };
 
         const fetchCallBack = data => {
+          if (!isCurrent()) return;
+          attempt.current = undefined;
           if (data.actionResult == ActionResult.success) {
             updateWarn([{ tipDom: 'code', warnTxt: _l('验证码发送成功') }]);
             countDown();
@@ -150,8 +173,9 @@ export default function (props) {
         };
 
         const renderErr = error => {
-          setState({ verifyCodeLoading: false });
-          if (error.errorMessage) {
+          if (!isCurrent()) return;
+          finish();
+          if (error?.errorMessage) {
             updateWarn([{ tipDom: 'inputCode', warnTxt: error.errorMessage, isError: true }]);
           }
         };
@@ -172,15 +196,20 @@ export default function (props) {
         }
       };
 
-      new captcha(callback);
+      new captcha(callback, () => {
+        if (!handled) finish();
+      });
+    } catch {
+      finish();
     }
   };
 
   const countDown = () => {
     let seconds = 60;
     let hasWarn = false;
-    CodeRef.current.focus();
-    sendVerifyCodeTimer = setInterval(() => {
+    CodeRef.current?.focus();
+    clearInterval(sendVerifyCodeTimer.current);
+    sendVerifyCodeTimer.current = setInterval(() => {
       if (seconds <= 0) {
         setState({
           verifyCodeText: '',
@@ -191,8 +220,8 @@ export default function (props) {
           updateWarn([{ tipDom: 'code', warnTxt: 'txt' }]);
         }
 
-        clearInterval(sendVerifyCodeTimer);
-        sendVerifyCodeTimer = null;
+        clearInterval(sendVerifyCodeTimer.current);
+        sendVerifyCodeTimer.current = undefined;
       } else {
         if (seconds < 22 && !hasWarn) {
           // 8秒后提示收不到验证码的帮助

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { Dialog, FunctionWrap, Input } from 'ming-ui';
 import systemIntegrationAjax from 'src/api/systemIntegration';
-import { encrypt } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 
 const Con = styled.div`
   .formItemLabel {

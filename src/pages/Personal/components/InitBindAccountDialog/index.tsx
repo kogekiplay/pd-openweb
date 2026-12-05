@@ -7,7 +7,7 @@ import FunctionWrap from 'ming-ui/components/FunctionWrap';
 import { createIntlTelInput } from 'ming-ui/components/PhoneNumberInput/util';
 import { captcha } from 'ming-ui/functions';
 import accountController from 'src/api/account';
-import { encrypt } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 import RegExpValidator from 'src/utils/expression';
 import './index.less';
 

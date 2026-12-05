@@ -7,7 +7,7 @@ import { captcha } from 'ming-ui/functions';
 import certificationApi from 'src/api/certification';
 import preall from 'src/common/preall';
 import { getRequest } from 'src/utils/common';
-import { encrypt } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 import { FACE_CERT_RESULT_TYPES, RESULT_TYPES, VERIFY_STATUS } from './constant';
 
 const Wrapper = styled.div`

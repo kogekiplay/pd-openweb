@@ -2,7 +2,10 @@ import { Checkbox } from 'ming-ui';
 import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widgetConfig/util/setting';
 
 // 操作设置
-export default function SignatureOperate(props) {
+export default function SignatureOperate(props: {
+  data: Parameters<typeof handleAdvancedSettingChange>[0];
+  onChange: (value: ReturnType<typeof handleAdvancedSettingChange>) => void;
+}) {
   const { data, onChange } = props;
   const { allowappupload = '1' } = getAdvanceSetting(data);
 

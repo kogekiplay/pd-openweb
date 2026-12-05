@@ -25,7 +25,7 @@ export default class CalendarAction extends Component<any, any> {
     }, 1);
   }
 
-  componentWillLeave(callback) {
+  componentWillLeave(callback: () => void) {
     if (this.elem) $(this.elem).removeClass('action-bar-active');
     setTimeout(callback, 300);
   }

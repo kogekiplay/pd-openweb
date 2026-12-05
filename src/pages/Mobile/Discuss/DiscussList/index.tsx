@@ -27,6 +27,13 @@ class DiscussList extends Component<any, any> {
   override componentDidMount() {
     this.getSheetDiscussion(this.state.pageIndex);
   }
+  override componentDidUpdate(prevProps: typeof this.props) {
+    const { worksheetId, rowId, entityType, dispatch } = this.props;
+    if (worksheetId === prevProps['worksheetId'] && rowId === prevProps['rowId'] && entityType === prevProps['entityType']) return;
+    dispatch(actions.emptySheetDiscussion());
+    this.setState({ pageIndex: 1, isMore: true });
+    this.getSheetDiscussion(1);
+  }
   override componentWillUnmount() {
     this.actionSheetHandler && this.actionSheetHandler.close();
     this.props.dispatch(actions.emptySheetDiscussion());
@@ -46,7 +53,11 @@ class DiscussList extends Component<any, any> {
           rowId,
           entityType,
         },
-        isMore => {
+        (isMore, succeeded) => {
+          if (!succeeded) {
+            this.setState({ loading: false });
+            return;
+          }
           this.setState({
             pageIndex,
             loading: false,

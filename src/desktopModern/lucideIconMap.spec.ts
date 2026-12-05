@@ -10,23 +10,49 @@ const {
   ArrowLeftRight,
   ArrowUp,
   ArrowUpNarrowWide,
+  Bot,
   Boxes,
   Building2,
+  Calendar,
+  CalendarCheck2,
+  CalendarClock,
   CaseSensitive,
+  CirclePlus,
+  ClipboardCheck,
   Clock,
   Eye,
   FileCheck,
+  FileCheck2,
+  FileInput,
+  FileOutput,
+  FilePenLine,
+  GitFork,
+  ImageUp,
+  Inbox,
   LayoutGrid,
+  ListPlus,
+  Mail,
+  Megaphone,
+  MessageSquarePlus,
+  MessagesSquare,
+  Network,
+  Paintbrush,
   Palette,
   Puzzle,
   QrCode,
+  Repeat,
+  Reply,
   Save,
   Send,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Store,
+  TableProperties,
+  UserCheck,
   UserPlus,
+  Volume2,
+  Webhook,
 }: typeof import('lucide-react') = require('lucide-react');
 const { renderToStaticMarkup }: typeof import('react-dom/server') = require('react-dom/server');
 const { installRequireHook } = require('../../scripts/spec-harness.ts') as { installRequireHook: () => void };
@@ -602,6 +628,62 @@ for (const [iconName, expected] of wave7dIcons) {
   );
   assert.equal(prefixedHtml.includes('icon-icon-'), false, '归一化后禁止输出 icon-icon- 双前缀');
   assert.match(prefixedHtml, /<svg\b/, 'icon- 前缀图标命中后必须渲染 Lucide SVG');
+}
+
+// 15. Wave 9 Track 9C：任务中心 / 工作流与协同 26 项高频业务语义图标映射回归（且排除品牌 Logo）
+{
+  const wave9cIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['task-card', ClipboardCheck],
+    ['color', Palette],
+    ['pbc', Boxes],
+    ['calendar-check', CalendarCheck2],
+    ['task_custom_today', CalendarClock],
+    ['reply1', Reply],
+    ['upload_pictures', ImageUp],
+    ['charger', UserCheck],
+    ['calendar-nocheck', Calendar],
+    ['subprocess', GitFork],
+    ['hover-color', Paintbrush],
+    ['workflow_webhook', Webhook],
+    ['ai1', Bot],
+    ['approval', FileCheck2],
+    ['workflow_update', FilePenLine],
+    ['playlist_add', ListPlus],
+    ['workflow_email', Mail],
+    ['tune', SlidersHorizontal],
+    ['volume_up', Volume2],
+    ['forum', MessagesSquare],
+    ['arrow_loop', Repeat],
+    ['new_chat', MessageSquarePlus],
+    ['custom_add_circle', CirclePlus],
+    ['sending', Send],
+    ['hr_structure', Network],
+    ['link-worksheet', TableProperties],
+  ];
+  assert.equal(wave9cIcons.length, 26, 'Wave 9C 必须覆盖全部 26 项高频语义图标');
+  for (const [iconName, expected] of wave9cIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 9C 高频图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+  const wave9cTernaryPartners: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['input', FileInput],
+    ['output', FileOutput],
+    ['interface_push', Megaphone],
+    ['inbox', Inbox],
+  ];
+  for (const [iconName, expected] of wave9cTernaryPartners) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 9C 三元配对图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+  for (const brandIcon of ['wechat', 'chatgpt', 'deepseek', 'Qwen']) {
+    assert.equal(getDesktopLucideIcon(brandIcon), null, `Wave 9C 禁止映射第三方品牌图标: ${brandIcon}`);
+  }
 }
 
 const uniqueComponents = new Set(Object.values(LUCIDE_ICON_MAP));

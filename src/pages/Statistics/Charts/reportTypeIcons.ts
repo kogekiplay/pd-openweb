@@ -19,4 +19,4 @@ export const REPORT_TYPE_ICONS = {
   [reportTypes.WorldMap]: 'public',
 };
 
-export const getReportTypeIcon = reportType => REPORT_TYPE_ICONS[reportType] || 'insert_chart';
+export const getReportTypeIcon = (reportType: number) => REPORT_TYPE_ICONS[reportType] || 'insert_chart';

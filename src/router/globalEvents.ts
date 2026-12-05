@@ -1,4 +1,5 @@
 import _ from 'lodash';
+import launchGlobalSearch from 'src/pages/PageHeader/components/GlobalSearch/launch';
 import { compatibleWorksheetRoute } from 'src/pages/Portal/util.js';
 import { browserIsMobile, emitter, getDefaultThemeMode, getPathWithoutSubPath, setBodyThemeMode } from 'src/utils/common';
 import { getStoredThemeMode, hasStoredThemeMode, setStoredThemeMode } from 'src/utils/platform/theme/themeStorage';
@@ -110,14 +111,7 @@ export const initGlobalSearchShortcut = () => {
 
     e.preventDefault();
     const match = buildGlobalSearchMatchFromPathname(window.location.pathname);
-    // 严格动态懒加载，绝不顶层静态引入 GlobalSearch 以免拉入首屏同步包
-    void import('src/pages/PageHeader/components/GlobalSearch').then(mod => {
-      if (action === 'toggle') {
-        mod.toggleGlobalSearch({ match });
-      } else {
-        mod.default({ match });
-      }
-    });
+    launchGlobalSearch({ match }, action);
   });
 };
 

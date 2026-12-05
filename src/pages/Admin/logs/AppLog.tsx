@@ -29,7 +29,7 @@ export interface AppLogState {
 }
 
 export default class AppLog extends Component<any, AppLogState> {
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     const globalLogTab = localStorage.getItem('globalLogTab');
     this.state = {

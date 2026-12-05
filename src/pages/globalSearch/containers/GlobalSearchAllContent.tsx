@@ -67,14 +67,9 @@ export default class GlobalSearchAllContent extends Component<any, any> {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.searchKeyword !== prevProps.searchKeyword) {
         const { searchKeyword } = this.props;
+        this.invalidateSearch();
         if (!searchKeyword) {
           this.requestDebounce.cancel();
-          this.leftSeq.invalidate();
-          this.appSeq.invalidate();
-          this.recordSeq.invalidate();
-          this.rightSeq.invalidate();
-          this.leftAjax && this.leftAjax.abort();
-          this.rightAjax && this.rightAjax.abort();
           this.setState({
             searchKeyword: '',
             leftLoading: false,
@@ -87,6 +82,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
           });
           return;
         }
+        this.setState({ leftLoading: true, rightLoading: true, loadAppData: true });
         this.requestDebounce(searchKeyword);
       }
     }
@@ -144,7 +140,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
   };
 
   requestDebounce = _.debounce(searchKeyword => {
-    if (!searchKeyword || this.unmounted) return;
+    if (!searchKeyword || searchKeyword !== this.props['searchKeyword'] || this.unmounted) return;
 
     this.setState(
       {
@@ -154,6 +150,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
         rightLoading: true,
       },
       () => {
+        if (searchKeyword !== this.props['searchKeyword'] || this.unmounted) return;
         this.request();
         this.getAllAddressbookByKeywords();
         this.getAppData();
@@ -361,19 +358,22 @@ export default class GlobalSearchAllContent extends Component<any, any> {
     );
   }
 
+  invalidateSearch() {
+    this.leftSeq.invalidate();
+    this.appSeq.invalidate();
+    this.recordSeq.invalidate();
+    this.rightSeq.invalidate();
+    this.leftAjax?.abort();
+    this.rightAjax?.abort();
+    this.leftAjax = null;
+    this.rightAjax = undefined;
+  }
+
   override componentWillUnmount() {
     this.unmounted = true;
-    try {
-      this.leftAjax && this.leftAjax.abort();
-      this.rightAjax && this.rightAjax.abort();
-    } finally {
-      this.leftSeq.invalidate();
-      this.appSeq.invalidate();
-      this.recordSeq.invalidate();
-      this.rightSeq.invalidate();
-      this.filterCountSeq.invalidate();
-      this.requestDebounce.cancel();
-    }
+    this.requestDebounce.cancel();
+    this.filterCountSeq.invalidate();
+    this.invalidateSearch();
   }
 
   renderRightContent() {

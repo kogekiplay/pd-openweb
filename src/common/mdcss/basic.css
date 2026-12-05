@@ -1691,9 +1691,9 @@ i.DepGreen {
 }
 
 .boderRadAll_50 {
-  -moz-border-radius: 50px;
-  -webkit-border-radius: 50px;
-  border-radius: 50px;
+  -moz-border-radius: var(--radius-pill);
+  -webkit-border-radius: var(--radius-pill);
+  border-radius: var(--radius-pill);
 }
 
 .TextBox {
@@ -1730,9 +1730,9 @@ i.DepGreen {
 .btn-large {
   padding: 11px 19px;
   font-size: 17.5px;
-  -webkit-border-radius: 6px;
-  -moz-border-radius: 6px;
-  border-radius: 6px;
+  -webkit-border-radius: var(--radius-sm);
+  -moz-border-radius: var(--radius-sm);
+  border-radius: var(--radius-sm);
 }
 
 .btn {
@@ -1751,7 +1751,7 @@ i.DepGreen {
    现在至少会跟随主题，而不是停在 2011 年的蓝。 */
 .btn-primary {
   color: var(--color-on-primary);
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+  text-shadow: 0 -1px 0 var(--color-background-overlay-light);
   background-color: var(--color-primary-solid);
   background-repeat: repeat-x;
   background-image: linear-gradient(to bottom, var(--color-primary-light), var(--color-primary));
@@ -1784,7 +1784,7 @@ i.DepGreen {
 
 .btn-primary-black {
   color: var(--color-white);
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.15);
+  text-shadow: 0 -1px 0 var(--color-background-overlay-light);
   background-color: var(--color-text-tertiary);
   background-repeat: repeat-x;
   background-image: linear-gradient(to bottom, var(--color-text-tertiary), var(--color-text-tertiary));
@@ -1808,9 +1808,9 @@ i.DepGreen {
 .btnBootstrap-middle {
   padding: 5px 19px;
   font-size: 17.5px;
-  -webkit-border-radius: 6px;
-  -moz-border-radius: 6px;
-  border-radius: 6px;
+  -webkit-border-radius: var(--radius-sm);
+  -moz-border-radius: var(--radius-sm);
+  border-radius: var(--radius-sm);
 }
 
 .btnBootstrap-small {
@@ -1825,9 +1825,9 @@ i.DepGreen {
 .btnBootstrap-large {
   padding: 11px 19px;
   font-size: 17.5px;
-  -webkit-border-radius: 6px;
-  -moz-border-radius: 6px;
-  border-radius: 6px;
+  -webkit-border-radius: var(--radius-sm);
+  -moz-border-radius: var(--radius-sm);
+  border-radius: var(--radius-sm);
 }
 
 .btnBootstrap {
@@ -1852,7 +1852,7 @@ i.DepGreen {
 
 .btnBootstrap-primary {
   color: var(--color-on-primary);
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.15);
+  text-shadow: 0 -1px 0 var(--color-background-overlay-light);
   background-color: var(--color-primary-solid);
 }
 
@@ -1868,7 +1868,7 @@ i.DepGreen {
 .btnBootstrap-black {
   cursor: default;
   color: var(--color-white);
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.15);
+  text-shadow: 0 -1px 0 var(--color-background-overlay-light);
   background-color: var(--color-text-tertiary);
   background-repeat: repeat-x;
   background-image: linear-gradient(to bottom, var(--color-text-tertiary), var(--color-text-tertiary));
@@ -1916,7 +1916,6 @@ i.DepGreen {
   border-radius: var(--radius-sm);
   -webkit-border-radius: var(--radius-sm);
   -moz-border-radius: var(--radius-sm);
-  /*text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);*/
   border: 1px solid var(--color-border-tertiary);
 }
 
@@ -1940,7 +1939,7 @@ i.DepGreen {
   height: 0px;
   border-width: 10px 9px;
   border-style: solid;
-  border-color: var(--color-white) var(--color-white) var(--color-text-placeholder) var(--color-white);
+  border-color: transparent transparent var(--color-text-placeholder) transparent;
   position: relative;
 }
 
@@ -1991,15 +1990,15 @@ i.DepGreen {
 ::-webkit-scrollbar-thumb {
   width: 6px;
   height: 6px;
-  border-radius: 6px;
-  background: rgba(187, 187, 187, 0.8);
+  border-radius: var(--radius-sm);
+  background: var(--color-border-hover);
   background-clip: padding-box;
-  border: 2px solid rgba(0, 0, 0, 0);
+  border: 2px solid transparent;
 }
 
 ::-webkit-scrollbar-thumb:active,
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(125, 125, 125, 0.8);
+  background: var(--color-border-strong);
   background-clip: padding-box;
 }
 
@@ -2142,12 +2141,11 @@ input[type='text']::-ms-clear {
   -o-transition: all 0.4s ease;
   transition: all 0.4s ease;
 
-  border-radius: 1em;
+  border-radius: var(--radius-pill);
   background: var(--color-border-primary);
 }
 
 .tgl-light + .tgl-btn:after {
-  /*background: #4caf5/*0;*/
   -webkit-transition: all 0.2s ease;
   -moz-transition: all 0.2s ease;
   -o-transition: all 0.2s ease;
@@ -2180,7 +2178,7 @@ input[type='text']::-ms-clear {
   transition: all 0.4s ease;
 
   border: 1px solid var(--color-border-secondary);
-  border-radius: 2em;
+  border-radius: var(--radius-pill);
   background: var(--color-background-secondary);
 }
 
@@ -2202,7 +2200,7 @@ input[type='text']::-ms-clear {
     padding 0.3s ease,
     margin 0.3s ease;
 
-  border-radius: 2em;
+  border-radius: var(--radius-pill);
   background: var(--color-background-secondary);
   -webkit-box-shadow:
     0 0 0 1px var(--color-overlay-ink-10),
@@ -2238,7 +2236,7 @@ body > object {
 
 .iti--show-selected-dial-code .iti__selected-country,
 .iti--separate-dial-code .iti__selected-flag {
-  background-color: rgba(0, 0, 0, 0) !important;
+  background-color: transparent !important;
 }
 
 .pre {
@@ -2328,7 +2326,7 @@ nav,
 }
 
 .z-depth-6 {
-  box-shadow: 0 0px 16px 0px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-xl);
 }
 
 .tipBoxShadow {
@@ -2828,7 +2826,7 @@ nav,
 }
 
 .rc-trigger-popup-mask {
-  background-color: rgba(0, 0, 0, 0) !important;
+  background-color: transparent !important;
 }
 
 .ant-checkbox-input,
@@ -2843,7 +2841,7 @@ html:not(.appHomeMobile) .ant-message {
 .pcToast.ant-message-notice .ant-message-notice-content {
   font-size: var(--font-md);
   font-weight: 500;
-  border-radius: 40px;
+  border-radius: var(--radius-pill);
   padding: 10px var(--space-5) 10px 18px;
   word-break: break-word;
 }

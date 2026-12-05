@@ -1,4 +1,4 @@
-.tri(@len:6px,@color:#9e9e9e) {
+.tri(@len:6px,@color:var(--color-text-tertiary)) {
   width: 0;
   height: 0;
   border: @len solid transparent;
@@ -102,7 +102,7 @@
     line-height: 24px;
     text-align: center;
     border-radius: 50%;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-sm);
     font-size: var(--font-sm);
     &:not(:hover) {
       color: var(--color-text-tertiary) !important;
@@ -122,7 +122,7 @@
     height: 54px;
     pointer-events: none;
     display: none;
-    background-color: rgba(51, 51, 51, 0.06);
+    background-color: var(--color-overlay-ink-6);
   }
   .emptyGantt {
     align-self: center;
@@ -144,7 +144,7 @@
   width: @leftWidth;
   overflow: hidden;
   overflow-x: auto;
-  box-shadow: 0 0 6px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-md);
   z-index: 1;
   header {
     line-height: 50px;
@@ -246,7 +246,7 @@
   }
   .bar {
     height: 18px;
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-border-primary);
     &.active {
       background-color: var(--color-primary);
@@ -274,19 +274,19 @@
     .day {
       background-color: var(--color-border-primary);
       height: 100%;
-      border-radius: 18px;
+      border-radius: var(--radius-pill);
       &.tooShort {
         border-radius: var(--radius-sm);
       }
       &.noStart {
         border-radius: 0px;
-        border-top-right-radius: 18px;
-        border-bottom-right-radius: 18px;
+        border-top-right-radius: var(--radius-pill);
+        border-bottom-right-radius: var(--radius-pill);
       }
       &.noEnd {
         border-radius: 0px;
-        border-top-left-radius: 18px;
-        border-bottom-left-radius: 18px;
+        border-top-left-radius: var(--radius-pill);
+        border-bottom-left-radius: var(--radius-pill);
       }
     }
     .inAdvance {

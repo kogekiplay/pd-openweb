@@ -385,6 +385,342 @@ html[data-pd-desktop='1'] {
       border-color: var(--pd-border-hairline);
     }
   }
+
+  /* ================= 10. 任务中心 AppTask 与详情页现代桌面皮肤 ================= */
+  .AppTask {
+    #taskNavigator {
+      background-color: var(--pd-surface-bg);
+      box-shadow: none;
+      border-right: 1px solid var(--pd-border-hairline);
+
+      .folderSearchBox .folderSearch {
+        background: var(--pd-subtle-bg);
+        border: 1px solid var(--pd-input-border);
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+        transition:
+          border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+          box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+        &:focus-within {
+          background: var(--pd-surface-bg);
+          border-color: var(--pd-accent);
+          box-shadow: 0 0 0 2px var(--pd-focus-ring);
+        }
+      }
+
+      #leftSearchTaskOrFolder_clearAutoSearch.inputActive {
+        color: var(--pd-text-secondary) !important;
+      }
+
+      .taskType {
+        border-bottom-color: var(--pd-border-hairline);
+      }
+
+      .allCountTask,
+      .folderUnfinished {
+        font-variant-numeric: tabular-nums lining-nums;
+      }
+    }
+
+    .taskToolbar {
+      background-color: var(--pd-surface-bg);
+      box-shadow: none;
+      border-bottom: 1px solid var(--pd-border-hairline);
+
+      .txtName {
+        background-color: var(--pd-surface-bg);
+        border-color: var(--pd-input-border);
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+
+        &:focus {
+          outline: none;
+          border-color: var(--pd-accent);
+          box-shadow: 0 0 0 2px var(--pd-focus-ring);
+        }
+      }
+
+      .taskFilterBox {
+        background-color: var(--pd-elevated-bg);
+        border-left: 1px solid var(--pd-border-hairline);
+        box-shadow: var(--pd-shadow-float);
+        border-radius: var(--pd-radius-md, var(--radius-md)) 0 0 0;
+
+        .filterSearch {
+          background-color: transparent;
+          color: var(--pd-text-primary);
+
+          &:not(:focus) {
+            border-color: var(--pd-input-border) !important;
+          }
+
+          &:focus {
+            border-color: var(--pd-accent) !important;
+          }
+        }
+
+        .filterSearchClear {
+          color: var(--pd-text-secondary);
+        }
+
+        .taskDelayAndOverdue .Font20 {
+          font-variant-numeric: tabular-nums lining-nums;
+        }
+      }
+    }
+
+    /* 深空暗色与现代浅色浮层统一细描边与圆角 */
+    .folderSettingsList,
+    .projectFolderOp,
+    .addFileBox .fileFoldersBox .fileFolders,
+    .taskToolbar .folderOperatorList,
+    .copyFolder .copyNetworkList,
+    #batchTask .batchOperator,
+    #batchAutoFolder {
+      background-color: var(--pd-elevated-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+      box-shadow: var(--pd-shadow-float);
+    }
+
+    /* 看板列与任务卡片现代化 */
+    .singleStage .stageContentBox {
+      background-color: var(--pd-subtle-bg);
+      border-color: var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+    }
+
+    .stageHeader {
+      background-color: var(--pd-subtle-bg);
+      border-radius: var(--pd-radius-md, var(--radius-md)) var(--pd-radius-md, var(--radius-md)) 0 0;
+
+      .listStageTaskCount {
+        font-variant-numeric: tabular-nums lining-nums;
+      }
+
+      .listStageDownOperator {
+        background-color: var(--pd-elevated-bg);
+        border: 1px solid var(--pd-border-hairline);
+        border-radius: var(--pd-radius-md, var(--radius-md));
+        box-shadow: var(--pd-shadow-float);
+      }
+    }
+
+    .bottomNewBox {
+      background-color: var(--pd-subtle-bg);
+      border-radius: 0 0 var(--pd-radius-md, var(--radius-md)) var(--pd-radius-md, var(--radius-md));
+
+      .btnBottomNew:not(:hover) {
+        background: var(--pd-surface-bg) !important;
+        border: 1px solid var(--pd-border-hairline);
+        box-shadow: var(--pd-shadow-card);
+      }
+    }
+
+    .listStageContent > ul > li:not(.addNewTask) {
+      background-color: var(--pd-surface-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+      box-shadow: var(--pd-shadow-card);
+      transition:
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &:hover {
+        border-color: var(--pd-border-strong);
+        box-shadow: var(--pd-shadow-card-hover);
+      }
+    }
+
+    #batchTask {
+      border-left: 1px solid var(--pd-border-hairline);
+      box-shadow: var(--pd-shadow-float);
+
+      .barchTaskMain {
+        background-color: var(--pd-surface-bg);
+      }
+
+      .batchTaskCount,
+      #backTaskCount {
+        font-variant-numeric: tabular-nums lining-nums;
+      }
+    }
+  }
+
+  /* 任务导航搜索结果浮层（Trigger portal 挂于 body） */
+  .taskSearchFolderCon {
+    background-color: var(--pd-elevated-bg) !important;
+    border: 1px solid var(--pd-border-hairline) !important;
+    border-radius: var(--pd-radius-md, var(--radius-md)) !important;
+    box-shadow: var(--pd-shadow-float) !important;
+  }
+
+  /* 复制项目/复制任务未勾选态暗色勾选符号防穿帮 */
+  .copyFolder #copyOperation .checkOperation:not(.checked) .operationCheckbox,
+  .copyTask #copyOperation .checkOperation:not(.checked) .operationCheckbox {
+    color: transparent !important;
+  }
+
+  /* 任务详情顶栏光带与阶段胶囊对比度兜底 */
+  .taskDetail {
+    .taskDetailHeader {
+      border-bottom-color: var(--pd-border-hairline);
+
+      .taskContentShadow {
+        background-image: linear-gradient(to bottom, var(--pd-border-subtle), transparent);
+      }
+
+      .createChecklist {
+        background-color: var(--pd-elevated-bg);
+        border: 1px solid var(--pd-border-hairline);
+        border-radius: var(--pd-radius-md, var(--radius-md));
+        box-shadow: var(--pd-shadow-float);
+      }
+    }
+
+    .detailFolder .Dropdown {
+      border-radius: var(--radius-pill);
+      background: var(--pd-subtle-bg) !important;
+      border: 1px solid var(--pd-border-hairline);
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      .Dropdown--input {
+        color: var(--pd-text-primary);
+      }
+
+      &.disabled {
+        background: var(--pd-subtle-bg) !important;
+
+        .Dropdown--input {
+          color: var(--pd-text-secondary);
+        }
+      }
+
+      &.bgColorPrimary:not(.disabled):hover {
+        background: var(--pd-accent-solid) !important;
+        border-color: var(--pd-accent-solid);
+
+        .Dropdown--input {
+          color: var(--pd-accent-on-solid);
+        }
+      }
+    }
+
+    .detailTaskName:focus {
+      outline: none;
+      border-color: var(--pd-accent) !important;
+      box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+    }
+
+    .taskContentBoxBG {
+      background: var(--pd-surface-bg);
+      border-color: var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+    }
+  }
+
+  /* ================= 11. 数据集成下拉对比度修复与画布/表格/卡片现代感 ================= */
+  .dropWorksheetIntegration {
+    ul li[value='add']:hover {
+      .Icon,
+      .itemText {
+        color: var(--pd-accent-text) !important;
+      }
+    }
+
+    ul li:last-child {
+      border-bottom-color: transparent;
+    }
+  }
+
+  .dropConditionTri {
+    .ming.Item .Item-content:not(.disabled):hover .aggFuncType {
+      color: var(--pd-text-secondary);
+    }
+  }
+
+  .taskContainer {
+    .nodeTask {
+      background: var(--pd-surface-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+      box-shadow: var(--pd-shadow-card);
+      transition:
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &:hover {
+        border-color: var(--pd-border-strong);
+        box-shadow: var(--pd-shadow-card-hover);
+      }
+
+      &.isCurrent {
+        border-color: var(--pd-accent);
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+
+      &.isErr {
+        border-color: var(--color-error);
+      }
+    }
+
+    .addNode {
+      background-color: var(--pd-elevated-bg);
+      border: 1px solid var(--pd-border-hairline);
+      box-shadow: var(--pd-shadow-card);
+    }
+
+    .editTaskNodes {
+      background: var(--pd-surface-bg);
+      border-top: 1px solid var(--pd-border-hairline);
+      box-shadow: var(--pd-shadow-float);
+    }
+  }
+
+  .integrationTaskNodeAct,
+  .integrationTaskNodeDel {
+    background-color: var(--pd-elevated-bg) !important;
+    border: 1px solid var(--pd-border-hairline) !important;
+    border-radius: var(--pd-radius-md, var(--radius-md)) !important;
+    box-shadow: var(--pd-shadow-float) !important;
+  }
+
+  .integrationStatsWrap,
+  .integrationMonitorWrap {
+    .timeNum li {
+      background: var(--pd-surface-bg);
+      border: 1px solid var(--pd-border-hairline);
+      border-radius: var(--pd-radius-md, var(--radius-md));
+      box-shadow: var(--pd-shadow-card);
+
+      .txt {
+        font-variant-numeric: tabular-nums lining-nums;
+      }
+    }
+
+    .listTable .trCon {
+      border-bottom-color: var(--pd-border-hairline);
+      font-variant-numeric: tabular-nums lining-nums;
+
+      &:not(.header):hover {
+        background-color: var(--pd-hover-bg);
+      }
+    }
+
+    .searchCon {
+      background: var(--pd-surface-bg);
+      border-color: var(--pd-input-border);
+      border-radius: var(--pd-radius-sm, var(--radius-sm));
+
+      &:focus-within {
+        border-color: var(--pd-accent);
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+    }
+  }
 }
 
 /* 微透皮肤浮层渐进增强（仅作用于独立非滚动浮层，绝不挂在滚动容器或日历网格祖先） */
@@ -394,7 +730,10 @@ html[data-pd-desktop='1'] {
     .mui-datetimerangepicker,
     .AppCalendar .fc-popover,
     .yunFileNav .folderHeader .optionsLayer,
-    .yunFileNav .folderList .folderSetting .settingsLayer {
+    .yunFileNav .folderList .folderSetting .settingsLayer,
+    .AppTask .folderSettingsList,
+    .AppTask .taskToolbar .folderOperatorList,
+    .integrationTaskNodeAct {
       background: var(--pd-frost-elevated) !important;
       background-color: var(--pd-frost-elevated) !important;
       -webkit-backdrop-filter: saturate(160%) blur(16px);

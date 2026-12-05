@@ -10,7 +10,7 @@ import { createIntlTelInput } from 'ming-ui/components/PhoneNumberInput/util';
 import { dialogSelectUser } from 'ming-ui/functions';
 import importUserController from 'src/api/importUser';
 import userAjax from 'src/api/user';
-import { encrypt } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 import { checkForm, getMobilePhoneNumber, RESULTS } from '../../constant';
 import { addUserFeedbackFunc } from '../AddUserFeedback';
 import BaseFormInfo from '../BaseFormInfo';

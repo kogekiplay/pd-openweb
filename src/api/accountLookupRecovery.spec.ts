@@ -11,6 +11,23 @@ async function main(){
  await check('unmount: cleanup rejects late lookup state writes and payload getter reads',async()=>{const f=makeMobile(),item=f.page();item.state['keywords']='q@example.test';item.handleSearch();await f.passCaptcha();item.componentWillUnmount?.();const patches=f.patches.length;let reads=0;await f.finish(0,Object.defineProperty({},'list',{get(){reads++;return[];}}));assert.equal(reads,0);assert.equal(f.patches.length,patches);});
  await check('stalefailure: an obsolete rejected lookup cannot show an error for the new keyword',async()=>{const f=makeMobile(),item=f.page();item.state['keywords']='old@example.test';item.handleSearch();await f.passCaptcha();item.state['keywords']='new@example.test';await f.fail(0,new Error('obsolete'));assert.equal(f.alerts.length,0);});
  await check('latecaptcha: completed verification after cleanup never starts a new lookup request',async()=>{const f=makeMobile(),item=f.page();item.state['keywords']='q@example.test';item.handleSearch();item.componentWillUnmount?.();await f.passCaptcha();assert.equal(f.calls.length,0);});
+ await check('rsa: chunk rejection sends no invitation and allows retry', async () => {
+  const f = makeMobile();
+  const item = f.page();
+  item.state['keywords'] = 'q@example.test';
+  f.setRsaLoadFailure(new Error('chunk unavailable'));
+  item.inviteFriend({ accountId: 'u' });
+  await f.tick();
+  assert.equal(f.calls.length, 0);
+  assert.equal(item.state['loading'], false);
+  assert.deepEqual(f.alerts, [{ text: '邀请失败', level: 2 }]);
+  f.setRsaLoadFailure(undefined);
+  item.inviteFriend({ accountId: 'u' });
+  await f.waitForRequest(0);
+  assert.equal(f.calls[0]?.action, 'InviteUser');
+  await f.finish(0, { sendMessageResult: 1 });
+  assert.equal(item.state['loading'], false);
+ });
  console.log(`Actual account lookup recovery: ${passed} checks passed`);
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

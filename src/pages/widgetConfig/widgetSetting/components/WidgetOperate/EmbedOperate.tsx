@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { Checkbox } from 'ming-ui';
 
 // 操作设置
-export default function EmbedOperate(props) {
+export default function EmbedOperate(props: { data: { enumDefault2?: number }; onChange: (value: { enumDefault2: number }) => void }) {
   const { data, onChange } = props;
   const { enumDefault2 = 0 } = data;
 

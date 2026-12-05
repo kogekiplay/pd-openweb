@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Checkbox, Dialog, Menu, MenuItem } from 'ming-ui';
+import { Checkbox, Dialog, Icon, Menu, MenuItem } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ClickAway from 'ming-ui/components/ClickAway';
 import ajaxRequest from 'src/api/taskCenter';
@@ -358,14 +358,14 @@ class Header extends Component<any, HeaderState> {
           )}
           onClick={(isCharge || isMember) && this.editTaskStatus}
         >
-          <i className="Font16 icon-ok mRight5" />
+          <Icon icon="ok" className="Font16 mRight5" />
           {_l('标记完成')}
         </div>
 
         <div className="flex" />
 
         <div className="taskDetailHeaderBtn colorPrimary" onClick={this.refresh}>
-          <i className="icon-loop Font16" />
+          <Icon icon="loop" className="Font16" />
           {_l('刷新')}
         </div>
 
@@ -375,7 +375,7 @@ class Header extends Component<any, HeaderState> {
               className="taskDetailHeaderBtn colorPrimary mLeft15"
               onClick={(isCharge || isMember) && this.addSubtask}
             >
-              <i className="icon-task-card Font16" />
+              <Icon icon="task-card" className="Font16" />
               {_l('子任务')}
             </div>
           </Tooltip>
@@ -384,7 +384,7 @@ class Header extends Component<any, HeaderState> {
         {data.isTaskMember && (
           <Tooltip title={_l('关闭后将不再接收此任务消息推送（但仍可收到讨论中@你的消息）')} placement="bottomLeft">
             <div className="taskDetailHeaderBtn colorPrimary mLeft15" onClick={this.updateTaskNotice}>
-              <i className={cx('Font16', data.notice ? 'icon-more_horiz' : 'icon-chat-bell-nopush')} />
+              <Icon icon={data.notice ? 'more_horiz' : 'chat-bell-nopush'} className="Font16" />
               {data.notice ? _l('已开启提醒') : _l('已关闭提醒')}
             </div>
           </Tooltip>
@@ -393,7 +393,7 @@ class Header extends Component<any, HeaderState> {
         {isCharge && (
           <Tooltip title={_l('锁定后任务成员将无法完成和修改任务内容（但仍可参与任务讨论）')} placement="bottomLeft">
             <div className="taskDetailHeaderBtn colorPrimary mLeft15" onClick={this.updateTaskLocked}>
-              <i className={cx('Font16', data.locked ? 'icon-lock' : 'icon-task-new-no-locked')} />
+              <Icon icon={data.locked ? 'lock' : 'task-new-no-locked'} className="Font16" />
               {data.locked ? _l('已锁定') : _l('未锁定')}
             </div>
           </Tooltip>
@@ -404,14 +404,14 @@ class Header extends Component<any, HeaderState> {
             className="taskDetailHeaderBtn colorPrimary mLeft15 taskDetailHeaderMoreBtn"
             onClick={() => this.setState({ showOperator: !showOperator })}
           >
-            <i className="Font16 icon-moreop" />
+            <Icon icon="moreop" className="Font16" />
           </div>
         </Tooltip>
 
         {openType === OPEN_TYPE.dialog && (
           <Tooltip title={_l('关闭')} placement="bottomLeft">
             <div className="taskDetailHeaderBtn colorPrimary mLeft15" onMouseDown={closeDetail}>
-              <i className="Font16 icon-delete" />
+              <Icon icon="delete" className="Font16" />
             </div>
           </Tooltip>
         )}
@@ -428,7 +428,7 @@ class Header extends Component<any, HeaderState> {
           >
             {(isCharge || isMember) && (
               <MenuItem
-                icon={<i className="icon-list" />}
+                icon={<Icon icon="list" />}
                 onClick={() => this.setState({ showOperator: false, showChecklistDialog: true })}
               >
                 {_l('添加清单')}
@@ -436,7 +436,7 @@ class Header extends Component<any, HeaderState> {
             )}
 
             <MenuItem
-              icon={<i className="icon-task-label" />}
+              icon={<Icon icon="task-label" />}
               onClick={() => {
                 this.setState({ showOperator: false });
                 this.props.addTags();
@@ -448,7 +448,7 @@ class Header extends Component<any, HeaderState> {
             {isCharge || isMember ? (
               <Fragment>
                 <MenuItem
-                  icon={<i className="icon-project-new" />}
+                  icon={<Icon icon="project-new" />}
                   onClick={() => {
                     this.setState({ showOperator: false });
                     this.props.showRelationControl(RELATION_TYPES.folder);
@@ -457,7 +457,7 @@ class Header extends Component<any, HeaderState> {
                   {_l('关联项目')}
                 </MenuItem>
                 <MenuItem
-                  icon={<i className="icon-task-new-parent" />}
+                  icon={<Icon icon="task-new-parent" />}
                   onClick={() => {
                     this.setState({ showOperator: false });
                     this.props.showRelationControl(RELATION_TYPES.task);
@@ -469,28 +469,28 @@ class Header extends Component<any, HeaderState> {
             ) : null}
 
             <div className="detaiOperatorLine" />
-            <MenuItem icon={<i className="icon-task-new-copy" />} onClick={this.copyTask}>
+            <MenuItem icon={<Icon icon="task-new-copy" />} onClick={this.copyTask}>
               {_l('复制任务')}
             </MenuItem>
-            <MenuItem icon={<i className="icon-task-new-print" />} onClick={this.printTask}>
+            <MenuItem icon={<Icon icon="task-new-print" />} onClick={this.printTask}>
               {_l('打印任务')}
             </MenuItem>
-            <MenuItem icon={<i className="icon-link2" />} onClick={this.shareTask}>
+            <MenuItem icon={<Icon icon="link2" />} onClick={this.shareTask}>
               {_l('获取链接与二维码')}
             </MenuItem>
-            <MenuItem icon={<i className="icon-task-new-detail" />} onClick={this.openNewPage}>
+            <MenuItem icon={<Icon icon="task-new-detail" />} onClick={this.openNewPage}>
               {_l('新页面打开')}
             </MenuItem>
 
             {data.isTaskMember && <div className="detaiOperatorLine" />}
 
             {data.isTaskMember && data.charge.accountID !== md.global.Account.accountId && (
-              <MenuItem icon={<i className="icon-groupExit" />} onClick={this.exitTask}>
+              <MenuItem icon={<Icon icon="groupExit" />} onClick={this.exitTask}>
                 {_l('退出任务')}
               </MenuItem>
             )}
             {isCharge && (
-              <MenuItem icon={<i className="icon-trash" />} onClick={this.delTask}>
+              <MenuItem icon={<Icon icon="trash" />} onClick={this.delTask}>
                 {_l('删除任务')}
               </MenuItem>
             )}

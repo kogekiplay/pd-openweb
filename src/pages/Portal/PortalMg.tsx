@@ -1,16 +1,17 @@
-import React, { Component } from 'react';
+import React, { Component, lazy, Suspense } from 'react';
 import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import ClickAway from 'ming-ui/components/ClickAway';
-import { Inbox } from 'src/pages/chat/components/Inbox';
 import 'src/pages/chat/containers/ChatPanel/index.less';
 import * as actions from 'src/pages/chat/redux/actions';
 import * as socket from 'src/pages/chat/utils/socket';
 import type { RootState } from 'src/redux/types';
 import { browserIsMobile } from 'src/utils/common';
+
+const Inbox = lazy(() => import('src/pages/chat/components/Inbox/components/Inbox'));
 
 const Wrap = styled.div`
   .back {
@@ -112,7 +113,9 @@ let PortalMg = class PortalMg extends Component<any, any> {
                 isM: browserIsMobile(),
               })}
             >
-              <Inbox inboxType={currentSession.iconType} count={currentSession.count} />
+              <Suspense fallback={null}>
+                <Inbox inboxType={currentSession.iconType} count={currentSession.count} />
+              </Suspense>
             </div>
           </Wrap>
         ) : (

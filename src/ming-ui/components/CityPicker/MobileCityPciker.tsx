@@ -41,7 +41,7 @@ export default class MobileCityPicker extends Component<any, any> {
     super(props);
 
     this.state = {
-      visible: false,
+      visible: Boolean(props.initialVisible),
       loading: false,
       indexLevel: 1,
     };
@@ -51,6 +51,16 @@ export default class MobileCityPicker extends Component<any, any> {
     this.handleClear = this.handleClear.bind(this);
     this.handleSave = this.handleSave.bind(this);
   }
+
+  override componentDidMount() {
+    const { initialVisible, getCitys } = this.props;
+    if (initialVisible) getCitys();
+  }
+
+  open = () => {
+    const { disabled, getCitys } = this.props;
+    if (!disabled) this.setState({ visible: true }, getCitys);
+  };
 
   onNext(item) {
     const { handleClick, level, callback, onClose, data, onClear } = this.props;
@@ -117,7 +127,7 @@ export default class MobileCityPicker extends Component<any, any> {
 
   override render() {
     const {
-      disabled,
+      hideTrigger,
       children,
       placeholder,
       showConfirmBtn,
@@ -133,17 +143,19 @@ export default class MobileCityPicker extends Component<any, any> {
 
     return (
       <Fragment>
-        <span className="Block" onClick={() => !disabled && this.setState({ visible: true }, this.props.getCitys)}>
-          {children || (
-            <input
-              name="cityPickerMobileCityPciker"
-              autoComplete="off"
-              readOnly
-              value={select.length === 0 ? defaultValue : last.path}
-              placeholder={placeholder}
-            />
-          )}
-        </span>
+        {!hideTrigger && (
+          <span className="Block" onClick={this.open}>
+            {children || (
+              <input
+                name="cityPickerMobileCityPciker"
+                autoComplete="off"
+                readOnly
+                value={select.length === 0 ? defaultValue : last.path}
+                placeholder={placeholder}
+              />
+            )}
+          </span>
+        )}
         <PopupWrapper
           bodyClassName="heightPopupBody40"
           visible={visible}

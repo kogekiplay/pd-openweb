@@ -14,7 +14,7 @@ const Cell = styled.div`
   background-color: var(--color-background-secondary);
 `;
 
-export default function GroupsSkeleton(props) {
+export default function GroupsSkeleton(props: { repeat?: number }) {
   const { repeat = 3 } = props;
   return [...new Array(repeat)].map((_, i) => (
     <Con key={i}>

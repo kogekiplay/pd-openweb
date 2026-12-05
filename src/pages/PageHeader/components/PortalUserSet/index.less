@@ -21,12 +21,12 @@
     .mui-dialog-footer {
       text-align: center;
       border-top: 1px solid var(--color-background-secondary);
-      padding: 6px 7px;
+      padding: 6px 7px calc(6px + env(safe-area-inset-bottom, 0px));
       button {
         width: 45%;
         display: inline-block;
         min-width: 45%;
-        border-radius: 18px;
+        border-radius: var(--radius-pill);
         border: 1px solid var(--color-border-primary);
       }
     }

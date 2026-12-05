@@ -14,7 +14,7 @@ import { hasPermission } from 'src/components/checkPermission';
 import WorkHandoverDialog from 'src/pages/Admin/components/WorkHandoverDialog';
 import { PERMISSION_ENUM } from 'src/pages/Admin/enum';
 import TodoEntrustModal from 'src/pages/workflow/MyProcess/TodoEntrust/TodoEntrustModal';
-import { encrypt } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 import RegExpValidator from 'src/utils/expression';
 import { dateConvertToUserZone } from 'src/utils/project';
 import * as currentActions from '../../actions/current';

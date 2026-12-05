@@ -6,7 +6,7 @@ import styled from 'styled-components';
 import { Dialog, Icon, Switch, Textarea } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import projectAjax from 'src/api/project';
-import { encrypt } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 import TextInput from './TextInput';
 
 const DialogContentWrap = styled.div`

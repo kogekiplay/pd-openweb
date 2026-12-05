@@ -1,4 +1,4 @@
-import { Component, Fragment } from 'react';
+import { Component, Fragment, lazy, Suspense } from 'react';
 import cx from 'classnames';
 import { linkifyit } from 'linkify-it';
 import _ from 'lodash';
@@ -8,13 +8,14 @@ import filterXSS from 'xss';
 import { Icon, UserHead } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import previewAttachments from 'src/components/previewAttachments/previewAttachments';
-import WorksheetRecordLogDialog from 'src/pages/worksheet/components/WorksheetRecordLog/WorksheetRecordLogDialog';
 import { getTranslateInfo } from 'src/utils/app';
 import { browserIsMobile, getIconNameByExt } from 'src/utils/common';
 import RegExpValidator from 'src/utils/expression';
 import { dateConvertToUserZone } from 'src/utils/project';
 import { getOperationLogActionText } from '../../utils';
 import './index.less';
+
+const WorksheetRecordLogDialog = lazy(() => import('src/pages/worksheet/components/WorksheetRecordLog/WorksheetRecordLogDialog'));
 
 const UNNECESSARY_OPERATION_CODE = 22;
 const CANCEL_ENTRUST_OPERATION_CODE = 14;
@@ -354,15 +355,17 @@ export default class StepItem extends Component<any, StepItemState> {
           </span>
         </Tooltip>
         {showLogDialog && (
-          <WorksheetRecordLogDialog
-            appId={appId}
-            worksheetId={worksheetId}
-            rowId={rowId}
-            controls={controls}
-            filterUniqueIds={logIds}
-            visible
-            onClose={() => this.setState({ showLogDialog: false })}
-          />
+          <Suspense fallback={null}>
+            <WorksheetRecordLogDialog
+              appId={appId}
+              worksheetId={worksheetId}
+              rowId={rowId}
+              controls={controls}
+              filterUniqueIds={logIds}
+              visible
+              onClose={() => this.setState({ showLogDialog: false })}
+            />
+          </Suspense>
         )}
       </Fragment>
     );

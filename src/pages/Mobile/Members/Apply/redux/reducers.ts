@@ -3,7 +3,7 @@ export const applyData = (
   state = {
     data: [],
   },
-  action,
+  action: ReduxAction<{ data: { applyList: any[]; roleList: any[] } }>,
 ) => {
   switch (action.type) {
     case 'UPDATE_APPLY_LIST':

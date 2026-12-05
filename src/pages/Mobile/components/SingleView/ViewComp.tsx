@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import { useDeepCompareEffect } from 'react-use';
@@ -7,7 +7,6 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Button, Icon } from 'ming-ui';
 import ErrorBoundary from 'ming-ui/components/ErrorBoundary';
-import homeAppAjax from 'src/api/homeApp';
 import DocumentTitle from 'mobile/components/DocumentTitle';
 import { BatchOperationBtn } from 'mobile/components/RecordActions';
 import { openAddRecord } from 'mobile/Record/addRecord';
@@ -49,7 +48,7 @@ const ViewCon = styled.div`
     line-height: 42px;
     padding: 0 15px;
     background-color: var(--color-background-primary);
-    border-radius: 0 0 8px 8px;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
   }
 `;
@@ -64,6 +63,8 @@ const AddBtn = styled.div`
   position: fixed;
   right: 20px;
   bottom: 20px;
+  bottom: calc(20px + constant(safe-area-inset-bottom));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -78,7 +79,9 @@ const AddBtn = styled.div`
     border-radius: 50% !important;
     padding: 0px 15px !important;
     margin: 0 auto;
-    box-shadow: 0 1px 4px #00000029;
+    background-color: var(--color-primary-solid);
+    color: var(--color-on-primary, var(--color-white));
+    box-shadow: var(--shadow-md);
   }
 `;
 
@@ -99,7 +102,6 @@ function ViewComp(props) {
   const { viewId, appId, worksheetId } = base;
   const view = _.find(views, { viewId }) || (!viewId && views[0]) || {};
   const appNavType = _.get(view, 'advancedSetting.appnavtype');
-  const [appColor, setAppColor] = useState<string | undefined>('');
   const navData = (_.get(worksheetInfo, 'template.controls') || []).find(
     o => o.controlId === _.get(view, 'navGroup[0].controlId'),
   );
@@ -147,10 +149,6 @@ function ViewComp(props) {
     }
   }, [view, worksheetInfo, worksheetId]);
 
-  useEffect(() => {
-    getAppInfo();
-  }, [appId]);
-
   useDeepCompareEffect(() => {
     if (!workSheetLoading && viewId) {
       if (_.get(view, 'navGroup.length')) {
@@ -166,14 +164,6 @@ function ViewComp(props) {
       }
     }
   }, [filtersGroup, workSheetLoading, viewId]);
-
-  const getAppInfo = () => {
-    const isEmbed = /\/embed\/view\//.test(location.pathname);
-    if (!appId || _.get(window, 'shareState.shareId') || isEmbed || _.isEmpty(view)) return;
-    homeAppAjax.getApp({ appId }).then(data => {
-      setAppColor(data.iconColor);
-    });
-  };
 
   const addRecord = () => {
     const { appId, worksheetId } = worksheetInfo;
@@ -260,7 +250,10 @@ function ViewComp(props) {
               className={cx('valignWrapper flexRow addRecord mTop10', {
                 'Right mRight16': [2, 5, 7].includes(view.viewType),
               })}
-              style={{ backgroundColor: appColor }}
+              style={{
+                backgroundColor: 'var(--color-primary-solid)',
+                color: 'var(--color-on-primary, var(--color-white))',
+              }}
               onClick={addRecord}
             >
               <Icon icon="add" className="Font36" />

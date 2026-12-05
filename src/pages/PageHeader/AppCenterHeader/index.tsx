@@ -11,7 +11,7 @@ import { emitter, pathCompletion } from 'src/utils/common';
 import { getCurrentProject } from 'src/utils/project';
 import withRouter from '../../../router/withRouter';
 import CommonUserHandle from '../components/CommonUserHandle';
-import GlobalSearch from '../components/GlobalSearch';
+import launchGlobalSearch from '../components/GlobalSearch/launch';
 
 const Mask = styled.div`
   position: absolute;
@@ -342,7 +342,7 @@ function AppCenterHeader(props) {
         <Flex>
           <DashboardSearch
             onClick={() => {
-              GlobalSearch({
+              launchGlobalSearch({
                 match: props.match,
               });
             }}

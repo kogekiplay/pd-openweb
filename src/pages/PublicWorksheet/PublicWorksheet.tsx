@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { generate } from '@ant-design/colors';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -17,16 +17,17 @@ import type { ThemeVars } from 'src/common/theme/palette';
 import { getPageThemeColor, readPageConfig } from 'src/pages/FormExtend/pageConfig';
 import type { PublicPageConfig } from 'src/pages/FormExtend/pageConfig';
 import BgContainer from 'src/pages/FormExtend/PublicWorksheetConfig/components/BgContainer';
-import Qr from 'src/pages/FormExtend/PublicWorksheetConfig/components/Qr';
 import { getPageConfig } from 'src/pages/FormExtend/utils';
 import { getRequest } from 'src/utils/common';
 import { getFormData, getPublicWorksheet, getPublicWorksheetInfo } from './action';
 import { FILL_STATUS } from './enum';
 import FillWorksheet from './FillWorksheet';
-import NotFillStatus from './NotFillStatus';
 import { openPublicWorksheetPayment } from './payment';
 import { getAfterSubmitJumpUrl } from './utils';
 import './index.less';
+
+const Qr = lazy(() => import('src/pages/FormExtend/PublicWorksheetConfig/components/Qr'));
+const NotFillStatus = lazy(() => import('./NotFillStatus'));
 
 const TopBar = styled.div(({ color }) => `height: 4px; background: ${color}; opacity: 1; border-radius: 0;`);
 
@@ -344,7 +345,11 @@ export default class PublicWorksheet extends React.Component<any, any> {
                         this.setState({ qrurl });
                       }}
                     >
-                      <Qr url={qrurl} />
+                      {qrurl && (
+                        <Suspense fallback={null}>
+                          <Qr url={qrurl} />
+                        </Suspense>
+                      )}
                     </div>
                   </Absolute>
                 )}
@@ -387,26 +392,28 @@ export default class PublicWorksheet extends React.Component<any, any> {
                   <Button onClick={this.loadPublicWorksheet}>{_l('重试')}</Button>
                 </div>
               ) : !isFill ? (
-                <NotFillStatus
-                  publicWorksheetInfo={publicWorksheetInfo}
-                  status={status}
-                  onRefill={async () => {
-                    const formData = await getFormData(publicWorksheetInfo, FILL_STATUS.NORMAL);
-                    this.setState({
-                      status: FILL_STATUS.NORMAL,
-                      formData,
-                      publicWorksheetInfo: {
-                        ...publicWorksheetInfo,
-                        completeNumber: publicWorksheetInfo.completeNumber + 1,
-                      },
-                    });
-                    $('.scrollViewContainer .scroll-viewport').scrollTop(0);
-                  }}
-                  formData={formData}
-                  rules={rules}
-                  fillData={this.state.fillData}
-                  submitRes={submitRes}
-                />
+                <Suspense fallback={null}>
+                  <NotFillStatus
+                    publicWorksheetInfo={publicWorksheetInfo}
+                    status={status}
+                    onRefill={async () => {
+                      const formData = await getFormData(publicWorksheetInfo, FILL_STATUS.NORMAL);
+                      this.setState({
+                        status: FILL_STATUS.NORMAL,
+                        formData,
+                        publicWorksheetInfo: {
+                          ...publicWorksheetInfo,
+                          completeNumber: publicWorksheetInfo.completeNumber + 1,
+                        },
+                      });
+                      $('.scrollViewContainer .scroll-viewport').scrollTop(0);
+                    }}
+                    formData={formData}
+                    rules={rules}
+                    fillData={this.state.fillData}
+                    submitRes={submitRes}
+                  />
+                </Suspense>
               ) : (
                 <FillWorksheet
                   langDropdown={langDropdown}

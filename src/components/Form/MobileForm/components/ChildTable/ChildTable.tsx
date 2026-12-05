@@ -73,6 +73,8 @@ const HorizontalChildTableContent = styled.div`
       padding-left: env(safe-area-inset-left);
       padding-right: constant(safe-area-inset-right);
       padding-right: env(safe-area-inset-right);
+      max-height: 100vh;
+      max-width: 100vw;
       max-height: 100dvh;
       max-width: 100dvw;
     `}

@@ -10,13 +10,20 @@
     </head>
     <body>
         <script>
-            var href = location.href;
+            var query = new URL(location.href).searchParams;
+            var code = query.get('code');
+            var state = query.get('state');
+            var returnUrl = query.get('returnUrl');
+            var authUrl = query.get('authUrl');
 
-            if (href.indexOf('code=') > -1 && href.indexOf('state=') > -1) {
-                var returnUrl = decodeURIComponent(href.slice(href.indexOf('returnUrl=') + 10));
-                location.replace(returnUrl.indexOf('?') < 0 ? returnUrl.replace(/&/, '?') : returnUrl);
-            } else {
-                location.replace(decodeURIComponent(href.slice(href.indexOf('authUrl=') + 8)));
+            if (code && state && returnUrl) {
+                var target = new URL(returnUrl);
+                ['time', 'code', 'state', 'appid'].forEach(function (key) {
+                    if (query.has(key)) target.searchParams.set(key, query.get(key));
+                });
+                location.replace(target.href);
+            } else if (authUrl) {
+                location.replace(authUrl);
             }
         </script>
     </body>

@@ -85,7 +85,7 @@
       color: var(--color-on-app-ink-40) !important;
     }
     .workSheetItem .nameWrap {
-      color: rgb(21, 21, 21) !important;
+      color: var(--color-on-app-ink-80) !important;
     }
     .appConfigIcon > .icon,
     .appIntroIcon,
@@ -363,7 +363,7 @@
   }
 
   .appFixed {
-    border-radius: 13px;
+    border-radius: var(--radius-pill);
     color: var(--color-white);
     line-height: 22px;
     box-sizing: border-box;
@@ -375,7 +375,7 @@
     background: #fd7558;
   }
   .appUpgrade {
-    border-radius: 13px;
+    border-radius: var(--radius-pill);
     color: var(--color-white);
     line-height: 22px;
     box-sizing: border-box;
@@ -404,7 +404,7 @@
       align-items: center;
       padding: var(--space-2);
       background: var(--color-primary-10);
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       margin: 0 5px 0 10px;
       cursor: pointer;
       width: max-content;
@@ -415,7 +415,7 @@
 
     .backlogWrap {
       padding: 5px 5px;
-      border-radius: 20px;
+      border-radius: var(--radius-pill);
       position: relative;
       &:hover {
         background: var(--color-primary-10);
@@ -424,7 +424,7 @@
 
     .count {
       color: var(--color-white);
-      border-radius: 20px;
+      border-radius: var(--radius-pill);
       min-width: 20px;
       height: 20px;
       /* 徽标底用实心档：白字压 --color-error 只有 3.68，而徽标是 12px 白字、要 4.5；换成 --color-error-solid 后 5.62。
@@ -439,7 +439,7 @@
     .weakCount {
       height: 7px;
       width: 7px;
-      border-radius: 20px;
+      border-radius: var(--radius-pill);
       background-color: var(--color-error);
       position: absolute;
       right: 6px;
@@ -601,7 +601,7 @@
       padding: 2px 7px;
       margin-right: 10px;
       cursor: pointer;
-      border-radius: 20px;
+      border-radius: var(--radius-pill);
       position: relative;
       &:hover {
         background-color: var(--color-primary-10);
@@ -609,7 +609,7 @@
     }
     .count {
       color: var(--color-white);
-      border-radius: 20px;
+      border-radius: var(--radius-pill);
       font-size: var(--font-xs);
       padding: 0 var(--space-1);
       height: 20px;
@@ -624,7 +624,7 @@
     .weakCount {
       height: 7px;
       width: 7px;
-      border-radius: 20px;
+      border-radius: var(--radius-pill);
       background-color: var(--color-error);
       position: absolute;
       right: 6px;

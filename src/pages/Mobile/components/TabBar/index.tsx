@@ -7,7 +7,7 @@ import { pathCompletion } from 'src/utils/common';
 import './index.less';
 
 let TabBar = class TabBar extends Component<any, any> {
-  constructor(props) {
+  constructor(props: any) {
     super(props);
   }
 

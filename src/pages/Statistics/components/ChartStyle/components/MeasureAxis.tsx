@@ -2,7 +2,7 @@ import { Component, Fragment } from 'react';
 import { Input } from 'antd';
 
 export default class MeasureAxis extends Component<any, any> {
-  constructor(props) {
+  constructor(props: any) {
     super(props);
   }
   override render() {

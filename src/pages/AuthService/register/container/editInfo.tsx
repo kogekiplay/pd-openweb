@@ -10,7 +10,8 @@ import DepDropDown from 'src/pages/AuthService/components/DepDropDown.jsx';
 import { ActionResult } from 'src/pages/AuthService/config.js';
 import { getDepartmentInfo } from 'src/pages/AuthService/register/util.js';
 import { getMingoAnonymousReturnUrl, registerSuc } from 'src/pages/AuthService/util.js';
-import { encrypt, getRequest, pathCompletion } from 'src/utils/common';
+import { getRequest, pathCompletion } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 import { mdAppResponse } from 'src/utils/project';
 
 const Wrap = styled.div`

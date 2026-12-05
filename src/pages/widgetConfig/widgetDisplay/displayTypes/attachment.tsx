@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import { CommonDisplay } from '../../styled';
 
-export default function Attachment(props) {
+export default function Attachment(props: { data: { hint?: string } }) {
   return (
     <CommonDisplay>
       <div className="intro">

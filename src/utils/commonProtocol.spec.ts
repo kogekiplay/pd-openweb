@@ -7,10 +7,11 @@ const lodash = require('lodash');
 const queryString = require('query-string').default;
 const requests: unknown[] = [];
 class FakeEncrypt {
+  static encrypted: string | false = 'encrypted';
   setPublicKey(_value: string) {}
   encrypt(value: string) {
     requests.push(JSON.parse(value));
-    return 'encrypted';
+    return FakeEncrypt.encrypted;
   }
 }
 const window = {
@@ -44,7 +45,6 @@ interface Helpers {
   cutStringWithHtml(value: string, length: number, rows: number): string;
   calcDate(date: unknown, expression: string): { result?: { valueOf(): number }; error?: unknown };
   formatFileSize(size?: string | number | null, precision?: number, space?: string, units?: string[]): string;
-  encrypt(text: unknown): string;
   downloadFile(url: string): string;
   countChar(value: string, expression: string): number;
 }
@@ -53,7 +53,6 @@ const imports: Record<string, unknown> = {
   moment,
   lodash,
   events: require('events'),
-  jsencrypt: { __esModule: true, default: FakeEncrypt },
   'query-string': { __esModule: true, default: queryString },
   'src/api/appManagement': {},
   'src/api/qiniu': {},
@@ -168,9 +167,30 @@ assert.equal(
 );
 assert.equal(helpers.calcDate('2026-01-02', '+1Q').result?.valueOf(), dayjs('2026-01-02').add(1, 'Q').valueOf());
 assert.deepEqual(helpers.calcDate(null, '+1d'), { error: true });
-helpers.encrypt({ [Symbol.toPrimitive]: (hint: string) => hint + '&value' });
-assert.equal((requests.at(-1) as { data: string }).data, 'string%26value');
-assert.throws(() => helpers.encrypt(Symbol('not text')), /Symbol/);
+const rsa = { exports: { encrypt: (_text: unknown): string | false => false } };
+new Function('module', 'exports', 'require', transformFileSync(path.join(__dirname, 'services/security/encryption.ts')).code)(
+  rsa,
+  rsa.exports,
+  (name: string) => {
+    if (name === 'jsencrypt') return FakeEncrypt;
+    if (name === 'src/utils/enum') return { PUBLIC_KEY: 'key' };
+    if (name === 'moment') return moment;
+    throw new Error('Unstubbed RSA dependency ' + name);
+  },
+);
+const { encrypt } = rsa.exports;
+const before = Date.now();
+assert.equal(encrypt({ [Symbol.toPrimitive]: (hint: string) => hint + '&value' }), 'encrypted');
+const encrypted = requests.at(-1) as { data: string; expire: number };
+assert.equal(encrypted.data, 'string%26value');
+assert.ok(encrypted.expire >= before && encrypted.expire <= Date.now());
+assert.equal(encrypt('口令?#%'), 'encrypted');
+assert.equal((requests.at(-1) as { data: string }).data, encodeURIComponent('口令?#%'));
+assert.throws(() => encrypt(Symbol('not text')), /Symbol/);
+assert.equal(requests.length, 2);
+assert.equal(Object.hasOwn(helpers, 'encrypt'), false);
+FakeEncrypt.encrypted = false;
+assert.equal(encrypt('oversized'), false, 'The synchronous RSA leaf preserves its native failure result');
 window.isDingTalk = true;
 assert.equal(
   helpers.downloadFile('https://example.test/file'),

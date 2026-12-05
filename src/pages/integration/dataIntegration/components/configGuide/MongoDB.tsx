@@ -1,6 +1,6 @@
 import './index.less';
 
-export default function MongoDBGuide(props) {
+export default function MongoDBGuide(props: { type: string }) {
   const { type } = props;
   return type === 'source' ? (
     <div className="guideContent">

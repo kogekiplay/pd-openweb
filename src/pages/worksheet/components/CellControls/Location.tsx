@@ -1,10 +1,11 @@
-import React, { forwardRef, useImperativeHandle } from 'react';
+import React, { forwardRef, lazy, Suspense, useImperativeHandle } from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
-import MDMap from 'ming-ui/components/amap/MDMap';
 import { browserIsMobile } from 'src/utils/common';
 import { isKeyBoardInputChar } from 'src/utils/common';
 import EditableCellCon from '../EditableCellCon';
+
+const MDMap = lazy(() => import('ming-ui/components/amap/MDMap'));
 
 function Location(props, ref) {
   const { className, style, cell, editable, updateCell, onClick, updateEditingStatus, onValidate } = props;
@@ -61,28 +62,30 @@ function Location(props, ref) {
           </span>
         )}
         {isediting && (
-          <MDMap
-            isMobile={browserIsMobile()}
-            allowCustom={advancedSetting.allowcustom === '1'}
-            distance={enumDefault2 ? parseInt(advancedSetting.distance, 10) : 0}
-            defaultAddress={locationData || null}
-            onAddressChange={({ lng, lat, address, name }: { name?: string; [key: string]: any }) => {
-              const newValue = JSON.stringify({ x: lng, y: lat, address, title: name });
-              updateCell({
-                value: newValue,
-              });
-              // 定位通过地图浮层即时提交，不走输入/失焦校验流程；必填报错后重新定位需主动重新校验，
-              // 以清掉持久化在 cellErrors 中的旧错误，否则错误状态不会重置。
-              if (typeof onValidate === 'function') {
-                onValidate(newValue);
-              }
+          <Suspense fallback={null}>
+            <MDMap
+              isMobile={browserIsMobile()}
+              allowCustom={advancedSetting.allowcustom === '1'}
+              distance={enumDefault2 ? parseInt(advancedSetting.distance, 10) : 0}
+              defaultAddress={locationData || null}
+              onAddressChange={({ lng, lat, address, name }: { name?: string; [key: string]: any }) => {
+                const newValue = JSON.stringify({ x: lng, y: lat, address, title: name });
+                updateCell({
+                  value: newValue,
+                });
+                // 定位通过地图浮层即时提交，不走输入/失焦校验流程；必填报错后重新定位需主动重新校验，
+                // 以清掉持久化在 cellErrors 中的旧错误，否则错误状态不会重置。
+                if (typeof onValidate === 'function') {
+                  onValidate(newValue);
+                }
 
-              updateEditingStatus(false);
-            }}
-            onClose={() => {
-              updateEditingStatus(false);
-            }}
-          />
+                updateEditingStatus(false);
+              }}
+              onClose={() => {
+                updateEditingStatus(false);
+              }}
+            />
+          </Suspense>
         )}
       </React.Fragment>
     </EditableCellCon>

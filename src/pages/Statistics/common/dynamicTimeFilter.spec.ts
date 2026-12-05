@@ -60,7 +60,8 @@ function declaration(file: string, name: string): string {
   const node = ast.program.body.find(s => {
     const d = s.type === 'ExportNamedDeclaration' ? s.declaration : s;
     return (
-      d?.type === 'VariableDeclaration' && d.declarations.some(v => v.id.type === 'Identifier' && v.id.name === name)
+      (d?.type === 'VariableDeclaration' && d.declarations.some(v => v.id.type === 'Identifier' && v.id.name === name)) ||
+      (d?.type === 'FunctionDeclaration' && d.id?.name === name)
     );
   });
   assert.ok(node?.start != null && node.end != null, name);
@@ -280,8 +281,12 @@ async function verifyConsumers() {
   let state = invoke(reducer, undefined, [undefined, { type: 'init' }]);
   const requestAction = { type: 'fixture-request' };
   const requests: unknown[] = [];
+  const cacheIdAction = declaration(actionsPath, 'getReportSingleCacheId');
+  const requestLifecycle = cacheIdAction.includes('runRequest(')
+    ? ['requestsByStore', 'getRequests', 'cancelRequests', 'runRequest'].map(name => declaration(actionsPath, name))
+    : [];
   const actions = load(
-    declaration(actionsPath, 'changeCurrentReport') + '\n' + declaration(actionsPath, 'getReportSingleCacheId'),
+    [...requestLifecycle, declaration(actionsPath, 'changeCurrentReport'), cacheIdAction].join('\n'),
     actionsPath,
     {},
     {
@@ -315,8 +320,7 @@ async function verifyConsumers() {
   assert.equal(read(report, 'retained'), 'report-data');
   assert.equal(read(read(report, 'filter'), 'dynamicFilter'), dynamic(component));
   const thunk = call(actions, 'getReportSingleCacheId', [{ isPersonal: false, match: null, contrastType: 0 }]);
-  invoke(thunk, undefined, [dispatch, getState]);
-  await Promise.resolve();
+  await invoke(thunk, undefined, [dispatch, getState]);
   assert.equal(requests.length, 1);
   assert.equal(read(requests[0], 'dynamicFilter'), dynamic(component));
   assert.equal(read(read(requests[0], 'dynamicFilter'), 'startUnit'), 3);

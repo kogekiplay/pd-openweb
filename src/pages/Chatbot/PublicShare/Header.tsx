@@ -9,10 +9,11 @@ import { pathCompletion } from 'src/utils/common';
 
 const Con = styled.div`
   width: 100%;
-  height: 50px;
+  min-height: 50px;
+  padding: env(safe-area-inset-top, 0px) var(--space-5) 0;
+  box-sizing: border-box;
   flex-shrink: 0;
   border-bottom: 1px solid var(--color-border-primary);
-  padding: 0 var(--space-5);
   .hap-logo {
     width: 32px;
     height: 32px;
@@ -44,7 +45,11 @@ const Con = styled.div`
     }
   }
   &.isFooter {
-    padding: 0 15px;
+    height: auto;
+    min-height: 50px;
+    padding: var(--space-2) 15px calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    border-bottom: none;
+    border-top: 1px solid var(--color-border-primary);
     > div {
       flex-direction: row;
       width: 100%;
@@ -98,9 +103,15 @@ const WrappedButton = styled(Button)`
     }
   }
   &.new-chat {
-    color: var(--color-white) !important;
+    background-color: var(--color-primary-solid) !important;
+    border-color: var(--color-primary-solid) !important;
+    color: var(--color-on-primary) !important;
     .icon {
-      color: var(--color-white) !important;
+      color: var(--color-on-primary) !important;
+    }
+    &:hover {
+      background-color: var(--color-primary-solid-hover) !important;
+      border-color: var(--color-primary-solid-hover) !important;
     }
   }
   &.urlQrCode {
@@ -123,8 +134,8 @@ const QrCode = styled.div`
   background-color: var(--color-background-primary);
   border-radius: var(--radius-sm);
   padding: var(--space-4);
-  background-color: var(--color-background-primary);
-  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--color-border-secondary);
+  box-shadow: var(--shadow-md);
   img {
     width: 100% !important;
     height: 100% !important;

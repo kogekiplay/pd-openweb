@@ -391,6 +391,20 @@ const ON_DEMAND_WORKSHEET_PATTERNS = [
   /[\\/]worksheet[\\/]common[\\/]WorksheetBody[\\/]ImportDataFromExcel[\\/](?:index\.ts|ImportDataFromExcel\.tsx|ImportExcel[\\/]|ImportConfig[\\/]|ConfigControl[\\/])/,
   /[\\/]worksheet[\\/]common[\\/]PrintQrBarCode[\\/](?!(?:enum|genQrDataurl)\.ts(?:[?|]|$))/,
 ];
+// These implementations can share async routes without joining any HTML's eager shared chunks.
+const INTERACTION_ONLY_PATTERNS = [
+  /[\\/]WorksheetRecordLog[\\/](?!enum\.ts(?:[?|]|$))[^\\/]/,
+  /[\\/]PageHeader[\\/]components[\\/]GlobalSearch[\\/](?:index\.|paletteUtils\.)/,
+  /[\\/]src[\\/]pages[\\/]globalSearch[\\/]utils\.ts(?:[?|]|$)/,
+  /[\\/]node_modules[\\/](?:diff|signature_pad|jsencrypt)[\\/]/,
+  /[\\/]node_modules[\\/]@mdfe[\\/]qrcode-base[\\/]/,
+  /[\\/]src[\\/]utils[\\/]services[\\/]security[\\/]encryption\.ts(?:[?|]|$)/,
+  /[\\/]src[\\/](?:components[\\/]ArchivedList|pages[\\/]worksheet[\\/]components[\\/]DatePickerSelect)[\\/]/,
+  /[\\/]amap[\\/](?:MDMap\.tsx|components[\\/](?:CustomLocation|OperatorIcon)\.tsx)(?:[?|]|$)/,
+  /[\\/]ming-ui[\\/]components[\\/]Signature\.tsx(?:[?|]|$)/,
+  /[\\/]Mobile[\\/]ProcessRecord[\\/]FunctionTemplateModal[\\/]/,
+  /[\\/]CityPicker[\\/](?:DesktopCityPickerPanel|MobileCityPciker)\.tsx(?:[?|]|$)/,
+];
 const DESKTOP_ASYNC_ANTD_REGEXP = /[\\/]node_modules[\\/]antd[\\/](?:es|lib)[\\/](?:table|steps|tree|pagination)[\\/]/;
 const SVG_JS_REGEXP = /[\\/]node_modules[\\/]svg\.js[\\/]/;
 const IMMUTABLE_REGEXP = /[\\/]node_modules[\\/]immutable[\\/]/;
@@ -463,6 +477,9 @@ const isDesktopAsyncVendorModule = module =>
     DESKTOP_ASYNC_VENDOR_PATTERNS.some(pattern => pattern.test(resource)),
   );
 
+const isInteractionOnlyModule = module =>
+  getModuleResourceCandidates(module).some(resource => INTERACTION_ONLY_PATTERNS.some(pattern => pattern.test(resource)));
+
 const isOnDemandWorksheetModule = module => {
   // A module's directory alone cannot distinguish a dialog implementation from a shared helper.
   const resource = module.resource || module.nameForCondition?.() || module.identifier?.() || '';
@@ -477,6 +494,7 @@ const shouldSplitModule = module =>
   !isGunterViewImplementation(module) &&
   !isDesktopAsyncVendorModule(module) &&
   !isOnDemandWorksheetModule(module) &&
+  !isInteractionOnlyModule(module) &&
   // The desktop HTML loads common eagerly, even when all of a module's callers are lazy.
   !getModuleResourceCandidates(module).some(
     resource => ON_DEMAND_ASSISTANT_AND_CHAT_REGEXP.test(resource) || ATTACHMENT_SHARE_REGEXP.test(resource),
@@ -505,7 +523,8 @@ const getSplitChunksConfig = alonePath => {
           minSize: 30000,
           priority: 50,
           reuseExistingChunk: true,
-          test: module => /[\\/]src[\\/]pages[\\/]worksheet[\\/]/.test(getModuleResource(module)),
+          test: module =>
+            !isInteractionOnlyModule(module) && /[\\/]src[\\/]pages[\\/]worksheet[\\/]/.test(getModuleResource(module)),
         },
         common: {
           name: 'common',
@@ -515,13 +534,17 @@ const getSplitChunksConfig = alonePath => {
           minSize: 30000,
           // 排除 ENTRIES.css 的 5 个核心样式文件，避免 basic.css / mdfont.css 被拆到 common.css
           // 导致层叠顺序错落到 animate.css 之后。
-          test: module => !isCoreCssEntryModule(module) && !isDesktopModernModule(module) && !isAppIconRecommenderModule(module),
+          test: module =>
+            !isCoreCssEntryModule(module) &&
+            !isDesktopModernModule(module) &&
+            !isAppIconRecommenderModule(module) &&
+            !isInteractionOnlyModule(module),
         },
         node_modules: {
           minSize: 30000,
           name: 'node_modules',
           minChunks,
-          test: module => !isCoreCssEntryModule(module) && isNodeModule(module),
+          test: module => !isCoreCssEntryModule(module) && !isInteractionOnlyModule(module) && isNodeModule(module),
         },
         default: false,
       },
@@ -551,7 +574,7 @@ const getSplitChunksConfig = alonePath => {
         minSize: 30000,
         name: 'node_modules',
         minChunks,
-        test: module => isNodeModule(module) && !isDesktopAsyncVendorModule(module),
+        test: module => isNodeModule(module) && !isDesktopAsyncVendorModule(module) && !isInteractionOnlyModule(module),
       },
       worksheet: {
         name: 'worksheet',

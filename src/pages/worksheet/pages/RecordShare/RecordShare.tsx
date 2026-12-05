@@ -1,6 +1,7 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { Icon, LoadDiv } from 'ming-ui';
+import { applyAppTheme, resetToPlatformTheme } from 'src/common/theme/applyThemeVars';
 import CreateByMingDaoYun from 'src/components/CreateByMingDaoYun';
 import PublicAppLangDropdown from 'src/components/PublicAppLangDropdown';
 import { browserIsMobile } from 'src/utils/common';
@@ -21,12 +22,13 @@ const RecordCon = styled.div`
 `;
 const MobileCon = styled.div`
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: var(--color-background-primary);
 `;
 const MobileHeader = styled.div`
-  height: 44px;
-  padding: 0 var(--space-3);
+  min-height: 44px;
+  padding: env(safe-area-inset-top, 0px) var(--space-3) 0;
   box-sizing: border-box;
   border-bottom: 1px solid var(--color-border-secondary);
   background: var(--color-background-primary);
@@ -39,7 +41,10 @@ const MobileHeader = styled.div`
   }
 `;
 const MobileRecordCon = styled.div`
-  height: calc(100vh - 44px);
+  flex: 1;
+  min-height: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
   overflow: hidden;
 `;
 const LoadableMobileRecordInfoModal = lazy(() =>
@@ -51,9 +56,15 @@ const LoadableRecordInfoWrapper = lazy(() => import('worksheet/common/recordInfo
 
 const RecordShare = props => {
   const { data } = props;
-  const { appId, projectId, worksheetId, rowId, viewId } = data;
+  const { appId, projectId, worksheetId, rowId, viewId, appIconColor } = data;
   const [refreshKey, setRefreshKey] = useState(0);
   const Component = isMobile ? LoadableMobileRecordInfoModal : LoadableRecordInfoWrapper;
+
+  useEffect(() => {
+    if (!appIconColor) return undefined;
+    applyAppTheme(appIconColor);
+    return resetToPlatformTheme;
+  }, [appIconColor]);
 
   if (isMobile) {
     return (

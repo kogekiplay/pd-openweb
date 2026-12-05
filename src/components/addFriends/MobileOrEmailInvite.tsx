@@ -12,7 +12,8 @@ import InviteController from 'src/api/invitation';
 import DialogSettingInviteRules from 'src/pages/Admin/user/membersDepartments/structure/components/dialogSettingInviteRules';
 import EmailInput from 'src/pages/Role/PortalCon/components/Email';
 import Tel from 'src/pages/Role/PortalCon/components/Tel';
-import { encrypt, pathCompletion } from 'src/utils/common';
+import { pathCompletion } from 'src/utils/common';
+import { loadRsaEncrypt } from 'src/utils/services/security/encryptionLoader';
 import { DETAIL_MODE, FROM_TYPE } from './enum';
 import inviteFailedDialog from './InviteFailedDialog';
 
@@ -53,9 +54,6 @@ export interface MobileInviteState {
   showDialogSettingInviteRules?: boolean | undefined;
 }
 
-/** encrypt's actual primitive result has the same native property-key text. */
-const encryptedKey = (value: string | false): string => String(value);
-
 function markInvitedRows(rows: MobileInviteState['searchData'], item: AddressBookAccountLookupRow): MobileInviteState['searchData'] {
   if (rows === null || rows === undefined) return rows;
   return rows.map(i => i === null || i === undefined ? i : i.accountId === item.accountId ? { ...i, disabled: true } : i);
@@ -64,6 +62,7 @@ function markInvitedRows(rows: MobileInviteState['searchData'], item: AddressBoo
 export default class MobileOrEmailInvite extends Component<MobileInviteProps, MobileInviteState> {
   private lookupVersion = 0;
   private lookupClosed = false;
+  private invitePending = false;
   constructor(props: MobileInviteProps) {
     super(props);
     this.state = {
@@ -146,12 +145,13 @@ export default class MobileOrEmailInvite extends Component<MobileInviteProps, Mo
   invite = (accounts: InvitationAccounts, cb?: (() => void) | undefined) => {
     const { projectId, onCancel, fromType } = this.props;
 
-    InviteController.inviteUser({
+    return InviteController.inviteUser({
       sourceId: projectId || md.global.Account.accountId,
-      accounts: accounts,
+      accounts,
       fromType,
     })
       .then(result => {
+        if (this.lookupClosed) return;
         inviteFailedDialog({
           inviteTotal: _.isObject(accounts) ? Object.keys(accounts).length : accounts['length'],
           projectId,
@@ -159,18 +159,14 @@ export default class MobileOrEmailInvite extends Component<MobileInviteProps, Mo
         });
 
         // 1代表成功
-        if (result && result.sendMessageResult === 1) {
-          onCancel();
-        }
-
-        this.setState({ loading: false });
-        if (_.isFunction(cb)) {
-          cb();
-        }
+        if (result && result.sendMessageResult === 1) onCancel();
+        if (!this.lookupClosed && _.isFunction(cb)) cb();
       })
       .catch(() => {
-        alert(_l('邀请失败'), 2);
-        this.setState({ loading: false });
+        if (!this.lookupClosed) alert(_l('邀请失败'), 2);
+      })
+      .finally(() => {
+        if (!this.invitePending && !this.lookupClosed) this.setState({ loading: false });
       });
   };
 
@@ -180,18 +176,17 @@ export default class MobileOrEmailInvite extends Component<MobileInviteProps, Mo
       return;
     }
 
-    if (this.state.loading) return;
-    this.setState({ loading: true });
-
-    this.invite({ [encryptedKey(encrypt(this.getValue()))]: '' }, () => {
-      this.setState({
-        searchData: markInvitedRows(this.state.searchData, item),
+    const value = this.getValue();
+    void this.submitInvitation(_l('邀请失败'), async encrypt => {
+      const accounts = { [String(encrypt(value))]: '' };
+      await this.invite(accounts, () => {
+        this.setState({ searchData: markInvitedRows(this.state.searchData, item) });
       });
     });
   };
 
   submit = () => {
-    const { list = [], loading, selectType } = this.state;
+    const { list = [], selectType } = this.state;
     const { needAlert } = this.props;
 
     if (needAlert) {
@@ -206,30 +201,43 @@ export default class MobileOrEmailInvite extends Component<MobileInviteProps, Mo
 
     if (list.some(i => i.isErr)) return;
 
-    if (loading) return;
-
-    this.setState({ loading: true });
-
-    let accountObj: InvitationAccounts = {};
-
-    for (var i = 0, length = list.length; i < length; i++) {
-      const accountIndex = i;
-      if (list[accountIndex] && list[accountIndex].phone) {
-        accountObj[encryptedKey(encrypt(list[accountIndex].phone))] = '';
+    if (this.invitePending || this.state.loading || this.lookupClosed) return;
+    const accounts: string[] = [];
+    for (let index = 0; index < list.length; index++) {
+      if (list[index] && list[index]!.phone) {
+        const account = list[index]!.phone;
+        if (typeof account === 'symbol') throw new TypeError('Cannot convert a Symbol value to a string');
+        accounts.push(account);
       }
     }
 
-    InviteController.getInviteAccountInfo({
-      accounts: accountObj,
-    })
-      .then(() => {
-        this.invite(accountObj);
-      })
-      .catch(() => {
-        alert(_l('邀请发送失败'), 2);
-        this.setState({ loading: false });
+    void this.submitInvitation(_l('邀请发送失败'), async encrypt => {
+      const accountObj: InvitationAccounts = {};
+      accounts.forEach(account => {
+        accountObj[String(encrypt(account))] = '';
       });
+      await InviteController.getInviteAccountInfo({ accounts: accountObj });
+      if (!this.lookupClosed) await this.invite(accountObj);
+    });
   };
+
+  private async submitInvitation(
+    failureMessage: string,
+    send: (encrypt: (value: unknown) => string | false) => Promise<void>,
+  ) {
+    if (this.invitePending || this.state.loading || this.lookupClosed) return;
+    this.invitePending = true;
+    this.setState({ loading: true });
+    try {
+      const encrypt = await loadRsaEncrypt();
+      if (!this.lookupClosed) await send(encrypt);
+    } catch {
+      if (!this.lookupClosed) alert(failureMessage, 2);
+    } finally {
+      this.invitePending = false;
+      if (!this.lookupClosed) this.setState({ loading: false });
+    }
+  }
 
   renderItem = (item: MobileInviteInput, index: number) => {
     let content: ReactNode = '';

@@ -7,7 +7,7 @@ import { reportTypes } from 'statistics/Charts/common';
 import { formatNumberFromInput } from 'src/utils/control';
 
 export default class XAxis extends Component<any, any> {
-  constructor(props) {
+  constructor(props: any) {
     super(props);
   }
   override render() {

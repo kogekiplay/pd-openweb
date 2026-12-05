@@ -3,6 +3,7 @@ import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ClickAway from 'ming-ui/components/ClickAway';
 import ajaxRequest from 'src/api/taskCenter';
@@ -161,7 +162,7 @@ class TaskToolbar extends Component<any, any> {
     return (
       <div className="flex">
         <div className="createNewTaskBtn bgColorPrimary Right hoverBgColorPrimaryDark" onClick={this.createTask}>
-          <i className="icon-plus" />
+          <Icon icon="plus" />
           {_l('新任务')}
         </div>
         {!folderId ||
@@ -174,12 +175,12 @@ class TaskToolbar extends Component<any, any> {
               >
                 {filterCount === 0 ? (
                   showFilter ? (
-                    <i className="icon-screen_active" />
+                    <Icon icon="screen_active" />
                   ) : (
-                    <i className="icon-screen_normal" />
+                    <Icon icon="screen_normal" />
                   )
                 ) : (
-                  <i className={'icon-screen_' + filterCount} />
+                  <Icon icon={'screen_' + filterCount} />
                 )}
               </span>
             </Tooltip>
@@ -188,8 +189,9 @@ class TaskToolbar extends Component<any, any> {
         {folderId && folderId !== 1 ? (
           <Tooltip title={_l('设置')}>
             <div className="Right mRight20">
-              <i
-                className="icon-settings folderSettingsBtn"
+              <Icon
+                icon="settings"
+                className="folderSettingsBtn"
                 onClick={() => this.setState({ showOperator: !this.state.showOperator })}
               />
             </div>
@@ -207,14 +209,14 @@ class TaskToolbar extends Component<any, any> {
             {isCharge || isAdmin ? (
               <Fragment>
                 <li className="bgColorPrimary" onClick={() => this.setState({ showEdit: true, showOperator: false })}>
-                  <i className="icon-hr_edit" />
+                  <Icon icon="hr_edit" />
                   {_l('重命名')}
                 </li>
                 <li
                   className="bgColorPrimary"
                   onClick={() => this.setState({ showSetFolder: true, showOperator: false })}
                 >
-                  <i className="icon-settings" />
+                  <Icon icon="settings" />
                   {_l('项目配置')}
                 </li>
                 <li className="dividerLine" />
@@ -226,7 +228,7 @@ class TaskToolbar extends Component<any, any> {
                     });
                   }}
                 >
-                  <i className="icon-task-new-copy" />
+                  <Icon icon="task-new-copy" />
                   {_l('复制项目')}
                 </li>
               </Fragment>
@@ -236,21 +238,21 @@ class TaskToolbar extends Component<any, any> {
               className="bgColorPrimary"
               onClick={() => this.setState({ showShareDialog: true, showOperator: false })}
             >
-              <i className="icon-link2" />
+              <Icon icon="link2" />
               {_l('获取链接与二维码')}
             </li>
 
             <li className="bgColorPrimary" onClick={this.openNewPage}>
-              <i className="icon-task-new-detail Font12" />
+              <Icon icon="task-new-detail" className="Font12" />
               {_l('新页面打开')}
             </li>
 
             <li className="bgColorPrimary" onClick={this.saveTemplate}>
-              <i className="icon-task_set_administrator" />
+              <Icon icon="task_set_administrator" />
               {_l('保存到我的模板')}
               <Tooltip title={_l('项目及看板名称、自定义任务内容被保存为模板的信息')} placement="bottomLeft">
                 <span className="mLeft5">
-                  <i className="icon-info" />
+                  <Icon icon="info" />
                 </span>
               </Tooltip>
             </li>
@@ -260,7 +262,7 @@ class TaskToolbar extends Component<any, any> {
                 className="bgColorPrimary"
                 onClick={() => this.setState({ showExportFolder: true, showOperator: false })}
               >
-                <i className="icon-new_excel" />
+                <Icon icon="new_excel" />
                 {_l('导出任务列表到Excel')}
               </li>
             ) : undefined}
@@ -270,7 +272,7 @@ class TaskToolbar extends Component<any, any> {
             {isCharge ? (
               <Fragment>
                 <li className="bgColorPrimary" onClick={this.updateFolderArchived}>
-                  <i className="icon-task-pigeonhole" />
+                  <Icon icon="task-pigeonhole" />
                   {isArchived ? _l('取消归档项目') : _l('归档项目')}
                 </li>
                 <li
@@ -280,7 +282,7 @@ class TaskToolbar extends Component<any, any> {
                     deleteFolder(folderId, this.props.hideNavigation);
                   }}
                 >
-                  <i className="icon-trash" />
+                  <Icon icon="trash" />
                   {_l('删除项目')}
                 </li>
               </Fragment>
@@ -294,7 +296,7 @@ class TaskToolbar extends Component<any, any> {
                   exitFolder(folderId, this.props.hideNavigation);
                 }}
               >
-                <i className="icon-groupExit" />
+                <Icon icon="groupExit" />
                 {_l('退出项目')}
               </li>
             ) : undefined}
@@ -477,13 +479,13 @@ class TaskToolbar extends Component<any, any> {
             {this.props.hideNavigation ? null : (
               <Tooltip title={isTop ? _l('取消置顶') : _l('置顶')} placement="bottomRight">
                 <span className={cx('folderTop', { active: isTop })} onClick={this.updateFolderTop}>
-                  <i className="icon-set_top" />
+                  <Icon icon="set_top" />
                 </span>
               </Tooltip>
             )}
             <Tooltip title={companyName} placement="bottomRight">
               <span className="networkLabel">
-                <i className={projectId ? 'icon-business' : 'icon-charger'} />
+                <Icon icon={projectId ? 'business' : 'charger'} />
               </span>
             </Tooltip>
             {!this.state.showEdit ? (
@@ -506,7 +508,7 @@ class TaskToolbar extends Component<any, any> {
             {auth ? (
               <Tooltip title={folderNotice ? _l('已关闭提醒') : _l('已开启提醒')} placement="bottomRight">
                 <span className="mLeft5 folderNoticeBtn" onClick={this.updateFolderNotice}>
-                  <i className={folderNotice ? 'icon-chat-bell-nopush' : 'icon-inbox'} />
+                  <Icon icon={folderNotice ? 'chat-bell-nopush' : 'inbox'} />
                 </span>
               </Tooltip>
             ) : undefined}

@@ -61,7 +61,8 @@ function boot(source: string) {
   )(types, types.exports);
   const imports: Record<string, unknown> = {
     axios: { create: () => axios, isCancel: (e: { __CANCEL__?: boolean }) => e?.__CANCEL__ === true },
-    'crypto-js': CryptoJS,
+    'crypto-js/aes': req('crypto-js/aes'),
+    'crypto-js/core': req('crypto-js/core'),
     localforage: {
       getItem: (key: string) => Promise.resolve(cache.get(key) ?? null),
       setItem: (key: string, value: unknown) => {

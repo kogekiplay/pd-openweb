@@ -3,7 +3,7 @@ export const roleList = (
   state = {
     data: [],
   },
-  action,
+  action: ReduxAction<{ data: { list: HapApi.MD.Web.Ajax.ResultModel.App.AppRole.GetAppRoleSummaryResult['roleInfos'] } }>,
 ) => {
   switch (action.type) {
     case 'UPDATE_ROLE_LIST':

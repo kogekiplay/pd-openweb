@@ -2,7 +2,7 @@ import { Dropdown, Menu } from 'antd';
 import { Icon } from 'ming-ui';
 import { SORT_LIST } from '../config';
 
-export default props => {
+export default (props: { isAsc: boolean | undefined; handleChange: (value: boolean | undefined) => void }) => {
   const { isAsc, handleChange } = props;
   return (
     <Dropdown

@@ -1,4 +1,4 @@
-import CryptoJS from 'crypto-js';
+import sha1 from 'crypto-js/sha1';
 import _ from 'lodash';
 import { mdNotification } from 'ming-ui/functions';
 import homeAppAjax from 'src/api/homeApp';
@@ -199,7 +199,7 @@ export default () => {
       const functionName: Record<number, string> = { 1: 'success', 2: 'error', 3: 'warning', 4: 'info' };
 
       mdNotification[functionName[promptType]]({
-        key: CryptoJS.SHA1(JSON.stringify(result[pushType])).toString(),
+        key: sha1(JSON.stringify(result[pushType])).toString(),
         title,
         description: content,
         duration: duration || null,

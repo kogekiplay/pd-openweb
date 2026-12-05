@@ -22,4 +22,4 @@ export const justifyInfoData = [
   { type: 'waiting', name: '', tableHeaderName: _l('状态') },
 ];
 
-export const formatter = v => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+export const formatter = (v: number | undefined) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');

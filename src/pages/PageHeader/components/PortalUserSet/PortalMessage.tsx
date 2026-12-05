@@ -22,10 +22,11 @@ const Wrap = styled.div`
   margin-right: 15px;
   .unread {
     position: absolute;
-    border-radius: 8px;
+    border-radius: var(--radius-pill);
     text-align: center;
     line-height: 12px;
     background-color: var(--color-background-primary);
+    color: var(--color-primary-text);
     z-index: 1;
     left: 22px;
     top: 50%;
@@ -33,7 +34,8 @@ const Wrap = styled.div`
     transform: translate(0px, -100%);
     font-size: var(--font-xs);
     &.isMobile {
-      background-color: var(--color-error);
+      background-color: var(--color-error-solid);
+      color: var(--color-white);
     }
   }
   .isMobile {
@@ -90,7 +92,7 @@ class PortalMessage extends Component<{ dispatch: AppDispatch; [key: string]: an
   };
   override render() {
     const { rp } = getAppFeaturesVisible();
-    const { isMobile, color } = this.props;
+    const { isMobile } = this.props;
     const { count = 0 } = this.state;
     return (
       <React.Fragment>
@@ -112,11 +114,7 @@ class PortalMessage extends Component<{ dispatch: AppDispatch; [key: string]: an
             );
           }}
         >
-          {count > 0 && (
-            <div className={cx('unread Hand', { isMobile })} style={{ color: isMobile ? '#fff' : color }}>
-              {count > 99 ? '99+' : count}
-            </div>
-          )}
+          {count > 0 && <div className={cx('unread Hand', { isMobile })}>{count > 99 ? '99+' : count}</div>}
           <i className={cx('icon icon-notifications Font20 Hand', { textTertiary: isMobile })} onClick={() => {}}></i>
         </Wrap>
         <div id="chatPanel">{rp && <PortalMg />}</div>

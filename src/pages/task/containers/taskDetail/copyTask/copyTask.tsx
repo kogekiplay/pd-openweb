@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import { Dialog } from 'ming-ui';
+import { Dialog, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { dialogSelectUser } from 'ming-ui/functions';
 import ajaxRequest from 'src/api/taskCenter';
@@ -109,53 +109,53 @@ export default class CopyTask extends Component<any, CopyTaskState> {
                 className={this.props.folderID ? 'checked checkOperation' : 'noClick checkOperation'}
                 id="copyFolderID"
               >
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('所属项目')}
               </div>
             </li>
             <li>
               <div className="checked checkOperation" id="copyChecklist">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('清单')}
               </div>
             </li>
             <li>
               <div className="checked checkOperation" id="copyTaskDesc">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('描述')}
               </div>
             </li>
             <li>
               <div className="checkOperation" id="copyChargeUser">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('负责人')}
               </div>
               <div className="chargeUserBox">
                 <img src={this.state.avatar} className="circle chargeAvatar" />
-                <i className="icon-task-folder-charge pointer" id="chargeUserBtn" />
+                <Icon icon="task-folder-charge" className="pointer" id="chargeUserBtn" />
               </div>
             </li>
             <li>
               <div className="checked checkOperation" id="copyTaskAtts">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('附件')}
               </div>
             </li>
             <li>
               <div className="checkOperation" id="copyMembers">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('任务参与者')}
               </div>
             </li>
             <li>
               <div className="checked checkOperation" id="copyCategory">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('标签')}
               </div>
             </li>
             <li>
               <div className="checkOperation" id="copyDeadline">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('计划起止时间')}
               </div>
             </li>
@@ -166,18 +166,18 @@ export default class CopyTask extends Component<any, CopyTaskState> {
           <ul>
             <li>
               <div className="checked checkOperation" id="copySubTask">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('子任务')}
                 <Tooltip title={_l('子任务将包含以上所选的复制内容')}>
                   <span className="mLeft5 copyTip">
-                    <i className="icon-info" />
+                    <Icon icon="info" />
                   </span>
                 </Tooltip>
               </div>
             </li>
             <li>
               <div className="checkOperation" id="hasSubTasksChargeUser">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('子任务负责人')}
               </div>
             </li>

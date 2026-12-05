@@ -23,6 +23,11 @@ const Con = styled.div`
   display: flex;
   padding: 6px 0;
   align-items: center;
+  min-width: 0;
+  &.mobile {
+    padding-top: calc(6px + env(safe-area-inset-top, 0px));
+    gap: var(--space-2);
+  }
   .sheetHeader {
     padding-right: 0;
     .batchOperateCon,
@@ -54,8 +59,15 @@ const Con = styled.div`
     }
   }
   button.addRecord {
-    border-color: var(--app-primary-color);
-    background: var(--app-primary-color);
+    border-color: var(--color-primary-solid);
+    background: var(--color-primary-solid);
+    color: var(--color-on-primary);
+    &:hover,
+    &:focus {
+      border-color: var(--color-primary-solid-hover);
+      background: var(--color-primary-solid-hover);
+      color: var(--color-on-primary);
+    }
   }
 `;
 

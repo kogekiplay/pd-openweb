@@ -3,7 +3,10 @@ import { Checkbox } from 'ming-ui';
 import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widgetConfig/util/setting';
 
 // 操作设置
-export default function AttachmentOperate(props) {
+export default function AttachmentOperate(props: {
+  data: Parameters<typeof handleAdvancedSettingChange>[0];
+  onChange: (value: ReturnType<typeof handleAdvancedSettingChange>) => void;
+}) {
   const { data, onChange } = props;
   const {
     allowupload = '1',

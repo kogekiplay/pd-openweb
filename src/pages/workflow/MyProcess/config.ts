@@ -142,7 +142,7 @@ export const covertTime = (time: number) => {
   }`;
 };
 
-export const getStateParam = tab => {
+export const getStateParam = (tab: number) => {
   let param = {};
 
   if (tab === TABS.WAITING_APPROVE) {

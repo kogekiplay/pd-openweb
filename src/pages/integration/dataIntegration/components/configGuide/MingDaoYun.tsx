@@ -1,6 +1,6 @@
 import './index.less';
 
-export default function MingDaoYunGuide(props) {
+export default function MingDaoYunGuide(props: { type: string }) {
   const { type } = props;
   return type === 'source' ? (
     <div className="guideContent">

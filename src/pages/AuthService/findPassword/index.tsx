@@ -16,7 +16,7 @@ import { getAccountTypes, hasCaptcha } from 'src/pages/AuthService/util.js';
 import { validation } from 'src/pages/AuthService/util.js';
 import { navigateTo } from 'src/router/navigateTo';
 import { getRequest } from 'src/utils/common';
-import { encrypt } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 import From from './Form';
 
 const keys = [getAccountTypes(true), 'code', 'setPassword'];

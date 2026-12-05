@@ -18,7 +18,7 @@
  * ----
  *   - 清单【外】的任何文件出现 strict 诊断 -> 失败。新文件、新目录、
  *     以及原本干净的文件退化，全都落在这一条里。
- *   - 清单【内】的文件出现诊断 -> 放行（那是已知存量）。
+ *   - 清单【内】的文件按 TS 诊断码分别限额，只允许持平或减少。
  *   - 清单里的文件已经不存在 -> 失败，要求清理，避免清单里攒死条目。
  *   - 清单里的文件已经达标 -> 提示可以跑 --shrink 把它踢出去（不强制失败，
  *     免得一次大范围修复变成「必须同时改清单」的连锁）。
@@ -33,7 +33,9 @@
  * 用法：
  *   node scripts/typecheck/tsc-strict-gate.ts            # 校验
  *   node scripts/typecheck/tsc-strict-gate.ts --shrink   # 把已达标的文件移出清单（棘轮收紧）
+ *   node scripts/typecheck/tsc-strict-gate.ts --shrink --bootstrap-from <诊断输出> # 从原始基线迁移旧清单
  *   node scripts/typecheck/tsc-strict-gate.ts --stats    # 打印全仓 strict 进度
+ *   STRICT_DEBT_BASE_REF=<目标分支或提交> ...             # 同时校验清单配额没有被调高
  *   SKIP_TYPECHECK=1 ...                                 # 与既有闸门一致的跳过开关
  */
 const fs = require('fs');
@@ -47,6 +49,8 @@ const DEBT = path.join(__dirname, 'strict-debt.json');
 const args = process.argv.slice(2);
 const SHRINK = args.includes('--shrink');
 const STATS = args.includes('--stats');
+const BOOTSTRAP = args.indexOf('--bootstrap-from');
+const FLOOR = 1000;
 
 // 与 tsc-gate.js 同款的诊断头行解析。缩进行是同一条诊断的展开说明，不单独计数。
 const HEAD = /^(\S[^(]*)\((\d+),(\d+)\): (error|warning) (TS\d+): (.*)$/;
@@ -62,7 +66,70 @@ const TARGET_FLAGS = [
   '--noPropertyAccessFromIndexSignature',
 ];
 
-type DiagnosticMap = Map<string, string[]>;
+type Diagnostic = { code: string; line: string };
+type DiagnosticMap = Map<string, Diagnostic[]>;
+type CodeCounts = Record<string, number>;
+type Debt = { files: string[]; counts?: Record<string, CodeCounts> };
+
+function normalizeFile(file: string) {
+  const normalized = file.replace(/\\/g, '/');
+  return path.posix.normalize(path.isAbsolute(normalized) ? path.relative(ROOT, normalized) : normalized);
+}
+
+function countCodes(diagnostics: Diagnostic[]): CodeCounts {
+  const counts: CodeCounts = {};
+  for (const { code } of diagnostics) counts[code] = (counts[code] ?? 0) + 1;
+  return counts;
+}
+
+function readDebt(raw: string): Debt {
+  const { files, counts } = JSON.parse(raw) as Debt;
+  if (!Array.isArray(files) || files.some(file => typeof file !== 'string' || !file || file !== normalizeFile(file)) ||
+      new Set(files).size !== files.length) {
+    throw new Error('欠债文件清单无效');
+  }
+  if (counts !== undefined && (
+    !counts || typeof counts !== 'object' || Array.isArray(counts) || Object.keys(counts).length !== files.length ||
+    files.some(file => {
+      const codes = counts[file];
+      return !Object.hasOwn(counts, file) || !codes || typeof codes !== 'object' || Array.isArray(codes) ||
+        !Object.keys(codes).length || Object.entries(codes).some(([code, count]) =>
+          !/^TS\d+$/.test(code) || !Number.isSafeInteger(count) || count <= 0,
+        );
+    })
+  )) {
+    throw new Error('逐码配额无效或与欠债文件清单不一致');
+  }
+  return counts === undefined ? { files } : { files, counts };
+}
+
+function countDebt(files: string[], diagnostics: DiagnosticMap): Debt {
+  return { files, counts: Object.fromEntries(files.map(file => [file, countCodes(diagnostics.get(file) ?? [])])) };
+}
+
+function quotaRegressions(current: Debt, baseline: Debt): string[] {
+  const listed = new Set(baseline.files);
+  return current.files.flatMap(file => {
+    if (!listed.has(file)) return [`${file} 不在欠债清单里`];
+    if (!baseline.counts) return [];
+    return Object.entries(current.counts?.[file] ?? {}).flatMap(([code, count]) => {
+      const maximum = baseline.counts?.[file]?.[code] ?? 0;
+      return count > maximum ? [`${file} ${code}: ${maximum} -> ${count}`] : [];
+    });
+  });
+}
+
+function writeDebt(debt: Debt) {
+  const dir = fs.mkdtempSync(path.join(path.dirname(DEBT), '.strict-debt-'));
+  try {
+    const file = path.join(dir, 'strict-debt.json');
+    fs.writeFileSync(file, `${JSON.stringify(debt, null, 2)}\n`);
+    fs.renameSync(file, DEBT);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 interface StrictRunResult {
   out: string;
   ms: number;
@@ -100,10 +167,11 @@ function parse(out: string): DiagnosticMap {
   for (const line of out.split('\n')) {
     const m = line.match(HEAD);
     if (!m) continue;
-    const file = m[1];
-    if (file === undefined) continue;
+    const [, filename, , , , code] = m;
+    if (!filename || !code) continue;
+    const file = normalizeFile(filename);
     if (!byFile.has(file)) byFile.set(file, []);
-    byFile.get(file)?.push(line);
+    byFile.get(file)?.push({ code, line });
   }
 
   return byFile;
@@ -129,13 +197,13 @@ function allCompiledFiles() {
   }
   // --cached 与 --others 理论上不重叠，去重只是保险；泛型必须写，否则推成 Set<unknown>
   return (
-    [...new Set<string>(String(res.stdout || '').split('\n'))]
+    [...new Set<string>(String(res.stdout || '').split('\n').map(normalizeFile))]
       // 【两个后缀都要排】spec 是测试脚手架不是产品代码，口径要和差分门禁
       //（tsconfig.gate.json 的 exclude）一致。2026-09-15 把 69 个 spec 改成 .ts
       // 时这里还只排 .spec.js，它们整批混进来，把「strict-clean 605/4252」
       // 一夜刷成「674/4321」——进度数字凭空虚高 69，而产品代码一行没改。
       // 它们由 tsconfig.tools.json 的零容忍门禁负责。
-      .filter((f: string) => /\.tsx?$/.test(f) && !f.startsWith('src/library/') && !/\.spec\.(js|ts)$/.test(f))
+      .filter((f: string) => /\.tsx?$/.test(f) && !f.startsWith('src/library/') && !/\.spec\.(js|ts)$/.test(f) && fs.existsSync(path.join(ROOT, f)))
   );
 }
 
@@ -149,11 +217,11 @@ const byFile = parse(out);
 const compiled = allCompiledFiles();
 // 未定义标识符由 tsc 接管 ESLint no-undef 的职责，欠债清单不能豁免。
 const undefinedNames = compiled.flatMap((f: string) =>
-  (byFile.get(f) || []).filter((line: string) => /error TS(?:2304|2552|18004|2662|2663):/.test(line)),
+  (byFile.get(f) || []).filter(({ code }) => /^TS(?:2304|2552|18004|2662|2663)$/.test(code)),
 );
 if (undefinedNames.length) {
   console.error(`未定义标识符门禁失败：${undefinedNames.length} 条，strict 欠债清单不能豁免。`);
-  undefinedNames.slice(0, 40).forEach((line: string) => console.error(`  ${line}`));
+  undefinedNames.slice(0, 40).forEach(({ line }) => console.error(`  ${line}`));
   process.exit(1);
 }
 const dirty = compiled.filter((f: string) => byFile.has(f));
@@ -167,7 +235,6 @@ const clean = compiled.filter((f: string) => !byFile.has(f));
 // 阈值取 1000：本仓 strict 全量长期在 5 万条以上，跌到四位数以下一定是出事了。
 // 【等欠债真的快清完时记得下调这个阈值】它到那时会从安全网变成绊脚石。
 const totalDiagnostics = [...byFile.values()].reduce((a, l) => a + l.length, 0);
-const FLOOR = 1000;
 if (totalDiagnostics < FLOOR) {
   console.error(
     chalk.red(
@@ -187,17 +254,7 @@ if (STATS) {
       `已 strict-clean ${clean.length} / ${compiled.length} 个文件（${((clean.length / compiled.length) * 100).toFixed(1)}%）`,
     ),
   );
-  // 错误码 -> 条数。不写类型的话 Object.entries 推出来是 [string, unknown][]，
-  // 下面 b[1] - a[1] 当场报「算术运算的操作数类型不对」。
-  const codes: Record<string, number> = {};
-  for (const lines of byFile.values()) {
-    for (const l of lines) {
-      const match = l.match(/(TS\d+)/);
-      const c = match?.[1];
-      if (!c) continue;
-      codes[c] = (codes[c] || 0) + 1;
-    }
-  }
+  const codes = countCodes([...byFile.values()].flat());
   console.log(chalk.gray('  Top 错误码：'));
   Object.entries(codes)
     .sort((a, b) => b[1] - a[1])
@@ -206,68 +263,72 @@ if (STATS) {
   process.exit(0);
 }
 
+let debt: Debt;
+let comparison: Debt | undefined;
+let bootstrap: Debt | undefined;
+try {
+  debt = readDebt(fs.readFileSync(DEBT, 'utf8'));
+  if (BOOTSTRAP !== -1) {
+    const source = args[BOOTSTRAP + 1];
+    if (!SHRINK || debt.counts || !source || source.startsWith('--')) {
+      throw new Error('--bootstrap-from 仅在旧清单首次 --shrink 时接收基线编译输出');
+    }
+    const raw: string = fs.readFileSync(source, 'utf8');
+    const baseline = parse(raw);
+    if (GLOBAL_DIAGNOSTIC.test(raw) || [...baseline.values()].reduce((total, lines) => total + lines.length, 0) < FLOOR ||
+        debt.files.some(file => !baseline.has(file))) {
+      throw new Error('基线编译输出不完整，必须覆盖旧清单中的每个文件');
+    }
+    bootstrap = countDebt(debt.files, baseline);
+  } else if (SHRINK && !debt.counts) {
+    throw new Error('首次收紧需要 --bootstrap-from 和原始基线的 strict 编译输出');
+  }
+
+  const ref = process.env['STRICT_DEBT_BASE_REF'];
+  if (ref) {
+    const result = spawnSync('git', ['show', `${ref}:scripts/typecheck/strict-debt.json`], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      maxBuffer: 4 * 1024 * 1024,
+    });
+    if (result.error || result.status !== 0) throw new Error(`无法读取 ${ref} 的 strict 欠债清单`);
+    comparison = readDebt(result.stdout);
+    if (comparison.counts && !debt.counts) throw new Error('不能从逐码清单回退为旧文件清单');
+  }
+} catch (error) {
+  console.error(chalk.red(`strict 欠债清单读取失败：${String(error)}`));
+  process.exit(2);
+}
+
+const current = countDebt(dirty.sort(), byFile);
+const offenders = quotaRegressions(current, bootstrap ?? debt);
+if (comparison) offenders.push(...quotaRegressions(debt, comparison));
+if (offenders.length) {
+  console.error(chalk.red(`\nstrict 欠债闸门失败：${offenders.length} 项欠债超出基线`));
+  offenders.slice(0, 20).forEach(message => console.error(`  ${message}`));
+  process.exit(1);
+}
+
 if (SHRINK) {
-  const prev = fs.existsSync(DEBT) ? JSON.parse(fs.readFileSync(DEBT, 'utf8')).files : [];
-  // 只减不增：这次算出来是脏的、但原先不在清单里的文件【不会】被补进来 ——
-  // 那是新引入的欠债，应当当场报错，而不是被 --shrink 悄悄接纳。
-  const next = prev.filter((f: string) => dirty.includes(f)).sort();
-  const removed = prev.length - next.length;
-  fs.writeFileSync(DEBT, `${JSON.stringify({ files: next }, null, 2)}\n`);
-  console.log(chalk.green(`欠债清单已收紧：${prev.length} -> ${next.length}（移出 ${removed}）`));
+  writeDebt(current);
+  console.log(chalk.green(`欠债清单已收紧：${debt.files.length} -> ${dirty.length}（移出 ${debt.files.length - dirty.length}）`));
   console.log(chalk.gray(`  当前 strict-clean ${clean.length} / ${compiled.length} 个文件`));
   process.exit(0);
 }
 
-if (!fs.existsSync(DEBT)) {
-  console.error(chalk.red(`找不到 ${path.relative(ROOT, DEBT)}。`));
-  process.exit(2);
-}
-
-const listed = JSON.parse(fs.readFileSync(DEBT, 'utf8')).files;
-const listedSet = new Set(listed);
-
-// 清单外出现诊断 = 新欠债。新文件、新目录、以及原本干净的文件退化都在这里。
-const offenders = dirty.filter((f: string) => !listedSet.has(f));
-// 清单里的文件已经不存在了 —— 不清掉的话清单会攒死条目，数字失真。
 const compiledSet = new Set(compiled);
-const stale = listed.filter((f: string) => !compiledSet.has(f));
-// 清单里已经达标的 —— 只提示，不失败（否则一次大范围修复会连带要求改清单）。
-const payable = listed.filter((f: string) => compiledSet.has(f) && !byFile.has(f));
-
-console.log(
-  chalk.gray(
-    `strict 欠债闸门：清单 ${listed.length} 个文件 | 全仓 strict-clean ${clean.length}/${compiled.length} | tsc ${(ms / 1000).toFixed(1)}s`,
-  ),
-);
-
-if (!offenders.length && !stale.length) {
-  console.log(chalk.green('strict 欠债闸门通过：清单外的文件全部零诊断。'));
-  if (payable.length > 0) {
-    console.log(chalk.gray(`  清单里有 ${payable.length} 个文件已达标，可跑 --shrink 把它们移出去。`));
-  }
-  process.exit(0);
-}
-
-if (offenders.length) {
-  console.error(chalk.red(`\nstrict 欠债闸门失败：${offenders.length} 个文件不在欠债清单里，却有 strict 诊断\n`));
-  for (const f of offenders.slice(0, 20)) {
-    console.error(chalk.red(`  ${f}`));
-    (byFile.get(f) || [])
-      .slice(0, 3)
-      .forEach((l: string) => console.error(chalk.gray(`    ${l.replace(`${f}`, '')}`)));
-  }
-  if (offenders.length > 20) console.error(chalk.red(`  …其余 ${offenders.length - 20} 个略`));
-  console.error(
-    chalk.yellow(
-      '\n新文件默认就该是 strict 干净的。请修好类型问题，' + '【不要】把文件加进欠债清单 —— 那份清单只减不增。',
-    ),
-  );
-}
-
+const stale = debt.files.filter(file => !compiledSet.has(file));
 if (stale.length) {
   console.error(chalk.red(`\n欠债清单里有 ${stale.length} 个文件已经不存在了，请从清单里删掉：\n`));
-  stale.slice(0, 20).forEach((f: string) => console.error(chalk.red(`  ${f}`)));
-  if (stale.length > 20) console.error(chalk.red(`  …其余 ${stale.length - 20} 个略`));
+  stale.slice(0, 20).forEach(file => console.error(`  ${file}`));
+  process.exit(1);
 }
 
-process.exit(1);
+console.log(chalk.green(
+  `strict 欠债闸门通过：清单 ${debt.files.length} 个文件 | 全仓 strict-clean ${clean.length}/${compiled.length} | tsc ${(ms / 1000).toFixed(1)}s`,
+));
+if (!debt.counts) console.log(chalk.yellow('当前为旧版文件清单，尚未锁定各 TS 诊断码次数。'));
+if (debt.files.length > dirty.length) {
+  console.log(chalk.gray(`  清单里有 ${debt.files.length - dirty.length} 个文件已达标，可跑 --shrink 把它们移出去。`));
+}
+process.exit(0);

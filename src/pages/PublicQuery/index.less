@@ -1,7 +1,7 @@
 .WorksheetSharePage {
   overflow-x: hidden;
   body {
-    background-color: rgb(245, 245, 249);
+    background-color: var(--color-background-secondary);
     overflow: auto !important;
   }
   .WorksheetShareHeaderBox {
@@ -9,10 +9,12 @@
     top: 0;
     z-index: 10;
     width: 100%;
-    height: 54px;
+    min-height: 54px;
+    padding-top: env(safe-area-inset-top, 0px);
     background: var(--color-background-primary);
     line-height: 54px;
     box-shadow: var(--shadow-md);
+    box-sizing: border-box;
     overflow-x: hidden;
 
     .HeaderBox {
@@ -101,7 +103,7 @@
       width: 100%;
       margin: var(--space-8) auto 0;
       border-radius: var(--radius-sm);
-      box-shadow: 0 3px 6px 0 rgba(0, 0, 0, 0.12);
+      box-shadow: var(--shadow-sm);
       box-sizing: border-box;
 
       .unnormalIcon {
@@ -133,15 +135,15 @@
 
   .shareConBox {
     max-width: 880px;
-    margin: 54px auto 0;
-    padding-bottom: var(--space-4);
+    margin: calc(54px + env(safe-area-inset-top, 0px)) auto 0;
+    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
     overflow-x: hidden;
   }
 
   @media screen and (max-width: 600px) {
     .shareConBox {
-      padding: 0 var(--space-2) var(--space-4);
-      margin: 54px auto 0;
+      padding: 0 var(--space-2) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+      margin: calc(54px + env(safe-area-inset-top, 0px)) auto 0;
     }
   }
 }

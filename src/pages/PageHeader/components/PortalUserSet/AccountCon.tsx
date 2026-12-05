@@ -7,7 +7,7 @@ import { captcha } from 'ming-ui/functions';
 import externalPortalAjax from 'src/api/externalPortal';
 import { ActionResult, CodeTypeEnum } from 'src/pages/AuthService/config';
 import { browserIsMobile } from 'src/utils/common';
-import { encrypt } from 'src/utils/common';
+import { loadEncryption } from 'src/utils/services/security/encryptionLoader';
 
 const AccountWrap = styled.div`
   .iti {
@@ -118,7 +118,7 @@ const AccountWrap = styled.div`
     }
   }
 `;
-let sendVerifyCodeTimer: NodeJS.Timeout | null = null;
+
 interface TelConState {
   loading: boolean;
   verifyCodeText: string;
@@ -127,6 +127,8 @@ interface TelConState {
 }
 
 class TelCon extends React.Component<any, TelConState> {
+  private sendVerifyCodeTimer?: ReturnType<typeof setInterval> | undefined;
+  private verifyAttempt?: object | undefined;
   declare mobile: HTMLInputElement | null | undefined;
   declare code: HTMLInputElement | null | undefined;
 
@@ -148,9 +150,10 @@ class TelCon extends React.Component<any, TelConState> {
 
   override componentDidUpdate(prevProps) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.type !== prevProps.type) {
-        sendVerifyCodeTimer && clearInterval(sendVerifyCodeTimer);
-        sendVerifyCodeTimer = null;
+      if (this.props.type !== prevProps.type || this.props.appId !== prevProps.appId) {
+        this.verifyAttempt = undefined;
+        clearInterval(this.sendVerifyCodeTimer);
+        this.sendVerifyCodeTimer = undefined;
         this.setState({
           verifyCodeLoading: false,
           verifyCodeText: '',
@@ -170,6 +173,8 @@ class TelCon extends React.Component<any, TelConState> {
   }
 
   override componentWillUnmount() {
+    this.verifyAttempt = undefined;
+    clearInterval(this.sendVerifyCodeTimer);
     this.iti && this.iti.destroy();
   }
 
@@ -238,36 +243,47 @@ class TelCon extends React.Component<any, TelConState> {
 
   // 获取验证码
   handleSendVerifyCode = () => {
+    if (this.verifyAttempt || this.state.verifyCodeLoading) return;
     if (this.isValid()) {
-      let callback = res => {
-        if (res.ret !== 0) {
-          this.setState({
-            verifyCodeLoading: false,
-          });
-          return;
-        } else {
-          this.setState({
-            verifyCodeLoading: true,
-          });
-        }
+      const { appId, type, inputType, account, newAccount } = this.props;
+      const verifyAccount =
+        type === 3 ? (inputType === 'phone' ? this.iti.getNumber().replace(/\s*/g, '') : newAccount) : account;
+      const attempt = {};
+      this.verifyAttempt = attempt;
+      const isCurrent = () => this.verifyAttempt === attempt && this.props.appId === appId && this.props.type === type;
+      const finish = () => {
+        if (!isCurrent()) return;
+        this.verifyAttempt = undefined;
+        this.setState({ verifyCodeLoading: false });
+      };
+      let handled = false;
+      const callback = async res => {
+        if (handled || !isCurrent()) return;
+        handled = true;
+        if (res.ret !== 0) return finish();
+        this.setState({ verifyCodeLoading: true });
 
-        let param = {
-          appId: this.props.appId,
-          // portalSmsType: this.props.type, //1：注销 2：修改手机号 3：绑定手机号（不能为0）
+        let encryptedAccount;
+        try {
+          encryptedAccount = (await loadEncryption())(verifyAccount);
+        } catch {
+          if (isCurrent()) alert(_l('验证码发送失败'), 3);
+          return finish();
+        }
+        if (!isCurrent()) return;
+
+        const param = {
+          appId,
           ticket: res.ticket,
           randStr: res.randstr,
           captchaType: md.global.getCaptchaType(),
-          codeType: this.props.type, //验证码类型(不能为0) 1：注销；2：申请修改；3：绑定新账号
-          account: encrypt(
-            this.props.type === 3
-              ? this.props.inputType === 'phone'
-                ? this.iti.getNumber().replace(/\s*/g, '')
-                : this.props.newAccount
-              : this.props.account,
-          ),
+          codeType: type, //验证码类型(不能为0) 1：注销；2：申请修改；3：绑定新账号
+          account: encryptedAccount,
         };
 
         let thenFn = data => {
+          if (!isCurrent()) return;
+          this.verifyAttempt = undefined;
           if (data.actionResult === 1) {
             this.countDown();
           } else {
@@ -297,24 +313,26 @@ class TelCon extends React.Component<any, TelConState> {
           .then(data => {
             thenFn(data);
           })
-          .catch(() => this.setState({ verifyCodeLoading: false }));
+          .catch(finish);
       };
 
-      new captcha(callback);
+      new captcha(callback, () => {
+        if (!handled) finish();
+      });
     }
   };
 
   countDown = () => {
     let seconds = 60;
     $(this.code).focus();
-    sendVerifyCodeTimer = setInterval(() => {
+    this.sendVerifyCodeTimer = setInterval(() => {
       if (seconds <= 0) {
         this.setState({
           verifyCodeText: '',
           verifyCodeLoading: false,
         });
-        clearInterval(sendVerifyCodeTimer);
-        sendVerifyCodeTimer = null;
+        clearInterval(this.sendVerifyCodeTimer);
+        this.sendVerifyCodeTimer = undefined;
       } else {
         this.setState({
           verifyCodeText: _l('%0秒后重发', seconds),

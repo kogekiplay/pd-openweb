@@ -7,7 +7,7 @@ import { SelectNodeObject } from '../components';
  * 删除记录
  */
 export default class DeleteNodeObj extends Component<any, any> {
-  onChange = selectNodeId => {
+  onChange = (selectNodeId: string) => {
     const { data, SelectNodeObjectChange } = this.props;
     const selectNodeObj = _.find(data.flowNodeList, item => item.nodeId === selectNodeId);
 

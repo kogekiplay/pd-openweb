@@ -12,7 +12,7 @@ export interface CalendarEntrypointState {
 }
 
 export default class CalendarEntrypoint extends Component<any, CalendarEntrypointState> {
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     this.state = {
       openTaskDetail: false,

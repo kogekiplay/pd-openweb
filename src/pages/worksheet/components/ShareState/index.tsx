@@ -15,15 +15,18 @@ const VerificationPassWrap = styled.div`
     border-radius: var(--radius-sm);
   }
   .ant-input:focus,
-  .ant-input-focused {
-    box-shadow: none;
+  .ant-input-focused,
+  .ant-input-affix-wrapper-focused {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
   }
   .ant-btn-primary[disabled],
   .ant-btn-primary[disabled]:hover,
   .ant-btn-primary[disabled]:focus,
   .ant-btn-primary[disabled]:active {
-    background-color: var(--color-background-secondary);
-    border: none;
+    background-color: var(--color-background-disabled);
+    border: 1px solid var(--color-border-primary);
+    color: var(--color-text-disabled);
   }
   .ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless).ant-input,
   .ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless).ant-input:hover {

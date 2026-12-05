@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSetState } from 'react-use';
 import { Pagination } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
 import { Dropdown, LoadDiv } from 'ming-ui';
+import { currentThemeMode } from 'src/common/theme/applyThemeVars';
 import StatsAjax from 'src/pages/integration/api/stats.js';
 import loadingSvg from 'src/pages/Admin/app/useAnalytics/components/loading.svg';
 import SearchInput from 'src/pages/AppHomepage/AppCenter/components/SearchInput';
@@ -19,11 +20,17 @@ import { Wrap } from './style';
  *  本文件对实例只消费 `destroy()`，故这里只声明这一条最小结构合同 —— 不声明完整 Chart 已闭环。 */
 let ajaxFetch: ApiResult | null = null;
 
+const readCssVar = (name: string) =>
+  typeof window !== 'undefined' && typeof getComputedStyle === 'function'
+    ? getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+    : '';
+
 export default function (props) {
   const chantRef = useRef<HTMLDivElement>(null);
   const g2plotComponent = useRef({});
   const lineChartRef = useRef<{ destroy: () => void } | null>(null);
   const cache = useRef({});
+  const [themeMode, setThemeMode] = useState(() => currentThemeMode());
   /** 上游 7.5.3：销毁改为经 ref 拿实例，避免模块级变量在多次渲染间残留。
    *  用 `useCallback` 固定身份，才能被卸载 cleanup 的依赖数组安全引用（定义在所有 `useEffect` 之前，避免依赖数组里的 TDZ）。 */
   const destroyChart = useCallback(() => {
@@ -89,8 +96,20 @@ export default function (props) {
   }, [destroyChart]);
 
   useEffect(() => {
+    if (typeof MutationObserver === 'undefined') return undefined;
+    const observer = new MutationObserver(() => {
+      setThemeMode(currentThemeMode());
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     chantRef.current && g2plotComponent.current.value && renderChart(history);
-  }, [chantRef.current, g2plotComponent.current.value, history]);
+  }, [chantRef.current, g2plotComponent.current.value, history, themeMode]);
 
   useEffect(() => {
     cache.current = { dimension, sort, keyWords, startTime, endTime, pageNum };
@@ -177,25 +196,32 @@ export default function (props) {
     });
   };
 
-  const isDark = window.themeMode === 'dark';
+  const isDark = themeMode === 'dark';
 
   const renderChart = (initChartData = []) => {
     const { Line } = g2plotComponent.current.value;
     destroyChart();
+    const labelFill = readCssVar('--color-text-tertiary') || undefined;
+    const axisLineStroke = readCssVar('--color-border-primary') || undefined;
+    const tickLineFill = readCssVar('--color-border-tertiary') || undefined;
+    const gridLineStroke = readCssVar('--color-border-secondary') || undefined;
+    const primaryColor = readCssVar('--color-primary') || undefined;
+    const sliderBgFill = readCssVar('--color-background-tertiary') || undefined;
+    const sliderLineFill = readCssVar('--color-border-primary') || undefined;
     const lineChart = new Line(chantRef.current, {
       data: initChartData,
       xField: 'date',
       yField: 'value',
       seriesField: 'category',
       smooth: true,
-      color: ['#61DDAA', '#1677ff'],
+      color: ['#61DDAA', primaryColor || '#1677ff'],
       xAxis: {
         label: {
-          style: { fill: isDark ? '#ffffffb0' : '#2C3542', opacity: 0.45 },
+          style: { fill: labelFill, opacity: 1 },
           formatter: date => moment(date).format(3 === dimension ? 'MM-DD' : 4 === dimension ? 'YYYY-MM' : 'HH:mm'),
         },
-        line: { style: { stroke: isDark ? '#484848' : '#416180', opacity: 0.45, lineWidth: 0.5 } },
-        tickLine: { style: { fill: isDark ? '#484848' : '#BDBDBD', opacity: 1 } },
+        line: { style: { stroke: axisLineStroke, opacity: 1, lineWidth: 0.5 } },
+        tickLine: { style: { fill: tickLineFill, stroke: tickLineFill, opacity: 1 } },
       },
       yAxis: {
         label: {
@@ -203,13 +229,16 @@ export default function (props) {
           offsetY: -3,
           // 数值格式化为千分位
           formatter: v => `${v}`.replace(/\d{1,3}(?=(\d{3})+$)/g, s => `${s},`),
-          style: { fill: isDark ? '#ffffffb0' : '#2C3542', opacity: 0.45 },
-          grid: { line: { style: { stroke: 'rgba(65, 97, 128, 0.15)', lineWidth: 0.5 } } },
+          style: { fill: labelFill, opacity: 1 },
         },
+        grid: { line: { style: { stroke: gridLineStroke, lineWidth: 0.5 } } },
       },
       legend: {
         position: 'bottom',
         offsetY: 10,
+        itemName: {
+          style: { fill: labelFill },
+        },
       },
       tooltip: {
         fields: ['category', 'value'],
@@ -230,17 +259,24 @@ export default function (props) {
         end: 1,
         formatter: date =>
           moment(date).format(3 === dimension ? 'MM-DD' : 4 === dimension ? 'YYYY-MM' : 'YYYY-MM-DD HH:mm'),
-        foregroundStyle: {
-          fill: isDark ? '#ffffffb0' : '#1677ff',
-          opacity: 0.11,
+        textStyle: {
+          fill: labelFill,
         },
-        TrendCfg: {
+        foregroundStyle: {
+          fill: primaryColor,
+          opacity: isDark ? 0.2 : 0.12,
+        },
+        backgroundStyle: {
+          fill: sliderBgFill,
+          opacity: 1,
+        },
+        trendCfg: {
           backgroundStyle: {
-            fill: '#F5F7F9',
+            fill: sliderBgFill,
             opacity: 1,
           },
           lineStyle: {
-            fill: '#DBDBDB',
+            stroke: sliderLineFill,
             opacity: 1,
           },
         },
@@ -278,7 +314,7 @@ export default function (props) {
   };
 
   return (
-    <Wrap className="flexColumn h100">
+    <Wrap className="integrationStatsWrap flexColumn h100">
       <div className="flexRow">
         <div className="flex">
           <h3 className="Bold Font24 mBottom0">{_l('统计')}</h3>

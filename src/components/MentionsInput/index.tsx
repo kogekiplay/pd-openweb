@@ -153,15 +153,16 @@ const MentionsInput = props => {
     sourceType === SOURCE_TYPE.POST ? _.template('<%= type %>:<%= id %>') : _.template('[all]<%= id %>[/all]');
   const rect = input.getBoundingClientRect();
   const timerId = useRef<NodeJS.Timeout | null>(null);
-  const debouncedSearch = useRef(null);
+  const debouncedSearch = useRef<_.DebouncedFunc<(query: string, requestId: number) => void> | null>(null);
   const initialMentionPosition: { atPos: number | null | undefined } = { atPos: 0 };
   const mentionState = useRef({
     isAt: false,
     ...initialMentionPosition,
     currentType: null as string | null,
-    currentDataQuery: null,
+    currentDataQuery: null as string | null,
     promiseObj: null,
     requestId: 0,
+    composing: false,
     // 外部检索结果按需挂 accounts / groups / categorys，形状随检索类型变
     externalResults: {} as Record<string, any>,
     externalActiveId: '',
@@ -198,6 +199,8 @@ const MentionsInput = props => {
   const updateTriggerPopupVisible = (visible: boolean) => {
     if (!visible) {
       createRequestId();
+      debouncedSearch.current?.cancel();
+      setLoading(false);
     }
 
     popupVisible.current = visible;
@@ -205,7 +208,18 @@ const MentionsInput = props => {
   };
 
   useEffect(() => {
-    debouncedSearch.current = _.debounce(query => doSearch(query), 200);
+    debouncedSearch.current = _.debounce((query, requestId: number) => doSearch(query, requestId), 200);
+    const onCompositionStart = () => {
+      mentionState.current.composing = true;
+      updateTriggerPopupVisible(false);
+    };
+    const onCompositionEnd = (event: CompositionEvent) => {
+      mentionState.current.composing = false;
+      handleValueChange(event);
+    };
+    input.addEventListener('input', handleValueChange);
+    input.addEventListener('compositionstart', onCompositionStart);
+    input.addEventListener('compositionend', onCompositionEnd);
     input.addEventListener('focus', handleValueChange);
     input.addEventListener('keyup', handleValueChange);
     input.addEventListener('keydown', handleKeydown);
@@ -294,6 +308,10 @@ const MentionsInput = props => {
     input.updateValue = handleValueChange;
     initCallback && initCallback();
     return () => {
+      createRequestId();
+      input.removeEventListener('input', handleValueChange);
+      input.removeEventListener('compositionstart', onCompositionStart);
+      input.removeEventListener('compositionend', onCompositionEnd);
       input.removeEventListener('focus', handleValueChange);
       input.removeEventListener('keyup', handleValueChange);
       input.removeEventListener('keydown', handleKeydown);
@@ -420,7 +438,8 @@ const MentionsInput = props => {
       sourceType === SOURCE_TYPE.CHAT &&
       scrollTop + clientHeight >= scrollHeight &&
       !loading &&
-      chatPage.current.isMore
+      chatPage.current.isMore &&
+      chatPage.current.query === (mentionState.current.currentDataQuery || '')
     ) {
       getUsers(mentionState.current.currentDataQuery, [], createRequestId(), true);
     }
@@ -459,7 +478,7 @@ const MentionsInput = props => {
       return;
     }
 
-    if ([38, 40, 16].indexOf(keyCode) > -1) {
+    if (state.composing || e?.isComposing || [38, 40, 16, 229].includes(keyCode)) {
       return;
     }
 
@@ -489,6 +508,8 @@ const MentionsInput = props => {
       }
     }
 
+    // Invalidate in-flight responses as soon as the user changes the query, before the debounce runs.
+    const requestId = createRequestId();
     if (
       currentMessage &&
       atLetterArr.includes(currentMessage.substring(currentMessage.length, currentMessage.length - 1))
@@ -496,14 +517,15 @@ const MentionsInput = props => {
       state.currentType = '@';
       state.currentDataQuery = '';
       debouncedSearch.current && debouncedSearch.current.cancel();
-      _.defer(() => doSearch(''));
+      _.defer(() => doSearch('', requestId));
       return;
     }
 
     if (state.isAt && Number(state.atPos) <= Number(getCaretPosition(target))) {
       const position = getCaretPosition(target);
-      state.currentDataQuery = currentMessage.substring(Number(state.atPos), position === null ? 0 : position);
-      debouncedSearch.current(state.currentDataQuery);
+      const query = currentMessage.substring(Number(state.atPos), position === null ? 0 : position);
+      state.currentDataQuery = query;
+      debouncedSearch.current?.(query, requestId);
     } else {
       debouncedSearch.current && debouncedSearch.current.cancel();
       updateTriggerPopupVisible(false);
@@ -512,6 +534,7 @@ const MentionsInput = props => {
 
   const handleKeydown = e => {
     const state = mentionState.current;
+    if (state.composing || e.isComposing || e.keyCode === 229) return;
     const { which } = e;
     const { accounts = [], groups = [], categorys = [] } = state.externalResults;
     const visible = popupVisible.current;
@@ -582,9 +605,9 @@ const MentionsInput = props => {
     }
   };
 
-  const doSearch = query => {
+  const doSearch = (query: string, requestId: number) => {
+    if (!isLatestRequest(requestId)) return;
     const state = mentionState.current;
-    const requestId = createRequestId();
 
     if (atLetterArr.indexOf(state.currentType) > -1) {
       if (props.forReacordDiscussion) {
@@ -606,20 +629,24 @@ const MentionsInput = props => {
       }
 
       state.promiseObj = categoryApi.autoCompleteCategory({ keywords: query });
-      state.promiseObj.then(function (result) {
-        if (!isLatestRequest(requestId)) return;
+      state.promiseObj
+        .then(function (result) {
+          if (!isLatestRequest(requestId)) return;
 
-        populateDropdown(query, {
-          categorys: result.map(item => {
-            return {
-              ...item,
-              fullname: item.value,
-              showFullname: highlightTerm(htmlEncodeReg(item.value), query),
-            };
-          }),
+          populateDropdown(query, {
+            categorys: result.map(item => {
+              return {
+                ...item,
+                fullname: item.value,
+                showFullname: highlightTerm(htmlEncodeReg(item.value), query),
+              };
+            }),
+          });
+          updateTriggerPopupVisible(true);
+        })
+        .catch(() => {
+          if (isLatestRequest(requestId)) updateTriggerPopupVisible(false);
         });
-        updateTriggerPopupVisible(true);
-      });
     }
   };
 
@@ -637,18 +664,21 @@ const MentionsInput = props => {
       const pageQuery = query || '';
       const pageIndex = isLoadMore && chatPage.current.query === pageQuery ? chatPage.current.pageIndex : 1;
       setLoading(true);
-      state.promiseObj = groupApi
-        .getGroupUsers({
-          pageSize,
-          pageIndex,
-          groupId: chatParas.groupId,
-          keywords: query,
-        })
+      const groupRequest = groupApi.getGroupUsers({
+        pageSize,
+        pageIndex,
+        groupId: chatParas.groupId,
+        keywords: query,
+      });
+      state.promiseObj = groupRequest;
+      groupRequest
         .then(data => {
           if (!isLatestRequest(requestId)) return;
 
           const { groupUsers } = data;
-          const responseData: { accounts: ChatMentionRow[] } = { accounts: pageIndex === 1 ? [] : chatPage.current.accounts };
+          const responseData: { accounts: ChatMentionRow[] } = {
+            accounts: pageIndex === 1 ? [] : chatPage.current.accounts,
+          };
           const atAll: ChatMentionRow[] = [
             {
               type: 'user',
@@ -684,6 +714,11 @@ const MentionsInput = props => {
           populateDropdown(query, responseData);
 
           setLoading(false);
+        })
+        .catch(() => {
+          if (!isLatestRequest(requestId)) return;
+          setLoading(false);
+          if (!isLoadMore) updateTriggerPopupVisible(false);
         });
       return;
     }
@@ -732,9 +767,11 @@ const MentionsInput = props => {
 
     // 获取参与者的个人状态
     const statusOptionsData = recordAtdatas.length
-      ? await personalStyleAjax.getAccountsPersonalStatus({
-          accountIds: recordAtdatas.map(o => o.accountId),
-        })
+      ? await personalStyleAjax
+          .getAccountsPersonalStatus({
+            accountIds: recordAtdatas.map(o => o.accountId),
+          })
+          .catch(() => null)
       : null;
 
     if (!isLatestRequest(requestId)) return;
@@ -753,76 +790,80 @@ const MentionsInput = props => {
       currentProjectId: projectId,
     });
 
-    state.promiseObj.then(function getUsersByKeywordsCb(responseData) {
-      if (!isLatestRequest(requestId)) return;
+    state.promiseObj
+      .then(function getUsersByKeywordsCb(responseData) {
+        if (!isLatestRequest(requestId)) return;
 
-      const originAccounts = _.cloneDeep(responseData.accounts);
+        const originAccounts = _.cloneDeep(responseData.accounts);
 
-      if (!query) {
-        if (recordAtdatas.length > 0 && props.forReacordDiscussion) {
-          let ids = recordAtdatas.map(o => o.accountId);
-          responseData.accounts = data.concat(recordAtdatas).concat(
-            responseData.accounts
-              .filter(o => !ids.includes(o.accountId))
-              .map(o => {
+        if (!query) {
+          if (recordAtdatas.length > 0 && props.forReacordDiscussion) {
+            let ids = recordAtdatas.map(o => o.accountId);
+            responseData.accounts = data.concat(recordAtdatas).concat(
+              responseData.accounts
+                .filter(o => !ids.includes(o.accountId))
+                .map(o => {
+                  return {
+                    ...o,
+                    isAtData: false,
+                  };
+                }),
+            );
+          } else {
+            responseData.accounts = data.concat(responseData.accounts);
+          }
+        } else if (recordAtdatas.length > 0 && props.forReacordDiscussion) {
+          responseData.accounts = _.uniqBy(
+            data.concat(recordAtdatas.filter(o => o.fullname.includes(query))).concat(
+              responseData.accounts.map(o => {
                 return {
                   ...o,
                   isAtData: false,
                 };
               }),
+            ),
+            'accountId',
           );
-        } else {
-          responseData.accounts = data.concat(responseData.accounts);
-        }
-      } else if (recordAtdatas.length > 0 && props.forReacordDiscussion) {
-        responseData.accounts = _.uniqBy(
-          data.concat(recordAtdatas.filter(o => o.fullname.includes(query))).concat(
-            responseData.accounts.map(o => {
-              return {
-                ...o,
-                isAtData: false,
-              };
-            }),
-          ),
-          'accountId',
-        );
-      }
-
-      let atDataIndex: number | null = null;
-      let userIndex: number | null = null;
-
-      responseData.accounts = responseData.accounts.map((item, index: number) => {
-        if (item.isAtData && atDataIndex == null && props.forReacordDiscussion && !query) {
-          atDataIndex = index;
-          item.atDataIndex = index;
         }
 
-        if (!item.isAtData && !item.isAll && !item.isAddressBookSelect && userIndex == null && !query) {
-          userIndex = index;
-          item.userIndex = index;
-        }
+        let atDataIndex: number | null = null;
+        let userIndex: number | null = null;
 
-        return {
-          ...item,
-          type: 'user',
-          id: item.id || item.accountId,
-          showFullname: highlightTerm(htmlEncodeReg(item.fullname), query),
-          onStatusOption:
-            item?.onStatusOption || originAccounts.find(v => v.accountId === item.accountId)?.onStatusOption,
-        };
+        responseData.accounts = responseData.accounts.map((item, index: number) => {
+          if (item.isAtData && atDataIndex == null && props.forReacordDiscussion && !query) {
+            atDataIndex = index;
+            item.atDataIndex = index;
+          }
+
+          if (!item.isAtData && !item.isAll && !item.isAddressBookSelect && userIndex == null && !query) {
+            userIndex = index;
+            item.userIndex = index;
+          }
+
+          return {
+            ...item,
+            type: 'user',
+            id: item.id || item.accountId,
+            showFullname: highlightTerm(htmlEncodeReg(item.fullname), query),
+            onStatusOption:
+              item?.onStatusOption || originAccounts.find(v => v.accountId === item.accountId)?.onStatusOption,
+          };
+        });
+        responseData.groups = responseData.groups.map(item => {
+          return {
+            ...item,
+            id: item.groupId,
+            type: 'group',
+            fullname: item.name,
+            showFullname: highlightTerm(htmlEncodeReg(item.name), query),
+          };
+        });
+        updateTriggerPopupVisible(true);
+        populateDropdown(query, responseData);
+      })
+      .catch(() => {
+        if (isLatestRequest(requestId)) updateTriggerPopupVisible(false);
       });
-      responseData.groups = responseData.groups.map(item => {
-        return {
-          ...item,
-          id: item.groupId,
-          type: 'group',
-          fullname: item.name,
-          showFullname: highlightTerm(htmlEncodeReg(item.name), query),
-        };
-      });
-      updateTriggerPopupVisible(true);
-      populateDropdown(query, responseData);
-    });
   };
 
   const populateDropdown = (_query, results) => {

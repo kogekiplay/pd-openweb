@@ -10,7 +10,7 @@ import 'src/pages/AuthService/components/form.less';
 import Header from 'src/pages/AuthService/components/Header.jsx';
 import { navigateTo } from 'src/router/navigateTo';
 import { getRequest } from 'src/utils/common';
-import { encrypt } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 import RegExpValidator from 'src/utils/expression';
 import { WrapCom } from '../style';
 

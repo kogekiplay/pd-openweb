@@ -916,7 +916,7 @@ async function main(): Promise<void> {
 
   /* ── 7b. 分支补齐（审计发现的 9 个未覆盖分支）── */
 
-  await check('updateSettings：成功但 data 为假时，不回调、不 dispatch', async () => {
+  await check('updateSettings：成功但 data 为假时，回调 false、不 dispatch', async () => {
     const h = makeHarness('current', BASE_STATE);
     let called: boolean | undefined;
     h.actions.updateSettings({ needCaptcha: true }, (ok: boolean) => { called = ok; })(h.dispatch, h.getState);
@@ -925,12 +925,36 @@ async function main(): Promise<void> {
     await h.pending[0].def.promise;
     await flush();
 
-    assert.equal(called, undefined, 'data 为假时不应回调');
+    assert.equal(called, false, 'data 为假时应结算回调');
     assert.equal(
       h.dispatched.some((a: any) => a && a.type === 'PUBLICWORKSHEET_UPDATE_SETTINGS'),
       false,
       'data 为假时不应 dispatch',
     );
+  });
+
+  await check('updateSettings serializes same-worksheet writes and preserves distinct field changes', async () => {
+    const h = makeHarness('current', {
+      ...BASE_STATE,
+      worksheetSettings: { extendDatas: { title: 'old title', cover: 'old cover' }, completeNumber: 1 },
+    });
+    const callbacks: boolean[] = [];
+    const save = (value: object) => h.actions.updateSettings(value, (ok: boolean) => callbacks.push(ok))(h.dispatch, h.getState);
+    save({ extendDatas: { title: 'new title', cover: 'old cover' }, completeNumber: 1 });
+    save({ extendDatas: { title: 'old title', cover: 'new cover' }, completeNumber: 1 });
+    save({ needCaptcha: true });
+    save({ needCaptcha: false });
+    assert.equal(h.pending.length, 1);
+    h.pending[0].def.resolve(true);
+    await flush();
+    assert.deepEqual(h.apiCalls[1].args.extendDatas, { title: 'new title', cover: 'new cover' });
+    h.pending[1].def.resolve(true);
+    await flush();
+    h.pending[2].def.resolve(false);
+    await flush();
+    h.pending[3].def.reject(new Error('offline'));
+    await flush();
+    assert.deepEqual(callbacks, [true, true, false, false]);
   });
 
   await check('updateBaseConfig：不传回调时不报错、仍发起保存', async () => {
@@ -1131,10 +1155,12 @@ async function main(): Promise<void> {
       h.actions.updateSettings({ needCaptcha: true, receipt: 'r1' })(h.dispatch, h.getState);
       h.actions.hideControl('c2')(h.dispatch, h.getState);
 
-      // 结算第一个（load）与第二个（saveWorksheet）受控 Promise
       h.pending[0].def.resolve(makeDto());
-      await h.pending[0].def.promise;
       await flush();
+      for (let index = 1; index < h.pending.length; index++) {
+        h.pending[index].def.resolve(true);
+        await flush();
+      }
 
       return {
         /**

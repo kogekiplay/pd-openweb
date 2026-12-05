@@ -1,6 +1,6 @@
 import './index.less';
 
-export default function OracleGuide(props) {
+export default function OracleGuide(props: { type: string }) {
   const { type } = props;
   return type === 'source' ? (
     <div className="guideContent">

@@ -4,7 +4,18 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { importAttachmentsDialog } from '../WorksheetBody/ImportAttachments';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function ImportMenu(props) {
+export default function ImportMenu(props: {
+  isCharge: boolean;
+  allowAdd: boolean;
+  controls: FormControl[];
+  projectId: string;
+  appId: string;
+  worksheetId: string;
+  viewId: string;
+  worksheetName: string;
+  onMenuClick?: () => void;
+  className?: string;
+}) {
   const {
     isCharge,
     allowAdd,

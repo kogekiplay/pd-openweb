@@ -4,7 +4,7 @@ import AppWarehouse from 'src/pages/AppHomepage/AppLib';
 import './index.less';
 
 let AddBox = class AddBox extends Component<any, any> {
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     this.state = {
       data: [],

@@ -11,6 +11,7 @@ import type {
   PublicWorksheetExtendDatas,
   PublicWorksheetInfo,
   PublicWorksheetPayload,
+  PublicWorksheetSettings,
 } from './types';
 
 type BaseConfigPatch = Partial<PublicWorksheetInfo> & {
@@ -40,6 +41,45 @@ function changeKeyToServer(value: BaseConfigPatch) {
   return value;
 }
 
+type SaveScope = { worksheetId?: string | undefined; projectId?: string | undefined };
+type SaveQueue = { tail?: Promise<void>; confirmedSettings?: PublicWorksheetSettings };
+const pendingSaves = new Map<string, SaveQueue>();
+
+function serializeSave({ projectId, worksheetId }: SaveScope, save: (queue: SaveQueue) => Promise<void>) {
+  const key = JSON.stringify([projectId, worksheetId]);
+  const queue = pendingSaves.get(key) || {};
+  const run = () => save(queue);
+  const current = queue.tail ? queue.tail.then(run, run) : run();
+  queue.tail = current;
+  pendingSaves.set(key, queue);
+  const clear = () => {
+    if (queue.tail === current) pendingSaves.delete(key);
+  };
+  void current.then(clear, clear);
+  return current;
+}
+
+function isCurrentWorksheet(getState: GetState, { projectId, worksheetId }: SaveScope) {
+  const current = getState().publicWorksheet.worksheetInfo;
+  return current.worksheetId === worksheetId && current.projectId === projectId;
+}
+
+// Form header edits carry the loaded settings snapshot, including read-only counters.
+// Rebase the edited fields at execution time so an old snapshot cannot undo another control's save.
+function rebaseSettings(
+  value: PublicWorksheetSettings,
+  before: PublicWorksheetSettings,
+  latest: PublicWorksheetSettings,
+) {
+  const fullSnapshot = Object.hasOwn(value, 'completeNumber') || Object.hasOwn(value, 'boundControlIds');
+  const patch: PublicWorksheetSettings = fullSnapshot
+    ? _.omitBy(value, (field, key) => _.isEqual(field, _.get(before, [key])))
+    : value;
+  if (!patch.extendDatas) return patch;
+  const changed = _.omitBy(patch.extendDatas, (field, key) => _.isEqual(field, _.get(before.extendDatas, [key])));
+  return { ...patch, extendDatas: { ...latest.extendDatas, ...changed } };
+}
+
 export const updateSettings =
   (
     value: PublicWorksheetPayload<'PUBLICWORKSHEET_UPDATE_SETTINGS'>['value'],
@@ -47,57 +87,51 @@ export const updateSettings =
   ) =>
   (dispatch: AppDispatch, getState: GetState) => {
     const {
-      publicWorksheet: {
-        worksheetInfo: { worksheetId, projectId },
-      },
-    } = getState();
-    publicWorksheetAjax
-      .saveSetting({
-        projectId,
-        worksheetId,
-        ...value,
-      })
-      .then(data => {
-        if (data) {
-          cb(true);
-          console.log('save success');
-          dispatch({ type: 'PUBLICWORKSHEET_UPDATE_SETTINGS', value } satisfies PublicWorksheetAction);
-        }
-      })
-      .catch(() => {
-        cb(false);
-      });
+      worksheetInfo: { worksheetId, projectId },
+      worksheetSettings,
+    } = getState().publicWorksheet;
+    const scope = { worksheetId, projectId };
+    const before = _.cloneDeep(worksheetSettings);
+    const intent = _.cloneDeep(value);
+    return serializeSave(scope, async queue => {
+      const current =
+        queue.confirmedSettings ||
+        (isCurrentWorksheet(getState, scope) ? getState().publicWorksheet.worksheetSettings : before);
+      const patch = rebaseSettings(intent, before, current);
+      let success = false;
+      try {
+        success = !!(await publicWorksheetAjax.saveSetting({ ...patch, ...scope }));
+      } catch {
+        // The callback also settles when the transport rejects.
+      }
+      if (success) queue.confirmedSettings = { ...current, ...patch };
+      try {
+        cb(success);
+      } finally {
+        if (success && isCurrentWorksheet(getState, scope))
+          dispatch({ type: 'PUBLICWORKSHEET_UPDATE_SETTINGS', value: patch } satisfies PublicWorksheetAction);
+      }
+    });
   };
 
 function updateBaseConfig(
-  _dispatch: AppDispatch,
   getState: GetState,
   value: BaseConfigPatch,
-  cb?: ((worksheetId: string | undefined) => void) | undefined,
+  cb?: (success: boolean, scope: SaveScope) => Promise<void> | void,
 ) {
-  const {
-    publicWorksheet: {
-      worksheetInfo: { worksheetId, projectId },
-    },
-  } = getState();
-  const serverValue = changeKeyToServer(value);
-  const params = {
-    ...serverValue,
-  };
-  publicWorksheetAjax
-    .saveWorksheet({
-      projectId,
-      worksheetId,
-      ...params,
-    })
-    .then(() => {
-      if (_.isFunction(cb)) {
-        cb(worksheetId);
-      }
-    })
-    .catch(() => {
-      alert(_l('保存失败'), 3);
-    });
+  const { worksheetId, projectId } = getState().publicWorksheet.worksheetInfo;
+  const scope = { worksheetId, projectId };
+  const params = _.cloneDeep(changeKeyToServer(value));
+  return serializeSave(scope, async () => {
+    let success = false;
+    try {
+      success = !!(await publicWorksheetAjax.saveWorksheet({ ...params, ...scope }));
+    } catch {
+      // A network failure and a rejected save have the same completion contract.
+    }
+    if (!success) alert(_l('保存失败'), 3);
+    await cb?.(success, scope);
+  });
 }
 
 export function refreshShareUrl() {
@@ -232,7 +266,7 @@ export const changeControls =
   (dispatch: AppDispatch, getState: GetState) => {
     dispatch({ type: 'PUBLICWORKSHEET_UPDATE_CONTROLS', controls } satisfies PublicWorksheetAction);
     isSave &&
-      updateBaseConfig(dispatch, getState, {
+      updateBaseConfig(getState, {
         controls: controls.map(c => _.pick(c, ['controlId', 'col', 'row', 'size'])),
       });
   };
@@ -241,13 +275,14 @@ export const updateWorksheetInfo =
   (value: PublicWorksheetPayload<'PUBLICWORKSHEET_UPDATE_INFO'>['value']) =>
   (dispatch: AppDispatch, getState: GetState) => {
     dispatch({ type: 'PUBLICWORKSHEET_UPDATE_INFO', value } satisfies PublicWorksheetAction);
-    updateBaseConfig(dispatch, getState, value);
+    updateBaseConfig(getState, value);
   };
 
 export const updateWorksheetVisibleType =
   (value: number, cb: () => void = () => {}) =>
-  (dispatch: AppDispatch, getState: GetState) => {
-    updateBaseConfig(dispatch, getState, { visibleType: value }, (worksheetId: string | undefined) => {
+  (dispatch: AppDispatch, getState: GetState) =>
+    updateBaseConfig(getState, { visibleType: value }, async (success, scope) => {
+      if (!success || !isCurrentWorksheet(getState, scope)) return;
       cb();
       if (value === 1) {
         dispatch({
@@ -255,10 +290,14 @@ export const updateWorksheetVisibleType =
           value: { visibleType: value },
         } satisfies PublicWorksheetAction);
       } else {
-        dispatch(loadPublicWorksheet({ worksheetId }));
+        try {
+          const data = await publicWorksheetAjax.getPublicWorksheetInfo({ worksheetId: scope.worksheetId });
+          if (isCurrentWorksheet(getState, scope)) dispatch(getDispatchData(data));
+        } catch {
+          alert(_l('加载失败'), 3);
+        }
       }
     });
-  };
 
 export const hideControl =
   (controlId: PublicWorksheetPayload<'WORKSHEET_HIDE_CONTROL'>['controlId']) =>
@@ -272,7 +311,7 @@ export const hideControl =
     const newHidedControlIds = _.uniqBy(hidedControlIds.concat(controlId).concat(disabledControlIds), id => id);
     const newControls: FormControl[] = controls!.filter(item => !_.includes(newHidedControlIds, item.controlId));
 
-    updateBaseConfig(dispatch, getState, { hidedControlIds: newHidedControlIds, controls: newControls });
+    updateBaseConfig(getState, { hidedControlIds: newHidedControlIds, controls: newControls });
     dispatch({ type: 'WORKSHEET_HIDE_CONTROL', controlId } satisfies PublicWorksheetAction);
     dispatch({ type: 'PUBLICWORKSHEET_UPDATE_CONTROLS', controls: newControls } satisfies PublicWorksheetAction);
   };
@@ -301,7 +340,7 @@ export function showControl(showControls: FormControl[] = []) {
       newShowControls.map(control => _.pick(control, ['controlId', 'col', 'row', 'size'])),
     );
 
-    updateBaseConfig(dispatch, getState, { hidedControlIds: newHidedControlIds, controls: newControls });
+    updateBaseConfig(getState, { hidedControlIds: newHidedControlIds, controls: newControls });
     if (_.isFunction(window.scrollToFormEnd)) {
       window.scrollToFormEnd();
     }

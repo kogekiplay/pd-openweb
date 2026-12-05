@@ -4,7 +4,7 @@ import { SvgIcon } from 'ming-ui';
 import { CreateNode, NodeOperate } from '../components';
 
 export default class Plugin extends Component<any, any> {
-  constructor(props) {
+  constructor(props: { processId: string; item: { id: string; typeId: number } }) {
     super(props);
   }
 

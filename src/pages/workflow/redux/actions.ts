@@ -76,11 +76,19 @@ export const updatePublishState = obj => (dispatch: AppDispatch, getState: GetSt
   }
 };
 
+type CanvasSession = { processId: string };
+const canvasSessions = new WeakMap<AppDispatch, CanvasSession>();
+const branchSaves = new WeakMap<AppDispatch, Map<string, Promise<void>>>();
+
 // 获取工作流配置详情
 export const getProcessById =
-  (processId, count = 200) =>
+  (processId: string, count: number | null = 200) =>
   (dispatch: AppDispatch) => {
+    const prior = canvasSessions.get(dispatch);
+    const session = prior?.processId === processId ? prior : { processId };
+    canvasSessions.set(dispatch, session);
     flowNode.get({ processId, count }, { isIntegration: location.href.indexOf('integration') > -1 }).then(result => {
+      if (canvasSessions.get(dispatch) !== session) return;
       const isSimple = count && Object.keys(result.flowNodeMap).length > count;
 
       dispatch({
@@ -96,6 +104,7 @@ export const getProcessById =
 
 // 清除工作流数据
 export const clearSource = () => (dispatch: AppDispatch) => {
+  canvasSessions.delete(dispatch);
   dispatch({
     type: 'CLEAR_FLOW_SOURCE',
   });
@@ -307,70 +316,45 @@ export const updateNodeDesc = (processId, id, alias, desc) => (dispatch: AppDisp
   });
 };
 
-/**
- * 更新分支节点类型
- */
-export const updateBranchGatewayType = (processId, nodeId, gatewayType) => (dispatch: AppDispatch, getState: GetState) => {
-  flowNode
-    .saveNode({
-      nodeId,
-      processId,
-      gatewayType,
-    })
-    .then(() => {
+type BranchChange = { gatewayType: number } | { flowIds: string[] };
+
+const saveBranch = (processId: string, nodeId: string, change: BranchChange, type: string) =>
+  (dispatch: AppDispatch, getState: GetState) => {
+    const { id: rootId } = getState().workflow.workflowDetail;
+    const session = canvasSessions.get(dispatch);
+    const key = JSON.stringify([processId, nodeId]);
+    const pending = branchSaves.get(dispatch) ?? new Map<string, Promise<void>>();
+    branchSaves.set(dispatch, pending);
+
+    // 同一节点的服务端写入按操作顺序完成，审批子流程独立排队。
+    const save = (pending.get(key) ?? Promise.resolve()).then(async () => {
+      const result = await flowNode.saveNode({ processId, nodeId, ...change });
+      if (result === false || canvasSessions.get(dispatch) !== session || (session && session.processId !== rootId)) return;
       const { workflowDetail } = _.cloneDeep(getState().workflow);
+      if (workflowDetail.id !== rootId) return;
 
-      if (workflowDetail.id !== processId) {
-        const approvalNodeId = getApprovalProcessNodeId(workflowDetail.flowNodeMap, processId);
-
-        workflowDetail.flowNodeMap[approvalNodeId].processNode.flowNodeMap[nodeId].gatewayType = gatewayType;
-      } else {
-        workflowDetail.flowNodeMap[nodeId].gatewayType = gatewayType;
-      }
-
-      dispatch({
-        type: 'UPDATE_NODE_GATEWAY',
-        data: workflowDetail,
-      });
-
-      dispatch({
-        type: 'UPDATE_PUBLISH_STATUS',
-        publishStatus: 1,
-      });
+      const node = rootId === processId
+        ? workflowDetail.flowNodeMap?.[nodeId]
+        : Object.values<ApiPayload>(workflowDetail.flowNodeMap ?? {}).find(item => item.processNode?.id === processId)
+          ?.processNode.flowNodeMap?.[nodeId];
+      if (!node) return;
+      Object.assign(node, change);
+      dispatch({ type, data: workflowDetail });
+      dispatch({ type: 'UPDATE_PUBLISH_STATUS', publishStatus: 1 });
+    }).catch(() => {
+      // 请求层已提示错误，失败的写入不能阻塞后续操作。
     });
-};
-
-/**
- * 调整分支顺序
- */
-export const updateBranchSort = (processId, nodeId, flowIds) => (dispatch: AppDispatch, getState: GetState) => {
-  flowNode
-    .saveNode({
-      nodeId,
-      processId,
-      flowIds,
-    })
-    .then(() => {
-      const { workflowDetail } = _.cloneDeep(getState().workflow);
-
-      if (workflowDetail.id !== processId) {
-        const approvalNodeId = getApprovalProcessNodeId(workflowDetail.flowNodeMap, processId);
-        workflowDetail.flowNodeMap[approvalNodeId].processNode.flowNodeMap[nodeId].flowIds = flowIds;
-      } else {
-        workflowDetail.flowNodeMap[nodeId].flowIds = flowIds;
-      }
-
-      dispatch({
-        type: 'UPDATE_BRANCH_SORT',
-        data: workflowDetail,
-      });
-
-      dispatch({
-        type: 'UPDATE_PUBLISH_STATUS',
-        publishStatus: 1,
-      });
+    pending.set(key, save);
+    return save.then(() => {
+      if (pending.get(key) === save) pending.delete(key);
     });
-};
+  };
+
+export const updateBranchGatewayType = (processId: string, nodeId: string, gatewayType: number) =>
+  saveBranch(processId, nodeId, { gatewayType }, 'UPDATE_NODE_GATEWAY');
+
+export const updateBranchSort = (processId: string, nodeId: string, flowIds: string[]) =>
+  saveBranch(processId, nodeId, { flowIds: [...flowIds] }, 'UPDATE_BRANCH_SORT');
 
 /**
  * 更新工作流测试状态 0: 进行中 1: 成功 2: 失败

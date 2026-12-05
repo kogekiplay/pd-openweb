@@ -3,7 +3,8 @@ import { Input } from 'antd';
 import _ from 'lodash';
 import userPassword from 'src/api/account';
 import { navigateToLogout } from 'src/router/navigateTo';
-import { encrypt, pathCompletion } from 'src/utils/common';
+import { pathCompletion } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 import RegExpValidator from 'src/utils/expression';
 import './index.less';
 

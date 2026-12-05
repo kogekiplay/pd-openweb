@@ -35,7 +35,7 @@ const Wrap = styled.div`
     width: ${tW}px;
     // 线60
     height: ${tH}px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--color-background-primary);
     box-shadow: var(--shadow-sm);
     transition: box-shadow 0.2s ease-out;
@@ -85,8 +85,9 @@ export const AddNode = styled(Circle)`
 `;
 const WrapAct = styled.div`
   min-width: 160px;
-  background: var(--color-background-primary);
-  box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.25);
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border-secondary);
+  box-shadow: var(--shadow-lg);
   border-radius: var(--radius-sm);
   padding: 6px 0;
   li {
@@ -109,14 +110,16 @@ const MoreOperate = styled.span`
   cursor: pointer;
   text-align: center;
   border-radius: var(--radius-sm);
-  line-height: 24px;
-  display: inline-block;
-  width: 24px;
-  height: 24px;
+  line-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
   color: var(--color-text-tertiary);
   font-size: var(--font-xl);
   &:hover {
-    background-color: var(--color-background-secondary);
+    background-color: var(--color-background-hover);
     color: var(--color-primary-text);
   }
 `;
@@ -143,8 +146,9 @@ const RedMenuItemWrap = styled(MenuItemWrap)`
 const DelNode = styled.div`
   font-weight: 400;
   width: 320px;
-  background: var(--color-background-primary);
-  box-shadow: 0px 3px 6px rgb(0 0 0 / 16%);
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border-secondary);
+  box-shadow: var(--shadow-lg);
   position: absolute;
   padding: var(--space-6) var(--space-5) var(--space-4);
   left: 0;
@@ -160,11 +164,8 @@ const DelNode = styled.div`
     transform: translate(-50%, 0);
     width: 0px;
     height: 0px;
-    border: 6px solid #000;
-    border-top-color: transparent;
-    border-bottom-color: var(--color-background-primary);
-    border-left-color: transparent;
-    border-right-color: transparent;
+    border: 6px solid transparent;
+    border-bottom-color: var(--color-background-card);
   }
   .cancel,
   .onDel {
@@ -253,7 +254,7 @@ class TaskNode extends Component<any, TaskNodeState> {
     const featureType = getFeatureStatus(currentProjectId, VersionProductType.dataIntegrationETL);
 
     return (
-      <WrapAct>
+      <WrapAct className="integrationTaskNodeAct">
         <ul>
           {ACTION_LIST.map((o, index) => {
             return (
@@ -322,7 +323,7 @@ class TaskNode extends Component<any, TaskNodeState> {
         linePath = ['M', fL, fT, 'S', mL, mT, tL, tT].join(' ');
       }
 
-      draw.path(linePath).stroke({ width: 2, color: '#d3d3d3' }).fill('none');
+      draw.path(linePath).attr({ stroke: 'var(--color-border-tertiary)', 'stroke-width': 2 }).fill('none');
     }
   };
   renderDel = () => {
@@ -333,7 +334,7 @@ class TaskNode extends Component<any, TaskNodeState> {
         onClickAway={() => this.setState({ showDel: false })}
         onClick={e => e.stopPropagation()}
       >
-        <DelNode>
+        <DelNode className="integrationTaskNodeDel">
           <div class="trangle"></div>
           <span className="Red Font14">{_l('同时删除分支下所有节点')}</span>
           <div className="TxtRight">

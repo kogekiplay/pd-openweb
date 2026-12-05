@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import { Dialog } from 'ming-ui';
+import { Dialog, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ClickAway from 'ming-ui/components/ClickAway';
 import { dialogSelectUser } from 'ming-ui/functions';
@@ -185,7 +185,7 @@ export default class CopyFolder extends Component<any, any> {
                 onClick={() => this.setState({ showNetwork: !this.state.showNetwork })}
               >
                 <span className="copyNetworkName overflow_ellipsis">{this.getNetWorkName()}</span>
-                <i className="icon-arrow-down-border" />
+                <Icon icon="arrow-down-border" />
               </div>
 
               {this.state.showNetwork ? (
@@ -228,19 +228,20 @@ export default class CopyFolder extends Component<any, any> {
           <ul>
             <li>
               <div className="checked checkOperation" id="copyStages">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('看板信息')}
               </div>
             </li>
             <li>
               <div className="checkOperation" id="copyChargeUser">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('负责人')}
               </div>
               <div className="chargeUserBox">
                 <img src={this.state.avatar} className="circle chargeAvatar" />
-                <i
-                  className="icon-task-folder-charge pointer"
+                <Icon
+                  icon="task-folder-charge"
+                  className="pointer"
                   id="chargeUserBtn"
                   onClick={() => this.chargeUserBtn()}
                 />
@@ -248,23 +249,23 @@ export default class CopyFolder extends Component<any, any> {
             </li>
             <li>
               <div className="checked checkOperation" id="copyDesc">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('项目描述')}
               </div>
             </li>
             <li>
               <div className="checkOperation" id="copyFolderMember">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('项目成员')}
               </div>
             </li>
             <li>
               <div className="checked checkOperation" id="copyFolderCustomContent">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('全部自定义任务内容')}
                 <Tooltip title={_l('项目的字段设置会被复制，每条任务的具体字段值不会被复制')}>
                   <span className="mLeft5 copyTip">
-                    <i className="icon-info" />
+                    <Icon icon="info" />
                   </span>
                 </Tooltip>
               </div>
@@ -276,31 +277,32 @@ export default class CopyFolder extends Component<any, any> {
           <ul>
             <li>
               <div className="checked checkOperation" id="copyAllTask">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('项目下所有任务')}
               </div>
             </li>
             <li>
               <div className="checked checkOperation" id="copyAllTaskAtts">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('任务附件')}
               </div>
             </li>
             <li>
               <div className="checked checkOperation" id="copyAllTaskDesc">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('任务描述')}
               </div>
             </li>
             <li>
               <div className="checkOperation" id="copyTaskChargeUser">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('任务负责人')}
               </div>
               <div className="chargeUserBox">
                 <img src={this.state.taskAvatar} className="circle chargeAvatar" />
-                <i
-                  className="icon-task-folder-charge pointer"
+                <Icon
+                  icon="task-folder-charge"
+                  className="pointer"
                   id="chargeTaskUserBtn"
                   onClick={() => this.chargeTaskUserBtn()}
                 />
@@ -308,7 +310,7 @@ export default class CopyFolder extends Component<any, any> {
             </li>
             <li>
               <div className="checkOperation" id="copyAllTaskMember">
-                <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                 {_l('任务参与者')}
               </div>
             </li>

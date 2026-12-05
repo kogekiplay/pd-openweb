@@ -1,6 +1,6 @@
 import './index.less';
 
-export default function KafkaGuide(props) {
+export default function KafkaGuide(props: { type: string }) {
   const { type } = props;
   return type === 'source' ? (
     <div className="guideContent">

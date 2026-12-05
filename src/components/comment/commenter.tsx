@@ -23,6 +23,8 @@ import './css/commenter.less';
 const ClickAwayable = ClickAway;
 class Commenter extends React.Component<any, any> {
   isSubmitting = false;
+  private submitContext = 0;
+  private unmounted = false;
   declare textareaId: string;
   // initMentionsInput 往这个 textarea 上挂了 val / reset / destroy 等方法
   declare textarea: MentionsInputElement | null | undefined;
@@ -177,6 +179,9 @@ class Commenter extends React.Component<any, any> {
   }
 
   override componentDidUpdate(prevProps, prevState) {
+    if (['sourceId', 'sourceType', 'storageId', 'replyId'].some(key => prevProps[key] !== this.props[key])) {
+      this.submitContext += 1;
+    }
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.storageId && this.props.storageId !== prevProps.storageId) {
         this.textarea.value = window.localStorage.getItem('commenter-' + this.props.storageId) || '';
@@ -214,7 +219,8 @@ class Commenter extends React.Component<any, any> {
   }
 
   override componentWillUnmount() {
-    this.textarea.destroy && this.textarea.destroy();
+    this.unmounted = true;
+    this.textarea?.destroy?.();
   }
 
   /**
@@ -271,12 +277,65 @@ class Commenter extends React.Component<any, any> {
       return false;
     }
 
+    const {
+      sourceId,
+      sourceType,
+      replyId,
+      appId,
+      instanceId,
+      workId,
+      remark,
+      extendsId,
+      entityType,
+      forReacordDiscussion,
+      onSubmit,
+      accountId,
+      sendPost,
+      storageId,
+      shrinkAfterSubmit,
+      onFocusStateChange,
+      onSubmitCallback,
+    } = this.props;
+    const textarea = this.textarea;
+    if (!textarea) return false;
+    const $textarea = $(textarea);
+    const rawInput = $textarea.val();
+    const attachments = JSON.stringify(this.state.attachmentData);
+    const knowledgeAttachments = JSON.stringify(this.state.kcAttachmentData);
+    const draftKey = 'commenter-' + storageId;
+    const storedDraft = window.localStorage.getItem(draftKey);
+    const context = this.submitContext;
+    const sameEditor = () =>
+      !this.unmounted &&
+      context === this.submitContext &&
+      this.textarea === textarea &&
+      this.props.sourceId === sourceId &&
+      this.props.storageId === storageId;
+    const complete = (result: unknown) => {
+      if (window.localStorage.getItem(draftKey) === storedDraft) window.localStorage.removeItem(draftKey);
+      onSubmit(result);
+      if (!sameEditor() || $textarea.val() !== rawInput) return;
+      this.setState({
+        showAttachment: false,
+        isReshare: false,
+        isEditing: !shrinkAfterSubmit,
+        attachmentData: [],
+        kcAttachmentData: [],
+      });
+      textarea.reset?.();
+      $textarea.val('');
+      if (!shrinkAfterSubmit) $textarea.focus();
+      onFocusStateChange?.(!shrinkAfterSubmit);
+      onSubmitCallback?.();
+    };
+    const focusOnFailure = () => {
+      if (sameEditor() && !shrinkAfterSubmit) $textarea.focus();
+    };
+
     this.isSubmitting = true;
     this.setState({ disabled: true });
-    const textarea = this.textarea;
-    const $textarea = $(textarea);
     const getMessagePromise = this.props.disableMentions
-      ? Promise.resolve(String($textarea.val() ?? ''))
+      ? Promise.resolve(String(rawInput ?? ''))
       : new Promise<string>(resolve => {
           textarea.val(data => resolve(data));
         });
@@ -291,27 +350,7 @@ class Commenter extends React.Component<any, any> {
         return undefined;
       }
 
-      let attachments = this.state.attachmentData;
-      let kcAttachmentData = this.state.kcAttachmentData;
-
-      this.setState({ disabled: true });
-
-      const {
-        sourceId,
-        sourceType,
-        replyId,
-        appId,
-        instanceId,
-        workId,
-        remark,
-        extendsId,
-        entityType,
-        forReacordDiscussion,
-        onSubmit,
-      } = this.props;
-
       if (sourceType === SOURCE_TYPE.POST) {
-        const { accountId } = this.props;
         return postAjax
           .addPostComment({
             uType: 'AddComment',
@@ -321,13 +360,12 @@ class Commenter extends React.Component<any, any> {
             scope: groups,
             replyID: replyId,
             replyAccountId: replyId ? accountId : undefined,
-            attachments: JSON.stringify(attachments),
-            knowledgeAttach: JSON.stringify(kcAttachmentData),
+            attachments,
+            knowledgeAttach: knowledgeAttachments,
           })
           .then(result => {
             if (result.success === 'True') {
-              onSubmit(result.comment);
-              this.clearLocalStorage();
+              complete(result.comment);
             } else {
               return Promise.reject(result.error);
             }
@@ -343,8 +381,8 @@ class Commenter extends React.Component<any, any> {
             sourceType,
             message,
             replyId,
-            attachments: JSON.stringify(attachments),
-            knowledgeAtts: JSON.stringify(kcAttachmentData),
+            attachments,
+            knowledgeAtts: knowledgeAttachments,
             appId,
             extendsId,
             instanceId,
@@ -353,8 +391,7 @@ class Commenter extends React.Component<any, any> {
           })
           .then(res => {
             if (res && res.code === 1) {
-              onSubmit(res.data);
-              this.clearLocalStorage();
+              complete(res.data);
             } else {
               if (res && res.code === 3) {
                 alert(_l('该讨论不存在或已被删除'), 3);
@@ -364,15 +401,15 @@ class Commenter extends React.Component<any, any> {
                 alert(_l('操作失败，请稍后重试'), 2);
               }
 
-              this.clearLocalStorage(false);
+              focusOnFailure();
             }
           })
           .catch(() => {
-            this.clearLocalStorage(false);
+            focusOnFailure();
           });
 
         // 分享到动态更新
-        if (groups && this.props.sendPost) {
+        if (groups && sendPost) {
           message = message.replace(/\[all\]atAll\[\/all\]/gi, '@' + AT_ALL_TEXT[sourceType]);
 
           postAjax.addPost({
@@ -380,59 +417,21 @@ class Commenter extends React.Component<any, any> {
             scope: groups,
             remark: typeof remark === 'function' ? remark() : remark,
             postMsg: message,
-            attachments: JSON.stringify(attachments),
-            knowledgeAttach: JSON.stringify(kcAttachmentData),
+            attachments,
+            knowledgeAttach: knowledgeAttachments,
           });
         }
         return addDiscussionPromise;
       }
     });
     submission
-      .catch(() => this.clearLocalStorage(false))
+      .catch(() => focusOnFailure())
       .finally(() => {
         this.isSubmitting = false;
-        this.setState({ disabled: false });
+        if (!this.unmounted) this.setState({ disabled: false });
       });
     return undefined;
   }
-
-  clearLocalStorage = (status = true) => {
-    const textarea = this.textarea;
-    const $textarea = $(textarea);
-
-    if (status) {
-      window.localStorage.removeItem('commenter-' + this.props.storageId);
-      // 隐藏上传附件
-      this.setState({
-        showAttachment: false,
-        isReshare: false,
-        isEditing: !this.props.shrinkAfterSubmit,
-        disabled: false,
-        attachmentData: [],
-        kcAttachmentData: [],
-      });
-      // 处理mentionsInput初始化
-      textarea.reset();
-      $textarea.val('');
-      if (!this.props.shrinkAfterSubmit) {
-        $textarea.focus();
-      }
-
-      if (this.props.onFocusStateChange) {
-        const isFocus = !this.props.shrinkAfterSubmit;
-        this.props.onFocusStateChange.call(null, isFocus);
-      }
-
-      this.props.onSubmitCallback();
-    } else {
-      this.setState({
-        disabled: false,
-      });
-      if (!this.props.shrinkAfterSubmit) {
-        $textarea.focus();
-      }
-    }
-  };
 
   handleChangeGroup = value => {
     this.setState({

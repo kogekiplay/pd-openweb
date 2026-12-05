@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import _ from 'lodash';
 import { Button, Dialog, Icon, Input, Support, Switch } from 'ming-ui';
 import smsAjax from 'src/api/sms';
-import { encrypt } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 import Config from '../../../config';
 
 const FORM_KEYS = ['keySid', 'keySecret', 'verifyServiceSid', 'messagingServiceSid'];

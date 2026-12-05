@@ -24,11 +24,11 @@ export default ({
 
   const renderModelInfo = info => {
     const ICONS: Record<number, { icon: string; color: string }> = {
-      0: { icon: 'icon-AI_Agent', color: '#2196f3' },
-      1: { icon: 'icon-chatgpt', color: '#000' },
+      0: { icon: 'icon-AI_Agent', color: 'var(--color-primary)' },
+      1: { icon: 'icon-chatgpt', color: 'var(--color-text-primary)' },
       2: { icon: 'icon-Qwen', color: '#615ced' },
       3: { icon: 'icon-deepseek', color: '#4d6bfe' },
-      100: { icon: 'icon-construction', color: '#2196f3' },
+      100: { icon: 'icon-construction', color: 'var(--color-primary)' },
     };
 
     return (

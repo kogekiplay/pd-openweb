@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, lazy, Suspense } from 'react';
 import { TinyColor } from '@ctrl/tinycolor';
 import cx from 'classnames';
 import localForage from 'localforage';
@@ -20,11 +20,12 @@ import type { FormControl } from 'src/utils/controlTypes';
 import { TIME_TYPE } from '../FormExtend/enum';
 import CountDown from '../FormExtend/PublicWorksheetConfig/CountDown';
 import { getLimitWriteTimeDisplayText } from '../FormExtend/utils';
-import { addWorksheetRow } from './action';
+import { addWorksheetRow, canViewFilledRecords } from './action';
 import { FILL_STATUS } from './enum';
-import FilledRecord from './FilledRecord';
 import { getPublicSubmitStorage } from './utils';
 import './index.less';
+
+const FilledRecord = lazy(() => import('./FilledRecord'));
 
 const ImgCon = styled.div`
   position: relative;
@@ -447,13 +448,17 @@ export default class FillWorksheet extends React.Component<any, any> {
                 </div>
               )}
 
-              <FilledRecord
-                isFillPage={true}
-                publicWorksheetInfo={publicWorksheetInfo}
-                formData={formData}
-                rules={rules}
-                status={status}
-              />
+              {canViewFilledRecords(publicWorksheetInfo) && (
+                <Suspense fallback={null}>
+                  <FilledRecord
+                    isFillPage={true}
+                    publicWorksheetInfo={publicWorksheetInfo}
+                    formData={formData}
+                    rules={rules}
+                    status={status}
+                  />
+                </Suspense>
+              )}
             </React.Fragment>
           )}
         </div>

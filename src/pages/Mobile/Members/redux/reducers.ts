@@ -3,7 +3,7 @@ export const memberData = (
   state = {
     data: [],
   },
-  action,
+  action: ReduxAction<{ data: { data?: unknown[]; detail?: any; listData?: any[]; rolesVisibleConfig?: number; applyList?: any[] } }>,
 ) => {
   switch (action.type) {
     case 'UPDATE_MEMBER_DATA':

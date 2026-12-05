@@ -397,6 +397,9 @@ const mapStateToProps = (state: RootState) => {
   };
 };
 
-const mapDispatchToProps = (dispatch: AppDispatch) => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: AppDispatch) => ({
+  ...bindActionCreators(actions, dispatch),
+  updateSettings: (...args: Parameters<typeof actions.updateSettings>) => dispatch(actions.updateSettings(...args)),
+});
 
 export default connect(mapStateToProps, mapDispatchToProps)(PublicWorksheetConfigForm);

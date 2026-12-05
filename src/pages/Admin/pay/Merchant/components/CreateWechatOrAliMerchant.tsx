@@ -2,7 +2,9 @@
 import { Fragment, useEffect, useState } from 'react';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
-import CryptoJS from 'crypto-js';
+import AES from 'crypto-js/aes';
+import CryptoCore from 'crypto-js/core';
+import ECB from 'crypto-js/mode-ecb';
 import _, { isEmpty } from 'lodash';
 import { Button, Dialog, Icon, LoadDiv, Textarea } from 'ming-ui';
 import paymentAjax from 'src/api/payment';
@@ -32,10 +34,10 @@ const encryptRequestData = data => {
   if (!_.trim(data)) return '';
   if (data.includes('*********')) return data;
 
-  const key = CryptoJS.enc.Utf8.parse(PUBLIC_KEY.replace(/\r|\n/, '').slice(26, 42));
-  const encrypt = CryptoJS.AES.encrypt(_.trim(data), key, {
-    mode: CryptoJS.mode.ECB,
-    padding: CryptoJS.pad.Pkcs7,
+  const key = CryptoCore.enc.Utf8.parse(PUBLIC_KEY.replace(/\r|\n/, '').slice(26, 42));
+  const encrypt = AES.encrypt(_.trim(data), key, {
+    mode: ECB,
+    padding: CryptoCore.pad.Pkcs7,
   });
 
   return encrypt.toString();

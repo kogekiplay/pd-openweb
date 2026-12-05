@@ -1,6 +1,6 @@
 # 桌面现代化接缝登记与演练
 
-登记基线为上游 `d3866c315`。必登记范围为 `src/desktopModern/`、`tools/` 与 `docs/` 之外。下表还逐项登记 Wave 0 至 Wave 3 的专用入口改动及本轮单一桌面入口整合涉及的全部路径，含已删除文件。Chrome 103 兼容改动及相应测试也随同登记。每个路径单独登记，禁止通配。
+登记基线为上游 `d3866c315`。必登记范围为 `src/desktopModern/`、`tools/` 与 `docs/` 之外。各波段表格逐项登记专用入口和单一桌面入口整合涉及的路径，含已删除文件。Chrome 103 兼容改动及相应测试也随同登记。每个路径单独登记，禁止通配。
 
 | 文件 | 用途 | 隔离机制 | 上游合并复核 |
 | --- | --- | --- | --- |
@@ -10,13 +10,13 @@
 | `CI/serve.ts` | 将旧桌面书签重定向到当前设备的工作台 | 旧书签匹配后返回 302，主站路径由 rewrite 进入 index.html | 与 Nginx 同步 UA、Portal 和原始查询参数语义 |
 | `CI/utils.spec.ts` | 验证各构建模式只从 HTML 模板发现入口 | 以实际模板目录对照入口映射 | 保留真实入口及 README 排除断言 |
 | `CI/utils.ts` | 入口映射仅扫描 `.html` 模板 | 在读取模板前过滤扩展名 | 保留入口类型筛选和散列命名 |
-| `CI/webpack.config.ts` | 配置分包、公开表单同编译去重及桌面异步功能边界 | 在独立编译声明 globals 依赖 cookies，按入口注入 Markdown，桌面共享组排除按需加载的网格、地图瓦片及层级连线 | 核对例外入口、工作表核心、异步 chunk 和首屏预算 |
+| `CI/webpack.config.ts` | 配置分包、公开表单同编译去重及交互功能加载边界 | 在独立编译声明 globals 依赖 cookies，按入口注入 Markdown，共享组排除按需日志、搜索、地图及二维码等模块 | 核对异步 chunk、冷路由重复工厂和首屏预算 |
 | `bun.lock` | 同步旧组件依赖和 Markdown 解析器清理，锁定 `lottie-web` 与 DOM 测试依赖 | 由 Bun 同步依赖声明与锁文件 | 随 `package.json` 更新并运行安装一致性检查 |
 | `docker/nginx.conf` | 按设备重定向旧桌面书签及携带会话 Cookie 的无参数根路径 GET | 沿用 `$mobile`，根路径快路径使用禁止缓存的 302，由工作台校验会话 | 保留带参及无 Cookie 根路径的登录改写，核对 UA、Portal 例外和过期会话回退 |
 | `docker/rewrite.setting` | 移除旧桌面 HTML 的内部改写 | 主站写入 index.html，移动与公开入口使用各自 HTML | 保留受保护路由及静态文件的 rewrite 顺序 |
 | `docs/desktop-modern-seams.md` | 登记单入口整合涉及的全部路径和演练标准 | 每路径只登记一次，含已删除文件 | 对照工作树及上游基线检查漏登和重复 |
 | `package.json` | 登记工程检查、DOM 测试依赖和 `lottie-web`，移除旧日期选择器、触发器、Markdown 与 React 包装器依赖 | 安装后写入安装戳，浮层适配器显式声明初始化副作用 | 核对脚本、开发依赖、运行时调用方与生产分包 |
-| `scripts/typecheck/strict-debt.json` | 移除已删除或已通过严格类型检查的文件路径 | 以 strict 实测为准，Wave 8 移出已清零的 33 个文件 | 确认清单净缩减且清单外零诊断 |
+| `scripts/typecheck/strict-debt.json` | 登记严格类型欠债文件及逐 TS 码限额 | 由原生 TypeScript 诊断原子生成，只允许收紧 | 对照 Wave 8 确认逐文件逐码配额未提升 |
 | `src/common/mdcss/basic.css` | 升级公共正文字体并保留 Chrome 103 兼容样式 | 默认正文使用 Inter 字体链，保留 body#ja 日文字体链 | 保持移动核心样式顺序，禁止 CSS 传递导入 Less |
 | `src/common/mdcss/cssImportGraph.spec.ts` | 锁定 CSS 导入闭包、核心样式顺序及桌面分包边界 | 从实际模板和 Webpack 配置检查入口发现及推荐器异步分组 | 核对移动与独立页的共享分组、图标算法的不同打包边界和 CSS 闭包 |
 | `src/common/mdcss/fonts.css` | 声明 Inter Latin 可变字重与字符范围 | 桌面、移动和轻量共享样式显式引入，使用本地 WOFF2 和 `font-display: swap` | 核对字重范围、标点覆盖、资源路径与其他语言字体回退 |
@@ -65,8 +65,8 @@
 | `src/desktopModern/bootstrap.ts` | 同步 SPA 宿主作用域并归一化旧书签 | 使用 Router 的 location 和 hashchange，避免添加第二个 history 监听器 | 核对子路径、查询参数、哈希和设备落点 |
 | `src/desktopModern/entry.tsx` | 删除旧桌面启动模块 | 现代化启动逻辑由 src/router/index.tsx 直接调用 | 检查 Webpack manifest 和宿主依赖方向 |
 | `src/desktopModern/index.less` | 将多视图样式接入桌面现代样式入口 | 从专用样式入口加载 `styles/views.less` | 核对视图样式与工作表及业务样式的覆盖顺序 |
-| `src/desktopModern/lucideIconMap.spec.ts` | 验证高频图标、后台侧栏及全局导航映射 | 使用实际映射表和 React 静态渲染 | 核对商店、协作、扩展、网格和 AI 图标以及 iconfont 回退 |
-| `src/desktopModern/lucideIconMap.tsx` | 扩展后台侧栏、全局导航和 AI 弹窗的 Lucide 映射 | 由桌面图标 Context 注入，未映射图标使用 iconfont | 核对具名导入、选中态填充、既有图标名和品牌图标回退 |
+| `src/desktopModern/lucideIconMap.spec.ts` | 验证桌面语义图标、配对态和品牌回退 | 读取真实映射并对照预期组件 | 核对 26 项图标和禁映射品牌 |
+| `src/desktopModern/lucideIconMap.tsx` | 登记 26 个高频语义图标及配对态 | 独立桌面映射保留品牌和未适配图标回退 | 核对配对态、品牌排除及受保护入口 |
 | `src/desktopModern/preferences.spec.ts` | 验证默认皮肤、旧版偏好迁移及 v2 选择持久化 | 用模拟存储覆盖账号、部署路径及存储异常 | 保留迁移写回、会话提示及手动切回温润纸感用例 |
 | `src/desktopModern/preferences.ts` | 默认使用微透质感并将旧版温润纸感和自动偏好升级为 v2 | 沿用既有存储键，按账号与部署路径读写并刷新会话提示 | 核对一次性写回、未来版本回退及 v2 温润纸感保留 |
 | `src/desktopModern/scope.spec.ts` | 验证实际 index.html 首屏和运行时宿主守卫等价 | 用同一宿主矩阵执行首屏脚本和运行时，并检查 Provider 与独立 Root | 核对首屏偏好版本、亮暗画布、受保护 SPA 导航和书签归一化 |
@@ -80,8 +80,8 @@
 | `src/desktopModern/styles/shell.less` | 调整全局导航、工作台分组和应用顶栏的图标与选中态 | 使用桌面宿主选择器及语义色 | 核对图标颜色继承、禁用、悬停、折叠与选中状态 |
 | `src/desktopModern/styles/tokens.less` | 定义桌面字体栈、控件动效及图标对齐 | 通过桌面宿主变量及属性按偏好生效 | 核对 Inter 回退链、减弱动效和 Lucide 与 iconfont 对齐 |
 | `src/desktopModern/styles/views.less` | 调整记录卡片、看板、画廊、统计卡及透视表外观 | 在桌面宿主内以业务容器限定表面、边框和选中态 | 核对卡片、拖拽占位、透视表以及与表格和其他视图几何的边界 |
-| `src/desktopModern/styles/workflow.less` | 调整流程编辑、历史和流程弹窗外观 | 桌面宿主内限定容器并复用语义变量 | 核对节点面板、历史列表、弹窗及工作流状态色 |
-| `src/desktopModern/styles/worksheet.less` | 调整桌面工作表、记录表单和分组筛选侧栏 | 作用域限于桌面宿主和对应业务容器 | 核对筛选计数、树节点、单元格与表头尺寸 |
+| `src/desktopModern/styles/workflow.less` | 覆盖流程节点、测试参数、日志和数据集成工作区 | 在桌面主题局部作用域消费表面和边框令牌 | 抽检编辑画布、节点侧栏、日志与数据集成 |
+| `src/desktopModern/styles/worksheet.less` | 覆盖表格、视图、统计和单记录相关桌面接缝 | 在桌面主题作用域保留工作表结构 | 核对选中态、空态、共享视图及暗色对比 |
 | `src/html-templates/desktop-modern.html` | 删除旧桌面专用 HTML | 首屏皮肤脚本合入 index.html，旧书签由服务器重定向 | 确认发布产物不再生成此文件 |
 | `src/html-templates/index.html` | 作为唯一桌面 HTML，同步解析偏好版本并应用首屏主题 | 在首屏执行宿主守卫，继续引用原 webpack 主站入口 | 核对 v2 及旧版偏好、微透质感亮暗底色与受保护宿主隔离 |
 | `src/ming-ui/components/BgIconButton.spec.ts` | 验证通用背景图标按钮的渲染契约 | 以测试渲染覆盖字符串、自定义节点和 iconComponent | 核对桌面 Lucide 与共享 iconfont 回退 |
@@ -281,7 +281,7 @@
 | `src/utils/platform/theme/theme.ts` | 复用公共主题通道与存储接口 | 平台通用函数及 sRGB 转换 | 保留现有主题事件和状态写入行为 |
 | `src/utils/platform/theme/themeStorage.ts` | 封装主题存储和受限环境会话降级 | 安全读写既有主题键 | 保留本地存储异常与跨页面行为 |
 | `tools/audit-webview-compat.spec.ts` | 验证 Chrome 103、三端预算与反向依赖防护 | 构造直连资源超限、业务混色及上游 CSS 指纹变化反例 | 保留桌面、公开、内嵌、移动和独立构建的负向断言 |
-| `tools/audit-webview-compat.ts` | 锁定入口隔离、业务混色零基线和三端直连资源预算 | 按真实 HTML 去重测 gzip，限定已核实上游 CSS 的源码特征及摘要 | 核对首屏资源、按 2% 余量取整的预算、CKEditor 指纹及日历回退 |
+| `tools/audit-webview-compat.ts` | 锁定入口隔离、业务混色零基线和三端直连资源预算 | 按真实 HTML 去重测 gzip，限定已核实上游 CSS 的源码特征及摘要 | 核对首屏资源、预留 2.2% 且受 P0 与 CSS 上限约束的预算、CKEditor 指纹及日历回退 |
 | `tools/verify-modernization-drills.spec.ts` | 验证新版 Tier 1 路由首屏及 Tier 2 直接资源 | 用实际模板和带哈希的最小构建夹具执行演练 | 保留错误画布、孤儿资源、移动泄漏和合并冲突反例 |
 | `tools/verify-modernization-drills.ts` | 演练单入口路由、首屏、资源完整性及上游合并 | 使用服务器处理器、真实模板、生成 manifest 和临时共享克隆 | 核对现代桌面与移动隔离、接缝完整及零冲突 |
 
@@ -503,9 +503,9 @@
 | `src/pages/worksheet/components/WorksheetRecordLog/component/WorksheetRecordLogSubList.spec.ts` | 覆盖日志摘要和详情表加载边界 | 使用真实 Suspense 和模拟详情模块 | 核对手机不加载、桌面点击后渲染 |
 | `src/pages/worksheet/components/WorksheetRecordLog/component/WorksheetRecordLogSubList.tsx` | 按需加载日志详情子表和桌面 Table | 仅在桌面详情可见时触发懒加载 | 核对移动统计摘要和桌面首次打开 |
 | `src/pages/worksheet/components/WorksheetTable/components/RowHead.tsx` | 更新工作表行头的更多及展开操作的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
-| `src/redux/configureStore.spec.ts` | 验证 Redux 中间件豁免范围 | 读取实际 configureStore 传参 | 锁定六条状态豁免和两条甘特 action 豁免 |
-| `src/redux/configureStore.ts` | 移除 KC 列表 DOM 的 Redux 状态与 action 豁免 | 仅为剩余六条既有状态保留检查豁免 | 核对知识中心和甘特状态中间件 |
-| `src/utils/common.ts` | 使 Android 与 OpenHarmony 平板保留桌面路由 | UA 移动词及协同客户端侧栏条件分别判断 | 核对 Android 手机、两类平板和钉钉侧栏 |
+| `src/redux/configureStore.spec.ts` | 验证主 Redux store 的中间件配置 | 读取实际 configureStore 传参 | 保持主 store 的可序列化和不可变检查零豁免 |
+| `src/redux/configureStore.ts` | 主 Redux store 启用默认中间件 | DOM、请求控制器和其他可变对象由运行期持有 | 保持知识中心、甘特和工作流零豁免 |
+| `src/utils/common.ts` | 从通用工具中切离 RSA 实现 | 兼容导出仅连接按需加密边界 | 核对新旧调用方以及入口工厂 |
 | `src/utils/commonProtocol.spec.ts` | 同步共享浏览器协议的 Android 夹具 | 用带 Mobile 的手机 UA 和不带标记的平板 UA | 核对平板、桌面和客户端侧栏分流 |
 | `src/utils/sso.ts` | 同步 SSO 客户端的 UA 移动端识别 | 保留登录侧栏覆盖以及平板桌面分流 | 核对 SSO 回跳和三入口 UA 等价 |
 | `src/utils/tabletUaParity.spec.ts` | 验证桌面作用域、共享路由与 SSO 的 UA 一致性 | 同一矩阵驱动三个真实入口 | 核对 Android、OpenHarmony、iPad 及工作台侧栏 |
@@ -520,7 +520,7 @@
 | --- | --- | --- | --- |
 | `scripts/hap755-semantic.spec.ts` | 验证甘特导出筛选快照及窗口选项 | 在真实工具栏外注入甘特 Context 适配夹具 | 核对加载禁用、参数和同步新窗口调用 |
 | `scripts/spec-harness.ts` | 统一异步回归的可控 Promise 夹具 | 由 Node 测试辅助层提供，保持 ES2022 工具类型范围 | 核对异常和乱序用例仍驱动真实模块 |
-| `scripts/typecheck/baseline.json` | 收紧 TypeScript 语义差分基线 | 用仓库脚本生成文件与诊断代码多重集，Wave 8 移除 9 条诊断 | 逐个键确认计数只减不增 |
+| `scripts/typecheck/baseline.json` | 记录语义诊断多重集配额 | 冷跑差分门禁生成，每项计数只降不升 | 以 Wave 8 基线校验诊断键与次数 |
 | `src/common/cookies.ts` | 在页面启动时安装 URL.canParse 兼容实现 | 由已有 cookies 引导入口安装，原生实现优先 | 核对加载先后、跨源语言和 Cookie 行为 |
 | `src/common/latestRequest.ts` | 为异步读取提供请求身份与失效控制 | 由每个消费者按实例持有 | 核对切换、关闭与过期响应 |
 | `src/common/urlCanParsePolyfill.spec.ts` | 补齐 Chrome 103 URL 解析能力及回归验证 | 只在 URL.canParse 缺失时安装，沿用 URL 构造器语义 | 核对无效输入、相对地址和原生保留 |
@@ -658,8 +658,8 @@
 | 文件 | 用途 | 隔离机制 | 上游合并复核 |
 | --- | --- | --- | --- |
 | `.githooks/pre-push` | 在推送前执行 strict 欠债门禁 | 语义差分与 strict 欠债清单依次检查 | 核对门禁顺序和失败退出 |
-| `scripts/typecheck/tsc-strict-gate.spec.ts` | 验证 strict 门禁对编译器异常的处理 | 注入真实格式的诊断和模拟进程退出状态 | 核对信号、全局诊断、低诊断数和统计模式 |
-| `scripts/typecheck/tsc-strict-gate.ts` | 校验清单外零诊断并阻止编译异常绕过 | 编译器退出失败或诊断无法归属时直接中止 | 核对合法存量诊断、崩溃和异常空输出 |
+| `scripts/typecheck/tsc-strict-gate.spec.ts` | 验证逐文件逐 TS 码棘轮 | 模拟原生编译输出与清单原子替换 | 核对同码增量、换码、跨文件转移和失败时清单 |
+| `scripts/typecheck/tsc-strict-gate.ts` | 守住 strict 欠债文件集合和逐码次数 | 兼容旧清单，首次引入逐码基线并原子写入 | 复核新文件、新错误码、增长及清零路径 |
 | `src/components/Form/DesktopForm/widgets/Signature/index.tsx` | 统一签名控件与弹层视觉、输入状态 | 按签名容器和现有设备入口限定样式 | 核对透明度、落笔、取消和提交 |
 | `src/components/Form/MobileForm/widgets/Cascader/style.ts` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
 | `src/components/Form/MobileForm/widgets/Signature/index.tsx` | 统一签名控件与弹层视觉、输入状态 | 按签名容器和现有设备入口限定样式 | 核对透明度、落笔、取消和提交 |
@@ -797,6 +797,209 @@
 | `src/pages/worksheet/views/hierarchyConfig.spec.ts` | 切断移动记录列表对桌面视图入口的依赖 | 按轻量模块存取层级配置及时间戳 | 核对默认层数、用户配置及普通列表冷启动 |
 | `src/pages/worksheet/views/hierarchyConfig.ts` | 切断移动记录列表对桌面视图入口的依赖 | 按轻量模块存取层级配置及时间戳 | 核对默认层数、用户配置及普通列表冷启动 |
 | `src/pages/worksheet/views/index.tsx` | 切断移动记录列表对桌面视图入口的依赖 | 按轻量模块存取层级配置及时间戳 | 核对默认层数、用户配置及普通列表冷启动 |
+
+## Wave 9 接缝补录
+
+涵盖日志和搜索分包、异步请求、严格类型，以及桌面样式和图标的共享接缝。
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `CI/webpackInteractionChunks.spec.ts` | 验证日志、搜索和交互控件的分包边界 | 直接检查两套共享组及源入口条件 | 比较生产入口工厂与首次打开交互 |
+| `scripts/spec-fixtures/deferred.ts` | 为竞态测试提供可手动决议的 Promise | 在 ES2022 下通过测试夹具注入 | 复核 resolve、reject 及工具链类型 |
+| `scripts/spec-fixtures/mobileInviteLoader.ts` | 同步 mobileInviteLoader 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
+| `src/api/accountLookupBoundary.spec.ts` | 验证认证、加密或账户查询相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/api/accountLookupRecovery.spec.ts` | 验证认证、加密或账户查询相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/common/cryptoLeafParity.spec.ts` | 验证认证、加密或账户查询相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/common/global.ts` | 缩窄全局加密依赖，保留 AES 请求协议 | 仅引用所用 CryptoJS 算法与编码叶 | 逐字节对照请求签名与解密 |
+| `src/common/globalProtocol.spec.ts` | 覆盖 globalProtocol 的回归路径 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/components/Form/MobileForm/components/ChildTable/ChildTable.tsx` | 同步 ChildTable 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
+| `src/components/Form/MobileForm/widgets/RelationSearch/index.tsx` | 同步 RelationSearch 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
+| `src/components/MentionsInput/index.tsx` | 维护提及、评论及重命名请求入口 | 绑定触发时输入或目标，按作用域拒绝旧结果 | 检查调用方及类型、加载和失败契约 |
+| `src/components/MentionsInput/searchConcurrency.spec.ts` | 验证提及、评论及重命名请求相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/components/addFriends/MobileOrEmailInvite.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/components/comment/commenter.tsx` | 维护提及、评论及重命名请求入口 | 绑定触发时输入或目标，按作用域拒绝旧结果 | 检查调用方及类型、加载和失败契约 |
+| `src/components/comment/commenterSubmit.spec.ts` | 验证提及、评论及重命名请求相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/desktopModern/styles/builder.less` | 覆盖应用搭建工作区的桌面样式 | 在桌面主题作用域消费语义令牌 | 核对应用搭建侧栏与编辑表面 |
+| `src/desktopModern/styles/collabAndControls.less` | 覆盖任务、日历、人员选择及协同表单控件 | 在桌面主题作用域消费语义颜色和状态令牌 | 核对任务、日历、人员和控件焦点及暗色对比 |
+| `src/desktopModern/styles/customPage.less` | 覆盖自定义页面搭建器的桌面样式 | 限制样式于自定义页面桌面上下文 | 核对编辑器、控件及预览状态 |
+| `src/desktopModern/styles/dashboard.less` | 维护桌面工作台主题及应用卡片 | 按桌面标记应用边框与表面令牌 | 核对暗色、模糊限制及移动入口隔离 |
+| `src/desktopModern/styles/frost.less` | 维护桌面微透模式与弹层透明表面 | 由桌面皮肤标记限定作用域 | 复核 Dialog、Drawer 与低性能回退 |
+| `src/desktopModern/tableDensity.spec.ts` | 验证桌面表格密度映射 | 为不同密度输入执行真实映射 | 核对默认值和异常输入 |
+| `src/desktopModern/tableDensity.ts` | 同步工作表密度与实际表格行高 | 在桌面运行时映射密度标记 | 核对固定行高、虚拟滚动和多密度切换 |
+| `src/html-templates/weixinAuth.html` | 承接微信授权回调并保留原路由 | 在独立 HTML 内恢复原 URL 和回调参数 | 核对子路径、URL 编码和原查询参数 |
+| `src/ming-ui/components/CityPicker/DesktopCityPickerPanel.tsx` | 维护地区选择器入口 | 保留轻量触发器，按首次打开加载移动或桌面面板 | 检查调用方及类型、加载和失败契约 |
+| `src/ming-ui/components/CityPicker/MobileCityPciker.tsx` | 维护地区选择器入口 | 保留轻量触发器，按首次打开加载移动或桌面面板 | 检查调用方及类型、加载和失败契约 |
+| `src/ming-ui/components/CityPicker/index.spec.ts` | 验证地区选择器相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/ming-ui/components/CityPicker/index.tsx` | 维护地区选择器入口 | 保留轻量触发器，按首次打开加载移动或桌面面板 | 检查调用方及类型、加载和失败契约 |
+| `src/ming-ui/components/Signature.spec.ts` | 验证签名显示与绘制相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/ming-ui/functions/dialogSelectUser/index.less` | 同步 dialogSelectUser 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
+| `src/ming-ui/functions/verifyPassword/VerifyPassword.spec.ts` | 验证认证、加密或账户查询相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/ming-ui/functions/verifyPassword/index.ts` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Admin/app/exclusiveComp/component/ConnectDataBase.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Admin/integration/platformIntegration/components/IntegrationSetPassword.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Admin/integration/systemServices/twilio/index.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Admin/logs/AppLog.tsx` | 维护记录日志和日志弹层入口 | 首次展示或点击后加载，保留 reload 和独立日志页 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Admin/logs/components/AppAndWorksheetLog/index.tsx` | 维护记录日志和日志弹层入口 | 首次展示或点击后加载，保留 reload 和独立日志页 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Admin/organization/billCenter/waitingPay/index.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Admin/pay/Merchant/components/CreateWechatOrAliMerchant.tsx` | 同步 CreateWechatOrAliMerchant 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
+| `src/pages/Admin/pay/config.ts` | 补足 config 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/Admin/pay/util.ts` | 补足 util 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/Admin/security/data/WebProxySetting.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Admin/user/membersDepartments/structure/components/AddUser/index.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Admin/user/membersDepartments/structure/components/userList/userItem.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Admin/user/membersDepartments/structure/modules/dialogBatchEdit/index.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Admin/user/reportRelation/components/searchBox.tsx` | 补足 searchBox 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/Admin/user/reportRelation/root.tsx` | 补足 root 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/AppHomepage/AppCenter/components/GroupsSkeleton.tsx` | 补足 GroupsSkeleton 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/AppSettings/components/appBackupRestore/components/EditInput.spec.ts` | 验证提及、评论及重命名请求相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/pages/AppSettings/components/appBackupRestore/components/EditInput.tsx` | 维护提及、评论及重命名请求入口 | 绑定触发时输入或目标，按作用域拒绝旧结果 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/AuthService/authLogin/authMicrosoft/index.ts` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/AuthService/cancellation/index.tsx` | 统一 cancellation 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/AuthService/components/Bg.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/AuthService/components/Inputs/OtpInput/styled.ts` | 统一 styled 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/AuthService/components/Inputs/VerifyCode.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/AuthService/components/form.less` | 统一 form 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/AuthService/findPassword/index.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/AuthService/login/verifyCode/index.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/AuthService/oauthConsent/style.ts` | 统一 style 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/AuthService/portalAccount/Container/LoginContainer.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/AuthService/portalAccount/Container/Twofactor.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/AuthService/portalAccount/Container/twofactorSession.spec.ts` | 验证认证、加密或账户查询相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/pages/AuthService/portalAccount/FindPassWord/Container.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/AuthService/portalAccount/FindPassWord/style.ts` | 统一 style 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/AuthService/portalAccount/style.ts` | 统一 style 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/AuthService/register/container/createOrAdd.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/AuthService/register/container/editInfo.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/AuthService/register/util.ts` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/AuthService/resetPassword/index.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Billing/util.ts` | 补足 util 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/Chatbot/PublicShare/Header.tsx` | 统一 Header 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/FormExtend/PublicWorksheetConfig/PublicConfig/index.tsx` | 连接公开表单合并设置与异步保存动作 | 以 thunk dispatch 的真实 Promise 保持回调契约 | 复核成功保存及分享卡片更新 |
+| `src/pages/FormExtend/PublicWorksheetConfig/PublicWorksheetConfigForm.tsx` | 连接公开表单页头配置与异步保存动作 | 以 thunk dispatch 的真实 Promise 保持类型和行为 | 复核外观、扩展字段及失败恢复 |
+| `src/pages/FormExtend/PublicWorksheetConfig/redux/actions.spec.ts` | 验证公开表单设置相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/pages/FormExtend/PublicWorksheetConfig/redux/actions.ts` | 维护公开表单设置入口 | 按工作表串行保存，保留回调和失败恢复 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/FormSet/containers/Print/BindKuaiMaiDialog.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Mobile/App/index.tsx` | 维护H5 工作台、应用及门户消息入口 | 按实际路由类型、预览或会话状态启动异步组件 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Mobile/AppBox/index.tsx` | 补足 AppBox 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/Mobile/AppHome/components/Process/index.tsx` | 维护H5 工作台、应用及门户消息入口 | 按实际路由类型、预览或会话状态启动异步组件 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Mobile/Discuss/DiscussInfo.tsx` | 维护移动讨论列表入口 | 请求与记录代次绑定，失败和卸载时结束当前会话 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Mobile/Discuss/DiscussList/index.tsx` | 维护移动讨论列表入口 | 请求与记录代次绑定，失败和卸载时结束当前会话 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Mobile/Discuss/redux/actions.spec.ts` | 验证移动讨论列表相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/pages/Mobile/Discuss/redux/actions.ts` | 维护移动讨论列表入口 | 请求与记录代次绑定，失败和卸载时结束当前会话 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Mobile/Members/Apply/redux/reducers.ts` | 同步 reducers 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
+| `src/pages/Mobile/Members/ChangeRole/redux/reducers.ts` | 同步 reducers 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
+| `src/pages/Mobile/Members/List/redux/reducers.ts` | 同步 reducers 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
+| `src/pages/Mobile/Members/redux/reducers.ts` | 同步 reducers 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
+| `src/pages/Mobile/RecordList/View/CalendarView/components/EmptyStatus/index.tsx` | 补足 EmptyStatus 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/Mobile/RecordList/View/SheetView/index.tsx` | 统一 SheetView 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/Mobile/components/DebugInfo/index.tsx` | 补足 DebugInfo 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/Mobile/components/DocumentTitle/index.tsx` | 补足 DocumentTitle 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/Mobile/components/SingleView/ViewComp.tsx` | 统一 ViewComp 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/Mobile/components/TabBar/index.tsx` | 补足 TabBar 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/PageHeader/components/GlobalSearch/launch.spec.ts` | 验证全局搜索与快捷键相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/pages/PageHeader/components/GlobalSearch/launch.ts` | 维护全局搜索与快捷键入口 | 搜索入口按需载入，输入变化即使旧代次失效 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/PageHeader/components/PortalUserSet/AccountCon.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/PageHeader/components/PortalUserSet/FindPwdDialog.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/PageHeader/components/PortalUserSet/PortalMessage.tsx` | 统一 PortalMessage 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/PageHeader/components/PortalUserSet/index.less` | 统一 PortalUserSet 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/Personal/accountPassword/EditPassword.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Personal/accountPassword/index.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Personal/components/InitBindAccountDialog/index.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Personal/enterprise/modules/ValidPassword.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Portal/PortalMg.tsx` | 维护H5 工作台、应用及门户消息入口 | 按实际路由类型、预览或会话状态启动异步组件 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/PublicQuery/header.tsx` | 统一 header 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/PublicQuery/index.less` | 统一 PublicQuery 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/PublicQuery/worksheetListShare.less` | 同步 worksheetListShare 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
+| `src/pages/PublicWorksheet/lazySections.spec.ts` | 验证公开填写、分享和鉴权相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/pages/PublicWorksheetPreview/index.tsx` | 维护公开填写、分享和鉴权入口 | 保留独立入口与参数，按打开条件加载交互子树 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Statistics/ChartDialog/index.tsx` | 维护统计预览和保存入口 | 按实例隔离请求并处理失败和预览代次 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Statistics/ChartDialog/save.spec.ts` | 验证统计预览和保存相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/pages/Statistics/Charts/reportTypeIcons.ts` | 补足 reportTypeIcons 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/Statistics/components/ChartStyle/components/MeasureAxis.tsx` | 补足 MeasureAxis 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/Statistics/components/ChartStyle/components/XAxis.tsx` | 补足 XAxis 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/Statistics/redux/actions.ts` | 维护统计预览和保存入口 | 按实例隔离请求并处理失败和预览代次 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Statistics/redux/previewConcurrency.spec.ts` | 验证统计预览和保存相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/pages/ViewLand/index.tsx` | 同步 ViewLand 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
+| `src/pages/calendar/index.tsx` | 补足 calendar 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/calendar/modules/calendarDetail/container/CalendarAction.tsx` | 补足 CalendarAction 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/calendar/modules/calendarDetail/container/CalendarMain.tsx` | 补足 CalendarMain 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/certification/components/CertificationDetail/EditContactInfo.tsx` | 统一 EditContactInfo 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/certification/index.tsx` | 统一 certification 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/chat/containers/ChatList/Toolbar/RenderAddressBook.tsx` | 维护全局搜索与快捷键入口 | 搜索入口按需载入，输入变化即使旧代次失效 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/chat/containers/ChatList/Toolbar/index.tsx` | 维护全局搜索与快捷键入口 | 搜索入口按需载入，输入变化即使旧代次失效 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/customPage/components/editWidget/svg/Column.tsx` | 补足 Column 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/customPage/components/editWidget/svg/Line.tsx` | 补足 Line 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/customPage/components/editWidget/svg/Number.tsx` | 补足 Number 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/customPage/components/editWidget/svg/Pie.tsx` | 补足 Pie 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/globalSearch/containers/GlobalSearchAllContent.spec.ts` | 验证全局搜索与快捷键相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/pages/integration/components/EditDes.tsx` | 统一 EditDes 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/integration/dataIntegration/TaskCon/Monitor/index.tsx` | 同步 Monitor 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
+| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/style.less` | 统一 style 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/integration/dataIntegration/components/configGuide/DB2.tsx` | 补足 DB2 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/integration/dataIntegration/components/configGuide/Kafka.tsx` | 补足 Kafka 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/integration/dataIntegration/components/configGuide/MingDaoYun.tsx` | 补足 MingDaoYun 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/integration/dataIntegration/components/configGuide/MongoDB.tsx` | 补足 MongoDB 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/integration/dataIntegration/components/configGuide/Oracle.tsx` | 补足 Oracle 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/integration/dataIntegration/stats/index.tsx` | 同步 stats 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
+| `src/pages/mobileLog/index.tsx` | 统一 mobileLog 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/task/components/copyFolder/copyFolder.tsx` | 统一 copyFolder 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/task/containers/batchTask/css/batchTask.less` | 统一 batchTask 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/task/containers/taskDetail/copyTask/copyTask.tsx` | 统一 copyTask 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/task/containers/taskDetail/header/header.less` | 统一 header 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/task/containers/taskDetail/header/header.tsx` | 统一 header 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/task/containers/taskToolbar/taskToolbar.less` | 统一 taskToolbar 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/task/containers/taskToolbar/taskToolbar.tsx` | 统一 taskToolbar 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/widgetConfig/widgetDisplay/displayTypes/area_city.tsx` | 补足 area_city 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/widgetConfig/widgetDisplay/displayTypes/attachment.tsx` | 补足 attachment 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/widgetConfig/widgetDisplay/displayTypes/department.tsx` | 补足 department 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/widgetConfig/widgetDisplay/displayTypes/rich_text.tsx` | 补足 rich_text 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/widgetConfig/widgetDisplay/displayTypes/user_picker.tsx` | 补足 user_picker 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/DragHelper.tsx` | 补足 DragHelper 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/widgetConfig/widgetSetting/components/OptionList/SelectColor.tsx` | 补足 SelectColor 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetOperate/AttachmentOperate.tsx` | 同步 AttachmentOperate 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetOperate/EmbedOperate.tsx` | 补足 EmbedOperate 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetOperate/SignatureOperate.tsx` | 维护签名显示与绘制入口 | 按新增签名加载绘图库并保留历史签名缩略图 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/workflow/MyProcess/Filter/Sort.tsx` | 补足 Sort 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowList/components/WorkflowMonitor/enum.ts` | 补足 enum 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/Detail/Action/DeleteNodeObj.tsx` | 补足 DeleteNodeObj 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/SelectAIModel/index.tsx` | 统一 SelectAIModel 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/TestParameter/index.spec.ts` | 验证工作流保存和测试数据相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/TestParameter/index.tsx` | 维护工作流保存和测试数据入口 | 按节点串行保存，按实例管理轮询和过期回包 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/AIGC/index.tsx` | 补足 AIGC 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Authentication/index.tsx` | 补足 Authentication 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Code/index.tsx` | 补足 Code 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Example/index.tsx` | 补足 Example 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/File/index.tsx` | 补足 File 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/FindSystem/index.tsx` | 补足 FindSystem 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/GetMoreRecord/index.tsx` | 补足 GetMoreRecord 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/JSONParse/index.tsx` | 补足 JSONParse 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Link/index.tsx` | 补足 Link 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Plugin/index.tsx` | 补足 Plugin 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Search/index.tsx` | 补足 Search 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Snapshot/index.tsx` | 补足 Snapshot 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Vector/index.tsx` | 补足 Vector 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/WebHook/index.tsx` | 补足 WebHook 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/History/components/logDialog.tsx` | 统一 logDialog 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/workflow/WorkflowSettings/WebHookCheatSheet/index.less` | 统一 WebHookCheatSheet 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/workflow/redux/actions.spec.ts` | 验证工作流保存和测试数据相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/pages/workflow/redux/actions.ts` | 维护工作流保存和测试数据入口 | 按节点串行保存，按实例管理轮询和过期回包 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/worksheet/common/SingleView/Header.tsx` | 统一 Header 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/worksheet/common/newRecord/MobileNewRecord/components/ProcessToast/Loading.tsx` | 补足 Loading 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/worksheet/components/CellControls/Location.spec.ts` | 验证位置预览与编辑相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/pages/worksheet/components/CellControls/Location.tsx` | 维护位置预览与编辑入口 | 显示地址，开始编辑时载入交互地图 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/worksheet/components/DiscussLogFile/DiscussLogFile.spec.ts` | 验证记录日志和日志弹层相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/pages/worksheet/components/DiscussLogFile/DiscussLogFile.tsx` | 维护记录日志和日志弹层入口 | 首次展示或点击后加载，保留 reload 和独立日志页 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/worksheet/components/ShareState/index.tsx` | 统一 ShareState 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/worksheet/pages/RecordShare/RecordShare.tsx` | 维护公开填写、分享和鉴权入口 | 保留独立入口与参数，按打开条件加载交互子树 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/worksheet/pages/RecordShare/index.tsx` | 维护公开填写、分享和鉴权入口 | 保留独立入口与参数，按打开条件加载交互子树 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/worksheet/pages/ViewShare/index.tsx` | 维护公开填写、分享和鉴权入口 | 保留独立入口与参数，按打开条件加载交互子树 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/worksheet/pages/ViewShare/passwordValidation.spec.ts` | 验证公开填写、分享和鉴权相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/router/subPathNavigation.spec.ts` | 验证公开填写、分享和鉴权相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/utils/services/security/accountIdentity.ts` | 同步 accountIdentity 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
+| `src/utils/services/security/encryption.ts` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/utils/services/security/encryptionLoader.spec.ts` | 验证认证、加密或账户查询相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/utils/services/security/encryptionLoader.ts` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Statistics/common/dynamicTimeFilter.spec.ts` | 验证动态时间筛选的 Redux 与取数契约 | 装载实际保存动作、请求生命周期和 reducer | 核对输入变更到请求参数的完整链路 |
 
 ## 单入口验收与版本回退
 

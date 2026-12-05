@@ -13,6 +13,10 @@ const PublicqueryHeader = styled.div`
   overflow: hidden;
   display: flex;
   align-items: center;
+  gap: var(--space-2);
+  > span.ellipsis {
+    min-width: 0;
+  }
   .btn {
     height: 36px;
     opacity: 1;
@@ -22,9 +26,15 @@ const PublicqueryHeader = styled.div`
     font-weight: 700;
     color: var(--color-on-primary);
     line-height: 36px;
-    width: 103px;
+    min-width: 88px;
+    padding: 0 var(--space-3);
+    text-align: center;
+    flex-shrink: 0;
+    white-space: nowrap;
+    box-sizing: border-box;
+    cursor: pointer;
     &:hover {
-      background: var(--color-primary-dark);
+      background: var(--color-primary-solid-hover);
     }
   }
 `;

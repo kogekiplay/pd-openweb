@@ -6,7 +6,7 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Switch } from 'ming-ui';
 import Ajax from 'src/api/workWeiXin';
-import { encrypt } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 import RegExpValidator from 'src/utils/expression';
 import Config from '../../../config';
 

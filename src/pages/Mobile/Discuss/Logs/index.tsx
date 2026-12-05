@@ -1,7 +1,8 @@
 import type { FormControl } from 'src/utils/controlTypes';
-import { Component } from 'react';
+import { Component, lazy, Suspense } from 'react';
 import styled from 'styled-components';
-import WorksheetRocordLog from 'src/pages/worksheet/components/WorksheetRecordLog/WorksheetRocordLog';
+
+const WorksheetRocordLog = lazy(() => import('src/pages/worksheet/components/WorksheetRecordLog/WorksheetRocordLog'));
 
 const LogsContent = styled.div`
   width: 100%;
@@ -27,13 +28,15 @@ class Logs extends Component<LogsProps> {
     const { appId, worksheetId, rowId, originalData, refreshDiscussCount } = this.props;
     return (
       <LogsContent>
-        <WorksheetRocordLog
-          appId={appId}
-          worksheetId={worksheetId}
-          rowId={rowId}
-          controls={originalData || []}
-          refreshDiscussCount={refreshDiscussCount}
-        />
+        <Suspense fallback={null}>
+          <WorksheetRocordLog
+            appId={appId}
+            worksheetId={worksheetId}
+            rowId={rowId}
+            controls={originalData || []}
+            refreshDiscussCount={refreshDiscussCount}
+          />
+        </Suspense>
       </LogsContent>
     );
   }

@@ -1,6 +1,5 @@
 import dayjs from 'dayjs';
 import EventEmitter from 'events';
-import JSEncrypt from 'jsencrypt';
 import _, { isEmpty } from 'lodash';
 import moment from 'moment';
 import qs from 'query-string';
@@ -30,7 +29,6 @@ import type {
   TokenHttpOptions,
   TokenRequestArgs,
 } from './commonRequestTypes';
-import { PUBLIC_KEY } from './enum';
 import RegExpValidator from './expression';
 import type { CalculatedDate, FunctionDateInput } from './functionLibraryTypes';
 import { mingoStorePatch, writeMingoStoreValue } from './mingoStoreBoundary';
@@ -654,19 +652,6 @@ export const cutStringWithHtml = (self: string, len: number, rows: number) => {
   }
 
   return str;
-};
-
-// 加密
-export const encrypt = (text: unknown) => {
-  if (typeof text === 'symbol') throw new TypeError('Cannot convert a Symbol value to a string');
-  const encrypt = new JSEncrypt();
-  encrypt.setPublicKey(PUBLIC_KEY);
-  return encrypt.encrypt(
-    JSON.stringify({
-      expire: moment().utc().valueOf(),
-      data: encodeURIComponent(String(text)),
-    }),
-  );
 };
 
 /**

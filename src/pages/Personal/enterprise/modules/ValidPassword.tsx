@@ -5,7 +5,7 @@ import { navigateTo } from 'router/navigateTo';
 import { Dialog, VerifyPasswordInput } from 'ming-ui';
 import { captcha } from 'ming-ui/functions';
 import account from 'src/api/account';
-import { encrypt } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 import './index.less';
 
 export default class ValidPassWord extends Component<any, any> {

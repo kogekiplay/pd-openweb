@@ -71,7 +71,6 @@ export default function FilledRecord(props) {
     appId,
     worksheetId,
     abilityExpand = {},
-    writeScope,
     shareId,
     limitWriteFrequencySetting,
     themeBgColor,
@@ -94,9 +93,7 @@ export default function FilledRecord(props) {
   });
   const titleControl = formData.filter(c => c.attribute === 1)[0] || {};
   useEffect(() => {
-    !!_.get(abilityExpand, 'allowViewChange.isAllowViewChange') &&
-      (writeScope !== 1 || window.isWeiXin) &&
-      onFetchFilledRecordList();
+    onFetchFilledRecordList();
   }, [fetchState.loading, fetchState.pageIndex]);
 
   const onFetchFilledRecordList = () => {
@@ -353,7 +350,7 @@ export default function FilledRecord(props) {
   };
 
   const canSubmitByLimit = canSubmitByLimitFrequency(shareId, limitWriteFrequencySetting);
-  return _.get(abilityExpand, 'allowViewChange.isAllowViewChange') ? (
+  return (
     <React.Fragment>
       {isFillPage && !!filledRecord.count && (
         <MyWriteButton
@@ -443,5 +440,5 @@ export default function FilledRecord(props) {
         </Suspense>
       )}
     </React.Fragment>
-  ) : null;
+  );
 }

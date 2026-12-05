@@ -1,6 +1,6 @@
 import { DEVELOPER_TYPE } from './config';
 
-export const getDeveloperInfo = type => {
+export const getDeveloperInfo = (type: number) => {
   switch (type) {
     case DEVELOPER_TYPE.OPENAI:
       return { icon: 'openai', name: 'OpenAI' };

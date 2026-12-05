@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
 import styled from 'styled-components';
@@ -8,7 +8,7 @@ import externalPortalAjax from 'src/api/externalPortal';
 import { ActionResult } from 'src/pages/AuthService/config';
 import { setAutoLoginKey } from 'src/pages/AuthService/portalAccount/util';
 import { browserIsMobile } from 'src/utils/common';
-import { encrypt } from 'src/utils/common';
+import { loadEncryption } from 'src/utils/services/security/encryptionLoader';
 import RegExpValidator from 'src/utils/expression';
 
 const AccountWrap = styled.div`
@@ -95,7 +95,6 @@ const AccountWrap = styled.div`
   }
 `;
 const AccountDialogWrap = styled.div``;
-let sendVerifyCodeTimer: NodeJS.Timeout | null = null;
 
 const isPasswordRule = (str: string) => {
   return RegExpValidator.isPasswordValid(str);
@@ -115,6 +114,19 @@ export default function TelDialog(props) {
   const { SysSettings = {} } = global;
   const { passwordRegexTip } = SysSettings;
   const codeDiv = useRef<HTMLInputElement>(null);
+  const session = useRef({});
+  const verifyPending = useRef(false);
+  const submitPending = useRef(false);
+  const sendVerifyCodeTimer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  useEffect(() => {
+    setState({ sending: false, verifyCodeLoading: false, verifyCodeText: '' });
+    return () => {
+      session.current = {};
+      verifyPending.current = false;
+      submitPending.current = false;
+      clearInterval(sendVerifyCodeTimer.current);
+    };
+  }, [appId, account, show]);
 
   const findPwdCallback = res => {
     const { accountResult } = res;
@@ -192,15 +204,15 @@ export default function TelDialog(props) {
 
   const countDown = () => {
     let seconds = 60;
-    $(codeDiv).focus();
-    sendVerifyCodeTimer = setInterval(() => {
+    codeDiv.current?.focus();
+    sendVerifyCodeTimer.current = setInterval(() => {
       if (seconds <= 0) {
         setState({
           verifyCodeText: '',
           verifyCodeLoading: false,
         });
-        clearInterval(sendVerifyCodeTimer);
-        sendVerifyCodeTimer = null;
+        clearInterval(sendVerifyCodeTimer.current);
+        sendVerifyCodeTimer.current = undefined;
       } else {
         setState({
           verifyCodeText: _l('%0秒后重发', seconds),
@@ -211,28 +223,42 @@ export default function TelDialog(props) {
   };
 
   const handleSendVerifyCode = () => {
-    let callback = res => {
-      if (res.ret !== 0) {
-        setState({
-          verifyCodeLoading: false,
-        });
-        return;
-      } else {
-        setState({
-          verifyCodeLoading: true,
-        });
-      }
+    if (verifyPending.current || verifyCodeLoading) return;
+    const requestSession = session.current;
+    const isCurrent = () => requestSession === session.current;
+    verifyPending.current = true;
+    const finish = () => {
+      if (!isCurrent()) return;
+      verifyPending.current = false;
+      setState({ verifyCodeLoading: false });
+    };
+    let handled = false;
+    const callback = async res => {
+      if (handled || !isCurrent()) return;
+      handled = true;
+      if (res.ret !== 0) return finish();
+      setState({ verifyCodeLoading: true });
 
+      let encryptedAccount;
+      try {
+        encryptedAccount = (await loadEncryption())(account);
+      } catch {
+        if (isCurrent()) alert(_l('验证码发送失败'), 3);
+        return finish();
+      }
+      if (!isCurrent()) return;
       let param = {
         appId: props.appId,
         ticket: res.ticket,
         randStr: res.randstr,
         captchaType: md.global.getCaptchaType(),
-        account: encrypt(props.account),
+        account: encryptedAccount,
         codeType: 4, //更新密码
       };
 
       let thenFn = data => {
+        if (!isCurrent()) return;
+        verifyPending.current = false;
         if (data.actionResult === 1) {
           countDown();
         } else {
@@ -262,15 +288,15 @@ export default function TelDialog(props) {
         .then(data => {
           thenFn(data);
         })
-        // 原先写成 this.setState：函数组件里 this 是 undefined，发验证码失败时 catch 自己又抛 TypeError，
-        // 「获取验证码」的 loading 永远复位不了。setState 是上面 useSetState 给的
-        .catch(() => setState({ verifyCodeLoading: false }));
+        .catch(finish);
     };
 
-    new captcha(callback);
+    new captcha(callback, () => {
+      if (!handled) finish();
+    });
   };
 
-  const changePwd = (resRet = {}) => {
+  const changePwd = async (resRet: { ticket?: string | undefined; randstr?: string | undefined } = {}) => {
     if (!code) {
       return alert(_l('请输入验证码！'), 3);
     }
@@ -283,13 +309,17 @@ export default function TelDialog(props) {
       return alert(passwordRegexTip || _l('请输入8-20位，需包含字母和数字'), 3);
     }
 
-    if (sending) {
-      return;
-    }
-
+    if (submitPending.current || sending) return;
+    submitPending.current = true;
+    setState({ sending: true });
+    const requestSession = session.current;
+    const isCurrent = () => requestSession === session.current;
     const { ticket, randstr } = resRet;
-    externalPortalAjax
-      .findPwd({
+    let result;
+    try {
+      const encrypt = await loadEncryption();
+      if (!isCurrent()) return;
+      result = await externalPortalAjax.findPwd({
         account: encrypt(account),
         password: encrypt(psd),
         appId,
@@ -297,27 +327,37 @@ export default function TelDialog(props) {
         captchaType: md.global.getCaptchaType(),
         ticket,
         randStr: randstr,
-      })
-      .then(res => {
-        setAutoLoginKey({ ...res, appId });
-        findPwdCallback(res);
       });
+    } catch {
+      if (isCurrent()) alert(_l('修改密码失败,请稍后再试!'), 3);
+    } finally {
+      if (isCurrent()) {
+        submitPending.current = false;
+        setState({ sending: false });
+      }
+    }
+    if (isCurrent() && result) {
+      setAutoLoginKey({ ...result, appId });
+      findPwdCallback(result);
+    }
   };
 
   const doCaptchaFn = () => {
-    let callback = (res: Record<string, any> = {}) => {
-      if (res.ret !== 0) {
-        return;
-      }
-
-      changePwd(
-        Object.assign({}, res, {
-          captchaType: md.global.getCaptchaType(),
-        }),
-      );
+    const requestSession = session.current;
+    if (submitPending.current) return;
+    submitPending.current = true;
+    let handled = false;
+    const finish = () => {
+      if (handled || requestSession !== session.current) return false;
+      handled = true;
+      submitPending.current = false;
+      return true;
     };
-
-    new captcha(callback);
+    new captcha(result => {
+      if (finish() && result.ret === 0) {
+        void changePwd({ ticket: result.ticket, randstr: result.randstr });
+      }
+    }, finish);
   };
 
   return (

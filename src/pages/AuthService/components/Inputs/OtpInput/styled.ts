@@ -16,11 +16,11 @@ export const WrapCon = styled.div`
     box-sizing: border-box;
     outline: none;
     border: none;
-    border-bottom: 2px solid #e0e0e0;
+    border-bottom: 2px solid var(--color-border-primary);
     font-weight: 400;
     background: transparent;
     border-radius: 0;
-    color: #141414;
+    color: var(--color-text-primary);
     transition: border-color 0.2s;
     flex-shrink: 0;
     width: 48px;
@@ -33,8 +33,8 @@ export const WrapCon = styled.div`
     -moz-appearance: textfield;
     &:focus {
       background: transparent !important;
-      border-bottom: 2px solid #2e77fa;
-      color: #141414 !important;
+      border-bottom: 2px solid var(--color-primary);
+      color: var(--color-text-primary) !important;
     }
     &::placeholder {
       color: transparent;
@@ -43,7 +43,7 @@ export const WrapCon = styled.div`
     &:-webkit-autofill,
     &:-webkit-autofill:hover,
     &:-webkit-autofill:focus {
-      -webkit-text-fill-color: #141414 !important;
+      -webkit-text-fill-color: var(--color-text-primary) !important;
       -webkit-box-shadow: 0 0 0px 1000px transparent inset !important;
       transition: background-color 5000s ease-in-out 0s;
     }

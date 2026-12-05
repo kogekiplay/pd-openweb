@@ -1,13 +1,14 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { LoadDiv } from 'ming-ui';
 import instanceVersionApi from 'src/pages/workflow/api/instanceVersion';
-import ProcessRecordInfo from 'mobile/ProcessRecord';
 import { getTodoCount } from 'src/pages/workflow/MyProcess/Entry';
 import EmptyStatus from '../EmptyStatus';
+
+const ProcessRecordInfo = lazy(() => import('mobile/ProcessRecord'));
 
 const processList = [
   { key: 'waitingApproval', icon: 'stamp', text: _l('审批'), tab: 'waitingApproval' },
@@ -215,20 +216,24 @@ export default function Process(props) {
           )}
         </div>
 
-        <ProcessRecordInfo
-          isModal
-          className="full"
-          visible={!_.isEmpty(previewRecord)}
-          instanceId={previewRecord.instanceId}
-          workId={previewRecord.workId}
-          onClose={data => {
-            if (data.id) {
-              handleApproveDone(data);
-            }
+        {previewRecord.instanceId && (
+          <Suspense fallback={<LoadDiv />}>
+            <ProcessRecordInfo
+              isModal
+              className="full"
+              visible
+              instanceId={previewRecord.instanceId}
+              workId={previewRecord.workId}
+              onClose={data => {
+                if (data.id) {
+                  handleApproveDone(data);
+                }
 
-            setData({ previewRecord: {} });
-          }}
-        />
+                setData({ previewRecord: {} });
+              }}
+            />
+          </Suspense>
+        )}
       </ListWrap>
     );
   }

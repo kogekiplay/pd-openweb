@@ -7,7 +7,7 @@ import cx from 'classnames';
 import doT from 'dot';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { LoadDiv, UserHead } from 'ming-ui';
+import { Icon, LoadDiv, UserHead } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ajaxRequest from 'src/api/taskCenter';
 import { expireDialogAsync } from 'src/components/upgradeVersion';
@@ -61,7 +61,9 @@ const SearchFolderCon = styled.ul`
   max-height: 400px;
   box-shadow: var(--shadow-lg);
   -webkit-box-shadow: var(--shadow-lg);
-  background: var(--color-background-primary);
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--radius-md);
   padding: 6px 0;
   overflow-y: scroll;
   li {
@@ -238,7 +240,7 @@ function SearchFolder(props) {
     <Trigger
       zIndex={10}
       popup={
-        <SearchFolderCon>
+        <SearchFolderCon className="taskSearchFolderCon">
           {loading ? (
             <LoadDiv size="middle" />
           ) : (
@@ -292,7 +294,7 @@ function SearchFolder(props) {
                     });
                   }}
                 >
-                  <i className="icon-project-new icon"></i>
+                  <Icon icon="project-new" />
                   {folder.folderName}
                 </li>
               ))}
@@ -324,7 +326,7 @@ function SearchFolder(props) {
                     });
                   }}
                 >
-                  <i className="icon-task-label"></i>
+                  <Icon icon="task-label" />
                   {label.categoryName}
                 </li>
               ))}
@@ -2172,7 +2174,7 @@ class TaskNavigation extends Component<TaskNavigationProps, TaskNavigationState>
           >
             <Tooltip title={_l('我与他共同参与的任务')} placement="bottomLeft">
               <span>
-                <i className="icon-charger typeIcon textSecondary" />
+                <Icon icon="charger" className="typeIcon textSecondary" />
               </span>
             </Tooltip>
             <span className="typeName responsibleText textPrimary">{_l('与他协作的任务')}</span>
@@ -2184,7 +2186,7 @@ class TaskNavigation extends Component<TaskNavigationProps, TaskNavigationState>
           >
             <Tooltip title={_l('他作为负责人的任务')} placement="bottomLeft">
               <span>
-                <i className="icon-task-responsible typeIcon textSecondary" />
+                <Icon icon="task-responsible" className="typeIcon textSecondary" />
               </span>
             </Tooltip>
             <span className="typeName responsibleText textPrimary">{_l('他负责的任务')}</span>
@@ -2196,7 +2198,7 @@ class TaskNavigation extends Component<TaskNavigationProps, TaskNavigationState>
           >
             <Tooltip title={_l('他托付给其他人负责的任务')} placement="bottomLeft">
               <span>
-                <i className="icon-task-trust typeIcon typeIconTrust textSecondary" />
+                <Icon icon="task-trust" className="typeIcon typeIconTrust textSecondary" />
               </span>
             </Tooltip>
             <span className="typeName textPrimary">{_l('他托付的任务')}</span>
@@ -2208,7 +2210,7 @@ class TaskNavigation extends Component<TaskNavigationProps, TaskNavigationState>
           >
             <Tooltip title={_l('他仅作为任务参与者的任务')} placement="bottomRight">
               <span>
-                <i className="icon-double-loop typeIcon typeIconParticipate textSecondary" />
+                <Icon icon="double-loop" className="typeIcon typeIconParticipate textSecondary" />
               </span>
             </Tooltip>
             <span className="typeName textPrimary">{_l('他参与的任务')}</span>
@@ -2228,7 +2230,7 @@ class TaskNavigation extends Component<TaskNavigationProps, TaskNavigationState>
           >
             <Tooltip title={_l('我与他共同参与的任务')} placement="bottomRight">
               <span>
-                <i className="icon-charger typeIcon textSecondary" />
+                <Icon icon="charger" className="typeIcon textSecondary" />
               </span>
             </Tooltip>
             <span className="typeName responsibleText textPrimary">{_l('与他协作的任务')}</span>
@@ -2240,7 +2242,7 @@ class TaskNavigation extends Component<TaskNavigationProps, TaskNavigationState>
           >
             <Tooltip title={_l('我可见的由他负责的任务')} placement="bottomRight">
               <span>
-                <i className="icon-task_custom_personnel typeIcon textSecondary" />
+                <Icon icon="task_custom_personnel" className="typeIcon textSecondary" />
               </span>
             </Tooltip>
             <span className="typeName responsibleText textPrimary">{_l('他负责的任务')}</span>
@@ -2261,7 +2263,7 @@ class TaskNavigation extends Component<TaskNavigationProps, TaskNavigationState>
         >
           <Tooltip title={_l('我的任务')} placement="bottomRight">
             <span>
-              <i className="icon-charger typeIcon textSecondary" />
+              <Icon icon="charger" className="typeIcon textSecondary" />
             </span>
           </Tooltip>
           <span className="typeName responsibleText textPrimary">{_l('我的任务')}</span>
@@ -2273,7 +2275,7 @@ class TaskNavigation extends Component<TaskNavigationProps, TaskNavigationState>
         >
           <Tooltip title={_l('所有添加星标的任务')} placement="bottomRight">
             <span>
-              <i className="icon-task-star typeIcon textSecondary" />
+              <Icon icon="task-star" className="typeIcon textSecondary" />
             </span>
           </Tooltip>
           <span className="typeName textPrimary">{_l('星标任务')}</span>
@@ -2285,7 +2287,7 @@ class TaskNavigation extends Component<TaskNavigationProps, TaskNavigationState>
         >
           <Tooltip title={_l('下属任务')} placement="bottomRight">
             <span>
-              <i className="icon-group typeIcon textSecondary" />
+              <Icon icon="group" className="typeIcon textSecondary" />
             </span>
           </Tooltip>
           <span className="typeName textPrimary">{_l('下属任务')}</span>
@@ -2319,7 +2321,7 @@ class TaskNavigation extends Component<TaskNavigationProps, TaskNavigationState>
           onClick={this.exitLookOtherTask}
         >
           <div className="closeOther colorPrimary Font13">
-            <i className="icon-arrow-left-border Font18" />
+            <Icon icon="arrow-left-border" className="Font18" />
             {_l('返回下属任务')}
           </div>
         </div>
@@ -2336,18 +2338,18 @@ class TaskNavigation extends Component<TaskNavigationProps, TaskNavigationState>
 
         <div className="createNewBox">
           <span className="createNew textSecondary borderSecondary hoverBgTertiary">
-            <i className="icon-plus" />
+            <Icon icon="plus" />
             {_l('创建项目')}
           </span>
         </div>
 
         <ul className="folderSettingsList boderRadAll_3 boxShadow5 Hidden">
           <li data-type="popTop" className="bgColorPrimary importantProject">
-            <i className="icon-set_top" />
+            <Icon icon="set_top" />
             <span>{_l('置顶')}</span>
           </li>
           <li data-type="addfile" className="bgColorPrimary addFileBox">
-            <i className="icon-addto-folder" />
+            <Icon icon="addto-folder" />
             {_l('添加到文件夹')}
             <i className="arrorwRight Right " />
             <div className="fileFoldersBox">
@@ -2362,24 +2364,24 @@ class TaskNavigation extends Component<TaskNavigationProps, TaskNavigationState>
             </div>
           </li>
           <li data-type="copyFolder" className="bgColorPrimary copyFolder">
-            <i className="icon-task-new-copy" />
+            <Icon icon="task-new-copy" />
             <span>{_l('复制项目')}</span>
           </li>
           <li className="dividerLine" />
           <li data-type="slide" className="bgColorPrimary slideFolders">
-            <i className="icon-public-folder-hidden" />
+            <Icon icon="public-folder-hidden" />
             <span>{_l('隐藏项目')}</span>
           </li>
           <li data-type="pigeonhole" className="bgColorPrimary pigeonhole">
-            <i className="icon-task-pigeonhole" />
+            <Icon icon="task-pigeonhole" />
             <span>{_l('归档项目')}</span>
           </li>
           <li data-type="del" className="bgColorPrimary chargeAuth">
-            <i className="icon-trash" />
+            <Icon icon="trash" />
             {_l('删除项目')}
           </li>
           <li data-type="exit" className="bgColorPrimary Hidden exitFolder">
-            <i className="icon-groupExit" />
+            <Icon icon="groupExit" />
             {_l('退出项目')}
           </li>
         </ul>

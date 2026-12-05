@@ -6,7 +6,7 @@ import { captcha } from 'ming-ui/functions';
 import loginController from 'src/api/login';
 import { maskValue } from 'src/pages/Admin/security/account/utils';
 import { browserIsMobile, getRequest } from 'src/utils/common';
-import { encrypt } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 import { removePssId } from 'src/utils/pssId';
 import OtpInput from '../../components/Inputs/OtpInput';
 import { CodeTypeEnum } from '../../config.js';

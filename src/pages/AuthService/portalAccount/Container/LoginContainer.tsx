@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -8,7 +8,7 @@ import { captcha } from 'ming-ui/functions';
 import externalPortalAjax from 'src/api/externalPortal';
 import { getDialCode, getEmailOrTel } from 'src/pages/AuthService/util.js';
 import { browserIsMobile } from 'src/utils/common';
-import { encrypt } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 import { getRequest } from 'src/utils/sso';
 import { WrapUl } from '../style';
 import { accountResultAction, setAutoLoginKey, statusList } from '../util';
@@ -78,6 +78,8 @@ export default function (props) {
       loading,
       sending,
       twofactorInfo,
+      twofactorError,
+      twofactorRetry,
       dialCode,
       emailOrTel,
       verifyCode,
@@ -99,6 +101,8 @@ export default function (props) {
     sending: false, //点击登录
     txt: '',
     twofactorInfo: {},
+    twofactorError: false,
+    twofactorRetry: 0,
     warnList: [],
     dialCode: '',
     emailOrTel: '', // 邮箱或手机
@@ -123,9 +127,38 @@ export default function (props) {
     });
   }, [loginMode]);
 
-  useEffect(() => {
-    status === -6 && getTwofactorInfo();
-  }, [status]);
+  const twofactorGeneration = useRef(0);
+  useLayoutEffect(() => {
+    if (status !== -6) return undefined;
+    const generation = ++twofactorGeneration.current;
+    setState({ twofactorInfo: {}, twofactorError: false, loading: true, verifyCode: '' });
+    externalPortalAjax
+      .getTwofactorInfo({ state })
+      .then(twofactorInfo => {
+        if (generation !== twofactorGeneration.current) return;
+        const { email, mobilephone } = twofactorInfo;
+        const emailOrTel = getEmailOrTel(
+          !!email && props.emailOrTel === email ? email : props.emailOrTel || mobilephone || email,
+        );
+        setState({
+          twofactorInfo,
+          loading: false,
+          dialCode: getDialCode(),
+          emailOrTel,
+          verifyCode: '',
+          password: '',
+          onlyRead: !!emailOrTel,
+          focusDiv: '',
+          warnList: [],
+        });
+      })
+      .catch(() => {
+        if (generation === twofactorGeneration.current) setState({ loading: false, twofactorError: true });
+      });
+    return () => {
+      twofactorGeneration.current += 1;
+    };
+  }, [appId, state, status, twofactorRetry]);
 
   const getScanUrl = () => {
     externalPortalAjax
@@ -381,27 +414,6 @@ export default function (props) {
       });
   };
 
-  const getTwofactorInfo = () => {
-    externalPortalAjax.getTwofactorInfo({ state }).then(twofactorInfo => {
-      setState({ twofactorInfo, loading: false });
-      const { email, mobilephone } = twofactorInfo; // accountId,accountResult, email,mobilephone
-      let emailOrTel = getEmailOrTel(
-        !!email && !!props.emailOrTel && props.emailOrTel === email ? email : props.emailOrTel || mobilephone || email,
-      );
-      let onlyRead = !!emailOrTel;
-      const dialCode = getDialCode();
-      setState({
-        dialCode,
-        emailOrTel, // 邮箱或手机
-        verifyCode: '', // 验证码
-        password: '',
-        onlyRead,
-        focusDiv: '',
-      });
-      updateWarn([]);
-    });
-  };
-
   const param = {
     stateWX,
     scan,
@@ -448,6 +460,7 @@ export default function (props) {
               onClick={() => {
                 if (status === -6) {
                   //二步验证 -6
+                  twofactorGeneration.current += 1;
                   setState({ onlyRead: false, verifyCode: '' });
                   setStatus(0);
                   if (type === 'weChat') {
@@ -521,7 +534,17 @@ export default function (props) {
       )}
 
       <WrapCon className="mTop28">
-        {status === -6 ? <Twofactor {...props} {...param} /> : <Content {...props} {...param} />}
+        {status === -6 ? (
+          twofactorError ? (
+            <button type="button" onClick={() => setState({ twofactorRetry: twofactorRetry + 1 })}>
+              {_l('加载失败，点击重试')}
+            </button>
+          ) : (
+            <Twofactor {...props} {...param} />
+          )
+        ) : (
+          <Content {...props} {...param} />
+        )}
       </WrapCon>
     </WrapUl>
   );

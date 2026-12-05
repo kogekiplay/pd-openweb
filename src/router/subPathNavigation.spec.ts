@@ -1,7 +1,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { parser, readSource, expectedFailure } = require('../../scripts/spec-harness.ts');
+const { parser, readSource, transformFileSync } = require('../../scripts/spec-harness.ts');
 
 const projectRoot = path.resolve(__dirname, '../..');
 const files = [
@@ -168,29 +168,59 @@ files.forEach(file => {
   assert(!source.includes('`${md.global.Config.WebUrl}${url}ReturnUrl=${encodeURIComponent(location.href)}`'));
   assert(source.includes('location.href = pathCompletion(`${url}ReturnUrl=${encodeURIComponent(location.href)}`);'));
 
-  // QUARANTINED -- upstream's subPath migration of this file is incomplete.
-  // action.ts:534 was converted to pathCompletion(...), but the adjacent
-  // weixinAuth baseUrl at action.ts:540 was not. The defect is real, but the
-  // fix these two assertions prescribe is NOT correct: pathCompletion() appends
-  // hideOptions as a query string (src/utils/common.ts:1517-1519), so
-  // pathCompletion('/weixinAuth') can return '/weixinAuth?tb=no', and the very
-  // next lines build `${baseUrl}?returnUrl=` / `${baseUrl}?authUrl=` -- yielding
-  // a double-'?' URL that would break the WeChat OAuth redirect_uri.
-  // Note this same spec asserts the OPPOSITE for Admin/pay/PrePayorder (it must
-  // KEEP the absolute `${WebUrl}orderpay/...`), i.e. outward-facing absolute
-  // URLs are already a recognised exception class -- weixinAuth is one too.
-  // Do not "fix" action.ts to match these assertions. See TODO below.
-  //
-  // TODO(subpath-weixinauth): decide the correct fix. Requires (1) confirming
-  // whether the server-issued md.global.Config.WebUrl already contains the
-  // subPath under a subPath deployment -- unknowable from this repo; (2) if a
-  // migration is needed, building the absolute prefix WITHOUT hideOptions
-  // rather than calling pathCompletion('/weixinAuth'); (3) syncing the WeChat
-  // open-platform callback-domain whitelist.
-  expectedFailure('PublicWorksheet weixinAuth baseUrl is not subPath-aware', () => {
-    assert(!source.includes('`${md.global.Config.WebUrl}weixinAuth`'));
-    assert(source.includes("const baseUrl = pathCompletion('/weixinAuth');"));
-  });
+  const module = { exports: {} };
+  const compiled = transformFileSync(path.join(projectRoot, 'src/pages/PublicWorksheet/action.ts'));
+  new Function('module', 'exports', 'require', compiled.code)(module, module.exports, () => ({}));
+  const { buildWeixinAuthUrl } = module.exports as {
+    buildWeixinAuthUrl(webUrl: string, deploymentPath: string, returnUrl: string, authUrl: string, time: number): string;
+  };
+  const template = fs.readFileSync(path.join(projectRoot, 'src/html-templates/weixinAuth.html'), 'utf8');
+  const script = template.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  assert(script);
+  const runIntermediary = new Function('location', script);
+  const redirect = (href: string) => {
+    let target: URL | undefined;
+    runIntermediary({ href, replace(url: string) { target = new URL(url); } });
+    assert(target, `No redirect from ${href}`);
+    return target;
+  };
+  const auth = 'https://open.weixin.qq.com/connect/oauth2/authorize?appid=app&redirect_uri=custom&scope=snsapi_userinfo&state=server%2Bstate#wechat_redirect';
+  for (const [webUrl, deploymentPath, formPath, expectedPath] of [
+    ['https://form.example/', '', '/form/key', '/weixinAuth'],
+    ['https://form.example/', '/mount', '/mount/form/key', '/mount/weixinAuth'],
+    ['https://form.example/', '/mount/', '/mount/form/key', '/mount/weixinAuth'],
+    ['https://form.example/mount', '/mount', '/mount/form/key', '/mount/weixinAuth'],
+    ['https://form.example/mount/', '/mount/', '/mount/form/key', '/mount/weixinAuth'],
+    ['https://form.example/mount-point/', '/mount', '/mount/form/key', '/mount/mount-point/weixinAuth'],
+    ['https://callback.example/', '', '/portal/form/key', '/weixinAuth'],
+    ['https://callback.example/mount/', '/mount', '/mount/portal/form/key', '/mount/weixinAuth'],
+  ] as const) {
+    const original = new URL(`https://form.example${formPath}?lang=zh&x=%2526%3D%3F%2B%23&x=中文#填写%20%26%3F`);
+    const first = new URL(buildWeixinAuthUrl(webUrl, deploymentPath, original.href, auth, 123));
+    assert.equal(first.origin, new URL(webUrl).origin);
+    assert.equal(first.pathname, expectedPath);
+    assert.deepEqual([...first.searchParams.keys()], ['authUrl']);
+    const authorization = redirect(first.href);
+    assert.equal(authorization.origin, 'https://open.weixin.qq.com');
+    assert.equal(authorization.hash, '#wechat_redirect');
+    assert.equal(authorization.searchParams.get('state'), 'server+state');
+    const callback = new URL(authorization.searchParams.get('redirect_uri') || '');
+    assert.equal(callback.origin, first.origin);
+    assert.equal(callback.pathname, expectedPath);
+    assert.equal(callback.searchParams.get('returnUrl'), original.href);
+    callback.searchParams.set('code', '微信+#&=%');
+    callback.searchParams.set('state', '返 回%2B');
+    const roundTrip = redirect(callback.href);
+    assert.equal(roundTrip.origin, original.origin);
+    assert.equal(roundTrip.pathname, original.pathname);
+    assert.equal(roundTrip.hash, original.hash);
+    assert.deepEqual([...roundTrip.searchParams], [
+      ...original.searchParams,
+      ['time', '123'],
+      ['code', '微信+#&=%'],
+      ['state', '返 回%2B'],
+    ]);
+  }
 }
 
 {

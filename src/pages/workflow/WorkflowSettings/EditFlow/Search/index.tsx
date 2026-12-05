@@ -5,7 +5,7 @@ import { ACTION_ID, APP_TYPE } from '../../enum';
 import { CreateNode, NodeOperate, WorksheetMessage } from '../components';
 
 export default class Search extends Component<any, any> {
-  constructor(props) {
+  constructor(props: { processId: string; item: { id: string; typeId: number } }) {
     super(props);
   }
 

@@ -27,7 +27,7 @@
       display: inline-block;
       color: var(--color-white);
       padding: 0 18px 0 14px;
-      border-radius: 18px;
+      border-radius: var(--radius-pill);
       .icon-plus {
         font-size: var(--font-sm);
         margin-right: 5px;
@@ -88,7 +88,7 @@
         .folderNewTip {
           width: 7px;
           height: 7px;
-          background-color: #ff6e40;
+          background-color: var(--color-error-solid);
           margin-left: var(--space-1);
         }
         .folderNewTip:not(.Hidden) {
@@ -244,7 +244,7 @@
         .filterHeadReset {
           border-width: 1px;
           border-style: solid;
-          border-radius: 15px;
+          border-radius: var(--radius-pill);
           padding: 5px 15px;
           height: 18px;
           line-height: normal;
@@ -266,7 +266,7 @@
         height: 64px;
         align-items: center;
         justify-content: center;
-        border-radius: 6px;
+        border-radius: var(--radius-sm);
         color: var(--color-text-secondary);
         cursor: pointer;
         /* 【这两块统计的数字都读不了，选中态更糟】逐项量过（浅色主题）：
@@ -309,7 +309,7 @@
         line-height: 28px;
         background: var(--color-background-disabled);
         width: 130px;
-        border-radius: 28px;
+        border-radius: var(--radius-pill);
         cursor: pointer;
         margin-top: 15px;
         text-align: center;
@@ -328,7 +328,7 @@
           width: 71px;
           height: 28px;
           line-height: 28px;
-          border-radius: 28px;
+          border-radius: var(--radius-pill);
           box-sizing: border-box;
           border: 1px solid var(--color-border-secondary);
           text-align: center;
@@ -367,7 +367,7 @@
         vertical-align: top;
         font-size: var(--font-xs);
         &:not(:focus) {
-          border-color: rgba(0, 0, 0, 0.32) !important;
+          border-color: var(--color-border-primary) !important;
         }
       }
       .filterSearchClear {
@@ -376,7 +376,7 @@
         top: 12px;
         font-size: var(--font-md);
         cursor: pointer;
-        border-color: rgba(0, 0, 0, 0.32) !important;
+        border-color: var(--color-border-primary) !important;
       }
       .filterFolderSearch {
         margin-top: 25px;
@@ -390,7 +390,7 @@
       }
       .filterTaskSolidBtn {
         padding: 0 var(--space-3);
-        border-radius: 12px;
+        border-radius: var(--radius-pill);
         height: 24px;
         line-height: 24px;
         margin-right: 10px;
@@ -476,7 +476,7 @@
       }
       .filterOptionsBtn {
         padding: 0 var(--space-2);
-        border-radius: 12px;
+        border-radius: var(--radius-pill);
         margin-right: 7px;
         margin-bottom: 7px;
         border-width: 1px;
@@ -510,7 +510,7 @@
           border-radius: 50%;
         }
         .filterMemberItemMore {
-          background: rgba(0, 0, 0, 0.5);
+          background: var(--color-background-overlay);
           height: 28px;
           width: 28px;
           border-radius: 50%;

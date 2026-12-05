@@ -18,7 +18,7 @@ export function setDingTalkNavigationTitle(title: string) {
   latestTitle = nextTitle;
   clearTimeout(titleTimer);
 
-  const updateTitle = retryTimes => {
+  const updateTitle = (retryTimes: number) => {
     if (latestTitle !== nextTitle) {
       return;
     }

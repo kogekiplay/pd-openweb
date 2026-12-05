@@ -6,7 +6,7 @@ import { getIcons } from '../../utils';
 import { CreateNode, NodeOperate, WorksheetMessage } from '../components';
 
 export default class GetMoreRecord extends Component<any, any> {
-  constructor(props) {
+  constructor(props: { processId: string; item: { id: string; typeId: number } }) {
     super(props);
   }
 

@@ -45,17 +45,30 @@ function fixture() {
   const requests: { endpoint: string; args: Record<string, unknown> }[] = [];
   let outcome: number | Error = 1;
   let captchaCount = 0;
+  let rsaLoads = 0;
+  let rsaUnavailable = false;
+  let duplicateCaptcha = false;
   let bioVerifyAvailable = false;
   const call = (endpoint: string) => (args: Record<string, unknown>) => {
     requests.push({ endpoint, args });
     return outcome instanceof Error ? Promise.reject(outcome) : Promise.resolve(outcome);
   };
   modules['src/api/account'] = { checkAccount: call('password'), checkAccountIdentity: call('identity') };
-  modules['src/utils/services/security/encryption'] = { encrypt: (text: string) => `encrypted:${text}` };
+  modules['src/utils/services/security/encryptionLoader'] = {
+    async loadEncryption() {
+      rsaLoads++;
+      if (rsaUnavailable) throw new Error('RSA chunk unavailable');
+      return (text: string) => `encrypted:${text}`;
+    },
+  };
   modules['src/utils/platform/browser/device'] = { isBioVerifyAvailable: () => bioVerifyAvailable };
-  modules['../captcha'] = (callback: (data: { ret: number; ticket: string; randstr: string }) => void) => {
+  modules['../captcha'] = (callback: (data: { ret: number; ticket: string; randstr: string }) => void, cancel: () => void) => {
     captchaCount += 1;
     callback({ ret: 0, ticket: 'ticket', randstr: 'random' });
+    if (duplicateCaptcha) {
+      callback({ ret: 0, ticket: 'duplicate', randstr: 'random' });
+      cancel();
+    }
   };
   const verification = load<{
     getVerifyValueError(options: { verifyType?: number; password?: string; verifyCode?: string }): string;
@@ -68,6 +81,9 @@ function fixture() {
     verification,
     requests,
     captchaCount: () => captchaCount,
+    rsaLoads: () => rsaLoads,
+    setRsaUnavailable: (value: boolean) => { rsaUnavailable = value; },
+    duplicateCaptcha: () => { duplicateCaptcha = true; },
     enableBioVerify() {
       bioVerifyAvailable = true;
     },
@@ -78,7 +94,7 @@ function fixture() {
 }
 
 test('modern verification forwards each code method and keeps the legacy password contract', async () => {
-  const { verify, requests, captchaCount } = fixture();
+  const { verify, requests, captchaCount, rsaLoads } = fixture();
   for (const verifyType of [1, 2, 3]) {
     await new Promise<void>((success, fail) =>
       verify({
@@ -97,6 +113,7 @@ test('modern verification forwards each code method and keeps the legacy passwor
     });
   }
   assert.equal(captchaCount(), 0);
+  assert.equal(rsaLoads(), 0);
   await new Promise<void>((success, fail) => verify({ password: 'password', success, fail }));
   assert.equal(captchaCount(), 1);
   assert.deepEqual(requests.at(-1), {
@@ -181,4 +198,33 @@ test('native verification completes on success and returns to password on failur
   assert.equal(fallback, 4);
   assert.equal(failed, 4);
   assert.deepEqual(requests, []);
+});
+
+
+test('a failed RSA chunk sends zero requests and a verified retry settles once', async () => {
+  const { verify, requests, setRsaUnavailable, duplicateCaptcha, rsaLoads } = fixture();
+  duplicateCaptcha();
+  setRsaUnavailable(true);
+  let failures = 0;
+  await new Promise<void>(resolve => verify({
+    password: 'secret',
+    success: () => assert.fail('RSA failure should fail closed'),
+    fail() { failures++; resolve(); },
+  }));
+  assert.equal(failures, 1);
+  assert.equal(requests.length, 0);
+  assert.equal(rsaLoads(), 1);
+
+  setRsaUnavailable(false);
+  let successes = 0;
+  await new Promise<void>((resolve, reject) => verify({
+    password: 'secret',
+    success() { successes++; resolve(); },
+    fail: reject,
+  }));
+  await Promise.resolve();
+  assert.equal(successes, 1);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0]?.args['password'], 'encrypted:secret');
+  assert.equal(requests[0]?.args['ticket'], 'ticket');
 });

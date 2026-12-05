@@ -28,7 +28,7 @@ const Wrap = styled.div`
   }
 `;
 export default class CreateOrAdd extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: any) {
     super(props);
   }
 

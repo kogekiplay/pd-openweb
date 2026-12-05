@@ -1,5 +1,5 @@
 
-export default props => (
+export default (props: React.SVGProps<SVGSVGElement>) => (
   <svg width={77.538} height={77.689} {...props}>
     <g data-name="\u7EC4 18279">
       <path

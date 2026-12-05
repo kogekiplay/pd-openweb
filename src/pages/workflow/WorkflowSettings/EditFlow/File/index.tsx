@@ -3,7 +3,7 @@ import cx from 'classnames';
 import { CreateNode, NodeOperate, WorksheetMessage } from '../components';
 
 export default class File extends Component<any, any> {
-  constructor(props) {
+  constructor(props: { processId: string; item: { id: string; typeId: number } }) {
     super(props);
   }
 

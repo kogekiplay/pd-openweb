@@ -20,7 +20,7 @@ export default function DragHelper({ defaultTop = 0, min = 0, max = 1000, onChan
       value={defaultTop}
       min={min}
       max={max}
-      onChange={value => {
+      onChange={(value: number) => {
         onChange(value);
         setDragMaskVisible(false);
       }}

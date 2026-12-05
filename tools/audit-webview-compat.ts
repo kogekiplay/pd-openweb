@@ -61,10 +61,10 @@ const DESKTOP_ENTRY_KEY = /^index-[0-9a-f]+$/;
 const DESKTOP_STARTUP_VALUE = /(?:^|[^\w-])data-pd-desktop(?![\w-])/;
 const MIN_DESKTOP_JS_BYTES = 500;
 const KIB = 1024;
-// Wave 8 发布实测含静态脚本。JS / CSS 独立预留 2%–2.5%，小体积样式可使用分数 KiB。
-const DESKTOP_ENTRY_BUDGET_KIB = { js: 2616, css: 190 };
-const MOBILE_ENTRY_BUDGET_KIB = { js: 2092, css: 107.5 };
-const PUBLIC_WORKSHEET_ENTRY_BUDGET_KIB = { js: 925, css: 59 };
+// Wave 9 实测含静态脚本。各项预留 2.2%，同时受 P0 JS 和 Wave 8 CSS 上限约束。
+const DESKTOP_ENTRY_BUDGET_KIB = { js: 2499.9990234375, css: 185.490234375 };
+const MOBILE_ENTRY_BUDGET_KIB = { js: 1999.9990234375, css: 103.4052734375 };
+const PUBLIC_WORKSHEET_ENTRY_BUDGET_KIB = { js: 859.9990234375, css: 57.681640625 };
 const PROTECTED_ENTRY_BUDGETS = new Map([
   ['mobile.html', MOBILE_ENTRY_BUDGET_KIB],
   ['publicworksheet.html', PUBLIC_WORKSHEET_ENTRY_BUDGET_KIB],

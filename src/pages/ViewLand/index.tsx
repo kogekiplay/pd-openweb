@@ -10,6 +10,7 @@ import worksheet from 'src/api/worksheet';
 import MobileSingleView from 'mobile/components/SingleView';
 import SingleView from 'worksheet/common/SingleView';
 import preall from 'src/common/preall';
+import { applyAppTheme, resetToPlatformTheme } from 'src/common/theme/applyThemeVars';
 import socketInit from 'src/socket';
 import { getTranslateInfo } from 'src/utils/app';
 import { browserIsMobile } from 'src/utils/common';
@@ -19,6 +20,8 @@ const Con = styled.div`
   background: var(--color-background-primary);
   .SingleViewHeader {
     padding-right: 10px;
+    padding-top: calc(6px + env(safe-area-inset-top, 0px));
+    min-width: 0;
     .svgWrap {
       width: 26px;
       height: 26px;
@@ -91,18 +94,28 @@ export default function ViewLand() {
     };
   }, []);
 
+  const appColor = worksheetInfo?.appColor;
+  useEffect(() => {
+    if (!appColor) return undefined;
+    applyAppTheme(appColor);
+    return resetToPlatformTheme;
+  }, [appColor]);
+
   if (loading) {
     return <LoadDiv />;
   }
 
   return (
-    <Con style={{ '--app-primary-color': _.get(worksheetInfo, 'appColor') }}>
+    <Con>
       <Component
         showPageTitle
         showHeader={showHeader}
         headerLeft={
           !!worksheetInfo && (
-            <div className={cx('Font16 bold flexRow alignItemsCenter', { mLeft24: !isMobile })}>
+            <div
+              className={cx('Font16 bold flexRow alignItemsCenter ellipsis', { mLeft24: !isMobile })}
+              style={{ minWidth: 0 }}
+            >
               {`${worksheetInfo.worksheetName}-${worksheetInfo.viewName}`}
             </div>
           )

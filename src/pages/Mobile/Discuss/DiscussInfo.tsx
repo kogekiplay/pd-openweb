@@ -318,6 +318,7 @@ class Discuss extends Component<any, any> {
         {recordLogSwitch && pageType === 3 && (
           <div className="flex overflowHidden">
             <Logs
+              key={`${worksheetId}|${rowId || ''}`}
               appId={appId}
               worksheetId={params.worksheetId}
               rowId={rowId || ''}

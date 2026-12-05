@@ -4,9 +4,16 @@ export const Wrap = styled.div`
   display: flex;
   width: 100%;
   height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   background-repeat: no-repeat;
   background-size: cover;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-sizing: border-box;
+  &.isCenter {
+    padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  }
   .backImageUrl {
     background-color: var(--color-border-secondary);
     background-position: center;
@@ -90,31 +97,31 @@ export const WrapCon = styled.div`
     background: var(--color-background-primary);
     height: auto;
     box-shadow: var(--shadow-lg);
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
+    position: relative;
+    z-index: 1;
+    margin: auto;
     .messageConBox {
       margin: 0 auto;
     }
     &.isTipCon {
-      height: 500px;
+      min-height: 500px;
+      height: auto;
     }
   }
   &.isM {
+    position: relative;
+    z-index: 1;
     width: 95%;
     min-width: 95%;
     height: auto;
-    padding: 48px var(--space-6);
+    padding: calc(48px + env(safe-area-inset-top, 0px)) var(--space-6) calc(48px + env(safe-area-inset-bottom, 0px));
+    margin: auto;
     .messageConBox {
       margin: 0 auto;
     }
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
     &.isTipCon {
-      height: 500px;
+      min-height: 500px;
+      height: auto;
     }
   }
   .txtIcon {
@@ -143,7 +150,7 @@ export const WrapCon = styled.div`
   .loginBtn {
     background: var(--color-primary-solid);
     height: 48px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     line-height: 48px;
     color: var(--color-on-primary);
     font-weight: bold;

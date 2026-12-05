@@ -11,7 +11,7 @@ const FormItemWrap = styled.div`
     padding-bottom: var(--space-2);
     line-height: 1.5;
     font-size: var(--font-md);
-    color: #000000d9;
+    color: var(--color-text-primary);
   }
   input {
     width: 100%;

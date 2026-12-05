@@ -4,7 +4,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
-import { Dialog, FunctionWrap, LoadDiv, ScrollView } from 'ming-ui';
+import { Dialog, FunctionWrap, Icon, LoadDiv, ScrollView } from 'ming-ui';
 import flowNode from '../../../api/flowNode';
 import GetHelp from 'src/components/GetHelp';
 import { formatNumberThousand } from 'src/utils/control';
@@ -19,7 +19,7 @@ const FailureTag = styled.span`
   padding: 2px var(--space-2);
   border-radius: var(--radius-sm);
   background: var(--color-error-bg);
-  color: var(--color-error);
+  color: var(--color-error-text);
   font-size: var(--font-xs);
 `;
 
@@ -51,7 +51,7 @@ const Nav = styled.div`
     align-items: center;
     padding: var(--space-3) var(--space-2);
     cursor: pointer;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
 
     &:hover,
     &.active {
@@ -69,7 +69,7 @@ const Content = styled.div`
     border-radius: 0 0 var(--radius-sm) 0;
   }
   .contentMessage {
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--color-background-primary);
     border: 1px solid var(--color-border-primary);
     padding: var(--space-3);
@@ -77,7 +77,7 @@ const Content = styled.div`
     margin-top: var(--space-3);
     &.success {
       border-color: var(--color-task);
-      background: rgba(1, 202, 131, 0.04);
+      background: var(--color-success-bg);
     }
     &.error {
       border-color: var(--color-error);
@@ -93,8 +93,8 @@ const ListIconBox = styled.div`
   align-items: center;
   justify-content: center;
   font-size: var(--font-lg);
-  color: var(--color-mingo-dark);
-  background: #eee3ff;
+  color: var(--color-mingo);
+  background: var(--color-mingo-transparent);
 `;
 
 const Error = styled.div`
@@ -103,30 +103,30 @@ const Error = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 38px 38px 38px 38px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--color-error);
-  background: rgba(244, 67, 54, 0.04);
+  background: var(--color-error-bg);
   font-size: 15px;
-  color: var(--color-error);
+  color: var(--color-error-text);
   margin: var(--space-5) auto;
 `;
 
 const MODEL_ICON = {
   AI_Agent: {
     icon: 'icon-AI_Agent',
-    color: '#2196f3',
+    color: 'var(--color-primary)',
   },
   GPT: {
     icon: 'icon-chatgpt',
-    color: '#000',
+    color: 'var(--color-text-primary)',
   },
   DeepSeek: {
     icon: 'icon-deepseek',
-    color: '#4d6bfe',
+    color: 'var(--color-link)',
   },
   QWen: {
     icon: 'icon-Qwen',
-    color: '#615ced',
+    color: 'var(--color-mingo)',
   },
 };
 
@@ -145,15 +145,15 @@ const LogDialog = props => {
       if (item.role === 'memory') {
         return {
           icon: 'icon-article',
-          color: '#9e9e9e',
-          backgroundColor: '#eaeaea',
+          color: 'var(--color-text-secondary)',
+          backgroundColor: 'var(--color-background-tertiary)',
         };
       }
 
       if (item.role === 'agent') {
         return {
           icon: 'icon-AI_Agent',
-          color: '#fff',
+          color: 'var(--color-white)',
           backgroundColor: 'var(--color-mingo)',
         };
       }
@@ -161,16 +161,16 @@ const LogDialog = props => {
       if (item.role === 'ocr') {
         return {
           icon: 'icon-folder',
-          color: 'rgba(0, 0, 0, 0.5)',
+          color: 'var(--color-text-secondary)',
         };
       }
 
       if (item.role === 'model') {
         return {
           icon: 'icon-AI_Agent',
-          color: '#2196f3',
+          color: 'var(--color-primary)',
           backgroundColor: 'var(--color-background-primary)',
-          border: '1px solid #ddd',
+          border: '1px solid var(--color-border-primary)',
         };
       }
 
@@ -184,7 +184,7 @@ const LogDialog = props => {
                 ? MODEL_ICON.QWen
                 : MODEL_ICON.AI_Agent),
           backgroundColor: 'var(--color-background-primary)',
-          border: '1px solid #ddd',
+          border: '1px solid var(--color-border-primary)',
         };
       }
 
@@ -210,7 +210,7 @@ const LogDialog = props => {
 
       return {
         icon: 'icon-tune',
-        color: 'rgba(0, 0, 0, 0.5)',
+        color: 'var(--color-text-secondary)',
       };
     })();
     const TEXT: Record<string, string> = {
@@ -223,7 +223,7 @@ const LogDialog = props => {
     return (
       <Fragment>
         <ListIconBox className="listIcon" style={style}>
-          <i className={icon} />
+          <Icon icon={(icon || '').replace(/^icon-/, '')} />
         </ListIconBox>
         <div className="flex ellipsis mLeft10 bold">
           {_.includes(['memory', 'agent', 'ocr', 'model'], item.role)
@@ -467,11 +467,9 @@ const LogDialog = props => {
                           }
                         }}
                       >
-                        <i
-                          className={cx(
-                            'Font14',
-                            _.includes(folds, index) ? 'icon-arrow-right-tip' : 'icon-arrow-down',
-                          )}
+                        <Icon
+                          icon={_.includes(folds, index) ? 'arrow-right-tip' : 'arrow-down'}
+                          className="Font14"
                         />
                       </div>
                       <ListIcon item={item} />
@@ -502,11 +500,9 @@ const LogDialog = props => {
                         {item.text && !isAgentLogItemFailed(item) && (
                           <div className="contentMessage">
                             <div className="flexRow alignItemsCenter">
-                              <i
-                                className={cx(
-                                  'Font16 textTertiary',
-                                  item.role === 'user' ? 'icon-input' : 'icon-output',
-                                )}
+                              <Icon
+                                icon={item.role === 'user' ? 'input' : 'output'}
+                                className="Font16 textTertiary"
                               />
                               <div className="bold mLeft6">
                                 {item.role === 'user' ? _l('%0 输入', item.createBy.fullname) : _l('输出')}
@@ -514,8 +510,9 @@ const LogDialog = props => {
                               <div className="textSecondary Font12 mLeft6 flex">
                                 {moment(item.ctime).format('YYYY/MM/DD HH:mm:ss.SSS')}
                               </div>
-                              <i
-                                className="icon-copy Font16 textTertiary hoverColorPrimary pointer"
+                              <Icon
+                                icon="copy"
+                                className="Font16 textTertiary hoverColorPrimary pointer"
                                 onClick={() => copyText(item.text)}
                               />
                             </div>
@@ -528,18 +525,17 @@ const LogDialog = props => {
                             {item.role === 'agent' && (
                               <div className="contentMessage">
                                 <div className="flexRow alignItemsCenter">
-                                  <i className="icon-settings Font16 textTertiary" />
+                                  <Icon icon="settings" className="Font16 textTertiary" />
                                   <div className="bold mLeft6">{_l('配置信息')}</div>
-                                  <i
-                                    className={cx(
-                                      'Font14 textTertiary hoverColorPrimary pointer mLeft6',
-                                      showConfigInfo ? 'icon-arrow-down' : 'icon-arrow-right-tip',
-                                    )}
+                                  <Icon
+                                    icon={showConfigInfo ? 'arrow-down' : 'arrow-right-tip'}
+                                    className="Font14 textTertiary hoverColorPrimary pointer mLeft6"
                                     onClick={() => setShowConfigInfo(!showConfigInfo)}
                                   />
                                   <div className="flex" />
-                                  <i
-                                    className="icon-copy Font16 textTertiary hoverColorPrimary pointer"
+                                  <Icon
+                                    icon="copy"
+                                    className="Font16 textTertiary hoverColorPrimary pointer"
                                     onClick={() => copyText(JSON.stringify(item.toolCall))}
                                   />
                                 </div>
@@ -554,13 +550,14 @@ const LogDialog = props => {
                             {item.toolCall.arguments && (
                               <div className="contentMessage">
                                 <div className="flexRow alignItemsCenter">
-                                  <i className="icon-input Font16 textTertiary" />
+                                  <Icon icon="input" className="Font16 textTertiary" />
                                   <div className="bold mLeft6">{_l('输入')}</div>
                                   <div className="textSecondary Font12 mLeft6 flex">
                                     {moment(item.ctime).format('YYYY/MM/DD HH:mm:ss.SSS')}
                                   </div>
-                                  <i
-                                    className="icon-copy Font16 textTertiary hoverColorPrimary pointer"
+                                  <Icon
+                                    icon="copy"
+                                    className="Font16 textTertiary hoverColorPrimary pointer"
                                     onClick={() => copyText(item.toolCall.arguments)}
                                   />
                                 </div>
@@ -581,13 +578,14 @@ const LogDialog = props => {
                             {item.toolCall.responseData && !isAgentLogItemFailed(item) && (
                               <div className="contentMessage success">
                                 <div className="flexRow alignItemsCenter">
-                                  <i className="icon-output Font16 textTertiary" />
+                                  <Icon icon="output" className="Font16 textTertiary" />
                                   <div className="bold mLeft6">{_l('输出')}</div>
                                   <div className="textSecondary Font12 mLeft6 flex">
                                     {moment(item.utime).format('YYYY/MM/DD HH:mm:ss.SSS')}
                                   </div>
-                                  <i
-                                    className="icon-copy Font16 textTertiary hoverColorPrimary pointer"
+                                  <Icon
+                                    icon="copy"
+                                    className="Font16 textTertiary hoverColorPrimary pointer"
                                     onClick={() => copyText(item.toolCall.responseData)}
                                   />
                                 </div>
@@ -610,8 +608,9 @@ const LogDialog = props => {
                           <div className="contentMessage error">
                             <div className="flexRow alignItemsCenter">
                               <div className="bold flex">{_l('错误信息')}</div>
-                              <i
-                                className="icon-copy Font16 textTertiary hoverColorPrimary pointer"
+                              <Icon
+                                icon="copy"
+                                className="Font16 textTertiary hoverColorPrimary pointer"
                                 onClick={() => copyText(item.errorMessage)}
                               />
                             </div>
@@ -629,7 +628,7 @@ const LogDialog = props => {
 
         {isError && (
           <Error>
-            <i className="icon-workflow_failure mRight5 Font20" />
+            <Icon icon="workflow_failure" className="mRight5 Font20" />
             {_l('系统处理异常，未返回有效内容')}
           </Error>
         )}

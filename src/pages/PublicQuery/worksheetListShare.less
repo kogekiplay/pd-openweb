@@ -5,6 +5,7 @@
     color: var(--color-text-disabled);
     line-height: 24px;
     text-align: center;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     a {
       color: var(--color-text-secondary);
       &:hover {
@@ -24,13 +25,13 @@
 
     .recordCardListHeader {
       // padding: 11px 94px 0 0;
-      margin-top: var(--space-1);
+      margin-top: 0;
       // height: 34px;
       // display: flex;
       align-items: center;
       position: fixed;
-      top: 50px;
-      z-index: 1;
+      top: calc(54px + env(safe-area-inset-top, 0px));
+      z-index: 9;
       width: 880px;
       background-color: var(--color-background-secondary);
       .flexRow {
@@ -111,9 +112,12 @@
 
     @media screen and (max-width: 880px) {
       .recordCardListHeader {
-        width: 100%;
-        margin: 0 -5px;
+        left: 0;
+        right: 0;
+        width: auto;
+        margin: 0;
         padding: 0 10px;
+        box-sizing: border-box;
       }
       .recordCardListHeader .flexRow {
         display: none;

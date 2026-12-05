@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -6,6 +6,7 @@ import moment from 'moment';
 import styled from 'styled-components';
 import { Dialog, Dropdown, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
+import { currentThemeMode } from 'src/common/theme/applyThemeVars';
 import LogAjax from 'src/pages/integration/api/log.js';
 import MonitorAjax from 'src/pages/integration/api/monitor.js';
 import copy from 'src/utils/copyToClipboard';
@@ -109,10 +110,16 @@ const WrapCon = styled.div`
   }
 `;
 
+const readCssVar = (name: string) =>
+  typeof window !== 'undefined' && typeof getComputedStyle === 'function'
+    ? getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+    : '';
+
 function Monitor(props) {
   const g2plotComponent = useRef({});
   const lineChartRef = useRef(null);
   const mounted = useRef(false);
+  const [themeMode, setThemeMode] = useState(() => currentThemeMode());
   const { currentProjectId: projectId } = props;
   const [
     {
@@ -169,8 +176,20 @@ function Monitor(props) {
   }, [jobId]);
 
   useEffect(() => {
+    if (typeof MutationObserver === 'undefined') return undefined;
+    const observer = new MutationObserver(() => {
+      setThemeMode(currentThemeMode());
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     chantRef.current && g2plotLoaded && renderChart(history);
-  }, [g2plotLoaded, history]);
+  }, [g2plotLoaded, history, themeMode]);
 
   useEffect(() => {
     jobId && getLog();
@@ -270,38 +289,42 @@ function Monitor(props) {
     { text: _l('最近1个月'), value: 3 },
     { text: _l('最近6个月'), value: 4 },
   ];
-  const isDark = window.themeMode === 'dark';
-
   const renderChart = (initChartData = []) => {
     if (!mounted.current || !chantRef.current || !g2plotComponent.current.value) return;
 
     const { Line } = g2plotComponent.current.value;
     destroyChart();
+    const labelFill = readCssVar('--color-text-tertiary') || undefined;
+    const axisLineStroke = readCssVar('--color-border-primary') || undefined;
+    const tickLineFill = readCssVar('--color-border-tertiary') || undefined;
+    const gridLineStroke = readCssVar('--color-border-secondary') || undefined;
+    const primaryColor = readCssVar('--color-primary') || undefined;
     lineChartRef.current = new Line(chantRef.current, {
       data: initChartData,
       xField: 'date',
       yField: 'value',
       seriesField: 'category',
       smooth: true,
-      color: ['#61DDAA', '#1677ff'],
+      color: ['#61DDAA', primaryColor || '#1677ff'],
       xAxis: {
         label: {
           style: {
-            fill: isDark ? '#ffffffb0' : '#2C3542',
-            opacity: 0.45,
+            fill: labelFill,
+            opacity: 1,
           },
           formatter: date => moment(date).format(3 === showDate ? 'MM-DD' : 4 === showDate ? 'YYYY-MM' : 'HH:mm'),
         },
         line: {
           style: {
-            stroke: isDark ? '#484848' : '#416180',
-            opacity: 0.45,
+            stroke: axisLineStroke,
+            opacity: 1,
             lineWidth: 0.5,
           },
         },
         tickLine: {
           style: {
-            fill: isDark ? '#484848' : '#BDBDBD',
+            fill: tickLineFill,
+            stroke: tickLineFill,
             opacity: 1,
           },
         },
@@ -313,15 +336,15 @@ function Monitor(props) {
           // 数值格式化为千分位
           formatter: v => `${v}`.replace(/\d{1,3}(?=(\d{3})+$)/g, s => `${s},`),
           style: {
-            fill: isDark ? '#ffffffb0' : '#2C3542',
-            opacity: 0.45,
+            fill: labelFill,
+            opacity: 1,
           },
-          grid: {
-            line: {
-              style: {
-                stroke: 'rgba(65, 97, 128, 0.15)',
-                lineWidth: 0.5,
-              },
+        },
+        grid: {
+          line: {
+            style: {
+              stroke: gridLineStroke,
+              lineWidth: 0.5,
             },
           },
         },
@@ -329,6 +352,9 @@ function Monitor(props) {
       legend: {
         position: 'bottom',
         offsetY: 10,
+        itemName: {
+          style: { fill: labelFill },
+        },
       },
       tooltip: {
         fields: ['category', 'value'],
@@ -349,7 +375,7 @@ function Monitor(props) {
 
   return (
     <Wrap className="">
-      <Con className="">
+      <Con className="integrationMonitorWrap">
         <WrapCon>
           <div className="title Bold Font16">{_l('实时')}</div>
           <ul className="timeNum flexRow mTop24">

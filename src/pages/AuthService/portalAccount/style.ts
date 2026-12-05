@@ -42,20 +42,29 @@ export const Wrap = styled.div`
   display: flex;
   width: 100%;
   height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   background-repeat: no-repeat;
   background-size: cover;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   &.isCenter {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    height: 100%;
     overflow-y: auto;
     background-position: center center;
     .con {
+      display: flex;
+      flex-direction: column;
       width: 100%;
       height: 100%;
-      overflow: auto;
+      overflow-y: auto;
+      box-sizing: border-box;
+      padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
     }
   }
   .backImageUrl {
@@ -205,20 +214,19 @@ export const WrapContainer = styled.div`
     }
   }
   &.isM {
+    position: relative;
+    z-index: 1;
     width: 95%;
     min-width: 95%;
     height: auto;
-    padding: 48px var(--space-6);
-    margin: 0 auto;
+    padding: calc(48px + env(safe-area-inset-top, 0px)) var(--space-6) calc(48px + env(safe-area-inset-bottom, 0px));
+    margin: auto;
     .messageConBox {
       margin: 0 auto;
     }
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
     &.isTipCon {
-      height: 500px;
+      min-height: 500px;
+      height: auto;
     }
   }
   .txtIcon {
@@ -247,7 +255,7 @@ export const WrapContainer = styled.div`
   .loginBtn {
     background: var(--color-primary-solid);
     height: 48px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     line-height: 48px;
     color: var(--color-on-primary);
     font-weight: bold;
@@ -317,7 +325,7 @@ export const WrapUl = styled.div`
       span {
         color: var(--color-text-secondary);
         padding-bottom: var(--space-2);
-        border-bottom: 3px solid var(--color-white);
+        border-bottom: 3px solid transparent;
         word-break: break-all;
         &.isCur {
           color: var(--color-primary-text);
@@ -340,7 +348,7 @@ export const WrapWXCon = styled.div`
     min-height: 312px;
     background: var(--color-background-primary);
     border: 1px solid var(--color-background-disabled);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     margin: 0 auto;
     box-sizing: border-box;
     position: relative;
@@ -356,7 +364,8 @@ export const WrapWXCon = styled.div`
       right: 0;
       bottom: 0;
       top: 0;
-      background: rgba(250, 250, 250, 0.95);
+      background: var(--color-background-card);
+      color: var(--color-text-primary);
       i {
         color: var(--color-primary);
         margin: 80px 0 0;
@@ -364,13 +373,14 @@ export const WrapWXCon = styled.div`
       }
       p {
         margin: var(--space-6) auto;
+        color: var(--color-text-primary);
       }
       .refresh {
         padding: 10px var(--space-6);
         background: var(--color-primary-solid);
         opacity: 1;
-        border-radius: 18px;
-        color: var(--color-white);
+        border-radius: var(--radius-pill);
+        color: var(--color-on-primary);
       }
     }
   }

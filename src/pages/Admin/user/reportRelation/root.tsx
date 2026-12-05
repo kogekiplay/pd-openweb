@@ -15,7 +15,7 @@ class Root extends Component<any, any> {
   declare isUnmounted: boolean | undefined;
   declare wrapper: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     this.state = {
       auth: props.from != 'myReport',

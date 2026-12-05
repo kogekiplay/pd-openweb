@@ -1,6 +1,7 @@
 import baseAxios from 'axios';
 import type { InternalAxiosRequestConfig } from 'axios';
-import CryptoJS from 'crypto-js';
+import AES from 'crypto-js/aes';
+import CryptoCore from 'crypto-js/core';
 import localForage from 'localforage';
 import _, { get, isFunction, isObject, replace, some } from 'lodash';
 import moment from 'moment';
@@ -544,14 +545,14 @@ const disposeRequestParams = (
     // AES-256-CBC 加密函数
     const encryptAES256CBC = (plainText: string) => {
       // 将密钥和 IV 转换为 CryptoJS 的 WordArray
-      const keyWordArray = CryptoJS.enc.Hex.parse(window.apireply_hex_key!);
-      const ivWordArray = CryptoJS.enc.Hex.parse(window.apireply_hex_iv!);
+      const keyWordArray = CryptoCore.enc.Hex.parse(window.apireply_hex_key!);
+      const ivWordArray = CryptoCore.enc.Hex.parse(window.apireply_hex_iv!);
 
       // 加密
-      const encrypted = CryptoJS.AES.encrypt(plainText, keyWordArray, {
+      const encrypted = AES.encrypt(plainText, keyWordArray, {
         iv: ivWordArray,
-        mode: CryptoJS.mode.CBC,
-        padding: CryptoJS.pad.Pkcs7, // 默认是 Pkcs7
+        mode: CryptoCore.mode.CBC,
+        padding: CryptoCore.pad.Pkcs7, // 默认是 Pkcs7
       });
 
       return encrypted.toString(); // 返回加密后的字符串
@@ -769,11 +770,11 @@ const interfaceDataDecryption = (response: StandardApiEnvelope, actionName = '')
   const { data, key, encrypted } = response || {};
 
   const getDecryptedValue = (decryptKey: string, encryptedValue: string) => {
-    const decrypted = CryptoJS.AES.decrypt(encryptedValue, CryptoJS.enc.Utf8.parse(decryptKey), {
-      iv: CryptoJS.enc.Utf8.parse(PUBLIC_KEY.replace(/\r|\n/, '').slice(26, 42)),
+    const decrypted = AES.decrypt(encryptedValue, CryptoCore.enc.Utf8.parse(decryptKey), {
+      iv: CryptoCore.enc.Utf8.parse(PUBLIC_KEY.replace(/\r|\n/, '').slice(26, 42)),
     });
 
-    return decrypted.toString(CryptoJS.enc.Utf8);
+    return decrypted.toString(CryptoCore.enc.Utf8);
   };
 
   // 返回解密后的数据

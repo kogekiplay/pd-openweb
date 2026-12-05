@@ -6,7 +6,7 @@ import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import * as actions from 'src/pages/chat/redux/actions';
-import GlobalSearch from 'src/pages/PageHeader/components/GlobalSearch';
+import launchGlobalSearch from 'src/pages/PageHeader/components/GlobalSearch/launch';
 import type { RootState } from 'src/redux/types';
 import { getAppFeaturesVisible } from 'src/utils/common';
 import errorIcon from '../../SessionList/resource/errorIcon.png';
@@ -61,7 +61,7 @@ const Wrap = styled.div`
 
 const handleOpenGlobalSearch = () => {
   const match = location.pathname.match(/\/app\/([A-Za-z0-9-]{36})(?=\/|$)/);
-  GlobalSearch({
+  launchGlobalSearch({
     match: {
       params: {
         appId: match ? match[1] : null,

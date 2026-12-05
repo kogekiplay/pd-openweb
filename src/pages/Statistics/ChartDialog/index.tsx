@@ -1,7 +1,9 @@
-import { Component, Fragment, lazy, Suspense } from 'react';
+import { Component, Fragment, lazy, Suspense, useLayoutEffect, useState } from 'react';
 import { shallowEqual } from 'react-redux';
-import { connect } from 'react-redux';
+import { connect, Provider, useStore } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
 import { bindActionCreators } from 'redux';
+import type { Middleware, UnknownAction } from 'redux';
 import { Button, ConfigProvider } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -21,6 +23,7 @@ import { reportTypes } from '../Charts/common';
 import { getNewReport } from '../common/reportConfigUtils';
 import { Loading } from '../components/ChartStatus';
 import * as actions from '../redux/actions.js';
+import statisticsReducer from '../redux/reducers';
 import Chart from './Chart';
 import DisplaySetup from './DisplaySetup';
 import Header from './Header';
@@ -29,7 +32,10 @@ import './index.less';
 
 const LoadableEditorPanel = lazy(() => import('./EditorPanel'));
 const LoadableFilterScope = lazy(() => import('../components/FilterScope'));
-let ChartDialog = class ChartDialog extends Component<any, any> {
+class ChartDialog extends Component<any, any> {
+  private savePending = false;
+  private unmounted = false;
+  private savedFilter?: { worksheetId: string; id: string };
   static override propTypes = {
     appId: PropTypes.string,
     projectId: PropTypes.string,
@@ -76,6 +82,7 @@ let ChartDialog = class ChartDialog extends Component<any, any> {
   }
 
   override componentWillUnmount() {
+    this.unmounted = true;
     this.props.destroy();
     delete window[`filterReportId-${this.state.reportId}`];
   }
@@ -142,10 +149,9 @@ let ChartDialog = class ChartDialog extends Component<any, any> {
         },
       )
       .then(res => {
-        this.setState({
-          geoCountryRegionCode: res.geoCountryRegionCode,
-        });
-      });
+        if (!this.unmounted) this.setState({ geoCountryRegionCode: res.geoCountryRegionCode });
+      })
+      .catch(() => {});
   }
 
   handleCancel = () => {
@@ -157,22 +163,6 @@ let ChartDialog = class ChartDialog extends Component<any, any> {
       reportDesc: currentReport.desc,
     });
     this.props.closeCurrentReport();
-  };
-  handleSave = () => {
-    const { appType } = this.props.base;
-    const data = getNewReport(this.props);
-    delete data.filter.filterControls;
-    reportConfig.saveReportConfig({ ...data, appType }).then(result => {
-      const { updateDialogVisible } = this.props;
-      updateDialogVisible({
-        dialogVisible: false,
-        isRequest: true,
-        reportId: result.reportId,
-        reportName: data.name,
-        reportType: data.reportType,
-        worksheetId: data.appId,
-      });
-    });
   };
   handleVerifySave = () => {
     const { loading, currentReport, reportData } = this.props;
@@ -220,33 +210,49 @@ let ChartDialog = class ChartDialog extends Component<any, any> {
       return;
     }
   };
-  handleSaveFilter = () => {
-    const { filterItem, currentReport, worksheetInfo } = this.props;
-    const { filter } = currentReport;
-    const { appId } = this.props;
-    this.setState({
-      saveLoading: true,
-    });
-
-    if (_.isEmpty(filter.filterId) && _.isEmpty(filterItem)) {
-      this.handleSave();
-      return;
+  handleSaveFilter = async () => {
+    if (this.savePending) return;
+    const { filterItem, worksheetInfo, appId, base, updateDialogVisible } = this.props;
+    const { worksheetId } = worksheetInfo;
+    this.savePending = true;
+    this.setState({ saveLoading: true });
+    try {
+      const data = getNewReport(this.props);
+      const filterId = this.savedFilter?.worksheetId === worksheetId ? this.savedFilter?.id : data.filter.filterId;
+      if (!_.isEmpty(filterId) || !_.isEmpty(filterItem)) {
+        const result = await worksheetApi.saveWorksheetFilter({
+          name: '',
+          type: '',
+          worksheetId,
+          items: formatValuesOfOriginConditions(filterItem),
+          filterId,
+          appId,
+          module: 2,
+        });
+        if (!result?.filterId) throw new Error('Missing saved filter ID');
+        if (this.unmounted) return;
+        this.savedFilter = { worksheetId, id: result.filterId };
+        data.filter.filterId = result.filterId;
+      }
+      delete data.filter.filterControls;
+      const result = await reportConfig.saveReportConfig({ ...data, appType: base.appType });
+      if (!result?.reportId) throw new Error('Missing saved report ID');
+      if (!this.unmounted) {
+        updateDialogVisible({
+          dialogVisible: false,
+          isRequest: true,
+          reportId: result.reportId,
+          reportName: data.name,
+          reportType: data.reportType,
+          worksheetId: data.appId,
+        });
+      }
+    } catch {
+      if (!this.unmounted) alert(_l('保存失败，请稍后重试'), 2);
+    } finally {
+      this.savePending = false;
+      if (!this.unmounted) this.setState({ saveLoading: false });
     }
-
-    worksheetApi
-      .saveWorksheetFilter({
-        name: '',
-        type: '',
-        worksheetId: worksheetInfo.worksheetId,
-        items: formatValuesOfOriginConditions(filterItem),
-        filterId: filter.filterId,
-        appId,
-        module: 2,
-      })
-      .then(result => {
-        currentReport.filter.filterId = result.filterId;
-        this.handleSave();
-      });
   };
   handleChangeSheetVisible = value => {
     this.props.changeBase({
@@ -288,7 +294,7 @@ let ChartDialog = class ChartDialog extends Component<any, any> {
         <div className="flexRow valignWrapper settingWrapper">
           {settingVisible && (
             <ConfigProvider button={{ autoInsertSpace: false }}>
-              <Button className="buttonSave" block shape="round" type="primary" onClick={this.handleVerifySave}>
+              <Button className="buttonSave" block shape="round" type="primary" disabled={saveLoading} onClick={this.handleVerifySave}>
                 {saveLoading ? <LoadDiv size="small" /> : _l('保存')}
               </Button>
             </ConfigProvider>
@@ -526,8 +532,8 @@ let ChartDialog = class ChartDialog extends Component<any, any> {
     };
     return <Dialog {...dialogProps}>{content}</Dialog>;
   }
-};
-ChartDialog = connect(
+}
+const ConnectedChartDialog = connect(
   (state: RootState) => ({
     ..._.pick(state.statistics, [
       'currentReport',
@@ -543,4 +549,41 @@ ChartDialog = connect(
   }),
   dispatch => bindActionCreators(actions, dispatch),
 )(ChartDialog);
-export default ChartDialog;
+const SYNC_PARENT_STATE = 'STATISTICS_SYNC_PARENT_STATE';
+
+export default function ChartDialogEntry(props: React.ComponentProps<typeof ConnectedChartDialog>) {
+  const parent = useStore() as typeof store;
+  const [chartStore] = useState(() => {
+    const forwardParentActions: Middleware = () => next => action => {
+      if (
+        typeof action === 'object' &&
+        action &&
+        'type' in action &&
+        typeof action.type === 'string' &&
+        action.type !== SYNC_PARENT_STATE &&
+        !action.type.startsWith('CHANGE_STATISTICS_')
+      ) {
+        return parent.dispatch(action as UnknownAction);
+      }
+      return next(action);
+    };
+    return configureStore({
+      reducer: (state: RootState | undefined, action) => ({
+        ...parent.getState(),
+        statistics: statisticsReducer(state?.statistics, action),
+      }),
+      middleware: getDefaultMiddleware => getDefaultMiddleware().concat(forwardParentActions),
+    });
+  });
+  useLayoutEffect(() => {
+    const sync = () => chartStore.dispatch({ type: SYNC_PARENT_STATE });
+    const unsubscribe = parent.subscribe(sync);
+    sync();
+    return unsubscribe;
+  }, [parent, chartStore]);
+  return (
+    <Provider store={chartStore}>
+      <ConnectedChartDialog {...props} />
+    </Provider>
+  );
+}

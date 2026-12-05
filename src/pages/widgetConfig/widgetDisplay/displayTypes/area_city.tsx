@@ -1,7 +1,7 @@
 import { getAreaHintText } from 'src/pages/widgetConfig/util/setting';
 import { CommonDisplay } from '../../styled';
 
-export default function Area(props) {
+export default function Area(props: { data: Parameters<typeof getAreaHintText>[0] }) {
   const { data } = props;
   const hintText = getAreaHintText(data);
 

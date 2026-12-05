@@ -82,7 +82,7 @@ export default class SelectColor extends Component<any, any> {
     return (
       <SelectColorWrap>
         <ul>
-          {colors.map(item => (
+          {colors.map((item: string) => (
             <li
               className={cx({ active: color === item })}
               key={item}

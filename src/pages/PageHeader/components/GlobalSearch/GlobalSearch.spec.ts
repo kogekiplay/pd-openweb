@@ -212,12 +212,10 @@ const { buildGlobalSearchMatchFromPathname, isEditableShortcutTarget, resolveGlo
 {
   const repoRoot = path.resolve(__dirname, '../../../../..');
   const globalEventsSrc = fs.readFileSync(path.join(repoRoot, 'src/router/globalEvents.ts'), 'utf8');
-  assert.strictEqual(
-    /^\s*import\s+[^'"]*GlobalSearch/m.test(globalEventsSrc),
-    false,
-    'globalEvents.ts 严禁顶层静态 import GlobalSearch',
-  );
-  assert.match(globalEventsSrc, /import\(['"]src\/pages\/PageHeader\/components\/GlobalSearch['"]\)/);
+  assert.match(globalEventsSrc, /launchGlobalSearch\(\{ match \}, action\)/);
+  const launchSource = fs.readFileSync(path.join(__dirname, 'launch.ts'), 'utf8');
+  assert.match(launchSource, /import\(['"]\.\/index['"]\)/);
+  assert.doesNotMatch(launchSource, /^\s*import\s+[^'"\n]+from ['"]\.\/index['"]/m);
 
   const globalSearchEntrySrc = fs.readFileSync(path.join(__dirname, 'index.tsx'), 'utf8');
   assert.match(globalSearchEntrySrc, /hasStandaloneRootWrapper\(\)/);

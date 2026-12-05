@@ -1182,6 +1182,83 @@ html[data-pd-desktop='1'] {
       }
     }
   }
+
+  /* 组织内分组门户（WorkSheetPortal）：现代卡片表面、圆角层级、暗色 .moreIcon 悬停与触控热区 */
+  .WorkSheetPortal {
+    background-color: var(--pd-shell-bg);
+
+    .groupWrap {
+      .editWrap {
+        border-radius: var(--pd-radius-md, var(--radius-md));
+        background-color: var(--pd-subtle-bg);
+        border: 1px solid var(--pd-border-hairline);
+      }
+
+      .resetNameInput {
+        border-radius: var(--pd-radius-sm, var(--radius-sm));
+        border: 1px solid var(--pd-border-subtle);
+        background-color: var(--pd-surface-bg);
+        color: var(--pd-text-primary);
+
+        &:focus {
+          outline: none;
+          border-color: var(--pd-accent);
+          box-shadow: 0 0 0 2px var(--pd-focus-ring);
+        }
+      }
+    }
+
+    .moreIcon {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: var(--radius-circle);
+      color: var(--pd-text-secondary);
+      transition:
+        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        color var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--pd-focus-ring);
+      }
+    }
+
+    .appItemWrap {
+      border-radius: var(--pd-radius-md, var(--radius-md));
+      border: 1px solid var(--pd-border-hairline);
+      background-color: var(--pd-surface-bg);
+      box-shadow: var(--pd-shadow-card);
+      transition:
+        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
+        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo),
+        transform var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      .nameWrap {
+        background-color: var(--pd-surface-bg);
+        color: var(--pd-text-primary);
+        border-top: 1px solid var(--pd-border-hairline);
+      }
+
+      .moreIcon {
+        right: var(--space-1);
+        top: var(--space-1);
+        padding: 0;
+        background-color: var(--pd-surface-bg);
+        border: 1px solid var(--pd-border-hairline);
+        box-shadow: var(--pd-shadow-card);
+      }
+    }
+
+    .createAppItem {
+      background-color: var(--pd-subtle-bg);
+      border-top: 1px solid var(--pd-border-hairline);
+
+      .newWorkSheet {
+        color: var(--pd-text-secondary);
+      }
+    }
+  }
 }
 
 html[data-pd-desktop='1'][data-pd-density='compact'] {
@@ -1331,6 +1408,22 @@ html[data-pd-desktop='1'][data-pd-density='comfortable'] {
         }
       }
     }
+
+    .WorkSheetPortal {
+      .moreIcon:hover {
+        background-color: var(--pd-hover-bg);
+        color: var(--pd-text-primary);
+      }
+
+      .appItemWrap:hover {
+        border-color: var(--pd-border-subtle);
+        box-shadow: var(--pd-shadow-card-hover);
+      }
+
+      .createAppItem .newWorkSheet:hover {
+        color: var(--pd-accent-text);
+      }
+    }
   }
 }
 
@@ -1390,6 +1483,14 @@ html[data-pd-desktop='1'][data-pd-density='comfortable'] {
     .attachmentListCard .operateBtns {
       display: flex;
       opacity: 0.72;
+    }
+
+    .WorkSheetPortal {
+      .groupHeader .moreIcon,
+      .appItemWrap .moreIcon {
+        display: flex;
+        opacity: 0.72;
+      }
     }
   }
 }

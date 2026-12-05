@@ -5,7 +5,7 @@ import { Dialog, Icon, Input, RadioGroup } from 'ming-ui';
 import { dialogSelectDept, dialogSelectJob } from 'ming-ui/functions';
 import userAjax from 'src/api/user';
 import workSiteAjax from 'src/api/workSite';
-import { encrypt } from 'src/utils/common';
+import { encrypt } from 'src/utils/services/security/encryption';
 import RegExpValidator from 'src/utils/expression';
 import DepartmentAction from './DepartmentAction';
 import './index.less';

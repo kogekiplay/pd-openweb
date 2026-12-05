@@ -4,7 +4,7 @@ import { ACTION_ID } from '../../enum';
 import { CreateNode, NodeOperate } from '../components';
 
 export default class Code extends Component<any, any> {
-  constructor(props) {
+  constructor(props: { processId: string; item: { id: string; typeId: number } }) {
     super(props);
   }
 

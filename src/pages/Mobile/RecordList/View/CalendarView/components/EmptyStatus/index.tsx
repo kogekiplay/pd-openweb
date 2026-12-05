@@ -27,7 +27,7 @@ const EmptyContainer = styled.div`
   }
 `;
 
-const EmptyDaily = props => {
+const EmptyDaily = (props: { title?: string }) => {
   const { title = _l('今日无日程') } = props;
   return (
     <EmptyContainer>

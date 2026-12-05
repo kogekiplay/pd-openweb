@@ -30,7 +30,56 @@ export const changeBase = data => {
   };
 };
 
-let reportConfigDetailRequest: ApiResult | null = null;
+type RequestKey = 'detail' | 'reportData' | 'tableData' | 'worksheet' | 'filter' | 'cache';
+type Abortable = { abort?: () => void };
+type RequestFailure = { errorCode?: number; errorMessage?: string };
+const requestsByStore = new WeakMap<GetState, Map<RequestKey, Abortable>>();
+
+function getRequests(getState: GetState) {
+  let requests = requestsByStore.get(getState);
+  if (!requests) {
+    requests = new Map();
+    requestsByStore.set(getState, requests);
+  }
+  return requests;
+}
+
+function cancelRequests(getState: GetState, keys?: RequestKey[]) {
+  const requests = getRequests(getState);
+  for (const key of keys || [...requests.keys()]) {
+    const request = requests.get(key);
+    requests.delete(key);
+    request?.abort?.();
+  }
+}
+
+function runRequest<T>(
+  getState: GetState,
+  key: RequestKey,
+  request: () => Promise<T> & Abortable,
+  onSuccess: (result: T, isCurrent: () => boolean) => void | Promise<void>,
+  onFailure?: (error?: RequestFailure) => void,
+) {
+  const requests = getRequests(getState);
+  cancelRequests(getState, [key]);
+  let pending: Promise<T> & Abortable;
+  try {
+    pending = request();
+  } catch (error) {
+    onFailure?.(error as RequestFailure);
+    return Promise.resolve();
+  }
+  requests.set(key, pending);
+  const isCurrent = () => requests.get(key) === pending;
+  return pending
+    .then(result => (isCurrent() ? onSuccess(result, isCurrent) : undefined))
+    .catch(error => {
+      if (isCurrent()) onFailure?.(error);
+    })
+    .finally(() => {
+      if (isCurrent()) requests.delete(key);
+    });
+}
 
 export const getReportConfigDetail = (data, callBack?: (() => void) | undefined) => {
   return (dispatch: AppDispatch, getState: GetState) => {
@@ -38,6 +87,7 @@ export const getReportConfigDetail = (data, callBack?: (() => void) | undefined)
     const { currentReport: oldReport, base } = getState().statistics;
     const { viewId, permissions, pageId, appType, settingVisible } = base;
     const isPublicShare = _.get(window, 'shareState.shareId') || window.shareAuthor;
+    cancelRequests(getState);
 
     if (reportType) {
       dispatch({
@@ -53,7 +103,7 @@ export const getReportConfigDetail = (data, callBack?: (() => void) | undefined)
         dispatch(getWorksheetInfo(appId));
       }
 
-      return;
+      return undefined;
     }
 
     if (!reportType) {
@@ -63,76 +113,78 @@ export const getReportConfigDetail = (data, callBack?: (() => void) | undefined)
       });
     }
 
-    if (reportConfigDetailRequest) {
-      reportConfigDetailRequest.abort();
-    }
-
-    reportConfigDetailRequest = reportConfigAjax.getReportConfigDetail({
-      reportId,
-      reportType,
-      appId,
-      pageId,
-      appType: appId ? appType : undefined,
-    });
-    reportConfigDetailRequest.then(result => {
-      const { id } = window.appInfo || {};
-      // 只有切换图表类型时沿用当前配置，进入编辑时使用接口返回的完整配置。
-      const { currentReport, axisControls } = initConfigDetail(
-        reportId,
-        result,
-        reportType ? oldReport : {},
-        customPageConfig,
-      );
-
-      if (viewId && !reportId && !_.get(currentReport, ['filter', 'viewId'])) {
-        currentReport.filter.viewId = viewId;
-      }
-
-      if (currentReport.reportType === reportTypes.BarChart) {
-        currentReport.displaySetup.showChartType =
-          _.get(oldReport, 'displaySetup.showChartType') || currentReport.displaySetup.showChartType;
-      }
-
-      if (reportId) {
-        dispatch({
-          type: 'CHANGE_STATISTICS_BASE',
-          data: {
-            ...base,
-            appType: result.appType,
-          },
-        });
-      }
-
-      dispatch({
-        type: 'CHANGE_STATISTICS_CURRENT_REPORT',
-        data: currentReport,
-      });
-      dispatch({
-        type: 'CHANGE_STATISTICS_AXIS_CONTROLS',
-        data: axisControls.map(item => {
-          return {
-            ...item,
-            controlName: getTranslateInfo(id, null, item.controlId).name || item.controlName,
-          };
+    return runRequest(
+      getState,
+      'detail',
+      () =>
+        reportConfigAjax.getReportConfigDetail({
+          reportId,
+          reportType,
+          appId,
+          pageId,
+          appType: appId ? appType : undefined,
         }),
-      });
-      if (callBack) {
-        callBack();
-        return;
-      }
+      result => {
+        const { id } = window.appInfo || {};
+        // 只有切换图表类型时沿用当前配置，进入编辑时使用接口返回的完整配置。
+        const { currentReport, axisControls } = initConfigDetail(
+          reportId,
+          result,
+          reportType ? oldReport : {},
+          customPageConfig,
+        );
 
-      if (reportType) {
-        dispatch(getReportData());
-      } else {
-        const worksheetId = result.appId;
-        dispatch(getWorksheetInfo(worksheetId));
-      }
-    });
+        if (viewId && !reportId && !_.get(currentReport, ['filter', 'viewId'])) {
+          currentReport.filter.viewId = viewId;
+        }
+
+        if (currentReport.reportType === reportTypes.BarChart) {
+          currentReport.displaySetup.showChartType =
+            _.get(oldReport, 'displaySetup.showChartType') || currentReport.displaySetup.showChartType;
+        }
+
+        if (reportId) {
+          dispatch({
+            type: 'CHANGE_STATISTICS_BASE',
+            data: {
+              ...base,
+              appType: result.appType,
+            },
+          });
+        }
+
+        dispatch({
+          type: 'CHANGE_STATISTICS_CURRENT_REPORT',
+          data: currentReport,
+        });
+        dispatch({
+          type: 'CHANGE_STATISTICS_AXIS_CONTROLS',
+          data: axisControls.map(item => {
+            return {
+              ...item,
+              controlName: getTranslateInfo(id, null, item.controlId).name || item.controlName,
+            };
+          }),
+        });
+        if (callBack) {
+          callBack();
+          return;
+        }
+
+        if (reportType) {
+          dispatch(getReportData());
+        } else {
+          const worksheetId = result.appId;
+          dispatch(getWorksheetInfo(worksheetId));
+        }
+      },
+      () => {
+        dispatch({ type: 'CHANGE_STATISTICS_DETAIL_LOADING', data: false });
+        dispatch({ type: 'CHANGE_STATISTICS_LOADING', data: false });
+      },
+    );
   };
 };
-
-let reportConfigRequest: ApiResult | null = null;
-let reportRequest: ApiResult | null = null;
 
 export const getReportData = ({ reload = false } = {}) => {
   return (dispatch: AppDispatch, getState: GetState) => {
@@ -140,6 +192,7 @@ export const getReportData = ({ reload = false } = {}) => {
     const { permissions, report, pageId, settingVisible, sheetVisible, filters, filtersGroup, linkageFiltersGroup } =
       base;
     const data = getNewReport(getState().statistics);
+    cancelRequests(getState, ['reportData', 'tableData']);
 
     const success = result => {
       result.reportId = report ? report.id : null;
@@ -189,8 +242,8 @@ export const getReportData = ({ reload = false } = {}) => {
       });
     };
 
-    const fail = (error?) => {
-      const { errorCode } = error || {};
+    const fail = (error?: RequestFailure) => {
+      const { errorCode = 0 } = error || {};
       dispatch({
         type: 'CHANGE_STATISTICS_REPORT_DATA',
         data: { status: errorCode >= 500 ? -3 : 0 },
@@ -213,25 +266,12 @@ export const getReportData = ({ reload = false } = {}) => {
         return;
       }
 
-      if (reportConfigRequest) {
-        reportConfigRequest.abort();
-      }
-
       data.filter.filterId = null;
-      reportConfigRequest = reportConfigAjax.getData(data);
-      reportConfigRequest
-        .then(result => {
-          success(result);
-        })
-        .catch(fail);
+      void runRequest(getState, 'reportData', () => reportConfigAjax.getData(data), success, fail);
     } else {
       if (!report) {
         fail();
         return;
-      }
-
-      if (reportRequest) {
-        reportRequest.abort();
       }
 
       const { filter = {}, sorts, version, reportType } = data;
@@ -279,12 +319,7 @@ export const getReportData = ({ reload = false } = {}) => {
         });
       }
 
-      reportRequest = reportRequestAjax.getData(params);
-      reportRequest
-        .then(result => {
-          success(result);
-        })
-        .catch(fail);
+      void runRequest(getState, 'reportData', () => reportRequestAjax.getData(params), success, fail);
     }
 
     if (sheetVisible && settingVisible) {
@@ -329,23 +364,29 @@ export const getTableData = () => {
       return data;
     };
 
-    if (settingVisible) {
-      reportConfigAjax.getTableData(data).then(result => {
-        if (!result.style) {
-          result.style = {};
-        }
-
-        if (!result.valueMap) {
-          result.valueMap = {};
-        }
-
-        dispatch({
-          type: 'CHANGE_STATISTICS_TABLE_DATA',
-          data: fillValueMap(formatYaxisList(result), data.pageId),
-        });
+    const applyTableData = (result, requestPageId) => {
+      result.style ||= {};
+      result.valueMap ||= {};
+      dispatch({
+        type: 'CHANGE_STATISTICS_TABLE_DATA',
+        data: fillValueMap(formatYaxisList(result), requestPageId),
       });
+    };
+
+    if (settingVisible) {
+      return runRequest(
+        getState,
+        'tableData',
+        () => reportConfigAjax.getTableData(data),
+        result => {
+          applyTableData(result, data.pageId);
+        },
+      );
     } else {
-      if (!report) return;
+      if (!report) {
+        cancelRequests(getState, ['tableData']);
+        return undefined;
+      }
 
       const { filter = {}, sorts, country, reportType } = data;
       const { particleSizeType } = data.xaxes || {};
@@ -398,20 +439,14 @@ export const getTableData = () => {
         });
       }
 
-      reportRequestAjax.getTableData(params).then(result => {
-        if (!result.style) {
-          result.style = {};
-        }
-
-        if (!result.valueMap) {
-          result.valueMap = {};
-        }
-
-        dispatch({
-          type: 'CHANGE_STATISTICS_TABLE_DATA',
-          data: fillValueMap(formatYaxisList(result), params.pageId),
-        });
-      });
+      return runRequest(
+        getState,
+        'tableData',
+        () => reportRequestAjax.getTableData(params),
+        result => {
+          applyTableData(result, params.pageId);
+        },
+      );
     }
   };
 };
@@ -433,7 +468,7 @@ export const getReportSingleCacheId = data => {
     const { drillParticleSizeType } = currentReport.country || {};
     const { isPersonal, match, contrastType } = data;
 
-    if (!report) return;
+    if (!report) return undefined;
 
     if (!isPersonal) {
       dispatch({
@@ -442,23 +477,32 @@ export const getReportSingleCacheId = data => {
       });
     }
 
-    reportRequestAjax
-      .getReportSingleCacheId({
-        isPersonal,
-        match,
-        contrastType,
-        reportId: report.id,
-        particleSizeType: drillParticleSizeType,
-        appId: sheetId,
-        filters: [[...filters], [...filterControls], [...filtersGroup], [...linkageFiltersGroup]].filter(_ => _.length),
-        filterRangeId,
-        rangeType,
-        rangeValue,
-        dynamicFilter,
-        today,
-        customRangeValue,
-      })
-      .then(result => {
+    const finish = () => {
+      if (!isPersonal) dispatch({ type: 'CHANGE_STATISTICS_REPORTSINGLECACHE_LOADING', data: false });
+    };
+    return runRequest(
+      getState,
+      'cache',
+      () =>
+        reportRequestAjax.getReportSingleCacheId({
+          isPersonal,
+          match,
+          contrastType,
+          reportId: report.id,
+          particleSizeType: drillParticleSizeType,
+          appId: sheetId,
+          filters: [[...filters], [...filterControls], [...filtersGroup], [...linkageFiltersGroup]].filter(
+            _ => _.length,
+          ),
+          filterRangeId,
+          rangeType,
+          rangeValue,
+          dynamicFilter,
+          today,
+          customRangeValue,
+        }),
+      result => {
+        finish();
         if (!result.id) return;
         if (isPersonal) {
           window.open(pathCompletion(`/worksheet/${worksheetInfo.worksheetId}/view/${viewId}?chartId=${result.id}`));
@@ -469,14 +513,10 @@ export const getReportSingleCacheId = data => {
               apkId: result.apkId,
             }),
           );
-          if (!isPersonal) {
-            dispatch({
-              type: 'CHANGE_STATISTICS_REPORTSINGLECACHE_LOADING',
-              data: false,
-            });
-          }
         }
-      });
+      },
+      finish,
+    );
   };
 };
 
@@ -504,14 +544,13 @@ export const requestOriginalData = data => {
   };
 };
 
-let worksheetInfoRequest: ApiResult | null = null;
-let worksheetFilterByIdRequest = null;
-
 export const getWorksheetInfo = (worksheetId: string) => {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { currentReport } = getState().statistics;
     const { filter } = currentReport;
     const filterId = _.get(filter, 'filterId');
+
+    cancelRequests(getState, ['worksheet', 'filter', 'reportData', 'tableData']);
 
     if (!worksheetId) {
       dispatch({
@@ -519,50 +558,40 @@ export const getWorksheetInfo = (worksheetId: string) => {
         data: false,
       });
       dispatch(getReportData());
-      return;
+      return undefined;
     }
 
-    if (worksheetInfoRequest) {
-      worksheetInfoRequest.abort();
-    }
-
-    if (worksheetFilterByIdRequest) {
-      worksheetFilterByIdRequest.abort();
-    }
-
-    worksheetInfoRequest = worksheetAjax.getWorksheetInfo({
-      worksheetId,
-      getTemplate: true,
-      getViews: true,
-      getSwitchPermit: true,
-    });
-
-    worksheetInfoRequest
-      .then(worksheetResult => {
+    return runRequest(
+      getState,
+      'worksheet',
+      () =>
+        worksheetAjax.getWorksheetInfo({
+          worksheetId,
+          getTemplate: true,
+          getViews: true,
+          getSwitchPermit: true,
+        }),
+      (worksheetResult, isCurrent) => {
         const setSheetRun = () => {
-          if (_.get(worksheetResult, ['template', 'controls'])) {
-            worksheetResult.template.controls = replaceControlsTranslateInfo(
-              worksheetResult.appId,
-              worksheetId,
-              _.get(worksheetResult, ['template', 'controls']),
-            );
-          }
+          if (!isCurrent()) return;
+          const { appId = '', template } = worksheetResult;
+          const controls = template?.controls
+            ? replaceControlsTranslateInfo(appId, worksheetId, template.controls)
+            : [];
 
           dispatch({
             type: 'CHANGE_STATISTICS_WORKSHEET_INFO',
             data: {
               worksheetId,
               ..._.pick(worksheetResult, ['appId', 'projectId', 'resultCode', 'switches']),
-              name: getTranslateInfo(worksheetResult.appId, null, worksheetId).name || worksheetResult.name,
+              name: getTranslateInfo(appId, null, worksheetId).name || worksheetResult.name,
               views: (worksheetResult.views || []).map(item => {
                 return {
                   ...item,
-                  name: getTranslateInfo(worksheetResult.appId, null, item.viewId).name || item.name,
+                  name: getTranslateInfo(appId, null, item.viewId || '').name || item.name,
                 };
               }),
-              columns: (_.get(worksheetResult, ['template', 'controls']) || []).map(item =>
-                redefineComplexControl(item),
-              ),
+              columns: controls.map(item => redefineComplexControl(item)),
             },
           });
           dispatch(getReportData());
@@ -572,9 +601,13 @@ export const getWorksheetInfo = (worksheetId: string) => {
           });
         };
 
-        if (filterId) {
-          worksheetAjax.getWorksheetFilterById({ filterId }).then(filterResult => {
-            if (filterResult) {
+        if (!filterId) return setSheetRun();
+        return runRequest(
+          getState,
+          'filter',
+          () => worksheetAjax.getWorksheetFilterById({ filterId }),
+          filterResult => {
+            if (filterResult && isCurrent()) {
               const newCurrentReport = {
                 ...currentReport,
                 filter: {
@@ -582,30 +615,23 @@ export const getWorksheetInfo = (worksheetId: string) => {
                   filterControls: formatValuesOfOriginConditions(filterResult.items),
                 },
               };
-              dispatch({
-                type: 'CHANGE_STATISTICS_CURRENT_REPORT',
-                data: newCurrentReport,
-              });
-              dispatch({
-                type: 'CHANGE_STATISTICS_FILTER_ITEM',
-                data: filterResult.items,
-              });
-              setSheetRun();
+              dispatch({ type: 'CHANGE_STATISTICS_CURRENT_REPORT', data: newCurrentReport });
+              dispatch({ type: 'CHANGE_STATISTICS_FILTER_ITEM', data: filterResult.items });
             }
-          });
-        } else {
-          setSheetRun();
-        }
-      })
-      .catch(error => {
+            setSheetRun();
+          },
+          setSheetRun,
+        );
+      },
+      error => {
         dispatch({
           type: 'CHANGE_STATISTICS_WORKSHEET_INFO',
           data: {
             worksheetId,
             views: [],
             columns: [],
-            resultCode: error.errorCode,
-            errorMessage: error.errorMessage,
+            resultCode: error?.errorCode,
+            errorMessage: error?.errorMessage,
           },
         });
         dispatch(getReportData());
@@ -613,7 +639,8 @@ export const getWorksheetInfo = (worksheetId: string) => {
           type: 'CHANGE_STATISTICS_DETAIL_LOADING',
           data: false,
         });
-      });
+      },
+    );
   };
 };
 
@@ -1772,27 +1799,8 @@ export const changeDirection = value => {
 };
 
 export const destroy = () => {
-  if (reportConfigDetailRequest) {
-    reportConfigDetailRequest.abort();
-  }
-
-  if (reportConfigRequest) {
-    reportConfigRequest.abort();
-  }
-
-  if (reportRequest) {
-    reportRequest.abort();
-  }
-
-  if (worksheetInfoRequest) {
-    worksheetInfoRequest.abort();
-  }
-
-  if (worksheetFilterByIdRequest) {
-    worksheetFilterByIdRequest.abort();
-  }
-
-  return (dispatch: AppDispatch) => {
+  return (dispatch: AppDispatch, getState: GetState) => {
+    cancelRequests(getState);
     dispatch({
       type: 'CHANGE_STATISTICS_RESET',
       data: null,

@@ -122,7 +122,7 @@ export const ORDER_SOURCE = [
   { label: _l('他人代付'), value: 6 },
 ];
 
-export const getOrderStatusInfo = (orderStatus, msg = '') => {
+export const getOrderStatusInfo = (orderStatus: number, msg = '') => {
   let text, icon, color;
 
   if (orderStatus === 0) {

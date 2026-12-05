@@ -93,10 +93,10 @@
     background: var(--color-task);
   }
   .BGDarkRed {
-    background: #a00416;
+    background: var(--color-error-solid);
   }
   .BGBlueAsh {
-    background: #4c7d9e;
+    background: var(--color-hr);
   }
   .BGYellow {
     background: var(--color-warning);
@@ -105,7 +105,7 @@
     background: var(--color-border-primary);
   }
   .BGDarkBlue {
-    background: #4158db;
+    background: var(--color-primary-dark);
   }
   .BGRed {
     background: var(--color-calendar);
@@ -116,14 +116,14 @@
   .workflowItem {
     width: 261px;
     background: var(--color-background-card);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     position: relative;
     box-shadow: var(--shadow-sm);
     display: flex;
     flex-direction: column;
     cursor: pointer;
     &:hover {
-      box-shadow: 0 1px 4px 1px rgba(0, 0, 0, 0.16);
+      box-shadow: var(--shadow-md);
       .workflowNodeDel {
         display: inline-block;
       }
@@ -162,7 +162,7 @@
         opacity: 0.4 !important;
       }
       .workflowAvatar {
-        box-shadow: 0 0 30px 30px rgba(255, 255, 255, 0.8) inset;
+        opacity: 0.45;
       }
     }
     .workflowAvatars {
@@ -198,8 +198,8 @@
     .workflowName {
       width: 100%;
       height: 60px;
-      border-top-left-radius: 6px;
-      border-top-right-radius: 6px;
+      border-top-left-radius: var(--radius-sm);
+      border-top-right-radius: var(--radius-sm);
       font-size: 15px;
       color: var(--color-white);
       padding: 26px 10px 0;
@@ -266,7 +266,7 @@
         }
         .workflowNodeName {
           flex: 1;
-          color: var(--text-text-primary);
+          color: var(--color-text-primary);
           background: var(--color-background-secondary);
         }
         .workflowNotes {
@@ -318,7 +318,7 @@
         height: 36px;
         border: 2px solid var(--color-primary);
         font-weight: bold;
-        border-radius: 18px;
+        border-radius: var(--radius-pill);
         margin: 6px auto;
         color: var(--color-primary-text);
         font-size: var(--font-md);
@@ -413,9 +413,9 @@
       flex-direction: column;
       align-items: center;
       color: var(--color-white);
-      background: rgba(51, 51, 51, 0.8);
+      background: var(--color-background-overlay);
       z-index: 1;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       justify-content: center;
       .delNodeCancelBtn,
       .delNodeSureBtn {
@@ -471,7 +471,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       box-shadow: 0 0 10px var(--color-primary-90);
       background: var(--color-background-primary);
       margin: var(--space-5) 0;
@@ -541,7 +541,7 @@
   .workflowEditBtnLine {
     width: 2px;
     height: 16px;
-    background: var(-color-text-disabled);
+    background: var(--color-text-disabled);
     margin-right: var(--space-2);
   }
 }
@@ -609,7 +609,7 @@
     li {
       width: 50%;
       box-sizing: border-box;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       display: flex;
       align-items: center;
       padding: var(--space-3) var(--space-4);
@@ -629,7 +629,7 @@
         display: flex;
         justify-content: center;
         &.BGDarkViolet {
-          background: linear-gradient(135deg, #cb67fd 0%, #491cfd 100%);
+          background: linear-gradient(135deg, var(--color-mingo-light) 0%, var(--color-mingo-dark) 100%);
         }
         i {
           font-size: 22px;
@@ -651,7 +651,7 @@
     margin-top: 10px;
     li {
       padding: var(--space-3);
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       cursor: pointer;
       &:hover {
         background: var(--color-background-hover);
@@ -677,7 +677,7 @@
       padding: var(--space-2) var(--space-8);
       height: 40px;
       background: var(--color-background-secondary);
-      border-radius: 18px;
+      border-radius: var(--radius-pill);
       border: none;
       width: 100%;
     }
@@ -705,7 +705,7 @@
   }
   .createNodeFooterBtn {
     height: 40px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--color-border-tertiary);
     display: flex;
     align-items: center;

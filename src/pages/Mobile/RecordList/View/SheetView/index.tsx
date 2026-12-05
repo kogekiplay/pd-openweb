@@ -21,16 +21,17 @@ import SheetRows, { WithoutRows } from '../../SheetRows';
 const BatchOptBtn = styled.div`
   display: flex;
   align-items: center;
-  height: 56px;
+  min-height: 56px;
+  box-sizing: border-box;
   justify-content: space-between;
-  padding: 0 var(--space-6);
-  padding-bottom: calc(constant(safe-area-inset-bottom) - var(--space-5));
-  padding-bottom: calc(env(safe-area-inset-bottom) - var(--space-5));
+  padding: 10px var(--space-6);
+  padding-bottom: calc(10px + constant(safe-area-inset-bottom));
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   font-weight: 700;
   box-shadow: 0 -6px 12px rgba(0, 0, 0, 0.12);
   background-color: var(--color-background-card);
   font-size: 15px;
-  border-radius: 8px 8px 0 0;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
   z-index: 1;
   position: fixed;
   bottom: 0;
@@ -43,14 +44,18 @@ const BatchOptBtn = styled.div`
     color: rgba(244, 67, 54, 0.5);
   }
   .extraOpt {
-    width: 30px;
+    min-width: 36px;
+    width: 36px;
     height: 36px;
     line-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     text-align: center;
     font-weight: 500;
     color: var(--color-primary-text);
-    background-color: rgba(152, 194, 255, 0.1);
-    border-radius: 11px;
+    background-color: var(--color-primary-transparent-light);
+    border-radius: var(--radius-md);
     margin-left: 6px;
     i {
       line-height: 36px;

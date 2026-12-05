@@ -7,7 +7,7 @@ export default ({
   projectId: string;
   onChange?: (user: { accountId?: string }) => void;
 }) => {
-  const selectUser = e => {
+  const selectUser = (e: React.MouseEvent) => {
     e.stopPropagation();
 
     dialogSelectUser({

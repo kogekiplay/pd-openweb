@@ -17,12 +17,12 @@
       position: absolute;
       top: -8px;
       left: 10px;
-      background-color: #ff6e40;
+      background-color: var(--color-error-solid);
     }
     .folderNewTip {
       width: 7px;
       height: 7px;
-      background-color: #ff6e40;
+      background-color: var(--color-error-solid);
       margin-left: var(--space-1);
       &:not(.Hidden) {
         display: inline-block;
@@ -61,13 +61,13 @@
       margin-top: 7px;
       border: 0;
       background-color: transparent;
-      color: rgba(255, 255, 255, 0.75);
+      color: var(--color-text-primary);
       padding-left: 34px;
       padding-right: 30px;
     }
   }
   #leftSearchTaskOrFolder_clearAutoSearch.inputActive {
-    color: rgba(0, 0, 0, 0.7) !important;
+    color: var(--color-text-secondary) !important;
   }
   .taskType {
     border-bottom: 1px solid var(--color-border-secondary);
@@ -86,7 +86,7 @@
         display: inline-block;
         &.typeName {
           font-size: var(--font-sm);
-          color: rgba(255, 255, 255, 0.87);
+          color: var(--color-text-primary);
           margin-top: 11px;
           margin-left: 9px;
         }
@@ -182,10 +182,10 @@
       vertical-align: top;
     }
     .folderList .pigeonholeFolderName {
-      color: #afb3b9;
+      color: var(--color-text-tertiary);
     }
     .folderList .navFolderPublic {
-      color: rgba(255, 255, 255, 0.3);
+      color: var(--color-text-tertiary);
       padding-left: 3px;
       font-size: var(--font-md);
       display: inline-block;
@@ -264,7 +264,7 @@
       font-size: var(--font-xs);
     }
     .folderList .nullFolderTask {
-      color: #afb3b9;
+      color: var(--color-text-tertiary);
       font-size: var(--font-xs);
     }
     .folderList .nullFolderTask.lightBlueBg {
@@ -283,7 +283,7 @@
     }
     .folderList .pigeonholeFolder,
     .folderList .slideFolders {
-      color: #afb3b9;
+      color: var(--color-text-tertiary);
       height: auto;
     }
     .folderList .pigeonholeFolder .pigeonholeFolderTitle,
@@ -310,25 +310,25 @@
       opacity: 0.6;
     }
     .folderList .pigeonholeFolder.lightBlueBg {
-      color: #afb3b9;
+      color: var(--color-text-tertiary);
       background-color: var(--color-overlay-paper-6);
     }
     .folderList .pigeonholeFolder .Right,
     .folderList .slideFolders .Right {
-      color: #afb3b9;
+      color: var(--color-text-tertiary);
       display: inline-block;
       margin-right: 15px;
       vertical-align: top;
       margin-top: var(--space-3);
     }
     .folderList .pigeonholeFolder.lightBlueBg .Right {
-      border-top-color: #afb3b9;
+      border-top-color: var(--color-text-tertiary);
       border-right-color: transparent;
       margin-top: 18px;
     }
     .folderList .pigeonholeFolder .icon-task-pigeonhole,
     .folderList .slideFolders .icon-public-folder-hidden {
-      color: rgba(255, 255, 255, 0.4);
+      color: var(--color-text-tertiary);
       font-size: var(--font-lg);
       display: inline-block;
       width: 24px;
@@ -356,7 +356,7 @@
       line-height: 30px;
       color: var(--color-white);
       cursor: pointer;
-      border-radius: 18px;
+      border-radius: var(--radius-pill);
       border-width: 1px;
       border-style: solid;
       i {
@@ -425,7 +425,7 @@
   }
   .outsideColors {
     display: inline-block;
-    border: 2px #fff solid;
+    border: 2px solid var(--color-background-card);
     width: 24px;
     height: 24px;
     margin-top: 3px;
@@ -475,17 +475,17 @@
   #projectSort {
     width: 245px;
     height: 35px;
-    background-color: #5e646e;
+    background-color: var(--color-background-inverse);
     opacity: 0.8;
     filter: alpha(opacity=80);
     position: absolute;
     z-index: 9999;
     padding-left: 10px;
     display: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-lg);
     /* 浮动弹层补圆角：有投影没圆角，是圆角那批漏掉的一类（同一轮扫出 10 处） */
     border-radius: var(--radius-sm);
-    -webkit-box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    -webkit-box-shadow: var(--shadow-lg);
   }
   #folderJoin .joinText,
   #projectSort .joinText {
@@ -505,7 +505,7 @@
     opacity: 0.3;
   }
   .folderList li.folderJoinBorder {
-    border: 1px rgba(255, 255, 255, 0.8) solid !important;
+    border: 1px solid var(--color-primary) !important;
   }
   .folderList li.projectFolder {
     height: auto;

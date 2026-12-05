@@ -14,7 +14,7 @@ export const WrapBg = styled.div(
     background-position: center;
   `,
 );
-function Bg(props) {
+function Bg(props: { homeImage?: string | undefined }) {
   const { homeImage } = props;
   const isNetwork =
     location.href.indexOf('network') >= 0 || window.platformENV.isOverseas || window.platformENV.isLocal;

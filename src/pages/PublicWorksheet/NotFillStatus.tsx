@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import _ from 'lodash';
 import moment from 'moment';
 import PropTypes from 'prop-types';
@@ -10,9 +10,11 @@ import { INVOICE_STATUS } from 'src/pages/invoice/constant';
 import { getRequest } from 'src/utils/common';
 import { renderText } from 'src/utils/control';
 import { FILL_STATUS } from './enum';
-import FilledRecord from './FilledRecord';
+import { canViewFilledRecords } from './action';
 import { PublicInvoiceButton } from './payment';
 import { canSubmitByLimitFrequency } from './utils';
+
+const FilledRecord = lazy(() => import('./FilledRecord'));
 
 const Con = styled.div`
   height: 100%;
@@ -129,12 +131,12 @@ export default function NotFillStatus(props) {
     limitWriteFrequencySetting,
     receipt,
     linkSwitchTime = {},
-    abilityExpand = {},
     shareId,
     fixRemark,
     extendDatas,
   } = publicWorksheetInfo;
   const canSubmitByLimit = canSubmitByLimitFrequency(shareId, limitWriteFrequencySetting);
+  const canViewHistory = canViewFilledRecords(publicWorksheetInfo);
   const request = getRequest();
   const afterSubmit = safeParse(extendDatas?.afterSubmit);
 
@@ -205,18 +207,22 @@ export default function NotFillStatus(props) {
 
           {status === FILL_STATUS.COMPLETED &&
             request.statusExtra !== 'no' &&
-            (canSubmitByLimit || !!_.get(abilityExpand, 'allowViewChange.isAllowViewChange')) && (
+            (canSubmitByLimit || canViewHistory) && (
               <Tip2
                 style={{ color: 'var(--color-primary-text)', margin: 'var(--space-6) 0', fontWeight: 600 }}
                 className="flexRow justifyContentCenter alignItemsCenter"
               >
-                <FilledRecord
-                  isFillPage={false}
-                  publicWorksheetInfo={publicWorksheetInfo}
-                  formData={formData}
-                  rules={rules}
-                  status={status}
-                />
+                {canViewHistory && (
+                  <Suspense fallback={null}>
+                    <FilledRecord
+                      isFillPage={false}
+                      publicWorksheetInfo={publicWorksheetInfo}
+                      formData={formData}
+                      rules={rules}
+                      status={status}
+                    />
+                  </Suspense>
+                )}
                 {canSubmitByLimit && (
                   <span className="Hand" onClick={onRefill}>
                     {_l('再填写一份')}

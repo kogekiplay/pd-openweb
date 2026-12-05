@@ -7,7 +7,7 @@ import * as actions from 'src/pages/chat/redux/actions';
 import Constant from 'src/pages/chat/utils/constant';
 import { createDiscussion } from 'src/pages/chat/utils/group';
 import * as socket from 'src/pages/chat/utils/socket';
-import GlobalSearch from 'src/pages/PageHeader/components/GlobalSearch/index';
+import launchGlobalSearch from 'src/pages/PageHeader/components/GlobalSearch/launch';
 import type { RootState } from 'src/redux/types';
 import { getPathWithoutSubPath } from 'src/utils/common';
 
@@ -72,7 +72,7 @@ const RenderAddressBook = (props: RenderAddressBookProps) => {
           // 全局搜索
           const pathname = getPathWithoutSubPath(location.pathname);
           let path = pathname.split('/');
-          GlobalSearch({
+          launchGlobalSearch({
             match: {
               params: {
                 appId: pathname.startsWith('/app/') && path.length > 2 && path[2].length > 20 ? path[2] : undefined,

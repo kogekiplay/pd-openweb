@@ -95,7 +95,7 @@ export default class EditDes extends Component<any, any> {
             data={summary || ''}
             className={'editorContent'}
             disabled={true}
-            backGroundColor={'#fff'}
+            backGroundColor={'var(--color-background-primary)'}
             minHeight={minHeight}
             maxHeight={maxHeight}
           />

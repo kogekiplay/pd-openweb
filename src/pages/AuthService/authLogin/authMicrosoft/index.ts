@@ -1,4 +1,6 @@
-import CryptoJS from 'crypto-js';
+import CryptoCore from 'crypto-js/core';
+import Base64url from 'crypto-js/enc-base64url';
+import sha256 from 'crypto-js/sha256';
 import { pathCompletion } from 'src/utils/common';
 import { getPssId, setPssId } from 'src/utils/pssId';
 import {
@@ -18,13 +20,13 @@ const { code = '', state = '', url, p, appscheme, ...otherParam } = getRequest()
 const isMobile = browserIsMobile();
 
 function generateCodeVerifier() {
-  const randomBytes = CryptoJS.lib.WordArray.random(32);
-  return randomBytes.toString(CryptoJS.enc.Base64url);
+  const randomBytes = CryptoCore.lib.WordArray.random(32);
+  return randomBytes.toString(Base64url);
 }
 
 function generateCodeChallenge(verifier) {
-  const hash = CryptoJS.SHA256(verifier);
-  return hash.toString(CryptoJS.enc.Base64url);
+  const hash = sha256(verifier);
+  return hash.toString(Base64url);
 }
 
 //跳转到移动端app

@@ -1,79 +1,19 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import styled from 'styled-components';
-import { Icon, LoadDiv } from 'ming-ui';
+import { LoadDiv } from 'ming-ui';
 import fixedDataController from 'src/api/fixedData';
 import { COMMON_DEFAULT_COUNTRY } from 'src/pages/widgetConfig/config/setting';
 import { browserIsMobile } from 'src/utils/common';
-import MobileCityPicker from './MobileCityPciker';
 import 'rc-trigger/assets/index.css';
 import '../less/CityPicker.less';
 
+const DesktopCityPickerPanel = lazy(() => import('./DesktopCityPickerPanel'));
+const MobileCityPicker = lazy(() => import('./MobileCityPciker'));
+
 const particularlyCity = ['110000', '120000', '310000', '500000', '810000', '820000'];
-
-const CascaderSelectWrap = styled.div`
-  background: var(--color-background-card);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-xl);
-  padding: 6px 0;
-  z-index: 11;
-  height: 211px;
-  width: fit-content;
-  .CascaderSelectWrap-List {
-    height: 100%;
-    overflow-y: scroll;
-    width: 140px;
-    border-right: 1px solid var(--color-background-secondary);
-    &:last-child {
-      border-right: none;
-    }
-    &::-webkit-scrollbar {
-      width: 0;
-    }
-    &-Item {
-      cursor: pointer;
-      min-height: 32px;
-      padding: 0 6px 0 var(--space-3);
-      justify-content: space-between;
-      &:hover {
-        background: var(--color-background-hover);
-      }
-      &.active {
-        background: var(--color-primary-transparent);
-      }
-    }
-  }
-`;
-
-const CascaderSearchSelectWrap = styled.ul`
-  width: 420px;
-  height: 211px;
-  overflow-y: scroll;
-  padding: 6px 0;
-  background: var(--color-background-primary);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-lg);
-  z-index: 11;
-  li {
-    min-height: 32px;
-    cursor: pointer;
-    padding: 0 var(--space-3);
-    flex-wrap: wrap;
-    &:hover {
-      background: rgba(0, 0, 0, 0.06);
-    }
-    &.active {
-      background: var(--color-primary-transparent);
-    }
-    .CityPicker-Search-Highline {
-      background: unset;
-      color: var(--color-primary-text);
-    }
-  }
-`;
 
 const activeItemScrollView = () => {
   setTimeout(() => {
@@ -133,9 +73,11 @@ export default function CityPicker(props) {
   const popupRef = useRef<HTMLDivElement | null>(null);
 
   const [visible, setVisible] = useState(popupVisible);
+  const [mobileOpened, setMobileOpened] = useState(false);
+  const mobilePicker = useRef<InstanceType<typeof import('./MobileCityPciker').default> | null>(null);
   const [data, setData] = useState([]);
   const [select, setSelect] = useState(Array.isArray(defaultValue) ? defaultValue : []);
-  const [loadingId, setLoadingId] = useState(false);
+  const [loadingId, setLoadingId] = useState<string | false>(false);
   const [searchSelect, setSearchSelect] = useState(undefined);
 
   useEffect(() => {
@@ -365,96 +307,6 @@ export default function CityPicker(props) {
     flag && onClear();
   };
 
-  const renderLabel = path => {
-    const searchReg = new RegExp(search.trim(), 'gi');
-    const pathArray = path.replace(searchReg, `$${search.trim()}$`).split('$');
-
-    return pathArray.map((text, i) => {
-      return (
-        <Fragment key={i}>
-          {searchReg.test(text) ? <span className="CityPicker-Search-Highline">{text}</span> : text}
-        </Fragment>
-      );
-    });
-  };
-
-  const renderPopup = () => {
-    return (
-      <div id="CascaderSelect-Ming" className="CityPicker" ref={popupRef}>
-        {search ? (
-          <CascaderSearchSelectWrap>
-            {data.map(item => {
-              if (!item.path) return undefined;
-
-              return (
-                <li
-                  className={cx('valignWrapper CascaderSelectWrap-List-Item', {
-                    active: _.get(searchSelect, 'id') === item.id,
-                  })}
-                  key={`CascaderSearchSelectWrap-List-Item-${item.id}`}
-                  title={item.path}
-                  onClick={e => {
-                    e.stopPropagation();
-                    callback([item], item.path.split('/').length);
-                    onChangeVisible(false);
-                    handleClose([item]);
-                  }}
-                >
-                  {renderLabel(item.path)}
-                </li>
-              );
-            })}
-          </CascaderSearchSelectWrap>
-        ) : (
-          <CascaderSelectWrap className="CascaderSelectWrap flexRow">
-            {data &&
-              data.map((list, index) => {
-                if (list.length === 0 || !_.isArray(list)) return null;
-
-                let levelIndex = index + 1;
-
-                return (
-                  <ul key={index} className="CascaderSelectWrap-List">
-                    {list.map(item => {
-                      return (
-                        <li
-                          className={cx('CascaderSelectWrap-List-Item Hand valignWrapper', {
-                            active: select.find(l => l.id === item.id),
-                          })}
-                          key={`CascaderSelectWrap-List-Item-${item.id}`}
-                          title={item.name}
-                          onClick={e => {
-                            e.stopPropagation();
-                            handleClick(
-                              {
-                                ...item,
-                                last: level === 2 && particularlyCity.includes(item.id) ? true : item.last,
-                              },
-                              levelIndex,
-                            );
-                          }}
-                        >
-                          <span className="flex ellipsis">{item.name}</span>
-                          {!item.last &&
-                            levelIndex !== level &&
-                            (level === 2 ? !particularlyCity.includes(item.id) : true) &&
-                            (loadingId === item.id ? (
-                              <LoadDiv size="small" />
-                            ) : (
-                              <Icon icon="arrow-right-tip" className="textTertiary" />
-                            ))}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                );
-              })}
-          </CascaderSelectWrap>
-        )}
-      </div>
-    );
-  };
-
   const renderContent = () => {
     let content = children ? (
       children
@@ -484,22 +336,39 @@ export default function CityPicker(props) {
 
   if (isMobile) {
     return (
-      <MobileCityPicker
-        data={data}
-        defaultValue={defaultValue}
-        select={select}
-        level={level}
-        disabled={disabled}
-        mustLast={mustLast}
-        callback={callback}
-        onClear={handleClear}
-        showConfirmBtn={showConfirmBtn}
-        onClose={handleClose}
-        getCitys={({ keywords = '' } = {}) => getCitys({ keywords, parentId: chooserange || '' })}
-        handleClick={handleClick}
-      >
-        {renderContent()}
-      </MobileCityPicker>
+      <>
+        <span
+          className="Block"
+          onClick={() => {
+            if (disabled) return;
+            if (mobilePicker.current) mobilePicker.current.open();
+            else setMobileOpened(true);
+          }}
+        >
+          {renderContent()}
+        </span>
+        {mobileOpened && (
+          <Suspense fallback={null}>
+            <MobileCityPicker
+              ref={mobilePicker}
+              hideTrigger
+              initialVisible
+              data={data}
+              defaultValue={defaultValue}
+              select={select}
+              level={level}
+              disabled={disabled}
+              mustLast={mustLast}
+              callback={callback}
+              onClear={handleClear}
+              showConfirmBtn={showConfirmBtn}
+              onClose={handleClose}
+              getCitys={({ keywords = '' } = {}) => getCitys({ keywords, parentId: chooserange || '' })}
+              handleClick={handleClick}
+            />
+          </Suspense>
+        )}
+      </>
     );
   }
 
@@ -534,7 +403,24 @@ export default function CityPicker(props) {
               }
         }
         getPopupContainer={() => popupParentNode}
-        popup={renderPopup()}
+        popup={visible && !disabled ? (
+          <Suspense fallback={<LoadDiv size="small" />}>
+            <DesktopCityPickerPanel
+              popupRef={popupRef}
+              search={search}
+              searchSelect={searchSelect}
+              data={data}
+              select={select}
+              level={level}
+              loadingId={loadingId}
+              callback={callback}
+              onChangeVisible={onChangeVisible}
+              handleClose={handleClose}
+              handleClick={handleClick}
+              particularlyCity={particularlyCity}
+            />
+          </Suspense>
+        ) : null}
       >
         {renderContent()}
       </Trigger>
