@@ -11,7 +11,6 @@ import { getRowDetail } from 'worksheet/api';
 import verifyPassword from 'src/components/verifyPassword';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
-import NewRecord from 'src/pages/worksheet/common/newRecord/MobileNewRecord';
 import FillRecordControls from 'src/pages/worksheet/common/recordInfo/FillRecordControls/MobileFillRecordControls';
 import { getTranslateInfo } from 'src/utils/app';
 import { appendDataToLocalPushUniqueId, emitter, getRequest } from 'src/utils/common';
@@ -24,6 +23,9 @@ import CustomButtons from './CustomButtons';
 import { runRecordDeletion } from './deleteRequest';
 import { doubleConfirmFunc } from './DoubleConfirm';
 import './index.less';
+import retryableComponent from 'src/utils/retryableComponent';
+
+const NewRecord = retryableComponent(() => import('src/pages/worksheet/common/newRecord/MobileNewRecord'));
 
 const CUSTOM_BUTTOM_CLICK_TYPE = {
   IMMEDIATELY: 1,

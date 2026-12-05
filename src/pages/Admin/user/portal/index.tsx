@@ -19,8 +19,12 @@ export interface PortalState {
   currentTab: string;
 }
 
-export default class Portal extends Component<any, PortalState> {
-  constructor(props) {
+interface PortalProps {
+  match: { params: { projectId: string } };
+}
+
+export default class Portal extends Component<PortalProps, PortalState> {
+  constructor(props: PortalProps) {
     super(props);
     this.state = {
       currentTab: 'portal',

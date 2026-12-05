@@ -44,6 +44,13 @@ const ASSET_CONFIG = {
   },
 };
 const FILE_ICON_PNG = /[\\/]src[\\/]common[\\/]mdcss[\\/]newfileIcons[\\/][^\\/]+\.png(?:\?|$)/;
+const CSS_EXTERNAL_RESOURCES = [
+  /[\\/]src[\\/]pages[\\/]chat[\\/]containers[\\/]ChatList[\\/]icons[\\/]chat_(?:score|check|uploadhelper|task|dossier|approval|post|knowledge|hr)\.png$/,
+  /[\\/]src[\\/]pages[\\/]chat[\\/]containers[\\/]SessionList[\\/]resource[\\/]nodata\.png$/,
+  /[\\/]src[\\/]pages[\\/]chat[\\/]components[\\/]Inbox[\\/]images[\\/]msg(?:Star)?Null\.png$/,
+  /[\\/]src[\\/]pages[\\/]chat[\\/]components[\\/]Message[\\/]AudioMessage[\\/]resource[\\/]audio_(?:playing\.gif|start\.png)$/,
+  /[\\/]src[\\/]components[\\/](?:relationControl[\\/]images[\\/]noList\.png|emotion[\\/]emotion\.ttf)$/,
+];
 
 // Loader configurations
 const LOADERS = {
@@ -94,6 +101,7 @@ const getModuleRules = () => {
       test: /\.(woff2|gif|jpg|png|svg|mp3|woff|eot|ttf)(\?[^?]*)?$/,
       oneOf: [
         { test: FILE_ICON_PNG, type: 'asset/resource', generator: ASSET_CONFIG.generator },
+        ...(ENV.isProduction ? [{ test: CSS_EXTERNAL_RESOURCES, type: 'asset/resource' as const, generator: ASSET_CONFIG.generator }] : []),
         { type: 'asset', ...ASSET_CONFIG },
       ],
     },
@@ -187,6 +195,45 @@ const getEntries = (alonePath: string, pageEntries: Record<string, string>): imp
 };
 
 const MARKDOWN_CHUNK_NAME = 'shared-markdown';
+const normalizeUpstreamCss: import('webpack').WebpackPluginInstance = {
+  apply(compiler) {
+    const name = 'NormalizeUpstreamCss';
+    compiler.hooks.thisCompilation.tap(name, compilation => {
+      compilation.hooks.processAssets.tap({
+        name,
+        stage: webpack.Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 1,
+      }, () => {
+        for (const { name: filename, source } of compilation.getAssets()) {
+          if (!filename.endsWith('.css')) continue;
+          const css = source.source().toString();
+          const patched = new webpack.sources.ReplaceSource(source);
+          let changed = false;
+          const replace = (offset: number, from: string, to: string) => {
+            patched.replace(offset, offset + from.length - 1, to);
+            changed = true;
+          };
+          // FullCalendar's pinned classic theme uses individual rotations for RTL arrows.
+          for (const match of css.matchAll(/(?:\.fc-classic-jmT\{rotate:180deg\}|\[dir=rtl\] \.fc-classic-(?:jY6\{rotate:none\}|asP\{rotate:180deg\}))/g)) {
+            const declaration = /rotate:(none|180deg)/.exec(match[0]);
+            if (declaration) {
+              replace(match.index + declaration.index, declaration[0], `transform:rotate(${declaration[1] === 'none' ? '0deg' : '180deg'})`);
+            }
+          }
+          // Convert the inclusive breakpoint only in the byte-pinned CKEditor stylesheet.
+          const range = '@media screen and (width <= 600px)';
+          if (css.includes(range) &&
+              require('node:crypto').createHash('sha256').update(css).digest('hex') ===
+                'e7cee134df2e78a95a371d1c22931f52fc04f5e6162fabc8c05c1e46522a5799') {
+            for (const match of css.matchAll(/@media screen and \(width <= 600px\)/g)) {
+              replace(match.index, range, '@media screen and (max-width:600px)');
+            }
+          }
+          if (changed) compilation.updateAsset(filename, patched);
+        }
+      });
+    });
+  },
+};
 const initialEntryFiles: import('webpack').WebpackPluginInstance = {
   apply(compiler) {
     const name = 'InitialEntryFiles';
@@ -209,7 +256,97 @@ const MOBILE_COLD_ROUTES = new Set([
   'mobile/Record',
   'mobile/CustomPage',
 ]);
+const MOBILE_APP_ROUTE = 'mobile/App';
 const MOBILE_BOOTSTRAP_ENTRIES = new Set(['cookies', 'vendors', 'globals', 'css']);
+const isMobileEntry = (entry: string) => /^mobile(?:-|$)/.test(entry);
+const mobileRouteRequest = (group: import('webpack').ChunkGroup) =>
+  group.origins.find(origin =>
+    /[\\/]src[\\/]pages[\\/]Mobile[\\/]config\.ts$/.test(origin.module?.nameForCondition() ?? '') &&
+    (MOBILE_COLD_ROUTES.has(origin.request) || origin.request === MOBILE_APP_ROUTE),
+  )?.request;
+
+const verifyMobileRouteChunks: import('webpack').WebpackPluginInstance = {
+  apply(compiler) {
+    const name = 'VerifyMobileRouteChunks';
+    compiler.hooks.thisCompilation.tap(name, compilation => {
+      compilation.hooks.processAssets.tap({ name, stage: webpack.Compilation.PROCESS_ASSETS_STAGE_REPORT }, () => {
+        const entries = [...compilation.entrypoints];
+        if (!entries.some(([entry]) => isMobileEntry(entry))) return;
+        const initialChunks = new Set(entries
+          .filter(([entry]) => MOBILE_BOOTSTRAP_ENTRIES.has(entry) || isMobileEntry(entry))
+          .flatMap(([, group]) => group.chunks));
+        const routeChunks = new Map<string, Set<import('webpack').Chunk>>();
+        for (const group of compilation.chunkGroups) {
+          const route = mobileRouteRequest(group);
+          if (!route) continue;
+          const chunks = routeChunks.get(route) ?? new Set<import('webpack').Chunk>();
+          for (const chunk of group.chunks) {
+            if (!initialChunks.has(chunk)) chunks.add(chunk);
+          }
+          routeChunks.set(route, chunks);
+        }
+
+        const graph = compilation.chunkGraph;
+        const report = (message: string) => compilation.errors.push(new webpack.WebpackError(`${name}: ${message}`));
+        function factories(chunks: Set<import('webpack').Chunk>, label?: string, initial?: ReadonlySet<string | number>) {
+          const seen = new Set<string | number>();
+          for (const chunk of chunks) {
+            for (const module of graph.getChunkModulesIterableBySourceType(chunk, 'javascript') ?? []) {
+              const id = graph.getModuleId(module);
+              if (id === null) continue;
+              if (label && (seen.has(id) || initial?.has(id))) report(`${label} repeats factory ${id} in chunk ${chunk.id}`);
+              seen.add(id);
+            }
+          }
+          return seen;
+        }
+
+        const initial = factories(initialChunks);
+        const coldUnion = new Set<import('webpack').Chunk>();
+        for (const route of [...MOBILE_COLD_ROUTES, MOBILE_APP_ROUTE]) {
+          const chunks = routeChunks.get(route);
+          if (!chunks) {
+            report(`missing route ${route}`);
+            continue;
+          }
+          factories(chunks, route, initial);
+          if (route !== MOBILE_APP_ROUTE) for (const chunk of chunks) coldUnion.add(chunk);
+        }
+        factories(coldUnion, 'cold route union');
+
+        const ordinaryAppChunks = new Set([...initialChunks, ...(routeChunks.get(MOBILE_APP_ROUTE) ?? [])]);
+        for (const chunk of ordinaryAppChunks) {
+          for (const module of graph.getChunkModulesIterableBySourceType(chunk, 'javascript') ?? []) {
+            if (getModuleResourceCandidates(module).some(resource =>
+              SHARED_MARKDOWN_REGEXP.test(resource) || /[\\/]node_modules[\\/]prismjs[\\/]/.test(resource),
+            )) report(`ordinary mobile app includes Markdown or Prism in chunk ${chunk.id}: ${module.identifier()}`);
+          }
+        }
+      });
+    });
+  },
+};
+const desktopInitialModules = new WeakMap<import('webpack').ChunkGraph, Set<import('webpack').Module>>();
+const trackDesktopInitialModules: import('webpack').WebpackPluginInstance = {
+  apply(compiler) {
+    const name = 'TrackDesktopInitialModules';
+    compiler.hooks.thisCompilation.tap(name, compilation => {
+      compilation.hooks.unseal.tap(name, () => desktopInitialModules.delete(compilation.chunkGraph));
+      compilation.hooks.optimizeChunks.tap({ name, stage: 0 }, () => {
+        const graph = compilation.chunkGraph;
+        if (desktopInitialModules.has(graph)) return;
+        const modules = new Set<import('webpack').Module>();
+        for (const [entry, group] of compilation.entrypoints) {
+          if (!/^index-[0-9a-f]+$/.test(entry) && !MOBILE_BOOTSTRAP_ENTRIES.has(entry)) continue;
+          for (const chunk of group.chunks) {
+            for (const module of graph.getChunkModulesIterable(chunk)) modules.add(module);
+          }
+        }
+        desktopInitialModules.set(graph, modules);
+      });
+    });
+  },
+};
 type MobileChunkMembership = {
   usedByMobile: Set<import('webpack').Module>;
   sharedByColdRoutes: Set<import('webpack').Module>;
@@ -227,7 +364,7 @@ const trackMobileChunkMembership: import('webpack').WebpackPluginInstance = {
         const usedByMobile = new Set<import('webpack').Module>();
         const sharedByColdRoutes = new Set<import('webpack').Module>();
         const groups = [...compilation.entrypoints]
-          .filter(([entry]) => MOBILE_BOOTSTRAP_ENTRIES.has(entry) || /^mobile(?:-|$)/.test(entry))
+          .filter(([entry]) => MOBILE_BOOTSTRAP_ENTRIES.has(entry) || isMobileEntry(entry))
           .map(([, group]) => group);
         const initialModules = new Set(groups.flatMap(group =>
           group.chunks.flatMap(chunk => [...graph.getChunkModulesIterable(chunk)]),
@@ -236,10 +373,7 @@ const trackMobileChunkMembership: import('webpack').WebpackPluginInstance = {
 
         const seenColdModules = new Set<import('webpack').Module>();
         for (const group of compilation.chunkGroups) {
-          const request = group.origins.find(origin =>
-            /[\\/]src[\\/]pages[\\/]Mobile[\\/]config\.ts$/.test(origin.module?.nameForCondition() ?? '') &&
-            (MOBILE_COLD_ROUTES.has(origin.request) || origin.request === 'mobile/App'),
-          )?.request;
+          const request = mobileRouteRequest(group);
           if (!request) continue;
           const modules = new Set(group.chunks.flatMap(chunk => [...graph.getChunkModulesIterable(chunk)]));
           for (const module of modules) {
@@ -292,11 +426,13 @@ const getPlugins = alonePath => {
 
   if (alonePath === 'singleExtractModules') {
     plugins.push(recheckAvailableModulesAfterSplitChunks);
-    if (ENV.isProduction) plugins.push(trackMobileChunkMembership);
+    if (ENV.isProduction) plugins.push(trackMobileChunkMembership, verifyMobileRouteChunks);
   }
+  if (!alonePath && ENV.isProduction) plugins.push(trackDesktopInitialModules);
 
   if (ENV.isProduction) {
     plugins.push(
+      normalizeUpstreamCss,
       initialEntryFiles,
       new MiniCssExtractPlugin({
         filename: '[contenthash].css',
@@ -477,6 +613,9 @@ const DESKTOP_ASYNC_VENDOR_PATTERNS = [
 // markdown-it has its own nested entities version. Linkify and workflow steps also use linkify-it.
 const SHARED_MARKDOWN_REGEXP =
   /(?:[\\/]node_modules[\\/](?:markdown-it|mdurl|punycode\.js)[\\/]|[\\/]src[\\/]components[\\/]Mingo[\\/]ChatBot[\\/]components[\\/]ReactRemarkable\.tsx(?:[?|]|$))/;
+const MOTION_REGEXP = /[\\/]node_modules[\\/](?:motion|framer-motion|motion-dom|motion-utils)[\\/]/;
+const MOBILE_RECORD_INTERACTION_REGEXP =
+  /[\\/]src[\\/]pages[\\/]worksheet[\\/]common[\\/](?:newRecord[\\/](?:MobileNewRecord[\\/]|NewRecordContent\.tsx(?:[?|]|$))|recordInfo[\\/](?:RecordInfo(?:Wrapper)?\.tsx|RecordInfo\.less|recordInfoBoundary\.ts|RecordForm[\\/]Header\.tsx)(?:[?|]|$))/;
 const APP_ICON_RECOMMENDER_REGEXP = /[\\/]src[\\/]utils[\\/]domain[\\/]app[\\/]appIconRecommender\.ts(?:$|[?|])/;
 const ON_DEMAND_ASSISTANT_AND_CHAT_REGEXP =
   /[\\/]src[\\/](?:components[\\/](?:Agent[\\/]|Mingo[\\/](?:modules[\\/]|ChatBot[\\/]components[\\/]|HelpAgentChat\.tsx))|pages[\\/]chat[\\/](?:containers[\\/](?:ChatPanel(?:Session(?:Info)?|Header)?|MessageView)[\\/]|components[\\/]Inbox[\\/](?:index\.tsx|components[\\/])|lib[\\/]addressBook[\\/]))/;
@@ -542,6 +681,8 @@ const isMobileWorksheetModule = module =>
   getModuleResourceCandidates(module).some(resource => MOBILE_WORKSHEET_SUBDIRECTORY.test(resource));
 
 type SplitChunkContext = { chunkGraph?: import('webpack').ChunkGraph };
+const isDesktopInitialModule = (module, { chunkGraph }: SplitChunkContext = {}) =>
+  !ENV.isProduction || !chunkGraph || (desktopInitialModules.get(chunkGraph)?.has(module) ?? false);
 const isOtherEntryScript = (module, { chunkGraph }: SplitChunkContext = {}) => {
   const membership = chunkGraph && mobileChunkMembership.get(chunkGraph);
   return !!membership && !membership.usedByMobile.has(module) && /\.(?:[cm]?js|tsx?)(?:[?|]|$)/.test(getModuleResource(module));
@@ -585,6 +726,18 @@ const getSplitChunksConfig = alonePath => {
           chunks: 'all',
         },
         ...(ENV.isProduction ? {
+          asyncMotion: {
+            ...createAsyncVendorCacheGroup('async-motion', MOTION_REGEXP),
+            chunks: 'all' as const,
+            name: false as const,
+            priority: 90,
+          },
+          mobileRecordInteractions: {
+            ...createAsyncVendorCacheGroup('mobile-record-interactions', MOBILE_RECORD_INTERACTION_REGEXP),
+            chunks: 'all' as const,
+            name: false as const,
+            priority: 85,
+          },
           otherEntryScripts: {
             chunks: 'all' as const,
             name: false as const,
@@ -670,13 +823,15 @@ const getSplitChunksConfig = alonePath => {
         priority: -10,
         reuseExistingChunk: true,
         minSize: 30000,
-        test: shouldSplitModule,
+        test: (module, context) => isDesktopInitialModule(module, context) && shouldSplitModule(module),
       },
       node_modules: {
         minSize: 30000,
         name: 'node_modules',
         minChunks,
-        test: module => isNodeModule(module) && !isDesktopAsyncVendorModule(module) && !isInteractionOnlyModule(module),
+        test: (module, context) =>
+          isDesktopInitialModule(module, context) &&
+          isNodeModule(module) && !isDesktopAsyncVendorModule(module) && !isInteractionOnlyModule(module),
       },
       worksheet: {
         name: ENV.isProduction ? false : 'worksheet',
@@ -684,7 +839,8 @@ const getSplitChunksConfig = alonePath => {
         minSize: 30000,
         priority: 50,
         reuseExistingChunk: true,
-        test: module =>
+        test: (module, context) =>
+          isDesktopInitialModule(module, context) &&
           shouldSplitModule(module) && /[\\/]src[\\/]pages[\\/]worksheet[\\/]/.test(getModuleResource(module)),
       },
       default: false,

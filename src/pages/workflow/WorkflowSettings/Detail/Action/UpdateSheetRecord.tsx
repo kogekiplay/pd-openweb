@@ -2,7 +2,16 @@ import { Component, Fragment } from 'react';
 import { APP_TYPE } from '../../enum';
 import { SelectNodeObject, UpdateFields } from '../components';
 
-export default class UpdateSheetRecord extends Component<any, any> {
+export default class UpdateSheetRecord extends Component<{
+  data: { appType: number; flowNodeList?: unknown; selectNodeId?: string; selectNodeObj?: unknown; controls?: unknown; fields?: unknown; formulaMap?: unknown };
+  SelectNodeObjectChange: (id: string, refresh: boolean) => void;
+  isApproval?: boolean | undefined;
+  companyId?: string | undefined;
+  relationId?: string | undefined;
+  processId?: string | undefined;
+  selectNodeId?: string | undefined;
+  updateSource: (source: object) => void;
+}> {
   override render() {
     const { data, SelectNodeObjectChange, isApproval } = this.props;
 
@@ -22,7 +31,7 @@ export default class UpdateSheetRecord extends Component<any, any> {
               appList={data.flowNodeList}
               selectNodeId={data.selectNodeId}
               selectNodeObj={data.selectNodeObj}
-              onChange={selectNodeId => SelectNodeObjectChange(selectNodeId, true)}
+              onChange={(selectNodeId: string) => SelectNodeObjectChange(selectNodeId, true)}
             />
 
             <div className="Font13 bold mTop20">{_l('更新字段')}</div>

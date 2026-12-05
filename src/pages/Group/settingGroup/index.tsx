@@ -53,7 +53,7 @@ const SettingDialog = styled(Dialog)`
 const ContentWrap = styled.div`
   .group-card {
     background-color: var(--color-background-primary);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     padding: var(--space-4);
     display: flex;
     align-items: center;
@@ -109,7 +109,7 @@ const ContentWrap = styled.div`
         left: 0;
         width: 100%;
         height: 100%;
-        background-color: rgba(0, 0, 0, 0.4);
+        background-color: var(--color-background-overlay);
         color: var(--color-white);
         opacity: 0;
         display: flex;
@@ -138,7 +138,7 @@ const ContentWrap = styled.div`
       border: none !important;
       background: var(--color-background-primary) !important;
       padding: 0 var(--space-4) !important;
-      border-radius: 6px !important;
+      border-radius: var(--radius-sm) !important;
       height: 46px !important;
     }
     .userList {
@@ -166,7 +166,7 @@ const ContentWrap = styled.div`
 
 const AboutTextarea = styled(Textarea)`
   background: var(--color-background-primary) !important;
-  border-radius: 6px !important;
+  border-radius: var(--radius-sm) !important;
 `;
 
 const UserDialogContent = styled.div`
@@ -175,7 +175,7 @@ const UserDialogContent = styled.div`
   height: 100%;
   .selectUsers {
     background: var(--color-background-primary);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     padding-top: 6px;
     padding-bottom: var(--space-4);
     flex: 1;

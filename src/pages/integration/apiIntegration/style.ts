@@ -26,7 +26,7 @@ export const LogoWrap = styled.div(
   min-width: ${width || 48}px;
   background: var(--color-background-primary);
   opacity: 1;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   color: var(--color-text-disabled);
   svg,
   .ming {
@@ -50,7 +50,7 @@ export const ActWrap = styled.div`
   height: 34px;
   background: var(--color-background-primary);
   opacity: 1;
-  border-radius: 17px;
+  border-radius: var(--radius-pill);
   line-height: 34px;
   &:hover {
     background: var(--color-background-hover);
@@ -108,7 +108,7 @@ export const CardTopWrap = styled.div`
     width: 44px;
     height: 44px;
     border: 1px solid var(--color-border-secondary);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     position: relative;
     .iconParam {
       color: var(--color-text-secondary);
@@ -132,7 +132,7 @@ export const CardTopWrap = styled.div`
     line-height: 26px;
     color: var(--color-primary-text);
     border: 1px solid var(--color-primary);
-    border-radius: 26px;
+    border-radius: var(--radius-pill);
     height: 28px;
     &:hover {
       color: rgba(23, 100, 192, 1);
@@ -142,7 +142,7 @@ export const CardTopWrap = styled.div`
 `;
 export const WrapBtn = styled.div`
   background: var(--color-background-primary);
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
   color: var(--color-text-disabled);
   padding: var(--space-2) var(--space-3);
   margin: 0 auto;

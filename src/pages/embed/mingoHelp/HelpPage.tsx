@@ -18,7 +18,7 @@ const Con = styled.div`
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--color-white);
+  background: var(--color-background-primary);
 `;
 
 const StateWrap = styled.div`

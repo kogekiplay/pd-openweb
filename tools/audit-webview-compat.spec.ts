@@ -13,15 +13,15 @@ const {
   checkUnidirectionalImports,
 }: import('./audit-webview-compat.ts').WebviewCompatExports = require('./audit-webview-compat.ts');
 
-const wave10P1 = {
-  'index.html': { js: 1_945_599, css: 171_007 },
-  'mobile.html': { js: 1_940_479, css: 87_039 },
-  'publicworksheet.html': { js: 819_199, css: 39_935 },
+const wave11P1 = {
+  'index.html': { js: 1_035_473, css: 69_695 },
+  'mobile.html': { js: 1_843_199, css: 82_422 },
+  'publicworksheet.html': { js: 536_403, css: 35_985 },
 };
-for (const name of Object.keys(wave10P1) as Array<keyof typeof wave10P1>) {
+for (const name of Object.keys(wave11P1) as Array<keyof typeof wave11P1>) {
   for (const kind of ['js', 'css'] as const) {
     const bytes = ENTRY_BUDGET_BYTES[name][kind];
-    assert.ok(Number.isSafeInteger(bytes) && bytes > 0 && bytes <= wave10P1[name][kind], `${name} ${kind} P1 budget`);
+    assert.ok(Number.isSafeInteger(bytes) && bytes > 0 && bytes <= wave11P1[name][kind], `${name} ${kind} P1 budget`);
   }
 }
 
@@ -86,6 +86,7 @@ assert.deepEqual(
     ['compiled.css', 7, ':has'],
     ['compiled.css', 9, '.child'],
     ['compiled.css', 10, '@media'],
+    ['compiled.css', 10, '@media'],
     ['compiled.css', 10, '&'],
     ['compiled.css', 12, 'oklch'],
     ['compiled.css', 13, 'oklch'],
@@ -138,7 +139,7 @@ assert.deepEqual(
 );
 console.log('PASS irrelevant, negated and partly guarded @supports cannot protect :has() or @property');
 
-for (const rule of ['@media (min-width: 1px)', '@supports (display: grid)', '@container (width > 1px)', '@layer ui']) {
+for (const rule of ['@media (min-width: 1px)', '@supports (display: grid)', '@layer ui']) {
   const css = `.a { ${rule} { color: red; } }`;
   const issues = checkCssTextCompat(css, 'nested.css');
   assert.equal(issues.length, 1, css);
@@ -146,6 +147,43 @@ for (const rule of ['@media (min-width: 1px)', '@supports (display: grid)', '@co
   assert.equal(checkCssTextCompat(css, 'nested.less').length, 0);
 }
 console.log('PASS compiled at-rule blocks inside selectors are rejected, with LESS nesting still allowed');
+
+assert.deepEqual(
+  checkCssTextCompat(`
+    .good { height: 95vh; height: 95dvh; width: calc(82.5vw - 1px); width: calc(82.5svw - 1px); }
+    .wrong-size { height: 100vh; height: 95dvh; }
+    .wrong-order { width: 45lvw; width: 45vw; }
+    .wrong-property { height: 45vh; min-height: 45svh; }
+    .unsupported { scale: 2; rotate: 90deg; }
+    .with-fallback { transform: rotate(90deg) scale(2); rotate: 90deg; scale: 2; }
+    @supports (rotate: 1deg) and (scale: 1) { .supported { rotate: 90deg; scale: 2; } }
+    .has:has(> .child) { color: oklch(50% 0 0); background: oklab(50% 0 0); }
+    @container (min-width: 10px) { .child { color: red; } }
+    @supports (container-type: inline-size) { @container (min-width: 10px) { .child { color: red; } } }
+    @media (10px <= width) { .child { color: red; } }
+  `, 'peripheral.less', 'color-mix-only').map(issue => [issue.line, issue.message.split(' ')[0]]),
+  [[3, '95dvh'], [4, '45lvw'], [5, '45svh'], [9, ':has('], [9, 'oklch('], [9, 'oklab('],
+    [10, '@container'], [12, '@media'], [6, '独立'], [6, '独立']],
+);
+
+const runtimeCompatibility = [
+  'requestIdleCallback(run);',
+  'window.requestIdleCallback(run);',
+  'if (typeof requestIdleCallback === "function") requestIdleCallback(run);',
+  'typeof window.requestIdleCallback === "function" && window["requestIdleCallback"](run);',
+  'window.requestIdleCallback?.(run);',
+  'function schedule() { if (typeof self.requestIdleCallback !== "function") return; self.requestIdleCallback(run); }',
+  'const found = _.findLast(list, predicate);',
+  'list.findLast(predicate); list.findLastIndex(predicate);',
+  'list.toSorted(); list["toReversed"](); list.toSpliced(0, 1);',
+  'Object.groupBy(list, predicate); globalThis.Promise.withResolvers();',
+  'element.scrollIntoView({ behavior: "instant" }); scrollTo({ behavior: `instant` } as ScrollToOptions);',
+  'window.scrollBy({ behavior: "auto" }); const businessOptions = { behavior: "instant" };',
+  'const risky = styled.div`&:has(.open) { color: oklch(70% 0 0); } @media (width <= 200px) { height: 95dvh; }`;',
+  'const guarded = styled.div`@supports selector(:has(*)) { &:has(.open) { color: red; } }`;',
+].join('\n');
+assert.deepEqual(checkScriptCompat(runtimeCompatibility, 'component.tsx').map(issue => issue.line),
+  [1, 2, 8, 8, 9, 9, 9, 10, 10, 11, 11, 13, 13, 13, 13]);
 
 const escapedCss = [
   String.raw`/* .comment { color: \63 olor-mix(in srgb, red, white); } */`,
@@ -496,9 +534,10 @@ import 'src/common/shared';
   put('isolated/src/pages/Desktop/legacy.css', '.desktop { color: oklch(0.5 0.2 0); }');
   const incompatibleShared = audit(1, '--source-protected');
   assert.match(incompatibleShared.stderr, /src\/components\/deps\/shared\.less:1 color-mix\(/);
-  assert.doesNotMatch(incompatibleShared.stderr, /Desktop\/legacy\.css/);
+  assert.match(incompatibleShared.stderr, /Desktop\/legacy\.css:1 oklch\(/);
   put(sharedStyle, '.shared { color: red; }');
-  console.log('PASS --source-protected checks shared CSS reached through source and LESS imports');
+  put('isolated/src/pages/Desktop/legacy.css', '@supports (color: oklch(0.5 0.2 0)) { .desktop { color: oklch(0.5 0.2 0); } }');
+  console.log('PASS --source-protected checks CSS reached through LESS imports and desktop-only CSS');
   const styledPath = 'isolated/src/pages/Desktop/Styled.tsx';
   put(styledPath, "const example = styled.div`color: color-mix(in srgb, red, white);`;");
   assert.match(audit(1, '--source-protected').stderr, /Desktop\/Styled\.tsx:1 color-mix\(\) 超出业务样式零基线/);

@@ -119,7 +119,7 @@ const StepIcon = styled.div`
   width: 44px;
   height: 44px;
   border: 1px solid var(--color-border-secondary);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background-color: var(--color-background-primary);
   color: var(--color-primary);
 
@@ -146,7 +146,7 @@ const Action = styled.div`
   .sandbox-guide-action {
     width: 188px;
     height: 48px;
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     font-size: 15px;
     font-weight: 600;
   }
@@ -166,7 +166,7 @@ const Rules = styled.section`
   margin-top: -18px;
   padding: 30px 28px;
   border: 1px solid var(--color-border-secondary);
-  border-radius: 40px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-background-primary);
   box-shadow: var(--shadow-md);
 `;
@@ -183,7 +183,7 @@ const RulesIcon = styled.div`
   width: 42px;
   height: 42px;
   border: 1px solid var(--color-border-secondary);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   color: var(--color-primary);
 
   .Icon {

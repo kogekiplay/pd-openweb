@@ -16,7 +16,7 @@ const Popup = styled.div`
   padding: var(--space-3) var(--space-5) var(--space-5);
   width: 240px;
   box-shadow: var(--shadow-xl);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   .error {
     color: var(--color-error-text);
     text-align: center;
@@ -32,7 +32,7 @@ const Popup = styled.div`
     align-items: center;
     justify-content: center;
     height: 200px;
-    background-color: rgba(255, 255, 255, 0.95);
+    background-color: var(--color-background-card);
     &.error {
       line-height: 1.5;
     }
@@ -46,7 +46,7 @@ const Popup = styled.div`
     }
     .refresh {
       padding: var(--space-1) var(--space-5);
-      border-radius: 45px;
+      border-radius: var(--radius-pill);
       background: var(--color-primary-solid);
       color: var(--color-white);
       &:hover {
@@ -91,7 +91,7 @@ const Popup = styled.div`
     height: 0px;
     border-left: 10px solid transparent;
     border-right: 10px solid transparent;
-    border-bottom: 10px solid var(--color-white);
+    border-bottom: 10px solid var(--color-background-card);
     top: -10px;
     left: calc(50% - 10px);
   }
@@ -104,7 +104,7 @@ const Popup = styled.div`
     }
     &::after {
       border-bottom: none;
-      border-top: 10px solid var(--color-white);
+      border-top: 10px solid var(--color-background-card);
       top: auto;
       bottom: -10px;
     }

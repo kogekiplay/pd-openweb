@@ -73,8 +73,8 @@ const TOOLS_ITEM = styled.div`
     }
   }
   .agentToolsIcon {
-    background: #eee3ff;
-    color: var(--color-mingo-dark);
+    background: var(--color-mingo-transparent);
+    color: var(--color-mingo);
     font-size: var(--font-3xl);
     width: 40px;
     height: 40px;
@@ -101,7 +101,7 @@ const TOOLS_ITEM = styled.div`
 
 const MORE_TOOLS_LIST = styled.div`
   background: var(--color-background-primary);
-  box-shadow: 0 3px 6px 1px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-lg);
   border-radius: var(--radius-sm);
   width: 752px;
   padding: 6px 0;
@@ -123,8 +123,8 @@ const MORE_TOOLS_LIST = styled.div`
       background: var(--color-background-hover);
     }
     .agentToolsIcon {
-      background: #eee3ff;
-      color: var(--color-mingo-dark);
+      background: var(--color-mingo-transparent);
+      color: var(--color-mingo);
       font-size: var(--font-lg);
       width: 32px;
       height: 32px;

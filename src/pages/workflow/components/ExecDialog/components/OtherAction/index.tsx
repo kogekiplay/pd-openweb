@@ -719,14 +719,14 @@ export default class OtherAction extends Component<any, any> {
           footer={null}
           handleClose={() => this.setState({ showCode: false })}
         >
-          <div className="Gray_9e">{_l('请用微信、微警或警融App扫下方二维码进行刷脸验证，验证通过后才能提交流程')}</div>
+          <div className="textTertiary">{_l('请用微信、微警或警融App扫下方二维码进行刷脸验证，验证通过后才能提交流程')}</div>
           <div className="mTop20 TxtCenter " style={{ minHeight: 200 }}>
             {link && (
               <div className="relative InlineBlock">
                 <img src={link} />
                 {resultCode && (
                   <div
-                    className="flexColumn White"
+                    className="flexColumn textWhite"
                     onClick={() => {
                       this.setState({ resultCode: '' });
                       this.getCode(resultCode === '-3' ? 2 : '');

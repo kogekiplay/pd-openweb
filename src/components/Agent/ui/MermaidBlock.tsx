@@ -164,6 +164,7 @@ const Overlay = styled.div`
   align-items: center;
   justify-content: center;
   background: var(--color-background-overlay);
+  -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
 `;
 

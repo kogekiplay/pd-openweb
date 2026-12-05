@@ -49,6 +49,44 @@ try {
   const ast = harness.parser.parse('@dec class Fixture { value: number = 2; }', { sourceType: 'module' });
   assert.equal(ast.program.body[0]?.type, 'ClassDeclaration');
 
+  const plugin = path.join(directory, 'count-transforms.cjs');
+  const countKey = '__specHarnessTransforms';
+  fs.writeFileSync(
+    plugin,
+    `module.exports = () => ({pre() { globalThis.${countKey}++ }})`,
+  );
+  Reflect.set(globalThis, countKey, 0);
+  try {
+    const options = { plugins: [plugin, '@babel/plugin-transform-modules-commonjs'] };
+    const first = harness.transformFileSync(target, options);
+    const second = harness.transformFileSync(target, { plugins: [...options.plugins] });
+    assert.equal(first?.code, second?.code);
+    assert.equal(Reflect.get(globalThis, countKey), 1);
+    harness.transformFileSync(target, { ...options, compact: true });
+    assert.equal(Reflect.get(globalThis, countKey), 2);
+    const another = path.join(directory, 'another.ts');
+    fs.copyFileSync(target, another);
+    harness.transformFileSync(another, options);
+    assert.equal(Reflect.get(globalThis, countKey), 3);
+    fs.writeFileSync(target, 'export const answer: number = 43;');
+    assert.match(harness.transformFileSync(target, options)?.code || '', /43/);
+    assert.equal(Reflect.get(globalThis, countKey), 4);
+
+    for (const extra of [{ ast: true }, { sourceMaps: true }, { ignore: [/unrelated/] }]) {
+      const before = Reflect.get(globalThis, countKey);
+      harness.transformFileSync(target, { ...options, ...extra });
+      harness.transformFileSync(target, { ...options, ...extra });
+      assert.equal(Reflect.get(globalThis, countKey), before + 2);
+    }
+    let inlineTransforms = 0;
+    const inlineOptions = { plugins: [() => ({ pre: () => { inlineTransforms++; } })] };
+    harness.transformFileSync(target, inlineOptions);
+    harness.transformFileSync(target, inlineOptions);
+    assert.equal(inlineTransforms, 2);
+  } finally {
+    Reflect.deleteProperty(globalThis, countKey);
+  }
+
   const events: Array<{ type: unknown; props: Record<string, unknown>; children: unknown[] }> = [];
   const jsx = harness.jsxRuntimeFrom((type, props, ...children) => {
     const element = { type, props, children };

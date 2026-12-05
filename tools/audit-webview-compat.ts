@@ -61,11 +61,11 @@ const DESKTOP_ENTRY_KEY = /^index-[0-9a-f]+$/;
 const DESKTOP_STARTUP_VALUE = /(?:^|[^\w-])data-pd-desktop(?![\w-])/;
 const MIN_DESKTOP_JS_BYTES = 500;
 const KIB = 1024;
-// 含静态脚本的 Wave 10 生产实测增加 2% 裕度，逐项受 P1 上限约束。门禁以整数 B 比较。
+// Wave 11 生产实测含静态脚本，预算取 2% 裕度向下取整并按 P1 封顶。
 const ENTRY_BUDGET_BYTES = {
-  'index.html': { js: 1_945_599, css: 171_007 },
-  'mobile.html': { js: 1_940_479, css: 85_508 },
-  'publicworksheet.html': { js: 779_436, css: 39_086 },
+  'index.html': { js: 1_035_473, css: 69_695 },
+  'mobile.html': { js: 1_843_199, css: 80_909 },
+  'publicworksheet.html': { js: 536_380, css: 35_985 },
 } as const;
 type EntryBudget = Readonly<{ js: number; css: number }>;
 const PROTECTED_ENTRY_BUDGETS = new Map<string, EntryBudget>([
@@ -74,6 +74,7 @@ const PROTECTED_ENTRY_BUDGETS = new Map<string, EntryBudget>([
 ]);
 // 三个编译目录内是字节相同的 CKEditor 上游 CSS。只接受该文件已有的 14 条 :has。
 const CKEDITOR_CSS_COMPAT_SHA256 = 'e7cee134df2e78a95a371d1c22931f52fc04f5e6162fabc8c05c1e46522a5799';
+const CKEDITOR_NORMALIZED_CSS_SHA256 = '2268efafe90731c9c599c217877217b3faa6b6142450d442410ab0cc3b254077';
 const CKEDITOR_HAS_LIMIT = 14;
 // FullCalendar 的上游主题含一对互补的 @supports，保留 Chrome 103 的伪元素回退。
 const CALENDAR_COLOR_MIX_WITH_FALLBACK =
@@ -91,8 +92,10 @@ const CSS_ESCAPE = String.raw`\\(?:[0-9a-f]{1,6}(?:\r\n|[ \t\r\n\f])?|[^\r\n\f0-
 const CSS_TOKENS = String.raw`${CSS_URL}|${CSS_STRING}|/\*[\s\S]*?(?:\*/|$)|${CSS_ESCAPE}`;
 const CSS_COLOR = String.raw`(?<![\w\u0080-\uFFFF-])(?:color-mix|oklch|oklab|color|light-dark)\(`;
 const COLOR_MIX_CALL = /(?<![\w\u0080-\uFFFF-])color-mix\s*\(/gi;
-const DYNAMIC_VIEWPORT = /(?<![\w.-])100dv([hw])\b/gi;
-const CHROME_103_CSS = /light-dark\(|\btranslate\s*:|100dv[hw]\b/i;
+const DYNAMIC_VIEWPORT = /(?<![\w.-])(\d+(?:\.\d+)?)(?:dv|sv|lv)([hw])\b/gi;
+const INDIVIDUAL_TRANSFORM = /^(?:translate|scale|rotate)$/;
+const MEDIA_RANGE = /\([^()]*?(?:<=?|>=?|=)[^()]*?\)/;
+const CHROME_103_CSS = /(?:light-dark|oklch|oklab)\(|:has\(|@container\b|@media[^{};]*[<>=]|\b(?:translate|scale|rotate)\s*:|(?:dv|sv|lv)[hw]\b/i;
 const CSS_FEATURE = new RegExp(
   String.raw`${CSS_COLOR}|:has\(|(?<![\w\u0080-\uFFFF-])@property(?![\w\u0080-\uFFFF-])`,
   'gi',
@@ -172,7 +175,8 @@ function supportedFeatures(condition: string): Set<string> {
     return new Set(clauses.flatMap(clause => [...clause]));
   }
 
-  if (/^(?:@property|at-rule\(\s*@property\s*\))$/i.test(condition)) return new Set(['@property']);
+  const atRule = /^(?:@property|at-rule\(\s*(@property|@container)\s*\))$/i.exec(condition);
+  if (atRule) return new Set([(atRule[1] ?? '@property').toLowerCase()]);
   if (firstClose !== condition.length - 1 || depth !== 0) return new Set();
   if (/^selector\([\s\S]*:has\(/i.test(condition)) return new Set([':has']);
 
@@ -186,7 +190,10 @@ function supportedFeatures(condition: string): Set<string> {
       const features = new Set(
         Array.from(value.matchAll(new RegExp(CSS_COLOR, 'gi')), match => match[0].slice(0, -1).toLowerCase()),
       );
-      if (property.toLowerCase() === 'translate') features.add('translate');
+      if (INDIVIDUAL_TRANSFORM.test(property.toLowerCase())) features.add(property.toLowerCase());
+      if (property.toLowerCase() === 'container-type' && /^(?:inline-size|size)$/i.test(value.trim())) {
+        features.add('@container');
+      }
       for (const match of value.matchAll(DYNAMIC_VIEWPORT)) features.add(match[0].toLowerCase());
       return features;
     }
@@ -217,7 +224,7 @@ interface CssBlock {
   features: ReadonlySet<string>;
   declarations: Map<string, Set<string>>;
   scope: string;
-  negativeTranslate: boolean;
+  negativeTransform: string | undefined;
 }
 
 function checkCssTextCompat(
@@ -228,14 +235,15 @@ function checkCssTextCompat(
 ): Issue[] {
   const less = path.extname(filename).toLowerCase() === '.less' || mode === 'chrome103';
   const checkFeatures = mode === 'full';
+  const checkSelectedFeatures = mode === 'color-mix-only' || mode === 'chrome103';
   const { syntax, originalOffset } = prepareCss(css, less);
   const checkChrome103 = CHROME_103_CSS.test(syntax);
   const issues: Issue[] = [];
   let lineAt: ReturnType<typeof lineLocator>;
   const blocks: CssBlock[] = [];
   const noFeatures = new Set<string>();
-  const translateFallbacks = new Set<string>();
-  const pendingTranslate: Array<{ offset: number; scope: string }> = [];
+  const transformFallbacks = new Map<string, Set<string>>();
+  const pendingTransforms: Array<{ offset: number; scope: string; property: string }> = [];
   let parens = 0;
   let brackets = 0;
   let start = 0;
@@ -254,6 +262,7 @@ function checkCssTextCompat(
   function inspect(statement: string, parent: CssBlock | undefined) {
     for (const match of statement.matchAll(CSS_FEATURE)) {
       const feature = match[0].replace(/\($/, '').toLowerCase();
+      if (!checkFeatures && ![':has', 'light-dark', 'oklch', 'oklab'].includes(feature)) continue;
       if (less && feature === '@property') continue;
       if (colorMixRatchet && feature === 'color-mix') continue;
       if (!parent?.features.has(feature)) report(start + match.index, `${match[0]} 缺少 @supports 特性保护`);
@@ -268,22 +277,25 @@ function checkCssTextCompat(
     const property = name.toLowerCase();
     const value = rawValue.toLowerCase().replace(/\s+/g, '').replace(/!important$/, '');
     const offset = start + statement.indexOf(name);
-    if (!checkFeatures && /(?<![\w-])light-dark\(/i.test(rawValue) && !parent.features.has('light-dark')) {
-      report(offset, 'light-dark( 缺少 @supports 特性保护');
+    if (INDIVIDUAL_TRANSFORM.test(property) && !parent.features.has(property)) {
+      const fallback = new RegExp(`(?:^|\\))${property}(?:[xyz]|3d)?\\(`, 'i');
+      if (![...(parent.declarations.get('transform') ?? [])].some(transform => fallback.test(transform))) {
+        pendingTransforms.push({ offset, scope: parent.scope, property });
+      }
     }
-    const hasTransformFallback = [...(parent.declarations.get('transform') ?? [])].some(transform =>
-      /^translate(?:[xyz]|3d)?\(/i.test(transform),
-    );
-    if (property === 'translate' && !parent.features.has('translate') && !hasTransformFallback) {
-      pendingTranslate.push({ offset, scope: parent.scope });
+    if (property === 'transform' && parent.negativeTransform) {
+      const feature = parent.negativeTransform;
+      if (new RegExp(`(?:^|\\))${feature}(?:[xyz]|3d)?\\(`).test(value)) {
+        const fallback = transformFallbacks.get(parent.scope) ?? new Set<string>();
+        fallback.add(feature);
+        transformFallbacks.set(parent.scope, fallback);
+      }
     }
-    if (property === 'transform' && parent.negativeTranslate && /^translate(?:[xyz]|3d)?\(/i.test(rawValue)) {
-      translateFallbacks.add(parent.scope);
-    }
+    // Replace units before stripping whitespace so calc subtraction cannot hide a token.
+    const fallbackValue = rawValue.toLowerCase().replace(DYNAMIC_VIEWPORT, '$1v$2').replace(/\s+/g, '').replace(/!important$/, '');
     for (const unit of rawValue.matchAll(DYNAMIC_VIEWPORT)) {
-      if (!parent.features.has(unit[0].toLowerCase()) &&
-          !parent.declarations.get(property)?.has(value.replace(DYNAMIC_VIEWPORT, '100v$1'))) {
-        report(offset, `${unit[0]} 缺少同一属性的前置 100v${unit[1].toLowerCase()} 回退`);
+      if (!parent.declarations.get(property)?.has(fallbackValue)) {
+        report(offset, `${unit[0]} 缺少同一属性的前置 ${unit[1]}v${unit[2].toLowerCase()} 回退`);
       }
     }
     const declarations = parent.declarations.get(property) ?? new Set<string>();
@@ -316,7 +328,15 @@ function checkCssTextCompat(
     const prelude = statement.trimStart();
     const atRule = /^@([\w-]+)/.exec(prelude)?.[1].toLowerCase();
     // @supports 规则头部本身是特性探针。
-    if (checkFeatures && atRule !== 'supports') inspect(statement, parent);
+    if ((checkFeatures || checkSelectedFeatures) && atRule !== 'supports') {
+      inspect(statement, parent);
+      if (atRule === 'container' && !parent?.features.has('@container')) {
+        report(start + statement.indexOf(prelude), '@container 缺少 @supports 特性保护');
+      }
+      if (atRule === 'media' && MEDIA_RANGE.test(prelude)) {
+        report(start + statement.indexOf(prelude), '@media 范围比较语法不兼容，请使用 min-/max- 查询');
+      }
+    }
     if (char !== '{') inspectDeclaration(statement, parent);
 
     if (char === '{') {
@@ -329,24 +349,24 @@ function checkCssTextCompat(
       }
       const features = parent?.features ?? noFeatures;
       const condition = atRule === 'supports' ? prelude.slice('@supports'.length).trim() : '';
-      const negativeTranslate = /^not\s*\(\s*translate\s*:[^()]*\)$/i.test(condition);
+      const negativeTransform = /^not\s*\(\s*(translate|scale|rotate)\s*:[^()]*\)$/i.exec(condition)?.[1]?.toLowerCase();
       blocks.push({
         insideSelector: !keyframes && !frame && !customPropertyValue && (!atRule || !!parent?.insideSelector),
         keyframes,
         customPropertyValue,
         features: condition ? new Set([...features, ...supportedFeatures(condition)]) : features,
         declarations: new Map(),
-        scope: negativeTranslate ? parent?.scope ?? '' : `${parent?.scope ?? ''}\n${prelude.trim().replace(/\s+/g, ' ')}`,
-        negativeTranslate: negativeTranslate || !!parent?.negativeTranslate,
+        scope: negativeTransform ? parent?.scope ?? '' : `${parent?.scope ?? ''}\n${prelude.trim().replace(/\s+/g, ' ')}`,
+        negativeTransform: negativeTransform ?? parent?.negativeTransform,
       });
     } else if (char === '}') {
       blocks.pop();
     }
     start = token.index + 1;
   }
-  if (checkFeatures) inspect(syntax.slice(start), blocks.at(-1));
-  for (const { offset, scope } of pendingTranslate) {
-    if (!translateFallbacks.has(scope)) report(offset, '独立 translate: 缺少 @supports 特性保护或 transform 回退');
+  if (checkFeatures || checkSelectedFeatures) inspect(syntax.slice(start), blocks.at(-1));
+  for (const { offset, scope, property } of pendingTransforms) {
+    if (!transformFallbacks.get(scope)?.has(property)) report(offset, `独立 ${property}: 缺少 @supports 特性保护或 transform 回退`);
   }
   return issues;
 }
@@ -854,7 +874,8 @@ function checkUnidirectionalImports(rootDir: string): Result {
 }
 
 function checkScriptCompat(source: string, filename: string, allowProbe = false): Issue[] {
-  if (source.search(COLOR_MIX_CALL) < 0 && !CHROME_103_CSS.test(source) && !/\.\s*checkVisibility\b/.test(source)) {
+  const incompatibleApi = /\b(?:checkVisibility|requestIdleCallback|findLast(?:Index)?|toSorted|toReversed|toSpliced|groupBy|withResolvers|instant)\b/;
+  if (source.search(COLOR_MIX_CALL) < 0 && !CHROME_103_CSS.test(source) && !incompatibleApi.test(source)) {
     return [];
   }
   const ts: typeof import('typescript') = require('typescript');
@@ -870,8 +891,18 @@ function checkScriptCompat(source: string, filename: string, allowProbe = false)
     return expression;
   }
 
-  function guardedVisibilityAccess(access: import('typescript').PropertyAccessExpression) {
-    const receiver = unwrap(access.expression).getText(tree);
+  function member(expression: import('typescript').Expression) {
+    if (ts.isPropertyAccessExpression(expression)) {
+      return { name: expression.name.text, receiver: unwrap(expression.expression).getText(tree) };
+    }
+    if (ts.isElementAccessExpression(expression) && ts.isStringLiteralLike(expression.argumentExpression)) {
+      return { name: expression.argumentExpression.text, receiver: unwrap(expression.expression).getText(tree) };
+    }
+    return ts.isIdentifier(expression) ? { name: expression.text, receiver: '' } : undefined;
+  }
+
+  function guardedFunctionAccess(access: import('typescript').Expression) {
+    const target = member(access);
     function testsFunction(condition: import('typescript').Expression): boolean | undefined {
       const comparison = unwrap(condition);
       if (!ts.isBinaryExpression(comparison)) return undefined;
@@ -891,9 +922,8 @@ function checkScriptCompat(source: string, filename: string, allowProbe = false)
       const probe = ts.isTypeOfExpression(left) ? left : right;
       const expected = probe === left ? right : left;
       if (!ts.isTypeOfExpression(probe) || !ts.isStringLiteral(expected) || expected.text !== 'function') return undefined;
-      const checked = unwrap(probe.expression);
-      return ts.isPropertyAccessExpression(checked) && checked.name.text === 'checkVisibility' &&
-        unwrap(checked.expression).getText(tree) === receiver ? equal : undefined;
+      const checked = member(unwrap(probe.expression));
+      return checked && target && checked.name === target.name && checked.receiver === target.receiver ? equal : undefined;
     }
 
     let child: import('typescript').Node = access;
@@ -931,13 +961,48 @@ function checkScriptCompat(source: string, filename: string, allowProbe = false)
   }
 
   function visit(node: import('typescript').Node) {
-    if (ts.isPropertyAccessExpression(node) && node.name.text === 'checkVisibility' && !guardedVisibilityAccess(node)) {
+    function report(node: import('typescript').Node, message: string) {
       issues.push({
         filename,
-        line: lineAt(node.name.getStart(tree)),
-        message: 'Element.checkVisibility 缺少 typeof 特性检测',
+        line: lineAt(node.getStart(tree)),
+        message,
         snippet: node.getText(tree),
       });
+    }
+    if (ts.isPropertyAccessExpression(node) && node.name.text === 'checkVisibility' && !guardedFunctionAccess(node)) {
+      report(node, 'Element.checkVisibility 缺少 typeof 特性检测');
+    }
+    if (ts.isCallExpression(node)) {
+      const access = unwrap(node.expression);
+      const target = member(access);
+      if (target) {
+        const { name, receiver } = target;
+        if (name === 'requestIdleCallback' && !(receiver && node.questionDotToken) && !guardedFunctionAccess(access)) {
+          report(access, 'requestIdleCallback 缺少 typeof 特性检测');
+        }
+        if (
+          (receiver && receiver !== '_' && /^(?:findLast|findLastIndex|toSorted|toReversed|toSpliced)$/.test(name)) ||
+          (name === 'groupBy' && /^(?:(?:globalThis|window|self)\.)?Object$/.test(receiver)) ||
+          (name === 'withResolvers' && /^(?:(?:globalThis|window|self)\.)?Promise$/.test(receiver))
+        ) {
+          report(access, `${name} 运行时 API 不兼容`);
+        }
+        if (/^(?:scrollTo|scrollBy|scrollIntoView)$/.test(name)) {
+          for (const arg of node.arguments) {
+            const options = unwrap(arg);
+            if (!ts.isObjectLiteralExpression(options)) continue;
+            for (const property of options.properties) {
+              if (!ts.isPropertyAssignment(property)) continue;
+              const key = property.name;
+              const value = unwrap(property.initializer);
+              if ((ts.isIdentifier(key) || ts.isStringLiteralLike(key)) && key.text === 'behavior' &&
+                  ts.isStringLiteralLike(value) && value.text === 'instant') {
+                report(property, "滚动 behavior: 'instant' 不兼容，请使用 'auto'");
+              }
+            }
+          }
+        }
+      }
     }
     if (ts.isTemplateExpression(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       const start = node.getStart(tree) + 1;
@@ -1023,13 +1088,15 @@ function checkDistCss(distDir: string): Result {
   for (const filename of files) {
     const css = fs.readFileSync(filename, 'utf8');
     const issues = checkCssTextCompat(css, filename, 'full', 'dist');
+    const isCkeditorHas = (issue: Issue) => issue.message === ':has( 缺少 @supports 特性保护';
+    const ckeditorSelectors = issues.filter(isCkeditorHas);
     if (
-      issues.length > 0 &&
-      issues.length <= CKEDITOR_HAS_LIMIT &&
-      issues.every(issue => issue.message === ':has( 缺少 @supports 特性保护') &&
-      createHash('sha256').update(css).digest('hex') === CKEDITOR_CSS_COMPAT_SHA256
+      ckeditorSelectors.length > 0 &&
+      ckeditorSelectors.length <= CKEDITOR_HAS_LIMIT &&
+      [CKEDITOR_CSS_COMPAT_SHA256, CKEDITOR_NORMALIZED_CSS_SHA256].includes(createHash('sha256').update(css).digest('hex'))
     ) {
-      result.upstreamCkeditorSelectors += issues.length;
+      result.upstreamCkeditorSelectors += ckeditorSelectors.length;
+      result.issues.push(...issues.filter(issue => !isCkeditorHas(issue)));
     } else {
       result.issues.push(...issues);
     }

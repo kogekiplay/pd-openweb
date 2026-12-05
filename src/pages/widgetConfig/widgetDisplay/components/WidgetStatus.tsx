@@ -1,3 +1,5 @@
+import type { FormControl } from 'src/utils/controlTypes';
+import type { CSSProperties } from 'react';
 import styled from 'styled-components';
 
 const StatusWrap = styled.div`
@@ -14,7 +16,7 @@ const StatusWrap = styled.div`
   }
 `;
 
-export default function WidgetStatus({ data, showTitle, style }) {
+export default function WidgetStatus({ data, showTitle, style }: { data: FormControl; showTitle?: boolean | undefined; style?: CSSProperties | undefined }) {
   let { fieldPermission } = data;
   fieldPermission = fieldPermission || '111';
   const [visible, , canAdd] = fieldPermission.split('');

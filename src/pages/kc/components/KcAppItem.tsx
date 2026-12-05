@@ -3,7 +3,7 @@ import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import moment from 'moment';
 import PropTypes from 'prop-types';
-import { MdLink } from 'ming-ui';
+import { Icon, MdLink } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { getClassNameByExt } from 'src/utils/common';
 import { getIconNameByExt } from 'src/utils/common';
@@ -132,7 +132,7 @@ export default class KcAppItem extends React.Component<any, KcAppItemState> {
           <span className="noSelectPoint" />
           <span className="selectBox">
             <span className="select boderRadAll_3">
-              <i className={cx('icon-ok', { hide: !selected })} />
+              <Icon icon="ok" className={cx({ hide: !selected })} />
             </span>
           </span>
           {item.viewType === NODE_VIEW_TYPE.PICTURE && item.previewUrl ? (
@@ -216,14 +216,15 @@ export default class KcAppItem extends React.Component<any, KcAppItemState> {
           <span className={cx('nodeActionIcons Relative', { hide: !this.state.clickMoreActionsBtn })}>
             <Tooltip title={_l('分享')}>
               <span className={cx('mLeft15', { hide: isRecycle })}>
-                <i className={cx('preview icon-share pointer colorPrimary')} onClick={() => onShareNode(item)} />
+                <Icon icon="share" className="preview pointer colorPrimary" onClick={() => onShareNode(item)} />
               </span>
             </Tooltip>
             {(item.isAdmin || (item.canEdit && item.canDownload) || item.canDownload) && (
               <Tooltip title={_l('下载')}>
                 <span>
-                  <i
-                    className={cx('download icon-kc-hover-download pointer colorPrimary', { hide: isRecycle })}
+                  <Icon
+                    icon="kc-hover-download"
+                    className={cx('download pointer colorPrimary', { hide: isRecycle })}
                     onClick={download}
                   />
                 </span>
@@ -251,8 +252,9 @@ export default class KcAppItem extends React.Component<any, KcAppItemState> {
             {(item.isAdmin || isCreateUser) && (
               <Tooltip title={_l('彻底删除')}>
                 <span>
-                  <i
-                    className={cx('download icon-trash pointer colorPrimary', { hide: !isRecycle })}
+                  <Icon
+                    icon="trash"
+                    className={cx('download pointer colorPrimary', { hide: !isRecycle })}
                     onClick={() => removeNode(NODE_STATUS.DELETED)}
                   />
                 </span>
@@ -261,7 +263,7 @@ export default class KcAppItem extends React.Component<any, KcAppItemState> {
             {(item.isAdmin || isCreateUser) && (
               <Tooltip title={_l('还原')}>
                 <span>
-                  <i className={cx('icon-rotate pointer colorPrimary', { hide: !isRecycle })} onClick={restoreNode} />
+                  <Icon icon="rotate" className={cx('pointer colorPrimary', { hide: !isRecycle })} onClick={restoreNode} />
                 </span>
               </Tooltip>
             )}
@@ -383,7 +385,7 @@ export default class KcAppItem extends React.Component<any, KcAppItemState> {
           </span>
           <div className="selectBox">
             <span className="select hide">
-              <i className={cx('icon-ok', { hide: !selected })} />
+              <Icon icon="ok" className={cx({ hide: !selected })} />
             </span>
           </div>
         </li>

@@ -50,7 +50,7 @@ export default function WorkSheetGroup(props) {
 
   const svgColor = () => {
     if (darkColor) {
-      return `rgba(255, 255, 255, ${0.9})`;
+      return 'var(--color-on-app-paper-90)';
     } else if ([1, 3].includes(currentPcNaviStyle)) {
       return isActive || ['light'].includes(themeType) ? iconColor : 'var(--color-text-secondary)';
     } else {
@@ -60,7 +60,7 @@ export default function WorkSheetGroup(props) {
 
   const bgColor = () => {
     if ([1, 3].includes(currentPcNaviStyle) && !['light'].includes(themeType)) {
-      return themeType === 'theme' ? 'rgba(0, 0, 0, 0.15)' : 'rgba(255, 255, 255, 0.15)';
+      return themeType === 'theme' ? 'var(--color-on-app-ink-24)' : 'var(--color-on-app-paper-30)';
     } else {
       return convertColor(iconColor);
     }
@@ -162,7 +162,9 @@ export default function WorkSheetGroup(props) {
               title={workSheetName}
               style={{
                 color: darkColor
-                  ? `rgba(255, 255, 255, ${currentPcNaviStyle === 3 ? 0.9 : 1})`
+                  ? currentPcNaviStyle === 3
+                    ? 'var(--color-on-app-paper-90)'
+                    : 'var(--color-white)'
                   : isActive
                     ? iconColor
                     : undefined,

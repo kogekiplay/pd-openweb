@@ -55,8 +55,8 @@ const DISPLAY_OPTIONS = [
   },
 ];
 
-export default function DropdownShowControls(props) {
-  const { data, controls = [], handleChange }: { controls: FormControl[]; [key: string]: any } = props;
+export default function DropdownShowControls(props: { data: FormControl & { coverCid?: string | undefined }; controls?: FormControl[] | undefined; handleChange: (changes: Partial<FormControl>) => void }) {
+  const { data, controls = [], handleChange } = props;
   const { showControls = [], enumDefault, coverCid } = data;
   const { openfastfilters, ddset } = getAdvanceSetting(data);
   const chooseshowIds = getAdvanceSetting(data, 'chooseshowids') || [];
@@ -134,7 +134,7 @@ export default function DropdownShowControls(props) {
             showControls={showControls}
             columns={filterControls}
             controlsSorts={getControlsSorts(data, filterControls)}
-            onChange={({ newShowControls, newControlSorts }) => {
+            onChange={({ newShowControls, newControlSorts }: { newShowControls: string[]; newControlSorts: string[] }) => {
               handleChange({
                 ...handleAdvancedSettingChange(data, {
                   controlssorts: JSON.stringify(newControlSorts),
@@ -155,7 +155,7 @@ export default function DropdownShowControls(props) {
             showControls={chooseshowIds}
             columns={filterControls}
             controlsSorts={getControlsSorts(data, filterControls, 'choosecontrolssorts')}
-            onChange={({ newShowControls, newControlSorts }) => {
+            onChange={({ newShowControls, newControlSorts }: { newShowControls: string[]; newControlSorts: string[] }) => {
               handleChange(
                 handleAdvancedSettingChange(data, {
                   chooseshowids: JSON.stringify(newShowControls),

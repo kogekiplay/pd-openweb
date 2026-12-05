@@ -10,8 +10,8 @@ const TOOLS_ITEM = styled.span`
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  color: var(--color-mingo-dark);
-  background: #eee3ff;
+  color: var(--color-mingo);
+  background: var(--color-mingo-transparent);
   display: flex;
   align-items: center;
   justify-content: center;

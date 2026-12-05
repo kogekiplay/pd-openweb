@@ -6,12 +6,12 @@ import styled from 'styled-components';
 const SearchCom = styled.div`
   display: flex;
   align-items: center;
-  border-radius: 24px;
+  border-radius: var(--radius-pill);
   padding: 10px 10px 10px var(--space-3);
   .searchWrap {
     height: 32px;
     background-color: var(--color-background-primary);
-    border-radius: 24px;
+    border-radius: var(--radius-pill);
     padding: var(--space-2) 14px;
   }
   .filterWrap {
@@ -40,7 +40,7 @@ const AppContent = styled.div`
   flex-direction: column;
   background: var(--color-background-primary);
   padding: 18px 0 10px var(--space-4);
-  border-radius: 14px 0px 0px 14px;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
   .closeIcon {
     width: 24px;
     height: 24px;

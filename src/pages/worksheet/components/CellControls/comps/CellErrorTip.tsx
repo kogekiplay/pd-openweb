@@ -18,10 +18,10 @@ const Con = styled.div`
   background-color: ${({ color }) => color || 'var(--color-error-text)'};
   .delIcon {
     cursor: pointer;
-    color: rgba(0, 0, 0, 0.24);
+    color: var(--color-on-app-paper-70);
     margin-left: var(--space-2);
     &:hover {
-      color: rgba(0, 0, 0, 0.5);
+      color: var(--color-white);
     }
   }
 `;

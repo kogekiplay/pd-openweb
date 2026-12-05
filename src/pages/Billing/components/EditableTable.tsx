@@ -31,7 +31,7 @@ const TableWrap = styled.div`
     th {
       background-color: var(--color-background-secondary);
       font-weight: 500;
-      color: #262626;
+      color: var(--color-text-title);
     }
 
     tr:hover {

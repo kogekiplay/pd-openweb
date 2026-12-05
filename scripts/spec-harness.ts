@@ -39,6 +39,7 @@ if (Reflect.get(globalThis, 'self') === undefined) Reflect.set(globalThis, 'self
 const fs: typeof import('node:fs') = require('fs');
 const path: typeof import('node:path') = require('path');
 const Module: typeof import('node:module') = require('module');
+const { serialize }: typeof import('node:v8') = require('node:v8');
 const babel: typeof import('@babel/core') = require('@babel/core');
 const realParser: typeof import('@babel/parser') = require('@babel/parser');
 
@@ -114,25 +115,55 @@ function babelPresets(file: string, extra: PresetItem[] = []): PresetItem[] {
   return presets;
 }
 
+const compiledResults = new Map<string, FileResult | null>();
+
+function cacheableOptions(value: unknown, parents = new Set<object>()): boolean {
+  if (value === null || ['undefined', 'boolean', 'number', 'string'].includes(typeof value)) return true;
+  if (typeof value !== 'object' || parents.has(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== Array.prototype) return false;
+
+  parents.add(value);
+  const valid = Reflect.ownKeys(value).every(key => {
+    const property = Object.getOwnPropertyDescriptor(value, key);
+    return (
+      typeof key === 'string' &&
+      !!property &&
+      'value' in property &&
+      (property.enumerable || (Array.isArray(value) && key === 'length')) &&
+      cacheableOptions(property.value, parents)
+    );
+  });
+  parents.delete(value);
+  return valid;
+}
+
+function compileSource(source: string, opts: InputOptions): FileResult | null {
+  if (opts.ast || opts.sourceMaps || opts.sourceMap || opts.inputSourceMap || !cacheableOptions(opts)) {
+    return babel.transformSync(source, opts);
+  }
+
+  const key = serialize([source, opts, process.cwd(), process.env['BABEL_ENV'], process.env['NODE_ENV']]).toString(
+    'base64',
+  );
+  if (!compiledResults.has(key)) compiledResults.set(key, babel.transformSync(source, opts));
+  const result = compiledResults.get(key);
+  return result ? { ...result } : null;
+}
+
 /**
  * Drop-in replacement for `require('@babel/core').transformFileSync`.
  * Specs swap only their `require('@babel/core')` line; call sites are untouched.
  */
 function transformFileSync(filePath: string, opts: InputOptions = {}): FileResult | null {
   const file = resolveSpecTarget(filePath);
-  return babel.transformFileSync(file, {
-    ...opts,
-    babelrc: false,
-    configFile: false,
-    presets: babelPresets(file, opts.presets || []),
-    plugins: opts.plugins || ['@babel/plugin-transform-modules-commonjs'],
-  });
+  return transformSync(fs.readFileSync(file, 'utf8'), { ...opts, filename: file });
 }
 
 /** Drop-in for `transformSync`, but `filename` drives TS/TSX detection. */
 function transformSync(code: string, opts: InputOptions = {}): FileResult | null {
   const file = opts.filename || 'unknown.tsx';
-  return babel.transformSync(code, {
+  return compileSource(code, {
     ...opts,
     babelrc: false,
     configFile: false,
@@ -214,12 +245,7 @@ function callable(value: unknown): value is (...args: unknown[]) => unknown {
   return typeof value === 'function';
 }
 function compileTs(module_: unknown, filename: string): void {
-  const result = babel.transformFileSync(filename, {
-    babelrc: false,
-    configFile: false,
-    presets: babelPresets(filename, []),
-    plugins: ['@babel/plugin-transform-modules-commonjs'],
-  });
+  const result = transformFileSync(filename);
   if (!result || typeof result.code !== 'string') throw new TypeError('spec-harness: no compiled module code');
   if (!object(module_)) throw new TypeError('spec-harness: invalid CommonJS module');
   const compile: unknown = module_['_compile'];

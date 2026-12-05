@@ -75,8 +75,8 @@ const Control = styled.div`
       margin: initial;
       line-height: initial;
       padding: 2px var(--space-2);
-      border-radius: 12px;
-      color: var(--secondary-color);
+      border-radius: var(--radius-lg);
+      color: var(--color-text-secondary);
     }
     // 部门
     .cellDepartment,

@@ -52,7 +52,7 @@ const PageContent = styled.div`
 const Card = styled.section`
   box-sizing: border-box;
   border: 1px solid var(--color-border-secondary);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--color-background-card);
   box-shadow: 0 1px 4px var(--color-border-secondary);
 `;
@@ -101,7 +101,7 @@ const PublishButton = styled.button`
   height: 36px;
   padding: 0 var(--space-8);
   border: 0;
-  border-radius: 33px;
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-white);
   font-size: var(--font-md);
@@ -141,7 +141,7 @@ const AppItem = styled(MdLink)`
   width: 132px;
   min-height: 133px;
   padding: 10px 0 var(--space-2);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   text-decoration: none;
   cursor: pointer;
   transition: 0.2s ease-out;
@@ -186,7 +186,7 @@ const PublishAppStatus = styled.span`
   flex: none;
   margin-left: 10px;
   padding: 0 var(--space-2);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--color-background-secondary);
   color: var(--color-text-tertiary);
   font-size: var(--font-xs);

@@ -14,7 +14,7 @@ const Wrap = styled.div(
       flex-grow: 0;
       flex-shrink: 0;
       min-width: ${width > 200 ? width : 200}px;
-      border: 1px solid rgba(0, 0, 0, 0.09) !important;
+      border: 1px solid var(--color-border-secondary) !important;
       border-left: none !important;
       border-top: none !important;
       padding: 0 5px;
@@ -47,7 +47,7 @@ const Wrap = styled.div(
     }
     .rowCon {
       .itemCon {
-        border-top: 1px solid rgba(0, 0, 0, 0.09);
+        border-top: 1px solid var(--color-border-secondary);
       }
     }
     .colorCon {

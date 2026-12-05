@@ -73,25 +73,33 @@ export const SetAppRolePagingModel = data => {
   };
 };
 
-let ajaxOut: ApiResult | null = null;
+const outsourcingRequests = new WeakMap<GetState, { appId: string; request: ApiResult; loading: boolean }>();
 
-export const getOutList = (props, isOut: boolean) => {
+export const getOutList = (props: { appId: string }, isOut: boolean) => {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { appId } = props;
     const { appRolePagingModel = {} } = getState().appRole;
-    isOut && dispatch({ type: 'UPDATE_ROLE_LOADING', data: true });
-    if (ajaxOut) {
-      ajaxOut.abort();
-    }
-
-    ajaxOut = appManagementAjax.getOutsourcingMembers({
+    const previous = outsourcingRequests.get(getState);
+    const request = appManagementAjax.getOutsourcingMembers({
       appId,
       ..._.pick(appRolePagingModel, ['pageIndex', 'pageSize']),
     });
-    ajaxOut.then(res => {
-      dispatch(setOutsourcingList(res));
-      isOut && dispatch({ type: 'UPDATE_ROLE_LOADING', data: false });
-    });
+    const pending = { appId, request, loading: isOut || !!previous?.loading };
+    outsourcingRequests.set(getState, pending);
+    previous?.request.abort();
+    if (isOut) dispatch({ type: 'UPDATE_ROLE_LOADING', data: true });
+
+    const finish = () => {
+      if (outsourcingRequests.get(getState) !== pending) return;
+      outsourcingRequests.delete(getState);
+      if (pending.loading) dispatch({ type: 'UPDATE_ROLE_LOADING', data: false });
+    };
+    return request
+      .then(res => {
+        if (outsourcingRequests.get(getState) === pending) dispatch(setOutsourcingList(res));
+        finish();
+      })
+      .catch(finish);
   };
 };
 
@@ -228,6 +236,12 @@ export const fetchAllNavCount = props => {
       dispatch(getOutList(props, ['outsourcing'].includes(roleId)));
       // dispatch(getUserList(props, false));//为了获取计数
     } else {
+      const pending = outsourcingRequests.get(getState);
+      if (pending && pending.appId !== props.appId) {
+        outsourcingRequests.delete(getState);
+        pending.request.abort();
+        if (pending.loading) dispatch({ type: 'UPDATE_ROLE_LOADING', data: false });
+      }
       dispatch(
         getRoleSummary(props.appId, list => {
           dispatch(setRoleId((list[0] || {}).roleId));

@@ -243,8 +243,11 @@ check('native root serializers and cycles are rejected before parent writes with
   assert.throws(() => h.values.serializeViewRange(cyclic), TypeError);
   for (const value of [{}, undefined, 'x']) assert.throws(() => h.values.serializeViewRange(value), /serialization/);
 });
-check('print dropdown whole class erases identically and preserves real selection/concat/filter references', () => {
-  assert.equal(h.compile(h.print, h.PRINT), h.compile(h.oldPrint, h.PRINT));
+check('print dropdown keeps JS parity with the Wave 11 shadow tokens and preserves selection references', () => {
+  const expected = h.oldPrint
+    .replace('box-shadow: 0px 0px 0px #fff;', 'box-shadow: none;')
+    .replace('box-shadow: 0px 12px 24px #0000003d;', 'box-shadow: var(--shadow-xl);');
+  assert.equal(h.compile(h.print, h.PRINT), h.compile(expected, h.PRINT));
   for (const range of [1, 3, 2]) {
     const run = source => {
       const views = h.views();
@@ -317,10 +320,28 @@ check('getShowViews type propagation and view-consumer fixes erase identically a
   ]) {
     const old = cp.execFileSync('git', ['show', `${h.BASE}:${rel}`], { cwd: h.ROOT, encoding: 'utf8' });
     const expected = rel === 'src/pages/Mobile/RecordList/index.tsx'
-      ? old.replace(
-          "import { updateHierarchyConfigLevel } from 'src/pages/worksheet/views';",
-          "import { updateHierarchyConfigLevel } from 'src/pages/worksheet/views/hierarchyConfig';",
-        )
+      ? old
+          .replace(
+            "import { updateHierarchyConfigLevel } from 'src/pages/worksheet/views';",
+            "import { updateHierarchyConfigLevel } from 'src/pages/worksheet/views/hierarchyConfig';",
+          )
+          .replace(
+            "import { openAddRecord } from 'mobile/Record/addRecord';",
+            "import functionWrap from 'ming-ui/components/FunctionWrap';",
+          )
+          .replace(
+            "import './index.less';",
+            `import './index.less';
+import retryableComponent from 'src/utils/retryableComponent';
+
+const MobileNewRecord = retryableComponent(() => import('worksheet/common/newRecord/MobileNewRecord'), {
+  dismiss: props => props.hideNewRecord?.(),
+});`,
+          )
+          .replace(
+            'openAddRecord({',
+            "functionWrap(MobileNewRecord, { closeFnName: 'hideNewRecord',",
+          )
       : old;
     assert.equal(h.compile(fs.readFileSync(path.join(h.ROOT, rel), 'utf8'), rel), h.compile(expected, rel), rel);
   }

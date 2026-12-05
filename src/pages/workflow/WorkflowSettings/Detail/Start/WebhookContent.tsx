@@ -16,7 +16,10 @@ const STATUS = {
 };
 
 export default class WebhookContent extends Component<any, any> {
-  declare setInterval: NodeJS.Timeout | undefined;
+  private timer: ReturnType<typeof setInterval> | undefined;
+  private generation = 0;
+  private pending = false;
+  private mounted = false;
 
   constructor(props) {
     super(props);
@@ -29,37 +32,65 @@ export default class WebhookContent extends Component<any, any> {
     };
   }
 
+  override componentDidMount() {
+    this.mounted = true;
+  }
+
+  override componentDidUpdate({ processId: previousProcessId, data: previousData }: Readonly<this['props']>) {
+    const { processId, data } = this.props;
+    if (previousProcessId === processId && previousData?.id === data.id) return;
+    this.stopPolling();
+    this.setState({
+      type: data.controls.length ? STATUS.COMPLETE : STATUS.NULL,
+      count: 0,
+      contentType: data.returnJson ? 2 : 1,
+    });
+  }
+
   override componentWillUnmount() {
-    clearInterval(this.setInterval);
+    this.mounted = false;
+    this.stopPolling();
+  }
+
+  private stopPolling() {
+    clearInterval(this.timer);
+    this.timer = undefined;
+    this.generation++;
+    this.pending = false;
   }
 
   /**
    * 轮询获取参数
    */
   loopGetParameter() {
-    this.setInterval = setInterval(this.getNodeDetail, 6000);
+    if (this.mounted && this.timer === undefined) this.timer = setInterval(this.getNodeDetail, 6000);
   }
 
   /**
    * 获取参数
    */
-  getNodeDetail = () => {
+  getNodeDetail = async () => {
+    if (!this.mounted || this.pending) return;
+    this.pending = true;
+    const generation = this.generation;
     const { data, processId, updateSource } = this.props;
     const { count, maxCount } = this.state;
-
-    flowNode.getNodeDetail({ processId, nodeId: data.id, flowNodeType: 0, appId: processId }).then(result => {
+    let controls;
+    try {
+      const result = await flowNode.getNodeDetail({ processId, nodeId: data.id, flowNodeType: 0, appId: processId });
+      controls = result.controls;
+    } catch {
+      // Failed attempts count toward the same polling limit.
+    }
+    if (this.mounted && generation === this.generation) {
+      this.pending = false;
       this.setState({ count: count + 1 });
-
-      // 超过次数
-      if (count + 1 >= maxCount || result.controls.length) {
-        clearInterval(this.setInterval);
-      }
-
-      if (result.controls.length) {
+      if (count + 1 >= maxCount || controls?.length) this.stopPolling();
+      if (controls?.length) {
         this.setState({ type: STATUS.COMPLETE });
-        updateSource({ controls: result.controls });
+        updateSource({ controls });
       }
-    });
+    }
   };
 
   /**
@@ -67,10 +98,12 @@ export default class WebhookContent extends Component<any, any> {
    */
   postCustomOptions = () => {
     const { data } = this.props;
+    const generation = this.generation;
 
     if (checkJSON(data.jsonParam)) {
       window.mdyAPI('', '', data.jsonParam, { ajaxOptions: { url: data.hookUrl } }).then(() => {
-        this.getNodeDetail();
+        if (generation === this.generation) return this.getNodeDetail();
+        return undefined;
       });
     } else {
       alert(_l('验证格式失败，请修改'), 2);
@@ -82,6 +115,7 @@ export default class WebhookContent extends Component<any, any> {
    */
   postKeyValueOptions = () => {
     const { data } = this.props;
+    const generation = this.generation;
     const params = data.params.filter(o => !!o.name);
 
     if (params.length) {
@@ -96,7 +130,8 @@ export default class WebhookContent extends Component<any, any> {
       );
 
       window.mdyAPI('', '', requestData, { ajaxOptions: { url: data.hookUrl } }).then(() => {
-        this.getNodeDetail();
+        if (generation === this.generation) return this.getNodeDetail();
+        return undefined;
       });
     } else {
       alert(_l('请配置key-value参数'), 2);
@@ -194,7 +229,10 @@ export default class WebhookContent extends Component<any, any> {
                 {overtime ? _l('当前URL并没有收到任何有效请求，是否重试?') : _l('正在接收请求…')}
               </div>
               <div className="mTop15 flexRow alignItemsCenter">
-                <div className="webhookBtn mRight10" onClick={() => this.setState({ type: STATUS.NULL })}>
+                <div className="webhookBtn mRight10" onClick={() => {
+                  this.stopPolling();
+                  this.setState({ type: STATUS.NULL, count: 0 });
+                }}>
                   {_l('返回')}
                 </div>
                 {overtime && (

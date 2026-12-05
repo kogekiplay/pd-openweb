@@ -21,7 +21,7 @@ const Bar = styled.div`
   border-radius: var(--radius-sm);
   transform-origin: center center;
 
-  animation: ${bounce} ${({ speed }) => speed}ms ease-in-out infinite;
+  animation: ${bounce} ${({ speed }: { speed: number }) => speed}ms ease-in-out infinite;
 `;
 
 const delays = [-200, -100, 0, -100, -200];

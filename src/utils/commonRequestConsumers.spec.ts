@@ -69,11 +69,11 @@ function loadClosure(file: string, name: string, dependencies: Record<string, un
       )
         expression = generate(entry.node.value.expression).code;
     },
-    CallExpression(entry) {
-      if (name === 'privatePdf' && entry.node.callee.property?.name === 'catch') {
-        const source = generate(entry.node).code;
-        if (source.includes('requireServerFileToken')) expression = `() => ${source}`;
-      }
+    FunctionDeclaration(entry) {
+      if (entry.node.id?.name === name) expression = generate(entry.node).code;
+    },
+    ClassDeclaration(entry) {
+      if (entry.node.id?.name === name) expression = generate(entry.node).code;
     },
   });
   assert.ok(expression, `${file}: missing ${name}`);
@@ -101,6 +101,8 @@ let uploadFailure: unknown;
 let previewResponse: unknown;
 let convertFailure: unknown;
 let fileRequests = 0;
+let signingFailure: unknown;
+const signedFiles: string[] = [];
 const dependencies: Record<string, unknown> = {
   ...boundary,
   ganttExportKey: require('../pages/task/containers/taskGantt/component/ganttDialog/dataBoundary.ts').ganttExportKey,
@@ -167,15 +169,14 @@ const dependencies: Record<string, unknown> = {
   getImageBase64UploadData: (value: string) => value,
   updatePlatformSetting: (...args: unknown[]) => callbacks.push(args),
   moment: () => ({ format: () => '2026-10-10' }),
-  path: 'https://files/a.pdf',
   fileAjax: {
     getChatFileUrl: () => {
       fileRequests++;
+      if (signingFailure) return Promise.reject(signingFailure);
+      signedFiles.push('private');
       return Promise.resolve('private');
     },
   },
-  attachment: { sourceNode: {} },
-  attachmentPromise: {},
   getWithToken: () => Promise.resolve(previewResponse).then(boundary.decodeImportPreview),
   excelUrl: 'https://file.xlsx?token=read',
   onParseExcel: (...args: unknown[]) => callbacks.push(args),
@@ -253,7 +254,6 @@ const reset = () => {
       undefined,
       [{ themeKey: 'new', bulletinPic: 'https://image' }],
     ],
-    ['src/pages/kc/common/AttachmentsPreview/actions/action.ts', 'privatePdf', undefined, []],
   ];
 
   for (const [file, name, receiver, args] of background) {
@@ -286,11 +286,49 @@ const reset = () => {
         assert.equal(changes.length, 0, `${name}: retain current UI/data`);
       }
 
-      if (name !== 'privatePdf') assert.equal(alerts.length, 1, `${name}: failure alert`);
+      assert.equal(alerts.length, 1, `${name}: failure alert`);
     }
   }
 
-  assert.equal(fileRequests, 0);
+  const previewPath = 'src/pages/kc/common/AttachmentsPreview/actions/action.ts';
+  const AttachmentError = loadClosure(previewPath, 'AttachmentError', {}) as unknown as new (
+    error: { text?: string; status?: number },
+  ) => { text: string; status?: number };
+  const loadAttachment = loadClosure(previewPath, 'loadAttachment', {
+    ...dependencies,
+    AttachmentError,
+    addViewCount() {},
+  });
+  const pdf = { ext: 'pdf', sourceNode: { path: 'https://files/a.pdf' } };
+  for (const [failure, text] of [
+    ['token-network', 'Token unavailable'],
+    ['missing', 'Missing upload token fields'],
+    ['signing-network', 'PDF signing unavailable'],
+  ] as const) {
+    reset();
+    tokenFailure = failure === 'token-network' ? new Error(text) : undefined;
+    tokenResponse = failure === 'signing-network' ? [{ serverName: 'https://files/' }] : [{}];
+    signingFailure = failure === 'signing-network' ? new Error(text) : undefined;
+    await assert.rejects(
+      Promise.resolve(loadAttachment(pdf)).then(result => {
+        callbacks.push(result);
+      }),
+      error => {
+        assert.ok(error instanceof AttachmentError);
+        assert.equal(error.text, text);
+        return true;
+      },
+    );
+    await tick();
+    assert.equal(fileRequests, failure === 'signing-network' ? 1 : 0);
+    assert.equal(signedFiles.length, 0);
+    assert.equal(callbacks.length, 0);
+    assert.equal(uploads.length, 0);
+    assert.equal(changes.length, 0);
+    assert.equal(alerts.length, 0);
+    assert.deepEqual(pdf.sourceNode, { path: 'https://files/a.pdf' });
+    assert.deepEqual(unhandled, []);
+  }
 
   for (const [file, name, args] of [
     ['src/ming-ui/components/MdMarkdown/index.tsx', 'customUpload', [{ name: 'a.png' }]],

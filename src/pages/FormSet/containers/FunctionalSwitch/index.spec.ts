@@ -15,6 +15,14 @@ async function compare(run) {
 }
 async function ready(source, configure = (_rows: any[]) => {}, props = {}, options = {}) {
   const s = h.renderer(source, props, options);
+  const pushEvent = s.events.push.bind(s.events);
+  s.events.push = (...events) =>
+    pushEvent(...events.map(event => {
+      const [kind, index, update] = event;
+      return kind === 'state' && index === 4 && typeof update === 'function'
+        ? [kind, index, update(s.states[4])]
+        : event;
+    }));
   s.render();
   s.flushEffects();
   s.render();
@@ -133,22 +141,40 @@ async function main() {
     },
   );
   await check(
-    'duplicate type IDs, sequential requests and reverse completion preserve original captured arrays',
+    'reverse completion commits both independent saves and deduplicates the edited switch',
     async () => {
-      await compare(async source => {
-        const s = await ready(source, rows => rows.push({ type: 10, state: false, extension: 'duplicate' }));
-        s.helpers().edit({ type: 10, state: false });
-        s.helpers().edit({ type: 11, state: false });
+      const s = await ready(h.current, rows => rows.push({ type: 10, state: false, extension: 'duplicate' }));
+      const untouched = s.states[4].data.find(r => r.type === 13);
+      s.helpers().edit({ type: 11, state: false });
+      s.helpers().edit({ type: 10, state: false });
+      s.requests[2].resolve(true);
+      await h.drain();
+      s.render();
+      s.requests[1].resolve(true);
+      await h.drain();
+      s.render();
+      assert.equal(s.states[4].data.filter(r => r.type === 10).length, 1);
+      assert.deepEqual([11, 10].map(type => s.states[4].data.find(r => r.type === type).state), [false, false]);
+      assert.equal(s.states[4].data.find(r => r.type === 13), untouched);
+    },
+  );
+  await check(
+    'stale responses from the same switch and aggregate group leave the latest saved array intact',
+    async () => {
+      for (const [earlier, later] of [[10, 10], [25, 24], [500, 50]]) {
+        const s = await ready(h.current);
+        s.helpers().edit({ type: earlier, state: false });
+        s.helpers().edit({ type: later, state: true });
         s.requests[2].resolve(true);
         await h.drain();
         s.render();
+        const current = s.states[4].data;
+        assert.equal(current.find(r => r.type === later).state, true);
         s.requests[1].resolve(true);
         await h.drain();
         s.render();
-        assert.equal(s.states[4].data.filter(r => r.type === 10).length, 1);
-        assert.equal(s.states[4].data.find(r => r.type === 11).state, true);
-        return snapshot(s);
-      });
+        assert.equal(s.states[4].data, current);
+      }
     },
   );
   await check(
@@ -335,9 +361,12 @@ async function main() {
     },
   );
   await check(
-    'Range class erases identically and keeps role/view/other callbacks, IDs and array side effects',
+    'Range class keeps JS parity with Wave 11 shadow tokens and preserves callbacks, IDs and array effects',
     async () => {
-      assert.equal(h.compile(h.currentRange, h.RANGE), h.compile(h.oldRange, h.RANGE));
+      const expected = h.oldRange
+        .replace('box-shadow: 0px 0px 0px #fff;', 'box-shadow: none;')
+        .replace('box-shadow: 0px 12px 24px #0000003d;', 'box-shadow: var(--shadow-xl);');
+      assert.equal(h.compile(h.currentRange, h.RANGE), h.compile(expected, h.RANGE));
       function run(source) {
         const r = h.range(source);
         const input = r.props.data.viewIds;

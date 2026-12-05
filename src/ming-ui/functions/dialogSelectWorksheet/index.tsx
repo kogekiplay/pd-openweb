@@ -132,7 +132,18 @@ interface SelectWorksheetState {
   itemLoading: Record<string, boolean>;
 }
 
-function SelectWorksheet(props) {
+type WorksheetChoice = Pick<SelectableWorksheetItem, 'workSheetId' | 'workSheetName' | 'iconUrl'> & {
+  app?: (Pick<SelectableAppInfo, 'appName' | 'iconColor' | 'iconUrl'> & { appId?: string | undefined }) | undefined;
+};
+
+interface SelectWorksheetProps {
+  projectId?: string | undefined;
+  title?: React.ReactNode;
+  onOk?(worksheets: WorksheetChoice[]): void;
+  onClose?: (() => void) | undefined;
+}
+
+function SelectWorksheet(props: SelectWorksheetProps & { onClose: () => void }) {
   const { projectId, title, onClose, onOk = () => {} } = props;
   const searchRef = useRef<HTMLInputElement>(null);
   const appPromiseRef = useRef<ApiResult | null>(null);
@@ -443,4 +454,5 @@ function SelectWorksheet(props) {
   );
 }
 
-export default props => FunctionWrap(SelectWorksheet, { ...props });
+export default (props: SelectWorksheetProps) =>
+  FunctionWrap(SelectWorksheet, { ...props } as SelectWorksheetProps & { onClose: () => void });

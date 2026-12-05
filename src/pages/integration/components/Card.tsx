@@ -8,7 +8,7 @@ const Wrap = styled.div(
   // height: 220px;
   background: var(--color-background-primary);
   border: 1px solid var(--color-border-secondary);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: var(--space-6) var(--space-6) 0 var(--space-6);
   margin: 0 var(--space-6) var(--space-6) 0;
   box-sizing: border-box;
@@ -16,14 +16,14 @@ const Wrap = styled.div(
     margin: 0 0 var(--space-6) 0;
   }
   &:hover{
-    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.16);
+    box-shadow: var(--shadow-md);
   }
   .cardDes {
     height: 30px;
     .imgCon {
       width: 32px;
       height: 32px;
-      background: rgba(0,0,0,0.1);
+      background: var(--color-overlay-ink-10);
       border-radius: 50%;
       overflow: hidden;
       line-height: 32px;
@@ -34,7 +34,7 @@ const Wrap = styled.div(
       width: 66px;
       height: 30px;
       background: var(--color-primary-transparent);
-      border-radius: 20px;
+      border-radius: var(--radius-pill);
       color: var(--color-primary-text);
       text-align: center;
       line-height: 30px;

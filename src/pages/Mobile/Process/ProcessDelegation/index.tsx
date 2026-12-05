@@ -69,6 +69,14 @@ export default function ProcessDelegation(props) {
               <Icon
                 icon="cancel"
                 className="Font22 textTertiary"
+                style={{
+                  minWidth: 36,
+                  minHeight: 36,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  margin: '-6px -6px -6px 0',
+                }}
                 onClick={() => {
                   setCardListVisible(false);
                 }}

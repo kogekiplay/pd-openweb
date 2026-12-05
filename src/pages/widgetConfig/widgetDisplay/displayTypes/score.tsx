@@ -1,8 +1,9 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment } from 'react';
 import _ from 'lodash';
 import { CustomScore } from 'ming-ui';
 
-export default function ScoreDisplay({ data }) {
+export default function ScoreDisplay({ data }: { data: FormControl }) {
   let score = 0;
   const source = _.get(data, ['advancedSetting', 'defsource']);
 

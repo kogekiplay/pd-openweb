@@ -1,10 +1,11 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { useEffect } from 'react';
 import { Input } from 'antd';
 import _ from 'lodash';
 import { SettingItem } from '../../../styled';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../../util/setting';
 
-export default ({ data, onChange }) => {
+export default ({ data, onChange }: { data: FormControl; onChange: (change: Partial<FormControl>) => void }) => {
   const { otherhint } = getAdvanceSetting(data);
 
   useEffect(() => {

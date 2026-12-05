@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment } from 'react';
 import { Input, Space } from 'antd';
 import _ from 'lodash';
@@ -8,7 +9,7 @@ import { getStringBytes } from 'src/utils/common';
 import { SettingItem } from '../../styled';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../util/setting';
 
-export default function Switch({ data, onChange }) {
+export default function Switch({ data, onChange }: { data: FormControl; onChange: (change: Partial<FormControl>) => void }) {
   const { showtype = '0' } = getAdvanceSetting(data);
   const itemnames = getAdvanceSetting(data, 'itemnames') || [];
 

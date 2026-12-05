@@ -61,14 +61,14 @@ const BulletinDialog = styled(Dialog)`
         right: 4px;
 
         .uploadBtn {
-          background-color: rgba(0, 0, 0, 0.5);
+          background-color: var(--color-background-overlay);
           padding: 6px var(--space-2);
           border-radius: var(--radius-sm);
           color: var(--color-white);
           font-size: var(--font-md);
           cursor: pointer;
           &:hover {
-            background-color: rgba(0, 0, 0, 0.3);
+            background-color: var(--color-background-overlay-light);
           }
         }
       }
@@ -95,11 +95,11 @@ const BulletinDialog = styled(Dialog)`
           display: flex;
           align-items: center;
           justify-content: center;
-          background-color: rgba(0, 0, 0, 0.5);
+          background-color: var(--color-background-overlay);
           .icon-done {
             color: var(--color-white);
             font-size: 40px;
-            text-shadow: 0px 0px 4px rgba(0, 0, 0, 0.4);
+            text-shadow: 0px 0px 4px var(--color-background-overlay);
           }
         }
       }

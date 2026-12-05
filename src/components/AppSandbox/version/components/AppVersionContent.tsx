@@ -75,7 +75,7 @@ const ApprovalInfo = styled.div`
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-6);
   padding: var(--space-5) var(--space-6);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background-color: var(--color-background-secondary);
 `;
 
@@ -90,7 +90,7 @@ const RejectReason = styled.div`
   display: flex;
   padding: 10px var(--space-3);
   border-left: 2px solid var(--color-error);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background-color: var(--color-error-bg);
   color: var(--color-text-primary);
   font-size: var(--font-sm);
@@ -134,7 +134,7 @@ const ReleaseDescriptionInput = styled.textarea`
   min-height: 140px;
   padding: 10px var(--space-3);
   border: 1px solid var(--color-border-tertiary);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   box-sizing: border-box;
   background-color: var(--color-background-input);
   color: var(--color-text-primary);

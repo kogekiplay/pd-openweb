@@ -29,20 +29,20 @@ const AdminEntry = styled(VerticalMiddle)`
   align-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 28px;
+  border-radius: var(--radius-pill);
   margin: 0 5px;
   .icon {
     font-size: var(--font-2xl);
-    color: rgb(0, 0, 0, 0.6);
+    color: var(--color-text-secondary);
   }
   &:hover {
-    background: rgba(0, 0, 0, 0.05);
+    background: var(--color-overlay-ink-5);
   }
 `;
 const EntryWrap = styled.div`
   height: 32px;
   line-height: 32px;
-  border-radius: 20px 20px 20px 20px;
+  border-radius: var(--radius-pill);
   padding: 0 10px;
   cursor: pointer;
   color: var(--color-text-secondary);
@@ -159,7 +159,7 @@ let CommonUserHandle = class CommonUserHandle extends Component<any, any> {
                         icon="score-up"
                         className="Font20"
                         style={{
-                          color: '#20CA86',
+                          color: 'var(--color-success)',
                         }}
                       />
                     </AdminEntry>
@@ -176,7 +176,7 @@ let CommonUserHandle = class CommonUserHandle extends Component<any, any> {
                         icon="error1"
                         className="Font20"
                         style={{
-                          color: '#f44336',
+                          color: 'var(--color-error)',
                         }}
                       />
                     </AdminEntry>

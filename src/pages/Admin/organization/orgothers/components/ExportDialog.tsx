@@ -64,8 +64,14 @@ const plainOptions = [
   },
 ];
 
-export default class ExportDialog extends Component<any, any> {
-  constructor(props) {
+interface ExportDialogProps {
+  visible?: boolean | undefined;
+  projectId?: string | null | undefined;
+  handleChangeVisible: (key: 'exportVisible', visible: boolean) => void;
+}
+
+export default class ExportDialog extends Component<ExportDialogProps, { datePickerVisible: boolean; startDate: string; endDate: string; typeList: string[] }> {
+  constructor(props: ExportDialogProps) {
     super(props);
     this.state = {
       datePickerVisible: false,
@@ -129,7 +135,7 @@ export default class ExportDialog extends Component<any, any> {
             popupAlign={{ points: ['tl', 'bl'] }}
             popup={
               <DatePickerFilter
-                updateData={data => {
+                updateData={(data: { startDate: string; endDate: string }) => {
                   this.setState({
                     datePickerVisible: false,
                     startDate: data.startDate,
@@ -149,7 +155,7 @@ export default class ExportDialog extends Component<any, any> {
             <input type="hidden" name="list" value={outPutList} />
             <input type="hidden" name="startDate" value={startDate} />
             <input type="hidden" name="endDate" value={endDate} />
-            <input type="hidden" name="projectId" value={this.props.projectId} />
+            <input type="hidden" name="projectId" value={this.props.projectId!} />
           </form>
         </Wrap>
       </Dialog>

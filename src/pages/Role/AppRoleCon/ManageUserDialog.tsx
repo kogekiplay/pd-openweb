@@ -22,7 +22,7 @@ const Wrapper = styled.div`
     width: 32px;
     height: 32px;
     background: var(--color-primary);
-    border-radius: 20px;
+    border-radius: var(--radius-pill);
   }
   .wrapTr:not(.checkBoxTr):not(.optionWrapTr) {
     width: calc(calc(calc(100% - 30px - 38px) / 100) * 15);
@@ -46,7 +46,7 @@ const Wrapper = styled.div`
     font-size: var(--font-xs);
     color: var(--color-primary-text);
     padding: 2px 6px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: var(--color-primary-transparent);
     display: inline-block;
     flex-shrink: 0;
@@ -57,7 +57,7 @@ const Wrapper = styled.div`
     font-weight: bold;
     padding: 2px 6px;
     font-size: var(--font-xs);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     display: inline-block;
     flex-shrink: 0;
   }

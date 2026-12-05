@@ -1,7 +1,8 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Input } from 'antd';
 import { SettingItem } from '../../styled';
 
-export default function NumberUnit({ data, onChange }) {
+export default function NumberUnit({ data, onChange }: { data: FormControl; onChange: (change: Partial<FormControl>) => void }) {
   return (
     <SettingItem>
       <div className="settingItemTitle">{_l('单位')}</div>

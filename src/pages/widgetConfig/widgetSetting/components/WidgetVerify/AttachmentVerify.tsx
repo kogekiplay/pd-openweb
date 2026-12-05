@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment, useEffect, useState } from 'react';
 import { Input } from 'antd';
 import cx from 'classnames';
@@ -7,7 +8,7 @@ import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widget
 import AttachmentConfig from '../AttachmentConfig';
 import TextVerify from './TextVerify';
 
-export default function AttachmentVerify(props) {
+export default function AttachmentVerify(props: { data: FormControl; onChange: (change: Partial<FormControl>) => void }) {
   const { data, onChange } = props;
   const { maxcount, max: originMax } = getAdvanceSetting(data);
   const [max, setMax] = useState(originMax);

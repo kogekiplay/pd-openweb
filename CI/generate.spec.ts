@@ -23,6 +23,7 @@ interface Scenario {
   apiServer?: string;
   entryFiles: unknown;
   useRealTemplate?: boolean;
+  buildPath?: string;
 }
 interface Generated {
   html: string;
@@ -37,7 +38,8 @@ async function generate(scenario: Scenario): Promise<Generated> {
     '<!doctype html><html><head><script>/* zero-fouc-marker */</script></head><body><script src="webpack[index]?fixture"></script></body></html>';
   const realEntry = scenario.useRealTemplate ? ciUtils.getEntryFromHtml(filename) : undefined;
   const template = realEntry ? fs.readFileSync(path.join(root, 'src/html-templates', filename), 'utf8') : fixture;
-  const manifestPath = path.join(root, 'build/dist', type === 'index' ? '' : type, 'pack/initial-entry-files.json');
+  const buildPath = scenario.buildPath ?? path.join(root, 'build');
+  const manifestPath = path.join(buildPath, 'dist', type === 'index' ? '' : type, 'pack/initial-entry-files.json');
   const outputs = new Map<string, string>();
   const manifestReads: string[] = [];
   const fakeFs = {
@@ -89,8 +91,8 @@ async function generate(scenario: Scenario): Promise<Generated> {
     { env: { NODE_ENV: nodeEnv } },
   );
   if (typeof module.exports !== 'function') throw new TypeError('Missing actual generate function');
-  await Reflect.apply(module.exports, undefined, []);
-  const html = outputs.get(path.join(root, 'build/files', filename));
+  await Reflect.apply(module.exports, undefined, scenario.buildPath ? [scenario.buildPath] : []);
+  const html = outputs.get(path.join(buildPath, 'files', filename));
   assert.ok(html);
   return { html, manifestReads };
 }
@@ -266,7 +268,7 @@ async function verifyMobileRuntime(
       });
     } };
 
-    const { compilation } = await compile({
+    const config: import('webpack').Configuration = {
       context: directory,
       mode: 'production',
       entry: {
@@ -284,7 +286,8 @@ async function verifyMobileRuntime(
       },
       optimization: { ...optimization, minimize: false, concatenateModules: false },
       plugins: [...plugins.filter(plugin => plugin && plugin.constructor === Object), coreStyles],
-    });
+    };
+    const { compilation } = await compile(config);
 
     const chunkMap: Record<string, string[]> = JSON.parse(fs.readFileSync(path.join(directory, 'initial-entry-files.json'), 'utf8'));
     for (const [entry, group] of compilation.entrypoints) {
@@ -335,6 +338,7 @@ async function verifyMobileRuntime(
         type: 'singleExtractModules',
         name: entryName,
         entryFiles: chunkMap,
+        buildPath: path.join(directory, 'isolated-build'),
       });
       const scripts = paths(html).scripts.map(asset => path.basename(asset));
       assert.deepEqual(scripts, [...new Set(['cookies', 'vendors', 'globals', entryName]
@@ -368,6 +372,12 @@ async function verifyMobileRuntime(
         assert.equal(scripts.filter(name => name.startsWith('shared-markdown')).length, 1);
       }
     }
+    await assert.rejects(
+      compile({ ...config, optimization: { ...config.optimization, splitChunks: false, removeAvailableModules: false } }),
+      /VerifyMobileRouteChunks: .* repeats factory/,
+    );
+    fs.appendFileSync(path.join(directory, 'App.js'), '\nmodule.exports = require("markdown-it");');
+    await assert.rejects(compile(config), /VerifyMobileRouteChunks: ordinary mobile app includes Markdown or Prism/);
   } finally {
     fs.rmSync(directory, { force: true, recursive: true });
   }

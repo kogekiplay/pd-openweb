@@ -12,6 +12,7 @@ const WidgetWrap = styled.div`
   box-sizing: border-box;
   width: 240px;
   background-color: var(--color-background-primary);
+  border-right: 1px solid var(--color-border-secondary);
   padding: 10px;
   .header {
     padding-left: var(--space-3);

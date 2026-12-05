@@ -513,7 +513,7 @@ export default class Cascader extends Component<any, any> {
         </div>
         {visible && (
           <Popup
-            className="antModalRadius"
+            className="mobileModal topRadius antModalRadius"
             visible={true}
             onClose={() => {
               this.setState({ visible: false, operatePath: [], selectItem: {} });

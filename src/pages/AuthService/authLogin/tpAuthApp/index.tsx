@@ -89,11 +89,11 @@ function Container() {
   return (
     <>
       <DocumentTitle title={_l('登录')} />
-      <Wrap className="ThemeBG w100">
+      <Wrap className="bgSecondary w100">
         {showDialog ? (
-          <LoginDialog className="WhiteBG TxtCenter w100">
+          <LoginDialog className="bgCard TxtCenter w100">
             <LoginTitle className="Bold">{_l('已完成登录')}</LoginTitle>
-            <ReturnButton className="White pointer w100" onClick={handleReturnClick}>
+            <ReturnButton className="textWhite pointer w100" onClick={handleReturnClick}>
               {_l('点击返回App')}
             </ReturnButton>
             <HintText>{_l('若未自动返回App,请点击按钮返回。')}</HintText>

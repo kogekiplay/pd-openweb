@@ -1,15 +1,20 @@
+import type { ComponentProps } from 'react';
 import { Provider } from 'react-redux';
 import { Dialog, FunctionWrap } from 'ming-ui';
 import { GlobalStoreProvider } from 'src/common/GlobalStore';
 import store from 'src/redux/configureStore';
 
-export default function dialogEditWorksheet(props) {
+type EditWorksheetProps = Omit<ComponentProps<typeof import('../index').default>, 'isDialog' | 'handleClose'> & {
+  onClose?: () => void;
+};
+
+export default function dialogEditWorksheet(props: EditWorksheetProps) {
   const width = window.innerWidth - 32 * 2 > 1600 ? 1600 : window.innerWidth - 32 * 2;
 
   import('../index').then(module => {
     const Container = module.default;
 
-    const Content = contentProps => (
+    const Content = (contentProps: typeof props & { onClose: () => void }) => (
       <Dialog
         width={width}
         className="DialogWidgetConfig"

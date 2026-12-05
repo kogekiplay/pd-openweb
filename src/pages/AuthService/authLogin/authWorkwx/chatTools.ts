@@ -8,7 +8,7 @@ const projectId = p || hosts[0];
 
 const getCurExternalContact = () => {
   return new Promise((reslove, reject) => {
-    wx.invoke('getCurExternalContact', {}, function (res) {
+    wx.invoke('getCurExternalContact', {}, function (res: { err_msg: string; userId?: string }) {
       if (res.err_msg == 'getCurExternalContact:ok') {
         reslove(res.userId);
       } else {
@@ -21,7 +21,7 @@ const getCurExternalContact = () => {
 
 const getCurExternalChat = () => {
   return new Promise((reslove, reject) => {
-    wx.invoke('getCurExternalChat', {}, function (res) {
+    wx.invoke('getCurExternalChat', {}, function (res: { err_msg: string; chatId?: string }) {
       if (res.err_msg == 'getCurExternalChat:ok') {
         reslove(res.chatId);
       } else {
@@ -33,7 +33,7 @@ const getCurExternalChat = () => {
 };
 
 const succeed = () => {
-  wx.invoke('getContext', {}, function (res) {
+  wx.invoke('getContext', {}, function (res: { err_msg: string; entry?: string }) {
     if (res.err_msg == 'getContext:ok') {
       const entry = res.entry;
 
@@ -80,7 +80,7 @@ const agentConfigInit = () => {
         success: () => {
           succeed();
         },
-        fail: res => {
+        fail: (res: { errorType?: string }) => {
           res.errorType = 'wx.agentConfig';
           window.alert(JSON.stringify(res));
         },
@@ -111,7 +111,7 @@ ajax.post({
       jsApiList: ['invoke'],
     });
     window.wx.ready(agentConfigInit);
-    window.wx.error(res => {
+    window.wx.error((res: { errorType?: string }) => {
       res.errorType = 'wx.config';
       window.alert(JSON.stringify(res));
     });

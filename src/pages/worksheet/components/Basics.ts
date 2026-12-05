@@ -24,7 +24,7 @@ const commonInput = `
 `;
 
 export const commonShadow = `
-  box-shadow: 0px 4px 18px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-lg);
 `;
 
 // 函数
@@ -167,12 +167,12 @@ export const BlackBtn = styled.span`
   cursor: pointer;
   font-size: var(--font-sm);
   margin-left: var(--space-4);
-  border-radius: 17px;
+  border-radius: var(--radius-pill);
   padding: 0 var(--space-3);
   height: 32px;
   line-height: 32px;
   color: var(--color-white);
-  background-color: rgba(0, 0, 0, 0.2);
+  background-color: var(--color-on-app-ink-24);
   .icon {
     position: relative;
     top: 2px;
@@ -180,7 +180,7 @@ export const BlackBtn = styled.span`
     margin-right: 6px;
   }
   &:hover {
-    background-color: rgba(0, 0, 0, 0.25);
+    background-color: var(--color-on-app-ink-30);
   }
 `;
 
@@ -218,7 +218,7 @@ export const CardButton = styled.span<CardButtonProps>`
   width: 22px;
   height: 22px;
   font-size: var(--font-md);
-  border-radius: 22px;
+  border-radius: var(--radius-pill);
   background: var(--color-background-primary);
   color: var(--color-text-secondary);
   box-shadow: var(--shadow-sm);
@@ -229,7 +229,7 @@ export const CardButton = styled.span<CardButtonProps>`
   ${({ isMobile }) => (isMobile ? 'width: 32px;height: 32px;font-size: var(--font-xl);' : '')}
   &:hover {
     ${({ isMobile }) =>
-      !isMobile ? ' color: var(--color-text-title); box-shadow: 0px 2px 8px 1px rgba(0, 0, 0, 0.16);' : ''}
+      !isMobile ? ' color: var(--color-text-title); box-shadow: var(--shadow-md);' : ''}
   }
   &.red:hover {
     color: var(--color-error-text);

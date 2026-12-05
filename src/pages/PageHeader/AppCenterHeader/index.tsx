@@ -30,11 +30,11 @@ const Con = styled.div`
   height: 50px;
   padding-left: var(--space-5);
   box-shadow: var(--shadow-md);
-  --dashboard-search-bg: rgba(0, 0, 0, 0.03);
-  --dashboard-search-hover-bg: rgba(0, 0, 0, 0.08);
+  --dashboard-search-bg: var(--color-overlay-ink-4);
+  --dashboard-search-hover-bg: var(--color-overlay-ink-8);
   [data-theme='dark'] & {
-    --dashboard-search-bg: rgba(255, 255, 255, 0.08);
-    --dashboard-search-hover-bg: rgba(255, 255, 255, 0.12);
+    --dashboard-search-bg: var(--color-overlay-ink-8);
+    --dashboard-search-hover-bg: var(--color-overlay-ink-12);
   }
 `;
 
@@ -125,7 +125,7 @@ const DashboardSearch = styled.div`
   align-items: center;
   height: 36px;
   padding: var(--space-3);
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
   margin: 0 auto;
   cursor: pointer;
   justify-content: center;
@@ -148,7 +148,7 @@ const UpgradeWrap = styled.div`
     height: 26px;
     line-height: 24px;
     background-color: var(--color-background-inverse);
-    border-radius: 13px;
+    border-radius: var(--radius-pill);
     padding: 0 var(--space-3) 0 10px;
     .icon {
       color: var(--color-warning-border);

@@ -2,13 +2,15 @@ import { Component } from 'react';
 import _ from 'lodash';
 import Trigger from '@rc-component/trigger';
 import styled from 'styled-components';
-import RecordInfoWrapper from 'src/pages/worksheet/common/recordInfo/RecordInfoWrapper';
 import RecordCoverCard from 'src/pages/worksheet/components/RelateRecordCards/RecordCoverCard.jsx';
 import { browserIsMobile } from 'src/utils/common';
 import { completeControls } from 'src/utils/control';
 import { replaceControlsTranslateInfo } from 'src/utils/translate';
 import { getCoverUrl } from 'src/utils/view.js';
 import type { FormControl } from 'src/utils/controlTypes';
+import retryableComponent from 'src/utils/retryableComponent';
+
+const RecordInfoWrapper = retryableComponent(() => import('src/pages/worksheet/common/recordInfo/RecordInfoWrapper'));
 
 const CardWrapper = styled.div`
   width: 300px;
@@ -16,10 +18,7 @@ const CardWrapper = styled.div`
   background-color: var(--color-background-primary);
   border-color: var(--color-border-secondary);
   overflow: hidden auto;
-  box-shadow:
-    0 3px 6px -4px rgba(0, 0, 0, 0.12),
-    0 6px 16px 0 rgba(0, 0, 0, 0.08),
-    0 9px 28px 8px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-xl);
 
   .hoverRelateRecordCard {
     border: none;

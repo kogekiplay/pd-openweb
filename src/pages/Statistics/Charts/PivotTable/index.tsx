@@ -157,16 +157,16 @@ export const replaceColor = ({
     data.columnBgColor = pivoTableColor;
     data.lineBgColor = pivoTableColor;
     data.columnTextColor = isLight ? '#757575' : '#ffffffcc';
-    data.lineTextColor = isLight ? '#151515' : '#ffffffcc';
+    data.lineTextColor = isLight ? 'var(--color-black)' : '#ffffffcc';
   } else if (sourceType !== undefined && [2, 3].includes(sourceType)) {
     if (data.columnBgColor === 'themeColor') {
-      data.columnBgColor = '#fafafa';
-      data.columnTextColor = '#757575';
+      data.columnBgColor = 'var(--color-background-secondary)';
+      data.columnTextColor = 'var(--color-text-secondary)';
     }
 
     if (data.lineBgColor === 'themeColor') {
       data.columnBgColor = '#ffffffcc';
-      data.lineTextColor = '#151515';
+      data.lineTextColor = 'var(--color-text-primary)';
     }
   } else {
     const { columnTextColor, lineTextColor } = data;
@@ -1426,7 +1426,13 @@ export class PivotTable extends Component<PivotProps, PivotState> {
       const value: unknown = item['value'];
       const color = stringValue(item['color']);
       return (
-        <div className="optionWrap" style={{ backgroundColor: color || 'rgba(80, 120, 150, 0.08)' }}>
+        <div
+          className="optionWrap"
+          style={{
+            backgroundColor: color || 'var(--color-overlay-ink-6)',
+            color: color ? (isLightColor(color) ? 'var(--color-black)' : 'var(--color-white)') : undefined,
+          }}
+        >
           {renderNode(value || data)}
         </div>
       );

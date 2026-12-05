@@ -29,7 +29,7 @@ const COLORS: { readonly [Color in NativeColor]: true } = {
   gold: true,
 };
 function isNativeColor(color: string): color is NativeColor {
-  return Object.hasOwn(COLORS, color);
+  return Object.prototype.hasOwnProperty.call(COLORS, color);
 }
 
 /**

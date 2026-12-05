@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
+import copy from 'src/utils/copyToClipboard';
 import { EMBED_LANGUAGE_PREFIX, resolveEmbed } from './embed';
 import { ChartSkeleton } from './embed/Chart';
 import { IconCopy } from './icons';
@@ -110,9 +111,21 @@ export function CodeBlock({ code, language, isStreaming, showCopyButton = true, 
   }
 
   async function handleCopy() {
-    if (typeof navigator === 'undefined' || !navigator.clipboard) return;
-    await navigator.clipboard.writeText(code);
-    setCopied(true);
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(code);
+        setCopied(true);
+        return;
+      } catch {
+        // 非 HTTPS 或 WebView 权限受限时回退 copyToClipboard
+      }
+    }
+    try {
+      await copy(code);
+      setCopied(true);
+    } catch {
+      // ignore
+    }
   }
 
   const showHeader = language || showCopyButton;

@@ -115,8 +115,9 @@ const Wrapper = styled.div`
         left: 24px;
         width: 170px;
         height: 170px;
+        -webkit-backdrop-filter: blur(3px);
         backdrop-filter: blur(3px);
-        background-color: var(--color-background-card);
+        background-color: var(--color-background-overlay-white);
         color: var(--color-text-primary);
         .icon-check_circle {
           color: var(--color-success);

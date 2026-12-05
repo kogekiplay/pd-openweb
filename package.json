@@ -14,6 +14,7 @@
     "typecheck": "node --max-old-space-size=8192 scripts/typecheck/tsc-syntax-gate.ts && node --max-old-space-size=8192 scripts/typecheck/tsc-gate.ts --no-incremental",
     "typecheck:syntax": "node --max-old-space-size=8192 scripts/typecheck/tsc-syntax-gate.ts",
     "test": "node scripts/run-specs.ts",
+    "test:tools": "node --test --test-concurrency=1 'tools/*.spec.ts'",
     "check:ext-collisions": "node scripts/checkExtensionCollisions.ts",
     "check:colors": "node tools/audit-colors.ts --check",
     "check:radius": "node tools/audit-radius.ts --check",

@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { useEffect } from 'react';
 import { get, head } from 'lodash';
 import styled from 'styled-components';
@@ -31,7 +32,7 @@ const Con = styled.div`
   }
 `;
 
-export default function Switch({ data, displayRow }) {
+export default function Switch({ data, displayRow }: { data: FormControl, displayRow?: boolean | undefined }) {
   const defaultValue = getAdvanceSetting(data, 'defsource') || [];
   const isChecked = get(head(defaultValue), 'staticValue') === '1';
   const { showtype } = getAdvanceSetting(data);

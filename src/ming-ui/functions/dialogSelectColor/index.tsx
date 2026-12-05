@@ -28,7 +28,13 @@ const WrapCon = styled(Dialog)`
   }
 `;
 
-const SelectColor = props => {
+interface SelectColorProps {
+  color?: string | undefined;
+  onSave: (color: string) => void;
+  onCancel?: (() => void) | undefined;
+}
+
+const SelectColor = (props: SelectColorProps & { onCancel: () => void }) => {
   const { onSave, onCancel } = props;
   const [color, setColor] = useState(props.color || '#000000');
   const colorData = new TinyColor(color);
@@ -58,7 +64,7 @@ const SelectColor = props => {
           <div className="colorBlack Relative mLeft8 mRight8">
             <ColorPicker
               value={color}
-              onChange={value => {
+              onChange={(value: string) => {
                 setColor(value);
               }}
               getPopupContainer={getColorPopParent}
@@ -87,4 +93,4 @@ const SelectColor = props => {
   );
 };
 
-export default props => FunctionWrap(SelectColor, { ...props });
+export default (props: SelectColorProps) => FunctionWrap(SelectColor, { ...props } as SelectColorProps & { onCancel: () => void });

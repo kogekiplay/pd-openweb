@@ -10,7 +10,7 @@ import FixedPage from 'mobile/App/FixedPage.jsx';
 import DocumentTitle from 'mobile/components/DocumentTitle';
 import { AddRecordBtn, BatchOperationBtn } from 'mobile/components/RecordActions';
 import { RecordInfoModal } from 'mobile/Record';
-import { openAddRecord } from 'mobile/Record/addRecord';
+import functionWrap from 'ming-ui/components/FunctionWrap';
 import { VIEW_DISPLAY_TYPE } from 'worksheet/constants/enum';
 import { addNewRecord } from 'src/pages/worksheet/redux/actions';
 import { updateHierarchyConfigLevel } from 'src/pages/worksheet/views/hierarchyConfig';
@@ -28,6 +28,11 @@ import alreadyDelete from './State/assets/alreadyDelete.png';
 import { getDefaultValueInCreate, getViewActionInfo } from './util';
 import View from './View';
 import './index.less';
+import retryableComponent from 'src/utils/retryableComponent';
+
+const MobileNewRecord = retryableComponent(() => import('worksheet/common/newRecord/MobileNewRecord'), {
+  dismiss: props => props.hideNewRecord?.(),
+});
 
 let RecordList = class RecordList extends Component<any, any> {
   declare hideAddRecord: string | (string | null)[] | null;
@@ -346,7 +351,8 @@ let RecordList = class RecordList extends Component<any, any> {
                           defaultFormDataEditable: true,
                         }
                       : {};
-                  openAddRecord({
+                  functionWrap(MobileNewRecord, {
+                    closeFnName: 'hideNewRecord',
                     ...param,
                     className: 'full',
                     worksheetInfo,

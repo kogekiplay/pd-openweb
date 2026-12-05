@@ -30,6 +30,7 @@ if (hideHeader === 'true') {
 export default class PublicShareChart extends Component<any, any> {
   declare isUnmounted: boolean;
   declare refreshTimer: NodeJS.Timeout | undefined;
+  private refreshVersion = 0;
 
   constructor(props) {
     super(props);
@@ -41,6 +42,7 @@ export default class PublicShareChart extends Component<any, any> {
   }
 
   override componentDidMount() {
+    this.isUnmounted = false;
     this.refreshShareInfo();
     this.refreshTimer = setInterval(() => {
       this.refreshShareInfo({ showLoading: true });
@@ -49,10 +51,14 @@ export default class PublicShareChart extends Component<any, any> {
 
   override componentWillUnmount() {
     this.isUnmounted = true;
+    this.refreshVersion += 1;
     clearInterval(this.refreshTimer);
   }
 
   refreshShareInfo({ showLoading = false } = {}) {
+    if (this.isUnmounted) return undefined;
+    const version = ++this.refreshVersion;
+    const isCurrent = () => !this.isUnmounted && version === this.refreshVersion;
     const pathname = location.pathname.split('/');
     const id = pathname[pathname.length - 1];
     const clientId = sessionStorage.getItem(id);
@@ -65,13 +71,14 @@ export default class PublicShareChart extends Component<any, any> {
       });
     }
 
-    appManagementApi
+    return appManagementApi
       .getEntityShareById({
         id,
         sourceType: 31,
         clientId,
       })
       .then(async data => {
+        if (!isCurrent()) return;
         const shareData = data.data || {};
         const { appId, projectId } = shareData;
         safeLocalStorageSetItem('currentProjectId', projectId);
@@ -100,7 +107,7 @@ export default class PublicShareChart extends Component<any, any> {
           });
         }
 
-        if (this.isUnmounted) {
+        if (!isCurrent()) {
           return;
         }
 
@@ -111,7 +118,7 @@ export default class PublicShareChart extends Component<any, any> {
         });
       })
       .catch(err => {
-        if (this.isUnmounted) {
+        if (!isCurrent()) {
           return;
         }
 

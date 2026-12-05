@@ -3,7 +3,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Checkbox, Dialog, FunctionWrap, LoadDiv, ScrollView } from 'ming-ui';
+import { Checkbox, Dialog, FunctionWrap, Icon, LoadDiv, ScrollView } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import aIService from 'src/api/aIService';
 import appManagement from 'src/api/appManagement';
@@ -393,7 +393,7 @@ class SelectAIModelDialog extends Component<any, any> {
     if (!selectVendor) {
       return (
         <ContentBox className="flex flexColumn alignItemsCenter justifyContentCenter">
-          <i className="icon-AI_Agent Font50 colorPrimary"></i>
+          <Icon icon="AI_Agent" className="Font50 colorPrimary" />
           <div className="textSecondary mTop30 Font13">{_l('系统会根据任务需求智能匹配最佳模型')}</div>
           <div className="textSecondary Font13">{_l('适合大多数用户')}</div>
         </ContentBox>
@@ -403,7 +403,7 @@ class SelectAIModelDialog extends Component<any, any> {
     if (!list.find(o => o.developer.id === selectVendor).models.length) {
       return (
         <ContentBox className="flex flexColumn alignItemsCenter justifyContentCenter">
-          <i className="icon-article Font50 textDisabled"></i>
+          <Icon icon="article" className="Font50 textDisabled" />
           <div className="textTertiary mTop30 Font13">{_l('该服务商下暂无可用模型')}</div>
         </ContentBox>
       );
@@ -412,7 +412,7 @@ class SelectAIModelDialog extends Component<any, any> {
     if (!selectModel) {
       return (
         <ContentBox className="flex flexColumn alignItemsCenter justifyContentCenter bgTertiary">
-          <i className="icon-article Font50 textDisabled"></i>
+          <Icon icon="article" className="Font50 textDisabled" />
           <div className="textTertiary mTop30 Font13">{_l('选择一个模型查看详情')}</div>
         </ContentBox>
       );
@@ -460,7 +460,7 @@ class SelectAIModelDialog extends Component<any, any> {
 
             return (
               <div key={capability.value} className="listItem">
-                <i className={`icon-${capability.icon} Font14 mRight3 textSecondary`} />
+                <Icon icon={capability.icon} className="Font14 mRight3 textSecondary" />
                 {capability.label}
               </div>
             );
@@ -496,7 +496,7 @@ class SelectAIModelDialog extends Component<any, any> {
     const ICONS: Record<number, { icon: string; color: string }> = {
       1: {
         icon: 'icon-chatgpt',
-        color: '#000',
+        color: 'var(--color-text-primary)',
       },
       2: {
         icon: 'icon-Qwen',
@@ -566,7 +566,7 @@ class SelectAIModelDialog extends Component<any, any> {
         {list && list.length === 0 && (
           <div className="emptyContent Font17 textTertiary">
             <div className="emptyIcon">
-              <i className="icon-AI_Agent"></i>
+              <Icon icon="AI_Agent" />
             </div>
             <div>{_l('暂无可用模型')}</div>
           </div>
@@ -590,7 +590,7 @@ class SelectAIModelDialog extends Component<any, any> {
                     onClick={() => this.setState({ selectVendor: '', selectModel: '' })}
                   >
                     <div className="listItemIcon">
-                      <i className="icon-AI_Agent Font20 colorPrimary" />
+                      <Icon icon="AI_Agent" className="Font20 colorPrimary" />
                     </div>
                     <div className="flex mLeft10 ellipsis Font14">{_l('自动选择模型')}</div>
                   </div>

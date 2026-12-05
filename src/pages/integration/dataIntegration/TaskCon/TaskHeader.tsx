@@ -17,7 +17,7 @@ const Wrap = styled.div`
   box-sizing: border-box;
   padding: 0 var(--space-5);
   height: 55px;
-  box-shadow: 0 3px 6px rgb(0 0 0 / 16%);
+  box-shadow: var(--shadow-md);
   align-items: center;
   background: var(--color-background-primary);
   z-index: 1;
@@ -66,7 +66,7 @@ const Wrap = styled.div`
     font-weight: 600;
     &:hover {
       background: var(--color-primary);
-      color: #fff;
+      color: var(--color-white);
     }
   }
   .disable,
@@ -76,7 +76,7 @@ const Wrap = styled.div`
     border: 1px solid var(--color-text-disabled);
     border-color: var(--color-text-disabled);
     cursor: not-allowed !important;
-    color: #fff;
+    color: var(--color-white);
   }
   .workflowStatusWrap {
     .disable,

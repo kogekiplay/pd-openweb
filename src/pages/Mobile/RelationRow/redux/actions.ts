@@ -1,6 +1,5 @@
 import _ from 'lodash';
 import sheetAjax from 'src/api/worksheet';
-import worksheetAjax from 'src/api/worksheet';
 import { getIsScanQR } from 'src/components/Form/MobileForm/components/ScanQRCode';
 import { getFilter } from 'src/pages/worksheet/common/WorkSheetFilter/util';
 import { controlState } from 'src/utils/control';
@@ -42,14 +41,31 @@ const getPermissionInfo = (activeRelateSheetControl, rowInfo, worksheet) => {
   };
 };
 
-export const updateBase = base => dispatch => {
+const activeRequests = new WeakMap<AppDispatch, object>();
+
+function startRequest(dispatch: AppDispatch, getState: GetState) {
+  const request = {};
+  const { base, loadParams: { pageIndex, keywords } } = getState().mobile;
+  activeRequests.set(dispatch, request);
+  return () => {
+    const { base: currentBase, loadParams } = getState().mobile;
+    return activeRequests.get(dispatch) === request && currentBase === base &&
+      loadParams.pageIndex === pageIndex && loadParams.keywords === keywords;
+  };
+}
+
+type RelationBase = ReturnType<GetState>['mobile']['base'];
+export const updateBase = (base: RelationBase) => (dispatch: AppDispatch, getState: GetState) => {
+  activeRequests.delete(dispatch);
+  if (!_.isEqual(getState().mobile.base, base)) dispatch(reset());
   dispatch({
     type: 'MOBILE_UPDATE_BASE',
     base,
   });
 };
 
-export const loadRow = (control, getType) => (dispatch: AppDispatch, getState: GetState) => {
+type RelationControl = FormControl & { formData?: FormControl[] | undefined; coverCid?: string | undefined };
+export const loadRow = (control: RelationControl, getType?: number) => async (dispatch: AppDispatch, getState: GetState) => {
   const { base, rowInfo } = getState().mobile;
   const { instanceId, workId, worksheetId, rowId } = base;
   const params: Record<string, any> = {};
@@ -73,8 +89,12 @@ export const loadRow = (control, getType) => (dispatch: AppDispatch, getState: G
     params.rowId = rowId;
   }
 
-  if (_.isEmpty(rowInfo)) {
-    sheetAjax.getRowDetail(params).then(result => {
+  const isCurrent = startRequest(dispatch, getState);
+  dispatch({ type: 'MOBILE_RELATION_LOAD_PARAMS', data: { loading: true } });
+  try {
+    if (_.isEmpty(rowInfo)) {
+      const result = await sheetAjax.getRowDetail(params);
+      if (!isCurrent()) return;
       dispatch({
         type: 'MOBILE_RELATION_ROW_INFO',
         data: {
@@ -84,19 +104,26 @@ export const loadRow = (control, getType) => (dispatch: AppDispatch, getState: G
           ),
         },
       });
-      dispatch(loadRowRelationRows(control, getType));
-    });
-  } else {
-    dispatch(loadRowRelationRows(control));
+    }
+    if (isCurrent()) await fetchRelationRows(dispatch, getState, isCurrent, control, getType);
+  } catch {
+    if (isCurrent()) dispatch({ type: 'MOBILE_RELATION_LOAD_PARAMS', data: { loading: false } });
   }
 };
 
-export const loadRowRelationRows = (relationControl?, getType?) => async (dispatch: AppDispatch, getState: GetState) => {
+async function fetchRelationRows(
+  dispatch: AppDispatch,
+  getState: GetState,
+  isCurrent: () => boolean,
+  relationControl?: RelationControl,
+  getType?: number,
+) {
   const { base, loadParams, relationRows, rowInfo } = getState().mobile;
   const { pageIndex, keywords } = loadParams;
   const { instanceId, workId, rowId, worksheetId, controlId } = base;
   const PAGE_SIZE = 10;
   const params = {
+    ...(_.isEmpty(instanceId) ? { appId: base.appId, viewId: base.viewId } : {}),
     controlId,
     rowId,
     worksheetId,
@@ -105,23 +132,15 @@ export const loadRowRelationRows = (relationControl?, getType?) => async (dispat
     workId,
     keywords,
   };
-  const control = relationControl || _.find(rowInfo.templateControls, { controlId }) || {};
+  const control: RelationControl = relationControl || _.find(rowInfo.templateControls, { controlId }) || {};
 
-  dispatch({ type: 'MOBILE_RELATION_LOAD_PARAMS', data: { loading: true } });
-
-  if (_.isEmpty(instanceId)) {
-    const { appId, viewId } = base;
-    params.appId = appId;
-    params.viewId = viewId;
-  }
-
-  let relationControls: FormControl[] = [];
-  let resWorksheetInfo = await worksheetAjax.getWorksheetInfo({
+  const resWorksheetInfo = await sheetAjax.getWorksheetInfo({
     worksheetId: control.dataSource,
     getTemplate: true,
     relationWorksheetId: worksheetId,
   });
-  relationControls = replaceControlsTranslateInfo(
+  if (!isCurrent()) return;
+  const relationControls = replaceControlsTranslateInfo(
     base.appId,
     control.dataSource,
     _.get(resWorksheetInfo, 'template.controls') || [],
@@ -149,50 +168,56 @@ export const loadRowRelationRows = (relationControl?, getType?) => async (dispat
     return;
   }
 
-  params.filterControls = filterControls || [];
+  const result = await sheetAjax.getRowRelationRows({
+    ...params,
+    filterControls,
+    pageIndex,
+    pageSize: PAGE_SIZE,
+    getWorksheet: pageIndex === 1,
+    getRules: pageIndex === 1,
+  });
+  if (!isCurrent()) return;
+  if (!Array.isArray(result.data)) throw new Error('Missing relation rows');
 
-  sheetAjax
-    .getRowRelationRows({
-      ...params,
-      pageIndex,
-      pageSize: PAGE_SIZE,
-      getWorksheet: pageIndex === 1,
-      getRules: pageIndex === 1,
-    })
-    .then(result => {
-      if (pageIndex === 1) {
-        dispatch({
-          type: 'MOBILE_RELATION_ROW',
-          data: _.pick(result, ['template', 'worksheet', 'count']),
-        });
-        dispatch({
-          type: 'MOBILE_PERMISSION_INFO',
-          data: getPermissionInfo(control, rowInfo, result.worksheet),
-        });
-        dispatch({
-          type: 'MOBILE_RELATION_ACTION_PARAMS',
-          data: {
-            relationControls,
-            showControls: control.showControls,
-            coverCid: control.coverCid || null,
-          },
-        });
-      }
-
-      dispatch({
-        type: 'MOBILE_RELATION_ROWS',
-        data: pageIndex === 1 ? result.data : relationRows.concat(result.data),
-      });
-      dispatch({
-        type: 'MOBILE_RELATION_LOAD_PARAMS',
-        data: {
-          pageIndex,
-          loading: false,
-          isMore: result.data.length === PAGE_SIZE,
-        },
-      });
+  if (pageIndex === 1) {
+    const permission = getPermissionInfo(control, rowInfo, result.worksheet);
+    dispatch({
+      type: 'MOBILE_RELATION_ROW',
+      data: _.pick(result, ['template', 'worksheet', 'count']),
     });
-};
+    dispatch({ type: 'MOBILE_PERMISSION_INFO', data: permission });
+    dispatch({
+      type: 'MOBILE_RELATION_ACTION_PARAMS',
+      data: {
+        relationControls,
+        showControls: control.showControls,
+        coverCid: control.coverCid || null,
+      },
+    });
+  }
+  dispatch({
+    type: 'MOBILE_RELATION_ROWS',
+    data: pageIndex === 1 ? result.data : relationRows.concat(result.data),
+  });
+  dispatch({
+    type: 'MOBILE_RELATION_LOAD_PARAMS',
+    data: { pageIndex, loading: false, isMore: result.data.length === PAGE_SIZE },
+  });
+}
+
+export const loadRowRelationRows = (relationControl?: RelationControl, getType?: number, retryFromPage?: number) =>
+  async (dispatch: AppDispatch, getState: GetState) => {
+    const isCurrent = startRequest(dispatch, getState);
+    dispatch({ type: 'MOBILE_RELATION_LOAD_PARAMS', data: { loading: true } });
+    try {
+      await fetchRelationRows(dispatch, getState, isCurrent, relationControl, getType);
+    } catch {
+      if (isCurrent()) dispatch({
+        type: 'MOBILE_RELATION_LOAD_PARAMS',
+        data: { loading: false, ...(retryFromPage === undefined ? {} : { pageIndex: retryFromPage }) },
+      });
+    }
+  };
 
 export const updateRelationRows = (data, value) => (dispatch: AppDispatch, getState: GetState) => {
   const { relationRow } = getState().mobile;
@@ -210,12 +235,13 @@ export const updateRelationRows = (data, value) => (dispatch: AppDispatch, getSt
 
 export const updatePageIndex =
   (index: number, params = {}) =>
-  dispatch => {
+  (dispatch: AppDispatch, getState: GetState) => {
+    const previousPage = getState().mobile.loadParams.pageIndex;
     dispatch({
       type: 'MOBILE_RELATION_LOAD_PARAMS',
       data: { pageIndex: index, ...params },
     });
-    dispatch(loadRowRelationRows());
+    return dispatch(loadRowRelationRows(undefined, undefined, index > 1 ? previousPage : undefined));
   };
 
 export const updateActionParams = data => dispatch => {
@@ -225,7 +251,8 @@ export const updateActionParams = data => dispatch => {
   });
 };
 
-export const reset = () => dispatch => {
+export const reset = () => (dispatch: AppDispatch) => {
+  activeRequests.delete(dispatch);
   dispatch({
     type: 'MOBILE_RELATION_LOAD_PARAMS',
     data: {

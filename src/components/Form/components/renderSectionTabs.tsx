@@ -22,7 +22,7 @@ const Tab = styled.div<{ titleColor?: string | undefined; titleStyle?: string | 
   display: flex;
   align-items: center;
   &:hover {
-    background-color: rgba(0, 0, 0, 0.04);
+    background-color: var(--color-overlay-ink-4);
     &:after {
       display: none;
     }
@@ -33,7 +33,7 @@ const Tab = styled.div<{ titleColor?: string | undefined; titleStyle?: string | 
     top: 18px;
     bottom: 18px;
     width: 1px;
-    background-color: rgba(0, 0, 0, 0.04);
+    background-color: var(--color-overlay-ink-4);
     right: 0px;
   }
   &:last-child:after {

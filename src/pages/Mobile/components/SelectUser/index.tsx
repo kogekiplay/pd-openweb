@@ -551,6 +551,14 @@ export default class SelectUser extends Component<any, any> {
             <Icon
               icon="close"
               className="textTertiary Font15"
+              style={{
+                minWidth: 36,
+                minHeight: 36,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '-6px -10px -6px 0',
+              }}
               onClick={() => {
                 const { selectedUsers } = this.state;
                 this.setState({

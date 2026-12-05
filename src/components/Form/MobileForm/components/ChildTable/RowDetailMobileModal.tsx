@@ -99,11 +99,28 @@ export default function RowDetailModal(props) {
     <div className="rowDetailCon flexColumn" style={{ height: '100%' }}>
       <div className={cx('header flexRow valignWrapper', type)}>
         {isEditCurrentRow && !props.disabled && allowDelete && (
-          <i className="headerBtn icon icon-trash Font18 Red" onClick={() => onDelete(data.rowid, onClose)}></i>
+          <i
+            className="headerBtn icon icon-trash Font18 Red"
+            style={{
+              minWidth: 36,
+              minHeight: 36,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            onClick={() => onDelete(data.rowid, onClose)}
+          ></i>
         )}
         {allowCopy && (
           <i
             className="icon icon-copy Font18 colorPrimary mLeft10"
+            style={{
+              minWidth: 36,
+              minHeight: 36,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
             onClick={() => {
               if (!formContent.current) return;
               const rowData = formContent.current.isVerified();
@@ -115,6 +132,13 @@ export default function RowDetailModal(props) {
         {type === 'edit' && !disabled ? (
           <span
             className="icon icon-cancel textTertiary Font22"
+            style={{
+              minWidth: 36,
+              minHeight: 36,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
             onClick={() => {
               if ($('.mobileChildTableRowDetailDialog').find('.fileUpdateLoading').length) {
                 alert(_l('附件正在上传，请稍后'), 3);
@@ -138,7 +162,17 @@ export default function RowDetailModal(props) {
             }}
           />
         ) : (
-          <i className="headerBtn icon icon-cancel textTertiary Font20" onClick={() => handleClose(data.rowid)}></i>
+          <i
+            className="headerBtn icon icon-cancel textTertiary Font20"
+            style={{
+              minWidth: 36,
+              minHeight: 36,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            onClick={() => handleClose(data.rowid)}
+          ></i>
         )}
       </div>
       <div className="forCon flex leftAlign">

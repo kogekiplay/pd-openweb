@@ -8,7 +8,7 @@ import instanceAJAX from 'src/pages/workflow/apiV2/instance';
 const Wrap = styled.div`
   .searchWrap {
     padding: 7px 15px;
-    border-radius: 25px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-background-secondary);
     position: relative;
     margin: 10px;
@@ -16,11 +16,17 @@ const Wrap = styled.div`
       width: 100%;
       border: none;
       padding-left: 10px;
+      padding-right: var(--space-8);
       background-color: var(--color-background-secondary);
     }
     .icon-close {
       position: absolute;
-      right: 10px;
+      right: 4px;
+      min-width: 36px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
   }
   .opinionsWrap {
@@ -30,6 +36,15 @@ const Wrap = styled.div`
       font-size: 17px;
       padding: var(--space-3) 0;
       border-bottom: 1px solid var(--color-border-secondary);
+    }
+    .opinionDeleteBtn {
+      min-width: 36px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: -8px -8px -8px 0;
+      flex-shrink: 0;
     }
   }
 `;
@@ -141,7 +156,7 @@ class ModalWrap extends Component<any, any> {
                   >
                     <div>{data.opinion}</div>
                     <i
-                      className="Font20 icon-delete2 textSecondary"
+                      className="opinionDeleteBtn Font20 icon-delete2 textSecondary"
                       onClick={e => {
                         e.stopPropagation();
                         this.deleteOpinion(data.opinion);

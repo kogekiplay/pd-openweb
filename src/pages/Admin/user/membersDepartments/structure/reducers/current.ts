@@ -31,7 +31,7 @@ const initialState = () => {
   };
 };
 
-const updateUserSet = (state, action: ReduxAction) => {
+const updateUserSet = (state: ReturnType<typeof initialState>, action: ReduxAction) => {
   const { selectedAccountIds } = state;
   const { type, accountIds } = action;
 
@@ -48,7 +48,7 @@ const updateUserSet = (state, action: ReduxAction) => {
   }
 };
 
-export default (state = initialState(), action: ReduxAction) => {
+export default (state = initialState(), action: ReduxAction & { response?: number }) => {
   const {
     departmentId,
     type,

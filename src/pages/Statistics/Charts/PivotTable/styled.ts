@@ -131,9 +131,9 @@ const PivotTableContent = styled.div<PivotContentProps>`
     background-color: ${props => props.pivotTableStyle.lineBgColor || 'var(--color-background-primary)'} !important;
     .departmentWrap {
       padding: 0 5px;
-      border-radius: 13px;
+      border-radius: var(--radius-pill);
       width: max-content;
-      background-color: rgba(80, 120, 150, 0.08);
+      background-color: var(--color-overlay-ink-6);
     }
     .userWrap {
       .userHead {
@@ -141,9 +141,9 @@ const PivotTableContent = styled.div<PivotContentProps>`
       }
     }
     .optionWrap {
-      color: var(--color-black);
+      color: var(--color-text-primary);
       padding: 3px var(--space-2);
-      border-radius: 40px;
+      border-radius: var(--radius-pill);
       width: max-content;
     }
   }

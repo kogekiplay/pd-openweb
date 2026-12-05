@@ -37,11 +37,11 @@ export const getSheetDiscussion =
       }, () => fail());
   };
 
-export const unshiftSheetDiscussion = data => dispatch => {
+export const unshiftSheetDiscussion = (data: unknown) => (dispatch: AppDispatch) => {
   dispatch({ type: 'MOBILE_UNSHIFT_SHEET_DISCUSSION', data });
 };
 
-export const removeSheetDiscussion = (discussionId, rowId: string) => (dispatch: AppDispatch, getState: GetState) => {
+export const removeSheetDiscussion = (discussionId: string, rowId: string) => (dispatch: AppDispatch, getState: GetState) => {
   const session = discussionSessions.get(dispatch);
   discussionAjax
     .removeDiscussion({
@@ -57,8 +57,8 @@ export const removeSheetDiscussion = (discussionId, rowId: string) => (dispatch:
 };
 
 export const getSheetLogs =
-  ({ worksheetId, rowId, pageIndex }: { worksheetId?: string; rowId?: string; pageIndex?: number; [key: string]: any }, callback) =>
-  dispatch => {
+  ({ worksheetId, rowId, pageIndex }: { worksheetId?: string; rowId?: string; pageIndex?: number; [key: string]: any }, callback?: (hasMore: boolean) => void) =>
+  (dispatch: AppDispatch) => {
     worksheetAjax
       .getLogs({
         worksheetId,
@@ -80,8 +80,8 @@ export const getSheetLogs =
   };
 
 export const getSheetAttachments =
-  ({ worksheetId, rowId }: { worksheetId?: string; rowId?: string; [key: string]: any }, callback) =>
-  dispatch => {
+  ({ worksheetId, rowId }: { worksheetId?: string; rowId?: string; [key: string]: any }, callback?: () => void) =>
+  (dispatch: AppDispatch) => {
     const sourceId = rowId ? `${worksheetId}|${rowId}` : worksheetId;
     discussionAjax
       .getSourceAtts({

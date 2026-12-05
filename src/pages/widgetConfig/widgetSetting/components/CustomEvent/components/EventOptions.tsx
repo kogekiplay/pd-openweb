@@ -1,3 +1,5 @@
+import type { FormControl } from 'src/utils/controlTypes';
+import type { MouseEvent } from 'react';
 import type { EventActions } from '../../../../util/advancedSettingBoundary';
 import { useState } from 'react';
 import update from 'immutability-helper';
@@ -11,7 +13,17 @@ import renderCustomAction from '../CustomAction';
 import renderCustomFilter from '../CustomFilter';
 import { AddEventWrap, IconWrap } from '../style';
 
-export default function EventOptions(props) {
+interface EventOptionsProps {
+  data: FormControl;
+  eventKey: 'filters' | 'actions';
+  eventId: string;
+  index: number;
+  childIndex: number;
+  onChange: (change: Partial<FormControl>) => void;
+  isItemOptions?: boolean | undefined;
+}
+
+export default function EventOptions(props: EventOptionsProps) {
   const { data, eventKey, eventId, index, childIndex, onChange, isItemOptions = false } = props;
   const [filterVisible, setFilterVisible] = useState(false);
   const [actionVisible, setActionVisible] = useState(false);
@@ -38,7 +50,7 @@ export default function EventOptions(props) {
    * 更新数据
    * eventKey: 'filters' | 'actions'
    */
-  const handleOk = (newValue, isDelete) => {
+  const handleOk = (newValue: object, isDelete?: boolean) => {
     const newCustomEvent = customEvent.map(i => {
       if (i.eventId === eventId) {
         return update(i, {
@@ -77,7 +89,7 @@ export default function EventOptions(props) {
         <Tooltip title={_l('编辑')} placement="bottom">
           <IconWrap
             className="icon-edit mRight16"
-            onClick={e => {
+            onClick={(e: MouseEvent) => {
               e.stopPropagation();
               if (eventKey === 'filters') {
                 renderCustomFilter({ ...props, filterData: viewData, handleOk });
@@ -91,7 +103,7 @@ export default function EventOptions(props) {
           <IconWrap
             className="icon-trash"
             type="danger"
-            onClick={e => {
+            onClick={(e: MouseEvent) => {
               e.stopPropagation();
               handleOk(viewData, true);
             }}
@@ -107,7 +119,7 @@ export default function EventOptions(props) {
         {FILTER_VALUE_TYPE.map((i, index) => (
           <MenuItem
             key={index}
-            onClick={e => {
+            onClick={(e: MouseEvent) => {
               e.stopPropagation();
               renderCustomFilter({
                 ...props,
@@ -138,7 +150,7 @@ export default function EventOptions(props) {
         getPopupContainer={() => document.body}
       >
         <Tooltip title={_l('添加条件')} placement="bottom">
-          <IconWrap className="icon-add_circle_outline" onClick={e => e.stopPropagation()} />
+          <IconWrap className="icon-add_circle_outline" onClick={(e: MouseEvent) => e.stopPropagation()} />
         </Tooltip>
       </Trigger>
     );
@@ -152,7 +164,7 @@ export default function EventOptions(props) {
         {ACTION_DISPLAY.filter(v => !(v.value === '8' && md.global.SysSettings.hideIntegration)).map((i, index) => (
           <MenuItem
             key={index}
-            onClick={e => {
+            onClick={(e: MouseEvent) => {
               e.stopPropagation();
               renderCustomAction({
                 ...props,

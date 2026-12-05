@@ -28,7 +28,7 @@ if (checkLogin()) {
   const projectId = p || hosts[0];
   getScript('https://open-doc.welink.huaweicloud.com/docs/jsapi/2.0.3/hwh5-cloudonline.js', () => {
     HWH5.getAuthCode()
-      .then(data => {
+      .then((data: { code: string }) => {
         ajax.post({
           url: __api_server__.main + 'Login/WelinkAppLoginByApp',
           data: {
@@ -58,7 +58,7 @@ if (checkLogin()) {
           error: login,
         });
       })
-      .catch(error => {
+      .catch((error: unknown) => {
         console.log('获取异常', error);
       });
   });

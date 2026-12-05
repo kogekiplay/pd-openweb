@@ -49,7 +49,7 @@ const ConfirmDialogWrap = styled(Popup)`
       height: 36px;
       line-height: 36px;
       flex: 1;
-      border-radius: 18px;
+      border-radius: var(--radius-pill);
     }
     .ming.Button--link {
       border: 1px solid var(--color-border-primary);
@@ -95,7 +95,7 @@ const RemarkModeModal = styled(Popup)`
     border-radius: var(--radius-sm);
     padding: 0 10px;
     height: 36px;
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-background-secondary);
     input {
       height: 100%;
@@ -121,7 +121,7 @@ const RemarkModeModal = styled(Popup)`
     width: 100%;
     height: 36px;
     line-height: 36px;
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
   }
   .ming.Button--link {
     border: 1px solid var(--color-border-primary);

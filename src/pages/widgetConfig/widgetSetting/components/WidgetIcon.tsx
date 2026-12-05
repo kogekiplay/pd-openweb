@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import cx from 'classnames';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
@@ -50,7 +51,7 @@ const DropdownInput = styled.div`
   cursor: pointer;
 `;
 
-export default function WidgetIcon({ data, onChange }) {
+export default function WidgetIcon({ data, onChange }: { data: FormControl; onChange: (change: Partial<FormControl>) => void }) {
   const { itemicon } = getAdvanceSetting(data);
 
   return (

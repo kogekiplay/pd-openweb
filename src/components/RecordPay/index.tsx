@@ -33,7 +33,7 @@ interface RecordPayProps {
 const PayWrap = styled.div`
   color: var(--color-text-primary);
   padding: var(--space-3) 25px;
-  background: rgba(76, 175, 80, 0.1);
+  background: var(--color-success-bg);
   z-index: 4;
   position: sticky;
   top: 0;
@@ -44,9 +44,9 @@ const PayButton = styled.div`
   line-height: 32px;
   border-radius: var(--radius-sm);
   color: var(--color-white);
-  background: rgba(76, 175, 80, 0.9);
+  background: var(--color-success-solid);
   &:hover {
-    background: rgba(76, 175, 80, 1);
+    background: var(--color-success-hover);
   }
 `;
 

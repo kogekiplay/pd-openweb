@@ -90,7 +90,7 @@ export const WrapWorksheet = styled.div`
   }
   background: var(--color-background-primary);
   border-radius: var(--radius-sm);
-  box-shadow: 0px 1px 2px rgba(51, 51, 51, 0.16);
+  box-shadow: var(--shadow-sm);
   &.isAdd {
     background: initial;
     border-radius: initial;
@@ -250,7 +250,7 @@ export const WrapPreview = styled.div`
       background: var(--color-primary-transparent);
     }
     &.hasRun {
-      background: rgba(76, 175, 80, 0.09);
+      background: var(--color-success-bg);
     }
     &.isStop {
       background: var(--color-warning-bg);

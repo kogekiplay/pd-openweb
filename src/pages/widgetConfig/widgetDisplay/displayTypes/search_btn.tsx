@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import styled from 'styled-components';
 
 const Search_Btn_Wrap = styled.div`
@@ -17,7 +18,7 @@ const Search_Btn_Wrap = styled.div`
   }
 `;
 
-export default function Search_Btn({ data }) {
+export default function Search_Btn({ data }: { data: FormControl }) {
   return (
     <Search_Btn_Wrap>
       <span className="overflow_ellipsis">{data.hint || _l('查询')}</span>

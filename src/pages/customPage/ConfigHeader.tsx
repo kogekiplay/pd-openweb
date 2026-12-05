@@ -26,6 +26,7 @@ const ConfigHeader = styled(FlexCenter)`
   padding: 0 var(--space-6);
   z-index: 9;
   background-color: var(--color-background-primary);
+  border-bottom: 1px solid var(--color-border-secondary);
   box-shadow: var(--shadow-sm);
   .iconWrap {
     padding-right: var(--space-6);
@@ -66,7 +67,9 @@ const ConfigHeader = styled(FlexCenter)`
       height: 32px;
       padding: 1px 5px;
       cursor: pointer;
-      transition: all 0.25s;
+      transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
       font-size: 22px;
       color: var(--color-text-tertiary);
       border-radius: var(--radius-sm);
@@ -95,6 +98,7 @@ const ConfigHeader = styled(FlexCenter)`
   .close {
     background-color: var(--color-background-tertiary);
     color: var(--color-text-tertiary);
+    border-radius: var(--radius-sm);
     margin-right: 10px;
     &:hover {
       background-color: var(--color-border-secondary);

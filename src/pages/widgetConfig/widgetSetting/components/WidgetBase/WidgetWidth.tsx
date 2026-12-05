@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import cx from 'classnames';
 import { AnimationWrap, SettingItem } from '../../../styled';
 import { adjustWidthList } from '../../../util/setting';
@@ -29,7 +30,7 @@ const WIDTH_SETTING_LIST = [
   },
 ];
 
-export default function WidgetWidth({ data, widgets, handleClick }) {
+export default function WidgetWidth({ data, widgets, handleClick }: { data: FormControl; widgets: FormControl[]; handleClick: (value: number) => void }) {
   const { size } = data;
   const availableWidth = adjustWidthList(widgets, data);
   return (

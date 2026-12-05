@@ -1,5 +1,7 @@
 import type { SpecHarness } from '../../../../../scripts/spec-harness';
 
+process.env['NODE_ENV'] = 'development';
+
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
 const fs: typeof import('node:fs') = require('node:fs');
 const path: typeof import('node:path') = require('node:path');
@@ -30,7 +32,7 @@ const globals = {
   md: { global: { Account: { accountId: self } } },
   _l: (text: string, ...args: unknown[]) => text.replace(/%(\d+)/g, (_, index: string) => String(args[Number(index)])),
 };
-function modules(state?: { value: boolean; changes: boolean[] }, api?: unknown, alerts: unknown[] = [], request?: (...args: unknown[]) => unknown) {
+function modules(state?: { value: boolean; changes: boolean[] }, api?: unknown, alerts: unknown[] = [], request?: (...args: unknown[]) => unknown, chunks: string[] = []) {
   const cache = new Map<string, unknown>();
   const leaf = ({ children }: { children?: import('react').ReactNode }) => children;
   const leaves: Record<string, unknown> = {
@@ -38,6 +40,15 @@ function modules(state?: { value: boolean; changes: boolean[] }, api?: unknown, 
     'ming-ui': { Icon: 'i', UserHead: () => null },
     'ming-ui/antd-components': { Tooltip: leaf },
     'antd-mobile': { Button: 'button', Popup: 'section' },
+    'antd-mobile/es/components/button': {
+      default: (props: import('react').ComponentProps<'button'>) => React.createElement('button', props),
+      __esModule: true,
+    },
+    'antd-mobile/es/components/popup': {
+      default: ({ children }: { children?: import('react').ReactNode }) =>
+        React.createElement('section', { 'data-status-confirm': true }, children),
+      __esModule: true,
+    },
     // Formatting boundary and implementation below are real. Only the unrelated
     // catalog renderer is an identity fixture for these empty/plain-string cases.
     'src/components/emotion/parseEmotion': (value: string) => value,
@@ -55,10 +66,15 @@ function modules(state?: { value: boolean; changes: boolean[] }, api?: unknown, 
     const text = before && (file === target || file === 'src/api/personalStyle.ts')
       ? cp.execFileSync('git', ['show', before + ':' + file], { cwd: root, encoding: 'utf8' })
       : fs.readFileSync(absolute, 'utf8');
-    const code = harness.transformSync(text, { filename: absolute }).code;
+    const code = harness.transformSync(text, {
+      filename: absolute,
+      plugins: ['@babel/plugin-transform-dynamic-import', '@babel/plugin-transform-modules-commonjs'],
+    })?.code;
+    assert.ok(code);
     new Function('module', 'exports', 'require', 'md', '_l', 'alert', 'mdyAPI', code)(
       module, module.exports,
       (request: string): unknown => {
+        if (request.startsWith('antd-mobile/es/components/')) chunks.push(request);
         if (Object.hasOwn(leaves, request)) return leaves[request];
         if (request.startsWith('src/') || request.startsWith('.')) {
           const base = request.startsWith('src/') ? path.join(root, request) : path.resolve(path.dirname(absolute), request);
@@ -215,20 +231,55 @@ async function main() {
     await assert.rejects(rejected, error => error === failure);
   });
   await test('mobile confirmation cancel and confirm retain their different request behavior', async () => {
-    const changes: boolean[] = [];
     const calls: unknown[] = [];
-    const fn = field(modules({ value: true, changes }, { cancelPersonalStatus(args: unknown) { calls.push(args); return Promise.resolve(false); } })(target), 'default');
-    const tree = call(fn, [{ onStatusOption: { ...valid, icon: 'ok' }, showCancel: true, isMobile: true }]);
-    const cancel = find(tree, item => item.type === 'button' && item.props['children'] === '取消');
-    const confirm = find(tree, item => item.type === 'button' && item.props['children'] === '确认');
-    assert.ok(cancel); assert.ok(confirm);
-    call(cancel.props['onClick'], []);
-    assert.deepEqual(changes, [false]); assert.deepEqual(calls, []);
-    const event = { stopPropagation() { calls.push('stop'); } };
-    call(confirm.props['onClick'], [event]);
-    await Promise.resolve();
-    assert.deepEqual(calls, ['stop', { statusId: valid.statusId }]);
-    assert.deepEqual(changes, [false]);
+    const chunks: string[] = [];
+    const { Window }: typeof import('happy-dom') = require('happy-dom');
+    const browser = new Window();
+    const { document } = browser;
+    const browserGlobals = { window: browser, document, IS_REACT_ACT_ENVIRONMENT: true };
+    Object.assign(globalThis, browserGlobals);
+    const { createRoot }: typeof import('react-dom/client') = require('react-dom/client');
+    const element = document.createElement('div');
+    document.body.append(element);
+    const root = createRoot(element as unknown as HTMLElement);
+    const api = { cancelPersonalStatus(args: unknown) { calls.push(args); return Promise.resolve(false); } };
+    const fn = field(modules(undefined, api, [], undefined, chunks)(target), 'default');
+    const click = async (node: import('happy-dom').HTMLElement | null | undefined) => {
+      assert.ok(node);
+      await React.act(async () => node.click());
+    };
+    const findButton = (label: string) => [...element.querySelectorAll('button')].find(node => node.textContent === label);
+    let bubbledClicks = 0;
+    try {
+      await React.act(async () => root.render(React.createElement('div', {
+        onClick: () => { bubbledClicks++; },
+      }, React.createElement(() => {
+        const content = call(fn, [{ onStatusOption: { ...valid, icon: 'ok' }, showCancel: true, isMobile: true }]);
+        assert.ok(React.isValidElement(content));
+        return content;
+      }))));
+      assert.deepEqual(chunks, [], 'Mobile status renders before loading the confirmation popup');
+      const opener = element.querySelector<typeof element>('i[icon=\"close\"]');
+      await click(opener);
+      assert.ok(findButton('确认'));
+      await click(findButton('取消'));
+      assert.equal(findButton('确认'), undefined);
+      assert.deepEqual(calls, []);
+
+      await click(opener);
+      const beforeConfirm = bubbledClicks;
+      await click(findButton('确认'));
+      assert.equal(bubbledClicks, beforeConfirm, 'Confirmation stops propagation');
+      assert.deepEqual(calls, [{ statusId: valid.statusId }]);
+      assert.ok(findButton('确认'), 'A failed cancellation keeps the confirmation open');
+      if (!before) {
+        assert.deepEqual(chunks, ['antd-mobile/es/components/popup', 'antd-mobile/es/components/button']);
+      }
+    } finally {
+      await React.act(async () => root.unmount());
+      for (const key of Object.keys(browserGlobals)) Reflect.deleteProperty(globalThis, key);
+      await browser.happyDOM.close();
+    }
   });
   await test('request rejection keeps the original unhandled derived rejection visible', async () => {
     const failure = new Error('asynchronous cancellation failure');

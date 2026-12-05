@@ -17,13 +17,13 @@ import { isLeftAppNavigation } from 'src/utils/appNavigation';
 const ControlTag = styled.div`
   line-height: 24px;
   padding: 0 var(--space-3);
-  border-radius: 16px;
-  background: #d8eeff;
+  border-radius: var(--radius-xl);
+  background: var(--color-primary-bg);
   color: var(--color-link-hover);
   border: 1px solid var(--color-primary-transparent);
   &.invalid {
     color: var(--color-error-text);
-    background: rgba(244, 67, 54, 0.06);
+    background: var(--color-error-6);
     border-color: var(--color-error);
   }
 `;

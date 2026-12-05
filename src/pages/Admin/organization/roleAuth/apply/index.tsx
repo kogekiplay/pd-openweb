@@ -56,8 +56,12 @@ const Wrap = styled.div`
   }
 `;
 
-export default class ApplyRole extends React.Component<any, any> {
-  constructor(props) {
+interface ApplyRoleProps {
+  authority?: unknown;
+}
+
+export default class ApplyRole extends React.Component<ApplyRoleProps, any> {
+  constructor(props: ApplyRoleProps) {
     super(props);
   }
 

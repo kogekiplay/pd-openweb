@@ -47,8 +47,16 @@ export interface EncryptDetailState {
   currentTab: number;
 }
 
-class EncryptDetail extends Component<any, EncryptDetailState> {
-  constructor(props) {
+interface EncryptDetailProps {
+  onCancel?: (() => void) | undefined;
+  projectId?: string | undefined;
+  encryptRuleId?: string | undefined;
+  ruleDetail?: Record<string, unknown> | undefined;
+  updateCurrentRow?: ((data: Record<string, unknown>) => void) | undefined;
+}
+
+class EncryptDetail extends Component<EncryptDetailProps, EncryptDetailState> {
+  constructor(props: EncryptDetailProps) {
     super(props);
     this.state = {
       currentTab: 1,
@@ -96,4 +104,4 @@ class EncryptDetail extends Component<any, EncryptDetailState> {
   }
 }
 
-export const encryptDetailCon = props => FunctionWrap(EncryptDetail, { ...props });
+export const encryptDetailCon = (props: EncryptDetailProps) => FunctionWrap(EncryptDetail, { ...props });

@@ -92,8 +92,6 @@ const ciUtils = loadCiUtils(require('./utils.ts'));
 const { htmlTemplatesPath, getEntryName, getEntryFromHtml } = ciUtils;
 const { apiServer, webpackPublicPath } = decodePublishConfig(require('./publishConfig.ts'));
 const isProduction = process.env['NODE_ENV'] === 'production';
-const buildPath = path.join(__dirname, '../build');
-const htmlDestPath = path.join(__dirname, '../build/files');
 const execSync: typeof import('child_process').execSync = require('child_process').execSync;
 const version = execSync('git log --format="%H" -n 1').toString().trim();
 const devCommonEntries = ['node_modules', 'cookies', 'vendors', 'worksheet', 'common', 'globals'];
@@ -121,7 +119,7 @@ function getPublicPath(type: string): string {
   return type === 'index' ? publicPath : publicPath.replace('/dist/pack/', `/dist/${type}/pack/`);
 }
 
-async function destHtml(filename: string, html: string): Promise<void> {
+async function destHtml(htmlDestPath: string, filename: string, html: string): Promise<void> {
   fs.writeFileSync(
     path.join(htmlDestPath, filename),
     isProduction
@@ -146,7 +144,8 @@ function safeJsonForInlineScript(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
-async function generate(): Promise<void> {
+async function generate(buildPath = path.join(__dirname, '../build')): Promise<void> {
+  const htmlDestPath = path.join(buildPath, 'files');
   mkdir(htmlDestPath);
   const entryFilesByType = new Map<string, unknown>();
   for (const filename of fs.readdirSync(htmlTemplatesPath).filter((name: string) => name.endsWith('.html'))) {
@@ -295,7 +294,7 @@ async function generate(): Promise<void> {
         .eq(0);
 
       if (!$entryScript[0]) {
-        await destHtml(filename, $.html());
+        await destHtml(htmlDestPath, filename, $.html());
         continue;
       }
 
@@ -341,9 +340,9 @@ async function generate(): Promise<void> {
         }
       }
 
-      await destHtml(filename, $.html());
+      await destHtml(htmlDestPath, filename, $.html());
     } else {
-      await destHtml(filename, $.html());
+      await destHtml(htmlDestPath, filename, $.html());
     }
   }
 }

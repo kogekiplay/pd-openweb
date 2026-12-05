@@ -17,7 +17,7 @@ const Con = styled.div`
   }
 `;
 
-export default function EditableText(props) {
+export default function EditableText(props: { value: string; onChange: (value: string) => void }) {
   const { onChange } = props;
   const ref = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(props.value);

@@ -3,7 +3,7 @@ import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { QiniuUpload } from 'ming-ui';
+import { Icon, QiniuUpload } from 'ming-ui';
 import { addLinkFile } from 'ming-ui/functions';
 import RecordInfoContext from 'worksheet/common/recordInfo/RecordInfoContext';
 import GenScanUploadQr from 'worksheet/components/GenScanUploadQr';
@@ -961,7 +961,7 @@ export default class UploadFiles extends Component<any, any> {
               this.nativeFile = nativeFile;
             }}
           >
-            <i className="icon icon-file_upload textSecondary Font19" />
+            <Icon icon="file_upload" className="textSecondary Font19" />
             <span>{_l('本地')}</span>
           </div>
         </QiniuUpload>
@@ -1020,19 +1020,19 @@ export default class UploadFiles extends Component<any, any> {
                 !_.get(window, 'shareState.isPublicFormPreview') &&
                 !_.get(window, 'shareState.isPublicWorkflowRecord') && (
                   <div className="flexRow valignWrapper" onClick={this.onOpenFolderSelectDialog.bind(this)}>
-                    <i className="icon icon-folder textSecondary Font18" />
+                    <Icon icon="folder" className="textSecondary Font18" />
                     <span>{_l('知识')}</span>
                   </div>
                 )}
               {canAddLink && (
                 <div className="flexRow valignWrapper" onClick={this.openLinkDialog.bind(this)}>
-                  <i className="icon icon-link2 textSecondary Font19" />
+                  <Icon icon="link2" className="textSecondary Font19" />
                   <span>{_l('链接文件')}</span>
                 </div>
               )}
               {allowcamera && canPcUpload && (
                 <div className="flexRow valignWrapper" onClick={this.openPcCameraDialog.bind(this)}>
-                  <i className="icon icon-switch_camera textSecondary Font19" />
+                  <Icon icon="switch_camera" className="textSecondary Font19" />
                   <span>{_l('摄像头')}</span>
                 </div>
               )}
@@ -1065,7 +1065,7 @@ export default class UploadFiles extends Component<any, any> {
                   }}
                 >
                   <div className="flexRow valignWrapper">
-                    <i className="icon icon-zendeskHelp-qrcode textSecondary Font19" />
+                    <Icon icon="zendeskHelp-qrcode" className="textSecondary Font19" />
                     <span>{_l('扫码上传')}</span>
                   </div>
                 </GenScanUploadQr>

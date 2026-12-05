@@ -165,6 +165,14 @@ export default class SelectOrgRole extends Component<any, any> {
             <Icon
               icon="close"
               className="textTertiary Font15"
+              style={{
+                minWidth: 36,
+                minHeight: 36,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '-6px -10px -6px 0',
+              }}
               onClick={() => {
                 const { selectedOrgRole } = this.state;
                 this.setState({

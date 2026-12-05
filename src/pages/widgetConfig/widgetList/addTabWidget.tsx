@@ -7,13 +7,15 @@ import _ from 'lodash';
 import { Dialog } from 'ming-ui';
 import functionWrap from 'ming-ui/components/FunctionWrap';
 
+type AddTabWidgetProps = { tabposition?: string | undefined; handleOk: (position: string, close: () => void) => void };
+
 const TAB_POSITION_TYPE = [
   { value: '2', text: _l('顶部'), img: tabTopImg },
   { value: '1', text: _l('底部'), img: tabBottomImg },
   { value: '3', text: _l('左侧'), img: tabLeftImg },
 ];
 
-function AddTabWidget(props) {
+function AddTabWidget(props: AddTabWidgetProps) {
   const { tabposition, handleOk } = props;
   const [visible, setVisible] = useState(true);
   const [position, setPosition] = useState('2');
@@ -67,6 +69,6 @@ function AddTabWidget(props) {
   );
 }
 
-export default function addTabWidget(props) {
+export default function addTabWidget(props: AddTabWidgetProps) {
   return functionWrap(AddTabWidget, props);
 }

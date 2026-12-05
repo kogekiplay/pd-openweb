@@ -48,7 +48,7 @@ const RedDot = styled.div`
   right: 2px;
   width: 6px;
   height: 6px;
-  border-radius: 100%;
+  border-radius: var(--radius-circle);
   background-color: var(--color-error);
 `;
 
@@ -80,7 +80,7 @@ const FilterItem = styled.div`
       height: 28px;
       box-sizing: border-box;
       border: 1px solid var(--color-border-secondary);
-      border-radius: 20px;
+      border-radius: var(--radius-pill);
       cursor: pointer;
       line-height: 26px;
       font-size: var(--font-xs);
@@ -111,7 +111,7 @@ const FilterItem = styled.div`
     display: flex;
     justify-content: center;
     align-items: center;
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     top: 5px;
     right: 0;
     color: var(--color-text-disabled);
@@ -168,7 +168,7 @@ const SourceListBox = styled.div`
       align-items: center;
       width: 32px;
       height: 32px;
-      border-radius: 16px;
+      border-radius: var(--radius-xl);
       margin-right: var(--space-2);
       font-size: var(--font-lg);
       min-width: 32px;

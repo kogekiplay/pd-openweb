@@ -21,8 +21,8 @@ const Wrap = styled.div`
     isplay: flex;
     align-items: center;
     padding: var(--space-2);
-    background: rgba(0, 0, 0, 0.1);
-    border-radius: 8px;
+    background: var(--color-overlay-ink-10);
+    border-radius: var(--radius-md);
     margin: 0 5px 0 10px;
     cursor: pointer;
     width: max-content;
@@ -54,7 +54,7 @@ const Wrap = styled.div`
     margin: 0 2px 0 6px;
   }
   .isUpgrade {
-    border-radius: 13px;
+    border-radius: var(--radius-pill);
     color: var(--color-white);
     line-height: 22px;
     box-sizing: border-box;
@@ -67,7 +67,7 @@ const Wrap = styled.div`
   }
   .count {
     color: var(--color-white);
-    border-radius: 20px;
+    border-radius: var(--radius-pill);
     min-width: 20px;
     height: 20px;
     /* 徽标底用实心档：白字压 --color-error 只有 3.68，而徽标是 12px 白字、要 4.5；换成 --color-error-solid 后 5.62。

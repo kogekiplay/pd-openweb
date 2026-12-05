@@ -64,7 +64,7 @@ const ConvertingMask = styled.div`
   position: absolute;
   width: 100%;
   height: 100%;
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--color-background-overlay-white);
   z-index: 20;
   display: flex;
   justify-content: center;

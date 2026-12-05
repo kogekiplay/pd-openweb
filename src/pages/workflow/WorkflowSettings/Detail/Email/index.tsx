@@ -1,7 +1,7 @@
 import { Component, Fragment } from 'react';
 import { shallowEqual } from 'react-redux';
 import _ from 'lodash';
-import { Checkbox, Dropdown, LoadDiv, PriceTip, Radio, RichText, ScrollView } from 'ming-ui';
+import { Checkbox, Dropdown, Icon, LoadDiv, PriceTip, Radio, RichText, ScrollView } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import flowNode from '../../../api/flowNode';
 import agentApi from 'src/api/agent';
@@ -405,7 +405,7 @@ export default class Email extends Component<any, any> {
           className="flexRow mTop15 colorPrimary workflowDetailAddBtn"
           onClick={() => this.setState({ showSelectUserDialog: true })}
         >
-          <i className="Font28 icon-task-add-member-circle mRight10" />
+          <Icon icon="task-add-member-circle" className="Font28 mRight10" />
           {_l('选择人员、邮箱地址或输入邮箱')}
           <SelectUserDropDown
             appId={this.props.relationType === RELATION_TYPE.APP ? this.props.relationId : ''}
@@ -434,7 +434,7 @@ export default class Email extends Component<any, any> {
               className="flexRow mTop15 colorPrimary workflowDetailAddBtn"
               onClick={() => this.setState({ showSelectCCUserDialog: true })}
             >
-              <i className="Font28 icon-task-add-member-circle mRight10" />
+              <Icon icon="task-add-member-circle" className="Font28 mRight10" />
               {_l('选择人员、邮箱地址或输入邮箱')}
               <SelectUserDropDown
                 appId={this.props.relationType === RELATION_TYPE.APP ? this.props.relationId : ''}
@@ -465,7 +465,7 @@ export default class Email extends Component<any, any> {
               className="flexRow mTop15 colorPrimary workflowDetailAddBtn"
               onClick={() => this.setState({ showSelectBCUserDialog: true })}
             >
-              <i className="Font28 icon-task-add-member-circle mRight10" />
+              <Icon icon="task-add-member-circle" className="Font28 mRight10" />
               {_l('选择人员、邮箱地址或输入邮箱')}
               <SelectUserDropDown
                 appId={this.props.relationType === RELATION_TYPE.APP ? this.props.relationId : ''}
@@ -517,7 +517,7 @@ export default class Email extends Component<any, any> {
                       className="pointer textSecondary hoverColorPrimary"
                       onClick={() => this.setState({ showMJMLEditorDialog: true, mjmlEditIndex: i })}
                     >
-                      <i className="icon-edit Font15 mRight6" />
+                      <Icon icon="edit" className="Font15 mRight6" />
                       {_l('编辑')}
                     </div>
                   ) : (
@@ -526,7 +526,7 @@ export default class Email extends Component<any, any> {
                       onClick={this.insertFields}
                       style={{ visibility: emailContentType !== CONTENT_TYPE.TEXT ? 'visible' : 'hidden' }}
                     >
-                      <i className="icon-workflow_other Font14" />
+                      <Icon icon="workflow_other" className="Font14" />
                       {_l('节点对象')}
                     </div>
                   )}
@@ -653,7 +653,7 @@ export default class Email extends Component<any, any> {
                             '为提升邮件兼容性，富文本内容将在发送时转换为邮件兼容格式，部分复杂样式可能无法完全保留，请预览确认最终效果。',
                           )}
                         >
-                          <i className="icon-info Font16 mLeft5 textTertiary" />
+                          <Icon icon="info" className="Font16 mLeft5 textTertiary" />
                         </Tooltip>
                       </Fragment>
                     )}

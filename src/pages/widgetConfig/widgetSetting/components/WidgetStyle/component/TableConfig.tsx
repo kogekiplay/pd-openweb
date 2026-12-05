@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment } from 'react';
 import cx from 'classnames';
 import { Icon, RadioGroup } from 'ming-ui';
@@ -22,7 +23,7 @@ const SHEETTYPE_DISPLAY_LIST = [
   },
 ];
 
-export default function TableConfig(props) {
+export default function TableConfig(props: { data: FormControl; onChange: (change: Partial<FormControl>) => void }) {
   const { data, onChange } = props;
   const {
     direction = '0',

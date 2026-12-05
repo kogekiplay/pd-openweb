@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment, useEffect } from 'react';
 import _ from 'lodash';
 import { RadioGroup } from 'ming-ui';
@@ -18,7 +19,7 @@ const DISPLAY_OPTIONS = [
   },
 ];
 
-export default function UserPicker(props) {
+export default function UserPicker(props: { data: FormControl; onChange: (change: Partial<FormControl>) => void; from?: number | string | undefined; enableState?: boolean | undefined; fromExcel?: boolean | undefined }) {
   const { from, data, onChange, enableState, fromExcel } = props;
   const { enumDefault, advancedSetting = {}, controlId } = data;
   const { usertype } = advancedSetting;

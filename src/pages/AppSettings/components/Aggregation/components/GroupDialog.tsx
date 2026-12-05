@@ -86,9 +86,9 @@ const WrapItem = styled.div(
     font-size: var(--font-md);
   }
   &:hover {
-    background: rgba(230, 247, 255, 0.61);
+    background: var(--color-primary-transparent-light);
     .leftCon:not(.tit) {
-      background: rgba(230, 247, 255, 0.61);
+      background: var(--color-primary-transparent-light);
       .num {
         opacity: 0;
       }
@@ -107,7 +107,7 @@ const WrapItem = styled.div(
     .conByWorksheet {
     }
     .titleConByWorksheet {
-      background: rgba(230, 247, 255, 0.61);
+      background: var(--color-primary-transparent-light);
     }
   }
   .joinCon {

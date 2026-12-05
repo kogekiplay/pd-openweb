@@ -46,7 +46,7 @@ const SuccessDialogContent = styled.div`
     height: 42px;
     border: 1px solid var(--color-border-primary);
     border-radius: var(--radius-sm);
-    background: var(--color-bg-primary);
+    background: var(--color-background-primary);
     line-height: 40px;
     font-size: var(--font-md);
     color: var(--color-text-title);

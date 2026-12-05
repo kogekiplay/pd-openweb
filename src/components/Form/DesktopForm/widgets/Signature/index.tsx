@@ -6,7 +6,7 @@ import _, { get } from 'lodash';
 // signature_pad 5 的 exports 映射只有 '.'，深子路径 dist/signature_pad 已被封死。
 import SignaturePad from 'signature_pad';
 import styled from 'styled-components';
-import { Button } from 'ming-ui';
+import { Button, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ClickAway from 'ming-ui/components/ClickAway';
 import accountSettingAjax from 'src/api/accountSetting';
@@ -458,7 +458,7 @@ const Signature = props => {
           }}
         >
           <div className={cx('signatureFromMobile', { showLast })}>
-            <i className="icon icon-zendeskHelp-qrcode Font18"></i>
+            <Icon icon="zendeskHelp-qrcode" className="Font18" />
             {_l('扫码签名')}
           </div>
         </GenScanUploadQr>
@@ -489,7 +489,7 @@ const Signature = props => {
             <SignaturePopup onClick={e => e.nativeEvent.stopImmediatePropagation()} className="noSelect">
               <div className="header">
                 <span className="textPrimary">{_l('请在下方空白区域横向书写签名')}</span>
-                <i onClick={closePopup} className="Font18 icon-close"></i>
+                <Icon onClick={closePopup} icon="close" className="Font18" />
               </div>
               {lastInfo ? (
                 <div className="signatureCanvas">
@@ -513,7 +513,7 @@ const Signature = props => {
                 e.nativeEvent.stopImmediatePropagation();
               }}
             >
-              <i className="icon-e-signature Font17 textTertiary"></i>
+              <Icon icon="e-signature" className="Font17 textTertiary" />
               <span className="mLeft5 text overflow_ellipsis">{_l('添加签名')}</span>
             </GrayButton>
             {allowappupload && (
@@ -535,7 +535,7 @@ const Signature = props => {
                 <div>
                   <Tooltip title={_l('从移动设备输入')} placement="bottom" mouseEnterDelay={0}>
                     <GrayButton type="ghostgray" className="iconButton">
-                      <i className="icon icon-mobile Font20 textTertiary"></i>
+                      <Icon icon="mobile" className="Font20 textTertiary" />
                     </GrayButton>
                   </Tooltip>
                 </div>
@@ -571,7 +571,7 @@ const Signature = props => {
         >
           <div className="remove" onClick={removeSignature}>
             <CardButton>
-              <i className="icon icon-close" />
+              <Icon icon="close" />
             </CardButton>
           </div>
         </SignatureWrap>

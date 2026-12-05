@@ -8,7 +8,7 @@ import ContactsHiddenWrap from './contactsHidden';
 import UseInfoDisplaySettings from './UseInfoDisplaySettings';
 
 export default class Account extends Component<any, any> {
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.state = {
       showDialogSettingInviteRules: false,
@@ -70,7 +70,7 @@ export default class Account extends Component<any, any> {
         {showDialogSettingInviteRules && (
           <DialogSettingInviteRules
             showDialogSettingInviteRules={showDialogSettingInviteRules}
-            setValue={({ showDialogSettingInviteRules }) => this.setState({ showDialogSettingInviteRules })}
+            setValue={({ showDialogSettingInviteRules }: { showDialogSettingInviteRules: boolean }) => this.setState({ showDialogSettingInviteRules })}
             projectId={projectId}
           />
         )}

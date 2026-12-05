@@ -27,7 +27,7 @@ export const formatDateWithWeekday = dateStr => {
 
 export const getWeekTitle = (dates: moment.Moment[]) => {
   const start = dates[0];
-  const end = dates.at(-1);
+  const end = dates[dates.length - 1];
   if (!start || !end) return undefined;
   const sameYear = start.year() === end.year();
   const sameMonth = start.isSame(end, 'month');

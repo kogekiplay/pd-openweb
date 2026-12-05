@@ -90,7 +90,7 @@ export default function LayoutChangedIcon(props) {
                       text={_l('同时将列样式应用到其它所有表格视图')}
                       onClick={() => (cache.current.isApplyAll = !cache.current.isApplyAll)}
                       style={{
-                        color: '#333',
+                        color: 'var(--color-text-primary)',
                         userSelect: 'none',
                         fontSize: '14px',
                       }}

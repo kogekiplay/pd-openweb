@@ -873,7 +873,7 @@ export default class ConfigControl extends Component<any, any> {
                     '支持的字段类型：文本、电话、邮箱、证件、自动编号、记录ID、成员(单选)。选择多个字段时需同时匹配("且"关系)，最多支持5个字段',
                   )}
                 >
-                  <i className="icon-help textTertiary Font16 mLeft8 LineHeight36" />
+                  <Icon icon="help" className="textTertiary Font16 mLeft8 LineHeight36" />
                 </Tooltip>
               </Fragment>
             )}
@@ -902,7 +902,7 @@ export default class ConfigControl extends Component<any, any> {
                     </span>
                   }
                 >
-                  <i className="icon-help textTertiary Font16 mLeft5" />
+                  <Icon icon="help" className="textTertiary Font16 mLeft5" />
                 </Tooltip>
                 {!!skipSize && (
                   <div
@@ -1037,7 +1037,7 @@ export default class ConfigControl extends Component<any, any> {
               </span>
             }
           >
-            <i className="icon-help textTertiary Font16" />
+            <Icon icon="help" className="textTertiary Font16" />
           </Tooltip>
           <div className="textTertiary mLeft5">{_l('匹配：')}</div>
 
@@ -1092,7 +1092,7 @@ export default class ConfigControl extends Component<any, any> {
               </span>
             }
           >
-            <i className="icon-help textTertiary Font16" />
+            <Icon icon="help" className="textTertiary Font16" />
           </Tooltip>
           <div className="textTertiary mLeft5">{_l('匹配：')}</div>
 
@@ -1276,9 +1276,10 @@ export default class ConfigControl extends Component<any, any> {
                         {/** 映射箭头图标 */}
                         <div className="controlSeparate">
                           {!notSupport && (
-                            <i
+                            <Icon
+                              icon="backspace"
                               className={cx(
-                                'icon-backspace Font18',
+                                'Font18',
                                 (_.find(controlMapping, item => item.ControlId === controlItem.controlId) || {})
                                   .ColumnNum
                                   ? 'colorPrimary'
@@ -1308,7 +1309,7 @@ export default class ConfigControl extends Component<any, any> {
                                   <Tooltip
                                     title={_l('勾选后，当匹配不到已有选项时会添加为新的选项。未勾选时，则导入为空')}
                                   >
-                                    <i className="icon-help textTertiary Font16" />
+                                    <Icon icon="help" className="textTertiary Font16" />
                                   </Tooltip>
                                   <span className="textSecondary mRight8 mLeft5">{_l('添加选项')}</span>
                                   <Checkbox

@@ -41,7 +41,7 @@ const WrapCon = styled.div`
     }
   }
   .owerItem {
-    border-radius: 26px;
+    border-radius: var(--radius-pill);
     background: var(--color-background-secondary);
     height: 26px;
     line-height: 26px;
@@ -144,13 +144,13 @@ const WrapCon = styled.div`
     width: 85px;
   }
   .logo {
-    border-radius: 7px;
+    border-radius: var(--radius-md);
     & > div {
       margin: 0 auto;
     }
   }
   .boderRadAll_7 {
-    border-radius: 7px !important;
+    border-radius: var(--radius-md) !important;
   }
   .disable {
     background: var(--color-text-disabled);

@@ -63,7 +63,9 @@ const Wrap = styled.div`
   }
 `;
 
-export default function DataMirror(props) {
+export default function DataMirror(props: {
+  currentProjectId?: string | undefined;
+}) {
   const [{ show, version }, setState] = useSetState({
     show: false,
     version: JSON.stringify(Math.random()),

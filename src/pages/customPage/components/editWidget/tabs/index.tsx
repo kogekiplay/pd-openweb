@@ -28,9 +28,9 @@ const ContentWrap = styled.div`
     }
   }
   &.cardStyleWrap {
-    border-radius: 6px;
-    border: 1px solid var(--widget-color, #fff);
-    background-color: var(--widget-color, #fff);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--widget-color, var(--color-background-card));
+    background-color: var(--widget-color, var(--color-background-card));
     .tabsHeader {
       position: relative;
       top: -1px;
@@ -46,7 +46,7 @@ const ContentWrap = styled.div`
     }
   }
   &.editableWrap {
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     border: 1px dashed var(--border-color);
     .tabsHeader {
       position: relative;
@@ -336,8 +336,8 @@ export const Tabs = props => {
       })}
       style={{
         '--app-primary-color': themeColor,
-        '--border-color': isDark ? '#e6e6e633' : '#bdbdbd',
-        '--hover-bg-color': isDark ? '#f5f5f533' : '#f5f5f5',
+        '--border-color': isDark ? '#e6e6e633' : 'var(--color-border-hover)',
+        '--hover-bg-color': isDark ? '#f5f5f533' : 'var(--color-background-hover)',
       }}
     >
       <div

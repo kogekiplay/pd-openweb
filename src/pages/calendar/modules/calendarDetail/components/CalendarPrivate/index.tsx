@@ -2,7 +2,11 @@ import PropTypes from 'prop-types';
 import { Tooltip } from 'ming-ui/antd-components';
 import Checkbox from 'ming-ui/components/Checkbox';
 
-function CalendarPrivate(props) {
+function CalendarPrivate(props: {
+  isPrivate?: boolean | undefined;
+  createUser?: string | undefined;
+  changePrivacy?: (() => void) | undefined;
+}) {
   const { isPrivate, createUser, changePrivacy } = props;
   const isCreateUser = createUser === md.global.Account.accountId;
   return (

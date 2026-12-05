@@ -37,7 +37,14 @@ const RedMenuItem = styled(MenuItem)`
   color: var(--color-error);
 `;
 
-export default function OptionColumn({ isDirOption, onAdd, onEdit, onDelete, onLog, hideDelete = false }) {
+export default function OptionColumn({ isDirOption, onAdd, onEdit, onDelete, onLog, hideDelete = false }: {
+  isDirOption?: boolean | undefined;
+  onAdd?: (() => void) | undefined;
+  onEdit: () => void;
+  onDelete: () => void;
+  onLog?: (() => void) | undefined;
+  hideDelete?: boolean | undefined;
+}) {
   const [visible, setVisible] = useState(false);
 
   const onDeleteVar = () => {
@@ -75,7 +82,7 @@ export default function OptionColumn({ isDirOption, onAdd, onEdit, onDelete, onL
               <MenuItem
                 onClick={() => {
                   setVisible(false);
-                  onAdd();
+                  onAdd!();
                 }}
               >
                 {_l('添加变量')}
@@ -93,7 +100,7 @@ export default function OptionColumn({ isDirOption, onAdd, onEdit, onDelete, onL
                 <MenuItem
                   onClick={() => {
                     setVisible(false);
-                    onLog();
+                    onLog!();
                   }}
                 >
                   {_l('日志')}

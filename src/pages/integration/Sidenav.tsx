@@ -53,9 +53,9 @@ const Wrap = styled.div`
 `;
 
 class Sidenav extends React.Component<any, any> {
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Readonly<{ match?: { params?: { type?: string | undefined } } }>) {
     if (!shallowEqual(prevProps, this.props)) {
-      const { params = {} } = this.props.match;
+      const { params = {} } = (this.props as { match: { params?: { type?: string | undefined } } }).match;
       !params.type ? localStorage.removeItem('integrationUrl') : safeLocalStorageSetItem(`integrationUrl`, params.type);
     }
   }

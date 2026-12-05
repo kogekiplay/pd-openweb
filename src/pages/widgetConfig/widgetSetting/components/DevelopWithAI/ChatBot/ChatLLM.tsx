@@ -28,7 +28,7 @@ const Container = styled.div`
     font-size: var(--font-xs);
     width: 260px;
     background-color: var(--color-background-primary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     box-shadow: inset 0 0 0 2px rgba(189, 189, 189, 0.2);
     position: relative;
     padding: 10px var(--space-5);
@@ -153,7 +153,7 @@ const AbortButton = styled.div`
   right: 14px;
   width: 22px;
   height: 22px;
-  border-radius: 24px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-background-inverse);
   display: flex;
   align-items: center;
@@ -162,7 +162,7 @@ const AbortButton = styled.div`
   .square {
     width: 8px;
     height: 8px;
-    border-radius: 1px;
+    border-radius: var(--radius-xs);
     background-color: var(--color-background-primary);
   }
   &:hover {
@@ -191,7 +191,7 @@ const ScrollToBottomButton = styled.div`
   color: var(--color-text-title);
   width: 30px;
   height: 30px;
-  border-radius: 30px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-background-primary);
   border: 1px solid var(--color-border-primary);
   display: flex;

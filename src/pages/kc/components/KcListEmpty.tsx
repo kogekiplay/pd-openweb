@@ -2,7 +2,13 @@ import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { PICK_TYPE } from '../constant/enum';
 
-export default function KcListEmpty(props) {
+export default function KcListEmpty(props: {
+  isReadOnly?: boolean | undefined;
+  isRecycle?: boolean | undefined;
+  root?: number | object | undefined;
+  keywords?: string | undefined;
+  openUploadAssistant?: (() => void) | undefined;
+}) {
   const { isReadOnly, isRecycle, root, keywords, openUploadAssistant } = props;
   let iconClassName;
   let statusText;

@@ -1,9 +1,10 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment } from 'react';
 import { Dropdown } from 'ming-ui';
 import { RELATION_OPTIONS } from '../../config/setting';
 import { SettingItem } from '../../styled';
 
-export default function Relation({ data, onChange }) {
+export default function Relation({ data, onChange }: { data: FormControl; onChange: (change: Partial<FormControl>) => void }) {
   return (
     <Fragment>
       <SettingItem>

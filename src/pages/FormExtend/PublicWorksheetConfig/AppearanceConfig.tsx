@@ -37,7 +37,7 @@ const Con = styled.div`
     }
     .mask {
       opacity: 0;
-      background-color: rgba(0, 0, 0, 0.6);
+      background-color: var(--color-background-overlay);
       position: absolute;
       top: 0;
       left: 0;
@@ -96,7 +96,7 @@ const ThemeColorWrapper = styled.ul`
         width: 30px;
         height: 30px;
         border-radius: 50%;
-        background-color: rgba(0, 0, 0, 0.2);
+        background-color: var(--color-overlay-ink-20);
       }
     }
     & > .icon {
@@ -106,7 +106,8 @@ const ThemeColorWrapper = styled.ul`
     }
     &.isLight {
       & > .icon {
-        color: rgba(0, 0, 0, 0.45);
+        color: var(--color-black);
+        opacity: 0.45;
       }
     }
   }

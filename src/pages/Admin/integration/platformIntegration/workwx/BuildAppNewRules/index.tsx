@@ -138,8 +138,16 @@ export interface BuildAppNewRulesState {
   url?: string | undefined;
 }
 
-export default class BuildAppNewRules extends Component<any, BuildAppNewRulesState> {
-  constructor(props) {
+interface BuildAppNewRulesProps {
+  status?: number | undefined;
+  editWXProjectSettingStatus?: unknown;
+  isPassApply?: boolean | undefined;
+  stepRender?: (() => React.ReactNode) | undefined;
+  projectId: string;
+}
+
+export default class BuildAppNewRules extends Component<BuildAppNewRulesProps, BuildAppNewRulesState> {
+  constructor(props: BuildAppNewRulesProps) {
     super(props);
     this.state = {
       step: props.status === 0 ? 2 : 1,
@@ -153,7 +161,7 @@ export default class BuildAppNewRules extends Component<any, BuildAppNewRulesSta
 
   // 获取二维码链接
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: BuildAppNewRulesProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (!_.isEqual(prevProps.status, this.props.status)) {
         this.setState({

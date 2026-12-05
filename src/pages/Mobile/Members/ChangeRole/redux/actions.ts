@@ -1,7 +1,8 @@
+import type { AppDispatch } from 'src/redux/types';
 import ajaxRequest from 'src/api/appManagement';
 import { getTranslateInfo } from 'src/utils/app';
 
-export const getMembersList = (appId: string) => dispatch => {
+export const getMembersList = (appId: string) => (dispatch: AppDispatch) => {
   dispatch({
     type: 'MOBILE_ROLE_LIST_FETCH_START',
   });
@@ -37,8 +38,18 @@ export const removeUserToRole =
     projectOrganizeIds,
     jobIds,
     departmentTreeIds,
+  }: {
+    projectId?: string | undefined;
+    appId?: string | undefined;
+    sourceAppRoleId?: string | undefined;
+    resultAppRoleIds?: string[] | undefined;
+    userIds?: string[] | undefined;
+    departmentIds?: string[] | undefined;
+    projectOrganizeIds?: string[] | undefined;
+    jobIds?: string[] | undefined;
+    departmentTreeIds?: string[] | undefined;
   }) =>
-  dispatch => {
+  (dispatch: AppDispatch) => {
     // dispatch({
     //   type: 'MOBILE_ROLE_MOVE_FETCH_START',
     // });

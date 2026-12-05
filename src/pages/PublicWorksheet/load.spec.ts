@@ -5,7 +5,9 @@ const path: typeof import('node:path') = require('node:path');
 const harness: SpecHarness = require('../../../scripts/spec-harness.ts');
 
 function load(file: string, mocks: Record<string, unknown>, globals: Record<string, unknown> = {}) {
-  const compiled = harness.transformFileSync(path.join(__dirname, file));
+  const compiled = harness.transformFileSync(path.join(__dirname, file), {
+    plugins: ['@babel/plugin-transform-dynamic-import', '@babel/plugin-transform-modules-commonjs'],
+  });
   assert.ok(compiled?.code);
   const module = { exports: {} };
   new Function('module', 'exports', 'require', ...Object.keys(globals), compiled.code)(
@@ -25,6 +27,7 @@ async function main() {
   const messages: unknown[] = [];
   const window = {
     location,
+    isWeiXin: false,
     addEventListener() {},
     removeEventListener() {},
     parent: { postMessage: (...args: unknown[]) => messages.push(args) },
@@ -43,6 +46,9 @@ async function main() {
     controls: [],
     abilityExpand: { autoFillField: {} },
   };
+  const shareImports: Array<ReturnType<typeof harness.deferred<{ default: (options: unknown) => void }>>> = [];
+  const shareCalls: unknown[] = [];
+  let name = 'Initial';
   let failure = '';
   let requests = 0;
   const action = load('action.ts', {
@@ -52,7 +58,7 @@ async function main() {
       async getPublicWorksheet() {
         requests++;
         if (failure === 'restriction') throw { errorCode: 300016 };
-        return { ...data, cacheDraft: failure === 'form' };
+        return { ...data, name, cacheDraft: failure === 'form' };
       },
     },
     'src/api/worksheet': {
@@ -105,6 +111,12 @@ async function main() {
     ...Object.fromEntries(stubs.map(name => [name, {}])),
     './action': action,
     './enum': { FILL_STATUS },
+    'src/components/ShareCardConfig/config': { SHARECARDTYPS: { PUBLICWORKSHEET: 'public-worksheet' } },
+    get ['src/components/ShareCardConfig']() {
+      const pending = harness.deferred<{ default: (options: unknown) => void }>();
+      shareImports.push(pending);
+      return Object.assign(pending.promise, { __esModule: true });
+    },
   }, { window, location, _l: (value: string) => value, alert: (text: string) => alerts.push(text) }) as {
     default: new (props: object) => {
       state: Record<string, unknown>;
@@ -138,17 +150,49 @@ async function main() {
     assert.equal(valid.state['loadError'], true, mode);
   }
   failure = 'restriction';
+  window.isWeiXin = true;
   await valid.loadPublicWorksheet();
   assert.equal(valid.state['status'], 300016);
   assert.equal(valid.state['loadError'], false);
+  assert.equal(shareImports.length, 0, 'Restricted forms cannot load WeChat sharing');
   failure = '';
+  window.isWeiXin = false;
   await valid.loadPublicWorksheet();
   assert.equal(valid.state['status'], FILL_STATUS['NORMAL']);
   assert.deepEqual(valid.state['rules'], [{ id: 'rule' }]);
   assert.equal(valid.state['loading'], false);
   valid.notifyParentSubmitted();
   assert.deepEqual(messages, [[{ type: 'PUBLIC_WORKSHEET_SUBMITTED', worksheetId: 'sheet' }, '*']]);
+  assert.equal(shareImports.length, 0, 'Ordinary browsers cannot load WeChat sharing');
+
+  window.isWeiXin = true;
+  const share = { default: (options: unknown) => { shareCalls.push(options); } };
+  const flush = () => new Promise<void>(resolve => setImmediate(resolve));
+  name = 'Old Form';
+  await valid.loadPublicWorksheet();
+  name = 'Current Form';
+  await valid.loadPublicWorksheet();
+  const [oldImport, currentImport] = shareImports;
+  assert.ok(oldImport && currentImport);
+  currentImport.resolve(share);
+  await flush();
+  oldImport.resolve(share);
+  await flush();
+  assert.deepEqual(shareCalls, [{
+    title: 'Current Form - 公开填写',
+    desc: '请填写内容',
+    projectId: 'project',
+    worksheetId: 'sheet',
+    type: 'public-worksheet',
+  }]);
+
+  await valid.loadPublicWorksheet();
+  const lastImport = shareImports.at(-1);
+  assert.ok(lastImport && lastImport !== currentImport);
   valid.componentWillUnmount();
+  lastImport.resolve(share);
+  await flush();
+  assert.equal(shareCalls.length, 1, 'Unmounted forms cannot initialize WeChat sharing');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

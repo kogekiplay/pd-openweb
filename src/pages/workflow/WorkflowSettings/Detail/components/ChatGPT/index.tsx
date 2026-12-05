@@ -28,7 +28,7 @@ const Null = styled.div`
     width: 480px;
     min-height: 48px;
     border: 1px solid var(--color-border-secondary);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     padding: 0 14px;
   }
   .animation {
@@ -39,7 +39,7 @@ const Null = styled.div`
 const Footer = styled.div`
   textarea {
     box-shadow: var(--shadow-sm);
-    border-radius: 24px !important;
+    border-radius: var(--radius-pill) !important;
     border-width: 0 48px 0 8px !important;
     border-color: transparent !important;
     line-height: 1.15 !important;
@@ -91,7 +91,7 @@ const Footer = styled.div`
     transform: translateX(-50%);
     border: 1px solid var(--color-border-secondary);
     height: 32px;
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -128,7 +128,7 @@ const Avatar = styled.div`
 const ListContent = styled.div`
   padding: 6px;
   border: 1px solid var(--color-border-secondary);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   max-width: 100%;
   display: inline-block;
   min-height: 36px;
@@ -159,7 +159,7 @@ const ListContent = styled.div`
       word-break: break-all !important;
     }
     > pre {
-      border-radius: 8px !important;
+      border-radius: var(--radius-md) !important;
     }
   }
 `;

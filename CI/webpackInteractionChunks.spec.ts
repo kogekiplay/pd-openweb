@@ -67,6 +67,10 @@ assert.equal(groups['otherEntryScripts']!.chunks, 'all');
 assert.equal(groups['otherEntryScripts']!.name, false);
 assert.equal(groups['otherEntryScripts']!.minChunks, 2);
 assert.equal(groups['otherEntryScripts']!.minSize, 30000);
+assert.equal(groups['asyncMotion']!.name, false);
+assert.equal(groups['asyncMotion']!.chunks, 'all');
+const motionTest = groups['asyncMotion']!.test as unknown as RegExp;
+assert.ok(motionTest.test(path.resolve('node_modules/motion-dom/dist/es/index.mjs')));
 
 const source = (file: string) => fs.readFileSync(path.resolve(__dirname, '..', 'src', file), 'utf8');
 const boundaries = [
@@ -118,21 +122,42 @@ async function verifyDesktopEntryAndFileIcons() {
   try {
     write('src/common/mdcss/newfileIcons/file.png', icon);
     write('src/common/mdcss/other/small.png', icon);
+    write('src/pages/chat/containers/ChatList/icons/chat_score.png', icon);
+    write('src/pages/chat/containers/ChatList/icons/chat_other.png', icon);
+    const font = fs.readFileSync(path.resolve(__dirname, '../src/components/emotion/emotion.ttf'));
+    assert.equal(font.length, 2512);
+    write('src/components/emotion/emotion.ttf', font);
     write(sharedModule, `module.exports = ${JSON.stringify('x'.repeat(31000))};`);
+    write('node_modules/route-only/index.js', `module.exports = ${JSON.stringify('y'.repeat(31000))};`);
     write('entry.js', `
-      globalThis.assets = [require('./src/common/mdcss/newfileIcons/file.png'), require('./src/common/mdcss/other/small.png')];
+      globalThis.assets = [require('./src/common/mdcss/newfileIcons/file.png'), require('./src/common/mdcss/other/small.png'),
+        require('./src/pages/chat/containers/ChatList/icons/chat_score.png'), require('./src/pages/chat/containers/ChatList/icons/chat_other.png'),
+        require('./src/components/emotion/emotion.ttf')];
       globalThis.shared = require('./${sharedModule}');
+      globalThis.openRoute = () => import('./route');
     `);
     write('other-consumer.js', `globalThis.shared = require('./${sharedModule}');`);
-    write('standalone.js', 'globalThis.standalone = true;');
+    write('standalone.js', `globalThis.standalone = require('route-only');`);
+    write('route.js', `module.exports = require('route-only');`);
+    const legacyCalendarFixture = { apply(compiler: import('webpack').Compiler) {
+      compiler.hooks.thisCompilation.tap('LegacyCalendarFixture', compilation => {
+        compilation.hooks.processAssets.tap({
+          name: 'LegacyCalendarFixture',
+          stage: webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONS,
+        }, () => compilation.emitAsset('legacy-calendar.css', new webpack.sources.RawSource(
+          '.fc-classic-jmT{rotate:180deg}[dir=rtl] .fc-classic-jY6{rotate:none}' +
+          '[dir=rtl] .fc-classic-asP{rotate:180deg}.business{rotate:180deg}',
+        )));
+      });
+    } };
     const compiler = webpack({
       context: directory,
       mode: 'production',
-      entry: { page: './entry.js', 'other-consumer': './other-consumer.js', standalone: './standalone.js' },
+      entry: { 'index-a': './entry.js', 'other-consumer': './other-consumer.js', standalone: './standalone.js' },
       output: { path: directory, filename: '[name].js' },
       module: { rules: imageRules ?? [] },
       optimization: { ...config.optimization, concatenateModules: false, minimize: false },
-      plugins: config.plugins.filter(plugin => plugin && plugin.constructor === Object),
+      plugins: [...config.plugins.filter(plugin => plugin && plugin.constructor === Object), legacyCalendarFixture],
     });
     assert.ok(compiler);
     const stats = await new Promise<import('webpack').Stats>((resolve, reject) => {
@@ -143,7 +168,7 @@ async function verifyDesktopEntryAndFileIcons() {
     });
     assert.equal(stats.hasErrors(), false, stats.toString({ all: false, errors: true }));
     const { compilation } = stats;
-    const page = compilation.entrypoints.get('page');
+    const page = compilation.entrypoints.get('index-a');
     const consumer = compilation.entrypoints.get('other-consumer');
     const standalone = compilation.entrypoints.get('standalone');
     assert.ok(page && consumer && standalone);
@@ -153,14 +178,31 @@ async function verifyDesktopEntryAndFileIcons() {
     assert.ok(shared && !shared.name);
     assert.ok(consumer.chunks.includes(shared));
     assert.ok(!standalone.chunks.includes(shared));
+    assert.ok([...compilation.chunks].some(chunk =>
+      [...compilation.chunkGraph.getChunkModulesIterable(chunk)].some(module => module.identifier().includes('route-only')),
+    ));
+    assert.ok(page.chunks.every(chunk =>
+      [...compilation.chunkGraph.getChunkModulesIterable(chunk)].every(module => !module.identifier().includes('route-only')),
+    ));
     const asset = compilation.getAssets().find(item => /^static\/file\..+\.png$/.test(item.name));
     assert.ok(asset);
     assert.deepEqual(fs.readFileSync(path.join(directory, asset.name)), icon);
     assert.ok(!compilation.getAssets().some(item => /^static\/small\./.test(item.name)));
+    assert.ok(!compilation.getAssets().some(item => /^static\/chat_other\./.test(item.name)));
+    for (const [name, contents] of [['chat_score', icon], ['emotion', font]] as const) {
+      const emitted = compilation.getAssets().find(item => item.name.startsWith(`static/${name}.`));
+      assert.ok(emitted);
+      assert.deepEqual(fs.readFileSync(path.join(directory, emitted.name)), contents);
+    }
     const entryFiles = JSON.parse(fs.readFileSync(path.join(directory, 'initial-entry-files.json'), 'utf8'));
-    assert.deepEqual(entryFiles.page, page.getFiles());
+    assert.deepEqual(entryFiles['index-a'], page.getFiles());
     assert.deepEqual(entryFiles.standalone, standalone.getFiles());
-    assert.ok(entryFiles.page.every((file: string) => file.endsWith('.js')));
+    assert.ok(entryFiles['index-a'].every((file: string) => file.endsWith('.js')));
+    assert.equal(
+      fs.readFileSync(path.join(directory, 'legacy-calendar.css'), 'utf8'),
+      '.fc-classic-jmT{transform:rotate(180deg)}[dir=rtl] .fc-classic-jY6{transform:rotate(0deg)}' +
+      '[dir=rtl] .fc-classic-asP{transform:rotate(180deg)}.business{rotate:180deg}',
+    );
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }

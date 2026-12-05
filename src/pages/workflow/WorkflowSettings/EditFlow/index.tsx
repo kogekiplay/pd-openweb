@@ -2,7 +2,7 @@ import { Component, Fragment } from 'react';
 import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Dialog, EditingBar, LoadDiv, SvgIcon } from 'ming-ui';
+import { Dialog, EditingBar, Icon, LoadDiv, SvgIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ErrorBoundary from 'ming-ui/components/ErrorBoundary';
 import type { RootState } from 'src/redux/types';
@@ -560,8 +560,9 @@ class EditFlow extends Component<any, any> {
               <SvgIcon url={flowInfo.iconName} fill="#fff" size={22} />
             </span>
           ) : (
-            <i
-              className="workflowAvatar icon-workflow"
+            <Icon
+              icon="workflow"
+              className="workflowAvatar"
               style={{ background: flowInfo.iconColor || 'var(--color-primary)' }}
             />
           )
@@ -661,8 +662,9 @@ class EditFlow extends Component<any, any> {
         <div className={cx('workflowEditBtn', { addTop: startNodeError })}>
           <Tooltip title={_l('画布概览')}>
             <span>
-              <i
-                className={cx('icon-map hoverColorPrimary', { colorPrimary: showThumbnail })}
+              <Icon
+                icon="map"
+                className={cx('hoverColorPrimary', { colorPrimary: showThumbnail })}
                 onClick={() => {
                   if (Object.keys(flowNodeMap).length > 500) {
                     alert(_l('节点数量过多此功能不可用'), 2);
@@ -678,8 +680,9 @@ class EditFlow extends Component<any, any> {
           <span className="workflowEditBtnLine" />
           <Tooltip title={_l('缩小')}>
             <span>
-              <i
-                className={cx('icon-minus hoverColorPrimary', { disabled: scale === 50 })}
+              <Icon
+                icon="minus"
+                className={cx('hoverColorPrimary', { disabled: scale === 50 })}
                 onClick={() => scale > 50 && this.setState({ scale: scale - 10, refreshThumbnail: +new Date() })}
               />
             </span>
@@ -690,22 +693,23 @@ class EditFlow extends Component<any, any> {
           </span>
           <Tooltip title={_l('放大')}>
             <span>
-              <i
-                className={cx('icon-add hoverColorPrimary', { disabled: scale === 100 })}
+              <Icon
+                icon="add"
+                className={cx('hoverColorPrimary', { disabled: scale === 100 })}
                 onClick={() => scale < 100 && this.setState({ scale: scale + 10, refreshThumbnail: +new Date() })}
               />
             </span>
           </Tooltip>
           <Tooltip title={_l('适应高度')}>
             <span>
-              <i className="icon-settings_overscan hoverColorPrimary" onClick={this.fullDisplay} />
+              <Icon icon="settings_overscan" className="hoverColorPrimary" onClick={this.fullDisplay} />
             </span>
           </Tooltip>
         </div>
 
         {startNodeError && (
           <div className="Font15 workflowWarning workflowError">
-            <i className="icon-error1 mRight10 textTertiary" />
+            <Icon icon="error1" className="mRight10 textTertiary" />
             {_l('触发流程的数据对象已删除。必须重新设置触发方式后，才能配置其他节点')}
           </div>
         )}

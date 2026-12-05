@@ -135,16 +135,16 @@
     }
 
     &--tiny&--circle {
-      border-radius: 12px;
+      border-radius: var(--radius-pill);
     }
     &--small&--circle {
-      border-radius: 14px;
+      border-radius: var(--radius-pill);
     }
     &--medium&--circle {
-      border-radius: 18px;
+      border-radius: var(--radius-pill);
     }
     &--large&--circle {
-      border-radius: 22px;
+      border-radius: var(--radius-pill);
     }
 
     // status
@@ -179,7 +179,8 @@
     animation-fill-mode: both;
     background: transparent;
     border: 2px solid;
-    border-color: rgba(255, 255, 255, 0.8);
+    border-color: currentColor;
+    opacity: 0.8;
     border-bottom-color: transparent;
     border-radius: 50%;
   }

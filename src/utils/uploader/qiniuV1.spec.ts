@@ -113,7 +113,36 @@ function sliceOf(body: SentBody): [number, number] {
 /** 按 URL 决定回什么。返回 null 表示「这条 URL 没安排响应」，spec 会当失败处理。 */
 type Responder = (sent: Sent) => { status: number; text: string } | 'network error' | null;
 
-function makeEnv(responder: Responder) {
+function makeClock() {
+  let now = 0;
+  let id = 0;
+  const timers = new Map<number, { at: number; callback: () => void }>();
+  return {
+    setTimeout(callback: () => void, delay: number) {
+      timers.set(++id, { at: now + delay, callback });
+      return id;
+    },
+    clearTimeout(timer: number) {
+      timers.delete(timer);
+    },
+    async advance(ms: number) {
+      const end = now + ms;
+      while (true) {
+        const next = [...timers].filter(([, timer]) => timer.at <= end).sort((a, b) => a[1].at - b[1].at)[0];
+        if (!next) break;
+        const [timer, { at, callback }] = next;
+        timers.delete(timer);
+        now = at;
+        callback();
+        await new Promise<void>(resolve => setImmediate(resolve));
+      }
+      now = end;
+    },
+    pending: () => timers.size,
+  };
+}
+
+function makeEnv(responder: Responder, clock?: ReturnType<typeof makeClock>) {
   const sent: Sent[] = [];
   const store = new Map<string, string>();
 
@@ -158,7 +187,7 @@ function makeEnv(responder: Responder) {
         rec.formValues = body.values;
       }
       sent.push(rec);
-      setTimeout(() => {
+      (clock?.setTimeout ?? setTimeout)(() => {
         if (this.done) return;
         const res = responder(rec);
         if (!res) {
@@ -210,7 +239,7 @@ function makeEnv(responder: Responder) {
 }
 
 /** 加载真实的 qiniuV1（只把它自己的相对依赖按真文件编译进来） */
-function loadQiniuV1(): QiniuModule {
+function loadQiniuV1(clock?: ReturnType<typeof makeClock>): QiniuModule {
   const compiled = new Map<string, ModuleExports>();
 
   function load(absPath: string): ModuleExports {
@@ -222,12 +251,14 @@ function loadQiniuV1(): QiniuModule {
       plugins: ['@babel/plugin-transform-modules-commonjs'],
     });
     // eslint-disable-next-line no-new-func
-    new Function('module', 'exports', 'require', '__dirname', code)(
+    new Function('module', 'exports', 'require', '__dirname', 'setTimeout', 'clearTimeout', code)(
       mod,
       mod.exports,
       (request: string) =>
         request.startsWith('.') ? load(path.join(path.dirname(absPath), request + '.ts')) : require(request),
       path.dirname(absPath),
+      clock?.setTimeout ?? setTimeout,
+      clock?.clearTimeout ?? clearTimeout,
     );
     compiled.set(absPath, mod.exports);
     return mod.exports;
@@ -551,15 +582,27 @@ test('base 带末尾斜杠时不会拼出 //mkblk', async () => {
 });
 
 test('分片网络错误最多重试三次，只有成功响应的 ctx 进入 mkfile', async () => {
-  const qiniu = loadQiniuV1();
+  const clock = makeClock();
+  const qiniu = loadQiniuV1(clock);
   let attempts = 0;
   const env = makeEnv(sent => {
     if (sent.url.includes('/mkfile/')) return { status: 200, text: JSON.stringify({ key: KEY }) };
     if (attempts++ < 3) return 'network error';
     return { status: 200, text: JSON.stringify({ ctx: `chunk-${attempts}` }) };
-  });
+  }, clock);
   try {
-    const result = await run(qiniu, { file: fakeFile('retry.bin', 8), key: KEY, token: TOKEN, url: BASE, chunkSize: 4 });
+    const upload = run(qiniu, { file: fakeFile('retry.bin', 8), key: KEY, token: TOKEN, url: BASE, chunkSize: 4 });
+    await clock.advance(0);
+    for (let i = 0; i < 3; i++) {
+      assert.strictEqual(attempts, i + 1);
+      await clock.advance(999);
+      assert.strictEqual(env.sent.length, i + 1);
+      await clock.advance(1);
+      assert.strictEqual(env.sent.length, i < 2 ? i + 2 : 6);
+      assert.deepStrictEqual(sliceOf(env.sent[i + 1]?.body), [0, 4]);
+    }
+    assert.strictEqual(clock.pending(), 0);
+    const result = await upload;
     assert.ok(result.ok);
     assert.deepStrictEqual(env.sent.slice(0, 5).map(sent => sliceOf(sent.body)), [[0, 4], [0, 4], [0, 4], [0, 4], [4, 8]]);
     assert.strictEqual(env.sent.at(-1)?.body, 'chunk-4,chunk-5');
@@ -569,17 +612,27 @@ test('分片网络错误最多重试三次，只有成功响应的 ctx 进入 mk
 });
 
 test('业务提交网络错误不会自动重放；分片达到上限后只报一次失败', async () => {
-  const qiniu = loadQiniuV1();
+  const clock = makeClock();
+  const qiniu = loadQiniuV1(clock);
   for (const [chunkSize, failFinal, sends] of [[0, false, 1], [4, true, 3], [4, false, 2]] as const) {
     const env = makeEnv(sent =>
       failFinal && sent.url.includes('/mkblk/')
         ? { status: 200, text: JSON.stringify({ ctx: 'ctx' }) }
         : 'network error',
+      clock,
     );
     try {
-      const result = await run(qiniu, {
+      const upload = run(qiniu, {
         file: fakeFile('failure.bin', 8), key: KEY, token: TOKEN, url: BASE, chunkSize, maxRetries: 1,
       });
+      await clock.advance(0);
+      const requestsBeforeRetry = env.sent.length;
+      await clock.advance(999);
+      assert.strictEqual(env.sent.length, requestsBeforeRetry);
+      await clock.advance(1);
+      assert.strictEqual(env.sent.length, sends);
+      assert.strictEqual(clock.pending(), 0);
+      const result = await upload;
       assert.ok(!result.ok);
       assert.strictEqual(env.sent.length, sends);
     } finally {

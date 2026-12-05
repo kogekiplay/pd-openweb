@@ -60,7 +60,7 @@ function AttachmentAction(props) {
             >
               <div className="setWPSPreview usingWPS" onClick={() => setShowSavePreviewService(true)}>
                 <span className="bold">{_l('正在使用WPS服务预览')}</span>
-                <i className="icon icon-arrow-down textWhite mLeft5"></i>
+                <Icon icon="arrow-down" className="textWhite mLeft5" />
               </div>
             </Trigger>
           )}
@@ -75,7 +75,7 @@ function AttachmentAction(props) {
           className={cx('setWPSPreview editFileBtn mLeft10 bold', { centerStyle: !isMobile && !showWpsPreview })}
           onClick={clickEdit}
         >
-          <i className="icon icon-hr_edit mRight5 Font18" />
+          <Icon icon="hr_edit" className="mRight5 Font18" />
           {editLoading ? _l('请稍等...') : _l('在线编辑')}
         </div>
       )}
@@ -196,7 +196,7 @@ export default function CommonHeader(props) {
             <Tooltip title={_l('上传新版本')}>
               <span className="normal">
                 <UploadNewVersion item={attachment.sourceNode} callback={item => uploadNewVersion(item)} />
-                <i className="icon-upload_file Hand" onClick={clickShare} />
+                <Icon icon="upload_file" className="Hand" onClick={clickShare} />
               </span>
             </Tooltip>
           </div>
@@ -272,7 +272,7 @@ export default function CommonHeader(props) {
           <div className="openNewPage">
             <Tooltip title={_l('新页面打开')}>
               <span className="normal">
-                <i className="icon-launch Font20 Hand" onClick={clickOpenNewPage} />
+                <Icon icon="launch" className="Font20 Hand" onClick={clickOpenNewPage} />
               </span>
             </Tooltip>
           </div>
@@ -281,7 +281,7 @@ export default function CommonHeader(props) {
           <div className="shareNode">
             <Tooltip title={_l('分享')}>
               <span className="normal">
-                <i className="icon-share Hand" onClick={clickShare} />
+                <Icon icon="share" className="Hand" onClick={clickShare} />
               </span>
             </Tooltip>
           </div>
@@ -312,7 +312,7 @@ export default function CommonHeader(props) {
           >
             <Tooltip title={_l('关闭')}>
               <span className="normal">
-                <i className="icon-delete" />
+                <Icon icon="delete" />
               </span>
             </Tooltip>
           </div>

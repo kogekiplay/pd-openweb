@@ -91,7 +91,7 @@ const ImportWrap = styled.div`
           line-height: 32px;
           text-align: center;
           border: none;
-          border-radius: 32px;
+          border-radius: var(--radius-pill);
           background-color: var(--color-background-primary);
         }
       }
@@ -110,7 +110,7 @@ const ImportWrap = styled.div`
           margin-top: 33px !important;
           width: 108px;
           height: 32px;
-          border-radius: 32px;
+          border-radius: var(--radius-pill);
           border: 1px solid var(--color-primary);
           background-color: var(--color-background-primary);
           color: var(--color-primary-text);
@@ -123,7 +123,7 @@ const ImportWrap = styled.div`
         text-align: center;
         line-height: 34px;
         background: var(--color-primary-dark);
-        border-radius: 32px;
+        border-radius: var(--radius-pill);
         font-size: var(--font-md);
         font-family: FZLanTingHeiS;
         font-weight: 600;
@@ -162,7 +162,7 @@ const ColErrorInfo = styled.div`
     line-height: 34px;
     text-align: center;
     background: var(--color-primary-dark);
-    border-radius: 32px;
+    border-radius: var(--radius-pill);
     margin-top: 50px;
     color: var(--color-on-primary);
     font-size: var(--font-md);
@@ -270,7 +270,7 @@ const SuccessInfo = styled.div`
   .successIcon {
     font-size: 44px;
     vertical-align: middle;
-    color: #00c345;
+    color: var(--color-success);
     margin-right: 19px;
   }
   .backAct {
@@ -279,7 +279,7 @@ const SuccessInfo = styled.div`
     line-height: 34px;
     text-align: center;
     background: var(--color-primary-dark);
-    border-radius: 32px;
+    border-radius: var(--radius-pill);
     margin-top: 50px;
     color: var(--color-on-primary);
     font-size: var(--font-md);

@@ -35,7 +35,7 @@ const CreateNewContent = styled.div`
     cursor: pointer;
     color: var(--color-mingo-light);
     &:hover {
-      background: #9709f20f;
+      background: var(--color-mingo-transparent-light);
     }
   }
   .error {

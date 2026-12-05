@@ -120,7 +120,7 @@ export const Wrap = styled.div`
         width: 80px;
         height: 58px;
         background: var(--color-background-secondary);
-        border-radius: 6px;
+        border-radius: var(--radius-sm);
         position: relative;
         background: url(${cbg}) no-repeat;
         background-size: contain;
@@ -209,7 +209,7 @@ export const Wrap = styled.div`
   .upload_imageBg {
     padding: 0 var(--space-4);
     background: var(--color-primary-transparent);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     color: var(--color-primary-text);
     display: inline-block;
     height: 44px;
@@ -239,10 +239,10 @@ export const WrapDemo = styled.div`
     display: none;
   }
   display: flex;
-  background-color: rgb(245, 245, 245);
+  background-color: var(--color-background-tertiary);
   width: calc(100% - 64px);
   height: 80%;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   position: relative;
   left: 50%;
   top: 46%;
@@ -283,7 +283,7 @@ export const WrapCon = styled.div`
   &.isCenterCon {
     padding: var(--space-8) var(--space-8) 40px;
     width: 320px;
-    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-sm);
     border-radius: var(--radius-sm);
     position: absolute;
     left: 50%;

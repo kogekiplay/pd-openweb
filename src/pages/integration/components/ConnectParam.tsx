@@ -23,7 +23,7 @@ const Wrap = styled.div`
     width: 44px;
     height: 44px;
     border: 1px solid var(--color-border-secondary);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     position: relative;
     text-align: center;
     line-height: 50px;
@@ -32,7 +32,7 @@ const Wrap = styled.div`
   margin: var(--space-6) auto 0;
   background: var(--color-background-primary);
   // border: 1px solid var(--color-border-primary);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   .paramCon {
     border-top: 1px solid var(--color-border-primary);
     padding: var(--space-4);
@@ -121,7 +121,7 @@ const Wrap = styled.div`
         background: var(--color-primary-solid);
         color: var(--color-white);
         line-height: 1em;
-        border-radius: 30px;
+        border-radius: var(--radius-pill);
         &:hover {
           background: var(--color-primary-dark);
         }

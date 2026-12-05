@@ -67,7 +67,7 @@ export const ConnetWrap = styled.div`
       height: 64px;
       background: var(--color-background-primary);
       border: 1px solid var(--color-border-secondary);
-      border-radius: 32px;
+      border-radius: var(--radius-pill);
     }
   }
   .connectTop {
@@ -96,7 +96,7 @@ export const ConnetWrap = styled.div`
       margin: 0 18px;
       padding: var(--space-6) var(--space-2) 10px;
       box-sizing: border-box;
-      border-bottom: 3px solid rgba(0, 0, 0, 0);
+      border-bottom: 3px solid transparent;
       &.disble {
         color: var(--color-text-secondary);
       }
@@ -113,8 +113,8 @@ export const ConnetWrap = styled.div`
       margin: 22px auto 0;
       background: var(--color-background-primary);
       border: 1px solid var(--color-border-primary);
-      box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.16);
-      border-radius: 10px;
+      box-shadow: var(--shadow-lg);
+      border-radius: var(--radius-lg);
       text-align: center;
       .title {
         height: 24px;
@@ -129,7 +129,7 @@ export const ConnetWrap = styled.div`
         background: var(--color-primary-solid);
         color: var(--color-white);
         line-height: 1em;
-        border-radius: 30px;
+        border-radius: var(--radius-pill);
 
         &.disabled {
           opacity: 0.5;

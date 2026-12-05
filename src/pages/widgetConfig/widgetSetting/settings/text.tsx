@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment } from 'react';
 import { Popover } from 'antd';
 import cx from 'classnames';
@@ -56,7 +57,7 @@ function MarkdownTips() {
   );
 }
 
-export default function Text(props) {
+export default function Text(props: { data: FormControl; onChange: (change: Partial<FormControl>) => void }) {
   const { data, onChange } = props;
   const { datamask } = getAdvanceSetting(data);
   const currentEnumDefault = data.enumDefault === 0 ? 2 : data.enumDefault;

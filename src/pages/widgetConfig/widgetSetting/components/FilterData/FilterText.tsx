@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import styled from 'styled-components';
 import { getControlByControlId } from '../../../util';
 import { getAdvanceSetting } from '../../../util/setting';
@@ -17,7 +18,7 @@ const FilterTextWrap = styled.div`
   }
 `;
 
-export default function FilterText({ data, allControls }) {
+export default function FilterText({ data, allControls }: { data: FormControl; allControls: FormControl[] }) {
   const filters = getAdvanceSetting(data, 'filters') || [];
   return (
     <FilterTextWrap>

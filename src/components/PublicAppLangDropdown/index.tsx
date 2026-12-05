@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
+import type { ComponentProps } from 'react';
 import { Dropdown, Menu } from 'antd';
-import { Popup } from 'antd-mobile';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
@@ -11,6 +11,8 @@ import langConfig, { getAppLangCode, getSystemLangKey } from 'src/common/langCon
 import 'src/pages/Mobile/mobileModal.less';
 import { PUBLIC_APP_BASE_LANG } from 'src/utils/app';
 import { browserIsMobile } from 'src/utils/common';
+
+const MobilePopup = lazy(() => import('antd-mobile/es/components/popup'));
 
 const Wrapper = styled.div`
   display: inline-flex;
@@ -62,7 +64,7 @@ const MobileLangContent = styled.div`
   }
 `;
 
-const getSysLang = appLang => {
+const getSysLang = (appLang: string) => {
   const systemLang = getSystemLangKey(appLang);
 
   if (_.find(langConfig, { key: systemLang })) {
@@ -76,24 +78,45 @@ const getSysLang = appLang => {
   return window.getDefaultLangKey();
 };
 
-const updateAppLang = value => {
+const updateAppLang = (value: string) => {
   const url = new URL(location.href);
   url.searchParams.set('app_lang', value);
   url.searchParams.set('sys_lang', getSysLang(value));
   location.href = url.href;
 };
 
-const getCachedAppLangs = (appId: string) =>
-  _.uniqBy(window[`appLangs-${appId}`] || [], 'langCode').filter(item => item.langCode);
+function getCachedAppLangs(appId: string | undefined) {
+  const languages: unknown = Reflect.get(window, `appLangs-${appId}`);
+  if (!Array.isArray(languages)) return [];
+  return _.uniqBy(
+    languages.filter(
+      (item: unknown): item is { langCode: string } =>
+        !!item &&
+        typeof item === 'object' &&
+        'langCode' in item &&
+        typeof item.langCode === 'string' &&
+        !!item.langCode,
+    ),
+    'langCode',
+  );
+}
 
-export default function PublicAppLangDropdown(props) {
+interface PublicAppLangDropdownProps {
+  appId?: string | undefined;
+  projectId?: string | undefined;
+  className?: string | undefined;
+  placement?: ComponentProps<typeof Dropdown>['placement'];
+}
+
+export default function PublicAppLangDropdown(props: PublicAppLangDropdownProps) {
   const { appId, projectId, className, placement = 'bottomRight' } = props;
   const appLangs = getCachedAppLangs(appId);
   const [loading, setLoading] = useState(false);
-  const [langList, setLangList] = useState({});
+  const [langList, setLangList] = useState<Record<string, HapApi.MD.Caching.FixedDataCache.LangConfig>>({});
   const [loaded, setLoaded] = useState(false);
   const [tooltipVisible, setTooltipVisible] = useState(false);
   const [mobileVisible, setMobileVisible] = useState(false);
+  const [mobileOpened, setMobileOpened] = useState(false);
 
   const loadLangList = () => {
     if (!appId || !projectId || loading || loaded || !appLangs.length) return;
@@ -119,7 +142,7 @@ export default function PublicAppLangDropdown(props) {
 
   const currentAppLang = new URL(location.href).searchParams.get('app_lang') || getAppLangCode(getCurrentLang());
   const langOptions = appLangs
-    .map(item => ({ key: item.langCode, text: _.get(langList[item.langCode], 'localLang') || item.langCode }))
+    .map(item => ({ key: item.langCode, text: langList[item.langCode]?.localLang || item.langCode }))
     .concat({ key: PUBLIC_APP_BASE_LANG, text: _l('基准语言') });
 
   if (browserIsMobile()) {
@@ -128,44 +151,49 @@ export default function PublicAppLangDropdown(props) {
         <IconWrap
           icon="language"
           onClick={() => {
+            setMobileOpened(true);
             setMobileVisible(true);
             loadLangList();
           }}
         />
-        <Popup
-          position="bottom"
-          className="mobileModal topRadius publicAppLangMobilePopup"
-          visible={mobileVisible}
-          onMaskClick={() => setMobileVisible(false)}
-          onClose={() => setMobileVisible(false)}
-        >
-          <MobileLangContent>
-            <div className="header flexRow alignItemsCenter">
-              <div>{_l('应用语言')}</div>
-              <div className="closeIcon" onClick={() => setMobileVisible(false)}>
-                <Icon icon="close" className="Font18" />
-              </div>
-            </div>
-            {loading ? (
-              <div className="loading flexRow alignItemsCenter justifyContentCenter">
-                <LoadDiv size="small" />
-              </div>
-            ) : (
-              <div className="langList">
-                {langOptions.map(item => (
-                  <div
-                    className="langItem flexRow alignItemsCenter"
-                    key={item.key}
-                    onClick={() => updateAppLang(item.key)}
-                  >
-                    <div className="flex ellipsis">{item.text}</div>
-                    {item.key === currentAppLang && <Icon icon="done" className="doneIcon" />}
+        {mobileOpened && (
+          <Suspense fallback={null}>
+            <MobilePopup
+              position="bottom"
+              className="mobileModal topRadius publicAppLangMobilePopup"
+              visible={mobileVisible}
+              onMaskClick={() => setMobileVisible(false)}
+              onClose={() => setMobileVisible(false)}
+            >
+              <MobileLangContent>
+                <div className="header flexRow alignItemsCenter">
+                  <div>{_l('应用语言')}</div>
+                  <div className="closeIcon" onClick={() => setMobileVisible(false)}>
+                    <Icon icon="close" className="Font18" />
                   </div>
-                ))}
-              </div>
-            )}
-          </MobileLangContent>
-        </Popup>
+                </div>
+                {loading ? (
+                  <div className="loading flexRow alignItemsCenter justifyContentCenter">
+                    <LoadDiv size="small" />
+                  </div>
+                ) : (
+                  <div className="langList">
+                    {langOptions.map(item => (
+                      <div
+                        className="langItem flexRow alignItemsCenter"
+                        key={item.key}
+                        onClick={() => updateAppLang(item.key)}
+                      >
+                        <div className="flex ellipsis">{item.text}</div>
+                        {item.key === currentAppLang && <Icon icon="done" className="doneIcon" />}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </MobileLangContent>
+            </MobilePopup>
+          </Suspense>
+        )}
       </Wrapper>
     );
   }

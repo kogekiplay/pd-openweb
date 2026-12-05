@@ -1,9 +1,10 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment } from 'react';
 import { RadioGroup } from 'ming-ui';
 import { TIME_DISPLAY_TYPE } from '../../config/setting';
 import { SettingItem } from '../../styled';
 
-export default function Text(props) {
+export default function Text(props: { data?: FormControl; onChange: (change: Partial<FormControl>) => void }) {
   const { data = {}, onChange } = props;
   const { unit } = data;
   return (

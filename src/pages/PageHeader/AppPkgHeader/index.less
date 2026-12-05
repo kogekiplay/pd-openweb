@@ -23,7 +23,7 @@
   align-items: center;
 }
 
-.tri(@len: 6px; @dir: top; @color: #fff) {
+.tri(@len: 6px; @dir: top; @color: var(--color-white)) {
   width: 0;
   height: 0;
   border: @len solid transparent;
@@ -31,11 +31,11 @@
   transition: all 0.25s;
 
   &:hover {
-    border-@{dir}-color: rgba(255, 255, 255, 1);
+    border-@{dir}-color: var(--color-white);
   }
 }
 
-.arrow(@len: 6px; @thin: 2px; @angel: -135deg; @color: #fff) {
+.arrow(@len: 6px; @thin: 2px; @angel: -135deg; @color: var(--color-white)) {
   width: @len;
   height: @len;
   background-color: transparent;
@@ -372,7 +372,7 @@
     padding: 0 10px;
     font-size: var(--font-xs);
     margin-left: 5px;
-    background: #fd7558;
+    background: var(--color-warning-solid);
   }
   .appUpgrade {
     border-radius: var(--radius-pill);
@@ -513,8 +513,12 @@
     position: absolute;
     right: 12px;
     top: calc(50% - 3px);
-    .tri(@len: 5px, @color: rgba(255, 255, 255, 0.6));
+    opacity: 0.6;
+    .tri(@len: 5px, @color: var(--color-white));
     transition: all 0.25s;
+    &:hover {
+      opacity: 1;
+    }
   }
 
   .bottomTri {

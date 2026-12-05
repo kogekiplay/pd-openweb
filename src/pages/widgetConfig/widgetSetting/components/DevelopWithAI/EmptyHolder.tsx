@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import placeholderIcon from './assets/ai-messages.svg';
@@ -34,7 +35,7 @@ const Con = styled.div`
   }
 `;
 
-export default function EmptyHolder({ control, onBeginWithMessage, onEnterEditor }) {
+export default function EmptyHolder({ control, onBeginWithMessage, onEnterEditor }: { control: FormControl; onBeginWithMessage: (message: string) => void; onEnterEditor: () => void }) {
   const defaultPrompt = getDefaultPrompt(control);
   return (
     <Con>

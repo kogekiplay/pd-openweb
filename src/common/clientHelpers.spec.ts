@@ -104,14 +104,14 @@ const alerts = load(path.join(__dirname, '../ming-ui/functions/alert/index.tsx')
   react: React,
   'react/jsx-runtime': require('react/jsx-runtime'),
   antd: { message },
-  'antd-mobile': {
-    Toast: {
-      show: (value: unknown) => {
-        observed.push(['mobile', value]);
-        return controller;
-      },
-      clear: () => observed.push(['clear', undefined]),
+  'antd-mobile/es/global': {},
+  'src/common/theme/antdMobileReact19': {},
+  'antd-mobile/es/components/toast': {
+    show: (value: unknown) => {
+      observed.push(['mobile', value]);
+      return controller;
     },
+    clear: () => observed.push(['clear', undefined]),
   },
   'src/utils/common': { browserIsMobile: () => mobile },
 }) as { antAlert(content?: unknown, type?: number): unknown; destroyAlert(key?: string | number | bigint): void };

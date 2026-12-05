@@ -131,14 +131,14 @@ export function formatChatHistory(messages: readonly RawChatMessage[], filterToo
 export function appendProgressPart<
   T extends { role?: string; content?: string | ModelPart[]; modelMessageId?: string },
 >(messages: T[], kind: 'reasoning' | 'work-phase', text: string, ownerMessageId?: string): T[] {
-  const current = messages.at(-1);
+  const current = messages.length > 0 ? messages[messages.length - 1] : undefined;
   if (!text || current?.role !== 'assistant') return messages;
   const parts = Array.isArray(current.content)
     ? current.content.filter(part => part.type !== 'text' || part.text)
     : current.content
       ? [{ type: 'text', text: current.content }]
       : [];
-  const last = parts.at(-1);
+  const last = parts.length > 0 ? parts[parts.length - 1] : undefined;
   const next = { type: kind, text, ...(ownerMessageId ? { ownerMessageId } : {}) };
   const append = last?.type === kind && last.ownerMessageId === ownerMessageId;
   const content =

@@ -68,7 +68,19 @@ function MobileDraftList(props) {
         <div className="flexColumn h100">
           <div className="flexRow valignWrapper pTop15 pLeft20 pRight20 pBottom8">
             <div className="flex Font15 textTertiary leftAlign ellipsis">{_l('共%0条', draftData.length)}</div>
-            <Icon icon="cancel" className="Font22 textTertiary" onClick={onCancel} />
+            <Icon
+              icon="cancel"
+              className="Font22 textTertiary"
+              style={{
+                minWidth: 36,
+                minHeight: 36,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '-6px -6px -6px 0',
+              }}
+              onClick={onCancel}
+            />
           </div>
           <DraftList
             draftData={draftData}

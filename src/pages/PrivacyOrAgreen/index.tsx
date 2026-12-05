@@ -14,7 +14,7 @@ const Wrap = styled.div`
     box-sizing: border-box;
     width: 800px;
     background: var(--color-background-primary);
-    box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-sm);
     border-radius: var(--radius-sm);
     margin: 40px auto;
     padding: var(--space-6);
@@ -59,7 +59,7 @@ const Wrap = styled.div`
 class PrivacyOrAgreen extends React.Component<any, any> {
   declare ajax: ApiResult | null | undefined;
 
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.state = {
       summary: '',
@@ -130,7 +130,7 @@ class PrivacyOrAgreen extends React.Component<any, any> {
                 <img src={logoImageUrl} height={40} />
               ) : appColor && appLogoUrl ? (
                 <span className={cx('logoImageUrlIcon')} style={{ backgroundColor: appColor }}>
-                  <SvgIcon url={appLogoUrl} fill={'#fff'} size={28} />
+                  <SvgIcon url={appLogoUrl} fill={'var(--color-on-primary)'} size={28} />
                 </span>
               ) : (
                 ''
@@ -143,7 +143,7 @@ class PrivacyOrAgreen extends React.Component<any, any> {
               {customizeName}
             </span>
           </div>
-          <RichText data={summary || ``} className={''} disabled={true} backGroundColor={'#fff'} />
+          <RichText data={summary || ``} className={''} disabled={true} backGroundColor={'var(--color-background-primary)'} />
         </div>
       </Wrap>
     );
@@ -151,6 +151,6 @@ class PrivacyOrAgreen extends React.Component<any, any> {
 }
 
 const Comp = preall(PrivacyOrAgreen, { allowNotLogin: true });
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(<Comp />);

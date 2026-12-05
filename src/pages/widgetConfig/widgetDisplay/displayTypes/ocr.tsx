@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import styled from 'styled-components';
 import { TEMPLATE_TYPE } from '../../config/ocr';
 import { CommonDisplay } from '../../styled';
@@ -28,7 +29,7 @@ const InfoWrap = styled.div`
   }
 `;
 
-export default function OcrDisplay({ data }) {
+export default function OcrDisplay({ data }: { data: FormControl }) {
   const { enumDefault } = data;
   const { displayText, icon } = TEMPLATE_TYPE.find(item => item.value === enumDefault) || {};
   return enumDefault ? (

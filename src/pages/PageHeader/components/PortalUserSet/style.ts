@@ -4,7 +4,7 @@ import { MenuItem } from 'ming-ui';
 
 export const WrapHeader = styled.div`
   .ant-drawer-mask {
-    background: rgba(0, 0, 0, 0.1);
+    background: var(--color-overlay-ink-10);
   }
   .ant-drawer-right .ant-drawer-content-wrapper {
     height: calc(100% - 50px);
@@ -96,7 +96,7 @@ export const WrapHeader = styled.div`
             font-weight: bold;
             padding: 0 var(--space-5);
             &.active {
-              background-color: rgba(0, 0, 0, 0.15);
+              background-color: var(--color-overlay-ink-15);
             }
           }
         }
@@ -114,7 +114,7 @@ export const WrapHeader = styled.div`
     padding: 0 10px;
     font-size: var(--font-xs);
     margin-left: 5px;
-    background: #fd7558;
+    background: var(--color-warning-solid);
   }
 `;
 export const Wrap = styled.div`
@@ -233,7 +233,7 @@ export const Wrap = styled.div`
       bottom: 0;
       left: 0;
       border-radius: 50%;
-      background: rgba(0, 0, 0, 0.4);
+      background: var(--color-background-overlay);
       text-align: center;
       line-height: 60px;
       color: var(--color-white);

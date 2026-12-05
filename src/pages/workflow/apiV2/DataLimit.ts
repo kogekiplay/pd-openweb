@@ -15,7 +15,7 @@ const DataLimit = {
    * null
    * @param {Object} options 配置参数
    */
-  GetUageLimits: function (args, options) {
+  GetUageLimits: function (args: ApiArgs, options?: ApiOptions) {
     base.ajaxOptions.url = base.server(options) + '/DataLimit/GetUageLimits';
     base.ajaxOptions.type = 'POST';
     return mdyAPI(controllerName, 'DataLimitGetUageLimits', args, $.extend({}, base, options));
@@ -24,7 +24,7 @@ const DataLimit = {
    * null
    * @param {Object} options 配置参数
    */
-  EditUageLimit: function (args, options) {
+  EditUageLimit: function (args: ApiArgs, options?: ApiOptions) {
     base.ajaxOptions.url = base.server(options) + '/DataLimit/EditUageLimit';
     base.ajaxOptions.type = 'POST';
     return mdyAPI(controllerName, 'DataLimitEditUageLimit', args, $.extend({}, base, options));

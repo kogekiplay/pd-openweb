@@ -81,7 +81,7 @@ export const Con = styled.div`
         position:relative;
         height: 32px;
         &:hover{
-          background: rgba(0,0,0,0.04);
+          background: var(--color-overlay-ink-4);
         }
         .count{
           position: absolute;
@@ -132,7 +132,7 @@ export const Con = styled.div`
         text-align: center;
         border-radius: var(--radius-sm);
         &:hover{
-            background: rgba(0,0,0,0.06);
+            background: var(--color-overlay-ink-6);
             color: var(--color-text-secondary);
           }
         }

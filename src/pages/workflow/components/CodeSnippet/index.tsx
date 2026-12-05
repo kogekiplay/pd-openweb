@@ -71,7 +71,7 @@ const DialogBox = styled(Dialog)`
         height: 32px;
         line-height: 18px;
         background: var(--color-background-secondary);
-        border-radius: 16px;
+        border-radius: var(--radius-xl);
         padding: 7px var(--space-8) 7px var(--space-8);
         border: none;
       }
@@ -84,7 +84,7 @@ const DialogBox = styled(Dialog)`
     .codeSnippetLangType {
       height: 36px;
       background: var(--color-background-secondary);
-      border-radius: 9px;
+      border-radius: var(--radius-md);
       padding: 2px;
       text-align: center;
       margin-right: var(--space-5);
@@ -95,7 +95,7 @@ const DialogBox = styled(Dialog)`
         height: 32px;
         background: var(--color-background-primary);
         box-shadow: var(--shadow-sm);
-        border-radius: 7px;
+        border-radius: var(--radius-md);
         color: var(--color-primary-text);
       }
     }

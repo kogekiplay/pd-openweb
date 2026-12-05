@@ -5,6 +5,7 @@ import { bindActionCreators } from 'redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import { humanFileSize } from 'src/pages/kc/utils';
 import * as Actions from '../actions/action';
 import { PREVIEW_TYPE } from '../constant/enum';
@@ -164,8 +165,9 @@ class ThumbnailGuide extends React.Component<any, any> {
               }}
             >
               <span className="Hand" onClick={this.foldThumbnail}>
-                <i
-                  className={cx(showThumbnail ? 'icon-arrow-down-border' : 'icon-apps', 'Hand')}
+                <Icon
+                  icon={showThumbnail ? 'arrow-down-border' : 'apps'}
+                  className="Hand"
                   title={showThumbnail ? _l('收起缩略图') : _l('展开缩略图')}
                 />
                 <span className="currentIndex">
@@ -184,31 +186,35 @@ class ThumbnailGuide extends React.Component<any, any> {
                       this.imageExec('fitit');
                     }}
                   />
-                  <i
-                    className="icon-zoom_in2 Hand"
+                  <Icon
+                    icon="zoom_in2"
+                    className="Hand"
                     title={_l('放大')}
                     onClick={() => {
                       this.showScaleTip();
                       this.imageExec('bigit');
                     }}
                   />
-                  <i
-                    className="icon-zoom_out Hand"
+                  <Icon
+                    icon="zoom_out"
+                    className="Hand"
                     title={_l('缩小')}
                     onClick={() => {
                       this.showScaleTip();
                       this.imageExec('smallit');
                     }}
                   />
-                  <i
-                    className="icon-rotate Hand"
+                  <Icon
+                    icon="rotate"
+                    className="Hand"
                     onClick={() => {
                       this.imageExec('rotate');
                     }}
                     title={_l('向左旋转')}
                   />
-                  <i
-                    className="icon-rotate Hand rotate-reverse"
+                  <Icon
+                    icon="rotate"
+                    className="Hand rotate-reverse"
                     onClick={() => {
                       this.imageExec('rotate', { reverse: true });
                     }}

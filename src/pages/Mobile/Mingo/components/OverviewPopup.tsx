@@ -126,7 +126,7 @@ const SectionList = styled.div`
 
 const SectionBlock = styled.div`
   width: 100%;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--color-background-card);
 `;
@@ -144,7 +144,7 @@ const SectionHeader = styled.button<{ $color: string; $background: string; $coll
   .tileIcon {
     width: 32px;
     height: 32px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -214,7 +214,7 @@ const OverviewFooter = styled.div`
     width: 100%;
     height: 40px;
     border: 0;
-    border-radius: 20px;
+    border-radius: var(--radius-pill);
     color: var(--color-white);
     background: var(--color-mingo);
     font-size: var(--font-md);

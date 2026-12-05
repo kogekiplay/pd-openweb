@@ -39,7 +39,7 @@ const LoadableDialogImportExcelCreate = lazy(() => import('worksheet/components/
 
 const RoleSelectWrap = styled.div(
   ({ borderColor }) => `
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   height: 30px;
   &:hover,
   &.active {

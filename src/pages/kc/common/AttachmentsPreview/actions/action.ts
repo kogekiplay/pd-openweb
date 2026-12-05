@@ -69,20 +69,19 @@ function loadAttachment(attachment, options: AttachmentLoadContext = {}) {
         attachment.sourceNode.privateDownloadUrl = attachment.sourceNode.path;
         attachmentPromise = Object.assign({}, attachment, {});
       } else {
-        getToken([{ bucket: 3, ext: '.pdf' }])
+        attachmentPromise = getToken([{ bucket: 3, ext: '.pdf' }])
           .then(res => {
             const { serverName } = requireServerFileToken(res);
             const key = (path || '').split(serverName)[1];
 
             // 通过特定API获取下载链接
-            return fileAjax.getChatFileUrl({ serverName, key }).then(data => {
-              // 在聊天中访问PDF
-              attachment.sourceNode.privateDownloadUrl = data;
-              attachmentPromise = Object.assign({}, attachment, {});
-            });
+            return fileAjax.getChatFileUrl({ serverName, key });
           })
-          .catch((error: unknown) => {
-            console.error(error);
+          .then(privateDownloadUrl => {
+            if (typeof privateDownloadUrl !== 'string' || !privateDownloadUrl) {
+              throw new Error(_l('获取预览链接失败'));
+            }
+            return { ...attachment, sourceNode: { ...attachment.sourceNode, privateDownloadUrl } };
           });
       }
     } else if (
@@ -206,8 +205,10 @@ function loadAttachment(attachment, options: AttachmentLoadContext = {}) {
           if (htmlPreviewUrl) {
             resolve(newAttachment);
           } else if (previewType === PREVIEW_TYPE.IFRAME) {
+            // A signed PDF has a new source node; keep the original preview input for other files.
+            const previewAttachment = newAttachment.sourceNode === attachment.sourceNode ? attachment : newAttachment;
             return ajax
-              .fetchViewUrl(attachment)
+              .fetchViewUrl(previewAttachment)
               .then(fetchedAttachment => {
                 resolve(fetchedAttachment);
               })

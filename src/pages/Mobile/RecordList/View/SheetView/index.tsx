@@ -25,10 +25,14 @@ const BatchOptBtn = styled.div`
   box-sizing: border-box;
   justify-content: space-between;
   padding: 10px var(--space-6);
+  padding-left: calc(var(--space-6) + constant(safe-area-inset-left));
+  padding-left: calc(var(--space-6) + env(safe-area-inset-left, 0px));
+  padding-right: calc(var(--space-6) + constant(safe-area-inset-right));
+  padding-right: calc(var(--space-6) + env(safe-area-inset-right, 0px));
   padding-bottom: calc(10px + constant(safe-area-inset-bottom));
   padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   font-weight: 700;
-  box-shadow: 0 -6px 12px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-lg);
   background-color: var(--color-background-card);
   font-size: 15px;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
@@ -41,7 +45,7 @@ const BatchOptBtn = styled.div`
     color: var(--color-error-text);
   }
   .disabledDel {
-    color: rgba(244, 67, 54, 0.5);
+    color: var(--color-error-40);
   }
   .extraOpt {
     min-width: 36px;

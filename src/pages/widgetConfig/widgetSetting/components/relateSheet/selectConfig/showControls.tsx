@@ -11,8 +11,8 @@ const DISPLAY_OPTIONS = [
   { text: _l('自定义（显示50个）'), value: '1' },
 ];
 
-export default function ShowControls(props) {
-  const { data, controls = [], handleChange }: { controls: FormControl[]; [key: string]: any } = props;
+export default function ShowControls(props: { data: FormControl; controls?: FormControl[] | undefined; handleChange: (changes: Partial<FormControl>) => void }) {
+  const { data, controls = [], handleChange } = props;
   const { showControls = [] } = data;
   const { chooseshow = '0' } = getAdvanceSetting(data);
   const chooseshowids = getAdvanceSetting(data, 'chooseshowids') || [];
@@ -48,7 +48,7 @@ export default function ShowControls(props) {
           showControls={chooseshowids}
           columns={filterControls}
           controlsSorts={getControlsSorts(data, filterControls, 'choosecontrolssorts')}
-          onChange={({ newShowControls, newControlSorts }) => {
+          onChange={({ newShowControls, newControlSorts }: { newShowControls: string[]; newControlSorts: string[] }) => {
             handleChange(
               handleAdvancedSettingChange(data, {
                 chooseshowids: JSON.stringify(newShowControls),

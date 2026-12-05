@@ -252,7 +252,7 @@ const declareConfirm = Component => {
         if (isMobile) {
           return (
             <Fragment>
-              <Popup visible={true} onClose={() => {}}>
+              <Popup className="mobileModal topRadius" visible={true} onClose={() => {}}>
                 {this.renderConfirm()}
               </Popup>
               {this.renderDeclare()}

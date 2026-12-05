@@ -30,7 +30,7 @@ const Wrap = styled.div<{
   &.oneNumberWrap {
     height: 40%;
     margin: auto 0;
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
   }
   &.verticalAlign-top {
     align-items: flex-start;
@@ -52,7 +52,7 @@ const Wrap = styled.div<{
   .wrap-center,
   .wrap-left {
     overflow: hidden;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     transition: background-color 0.2s;
     &.oneNumber {
       padding-left: 0;
@@ -96,7 +96,7 @@ const Wrap = styled.div<{
     width: 60px;
     height: 60px;
     &.square {
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
     }
     &.circle {
       border-radius: 50%;

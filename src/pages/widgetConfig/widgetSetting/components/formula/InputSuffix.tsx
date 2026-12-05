@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import _ from 'lodash';
 import { Checkbox, Dropdown } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
@@ -6,7 +7,7 @@ import { SettingItem } from '../../../styled';
 import { getAdvanceSetting } from '../../../util';
 import { handleAdvancedSettingChange } from '../../../util/setting';
 
-export default function InputSuffix({ data, onChange }) {
+export default function InputSuffix({ data, onChange }: { data: FormControl; onChange: (change: Partial<FormControl>) => void }) {
   const { unit, dot } = data;
   const setting = getAdvanceSetting(data) || {};
 

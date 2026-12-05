@@ -1,23 +1,33 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useKey } from 'react-use';
 import cx from 'classnames';
 import { includes } from 'lodash';
-import { motion } from 'motion/react';
+import type { HTMLMotionProps } from 'motion/react';
+import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import Tooltip from 'ming-ui/antd-components/Tooltip';
 import { getLatestCreateTimestampOfWithSaveShortcut } from 'src/utils/common';
+import retryableComponent from 'src/utils/retryableComponent';
 import { SPRING_STIFF_300 } from 'src/utils/spring';
 
-// styled(motion.div) 而不是 styled.div：让这层同时是样式容器和动画载体，
-// 就不用再套一层 <Motion> 的 render prop，top 由 Motion 直接写到元素上。
-//
-// 原来是 style={Object.assign({ overflow }, value, style)}，即外部传入的 style
-// 【可以覆盖】动画出来的 top。现在 animate={{ top }} 由 Motion 写入，外部 style
-// 盖不住它 —— 优先级变了。查过 5 个调用方（RecordInfo ×2、NewRecordContent、
-// EditFlow、EntityRelationship），传的都是 { left, width }，没有一个传 top，
-// 所以这个差异在当前代码里取不到。真要传 top 的话得改回手写 style。
-const ConBox = styled(motion.div)`
+type AnimatedBarProps = Pick<HTMLMotionProps<'div'>, 'className' | 'style' | 'onClick' | 'transition'> & {
+  children?: ReactNode;
+  initial: { y: number };
+  animate: { y: number };
+};
+const AnimatedBar = retryableComponent<AnimatedBarProps>(
+  () => import('motion/react').then(({ motion }) => ({ default: motion.div })),
+  {
+    placeholder: ({ className, style, children, onClick, animate }) => (
+      <div className={className} style={{ ...(style as CSSProperties), transform: `translateY(${animate.y}px)` }} onClick={onClick}>
+        {children}
+      </div>
+    ),
+  },
+);
+
+const ConBox = styled.div`
   position: absolute;
   top: 0;
   display: flex;
@@ -95,6 +105,7 @@ export default function EditingBar(props) {
     onOkMouseDown = () => {},
   } = props;
   const cache = useRef({ saveShortCut, okDisabled });
+  const [animationStarted, setAnimationStarted] = useState(false);
 
   const handleSave = (e: KeyboardEvent) => {
     if (!cache.current.saveShortCut || !(window.isMacOs ? e.metaKey : e.ctrlKey)) return;
@@ -125,13 +136,17 @@ export default function EditingBar(props) {
   useEffect(() => {
     cache.current = { saveShortCut, okDisabled };
   }, [saveShortCut, okDisabled]);
+  useEffect(() => {
+    if (visible) setAnimationStarted(true);
+  }, [visible]);
+  const animate = visible || animationStarted;
+  const position = visible ? visibleTop : defaultTop;
   return (
     <ConBox
-      initial={{ y: defaultTop }}
-      animate={{ y: visible ? visibleTop : defaultTop }}
-      transition={SPRING_STIFF_300}
-      style={{ overflow: visible ? undefined : 'hidden', ...style }}
-      onClick={e => e.stopPropagation()}
+      as={animate ? AnimatedBar : 'div'}
+      {...(animate ? { initial: { y: defaultTop }, animate: { y: position }, transition: SPRING_STIFF_300 } : {})}
+      style={{ overflow: visible ? undefined : 'hidden', ...style, ...(!animate && { transform: `translateY(${position}px)` }) }}
+      onClick={(e: MouseEvent<HTMLDivElement>) => e.stopPropagation()}
       className="editingBar"
     >
       <Con style={{ background: isBlack ? 'var(--color-background-inverse)' : 'var(--color-primary)' }}>

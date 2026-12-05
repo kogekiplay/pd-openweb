@@ -1,7 +1,8 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { CommonDisplay } from '../../styled';
 import { getAdvanceSetting } from '../../util';
 
-export default function SubTotal({ data }) {
+export default function SubTotal({ data }: { data: FormControl }) {
   const { hint } = data;
   const { prefix, suffix } = getAdvanceSetting(data);
   return (

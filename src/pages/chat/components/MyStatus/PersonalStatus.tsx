@@ -1,8 +1,6 @@
-import { useState } from 'react';
-import { Fragment } from 'react';
+import { Fragment, lazy, Suspense, useState } from 'react';
 import type { MouseEvent, MouseEventHandler } from 'react';
 import type { UserStatus } from 'src/ming-ui/functions/quickSelectUser/types';
-import { Button, Popup } from 'antd-mobile';
 import _ from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
@@ -12,6 +10,9 @@ import { Tooltip } from 'ming-ui/antd-components';
 import personalStyleApi from 'src/api/personalStyle';
 import createLinksForMessage from 'src/utils/createLinksForMessage';
 import { formatDateShow } from './util';
+
+const CancelPopup = lazy(() => import('antd-mobile/es/components/popup'));
+const CancelButton = lazy(() => import('antd-mobile/es/components/button'));
 
 const StatusWrap = styled.div`
   display: flex;
@@ -175,21 +176,23 @@ export default function PersonalStatus(props: PersonalStatusProps) {
       ) : null}
 
       {showCancelConfirm && (
-        <Popup
-          className="mobileModal topRadius"
-          visible={showCancelConfirm}
-          onClose={() => setShowCancelConfirm(false)}
-        >
-          <div className="textPrimary Font17 bold mTop24 mBottom24 mLeft16">{_l('确认取消当前个人状态？')}</div>
-          <div className="flexRow pLeft16 pRight16 pBottom12">
-            <Button className="flex mRight6 bold textSecondary Font14" onClick={() => setShowCancelConfirm(false)}>
-              {_l('取消')}
-            </Button>
-            <Button className="flex mLeft6 bold Font14" color="primary" onClick={onCancel}>
-              {_l('确认')}
-            </Button>
-          </div>
-        </Popup>
+        <Suspense fallback={null}>
+          <CancelPopup
+            className="mobileModal topRadius"
+            visible={showCancelConfirm}
+            onClose={() => setShowCancelConfirm(false)}
+          >
+            <div className="textPrimary Font17 bold mTop24 mBottom24 mLeft16">{_l('确认取消当前个人状态？')}</div>
+            <div className="flexRow pLeft16 pRight16 pBottom12">
+              <CancelButton className="flex mRight6 bold textSecondary Font14" onClick={() => setShowCancelConfirm(false)}>
+                {_l('取消')}
+              </CancelButton>
+              <CancelButton className="flex mLeft6 bold Font14" color="primary" onClick={onCancel}>
+                {_l('确认')}
+              </CancelButton>
+            </div>
+          </CancelPopup>
+        </Suspense>
       )}
     </StatusWrap>
   );

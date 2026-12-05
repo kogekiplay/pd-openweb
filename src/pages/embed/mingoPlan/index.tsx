@@ -5,7 +5,7 @@ import PlanPage from './PlanPage';
 
 // /public/mingo/plan：官网新标签页的匿名「生成 plan」页。免登录。
 // 包 Router：AppBuilder 的 PreviewFrame / navigateTo 依赖 window.reactRouterHistory（与 /agent 一致）。
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 const WrappedComp = preall(
   () => (
     <Router>

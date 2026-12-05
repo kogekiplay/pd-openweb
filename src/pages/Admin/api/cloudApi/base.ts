@@ -1,9 +1,9 @@
 export const controllerName = 'CloudApi';
 
 export default {
-  server: () => {
+  server: (() => {
     return __api_server__.cloudapi || md.global.Config.CloudApiUrl;
-  },
+  }) as (options?: ApiOptions) => string,
   ajaxOptions: {
     url: '',
     type: 'Get',

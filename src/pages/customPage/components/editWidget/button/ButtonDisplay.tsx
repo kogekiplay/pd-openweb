@@ -49,7 +49,7 @@ const BtnWrap = styled.div`
     padding: 0 14px;
     background-color: ${props => props.color};
     font-weight: bold;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.26);
+    box-shadow: var(--shadow-md);
     &:hover {
       background-color: ${props => new TinyColor(props.color).darken(20).toString()};
     }
@@ -211,7 +211,7 @@ export default function ButtonDisplay({
                           <div className="iconWrap flexRow valignWrapper">
                             <SvgIcon
                               url={iconUrl}
-                              fill={style === 3 ? color : '#fff'}
+                              fill={style === 3 ? color : 'var(--color-white)'}
                               size={
                                 direction === 2 || (isMobile && direction === 1 && [3, 4].includes(mobileCount))
                                   ? 28
@@ -230,7 +230,7 @@ export default function ButtonDisplay({
                         radius={style === 2}
                         icon={iconUrl ? null : item.icon}
                       >
-                        {iconUrl && <SvgIcon url={iconUrl} fill={style === 3 ? color : '#fff'} size={20} />}
+                        {iconUrl && <SvgIcon url={iconUrl} fill={style === 3 ? color : 'var(--color-white)'} size={20} />}
                         <span className="overflow_ellipsis">{translateInfo[item.id] || name}</span>
                       </Button>
                     )}

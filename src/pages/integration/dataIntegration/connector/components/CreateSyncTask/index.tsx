@@ -58,7 +58,7 @@ const SyncTaskWrapper = styled.div`
     height: 32px;
     width: fit-content;
     border: 2px solid var(--color-border-secondary);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: 0 var(--space-4);
     cursor: pointer;
     span {
@@ -80,7 +80,7 @@ const SyncTaskWrapper = styled.div`
       width: 24px;
       height: 24px;
       margin-right: var(--space-2);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       background: var(--color-primary-transparent);
       .svg-icon {
         width: 16px;
@@ -104,7 +104,7 @@ const CardWrapper = styled.div`
   height: 200px;
   background: var(--color-background-primary);
   border: 2px solid var(--color-border-secondary);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   padding: var(--space-8);
   margin-top: var(--space-4);
   cursor: pointer;

@@ -20,9 +20,7 @@ const Wrap = styled.div`
   bottom: 0;
   right: 0;
   z-index: 100;
-  box-shadow:
-    0 10px 24px rgba(0, 0, 0, 0.2),
-    0 3px 6px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-xl);
   display: flex;
   flex-flow: column nowrap;
   width: 640px;

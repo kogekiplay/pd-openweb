@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment } from 'react';
 import { RadioGroup } from 'ming-ui';
 import { SettingItem } from '../../styled';
@@ -16,7 +17,7 @@ const DEPARTMENT_TYPES = [
   },
 ];
 
-export default function Department(props) {
+export default function Department(props: { data: FormControl; onChange: (change: Partial<FormControl>) => void; from?: number | string | undefined; fromExcel?: boolean | undefined }) {
   const { data, from, onChange, fromExcel } = props;
   const { enumDefault } = data;
   return (

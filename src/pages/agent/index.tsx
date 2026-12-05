@@ -5,7 +5,7 @@ import { RouteElement } from 'src/router/routeProps';
 import { addSubPathOfRoute } from 'src/utils/common';
 import AgentLand from './AgentLand';
 
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 // /mingo 独立页：左侧会话历史 + 右侧新版 Agent 对话。/mingo/chat/:sessionId 还原指定会话。
 const WrappedComp = preall(() => (
   <Router>

@@ -1,6 +1,12 @@
 import { Dialog, Icon } from 'ming-ui';
 
-export default ({ onOk, onCancel, onSubmit }) => {
+interface AddApproveWayProps {
+  onOk: (way: 'before' | 'after') => void;
+  onCancel: () => void;
+  onSubmit: (options: { noSave: boolean; callback: (error?: unknown) => void }) => void;
+}
+
+export default ({ onOk, onCancel, onSubmit }: AddApproveWayProps) => {
   return (
     <Dialog className="addApproveWayDialog" visible title={_l('加签方式')} footer={null} onCancel={onCancel}>
       <div className="actionWrap">

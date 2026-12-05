@@ -1,8 +1,9 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Input } from 'antd';
 import _ from 'lodash';
 import { SettingItem } from '../../styled';
 
-export default ({ data, onChange }) => {
+export default ({ data, onChange }: { data: FormControl; onChange: (change: Partial<FormControl>) => void }) => {
   const { hint } = data;
   const text = _.includes([14, 43, 49], data.type) ? _l('按钮名称') : _l('引导文字');
   return (

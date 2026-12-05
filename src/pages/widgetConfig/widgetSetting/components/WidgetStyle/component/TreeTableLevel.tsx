@@ -1,8 +1,9 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import cx from 'classnames';
 import { AnimationWrap, SettingItem } from 'src/pages/widgetConfig/styled';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../../../util/setting';
 
-export default function TreeTableLevel(props) {
+export default function TreeTableLevel(props: { data: FormControl; onChange: (change: Partial<FormControl>) => void }) {
   const { data, onChange } = props;
   const { defaultlayer } = getAdvanceSetting(data);
   const LEVEL_SETTING_LIST = Array.from({ length: 5 }).map((_item, index) => ({

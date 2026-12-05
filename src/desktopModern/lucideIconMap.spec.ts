@@ -5,6 +5,7 @@ const fs: typeof import('node:fs') = require('node:fs');
 const path: typeof import('node:path') = require('node:path');
 const React: typeof import('react') = require('react');
 const {
+  Archive,
   ArchiveRestore,
   ArrowDown,
   ArrowDownWideNarrow,
@@ -20,18 +21,27 @@ const {
   CaseSensitive,
   ChartGantt,
   ChevronDown,
+  ChevronsDownUp,
+  ChevronsUpDown,
   CirclePlus,
   ClipboardCheck,
   Clock,
   ClockAlert,
+  CloudDownload,
   Copy,
+  Eraser,
   Eye,
   FileCheck,
   FileCheck2,
   FileInput,
   FileOutput,
   FilePenLine,
+  FileText,
+  FolderLock,
+  FolderOpen,
+  GitBranch,
   GitFork,
+  Globe,
   Headset,
   Image,
   ImageUp,
@@ -41,17 +51,22 @@ const {
   Link,
   ListPlus,
   Loader2,
+  LogOut,
   Mail,
+  Maximize,
   Megaphone,
   MessageSquarePlus,
   MessagesSquare,
   Mic,
   Monitor,
   MonitorOff,
+  Moon,
   Network,
   Paintbrush,
   Palette,
+  PanelTopClose,
   Paperclip,
+  Phone,
   Puzzle,
   QrCode,
   RefreshCw,
@@ -66,14 +81,21 @@ const {
   Sparkles,
   SquareFunction,
   Store,
+  Sun,
   TableProperties,
   TabletSmartphone,
+  Tag,
   Trash2,
+  Type,
   UserCheck,
   UserPlus,
   Volume2,
   Wallet,
   Webhook,
+  WifiOff,
+  Workflow,
+  ZoomIn,
+  ZoomOut,
 }: typeof import('lucide-react') = require('lucide-react');
 const { renderToStaticMarkup }: typeof import('react-dom/server') = require('react-dom/server');
 const { installRequireHook } = require('../../scripts/spec-harness.ts') as { installRequireHook: () => void };
@@ -762,6 +784,63 @@ for (const [iconName, expected] of wave7dIcons) {
       getDesktopLucideIcon(forbiddenBrandIcon),
       null,
       `Wave 10D 禁止映射品牌图标: ${forbiddenBrandIcon}`,
+    );
+  }
+}
+
+// 17. Wave 11 Track 11C：16 项消跳变成对状态键 + 16 项高频通用语义图标映射回归
+{
+  const wave11cPairedIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['call_to_action_off', PanelTopClose],
+    ['folder-open', FolderOpen],
+    ['folder-private', FolderLock],
+    ['home-navigation', LayoutGrid],
+    ['global', Globe],
+    ['add-member3', UserPlus],
+    ['mailbox', Mail],
+    ['tel', Phone],
+    ['image', Image],
+    ['new_word', FileText],
+    ['flow', Workflow],
+    ['text', Type],
+    ['zoom_in2', ZoomIn],
+    ['zoom_out', ZoomOut],
+    ['unfold_less', ChevronsDownUp],
+    ['unfold_more', ChevronsUpDown],
+  ];
+  assert.equal(wave11cPairedIcons.length, 16, 'Wave 11C 必须覆盖全部 16 项成对状态切换图标');
+  for (const [iconName, expected] of wave11cPairedIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 11C 成对切换图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+
+  const wave11cSemanticIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['light_mode', Sun],
+    ['dark_mode', Moon],
+    ['task-pigeonhole', Archive],
+    ['cloud_download', CloudDownload],
+    ['label', Tag],
+    ['task-label', Tag],
+    ['groupExit', LogOut],
+    ['airplane', Send],
+    ['workflow_cycle', Repeat],
+    ['workflow_branch', GitBranch],
+    ['cleaning_services', Eraser],
+    ['settings_overscan', Maximize],
+    ['network_disconnection', WifiOff],
+    ['sync1', RefreshCw],
+    ['ic_refresh_black', RefreshCw],
+    ['update', RefreshCw],
+  ];
+  assert.equal(wave11cSemanticIcons.length, 16, 'Wave 11C 必须覆盖全部 16 项高频通用语义图标');
+  for (const [iconName, expected] of wave11cSemanticIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 11C 高频语义图标 ${iconName} 必须映射到预期 Lucide 组件`,
     );
   }
 }

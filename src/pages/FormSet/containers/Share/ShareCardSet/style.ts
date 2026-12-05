@@ -61,7 +61,7 @@ export const Con = styled.div`
       top: 12px;
       z-index: 9;
       > span {
-        box-shadow: 3px 3px 7px rgba(0, 0, 0, 0.16);
+        box-shadow: var(--shadow-md);
         transform: translate(11px) rotate(135deg);
         position: absolute;
         inset: 0;
@@ -119,7 +119,7 @@ export const Con = styled.div`
         width: 100%;
         height: 100%;
         line-height: 60px;
-        background: rgba(0, 0, 0, 0.2);
+        background: var(--color-overlay-ink-20);
         border-radius: var(--radius-sm);
         opacity: 0;
         &.visible {
@@ -151,7 +151,7 @@ export const Con = styled.div`
     }
     .mask {
       opacity: 0;
-      background-color: rgba(0, 0, 0, 0.6);
+      background-color: var(--color-background-overlay);
       position: absolute;
       top: 0;
       left: 0;

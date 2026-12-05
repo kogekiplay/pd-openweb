@@ -46,14 +46,14 @@ const RangeBox = styled.div`
   @keyframes fadeInUp {
     from {
       opacity: 0;
-      box-shadow: 0px 0px 0px #fff;
+      box-shadow: none;
       -webkit-transform: translate3d(-30px, 0, 0);
       transform: translate3d(-30px, 0, 0);
     }
 
     to {
       opacity: 1;
-      box-shadow: 0px 12px 24px #0000003d;
+      box-shadow: var(--shadow-xl);
       -webkit-transform: translate3d(0, 0, 0);
       transform: translate3d(0, 0, 0);
     }

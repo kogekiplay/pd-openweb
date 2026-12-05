@@ -1,8 +1,9 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import _ from 'lodash';
 import { Dropdown } from 'ming-ui';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../util/setting';
 
-export default ({ data, onChange }) => (
+export default ({ data, onChange }: { data: FormControl; onChange: (change: Partial<FormControl>) => void }) => (
   <div className="settingItem">
     <div className="settingItemTitle">{_l('排列方式')}</div>
     <Dropdown

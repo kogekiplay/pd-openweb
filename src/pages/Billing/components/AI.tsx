@@ -19,7 +19,7 @@ const AITableWrap = styled.div`
     .providerCell {
       background-color: var(--color-background-secondary);
       font-weight: 500;
-      color: #262626;
+      color: var(--color-text-title);
       border-right: 1px solid var(--color-border-secondary);
       vertical-align: middle;
       text-align: left;

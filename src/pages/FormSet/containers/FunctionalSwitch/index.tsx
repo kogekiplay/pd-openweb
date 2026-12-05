@@ -73,6 +73,7 @@ function FunctionalSwitch(props: FunctionalSwitchProps) {
     key: '',
   });
   const [diaRang, setRang] = useState(false);
+  const [saveVersions] = useState(() => new Map<number | undefined, number>());
   useEffect(() => {
     if (!info.worksheetId) return;
     getSwitchData();
@@ -163,26 +164,34 @@ function FunctionalSwitch(props: FunctionalSwitchProps) {
       }
     }
 
+    const group = type === 25 || batch.includes(type!) ? 25 : statistics.includes(type!) ? statisticsConst : type;
+    const version = (saveVersions.get(group) ?? 0) + 1;
+    saveVersions.set(group, version);
+    const isCurrentSave = () => saveVersions.get(group) === version;
+    const showSaveError = () => {
+      if (isCurrentSave()) alert(_l('修改失败，请稍后再试！'), 2);
+    };
+    const savedTypes = new Set(switchList.map(item => item.type));
+
     sheetAjax
       .batchEditSwitch({
         worksheetId: info.worksheetId,
         switchList: switchList.filter(o => o.type !== statisticsConst),
       })
       .then((data: unknown) => {
-        if (data) {
-          let typeList = switchList.map(item => item.type);
-          let da = info.data!.filter(o => !typeList.includes(o.type!));
-          da.push(...switchList);
-          setInfo({
-            ...info,
-            data: da,
-            showData: props,
-          });
-        } else {
-          alert(_l('修改失败，请稍后再试！'), 2);
-        }
+        if (!isCurrentSave()) return;
+        if (!data) return showSaveError();
+        setInfo(current =>
+          isCurrentSave()
+            ? {
+                ...current,
+                data: current.data!.filter(item => !savedTypes.has(item.type)).concat(switchList),
+                showData: props,
+              }
+            : current,
+        );
       })
-      .catch(() => alert(_l('修改失败，请稍后再试！'), 2));
+      .catch(showSaveError);
   };
 
   const strRight = (key: string, data: FunctionalSwitchItem) => {

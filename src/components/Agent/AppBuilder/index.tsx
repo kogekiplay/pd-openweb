@@ -272,7 +272,8 @@ export default function AppBuilder({
   // ai-assistants.json）；此时该 tab 不在侧栏里，会出现「无选中项 + 右侧空白」。回落到侧栏中实际存在的最后一项
   // （流式自然停在末尾产物），都没有则退化到 overview。
   const focusedItem = sidebarItems.find(item => item.key === focusedKey);
-  const activeKey = focusedItem?.key ?? sidebarItems.at(-1)?.key ?? 'overview';
+  const lastSidebarItem = sidebarItems.length > 0 ? sidebarItems[sidebarItems.length - 1] : undefined;
+  const activeKey = focusedItem?.key ?? lastSidebarItem?.key ?? 'overview';
   const activeTitle = entryByKey(activeKey)?.title || '';
   const focusedContent = focus ? files[focus]?.content || '' : '';
   const [scrollRef, resetScroll] = useStickyScroll(visible, focus, focusedContent);

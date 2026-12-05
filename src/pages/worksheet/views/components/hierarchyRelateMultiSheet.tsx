@@ -3,7 +3,7 @@ import { useSetState } from 'react-use';
 import { Dropdown, Menu } from 'antd';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { LoadDiv } from 'ming-ui';
+import { Icon, LoadDiv } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import { filterAndFormatterControls } from 'src/pages/worksheet/views/util';
 import type { FormControl } from 'src/utils/controlTypes';
@@ -205,7 +205,7 @@ export default function HierarchyRelateMultiSheet({ worksheetInfo, viewControls,
     return (
       <Menu style={{ maxHeight: 300, overflowY: 'auto' }}>
         <InputWrap>
-          <i className="icon-search textSecondary Font16"></i>
+          <Icon icon="search" className="textSecondary Font16" />
           <input
             name="hierarchyRelateMultiSheet"
             autoComplete="off"
@@ -228,7 +228,7 @@ export default function HierarchyRelateMultiSheet({ worksheetInfo, viewControls,
                     addViewControl(item);
                   }}
                 >
-                  <i className="icon-link2 textTertiary Font15"></i>
+                  <Icon icon="link2" className="textTertiary Font15" />
                   <span style={{ marginLeft: '6px' }} className="controlName Bold">
                     {controlName}
                   </span>
@@ -254,7 +254,7 @@ export default function HierarchyRelateMultiSheet({ worksheetInfo, viewControls,
             return worksheetId === worksheetInfo.worksheetId ? (
               <li className="relateItem">
                 <span className="grade textTertiary">{_l('第1级')}</span>
-                <i className="icon-1_worksheet textTertiary Font18 mLeft4"></i>
+                <Icon icon="1_worksheet" className="textTertiary Font18 mLeft4" />
                 <span className="controlName">{worksheetInfo.name}</span>
                 <span className="textTertiary">{_l('( 本表 )')}</span>
               </li>
@@ -262,7 +262,7 @@ export default function HierarchyRelateMultiSheet({ worksheetInfo, viewControls,
               <li className="relateItem">
                 <span className="gradeName textTertiary">{_l('第%0级', index + 1)}</span>
                 <div className="controlInfo">
-                  <i className="icon-link2 textTertiary Font18"></i>
+                  <Icon icon="link2" className="textTertiary Font18" />
                   <div className="controlName overflow_ellipsis">{controlName}</div>
                   <div className="sheetName overflow_ellipsis textTertiary">{_l('( 工作表: %0 )', worksheetName)}</div>
 
@@ -295,7 +295,7 @@ export default function HierarchyRelateMultiSheet({ worksheetInfo, viewControls,
                     }}
                   >
                     <div className="deleteWrap" onClick={() => setIndex(index)}>
-                      <i className="icon-delete_12"></i>
+                      <Icon icon="delete_12" />
                     </div>
                   </VerifyDel>
                 </div>
@@ -311,7 +311,7 @@ export default function HierarchyRelateMultiSheet({ worksheetInfo, viewControls,
         {...optionalPlacement(getPlacement())}
       >
         <div className={'addRelate'} ref={addRelateRef} onClick={getAvailableControls}>
-          <i className="icon-add"></i>
+          <Icon icon="add" />
           <span>{_l('下一级关联')}</span>
         </div>
       </Dropdown>

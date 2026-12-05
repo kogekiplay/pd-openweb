@@ -31,7 +31,7 @@ const ConfigWrapper = styled.div`
   top: 0;
   bottom: 0;
   background: var(--color-background-primary);
-  box-shadow: 0px 3px 24px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-xl);
 
   .tabList {
     width: 100%;
@@ -49,7 +49,7 @@ const ConfigWrapper = styled.div`
         margin: 0;
         padding: 10px var(--space-5);
         box-sizing: border-box;
-        border-bottom: 2px solid rgba(0, 0, 0, 0);
+        border-bottom: 2px solid transparent;
         cursor: pointer;
         &.isCur {
           color: var(--color-primary-text);
@@ -100,7 +100,7 @@ const ConfigWrapper = styled.div`
       margin-right: var(--space-5);
       background: var(--color-background-primary);
       color: var(--color-text-disabled);
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       cursor: pointer;
     }
     .nameInput {
@@ -117,7 +117,7 @@ const ConfigWrapper = styled.div`
       width: 100%;
       background: var(--color-background-primary);
       border: 1px solid var(--color-border-primary);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       padding: 22px var(--space-5);
       margin-top: var(--space-6);
 
@@ -127,7 +127,7 @@ const ConfigWrapper = styled.div`
         height: 36px;
         line-height: 36px;
         padding: 0 var(--space-4);
-        border-radius: 36px;
+        border-radius: var(--radius-pill);
         background: var(--color-primary-transparent);
         color: var(--color-primary-text);
         cursor: pointer;
@@ -470,7 +470,11 @@ function PluginConfig(props) {
     return (
       <div
         className="iconWrapper"
-        style={{ backgroundColor: detailData.iconColor ? getRgbaByColor(detailData.iconColor, '0.08') : '#fff' }}
+        style={{
+          backgroundColor: detailData.iconColor
+            ? getRgbaByColor(detailData.iconColor, '0.08')
+            : 'var(--color-background-card)',
+        }}
         onClick={onEditIcon}
       >
         {detailData.iconUrl ? (

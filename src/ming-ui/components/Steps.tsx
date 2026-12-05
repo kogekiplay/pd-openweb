@@ -44,7 +44,7 @@ const PortraitDrag = styled.div`
   display: inline-block;
   width: 14px;
   height: 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   border: 2px solid ${({ color }) => color};
   z-index: 2;
   margin-left: -4px;
@@ -88,7 +88,7 @@ const Drag = styled.span`
   display: inline-block;
   width: 14px;
   height: 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   border: 2px solid ${({ color }) => color};
   z-index: 2;
   &::before,
@@ -102,7 +102,7 @@ const ScalePoint = styled.span`
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 2px solid ${({ color }) => color};
 `;
 const PortraitScalePoint = styled.span`
@@ -110,7 +110,7 @@ const PortraitScalePoint = styled.span`
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 2px solid ${({ color }) => color};
 `;
 
@@ -246,7 +246,7 @@ const PortraitScaleBox = styled.div`
 
 const SelectedOption = styled.span`
   margin-left: var(--space-1);
-  ${({ disabled }) => (disabled ? 'color: rgba(0,0,0,.3);' : '')}
+  ${({ disabled }) => (disabled ? 'color: var(--color-text-disabled);' : '')}
 `;
 
 export default function Steps(props) {

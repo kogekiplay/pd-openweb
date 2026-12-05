@@ -28,7 +28,7 @@
     &.isFilledByAi {
       .customFormControlBox {
         animation: mingoAnimation 0.8s;
-        background-color: #6e09f90f;
+        background-color: var(--color-mingo-transparent-light);
       }
     }
 
@@ -1484,9 +1484,9 @@ input.customFormControlBox:disabled {
 
 @keyframes mingoAnimation {
   0% {
-    background-color: #6e09f929;
+    background-color: var(--color-mingo-transparent);
   }
   100% {
-    background-color: #6e09f90f;
+    background-color: var(--color-mingo-transparent-light);
   }
 }

@@ -13,8 +13,19 @@ export interface HistoryLogsState {
   pageSize: number;
 }
 
-export default class HistoryLogs extends React.Component<any, HistoryLogsState> {
-  constructor(props) {
+interface HistoryLogsProps {
+  projectId?: string | null | undefined;
+  historyLogInfo?: {
+    list?: Array<{ msg: string; createTime?: string | undefined }> | undefined;
+    isLoading?: boolean | undefined;
+    allCount?: number | undefined;
+  } | undefined;
+  onClose?: (() => void) | undefined;
+  fetchHistoryLogs: (paging: { pageIndex: number; pageSize: number }) => void;
+}
+
+export default class HistoryLogs extends React.Component<HistoryLogsProps, HistoryLogsState> {
+  constructor(props: HistoryLogsProps) {
     super(props);
     this.state = {
       pageIndex: 1,
@@ -56,7 +67,7 @@ export default class HistoryLogs extends React.Component<any, HistoryLogsState> 
           </div>
         </div>
         {isLoading ? <LoadDiv /> : this.renderLogs()}
-        {!isLoading && list && allCount > pageSize ? (
+        {!isLoading && list && allCount! > pageSize ? (
           <PaginationWrap
             total={allCount}
             pageIndex={pageIndex}

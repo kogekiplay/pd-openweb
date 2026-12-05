@@ -14,7 +14,6 @@ import RelateScanQRCode from 'src/components/Form/MobileForm/components/RelateSc
 import { getIsScanQR } from 'src/components/Form/MobileForm/components/ScanQRCode';
 import { getCoverUrl } from 'src/components/Form/MobileForm/tools/utils';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
-import MobileNewRecord from 'src/pages/worksheet/common/newRecord/MobileNewRecord';
 import { getFilter } from 'src/pages/worksheet/common/WorkSheetFilter/util';
 import { getTranslateInfo } from 'src/utils/app';
 import { fieldCanSort } from 'src/utils/control';
@@ -25,6 +24,9 @@ import { replaceControlsTranslateInfo } from 'src/utils/translate';
 import Filter from './Filter';
 import QuickFilterView from './QuickFilterView';
 import './index.less';
+import retryableComponent from 'src/utils/retryableComponent';
+
+const MobileNewRecord = retryableComponent(() => import('src/pages/worksheet/common/newRecord/MobileNewRecord'));
 
 export default class RecordCardListDialog extends Component<any, any> {
   declare clickSearch: boolean;

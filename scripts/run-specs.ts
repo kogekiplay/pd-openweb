@@ -40,6 +40,22 @@ const DEFAULT_TIMEOUT_MS = 30000;
 // per-spec wall-clock limit. Bound the default; explicit --concurrency still works.
 const DEFAULT_CONCURRENCY = Math.min(4, os.availableParallelism());
 
+// These type-contract specs predate the runner's external scratch directory.
+const TYPE_FIXTURE_CACHE = path.join(ROOT, 'node_modules/.cache');
+const TYPE_FIXTURE_SPECS = new Set([
+  'src/components/Agent/agentEventBus.spec.ts',
+  'src/components/Agent/AppBuilder/fileStore.spec.ts',
+  'src/components/Agent/AppBuilder/previewNavigation.spec.ts',
+  'src/ming-ui/components/Checkbox.spec.ts',
+  'src/ming-ui/components/DatePicker/Calendar.spec.ts',
+  'src/ming-ui/components/Dropdown.spec.ts',
+  'src/ming-ui/components/Menu.spec.ts',
+  'src/ming-ui/components/NewDateTimePicker/date-time-range-picker/index.spec.ts',
+  'src/ming-ui/components/PositionContainer.spec.ts',
+  'src/ming-ui/components/Radio.spec.ts',
+  'src/ming-ui/components/TimePicker/TimePicker.spec.ts',
+]);
+
 interface RunnerArgs {
   filter: string | null | undefined;
   concurrency: number;
@@ -86,11 +102,20 @@ function discover(dir: string, out: string[], suffix: string | string[]): string
 function runOne(spec: string, timeoutMs: number): Promise<SpecResult> {
   return new Promise<SpecResult>(resolve => {
     const started = performance.now();
+    const args = [path.join(ROOT, spec)];
+    const scratch = TYPE_FIXTURE_SPECS.has(spec) ? fs.mkdtempSync('/tmp/openweb-type-spec-') : undefined;
+    const env = { ...process.env };
+    if (scratch) {
+      fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(scratch, 'node_modules'), 'dir');
+      env['OPENWEB_TYPE_SPEC_DIR'] = scratch;
+      args.unshift('--require', __filename);
+    }
     execFile(
       process.execPath,
-      [path.join(ROOT, spec)],
-      { cwd: ROOT, maxBuffer: 16 * 1024 * 1024, timeout: timeoutMs, killSignal: 'SIGKILL' },
+      args,
+      { cwd: ROOT, env, maxBuffer: 16 * 1024 * 1024, timeout: timeoutMs, killSignal: 'SIGKILL' },
       (err, stdout, stderr) => {
+        if (scratch) fs.rmSync(scratch, { recursive: true, force: true });
         // execFile 超时杀进程时 err.killed 为 true。把它和普通断言失败分开，
         // 否则「挂住」会伪装成「断言不过」，排查方向完全跑偏。
         const timedOut = !!(err && err.killed);
@@ -190,10 +215,39 @@ async function main(): Promise<void> {
   if (failed.length) process.exitCode = 1;
 }
 
-main().catch(err => {
-  console.error(err);
-  process.exitCode = 1;
-});
+function isolateTypeFixtures(scratch: string) {
+  const { mkdtempSync, writeFileSync } = fs;
+  const redirectMkdtemp = (prefix: string, options?: Parameters<typeof mkdtempSync>[1]) =>
+    mkdtempSync(
+      path.dirname(prefix) === TYPE_FIXTURE_CACHE ? path.join(scratch, path.basename(prefix)) : prefix,
+      options,
+    );
+  Object.assign(fs, { mkdtempSync: redirectMkdtemp });
+  fs.writeFileSync = (file, data, options) => {
+    if (
+      typeof file === 'string' &&
+      path.dirname(path.dirname(file)) === scratch &&
+      path.basename(file) === 'tsconfig.json' &&
+      typeof data === 'string'
+    ) {
+      const config: { compilerOptions?: { rootDir?: string; noEmit?: boolean } } = JSON.parse(data);
+      if (config.compilerOptions?.noEmit && config.compilerOptions.rootDir === ROOT) {
+        config.compilerOptions.rootDir = path.parse(ROOT).root;
+        data = JSON.stringify(config);
+      }
+    }
+    writeFileSync(file, data, options);
+  };
+}
+
+if (require.main === module) {
+  main().catch(err => {
+    console.error(err);
+    process.exitCode = 1;
+  });
+} else if (process.env['OPENWEB_TYPE_SPEC_DIR']) {
+  isolateTypeFixtures(process.env['OPENWEB_TYPE_SPEC_DIR']);
+}
 export type SpecRunner = {
   parseArgs: typeof parseArgs;
   discover: typeof discover;

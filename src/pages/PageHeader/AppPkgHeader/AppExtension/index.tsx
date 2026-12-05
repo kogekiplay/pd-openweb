@@ -13,7 +13,7 @@ const RoleDebugSelectWrap = styled.div(
   ({ navColor, borderColor }) => `
     width: 160px;
     height: 32px;
-    border-radius: 16px;
+    border-radius: var(--radius-xl);
     display: flex;
     align-items: center;
     cursor: pointer;
@@ -25,7 +25,7 @@ const RoleDebugSelectWrap = styled.div(
     }
     .roledebugSelectWrap-iconWrap {
       padding: 0 9px;
-      border-radius: 34px;
+      border-radius: var(--radius-pill);
       background: ${navColor};
       display: flex;
       height: 24px;
@@ -38,7 +38,7 @@ const RoleDebugSelectWrap = styled.div(
         position: absolute;
         top: 0;
         left: 0;
-        border-radius: 34px;
+        border-radius: var(--radius-pill);
       }
     }
 `,

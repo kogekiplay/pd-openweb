@@ -70,5 +70,6 @@ export function registerGunterScroll(dispatch: AppDispatch, key: string, control
 }
 
 export function getGunterScroll(dispatch: AppDispatch, key: string) {
-  return controllers.get(dispatch)?.get(key)?.at(-1);
+  const instances = controllers.get(dispatch)?.get(key);
+  return instances && instances.length ? instances[instances.length - 1] : undefined;
 }

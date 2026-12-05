@@ -6,12 +6,12 @@ import RegExpValidator from 'src/utils/expression';
 
 const ContentWrap = styled.div`
   &.cardStyleWrap {
-    border-radius: 6px;
-    background-color: var(--widget-color, #fff);
+    border-radius: var(--radius-sm);
+    background-color: var(--widget-color, var(--color-background-card));
     overflow: hidden;
   }
   &.editableWrap {
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     border: 1px dashed var(--border-color);
     overflow: hidden;
   }
@@ -93,8 +93,8 @@ export default props => {
       })}
       style={{
         '--app-primary-color': themeColor,
-        '--border-color': isDark ? '#e6e6e633' : '#bdbdbd',
-        '--hover-bg-color': isDark ? '#f5f5f533' : '#f5f5f5',
+        '--border-color': isDark ? '#e6e6e633' : 'var(--color-border-hover)',
+        '--hover-bg-color': isDark ? '#f5f5f533' : 'var(--color-background-hover)',
       }}
       onClick={handleTriggerAction}
     >

@@ -56,7 +56,7 @@ const DateInfoWrap = styled.div`
   }
 `;
 
-export default function DynamicSelectDateControl({ value, onChange, allControls, disableTimeControl = false }) {
+export default function DynamicSelectDateControl({ value, onChange, allControls, disableTimeControl = false }: { value?: string | undefined; onChange: (value: string) => void; allControls: FormControl[]; disableTimeControl?: boolean | undefined }) {
   const [{ dateControlVisible }, setVisible] = useSetState({
     dateControlVisible: false,
   });
@@ -128,7 +128,7 @@ export default function DynamicSelectDateControl({ value, onChange, allControls,
           className={'isolate'}
           list={filterOnlyShowField(filteredControls)}
           onClickAway={() => setVisible({ dateControlVisible: false })}
-          onClick={item => {
+          onClick={(item: FormControl) => {
             onChange(`$${item.controlId}$`);
             setVisible({ dateControlVisible: false });
           }}

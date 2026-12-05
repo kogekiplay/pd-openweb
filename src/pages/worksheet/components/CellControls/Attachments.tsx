@@ -7,6 +7,7 @@ import cx from 'classnames';
 import _, { get, isFunction } from 'lodash';
 import { bool, func, number, shape, string } from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { deleteAttachmentOfControl } from 'worksheet/api';
 import { downloadAttachmentById, openControlAttachmentInNewTab } from 'worksheet/controllers/record';
@@ -67,7 +68,7 @@ const AttachmentCon = styled.div`
     .hoverMask {
       display: inline-block;
     }
-    background-color: rgba(0, 0, 0, 0.05);
+    background-color: var(--color-overlay-ink-5);
   }
 `;
 
@@ -113,7 +114,7 @@ const ShadowInset = styled.span`
   border-radius: var(--radius-sm);
   width: 100%;
   height: 100%;
-  box-shadow: inset 0px 0px 0px 1px rgba(0, 0, 0, 0.05);
+  box-shadow: inset 0px 0px 0px 1px var(--color-overlay-ink-5);
 `;
 
 const ImageHoverMask = styled.span`
@@ -121,7 +122,7 @@ const ImageHoverMask = styled.span`
   border-radius: var(--radius-sm);
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: var(--color-overlay-ink-5);
   display: none;
 `;
 
@@ -531,16 +532,18 @@ function HoverPreviewPanel(props) {
           <span className="fileSize">{formatFileSize(filesize)}</span>
           {allowDelete === '1' && (
             <Tooltip title={_l('删除')}>
-              <i
-                className={cx('icon icon-trash deleteBtn', { disabled: !editable })}
+              <Icon
+                icon="trash"
+                className={cx('deleteBtn', { disabled: !editable })}
                 onClick={editable ? handleDelete : () => {}}
-              ></i>
+              />
             </Tooltip>
           )}
           {downloadable && (
             <Tooltip title={_l('下载')}>
-              <i
-                className="icon icon-download downloadBtn hoverColorPrimary"
+              <Icon
+                icon="download"
+                className="downloadBtn hoverColorPrimary"
                 onClick={() =>
                   downloadAttachmentById({
                     fileId: attachment.fileID,
@@ -557,23 +560,25 @@ function HoverPreviewPanel(props) {
                     from,
                   })
                 }
-              ></i>
+              />
             </Tooltip>
           )}
           {allowNewPage && (
             <Tooltip title={_l('浮窗打开')}>
-              <i
-                className="icon icon-rectangle_2 openInNewTabBtn hoverColorPrimary"
+              <Icon
+                icon="rectangle_2"
+                className="openInNewTabBtn hoverColorPrimary"
                 onClick={() => handleOpenControlAttachmentInNewTab(attachment.fileID, { openAsPopup: true })}
-              ></i>
+              />
             </Tooltip>
           )}
           {allowNewPage && (
             <Tooltip title={_l('新页面打开')} shortcut={window.isMacOs ? _l('⇧单击') : _l('Shift+单击')}>
-              <i
-                className="icon icon-launch openInNewTabBtn hoverColorPrimary"
+              <Icon
+                icon="launch"
+                className="openInNewTabBtn hoverColorPrimary"
                 onClick={() => handleOpenControlAttachmentInNewTab(attachment.fileID)}
-              ></i>
+              />
             </Tooltip>
           )}
         </div>
@@ -1068,7 +1073,7 @@ function CellAttachments(props, sourceRef) {
               style={{ width: fileWidth, height: fileHeight, lineHeight: fileHeight - 2 + 'px' }}
               onClick={() => setUploadFileVisible(true)}
             >
-              <i className="icon icon-plus"></i>
+              <Icon icon="plus" />
             </Add>
           )}
         </EditingCon>
@@ -1103,8 +1108,9 @@ function CellAttachments(props, sourceRef) {
       <CutCon className="CutCon">{attachmentsComp}</CutCon>
       {editable && allowupload === '1' && (
         <OperateIcon className="OperateIcon">
-          <i
-            className="hoverColorPrimary icon icon-attachment"
+          <Icon
+            icon="attachment"
+            className="hoverColorPrimary"
             onClick={e => {
               e.stopPropagation();
               updateEditingStatus(true);

@@ -71,7 +71,7 @@ const FormCard = styled.div`
   margin: -80px auto 0 auto;
   padding: 48px;
   background: var(--color-background-primary);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   box-shadow:
     rgba(0, 0, 0, 0.1) 0px 3px 8px 0px,
     rgba(0, 0, 0, 0.06) 0px 0px 2px 0px;
@@ -94,7 +94,7 @@ const FormCard = styled.div`
     & .ant-select {
       --ant-select-border-size: 2px !important;
       --ant-select-border-color: var(--color-border-secondary) !important;
-      --ant-select-border-radius: 8px !important;
+      --ant-select-border-radius: var(--radius-md) !important;
       box-shadow: none !important;
     }
     .ant-select-content {
@@ -117,7 +117,7 @@ const FormCard = styled.div`
     min-width: 180px;
     max-width: 180px;
     background: var(--color-primary);
-    border-radius: 8px !important;
+    border-radius: var(--radius-md) !important;
 
     &.disabled {
       background: var(--color-primary-light) !important;
@@ -161,7 +161,7 @@ const ConnectorCard = styled.div`
     width: 100%;
     background: var(--color-background-primary);
     border: 1px solid var(--color-border-primary);
-    border-radius: 16px;
+    border-radius: var(--radius-xl);
     padding: 40px 55px;
     cursor: pointer;
 

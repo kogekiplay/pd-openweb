@@ -3,15 +3,22 @@ import { shallowEqual } from 'react-redux';
 import { Button, ConfigProvider, Input, Modal } from 'antd';
 import { Icon } from 'ming-ui';
 
-export default class RenameModal extends Component<any, any> {
-  constructor(props) {
+interface RenameModalProps {
+  dialogVisible: boolean;
+  rename?: string | undefined;
+  onChangeRename: (rename: string) => void;
+  onHideDialogVisible: (visible: boolean) => void;
+}
+
+export default class RenameModal extends Component<RenameModalProps, Pick<RenameModalProps, 'rename'>> {
+  constructor(props: RenameModalProps) {
     super(props);
     this.state = {
       rename: props.rename,
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: RenameModalProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.rename !== prevProps.rename) {
         this.setState({
@@ -22,7 +29,7 @@ export default class RenameModal extends Component<any, any> {
   }
   handleSave = () => {
     const { rename } = this.state;
-    this.props.onChangeRename(rename);
+    this.props.onChangeRename(rename!);
     this.props.onHideDialogVisible(false);
   };
   renderFooter() {

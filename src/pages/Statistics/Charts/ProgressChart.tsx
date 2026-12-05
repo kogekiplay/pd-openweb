@@ -207,7 +207,7 @@ class ProgressChart extends Component<any, any> {
         autoFit: false,
         percent: percentValue,
         theme: chartTheme.plotTheme,
-        color: [color || '#f1f1f1', color ? new TinyColor(color).setAlpha(0.3).toString() : '#f1f1f1'],
+        color: [color || chartTheme.gridLineColor, color ? new TinyColor(color).setAlpha(0.3).toString() : chartTheme.gridLineColor],
         innerRadius: 0.9,
         radius: 1,
         statistic: {
@@ -253,14 +253,14 @@ class ProgressChart extends Component<any, any> {
           border: 1,
           distance: 0,
           style: {
-            stroke: color || '#f1f1f1',
+            stroke: color || chartTheme.gridLineColor,
           },
         },
         theme: {
           ...chartTheme.plotTheme,
           styleSheet: {
             ...chartTheme.plotTheme.styleSheet,
-            brandColor: color || '#f1f1f1',
+            brandColor: color || chartTheme.gridLineColor,
           },
         },
         wave: {
@@ -307,7 +307,7 @@ class ProgressChart extends Component<any, any> {
       autoFit: true,
       percent: percentValue,
       theme: chartTheme.plotTheme,
-      color: [color || '#f1f1f1', color ? new TinyColor(color).setAlpha(0.3).toString() : '#f1f1f1'],
+      color: [color || chartTheme.gridLineColor, color ? new TinyColor(color).setAlpha(0.3).toString() : chartTheme.gridLineColor],
     };
 
     return {

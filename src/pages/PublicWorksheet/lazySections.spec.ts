@@ -30,7 +30,14 @@ test('public form chunks follow state and content, and failed chunks can be retr
   const cache = new Map<string, unknown>();
   const container = ({ children, onClick }: { children?: import('react').ReactNode; onClick?: () => void }) =>
     React.createElement('div', { onClick }, children);
-  const styled = Object.assign(() => () => container, { div: () => container, span: () => container });
+  const styled = Object.assign((component: import('react').ComponentType) => () => component, {
+    div: () => container, span: () => container,
+  });
+  const icon = ({ icon, onClick }: { icon: string; onClick?: () => void }) => React.createElement('button', { onClick, 'data-icon': icon });
+  let mobile = false;
+  let popupMounts = 0;
+  let popupUnmounts = 0;
+  let languageRequests = 0;
   let historyRequests = 0;
   let query: Record<string, string> = {};
   const fillImport = deferred<never>();
@@ -41,6 +48,7 @@ test('public form chunks follow state and content, and failed chunks can be retr
   const modules: Record<string, unknown> = {
     'styled-components': styled,
     'ming-ui': {
+      Icon: icon,
       LoadDiv: container,
       ScrollView: container,
       Skeleton: () => React.createElement('div', { 'data-skeleton': true }),
@@ -56,7 +64,21 @@ test('public form chunks follow state and content, and failed chunks can be retr
         footer?: import('react').ReactNode;
       }) => (visible ? React.createElement(React.Fragment, null, children, footer) : null),
     },
-    'antd-mobile': { Popup: container },
+    'antd': { Dropdown: container, Menu: container },
+    'ming-ui/antd-components': { Tooltip: container },
+    'src/api/fixedData': { loadLangList: async () => { languageRequests++; return { en: { localLang: 'English' } }; } },
+    'src/common/langConfig': { getAppLangCode: (lang: string) => lang },
+    'src/utils/app': { PUBLIC_APP_BASE_LANG: 'base' },
+    'antd-mobile/es/components/popup': {
+      default: function Popup({ visible, children }: { visible: boolean; children: import('react').ReactNode }) {
+        React.useEffect(() => {
+          popupMounts++;
+          return () => { popupUnmounts++; };
+        }, []);
+        return React.createElement('div', { 'data-language-popup': visible }, visible ? children : null);
+      },
+      __esModule: true,
+    },
     'ming-ui/components/RichText': ({ data }: { data: string }) => React.createElement('p', null, data),
     'worksheet/components/Basics': { Absolute: container, FormTopImgCon: container, Hr: container },
     'src/common/theme/palette': { buildThemeVars: () => ({}), PLATFORM_PRIMARY: '#1677ff' },
@@ -74,7 +96,7 @@ test('public form chunks follow state and content, and failed chunks can be retr
         return { resultCode: 1, count: 1, data: [{ rowid: 'row', ctime: '2026-12-05' }] };
       },
     },
-    'src/utils/common': { browserIsMobile: () => false, getRequest: () => query },
+    'src/utils/common': { browserIsMobile: () => mobile, getRequest: () => query },
     'src/utils/control': { getTitleTextFromControls: () => 'Existing response' },
     'src/utils/controlCommon': { getRgbaByColor: () => '' },
     'src/components/Form': () => null,
@@ -88,11 +110,16 @@ test('public form chunks follow state and content, and failed chunks can be retr
     });
     assert.ok(compiled?.code);
     const module = { exports: {} };
-    new Function('module', 'exports', 'require', '_l', 'safeParse', 'setTimeout', compiled.code)(
+    new Function('module', 'exports', 'require', '_l', 'safeParse', 'setTimeout', 'getCurrentLang', compiled.code)(
       module,
       module.exports,
       (name: string) => {
         if (name === './enum') return load('enum.ts');
+        if (name === 'src/components/PublicAppLangDropdown') {
+          chunks.push('Languages');
+          return load('../../components/PublicAppLangDropdown/index.tsx');
+        }
+        if (name === 'antd-mobile/es/components/popup') chunks.push('LanguagePopup');
         if (name === './action') {
           const action = load('action.ts') as object;
           return {
@@ -143,6 +170,7 @@ test('public form chunks follow state and content, and failed chunks can be retr
       (value: string) => value,
       (text: string | undefined) => (text ? JSON.parse(text) : {}),
       (callback: () => void) => callback(),
+      () => 'en',
     );
     cache.set(file, module.exports);
     return module.exports;
@@ -237,6 +265,45 @@ test('public form chunks follow state and content, and failed chunks can be retr
     assert.deepEqual(chunks, ['Qr', './FilledRecord', './NotFillStatus']);
     assert.match(target.textContent, /表单提交成功/);
     assert.match(target.textContent, /再填写一份/);
+
+    chunks.length = 0;
+    const multilingual = { ...area, appId: 'app', projectId: 'project' };
+    await update({ publicWorksheetInfo: multilingual });
+    assert.deepEqual(chunks, [], 'Without valid language cache the selector stays unloaded');
+    Reflect.set(browser, 'appLangs-app', [null, { langCode: '' }, { langCode: 9 }]);
+    await update({ publicWorksheetInfo: multilingual });
+    assert.deepEqual(chunks, [], 'Malformed language records cannot enable the selector');
+    Reflect.set(browser, 'appLangs-app', [{ langCode: 'en' }, { langCode: 'en' }]);
+    await update({ publicWorksheetInfo: { ...multilingual, projectId: '' } });
+    assert.deepEqual(chunks, [], 'The selector needs a project');
+    query = { header: 'no' };
+    await update({ publicWorksheetInfo: multilingual });
+    assert.deepEqual(chunks, [], 'Hidden headers do not load the selector');
+    query = {};
+    await update({ publicWorksheetInfo: multilingual });
+    assert.deepEqual(chunks, ['Languages']);
+    assert.ok(target.querySelector('[data-icon=language]'));
+    assert.equal(popupMounts, 0, 'Desktop rendering does not load mobile Popup');
+
+    mobile = true;
+    await update({ publicWorksheetInfo: multilingual });
+    assert.deepEqual(chunks, ['Languages'], 'Unopened mobile selector does not load Popup');
+    const clickIcon = async (name: string) => {
+      const button = target.querySelector<typeof target>(`button[data-icon=${name}]`);
+      assert.ok(button);
+      await React.act(async () => button.click());
+    };
+    for (let round = 0; round < 2; round++) {
+      await clickIcon('language');
+      assert.ok(target.querySelector('[data-language-popup=true]'));
+      assert.match(target.textContent, /English/);
+      await clickIcon('close');
+      assert.ok(target.querySelector('[data-language-popup=false]'));
+      assert.equal(popupUnmounts, 0, 'Popup stays mounted so the close animation can finish');
+    }
+    assert.deepEqual(chunks, ['Languages', 'LanguagePopup']);
+    assert.equal(popupMounts, 1);
+    assert.equal(languageRequests, 1);
   } finally {
     await React.act(async () => root.unmount());
     for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);

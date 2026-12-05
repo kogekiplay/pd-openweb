@@ -74,7 +74,7 @@ if (code) {
     const hosts = location.host.split('.');
     const projectId = p || hosts[0];
 
-    function onFail(err) {
+    function onFail(err: unknown) {
       window.alert(JSON.stringify(err));
     }
 
@@ -92,7 +92,7 @@ if (code) {
           dd.ready(function () {
             dd.runtime.permission.requestAuthCode({
               corpId: corpId,
-              onSuccess: function (result) {
+              onSuccess: function (result: { code: string }) {
                 const { code } = result;
                 const dingdingLoginUrl = pathCompletion(
                   `/auth/workdd?state=${state}&url=${newUrl ? encodeURIComponent(newUrl) : ''}&code=${code}&pc_slide=${pc_slide}`,
@@ -114,7 +114,7 @@ if (code) {
               onFail: onFail,
             });
           });
-          dd.error(function (error) {
+          dd.error(function (error: unknown) {
             onFail(error);
           });
         } else {

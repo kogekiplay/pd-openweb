@@ -4,10 +4,15 @@ import projectSettingAjax from 'src/api/projectSetting';
 import UserBaseInfoSetting from './components/UserBaseInfoSetting';
 import './index.less';
 
-export default class UseInfoDisplaySettings extends Component<any, any> {
+interface UseInfoDisplaySettingsProps {
+  projectId?: string | null | undefined;
+  onClose?: (() => void) | undefined;
+}
+
+export default class UseInfoDisplaySettings extends Component<UseInfoDisplaySettingsProps, any> {
   declare settingEle: UserBaseInfoSetting | null;
 
-  constructor(props) {
+  constructor(props: UseInfoDisplaySettingsProps) {
     super(props);
     this.state = {
       loading: true,
@@ -46,8 +51,8 @@ export default class UseInfoDisplaySettings extends Component<any, any> {
 
     const params = {
       projectId,
-      psersonalSetList: baseSettingData.map(({ typeId }) => typeId),
-      cardSetList: cardSettingData.map(({ typeId }) => typeId),
+      psersonalSetList: baseSettingData.map(({ typeId }: { typeId: number }) => typeId),
+      cardSetList: cardSettingData.map(({ typeId }: { typeId: number }) => typeId),
       displayFieldForName,
     };
 
@@ -57,8 +62,8 @@ export default class UseInfoDisplaySettings extends Component<any, any> {
         if (res) {
           this.setState({
             settings: {
-              psersonalSetList: baseSettingData.map(({ typeId }, index: number) => ({ typeId, order: index + 1 })),
-              cardSetList: cardSettingData.map(({ typeId }, index: number) => ({ typeId, order: index + 51 })),
+              psersonalSetList: baseSettingData.map(({ typeId }: { typeId: number }, index: number) => ({ typeId, order: index + 1 })),
+              cardSetList: cardSettingData.map(({ typeId }: { typeId: number }, index: number) => ({ typeId, order: index + 51 })),
               displayFieldForName,
             },
             flag: Date.now(),

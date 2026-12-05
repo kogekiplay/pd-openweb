@@ -42,7 +42,9 @@ const alertModule = load(path.resolve(__dirname, '../ming-ui/functions/alert/ind
   react: require('react'),
   'react/jsx-runtime': require('react/jsx-runtime'),
   antd: { message },
-  'antd-mobile': { Toast: { show: (options: unknown) => rendered.push(options) } },
+  'antd-mobile/es/components/toast': { show: (options: unknown) => rendered.push(options) },
+  'antd-mobile/es/global': {},
+  'src/common/theme/antdMobileReact19': {},
   'src/utils/common': { browserIsMobile: () => mobile },
 });
 const actualAlert = alertModule.antAlert as (message: unknown, type?: number) => unknown;

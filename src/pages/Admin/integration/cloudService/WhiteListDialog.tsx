@@ -31,7 +31,12 @@ const WhiteListDialogContent = styled.div`
 const IPV4_REG = /^((2[0-4]\d|25[0-5]|[01]?\d\d?)\.){3}(2[0-4]\d|25[0-5]|[01]?\d\d?)$/;
 const CIDR_REG = /^((2[0-4]\d|25[0-5]|[01]?\d\d?)\.){3}(2[0-4]\d|25[0-5]|[01]?\d\d?)\/([0-9]|[1-2]\d|3[0-2])$/;
 
-export default function WhiteListDialog({ visible, apiKeyId, onSave, onCancel }) {
+export default function WhiteListDialog({ visible, apiKeyId, onSave, onCancel }: {
+  visible?: boolean | undefined;
+  apiKeyId?: string | undefined;
+  onSave: () => void;
+  onCancel: () => void;
+}) {
   const [whiteListValue, setWhiteListValue] = useState('');
   const [loading, setLoading] = useState(false);
 

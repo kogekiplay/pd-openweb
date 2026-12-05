@@ -115,8 +115,8 @@ export const Wrap = styled.div(
       pointer-events: none;
     }
     .del {
-      background: rgba(244, 67, 54, 0.1);
-      color: rgba(244, 67, 54, 1);
+      background: var(--color-error-bg);
+      color: var(--color-error-text);
       &:hover {
         background: var(--color-error-bg);
       }

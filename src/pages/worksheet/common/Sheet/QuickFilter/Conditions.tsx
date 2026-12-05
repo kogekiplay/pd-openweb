@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import cx from 'classnames';
+import type { Transition } from 'motion/react';
 import _, { get } from 'lodash';
-import { motion } from 'motion/react';
 import { arrayOf, bool, func, number, shape, string } from 'prop-types';
 import styled from 'styled-components';
 import { Button } from 'ming-ui';
@@ -13,6 +13,18 @@ import { SPRING_DEFAULT } from 'src/utils/spring';
 import FilterInput, { NumberTypes, TextTypes } from './Inputs';
 import { validate } from './utils';
 import { formatFilterValuesToServer } from './utils';
+import retryableComponent from 'src/utils/retryableComponent';
+
+type MotionArrowProps = {
+  className: string;
+  initial: { rotate: number };
+  animate: { rotate: number };
+  transition: Transition;
+};
+const MotionArrow = retryableComponent<MotionArrowProps>(
+  () => import('motion/react').then(({ motion }) => ({ default: motion.i })),
+  { placeholder: ({ className, animate }) => <i className={className} style={{ transform: `rotate(${animate.rotate}deg)` }} /> },
+);
 
 const Con = styled.div`
   display: flex;
@@ -23,12 +35,12 @@ const Con = styled.div`
   &.isDark {
     .buttons {
       .Button--ghostgray {
-        color: rgba(255, 255, 255, 0.6) !important;
-        border-color: rgba(255, 255, 255, 0.6) !important;
+        color: var(--color-text-inverse) !important;
+        border-color: var(--color-text-inverse) !important;
+        opacity: 0.6;
       }
       .Button--ghostgray:hover {
-        color: rgba(255, 255, 255, 1) !important;
-        border-color: rgba(255, 255, 255, 1) !important;
+        opacity: 1;
         background: inherit !important;
       }
     }
@@ -545,7 +557,7 @@ export default function Conditions(props) {
               }}
             >
               {/* 这里没有别的 transform，Motion 自己合成 rotate() 与原来手写的等价 */}
-              <motion.i
+              <MotionArrow
                 className="InlineBlock icon icon-arrow-up-border"
                 initial={{ rotate: fullShow ? 0 : 180 }}
                 animate={{ rotate: fullShow ? 0 : 180 }}

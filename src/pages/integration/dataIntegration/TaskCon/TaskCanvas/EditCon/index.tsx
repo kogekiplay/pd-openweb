@@ -526,7 +526,7 @@ export default class EditorCon extends Component<any, any> {
                     });
                   }}
                 >
-                  <i className="icon icon-storage  Hand Font16 mRight5"></i>
+                  <Icon icon="storage" className="Hand Font16 mRight5" />
                   {_l('字段配置')}
                 </span>
               )}
@@ -541,22 +541,24 @@ export default class EditorCon extends Component<any, any> {
                     this.refresh();
                   }}
                 >
-                  <i className="icon icon-refresh1 Hand Font16 mRight5"></i>
+                  <Icon icon="refresh1" className="Hand Font16 mRight5" />
                   {_l('预览数据')}
                 </span>
               )}
-              <i
-                className={`icon  Hand Font20 mLeft10 ${maxTable ? 'icon-close_fullscreen' : 'icon-open_in_full'}`}
+              <Icon
+                icon={maxTable ? 'close_fullscreen' : 'open_in_full'}
+                className="Hand Font20 mLeft10"
                 onClick={() => {
                   this.setState({ maxTable: !maxTable });
                 }}
-              ></i>
-              <i
-                className="icon icon-close  Hand Font20 mLeft10"
+              />
+              <Icon
+                icon="close"
+                className="Hand Font20 mLeft10"
                 onClick={() => {
                   this.props.onClose();
                 }}
-              ></i>
+              />
             </div>
             <div className="tableCon mTop10 flex">
               <div className="conC">
@@ -609,7 +611,7 @@ export default class EditorCon extends Component<any, any> {
                           });
                         }}
                       >
-                        <i className="icon icon-storage  Hand Font16 mRight5"></i>
+                        <Icon icon="storage" className="Hand Font16 mRight5" />
                         {_l('字段配置')}
                       </span>
                     )}
@@ -626,7 +628,7 @@ export default class EditorCon extends Component<any, any> {
                         this.refresh();
                       }}
                     >
-                      <i className="icon icon-refresh1 Hand Font16 mRight5"></i>
+                      <Icon icon="refresh1" className="Hand Font16 mRight5" />
                       {_l('预览数据')}
                     </span>
                   </div>

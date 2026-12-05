@@ -1,7 +1,9 @@
 import React from 'react';
 import type { Key } from 'react';
 import { message } from 'antd';
-import { Toast } from 'antd-mobile';
+import Toast from 'antd-mobile/es/components/toast';
+import 'antd-mobile/es/global';
+import 'src/common/theme/antdMobileReact19';
 import { browserIsMobile } from 'src/utils/common';
 import type { AlertContent } from './types';
 

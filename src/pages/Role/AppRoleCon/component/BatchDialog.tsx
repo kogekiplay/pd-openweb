@@ -17,7 +17,7 @@ const Wrap = styled.div`
   }
   .memberTag {
     background: var(--color-background-disabled);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     color: var(--color-text-secondary);
     display: inline-block;
     line-height: 18px;
@@ -26,7 +26,7 @@ const Wrap = styled.div`
   .ownerTag {
     color: var(--color-on-primary);
     background: var(--color-primary-solid);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     display: inline-block;
     line-height: 18px;
     padding: 0 6px;
@@ -48,7 +48,7 @@ const Wrap = styled.div`
   }
   .ant-select-multiple .ant-select-selection-item {
     background: var(--color-border-secondary) !important;
-    border-radius: 11px !important;
+    border-radius: var(--radius-lg) !important;
   }
 `;
 

@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment, useState } from 'react';
 import { Modal } from 'antd';
 import cx from 'classnames';
@@ -25,7 +26,7 @@ const Wrap = styled.div`
   }
 `;
 
-export default function Remark({ data, onChange }) {
+export default function Remark({ data, onChange }: { data: FormControl; onChange: (change: Partial<FormControl>) => void }) {
   const [show, setShow] = useState(false);
   return (
     <Fragment>
@@ -65,7 +66,7 @@ export default function Remark({ data, onChange }) {
               isEditing={true}
               showRemark={false}
               cacheKey={'remarkDes'}
-              onSave={data => {
+              onSave={(data: { description: string | null; dataSource?: string | undefined }) => {
                 const description = data.description;
                 onChange({ dataSource: description === null ? data.dataSource : description });
                 setShow(false);

@@ -13,7 +13,7 @@ const PopupWrap = styled.ul`
   background: var(--color-background-card);
   border: 1px solid var(--color-border-secondary);
   box-shadow: var(--shadow-sm);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   li {
     width: 80px;
     padding: 14px 0;
@@ -27,7 +27,7 @@ const PopupWrap = styled.ul`
       border: 1px solid var(--color-primary);
     }
     .toolTipCon {
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       width: auto;
       background: var(--color-background-primary);
       box-shadow: var(--shadow-lg);
@@ -63,10 +63,10 @@ const PopupWrap = styled.ul`
     }
   }
   li:nth-child(1) {
-    border-radius: 6px 0px 0px 6px;
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
   }
   li:nth-child(3) {
-    border-radius: 0 6px 6px 0px;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   }
 `;
 const DropWrap = styled.div`

@@ -43,7 +43,7 @@ const CarouselComponent = styled(Carousel)`
     margin: 0 !important;
   }
   .slick-dots li button {
-    box-shadow: 0 2px 6px 0px rgb(0 0 0 / 15%);
+    box-shadow: var(--shadow-md);
   }
   .image {
     width: 100%;
@@ -68,7 +68,7 @@ const CarouselComponent = styled(Carousel)`
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.01);
+    background-color: var(--color-overlay-ink-2);
     display: none;
     pointer-events: none;
   }
@@ -122,10 +122,10 @@ const CarouselComponent = styled(Carousel)`
     align-items: center;
     justify-content: center;
     margin-top: -24px;
-    background-color: rgb(51 51 51 / 40%);
+    background-color: var(--color-background-overlay);
     display: none !important;
     &:hover {
-      background-color: rgb(51 51 51 / 60%);
+      background-color: var(--color-background-inverse);
       .icon {
         opacity: 0.7;
       }

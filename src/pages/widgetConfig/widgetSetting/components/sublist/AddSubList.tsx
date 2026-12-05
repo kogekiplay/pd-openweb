@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { useState } from 'react';
 import { useSetState } from 'react-use';
 import styled from 'styled-components';
@@ -45,7 +46,14 @@ const OPTIONS = [
   },
 ];
 
-export default function AddSubList(props) {
+interface AddSubListProps {
+  data: FormControl;
+  deleteWidget: (id: FormControl['controlId']) => void;
+  globalSheetInfo: { appId: string; worksheetId: string };
+  onOk: (selection: { createType: string; appId: string; sheetId: string; controlName: string }) => void;
+}
+
+export default function AddSubList(props: AddSubListProps) {
   const { data, deleteWidget, globalSheetInfo, onOk } = props;
   const { appId: currentAppId, worksheetId: currentSheetId } = globalSheetInfo;
   const [{ appId, sheetId, sheetName }, setSelected] = useSetState({ appId: currentAppId, sheetId: '', sheetName: '' });
@@ -90,7 +98,7 @@ export default function AddSubList(props) {
                 {
                   text: _l('工作表'),
                   key: 'sheet',
-                  filter: item => item.worksheetId !== currentSheetId,
+                  filter: (item: { worksheetId: string }) => item.worksheetId !== currentSheetId,
                 },
               ]}
               globalSheetInfo={globalSheetInfo}

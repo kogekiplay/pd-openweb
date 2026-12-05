@@ -17,7 +17,7 @@ const getDisplayValue = (value: unknown) => String(value || '-');
 const Card = styled.section`
   overflow: hidden;
   border: 1px solid var(--color-border-secondary);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background-color: var(--color-background-primary);
 `;
 
@@ -37,7 +37,7 @@ const AppInfo = styled.div`
     width: 48px;
     height: 48px;
     border: 1px solid var(--color-border-secondary);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background-color: var(--color-background-hover);
     color: var(--color-text-secondary);
 
@@ -71,7 +71,7 @@ const EnvironmentInfo = styled.div`
   .infoItem {
     min-width: 0;
     padding: var(--space-4);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background-color: var(--color-background-tertiary);
   }
 
@@ -112,7 +112,7 @@ const ReviewRuleContent = styled.div`
     height: 64px;
     padding: var(--space-2) var(--space-5);
     border: 1px solid var(--color-border-secondary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background-color: var(--color-background-primary);
     text-align: left;
     cursor: pointer;

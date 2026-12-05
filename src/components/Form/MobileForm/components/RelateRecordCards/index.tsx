@@ -15,7 +15,6 @@ import { WithoutRows } from 'mobile/RecordList/SheetRows';
 import ChildTableContext from 'worksheet/components/ChildTable/ChildTableContext';
 import { FROM } from 'src/components/Form/core/config';
 import { getIsScanQR } from 'src/components/Form/MobileForm/components/ScanQRCode';
-import MobileNewRecord from 'src/pages/worksheet/common/newRecord/MobileNewRecord';
 import { getFilter } from 'src/pages/worksheet/common/WorkSheetFilter/util';
 import { getTranslateInfo } from 'src/utils/app';
 import { completeControls, controlState, getTitleTextFromRelateControl } from 'src/utils/control';
@@ -31,6 +30,9 @@ import RelateTreeSection from './RelateTreeSection';
 import type { RelateTreeRow } from './treeData';
 import { getTreeChildrenIds } from './treeData';
 import { alertIfNotUnauthorized } from 'src/utils/services/request/error';
+import retryableComponent from 'src/utils/retryableComponent';
+
+const MobileNewRecord = retryableComponent(() => import('src/pages/worksheet/common/newRecord/MobileNewRecord'));
 
 const MAX_COUNT = 200;
 

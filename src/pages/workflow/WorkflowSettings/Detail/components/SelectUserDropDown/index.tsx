@@ -1,9 +1,8 @@
 import { Component, Fragment } from 'react';
 import type { KeyboardEvent, SyntheticEvent } from 'react';
 import { shallowEqual } from 'react-redux';
-import cx from 'classnames';
 import _ from 'lodash';
-import { MenuItem } from 'ming-ui';
+import { Icon, MenuItem } from 'ming-ui';
 import { dialogSelectDept, dialogSelectJob, dialogSelectOrgRole, dialogSelectUser } from 'ming-ui/functions';
 import flowNode from '../../../../api/flowNode';
 import RegExpValidator from 'src/utils/expression';
@@ -82,7 +81,7 @@ export default class SelectUserDropDown extends Component<any, any> {
       <ul className="flowDetailUserList">
         {(specialType === 3 || specialType === 5) && (
           <div className="explainHeader flexRow">
-            <i className={cx('textSecondary', specialType === 3 ? 'icon-phone' : 'icon-mailbox')} />
+            <Icon icon={specialType === 3 ? 'phone' : 'mailbox'} className="textSecondary" />
             <input
               name="selectUserDropDown"
               autoComplete="off"
@@ -98,20 +97,20 @@ export default class SelectUserDropDown extends Component<any, any> {
 
         {onlyNodeRole ? null : (
           <Fragment>
-            <MenuItem icon={<i className="icon-account_circle" />} onClick={this.addMembers}>
+            <MenuItem icon={<Icon icon="account_circle" />} onClick={this.addMembers}>
               {_l('通讯录')}
             </MenuItem>
-            <MenuItem icon={<i className="icon-department" />} onClick={this.addDepartment}>
+            <MenuItem icon={<Icon icon="department" />} onClick={this.addDepartment}>
               {_l('部门')}
             </MenuItem>
-            <MenuItem icon={<i className="icon-user" />} onClick={this.addOrgRole}>
+            <MenuItem icon={<Icon icon="user" />} onClick={this.addOrgRole}>
               {_l('组织角色')}
             </MenuItem>
-            <MenuItem icon={<i className="icon-limit-principal" />} onClick={this.addJob}>
+            <MenuItem icon={<Icon icon="limit-principal" />} onClick={this.addJob}>
               {_l('职位')}
             </MenuItem>
             <MenuItem
-              icon={<i className="icon-group" />}
+              icon={<Icon icon="group" />}
               onClick={() => this.setState({ showSelectAppUserDialog: true })}
             >
               {_l('应用角色')}

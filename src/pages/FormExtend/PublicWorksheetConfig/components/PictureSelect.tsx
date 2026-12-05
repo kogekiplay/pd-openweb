@@ -15,7 +15,7 @@ const Pic = styled.div`
   display: inline-block;
   margin-right: 6px;
   background-size: cover !important;
-  background-color: rgba(0, 0, 0, 0.4) !important;
+  background-color: var(--color-background-overlay) !important;
   &:nth-child(6n) {
     margin-right: 0px;
   }
@@ -39,7 +39,7 @@ const PicMask = styled.div`
   position: absolute;
   width: 90px;
   height: 70px;
-  background-color: rgba(0, 0, 0, 0.2);
+  background-color: var(--color-overlay-ink-20);
   text-align: center;
   line-height: 60px;
   font-size: var(--font-2xl);
@@ -59,7 +59,7 @@ const Page = styled.div(
   ({ active }) => `
   width: 8px;
   height: 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: ${active ? 'var(--color-text-tertiary)' : 'var(--color-border-secondary)'};
   vertical-align: middle;
 `,

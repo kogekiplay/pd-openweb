@@ -32,7 +32,7 @@ const Wrap = styled.div`
     width: 100% !important;
   }
   height: 100%;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--color-background-overlay);
   position: fixed;
   top: 0;
   bottom: 0;
@@ -45,7 +45,7 @@ const Wrap = styled.div`
       width: 1000px;
     }
     background: var(--color-background-primary);
-    box-shadow: 0px 10px 24px rgba(0, 0, 0, 0.24);
+    box-shadow: var(--shadow-xl);
     height: 100%;
     right: 0;
     position: absolute;

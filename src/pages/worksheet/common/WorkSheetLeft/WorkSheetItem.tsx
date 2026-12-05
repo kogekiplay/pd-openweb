@@ -38,7 +38,7 @@ export default class WorkSheetItem extends Component<any, WorkSheetItemState> {
     const darkColor = [1, 3].includes(currentPcNaviStyle) && !['light'].includes(themeType);
 
     if (darkColor) {
-      return `rgba(255, 255, 255, ${isActive ? 1 : 0.9})`;
+      return isActive ? 'var(--color-white)' : 'var(--color-on-app-paper-90)';
     } else if ([1, 3].includes(currentPcNaviStyle)) {
       return isActive || ['light'].includes(themeType) ? iconColor : 'var(--color-text-secondary)';
     } else {
@@ -55,7 +55,9 @@ export default class WorkSheetItem extends Component<any, WorkSheetItemState> {
        --color-primary-text 就是引擎按同一个 iconColor 算出来的"当文字用"那一档，
        明暗两边方向都对。图标（svgColor）仍用原色 —— 非文本对比只要 3:1。 */
     return darkColor
-      ? `rgba(255, 255, 255, ${isActive ? 1 : 0.9})`
+      ? isActive
+        ? 'var(--color-white)'
+        : 'var(--color-on-app-paper-90)'
       : isActive
         ? 'var(--color-primary-text)'
         : undefined;
@@ -64,7 +66,7 @@ export default class WorkSheetItem extends Component<any, WorkSheetItemState> {
     const { iconColor, currentPcNaviStyle, themeType } = this.props.appPkg;
 
     if ([1, 3].includes(currentPcNaviStyle) && !['light'].includes(themeType)) {
-      return themeType === 'theme' ? 'rgba(0, 0, 0, 0.15)' : 'rgba(255, 255, 255, 0.15)';
+      return themeType === 'theme' ? 'var(--color-on-app-ink-24)' : 'var(--color-on-app-paper-30)';
     } else {
       return convertColor(iconColor);
     }

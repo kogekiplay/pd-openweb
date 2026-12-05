@@ -21,7 +21,7 @@ const Wrap = styled.div`
   }
   background: var(--color-background-primary);
   // border: 1px solid var(--color-border-secondary);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   max-width: ${props => `${props.maxW || '800px'}`};
   .Green_right {
     color: var(--color-success-text);
@@ -37,7 +37,7 @@ const Wrap = styled.div`
       background: var(--color-primary-solid);
       color: var(--color-white);
       line-height: 1em;
-      border-radius: 30px;
+      border-radius: var(--radius-pill);
       &.disabled {
         opacity: 0.5;
       }
@@ -77,7 +77,7 @@ const WrapBtn = styled.div`
     background: var(--color-primary-solid);
     color: var(--color-on-primary);
     line-height: 1em;
-    border-radius: 30px;
+    border-radius: var(--radius-pill);
     &.disabled {
       opacity: 0.5;
     }

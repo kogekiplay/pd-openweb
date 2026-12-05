@@ -83,6 +83,26 @@ try {
   assert.equal(active.size, 0);
   assert.equal(started.size, 6);
   assert.equal(ended.size, 6);
+  const typeFixture = path.join(directory, 'src/ming-ui/components/Radio.spec.ts');
+  fs.mkdirSync(path.dirname(typeFixture), { recursive: true });
+  fs.writeFileSync(typeFixture, `
+    const assert = require('node:assert/strict');
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const root = process.cwd();
+    const scratch = fs.mkdtempSync(path.join(root, 'node_modules/.cache/hap-radio-contract-'));
+    assert.ok(scratch.startsWith('/tmp/openweb-type-spec-'), scratch);
+    const config = path.join(scratch, 'tsconfig.json');
+    fs.writeFileSync(config, JSON.stringify({ compilerOptions: { rootDir: root, noEmit: true, types: [] } }));
+    assert.deepEqual(JSON.parse(fs.readFileSync(config, 'utf8')).compilerOptions,
+      { rootDir: path.parse(root).root, noEmit: true, types: [] });
+    assert.ok(fs.statSync(path.join(scratch, '../node_modules')).isDirectory());
+    fs.writeFileSync(path.join(root, 'scratch.txt'), scratch);
+  `);
+  const isolated = run(['--filter', 'Radio.spec']);
+  assert.equal(isolated.status, 0, isolated.stdout + isolated.stderr);
+  const scratch = fs.readFileSync(path.join(directory, 'scratch.txt'), 'utf8');
+  assert.equal(fs.existsSync(path.dirname(scratch)), false, 'Runner removes external fixtures on child exit');
   fs.writeFileSync(path.join(directory, 'src/stray.test.ts'), "throw Error('must never run');");
   const naming = run(['--filter', 'pass']);
   assert.equal(naming.status, 1);

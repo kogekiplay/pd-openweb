@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -20,7 +21,7 @@ const FORMULA_TYPES = [
   },
 ];
 
-export default function SwitchType({ data, fromAggregation, onChange }) {
+export default function SwitchType({ data, fromAggregation, onChange }: { data: FormControl; fromAggregation?: boolean | undefined; onChange: (change: Partial<FormControl> & { handleOpenEditor?: boolean }) => void }) {
   const { controlId, enumDefault2 } = data;
   const isSaved = controlId && !controlId.includes('-');
 

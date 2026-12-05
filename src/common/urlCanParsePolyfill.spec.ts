@@ -51,7 +51,8 @@ Reflect.deleteProperty(Chrome103URL, 'canParse');
 Object.defineProperty(Chrome103URL, 'canParse', { value: undefined, configurable: true });
 try {
   Reflect.set(globalThis, 'URL', Chrome103URL);
-  new Function('window', 'require', cookieEntry)({}, require);
+  const entryModule = { exports: {} };
+  new Function('window', 'require', 'exports', cookieEntry)({}, require, entryModule.exports);
   assert.equal(sanitizeUrl('https://example.com/after-entry'), 'https://example.com/after-entry');
 } finally {
   Reflect.set(globalThis, 'URL', Object.getPrototypeOf(Chrome103URL));

@@ -50,7 +50,7 @@ const Con = styled.div`
       }
       &.disabled {
         background: var(--color-background-disabled);
-        border-color: var(--color-border);
+        border-color: var(--color-border-primary);
       }
       &.isSelected {
         .icon-ok {
@@ -134,6 +134,12 @@ export default function MingoGeneratedWidgetsSelector({
   count = 0,
   onContinueGenerate,
   onToggle = () => {},
+}: {
+  isLoading?: boolean | undefined;
+  isSelected?: boolean | undefined;
+  count?: number | undefined;
+  onContinueGenerate: () => void;
+  onToggle?: (() => void) | undefined;
 }) {
   const disabled = isLoading || count === 0;
   return (

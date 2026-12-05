@@ -11,15 +11,9 @@ import SheetSet from './sheetSet';
 
 const Wrap = styled.div`
   padding: var(--space-6) 40px;
-  width: 880px;
-  background: var(--color-background-primary);
-  box-shadow: 0px 12px 24px 1px rgba(0, 0, 0, 0.16);
-  right: 0;
-  position: fixed;
-  top: 0;
+  width: 100%;
   height: 100%;
-  bottom: 0;
-  z-index: 1000;
+  box-sizing: border-box;
   .headerCon {
     font-weight: 600;
     font-size: 17px;
@@ -92,7 +86,7 @@ export default class Con extends PureComponent<any, any> {
         mask={true}
         placement="right"
         open={showRoleSet}
-
+        styles={{ body: { padding: 0 } }}
         closable={false}
       >
         <Wrap className="roleSettingWrap flexColumn">

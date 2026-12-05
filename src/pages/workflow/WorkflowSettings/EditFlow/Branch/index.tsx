@@ -7,8 +7,22 @@ import { CreateNode } from '../components';
 import BranchItem from './BranchItem';
 import './index.less';
 
-export default class Branch extends Component<any, any> {
-  constructor(props) {
+interface BranchProps {
+  [key: string]: unknown;
+  processId: string;
+  item: { id: string; gatewayType: number; resultTypeId?: number; flowIds: string[] };
+  data: Record<string, object>;
+  isCopy?: boolean | undefined;
+  disabled?: boolean | undefined;
+  hideNodes: string[];
+  addFlowNode: (id: string, node: { prveId: string; name: string; typeId: number }) => void;
+  updateHideNodes: (nodes: string[]) => void;
+  updateRefreshThumbnail: () => void;
+  updateBranchGatewayType: (processId: string, nodeId: string, gatewayType: number) => void;
+}
+
+export default class Branch extends Component<BranchProps, { showTips: boolean; showBranchTypeDialog: boolean; gatewayType: number }> {
+  constructor(props: BranchProps) {
     super(props);
   }
 

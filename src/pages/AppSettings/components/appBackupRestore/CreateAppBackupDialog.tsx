@@ -14,7 +14,7 @@ const CreateBackupCon = styled.div`
     align-items: center;
   }
   .warning {
-    background: rgba(255, 159, 51, 0.15);
+    background: var(--color-warning-bg);
     height: 32px;
     line-height: 32px;
     color: var(--color-warning-text);
@@ -34,7 +34,7 @@ const CreateBackupCon = styled.div`
     justify-content: center;
     width: 36px;
     height: 36px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
   }
 `;
 
@@ -65,11 +65,12 @@ const Footer = styled.div`
     color: var(--color-primary-text);
   }
   .disabledConfirmBtn {
-    color: var(--color-white);
-    background: var(--color-text-disabled);
+    color: var(--color-text-disabled);
+    background: var(--color-background-disabled);
   }
   .confirmBtn {
-    background: var(--color-primary);
+    color: var(--color-on-primary);
+    background: var(--color-primary-solid);
     cursor: pointer;
   }
   .confirmBtn:hover {
@@ -77,10 +78,10 @@ const Footer = styled.div`
   }
   .disabledBtn {
     cursor: not-allowed;
-    background-color: var(--color-text-disabled);
-    color: var(--color-white);
+    background-color: var(--color-background-disabled);
+    color: var(--color-text-disabled);
     &:hover {
-      background-color: var(--color-text-disabled);
+      background-color: var(--color-background-disabled);
     }
   }
 `;

@@ -1,7 +1,8 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { CommonDisplay } from '../../styled';
 import { getAdvanceSetting } from '../../util';
 
-export default function FormulaNumber({ data }) {
+export default function FormulaNumber({ data }: { data: FormControl }) {
   const { hint, unit } = data;
   const { prefix, suffix } = getAdvanceSetting(data);
   return (

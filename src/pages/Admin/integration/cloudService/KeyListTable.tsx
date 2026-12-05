@@ -12,7 +12,7 @@ const SearchInputWrap = styled.div`
   position: relative;
   border: 1px solid ${props => (props.isFocus ? 'var(--color-primary)' : 'var(--color-border-primary)')};
   border-radius: var(--radius-sm);
-  background: var(--color-bg-primary);
+  background: var(--color-background-primary);
 
   .searchInput.ming.Input {
     width: 100%;

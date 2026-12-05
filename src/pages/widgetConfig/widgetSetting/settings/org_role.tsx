@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment } from 'react';
 import { RadioGroup } from 'ming-ui';
 import { SettingItem } from '../../styled';
@@ -15,7 +16,7 @@ const DISPLAY_OPTIONS = [
   },
 ];
 
-export default function OrgRole(props) {
+export default function OrgRole(props: { data: FormControl; onChange: (change: Partial<FormControl>) => void; from?: number | string | undefined }) {
   const { from, data, onChange } = props;
   const { enumDefault } = data;
 

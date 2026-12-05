@@ -15,7 +15,7 @@ const minWidth = 325;
 const ApplyBtn = styled.div`
   height: 36px;
   padding: 0 10px;
-  border-radius: 36px;
+  border-radius: var(--radius-pill);
   display: flex;
   align-items: center;
   cursor: pointer;
@@ -38,7 +38,7 @@ const ApplyBtn = styled.div`
 const SearchBox = styled.div`
   width: 220px;
   height: 36px;
-  border-radius: 36px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-background-card);
   padding-left: 10px;
   overflow: hidden;
@@ -52,7 +52,7 @@ const SearchBox = styled.div`
     cursor: pointer;
     width: 28px;
     height: 28px;
-    border-radius: 28px;
+    border-radius: var(--radius-pill);
     margin-right: 2px;
     &:hover {
       background: var(--color-background-hover);
@@ -70,7 +70,7 @@ const Content = styled.div`
     height: 220px;
     margin: var(--space-3);
     border: 1px solid var(--color-border-secondary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     padding: var(--space-6) var(--space-6) 0;
     cursor: pointer;
     &:hover {
@@ -103,7 +103,7 @@ const Content = styled.div`
       height: 30px;
       padding: 0px var(--space-3);
       background: var(--color-primary-transparent);
-      border-radius: 15px;
+      border-radius: var(--radius-xl);
       color: var(--color-primary-text);
       line-height: 30px;
       cursor: pointer;

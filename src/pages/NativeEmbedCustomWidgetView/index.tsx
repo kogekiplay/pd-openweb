@@ -15,6 +15,6 @@ export default function NativeEMbedCustomWidgetView() {
 }
 
 const Comp = preall(NativeEMbedCustomWidgetView, { allowNotLogin: false });
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(<Comp />);

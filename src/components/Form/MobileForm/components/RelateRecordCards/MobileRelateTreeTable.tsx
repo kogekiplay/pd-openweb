@@ -32,11 +32,15 @@ const TreeTableWrap = styled(TableWrap)`
   }
 
   .treeToggle {
-    width: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    margin: -9px 0 -9px -9px;
     flex-shrink: 0;
     color: var(--color-text-tertiary);
     text-align: center;
-    margin-right: var(--space-2);
   }
 
   .treeNumber {
@@ -212,15 +216,20 @@ export default function MobileRelateTreeTable(props: MobileRelateTreeTableProps)
             style={{ paddingLeft: (row.treeLevel - 1) * TREE_LEVEL_INDENT }}
             onClick={() => onOpen({ ..._.omit(row, ['treeLevel', 'treeNumber']), rowid: row.rowid })}
           >
-            <span className="treeToggle" onClick={event => event.stopPropagation()}>
+            <span
+              className="treeToggle"
+              onClick={event => {
+                event.stopPropagation();
+                if (!isLoading && hasChildren) {
+                  toggleRow(row);
+                }
+              }}
+            >
               {isLoading ? (
                 <i className="icon icon-loading_button treeLoading Font12" />
               ) : (
                 !!hasChildren && (
-                  <i
-                    className={`icon ${isExpanded ? 'icon-arrow-down' : 'icon-arrow-right-tip'} Font12`}
-                    onClick={() => toggleRow(row)}
-                  />
+                  <i className={`icon ${isExpanded ? 'icon-arrow-down' : 'icon-arrow-right-tip'} Font12`} />
                 )
               )}
             </span>

@@ -9,7 +9,7 @@ export const Wrap = styled.div`
     bottom: 0;
     right: 0;
     z-index: 12;
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--color-background-overlay-light);
   }
   .boxEditFastFilter {
     position: absolute;
@@ -212,7 +212,7 @@ export const Wrap = styled.div`
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(255, 255, 255, 0.3);
+    background: var(--color-background-overlay-white);
     z-index: 1000;
     cursor: not-allowed;
     pointer-events: all;

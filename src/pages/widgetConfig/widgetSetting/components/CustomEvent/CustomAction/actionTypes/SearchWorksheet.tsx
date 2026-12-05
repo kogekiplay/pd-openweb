@@ -4,7 +4,7 @@ import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import update from 'immutability-helper';
 import _ from 'lodash';
-import { Dialog, Dropdown, LoadDiv, Menu, MenuItem, RadioGroup } from 'ming-ui';
+import { Dialog, Dropdown, Icon, LoadDiv, Menu, MenuItem, RadioGroup } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import homeAppAjax from 'src/api/homeApp';
 import worksheetAjax from 'src/api/worksheet';
@@ -388,7 +388,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
               });
             }}
           >
-            <i className="icon-trash Font17 textTertiary hoverColorPrimary"></i>
+            <Icon icon="trash" className="Font17 textTertiary hoverColorPrimary" />
           </span>
         </div>
         {showSelect && (
@@ -428,7 +428,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
           >
             <div className="addFilterIcon pointer mLeft20 mBottom10">
               <span>
-                <i className="icon icon-plus mRight8"></i>
+                <Icon icon="plus" className="mRight8" />
                 {_l('选择子表字段')}
               </span>
             </div>
@@ -516,7 +516,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
                                 marginBottom: 5,
                               }}
                             >
-                              <i className="icon-search textSecondary Font14" />
+                              <Icon icon="search" className="textSecondary Font14" />
                               <input
                                 name="actionTypesSearchWorksheet"
                                 autoComplete="off"
@@ -597,7 +597,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
                   )}
                 </div>
                 <div className="edit">
-                  <i className="icon-arrow-down-border"></i>
+                  <Icon icon="arrow-down-border" />
                 </div>
               </div>
             </Trigger>
@@ -694,7 +694,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
                     }
                   }}
                 >
-                  <i className="icon icon-plus mRight8"></i>
+                  <Icon icon="plus" className="mRight8" />
                   {_l('选择字段')}
                 </span>
               </div>

@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import cx from 'classnames';
 import { identity, includes } from 'lodash';
 import { Radio } from 'ming-ui';
@@ -5,10 +6,10 @@ import autoSize from 'ming-ui/components/AutoSize';
 import { OptionsWrap, OptionWrap } from '../../styled';
 import { getAdvanceSetting, getItemOptionWidth, getOptions } from '../../util/setting';
 
-function FlatMenu({ data, fromType }) {
+function FlatMenu({ data, fromType }: { data: FormControl, fromType?: string | number | undefined }) {
   const { direction = '2', width = '200', defsource } = getAdvanceSetting(data);
   const checkedValue = safeParse(defsource || '[]')
-    .map(item => item.staticValue)
+    .map((item: { staticValue?: string }) => item.staticValue)
     .filter(identity);
   const params = { direction, width };
 

@@ -7,7 +7,7 @@ import { socketInit } from 'src/socket';
 import Chat from './Chat';
 
 class WindowChat extends Component<any, any> {
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     socketInit();
     const { Account } = md.global;
@@ -28,6 +28,6 @@ class WindowChat extends Component<any, any> {
 }
 
 const Comp = preall(WindowChat);
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(<Comp />);

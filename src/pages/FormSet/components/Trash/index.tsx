@@ -21,7 +21,7 @@ const WrapHeader = styled.div`
       width: 184px;
       height: 30px;
       background: var(--color-background-secondary);
-      border-radius: 16px 16px 16px 16px;
+      border-radius: var(--radius-xl);
     }
   }
 `;
@@ -31,7 +31,7 @@ const Wrap = styled.div`
   .table {
     flex: 1;
     overflow: hidden;
-    border-top: 1px solid rgba(0, 0, 0, 0.16);
+    border-top: 1px solid var(--color-overlay-ink-16);
     .nameWrapTr,
     .rageWrapTr {
       min-width: 260px;
@@ -67,7 +67,7 @@ const Wrap = styled.div`
         align-items: center;
         width: 130px;
         height: 130px;
-        border-radius: 130px;
+        border-radius: var(--radius-pill);
         background: var(--color-background-secondary);
         .icon {
           color: var(--color-text-disabled);
@@ -78,7 +78,7 @@ const Wrap = styled.div`
     font-weight: 400;
     .trashHeader {
       padding: 10px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.16);
+      border-bottom: 1px solid var(--color-overlay-ink-16);
     }
     .trashLi {
       padding: 15px 10px;

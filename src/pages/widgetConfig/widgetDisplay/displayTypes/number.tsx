@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { get, head } from 'lodash';
 import styled from 'styled-components';
 import { Slider } from 'ming-ui';
@@ -29,7 +30,7 @@ const NumberControlWrap = styled.div`
   }
 `;
 
-export default function FormulaNumber({ data }) {
+export default function FormulaNumber({ data }: { data: FormControl }) {
   const { hint } = data;
   const { showtype, min, max, numinterval, showinput } = getAdvanceSetting(data);
   const defaultValue = getAdvanceSetting(data, 'defsource') || [];

@@ -7,9 +7,7 @@ import styled from 'styled-components';
 import { Button, Dialog, ScrollView, Skeleton } from 'ming-ui';
 import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import { Absolute, FormTopImgCon } from 'worksheet/components/Basics';
-import PublicAppLangDropdown from 'src/components/PublicAppLangDropdown';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
-import ShareCardConfig from 'src/components/ShareCardConfig';
 import { SHARECARDTYPS } from 'src/components/ShareCardConfig/config';
 import { buildThemeVars, PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import type { ThemeVars } from 'src/common/theme/palette';
@@ -26,6 +24,12 @@ import './index.less';
 
 const Qr = lazy(() => import('src/pages/FormExtend/PublicWorksheetConfig/components/Qr'));
 const NotFillStatus = lazy(() => import('./NotFillStatus'));
+const PublicAppLangDropdown = lazy(() => import('src/components/PublicAppLangDropdown'));
+
+function hasCachedAppLanguages(appId: string) {
+  const languages: unknown = Reflect.get(window, `appLangs-${appId}`);
+  return Array.isArray(languages) && languages.some(item => typeof item?.langCode === 'string' && item.langCode);
+}
 
 function createFormSection<Props extends object>(
   importSection: () => Promise<{ default: React.ComponentType<Props> }>,
@@ -248,13 +252,20 @@ export default class PublicWorksheet extends React.Component<any, any> {
       }
 
       if (info.status !== 300016 && window.isWeiXin) {
-        ShareCardConfig({
-          title: `${_.get(info, 'publicWorksheetInfo.name')} - ${_l('公开填写')}`,
-          desc: _l('请填写内容'),
-          projectId: _.get(info, 'publicWorksheetInfo.projectId'),
-          worksheetId: _.get(info, 'publicWorksheetInfo.worksheetId'),
-          type: SHARECARDTYPS.PUBLICWORKSHEET,
-        });
+        void import('src/components/ShareCardConfig')
+          .then(({ default: configureShareCard }) => {
+            if (version !== this.loadVersion) return undefined;
+            return configureShareCard({
+              title: `${_.get(info, 'publicWorksheetInfo.name')} - ${_l('公开填写')}`,
+              desc: _l('请填写内容'),
+              projectId: _.get(info, 'publicWorksheetInfo.projectId'),
+              worksheetId: _.get(info, 'publicWorksheetInfo.worksheetId'),
+              type: SHARECARDTYPS.PUBLICWORKSHEET,
+            });
+          })
+          .catch(error => {
+            if (version === this.loadVersion) console.error(error);
+          });
       }
     });
   };
@@ -401,14 +412,24 @@ export default class PublicWorksheet extends React.Component<any, any> {
     }
 
     const isFill = _.includes([FILL_STATUS.NORMAL, FILL_STATUS.NOT_IN_FILL_TIME], status);
-    const langDropdown = !loading && !loadError && !!appId && header !== 'no' && window.top === window.self && (
-      <PublicAppLangDropdown
-        className="publicWorksheetLang"
-        appId={appId}
-        projectId={projectId}
-        placement="bottomRight"
-      />
-    );
+    const langDropdown =
+      !loading &&
+      !loadError &&
+      !!appId &&
+      !!projectId &&
+      header !== 'no' &&
+      window.top === window.self &&
+      hasCachedAppLanguages(appId) && (
+        <Suspense fallback={null}>
+          <PublicAppLangDropdown
+            key={`${appId}:${projectId}`}
+            className="publicWorksheetLang"
+            appId={appId}
+            projectId={projectId}
+            placement="bottomRight"
+          />
+        </Suspense>
+      );
 
     const renderContent = () => {
       return (

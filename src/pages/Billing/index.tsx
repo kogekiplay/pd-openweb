@@ -54,6 +54,6 @@ const BillingPublic = () => {
 };
 
 const WrappedComp = preall(BillingPublic, { allowNotLogin: true });
-const root = createRoot(document.querySelector('#app'));
+const root = createRoot(document.querySelector('#app')!);
 
 root.render(<WrappedComp />);

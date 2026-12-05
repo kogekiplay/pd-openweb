@@ -8,7 +8,7 @@ import preall from 'src/common/preall';
 import store from 'src/redux/configureStore';
 
 class MobileGunter extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: object) {
     super(props);
   }
   override render() {
@@ -21,6 +21,6 @@ class MobileGunter extends React.Component<any, any> {
 }
 
 const Comp = preall(MobileGunter, { allowNotLogin: false });
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(<Comp />);

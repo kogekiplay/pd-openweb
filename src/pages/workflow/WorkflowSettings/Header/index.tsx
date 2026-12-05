@@ -157,24 +157,28 @@ class Header extends Component<any, any> {
   }
 
   closeTestDialog = false;
+  historyContainer?: JQuery;
+
+  openPublishHistory = () => {
+    this.props.switchTabs(2);
+    this.setState({ showPublishDialog: false });
+  };
+
+  handleWorkflowRunning = result => {
+    if (md.global.Config.pushUniqueId === result.pushUniqueId) {
+      this.props.dispatch(updateTestRunning(result));
+    }
+  };
 
   override componentDidMount() {
-    const that = this;
-
-    $('.AppAdminWorkflowEdit').on('click', '.publishDialogOpenHistory', () => {
-      that.props.switchTabs(2);
-      that.setState({ showPublishDialog: false });
-    });
-
-    IM.socket.on('workflow_running', result => {
-      if (md.global.Config.pushUniqueId === result.pushUniqueId) {
-        this.props.dispatch(updateTestRunning(result));
-      }
-    });
+    this.historyContainer = $('.AppAdminWorkflowEdit');
+    this.historyContainer.on('click', '.publishDialogOpenHistory', this.openPublishHistory);
+    IM.socket.on('workflow_running', this.handleWorkflowRunning);
   }
 
   override componentWillUnmount() {
-    IM.socket.off('workflow_running');
+    this.historyContainer?.off('click', '.publishDialogOpenHistory', this.openPublishHistory);
+    IM.socket.off('workflow_running', this.handleWorkflowRunning);
   }
 
   /**

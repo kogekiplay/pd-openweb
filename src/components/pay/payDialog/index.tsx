@@ -23,7 +23,12 @@ const PayDialogWrap = styled(Dialog)`
   }
 `;
 
-function PayDialog(props) {
+interface PayDialogProps {
+  url?: string | (string | null)[] | undefined;
+  onCancel?: (() => void) | undefined;
+}
+
+function PayDialog(props: PayDialogProps) {
   const { url, onCancel = () => {} } = props;
   return (
     <PayDialogWrap title="" visible onCancel={onCancel} showFooter={false}>
@@ -31,7 +36,7 @@ function PayDialog(props) {
       <div className="mTop20 Font16 textPrimary mBottom10">{_l('付款是否成功？')}</div>
       <div className="LineHeight30">{_l('我们将在收到款项后的15分钟内为您完成操作')}</div>
       <div>{_l('如您已完成付款而未完成操作，请联系我们')}</div>
-      <a className="mTop20 confirmBtn" href={url} onClick={onCancel}>
+      <a className="mTop20 confirmBtn" href={url as string | undefined} onClick={onCancel}>
         {_l('确定')}
       </a>
       <div className="mTop20 BorderBottom borderColorPrimary mBottom20"></div>
@@ -44,4 +49,4 @@ function PayDialog(props) {
   );
 }
 
-export const payDialogFunc = props => FunctionWrap(PayDialog, { ...props });
+export const payDialogFunc = (props: PayDialogProps) => FunctionWrap(PayDialog, { ...props });

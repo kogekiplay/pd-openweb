@@ -3,12 +3,19 @@ import { Dialog } from 'ming-ui';
 import UploadFile from './UploadFile';
 import './index.less';
 
-export default class DialogUpload extends Component<any, any> {
-  constructor(props) {
+type UploadedFile = File & { key: string };
+interface DialogUploadProps {
+  visible?: boolean | undefined;
+  onCancel: () => void;
+  fileUploaded: (file: UploadedFile) => void;
+}
+
+export default class DialogUpload extends Component<DialogUploadProps, object> {
+  constructor(props: DialogUploadProps) {
     super(props);
     this.state = {};
   }
-  fileUploaded = file => {
+  fileUploaded = (file: UploadedFile) => {
     this.props.fileUploaded(file);
   };
   override render() {

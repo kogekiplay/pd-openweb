@@ -43,8 +43,17 @@ const PayChannelItem = styled.div`
   }
 `;
 
-export default class CreateMerchant extends Component<any, any> {
-  constructor(props) {
+interface CreateMerchantProps {
+  projectId?: string | undefined;
+  currentMerchantInfo?: { merchantPaymentChannel?: number | undefined; merchantType?: number | undefined } | undefined;
+  createStep?: number | undefined;
+  getDataList?: ((paging?: { pageIndex?: number | undefined }) => void) | undefined;
+  updateCurrentMerchant?: ((merchant: { id?: string | undefined }) => void) | undefined;
+  changeCreateMerchant: (visible: boolean) => void;
+}
+
+export default class CreateMerchant extends Component<CreateMerchantProps, any> {
+  constructor(props: CreateMerchantProps) {
     super(props);
     this.state = {
       merchantPaymentChannel: _.get(props, 'currentMerchantInfo.merchantPaymentChannel'), // 支付渠道：0->聚合支付 2->微信支付 1->支付宝支付

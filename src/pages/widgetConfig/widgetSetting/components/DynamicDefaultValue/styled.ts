@@ -204,7 +204,7 @@ export const SelectOtherFieldWrap = styled(FlexCenter)`
 `;
 
 export const FieldInfo = styled(FlexCenter)`
-  border-radius: 24px;
+  border-radius: var(--radius-pill);
   background-color: var(--tag-bg);
   border: 1px solid var(--color-border-tertiary);
   padding-right: var(--space-2);
@@ -220,7 +220,7 @@ export const FieldInfo = styled(FlexCenter)`
     height: 24px;
     text-align: center;
     color: var(--color-white);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background-color: var(--color-text-tertiary);
     flex-shrink: 0;
   }
@@ -280,7 +280,7 @@ export const RelateControl = styled(FlexCenter)`
   border: 1px solid var(--color-border-tertiary);
   padding: 0 var(--space-3);
   height: 24px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   cursor: pointer;
   margin-top: 5px;
   margin-right: var(--space-2);

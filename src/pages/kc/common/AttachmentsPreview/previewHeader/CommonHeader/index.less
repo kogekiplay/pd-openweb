@@ -2,7 +2,7 @@
   z-index: 1;
   font-size: var(--font-md);
   height: 54px;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--color-text-inverse);
   background-color: var(--color-background-inverse);
   transition: transform 0.4s;
   &.isMobile {
@@ -45,9 +45,9 @@
     }
     input {
       border: none;
-      background-color: rgba(97, 97, 97, 0.7);
+      background-color: var(--color-background-input);
       font-size: var(--font-md);
-      color: var(--color-white);
+      color: var(--color-text-primary);
       height: 34px;
       padding: 0 5px;
       margin-top: 10px;
@@ -89,9 +89,9 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #757575; // 使用固定色值
+    background: var(--color-cyan-dark);
     cursor: pointer;
-    border-radius: 18px 18px 18px 18px;
+    border-radius: var(--radius-pill);
     color: var(--color-white);
     margin-top: 9px;
     position: relative;
@@ -144,7 +144,7 @@
       margin-top: -1px;
       display: flex;
       &.active {
-        color: #06c;
+        color: var(--color-primary-text);
       }
       .name {
         display: inline-block;
@@ -178,7 +178,8 @@
   .split {
     width: 1px;
     height: 1em;
-    background-color: rgba(255, 255, 255, 0.8);
+    background-color: var(--color-text-inverse);
+    opacity: 0.8;
     margin: var(--space-5) 10px;
   }
   .historyVersion,
@@ -236,7 +237,8 @@
     }
     &.disable {
       color: var(--color-white);
-      background-color: rgba(244, 67, 54, 0.68);
+      background-color: var(--color-error-solid);
+      opacity: 0.72;
     }
   }
   .download:hover {
@@ -276,7 +278,7 @@
   .close {
     padding: 0 17px;
     &:hover {
-      background-color: rgba(221, 44, 0, 0.4);
+      background-color: var(--color-error-solid);
     }
   }
 }

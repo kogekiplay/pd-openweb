@@ -1,6 +1,7 @@
+import type { RefObject } from 'react';
 import { useCallback, useRef } from 'react';
 
-const useHoverDelay = ($ref, isDisabled = false, delay = 300) => {
+const useHoverDelay = ($ref: RefObject<HTMLElement | null>, isDisabled = false, delay = 300) => {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const onMouseEnter = useCallback(() => {

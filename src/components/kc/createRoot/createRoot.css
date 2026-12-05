@@ -263,7 +263,7 @@
 }
 
 .kcDialogBox .folderName .addFolderStar.icon-task-star {
-  color: #fbc02d;
+  color: var(--color-warning);
 }
 
 .kcDialogBox .btnCanel:hover,
@@ -329,7 +329,7 @@
 }
 #updatePermission .itemLi:not(.bgColorPrimary) .describe {
   padding-bottom: 5px;
-  color: rgba(0, 0, 0, 0.5);
+  color: var(--color-text-secondary);
 }
 
 #updatePermission .itemLi .itemText > i {
@@ -361,7 +361,7 @@
   top: 390px;
   width: 70px;
   height: 32px;
-  background-color: #f0efef;
+  background-color: var(--color-background-tertiary);
   text-align: center;
   line-height: 32px;
   border-radius: var(--radius-sm);

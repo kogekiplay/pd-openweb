@@ -4,8 +4,18 @@ import Input from 'ming-ui/components/Input';
 import sheetAjax from 'src/api/worksheet';
 import './SheetSetName.less';
 
-export default class SheetSetName extends Component<any, any> {
-  constructor(props) {
+interface SheetSetNameProps {
+  entityName?: string | undefined;
+  btnName?: string | undefined;
+  worksheetId: string;
+  projectId?: string | undefined;
+  visible?: boolean | undefined;
+  updateSheetInfo: (worksheetId: string, info: { entityName: string }) => void;
+  onHide: () => void;
+}
+
+export default class SheetSetName extends Component<SheetSetNameProps, { entityName: string; btnName: string }> {
+  constructor(props: SheetSetNameProps) {
     const { entityName, btnName } = props;
     super(props);
     this.state = {

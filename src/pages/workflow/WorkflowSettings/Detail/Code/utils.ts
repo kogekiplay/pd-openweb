@@ -1,4 +1,4 @@
-export function getCodeForSave({ editorCode, stateCode }) {
+export function getCodeForSave<T>({ editorCode, stateCode }: { editorCode: T | undefined; stateCode: T }) {
   return editorCode === undefined ? stateCode : editorCode;
 }
 

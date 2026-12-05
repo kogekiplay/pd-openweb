@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment } from 'react';
 import { RadioGroup } from 'ming-ui';
 import { SettingItem } from '../../styled';
@@ -17,7 +18,7 @@ const OPTIONS_DISPLAY = [
   },
 ];
 
-export default function MultiSelect(props) {
+export default function MultiSelect(props: { data: FormControl; onChange: (change: Partial<FormControl>) => void; globalSheetInfo: { appId?: string | undefined; worksheetId?: string | undefined }; fromPortal?: boolean | undefined; fromExcel?: boolean | undefined }) {
   const { data, onChange, globalSheetInfo, fromPortal, fromExcel } = props;
   const { checktype = '0', readonlyshowall } = getAdvanceSetting(data);
 

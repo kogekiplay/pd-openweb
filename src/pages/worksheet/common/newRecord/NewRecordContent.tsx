@@ -4,7 +4,7 @@ import cx from 'classnames';
 import _, { find, get, isEmpty } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { EditingBar, ScrollView } from 'ming-ui';
+import { ScrollView } from 'ming-ui';
 import Confirm from 'ming-ui/components/Dialog/Confirm';
 import publicWorksheetAjax from 'src/api/publicWorksheet';
 import { openRecordInfo } from 'worksheet/common/recordInfo';
@@ -33,6 +33,9 @@ import type { TempRecordSnapshot } from 'src/utils/tempRecordCache';
 import RecordInfoContext from '../recordInfo/RecordInfoContext';
 import MobileRecordRecoverConfirm from './MobileNewRecord/components/RecordRecoverConfirm';
 import './NewRecord.less';
+import retryableComponent from 'src/utils/retryableComponent';
+
+const EditingBar = retryableComponent(() => import('ming-ui/components/EditingBar'));
 
 const Con = styled.div`
   height: 100%;
@@ -168,7 +171,12 @@ function NewRecordForm(props) {
   const propsWorksheetInfo = useMemo(() => _.cloneDeep(props.worksheetInfo || {}), []);
   const [formLoading, setFormLoading] = useState(true);
   const [isSettingTempData, setIsSettingTempData] = useState(false);
+  const isMobile = browserIsMobile();
   const [restoreVisible, setRestoreVisible] = useState<boolean | undefined>();
+  const [restoreBarShown, setRestoreBarShown] = useState(false);
+  useEffect(() => {
+    if (!isMobile && restoreVisible) setRestoreBarShown(true);
+  }, [isMobile, restoreVisible]);
   const { recordBaseInfo: parentRecord } = (useContext(RecordInfoContext) || {}) as {
     recordBaseInfo?: { from?: number; recordId?: string; worksheetId?: string };
   };
@@ -195,7 +203,6 @@ function NewRecordForm(props) {
   const [formResetFlag, setFormResetFlag] = useState('');
   const { offlineUpload } = getRequest();
 
-  const isMobile = browserIsMobile();
   const saveKey = isMingoCreate ? 'tempNewRecordFromMingo' : 'tempNewRecord';
 
   // 同步 formdata 到 ref
@@ -991,7 +998,7 @@ function NewRecordForm(props) {
           />
         ) : (
           <EditingBarCon>
-            <EditingBar
+            {(restoreVisible || restoreBarShown) && <EditingBar
               visible={restoreVisible}
               defaultTop={-140}
               visibleTop={8}
@@ -1007,7 +1014,7 @@ function NewRecordForm(props) {
               cancelText={_l('清空')}
               onUpdate={() => setRestoreVisible(false)}
               onCancel={handleClearTempRecord}
-            />
+            />}
           </EditingBarCon>
         )}
         <RecordCon

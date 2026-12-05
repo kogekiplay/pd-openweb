@@ -325,7 +325,7 @@ function WaterMarkDialog(props) {
             <div className="settingItemTitle">
               {_l('文字')}
               <Tooltip placement="bottom" title={_l('限制显示字数为100个字')}>
-                <i className="icon-help textTertiary Font16 Hand mLeft4"></i>
+                <Icon icon="help" className="textTertiary Font16 Hand mLeft4" />
               </Tooltip>
             </div>
             <DynamicDefaultValue
@@ -537,14 +537,15 @@ export default function AttachmentVerify(props) {
                 '在文件预览和下载时叠加水印。只支持文件大小10M以内图片水印。目前支持的图片的格式为：jpeg、png、tiff、bmp、heif',
               )}
             >
-              <i className="icon-help textTertiary Font16 Hand"></i>
+              <Icon icon="help" className="textTertiary Font16 Hand" />
             </Tooltip>
             {featureType === '2' && <UpgradeIcon />}
           </Checkbox>
           {showwatermark === '1' && (
             <Tooltip placement="bottom" title={_l('水印设置')}>
-              <i
-                className="icon-settings textTertiary Font16 Hand Right hoverColorPrimary"
+              <Icon
+                icon="settings"
+                className="textTertiary Font16 Hand Right hoverColorPrimary"
                 onClick={() => {
                   if (featureType === '2') {
                     buriedUpgradeVersionDialog(globalSheetInfo.projectId, VersionProductType.waterMark);
@@ -553,7 +554,7 @@ export default function AttachmentVerify(props) {
 
                   setMarkVisible(true);
                 }}
-              ></i>
+              />
             </Tooltip>
           )}
         </div>
@@ -585,7 +586,7 @@ export default function AttachmentVerify(props) {
                   '基于WPS在线编辑能力，支持Office、WPS、PDF等主流文档格式编辑，最多10人在线协作编辑，最大文档尺寸100MB，具体可参考帮助文档说明。',
                 )}
               >
-                <i className="icon-help textTertiary Font16 Hand"></i>
+                <Icon icon="help" className="textTertiary Font16 Hand" />
               </Tooltip>
 
               {editFeatureType === '2' && (
@@ -622,7 +623,7 @@ export default function AttachmentVerify(props) {
                   '基于WPS在线编辑能力，支持Office、WPS、PDF等主流文档格式编辑，最多10人在线协作编辑，最大文档尺寸100MB，具体可参考帮助文档说明。',
                 )}
               >
-                <i className="icon-help textTertiary Font16 Hand"></i>
+                <Icon icon="help" className="textTertiary Font16 Hand" />
               </Tooltip>
 
               {editFeatureType === '2' && (
@@ -647,7 +648,7 @@ export default function AttachmentVerify(props) {
                     placement="bottom"
                     title={_l('勾选后只可编辑自己上传的文档；若不勾选则有此字段编辑权限即可编辑。')}
                   >
-                    <i className="icon-help Gray_9e Font16 Hand"></i>
+                    <Icon icon="help" className="textTertiary Font16 Hand" />
                   </Tooltip>
                 </Checkbox>
               </div>

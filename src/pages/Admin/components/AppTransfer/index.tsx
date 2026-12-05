@@ -94,7 +94,7 @@ const TransferBox = styled.div`
   margin-top: 6px;
   overflow: hidden;
   border: 1px solid var(--color-border-secondary);
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   flex-direction: column;
 `;
 
@@ -122,7 +122,7 @@ const AppCheckbox = styled(Checkbox)`
   align-items: center;
   width: 100%;
   padding: 6px var(--space-3);
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
 
   &:hover {
     background-color: var(--color-background-secondary);
@@ -144,7 +144,7 @@ const AppIcon = styled.span`
   width: 28px;
   height: 28px;
   margin: 0 10px;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   flex-shrink: 0;
 
   div {
@@ -189,7 +189,7 @@ const SelectedApp = styled.div`
   align-items: center;
   width: 100%;
   padding: 6px var(--space-3) 6px 6px;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   cursor: pointer;
 
   &:hover {

@@ -8,12 +8,14 @@ import sheetAjax from 'src/api/worksheet';
 import DocumentTitle from 'mobile/components/DocumentTitle';
 import MobileRecordCardListDialog from 'mobile/components/RecordCardListDialog';
 import RelateScanQRCode from 'src/components/Form/MobileForm/components/RelateScanQRCode.jsx';
-import NewRecord from 'src/pages/worksheet/common/newRecord/MobileNewRecord';
 import { getFilter } from 'src/pages/worksheet/common/WorkSheetFilter/util';
 import type { RootState } from 'src/redux/types';
 import { controlState } from 'src/utils/control';
 import RegExpValidator from 'src/utils/expression';
 import * as actions from './redux/actions';
+import retryableComponent from 'src/utils/retryableComponent';
+
+const NewRecord = retryableComponent(() => import('src/pages/worksheet/common/newRecord/MobileNewRecord'));
 
 class RelationAction extends Component<any, any> {
   constructor(props) {

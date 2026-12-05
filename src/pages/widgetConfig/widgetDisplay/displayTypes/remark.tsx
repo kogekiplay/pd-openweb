@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import styled from 'styled-components';
 import { RichText } from 'ming-ui';
 
@@ -7,7 +8,7 @@ const Text = styled.div`
   margin-top: ${props => (props.displayRow ? '7px' : '3px')};
 `;
 
-export default function Remark({ data, displayRow }) {
+export default function Remark({ data, displayRow }: { data: FormControl, displayRow?: boolean | undefined }) {
   return data.dataSource ? (
     <RichText isRemark maxHeight={600} data={data.dataSource} disabled={true} />
   ) : (

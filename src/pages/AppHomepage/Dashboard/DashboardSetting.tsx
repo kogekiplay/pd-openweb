@@ -91,7 +91,7 @@ const SettingItem = styled.div`
       right: 0;
       bottom: 0;
       left: 0;
-      background: rgba(0, 0, 0, 0.4);
+      background: var(--color-background-overlay);
       color: var(--color-white);
       text-align: center;
       line-height: 40px;
@@ -223,7 +223,7 @@ const AdvancedThemeItem = styled.div`
     top: 0;
     bottom: 0;
     border-radius: var(--radius-sm);
-    background: rgba(0, 0, 0, 0.3);
+    background: var(--color-background-overlay-light);
     display: flex;
     justify-content: center;
     align-items: center;

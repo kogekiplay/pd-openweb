@@ -122,7 +122,19 @@ function TodoList(props) {
   return (
     <div className="flexColumn h100 bgSecondary">
       <div className="pTop10 pBottom10 pLeft15 pRight15 TxtRight">
-        <Icon icon="cancel" className="Font22 textTertiary" onClick={onClose} />
+        <Icon
+          icon="cancel"
+          className="Font22 textTertiary"
+          style={{
+            minWidth: 36,
+            minHeight: 36,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            margin: '-6px -6px -6px 0',
+          }}
+          onClick={onClose}
+        />
       </div>
       <ScrollView className="flex minHeight0 pLeft15 pRight15" onScrollEnd={handleTodoScrollEnd}>
         {todoLoadoing ? (

@@ -23,7 +23,7 @@ const ImportLoadingWrap = styled.div`
   right: 0;
   bottom: 0;
   z-index: 1001;
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--color-background-overlay-white);
 `;
 
 const getWorksheetList = (list: AppSectionView[] = []) => {

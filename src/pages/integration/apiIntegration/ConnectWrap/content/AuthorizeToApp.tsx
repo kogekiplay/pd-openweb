@@ -21,7 +21,7 @@ const Wrap = styled.div`
   background: var(--color-background-primary);
   padding: 36px var(--space-6) var(--space-6);
   // border: 1px solid var(--color-border-primary);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   .noData {
     text-align: center;
     padding-bottom: 140px;
@@ -38,7 +38,7 @@ const Wrap = styled.div`
   .addButtn {
     padding: var(--space-2) var(--space-6);
     background: var(--color-primary-solid);
-    border-radius: 21px;
+    border-radius: var(--radius-pill);
     color: var(--color-on-primary);
     display: inline-block;
     &:hover {
@@ -48,7 +48,7 @@ const Wrap = styled.div`
 `;
 const WrapCon = styled.div`
   .owerItem {
-    border-radius: 26px;
+    border-radius: var(--radius-pill);
     background: var(--color-background-secondary);
     height: 26px;
     line-height: 26px;
@@ -162,13 +162,13 @@ const WrapCon = styled.div`
     width: 85px;
   }
   .logo {
-    border-radius: 7px;
+    border-radius: var(--radius-md);
     & > div {
       margin: 0 auto;
     }
   }
   .boderRadAll_7 {
-    border-radius: 7px !important;
+    border-radius: var(--radius-md) !important;
   }
 `;
 

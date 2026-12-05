@@ -4,6 +4,7 @@ import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import discussionAjax from 'src/api/discussion';
 import DiscussInfo from 'mobile/Discuss';
+import type { FormControl } from 'src/utils/controlTypes';
 import { compatibleMDJS } from 'src/utils/project';
 
 const ChartCountWrap = styled.div`
@@ -25,8 +26,28 @@ const ChartCountWrap = styled.div`
   }
 `;
 
-export default class ChatCount extends Component<any, any> {
-  constructor(props) {
+interface ChatCountProps {
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  rowId?: string | undefined;
+  viewId?: string | undefined;
+  projectId?: string | undefined;
+  workId?: string | undefined;
+  instanceId?: string | undefined;
+  className?: string | undefined;
+  allowExAccountDiscuss?: boolean | undefined;
+  exAccountDiscussEnum?: number | undefined;
+  autoOpenDiscuss?: boolean | undefined;
+  recordDiscussSwitch?: boolean | undefined;
+  recordLogSwitch?: boolean | undefined;
+  originalData?: FormControl[] | undefined;
+  onClick?: (() => void) | undefined;
+  formData?: Array<{ type?: number | undefined }> | undefined;
+  [key: string]: unknown;
+}
+
+export default class ChatCount extends Component<ChatCountProps, any> {
+  constructor(props: ChatCountProps) {
     super(props);
     this.state = {
       discussionCount: 0,
@@ -98,7 +119,7 @@ export default class ChatCount extends Component<any, any> {
                 controls: (this.props.formData || []).filter(v => v.type === 26), // 传入所有成员字段, 包含创建人, 最近修改人和拥有者
                 workId,
                 instanceId,
-                success: res => {
+                success: (res: { count: number }) => {
                   // 给到最终讨论数量, 可能会有多次回调, 每次都更新计数即可
                   let count = res.count;
                   this.setState({ discussionCount: count });

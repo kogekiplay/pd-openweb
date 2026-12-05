@@ -4,7 +4,7 @@ export const mobileMingoPromptInputCss = css`
   .textAreaCon {
     flex-shrink: 0;
     border: 1px solid var(--color-border-primary);
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     padding: var(--space-3) var(--space-3) var(--space-2);
   }
   .textAreaCon.focused {
@@ -45,7 +45,7 @@ export const mobileMingoPromptInputCss = css`
       flex: none;
       height: 40px;
       padding: 0 var(--space-4) !important;
-      border-radius: 20px !important;
+      border-radius: var(--radius-pill) !important;
       background: var(--color-background-tertiary);
       .btnIcon {
         font-size: var(--font-2xl);
@@ -63,7 +63,7 @@ export const mobileMingoPromptInputCss = css`
       width: 34px;
       height: 34px;
       padding: 0 !important;
-      border-radius: 8px !important;
+      border-radius: var(--radius-md) !important;
       .btnIcon {
         font-size: var(--font-2xl);
       }

@@ -28,10 +28,7 @@ const Wrapper = styled.div`
   .ant-select-auto-complete {
     z-index: 2;
     width: 100%;
-    box-shadow:
-      0 3px 6px -4px rgb(0 0 0 / 12%),
-      0 6px 16px 0 rgb(0 0 0 / 8%),
-      0 9px 28px 8px rgb(0 0 0 / 5%);
+    box-shadow: var(--shadow-lg);
   }
   .ant-select-open .ant-select-input {
     border-radius: var(--radius-sm) var(--radius-sm) 0 0;
@@ -180,30 +177,36 @@ function SearchRecord(props) {
           )}
           <span className="line mLeft15 mRight15"></span>
           <Tooltip title={disable || isMobile ? null : _l('上一条')}>
-            <div>
+            <div
+              className={cx('flexRow alignItemsCenter justifyContentCenter', { pointer: !disable })}
+              style={{ minWidth: 36, minHeight: 36, margin: '-8px 0' }}
+              onClick={() => {
+                if (disable) return;
+                const index = activeIndex === 0 ? options.length - 1 : activeIndex - 1;
+                const { record } = options[index];
+                setSearchRecord(record);
+              }}
+            >
               <Icon
                 className={cx('textTertiary Font18', { textDisabled: disable, cursorInitial: disable })}
                 icon="expand_less"
-                onClick={() => {
-                  if (disable) return;
-                  const index = activeIndex === 0 ? options.length - 1 : activeIndex - 1;
-                  const { record } = options[index];
-                  setSearchRecord(record);
-                }}
               />
             </div>
           </Tooltip>
           <Tooltip title={disable || isMobile ? null : _l('下一条')}>
-            <div>
+            <div
+              className={cx('flexRow alignItemsCenter justifyContentCenter', { pointer: !disable })}
+              style={{ minWidth: 36, minHeight: 36, margin: '-8px 0' }}
+              onClick={() => {
+                if (disable) return;
+                const index = activeRecord ? (activeIndex === options.length - 1 ? 0 : activeIndex + 1) : 0;
+                const { record } = options[index];
+                setSearchRecord(record);
+              }}
+            >
               <Icon
-                className={cx('textTertiary Font18 mLeft8 mRight12', { textDisabled: disable, cursorInitial: disable })}
+                className={cx('textTertiary Font18', { textDisabled: disable, cursorInitial: disable })}
                 icon="expand_more"
-                onClick={() => {
-                  if (disable) return;
-                  const index = activeRecord ? (activeIndex === options.length - 1 ? 0 : activeIndex + 1) : 0;
-                  const { record } = options[index];
-                  setSearchRecord(record);
-                }}
               />
             </div>
           </Tooltip>

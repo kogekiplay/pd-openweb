@@ -39,7 +39,7 @@
     box-sizing: border-box;
     height: 36px;
     padding: 0px 28px;
-    border-radius: 36px;
+    border-radius: var(--radius-pill);
     border: 1px var(--color-border-primary) solid;
     cursor: pointer;
     background: var(--color-background-secondary);
@@ -95,11 +95,11 @@
     // .animation;
     margin-left: 15px;
     .icon {
-      color: rgba(0, 0, 0, 0.6);
+      color: var(--color-text-secondary);
     }
     &:hover {
       .icon {
-        color: rgba(0, 0, 0, 0.7);
+        color: var(--color-text-primary);
       }
     }
   }

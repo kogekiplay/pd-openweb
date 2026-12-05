@@ -1,8 +1,13 @@
 import { Component } from 'react';
 import { Input } from 'antd';
 
-export default class PeriodTarget extends Component<any, any> {
-  constructor(props) {
+interface PeriodTargetProps {
+  currentReport: { displaySetup: { lifecycleValue?: number | undefined } };
+  onChangeDisplaySetup: (change: { lifecycleValue: number }) => void;
+}
+
+export default class PeriodTarget extends Component<PeriodTargetProps, any> {
+  constructor(props: PeriodTargetProps) {
     super(props);
   }
   handleUpdateLifecycleValue = (value: string) => {

@@ -1,12 +1,30 @@
 import { Component, Fragment } from 'react';
+import type { ReactNode } from 'react';
 import cx from 'classnames';
 import { reportTypes } from '../../Charts/common';
 
-export default class HeaderDisplaySetup extends Component<any, any> {
-  constructor(props) {
+interface HeaderDisplayOptions {
+  isPile?: boolean | undefined;
+  isPerPile?: boolean | undefined;
+  isAccumulate?: boolean | undefined;
+  accumulatePerPile?: boolean | undefined;
+  showChartType?: number | undefined;
+}
+
+interface HeaderDisplaySetupProps {
+  displaySetup: HeaderDisplayOptions;
+  mapKeys: readonly unknown[];
+  reportType: number;
+  chartType?: number | undefined;
+  title?: ReactNode;
+  onUpdateDisplaySetup: (options: HeaderDisplayOptions | null, name: string) => void;
+}
+
+export default class HeaderDisplaySetup extends Component<HeaderDisplaySetupProps, any> {
+  constructor(props: HeaderDisplaySetupProps) {
     super(props);
   }
-  setDefaultValue = reportType => {
+  setDefaultValue = (reportType: number) => {
     const { displaySetup } = this.props;
     let newData = null;
 
@@ -37,7 +55,7 @@ export default class HeaderDisplaySetup extends Component<any, any> {
 
     this.props.onUpdateDisplaySetup(newData, 'default');
   };
-  getDefaultValue(reportType) {
+  getDefaultValue(reportType: number) {
     const { displaySetup } = this.props;
 
     if (reportType === reportTypes.BarChart) {
@@ -70,7 +88,7 @@ export default class HeaderDisplaySetup extends Component<any, any> {
     }
     return undefined;
   }
-  handleCheck(name: string, checked: boolean) {
+  handleCheck(name: string, checked: boolean | undefined) {
     const { displaySetup } = this.props;
     let newData = null;
 

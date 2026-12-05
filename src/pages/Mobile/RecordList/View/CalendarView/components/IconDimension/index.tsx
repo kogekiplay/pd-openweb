@@ -21,7 +21,7 @@ const IconDimensionWrapper = styled.div`
   }
 `;
 
-const IconDimension = ({ dimension, changeDimension }) => {
+const IconDimension = ({ dimension, changeDimension }: { dimension: string; changeDimension: () => void }) => {
   return (
     <IconDimensionWrapper onClick={() => changeDimension()}>
       <Icon icon={dimension === 'month' ? 'week' : 'month'} />

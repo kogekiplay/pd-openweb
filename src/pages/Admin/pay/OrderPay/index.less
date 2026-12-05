@@ -33,6 +33,7 @@
     height: 160px;
     padding: 10px;
     box-sizing: border-box;
+    background-color: var(--color-white);
     border: 1px solid var(--color-border-secondary);
     border-radius: var(--radius-sm);
     margin-bottom: var(--space-2);
@@ -43,10 +44,10 @@
     }
   }
   .weChatColor {
-    color: @weChartThemeColor;
+    color: var(--color-success-text);
   }
   .aliColor {
-    color: @aliThemeColor;
+    color: var(--color-primary-text);
   }
   .payBtn,
   .weChatPay,
@@ -59,7 +60,7 @@
     font-size: 15px;
   }
   .weChatPay {
-    background-color: @weChartThemeColor!important;
+    background-color: var(--color-success-solid) !important;
   }
   .aliPay {
     background-color: @aliThemeColor!important;
@@ -73,6 +74,8 @@
     height: 100%;
     background-color: var(--color-background-primary);
     padding: 40px var(--space-6) var(--space-6);
+    padding-bottom: calc(var(--space-6) + constant(safe-area-inset-bottom));
+    padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -138,6 +141,10 @@
     margin: 0 auto;
     width: 250px;
     height: 250px;
+    padding: 10px;
+    box-sizing: border-box;
+    background-color: var(--color-white);
+    border-radius: var(--radius-sm);
   }
 }
 

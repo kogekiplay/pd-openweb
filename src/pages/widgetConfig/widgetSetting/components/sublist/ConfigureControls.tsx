@@ -7,7 +7,7 @@ import update from 'immutability-helper';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
-import { Dialog, Menu, MenuItem, SortableList, Support } from 'ming-ui';
+import { Dialog, Icon, Menu, MenuItem, SortableList, Support } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import worksheetAjax from 'src/api/worksheet';
 import { DEFAULT_CONFIG, DEFAULT_DATA, WIDGET_GROUP_TYPE } from '../../../config/widget';
@@ -167,7 +167,7 @@ const SortableItem = ({ item, deleteWidget, copyWidget, configureWidget, DragHan
     <WidgetInfo>
       <DragHandle>
         <div className="iconOption grab">
-          <i className="icon-drag textTertiary hoverColorPrimary"></i>
+          <Icon icon="drag" className="textTertiary hoverColorPrimary" />
         </div>
       </DragHandle>
       <div className="widgetItem noSelect overflow_ellipsis pointer" onMouseDown={configureWidget}>
@@ -178,12 +178,12 @@ const SortableItem = ({ item, deleteWidget, copyWidget, configureWidget, DragHan
       </div>
       <div className="iconOption">
         <Tooltip title={_l('复制')}>
-          <i className="copy icon-copy pointer textTertiary hoverColorPrimary Font16" onMouseDown={copyWidget}></i>
+          <Icon icon="copy" className="copy pointer textTertiary hoverColorPrimary Font16" onMouseDown={copyWidget} />
         </Tooltip>
       </div>
       <div className="iconOption mRight5">
         <Tooltip title={_l('删除')}>
-          <i className="del icon-delete_12 pointer Font16" onMouseDown={deleteWidget}></i>
+          <Icon icon="delete_12" className="del pointer Font16" onMouseDown={deleteWidget} />
         </Tooltip>
       </div>
     </WidgetInfo>
@@ -236,7 +236,7 @@ export default function ConfigureControl(props) {
     <AllWidgetsWrap>
       <Menu>
         <div className="searchWrap" onClick={e => e.stopPropagation()}>
-          <i className="icon-search Font16 textSecondary"></i>
+          <Icon icon="search" className="Font16 textSecondary" />
           <input
             name="sublistConfigureControls"
             autoComplete="off"
@@ -248,7 +248,7 @@ export default function ConfigureControl(props) {
               setSearchValue(e.target.value);
             }}
           />
-          {searchValue && <i className="textTertiary pointer Font15 icon-cancel" onClick={() => setSearchValue('')} />}
+          {searchValue && <Icon icon="cancel" className="textTertiary pointer Font15" onClick={() => setSearchValue('')} />}
         </div>
         {_.isEmpty(filterData) ? (
           <div className="emptyText">{_l('没有搜索结果')}</div>
@@ -468,7 +468,7 @@ export default function ConfigureControl(props) {
         getPopupContainer={() => $ref.current}
       >
         <ControlsWrap className={cx({ disabled: disabledAdd, isBg: !count })} ref={$ref}>
-          <i className="icon-plus Font16" />
+          <Icon icon="plus" className="Font16" />
           <span>{_l('添加字段')}</span>
         </ControlsWrap>
       </Dropdown>

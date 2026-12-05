@@ -7,12 +7,14 @@ import functionWrap from 'ming-ui/components/FunctionWrap';
 import homeAppApi from 'src/api/homeApp';
 import worksheetApi from 'src/api/worksheet';
 import State from 'mobile/RecordList/State/index.js';
-import MobileNewRecord from 'worksheet/common/newRecord/MobileNewRecord';
 import successPng from 'src/pages/NewRecord/success.png';
 import { getRequest } from 'src/utils/common';
 import { compatibleMDJS } from 'src/utils/project';
 import { replaceControlsTranslateInfo } from 'src/utils/translate';
 import AppPermissions from '../components/AppPermissions';
+import retryableComponent from 'src/utils/retryableComponent';
+
+const MobileNewRecord = retryableComponent(() => import('worksheet/common/newRecord/MobileNewRecord'), { dismiss: props => props.hideNewRecord?.() });
 
 const STATUS = {
   NORMAL: 1,

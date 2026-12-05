@@ -220,10 +220,10 @@ const APP_SCOPE_OPTIONS = [
 ];
 
 const BRAND_ICONS: Record<number, { icon: string; color: string }> = {
-  1: { icon: 'icon-chatgpt', color: '#000' },
+  1: { icon: 'icon-chatgpt', color: 'var(--color-text-primary)' },
   2: { icon: 'icon-Qwen', color: '#615ced' },
   3: { icon: 'icon-deepseek', color: '#4d6bfe' },
-  100: { icon: 'icon-construction', color: '#2196f3' },
+  100: { icon: 'icon-construction', color: 'var(--color-primary)' },
 };
 
 function formatModel(model) {

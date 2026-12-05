@@ -84,8 +84,8 @@ const Wrapper = styled.div`
 
     .customDisabled {
       .Checkbox-box {
-        background: #90caf9 !important;
-        border-color: #90caf9 !important;
+        background: var(--color-primary-border) !important;
+        border-color: var(--color-primary-border) !important;
       }
     }
   }
@@ -103,7 +103,7 @@ const Wrapper = styled.div`
       color: var(--color-text-disabled);
       cursor: pointer;
       &:hover {
-        color: #f00;
+        color: var(--color-error-text);
       }
     }
     &:hover {
@@ -153,7 +153,7 @@ const SelectWrapper = styled.div`
   .isNoMatchOption {
     .ant-select-content .ant-select-selection-item,
     .ant-select-content .ant-select-content-value {
-      color: #f00;
+      color: var(--color-error-text);
     }
   }
 `;

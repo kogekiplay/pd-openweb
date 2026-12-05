@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import _ from 'lodash';
-import { motion } from 'motion/react';
+import type { Transition } from 'motion/react';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { Tooltip } from 'ming-ui/antd-components';
 import { SPRING_DEFAULT } from 'src/utils/spring';
 import { renderTabs } from './renderSectionTabs';
+import retryableComponent from 'src/utils/retryableComponent';
+
+type MotionSpanProps = { initial: { marginLeft: number }; animate: { marginLeft: number }; transition: Transition };
+const MotionSpan = retryableComponent<MotionSpanProps>(
+  () => import('motion/react').then(({ motion }) => ({ default: motion.span })),
+  { placeholder: ({ animate }) => <span style={{ marginLeft: animate.marginLeft }} /> },
+);
 
 const Con = styled.div`
   display: flex;
@@ -83,7 +90,7 @@ export default function SectionTableNav(props) {
           （react-motion 的 defaultStyle 只在挂载时生效，挂载时 scrollLeft 为 0，
           所以两者实际都是 0；不去"修正"它，迁移不改行为）。
         */}
-        <motion.span
+        <MotionSpan
           initial={{ marginLeft: scrollLeft }}
           animate={{ marginLeft: -1 * scrollLeft }}
           transition={SPRING_DEFAULT}

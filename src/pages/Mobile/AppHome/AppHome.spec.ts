@@ -13,6 +13,7 @@ async function main() {
   const mocks: Record<string, unknown> = {
     'react-redux': { connect: () => (component: unknown) => component },
     './components/ApplicationItem': () => null,
+    'src/utils/retryableComponent': () => () => null,
   };
   const globals = {
     localStorage: {}, document: { documentElement: { clientWidth: 400 } },

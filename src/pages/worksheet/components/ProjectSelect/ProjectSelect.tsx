@@ -8,18 +8,23 @@ export interface ProjectSelectState {
   isSlideDown: boolean;
 }
 
-export default class ProjectSelect extends Component<any, ProjectSelectState> {
+interface ProjectSelectProps {
+  value?: string | undefined;
+  onChange: (projectId: string) => void;
+}
+
+export default class ProjectSelect extends Component<ProjectSelectProps, ProjectSelectState> {
   static override propTypes = {
     value: PropTypes.string,
     onChange: PropTypes.func,
   };
-  constructor(props) {
+  constructor(props: ProjectSelectProps) {
     super(props);
     this.state = {
       isSlideDown: false,
     };
   }
-  getLabelByValue(value) {
+  getLabelByValue(value: string) {
     const project = md.global.Account.projects.filter(project => project.projectId === value)[0];
     return project ? project.companyName : '';
   }

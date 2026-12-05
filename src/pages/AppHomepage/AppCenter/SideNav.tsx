@@ -96,7 +96,7 @@ const BaseEntry = styled.a`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   .fullName {
     display: none;
     margin-left: var(--space-2);
@@ -173,7 +173,7 @@ const DashboardEntry = styled.div`
     position: absolute;
     right: 0px;
     top: -2px;
-    border-radius: 20px;
+    border-radius: var(--radius-pill);
     font-size: var(--font-xs);
     font-weight: bold;
     text-align: center;
@@ -196,7 +196,7 @@ const DashboardEntry = styled.div`
   .weakCount {
     height: 7px;
     width: 7px;
-    border-radius: 20px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-error);
     position: absolute;
     left: 31px;

@@ -78,7 +78,7 @@
       justify-content: center;
       width: 28px;
       height: 28px;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
       &:not(.noHover):hover {
         &::after {
@@ -88,7 +88,7 @@
           left: 0;
           width: 28px;
           height: 28px;
-          border-radius: 6px;
+          border-radius: var(--radius-sm);
           background-color: var(--color-overlay-ink-20);
         }
       }
@@ -137,7 +137,7 @@
     background-color: var(--color-overlay-ink-10) !important;
   }
   .mui-dialog-dialog {
-    border-radius: 16px !important;
+    border-radius: var(--radius-xl) !important;
     .mui-dialog-close-btn {
       top: 4px !important;
     }

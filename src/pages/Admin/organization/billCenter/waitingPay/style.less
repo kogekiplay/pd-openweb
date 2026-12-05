@@ -9,13 +9,14 @@
   display: block;
   overflow-x: hidden;
   button:disabled {
-    background: var(--color-text-tertiary) !important;
+    background: var(--color-background-disabled) !important;
+    color: var(--color-text-disabled) !important;
     cursor: not-allowed;
   }
   .nextBtn {
     width: 122px;
     height: 36px;
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
   }
 
   .valueAddServerHeader {
@@ -67,7 +68,7 @@
         color: var(--color-success-text);
       }
       .bankPayColor {
-        color: var(--color-cyan-dark);
+        color: var(--color-text-secondary);
       }
       .otherPayColor {
         color: var(--color-primary-text);
@@ -103,7 +104,6 @@
   }
   .btnBack:hover {
     color: var(--color-text-secondary);
-    border-color: var(--color-white);
   }
   .circlePoint {
     border-radius: 50%;

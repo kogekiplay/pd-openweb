@@ -90,10 +90,10 @@ const Wrap = styled.div`
   padding: var(--space-1);
   background: transparent;
   text-align: left;
-  border-radius: 22px;
+  border-radius: var(--radius-pill);
   .textAreaCon,
   .textAreaCon:hover {
-    border-radius: 20px;
+    border-radius: var(--radius-pill);
     border: 2px solid transparent;
     background:
       linear-gradient(var(--color-background-primary), var(--color-background-primary)) padding-box,
@@ -134,7 +134,7 @@ const Wrap = styled.div`
     height: auto;
     padding: var(--space-3) var(--space-4);
     border: 1px solid var(--color-border-secondary);
-    border-radius: 16px;
+    border-radius: var(--radius-xl);
     font-size: var(--font-md);
     line-height: 1.5;
     color: var(--color-text-primary);

@@ -18,7 +18,7 @@ const LogContent = styled.div`
 `;
 
 class MobileLog extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.state = {
       loading: true,
@@ -69,6 +69,6 @@ class MobileLog extends React.Component<any, any> {
 }
 
 const Comp = preall(MobileLog, { allowNotLogin: false });
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(<Comp />);

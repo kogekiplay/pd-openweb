@@ -43,7 +43,7 @@ const LoadMask = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--color-background-overlay-white);
   z-index: 2;
 `;
 let FillRecordControls = class FillRecordControls extends React.Component<any, any> {

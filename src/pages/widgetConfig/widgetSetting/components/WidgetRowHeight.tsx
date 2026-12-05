@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import cx from 'classnames';
 import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/utils/control';
 import { AnimationWrap, SettingItem } from '../../styled';
@@ -21,7 +22,7 @@ const HEIGHT_SETTING_LIST = [
   },
 ];
 
-export default function WidgetRowHeight({ data, onChange }) {
+export default function WidgetRowHeight({ data, onChange }: { data: FormControl; onChange: (change: Partial<FormControl>) => void }) {
   const { rowheight = '0' } = getAdvanceSetting(data);
 
   return (

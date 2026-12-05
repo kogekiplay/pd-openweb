@@ -1,14 +1,15 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import cx from 'classnames';
 import _, { head } from 'lodash';
 import { Steps } from 'ming-ui';
 import { CommonDisplay, OptionWrap } from '../../styled';
 import { getAdvanceSetting, getOptions } from '../../util/setting';
 
-export default function Dropdown({ data }) {
+export default function Dropdown({ data }: { data: FormControl }) {
   const { enumDefault2, hint } = data;
   const { direction, showtype, defsource } = getAdvanceSetting(data);
   const checkedValue = safeParse(defsource || '[]')
-    .map(item => item.staticValue)
+    .map((item: { staticValue?: string }) => item.staticValue)
     .filter(_.identity);
   const { value, color, key: checkedKey } = _.find(getOptions(data), item => item.key === head(checkedValue)) || {};
 

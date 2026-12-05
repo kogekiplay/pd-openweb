@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { find, get, isEmpty, isFunction, omit, some } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Modal } from 'ming-ui';
+import { LoadDiv, Modal } from 'ming-ui';
 import worksheetApi from 'src/api/worksheet';
 import ControlSelect from 'worksheet/components/ControlSelect';
 import useApi from 'worksheet/hooks/useApi';
@@ -69,7 +69,11 @@ const EditCon = styled.div`
   max-height: ${props => (props.maxHeight ? `${props.maxHeight}px` : '400px')};
 `;
 
-export default function BatchEditRecord(props) {
+export default function BatchEditRecord(props: { appId?: string; worksheetId?: string; [key: string]: unknown }) {
+  return <BatchEditRecordForm key={JSON.stringify([props.appId, props.worksheetId])} {...props} />;
+}
+
+function BatchEditRecordForm(props) {
   const {
     isCharge,
     appId,
@@ -98,7 +102,7 @@ export default function BatchEditRecord(props) {
   const editConRef = useRef(null);
   const addRef = useRef(null);
   const refCache = useRef({});
-  const [loading, , worksheetInfo] = useApi(
+  const [loading, error, worksheetInfo] = useApi(
     worksheetApi.getWorksheetInfo,
     {
       appId,
@@ -113,7 +117,7 @@ export default function BatchEditRecord(props) {
     const formData = replaceControlsTranslateInfo(appId, worksheetId, get(worksheetInfo, 'template.controls', []));
     const result = formData.filter((c: FormControl) => controlBatchCanEdit(c, view));
     return result;
-  }, [worksheetInfo]);
+  }, [worksheetInfo, appId, worksheetId, view]);
   const filteredSelectedControls = useMemo(() => {
     return controlsForSelect.filter(control => !find(selectedControls, c => c.control.controlId === control.controlId));
   }, [selectedControls.map(c => c.id).join(','), controlsForSelect]);
@@ -243,19 +247,19 @@ export default function BatchEditRecord(props) {
     }
   }, [activeControl]);
   useEffect(() => {
-    if (!loading && addRef.current && !activeControl) {
+    if (!loading && !error && addRef.current && !activeControl) {
       addRef.current.click();
     }
-  }, [loading]);
+  }, [loading, error]);
   return (
     <Modal
       visible
       keyboard
       width={680}
       bodyStyle={{ padding: 0, position: 'relative' }}
-      okDisabled={isEmpty(selectedControls) || isUpdating}
+      okDisabled={loading || !!error || isEmpty(selectedControls) || isUpdating}
       onOk={() => {
-        handleEdit();
+        if (!loading && !error) handleEdit();
       }}
       onCancel={onClose}
     >
@@ -264,6 +268,8 @@ export default function BatchEditRecord(props) {
         <Description>
           {_l('批量编辑可以统一将字段值改为相同内容。一次最多修改前1000条未锁定且有编辑权限的记录。')}
         </Description>
+        {loading && <LoadDiv />}
+        {error && <div className="textError mTop12" role="alert">{_l('加载字段失败，请关闭后重试')}</div>}
         <EditCon className="mTop12" ref={editConRef} maxHeight={window.innerHeight - 32 * 2 - 86 - 80 - 52}>
           {selectedControls.map(item => (
             <EditControlItem

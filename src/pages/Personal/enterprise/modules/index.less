@@ -10,7 +10,7 @@
   position: relative;
   &:hover,
   &.active {
-    box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-sm);
   }
   &:hover {
     .dragIcon {
@@ -35,7 +35,7 @@
     height: 24px;
     line-height: 22px;
     border: 1px solid var(--color-primary);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     color: var(--color-primary-text);
     display: inline-block;
     text-align: center;
@@ -69,14 +69,14 @@
       .itemTag {
         padding: 2px 9px;
         font-weight: bold;
-        border-radius: 12px;
+        border-radius: var(--radius-lg);
         &.active {
           color: var(--color-primary-text);
           background-color: var(--color-primary-transparent);
         }
         &.grayActive {
           color: var(--color-success-text);
-          background-color: rgba(71, 177, 75, 0.08);
+          background-color: var(--color-success-bg);
         }
         &.closeActive {
           color: var(--color-text-tertiary);
@@ -167,7 +167,7 @@
   .userTag {
     .user {
       background-color: var(--color-border-primary);
-      border-radius: 15px;
+      border-radius: var(--radius-pill);
       display: inline-block;
       padding: 5px var(--space-5) 5px 5px;
       img {
@@ -191,7 +191,7 @@
   .submitBtn {
     width: 92px;
     height: 36px;
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
   }
   input {
     width: 100%;

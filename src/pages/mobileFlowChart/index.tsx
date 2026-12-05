@@ -16,7 +16,7 @@ const LayoutContent = styled.div`
 const { processId, instanceId, selectNodeId } = getRequest();
 
 class MobileFlowChart extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: object) {
     super(props);
   }
   override render() {
@@ -29,6 +29,6 @@ class MobileFlowChart extends React.Component<any, any> {
 }
 
 const Comp = preall(MobileFlowChart, { allowNotLogin: false });
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(<Comp />);

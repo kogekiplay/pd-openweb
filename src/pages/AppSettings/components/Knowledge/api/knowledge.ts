@@ -37,7 +37,7 @@ export default {
    * @param {Object} options 配置参数
    * @param {Boolean} options.silent 是否禁止错误弹层
    **/
-  getKnowledgeBaseDetail: function (args: ApiArgs, options: ApiOptions = {}) {
+  getKnowledgeBaseDetail: function (args: ApiArgs & { id?: string | undefined }, options: ApiOptions = {}) {
     base.ajaxOptions.url = base.server() + `/knowledgeBase/${args.id}`;
     base.ajaxOptions.type = 'GET';
     return mdyAPI(controllerName, 'knowledgeBase', {}, $.extend(base, options));
@@ -50,7 +50,7 @@ export default {
    * @param {string} args.name 名称
    * @param {string} args.description 描述
    */
-  updateKnowledgeBase: function (args: ApiArgs, options: ApiOptions = {}) {
+  updateKnowledgeBase: function (args: ApiArgs & { id?: string | undefined }, options: ApiOptions = {}) {
     base.ajaxOptions.url = base.server() + `/knowledgeBase/${args.id}/update`;
     base.ajaxOptions.type = 'POST';
     return mdyAPI(controllerName, 'knowledgeBase', args, $.extend(base, options));
@@ -63,7 +63,7 @@ export default {
    * @param {Object} options 配置参数
    * @param {Boolean} options.silent 是否禁止错误弹层
    **/
-  deleteKnowledgeBase: function (args: ApiArgs, options: ApiOptions = {}) {
+  deleteKnowledgeBase: function (args: ApiArgs & { id?: string | undefined }, options: ApiOptions = {}) {
     base.ajaxOptions.url = base.server() + `/knowledgeBase/${args.id}/delete`;
     base.ajaxOptions.type = 'POST';
     return mdyAPI(controllerName, 'knowledgeBase', {}, $.extend(base, options));
@@ -122,7 +122,7 @@ export default {
    * @param {Object} options 配置参数
    * @param {Boolean} options.silent 是否禁止错误弹层
    **/
-  resetData: function (args: ApiArgs, options: ApiOptions = {}) {
+  resetData: function (args: ApiArgs & { id?: string | undefined }, options: ApiOptions = {}) {
     base.ajaxOptions.url = base.server() + `/knowledgeBase/${args.id}/resetData`;
     base.ajaxOptions.type = 'POST';
     return mdyAPI(controllerName, 'knowledgeBase', args, $.extend(base, options));

@@ -570,7 +570,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
                   });
             }}
           >
-            <i className={cx('mRight5 textTertiary', isSelect ? 'icon-arrow-down' : 'icon-arrow-right-tip')} />
+            <Icon icon={isSelect ? 'arrow-down' : 'arrow-right-tip'} className="mRight5 textTertiary" />
             {item.workSheetName || item.name}
           </div>
           {isSelect
@@ -614,7 +614,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
                 });
           }}
         >
-          <i className={cx('mRight5 textTertiary', isOpen ? 'icon-arrow-down' : 'icon-arrow-right-tip')} />
+          <Icon icon={isOpen ? 'arrow-down' : 'arrow-right-tip'} className="mRight5 textTertiary" />
           {_l('工作表')}
         </div>
         {isOpen && (
@@ -662,7 +662,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
               : this.setSelectId({ selectId: 'dataPipeline', expandIds: ['dataPipeline'] })
           }
         >
-          <i className={cx('mRight5 textTertiary', isOpen ? 'icon-arrow-down' : 'icon-arrow-right-tip')} />
+          <Icon icon={isOpen ? 'arrow-down' : 'arrow-right-tip'} className="mRight5 textTertiary" />
           {_l('聚合表')}
         </div>
         {dataPipelineLoading && <LoadDiv />}
@@ -695,7 +695,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
                 });
           }}
         >
-          <i className={cx('mRight5 textTertiary', isOpen ? 'icon-arrow-down' : 'icon-arrow-right-tip')} />
+          <Icon icon={isOpen ? 'arrow-down' : 'arrow-right-tip'} className="mRight5 textTertiary" />
           {title}
         </div>
         {isOpen &&
@@ -734,7 +734,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
               : this.setSelectId({ expandIds: ['workflow'], selectId: 'workflow' });
           }}
         >
-          <i className={cx('mRight5 textTertiary', isOpen ? 'icon-arrow-down' : 'icon-arrow-right-tip')} />
+          <Icon icon={isOpen ? 'arrow-down' : 'arrow-right-tip'} className="mRight5 textTertiary" />
           {_l('工作流')}
         </div>
         {isOpen && (
@@ -786,7 +786,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
             isOpen ? this.setState({ expandIds: [] }) : this.setSelectId({ selectId: id, expandIds: [id] });
           }}
         >
-          <i className={cx('mRight5 textTertiary', isOpen ? 'icon-arrow-down' : 'icon-arrow-right-tip')} />
+          <Icon icon={isOpen ? 'arrow-down' : 'arrow-right-tip'} className="mRight5 textTertiary" />
           {title}
         </div>
         {isOpen

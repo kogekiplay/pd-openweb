@@ -32,7 +32,9 @@ const WecharPayWrap = styled.div`
     .qrCode {
       width: 280px;
       height: 280px;
+      background-color: var(--color-white);
       border: 1px solid var(--color-border-secondary);
+      border-radius: var(--radius-sm);
       padding: 9px;
       box-sizing: border-box;
       position: relative;
@@ -50,7 +52,8 @@ const WecharPayWrap = styled.div`
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        background: rgba(255, 255, 255, 0.95);
+        background: var(--color-background-card);
+        color: var(--color-text-primary);
         z-index: 1;
       }
     }
