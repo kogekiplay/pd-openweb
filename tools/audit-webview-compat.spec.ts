@@ -36,120 +36,91 @@ for (const name of Object.keys(wave12Caps) as Array<keyof typeof wave12Caps>) {
 
 assert.ok(ENTRY_BUDGET_BYTES['publicworksheet.html'].js < 480 * 1024);
 
+const modernCss = `
+.card:has(> .checked) {
+  translate: 2px;
+  scale: 2;
+  rotate: 90deg;
+  height: 100dvh;
+  min-height: 20svh;
+  max-height: 100lvh;
+  color: color-mix(in srgb, var(--color-primary), transparent);
+  border-color: oklch(50% 0 0);
+  background: oklab(50% 0 0);
+}
+@container (min-width: 10px) { .child { color: red; } }
+@media (10px <= width <= 200px) { .child { color: red; } }
+`;
+assert.deepEqual(checkCssTextCompat(modernCss, 'modern.css'), []);
+assert.deepEqual(checkCssTextCompat(modernCss, 'modern.less', 'source'), []);
 assert.deepEqual(
-  checkCssTextCompat(
-    `
-/* .comment { :has() { color: color-mix(in srgb, red, white); } } */
-.plain[data-label="}"] { content: 'oklch(0 0 0) { @property'; }
-.image { background: url(data:image/test,color-mix\\(x\\)); }
-@supports (color: color-mix(in srgb, red, white)) {
-  @media (hover: hover) { .safe { color: color-mix(in srgb, red, white); } }
+  checkCssTextCompat(modernCss, 'protected.less', 'source', true).map(issue => [issue.line, issue.message.split(' ')[0]]),
+  [[9, 'color-mix()'], [10, 'oklch()'], [11, 'oklab()']],
+);
+assert.deepEqual(
+  checkCssTextCompat('.card:has(.checked) { height: 100dvh; color: var(--color-primary); }', 'protected.css', 'full', true),
+  [],
+);
+console.log('PASS Chrome 111 and iOS Safari 17.0 CSS features and protected color tokens');
+
+const safeCss = `
+/* .comment { color: light-dark(red, blue); } */
+.plain[data-label="}"] { content: 'light-dark(red, blue) { @property'; }
+.image { background: url(data:image/test,light-dark\\(x\\)); }
+@supports ((color: light-dark(red, blue)) and (display: grid)) {
+  @media (hover: hover) { .safe { color: light-dark(red, blue); } }
 }
-@supports ((color: oklch(50% 0 0)) and (display: grid)) {
-  .safe { color: oklch(50% 0 0); }
-}
-@supports (selector(:has(*))) { .safe:has(*) { color: red; } }
 @supports at-rule(@property) { @property --test { syntax: '<color>'; inherits: false; initial-value: red; } }
 @supports (@property) { @property --test { syntax: '<color>'; inherits: false; initial-value: red; } }
-@supports (selector(:has(*)) or (selector(:has(.item)) and (display: grid))) {
-  @media (min-width: 1px) { .safe:has(.item) { color: red; } }
-}
 @supports (display: grid) and at-rule(@property) { @property --combined { inherits: false; } }
 @media (min-width: 1px) { .safe { color: red; } }
 @keyframes move { 0% { opacity: 0; } to { opacity: 1; } }
 @-webkit-keyframes glow { from { opacity: 0; } 50%, to { opacity: 1; } }
 .plain { --custom: { something: "{ green }"; }; }
-`,
-    'safe.css',
-  ),
-  [],
-);
-console.log('PASS CSS allows matching @supports, keyframes, strings, comments, and URLs');
+`;
+assert.deepEqual(checkCssTextCompat(safeCss, 'safe.css'), []);
 
-const unsafe = checkCssTextCompat(
-  `
-.mix { color: color-mix(in srgb, red, white); }
-.lch { color: oklch(50% 0 0); }
-.lab { color: oklab(50% 0 0); }
+const unsafeCss = `
 .p3 { color: color(display-p3 1 0 0); }
 @property --main { syntax: '<color>'; }
-.card:has(> .checked) { color: red; }
+.plain { color: light-dark(red, blue); }
 .parent {
   .child { color: red; }
   @media (width > 5px) { & > .other { color: red; } }
 }
-@supports (display: grid) { .wrong-feature { color: oklch(50% 0 0); } }
-@supports not (color: oklch(50% 0 0)) { .negated { color: oklch(50% 0 0); } }
-@supports (color: oklch(50% 0 0)) or (display: grid) { .or { color: oklch(50% 0 0); } }
-@supports (--color: oklch(50% 0 0)) { .custom { color: oklch(50% 0 0); } }
-@supports (color: var(--fallback, oklch(50% 0 0))) { .substitution { color: oklch(50% 0 0); } }
-`,
-  'compiled.css',
-);
+@supports (display: grid) { .wrong-feature { color: light-dark(red, blue); } }
+@supports not (color: light-dark(red, blue)) { .negated { color: light-dark(red, blue); } }
+@supports (color: light-dark(red, blue)) or (display: grid) { .or { color: light-dark(red, blue); } }
+@supports (--color: light-dark(red, blue)) { .custom { color: light-dark(red, blue); } }
+@supports (color: var(--fallback, light-dark(red, blue))) { .substitution { color: light-dark(red, blue); } }
+@supports not at-rule(@property) { @property --bad { inherits: false; } }
+@supports at-rule(@property) or (display: grid) { @property --bad { inherits: false; } }
+`;
+const unsafe = checkCssTextCompat(unsafeCss, 'compiled.css');
 assert.deepEqual(
   unsafe.map(issue => [issue.filename, issue.line, issue.snippet.split(/[ ({]/, 1)[0]]),
   [
-    ['compiled.css', 2, 'color-mix'],
-    ['compiled.css', 3, 'oklch'],
-    ['compiled.css', 4, 'oklab'],
-    ['compiled.css', 5, 'color'],
-    ['compiled.css', 6, '@property'],
-    ['compiled.css', 7, ':has'],
-    ['compiled.css', 9, '.child'],
-    ['compiled.css', 10, '@media'],
-    ['compiled.css', 10, '@media'],
-    ['compiled.css', 10, '&'],
-    ['compiled.css', 12, 'oklch'],
-    ['compiled.css', 13, 'oklch'],
-    ['compiled.css', 14, 'oklch'],
-    ['compiled.css', 15, 'oklch'],
-    ['compiled.css', 16, 'oklch'],
+    ['compiled.css', 2, 'color'],
+    ['compiled.css', 3, '@property'],
+    ['compiled.css', 4, 'light-dark'],
+    ['compiled.css', 6, '.child'],
+    ['compiled.css', 7, '@media'],
+    ['compiled.css', 7, '&'],
+    ['compiled.css', 9, 'light-dark'],
+    ['compiled.css', 10, 'light-dark'],
+    ['compiled.css', 11, 'light-dark'],
+    ['compiled.css', 12, 'light-dark'],
+    ['compiled.css', 13, 'light-dark'],
+    ['compiled.css', 14, '@property'],
+    ['compiled.css', 15, '@property'],
   ],
 );
-assert.match(unsafe[6].message, /未展平/);
-assert.deepEqual(
-  checkCssTextCompat(
-    `
-// .fake:has(*) { color: oklab(50% 0 0); }
+assert.match(unsafe[3].message, /未展平/);
+assert.deepEqual(checkCssTextCompat(`
+// .fake { color: light-dark(red, blue); }
 @property: red;
 .parent { &:hover { color: @property; } }
-`,
-    'nested.less',
-  ),
-  [],
-);
-assert.equal(checkCssTextCompat('.parent { & { color: oklch(50% 0 0); } }', 'nested.less').length, 1);
-console.log('PASS CSS rejects unguarded features and compiled nesting with precise lines, and accepts LESS nesting');
-
-const unrelatedSupports = checkCssTextCompat(
-  `
-@supports (display: grid) { .bad:has(*) { color: red; } @property --bad { inherits: false; } }
-@supports not selector(:has(*)) { .bad:has(*) { color: red; } }
-@supports selector(:has(*)) or (display: grid) { .bad:has(*) { color: red; } }
-@supports (not selector(:has(*))) and (display: grid) { .bad:has(*) { color: red; } }
-@supports not at-rule(@property) { @property --bad { inherits: false; } }
-@supports at-rule(@property) or (display: grid) { @property --bad { inherits: false; } }
-@supports selector(.foo) { .bad:has(*) { color: red; } }
-@supports selector(:has(*)) { @property --bad { inherits: false; } }
-`,
-  'supports.css',
-);
-assert.deepEqual(
-  unrelatedSupports.map(issue => [issue.line, issue.message.split(' ', 1)[0]]),
-  [
-    [2, ':has('],
-    [2, '@property'],
-    [3, ':has('],
-    [4, ':has('],
-    [5, ':has('],
-    [6, '@property'],
-    [7, '@property'],
-    [8, ':has('],
-    [9, '@property'],
-  ],
-);
-console.log('PASS irrelevant, negated and partly guarded @supports cannot protect :has() or @property');
-
+`, 'nested.less'), []);
 for (const rule of ['@media (min-width: 1px)', '@supports (display: grid)', '@layer ui']) {
   const css = `.a { ${rule} { color: red; } }`;
   const issues = checkCssTextCompat(css, 'nested.css');
@@ -157,7 +128,7 @@ for (const rule of ['@media (min-width: 1px)', '@supports (display: grid)', '@la
   assert.match(issues[0].message, /未展平的嵌套规则/);
   assert.equal(checkCssTextCompat(css, 'nested.less').length, 0);
 }
-console.log('PASS compiled at-rule blocks inside selectors are rejected, with LESS nesting still allowed');
+console.log('PASS compiled nesting and unsupported CSS require the existing compatibility safeguards');
 
 const backdropPairs = checkCssTextCompat(`
   .paired { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
@@ -172,37 +143,22 @@ const backdropPairs = checkCssTextCompat(`
 assert.deepEqual(backdropPairs.map(issue => issue.line), [4, 5, 6, 7, 8]);
 for (const issue of backdropPairs) assert.match(issue.message, /-webkit-backdrop-filter/);
 
-const lookbehindIssues = checkScriptCompat(String.raw`
-  const positive = /(?<=a)b/;
-  const negative = /(?<!a)b/;
-  const named = /(?<name>a)b/;
-  const escaped = /\(?<!a/;
-  const characterClass = /[(?<=]/;
-  const slash = /\/(?<=x)y/;
-  const escapedBracket = /\[(?<=x)y/;
-  const unicodeSets = /[[a][\(\?\<\=]]/v;
-  const string = '/(?<!a)b/';
-  // /(?<=a)b/
-`, 'lookbehind.ts');
-assert.deepEqual(lookbehindIssues.map(issue => issue.line), [2, 3, 7, 8]);
-for (const issue of lookbehindIssues) assert.match(issue.message, /lookbehind/);
-
+const modernScript = String.raw`
+const positive = /(?<=a)b/;
+const negative = /(?<!a)b/;
+const named = /(?<name>a)b/;
+list.findLast(predicate); list.findLastIndex(predicate);
+list.toSorted(); list["toReversed"](); list.toSpliced(0, 1);
+element.scrollIntoView({ behavior: "instant" });
+window.scrollBy({ behavior: 'instant' });
+scrollTo({ behavior: 'instant' } as ScrollToOptions);
+const inline = <div style={{ minHeight: "100dvh", height: "100svh", maxHeight: '100lvh' }} />;
+const mixed = <div style={{ color: 'color-mix(in srgb, red, white)' }} />;
+`;
+assert.deepEqual(checkScriptCompat(modernScript, 'modern.tsx'), []);
 assert.deepEqual(
-  checkCssTextCompat(`
-    .good { height: 95vh; height: 95dvh; width: calc(82.5vw - 1px); width: calc(82.5svw - 1px); }
-    .wrong-size { height: 100vh; height: 95dvh; }
-    .wrong-order { width: 45lvw; width: 45vw; }
-    .wrong-property { height: 45vh; min-height: 45svh; }
-    .unsupported { scale: 2; rotate: 90deg; }
-    .with-fallback { transform: rotate(90deg) scale(2); rotate: 90deg; scale: 2; }
-    @supports (rotate: 1deg) and (scale: 1) { .supported { rotate: 90deg; scale: 2; } }
-    .has:has(> .child) { color: oklch(50% 0 0); background: oklab(50% 0 0); }
-    @container (min-width: 10px) { .child { color: red; } }
-    @supports (container-type: inline-size) { @container (min-width: 10px) { .child { color: red; } } }
-    @media (10px <= width) { .child { color: red; } }
-  `, 'peripheral.less', 'color-mix-only').map(issue => [issue.line, issue.message.split(' ')[0]]),
-  [[3, '95dvh'], [4, '45lvw'], [5, '45svh'], [9, ':has('], [9, 'oklch('], [9, 'oklab('],
-    [10, '@container'], [12, '@media'], [6, '独立'], [6, '独立']],
+  checkScriptCompat(modernScript, 'protected.tsx', true).map(issue => [issue.line, issue.message.split(' ')[0]]),
+  [[11, 'color-mix()']],
 );
 
 const runtimeCompatibility = [
@@ -212,111 +168,57 @@ const runtimeCompatibility = [
   'typeof window.requestIdleCallback === "function" && window["requestIdleCallback"](run);',
   'window.requestIdleCallback?.(run);',
   'function schedule() { if (typeof self.requestIdleCallback !== "function") return; self.requestIdleCallback(run); }',
-  'const found = _.findLast(list, predicate);',
-  'list.findLast(predicate); list.findLastIndex(predicate);',
-  'list.toSorted(); list["toReversed"](); list.toSpliced(0, 1);',
+  'const unguarded = el?.checkVisibility?.();',
+  'const safe = typeof el.checkVisibility === "function" ? el.checkVisibility() : !!el.offsetWidth;',
+  'if (typeof (el as Element).checkVisibility === "function") (el as HTMLElement).checkVisibility();',
+  'if (typeof other.checkVisibility === "function") el["checkVisibility"]();',
+  'const fallback = typeof el.checkVisibility !== "function" ? !!el.offsetWidth : el.checkVisibility();',
+  'if (el && typeof el.checkVisibility === "function") el.checkVisibility();',
+  'function check(el) { if (typeof el.checkVisibility !== "function") return !!el.offsetWidth; return el.checkVisibility(); }',
   'Object.groupBy(list, predicate); globalThis.Promise.withResolvers();',
-  'element.scrollIntoView({ behavior: "instant" }); scrollTo({ behavior: `instant` } as ScrollToOptions);',
-  'window.scrollBy({ behavior: "auto" }); const businessOptions = { behavior: "instant" };',
-  'const risky = styled.div`&:has(.open) { color: oklch(70% 0 0); } @media (width <= 200px) { height: 95dvh; }`;',
-  'const guarded = styled.div`@supports selector(:has(*)) { &:has(.open) { color: red; } }`;',
+  'const inline = <div style={{ color: "light-dark(red, blue)" }} />;',
+  'const unprefixed = styled.div`backdrop-filter: blur(${amount}px);`;',
+  'const guarded = styled.div`-webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);`;',
+  'const badColor = styled.div`color: light-dark(red, blue);`;',
 ].join('\n');
-assert.deepEqual(checkScriptCompat(runtimeCompatibility, 'component.tsx').map(issue => issue.line),
-  [1, 2, 8, 8, 9, 9, 9, 10, 10, 11, 11, 13, 13, 13, 13]);
+assert.deepEqual(checkScriptCompat(runtimeCompatibility, 'component.tsx').map(issue => [issue.line, issue.message]), [
+  [1, 'requestIdleCallback 缺少 typeof 特性检测'],
+  [2, 'requestIdleCallback 缺少 typeof 特性检测'],
+  [5, 'requestIdleCallback 缺少 typeof 特性检测'],
+  [7, 'Element.checkVisibility 缺少 typeof 特性检测'],
+  [10, 'Element.checkVisibility 缺少 typeof 特性检测'],
+  [14, 'groupBy 运行时 API 不兼容'],
+  [14, 'withResolvers 运行时 API 不兼容'],
+  [15, 'JSX 内联样式不支持 light-dark('],
+  [16, 'backdrop-filter 缺少同值的前置 -webkit-backdrop-filter'],
+  [18, 'light-dark( 缺少 @supports 特性保护'],
+]);
+console.log('PASS lookbehind, array APIs and instant scrolling with retained runtime safeguards');
 
 const escapedCss = [
-  String.raw`/* .comment { color: \63 olor-mix(in srgb, red, white); } */`,
-  String.raw`.content { content: "\63 olor-mix(in srgb, red, white)"; }`,
-  String.raw`.hex { color: \63 olor-mix(in srgb, red 50%, transparent); }`,
-  String.raw`.dash { color: color\2d mix(in srgb, red, white); }`,
-  String.raw`.has\3a has(*) { color: red; }`,
+  String.raw`/* .comment { color: \6c ight-dark(red, blue); } */`,
+  String.raw`.content { content: "\6c ight-dark(red, blue)"; }`,
+  String.raw`.hex { color: \6c ight-dark(red, blue); }`,
+  String.raw`.dash { color: light\2d dark(red, blue); }`,
   String.raw`@\70 roperty --unsafe { inherits: false; }`,
   String.raw`.literal { color: color\-mix(in srgb, red, white); }`,
-  String.raw`.multiline { color: \000063` + '\r\nolor-mix(in srgb, red, white); }',
-  '.following { color: oklch(50% 0 0); }',
+  String.raw`.multiline { color: \00006c` + '\r\night-dark(red, blue); }',
 ].join('\n');
 assert.deepEqual(
-  checkCssTextCompat(escapedCss, 'escaped.css').map(issue => [
-    issue.line,
-    issue.message.split(' ', 1)[0],
-    issue.snippet,
-  ]),
+  checkCssTextCompat(escapedCss, 'escaped.css', 'full', true).map(issue => [issue.line, issue.snippet]),
   [
-    [3, 'color-mix(', String.raw`\63 olor-mix(in srgb, red 50%, transparent); }`],
-    [4, 'color-mix(', String.raw`color\2d mix(in srgb, red, white); }`],
-    [5, ':has(', String.raw`\3a has(*) { color: red; }`],
-    [6, '@property', String.raw`@\70 roperty --unsafe { inherits: false; }`],
-    [7, 'color-mix(', String.raw`color\-mix(in srgb, red, white); }`],
-    [8, 'color-mix(', String.raw`\000063`],
-    [10, 'oklch(', 'oklch(50% 0 0); }'],
+    [6, String.raw`color\-mix(in srgb, red, white); }`],
+    [3, String.raw`\6c ight-dark(red, blue); }`],
+    [4, String.raw`light\2d dark(red, blue); }`],
+    [5, String.raw`@\70 roperty --unsafe { inherits: false; }`],
+    [7, String.raw`\00006c`],
   ],
 );
-assert.deepEqual(
-  checkCssTextCompat(
-    String.raw`
-@su\70 ports (color: color\2d mix(in srgb, red, white)) {
-  .literal\{ { color: \63 olor-mix(in srgb, red, white); }
-}`,
-    'guarded-escape.css',
-  ),
-  [],
-);
-console.log('PASS CSS escapes cannot hide incompatible features and preserve original diagnostic lines and snippets');
-
-assert.deepEqual(
-  checkCssTextCompat(`
-.bad { color: light-dark(red, blue); translate: 2px; max-height: 100dvh; max-width: 100dvw; }
-.fallback { max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px); }
-.fallback { max-width: 100vw; max-width: 100dvw; --translate: 'translate: 2px'; }
-.wrong-property { height: 100vh; max-height: 100dvh; }
-.wrong-order { max-width: 100dvw; max-width: 100vw; }
-.translate { translate: 2px; }
-@supports not (translate: 0px) { .translate { transform: translate(2px, 0); } }
-@supports (translate: 0px) { .guarded { translate: 2px; } }
-@supports (selector(:has(*))) { .still-bad { min-height: 100dvh; } }
-.false-fallback { transform: scale(2); translate: 2px; }
-`, 'chrome-103.css').map(issue => [issue.line, issue.message]),
-  [
-    [2, 'light-dark( 缺少 @supports 特性保护'],
-    [2, '100dvh 缺少同一属性的前置 100vh 回退'],
-    [2, '100dvw 缺少同一属性的前置 100vw 回退'],
-    [5, '100dvh 缺少同一属性的前置 100vh 回退'],
-    [6, '100dvw 缺少同一属性的前置 100vw 回退'],
-    [10, '100dvh 缺少同一属性的前置 100vh 回退'],
-    [2, '独立 translate: 缺少 @supports 特性保护或 transform 回退'],
-    [11, '独立 translate: 缺少 @supports 特性保护或 transform 回退'],
-  ],
-);
-assert.deepEqual(
-  checkCssTextCompat(
-    '.bubble { translate: 2px; @supports not (translate: 0px) { transform: translate(2px, 0); } }',
-    'nested.less',
-  ),
-  [],
-);
-assert.deepEqual(
-  checkScriptCompat([
-    'const unguarded = el?.checkVisibility?.();',
-    "const safe = typeof el.checkVisibility === 'function' ? el.checkVisibility() : !!el.offsetWidth;",
-    "if (typeof (el as Element).checkVisibility === 'function') { (el as HTMLElement).checkVisibility(); }",
-    "if (typeof other.checkVisibility === 'function') { el.checkVisibility(); }",
-    "// el.checkVisibility() and '100dvh' are examples in a comment.",
-    'const inline = <div style={{ maxHeight: "100dvh", maxWidth: `100dvw` }} data-size="100dvh" />;',
-    'const cssFallback = styled.div`width: 100vw; width: 100dvw;`;',
-    'const cssNoFallback = styled.div`min-height: calc(100dvh - ${gap}px);`;',
-    "const safeFallback = typeof el.checkVisibility !== 'function' ? !!el.offsetWidth : el.checkVisibility();",
-    "if (el && typeof el.checkVisibility === 'function') el.checkVisibility();",
-    "function check(el) { if (typeof el.checkVisibility !== 'function') return !!el.offsetWidth; return el.checkVisibility(); }",
-  ].join('\n'), 'chrome-103.tsx').map(issue => [issue.line, issue.message]),
-  [
-    [1, 'Element.checkVisibility 缺少 typeof 特性检测'],
-    [4, 'Element.checkVisibility 缺少 typeof 特性检测'],
-    [6, 'JSX 内联样式不支持 100dvh 的 CSS 回退'],
-    [6, 'JSX 内联样式不支持 100dvw 的 CSS 回退'],
-    [8, '100dvh 缺少同一属性的前置 100vh 回退'],
-  ],
-);
-console.log('PASS Chrome 103 visibility, colors, independent translate and dynamic viewport fallbacks');
+assert.deepEqual(checkCssTextCompat(String.raw`
+@su\70 ports (color: light\2d dark(red, blue)) {
+  .literal\{ { color: \6c ight-dark(red, blue); }
+}`, 'guarded-escape.css'), []);
+console.log('PASS CSS escapes preserve retained diagnostics and original source positions');
 
 const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'audit-webview-compat-')));
 function put(relative: string, contents: string) {
@@ -522,23 +424,16 @@ import 'src/common/shared';
   console.log('PASS shared common.js rejects the desktop scope hook and both desktop hook prefixes');
 
   const isolated = path.join(root, 'isolated');
-  const upstreamCkeditorCss = '.ck-editor:has(.ck-check) { display: block; }';
-  const upstreamCkeditorHash = createHash('sha256').update(upstreamCkeditorCss).digest('hex');
   put(
     'isolated/tools/audit-webview-compat.ts',
-    fs.readFileSync(path.join(__dirname, 'audit-webview-compat.ts'), 'utf8')
-      .replace(
-        /^const ENTRY_BUDGET_BYTES = \{[\s\S]*?^\} as const;$/m,
-        `const ENTRY_BUDGET_BYTES = {
+    fs.readFileSync(path.join(__dirname, 'audit-webview-compat.ts'), 'utf8').replace(
+      /^const ENTRY_BUDGET_BYTES = \{[\s\S]*?^\} as const;$/m,
+      `const ENTRY_BUDGET_BYTES = {
   'index.html': { js: 25600, css: 12288 },
   'mobile.html': { js: 25600, css: 12288 },
   'publicworksheet.html': { js: 25600, css: 12288 },
 } as const;`,
-      )
-      .replace(
-        /const CKEDITOR_CSS_COMPAT_SHA256 = '[a-f0-9]{64}';/,
-        `const CKEDITOR_CSS_COMPAT_SHA256 = '${upstreamCkeditorHash}';`,
-      ),
+    ),
   );
   function audit(expected: number, ...flags: string[]) {
     const result = spawnSync(process.execPath, [path.join(isolated, 'tools/audit-webview-compat.ts'), ...flags], {
@@ -573,15 +468,18 @@ import 'src/common/shared';
   put('isolated/src/pages/Desktop/legacy.css', '.desktop { color: oklch(0.5 0.2 0); }');
   const incompatibleShared = audit(1, '--source-protected');
   assert.match(incompatibleShared.stderr, /src\/components\/deps\/shared\.less:1 color-mix\(/);
-  assert.match(incompatibleShared.stderr, /Desktop\/legacy\.css:1 oklch\(/);
-  put(sharedStyle, '.shared { color: red; }');
-  put('isolated/src/pages/Desktop/legacy.css', '@supports (color: oklch(0.5 0.2 0)) { .desktop { color: oklch(0.5 0.2 0); } }');
-  console.log('PASS --source-protected checks CSS reached through LESS imports and desktop-only CSS');
+  assert.doesNotMatch(incompatibleShared.stderr, /Desktop\/legacy\.css/);
+  put(sharedStyle, '.shared { color: var(--color-primary); }');
   const styledPath = 'isolated/src/pages/Desktop/Styled.tsx';
   put(styledPath, "const example = styled.div`color: color-mix(in srgb, red, white);`;");
-  assert.match(audit(1, '--source-protected').stderr, /Desktop\/Styled\.tsx:1 color-mix\(\) 超出业务样式零基线/);
+  audit(0, '--source-protected');
+  const publicSource = 'isolated/src/pages/PublicForm/index.tsx';
+  put('isolated/src/html-templates/publicworksheet.html', '<script src="webpack[single]?src/pages/PublicForm/"></script>');
+  put(publicSource, "import '../Desktop/Styled';");
+  assert.match(audit(1, '--source-protected').stderr, /Desktop\/Styled\.tsx:1 color-mix\(\) 在受保护入口应使用全局颜色令牌/);
   put(styledPath, '// color: color-mix(in srgb, red, white);');
   audit(0, '--source-protected');
+  console.log('PASS protected templates and transitive imports enforce color tokens across CSS and TSX');
 
   requiredHtml('isolated/build');
   const mobileHref = '<link rel="stylesheet" href="/dist/singleExtractModules/pack/shared.css">';
@@ -671,22 +569,17 @@ mountMainApp(${JSON.stringify(runtimeOptions)});`;
     ),
     cleanDist.stdout,
   );
-  assert.match(audit(1, '--dist').stderr, /pack\/pages\/legacy\.css:1 oklch\(/);
-  const guardedMix = `${distFixture}/pack/guarded-mix.css`;
-  put(guardedMix, '@supports (color: color-mix(in srgb, red, blue)) { .table { color: red; } }');
-  assert.match(audit(1, '--dist-core').stderr, /guarded-mix\.css:1 color-mix\(\) 超出业务样式零基线/);
-  fs.rmSync(path.join(root, guardedMix));
   const vendorCss = `${distFixture}/pack/editor.css`;
-  put(vendorCss, upstreamCkeditorCss);
-  const knownVendor = audit(1, '--dist');
-  assert.match(knownVendor.stdout, /上游 CKEditor :has\(\) 1 处/);
-  assert.doesNotMatch(knownVendor.stderr, /editor\.css/);
-  put(vendorCss, upstreamCkeditorCss + '\n.ck-editor:has(.new-feature) { display: block; }');
-  assert.match(audit(1, '--dist').stderr, /editor\.css:2 :has\(/);
+  put(vendorCss, '.ck-editor:has(.ck-check) { color: color-mix(in srgb, red, blue); }');
+  audit(0, '--dist');
+  put(vendorCss, modernCss);
+  audit(0, '--dist-core', '--dist');
+  put(vendorCss, '.ck-editor { color: light-dark(red, blue); }');
+  assert.match(audit(1, '--dist').stderr, /editor\.css:1 light-dark\(/);
+  put(vendorCss, '.ck-editor { backdrop-filter: blur(2px); }');
+  assert.match(audit(1, '--dist').stderr, /editor\.css:1 backdrop-filter 缺少同值的前置 -webkit-backdrop-filter/);
   fs.rmSync(path.join(root, vendorCss));
-  console.log(
-    'PASS default and --dist-core accept clean core CSS with flat legacy chunks, while --dist reports legacy CSS',
-  );
+  console.log('PASS dist accepts compatible vendor CSS and rejects unsupported CSS in any chunk');
 
   put(mainManifest, JSON.stringify({ ...sharedEntry, 'index-not-hex': desktopEntry }));
   assert.match(audit(1, '--dist-core').stderr, /主站 manifest 必须包含唯一 index-<hash> 入口/);
@@ -891,20 +784,25 @@ mountMainApp(${JSON.stringify(runtimeOptions)});`;
     const filename = `${distFixture}/${asset}`;
     const good = filename === mobileCoreAsset ? mobileCore : safeCss;
     put(filename, `${legacyColorMix}\n${good}`);
-    const brokenCore = audit(1, '--dist-core');
-    assert.ok(brokenCore.stderr.includes(`build/dist/${asset}:1 color-mix(`), brokenCore.stderr);
+    if (filename === mobileCoreAsset) {
+      const brokenCore = audit(1, '--dist-core');
+      assert.ok(brokenCore.stderr.includes(`build/dist/${asset}:1 color-mix(`), brokenCore.stderr);
+    } else {
+      audit(0, '--dist-core');
+    }
     put(filename, good);
   }
-  console.log('PASS --dist-core blocks unguarded color-mix in all three main CSS entries and the hashed desktop entry');
+  console.log('PASS --dist-core enforces global color tokens on the mobile core stylesheet');
 
   put(sharedMobileAsset, legacyColorMix);
-  put(embedAsset, '.embed:has(*) { color: blue; }');
+  put(embedAsset, '.embed:has(*) { color: oklab(50% 0 0); }');
   const incompatibleLinks = audit(1, '--dist-core');
   assert.match(incompatibleLinks.stderr, /singleExtractModules\/pack\/common\.b12\.css:1 color-mix\(/);
-  assert.match(incompatibleLinks.stderr, /single\/pack\/embed\.b23\.css:1 :has\(/);
+  assert.match(incompatibleLinks.stderr, /single\/pack\/embed\.b23\.css:1 oklab\(/);
+  assert.doesNotMatch(incompatibleLinks.stderr, /:has/);
   put(sharedMobileAsset, safeCss);
   put(embedAsset, safeCss);
-  console.log('PASS --dist-core blocks unguarded modern CSS in actual mobile common.css and viewembed stylesheets');
+  console.log('PASS --dist-core enforces global color tokens in linked mobile and embed stylesheets');
 
   fs.rmSync(path.join(root, embedAsset));
   assert.match(audit(1, '--dist-core').stderr, /viewembed\.html 受保护入口的直接样式表无法映射到构建产物/);

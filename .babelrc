@@ -38,7 +38,7 @@
           {
             "modules": false,
             "targets": {
-              "chrome": "103"
+            "chrome": "111"
             }
           }
         ],
@@ -63,7 +63,7 @@
           {
             "modules": false,
             "targets": {
-              "chrome": "103"
+            "chrome": "111"
             }
           }
         ],

@@ -1,6 +1,6 @@
 # 桌面现代化接缝登记与演练
 
-登记基线为上游 `d3866c315`。必登记范围为 `src/desktopModern/`、`tools/` 与 `docs/` 之外。各波段表格逐项登记专用入口和单一桌面入口整合涉及的路径，含已删除文件。Chrome 103 兼容改动及相应测试也随同登记。每个路径单独登记，禁止通配。
+登记基线为上游 `d3866c315`。必登记范围为 `src/desktopModern/`、`tools/` 与 `docs/` 之外。各波段表格逐项登记专用入口和单一桌面入口整合涉及的路径，含已删除文件。浏览器兼容基线及相关测试也随同登记。每个路径单独登记，禁止通配。
 
 | 文件 | 用途 | 隔离机制 | 上游合并复核 |
 | --- | --- | --- | --- |
@@ -10,11 +10,11 @@
 | `CI/serve.ts` | 将旧桌面书签重定向到当前设备的工作台 | 旧书签匹配后返回 302，主站路径由 rewrite 进入 index.html | 与 Nginx 同步 UA、Portal 和原始查询参数语义 |
 | `CI/utils.spec.ts` | 验证各构建模式只从 HTML 模板发现入口 | 以实际模板目录对照入口映射 | 保留真实入口及 README 排除断言 |
 | `CI/utils.ts` | 入口映射仅扫描 `.html` 模板 | 在读取模板前过滤扩展名 | 保留入口类型筛选和散列命名 |
-| `CI/webpack.config.ts` | 配置分包、公开表单同编译去重及交互功能加载边界 | 在独立编译声明 globals 依赖 cookies，按入口注入 Markdown，共享组排除按需日志、搜索、地图及二维码等模块 | 核对异步 chunk、冷路由重复工厂和首屏预算。Wave 10 更新Webpack 分包、入口资产顺序与图标外置，核对 61 个模板、三端 gzip 和 H5 五路由工厂集合。Wave 11 控制桌面和 H5 资源分包，复核 61 个模板、三端 gzip、H5 冷路由及资源哈希。Wave 12 缩减三端首包与 H5 冷路由，核对三端 gzip、六路由工厂、图标外置和源码映射。Wave 13 限制 H5 跨入口脚本缓存组，核对嵌入页、首包与直接路由组的重复工厂 |
+| `CI/webpack.config.ts` | 配置分包、公开表单同编译去重及交互功能加载边界 | 在独立编译声明 globals 依赖 cookies，按入口注入 Markdown，共享组排除按需日志、搜索、地图及二维码等模块 | 核对异步 chunk、冷路由重复工厂和首屏预算。Wave 10 更新Webpack 分包、入口资产顺序与图标外置，核对 61 个模板、三端 gzip 和 H5 五路由工厂集合。Wave 11 控制桌面和 H5 资源分包，复核 61 个模板、三端 gzip、H5 冷路由及资源哈希。Wave 12 缩减三端首包与 H5 冷路由，核对三端 gzip、六路由工厂、图标外置和源码映射。Wave 13 限制 H5 跨入口脚本缓存组，核对嵌入页、首包与直接路由组的重复工厂。浏览器基线升至 Chrome 111，移除 tinycolor 的专用 Babel 规则并核对三端发布产物 |
 | `bun.lock` | 同步旧组件依赖和 Markdown 解析器清理，锁定 `lottie-web` 与 DOM 测试依赖 | 由 Bun 同步依赖声明与锁文件 | 随 `package.json` 更新并运行安装一致性检查。Wave 12 显式声明 Terser 5.51.2，复核冻结安装、安装戳和三端生产压缩 |
 | `docker/nginx.conf` | 按设备重定向旧桌面书签及携带会话 Cookie 的无参数根路径 GET | 沿用 `$mobile`，根路径快路径使用禁止缓存的 302，由工作台校验会话 | 保留带参及无 Cookie 根路径的登录改写，核对 UA、Portal 例外和过期会话回退 |
 | `docker/rewrite.setting` | 移除旧桌面 HTML 的内部改写 | 主站写入 index.html，移动与公开入口使用各自 HTML | 保留受保护路由及静态文件的 rewrite 顺序 |
-| `docs/desktop-modern-seams.md` | 登记单入口整合涉及的全部路径和演练标准 | 每路径只登记一次，含已删除文件 | 对照工作树及上游基线检查漏登和重复。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁。Wave 12 登记四轨路径和验收契约，核对漏登、重复和四文件上游演练 |
+| `docs/desktop-modern-seams.md` | 登记单入口整合涉及的全部路径和演练标准 | 每路径只登记一次，含已删除文件 | 对照工作树及上游基线检查漏登和重复。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁。Wave 12 登记四轨路径和验收契约，核对漏登、重复和四文件上游演练。登记 Chrome 111 与 iOS Safari 17.0 基线升级的构建、启动和检查路径 |
 | `package.json` | 登记工程检查、DOM 测试依赖和 `lottie-web`，移除旧日期选择器、触发器、Markdown 与 React 包装器依赖 | 安装后写入安装戳，浮层适配器显式声明初始化副作用 | 核对脚本、开发依赖、运行时调用方与生产分包。Wave 11 缩短测试编译与子进程等待，复核默认并发、六并发和工具测试。Wave 12 显式声明 Terser 5.51.2，复核冻结安装、安装戳和三端生产压缩 |
 | `scripts/typecheck/strict-debt.json` | 登记严格类型欠债文件及逐 TS 码限额 | 由原生 TypeScript 诊断原子生成，只允许收紧 | 对照 Wave 8 确认逐文件逐码配额未提升。Wave 11 更新质量门禁与基线，核对源码、产物及逐键棘轮。Wave 12 收紧质量审计基线，核对明细配额、总量与完整回归链。Wave 13 收紧类型诊断棘轮，对照 Wave 12 检查键的新增和上调均为零 |
 | `src/common/mdcss/basic.css` | 升级公共正文字体并保留 Chrome 103 兼容样式 | 默认正文使用 Inter 字体链，保留 body#ja 日文字体链 | 保持移动核心样式顺序，禁止 CSS 传递导入 Less |
@@ -280,8 +280,8 @@
 | `src/utils/domain/app/appIconRecommender.ts` | 按业务域推荐图标和十二色配色 | 仅供创建及编辑链路按需消费，沿用图标色及导航色协议 | 核对真实图标键、组织色和同步入口隔离 |
 | `src/utils/platform/theme/theme.ts` | 复用公共主题通道与存储接口 | 平台通用函数及 sRGB 转换 | 保留现有主题事件和状态写入行为 |
 | `src/utils/platform/theme/themeStorage.ts` | 封装主题存储和受限环境会话降级 | 安全读写既有主题键 | 保留本地存储异常与跨页面行为 |
-| `tools/audit-webview-compat.spec.ts` | 验证 Chrome 103、三端预算与反向依赖防护 | 构造直连资源超限、业务混色及上游 CSS 指纹变化反例 | 保留桌面、公开、内嵌、移动和独立构建的负向断言。Wave 10 更新Chrome 103 与发布预算门禁，复核正反例、受保护入口隔离和三端预算。Wave 11 更新质量门禁与基线，核对源码、产物及逐键棘轮。Wave 12 维护 WebView 兼容与三端 gzip 门禁，复核受保护模板、旧 WebView 和刚好到达预算的边界 |
-| `tools/audit-webview-compat.ts` | 锁定入口隔离、业务混色零基线和三端直连资源预算 | 按真实 HTML 去重测 gzip，限定已核实上游 CSS 的源码特征及摘要 | 核对首屏资源、预留 2.2% 且受 P0 与 CSS 上限约束的预算、CKEditor 指纹及日历回退。Wave 10 更新Chrome 103 与发布预算门禁，复核正反例、受保护入口隔离和三端预算。Wave 11 更新质量门禁与基线，核对源码、产物及逐键棘轮。Wave 12 维护 WebView 兼容与三端 gzip 门禁，复核受保护模板、旧 WebView 和刚好到达预算的边界 |
+| `tools/audit-webview-compat.spec.ts` | 验证 Chrome 103、三端预算与反向依赖防护 | 构造直连资源超限、业务混色及上游 CSS 指纹变化反例 | 保留桌面、公开、内嵌、移动和独立构建的负向断言。Wave 10 更新Chrome 103 与发布预算门禁，复核正反例、受保护入口隔离和三端预算。Wave 11 更新质量门禁与基线，核对源码、产物及逐键棘轮。Wave 12 维护 WebView 兼容与三端 gzip 门禁，复核受保护模板、旧 WebView 和刚好到达预算的边界。覆盖新可用特性、原生 CSS 嵌套及其余 iOS 门禁，复核受保护入口颜色令牌和 Wave 13 精确 gzip 限额 |
+| `tools/audit-webview-compat.ts` | 锁定入口隔离、业务混色零基线和三端直连资源预算 | 按真实 HTML 去重测 gzip，限定已核实上游 CSS 的源码特征及摘要 | 核对首屏资源、预留 2.2% 且受 P0 与 CSS 上限约束的预算、CKEditor 指纹及日历回退。Wave 10 更新Chrome 103 与发布预算门禁，复核正反例、受保护入口隔离和三端预算。Wave 11 更新质量门禁与基线，核对源码、产物及逐键棘轮。Wave 12 维护 WebView 兼容与三端 gzip 门禁，复核受保护模板、旧 WebView 和刚好到达预算的边界。Chrome 111 与 iOS Safari 17.0 扫描移除已原生支持的特性限制，按受保护入口的源码依赖和直连样式校验全局颜色令牌 |
 | `tools/verify-modernization-drills.spec.ts` | 验证新版 Tier 1 路由首屏及 Tier 2 直接资源 | 用实际模板和带哈希的最小构建夹具执行演练 | 保留错误画布、孤儿资源、移动泄漏和合并冲突反例 |
 | `tools/verify-modernization-drills.ts` | 演练单入口路由、首屏、资源完整性及上游合并 | 使用服务器处理器、真实模板、生成 manifest 和临时共享克隆 | 核对现代桌面与移动隔离、接缝完整及零冲突 |
 
@@ -521,7 +521,7 @@
 | `scripts/hap755-semantic.spec.ts` | 验证甘特导出筛选快照及窗口选项 | 在真实工具栏外注入甘特 Context 适配夹具 | 核对加载禁用、参数和同步新窗口调用 |
 | `scripts/spec-harness.ts` | 统一异步回归的可控 Promise 夹具 | 由 Node 测试辅助层提供，保持 ES2022 工具类型范围 | 核对异常和乱序用例仍驱动真实模块。Wave 11 缩短测试编译与子进程等待，复核默认并发、六并发和工具测试 |
 | `scripts/typecheck/baseline.json` | 记录语义诊断多重集配额 | 冷跑差分门禁生成，每项计数只降不升 | 以 Wave 8 基线校验诊断键与次数。Wave 11 更新质量门禁与基线，核对源码、产物及逐键棘轮。Wave 12 收紧质量审计基线，核对明细配额、总量与完整回归链。Wave 13 收紧类型诊断棘轮，对照 Wave 12 检查键的新增和上调均为零 |
-| `src/common/cookies.ts` | 在页面启动时安装 URL.canParse 兼容实现 | 由已有 cookies 引导入口安装，原生实现优先 | 核对加载先后、跨源语言和 Cookie 行为。Wave 11 补齐旧 WebView 缺少的内建方法，核对原生方法保留、负索引、越界与无原型对象 |
+| `src/common/cookies.ts` | 在页面启动时安装 URL.canParse 兼容实现 | 由已有 cookies 引导入口安装，原生实现优先 | 核对加载先后、跨源语言和 Cookie 行为。Wave 11 补齐旧 WebView 缺少的内建方法，核对原生方法保留、负索引、越界与无原型对象。浏览器基线升级后移除 Object.hasOwn 和 Array/String.at 补丁，复核 URL.canParse 安装与启动顺序 |
 | `src/common/latestRequest.ts` | 为异步读取提供请求身份与失效控制 | 由每个消费者按实例持有 | 核对切换、关闭与过期响应 |
 | `src/common/urlCanParsePolyfill.spec.ts` | 补齐 Chrome 103 URL 解析能力及回归验证 | 只在 URL.canParse 缺失时安装，Cookie 启动入口夹具支持 Wave 11 导出 | 核对无效输入、相对地址和原生保留 |
 | `src/common/urlCanParsePolyfill.ts` | 补齐 Chrome 103 URL 解析能力及回归验证 | 只在 URL.canParse 缺失时安装，沿用 URL 构造器语义 | 核对无效输入、相对地址和原生保留 |
@@ -1236,7 +1236,7 @@
 | --- | --- | --- | --- |
 | `scripts/spec-harness.spec.ts` | 缩短测试编译与子进程等待 | 保留进程隔离、超时与退出码，复用测试编译结果 | 复核默认并发、六并发和工具测试 |
 | `src/common/clientHelpers.spec.ts` | 验证跨端兼容或交互边界 | 以独立夹具覆盖成功、失败或回退路径 | 核对确定性断言与对应生产行为 |
-| `src/common/cookies.spec.ts` | 补齐旧 WebView 缺少的内建方法 | 在公共启动入口幂等安装，仅在方法缺失时生效 | 核对原生方法保留、负索引、越界与无原型对象 |
+| `src/common/cookies.spec.ts` | 补齐旧 WebView 缺少的内建方法 | 在公共启动入口幂等安装，仅在方法缺失时生效 | 核对原生方法保留、负索引、越界与无原型对象。浏览器基线升级后执行真实 cookies 启动代码，核对 URL.canParse 缺失和原生可用两种路径 |
 | `src/components/AppSandbox/SandboxGuide.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/components/AppSandbox/version/components/AppVersionContent.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/components/Form/DesktopForm/widgets/Search/index.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
@@ -1322,7 +1322,7 @@
 | `src/pages/FormSet/components/RangeDrop.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/FormSet/components/Trash/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/FormSet/containers/Alias/index.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
-| `src/pages/FormSet/containers/FunctionalSwitch/index.spec.ts` | 验证开关设置竞态与范围选择 | 回放请求并在历史源码对照中同步 Wave 11 两处阴影令牌 | 核对乱序响应、回调、范围 ID 和原数组引用。Wave 12 对齐四轨交叉覆盖的历史回归夹具，复核挂载卸载、范围内 Babel 字节等价及兼容初始化 |
+| `src/pages/FormSet/containers/FunctionalSwitch/index.spec.ts` | 验证开关设置竞态与范围选择 | 回放请求并在历史源码对照中同步 Wave 11 两处阴影令牌 | 核对乱序响应、回调、范围 ID 和原数组引用。Wave 12 对齐四轨交叉覆盖的历史回归夹具，复核挂载卸载、范围内 Babel 字节等价及兼容初始化。核对 Widget 的 URL.canParse 初始化、样式加载、挂载导出和历史 Babel 字节对照 |
 | `src/pages/FormSet/containers/FunctionalSwitch/index.tsx` | 修复跨请求及组件生命周期竞态 | 按请求、记录或实例校验更新，释放订阅并处理失败 | 回放乱序响应、重挂、取消、失败或重试 |
 | `src/pages/FormSet/containers/Share/ShareCardSet/style.ts` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/Group/index.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
@@ -1724,7 +1724,7 @@
 | `src/pages/customPage/save.spec.ts` | 修复异步交互与生命周期边界 | 完成或拒绝均结算，隔离请求代次或当前操作的回调 | 回放网络失败、关闭、逆序响应与重试 |
 | `src/pages/customPage/util.ts` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/customPage/webLayout/index.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
-| `src/pages/embed/mingoEntry/widgetEntry.ts` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容 |
+| `src/pages/embed/mingoEntry/widgetEntry.ts` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容。浏览器基线升级后移除旧内建补丁，保留独立启动时的 URL.canParse 安装 |
 | `src/pages/embed/mingoPlan/PlanPage.tsx` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容 |
 | `src/pages/feed/components/app/userFeed.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/feed/components/createFeed/load.ts` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
@@ -2178,6 +2178,27 @@
 | `src/router/index.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/socket/index.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/utils/controlCommon.ts` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+
+## 2026-12-06 浏览器基线升级
+
+近 94 天生产访问日志记录的最低活跃浏览器为 Chrome 111 WebView 和 iOS Safari 17.0。公开入口继续消费公共预计算颜色令牌，Chrome 111–119 继续由启动入口提供 `URL.canParse`。
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `.babelrc` | 更新开发及生产 Babel 目标 | 两个环境均编译至 Chrome 111 | 和两份 Webpack 配置一起核对 |
+| `CI/babelTargetConsistency.spec.ts` | 校验四处浏览器目标一致 | 分别提取两个 Babel 目标和两份 Webpack 的 EsbuildPlugin 目标 | 核对声明数及统一版本，覆盖独立 Widget |
+| `CI/webpack.mingo-entry-widget.config.ts` | 更新官网独立 Mingo Widget 编译目标 | 使用 Chrome 111 并由 Esbuild 统一压缩 tinycolor | 核对独立 JS 初始化及 gzip 字节数 |
+| `src/common/providers/theme/AntdConfigProvider.tsx` | 移除 Antd CSS 逻辑属性转换 | 支持 :where() 时沿用低权重，否则启用高权重及前缀转换 | 核对现有 CSS 覆写权重与旧选择器回退 |
+
+以下按同一工作目录的 Wave 13 发布产物与本轮发布产物对比。三端按 HTML 直连资源去重后逐文件统计 gzip，Widget 全部 JS 包含入口及 79 个运行时引用的异步分片。三端继续沿用 Wave 13 字节预算。
+
+| 发布资源 | 升级前 JS gzip（字节） | 升级后 JS gzip（字节） | CSS gzip（字节，两版相同） |
+| --- | ---: | ---: | ---: |
+| 桌面入口 | 681,430 | 680,026 | 63,397 |
+| H5 入口 | 537,783 | 536,196 | 34,996 |
+| 公开表单入口 | 459,824 | 458,743 | 35,576 |
+| `mingo-entry-widget.js` | 104,821 | 103,918 | — |
+| Mingo Widget 全部 JS | 5,890,076 | 5,777,432 | — |
 
 ## 单入口验收与版本回退
 

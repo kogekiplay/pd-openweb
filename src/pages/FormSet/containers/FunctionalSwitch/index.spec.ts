@@ -38,7 +38,6 @@ function verifyStandaloneWidget(source: string, filename: string) {
     `(() => { const exports = {}; ${h.compile(fs.readFileSync(path.join(h.ROOT, polyfillPath), 'utf8'), polyfillPath)}; return exports; })()`,
     context,
   );
-  vm.runInContext('delete Object.hasOwn; delete Array.prototype.at; delete String.prototype.at;', context);
   vm.runInContext(h.compile(`${source}\nloadStyles();`, filename), context);
   assert.equal(vm.runInContext("URL.canParse('/form', 'https://example.test')", context), true);
   assert.equal(vm.runInContext("URL.canParse('/form')", context), false);
@@ -560,7 +559,7 @@ async function main() {
         if (version === 'old') assert.match(r.stderr, /network-fail/);
       }
   });
-  await check('storage shims retain Babel parity, the standalone widget installs its WebView guards, and workflow usage keeps opaque metadata', async () => {
+  await check('storage shims retain Babel parity, the standalone widget installs URL.canParse, and workflow usage keeps opaque metadata', async () => {
     for (const rel of ['src/common/cookies.ts', 'src/pages/embed/mingoEntry/widgetEntry.ts']) {
       const old = cp.execFileSync('git', ['show', `${h.BASE}:${rel}`], { cwd: h.ROOT, encoding: 'utf8' });
       const current = fs.readFileSync(path.join(h.ROOT, rel), 'utf8');
@@ -573,7 +572,7 @@ async function main() {
         verifyStandaloneWidget(current, rel);
         const withoutNewStartup = current
           .replace("import { installUrlCanParse } from 'src/common/urlCanParsePolyfill';\n", '')
-          .replace(/function installStandaloneWebViewBuiltins\(\) \{[\s\S]*?^\}\n\ninstallUrlCanParse\(\);\ninstallStandaloneWebViewBuiltins\(\);\n\n/m, '')
+          .replace('installUrlCanParse();\n\n', '')
           .replace("  require('src/common/mdcss/themes/theme-dark.less');\n", '');
         assert.equal(h.compile(withoutNewStartup, rel), h.compile(old, rel), rel);
       }

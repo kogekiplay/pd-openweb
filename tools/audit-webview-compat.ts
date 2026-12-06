@@ -1,14 +1,13 @@
 /**
- * Chrome 103 WebView 兼容及桌面现代化边界门禁。
+ * Chrome 111 + iOS Safari 17.0 兼容及桌面现代化边界门禁。
  *
- * 默认检查源码业务混色和受保护入口，产物存在时同时执行核心 CSS 和三端直连预算。
- * --dist-core 检查核心 CSS、受保护入口的直接样式表、产物 CSS 嵌套和业务混色。
- * --dist 完整检查产物 CSS，并报告已核对的上游 CKEditor 选择器。
+ * 默认检查源码兼容和受保护入口，产物存在时同时执行核心 CSS 和三端直连预算。
+ * --dist-core 检查产物 CSS 嵌套、核心 CSS 兼容及受保护入口的直接样式表。
+ * --dist 检查全部编译 CSS 的浏览器兼容性。
  */
 const fs: typeof import('node:fs') = require('node:fs');
 const path: typeof import('node:path') = require('node:path');
 const { gzipSync }: typeof import('node:zlib') = require('node:zlib');
-const { createHash }: typeof import('node:crypto') = require('node:crypto');
 
 interface Issue {
   filename: string;
@@ -22,7 +21,6 @@ interface Result {
   issues: Issue[];
   desktopEntrySize?: string;
   protectedEntrySizes?: Record<string, string>;
-  upstreamCkeditorSelectors?: number;
 }
 
 const REQUIRED_ENTRIES = [
@@ -73,14 +71,6 @@ const PROTECTED_ENTRY_BUDGETS = new Map<string, EntryBudget>([
   ['mobile.html', ENTRY_BUDGET_BYTES['mobile.html']],
   ['publicworksheet.html', ENTRY_BUDGET_BYTES['publicworksheet.html']],
 ]);
-// 三个编译目录内是字节相同的 CKEditor 上游 CSS。只接受该文件已有的 14 条 :has。
-const CKEDITOR_CSS_COMPAT_SHA256 = 'e7cee134df2e78a95a371d1c22931f52fc04f5e6162fabc8c05c1e46522a5799';
-const CKEDITOR_NORMALIZED_CSS_SHA256 = '2268efafe90731c9c599c217877217b3faa6b6142450d442410ab0cc3b254077';
-const CKEDITOR_HAS_LIMIT = 14;
-// FullCalendar 的上游主题含一对互补的 @supports，保留 Chrome 103 的伪元素回退。
-const CALENDAR_COLOR_MIX_WITH_FALLBACK =
-  '@supports (color:color-mix(in lab,red,red)){.fc-classic-hsC{background-color:color-mix(in oklab,var(--fc-event-color) var(--fc-classic-background-event-opacity),transparent)}}' +
-  '@supports not (color:color-mix(in lab,red,red)){.fc-classic-hsC{isolation:isolate;position:relative}.fc-classic-hsC:before{background-color:var(--fc-event-color);content:"";inset:0;opacity:var(--fc-classic-background-event-opacity);position:absolute;z-index:-1}}';
 const COLOR_MIX_COMPAT_PROBE = 'color-mix(in srgb, red 50%, blue)';
 const JAVASCRIPT_MIME =
   /^(?:application\/(?:x-)?(?:ecmascript|javascript)|text\/(?:(?:x-)?(?:ecmascript|javascript)|javascript1\.[0-5]|jscript|livescript))$/i;
@@ -91,14 +81,11 @@ const CSS_STRING = String.raw`"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'`;
 const CSS_URL = String.raw`(?<![\w-])url\(\s*(?:${CSS_STRING}|(?:\\[\s\S]|[^"'()\\])*)\)`;
 const CSS_ESCAPE = String.raw`\\(?:[0-9a-f]{1,6}(?:\r\n|[ \t\r\n\f])?|[^\r\n\f0-9a-f])`;
 const CSS_TOKENS = String.raw`${CSS_URL}|${CSS_STRING}|/\*[\s\S]*?(?:\*/|$)|${CSS_ESCAPE}`;
-const CSS_COLOR = String.raw`(?<![\w\u0080-\uFFFF-])(?:color-mix|oklch|oklab|color|light-dark)\(`;
-const COLOR_MIX_CALL = /(?<![\w\u0080-\uFFFF-])color-mix\s*\(/gi;
-const DYNAMIC_VIEWPORT = /(?<![\w.-])(\d+(?:\.\d+)?)(?:dv|sv|lv)([hw])\b/gi;
-const INDIVIDUAL_TRANSFORM = /^(?:translate|scale|rotate)$/;
-const MEDIA_RANGE = /\([^()]*?(?:<=?|>=?|=)[^()]*?\)/;
-const CHROME_103_CSS = /(?:light-dark|oklch|oklab)\(|:has\(|@container\b|@media[^{};]*[<>=]|\b(?:translate|scale|rotate|backdrop-filter)\s*:|(?:dv|sv|lv)[hw]\b/i;
+const CSS_COLOR = String.raw`(?<![\w\u0080-\uFFFF-])(?:color|light-dark)\(`;
+const PROTECTED_COLOR_CALL = /(?<![\w\u0080-\uFFFF-])(?:color-mix|oklch|oklab)\s*\(/gi;
+const INLINE_CSS_FEATURE = /light-dark\(|\bbackdrop-filter\s*:/i;
 const CSS_FEATURE = new RegExp(
-  String.raw`${CSS_COLOR}|:has\(|(?<![\w\u0080-\uFFFF-])@property(?![\w\u0080-\uFFFF-])`,
+  String.raw`${CSS_COLOR}|(?<![\w\u0080-\uFFFF-])@property(?![\w\u0080-\uFFFF-])`,
   'gi',
 );
 
@@ -176,27 +163,19 @@ function supportedFeatures(condition: string): Set<string> {
     return new Set(clauses.flatMap(clause => [...clause]));
   }
 
-  const atRule = /^(?:@property|at-rule\(\s*(@property|@container)\s*\))$/i.exec(condition);
-  if (atRule) return new Set([(atRule[1] ?? '@property').toLowerCase()]);
+  if (/^(?:@property|at-rule\(\s*@property\s*\))$/i.test(condition)) return new Set(['@property']);
   if (firstClose !== condition.length - 1 || depth !== 0) return new Set();
-  if (/^selector\([\s\S]*:has\(/i.test(condition)) return new Set([':has']);
 
   if (condition.startsWith('(')) {
     const inside = condition.slice(1, -1).trim();
-    const declaration = /^(?!--)([\w-]+)\s*:\s*([\s\S]+)$/.exec(inside);
+    const declaration = /^(?!--)[\w-]+\s*:\s*([\s\S]+)$/.exec(inside);
     if (declaration) {
       // 变量替换可让浏览器延迟验证整个声明，无法借此证明颜色函数受支持。
-      const [, property, value] = declaration;
+      const [, value] = declaration;
       if (/(?<![\w-])(?:var|env)\(/i.test(value)) return new Set();
-      const features = new Set(
+      return new Set(
         Array.from(value.matchAll(new RegExp(CSS_COLOR, 'gi')), match => match[0].slice(0, -1).toLowerCase()),
       );
-      if (INDIVIDUAL_TRANSFORM.test(property.toLowerCase())) features.add(property.toLowerCase());
-      if (property.toLowerCase() === 'container-type' && /^(?:inline-size|size)$/i.test(value.trim())) {
-        features.add('@container');
-      }
-      for (const match of value.matchAll(DYNAMIC_VIEWPORT)) features.add(match[0].toLowerCase());
-      return features;
     }
     return supportedFeatures(inside);
   }
@@ -223,28 +202,22 @@ interface CssBlock {
   keyframes: boolean;
   customPropertyValue: boolean;
   features: ReadonlySet<string>;
-  declarations: Map<string, Set<string>>;
-  scope: string;
-  negativeTransform: string | undefined;
+  prefixedBackdropFilters?: Set<string>;
 }
 
 function checkCssTextCompat(
   css: string,
   filename: string,
-  mode: 'full' | 'nesting' | 'color-mix-only' | 'chrome103' = 'full',
-  colorMixRatchet?: 'source' | 'dist',
+  mode: 'full' | 'nesting' | 'source' | 'inline' = 'full',
+  requireColorTokens = false,
 ): Issue[] {
-  const less = path.extname(filename).toLowerCase() === '.less' || mode === 'chrome103';
-  const checkFeatures = mode === 'full';
-  const checkSelectedFeatures = mode === 'color-mix-only' || mode === 'chrome103';
+  const less = path.extname(filename).toLowerCase() === '.less' || mode === 'inline';
+  const checkNesting = !less && mode !== 'source';
   const { syntax, originalOffset } = prepareCss(css, less);
-  const checkChrome103 = CHROME_103_CSS.test(syntax);
   const issues: Issue[] = [];
   let lineAt: ReturnType<typeof lineLocator>;
   const blocks: CssBlock[] = [];
   const noFeatures = new Set<string>();
-  const transformFallbacks = new Map<string, Set<string>>();
-  const pendingTransforms: Array<{ offset: number; scope: string; property: string }> = [];
   let parens = 0;
   let brackets = 0;
   let start = 0;
@@ -263,64 +236,31 @@ function checkCssTextCompat(
   function inspect(statement: string, parent: CssBlock | undefined) {
     for (const match of statement.matchAll(CSS_FEATURE)) {
       const feature = match[0].replace(/\($/, '').toLowerCase();
-      if (!checkFeatures && ![':has', 'light-dark', 'oklch', 'oklab'].includes(feature)) continue;
+      if (mode !== 'full' && feature !== 'light-dark') continue;
       if (less && feature === '@property') continue;
-      if (colorMixRatchet && feature === 'color-mix') continue;
       if (!parent?.features.has(feature)) report(start + match.index, `${match[0]} 缺少 @supports 特性保护`);
     }
   }
 
   function inspectDeclaration(statement: string, parent: CssBlock | undefined) {
-    if (!checkChrome103 || !parent || parent.customPropertyValue) return;
-    const match = /^\s*((?:--)?[\w-]+)\s*:\s*([\s\S]+)$/.exec(statement);
+    if (!parent || parent.customPropertyValue) return;
+    const match = /^\s*(-webkit-backdrop-filter|backdrop-filter)\s*:\s*([\s\S]+)$/i.exec(statement);
     if (!match) return;
     const [, name, rawValue] = match;
-    const property = name.toLowerCase();
-    const value = rawValue.toLowerCase().replace(/\s+/g, '').replace(/!important$/, '');
-    const offset = start + statement.indexOf(name);
-    if (mode !== 'nesting' && property === 'backdrop-filter') {
-      const declaration = rawValue.replace(/\s+/g, '');
-      if (!parent.declarations.get('-webkit-backdrop-filter')?.has(declaration)) {
-        report(offset, 'backdrop-filter 缺少同值的前置 -webkit-backdrop-filter');
-      }
+    const value = rawValue.replace(/\s+/g, '');
+    if (name.toLowerCase() === '-webkit-backdrop-filter') {
+      (parent.prefixedBackdropFilters ??= new Set()).add(value);
+    } else if (!parent.prefixedBackdropFilters?.has(value)) {
+      report(start + statement.indexOf(name), 'backdrop-filter 缺少同值的前置 -webkit-backdrop-filter');
     }
-    if (INDIVIDUAL_TRANSFORM.test(property) && !parent.features.has(property)) {
-      const fallback = new RegExp(`(?:^|\\))${property}(?:[xyz]|3d)?\\(`, 'i');
-      if (![...(parent.declarations.get('transform') ?? [])].some(transform => fallback.test(transform))) {
-        pendingTransforms.push({ offset, scope: parent.scope, property });
-      }
-    }
-    if (property === 'transform' && parent.negativeTransform) {
-      const feature = parent.negativeTransform;
-      if (new RegExp(`(?:^|\\))${feature}(?:[xyz]|3d)?\\(`).test(value)) {
-        const fallback = transformFallbacks.get(parent.scope) ?? new Set<string>();
-        fallback.add(feature);
-        transformFallbacks.set(parent.scope, fallback);
-      }
-    }
-    // Replace units before stripping whitespace so calc subtraction cannot hide a token.
-    const fallbackValue = rawValue.toLowerCase().replace(DYNAMIC_VIEWPORT, '$1v$2').replace(/\s+/g, '').replace(/!important$/, '');
-    for (const unit of rawValue.matchAll(DYNAMIC_VIEWPORT)) {
-      if (!parent.declarations.get(property)?.has(fallbackValue)) {
-        report(offset, `${unit[0]} 缺少同一属性的前置 ${unit[1]}v${unit[2].toLowerCase()} 回退`);
-      }
-    }
-    const declarations = parent.declarations.get(property) ?? new Set<string>();
-    declarations.add(property === '-webkit-backdrop-filter' ? rawValue.replace(/\s+/g, '') : value);
-    parent.declarations.set(property, declarations);
   }
 
-  if (colorMixRatchet) {
-    const calendarStart = colorMixRatchet === 'dist' ? css.indexOf(CALENDAR_COLOR_MIX_WITH_FALLBACK) : -1;
-    for (const match of syntax.matchAll(COLOR_MIX_CALL)) {
-      const offset = originalOffset(match.index);
-      if (calendarStart >= 0 && offset >= calendarStart && offset < calendarStart + CALENDAR_COLOR_MIX_WITH_FALLBACK.length) {
-        continue;
-      }
-      report(match.index, 'color-mix() 超出业务样式零基线');
+  if (requireColorTokens) {
+    for (const match of syntax.matchAll(PROTECTED_COLOR_CALL)) {
+      report(match.index, `${match[0].slice(0, -1).trim()}() 在受保护入口应使用全局颜色令牌`);
     }
   }
-  if (mode === 'color-mix-only' && !checkChrome103) return issues;
+  if (mode !== 'full' && !checkNesting && !INLINE_CSS_FEATURE.test(syntax)) return issues;
 
   for (const token of syntax.matchAll(/[()[\]{};]/g)) {
     const char = token[0];
@@ -335,46 +275,31 @@ function checkCssTextCompat(
     const prelude = statement.trimStart();
     const atRule = /^@([\w-]+)/.exec(prelude)?.[1].toLowerCase();
     // @supports 规则头部本身是特性探针。
-    if ((checkFeatures || checkSelectedFeatures) && atRule !== 'supports') {
-      inspect(statement, parent);
-      if (atRule === 'container' && !parent?.features.has('@container')) {
-        report(start + statement.indexOf(prelude), '@container 缺少 @supports 特性保护');
-      }
-      if (atRule === 'media' && MEDIA_RANGE.test(prelude)) {
-        report(start + statement.indexOf(prelude), '@media 范围比较语法不兼容，请使用 min-/max- 查询');
-      }
-    }
+    if (atRule !== 'supports') inspect(statement, parent);
     if (char !== '{') inspectDeclaration(statement, parent);
 
     if (char === '{') {
       const keyframes = atRule === 'keyframes' || atRule === '-webkit-keyframes';
       const frame = parent?.keyframes;
       const customPropertyValue = !!parent?.customPropertyValue || /^--[\w-]+\s*:/.test(prelude);
-      if (!less && mode !== 'color-mix-only' && parent?.insideSelector && !frame && !customPropertyValue) {
+      if (checkNesting && parent?.insideSelector && !frame && !customPropertyValue) {
         const nested = atRule ? '规则' : '选择器';
         report(start + statement.length - prelude.length, `CSS 存在未展平的嵌套${nested}`);
       }
       const features = parent?.features ?? noFeatures;
       const condition = atRule === 'supports' ? prelude.slice('@supports'.length).trim() : '';
-      const negativeTransform = /^not\s*\(\s*(translate|scale|rotate)\s*:[^()]*\)$/i.exec(condition)?.[1]?.toLowerCase();
       blocks.push({
         insideSelector: !keyframes && !frame && !customPropertyValue && (!atRule || !!parent?.insideSelector),
         keyframes,
         customPropertyValue,
         features: condition ? new Set([...features, ...supportedFeatures(condition)]) : features,
-        declarations: new Map(),
-        scope: negativeTransform ? parent?.scope ?? '' : `${parent?.scope ?? ''}\n${prelude.trim().replace(/\s+/g, ' ')}`,
-        negativeTransform: negativeTransform ?? parent?.negativeTransform,
       });
     } else if (char === '}') {
       blocks.pop();
     }
     start = token.index + 1;
   }
-  if (checkFeatures || checkSelectedFeatures) inspect(syntax.slice(start), blocks.at(-1));
-  for (const { offset, scope, property } of pendingTransforms) {
-    if (!transformFallbacks.get(scope)?.has(property)) report(offset, `独立 ${property}: 缺少 @supports 特性保护或 transform 回退`);
-  }
+  inspect(syntax.slice(start), blocks.at(-1));
   return issues;
 }
 
@@ -808,7 +733,8 @@ function scanSourceGraph(rootDir: string) {
   const desktopRoot = path.join(rootDir, 'src/router/index.tsx');
   const appRoot = path.join(rootDir, 'src/router/mountApp.tsx');
   const issues: Issue[] = [];
-  const roots = [...sharedRoots, ...protectedTemplateSourceRoots(rootDir, desktopRoot, issues)];
+  const protectedRoots = [...sharedRoots, ...protectedTemplateSourceRoots(rootDir, desktopRoot, issues)];
+  const roots = [...protectedRoots];
   if (isFile(appRoot)) roots.push(appRoot);
   const parents = new Map<string, string | undefined>(roots.map(file => [file, undefined]));
   const dependencies = new Map<string, string[]>();
@@ -872,7 +798,7 @@ function scanSourceGraph(rootDir: string) {
       }
     }
   }
-  return { fileCount: parents.size, issues, sharedRoots, dependencies };
+  return { fileCount: parents.size, issues, sharedRoots, protectedRoots, dependencies };
 }
 
 function checkUnidirectionalImports(rootDir: string): Result {
@@ -880,24 +806,13 @@ function checkUnidirectionalImports(rootDir: string): Result {
   return { fileCount, issues };
 }
 
-const LOOKBEHIND = /\(\?<[=!]/;
-function hasLookbehindLiteral(literal: string): boolean {
-  const delimiter = literal.lastIndexOf('/');
-  const unicodeSets = literal.slice(delimiter + 1).includes('v');
-  let classDepth = 0;
-  for (let index = 1; index < delimiter; index++) {
-    const token = literal[index];
-    if (token === '\\') index++;
-    else if (token === '[' && (classDepth === 0 || unicodeSets)) classDepth++;
-    else if (token === ']' && classDepth) classDepth--;
-    else if (classDepth === 0 && token === '(' && LOOKBEHIND.test(literal.slice(index, index + 4))) return true;
-  }
-  return false;
-}
-
-function checkScriptCompat(source: string, filename: string, allowProbe = false): Issue[] {
-  const incompatibleApi = /\b(?:checkVisibility|requestIdleCallback|findLast(?:Index)?|toSorted|toReversed|toSpliced|groupBy|withResolvers|instant)\b/;
-  if (source.search(COLOR_MIX_CALL) < 0 && !CHROME_103_CSS.test(source) && !incompatibleApi.test(source) && !LOOKBEHIND.test(source)) {
+function checkScriptCompat(source: string, filename: string, requireColorTokens = false, allowProbe = false): Issue[] {
+  const incompatibleApi = /\b(?:checkVisibility|requestIdleCallback|groupBy|withResolvers)\b/;
+  if (
+    !INLINE_CSS_FEATURE.test(source) &&
+    !incompatibleApi.test(source) &&
+    (!requireColorTokens || source.search(PROTECTED_COLOR_CALL) < 0)
+  ) {
     return [];
   }
   const ts: typeof import('typescript') = require('typescript');
@@ -991,10 +906,11 @@ function checkScriptCompat(source: string, filename: string, allowProbe = false)
         snippet: node.getText(tree),
       });
     }
-    if (ts.isRegularExpressionLiteral(node) && hasLookbehindLiteral(node.text)) {
-      report(node, '正则 lookbehind 与 iOS 15 不兼容');
-    }
-    if (ts.isPropertyAccessExpression(node) && node.name.text === 'checkVisibility' && !guardedFunctionAccess(node)) {
+    if (
+      (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) &&
+      member(node)?.name === 'checkVisibility' &&
+      !guardedFunctionAccess(node)
+    ) {
       report(node, 'Element.checkVisibility 缺少 typeof 特性检测');
     }
     if (ts.isCallExpression(node)) {
@@ -1002,34 +918,18 @@ function checkScriptCompat(source: string, filename: string, allowProbe = false)
       const target = member(access);
       if (target) {
         const { name, receiver } = target;
-        if (name === 'requestIdleCallback' && !(receiver && node.questionDotToken) && !guardedFunctionAccess(access)) {
+        if (name === 'requestIdleCallback' && !guardedFunctionAccess(access)) {
           report(access, 'requestIdleCallback 缺少 typeof 特性检测');
         }
         if (
-          (receiver && receiver !== '_' && /^(?:findLast|findLastIndex|toSorted|toReversed|toSpliced)$/.test(name)) ||
           (name === 'groupBy' && /^(?:(?:globalThis|window|self)\.)?Object$/.test(receiver)) ||
           (name === 'withResolvers' && /^(?:(?:globalThis|window|self)\.)?Promise$/.test(receiver))
         ) {
           report(access, `${name} 运行时 API 不兼容`);
         }
-        if (/^(?:scrollTo|scrollBy|scrollIntoView)$/.test(name)) {
-          for (const arg of node.arguments) {
-            const options = unwrap(arg);
-            if (!ts.isObjectLiteralExpression(options)) continue;
-            for (const property of options.properties) {
-              if (!ts.isPropertyAssignment(property)) continue;
-              const key = property.name;
-              const value = unwrap(property.initializer);
-              if ((ts.isIdentifier(key) || ts.isStringLiteralLike(key)) && key.text === 'behavior' &&
-                  ts.isStringLiteralLike(value) && value.text === 'instant') {
-                report(property, "滚动 behavior: 'instant' 不兼容，请使用 'auto'");
-              }
-            }
-          }
-        }
       }
     }
-    if (ts.isTemplateExpression(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+    if ((ts.isTemplateExpression(node) || ts.isNoSubstitutionTemplateLiteral(node)) && !isInlineStyle(node)) {
       const start = node.getStart(tree) + 1;
       let end = start;
       let text = '';
@@ -1042,33 +942,32 @@ function checkScriptCompat(source: string, filename: string, allowProbe = false)
         }
       }
       text += source.slice(end, node.end - 1);
-      if (CHROME_103_CSS.test(text)) {
-        for (const issue of checkCssTextCompat(`{${text}}`, filename, 'chrome103')) {
+      if (INLINE_CSS_FEATURE.test(text)) {
+        for (const issue of checkCssTextCompat(`{${text}}`, filename, 'inline')) {
           issues.push({ ...issue, line: lineAt(start) + (issue.line ?? 1) - 1 });
         }
       }
     }
     if (ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node)) {
       const text = node.text;
-      if ((text.search(DYNAMIC_VIEWPORT) >= 0 || /light-dark\(/i.test(text)) && isInlineStyle(node)) {
-        const unit = text.match(DYNAMIC_VIEWPORT)?.[0];
+      if (/light-dark\(/i.test(text) && isInlineStyle(node)) {
         issues.push({
           filename,
           line: lineAt(node.getStart(tree)),
-          message: unit ? `JSX 内联样式不支持 ${unit} 的 CSS 回退` : 'JSX 内联样式不支持 light-dark(',
+          message: 'JSX 内联样式不支持 light-dark(',
           snippet: text,
         });
       }
       const isProbe =
         allowProbe && text === COLOR_MIX_COMPAT_PROBE &&
         ts.isVariableDeclaration(node.parent) && node.parent.name.getText(tree) === 'COLOR_MIX_SUPPORT_VALUE';
-      if (!isProbe) {
+      if (requireColorTokens && !isProbe) {
         const syntax = maskCss(text, false);
-        for (const match of syntax.matchAll(COLOR_MIX_CALL)) {
+        for (const match of syntax.matchAll(PROTECTED_COLOR_CALL)) {
           issues.push({
             filename,
             line: lineAt(node.getStart(tree) + match.index),
-            message: 'color-mix() 超出业务样式零基线',
+            message: `${match[0].slice(0, -1).trim()}() 在受保护入口应使用全局颜色令牌`,
             snippet: text.slice(match.index, match.index + 100).split(/[\r\n]/)[0],
           });
         }
@@ -1091,6 +990,10 @@ function checkSourceCss(rootDir: string, graph: ReturnType<typeof scanSourceGrap
     if (STYLE_FILE.test(file)) files.add(file);
     for (const target of graph.dependencies.get(file) ?? []) shared.add(target);
   }
+  const protectedSources = new Set(graph.protectedRoots);
+  for (const file of protectedSources) {
+    for (const target of graph.dependencies.get(file) ?? []) protectedSources.add(target);
+  }
   const src = path.join(rootDir, 'src');
   const checkedFiles = new Set([
     ...files,
@@ -1100,33 +1003,20 @@ function checkSourceCss(rootDir: string, graph: ReturnType<typeof scanSourceGrap
   const probe = path.join(src, 'utils/platform/theme/colorMix.ts');
   const issues = [...checkedFiles].flatMap(filename => {
     const source = fs.readFileSync(filename, 'utf8');
+    const requireColorTokens = protectedSources.has(filename);
     return STYLE_FILE.test(filename)
-      ? checkCssTextCompat(source, filename, files.has(filename) ? 'full' : 'color-mix-only', 'source')
-      : checkScriptCompat(source, filename, filename === probe);
+      ? checkCssTextCompat(source, filename, files.has(filename) ? 'full' : 'source', requireColorTokens)
+      : checkScriptCompat(source, filename, requireColorTokens, filename === probe);
   });
   return { fileCount: checkedFiles.size, issues };
 }
 
 function checkDistCss(distDir: string): Result {
   const files = filesUnder(distDir, name => name.endsWith('.css'));
-  const result: Result = { fileCount: files.length, issues: [], upstreamCkeditorSelectors: 0 };
-  for (const filename of files) {
-    const css = fs.readFileSync(filename, 'utf8');
-    const issues = checkCssTextCompat(css, filename, 'full', 'dist');
-    const isCkeditorHas = (issue: Issue) => issue.message === ':has( 缺少 @supports 特性保护';
-    const ckeditorSelectors = issues.filter(isCkeditorHas);
-    if (
-      ckeditorSelectors.length > 0 &&
-      ckeditorSelectors.length <= CKEDITOR_HAS_LIMIT &&
-      [CKEDITOR_CSS_COMPAT_SHA256, CKEDITOR_NORMALIZED_CSS_SHA256].includes(createHash('sha256').update(css).digest('hex'))
-    ) {
-      result.upstreamCkeditorSelectors += ckeditorSelectors.length;
-      result.issues.push(...issues.filter(issue => !isCkeditorHas(issue)));
-    } else {
-      result.issues.push(...issues);
-    }
-  }
-  return result;
+  return {
+    fileCount: files.length,
+    issues: files.flatMap(filename => checkCssTextCompat(fs.readFileSync(filename, 'utf8'), filename)),
+  };
 }
 
 function hasDesktopStartup(filename: string, text: string): boolean {
@@ -1232,6 +1122,7 @@ function checkDistCore(buildDir: string): Result {
   const files = new Set(filesUnder(distDir, name => name.endsWith('.css')));
   const result: Result = { fileCount: 0, issues: [] };
   const coreFiles = new Set<string>();
+  const protectedStyles = new Set<string>();
   const mainCssFiles = new Set<string>();
   const desktopStyles = new Set<string>();
   let desktopScripts = new Set<string>();
@@ -1327,6 +1218,7 @@ function checkDistCore(buildDir: string): Result {
     for (const { filename, reference } of entry.assets) {
       if (filename) {
         coreFiles.add(filename);
+        protectedStyles.add(filename);
       } else {
         result.issues.push({
           filename: entry.filename,
@@ -1358,7 +1250,7 @@ function checkDistCore(buildDir: string): Result {
         });
       }
     }
-    for (const issue of checkCssTextCompat(css, filename, mode, 'dist')) result.issues.push(issue);
+    for (const issue of checkCssTextCompat(css, filename, mode, protectedStyles.has(filename))) result.issues.push(issue);
   }
   result.fileCount += files.size + [...budgetFiles].filter(file => !files.has(file) && !desktopScripts.has(file)).length;
   return result;
@@ -1407,7 +1299,6 @@ function main(args: string[], rootDir: string): number {
       console.log(`  桌面入口总量：${result.desktopEntrySize ?? '无法计算，请检查主站 manifest 和入口产物。'}`);
       for (const [name, size] of Object.entries(result.protectedEntrySizes ?? {})) console.log(`  ${name} 入口总量：${size}`);
     }
-    if (result.upstreamCkeditorSelectors) console.log(`  保留已核对的上游 CKEditor :has() ${result.upstreamCkeditorSelectors} 处。`);
     for (const { filename, line, message, snippet } of issues) {
       const location = path.isAbsolute(filename) ? path.relative(rootDir, filename) : filename;
       console.error(`  ${location}${line ? `:${line}` : ''} ${message}${snippet ? ` — ${snippet}` : ''}`);

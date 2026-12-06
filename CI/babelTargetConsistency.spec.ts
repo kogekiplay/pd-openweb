@@ -2,19 +2,14 @@
  * 浏览器目标版本号在四处各写了一份，必须全部一致。
  *
  * 四处：.babelrc 的 development / production 两个 env 块，
- * CI/webpack.config.ts 和 CI/webpack.mingo-entry-widget.config.ts 里
- * 各有一条专门把 node_modules/@ctrl/tinycolor 降级的 babel-loader 规则。
+ * CI/webpack.config.ts 和 CI/webpack.mingo-entry-widget.config.ts
+ * 各自的 EsbuildPlugin target。
  *
  * 【为什么值得立门禁】改漏一处**不会报任何错**，只是那一部分产物按另一个目标编译。
  * 表现是「某个第三方库在老设备上白屏，别的都好」这种极难归因的故障。
- * 2026-09-23 从 58 调到 103 时就是靠全仓 grep 才找齐四处的 ——
- * 其中 mingo-entry-widget 那份连当初记录这件事的笔记都漏了。
- *
- * 【当前值 103 的依据】生产 nginx 访问日志，2026-09-03 ~ 09-23 共 314 个去重会话：
- * 排掉扫描器段（64.62.197.x）之后，最老的真实客户端是一台 OPPO PEQM00（Android 13）
- * 上的 Mingdao Application WebView，系统 WebView 停在 Chrome 103。
- * 再往上调没有收益 —— 实测 preset-env 在 103 / 138 / 152 三档下产出逐字节相同。
- * 要往上调的前提是那台设备不再使用，而不是「看起来够新了」。
+ * 2026-12-06 根据近 94 天生产访问日志将基线升至 Chrome 111 + iOS Safari 17.0。
+ * 真实客户端最低为 Redmi Note 13 Pro 的 Chrome 111 WebView 与内网的 iOS 17.0。
+ * 本轮补齐独立 Mingo Widget 的 Esbuild 目标检查，防止其再次落在 Chrome 58。
  *
  * 本门禁只管**一致性**，不管具体取值 —— 取值是业务决定，改的时候四处一起改就行。
  */
@@ -22,6 +17,9 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { ROOT } = require('../scripts/spec-harness.ts');
+
+const pickEsbuildTargets = (src: string) =>
+  [...src.matchAll(/\bnew\s+EsbuildPlugin\s*\(\s*\{[^{}]*?\btarget\s*:\s*['"]chrome(\d+)['"]/g)].map(m => m[1]);
 
 /** 每个来源报出它声明的所有 chrome 目标版本 */
 const SOURCES = [
@@ -32,12 +30,12 @@ const SOURCES = [
   },
   {
     file: 'CI/webpack.config.ts',
-    pick: (src: string) => [...src.matchAll(/chrome:\s*'(\d+)'/g)].map(m => m[1]),
+    pick: pickEsbuildTargets,
     expect: 1,
   },
   {
     file: 'CI/webpack.mingo-entry-widget.config.ts',
-    pick: (src: string) => [...src.matchAll(/chrome:\s*'(\d+)'/g)].map(m => m[1]),
+    pick: pickEsbuildTargets,
     expect: 1,
   },
 ];

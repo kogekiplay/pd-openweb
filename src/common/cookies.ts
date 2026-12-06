@@ -2,49 +2,7 @@
 import moment from 'moment';
 import { installUrlCanParse } from './urlCanParsePolyfill';
 
-export function installWebViewBuiltins() {
-  const define = (target: object, name: string, value: Function) =>
-    Object.defineProperty(target, name, { value, configurable: true, writable: true });
-  const relativeIndex = (index: unknown, length: number) => {
-    const integer = Math.trunc(+(index as number)) || 0;
-    return integer < 0 ? length + integer : integer;
-  };
-
-  if (typeof Object.hasOwn !== 'function') {
-    define(Object, 'hasOwn', {
-      hasOwn(object: object, key: PropertyKey) {
-        if (object == null) throw new TypeError('Object.hasOwn requires an object');
-        return Object.prototype.hasOwnProperty.call(object, key);
-      },
-    }.hasOwn);
-  }
-  if (typeof Array.prototype.at !== 'function') {
-    define(Array.prototype, 'at', {
-      at(this: ArrayLike<unknown>, index: number) {
-        if (this == null) throw new TypeError('Array.prototype.at requires a receiver');
-        const length = Math.min(Math.max(Math.trunc(+this.length) || 0, 0), Number.MAX_SAFE_INTEGER);
-        const position = relativeIndex(index, length);
-        return position >= 0 && position < length ? this[position] : undefined;
-      },
-    }.at);
-    const unscopables = Array.prototype[Symbol.unscopables];
-    if (unscopables) {
-      Object.defineProperty(unscopables, 'at', { value: true, configurable: true, enumerable: true, writable: true });
-    }
-  }
-  if (typeof String.prototype.at !== 'function') {
-    define(String.prototype, 'at', {
-      at(this: string, index: number) {
-        const text = String.prototype.concat.call(this);
-        const position = relativeIndex(index, text.length);
-        return position >= 0 && position < text.length ? text[position] : undefined;
-      },
-    }.at);
-  }
-}
-
 installUrlCanParse();
-installWebViewBuiltins();
 
 function isSameOriginWithTop() {
   try {

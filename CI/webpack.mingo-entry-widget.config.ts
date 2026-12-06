@@ -73,17 +73,6 @@ module.exports = {
         exclude: [/node_modules/],
         use: 'raw-loader',
       },
-      {
-        test: /\.m?js$/,
-        include: /node_modules\/(@ctrl\/tinycolor)/,
-        use: {
-          loader: 'babel-loader',
-          options: {
-            // 目标与 .babelrc、CI/webpack.config.ts 保持一致，依据见后者那条注释
-            presets: [['@babel/preset-env', { targets: { chrome: '103' } }]],
-          },
-        },
-      },
     ],
   },
   cache: {
@@ -114,7 +103,7 @@ module.exports = {
     minimize: true,
     minimizer: [
       new EsbuildPlugin({
-        target: 'chrome58',
+        target: 'chrome111',
         minify: true,
         legalComments: 'none',
       }),
