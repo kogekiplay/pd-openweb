@@ -11,8 +11,10 @@ import { renderText } from 'src/utils/control';
 import EditableCellCon from '../EditableCellCon';
 import CellErrorTips from './comps/CellErrorTip';
 
+type DateCellProps = Record<string, any> & { cell: { value?: string } };
+
 const ClickAwayable = ClickAway;
-export default class Date extends React.Component<any, any> {
+export default class Date extends React.Component<DateCellProps, any> {
   static override propTypes = {
     className: PropTypes.string,
     style: PropTypes.shape({}),
@@ -26,14 +28,14 @@ export default class Date extends React.Component<any, any> {
     updateEditingStatus: PropTypes.func,
     onClick: PropTypes.func,
   };
-  constructor(props) {
+  constructor(props: DateCellProps) {
     super(props);
     this.state = {
       value: props.cell.value,
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: DateCellProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.cell.value !== prevProps.cell.value) {
         this.setState({
@@ -45,7 +47,7 @@ export default class Date extends React.Component<any, any> {
 
   editIcon = React.createRef();
 
-  handleTableKeyDown = e => {
+  handleTableKeyDown = (e: React.KeyboardEvent) => {
     const { updateEditingStatus } = this.props;
 
     switch (e.key) {
@@ -57,7 +59,7 @@ export default class Date extends React.Component<any, any> {
     }
   };
 
-  handleChange = value => {
+  handleChange = (value: string) => {
     const { ignoreErrorMessage, tableFromModule, updateCell, updateEditingStatus, onValidate } = this.props;
     const validateResult = onValidate(value);
     const error = validateResult.errorType;

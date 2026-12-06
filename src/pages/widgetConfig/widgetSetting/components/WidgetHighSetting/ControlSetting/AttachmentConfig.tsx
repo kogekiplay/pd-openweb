@@ -19,6 +19,13 @@ import DynamicDefaultValue from '../../DynamicDefaultValue';
 import { transferValue } from '../../DynamicDefaultValue/util';
 import { SectionItem } from '../../SplitLineConfig/style';
 
+interface AttachmentVerifyProps {
+  data: FormControl;
+  onChange: (data: FormControl) => void;
+  allControls?: FormControl[];
+  globalSheetInfo: { projectId: string };
+}
+
 const defaultImg = `https://fp1.mingdaoyun.cn/resources/preview_background.png`;
 
 const WaterMarkSettingWrap = styled.div`
@@ -236,14 +243,14 @@ const getMarkStyle = (value: string) => {
   return undefined;
 };
 
-function WaterMarkDialog(props) {
+function WaterMarkDialog(props: AttachmentVerifyProps & { onClose: () => void }) {
   const {
     data,
     onChange,
     allControls = [],
-    globalSheetInfo = {},
+    globalSheetInfo = {} as AttachmentVerifyProps['globalSheetInfo'],
     onClose,
-  }: { allControls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const {
     watermarkstyle = '2',
     watermarkinfo,
@@ -344,7 +351,7 @@ function WaterMarkDialog(props) {
               onChange={newData => {
                 const { defsource } = getAdvanceSetting(newData);
                 let fields = '';
-                safeParse(defsource || '[]').forEach(item => {
+                safeParse(defsource || '[]').forEach((item: { cid?: string; rcid?: string; staticValue?: string }) => {
                   const { cid, rcid, staticValue } = item;
 
                   if (cid) {
@@ -394,7 +401,7 @@ function WaterMarkDialog(props) {
               className="flex mTop0"
               value={info.valuestyle}
               data={MASK_FONT_OPTIONS}
-              onChange={value => setInfo({ valuestyle: value })}
+              onChange={(value: string) => setInfo({ valuestyle: value })}
             />
             <ColorPicker
               isPopupBody
@@ -402,7 +409,7 @@ function WaterMarkDialog(props) {
               sysColor
               defaultColors={COLORS}
               popupAlign={{ offset: [10, 5] }}
-              onChange={value => setInfo({ valuecolor: value })}
+              onChange={(value: string) => setInfo({ valuecolor: value })}
             >
               <div className="colorWrap mLeft10">
                 <div className="colorCon" style={{ backgroundColor: info.valuecolor }}></div>
@@ -490,7 +497,7 @@ function WaterMarkDialog(props) {
   );
 }
 
-export default function AttachmentVerify(props) {
+export default function AttachmentVerify(props: AttachmentVerifyProps) {
   const { data, onChange, globalSheetInfo } = props;
   const { showwatermark, filetype, onlyeditself, allowedit } = getAdvanceSetting(data);
   const [markVisible, setMarkVisible] = useState(false);

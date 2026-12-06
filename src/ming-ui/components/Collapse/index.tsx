@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-const Collapse = ({ open, duration = 300, children }) => {
+const Collapse = ({ open, duration = 300, children }: { open?: boolean | undefined; duration?: number; children?: import('react').ReactNode }) => {
   const ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {

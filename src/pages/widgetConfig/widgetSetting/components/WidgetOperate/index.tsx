@@ -1,3 +1,5 @@
+import type { FormControl } from 'src/utils/controlTypes';
+
 import AttachmentOperate from './AttachmentOperate';
 import EmbedOperate from './EmbedOperate';
 import RelateOperate from './RelateOperate';
@@ -6,7 +8,13 @@ import SignatureOperate from './SignatureOperate';
 import SubListOperate from './SubListOperate';
 
 // 高级设置
-export default function WidgetOperate(props) {
+interface WidgetOperateProps {
+  data: Omit<FormControl, 'enumDefault2'> & { enumDefault2?: number };
+  onChange: (data: FormControl | { enumDefault2: number }) => void;
+  [key: string]: unknown;
+}
+
+export default function WidgetOperate(props: WidgetOperateProps) {
   const { data } = props;
   const { type } = data;
 

@@ -14,7 +14,13 @@ import AppLog from './AppLog';
 import { decryptFunc } from './Dectypt';
 import SelectApp from './SelectApp';
 
-export default function BatchImportApp(props) {
+export default function BatchImportApp(props: {
+  projectId: string;
+  updateExportIds?: (ids: string[]) => void;
+  updateList?: (result: ApiPayload) => void;
+  onClose?: (() => void) | undefined;
+  visible?: boolean | undefined;
+}) {
   const { projectId, updateExportIds = () => {}, updateList = () => {} } = props;
   const [data, setData] = useSetState({
     moreVisible: false,
@@ -179,7 +185,7 @@ export default function BatchImportApp(props) {
           footer={null}
         >
           <SelectApp
-            handleNext={list => {
+            handleNext={(list: ApiPayload[]) => {
               setData({ exportAppVisible: false });
               updateExportIds(list);
             }}

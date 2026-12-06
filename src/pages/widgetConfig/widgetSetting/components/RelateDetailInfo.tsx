@@ -1,5 +1,6 @@
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { RelateDetail } from '../../styled';
 import { toEditWidgetPage } from '../../util';
 
@@ -14,7 +15,7 @@ export default function RelateDetailInfo(props) {
       <div className="text flexWidth" title={name}>
         {name}
       </div>
-      <i className={cx('Font16 textTertiary mRight6', !sourceControlId ? 'icon-right' : 'icon-sync1')} />
+      <Icon icon={!sourceControlId ? 'right' : 'sync1'} className="Font16 textTertiary mRight6" />
       <span
         className={cx('colorPrimary Bold flexWidth', { pointer: !fromPortal })}
         title={sheetInfo.name}

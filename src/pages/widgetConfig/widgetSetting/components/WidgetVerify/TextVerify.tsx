@@ -37,7 +37,7 @@ const ConfigWrap = styled.div`
   .formatList {
     width: 250px;
     padding-top: var(--space-4);
-    border-right: 1px solid rgba(0, 0, 0, 0.08);
+    border-right: 1px solid var(--color-border-secondary);
     .title {
       margin-bottom: 6px;
     }
@@ -68,7 +68,7 @@ const ConfigWrap = styled.div`
     .invalidInput {
       border-color: var(--color-error);
       &:focus {
-        box-shadow: 0 0 0 2px rgba(244, 67, 54, 0.5);
+        box-shadow: 0 0 0 2px var(--color-error-bg);
       }
     }
   }
@@ -359,12 +359,12 @@ export default function TextVerify(props) {
                 (isInvalid ? (
                   <div className="hint invalid breakAll">
                     {itemData.err}
-                    <i className="icon-cancel"></i>
+                    <Icon icon="cancel" />
                   </div>
                 ) : (
                   <div className="hint">
                     {_l('测试通过')}
-                    <i className="icon-check_circle" style={{ color: '#00c345' }}></i>
+                    <Icon icon="check_circle" style={{ color: 'var(--color-success)' }} />
                   </div>
                 ))}
             </SettingItem>

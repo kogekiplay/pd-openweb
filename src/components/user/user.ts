@@ -20,7 +20,7 @@ User.init = function () {
     .off()
     .on('click', 'li', function (this: HTMLElement) {
       var $this = $(this);
-      $this.addClass('ThemeBGColor8').siblings('li').removeClass('ThemeBGColor8');
+      $this.addClass('bgColorPrimaryTransparent').siblings('li').removeClass('bgColorPrimaryTransparent');
       var typeTag = $this.attr('typeTag');
       common.url({ type: typeTag });
       common.init();
@@ -81,7 +81,7 @@ User.reloadList = function (typeTag) {
       break;
   }
 
-  event.addClass('ThemeBGColor8').siblings('li').removeClass('ThemeBGColor8');
+  event.addClass('bgColorPrimaryTransparent').siblings('li').removeClass('bgColorPrimaryTransparent');
 };
 
 module.exports = User;

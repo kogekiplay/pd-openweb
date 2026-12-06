@@ -91,7 +91,7 @@ export const SwitchStyle = styled.div`
   .icon {
     vertical-align: middle;
     &-ic_toggle_on {
-      color: #00c345;
+      color: var(--color-success);
     }
     &-ic_toggle_off {
       color: var(--color-text-disabled);

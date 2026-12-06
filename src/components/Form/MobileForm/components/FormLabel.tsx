@@ -13,7 +13,7 @@ import { HAVE_VALUE_STYLE_WIDGET } from '../../core/enum';
 import type { FormError } from '../../core/types';
 import { renderCount } from '../../core/utils';
 import { TITLE_SIZE_OPTIONS } from '../tools/config';
-import { getTitleStyle, isSheetDisplay } from '../tools/utils';
+import { getTitleStyle, isSheetDisplay, normalizeLegacyNeutralTextColor } from '../tools/utils';
 
 const ControlLabel = styled.div`
   ${({ displayRow, titlewidth_app = '100' }) => {
@@ -171,12 +171,16 @@ export default ({
     valuesize = '0',
     titlesize = item.type === 34 ? '1' : '0',
     titlestyle = '0000',
-    titlecolor = item.type === 34 ? 'var(--color-text-primary)' : 'var(--color-text-title)',
+    titlecolor: rawTitleColor,
     allowlink,
     hidetitle,
     required,
     showtype,
   } = item.advancedSetting || {};
+  const titlecolor = normalizeLegacyNeutralTextColor(
+    rawTitleColor,
+    item.type === 34 ? 'var(--color-text-primary)' : 'var(--color-text-title)',
+  );
   const titleSize = TITLE_SIZE_OPTIONS[titlesize];
   const titleStyle = getTitleStyle(titlestyle);
   const showTitle = _.includes([22, 10010], item.type) ? hidetitle !== '1' && item.controlName : hidetitle !== '1';
@@ -235,7 +239,7 @@ export default ({
                   maxWidth: 230,
                   maxHeight: 200,
                   overflowY: 'auto',
-                  color: '#fff',
+                  color: 'var(--color-white)',
                   whiteSpace: 'pre-wrap',
                 }}
               >

@@ -22,10 +22,7 @@ export const RecordWrapper = styled.div`
   line-height: 32px;
   padding: 0 10px;
   position: relative;
-  --border-color: rgba(0, 0, 0, 0.09);
-  [data-theme='dark'] & {
-    --border-color: rgba(255, 255, 255, 0.09);
-  }
+  --border-color: var(--color-overlay-ink-9);
   .groupingName {
     width: 180px;
     padding-right: 10px;

@@ -13,18 +13,18 @@ const Wrap = styled.div`
   }
   background: var(--color-background-primary);
   border: 1px solid var(--color-background-secondary);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 0 var(--space-5) 0 var(--space-3);
   align-items: center;
   margin-bottom: var(--space-4);
   .logo {
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     width: 48px;
     height: 48px;
     margin: var(--space-3) 0;
   }
   .ant-switch-checked {
-    background-color: rgba(40, 202, 131, 1);
+    background-color: var(--color-success);
   }
   .optionCon {
     opacity: 0;

@@ -5,7 +5,18 @@ import externalPortalAjax from 'src/api/externalPortal';
 import { ActionResult } from 'src/pages/AuthService/config';
 import AccountCon from './AccountCon';
 
-export default function TelDialog(props) {
+export default function TelDialog(props: {
+  setShow: (visible: boolean) => void;
+  show?: boolean | undefined;
+  classNames?: string | undefined;
+  appId?: string | undefined;
+  onOk: (account: string) => void;
+  type?: number | string | undefined;
+  isBind?: boolean | undefined;
+  account?: string | undefined;
+  baseInfo?: unknown;
+  exAccountId?: string | undefined;
+}) {
   const { setShow, show, classNames, appId, onOk, type, isBind } = props;
   const [hasVerification, setHasVerification] = useState(false);
   const [newAccount, setNewAccount] = useState('');
@@ -25,7 +36,7 @@ export default function TelDialog(props) {
           verifyCode: code,
           account: props.account,
         })
-        .then(data => {
+        .then((data: { actionResult: number }) => {
           if (data.actionResult === 1) {
             setHasVerification(true);
             setCode('');
@@ -74,7 +85,7 @@ export default function TelDialog(props) {
         });
       }
 
-      Ajax.then(data => {
+      Ajax.then((data: { actionResult: number }) => {
         if (data.actionResult === 1) {
           onOk(newAccount);
         } else {
@@ -149,8 +160,8 @@ export default function TelDialog(props) {
         inputType={type}
         code={code}
         newAccount={newAccount}
-        setCode={data => setCode(data)}
-        setNewAccount={data => setNewAccount(data)}
+        setCode={(data: string) => setCode(data)}
+        setNewAccount={(data: string) => setNewAccount(data)}
         account={hasVerification ? '' : props.account}
         appId={appId}
         type={hasVerification ? 3 : 2}

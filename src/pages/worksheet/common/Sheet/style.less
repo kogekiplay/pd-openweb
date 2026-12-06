@@ -42,7 +42,7 @@
           color: var(--color-white);
         }
         .icon-arrow-right-tip {
-          color: rgba(255, 255, 255, 0.7) !important;
+          color: var(--color-on-app-paper-70) !important;
         }
       }
       .settingSheet .Item-content,
@@ -102,14 +102,14 @@
     display: inline-block;
     line-height: 30px;
     font-weight: 500;
-    border-radius: 32px;
+    border-radius: var(--radius-pill);
     height: 30px;
     padding: 0 18px 0 14px;
     transition: box-shadow 0.2s;
     box-shadow: none;
     cursor: pointer;
     &:hover {
-      box-shadow: 0 0 100px 100px rgba(0, 0, 0, 0.1) inset;
+      box-shadow: 0 0 100px 100px var(--color-overlay-ink-10) inset;
     }
   }
 }

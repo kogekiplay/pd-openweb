@@ -2,7 +2,7 @@ import { filterSettings, widgetObject } from '../../../../util/advancedSettingBo
 import { Fragment, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Checkbox, Dropdown } from 'ming-ui';
+import { Checkbox, Dropdown, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import FilterDialog from 'src/pages/widgetConfig/widgetSetting/components/FilterData/FilterDialog';
 import FilterItemTexts from 'src/pages/widgetConfig/widgetSetting/components/FilterData/FilterItemTexts';
@@ -136,11 +136,12 @@ export default function CascaderConfig(props) {
                 }
               }}
             >
-              <i
-                className={cx('icon-filter Font22 LineHeight34', {
+              <Icon
+                icon="filter"
+                className={cx('Font22 LineHeight34', {
                   colorPrimary: filters && filters.length,
                 })}
-              ></i>
+              />
             </div>
           </Tooltip>
         </SheetViewWrap>
@@ -260,7 +261,7 @@ export default function CascaderConfig(props) {
                 '勾选后，将完整展示选项的层级路径，如：上海市/徐汇区/漕河泾。注意，当数据源表记录数大于10000条时，不显示路径。',
               )}
             >
-              <i className="icon-help textTertiary Font16"></i>
+              <Icon icon="help" className="textTertiary Font16" />
             </Tooltip>
           </Checkbox>
         </div>
@@ -277,7 +278,7 @@ export default function CascaderConfig(props) {
                 '选中后，将存储选项被选中当下的层级路径，后续不会自动同步路径的变更。若需要获取最新的层级路径，可对该字段进行校准。存储路径后，支持在统计中按层级进行归组统计。',
               )}
             >
-              <i className="icon-help textTertiary Font16"></i>
+              <Icon icon="help" className="textTertiary Font16" />
             </Tooltip>
           </Checkbox>
         </div>
@@ -300,7 +301,7 @@ export default function CascaderConfig(props) {
           >
             <span>{_l('搜索设置')}</span>
             <Tooltip placement="bottom" title={_l('设置按数据源表中记录的具体字段进行搜索。未设置时，按记录搜索。')}>
-              <i className="icon-help textTertiary Font16"></i>
+              <Icon icon="help" className="textTertiary Font16" />
             </Tooltip>
           </Checkbox>
         </div>
@@ -327,7 +328,7 @@ export default function CascaderConfig(props) {
               ) || _l('字段已删除')}
             </div>
             <div className="edit">
-              <i className="icon-edit"></i>
+              <Icon icon="edit" />
             </div>
           </EditInfo>
         )}

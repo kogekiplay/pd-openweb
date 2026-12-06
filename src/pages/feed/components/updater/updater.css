@@ -228,7 +228,7 @@
   margin: 10px;
   height: 35px;
   line-height: 35px;
-  background-color: var(--color-white);
+  background-color: var(--color-background-input);
   border: 1px solid var(--color-border-primary);
   cursor: pointer;
   overflow: hidden;
@@ -236,7 +236,7 @@
 .updaterDialog_Main .visualPicTextBox {
   width: 150px;
   height: 110px;
-  background-color: var(--color-white);
+  background-color: var(--color-background-input);
   border: 1px solid var(--color-border-primary);
   cursor: pointer;
   margin-left: 0px;

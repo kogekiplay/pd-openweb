@@ -68,6 +68,9 @@ const HorizontalChartContent = styled.div`
   position: relative;
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
+  padding-left: calc(var(--space-5) + max(env(safe-area-inset-left, 0px), env(safe-area-inset-top, 0px))) !important;
+  padding-right: calc(var(--space-5) + max(env(safe-area-inset-right, 0px), env(safe-area-inset-bottom, 0px))) !important;
   transform: rotate(90deg);
   transform-origin: top left;
   height: ${props => `${props.height}px`};
@@ -90,7 +93,7 @@ const HorizontalChartContent = styled.div`
       segoe ui symbol;
   }
   .allow {
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     background: var(--color-background-secondary);
   }
 `;

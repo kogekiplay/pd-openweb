@@ -1,3 +1,6 @@
+import type { ComponentProps } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
+
 import MobileAttachment from './MobileAttachment';
 import MobileInput from './MobileInput';
 import MobileOcr from './MobileOcr';
@@ -5,7 +8,7 @@ import MobileRelate from './MobileRelate';
 import MobileTableSetting from './MobileTableSetting';
 
 // 移动端设置
-export default function WidgetMobile(props) {
+export default function WidgetMobile(props: ComponentProps<typeof MobileTableSetting> & Pick<ComponentProps<typeof MobileRelate>, 'from' | 'globalSheetInfo'> & { data: FormControl }) {
   const { data } = props;
 
   if (data.type === 2) {

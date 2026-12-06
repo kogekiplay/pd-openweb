@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
-import { Checkbox, Dropdown, MultipleDropdown, ScrollView } from 'ming-ui';
+import { Checkbox, Dropdown, Icon, MultipleDropdown, ScrollView } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ClickAway from 'ming-ui/components/ClickAway';
 import ajaxRequest from 'src/api/taskCenter';
@@ -153,7 +153,7 @@ class Filter extends Component<any, any> {
         {tips ? (
           <Tooltip title={tips}>
             <span className="mLeft5 Font14">
-              <i className="icon-help" />
+              <Icon icon="help" />
             </span>
           </Tooltip>
         ) : undefined}
@@ -484,7 +484,7 @@ class Filter extends Component<any, any> {
                         {item.tagName}
                       </span>
                       <span className="filterOptionsDel bgColorPrimary" onClick={() => this.clearTags(tagId)}>
-                        <i className="icon-close" />
+                        <Icon icon="close" />
                       </span>
                     </span>
                   );
@@ -578,7 +578,7 @@ class Filter extends Component<any, any> {
                         className="filterOptionsDel bgColorPrimary"
                         onClick={() => this.clearCustoms(item.controlId, option.value)}
                       >
-                        <i className="icon-close" />
+                        <Icon icon="close" />
                       </span>
                     </span>
                   );
@@ -693,14 +693,14 @@ class Filter extends Component<any, any> {
             {_l('重置选择')}
           </span>
           <div className="flex" />
-          <i className="icon-delete Font20 colorPrimary pointer" onClick={this.props.taskFilterLeave} />
+          <Icon icon="delete" className="Font20 colorPrimary pointer" onClick={this.props.taskFilterLeave} />
         </div>
         <ScrollView className="flex">
           <div className="filterContent">
             {!folderId && this.renderNetworkList()}
 
             <div className={cx('relative mTop5', { Hidden: !folderId })}>
-              <i className="icon-search filterSearchIcon" />
+              <Icon icon="search" className="filterSearchIcon" />
               <input
                 name="taskToolbarFilter"
                 autoComplete="off"
@@ -714,7 +714,7 @@ class Filter extends Component<any, any> {
                 onKeyDown={evt => evt.keyCode === 13 && this.updateKeyWords(evt.currentTarget.value)}
               />
               {searchKeyWords && (
-                <i className="icon-cancel filterSearchClear textTertiary" onClick={() => this.updateKeyWords('')} />
+                <Icon icon="cancel" className="filterSearchClear textTertiary" onClick={() => this.updateKeyWords('')} />
               )}
             </div>
 

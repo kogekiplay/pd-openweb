@@ -1,5 +1,11 @@
+import type { CSSProperties, MouseEventHandler } from 'react';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
+
+interface RecordActionProps {
+  className?: string;
+  onClick?: MouseEventHandler<HTMLDivElement>;
+}
 
 const AddRecordWrap = styled.div`
   position: fixed;
@@ -32,7 +38,7 @@ const BatchOperationWrap = styled.div`
   }
 `;
 
-export function AddRecordBtn(props) {
+export function AddRecordBtn(props: RecordActionProps & { warpStyle?: CSSProperties; backgroundColor?: string; entityName?: string }) {
   const { className, warpStyle = {}, backgroundColor, onClick = () => {} } = props;
   return (
     <AddRecordWrap
@@ -45,7 +51,7 @@ export function AddRecordBtn(props) {
   );
 }
 
-export function BatchOperationBtn(props) {
+export function BatchOperationBtn(props: RecordActionProps & { style?: CSSProperties }) {
   const { style, className, onClick = () => {} } = props;
   return (
     <BatchOperationWrap className={className} style={style} onClick={onClick}>

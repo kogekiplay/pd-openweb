@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -11,6 +13,15 @@ import TableConfig from './component/TableConfig';
 import TitleWrapConfig from './component/TitleWrapConfig';
 import TreeTableLevel from './component/TreeTableLevel';
 
+type SubListStyleProps = ComponentProps<typeof TableConfig> & {
+  data: FormControl & { controlId: string };
+  onChange: (data: FormControl) => void;
+};
+interface SubListSheetConfig {
+  mode?: string;
+  sheetInfo?: { template?: { controls?: FormControl[] }; relationControls?: FormControl[] };
+}
+
 const DISPLAY_LIST = [
   {
     text: _l('滚动'),
@@ -22,7 +33,7 @@ const DISPLAY_LIST = [
   },
 ];
 
-export default function SubListStyle(props) {
+export default function SubListStyle(props: SubListStyleProps) {
   const { data, onChange } = props;
   const {
     showtype = '1',
@@ -36,9 +47,9 @@ export default function SubListStyle(props) {
   } = getAdvanceSetting(data);
   const freezeIds = getAdvanceSetting(data, 'freezeids') || [];
 
-  const { mode, sheetInfo } = window.subListSheetConfig[data.controlId] || {};
+  const { mode, sheetInfo } = (window as typeof window & { subListSheetConfig: Record<string, SubListSheetConfig> }).subListSheetConfig[data.controlId] || {};
   const isRelateTable = mode === 'relate' || detailworksheettype !== '2';
-  const tableControls =
+  const tableControls: FormControl[] =
     _.get(sheetInfo, ['template', 'controls']) || _.get(sheetInfo, 'relationControls') || data.relationControls || [];
   const tableData = tableControls
     .filter(c => c.type === 29 && c.dataSource === data.dataSource && c.enumDefault === 1)
@@ -152,7 +163,7 @@ export default function SubListStyle(props) {
             attr="blankrow"
             maxNum={Number(rownum) || 15}
             minCount={0}
-            onChange={value => {
+            onChange={(value: FormControl) => {
               let tempRow = getAdvanceSetting(value, 'blankrow');
 
               if (Number(tempRow) > Number(rownum)) {
@@ -174,7 +185,7 @@ export default function SubListStyle(props) {
             data={handleAdvancedSettingChange(data, { rownum })}
             attr="rownum"
             maxNum={200}
-            onChange={value => {
+            onChange={(value: FormControl) => {
               let tempRowNum = getAdvanceSetting(value, 'rownum');
 
               if (Number(tempRowNum) < Number(blankrow)) {

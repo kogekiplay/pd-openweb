@@ -53,7 +53,7 @@ export const WrapNav = styled.div`
   .addRole {
     margin: var(--space-1) var(--space-3);
     padding: var(--space-2);
-    border-radius: 24px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--color-border-primary);
     &:hover {
       color: var(--color-primary-text);
@@ -131,7 +131,7 @@ export const WrapNav = styled.div`
           padding: 0 6px;
           color: var(--color-primary-text);
           background: var(--color-primary-10);
-          border-radius: 11px;
+          border-radius: var(--radius-pill);
           line-height: 22px;
           height: 22px;
           font-size: var(--font-sm);

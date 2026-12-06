@@ -16,7 +16,7 @@ export default () => {
 
   return (
     <Routes>
-      {genHeaderRouteComponent(PAGE_HEADER_ROUTE_CONFIG, params => {
+      {genHeaderRouteComponent(PAGE_HEADER_ROUTE_CONFIG, (params: Parameters<typeof formatPortalHref>[0]) => {
         formatPortalHref(params);
       })}
     </Routes>

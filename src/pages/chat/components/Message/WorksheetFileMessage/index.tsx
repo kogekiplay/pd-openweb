@@ -3,8 +3,17 @@ import _ from 'lodash';
 import homeAppAjax from 'src/api/homeApp';
 import worksheetAjax from 'src/api/worksheet';
 
-export default class WorksheetFileMessage extends Component<any, any> {
-  constructor(props) {
+interface WorksheetFileMessageProps {
+  message: import('../../../redux/types').ChatMessage;
+  session?: import('../../../redux/types').ChatSession | undefined;
+}
+
+interface WorksheetFileMessageState {
+  from?: string | string[] | undefined;
+}
+
+export default class WorksheetFileMessage extends Component<WorksheetFileMessageProps, WorksheetFileMessageState> {
+  constructor(props: WorksheetFileMessageProps) {
     super(props);
     this.state = {};
   }
@@ -13,11 +22,11 @@ export default class WorksheetFileMessage extends Component<any, any> {
   }
   handleOpenWorksheet() {
     const { card } = this.props.message;
-    window.open(card.url);
+    window.open(card!.url);
   }
   loadFrom() {
     const { card = {} } = this.props.message;
-    const { from, appId, worksheetId } = card.extra || {};
+    const { from, appId, worksheetId } = (card.extra as { from?: string; appId?: string; worksheetId?: string }) || {};
 
     if (!appId && !worksheetId) {
       this.setState({
@@ -28,7 +37,7 @@ export default class WorksheetFileMessage extends Component<any, any> {
 
     let promise;
 
-    if (_.includes(['report', 'customPage', 'chatbot'], from)) {
+    if (_.includes(['report', 'customPage', 'chatbot'], from!)) {
       promise = homeAppAjax.getApp({ appId }).then(data => _l('"%0"应用', data.name));
     } else {
       promise = worksheetAjax.getWorksheetInfo({ worksheetId }).then(data => _l('"%0"工作表', data.name));
@@ -52,8 +61,8 @@ export default class WorksheetFileMessage extends Component<any, any> {
           <i className="fileIcon-worksheet" style={{ width: 40 }} />
         </div>
         <div className="Message-fileInfo">
-          <div className="Message-fileName">{card.title}</div>
-          <div className="Message-fileSize ellipsis">{_l('来自%0', this.state.from)}</div>
+          <div className="Message-fileName">{card!.title}</div>
+          <div className="Message-fileSize ellipsis">{_l('来自%0', this.state.from as string | undefined)}</div>
         </div>
       </div>
     );

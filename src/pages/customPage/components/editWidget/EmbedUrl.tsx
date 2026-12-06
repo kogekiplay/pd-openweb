@@ -53,7 +53,7 @@ const ContentWrap = styled(FlexCenter)`
     color: var(--color-primary-text);
     background-color: var(--color-background-card);
     border: none;
-    border-radius: 24px;
+    border-radius: var(--radius-pill);
     &:hover {
       color: var(--color-primary-dark);
     }

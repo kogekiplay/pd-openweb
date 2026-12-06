@@ -23,7 +23,7 @@ const Container = styled.div`
   }
 `;
 
-const PercentSlider = ({ percent, dimension = 100 }) => {
+const PercentSlider = ({ percent, dimension = 100 }: { percent: number; dimension?: number }) => {
   const sliderValue = Number(percent * dimension).toFixed(4);
   const displayValue = Number(percent).toFixed(4);
 

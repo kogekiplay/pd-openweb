@@ -6,7 +6,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
-import { Button, Dialog, LoadDiv, MenuItem } from 'ming-ui';
+import { Button, Dialog, Icon, LoadDiv, MenuItem } from 'ming-ui';
 import paymentAjax from 'src/api/payment.js';
 import { agreeOrRefuseRefundConfirm } from 'src/pages/Admin/pay/components/MobileRefundModal';
 import { refundConfirmFunc } from 'src/pages/Admin/pay/components/MobileRefundModal';
@@ -319,7 +319,7 @@ export default function PayLog(props) {
     return (
       <EmptyWrap className="flexColumn valignWrapper h100">
         <div className="iconWrap flexRow justifyContentCenter alignItemsCenter">
-          <i className="icon icon-sp_account_balance_wallet_white Font50 textWhite" />
+          <Icon icon="sp_account_balance_wallet_white" className="Font50 textWhite" />
         </div>
         <div className="Font15 textTertiary mTop20 bold">{isMobile ? _l('暂无付款') : _l('暂无订单')}</div>
       </EmptyWrap>
@@ -528,7 +528,7 @@ export default function PayLog(props) {
                 className="mobileMore"
                 onClick={() => setState({ showCancelOrder: true, cancelOrderId: payOrder.orderId })}
               >
-                <i className="icon icon-more_horiz Font20 LineHeight32" />
+                <Icon icon="more_horiz" className="Font20 LineHeight32" />
               </More>
             )}
           </div>
@@ -605,7 +605,7 @@ export default function PayLog(props) {
                   alert(_l('链接已复制'));
                 }}
               >
-                <i className="icon icon-add_link Font22 LineHeight36 mRight8 TxtMiddle" />
+                <Icon icon="add_link" className="Font22 LineHeight36 mRight8 TxtMiddle" />
                 <span className="TxtMiddle">{_l('获取支付链接')}</span>
               </Btn>
               {/* 下单人和管理员都可以取消订单 */}
@@ -630,7 +630,7 @@ export default function PayLog(props) {
                   )}
                 >
                   <More>
-                    <i className="icon icon-more_horiz Font20 LineHeight36" />
+                    <Icon icon="more_horiz" className="Font20 LineHeight36" />
                   </More>
                 </Trigger>
               )}
@@ -672,7 +672,7 @@ export default function PayLog(props) {
           >
             <SelectPayStatusWrap>
               <span>{(_.find(selectPayStatusList, v => v.key === selectStatus) || { text: _l('待支付') }).text}</span>
-              <i className="icon icon-arrow-down mLeft4" />
+              <Icon icon="arrow-down" className="mLeft4" />
             </SelectPayStatusWrap>
           </Trigger>
         )}

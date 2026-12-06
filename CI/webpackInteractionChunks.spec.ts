@@ -33,7 +33,8 @@ type CacheGroup = {
   test: (module: Resource) => boolean;
   name?: false | string;
   priority?: number;
-  chunks?: string;
+  chunks?: string | ((chunk: import('webpack').Chunk) => boolean);
+  enforce?: boolean;
   minChunks?: number;
   minSize?: number;
 };
@@ -60,9 +61,11 @@ for (const directory of ['components/RelateRecordTable', 'components/WorksheetTa
   assert.equal(groups['mobileWorksheet']!.test(module), true, directory);
 }
 assert.equal(groups['mobileWorksheet']!.priority, 55);
-assert.equal(groups['mobileColdRoutes']!.priority, 80);
-assert.equal(groups['mobileColdRoutes']!.chunks, 'async');
-assert.equal(groups['mobileColdRoutes']!.minChunks, 2);
+assert.equal(groups['mobileRoutes']!.priority, 110);
+assert.equal(typeof groups['mobileRoutes']!.chunks, 'function');
+assert.equal(groups['mobileRoutes']!.minChunks, 1);
+assert.equal(groups['mobileRoutes']!.minSize, 0);
+assert.equal(groups['mobileRoutes']!.enforce, true);
 assert.equal(groups['otherEntryScripts']!.chunks, 'all');
 assert.equal(groups['otherEntryScripts']!.name, false);
 assert.equal(groups['otherEntryScripts']!.minChunks, 2);
@@ -123,6 +126,8 @@ async function verifyDesktopEntryAndFileIcons() {
     write('src/common/mdcss/newfileIcons/file.png', icon);
     write('src/common/mdcss/other/small.png', icon);
     write('src/pages/chat/containers/ChatList/icons/chat_score.png', icon);
+    const calendar = fs.readFileSync(path.resolve(__dirname, '../src/pages/chat/containers/ChatList/icons/chat_calendar.png'));
+    write('src/pages/chat/containers/ChatList/icons/chat_calendar.png', calendar);
     write('src/pages/chat/containers/ChatList/icons/chat_other.png', icon);
     const font = fs.readFileSync(path.resolve(__dirname, '../src/components/emotion/emotion.ttf'));
     assert.equal(font.length, 2512);
@@ -132,6 +137,7 @@ async function verifyDesktopEntryAndFileIcons() {
     write('entry.js', `
       globalThis.assets = [require('./src/common/mdcss/newfileIcons/file.png'), require('./src/common/mdcss/other/small.png'),
         require('./src/pages/chat/containers/ChatList/icons/chat_score.png'), require('./src/pages/chat/containers/ChatList/icons/chat_other.png'),
+        require('./src/pages/chat/containers/ChatList/icons/chat_calendar.png'),
         require('./src/components/emotion/emotion.ttf')];
       globalThis.shared = require('./${sharedModule}');
       globalThis.openRoute = () => import('./route');
@@ -189,7 +195,7 @@ async function verifyDesktopEntryAndFileIcons() {
     assert.deepEqual(fs.readFileSync(path.join(directory, asset.name)), icon);
     assert.ok(!compilation.getAssets().some(item => /^static\/small\./.test(item.name)));
     assert.ok(!compilation.getAssets().some(item => /^static\/chat_other\./.test(item.name)));
-    for (const [name, contents] of [['chat_score', icon], ['emotion', font]] as const) {
+    for (const [name, contents] of [['chat_score', icon], ['chat_calendar', calendar], ['emotion', font]] as const) {
       const emitted = compilation.getAssets().find(item => item.name.startsWith(`static/${name}.`));
       assert.ok(emitted);
       assert.deepEqual(fs.readFileSync(path.join(directory, emitted.name)), contents);
@@ -208,8 +214,67 @@ async function verifyDesktopEntryAndFileIcons() {
   }
 }
 
-verifyDesktopEntryAndFileIcons().then(() => {
-  console.log('Interaction boundaries, consumer-specific desktop chunks and external file icons verified');
+async function verifyScopedMinify() {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'webpack-entry-minify-'));
+  const app = 'globalThis.run = function (number) { var hidden = number + 1; return hidden + hidden; };';
+  const before = new Map<string, string>();
+  const capture = {
+    apply(compiler: import('webpack').Compiler) {
+      compiler.hooks.thisCompilation.tap('CaptureEsbuildOutput', compilation => {
+        compilation.hooks.processAssets.tap({
+          name: 'CaptureEsbuildOutput',
+          stage: webpack.Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 0.5,
+        }, () => {
+          for (const asset of compilation.getAssets()) before.set(asset.name, asset.source.source().toString());
+        });
+      });
+    },
+  };
+  try {
+    fs.writeFileSync(path.join(directory, 'desktop.js'), app);
+    fs.writeFileSync(path.join(directory, 'other.js'), app.replace('run', 'other'));
+    const compiler = webpack({
+      context: directory,
+      mode: 'production',
+      devtool: 'hidden-source-map',
+      entry: { 'index-a': './desktop.js', other: './other.js' },
+      output: { path: directory, filename: '[name].[contenthash:8].js' },
+      optimization: make('').optimization,
+      plugins: [capture],
+    });
+    assert.ok(compiler);
+    const stats = await new Promise<import('webpack').Stats>((resolve, reject) => {
+      compiler.run((error, result) => compiler.close(closeError => {
+        if (error || closeError || !result) reject(error ?? closeError ?? new Error('Missing stats'));
+        else resolve(result);
+      }));
+    });
+    assert.equal(stats.hasErrors(), false, stats.toString({ all: false, errors: true }));
+    const { compilation } = stats;
+    const entryFile = (name: string) => {
+      const filename = compilation.entrypoints.get(name)?.getEntrypointChunk().files.values().next().value;
+      assert.ok(filename);
+      return filename;
+    };
+    const run = entryFile('index-a');
+    const other = entryFile('other');
+    const esbuild = [...before].find(([filename]) => filename.startsWith('index-a.'))?.[1];
+    assert.ok(esbuild);
+    const terser: typeof import('terser') = require('terser');
+    const expected = await terser.minify(esbuild, { ecma: 2022, compress: { passes: 2 }, mangle: true });
+    assert.equal(fs.readFileSync(path.join(directory, run), 'utf8'), expected.code);
+    assert.equal(fs.readFileSync(path.join(directory, other), 'utf8'), [...before].find(([filename]) => filename.startsWith('other.'))?.[1]);
+    const sourceMap = JSON.parse(fs.readFileSync(path.join(directory, `${run}.map`), 'utf8'));
+    assert.ok(sourceMap.sources.some((name: string) => name.endsWith('/desktop.js')));
+    assert.ok(sourceMap.sourcesContent.includes(app));
+    assert.ok(sourceMap.mappings.length);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+Promise.all([verifyDesktopEntryAndFileIcons(), verifyScopedMinify()]).then(() => {
+  console.log('Interaction boundaries, scoped minification with source maps and external file icons verified');
 }).catch(error => {
   console.error(error);
   process.exitCode = 1;

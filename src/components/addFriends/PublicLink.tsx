@@ -19,8 +19,25 @@ const DISPLAY_OPTIONS = [
   },
 ];
 
-export default class PublicLink extends Component<any, any> {
-  constructor(props) {
+interface PublicLinkProps {
+  projectId?: string | undefined;
+  fromType: number;
+  tokens?: string[] | undefined;
+  url?: string | undefined;
+  code?: string | undefined;
+  showInviteRules?: boolean | undefined;
+  setInfo: (info: { url?: string, tokens?: string[], code?: string | undefined }) => void;
+  setDetailMode: (mode: (typeof DETAIL_MODE)[keyof typeof DETAIL_MODE]) => void;
+}
+
+interface PublicLinkState {
+  loading: boolean;
+  expireHours: number | undefined;
+  showDialogSettingInviteRules: boolean;
+}
+
+export default class PublicLink extends Component<PublicLinkProps, PublicLinkState> {
+  constructor(props: PublicLinkProps) {
     super(props);
     this.state = {
       loading: false,
@@ -66,7 +83,7 @@ export default class PublicLink extends Component<any, any> {
       });
   };
 
-  updateHours = value => {
+  updateHours = (value: number | undefined) => {
     const { tokens } = this.props;
     this.setState(
       {
@@ -148,7 +165,7 @@ export default class PublicLink extends Component<any, any> {
                 <span
                   className="Hand"
                   onClick={() => {
-                    copy(code);
+                    copy(code!);
                     alert(_l('复制成功'));
                   }}
                 >
@@ -174,7 +191,7 @@ export default class PublicLink extends Component<any, any> {
         {showDialogSettingInviteRules && (
           <DialogSettingInviteRules
             showDialogSettingInviteRules={showDialogSettingInviteRules}
-            setValue={({ showDialogSettingInviteRules }) => this.setState({ showDialogSettingInviteRules })}
+            setValue={({ showDialogSettingInviteRules }: Pick<PublicLinkState, 'showDialogSettingInviteRules'>) => this.setState({ showDialogSettingInviteRules })}
             projectId={projectId}
           />
         )}

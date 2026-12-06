@@ -2218,7 +2218,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
 
     if (this.state.loadError) {
       return (
-        <div role="alert" className="pAll24">
+        <div role="alert" style={{ padding: 'var(--space-6)' }}>
           <div>{this.state.loadError}</div>
           <button
             onClick={() => {
@@ -2455,7 +2455,7 @@ export const Entry = () => {
     );
   if (loadError)
     return (
-      <div role="alert" className="pAll24">
+      <div role="alert" style={{ padding: 'var(--space-6)' }}>
         {loadError}
         <button onClick={() => window.location.reload()}>{_l('重试')}</button>
       </div>

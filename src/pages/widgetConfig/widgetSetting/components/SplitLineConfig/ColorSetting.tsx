@@ -1,6 +1,13 @@
 import styled from 'styled-components';
 import { ColorPicker } from 'ming-ui';
 
+interface ColorSettingProps {
+  defaultValue: string;
+  value?: string;
+  onChange: (color: string) => void;
+  themeFollow?: boolean;
+}
+
 const ColorBox = styled.div`
   width: 100px;
   height: 32px;
@@ -29,7 +36,7 @@ const ColorBox = styled.div`
   }
 `;
 
-export default function ColorSetting(props) {
+export default function ColorSetting(props: ColorSettingProps) {
   const { defaultValue, value, onChange, themeFollow } = props;
 
   return (
@@ -43,7 +50,7 @@ export default function ColorSetting(props) {
       sysColor
       isPopupBody
       value={value}
-      onChange={value => onChange(value)}
+      onChange={(value: string) => onChange(value)}
     >
       <ColorBox background={value}>
         <div className="boxBg"></div>

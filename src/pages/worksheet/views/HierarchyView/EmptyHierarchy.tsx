@@ -4,6 +4,14 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Input } from 'ming-ui';
 
+interface EmptyHierarchyProps {
+  allowAdd?: boolean;
+  onAdd: () => void;
+  layersName: string[];
+  updateLayersName: (layers: string[]) => void;
+  needTitle?: boolean;
+}
+
 const EmptyHierarchyWrap = styled.div`
   .ming.Input {
     border: none;
@@ -48,7 +56,7 @@ const EmptyHierarchyWrap = styled.div`
   }
 `;
 
-export default function EmptyHierarchy({ allowAdd, onAdd, layersName, updateLayersName, needTitle = true }) {
+export default function EmptyHierarchy({ allowAdd, onAdd, layersName, updateLayersName, needTitle = true }: EmptyHierarchyProps) {
   const [isEdit, setEdit] = useState(false);
   const [value, setValue] = useState(layersName[0] || '');
   return (

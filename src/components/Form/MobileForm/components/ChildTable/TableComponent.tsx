@@ -28,7 +28,7 @@ export const TableWrap = styled(Table)`
     ${({ h5height }) => (h5height === '2' || h5height === '3') && 'font-size: 1em !important;'};
     color: var(--color-text-title) !important;
     border: 1px solid var(--color-border-secondary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     overflow: hidden;
     ${({ noData }) => (noData ? 'border-bottom:none' : '')}
   }

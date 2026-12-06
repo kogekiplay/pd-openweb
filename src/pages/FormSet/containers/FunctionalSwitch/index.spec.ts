@@ -2,7 +2,8 @@
 const assert = require('node:assert/strict'),
   cp = require('node:child_process'),
   path = require('node:path'),
-  fs = require('node:fs');
+  fs = require('node:fs'),
+  vm = require('node:vm');
 const h = require('../../../../../scripts/spec-fixtures/functionalSwitchLoader.ts');
 let checks = 0;
 async function check(name, fn) {
@@ -13,6 +14,47 @@ async function check(name, fn) {
 async function compare(run) {
   assert.deepEqual(await run(h.current), await run(h.previous));
 }
+
+function verifyStandaloneWidget(source: string, filename: string) {
+  const styles: string[] = [];
+  const urlPolyfill = 'src/common/urlCanParsePolyfill';
+  class LegacyURL extends URL {}
+  Object.defineProperty(LegacyURL, 'canParse', { value: undefined, configurable: true, writable: true });
+  const bindings = { URL: LegacyURL, window: {}, exports: {} };
+  const context = vm.createContext({
+    ...bindings,
+    require(request: string) {
+      if (request === './env') return { ensureThirdPartyIntegrationFlags() {} };
+      if (request === urlPolyfill) return polyfill;
+      if (request.startsWith('src/common/mdcss/')) {
+        styles.push(request);
+        return {};
+      }
+      throw new Error(`Unexpected widget dependency ${request}`);
+    },
+  });
+  const polyfillPath = `${urlPolyfill}.ts`;
+  const polyfill = vm.runInContext(
+    `(() => { const exports = {}; ${h.compile(fs.readFileSync(path.join(h.ROOT, polyfillPath), 'utf8'), polyfillPath)}; return exports; })()`,
+    context,
+  );
+  vm.runInContext('delete Object.hasOwn; delete Array.prototype.at; delete String.prototype.at;', context);
+  vm.runInContext(h.compile(`${source}\nloadStyles();`, filename), context);
+  assert.equal(vm.runInContext("URL.canParse('/form', 'https://example.test')", context), true);
+  assert.equal(vm.runInContext("URL.canParse('/form')", context), false);
+  assert.equal(vm.runInContext("Object.hasOwn({ value: 1 }, 'value')", context), true);
+  assert.equal(vm.runInContext("Object.hasOwn(Object.create({ value: 1 }), 'value')", context), false);
+  assert.equal(vm.runInContext('[1, 2].at(-1)', context), 2);
+  assert.equal(vm.runInContext("'form'.at(-1)", context), 'm');
+  assert.equal(vm.runInContext('typeof window.MingoEntry.mount', context), 'function');
+  assert.deepEqual(styles, [
+    'src/common/mdcss/themes/theme-default.less',
+    'src/common/mdcss/themes/theme-dark.less',
+    'src/common/mdcss/iconfont/mdfont.css',
+    'src/common/mdcss/mingoEntryUtilities.css',
+  ]);
+}
+
 async function ready(source, configure = (_rows: any[]) => {}, props = {}, options = {}) {
   const s = h.renderer(source, props, options);
   const pushEvent = s.events.push.bind(s.events);
@@ -518,14 +560,23 @@ async function main() {
         if (version === 'old') assert.match(r.stderr, /network-fail/);
       }
   });
-  await check('native storage shims erase identically and workflow usage decoder keeps opaque metadata', async () => {
+  await check('storage shims retain Babel parity, the standalone widget installs its WebView guards, and workflow usage keeps opaque metadata', async () => {
     for (const rel of ['src/common/cookies.ts', 'src/pages/embed/mingoEntry/widgetEntry.ts']) {
       const old = cp.execFileSync('git', ['show', `${h.BASE}:${rel}`], { cwd: h.ROOT, encoding: 'utf8' });
       const current = fs.readFileSync(path.join(h.ROOT, rel), 'utf8');
       // The storage shim remains type-only. Cookie language behavior intentionally
       // changes in 7.5.5 and is exercised against the old HEAD by hap755-semantic.
-      const shim = source => source.slice(source.indexOf('window.safeLocalStorageSetItem ='), source.indexOf('/**', source.indexOf('window.safeLocalStorageSetItem =')));
-      assert.equal(h.compile(rel === 'src/common/cookies.ts' ? shim(current) : current, rel), h.compile(rel === 'src/common/cookies.ts' ? shim(old) : old, rel), rel);
+      if (rel === 'src/common/cookies.ts') {
+        const shim = source => source.slice(source.indexOf('window.safeLocalStorageSetItem ='), source.indexOf('/**', source.indexOf('window.safeLocalStorageSetItem =')));
+        assert.equal(h.compile(shim(current), rel), h.compile(shim(old), rel), rel);
+      } else {
+        verifyStandaloneWidget(current, rel);
+        const withoutNewStartup = current
+          .replace("import { installUrlCanParse } from 'src/common/urlCanParsePolyfill';\n", '')
+          .replace(/function installStandaloneWebViewBuiltins\(\) \{[\s\S]*?^\}\n\ninstallUrlCanParse\(\);\ninstallStandaloneWebViewBuiltins\(\);\n\n/m, '')
+          .replace("  require('src/common/mdcss/themes/theme-dark.less');\n", '');
+        assert.equal(h.compile(withoutNewStartup, rel), h.compile(old, rel), rel);
+      }
     }
     const s = h.renderer(h.currentDelete, {}, { kind: 'delete' });
     const rows = [{ name: 'Flow', flowNodes: [{ name: 'Node' }], extra: { keep: true } }];

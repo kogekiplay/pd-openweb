@@ -170,13 +170,13 @@ const getEditorPlugins = editorModule =>
 
 const Wrapper = styled.div(
   ({ minHeight, maxWidth, maxHeight, dropdownPanelPosition = {}, width }) => `
-  --ck-color-button-default-hover-background: rgba(0, 0, 0, 0.1);
-  --ck-color-button-on-background: rgba(0, 0, 0, 0.1);
-  --ck-color-button-on-hover-background: rgba(0, 0, 0, 0.1);
+  --ck-color-button-default-hover-background: var(--color-overlay-ink-10);
+  --ck-color-button-on-background: var(--color-overlay-ink-10);
+  --ck-color-button-on-hover-background: var(--color-overlay-ink-10);
   [data-theme='dark'] & {
-    --ck-color-button-default-hover-background: rgba(255, 255, 255, 0.5);
-    --ck-color-button-on-background: rgba(255, 255, 255, 0.5);
-    --ck-color-button-on-hover-background: rgba(255, 255, 255, 0.5);
+    --ck-color-button-default-hover-background: var(--color-overlay-ink-24);
+    --ck-color-button-on-background: var(--color-overlay-ink-24);
+    --ck-color-button-on-hover-background: var(--color-overlay-ink-24);
     --ck-color-base-text: var(--color-text-primary);
   }
   .ck {
@@ -221,7 +221,7 @@ const Wrapper = styled.div(
       .ck-dropdown__panel.ck-dropdown__panel_sw {
         background: var(--color-background-primary) !important;
         border: 1px solid var(--color-border-secondary) !important;
-        box-shadow: 0px 3px 6px 0px rgba(0, 0, 0, 0.16) !important;
+        box-shadow: var(--shadow-md) !important;
       }
       .ck-dropdown__panel.ck-dropdown__panel_ne,
       .ck.ck-dropdown .ck-dropdown__panel.ck-dropdown__panel_se{
@@ -282,7 +282,7 @@ const Wrapper = styled.div(
       .ck-content {
         border: none !important;
         background: var(--color-background-primary) !important;
-        border-radius: none !important;
+        border-radius: 0 !important;
         box-shadow: none !important;
         &.ck-focused {
           background: var(--color-background-primary) !important;
@@ -920,7 +920,7 @@ const RichText = forwardRef((props, ref) => {
     >
       {content}
       {!disabled && loadFailed && (
-        <button type="button" className="ThemeColor3 Hand" onClick={initEditor}>
+        <button type="button" className="colorPrimary Hand" onClick={initEditor}>
           {_l('加载失败，请重试')}
         </button>
       )}

@@ -8,7 +8,16 @@ import { getRelationText } from 'src/pages/widgetConfig/util/index';
 import { useWidgetEvent } from '../../../core/useFormEventManager';
 import List from './List';
 
-const Relation = props => {
+interface RelationProps {
+  from?: number | undefined;
+  disabled?: boolean | undefined;
+  value?: string | undefined;
+  enumDefault: number;
+  formItemId: string;
+  onChange: (value: string) => void;
+}
+
+const Relation = (props: RelationProps) => {
   const { from, disabled, value, enumDefault, formItemId, onChange } = props;
   const [dialogVisible, setDialogVisible] = useState(false);
 
@@ -42,7 +51,7 @@ const Relation = props => {
   /**
    * 删除指定项目
    */
-  const itemOnDelete = (item, i) => {
+  const itemOnDelete = (item: unknown, i: number) => {
     if (!item) {
       return;
     }
@@ -53,7 +62,7 @@ const Relation = props => {
     onChange(JSON.stringify(list));
   };
 
-  const onDialogPick = item => {
+  const onDialogPick = (item: unknown) => {
     const list = _.cloneDeep(JSON.parse(value || '[]'));
 
     list.push(item);

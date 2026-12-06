@@ -3,7 +3,13 @@ import { Input } from 'antd';
 import cx from 'classnames';
 import AutoIcon from '../../../components/Icon';
 
-export default function StrInput({ rule, deleteRule, updateRule }) {
+interface StrInputProps {
+  rule: { controlId: string };
+  deleteRule: () => void;
+  updateRule: (patch: { controlId: string }) => void;
+}
+
+export default function StrInput({ rule, deleteRule, updateRule }: StrInputProps) {
   const { controlId } = rule;
   const [status, setStatus] = useState('');
   const [tempValue, setValue] = useState(controlId);

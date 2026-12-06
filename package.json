@@ -210,6 +210,7 @@
     "serve-handler": "6.1.7",
     "source-map-loader": "^5.0.0",
     "style-loader": "^4.0.0",
+    "terser": "5.51.2",
     "thread-loader": "^4.0.4",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "uglify-js": "3.19.3",

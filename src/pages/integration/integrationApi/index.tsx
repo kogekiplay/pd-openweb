@@ -15,8 +15,13 @@ const Wrap = styled.div`
     }
   }
 `;
-export default class IntegrationApi extends React.Component<any, any> {
-  constructor(props) {
+interface IntegrationApiProps {
+  match?: { params?: { apiId?: string | undefined } | undefined } | undefined;
+  [key: string]: unknown;
+}
+
+export default class IntegrationApi extends React.Component<IntegrationApiProps, any> {
+  constructor(props: IntegrationApiProps) {
     super(props);
   }
 
@@ -36,7 +41,7 @@ export default class IntegrationApi extends React.Component<any, any> {
     /**
      * 删除api
      */
-    const onDel = async item => {
+    const onDel = async (item: { id: string; name: string }) => {
       const cite = await packageVersionAjax.getApiRelationList(
         {
           id: item.id,
@@ -86,7 +91,7 @@ export default class IntegrationApi extends React.Component<any, any> {
           listId={apiId}
           className="apiCont"
           forPage
-          onDel={data => onDel(data)}
+          onDel={(data: Parameters<typeof onDel>[0]) => onDel(data)}
         />
       </Wrap>
     );

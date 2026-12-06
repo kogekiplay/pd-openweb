@@ -41,7 +41,7 @@ const UserItem = styled.div`
   background: var(--color-border-secondary);
   height: 24px;
   line-height: 24px;
-  border-radius: 24px;
+  border-radius: var(--radius-pill);
   padding-right: var(--space-2);
   margin: var(--space-1) 6px 0 0;
   .userHead {
@@ -215,7 +215,7 @@ export default function Users(props) {
                 />
                 {user.fullname}
                 <i
-                  className="icon icon-delete textTertiary Font10 mLeft6 Hand"
+                  className="icon icon-delete textTertiary font10 mLeft6 Hand"
                   onClick={e => {
                     e.stopPropagation();
                     handleChange({ values: values.filter(v => v.accountId !== user.accountId) });

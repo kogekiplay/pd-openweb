@@ -1,3 +1,5 @@
+import type { FormControl } from 'src/utils/controlTypes';
+
 import { Fragment } from 'react';
 import { Checkbox } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
@@ -18,7 +20,7 @@ const DEFAULT_TIP = [
   ),
 ];
 
-export default function SheetDealDataType({ data, onChange }) {
+export default function SheetDealDataType({ data, onChange }: { data: FormControl & { type: number }; onChange: (data: FormControl) => void }) {
   const { type } = data;
   const tip = TIPS[type] || DEFAULT_TIP;
   const { getinput, getsave, createnext } = getAdvanceSetting(data);

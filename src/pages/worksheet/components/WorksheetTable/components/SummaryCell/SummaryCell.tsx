@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import cx from 'classnames';
 import _, { includes } from 'lodash';
 import PropTypes from 'prop-types';
@@ -9,9 +9,11 @@ import { getSummaryInfo } from 'src/utils/record';
 import SummaryContent from './SummaryContent';
 import './SummaryCell.less';
 
+type SummaryCellProps = Record<string, any> & { style?: React.CSSProperties | undefined };
+
 const ClickAwayable = ClickAway;
 
-export default class extends React.Component<any, any> {
+export default class extends React.Component<SummaryCellProps, { menuVisible: boolean }> {
   static override propTypes = {
     style: PropTypes.shape({}),
     control: PropTypes.shape({}),
@@ -20,7 +22,7 @@ export default class extends React.Component<any, any> {
     changeWorksheetSheetViewSummaryType: PropTypes.func,
   };
 
-  constructor(props) {
+  constructor(props: SummaryCellProps) {
     super(props);
     this.state = {
       menuVisible: false,

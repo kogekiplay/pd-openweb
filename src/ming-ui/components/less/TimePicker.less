@@ -36,13 +36,13 @@
     color: var(--color-text-primary);
     font-size: @timpicker-font;
     width: @input-width;
-    border-radius: @ptimepicker-radius;
+    border-radius: var(--radius-sm);
   }
   // 下拉面板输入框
   &-panel-input {
     width: @select-item-width*2;
-    border-top-left-radius: @ptimepicker-radius;
-    border-top-right-radius: @ptimepicker-radius;
+    border-top-left-radius: var(--radius-sm);
+    border-top-right-radius: var(--radius-sm);
   }
   // 尺寸
   &-panel--small {
@@ -79,8 +79,8 @@
     position: relative;
     display: flex;
     background-color: var(--color-background-primary);
-    border-bottom-left-radius: @ptimepicker-radius;
-    border-bottom-right-radius: @ptimepicker-radius;
+    border-bottom-left-radius: var(--radius-sm);
+    border-bottom-right-radius: var(--radius-sm);
     border-left: 1px solid var(--color-border-primary);
     border-right: 1px solid var(--color-border-primary);
     border-bottom: 1px solid var(--color-border-primary);

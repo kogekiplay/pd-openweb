@@ -10,23 +10,28 @@ import { FILTER_CONDITION_TYPE } from 'src/pages/worksheet/common/WorkSheetFilte
 
 const Item = styled.div`
   .controlName {
-    color: ${({ requiredError }) => (requiredError ? 'red' : 'var(--color-text-title)')};
+    color: ${({ requiredError }) => (requiredError ? 'var(--color-error-text)' : 'var(--color-text-title)')};
   }
 `;
 
 const Con = styled.div`
   .header {
-    padding: 0 15px 10px;
+    padding: 0 calc(15px + env(safe-area-inset-right, 0px)) 10px 15px;
     justify-content: flex-end;
   }
   .close {
     font-weight: bold;
-    padding: 5px;
-    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: var(--radius-circle);
     background-color: var(--color-border-secondary);
   }
   .body {
-    padding: 15px;
+    padding: 15px calc(15px + env(safe-area-inset-right, 0px)) 15px 15px;
     overflow: auto;
     .controlWrapper {
       margin-bottom: var(--space-5);
@@ -40,6 +45,8 @@ const Con = styled.div`
   }
   .footer {
     border-top: 1px solid var(--color-border-secondary);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
     .flex {
       padding: 10px;
     }

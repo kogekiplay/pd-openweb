@@ -72,9 +72,7 @@ const FormCard = styled.div`
   padding: 48px;
   background: var(--color-background-primary);
   border-radius: var(--radius-xl);
-  box-shadow:
-    rgba(0, 0, 0, 0.1) 0px 3px 8px 0px,
-    rgba(0, 0, 0, 0.06) 0px 0px 2px 0px;
+  box-shadow: var(--shadow-md);
 
   .lineHeight20 {
     line-height: 20px;

@@ -5,6 +5,18 @@ import { bool, func, string } from 'prop-types';
 import Icon from 'ming-ui/components/Icon';
 import './index.less';
 
+interface SwitchProps {
+  disabledClose: boolean;
+  status: string;
+  pending: boolean;
+  isRefresh: boolean;
+  isNew: boolean;
+  className?: string;
+  switchStatus: () => void;
+  publishFlow: () => void;
+  refreshPublish: () => void;
+}
+
 const STATUS2TEXT: Record<string, string> = {
   active: _l('运行中%03001'),
   close: _l('已关闭%03002'),
@@ -14,7 +26,7 @@ export interface SwitchState {
   disabled: boolean;
 }
 
-export default class Switch extends Component<any, SwitchState> {
+export default class Switch extends Component<SwitchProps, SwitchState> {
   static override propTypes = {
     /** 是否禁止关闭 */
     disabledClose: bool,
@@ -50,7 +62,7 @@ export default class Switch extends Component<any, SwitchState> {
     disabled: false,
   };
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: SwitchProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (!this.props.pending && prevProps.pending) {
         this.setState({

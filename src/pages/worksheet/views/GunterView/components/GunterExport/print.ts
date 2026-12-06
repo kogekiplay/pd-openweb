@@ -1,116 +1,53 @@
 import domtoimage from 'dom-to-image';
 import { saveAs } from 'file-saver';
 
-const printImage = el => {
-  return new Promise(resolve => {
-    domtoimage
-      .toPng(el)
-      .then(dataUrl => {
-        let img = new Image();
-
-        img.onload = () => {
-          resolve(img);
-        };
-
-        img.src = dataUrl;
-      })
-      .catch(error => {
-        console.error('oops, something went wrong!', error);
-        resolve();
-      });
+async function printImage(element: HTMLElement): Promise<HTMLImageElement> {
+  const dataUrl = await domtoimage.toPng(element);
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('Could not decode a Gantt export image'));
+    image.src = dataUrl;
   });
-};
-
-class Canvas {
-  declare ctx: CanvasRenderingContext2D | null;
-  declare canvas: HTMLCanvasElement;
-
-  constructor(config: Record<string, any> = {}) {
-    this.canvas = document.createElement('canvas');
-    this.canvas.width = config.bgWidth;
-    this.canvas.height = config.bgHeight;
-    this.ctx = this.canvas.getContext('2d');
-    this.title = config.title;
-  }
-  async mergeRun(els) {
-    const imgSrcs = els.map(({ el }) => printImage(el));
-    const imgEles = await Promise.all(imgSrcs);
-    imgEles.forEach((item, index) => {
-      if (item) {
-        const { x = 0, y = 0 } = els[index];
-        const { offsetWidth, offsetHeight } = els[index].el;
-        this.ctx.drawImage(item, x, y, offsetWidth, offsetHeight);
-      }
-    });
-  }
-  download() {
-    return new Promise((resolve, reject) => {
-      this.canvas.toBlob(blob => {
-        try {
-          saveAs(blob, this.title);
-          setTimeout(() => {
-            resolve(blob);
-          }, 1000);
-        } catch (err) {
-          console.log(err);
-          reject();
-        }
-      });
-    });
-  }
 }
 
-const printGunter = (name: string) => {
-  return new Promise(resolve => {
-    const directoryHeader = document.querySelector('.gunterDirectoryHeader');
-    const groupingScroller = document.querySelector('.gunterGroupingScroller');
-    const chartHeader = document.querySelector('.gunterChartHeader .headerScroll');
-    const chartScroller = document.querySelector('.gunterChartScroller');
+function exportElement(selector: string): HTMLElement {
+  const element = document.querySelector<HTMLElement>(selector);
+  if (!element) throw new Error(`Missing Gantt export element ${selector}`);
+  return element;
+}
 
-    const gunter = new Canvas({
-      bgWidth: groupingScroller.offsetWidth + chartHeader.offsetWidth,
-      bgHeight: directoryHeader.offsetHeight + groupingScroller.offsetHeight,
-      title: name,
+export default async function printGunter(name: string): Promise<boolean> {
+  const directoryHeader = exportElement('.gunterDirectoryHeader');
+  const groupingScroller = exportElement('.gunterGroupingScroller');
+  const chartHeader = exportElement('.gunterChartHeader .headerScroll');
+  const chartScroller = exportElement('.gunterChartScroller');
+  const canvas = document.createElement('canvas');
+  canvas.width = groupingScroller.offsetWidth + chartHeader.offsetWidth;
+  canvas.height = directoryHeader.offsetHeight + groupingScroller.offsetHeight;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Could not create the Gantt export canvas');
+
+  const frames = [
+    { element: directoryHeader, x: 0, y: 0 },
+    { element: groupingScroller, x: 0, y: directoryHeader.offsetHeight },
+    { element: chartHeader, x: directoryHeader.offsetWidth, y: 0 },
+    { element: chartScroller, x: directoryHeader.offsetWidth, y: chartHeader.offsetHeight },
+  ];
+  const images = await Promise.all(frames.map(async frame => ({ ...frame, image: await printImage(frame.element) })));
+  for (const { element, image, x, y } of images) {
+    context.drawImage(image, x, y, element.offsetWidth, element.offsetHeight);
+  }
+
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(value => {
+      if (value) resolve(value);
+      else reject(new Error('Could not encode the Gantt export canvas'));
     });
-
-    gunter
-      .mergeRun([
-        {
-          el: directoryHeader,
-          x: 0,
-          y: 0,
-        },
-        {
-          el: groupingScroller,
-          x: 0,
-          y: directoryHeader.offsetHeight,
-        },
-        {
-          el: chartHeader,
-          x: directoryHeader.offsetWidth,
-          y: 0,
-        },
-        {
-          el: chartScroller,
-          x: directoryHeader.offsetWidth,
-          y: chartHeader.offsetHeight,
-        },
-      ])
-      .then(() => {
-        gunter
-          .download()
-          .then(blob => {
-            if (blob) {
-              window.close();
-            } else {
-              resolve(true);
-            }
-          })
-          .catch(() => {
-            resolve(true);
-          });
-      });
   });
-};
-
-export default printGunter;
+  saveAs(blob, name);
+  // FileSaver dispatches the download asynchronously in browsers that support the download attribute.
+  await new Promise<void>(resolve => setTimeout(resolve, 1000));
+  window.close();
+  return false;
+}

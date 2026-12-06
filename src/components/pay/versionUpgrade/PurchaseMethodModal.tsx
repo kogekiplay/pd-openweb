@@ -30,13 +30,13 @@ const DialogWrap = styled(Dialog)`
   }
   .methodItem {
     border: 1px solid var(--color-border-secondary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     margin-right: 25px;
     padding: 42px 30px var(--space-5) 25px;
     box-sizing: border-box;
     &:hover {
       cursor: pointer;
-      box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.08);
+      box-shadow: var(--shadow-md);
     }
     &:last-child {
       margin-right: 0px;
@@ -67,7 +67,7 @@ const mathods = [
   {
     type: 'consultant',
     icon: 'icon-history_edu',
-    iconColor: '#1677ff',
+    iconColor: 'var(--color-primary)',
     title: _l('联系顾问购买'),
     description: _l('适合具备自主搭建应用能力的客户'),
   },

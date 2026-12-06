@@ -49,7 +49,7 @@ const ToolsWrap = styled.ul`
   align-items: center;
   padding: 6px 0;
   background-color: var(--color-background-primary);
-  border-radius: 0 0 6px 6px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   box-shadow: var(--shadow-sm);
   &.tabs,
   &.card,
@@ -300,8 +300,8 @@ export default function Tools(props) {
               }
             }}
           >
-            <i className={`icon-${getIcon(type, icon)} Font18 current`}></i>
-            {isSwitchButton(type) && <i className={`icon-${getIcon(type, icon, true)} Font18 next`}></i>}
+            <Icon icon={getIcon(type, icon)} className="Font18 current" />
+            {isSwitchButton(type) && <Icon icon={getIcon(type, icon, true)} className="Font18 next" />}
           </li>
         </Tooltip>
       );

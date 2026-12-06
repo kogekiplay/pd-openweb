@@ -296,8 +296,9 @@ class FolderDetail extends Component<any, any> {
         {data.isAdmin && (
           <Tooltip title={_l('添加项目管理员')}>
             <span>
-              <i
-                className="icon-task-add-member-circle pointer colorPrimary"
+              <Icon
+                icon="task-add-member-circle"
+                className="pointer colorPrimary"
                 onClick={evt => this.addFolderMembersEvents(evt, true)}
               />
             </span>
@@ -420,8 +421,9 @@ class FolderDetail extends Component<any, any> {
         {data.isAdmin && (
           <Tooltip title={_l('添加项目成员')}>
             <span>
-              <i
-                className="icon-task-add-member-circle pointer colorPrimary"
+              <Icon
+                icon="task-add-member-circle"
+                className="pointer colorPrimary"
                 onClick={evt => this.addFolderMembersEvents(evt, false)}
               />
             </span>
@@ -1041,7 +1043,7 @@ class FolderDetail extends Component<any, any> {
                   );
                 }}
               >
-                <i className="icon-help Font16" />
+                <Icon icon="help" className="Font16" />
               </Tooltip>
             </div>
             <div className="flexRow mTop6">
@@ -1059,7 +1061,7 @@ class FolderDetail extends Component<any, any> {
             <div className="folderDetailLine" />
             <div className="folderDetailRange">
               <div className="folderDetailRangeLabel">
-                <i className="icon-folder-public Font14" /> {_l('项目公开范围：')}
+                <Icon icon="folder-public" className="Font14" /> {_l('项目公开范围：')}
               </div>
               <div className="folderDetailRanges">
                 <span className="folderDetailRangesDesc">
@@ -1107,7 +1109,7 @@ class FolderDetail extends Component<any, any> {
                   className={cx('isOnlyLook', { checked: onlyLook })}
                   onClick={() => this.setState({ onlyLook: !onlyLook })}
                 >
-                  <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                  <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                   {_l('只显示和我有关')}
                 </span>
               )}

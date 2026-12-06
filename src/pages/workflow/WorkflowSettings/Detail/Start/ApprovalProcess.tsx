@@ -1,8 +1,13 @@
+import type { ComponentProps } from 'react';
 import { Fragment } from 'react';
 import { pathCompletion } from 'src/utils/common';
 import { ApprovalProcessSettings } from '../components';
 
-export default props => {
+type ApprovalProcessProps = ComponentProps<typeof ApprovalProcessSettings> & {
+  data: { triggerName?: string; triggerId?: string; appName?: string };
+};
+
+export default (props: ApprovalProcessProps) => {
   const { data } = props;
 
   return (

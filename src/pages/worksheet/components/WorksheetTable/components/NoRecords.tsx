@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { useMeasure } from 'react-use';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
@@ -6,6 +6,16 @@ import styled from 'styled-components';
 import CreateByMingoButton from 'src/components/Mingo/ChatBot/CreateByMingoButton';
 import { MINGO_TASK_TYPE } from 'src/components/Mingo/ChatBot/enum';
 import { emitter } from 'src/utils/common';
+
+interface NoRecordsProps {
+  style?: CSSProperties;
+  sheetIsFiltered?: boolean;
+  allowAdd?: boolean;
+  showNewRecord?: () => void;
+  text?: ReactNode;
+  icon?: ReactNode;
+  showGenDataFromMingo?: boolean;
+}
 
 const Con = styled.div`
   position: absolute;
@@ -142,7 +152,7 @@ function EmptyRecordsIllustration() {
   );
 }
 
-export default function NoRecords(props) {
+export default function NoRecords(props: NoRecordsProps) {
   const { style, sheetIsFiltered, allowAdd, showNewRecord, text, icon, showGenDataFromMingo } = props;
   const [ref, { height }] = useMeasure();
   const canCreate = !sheetIsFiltered && Boolean(allowAdd) && typeof showNewRecord === 'function';

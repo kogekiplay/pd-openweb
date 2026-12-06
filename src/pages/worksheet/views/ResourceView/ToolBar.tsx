@@ -6,6 +6,13 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { browserIsMobile } from 'src/utils/common';
 import { resourceTypes, types } from './config';
 
+interface ToolBarProps {
+  left?: string | number;
+  onClick: (action: 'genScreenshot') => void;
+  onChangeType: (type: (typeof resourceTypes)[number]['key']) => void;
+  view: { viewId: string; advancedSetting?: { calendarType?: number } };
+}
+
 const ToolBarWrap = styled.div`
   display: flex;
   align-items: center;
@@ -27,7 +34,7 @@ const ToolBarWrap = styled.div`
   }
 `;
 
-export default function ToolBar(props) {
+export default function ToolBar(props: ToolBarProps) {
   const { onClick, onChangeType, view } = props;
   const isM = browserIsMobile();
   return (

@@ -9,11 +9,11 @@ import { getAppStatusText } from 'src/pages/PageHeader/util';
 import { addBehaviorLog } from 'src/utils/project';
 
 const AppStatus = styled.div`
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   padding: 0 var(--space-2);
   line-height: 22px;
   box-sizing: border-box;
-  background: #515151;
+  background: var(--color-background-inverse);
   color: var(--color-white);
   margin-left: var(--space-2);
   text-align: center;
@@ -22,7 +22,7 @@ const AppStatus = styled.div`
     background: var(--color-text-disabled);
   }
   &.fixed {
-    background: #fd7558;
+    background: var(--color-error-solid);
   }
 `;
 

@@ -5,7 +5,11 @@ import type { RootState } from 'src/redux/types';
 import CalendarDetail from '../modules/calendarDetail';
 import './style.less';
 
-class CalendarDetailEntrypoint extends Component<any, any> {
+interface CalendarDetailEntrypointProps {
+  match: { params: { id?: string | undefined } };
+}
+
+class CalendarDetailEntrypoint extends Component<CalendarDetailEntrypointProps, any> {
   declare el: HTMLDivElement | null | undefined;
 
   override componentDidMount() {
@@ -16,7 +20,7 @@ class CalendarDetailEntrypoint extends Component<any, any> {
     });
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: CalendarDetailEntrypointProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (prevProps.match.params.id !== this.props.match.params.id) {
         CalendarDetail({

@@ -1,8 +1,8 @@
 /* 工作流的「运行中 / 已关闭」开关，以及它旁边的发布按钮。
    只被 WorkflowSettings/Header 用（全仓唯一调用点）。
 
-   【原来什么样】轨道是 100×38 的直角块，主色写死 #01ca83 亮绿，
-   旋钮是 34×34 的方块，压着 rgba(0,0,0,.3) 的双层重投影。
+   【原来什么样】轨道是 100×38 的直角块，主色写死为固定亮绿，
+   旋钮是 34×34 的方块，压着高透明度双层重投影。
    绿色既不跟应用主题，饱和度也比页面上任何东西都高，整块按钮在顶栏里最扎眼。
 
    【改成什么】做成一个胶囊开关：圆形旋钮、999px 圆角轨道、投影收到 1px/18%。
@@ -21,7 +21,7 @@
       padding: 0 var(--space-5);
       height: 36px;
       line-height: 36px;
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       cursor: pointer;
       font-weight: 500;
       background-color: var(--color-primary-solid);
@@ -44,7 +44,7 @@
       border: 1px solid var(--color-primary-border);
       color: var(--color-primary-text);
       cursor: pointer;
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       text-align: center;
       font-weight: 500;
       transition: all 0.2s;

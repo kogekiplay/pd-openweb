@@ -263,7 +263,7 @@ const Numeric = props => {
           <NumWrap
             isMaskReadonly={isMaskReadonly}
             className={cx('ellipsis', {
-              textDisabled: !isEffective(),
+              customFormPlaceholder: !isEffective(),
             })}
             onClick={handleMaskClick}
           >

@@ -4,7 +4,7 @@ import Password from 'src/pages/AuthService/components/Inputs/Password.jsx';
 import VerifyCode from 'src/pages/AuthService/components/Inputs/VerifyCode.jsx';
 import Warn from 'src/pages/AuthService/components/Warn.jsx';
 
-export default function (props) {
+export default function (props: { keys: string[]; [key: string]: unknown }) {
   return (
     <React.Fragment>
       <div className="messageBox mTop24">

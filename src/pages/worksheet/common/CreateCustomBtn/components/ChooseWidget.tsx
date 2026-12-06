@@ -21,9 +21,7 @@ const ChooseWidgetWrap = styled.div`
   padding-bottom: 10px;
   height: auto;
   background: var(--color-background-primary);
-  box-shadow:
-    0 4px 20px rgba(0, 0, 0, 0.2),
-    0 2px 6px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-xl);
   border-radius: var(--radius-sm);
   max-height: ${window.innerHeight - 24}px;
   .searchWrapper {

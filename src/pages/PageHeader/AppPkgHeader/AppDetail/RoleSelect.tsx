@@ -25,7 +25,7 @@ const RoleSelectWrap = styled.div`
   width: 400px;
   padding-bottom: 120px;
   background-color: var(--color-background-primary);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-xl);
   z-index: 20;
   padding: var(--space-4) 0;
   .roleSelectHeader {

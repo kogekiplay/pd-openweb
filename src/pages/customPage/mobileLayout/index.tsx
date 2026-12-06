@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { WidgetContent } from '../components';
 import { getComponentTitleText, getIconByType, isLightColor, replaceColor } from '../util';
 
@@ -19,7 +20,8 @@ const MobileList = styled.div`
     p {
       margin: var(--space-4) 0 0 0;
     }
-    i {
+    i,
+    .Icon {
       font-size: 32px;
     }
   }
@@ -36,7 +38,8 @@ const MobileList = styled.div`
       border-radius: var(--radius-sm);
       margin-top: var(--space-2);
       cursor: pointer;
-      i {
+      i,
+      .Icon {
         font-size: var(--font-2xl);
       }
       .name {
@@ -67,14 +70,14 @@ const MobileConfig = styled.div`
     height: 100%;
     margin: 0 auto;
     padding: 15px;
-    border-radius: 30px;
+    border-radius: var(--radius-xl);
     background-color: var(--color-background-primary);
     box-shadow: var(--shadow-md);
   }
   .mobileBox {
     width: 100%;
     height: 100%;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     // border: 1px solid var(--color-border-primary);
   }
   .mobileContent {
@@ -113,16 +116,16 @@ export default function MobileLayout(props) {
               (item, index) =>
                 !item.mobile.visible && (
                   <li key={index} onClick={() => updateWidgetVisible({ widget: item, layoutType: 'mobile' })}>
-                    <i className={`icon-${getIconByType(item.type)} textSecondary`}></i>
+                    <Icon icon={getIconByType(item.type)} className="textSecondary" />
                     <div className="name overflow_ellipsis">{getComponentTitleText(item)}</div>
-                    <i className="icon-add add"></i>
+                    <Icon icon="add" className="add" />
                   </li>
                 ),
             )}
           </ul>
         ) : (
           <div className="emptyHint">
-            <i className="icon-visibility_off textTertiary"></i>
+            <Icon icon="visibility_off" className="textTertiary" />
             <p>{_l('点击右侧预览区组件上的隐藏按钮，隐藏的组件在移动端不显示')}</p>
           </div>
         )}
@@ -132,13 +135,13 @@ export default function MobileLayout(props) {
           className="mobileWrap"
           style={{
             backgroundColor,
-            '--title-color': bgIsDark ? '#ffffffcc' : '#333',
-            '--icon-color': bgIsDark ? '#ffffffcc' : '#9e9e9e',
-            '--bg-color': bgIsDark ? '#e6e6e633' : '#e6e6e6',
+            '--title-color': bgIsDark ? '#ffffffcc' : 'var(--color-text-primary)',
+            '--icon-color': bgIsDark ? '#ffffffcc' : 'var(--color-text-tertiary)',
+            '--bg-color': bgIsDark ? '#e6e6e633' : 'var(--color-border-secondary)',
             '--widget-color': pageConfig.widgetBgColor,
-            '--widget-title-color': widgetIsDark ? '#ffffffcc' : '#333',
-            '--widget-icon-color': widgetIsDark ? '#ffffffcc' : '#9e9e9e',
-            '--widget-icon-hover-color': widgetIsDark ? '#ffffff' : 'var(--color-primary)',
+            '--widget-title-color': widgetIsDark ? '#ffffffcc' : 'var(--color-text-primary)',
+            '--widget-icon-color': widgetIsDark ? '#ffffffcc' : 'var(--color-text-tertiary)',
+            '--widget-icon-hover-color': widgetIsDark ? 'var(--color-white)' : 'var(--color-primary)',
           }}
         >
           <div className="mobileBox Relative">

@@ -8,7 +8,17 @@ import { settingSorts } from 'src/utils/advancedSettingBoundary';
 import { getSortData } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function (props) {
+interface SortInputProps {
+  view: FormControl;
+  onChange: (data?: FormControl) => void;
+  relationControls: FormControl[];
+  advancedSettingKey: string;
+  viewControlData: { viewId?: string };
+  canClear?: boolean;
+  className?: string;
+}
+
+export default function (props: SortInputProps) {
   const {
     view,
     onChange,
@@ -16,7 +26,7 @@ export default function (props) {
     advancedSettingKey,
     viewControlData,
     canClear,
-  }: { relationControls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const [{ sortVisible }, setConfig] = useSetState({
     sortVisible: false,
   });
@@ -65,7 +75,7 @@ export default function (props) {
           advancedSettingKey={advancedSettingKey}
           fromRelate
           controls={relationControls.filter((o: FormControl) => o?.advancedSetting?.hide !== '1')} //排除隐藏的字段
-          onChange={data => {
+          onChange={(data: FormControl) => {
             onChange(data);
           }}
           onClose={() => setConfig({ sortVisible: false })}

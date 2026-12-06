@@ -5,8 +5,18 @@ import LoadDiv from 'ming-ui/components/LoadDiv';
 import ajaxRequest from 'src/api/taskCenter';
 import './taskLog.less';
 
-export default class TaskDetail extends Component<any, any> {
-  constructor(props) {
+interface TaskDetailProps {
+  taskId: string;
+  manualRef?: ((instance: TaskDetail) => void) | undefined;
+}
+
+interface TaskDetailState {
+  logs: { type: number, msg: string, createTime: Parameters<typeof createTimeSpan>[0] }[];
+  getSuccess: boolean;
+}
+
+export default class TaskDetail extends Component<TaskDetailProps, TaskDetailState> {
+  constructor(props: TaskDetailProps) {
     super(props);
     this.state = {
       logs: [],
@@ -43,7 +53,7 @@ export default class TaskDetail extends Component<any, any> {
   /**
    * 图标
    */
-  returnIcons(type) {
+  returnIcons(type: number) {
     if (type === 0) {
       return 'icon-plus';
     } else if (type === 1) {

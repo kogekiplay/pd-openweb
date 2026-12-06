@@ -1,9 +1,15 @@
+import type { ComponentProps } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { AnimationWrap } from '../../styled';
 import DisplayCollapse from './displayCollapse';
 import DisplayTile from './displayTile';
+
+type DisplayTabProps = ComponentProps<typeof DisplayTile> & {
+  styleInfo: { info?: Record<string, unknown> };
+  setStyleInfo: (patch: { info: Record<string, unknown> }) => void;
+};
 
 const TAB_DISPLAY_TYPE = [
   { text: _l('平铺'), value: '1' },
@@ -29,7 +35,7 @@ const DisplayTabWrap = styled.div`
   }
 `;
 
-export default function DisplayTab(props) {
+export default function DisplayTab(props: DisplayTabProps) {
   const { styleInfo, setStyleInfo } = props;
   const selectTab = _.get(styleInfo, 'info.sectionshow') || '1';
 

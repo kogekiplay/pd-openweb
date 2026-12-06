@@ -16,7 +16,7 @@ const StatusWrapper = styled.div`
   display: flex;
   gap: var(--space-5);
   min-width: 0;
-  ${props => props.from === STATUS_FROM.COLLECTION && 'color: var(--color-text-secondary);'}
+  ${(props: { from: string }) => props.from === STATUS_FROM.COLLECTION && 'color: var(--color-text-secondary);'}
   .statusItemBox {
     display: flex;
     align-items: center;
@@ -80,7 +80,7 @@ const StatusWrapper = styled.div`
   }
 `;
 
-const BasicStatus = props => {
+const BasicStatus = (props: { from: string; item: ApiPayload; onError?: () => void }) => {
   const { from, item } = props;
   const { taskStatus, modelStatus } = item;
 

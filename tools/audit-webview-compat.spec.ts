@@ -13,17 +13,19 @@ const {
   checkUnidirectionalImports,
 }: import('./audit-webview-compat.ts').WebviewCompatExports = require('./audit-webview-compat.ts');
 
-const wave11P1 = {
-  'index.html': { js: 1_035_473, css: 69_695 },
-  'mobile.html': { js: 1_843_199, css: 82_422 },
-  'publicworksheet.html': { js: 536_403, css: 35_985 },
+const wave12Caps = {
+  'index.html': { js: 860_000, css: 66_000 },
+  'mobile.html': { js: 569_561, css: 36_315 },
+  'publicworksheet.html': { js: 491_519, css: 35_653 },
 };
-for (const name of Object.keys(wave11P1) as Array<keyof typeof wave11P1>) {
+for (const name of Object.keys(wave12Caps) as Array<keyof typeof wave12Caps>) {
   for (const kind of ['js', 'css'] as const) {
     const bytes = ENTRY_BUDGET_BYTES[name][kind];
-    assert.ok(Number.isSafeInteger(bytes) && bytes > 0 && bytes <= wave11P1[name][kind], `${name} ${kind} P1 budget`);
+    assert.ok(Number.isSafeInteger(bytes) && bytes > 0 && bytes <= wave12Caps[name][kind], `${name} ${kind} Wave 12 budget`);
   }
 }
+
+assert.ok(ENTRY_BUDGET_BYTES['publicworksheet.html'].js < 480 * 1024);
 
 assert.deepEqual(
   checkCssTextCompat(
@@ -147,6 +149,34 @@ for (const rule of ['@media (min-width: 1px)', '@supports (display: grid)', '@la
   assert.equal(checkCssTextCompat(css, 'nested.less').length, 0);
 }
 console.log('PASS compiled at-rule blocks inside selectors are rejected, with LESS nesting still allowed');
+
+const backdropPairs = checkCssTextCompat(`
+  .paired { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  .reset { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .unpaired { backdrop-filter: blur(3px); }
+  .out-of-order { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  .different-values { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(3px); }
+  .different-priority { -webkit-backdrop-filter: none !important; backdrop-filter: none; }
+  .different-variable { -webkit-backdrop-filter: var(--Blur); backdrop-filter: var(--blur); }
+  .text { content: 'backdrop-filter: none'; }
+`, 'backdrop.css');
+assert.deepEqual(backdropPairs.map(issue => issue.line), [4, 5, 6, 7, 8]);
+for (const issue of backdropPairs) assert.match(issue.message, /-webkit-backdrop-filter/);
+
+const lookbehindIssues = checkScriptCompat(String.raw`
+  const positive = /(?<=a)b/;
+  const negative = /(?<!a)b/;
+  const named = /(?<name>a)b/;
+  const escaped = /\(?<!a/;
+  const characterClass = /[(?<=]/;
+  const slash = /\/(?<=x)y/;
+  const escapedBracket = /\[(?<=x)y/;
+  const unicodeSets = /[[a][\(\?\<\=]]/v;
+  const string = '/(?<!a)b/';
+  // /(?<=a)b/
+`, 'lookbehind.ts');
+assert.deepEqual(lookbehindIssues.map(issue => issue.line), [2, 3, 7, 8]);
+for (const issue of lookbehindIssues) assert.match(issue.message, /lookbehind/);
 
 assert.deepEqual(
   checkCssTextCompat(`

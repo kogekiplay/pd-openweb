@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from 'react';
 import _ from 'lodash';
-import { Checkbox, Dialog } from 'ming-ui';
+import { Checkbox, Dialog, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { SettingItem } from '../../../styled';
 import { getAdvanceSetting, handleAdvancedSettingChange, updateConfig } from '../../../util/setting';
@@ -123,18 +123,19 @@ export default ({ from, data, onChange, globalSheetInfo, allControls = [] }) => 
                         placement="bottom"
                         title={_l('在上传照片时添加水印，可显示上传者、上传时间、地点、经纬度信息')}
                       >
-                        <i className="icon-help textTertiary Font16 Hand"></i>
+                        <Icon icon="help" className="textTertiary Font16 Hand" />
                       </Tooltip>
                     </Checkbox>
                     {currentWaterMark && (
                       <Tooltip placement="bottom" title={_l('设置水印内容')}>
-                        <i
-                          className="icon-settings textTertiary Font16 Hand Right hoverColorPrimary"
+                        <Icon
+                          icon="settings"
+                          className="textTertiary Font16 Hand Right hoverColorPrimary"
                           onClick={() => {
                             setVisible(true);
                             setWatermark(currentWaterMark);
                           }}
-                        ></i>
+                        />
                       </Tooltip>
                     )}
                   </div>
@@ -163,7 +164,7 @@ export default ({ from, data, onChange, globalSheetInfo, allControls = [] }) => 
                       </span>
                     }
                   >
-                    <i className="icon-help textTertiary Font16 Hand"></i>
+                    <Icon icon="help" className="textTertiary Font16 Hand" />
                   </Tooltip>
                 </Checkbox>
               </div>
@@ -186,7 +187,7 @@ export default ({ from, data, onChange, globalSheetInfo, allControls = [] }) => 
                       </span>
                     }
                   >
-                    <i className="icon-help textTertiary Font16 Hand"></i>
+                    <Icon icon="help" className="textTertiary Font16 Hand" />
                   </Tooltip>
                 </Checkbox>
               </div>
@@ -218,7 +219,7 @@ export default ({ from, data, onChange, globalSheetInfo, allControls = [] }) => 
           <div className="settingItemTitle">
             {_l('文字')}
             <Tooltip placement="bottom" title={_l('限制显示字数为200个字符，超出部分以省略号显示')}>
-              <i className="icon-help textTertiary Font16 Hand mLeft4"></i>
+              <Icon icon="help" className="textTertiary Font16 Hand mLeft4" />
             </Tooltip>
           </div>
           <DynamicDefaultValue

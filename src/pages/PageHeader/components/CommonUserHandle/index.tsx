@@ -47,7 +47,7 @@ const EntryWrap = styled.div`
   cursor: pointer;
   color: var(--color-text-secondary);
   &:hover {
-    background: var(--dashboard-search-hover-bg);
+    background: var(--dashboard-search-hover-bg, var(--color-overlay-ink-8));
   }
 `;
 let CommonUserHandle = class CommonUserHandle extends Component<any, any> {

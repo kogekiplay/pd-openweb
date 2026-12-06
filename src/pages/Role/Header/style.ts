@@ -58,7 +58,7 @@ export const WrapOpenPortalBtn = styled.div`
   line-height: 34px;
   height: 34px;
   background: var(--color-primary-transparent);
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
   color: var(--color-primary);
   font-weight: 500;
   &:hover {
@@ -73,7 +73,7 @@ export const WrapOpenPortalBtn = styled.div`
 export const WrapPop = styled.div`
   width: 640px;
   background: var(--color-background-primary);
-  box-shadow: 0px 5px 24px rgba(0, 0, 0, 0.24);
+  box-shadow: var(--shadow-xl);
   border-radius: var(--radius-sm);
   overflow: hidden;
   img {
@@ -127,7 +127,7 @@ export const WrapPop = styled.div`
 export const RoleDebugSwitch = styled(Switch)`
   width: 23px !important;
   height: 14px !important;
-  border-radius: 7px !important;
+  border-radius: var(--radius-pill) !important;
   &.ming.Switch.small .dot {
     width: 10px;
     height: 10px;

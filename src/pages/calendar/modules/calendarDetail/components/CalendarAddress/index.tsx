@@ -2,17 +2,24 @@ import { Component } from 'react';
 import PropTypes from 'prop-types';
 import Icon from 'ming-ui/components/Icon';
 
-export default class CalendarAddress extends Component<any, any> {
+interface CalendarAddressProps {
+  address?: string | undefined;
+  editable?: boolean | undefined;
+  canLook?: boolean | undefined;
+  change: (value: { address: string }) => void;
+}
+
+export default class CalendarAddress extends Component<CalendarAddressProps, any> {
   static override propTypes = {
     change: PropTypes.func.isRequired, // callback
     address: PropTypes.string,
   };
 
-  constructor(props) {
+  constructor(props: CalendarAddressProps) {
     super(props);
   }
 
-  changeAddress(event) {
+  changeAddress(event: import('react').ChangeEvent<HTMLInputElement>) {
     const value = event.target.value;
     this.props.change({
       address: value,

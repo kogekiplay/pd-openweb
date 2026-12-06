@@ -14,7 +14,7 @@ import './index.less';
 
 const SearchRowsWrapper = styled.div`
   background-color: var(--color-background-primary);
-  border-radius: 24px;
+  border-radius: var(--radius-pill);
   padding: 2px 3px 2px 10px;
   input {
     height: 32px;
@@ -31,19 +31,27 @@ const SearchRowsWrapper = styled.div`
   form {
     padding: 0 5px;
   }
+  .clearIconBtn {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
   .caseSensitive {
     width: 32px;
     height: 32px;
     background: var(--color-background-secondary);
     text-align: center;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
   }
 `;
 
 const Mask = styled.div`
   width: 100%;
   height: 100%;
-  background: #00000030;
+  background: var(--color-background-overlay-light);
   position: fixed;
   top: 0;
   left: 0;
@@ -196,7 +204,7 @@ class Search extends Component<any, SearchState> {
 
           {searchValue && (
             <Icon
-              className="textDisabled Font16 mRight6"
+              className="textDisabled Font16 clearIconBtn"
               icon="workflow_cancel"
               onClick={() => {
                 if (textFilters.length) {

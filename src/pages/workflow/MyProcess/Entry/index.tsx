@@ -1,4 +1,4 @@
-import { Component } from 'react';
+import { Component, type MouseEventHandler, type ReactNode } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import { Icon } from 'ming-ui';
@@ -6,6 +6,16 @@ import { Tooltip } from 'ming-ui/antd-components';
 import instance from 'src/pages/workflow/api/instanceVersion';
 import store from 'src/redux/configureStore';
 import './index.less';
+
+type TodoCounts = Awaited<ReturnType<typeof fetchTodoCount>>;
+interface EntryProps {
+  countData?: Partial<TodoCounts>;
+  type: string;
+  className?: string;
+  onClick: MouseEventHandler<HTMLDivElement>;
+  renderContent?: (counts: { count: number | string | undefined; waitingExamine: number }, onClick: MouseEventHandler<HTMLDivElement>) => ReactNode;
+  updateCountData: (counts: TodoCounts) => void;
+}
 
 async function fetchTodoCount(params: ApiArgs) {
   let list: number[];
@@ -35,8 +45,8 @@ export const getTodoCount = (params: ApiArgs = {}) => {
   return request;
 };
 
-export default class Entry extends Component<any, any> {
-  constructor(props) {
+export default class Entry extends Component<EntryProps, any> {
+  constructor(props: EntryProps) {
     super(props);
   }
   override componentDidMount() {
@@ -46,7 +56,7 @@ export default class Entry extends Component<any, any> {
   }
   override render() {
     const { countData, onClick, type, renderContent, className } = this.props;
-    const count = countData ? (countData.waitingDispose > 99 ? '99+' : countData.waitingDispose) : 0;
+    const count = countData ? (countData.waitingDispose! > 99 ? '99+' : countData.waitingDispose) : 0;
     const { waitingExamine = 0 } = countData || {};
     const isNative = ['native', 'integration'].includes(type);
     const { iconColor } = store.getState().appPkg;

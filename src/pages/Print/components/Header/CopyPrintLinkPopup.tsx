@@ -29,7 +29,7 @@ const getOpenBrowserUrl = () => {
   return url.href;
 };
 
-export default function CopyPrintLinkPopup(props) {
+export default function CopyPrintLinkPopup(props: { visible: boolean; onClose: () => void }) {
   const { visible, onClose } = props;
 
   const handleCopy = () => {

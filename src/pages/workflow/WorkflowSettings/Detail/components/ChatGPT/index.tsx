@@ -8,7 +8,7 @@ import _ from 'lodash';
 import MarkdownIt from 'markdown-it';
 import styled from 'styled-components';
 import filterXss from 'xss';
-import { Checkbox, Dialog, ScrollView, Textarea } from 'ming-ui';
+import { Checkbox, Dialog, Icon, ScrollView, Textarea } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import agentApi from 'src/api/agent';
 import codeAjax from 'src/api/code';
@@ -195,7 +195,7 @@ const NullContent = ({ codeType }: NullContentProps) => {
     <Null className="flexColumn alignItemsCenter justifyContentCenter flex h100">
       <div className="TxtCenter animation">
         <div>
-          <i className="icon-ai1" />
+          <Icon icon="ai1" />
         </div>
         <div className="mTop15 bold Font20">{_l('您好！我是 AI 代码生成助手')}</div>
         <div className="mTop10">
@@ -390,7 +390,7 @@ export default ({ processId, nodeId, codeType = 1, onSave = () => {}, onClose = 
               return (
                 <div className="flexRow mBottom25" key={index}>
                   <Avatar>
-                    {item.role === 'user' ? <img src={md.global.Account.avatar} /> : <i className="icon-ai1" />}
+                    {item.role === 'user' ? <img src={md.global.Account.avatar} /> : <Icon icon="ai1" />}
                   </Avatar>
                   <div className="flex">
                     {!lastShowError && (
@@ -471,7 +471,7 @@ export default ({ processId, nodeId, codeType = 1, onSave = () => {}, onClose = 
                   setList([]);
                 }}
               >
-                <i className="icon-cleaning_services" />
+                <Icon icon="cleaning_services" />
               </div>
             </Tooltip>
           )}
@@ -483,7 +483,7 @@ export default ({ processId, nodeId, codeType = 1, onSave = () => {}, onClose = 
                 setController(null);
               }}
             >
-              <i className="icon-wc-stop mRight5" />
+              <Icon icon="wc-stop" className="mRight5" />
               {_l('停止')}
             </div>
           )}
@@ -531,7 +531,7 @@ export default ({ processId, nodeId, codeType = 1, onSave = () => {}, onClose = 
               );
             }}
           >
-            <i className="icon-airplane" />
+            <Icon icon="airplane" />
           </div>
         </Footer>
       </div>

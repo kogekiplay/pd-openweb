@@ -1,6 +1,15 @@
+import type { CSSProperties, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { bool, node, number, shape } from 'prop-types';
 import styled from 'styled-components';
+
+interface MotionProps {
+  style?: CSSProperties;
+  visible?: boolean;
+  children?: ReactNode;
+  animateOffset?: number;
+  duration?: number;
+}
 
 const Con = styled.div`
   ${({ animateOffset = 63, duration }) => `
@@ -11,7 +20,7 @@ const Con = styled.div`
   }`}
 `;
 
-export default function DropMotion(props) {
+export default function DropMotion(props: MotionProps) {
   const { style = {}, visible, children, animateOffset, duration = 300 } = props;
   const cache = useRef<{ timer?: NodeJS.Timeout | undefined }>({});
   const [childrenVisible, setChildrenVisible] = useState(props.visible);

@@ -5,10 +5,17 @@ export interface CalendarSummaryState {
   isFocus: boolean;
 }
 
-export default class CalendarSummary extends Component<any, CalendarSummaryState> {
+interface CalendarSummaryProps {
+  editable?: boolean | undefined;
+  description?: string | undefined;
+  attachments?: ApiPayload;
+  change: (value: { description: string }) => void;
+}
+
+export default class CalendarSummary extends Component<CalendarSummaryProps, CalendarSummaryState> {
   declare attachmentBox: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: CalendarSummaryProps) {
     super(props);
 
     this.state = {
@@ -17,7 +24,7 @@ export default class CalendarSummary extends Component<any, CalendarSummaryState
     this.changeText = this.changeText.bind(this);
   }
 
-  changeText(value) {
+  changeText(value: string) {
     if (!this.props.editable) return false;
     this.props.change({
       description: value,

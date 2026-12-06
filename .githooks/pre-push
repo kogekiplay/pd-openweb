@@ -66,7 +66,7 @@ if [ "$SKIP_TESTS" = "1" ]; then
   echo "pre-push: SKIP_TESTS=1，跳过行为门禁"
 else
   echo "pre-push: 行为门禁（约 4s）..."
-  node scripts/run-specs.ts
+  node scripts/run-specs.ts --concurrency 6
 fi
 
 # ── 类型门禁 ─────────────────────────────────────────────────────────────

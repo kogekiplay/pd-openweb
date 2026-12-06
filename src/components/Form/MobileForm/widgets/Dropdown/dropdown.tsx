@@ -94,7 +94,7 @@ const Dropdown = props => {
                 return <div key={item.key}>{renderItem(item)}</div>;
               })
             ) : (
-              <span className="textDisabled">{hint || _l('请选择')}</span>
+              <span className="customFormPlaceholder">{hint || _l('请选择')}</span>
             )}
           </OptionsWrap>
           {(!disabled || !formDisabled) && (

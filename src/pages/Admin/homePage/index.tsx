@@ -121,7 +121,7 @@ export default function HomePage({ match, location: routerLocation, authority })
           <div className="TxtCenter">
             <Icon icon="Finish" className="Font40 Green" />
             <div className="Font17 bold mTop24 mBottom12">{_l('您已支付成功')}</div>
-            <div className="Gray_75">
+            <div className="textSecondary">
               {_l('我们正在为您的组织进行授权，预计需要约1分钟。授权完成后，您将收到系统消息通知。')}
             </div>
           </div>

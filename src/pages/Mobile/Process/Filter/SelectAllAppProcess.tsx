@@ -24,7 +24,12 @@ const SelectApp = props => {
     <SidebarWrap className="flexColumn">
       <div className="flexRow alignItemsCenter">
         <div className="flexRow alignItemsCenter flex">
-          <Icon icon="backspace" className="textTertiary Font20 mRight10" onClick={onClose} />
+          <Icon
+            icon="backspace"
+            className="textTertiary Font20 mRight4"
+            style={{ width: 36, height: 36, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}
+            onClick={onClose}
+          />
           <div className="textTertiary Font13 flex ellipsis">{_l('应用')}</div>
         </div>
         <Icon icon="close" className="textTertiary close" onClick={onClose} />
@@ -65,7 +70,12 @@ const SelectProcessType = props => {
     <SidebarWrap className="flexColumn">
       <div className="flexRow alignItemsCenter">
         <div className="flexRow alignItemsCenter flex">
-          <Icon icon="backspace" className="textTertiary Font20 mRight10" onClick={onClose} />
+          <Icon
+            icon="backspace"
+            className="textTertiary Font20 mRight4"
+            style={{ width: 36, height: 36, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}
+            onClick={onClose}
+          />
           <div className="textTertiary Font13 flex ellipsis">{_l('流程类型')}</div>
         </div>
         <Icon icon="close" className="textTertiary close" onClick={onClose} />
@@ -96,7 +106,12 @@ const SelectProcess = props => {
     <SidebarWrap className="flexColumn">
       <div className="flexRow alignItemsCenter">
         <div className="flexRow alignItemsCenter flex">
-          <Icon icon="backspace" className="textTertiary Font20 mRight10" onClick={onClose} />
+          <Icon
+            icon="backspace"
+            className="textTertiary Font20 mRight4"
+            style={{ width: 36, height: 36, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}
+            onClick={onClose}
+          />
           <div className="textTertiary Font13 flex ellipsis">{_l('流程')}</div>
         </div>
         <Icon icon="close" className="textTertiary close" onClick={onClose} />

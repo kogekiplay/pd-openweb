@@ -59,7 +59,7 @@
       text-align: left;
       vertical-align: middle;
       flex-direction: column;
-      border-radius: @dialog-radius;
+      border-radius: var(--radius-lg);
       position: relative;
       box-shadow: var(--shadow-xl);
       &.mui-dialog-anim {
@@ -132,7 +132,7 @@
       & > .mui-dialog-header {
         line-height: 1;
         padding: var(--space-5) var(--space-6) var(--space-4);
-        border-radius: @dialog-radius @dialog-radius 0 0;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 
         & > .mui-dialog-default-title {
           color: var(--color-text-primary);
@@ -163,7 +163,7 @@
       & > .mui-dialog-footer {
         padding: 10px @dialog-hr-padding var(--space-5);
         text-align: right;
-        border-radius: 0 0 @dialog-radius @dialog-radius;
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 
         .Button + .Button {
           margin-left: var(--space-4);

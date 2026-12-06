@@ -15,7 +15,7 @@ export const TagWrap = styled.div`
     height: 32px;
     max-width: 100%;
     border: 1px solid var(--color-border-secondary);
-    border-radius: 15px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-background-primary);
     margin: 0 10px 10px 0;
     &.add {
@@ -36,10 +36,7 @@ export const TagWrap = styled.div`
 `;
 
 export const AddTagWrap = styled.div`
-  box-shadow:
-    0 3px 6px -4px #0000001f,
-    0 6px 16px 0 #00000014,
-    0 9px 28px 8px #0000000d;
+  box-shadow: var(--shadow-lg);
   .ant-space {
     gap: 0 !important;
     max-height: 420px;

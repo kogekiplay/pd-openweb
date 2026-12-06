@@ -82,6 +82,7 @@ test('public form chunks follow state and content, and failed chunks can be retr
     'ming-ui/components/RichText': ({ data }: { data: string }) => React.createElement('p', null, data),
     'worksheet/components/Basics': { Absolute: container, FormTopImgCon: container, Hr: container },
     'src/common/theme/palette': { buildThemeVars: () => ({}), PLATFORM_PRIMARY: '#1677ff' },
+    'src/common/theme/applyThemeVars': { applyAppTheme: () => {} },
     'src/pages/FormExtend/pageConfig': {
       readPageConfig: () => ({ showQrcode: true, layout: 1 }),
       getPageThemeColor: () => '#1677ff',

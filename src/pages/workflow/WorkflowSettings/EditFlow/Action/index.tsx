@@ -7,8 +7,16 @@ import { getFollowerValueLabel } from '../../recordFollowers';
 import { getIcons } from '../../utils';
 import { CreateNode, NodeOperate, WorksheetMessage } from '../components';
 
+interface ActionField {
+  fieldId: string;
+  fieldValue?: string;
+  fieldValueId?: string;
+  nodeName?: string;
+  fieldValueName?: string;
+}
+
 export default class Action extends Component<any, any> {
-  constructor(props) {
+  constructor(props: Action['props']) {
     super(props);
   }
 
@@ -240,9 +248,9 @@ export default class Action extends Component<any, any> {
     // 创建日程
     if (item.appType === APP_TYPE.CALENDAR) {
       if (item.actionId === ACTION_ID.ADD) {
-        const hasFile = item.fields.find(o => o.fieldId === 'create_file').fieldValue === '1';
-        const createAccount = item.fields.find(o => o.fieldId === 'create_account_id');
-        const members = item.fields.find(o => o.fieldId === 'members');
+        const hasFile = item.fields.find((o: ActionField) => o.fieldId === 'create_file').fieldValue === '1';
+        const createAccount = item.fields.find((o: ActionField) => o.fieldId === 'create_account_id');
+        const members = item.fields.find((o: ActionField) => o.fieldId === 'members');
 
         return (
           <Fragment>
@@ -263,7 +271,7 @@ export default class Action extends Component<any, any> {
 
     // 电子开票
     if (item.appType === APP_TYPE.INVOICE) {
-      const members = item.fields.find(o => o.fieldId === 'accountId');
+      const members = item.fields.find((o: ActionField) => o.fieldId === 'accountId');
 
       return (
         <Fragment>
@@ -277,17 +285,17 @@ export default class Action extends Component<any, any> {
 
     // 支付订单退款
     if (item.appType === APP_TYPE.REFUND) {
-      const refundType = item.fields.find(o => o.fieldId === 'refundType').fieldValue;
+      const refundType = item.fields.find((o: ActionField) => o.fieldId === 'refundType').fieldValue;
 
       return <div className="pLeft8 pRight8">{refundType === '1' ? _l('全额退款') : _l('部分退款')}</div>;
     }
     return undefined;
   }
 
-  getMemberName(item) {
+  getMemberName(item: ActionField) {
     if (item.fieldValue) {
       return JSON.parse(item.fieldValue)
-        .map(o => o.fullName)
+        .map((o: { fullName: string }) => o.fullName)
         .join('、');
     }
 

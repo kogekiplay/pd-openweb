@@ -5,12 +5,12 @@ import type { AppDispatch, GetState } from 'src/redux/types';
 const PAGE_SIZE = 50;
 let ajaxRequest: ApiResult | null = null;
 
-export const updateProjectId = (projectId: string) => dispatch => {
+export const updateProjectId = (projectId: string) => (dispatch: AppDispatch) => {
   dispatch({ type: 'CHANGE_PROJECT_ID', projectId });
 };
 
 export const getRoleList =
-  (isAdd, orgRoleGroupId = '') =>
+  (isAdd: boolean, orgRoleGroupId = '') =>
   (dispatch: AppDispatch, getState: GetState) => {
     const {
       rolePageInfo = { pageIndex: 1, isMore: false },
@@ -60,15 +60,15 @@ export const getRoleList =
     });
   };
 
-export const updateRoleList = list => dispatch => {
+export const updateRoleList = (list: ApiPayload[]) => (dispatch: AppDispatch) => {
   dispatch({ type: 'UPDATE_ROLE_LIST_DATA', roleList: list });
 };
 
-export const updateRolePageInfo = data => dispatch => {
+export const updateRolePageInfo = (data: { pageIndex?: number; isMore?: boolean }) => (dispatch: AppDispatch) => {
   dispatch({ type: 'UPDATE_ROLE_PAGE_INFO', data });
 };
 
-export const updateCurrentRole = currentRole => dispatch => {
+export const updateCurrentRole = (currentRole: ApiPayload) => (dispatch: AppDispatch) => {
   if (!currentRole.organizeId) {
     updateUserPageIndex(1);
     dispatch({ type: 'UPDATE_USER_LIST', userList: [] });
@@ -78,16 +78,16 @@ export const updateCurrentRole = currentRole => dispatch => {
   dispatch({ type: 'UPDATE_CURRENT_ROLE', currentRole });
 };
 
-export const updateSearchValue = searchValue => dispatch => {
+export const updateSearchValue = (searchValue: string) => (dispatch: AppDispatch) => {
   dispatch({ type: 'UPDATE_SEARCH_VALUE', searchValue });
   dispatch({ type: 'UPDATE_ROLE_PAGE_INFO', data: { pageIndex: 1, isMore: false } });
 };
 
-export const updateUserPageIndex = (userPageIndex: number) => dispatch => {
+export const updateUserPageIndex = (userPageIndex: number) => (dispatch: AppDispatch) => {
   dispatch({ type: 'UPDATE_USER_PAGE_INDEX', userPageIndex });
 };
 
-export const getUserList = params => (dispatch: AppDispatch, getState: GetState) => {
+export const getUserList = (params?: { roleId?: string | undefined }) => (dispatch: AppDispatch, getState: GetState) => {
   const { roleId } = params || {};
   const { projectId, userPageIndex } = getState().orgManagePage.roleManage;
   dispatch({ type: 'UPDATE_USER_LOADING', userLoading: true });
@@ -107,18 +107,18 @@ export const getUserList = params => (dispatch: AppDispatch, getState: GetState)
     });
 };
 
-export const updateUserLoading = userLoading => dispatch => {
+export const updateUserLoading = (userLoading: boolean) => (dispatch: AppDispatch) => {
   dispatch({ type: 'UPDATE_USER_LOADING', userLoading });
 };
 
-export const updateSelectUserIds = selectUserIds => dispatch => {
+export const updateSelectUserIds = (selectUserIds: string[]) => (dispatch: AppDispatch) => {
   dispatch({ type: 'UPDATE_SELECT_USER_IDS', selectUserIds });
 };
 
-export const updateIsImportRole = data => dispatch => {
+export const updateIsImportRole = (data: boolean) => (dispatch: AppDispatch) => {
   dispatch({ type: 'UPDATE_IS_IMPORT_ROLE', data });
 };
 
-export const updateIsRequestList = data => dispatch => {
+export const updateIsRequestList = (data: boolean) => (dispatch: AppDispatch) => {
   dispatch({ type: 'UPDATE_IS_REQUEST_LIST', data });
 };

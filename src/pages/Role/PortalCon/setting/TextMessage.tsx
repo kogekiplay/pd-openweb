@@ -75,8 +75,7 @@ const Wrap = styled.div`
   }
   .line {
     height: 0px;
-    border: 1px solid #000000;
-    opacity: 0.08;
+    border-top: 1px solid var(--color-border-secondary);
   }
 
   .smsServiceCard {

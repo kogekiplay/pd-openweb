@@ -48,7 +48,7 @@ const ToolbarIconWrap = styled.div`
   }
 `;
 
-const ToolBar = props => {
+const ToolBar = (props: { setMapCenter: () => void; handleZoom: (change: number) => void }) => {
   const { setMapCenter, handleZoom } = props;
 
   return (

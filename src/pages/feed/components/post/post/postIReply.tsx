@@ -13,10 +13,16 @@ interface PostIReplyState {
   focusCommentBox?: boolean | undefined;
 }
 
+interface PostIReplyProps {
+  postItem: ApiPayload;
+  className?: string | undefined;
+  isSummary?: boolean | undefined;
+}
+
 /**
  * 动态卡片内部内容, 包括动态、相应类型动态的附加信息、操作项、回复/标签等
  */
-class PostIReply extends React.Component<any, PostIReplyState> {
+class PostIReply extends React.Component<PostIReplyProps, PostIReplyState> {
   static override propTypes = {
     postItem: PropTypes.any.isRequired,
     className: PropTypes.string,

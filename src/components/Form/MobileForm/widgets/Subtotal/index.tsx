@@ -17,7 +17,7 @@ const Tips = styled.div`
   color: var(--color-white);
   white-space: pre-wrap;
   .customSubtotalMessage {
-    color: var(--color-background-primary) !important;
+    color: var(--color-primary-light) !important;
   }
 `;
 

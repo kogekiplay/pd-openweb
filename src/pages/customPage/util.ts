@@ -6,6 +6,7 @@ import maxBy from 'lodash/maxBy';
 import moment from 'moment';
 import styled from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import { SYS_COLOR } from 'src/pages/Admin/settings/config';
 import { defaultTitleStyles } from 'src/pages/customPage/components/ConfigSideWrap/util';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
@@ -326,7 +327,8 @@ export const formatNavfilters = data => {
 };
 
 export const replaceColor = (config, iconColor) => {
-  const iconColors = iconColor ? generate(iconColor) : [];
+  const resolvedIconColor = iconColor || PLATFORM_PRIMARY;
+  const iconColors = generate(resolvedIconColor);
   const lightColor = iconColors[0];
   const data = { ...config };
 
@@ -350,8 +352,8 @@ export const replaceColor = (config, iconColor) => {
   }
 
   if (data.pageBgColor === 'iconColor') {
-    data.pageBgColor = iconColor;
-    data.darkenPageBgColor = new TinyColor(iconColor).darken(6).toRgbString();
+    data.pageBgColor = resolvedIconColor;
+    data.darkenPageBgColor = new TinyColor(resolvedIconColor).darken(6).toRgbString();
   }
 
   if (data.pageBgColor === 'lightColor') {
@@ -359,7 +361,7 @@ export const replaceColor = (config, iconColor) => {
   }
 
   if (data.pivoTableColor === 'iconColor') {
-    data.pivoTableColor = iconColor;
+    data.pivoTableColor = resolvedIconColor;
   }
 
   if (data.pivoTableColor === 'lightColor') {
@@ -367,7 +369,7 @@ export const replaceColor = (config, iconColor) => {
   }
 
   if (data.numberChartColor === 'iconColor') {
-    data.numberChartColor = iconColor;
+    data.numberChartColor = resolvedIconColor;
   }
 
   if (data.numberChartColor === 'lightColor') {

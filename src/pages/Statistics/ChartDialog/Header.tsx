@@ -46,7 +46,7 @@ export default class Header extends Component<any, HeaderState> {
       pageTitleStyles.index >= titleStyles.index
         ? {
             ...pageTitleStyles,
-            color: pageTitleStyles.isInitial ? '#333' : pageTitleStyles.color,
+            color: pageTitleStyles.isInitial ? 'var(--color-text-primary)' : pageTitleStyles.color,
           }
         : titleStyles;
     const { displaySetup = {} } = reportData;

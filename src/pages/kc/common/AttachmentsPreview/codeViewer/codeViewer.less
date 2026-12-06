@@ -668,7 +668,7 @@
   }
 
   .markdown-body .pl-mi1 {
-    background-color: #eaffea;
+    background-color: var(--color-success-bg);
     color: var(--color-success-text);
   }
 
@@ -804,17 +804,16 @@
   .markdown-body tt {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
     font-size: 0.9em;
-    // 行内代码：扒自 Claude 预览（暗红字 + 极淡灰底），刻意保留原值
-    background: rgba(55, 55, 52, 0.05);
-    color: #8d2525;
+    background: var(--color-overlay-ink-6);
+    color: var(--color-error-text);
     padding: 1px var(--space-1);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
   }
   .markdown-body pre {
     background: var(--color-background-secondary);
     color: var(--color-text-primary);
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     padding: 14px;
     font-size: var(--font-md) !important;
     line-height: 1.6 !important;
@@ -912,7 +911,7 @@
 
   :not(pre) > code[class*='language-'] {
     padding: 0.1em 0.3em;
-    border-radius: 0.3em;
+    border-radius: var(--radius-xs);
     white-space: normal;
   }
 
@@ -1009,6 +1008,74 @@
 
 // Prism Dark — based on prism-one-dark
 [data-theme='dark'] {
+  .codeViewer,
+  .chatGPTElement {
+    .markdown-body code,
+    .markdown-body tt {
+      background: var(--color-overlay-ink-8);
+      color: var(--color-error-text);
+    }
+
+    .markdown-body pre code,
+    .markdown-body pre tt {
+      background: transparent;
+      color: inherit;
+    }
+
+    .markdown-body .pl-c {
+      color: var(--color-text-tertiary);
+    }
+
+    .markdown-body .pl-c1,
+    .markdown-body .pl-s .pl-v {
+      color: var(--color-info-border);
+    }
+
+    .markdown-body .pl-e,
+    .markdown-body .pl-en,
+    .markdown-body .pl-mdr {
+      color: var(--color-mingo-light);
+    }
+
+    .markdown-body .pl-ent,
+    .markdown-body .pl-sr .pl-cce {
+      color: var(--color-success-border);
+    }
+
+    .markdown-body .pl-k {
+      color: var(--color-error-text);
+    }
+
+    .markdown-body .pl-pds,
+    .markdown-body .pl-s,
+    .markdown-body .pl-s .pl-pse .pl-s1,
+    .markdown-body .pl-sr,
+    .markdown-body .pl-sr .pl-sra,
+    .markdown-body .pl-sr .pl-sre {
+      color: var(--color-link-hover);
+    }
+
+    .markdown-body .pl-v {
+      color: var(--color-warning-border);
+    }
+
+    .markdown-body .pl-ml {
+      color: var(--color-warning-text);
+    }
+
+    .markdown-body .pl-mh,
+    .markdown-body .pl-mh .pl-en,
+    .markdown-body .pl-ms,
+    .markdown-body .pl-mo {
+      color: var(--color-link);
+    }
+
+    .markdown-body .pl-mi1 {
+      background-color: var(--color-success-bg);
+      color: var(--color-success-text);
+    }
+  }
+
   .mdcode {
     code[class*='language-'],
     pre[class*='language-'] {

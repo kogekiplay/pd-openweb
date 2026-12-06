@@ -7,7 +7,13 @@ const messageLinkTypes = [
   { label: _l('侧边栏打开'), key: 1 },
 ];
 
-function SettingLinkOpen(props) {
+function SettingLinkOpen(props: {
+  value?: number | undefined;
+  disabled?: boolean | undefined;
+  projectId: string;
+  className?: string | undefined;
+  onChange?: (status: number) => void;
+}) {
   const { value, disabled, projectId, className = '', onChange = () => {} } = props;
 
   const handleChange = (status: number) => {

@@ -4,8 +4,22 @@ import copy from 'src/utils/copyToClipboard';
 import { Dialog, VerifyPasswordConfirm } from 'ming-ui';
 import AuthorizationController from 'src/api/authorization';
 
-export default class ViewKey extends Component<any, any> {
-  constructor(props) {
+interface ViewKeyProps {
+  projectId: string | null;
+  visible?: boolean | undefined;
+  handleChangeVisible: (visible: boolean) => void;
+}
+
+interface ViewKeyState {
+  visible: boolean;
+  type: number | null;
+  appKey: string | undefined;
+  secretKey: string | undefined;
+  sign: string | undefined;
+}
+
+export default class ViewKey extends Component<ViewKeyProps, ViewKeyState> {
+  constructor(props: ViewKeyProps) {
     super(props);
     this.state = {
       visible: false,
@@ -34,7 +48,7 @@ export default class ViewKey extends Component<any, any> {
     });
   }
 
-  handleChangeVisible(value) {
+  handleChangeVisible(value: boolean) {
     this.setState({
       visible: value,
     });
@@ -93,11 +107,11 @@ export default class ViewKey extends Component<any, any> {
             }}
           >
             <div className="keyBox">
-              {[
+              {([
                 { text: 'AppKey', key: 'appKey' },
                 { text: 'SecretKey', key: 'secretKey' },
                 { text: _l('Sign（注：只针对应用下的接口生效，其他依然使用企业授权模式）'), key: 'sign' },
-              ].map((item, index) => {
+              ] as const).map((item, index) => {
                 return (
                   <Fragment key={index}>
                     <div className={cx('keyLabel', { mTop24: index !== 0 })}>{item.text}</div>

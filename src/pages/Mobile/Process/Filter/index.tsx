@@ -15,23 +15,30 @@ import Users from './Users';
 const Wrap = styled.div`
   background-color: var(--color-background-card);
   .header {
-    padding: 10px 15px;
+    padding: 10px calc(15px + env(safe-area-inset-right, 0px)) 10px 15px;
     justify-content: flex-end;
   }
   .body {
-    padding: 0 15px;
+    padding: 0 calc(15px + env(safe-area-inset-right, 0px)) 0 15px;
     overflow: auto;
   }
   .close {
     font-weight: bold;
-    padding: 5px;
-    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: var(--radius-circle);
     background-color: var(--color-border-secondary);
   }
   .footer {
     border-top: 1px solid var(--color-border-secondary);
     z-index: 0;
     background-color: var(--color-background-primary);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
     .flex {
       padding: 10px;
     }

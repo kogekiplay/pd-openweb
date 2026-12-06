@@ -7,7 +7,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
-import { Dialog, LoadDiv, ScrollView, Support } from 'ming-ui';
+import { Dialog, Icon, LoadDiv, ScrollView, Support } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import {
   batchUpdateWidgetsLayout,
@@ -220,7 +220,7 @@ const WidgetList = styled.div`
       justify-content: center;
       .templateEmptyIcon {
         font-size: 64px;
-        color: rgba(128, 128, 128, 0.14);
+        color: var(--color-overlay-ink-15);
       }
       .templateEmptyText {
         margin-top: var(--space-3);
@@ -535,7 +535,7 @@ function TemplatePanelHeader(props) {
         </Fragment>
       ) : (
         <Fragment>
-          <i className={`icon-${firstControlIcon || 'text_bold2'} templateIcon`} />
+          <Icon icon={firstControlIcon || 'text_bold2'} className="templateIcon" />
           <span className="templateName ellipsis">{firstControl.controlName}</span>
         </Fragment>
       )}
@@ -557,7 +557,7 @@ function TemplatePanelHeader(props) {
                     onEdit(item);
                   }}
                 >
-                  <i className="icon-edit" />
+                  <Icon icon="edit" />
                   <span>{_l('编辑')}</span>
                 </div>
                 <div
@@ -568,19 +568,21 @@ function TemplatePanelHeader(props) {
                     onDelete(item);
                   }}
                 >
-                  <i className="icon-trash" />
+                  <Icon icon="trash" />
                   <span>{_l('删除')}</span>
                 </div>
               </div>
             </DropdownOverlay>
           )}
         >
-          <i
+          <span
             ref={moreBtnRef}
-            className="icon-more_horiz templateMore"
+            className="templateMore"
             onClick={e => e.stopPropagation()}
             onMouseDown={e => e.stopPropagation()}
-          />
+          >
+            <Icon icon="more_horiz" />
+          </span>
         </Dropdown>
       )}
     </div>
@@ -835,7 +837,7 @@ export default function List(props) {
     if (_.isEmpty(groups)) {
       return (
         <div className="templateEmpty">
-          <i className="icon-borg templateEmptyIcon" />
+          <Icon icon="borg" className="templateEmptyIcon" />
           <div className="templateEmptyText">{_l('暂无模板')}</div>
         </div>
       );
@@ -913,7 +915,7 @@ export default function List(props) {
                         const { icon } = getWidgetInfo(control.type);
                         return (
                           <div className="templateControl" key={control.controlId}>
-                            <i className={`icon-${icon || 'text_bold2'}`} />
+                            <Icon icon={icon || 'text_bold2'} />
                             <span className="ellipsis">{control.controlName}</span>
                           </div>
                         );

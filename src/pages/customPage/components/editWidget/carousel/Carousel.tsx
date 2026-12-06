@@ -137,7 +137,7 @@ const CarouselComponent = styled(Carousel)`
     left: 0;
     z-index: 2;
     color: var(--color-white);
-    border-radius: 0px 6px 6px 0px;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   }
 
   &.slick-slider .slick-next,
@@ -145,7 +145,7 @@ const CarouselComponent = styled(Carousel)`
     right: 0;
     z-index: 2;
     color: var(--color-white);
-    border-radius: 6px 0px 0px 6px;
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
   }
 `;
 

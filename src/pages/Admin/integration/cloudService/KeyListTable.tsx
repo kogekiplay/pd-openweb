@@ -279,7 +279,7 @@ export default function KeyListTable({
               </Menu>
             }
           >
-            <Icon icon="moreop" className="Font18 Gray_9e Hand" onClick={e => e.stopPropagation()} />
+            <Icon icon="moreop" className="Font18 textTertiary Hand" onClick={e => e.stopPropagation()} />
           </Trigger>
         </div>
       ),

@@ -13,8 +13,15 @@ const Con = styled.div`
   }
 `;
 
-export default class ChartDesc extends Component<any, any> {
-  constructor(props) {
+interface ChartDescProps {
+  desc: string;
+  reportId?: string;
+  onSave: (description: string) => void;
+  onClose: () => void;
+}
+
+export default class ChartDesc extends Component<ChartDescProps, { desc: string }> {
+  constructor(props: ChartDescProps) {
     super(props);
     const { desc } = props;
     this.state = {
@@ -22,7 +29,7 @@ export default class ChartDesc extends Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: ChartDescProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.desc !== prevProps.desc) {
         this.setState({

@@ -12,17 +12,27 @@ import * as actions from './redux/actions';
 
 const Wrap = styled.div`
   position: fixed;
-  right: 20px;
-  bottom: 80px;
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
   width: 48px;
   height: 48px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   background-color: var(--color-background-primary);
+  border: 1px solid var(--color-border-secondary);
+  box-shadow: var(--shadow-md);
 `;
 
 const AutoLinkagePopover = styled.div`
   width: 300px;
   padding: 5px 0;
+  .touchIconBtn {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
   .linkageFilterWrap {
     max-height: 300px;
     overflow-y: auto;
@@ -64,7 +74,7 @@ const LinkageBtn = props => {
         <div className="valignWrapper" style={{ padding: '0 var(--space-1) 0 9px' }}>
           <div className="Font17 bold textPrimary flex">{_l('联动筛选')}</div>
           <Icon
-            className="Font24 textTertiary pointer"
+            className="Font24 textTertiary pointer touchIconBtn"
             icon="close"
             onClick={() => document.querySelector('.autoLinkageTrigger').click()}
           />
@@ -81,7 +91,7 @@ const LinkageBtn = props => {
                     />
                     <div className="flex ellipsis bold">{item.reportName}</div>
                     <Icon
-                      className="Font17 textTertiary pointer"
+                      className="Font17 textTertiary pointer touchIconBtn"
                       icon="trash"
                       onClick={() => deleteLinkageFiltersGroup(item.key)}
                     />

@@ -1,7 +1,13 @@
 import _ from 'lodash';
 import { browserIsMobile } from 'src/utils/common';
 
-export const getCoverStyle = data => {
+interface CoverStyleView {
+  viewType?: number | undefined;
+  coverType?: string | number | undefined;
+  advancedSetting?: object | undefined;
+}
+
+export const getCoverStyle = (data: CoverStyleView) => {
   const coverStyle = safeParse(_.get(data, 'advancedSetting.coverstyle'));
   const style = _.isEmpty(coverStyle) ? _.get(data, 'coverType') : _.get(coverStyle, 'style');
 

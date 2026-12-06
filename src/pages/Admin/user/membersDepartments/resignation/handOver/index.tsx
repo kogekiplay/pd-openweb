@@ -171,7 +171,7 @@ export default class HandOver extends React.Component<any, any> {
               <span className="overflow_ellipsis TxtMiddle textPrimary Font14">{item.createTime}</span>
             </div>
             <div className="tableDays overflowHidden">
-              <span className="ellipsis TxtMiddle color_b Font13 InlineBlock w100">
+              <span className="ellipsis TxtMiddle textPrimary Font13 InlineBlock w100">
                 {item.createUser && item.createUser.fullname}
               </span>
             </div>

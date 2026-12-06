@@ -76,12 +76,12 @@ const CollectionWrap = styled.div`
   padding: var(--space-3);
   box-sizing: border-box;
   background: var(--color-background-primary);
-  box-shadow: 0px 4px 16px 0px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-lg);
   border-radius: var(--radius-sm);
   .hapHelper {
     width: 316px;
     background: var(--color-background-primary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--color-primary);
     padding: 10px 15px;
     box-sizing: border-box;

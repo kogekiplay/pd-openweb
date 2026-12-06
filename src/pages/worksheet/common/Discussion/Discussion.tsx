@@ -3,6 +3,18 @@ import ClickAway from 'ming-ui/components/ClickAway';
 import DiscussLogFile from '../../components/DiscussLogFile';
 import './Discussion.less';
 
+interface DiscussionProps {
+  discussSwitch?: boolean | undefined;
+  onClose: () => void;
+  title: string;
+  projectId: string;
+  worksheetId: string;
+  appId: string;
+  appSectionId?: string;
+  viewId?: string;
+  isWorksheetDiscuss?: boolean;
+}
+
 const ClickAwayable = ClickAway;
 const clickAwayExceptions = [
   '.Discussion',
@@ -16,8 +28,8 @@ const clickAwayExceptions = [
   '.discussionFilterCon',
 ];
 
-export default class Discussion extends Component<any, any> {
-  constructor(props) {
+export default class Discussion extends Component<DiscussionProps> {
+  constructor(props: DiscussionProps) {
     super(props);
   }
   override render() {

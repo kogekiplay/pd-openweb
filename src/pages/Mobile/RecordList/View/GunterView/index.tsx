@@ -6,6 +6,7 @@ import { SYS } from 'src/pages/widgetConfig/config/widget';
 import { isIllegal } from 'src/pages/worksheet/views/CalendarView/util';
 import { isGunterGroupMultiSelectControl } from 'src/pages/worksheet/views/GunterView/util.js';
 import type { RootState } from 'src/redux/types';
+import type { FormControl } from 'src/utils/controlTypes';
 import { getAdvanceSetting } from 'src/utils/control';
 import ViewErrorPage from '../components/ViewErrorPage';
 
@@ -13,7 +14,7 @@ const LoadableGunterView = lazy(() => import('src/pages/worksheet/views/GunterVi
 
 class MobileGunterView extends Component<any, any> {
   override render() {
-    const { view = {}, controls = [] } = this.props;
+    const { view = {}, controls = [] }: { view?: FormControl & { viewControl?: string }; controls?: (FormControl & { controlId: string })[] } = this.props;
     const { begindate = '', enddate = '' } = getAdvanceSetting(view);
     const groupControl = controls.find(item => item.controlId === view.viewControl);
     const timeControls = controls.filter(

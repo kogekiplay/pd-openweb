@@ -15,7 +15,9 @@ const LinkParamSettings = styled.div`
   box-shadow: 0px 3px 12px 1px rgba(0, 0, 0, 0.16);
 `;
 
-const LinkParams = [
+type LinkParamKey = 's' | 'td' | 'ss' | 'ch' | 'ac';
+
+const LinkParams: { value: LinkParamKey; text: string }[] = [
   { text: _l('返回首页按钮'), value: 's' },
   { text: _l('待办'), value: 'td' },
   { text: _l('超级搜索'), value: 'ss' },
@@ -47,7 +49,7 @@ const AppLinkWrap = styled.div`
   }
 `;
 
-export default function AppLinkParamsSettings(props) {
+export default function AppLinkParamsSettings(props: { url?: string | undefined; defaultHide?: string[] | undefined }) {
   const { url = '', defaultHide = [] } = props;
   const [params, setParams] = useState({
     s: !_.includes(defaultHide, 's'),

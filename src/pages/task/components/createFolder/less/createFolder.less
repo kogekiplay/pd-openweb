@@ -162,13 +162,14 @@
         background: var(--color-background-primary) !important;
       }
       &:hover {
-        background: var(--color-background-secondary);
-        color: var(--color-white) !important;
+        background: var(--color-primary-solid);
+        color: var(--color-on-primary) !important;
         .colorPrimary {
-          color: var(--color-white) !important;
+          color: var(--color-on-primary) !important;
         }
         .descTip {
-          color: rgba(255, 255, 255, 0.5);
+          color: var(--color-on-primary);
+          opacity: 0.8;
         }
       }
     }
@@ -181,7 +182,7 @@
       border-top: 1px solid var(--color-border-secondary);
     }
     .descTip {
-      color: rgba(0, 0, 0, 0.5);
+      color: var(--color-text-tertiary);
     }
   }
   .createFolderHead {

@@ -5,7 +5,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
-import { Checkbox, Dialog, Dropdown as MingDropdown, Support } from 'ming-ui';
+import { Checkbox, Dialog, Dropdown as MingDropdown, Icon, Support } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { isCustomWidget } from 'src/pages/widgetConfig/util';
 import type { FormControl } from 'src/utils/controlTypes';
@@ -28,7 +28,7 @@ const ConfigWrap = styled.div`
   .formatList {
     width: 250px;
     padding-top: var(--space-4);
-    border-right: 1px solid rgba(0, 0, 0, 0.08);
+    border-right: 1px solid var(--color-border-secondary);
     .title {
       margin-bottom: 6px;
     }
@@ -161,10 +161,10 @@ export function ShowFormat(props) {
                 onChange(handleAdvancedSettingChange(data, { showformat: '0' }));
               }}
             >
-              <i className="icon-cancel"></i>
+              <Icon icon="cancel" />
             </div>
             <div className="edit">
-              <i className="icon-edit"></i>
+              <Icon icon="edit" />
             </div>
           </div>
         </EditInfo>
@@ -277,7 +277,7 @@ function StartEndTime(props) {
                 placement="bottom"
                 title={_l('勾选后，打开时间选择器优先显示起始日期所在日期；未勾选时优先显示当前日期。')}
               >
-                <i className="icon-help tipsIcon textTertiary Font16 pointer"></i>
+                <Icon icon="help" className="tipsIcon textTertiary Font16 pointer" />
               </Tooltip>
             </Checkbox>
           </div>
@@ -341,7 +341,7 @@ export default function DateConfig(props) {
               placement="bottom"
               title={_l('用于控制时间选择器上的分钟按多少间隔显示，但依然可手动输入任意分钟数')}
             >
-              <i className="icon-help tipsIcon textTertiary Font16 pointer"></i>
+              <Icon icon="help" className="tipsIcon textTertiary Font16 pointer" />
             </Tooltip>
           </Checkbox>
         </div>
@@ -369,7 +369,7 @@ export default function DateConfig(props) {
           >
             <DropdownPlaceholder className={cx({ active: timeIntervalVisible })} color="var(--color-text-primary)">
               {_l('%0分钟', timeinterval)}
-              <i className="icon-arrow-down-border Font16 textTertiary"></i>
+              <Icon icon="arrow-down-border" className="Font16 textTertiary" />
             </DropdownPlaceholder>
           </Dropdown>
         )}

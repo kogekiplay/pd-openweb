@@ -1,7 +1,7 @@
 import _ from 'lodash';
 
 /** 兼容 advancedSetting 里 JSON 字符串或未传 */
-export function parseJsonArray(raw) {
+export function parseJsonArray(raw: unknown) {
   if (raw == null || raw === '') {
     return [];
   }
@@ -17,7 +17,7 @@ export function parseJsonArray(raw) {
   return [];
 }
 
-export function normalizeGroups(groupRaw) {
+export function normalizeGroups(groupRaw: unknown) {
   const arr = Array.isArray(groupRaw) ? groupRaw : [];
 
   return _.sortBy(

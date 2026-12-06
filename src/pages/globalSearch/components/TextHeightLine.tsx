@@ -9,12 +9,17 @@ const TextBox = styled.span`
   }
 `;
 
-export default function TextHeightLine(props) {
+export default function TextHeightLine(props: {
+  heightLineText: string;
+  text?: string | undefined;
+  hightLineClass?: string | undefined;
+  className?: string | undefined;
+}) {
   const { heightLineText, text = '', hightLineClass, className } = props;
 
   let list = text.split(heightLineText);
   return (
-    <TextBox className={cx({ [className]: className })}>
+    <TextBox className={cx({ [className!]: className })}>
       {list.map((it, index: number) => {
         if (index === 0) return it;
         return (

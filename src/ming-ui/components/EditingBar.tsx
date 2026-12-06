@@ -39,7 +39,7 @@ const ConBox = styled.div`
 
 const Con = styled.div`
   height: 48px;
-  border-radius: 48px;
+  border-radius: var(--radius-pill);
   color: var(--color-white);
   line-height: 48px;
   padding: 0 10px 0 var(--space-6);
@@ -53,7 +53,8 @@ const Con = styled.div`
 
 const Loading = styled.i`
   height: 1em;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--color-white);
+  opacity: 0.8;
   font-size: var(--font-2xl);
   margin-right: 10px;
   animation: rotate 2s linear infinite;
@@ -65,7 +66,7 @@ const Button = styled.div`
   height: 28px;
   line-height: 28px;
   padding: 0 18px;
-  border-radius: 28px;
+  border-radius: var(--radius-pill);
 `;
 const OkButton = styled(Button)`
   background-color: var(--color-text-inverse);
@@ -82,7 +83,7 @@ const CancelButton = styled(Button)`
   color: var(--color-white);
   font-weight: bold;
   &:hover {
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: var(--color-background-overlay-light);
   }
 `;
 

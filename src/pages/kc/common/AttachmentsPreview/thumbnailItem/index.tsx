@@ -28,7 +28,14 @@ export interface ThumbnailItemState {
   error: boolean;
 }
 
-class ThumbnailItem extends React.Component<any, ThumbnailItemState> {
+interface ThumbnailItemProps {
+  attachment: ApiPayload;
+  current?: boolean | undefined;
+  onClick?: import('react').MouseEventHandler<HTMLDivElement> | undefined;
+  [key: string]: unknown;
+}
+
+class ThumbnailItem extends React.Component<ThumbnailItemProps, ThumbnailItemState> {
   static override propTypes = {
     attachment: PropTypes.object,
     current: PropTypes.bool,

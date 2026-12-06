@@ -9,8 +9,9 @@ import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import { Absolute, FormTopImgCon } from 'worksheet/components/Basics';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
 import { SHARECARDTYPS } from 'src/components/ShareCardConfig/config';
+import { applyAppTheme } from 'src/common/theme/applyThemeVars';
 import { buildThemeVars, PLATFORM_PRIMARY } from 'src/common/theme/palette';
-import type { ThemeVars } from 'src/common/theme/palette';
+import type { ThemeMode, ThemeVars } from 'src/common/theme/palette';
 import { getPageThemeColor, readPageConfig } from 'src/pages/FormExtend/pageConfig';
 import type { PublicPageConfig } from 'src/pages/FormExtend/pageConfig';
 import BgContainer from 'src/pages/FormExtend/PublicWorksheetConfig/components/BgContainer';
@@ -170,10 +171,24 @@ export function resolvePublicWorksheetLayoutState({
   };
 }
 
+export function readDocThemeMode(): ThemeMode {
+  return typeof document !== 'undefined' && document.documentElement?.getAttribute?.('data-theme') === 'dark'
+    ? 'dark'
+    : 'light';
+}
+
+export function resolvePublicWorksheetCoverBgColor(theme: string, themeMode: ThemeMode): string {
+  if (themeMode === 'dark') {
+    return generate(theme, { theme: 'dark', backgroundColor: '#161616' })[0] || theme;
+  }
+  return generate(theme)[0] || theme;
+}
+
 export default class PublicWorksheet extends React.Component<any, any> {
   declare shareId: string | undefined;
-  private cachedThemeSeed: string | undefined;
+  private cachedThemeKey: string | undefined;
   private cachedThemeVars: ThemeVars = {};
+  private themeObserver: MutationObserver | undefined;
   private loadVersion = 0;
 
   static override propTypes = {
@@ -194,12 +209,29 @@ export default class PublicWorksheet extends React.Component<any, any> {
       pageConfigKey: urlParams.get('source') || '',
       preFillDescVisible: true,
       submitRes: {},
+      themeMode: readDocThemeMode(),
     };
     window.isPublicWorksheet = _.get(window, 'shareState.isPublicFormPreview') ? false : true;
   }
 
   override componentDidMount() {
     const { isPreview, worksheetId } = this.props;
+
+    if (typeof document !== 'undefined' && document.documentElement && typeof MutationObserver !== 'undefined') {
+      this.themeObserver = new MutationObserver(() => {
+        const nextMode = readDocThemeMode();
+        const { themeMode } = this.state;
+        if (nextMode !== themeMode) {
+          this.setState({ themeMode: nextMode });
+        }
+      });
+      this.themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
+      });
+    }
+
+    this.syncDocumentTheme();
 
     if (isPreview) {
       getPublicWorksheetInfo(worksheetId, (_err, info) => {
@@ -228,8 +260,16 @@ export default class PublicWorksheet extends React.Component<any, any> {
     }
   }
 
+  override componentDidUpdate() {
+    this.syncDocumentTheme();
+  }
+
   override componentWillUnmount() {
     this.loadVersion += 1;
+    if (this.themeObserver) {
+      this.themeObserver.disconnect();
+      this.themeObserver = undefined;
+    }
     !this.props.isPreview && window.removeEventListener('popstate', this.pageBack);
   }
 
@@ -338,11 +378,23 @@ export default class PublicWorksheet extends React.Component<any, any> {
     return getPageThemeColor({ themeBgColor, themeColor });
   };
 
-  getFormThemeVars = (themeSeed?: string): ThemeVars => {
+  syncDocumentTheme = () => {
+    const { isPreview } = this.props;
+    if (isPreview || typeof document === 'undefined' || !document.documentElement) return;
+    const { publicWorksheetInfo = {}, pageConfigKey } = this.state;
+    const config = readPageConfig(getPageConfig(_.get(publicWorksheetInfo, 'extendDatas.pageConfigs'), pageConfigKey));
+    const theme = this.getThemeBgColor({ themeBgColor: config.themeBgColor, themeColor: config.themeColor }) || PLATFORM_PRIMARY;
+    applyAppTheme(theme);
+  };
+
+  getFormThemeVars = (themeSeed?: string, explicitThemeMode?: ThemeMode): ThemeVars => {
+    const { themeMode: stateThemeMode } = this.state;
+    const themeMode: ThemeMode = explicitThemeMode || stateThemeMode || readDocThemeMode();
     const resolvedSeed = themeSeed || PLATFORM_PRIMARY;
-    if (this.cachedThemeSeed !== resolvedSeed) {
-      this.cachedThemeSeed = resolvedSeed;
-      this.cachedThemeVars = buildThemeVars(resolvedSeed, 'light');
+    const cacheKey = `${resolvedSeed}:${themeMode}`;
+    if (this.cachedThemeKey !== cacheKey) {
+      this.cachedThemeKey = cacheKey;
+      this.cachedThemeVars = buildThemeVars(resolvedSeed, themeMode);
     }
     return this.cachedThemeVars;
   };
@@ -387,8 +439,18 @@ export default class PublicWorksheet extends React.Component<any, any> {
 
   override render() {
     const { isPreview } = this.props;
-    const { loading, loadError, publicWorksheetInfo = {}, formData, rules, status, qrurl, pageConfigKey, submitRes } =
-      this.state;
+    const {
+      loading,
+      loadError,
+      publicWorksheetInfo = {},
+      formData,
+      rules,
+      status,
+      qrurl,
+      pageConfigKey,
+      submitRes,
+      themeMode: stateThemeMode,
+    } = this.state;
     const { worksheetId, writeScope, appId, projectId } = publicWorksheetInfo;
 
     const request = getRequest();
@@ -404,8 +466,9 @@ export default class PublicWorksheet extends React.Component<any, any> {
         bgParam: bg,
         loading,
       });
+    const themeMode: ThemeMode = stateThemeMode || readDocThemeMode();
     const theme = this.getThemeBgColor({ themeBgColor, themeColor }) || PLATFORM_PRIMARY;
-    const formThemeVars = this.getFormThemeVars(theme);
+    const formThemeVars = this.getFormThemeVars(theme, themeMode);
 
     if (status === 300016) {
       return <RestrictAccessStatus />;
@@ -529,7 +592,7 @@ export default class PublicWorksheet extends React.Component<any, any> {
       : hideBg
         ? 'var(--color-background-primary)'
         : hasEffectiveCover
-          ? generate(theme)[0]
+          ? resolvePublicWorksheetCoverBgColor(theme, themeMode)
           : 'var(--color-background-secondary)';
 
     return (

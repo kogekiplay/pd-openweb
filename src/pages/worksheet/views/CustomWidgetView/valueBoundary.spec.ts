@@ -58,17 +58,18 @@ const safeParse = (value: unknown, defaultValue: unknown = {}): unknown => {
     return defaultValue === 'array' ? [] : defaultValue;
   }
 };
-function load(file: string, stubs: Record<string, unknown> = {}): unknown {
+function load(file: string, stubs: Record<string, unknown> = {}, globals: Record<string, unknown> = {}): unknown {
   const moduleLike: { exports: unknown } = { exports: {} };
   const { code } = transformFileSync(path.join(__dirname, file), {
     babelrc: false,
     plugins: ['@babel/plugin-transform-modules-commonjs'],
   });
-  new Function('module', 'exports', 'require', 'safeParse', code)(
+  new Function('module', 'exports', 'require', 'safeParse', ...Object.keys(globals), code)(
     moduleLike,
     moduleLike.exports,
     (request: string) => (Object.hasOwn(stubs, request) ? stubs[request] : require(request)),
     safeParse,
+    ...Object.values(globals),
   );
   return moduleLike.exports;
 }
@@ -189,6 +190,64 @@ const { default: WidgetBridge } = load('./bridge.ts', {
   };
 };
 const bridge = new WidgetBridge({ cache: { current: {} }, containerId: 'widget-1' });
+async function verifyWebNewRecord(isMobile: boolean) {
+  const React: typeof import('react') = require('react');
+  const NewRecord = () => null;
+  const window = new EventTarget();
+  const node = { parentNode: { removeChild() {} } };
+  let unmounts = 0;
+  let dialog: { onAdd(row: object): void; hideNewRecord(): void; onCancel(): void } | undefined;
+  function capture(element: React.ReactNode) {
+    if (!React.isValidElement<{ children?: React.ReactNode }>(element)) return;
+    if (element.type === NewRecord) {
+      dialog = element.props as typeof dialog;
+      return;
+    }
+    React.Children.forEach(element.props.children, capture);
+  }
+  const functionWrap = load('../../../../ming-ui/components/FunctionWrap.tsx', {
+    'react-dom/client': { createRoot: () => ({ render: capture, unmount: () => unmounts++ }) },
+    antd: { ConfigProvider: () => null },
+    'styled-components': { StyleSheetManager: () => null },
+    'src/common/shouldForwardProp': () => true,
+    'src/common/theme/applyThemeVars': { currentThemeSeed: () => '' },
+    'src/common/theme/palette': { antdTheme: () => ({}) },
+    'src/common/theme/standaloneRootHost': { hasStandaloneRootWrapper: () => false },
+    'src/utils/common': { browserIsMobile: () => isMobile },
+  }, {
+    window,
+    document: { documentElement: {}, createElement: () => node, body: { appendChild() {} } },
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
+  }) as { default(component: typeof NewRecord, props: object): void };
+  const open = (props: object) => functionWrap.default(NewRecord, { ...props, closeFnName: 'hideNewRecord' });
+  const opened = load('./widgetFunctions.ts', {
+    ...stubs,
+    'src/utils/common': { browserIsMobile: () => isMobile },
+    'mobile/Record/addRecord': { openAddRecord: open },
+    'worksheet/common/newRecord/addRecord': open,
+  }, { window }) as { utils: WidgetUtils };
+  const args = { appId: 'app', worksheetId: 'sheet' };
+  const cancelled = opened.utils.openNewRecord(args);
+  assert.ok(dialog);
+  dialog.hideNewRecord();
+  dialog.onCancel();
+  assert.equal(await cancelled, undefined);
+  assert.equal(unmounts, 1);
+
+  const saved = opened.utils.openNewRecord(args);
+  const row = { rowid: 'new-row' };
+  dialog.onAdd(row);
+  dialog.hideNewRecord();
+  assert.equal(await saved, row);
+  assert.equal(unmounts, 2);
+
+  if (!isMobile) {
+    const navigated = opened.utils.openNewRecord(args);
+    window.dispatchEvent(new Event('popstate'));
+    assert.equal(await navigated, undefined);
+    assert.equal(unmounts, 3);
+  }
+}
 function bridgeEvent(data: unknown, action = 'GetRows', containerId = 'widget-1'): BridgeEvent {
   return {
     data: {
@@ -246,6 +305,8 @@ async function run(): Promise<void> {
   assert.equal(await utils.selectLocation(), undefined);
   response = { action: 'unrelated', value: 'bad' };
   assert.equal(await utils.openNewRecord({ appId: 'app', worksheetId: 'sheet' }), undefined);
+  await verifyWebNewRecord(false);
+  await verifyWebNewRecord(true);
   console.log(
     'Widget actual native requests, finite payload decoding, emit values, closes and URL scalar segments passed',
   );

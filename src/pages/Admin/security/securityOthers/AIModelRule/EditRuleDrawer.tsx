@@ -11,7 +11,7 @@ import selectAIModelDialog from 'src/pages/workflow/components/selectAIModelDial
 
 const DrawerWrap = styled(Drawer)`
   .ant-drawer-content-wrapper {
-    box-shadow: -7px 0px 6px 1px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-lg);
   }
   .ant-drawer-header {
     border-bottom: 1px solid var(--color-border-secondary);
@@ -501,7 +501,7 @@ export default function EditRuleDrawer(props) {
                       <div key={app.appId} className="tableRow">
                         <div className="colName">
                           <div className="appIcon" style={{ background: app.iconColor }}>
-                            <SvgIcon url={app.iconUrl} fill="#fff" size={20} />
+                            <SvgIcon url={app.iconUrl} fill="var(--color-white)" size={20} />
                           </div>
                           <span className="ellipsis">{app.appName}</span>
                         </div>

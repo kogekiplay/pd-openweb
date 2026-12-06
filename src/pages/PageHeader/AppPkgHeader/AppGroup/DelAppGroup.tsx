@@ -2,14 +2,30 @@ import { Component } from 'react';
 import cx from 'classnames';
 import { Dialog, Icon, ScrollView } from 'ming-ui';
 
-export default class DelAppGroup extends Component<any, any> {
+interface AppGroupOption {
+  appSectionId: string;
+  name: string;
+}
+
+interface DelAppGroupProps {
+  onOk: (targetId: string) => void;
+  onCancel: () => void;
+  data: AppGroupOption[];
+}
+
+interface DelAppGroupState {
+  searchValue: string;
+  sourceAppSectionId: string;
+}
+
+export default class DelAppGroup extends Component<DelAppGroupProps, DelAppGroupState> {
   static override propTypes = {};
   static defaultProps = {};
   override state = {
     searchValue: '',
     sourceAppSectionId: '',
   };
-  renderGroupingItem(data) {
+  renderGroupingItem(data: AppGroupOption) {
     const { sourceAppSectionId, searchValue } = this.state;
     const id = data.appSectionId;
     const name = data.name;

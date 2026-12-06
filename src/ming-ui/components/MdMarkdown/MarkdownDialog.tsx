@@ -39,7 +39,7 @@ const Content = styled.div`
   }
 `;
 
-export default function MarkdownDialog(props) {
+export default function MarkdownDialog(props: { data: string; controlName?: string | undefined; handleClose: (value: string) => void }) {
   const { data, controlName, handleClose } = props;
   const [value, setValue] = useState(data);
   return (
@@ -70,7 +70,7 @@ export default function MarkdownDialog(props) {
             {...props}
             mode="sv"
             isFullScreen={true}
-            handleChange={value => {
+            handleChange={(value: string) => {
               setValue(value);
             }}
           />

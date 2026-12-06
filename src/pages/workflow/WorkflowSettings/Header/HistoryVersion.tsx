@@ -53,7 +53,7 @@ const HistoryListCon = styled.div`
 const ListItem = styled.div`
   min-height: 68px;
   padding: 0 9px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   margin-bottom: var(--space-2);
   &:not(.disabled):hover {
     background: var(--color-background-hover);
@@ -77,7 +77,7 @@ const ListItem = styled.div`
     }
   }
   .historyListTag {
-    border-radius: 11px;
+    border-radius: var(--radius-pill);
     padding: 2px 9px;
     font-size: var(--font-xs);
     color: var(--color-white);

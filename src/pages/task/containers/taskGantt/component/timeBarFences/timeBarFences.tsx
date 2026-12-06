@@ -59,7 +59,7 @@ export default class TimeBarFences extends Component<any, any> {
       const overdueTime = currentTime.add(-(currentDays || 7), 'd');
 
       if (moment(source) <= overdueTime) {
-        return 'rgba(240, 240, 240, .3)';
+        return 'var(--color-overlay-ink-4)';
       }
 
       return 'transparent';
@@ -68,7 +68,7 @@ export default class TimeBarFences extends Component<any, any> {
     // 周视图
     if (viewType === config.VIEWTYPE.WEEK) {
       if (moment(source[source.length - 1]) < currentTime) {
-        return 'rgba(240, 240, 240, .3)';
+        return 'var(--color-overlay-ink-4)';
       }
 
       return 'transparent';
@@ -77,7 +77,7 @@ export default class TimeBarFences extends Component<any, any> {
     // 月视图
     if (viewType === config.VIEWTYPE.MONTH) {
       if (moment(source) < moment(currentTime.format('YYYY-MM'))) {
-        return 'rgba(240, 240, 240, .3)';
+        return 'var(--color-overlay-ink-4)';
       }
 
       return 'transparent';

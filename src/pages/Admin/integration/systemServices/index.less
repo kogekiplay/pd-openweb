@@ -46,7 +46,7 @@
       .serviceCardIcon {
         width: 56px;
         height: 56px;
-        border-radius: 8px;
+        border-radius: var(--radius-md);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -56,7 +56,7 @@
 
       .serviceCardButton {
         color: var(--color-text-primary);
-        border: 1px solid #e8e8e8;
+        border: 1px solid var(--color-border-secondary);
         transition: all 0.3s ease;
 
         &:hover {
@@ -70,7 +70,7 @@
         height: 32px;
         padding: 0 17px;
         line-height: 30px;
-        border-radius: 16px;
+        border-radius: var(--radius-pill);
         &:hover {
           border-color: var(--color-border-hover);
         }

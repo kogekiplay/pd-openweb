@@ -19,7 +19,7 @@ const StyledSelectContainer = styled.div`
 
   .ant-select-suffix {
     right: 8px;
-    color: rgba(0, 0, 0, 0.25);
+    color: var(--color-text-placeholder);
   }
 `;
 

@@ -68,7 +68,7 @@ export default props => {
   }, []);
 
   const getBorderColor = () => {
-    if (!iconColor) return 'rgba(255, 255, 255, 0.3)';
+    if (!iconColor) return 'var(--color-on-app-paper-30)';
     return new TinyColor(iconColor).setAlpha(0.3).toRgbString();
   };
 

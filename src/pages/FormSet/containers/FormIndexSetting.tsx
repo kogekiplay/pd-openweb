@@ -32,7 +32,7 @@ const Con = styled.div`
       line-height: 38px;
       height: 38px;
       background: var(--color-primary-solid) 0% 0% no-repeat padding-box;
-      border-radius: 32px;
+      border-radius: var(--radius-pill);
       text-align: center;
       font-size: var(--font-sm);
       letter-spacing: 0px;
@@ -101,7 +101,7 @@ const Con = styled.div`
           .inLine {
             height: 24px;
             padding: 0 var(--space-3);
-            border-radius: 12px;
+            border-radius: var(--radius-pill);
             color: var(--color-error-text);
             background-color: var(--color-error-bg);
           }

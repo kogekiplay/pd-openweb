@@ -509,6 +509,53 @@ body,
   }
 }
 
+[data-theme='dark'] {
+  .publicWorksheet {
+    .publicWorksheetLogo {
+      display: inline-flex;
+      align-items: center;
+      box-sizing: border-box;
+      height: auto !important;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-md);
+      background-color: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--color-border-primary);
+
+      .logo {
+        height: 32px !important;
+        object-fit: contain;
+      }
+    }
+
+    .customMobileFormContainer {
+      .customFormControlBox:not(.customFormControlNoBorder):not(.controlDisabled):not(.controlEditReadonly):not(.customFormReadonly),
+      .customFormTextarea:not(.controlDisabled):not(.controlEditReadonly):not(.customFormReadonly) {
+        background: var(--color-background-input);
+
+        &:focus,
+        &:focus-within {
+          background: var(--color-background-tertiary);
+          border-color: var(--color-primary);
+        }
+      }
+
+      .CheckboxGroupCon {
+        .ming.Checkbox:not(.Checkbox--disabled):not(.checked) {
+          background: var(--color-background-input);
+          color: var(--color-text-primary);
+        }
+      }
+
+      .RadioGroupCon.isPlainOption {
+        .ming.Radio:not(.checked) {
+          background: var(--color-background-input);
+          color: var(--color-text-primary);
+        }
+      }
+    }
+  }
+}
+
 .filledRecordDialog {
   .mui-dialog-default-title {
     font-weight: 600;

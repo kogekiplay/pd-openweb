@@ -254,7 +254,7 @@ export default function VersionUpgrade(props) {
         <div className="contactWrapper">
           <Icon icon="history_edu" className="Font48" />
           <div className="Font17 bold mTop16">{_l('请联系销售购买')}</div>
-          <div className="Gray_75 mTop12">{_l('您的组织当前通过线下渠道购买 Nocoly 服务。请联系销售')}</div>
+          <div className="textSecondary mTop12">{_l('您的组织当前通过线下渠道购买 Nocoly 服务。请联系销售')}</div>
         </div>
       </DialogWrap>
     );
@@ -293,7 +293,7 @@ export default function VersionUpgrade(props) {
                   <div>{`/${_l('成员')}/` + (currentTab === 'monthly' ? _l('月') : _l('年'))}</div>
                 </div>
               </div>
-              <div className="Gray_75 mTop25 mBottom25">{v.description}</div>
+              <div className="textSecondary mTop25 mBottom25">{v.description}</div>
               <div
                 className={cx('upgradeBtn tip-top', { disabled: hasUpgraded(v) })}
                 onClick={() => {
@@ -324,7 +324,7 @@ export default function VersionUpgrade(props) {
         })}
       </div>
       <div
-        className="TxtCenter mTop20 mBottom20 Font14 Gray_75 pointer hoverColorPrimary"
+        className="TxtCenter mTop20 mBottom20 Font14 textSecondary pointer hoverColorPrimary"
         onClick={() => window.open('https://www.nocoly.com/pricing')}
       >
         <span>{_l('详细比较计划')}</span>

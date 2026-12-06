@@ -467,7 +467,7 @@ function PlanPage({ history }) {
         {/* 右侧聊天面板，AppBuilder 出现前展示加载/对话，出现后作第三栏 */}
         <ChatPane>
           {error ? (
-            <div className="t-flex t-items-center t-justify-center h100 Gray_9e">{_l('网络繁忙，请稍后再试')}</div>
+            <div className="t-flex t-items-center t-justify-center h100 textTertiary">{_l('网络繁忙，请稍后再试')}</div>
           ) : runtime ? (
             <Agent runtime={runtime} isSingleMingoPlan={isSingleMingoPlan}>
               {isMobilePlan ? <AnonymousMobileOverview autoOpenOnReady /> : null}

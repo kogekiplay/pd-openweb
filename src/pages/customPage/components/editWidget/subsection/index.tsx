@@ -7,7 +7,7 @@ import { updateWidget } from 'src/pages/customPage/redux/action';
 
 const Wrap = styled.div`
   padding: 0 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 1px dashed transparent;
   position: relative;
   &::after {
@@ -15,7 +15,7 @@ const Wrap = styled.div`
     position: absolute;
     top: 50%;
     left: 0px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     width: 6px;
     height: 40%;
     transform: translateY(-50%);

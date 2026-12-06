@@ -36,7 +36,7 @@ const ProcessToastContent = styled.div`
   }
 `;
 
-const ProcessToast = props => {
+const ProcessToast = (props: { type?: string; visible: boolean; onAbort?: () => void }) => {
   const { type = 'parse', visible, onAbort = () => {} } = props;
   const text = type === 'parse' ? _l('识别中...') : _l('图片上传中...');
 

@@ -20,7 +20,7 @@ const Wrap = styled.div`
 
   .SingleViewWrap {
     border-radius: var(--radius-sm);
-    box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-sm);
     overflow: hidden;
     background-color: var(--color-background-card);
   }
@@ -46,16 +46,16 @@ const ViewWrap = styled.div`
     &.mobile {
       font-size: var(--font-md);
       height: 44px;
-      background-color: var(--widget-color);
+      background-color: var(--widget-color, var(--color-background-card));
     }
   }
   .SingleViewName {
     .name {
-      color: var(--widget-title-color);
+      color: var(--widget-title-color, var(--color-text-title));
     }
     .icon {
       pointer-events: initial;
-      color: var(--widget-icon-color) !important;
+      color: var(--widget-icon-color, var(--color-text-tertiary)) !important;
     }
   }
   .SingleViewName + div {

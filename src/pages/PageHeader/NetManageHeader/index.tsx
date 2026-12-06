@@ -56,7 +56,11 @@ export interface NetManageHeaderState {
   indexSideVisible: boolean;
 }
 
-export default class NetManageHeader extends Component<any, NetManageHeaderState> {
+interface NetManageHeaderProps {
+  path?: string | string[] | undefined;
+}
+
+export default class NetManageHeader extends Component<NetManageHeaderProps, NetManageHeaderState> {
   static override propTypes = {};
   static defaultProps = {};
   override state = {

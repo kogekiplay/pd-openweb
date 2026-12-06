@@ -37,7 +37,7 @@ const WrapHasPend = styled.div`
 const Wrap = styled.div`
   .saveBtn {
     width: 45%;
-    border-radius: 22px !important;
+    border-radius: var(--radius-pill) !important;
     float: right;
     margin-right: var(--space-3);
   }
@@ -45,7 +45,7 @@ const Wrap = styled.div`
 const WrapRejectBtn = styled.div`
   width: 45%;
   background: var(--color-background-primary);
-  border-radius: 22px !important;
+  border-radius: var(--radius-pill) !important;
   opacity: 1;
   border: 1px solid var(--color-border-primary);
   color: var(--color-error);
@@ -143,7 +143,7 @@ export default function User(props) {
       <WrapHasPend>
         <div className="flexColumn alignItemsCenter hasPendC">
           <div className="hasPendCon">
-            <Icon className="Font60 Hand textDisabled" icon="how_to_reg" />
+            <Icon className="Font64 Hand textDisabled" icon="how_to_reg" />
           </div>
           <div className="TxtCenter mTop16 Font17 Bold">{_l('用户已审核')}</div>
         </div>

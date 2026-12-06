@@ -6,7 +6,7 @@ import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import LoadDiv from 'ming-ui/components/LoadDiv';
 import processVersion from '../api/processVersion';
 import { AppThemeScope } from 'src/common/theme';
-import type { RootState } from 'src/redux/types';
+import type { AppDispatch, RootState } from 'src/redux/types';
 import { pathCompletion } from 'src/utils/common';
 import { clearSource, getFlowInfo, getProcessById } from '../redux/actions';
 import EditFlow from './EditFlow';
@@ -15,8 +15,20 @@ import History from './History';
 import ProcessConfig from './ProcessConfig';
 import WorkflowInfo from './WorkflowInfo';
 
-class WorkflowSettings extends Component<any, any> {
-  constructor(props) {
+interface WorkflowSettingsProps {
+  dispatch: AppDispatch;
+  match: { params: { flowId: string; type?: string } };
+  flowInfo: RootState['workflow']['flowInfo'];
+  onBack?: () => void;
+}
+interface WorkflowSettingsState {
+  tabIndex: number;
+  noAuth: boolean;
+  infoVisible: boolean;
+}
+
+class WorkflowSettings extends Component<WorkflowSettingsProps, WorkflowSettingsState> {
+  constructor(props: WorkflowSettingsProps) {
     super(props);
     this.state = {
       tabIndex: 1,
@@ -75,7 +87,7 @@ class WorkflowSettings extends Component<any, any> {
           urlParams={match.params}
           isPlugin={isPlugin}
           infoVisible={infoVisible}
-          changeFlowInfo={visible => this.setState({ infoVisible: visible })}
+          changeFlowInfo={(visible: boolean) => this.setState({ infoVisible: visible })}
         />
       ),
       2: <History isPlugin={isPlugin} />,
@@ -136,13 +148,13 @@ class WorkflowSettings extends Component<any, any> {
         <DocumentTitle title={`${flowInfo.name} - ${isPlugin ? _l('工作流插件') : _l('工作流')}`} />
         <Header
           tabIndex={tabIndex}
-          switchTabs={tabIndex => this.setState({ tabIndex, infoVisible: false })}
+          switchTabs={(tabIndex: number) => this.setState({ tabIndex, infoVisible: false })}
           onBack={onBack}
           isPlugin={isPlugin}
           isAIActions={flowInfo.moduleType === 1}
           openFlowInfo={() => this.setState({ infoVisible: true })}
         />
-        {INDEX2COMPONENT[tabIndex]}
+        {INDEX2COMPONENT[tabIndex as keyof typeof INDEX2COMPONENT]}
         {!flowInfo.parentId && (
           <WorkflowInfo
             visible={infoVisible}

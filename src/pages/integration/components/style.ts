@@ -14,7 +14,7 @@ export const Wrap = styled.div`
     width: 44px;
     height: 44px;
     border: 1px solid var(--color-border-secondary);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     position: relative;
     text-align: center;
     line-height: 50px;
@@ -23,7 +23,7 @@ export const Wrap = styled.div`
   margin: 0 auto;
   background: var(--color-background-primary);
   // border: 1px solid var(--color-border-primary);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   .con {
     padding: var(--space-5) var(--space-6);
     .title {

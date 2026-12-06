@@ -118,8 +118,8 @@ export const WrapCon = styled.div`
   z-index: 10;
   width: 100%;
   padding: 6px 0;
-  box-shadow: 0px 8px 16px rgb(0 0 0 / 24%);
-  border-radius: 6px;
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-sm);
   overflow: auto;
   max-height: 400px;
   .cover {
@@ -148,7 +148,7 @@ export const WrapConDp = styled.div`
     height: auto;
     .itemT {
       background: var(--color-background-secondary);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       padding: 3px var(--space-2) 3px 10px;
       border: 1px solid var(--color-border-secondary);
       line-height: 20px;

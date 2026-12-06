@@ -3,7 +3,7 @@ import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
-import { UserHead } from 'ming-ui';
+import { Icon, UserHead } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ClickAway from 'ming-ui/components/ClickAway';
 import Textarea from 'ming-ui/components/Textarea';
@@ -138,9 +138,9 @@ class SingleItem extends Component<any, any> {
           <Tooltip title={_l('查看子任务详情和评论')} placement="bottomLeft">
             <span className="subTaskLink" onClick={() => this.props.switchTaskDetail(taskID)}>
               {item.totalItemCount || item.topicCount || item.subCount ? (
-                <i className="icon-abstract Font13" />
+                <Icon icon="abstract" className="Font13" />
               ) : (
-                <i className="icon-arrow-right-border" />
+                <Icon icon="arrow-right-border" />
               )}
             </span>
           </Tooltip>
@@ -427,7 +427,7 @@ class Subtask extends Component<any, any> {
         <div className="subTaskBox">
           <Tooltip title={_l('子任务')}>
             <span className="subTaskIcon">
-              <i className="icon-task-card" />
+              <Icon icon="task-card" />
             </span>
           </Tooltip>
           <div className="subTaskHeader Font14">
@@ -440,13 +440,14 @@ class Subtask extends Component<any, any> {
               )}
             >
               <span className="subTaskMessage mLeft5">
-                <i className="icon-info Font16" />
+                <Icon icon="info" className="Font16" />
               </span>
             </Tooltip>
             <Tooltip title={isHidden ? _l('展开') : _l('收起')}>
               <span className="Right">
-                <i
-                  className={cx('pointer colorPrimary', isHidden ? 'icon-arrow-down-border' : 'icon-arrow-up-border')}
+                <Icon
+                  icon={isHidden ? 'arrow-down-border' : 'arrow-up-border'}
+                  className="pointer colorPrimary"
                   onClick={this.updateTaskFoldStatus}
                 />
               </span>
@@ -470,7 +471,7 @@ class Subtask extends Component<any, any> {
               </ul>
               {!addSubTask && this.getOperatorAuth() && (
                 <span className="addSubTaskBtn pointer colorPrimary" onClick={this.showAddSubTaskModule}>
-                  <i className="icon-plus" />
+                  <Icon icon="plus" />
                   {_l('添加子任务')}
                 </span>
               )}

@@ -4,7 +4,7 @@ import cx from 'classnames';
 import _, { includes } from 'lodash';
 import { arrayOf, bool, func, number, shape, string } from 'prop-types';
 import styled from 'styled-components';
-import { FixedTable } from 'ming-ui';
+import { FixedTable, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import autoSize from 'ming-ui/components/AutoSize';
 import type { FixedTableCellProps, FixedTableHandle } from 'ming-ui/components/FixedTable';
@@ -21,7 +21,7 @@ const StyledFixedTable = styled(FixedTable)`
   .cell {
     line-height: 20px;
     background-color: var(--color-background-primary);
-    border: 1px solid rgba(0, 0, 0, 0.09) !important;
+    border: 1px solid var(--color-overlay-ink-9) !important;
     border-left: none !important;
     border-top: none !important;
     padding: 7px var(--space-2);
@@ -134,7 +134,7 @@ function ControlTooltip(props: ControlTooltipProps) {
   }[control.type];
   return (
     <Tooltip title={tipText}>
-      <i className="icon icon-info_outline Font16 textTertiary mLeft8"></i>
+      <Icon icon="info_outline" className="Font16 textTertiary mLeft8" />
     </Tooltip>
   );
 }
@@ -146,7 +146,7 @@ function renderNormalHead(props) {
     <div key={key} style={style} className={'cell controlHead'}>
       {!!control && (
         <Fragment>
-          <i className={`controlIcon icon-${getIconByType(control.type)}`}></i>
+          <Icon icon={getIconByType(control.type)} className="controlIcon" />
           <div className="flex controlName ellipsis">{control.controlName}</div>
           <ControlTooltip control={control} />
         </Fragment>
@@ -283,7 +283,7 @@ function PreviewTable(props) {
                         onUpdateMapConfig(columnIndex - 1, undefined);
                       }}
                     >
-                      <i className="icon icon-file_upload_off Font15 textDisabled"></i>
+                      <Icon icon="file_upload_off" className="Font15 textDisabled" />
                       {_l('不导入此列')}
                     </NoImportItem>
                   }
@@ -302,9 +302,10 @@ function PreviewTable(props) {
               }}
             >
               <div key={key} style={style} className="cell controlHead Hand">
-                <i
-                  className={`controlIcon icon-${control ? getIconByType(control.type) : 'file_upload_off textDisabled'}`}
-                ></i>
+                <Icon
+                  icon={control ? getIconByType(control.type) : 'file_upload_off'}
+                  className={cx('controlIcon', { textDisabled: !control })}
+                />
                 <div className="flex controlName overflowHidden">
                   {control ? (
                     <div className="ellipsis overflowHidden" title={control.controlName}>
@@ -315,7 +316,7 @@ function PreviewTable(props) {
                   )}
                 </div>
                 {!!control && <ControlTooltip control={control} />}
-                <i className="dropdownIcon icon icon-arrow-down"></i>
+                <Icon icon="arrow-down" className="dropdownIcon" />
               </div>
             </Trigger>
           );

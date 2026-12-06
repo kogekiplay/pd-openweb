@@ -38,7 +38,7 @@ const ClearIconWrap = styled.span`
   height: 28px;
   padding: ${ICON_PADDING}px;
   box-sizing: border-box;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;

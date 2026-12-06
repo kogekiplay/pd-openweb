@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment } from 'react';
 import _ from 'lodash';
 import { Dropdown } from 'ming-ui';
@@ -6,6 +7,14 @@ import { isCustomWidget } from '../../util';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../util/setting';
 import DisplayOptions from '../components/OptionList/DisplayOptions';
 import SelectOptions from '../components/OptionList/SelectOptions';
+
+interface FlatMenuProps {
+  data: FormControl;
+  onChange: (data: FormControl) => void;
+  globalSheetInfo: { projectId: string };
+  fromPortal?: boolean;
+  fromExcel?: boolean;
+}
 
 const OPTIONS_DISPLAY = [
   {
@@ -25,7 +34,7 @@ const OPTIONS_DISPLAY = [
   },
 ];
 
-export default function FlatMenu(props) {
+export default function FlatMenu(props: FlatMenuProps) {
   const { data, onChange, globalSheetInfo, fromPortal, fromExcel } = props;
   const FILTER_OPTIONS_DISPLAY = fromPortal ? OPTIONS_DISPLAY.filter(i => i.value !== '2') : OPTIONS_DISPLAY;
   const { showtype = '0', readonlyshowall } = getAdvanceSetting(data);

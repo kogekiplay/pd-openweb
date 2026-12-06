@@ -95,6 +95,38 @@ const isProduction = process.env['NODE_ENV'] === 'production';
 const execSync: typeof import('child_process').execSync = require('child_process').execSync;
 const version = execSync('git log --format="%H" -n 1').toString().trim();
 const devCommonEntries = ['node_modules', 'cookies', 'vendors', 'worksheet', 'common', 'globals'];
+const earlyThemeTemplates = new Set([
+  'publicworksheet.html',
+  'mobile.html',
+  'viewshare.html',
+  'recordshare.html',
+  'publicQuery.html',
+  'workflowrecordshare.html',
+  'statisticschartshare.html',
+  'custompageshare.html',
+  'chatbotshare.html',
+  'mingoshare.html',
+  'mobileChart.html',
+  'mobileGunter.html',
+  'mobileFlowChart.html',
+  'mobileLog.html',
+]);
+const earlyThemeScript = `<script>
+  (function () {
+    var mode = 'system';
+    try {
+      mode = window.localStorage.getItem('themeMode') || mode;
+    } catch (_) {
+      // Storage may be blocked in an embedded WebView.
+    }
+    if (mode === 'dark' ||
+        (mode !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      var root = document.documentElement;
+      root.setAttribute('data-theme', 'dark');
+      root.setAttribute('data-prefers-color-scheme', 'dark');
+    }
+  })();
+</script>`;
 
 function mkdir(dirPath: string): void {
   dirPath = path.resolve(__dirname, dirPath);
@@ -169,6 +201,13 @@ async function generate(buildPath = path.join(__dirname, '../build')): Promise<v
     }
 
     $('head').prepend(`
+      <meta name="color-scheme" content="light dark">
+      <meta name="supported-color-schemes" content="light dark">
+      <style>
+        :root { color-scheme: light; }
+        html[data-theme='dark'] { color-scheme: dark; background-color: #161616; }
+      </style>
+      ${earlyThemeTemplates.has(filename) ? earlyThemeScript : ''}
       <meta name="format-detection" content="telephone=no, email=no, address=no">
       <link rel="icon" type="image/png" href="/favicon.png" />
       <style>

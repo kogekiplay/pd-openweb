@@ -78,8 +78,8 @@ let InfoTop = class InfoTop extends React.PureComponent<any, any> {
                 alert(_l('复制成功'));
               }}
             >
-              <span className="mLeft10 TxtMiddle icon-ID Font18 ThemeColor4" title={_l('复制ID')} />
-              <span className="TxtMiddle Font12 ThemeColor4 pLeft5 mRight30">{_l('复制ID')}</span>
+              <span className="mLeft10 TxtMiddle icon-ID Font18 colorPrimary" title={_l('复制ID')} />
+              <span className="TxtMiddle Font12 colorPrimary pLeft5 mRight30">{_l('复制ID')}</span>
             </span>
           </div>
           {isMe ? (

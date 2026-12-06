@@ -5,6 +5,7 @@ const fs: typeof import('node:fs') = require('node:fs');
 const path: typeof import('node:path') = require('node:path');
 const React: typeof import('react') = require('react');
 const {
+  AlarmClock,
   Archive,
   ArchiveRestore,
   ArrowDown,
@@ -12,24 +13,35 @@ const {
   ArrowLeftRight,
   ArrowUp,
   ArrowUpNarrowWide,
+  Award,
+  Ban,
+  Blocks,
   Bot,
   Boxes,
+  Braces,
   Building2,
   Calendar,
+  CalendarCheck,
   CalendarCheck2,
   CalendarClock,
   CaseSensitive,
   ChartGantt,
+  Check,
   ChevronDown,
   ChevronsDownUp,
   ChevronsUpDown,
+  CircleCheck,
   CirclePlus,
   ClipboardCheck,
+  ClipboardPaste,
   Clock,
   ClockAlert,
+  CloudCog,
   CloudDownload,
+  CloudUpload,
   Copy,
   Eraser,
+  ExternalLink,
   Eye,
   FileCheck,
   FileCheck2,
@@ -39,9 +51,13 @@ const {
   FileText,
   FolderLock,
   FolderOpen,
+  FolderSearch,
   GitBranch,
   GitFork,
+  GitMerge,
   Globe,
+  GraduationCap,
+  Handshake,
   Headset,
   Image,
   ImageUp,
@@ -49,6 +65,7 @@ const {
   Info,
   LayoutGrid,
   Link,
+  Link2,
   ListPlus,
   Loader2,
   LogOut,
@@ -73,12 +90,15 @@ const {
   Repeat,
   Reply,
   RotateCcw,
+  Rss,
   Save,
   Send,
   Settings2,
   ShieldCheck,
+  Sigma,
   SlidersHorizontal,
   Sparkles,
+  Square,
   SquareFunction,
   Store,
   Sun,
@@ -86,14 +106,18 @@ const {
   TabletSmartphone,
   Tag,
   Trash2,
+  Truck,
   Type,
   UserCheck,
   UserPlus,
+  UsersRound,
   Volume2,
+  Vote,
   Wallet,
   Webhook,
   WifiOff,
   Workflow,
+  Wrench,
   ZoomIn,
   ZoomOut,
 }: typeof import('lucide-react') = require('lucide-react');
@@ -843,6 +867,71 @@ for (const [iconName, expected] of wave7dIcons) {
       `Wave 11C 高频语义图标 ${iconName} 必须映射到预期 Lucide 组件`,
     );
   }
+}
+
+// 18. Wave 12 Track 12C：6 项消跳变成对状态键 + 24 项高频通用语义图标映射回归（495 -> 525）
+{
+  const wave12cPairedIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['score', Award],
+    ['check_box', Square],
+    ['right', Check],
+    ['block', Ban],
+    ['workflow_ok', CircleCheck],
+    ['all_run2', GitMerge],
+  ];
+  assert.equal(wave12cPairedIcons.length, 6, 'Wave 12C 必须覆盖全部 6 项成对状态切换图标');
+  for (const [iconName, expected] of wave12cPairedIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 12C 成对切换图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+  for (const partnerKey of ['db_index', 'title', 'ok', 'sync1', 'subheader', 'workflow_other', 'clear_bold']) {
+    assert.ok(getDesktopLucideIcon(partnerKey), `配对键 ${partnerKey} 必须已映射以消除半边跳变`);
+  }
+
+  const wave12cSemanticIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['task_custom_polymer', Braces],
+    ['architecture', Boxes],
+    ['construction', Wrench],
+    ['myUpload', CloudUpload],
+    ['access_alarm', AlarmClock],
+    ['votenobg', Vote],
+    ['transport', Truck],
+    ['content_paste2', ClipboardPaste],
+    ['link', Link],
+    ['task_custom_ic_task_internet', Globe],
+    ['Empty_data', FolderSearch],
+    ['class', GraduationCap],
+    ['partner', Handshake],
+    ['rss_feed', Rss],
+    ['calendartask', CalendarCheck],
+    ['borg', Blocks],
+    ['goto', ExternalLink],
+    ['text_ai', Sparkles],
+    ['people_alt_6', UsersRound],
+    ['refund', RotateCcw],
+    ['add_link', Link2],
+    ['calculate', Sigma],
+    ['loop', Repeat],
+    ['cloud_sync', CloudCog],
+  ];
+  assert.equal(wave12cSemanticIcons.length, 24, 'Wave 12C 必须覆盖全部 24 项高频通用语义图标');
+  for (const [iconName, expected] of wave12cSemanticIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 12C 高频语义图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+  for (const brandIcon of ['deepseek', 'chatgpt', 'Qwen']) {
+    assert.equal(getDesktopLucideIcon(brandIcon), null, `Wave 12C 禁止映射第三方品牌图标: ${brandIcon}`);
+  }
+  assert.ok(
+    Object.keys(LUCIDE_ICON_MAP).length >= 525,
+    `LUCIDE_ICON_MAP 键数应 >= 525，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
+  );
 }
 
 const uniqueComponents = new Set(Object.values(LUCIDE_ICON_MAP));

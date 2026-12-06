@@ -19,7 +19,7 @@ const Con = styled.div`
 `;
 const LoadableExecDialog = lazy(() => import('src/pages/workflow/components/ExecDialog'));
 
-export default function WorkflowRecordLand(props) {
+export default function WorkflowRecordLand(props: { match: { params: { id: string; workId: string } } }) {
   const { id, workId } = props.match.params;
   return (
     <Con>

@@ -14,7 +14,7 @@ const Wrap = styled.div`
   .content {
     height: 299px;
     background: var(--color-background-secondary);
-    border-radius: 9px 9px 9px 9px;
+    border-radius: var(--radius-md);
     padding: 50px var(--space-4) 0;
     .label {
       min-width: 100px;
@@ -33,7 +33,7 @@ const Wrap = styled.div`
       width: 113px;
       height: 36px;
       background: var(--color-background-primary);
-      border-radius: 18px;
+      border-radius: var(--radius-pill);
       border: 1px solid var(--color-primary);
       color: var(--color-primary-text);
       margin: 0 auto;

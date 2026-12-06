@@ -103,6 +103,7 @@ async function main() {
     'ming-ui', 'ming-ui/components/DocumentTitle', 'worksheet/components/Basics',
     'worksheet/components/ShareState', 'src/components/PublicAppLangDropdown', 'src/components/restrictAccessStatus',
     'src/components/ShareCardConfig', 'src/components/ShareCardConfig/config', 'src/common/theme/palette',
+    'src/common/theme/applyThemeVars',
     'src/pages/FormExtend/pageConfig', 'src/pages/FormExtend/PublicWorksheetConfig/components/BgContainer',
     'src/pages/FormExtend/PublicWorksheetConfig/components/Qr', 'src/pages/FormExtend/utils', 'src/utils/common',
     './payment', './FillWorksheet', './NotFillStatus', './utils', './index.less',
@@ -193,6 +194,85 @@ async function main() {
   lastImport.resolve(share);
   await flush();
   assert.equal(shareCalls.length, 1, 'Unmounted forms cannot initialize WeChat sharing');
+
+  // Verify dark-mode dynamic buildThemeVars, MutationObserver theme switching, and applyAppTheme sync
+  let currentDataTheme: string | null = 'dark';
+  let observerCallback: (() => void) | null = null;
+  let observerObserved = false;
+  let observerDisconnected = false;
+  const buildThemeCalls: Array<[string, string]> = [];
+  const appliedThemes: string[] = [];
+  const fakeDocument = {
+    documentElement: {
+      getAttribute: (attr: string) => (attr === 'data-theme' ? currentDataTheme : null),
+    },
+  };
+  class FakeMutationObserver {
+    constructor(cb: () => void) {
+      observerCallback = cb;
+    }
+    observe(_target: unknown, _options: unknown) {
+      observerObserved = true;
+    }
+    disconnect() {
+      observerDisconnected = true;
+    }
+  }
+  const { default: DarkPublicWorksheet, readDocThemeMode } = load('PublicWorksheet.tsx', {
+    ...Object.fromEntries(stubs.map(stubName => [stubName, {}])),
+    'src/common/theme/palette': {
+      PLATFORM_PRIMARY: '#1677ff',
+      buildThemeVars: (seed: string, mode: string) => {
+        buildThemeCalls.push([seed, mode]);
+        return { '--test-mode': mode, '--test-seed': seed };
+      },
+    },
+    'src/common/theme/applyThemeVars': {
+      applyAppTheme: (seed: string) => appliedThemes.push(seed),
+    },
+    'src/pages/FormExtend/pageConfig': {
+      readPageConfig: () => ({ themeBgColor: '#1677ff', themeColor: '' }),
+      getPageThemeColor: ({ themeBgColor }: { themeBgColor?: string }) => themeBgColor || '#1677ff',
+    },
+    'src/pages/FormExtend/utils': { getPageConfig: () => ({}) },
+    './action': action,
+    './enum': { FILL_STATUS },
+  }, {
+    window,
+    location,
+    document: fakeDocument,
+    MutationObserver: FakeMutationObserver,
+    _l: (value: string) => value,
+    alert: (text: string) => alerts.push(text),
+  }) as {
+    default: new (props: object) => {
+      state: Record<string, unknown>;
+      setState: (values: object) => void;
+      componentDidMount: () => void;
+      componentWillUnmount: () => void;
+      getFormThemeVars: (seed?: string, mode?: string) => Record<string, string>;
+    };
+    readDocThemeMode: () => string;
+  };
+  assert.equal(readDocThemeMode(), 'dark');
+  const darkPage = new DarkPublicWorksheet({});
+  darkPage.setState = values => { darkPage.state = { ...darkPage.state, ...values }; };
+  assert.equal(darkPage.state['themeMode'], 'dark');
+  darkPage.componentDidMount();
+  assert.equal(observerObserved, true, 'MutationObserver must observe documentElement data-theme');
+  assert.deepEqual(appliedThemes, ['#1677ff'], 'Non-preview mount must sync form theme to documentElement');
+  assert.deepEqual(darkPage.getFormThemeVars('#1677ff'), { '--test-mode': 'dark', '--test-seed': '#1677ff' });
+  assert.deepEqual(buildThemeCalls, [['#1677ff', 'dark']]);
+
+  currentDataTheme = 'light';
+  assert.ok(observerCallback);
+  (observerCallback as () => void)();
+  assert.equal(darkPage.state['themeMode'], 'light');
+  assert.deepEqual(darkPage.getFormThemeVars('#1677ff'), { '--test-mode': 'light', '--test-seed': '#1677ff' });
+  assert.deepEqual(buildThemeCalls, [['#1677ff', 'dark'], ['#1677ff', 'light']]);
+
+  darkPage.componentWillUnmount();
+  assert.equal(observerDisconnected, true, 'MutationObserver must disconnect on unmount');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

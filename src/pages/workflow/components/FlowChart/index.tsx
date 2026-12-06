@@ -33,7 +33,7 @@ const Start = styled.div`
     height: 40px;
     background: var(--color-background-primary);
     box-shadow: var(--shadow-sm);
-    border-radius: 20px;
+    border-radius: var(--radius-pill);
     padding: 0 30px 0 5px;
     position: relative;
     span {
@@ -42,7 +42,7 @@ const Start = styled.div`
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #4159db;
+      background: var(--color-primary-solid);
       margin-right: 10px;
       border-radius: 50%;
       color: var(--color-white);
@@ -55,8 +55,8 @@ const End = styled.div`
   height: 40px;
   line-height: 40px;
   background: var(--color-background-primary);
-  box-shadow: 0 1px 4px 1px rgba(0, 0, 0, 0.12);
-  border-radius: 20px;
+  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-pill);
   position: relative;
   padding: 0 30px;
 `;

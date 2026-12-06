@@ -1,7 +1,12 @@
 import cx from 'classnames';
 import { MdLink } from 'ming-ui';
 
-export default ({ item, type }) => {
+interface ListNameProps {
+  item: { id: string; enabled: boolean; name: string; explain?: string };
+  type?: number | string;
+}
+
+export default ({ item, type }: ListNameProps) => {
   const typeArgs = type ? `#type=${type}` : '';
 
   return (

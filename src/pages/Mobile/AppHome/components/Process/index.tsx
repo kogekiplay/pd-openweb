@@ -39,12 +39,12 @@ const ListWrap = styled.div`
   .tabWrap {
     height: 51px;
     background: var(--color-background-secondary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     align-items: center;
     padding: 2px;
     .processItem {
       height: 100%;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       text-align: center;
       &.active {
         color: var(--color-primary-text);

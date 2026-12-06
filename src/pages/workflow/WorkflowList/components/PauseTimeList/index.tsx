@@ -4,7 +4,7 @@ import styled from 'styled-components';
 
 const PauseTimeListCon = styled.div`
   background: var(--color-background-primary);
-  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-lg);
   width: 240px;
   padding: 6px 0;
   .runDateItem {

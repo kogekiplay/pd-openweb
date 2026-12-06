@@ -122,11 +122,11 @@ export default class AppInstallSetting extends Component<{ className?: string | 
         </div>
         <div className="flexRow TxtCenter justifyContentCenter mTop50">
           <div className="flexColumn justifyContentCenter downloadWrapper">
-            <div className="downloadBtn flexColumn Gray_75">
+            <div className="downloadBtn flexColumn textSecondary">
               <span className="Font17">{_l('Mac 下载')}</span>
               <span className="Font13">{_l('敬请期待')}</span>
             </div>
-            <div className="downloadBtn flexColumn Gray_75">
+            <div className="downloadBtn flexColumn textSecondary">
               <span className="Font17">{_l('Windows 下载')}</span>
               <span className="Font13">{_l('敬请期待')}</span>
             </div>

@@ -1,3 +1,5 @@
+import type { FormControl } from 'src/utils/controlTypes';
+
 import { Fragment, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -44,7 +46,7 @@ const WEEKDAY_TYPE = [
   { text: _l('周日'), value: '7' },
 ];
 
-export default function WeekdaySetting({ data, onChange }) {
+export default function WeekdaySetting({ data, onChange }: { data: FormControl & { unit: string }; onChange: (data: FormControl) => void }) {
   const { unit, enumDefault } = data;
   const { weekday = '', hideneg = '0' } = getAdvanceSetting(data);
   const [visible, setVisible] = useState(false);

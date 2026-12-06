@@ -149,6 +149,14 @@ export default class SearchInput extends Component<any, any> {
             className={cx('icon icon-workflow_cancel textTertiary Font16', {
               hide: !value,
             })}
+            style={{
+              minWidth: 36,
+              minHeight: 36,
+              display: value ? 'inline-flex' : undefined,
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
             onClick={() => {
               this.handleDebouncedOk.cancel();
               this.setState({ value: '', isFocus: false }, () => {

@@ -12,7 +12,12 @@ const MODULE_TO_TITLE: Record<string, string> = {
   subordinate: _l('下属任务-任务'),
 };
 
-class TaskEntrypoint extends Component<any, any> {
+interface TaskEntrypointProps {
+  location: Pick<Location, 'pathname'>;
+  folderSettings: { folderName?: string | undefined };
+}
+
+class TaskEntrypoint extends Component<TaskEntrypointProps, any> {
   override componentDidMount() {
     $('html').addClass('AppTask');
   }
@@ -22,7 +27,7 @@ class TaskEntrypoint extends Component<any, any> {
 
   renderPageTitle = () => {
     const { pathname } = this.props.location;
-    let moduleName = pathname.match(/\/apps\/task\/(\w+)/) ? pathname.match(/\/apps\/task\/(\w+)/)[1] : 'center';
+    let moduleName = pathname.match(/\/apps\/task\/(\w+)/) ? pathname.match(/\/apps\/task\/(\w+)/)![1]! : 'center';
 
     if (_.includes(['center', 'star', 'subordinate'], moduleName)) {
       return MODULE_TO_TITLE[moduleName];

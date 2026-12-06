@@ -121,7 +121,7 @@ export default function VersionCard(props) {
                 {versionInfo.loading ? (
                   <LoadDiv size="small" />
                 ) : isNocolySaas && versionInfo.id && !versionInfo.cancelAtPeriodEnd && !versionInfo.isOffLine ? (
-                  <div className="Font14 Gray_75">{_l('订阅中')}</div>
+                  <div className="Font14 textSecondary">{_l('订阅中')}</div>
                 ) : (
                   <div className="Font14">
                     {hasNextLicense ? (

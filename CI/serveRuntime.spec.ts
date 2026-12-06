@@ -160,6 +160,7 @@ const runtime = product.exports.__runtime;
       assert.equal(await body(bad), 'Bad gateway');
     } finally {
       badProxy.server.close();
+      badProxy.server.closeAllConnections();
     }
     const staticRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hap-serve-static-'));
     fs.writeFileSync(path.join(staticRoot, 'fixture.txt'), 'static fixture');
@@ -173,6 +174,7 @@ const runtime = product.exports.__runtime;
       assert.equal(await body(staticResponse), 'static fixture');
     } finally {
       staticServer.server.close();
+      staticServer.server.closeAllConnections();
       fs.rmSync(staticRoot, { recursive: true, force: true });
     }
     const wsTarget = new ws.Server({ port: 0 });
@@ -209,7 +211,9 @@ const runtime = product.exports.__runtime;
     );
   } finally {
     proxy.server.close();
+    proxy.server.closeAllConnections();
     target.server.close();
+    target.server.closeAllConnections();
   }
 })().catch((error: unknown) => {
   console.error(error);

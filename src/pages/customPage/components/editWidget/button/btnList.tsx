@@ -20,7 +20,7 @@ const ButtonDisplayWrap = styled.div`
   .explain {
     text-align: center;
     margin-bottom: var(--space-3);
-    color: var(--title-color);
+    color: var(--title-color, var(--color-text-title));
   }
 `;
 const BtnWrap = styled.div`

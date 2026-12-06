@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import PDFObject from 'pdfobject';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { FlexCenter, rotate } from 'worksheet/components/Basics';
 
 const Con = styled.div`
@@ -21,7 +22,7 @@ const Header = styled.div`
   padding: 0 10px 0 var(--space-5);
   background-color: var(--color-background-primary);
   justify-content: space-between;
-  box-shadow: 0px 1px 3px #00000029;
+  box-shadow: var(--shadow-sm);
   z-index: 2;
   align-items: center;
   .name {
@@ -159,13 +160,13 @@ export default function GeneratingPopup(props) {
               className={`switchBtn prev ${disabledPrev ? 'disabled' : ''}`}
               onClick={() => !disabledPrev && onPrev()}
             >
-              <i className="icon icon-arrow-left-border"></i>
+              <Icon icon="arrow-left-border" />
             </FlexCenter>
             <FlexCenter
               className={`switchBtn next ${disabledNext ? 'disabled' : ''}`}
               onClick={() => !disabledNext && onNext()}
             >
-              <i className="icon icon-arrow-right-border"></i>
+              <Icon icon="arrow-right-border" />
             </FlexCenter>
           </Pagination>
         )}
@@ -179,15 +180,15 @@ export default function GeneratingPopup(props) {
               }
             }}
           >
-            <i className="icon icon-print"></i>
+            <Icon icon="print" />
           </PrintButton>
         )}
-        <i className="icon icon-close close" onClick={onClose}></i>
+        <Icon icon="close" className="close" onClick={onClose} />
       </Header>
       <Body>
         {loading && (
           <Loading>
-            <i className="icon icon-loading_button"></i>
+            <Icon icon="loading_button" />
             <p>{loadingText}</p>
           </Loading>
         )}

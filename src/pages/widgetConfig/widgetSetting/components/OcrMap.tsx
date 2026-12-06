@@ -4,7 +4,7 @@ import cx from 'classnames';
 import update from 'immutability-helper';
 import { isEmpty } from 'lodash';
 import styled from 'styled-components';
-import { Dialog } from 'ming-ui';
+import { Dialog, Icon } from 'ming-ui';
 import type { FormControl } from 'src/utils/controlTypes';
 import { COMMON, TEMPLATE_TYPE } from '../../config/ocr';
 import { DropdownPlaceholder, SelectFieldsWrap } from '../../styled';
@@ -171,7 +171,7 @@ function MapItem(props) {
                     }
                   }}
                 >
-                  <i className={`icon-${getIconByType(type)}`}></i>
+                  <Icon icon={getIconByType(type)} />
                   {controlName}
                 </li>
               );
@@ -185,7 +185,7 @@ function MapItem(props) {
   return (
     <div className="mapItem">
       <div className="item">{text}</div>
-      <i className="mapIcon icon-arrow_forward Font20"></i>
+      <Icon icon="arrow_forward" className="mapIcon Font20" />
       <div className="field">
         <Dropdown
           trigger={['click']}
@@ -205,16 +205,17 @@ function MapItem(props) {
             {isEmpty(info) ? (
               <div className="infoWrap">
                 <div className="name textTertiary">{_l('请选择')}</div>
-                <i className={'Font14 icon-arrow-down-border textTertiary'}></i>
+                <Icon icon="arrow-down-border" className="Font14 textTertiary" />
               </div>
             ) : (
               <div className="infoWrap">
                 <div className="name">
-                  <i className={`textTertiary Font14 icon-${getIconByType(info.type)}`}></i>
+                  <Icon icon={getIconByType(info.type)} className="textTertiary Font14" />
                   {info.controlName}
                 </div>
-                <i
-                  className={cx(`Font14 icon-${isHover ? 'cancel textSecondary' : 'arrow-down-border textTertiary'} `)}
+                <Icon
+                  icon={isHover ? 'cancel' : 'arrow-down-border'}
+                  className={cx('Font14', isHover ? 'textSecondary' : 'textTertiary')}
                   onClick={e => {
                     e.stopPropagation();
                     const index = ocrMap.findIndex(item => item.type === value);
@@ -223,7 +224,7 @@ function MapItem(props) {
                       setMap(update(ocrMap, { $splice: [[index, 1]] }));
                     }
                   }}
-                ></i>
+                />
               </div>
             )}
           </DropdownPlaceholder>

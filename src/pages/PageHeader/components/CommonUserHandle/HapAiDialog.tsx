@@ -9,7 +9,7 @@ const DialogWrap = styled(Dialog)`
   right: 60px;
   height: 667px !important;
   z-index: 1000;
-  border-radius: 12px !important;
+  border-radius: var(--radius-lg) !important;
   .mui-dialog-header {
     display: none !important;
   }

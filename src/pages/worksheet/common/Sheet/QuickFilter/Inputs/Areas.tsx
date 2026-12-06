@@ -111,7 +111,7 @@ export default function Areas(props) {
               <BaseSelectedItem key={i}>
                 <span className="name ellipsis">{v.name}</span>
                 <i
-                  className="icon icon-delete textTertiary Font10 Hand"
+                  className="icon icon-delete textTertiary font10 Hand"
                   onClick={e => {
                     e.stopPropagation();
                     onChange({ values: values.filter(d => d.id !== v.id) });

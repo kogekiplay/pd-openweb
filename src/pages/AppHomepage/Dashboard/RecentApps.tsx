@@ -55,7 +55,16 @@ const tabs = [
   { key: 'item', text: _l('应用项') },
 ];
 
-export default function RecentApps(props) {
+export default function RecentApps(props: {
+  projectId?: string | undefined;
+  onMarkApp?: ((...args: never[]) => unknown) | undefined;
+  recentApps?: ApiPayload[] | undefined;
+  appLang?: ApiPayload;
+  recentAppItems?: ApiPayload[] | undefined;
+  dashboardColor: { themeColor?: string | undefined };
+  loading?: boolean | undefined;
+  currentTheme?: ApiPayload;
+}) {
   const { projectId, onMarkApp, recentApps, appLang, recentAppItems, dashboardColor, loading, currentTheme } = props;
   const [currentTab, setCurrentTab] = useState('app');
 

@@ -31,8 +31,8 @@ const WrapCon = styled.div`
   img {
     width: 270px;
     height: 270px;
-    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.16);
-    border-radius: 8px;
+    box-shadow: var(--shadow-md);
+    border-radius: var(--radius-md);
   }
 `;
 

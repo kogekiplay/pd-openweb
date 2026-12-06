@@ -212,6 +212,7 @@ export const utils = {
       (isMobile ? mobileAddRecord : addRecord)({
         ...args,
         onAdd: resolve,
+        onDismiss: () => resolve(undefined),
       });
     });
   },

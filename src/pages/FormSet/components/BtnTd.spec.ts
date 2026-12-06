@@ -36,6 +36,20 @@ function input(s) {
   return h.nodes(s.render(), 'Input')[0];
 }
 
+function runChild(mode: string, action: string, version: string) {
+  return new Promise<{ status: number; stdout: string; stderr: string }>((resolve, reject) => {
+    cp.execFile(
+      process.execPath,
+      [__filename, mode, action, version],
+      { cwd: h.ROOT, encoding: 'utf8' },
+      (error, stdout, stderr) => {
+        if (error && typeof error.code !== 'number') reject(error);
+        else resolve({ status: error?.code ?? 0, stdout, stderr });
+      },
+    );
+  });
+}
+
 async function main() {
   await check('full JSX color/icon/disabled/scope matrix matches frozen real row', async () => {
     for (const status of [undefined, 0, 1, -1])
@@ -408,32 +422,29 @@ async function main() {
     'transport rejection old processes fail and current processes alert without success callbacks',
     async () => {
       for (const action of ['save', 'copy', 'delete', 'disable', 'enable']) {
-        const child = cp.spawnSync(process.execPath, [__filename, '--reject', action, 'old'], {
-          cwd: h.ROOT,
-          encoding: 'utf8',
-        });
+        const [child, fixed] = await Promise.all([
+          runChild('--reject', action, 'old'),
+          runChild('--reject', action, 'current'),
+        ]);
         assert.notEqual(child.status, 0);
         assert.match(child.stderr, /button-request-rejected/);
-        const fixed = cp.spawnSync(process.execPath, [__filename, '--reject', action, 'current'], {
-          cwd: h.ROOT,
-          encoding: 'utf8',
-        });
         assert.equal(fixed.status, 0, fixed.stderr);
         assert.match(fixed.stdout, /handled rejection/);
       }
     },
   );
-  await check('success callback failures retain native rejection without being relabeled as transport failure', () => {
-    for (const action of ['save', 'copy'])
-      for (const version of ['old', 'current']) {
-        const child = cp.spawnSync(process.execPath, [__filename, '--callback-failure', action, version], {
-          cwd: h.ROOT,
-          encoding: 'utf8',
-        });
+  await check('success callback failures retain native rejection without being relabeled as transport failure', async () => {
+    for (const action of ['save', 'copy']) {
+      const children = await Promise.all([
+        runChild('--callback-failure', action, 'old'),
+        runChild('--callback-failure', action, 'current'),
+      ]);
+      for (const child of children) {
         assert.notEqual(child.status, 0);
         assert.match(child.stderr, /button-success-callback-failed/);
         assert.doesNotMatch(child.stdout, /unexpected-alert/);
       }
+    }
   });
   await check('menu type layer erases identically and unchanged shared menu/List remain frozen', () => {
     for (const rel of [h.MENU, h.MORE, h.LIST])

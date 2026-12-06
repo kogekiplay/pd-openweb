@@ -7,7 +7,7 @@ import { QUICK_ENTRY_CONFIG } from '../config';
 import InstallDialog from './InstallDialog';
 
 // 租住管理首页-快捷入口
-export default function QuickEntrance(props) {
+export default function QuickEntrance(props: { projectId: string; authority: Parameters<typeof hasPermission>[0] }) {
   const { projectId, authority } = props;
   const [installType, setType] = useState('');
 

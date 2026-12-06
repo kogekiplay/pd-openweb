@@ -9,7 +9,7 @@ const Wrap = styled.div`
   }
 `;
 
-export default function EditFeildsName(props) {
+export default function EditFeildsName(props: { title: string; canEdit?: boolean | undefined; onChangeName: (name: string) => void }) {
   const [{ showInput, title }, setState] = useSetState({
     showInput: false,
     title: props.title,

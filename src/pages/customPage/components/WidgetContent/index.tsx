@@ -64,10 +64,9 @@ export const LayoutContent = styled.div`
     width: 100%;
     height: 100%;
     background-color: var(--color-background-primary);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     overflow: auto;
     transition: box-shadow 0.2s;
-    // box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     &.richText {
       overflow: inherit;
       background: transparent !important;
@@ -118,9 +117,6 @@ export const LayoutContent = styled.div`
       > div {
         padding: 0;
       }
-    }
-    &:hover {
-      // box-shadow: 0 2px 6px 0px rgba(0, 0, 0, 0.20);
     }
     &.haveTitle {
       height: calc(100% - 40px);

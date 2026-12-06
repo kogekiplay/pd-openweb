@@ -8,7 +8,7 @@ const Wrap = styled.div`
   }
 `;
 
-const IMAGES = {
+const IMAGES: Record<string, string> = {
   process: processTodoEmpty,
   recent: recentEmpty,
 };

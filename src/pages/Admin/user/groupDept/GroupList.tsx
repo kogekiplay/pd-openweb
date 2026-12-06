@@ -70,10 +70,10 @@ export default class GroupsList extends Component<any, any> {
             <div className="typeBox">
               {text ? (
                 <Tooltip placement="bottom" title={_l('关联部门：%0', record.mapDepartmentName)}>
-                  <i className="TxtMiddle mRight5 icon-official-group Font10 color_y"></i>
+                  <i className="TxtMiddle mRight5 icon-official-group font10 color_y"></i>
                 </Tooltip>
               ) : (
-                <i className="TxtMiddle mRight5 icon-official-group Font10 transparentColor"></i>
+                <i className="TxtMiddle mRight5 icon-official-group font10 transparentColor"></i>
               )}
               {text ? _l('官方') : _l('普通')}
             </div>
@@ -417,7 +417,7 @@ export default class GroupsList extends Component<any, any> {
           <div className="groupItem">
             {selectKeys.length ? (
               <Fragment>
-                <span className="Font16 color_b Bold LineHeight35">{_l(`已选择%0条`, selectKeys.length)}</span>
+                <span className="Font16 textPrimary Bold LineHeight35">{_l(`已选择%0条`, selectKeys.length)}</span>
                 <div className="mLeft32 Hand pTop3 itemIconBox" onClick={() => this.handleOpen()}>
                   <span className="icon Font14 icon-task-new-no-locked mRight5"></span>
                   <span className="LineHeight36">{_l('开启')}</span>

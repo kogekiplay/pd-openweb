@@ -74,10 +74,17 @@ const Wrap = styled.div`
   }
 `;
 
-const PaginationWrap = props => {
+const PaginationWrap = (props: {
+  className?: string | undefined;
+  total?: number | undefined;
+  pageSize?: number | undefined;
+  pageIndex?: number | undefined;
+  onChange?: ((page: number, size: number) => void) | undefined;
+  [key: string]: unknown;
+}) => {
   const { className, total, pageSize = 50, pageIndex = 1, onChange = () => {}, ...rest } = props;
 
-  const itemRender = useCallback((_current, type, originalElement) => {
+  const itemRender = useCallback((_current: number, type: 'next' | 'prev' | 'page' | 'jump-prev' | 'jump-next', originalElement: import('react').ReactNode) => {
     if (type === 'prev') {
       return <a className="page">{_l('上一页')}</a>;
     }
@@ -92,7 +99,7 @@ const PaginationWrap = props => {
   return (
     <Wrap className={className}>
       <Pagination
-        total={total}
+        total={total!}
         pageSize={pageSize}
         current={pageIndex}
         hideOnSinglePage

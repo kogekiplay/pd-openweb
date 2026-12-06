@@ -18,9 +18,13 @@ export interface SessionItemProps {
   isActive: boolean;
   isHover: boolean;
   visible?: boolean | undefined;
+  onOpenPanel?: import('react').MouseEventHandler<HTMLDivElement> | undefined;
+  onRemoveSession?: import('react').MouseEventHandler<HTMLDivElement> | undefined;
+  onContextMenu?: import('react').MouseEventHandler<HTMLDivElement> | undefined;
 }
 
 export default class SessionItem extends Component<any, any> {
+  declare props: Readonly<SessionItemProps>;
   constructor(props: SessionItemProps) {
     super(props);
   }
@@ -45,7 +49,9 @@ export default class SessionItem extends Component<any, any> {
     return true;
   }
   renderImportantInfo() {
-    const { item, isActive } = this.props;
+    const { item, isActive } = this.props as SessionItemProps & {
+      item: ChatSession & { refer?: { user?: { account_id?: string } } };
+    };
     const isPush = 'isPush' in item ? item.isPush : true;
     const showBadge = 'showBadge' in item ? item.showBadge : 0;
 
@@ -65,9 +71,9 @@ export default class SessionItem extends Component<any, any> {
       return undefined;
     }
   }
-  renderListInfo(item) {
+  renderListInfo(item: ChatSession) {
     const { isActive } = this.props;
-    const { msg } = item;
+    const { msg } = item as ChatSession & { msg: NonNullable<ChatSession['msg']> };
     const isPush = 'isPush' in item ? ('iconType' in item ? true : item.isPush) : true;
     const isDraft = item.sendMsg && !isActive;
     const isSilent = 'isSilent' in item ? item.isSilent : false;
@@ -76,7 +82,7 @@ export default class SessionItem extends Component<any, any> {
         <div className="name textPrimary" title={item.name}>
           {item.name}
         </div>
-        <div className="time textTertiary" title={item.time}>
+        <div className="time textTertiary" title={item.time as string | undefined}>
           {item.time}
         </div>
         <div className="msg textSecondary" title={msg.con}>
@@ -87,7 +93,7 @@ export default class SessionItem extends Component<any, any> {
       </div>
     );
   }
-  renderAvatar(item) {
+  renderAvatar(item: ChatSession) {
     const { logo, isPost } = item;
 
     if (logo) {
@@ -130,7 +136,7 @@ export default class SessionItem extends Component<any, any> {
                 'unread-nopush': 'isSilent' in item ? isSilent || (item.weak_count && item.count === 0) : !isPush,
               })}
             >
-              {item.count > 99 ? 99 : item.count}
+              {item.count! > 99 ? 99 : item.count}
             </div>
           ) : undefined}
           {visible ? (

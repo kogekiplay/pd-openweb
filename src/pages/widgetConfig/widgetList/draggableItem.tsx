@@ -11,19 +11,28 @@ import { checkWidgetMaxNumErr, enumWidgetType } from '../util';
 import addTabWidget from './addTabWidget';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function DraggableItem(props) {
-  const { item, addWidget, allControls, setStyleInfo, styleInfo: { info = {} } = {}, globalSheetInfo }: { allControls: FormControl[]; [key: string]: any } = props;
+interface DraggableItemProps {
+  item: { widgetName: string; icon: string; enumType: string; featureType?: string; featureId?: number };
+  addWidget: (data: { controlId: string; type: number }, drop?: unknown, onAdded?: () => void) => void;
+  allControls: FormControl[];
+  setStyleInfo: (patch: { activeStatus: boolean; info: Record<string, unknown> }) => void;
+  styleInfo?: { info?: { tabposition?: string } };
+  globalSheetInfo: { projectId: string };
+}
+
+export default function DraggableItem(props: DraggableItemProps) {
+  const { item, addWidget, allControls, setStyleInfo, styleInfo: { info = {} } = {}, globalSheetInfo } = props;
   const { widgetName, icon, enumType, featureType } = item;
   const isCustomWidget = enumType === 'CUSTOM';
 
-  const handleAdd = para => {
+  const handleAdd = (para?: unknown) => {
     if (featureType === '2') {
       buriedUpgradeVersionDialog(globalSheetInfo.projectId, item.featureId);
       return;
     }
 
     let data = {
-      ...DEFAULT_DATA[enumType],
+      ...DEFAULT_DATA[enumType as keyof typeof DEFAULT_DATA],
       type: enumWidgetType[enumType],
       controlId: uuidv4(),
     };
@@ -63,7 +72,7 @@ export default function DraggableItem(props) {
     item: {
       enumType: enumType,
       type: _.includes(['SECTION'], enumType) ? DRAG_ITEMS.LIST_TAB : DRAG_ITEMS.LIST_ITEM,
-      widgetType: WIDGETS_TO_API_TYPE_ENUM[enumType],
+      widgetType: WIDGETS_TO_API_TYPE_ENUM[enumType as keyof typeof WIDGETS_TO_API_TYPE_ENUM],
     },
     canDrag: () => {
       return !_.includes(['SECTION'], enumType);

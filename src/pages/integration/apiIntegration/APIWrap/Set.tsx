@@ -16,7 +16,7 @@ const Wrap = styled.div`
     align-items: center;
     padding: var(--space-3) var(--space-6);
     background: var(--color-background-primary);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     img {
       width: 46px;
       height: 46px;
@@ -28,7 +28,7 @@ const Wrap = styled.div`
     color: var(--color-text-secondary);
     border: 1px solid var(--color-border-secondary);
     padding: 3px 19px;
-    border-radius: 28px;
+    border-radius: var(--radius-pill);
     &:hover {
       color: var(--color-primary-text);
       border: 1px solid var(--color-primary);

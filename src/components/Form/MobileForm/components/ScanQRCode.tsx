@@ -25,7 +25,7 @@ const QrInputWrap = styled.div`
   width: auto;
   height: 36px;
   padding: 0 var(--space-6);
-  border-radius: 24px;
+  border-radius: var(--radius-pill);
   margin: 0 auto;
   background-color: var(--color-primary);
   input {
@@ -43,7 +43,7 @@ const ShadeRegion = styled.div`
   position: absolute;
   border-width: ${props => props.borderWidth};
   border-style: solid;
-  border-color: rgba(0, 0, 0, 0.48);
+  border-color: var(--color-background-overlay);
   box-sizing: border-box;
   inset: 0px;
 

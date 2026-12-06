@@ -31,7 +31,13 @@ const CreateKnowledgeBtnContainer = styled.div`
   }
 `;
 
-const CreateRagEntry = props => {
+const CreateRagEntry = (props: {
+  projectId: string;
+  overLimit?: boolean | undefined;
+  appId?: string | undefined;
+  refreshKnowledgeList?: (silent?: boolean) => void;
+  attachmentEnhancedTip?: string | undefined;
+}) => {
   const { projectId, overLimit } = props;
   const [visible, setVisible] = useState(false);
 

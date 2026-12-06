@@ -106,7 +106,7 @@ class App extends Component<any, any> {
         }}
       >
         <div className="LineHeight25">
-          <span className="Gray_9e">
+          <span className="textTertiary">
             {_l(
               '由于当前系统绑定的密钥技术支持时间已到期（%0 到期），无法升级到 %1 版本（发布时间早于到期时间的版本可升级），现已自动降为免费版，',
               supportTime,
@@ -115,7 +115,7 @@ class App extends Component<any, any> {
           </span>
           {md.global.Account.superAdmin ? (
             <Fragment>
-              <span className="Gray_9e">{_l('您可以')}</span>
+              <span className="textTertiary">{_l('您可以')}</span>
               {/* 上游写的是 arrow={true}，但那是 antd 5+ 的 prop —— antd 4 的 Popover 本来就带箭头，
                   这个 prop 在 4 里是无效属性（上游不跑 tsc 所以没发现）。去掉，运行时行为完全一致。
                   等 antd 升到 5/6 之后可以按需加回来。 */}
@@ -132,13 +132,13 @@ class App extends Component<any, any> {
                   {_l('提交工单')}
                 </span>
               </Popover>
-              <span className="Gray_9e">{_l('咨询并延长技术支持或查看')}</span>
+              <span className="textTertiary">{_l('咨询并延长技术支持或查看')}</span>
               <a href="https://docs-pd.mingdao.com/version" target="_blank" className="mLeft3">
                 {_l('其他可升级的版本')}
               </a>
             </Fragment>
           ) : (
-            <span className="Gray_9e">{_l('请尽快联系系统管理员')}</span>
+            <span className="textTertiary">{_l('请尽快联系系统管理员')}</span>
           )}
         </div>
       </Dialog>

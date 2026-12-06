@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import cx from 'classnames';
 import styled from 'styled-components';
-import { Button } from 'ming-ui';
+import { Button, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import BtnListSort from './BtnListSort';
 import SelectCount from './SelectCount';
@@ -84,7 +84,7 @@ const SettingWrap = styled.div`
     height: 32px;
     line-height: 32px;
     padding: 0 var(--space-5) 0 var(--space-4);
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-background-card);
     font-weight: bold;
     color: var(--color-primary-text);
@@ -155,7 +155,7 @@ export default function BtnGroupSetting(props) {
           {(btnType === 1 ? BTN_STYLE : BTN_STYLE2).map(({ icon, value, tip }, index) => (
             <Tooltip key={index} title={tip}>
               <li className={cx({ active: value === style })} key={value} onClick={() => setSetting({ style: value })}>
-                <i className={`icon-${icon}`}></i>
+                <Icon icon={icon} />
               </li>
             </Tooltip>
           ))}
@@ -171,7 +171,7 @@ export default function BtnGroupSetting(props) {
                     key={value}
                     onClick={() => setSetting({ width: value })}
                   >
-                    <i className={`icon-${icon}`}></i>
+                    <Icon icon={icon} />
                   </li>
                 </Tooltip>
               ))}
@@ -193,7 +193,7 @@ export default function BtnGroupSetting(props) {
                       });
                     }}
                   >
-                    <i className={`icon-${icon}`}></i>
+                    <Icon icon={icon} />
                   </li>
                 </Tooltip>
               ))}

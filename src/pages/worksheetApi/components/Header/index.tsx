@@ -46,7 +46,7 @@ const HeaderWrap = styled.header`
   height: 50px;
   background: var(--color-background-primary);
   align-items: center;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-sm);
   z-index: 1;
   line-height: 50px;
 
@@ -58,8 +58,8 @@ const HeaderWrap = styled.header`
   .shareButton {
     height: 36px;
     padding: 0 15px;
-    border: 1px solid #e0e0e0;
-    border-radius: 20px;
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-pill);
     &:hover {
       border-color: var(--color-primary);
       text-decoration: none;
@@ -73,7 +73,7 @@ const HeaderWrap = styled.header`
   .appIconWrapIcon {
     display: inline-block;
     border-radius: var(--radius-sm);
-    color: #fff;
+    color: var(--color-white);
     margin-right: 10px;
     width: 30px;
     height: 30px;
@@ -145,7 +145,7 @@ const getIconColor = ({ iconColor, navColor }: { iconColor?: string | undefined;
   const light = typeof navColor === 'string' && [lightColor, '#ffffff', '#f5f6f7'].includes(navColor);
   const black = '#1b2025' === navColor;
   const backgroundColor = light ? lightColor : navColor || color;
-  const fillColor = black || light ? color : '#fff';
+  const fillColor = black || light ? color : 'var(--color-white)';
   return { backgroundColor, fillColor };
 };
 

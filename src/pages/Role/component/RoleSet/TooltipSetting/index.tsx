@@ -44,8 +44,16 @@ const Wrap = styled.div`
 `;
 
 const tabList = [_l('记录范围'), _l('操作'), _l('字段')];
-export default class Con extends PureComponent<any, any> {
-  constructor(props) {
+export default class Con extends PureComponent<{
+  sheet: ApiPayload;
+  isForPortal?: boolean | undefined;
+  showRoleSet?: boolean | undefined;
+  onClose: () => void;
+  projectId: string;
+  appId: string;
+  [key: string]: unknown;
+}, { showFieldSettingDialog: boolean; tab: number; extendAttrList: ApiPayload[] }> {
+  constructor(props: Con['props']) {
     super(props);
     this.state = {
       showFieldSettingDialog: false,

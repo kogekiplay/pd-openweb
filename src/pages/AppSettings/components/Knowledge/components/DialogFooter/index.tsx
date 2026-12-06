@@ -23,7 +23,15 @@ const DialogFooterWrap = styled.div`
   }
 `;
 
-const DialogFooter = props => {
+const DialogFooter = (props: {
+  okLoading?: boolean | undefined;
+  okDisabled?: boolean | undefined;
+  okType?: string | undefined;
+  onCancel?: () => void;
+  onOk?: () => void;
+  cancelText?: string;
+  okText?: string;
+}) => {
   const {
     okLoading = false,
     okDisabled = false,

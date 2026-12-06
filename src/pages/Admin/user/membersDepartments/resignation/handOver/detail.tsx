@@ -431,7 +431,7 @@ export default class Detail extends React.Component<any, any> {
             >
               <span>
                 {typeNames[TYPES.OA]}
-                <i className="icon-arrow-down-border Font10"></i>
+                <i className="icon-arrow-down-border font10"></i>
               </span>
             </li>
           </Trigger>
@@ -727,7 +727,7 @@ export default class Detail extends React.Component<any, any> {
     return (
       <div className="transferDetail">
         <div className="flexRow pBottom25 detailHeader">
-          <span className="mRight5 color_b Font13">{_l('原负责人')}</span>
+          <span className="mRight5 textPrimary Font13">{_l('原负责人')}</span>
           <div className="flexRow originalCharger">{this.renderUser()}</div>
           <div>
             <Button

@@ -2,7 +2,7 @@ import { useSetState } from 'react-use';
 import { Dropdown, Menu } from 'antd';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { RadioGroup } from 'ming-ui';
+import { Icon, RadioGroup } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import { Button } from 'worksheet/styled';
 import { InfoWrap, SettingItem } from 'src/pages/widgetConfig/styled';
@@ -90,7 +90,7 @@ export default function HierarchyViewConfig({ fields, handleSelect, currentSheet
                 getNextGradeControls({ worksheetId: dataSource, appId });
               }}
             >
-              <i className="icon-close"></i>
+              <Icon icon="close" />
               <span className="controlName">{controlName}</span>
               <span>{_l('工作表: %0', selectableSheet.name)}</span>
             </Menu.Item>
@@ -133,7 +133,7 @@ export default function HierarchyViewConfig({ fields, handleSelect, currentSheet
           <ul className="multiSheetRelate">
             <li>
               <span className="grade textTertiary">{_l('第一级')}</span>
-              <i className="icon-1_worksheet textTertiary Font15"></i>
+              <Icon icon="1_worksheet" className="textTertiary Font15" />
               <span className="controlName">{currentSheetInfo.name}</span>
               <span className="textTertiary">{_l('( 本表 )')}</span>
             </li>
@@ -141,14 +141,14 @@ export default function HierarchyViewConfig({ fields, handleSelect, currentSheet
               <li key={index}>
                 <span className="textTertiary">{_l('第%0级', index + 2)}</span>
                 <div className="controlInfo">
-                  <i className="icon-link_worksheet"></i>
+                  <Icon icon="link_worksheet" />
                   <span className="controlName">{item.controlName}</span>
                   <span>{_l('工作表: %0', 'a')}</span>
                   <div
                     className="deleteWrap"
                     onClick={() => setRelate({ multiRelate: multiRelate.slice(0, index + 1) })}
                   >
-                    <i className="icon-delete_12"></i>
+                    <Icon icon="delete_12" />
                   </div>
                 </div>
               </li>
@@ -156,7 +156,7 @@ export default function HierarchyViewConfig({ fields, handleSelect, currentSheet
             {selectableControls.length > 0 && (
               <Dropdown trigger={['click']} popupRender={() => renderRelate()} placement="bottomLeft">
                 <li className="addRelate">
-                  <i className="icon-add"></i>
+                  <Icon icon="add" />
                   <span>{_l('下一级关联')}</span>
                 </li>
               </Dropdown>

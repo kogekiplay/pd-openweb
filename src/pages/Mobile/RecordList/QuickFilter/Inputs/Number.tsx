@@ -4,13 +4,22 @@ import { Input } from 'ming-ui';
 import { FILTER_CONDITION_TYPE } from 'worksheet/common/WorkSheetFilter/enum';
 import { formatNumberFromInput } from 'src/utils/control';
 
+interface NumberProps {
+  value?: string;
+  minValue?: string;
+  maxValue?: string;
+  filterType: number;
+  control: { controlName: string };
+  onChange?: (value: { filterType: number; value?: string; minValue?: string; maxValue?: string }) => void;
+}
+
 const InputCon = styled(Input)`
   width: 100%;
   border: none !important;
   background-color: var(--color-background-secondary) !important;
 `;
 
-export default function Number(props) {
+export default function Number(props: NumberProps) {
   const { value, minValue = '', maxValue = '', filterType, onChange = () => {}, control } = props;
   return (
     <div className="controlWrapper">
@@ -24,7 +33,7 @@ export default function Number(props) {
                 placeholder={_l('最小值')}
                 value={minValue}
                 valueFilter={formatNumberFromInput}
-                onChange={newValue => {
+                onChange={(newValue: string) => {
                   onChange({ minValue: newValue.trim(), filterType: FILTER_CONDITION_TYPE.BETWEEN });
                 }}
               />
@@ -36,7 +45,7 @@ export default function Number(props) {
                 placeholder={_l('最大值')}
                 value={maxValue}
                 valueFilter={formatNumberFromInput}
-                onChange={newValue => {
+                onChange={(newValue: string) => {
                   onChange({ maxValue: newValue.trim(), filterType: FILTER_CONDITION_TYPE.BETWEEN });
                 }}
               />
@@ -47,7 +56,7 @@ export default function Number(props) {
             placeholder={_l('请输入')}
             value={value}
             valueFilter={formatNumberFromInput}
-            onChange={newValue => {
+            onChange={(newValue: string) => {
               onChange({ value: newValue.trim(), filterType: FILTER_CONDITION_TYPE.EQ });
             }}
           />

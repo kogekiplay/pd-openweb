@@ -8,13 +8,23 @@ import Dialog from 'ming-ui/components/Dialog';
 import Input from 'ming-ui/components/Input';
 import postAjax from 'src/api/post';
 
-export default class EditVoteEndTimeDialog extends React.Component<any, any> {
+interface EditVoteEndTimeDialogProps {
+  postItem: { postID: string, Deadline: moment.MomentInput };
+  callback?: ((deadline: string) => void) | undefined;
+  dispose: () => void;
+}
+
+interface EditVoteEndTimeDialogState {
+  deadline: moment.Moment;
+}
+
+export default class EditVoteEndTimeDialog extends React.Component<EditVoteEndTimeDialogProps, EditVoteEndTimeDialogState> {
   static propType = {
     postItem: PropTypes.object,
     callback: PropTypes.func,
     dispose: PropTypes.func,
   };
-  static show(postItem, callback) {
+  static show(postItem: EditVoteEndTimeDialogProps['postItem'], callback?: EditVoteEndTimeDialogProps['callback']) {
     const div = document.createElement('div');
 
     document.body.appendChild(div);
@@ -30,7 +40,7 @@ export default class EditVoteEndTimeDialog extends React.Component<any, any> {
 
     root.render(<EditVoteEndTimeDialog postItem={postItem} callback={callback} dispose={() => dispose()} />);
   }
-  constructor(props) {
+  constructor(props: EditVoteEndTimeDialogProps) {
     super(props);
     this.state = { deadline: moment(this.props.postItem.Deadline) };
   }

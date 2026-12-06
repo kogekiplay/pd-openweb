@@ -16,6 +16,7 @@ import { formatControlsData } from 'src/pages/widgetConfig/util/data';
 import { formatValuesOfCondition } from 'src/pages/worksheet/common/WorkSheetFilter/util';
 import { updateSheetListAppItem } from 'src/pages/worksheet/redux/actions/sheetList';
 import type { RootState } from 'src/redux/types';
+import { emitter } from 'src/utils/common';
 import type { FormControl } from 'src/utils/controlTypes';
 import ConfigHeader from './ConfigHeader';
 import * as actions from './redux/action';
@@ -77,6 +78,7 @@ let CustomPage = class CustomPage extends Component<any, any> {
   readonly pageRequest = createLatestRequest();
 
   override componentDidMount() {
+    emitter.addListener('CHANGE_THEME_MODE', this.handleThemeModeChange);
     this.props.updatePageInfo({
       loadFilterComponentCount: 0,
     });
@@ -88,11 +90,17 @@ let CustomPage = class CustomPage extends Component<any, any> {
   }
 
   override componentWillUnmount() {
+    emitter.removeListener('CHANGE_THEME_MODE', this.handleThemeModeChange);
     this.pageRequest.cancel();
     this.props.updatePageInfo({
       loadFilterComponentCount: 0,
     });
   }
+
+  handleThemeModeChange = (mode: 'dark' | 'light' | 'system') => {
+    const { config, updatePageInfo } = this.props;
+    if (config && config.pageStyleType !== mode) updatePageInfo({ config: syncThemeConfig(config, mode) });
+  };
 
   getPageData = () => {
     const { ids, updatePageInfo, updateLoading } = this.props;
@@ -140,42 +148,38 @@ let CustomPage = class CustomPage extends Component<any, any> {
   }; // 找到编辑过名称和描述的图表保存数据
 
   fillChartData = components => {
-    return new Promise(resolve => {
-      const chartComponent = components
-        .filter(item => item.type === enumWidgetType.analysis)
-        .filter(item => _.get(item, 'config.isEdit') === true);
+    const chartComponent = components
+      .filter(item => item.type === enumWidgetType.analysis)
+      .filter(item => _.get(item, 'config.isEdit') === true);
 
-      if (chartComponent.length) {
-        const saveChartRequest = chartComponent.map(item => {
-          return reportConfigApi.updateReportName({
-            reportId: item.value,
-            name: _.get(item, 'config.name'),
-            desc: _.get(item, 'config.desc'),
-            showTitle: _.get(item, 'config.showTitle'),
-          });
-        });
-        Promise.all(saveChartRequest).then(() => {
-          const newComponents = components.map(component => {
-            if (component.type === enumWidgetType.analysis) {
-              return {
-                ...component,
-                config: {
-                  ...component.config,
-                  isEdit: undefined,
-                  showTitle: undefined,
-                  name: undefined,
-                  desc: undefined,
-                },
-              };
-            } else {
-              return component;
-            }
-          });
-          resolve(newComponents);
-        });
-      } else {
-        resolve(components);
-      }
+    if (!chartComponent.length) return components;
+
+    const saveChartRequest = chartComponent.map(item => {
+      return reportConfigApi.updateReportName({
+        reportId: item.value,
+        name: _.get(item, 'config.name'),
+        desc: _.get(item, 'config.desc'),
+        showTitle: _.get(item, 'config.showTitle'),
+      });
+    });
+    return Promise.all(saveChartRequest).then(() => {
+      const newComponents = components.map(component => {
+        if (component.type === enumWidgetType.analysis) {
+          return {
+            ...component,
+            config: {
+              ...component.config,
+              isEdit: undefined,
+              showTitle: undefined,
+              name: undefined,
+              desc: undefined,
+            },
+          };
+        } else {
+          return component;
+        }
+      });
+      return newComponents;
     });
   };
   getCreateRecordBtns = components => {
@@ -277,221 +281,209 @@ let CustomPage = class CustomPage extends Component<any, any> {
   }; // 找到设置默认值的创建记录按钮，调用 saveWorksheetBtn 接口并保存 btnId
 
   fillBtnData = components => {
-    return new Promise(resolve => {
-      const createRecordBtns = this.getCreateRecordBtns(components);
+    const createRecordBtns = this.getCreateRecordBtns(components);
 
-      if (createRecordBtns.length) {
-        // 找到创建按钮
-        const saveBtnRequest = createRecordBtns.map(item => {
-          const { temporaryWriteControls, controls }: { controls: FormControl[]; [key: string]: any } = item.config; // 保存的时候对 writeControls 数据处理
+    if (!createRecordBtns.length) return components;
 
-          let writeControlsFormat = temporaryWriteControls.map(o => {
-            let control = _.find(controls, item => item.controlId === o.controlId) || {};
-            return {
-              ...o,
-              defsource: _.get(
-                formatControlsData([
-                  {
-                    ...control,
-                    advancedSetting: {
-                      defsource: o.defsource,
-                    },
-                  },
-                ])[0],
-                ['advancedSetting', 'defsource'],
-              ),
-            };
-          });
-          return sheetApi.saveWorksheetBtn({
-            name: item.name,
-            showType: 9,
-            btnId: item.btnId || undefined,
-            worksheetId: item.value,
-            writeControls: writeControlsFormat,
-          });
-        });
-        Promise.all(saveBtnRequest).then(data => {
-          const btnIds = createRecordBtns.map((btn, index) => {
-            return {
-              id: btn.id,
-              btnId: data[index],
-            };
-          });
-          const newComponents = components.map(component => {
-            if (component.type === enumWidgetType.button) {
-              const { buttonList } = component.button;
-              return {
-                ...component,
-                button: {
-                  ...component.button,
-                  buttonList: buttonList.map(btn => {
-                    const { id, config } = btn;
+    // 找到创建按钮
+    const saveBtnRequest = createRecordBtns.map(item => {
+      const { temporaryWriteControls, controls }: { controls: FormControl[]; [key: string]: any } = item.config; // 保存的时候对 writeControls 数据处理
 
-                    const target = _.find(btnIds, {
-                      id,
-                    });
-
-                    if (target) {
-                      const { btnId } = target;
-                      return {
-                        ...btn,
-                        config: {
-                          ...config,
-                          temporaryWriteControls: undefined,
-                          controls: undefined,
-                          isEmptyWriteControls: undefined,
-                        },
-                        btnId,
-                      };
-                    } else {
-                      return {
-                        ...btn,
-                        config: {
-                          ...config,
-                          temporaryWriteControls: undefined,
-                          controls: undefined,
-                          isEmptyWriteControls: undefined,
-                        },
-                      };
-                    }
-                  }),
+      let writeControlsFormat = temporaryWriteControls.map(o => {
+        let control = _.find(controls, item => item.controlId === o.controlId) || {};
+        return {
+          ...o,
+          defsource: _.get(
+            formatControlsData([
+              {
+                ...control,
+                advancedSetting: {
+                  defsource: o.defsource,
                 },
-              };
-            } else {
-              return component;
-            }
-          });
-          resolve(newComponents);
-        });
-      } else {
-        resolve(components);
-      }
+              },
+            ])[0],
+            ['advancedSetting', 'defsource'],
+          ),
+        };
+      });
+      return sheetApi.saveWorksheetBtn({
+        name: item.name,
+        showType: 9,
+        btnId: item.btnId || undefined,
+        worksheetId: item.value,
+        writeControls: writeControlsFormat,
+      });
+    });
+    return Promise.all(saveBtnRequest).then(data => {
+      const btnIds = createRecordBtns.map((btn, index) => {
+        return {
+          id: btn.id,
+          btnId: data[index],
+        };
+      });
+      const newComponents = components.map(component => {
+        if (component.type === enumWidgetType.button) {
+          const { buttonList } = component.button;
+          return {
+            ...component,
+            button: {
+              ...component.button,
+              buttonList: buttonList.map(btn => {
+                const { id, config } = btn;
+
+                const target = _.find(btnIds, {
+                  id,
+                });
+
+                if (target) {
+                  const { btnId } = target;
+                  return {
+                    ...btn,
+                    config: {
+                      ...config,
+                      temporaryWriteControls: undefined,
+                      controls: undefined,
+                      isEmptyWriteControls: undefined,
+                    },
+                    btnId,
+                  };
+                } else {
+                  return {
+                    ...btn,
+                    config: {
+                      ...config,
+                      temporaryWriteControls: undefined,
+                      controls: undefined,
+                      isEmptyWriteControls: undefined,
+                    },
+                  };
+                }
+              }),
+            },
+          };
+        } else {
+          return component;
+        }
+      });
+      return newComponents;
     });
   }; // 找到设置筛选条件的按钮，调用 saveWorksheetFilter 接口并保存 filterId
 
   fillFilterData = components => {
     const { ids } = this.props;
-    return new Promise(resolve => {
-      const filterBtns = this.getFilterBtns(components);
+    const filterBtns = this.getFilterBtns(components);
 
-      if (filterBtns.length) {
-        const filterBtnRequest = filterBtns.map(item => {
-          const { value, filterId, config } = item;
-          const { filterConditions } = config;
-          return sheetApi.saveWorksheetFilter({
-            appId: ids.appId,
-            filterId: filterId || undefined,
-            worksheetId: value,
-            module: 2,
-            items: filterConditions.map(formatValuesOfCondition),
-            name: '',
-            type: '',
-          });
-        });
-        Promise.all(filterBtnRequest).then(data => {
-          const btnIds = filterBtns.map((btn, index) => {
-            return {
-              id: btn.id,
-              filterId: data[index].filterId,
-            };
-          });
-          const newComponents = components.map(component => {
-            if (component.type === enumWidgetType.button) {
-              const { buttonList } = component.button;
-              return {
-                ...component,
-                button: {
-                  ...component.button,
-                  buttonList: buttonList.map(btn => {
-                    const { id, config } = btn;
+    if (!filterBtns.length) return components;
 
-                    const target = _.find(btnIds, {
-                      id,
-                    });
+    const filterBtnRequest = filterBtns.map(item => {
+      const { value, filterId, config } = item;
+      const { filterConditions } = config;
+      return sheetApi.saveWorksheetFilter({
+        appId: ids.appId,
+        filterId: filterId || undefined,
+        worksheetId: value,
+        module: 2,
+        items: filterConditions.map(formatValuesOfCondition),
+        name: '',
+        type: '',
+      });
+    });
+    return Promise.all(filterBtnRequest).then(data => {
+      const btnIds = filterBtns.map((btn, index) => {
+        return {
+          id: btn.id,
+          filterId: data[index].filterId,
+        };
+      });
+      const newComponents = components.map(component => {
+        if (component.type === enumWidgetType.button) {
+          const { buttonList } = component.button;
+          return {
+            ...component,
+            button: {
+              ...component.button,
+              buttonList: buttonList.map(btn => {
+                const { id, config } = btn;
 
-                    if (target) {
-                      const { filterId } = target;
-                      return { ...btn, config: { ...config, filterConditions: undefined }, filterId };
-                    } else {
-                      return btn;
-                    }
-                  }),
-                },
-              };
-            } else {
-              return component;
-            }
-          });
-          resolve(newComponents);
-        });
-      } else {
-        resolve(components);
-      }
+                const target = _.find(btnIds, {
+                  id,
+                });
+
+                if (target) {
+                  const { filterId } = target;
+                  return { ...btn, config: { ...config, filterConditions: undefined }, filterId };
+                } else {
+                  return btn;
+                }
+              }),
+            },
+          };
+        } else {
+          return component;
+        }
+      });
+      return newComponents;
     });
   }; // 保存筛选组件
 
   fillFilterComponent = components => {
-    return new Promise(resolve => {
-      const { ids } = this.props;
-      const filterComponent = components.filter(c => c.type === enumWidgetType.filter).filter(c => c.filter);
+    const { ids } = this.props;
+    const filterComponent = components.filter(c => c.type === enumWidgetType.filter).filter(c => c.filter);
 
-      if (filterComponent.length) {
-        const saveFilterRequest = filterComponent.map(item => {
-          const { filter = {} } = item;
-          const { filters = [] } = filter;
-          return sheetApi.saveFiltersGroup({
-            ...filter,
-            appId: ids.appId,
-            pageId: ids.worksheetId,
-            filters: filters.map(item => {
-              const navfilters = formatNavfilters(item);
-              return {
-                ...item,
-                advancedSetting: {
-                  ...item.advancedSetting,
-                  navfilters,
-                  showNavfilters: undefined,
-                  showDefsource: undefined,
-                },
-                values: _.isEmpty(item.dynamicSource)
-                  ? formatFilterValuesToServer(item.dataType, item.values)
-                  : undefined,
-                value: _.isEmpty(item.dynamicSource) ? item.value : undefined,
-                control: undefined,
-                objectControls: item.objectControls.map(object => {
-                  return { ...object, control: undefined };
-                }),
-              };
+    if (!filterComponent.length) return components;
+
+    const saveFilterRequest = filterComponent.map(item => {
+      const { filter = {} } = item;
+      const { filters = [] } = filter;
+      return sheetApi.saveFiltersGroup({
+        ...filter,
+        appId: ids.appId,
+        pageId: ids.worksheetId,
+        filters: filters.map(item => {
+          const navfilters = formatNavfilters(item);
+          return {
+            ...item,
+            advancedSetting: {
+              ...item.advancedSetting,
+              navfilters,
+              showNavfilters: undefined,
+              showDefsource: undefined,
+            },
+            values: _.isEmpty(item.dynamicSource)
+              ? formatFilterValuesToServer(item.dataType, item.values)
+              : undefined,
+            value: _.isEmpty(item.dynamicSource) ? item.value : undefined,
+            control: undefined,
+            objectControls: item.objectControls.map(object => {
+              return { ...object, control: undefined };
             }),
-          });
+          };
+        }),
+      });
+    });
+    return Promise.all(saveFilterRequest).then(data => {
+      const filterIds = filterComponent.map((component, index: number) => {
+        return {
+          id: component.id || component.uuid,
+          filtersGroupId: data[index].filtersGroupId,
+        };
+      });
+      const newComponents = components.map(component => {
+        const target = _.find(filterIds, {
+          id: component.id || component.uuid,
         });
-        Promise.all(saveFilterRequest).then(data => {
-          const filterIds = filterComponent.map((component, index: number) => {
-            return {
-              id: component.id || component.uuid,
-              filtersGroupId: data[index].filtersGroupId,
-            };
-          });
-          const newComponents = components.map(component => {
-            const target = _.find(filterIds, {
-              id: component.id || component.uuid,
-            });
 
-            if (component.type === enumWidgetType.filter && target) {
-              return {
-                ...component,
-                filter: undefined,
-                value: target.filtersGroupId,
-              };
-            } else {
-              return component;
-            }
-          });
-          resolve(newComponents);
-        });
-      } else {
-        resolve(components);
-      }
+        if (component.type === enumWidgetType.filter && target) {
+          return {
+            ...component,
+            filter: undefined,
+            value: target.filtersGroupId,
+          };
+        } else {
+          return component;
+        }
+      });
+      return newComponents;
     });
   }; // 删除筛选组件
 
@@ -595,64 +587,66 @@ let CustomPage = class CustomPage extends Component<any, any> {
     }
 
     updateSaveLoading(true);
-    let newComponents = this.dealComponents(components);
-    newComponents = await this.fillChartData(newComponents);
-    newComponents = await this.fillBtnData(newComponents);
-    newComponents = await this.fillFilterData(newComponents);
-    newComponents = await this.fillFilterComponent(newComponents);
-    newComponents = this.dealComponentTemporaryData(newComponents);
-    customApi
-      .savePage({
-        appId: pageId,
-        version: version,
-        components: newComponents,
-        adjustScreen,
-        urlParams,
-        config,
-        imageUrl,
-        previewUrl,
-      })
-      .then(
-        ({
+    try {
+      let newComponents = this.dealComponents(components);
+      newComponents = await this.fillChartData(newComponents);
+      newComponents = await this.fillBtnData(newComponents);
+      newComponents = await this.fillFilterData(newComponents);
+      newComponents = await this.fillFilterComponent(newComponents);
+      newComponents = this.dealComponentTemporaryData(newComponents);
+      await customApi
+        .savePage({
           appId: pageId,
-          version,
-          components,
-          apk,
-          config = {},
-          imageUrl: savedImageUrl = imageUrl,
-          previewUrl: savedPreviewUrl = previewUrl,
-        }) => {
-          if (_.isNumber(version)) {
-            this.removeWorksheetBtn();
-            this.removeFilterId();
-            this.removeFiltersGroup();
-            this.$originComponents = components;
-            this.$originAdjustScreen = adjustScreen;
-            this.$originConfig = { ...config, orightWebCols: config.webNewCols };
-            this.$originImageUrl = savedImageUrl;
-            this.$originPreviewUrl = savedPreviewUrl;
-            updatePageInfo({
-              components,
-              pageId,
-              version,
-              imageUrl: savedImageUrl,
-              previewUrl: savedPreviewUrl,
-              modified: false,
-              filterComponents: components.filter(item => item.value && item.type === enumWidgetType.filter),
-              apk,
-              config: this.$originConfig,
-              activeContainerInfo: {},
-            });
-            alert(_l('保存成功'), 1);
-          } else {
-            alert(_l('保存失败'), 2);
-          }
-        },
-      )
-      .catch(() => {
-        alert(_l('保存失败'), 2);
-      })
-      .finally(() => updateSaveLoading(false));
+          version: version,
+          components: newComponents,
+          adjustScreen,
+          urlParams,
+          config,
+          imageUrl,
+          previewUrl,
+        })
+        .then(
+          ({
+            appId: pageId,
+            version,
+            components,
+            apk,
+            config = {},
+            imageUrl: savedImageUrl = imageUrl,
+            previewUrl: savedPreviewUrl = previewUrl,
+          }) => {
+            if (_.isNumber(version)) {
+              this.removeWorksheetBtn();
+              this.removeFilterId();
+              this.removeFiltersGroup();
+              this.$originComponents = components;
+              this.$originAdjustScreen = adjustScreen;
+              this.$originConfig = { ...config, orightWebCols: config.webNewCols };
+              this.$originImageUrl = savedImageUrl;
+              this.$originPreviewUrl = savedPreviewUrl;
+              updatePageInfo({
+                components,
+                pageId,
+                version,
+                imageUrl: savedImageUrl,
+                previewUrl: savedPreviewUrl,
+                modified: false,
+                filterComponents: components.filter(item => item.value && item.type === enumWidgetType.filter),
+                apk,
+                config: this.$originConfig,
+                activeContainerInfo: {},
+              });
+              alert(_l('保存成功'), 1);
+            } else {
+              alert(_l('保存失败'), 2);
+            }
+          },
+        );
+    } catch {
+      alert(_l('保存失败'), 2);
+    } finally {
+      updateSaveLoading(false);
+    }
   };
   cancelModified = () => {
     const { updatePageInfo } = this.props;

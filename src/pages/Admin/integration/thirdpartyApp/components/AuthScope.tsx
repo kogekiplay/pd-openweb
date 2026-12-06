@@ -8,7 +8,19 @@ const AuthScopeWrap = styled.div`
   overflow: hidden;
 `;
 
-export default function AuthScope(props) {
+export default function AuthScope(props: {
+  projectId?: string | undefined;
+  oAuthAppId?: string | undefined;
+  scopes?:
+    | {
+        code: number;
+        key?: string;
+        checked?: boolean;
+        children?: { code: number; key?: string; checked?: boolean; children?: unknown[] }[];
+      }[]
+    | undefined;
+  scopeCodes?: (string | number)[] | undefined;
+}) {
   const { scopes = [], scopeCodes = [] } = props;
 
   return (

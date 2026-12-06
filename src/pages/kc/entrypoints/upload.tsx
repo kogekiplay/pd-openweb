@@ -4,6 +4,6 @@ import '../main.css';
 
 $('html').addClass('APP-react');
 
-const root = createRoot(document.getElementById('container'));
+const root = createRoot(document.getElementById('container')!);
 
 root.render(<UploadAssistant />);

@@ -105,7 +105,7 @@ const BarTotal = styled.span`
 const barField = `
   height: 26px !important;
   padding: 0 var(--space-2) !important;
-  border-radius: 6px !important;
+  border-radius: var(--radius-sm) !important;
   border: 1px solid var(--color-border-primary) !important;
   font-size: var(--font-sm) !important;
   box-sizing: border-box !important;
@@ -148,7 +148,7 @@ const BarPage = styled.span`
   min-width: 26px;
   height: 26px;
   padding: 0 6px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;

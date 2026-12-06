@@ -9,7 +9,7 @@ const DescWrap = styled.div`
   justify-content: space-between;
   margin: 50px 0 70px;
   .item {
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--color-border-secondary);
     text-align: center;
     padding: var(--space-6) var(--space-5);
@@ -28,7 +28,7 @@ const DescWrap = styled.div`
 
 const ActivePayment = styled(Button)`
   height: 48px;
-  border-radius: 24px !important;
+  border-radius: var(--radius-pill) !important;
 `;
 
 const CONFIG_DATA = {

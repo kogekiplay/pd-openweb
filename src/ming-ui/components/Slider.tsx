@@ -126,7 +126,7 @@ const Drag = styled.span<{ color?: string | undefined }>`
   display: inline-block;
   width: 14px;
   height: 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-circle);
   border: 2px solid ${({ color }) => color};
   &::before,
   &::after {
@@ -149,7 +149,7 @@ const ScalePoint = styled.span<{ value: number; color?: string | undefined; perc
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 8px;
+  border-radius: var(--radius-circle);
   border: 2px solid ${({ color }) => color};
   > span {
     font-size: var(--font-xs);
@@ -219,7 +219,7 @@ const Input = styled.input<{ showAsPercent?: boolean | undefined; active?: boole
 `;
 const NumberValue = styled.span<{ disabled?: boolean | undefined; isMobile: boolean }>`
   margin-left: var(--space-3);
-  ${({ disabled }) => (disabled ? 'color: rgba(0,0,0,.3);' : '')}
+  ${({ disabled }) => (disabled ? 'color: var(--color-text-disabled);' : '')}
 `;
 
 function getColor(

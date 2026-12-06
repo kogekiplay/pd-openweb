@@ -1,6 +1,12 @@
 import cx from 'classnames';
 import styled from 'styled-components';
 
+interface GradientProps {
+  value: string;
+  config: { gradient?: string };
+  onChange: (patch: { bgStyleValue: string; gradient: string }) => void;
+}
+
 const Wrap = styled.div`
   display: flex;
   flex-direction: row;
@@ -56,7 +62,7 @@ const gradientColos = [
   '47deg, #981236 0%, #291463 51%, #3C63BC 100%',
 ];
 
-export default props => {
+export default (props: GradientProps) => {
   const { value, config, onChange } = props;
   const { gradient } = config;
   return (

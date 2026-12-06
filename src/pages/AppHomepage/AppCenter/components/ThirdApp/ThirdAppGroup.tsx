@@ -10,7 +10,17 @@ const TYPE_TO_TITLE: Record<string, string> = {
   top: _l('置顶应用'),
 };
 
-const ThirdAppItem = ({ onSetTopClick, appId, projectId, appName, avatar, isTop, settingUrl, oauthUrl }) => (
+interface ThirdAppEntry {
+  appId: string;
+  projectId: string;
+  appName: string;
+  avatar?: string | undefined;
+  isTop?: boolean | undefined;
+  settingUrl?: string | undefined;
+  oauthUrl?: string | undefined;
+}
+
+const ThirdAppItem = ({ onSetTopClick, appId, projectId, appName, avatar, isTop, settingUrl, oauthUrl }: ThirdAppEntry & { onSetTopClick?: ((isTop: boolean, ids: { appId: string; projectId: string }) => void) | undefined }) => (
   <div className="thirdAppItem" onClick={() => window.open(oauthUrl)}>
     <div className="logo">
       <img src={avatar || placeholderPic} alt={appName} />
@@ -23,7 +33,7 @@ const ThirdAppItem = ({ onSetTopClick, appId, projectId, appName, avatar, isTop,
             icon="set_top"
             onClick={e => {
               e.stopPropagation();
-              onSetTopClick(!isTop, { appId, projectId });
+              onSetTopClick!(!isTop, { appId, projectId });
             }}
             className={cx({ active: isTop })}
           />
@@ -61,7 +71,7 @@ export default class ThirdAppGroup extends Component<any, any> {
       <div className="thirdAppGroupWrap">
         <div className="title">{companyName || TYPE_TO_TITLE[type]}</div>
         <div className="thirdAppItemWrap">
-          {apps.map((item, index: number) => (
+          {apps.map((item: ThirdAppEntry, index: number) => (
             <ThirdAppItem key={`${item.appId}-${index}`} {...rest} {...item} />
           ))}
         </div>

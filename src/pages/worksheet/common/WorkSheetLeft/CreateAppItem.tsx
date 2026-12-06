@@ -130,7 +130,7 @@ export default function CreateAppItem(props) {
         >
           <div
             id="createCustomItem"
-            className={cx('newWorkSheet pAll12 pLeft15 pointer mLeft2', { active: createMenuVisible })}
+            className={cx('newWorkSheet pTop12 pRight12 pBottom12 pLeft15 pointer mLeft2', { active: createMenuVisible })}
           >
             <Tooltip placement="right" title={isUnfold ? '' : <span>{_l('新建')}</span>}>
               <Icon icon="add" className="mRight10 Font20 pointer" />

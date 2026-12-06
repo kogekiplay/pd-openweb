@@ -108,7 +108,7 @@ export default function Departments(props) {
             <BaseSelectedItem key={i}>
               <span className="name ellipsis">{v.departmentName}</span>
               <i
-                className="icon icon-delete textTertiary Font10 Hand"
+                className="icon icon-delete textTertiary font10 Hand"
                 onClick={e => {
                   e.stopPropagation();
                   onChange({ values: values.filter(d => d.departmentId !== v.departmentId) });

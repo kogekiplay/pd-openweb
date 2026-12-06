@@ -51,6 +51,20 @@ const Con = styled.div`
   }
 `;
 
+interface HeaderProps {
+  isCharge?: boolean | undefined;
+  isTest?: boolean | undefined;
+  mode?: string | number | undefined;
+  title?: import('react').ReactNode;
+  worksheetInfo?: { worksheetId?: string | undefined } | undefined;
+  activeButton?: { name?: string | undefined } | undefined;
+  messages?: readonly unknown[] | undefined;
+  isMobile?: boolean | undefined;
+  handleClearConversation?: (() => void) | undefined;
+  onBack?: (() => void) | undefined;
+  onClose?: (() => void) | undefined;
+}
+
 export default function Header({
   isCharge,
   isTest,
@@ -63,7 +77,7 @@ export default function Header({
   handleClearConversation = () => {},
   onBack = () => {},
   onClose = () => {},
-}) {
+}: HeaderProps) {
   const cache = useRef<{ aiActionDisableClearConfirm?: boolean | undefined }>({});
 
   const renderRecordTitle = () => {
@@ -89,14 +103,14 @@ export default function Header({
             <i className="icon icon-arrow_back Font18 Hand textSecondary mRight10" onClick={onBack}></i>
           )}
           {mode === MODE.BUTTONS && <div className="title ellipsis">{_l('AI 动作')}</div>}
-          {mode === MODE.CHAT && <div className="title ellipsis">{isTest ? _l('测试') : activeButton.name}</div>}
+          {mode === MODE.CHAT && <div className="title ellipsis">{isTest ? _l('测试') : activeButton!.name}</div>}
           {mode === MODE.BUTTONS && isCharge && (
             <Tooltip title={_l('设置')}>
               <span className="settingIcon">
                 <i
                   className="icon icon-settings"
                   onClick={() => {
-                    navigateTo(`/worksheet/formSet/edit/${worksheetInfo.worksheetId}/aiAction`);
+                    navigateTo(`/worksheet/formSet/edit/${worksheetInfo!.worksheetId}/aiAction`);
                   }}
                 />
               </span>

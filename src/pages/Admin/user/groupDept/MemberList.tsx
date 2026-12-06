@@ -32,7 +32,7 @@ export default class MemberList extends Component<any, any> {
             <div className="nameBox">
               <img src={record.avatar} alt="avatar" />
               <span className="mRight5 ellipsis">{text}</span>
-              {record.groupUserRole === 1 ? <i class="TxtMiddle icon-limit-othermember color_y Font10"></i> : ''}
+              {record.groupUserRole === 1 ? <i className="TxtMiddle icon-limit-othermember color_y font10"></i> : ''}
             </div>
           );
         },
@@ -184,7 +184,7 @@ export default class MemberList extends Component<any, any> {
           <div className="groupItem">
             {selectKeys.length ? (
               <Fragment>
-                <span className="Font16 color_b Bold">{_l(`已选择%0条`, selectKeys.length)}</span>
+                <span className="Font16 textPrimary Bold">{_l(`已选择%0条`, selectKeys.length)}</span>
                 <div className="colorPrimary mLeft30 Hand" onClick={() => this.handleSet()}>
                   <span className="icon icon-sp_filter_none_white"></span>
                   <span>{_l('设置为管理员')}</span>

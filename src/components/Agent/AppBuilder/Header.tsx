@@ -313,8 +313,8 @@ export default function Header({
           <button
             type="button"
             onClick={onDownload}
-            className="pAll6 textSecondary"
-            style={{ border: 0, background: 'transparent' }}
+            className="textSecondary"
+            style={{ border: 0, background: 'transparent', padding: 6 }}
             aria-label={_l('下载搭建方案')}
             title={_l('下载搭建方案')}
           >

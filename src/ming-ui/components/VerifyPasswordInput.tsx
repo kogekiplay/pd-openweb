@@ -74,7 +74,16 @@ const settingBtns = () => {
   );
 };
 
-export default function VerifyPasswordInput(props) {
+export default function VerifyPasswordInput(props: {
+  className?: string | undefined;
+  showSubTitle?: boolean | undefined;
+  isRequired?: boolean | undefined;
+  autoFocus?: boolean | undefined;
+  allowNoVerify?: boolean | undefined;
+  showAccountEmail?: boolean | undefined;
+  showVerifyType?: boolean | undefined;
+  onChange?: (info: import('src/components/verifyPassword').VerifyInfo & { password: string }) => void;
+}) {
   const {
     className,
     showSubTitle,
@@ -276,7 +285,7 @@ export default function VerifyPasswordInput(props) {
             autoComplete="new-password"
             placeholder={_l('请输入当前用户的密码')}
             value={password}
-            onChange={e => {
+            onChange={(e: import('react').ChangeEvent<HTMLInputElement>) => {
               setPassword(e.target.value);
               change({ password: e.target.value });
             }}
@@ -291,7 +300,7 @@ export default function VerifyPasswordInput(props) {
             maxLength={actualType === VERIFY_TYPE.totp ? 6 : undefined}
             value={verifyCode}
             placeholder={actualType === VERIFY_TYPE.totp ? _l('请输入6位验证码') : _l('请输入验证码')}
-            onChange={e => {
+            onChange={(e: import('react').ChangeEvent<HTMLInputElement>) => {
               setVerifyCode(e.target.value);
               change({ verifyCode: e.target.value });
             }}

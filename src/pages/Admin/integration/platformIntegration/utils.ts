@@ -20,7 +20,7 @@ export const integrationFailed = (projectId: string) => {
     })
     .then(({ projectIntergrationType, isLark }) => {
       if (_.includes([1, 3, 4, 6], projectIntergrationType)) {
-        alert(INTERGRATION_FAILED_INFO[isLark ? 'lark' : projectIntergrationType], 2);
+        alert(INTERGRATION_FAILED_INFO[(isLark ? 'lark' : projectIntergrationType) as keyof typeof INTERGRATION_FAILED_INFO], 2);
       } else {
         alert(_l('操作失败'), 2);
       }

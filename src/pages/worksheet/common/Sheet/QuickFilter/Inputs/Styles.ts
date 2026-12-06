@@ -6,7 +6,7 @@ export const BaseSelectedItem = styled.div`
   padding: 0 10px;
   height: 24px;
   line-height: 24px;
-  border-radius: 24px;
+  border-radius: var(--radius-pill);
   background: var(--color-border-secondary);
   max-width: 100%;
   font-size: var(--font-sm);

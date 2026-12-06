@@ -13,7 +13,7 @@
       }
       .timeBar {
         background: var(--color-text-placeholder) !important;
-        box-shadow: -1px 1px 1px rgba(0, 0, 0, 0.2) inset;
+        box-shadow: -1px 1px 1px var(--color-overlay-ink-20) inset;
       }
     }
     .taskDelayNoComplete,
@@ -79,7 +79,7 @@
           height: 16px;
           line-height: 16px;
           color: var(--color-white);
-          background: #000;
+          background: var(--color-background-inverse);
           width: 66px;
           text-align: center;
           border-radius: var(--radius-sm);
@@ -99,7 +99,7 @@
         width: 1px;
         position: absolute;
         top: 4px;
-        background: rgba(255, 255, 255, 0.3);
+        background: var(--color-on-app-paper-30);
         background-clip: content-box;
         display: none;
       }
@@ -155,8 +155,8 @@
       &.timeBarOverdueStyle {
         margin-left: -8px;
         padding-right: var(--space-2);
-        border-top-right-radius: 10px;
-        border-bottom-right-radius: 10px;
+        border-top-right-radius: var(--radius-md);
+        border-bottom-right-radius: var(--radius-md);
       }
     }
     .timeBarArrowBtn {

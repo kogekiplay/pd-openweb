@@ -434,7 +434,7 @@ export const OptionsWrap = styled.div`
 export const OptionWrap = styled.div`
   padding: 0 var(--space-3);
   line-height: 24px;
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
   ${props =>
     props.direction !== '0' ? 'white-space: normal' : 'white-space: nowrap;overflow: hidden;text-overflow: ellipsis;'};
 
@@ -783,7 +783,7 @@ export const TitleContentWrap = styled.div`
     width: 100%;
     box-size: border-box;
     background: var(--color-background-secondary);
-    border-radius: 8px 8px 0 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
     & > div {
       &:first-child {
         border-radius: var(--radius-sm) 0 0 0;
@@ -1060,7 +1060,7 @@ export const CoverWrap = styled.div`
   max-height: 350px;
   overflow-x: hidden;
   background: var(--color-background-primary);
-  box-shadow: 0px 4px 12px 1px rgba(0, 0, 0, 0.1608);
+  box-shadow: var(--shadow-lg);
   padding: var(--space-4);
   .coverTitle {
     display: flex;

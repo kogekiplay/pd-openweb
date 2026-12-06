@@ -22,7 +22,12 @@ const Turn = styled.div`
 `;
 
 const Shimmer = styled.div`
-  background: linear-gradient(90deg, var(--skeleton-start), var(--skeleton-middle), var(--skeleton-end));
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-start, var(--color-background-tertiary) 25%),
+    var(--skeleton-middle, var(--color-background-secondary) 37%),
+    var(--skeleton-end, var(--color-background-tertiary) 63%)
+  );
   background-size: 400% 100%;
   animation: ${shimmer} 2s ease infinite;
   border-radius: var(--radius-md);
@@ -37,7 +42,7 @@ const Header = styled.div`
 const Avatar = styled(Shimmer)`
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   flex-shrink: 0;
 `;
 

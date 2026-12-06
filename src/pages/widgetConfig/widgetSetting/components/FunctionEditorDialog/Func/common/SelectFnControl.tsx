@@ -15,9 +15,9 @@ const Tabs = styled.div`
   margin: 10px;
   height: 36px;
   padding: var(--space-1);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background-color: var(--color-border-secondary);
-  box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-sm);
 `;
 const Tab = styled.div`
   display: inline-block;
@@ -29,7 +29,7 @@ const Tab = styled.div`
   text-align: center;
   font-size: var(--font-sm);
   color: var(--color-text-secondary);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   &.active {
     color: var(--color-text-title);
     background: var(--color-background-primary);
@@ -40,7 +40,7 @@ const Search = styled.div`
   padding: 0 10px;
   display: flex;
   align-items: center;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid var(--color-border-secondary);
   input {
     border: none;
     outline: none;

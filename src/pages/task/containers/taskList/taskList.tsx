@@ -1192,7 +1192,7 @@ class TaskList extends Component<any, TaskListState> {
 
     return (
       <Fragment>
-        <ul className="myTaskSettingList borderRadAll_3 Hidden">
+        <ul className="myTaskSettingList boderRadAll_3 Hidden">
           <li data-type="1" className="myTaskChoice bgColorPrimary">
             <i className="icon-task-today" />
             {_l('今天要做')}

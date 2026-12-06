@@ -172,11 +172,11 @@ const SelectColorShowTypeCon = styled.div`
     cursor: pointer;
     .selected {
       position: absolute;
-      color: #f52222;
+      color: var(--color-error);
       font-size: var(--font-xl);
       right: -9px;
       top: -9px;
-      border-radius: 18px;
+      border-radius: var(--radius-circle);
       background: var(--color-background-primary);
     }
     &.type-0 {
@@ -188,7 +188,7 @@ const SelectColorShowTypeCon = styled.div`
         left: 0;
         top: 0px;
         bottom: 0px;
-        background: #f52222;
+        background: var(--color-error);
         border-radius: var(--radius-sm);
       }
     }
@@ -201,7 +201,7 @@ const SelectColorShowTypeCon = styled.div`
         left: 0;
         top: 0px;
         bottom: 0px;
-        background: #f52222;
+        background: var(--color-error);
         border-radius: var(--radius-sm);
       }
     }
@@ -254,7 +254,7 @@ function RecordColor(params) {
       <div className="textSecondary mTop20">{_l('使用单选项为记录标记颜色')}</div>
       {selectedControl ? (
         <div className="hasData">
-          <div className="Font3 Bold mTop16 mBottom8 valignWrapper">
+          <div className="Font13 Bold mTop16 mBottom8 valignWrapper">
             {_l('字段')}
             {selectedControl && selectedControl.enumDefault2 !== 1 && (
               <Tooltip className="mLeft6" title={_l('当前选择的字段未启用颜色')}>
@@ -282,7 +282,7 @@ function RecordColor(params) {
               });
             }}
           />
-          <div className="Font3 Bold mTop24 mBottom8">{_l('显示项')}</div>
+          <div className="Font13 Bold mTop24 mBottom8">{_l('显示项')}</div>
           <Dropdown
             border
             className="w100"
@@ -321,7 +321,7 @@ function RecordColor(params) {
           )}
           {!['5', '7'].includes(String(view.viewType)) && (
             <Fragment>
-              <div className="Font3 Bold mTop24 mBottom8">{_l('显示方式')}</div>
+              <div className="Font13 Bold mTop24 mBottom8">{_l('显示方式')}</div>
               <SelectColorShowType
                 value={colortype}
                 onChange={newValue => {

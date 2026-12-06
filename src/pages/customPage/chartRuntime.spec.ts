@@ -1,6 +1,7 @@
 process.env['NODE_ENV'] = 'development';
 
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
+const { EventEmitter }: typeof import('node:events') = require('node:events');
 const { test }: typeof import('node:test') = require('node:test');
 const {
   transformFileSync,
@@ -306,7 +307,9 @@ test('editor ignores older page data and finally after switching or leaving', as
   const pending = new Map<string, ReturnType<typeof deferred>>();
   const updates: Record<string, unknown>[] = [];
   const loading: boolean[] = [];
+  const emitter = new EventEmitter();
   const { default: Editor } = load('src/pages/customPage/index.tsx', {
+    'src/utils/common': { emitter },
     'statistics/api/custom.js': {
       __esModule: true,
       default: {
@@ -332,6 +335,7 @@ test('editor ignores older page data and finally after switching or leaving', as
   });
   const editor = new Editor(props('A'));
   editor.componentDidMount();
+  assert.equal(emitter.listenerCount('CHANGE_THEME_MODE'), 1);
   Object.assign(editor, { props: props('B') });
   editor.componentDidUpdate(props('A'));
   assert.equal(pending.get('A')?.isAborted(), true);
@@ -348,6 +352,7 @@ test('editor ignores older page data and finally after switching or leaving', as
   Object.assign(editor, { props: props('C') });
   editor.componentDidUpdate(props('B'));
   editor.componentWillUnmount();
+  assert.equal(emitter.listenerCount('CHANGE_THEME_MODE'), 0);
   pending.get('C')?.resolve({ components: [] });
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(pending.get('C')?.isAborted(), true);

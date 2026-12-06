@@ -4,7 +4,7 @@ import { get, isFunction } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { v4 } from 'uuid';
-import { Skeleton } from 'ming-ui';
+import { Icon, Skeleton } from 'ming-ui';
 import agentApi from 'src/api/agent';
 import ResponseError from 'src/components/Mingo/ChatBot/components/ResponseError';
 import previewAttachments, { transformQiniuUrl } from 'src/components/previewAttachments/previewAttachments';
@@ -29,7 +29,7 @@ const Container = styled.div`
     width: 260px;
     background-color: var(--color-background-primary);
     border-radius: var(--radius-md);
-    box-shadow: inset 0 0 0 2px rgba(189, 189, 189, 0.2);
+    box-shadow: inset 0 0 0 2px var(--color-border-secondary);
     position: relative;
     padding: 10px var(--space-5);
     .title {
@@ -74,7 +74,7 @@ const Message = styled.div`
 const Avatar = styled.div`
   width: 26px;
   height: 26px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   border: 1px solid var(--color-mingo-transparent);
   display: flex;
   align-items: center;
@@ -127,7 +127,7 @@ const Input = styled(AutoHeightInput)`
   &::-webkit-scrollbar-thumb {
     width: 6px;
     height: 6px;
-    background: rgba(187, 187, 187, 0.4);
+    background: var(--color-overlay-ink-20);
   }
 `;
 
@@ -440,7 +440,7 @@ function ChatLLM(
                 <Message key={index} className={cx({ active: activeMessageId === message.id, loading })}>
                   <Avatar role={message.role}>
                     {message.role === 'assistant' ? (
-                      <i className="icon icon-ai1" />
+                      <Icon icon="ai1" />
                     ) : (
                       <img src={get(md, 'global.Account.avatar')} alt="User" />
                     )}
@@ -467,7 +467,7 @@ function ChatLLM(
           {isRequesting && (
             <Message>
               <Avatar role="assistant">
-                <i className="icon icon-ai1" />
+                <Icon icon="ai1" />
               </Avatar>
               <TextContainer>
                 <LoadingDots />
@@ -481,7 +481,7 @@ function ChatLLM(
       <InputContainer>
         {scrollToBottomVisible && (
           <ScrollToBottomButton onClick={() => messagesEndRef.current.scrollIntoView({ behavior: 'smooth' })}>
-            <i className="icon icon-arrow-down-border" />
+            <Icon icon="arrow-down-border" />
           </ScrollToBottomButton>
         )}
         <InputWrapper className={inputIsFocused ? 'focused' : ''}>
@@ -549,7 +549,7 @@ function ChatLLM(
                 className={!input.trim() || isUploadingImage ? 'disabled' : ''}
                 onClick={!input.trim() ? null : handleSubmit}
               >
-                <i className="icon icon-sending" />
+                <Icon icon="sending" />
               </SendButton>
             )}
           </SendTools>
@@ -561,7 +561,7 @@ function ChatLLM(
               clearMessages();
             }}
           >
-            <i className="icon icon-cleaning_services textTertiary Font16" />
+            <Icon icon="cleaning_services" className="textTertiary Font16" />
             <span className="textSecondary mLeft6">{_l('清除对话')}</span>
           </div>
           {/* <div className="Hand mLeft12">

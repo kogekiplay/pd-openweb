@@ -1,10 +1,18 @@
 import { Component } from 'react';
 import moment from 'moment';
 
-export default class CountDown extends Component<any, any> {
+interface CountDownProps {
+  endDate?: moment.MomentInput;
+}
+interface CountDownState {
+  endDate?: moment.MomentInput;
+  timeStr?: string | undefined;
+}
+
+export default class CountDown extends Component<CountDownProps, CountDownState> {
   declare interval: NodeJS.Timeout | null;
 
-  constructor(props) {
+  constructor(props: CountDownProps) {
     super(props);
     this.state = {
       endDate: props.endDate || new Date(),
@@ -17,7 +25,7 @@ export default class CountDown extends Component<any, any> {
     this.startTimer();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: CountDownProps) {
     if (prevProps.endDate !== this.props.endDate) {
       this.setState(
         {
@@ -50,7 +58,7 @@ export default class CountDown extends Component<any, any> {
   };
 
   // 时间转换成毫秒数
-  getMillsecond = date => {
+  getMillsecond = (date: moment.MomentInput) => {
     return moment(date).valueOf();
   };
 

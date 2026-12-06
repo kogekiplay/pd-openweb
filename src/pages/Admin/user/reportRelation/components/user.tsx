@@ -1,6 +1,14 @@
 import PropTypes from 'prop-types';
 
-function User(props) {
+function User(props: {
+  avatar?: string | undefined;
+  fullname?: string | undefined;
+  department?: string | undefined;
+  job?: string | undefined;
+  clickHandler?: (() => void) | undefined;
+  subTotalCount?: number | undefined;
+  status?: number | undefined;
+}) {
   const { avatar, fullname, department, job, clickHandler, subTotalCount } = props;
   const _props = clickHandler
     ? {

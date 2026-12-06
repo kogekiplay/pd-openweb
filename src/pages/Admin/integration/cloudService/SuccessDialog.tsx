@@ -56,7 +56,11 @@ const SuccessDialogContent = styled.div`
   }
 `;
 
-export default function SuccessDialog({ visible, secretInfo, onClose }) {
+export default function SuccessDialog({ visible, secretInfo, onClose }: {
+  visible?: boolean | undefined;
+  secretInfo: { rawKey?: string | undefined; description?: string | undefined };
+  onClose: () => void;
+}) {
   const handleCopy = () => {
     if (!secretInfo.rawKey) return;
     copy(secretInfo.rawKey);

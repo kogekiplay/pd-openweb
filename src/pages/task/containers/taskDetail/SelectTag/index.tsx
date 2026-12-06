@@ -19,7 +19,7 @@ const DropWrap = styled.ul`
     .point {
       width: 10px;
       height: 10px;
-      border-radius: 50px;
+      border-radius: var(--radius-circle);
       display: inline-block;
       margin-right: 6px;
     }
@@ -34,7 +34,7 @@ const Tag = styled.div`
   font-size: var(--font-xs);
   background-color: var(--color-background-disabled);
   padding: 0 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-pill);
   max-width: 360px;
   height: 22px;
   display: flex;

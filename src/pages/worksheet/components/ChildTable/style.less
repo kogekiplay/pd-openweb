@@ -1,5 +1,5 @@
 ﻿.childTableEmptyTag {
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   width: 22px;
   height: 6px;
   background-color: var(--color-border-secondary);
@@ -140,7 +140,7 @@
         background-color: var(--color-background-hover);
       }
       &.disabled {
-        border-color: rgba(221, 221, 221, 0.6);
+        border-color: var(--color-border-secondary);
         i.icon {
           opacity: 0.6;
         }
@@ -249,7 +249,7 @@ html.childTableRowDragging * {
   height: 2px;
   z-index: 99997;
   background: var(--color-primary);
-  border-radius: 1px;
+  border-radius: var(--radius-xs);
   pointer-events: none;
 }
 

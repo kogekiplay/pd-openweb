@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -6,6 +7,15 @@ import { Icon } from 'ming-ui';
 import { browserIsMobile } from 'src/utils/common';
 import GroupCon from './GroupCon';
 import type { FormControl } from 'src/utils/controlTypes';
+
+interface DataConProps {
+  resourceview: { keywords?: string; loading?: boolean };
+  updateKeyWords: (value: string) => void;
+  view: { viewControl?: string };
+  controls: FormControl[];
+  directoryWidth?: number;
+  renderLoading?: () => ReactNode;
+}
 
 const Wrap = styled.div`
   width: ${props => (!props.width ? '100%' : props.width + 'px')};
@@ -53,7 +63,7 @@ const Wrap = styled.div`
   }
 `;
 
-export default function DataCon(props) {
+export default function DataCon(props: DataConProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [loading, setLoading] = useState(true);
   const isMobile = browserIsMobile();
@@ -65,7 +75,7 @@ export default function DataCon(props) {
   });
 
   const renderContent = () => {
-    const { resourceview, updateKeyWords, view, controls }: { controls: FormControl[]; [key: string]: any } = props;
+    const { resourceview, updateKeyWords, view, controls } = props;
     const { keywords } = resourceview;
     const { viewControl } = view;
     const str = (controls.find((o: FormControl) => o.controlId === viewControl) || {}).controlName;

@@ -3,6 +3,14 @@ import styled from 'styled-components';
 import { SvgIcon } from 'ming-ui';
 import { dialogSelectIcon } from 'ming-ui/functions';
 
+interface IconSettingProps {
+  projectId: string;
+  icon?: string;
+  iconColor?: string;
+  type?: number | undefined;
+  handleClick: (icon?: { icon: string; iconUrl?: string }) => void;
+}
+
 const ColorBox = styled.div`
   width: 100px;
   height: 32px;
@@ -26,7 +34,7 @@ const ColorBox = styled.div`
   }
 `;
 
-export default function IconSetting(props) {
+export default function IconSetting(props: IconSettingProps) {
   const { projectId, iconColor, handleClick } = props;
   const { icon = '', iconUrl = '' } = safeParse(props.icon || '{}');
 

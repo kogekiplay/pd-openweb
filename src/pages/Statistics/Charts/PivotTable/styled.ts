@@ -168,7 +168,7 @@ const PivotTableContent = styled.div<PivotContentProps>`
   .ant-pagination-item:not(.ant-pagination-item-active) a,
   .ant-pagination-prev button,
   .ant-pagination-next button {
-    color: var(--title-color);
+    color: var(--title-color, var(--color-text-primary));
   }
   .ant-pagination-options {
     display: block !important;

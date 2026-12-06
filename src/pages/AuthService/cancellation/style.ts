@@ -62,7 +62,7 @@ export const Wrap = styled.div`
       max-width: 900px;
       padding: 50px;
       border-radius: var(--radius-sm);
-      border: #dce2e4 1px solid;
+      border: 1px solid var(--color-border-primary);
       box-sizing: border-box;
     }
     .titleMain {

@@ -34,7 +34,7 @@ export const GraphWrap = styled.div`
     }
     .nameWrap {
       font-size: 15px;
-      color: var(--widget-title-color) !important;
+      color: var(--widget-title-color, var(--color-text-title)) !important;
     }
   }
   &.row {
@@ -58,7 +58,7 @@ export const GraphWrap = styled.div`
       text-align: left;
       flex: 1;
       width: 90px;
-      color: var(--widget-title-color) !important;
+      color: var(--widget-title-color, var(--color-text-title)) !important;
     }
   }
   .name {

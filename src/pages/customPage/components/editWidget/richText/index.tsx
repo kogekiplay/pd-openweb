@@ -28,8 +28,8 @@ const ContentWrap = styled.div`
     border-color: transparent !important;
   }
   .ck.ck-content {
-    border-radius: 6px !important;
-    background: var(--widget-color) !important;
+    border-radius: var(--radius-sm) !important;
+    background: var(--widget-color, var(--color-background-card)) !important;
   }
   &.focusedWrap {
     border-color: var(--color-primary) !important;

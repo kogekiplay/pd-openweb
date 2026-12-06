@@ -17,7 +17,7 @@ import { browserIsMobile } from 'src/utils/common';
  * export const selectRole = props => functionWrap(DialogSelectOrgRole, { ...props, visibleName: 'orgRoleDialogVisible', closeFnName: 'onHide'  });
  */
 
-export default function (Comp, props: Record<string, any> = {}) {
+export default function (Comp, { onDismiss, ...props }: Record<string, any> = {}) {
   const div = document.createElement('div');
   let destroyed = false;
 
@@ -54,6 +54,7 @@ export default function (Comp, props: Record<string, any> = {}) {
         div.parentNode.removeChild(div);
       }
     });
+    if (typeof onDismiss === 'function') onDismiss();
   }
 
   window.addEventListener('popstate', handlePopState);

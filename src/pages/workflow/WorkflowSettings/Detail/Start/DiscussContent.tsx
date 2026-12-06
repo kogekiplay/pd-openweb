@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 
-export default ({ data }) => {
+export default ({ data }: { data: { apkName?: string } }) => {
   return (
     <Fragment>
       <div className="flowDetailStartHeader flexColumn BGBlue">

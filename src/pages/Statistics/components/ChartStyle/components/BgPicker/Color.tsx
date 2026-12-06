@@ -1,6 +1,15 @@
+import type { ComponentRef, Ref } from 'react';
 import styled from 'styled-components';
 import { ColorPicker } from 'ming-ui';
 import { replaceColor } from 'statistics/Charts/NumberChart';
+
+interface ColorProps {
+  themeColor: string;
+  value: string;
+  colorPickerRef: Ref<ComponentRef<typeof ColorPicker>>;
+  config: { bgColor?: string };
+  onChange: (patch: { bgStyleValue: string; bgColor: string }) => void;
+}
 
 const Wrap = styled.div`
   .ColorPickerPanelTrigger {
@@ -11,7 +20,7 @@ const Wrap = styled.div`
   }
 `;
 
-export default props => {
+export default (props: ColorProps) => {
   const { themeColor, value, colorPickerRef, config, onChange } = props;
   const { bgColor = '#fff' } = config;
   const { iconColor } = replaceColor({ iconColor: bgColor }, {}, themeColor);
@@ -23,7 +32,7 @@ export default props => {
         sysColor={true}
         themeColor={themeColor}
         value={iconColor}
-        onChange={color => {
+        onChange={(color: string) => {
           onChange({ bgStyleValue: value, bgColor: color });
         }}
       />

@@ -1,4 +1,11 @@
-export function buildSystemPrompt({ userLanguage, nodeName, nodeDescription, existingPrompt } = {}) {
+interface AgentPromptOptions {
+  userLanguage?: string | undefined;
+  nodeName?: string | undefined;
+  nodeDescription?: string | undefined;
+  existingPrompt?: string | undefined;
+}
+
+export function buildSystemPrompt({ userLanguage, nodeName, nodeDescription, existingPrompt }: AgentPromptOptions = {}) {
   return `//产品写的，可能在生产环境中会出现一定问题，但由于包含提示词策略，需要留档
 你是一位大型语言模型提示词优化专家，正在帮助用户为一个低代码平台中的“AI智能体节点”生成提示词（system prompt）。
 
@@ -43,7 +50,7 @@ export function buildSystemPrompt({ userLanguage, nodeName, nodeDescription, exi
 `;
 }
 
-export function buildSystemMessages({ userLanguage, nodeName, nodeDescription, existingPrompt } = {}) {
+export function buildSystemMessages({ userLanguage, nodeName, nodeDescription, existingPrompt }: AgentPromptOptions = {}) {
   return [
     {
       role: 'system',

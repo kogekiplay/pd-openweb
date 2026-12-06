@@ -37,7 +37,9 @@ async function generate(scenario: Scenario): Promise<Generated> {
   const fixture =
     '<!doctype html><html><head><script>/* zero-fouc-marker */</script></head><body><script src="webpack[index]?fixture"></script></body></html>';
   const realEntry = scenario.useRealTemplate ? ciUtils.getEntryFromHtml(filename) : undefined;
-  const template = realEntry ? fs.readFileSync(path.join(root, 'src/html-templates', filename), 'utf8') : fixture;
+  const template = scenario.useRealTemplate
+    ? fs.readFileSync(path.join(root, 'src/html-templates', filename), 'utf8')
+    : fixture;
   const buildPath = scenario.buildPath ?? path.join(root, 'build');
   const manifestPath = path.join(buildPath, 'dist', type === 'index' ? '' : type, 'pack/initial-entry-files.json');
   const outputs = new Map<string, string>();
@@ -81,7 +83,7 @@ async function generate(scenario: Scenario): Promise<Generated> {
         return {
           htmlTemplatesPath: templatePath,
           getEntryName: realEntry ? ciUtils.getEntryName : () => scenario.name || 'fixture-entry',
-          getEntryFromHtml: () => realEntry ?? { type, src: 'fixture', origin: 'webpack[index]?fixture' },
+          getEntryFromHtml: () => scenario.useRealTemplate ? realEntry : { type, src: 'fixture', origin: 'webpack[index]?fixture' },
         };
       if (name === './publishConfig.ts')
         return { apiServer: scenario.apiServer || '/wwwapi/', webpackPublicPath: '/dist/pack/' };
@@ -114,6 +116,54 @@ const bootstrapFiles = {
   globals: ['globals.css', 'globals.js'],
   css: ['runtime.js', 'globals.css', 'base.css', 'css.js'],
 };
+
+const earlyThemeTemplates = new Set([
+  'publicworksheet.html', 'mobile.html', 'viewshare.html', 'recordshare.html', 'publicQuery.html',
+  'workflowrecordshare.html', 'statisticschartshare.html', 'custompageshare.html', 'chatbotshare.html',
+  'mingoshare.html', 'mobileChart.html', 'mobileGunter.html', 'mobileFlowChart.html', 'mobileLog.html',
+]);
+const desktopMarkers = /data-pd-desktop|desktopModern|__PD_DESKTOP_MODERN_|pd_(?:desktop_)?modern|index\.app\./;
+function verifyColorScheme(html: string, filename: string): string {
+  const $ = cheerio.load(html);
+  for (const name of ['color-scheme', 'supported-color-schemes']) {
+    const meta = $(`head meta[name="${name}"]`);
+    assert.equal(meta.length, 1, filename);
+    assert.equal(meta.attr('content'), 'light dark', filename);
+  }
+  const css = $('head style').text();
+  assert.match(css, /:root\s*\{\s*color-scheme:\s*light;?\s*\}/, filename);
+  assert.match(css, /html\[data-theme=['"]?dark['"]?\]\s*\{\s*color-scheme:\s*dark;\s*background-color:\s*#161616;?\s*\}/, filename);
+  const scripts = $('head script:not([src])').filter((_, element) => $(element).text().includes('data-prefers-color-scheme'));
+  assert.equal(scripts.length, Number(earlyThemeTemplates.has(filename)), filename);
+  if (filename !== 'index.html') assert.doesNotMatch(html, desktopMarkers, filename);
+  return scripts.text();
+}
+
+function verifyEarlyThemeScript(script: string) {
+  for (const [mode, matches, dark] of [
+    [null, true, true], [null, false, false], ['system', true, true], ['system', false, false],
+    ['light', true, false], ['dark', false, true], [new Error('storage blocked'), true, true],
+  ] as const) {
+    const attributes: Record<string, string> = {};
+    vm.runInNewContext(script, {
+      document: { documentElement: { setAttribute: (name: string, value: string) => { attributes[name] = value; } } },
+      window: {
+        localStorage: {
+          getItem(key: string) {
+            assert.equal(key, 'themeMode');
+            if (mode instanceof Error) throw mode;
+            return mode;
+          },
+        },
+        matchMedia(query: string) {
+          assert.equal(query, '(prefers-color-scheme: dark)');
+          return { matches };
+        },
+      },
+    });
+    assert.deepEqual(attributes, dark ? { 'data-theme': 'dark', 'data-prefers-color-scheme': 'dark' } : {});
+  }
+}
 
 async function compile(config: import('webpack').Configuration): Promise<import('webpack').Stats> {
   const compiler = webpack(config);
@@ -232,6 +282,7 @@ async function verifyMobileRuntime(
     write(`${worksheetPath}/shared`, 'module.exports = "worksheet-shared";');
     write('shared', 'module.exports = "shared";');
     write('cold', 'module.exports = "cold-route-only";');
+    write('recordRoutesOnly', 'module.exports = "record route mask";');
     write('otherEntry', `module.exports = "other-entry-only-${'x'.repeat(31000)}";`);
     write('cookies', 'globalThis.cookieBooted = true;');
     write('vendors', 'globalThis.vendorsBooted = true;');
@@ -253,6 +304,7 @@ async function verifyMobileRuntime(
       write(route, `
         globalThis.route = "${route}:" + require("./shared") + ":" + require("./cold");
         require("./${worksheetPath}/shared");
+        ${['Record', 'RecordList'].includes(route) ? 'globalThis.recordMask = require("./recordRoutesOnly");' : ''}
         ${route === 'Record' ? 'globalThis.openAI = () => import(/* webpackChunkName: "record-ai" */ "./recordAi");' : ''}
       `);
     }
@@ -280,11 +332,11 @@ async function verifyMobileRuntime(
       ].map(([name, request]) => [`${request}$`, path.join(directory, `${name}.js`)])) },
       output: {
         path: directory,
-        filename: '[name].entry.js',
-        chunkFilename: '[name].chunk.js',
+        filename: '[name].[contenthash:8].entry.js',
+        chunkFilename: '[name].[contenthash:8].chunk.js',
         publicPath: '/dist/singleExtractModules/pack/',
       },
-      optimization: { ...optimization, minimize: false, concatenateModules: false },
+      optimization: { ...optimization, concatenateModules: false },
       plugins: [...plugins.filter(plugin => plugin && plugin.constructor === Object), coreStyles],
     };
     const { compilation } = await compile(config);
@@ -304,11 +356,18 @@ async function verifyMobileRuntime(
       if (chunk !== markdown) assertDisjoint(chunkModules(compilation, chunk), markdownModules, 'One Markdown copy');
     }
     const initial = new Set(mobile.chunks.flatMap(chunk => [...chunkModules(compilation, chunk)]));
-    assert.ok([...initial].every(id => !id.includes('/prismjs/')));
+    assert.ok([...initial].every(id => !/\/(?:prismjs\/|cold\.js$|recordRoutesOnly\.js$)/.test(id)));
+    const sharedRoutes = compilation.namedChunks.get('mobile-route-63');
+    const recordRoutes = compilation.namedChunks.get('mobile-route-12');
+    assert.ok(sharedRoutes && recordRoutes);
+    assert.ok([...chunkModules(compilation, sharedRoutes)].some(id => id.endsWith('/cold.js')));
+    assert.ok([...chunkModules(compilation, recordRoutes)].some(id => id.endsWith('/recordRoutesOnly.js')));
     const asyncChunks = new Set<import('webpack').Chunk>();
     for (const name of routeNames) {
       const route = compilation.namedChunkGroups.get(name);
       assert.ok(route, name);
+      assert.ok(route.chunks.includes(sharedRoutes), name);
+      assert.equal(route.chunks.includes(recordRoutes), ['Record', 'RecordList'].includes(name), name);
       const factories = new Set(route.chunks.flatMap(chunk => [...chunkModules(compilation, chunk)]));
       route.chunks.forEach(chunk => asyncChunks.add(chunk));
       assert.ok(factories.size, name);
@@ -521,9 +580,16 @@ async function main(): Promise<void> {
   assert.equal(Object.keys(singleEntries).length, 47);
   const seenExceptions = new Set<string>();
   const templateCounts: Record<string, number> = {};
+  let protectedTemplates = 0;
+  const themeScripts = new Map<string, string>();
   for (const filename of fs.readdirSync(path.join(root, 'src/html-templates')).filter(name => name.endsWith('.html'))) {
     const entry = getEntryFromHtml(filename);
-    if (!entry) continue;
+    if (filename !== 'index.html' && !earlyThemeTemplates.has(filename)) protectedTemplates++;
+    if (!entry) {
+      const { html } = await generate({ filename, useRealTemplate: true, entryFiles: {} });
+      verifyColorScheme(html, filename);
+      continue;
+    }
     assert.ok(entry.src);
     const { type } = entry;
     templateCounts[type] = (templateCounts[type] ?? 0) + 1;
@@ -533,10 +599,13 @@ async function main(): Promise<void> {
     const prefix = type === 'index' ? '/dist/pack/' : `/dist/${type}/pack/`;
     if (isException) seenExceptions.add(stem);
     const expectedScripts = ['runtime', 'cookies', ...(isException ? [] : ['vendors', 'globals']), key];
-    assert.deepEqual(paths((await generate({
+    const { html } = await generate({
       filename, type, useRealTemplate: true,
       entryFiles: { ...bootstrapFiles, [key]: ['runtime.js', `${key}.js`, `${key}.css`] },
-    })).html), {
+    });
+    const script = verifyColorScheme(html, filename);
+    if (script) themeScripts.set(filename, script);
+    assert.deepEqual(paths(html), {
       scripts: expectedScripts.map(name => `${prefix}${name}.js`),
       styles: isException ? [] : ['base', 'globals', key].map(name => `${prefix}${name}.css`),
     }, filename);
@@ -546,6 +615,9 @@ async function main(): Promise<void> {
         : entry.src, filename);
     }
   }
+  assert.equal(protectedTemplates, 52);
+  assert.deepEqual(new Set(themeScripts.keys()), earlyThemeTemplates);
+  for (const script of new Set(themeScripts.values())) verifyEarlyThemeScript(script);
   assert.deepEqual(templateCounts, { index: 9, singleExtractModules: 5, single: 47 });
   assert.deepEqual(seenExceptions, noGlobals);
   assert.equal(singleConfig.optimization.runtimeChunk, 'single');

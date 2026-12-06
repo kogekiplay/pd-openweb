@@ -12,11 +12,16 @@ import EditableCellCon from '../EditableCellCon';
  * 优点：快
  * 缺点：转义后的字符没有处理 (可以用 https://github.com/mathiasbynens/he 处理)
  */
-export function regexFilterHtmlScript(str) {
+export function regexFilterHtmlScript(str: string) {
   return filterXss(str).replace(/(<([^>]+)>)/gi, '');
 }
 
-export default class Text extends React.Component<any, any> {
+type RichTextCellProps = Record<string, any> & {
+  cell: { value?: string; required?: boolean; controlName?: string };
+  onClick?: React.MouseEventHandler<HTMLDivElement>;
+};
+
+export default class Text extends React.Component<RichTextCellProps, { value: string | undefined }> {
   static override propTypes = {
     className: PropTypes.string,
     style: PropTypes.shape({}),
@@ -29,14 +34,14 @@ export default class Text extends React.Component<any, any> {
     updateEditingStatus: PropTypes.func,
     onClick: PropTypes.func,
   };
-  constructor(props) {
+  constructor(props: RichTextCellProps) {
     super(props);
     this.state = {
       value: props.cell.value,
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: RichTextCellProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.cell.value !== prevProps.cell.value) {
         this.setState({
@@ -46,7 +51,7 @@ export default class Text extends React.Component<any, any> {
     }
   }
 
-  handleTableKeyDown = e => {
+  handleTableKeyDown = (e: React.KeyboardEvent) => {
     const { updateEditingStatus } = this.props;
 
     switch (e.key) {
@@ -94,7 +99,7 @@ export default class Text extends React.Component<any, any> {
           autoFocus
           data={this.state.value || ''}
           minHeight={document.documentElement.clientHeight - 180}
-          onSave={value => {
+          onSave={(value: string) => {
             this.setState({
               value,
             });

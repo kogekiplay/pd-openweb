@@ -28,7 +28,7 @@ function getFieldsAfterRules(displayFields, formData, rules, rowId: string) {
 
 const FlattenContent = styled.div`
   .flatCardItem {
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--color-background-secondary);
     margin-bottom: var(--space-3);
     overflow: hidden;
@@ -50,7 +50,7 @@ const FlattenContent = styled.div`
     border-radius: 0;
     cursor: pointer;
     &.errorRow {
-      background-color: rgba(244, 67, 54, 0.1);
+      background-color: var(--color-error-bg);
     }
     .delete,
     .edit {

@@ -8,7 +8,7 @@ import { INVITE_FAILED_REASON } from './enum';
 const UserItemWrap = styled.div`
   height: 28px;
   background: var(--color-background-secondary);
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   display: inline-block;
   padding-right: 2px;
   margin-right: 10px;
@@ -66,7 +66,7 @@ function InviteFailedDialog(props) {
                 <div key={index} className="flexRow">
                   <UserItem {...user} key={user.accountId} />
                   <span
-                    className="mLeft20 LineHeight28 Hand colorPrimary Hover_51"
+                    className="mLeft20 LineHeight28 Hand colorPrimary hoverColorPrimaryDark"
                     onClick={() =>
                       addUserFeedbackFunc({
                         projectId,

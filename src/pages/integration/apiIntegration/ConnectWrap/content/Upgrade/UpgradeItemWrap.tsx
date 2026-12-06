@@ -38,7 +38,10 @@ const UpgradeContentItem = styled.div`
   }
 `;
 
-export default function UpgradeItemWrap(props) {
+export default function UpgradeItemWrap(props: {
+  itemList?:
+    { id: string; displayName?: string | undefined; explain?: string | undefined; upgradeType: number }[] | undefined;
+}) {
   const { itemList = [] } = props;
 
   return (

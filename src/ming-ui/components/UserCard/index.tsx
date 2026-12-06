@@ -93,7 +93,7 @@ const BusinessCardWrap = styled.div`
   }
 
   .smallEarth {
-    color: rgba(0, 0, 0, 0.32) !important;
+    color: var(--color-text-disabled) !important;
   }
 
   .cardContentTag {
@@ -535,7 +535,7 @@ class UserCard extends React.Component<any, any> {
                     alert(_l('复制成功'));
                   }}
                 >
-                  <span className="actionButton icon-ID ThemeHoverColor3 textTertiary" />
+                  <span className="actionButton icon-ID hoverColorPrimary textTertiary" />
                 </span>
               </Tooltip>
               <Tooltip title={_l('刷新')}>
@@ -546,7 +546,7 @@ class UserCard extends React.Component<any, any> {
                     this.fetchData(true);
                   }}
                 >
-                  <span className="actionButton icon-task-later ThemeHoverColor3 textTertiary mLeft10" />
+                  <span className="actionButton icon-task-later hoverColorPrimary textTertiary mLeft10" />
                 </span>
               </Tooltip>
               {data.status === USER_STATUS.NORMAL &&

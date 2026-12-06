@@ -12,13 +12,13 @@ const ContentWrap = styled.div`
   }
   &.editableWrap {
     border-radius: var(--radius-sm);
-    border: 1px dashed var(--border-color);
+    border: 1px dashed var(--border-color, var(--color-border-primary));
     overflow: hidden;
   }
   .imageHeader {
     padding: var(--space-3);
     .cardName {
-      color: var(--title-color);
+      color: var(--title-color, var(--color-text-title));
     }
   }
   .image {

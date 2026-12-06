@@ -1,5 +1,12 @@
+import type { ComponentProps, ReactNode } from 'react';
 import styled from 'styled-components';
 import CreateNode from './CreateNode';
+
+type NodeWrapProps = Omit<ComponentProps<typeof CreateNode>, 'children' | 'nodeId' | 'item'> & {
+  children: ReactNode[];
+  nodeId?: string;
+  item: { id: string };
+};
 
 const Box = styled.div`
   min-width: 333px;
@@ -53,7 +60,7 @@ const EmptyContent = styled.div`
   }
 `;
 
-export default props => {
+export default (props: NodeWrapProps) => {
   const isEmpty = !props.children.filter(o => o).length;
 
   return (

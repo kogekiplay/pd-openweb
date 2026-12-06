@@ -44,7 +44,7 @@ const RedMenuItem = styled(MenuItem)`
   color: var(--color-error);
 `;
 
-export default function OptionColumn(props) {
+export default function OptionColumn(props: { id: string; onDel: (onComplete: () => void) => void }) {
   const { id, onDel } = props;
   const [visible, setVisible] = useState(false);
   const [dialogVisible, setDialogVisible] = useState(false);

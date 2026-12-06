@@ -2,9 +2,14 @@ import { PureComponent } from 'react';
 import Dropdown from 'ming-ui/components/Dropdown';
 import './index.less';
 
-export default class SelectTimezone extends PureComponent<any, any> {
-  handleChange = timezone => {
-    this.props.selectTimezone(timezone);
+interface SelectTimezoneProps {
+  data: { value: number, text: string }[];
+  selectTimezone: (timezone: number) => void;
+}
+
+export default class SelectTimezone extends PureComponent<SelectTimezoneProps, any> {
+  handleChange = (timezone: number | undefined) => {
+    this.props.selectTimezone(timezone!);
   };
 
   getDefaultTimezone = () => {

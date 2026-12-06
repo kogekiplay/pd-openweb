@@ -7,7 +7,7 @@ const Wrap = styled.button`
   bottom: ${p => p.$bottom || '20px'};
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   display: inline-flex;
   flex: none;
   box-sizing: border-box;
@@ -29,8 +29,13 @@ const Wrap = styled.button`
     background: var(--color-background-card);
   }
 
-  &:focus-visible,
   &:active {
+    border-color: var(--color-mingo);
+    background: var(--color-background-hover);
+    color: var(--color-mingo);
+  }
+
+  &:focus-visible {
     border-color: var(--color-mingo);
     background: var(--color-background-hover);
     color: var(--color-mingo);

@@ -404,9 +404,9 @@ export default function SheetWorkflow(props) {
   const [selecteArchived, setSelecteArchived] = useState({});
   const [filterVisible, setFilterVisible] = useState(false);
 
-  const getList = () => {
-    return new Promise(resolve => {
-      setLoading(true);
+  const getList = async () => {
+    setLoading(true);
+    try {
       const param = {
         startAppId: worksheetId,
         startSourceId: recordId,
@@ -418,48 +418,50 @@ export default function SheetWorkflow(props) {
         param.endDate = selecteArchived.end;
       }
 
-      Promise.all([
+      const [unfinished, completed] = await Promise.all([
         instanceVersion.getTodoList2(param),
         instanceVersion.getTodoList2({ ...param, complete: true }),
-      ]).then(result => {
-        const [unfinished, completed] = result;
-        const list = unfinished
-          .map(item => {
-            const { process, flowNode } = item;
-            return {
-              ...item,
-              process: { ...process, name: getTranslateInfo(appId, null, process.parentId).name || process.name },
-              flowNode: {
-                ...flowNode,
-                name: getTranslateInfo(appId, process.parentId, flowNode.id).nodename || flowNode.name,
-              },
-            };
-          })
-          .concat(
-            completed.map(data => {
-              return { ...data, completed: true };
-            }),
-          );
-        setList(list);
-        setLoading(false);
+      ]);
+      const list = unfinished
+        .map(item => {
+          const { process, flowNode } = item;
+          return {
+            ...item,
+            process: { ...process, name: getTranslateInfo(appId, null, process.parentId).name || process.name },
+            flowNode: {
+              ...flowNode,
+              name: getTranslateInfo(appId, process.parentId, flowNode.id).nodename || flowNode.name,
+            },
+          };
+        })
+        .concat(
+          completed.map(data => {
+            return { ...data, completed: true };
+          }),
+        );
+      setList(list);
+      return list;
+    } finally {
+      setLoading(false);
+    }
+  };
 
-        if (list.length === 1 && unfinished.length === 1) {
-          const firstData = list[0];
-
-          if (_.get(firstData, 'currents.length')) {
-            const data = firstData.currents.filter(n => {
-              const userIds = n.currentWorkItems.map(n => n.workItemAccount.accountId);
-              return userIds.includes(md.global.Account.accountId);
-            });
-            handleViewFlowStep(data[0] || firstData.currents[0]);
-          } else {
-            handleViewFlowStep(firstData);
-          }
-        } else {
-          resolve(list);
-        }
-      });
-    });
+  const refreshList = async (reopenId?: string) => {
+    try {
+      const items = await getList();
+      const [onlyItem] = items;
+      if (items.length === 1 && onlyItem && !onlyItem.completed) {
+        const current = onlyItem.currents?.find(node =>
+          node.currentWorkItems.some(workItem => workItem.workItemAccount.accountId === md.global.Account.accountId),
+        );
+        await handleViewFlowStep(current || onlyItem.currents?.[0] || onlyItem);
+        return;
+      }
+      const card = reopenId && _.find(items, { id: reopenId });
+      if (card) await handleViewFlowStep(card);
+    } catch {
+      alert(_l('获取流程失败，请重试'), 2);
+    }
   };
 
   const getArchivedList = () => {
@@ -524,17 +526,7 @@ export default function SheetWorkflow(props) {
 
         setActionVisible(false);
         handleCloseDrawer();
-        getList().then(list => {
-          const { cardData } = currentWorkflow;
-
-          if (workflowVisible) {
-            const card = _.find(list, {
-              id: cardData.id,
-            });
-
-            card && handleViewFlowStep(card);
-          }
-        });
+        refreshList(workflowVisible ? currentWorkflow.cardData.id : undefined);
       });
     }
 
@@ -561,7 +553,7 @@ export default function SheetWorkflow(props) {
         alert(_l('操作成功'));
         setActionVisible(false);
         handleCloseDrawer();
-        getList();
+        refreshList();
       });
     }
   };
@@ -603,7 +595,7 @@ export default function SheetWorkflow(props) {
   };
 
   const handleQuickAction = (data, value) => {
-    getWorkflow(data, {
+    return getWorkflow(data, {
       value,
     }).then(() => {
       setCurrentWorkflow(currentWorkflow => {
@@ -709,15 +701,7 @@ export default function SheetWorkflow(props) {
       if (result) {
         alert(_l('已跳过当前节点'));
         handleCloseDrawer();
-        getList().then(list => {
-          const { cardData } = currentWorkflow;
-
-          const card = _.find(list, {
-            id: cardData.id,
-          });
-
-          card && handleViewFlowStep(card);
-        });
+        refreshList(currentWorkflow.cardData.id);
       }
     });
   };
@@ -731,15 +715,7 @@ export default function SheetWorkflow(props) {
       if (result) {
         alert(_l('操作成功'));
         handleCloseDrawer();
-        getList().then(list => {
-          const { cardData } = currentWorkflow;
-
-          const card = _.find(list, {
-            id: cardData.id,
-          });
-
-          card && handleViewFlowStep(card);
-        });
+        refreshList(currentWorkflow.cardData.id);
       }
     });
   };
@@ -752,7 +728,7 @@ export default function SheetWorkflow(props) {
       if (result) {
         alert(_l('提交成功'));
         handleCloseDrawer();
-        getList();
+        refreshList();
       }
     });
   };
@@ -766,13 +742,13 @@ export default function SheetWorkflow(props) {
         if (result) {
           alert(_l('操作成功'));
           handleCloseDrawer();
-          getList();
+          refreshList();
         }
       });
   };
 
   const handleViewFlowStep = data => {
-    getWorkflow(data, {
+    return getWorkflow(data, {
       processId: data.process.id,
       workItem: data.workItem,
       completed: data.completed,
@@ -823,16 +799,16 @@ export default function SheetWorkflow(props) {
 
   useEffect(() => {
     handleCloseDrawer();
-    getList();
+    refreshList();
     getArchivedList();
   }, [recordId]);
   useEffect(() => {
-    selecteArchived.sourceId && getList();
+    selecteArchived.sourceId && refreshList();
   }, [selecteArchived.sourceId]);
   useEffect(() => {
     if (refreshBtnNeedLoading) {
       handleCloseDrawer();
-      getList();
+      refreshList();
       getArchivedList();
     }
   }, [refreshBtnNeedLoading]);
@@ -1082,7 +1058,7 @@ export default function SheetWorkflow(props) {
               ))
             ) : isMobile ? (
               <div className="flexColumn valignWrapper h100 withoutData">
-                <Icon className="Font70" icon="examination_approval_color" />
+                <Icon className="Font64" icon="examination_approval_color" />
                 <div className="Font18 textTertiary mTop20">{_l('暂无审批流程')}</div>
               </div>
             ) : (
@@ -1132,7 +1108,7 @@ export default function SheetWorkflow(props) {
               }}
               onSave={() => {
                 handleCloseDrawer();
-                getList();
+                refreshList();
               }}
             />
           </Suspense>

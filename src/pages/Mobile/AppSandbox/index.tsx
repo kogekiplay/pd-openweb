@@ -32,7 +32,7 @@ const SearchBox = styled.label`
   height: 36px;
   margin: 0 var(--space-4) 15px;
   padding: 0 13px;
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
   background: var(--color-background-primary);
   color: var(--color-text-tertiary);
 
@@ -83,7 +83,7 @@ const AppItem = styled.button`
   height: 64px;
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--color-background-tertiary);
   color: var(--color-text-primary);
   text-align: left;

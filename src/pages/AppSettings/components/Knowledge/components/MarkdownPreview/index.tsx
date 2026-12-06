@@ -16,7 +16,7 @@ mdParser.linkify.set({ fuzzyLink: true, urlAuth: true });
 
 export const renderMarkdown = (content: string): string => sanitizeMarkdownPreviewHtml(mdParser.render(content));
 
-const MarkdownPreview = ({ content }) => {
+const MarkdownPreview = ({ content }: { content: string }) => {
   if (!content) return null;
 
   return <div className="markdownPreview" dangerouslySetInnerHTML={{ __html: renderMarkdown(content) }} />;

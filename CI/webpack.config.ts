@@ -45,7 +45,7 @@ const ASSET_CONFIG = {
 };
 const FILE_ICON_PNG = /[\\/]src[\\/]common[\\/]mdcss[\\/]newfileIcons[\\/][^\\/]+\.png(?:\?|$)/;
 const CSS_EXTERNAL_RESOURCES = [
-  /[\\/]src[\\/]pages[\\/]chat[\\/]containers[\\/]ChatList[\\/]icons[\\/]chat_(?:score|check|uploadhelper|task|dossier|approval|post|knowledge|hr)\.png$/,
+  /[\\/]src[\\/]pages[\\/]chat[\\/]containers[\\/]ChatList[\\/]icons[\\/]chat_(?:score|check|uploadhelper|task|dossier|approval|post|knowledge|hr|calendar)\.png$/,
   /[\\/]src[\\/]pages[\\/]chat[\\/]containers[\\/]SessionList[\\/]resource[\\/]nodata\.png$/,
   /[\\/]src[\\/]pages[\\/]chat[\\/]components[\\/]Inbox[\\/]images[\\/]msg(?:Star)?Null\.png$/,
   /[\\/]src[\\/]pages[\\/]chat[\\/]components[\\/]Message[\\/]AudioMessage[\\/]resource[\\/]audio_(?:playing\.gif|start\.png)$/,
@@ -257,7 +257,9 @@ const MOBILE_COLD_ROUTES = new Set([
   'mobile/CustomPage',
 ]);
 const MOBILE_APP_ROUTE = 'mobile/App';
-const MOBILE_BOOTSTRAP_ENTRIES = new Set(['cookies', 'vendors', 'globals', 'css']);
+const MOBILE_ROUTES = [...MOBILE_COLD_ROUTES, MOBILE_APP_ROUTE];
+const HTML_BOOTSTRAP_ENTRIES = ['cookies', 'vendors', 'globals'];
+const MOBILE_BOOTSTRAP_ENTRIES = new Set([...HTML_BOOTSTRAP_ENTRIES, 'css']);
 const isMobileEntry = (entry: string) => /^mobile(?:-|$)/.test(entry);
 const mobileRouteRequest = (group: import('webpack').ChunkGroup) =>
   group.origins.find(origin =>
@@ -303,7 +305,7 @@ const verifyMobileRouteChunks: import('webpack').WebpackPluginInstance = {
 
         const initial = factories(initialChunks);
         const coldUnion = new Set<import('webpack').Chunk>();
-        for (const route of [...MOBILE_COLD_ROUTES, MOBILE_APP_ROUTE]) {
+        for (const route of MOBILE_ROUTES) {
           const chunks = routeChunks.get(route);
           if (!chunks) {
             report(`missing route ${route}`);
@@ -348,46 +350,102 @@ const trackDesktopInitialModules: import('webpack').WebpackPluginInstance = {
   },
 };
 type MobileChunkMembership = {
+  initialModules: Set<import('webpack').Module>;
   usedByMobile: Set<import('webpack').Module>;
-  sharedByColdRoutes: Set<import('webpack').Module>;
+  routeMasks: Map<import('webpack').Module, number>;
 };
 const mobileChunkMembership = new WeakMap<import('webpack').ChunkGraph, MobileChunkMembership>();
+const originalMobileRouteChunks = new WeakMap<import('webpack').Chunk, MobileChunkMembership>();
 const trackMobileChunkMembership: import('webpack').WebpackPluginInstance = {
   apply(compiler) {
     const name = 'TrackMobileChunkMembership';
     compiler.hooks.thisCompilation.tap(name, compilation => {
-      compilation.hooks.unseal.tap(name, () => mobileChunkMembership.delete(compilation.chunkGraph));
+      compilation.hooks.unseal.tap(name, () => {
+        mobileChunkMembership.delete(compilation.chunkGraph);
+        for (const chunk of compilation.chunks) originalMobileRouteChunks.delete(chunk);
+      });
       // Capture the entry and route consumers before SplitChunks merges unrelated consumers.
       compilation.hooks.optimizeChunks.tap({ name, stage: 0 }, () => {
         const graph = compilation.chunkGraph;
         if (mobileChunkMembership.has(graph)) return;
-        const usedByMobile = new Set<import('webpack').Module>();
-        const sharedByColdRoutes = new Set<import('webpack').Module>();
         const groups = [...compilation.entrypoints]
           .filter(([entry]) => MOBILE_BOOTSTRAP_ENTRIES.has(entry) || isMobileEntry(entry))
           .map(([, group]) => group);
         const initialModules = new Set(groups.flatMap(group =>
           group.chunks.flatMap(chunk => [...graph.getChunkModulesIterable(chunk)]),
         ));
-        for (const module of initialModules) usedByMobile.add(module);
-
-        const seenColdModules = new Set<import('webpack').Module>();
+        const usedByMobile = new Set(initialModules);
+        const routeMasks = new Map<import('webpack').Module, number>();
+        const membership = { initialModules, usedByMobile, routeMasks };
         for (const group of compilation.chunkGroups) {
           const request = mobileRouteRequest(group);
           if (!request) continue;
-          const modules = new Set(group.chunks.flatMap(chunk => [...graph.getChunkModulesIterable(chunk)]));
-          for (const module of modules) {
-            usedByMobile.add(module);
-            if (!MOBILE_COLD_ROUTES.has(request) || initialModules.has(module)) continue;
-            if (seenColdModules.has(module)) sharedByColdRoutes.add(module);
-            seenColdModules.add(module);
+          const bit = 1 << MOBILE_ROUTES.indexOf(request);
+          for (const chunk of group.chunks) {
+            originalMobileRouteChunks.set(chunk, membership);
+            for (const module of graph.getChunkModulesIterable(chunk)) {
+              usedByMobile.add(module);
+              if (!initialModules.has(module)) routeMasks.set(module, (routeMasks.get(module) ?? 0) | bit);
+            }
           }
         }
-        mobileChunkMembership.set(graph, { usedByMobile, sharedByColdRoutes });
+        mobileChunkMembership.set(graph, membership);
       });
     });
   },
 };
+
+const minifyDirectHtmlScripts = (alonePath: string): import('webpack').WebpackPluginInstance => ({
+  apply(compiler) {
+    const terser: typeof import('terser') = require('terser');
+    const name = 'MinifyDirectHtmlScripts';
+    compiler.hooks.thisCompilation.tap(name, compilation => {
+      compilation.hooks.processAssets.tapPromise({
+        name,
+        // Run after esbuild and before the source-map and real-content-hash stages.
+        stage: webpack.Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 1,
+      }, async () => {
+        const isTarget = alonePath === 'singleExtractModules'
+          ? isMobileEntry
+          : alonePath === 'single'
+            ? (entry: string) => /^publicworksheet-[0-9a-f]+$/.test(entry)
+            : (entry: string) => /^index-[0-9a-f]+$/.test(entry);
+        const entries = [...compilation.entrypoints].filter(([entry]) => isTarget(entry));
+        if (!entries.length) return;
+        const files = new Set<string>();
+        for (const group of [
+          ...HTML_BOOTSTRAP_ENTRIES.map(entry => compilation.entrypoints.get(entry)),
+          ...entries.map(([, group]) => group),
+        ]) {
+          for (const file of group?.getFiles() ?? []) files.add(file);
+        }
+        if (alonePath === 'singleExtractModules') {
+          for (const group of compilation.chunkGroups) {
+            if (mobileRouteRequest(group)) for (const file of group.getFiles()) files.add(file);
+          }
+        }
+
+        for (const file of files) {
+          if (!file.endsWith('.js')) continue;
+          const asset = compilation.getAsset(file);
+          if (!asset) continue;
+          const { source, map } = asset.source.sourceAndMap();
+          const code = source.toString();
+          const minimized = await terser.minify({ [file]: code }, {
+            ecma: 2022,
+            compress: { passes: 2 },
+            mangle: true,
+            sourceMap: Boolean(map),
+          });
+          if (minimized.code === undefined) throw new Error(`${name}: no output for ${file}`);
+          compilation.updateAsset(file, typeof minimized.map === 'string' && map
+            ? new webpack.sources.SourceMapSource(minimized.code, file, minimized.map, code, map, true)
+            : new webpack.sources.RawSource(minimized.code));
+        }
+      });
+    });
+  },
+});
 
 const recheckAvailableModulesAfterSplitChunks: import('webpack').WebpackPluginInstance = {
   apply(compiler) {
@@ -683,6 +741,8 @@ const isMobileWorksheetModule = module =>
 type SplitChunkContext = { chunkGraph?: import('webpack').ChunkGraph };
 const isDesktopInitialModule = (module, { chunkGraph }: SplitChunkContext = {}) =>
   !ENV.isProduction || !chunkGraph || (desktopInitialModules.get(chunkGraph)?.has(module) ?? false);
+const isMobileInitialModule = (module, { chunkGraph }: SplitChunkContext = {}) =>
+  !ENV.isProduction || !chunkGraph || (mobileChunkMembership.get(chunkGraph)?.initialModules.has(module) ?? false);
 const isOtherEntryScript = (module, { chunkGraph }: SplitChunkContext = {}) => {
   const membership = chunkGraph && mobileChunkMembership.get(chunkGraph);
   return !!membership && !membership.usedByMobile.has(module) && /\.(?:[cm]?js|tsx?)(?:[?|]|$)/.test(getModuleResource(module));
@@ -753,16 +813,18 @@ const getSplitChunksConfig = alonePath => {
             minSize: 0,
             test: isMobileWorksheetModule,
           },
-          mobileColdRoutes: {
-            chunks: 'async' as const,
-            name: false as const,
-            priority: 80,
-            // Keep deduplication effective for factories shared by many async consumers.
+          mobileRoutes: {
+            chunks: (chunk: import('webpack').Chunk) => originalMobileRouteChunks.has(chunk),
+            name: (module: import('webpack').Module, chunks: import('webpack').Chunk[]) => {
+              const mask = originalMobileRouteChunks.get(chunks[0])?.routeMasks.get(module);
+              return mask === undefined ? false : `mobile-route-${mask}`;
+            },
+            priority: 110,
             enforce: true,
-            minChunks: 2,
+            minChunks: 1,
             minSize: 0,
             test: (module, { chunkGraph }: SplitChunkContext = {}) =>
-              !!chunkGraph && (mobileChunkMembership.get(chunkGraph)?.sharedByColdRoutes.has(module) ?? false),
+              !!chunkGraph && (mobileChunkMembership.get(chunkGraph)?.routeMasks.has(module) ?? false),
           },
         } : {}),
         worksheet: {
@@ -772,6 +834,7 @@ const getSplitChunksConfig = alonePath => {
           priority: 50,
           reuseExistingChunk: true,
           test: (module, context) =>
+            isMobileInitialModule(module, context) &&
             !isInteractionOnlyModule(module) &&
             (!ENV.isProduction || (!isMobileWorksheetModule(module) && !isOtherEntryScript(module, context))) &&
             /[\\/]src[\\/]pages[\\/]worksheet[\\/]/.test(getModuleResource(module)),
@@ -785,6 +848,7 @@ const getSplitChunksConfig = alonePath => {
           // 排除 ENTRIES.css 的 5 个核心样式文件，避免 basic.css / mdfont.css 被拆到 common.css
           // 导致层叠顺序错落到 animate.css 之后。
           test: (module, context) =>
+            isMobileInitialModule(module, context) &&
             !isCoreCssEntryModule(module) &&
             !isDesktopModernModule(module) &&
             !isAppIconRecommenderModule(module) &&
@@ -796,6 +860,7 @@ const getSplitChunksConfig = alonePath => {
           name: 'node_modules',
           minChunks,
           test: (module, context) =>
+            isMobileInitialModule(module, context) &&
             !isCoreCssEntryModule(module) &&
             !isInteractionOnlyModule(module) &&
             (!ENV.isProduction || !isOtherEntryScript(module, context)) &&
@@ -961,6 +1026,7 @@ module.exports = function (alonePath = '', pageEntries: Record<string, string> =
           legalComments: 'none',
         }),
         new CssMinimizerPlugin(),
+        ...(ENV.isProduction ? [minifyDirectHtmlScripts(alonePath)] : []),
       ],
       runtimeChunk: 'single',
       splitChunks: getSplitChunksConfig(alonePath),

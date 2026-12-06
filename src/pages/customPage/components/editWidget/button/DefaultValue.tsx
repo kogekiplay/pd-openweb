@@ -18,7 +18,7 @@ const AddButton = styled.div`
   height: 32px;
   max-width: 100%;
   border: 1px solid var(--color-border-secondary);
-  border-radius: 15px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-background-primary);
   color: var(--color-primary);
   transition: all 0.3s;

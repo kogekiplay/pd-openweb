@@ -1,8 +1,21 @@
 import qs from 'query-string';
 
-const Common: Record<string, any> = {};
+interface PersonalSettings {
+  url: (params: Parameters<typeof qs.stringify>[0]) => string;
+  PROJECT_STATUS_TYPES_LABLE: Record<number, string>;
+  PROJECT_STATUS_TYPES: Record<'FREE' | 'TRIAL' | 'TOPAID' | 'PAID' | 'REPAID', number>;
+  USER_STATUS: Record<'DEFAULT' | 'NORMAL' | 'REFUSED' | 'UNAUDITED' | 'REMOVED', number>;
+  guideType: Record<
+    'accountMobilePhone' | 'accountEmail' | 'mdDaShi' | 'createCompany' | 'postFeed' | 'postTopic' |
+    'taskManagement' | 'taskFolder' | 'calendarOthers' | 'calendarToApp' | 'calendarRepeat' |
+    'kcUpload' | 'kcSharedFolder' | 'showGuide' | 'showGuideCourseList', number
+  > & Record<string, number | undefined>;
+  settingOptions: Record<string, number>;
+}
 
-Common.url = function (params) {
+const Common = {} as PersonalSettings;
+
+Common.url = function (params: Parameters<typeof qs.stringify>[0]) {
   return location.pathname + '?' + qs.stringify(params);
 };
 

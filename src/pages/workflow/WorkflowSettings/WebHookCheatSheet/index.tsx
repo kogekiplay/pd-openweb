@@ -6,8 +6,12 @@ import ErrorState from 'src/components/errorPage/errorState';
 import { pathCompletion } from 'src/utils/common';
 import './index.less';
 
-export default class WebHookCheatSheet extends Component<any, any> {
-  constructor(props) {
+interface WebHookProps {
+  match: { params: { processId?: string; currentNodeId?: string; selectNodeId?: string } };
+}
+
+export default class WebHookCheatSheet extends Component<WebHookProps, any> {
+  constructor(props: WebHookProps) {
     super(props);
     const { selectNodeId, processId } = props.match.params;
     this.state = {
@@ -54,7 +58,7 @@ export default class WebHookCheatSheet extends Component<any, any> {
                   <div className="item">{_l('数据类型')}</div>
                   <div className="item">{_l('API Code')}</div>
                 </li>
-                {formatData.map((item, key) => {
+                {formatData.map((item: { name: string; type: string; code: string }, key: number) => {
                   const { name, type, code } = item;
                   return (
                     <li key={key} className={type}>

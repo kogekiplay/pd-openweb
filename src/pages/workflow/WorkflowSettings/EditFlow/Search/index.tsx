@@ -1,6 +1,7 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { ACTION_ID, APP_TYPE } from '../../enum';
 import { CreateNode, NodeOperate, WorksheetMessage } from '../components';
 
@@ -22,7 +23,7 @@ export default class Search extends Component<any, any> {
     if (item.appId && !item.appName) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {item.appType === APP_TYPE.SHEET ? _l('工作表已删除') : _l('聚合表已删除')}
         </div>
       );
@@ -31,7 +32,7 @@ export default class Search extends Component<any, any> {
     if (item.selectNodeId && !item.selectNodeName) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('指定的节点对象已删除')}
         </div>
       );
@@ -49,7 +50,7 @@ export default class Search extends Component<any, any> {
     if (item.actionId === ACTION_ID.RECORD_UPDATE && item.isException) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('必须配置筛选条件和更新字段')}
         </div>
       );
@@ -58,7 +59,7 @@ export default class Search extends Component<any, any> {
     if (item.actionId === ACTION_ID.RECORD_DELETE && item.isException) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('必须配置筛选条件')}
         </div>
       );
@@ -99,7 +100,7 @@ export default class Search extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i className={cx('workflowAvatar icon-search', item.appId ? 'BGYellow' : 'BGGray')} />
+              <Icon icon="search" className={cx('workflowAvatar', item.appId ? 'BGYellow' : 'BGGray')} />
             </div>
             <NodeOperate nodeClassName="BGYellow" {...this.props} />
             <div className="workflowContent Font13">

@@ -57,7 +57,7 @@ const ContentWrap = styled.div`
         bottom: -1px;
         width: 100%;
         height: 0;
-        border-bottom: 1px dashed var(--border-color);
+        border-bottom: 1px dashed var(--border-color, var(--color-border-primary));
       }
     }
   }
@@ -74,7 +74,7 @@ const ContentWrap = styled.div`
     overflow-x: auto;
     overflow-y: hidden;
     .tab {
-      color: var(--widget-title-color);
+      color: var(--widget-title-color, var(--color-text-title));
       padding: var(--space-3) 10px 6px;
       margin-right: 10px;
       white-space: pre;
@@ -105,7 +105,7 @@ const ContentWrap = styled.div`
       }
     }
     .cardName {
-      color: var(--widget-title-color);
+      color: var(--widget-title-color, var(--color-text-title));
     }
   }
   .cardsHeader {

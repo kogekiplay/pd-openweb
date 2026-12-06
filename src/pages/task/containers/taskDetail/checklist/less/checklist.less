@@ -111,12 +111,12 @@
       height: 8px;
       background: var(--color-border-primary);
       font-size: 0;
-      border-radius: 8px;
+      border-radius: var(--radius-pill);
     }
     .percentSize {
       height: 8px;
       font-size: 0;
-      border-radius: 8px;
+      border-radius: var(--radius-pill);
       background: var(--color-task);
     }
   }
@@ -234,7 +234,7 @@
     pointer-events: none;
     z-index: 100;
     border-radius: var(--radius-sm);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-md);
     & > * {
       pointer-events: none;
     }

@@ -17,7 +17,7 @@ export const Wrap = styled.div`
     line-height: 48px;
     display: block;
     background: var(--color-primary-solid);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     font-size: var(--font-lg);
     color: var(--color-on-primary);
     margin-top: var(--space-8);

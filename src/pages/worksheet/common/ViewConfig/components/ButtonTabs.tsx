@@ -1,10 +1,21 @@
+import type { CSSProperties, ReactNode } from 'react';
 import cx from 'classnames';
 import { AnimationWrap } from 'src/pages/worksheet/common/ViewConfig/style.jsx';
 
-function ButtonTabs(props) {
+interface ButtonTabsProps<Value extends string | number> {
+  value?: Value;
+  disabled?: boolean;
+  data: { text: ReactNode; value: Value }[];
+  from?: string;
+  className?: string;
+  style?: CSSProperties;
+  onChange: (value: Value) => void;
+}
+
+function ButtonTabs<Value extends string | number>(props: ButtonTabsProps<Value>) {
   const { value, disabled, data, from = '', className, style = {}, onChange } = props;
 
-  const handleChange = newValue => {
+  const handleChange = (newValue: Value) => {
     if (disabled) return;
 
     onChange(newValue);

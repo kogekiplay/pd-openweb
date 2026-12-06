@@ -64,7 +64,7 @@ const DisplayItemWrap = styled.div`
   margin-top: ${props => (props.row && !props.isTab ? '2px' : '')};
   margin-left: ${props => (props.col ? '4px' : '')};
   &.isInvalid {
-    background-color: rgba(253, 154, 39, 0.12);
+    background-color: var(--color-warning-bg);
   }
   &.isActive,
   &:hover {
@@ -79,7 +79,7 @@ const DisplayItemWrap = styled.div`
     box-shadow: 0 0 0 2px var(--color-primary);
   }
   &.isBatchActive {
-    box-shadow: 0 0 0 2px var(--batch-active-border) !important;
+    box-shadow: 0 0 0 2px var(--color-text-title) !important;
   }
   &.isDragging {
     opacity: 0.4;

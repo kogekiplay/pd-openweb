@@ -1,9 +1,11 @@
+import type { MouseEvent } from 'react';
+
 import _ from 'lodash';
 import { pathCompletion } from 'src/utils/common';
 import { APP_TYPE } from '../../enum';
 
-export default ({ item }) => {
-  const openWorksheet = evt => {
+export default ({ item }: { item: { appId?: string; appType: number; appTypeName?: string; appName?: string } }) => {
+  const openWorksheet = (evt: MouseEvent<HTMLElement>) => {
     evt.stopPropagation();
     window.open(pathCompletion(`/worksheet/${item.appId}`));
   };

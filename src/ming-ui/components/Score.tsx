@@ -5,7 +5,27 @@ import PropTypes from 'prop-types';
 import { Tooltip } from 'ming-ui/antd-components';
 import './less/Score.less';
 
-class Score extends Component<any, any> {
+interface ScoreProps {
+  type: string;
+  foregroundColor: string;
+  backgroundColor: string;
+  count: number;
+  score: number;
+  disabled: boolean;
+  hideTip?: boolean | undefined;
+  defaultIcon?: string | undefined;
+  callback: (index: number, event: import('react').MouseEvent) => void;
+  hover: (index: number, event: import('react').MouseEvent) => string | false | void;
+}
+
+interface ScoreState {
+  lastColor: string;
+  foregroundColor: string;
+  score: number;
+  lastScore: number;
+}
+
+class Score extends Component<ScoreProps, ScoreState> {
   static override propTypes = {
     /**
      * 类型
@@ -54,7 +74,7 @@ class Score extends Component<any, any> {
     disabled: false,
     hover: () => false,
   };
-  constructor(props) {
+  constructor(props: ScoreProps) {
     super(props);
     this.state = {
       lastColor: this.props.foregroundColor,
@@ -76,7 +96,7 @@ class Score extends Component<any, any> {
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: ScoreProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if ('score' in this.props) {
         this.setState({

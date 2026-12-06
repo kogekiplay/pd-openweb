@@ -311,7 +311,7 @@ export default class TransactionDetails extends Component<any, any> {
           return (
             <Fragment>
               <span
-                className="colorPrimary Hand mRight24 Hover_51"
+                className="colorPrimary Hand mRight24 hoverColorPrimary"
                 onClick={() => {
                   const { projectId, featureType } = props;
 

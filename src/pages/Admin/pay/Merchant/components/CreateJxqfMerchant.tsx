@@ -26,7 +26,7 @@ const IconWrap = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: var(--color-white);
   margin-right: 10px;
   &.wechatBgColor {
@@ -40,7 +40,7 @@ const IconWrap = styled.div`
 const Erweima = styled.div`
   width: 200px;
   border: 1px solid var(--color-border-secondary);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-sizing: border-box;
   overflow: hidden;
   img {

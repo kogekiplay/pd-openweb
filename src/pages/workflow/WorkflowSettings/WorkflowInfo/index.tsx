@@ -5,6 +5,7 @@ import { Drawer } from 'antd';
 import styled from 'styled-components';
 import { SvgIcon, Textarea } from 'ming-ui';
 import { dialogSelectIcon } from 'ming-ui/functions';
+import { PLATFORM_PRIMARY } from 'src/common/theme';
 import type { RootState } from 'src/redux/types';
 import { updateProcess } from '../../redux/actions';
 import { DetailFooter } from '../Detail/components';
@@ -32,7 +33,7 @@ class WorkflowInfo extends Component<any, any> {
     this.state = {
       name: props.flowInfo.name,
       explain: props.flowInfo.explain || '',
-      iconColor: props.flowInfo.iconColor || '#1677ff',
+      iconColor: props.flowInfo.iconColor || PLATFORM_PRIMARY,
       iconName: props.flowInfo.iconName || '',
     };
   }
@@ -50,7 +51,7 @@ class WorkflowInfo extends Component<any, any> {
         this.setState({
           name: this.props.flowInfo.name,
           explain: this.props.flowInfo.explain || '',
-          iconColor: this.props.flowInfo.iconColor || '#1677ff',
+          iconColor: this.props.flowInfo.iconColor || PLATFORM_PRIMARY,
           iconName: this.props.flowInfo.iconName || '',
         });
       }
@@ -140,7 +141,11 @@ class WorkflowInfo extends Component<any, any> {
                     });
                   }}
                 >
-                  {iconName ? <SvgIcon url={iconName} fill="#fff" size={22} /> : <i className="icon-workflow" />}
+                  {iconName ? (
+                    <SvgIcon url={iconName} fill="var(--color-white)" size={22} />
+                  ) : (
+                    <i className="icon-workflow" />
+                  )}
                 </PluginIcon>
               </div>
             )}

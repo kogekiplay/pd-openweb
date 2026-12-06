@@ -74,7 +74,10 @@ const StatusBar = styled.div`
   }
 `;
 
-export default function GeneratingHeader({ globalSheetInfo, mingoIsCreatingWorksheetStatus }) {
+export default function GeneratingHeader({ globalSheetInfo, mingoIsCreatingWorksheetStatus }: {
+  globalSheetInfo: { name: string };
+  mingoIsCreatingWorksheetStatus: number;
+}) {
   return (
     <GeneratingHeaderCon>
       <div className="worksheetName">{globalSheetInfo.name}</div>

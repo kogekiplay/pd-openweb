@@ -182,7 +182,7 @@ export default class EncryptBaseInfo extends Component<any, any> {
         {ruleDetail.type == 1000 ? (
           <Fragment>
             <div>{_l('加密请求地址')}</div>
-            <div className="Gray mBottom30">
+            <div className="textPrimary mBottom30">
               {handleMask(ruleDetail.encryptUrl, maskEncryptUrl)}
               <Tooltip title={maskEncryptUrl ? _l('解码') : _l('掩码')}>
                 <Icon
@@ -203,7 +203,7 @@ export default class EncryptBaseInfo extends Component<any, any> {
               </Tooltip>
             </div>
             <div>{_l('解密请求地址')}</div>
-            <div className="Gray mBottom30">
+            <div className="textPrimary mBottom30">
               {handleMask(ruleDetail.decryptUrl, maskDecryptUrl)}
               <Tooltip title={maskDecryptUrl ? _l('解码') : _l('掩码')}>
                 <Icon
@@ -224,7 +224,7 @@ export default class EncryptBaseInfo extends Component<any, any> {
               </Tooltip>
             </div>
             <div>Token</div>
-            <div className="Gray mBottom30">
+            <div className="textPrimary mBottom30">
               {ruleDetail.token ? (
                 <Fragment>
                   {handleMask(ruleDetail.token, maskToken)}
@@ -254,7 +254,7 @@ export default class EncryptBaseInfo extends Component<any, any> {
         ) : (
           <Fragment>
             <div>Key</div>
-            <div className="Gray mBottom30 keyInfo">
+            <div className="textPrimary mBottom30 keyInfo">
               {handleMask(ruleDetail.key, maskKey)}
               <Tooltip title={maskKey ? _l('解码') : _l('掩码')}>
                 <Icon
@@ -275,7 +275,7 @@ export default class EncryptBaseInfo extends Component<any, any> {
               </Tooltip>
             </div>
             <div>IV</div>
-            <div className="Gray mBottom30">
+            <div className="textPrimary mBottom30">
               {handleMask(ruleDetail.iv, maskIv)}
               <Tooltip title={maskIv ? _l('解码') : _l('掩码')}>
                 <Icon

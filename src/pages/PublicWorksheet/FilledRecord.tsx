@@ -9,7 +9,6 @@ import { Dialog, Icon, LoadDiv, ScrollView } from 'ming-ui';
 import publicWorksheetAjax from 'src/api/publicWorksheet';
 import { browserIsMobile } from 'src/utils/common';
 import { getTitleTextFromControls } from 'src/utils/control';
-import { getRgbaByColor } from 'src/utils/controlCommon';
 import { openPublicWorksheetPayment, PublicInvoiceButton } from './payment';
 import { canSubmitByLimitFrequency } from './utils';
 
@@ -45,9 +44,9 @@ const DividerLine = styled.div`
   height: 15px;
 `;
 const MyWriteButton = styled.div(
-  ({ themeBgColor, isMobile }) => `
+  ({ isMobile }) => `
     width: ${isMobile ? '100%' : 'fit-content'};
-    background: ${getRgbaByColor(themeBgColor, 0.05)};
+    background: var(--color-primary-transparent-light);
     height: 32px;
     padding: 0 var(--space-3);
     margin-bottom: var(--space-5);
@@ -60,7 +59,7 @@ const MyWriteButton = styled.div(
       font-size: var(--font-md);
     }
     &:hover {
-      background: ${getRgbaByColor(themeBgColor, 0.1)};
+      background: var(--color-primary-transparent);
     }
 `,
 );
@@ -73,7 +72,6 @@ export default function FilledRecord(props) {
     abilityExpand = {},
     shareId,
     limitWriteFrequencySetting,
-    themeBgColor,
   } = publicWorksheetInfo;
   const isMobile = browserIsMobile();
   const [recordDetail, setRecordDetail] = useState({
@@ -355,7 +353,6 @@ export default function FilledRecord(props) {
       {isFillPage && !!filledRecord.count && (
         <MyWriteButton
           isMobile={isMobile}
-          themeBgColor={themeBgColor}
           onClick={() => {
             setListDialogVisible(true);
             setFetchState({
@@ -366,7 +363,7 @@ export default function FilledRecord(props) {
         >
           <span
             style={{
-              color: themeBgColor,
+              color: 'var(--color-primary-text)',
             }}
           >
             {_l('我的填写')}
@@ -374,7 +371,7 @@ export default function FilledRecord(props) {
           <span
             className="mLeft10"
             style={{
-              color: themeBgColor,
+              color: 'var(--color-primary-text)',
             }}
           >
             {filledRecord.count}

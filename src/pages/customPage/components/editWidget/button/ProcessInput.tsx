@@ -1,6 +1,15 @@
+import type { ReactNode } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
 import DynamicDefaultValue from 'src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue';
+
+interface ProcessInputProps {
+  projectId: string;
+  action?: number;
+  item: { text: ReactNode; required?: boolean };
+  inputData: { value?: unknown[]; type: number; enumDefault?: number };
+  onChange: (value: unknown) => void;
+}
 
 const ProcessWrap = styled.div`
   .Menu.List {
@@ -18,7 +27,7 @@ const ProcessWrap = styled.div`
   }
 `;
 
-export default function ProcessInput(props) {
+export default function ProcessInput(props: ProcessInputProps) {
   const { projectId, item, inputData, onChange } = props;
   const { value = [], type, enumDefault } = inputData;
   const hideDynamicValue = _.includes([6, 9, 14, 36], type);

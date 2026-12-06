@@ -4,10 +4,10 @@ import flowMonitor from 'src/pages/workflow/api/processVersion.js';
 import { settingEarlyWarning } from './EarlyWarningDialog';
 import { justifyInfoData } from './enum';
 
-const formatter = v => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const formatter = (v: unknown) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
-export default class RealTimeData extends PureComponent<any, any> {
-  constructor(props) {
+export default class RealTimeData extends PureComponent<{ projectId: string }, any> {
+  constructor(props: { projectId: string }) {
     super(props);
     this.state = {
       realTimeData: {
@@ -41,13 +41,13 @@ export default class RealTimeData extends PureComponent<any, any> {
     flowMonitor.getWarning({ companyId: projectId }).then(res => {
       this.setState({
         warningValue: res.value,
-        notifiers: (res.accountIds || []).map(it => ({ ...it, fullname: it.fullName })),
+        notifiers: (res.accountIds || []).map((it: { accountId: string; fullName: string }) => ({ ...it, fullname: it.fullName })),
         noticeTypes: _.concat(['1'], res.enableSms ? ['2'] : [], res.enableEmail ? ['3'] : []),
       });
     });
   };
 
-  setWarningValue = (value, notifiers, noticeTypes = [], closeDialog = () => {}) => {
+  setWarningValue = (value: number, notifiers: { accountId: string }[], noticeTypes: string[] = [], closeDialog = () => {}) => {
     const { projectId } = this.props;
 
     flowMonitor

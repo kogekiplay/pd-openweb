@@ -44,33 +44,15 @@ const ButtonListWrap = styled.div`
 `;
 
 const getDepartments = (projectId: string, accountId: string) => {
-  return new Promise(resolve => {
-    departmentApi
-      .getDepartmentsByAccountId({
-        projectId,
-        accountIds: [accountId],
-      })
-      .then(data => {
-        const { maps } = data;
-        const { departments } = _.find(maps, { accountId }) || {};
-        resolve(departments || []);
-      });
-  });
+  return departmentApi.getDepartmentsByAccountId({ projectId, accountIds: [accountId] }).then(({ maps }) =>
+    _.find(maps, { accountId })?.departments || [],
+  );
 };
 
 const getOrganize = (projectId: string, accountId: string) => {
-  return new Promise(resolve => {
-    organizeApi
-      .getOrganizesByAccountId({
-        projectId,
-        accountIds: [accountId],
-      })
-      .then(data => {
-        const { maps } = data;
-        const { organizes } = _.find(maps, { accountId }) || {};
-        resolve(organizes || []);
-      });
-  });
+  return organizeApi.getOrganizesByAccountId({ projectId, accountIds: [accountId] }).then(({ maps }) =>
+    _.find(maps, { accountId })?.organizes || [],
+  );
 };
 
 const getStaticIdValues = input => {
@@ -95,10 +77,12 @@ const getStaticIdValues = input => {
     .filter(value => !_.isNil(value) && value !== '');
 };
 
-let currentBtn: Record<string, any> = {};
-
-const refreshComponent = () => {
-  const { refreshObjects = [] } = currentBtn.config;
+type RefreshObject = { objectId: string };
+type ProcessInput = {
+  type: number;
+  value: { cid?: string; staticValue?: unknown }[];
+};
+const refreshComponents = (refreshObjects: readonly RefreshObject[]) => {
   refreshObjects.forEach(item => {
     window[`refresh-${item.objectId}`] && window[`refresh-${item.objectId}`]();
   });
@@ -124,6 +108,7 @@ export function ButtonList({
     name?: string | undefined;
     writeControls?: HapApi.MD.Entity.Worksheet.WriteControlEntity[] | undefined;
     sheetSwitchPermit?: HapApi.MD.Entity.Worksheet.SwitchPermitModel[] | undefined;
+    refreshObjects?: RefreshObject[];
   }>({
     visible: false,
     value: '',
@@ -141,6 +126,7 @@ export function ButtonList({
     name,
     writeControls = [],
     sheetSwitchPermit = [],
+    refreshObjects = [],
   } = createRecordInfo;
   const isMobile = browserIsMobile();
   const isIPad = navigator.userAgent.toLowerCase().includes('ipad');
@@ -177,12 +163,13 @@ export function ButtonList({
 
   async function runStartProcessByPBC(item, scanQRCodeResult?) {
     const { id, processId, name, config } = item;
-    const { inputs = [] } = config;
+    const { inputs = [] }: { inputs?: ProcessInput[] } = config;
+    const refreshObjects: RefreshObject[] = [...(config.refreshObjects || [])];
     const { accountId } = md.global.Account;
     const appId = info.appId || _.get(info, 'apk.appId');
     const { pushUniqueId } = getRequest();
-    let departments = [];
-    let organizes = [];
+    let departments: Awaited<ReturnType<typeof getDepartments>> = [];
+    let organizes: Awaited<ReturnType<typeof getOrganize>> = [];
     const isRequestDepartments = _.find(inputs, { value: [{ cid: 'triggerDepartment' }] });
 
     if (isRequestDepartments) {
@@ -195,7 +182,7 @@ export function ButtonList({
       organizes = await getOrganize(projectId, accountId);
     }
 
-    processApi
+    await processApi
       .startProcessByPBC({
         pushUniqueId: window.isMingDaoApp
           ? pushUniqueId || md.global.Config.pushUniqueId
@@ -252,17 +239,20 @@ export function ButtonList({
               value,
             };
           }),
-      })
-      .then(() => {
-        refreshComponent();
       });
+    refreshComponents(refreshObjects);
+  }
+
+  function startProcess(item, scanQRCodeResult?) {
+    return runStartProcessByPBC(item, scanQRCodeResult).catch(() => {
+      alert(_l('流程启动失败，请重试'), 2);
+    });
   }
 
   async function handleClick(item) {
     if (editable) return;
     const { param, action, value, viewId, openMode = 1, name } = item;
 
-    currentBtn = item;
     if (isPublicShare && action !== 4) {
       alert(_l('无权操作'), 3);
       return;
@@ -270,11 +260,12 @@ export function ButtonList({
 
     if (action === 1 && value) {
       const { btnId } = item;
+      const refreshObjects = [...(item.config?.refreshObjects || [])];
       isMobile && Toast.show({ icon: 'loading', content: _l('加载中，请稍后') });
       const { appId } = await homeAppApi.getAppSimpleInfo({ workSheetId: value });
       const sheetSwitchPermit = await worksheetApi.getSwitchPermit({ appId, worksheetId: value });
       isMobile && Toast.clear();
-      const param = { visible: true, value, viewId, appId, name, sheetSwitchPermit };
+      const param = { visible: true, value, viewId, appId, name, sheetSwitchPermit, refreshObjects };
 
       if (window.isMingDaoApp) {
         const url = `/mobile/addRecord/${appId}/${value}/${viewId}`;
@@ -419,8 +410,7 @@ export function ButtonList({
       const { clickType, confirmMsg, sureName, cancelName } = config;
 
       if (clickType === 1 && processId) {
-        runStartProcessByPBC(item);
-        return;
+        return startProcess(item);
       }
 
       if (clickType === 2 && processId) {
@@ -429,13 +419,13 @@ export function ButtonList({
             content: confirmMsg,
             cancelText: cancelName,
             confirmText: sureName,
-            onConfirm: () => runStartProcessByPBC(item),
+            onConfirm: () => startProcess(item),
           });
         } else {
           Dialog.confirm({
             title: <div className="mTop10">{confirmMsg}</div>,
             onOk: () => {
-              runStartProcessByPBC(item);
+              startProcess(item);
             },
             okText: sureName,
             cancelText: cancelName,
@@ -561,7 +551,7 @@ export function ButtonList({
 
     // 文本，调用封装业务流程
     if (config.text === 2) {
-      runStartProcessByPBC(scanBtn, result);
+      return startProcess(scanBtn, result);
     }
   }
 
@@ -590,7 +580,7 @@ export function ButtonList({
           needCache={true}
           onAdd={data => {
             addRecord(data);
-            refreshComponent();
+            refreshComponents(refreshObjects);
           }}
           title={isMobile ? name : null}
           appId={appId}

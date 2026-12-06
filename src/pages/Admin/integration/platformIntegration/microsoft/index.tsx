@@ -237,7 +237,7 @@ export default function Microsoft(props) {
         <div className="linkPageWrapper flexColumn alignItemsCenter justifyContentCenter">
           <div className="flexRow alignItemsCenter">
             <img src={microsoftImg} alt="Microsoft" className="microsoftLogo" />
-            <Icon icon="swap_horiz" className="Font36 mLeft60 mRight60 Gray_bd" />
+            <Icon icon="swap_horiz" className="Font36 mLeft60 mRight60 textDisabled" />
             <Icon icon="hap" className="colorPrimary Font50" />
           </div>
 

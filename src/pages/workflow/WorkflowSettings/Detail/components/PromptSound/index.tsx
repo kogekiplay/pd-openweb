@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import cx from 'classnames';
 import styled from 'styled-components';
-import { Dropdown, QiniuUpload, Radio } from 'ming-ui';
+import { Dropdown, Icon, QiniuUpload, Radio } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { formatResponseData } from 'src/components/UploadFiles/utils';
 import { VOICE_FILE_LIST } from 'src/pages/widgetConfig/widgetSetting/components/CustomEvent/config';
@@ -127,7 +127,7 @@ export default ({ companyId, processId, relationId, selectNodeId, promptSound, f
         }}
       >
         {audioEnd ? (
-          <i className="Font16 icon-volume_up mRight5" />
+          <Icon icon="volume_up" className="Font16 mRight5" />
         ) : (
           <img src={audioGif} height={16} className="mRight5" />
         )}
@@ -189,7 +189,7 @@ export default ({ companyId, processId, relationId, selectNodeId, promptSound, f
                   }}
                 >
                   {audioEnd || promptSound.preset !== item.fileKey || !!promptSound.file ? (
-                    <i className="Font16 icon-volume_up mRight5" />
+                    <Icon icon="volume_up" className="Font16 mRight5" />
                   ) : (
                     <img src={audioGif} height={16} className="mRight5" />
                   )}
@@ -247,12 +247,12 @@ export default ({ companyId, processId, relationId, selectNodeId, promptSound, f
               {promptSound.file ? (
                 <Tooltip title={_l('重新上传')}>
                   <span className="pointer">
-                    <i className="Font20 icon-file_upload textSecondary hoverColorPrimary" />
+                    <Icon icon="file_upload" className="Font20 textSecondary hoverColorPrimary" />
                   </span>
                 </Tooltip>
               ) : (
                 <AudioBox className="mTop0">
-                  <i className="Font16 mRight5 icon-add" />
+                  <Icon icon="add" className="Font16 mRight5" />
                   {uploading ? _l('上传中...') : _l('自定义')}
                 </AudioBox>
               )}
@@ -315,7 +315,7 @@ export default ({ companyId, processId, relationId, selectNodeId, promptSound, f
               className={cx('borderColorPrimary bgColorPrimary textWhite', { Alpha5: !promptSound.content.trim() })}
               onClick={() => trialListening(promptSound, formulaMap)}
             >
-              <i className="Font16 mRight5 icon-volume_up" />
+              <Icon icon="volume_up" className="Font16 mRight5" />
               {_l('试听')}
             </AudioBox>
           </div>

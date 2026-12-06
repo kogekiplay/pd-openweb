@@ -422,8 +422,14 @@ async function main() {
       }
     },
   );
-  await check('all three complete product modules retain exact Babel output', () => {
-    for (const f of [h.LIST, h.EDITOR, h.API]) assert.equal(h.compile(h.current[f], f), h.compile(h.old[f], f), f);
+  await check('all three modules retain exact Babel output after the index list adopts radius tokens', () => {
+    const listWithRadiusTokens = h.old[h.LIST]
+      .replace('border-radius: 32px;', 'border-radius: var(--radius-pill);')
+      .replace('border-radius: 12px;', 'border-radius: var(--radius-pill);');
+    for (const f of [h.LIST, h.EDITOR, h.API]) {
+      const expected = f === h.LIST ? listWithRadiusTokens : h.old[f];
+      assert.equal(h.compile(h.current[f], f), h.compile(expected, f), f);
+    }
   });
   summarized = true;
   console.log(`Index list/editor complete historical checks: ${checks}`);

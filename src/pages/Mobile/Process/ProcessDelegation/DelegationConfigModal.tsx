@@ -48,7 +48,7 @@ const ModalWrap = styled(Popup)`
     }
     .appTags {
       height: 26px;
-      border-radius: 26px;
+      border-radius: var(--radius-pill);
       background: var(--color-background-secondary) !important;
       display: inline-flex;
       align-items: center;
@@ -63,7 +63,15 @@ const ModalWrap = styled(Popup)`
         position: absolute;
         top: -5px;
         right: -5px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         transition: all 0.2s ease-out;
+        &::after {
+          content: '';
+          position: absolute;
+          inset: -10px;
+        }
       }
     }
     .client {
@@ -95,7 +103,7 @@ const ModalWrap = styled(Popup)`
       height: 26px;
       line-height: 26px;
       border: 1px solid var(--color-border-primary);
-      border-radius: 50%;
+      border-radius: var(--radius-circle);
       display: inline-flex;
       vertical-align: top;
       align-items: center;
@@ -124,7 +132,7 @@ const ModalWrap = styled(Popup)`
         width: 24px;
         height: 24px;
         text-align: center;
-        border-radius: 50%;
+        border-radius: var(--radius-circle);
         background-color: var(--color-border-secondary);
         &::after {
           content: '';

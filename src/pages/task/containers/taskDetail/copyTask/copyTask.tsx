@@ -12,8 +12,18 @@ export interface CopyTaskState {
   visible: boolean;
 }
 
-export default class CopyTask extends Component<any, CopyTaskState> {
-  constructor(props) {
+interface CopyTaskProps {
+  taskId: string;
+  projectId?: string | undefined;
+  name?: string | undefined;
+  chargeUser?: string | undefined;
+  folderID?: string | undefined;
+  onClose?: (() => void) | undefined;
+  callback?: ((data: ApiPayload) => void) | undefined;
+}
+
+export default class CopyTask extends Component<CopyTaskProps, CopyTaskState> {
+  constructor(props: CopyTaskProps) {
     super(props);
     this.state = {
       accountId: md.global.Account.accountId,

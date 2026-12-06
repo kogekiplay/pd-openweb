@@ -19,7 +19,16 @@ const DialogCom = styled(Dialog)`
   }
 `;
 
-function CheckIsAppAdminCon(props) {
+interface AppAdminCheckProps {
+  appId: string;
+  appName?: string | undefined;
+  title?: string | undefined;
+  description?: string | undefined;
+  onCancel?: (() => void) | undefined;
+  callback?: (() => void) | undefined;
+}
+
+function CheckIsAppAdminCon(props: AppAdminCheckProps) {
   const { appId, appName, title, description, onCancel = () => {}, callback } = props;
   const [loading, setLoading] = useState(false);
 
@@ -80,6 +89,6 @@ function CheckIsAppAdminCon(props) {
   );
 }
 
-export default props => {
+export default (props: AppAdminCheckProps) => {
   FunctionWrap(CheckIsAppAdminCon, props);
 };

@@ -121,7 +121,7 @@ const AppSectionItem = props => {
 
   const bgColor = () => {
     if ([1, 3].includes(currentPcNaviStyle) && !['light'].includes(themeType)) {
-      return themeType === 'theme' ? 'rgba(0, 0, 0, 0.15)' : 'rgba(255, 255, 255, 0.15)';
+      return themeType === 'theme' ? 'var(--color-background-overlay-light)' : 'var(--color-on-app-paper-30)';
     } else {
       return convertColor(iconColor);
     }
@@ -300,7 +300,7 @@ const AppSectionItem = props => {
                       url={
                         item.iconUrl ? item.iconUrl : `${md.global.FileStoreConfig.pubHost}/customIcon/${item.icon}.svg`
                       }
-                      fill={['light'].includes(themeType) ? appPkg.iconColor : '#fff'}
+                      fill={['light'].includes(themeType) ? appPkg.iconColor : 'var(--color-white)'}
                       size={22}
                       className="mRight10"
                     />
@@ -503,7 +503,7 @@ const LeftAppGroup = props => {
   };
 
   const getBorderColor = () => {
-    if (!appPkg.iconColor) return 'rgba(255, 255, 255, 0.3)';
+    if (!appPkg.iconColor) return 'var(--color-on-app-paper-30)';
     return new TinyColor(appPkg.iconColor).setAlpha(0.3).toRgbString();
   };
 

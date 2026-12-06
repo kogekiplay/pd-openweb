@@ -17,7 +17,7 @@ const StyledPopup = styled(Popup)`
     padding: 10px;
     resize: none;
     border: 1px solid var(--color-border-primary);
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     outline: none;
     font-size: var(--font-md);
     line-height: 20px;
@@ -36,7 +36,7 @@ const StyledPopup = styled(Popup)`
     flex: 1;
     height: 34px;
     border: 1px solid var(--color-border-primary);
-    border-radius: 17px;
+    border-radius: var(--radius-pill);
     font-size: var(--font-sm);
     color: var(--color-text-secondary);
     background: var(--color-background-card);

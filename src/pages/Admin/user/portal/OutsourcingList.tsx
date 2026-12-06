@@ -52,7 +52,7 @@ export default class OutsourcingList extends Component<any, any> {
         render: (text, record) => {
           return (
             <div
-              className={cx(text ? 'adminHoverGreenColor' : 'color_b')}
+              className={cx(text ? 'adminHoverGreenColor' : 'textPrimary')}
               onClick={this.handleView.bind(this, text, 3, record.accountId)}
             >
               {text}
@@ -66,7 +66,7 @@ export default class OutsourcingList extends Component<any, any> {
         render: (text, record) => {
           return (
             <div
-              className={cx(text ? 'adminHoverGreenColor' : 'color_b')}
+              className={cx(text ? 'adminHoverGreenColor' : 'textPrimary')}
               onClick={this.handleView.bind(this, text, 2, record.accountId)}
             >
               {text}
@@ -80,7 +80,7 @@ export default class OutsourcingList extends Component<any, any> {
         render: (text, record) => {
           return (
             <div
-              className={cx(text ? 'adminHoverGreenColor' : 'color_b')}
+              className={cx(text ? 'adminHoverGreenColor' : 'textPrimary')}
               onClick={this.handleView.bind(this, text, 1, record.accountId)}
             >
               {text}
@@ -94,7 +94,7 @@ export default class OutsourcingList extends Component<any, any> {
         render: (text, record) => {
           return (
             <div
-              className={cx(text ? 'adminHoverGreenColor' : 'color_b')}
+              className={cx(text ? 'adminHoverGreenColor' : 'textPrimary')}
               onClick={this.handleView.bind(this, text, 4, record.accountId)}
             >
               {text}
@@ -252,14 +252,14 @@ export default class OutsourcingList extends Component<any, any> {
           <div className="groupItem">
             {selectKeys.length ? (
               <Fragment>
-                <span className="Font16 color_b Bold">{_l(`已选择%0条`, selectKeys.length)}</span>
+                <span className="Font16 textPrimary Bold">{_l(`已选择%0条`, selectKeys.length)}</span>
                 <div className="colorPrimary mLeft30 Hand pTop3" onClick={() => this.handleDelete()}>
                   <span className="icon icon-sp_filter_none_white"></span>
                   <span>{_l('移除')}</span>
                 </div>
               </Fragment>
             ) : (
-              <div className="color_b Font13">
+              <div className="textPrimary Font13">
                 <div>{_l('Ta们被邀请加入各个模块与本组织协作')}</div>
                 <div>{_l('但不是本组织成员称为“外协人员”')}</div>
               </div>

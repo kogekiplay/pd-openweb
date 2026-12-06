@@ -1,4 +1,4 @@
-import { Component } from 'react';
+import { Component, type FocusEventHandler } from 'react';
 import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -6,7 +6,15 @@ import { func, string } from 'prop-types';
 import Icon from 'ming-ui/components/Icon';
 import './index.less';
 
-export default class Search extends Component<any, any> {
+interface SearchProps {
+  value?: string;
+  className?: string;
+  placeholder?: string;
+  handleChange: (value: string) => void;
+  onFocus: FocusEventHandler<HTMLInputElement>;
+}
+
+export default class Search extends Component<SearchProps, { value: string }> {
   static override propTypes = {
     handleChange: func,
     className: string,
@@ -19,11 +27,11 @@ export default class Search extends Component<any, any> {
   };
   override state = { value: '' };
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: SearchProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.value !== prevProps.value) {
         this.setState({
-          value: this.props.value,
+          value: this.props.value!,
         });
       }
     }

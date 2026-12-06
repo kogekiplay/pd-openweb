@@ -4,7 +4,7 @@ import groupController from 'src/api/group';
 import taskCenterController from 'src/api/taskCenter';
 import createTask from 'src/components/createTask/load';
 
-export function _getMyTaskList(params) {
+export function _getMyTaskList(params: Parameters<typeof taskCenterController.getMyTaskList>[0]) {
   return new Promise<ApiPayload>((resolve, reject) => {
     taskCenterController
       .getMyTaskList(params)
@@ -23,7 +23,7 @@ export function _getMyTaskList(params) {
   });
 }
 
-export function _getChatList(params) {
+export function _getChatList(params: Parameters<typeof chatController.getChatList>[0]) {
   return new Promise<ApiPayload>((resolve, reject) => {
     chatController
       .getChatList(params)

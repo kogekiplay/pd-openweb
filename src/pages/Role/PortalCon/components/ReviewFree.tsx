@@ -65,7 +65,7 @@ const Wrap = styled.div`
   }
   .listCon {
     background: var(--color-background-secondary);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     padding: 13px var(--space-4);
     display: flex;
     .act {

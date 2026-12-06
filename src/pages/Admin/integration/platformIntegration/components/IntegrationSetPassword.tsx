@@ -45,8 +45,20 @@ const SetInitialPassword = styled.div`
   }
 `;
 
-export default class IntegrationSetPassword extends Component<any, any> {
-  constructor(props) {
+interface IntegrationSetPasswordProps {
+  password?: string | undefined;
+  isSetPassword?: boolean | undefined;
+  disabled?: boolean | undefined;
+}
+
+interface IntegrationSetPasswordState {
+  password: string | undefined;
+  isSetPassword: boolean | undefined;
+  passwordError?: boolean | undefined;
+}
+
+export default class IntegrationSetPassword extends Component<IntegrationSetPasswordProps, IntegrationSetPasswordState> {
+  constructor(props: IntegrationSetPasswordProps) {
     super(props);
     this.state = {
       password: props.password,
@@ -56,7 +68,7 @@ export default class IntegrationSetPassword extends Component<any, any> {
 
   // 改变初始密码值
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: IntegrationSetPasswordProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (!_.isEqual(prevProps.isSetPassword, this.props.isSetPassword)) {
         this.setState({
@@ -73,7 +85,7 @@ export default class IntegrationSetPassword extends Component<any, any> {
   }
 
   // 改变初始密码值
-  changeInitialPassword = password => {
+  changeInitialPassword = (password: string) => {
     Ajax.editIntergrationAccountInitializeInfo({
       projectId: Config.projectId,
       password: password ? encrypt(password) : '',
@@ -103,7 +115,7 @@ export default class IntegrationSetPassword extends Component<any, any> {
 
     if (RegExpValidator.isPasswordValid(password)) {
       this.setState({ passwordError: false });
-      this.changeInitialPassword(password);
+      this.changeInitialPassword(password!);
     } else {
       this.setState({ passwordError: true });
     }

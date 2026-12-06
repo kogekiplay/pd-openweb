@@ -41,7 +41,7 @@ const Content = styled.div`
     -webkit-overflow-scrolling: touch;
     .sessionItem {
       cursor: pointer;
-      border-radius: 5px;
+      border-radius: var(--radius-sm);
       padding: 0 15px;
       height: 42px;
       font-size: 15px;
@@ -60,7 +60,7 @@ const Content = styled.div`
         width: 24px;
         height: 24px;
         margin-left: var(--space-2);
-        border-radius: 3px;
+        border-radius: var(--radius-xs);
         background: var(--color-background-tertiary);
         color: var(--color-text-secondary);
       }

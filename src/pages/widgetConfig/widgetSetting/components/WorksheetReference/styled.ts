@@ -35,7 +35,7 @@ export const ReferenceWrap = styled.div`
         color: var(--color-text-disabled);
       }
       &:hover {
-        background: rgba(0, 0, 0, 0.04);
+        background: var(--color-overlay-ink-4);
       }
       &.active {
         background: var(--color-primary-transparent);
@@ -95,7 +95,7 @@ export const ReferenceWrap = styled.div`
         box-sizing: border-box;
         background: var(--color-background-primary);
         border-radius: var(--radius-sm);
-        border: 1px solid rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--color-border-secondary);
 
         .controlName {
           cursor: pointer;

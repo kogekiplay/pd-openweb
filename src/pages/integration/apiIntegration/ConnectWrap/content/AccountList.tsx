@@ -19,7 +19,7 @@ const Wrap = styled.div`
       height: 130px;
       line-height: 130px;
       background: var(--color-background-primary);
-      border-radius: 50%;
+      border-radius: var(--radius-circle);
       margin: 120px auto 0;
       color: var(--color-text-tertiary);
     }
@@ -27,7 +27,7 @@ const Wrap = styled.div`
   .addAccount {
     padding: var(--space-2) var(--space-6);
     background: var(--color-primary-solid);
-    border-radius: 21px;
+    border-radius: var(--radius-pill);
     color: var(--color-on-primary);
     display: inline-block;
     &:hover {
@@ -39,7 +39,7 @@ const Wrap = styled.div`
     background: var(--color-background-primary);
     margin: 30px auto;
     padding: var(--space-5);
-    border-radius: 8px 8px 8px 8px;
+    border-radius: var(--radius-md);
     .flex2 {
       flex: 2;
     }
@@ -167,7 +167,7 @@ function Option(props: OptionProps) {
             e.stopPropagation();
           }}
         >
-          <i className="icon icon-more_horiz"></i>
+          <Icon icon="more_horiz" />
         </MoreOperate>
       </Trigger>
     </React.Fragment>
@@ -298,7 +298,7 @@ function AccountList(props) {
     return (
       <div className="noData TxtCenter">
         <span className="iconCon InlineBlock TxtCenter ">
-          <i className="icon-account_box Font64 TxtMiddle" />
+          <Icon icon="account_box" className="Font64 TxtMiddle" />
         </span>
         <p className="textTertiary mTop20 mBottom0">{_l('暂无可用账户，请先完成授权')}</p>
         {!keywords && (

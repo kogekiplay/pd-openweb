@@ -608,7 +608,7 @@ export function toggleGlobalSearch(props: Record<string, any> = {}): void {
   openGlobalSearch(props);
 }
 
-export default function openGlobalSearch(props: Record<string, any> = {}) {
+export default function openGlobalSearch(props: Record<string, any> & { onClose?: (() => void) | undefined } = {}) {
   if (activeGlobalSearchHandle) {
     activeGlobalSearchHandle.focus();
     return;

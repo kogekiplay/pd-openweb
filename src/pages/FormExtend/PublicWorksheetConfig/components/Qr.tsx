@@ -26,7 +26,7 @@ const Bulge = styled.span(
 `,
 );
 
-export default function Qr(props) {
+export default function Qr(props: { url?: string | undefined; bulge?: boolean; width?: number }) {
   const { url, bulge = true, width = 160 } = props;
 
   return (

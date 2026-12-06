@@ -40,7 +40,7 @@ const FailInfoCon = styled.div`
       background: var(--color-primary-solid);
       border: 1px solid var(--color-primary);
       opacity: 1;
-      border-radius: 28px;
+      border-radius: var(--radius-pill);
       font-size: var(--font-sm);
       color: var(--color-white);
       cursor: pointer;
@@ -71,7 +71,7 @@ const ImportError = styled.div`
     width: 108px;
     height: 36px;
     border: 1px solid var(--color-primary);
-    border-radius: 32px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-background-primary);
     color: var(--color-primary-text);
     &:hover {

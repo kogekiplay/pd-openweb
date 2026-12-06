@@ -48,7 +48,23 @@ const VertifyPasswordDialogWrap = styled(Popup)`
   }
 `;
 
-export default function MobileVertifyPassword(props) {
+interface MobileVerifyPasswordProps {
+  okText?: string | undefined;
+  cancelText?: string | undefined;
+  onOk: () => void;
+  onClose: () => void;
+  className?: string | undefined;
+  visible?: boolean | undefined;
+  removeNoneVerification?: boolean | undefined;
+  allowNoVerify?: boolean | undefined;
+  projectId?: string | undefined;
+  showVerifyType?: boolean | undefined;
+  showSubTitle?: boolean | undefined;
+  autoFocus?: boolean | undefined;
+  isRequired?: boolean | undefined;
+}
+
+export default function MobileVertifyPassword(props: MobileVerifyPasswordProps) {
   const {
     okText,
     cancelText,
@@ -116,4 +132,4 @@ export default function MobileVertifyPassword(props) {
   );
 }
 
-MobileVertifyPassword.confirm = props => functionWrap(MobileVertifyPassword, props);
+MobileVertifyPassword.confirm = (props: Omit<MobileVerifyPasswordProps, 'onClose'> & Partial<Pick<MobileVerifyPasswordProps, 'onClose'>>) => functionWrap(MobileVertifyPassword, props);

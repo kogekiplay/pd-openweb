@@ -40,12 +40,12 @@ const BannerWrapper = styled.div`
   font-weight: 700;
   color: var(--color-text-primary);
 
-  ${({ type }) => typeStyleMap[type]}
+  ${({ type }: { type: keyof typeof typeStyleMap }) => typeStyleMap[type]}
 
   .icon {
     margin-right: 10px;
     font-size: var(--font-lg);
-    color: ${({ type }) => iconColorMap[type]};
+    color: ${({ type }: { type: keyof typeof typeStyleMap }) => iconColorMap[type]};
   }
 
   .icon-agent_loading {

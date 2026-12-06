@@ -9,7 +9,7 @@ export default class CalendarMembers extends Component<any, any> {
     const memberOtherProps = { editable, callback, argProps };
     return (
       <div className="membersContainer">
-        {thirdUser.map(m => {
+        {thirdUser.map((m: { thirdID: string; fullname?: string; avatar?: string }) => {
           return (
             <Member
               isCreateUser={false}

@@ -5,7 +5,24 @@ import functionWrap from 'ming-ui/components/FunctionWrap';
 import verifyPassword, { type VerifyInfo } from 'src/components/verifyPassword';
 import { getVerifyValueError } from 'src/utils/domain/security/verification';
 
-export default function VerifyPasswordConfirm(props) {
+export default function VerifyPasswordConfirm(props: {
+  confirmType?: 'primary' | 'danger';
+  width?: number;
+  title?: string;
+  description?: string;
+  isRequired?: boolean | undefined;
+  showVerifyType?: boolean;
+  allowNoVerify?: boolean;
+  closeImageValidation?: boolean | undefined;
+  projectId?: string | undefined;
+  checkNeedAuth?: boolean | undefined;
+  customActionName?: string | undefined;
+  ignoreAlert?: boolean | undefined;
+  okText?: string;
+  cancelText?: string;
+  onOk?: (password: string) => void;
+  onCancel?: () => void;
+}) {
   const {
     confirmType = 'primary',
     width = 480,

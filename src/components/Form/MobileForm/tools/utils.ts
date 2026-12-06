@@ -60,6 +60,26 @@ export const getTitleStyle = (titleStyle = '0000') => {
   return styleText;
 };
 
+const LEGACY_NEUTRAL_TEXT_COLOR_MAP: Record<string, string> = {
+  '151515': 'var(--color-text-primary)',
+  '333': 'var(--color-text-primary)',
+  '333333': 'var(--color-text-primary)',
+  '454545': 'var(--color-text-title)',
+  '5d5d5d': 'var(--color-text-secondary)',
+  '757575': 'var(--color-text-secondary)',
+};
+
+export const normalizeLegacyNeutralTextColor = (color?: string, fallback = 'var(--color-text-primary)') => {
+  if (!color || typeof color !== 'string') return fallback;
+  const trimmed = color.trim();
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith('#')) {
+    const mapped = LEGACY_NEUTRAL_TEXT_COLOR_MAP[trimmed.slice(1).toLowerCase()];
+    if (mapped) return mapped;
+  }
+  return trimmed;
+};
+
 // Mobile 下组件样式（不需要高度，动态设置size options）
 export const getValueStyle = (data, isField = true) => {
   const item = Object.assign({}, data);
@@ -74,13 +94,15 @@ export const getValueStyle = (data, isField = true) => {
     type = _.get(item, 'sourceControl.type');
   }
 
+  const resolvedColor = normalizeLegacyNeutralTextColor(valuecolor, 'var(--color-text-primary)');
+
   return _.includes(HAVE_VALUE_STYLE_WIDGET, type)
     ? {
         type,
         size: SIZE_OPTIONS[valuesize],
         valueStyle: isEmptyValue(item.value)
           ? ''
-          : `color: ${valuecolor || 'var(--color-text-primary)'};${getTitleStyle(valuestyle)}`,
+          : `color: ${resolvedColor};${getTitleStyle(valuestyle)}`,
       }
     : { type };
 };

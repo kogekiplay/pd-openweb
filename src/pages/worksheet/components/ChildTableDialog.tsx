@@ -362,7 +362,7 @@ export default function ChildTableDialog(props: ChildTableDialogProps) {
               placement="bottom"
             >
               <IconBtn
-                className="ThemeHoverColor3"
+                className="hoverColorPrimary"
                 onClick={() => {
                   if (callFromDialog) {
                     onClose();

@@ -13,7 +13,7 @@ const HomeEntry = styled.div`
   display: inline-block;
   width: 28px;
   height: 28px;
-  border-radius: 14px;
+  border-radius: var(--radius-circle);
   border: 1px solid var(--color-border-secondary);
   margin: 0 var(--space-3) 0 var(--space-4);
   color: var(--color-text-tertiary);
@@ -38,9 +38,8 @@ const Wrap = styled.div`
   .iconNav {
     width: 28px;
     height: 28px;
-    background: #9d27b0;
-    border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) var(--radius-sm);
-    border-radius: 6px;
+    background: var(--color-mingo);
+    border-radius: var(--radius-sm);
     color: var(--color-white);
     line-height: 30px;
   }

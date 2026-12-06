@@ -4,8 +4,13 @@ import Config from '../../config';
 import Resigned from './resignation';
 import Members from './structure';
 
-export default class MembersDepartments extends Component<any, any> {
-  constructor(props) {
+interface MembersDepartmentsProps {
+  projectId: string;
+  authority: ApiPayload;
+}
+
+export default class MembersDepartments extends Component<MembersDepartmentsProps, any> {
+  constructor(props: MembersDepartmentsProps) {
     super(props);
     this.state = {
       currentTab: 'member',
@@ -43,7 +48,7 @@ export default class MembersDepartments extends Component<any, any> {
           {currentTab === 'member' ? (
             <Members
               projectId={projectId}
-              handleShowHeader={visible => this.setState({ showHeader: visible })}
+              handleShowHeader={(visible: boolean) => this.setState({ showHeader: visible })}
               authority={this.props.authority}
             />
           ) : (

@@ -15,7 +15,6 @@ import { checkMobileVerify, getControlsByTab } from 'src/components/Form/core/ut
 import FormSection from 'src/pages/worksheet/common/recordInfo/RecordForm/FormSection';
 import { browserIsMobile, getRequest } from 'src/utils/common';
 import { controlState } from 'src/utils/control';
-import { getRgbaByColor } from 'src/utils/controlCommon';
 import type { FormControl } from 'src/utils/controlTypes';
 import { TIME_TYPE } from '../FormExtend/enum';
 import CountDown from '../FormExtend/PublicWorksheetConfig/CountDown';
@@ -401,7 +400,7 @@ export default class FillWorksheet extends React.Component<any, any> {
           {!isPreview && (
             <React.Fragment>
               {(linkSwitchTime.isEnable || limitWriteCount.isEnable || limitWriteTime.isEnable) && (
-                <div className="worksheetLimitInfo" style={{ borderColor: getRgbaByColor(themeBgColor, 0.2) }}>
+                <div className="worksheetLimitInfo" style={{ borderColor: 'var(--color-primary-border)' }}>
                   {linkSwitchTime.isEnable && (
                     <div className="itemInfo">
                       <React.Fragment>
@@ -551,7 +550,7 @@ export default class FillWorksheet extends React.Component<any, any> {
                 lineHeight: '40px',
                 background: themeBgColor,
                 padding: 0,
-                color: !themeBgColor || new TinyColor(themeBgColor).isDark() ? 'var(--color-white)' : 'var(--color-text-primary)',
+                color: !themeBgColor || new TinyColor(themeBgColor).isDark() ? 'var(--color-white)' : 'var(--color-black)',
               }}
               onClick={this.handleSubmit}
             >

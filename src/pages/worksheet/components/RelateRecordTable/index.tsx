@@ -85,7 +85,7 @@ const RelationContent = connect((state: RelateRecordState) => ({
         {_l('加载失败')}
         <button
           type="button"
-          className="ThemeColor Hand"
+          className="colorPrimary Hand"
           style={{ marginInlineStart: 'var(--space-2)' }}
           disabled={loading}
           onClick={() => {

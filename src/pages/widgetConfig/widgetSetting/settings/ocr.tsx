@@ -11,6 +11,12 @@ import ApiSearchConfig from '../components/ApiSearchConfig';
 import OcrMap from '../components/OcrMap';
 import type { FormControl } from 'src/utils/controlTypes';
 
+interface OcrProps {
+  data: FormControl;
+  allControls?: FormControl[];
+  onChange: (data: FormControl) => void;
+}
+
 const API_DISPLAY = [
   {
     text: _l('系统预设'),
@@ -33,7 +39,7 @@ const MAP_DISPLAY = [
   },
 ];
 
-function OcrMapType({ data, allControls = [], onChange }) {
+function OcrMapType({ data, allControls = [], onChange }: OcrProps) {
   const { ocrmaptype = '0', ocrcid = '' } = getAdvanceSetting(data);
   const FILED_LIST = allControls.filter(i => i.type === 34).map(i => ({ text: i.controlName, value: i.controlId }));
   return (
@@ -43,7 +49,7 @@ function OcrMapType({ data, allControls = [], onChange }) {
         <WidgetDropdown
           value={ocrmaptype}
           data={MAP_DISPLAY}
-          onChange={value => {
+          onChange={(value: string) => {
             if (ocrmaptype === value) return;
             onChange(handleAdvancedSettingChange(data, { ocrmaptype: value, ocrcid: '', ocrmap: '' }));
           }}
@@ -60,7 +66,7 @@ function OcrMapType({ data, allControls = [], onChange }) {
           <WidgetDropdown
             value={ocrcid}
             data={FILED_LIST}
-            onChange={value => {
+            onChange={(value: string) => {
               onChange(handleAdvancedSettingChange(data, { ocrcid: value }));
             }}
           />
@@ -70,8 +76,8 @@ function OcrMapType({ data, allControls = [], onChange }) {
   );
 }
 
-export default function OcrDisplay(props) {
-  const { data, allControls = [], onChange }: { allControls: FormControl[]; [key: string]: any } = props;
+export default function OcrDisplay(props: OcrProps) {
+  const { data, allControls = [], onChange } = props;
   const { enumDefault } = data;
   const [visible, setVisible] = useState(false);
   const ocrMap = getAdvanceSetting(data, 'ocrmap');
@@ -153,7 +159,7 @@ export default function OcrDisplay(props) {
               placeholder={_l('选择附件字段')}
               value={ocroriginal}
               data={FILED_LIST}
-              onChange={value => {
+              onChange={(value: string) => {
                 onChange(handleAdvancedSettingChange(data, { ocroriginal: value }));
               }}
             />
@@ -167,7 +173,7 @@ export default function OcrDisplay(props) {
               placeholder={_l('请选择识别模板')}
               value={enumDefault}
               data={TEMPLATE_TYPE}
-              onChange={value => {
+              onChange={(value: number) => {
                 if (value !== enumDefault) {
                   onChange(
                     handleAdvancedSettingChange({ ...data, enumDefault: value }, { ocrmap: JSON.stringify([]) }),

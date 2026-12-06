@@ -4,7 +4,11 @@ import FunctionWrap from 'ming-ui/components/FunctionWrap';
 import accountAjax from 'src/api/account';
 import verifyPassword from 'src/components/verifyPassword';
 
-export default function IdentityVerification(props) {
+export default function IdentityVerification(props: {
+  btnText?: string | undefined;
+  verificationSuccess?: (() => void) | undefined;
+  onCancel?: (() => void) | undefined;
+}) {
   const { btnText, verificationSuccess = () => {} } = props;
   const [password, setPassword] = useState('');
   const [disabled, setDisabled] = useState(false);
@@ -12,7 +16,7 @@ export default function IdentityVerification(props) {
 
   const onCancel = () => {
     setVisible(false);
-    props.onCancel();
+    props.onCancel!();
   };
 
   const handleClick = () => {
@@ -24,7 +28,7 @@ export default function IdentityVerification(props) {
       success: () => {
         setDisabled(false);
         verificationSuccess();
-        onCancel();
+        onCancel!();
       },
       fail: () => {
         setDisabled(false);
@@ -50,7 +54,7 @@ export default function IdentityVerification(props) {
         autoFocus
         className="mBottom10"
         showSubTitle={false}
-        onChange={({ password }) => setPassword(password)}
+        onChange={({ password }: { password: string }) => setPassword(password)}
       />
       <Button className="w100 InlineBlock" disabled={disabled} onClick={handleClick}>
         {btnText || _l('下一步')}

@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import DialogBase from 'ming-ui/components/Dialog/DialogBase';
 import { SelectGroupTrigger } from 'ming-ui/functions/quickSelectGroup';
 import ajaxRequest from 'src/api/taskCenter';
@@ -211,7 +212,7 @@ export default class CreateFolder extends Component<any, any> {
             <div className="createFolderHead relative Font13">
               {_l('模板预览')}
               <span className="createFolderReturn colorPrimary" onClick={() => this.props.onClose()}>
-                <i className="mRight5 icon-backspace" />
+                <Icon icon="backspace" className="mRight5" />
                 {_l('返回')}
               </span>
             </div>
@@ -252,7 +253,7 @@ export default class CreateFolder extends Component<any, any> {
                   }
                 >
                   <span className="createFolderNetworkName">{this.state.companyName}</span>
-                  {!this.props.projectId && <i className="icon-arrow-down-border" />}
+                  {!this.props.projectId && <Icon icon="arrow-down-border" />}
                 </div>
                 <ul
                   className={cx('createFolderNetworkList boxShadow5 boderRadAll_3', {
@@ -266,13 +267,13 @@ export default class CreateFolder extends Component<any, any> {
                         key={i}
                         onClick={() => this.networkSelect(project.projectId, project.companyName)}
                       >
-                        <i className="icon-business" />
+                        <Icon icon="business" />
                         {project.companyName}
                       </li>
                     );
                   })}
                   <li className="bgColorPrimary" onClick={() => this.networkSelect('', _l('个人'))}>
-                    <i className="icon-charger" />
+                    <Icon icon="charger" />
                     {_l('个人')}
                   </li>
                 </ul>
@@ -288,7 +289,7 @@ export default class CreateFolder extends Component<any, any> {
                 <div className="createFolderRange">
                   {this.state.onlyMemberLook ? _l('仅项目成员可见') : _l('公开给指定群组')}
                 </div>
-                <i className="icon-arrow-down-border" />
+                <Icon icon="arrow-down-border" />
                 <ul
                   className={cx('createFolderRangeBox boderRadAll_3 boxShadow5', { Hidden: !this.state.showRangeBox })}
                 >

@@ -37,11 +37,11 @@ const SheetTabWrap = styled.div`
     }
     &::before {
       left: 0;
-      background-image: linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0) 100%);
+      background-image: linear-gradient(to right, var(--color-background-primary) 30%, transparent 100%);
     }
     &::after {
       right: 0;
-      background-image: linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0) 100%);
+      background-image: linear-gradient(to left, var(--color-background-primary) 30%, transparent 100%);
     }
     .viewsScroll {
       display: flex;

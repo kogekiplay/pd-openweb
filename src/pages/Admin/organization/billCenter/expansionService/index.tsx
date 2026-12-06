@@ -1542,8 +1542,8 @@ let ExpansionService = class ExpansionService extends Component<any, any> {
                     !(expandType === EXPAND_TYPE.PORTALUSER && window.platformENV.isOverseas) && (
                       <div>
                         <div className="oneStepLeft">{_l('总计')}</div>
-                        <span className="Font20 color_b">{window.platformENV.isOverseas ? '$' : '￥'}</span>
-                        <span className="Font20 color_b Bold">{totalPrince}</span>
+                        <span className="Font20 textPrimary">{window.platformENV.isOverseas ? '$' : '￥'}</span>
+                        <span className="Font20 textPrimary Bold">{totalPrince}</span>
                         {!window.platformENV.isOverseas &&
                           ![EXPAND_TYPE.COMPUTING, EXPAND_TYPE.RENEWCOMPUTING].includes(expandType) &&
                           (this.isPortalUser ? (
@@ -1655,12 +1655,12 @@ let ExpansionService = class ExpansionService extends Component<any, any> {
                   ) ? (
                     <div className="mBottom10">
                       <span className="mRight8 textTertiary">{_l('已选择')}</span>
-                      <span className="color_b">{this.renderSelectText()}</span>
+                      <span className="textPrimary">{this.renderSelectText()}</span>
                     </div>
                   ) : null}
                   <div>
                     <span className="Font13 mRight8 textTertiary">{_l('总计：')}</span>
-                    <span className="Font24 Bold color_b">￥{totalPrince}</span>
+                    <span className="Font24 Bold textPrimary">￥{totalPrince}</span>
                   </div>
                   <div className="pTop40">
                     <button

@@ -29,6 +29,8 @@ for (const f of [MAIN, SETTINGS, LINK, ATTACH]) {
   assert.equal(crypto.createHash('sha256').update(old[f]).digest('hex'), hashes[f]);
 }
 const codeCache = new Map<string, string>();
+const parseOptions = { sourceType: 'module', plugins: ['typescript', 'jsx'] } as const;
+const astCache = new Map<string, ReturnType<typeof import('@babel/parser').parse>>();
 const compile = (source, rel) => {
   const key = rel + source;
   if (!codeCache.has(key))
@@ -37,12 +39,18 @@ const compile = (source, rel) => {
 };
 
 function take(source, name) {
-  const node = parser.parse(source, { sourceType: 'module', plugins: ['typescript', 'jsx'] }).program.body.find(n => {
+  const key = JSON.stringify([source, parseOptions]);
+  let ast = astCache.get(key);
+  if (!ast) {
+    ast = parser.parse(source, parseOptions);
+    astCache.set(key, ast);
+  }
+  const node = ast.program.body.find(n => {
     const d = n.type === 'ExportNamedDeclaration' ? n.declaration : n;
     return (
       d &&
-      ((d.type === 'FunctionDeclaration' && d.body && d.id.name === name) ||
-        (d.type === 'VariableDeclaration' && d.declarations.some(x => x.id.name === name)))
+      ((d.type === 'FunctionDeclaration' && d.body && d.id?.name === name) ||
+        (d.type === 'VariableDeclaration' && d.declarations.some(x => x.id.type === 'Identifier' && x.id.name === name)))
     );
   });
   assert.ok(node, name);

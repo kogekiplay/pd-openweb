@@ -4,7 +4,7 @@ import 'antd';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Dropdown, Radio, SortableList } from 'ming-ui';
+import { Dropdown, Icon, Radio, SortableList } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import userAjax from 'src/api/user';
 import DepartmentFullName from 'src/components/UserInfoComponents/DepartmentFullName.jsx';
@@ -156,7 +156,7 @@ export default class UserBaseInfoSetting extends Component<any, any> {
             <div className="flex"></div>
             {editStatus && (isCard || !isDisabled) ? (
               <span className="deleteIcon textDisabled Font16" onClick={() => this.handleDeleteItem(item.id, isCard)}>
-                <i className="icon icon-close Hand" />
+                <Icon icon="close" className="Hand" />
               </span>
             ) : null}
           </div>
@@ -213,7 +213,7 @@ export default class UserBaseInfoSetting extends Component<any, any> {
         </span>
         {editStatus && (isCard || !isDisabled) ? (
           <span className="deleteIcon textDisabled Font16" onClick={() => this.handleDeleteItem(item.id, isCard)}>
-            <i className="icon icon-close Hand" />
+            <Icon icon="close" className="Hand" />
           </span>
         ) : null}
       </div>
@@ -227,7 +227,7 @@ export default class UserBaseInfoSetting extends Component<any, any> {
     if (!editStatus) {
       return (
         <div className="disabledAction mTop12 Hand">
-          <i className="icon icon-plus mRight5" />
+          <Icon icon="plus" className="mRight5" />
           <span>{_l('添加字段')}</span>
         </div>
       );
@@ -246,7 +246,7 @@ export default class UserBaseInfoSetting extends Component<any, any> {
         popup={() => this.renderAddFields(isCard)}
       >
         <div className="addFields colorPrimary mTop12 InlineBlock Hand">
-          <i className="icon icon-plus mRight5" />
+          <Icon icon="plus" className="mRight5" />
           <span>{_l('添加字段')}</span>
         </div>
       </Trigger>
@@ -294,7 +294,7 @@ export default class UserBaseInfoSetting extends Component<any, any> {
             {item.isMask && !item.hideMask ? maskValue(userInfo[item.id], item.id) : userInfo[item.id]}
             {item.isMask && !item.hideMask && !underName && (
               <span className="maskIcon" onClick={() => this.showMaskInfo(item)}>
-                <i className="icon icon-eye_off textDisabled" />
+                <Icon icon="eye_off" className="textDisabled" />
               </span>
             )}
           </Fragment>

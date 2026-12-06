@@ -6,8 +6,31 @@ import flowNode from '../../../api/flowNode';
 import { checkConditionsIsNull } from '../../utils';
 import { TriggerCondition } from '../components';
 
-export default class Branch extends Component<any, any> {
-  constructor(props) {
+interface BranchCondition {
+  fromValue?: unknown;
+  toValue?: unknown;
+}
+interface BranchProps {
+  processId: string;
+  selectNodeId: string;
+  selectNodeType: number;
+  instanceId?: string;
+  relationId?: string;
+  companyId: string;
+  isPlugin?: boolean;
+  flowInfo: { parentId?: string };
+  closeDetail: () => void;
+  updateNodeData: (data: unknown) => void;
+}
+interface BranchState {
+  data: BranchCondition[][];
+  name?: string;
+  controls: unknown[];
+  saveRequest: boolean;
+}
+
+export default class Branch extends Component<BranchProps, BranchState> {
+  constructor(props: BranchProps) {
     super(props);
     this.state = {
       data: [],
@@ -24,7 +47,7 @@ export default class Branch extends Component<any, any> {
       .then(result => {
         // 兼容空值情况
         if (instanceId) {
-          result.conditions.forEach(list => {
+          result.conditions.forEach((list: BranchCondition[]) => {
             list.forEach(item => {
               if (!item.fromValue) {
                 item.fromValue = _l('空');
@@ -62,7 +85,7 @@ export default class Branch extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = data => {
+  updateSource = (data: BranchCondition[][]) => {
     this.setState({ data });
   };
 

@@ -6,7 +6,13 @@ import { Button, Icon } from 'ming-ui';
 import ClickAway from 'ming-ui/components/ClickAway';
 import appGroupIntroPic from './images/appGroupIntro.gif';
 
-const UnwrappedAppGroupIntro = class AppGroupIntro extends Component<any, any> {
+interface AppGroupIntroProps {
+  className?: string | undefined;
+  addAppGroup: () => void;
+  onClose: () => void;
+}
+
+const UnwrappedAppGroupIntro = class AppGroupIntro extends Component<AppGroupIntroProps, any> {
   static override propTypes = {
     className: string,
     addAppGroup: func,
@@ -26,7 +32,7 @@ const UnwrappedAppGroupIntro = class AppGroupIntro extends Component<any, any> {
     document.body && document.body.removeEventListener('keydown', this.closeWhenPressEsc);
   }
 
-  override shouldComponentUpdate(nextProps) {
+  override shouldComponentUpdate(nextProps: AppGroupIntroProps) {
     return this.props.className !== nextProps.className;
   }
 
@@ -35,7 +41,7 @@ const UnwrappedAppGroupIntro = class AppGroupIntro extends Component<any, any> {
       this.props.onClose();
     }
   };
-  handleCloseClick = e => {
+  handleCloseClick = (e: import('react').MouseEvent) => {
     e.stopPropagation();
     this.props.onClose();
   };
@@ -60,7 +66,7 @@ const UnwrappedAppGroupIntro = class AppGroupIntro extends Component<any, any> {
               height: 36,
               padding: '0 var(--space-6)',
             }}
-            onClick={e => {
+            onClick={(e: import('react').MouseEvent) => {
               e.stopPropagation();
               addAppGroup();
             }}

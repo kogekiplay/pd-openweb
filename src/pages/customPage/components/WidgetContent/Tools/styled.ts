@@ -2,7 +2,7 @@ import styled from 'styled-components';
 
 export const TabsSettingPopover = styled.div`
   width: 300px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   .ant-input {
     height: 36px;
     border-radius: var(--radius-sm) !important;

@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import _ from 'lodash';
 
-export default function WeChatServiceAccountList(props) {
+export default function WeChatServiceAccountList(props: { weiXinInfo: ApiPayload[]; authLoading?: boolean | undefined; handleClick: (item: ApiPayload) => void }) {
   const { weiXinInfo, handleClick } = props;
 
   return (

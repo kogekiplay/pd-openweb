@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import { Dropdown } from 'antd';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { isEmptyValue } from 'src/utils/control';
 import { DropdownOverlay, DropdownPlaceholder } from '../styled';
 
@@ -32,7 +33,7 @@ export default function DropdownWrapper(props) {
       return (
         <Fragment>
           <div className="text overflow_ellipsis">{text}</div>
-          {icon && <i className={`icon-${icon} Font16`}></i>}
+          {icon && <Icon icon={icon} className="Font16" />}
         </Fragment>
       );
     }
@@ -41,14 +42,14 @@ export default function DropdownWrapper(props) {
       return (
         <Fragment>
           <div className="text overflow_ellipsis">{text}</div>
-          {icon && _.includes(value || [], item.value) && <i className={`icon-${icon} Font16`}></i>}
+          {icon && _.includes(value || [], item.value) && <Icon icon={icon} className="Font16" />}
         </Fragment>
       );
     }
 
     return (
       <Fragment>
-        {icon && <i className={`icon-${icon} Font16`}></i>}
+        {icon && <Icon icon={icon} className="Font16" />}
         <div className="text overflow_ellipsis">{text}</div>
       </Fragment>
     );
@@ -61,7 +62,7 @@ export default function DropdownWrapper(props) {
       popupRender={() => <DropdownOverlay>
           {searchable && (
             <div className="searchWrap" onClick={e => e.stopPropagation()}>
-              <i className="icon-search Font16 textSecondary"></i>
+              <Icon icon="search" className="Font16 textSecondary" />
               <input
                 name="dropdown"
                 autoComplete="off"
@@ -97,7 +98,7 @@ export default function DropdownWrapper(props) {
     >
       <DropdownPlaceholder>
         {renderPlaceholder()}
-        <i className="icon-arrow-down-border Font14 textTertiary"></i>
+        <Icon icon="arrow-down-border" className="Font14 textTertiary" />
       </DropdownPlaceholder>
     </Dropdown>
   );

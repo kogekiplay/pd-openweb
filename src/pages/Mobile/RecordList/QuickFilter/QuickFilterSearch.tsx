@@ -19,10 +19,10 @@ const SearchWrapper = styled.div`
     left: 16px;
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     padding: 0 !important;
     background-color: var(--color-background-primary);
-    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.16);
+    box-shadow: var(--shadow-lg);
     z-index: 2;
     display: flex !important;
     &.bottom70 {

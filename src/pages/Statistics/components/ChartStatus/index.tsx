@@ -30,7 +30,7 @@ export const Overload = () => {
   );
 };
 
-export const Abnormal = props => {
+export const Abnormal = (props: { isEdit?: boolean; status?: number }) => {
   const { isEdit, status } = props;
   const withoutPermission = (
     <div className="flex flexColumn valignWrapper textPlaceholder" style={style}>

@@ -21,7 +21,11 @@
     showTopBar: boolean;
   }
 
-  function loadLayoutResolver(): (input: PublicWorksheetLayoutInput) => PublicWorksheetLayoutState {
+  function loadPublicWorksheetExports(): {
+    resolvePublicWorksheetLayoutState: (input: PublicWorksheetLayoutInput) => PublicWorksheetLayoutState;
+    readDocThemeMode: () => 'light' | 'dark';
+    resolvePublicWorksheetCoverBgColor: (theme: string, themeMode: 'light' | 'dark') => string;
+  } {
     const compiled = transformFileSync(path.join(__dirname, 'PublicWorksheet.tsx'), {
       babelrc: false,
       plugins: ['@babel/plugin-transform-modules-commonjs'],
@@ -36,13 +40,14 @@
       if (req === 'react' || req === 'react/jsx-runtime' || req === 'lodash' || req === 'classnames' || req === 'prop-types') {
         return require(req);
       }
-      if (req === '@ant-design/colors') return { generate: () => ['#f0f5ff'] };
+      if (req === '@ant-design/colors') return require('@ant-design/colors');
       if (req === 'styled-components') return { __esModule: true, default: styledProxy };
       if (req === 'ming-ui') return { Button: noop, Dialog: noop, RichText: noop, ScrollView: noop, Skeleton: noop };
       if (req === 'ming-ui/components/DocumentTitle') return noop;
       if (req === 'worksheet/components/Basics') return { Absolute: noop, FormTopImgCon: noop };
       if (req === 'worksheet/components/ShareState') return { VerificationPass: noop };
       if (req === 'src/common/theme/palette') return { buildThemeVars: () => ({}), PLATFORM_PRIMARY: '#1677ff' };
+      if (req === 'src/common/theme/applyThemeVars') return { applyAppTheme: noop };
       if (req === './index.less') return {};
       return new Proxy(
         {},
@@ -54,11 +59,20 @@
 
     new Function('module', 'exports', 'require', compiled.code)(mod, mod.exports, localRequire);
     const resolver = mod.exports['resolvePublicWorksheetLayoutState'];
+    const readTheme = mod.exports['readDocThemeMode'];
+    const resolveCoverBg = mod.exports['resolvePublicWorksheetCoverBgColor'];
     assert.equal(typeof resolver, 'function', 'PublicWorksheet.tsx 必须导出 resolvePublicWorksheetLayoutState');
-    return resolver as (input: PublicWorksheetLayoutInput) => PublicWorksheetLayoutState;
+    assert.equal(typeof readTheme, 'function', 'PublicWorksheet.tsx 必须导出 readDocThemeMode');
+    assert.equal(typeof resolveCoverBg, 'function', 'PublicWorksheet.tsx 必须导出 resolvePublicWorksheetCoverBgColor');
+    return {
+      resolvePublicWorksheetLayoutState: resolver as (input: PublicWorksheetLayoutInput) => PublicWorksheetLayoutState,
+      readDocThemeMode: readTheme as () => 'light' | 'dark',
+      resolvePublicWorksheetCoverBgColor: resolveCoverBg as (theme: string, themeMode: 'light' | 'dark') => string,
+    };
   }
 
-  const resolvePublicWorksheetLayoutState = loadLayoutResolver();
+  const { resolvePublicWorksheetLayoutState, readDocThemeMode, resolvePublicWorksheetCoverBgColor } =
+    loadPublicWorksheetExports();
 
   // 1. 无封面默认（layout=1）：进入紧凑无封面态，去掉大蓝头，展示 4px 主题色顶细线
   assert.deepEqual(
@@ -291,8 +305,21 @@
   );
   assert.match(
     fillTsx,
-    /new\s+TinyColor\(themeBgColor\)\.isDark\(\)\s*\?\s*'var\(--color-white\)'\s*:\s*'var\(--color-text-primary\)'/,
-    '浅色主题提交按钮字色必须回退至高对比语义变量 var(--color-text-primary)',
+    /new\s+TinyColor\(themeBgColor\)\.isDark\(\)\s*\?\s*'var\(--color-white\)'\s*:\s*'var\(--color-black\)'/,
+    '浅色主题提交按钮字色必须固定深墨色 var(--color-black)，防止暗色模式下反转失明',
+  );
+  // 9. P0-USER 暗色模式回放验证
+  assert.equal(readDocThemeMode(), 'light', '无 DOM 沙箱下 readDocThemeMode 应安全回退为 light');
+  const lightCoverBg = resolvePublicWorksheetCoverBgColor('#1677ff', 'light');
+  const darkCoverBg = resolvePublicWorksheetCoverBgColor('#1677ff', 'dark');
+  assert.notEqual(darkCoverBg, lightCoverBg, '暗色有封面态底色不得复用亮色阶 generate(theme)[0]');
+  assert.match(darkCoverBg, /^#[0-3]/i, '暗色有封面态底色应为深色夜幕阶');
+  assert.equal(/buildThemeVars\([^,]+,\s*'light'\)/.test(publicTsx), false, 'PublicWorksheet 不得硬编码 buildThemeVars(..., "light")');
+  assert.match(indexLess, /\[data-theme='dark'\][\s\S]*?\.publicWorksheetLogo/, '暗色模式必须为透明企业 Logo 提供浅色衬底');
+  assert.match(
+    indexLess,
+    /\[data-theme='dark'\][\s\S]*?\.customMobileFormContainer[\s\S]*?var\(--color-background-input\)/,
+    '暗色模式下公开表单输入与单多选胶囊必须统一为 var(--color-background-input)',
   );
   assert.match(
     indexLess,

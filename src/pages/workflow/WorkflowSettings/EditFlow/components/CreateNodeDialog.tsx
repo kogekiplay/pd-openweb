@@ -1501,8 +1501,9 @@ export default class CreateNodeDialog extends Component<any, any> {
       <Fragment>
         <div className="createNodeDialogHeader flexRow" style={{ background: selectItem.iconColor }}>
           <div className="flex Font18">
-            <i
-              className="icon-backspace Font20 pointer"
+            <Icon
+              icon="backspace"
+              className="Font20 pointer"
               onClick={() =>
                 this.setState({ selectItem: null, selectSecond: false }, () => {
                   this.contentScroll.scrollTo({ top: this.cacheScrollTop });
@@ -1512,7 +1513,7 @@ export default class CreateNodeDialog extends Component<any, any> {
             <span className="mLeft10">{selectItem.name}</span>
           </div>
 
-          <i className="icon-delete Font18 mLeft5" onClick={() => selectAddNodeId('')} />
+          <Icon icon="delete" className="Font18 mLeft5" onClick={() => selectAddNodeId('')} />
         </div>
 
         <div className="flex overflowHidden">
@@ -1722,7 +1723,7 @@ export default class CreateNodeDialog extends Component<any, any> {
               className="createNodeFooterBtn hoverColorPrimary pointer"
               onClick={() => window.open(pathCompletion('/plugin/node'))}
             >
-              <i className="icon-task-new-detail Font12" />
+              <Icon icon="task-new-detail" className="Font12" />
               <span className="mLeft5 Font14 bold">{_l('添加插件')}</span>
             </div>
           )}
@@ -1734,7 +1735,7 @@ export default class CreateNodeDialog extends Component<any, any> {
             tab === 2
           ) && (
             <div className="createNodeFooterBtn hoverColorPrimary pointer" onClick={() => selectCopy(flowInfo.id)}>
-              <i className="icon-copy Font14" />
+              <Icon icon="copy" className="Font14" />
               <span className="mLeft5 Font14 bold">{_l('复制节点')}</span>
             </div>
           )}
@@ -1780,8 +1781,9 @@ export default class CreateNodeDialog extends Component<any, any> {
 
             <div className="createNodeSearchLine mLeft20 mRight20" />
 
-            <i
-              className="icon-delete Font18 textTertiary hoverColorPrimary pointer"
+            <Icon
+              icon="delete"
+              className="Font18 textTertiary hoverColorPrimary pointer"
               onClick={() => selectAddNodeId('')}
             />
           </div>
@@ -1828,7 +1830,7 @@ export default class CreateNodeDialog extends Component<any, any> {
                             {mode === 1 && <div className="Font12 textTertiary breakAll mTop4">{item.describe}</div>}
                           </div>
 
-                          {item.secondList && <i className="icon-arrow-right-border Font16 textDisabled mLeft12" />}
+                          {item.secondList && <Icon icon="arrow-right-border" className="Font16 textDisabled mLeft12" />}
                         </li>
                       );
                     })}

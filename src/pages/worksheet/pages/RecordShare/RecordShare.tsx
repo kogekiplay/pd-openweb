@@ -6,6 +6,15 @@ import CreateByMingDaoYun from 'src/components/CreateByMingDaoYun';
 import PublicAppLangDropdown from 'src/components/PublicAppLangDropdown';
 import { browserIsMobile } from 'src/utils/common';
 
+interface RecordShareData {
+  appId: string;
+  projectId: string;
+  worksheetId: string;
+  rowId: string;
+  viewId?: string;
+  appIconColor?: string;
+}
+
 const isMobile = browserIsMobile();
 const Con = styled.div`
   height: 100vh;
@@ -54,7 +63,7 @@ const LoadableMobileRecordInfoModal = lazy(() =>
 );
 const LoadableRecordInfoWrapper = lazy(() => import('worksheet/common/recordInfo/RecordInfoWrapper'));
 
-const RecordShare = props => {
+const RecordShare = (props: { data: RecordShareData }) => {
   const { data } = props;
   const { appId, projectId, worksheetId, rowId, viewId, appIconColor } = data;
   const [refreshKey, setRefreshKey] = useState(0);

@@ -29,7 +29,7 @@ const ChildTableComp = connect((state: ChildTableState) => ({
         {_l('加载失败')}
         <button
           type="button"
-          className="ThemeColor Hand"
+          className="colorPrimary Hand"
           style={{ marginInlineStart: 'var(--space-2)' }}
           disabled={retrying || baseLoading || store.getState().dataLoading}
           onClick={onRetry}

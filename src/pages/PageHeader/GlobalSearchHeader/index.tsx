@@ -39,7 +39,12 @@ const PAGE_HEADER_ROUTE = {
   user: ['user', '/user_:userId?'],
   search: ['/search'],
 };
-let GlobalSearchHeader = class GlobalSearchHeader extends Component<any, any> {
+interface GlobalSearchHeaderProps {
+  path?: string | string[] | undefined;
+  search?: string | undefined;
+}
+
+let GlobalSearchHeader = class GlobalSearchHeader extends Component<GlobalSearchHeaderProps, any> {
   static override propTypes = {};
   static defaultProps = {};
   override state = {
@@ -49,7 +54,7 @@ let GlobalSearchHeader = class GlobalSearchHeader extends Component<any, any> {
   };
 
   override componentDidMount() {
-    const urlParam = getRequest(this.props.search);
+    const urlParam = getRequest(this.props.search) as ReturnType<typeof getRequest> & { search_key?: string; search_type?: string };
     this.setState({
       searchKey: urlParam.search_key || undefined,
       searchValue: urlParam.search_key || undefined,
@@ -73,7 +78,7 @@ let GlobalSearchHeader = class GlobalSearchHeader extends Component<any, any> {
   onSearch = () => {
     const { searchValue, searchKey } = this.state;
     if (searchValue === searchKey) return;
-    const urlParam = getRequest(this.props.search);
+    const urlParam = getRequest(this.props.search) as ReturnType<typeof getRequest> & { search_key?: string; search_type?: string };
     this.setState({
       searchKey: searchValue,
     });

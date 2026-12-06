@@ -21,7 +21,7 @@ const ModalWrap = styled(Popup)`
     color: var(--color-error-text);
   }
   .warning {
-    color: #fb0;
+    color: var(--color-warning);
   }
   .info {
     color: var(--color-primary-focus);
@@ -33,7 +33,7 @@ const ModalWrap = styled(Popup)`
     .btnItem {
       background-color: var(--color-primary-solid);
       height: 36px;
-      border-radius: 18px;
+      border-radius: var(--radius-pill);
       margin-right: 15px;
       text-align: center;
       color: var(--color-white);
@@ -49,7 +49,7 @@ const ModalWrap = styled(Popup)`
     width: 24px;
     height: 24px;
     line-height: 24px;
-    border-radius: 12px;
+    border-radius: var(--radius-circle);
     background-color: var(--color-border-secondary);
   }
 `;
@@ -65,7 +65,7 @@ const BatchModalWrap = styled.div`
     color: var(--color-error-text);
   }
   .warning {
-    color: #fb0;
+    color: var(--color-warning);
   }
   .info {
     color: var(--color-primary-focus);

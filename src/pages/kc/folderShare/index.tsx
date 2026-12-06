@@ -24,6 +24,8 @@ var fileItemTpl = doT.template(fileItemHtml);
 interface ShareFolderFields {
   data: {
     currentFolderId: string;
+    folderRequestId: number;
+    isOpeningFolder: boolean;
     isLoadingMore: boolean;
     page: number;
     pageNum: number;
@@ -53,6 +55,8 @@ function ShareFolder(this: ShareFolderInstance, options?) {
   };
   this.data = {
     currentFolderId: '',
+    folderRequestId: 0,
+    isOpeningFolder: false,
     isLoadingMore: false,
     page: 0,
     pageNum: 20,
@@ -109,8 +113,8 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
            看到的就是一个空壳页。
            现在等文件夹列表加载完，从列表里取这个节点，走和在列表里点击完全相同的预览调用（shareFolderId 放在第二个
            参数里 —— 预览组件只从那里读，原先这里放在第一个参数里，是读不到的）。目标不在第一页里就只打开文件夹。 */
-        this.openFolder(hashId).then(() => {
-          if (!hashParams.preview) return;
+        this.openFolder(hashId).then(opened => {
+          if (!opened || !hashParams.preview) return;
           const node = SF.data.list.find(item => item.id === hashParams.preview);
           if (!node) return;
           if (SF.options.isMobile) {
@@ -123,8 +127,7 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
           }
         });
       } else {
-        this.renderList([this.rootNode]);
-        this.$container.find('.path').text(_l('全部文件'));
+        this.openRoot();
       }
 
       $('title').text(this.rootNode.name);
@@ -169,14 +172,8 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
       var contentHeight = $('.shareFolderCon .main .fileList').height();
       var listCount = SF.data.listCount;
       var renderedCount = SF.data.list.length;
-      if (contentHeight - scrollTop - conHeight < 30) {
-        if (!SF.data.isLoadingMore && renderedCount < listCount) {
-          SF.loadMoreNodes();
-          var $loadingCon = $(
-            '<div id="loadingCon"><div class="scaleBox"></div>' + loading + '<div class="scaleBox"></div></div>',
-          );
-          SF.$fileList.append($loadingCon);
-        }
+      if (contentHeight - scrollTop - conHeight < 30 && renderedCount < listCount) {
+        SF.loadMoreNodes();
       }
     });
     this.$container.find('.main').on('touchmove', function (e) {
@@ -229,8 +226,7 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
         if (id) {
           SF.openFolder(id);
         } else if (id === '') {
-          SF.renderList([SF.rootNode]);
-          SF.$container.find('.path').text(_l('全部文件'));
+          SF.openRoot();
         }
       },
       false,
@@ -302,21 +298,32 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
       shareFolderId: SF.rootNode.id,
     });
   },
-  loadMoreNodes: function () {
-    var SF = this;
-    var page = SF.data.page;
-    var currentId = this.data.currentFolderId;
-    page++;
-    SF.data.isLoadingMore = true;
-    SF.getNodes(currentId, page, 20)
-      .then(function (data) {
-        SF.$container.find('#loadingCon').remove();
-        SF.data.list = SF.data.list.concat(data.list);
-        SF.renderList(SF.data.list);
-        SF.data.isLoadingMore = false;
-        SF.data.page = page;
-      })
-      .catch(function () {});
+  loadMoreNodes: async function () {
+    if (this.data.isOpeningFolder || this.data.isLoadingMore) return;
+
+    const { folderRequestId, currentFolderId, pageNum } = this.data;
+    const page = this.data.page + 1;
+    const $loadingCon = $(
+      '<div id="loadingCon"><div class="scaleBox"></div>' + loading + '<div class="scaleBox"></div></div>',
+    );
+    this.data.isLoadingMore = true;
+    this.$fileList.append($loadingCon);
+    try {
+      const data = await this.getNodes(currentFolderId, page, pageNum);
+      if (folderRequestId !== this.data.folderRequestId) return;
+
+      this.data.list = this.data.list.concat(data.list);
+      this.data.listCount = data.totalCount;
+      this.renderList(this.data.list);
+      this.data.page = page;
+    } catch {
+      // 下次滚动会重试同一页。
+    } finally {
+      if (folderRequestId === this.data.folderRequestId) {
+        this.data.isLoadingMore = false;
+      }
+      $loadingCon.remove();
+    }
   },
   renderFrame() {
     var SF = this;
@@ -396,33 +403,52 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
       })
       .join('');
   },
-  /** 返回加载完成的 Promise（失败也会 resolve），init 里带 preview 的链接要等列表到了再预览 */
-  openFolder: function (id) {
-    var SF = this;
-    this.data.currentFolderId = id;
-    SF.globalLoading();
-    return SF.getNodes(id, 0, 20)
-      .then(function (data) {
-        SF.data.list = data.list;
-        SF.renderList(SF.data.list);
-        SF.renderPath(data.position);
-      })
-      .catch(function () {});
+  openRoot() {
+    this.data.folderRequestId++;
+    this.data.isOpeningFolder = false;
+    this.data.isLoadingMore = false;
+    this.data.currentFolderId = this.rootNode.id;
+    this.data.page = 0;
+    this.data.list = [this.rootNode];
+    this.data.listCount = this.data.list.length;
+    this.renderList(this.data.list);
+    this.$container.find('.path').text(_l('全部文件'));
   },
-  getNodes: function (id, page, pageNum) {
-    var SF = this;
-    return shareFolderAjax
-      .getNodesByShareFolderId({
-        shareFolderId: SF.rootNode.id,
-        rootType: 3,
-        parentId: id,
-        skip: page * pageNum,
-        limit: pageNum,
-      })
-      .then(function (data) {
-        SF.data.listCount = data.totalCount;
-        return data;
-      });
+  /** 带 preview 的链接只在当前目录加载成功后预览。 */
+  openFolder: async function (id: string) {
+    const folderRequestId = ++this.data.folderRequestId;
+    this.data.isOpeningFolder = true;
+    this.data.isLoadingMore = false;
+    this.$fileList.find('#loadingCon').remove();
+    const $loadingCon = this.globalLoading();
+    try {
+      const data = await this.getNodes(id, 0, this.data.pageNum);
+      if (folderRequestId !== this.data.folderRequestId) return false;
+
+      this.data.currentFolderId = id;
+      this.data.page = 0;
+      this.data.list = data.list;
+      this.data.listCount = data.totalCount;
+      this.renderList(this.data.list);
+      this.renderPath(data.position);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      if (folderRequestId === this.data.folderRequestId) {
+        this.data.isOpeningFolder = false;
+      }
+      $loadingCon.remove();
+    }
+  },
+  getNodes: function (id: string, page: number, pageNum: number) {
+    return shareFolderAjax.getNodesByShareFolderId({
+      shareFolderId: this.rootNode.id,
+      rootType: 3,
+      parentId: id,
+      skip: page * pageNum,
+      limit: pageNum,
+    });
   },
   globalLoading: function () {
     var SF = this;
@@ -432,6 +458,7 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
 
     SF.$globalLoading = $('<div class="globalLoading">' + loading + '</div>');
     SF.$fileList.append(SF.$globalLoading);
+    return SF.$globalLoading;
   },
   renderStatus: function (status) {
     var SF = this;

@@ -11,6 +11,11 @@ import type { FormControl } from 'src/utils/controlTypes';
 import { DisplayMode, SettingItem } from '../../../styled';
 import { getAdvanceSetting, getControlsSorts, handleAdvancedSettingChange } from '../../../util/setting';
 
+interface MobileSubListProps {
+  data: FormControl & { showControls?: string[]; relationControls?: FormControl[] };
+  onChange: (data: FormControl) => void;
+}
+
 const MobileSubListWrap = styled.div`
   .targetEle .Dropdown--input {
     display: flex;
@@ -66,11 +71,11 @@ const FIELD_DISPLAY_OPTIONS = [
 ];
 
 // 移动端设置
-export default function MobileSubList({ data, onChange }) {
-  const { showControls = [], relationControls = [] }: { relationControls: FormControl[]; [key: string]: any } = data;
+export default function MobileSubList({ data, onChange }: MobileSubListProps) {
+  const { showControls = [], relationControls = [] } = data;
   let { h5showtype = '1', h5abstractids, h5height, columnnum, showtitleid } = getAdvanceSetting(data);
   const columnNum = columnnum || '1';
-  const abstractIds = safeParse(h5abstractids || '[]').filter(i => _.find(relationControls, r => r.controlId === i));
+  const abstractIds = safeParse(h5abstractids || '[]').filter((i: string) => _.find(relationControls, r => r.controlId === i));
 
   const filterControls = relationControls.filter(i => _.includes(showControls, i.controlId));
   const setTitleControls = relationControls.filter(i => !_.includes(ALL_SYS, i.controlId)).filter(canSetAsTitle);
@@ -165,7 +170,7 @@ export default function MobileSubList({ data, onChange }) {
               controlsSorts={getControlsSorts(data, filterControls, 'h5abstractids')}
               showOperate={false}
               dragable={true}
-              onChange={({ newShowControls, newControlSorts }) => {
+              onChange={({ newShowControls, newControlSorts }: { newShowControls: string[]; newControlSorts: string[] }) => {
                 const nextSortControls = newControlSorts.filter(item => _.includes(newShowControls, item));
                 onChange(handleAdvancedSettingChange(data, { h5abstractids: JSON.stringify(nextSortControls) }));
               }}

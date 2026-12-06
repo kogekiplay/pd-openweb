@@ -18,7 +18,7 @@ const Header = styled.div`
 
 const PayChannelItem = styled.div`
   background: var(--color-background-primary);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border-secondary);
   margin: 0 120px;
   padding: var(--space-5) var(--space-6);
@@ -31,7 +31,7 @@ const PayChannelItem = styled.div`
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     color: var(--color-white);
     margin-right: 10px;
     &.wechatBgColor {

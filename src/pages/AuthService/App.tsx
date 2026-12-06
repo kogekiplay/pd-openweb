@@ -21,9 +21,11 @@ const AUTH_ROUTES: [string[], any][] = [
   [['/register', '/linkInvite', '/join', '/enterpriseregister', '/enterpriseRegister'], Register],
 ];
 
-function LoginContain(props) {
+type LoginHistory = ReturnType<typeof import('src/router/routeProps').useRouteProps>['history'];
+
+function LoginContain(props: { history: LoginHistory }) {
   useEffect(() => {
-    window.reactRouterHistory = props.history;
+    (window as Window & { reactRouterHistory?: LoginHistory }).reactRouterHistory = props.history;
   }, []);
 
   return (

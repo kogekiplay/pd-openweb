@@ -30,11 +30,11 @@ const DataSourceWrapper = styled.div`
   }
 `;
 
-export default function DataSource(props) {
+export default function DataSource(props: { currentProjectId?: string | undefined; [key: string]: unknown }) {
   const [flag, refreshComponents] = useState(+new Date());
   const [selectModalVisible, setSelectModalVisible] = useState(false);
   const [addSourceVisible, setAddSourceVisible] = useState(false);
-  const [dataSource, setDataSource] = useState();
+  const [dataSource, setDataSource] = useState<{ projectId: string }>();
 
   return (
     <DataSourceWrapper className="flexColumn h100">
@@ -56,9 +56,9 @@ export default function DataSource(props) {
 
       {selectModalVisible && (
         <SourceSelectModal
-          projectId={props.currentProjectId}
+          projectId={props.currentProjectId!}
           isCreateConnector={false}
-          onChange={data => {
+          onChange={(data: { projectId: string }) => {
             setDataSource(data);
             setAddSourceVisible(true);
             setSelectModalVisible(false);

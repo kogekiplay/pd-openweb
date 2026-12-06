@@ -65,12 +65,12 @@ const Wrap = styled.div`
 `;
 
 export default class PaginationWrap extends Component<any, any> {
-  constructor(props) {
+  constructor(props: PaginationWrap['props']) {
     super(props);
     this.state = {};
   }
 
-  itemRender(_current: number, type: 'next' | 'prev' | 'page' | 'jump-prev' | 'jump-next', originalElement) {
+  itemRender(_current: number, type: 'next' | 'prev' | 'page' | 'jump-prev' | 'jump-next', originalElement: import('react').ReactNode) {
     if (type === 'prev') {
       return <a className="page">{_l('上一页')}</a>;
     }

@@ -351,9 +351,9 @@ export default function CustomPageHeader(props) {
         })}
         style={{
           zIndex: hasPageBg ? 0 : 2,
-          '--title-color': isDarkTheme ? '#ffffffcc' : '#333',
-          '--icon-color': isDarkTheme ? '#ffffffcc' : '#757575a1',
-          '--icon-hover-color': isDarkTheme ? '#ffffff' : 'var(--color-primary)',
+          '--title-color': isDarkTheme ? '#ffffffcc' : 'var(--color-text-primary)',
+          '--icon-color': isDarkTheme ? '#ffffffcc' : 'var(--color-text-tertiary)',
+          '--icon-hover-color': isDarkTheme ? 'var(--color-white)' : 'var(--color-primary)',
           backgroundColor: backgroundColor,
         }}
       >

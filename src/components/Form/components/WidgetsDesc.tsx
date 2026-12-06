@@ -9,12 +9,17 @@ export interface WidgetsDescState {
   isShow: boolean;
 }
 
-class WidgetsDesc extends React.Component<any, WidgetsDescState> {
+interface WidgetsDescProps {
+  item: { desc?: string | undefined, type?: number | undefined, isSubList?: boolean | undefined };
+  from: number;
+}
+
+class WidgetsDesc extends React.Component<WidgetsDescProps, WidgetsDescState> {
   declare formcon: HTMLSpanElement | null | undefined;
   declare formconMoreDesc: HTMLSpanElement | null | undefined;
   declare formconBox: HTMLSpanElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: WidgetsDescProps) {
     super(props);
     this.state = {
       isShow: false,
@@ -27,7 +32,7 @@ class WidgetsDesc extends React.Component<any, WidgetsDescState> {
     }
   }
 
-  override shouldComponentUpdate(nextProps, nextState) {
+  override shouldComponentUpdate(nextProps: WidgetsDescProps, nextState: WidgetsDescState) {
     if (
       !_.isEqual(_.pick(nextProps, ['desc']), _.pick(this.props, ['desc'])) ||
       !_.isEqual(_.pick(nextState, ['isShow']), _.pick(this.state, ['isShow']))

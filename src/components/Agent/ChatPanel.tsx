@@ -2354,7 +2354,7 @@ export default function ChatPanel({
       <Wrap $dock={builderSplit}>
         <ConversationArea>
           {shareEnabled && messages.length > 0 && !submitting && (
-            <div className="flexRow alignItemsCenter pAll8" style={{ gap: 12 }}>
+            <div className="flexRow alignItemsCenter" style={{ padding: 'var(--space-2)', gap: 12 }}>
               <Button
                 type="text"
                 onClick={() => {

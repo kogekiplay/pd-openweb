@@ -72,7 +72,7 @@ const PanelWrap = styled.div`
   .indexBar {
     width: 22px;
     padding: var(--space-3) var(--space-1);
-    border-left: 1px solid var(--border-color);
+    border-left: 1px solid var(--color-border-primary);
     display: flex;
     flex-direction: column;
     align-items: center;

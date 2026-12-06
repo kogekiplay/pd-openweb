@@ -9,25 +9,14 @@
  *   单聊 → `ajax.createGroup({groupname:'', accountIds})`；两者都按「排除自己」的**原判断**过滤。
  * - `createDiscussion`：无 accountid 且只选了自己 → 直接 `cb(accounts,false)` 且**不发请求**；
  *   否则过滤后补 accountid，发 `ajax.createDiscussion`，成功 `cb(data,true)`。
- * 本 spec 从**真实源码**抽出这些函数执行（不复制、不改产品源码），宿主/网络全部记录桩。
+ * 本 spec 执行真实旧版和当前模块，宿主、选人器和网络使用记录桩。
  *
- * 【自包含】按 `tsconfig.tools.json` 口径：不静态 import 产品模块，由 harness 读源码 + babel 抽函数。
+ * 【自包含】按 `tsconfig.tools.json` 口径：不静态 import 产品模块，由 harness 读源码并编译。
  */
-
 import type { SpecHarness } from '../../../../scripts/spec-harness';
 
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
 const harness: SpecHarness = require('../../../../scripts/spec-harness.ts');
-
-interface BabelNode {
-  type: string;
-  declarations?: BabelNode[];
-  id?: { name?: string } | null;
-  init?: BabelNode | null;
-  start?: number | null;
-  end?: number | null;
-  [key: string]: unknown;
-}
 
 const TARGET = 'src/pages/chat/utils/group.ts';
 
@@ -40,114 +29,69 @@ interface SelectedUser {
   egroup?: string;
 }
 
-interface Env {
-  dialogSelectUser: (param: Record<string, unknown>) => void;
-  ajax: {
-    addMembers: (param: { groupId?: string; accountIds: string[] }) => Promise<unknown>;
-    createGroup: (param: { groupname: string; accountIds: string[] }) => Promise<unknown>;
-    createDiscussion: (param: { accountIds: string[] }) => Promise<unknown>;
-  };
-  existAccountHint: (data: unknown) => void;
-  account: { accountId: string };
-}
-
 interface Script {
-  showInviteBox: (options: Record<string, unknown>) => void;
+  showInviteBox: (options: Record<string, unknown>) => Promise<void> | void;
   addGroupMembers: (session: { id?: string; type?: number; projectId?: string }) => void;
-  createDiscussion: (
-    accountid?: string,
-    cb?: (accounts: SelectedUser[], isCreated: boolean) => void,
-  ) => void;
+  createDiscussion: (accountid?: string, cb?: (accounts: SelectedUser[], isCreated: boolean) => void) => void;
 }
 
-function extract(): (
-  dialogStub: Env['dialogSelectUser'],
-  ajaxStub: Env['ajax'],
-  hint: Env['existAccountHint'],
-  mdStub: { global: { Account: { accountId: string } } },
-  constant: { SESSIONTYPE_GROUP: number; SESSIONTYPE_USER: number },
-  requireStub: (name: string) => unknown,
-) => Script {
-  const source = harness.readSource(TARGET);
-  const ast = harness.parser.parse(source, { sourceType: 'module', plugins: ['jsx'] }) as unknown as {
-    program: { body: BabelNode[] };
-  };
-  const wanted = ['showInviteBox', 'addGroupMembers', 'createDiscussion'];
-  const found: Record<string, string> = {};
-  const visit = (node: BabelNode | null | undefined): void => {
-    if (!node || typeof node !== 'object') return;
-    if (node.type === 'VariableDeclarator' && node.id && node.id.name && wanted.includes(node.id.name)) {
-      const init = node.init;
-      if (init && typeof init.start === 'number' && typeof init.end === 'number') {
-        found[node.id.name] = source.slice(init.start, init.end);
-      }
-    }
-    for (const key of Object.keys(node)) {
-      if (key === 'start' || key === 'end' || key === 'loc') continue;
-      const value = node[key];
-      if (Array.isArray(value)) {
-        for (const child of value) visit(child as BabelNode);
-      } else if (value && typeof value === 'object' && typeof (value as BabelNode).type === 'string') {
-        visit(value as BabelNode);
-      }
-    }
-  };
-  visit(ast.program as unknown as BabelNode);
-  const missing = wanted.filter((name) => !found[name]);
-  if (missing.length) throw new Error(`真实源码里没有找到函数：${missing.join(', ')}`);
-  const body = wanted.map((name) => `var ${name} = ${found[name]};`).join('\n');
-  const transformed = harness.transformSync(body, { filename: 'group-snippet.tsx' });
-  if (!transformed || typeof transformed.code !== 'string') throw new Error('babel 未能转换抽出的函数片段');
-  const code = transformed.code.replace(/^['"]use strict['"];\s*/, '');
-  return new Function(
-    'dialogSelectUser',
-    'ajax',
-    'existAccountHint',
-    'md',
-    'Constant',
-    'require',
-    `${code}\nreturn { showInviteBox, addGroupMembers, createDiscussion };`,
-  ) as (
-    dialogStub: Env['dialogSelectUser'],
-    ajaxStub: Env['ajax'],
-    hint: Env['existAccountHint'],
-    mdStub: { global: { Account: { accountId: string } } },
-    constant: { SESSIONTYPE_GROUP: number; SESSIONTYPE_USER: number },
-    requireStub: (name: string) => unknown,
-  ) => Script;
+function compile(source: string) {
+  const result = harness.transformSync(`${source}\nexport { showInviteBox };`, {
+    filename: TARGET,
+    plugins: ['@babel/plugin-transform-dynamic-import', '@babel/plugin-transform-modules-commonjs'],
+  });
+  assert.ok(result?.code);
+  return new Function('exports', 'require', 'md', '_l', 'alert', result.code);
 }
 
-const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+const current = compile(harness.readSource(TARGET));
+const legacy = compile(
+  require('node:child_process').execFileSync('git', ['show', `6c27977cd6:${TARGET}`], { encoding: 'utf8' }),
+);
 
-function make(): {
-  script: Script;
-  dialogCalls: Record<string, unknown>[];
-  ajaxCalls: { name: string; param: Record<string, unknown> }[];
-  hints: unknown[];
-} {
+const flush = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0));
+
+function make(run = current, pickerFailures = 0) {
+  const script = {} as Script;
   const dialogCalls: Record<string, unknown>[] = [];
   const ajaxCalls: { name: string; param: Record<string, unknown> }[] = [];
   const hints: unknown[] = [];
+  const alerts: unknown[][] = [];
+  const imports: string[] = [];
   const record = (name: string) => (param: Record<string, unknown>) => {
     ajaxCalls.push({ name, param });
     return Promise.resolve({ created: true });
   };
-  const create = extract();
-  const script = create(
-    (param) => dialogCalls.push(param),
-    {
-      addMembers: record('addMembers') as Env['ajax']['addMembers'],
-      createGroup: record('createGroup') as Env['ajax']['createGroup'],
-      createDiscussion: record('createDiscussion') as Env['ajax']['createDiscussion'],
-    },
-    (data) => hints.push(data),
-    { global: { Account: { accountId: 'me' } } },
-    { SESSIONTYPE_GROUP: 1, SESSIONTYPE_USER: 2 },
+  const dialogSelectUser = (param: Record<string, unknown>) => dialogCalls.push(param);
+  run(
+    script,
     (name: string) => {
-      throw new Error(`抽取片段里出现了未预期的依赖：${name}`);
+      switch (name) {
+        case 'ming-ui/functions':
+          return { dialogSelectUser };
+        case 'ming-ui/functions/dialogSelectUser':
+          imports.push(name);
+          if (pickerFailures-- > 0) throw new Error('fixture chunk load failed');
+          return { __esModule: true, default: dialogSelectUser };
+        case './ajax':
+          return {
+            addMembers: record('addMembers'),
+            createGroup: record('createGroup'),
+            createDiscussion: record('createDiscussion'),
+          };
+        case './constant':
+          return { SESSIONTYPE_GROUP: 1, SESSIONTYPE_USER: 2 };
+        case 'src/utils/inviteCommon':
+          return { existAccountHint: (data: unknown) => hints.push(data) };
+        default:
+          throw new Error(`未预期的依赖：${name}`);
+      }
     },
+    { global: { Account: { accountId: 'me' } } },
+    (message: string) => message,
+    (...args: unknown[]) => alerts.push(args),
   );
-  return { script, dialogCalls, ajaxCalls, hints };
+  return { script, dialogCalls, ajaxCalls, hints, alerts, imports };
 }
 
 const checks: { name: string; run: () => Promise<void> | void }[] = [];
@@ -155,10 +99,15 @@ function check(name: string, run: () => Promise<void> | void): void {
   checks.push({ name, run });
 }
 
-check('showInviteBox：默认过滤当前账号；显式 filterList 优先；回调仅在传入函数时转发', () => {
+check('showInviteBox：默认过滤当前账号；显式 filterList 优先；回调仅在传入函数时转发', async () => {
   const h = make();
   const received: unknown[] = [];
-  h.script.showInviteBox({ sourceId: 's1', fromType: 1, projectId: 'p1', callback: (d: unknown) => received.push(d) });
+  await h.script.showInviteBox({
+    sourceId: 's1',
+    fromType: 1,
+    projectId: 'p1',
+    callback: (d: unknown) => received.push(d),
+  });
   assert.equal(h.dialogCalls.length, 1);
   const param = h.dialogCalls[0] as {
     sourceId: string;
@@ -175,10 +124,12 @@ check('showInviteBox：默认过滤当前账号；显式 filterList 优先；回
   assert.deepEqual(received, [[{ accountId: 'u1' }]], '转发选择结果');
 });
 
-check('showInviteBox：显式 filterList 覆盖默认值；无 callback 时静默', () => {
+check('showInviteBox：显式 filterList 覆盖默认值；无 callback 时静默', async () => {
   const h = make();
-  h.script.showInviteBox({ sourceId: 's2', fromType: 0, filterList: ['a', 'b'] });
-  const param = h.dialogCalls[0] as { SelectUserSettings: { filterAccountIds: string[]; callback: (d: unknown[]) => void } };
+  await h.script.showInviteBox({ sourceId: 's2', fromType: 0, filterList: ['a', 'b'] });
+  const param = h.dialogCalls[0] as {
+    SelectUserSettings: { filterAccountIds: string[]; callback: (d: unknown[]) => void };
+  };
   assert.deepEqual(param.SelectUserSettings.filterAccountIds, ['a', 'b']);
   param.SelectUserSettings.callback([{ accountId: 'x' }]);
 });
@@ -186,9 +137,12 @@ check('showInviteBox：显式 filterList 覆盖默认值；无 callback 时静�
 check('addGroupMembers（群聊）：邀请结果过滤后 addMembers，并 existAccountHint(回执)', async () => {
   const h = make();
   h.script.addGroupMembers({ id: 'g1', type: 1, projectId: 'p1' });
-  const settings = (h.dialogCalls[0] as {
-    SelectUserSettings: { callback: (users: SelectedUser[]) => void };
-  }).SelectUserSettings;
+  await flush();
+  const settings = (
+    h.dialogCalls[0] as {
+      SelectUserSettings: { callback: (users: SelectedUser[]) => void };
+    }
+  ).SelectUserSettings;
   settings.callback([
     { accountId: 'u1', fullname: '甲' },
     { accountId: 'u2', fullname: '乙' },
@@ -202,9 +156,12 @@ check('addGroupMembers（群聊）：邀请结果过滤后 addMembers，并 exis
 check('addGroupMembers（单聊）：走 createGroup（空群名）', async () => {
   const h = make();
   h.script.addGroupMembers({ id: 's1', type: 2, projectId: 'p1' });
-  const settings = (h.dialogCalls[0] as {
-    SelectUserSettings: { callback: (users: SelectedUser[]) => void };
-  }).SelectUserSettings;
+  await flush();
+  const settings = (
+    h.dialogCalls[0] as {
+      SelectUserSettings: { callback: (users: SelectedUser[]) => void };
+    }
+  ).SelectUserSettings;
   settings.callback([{ accountId: 'u1' }]);
   await flush();
   assert.deepEqual(h.ajaxCalls, [{ name: 'createGroup', param: { groupname: '', accountIds: ['u1'] } }]);
@@ -214,6 +171,7 @@ check('createDiscussion：无 accountid 且只选自己 → 直接 cb(accounts,f
   const h = make();
   const results: unknown[] = [];
   h.script.createDiscussion(undefined, (accounts, isCreated) => results.push([accounts, isCreated]));
+  await flush();
   const settings = (h.dialogCalls[0] as { SelectUserSettings: { callback: (users: SelectedUser[]) => void } })
     .SelectUserSettings;
   settings.callback([{ accountId: 'me' }]);
@@ -226,6 +184,7 @@ check('createDiscussion：带 accountid → 过滤后补 id，成功 cb(data,tru
   const h = make();
   const results: unknown[] = [];
   h.script.createDiscussion('u9', (accounts, isCreated) => results.push([accounts, isCreated]));
+  await flush();
   const settings = (h.dialogCalls[0] as { SelectUserSettings: { callback: (users: SelectedUser[]) => void } })
     .SelectUserSettings;
   settings.callback([{ accountId: 'u1' }, { accountId: 'me' }]);
@@ -234,6 +193,50 @@ check('createDiscussion：带 accountid → 过滤后补 id，成功 cb(data,tru
   // 'me' 在这里也保留（不是本批要改的业务行为，原样断言）。
   assert.deepEqual(h.ajaxCalls, [{ name: 'createDiscussion', param: { accountIds: ['u1', 'me', 'u9'] } }]);
   assert.deepEqual(results, [[{ created: true }, true]]);
+});
+
+check('首次使用才加载，真实群聊回调与旧版一致', async () => {
+  async function choose(run: typeof current) {
+    const h = make(run);
+    assert.deepEqual(h.imports, []);
+    h.script.addGroupMembers({ id: 'group', type: 1, projectId: 'project' });
+    if (run === current) assert.deepEqual(h.dialogCalls, []);
+    await flush();
+    assert.equal(h.dialogCalls.length, 1);
+    const { SelectUserSettings: settings, ...params } = h.dialogCalls[0] as {
+      SelectUserSettings: { callback: (users: SelectedUser[]) => void; projectId: string; filterAccountIds: string[] };
+    };
+    const { callback, ...settingsWithoutCallback } = settings;
+    callback([{ accountId: 'u1', fullname: '甲' }]);
+    await flush();
+    assert.equal(h.imports.length, run === current ? 1 : 0);
+    return { params, settingsWithoutCallback, ajaxCalls: h.ajaxCalls, hints: h.hints };
+  }
+  assert.deepEqual(await choose(current), await choose(legacy));
+});
+
+check('加载中连点仅提示一次失败，再点击可以重试并完成选择', async () => {
+  const h = make(current, 1);
+  const results: unknown[] = [];
+  h.script.addGroupMembers({ id: 'discarded', type: 1 });
+  h.script.createDiscussion(undefined, (...args) => results.push(args));
+  assert.deepEqual(h.imports, []);
+  await flush();
+  assert.equal(h.imports.length, 1);
+  assert.deepEqual(h.alerts, [['加载失败，请重试', 2]]);
+  assert.deepEqual(h.dialogCalls, []);
+  assert.deepEqual(h.ajaxCalls, []);
+
+  h.script.createDiscussion(undefined, (...args) => results.push(args));
+  await flush();
+  assert.equal(h.imports.length, 2);
+  assert.equal(h.dialogCalls.length, 1);
+  const { SelectUserSettings: settings } = h.dialogCalls[0] as {
+    SelectUserSettings: { callback: (users: SelectedUser[]) => void };
+  };
+  settings.callback([{ accountId: 'u2' }]);
+  assert.deepEqual(results, [[[{ accountId: 'u2' }], false]]);
+  assert.deepEqual(h.alerts, [['加载失败，请重试', 2]]);
 });
 
 async function main(): Promise<void> {

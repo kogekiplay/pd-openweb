@@ -147,6 +147,20 @@ const QrCode = styled.div`
   }
 `;
 
+interface ShareHeaderProps {
+  title?: string | undefined;
+  iconUrl?: string | undefined;
+  error?: boolean | string | undefined;
+  isAiAction?: boolean | undefined;
+  isShare?: boolean | undefined;
+  isFooter?: boolean | undefined;
+  isSmallMode?: boolean | undefined;
+  appId?: string | undefined;
+  projectId?: string | undefined;
+  onCopyLink?: (() => void) | undefined;
+  onContinueChat?: (() => void) | undefined;
+}
+
 export default function Header({
   title = undefined,
   iconUrl = undefined,
@@ -159,7 +173,7 @@ export default function Header({
   projectId = undefined,
   onCopyLink,
   onContinueChat,
-}) {
+}: ShareHeaderProps) {
   const searchParams = new URL(location.href).searchParams;
   const isEmbed = !!searchParams.get('embed') || window.top !== window.self;
 

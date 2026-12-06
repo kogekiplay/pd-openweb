@@ -235,7 +235,7 @@ export default (props: UserDrawerProps) => {
               <div className="flexRow alignItemsCenter pointer itemWrap">
                 <Icon className="textTertiary Font22" icon="help" />
                 <div className="flex mLeft15">{_l('帮助')}</div>
-                <Icon className="Gray_9e Font12" icon="arrow-right" />
+                <Icon className="textTertiary Font12" icon="arrow-right" />
               </div>
             </Popover>
           ) : (

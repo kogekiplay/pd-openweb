@@ -15,7 +15,7 @@ const TodoEntrustWrapper = styled.div`
   overflow: auto;
 
   .trusteeAvatarWrapper {
-    border-radius: 24px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-background-secondary);
     overflow: hidden;
   }
@@ -30,7 +30,7 @@ const CardWrapper = styled.div`
   border-radius: var(--radius-xs);
   box-shadow: var(--shadow-sm);
   &:hover {
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-md);
   }
 
   .cardTitle {

@@ -38,7 +38,7 @@ const DefaultItem = styled.div`
   justify-content: center;
   background-color: var(--color-background-card);
   margin-top: 15px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   box-shadow: var(--shadow-sm);
   cursor: pointer;
   &:hover {

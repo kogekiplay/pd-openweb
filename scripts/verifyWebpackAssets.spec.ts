@@ -44,6 +44,8 @@ assert.deepEqual(
 );
 assert.deepEqual([...parseCssFilenameMap('r.miniCssF=e=>({9e3:"large"})[e]+".css";')[0]], [['9000', 'large.css']]);
 assert.deepEqual([...parseCssChunkMap('r.f.miniCss=(e,t)=>{var a={9e3:1};};')[0]], ['9000']);
+const inlinedCss = 'r.f.miniCss=(c,b)=>{e[c]?b.push(e[c]):0!==e[c]&&{1:1,9e3:1}[c]&&b.push(load(c));};';
+assert.deepEqual([...parseCssChunkMap(inlinedCss)[0]], ['1', '9000']);
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hap-webpack-assets-spec-'));
 
@@ -60,6 +62,13 @@ try {
   assert.match(verifyRuntime(runtime).missingCssFiles[0], /style\.css/);
   fs.writeFileSync(runtime, 'r.u=e=>unknownMap[e];');
   assert.match(verifyRuntime(runtime).missingMappings[0], /could not parse/);
+  fs.writeFileSync(runtime, 'r.miniCssF=e=>({1:"style"})[e]+".css";' + inlinedCss);
+  const inlinedResult = verifyRuntime(runtime);
+  assert.equal(inlinedResult.cssChunkCount, 2);
+  assert.match(inlinedResult.missingCssFiles[0], /style\.css/);
+  assert.match(inlinedResult.missingMappings[0], /chunk 9000 is marked as css chunk/);
+  fs.writeFileSync(runtime, 'r.miniCssF=e=>({1:"style"})[e]+".css";r.f.miniCss=(c,b)=>{load(c,b);};');
+  assert.match(verifyRuntime(runtime).missingMappings[0], /could not parse chunk markers/);
   fs.writeFileSync(runtime, exponential);
   for (const id of [3, 9000]) fs.writeFileSync(path.join(dir, loader(id)), '');
   assert.equal(verifyRuntime(runtime).missingJsFiles.length, 0);

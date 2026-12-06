@@ -9,8 +9,8 @@ import paymentAjax from 'src/api/payment';
 const Wrap = styled(Popup)`
   .popupContent {
     padding: var(--space-6) var(--space-5) var(--space-2);
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
+    border-top-left-radius: var(--radius-lg);
+    border-top-right-radius: var(--radius-lg);
   }
 `;
 
@@ -158,7 +158,7 @@ function RefundConfirm(props) {
           onBlur={onBlur}
           onFocus={() => setIsFocus(true)}
         />
-        <div className="Hand colorPrimary Hover_51 Font14" onClick={() => setAmount(max > 0 ? max : 0)}>
+        <div className="Hand colorPrimary hoverColorPrimary Font14" onClick={() => setAmount(max > 0 ? max : 0)}>
           {_l('全部退款')}
         </div>
       </InputWrap>

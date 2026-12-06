@@ -79,23 +79,20 @@ function parseCssFilenameMap(runtimeCode) {
 }
 
 function parseCssChunkMap(runtimeCode) {
-  const maps = [];
-  const reg = /\.f\.miniCss\s*=\s*\([^)]*\)\s*=>\s*\{\s*var\s+[a-zA-Z_$][\w$]*\s*=\s*\{([\s\S]*?)\}/g;
-  let match;
-
-  while ((match = reg.exec(runtimeCode))) {
-    const chunkIds = new Set();
-    const entryReg = /(?:^|,)\s*(\d+(?:e\+?\d+)?)\s*:\s*1\s*(?=,|$)/gi;
-    let entryMatch;
-
-    while ((entryMatch = entryReg.exec(match[1]))) {
-      chunkIds.add(String(Number(entryMatch[1])));
-    }
-
-    maps.push(chunkIds);
-  }
-
-  return maps;
+  // Terser can inline esbuild's marker map into the short-circuit loader guard.
+  const variableMap = /\.f\.miniCss\s*=\s*\([^)]*\)\s*=>\s*\{\s*var\s+[a-zA-Z_$][\w$]*\s*=\s*\{([^{}]*)\}/g;
+  const inlinedMap = /\.f\.miniCss\s*=\s*\(\s*([a-zA-Z_$][\w$]*)\s*,[^)]*\)\s*=>\s*\{[^{};]*&&\s*\{([^{}]*)\}\s*\[\s*\1\s*\]\s*&&/g;
+  const maps = [
+    ...Array.from(runtimeCode.matchAll(variableMap), match => match[1]),
+    ...Array.from(runtimeCode.matchAll(inlinedMap), match => match[2]),
+  ];
+  return maps.map(map =>
+    new Set(
+      Array.from(map.matchAll(/(?:^|,)\s*(\d+(?:e\+?\d+)?)\s*:\s*1\s*(?=,|$)/gi), match =>
+        String(Number(match[1])),
+      ),
+    ),
+  );
 }
 
 function mergeFilenameMaps(maps, runtimePath, assetType, duplicateMappings) {
@@ -152,7 +149,11 @@ function verifyRuntime(runtimePath) {
     }
   });
 
-  if (cssChunkMap.size && !cssFilenameMap.size) {
+  if (/\.f\.miniCss\s*=/.test(runtimeCode) && !cssChunkMap.size) {
+    missingMappings.push(`${runtimePath}: found CSS runtime loader but could not parse chunk markers`);
+  }
+
+  if ((cssChunkMap.size || /\.miniCssF\s*=/.test(runtimeCode)) && !cssFilenameMap.size) {
     missingMappings.push(`${runtimePath}: found css chunk markers but no miniCssF filename map`);
   }
 

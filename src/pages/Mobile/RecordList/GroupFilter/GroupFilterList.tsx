@@ -583,7 +583,7 @@ const GroupFilterList = props => {
                   }}
                 >
                   {item.txt}
-                  {index < breadlist.length - 1 && <Icon icon="arrow-right-border" className="breadIcon Font4" />}
+                  {index < breadlist.length - 1 && <Icon icon="arrow-right-border" className="breadIcon Font14" />}
                 </Breadcrumb.Item>
               );
             })}

@@ -29,7 +29,7 @@ const Wrap = styled.div`
     margin-bottom: 10px;
     padding: 14px var(--space-4);
     border: 0;
-    border-radius: 16px;
+    border-radius: var(--radius-xl);
     color: var(--color-text-primary);
     background: var(--color-background-tertiary);
     font-size: 15px;
@@ -57,7 +57,7 @@ const Wrap = styled.div`
       align-items: center;
       min-height: 50px;
       padding: 14px var(--space-4);
-      border-radius: 16px;
+      border-radius: var(--radius-xl);
       line-height: 18px;
     }
   }

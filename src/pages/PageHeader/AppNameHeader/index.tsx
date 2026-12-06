@@ -13,8 +13,12 @@ export interface AppNameHeaderState {
   iconUrl?: string | undefined;
 }
 
-export default class AppNameHeader extends Component<any, AppNameHeaderState> {
-  constructor(props) {
+interface AppNameHeaderProps {
+  match: { params: { apkId: string } };
+}
+
+export default class AppNameHeader extends Component<AppNameHeaderProps, AppNameHeaderState> {
+  constructor(props: AppNameHeaderProps) {
     super(props);
     this.state = {
       appId: '',

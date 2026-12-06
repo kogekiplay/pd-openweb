@@ -63,9 +63,9 @@ const MIN_DESKTOP_JS_BYTES = 500;
 const KIB = 1024;
 // Wave 11 生产实测含静态脚本，预算取 2% 裕度向下取整并按 P1 封顶。
 const ENTRY_BUDGET_BYTES = {
-  'index.html': { js: 1_035_473, css: 69_695 },
-  'mobile.html': { js: 1_843_199, css: 80_909 },
-  'publicworksheet.html': { js: 536_380, css: 35_985 },
+  'index.html': { js: 860_000, css: 66_000 },
+  'mobile.html': { js: 569_561, css: 36_315 },
+  'publicworksheet.html': { js: 483_400, css: 35_653 },
 } as const;
 type EntryBudget = Readonly<{ js: number; css: number }>;
 const PROTECTED_ENTRY_BUDGETS = new Map<string, EntryBudget>([
@@ -95,7 +95,7 @@ const COLOR_MIX_CALL = /(?<![\w\u0080-\uFFFF-])color-mix\s*\(/gi;
 const DYNAMIC_VIEWPORT = /(?<![\w.-])(\d+(?:\.\d+)?)(?:dv|sv|lv)([hw])\b/gi;
 const INDIVIDUAL_TRANSFORM = /^(?:translate|scale|rotate)$/;
 const MEDIA_RANGE = /\([^()]*?(?:<=?|>=?|=)[^()]*?\)/;
-const CHROME_103_CSS = /(?:light-dark|oklch|oklab)\(|:has\(|@container\b|@media[^{};]*[<>=]|\b(?:translate|scale|rotate)\s*:|(?:dv|sv|lv)[hw]\b/i;
+const CHROME_103_CSS = /(?:light-dark|oklch|oklab)\(|:has\(|@container\b|@media[^{};]*[<>=]|\b(?:translate|scale|rotate|backdrop-filter)\s*:|(?:dv|sv|lv)[hw]\b/i;
 const CSS_FEATURE = new RegExp(
   String.raw`${CSS_COLOR}|:has\(|(?<![\w\u0080-\uFFFF-])@property(?![\w\u0080-\uFFFF-])`,
   'gi',
@@ -277,6 +277,12 @@ function checkCssTextCompat(
     const property = name.toLowerCase();
     const value = rawValue.toLowerCase().replace(/\s+/g, '').replace(/!important$/, '');
     const offset = start + statement.indexOf(name);
+    if (mode !== 'nesting' && property === 'backdrop-filter') {
+      const declaration = rawValue.replace(/\s+/g, '');
+      if (!parent.declarations.get('-webkit-backdrop-filter')?.has(declaration)) {
+        report(offset, 'backdrop-filter 缺少同值的前置 -webkit-backdrop-filter');
+      }
+    }
     if (INDIVIDUAL_TRANSFORM.test(property) && !parent.features.has(property)) {
       const fallback = new RegExp(`(?:^|\\))${property}(?:[xyz]|3d)?\\(`, 'i');
       if (![...(parent.declarations.get('transform') ?? [])].some(transform => fallback.test(transform))) {
@@ -299,7 +305,7 @@ function checkCssTextCompat(
       }
     }
     const declarations = parent.declarations.get(property) ?? new Set<string>();
-    declarations.add(value);
+    declarations.add(property === '-webkit-backdrop-filter' ? rawValue.replace(/\s+/g, '') : value);
     parent.declarations.set(property, declarations);
   }
 
@@ -873,9 +879,24 @@ function checkUnidirectionalImports(rootDir: string): Result {
   return { fileCount, issues };
 }
 
+const LOOKBEHIND = /\(\?<[=!]/;
+function hasLookbehindLiteral(literal: string): boolean {
+  const delimiter = literal.lastIndexOf('/');
+  const unicodeSets = literal.slice(delimiter + 1).includes('v');
+  let classDepth = 0;
+  for (let index = 1; index < delimiter; index++) {
+    const token = literal[index];
+    if (token === '\\') index++;
+    else if (token === '[' && (classDepth === 0 || unicodeSets)) classDepth++;
+    else if (token === ']' && classDepth) classDepth--;
+    else if (classDepth === 0 && token === '(' && LOOKBEHIND.test(literal.slice(index, index + 4))) return true;
+  }
+  return false;
+}
+
 function checkScriptCompat(source: string, filename: string, allowProbe = false): Issue[] {
   const incompatibleApi = /\b(?:checkVisibility|requestIdleCallback|findLast(?:Index)?|toSorted|toReversed|toSpliced|groupBy|withResolvers|instant)\b/;
-  if (source.search(COLOR_MIX_CALL) < 0 && !CHROME_103_CSS.test(source) && !incompatibleApi.test(source)) {
+  if (source.search(COLOR_MIX_CALL) < 0 && !CHROME_103_CSS.test(source) && !incompatibleApi.test(source) && !LOOKBEHIND.test(source)) {
     return [];
   }
   const ts: typeof import('typescript') = require('typescript');
@@ -968,6 +989,9 @@ function checkScriptCompat(source: string, filename: string, allowProbe = false)
         message,
         snippet: node.getText(tree),
       });
+    }
+    if (ts.isRegularExpressionLiteral(node) && hasLookbehindLiteral(node.text)) {
+      report(node, '正则 lookbehind 与 iOS 15 不兼容');
     }
     if (ts.isPropertyAccessExpression(node) && node.name.text === 'checkVisibility' && !guardedFunctionAccess(node)) {
       report(node, 'Element.checkVisibility 缺少 typeof 特性检测');

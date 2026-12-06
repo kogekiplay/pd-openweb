@@ -33,7 +33,7 @@ const HeaderActions = styled.div`
 
 const Notice = styled.ol`
   padding: 10px 30px;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   background-color: var(--color-info-bg);
   color: var(--color-text-secondary);
   font-size: var(--font-sm);
@@ -54,7 +54,7 @@ const Toolbar = styled.div`
 
   .sandboxActionButton {
     padding: 0 var(--space-8);
-    border-radius: 32px;
+    border-radius: var(--radius-pill);
     font-weight: 600;
   }
 `;

@@ -26,15 +26,20 @@ export interface DetailViewState {
   loading: boolean;
 }
 
-class DetailView extends Component<any, DetailViewState> {
-  constructor(props) {
+type DetailViewProps = Record<string, any> & {
+  updateIsPullRefreshing: (refreshing: boolean) => void;
+  changePageIndex: (page: number) => void;
+};
+
+class DetailView extends Component<DetailViewProps, DetailViewState> {
+  constructor(props: DetailViewProps) {
     super(props);
     this.state = {
       loading: false,
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: DetailViewProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (
         _.get(this.props, 'view.childType') === 1 &&

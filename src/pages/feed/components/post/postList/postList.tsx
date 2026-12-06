@@ -13,7 +13,27 @@ import { HomePostFilter } from '../postListHead';
 import PostMoreLoader from './postLoader';
 import './postList.css';
 
-class PostList extends React.Component<any, any> {
+interface PostListProps {
+  options: {
+    listType?: string | undefined;
+    keywords?: string | undefined;
+    postType?: number | undefined;
+    accountId?: string | undefined;
+  };
+  postIds: string[];
+  postsById: Record<string, ApiPayload>;
+  ireplyPostIds: string[];
+  ireplyPostsById: Record<string, ApiPayload>;
+  fontSize?: number | undefined;
+  loading?: boolean | undefined;
+  dispatch: import('src/redux/types').AppDispatch;
+  hasMore?: boolean | undefined;
+  loadingMore?: boolean | undefined;
+  disableLoadMore?: boolean | undefined;
+  disableLoadNew?: boolean | undefined;
+}
+
+class PostList extends React.Component<PostListProps, any> {
   static override propTypes = {
     dispatch: PropTypes.func,
     postIds: PropTypes.arrayOf(PropTypes.string),

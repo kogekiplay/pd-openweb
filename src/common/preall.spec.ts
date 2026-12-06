@@ -32,12 +32,13 @@ async function run() {
     md,
     location,
     platformENV: {},
-    shareState: {},
+    shareState: {} as { isPublicForm?: boolean; shareId?: string },
     isWaiting: false,
     addEventListener() {},
     top: {},
     self: {},
   };
+  let themeInitializations = 0;
   const storage = { getItem: () => null, removeItem() {}, setItem() {} };
   class ControlledComponent {
     props: { label: string };
@@ -73,7 +74,7 @@ async function run() {
     'src/common/theme': { installPlatformTheme: noop, installStaticHolderTheme: noop, syncThemeFromLocation: noop },
     'src/components/checkPermission': { prefetchMyPermissions: () => Promise.resolve([]) },
     'src/pages/AuthService/portalAccount/util.js': { resetPortalUrl: noop },
-    'src/router/globalEvents': { initThemeMode: noop },
+    'src/router/globalEvents': { initThemeMode: () => themeInitializations++ },
     'src/router/navigateTo': { navigateTo: noop, navigateToLogin: noop, navigateToLogout: noop, redirect: noop },
     'src/utils/common': {
       browserIsMobile: () => false,
@@ -153,6 +154,17 @@ async function run() {
   reply = { 'md.global': initial };
   assert.equal(bootstrap.default({ type: 'function' }, { allowNotLogin: true }), undefined);
   assert.equal(calls.at(-1)?.sync, true, 'The public-page sentinel completes metadata synchronously');
+  const baselineThemeInitializations = themeInitializations;
+  const shareId = 'ab0123456789cd0123456789ef012345';
+  for (const prefix of ['/form', '/public/form']) {
+    location.pathname = `${prefix}/${shareId}`;
+    location.href = `https://example.com${location.pathname}`;
+    assert.equal(bootstrap.default({ type: 'function' }, { allowNotLogin: true }), undefined);
+    assert.deepEqual(window.shareState, { isPublicForm: true, shareId });
+  }
+  assert.equal(themeInitializations, baselineThemeInitializations + 2);
+  location.pathname = '/app/fixture';
+  location.href = 'https://example.com/app/fixture';
   const MemoPage = bootstrap.default(React.memo(page));
   const memo = new MemoPage({ label: 'memo page' });
   memo.componentDidMount();

@@ -1,6 +1,13 @@
+import type { HTMLAttributes, MouseEventHandler, ReactNode } from 'react';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import { FlexCenter, Text } from 'worksheet/styled';
+
+interface AddRecordProps extends HTMLAttributes<HTMLDivElement> {
+  onAddRecord: MouseEventHandler<HTMLDivElement>;
+  width?: number;
+  noItem?: boolean;
+}
 
 const BoardIconWrap = styled(FlexCenter)`
   flex-basis: auto;
@@ -34,7 +41,7 @@ const ConfigHeaderWrap = styled(FlexCenter)`
   padding: 0 var(--space-6);
   border: 1px solid var(--color-border-secondary);
 `;
-export const ConfigHeader = ({ text }) => (
+export const ConfigHeader = ({ text }: { text: ReactNode }) => (
   <ConfigHeaderWrap>
     <BoardIcon size="18px" />
     <Text>{text}</Text>
@@ -66,13 +73,13 @@ const AddBoardWrap = styled(AddWrap)`
   margin: 0 auto var(--space-2) auto;
 `;
 
-export const AddRecord = ({ onAddRecord, ...rest }) => (
+export const AddRecord = ({ onAddRecord, ...rest }: AddRecordProps) => (
   <AddWrap onClick={onAddRecord} {...rest}>
     <Icon icon="add" style={{ fontSize: '22px' }} />
   </AddWrap>
 );
 
-export const AddBoard = ({ onAddBoard, text = _l('添加看板') }) => (
+export const AddBoard = ({ onAddBoard, text = _l('添加看板') }: { onAddBoard: MouseEventHandler<HTMLDivElement>; text?: ReactNode }) => (
   <AddBoardWrap onClick={onAddBoard}>
     <Icon icon="add" style={{ fontSize: '22px' }} />
     <Text>{text}</Text>

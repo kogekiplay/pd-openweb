@@ -1,9 +1,18 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { useEffect, useState } from 'react';
 import _, { head } from 'lodash';
 import { genWidgetRowAndCol } from '../../util';
 import SplitLineSection from '../../widgetSetting/components/SplitLineConfig/SplitLineSection';
 
-export default function SplitLine(props) {
+interface SplitLineProps {
+  data: FormControl;
+  styleInfo?: { info?: { sectionstyle?: string } };
+  path?: number[];
+  widgets?: FormControl[][];
+  activeWidget?: FormControl;
+}
+
+export default function SplitLine(props: SplitLineProps) {
   const { data, styleInfo, path = [], widgets = [], activeWidget } = props;
   const row = head(path);
   const styleConfig = _.get(styleInfo, 'info.sectionstyle') || '0';

@@ -260,7 +260,7 @@
     width: 36px;
     height: 36px;
     border: 1px solid var(--color-border-primary);
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -431,7 +431,7 @@
     transform: translateY(-50%);
     width: 12px;
     height: 12px;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     background: var(--color-background-secondary);
   }
 
@@ -516,5 +516,27 @@
   a:focus,
   a:visited {
     color: var(--color-text-primary) !important;
+  }
+}
+
+[data-theme='dark'] .customMobileFormContainer {
+  .customFormControlBox,
+  .customFormTextarea {
+    &::placeholder {
+      color: var(--color-text-placeholder);
+    }
+    &::-webkit-input-placeholder {
+      color: var(--color-text-placeholder);
+    }
+    &::-moz-placeholder {
+      color: var(--color-text-placeholder);
+    }
+    &::-ms-input-placeholder {
+      color: var(--color-text-placeholder);
+    }
+  }
+
+  .customFormPlaceholder {
+    color: var(--color-text-placeholder);
   }
 }

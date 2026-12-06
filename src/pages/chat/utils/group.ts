@@ -1,4 +1,3 @@
-import { dialogSelectUser } from 'ming-ui/functions';
 import { existAccountHint } from 'src/utils/inviteCommon';
 import * as ajax from './ajax';
 import Constant from './constant';
@@ -39,8 +38,12 @@ interface GroupSessionParam {
   projectId?: string | undefined;
 }
 
-const showInviteBox = (options: InviteBoxOptions) => {
-  let param = {
+let openingInviteBox = false;
+
+const showInviteBox = async (options: InviteBoxOptions) => {
+  if (openingInviteBox) return;
+
+  const param = {
     sourceId: options.sourceId,
     fromType: options.fromType,
     isChat: true,
@@ -55,7 +58,16 @@ const showInviteBox = (options: InviteBoxOptions) => {
     },
   };
 
-  dialogSelectUser(param);
+  openingInviteBox = true;
+  try {
+    const picker = await import('ming-ui/functions/dialogSelectUser').catch(() => {
+      alert(_l('加载失败，请重试'), 2);
+      return undefined;
+    });
+    picker?.default(param);
+  } finally {
+    openingInviteBox = false;
+  }
 };
 
 export const addGroupMembers = (session: GroupSessionParam) => {

@@ -10,7 +10,12 @@ import './feed.css';
 import './style.css';
 import './userFeed.css';
 
-class UserFeed extends React.Component<any, any> {
+interface UserFeedProps {
+  accountId?: string | undefined;
+  title: string;
+}
+
+class UserFeed extends React.Component<UserFeedProps, any> {
   static override propTypes = {
     accountId: PropTypes.string,
     title: PropTypes.string,
@@ -26,7 +31,7 @@ class UserFeed extends React.Component<any, any> {
     store.dispatch(changeTitle(this.props.title));
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: UserFeedProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (prevProps.accountId !== this.props.accountId || prevProps.title !== this.props.title) {
         store.dispatch(

@@ -9,8 +9,28 @@ import { errorMessage } from '../../utils/utils';
 import './less/copyFolder.less';
 
 const ClickAwayable = ClickAway;
-export default class CopyFolder extends Component<any, any> {
-  constructor(props) {
+interface CopyFolderProps {
+  projectId: string;
+  folderId: string;
+  folderName: string;
+  taskId?: string | undefined;
+  chargeUser?: string | undefined;
+  isAdmin?: boolean | undefined;
+  callback: (data: ApiPayload) => void;
+  onClose: () => void;
+}
+
+interface CopyFolderState {
+  projectId: string;
+  accountId: string;
+  avatar: string | undefined;
+  showNetwork: boolean;
+  taskAccountId: string;
+  taskAvatar: string | undefined;
+}
+
+export default class CopyFolder extends Component<CopyFolderProps, CopyFolderState> {
+  constructor(props: CopyFolderProps) {
     super(props);
     this.state = {
       accountId: md.global.Account.accountId,

@@ -1,9 +1,16 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { SettingItem } from '../../styled';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../util/setting';
 import IconSetting from '../components/SplitLineConfig/IconSetting';
 import { SectionItem } from '../components/SplitLineConfig/style';
 
-export default function Section(props) {
+interface SectionProps {
+  data: FormControl;
+  globalSheetInfo: { projectId: string };
+  onChange: (data: FormControl) => void;
+}
+
+export default function Section(props: SectionProps) {
   const { data, globalSheetInfo, onChange } = props;
   const { icon = '' } = getAdvanceSetting(data);
 

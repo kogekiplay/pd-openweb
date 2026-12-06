@@ -3,7 +3,14 @@ import cx from 'classnames';
 import PropTypes from 'prop-types';
 import './SheetPagination.less';
 
-export default class SheetPagination extends Component<any, any> {
+interface SheetPaginationProps {
+  count: number;
+  pageSize: number;
+  pageIndex: number;
+  onChange: (page: number) => void;
+}
+
+export default class SheetPagination extends Component<SheetPaginationProps> {
   static override propTypes = {
     count: PropTypes.number,
     pageSize: PropTypes.number,
@@ -14,7 +21,7 @@ export default class SheetPagination extends Component<any, any> {
     pageIndex: 1,
     onChange: () => {},
   };
-  renderPage(index: number, pageIndex?) {
+  renderPage(index: number, pageIndex?: number) {
     if (index === -1) {
       return (
         <span key={index} className="pageNum">

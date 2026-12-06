@@ -11,8 +11,13 @@ import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import type { RootState } from 'src/redux/types';
 import SheetRows, { WithoutRows } from '../../SheetRows';
 
-class MobileGalleryView extends Component<any, any> {
-  constructor(props) {
+type MobileGalleryViewProps = Record<string, any> & {
+  updateIsPullRefreshing: (refreshing: boolean) => void;
+  changePageIndex: (page: number) => void;
+};
+
+class MobileGalleryView extends Component<MobileGalleryViewProps, any> {
+  constructor(props: MobileGalleryViewProps) {
     super(props);
     this.state = {};
   }

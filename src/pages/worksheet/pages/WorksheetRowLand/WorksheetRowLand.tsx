@@ -1,4 +1,4 @@
-import { Component } from 'react';
+import { Component, type ReactNode } from 'react';
 import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import cx from 'classnames';
@@ -14,8 +14,25 @@ import withRouter from '../../../../router/withRouter';
 import RecordInfoWrapper from '../../common/recordInfo/RecordInfoWrapper';
 import './WorksheetRowLand.less';
 
-class WorksheetRowLand extends Component<any, any> {
-  constructor(props) {
+interface WorksheetRowParams {
+  appId?: string | undefined;
+  worksheetId: string;
+  rowId: string;
+  viewId?: string | undefined;
+}
+interface WorksheetRowLandProps {
+  match: { params: WorksheetRowParams };
+  appPkg: RootState['appPkg'];
+}
+interface WorksheetRowLandState extends WorksheetRowParams {
+  loading: boolean;
+  loadingSwitchPermit: boolean;
+  sheetSwitchPermit: HapApi.MD.Entity.Worksheet.SwitchPermitModel[];
+  landRightComp?: ReactNode;
+}
+
+class WorksheetRowLand extends Component<WorksheetRowLandProps, WorksheetRowLandState> {
+  constructor(props: WorksheetRowLandProps) {
     super(props);
     const { match } = this.props;
     const { appId } = match.params;
@@ -51,7 +68,7 @@ class WorksheetRowLand extends Component<any, any> {
       });
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: WorksheetRowLandProps) {
     if (!shallowEqual(prevProps, this.props)) {
       const params = prevProps.match.params;
       const nextParams = this.props.match.params;
@@ -103,7 +120,7 @@ class WorksheetRowLand extends Component<any, any> {
             viewId={viewId}
             recordId={rowId}
             hideRecordInfo={() => navigateTo(worksheetId ? `/worksheet/${worksheetId}` : `/app/${appId}`)}
-            setLandRightComp={comp => {
+            setLandRightComp={(comp: ReactNode) => {
               this.setState({ landRightComp: comp });
             }}
           />

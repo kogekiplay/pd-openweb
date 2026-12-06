@@ -59,6 +59,12 @@ export const dateMenu: DateMenuItem[] = [
   },
 ];
 
+declare global {
+  interface Window {
+    feedCustomDate?: moment.Moment[] | undefined;
+  }
+}
+
 const updateFeedDateCache = (selectId: DateMenuItem['id'], customDate?: moment.Moment[]) => {
   window.feedSelectDate = selectId;
   if (customDate !== undefined) {
@@ -158,7 +164,7 @@ const DateFilter = forwardRef<any, any>((props, ref) => {
       onOpenChange={updateOpen}
       placement="bottomRight"
       trigger={['click']}
-      getPopupContainer={popupContainer ? () => popupContainer : triggerProps.getPopupContainer}
+      getPopupContainer={popupContainer ? () => popupContainer : (triggerProps as { getPopupContainer: (trigger: HTMLElement) => HTMLElement }).getPopupContainer}
       menu={{
         items: menuItems,
         selectable: true,

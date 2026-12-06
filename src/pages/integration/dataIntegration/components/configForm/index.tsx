@@ -41,7 +41,7 @@ const SelectCard = styled.div`
   margin: var(--space-6) 0px;
   background: var(--color-background-primary);
   border: 2px solid var(--color-border-secondary);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   cursor: pointer;
 
   &:hover {
@@ -59,7 +59,7 @@ const SelectCard = styled.div`
     align-items: center;
     width: 36px;
     height: 36px;
-    border-radius: 18px;
+    border-radius: var(--radius-circle);
     color: var(--color-text-disabled);
     background: var(--color-background-primary);
     font-size: var(--font-2xl);

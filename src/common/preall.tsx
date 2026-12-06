@@ -76,9 +76,10 @@ const parseShareId = () => {
     window.shareState.shareId = (location.pathname.match(/.*\/public\/query\/(\w{24})/) || '')[1];
   }
 
-  if (/\/public\/form/.test(location.pathname)) {
+  const publicForm = location.pathname.match(/(?:^|\/)(?:public\/)?form\/(\w{32})/);
+  if (publicForm) {
     window.shareState.isPublicForm = true;
-    window.shareState.shareId = (location.pathname.match(/.*\/public\/form\/(\w{32})/) || '')[1];
+    window.shareState.shareId = publicForm[1];
   }
 
   if (/\/worksheet\/form\/preview/.test(location.pathname)) {

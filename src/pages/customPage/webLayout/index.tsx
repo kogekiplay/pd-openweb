@@ -315,14 +315,14 @@ function WebLayout(props) {
         id="componentsWrap"
         style={{
           backgroundColor,
-          '--title-color': bgIsDark ? '#ffffffcc' : '#333',
-          '--icon-color': bgIsDark ? '#ffffffcc' : '#9e9e9e',
-          '--bg-color': bgIsDark ? '#e6e6e633' : '#e6e6e6',
-          '--auxiliaryLine-color': bgIsDark ? 'rgb(255 255 255 / 10%)' : 'rgb(0 0 0 / 2%)',
+          '--title-color': bgIsDark ? '#ffffffcc' : 'var(--color-text-primary)',
+          '--icon-color': bgIsDark ? '#ffffffcc' : 'var(--color-text-tertiary)',
+          '--bg-color': bgIsDark ? '#e6e6e633' : 'var(--color-border-secondary)',
+          '--auxiliaryLine-color': bgIsDark ? 'rgb(255 255 255 / 10%)' : 'var(--color-overlay-ink-2)',
           '--widget-color': pageConfig.widgetBgColor,
-          '--widget-title-color': widgetIsDark ? '#ffffffcc' : '#333',
-          '--widget-icon-color': widgetIsDark ? '#ffffffcc' : '#9e9e9e',
-          '--widget-icon-hover-color': widgetIsDark ? '#ffffff' : 'var(--color-primary)',
+          '--widget-title-color': widgetIsDark ? '#ffffffcc' : 'var(--color-text-primary)',
+          '--widget-icon-color': widgetIsDark ? '#ffffffcc' : 'var(--color-text-tertiary)',
+          '--widget-icon-hover-color': widgetIsDark ? 'var(--color-white)' : 'var(--color-primary)',
         }}
       >
         {hasPageBg && editable && renderPageBgImage()}
