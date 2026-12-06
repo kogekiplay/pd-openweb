@@ -4,7 +4,16 @@ import { Icon } from 'ming-ui';
 import { RelateDetail } from '../../styled';
 import { toEditWidgetPage } from '../../util';
 
-export default function RelateDetailInfo(props) {
+type RelatedSheet = { name?: string | undefined; appId?: string | undefined; appName?: string | undefined; resultCode?: number | undefined };
+type RelateDetailProps = {
+  data: { sourceControl?: { controlId?: string | undefined } | undefined; dataSource?: string | undefined };
+  globalSheetInfo?: RelatedSheet | undefined;
+  sheetInfo?: RelatedSheet | undefined;
+  fromPortal?: boolean | undefined;
+  relateToNewPage: (open: () => void) => void;
+};
+
+export default function RelateDetailInfo(props: RelateDetailProps) {
   const { data, globalSheetInfo = {}, sheetInfo = {}, fromPortal } = props;
   const { sourceControl = {}, dataSource } = data;
   const { controlId: sourceControlId } = sourceControl;
@@ -23,7 +32,7 @@ export default function RelateDetailInfo(props) {
           if (fromPortal) return;
           const toPage = () =>
             toEditWidgetPage({
-              sourceId: dataSource,
+              sourceId: dataSource!,
               ...(!sourceControlId ? {} : { targetControl: sourceControlId }),
               fromURL: 'newPage',
             });

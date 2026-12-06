@@ -17,45 +17,48 @@ function parseObjectEntries(objectCode) {
 
 function parseJsFilenameMaps(runtimeCode) {
   const maps = [];
+  // Minifiers can emit either a conditional expression or a block of early returns.
   const reg =
-    /\.u\s*=\s*([a-zA-Z_$][\w$]*)\s*=>\s*([\s\S]*?)(?=,\s*[a-zA-Z_$][\w$]*\.[a-zA-Z_$][\w$]*\s*=|,\s*\(\(\)\s*=>|;)/g;
+    /\.u\s*=\s*([a-zA-Z_$][\w$]*)\s*=>\s*(\{(?:[^{}]|\{[^{}]*\})*\}|[\s\S]*?)(?=,\s*[a-zA-Z_$][\w$]*\.[a-zA-Z_$][\w$]*\s*=|,\s*\(\(\)\s*=>|;|$)/g;
   let match;
 
   while ((match = reg.exec(runtimeCode))) {
     const entries = new Map();
-    const variableName = match[1];
+    const variableName = match[1].replace(/\$/g, '\\$');
     const expression = match[2];
-    const conditionReg = new RegExp(`${variableName}===([0-9]+(?:[eE]\\+?[0-9]+)?)\\?["']([^"']+\\.js)["']`, 'g');
-    const hashMapReg = new RegExp(
-      `\\(\\{([\\s\\S]*?)\\}\\[${variableName}\\]\\|\\|${variableName}\\)\\s*\\+\\s*["']\\.["']\\s*\\+\\s*\\{([\\s\\S]*?)\\}\\[${variableName}\\]\\s*\\+\\s*["']\\.chunk\\.js["']`,
-    );
-    const numericNameHashReg = new RegExp(
-      `${variableName}\\s*\\+\\s*["']\\.["']\\s*\\+\\s*\\{([\\s\\S]*?)\\}\\[${variableName}\\]\\s*\\+\\s*["']\\.chunk\\.js["']`,
+    const id = '([0-9]+(?:[eE]\\+?[0-9]+)?)';
+    const conditionReg = new RegExp(
+      `(?:${variableName}\\s*===\\s*${id}|${id}\\s*===\\s*${variableName})\\s*(?:\\?|\\)\\s*return\\s+)\\s*` +
+        `(?:(${variableName})\\s*\\+\\s*)?["']([^"']+\\.js)["']`,
+      'g',
     );
     let conditionMatch;
 
     while ((conditionMatch = conditionReg.exec(expression))) {
-      entries.set(String(Number(conditionMatch[1])), conditionMatch[2]);
+      const chunkId = String(Number(conditionMatch[1] ?? conditionMatch[2]));
+      entries.set(chunkId, conditionMatch[3] ? `${chunkId}${conditionMatch[4]}` : conditionMatch[4]);
     }
 
-    const hashMapMatch = expression.match(hashMapReg);
+    const table = `\\{([^{}]*)\\}\\[${variableName}\\]`;
+    const hashMapMatch = expression.match(
+      new RegExp(
+        `(?:\\(${table}\\s*\\|\\|\\s*${variableName}\\)|${table}|${variableName})\\s*\\+\\s*["']\\.["']\\s*\\+\\s*` +
+          `${table}\\s*\\+\\s*["']\\.(chunk|entry)\\.js["']`,
+      ),
+    );
 
     if (hashMapMatch) {
-      const nameMap = parseObjectEntries(hashMapMatch[1]);
-      const hashMap = parseObjectEntries(hashMapMatch[2]);
+      const nameMap = parseObjectEntries(hashMapMatch[1] ?? hashMapMatch[2] ?? '');
+      const hashMap = parseObjectEntries(hashMapMatch[3]);
 
       hashMap.forEach((chunkHash, chunkId) => {
-        entries.set(chunkId, `${nameMap.get(chunkId) || chunkId}.${chunkHash}.chunk.js`);
+        entries.set(chunkId, `${nameMap.get(chunkId) || chunkId}.${chunkHash}.${hashMapMatch[4]}.js`);
       });
-    } else {
-      const numericNameHashMatch = expression.match(numericNameHashReg);
-
-      if (numericNameHashMatch) {
-        parseObjectEntries(numericNameHashMatch[1]).forEach((chunkHash, chunkId) => {
-          entries.set(chunkId, `${chunkId}.${chunkHash}.chunk.js`);
-        });
-      }
     }
+
+    // Webpack can emit a lone remaining filename as the final branch, with no explicit ID.
+    const fallback = expression.match(/(?:^|:)\s*["']([^"']+\.js)["']\s*$/);
+    if (fallback) entries.set('default', fallback[1]);
 
     maps.push(entries);
   }

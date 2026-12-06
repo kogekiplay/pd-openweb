@@ -4,8 +4,16 @@ import { Tooltip } from 'ming-ui/antd-components';
 import ajaxRequest from 'src/api/taskCenter';
 import './less/setFolder.less';
 
-export default class SetFolder extends Component<any, any> {
-  constructor(props) {
+type FolderState = {
+  data: unknown;
+  stageConfig?: number;
+  templateScope?: boolean;
+  folderAuthVisible?: number | undefined;
+};
+type FolderProps = { folderId: string; onClose?: () => void };
+
+export default class SetFolder extends Component<FolderProps, FolderState> {
+  constructor(props: FolderProps) {
     super(props);
     this.state = {
       data: '',
@@ -31,7 +39,7 @@ export default class SetFolder extends Component<any, any> {
    * 项目下字段义字段，判断是否出现Dialog层
    * @param  {boolean} templateScope
    */
-  templateScopeDialog(templateScope) {
+  templateScopeDialog(templateScope: boolean) {
     // 模板作用域， false： 全部使用 true：顶层任务使用 ，逻辑默认值设定为true ，数据库历史原因，可以避免刷数据
     if (templateScope) {
       Dialog.confirm({
@@ -72,7 +80,7 @@ export default class SetFolder extends Component<any, any> {
    * 项目下字段义字段呈现层级
    * @param  {boolean} templateScope
    */
-  updateFolderTemplateScope(templateScope) {
+  updateFolderTemplateScope(templateScope: boolean) {
     ajaxRequest
       .updateFolderTemplateScope({
         folderID: this.props.folderId,
@@ -92,7 +100,7 @@ export default class SetFolder extends Component<any, any> {
    * 更改权限
    * @param  {number} stageConfig
    */
-  updateStageConfig(stageConfig) {
+  updateStageConfig(stageConfig: number) {
     ajaxRequest
       .updateStageConfig({
         folderID: this.props.folderId,
@@ -113,7 +121,7 @@ export default class SetFolder extends Component<any, any> {
    * @param  {number} auth
    * @param  {number} originalAuth
    */
-  folderAuthVisibleDialog(auth, originalAuth) {
+  folderAuthVisibleDialog(auth: number, originalAuth: number) {
     if (auth < originalAuth) {
       Dialog.confirm({
         dialogClasses: 'setFolderComfirm',
@@ -158,7 +166,7 @@ export default class SetFolder extends Component<any, any> {
    * @param  {number} auth
    * @param  {number} originalAuth
    */
-  updateFolderAuthVisible(auth, originalAuth?) {
+  updateFolderAuthVisible(auth: number, originalAuth?: number) {
     ajaxRequest
       .updateFolderAuthVisible({
         folderID: this.props.folderId,
@@ -186,11 +194,11 @@ export default class SetFolder extends Component<any, any> {
           value: 1,
         },
       ],
-      checkedValue: this.state.stageConfig,
+      checkedValue: this.state.stageConfig!,
       vertical: true,
-      onChange: value => {
-        this.setState({ stageConfig: value });
-        this.updateStageConfig(value);
+      onChange: (value: number | undefined) => {
+        this.setState({ stageConfig: value! });
+        this.updateStageConfig(value!);
       },
     };
 
@@ -205,11 +213,11 @@ export default class SetFolder extends Component<any, any> {
           value: false,
         },
       ],
-      checkedValue: this.state.templateScope,
+      checkedValue: this.state.templateScope!,
       vertical: true,
-      onChange: value => {
-        this.setState({ templateScope: value });
-        this.templateScopeDialog(value);
+      onChange: (value: boolean | undefined) => {
+        this.setState({ templateScope: value! });
+        this.templateScopeDialog(value!);
       },
     };
 
@@ -228,12 +236,12 @@ export default class SetFolder extends Component<any, any> {
           value: 2,
         },
       ],
-      checkedValue: this.state.folderAuthVisible,
+      checkedValue: this.state.folderAuthVisible!,
       vertical: true,
-      onChange: value => {
-        const originalAuth = this.state.folderAuthVisible;
+      onChange: (value: number | undefined) => {
+        const originalAuth = this.state.folderAuthVisible!;
         this.setState({ folderAuthVisible: value });
-        this.folderAuthVisibleDialog(value, originalAuth);
+        this.folderAuthVisibleDialog(value!, originalAuth);
       },
     };
 

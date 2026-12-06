@@ -1,4 +1,3 @@
-﻿import { get } from 'lodash';
 import moment from 'moment';
 import { installUrlCanParse } from './urlCanParsePolyfill';
 
@@ -33,7 +32,7 @@ window.safeLocalStorageSetItem = (...args) => {
  * @param {Date} expire - 过期时间
  */
 window.setCookie = function setCookie(name: string, value, expire) {
-  if (get(window, 'md.global.Config.HttpOnly') && name === 'md_pss_id') {
+  if (window.md?.global?.Config?.HttpOnly && name === 'md_pss_id') {
     safeLocalStorageSetItem(name, value);
     return;
   }
@@ -71,7 +70,7 @@ window.setCookie = function setCookie(name: string, value, expire) {
  * @returns {string|null} - Cookie值
  */
 window.getCookie = function getCookie(name: string) {
-  if (get(window, 'md.global.Config.HttpOnly') && name === 'md_pss_id') {
+  if (window.md?.global?.Config?.HttpOnly && name === 'md_pss_id') {
     return localStorage.getItem(name) || null;
   }
 

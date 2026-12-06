@@ -12,7 +12,6 @@ import * as actions from 'worksheet/redux/actions/gunterview';
 import { PERIOD_TYPE } from 'worksheet/views/GunterView/config';
 import { withGunterScroll } from 'worksheet/views/GunterView/scrollContext';
 import { percentageToTime, timeToPercentage } from 'worksheet/views/GunterView/util';
-import EditableCard from 'src/pages/worksheet/views/components/EditableCard';
 import { renderTitleByViewtitle } from 'src/pages/worksheet/views/util.js';
 import type { RootState } from 'src/redux/types';
 import { browserIsMobile } from 'src/utils/common';
@@ -20,8 +19,10 @@ import { renderText as renderCellText } from 'src/utils/control';
 import { sortControlByIds } from 'src/utils/control';
 import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 import { getRecordColorConfig } from 'src/utils/record';
+import retryableComponent from 'src/utils/retryableComponent';
 
 const isMobile = browserIsMobile();
+const EditableCard = retryableComponent(() => import('src/pages/worksheet/views/components/EditableCard'));
 
 const getAssignWorkDays = (value: number, time: string, dayOff) => {
   const result = [];
@@ -734,70 +735,69 @@ let RowBlock = class RowBlock extends Component<any, any> {
     const { tooltipLeft } = this.state;
     const isMilepost = row[milepost] === '1';
     const dragDisable = disable || startDisable || endDisable;
+    const block = (
+      <div
+        ref={this.$ref}
+        className={cx(isMilepost ? 'milepostRecordBlock' : 'recordBlock', {
+          disable: dragDisable,
+        })}
+        style={{
+          backgroundColor: row.color,
+          width: isMilepost ? 0 : style.width,
+          left: style.left,
+          top: isMilepost ? style.top - 7 : style.top,
+        }}
+        onMouseDown={dragDisable ? _.noop() : this.handleMouseDown}
+        onMouseEnter={isMobile ? undefined : this.handleMouseEnter}
+        onClick={onClick}
+      >
+        {row.rowid === searchRecordId && (
+          <Icon
+            className={cx('forward', {
+              isMilepost,
+            })}
+            icon="forward1"
+          />
+        )}
+        {isMilepost && this.renderMilepost(row.color)}
+        {!disable && !isMilepost && (
+          <Fragment>
+            {!startDisable && (
+              <div
+                onMouseDown={this.handleMouseDownStart}
+                className="dragStart"
+                style={{
+                  borderColor: row.color,
+                }}
+              ></div>
+            )}
+            {!endDisable && (
+              <div
+                onMouseDown={this.handleMouseDownEnd}
+                className="dragEnd"
+                style={{
+                  borderColor: row.color,
+                }}
+              ></div>
+            )}
+          </Fragment>
+        )}
+        {this.renderTitle()}
+      </div>
+    );
+
+    if (isMobile) return block;
+
     return (
       <Popover
         zIndex={1000}
-        title={undefined}
-        content={this.renderPopoverContent()}
+        content={tooltipVisible ? this.renderPopoverContent() : null}
         classNames={{ root: 'gunterPopoverWrap' }}
-        align={{
-          offset: [isMilepost ? 15 : tooltipLeft, 0],
-        }}
-        open={isMobile ? false : tooltipVisible}
-        onOpenChange={tooltipVisible => {
-          this.setState({
-            tooltipVisible,
-          });
-        }}
+        align={{ offset: [isMilepost ? 15 : tooltipLeft, 0] }}
+        open={tooltipVisible}
+        onOpenChange={tooltipVisible => this.setState({ tooltipVisible })}
       >
-        <div
-          ref={this.$ref}
-          className={cx(isMilepost ? 'milepostRecordBlock' : 'recordBlock', {
-            disable: dragDisable,
-          })}
-          style={{
-            backgroundColor: row.color,
-            width: isMilepost ? 0 : style.width,
-            left: style.left,
-            top: isMilepost ? style.top - 7 : style.top,
-          }}
-          onMouseDown={dragDisable ? _.noop() : this.handleMouseDown}
-          onMouseEnter={this.handleMouseEnter}
-          onClick={onClick}
-        >
-          {row.rowid === searchRecordId && (
-            <Icon
-              className={cx('forward', {
-                isMilepost,
-              })}
-              icon="forward1"
-            />
-          )}
-          {isMilepost && this.renderMilepost(row.color)}
-          {!disable && !isMilepost && (
-            <Fragment>
-              {!startDisable && (
-                <div
-                  onMouseDown={this.handleMouseDownStart}
-                  className="dragStart"
-                  style={{
-                    borderColor: row.color,
-                  }}
-                ></div>
-              )}
-              {!endDisable && (
-                <div
-                  onMouseDown={this.handleMouseDownEnd}
-                  className="dragEnd"
-                  style={{
-                    borderColor: row.color,
-                  }}
-                ></div>
-              )}
-            </Fragment>
-          )}
-          {this.renderTitle()}
-        </div>
+        {block}
       </Popover>
     );
   }

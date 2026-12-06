@@ -59,9 +59,7 @@ const SummaryWrap = styled.div`
     display: inline-flex !important;
     align-items: center;
     vertical-align: middle;
-    -webkit-flex: 0 1 auto !important;
     flex: 0 1 auto !important;
-    -ms-flex: 0 1 auto !important;
     width: auto !important;
     min-width: 0;
     max-width: none;
@@ -98,9 +96,7 @@ const SummaryWrap = styled.div`
 
     .cell {
       display: inline-flex !important;
-      -webkit-flex: 0 1 auto !important;
       flex: 0 1 auto !important;
-      -ms-flex: 0 1 auto !important;
       align-items: center;
       min-width: 0;
       max-width: 100%;
@@ -111,9 +107,7 @@ const SummaryWrap = styled.div`
     .childTableCellValue {
       display: inline-flex !important;
       align-items: center;
-      -webkit-flex: 0 1 auto !important;
       flex: 0 1 auto !important;
-      -ms-flex: 0 1 auto !important;
       min-width: 0;
       max-width: 100%;
       width: auto !important;

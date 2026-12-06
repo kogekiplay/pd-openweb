@@ -44,12 +44,14 @@ const MobileTableContent = styled.div`
     overflow: hidden;
   }
   .tableIndex {
-    width: 32px !important;
+    width: 36px !important;
     display: flex;
     align-items: center;
     justify-content: center;
     .action {
-      width: 32px;
+      min-width: 36px;
+      width: 36px;
+      min-height: 36px;
       height: 36px;
       display: inline-flex;
       align-items: center;
@@ -186,7 +188,7 @@ export default function MobileTable(props) {
       showRows,
       row => /^temp/.test(row.rowid) || (allowcancel && (useUserPermission && !!recordId ? row.allowdelete : true)),
     ) > -1;
-  const columnTemplate = `${isEdit && !disabled && showHeaderDelete ? '32px ' : ''}${fieldColumnTemplate || 'minmax(0, 1fr)'} 18px`;
+  const columnTemplate = `${isEdit && !disabled && showHeaderDelete ? '36px ' : ''}${fieldColumnTemplate || 'minmax(0, 1fr)'} 18px`;
 
   const isShowAll = maxShowLength === rows.length;
 
@@ -249,7 +251,7 @@ export default function MobileTable(props) {
                         onDelete(row.rowid);
                       }}
                     >
-                      <i className="icon icon-trash Font16 Red"></i>
+                      <Icon icon="trash" className="Font16 textError" />
                     </div>
                   </div>
                 )}

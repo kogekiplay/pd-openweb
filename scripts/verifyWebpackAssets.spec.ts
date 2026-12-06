@@ -27,6 +27,38 @@ assert.deepEqual(
     ['2', '2.def.chunk.js'],
   ],
 );
+
+const mixed =
+  'r.u=e=>9e3===e?e+".abc.chunk.js":e===2?"shared-markdown.def.chunk.js":' +
+  '{4:"common"}[e]+"."+{4:"ghi"}[e]+".entry.js",r.miniCssF=e=>"style.css";';
+assert.deepEqual(
+  [...parseJsFilenameMaps(mixed)[0]],
+  [
+    ['9000', '9000.abc.chunk.js'],
+    ['2', 'shared-markdown.def.chunk.js'],
+    ['4', 'common.ghi.entry.js'],
+  ],
+);
+
+const block =
+  'r.u=$=>{if(9e3===$)return $+".abc.chunk.js";if($===2)return "shared.entry.js"},r.miniCssF=e=>"style.css";';
+assert.deepEqual(
+  [...parseJsFilenameMaps(block)[0]],
+  [
+    ['9000', '9000.abc.chunk.js'],
+    ['2', 'shared.entry.js'],
+  ],
+);
+
+const fallback = 'r.u=e=>1===e?e+".abc.chunk.js":"embed-lang-config.def.entry.js";';
+assert.deepEqual(
+  [...parseJsFilenameMaps(fallback)[0]],
+  [
+    ['1', '1.abc.chunk.js'],
+    ['default', 'embed-lang-config.def.entry.js'],
+  ],
+);
+
 for (const code of ['r.miniCssF=e=>({1:"style"})[e]+".css";', 'r.miniCssF=e=>""+{1:"style"}[e]+".css";']) {
   assert.deepEqual([...parseCssFilenameMap(code)[0]], [['1', 'style.css']]);
 }
@@ -74,6 +106,10 @@ try {
   assert.equal(verifyRuntime(runtime).missingJsFiles.length, 0);
   fs.unlinkSync(path.join(dir, loader(9000)));
   assert.match(verifyRuntime(runtime).missingJsFiles[0], /chunk 9000 -> 9000\.7eb52d42\.chunk\.js/);
+  fs.writeFileSync(runtime, fallback);
+  assert.match(verifyRuntime(runtime).missingJsFiles[0], /embed-lang-config\.def\.entry\.js/);
+  fs.writeFileSync(path.join(dir, 'embed-lang-config.def.entry.js'), '');
+  assert.equal(verifyRuntime(runtime).missingJsFiles.length, 0);
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }

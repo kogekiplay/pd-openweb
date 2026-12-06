@@ -101,7 +101,32 @@ const CoverWrap = styled.div`
   }
 `;
 
-export default function RelationSearch(props) {
+type RelationSearchData = FormControl & {
+  showControls: string[];
+  coverCid?: string | undefined;
+  sourceEntityName?: string | undefined;
+  relationControls?: FormControl[] | undefined;
+  sourceControlId?: string | undefined;
+};
+type RelationSearchProps = {
+  data: RelationSearchData;
+  onChange: (changes: Partial<RelationSearchData>) => void;
+  allControls: FormControl[];
+  globalSheetInfo: { worksheetId?: string | undefined; appId?: string | undefined; name?: string | undefined };
+  deleteWidget?: (...args: never[]) => unknown;
+  status?: { saveIndex?: number | undefined } | undefined;
+  [key: string]: unknown;
+};
+type RelationSearchSelection = {
+  sheetId: string;
+  resultFilters: unknown;
+  relationControls: FormControl[];
+  sourceControlId?: string | undefined;
+  sheetName: string;
+  queryType?: string | undefined;
+};
+
+export default function RelationSearch(props: RelationSearchProps) {
   let {
     data,
     onChange,
@@ -109,7 +134,7 @@ export default function RelationSearch(props) {
     globalSheetInfo,
     deleteWidget,
     status: { saveIndex } = {},
-  }: { allControls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const {
     controlId,
     enumDefault = 1,
@@ -118,7 +143,7 @@ export default function RelationSearch(props) {
     dataSource,
     coverCid,
     sourceControlId,
-  }: { relationControls: FormControl[]; [key: string]: any } = data;
+  } = data;
   let {
     showtype = String(enumDefault),
     covertype = '0',
@@ -165,7 +190,7 @@ export default function RelationSearch(props) {
 
   const filterControls = getFilterRelateControls({ controls: relationControls, data });
 
-  const isSheetDisplay = (value?) => {
+  const isSheetDisplay = (value?: string) => {
     return _.includes(['2', '5', '6'], value || showtype);
   };
 
@@ -176,7 +201,7 @@ export default function RelationSearch(props) {
     //  切换控件手动更新
     if (!loading && !isEmpty(controls) && worksheetInfo.worksheetId === dataSource) {
       // 缓存一份接口数据使用
-      window.subListSheetConfig[controlId] = {
+      (window as unknown as { subListSheetConfig: Record<string, unknown> }).subListSheetConfig[controlId!] = {
         loading,
         sheetInfo: rememberSubListWorksheet(worksheetInfo),
         views,
@@ -190,8 +215,8 @@ export default function RelationSearch(props) {
     }
   }, [loading]);
 
-  const getShowControls = (reControls, needDefault?: boolean | undefined) => {
-    if (_.isEmpty(showControls) && needDefault) return reControls.slice(0, 4).map(item => item.controlId);
+  const getShowControls = (reControls: FormControl[], needDefault?: boolean | undefined) => {
+    if (_.isEmpty(showControls) && needDefault) return reControls.slice(0, 4).map(item => item.controlId!);
     // 删除掉showControls 中已经被删掉的控件
     const allControlId = reControls.map(item => item.controlId);
     return showControls
@@ -256,7 +281,7 @@ export default function RelationSearch(props) {
     sheetName: worksheetInfo.name,
     appId: worksheetInfo.appId,
     isDeleteWorksheet,
-    onOk: ({ sheetId, resultFilters, relationControls, sourceControlId, sheetName, queryType }) => {
+    onOk: ({ sheetId, resultFilters, relationControls, sourceControlId, sheetName, queryType }: RelationSearchSelection) => {
       onChange({
         ...handleAdvancedSettingChange(data, {
           resultfilters: JSON.stringify(resultFilters),
@@ -348,7 +373,7 @@ export default function RelationSearch(props) {
                         allControls,
                         sheetName: worksheetInfo.name,
                         ..._.pick(worksheetInfo, ['projectId', 'appId']),
-                        onOk: ({ resultFilters }) => {
+                        onOk: ({ resultFilters }: Pick<RelationSearchSelection, 'resultFilters'>) => {
                           onChange(handleAdvancedSettingChange(data, { resultfilters: JSON.stringify(resultFilters) }));
                         },
                       })
@@ -373,7 +398,7 @@ export default function RelationSearch(props) {
                       .concat(SYSTEM_CONTROL);
                     const control = sortsRelationControls.find(({ controlId }) => item.controlId === controlId) || {};
                     const flag = item.isAsc === true ? 2 : 1;
-                    const { text } = getSortData(control.type, control).find(item => item.value === flag);
+                    const { text } = getSortData(control.type, control).find(item => item.value === flag)!;
                     const value = control.controlId ? `${control.controlName}：${text}` : '';
                     return p ? `${p}；${value}` : value;
                   }, '')
@@ -452,7 +477,7 @@ export default function RelationSearch(props) {
             onChange({
               ...handleAdvancedSettingChange(data, {
                 showtype: value,
-                maxcount: value === '3' && (parseInt(String(maxcount)) || parseInt(String(maxcount)) === 0) > 50 ? '50' : maxcount,
+                maxcount: value === '3' && ((parseInt(String(maxcount)) || parseInt(String(maxcount)) === 0) as number) > 50 ? '50' : maxcount,
                 ...(value === '2' ? { titlesize: '', titlestyle: '', titlecolor: '', hidetitle: '0' } : {}),
                 allowexport: isSheetDisplay(value) ? allowexport : '0',
               }),
@@ -490,7 +515,7 @@ export default function RelationSearch(props) {
               showControls={showControls}
               columns={querytype === '1' ? filterSysControls(filterControls) : filterControls}
               controlsSorts={getControlsSorts(data, filterControls)}
-              onChange={({ newShowControls, newControlSorts }) => {
+              onChange={({ newShowControls, newControlSorts }: { newShowControls: string[]; newControlSorts: string[] }) => {
                 onChange(
                   _.assign(
                     {},
@@ -534,13 +559,13 @@ export default function RelationSearch(props) {
             className="w100 Font13"
             type={2}
             placeholder={showtype === '3' ? '50' : _l('全部')}
-            onChange={value => {
+            onChange={(value: string | number) => {
               onChange(handleAdvancedSettingChange(data, { maxcount: `${value}` }));
             }}
-            onBlur={value => {
-              if (showtype === '3' && (parseInt(value) === 0 || parseInt(value) > 50)) {
+            onBlur={(value: string | number) => {
+              if (showtype === '3' && (parseInt(value as string) === 0 || parseInt(value as string) > 50)) {
                 value = 50;
-              } else if (showtype !== '3' && !parseInt(value)) {
+              } else if (showtype !== '3' && !parseInt(value as string)) {
                 value = '';
               }
 

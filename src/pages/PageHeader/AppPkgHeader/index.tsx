@@ -14,7 +14,7 @@ import './index.less';
 let AppPkgHeader = class AppPkgHeader extends Component<any, any> {
   declare isRequest: boolean;
 
-  constructor(props) {
+  constructor(props: { path?: string; [key: string]: unknown }) {
     super(props);
     this.isRequest = false;
     const subPath = getCurrentSubPath();
@@ -39,7 +39,7 @@ let AppPkgHeader = class AppPkgHeader extends Component<any, any> {
 
   // 兼容形如 /worksheet/:worksheetId?的旧工作表路由
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Readonly<{ path?: string; [key: string]: unknown }>) {
     if (!shallowEqual(prevProps, this.props)) {
       const { appId, groupId, worksheetId } = getIds(this.props);
 
@@ -85,7 +85,7 @@ let AppPkgHeader = class AppPkgHeader extends Component<any, any> {
    * 参数补齐
    */
 
-  completePara = data => {
+  completePara = (data: { appId: string; groupId?: string }) => {
     if (this.isRequest) return;
     this.isRequest = true;
     const appId = md.global.Account.isPortal ? md.global.Account.appId : data.appId;
@@ -98,7 +98,7 @@ let AppPkgHeader = class AppPkgHeader extends Component<any, any> {
         if (appSectionId) {
           navigateTo(`/app/${appId}/${appSectionId}/${workSheetId || ''}?flag=${Date.now()}`, true);
         } else {
-          this.props.updateSheetListLoading(false);
+          (this.props as { updateSheetListLoading: typeof updateSheetListLoading }).updateSheetListLoading(false);
         }
       });
   };
@@ -110,5 +110,5 @@ let AppPkgHeader = class AppPkgHeader extends Component<any, any> {
 };
 AppPkgHeader = connect(undefined, dispatch => ({
   updateSheetListLoading: bindActionCreators(updateSheetListLoading, dispatch),
-}))(AppPkgHeader);
+}))(AppPkgHeader) as unknown as typeof AppPkgHeader;
 export default AppPkgHeader;

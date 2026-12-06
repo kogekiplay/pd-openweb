@@ -9,8 +9,8 @@ interface RecordActionProps {
 
 const AddRecordWrap = styled.div`
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   width: 60px;
   height: 60px;
   line-height: 50px;
@@ -27,14 +27,14 @@ const BatchOperationWrap = styled.div`
   text-align: center;
   border-radius: 50%;
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   background-color: var(--color-background-card);
   box-shadow: var(--shadow-md);
   z-index: 2;
   color: var(--color-text-tertiary);
   &.bottom70 {
-    bottom: 70px;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
   }
 `;
 

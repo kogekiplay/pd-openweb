@@ -42,7 +42,14 @@ const getTimeZoneDisplay = (timeZoneText: string) => {
   ];
 };
 
-export default function Text(props) {
+type DateSettingProps = {
+  data: import('src/utils/controlTypes').FormControl;
+  globalSheetInfo?: { appId?: string | undefined } | undefined;
+  onChange: (data: ReturnType<typeof handleAdvancedSettingChange>) => void;
+  [key: string]: unknown;
+};
+
+export default function Text(props: DateSettingProps) {
   const { data, globalSheetInfo = {}, onChange } = props;
   const { type, enumDefault2 } = data;
   const { showtype, timezonetype = '0', showtimezone = '0' } = getAdvanceSetting(data);

@@ -7,13 +7,30 @@ import { dialogSelectUser } from 'ming-ui/functions';
 import roleApi from 'src/api/role';
 import { getCurrentProject } from 'src/utils/project';
 
-export default function RoleItem(props) {
+type RoleItemProps = {
+  role: {
+    roleId?: string | undefined;
+    entityId?: string | undefined;
+    roleName?: string | undefined;
+    isSuperAdmin?: boolean | undefined;
+    memberNames?: string[] | undefined;
+    permissionNames?: string[] | undefined;
+    allowAssignSamePermission?: boolean | undefined;
+  };
+  projectId?: string | null | undefined;
+  isApply?: boolean | undefined;
+  selectedRole?: boolean | undefined;
+  onRefreshRoleList: () => void;
+  onOpenDrawer: (type: string)  => void;
+};
+
+export default function RoleItem(props: RoleItemProps) {
   const { role, projectId, isApply, onRefreshRoleList, onOpenDrawer, selectedRole } = props;
   const [hasApply, setHasApply] = useState(false);
-  const [popupVisibleId, setPopupVisibleId] = useState(null);
+  const [popupVisibleId, setPopupVisibleId] = useState<string | null | undefined>(null);
   const [isMembersOverflow, setIsMembersOverflow] = useState<boolean | null>(false);
   const [isAuthOverflow, setIsAuthOverflow] = useState<boolean | null>(false);
-  const { isHrVisible, isSuperAdmin, projectStatus } = getCurrentProject(projectId, true);
+  const { isHrVisible, isSuperAdmin, projectStatus } = getCurrentProject(projectId!, true);
   const membersRef = useRef<HTMLSpanElement>(null);
   const authRef = useRef<HTMLSpanElement>(null);
 
@@ -118,7 +135,7 @@ export default function RoleItem(props) {
 
   return (
     <React.Fragment>
-      <div className={cx('roleItem', { disabled: isApply, selectedRole })} onClick={() => !isApply && onOpenDrawer()}>
+      <div className={cx('roleItem', { disabled: isApply, selectedRole })} onClick={() => !isApply && (onOpenDrawer as (type?: string) => void)()}>
         <div className="roleName">
           {role.roleName}
           {role.isSuperAdmin && <Icon icon="people_5" className="Font15 mLeft4 superIcon" />}
@@ -127,13 +144,13 @@ export default function RoleItem(props) {
           <span className="content" ref={membersRef}>
             {(role.memberNames || []).join('、')}
           </span>
-          {isMembersOverflow && <span>{_l('等') + role.memberNames.length + _l('人')}</span>}
+          {isMembersOverflow && <span>{_l('等') + role.memberNames!.length + _l('人')}</span>}
         </div>
         <div className="roleAuth">
           <span className="content" ref={authRef}>
             {role.isSuperAdmin ? _l('所有权限') : (role.permissionNames || []).join('、')}
           </span>
-          {isAuthOverflow && <span>{_l('等') + role.permissionNames.length + _l('项')}</span>}
+          {isAuthOverflow && <span>{_l('等') + role.permissionNames!.length + _l('项')}</span>}
         </div>
         {isApply && projectStatus !== 2 ? (
           <div className="roleOperation">

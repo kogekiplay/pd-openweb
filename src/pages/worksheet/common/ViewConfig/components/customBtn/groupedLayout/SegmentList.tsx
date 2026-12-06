@@ -2,6 +2,35 @@ import { Fragment } from 'react';
 import cx from 'classnames';
 import { DraggableBtnRow } from './ActionRow';
 import { DropGap, EmptyGroupDropTarget } from './dropTargets';
+import type { ActiveGap, DropPlacement, DropPlacementRef } from './dropPlacementTypes';
+
+type Action = {
+  btnId?: string;
+  writeObject?: number;
+  writeType?: number;
+  clickType?: number;
+};
+type SegmentListProps = {
+  segmentIndex: number;
+  segment: { type: string; ids: string[] };
+  layoutId: string;
+  activeDropPlacementRef: DropPlacementRef;
+  btnById: Record<string, Action | undefined>;
+  editBtn: (button: Action) => void;
+  deleteBtn: (button: Action) => void;
+  handleCopy: (button: Action) => void;
+  toggleEnable: (button: Action) => void;
+  isListOption?: boolean | undefined;
+  activeGap: ActiveGap | null;
+  onDropOnGap: (fromSegment: number, fromIndex: number, toSegment: number, toIndex: number) => void;
+  onDropButtonToBoundary: (fromSegment: number, fromIndex: number, insertBefore: number) => void;
+  setActiveDropPlacement: (placement: DropPlacement | null) => void;
+  setActiveGap: (gap: ActiveGap | null) => void;
+  setActiveGroupInsert: (insertBefore: number | null) => void;
+  setActiveButtonInsert: (insertBefore: number | null) => void;
+  openMoreKey: string | null;
+  setOpenMoreKey: React.Dispatch<React.SetStateAction<string | null>>;
+};
 
 export default function SegmentList({
   segmentIndex,
@@ -23,7 +52,7 @@ export default function SegmentList({
   setActiveButtonInsert,
   openMoreKey,
   setOpenMoreKey,
-}) {
+}: SegmentListProps) {
   const { ids } = segment;
   const isEmpty = !(ids && ids.length);
 

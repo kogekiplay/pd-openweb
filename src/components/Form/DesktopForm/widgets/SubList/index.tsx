@@ -15,6 +15,7 @@ function actionIds(value: unknown): string[] {
 
 export default class SubList extends React.Component<any, any> {
   declare eventHelper: WidgetEventHelper;
+  declare debounceChange: _.DebouncedFunc<(change: unknown) => void>;
 
   static override contextType = RecordInfoContext;
   static override propTypes = {
@@ -163,6 +164,7 @@ export default class SubList extends React.Component<any, any> {
   }
 
   override componentWillUnmount() {
+    this.debounceChange.cancel();
     if (this.eventHelper) {
       this.eventHelper.destroy();
     }

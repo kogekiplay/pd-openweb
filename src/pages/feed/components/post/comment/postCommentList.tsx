@@ -7,12 +7,36 @@ import { LoadDiv, UserName } from 'ming-ui';
 import postAjax from 'src/api/post';
 import { loadMoreComments } from '../../../redux/postActions';
 import PostComment from './postComment';
+import type { AppDispatch } from 'src/redux/types';
+
+type PostCommentProps = React.ComponentProps<typeof PostComment>;
+type CommentListProps = {
+  dispatch: AppDispatch;
+  postItem: {
+    postID: string;
+    commentCount: string;
+    comments?: PostCommentProps['commentItem'][];
+    categories?: PostCommentProps['categories'];
+    projectIds?: PostCommentProps['projectIds'];
+    likeCount?: string | number;
+    [key: string]: unknown;
+  };
+  defaultCount?: number | undefined;
+  focusCommentBox?: boolean | undefined;
+  showLikedUsers?: boolean | undefined;
+  isPostDetail?: boolean | undefined;
+};
+type CommentListState = {
+  isExpand: boolean | 0 | undefined;
+  loading: boolean;
+  likedUsers?: Array<{ accountId: string; fullname?: string }> | null | undefined;
+};
 import PostCommentInput from './postCommentInput';
 
 /**
  * 动态回复列表
  */
-class PostCommentList extends React.Component<any, any> {
+class PostCommentList extends React.Component<CommentListProps, CommentListState> {
   static override propTypes = {
     dispatch: PropTypes.func,
     postItem: PropTypes.object.isRequired,
@@ -22,7 +46,7 @@ class PostCommentList extends React.Component<any, any> {
     isPostDetail: PropTypes.bool, // 是否动态详情页
   };
 
-  constructor(props) {
+  constructor(props: CommentListProps) {
     super(props);
     const postItem = props.postItem;
     const defaultCount = props.defaultCount;
@@ -41,7 +65,7 @@ class PostCommentList extends React.Component<any, any> {
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: CommentListProps) {
     if (!shallowEqual(prevProps, this.props)) {
       const postItem = this.props.postItem;
       const defaultCount = this.props.defaultCount;
@@ -83,10 +107,10 @@ class PostCommentList extends React.Component<any, any> {
         ? comments.length
         : _.min([this.props.defaultCount, comments.length]);
     const commentElements = _.chain(comments)
-      .slice(0, count)
+      .slice(0, count!)
       .map((c, i) => (
         <PostComment
-          last={i === count - 1 && this.state.isExpand}
+          last={i === count! - 1 && (this.state.isExpand as boolean | undefined)}
           key={c.commentID}
           commentItem={c}
           categories={postItem.categories}
@@ -101,7 +125,7 @@ class PostCommentList extends React.Component<any, any> {
             {_.map(this.state.likedUsers, (user, i) => (
               <span key={user.accountId}>
                 <UserName key={user.accountId} user={user} />
-                {i === this.state.likedUsers.length - 1 ? undefined : '、'}
+                {i === this.state.likedUsers!.length - 1 ? undefined : '、'}
               </span>
             ))}
             <span className="mLeft3">{_l('赞了此条')}</span>
@@ -119,10 +143,10 @@ class PostCommentList extends React.Component<any, any> {
               return <LoadDiv className="pBottom15 pTop5" />;
             }
 
-            if (!(this.state.isExpand || totalCount - count <= 0)) {
+            if (!(this.state.isExpand || totalCount - count! <= 0)) {
               return (
                 <a className="loadMoreComments" onClick={this.toggleViewAll}>
-                  {_l('展开其余 %0 条回复', totalCount - count)}
+                  {_l('展开其余 %0 条回复', totalCount - count!)}
                   &nbsp;
                   <i className="icon-arrow-down-border" />
                 </a>

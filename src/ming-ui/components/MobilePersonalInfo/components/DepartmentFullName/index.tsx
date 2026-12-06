@@ -1,9 +1,16 @@
 import { memo, useEffect, useState } from 'react';
 import departmentController from 'src/api/department';
 
-const DepartmentFullName = props => {
+type DepartmentProps = {
+  projectId?: string | undefined;
+  departmentInfos?: ReadonlyArray<{ departmentId?: string | undefined }> | undefined;
+};
+
+type FullDepartment = HapApi.MD.Web.Ajax.ResultModel.IdNameMap;
+
+const DepartmentFullName = (props: DepartmentProps) => {
   const { projectId, departmentInfos = [] } = props;
-  const [fullDepartmentInfo, setFullDepartmentInfo] = useState([]);
+  const [fullDepartmentInfo, setFullDepartmentInfo] = useState<FullDepartment[]>([]);
 
   const getDepartmentFullName = () => {
     let departmentIds = departmentInfos.map(item => item.departmentId);

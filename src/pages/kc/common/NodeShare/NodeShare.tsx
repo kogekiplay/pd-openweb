@@ -14,6 +14,7 @@ const Abnormal = styled.div`
   align-items: center;
   width: 100%;
   height: 100vh;
+  height: 100dvh;
   color: var(--color-text-title);
   font-size: 17px;
   > i {

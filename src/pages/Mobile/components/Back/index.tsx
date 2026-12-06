@@ -10,22 +10,21 @@ const Content = styled.div`
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background-color: var(--color-background-primary);
+  background-color: var(--color-background-card);
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   z-index: 99;
   box-shadow: var(--shadow-lg);
   &.low {
-    bottom: 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   }
   .icon {
     font-size: 22px;
     margin-top: -2px;
   }
   &.backBtn {
-    padding-bottom: calc(constant(safe-area-inset-bottom) - var(--space-5));
-    padding-bottom: calc(env(safe-area-inset-bottom) - var(--space-5));
+    padding-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--space-5)));
   }
 `;
 

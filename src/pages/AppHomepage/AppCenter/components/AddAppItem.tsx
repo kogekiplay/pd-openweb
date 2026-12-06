@@ -71,7 +71,7 @@ export default class AddAppItem extends Component<any, any> {
         variant: 'card',
         icon: 'add_circle_outline',
         iconColor: 'var(--color-primary)',
-        iconBg: '#E2F2FF',
+        iconBg: 'var(--color-primary-bg)',
         title: _l('从空白创建'),
         desc: _l('从0开始搭建你的应用'),
         onClick: () => {
@@ -86,8 +86,8 @@ export default class AddAppItem extends Component<any, any> {
         id: 'installFromLib',
         variant: 'card',
         icon: 'custom_store',
-        iconColor: '#FF2FB6',
-        iconBg: 'rgba(255, 62, 187, 0.1)',
+        iconColor: 'var(--color-mingo)',
+        iconBg: 'var(--color-mingo-transparent)',
         title: _l('从市场安装'),
         desc: _l('安装开箱即用的应用'),
         hidden:

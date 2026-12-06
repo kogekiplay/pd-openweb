@@ -10,23 +10,23 @@ export const WORK_END_REGEX = /<workEnd\b[^>]*?\/?>/i;
 // 收进 work.children，由 WorkPhase 嵌套渲染（思考块、正文都缩进收纳在「已工作」里，而非与其同级平铺）。
 // 已切出的前序 work 部件原样保留为同级 —— 多段 <workEnd /> 之间不互相嵌套。
 // finishedAt 由调用方在「标签到达时」传入：流式层为 Date.now()，历史无时间则为 undefined。
-export function carveWorkParts(parts, finishedAt) {
+export function carveWorkParts(parts: WorkPart[], finishedAt: number | undefined): WorkPart[] {
   const lastIdx = parts.length - 1;
   const last = parts[lastIdx];
 
   if (!last || last.kind !== 'text') return parts;
-  const matched = WORK_END_REGEX.exec(last.text);
+  const matched = WORK_END_REGEX.exec(last.text!);
 
   if (!matched) return parts;
 
-  const before = last.text.slice(0, matched.index);
-  const after = last.text.slice(matched.index + matched[0].length);
+  const before = last.text!.slice(0, matched.index);
+  const after = last.text!.slice(matched.index + matched[0].length);
 
   const leadingWork = [];
   const children = [];
 
   for (let i = 0; i <= lastIdx; i++) {
-    const p = parts[i];
+    const p = parts[i]!;
 
     // 前序已折叠的工作阶段：保持同级，不再被卷进新的 work
     if (p.kind === 'work') {
@@ -55,7 +55,7 @@ export function carveWorkParts(parts, finishedAt) {
   const result = [...leadingWork];
 
   if (children.length) {
-    result.push({ kind: 'work', children, ts: children[0].ts, finishedAt });
+    result.push({ kind: 'work', children, ts: children[0]!.ts, finishedAt });
   }
 
   // 标签之后的正文：可能还含下一个 <workEnd />，递归继续切
@@ -66,5 +66,13 @@ export function carveWorkParts(parts, finishedAt) {
 // 历史加载用：把一段原始 assistant 文本按 <workEnd /> 切成 work / text parts。
 // 历史无逐段时间戳，work part 不带 finishedAt（折叠头只显示「已工作」不带时长）。
 export function splitWorkPartsFromText(text: string, ts: number) {
-  return carveWorkParts([{ kind: 'text', text, ts }], undefined);
+  return carveWorkParts([{ kind: 'text', text, ts }], undefined) as import('./types').ChatMessagePart[];
 }
+
+type WorkPart = {
+  kind?: string;
+  text?: string | undefined;
+  ts?: number | undefined;
+  finishedAt?: number | undefined;
+  children?: WorkPart[];
+};

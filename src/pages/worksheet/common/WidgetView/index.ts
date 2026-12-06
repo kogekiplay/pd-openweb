@@ -1,5 +1,5 @@
 import loadScript from 'load-script';
-import { omitBy } from 'lodash';
+import omitBy from 'lodash/omitBy';
 
 window.onload = () => {
   window.addEventListener('message', e => {

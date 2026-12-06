@@ -16,7 +16,13 @@ const Wrap = styled.div`
   }
 `;
 
-export default function Input(props) {
+type DynamicProps = React.ComponentProps<typeof DynamicDefaultValue>;
+
+export default function Input(props: Pick<DynamicProps, 'allControls' | 'globalSheetInfo' | 'onChange' | 'withLinkParams' | 'withDY' | 'linkParams'> & {
+  hideDynamic?: boolean | undefined;
+  data?: import('src/utils/controlTypes').FormControl | undefined;
+  [key: string]: unknown;
+}) {
   const { hideDynamic } = props;
   // [1, 2, 5].includes(type); //文本、邮箱
   // [(6, 8, 3, 28)].includes(type); //数值、金额、手机、等级

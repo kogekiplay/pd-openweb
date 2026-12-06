@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Popup } from 'antd-mobile';
 import cx from 'classnames';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 
 const SearchCom = styled.div`
   display: flex;
@@ -96,7 +97,7 @@ export default function SearchWrap(props: SearchWrapProps) {
   return (
     <SearchCom>
       <div className="searchWrap flexRow alignItemsCenter flex">
-        <i className="icon icon-h5_search textTertiary Font16 mRight10" />
+        <Icon icon="h5_search" className="textTertiary Font16 mRight10" />
         <input
           name="recordCollectSearchWrap"
           autoComplete="off"
@@ -122,8 +123,9 @@ export default function SearchWrap(props: SearchWrapProps) {
           setDrawerVisible(true);
         }}
       >
-        <i
-          className={cx('icon icon-filter Font20', {
+        <Icon
+          icon="filter"
+          className={cx('Font20', {
             textTertiary: selectAppId === 'all',
             colorPrimary: selectAppId !== 'all',
           })}
@@ -142,7 +144,7 @@ export default function SearchWrap(props: SearchWrapProps) {
             <div className="header flexRow alignItemsCenter mBottom10 pRight16">
               <div className="Font17 bold flex">{_l('按应用')}</div>
               <div className="closeIcon" onClick={() => setDrawerVisible(false)}>
-                <i className="icon icon-close textTertiary" />
+                <Icon icon="close" className="textTertiary" />
               </div>
             </div>
             <div className="appList pRight16">
@@ -158,7 +160,7 @@ export default function SearchWrap(props: SearchWrapProps) {
                     }}
                   >
                     <div className="flex ellipsis">{item.appName}</div>
-                    {selectAppId === item.appId && <i className="icon icon-done colorPrimary Font18" />}
+                    {selectAppId === item.appId && <Icon icon="done" className="colorPrimary Font18" />}
                   </div>
                 );
               })}

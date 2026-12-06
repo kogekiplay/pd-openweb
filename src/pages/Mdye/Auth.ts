@@ -8,7 +8,7 @@ const LOOPBACK_HOSTNAMES = ['127.0.0.1', 'localhost', '[::1]'];
 /**
  * 校验 mdye-cli 传入的回调地址，只放行本机回环地址，其余一律返回空串。
  */
-function getLocalCallbackUrl(url) {
+function getLocalCallbackUrl(url: unknown) {
   if (typeof url !== 'string') {
     return '';
   }
@@ -37,7 +37,7 @@ function goLogin() {
 
 // text 在函数体里本来就是 `if (text)` 可选处理的，签名漏了 ? —— 上游是 .js 不报，
 // 到本仓过 tsc 就是 3 处 TS2554。补上问号即可，与实际用法一致。
-function createElement(tag: string, className: string, text?) {
+function createElement(tag: string, className: string, text?: string) {
   const element = document.createElement(tag);
 
   if (className) {
@@ -54,7 +54,11 @@ function createElement(tag: string, className: string, text?) {
 /**
  * 渲染授权卡片，lines 为正文段落，buttons 为底部操作按钮。
  */
-function renderCard({ title, lines = [], buttons = [] }: { title?: string; [key: string]: any }) {
+function renderCard({ title, lines = [], buttons = [] }: {
+  title?: string;
+  lines?: Array<{ className: string; text: string }>;
+  buttons?: Array<{ text: string; secondary?: boolean; onClick: () => void }>;
+}) {
   const app = document.getElementById('app');
 
   if (app) {
@@ -95,7 +99,7 @@ function authorize(callbackUrl: string) {
     return;
   }
 
-  location.href = callbackUrl + '?t=' + btoa(matched[1]);
+  location.href = callbackUrl + '?t=' + btoa(matched[1]!);
 }
 
 globalApi

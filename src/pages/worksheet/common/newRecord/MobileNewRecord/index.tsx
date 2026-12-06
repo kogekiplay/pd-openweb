@@ -4,7 +4,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { LoadDiv, ScrollView } from 'ming-ui';
+import { Icon, LoadDiv, ScrollView } from 'ming-ui';
 import MobilePopup from 'ming-ui/components/MobilePopup';
 import mingoCreateIcon from 'src/components/Mingo/assets/ai_create_date.svg';
 import MobileDraft from 'src/pages/Mobile/MobileDraft';
@@ -316,7 +316,7 @@ function NewRecord(props) {
                   handleClose();
                 }}
               >
-                <i className="icon icon-close textTertiary" />
+                <Icon icon="close" className="textTertiary" />
               </CloseIcon>
             </div>
             <div className="textTertiary breakAll mBottom16">{_l('如果不提交，填写的内容将会丢失')}</div>
@@ -435,7 +435,7 @@ function NewRecord(props) {
           </VoiceProvider>
         </Fragment>
       )}
-      {!window.isMingDaoApp && <i className="icon icon-cancel textTertiary Font22" onClick={hideNewRecordModal}></i>}
+      {!window.isMingDaoApp && <Icon icon="cancel" className="textTertiary Font22" onClick={hideNewRecordModal} />}
     </div>
   );
   const content = (
@@ -464,7 +464,7 @@ function NewRecord(props) {
       {allowDraft && (
         <div className="flexColumn TxtCenter mLeft6 mRight6">
           <div onClick={submitDraft}>
-            <i className="icon-drafts_approval Font20 textTertiary "></i>
+            <Icon icon="drafts_approval" className="Font20 textTertiary" />
             <div className="Font12 bold textTertiary">{_l('存草稿')}</div>
           </div>
         </div>

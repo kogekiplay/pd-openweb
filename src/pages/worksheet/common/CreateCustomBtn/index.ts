@@ -1,3 +1,5 @@
-import CreateCustomBtn from './CreateCustomBtn';
+import retryableComponent from 'src/utils/retryableComponent';
 
-export default CreateCustomBtn;
+export default retryableComponent(() => import('./CreateCustomBtn'), {
+  dismiss: props => props.onClose?.(),
+});

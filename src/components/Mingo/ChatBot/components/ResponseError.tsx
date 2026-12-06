@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { get } from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import aiServiceAjax from 'src/api/aIService';
 
 const Con = styled.div`
@@ -56,13 +57,13 @@ export default function ResponseError({
   const [isFeedBacking, setIsFeedBacking] = useState(false);
   return (
     <Con className={className} style={style}>
-      <i className="errorIcon icon icon-error" />
+      <Icon icon="error" className="errorIcon" />
       <div className="ellipsis" title={error?.errorMsg || error}>
         {error?.errorMsg || error}
       </div>
       {showRetry && (
         <span className="t-flex t-items-center t-justify-center retry">
-          <i className="icon icon-task-later" onClick={onRetry}></i>
+          <Icon icon="task-later" onClick={onRetry} />
           {_l('重试')}
         </span>
       )}

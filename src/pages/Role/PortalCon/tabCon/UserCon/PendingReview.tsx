@@ -81,9 +81,9 @@ const Wrap = styled.div`
   }
 `;
 const WrapRejectBtn = styled.div`
-  color: var(--color-error);
+  color: var(--color-error-text);
   &:hover {
-    color: var(--color-error-text);
+    color: var(--color-error-hover);
   }
 `;
 
@@ -276,7 +276,7 @@ function PendingReview(props: PendingReviewProps) {
               {_l('同意')}
             </div>
             <div
-              className="reject InlineBlock Hand Red mLeft25"
+              className="reject InlineBlock Hand textError mLeft25"
               onClick={e => {
                 rejectDialog([data.rowid]);
                 e.stopPropagation();
@@ -310,7 +310,7 @@ function PendingReview(props: PendingReviewProps) {
     }
 
     return Dialog.confirm({
-      title: <span className="Red">{_l('你确认拒绝吗？')}</span>,
+      title: <span className="textError">{_l('你确认拒绝吗？')}</span>,
       buttonType: 'danger',
       description: _l('拒绝后会从列表中删除此用户'),
       onOk: () => {

@@ -6,6 +6,28 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { LogoWrap } from 'src/pages/integration/apiIntegration/style';
 import { formatDate, publishStatus2Text } from 'src/pages/integration/config';
 
+type APICardItem = {
+  iconColor?: string | undefined;
+  iconName?: string | undefined;
+  name?: string | undefined;
+  explain?: string | undefined;
+  enabled?: boolean | undefined;
+  publishStatus?: number | undefined;
+  lastModifiedDate?: string | undefined;
+  createdDate?: string | undefined;
+};
+type APICardProps<Item extends APICardItem> = {
+  item: Item;
+  onOpenInfo: (item: Item) => void;
+  onOpenLog: (item: Item) => void;
+  onCopyProcess: (item: Item) => void;
+  switchEnabled: (item: Item) => void;
+  onDel?: ((item: Item) => void) | undefined;
+  isConnectOwner?: boolean | undefined;
+  canEdit?: boolean | undefined;
+  [key: string]: unknown;
+};
+
 const Wrap = styled.div`
   z-index: 11111;
   p {
@@ -70,7 +92,7 @@ const Wrap = styled.div`
 `;
 
 // api 列表上的卡片
-function APICard(props) {
+function APICard<Item extends APICardItem>(props: APICardProps<Item>) {
   return (
     <Wrap className="flexRow alignItemsCenter">
       <LogoWrap className="logo iconWrap flexRow alignItemsCenter justifyContentCenter">

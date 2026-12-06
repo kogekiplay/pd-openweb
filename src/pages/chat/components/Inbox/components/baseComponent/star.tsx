@@ -64,7 +64,7 @@ export default class Star extends React.Component<StarProps, StarState> {
             className="Font18 Hand"
             hint={_l('取消加星')}
             onClick={this.clickHandler('0')}
-            style={{ color: '#fbc02d' }}
+            style={{ color: 'var(--color-yellow-dark)' }}
           />
         ) : (
           <Icon

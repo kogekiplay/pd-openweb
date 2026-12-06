@@ -140,7 +140,7 @@
 }
 
 .myUpdateItem_Content .arrowUpOuter {
-  border-color: var(--color-white) var(--color-white) var(--color-background-disabled);
+  border-color: transparent transparent var(--color-background-disabled);
   border-top-width: 0px;
 }
 

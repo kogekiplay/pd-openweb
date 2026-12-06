@@ -33,7 +33,7 @@
     border: 1px solid transparent;
     border-width: 6px 15px 7px;
     .folderSearch {
-      border-bottom: 1px solid var(--color-white);
+      border-bottom: 1px solid transparent;
       height: 37px;
       transition: background-color 0.3s;
       &.inputActive {
@@ -306,7 +306,6 @@
     .folderList .slideFolders .folderCharge,
     .folderList .slideFolders .folderName {
       filter: alpha(opacity=60);
-      -moz-opacity: 0.6;
       opacity: 0.6;
     }
     .folderList .pigeonholeFolder.lightBlueBg {
@@ -485,7 +484,6 @@
     box-shadow: var(--shadow-lg);
     /* 浮动弹层补圆角：有投影没圆角，是圆角那批漏掉的一类（同一轮扫出 10 处） */
     border-radius: var(--radius-sm);
-    -webkit-box-shadow: var(--shadow-lg);
   }
   #folderJoin .joinText,
   #projectSort .joinText {
@@ -514,7 +512,6 @@
   .folderList .projectFolder .folderTitle {
     height: 40px;
     display: flex;
-    display: -webkit-flex;
   }
   .folderList .folderTitle .txtProjectName,
   .folderList .folderTitle .txtProjectNameEdit {

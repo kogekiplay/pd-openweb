@@ -44,7 +44,17 @@ const RoleDebugSelectWrap = styled.div(
 `,
 );
 
-export default props => {
+type AppExtensionProps = {
+  appId?: string | undefined;
+  permissionType?: Parameters<typeof canEditApp>[0];
+  isLock?: boolean | undefined;
+  showRoleDebug?: (() => void) | undefined;
+  roleSelectValue?: ReadonlyArray<{ name?: string | undefined }> | undefined;
+  otherAllShow?: boolean | undefined;
+  appPkg: { navColor?: string | undefined; iconColor?: string | undefined; debugRole?: { canDebug?: boolean } | null; sourceType?: number };
+};
+
+export default (props: AppExtensionProps) => {
   const { appId, permissionType, isLock, showRoleDebug, roleSelectValue = [], otherAllShow = true, appPkg } = props;
   const { navColor, iconColor, debugRole = { canDebug: false }, sourceType } = appPkg;
   const [roleEntryVisible, setRoleEntryVisible] = useState(true);
@@ -98,13 +108,13 @@ export default props => {
         )}
         <div
           className={cx('flex valignWrapper overflowHidden', { pLeft15: !roleEntryVisible })}
-          onClick={() => showRoleDebug()}
+          onClick={() => showRoleDebug!()}
         >
           <span className="overflow_ellipsis bold flex text valignWrapper">
             {roleSelectValue.length === 0
               ? _l('选择角色')
               : roleSelectValue.length === 1
-                ? roleSelectValue[0].name
+                ? roleSelectValue[0]!.name
                 : _l('%0个角色', roleSelectValue.length)}
           </span>
           <Tooltip placement="bottom" title={!roleSelectValue.length ? '' : _l('清空调试')}>

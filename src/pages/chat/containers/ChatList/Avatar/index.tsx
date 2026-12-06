@@ -100,7 +100,7 @@ const AvatarSetting = (props: AvatarSettingProps) => {
         }}
         size={680}
         onClose={() => setToolbarConfig({ settingDrawerVisible: false })}
-        getContainer={() => (embed ? document.body : document.querySelector('#containerWrapper'))}
+        getContainer={() => (embed ? document.body : document.querySelector('#containerWrapper')!)}
         rootStyle={{
           position: embed ? undefined : 'absolute',
           zIndex: 20,

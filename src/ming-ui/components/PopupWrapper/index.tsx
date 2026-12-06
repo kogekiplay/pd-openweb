@@ -63,12 +63,12 @@ const PopupWrapper = ({
 }: PopupWrapperProps) => {
   const handleConfirm = () => {
     if (confirmDisable) return;
-    onConfirm();
+    onConfirm!();
   };
 
   const handleClear = () => {
     if (clearDisable) return;
-    onClear();
+    onClear!();
   };
 
   // 接管浏览器返回 → 关闭弹层；多层嵌套时由全局栈按栈顶顺序响应

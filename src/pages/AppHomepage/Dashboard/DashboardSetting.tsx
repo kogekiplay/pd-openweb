@@ -6,6 +6,7 @@ import styled from 'styled-components';
 import { Button, Dialog, Icon, QiniuUpload, Radio, Slider, SortableList, Switch } from 'ming-ui';
 import projectSettingApi from 'src/api/projectSetting';
 import { AppearancePanelBridgeContext } from 'src/common/theme/appearancePanelSlot';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import { upgradeVersionDialog } from 'src/components/upgradeVersion';
 import { getRgbaByColor } from 'src/utils/controlCommon';
 import BulletinSetting from './BulletinSetting';
@@ -285,7 +286,7 @@ export default function DashboardSetting(props) {
 
   const currentColor = _.isEmpty(currentTheme)
     ? !color || !_.includes(themeColors, color)
-      ? '#1677ff'
+      ? PLATFORM_PRIMARY
       : color
     : currentTheme.themeKey;
 

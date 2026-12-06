@@ -96,14 +96,14 @@ const OPTIONS = [
     template: 'React',
     value: 1,
     iconTxt: 'react',
-    color: '#61DAFB',
+    color: 'var(--color-cyan)',
   },
   {
     text: _l('JavaScript 基础示例模板'),
     template: 'JavaScript',
     value: 3,
     iconTxt: 'JS',
-    color: '#FFCA28',
+    color: 'var(--color-yellow-dark)',
   },
   {
     text: _l('React + Tailwind CSS 模板'),

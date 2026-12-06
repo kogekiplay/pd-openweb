@@ -32,7 +32,12 @@ const SelectWrapper = styled.div`
   }
 `;
 
-export default function CommonSelect(props) {
+type CommonSelectProps = Omit<React.ComponentProps<typeof Select>, 'notFoundContent'> & {
+  width?: number | undefined;
+  notFoundContent?: React.ReactNode;
+};
+
+export default function CommonSelect(props: CommonSelectProps) {
   const { className, notFoundContent, width, ...restProps } = props;
   const selectRef = useRef<HTMLDivElement>(null);
 
@@ -40,7 +45,7 @@ export default function CommonSelect(props) {
     <SelectWrapper ref={selectRef} className={className || ''} width={width}>
       <Select
         className="selectItem"
-        getPopupContainer={() => selectRef.current}
+        getPopupContainer={() => selectRef.current!}
         notFoundContent={notFoundContent || _l('暂无数据')}
         {...restProps}
       />

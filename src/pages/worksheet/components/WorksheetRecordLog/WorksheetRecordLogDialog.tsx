@@ -19,11 +19,11 @@ class WorksheetRecordLogDialog extends Component<any, any> {
     filterUniqueIds: PropTypes.arrayOf(PropTypes.string),
   };
 
-  logRef = React.createRef();
+  logRef = React.createRef<React.ComponentRef<typeof WorksheetRocordLog> & { handleScroll: () => void }>();
 
   handleScroll = _.throttle(e => {
     if (e.target.scrollTop + e.target.clientHeight >= e.target.scrollHeight) {
-      this.logRef.current.handleScroll();
+      this.logRef.current!.handleScroll();
     }
   });
   override render() {

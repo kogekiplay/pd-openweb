@@ -25,7 +25,38 @@ const ViewCon = styled.div`
   overflow: hidden;
 `;
 
-function ViewComp(props) {
+type ViewCompProps = {
+  forcePageSize?: number | undefined;
+  authRefreshTime?: number | undefined;
+  showHeader?: boolean | undefined;
+  showPageTitle?: boolean | undefined;
+  headerLeft?: React.ReactNode;
+  headerRight?: React.ReactNode;
+  config: Pick<React.ComponentProps<typeof Header>, 'fromEmbed' | 'isDraft' | 'isAddRecord' | 'searchRecord' | 'allowFilter' | 'allowDraft' | 'allowImport'> & {
+    [key: string]: unknown;
+  };
+  appId?: string | undefined;
+  worksheetInfo: RootState['sheet']['worksheetInfo'];
+  views: RootState['sheet']['views'];
+  viewId?: string | undefined;
+  chartId?: string | undefined;
+  showControlIds?: string[] | undefined;
+  showAsSheetView?: boolean | undefined;
+  sheetViewData: React.ComponentProps<typeof Header>['sheetViewData'];
+  sheetFetchParams: RootState['sheet']['sheetview']['sheetFetchParams'];
+  sheetSwitchPermit: RootState['sheet']['sheetSwitchPermit'];
+  searchData: React.ComponentProps<typeof Header>['searchData'];
+  maxCount?: number | undefined;
+  filtersGroup?: React.ComponentProps<typeof Sheet>['filtersGroup'];
+  changePageIndex: typeof changePageIndex;
+  changePageSize: React.ComponentProps<typeof Header>['changePageSize'];
+  updateFilters: typeof updateFilters;
+  updateSearchRecord: typeof updateSearchRecord;
+  refreshSheet: typeof refreshSheet;
+  openNewRecord: typeof openNewRecord;
+};
+
+function ViewComp(props: ViewCompProps) {
   const { forcePageSize, authRefreshTime, showHeader, showPageTitle, headerLeft, headerRight } = props;
   const {
     config,

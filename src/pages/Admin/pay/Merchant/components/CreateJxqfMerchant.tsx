@@ -30,7 +30,7 @@ const IconWrap = styled.div`
   color: var(--color-white);
   margin-right: 10px;
   &.wechatBgColor {
-    background: var(--color-success);
+    background: var(--color-success-solid);
   }
   &.aliBgColor {
     background: var(--color-primary);
@@ -54,7 +54,6 @@ const Description = styled.div`
   background: var(--color-primary-6);
   border-radius: var(--radius-sm);
   padding: var(--space-2) 10px;
-  color: var(--color-text-tertiary);
   margin-bottom: var(--space-5);
   color: var(--color-text-title);
 `;
@@ -460,7 +459,6 @@ export default class CreateJxqfMerchant extends Component<any, any> {
                   className="mTop20"
                   radius
                   onClick={this.createMerchant}
-                  style={{ borderRadius: '3px' }}
                 >
                   {_l('下一步')}
                 </Button>
@@ -480,7 +478,7 @@ export default class CreateJxqfMerchant extends Component<any, any> {
                 {merchantStatus === 2 ? (
                   <Fragment>
                     <div className="Font17 bold mBottom10 flex">
-                      <i className="icon icon-wait mRight8 textTertiary Font20" />
+                      <Icon icon="wait" className="mRight8 textTertiary Font20" />
                       {_l('支付渠道配置中，等耐心等待1-2 个工作日')}
                     </div>
                     <div className="Font12 textTertiary pLeft30">
@@ -496,19 +494,26 @@ export default class CreateJxqfMerchant extends Component<any, any> {
                           color="var(--color-background-card)"
                           placement="bottom"
                           title={
-                            <div className="textPrimary mTop3 mBottom3">
+                            <div
+                              className="textPrimary mTop3 mBottom3"
+                              style={{
+                                background: 'var(--color-white)',
+                                padding: 'var(--space-2)',
+                                borderRadius: 'var(--radius-xs)',
+                              }}
+                            >
                               <Qr content={signUrl} width={110} height={110} />
                             </div>
                           }
                         >
                           <span className="Hand whiteWrap">
-                            <i className="icon icon-phone mLeft10 Font20 textTertiary" />
+                            <Icon icon="phone" className="mLeft10 Font20 textTertiary" />
                           </span>
                         </Tooltip>
                       )}
                     </div>
                     <Button className="pLeft24 pRight24" onClick={() => window.open(signUrl)}>
-                      {_l('前往中投支付')} <i className="icon icon-arrow_forward mLeft2" />
+                      {_l('前往中投支付')} <Icon icon="arrow_forward" className="mLeft2" />
                     </Button>
                   </Fragment>
                 )}

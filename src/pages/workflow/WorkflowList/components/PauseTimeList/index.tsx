@@ -42,14 +42,20 @@ const runDateList = [
   { value: 6, label: _l('暂停6小时') },
 ];
 
-export default function PauseTimeList(props) {
-  const { changeOperation = () => {}, clickRecover = () => {}, item = {} } = props;
+export default function PauseTimeList<Item extends { waiting?: unknown }>(props: {
+  item?: Item | undefined;
+  changeOperation?: ((item: Item, value: number) => void) | undefined;
+  clickRecover?: ((item: Item) => void) | undefined;
+  getPopupContainer?: React.ComponentProps<typeof Trigger>['getPopupContainer'];
+  children?: React.ReactNode;
+}) {
+  const { changeOperation = () => {}, clickRecover = () => {}, item = {} as Item } = props;
   const { waiting } = item;
   const [visible, setVisible] = useState(false);
 
   return (
     <Trigger
-      getPopupContainer={props.getPopupContainer}
+      getPopupContainer={props.getPopupContainer!}
       popupVisible={visible}
       onPopupVisibleChange={visible => {
         setVisible(visible);

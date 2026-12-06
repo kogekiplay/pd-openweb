@@ -3,7 +3,14 @@ import { Popup } from 'antd-mobile';
 import useHistoryBackClose, { getHistoryLayerDepth } from 'src/utils/mobileNavigation';
 import { compatibleMDJS } from 'src/utils/project';
 
-export default function MobilePopup(props) {
+type MobilePopupProps = Omit<React.ComponentProps<typeof Popup>, 'visible' | 'onClose'> & {
+  visible?: boolean | undefined;
+  layerId?: string | undefined;
+  historyUrlParams?: Parameters<typeof useHistoryBackClose>[0]['urlParams'];
+  onClose?: (() => void) | undefined;
+};
+
+export default function MobilePopup(props: MobilePopupProps) {
   const { visible, layerId, historyUrlParams, onClose = () => {}, children, ...popupProps } = props;
   const [sessionId, setSessionId] = useState(Date.now().toString());
 
@@ -19,7 +26,7 @@ export default function MobilePopup(props) {
   useEffect(() => {
     compatibleMDJS('takeOverNavigation', {
       sessionId, // 随机ID
-      appWillGoBack: data => {
+      appWillGoBack: (data: { sessionId: string }) => {
         var newSessionId = data.sessionId;
         // sessionId: 传入的sessionId
         // url: App 将返回的页面, 为空则是关闭当前浏览器
@@ -45,7 +52,7 @@ export default function MobilePopup(props) {
   }, []);
 
   return (
-    <Popup {...popupProps} visible={visible} onClose={onClose}>
+    <Popup {...popupProps} visible={visible!} onClose={onClose}>
       {children}
     </Popup>
   );

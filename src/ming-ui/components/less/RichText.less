@@ -241,7 +241,7 @@
         left: -25px;
         cursor: pointer;
         &:hover:before {
-          box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.1);
+          box-shadow: 0 0 0 5px var(--color-overlay-ink-10);
         }
       }
       & > input:before {
@@ -259,8 +259,8 @@
       & > input[checked]:before {
         left: 0;
         transform: rotate(0);
-        background: #26ab33 !important;
-        border-color: #26ab33 !important;
+        background: var(--color-success) !important;
+        border-color: var(--color-success) !important;
       }
       & > input:after {
         border-color: transparent;
@@ -278,7 +278,7 @@
         width: 3px;
       }
       & > input[checked]:after {
-        background-color: #26ab33 !important;
+        background-color: var(--color-success) !important;
         border-color: var(--color-white) !important;
         margin-top: 0;
         opacity: 1;
@@ -330,7 +330,7 @@ html[data-theme='dark'] {
   --ck-color-dialog-background: var(--color-background-card);
   --ck-color-dialog-form-header-border: var(--color-border-primary);
   --ck-dialog-overlay-background-color: var(--color-background-overlay);
-  --ck-dialog-drop-shadow: 0px 8px 24px rgba(0, 0, 0, 0.45);
+  --ck-dialog-drop-shadow: var(--shadow-lg);
   --ck-color-input-background: var(--color-background-input);
   --ck-color-input-border: var(--color-border-primary);
   --ck-color-input-text: var(--color-text-primary);

@@ -307,7 +307,20 @@ interface DashboardTodo {
   process?: { name?: string };
 }
 
-export default function Process(props) {
+type ProcessCounts = Awaited<ReturnType<typeof getTodoCount>>;
+type ProcessProps = {
+  displayComplete?: boolean | undefined;
+  countData: ProcessCounts & Record<string, number>;
+  updateCountData: (counts: ProcessCounts) => void;
+  dashboardColor: { themeColor?: string | undefined; activeColor?: string | undefined; hoverColor?: string | undefined };
+  todoDisplay?: number | undefined;
+  loading?: boolean | undefined;
+  flag?: number | null | undefined;
+  setFlag: ((timestamp: number) => void) | ((timestamp: null) => void);
+  currentTheme: { processIcon?: string | undefined };
+};
+
+export default function Process(props: ProcessProps) {
   const {
     displayComplete,
     countData,
@@ -392,7 +405,7 @@ export default function Process(props) {
                   className="flexRow alignItemsCenter pointer"
                   onClick={() => {
                     setCurrentTab(item.tab);
-                    setFlag(+new Date());
+                    (setFlag as (timestamp: number) => void)(+new Date());
                   }}
                 >
                   <div
@@ -403,7 +416,7 @@ export default function Process(props) {
                     <span className="itemText">{item.text}</span>
                     {!!countData[item.key] && (
                       <div className={item.key !== 'mySponsor' ? 'itemCount' : 'mLeft4 bold textTertiary'}>
-                        {countData[item.key] > 99 ? '99+' : countData[item.key]}
+                        {countData[item.key]! > 99 ? '99+' : countData[item.key]}
                       </div>
                     )}
                   </div>

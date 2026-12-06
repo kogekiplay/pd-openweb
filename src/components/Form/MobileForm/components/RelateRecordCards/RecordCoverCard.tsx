@@ -3,6 +3,7 @@ import cx from 'classnames';
 import _, { get, identity } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import previewAttachments, { transformQiniuUrl } from 'src/components/previewAttachments/previewAttachments';
 import { getTitleTextFromRelateControl } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
@@ -182,13 +183,13 @@ export default function RecordCoverCard(props) {
       {canSelect && (
         <Fragment>
           <div className="selectIcon" />
-          <i className="icon-ok" />
+          <Icon icon="ok" />
         </Fragment>
       )}
       {!disabled && !showAddAsDropdown && (
         <Fragment>
-          {allowReplaceRecord && <i className="icon-exchange exchangeBtn" onClick={click(onReplaceRecord)} />}
-          <i className="icon-cancel removeBtn" onClick={click(onDelete)} />
+          {allowReplaceRecord && <Icon icon="exchange" className="exchangeBtn" onClick={click(onReplaceRecord)} />}
+          <Icon icon="cancel" className="removeBtn" onClick={click(onDelete)} />
         </Fragment>
       )}
       <ControlCon
@@ -210,14 +211,15 @@ export default function RecordCoverCard(props) {
             >
               {title}
               {titleMasked && !forceShowFullValue && (
-                <i
-                  className="icon icon-eye_off hoverColorPrimary Hand maskData Font16 textTertiary mLeft4 mTop4 hoverShow"
+                <Icon
+                  icon="eye_off"
+                  className="hoverColorPrimary Hand maskData Font16 textTertiary mLeft4 mTop4 hoverShow"
                   style={{ verticalAlign: 'middle' }}
                   onClick={e => {
                     e.stopPropagation();
                     setForceShowFullValue(true);
                   }}
-                ></i>
+                />
               )}
             </Title>
           )}

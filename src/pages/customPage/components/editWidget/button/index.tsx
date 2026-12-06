@@ -7,6 +7,7 @@ import styled from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
 import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import { dealUserId } from 'src/pages/widgetConfig/util/data.js';
 import { getThemeColors } from 'src/utils/project';
 import { EditWidgetContent, Header } from '../../../styled';
@@ -70,7 +71,7 @@ export default function Btn(props) {
     const COLORS = getThemeColors(projectId);
     const lastButton = buttonList[buttonList.length - 1] || {};
     const colorIndex = COLORS.indexOf(lastButton.color);
-    const defaultColor = '#1677ff';
+    const defaultColor = PLATFORM_PRIMARY;
     const color = colorIndex === -1 ? defaultColor : COLORS[colorIndex + 1] || COLORS[0];
     const { btnType } = btnSetting.config || {};
     const data = { name: _l('我是按钮'), color, id: uuidv4() };

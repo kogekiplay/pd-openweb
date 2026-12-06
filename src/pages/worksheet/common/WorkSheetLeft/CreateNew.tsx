@@ -6,7 +6,7 @@ import styled from 'styled-components';
 import { Dialog, Icon, Input, LoadDiv, Textarea } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import agentApi from 'src/api/agent';
-import { openMingoCreateWorksheet } from 'src/components/Mingo/modules/CreateWorksheetBot';
+import { openMingoCreateWorksheet } from 'src/components/Mingo/modules/CreateWorksheetBot/config';
 import CreateAIDialog from 'src/pages/worksheet/components/CreateAIDialog';
 import { genBotSessionId } from 'src/utils/agentSession';
 import { generateAppOrWorksheetDescription } from 'src/utils/app';

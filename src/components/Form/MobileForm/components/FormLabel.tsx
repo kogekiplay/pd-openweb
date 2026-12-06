@@ -139,7 +139,7 @@ function FormErrorMessage({
     >
       <span>
         {errorMessage}
-        <i className="icon-close mLeft6 Bold delIcon" onClick={() => updateErrorState(false, controlId)} />
+        <Icon icon="close" className="mLeft6 Bold delIcon" onClick={() => updateErrorState(false, controlId)} />
       </span>
       <i className="customFormErrorArrow" />
     </div>
@@ -250,7 +250,7 @@ export default ({
             placement="topLeft"
             align={{ offset: [-12, 0] }}
           >
-            <i className="icon-info_outline pointer Font16 textTertiary mBottom10" />
+            <Icon icon="info_outline" className="pointer Font16 textTertiary mBottom10" />
           </Tooltip>
         )}
 
@@ -294,7 +294,7 @@ export default ({
       >
         {loadingItems[item.controlId] ? (
           <div className="requiredBtnBox">
-            <i className="icon-loading_button customFormItemLoading textTertiary" />
+            <Icon icon="loading_button" className="customFormItemLoading textTertiary" />
           </div>
         ) : (
           item.required &&

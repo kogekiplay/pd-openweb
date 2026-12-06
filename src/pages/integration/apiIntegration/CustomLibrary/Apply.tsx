@@ -35,10 +35,17 @@ const Item = styled.div`
   }
 `;
 
-export default function Apply(props) {
+type ApplyProps = {
+  companyId: string;
+  apiDetail?: { id?: string; name?: string; iconName?: string; explain?: string };
+  onClose?: () => void;
+  onApplySuccess: () => void;
+};
+
+export default function Apply(props: ApplyProps) {
   const { companyId, apiDetail = {}, onClose = () => {}, onApplySuccess } = props;
   const [loading, setLoading] = useState(true);
-  const [apiList, setApiList] = useState([]);
+  const [apiList, setApiList] = useState<{ name?: string; explain?: string }[]>([]);
 
   useEffect(() => {
     packageVersionAjax
@@ -51,7 +58,7 @@ export default function Apply(props) {
       });
   }, []);
 
-  const onApply = selectedApps => {
+  const onApply = (selectedApps: { appId?: string }[]) => {
     packageVersionAjax
       .authorizeApkIds(
         {

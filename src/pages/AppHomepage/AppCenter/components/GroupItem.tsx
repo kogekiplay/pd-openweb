@@ -124,7 +124,31 @@ const GroupItemIcon = styled(SvgIcon)`
   margin-right: var(--space-2);
 `;
 
-export default function GroupItem(props) {
+type GroupItemProps = {
+  hasManageAppAuth?: boolean | undefined;
+  isDragging?: boolean | undefined;
+  activeGroupId?: string | undefined;
+  projectId?: string | undefined;
+  className?: string | undefined;
+  active?: boolean | undefined;
+  itemType?: string | undefined;
+  id?: string | undefined;
+  to?: React.ComponentProps<typeof MdLink>['to'];
+  groupType?: number | undefined;
+  fontIcon?: string | undefined;
+  icon?: string | undefined;
+  iconUrl?: string | undefined;
+  name?: React.ReactNode;
+  count?: number | undefined;
+  isMarked?: boolean | undefined;
+  onClick?: React.MouseEventHandler<HTMLDivElement> | undefined;
+  onEdit?: ((id: string) => void) | undefined;
+  onDelete?: ((id: string, groupType: number) => void) | undefined;
+  onMark?: ((id: string) => void) | undefined;
+  dashboardColor: { themeColor?: string; textColor?: string; activeColor?: string };
+};
+
+export default function GroupItem(props: GroupItemProps) {
   const {
     hasManageAppAuth,
     isDragging,
@@ -204,7 +228,7 @@ export default function GroupItem(props) {
                       <MenuItemWrap
                         onClick={() => {
                           setMenuVisible(false);
-                          onEdit(id);
+                          onEdit(id!);
                         }}
                         icon={<Icon icon="edit" className="Font18 mLeft5" />}
                       >
@@ -215,7 +239,7 @@ export default function GroupItem(props) {
                         icon={<Icon icon="trash" className="Font18 mLeft5" />}
                         onClick={() => {
                           setMenuVisible(false);
-                          onDelete(id, groupType);
+                          onDelete(id!, groupType);
                         }}
                       >
                         {_l('删除')}
@@ -235,7 +259,7 @@ export default function GroupItem(props) {
                   className={cx('star Font18 textTertiary mLeft5 stopPropagation', {
                     isMarked,
                   })}
-                  onClick={() => onMark(id)}
+                  onClick={() => onMark(id!)}
                 />
               </Tooltip>
             </VerticalMiddle>

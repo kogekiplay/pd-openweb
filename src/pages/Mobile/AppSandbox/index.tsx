@@ -72,7 +72,12 @@ const AppGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  padding: 0 var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
+  padding: 0 max(var(--space-4), env(safe-area-inset-right, 0px)) calc(var(--space-6) + env(safe-area-inset-bottom, 0px))
+    max(var(--space-4), env(safe-area-inset-left, 0px));
+
+  @media (orientation: landscape) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 `;
 
 const AppItem = styled.button`

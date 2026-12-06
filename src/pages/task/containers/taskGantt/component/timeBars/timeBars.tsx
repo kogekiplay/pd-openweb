@@ -416,18 +416,18 @@ let TimeBars: any = class TimeBars extends Component<any, any> {
     } // 已完成
 
     if (data.status === config.TASKSTATUS.COMPLETED) {
-      return '#81c784'; // 绿色
+      return 'var(--color-success-border)'; // 绿色
     } // 只有开始时间
 
     if (data.singleTime === config.SINGLE_TIME.START) {
-      return '#64b5f6'; // 蓝色
+      return 'var(--color-info-border)'; // 蓝色
     } // 服务器时间 小于等于当前时间
 
     if (moment(config.timeStamp) <= moment(data.deadline)) {
-      return '#64b5f6'; // 蓝色
+      return 'var(--color-info-border)'; // 蓝色
     }
 
-    return '#ff7043'; // 红色
+    return 'var(--color-error)'; // 红色
   }
   /**
    * 获取颜色条样式

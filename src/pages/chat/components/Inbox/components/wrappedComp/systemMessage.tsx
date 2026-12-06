@@ -35,7 +35,7 @@ const Dot = styled.span`
   margin-top: -2px;
 `;
 const Done = styled.span`
-  color: var(--color-success);
+  color: var(--color-success-text);
   display: inline-flex;
   align-items: center;
 `;

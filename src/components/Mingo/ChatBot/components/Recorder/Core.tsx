@@ -1,5 +1,6 @@
 import { forwardRef, Fragment, useEffect, useImperativeHandle, useRef } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { browserIsMobile } from 'src/utils/common';
 import useRecorder from './useRecorder';
@@ -55,12 +56,12 @@ const Core = forwardRef(
       <Fragment>
         {isMobile ? (
           <div className="recorderIcon t-flex t-content-center t-items-center" onClick={stop}>
-            <i className="icon icon-close"></i>
+            <Icon icon="close" />
           </div>
         ) : (
           <Tooltip title={_l('结束语音输入')} placement="top" align={{ offset: [0, -3] }}>
             <div className="recorderIcon t-flex t-content-center t-items-center" onClick={stop}>
-              <i className="icon icon-close"></i>
+              <Icon icon="close" />
             </div>
           </Tooltip>
         )}

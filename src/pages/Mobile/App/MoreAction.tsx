@@ -59,7 +59,26 @@ const ModalWrap = styled(Popup)`
   }
 `;
 
-export default function MoreAction(props) {
+type AppLanguage = { langCode: string };
+type AppDetails = {
+  id?: string;
+  projectId?: string;
+  permissionType?: number;
+  isLock?: boolean;
+  isMarked?: boolean;
+  name?: string;
+  [key: string]: unknown;
+};
+type MoreActionProps = {
+  visible?: boolean;
+  viewHideNavi?: boolean;
+  detail?: AppDetails;
+  onClose?: () => void;
+  dealMarked?: (isMarked: boolean) => void;
+  dealViewHideNavi?: (hide: boolean) => void;
+};
+
+export default function MoreAction(props: MoreActionProps) {
   const {
     visible,
     viewHideNavi,
@@ -71,19 +90,19 @@ export default function MoreAction(props) {
   const hasManagePermission = canEditData(detail.permissionType) || canEditApp(detail.permissionType, detail.isLock);
   const [roleEntryVisible, setRoleEntryVisible] = useState(hasManagePermission);
   const [languageVisible, setLanguageVisible] = useState(false);
-  const [appLangs, setAppLangs] = useState([]);
-  const [langList, setLangList] = useState({});
+  const [appLangs, setAppLangs] = useState<AppLanguage[]>([]);
+  const [langList, setLangList] = useState<Awaited<ReturnType<typeof fixedDataApi.loadLangList>>>({});
   const [originalLang, setOriginalLang] = useState('');
   const currentAppIdRef = useRef(detail.id);
-  const appInfoPromiseRef = useRef<any>(undefined);
-  const roleSettingPromiseRef = useRef<any>(undefined);
-  const langListPromiseRef = useRef<any>(undefined);
+  const appInfoPromiseRef = useRef<Promise<void> | null | undefined>(undefined);
+  const roleSettingPromiseRef = useRef<Promise<void> | null | undefined>(undefined);
+  const langListPromiseRef = useRef<Promise<void> | null | undefined>(undefined);
 
   const handleLanguageClose = () => {
     setLanguageVisible(false);
   };
 
-  const loadLangList = (_appLangs = [], _originalLang = originalLang) => {
+  const loadLangList = (_appLangs: AppLanguage[] = [], _originalLang = originalLang) => {
     const langCodes = _appLangs
       .map(n => n.langCode)
       .concat(_originalLang)
@@ -103,7 +122,7 @@ export default function MoreAction(props) {
       .catch(() => {});
   };
 
-  const handleSetLang = value => {
+  const handleSetLang = (value: string) => {
     const sysLang =
       value === '' ? getSystemLangKey(originalLang) || window.getDefaultLangKey() : getSystemLangKey(value);
     const langCode = getCurrentLangCode(sysLang);

@@ -27,7 +27,7 @@ const Wrap = styled.div`
     }
   }
   &.isBd {
-    background: #000000;
+    background: var(--color-black);
   }
   .linkCon {
     font-weight: 400;

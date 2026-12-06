@@ -46,22 +46,29 @@ const Con = styled.div`
   }
 `;
 
-function getTryTryList(oldIds = [], num = 3) {
+function getTryTryList(oldIds: (number | undefined)[] = [], num = 3) {
   const newTryTryList = TRY_TRY_LIST.filter(item => !oldIds.includes(item.id));
   let result = [];
 
   while (result.length < num) {
     const randomIndex = Math.floor(Math.random() * newTryTryList.length);
-    result.push(newTryTryList[randomIndex]);
+    result.push(newTryTryList[randomIndex]!);
     newTryTryList.splice(randomIndex, 1);
   }
 
   return result;
 }
 
-export default function TryTry({ data, className, onSelect = () => {}, onFocus = () => {} }: { className?: string; [key: string]: any }) {
+type TryTryProps = {
+  data?: string[];
+  className?: string;
+  onSelect?: (text: string) => void;
+  onFocus?: () => void;
+};
+
+export default function TryTry({ data, className, onSelect = () => {}, onFocus = () => {} }: TryTryProps) {
   const isRecommend = !!data;
-  const [tryTryList, setTryTryList] = useState(data ? data.map(item => ({ text: item })) : getTryTryList());
+  const [tryTryList, setTryTryList] = useState<{ id?: number; text: string }[]>(data ? data.map(item => ({ text: item })) : getTryTryList());
   return (
     <Con className={cx(className, { 'is-recommend': isRecommend })}>
       <div className="refresh-try t-flex t-items-center">

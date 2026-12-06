@@ -3,7 +3,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { MobilePersonalInfo } from 'ming-ui';
+import { Icon, MobilePersonalInfo } from 'ming-ui';
 import SelectUser from 'mobile/components/SelectUser';
 import { compatibleMDJS } from 'src/utils/project';
 import { dealUserRange, getUserValue } from '../../../core/utils';
@@ -171,7 +171,7 @@ function UserSelect(props) {
         <div className="userName">{item.name || item.fullname || item.fullName}</div>
 
         {!isUnique && !disabled && (
-          <i className="icon-minus-square capsuleDel" onClick={e => removeUser(e, item.accountId)} />
+          <Icon icon="minus-square" className="capsuleDel" onClick={e => removeUser(e, item.accountId)} />
         )}
       </UserItemBox>
     );
@@ -193,14 +193,14 @@ function UserSelect(props) {
           ) : (
             <div className="flex textDisabled">{_l('请选择')}</div>
           )}
-          {!formDisabled && <i className="icon icon-arrow-right-border Font16 textDisabled" />}
+          {!formDisabled && <Icon icon="arrow-right-border" className="Font16 textDisabled" />}
         </div>
       ) : (
         <Fragment>
           {normalizedUsers.map(item => renderItem(item))}
           {!disabled && (
             <div className="TxtCenter customFormAddBtn" onClick={pickUser}>
-              <i className="icon-add icon" />
+              <Icon icon="add" />
             </div>
           )}
         </Fragment>

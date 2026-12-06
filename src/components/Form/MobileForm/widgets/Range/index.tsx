@@ -15,16 +15,22 @@ const RangeWrap = styled.div`
   }
 `;
 
-const Range = props => {
+const Range = (props: {
+  disabled?: boolean | undefined;
+  formDisabled?: boolean | undefined;
+  value?: string | number | undefined;
+  onChange: (value: string) => void;
+  [key: string]: unknown;
+}) => {
   const { disabled, value = 0, formDisabled } = props;
 
-  const onChange = value => {
+  const onChange = (value: string) => {
     props.onChange(value);
   };
 
   return (
     <RangeWrap formDisabled={formDisabled} disabled={disabled}>
-      <CustomScore data={props} hideText={!disabled} score={parseInt(value)} disabled={disabled} callback={onChange} />
+      <CustomScore data={props} hideText={!disabled} score={parseInt(value as string)} disabled={disabled} callback={onChange} />
     </RangeWrap>
   );
 };

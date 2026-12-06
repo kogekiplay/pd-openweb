@@ -6,8 +6,7 @@ import { RELATE_RECORD_SHOW_TYPE, ROW_HEIGHT } from 'worksheet/constants/enum';
 import { WORKSHEETTABLE_FROM_MODULE } from 'worksheet/constants/enum';
 import { FORM_ERROR_TYPE_TEXT } from 'src/components/Form/core/config';
 import DataFormat from 'src/components/Form/core/DataFormat';
-import { getDefaultCode, telIsValidNumber } from 'ming-ui/components/PhoneNumberInput/util';
-import { onValidator, registerPhoneValidation } from 'src/components/Form/core/formUtils';
+import { onValidator } from 'src/components/Form/core/formUtils';
 import 'src/components/Form/DesktopForm/style.less';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
 import { accDiv } from 'src/utils/common';
@@ -17,35 +16,40 @@ import {
   getCopyControlText,
   handleCopyControlText,
 } from 'src/utils/control';
-import type { FormControl } from 'src/utils/controlTypes';
+import type { ControlValue, FormControl } from 'src/utils/controlTypes';
+import retryableComponent from 'src/utils/retryableComponent';
 import SheetContext from '../../common/Sheet/SheetContext';
-import Area from './Area';
-import Attachments from './Attachments';
-import BarCode from './BarCode';
-import Cascader from './Cascader';
 import CellWithPopupOperate from './CellWithPopupOperate';
 import Date from './Date';
-import Department from './Department';
 import Level from './Level';
-import Location from './Location';
-import MobilePhone from './MobilePhone';
 import NumberSlider from './NumberSlider';
 import Options from './Options';
 import OptionSteps from './OptionSteps';
-import OrgRole from './OrgRole';
-import RelateRecord from './RelateRecord';
 import Relation from './Relation';
-import RelationSearch from './RelationSearch';
-import RichText from './RichText';
 import Search from './Search';
-import Signature from './Signature';
 import Switch from './Switch';
 import Text from './Text';
 import Time from './Time';
-import User from './User';
 import './CellControls.less';
 
-registerPhoneValidation({ getDefaultCode, telIsValidNumber });
+const cellPlaceholder = (props: object) => {
+  const { className, style, onClick } = props as React.HTMLAttributes<HTMLDivElement>;
+  return <div className={className} style={style} onClick={onClick} />;
+};
+const options = { placeholder: cellPlaceholder };
+const Area = retryableComponent(() => import('./Area'), options);
+const Attachments = retryableComponent(() => import('./Attachments'), options);
+const BarCode = retryableComponent(() => import('./BarCode'), options);
+const Cascader = retryableComponent(() => import('./Cascader'), options);
+const Department = retryableComponent(() => import('./Department'), options);
+const Location = retryableComponent(() => import('./Location'), options);
+const MobilePhone = retryableComponent(() => import('./MobilePhone'), options);
+const OrgRole = retryableComponent(() => import('./OrgRole'), options);
+const RelateRecord = retryableComponent(() => import('./RelateRecord'), options);
+const RelationSearch = retryableComponent(() => import('./RelationSearch'), options);
+const RichText = retryableComponent(() => import('./RichText'), options);
+const Signature = retryableComponent(() => import('./Signature'), options);
+const User = retryableComponent(() => import('./User'), options);
 
 export function isSameTypeForPaste(type1, type2) {
   if (_.includes([15, 16], type1) && _.includes([15, 16], type2)) {
@@ -55,7 +59,7 @@ export function isSameTypeForPaste(type1, type2) {
   }
 }
 
-export function handlePasteUpdateCell(cell, pasteData, update = () => {}) {
+export function handlePasteUpdateCell(cell, pasteData, update: (value: ControlValue) => void = () => {}) {
   // WIDGETS_TO_API_TYPE_ENUM
   if (
     _.includes(

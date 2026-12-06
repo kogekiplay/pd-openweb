@@ -46,9 +46,14 @@ const ResetWrap = styled.div`
   }
 `;
 
-export default function ResetAutoNumber(props) {
+type ResetAutoNumberProps = {
+  worksheetInfo: { appId?: string; worksheetId?: string; template?: { controls?: FormControl[] } };
+  onHide: () => void;
+};
+
+export default function ResetAutoNumber(props: ResetAutoNumberProps) {
   const { worksheetInfo, onHide } = props;
-  const controls: FormControl[] = get(worksheetInfo, ['template', 'controls']);
+  const controls = get(worksheetInfo, ['template', 'controls']) as FormControl[] | undefined;
   const autoNumberControls = filter(controls, item => item.type === 33);
   const [activeIndex, setIndex] = useState(-1);
   const [initNum, setNum] = useState<string | number>(1);
@@ -139,7 +144,7 @@ export default function ResetAutoNumber(props) {
                             type="primary"
                             size="small"
                             onClick={() => {
-                              handleReset(controlId);
+                              handleReset(controlId!);
                             }}
                           >
                             {_l('重置')}

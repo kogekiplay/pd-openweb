@@ -9,6 +9,7 @@ import filterXss from 'xss';
 import { Icon } from 'ming-ui';
 import { Dialog } from 'ming-ui';
 import ajaxRequest from 'src/api/taskFolderStatistics';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import DateFilter from 'src/components/DateFilter';
 import type { RootState } from 'src/redux/types';
 import { loadDivHtml as loading } from 'src/utils/loadDivHtml';
@@ -35,11 +36,24 @@ let rootFolderChartTime;
 let rootMaxViewUpdateTime;
 
 class FolderChart extends Component<any, any> {
+  charts = new Map<string, { destroy?: () => void; update?: (config: Record<string, unknown>) => void }>();
+  unsubscribeChartTheme?: () => void;
+
   constructor(props) {
     super(props);
   }
 
   override componentDidMount() {
+    this.unsubscribeChartTheme = subscribeChartThemeChange(() => {
+      const chartTheme = resolveChartThemeTokens({ isDark: isChartDarkMode() });
+      this.charts.forEach(chart => {
+        chart?.update?.({
+          theme: chartTheme.plotTheme,
+          tooltip: { domStyles: chartTheme.tooltipDomStyles },
+        });
+      });
+    });
+
     import('@antv/g2plot').then(data => {
       this.Column = data.Column;
       this.Pie = data.Pie;
@@ -60,12 +74,38 @@ class FolderChart extends Component<any, any> {
   }
 
   override componentWillUnmount() {
+    this.unsubscribeChartTheme?.();
+    this.destroyChart();
     $('body').off('.folderChart');
     $(window).off('resize.folderChart');
 
     delete window.feedSelectDate;
     delete window.feedCustomDate;
     rootFolderChartTime && rootFolderChartTime.unmount();
+  }
+
+  destroyChart(id?: string) {
+    if (id) {
+      const existing = this.charts.get(id);
+      if (existing) {
+        try {
+          existing.destroy?.();
+        } catch {
+          /* noop */
+        }
+        this.charts.delete(id);
+      }
+      return;
+    }
+
+    this.charts.forEach(chart => {
+      try {
+        chart?.destroy?.();
+      } catch {
+        /* noop */
+      }
+    });
+    this.charts.clear();
   }
 
   /**
@@ -475,6 +515,7 @@ class FolderChart extends Component<any, any> {
       width: 860,
       children: <div dangerouslySetInnerHTML={{ __html: content }}></div>,
       handleClose: () => {
+        this.destroyChart('folderChartsMax');
         rootMaxViewUpdateTime && rootMaxViewUpdateTime.unmount();
         $('.folderChartMaxView').parent().remove();
       },
@@ -509,8 +550,19 @@ class FolderChart extends Component<any, any> {
       return;
     }
 
+    this.destroyChart(id);
     $(chartNode).empty();
-    new Chart(chartNode, config).render();
+    const chartTheme = resolveChartThemeTokens({ isDark: isChartDarkMode() });
+    const chart = new Chart(chartNode, {
+      ...config,
+      theme: chartTheme.plotTheme,
+      tooltip: {
+        ...(config.tooltip || {}),
+        domStyles: chartTheme.tooltipDomStyles,
+      },
+    });
+    this.charts.set(id, chart);
+    chart.render();
   }
 
   folderCharts1(id = 'folderCharts1', source = folderChartSettings.data) {

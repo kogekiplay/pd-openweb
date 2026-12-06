@@ -226,10 +226,10 @@ export default function MobileRelateTreeTable(props: MobileRelateTreeTableProps)
               }}
             >
               {isLoading ? (
-                <i className="icon icon-loading_button treeLoading Font12" />
+                <Icon icon="loading_button" className="treeLoading Font12" />
               ) : (
                 !!hasChildren && (
-                  <i className={`icon ${isExpanded ? 'icon-arrow-down' : 'icon-arrow-right-tip'} Font12`} />
+                  <Icon icon={isExpanded ? 'arrow-down' : 'arrow-right-tip'} className="Font12" />
                 )
               )}
             </span>
@@ -280,7 +280,7 @@ export default function MobileRelateTreeTable(props: MobileRelateTreeTableProps)
             width: 40,
             render: (_value: unknown, row: VisibleTreeRow) => (
               <div className="moreOperate" onClick={() => showOperate(row)}>
-                <i className="icon icon-more_horiz Font18" />
+                <Icon icon="more_horiz" className="Font18" />
               </div>
             ),
           },

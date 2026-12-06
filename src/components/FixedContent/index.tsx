@@ -31,7 +31,7 @@ export default class FixedContent extends Component<any, any> {
           ) : (
             <React.Fragment>
               <div className="imgWrap mBottom10">
-                <Icon className="Font56" icon="setting" style={{ color: '#fd7558' }} />
+                <Icon className="Font56" icon="setting" style={{ color: 'var(--color-calendar)' }} />
               </div>
               <div className="Font20 mBottom10">{_l('应用维护中...')}</div>
               {!hideFixAccount && (

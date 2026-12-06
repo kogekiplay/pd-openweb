@@ -8,7 +8,6 @@ export const Wrap = styled.div`
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center;
-  background-color: var(--color-background-secondary);
 
   .tpLoginContent {
     a {
@@ -19,14 +18,9 @@ export const Wrap = styled.div`
       color: var(--color-link-hover);
     }
     .contianerBGStyle {
-      -moz-border-radius: var(--radius-sm);
-      -webkit-border-radius: var(--radius-sm);
       border-radius: var(--radius-sm);
       background-color: var(--color-background-primary);
       box-shadow: var(--shadow-md);
-      -weblit-box-shadow: var(--shadow-md);
-      -moz-box-shadow: var(--shadow-md);
-      -ms-box-shadow: var(--shadow-md);
     }
     .main .container {
       width: 392px;

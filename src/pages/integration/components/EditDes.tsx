@@ -34,25 +34,27 @@ export default class EditDes extends Component<any, any> {
     };
   }
 
+  handleLinkClick = function (this: HTMLElement, e: JQuery.ClickEvent) {
+    e.stopPropagation();
+    e.preventDefault();
+
+    const a = document.createElement('a');
+    a.href = $(this).attr('href')!;
+    a.target = '_blank';
+    a.rel = 'nofollow noopener noreferrer';
+    a.click();
+  };
+
   override componentDidMount() {
     this.setState({
       summary: this.props.summary,
     });
     // a 链接点击
-    $('body').on('click.editor', '.mdEditorContent a', function (this: HTMLElement, e) {
-      e.stopPropagation();
-      e.preventDefault();
-
-      const a = document.createElement('a');
-      a.href = $(this).attr('href');
-      a.target = '_blank';
-      a.rel = 'nofollow noopener noreferrer';
-      a.click();
-    });
+    $('body').on('click.editor', '.mdEditorContent a', this.handleLinkClick);
   }
 
   override componentWillUnmount() {
-    $('body').off('.editor');
+    $('body').off('click.editor', '.mdEditorContent a', this.handleLinkClick);
   }
 
   /**

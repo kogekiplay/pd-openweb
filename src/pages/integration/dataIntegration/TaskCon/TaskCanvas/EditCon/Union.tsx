@@ -9,7 +9,7 @@ import { WrapL } from './style';
 
 const PopupWrap = styled.div`
   border-radius: var(--radius-sm);
-  background: var(--color-background-primary);
+  background: var(--color-background-card);
   box-shadow: var(--shadow-lg);
   padding: var(--space-4) var(--space-6);
   position: relative;
@@ -18,7 +18,7 @@ const PopupWrap = styled.div`
     height: 0;
     border-left: 10px solid transparent;
     border-right: 10px solid transparent;
-    border-bottom: 10px solid var(--color-white);
+    border-bottom: 10px solid var(--color-background-card);
     transform: rotate(180deg);
     position: absolute;
     bottom: -6px;

@@ -131,8 +131,30 @@ const RecordItem = styled.div`
   }
 `;
 
-export default function Item(props) {
-  const { forCard, DragHandle, canDrag, isTop, onUpdateFavoriteTop } = props;
+type FavoriteItemProps = {
+  forCard?: boolean | undefined;
+  DragHandle?: import('ming-ui/components/SortableList').SortableDragHandle | undefined;
+  canDrag?: boolean | undefined;
+  isTop?: boolean | undefined;
+  onUpdateFavoriteTop?: (() => void) | undefined;
+  favoriteId?: string | undefined;
+  onShowRecord?: React.MouseEventHandler<HTMLDivElement> | undefined;
+  worksheetIconColor?: string | undefined;
+  worksheetIconUrl?: string | undefined;
+  title?: React.ReactNode;
+  appName?: string | undefined;
+  workSheetName?: string | undefined;
+  createTime?: Parameters<typeof createTimeSpan>[0];
+  worksheetId?: string | undefined;
+  rowId?: string | undefined;
+  appId?: string | undefined;
+  viewId?: string | undefined;
+  remove: () => void;
+  [key: string]: unknown;
+};
+
+export default function Item(props: FavoriteItemProps) {
+  const { forCard, DragHandle, canDrag, isTop, onUpdateFavoriteTop } = props as FavoriteItemProps & { DragHandle: NonNullable<FavoriteItemProps['DragHandle']> };
 
   return (
     <RecordItem
@@ -206,7 +228,7 @@ export default function Item(props) {
             onClick={e => {
               e.stopPropagation();
               e.preventDefault();
-              onUpdateFavoriteTop();
+              onUpdateFavoriteTop!();
             }}
           >
             <Icon className="Font20" icon={isTop ? 'unpin' : 'set_top'} />

@@ -128,3 +128,19 @@ export function parseCacheEnvelope(value: unknown): CacheEnvelope | null {
 export function fetchRequestHeaders(headers: RequestHeaders): Record<string, string> {
   return Object.fromEntries(Object.entries(headers).map(([name, value]) => [name, String(value)]));
 }
+
+/** Build the default export of generated controllers without repeating each forwarding body. */
+export function createGeneratedApiMethods(controller: string, endpoints: string[]) {
+  const methods: Record<string, (args: ApiArgs, options?: ApiOptions) => ApiResult> = Object.create(null);
+  for (let index = 0; index < endpoints.length; index += 2) {
+    const name = endpoints[index]!;
+    const action = endpoints[index + 1]!;
+    // A computed property gives the function the same name as the original object literal did.
+    methods[name] = {
+      [name]: function (args: ApiArgs, options: ApiOptions = {}) {
+        return mdyAPI(controller, action, args, options);
+      },
+    }[name]!;
+  }
+  return methods;
+}

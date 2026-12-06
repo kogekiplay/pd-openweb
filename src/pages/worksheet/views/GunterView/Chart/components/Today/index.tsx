@@ -24,12 +24,19 @@ const TodayWrapper = styled.div`
     right: 5px;
   }
 `;
+type TodayGunterView = {
+  viewConfig: { onlyWorkDay?: boolean; dayOff: number[] };
+  chartScroll: { on(event: string, callback: () => void): void; off(event: string, callback: () => void): void; x: number; wrapperWidth: number };
+  periodList: { time: string }[];
+};
+type TodayProps = { gunterView: TodayGunterView; scrollController: { root?: HTMLElement }; refreshGunterView: () => void };
+
 let Today = class Today extends Component<any, any> {
   declare debounceScroll: _.DebouncedFunc<() => void>;
 
-  constructor(props) {
+  constructor(props: { [key: string]: unknown; gunterView?: object }) {
     super(props);
-    const { onlyWorkDay, dayOff } = props.gunterView.viewConfig;
+    const { onlyWorkDay, dayOff } = (props as TodayProps).gunterView.viewConfig;
     this.state = {
       disable: onlyWorkDay ? dayOff.includes(moment().days()) : false,
       todayVisible: false,
@@ -39,17 +46,17 @@ let Today = class Today extends Component<any, any> {
   }
 
   override componentDidMount() {
-    const { chartScroll } = this.props.gunterView;
+    const { chartScroll } = (this.props as TodayProps).gunterView;
     chartScroll.on('scroll', this.debounceScroll);
   }
 
   override componentWillUnmount() {
-    const { chartScroll } = this.props.gunterView;
+    const { chartScroll } = (this.props as TodayProps).gunterView;
     chartScroll.off('scroll', this.debounceScroll);
     this.debounceScroll.cancel();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Record<string, unknown>) {
     if (!shallowEqual(prevProps, this.props)) {
       const { gunterView } = this.props;
       const { onlyWorkDay, dayOff } = gunterView.viewConfig;
@@ -62,10 +69,10 @@ let Today = class Today extends Component<any, any> {
   handleScroll = () => {
     const { gunterView } = this.props;
     const { chartScroll, periodList } = gunterView;
-    const todayEl = this.props.scrollController.root?.querySelector('.gunterChart .today');
+    const todayEl = (this.props as TodayProps).scrollController.root?.querySelector<HTMLElement>('.gunterChart .today');
 
     if (todayEl) {
-      const parentNode = todayEl.parentNode;
+      const parentNode = todayEl.parentNode as HTMLElement;
       const offsetLeft = parentNode.offsetLeft + todayEl.offsetLeft;
       const scrollLeft = Math.abs(chartScroll.x);
       const isLeft = scrollLeft >= offsetLeft;
@@ -110,7 +117,7 @@ let Today = class Today extends Component<any, any> {
       this.setState({
         todayVisible: false,
       });
-      this.props.refreshGunterView();
+      (this.props as TodayProps).refreshGunterView();
     }
   };
 
@@ -129,5 +136,5 @@ let Today = class Today extends Component<any, any> {
 Today = connect(
   (state: RootState) => ({ ..._.pick(state.sheet, ['gunterView', 'base']) }),
   dispatch => bindActionCreators(actions, dispatch),
-)(withGunterScroll(Today, { nested: true }));
+)(withGunterScroll(Today, { nested: true })) as unknown as typeof Today;
 export default Today;

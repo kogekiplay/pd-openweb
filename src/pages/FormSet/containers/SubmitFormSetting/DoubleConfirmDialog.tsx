@@ -9,6 +9,11 @@ const Wrap = styled.div`
     border-top: 1px solid var(--color-border-secondary);
     margin: var(--space-6) 0;
   }
+  input {
+    background: var(--color-background-input);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border-primary);
+  }
   .btnTxt {
     input {
       flex: 1;
@@ -21,7 +26,7 @@ const Wrap = styled.div`
     color: var(--color-text-disabled);
   }
   .icon-ic_toggle_on {
-    color: #00c345;
+    color: var(--color-success);
   }
   .bold400 {
     font-weight: 400;

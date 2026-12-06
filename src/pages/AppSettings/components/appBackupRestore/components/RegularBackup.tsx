@@ -4,7 +4,7 @@ import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Button, Checkbox, Dialog, Dropdown } from 'ming-ui';
+import { Button, Checkbox, Dialog, Dropdown, Icon } from 'ming-ui';
 import { Days, RegularBackupTabs } from '../enum';
 
 const RegularBackupWrap = styled.div`
@@ -135,7 +135,7 @@ export default function RegularBackup(props) {
     <RegularBackupWrap>
       <div className="flexRow mBottom16">
         <div className="Font17 bold">{_l('定期备份')}</div>
-        <i className="icon icon-close Hand" onClick={handleCancel} />
+        <Icon icon="close" className="Hand" onClick={handleCancel} />
       </div>
 
       <div className="flexRow">
@@ -183,7 +183,7 @@ export default function RegularBackup(props) {
                   <div className="flex">
                     {cycleValue ? _l('%0日', cycleValue) : <span className="textDisabled">{_l('请选择')}</span>}
                   </div>
-                  <i className="icon icon-arrow-down-border mLeft8 textTertiary" />
+                  <Icon icon="arrow-down-border" className="mLeft8 textTertiary" />
                 </div>
               </div>
             </Trigger>

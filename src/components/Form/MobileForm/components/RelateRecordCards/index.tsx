@@ -845,7 +845,7 @@ class RelateRecordCards extends Component<any, any> {
                 >
                   {isLoadingMore && (
                     <span className="loading">
-                      <i className="icon icon-loading_button"></i>
+                      <Icon icon="loading_button" />
                     </span>
                   )}
                   {_l('加载更多')}
@@ -965,7 +965,7 @@ class RelateRecordCards extends Component<any, any> {
           <OperateWrap className="w100 flexRow">
             <SearchInput
               inputWidth={100}
-              searchIcon={<i className="icon icon-search" />}
+              searchIcon={<Icon icon="search" />}
               keywords={keywords}
               focusedClass={cx({ mRight10: !isMobileSearchFocus })}
               onOk={value => {
@@ -1034,7 +1034,7 @@ class RelateRecordCards extends Component<any, any> {
                 }}
               >
                 <div className="scanButton">
-                  <i className="scanIcon icon icon-qr_code_19 Font20 textSecondary"></i>
+                  <Icon icon="qr_code_19" className="scanIcon Font20 textSecondary" />
                   {!addRelationButtonVisible && _l('扫码关联%0', sourceEntityName || '')}
                 </div>
               </RelateScanQRCodeWrap>

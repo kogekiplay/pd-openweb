@@ -5,9 +5,14 @@ import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widget
 import { SettingItem } from '../../../styled';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function SubListOperate(props) {
+type SubListOperateProps = {
+  data: FormControl;
+  onChange: (changes: ReturnType<typeof handleAdvancedSettingChange>) => void;
+};
+
+export default function SubListOperate(props: SubListOperateProps) {
   const { data, onChange } = props;
-  const { advancedSetting = {}, relationControls = [], controlId }: { relationControls: FormControl[]; [key: string]: any } = data;
+  const { advancedSetting = {}, relationControls = [], controlId } = data;
   const {
     allowadd = '1',
     allowedit = '1',

@@ -166,9 +166,8 @@ export const fetchRows = callBackFun => {
               name,
               ...times,
               color:
-                showgroupcolor === '1'
-                  ? _.get(_.find(selectControlOptions, { key: item.key }), 'color') || '#B1C4D5'
-                  : '#B1C4D5',
+                (showgroupcolor === '1' && _.get(_.find(selectControlOptions, { key: item.key }), 'color')) ||
+                '#B1C4D5',
               rows,
               subVisible: localStorage.getItem(key) ? true : isGunterExport,
             };

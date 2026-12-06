@@ -12,7 +12,7 @@ import _, { get, includes } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
-import { Skeleton } from 'ming-ui';
+import { Icon, Skeleton } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import { createRequestPool } from 'worksheet/api/standard';
 import { mobileSelectRecord } from 'mobile/components/RecordCardListDialog';
@@ -1163,7 +1163,7 @@ class ChildTable extends React.Component<MobileChildTableConsumerProps, any> {
         <div className="flexRow header">
           <div className="Font13 textTertiary flex">{_l('表格行高')}</div>
           <div className="closeIcon" onClick={() => this.setState({ showRowHeightModal: false })}>
-            <i className="icon icon-close Font17 textTertiary bold" />
+            <Icon icon="close" className="Font17 textTertiary bold" />
           </div>
         </div>
         {[
@@ -1178,7 +1178,7 @@ class ChildTable extends React.Component<MobileChildTableConsumerProps, any> {
             onClick={() => this.setState({ h5height: item.value, showRowHeightModal: false })}
           >
             <div className="flex">{item.text}</div>
-            {h5height === item.value && <i className="icon icon-done colorPrimary Font20" />}
+            {h5height === item.value && <Icon icon="done" className="colorPrimary Font20" />}
           </div>
         ))}
       </Popup>
@@ -1285,7 +1285,7 @@ class ChildTable extends React.Component<MobileChildTableConsumerProps, any> {
             inputWidth={100}
             searchIcon={
               <div className="operateBtnBox">
-                <i className="icon icon-search" />
+                <Icon icon="search" />
               </div>
             }
             keywords={keywords}
@@ -1310,14 +1310,14 @@ class ChildTable extends React.Component<MobileChildTableConsumerProps, any> {
         {!isMobileSearchFocus && window.isMingDaoApp && !mobileIsEdit && (
           <span className="mLeft12" onClick={() => this.openAppFilter(columns)}>
             <div className="operateBtnBox">
-              <i className={cx('icon icon-worksheet_filter', { colorPrimaryLight: !_.isEmpty(filterControls) })} />
+              <Icon icon="worksheet_filter" className={cx({ colorPrimaryLight: !_.isEmpty(filterControls) })} />
             </div>
           </span>
         )}
         {!isMobileSearchFocus && recordId && (
           <span className="mLeft12" onClick={() => this.refresh()}>
             <div className="operateBtnBox">
-              <i className="icon icon-task-later" />
+              <Icon icon="task-later" />
             </div>
           </span>
         )}
@@ -1325,8 +1325,9 @@ class ChildTable extends React.Component<MobileChildTableConsumerProps, any> {
         {!isMobileSearchFocus && !mobileIsEdit && !this.props.disabled && expandH5ShowType === '3' && (
           <span className="mLeft12" onClick={() => this.setState({ showRowHeightModal: true })}>
             <div className="operateBtnBox">
-              <i
-                className={cx('icon icon-row_height', {
+              <Icon
+                icon="row_height"
+                className={cx({
                   colorPrimary: h5height !== _.get(control, 'advancedSetting.h5height'),
                 })}
               />
@@ -1349,11 +1350,9 @@ class ChildTable extends React.Component<MobileChildTableConsumerProps, any> {
                 }}
               >
                 <div className="operateBtnBox">
-                  <i
-                    className={cx('icon', {
-                      'themeIcon icon-zoom_out2': showExpand && expandShowType === 'table',
-                      'icon-table': !showExpand || expandShowType !== 'table',
-                    })}
+                  <Icon
+                    icon={showExpand && expandShowType === 'table' ? 'zoom_out2' : 'table'}
+                    className={cx({ themeIcon: showExpand && expandShowType === 'table' })}
                   />
                 </div>
               </span>
@@ -1370,7 +1369,10 @@ class ChildTable extends React.Component<MobileChildTableConsumerProps, any> {
               }}
             >
               <div className="operateBtnBox">
-                <i className={cx('icon', { 'themeIcon icon-zoom_out2': showExpand, 'icon-enlarge1': !showExpand })} />
+                <Icon
+                  icon={showExpand ? 'zoom_out2' : 'enlarge1'}
+                  className={cx({ themeIcon: showExpand })}
+                />
               </div>
             </span>
           </Fragment>
@@ -1453,7 +1455,7 @@ class ChildTable extends React.Component<MobileChildTableConsumerProps, any> {
               className="addRowByDialog h5 ellipsis mRight10"
               onClick={() => this.handleAddRowsFromRelateRecord(batchAddControls)}
             >
-              <i className="icon icon-done_all mRight5 Font16"></i>
+              <Icon icon="done_all" className="mRight5 Font16" />
               <span className="content ellipsis" style={{ maxWidth: 200 }}>
                 {_l('选择%0', batchAddControls[0] && batchAddControls[0].controlName)}
               </span>
@@ -1471,7 +1473,7 @@ class ChildTable extends React.Component<MobileChildTableConsumerProps, any> {
                 });
               }}
             >
-              <i className="icon icon-add mRight5 Font16"></i>
+              <Icon icon="add" className="mRight5 Font16" />
               {_l('添加')}
             </span>
           )}

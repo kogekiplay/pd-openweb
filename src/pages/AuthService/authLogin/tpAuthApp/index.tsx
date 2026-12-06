@@ -6,13 +6,19 @@ import preall from 'src/common/preall';
 import { getRequest } from 'src/utils/common';
 import { HintText, LoginDialog, LoginTitle, ReturnButton, Wrap } from './style';
 
-const request = getRequest();
+const request = getRequest() as ReturnType<typeof getRequest> & { appscheme?: string };
+
+type LoginResponse = { access_token?: string; refresh_token?: string; expires_in?: number | string };
+type NativeLoginWindow = Window & {
+  webkit: { messageHandlers: { MD_APP_REQUEST: { postMessage(value: string): void } } };
+  Android: { MD_APP_REQUEST(value: string): void };
+};
 
 function Container() {
   const [showDialog, setShowDialog] = useState(false);
   const [schemeUrl, setSchemeUrl] = useState('');
 
-  const showLoginSuccessDialog = (response, appscheme) => {
+  const showLoginSuccessDialog = (response: LoginResponse | undefined, appscheme: string) => {
     const accessToken = response?.access_token || '';
     const refreshToken = response?.refresh_token || '';
     const expiresIn = response?.expires_in || '';
@@ -62,9 +68,9 @@ function Container() {
             const base64 = window.btoa(string);
 
             if (isIOS) {
-              window.webkit.messageHandlers.MD_APP_REQUEST.postMessage(base64);
+              (window as unknown as NativeLoginWindow).webkit.messageHandlers.MD_APP_REQUEST.postMessage(base64);
             } else {
-              window.Android.MD_APP_REQUEST(base64);
+              (window as unknown as NativeLoginWindow).Android.MD_APP_REQUEST(base64);
             }
           } else {
             alert(_l('登录失败!'), 2);
@@ -108,5 +114,5 @@ function Container() {
 
 const WrappedComp = preall(Container, { allowNotLogin: true });
 
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 root.render(<WrappedComp />);

@@ -105,7 +105,7 @@ export default class HistoryHeader extends Component<any, any> {
                 }
               }}
             >
-              <i className="icon-workflow_suspend Font16 mRight5" />
+              <Icon icon="workflow_suspend" className="Font16 mRight5" />
               {stopIdsCount ? _l('中止 (%0)', stopIdsCount) : _l('中止')}
             </div>
             <div
@@ -127,7 +127,7 @@ export default class HistoryHeader extends Component<any, any> {
                 }
               }}
             >
-              <i className="icon-refresh1 Font16 mRight5" />
+              <Icon icon="refresh1" className="Font16 mRight5" />
               {refreshIdsCount ? _l('重试 (%0)', refreshIdsCount) : _l('重试')}
             </div>
           </Fragment>

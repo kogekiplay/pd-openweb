@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { TinyColor } from '@ctrl/tinycolor';
 import _ from 'lodash';
 import styled, { css, keyframes } from 'styled-components';
 import { Icon } from 'ming-ui';
 import { Dropdown, Spin } from 'ming-ui/antd-components';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import loadG2Plot from 'src/pages/Statistics/Charts/loadG2Plot';
 import { colors, shadows, spacing, transitions } from '../tokens';
 import {
@@ -115,14 +117,14 @@ const PLOT_BUILDERS = {
       wordStyle: { fontFamily: 'PingFang SC', fontSize: [14, 60], rotation: 0 },
     },
   }),
-  heatmap: spec => ({
+  heatmap: (spec, chartTheme) => ({
     plot: 'Heatmap',
     config: {
       data: spec.data,
       xField: 'category',
       yField: 'series', // 契约：heatmap 的 series 作 y 轴
       colorField: 'value',
-      label: { style: { fill: colors.textInverse } },
+      label: { style: { fill: resolveCanvasInverseFill(chartTheme?.textPrimary) } },
     },
   }),
   // 双轴图：axes 恰好 2 项（axes[0]=主轴/左、axes[1]=副轴/右），按 series 把扁平 data 拆成两组；
@@ -174,8 +176,20 @@ function withSeries(spec, base, mode: string) {
   return next;
 }
 
+function resolveIsDark(el: Element | null) {
+  return Boolean(el?.closest?.('[data-theme="dark"]')) || isChartDarkMode();
+}
+
+function resolveCanvasInverseFill(fallback?: string): string {
+  if (typeof document !== 'undefined' && typeof window !== 'undefined') {
+    const inverse = window.getComputedStyle(document.documentElement).getPropertyValue('--color-text-inverse').trim();
+    if (inverse) return inverse;
+  }
+  return fallback || resolveChartThemeTokens({ isDark: isChartDarkMode() }).textPrimary;
+}
+
 // 校验 + 构造 g2plot 配置；spec 不合法 / 空 data / 未知 type → null（交由上层优雅降级，不渲染）。
-function buildPlot(spec) {
+function buildPlot(spec, chartTheme?: ReturnType<typeof resolveChartThemeTokens>) {
   if (!spec || typeof spec !== 'object') return null;
   const unit = typeof spec.unit === 'string' ? spec.unit.trim() : '';
 
@@ -199,8 +213,16 @@ function buildPlot(spec) {
         autoFit: true,
         animation: false,
         percent,
+        ...(chartTheme ? { theme: chartTheme.plotTheme } : {}),
         statistic: {
-          content: { style: { fontSize: '28px', fontWeight: 600 }, formatter: () => `${Math.round(percent * 100)}%` },
+          content: {
+            style: {
+              fontSize: '28px',
+              fontWeight: 600,
+              ...(chartTheme ? { color: chartTheme.textPrimary } : {}),
+            },
+            formatter: () => `${Math.round(percent * 100)}%`,
+          },
         },
       },
     };
@@ -211,9 +233,16 @@ function buildPlot(spec) {
   if (!builder) return null;
   if (!Array.isArray(spec.data) || !spec.data.length) return null;
 
-  const built = builder(spec);
+  const built = builder(spec, chartTheme);
 
   if (!built) return null; // dualAxes 等内部校验失败 → 降级不渲染
+
+  const baseTooltip =
+    unit && spec.type !== 'dualAxes'
+      ? {
+          formatter: d => ({ name: d.series || d.category, value: `${d.value}${unit}` }),
+        }
+      : undefined;
 
   return {
     kind: 'g2plot',
@@ -222,12 +251,14 @@ function buildPlot(spec) {
       autoFit: true,
       appendPadding: [16, 24, 16, 24],
       animation: false,
+      ...(chartTheme ? { theme: chartTheme.plotTheme } : {}),
       // 单位拼到 tooltip：data[].value 恒为数值字段，name 优先系列名再分类名。
       // dualAxes 数据按 v0/v1 拆分、无统一 value 字段，走 g2plot 默认 tooltip，不套此 formatter。
-      ...(unit && spec.type !== 'dualAxes'
+      ...(baseTooltip || chartTheme
         ? {
             tooltip: {
-              formatter: d => ({ name: d.series || d.category, value: `${d.value}${unit}` }),
+              ...(baseTooltip || {}),
+              ...(chartTheme ? { domStyles: chartTheme.tooltipDomStyles } : {}),
             },
           }
         : null),
@@ -387,8 +418,10 @@ function downloadChartPng(canvasContainer, bgSource, filename: string) {
   out.height = canvas.height;
   const ctx = out.getContext('2d');
   const bg = (bgSource && getComputedStyle(bgSource).backgroundColor) || '';
+  const parsedBg = bg ? new TinyColor(bg) : null;
+  const hasOpaqueBg = Boolean(parsedBg && parsedBg.isValid && parsedBg.getAlpha() > 0);
 
-  ctx.fillStyle = bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent' ? bg : '#ffffff';
+  ctx.fillStyle = hasOpaqueBg ? bg : resolveChartThemeTokens({ isDark: resolveIsDark(bgSource) }).surfaceColor;
   ctx.fillRect(0, 0, out.width, out.height);
   ctx.drawImage(canvas, 0, 0);
   out.toBlob(blob => {
@@ -403,11 +436,6 @@ function downloadChartPng(canvasContainer, bgSource, filename: string) {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }, 'image/png');
-}
-
-// 暗色主题：从最近的 [data-theme='dark'] 祖先判定（与 embed 卡片同一套主题切换），传给 g2plot theme。
-function resolveTheme(el) {
-  return el && el.closest && el.closest('[data-theme="dark"]') ? 'dark' : 'default';
 }
 
 // 指标卡（statistic）：g2plot 无对应 Plot，自绘大数卡——大号数值 + 单位 +（可选）同比/环比升降。
@@ -560,6 +588,7 @@ export function Chart({ data: spec, isStreaming }) {
   const [worksheetName, setWorksheetName] = useState('');
   const [pageEditable, setPageEditable] = useState(true);
   const [pageDialogVisible, setPageDialogVisible] = useState(false);
+  const [themeVersion, setThemeVersion] = useState(0);
   const { canSave: envCanSave, projectId } = useChartSaveEnv();
   const savable = envCanSave && !isStreaming && canSaveChart(spec);
   const save = async (customPageId?: string) => {
@@ -616,6 +645,8 @@ export function Chart({ data: spec, isStreaming }) {
 
   const title = spec && typeof spec.title === 'string' ? spec.title.trim() : '';
 
+  useEffect(() => subscribeChartThemeChange(() => setThemeVersion(version => version + 1)), []);
+
   useEffect(() => {
     const built = buildPlot(spec);
 
@@ -638,13 +669,16 @@ export function Chart({ data: spec, isStreaming }) {
       loadG2Plot()
         .then(g2 => {
           if (cancelled || !canvasRef.current) return;
-          const Plot = g2[built.plot];
+          const chartTheme = resolveChartThemeTokens({ isDark: resolveIsDark(canvasRef.current) });
+          const themedBuilt = buildPlot(spec, chartTheme);
+          if (!themedBuilt || themedBuilt.kind !== 'g2plot') return;
+          const Plot = g2[themedBuilt.plot];
 
           if (!Plot) return;
-          const config = { ...built.config, theme: resolveTheme(canvasRef.current) };
+          const config = themedBuilt.config;
 
           // 图表类型变化（如流式中途 type 改变）：销毁旧实例，避免 update 跨类型配置不匹配
-          if (plotRef.current && plotTypeRef.current !== built.plot) {
+          if (plotRef.current && plotTypeRef.current !== themedBuilt.plot) {
             try {
               plotRef.current.destroy();
             } catch {
@@ -659,7 +693,7 @@ export function Chart({ data: spec, isStreaming }) {
             plotRef.current.update(config);
           } else {
             plotRef.current = new Plot(canvasRef.current, config);
-            plotTypeRef.current = built.plot;
+            plotTypeRef.current = themedBuilt.plot;
             plotRef.current.render();
           }
         })
@@ -679,7 +713,7 @@ export function Chart({ data: spec, isStreaming }) {
         timerRef.current = null;
       }
     };
-  }, [spec, isStreaming]);
+  }, [spec, isStreaming, themeVersion]);
 
   // 卸载时销毁实例，释放 canvas / 事件
   useEffect(() => {
@@ -709,13 +743,13 @@ export function Chart({ data: spec, isStreaming }) {
     loadG2Plot()
       .then(g2 => {
         if (cancelled || !fullscreenCanvasRef.current) return;
-        const Plot = g2[built.plot];
+        const chartTheme = resolveChartThemeTokens({ isDark: resolveIsDark(fullscreenCanvasRef.current) });
+        const themedBuilt = buildPlot(spec, chartTheme);
+        if (!themedBuilt || themedBuilt.kind !== 'g2plot') return;
+        const Plot = g2[themedBuilt.plot];
 
         if (!Plot) return;
-        instance = new Plot(fullscreenCanvasRef.current, {
-          ...built.config,
-          theme: resolveTheme(fullscreenCanvasRef.current),
-        });
+        instance = new Plot(fullscreenCanvasRef.current, themedBuilt.config);
         instance.render();
       })
       .catch(() => {
@@ -732,7 +766,7 @@ export function Chart({ data: spec, isStreaming }) {
         }
       }
     };
-  }, [fullscreen, spec]);
+  }, [fullscreen, spec, themeVersion]);
 
   // Esc 关闭全屏
   useEffect(() => {

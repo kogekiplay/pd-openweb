@@ -7,6 +7,7 @@ import styled from 'styled-components';
 import { Dialog, Dropdown, Menu, MenuItem } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import worksheetAjax from 'src/api/worksheet';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import { OptionChip } from 'src/components/OptionChip';
 import SelectOtherWorksheetDialog from 'src/pages/worksheet/components/SelectWorksheet/SelectOtherWorksheetDialog';
 import { canEditApp } from 'src/pages/worksheet/redux/actions/util.js';
@@ -283,7 +284,7 @@ export default function SelectOptions(props) {
                   let newData = { enumDefault2: +!enumDefault2 };
 
                   if (_.find(options, i => !i.color)) {
-                    newData.options = options.map(i => ({ ...i, color: i.color || '#1677ff' }));
+                    newData.options = options.map(i => ({ ...i, color: i.color || PLATFORM_PRIMARY }));
                   }
 
                   onChange(newData);

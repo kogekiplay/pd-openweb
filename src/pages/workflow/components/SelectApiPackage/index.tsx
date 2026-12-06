@@ -73,7 +73,7 @@ export default ({
         {!data.length && (
           <div className="selectApiPackageNull h100">
             <div className="selectApiPackageIcon">
-              <i className="icon-connect" />
+              <Icon icon="connect" />
             </div>
             <div className="mTop25 Font14 textSecondary">{_l('暂无搜索结果')}</div>
           </div>
@@ -136,7 +136,7 @@ export default ({
                 + {_l('添加新连接')}
               </span>
             )}
-            <i className="icon-search selectApiPackageSearch textSecondary" />
+            <Icon icon="search" className="selectApiPackageSearch textSecondary" />
           </div>
         )}
 
@@ -146,14 +146,14 @@ export default ({
           ) : !data.length && !keywords ? (
             <div className="selectApiPackageNull h100">
               <div className="selectApiPackageIcon">
-                <i className="icon-connect" />
+                <Icon icon="connect" />
               </div>
               <div className="mTop25 Font14 textSecondary">
                 {_l('暂无 API 连接可用，请先到集成中心创建新的 API 连接与认证')}
               </div>
               {allowAdd && (
                 <span
-                  className="selectApiPackageBtn bgColorPrimary hoverBgColorPrimaryDark"
+                  className="selectApiPackageBtn"
                   onClick={() => navigateTo('/integration/connectList')}
                 >
                   {_l('去集成中心创建')}

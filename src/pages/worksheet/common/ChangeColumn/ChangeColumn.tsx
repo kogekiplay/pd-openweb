@@ -3,7 +3,7 @@ import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { Input } from 'ming-ui';
+import { Icon, Input } from 'ming-ui';
 import { getControlsSorts, sortControlByIds } from 'src/utils/control';
 import ChangedIcon from './ChangeByWorksheet';
 import SortableColumn from './SortableColumn';
@@ -277,7 +277,7 @@ export default class ChangeColumn extends Component<any, any> {
       <div className={cx('workSheetChangeColumn flexColumn', { advance, hideDrag: !!search || !dragable })}>
         {advance && (
           <div className="searchBar flexRow">
-            <i className="icon icon-search textDisabled"></i>
+            <Icon icon="search" className="textDisabled" />
             <Input
               value={search}
               placeholder={placeholder}
@@ -288,12 +288,13 @@ export default class ChangeColumn extends Component<any, any> {
               }}
             />
             {search && (
-              <i
-                className="icon icon-close textTertiary Hand hoverColorPrimary"
+              <Icon
+                icon="close"
+                className="textTertiary Hand hoverColorPrimary"
                 onClick={() => {
                   this.setState({ search: '' });
                 }}
-              ></i>
+              />
             )}
             {layout === 2 && !search && quickOperate}
           </div>

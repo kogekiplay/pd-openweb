@@ -243,7 +243,7 @@ const Search = props => {
             handleSearch();
           }}
         >
-          <i className="icon-search pointer Font18"></i>
+          <Icon icon="search" className="pointer Font18" />
         </div>
       );
     }
@@ -283,7 +283,7 @@ const Search = props => {
           <LoadDiv size="small" />
         ) : (
           <span className="TxtCenter flex overflow_ellipsis">
-            {isSuccess && <i className="icon-done successIcon"></i>}
+            {isSuccess && <Icon icon="done" className="successIcon" />}
             <span className="Bold"> {hint || _l('查询')}</span>
           </span>
         )}

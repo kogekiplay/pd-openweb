@@ -3,7 +3,19 @@ import _ from 'lodash';
 import { Icon, Radio } from 'ming-ui';
 import { SwitchStyle } from './style';
 
-export default function DetailSet(props) {
+type DetailView = { childType?: number | undefined; advancedSetting?: { showtoolbar?: string; showtitle?: string } | undefined };
+type DetailSetProps = {
+  appId?: string | undefined;
+  view?: DetailView | undefined;
+  updateCurrentView: (changes: DetailView & {
+    appId?: string | undefined;
+    editAttrs: string[];
+    editAdKeys?: string[];
+    fastFilters?: unknown[];
+  }) => void;
+};
+
+export default function DetailSet(props: DetailSetProps) {
   const { appId, view, updateCurrentView } = props;
 
   const handleChange = (value: number) => {
@@ -25,7 +37,7 @@ export default function DetailSet(props) {
             <Radio
               className=""
               text={_l('常规（多条）')}
-              checked={view.childType !== 1}
+              checked={view!.childType !== 1}
               onClick={() => {
                 handleChange(2);
               }}
@@ -38,7 +50,7 @@ export default function DetailSet(props) {
             <Radio
               className=""
               text={_l('仅显示详情（一条）')}
-              checked={view.childType === 1}
+              checked={view!.childType === 1}
               onClick={() => {
                 handleChange(1);
               }}

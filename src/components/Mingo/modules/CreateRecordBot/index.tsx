@@ -16,7 +16,7 @@ import { AI_FEATURE_TYPE } from 'src/utils/enum';
 import MessageList from '../../ChatBot/components/MessageList';
 import ResponseError from '../../ChatBot/components/ResponseError';
 import Send from '../../ChatBot/components/Send';
-import { getUploadFileTooltip, MINGO_TASK_TYPE } from '../../ChatBot/enum';
+import { getUploadFileTooltip } from '../../ChatBot/enum';
 import { buildFormFieldsControls, cancelStream, resolveStreamError } from '../../ChatBot/utils';
 import RecordControlDataSelector from './RecordControlDataSelector';
 
@@ -410,15 +410,4 @@ MingoContent.propTypes = {
 
 export default forwardRef(MingoContent);
 
-/**
- * 打开 mingo 创建工作表
- * @param {Object} params - 参数
- * @param {string} params.worksheetName - 工作表名称
- * @param {string} params.worksheetDescription - 工作表描述
- * @returns {void}
- */
-export function openMingoCreateRecord(crateRecordInput = '') {
-  window.mingoPendingStartTask = { type: MINGO_TASK_TYPE.CREATE_RECORD_ASSIGNMENT };
-  window.crateRecordInput = crateRecordInput;
-  emitter.emit('SET_MINGO_VISIBLE');
-}
+export { openMingoCreateRecord } from './config';

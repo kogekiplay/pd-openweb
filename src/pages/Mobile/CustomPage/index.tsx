@@ -1,7 +1,16 @@
-import { Component } from 'react';
+import { cloneElement, Component, lazy, Suspense } from 'react';
+import type { HTMLAttributes, ReactElement } from 'react';
 import { shallowEqual } from 'react-redux';
 import 'react-grid-layout/css/styles.css';
-import GridLayout from 'react-grid-layout/legacy';
+import {
+  bottom,
+  calcGridItemPosition,
+  cloneLayoutItem,
+  correctBounds,
+  setTransform,
+  verticalCompactor,
+} from 'react-grid-layout/core';
+import type { Layout, LayoutItem } from 'react-grid-layout/core';
 import { SpinLoading } from 'antd-mobile';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -32,9 +41,69 @@ import AppPermissions from '../components/AppPermissions';
 import Back from '../components/Back';
 import LinkageBtn from './LinkageBtn';
 import { updateFilterComponents } from './redux/actions';
-import WidgetDisplay from './WidgetDisplay';
+const GridLayout = lazy(() => import('react-grid-layout/legacy'));
+const WidgetDisplay = lazy(() => import('./WidgetDisplay'));
 
-const getLayout = components =>
+const gridConfig = { cols: 2, rowHeight: 40, margin: [10, 10] as [number, number] };
+
+export function needsInteractiveGrid(layout: Layout) {
+  return layout.some(item => item.isDraggable === true || item.isResizable === true);
+}
+
+export function getReadOnlyGrid(layout: Layout, width: number) {
+  const { cols, rowHeight, margin } = gridConfig;
+  const items = verticalCompactor.compact(correctBounds(layout.map(cloneLayoutItem), { cols }), cols);
+  const rows = bottom(items);
+  const params = { ...gridConfig, containerWidth: width, containerPadding: margin, maxRows: Infinity };
+  return {
+    height: rows * rowHeight + (rows + 1) * margin[1],
+    items: items.map(item => ({
+      id: item.i,
+      isStatic: item.static,
+      style: setTransform(calcGridItemPosition(params, item.x, item.y, item.w, item.h)),
+    })),
+  };
+}
+
+function CustomPageGrid({ layout, width, children }: {
+  layout: Layout;
+  width: number;
+  children: ReactElement<HTMLAttributes<HTMLDivElement>>[];
+}) {
+  if (needsInteractiveGrid(layout)) {
+    return (
+      <Suspense fallback={<SpinLoading color="primary" />}>
+        <GridLayout
+          {...gridConfig}
+          width={width}
+          className="layout"
+          isDraggable={false}
+          isResizable={false}
+          draggableCancel=".componentTitle"
+          layout={layout}
+        >
+          {children}
+        </GridLayout>
+      </Suspense>
+    );
+  }
+
+  const { height, items } = getReadOnlyGrid(layout, width);
+  const itemsById = new Map(items.map(item => [item.id, item]));
+  return (
+    <div className="react-grid-layout layout" style={{ height }}>
+      {children.map(child => {
+        const item = itemsById.get(String(child.key));
+        return item && cloneElement(child, {
+          className: cx('react-grid-item', child.props.className, 'cssTransforms', { static: item.isStatic }),
+          style: { ...child.props.style, ...item.style },
+        });
+      })}
+    </div>
+  );
+}
+
+const getLayout = (components): LayoutItem[] =>
   components.map((item: Record<string, any> = {}, index: number) => {
     const { id } = item;
     const { layout, titleVisible } = item.mobile;
@@ -292,17 +361,7 @@ class CustomPage extends Component<any, any> {
           '--app-primary-color': apk.iconColor,
         }}
       >
-        <GridLayout
-          width={document.documentElement.clientWidth}
-          className="layout"
-          cols={2}
-          rowHeight={40}
-          margin={[10, 10]}
-          isDraggable={false}
-          isResizable={false}
-          draggableCancel=".componentTitle"
-          layout={layout}
-        >
+        <CustomPageGrid width={document.documentElement.clientWidth} layout={layout}>
           {pageComponents.map((widget, index: number) => {
             const { id, type } = widget;
             const { title, titleVisible } = widget.mobile;
@@ -335,28 +394,30 @@ class CustomPage extends Component<any, any> {
                     backgroundColor: widgetConfig.widgetBgColor,
                   }}
                 >
-                  <WidgetDisplay
-                    pageComponents={allPageComponents}
-                    pageConfig={widgetConfig}
-                    componentType={componentType}
-                    widget={widget}
-                    apk={apk}
-                    ids={{
-                      appId: params.appId,
-                      groupId: params.groupId,
-                      worksheetId: params.worksheetId,
-                    }}
-                    updateComponents={newComponents => {
-                      this.setState({
-                        pageComponents: newComponents,
-                      });
-                    }}
-                  />
+                  <Suspense fallback={null}>
+                    <WidgetDisplay
+                      pageComponents={allPageComponents}
+                      pageConfig={widgetConfig}
+                      componentType={componentType}
+                      widget={widget}
+                      apk={apk}
+                      ids={{
+                        appId: params.appId,
+                        groupId: params.groupId,
+                        worksheetId: params.worksheetId,
+                      }}
+                      updateComponents={newComponents => {
+                        this.setState({
+                          pageComponents: newComponents,
+                        });
+                      }}
+                    />
+                  </Suspense>
                 </div>
               </LayoutContent>
             );
           })}
-        </GridLayout>
+        </CustomPageGrid>
       </div>
     );
   }

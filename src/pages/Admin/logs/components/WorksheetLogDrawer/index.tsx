@@ -3,7 +3,7 @@ import { useSetState } from 'react-use';
 import { Drawer } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Input, LoadDiv, SvgIcon } from 'ming-ui';
+import { Icon, Input, LoadDiv, SvgIcon } from 'ming-ui';
 import homeAppAjax from 'src/api/homeApp.js';
 import { getTranslateInfo } from 'src/utils/app';
 import WorksheetLog from './WorksheetLog';
@@ -76,7 +76,7 @@ export default function WorksheetLogDrawer(props) {
       <div className="flexRow h100">
         <div className="sheetWrap flexColumn">
           <div className="searchWrap Relative">
-            <i className="icon icon-search Font18 textTertiary TxtMiddle" />
+            <Icon icon="search" className="Font18 textTertiary TxtMiddle" />
             <Input placeholder={_l('搜索')} value={searchValue} onChange={handleSearch} />
           </div>
           <div className="mTop15 mLeft16 mBottom10">{_l('选择工作表')}</div>
@@ -113,7 +113,7 @@ export default function WorksheetLogDrawer(props) {
           <div className="header flexRow pLeft20 pRight20 alignItemsCenter">
             <div className="InlineBlock Font16 title Relative">{_l('日志')}</div>
             <div className="flex"></div>
-            <i className="icon icon-close Font18 Hand" onClick={onClose} />
+            <Icon icon="close" className="Font18 Hand" onClick={onClose} />
           </div>
           <div className="flex logContent minHeight0">
             {selectWorksheetId && <WorksheetLog worksheetId={selectWorksheetId} rowId="" />}

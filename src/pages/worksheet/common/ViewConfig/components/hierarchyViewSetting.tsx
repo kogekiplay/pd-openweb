@@ -68,7 +68,7 @@ const HierarchyViewSettingWrap = styled.div(
       padding: var(--space-1) 0;
       border-bottom: 1px solid var(--color-border-secondary);
       &.borderBottomNone {
-        border-bottom: 1px solid var(--color-white);
+        border-bottom: 1px solid transparent;
       }
       &:hover {
         .delete {

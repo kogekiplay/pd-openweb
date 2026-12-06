@@ -59,7 +59,7 @@ const DialogWarp = styled(Dialog)`
 type DialogProps = { processId: string; onClose: () => void };
 
 const SerialQueue = ({ processId, onClose }: DialogProps) => {
-  const [list, setList] = useState([]);
+  const [list, setList] = useState<Array<{ id: string; title: string; date: string; createDate?: string }>>([]);
   const [loading, setLoading] = useState(true);
   const [pageIndex, setPageIndex] = useState(1);
   const [hasMore, setHasMore] = useState(true);

@@ -7,10 +7,33 @@ import autoSize from 'ming-ui/components/AutoSize';
 import worksheetAjax from 'src/api/worksheet';
 import { TextAbsoluteCenter } from 'worksheet/components/StyledComps';
 import { emitter } from 'src/utils/common';
+import retryableComponent from 'src/utils/retryableComponent';
 import { RECORD_INFO_FROM } from '../../constants/enum';
-import RecordInfo from './RecordInfo';
+import type RecordInfo from './RecordInfo';
 
-const AutoSizeRecordInfo = autoSize(RecordInfo);
+type RecordBodyProps = React.ComponentProps<typeof RecordInfo> & {
+  recordRef: React.RefObject<RecordInfo | { readonly table: RecordInfo | null } | null>;
+};
+
+const RecordBody = retryableComponent<RecordBodyProps>(
+  async () => {
+    const { default: RecordInfo } = await import('./RecordInfo');
+    const AutoSizeRecordInfo = autoSize(RecordInfo);
+    return {
+      default: function LoadedRecordInfo({ recordRef, ...props }: RecordBodyProps) {
+        const assignRecord = React.useCallback((instance: RecordBodyProps['recordRef']['current']) => {
+          recordRef.current = instance;
+        }, [recordRef]);
+        return props.notDialog ? (
+          <AutoSizeRecordInfo {...props} ref={assignRecord} />
+        ) : (
+          <RecordInfo {...props} ref={assignRecord} />
+        );
+      },
+    };
+  },
+  { placeholder: () => <LoadDiv className="mTop32" /> },
+);
 
 export default class RecordInfoWrapper extends Component<any, any> {
   declare didMountTimestamp: number;
@@ -47,7 +70,7 @@ export default class RecordInfoWrapper extends Component<any, any> {
     }
   }
 
-  recordinfo = React.createRef();
+  recordinfo: RecordBodyProps['recordRef'] = React.createRef();
 
   async init() {
     const { instanceId, workId } = this.props;
@@ -100,8 +123,10 @@ export default class RecordInfoWrapper extends Component<any, any> {
     e.stopPropagation();
     const { hideRecordInfo } = this.props;
 
-    if (this.recordinfo.current) {
-      this.recordinfo.current.handleCancel();
+    const current = this.recordinfo.current;
+    const record = current && 'table' in current ? current.table : current;
+    if (record) {
+      record.handleCancel();
     } else {
       hideRecordInfo();
     }
@@ -166,16 +191,17 @@ export default class RecordInfoWrapper extends Component<any, any> {
 
     let content;
     let sheetSwitchPermit = this.props.sheetSwitchPermit || this.state.sheetSwitchPermit;
-    let RecordInfoComp = notDialog ? AutoSizeRecordInfo : RecordInfo;
 
-    if (error) {
+    if (!notDialog && !visible) {
+      content = null;
+    } else if (error) {
       content = <TextAbsoluteCenter className="error textTertiary">{errorMsg}</TextAbsoluteCenter>;
     } else {
       content = loading ? (
         <LoadDiv className="mTop32" />
       ) : (
-        <RecordInfoComp
-          ref={this.recordinfo}
+        <RecordBody
+          recordRef={this.recordinfo}
           notDialog={notDialog}
           didMountTimestamp={this.didMountTimestamp}
           {...{

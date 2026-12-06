@@ -60,15 +60,24 @@ const RecommendItem = styled.div`
   }
 `;
 
+type RecommendedWorksheet = { id: string; name: string; description: string };
+
+type RecommendProps = {
+  appName?: string | undefined;
+  appDescription?: string | undefined;
+  worksheets?: MingoWorksheetContext[];
+  onSelect?: (worksheet: RecommendedWorksheet) => void;
+};
+
 const emptyWorksheets: MingoWorksheetContext[] = [];
 export default function CreateWorksheetRecommend({
   appName,
   appDescription,
   worksheets = emptyWorksheets,
   onSelect = () => {},
-}) {
+}: RecommendProps) {
   const [isLoading, setIsLoading] = useState(false);
-  const [recommendWorkSheets, setRecommendWorkSheets] = useState([]);
+  const [recommendWorkSheets, setRecommendWorkSheets] = useState<RecommendedWorksheet[]>([]);
   const existingWorksheets = useMemo(
     () =>
       JSON.stringify(

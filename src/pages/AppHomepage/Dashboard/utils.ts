@@ -1,6 +1,8 @@
 import { generate } from '@ant-design/colors';
 import _ from 'lodash';
 import styled from 'styled-components';
+import { isChartDarkMode } from 'src/common/theme/chartTheme';
+import { PLATFORM_PRIMARY, primaryTextColor } from 'src/common/theme/palette';
 import { getRgbaByColor } from 'src/utils/controlCommon';
 
 export const getGreetingText = () => {
@@ -22,13 +24,13 @@ export const getAppOrItemColor = (
   appItem: { iconColor?: string | undefined; navColor?: string | undefined; lightColor?: string | undefined },
   isItem?: boolean,
 ) => {
-  const iconColor = appItem.iconColor || '#1677ff';
+  const iconColor = appItem.iconColor || PLATFORM_PRIMARY;
   const navColor = appItem.navColor || iconColor;
   const black = '#1b2025' === navColor;
   const light = [appItem.lightColor, '#ffffff', '#f5f6f7'].includes(navColor);
 
   const appBgColor = light ? appItem.lightColor : navColor || iconColor;
-  const appIconColor = black || light ? iconColor : '#fff';
+  const appIconColor = black || light ? iconColor : 'var(--color-white)';
   const itemIconColor = black || light ? iconColor : appBgColor;
   return {
     bg: isItem ? getRgbaByColor(itemIconColor!, '0.08') : appBgColor,
@@ -37,7 +39,7 @@ export const getAppOrItemColor = (
 };
 
 export const themeColors = [
-  '#1677ff',
+  PLATFORM_PRIMARY,
   '#2F54EB',
   '#732ED1',
   '#1EBCD5',
@@ -56,16 +58,16 @@ export const themeColors = [
  * 和主题引擎的 --color-primary-text 同一个算法（palette.ts 的 primaryTextColor），
  * 只是侧边栏这套颜色不走引擎、是自己算的，所以要在这里对齐一次。
  */
-const textTone = (color: string) => generate(color)[7];
+const textTone = (color: string) => primaryTextColor(color, isChartDarkMode() ? 'dark' : 'light');
 
 /** 平台默认色，和 theme-default.less 的 --color-primary 一致 */
-const DEFAULT_THEME = '#1677ff';
+const DEFAULT_THEME = PLATFORM_PRIMARY;
 
 export const getDashboardColor = (color: string | undefined) => {
   //默认主题
   if (!color || (!_.includes(themeColors, color) && !color.startsWith('#'))) {
     return {
-      bgColor: '#f7f8fc',
+      bgColor: 'var(--color-background-secondary)',
       themeColor: DEFAULT_THEME,
       textColor: textTone(DEFAULT_THEME),
       activeColor: getRgbaByColor(DEFAULT_THEME, '0.1'),
@@ -74,7 +76,12 @@ export const getDashboardColor = (color: string | undefined) => {
   }
 
   return {
-    bgColor: color !== DEFAULT_THEME ? (color === '#d4b106' ? '#f9f7d7' : generate(color)[0]) : '#f7f8fc',
+    bgColor:
+      color !== DEFAULT_THEME
+        ? color === '#d4b106'
+          ? 'var(--color-yellow-black)'
+          : generate(color)[0]
+        : 'var(--color-background-secondary)',
     themeColor: color,
     textColor: textTone(color),
     activeColor: getRgbaByColor(color, '0.1'),
@@ -140,7 +147,7 @@ export const CardItem = styled.div`
   background: var(--color-background-primary);
   padding-bottom: var(--space-3);
   box-shadow: var(--shadow-sm);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   margin-bottom: var(--space-5);
 
   &.bulletinBoard {

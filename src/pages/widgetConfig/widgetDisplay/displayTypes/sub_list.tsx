@@ -7,13 +7,13 @@ import { isSheetDisplay } from '../../util';
 import { getWidgetDisplayWidths } from '../../util/advancedSettingBoundary';
 import { getShowControls } from '../../util/setting';
 
-export default function SubList({ data }) {
-  const { relationControls = [], desc = '' }: { relationControls: FormControl[]; [key: string]: any } = data;
+export default function SubList({ data }: { data: FormControl & { relationControls?: FormControl[] | undefined; desc?: string | undefined } }) {
+  const { relationControls = [], desc = '' } = data;
   const showControls = getShowControls(
     relationControls.concat(
       Object.keys(SYSTEM_FIELD_TO_TEXT).map(item => ({ controlId: item, controlName: SYSTEM_FIELD_TO_TEXT[item] })),
     ),
-    data.showControls,
+    data.showControls as Parameters<typeof getShowControls>[1],
   );
 
   const widths = getWidgetDisplayWidths(data, showControls);

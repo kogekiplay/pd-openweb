@@ -508,14 +508,14 @@ class SelectAIModelDialog extends Component<any, any> {
       },
       100: {
         icon: 'icon-construction',
-        color: '#2196f3',
+        color: 'var(--color-primary)',
       },
     };
 
     return developer.type === 100 && developer.icon ? (
       <img src={developer.icon} />
     ) : (
-      <i className={cx('Font20', ICONS[developer.type].icon)} style={{ color: ICONS[developer.type].color }} />
+      <Icon icon={ICONS[developer.type].icon} className="Font20" style={{ color: ICONS[developer.type].color }} />
     );
   }
 

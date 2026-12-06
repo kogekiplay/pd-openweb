@@ -64,7 +64,7 @@ export const EventActionWrap = styled.div`
       line-height: 16px;
       background: ${props => props.bgColor};
       margin-right: 10px;
-      color: var(--color-black);
+      color: var(--color-text-primary);
     }
     .titleEvent {
       color: ${props => props.eventColor};

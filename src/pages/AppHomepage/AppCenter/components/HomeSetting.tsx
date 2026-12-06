@@ -3,7 +3,7 @@ import { Drawer } from 'antd';
 import _ from 'lodash';
 import { func, shape } from 'prop-types';
 import styled from 'styled-components';
-import { Radio, Switch } from 'ming-ui';
+import { Icon, Radio, Switch } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { FlexCenter } from 'worksheet/components/Basics';
 
@@ -113,7 +113,7 @@ export default function HomeSetting(props: {
     <React.Fragment>
       <Tooltip title={_l('自定义')} placement="bottom">
         <BaseBtnCon onClick={() => setCustomDrawerVisible(!customDrawerVisible)}>
-          <i className="icon-tune Font20 textSecondary"></i>
+          <Icon icon="tune" className="Font20 textSecondary" />
         </BaseBtnCon>
       </Tooltip>
       {/* antd 里 maskStyle 已改成 styles.mask、width 已改成 size，旧写法只会打弃用告警 */}
@@ -123,7 +123,7 @@ export default function HomeSetting(props: {
         title={_l('自定义')}
         placement="right"
         open={customDrawerVisible}
-        closeIcon={<i className="icon-close Font20" />}
+        closeIcon={<Icon icon="close" className="Font20" />}
         onClose={() => setCustomDrawerVisible(false)}
       >
         {/* <ConfigItem>

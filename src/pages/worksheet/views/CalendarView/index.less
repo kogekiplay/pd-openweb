@@ -576,21 +576,7 @@
         background: var(--color-background-secondary);
         padding: 0 7px;
         color: var(--color-text-title);
-        &::-webkit-input-placeholder,
-        &::-moz-placeholder,
-        &:-ms-input-placeholder {
-          color: var(--color-text-disabled);
-        }
-        &::-webkit-input-placeholder {
-          color: var(--color-text-disabled);
-        }
-        &:-moz-placeholder {
-          color: var(--color-text-disabled);
-        }
-        &::-moz-placeholder {
-          color: var(--color-text-disabled);
-        }
-        &:-ms-input-placeholder {
+        &::placeholder {
           color: var(--color-text-disabled);
         }
       }
@@ -726,8 +712,6 @@
     height: 7px;
     background-color: var(--color-error);
     border-radius: 50%;
-    -moz-border-radius: 50%;
-    -webkit-border-radius: 50%;
     float: left;
     position: absolute;
   }
@@ -751,8 +735,6 @@
   height: 25px;
   line-height: 25px;
   border-radius: var(--radius-sm);
-  -moz-border-radius: var(--radius-sm);
-  -webkit-border-radius: var(--radius-sm);
   text-align: center;
 }
 

@@ -3,16 +3,16 @@ import { SYSTEM_CONTROLS } from 'src/pages/worksheet/constants/enum.js';
 import type { FormControl } from 'src/utils/controlTypes';
 
 export const COLORS_LIST = [
-  '#12A0E7',
-  '#FAA307',
-  '#FF7043',
-  '#02C39A',
-  '#8D63D6',
-  '#BB702F',
-  '#78909C',
-  '#26C6DA',
-  '#732ED1',
-  '#455A65',
+  'var(--color-primary)',
+  'var(--color-warning)',
+  'var(--color-calendar)',
+  'var(--color-task)',
+  'var(--color-mingo-light)',
+  'var(--color-warning-solid)',
+  'var(--color-text-tertiary)',
+  'var(--color-cyan)',
+  'var(--color-mingo)',
+  'var(--color-hr)',
 ];
 export const DEFAULT_COLORS = [...COLORS_LIST, ...COLORS_LIST];
 export const DATE_TIME_DATA_PARTICLE = [

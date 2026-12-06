@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { QiniuUpload } from 'ming-ui';
+import { Icon, QiniuUpload } from 'ming-ui';
 import type { Uploader, UploaderFile } from 'src/utils/uploader/types';
 
 const Con = styled.div`
@@ -112,13 +112,13 @@ export default class Logo extends React.Component<LogoProps, LogoState> {
               up.disableBrowse(false);
             }}
           >
-            <Con>{isUploading ? <i className="icon icon-loading_button rotate"></i> : 'LOGO'}</Con>
+            <Con>{isUploading ? <Icon icon="loading_button" className="rotate" /> : 'LOGO'}</Con>
           </QiniuUpload>
         )}
         {url && (
           <ImgCon>
             <img src={url} />
-            <i className="icon icon-cancel" onClick={this.handleRemove}></i>
+            <Icon icon="cancel" onClick={this.handleRemove} />
           </ImgCon>
         )}
       </React.Fragment>

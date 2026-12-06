@@ -11,19 +11,19 @@ import type { RecordRow } from 'src/utils/controlTypes';
 
 const isMobile = browserIsMobile();
 let RecordInfo = class RecordInfo extends Component<any, any> {
-  constructor(props) {
+  constructor(props: Record<string, unknown>) {
     super(props);
   }
 
   override componentDidMount() {
     const { row } = this.props;
-    this.props.updateEditIndex(row.rowid);
+    (this.props as { updateEditIndex: typeof actions.updateEditIndex }).updateEditIndex(row.rowid);
   }
 
   getCurrentSheetRows() {
     const { row, grouping } = this.props;
     const { groupId } = row;
-    const { rows }: { rows: RecordRow[]; [key: string]: any } =
+    const { rows }: { rows?: RecordRow[] } =
       _.find(grouping, {
         key: groupId,
       }) || {};
@@ -61,9 +61,9 @@ let RecordInfo = class RecordInfo extends Component<any, any> {
           rules={worksheetInfo.rules}
           currentSheetRows={this.getCurrentSheetRows()}
           hideRecordInfo={onClose}
-          hideRows={rowIds => hideRecord(rowIds[0])}
-          updateRows={(_ids, newItem, updateControls) => {
-            this.props.updateRecord(row, updateControls, newItem);
+          hideRows={(rowIds: string[]) => hideRecord(rowIds[0])}
+          updateRows={(_ids: string[], newItem: RecordRow, updateControls: Parameters<typeof actions.updateRecord>[1]) => {
+            (this.props as { updateRecord: typeof actions.updateRecord }).updateRecord(row, updateControls, newItem);
           }}
           isCharge={isCharge}
           appId={worksheetInfo.appId}
@@ -82,5 +82,5 @@ RecordInfo = connect(
     view: (state.sheet.views || []).find(v => v.viewId === _.get(state.sheet, 'base.viewId')) || {},
   }),
   dispatch => bindActionCreators(actions, dispatch),
-)(RecordInfo);
+)(RecordInfo) as unknown as typeof RecordInfo;
 export default RecordInfo;

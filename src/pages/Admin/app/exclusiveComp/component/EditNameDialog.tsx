@@ -8,10 +8,15 @@ const Wrap = styled.div`
   }
 `;
 
-function EditNameDialog(props) {
+function EditNameDialog(props: {
+  visible?: boolean | undefined;
+  defauleValue?: string | undefined;
+  onOk: (value: string) => void;
+  onCancel?: (() => void) | undefined;
+}) {
   const { visible = false, defauleValue, onOk, onCancel } = props;
 
-  const $inputRef = useRef(null);
+  const $inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(defauleValue || undefined);
 
   useEffect(() => {
@@ -28,12 +33,12 @@ function EditNameDialog(props) {
       okText={_l('确定')}
       onCancel={onCancel}
       onOk={() => {
-        if (value.trim() === '') {
+        if (value!.trim() === '') {
           alert(_l('名称不能为空'), 2);
           return;
         }
 
-        onOk(value);
+        onOk(value!);
       }}
     >
       <Wrap>

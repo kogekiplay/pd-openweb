@@ -9,7 +9,27 @@ import upgradeDialog from '../apiIntegration/ConnectWrap/content/Upgrade';
 import { MenuItemWrap, MenuWrap, RedMenuItemWrap } from '../apiIntegration/style';
 import publishDialog from './PublishDialog';
 
-function ConnectOptionMenu(props) {
+type ConnectOptionMenuProps = {
+  connectData?: {
+    id?: string | undefined;
+    isOwner?: boolean | undefined;
+    name?: string | undefined;
+    hasAuth?: boolean | undefined;
+    status?: number | undefined;
+    info?: unknown;
+    type?: number | undefined;
+    [key: string]: unknown;
+  } | undefined;
+  currentProjectId?: string | undefined;
+  hasManageAuth?: boolean | undefined;
+  onCopySuccess?: (() => void) | undefined;
+  onDeleteSuccess?: (() => void) | undefined;
+  onUpgradeSuccess?: (() => void) | undefined;
+  popupAlign?: React.ComponentProps<typeof Trigger>['popupAlign'];
+  trigger?: React.ReactElement | undefined;
+};
+
+function ConnectOptionMenu(props: ConnectOptionMenuProps) {
   const {
     connectData = {},
     currentProjectId,
@@ -76,7 +96,7 @@ function ConnectOptionMenu(props) {
         action="click"
         popupVisible={popupVisible}
         onPopupVisibleChange={popupVisible => setState({ popupVisible })}
-        popupAlign={popupAlign}
+        popupAlign={popupAlign!}
         popup={
           <MenuWrap>
             {/* 申请上架到API库/申请上架新版本 */}
@@ -176,7 +196,7 @@ function ConnectOptionMenu(props) {
           </MenuWrap>
         }
       >
-        {trigger}
+        {trigger!}
       </Trigger>
     </React.Fragment>
   );

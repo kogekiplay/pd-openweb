@@ -5,8 +5,20 @@ import { pathCompletion } from 'src/utils/common';
 /**
  * 动态和回复的脚，左侧是发布时间和来源，右侧由父组件通过children传入
  */
-function PostFooter(props) {
-  const { source, location } = props;
+type PostSource = { detailUrl?: string; detailName?: string; detailType?: string; appUrl?: string; name?: string };
+type PostLocation = { longitude?: string | number; latitude?: string | number; name?: string };
+type PostFooterProps = {
+  source?: PostSource | string | undefined;
+  location?: PostLocation | string | undefined;
+  detailUrl?: string | undefined;
+  createTime?: string | undefined;
+  updateTime?: string | undefined;
+  children?: React.ReactNode;
+  showFullCompanyName?: boolean | undefined;
+};
+
+function PostFooter(props: PostFooterProps) {
+  const { source, location } = props as { source?: PostSource; location?: PostLocation };
 
   let from;
 
@@ -24,11 +36,11 @@ function PostFooter(props) {
 
   return (
     <div className="postFooter">
-      <a href={pathCompletion(props.detailUrl)} target="_blank" rel="noopener noreferrer" className="textTertiary">
+      <a href={pathCompletion(props.detailUrl!)} target="_blank" rel="noopener noreferrer" className="textTertiary">
         {!props.updateTime || props.createTime === props.updateTime ? (
-          <span title={_l('点击查看详情')}>{createTimeSpan(props.createTime)}</span>
+          <span title={_l('点击查看详情')}>{createTimeSpan(props.createTime!)}</span>
         ) : (
-          <Tooltip title={_l('发布于 %0', createTimeSpan(props.createTime))}>
+          <Tooltip title={_l('发布于 %0', createTimeSpan(props.createTime!))}>
             <span>{_l('编辑于 %0', createTimeSpan(props.updateTime))}</span>
           </Tooltip>
         )}
@@ -36,7 +48,7 @@ function PostFooter(props) {
       {from && (
         <span>
           <span className="textTertiary mLeft5" dangerouslySetInnerHTML={{ __html: from }} />
-          {source.detailType && <span className="textTertiary"> {source.detailType} </span>}
+          {source!.detailType && <span className="textTertiary"> {source!.detailType} </span>}
         </span>
       )}
       {location && (

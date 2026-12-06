@@ -10,6 +10,7 @@ import WorkSheetItem from './WorkSheetItem';
 const ClickAwayable = ClickAway;
 export default class QuerySheet extends Component<any, any> {
   declare searchSheet: _.DebouncedFunc<() => void>;
+  private searchRequestId = 0;
 
   static override propTypes = {
     sheetActions: PropTypes.object,
@@ -50,11 +51,20 @@ export default class QuerySheet extends Component<any, any> {
         ),
     );
   }
-  getSearchData = () => {
-    this.setState({ listVisible: !!this.state.keyWords, isLoading: true });
-    sheetAjax.getWorksheets({ keyWords: this.state.keyWords }).then(data => {
+  override componentWillUnmount() {
+    this.searchRequestId++;
+    this.searchSheet.cancel();
+  }
+
+  getSearchData = (showListWhileLoading = true) => {
+    const requestId = ++this.searchRequestId;
+    const { keyWords } = this.state;
+    this.setState(showListWhileLoading ? { listVisible: !!keyWords, isLoading: true } : { isLoading: true });
+    sheetAjax.getWorksheets({ keyWords }).then(data => {
+      if (requestId !== this.searchRequestId) return;
+
       this.setState({
-        listVisible: !!this.state.keyWords,
+        listVisible: !!keyWords,
         workSheetList: data,
         isLoading: false,
       });
@@ -65,20 +75,7 @@ export default class QuerySheet extends Component<any, any> {
     return (
       <div className="querySheet Relative">
         <div className="search borderSecondary">
-          <i
-            className="icon icon-search pointer textSecondary"
-            onClick={() => {
-              this.setState({ isLoading: true });
-              sheetAjax.getWorksheets({ keyWords: this.state.keyWords }).then(data => {
-                this.setState({
-                  listVisible: !!this.state.keyWords,
-                  keyWords: this.state.keyWords,
-                  workSheetList: data,
-                  isLoading: false,
-                });
-              });
-            }}
-          />
+          <i className="icon icon-search pointer textSecondary" onClick={() => this.getSearchData(false)} />
           <input
             name="workSheetLeftQuerySheet"
             autoComplete="off"
@@ -86,6 +83,7 @@ export default class QuerySheet extends Component<any, any> {
             placeholder={_l('搜索工作表')}
             value={this.state.keyWords}
             onChange={event => {
+              this.searchRequestId++;
               this.setState({
                 keyWords: event.target.value,
                 isLoading: true,
@@ -110,6 +108,8 @@ export default class QuerySheet extends Component<any, any> {
             <span
               className="clean Right LineHeight36 pointer"
               onClick={() => {
+                this.searchRequestId++;
+                this.searchSheet.cancel();
                 this.setState({ listVisible: false, keyWords: '' });
               }}
             >

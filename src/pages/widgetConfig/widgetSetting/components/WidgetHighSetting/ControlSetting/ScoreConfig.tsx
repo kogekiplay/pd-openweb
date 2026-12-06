@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import styled from 'styled-components';
 import { Checkbox, Dialog } from 'ming-ui';
 import { getStrBytesLength } from 'src/pages/Role/PortalCon/tabCon/util-pure.js';
@@ -47,10 +48,16 @@ const defaultNames = [
   { key: '5', value: '非常好' },
 ];
 
-export default function ScoreConfig({ data, onChange }) {
+type ScoreName = { key?: string | undefined; value?: string | undefined };
+type ScoreConfigProps = {
+  data: FormControl;
+  onChange: (changes: ReturnType<typeof handleAdvancedSettingChange>) => void;
+};
+
+export default function ScoreConfig({ data, onChange }: ScoreConfigProps) {
   const [visible, setVisible] = useState(false);
   const { showvalue, max } = getAdvanceSetting(data);
-  const itemnames = getAdvanceSetting(data, 'itemnames') || [];
+  const itemnames: ScoreName[] = getAdvanceSetting(data, 'itemnames') || [];
   const [names, setNames] = useState(itemnames);
 
   const getNames = () => {
@@ -76,7 +83,7 @@ export default function ScoreConfig({ data, onChange }) {
     }
   }, [max]);
 
-  const updateNames = (value: string, it) => {
+  const updateNames = (value: string, it: ScoreName) => {
     const newItemNames = names.map(n => (n.key === it.key ? Object.assign({}, n, { value }) : n));
     setNames(newItemNames);
   };
@@ -164,7 +171,7 @@ export default function ScoreConfig({ data, onChange }) {
                       getStringBytes(e.target.value.trim()) <= 60 //30个中文字符
                         ? e.target.value.trim()
                         : getStrBytesLength(e.target.value.trim(), 60);
-                    updateNames(newVal, it);
+                    updateNames(newVal!, it);
                   }}
                 />
               </ItemName>

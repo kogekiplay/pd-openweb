@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import _ from 'lodash';
 import { Dropdown } from 'ming-ui';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import InputValue from 'src/pages/widgetConfig/widgetSetting/components/WidgetVerify/InputValue.jsx';
 import { NumberRange, SettingItem } from '../../styled';
 import { isCustomWidget } from '../../util';
@@ -34,7 +35,7 @@ const NUMBER_COLOR_TYPE = [
 
 const defaultItemColor = {
   type: 1,
-  color: '#1677ff',
+  color: PLATFORM_PRIMARY,
   colors: [],
 };
 

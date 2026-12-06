@@ -3,7 +3,7 @@ import { MDIntlTelInput } from './DialCodeSelect';
 
 export { getDefaultCode } from './DialCodeSelect/utils';
 
-export const specialTelVerify = value => {
+export const specialTelVerify = (value?: string | null) => {
   return /\+61\d{9,10}$|\+861[3-9]\d{9}$|\+84\d{9,10}$/.test(value || '');
 };
 
@@ -19,7 +19,7 @@ export const getPreferredCountries = () => {
   return _.get(md, 'global.Config.DefaultConfig.preferredCountries') || [getDefaultCountry()];
 };
 
-export const createIntlTelInput = (element, options = {}) => {
+export const createIntlTelInput = (element: Parameters<typeof MDIntlTelInput>[0], options: Parameters<typeof MDIntlTelInput>[1] = {}) => {
   return MDIntlTelInput(element, {
     initialCountry: getDefaultCountry(),
     preferredCountries: getPreferredCountries(),
@@ -28,9 +28,11 @@ export const createIntlTelInput = (element, options = {}) => {
   });
 };
 
+type PhoneInputWindow = Window & { initIntlTelInput?: ReturnType<typeof createIntlTelInput> };
+
 export const initIntlTelInput = () => {
-  if (window.initIntlTelInput) {
-    return window.initIntlTelInput;
+  if ((window as PhoneInputWindow).initIntlTelInput) {
+    return (window as PhoneInputWindow).initIntlTelInput!;
   }
 
   const con = document.createElement('div');
@@ -39,12 +41,12 @@ export const initIntlTelInput = () => {
   con.appendChild(input);
   document.body.appendChild(con);
 
-  window.initIntlTelInput = createIntlTelInput(input);
+  (window as PhoneInputWindow).initIntlTelInput = createIntlTelInput(input);
 
-  return window.initIntlTelInput;
+  return (window as PhoneInputWindow).initIntlTelInput!;
 };
 
-export const telIsValidNumber = value => {
+export const telIsValidNumber = (value: string) => {
   const iti = initIntlTelInput();
   iti.setNumber(value);
 

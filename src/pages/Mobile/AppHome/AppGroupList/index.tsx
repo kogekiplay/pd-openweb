@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import { Icon, SvgIcon } from 'ming-ui';
-import type { RootState } from 'src/redux/types';
+import type { AppDispatch, RootState } from 'src/redux/types';
 import { getCurrentProject } from 'src/utils/project';
 import Back from '../../components/Back';
 import * as actions from '../redux/actions';
@@ -15,8 +15,15 @@ const groupTitleList: Record<string, string> = {
   projectGroups: _l('组织'),
 };
 
-class AppGroupList extends Component<any, any> {
-  constructor(props) {
+type AppGroup = HapApi.MD.Web.Ajax.ResultModel.App.AppGroupDto;
+type GroupListProps = {
+  dispatch: AppDispatch;
+  myAppData?: { markedGroup?: AppGroup[]; personalGroups?: AppGroup[]; projectGroups?: AppGroup[] };
+  projectGroupsNameLang?: RootState['mobile']['projectGroupsNameLang'];
+};
+
+class AppGroupList extends Component<GroupListProps, { projectId?: string | undefined }> {
+  constructor(props: GroupListProps) {
     super(props);
     this.state = {};
   }
@@ -28,7 +35,7 @@ class AppGroupList extends Component<any, any> {
     this.setState({ projectId: currentProject.projectId });
     if (currentProject.projectId) this.props.dispatch(actions.getMyApp(currentProject.projectId));
   }
-  renderlist = (data = [], type: string) => {
+  renderlist = (data: AppGroup[] = [], type: string) => {
     return (
       <div key={type} className="groupItem">
         {!_.isEmpty(data) && <div className="textSecondary Font13 groupTitle">{groupTitleList[type]}</div>}
@@ -64,7 +71,7 @@ class AppGroupList extends Component<any, any> {
                 className={cx('markedGroup', { currentGroupLast: index === data.length - 1 })}
                 onClick={() => {
                   this.props.dispatch(
-                    actions.markedGroup({ ...item, projectId: this.state.projectId, isMarked: !item.isMarked }),
+                    actions.markedGroup({ ...item, projectId: this.state.projectId!, isMarked: !item.isMarked }),
                   );
                 }}
               >

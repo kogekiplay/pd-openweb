@@ -3,7 +3,21 @@ import { RELATION_TYPE } from '../../../enum';
 import Member from '../Member';
 import SelectUserDropDown from '../SelectUserDropDown';
 
-export default props => {
+type UserRangeProps = {
+  operationUserRange?: Record<string, React.ComponentProps<typeof Member>['accounts']> | undefined;
+  operationType: string | number;
+  title?: React.ReactNode;
+  btnText?: React.ReactNode;
+  updateSource: React.ComponentProps<typeof Member>['updateSource'];
+  companyId?: string | undefined;
+  relationId?: string | undefined;
+  relationType?: number | undefined;
+  processId?: string | undefined;
+  selectNodeId?: string | undefined;
+  [key: string]: unknown;
+};
+
+export default (props: UserRangeProps) => {
   const [visible, setVisible] = useState(false);
   const { operationUserRange, operationType, title, btnText, updateSource } = props;
   const accounts = (operationUserRange || {})[operationType] || [];

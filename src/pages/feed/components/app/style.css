@@ -216,7 +216,7 @@
 }
 
 .postOperatorFavBtn.favorited {
-  color: #fbc02d;
+  color: var(--color-yellow-dark);
 }
 
 .postOperatorFavBtn i {

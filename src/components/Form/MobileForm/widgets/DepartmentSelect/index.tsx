@@ -2,6 +2,7 @@ import { Fragment, memo, useMemo, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import SelectUser from 'mobile/components/SelectUser';
 import DisabledDepartmentAndRoleName from 'src/components/DisabledDepartmentAndRoleName';
 import { dealRenderValue, dealUserRange } from '../../../core/utils';
@@ -71,7 +72,7 @@ function DepartmentSelect(props) {
         {item.deleteCount > 1 && <span className="textPrimary mLeft5">{item.deleteCount}</span>}
 
         {!isUnique && !disabled && (
-          <i className="icon-minus-square capsuleDel" onClick={() => removeDepartment(item.departmentId)} />
+          <Icon icon="minus-square" className="capsuleDel" onClick={() => removeDepartment(item.departmentId)} />
         )}
       </span>
     );
@@ -93,14 +94,14 @@ function DepartmentSelect(props) {
           ) : (
             <div className="flex textDisabled">{_l('请选择')}</div>
           )}
-          {!formDisabled && <i className="icon icon-arrow-right-border Font16 textDisabled" />}
+          {!formDisabled && <Icon icon="arrow-right-border" className="Font16 textDisabled" />}
         </div>
       ) : (
         <Fragment>
           {selectDepartments.map(item => renderItem(item))}
           {!disabled && (
             <div className="TxtCenter customFormAddBtn" onClick={pickDepartment}>
-              <i className="icon-add icon" />
+              <Icon icon="add" />
             </div>
           )}
         </Fragment>

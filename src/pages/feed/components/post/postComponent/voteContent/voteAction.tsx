@@ -3,7 +3,20 @@ import PropTypes from 'prop-types';
 /**
  * 投票的操作项
  */
-function VoteAction(props) {
+function VoteAction(props: {
+  voteItem: {
+    isPostVote?: boolean;
+    isDeadline?: boolean;
+    Anonymous?: boolean;
+    AvailableNumber?: string | number;
+    Deadline?: string;
+    isMy?: boolean;
+    Num_Vote?: string | number;
+  };
+  isShowResult?: boolean | undefined;
+  handleShowList?: (() => void) | undefined;
+  handleReloadVote?: (() => void) | undefined;
+}) {
   const voteItem = props.voteItem;
   let actions;
 

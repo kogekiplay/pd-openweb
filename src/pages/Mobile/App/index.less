@@ -37,7 +37,7 @@
 
   .recordListWrapper {
     .addRecordItemWrapper {
-      bottom: 70px;
+      bottom: calc(~'70px + env(safe-area-inset-bottom, 0px)');
     }
   }
 
@@ -99,7 +99,7 @@
     line-height: 18px;
     border-radius: var(--radius-pill);
     padding: 0px 6px;
-    border: 1px solid var(--color-white);
+    border: 1px solid var(--color-background-primary);
     /* 徽标底用实心档：白字压 --color-error 只有 3.68，而徽标是 12px 白字、要 4.5；换成 --color-error-solid 后 5.62。
        这一档明暗同值 —— 文字档暗色下是浅粉，当背景用方向正好反了（实测白字只剩 2.15）。 */
     background-color: var(--color-error-solid);
@@ -216,25 +216,6 @@
     width: 0;
   }
 
-  .am-list-body div:last-child .am-list-line::after {
-    content: '';
-    position: absolute;
-    background-color: var(--color-border-primary);
-    display: block;
-    z-index: 1;
-    top: auto;
-    right: auto;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 1px;
-    transform-origin: 50% 100%;
-    transform: scaleY(0.5);
-  }
-  .am-list-body .am-list-line::after {
-    display: none !important;
-  }
-
   .sudokuWrapper {
     padding: 0 10px;
     flex-wrap: wrap;
@@ -295,13 +276,6 @@
     }
   }
 
-  .am-switch {
-    transform: scale(0.6);
-  }
-  .am-tab-bar {
-    height: auto;
-  }
-
   .isLoadingBox {
     position: fixed;
     background: var(--color-overlay-ink-10);
@@ -310,15 +284,5 @@
     right: 0;
     bottom: 0;
     z-index: 1000;
-  }
-}
-
-.bottomNavWrap {
-  .am-tab-bar {
-    position: fixed;
-    bottom: 40px;
-    right: 0;
-    left: 0;
-    width: 100%;
   }
 }

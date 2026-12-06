@@ -24,7 +24,7 @@ export default class Abstract extends React.Component<any, any> {
     let abstractControls = filterAndFormatterControls({
       controls: worksheetControls.filter(
         (item: FormControl) =>
-          !SYS.includes(item.controlId) && // 排除系统字段
+          !SYS.includes(item.controlId!) && // 排除系统字段
           !((_.includes([48], item.sourceControlType) || item.strDefault === '10') && item.type === 30), //排除他表字段 组织角色控件
       ),
       filter: item => _.includes(AS_ABSTRACT_CONTROL, item.type === 30 ? item.sourceControlType : item.type),
@@ -68,7 +68,7 @@ export default class Abstract extends React.Component<any, any> {
                 minNum={1}
                 maxNum={5}
                 value={Number(maxlinenum)}
-                onChange={value => handleChange({ maxlinenum: value })}
+                onChange={(value: number) => handleChange({ maxlinenum: value })}
               />
             </MaxLineWrap>
           )}

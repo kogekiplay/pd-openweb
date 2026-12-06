@@ -9,12 +9,40 @@ import { PERMISSION_ENUM } from 'src/pages/Admin/enum';
 import { removeComment } from '../../../redux/postActions';
 import PostFooter from '../post/postFooter';
 import PostMain from '../post/postMain';
+import type { AppDispatch } from 'src/redux/types';
+import type { FeedPost } from '../../../types';
+
+type CommentItem = {
+  allowOperate?: boolean;
+  postID: string;
+  commentID: string;
+  user: { accountId: string; userMiddleHead?: string };
+  message: string;
+  attachments?: FeedPost['attachments'];
+  createTime: React.ComponentProps<typeof PostFooter>['createTime'];
+  source?: React.ComponentProps<typeof PostFooter>['source'];
+  location?: React.ComponentProps<typeof PostFooter>['location'];
+};
+type CommentProps = {
+  dispatch: AppDispatch;
+  className?: string | undefined;
+  last?: boolean | undefined;
+  commentItem: CommentItem;
+  categories?: ReadonlyArray<{ catName: string; catID: string }> | undefined;
+  projectIds?: string[] | undefined;
+};
+type CommentState = {
+  allowOperate: boolean;
+  leaving: boolean;
+  checkIsProjectAdmin: boolean;
+  commentBox: { el: React.ReactElement | null; show: boolean };
+};
 import PostCommentInput from './postCommentInput';
 
 /**
  * 动态的单条回复
  */
-class PostComment extends React.Component<any, any> {
+class PostComment extends React.Component<CommentProps, CommentState> {
   static override propTypes = {
     dispatch: PropTypes.func,
     className: PropTypes.string,
@@ -24,7 +52,7 @@ class PostComment extends React.Component<any, any> {
     projectIds: PropTypes.array,
   };
 
-  constructor(props) {
+  constructor(props: CommentProps) {
     super(props);
     const { commentItem } = props;
 
@@ -82,7 +110,7 @@ class PostComment extends React.Component<any, any> {
     });
   };
 
-  componentWillLeave = cb => {
+  componentWillLeave = (cb: () => void) => {
     this.setState({ leaving: true });
     setTimeout(cb, 400);
   };

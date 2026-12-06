@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSetState } from 'react-use';
 import JsonView from '@mingdaocom/json-view';
 import cx from 'classnames';
@@ -6,13 +6,14 @@ import _ from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
 import { Dialog } from 'ming-ui';
+import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { METHODS_TYPE } from 'src/pages/workflow/WorkflowSettings/enum.js';
 
 const TABLIST = ['请求参数', '返回值'];
 
 const Wrap = styled.div`
   .tabCon {
-    border-bottom: 1px solid var(--color-background-secondary);
+    border-bottom: 1px solid var(--color-border-secondary);
     li {
       font-size: 15px;
       font-weight: 600;
@@ -38,10 +39,15 @@ const Wrap = styled.div`
 
 export default function LogDialog(props) {
   const { logInfo = {} } = props;
+  const [isDark, setIsDark] = useState(() => isChartDarkMode());
   const [{ data, tab }, setState] = useSetState({
     data: logInfo.requestCatch,
     tab: 0,
   });
+
+  useEffect(() => subscribeChartThemeChange(() => setIsDark(isChartDarkMode())), []);
+
+  const jsonViewTheme = isDark ? 'twilight' : 'rjv-default';
 
   const renderTabCon = () => {
     return (
@@ -96,7 +102,7 @@ export default function LogDialog(props) {
       <Wrap className="">
         {!logInfo.requestCatch ? (
           <div className="con mTop16">
-            <JsonView theme={window.themeMode} data={logInfo.msg || {}} />
+            <JsonView theme={jsonViewTheme} data={logInfo.msg || {}} />
           </div>
         ) : (
           <React.Fragment>
@@ -131,7 +137,7 @@ export default function LogDialog(props) {
                             ),
                       )}
                   ，{_l('请求结果')}
-                  <span className={cx('mLeft5', { Red: logInfo.completeType !== 1 })}>
+                  <span className={cx('mLeft5', { textError: logInfo.completeType !== 1 })}>
                     {logInfo.completeType === 1 ? _l('完成') : _l('未完成')}
                   </span>
                 </React.Fragment>
@@ -139,6 +145,7 @@ export default function LogDialog(props) {
             </p>
             <div className="con mTop16">
               <JsonView
+                theme={jsonViewTheme}
                 data={
                   tab !== 0
                     ? getInfo(_.get(data, 'json.result'))

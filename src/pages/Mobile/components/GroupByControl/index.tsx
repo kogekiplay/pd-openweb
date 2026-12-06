@@ -56,6 +56,7 @@ const Con = styled.div`
 `;
 
 const IconWrap = styled.div`
+  position: relative;
   width: 24px;
   height: 24px;
   border-radius: var(--radius-sm);
@@ -66,6 +67,11 @@ const IconWrap = styled.div`
   font-size: 1em;
   margin-right: 6px;
   cursor: pointer;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
   .icon-arrow-down {
     font-size: var(--font-sm);
   }

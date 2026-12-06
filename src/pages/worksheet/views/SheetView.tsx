@@ -6,12 +6,11 @@ import cx from 'classnames';
 import _, { get, identity, pick } from 'lodash';
 import PropTypes, { bool, func, shape } from 'prop-types';
 import { v4 as uuidv4 } from 'uuid';
-import { Skeleton } from 'ming-ui';
+import { LoadDiv, Skeleton } from 'ming-ui';
 import autoSize from 'ming-ui/components/AutoSize';
 import worksheetAjax from 'src/api/worksheet';
 import { getRowDetail } from 'worksheet/api';
 import { batchEditRecord } from 'worksheet/common/BatchEditRecord';
-import RecordInfo from 'worksheet/common/recordInfo/RecordInfoWrapper';
 import { getSheetViewRows, getTreeExpandCellWidth } from 'worksheet/common/TreeTableHelper';
 import getTableColumnWidth from 'worksheet/components/BaseColumnHead/getTableColumnWidth';
 import GroupByControl from 'worksheet/components/GroupByControl';
@@ -31,11 +30,10 @@ import type { SheetFoldedMap } from 'worksheet/redux/reducers/sheetviewTypes';
 import DataFormat from 'src/components/Form/core/DataFormat';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/components/Form/core/enum';
 import type { FormRule } from 'src/components/Form/core/types';
-import { openMingoCreateRecord } from 'src/components/Mingo/modules/CreateRecordBot';
+import { openMingoCreateRecord } from 'src/components/Mingo/modules/CreateRecordBot/config';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import { putControlByOrder } from 'src/pages/widgetConfig/util';
-import { renderBatchSetDialog } from 'src/pages/worksheet/common/ViewConfig/components/BatchSet';
 import { NORMAL_SYSTEM_FIELDS_SORT, WORKFLOW_SYSTEM_FIELDS_SORT } from 'src/pages/worksheet/common/ViewConfig/enum';
 import { getUserRole } from 'src/pages/worksheet/redux/actions/util';
 import type { RootState } from 'src/redux/types';
@@ -47,6 +45,7 @@ import { isPseudoControl } from 'src/utils/controlTypes';
 import type { ControlValue, FormControl, MaybeSummaryHeadControl, RecordRow } from 'src/utils/controlTypes';
 import { addBehaviorLog } from 'src/utils/project';
 import { getRecordColorConfig, handleRecordClick } from 'src/utils/record';
+import retryableComponent from 'src/utils/retryableComponent';
 import {
   filterButtonBySheetSwitchPermit,
   getFiltersForGroupedView,
@@ -59,6 +58,11 @@ import type { OperatesButtonStyle } from 'src/utils/worksheetTypes';
 import SheetContext from '../common/Sheet/SheetContext';
 import ColumnVisibilityControl from './components/ColumnVisibilityControl';
 import ToolBar from './HierarchyView/ToolBar';
+
+const RecordInfo = retryableComponent(() => import('worksheet/common/recordInfo/RecordInfoWrapper'), {
+  placeholder: () => <LoadDiv className="mTop32" />,
+  dismiss: props => props.hideRecordInfo?.(),
+});
 
 /**
  * WorksheetTable 回传给各个 render* 回调的格子入参。
@@ -1560,7 +1564,7 @@ class TableViewBase extends React.Component<any, any> {
         fixedColumnCount={fixedColumnCount}
         rowIsSelected={!!(allWorksheetIsSelected || sheetSelectedRows.length)}
         onBatchSetColumns={() => {
-          renderBatchSetDialog({
+          const dialogProps = {
             columns: isShowWorkflowSys
               ? controls
               : controls.filter((it: FormControl) => !_.includes(WORKFLOW_SYSTEM_FIELDS_SORT, it.controlId)),
@@ -1586,7 +1590,11 @@ class TableViewBase extends React.Component<any, any> {
 
               updateColumnStyles(changes);
             },
-          });
+          };
+          void import('src/pages/worksheet/common/ViewConfig/components/BatchSet').then(
+            ({ renderBatchSetDialog }) => renderBatchSetDialog(dialogProps),
+            () => alert(_l('加载失败，请重试'), 3),
+          );
         }}
         canBatchEdit={isOpenPermit(permitList.batchEdit, this.sheetSwitchPermit, viewId)}
         onBatchEdit={() => {

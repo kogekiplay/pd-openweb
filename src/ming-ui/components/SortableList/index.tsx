@@ -153,7 +153,7 @@ function DragItem<T>(props: DragItemProps<T>) {
       return { type: dragType, index, item: item };
     },
     // 项上写了 canDrag 就以项为准
-    canDrag: _.has(item, 'canDrag') ? (item as { canDrag?: boolean | undefined }).canDrag : canDrag,
+    canDrag: _.has(item, 'canDrag') ? (item as { canDrag?: boolean | undefined }).canDrag! : canDrag!,
     collect: monitor => ({
       isDragging: monitor.isDragging(),
     }),

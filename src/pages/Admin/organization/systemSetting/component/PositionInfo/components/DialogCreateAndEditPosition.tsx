@@ -6,11 +6,25 @@ import fixedDataAjax from 'src/api/fixedData.js';
 import jobAjax from 'src/api/job';
 import './dialogCreateAndEditRole.less';
 
-class DialogCreateAndEditPosition extends React.Component<any, any> {
-  constructor(props) {
+type Position = { jobId?: string | undefined; jobName?: string | undefined };
+type PositionDialogProps = {
+  filed?: string | undefined;
+  projectId?: string | undefined;
+  currentPosition: Position;
+  positionList: Position[];
+  showRoleDialog: boolean;
+  onCancel: () => void;
+  getPositionList: () => void;
+  updateCurrentPosition: (position: Position) => void;
+  updatePositionList: (positions: Position[]) => void;
+};
+type PositionDialogState = { jobName: string; exsistCurrentName?: boolean; submitLoading?: boolean };
+
+class DialogCreateAndEditPosition extends React.Component<PositionDialogProps, PositionDialogState> {
+  constructor(props: PositionDialogProps) {
     super(props);
     this.state = {
-      jobName: props.filed === 'edit' ? props.currentPosition.jobName : '',
+      jobName: props.filed === 'edit' ? props.currentPosition.jobName! : '',
     };
   }
 

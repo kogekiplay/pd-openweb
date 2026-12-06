@@ -7,7 +7,10 @@ import { getCardWidth } from 'src/utils/worksheet';
 import { RENDER_RECORD_NECESSARY_ATTR } from '../util';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export const getWidth = props => {
+type GalleryView = Parameters<typeof getCardWidth>[0] & { displayControls?: string[] };
+type GalleryBase = { viewId?: string };
+
+export const getWidth = (props: { base?: GalleryBase; views?: GalleryView[]; width: number }) => {
   const { base = {}, views = [], width } = props;
   const view = views.find(o => o.viewId === base.viewId) || {};
   const { coverPosition = '2' } = getCoverStyle(view);
@@ -18,8 +21,13 @@ export const getWidth = props => {
   return minW > adjustedWidth ? minW : Math.floor(adjustedWidth / Math.floor(adjustedWidth / minW));
 };
 
-export const getDataWithFormat = (row, props) => {
-  const { base, controls, views, sheetSwitchPermit }: { controls: FormControl[]; [key: string]: any } = props;
+export const getDataWithFormat = (row: Record<string, unknown>, props: {
+  base: GalleryBase;
+  controls: FormControl[];
+  views: GalleryView[];
+  sheetSwitchPermit: Parameters<typeof isOpenPermit>[1];
+}) => {
+  const { base, controls, views, sheetSwitchPermit } = props;
   const view = views.find(o => o.viewId === base.viewId) || {};
   const { displayControls = [] } = view;
   const parsedRow = row;
@@ -28,7 +36,7 @@ export const getDataWithFormat = (row, props) => {
   const titleControl = getTitleControlForCard(view, controls);
 
   if (titleControl) {
-    arr.push({ ..._.pick(titleControl, RENDER_RECORD_NECESSARY_ATTR), value: parsedRow[titleControl.controlId] });
+    arr.push({ ..._.pick(titleControl, RENDER_RECORD_NECESSARY_ATTR), value: parsedRow[titleControl.controlId!] });
   }
 
   const isShowWorkflowSys = isOpenPermit(permitList.sysControlSwitch, sheetSwitchPermit);
@@ -53,7 +61,10 @@ export const getDataWithFormat = (row, props) => {
   return arr;
 };
 
-export const canEditForGroupControl = props => {
+export const canEditForGroupControl = (props: {
+  allowAdd?: boolean;
+  control?: Pick<FormControl, 'type' | 'fieldPermission' | 'controlPermissions'> | undefined;
+}) => {
   const { allowAdd = false, control = {} } = props;
   if (_.get(window, 'shareState.shareId') || control?.type === 30) return false;
   const { fieldPermission = '111', controlPermissions = '111' } = control;

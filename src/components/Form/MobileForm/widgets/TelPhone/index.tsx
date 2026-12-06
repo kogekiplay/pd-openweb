@@ -8,7 +8,21 @@ import { ADD_EVENT_ENUM } from '../../../core/enum';
 import ClearValueIcon, { CLEAR_ICON_SAFE_CLASS } from '../../components/ClearValueIcon';
 import { FIELD_SIZE_OPTIONS } from '../../tools/config';
 
-const TelPhone = props => {
+const TelPhone = (props: {
+  className?: string | undefined;
+  hint?: string | undefined;
+  value?: string | undefined;
+  triggerCustomEvent?: ((event: string) => void) | undefined;
+  disabled?: boolean | undefined;
+  formDisabled?: boolean | undefined;
+  advancedSetting?: { valuesize?: string | undefined; [key: string]: unknown } | undefined;
+  renderMaskContent?: (() => React.ReactNode) | undefined;
+  handleMaskClick?: React.MouseEventHandler<HTMLSpanElement> | undefined;
+  showMaskValue?: boolean | undefined;
+  onChange: (value: string) => void;
+  onBlur: (originValue: string) => void;
+  [key: string]: unknown;
+}) => {
   const {
     className,
     hint,
@@ -31,11 +45,11 @@ const TelPhone = props => {
   const [originValue, setOriginValue] = useState('');
   const [currentValue, setCurrentValue] = useState(getEditValue());
   const showClear = isEditing && !!currentValue;
-  const fieldSize = FIELD_SIZE_OPTIONS[advancedSetting.valuesize || '0'];
+  const fieldSize = FIELD_SIZE_OPTIONS[(advancedSetting.valuesize || '0') as unknown as number];
 
   const getShowValue = () => {
     const value = getEditValue();
-    return showMaskValue && value ? dealMaskValue({ ...props, value }) : value || hint;
+    return showMaskValue && value ? dealMaskValue({ ...props, value } as Parameters<typeof dealMaskValue>[0]) : value || hint;
   };
 
   const onFocus = (event: FocusEvent<HTMLInputElement>) => {
@@ -63,7 +77,7 @@ const TelPhone = props => {
     if (disabled) return;
 
     setIsEditing(true);
-    inputRef.current.focus();
+    inputRef.current!.focus();
   };
 
   const debouncedOnChange = useRef(

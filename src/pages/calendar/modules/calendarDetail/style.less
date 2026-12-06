@@ -31,8 +31,8 @@
 }
 
 .calendarAction {
-  @updateColor: var(--color-warning-border);
-  @confirmColor: var(--color-task);
+  @updateColor: var(--color-warning-solid);
+  @confirmColor: var(--color-success-solid);
 
   overflow: hidden;
   transition: height 300ms ease-in;
@@ -67,7 +67,7 @@
     background-color: @updateColor;
     .ghostBtn {
       &:hover {
-        color: @updateColor!important;
+        color: var(--color-warning-text) !important;
       }
     }
   }
@@ -75,7 +75,7 @@
     background-color: @confirmColor;
     .ghostBtn {
       &:hover {
-        color: @confirmColor!important;
+        color: var(--color-success-text) !important;
       }
     }
   }

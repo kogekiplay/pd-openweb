@@ -6,7 +6,8 @@ import moment from 'moment';
 import styled from 'styled-components';
 import { Dialog, Dropdown, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
-import { currentThemeMode } from 'src/common/theme/applyThemeVars';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import LogAjax from 'src/pages/integration/api/log.js';
 import MonitorAjax from 'src/pages/integration/api/monitor.js';
 import copy from 'src/utils/copyToClipboard';
@@ -69,6 +70,8 @@ const WrapCon = styled.div`
     }
     .g2-tooltip {
       background-color: var(--color-background-card) !important;
+      color: var(--color-text-primary) !important;
+      border: 1px solid var(--color-border-secondary) !important;
       box-shadow: var(--shadow-sm) !important;
     }
   }
@@ -119,7 +122,8 @@ function Monitor(props) {
   const g2plotComponent = useRef({});
   const lineChartRef = useRef(null);
   const mounted = useRef(false);
-  const [themeMode, setThemeMode] = useState(() => currentThemeMode());
+  const [isDark, setIsDark] = useState(() => isChartDarkMode());
+  const [themeTick, setThemeTick] = useState(0);
   const { currentProjectId: projectId } = props;
   const [
     {
@@ -175,21 +179,18 @@ function Monitor(props) {
     getHistory();
   }, [jobId]);
 
-  useEffect(() => {
-    if (typeof MutationObserver === 'undefined') return undefined;
-    const observer = new MutationObserver(() => {
-      setThemeMode(currentThemeMode());
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
-    return () => observer.disconnect();
-  }, []);
+  useEffect(
+    () =>
+      subscribeChartThemeChange(() => {
+        setIsDark(isChartDarkMode());
+        setThemeTick(n => n + 1);
+      }),
+    [],
+  );
 
   useEffect(() => {
     chantRef.current && g2plotLoaded && renderChart(history);
-  }, [g2plotLoaded, history, themeMode]);
+  }, [g2plotLoaded, history, isDark, themeTick]);
 
   useEffect(() => {
     jobId && getLog();
@@ -294,18 +295,20 @@ function Monitor(props) {
 
     const { Line } = g2plotComponent.current.value;
     destroyChart();
-    const labelFill = readCssVar('--color-text-tertiary') || undefined;
-    const axisLineStroke = readCssVar('--color-border-primary') || undefined;
-    const tickLineFill = readCssVar('--color-border-tertiary') || undefined;
-    const gridLineStroke = readCssVar('--color-border-secondary') || undefined;
-    const primaryColor = readCssVar('--color-primary') || undefined;
+    const chartTheme = resolveChartThemeTokens({ isDark });
+    const labelFill = chartTheme.axisLabelColor;
+    const axisLineStroke = chartTheme.gridLineColor;
+    const tickLineFill = chartTheme.gridLineColor;
+    const gridLineStroke = chartTheme.gridLineColor;
+    const primaryColor = readCssVar('--color-primary') || PLATFORM_PRIMARY;
     lineChartRef.current = new Line(chantRef.current, {
       data: initChartData,
       xField: 'date',
       yField: 'value',
       seriesField: 'category',
       smooth: true,
-      color: ['#61DDAA', primaryColor || '#1677ff'],
+      theme: chartTheme.plotTheme,
+      color: ['#61DDAA', primaryColor],
       xAxis: {
         label: {
           style: {
@@ -365,8 +368,8 @@ function Monitor(props) {
         title: v => `${moment(v).format([3, 4].includes(showDate) ? 'MMMDo' : 'MMMDo HH:mm')}`,
         showContent: true,
         domStyles: {
-          'g2-tooltip-list-item': { textAlign: 'left', color: 'var(--color-text-title)' },
-          'g2-tooltip-title': { color: 'var(--color-text-secondary)' },
+          ...chartTheme.tooltipDomStyles,
+          'g2-tooltip-list-item': { ...chartTheme.tooltipDomStyles['g2-tooltip-list-item'], textAlign: 'left' },
         },
       },
     });

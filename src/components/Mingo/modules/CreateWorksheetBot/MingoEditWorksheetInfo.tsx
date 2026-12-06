@@ -104,7 +104,7 @@ const IconSelector = styled.div`
   }
 `;
 
-function checkIsEditing(taskStatus) {
+function checkIsEditing(taskStatus: number | undefined) {
   return (
     taskStatus === MINGO_TASK_STATUS.CREATE_WORKSHEET_ASSIGNMENT_BEGIN_CREATE_WORKSHEET ||
     taskStatus === MINGO_TASK_STATUS.CREATE_WORKSHEET_ASSIGNMENT_CREATE_WORKSHEET_SUCCESS
@@ -121,7 +121,12 @@ export default function MingoEditWorksheetInfo({
 }: {
   appId?: string | undefined;
   worksheetId?: string;
-  [key: string]: any;
+  taskStatus?: number | undefined;
+  icons: ReadonlyArray<{ icon?: string | undefined; fileName: string }>;
+  worksheetName?: string | undefined;
+  iconName?: string | undefined;
+  onBeginGenerateWidgets?: () => void;
+  [key: string]: unknown;
 }) {
   const [worksheetName, setWorksheetName] = useState(rest.worksheetName);
   const [selectedIconName, setSelectedIconName] = useState(rest.iconName);

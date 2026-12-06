@@ -13,7 +13,7 @@ export interface ControlsState {
 }
 
 export default class Controls extends React.Component<any, ControlsState> {
-  constructor(props) {
+  constructor(props: Record<string, unknown>) {
     super(props);
     this.state = { height: document.documentElement.clientHeight - 280 };
   }
@@ -30,7 +30,7 @@ export default class Controls extends React.Component<any, ControlsState> {
   };
 
   // sysids：显示的系统字段 syssort：系统字段顺序
-  columnChange = ({ newShowControls }) => {
+  columnChange = ({ newShowControls }: { newShowControls: string[] }) => {
     const { view, appId, updateCurrentView, sheetSwitchPermit, formatColumnsListForControls } = this.props;
     const { showControls = [] } = view;
 
@@ -42,7 +42,7 @@ export default class Controls extends React.Component<any, ControlsState> {
       getAdvanceSetting(view, 'syssort') || defaultSysSort.filter(o => !(view.controls || []).includes(o));
     const sysids = getAdvanceSetting(view, 'sysids') || [];
 
-    let { columns } = this.props;
+    let { columns } = this.props as { columns: (FormControl & { controlId: string })[] };
     columns = formatColumnsListForControls(columns);
     const newColumns = columns.filter(item => !newShowControls.includes(item.controlId));
     const controls = newColumns.map(item => item.controlId);
@@ -67,17 +67,21 @@ export default class Controls extends React.Component<any, ControlsState> {
       appId,
       editAttrs,
       controls,
-      displayControls: (_.get(view, 'displayControls') || []).filter(o => !controls.includes(o)),
-      showControls: showControls.filter((o: FormControl) => !controls.includes(o)),
+      displayControls: ((_.get(view, 'displayControls') || []) as string[]).filter(o => !controls.includes(o)),
+      showControls: showControls.filter((o: string) => !controls.includes(o)),
       ...(editAttrs.includes('advancedSetting') ? { advancedSetting: data, editAdKeys: Object.keys(data) } : {}),
     });
   };
 
   override render() {
     const { height } = this.state;
-    const { columns, view = {}, formatColumnsListForControls } = this.props;
+    const { columns, view = {}, formatColumnsListForControls } = this.props as {
+      columns: (FormControl & { controlId: string })[];
+      view?: { controls?: string[] };
+      formatColumnsListForControls: (fields: FormControl[]) => FormControl[];
+    };
     const { controls = [] } = view;
-    const viewcontrols = controls.filter((id: FormControl) => _.find(columns, column => column.controlId === id));
+    const viewcontrols = controls.filter((id: string) => _.find(columns, column => column.controlId === id));
     return (
       <div className="commonConfigItem">
         <div className="textSecondary mTop8 mBottom4">{_l('设置此视图下的表单中需要对用户隐藏的字段')}</div>
@@ -92,15 +96,15 @@ export default class Controls extends React.Component<any, ControlsState> {
             columns={formatColumnsListForControls(
               columns.sort((a, b) => {
                 if (a.row === b.row) {
-                  return a.col - b.col;
+                  return a.col! - b.col!;
                 } else {
-                  return a.row - b.row;
+                  return a.row! - b.row!;
                 }
               }),
             )}
             onChange={this.columnChange}
             showTabs={true}
-            disabled={this.props.saveViewSetLoading}
+            disabled={(this.props as { saveViewSetLoading?: boolean }).saveViewSetLoading}
           />
         </div>
       </div>

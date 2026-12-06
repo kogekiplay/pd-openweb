@@ -141,7 +141,7 @@
 
 .mdLeftNav .nullData {
   margin: 17px 0;
-  color: rgba(255, 255, 255, 0.87);
+  color: var(--color-on-app-paper-85, var(--color-white));
   text-align: center;
   opacity: 0.9;
 }

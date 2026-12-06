@@ -7,6 +7,7 @@ import { ColorPicker, Icon, SvgIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { dialogSelectIcon } from 'ming-ui/functions';
 import { replaceColor } from 'statistics/Charts/NumberChart';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import { defaultNumberChartStyle, normTypes, sizeTypes } from '../../../enum';
 import BgPicker from './BgPicker';
 import RuleColor from './Color/RuleColor';
@@ -212,7 +213,7 @@ const IconSetting = props => {
   const { projectId, themeColor, customPageConfig, numberChartStyle, onChangeNumberStyle } = props;
   const { numberChartColor, numberChartColorIndex = 1 } = customPageConfig;
   const icon = numberChartStyle.icon || '3_1_coins';
-  const { iconColor } = replaceColor({ iconColor: numberChartStyle.iconColor || '#1677ff' }, {}, themeColor);
+  const { iconColor } = replaceColor({ iconColor: numberChartStyle.iconColor || PLATFORM_PRIMARY }, {}, themeColor);
   return (
     <Wrap className="mBottom16">
       <div className="flexRow valignWrapper mBottom12">

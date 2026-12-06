@@ -16,7 +16,7 @@ export interface NativeHeaderState {
   indexSideVisible: boolean;
 }
 
-export default class NativeHeader extends Component<any, NativeHeaderState> {
+export default class NativeHeader extends Component<{ path: string }, NativeHeaderState> {
   declare timer: NodeJS.Timeout | undefined;
 
   static override propTypes = {
@@ -27,7 +27,7 @@ export default class NativeHeader extends Component<any, NativeHeaderState> {
   };
   override state = { indexSideVisible: false };
 
-  override shouldComponentUpdate(nextProps, nextState) {
+  override shouldComponentUpdate(nextProps: { path: string }, nextState: NativeHeaderState) {
     return compareProps(this.state, nextState) || compareProps(this.props, nextProps, ['path']);
   }
   switchIndexSideVisible = (visible = true) => {
@@ -42,7 +42,7 @@ export default class NativeHeader extends Component<any, NativeHeaderState> {
     return (
       <div className="nativeHeaderWrap">
         <div className="nativeModuleLogo">
-          {window.backHomepageWay === 1 ? (
+          {(window as Window & { backHomepageWay?: number }).backHomepageWay === 1 ? (
             <div
               className="homepageIcon alignItemsCenter justifyContentCenter"
               style={{ flexWrap: 'nowrap' }}

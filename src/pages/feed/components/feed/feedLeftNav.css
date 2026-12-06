@@ -10,7 +10,7 @@
 
 .feedLeftNav .notGroupHint {
   padding: 15px;
-  color: rgba(255, 255, 255, 0.87) !important;
+  color: var(--color-on-app-paper-85, var(--color-white)) !important;
 }
 
 .feedLeftNav .groupListContainer {

@@ -4,8 +4,8 @@ import { Icon } from 'ming-ui';
 
 const IconDimensionWrapper = styled.div`
   position: fixed;
-  right: 28px;
-  bottom: 90px;
+  right: calc(28px + env(safe-area-inset-right, 0px));
+  bottom: calc(90px + env(safe-area-inset-bottom, 0px));
   display: flex;
   justify-content: center;
   align-items: center;

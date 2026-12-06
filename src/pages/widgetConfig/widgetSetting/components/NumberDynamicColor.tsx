@@ -3,6 +3,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Dialog } from 'ming-ui';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import WidgetColor from './WidgetColor';
 
 const DynamicColorWrap = styled.div`
@@ -36,7 +37,7 @@ const DynamicColorWrap = styled.div`
   }
 `;
 
-const defaultColor = '#1677ff';
+const defaultColor = PLATFORM_PRIMARY;
 
 export default function NumberDynamicColor(props) {
   const { colors = [], max, handleChange, onClose } = props;

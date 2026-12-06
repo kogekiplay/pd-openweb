@@ -341,13 +341,13 @@ export default class PrePayOrder extends Component<any, any> {
                   >
                     {aliPayStatus === 2 && (
                       <Fragment>
-                        <i className="icon-zhifubao aliColor Font28 TxtMiddle" />
+                        <Icon icon="zhifubao" className="aliColor Font28 TxtMiddle" />
                         <span className={cx('mLeft6', { mRight20: wechatPayStatus === 2 })}>{_l('支付宝')}</span>
                       </Fragment>
                     )}
                     {wechatPayStatus === 2 && (
                       <Fragment>
-                        <i className="icon-invite-wechat weChatColor Font20 TxtMiddle" />
+                        <Icon icon="invite-wechat" className="weChatColor Font20 TxtMiddle" />
                         <span className="mLeft6 mRight6">{_l('微信')}</span>
                       </Fragment>
                     )}
@@ -367,17 +367,18 @@ export default class PrePayOrder extends Component<any, any> {
     const { errorMessage, orderInfo = {} } = this.state;
     const orderStatus = errorMessage || orderInfo.msg ? -1 : this.state.orderStatus;
     const { text, icon, color } = getOrderStatusInfo(orderStatus, errorMessage || orderInfo.msg) || {};
+    const statusIconName = icon ? icon.replace(/^icon-/, '') : '';
 
     return (
       <div className="payStatusWrap flexColumn alignItemsCenter justifyContentCenter">
         {orderStatus === 4 ? (
-          <i className={`overTimeIcon icon ${icon}`} />
+          <Icon icon={statusIconName} className="overTimeIcon" />
         ) : (
           <div
             className="okIcon"
             style={_.includes([1, 2, 3, 5], orderStatus) ? { background: color } : { color, fontSize: '44px' }}
           >
-            <i className={`icon ${icon}`} />
+            <Icon icon={statusIconName} />
           </div>
         )}
         <div className="Font24 bold mBottom24">{errorMessage || text}</div>
@@ -614,7 +615,7 @@ export default class PrePayOrder extends Component<any, any> {
                       _l('支付')
                     ) : (
                       <Fragment>
-                        <i className="icon icon-navigation_key mRight5 TxtMiddle Font16" />
+                        <Icon icon="navigation_key" className="mRight5 TxtMiddle Font16" />
                         <span className="TxtMiddle">{_l('立即支付')}</span>
                       </Fragment>
                     )}

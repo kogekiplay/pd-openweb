@@ -87,10 +87,10 @@ export const ACTION_VALUE_TYPE = [
 
 // 条件信息
 export const EVENT_DETAIL = [
-  { color: '#00c345', bgColor: '#DBF0DC' },
-  { color: '#ff9300', bgColor: '#FFEBCD' },
-  { color: '#f52222', bgColor: 'rgba(245, 34, 34, 0.6)' },
-  { color: '#1677ff', bgColor: 'rgba(33, 150, 243, 0.6)' },
+  { color: 'var(--color-success)', bgColor: 'var(--color-success-bg)' },
+  { color: 'var(--color-warning)', bgColor: 'var(--color-warning-bg)' },
+  { color: 'var(--color-error)', bgColor: 'var(--color-error-bg)' },
+  { color: 'var(--color-primary)', bgColor: 'var(--color-primary-bg)' },
 ];
 
 // 更多操纵
@@ -102,10 +102,10 @@ export const EVENT_MORE_OPTIONS = [
 
 // 消息提示类型
 export const ALERT_TYPE_OPTIONS = [
-  { text: _l('成功'), value: '1', icon: <CheckCircleFilled style={{ color: '#00C345' }} /> },
-  { text: _l('失败'), value: '2', icon: <CloseCircleFilled style={{ color: '#F52222' }} /> },
-  { text: _l('警告'), value: '3', icon: <ExclamationCircleFilled style={{ color: '#FF9A00' }} /> },
-  { text: _l('通知'), value: '4', icon: <InfoCircleFilled style={{ color: '#1677ff' }} /> },
+  { text: _l('成功'), value: '1', icon: <CheckCircleFilled style={{ color: 'var(--color-success)' }} /> },
+  { text: _l('失败'), value: '2', icon: <CloseCircleFilled style={{ color: 'var(--color-error)' }} /> },
+  { text: _l('警告'), value: '3', icon: <ExclamationCircleFilled style={{ color: 'var(--color-warning)' }} /> },
+  { text: _l('通知'), value: '4', icon: <InfoCircleFilled style={{ color: 'var(--color-primary)' }} /> },
 ];
 
 const SUPPORT_VALUE_CHANGE_WIDGET = [

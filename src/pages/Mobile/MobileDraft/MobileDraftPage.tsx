@@ -5,9 +5,17 @@ import { LoadDiv } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import DraftList from './DraftList';
 import OptionalRouter from 'src/router/OptionalRouter';
+import type { RecordRow } from 'src/utils/controlTypes';
 
-export default class MobileDraftList extends Component<any, any> {
-  constructor(props) {
+type DraftPageProps = { match?: { params: { appId?: string; worksheetId?: string } } };
+type DraftPageState = {
+  draftData: RecordRow[];
+  loading: boolean;
+  worksheetInfo: Partial<Omit<Awaited<ReturnType<typeof worksheetAjax.getWorksheetInfo>>, 'template'>> & { template?: Partial<HapApi.MD.Entity.Worksheet.ControlTemplateEntity> | undefined };
+};
+
+export default class MobileDraftList extends Component<DraftPageProps, DraftPageState> {
+  constructor(props: DraftPageProps) {
     super(props);
     this.state = {
       draftData: [],
@@ -22,7 +30,7 @@ export default class MobileDraftList extends Component<any, any> {
   }
 
   getWorksheetInfo = () => {
-    const { worksheetId } = _.get(this.props, 'match.params');
+    const { worksheetId } = _.get(this.props, 'match.params')!;
     worksheetAjax
       .getWorksheetInfo({
         worksheetId: worksheetId,
@@ -36,11 +44,11 @@ export default class MobileDraftList extends Component<any, any> {
   };
 
   getDraftData = () => {
-    const { appId, worksheetId } = _.get(this.props, 'match.params');
+    const { appId, worksheetId } = _.get(this.props, 'match.params')!;
     worksheetAjax
       .getFilterRows({ appId, worksheetId: worksheetId, getType: 21 })
       .then(res => {
-        this.setState({ draftData: res.data, loading: false });
+        this.setState({ draftData: res.data as RecordRow[], loading: false });
       })
       .catch(() => {
         this.setState({ draftData: [], loading: false });
@@ -48,7 +56,7 @@ export default class MobileDraftList extends Component<any, any> {
   };
 
   override render() {
-    const { appId, worksheetId } = _.get(this.props, 'match.params');
+    const { appId, worksheetId } = _.get(this.props, 'match.params')!;
     const { loading, draftData, worksheetInfo = {} } = this.state;
 
     if (loading) {
@@ -68,7 +76,7 @@ export default class MobileDraftList extends Component<any, any> {
             worksheetId={worksheetId}
             worksheetInfo={worksheetInfo}
             getDraftData={this.getDraftData}
-            updateDraftList={(rowId: string, rowData) => {
+            updateDraftList={(rowId: string, rowData?: RecordRow | null) => {
               let data = _.clone(draftData);
 
               if (!rowData) {

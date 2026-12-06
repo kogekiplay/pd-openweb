@@ -21,10 +21,23 @@ const Footer = styled.div`
   }
 `;
 
-export default props => {
+type FilesProps = React.ComponentProps<typeof Files>;
+type FileEditModalProps = {
+  visible?: boolean | undefined;
+  [key: string]: unknown;
+  onCancel: () => void;
+  from?: FilesProps['from'];
+  isDeleteFile?: FilesProps['isDeleteFile'];
+  filesProps: FilesProps & {
+    attachmentData: NonNullable<FilesProps['attachmentData']>;
+    onChangeAttachmentData: NonNullable<FilesProps['onChangeAttachmentData']>;
+  };
+};
+
+export default (props: FileEditModalProps) => {
   const { visible, onCancel } = props;
   const { from, isDeleteFile, filesProps } = props;
-  const [flag, setFlag] = useState('');
+  const [flag, setFlag] = useState<string | FileEditModalProps['filesProps']['attachmentData']>('');
   // const [attachments, onChangeAttachments] = useState(filesProps.attachments);
   // const [knowledgeAtts, onChangeKnowledgeAtts] = useState(filesProps.knowledgeAtts);
   const [attachmentData, onChangeAttachmentData] = useState(filesProps.attachmentData);
@@ -64,7 +77,7 @@ export default props => {
     (<Modal
       title={_l('附件编辑')}
       width={1080}
-      open={visible}
+      open={visible!}
       centered={true}
       destroyOnHidden={true}
       closeIcon={<Icon icon="close" className="Font20 pointer textTertiary" />}
@@ -82,7 +95,7 @@ export default props => {
         attachmentData={attachmentData}
         // onChangeAttachments={onChangeAttachments}
         // onChangeKnowledgeAtts={onChangeKnowledgeAtts}
-        onChangeAttachmentData={res => {
+        onChangeAttachmentData={(res: FileEditModalProps['filesProps']['attachmentData']) => {
           setFlag(res);
           onChangeAttachmentData(res);
         }}

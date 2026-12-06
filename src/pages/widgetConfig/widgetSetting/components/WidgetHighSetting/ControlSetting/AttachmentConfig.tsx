@@ -167,6 +167,7 @@ const WaterMarkSettingWrap = styled.div`
 `;
 
 const COLORS = ['#F5F5F5', '#E0E0E0', '#BDBDBD', '#9E9E9E', '#757575'];
+const DEFAULT_WATERMARK_COLOR = COLORS[2]!;
 
 const MARK_STYLE_OPTIONS = [
   // {
@@ -225,7 +226,7 @@ const getMarkStyle = (value: string) => {
       gapX: 20,
       gapY: 105,
       fontSize: 24,
-      fontColor: '#bdbdbd',
+      fontColor: DEFAULT_WATERMARK_COLOR,
     };
   } else if (value === '3') {
     return {
@@ -237,7 +238,7 @@ const getMarkStyle = (value: string) => {
       fontSize: 10,
       width: 40,
       height: 42,
-      fontColor: '#bdbdbd',
+      fontColor: DEFAULT_WATERMARK_COLOR,
     };
   }
   return undefined;
@@ -256,7 +257,7 @@ function WaterMarkDialog(props: AttachmentVerifyProps & { onClose: () => void })
     watermarkinfo,
     valuesize = '68',
     valuestyle = '0',
-    valuecolor = '#bdbdbd',
+    valuecolor = DEFAULT_WATERMARK_COLOR,
     position = '5',
     watermarkdensity = '2',
     showwatermark,
@@ -528,7 +529,7 @@ export default function AttachmentVerify(props: AttachmentVerifyProps) {
                     showwatermark: '0',
                     valuesize: '68',
                     valuestyle: '0',
-                    valuecolor: '#bdbdbd',
+                    valuecolor: DEFAULT_WATERMARK_COLOR,
                     watermarkdensity: '2',
                   }),
                 );

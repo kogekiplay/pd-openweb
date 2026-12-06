@@ -5,6 +5,7 @@ import { bindActionCreators } from 'redux';
 import moment from 'moment';
 import PropTypes from 'prop-types';
 import filterXSS from 'xss';
+import { Icon } from 'ming-ui';
 import LoadDiv from 'ming-ui/components/LoadDiv';
 import attachmentAjax from 'src/api/attachment';
 import { htmlEncodeReg, pathCompletion } from 'src/utils/common';
@@ -104,7 +105,7 @@ class attachmentInfo extends React.Component<any, any> {
       return (
         <div className="attachmentInfo" style={{ width: 0 }}>
           <div className="toggleBtn" onClick={this.toggleInfo}>
-            <i className="icon-arrow-left-tip" />
+            <Icon icon="arrow-left-tip" />
           </div>
         </div>
       );
@@ -161,7 +162,7 @@ class attachmentInfo extends React.Component<any, any> {
     return (
       <div className="attachmentInfo">
         <div className="toggleBtn active" onClick={this.toggleInfo}>
-          <i className="icon-arrow-right-tip" />
+          <Icon icon="arrow-right-tip" />
         </div>
         <div className="attDetails">
           <div className="attCreator">

@@ -29,7 +29,7 @@ const MessageListHeader = styled.div`
 
 export default function Content({ isSmallMode = undefined, title, updateTime, chatbotId, conversationId }: { title?: string | undefined; [key: string]: any }) {
   const [isLoading, setIsLoading] = useState(false);
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState<ReturnType<typeof formatMessages>>([]);
   const [historyUnavailable, setHistoryUnavailable] = useState(false);
   useEffect(() => {
     const controller = new AbortController();

@@ -9,6 +9,8 @@ import { FlexCenter } from 'worksheet/styled';
 import { getIconByType } from 'src/pages/widgetConfig/util';
 import { AnimationWrap } from 'src/pages/worksheet/common/ViewConfig/style.jsx';
 import { filterAndFormatterControls } from 'src/pages/worksheet/views/util';
+import type { FilterWireItem } from 'worksheet/common/WorkSheetFilter/filterModelTypes';
+import type { FormControl } from 'src/utils/controlTypes';
 import { getMapConfig, toFixed } from 'src/utils/control';
 import { SwitchStyle } from '../style';
 
@@ -101,8 +103,27 @@ const DefaultLocationWrap = styled.div`
   }
 `;
 
-export default function MapSetting(props) {
-  const { view, columns, updateCurrentView, appId } = props;
+type MapView = {
+  viewControl?: string | undefined;
+  advancedSetting: { showtitle?: string; tagType?: string | number; tagcolorid?: string };
+  filters: FilterWireItem[];
+};
+type MapSettingProps = {
+  view?: MapView | undefined;
+  columns?: FormControl[] | undefined;
+  appId?: string | undefined;
+  updateCurrentView: (view: Omit<MapView, 'advancedSetting' | 'viewControl'> & {
+    appId?: string | undefined;
+    viewControl?: string | number | undefined;
+    advancedSetting: Record<string, unknown>;
+    editAttrs: string[];
+    editAdKeys?: string[];
+  }) => void;
+  [key: string]: unknown;
+};
+
+export default function MapSetting(props: MapSettingProps) {
+  const { view, columns, updateCurrentView, appId } = props as MapSettingProps & { view: MapView; columns: FormControl[] };
   const { advancedSetting, viewControl } = view;
   const tagColorControl = _.find(columns, { controlId: _.get(view, 'advancedSetting.tagcolorid') });
   const mapLocation = safeParse(_.get(view, 'advancedSetting.maplocation')) || {};
@@ -318,7 +339,7 @@ export default function MapSetting(props) {
         {mdMapVisible && (
           <MDMap
             defaultAddress={null}
-            onAddressChange={({ lng, lat, address, name }: { name?: string; [key: string]: any }) => {
+            onAddressChange={({ lng, lat, address, name }: { name?: string; address?: string; lng?: number; lat?: number }) => {
               console.log(lng, lat, address, name);
               const value = JSON.stringify({
                 x: lng,

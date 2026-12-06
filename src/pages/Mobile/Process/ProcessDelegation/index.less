@@ -5,23 +5,23 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background-color: var(--color-background-primary);
+  background-color: var(--color-background-card);
   position: fixed;
-  right: 20px;
-  bottom: 70px;
+  right: calc(~'20px + env(safe-area-inset-right, 0px)');
+  bottom: calc(~'70px + env(safe-area-inset-bottom, 0px)');
   z-index: 100;
   box-shadow: var(--shadow-lg);
   &.bottom124 {
-    bottom: 124px;
+    bottom: calc(~'124px + env(safe-area-inset-bottom, 0px)');
   }
   &.bottom60 {
-    bottom: 60px;
+    bottom: calc(~'60px + env(safe-area-inset-bottom, 0px)');
   }
   &.bottom120 {
-    bottom: 120px;
+    bottom: calc(~'120px + env(safe-area-inset-bottom, 0px)');
   }
   &.bottom160 {
-    bottom: 160px;
+    bottom: calc(~'160px + env(safe-area-inset-bottom, 0px)');
   }
   .redDot {
     position: absolute;
@@ -31,14 +31,6 @@
     height: 8px;
     border-radius: 50%;
     background-color: var(--color-error);
-  }
-}
-
-.organizationList {
-  .am-action-sheet-button-list {
-    max-height: 280px;
-    overflow-y: auto;
-    overflow-x: hidden;
   }
 }
 

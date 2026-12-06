@@ -3,7 +3,7 @@ import { Popover } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { SortableList, UserHead } from 'ming-ui';
+import { Icon, SortableList, UserHead } from 'ming-ui';
 import type { SortableRenderItemOptions } from 'ming-ui/components/SortableList';
 import type { SelectedEntityValue } from 'src/utils/controlTypes';
 import { quickSelectUser } from 'ming-ui/functions';
@@ -199,8 +199,9 @@ const UserSelect = props => {
           </span>
 
           {!disabled && (
-            <i
-              className="icon-minus-square Font16 tagDel"
+            <Icon
+              icon="minus-square"
+              className="Font16 tagDel"
               onClick={e => {
                 e.stopPropagation();
                 removeUser(item.accountId);
@@ -234,7 +235,10 @@ const UserSelect = props => {
           ref={pickRef}
           onClick={() => pickUser()}
         >
-          <i className={enumDefault === 0 && currentValue.length ? 'icon-swap_horiz Font16' : 'icon-plus Font14'} />
+          <Icon
+            icon={enumDefault === 0 && currentValue.length ? 'swap_horiz' : 'plus'}
+            className={enumDefault === 0 && currentValue.length ? 'Font16' : 'Font14'}
+          />
         </div>
       )}
     </div>

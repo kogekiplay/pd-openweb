@@ -2,6 +2,7 @@ import { Fragment, memo, useMemo, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import SelectOrgRole from 'mobile/components/SelectOrgRole';
 import DisabledDepartmentAndRoleName from 'src/components/DisabledDepartmentAndRoleName';
 import { dealUserRange } from '../../../core/utils';
@@ -97,7 +98,7 @@ function OrgRole(props: Props) {
           item.organizeName
         )}
         {!isUnique && !disabled && (
-          <i className="icon-minus-square capsuleDel" onClick={() => removeOrgRole(item.organizeId)} />
+          <Icon icon="minus-square" className="capsuleDel" onClick={() => removeOrgRole(item.organizeId)} />
         )}
       </span>
     );
@@ -119,14 +120,14 @@ function OrgRole(props: Props) {
           ) : (
             <div className="flex textDisabled">{_l('请选择')}</div>
           )}
-          {!formDisabled && <i className="icon icon-arrow-right-border Font16 textDisabled" />}
+          {!formDisabled && <Icon icon="arrow-right-border" className="Font16 textDisabled" />}
         </div>
       ) : (
         <Fragment>
           {selectOrgRoles.map(item => renderItem(item))}
           {!disabled && (
             <div className="TxtCenter customFormAddBtn" onClick={pickOrgRole}>
-              <i className="icon-add icon" />
+              <Icon icon="add" />
             </div>
           )}
         </Fragment>

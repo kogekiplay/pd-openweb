@@ -23,7 +23,7 @@ const InfoTopWrap = styled.div`
   }
 `;
 let InfoTop = class InfoTop extends React.PureComponent<any, any> {
-  constructor(props) {
+  constructor(props: { userInfo?: { userCards?: unknown[] }; [key: string]: unknown }) {
     super(props);
     this.state = {
       currentUserCard: _.get(props, 'userInfo.userCards[0]') || {},
@@ -123,5 +123,5 @@ let InfoTop = class InfoTop extends React.PureComponent<any, any> {
     );
   }
 };
-InfoTop = connect()(InfoTop);
+InfoTop = connect()(InfoTop) as unknown as typeof InfoTop;
 export default InfoTop;

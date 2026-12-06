@@ -760,7 +760,7 @@ Calendar.Method = {
       $('.fc-state-highlight').css({
         background: 'var(--color-error-bg)',
         'border-top-width': '1px',
-        'border-top-color': '#ff0',
+        'border-top-color': 'var(--color-yellow)',
       });
       $('.fewWeeks').remove();
 

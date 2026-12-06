@@ -535,17 +535,17 @@ class CalendarShare extends Component<any, any> {
           <div className="content">
             <div className="title boxSizing Font20 p18 w100" id="title"></div>
             <div className="date boxSizing Relative Font16 pLeft55 p18 w100">
-              <i className="icons icon-date"></i>
+              <span className="icons icon-date" aria-hidden="true" />
               {_l('时间')}
             </div>
             <div className="dateTime boxSizing Font14 pLeft55 p18 w100" id="dateTime"></div>
             <div className="address boxSizing Relative Font16 pLeft55 p18 w100">
-              <i className="icons icon-address"></i>
+              <span className="icons icon-address" aria-hidden="true" />
               {_l('地点')}
             </div>
             <div className="addressDesc boxSizing Font14 pLeft55 p18 w100" id="addressDesc"></div>
             <div className="members boxSizing Relative Font16 pLeft55 p18 w100">
-              <i className="icons icon-members"></i>
+              <span className="icons icon-members" aria-hidden="true" />
               {_l('人员')}
             </div>
             <div className="member boxSizing Font14 pLeft55 p18 w100">
@@ -556,7 +556,7 @@ class CalendarShare extends Component<any, any> {
               <div className="memberList w100" id="memberList"></div>
             </div>
             <div className="desc boxSizing Relative Font16 pLeft55 p18 w100" id="desc">
-              <i className="icons icon-desc"></i>
+              <span className="icons icon-desc" aria-hidden="true" />
               {_l('描述')}
             </div>
             <div className="descContent boxSizing Font14 pLeft55 p18 w100">

@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useSetState } from 'react-use';
 import Trigger from '@rc-component/trigger';
 import PropTypes from 'prop-types';
@@ -68,7 +69,15 @@ const Popup = styled.div`
   }
 `;
 
-export default function QrPopup(props) {
+type QrPopupProps = {
+  popupPosition?: string;
+  tip?: string;
+  getLink?: () => PromiseLike<{ linkUrl?: string }>;
+  data?: string;
+  children: ReactElement;
+};
+
+export default function QrPopup(props: QrPopupProps) {
   const { popupPosition = 'bottom', tip, getLink, data, children } = props;
 
   const [{ popupVisible, loading, link }, setState] = useSetState({
@@ -80,7 +89,7 @@ export default function QrPopup(props) {
   const handleVisible = (newVisible: boolean) => {
     if (newVisible && !link && getLink) {
       setState({ popupVisible: newVisible });
-      getLink().then(res => setState({ link: res.linkUrl, loading: false }));
+      getLink().then(res => setState({ link: res.linkUrl!, loading: false }));
     } else {
       setState({ popupVisible: newVisible });
     }

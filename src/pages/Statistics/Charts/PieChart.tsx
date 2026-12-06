@@ -320,7 +320,7 @@ export default class extends Component<any, any> {
         let color = colors[index % colors.length];
 
         if (!map.length) {
-          return '#f0f0f0';
+          return chartTheme.subtleBackground;
         }
 
         if (isOptionsColor) {

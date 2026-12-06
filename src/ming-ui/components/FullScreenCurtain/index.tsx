@@ -3,16 +3,23 @@ import { createPortal } from 'react-dom';
 import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import './index.less';
 
-export default class FullScreenCurtain extends Component<any, any> {
+type FullScreenCurtainProps = {
+  needChat?: boolean | undefined;
+  documentTitle?: string | undefined;
+  children?: React.ReactNode;
+  [key: string]: unknown;
+};
+
+export default class FullScreenCurtain extends Component<FullScreenCurtainProps> {
   declare container: HTMLDivElement;
 
-  constructor(props) {
+  constructor(props: FullScreenCurtainProps) {
     super(props);
     this.container = document.createElement('div');
     this.container.classList.add('fullScreenCurtain');
     if (props.needChat) {
       this.container.classList.add('needChat');
-      document.querySelector('#containerWrapper').appendChild(this.container);
+      document.querySelector('#containerWrapper')!.appendChild(this.container);
     } else {
       document.body.appendChild(this.container);
     }

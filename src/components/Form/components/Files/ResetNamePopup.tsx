@@ -12,14 +12,20 @@ const ResetNameWrap = styled.div`
   }
 `;
 
-export default props => {
+export default (props: {
+  originalFileName?: string | undefined;
+  isEdit?: boolean | undefined;
+  setIsEdit?: ((value: boolean) => void) | undefined;
+  onSave?: ((value: string) => void) | undefined;
+  children: React.ReactElement;
+}) => {
   const { originalFileName, isEdit, setIsEdit, onSave } = props;
   const [fileName, setFileName] = useState(originalFileName);
-  const ref = useRef(null);
+  const ref = useRef<React.ComponentRef<typeof Input.TextArea>>(null);
 
   const handleFocus = () => {
     setTimeout(() => {
-      ref && ref.current && ref.current.resizableTextArea.textArea.select();
+      ref && ref.current && ref.current.resizableTextArea!.textArea!.select();
     }, 0);
   };
 
@@ -57,7 +63,7 @@ export default props => {
                   return;
                 }
 
-                onSave && onSave(fileName);
+                onSave && onSave(fileName!);
                 setIsEdit && setIsEdit(false);
               }}
             >
@@ -66,7 +72,7 @@ export default props => {
           </div>
         </ResetNameWrap>
       }
-      popupVisible={isEdit}
+      popupVisible={isEdit!}
       onPopupVisibleChange={visible => setIsEdit && setIsEdit(visible)}
       popupAlign={{
         points: ['tc', 'bc'],

@@ -16,7 +16,7 @@ const SubmitButton = styled(Button)`
       line-height: 40px;
     }
     &:hover {
-      background: rgba(0, 0, 0, 0.1);
+      background: var(--color-background-overlay-light);
     }
   }
 `;
@@ -67,7 +67,7 @@ export default class EditableButton extends React.Component<any, EditableButtonS
             style={{
               background: themeBgColor,
               padding: 0,
-              color: new TinyColor(themeBgColor).isDark() ? '#fff' : 'rgba(0, 0, 0, 0.45)',
+              color: new TinyColor(themeBgColor).isDark() ? 'var(--color-white)' : 'var(--color-black)',
             }}
             onClick={() => {
               this.setState({ isEditing: true }, () => {

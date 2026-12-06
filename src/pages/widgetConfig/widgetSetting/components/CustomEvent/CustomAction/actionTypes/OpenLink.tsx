@@ -17,7 +17,17 @@ const DISPLAY_OPTIONS = [
   },
 ];
 
-export default function OpenLink(props) {
+type LinkAction = NonNullable<React.ComponentProps<typeof DynamicDefaultValue>['actionData']> & {
+  message?: string | undefined;
+  advancedSetting?: { opentype?: string | undefined } | undefined;
+};
+type OpenLinkProps = {
+  actionData?: LinkAction | undefined;
+  handleOk: (action: LinkAction) => void;
+  [key: string]: unknown;
+};
+
+export default function OpenLink(props: OpenLinkProps) {
   const { actionData = {}, handleOk } = props;
   const [{ advancedSetting, message, visible }, setState] = useSetState({
     message: actionData.message || '',
@@ -63,7 +73,7 @@ export default function OpenLink(props) {
             propFiledVisible={true}
             onChange={newData => {
               const { defsource } = getAdvanceSetting(newData);
-              setState({ message: defsource });
+              setState({ message: defsource! });
             }}
           />
         </SettingItem>
@@ -71,7 +81,7 @@ export default function OpenLink(props) {
           <div className="settingItemTitle">{_l('打开方式')}</div>
           <RadioGroup
             size="middle"
-            checkedValue={advancedSetting.opentype}
+            checkedValue={advancedSetting.opentype!}
             data={DISPLAY_OPTIONS}
             onChange={value => setState({ advancedSetting: { ...advancedSetting, opentype: value } })}
           />

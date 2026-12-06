@@ -74,7 +74,14 @@ const dataList = [
   { name: _l('分栏'), value: '3', icon: 'grouping_columns' },
 ];
 
-export default function MobileConfig(props) {
+type MobileConfigProps = {
+  value?: string | undefined;
+  advancedSetting?: { appnavwidth?: string | number | undefined } | undefined;
+  onChange?: ((changes: { appnavtype?: string; appnavwidth?: string | number }) => void) | undefined;
+  filterData?: { type?: number | undefined } | undefined;
+};
+
+export default function MobileConfig(props: MobileConfigProps) {
   const { value, advancedSetting = {}, onChange = () => {}, filterData = {} } = props;
   const { appnavwidth = 60 } = advancedSetting;
   const [width, setWidth] = useState(appnavwidth);
@@ -131,8 +138,8 @@ export default function MobileConfig(props) {
               value={width}
               onChange={changeWidth}
               onBlur={() => {
-                setWidth(width < 60 ? 60 : width > 180 ? 180 : width);
-                onChange({ appnavwidth: width < 60 ? 60 : width > 180 ? 180 : width });
+                setWidth((width as number) < 60 ? 60 : (width as number) > 180 ? 180 : width);
+                onChange({ appnavwidth: (width as number) < 60 ? 60 : (width as number) > 180 ? 180 : width });
               }}
             />
             <span className="unit textTertiary">px</span>

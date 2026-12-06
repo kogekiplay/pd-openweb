@@ -4,11 +4,28 @@ import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import { dealMaskValue } from 'src/pages/widgetConfig/widgetSetting/components/WidgetSecurity/util';
+import type { FormControl } from 'src/utils/controlTypes';
 import { ADD_EVENT_ENUM } from '../../../core/enum';
 import ClearValueIcon, { CLEAR_ICON_SAFE_CLASS } from '../../components/ClearValueIcon';
 import { FIELD_SIZE_OPTIONS } from '../../tools/config';
 
-const Email = props => {
+type EmailProps = {
+  className?: string | undefined;
+  hint?: string | undefined;
+  value?: string | undefined;
+  triggerCustomEvent?: ((event: typeof ADD_EVENT_ENUM.FOCUS) => void) | undefined;
+  disabled?: boolean | undefined;
+  formDisabled?: boolean | undefined;
+  advancedSetting?: (FormControl['advancedSetting'] & { valuesize?: string | undefined }) | undefined;
+  renderMaskContent?: (() => React.ReactNode) | undefined;
+  handleMaskClick?: React.MouseEventHandler<HTMLSpanElement> | undefined;
+  showMaskValue?: boolean | undefined;
+  onChange: (value: string) => void;
+  onBlur: (value: string) => void;
+  [key: string]: unknown;
+};
+
+const Email = (props: EmailProps) => {
   const {
     className,
     hint,
@@ -31,11 +48,11 @@ const Email = props => {
   const [originValue, setOriginValue] = useState('');
   const [currentValue, setCurrentValue] = useState(getEditValue());
   const showClear = isEditing && !!currentValue;
-  const fieldSize = FIELD_SIZE_OPTIONS[advancedSetting.valuesize || '0'];
+  const fieldSize = FIELD_SIZE_OPTIONS[(advancedSetting.valuesize || '0') as `${keyof typeof FIELD_SIZE_OPTIONS}`];
 
   const getShowValue = () => {
     const value = getEditValue();
-    return showMaskValue && value ? dealMaskValue({ ...props, value }) : value || hint;
+    return showMaskValue && value ? dealMaskValue({ ...props, value } as FormControl) : value || hint;
   };
 
   const onFocus = (event: FocusEvent<HTMLInputElement>) => {
@@ -63,11 +80,11 @@ const Email = props => {
     if (disabled) return;
 
     setIsEditing(true);
-    inputRef.current.focus();
+    inputRef.current!.focus();
   };
 
   const debouncedOnChange = useRef(
-    _.debounce((props, val) => {
+    _.debounce((props: EmailProps, val: string) => {
       props.onChange(val);
     }, 300),
   ).current;

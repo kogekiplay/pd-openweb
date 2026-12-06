@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import { Dialog, LoadDiv } from 'ming-ui';
+import { Dialog, Icon, LoadDiv } from 'ming-ui';
 import postAjax from 'src/api/post';
 import previewAttachments from 'src/components/previewAttachments/previewAttachments';
 import PostDetails from 'src/pages/feed/components/post/postDetails/postDetails';
@@ -265,7 +265,7 @@ export default class Feeds extends Component<FeedsProps, FeedsState> {
               className="ChatPanel-sessionInfo-hander-entry colorPrimary"
             >
               {_l('所有动态')}
-              <i className="icon-arrow-right-border" />
+              <Icon icon="arrow-right-border" />
             </span>
           ) : undefined}
         </div>

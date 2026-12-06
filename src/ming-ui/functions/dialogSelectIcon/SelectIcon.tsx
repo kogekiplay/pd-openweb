@@ -5,6 +5,7 @@ import _ from 'lodash';
 import { bool, func, number, string } from 'prop-types';
 import { Dialog, Icon, IconTabs, Input } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import { hasStandaloneRootWrapper } from 'src/common/theme/standaloneRootHost';
 import AppIconTile from 'src/components/AppIconTile';
 import AppNavStyle from 'src/pages/PageHeader/AppPkgHeader/AppDetail/AppNavStyle';
@@ -13,7 +14,7 @@ import { getThemeColors } from 'src/utils/project';
 import dialogSelectColor from '../dialogSelectColor';
 import './index.less';
 
-const DEFAULT_COLOR = '#1677ff';
+const DEFAULT_COLOR = PLATFORM_PRIMARY;
 const NAME_MAX_LENGTH = 100;
 
 interface IconAppearance {

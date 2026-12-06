@@ -64,7 +64,7 @@ const fileConfirmMethods = defineMethods<FileConfirmFields>()({
 
     FC.dialogBoxID = 'fileConfirmDialog_' + Math.random().toString(16).slice(2);
     FC.settled = false;
-    const closeDialog = () => document.querySelector<HTMLElement>(`.${FC.dialogBoxID} .mui-dialog-close-btn`).click();
+    const closeDialog = () => document.querySelector<HTMLElement>(`.${FC.dialogBoxID} .mui-dialog-close-btn`)!.click();
     // 取消：把文件移出上传队列、接着弹下一个（SendToolbar 的 noFn），并解掉回车上传的快捷键
     const cancel = () => {
       FC.settled = true;

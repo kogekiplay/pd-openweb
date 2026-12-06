@@ -186,19 +186,20 @@ function AccountList(props) {
     logId: '',
   });
   useEffect(() => {
-    if (!window.IM) return;
+    if (!window.IM) return undefined;
 
-    IM.socket.on('channel workflow_integration', (data: Record<string, any> = {}) => {
+    const socket = IM.socket;
+    const handleIntegrationUpdate = (data: { id?: string } = {}) => {
       setState({
         keywords: '',
         refreshLoading: true,
       });
       getList(data.id);
-    });
-    () => {
-      if (!window.IM) return;
+    };
+    socket.on('channel workflow_integration', handleIntegrationUpdate);
 
-      IM.socket.off('channel workflow_integration');
+    return () => {
+      socket.off('channel workflow_integration', handleIntegrationUpdate);
     };
   }, []);
   useEffect(() => {

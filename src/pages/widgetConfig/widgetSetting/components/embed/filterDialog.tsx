@@ -9,7 +9,13 @@ import { getAdvanceSetting } from '../../../util/setting';
 import EmptyRuleConfig from '../EmptyRuleConfig';
 import '../FilterData/FilterDialog.less';
 
-export default function FilterDialog(props) {
+type FilterDialogProps = {
+  controls: FormControl[];
+  allControls: FormControl[];
+  [key: string]: any;
+};
+
+export default function FilterDialog(props: FilterDialogProps) {
   const {
     data,
     titleCom,
@@ -19,7 +25,7 @@ export default function FilterDialog(props) {
     allControls, // 动态字段值显示的Controls
     globalSheetInfo,
     sourceControlId,
-  }: { controls: FormControl[]; allControls: FormControl[]; [key: string]: any } = props;
+  } = props;
 
   const [filters, setFilters] = useState(filterWireItems(getAdvanceSetting(data, 'filters') || []));
   const ruleRef = useRef(null);
@@ -65,7 +71,7 @@ export default function FilterDialog(props) {
         }}
       />
 
-      <EmptyRuleConfig {...props} filters={filters} handleChange={value => (ruleRef.current = value)} />
+      <EmptyRuleConfig {...props} filters={filters} handleChange={(value: typeof ruleRef.current) => (ruleRef.current = value)} />
     </Dialog>
   );
 }

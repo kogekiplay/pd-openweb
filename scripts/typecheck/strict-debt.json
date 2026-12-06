@@ -20,7 +20,6 @@
     "src/components/Agent/ui/embed/ModifyPlan.tsx",
     "src/components/Agent/ui/embed/index.ts",
     "src/components/Agent/ui/embed/protocol.ts",
-    "src/components/Agent/workParts.ts",
     "src/components/Form/DesktopForm/components/DeskFormWidget.tsx",
     "src/components/Form/DesktopForm/components/FormLabel.tsx",
     "src/components/Form/DesktopForm/components/WidgetSection.tsx",
@@ -32,7 +31,6 @@
     "src/components/Form/DesktopForm/widgets/Checkbox/OtherInput.tsx",
     "src/components/Form/DesktopForm/widgets/Checkbox/index.tsx",
     "src/components/Form/DesktopForm/widgets/Date/index.tsx",
-    "src/components/Form/DesktopForm/widgets/DateRange/index.tsx",
     "src/components/Form/DesktopForm/widgets/DepartmentSelect/index.tsx",
     "src/components/Form/DesktopForm/widgets/Dropdown/dropdown.tsx",
     "src/components/Form/DesktopForm/widgets/Embed/index.tsx",
@@ -44,7 +42,6 @@
     "src/components/Form/DesktopForm/widgets/OCR/index.tsx",
     "src/components/Form/DesktopForm/widgets/OrgRole/index.tsx",
     "src/components/Form/DesktopForm/widgets/Radio/index.tsx",
-    "src/components/Form/DesktopForm/widgets/Range/index.tsx",
     "src/components/Form/DesktopForm/widgets/RelateRecord/index.tsx",
     "src/components/Form/DesktopForm/widgets/Relation/List/index.tsx",
     "src/components/Form/DesktopForm/widgets/RelationSearch/index.tsx",
@@ -84,7 +81,6 @@
     "src/components/Form/MobileForm/widgets/DateRange/index.tsx",
     "src/components/Form/MobileForm/widgets/DepartmentSelect/index.tsx",
     "src/components/Form/MobileForm/widgets/Dropdown/dropdown.tsx",
-    "src/components/Form/MobileForm/widgets/Email/index.tsx",
     "src/components/Form/MobileForm/widgets/Embed/index.tsx",
     "src/components/Form/MobileForm/widgets/ID/index.tsx",
     "src/components/Form/MobileForm/widgets/Location/StaticMap.tsx",
@@ -94,24 +90,19 @@
     "src/components/Form/MobileForm/widgets/Number/index.tsx",
     "src/components/Form/MobileForm/widgets/OCR/index.tsx",
     "src/components/Form/MobileForm/widgets/Radio/index.tsx",
-    "src/components/Form/MobileForm/widgets/Range/index.tsx",
     "src/components/Form/MobileForm/widgets/RelateRecord/index.tsx",
-    "src/components/Form/MobileForm/widgets/RelationSearch/Cards.tsx",
     "src/components/Form/MobileForm/widgets/RelationSearch/index.tsx",
     "src/components/Form/MobileForm/widgets/Search/PopupSearch.tsx",
     "src/components/Form/MobileForm/widgets/Search/index.tsx",
     "src/components/Form/MobileForm/widgets/Signature/index.tsx",
     "src/components/Form/MobileForm/widgets/SplitLine/index.tsx",
     "src/components/Form/MobileForm/widgets/SubList/index.tsx",
-    "src/components/Form/MobileForm/widgets/TelPhone/index.tsx",
     "src/components/Form/MobileForm/widgets/Textarea/index.tsx",
     "src/components/Form/MobileForm/widgets/Time/index.tsx",
     "src/components/Form/MobileForm/widgets/UserSelect/index.tsx",
-    "src/components/Form/components/Files/FileEditModal.tsx",
     "src/components/Form/components/Files/ImageCard/index.tsx",
     "src/components/Form/components/Files/LargeImageCard/index.tsx",
     "src/components/Form/components/Files/ListCard/index.tsx",
-    "src/components/Form/components/Files/ResetNamePopup.tsx",
     "src/components/Form/components/Files/SmallCard/index.tsx",
     "src/components/Form/components/Files/index.tsx",
     "src/components/Form/components/Files/utils.ts",
@@ -125,7 +116,6 @@
     "src/components/Mingo/ChatBot/components/AttachmentUploader.tsx",
     "src/components/Mingo/ChatBot/components/AutoHeightTextArea.tsx",
     "src/components/Mingo/ChatBot/components/ChatItemList.tsx",
-    "src/components/Mingo/ChatBot/components/CreateWorksheetRecommend.tsx",
     "src/components/Mingo/ChatBot/components/FileCard.tsx",
     "src/components/Mingo/ChatBot/components/MessageList.tsx",
     "src/components/Mingo/ChatBot/components/MingoWelcome.tsx",
@@ -136,11 +126,9 @@
     "src/components/Mingo/ChatBot/components/ResponseError.tsx",
     "src/components/Mingo/ChatBot/components/Send.tsx",
     "src/components/Mingo/ChatBot/components/SendButtons.tsx",
-    "src/components/Mingo/ChatBot/components/TryTry.tsx",
     "src/components/Mingo/ChatBot/components/buildRecommender.ts",
     "src/components/Mingo/ChatBot/components/questionRecommender.ts",
     "src/components/Mingo/ChatBot/service/aiTask.ts",
-    "src/components/Mingo/ChatBot/service/mindaoHelpAssistant.ts",
     "src/components/Mingo/ChatBot/utils.ts",
     "src/components/Mingo/index.tsx",
     "src/components/Mingo/modules/AgentPromptGenBot/index.tsx",
@@ -159,7 +147,6 @@
     "src/components/Mingo/modules/CreateRecordBot/CreateRecordSideMask.tsx",
     "src/components/Mingo/modules/CreateRecordBot/RecordControlDataSelector.tsx",
     "src/components/Mingo/modules/CreateRecordBot/index.tsx",
-    "src/components/Mingo/modules/CreateWorksheetBot/MingoEditWorksheetInfo.tsx",
     "src/components/Mingo/modules/CreateWorksheetBot/MingoGeneratedWidgetsSelector.tsx",
     "src/components/Mingo/modules/CreateWorksheetBot/NewCreatedWorkSheets.tsx",
     "src/components/Mingo/modules/CreateWorksheetBot/index.tsx",
@@ -229,27 +216,20 @@
     "src/ming-ui/components/CustomScore.tsx",
     "src/ming-ui/components/EditingBar.tsx",
     "src/ming-ui/components/ErrorBoundary/index.tsx",
-    "src/ming-ui/components/FullScreenCurtain/index.tsx",
     "src/ming-ui/components/FunctionWrap.tsx",
     "src/ming-ui/components/IconTabs/index.tsx",
     "src/ming-ui/components/Linkify.tsx",
     "src/ming-ui/components/MdMarkdown/index.tsx",
     "src/ming-ui/components/MobileCheckbox.tsx",
-    "src/ming-ui/components/MobileConfirmPopup/index.tsx",
-    "src/ming-ui/components/MobilePersonalInfo/components/DepartmentFullName/index.tsx",
     "src/ming-ui/components/MobilePersonalInfo/index.tsx",
-    "src/ming-ui/components/MobilePopup.tsx",
     "src/ming-ui/components/Modal.tsx",
     "src/ming-ui/components/PhoneNumberInput/DialCodeSelect/DialCodePanel.tsx",
     "src/ming-ui/components/PhoneNumberInput/DialCodeSelect/index.tsx",
     "src/ming-ui/components/PhoneNumberInput/index.tsx",
-    "src/ming-ui/components/PhoneNumberInput/util.ts",
-    "src/ming-ui/components/PopupWrapper/index.tsx",
     "src/ming-ui/components/Progress/CircleProgress.tsx",
     "src/ming-ui/components/PullToRefreshWrapper/index.tsx",
     "src/ming-ui/components/QiniuUpload/index.tsx",
     "src/ming-ui/components/RichText.tsx",
-    "src/ming-ui/components/SortableList/index.tsx",
     "src/ming-ui/components/Steps.tsx",
     "src/ming-ui/components/Switch.tsx",
     "src/ming-ui/components/UserCard/index.tsx",
@@ -262,7 +242,6 @@
     "src/ming-ui/components/amap/components/GoogleMap.tsx",
     "src/ming-ui/components/amap/components/loadGoogleMapApi.ts",
     "src/ming-ui/components/antNotification/index.tsx",
-    "src/ming-ui/components/richTextUtils.ts",
     "src/ming-ui/functions/addFriendConfirm/index.tsx",
     "src/ming-ui/functions/addLinkFile/index.tsx",
     "src/ming-ui/functions/captcha/index.tsx",
@@ -286,7 +265,6 @@
     "src/pages/Admin/app/appManagement/socket/index.ts",
     "src/pages/Admin/app/exclusiveComp/component/AddWorkflowDialog.tsx",
     "src/pages/Admin/app/exclusiveComp/component/ConnectDataBase.tsx",
-    "src/pages/Admin/app/exclusiveComp/component/EditNameDialog.tsx",
     "src/pages/Admin/app/exclusiveComp/component/MoveDataBaseDialog.tsx",
     "src/pages/Admin/app/exclusiveComp/component/MoveWorkflowDialog.tsx",
     "src/pages/Admin/app/exclusiveComp/component/Status.tsx",
@@ -310,7 +288,6 @@
     "src/pages/Admin/app/useAnalytics/components/Overview/index.tsx",
     "src/pages/Admin/app/useAnalytics/components/ViewInactive/index.tsx",
     "src/pages/Admin/app/useAnalytics/util.ts",
-    "src/pages/Admin/common/common.ts",
     "src/pages/Admin/common/datePickerFilter.tsx",
     "src/pages/Admin/components/ApiScopeList/index.tsx",
     "src/pages/Admin/components/AuthAppList/index.tsx",
@@ -318,7 +295,6 @@
     "src/pages/Admin/components/CustomSelectDate/index.tsx",
     "src/pages/Admin/components/FeatureListWrap/index.tsx",
     "src/pages/Admin/components/ImportDeptAndRole/index.tsx",
-    "src/pages/Admin/components/IsAppAdmin/index.tsx",
     "src/pages/Admin/components/OrgNameMultipleLanguages.tsx",
     "src/pages/Admin/components/PageTableCon/index.tsx",
     "src/pages/Admin/components/PurchaseExpandPack.tsx",
@@ -387,14 +363,12 @@
     "src/pages/Admin/organization/roleAuth/index.tsx",
     "src/pages/Admin/organization/roleAuth/roleDetail/RoleUserList.tsx",
     "src/pages/Admin/organization/roleAuth/roleDetail/index.tsx",
-    "src/pages/Admin/organization/roleAuth/roleList/roleItem.tsx",
     "src/pages/Admin/organization/roleAuth/utils.ts",
     "src/pages/Admin/organization/systemSetting/component/CertInfo/SmsSignature/AddOrEditSign.tsx",
     "src/pages/Admin/organization/systemSetting/component/CertInfo/SmsSignature/TestSmsDialog.tsx",
     "src/pages/Admin/organization/systemSetting/component/CertInfo/SmsSignature/index.tsx",
     "src/pages/Admin/organization/systemSetting/component/CertInfo/components/ListContainer.tsx",
     "src/pages/Admin/organization/systemSetting/component/CommonInfo.tsx",
-    "src/pages/Admin/organization/systemSetting/component/PositionInfo/components/DialogCreateAndEditPosition.tsx",
     "src/pages/Admin/organization/systemSetting/component/PositionInfo/components/PositionContent.tsx",
     "src/pages/Admin/organization/systemSetting/component/PositionInfo/components/RoleUserList.tsx",
     "src/pages/Admin/organization/systemSetting/component/PositionInfo/index.tsx",
@@ -518,7 +492,6 @@
     "src/pages/AppHomepage/AppCenter/components/EditGroup.tsx",
     "src/pages/AppHomepage/AppCenter/components/EditGroupMenuItem.tsx",
     "src/pages/AppHomepage/AppCenter/components/ExternalLinkDialog.tsx",
-    "src/pages/AppHomepage/AppCenter/components/GroupItem.tsx",
     "src/pages/AppHomepage/AppCenter/components/Groups.tsx",
     "src/pages/AppHomepage/AppCenter/components/MyAppItem.tsx",
     "src/pages/AppHomepage/AppCenter/components/PopupLinks.tsx",
@@ -533,15 +506,12 @@
     "src/pages/AppHomepage/Dashboard/BulletinSetting.tsx",
     "src/pages/AppHomepage/Dashboard/CollectionCharts.tsx",
     "src/pages/AppHomepage/Dashboard/DashboardSetting.tsx",
-    "src/pages/AppHomepage/Dashboard/Process.tsx",
     "src/pages/AppHomepage/Dashboard/RecentOrCollectAppList.tsx",
     "src/pages/AppHomepage/Dashboard/index.tsx",
-    "src/pages/AppHomepage/RecordFav/Item.tsx",
     "src/pages/AppHomepage/RecordFav/index.tsx",
     "src/pages/AppHomepage/components/CopyApp/index.tsx",
     "src/pages/AppHomepage/components/LineClampTextBox/index.tsx",
     "src/pages/AppHomepage/components/VerifyDel/index.tsx",
-    "src/pages/AppSettings/components/Aggregation/aggEdit.tsx",
     "src/pages/AppSettings/components/Aggregation/components/AddGroup.tsx",
     "src/pages/AppSettings/components/Aggregation/components/AggregationCon.tsx",
     "src/pages/AppSettings/components/Aggregation/components/AggregationConForAdd.tsx",
@@ -562,7 +532,6 @@
     "src/pages/AppSettings/components/AllOptionList/index.tsx",
     "src/pages/AppSettings/components/AppGlobalVariable/index.tsx",
     "src/pages/AppSettings/components/AppOfflineSubmit/index.tsx",
-    "src/pages/AppSettings/components/AppSettingHeader/index.tsx",
     "src/pages/AppSettings/components/AppTimeZone/index.tsx",
     "src/pages/AppSettings/components/EditpublishSet/AppFixStatus.tsx",
     "src/pages/AppSettings/components/EditpublishSet/index.tsx",
@@ -643,7 +612,6 @@
     "src/pages/AppSettings/util.ts",
     "src/pages/AuthService/authLogin/authMicrosoft/index.ts",
     "src/pages/AuthService/authLogin/tpAuth/index.tsx",
-    "src/pages/AuthService/authLogin/tpAuthApp/index.tsx",
     "src/pages/AuthService/cancellation/index.tsx",
     "src/pages/AuthService/components/DepDropDown.tsx",
     "src/pages/AuthService/components/Inputs/Account.tsx",
@@ -676,7 +644,6 @@
     "src/pages/Chatbot/Edit.tsx",
     "src/pages/Chatbot/Embed.tsx",
     "src/pages/Chatbot/MoreMenu.tsx",
-    "src/pages/Chatbot/PublicShare/Content.tsx",
     "src/pages/Chatbot/PublicShare/index.tsx",
     "src/pages/Chatbot/index.tsx",
     "src/pages/Demos/index.tsx",
@@ -715,16 +682,12 @@
     "src/pages/Group/createGroup/SelectAvatarTrigger.tsx",
     "src/pages/Group/createGroup/index.tsx",
     "src/pages/Group/index.tsx",
-    "src/pages/Group/settingGroup/QrPopup.tsx",
     "src/pages/Group/settingGroup/index.tsx",
-    "src/pages/Mdye/Auth.ts",
     "src/pages/Mobile/AddDiscuss/index.tsx",
-    "src/pages/Mobile/App/MoreAction.tsx",
     "src/pages/Mobile/App/index.tsx",
     "src/pages/Mobile/App/redux/actions.ts",
     "src/pages/Mobile/App/redux/reducers.ts",
     "src/pages/Mobile/AppCollect/index.tsx",
-    "src/pages/Mobile/AppHome/AppGroupList/index.tsx",
     "src/pages/Mobile/AppHome/AppList/index.tsx",
     "src/pages/Mobile/AppHome/components/ApplicationBox/index.tsx",
     "src/pages/Mobile/AppHome/components/ApplicationItem/index.tsx",
@@ -756,7 +719,6 @@
     "src/pages/Mobile/Mingo/components/Welcome.tsx",
     "src/pages/Mobile/Mingo/index.tsx",
     "src/pages/Mobile/MobileDraft/DraftList.tsx",
-    "src/pages/Mobile/MobileDraft/MobileDraftPage.tsx",
     "src/pages/Mobile/MobileDraft/index.tsx",
     "src/pages/Mobile/MyHome/index.tsx",
     "src/pages/Mobile/Process/Card/index.tsx",
@@ -775,7 +737,6 @@
     "src/pages/Mobile/ProcessRecord/OtherAction/index.tsx",
     "src/pages/Mobile/ProcessRecord/ProcessRecordInfo.tsx",
     "src/pages/Mobile/ProcessRecord/WorkflowStepItem/index.tsx",
-    "src/pages/Mobile/ProcessRecord/index.tsx",
     "src/pages/Mobile/Record/addRecord.tsx",
     "src/pages/Mobile/Record/index.tsx",
     "src/pages/Mobile/RecordCollect/index.tsx",
@@ -867,13 +828,10 @@
     "src/pages/PageHeader/AppPkgHeader/AppDetail/NavigationConfig/Navigation.tsx",
     "src/pages/PageHeader/AppPkgHeader/AppDetail/RoleSelect.tsx",
     "src/pages/PageHeader/AppPkgHeader/AppDetail/index.tsx",
-    "src/pages/PageHeader/AppPkgHeader/AppExtension/index.tsx",
     "src/pages/PageHeader/AppPkgHeader/AppGroup/SortableAppItem.tsx",
     "src/pages/PageHeader/AppPkgHeader/AppGroup/index.tsx",
     "src/pages/PageHeader/AppPkgHeader/LeftAppGroup/index.tsx",
-    "src/pages/PageHeader/AppPkgHeader/index.tsx",
     "src/pages/PageHeader/AppPkgSimpleHeader/index.tsx",
-    "src/pages/PageHeader/NativeHeader/index.tsx",
     "src/pages/PageHeader/components/CommonUserHandle/ConnectAiDialog/index.tsx",
     "src/pages/PageHeader/components/CommonUserHandle/ConnectAiDialog/util.ts",
     "src/pages/PageHeader/components/CommonUserHandle/CreateAppItem.tsx",
@@ -960,7 +918,6 @@
     "src/pages/Role/AppRoleCon/component/ApplyAction.tsx",
     "src/pages/Role/AppRoleCon/component/BatchDialog.tsx",
     "src/pages/Role/AppRoleCon/redux/actions.ts",
-    "src/pages/Role/Header/index.tsx",
     "src/pages/Role/PortalCon/components/AddUserByTelDialog.tsx",
     "src/pages/Role/PortalCon/components/AddUserDialog.tsx",
     "src/pages/Role/PortalCon/components/ChangeRoleDialog.tsx",
@@ -993,7 +950,6 @@
     "src/pages/Role/PortalCon/tabCon/UserCon/User/Header.tsx",
     "src/pages/Role/PortalCon/tabCon/UserCon/User/index.tsx",
     "src/pages/Role/PortalCon/tabCon/UserCon/User/util.tsx",
-    "src/pages/Role/PortalCon/tabCon/UserCon/index.tsx",
     "src/pages/Role/PortalCon/tabCon/portalComponent/PortalTable.tsx",
     "src/pages/Role/PortalCon/tabCon/util.tsx",
     "src/pages/Role/component/RolePermissions/RoleInfoCon.tsx",
@@ -1076,7 +1032,6 @@
     "src/pages/Statistics/components/ChartStyle/components/Quadrant.tsx",
     "src/pages/Statistics/components/ChartStyle/components/SubLineCount.tsx",
     "src/pages/Statistics/components/ChartStyle/components/TitleStyle.tsx",
-    "src/pages/Statistics/components/ChartStyle/components/TitleStyles.tsx",
     "src/pages/Statistics/components/ChartStyle/components/Unit.tsx",
     "src/pages/Statistics/components/ChartStyle/components/YAxis.tsx",
     "src/pages/Statistics/components/ChartStyle/index.tsx",
@@ -1091,10 +1046,8 @@
     "src/pages/Statistics/redux/actions.ts",
     "src/pages/Statistics/redux/reducers.ts",
     "src/pages/UploadTemplateSheet/index.tsx",
-    "src/pages/UserProfile/components/Info/UserInfoTop.tsx",
     "src/pages/ViewLand/index.tsx",
     "src/pages/agent/AgentLand.tsx",
-    "src/pages/agent/HistorySide.tsx",
     "src/pages/calendar/modules/calendar/calendar.ts",
     "src/pages/calendar/modules/calendarDetail/common.ts",
     "src/pages/calendar/modules/calendarDetail/components/CalendarDate/RepeatBox.tsx",
@@ -1119,9 +1072,7 @@
     "src/pages/certification/utils.ts",
     "src/pages/chat/components/Message/CardMessage/index.tsx",
     "src/pages/chat/components/MyStatus/PersonalStatus.tsx",
-    "src/pages/chat/components/fileConfirm/fileConfirm.tsx",
     "src/pages/chat/containers/Apps/index.tsx",
-    "src/pages/chat/containers/ChatList/Avatar/index.tsx",
     "src/pages/chat/containers/ChatList/Toolbar/RenderAddressBook.tsx",
     "src/pages/chat/containers/SettingDrawer/Base.tsx",
     "src/pages/chat/containers/UserDrawer/index.tsx",
@@ -1149,9 +1100,7 @@
     "src/pages/customPage/components/WidgetContent/widthProvider.tsx",
     "src/pages/customPage/components/WidgetList/index.tsx",
     "src/pages/customPage/components/editWidget/EmbedUrl.tsx",
-    "src/pages/customPage/components/editWidget/Image/index.tsx",
     "src/pages/customPage/components/editWidget/LinkPara.tsx",
-    "src/pages/customPage/components/editWidget/analysis/CreateAnalysis.tsx",
     "src/pages/customPage/components/editWidget/button/BtnListSort.tsx",
     "src/pages/customPage/components/editWidget/button/BtnName.tsx",
     "src/pages/customPage/components/editWidget/button/BtnStyles.tsx",
@@ -1194,7 +1143,6 @@
     "src/pages/customPage/pageContent/index.tsx",
     "src/pages/customPage/util.ts",
     "src/pages/customPage/webLayout/index.tsx",
-    "src/pages/emailValidate/emailValidate.tsx",
     "src/pages/embed/mingoEntry/EntryWidget.tsx",
     "src/pages/embed/mingoEntry/env.ts",
     "src/pages/embed/mingoEntry/widgetEntry.ts",
@@ -1204,17 +1152,13 @@
     "src/pages/feed/components/common/tabs/tabs.tsx",
     "src/pages/feed/components/feed/feedLeftNav.tsx",
     "src/pages/feed/components/linkView/linkView.ts",
-    "src/pages/feed/components/post/comment/postComment.tsx",
     "src/pages/feed/components/post/comment/postCommentInput.tsx",
-    "src/pages/feed/components/post/comment/postCommentList.tsx",
     "src/pages/feed/components/post/post/postBody.tsx",
     "src/pages/feed/components/post/post/postCard.ts",
-    "src/pages/feed/components/post/post/postFooter.tsx",
     "src/pages/feed/components/post/post/postMain.tsx",
     "src/pages/feed/components/post/post/postOperateList.tsx",
     "src/pages/feed/components/post/postComponent/editShareScope/editShareScope.tsx",
     "src/pages/feed/components/post/postComponent/factory.tsx",
-    "src/pages/feed/components/post/postComponent/voteContent/voteAction.tsx",
     "src/pages/feed/components/post/postComponent/voteContent/voteList.tsx",
     "src/pages/feed/components/post/postComponent/voteContent/voteOptionMemberList.tsx",
     "src/pages/feed/components/post/postComponent/voteContent/voteResult.tsx",
@@ -1260,17 +1204,14 @@
     "src/pages/integration/apiIntegration/ConnectWrap/content/TokenLog/index.tsx",
     "src/pages/integration/apiIntegration/ConnectWrap/content/Upgrade/index.tsx",
     "src/pages/integration/apiIntegration/ConnectWrap/content/index.tsx",
-    "src/pages/integration/apiIntegration/CustomLibrary/Apply.tsx",
     "src/pages/integration/apiIntegration/CustomLibrary/AuthorizationList.tsx",
     "src/pages/integration/apiIntegration/CustomLibrary/index.tsx",
     "src/pages/integration/apiIntegration/index.tsx",
-    "src/pages/integration/components/APICard.tsx",
     "src/pages/integration/components/APITable.tsx",
     "src/pages/integration/components/AuthParam.tsx",
     "src/pages/integration/components/ChangeName.tsx",
     "src/pages/integration/components/ConnectAuth.tsx",
     "src/pages/integration/components/ConnectItem.tsx",
-    "src/pages/integration/components/ConnectOptionMenu.tsx",
     "src/pages/integration/components/ConnectParam.tsx",
     "src/pages/integration/components/DropChoose.tsx",
     "src/pages/integration/components/DropOption.tsx",
@@ -1299,7 +1240,6 @@
     "src/pages/integration/dataIntegration/TaskCon/TaskCanvas/index.tsx",
     "src/pages/integration/dataIntegration/TaskCon/TaskHeader.tsx",
     "src/pages/integration/dataIntegration/TaskCon/index.tsx",
-    "src/pages/integration/dataIntegration/components/CommonSelect/index.tsx",
     "src/pages/integration/dataIntegration/components/ExistSourceModal/index.tsx",
     "src/pages/integration/dataIntegration/components/FieldsMappingList/SelectType.tsx",
     "src/pages/integration/dataIntegration/components/FieldsMappingList/index.tsx",
@@ -1328,10 +1268,8 @@
     "src/pages/integration/dataIntegration/source/components/SourceList/index.tsx",
     "src/pages/integration/dataIntegration/source/components/TimingSettingList/index.tsx",
     "src/pages/integration/dataIntegration/source/components/UsageDetail/index.tsx",
-    "src/pages/integration/dataIntegration/stats/Sort.tsx",
     "src/pages/integration/dataIntegration/stats/index.tsx",
     "src/pages/integration/dataIntegration/task/components/ExecNumber/index.tsx",
-    "src/pages/integration/dataIntegration/task/components/Statistic/index.tsx",
     "src/pages/integration/dataIntegration/task/components/TaskList/OptionColumn.tsx",
     "src/pages/integration/dataIntegration/task/components/TaskList/index.tsx",
     "src/pages/integration/index.tsx",
@@ -1396,7 +1334,6 @@
     "src/pages/plugin/util.ts",
     "src/pages/task/components/editFolder/editFolder.tsx",
     "src/pages/task/components/printTask/printTask.tsx",
-    "src/pages/task/components/setFolder/setFolder.tsx",
     "src/pages/task/components/updateTimeError/updateTimeError.tsx",
     "src/pages/task/containers/batchTask/batchTask.tsx",
     "src/pages/task/containers/folderChart/folderChart.tsx",
@@ -1414,7 +1351,6 @@
     "src/pages/task/containers/taskDetail/taskControl/taskControl.tsx",
     "src/pages/task/containers/taskDetail/taskDetail.tsx",
     "src/pages/task/containers/taskDetail/taskTime/taskTime.tsx",
-    "src/pages/task/containers/taskGantt/component/timeBarFences/timeBarFences.tsx",
     "src/pages/task/containers/taskGantt/component/timeBars/timeBars.tsx",
     "src/pages/task/containers/taskGantt/containers/members/members.tsx",
     "src/pages/task/containers/taskGantt/containers/subordinateMembers/subordinateMembers.tsx",
@@ -1432,7 +1368,6 @@
     "src/pages/task/utils/updateStage.tsx",
     "src/pages/task/utils/utils.tsx",
     "src/pages/widgetConfig/components/Dropdown.tsx",
-    "src/pages/widgetConfig/components/DropdownSelectFields.tsx",
     "src/pages/widgetConfig/content/index.tsx",
     "src/pages/widgetConfig/hooks/index.ts",
     "src/pages/widgetConfig/index.tsx",
@@ -1455,7 +1390,6 @@
     "src/pages/widgetConfig/widgetDisplay/displayTypes/relate_sheet.tsx",
     "src/pages/widgetConfig/widgetDisplay/displayTypes/relation_search.tsx",
     "src/pages/widgetConfig/widgetDisplay/displayTypes/section.tsx",
-    "src/pages/widgetConfig/widgetDisplay/displayTypes/sub_list.tsx",
     "src/pages/widgetConfig/widgetDisplay/rowItem.tsx",
     "src/pages/widgetConfig/widgetDisplay/widgetDisplay.tsx",
     "src/pages/widgetConfig/widgetList/ListItemLayer.tsx",
@@ -1473,11 +1407,9 @@
     "src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/UploadField.tsx",
     "src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/CreateRecord.tsx",
     "src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/IntegratedApi.tsx",
-    "src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/OpenLink.tsx",
     "src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/OperationFlow .tsx",
     "src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/PlayVoice.tsx",
     "src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/PromptError.tsx",
-    "src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/PromptMessage.tsx",
     "src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/SetValue.tsx",
     "src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/index.tsx",
     "src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomFilter/filterTypes/SearchWorksheet.tsx",
@@ -1513,14 +1445,12 @@
     "src/pages/widgetConfig/widgetSetting/components/OptionList/SelectOptions.tsx",
     "src/pages/widgetConfig/widgetSetting/components/PointerConfig.tsx",
     "src/pages/widgetConfig/widgetSetting/components/PortalSettingDialog/index.tsx",
-    "src/pages/widgetConfig/widgetSetting/components/RelateDetailInfo.tsx",
     "src/pages/widgetConfig/widgetSetting/components/SearchWorksheet/SearchWorksheetDialog.tsx",
     "src/pages/widgetConfig/widgetSetting/components/SearchWorksheet/SelectWorksheet.tsx",
     "src/pages/widgetConfig/widgetSetting/components/SelectDataSource.tsx",
     "src/pages/widgetConfig/widgetSetting/components/SelectSheetFromApp.tsx",
     "src/pages/widgetConfig/widgetSetting/components/SplitLineConfig/SplitLineSection.tsx",
     "src/pages/widgetConfig/widgetSetting/components/SplitLineConfig/StyleSetting.tsx",
-    "src/pages/widgetConfig/widgetSetting/components/SplitLineConfig/config.ts",
     "src/pages/widgetConfig/widgetSetting/components/StyleContent/StyleContentItems.tsx",
     "src/pages/widgetConfig/widgetSetting/components/StyleContent/index.tsx",
     "src/pages/widgetConfig/widgetSetting/components/WidgetBase/WidgetWarning.tsx",
@@ -1533,7 +1463,6 @@
     "src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/RelateConfig.tsx",
     "src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/RelateSearchConfig.tsx",
     "src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/RoleConfig.tsx",
-    "src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/ScoreConfig.tsx",
     "src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/SelectDialog.tsx",
     "src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/SubListConfig.tsx",
     "src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/TelConfig.tsx",
@@ -1550,7 +1479,6 @@
     "src/pages/widgetConfig/widgetSetting/components/WidgetName.tsx",
     "src/pages/widgetConfig/widgetSetting/components/WidgetOperate/RelateOperate.tsx",
     "src/pages/widgetConfig/widgetSetting/components/WidgetOperate/RelateSearchOperate.tsx",
-    "src/pages/widgetConfig/widgetSetting/components/WidgetOperate/SubListOperate.tsx",
     "src/pages/widgetConfig/widgetSetting/components/WidgetPermission.tsx",
     "src/pages/widgetConfig/widgetSetting/components/WidgetSecurity/EncryptSettingDialog.tsx",
     "src/pages/widgetConfig/widgetSetting/components/WidgetSecurity/MaskSettingDialog.tsx",
@@ -1563,7 +1491,6 @@
     "src/pages/widgetConfig/widgetSetting/components/autoId/AutoNumberConfig.tsx",
     "src/pages/widgetConfig/widgetSetting/components/embed/SelectStaticChartFromSheet.tsx",
     "src/pages/widgetConfig/widgetSetting/components/embed/SelectViewFromSheet.tsx",
-    "src/pages/widgetConfig/widgetSetting/components/embed/filterDialog.tsx",
     "src/pages/widgetConfig/widgetSetting/components/formula/DateCalc.tsx",
     "src/pages/widgetConfig/widgetSetting/components/formula/DateCalcPicker.tsx",
     "src/pages/widgetConfig/widgetSetting/components/formula/Formula.tsx",
@@ -1591,7 +1518,6 @@
     "src/pages/widgetConfig/widgetSetting/settings/cascader.tsx",
     "src/pages/widgetConfig/widgetSetting/settings/cred.tsx",
     "src/pages/widgetConfig/widgetSetting/settings/custom.tsx",
-    "src/pages/widgetConfig/widgetSetting/settings/date.tsx",
     "src/pages/widgetConfig/widgetSetting/settings/embed.tsx",
     "src/pages/widgetConfig/widgetSetting/settings/formula_date.tsx",
     "src/pages/widgetConfig/widgetSetting/settings/formula_func.tsx",
@@ -1599,7 +1525,6 @@
     "src/pages/widgetConfig/widgetSetting/settings/mobile_phone.tsx",
     "src/pages/widgetConfig/widgetSetting/settings/money.tsx",
     "src/pages/widgetConfig/widgetSetting/settings/relate_sheet.tsx",
-    "src/pages/widgetConfig/widgetSetting/settings/relation_search.tsx",
     "src/pages/widgetConfig/widgetSetting/settings/score.tsx",
     "src/pages/widgetConfig/widgetSetting/settings/search_btn.tsx",
     "src/pages/widgetConfig/widgetSetting/settings/sheet_field.tsx",
@@ -1616,7 +1541,6 @@
     "src/pages/workflow/WorkflowList/AdminWorkflowList.tsx",
     "src/pages/workflow/WorkflowList/AppWorkflowList.tsx",
     "src/pages/workflow/WorkflowList/components/CreateWorkflow/index.tsx",
-    "src/pages/workflow/WorkflowList/components/PauseTimeList/index.tsx",
     "src/pages/workflow/WorkflowList/components/PublishBtn/index.tsx",
     "src/pages/workflow/WorkflowList/components/Trash/index.tsx",
     "src/pages/workflow/WorkflowList/components/WorkflowMonitor/EarlyWarningDialog.tsx",
@@ -1713,7 +1637,6 @@
     "src/pages/workflow/WorkflowSettings/Detail/components/TriggerCondition/Condition.tsx",
     "src/pages/workflow/WorkflowSettings/Detail/components/TriggerCondition/index.tsx",
     "src/pages/workflow/WorkflowSettings/Detail/components/UpdateFields/index.tsx",
-    "src/pages/workflow/WorkflowSettings/Detail/components/UserRange/index.tsx",
     "src/pages/workflow/WorkflowSettings/Detail/components/VectorKnowledge/index.tsx",
     "src/pages/workflow/WorkflowSettings/Detail/components/WriteFields/index.tsx",
     "src/pages/workflow/WorkflowSettings/Detail/index.tsx",
@@ -1739,7 +1662,6 @@
     "src/pages/workflow/WorkflowSettings/History/components/HistoryListItem.tsx",
     "src/pages/workflow/WorkflowSettings/History/components/HistoryStatus.tsx",
     "src/pages/workflow/WorkflowSettings/History/components/NodeIcon.tsx",
-    "src/pages/workflow/WorkflowSettings/History/components/SerialProcessDialog.tsx",
     "src/pages/workflow/WorkflowSettings/History/components/logDialog.tsx",
     "src/pages/workflow/WorkflowSettings/History/index.tsx",
     "src/pages/workflow/WorkflowSettings/ProcessConfig/components/SetControlName/index.tsx",
@@ -1797,7 +1719,6 @@
     "src/pages/worksheet/common/PrintQrBarCode/print.ts",
     "src/pages/worksheet/common/RefreshRecordDialog/RefreshRecordDialog.tsx",
     "src/pages/worksheet/common/RefreshRecordDialog/dal.ts",
-    "src/pages/worksheet/common/ResetAutoNumber/ResetAutoNumber.tsx",
     "src/pages/worksheet/common/Sheet/GroupFilter/NavGroup.tsx",
     "src/pages/worksheet/common/Sheet/GroupFilter/NavSearch.tsx",
     "src/pages/worksheet/common/Sheet/GroupFilter/index.tsx",
@@ -1823,28 +1744,23 @@
     "src/pages/worksheet/common/Sheet/ViewControl.tsx",
     "src/pages/worksheet/common/SheetDesc/SheetDesc.tsx",
     "src/pages/worksheet/common/SheetMove/SheetMove.tsx",
-    "src/pages/worksheet/common/SingleView/ViewComp.tsx",
     "src/pages/worksheet/common/SingleView/index.tsx",
     "src/pages/worksheet/common/Trash/AppItemTrash.tsx",
     "src/pages/worksheet/common/Trash/AppTrash.tsx",
     "src/pages/worksheet/common/Trash/BaseTrash.tsx",
     "src/pages/worksheet/common/ViewConfig/CardAppearance.tsx",
     "src/pages/worksheet/common/ViewConfig/ViewConfig.tsx",
-    "src/pages/worksheet/common/ViewConfig/components/Abstract.tsx",
     "src/pages/worksheet/common/ViewConfig/components/BatchSet.tsx",
     "src/pages/worksheet/common/ViewConfig/components/BatchShowtypeDrop.tsx",
     "src/pages/worksheet/common/ViewConfig/components/CardDisplay.tsx",
     "src/pages/worksheet/common/ViewConfig/components/CardSet.tsx",
-    "src/pages/worksheet/common/ViewConfig/components/Controls.tsx",
     "src/pages/worksheet/common/ViewConfig/components/DebugConfig/index.tsx",
-    "src/pages/worksheet/common/ViewConfig/components/DetailSet.tsx",
     "src/pages/worksheet/common/ViewConfig/components/DisplayControl.tsx",
     "src/pages/worksheet/common/ViewConfig/components/DropDownSet.tsx",
     "src/pages/worksheet/common/ViewConfig/components/EnvParams/index.tsx",
     "src/pages/worksheet/common/ViewConfig/components/Filter/index.tsx",
     "src/pages/worksheet/common/ViewConfig/components/Filter/util.ts",
     "src/pages/worksheet/common/ViewConfig/components/GroupSet/index.tsx",
-    "src/pages/worksheet/common/ViewConfig/components/MapSetting/index.tsx",
     "src/pages/worksheet/common/ViewConfig/components/NavSet.tsx",
     "src/pages/worksheet/common/ViewConfig/components/NavSort/customSet/components/DropCon.tsx",
     "src/pages/worksheet/common/ViewConfig/components/NavSort/customSet/components/Item.tsx",
@@ -1884,7 +1800,6 @@
     "src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/ActionRow.tsx",
     "src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/DragLayer.tsx",
     "src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/GroupHeader.tsx",
-    "src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/SegmentList.tsx",
     "src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/actionColumnUtils.ts",
     "src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/dropTargets.tsx",
     "src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/index.tsx",
@@ -1893,21 +1808,17 @@
     "src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/useCustomBtnGroupedLayout.ts",
     "src/pages/worksheet/common/ViewConfig/components/customBtn/rowAction/SortableRowActionList.tsx",
     "src/pages/worksheet/common/ViewConfig/components/fastFilter/DateTimeDataRange/RangeDialog.tsx",
-    "src/pages/worksheet/common/ViewConfig/components/fastFilter/DefaultValue/index.tsx",
     "src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit/DefCom.tsx",
     "src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit/DropCom.tsx",
     "src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit/EditContent.tsx",
-    "src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit/FilterControlSettings.tsx",
     "src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit/NavShowSetting.tsx",
     "src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit/ShowTypeCom.tsx",
-    "src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit/index.tsx",
     "src/pages/worksheet/common/ViewConfig/components/fastFilter/SearchConfig.tsx",
     "src/pages/worksheet/common/ViewConfig/components/fastFilter/fastFilterCon.tsx",
     "src/pages/worksheet/common/ViewConfig/components/fastFilter/index.tsx",
     "src/pages/worksheet/common/ViewConfig/components/gunterSet/index.tsx",
     "src/pages/worksheet/common/ViewConfig/components/hierarchyViewSetting.tsx",
     "src/pages/worksheet/common/ViewConfig/components/mobileSet/MobileSet.tsx",
-    "src/pages/worksheet/common/ViewConfig/components/navGroup/MobileConfig.tsx",
     "src/pages/worksheet/common/ViewConfig/components/navGroup/NavShow.tsx",
     "src/pages/worksheet/common/ViewConfig/components/navGroup/ScoreInput.tsx",
     "src/pages/worksheet/common/ViewConfig/components/navGroup/SearchConfig.tsx",
@@ -1960,7 +1871,6 @@
     "src/pages/worksheet/common/recordInfo/RecordForm/CustomButtons.tsx",
     "src/pages/worksheet/common/recordInfo/RecordForm/CustomButtonsAutoWidth.tsx",
     "src/pages/worksheet/common/recordInfo/RecordForm/FormCover.tsx",
-    "src/pages/worksheet/common/recordInfo/RecordForm/FormHeader.tsx",
     "src/pages/worksheet/common/recordInfo/RecordForm/FormSection.tsx",
     "src/pages/worksheet/common/recordInfo/RecordForm/Header.tsx",
     "src/pages/worksheet/common/recordInfo/RecordForm/MoreMenu.tsx",
@@ -1993,7 +1903,6 @@
     "src/pages/worksheet/components/CellControls/comps/CellErrorTip.tsx",
     "src/pages/worksheet/components/CellControls/comps/RelateRecordTags.tsx",
     "src/pages/worksheet/components/CellControls/index.tsx",
-    "src/pages/worksheet/components/ChangeSheetLayout.tsx",
     "src/pages/worksheet/components/ChildTable/ChildTable.tsx",
     "src/pages/worksheet/components/ControlsDataTable/index.tsx",
     "src/pages/worksheet/components/CreateAIDialog.tsx",
@@ -2055,7 +1964,6 @@
     "src/pages/worksheet/components/ViewItems/Item.tsx",
     "src/pages/worksheet/components/ViewItems/SettingMenu.tsx",
     "src/pages/worksheet/components/ViewItems/ViewItems.tsx",
-    "src/pages/worksheet/components/WorksheetRecordLog/WorksheetRecordLogDialog.tsx",
     "src/pages/worksheet/components/WorksheetRecordLog/WorksheetRocordLog.tsx",
     "src/pages/worksheet/components/WorksheetRecordLog/component/OperatePicker.tsx",
     "src/pages/worksheet/components/WorksheetRecordLog/component/UserPicker.tsx",
@@ -2068,7 +1976,6 @@
     "src/pages/worksheet/components/WorksheetRecordLog/util.tsx",
     "src/pages/worksheet/components/WorksheetTable/components/Cell.tsx",
     "src/pages/worksheet/components/WorksheetTable/components/DataCell.tsx",
-    "src/pages/worksheet/components/WorksheetTable/components/NoSearch.tsx",
     "src/pages/worksheet/components/WorksheetTable/components/RowHead.tsx",
     "src/pages/worksheet/components/WorksheetTable/components/SummaryCell/SummaryContent.tsx",
     "src/pages/worksheet/components/WorksheetTable/index.tsx",
@@ -2083,7 +1990,6 @@
     "src/pages/worksheet/hooks/useChat.ts",
     "src/pages/worksheet/hooks/useTableWidth.ts",
     "src/pages/worksheet/pages/RecordShare/index.tsx",
-    "src/pages/worksheet/pages/ViewShare/ViewSahre.tsx",
     "src/pages/worksheet/pages/ViewShare/index.tsx",
     "src/pages/worksheet/pages/WorksheetRowEdit/index.tsx",
     "src/pages/worksheet/redux/actions/calendarview.ts",
@@ -2116,23 +2022,19 @@
     "src/pages/worksheet/views/GalleryView/GalleryItem.tsx",
     "src/pages/worksheet/views/GalleryView/RecordInfoForGallery.tsx",
     "src/pages/worksheet/views/GalleryView/components/GalleryCard.tsx",
-    "src/pages/worksheet/views/GalleryView/components/GalleryContent.tsx",
     "src/pages/worksheet/views/GalleryView/components/GalleryGroup.tsx",
     "src/pages/worksheet/views/GalleryView/components/RecordGalleryInner.tsx",
     "src/pages/worksheet/views/GalleryView/hooks/useGalleryFetchEffect.ts",
     "src/pages/worksheet/views/GalleryView/index.tsx",
-    "src/pages/worksheet/views/GalleryView/util.ts",
     "src/pages/worksheet/views/GalleryView/utils/formatGalleryItem.ts",
     "src/pages/worksheet/views/GunterView/Chart/components/Header/index.tsx",
     "src/pages/worksheet/views/GunterView/Chart/components/MajorAxisLabel/index.tsx",
     "src/pages/worksheet/views/GunterView/Chart/components/MinorAxisLabel/index.tsx",
     "src/pages/worksheet/views/GunterView/Chart/components/SpeedCreateTime/index.tsx",
     "src/pages/worksheet/views/GunterView/Chart/components/TimeBlock/RecordBlock.tsx",
-    "src/pages/worksheet/views/GunterView/Chart/components/TimeBlock/RecordWrapper.tsx",
     "src/pages/worksheet/views/GunterView/Chart/components/TimeBlock/index.tsx",
     "src/pages/worksheet/views/GunterView/Chart/components/TimeCanvas/index.tsx",
     "src/pages/worksheet/views/GunterView/Chart/components/TimeDot/index.tsx",
-    "src/pages/worksheet/views/GunterView/Chart/components/Today/index.tsx",
     "src/pages/worksheet/views/GunterView/Chart/components/ToolBar/Zoom.tsx",
     "src/pages/worksheet/views/GunterView/Chart/components/ToolBar/index.tsx",
     "src/pages/worksheet/views/GunterView/Chart/index.tsx",
@@ -2140,9 +2042,7 @@
     "src/pages/worksheet/views/GunterView/Directory/components/GroupWrap/index.tsx",
     "src/pages/worksheet/views/GunterView/Directory/components/Record/index.tsx",
     "src/pages/worksheet/views/GunterView/Directory/index.tsx",
-    "src/pages/worksheet/views/GunterView/components/GroupContent/index.tsx",
     "src/pages/worksheet/views/GunterView/components/GunterExport/print.ts",
-    "src/pages/worksheet/views/GunterView/components/RecordInfo/index.tsx",
     "src/pages/worksheet/views/GunterView/components/SelectionIndicator/index.tsx",
     "src/pages/worksheet/views/GunterView/enter.tsx",
     "src/pages/worksheet/views/GunterView/index.tsx",
@@ -2195,13 +2095,11 @@
     "src/pages/worksheetApi/core/apiV2Config.ts",
     "src/router/App.tsx",
     "src/router/Application/index.tsx",
-    "src/router/SegmentPrefixGuard.tsx",
     "src/router/genRouteComponent.tsx",
     "src/router/globalEvents.ts",
     "src/router/navigateTo.ts",
     "src/router/routeProps.tsx",
-    "src/router/withRouter.tsx",
-    "src/router/withTitle.tsx"
+    "src/router/withRouter.tsx"
   ],
   "counts": {
     "src/components/Agent/ChatPanel.tsx": {
@@ -2219,7 +2117,7 @@
       "TS2739": 1
     },
     "src/components/Agent/agentService.ts": {
-      "TS7006": 19,
+      "TS7006": 18,
       "TS7019": 1,
       "TS4111": 1,
       "TS2345": 2,
@@ -2328,9 +2226,6 @@
       "TS7006": 4,
       "TS18048": 2
     },
-    "src/components/Agent/workParts.ts": {
-      "TS7006": 2
-    },
     "src/components/Form/DesktopForm/components/DeskFormWidget.tsx": {
       "TS7006": 20,
       "TS7053": 2,
@@ -2400,9 +2295,6 @@
       "TS7034": 2,
       "TS7005": 6
     },
-    "src/components/Form/DesktopForm/widgets/DateRange/index.tsx": {
-      "TS7006": 2
-    },
     "src/components/Form/DesktopForm/widgets/DepartmentSelect/index.tsx": {
       "TS7006": 12,
       "TS18048": 1
@@ -2454,9 +2346,6 @@
     "src/components/Form/DesktopForm/widgets/Radio/index.tsx": {
       "TS7006": 6
     },
-    "src/components/Form/DesktopForm/widgets/Range/index.tsx": {
-      "TS7006": 2
-    },
     "src/components/Form/DesktopForm/widgets/RelateRecord/index.tsx": {
       "TS7006": 6,
       "TS2339": 2,
@@ -2492,7 +2381,6 @@
     },
     "src/components/Form/DesktopForm/widgets/SubList/index.tsx": {
       "TS7006": 2,
-      "TS2339": 2,
       "TS4111": 3
     },
     "src/components/Form/DesktopForm/widgets/Textarea/index.tsx": {
@@ -2697,10 +2585,6 @@
     "src/components/Form/MobileForm/widgets/Dropdown/dropdown.tsx": {
       "TS7006": 7
     },
-    "src/components/Form/MobileForm/widgets/Email/index.tsx": {
-      "TS7006": 1,
-      "TS18047": 1
-    },
     "src/components/Form/MobileForm/widgets/Embed/index.tsx": {
       "TS7006": 1,
       "TS18047": 3,
@@ -2747,16 +2631,10 @@
     "src/components/Form/MobileForm/widgets/Radio/index.tsx": {
       "TS7006": 5
     },
-    "src/components/Form/MobileForm/widgets/Range/index.tsx": {
-      "TS7006": 2
-    },
     "src/components/Form/MobileForm/widgets/RelateRecord/index.tsx": {
       "TS7006": 5,
       "TS4111": 5,
       "TS2571": 2
-    },
-    "src/components/Form/MobileForm/widgets/RelationSearch/Cards.tsx": {
-      "TS7006": 2
     },
     "src/components/Form/MobileForm/widgets/RelationSearch/index.tsx": {
       "TS2322": 1,
@@ -2789,10 +2667,6 @@
     "src/components/Form/MobileForm/widgets/SubList/index.tsx": {
       "TS7006": 3
     },
-    "src/components/Form/MobileForm/widgets/TelPhone/index.tsx": {
-      "TS7006": 1,
-      "TS18047": 1
-    },
     "src/components/Form/MobileForm/widgets/Textarea/index.tsx": {
       "TS7006": 4,
       "TS2531": 1,
@@ -2806,9 +2680,6 @@
     "src/components/Form/MobileForm/widgets/UserSelect/index.tsx": {
       "TS7006": 7
     },
-    "src/components/Form/components/Files/FileEditModal.tsx": {
-      "TS7006": 2
-    },
     "src/components/Form/components/Files/ImageCard/index.tsx": {
       "TS7006": 5,
       "TS2339": 5,
@@ -2819,10 +2690,6 @@
     },
     "src/components/Form/components/Files/ListCard/index.tsx": {
       "TS7006": 4
-    },
-    "src/components/Form/components/Files/ResetNamePopup.tsx": {
-      "TS7006": 1,
-      "TS2339": 1
     },
     "src/components/Form/components/Files/SmallCard/index.tsx": {
       "TS7006": 4
@@ -2904,11 +2771,6 @@
       "TS18049": 1,
       "TS2322": 1
     },
-    "src/components/Mingo/ChatBot/components/CreateWorksheetRecommend.tsx": {
-      "TS7031": 2,
-      "TS2339": 3,
-      "TS2554": 1
-    },
     "src/components/Mingo/ChatBot/components/FileCard.tsx": {
       "TS2532": 1,
       "TS2345": 1,
@@ -2981,10 +2843,6 @@
       "TS4111": 2,
       "TS2322": 1
     },
-    "src/components/Mingo/ChatBot/components/TryTry.tsx": {
-      "TS2345": 1,
-      "TS7006": 3
-    },
     "src/components/Mingo/ChatBot/components/buildRecommender.ts": {
       "TS18048": 3,
       "TS7006": 2
@@ -2998,10 +2856,6 @@
     "src/components/Mingo/ChatBot/service/aiTask.ts": {
       "TS7031": 9,
       "TS7006": 2
-    },
-    "src/components/Mingo/ChatBot/service/mindaoHelpAssistant.ts": {
-      "TS7031": 3,
-      "TS7006": 1
     },
     "src/components/Mingo/ChatBot/utils.ts": {
       "TS2322": 3,
@@ -3141,10 +2995,6 @@
       "TS2739": 2,
       "TS2698": 1
     },
-    "src/components/Mingo/modules/CreateWorksheetBot/MingoEditWorksheetInfo.tsx": {
-      "TS7006": 2,
-      "TS4111": 2
-    },
     "src/components/Mingo/modules/CreateWorksheetBot/MingoGeneratedWidgetsSelector.tsx": {
       "TS7031": 12,
       "TS2339": 42,
@@ -3163,14 +3013,14 @@
       "TS2554": 1
     },
     "src/components/Mingo/modules/CreateWorksheetBot/index.tsx": {
-      "TS7006": 21,
+      "TS7006": 20,
       "TS2345": 6,
       "TS2339": 25,
-      "TS2322": 11,
+      "TS2322": 10,
       "TS7031": 8,
       "TS18047": 1,
       "TS2739": 2,
-      "TS4111": 4
+      "TS4111": 3
     },
     "src/components/Mingo/modules/CreateWorksheetDataBot/CreateWorksheetDataMask.tsx": {
       "TS7031": 5,
@@ -3580,10 +3430,6 @@
       "TS7031": 2,
       "TS2349": 1
     },
-    "src/ming-ui/components/FullScreenCurtain/index.tsx": {
-      "TS7006": 1,
-      "TS2531": 1
-    },
     "src/ming-ui/components/FunctionWrap.tsx": {
       "TS7006": 1,
       "TS4111": 10,
@@ -3610,23 +3456,12 @@
       "TS2345": 2,
       "TS2339": 20
     },
-    "src/ming-ui/components/MobileConfirmPopup/index.tsx": {
-      "TS7006": 2
-    },
-    "src/ming-ui/components/MobilePersonalInfo/components/DepartmentFullName/index.tsx": {
-      "TS7006": 2,
-      "TS2345": 1,
-      "TS2339": 2
-    },
     "src/ming-ui/components/MobilePersonalInfo/index.tsx": {
       "TS7006": 6,
       "TS2322": 2,
       "TS7031": 2,
       "TS2339": 13,
       "TS2698": 1
-    },
-    "src/ming-ui/components/MobilePopup.tsx": {
-      "TS7006": 2
     },
     "src/ming-ui/components/Modal.tsx": {
       "TS7006": 3,
@@ -3652,13 +3487,6 @@
       "TS2349": 1,
       "TS2322": 1
     },
-    "src/ming-ui/components/PhoneNumberInput/util.ts": {
-      "TS7006": 3,
-      "TS4111": 4
-    },
-    "src/ming-ui/components/PopupWrapper/index.tsx": {
-      "TS2722": 2
-    },
     "src/ming-ui/components/Progress/CircleProgress.tsx": {
       "TS2345": 1,
       "TS2322": 2
@@ -3681,9 +3509,6 @@
       "TS2532": 5,
       "TS2604": 1,
       "TS2769": 1
-    },
-    "src/ming-ui/components/SortableList/index.tsx": {
-      "TS2345": 1
     },
     "src/ming-ui/components/Steps.tsx": {
       "TS7006": 7,
@@ -3754,10 +3579,6 @@
     },
     "src/ming-ui/components/antNotification/index.tsx": {
       "TS7006": 6
-    },
-    "src/ming-ui/components/richTextUtils.ts": {
-      "TS7006": 1,
-      "TS7019": 1
     },
     "src/ming-ui/functions/addFriendConfirm/index.tsx": {
       "TS7006": 2,
@@ -3912,10 +3733,6 @@
       "TS2322": 8,
       "TS2339": 1
     },
-    "src/pages/Admin/app/exclusiveComp/component/EditNameDialog.tsx": {
-      "TS7006": 1,
-      "TS2339": 1
-    },
     "src/pages/Admin/app/exclusiveComp/component/MoveDataBaseDialog.tsx": {
       "TS7006": 2,
       "TS2339": 6,
@@ -3950,7 +3767,7 @@
       "TS2345": 1
     },
     "src/pages/Admin/app/exclusiveComp/container/ExplanList.tsx": {
-      "TS7006": 7,
+      "TS7006": 6,
       "TS7034": 2,
       "TS2322": 2,
       "TS7005": 2,
@@ -4061,10 +3878,6 @@
       "TS7005": 4,
       "TS2362": 1
     },
-    "src/pages/Admin/common/common.ts": {
-      "TS2345": 1,
-      "TS18047": 1
-    },
     "src/pages/Admin/common/datePickerFilter.tsx": {
       "TS7006": 7,
       "TS7031": 3
@@ -4092,9 +3905,6 @@
       "TS7031": 2,
       "TS4111": 3,
       "TS7009": 1
-    },
-    "src/pages/Admin/components/IsAppAdmin/index.tsx": {
-      "TS7006": 1
     },
     "src/pages/Admin/components/OrgNameMultipleLanguages.tsx": {
       "TS7006": 4,
@@ -4483,9 +4293,6 @@
       "TS7006": 1,
       "TS2339": 1
     },
-    "src/pages/Admin/organization/roleAuth/roleList/roleItem.tsx": {
-      "TS7006": 1
-    },
     "src/pages/Admin/organization/roleAuth/utils.ts": {
       "TS7034": 1,
       "TS2339": 4,
@@ -4522,10 +4329,6 @@
       "TS18047": 5,
       "TS7031": 1,
       "TS2722": 2
-    },
-    "src/pages/Admin/organization/systemSetting/component/PositionInfo/components/DialogCreateAndEditPosition.tsx": {
-      "TS7006": 3,
-      "TS4111": 12
     },
     "src/pages/Admin/organization/systemSetting/component/PositionInfo/components/PositionContent.tsx": {
       "TS7006": 3,
@@ -5237,9 +5040,6 @@
     "src/pages/AppHomepage/AppCenter/components/ExternalLinkDialog.tsx": {
       "TS7006": 4
     },
-    "src/pages/AppHomepage/AppCenter/components/GroupItem.tsx": {
-      "TS7006": 1
-    },
     "src/pages/AppHomepage/AppCenter/components/Groups.tsx": {
       "TS7006": 9,
       "TS7053": 1
@@ -5304,9 +5104,6 @@
       "TS7031": 1,
       "TS7006": 9
     },
-    "src/pages/AppHomepage/Dashboard/Process.tsx": {
-      "TS7006": 1
-    },
     "src/pages/AppHomepage/Dashboard/RecentOrCollectAppList.tsx": {
       "TS2345": 2,
       "TS7006": 4
@@ -5315,9 +5112,6 @@
       "TS7006": 12,
       "TS2339": 1,
       "TS2345": 2
-    },
-    "src/pages/AppHomepage/RecordFav/Item.tsx": {
-      "TS7006": 1
     },
     "src/pages/AppHomepage/RecordFav/index.tsx": {
       "TS7034": 1,
@@ -5338,9 +5132,6 @@
     "src/pages/AppHomepage/components/VerifyDel/index.tsx": {
       "TS7006": 1,
       "TS2339": 1
-    },
-    "src/pages/AppSettings/components/Aggregation/aggEdit.tsx": {
-      "TS7006": 1
     },
     "src/pages/AppSettings/components/Aggregation/components/AddGroup.tsx": {
       "TS7006": 7,
@@ -5442,7 +5233,7 @@
       "TS7053": 3
     },
     "src/pages/AppSettings/components/AllOptionList/index.tsx": {
-      "TS7006": 12,
+      "TS7006": 11,
       "TS2339": 3,
       "TS2698": 3,
       "TS2532": 1,
@@ -5461,9 +5252,6 @@
       "TS2322": 1,
       "TS2698": 1,
       "TS2345": 1
-    },
-    "src/pages/AppSettings/components/AppSettingHeader/index.tsx": {
-      "TS7006": 1
     },
     "src/pages/AppSettings/components/AppTimeZone/index.tsx": {
       "TS7006": 2,
@@ -5901,11 +5689,6 @@
       "TS18047": 1,
       "TS2339": 1
     },
-    "src/pages/AuthService/authLogin/tpAuthApp/index.tsx": {
-      "TS7006": 2,
-      "TS4111": 4,
-      "TS2345": 1
-    },
     "src/pages/AuthService/cancellation/index.tsx": {
       "TS7006": 2,
       "TS2345": 4,
@@ -6108,9 +5891,6 @@
     "src/pages/Chatbot/MoreMenu.tsx": {
       "TS7006": 3
     },
-    "src/pages/Chatbot/PublicShare/Content.tsx": {
-      "TS2345": 1
-    },
     "src/pages/Chatbot/PublicShare/index.tsx": {
       "TS7006": 3,
       "TS2345": 3,
@@ -6295,16 +6075,8 @@
       "TS7006": 4,
       "TS4111": 2
     },
-    "src/pages/Group/settingGroup/QrPopup.tsx": {
-      "TS7006": 2
-    },
     "src/pages/Group/settingGroup/index.tsx": {
       "TS2538": 1
-    },
-    "src/pages/Mdye/Auth.ts": {
-      "TS7006": 3,
-      "TS7031": 3,
-      "TS2769": 1
     },
     "src/pages/Mobile/AddDiscuss/index.tsx": {
       "TS7006": 8,
@@ -6312,14 +6084,9 @@
       "TS4111": 10,
       "TS2322": 1
     },
-    "src/pages/Mobile/App/MoreAction.tsx": {
-      "TS7006": 2,
-      "TS2339": 5,
-      "TS7053": 2
-    },
     "src/pages/Mobile/App/index.tsx": {
       "TS7034": 4,
-      "TS7006": 31,
+      "TS7006": 29,
       "TS2339": 14,
       "TS7005": 6,
       "TS7031": 6,
@@ -6340,12 +6107,6 @@
       "TS7006": 2,
       "TS2353": 1
     },
-    "src/pages/Mobile/AppHome/AppGroupList/index.tsx": {
-      "TS7006": 1,
-      "TS4111": 4,
-      "TS2339": 15,
-      "TS2698": 1
-    },
     "src/pages/Mobile/AppHome/AppList/index.tsx": {
       "TS7006": 3,
       "TS2339": 3,
@@ -6364,7 +6125,7 @@
       "TS7006": 2
     },
     "src/pages/Mobile/AppHome/components/Process/index.tsx": {
-      "TS7006": 5,
+      "TS7006": 4,
       "TS2339": 5
     },
     "src/pages/Mobile/AppHome/index.tsx": {
@@ -6517,10 +6278,6 @@
     "src/pages/Mobile/MobileDraft/DraftList.tsx": {
       "TS7006": 10
     },
-    "src/pages/Mobile/MobileDraft/MobileDraftPage.tsx": {
-      "TS7006": 3,
-      "TS18046": 1
-    },
     "src/pages/Mobile/MobileDraft/index.tsx": {
       "TS7006": 4,
       "TS2345": 1,
@@ -6587,7 +6344,7 @@
       "TS4111": 2
     },
     "src/pages/Mobile/Process/ProcessMatters.tsx": {
-      "TS7006": 31,
+      "TS7006": 30,
       "TS2345": 1,
       "TS4111": 7,
       "TS2339": 7,
@@ -6630,9 +6387,6 @@
       "TS7006": 1,
       "TS2741": 1,
       "TS2322": 1
-    },
-    "src/pages/Mobile/ProcessRecord/index.tsx": {
-      "TS7006": 1
     },
     "src/pages/Mobile/Record/addRecord.tsx": {
       "TS7006": 3,
@@ -7160,9 +6914,6 @@
       "TS2322": 3,
       "TS7031": 2
     },
-    "src/pages/PageHeader/AppPkgHeader/AppExtension/index.tsx": {
-      "TS7006": 1
-    },
     "src/pages/PageHeader/AppPkgHeader/AppGroup/SortableAppItem.tsx": {
       "TS7006": 10,
       "TS2339": 10,
@@ -7185,18 +6936,9 @@
       "TS2345": 1,
       "TS2339": 1
     },
-    "src/pages/PageHeader/AppPkgHeader/index.tsx": {
-      "TS7006": 3,
-      "TS4111": 1,
-      "TS2322": 1
-    },
     "src/pages/PageHeader/AppPkgSimpleHeader/index.tsx": {
       "TS7006": 1,
       "TS2538": 1
-    },
-    "src/pages/PageHeader/NativeHeader/index.tsx": {
-      "TS7006": 2,
-      "TS4111": 1
     },
     "src/pages/PageHeader/components/CommonUserHandle/ConnectAiDialog/index.tsx": {
       "TS7006": 12,
@@ -7707,9 +7449,6 @@
     "src/pages/Role/AppRoleCon/redux/actions.ts": {
       "TS7006": 30
     },
-    "src/pages/Role/Header/index.tsx": {
-      "TS7006": 1
-    },
     "src/pages/Role/PortalCon/components/AddUserByTelDialog.tsx": {
       "TS7006": 6,
       "TS2339": 2,
@@ -7869,12 +7608,6 @@
       "TS7005": 1,
       "TS7031": 9
     },
-    "src/pages/Role/PortalCon/tabCon/UserCon/index.tsx": {
-      "TS4111": 13,
-      "TS7006": 11,
-      "TS7034": 1,
-      "TS7005": 1
-    },
     "src/pages/Role/PortalCon/tabCon/portalComponent/PortalTable.tsx": {
       "TS7006": 1,
       "TS2322": 1,
@@ -7960,7 +7693,7 @@
     },
     "src/pages/Role/index.tsx": {
       "TS2339": 18,
-      "TS7006": 8,
+      "TS7006": 6,
       "TS2345": 1
     },
     "src/pages/ScanQrUploadFile/Attachments.tsx": {
@@ -8382,9 +8115,6 @@
       "TS2339": 1,
       "TS4111": 6
     },
-    "src/pages/Statistics/components/ChartStyle/components/TitleStyles.tsx": {
-      "TS7006": 1
-    },
     "src/pages/Statistics/components/ChartStyle/components/Unit.tsx": {
       "TS7006": 17,
       "TS2339": 1,
@@ -8476,10 +8206,6 @@
       "TS18048": 11,
       "TS2322": 1
     },
-    "src/pages/UserProfile/components/Info/UserInfoTop.tsx": {
-      "TS7006": 1,
-      "TS2322": 1
-    },
     "src/pages/ViewLand/index.tsx": {
       "TS2345": 3,
       "TS18048": 1
@@ -8493,13 +8219,6 @@
       "TS2353": 1,
       "TS2339": 2,
       "TS2345": 1
-    },
-    "src/pages/agent/HistorySide.tsx": {
-      "TS2345": 2,
-      "TS2339": 11,
-      "TS2769": 1,
-      "TS7006": 2,
-      "TS2698": 1
     },
     "src/pages/calendar/modules/calendar/calendar.ts": {
       "TS7034": 1,
@@ -8647,15 +8366,9 @@
     "src/pages/chat/components/MyStatus/PersonalStatus.tsx": {
       "TS2339": 2
     },
-    "src/pages/chat/components/fileConfirm/fileConfirm.tsx": {
-      "TS2531": 1
-    },
     "src/pages/chat/containers/Apps/index.tsx": {
       "TS7006": 2,
       "TS2339": 12
-    },
-    "src/pages/chat/containers/ChatList/Avatar/index.tsx": {
-      "TS2322": 1
     },
     "src/pages/chat/containers/ChatList/Toolbar/RenderAddressBook.tsx": {
       "TS2532": 1,
@@ -8799,16 +8512,10 @@
       "TS7031": 3,
       "TS2339": 5
     },
-    "src/pages/customPage/components/editWidget/Image/index.tsx": {
-      "TS7006": 1
-    },
     "src/pages/customPage/components/editWidget/LinkPara.tsx": {
       "TS7031": 3,
       "TS2322": 2,
       "TS7006": 4
-    },
-    "src/pages/customPage/components/editWidget/analysis/CreateAnalysis.tsx": {
-      "TS7006": 1
     },
     "src/pages/customPage/components/editWidget/button/BtnListSort.tsx": {
       "TS7031": 4
@@ -9024,9 +8731,6 @@
       "TS7006": 4,
       "TS18047": 4
     },
-    "src/pages/emailValidate/emailValidate.tsx": {
-      "TS2345": 1
-    },
     "src/pages/embed/mingoEntry/EntryWidget.tsx": {
       "TS7034": 2,
       "TS7005": 2,
@@ -9089,10 +8793,6 @@
       "TS7006": 5,
       "TS7009": 1
     },
-    "src/pages/feed/components/post/comment/postComment.tsx": {
-      "TS7006": 3,
-      "TS4111": 12
-    },
     "src/pages/feed/components/post/comment/postCommentInput.tsx": {
       "TS7006": 9,
       "TS4111": 9,
@@ -9102,10 +8802,6 @@
       "TS18049": 5,
       "TS2722": 2,
       "TS2532": 2
-    },
-    "src/pages/feed/components/post/comment/postCommentList.tsx": {
-      "TS7006": 2,
-      "TS4111": 24
     },
     "src/pages/feed/components/post/post/postBody.tsx": {
       "TS4111": 23,
@@ -9119,9 +8815,6 @@
       "TS2551": 2,
       "TS2339": 3,
       "TS2542": 3
-    },
-    "src/pages/feed/components/post/post/postFooter.tsx": {
-      "TS7006": 1
     },
     "src/pages/feed/components/post/post/postMain.tsx": {
       "TS4111": 9,
@@ -9143,9 +8836,6 @@
     },
     "src/pages/feed/components/post/postComponent/factory.tsx": {
       "TS7006": 2
-    },
-    "src/pages/feed/components/post/postComponent/voteContent/voteAction.tsx": {
-      "TS7006": 1
     },
     "src/pages/feed/components/post/postComponent/voteContent/voteList.tsx": {
       "TS4111": 10,
@@ -9332,12 +9022,11 @@
       "TS2353": 1
     },
     "src/pages/integration/apiIntegration/ConnectWrap/content/APIList.tsx": {
-      "TS7006": 21,
+      "TS7006": 16,
       "TS4111": 3
     },
     "src/pages/integration/apiIntegration/ConnectWrap/content/AccountList.tsx": {
       "TS7006": 6,
-      "TS4111": 1,
       "TS2339": 12,
       "TS2322": 2
     },
@@ -9373,10 +9062,6 @@
     "src/pages/integration/apiIntegration/ConnectWrap/content/index.tsx": {
       "TS7006": 4
     },
-    "src/pages/integration/apiIntegration/CustomLibrary/Apply.tsx": {
-      "TS7006": 3,
-      "TS2339": 4
-    },
     "src/pages/integration/apiIntegration/CustomLibrary/AuthorizationList.tsx": {
       "TS7006": 9,
       "TS2339": 1,
@@ -9394,9 +9079,6 @@
     "src/pages/integration/apiIntegration/index.tsx": {
       "TS7006": 3,
       "TS4111": 4
-    },
-    "src/pages/integration/components/APICard.tsx": {
-      "TS7006": 1
     },
     "src/pages/integration/components/APITable.tsx": {
       "TS7006": 14,
@@ -9420,9 +9102,6 @@
       "TS7006": 2,
       "TS2345": 1
     },
-    "src/pages/integration/components/ConnectOptionMenu.tsx": {
-      "TS7006": 1
-    },
     "src/pages/integration/components/ConnectParam.tsx": {
       "TS7006": 11,
       "TS2339": 2
@@ -9436,8 +9115,7 @@
     },
     "src/pages/integration/components/EditDes.tsx": {
       "TS7006": 2,
-      "TS4111": 2,
-      "TS2322": 1
+      "TS4111": 2
     },
     "src/pages/integration/components/LogDialog.tsx": {
       "TS7006": 2,
@@ -9586,9 +9264,6 @@
       "TS7006": 17,
       "TS4111": 11,
       "TS2353": 1
-    },
-    "src/pages/integration/dataIntegration/components/CommonSelect/index.tsx": {
-      "TS7006": 1
     },
     "src/pages/integration/dataIntegration/components/ExistSourceModal/index.tsx": {
       "TS7006": 11,
@@ -9753,11 +9428,8 @@
       "TS7006": 7,
       "TS2339": 2
     },
-    "src/pages/integration/dataIntegration/stats/Sort.tsx": {
-      "TS7006": 1
-    },
     "src/pages/integration/dataIntegration/stats/index.tsx": {
-      "TS7006": 9,
+      "TS7006": 7,
       "TS2339": 21,
       "TS7034": 1,
       "TS2322": 1,
@@ -9768,9 +9440,6 @@
     "src/pages/integration/dataIntegration/task/components/ExecNumber/index.tsx": {
       "TS4111": 6,
       "TS7006": 5
-    },
-    "src/pages/integration/dataIntegration/task/components/Statistic/index.tsx": {
-      "TS2339": 5
     },
     "src/pages/integration/dataIntegration/task/components/TaskList/OptionColumn.tsx": {
       "TS18047": 2,
@@ -10168,10 +9837,6 @@
       "TS2554": 2,
       "TS2322": 2
     },
-    "src/pages/task/components/setFolder/setFolder.tsx": {
-      "TS7006": 11,
-      "TS4111": 10
-    },
     "src/pages/task/components/updateTimeError/updateTimeError.tsx": {
       "TS7006": 13,
       "TS2559": 1
@@ -10309,13 +9974,6 @@
       "TS2532": 1,
       "TS7053": 3
     },
-    "src/pages/task/containers/taskGantt/component/timeBarFences/timeBarFences.tsx": {
-      "TS7006": 4,
-      "TS2532": 2,
-      "TS4111": 1,
-      "TS7034": 1,
-      "TS7005": 1
-    },
     "src/pages/task/containers/taskGantt/component/timeBars/timeBars.tsx": {
       "TS7034": 1,
       "TS7006": 16,
@@ -10448,9 +10106,6 @@
     "src/pages/widgetConfig/components/Dropdown.tsx": {
       "TS7006": 6
     },
-    "src/pages/widgetConfig/components/DropdownSelectFields.tsx": {
-      "TS7006": 1
-    },
     "src/pages/widgetConfig/content/index.tsx": {
       "TS7006": 3,
       "TS7053": 1,
@@ -10579,9 +10234,6 @@
       "TS7006": 1,
       "TS2739": 1
     },
-    "src/pages/widgetConfig/widgetDisplay/displayTypes/sub_list.tsx": {
-      "TS7031": 1
-    },
     "src/pages/widgetConfig/widgetDisplay/rowItem.tsx": {
       "TS2339": 2,
       "TS7053": 1,
@@ -10633,7 +10285,7 @@
       "TS7006": 6
     },
     "src/pages/widgetConfig/widgetSetting/components/ApiSearchConfig/index.tsx": {
-      "TS7006": 10,
+      "TS7006": 9,
       "TS2339": 3,
       "TS7031": 2
     },
@@ -10684,9 +10336,6 @@
       "TS7006": 3,
       "TS2339": 1
     },
-    "src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/OpenLink.tsx": {
-      "TS7006": 1
-    },
     "src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/OperationFlow .tsx": {
       "TS7006": 3,
       "TS2339": 1
@@ -10699,9 +10348,6 @@
       "TS7006": 8,
       "TS2538": 1,
       "TS7053": 1
-    },
-    "src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/PromptMessage.tsx": {
-      "TS7006": 1
     },
     "src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/SetValue.tsx": {
       "TS7006": 9,
@@ -10902,9 +10548,6 @@
       "TS4111": 1,
       "TS7053": 1
     },
-    "src/pages/widgetConfig/widgetSetting/components/RelateDetailInfo.tsx": {
-      "TS7006": 1
-    },
     "src/pages/widgetConfig/widgetSetting/components/SearchWorksheet/SearchWorksheetDialog.tsx": {
       "TS2345": 1,
       "TS7006": 20,
@@ -10945,10 +10588,6 @@
     "src/pages/widgetConfig/widgetSetting/components/SplitLineConfig/StyleSetting.tsx": {
       "TS7006": 2,
       "TS7031": 2
-    },
-    "src/pages/widgetConfig/widgetSetting/components/SplitLineConfig/config.ts": {
-      "TS7006": 2,
-      "TS2339": 2
     },
     "src/pages/widgetConfig/widgetSetting/components/StyleContent/StyleContentItems.tsx": {
       "TS7006": 12,
@@ -11004,11 +10643,6 @@
     },
     "src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/RoleConfig.tsx": {
       "TS7006": 10
-    },
-    "src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/ScoreConfig.tsx": {
-      "TS7031": 2,
-      "TS7006": 1,
-      "TS2345": 1
     },
     "src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/SelectDialog.tsx": {
       "TS7031": 11,
@@ -11088,9 +10722,6 @@
       "TS7006": 1,
       "TS4111": 1
     },
-    "src/pages/widgetConfig/widgetSetting/components/WidgetOperate/SubListOperate.tsx": {
-      "TS7006": 1
-    },
     "src/pages/widgetConfig/widgetSetting/components/WidgetPermission.tsx": {
       "TS7031": 3,
       "TS2353": 3
@@ -11153,9 +10784,6 @@
       "TS2769": 2,
       "TS2339": 5,
       "TS7053": 5
-    },
-    "src/pages/widgetConfig/widgetSetting/components/embed/filterDialog.tsx": {
-      "TS7006": 2
     },
     "src/pages/widgetConfig/widgetSetting/components/formula/DateCalc.tsx": {
       "TS7006": 6,
@@ -11306,9 +10934,6 @@
       "TS7006": 3,
       "TS4111": 1
     },
-    "src/pages/widgetConfig/widgetSetting/settings/date.tsx": {
-      "TS7006": 1
-    },
     "src/pages/widgetConfig/widgetSetting/settings/embed.tsx": {
       "TS7006": 7,
       "TS2345": 2,
@@ -11347,13 +10972,6 @@
       "TS2353": 4,
       "TS4111": 1,
       "TS7031": 5
-    },
-    "src/pages/widgetConfig/widgetSetting/settings/relation_search.tsx": {
-      "TS7006": 9,
-      "TS4111": 1,
-      "TS7031": 9,
-      "TS2339": 1,
-      "TS2365": 1
     },
     "src/pages/widgetConfig/widgetSetting/settings/score.tsx": {
       "TS7031": 2,
@@ -11466,9 +11084,6 @@
       "TS18046": 2,
       "TS2322": 2,
       "TS7053": 2
-    },
-    "src/pages/workflow/WorkflowList/components/PauseTimeList/index.tsx": {
-      "TS7006": 1
     },
     "src/pages/workflow/WorkflowList/components/PublishBtn/index.tsx": {
       "TS4111": 3,
@@ -12088,9 +11703,6 @@
       "TS7006": 14,
       "TS4111": 7
     },
-    "src/pages/workflow/WorkflowSettings/Detail/components/UserRange/index.tsx": {
-      "TS7006": 1
-    },
     "src/pages/workflow/WorkflowSettings/Detail/components/VectorKnowledge/index.tsx": {
       "TS7006": 9,
       "TS7053": 1
@@ -12233,9 +11845,6 @@
     "src/pages/workflow/WorkflowSettings/History/components/NodeIcon.tsx": {
       "TS7031": 7,
       "TS7053": 1
-    },
-    "src/pages/workflow/WorkflowSettings/History/components/SerialProcessDialog.tsx": {
-      "TS2339": 7
     },
     "src/pages/workflow/WorkflowSettings/History/components/logDialog.tsx": {
       "TS7006": 10,
@@ -12618,10 +12227,6 @@
       "TS7031": 10,
       "TS2339": 7
     },
-    "src/pages/worksheet/common/ResetAutoNumber/ResetAutoNumber.tsx": {
-      "TS7006": 1,
-      "TS2345": 1
-    },
     "src/pages/worksheet/common/Sheet/GroupFilter/NavGroup.tsx": {
       "TS7006": 11,
       "TS2532": 1
@@ -12745,9 +12350,6 @@
       "TS7006": 7,
       "TS4111": 3
     },
-    "src/pages/worksheet/common/SingleView/ViewComp.tsx": {
-      "TS7006": 1
-    },
     "src/pages/worksheet/common/SingleView/index.tsx": {
       "TS7006": 2
     },
@@ -12774,16 +12376,12 @@
       "TS2353": 1
     },
     "src/pages/worksheet/common/ViewConfig/ViewConfig.tsx": {
-      "TS7006": 15,
+      "TS7006": 14,
       "TS2532": 1,
       "TS7053": 10,
       "TS4111": 9,
       "TS18048": 8,
       "TS2339": 4
-    },
-    "src/pages/worksheet/common/ViewConfig/components/Abstract.tsx": {
-      "TS2345": 1,
-      "TS7006": 1
     },
     "src/pages/worksheet/common/ViewConfig/components/BatchSet.tsx": {
       "TS7006": 26,
@@ -12805,20 +12403,12 @@
       "TS7005": 1,
       "TS7031": 2
     },
-    "src/pages/worksheet/common/ViewConfig/components/Controls.tsx": {
-      "TS7006": 8,
-      "TS7031": 1,
-      "TS4111": 1
-    },
     "src/pages/worksheet/common/ViewConfig/components/DebugConfig/index.tsx": {
       "TS7006": 2,
       "TS2532": 1,
       "TS2345": 1,
       "TS18048": 6,
       "TS2322": 2
-    },
-    "src/pages/worksheet/common/ViewConfig/components/DetailSet.tsx": {
-      "TS7006": 1
     },
     "src/pages/worksheet/common/ViewConfig/components/DisplayControl.tsx": {
       "TS7006": 4,
@@ -12849,9 +12439,6 @@
       "TS2339": 2,
       "TS2322": 1,
       "TS2538": 1
-    },
-    "src/pages/worksheet/common/ViewConfig/components/MapSetting/index.tsx": {
-      "TS7006": 1
     },
     "src/pages/worksheet/common/ViewConfig/components/NavSet.tsx": {
       "TS7006": 3
@@ -13055,10 +12642,6 @@
       "TS7006": 4,
       "TS2339": 1
     },
-    "src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/SegmentList.tsx": {
-      "TS7031": 19,
-      "TS7006": 2
-    },
     "src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/actionColumnUtils.ts": {
       "TS7006": 8,
       "TS4111": 6,
@@ -13097,11 +12680,8 @@
     "src/pages/worksheet/common/ViewConfig/components/fastFilter/DateTimeDataRange/RangeDialog.tsx": {
       "TS7006": 2
     },
-    "src/pages/worksheet/common/ViewConfig/components/fastFilter/DefaultValue/index.tsx": {
-      "TS7006": 1
-    },
     "src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit/DefCom.tsx": {
-      "TS7006": 7,
+      "TS7006": 6,
       "TS2538": 1,
       "TS2532": 1
     },
@@ -13116,18 +12696,12 @@
       "TS2322": 2,
       "TS2345": 2
     },
-    "src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit/FilterControlSettings.tsx": {
-      "TS7006": 1
-    },
     "src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit/NavShowSetting.tsx": {
       "TS7006": 3,
       "TS2345": 1
     },
     "src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit/ShowTypeCom.tsx": {
       "TS7006": 3
-    },
-    "src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit/index.tsx": {
-      "TS7006": 1
     },
     "src/pages/worksheet/common/ViewConfig/components/fastFilter/SearchConfig.tsx": {
       "TS7006": 1,
@@ -13161,9 +12735,6 @@
       "TS7031": 2,
       "TS7053": 1
     },
-    "src/pages/worksheet/common/ViewConfig/components/navGroup/MobileConfig.tsx": {
-      "TS7006": 1
-    },
     "src/pages/worksheet/common/ViewConfig/components/navGroup/NavShow.tsx": {
       "TS7006": 8,
       "TS2339": 8,
@@ -13179,7 +12750,7 @@
       "TS2345": 1
     },
     "src/pages/worksheet/common/ViewConfig/components/navGroup/index.tsx": {
-      "TS7006": 11,
+      "TS7006": 10,
       "TS7034": 1,
       "TS2353": 1,
       "TS2551": 1,
@@ -13251,9 +12822,9 @@
       "TS2322": 1
     },
     "src/pages/worksheet/common/WorkSheetLeft/QuerySheet.tsx": {
-      "TS7006": 7,
-      "TS4111": 9,
-      "TS2551": 2
+      "TS7006": 6,
+      "TS4111": 3,
+      "TS2551": 1
     },
     "src/pages/worksheet/common/WorkSheetLeft/WorkSheetGroup.tsx": {
       "TS7006": 3,
@@ -13482,9 +13053,6 @@
       "TS2339": 1,
       "TS18048": 1
     },
-    "src/pages/worksheet/common/recordInfo/RecordForm/FormHeader.tsx": {
-      "TS7006": 1
-    },
     "src/pages/worksheet/common/recordInfo/RecordForm/FormSection.tsx": {
       "TS7006": 3,
       "TS4111": 3,
@@ -13529,8 +13097,7 @@
     },
     "src/pages/worksheet/common/recordInfo/RecordInfoWrapper.tsx": {
       "TS7006": 2,
-      "TS4111": 9,
-      "TS2339": 1
+      "TS4111": 9
     },
     "src/pages/worksheet/common/recordInfo/WorksheetRecordProvider.tsx": {
       "TS7006": 2
@@ -13665,23 +13232,18 @@
       "TS7006": 11
     },
     "src/pages/worksheet/components/CellControls/index.tsx": {
-      "TS7006": 20,
-      "TS2554": 2,
+      "TS7006": 18,
       "TS7019": 2,
       "TS4111": 20,
       "TS18047": 8,
       "TS7053": 4,
-      "TS2322": 19,
+      "TS2322": 12,
       "TS2464": 1,
       "TS2339": 15,
-      "TS2345": 2,
       "TS2571": 2,
       "TS18048": 5,
       "TS2531": 2,
       "TS2769": 1
-    },
-    "src/pages/worksheet/components/ChangeSheetLayout.tsx": {
-      "TS7006": 1
     },
     "src/pages/worksheet/components/ChildTable/ChildTable.tsx": {
       "TS7006": 36,
@@ -14082,9 +13644,6 @@
       "TS2533": 1,
       "TS2322": 1
     },
-    "src/pages/worksheet/components/WorksheetRecordLog/WorksheetRecordLogDialog.tsx": {
-      "TS2571": 1
-    },
     "src/pages/worksheet/components/WorksheetRecordLog/WorksheetRocordLog.tsx": {
       "TS7034": 1,
       "TS7006": 20,
@@ -14155,9 +13714,6 @@
     },
     "src/pages/worksheet/components/WorksheetTable/components/DataCell.tsx": {
       "TS7006": 3
-    },
-    "src/pages/worksheet/components/WorksheetTable/components/NoSearch.tsx": {
-      "TS7006": 1
     },
     "src/pages/worksheet/components/WorksheetTable/components/RowHead.tsx": {
       "TS7006": 9,
@@ -14266,9 +13822,6 @@
       "TS2322": 1,
       "TS4111": 1,
       "TS2339": 6
-    },
-    "src/pages/worksheet/pages/ViewShare/ViewSahre.tsx": {
-      "TS7006": 1
     },
     "src/pages/worksheet/pages/ViewShare/index.tsx": {
       "TS2531": 1,
@@ -14484,9 +14037,6 @@
     "src/pages/worksheet/views/GalleryView/components/GalleryCard.tsx": {
       "TS7006": 6
     },
-    "src/pages/worksheet/views/GalleryView/components/GalleryContent.tsx": {
-      "TS7006": 4
-    },
     "src/pages/worksheet/views/GalleryView/components/GalleryGroup.tsx": {
       "TS7006": 5
     },
@@ -14502,9 +14052,6 @@
       "TS7006": 4,
       "TS2345": 1,
       "TS2339": 1
-    },
-    "src/pages/worksheet/views/GalleryView/util.ts": {
-      "TS7006": 8
     },
     "src/pages/worksheet/views/GalleryView/utils/formatGalleryItem.ts": {
       "TS7006": 9,
@@ -14545,11 +14092,6 @@
       "TS2538": 1,
       "TS2322": 2
     },
-    "src/pages/worksheet/views/GunterView/Chart/components/TimeBlock/RecordWrapper.tsx": {
-      "TS7006": 1,
-      "TS4111": 1,
-      "TS2322": 1
-    },
     "src/pages/worksheet/views/GunterView/Chart/components/TimeBlock/index.tsx": {
       "TS7006": 1,
       "TS4111": 5,
@@ -14564,11 +14106,6 @@
       "TS7006": 7,
       "TS2322": 2,
       "TS4111": 4
-    },
-    "src/pages/worksheet/views/GunterView/Chart/components/Today/index.tsx": {
-      "TS7006": 2,
-      "TS4111": 4,
-      "TS2322": 1
     },
     "src/pages/worksheet/views/GunterView/Chart/components/ToolBar/Zoom.tsx": {
       "TS7006": 1,
@@ -14620,17 +14157,8 @@
       "TS4111": 1,
       "TS2322": 1
     },
-    "src/pages/worksheet/views/GunterView/components/GroupContent/index.tsx": {
-      "TS7006": 1,
-      "TS2322": 1
-    },
     "src/pages/worksheet/views/GunterView/components/GunterExport/print.ts": {
       "TS7016": 1
-    },
-    "src/pages/worksheet/views/GunterView/components/RecordInfo/index.tsx": {
-      "TS7006": 5,
-      "TS4111": 2,
-      "TS2322": 1
     },
     "src/pages/worksheet/views/GunterView/components/SelectionIndicator/index.tsx": {
       "TS7006": 4,
@@ -14979,9 +14507,6 @@
       "TS2741": 1,
       "TS2322": 1
     },
-    "src/router/SegmentPrefixGuard.tsx": {
-      "TS7006": 1
-    },
     "src/router/genRouteComponent.tsx": {
       "TS7006": 4,
       "TS7034": 1,
@@ -15004,9 +14529,6 @@
     },
     "src/router/withRouter.tsx": {
       "TS7006": 2
-    },
-    "src/router/withTitle.tsx": {
-      "TS7006": 1
     }
   }
 }

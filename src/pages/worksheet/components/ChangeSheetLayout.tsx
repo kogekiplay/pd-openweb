@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import Trigger from '@rc-component/trigger';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
@@ -44,7 +45,19 @@ const PopupCon = styled.div`
   }
 `;
 
-export default function LayoutChangedIcon(props) {
+type LayoutAction = { closePopup: () => void; isApplyAll?: boolean | undefined };
+type LayoutChangedIconProps = {
+  className?: string;
+  style?: CSSProperties;
+  title?: ReactNode;
+  description?: ReactNode;
+  isSheetView?: boolean;
+  onSave?: ((action: LayoutAction) => void) | undefined;
+  onCancel?: ((action: LayoutAction) => void) | undefined;
+  applyToAllChecked?: boolean;
+};
+
+export default function LayoutChangedIcon(props: LayoutChangedIconProps) {
   const {
     className,
     style,

@@ -5,17 +5,26 @@ import PropTypes from 'prop-types';
 import { Icon } from 'ming-ui';
 import { DateTimeRange } from 'ming-ui/components/NewDateTimePicker';
 
-const DateRange = props => {
+type DateRangeProps = {
+  from?: number | undefined;
+  type?: number | undefined;
+  disabled?: boolean | undefined;
+  value?: string | undefined;
+  onChange: (value: string) => void;
+  [key: string]: unknown;
+};
+
+const DateRange = (props: DateRangeProps) => {
   const { type, disabled, value: originValue, onChange } = props;
 
-  const handleChange = value => {
+  const handleChange = (value: '' | readonly [moment.Moment | null, moment.Moment | null] | string) => {
     const formatText = type === 17 ? 'YYYY-MM-DD' : 'YYYY-MM-DD HH:mm';
 
     if (value) {
-      value = JSON.stringify([value[0].format(formatText), value[1].format(formatText)]);
+      value = JSON.stringify([(value[0] as moment.Moment).format(formatText), (value[1] as moment.Moment).format(formatText)]);
     }
 
-    onChange(value);
+    onChange(value as string);
   };
 
   const duration = useCallback(() => {

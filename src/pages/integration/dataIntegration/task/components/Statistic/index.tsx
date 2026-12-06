@@ -51,8 +51,8 @@ const StatisticContent = styled.div`
 
 let ajaxPromise: ApiResult | null | undefined;
 
-export default ({ projectId, flag }: { projectId?: string; [key: string]: any }) => {
-  const [statisticData, setStatisticData] = useState({});
+export default ({ projectId, flag }: { projectId?: string; flag?: unknown }) => {
+  const [statisticData, setStatisticData] = useState<Partial<Record<'running' | 'stopped' | 'error' | 'toDayReadRecord' | 'toDayWriteRecord', number>>>({});
 
   useEffect(() => {
     if (ajaxPromise) ajaxPromise.abort();

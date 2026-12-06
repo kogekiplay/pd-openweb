@@ -7,6 +7,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { reportTypes } from 'statistics/Charts/common';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import WidgetColor from 'src/pages/widgetConfig/widgetSetting/components/WidgetColor';
 import { formatNumberFromInput } from 'src/utils/control';
 
@@ -378,7 +379,7 @@ export default class AuxiliaryLine extends Component<any, any> {
     const { isPile, isPerPile, isAccumulate } = displaySetup;
     const defaultConfig = {
       controlId: (yaxisList[0] || {}).controlId,
-      color: '#1677ff',
+      color: PLATFORM_PRIMARY,
       style: 1,
       showName: false,
       value: undefined,

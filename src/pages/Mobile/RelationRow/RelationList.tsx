@@ -32,6 +32,7 @@ class RelationList extends Component<any, any> {
   override componentDidUpdate(prevProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (prevProps.controlId !== this.props.controlId) {
+        this.onSearch.cancel();
         this.props.reset && this.props.reset();
         this.setState({
           keywords: '',
@@ -41,6 +42,7 @@ class RelationList extends Component<any, any> {
     }
   }
   override componentWillUnmount() {
+    this.onSearch.cancel();
     this.props.reset && this.props.reset();
   }
 

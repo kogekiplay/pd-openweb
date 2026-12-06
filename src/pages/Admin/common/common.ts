@@ -32,7 +32,7 @@ AdminCommon.getAuthority = async () => {
     return [PERMISSION_ENUM.NOT_MEMBER]; //不是组织成员
   }
 
-  const myPermissions = getMyPermissions(Config.projectId);
+  const myPermissions = getMyPermissions(Config.projectId!);
 
   if (myPermissions.length) {
     const showManager = hasBackStageAdminAuth({ myPermissions });
@@ -56,7 +56,7 @@ AdminCommon.getAuthority = async () => {
 
 AdminCommon.freeUpdateDialog = () => {
   upgradeVersionDialog({
-    projectId: Config.project.projectId,
+    projectId: Config.project!.projectId,
     explainText: _l('请升级至付费版解锁开启'),
     isFree: true,
   });

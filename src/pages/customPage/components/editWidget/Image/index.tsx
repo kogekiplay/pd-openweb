@@ -37,7 +37,28 @@ const ContentWrap = styled.div`
   }
 `;
 
-export default props => {
+type ImageWidgetProps = {
+  editable?: boolean;
+  widget: {
+    componentConfig?: {
+      name?: string;
+      url?: string;
+      previewUrl?: string;
+      showType?: number;
+      showName?: boolean;
+      action?: number;
+      openMode?: number;
+      linkUrl?: string;
+      fill?: number;
+      imageUploadLoading?: boolean;
+    };
+  };
+  themeColor?: string;
+  customPageConfig?: { pageStyleType?: string };
+  [key: string]: unknown;
+};
+
+export default (props: ImageWidgetProps) => {
   const { editable, widget, themeColor, customPageConfig = {} } = props;
   const { componentConfig = {} } = widget;
   const {

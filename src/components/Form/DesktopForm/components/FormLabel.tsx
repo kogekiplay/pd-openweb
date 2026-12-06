@@ -85,7 +85,7 @@ function FormLabel({
         >
           <span>
             {errorMessage}
-            <i className="icon-close mLeft6 Bold delIcon" onClick={() => updateErrorState(false, item.controlId)} />
+            <Icon icon="close" className="mLeft6 Bold delIcon" onClick={() => updateErrorState(false, item.controlId)} />
           </span>
           <i className="customFormErrorArrow" />
         </div>
@@ -108,7 +108,7 @@ function FormLabel({
       >
         {loadingItems[item.controlId] ? (
           <div className="requiredBtnBox">
-            <i className="icon-loading_button customFormItemLoading textTertiary" />
+            <Icon icon="loading_button" className="customFormItemLoading textTertiary" />
           </div>
         ) : (
           item.required &&

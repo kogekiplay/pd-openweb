@@ -19,7 +19,17 @@ import NotFoundRedirect from './NotFoundRedirect';
  * tools/verify-router-matching.ts 的例外表放行这几条差异，前提就是这个守卫
  * 真的存在 —— 那里写了「没写守卫就是骗自己」。改这里之前先看那段注释。
  */
-export default function SegmentPrefixGuard(props) {
+export default function SegmentPrefixGuard(props: {
+  param: string;
+  prefix: string;
+  allowExact?: readonly string[] | undefined;
+  sensitive?: boolean | undefined;
+  component: React.ElementType;
+  fallback?: React.ElementType | undefined;
+  emptyFallback?: boolean | undefined;
+  match?: { params: Record<string, string | undefined> } | undefined;
+  [key: string]: unknown;
+}) {
   const {
     param,
     prefix,
@@ -31,7 +41,7 @@ export default function SegmentPrefixGuard(props) {
     match,
     ...rest
   } = props;
-  const raw = _.get(match, ['params', param]);
+  const raw = _.get(match, ['params', param]) as string | undefined;
 
   // param 压根不存在，说明命中的是同一条路由里【不带该参数的静态路径】
   //（例如 user 路由的 path 是 ['/user', '/:userSeg']，访问 /user 时会命中前者，

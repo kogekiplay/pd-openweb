@@ -13,7 +13,7 @@ import SearchInput from 'src/pages/AppHomepage/AppCenter/components/SearchInput'
 import DropOption from 'src/pages/Role/PortalCon/components/DropOption';
 import * as actions from 'src/pages/Role/PortalCon/redux/actions';
 import { AddWrap, WrapNav, WrapTableCon } from 'src/pages/Role/style';
-import type { RootState } from 'src/redux/types';
+import type { AppDispatch, RootState } from 'src/redux/types';
 import { getTranslateInfo } from 'src/utils/app';
 import PendingReview from './PendingReview';
 import User from './User';
@@ -80,17 +80,32 @@ const list = [
   },
 ];
 
-const getTranslatedRoleInfo = (appId: string, role: Record<string, any> = {}) =>
+type Role = { roleId: string; name?: string; description?: string; isDefault?: boolean };
+type QuickTag = { roleId: string; tab: 'user' | 'roleSet' };
+type Portal = Omit<RootState['portal'], 'roleList'> & { roleList: Role[] };
+type UserConProps = {
+  appId: string;
+  canEditApp?: boolean | undefined;
+  portal: Portal;
+  setPortalRoleList: (roles: Role[]) => unknown;
+  setFastFilters: (filters?: Parameters<typeof actions.setFastFilters>[0]) => unknown;
+  setQuickTag: (tag: QuickTag) => unknown;
+  [key: string]: unknown;
+};
+type UserConState = { roleId: string; navList: Role[]; keywords: string };
+type RoleOption = { value: number; text: string; type?: string };
+
+const getTranslatedRoleInfo = (appId: string, role: Partial<Role> = {}) =>
   getTranslateInfo(appId, null, role.roleId);
 
-const getTranslatedRoleName = (appId: string, role: Record<string, any> = {}) =>
-  getTranslatedRoleInfo(appId, role).name || role.name;
+const getTranslatedRoleName = (appId: string, role: Partial<Role> = {}) =>
+  (getTranslatedRoleInfo(appId, role) as { name?: string }).name || role.name;
 
-const getTranslatedRoleDescription = (appId: string, role: Record<string, any> = {}) =>
-  getTranslatedRoleInfo(appId, role).description || role.description;
+const getTranslatedRoleDescription = (appId: string, role: Partial<Role> = {}) =>
+  (getTranslatedRoleInfo(appId, role) as { description?: string }).description || role.description;
 
-class Con extends React.Component<any, any> {
-  constructor(props) {
+class Con extends React.Component<UserConProps, UserConState> {
+  constructor(props: UserConProps) {
     super(props);
     this.state = {
       roleId: 'all',
@@ -99,7 +114,7 @@ class Con extends React.Component<any, any> {
     };
   }
   override componentDidMount() {
-    const { portal = {} } = this.props;
+    const { portal = {} as Portal } = this.props;
     const { roleList = [], quickTag } = portal;
     const listType = _.get(this.props, ['match', 'params', 'listType']);
 
@@ -116,9 +131,9 @@ class Con extends React.Component<any, any> {
     });
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: UserConProps) {
     if (!shallowEqual(prevProps, this.props)) {
-      const { portal = {} } = prevProps;
+      const { portal = {} as Portal } = prevProps;
       const { roleList = [] } = portal;
 
       if (!_.isEqual(this.props.portal.roleList, roleList)) {
@@ -139,7 +154,7 @@ class Con extends React.Component<any, any> {
 
   renderCon = () => {
     const { roleId } = this.state;
-    const { portal = {} } = this.props;
+    const { portal = {} as Portal } = this.props;
     const { appId } = this.props;
     const { commonCount = 0, count = 0 } = portal;
     const role = this.props.portal.roleList.find(o => o.roleId === roleId) || {};
@@ -158,8 +173,8 @@ class Con extends React.Component<any, any> {
         );
     }
   };
-  delDialog = data => {
-    const { portal = {}, appId, setPortalRoleList, setFastFilters } = this.props;
+  delDialog = (data: Role) => {
+    const { portal = {} as Portal, appId, setPortalRoleList, setFastFilters } = this.props;
     const { roleList = [] } = portal;
     return Dialog.confirm({
       title: <span className="Red">{_l('你确认删除此角色吗？')}</span>,
@@ -191,7 +206,7 @@ class Con extends React.Component<any, any> {
   };
   renderNav = () => {
     const { navList = [], roleId, keywords = '' } = this.state;
-    const { portal = {}, appId, canEditApp } = this.props;
+    const { portal = {} as Portal, appId, canEditApp } = this.props;
     const { commonCount = 0, unApproveCount = 0, roleCountList = [], roleList = [] } = portal;
     return (
       <React.Fragment>
@@ -249,7 +264,7 @@ class Con extends React.Component<any, any> {
               <div className="TxtCenter textTertiary mTop20">{_l('无相关角色')}</div>
             ) : (
               navList.map((o, index) => {
-                let optList = [];
+                let optList: RoleOption[] = [];
                 optList = [
                   ...optList,
                   {
@@ -303,7 +318,7 @@ class Con extends React.Component<any, any> {
                       {optList.length > 0 && (
                         <DropOption
                           dataList={optList}
-                          onAction={it => {
+                          onAction={(it: RoleOption) => {
                             if (it.value === 1) {
                               this.props.setQuickTag({ roleId: o.roleId, tab: 'roleSet' });
                             } else if (it.value === 2) {
@@ -312,7 +327,7 @@ class Con extends React.Component<any, any> {
                           }}
                         />
                       )}
-                      {num > 0 && <span className="num">{num}</span>}
+                      {num! > 0 && <span className="num">{num}</span>}
                     </div>
                     {!!roleDescription && (
                       <Tooltip title={roleDescription}>
@@ -356,6 +371,6 @@ class Con extends React.Component<any, any> {
 const mapStateToProps = (state: RootState) => ({
   portal: state.portal,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: AppDispatch) => bindActionCreators(actions, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(Con);

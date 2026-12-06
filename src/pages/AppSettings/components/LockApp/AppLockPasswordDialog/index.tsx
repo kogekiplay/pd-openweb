@@ -3,7 +3,7 @@ import { Input } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Button, Dialog, VerifyPasswordInput } from 'ming-ui';
+import { Button, Dialog, Icon, VerifyPasswordInput } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import functionWrap from 'ming-ui/components/FunctionWrap';
 import { captcha } from 'ming-ui/functions';
@@ -203,7 +203,7 @@ function LockApp(props) {
             }}
           >
             <Tooltip title={_l('编辑')} placement="bottom">
-              <i className="icon-edit textTertiary Font14" />
+              <Icon icon="edit" className="textTertiary Font14" />
             </Tooltip>
           </IconWrap>
           <IconWrap>
@@ -214,7 +214,7 @@ function LockApp(props) {
                   alert(_l('复制成功'));
                 }}
               >
-                <i className="icon-content-copy Font14" />
+                <Icon icon="content-copy" className="Font14" />
               </span>
             </Tooltip>
           </IconWrap>

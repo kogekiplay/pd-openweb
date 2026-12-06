@@ -3,7 +3,17 @@ import GalleryCard from './GalleryCard';
 import GalleryGroup from './GalleryGroup';
 
 // 按当前视图是否开启分组，选择普通卡片列表或分组卡片列表。
-const GalleryContent = props => {
+type GalleryProps = {
+  base?: { viewId?: string | undefined } | undefined;
+  galleryview?: { gallery?: Array<{ key?: string; rowid?: string }> | undefined } | undefined;
+  views?: ReadonlyArray<{ viewId?: string | undefined; advancedSetting?: object | undefined }> | undefined;
+  opKeys?: unknown;
+  setOpKeys?: unknown;
+  cardWidth?: number | undefined;
+  [key: string]: unknown;
+};
+
+const GalleryContent = (props: GalleryProps) => {
   const { base = {}, galleryview = {}, views = [], opKeys, setOpKeys, cardWidth } = props;
   const { gallery = [] } = galleryview;
   const currentView = views.find(o => o.viewId === base.viewId) || {};

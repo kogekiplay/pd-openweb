@@ -22,12 +22,12 @@ const GlobalSearchSideCon = styled.ul`
     line-height: 14px;
     height: 14px;
     padding-left: 10px;
-    border-left: 2px solid var(--color-white);
+    border-left: 2px solid transparent;
   }
   .sideItem:hover {
     background: var(--color-background-secondary);
     span {
-      border-left: 2px solid var(--color-background-secondary);
+      border-left: 2px solid transparent;
     }
   }
   .sideItem.current {

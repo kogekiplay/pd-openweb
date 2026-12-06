@@ -279,6 +279,11 @@
     border-radius: 50%;
     background-color: var(--color-text-disabled);
     color: var(--color-white);
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -9px;
+    }
   }
   .batchOptChecked {
     background-color: var(--color-primary);

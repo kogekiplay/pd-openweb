@@ -1,6 +1,7 @@
 import update from 'immutability-helper';
 import _ from 'lodash';
 import { addRecord, delRecord, updateMultiSelectBoard, updateRecord } from 'worksheet/redux/reducers/boardView';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import type { ReduxAction } from 'src/redux/types';
 
 export const base = (state = {}, action: ReduxAction) => {
@@ -139,7 +140,7 @@ export const isCharge = (state = false, action: ReduxAction<{ value: boolean }>)
   }
 };
 
-export const appColor = (state = '#1677ff', action: ReduxAction) => {
+export const appColor = (state = PLATFORM_PRIMARY, action: ReduxAction) => {
   switch (action.type) {
     case 'MOBILE_APP_COLOR':
       return action.value;

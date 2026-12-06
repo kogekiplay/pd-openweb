@@ -16,14 +16,25 @@ import { EDIT_TYPE_CONFIG, sysRoleType } from '../config';
 import openImg from '../img/open.gif';
 import { DividerVertical, IconWrap, RoleDebugSwitch, TopBar, WrapOpenPortalBtn, WrapPop, WrapTabCon } from './style';
 
-export default function RoleHeader(props) {
+type RoleHeaderProps = {
+  appDetail?: { projectId?: string; permissionType?: number; isLock?: boolean; iconColor?: string; name?: string; iconUrl?: string } | undefined;
+  editType?: number | undefined;
+  isOpenPortal?: boolean | undefined;
+  roleDebug?: boolean | undefined;
+  match?: { params: { appId: string } };
+  handleChangePage: (proceed: () => void) => void;
+  onChangeStates: (changes: { editType?: number; isOpenPortal?: boolean; roleDebug?: boolean }, done?: () => void) => void;
+  [key: string]: unknown;
+};
+
+export default function RoleHeader(props: RoleHeaderProps) {
   const { appDetail = {}, editType, isOpenPortal, roleDebug, handleChangePage, onChangeStates } = props;
   const { projectId = '' } = appDetail;
   const {
     match: {
       params: { appId },
     },
-  } = props;
+  } = props as RoleHeaderProps & { match: NonNullable<RoleHeaderProps['match']> };
   const editApp = canEditApp(appDetail.permissionType, appDetail.isLock);
   const editUser = canEditData(appDetail.permissionType);
   const canEnterPortal = editApp || editUser;
@@ -173,7 +184,7 @@ export default function RoleHeader(props) {
           </WrapOpenPortalBtn>
         </Trigger>
       )}
-      {sysRoleType.concat(200).includes(appDetail.permissionType) &&
+      {sysRoleType.concat(200).includes(appDetail.permissionType!) &&
         editType !== 1 &&
         appDetail.permissionType !== 1 && (
           <Fragment>

@@ -10,11 +10,40 @@ import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import { getTranslateInfo } from 'src/utils/app';
 import { pathCompletion } from 'src/utils/common';
 import { controlState } from 'src/utils/control';
+import type { FormControl } from 'src/utils/controlTypes';
 import { dateConvertToUserZone } from 'src/utils/project';
 import { handleChangeOwner } from '../changeOwner';
 import { updateRecordOwner } from '../crtl';
 
-export default function FormHeader(props) {
+type RecordAccount = { accountId?: string; avatar?: string; fullname?: string };
+type FormHeaderProps = {
+  recordbase: { worksheetId: string; recordId: string; recordTitle?: React.ReactNode; isSmall?: boolean; editLockedUser?: RecordAccount };
+  recordinfo: {
+    allowEdit?: boolean;
+    projectId?: string;
+    ownerAccount?: RecordAccount;
+    worksheetName?: string;
+    createTime?: string;
+    updateTime?: string;
+    createAccount?: RecordAccount;
+    editAccount?: RecordAccount;
+    formData: FormControl[];
+    appId: string;
+    entityName?: string;
+    isLock?: boolean;
+  };
+  view?: { controls?: string[] } | undefined;
+  updateRecordDialogOwner: (account: unknown, record: unknown) => void;
+  sheetSwitchPermit?: Parameters<typeof isOpenPermit>[1];
+  viewId?: string | undefined;
+  maskinfo?: { maskPermissions?: Record<string, boolean>; handleUnMask?: () => void } | undefined;
+  from?: number | undefined;
+  isLock?: boolean | undefined;
+  isRecordLock?: boolean | undefined;
+  hideFormHeader?: boolean | undefined;
+};
+
+export default function FormHeader(props: FormHeaderProps) {
   const {
     isLock,
     hideFormHeader,
@@ -70,7 +99,7 @@ export default function FormHeader(props) {
 
   let isOpenLogs = true;
 
-  if (!isOpenPermit(permitList.recordLogSwitch, sheetSwitchPermit, viewId)) {
+  if (!isOpenPermit(permitList.recordLogSwitch, sheetSwitchPermit as Parameters<typeof isOpenPermit>[1], viewId)) {
     isOpenLogs = false;
   }
 
@@ -116,7 +145,7 @@ export default function FormHeader(props) {
                       handleChangeOwner({
                         recordId,
                         appId,
-                        ownerAccountId: ownerAccount.accountId,
+                        ownerAccountId: ownerAccount.accountId!,
                         projectId,
                         target: ownerRef.current,
                         changeOwner: async (_users, accountId) => {
@@ -140,7 +169,7 @@ export default function FormHeader(props) {
                             alert(_l('修改失败'), 2);
                           }
                         },
-                      });
+                      } as Parameters<typeof handleChangeOwner>[0]);
                     }
                   }}
                 >

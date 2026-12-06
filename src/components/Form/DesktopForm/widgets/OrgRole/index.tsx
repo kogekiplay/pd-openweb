@@ -3,7 +3,7 @@ import { Popover } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { SortableList } from 'ming-ui';
+import { Icon, SortableList } from 'ming-ui';
 import type { SortableRenderItemOptions } from 'ming-ui/components/SortableList';
 import type { SelectedEntityValue } from 'src/utils/controlTypes';
 import { quickSelectRole } from 'ming-ui/functions';
@@ -155,7 +155,7 @@ const OrgRole = props => {
           />
 
           {((enumDefault === 0 && items.length === 1) || enumDefault !== 0) && !disabled && (
-            <i className="icon-minus-square Font16 tagDel" onClick={() => removeOrgRole(item.organizeId)} />
+            <Icon icon="minus-square" className="Font16 tagDel" onClick={() => removeOrgRole(item.organizeId)} />
           )}
         </div>
       </Popover>
@@ -184,7 +184,10 @@ const OrgRole = props => {
           onClick={() => pickOrgRole()}
           ref={pickRef}
         >
-          <i className={enumDefault === 0 && currentValue.length ? 'icon-swap_horiz Font16' : 'icon-plus Font14'} />
+          <Icon
+            icon={enumDefault === 0 && currentValue.length ? 'swap_horiz' : 'plus'}
+            className={enumDefault === 0 && currentValue.length ? 'Font16' : 'Font14'}
+          />
         </div>
       )}
     </div>

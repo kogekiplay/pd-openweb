@@ -133,7 +133,7 @@ export default class UserDetail extends React.Component<UserDetailProps, UserDet
           className="Right textSecondary Hand hoverColorPrimary"
           onClick={() => checkCertification({ isPersonal: true, checkSuccess: this.addFriendConfirm })}
         >
-          <i className="Font14 icon-custom_add_circle TxtMiddle" />
+          <Icon icon="custom_add_circle" className="Font14 TxtMiddle" />
           <span className="mLeft5 TxtMiddle Font12">{_l('添加好友')}</span>
         </span>
       );
@@ -156,9 +156,9 @@ export default class UserDetail extends React.Component<UserDetailProps, UserDet
             }
           >
             <span className="textSecondary Hand hoverColorPrimary">
-              <i className="Font14 icon-check_circle TxtMiddle" />
+              <Icon icon="check_circle" className="Font14 TxtMiddle" />
               <span className="mLeft5 TxtMiddle Font12">{_l('我的好友')}</span>
-              <i className="Font14 mLeft5 icon-moreop TxtMiddle" />
+              <Icon icon="moreop" className="Font14 mLeft5 TxtMiddle" />
             </span>
           </Trigger>
         </div>

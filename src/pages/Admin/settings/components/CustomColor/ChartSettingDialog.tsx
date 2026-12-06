@@ -5,6 +5,7 @@ import cx from 'classnames';
 import styled from 'styled-components';
 import { ColorPicker, Dialog, Icon, Input } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import IllustrationTrigger from './IllustrationTrigger';
 
 const CustomChartContentWrap = styled.div`
@@ -209,7 +210,7 @@ const CustomColorsWrap = styled.div`
   }
 `;
 
-const DEFAULT_COLOR = '#1677ff';
+const DEFAULT_COLOR = PLATFORM_PRIMARY;
 
 const isWhite = color => new TinyColor(color).toHexString() === '#ffffff';
 

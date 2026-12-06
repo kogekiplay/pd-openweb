@@ -18,7 +18,7 @@ const Con = styled.div`
   }
 `;
 
-export default function NoSearch(props) {
+export default function NoSearch(props: { keyWords?: string | undefined; columnHeadHeight?: number | undefined }) {
   const { columnHeadHeight = 34 } = props;
   return (
     <Con style={{ top: columnHeadHeight }}>

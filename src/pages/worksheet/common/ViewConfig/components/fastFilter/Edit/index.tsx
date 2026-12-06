@@ -6,7 +6,12 @@ import { Wrap } from './style';
 const EditContentWithErrorBoundary = ErrorBoundary.wrap(EditContent);
 
 // 快速筛选右侧编辑弹层外壳，内容区单独包 ErrorBoundary 避免配置项异常影响整个视图设置。
-function EditFastFilter(props) {
+function EditFastFilter(props: {
+  showFastFilter?: boolean | undefined;
+  saveViewSetLoading?: boolean | undefined;
+  onClose?: (() => void) | undefined;
+  [key: string]: unknown;
+}) {
   const { showFastFilter, saveViewSetLoading, onClose } = props;
 
   if (!showFastFilter) {

@@ -4,7 +4,16 @@ import { DropdownPlaceholder } from '../styled';
 import OtherField from '../widgetSetting/components/DynamicDefaultValue/components/OtherField';
 import SelectFields from '../widgetSetting/components/DynamicDefaultValue/components/SelectFields';
 
-export default function DropdownSelectFields(props) {
+type DropdownSelectFieldsProps = {
+  data: React.ComponentProps<typeof SelectFields>['data'];
+  value?: unknown;
+  placeholder?: React.ReactNode;
+  onChange: NonNullable<React.ComponentProps<typeof SelectFields>['onClick']>;
+  dynamicValue?: NonNullable<React.ComponentProps<typeof OtherField>['item']>[] | undefined;
+  [key: string]: unknown;
+};
+
+export default function DropdownSelectFields(props: DropdownSelectFieldsProps) {
   const { value, placeholder, onChange, dynamicValue = [] } = props;
 
   const renderPlaceholder = () => {

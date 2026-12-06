@@ -3,6 +3,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
 import Trigger from '@rc-component/trigger';
+import { Icon } from 'ming-ui';
 import calendar from 'src/api/calendar';
 import taskCenter from 'src/api/taskCenter';
 import * as cardSender from '../../utils/cardSender';
@@ -184,7 +185,7 @@ export default class CardToolbar extends Component<CardToolbarProps, CardToolbar
             })}
             onClick={this.handleOpen.bind(this, item)}
           >
-            <i className={item.icon} />
+            <Icon icon={item.icon} />
             <div className="menuItem-text">{item.name}</div>
           </div>
         ))}
@@ -211,7 +212,7 @@ export default class CardToolbar extends Component<CardToolbarProps, CardToolbar
         getPopupContainer={() => document.querySelector('.ChatPanel-wrapper') as HTMLElement}
       >
         <div className={cx('ChatPanel-addToolbar addToolbarHover')}>
-          <i className="icon-plus" />
+          <Icon icon="plus" />
         </div>
       </Trigger>
     );

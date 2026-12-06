@@ -24,7 +24,7 @@ export default function MobileMapView(props: Props) {
     _.find(setSysWorkflowTimeControlFormat(controls, sheetSwitchPermit), item => item.controlId === viewControl);
 
   if (!isHaveSelectControl) {
-    return <ViewErrorPage icon="location_map" viewName={view.name + _l('视图')} color="#EB2F96" />;
+    return <ViewErrorPage icon="location_map" viewName={view.name + _l('视图')} color="var(--color-error)" />;
   }
 
   return (

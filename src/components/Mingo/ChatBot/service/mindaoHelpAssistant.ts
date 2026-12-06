@@ -1,6 +1,12 @@
 import { FAST_GPT_CONFIG } from 'src/utils/enum';
 
-export default async function mindaoHelpAssignment({ chatId, messages, abortController }) {
+type HelpRequest = {
+  chatId: string;
+  messages: readonly { role?: string; content?: unknown }[];
+  abortController?: AbortController;
+};
+
+export default async function mindaoHelpAssignment({ chatId, messages, abortController }: HelpRequest) {
   const response = await fetch(`${FAST_GPT_CONFIG.baseUrl}/v1/chat/completions`, {
     method: 'POST',
     headers: {
@@ -12,7 +18,7 @@ export default async function mindaoHelpAssignment({ chatId, messages, abortCont
       stream: true,
       messages: messages.filter(item => item.role === 'user').slice(-1),
     }),
-    signal: abortController?.signal,
+    signal: abortController?.signal!,
   });
   return response;
 }

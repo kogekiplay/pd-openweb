@@ -108,7 +108,7 @@ const WidgetContent = styled.div`
   }
   .layoutInfo {
     color: var(--color-white);
-    background: #2d3239;
+    background: var(--color-background-inverse);
     padding: 5px 10px;
     position: absolute;
     right: 10px;

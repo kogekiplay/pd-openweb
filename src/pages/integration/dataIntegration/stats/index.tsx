@@ -5,7 +5,8 @@ import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
 import { Dropdown, LoadDiv } from 'ming-ui';
-import { currentThemeMode } from 'src/common/theme/applyThemeVars';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import StatsAjax from 'src/pages/integration/api/stats.js';
 import loadingSvg from 'src/pages/Admin/app/useAnalytics/components/loading.svg';
 import SearchInput from 'src/pages/AppHomepage/AppCenter/components/SearchInput';
@@ -30,7 +31,8 @@ export default function (props) {
   const g2plotComponent = useRef({});
   const lineChartRef = useRef<{ destroy: () => void } | null>(null);
   const cache = useRef({});
-  const [themeMode, setThemeMode] = useState(() => currentThemeMode());
+  const [isDark, setIsDark] = useState(() => isChartDarkMode());
+  const [themeTick, setThemeTick] = useState(0);
   /** 上游 7.5.3：销毁改为经 ref 拿实例，避免模块级变量在多次渲染间残留。
    *  用 `useCallback` 固定身份，才能被卸载 cleanup 的依赖数组安全引用（定义在所有 `useEffect` 之前，避免依赖数组里的 TDZ）。 */
   const destroyChart = useCallback(() => {
@@ -95,21 +97,18 @@ export default function (props) {
     };
   }, [destroyChart]);
 
-  useEffect(() => {
-    if (typeof MutationObserver === 'undefined') return undefined;
-    const observer = new MutationObserver(() => {
-      setThemeMode(currentThemeMode());
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
-    return () => observer.disconnect();
-  }, []);
+  useEffect(
+    () =>
+      subscribeChartThemeChange(() => {
+        setIsDark(isChartDarkMode());
+        setThemeTick(n => n + 1);
+      }),
+    [],
+  );
 
   useEffect(() => {
     chantRef.current && g2plotComponent.current.value && renderChart(history);
-  }, [chantRef.current, g2plotComponent.current.value, history, themeMode]);
+  }, [chantRef.current, g2plotComponent.current.value, history, isDark, themeTick]);
 
   useEffect(() => {
     cache.current = { dimension, sort, keyWords, startTime, endTime, pageNum };
@@ -196,25 +195,25 @@ export default function (props) {
     });
   };
 
-  const isDark = themeMode === 'dark';
-
   const renderChart = (initChartData = []) => {
     const { Line } = g2plotComponent.current.value;
     destroyChart();
-    const labelFill = readCssVar('--color-text-tertiary') || undefined;
-    const axisLineStroke = readCssVar('--color-border-primary') || undefined;
-    const tickLineFill = readCssVar('--color-border-tertiary') || undefined;
-    const gridLineStroke = readCssVar('--color-border-secondary') || undefined;
-    const primaryColor = readCssVar('--color-primary') || undefined;
-    const sliderBgFill = readCssVar('--color-background-tertiary') || undefined;
-    const sliderLineFill = readCssVar('--color-border-primary') || undefined;
+    const chartTheme = resolveChartThemeTokens({ isDark });
+    const labelFill = chartTheme.axisLabelColor;
+    const axisLineStroke = chartTheme.gridLineColor;
+    const tickLineFill = chartTheme.gridLineColor;
+    const gridLineStroke = chartTheme.gridLineColor;
+    const primaryColor = readCssVar('--color-primary') || PLATFORM_PRIMARY;
+    const sliderBgFill = chartTheme.subtleBackground;
+    const sliderLineFill = chartTheme.gridLineColor;
     const lineChart = new Line(chantRef.current, {
       data: initChartData,
       xField: 'date',
       yField: 'value',
       seriesField: 'category',
       smooth: true,
-      color: ['#61DDAA', primaryColor || '#1677ff'],
+      theme: chartTheme.plotTheme,
+      color: ['#61DDAA', primaryColor],
       xAxis: {
         label: {
           style: { fill: labelFill, opacity: 1 },
@@ -249,8 +248,8 @@ export default function (props) {
         title: v => `${moment(v).format([3, 4].includes(dimension) ? 'MMMDo' : 'MMMDo HH:mm')}`,
         showContent: true,
         domStyles: {
-          'g2-tooltip-list-item': { textAlign: 'left', color: 'var(--color-text-title)' },
-          'g2-tooltip-title': { color: 'var(--color-text-secondary)' },
+          ...chartTheme.tooltipDomStyles,
+          'g2-tooltip-list-item': { ...chartTheme.tooltipDomStyles['g2-tooltip-list-item'], textAlign: 'left' },
         },
       },
       slider: {

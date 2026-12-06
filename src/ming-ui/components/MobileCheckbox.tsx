@@ -3,6 +3,7 @@ import { List } from 'antd-mobile';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import { Checkbox, MobileSearch, PopupWrapper } from 'ming-ui';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import { MAX_OPTIONS_COUNT } from 'src/pages/widgetConfig/config';
 import './less/MobileCheckbox.less';
 
@@ -94,7 +95,7 @@ export default class MobileCheckbox extends Component<any, any> {
 
     selectChecked.forEach(item => {
       if ((item || '').indexOf('add_') > -1) {
-        source.push({ key: item, color: '#1677ff', value: item.split('add_')[1] });
+        source.push({ key: item, color: PLATFORM_PRIMARY, value: item.split('add_')[1] });
       }
     });
 

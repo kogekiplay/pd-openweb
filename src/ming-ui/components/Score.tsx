@@ -68,7 +68,7 @@ class Score extends Component<ScoreProps, ScoreState> {
     type: 'line',
     count: 5,
     score: 0,
-    foregroundColor: '#0085e4',
+    foregroundColor: 'var(--color-primary)',
     backgroundColor: 'var(--color-border-secondary)',
     callback: () => {},
     disabled: false,

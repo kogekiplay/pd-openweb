@@ -226,8 +226,8 @@ export default function orgQuota(props) {
                             _.isNaN(Number(percentValue))
                               ? 'var(--color-border-secondary)'
                               : percentValue > 90
-                                ? { from: '#f44336', to: '#FF5779' }
-                                : { from: '#1677ff ', to: '#4bb2ff' }
+                                ? { from: 'var(--color-error)', to: 'var(--color-error-hover)' }
+                                : { from: 'var(--color-primary)', to: 'var(--color-primary-light)' }
                           }
                           /* antd 6：strokeWidth 已废弃（"[antd: Progress] `strokeWidth` is deprecated.
                              Please use `size` instead."）。line 型的 size 是 [宽, 高]，宽可以给字符串，

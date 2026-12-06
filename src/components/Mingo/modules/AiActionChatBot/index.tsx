@@ -59,7 +59,12 @@ const MingoContentWrap = styled.div`
   flex-direction: column;
   overflow: hidden;
   background:
-    linear-gradient(135deg, rgba(110, 9, 249, 0.08), rgba(55, 29, 255, 0.03), rgba(55, 29, 255, 0.03)),
+    linear-gradient(
+      135deg,
+      var(--color-mingo-transparent-light),
+      var(--color-primary-transparent-light),
+      var(--color-primary-transparent-light)
+    ),
     var(--color-background-primary);
   .sectionName {
     font-weight: bold;

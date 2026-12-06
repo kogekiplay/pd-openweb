@@ -79,6 +79,7 @@ const LOADERS = {
       loader: 'babel-loader',
       options: {
         compact: ENV.isProduction,
+        ...(ENV.isProduction ? { plugins: [path.resolve(__dirname, 'compactGeneratedApi.ts')] } : {}),
       },
     },
   ],
@@ -847,6 +848,14 @@ const getSplitChunksConfig = alonePath => {
           chunks: 'all',
         },
         ...(ENV.isProduction ? {
+          embedLangConfig: {
+            name: 'embed-lang-config',
+            // The HTML bootstraps globals and the embed independently in the same Webpack runtime.
+            chunks: 'all' as const,
+            test: /[\\/]src[\\/]common[\\/]langConfig\.ts$/,
+            enforce: true,
+            priority: 120,
+          },
           asyncMotion: {
             ...createAsyncVendorCacheGroup('async-motion', MOTION_REGEXP),
             chunks: 'all' as const,
@@ -938,6 +947,7 @@ const getSplitChunksConfig = alonePath => {
     cacheGroups: {
       ...ASYNC_VENDOR_CACHE_GROUPS,
       asyncAppIconRecommender,
+      sharedMarkdown: createAsyncVendorCacheGroup(MARKDOWN_CHUNK_NAME, SHARED_MARKDOWN_REGEXP),
       asyncAntdTableSteps: createAsyncVendorCacheGroup('async-antd-table-steps', DESKTOP_ASYNC_ANTD_REGEXP),
       asyncSvg: createAsyncVendorCacheGroup('async-svg', SVG_JS_REGEXP),
       asyncImmutable: createAsyncVendorCacheGroup('async-immutable', IMMUTABLE_REGEXP),
@@ -977,7 +987,11 @@ const getSplitChunksConfig = alonePath => {
 // Output configuration
 const getOutputConfig = alonePath => ({
   filename: ENV.isProduction ? '[name].[contenthash:8].entry.js' : '[name].dev.js',
-  chunkFilename: ENV.isProduction ? '[name].[contenthash:8].chunk.js' : '[name].dev.js',
+  chunkFilename: ENV.isProduction
+    ? chunk => !alonePath && chunk.chunk?.name !== MARKDOWN_CHUNK_NAME
+      ? '[id].[contenthash:8].chunk.js'
+      : '[name].[contenthash:8].chunk.js'
+    : '[name].dev.js',
   path: path.join(PATHS.build, `dist/${alonePath}/pack`.replace('//', '/')),
   sourceMapFilename: ENV.isProduction ? '[name].[contenthash].js.map' : '[name].js.map',
   pathinfo: false,
@@ -995,6 +1009,7 @@ const getCacheConfig = alonePath => ({
     config: [
       __filename,
       path.resolve(PATHS.root, 'CI/webpackCache.ts'),
+      path.resolve(PATHS.root, 'CI/compactGeneratedApi.ts'),
       path.resolve(PATHS.root, '.babelrc'),
       path.resolve(PATHS.root, 'package.json'),
       path.resolve(PATHS.root, 'bun.lock'),

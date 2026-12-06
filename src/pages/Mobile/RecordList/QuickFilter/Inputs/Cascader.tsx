@@ -311,7 +311,7 @@ export default class Cascader extends Component<any, any> {
         </div>
         {!item.isLeaf && (
           <div className="pLeft10 Font16 textTertiary">
-            <i className="icon-arrow-right-border" />
+            <Icon icon="arrow-right-border" />
           </div>
         )}
       </div>
@@ -412,7 +412,7 @@ export default class Cascader extends Component<any, any> {
                           });
                         }}
                       >
-                        <i className="icon-arrow-right-border" />
+                        <Icon icon="arrow-right-border" />
                       </div>
                     </Fragment>
                   )}
@@ -422,7 +422,7 @@ export default class Cascader extends Component<any, any> {
                   <div className="flex ellipsis">{item.label}</div>
                   {!item.isLeaf && (
                     <div className="pLeft10 Font16 textTertiary">
-                      <i className="icon-arrow-right-border" />
+                      <Icon icon="arrow-right-border" />
                     </div>
                   )}
                 </div>
@@ -457,7 +457,7 @@ export default class Cascader extends Component<any, any> {
                       });
                     }}
                   >
-                    <i className="icon-arrow-right-border" />
+                    <Icon icon="arrow-right-border" />
                   </div>
                 </Fragment>
               )}

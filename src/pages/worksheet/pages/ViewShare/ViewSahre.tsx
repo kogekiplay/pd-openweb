@@ -6,7 +6,12 @@ const isMobile = browserIsMobile();
 const LoadableMobileSingleView = lazy(() => import('mobile/components/SingleView'));
 const LoadableSingleView = lazy(() => import('worksheet/common/SingleView'));
 
-const ViewSahre = props => {
+const ViewSahre = (props: {
+  data?: { appId?: string | undefined; worksheetId?: string | undefined; viewId?: string | undefined; [key: string]: unknown } | undefined;
+  showHeader?: string | boolean | (string | null)[] | null | undefined;
+  headerLeft?: React.ReactNode;
+  headerRight?: React.ReactNode;
+}) => {
   const { data, showHeader, headerLeft, headerRight } = props;
   const Component = isMobile ? LoadableMobileSingleView : LoadableSingleView;
   return (
@@ -15,9 +20,9 @@ const ViewSahre = props => {
         showHeader={showHeader !== 'false'}
         headerLeft={headerLeft}
         headerRight={headerRight}
-        appId={data.appId}
-        worksheetId={data.worksheetId}
-        viewId={data.viewId}
+        appId={data!.appId}
+        worksheetId={data!.worksheetId}
+        viewId={data!.viewId}
       />
     </Suspense>
   );

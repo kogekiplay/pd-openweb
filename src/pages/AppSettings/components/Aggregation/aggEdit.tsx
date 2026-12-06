@@ -10,8 +10,8 @@ import { setFavicon } from 'src/utils/app';
 import { VersionProductType } from 'src/utils/enum';
 import { getFeatureStatus } from 'src/utils/project';
 
-export default function AggregationEdit(props) {
-  const { appId, aggTableId } = _.get(props, 'match.params');
+export default function AggregationEdit(props: { match: { params: { appId: string; aggTableId: string } } }) {
+  const { appId, aggTableId } = _.get(props, 'match.params') as typeof props.match.params;
   const [{ loading, projectId, name }, setState] = useSetState<
     Pick<Awaited<ReturnType<typeof homeAppApi.getApp>>, 'projectId' | 'name'> & { loading: boolean }
   >({

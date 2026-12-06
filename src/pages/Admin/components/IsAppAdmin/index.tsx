@@ -16,7 +16,23 @@ const Wrap = styled.div`
   }
 `;
 
-export default function IsAppAdmin(props) {
+type IsAppAdminProps = {
+  appId?: string | undefined;
+  appName?: string | undefined;
+  iconUrl?: string | undefined;
+  iconColor?: string | undefined;
+  createType?: number | undefined;
+  urlTemplate?: string | undefined;
+  projectId?: string | undefined;
+  defaultIcon?: string | undefined;
+  className?: string | undefined;
+  desc?: React.ReactNode;
+  ckeckSuccessCb?: (() => void) | undefined;
+  passCheckManager?: boolean | undefined;
+  [key: string]: unknown;
+};
+
+export default function IsAppAdmin(props: IsAppAdminProps) {
   const {
     appId,
     appName,
@@ -44,7 +60,7 @@ export default function IsAppAdmin(props) {
         onClick={() => {
           if (!appName || appName === _l('已删除')) return;
           if (createType === 1) {
-            window.open(transferExternalLinkUrl(urlTemplate, projectId, appId));
+            window.open(transferExternalLinkUrl(urlTemplate, projectId!, appId!));
           } else {
             if (passCheckManager) {
               window.open(pathCompletion(`/app/${appId}`));
@@ -53,11 +69,11 @@ export default function IsAppAdmin(props) {
 
             checkIsAppAdmin({
               appId,
-              appName: appName,
+              appName: appName!,
               callback: () => {
                 ckeckSuccessCb ? ckeckSuccessCb() : window.open(pathCompletion(`/app/${appId}`));
               },
-            });
+            } as Parameters<typeof checkIsAppAdmin>[0]);
           }
         }}
       >

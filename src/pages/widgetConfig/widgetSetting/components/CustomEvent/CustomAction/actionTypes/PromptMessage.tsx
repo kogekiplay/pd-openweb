@@ -8,9 +8,13 @@ import DynamicDefaultValue from '../../../DynamicDefaultValue';
 import { ALERT_TYPE_OPTIONS } from '../../config';
 import { CustomActionWrap } from '../../style';
 
-export default function PromptMessage(props) {
+export default function PromptMessage(props: {
+  actionData?: { message?: string | undefined; advancedSetting?: { alerttype?: string | undefined }; [key: string]: unknown } | undefined;
+  handleOk: (data: { message: string | undefined; advancedSetting: { alerttype?: string | undefined } }) => void;
+  [key: string]: unknown;
+}) {
   const { actionData = {}, handleOk } = props;
-  const [{ advancedSetting, message, visible }, setState] = useSetState({
+  const [{ advancedSetting, message, visible }, setState] = useSetState<{ message: string | undefined; advancedSetting: { alerttype?: string | undefined }; visible: boolean }>({
     message: actionData.message || '',
     advancedSetting: actionData.advancedSetting || { alerttype: '1' },
     visible: true,
@@ -58,7 +62,7 @@ export default function PromptMessage(props) {
             <span className="Red">*</span>
           </div>
           <DynamicDefaultValue
-            {...props}
+            {...(props as Omit<typeof props, 'actionData'>)}
             data={{
               type: 2,
               advancedSetting: { defsource: message },

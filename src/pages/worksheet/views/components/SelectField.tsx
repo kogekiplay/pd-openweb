@@ -10,7 +10,7 @@ import ConfigureHierarchyView from './configureHierarchyView';
 const VIEW_TYPE_INFO: Record<string, { icon: string; color: string; title: string; detail: string }> = {
   1: {
     icon: 'kanban',
-    color: '#00BCD4',
+    color: 'var(--color-cyan)',
     title: _l('看板视图'),
     detail: _l(
       '选择一个字段，数据将按照此字段中的字段值分组显示在看板中。支持字段：单选、多选、等级、人员、部门、组织角色、关联表记录（单条）',
@@ -18,7 +18,7 @@ const VIEW_TYPE_INFO: Record<string, { icon: string; color: string; title: strin
   },
   2: {
     icon: 'hierarchy',
-    color: '#FF3D3D',
+    color: 'var(--color-error)',
     title: _l('层级'),
     detail: _l(
       '选择一组一对多关系的关联本表的“关联表”字段，数据将按照此字段的父级（单条）、子级（多条）关系来从左往右排列构成树状层级',
@@ -26,19 +26,19 @@ const VIEW_TYPE_INFO: Record<string, { icon: string; color: string; title: strin
   },
   4: {
     icon: 'event',
-    color: '#00C345',
+    color: 'var(--color-success)',
     title: _l('日历视图'),
     detail: _l('选择一个日期类型的字段，数据将按照此字段中的日期显示在日历上。'),
   },
   5: {
     icon: 'gantt',
-    color: '#8A2AEB',
+    color: 'var(--color-mingo)',
     title: _l('甘特图'),
     detail: _l('根据任务时间和任务之间建立的依赖关系全局显示任务安排。'),
   },
   7: {
     icon: 'person_three',
-    color: '#2F4EEB',
+    color: 'var(--color-primary)',
     title: _l('资源视图'),
     detail: _l(
       '选择一个字段作为资源，数据将按照该资源的占用时间显示在时间轴上。支持的字段：选项、等级、人员、部门、组织角色、关联记录（单条、多条）',
@@ -46,7 +46,7 @@ const VIEW_TYPE_INFO: Record<string, { icon: string; color: string; title: strin
   },
   8: {
     icon: 'location_map',
-    color: '#EB2F96',
+    color: 'var(--color-calendar)',
     title: _l('地图'),
     detail: _l('选择一个定位字段，前200条数据将按照此字段中的位置显示在地图中。'),
   },

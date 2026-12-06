@@ -8,7 +8,15 @@ export const SORT_TYPE = {
 };
 const sortTypes = [null, SORT_TYPE.ASC, SORT_TYPE.DESC];
 
-export default function (props) {
+type SortValue = { fieldName?: string | undefined; sortDirection?: string | null | undefined };
+
+export default function (props: {
+  listLoading?: boolean | undefined;
+  sort: SortValue;
+  keyStr: string;
+  txt: import('react').ReactNode;
+  onSort: (value: SortValue) => void;
+}) {
   const { listLoading, sort, keyStr, txt, onSort } = props;
   return (
     <div

@@ -196,7 +196,7 @@
   height: 22px;
 }
 .mdEmotion .mdEmotionTab .tabItem.active {
-  color: #08f;
+  color: var(--color-primary);
   background: var(--color-background-disabled);
 }
 .mdEmotion .mdEmotionWrapper .mdEmotionPanel {

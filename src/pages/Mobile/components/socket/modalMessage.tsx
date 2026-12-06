@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Dialog, Popup } from 'antd-mobile';
 import cx from 'classnames';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import functionWrap from 'ming-ui/components/FunctionWrap';
 
 const ModalWrap = styled(Popup)`
@@ -152,12 +153,12 @@ function MessageComp(props) {
     if (loading) {
       return (
         <div className="notificationIconWrap">
-          <i className="icon-loading_button"></i>
+          <Icon icon="loading_button" />
         </div>
       );
     }
 
-    return <i className={`Font26 TxtMiddle ${type} icon-${getIconName(type)}`}></i>;
+    return <Icon icon={getIconName(type)} className={`Font26 TxtMiddle ${type}`} />;
   };
 
   const getBatchNoticeDescription = ({ finished, total, failed }) => {
@@ -207,7 +208,7 @@ function MessageComp(props) {
           {!duration && (
             <div>
               <span className="closeIcon TxtCenter" onClick={hideModalMessage}>
-                <i className="icon icon-close textTertiary" />
+                <Icon icon="close" className="textTertiary" />
               </span>
             </div>
           )}

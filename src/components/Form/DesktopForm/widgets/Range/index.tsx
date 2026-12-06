@@ -19,7 +19,15 @@ const RangeWrapper = styled.div`
   }
 `;
 
-const Range = props => {
+const Range = (props: {
+  disabled?: boolean | undefined;
+  value?: string | number | undefined;
+  onChange: (value: string) => void;
+  advancedSetting?: { max?: number | string | undefined } | null | undefined;
+  enumDefault?: number | undefined;
+  formItemId?: string | undefined;
+  [key: string]: unknown;
+}) => {
   const { disabled, value = 0, onChange, advancedSetting = {}, enumDefault, formItemId } = props;
   const maxCount = (advancedSetting || {}).max || (enumDefault === 1 ? 5 : 10);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -30,7 +38,7 @@ const Range = props => {
   }, [value]);
 
   useWidgetEvent(
-    formItemId,
+    formItemId!,
     useCallback(data => {
       const { triggerType } = data;
 
@@ -39,14 +47,14 @@ const Range = props => {
           setActiveIndex(1);
           break;
         case 'ArrowRight':
-          setActiveIndex(prevIndex => Math.min(prevIndex + 1, maxCount));
+          setActiveIndex(prevIndex => Math.min(prevIndex + 1, maxCount as number));
           break;
         case 'ArrowLeft':
           setActiveIndex(prevIndex => Math.max(prevIndex - 1, 1));
           break;
         case 'Enter':
           setActiveIndex(prevIndex => {
-            const nextValue = parseInt(valueRef.current || '0') === prevIndex ? 0 : prevIndex;
+            const nextValue = parseInt((valueRef.current || '0') as string) === prevIndex ? 0 : prevIndex;
             onChange(nextValue.toString());
             return prevIndex;
           });
@@ -60,7 +68,7 @@ const Range = props => {
     }, []),
   );
 
-  const handleChange = value => {
+  const handleChange = (value: string) => {
     onChange(value);
   };
 
@@ -75,7 +83,7 @@ const Range = props => {
         from={'recordInfo'}
         data={props}
         hideText={false}
-        score={parseInt(value)}
+        score={parseInt(value as string)}
         disabled={disabled}
         callback={handleChange}
       />

@@ -15,7 +15,7 @@ const Wrap = styled.div`
     & > li span {
       color: var(--color-text-secondary);
       padding-bottom: var(--space-2);
-      border-bottom: 1px solid var(--color-white);
+      border-bottom: 1px solid transparent;
       &.isCur {
         color: var(--color-primary-text);
         border-bottom: 1px solid var(--color-primary);

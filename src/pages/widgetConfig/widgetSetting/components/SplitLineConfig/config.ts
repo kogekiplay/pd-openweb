@@ -26,7 +26,7 @@ export const THEME_COLOR_OPTIONS = [
 
 export const TEXT_COLOR_OPTIONS = [...THEME_COLOR_OPTIONS, '#151515', '#757575'];
 
-export const getBgData = theme => {
+export const getBgData = (theme: string) => {
   const rgbArr = [0.24, 0.16, 0.08].map(item => {
     return (
       'rgb(' +
@@ -44,7 +44,7 @@ export const getBgData = theme => {
   return [...rgbArr, '#fff'];
 };
 
-export const getExpandWidgetIds = (controls: FormControl[] = [], data = {}, from) => {
+export const getExpandWidgetIds = (controls: FormControl[] = [], data: { controlId?: string; sectionId?: string } = {}, from?: number) => {
   const { controlId, sectionId } = data;
   const expandWidgetIds = [];
   const widgets = controls.sort((a, b) => {

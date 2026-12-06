@@ -56,6 +56,7 @@ export const SectionItemWrap = styled.div`
   }
 
   .headerArrowIcon {
+    position: relative;
     flex-shrink: 0;
     width: 20px;
     height: 20px;
@@ -64,6 +65,11 @@ export const SectionItemWrap = styled.div`
     justify-content: center;
     margin-right: 5px !important;
     color: ${props => props.theme} !important;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+    }
     i {
       font-size: var(--font-2xl);
       display: inline-block;

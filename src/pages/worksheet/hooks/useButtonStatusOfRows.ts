@@ -17,13 +17,17 @@ export default function useButtonStatusOfRows(worksheetId: string, rowIds = [], 
 
   useEffect(() => {
     if (!worksheetId || !rowIds.length || !btnIds.length || _.get(window, 'shareState.shareId')) {
-      return;
+      setLoading(false);
+      return undefined;
     }
 
+    let active = true;
     setLoading(true);
     worksheetAjax
       .checkWorksheetRowsBtn({ worksheetId, rowIds, btnIds })
       .then(data => {
+        if (!active) return;
+
         const newStatus: Record<string, boolean> = {};
         data.forEach((item: ButtonStatus) => {
           item.rowIds.forEach((rowId: string) => {
@@ -32,7 +36,16 @@ export default function useButtonStatusOfRows(worksheetId: string, rowIds = [], 
         });
         setButtonsCheckStatus(newStatus);
       })
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (active) setButtonsCheckStatus({});
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [worksheetId, rowIds, btnIds]);
 
   return { buttonsCheckStatus, loading };

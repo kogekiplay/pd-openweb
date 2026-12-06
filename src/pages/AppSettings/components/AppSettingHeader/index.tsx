@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import type { ReactNode } from 'react';
 import cx from 'classnames';
 import { any, bool, element, func, string } from 'prop-types';
 import styled from 'styled-components';
@@ -36,7 +37,25 @@ const HeaderWrap = styled.div`
   }
 `;
 
-export default function AppSettingHeader(props) {
+type HeaderProps = {
+  warpClassName?: string | undefined;
+  title?: ReactNode;
+  showSearch?: boolean | undefined;
+  placeholder?: string | undefined;
+  addIcon?: string | undefined;
+  addBtnName?: ReactNode;
+  needUpgrade?: boolean | undefined;
+  description?: ReactNode;
+  extraElement?: ReactNode;
+  extraTitleElement?: ReactNode;
+  link?: string | undefined;
+  customBtn?: ReactNode;
+  handleSearch?: ((...args: never[]) => void) | undefined;
+  handleAdd?: React.ComponentProps<typeof Button>['onClick'];
+  [key: string]: unknown;
+};
+
+export default function AppSettingHeader(props: HeaderProps) {
   const {
     warpClassName,
     title,
@@ -65,7 +84,7 @@ export default function AppSettingHeader(props) {
         {showSearch && (
           <div className="searchWrap">
             <Icon icon="search" className="Font18 textTertiary" />
-            <Input className="flex" placeholder={_l('搜索') || placeholder} onChange={handleSearch} />
+            <Input className="flex" placeholder={_l('搜索') || placeholder} onChange={handleSearch as React.ComponentProps<typeof Input>['onChange']} />
           </div>
         )}
         {addBtnName ? (

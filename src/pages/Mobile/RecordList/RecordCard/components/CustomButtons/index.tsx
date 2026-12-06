@@ -2,7 +2,7 @@ import { Fragment, memo, useRef } from 'react';
 import cx from 'classnames';
 import { includes, isFunction, isUndefined } from 'lodash';
 import styled from 'styled-components';
-import { SvgIcon } from 'ming-ui';
+import { Icon, SvgIcon } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import RecordAction from 'mobile/components/RecordInfo/RecordAction';
 import { getTranslateInfo } from 'src/utils/app';
@@ -17,7 +17,7 @@ const CustomButtonInCard = styled.div`
   align-items: center;
   gap: 5px;
   padding: 0 var(--space-2);
-  height: 32px;
+  min-height: 36px;
   border-radius: var(--radius-sm);
   ${props => props.disabled && 'opacity: 0.5;'}
   &.operates-text,
@@ -135,17 +135,18 @@ const CustomButtons = props => {
           : undefined;
 
       return (
-        <i
-          className={cx(`icon icon-${button.icon || 'custom_actions'}`, {
+        <Icon
+          icon={button.icon || 'custom_actions'}
+          className={cx({
             textDisabled: !button.showAsPrimary && !button.icon && (!button.color || button.color === 'transparent'),
           })}
-          style={color ? { color } : {}}
+          style={color ? { color } : undefined}
         />
       );
     }
 
     if (!isInCard) {
-      return <i className="icon icon-custom_actions textDisabled" />;
+      return <Icon icon="custom_actions" className="textDisabled" />;
     }
 
     return null;

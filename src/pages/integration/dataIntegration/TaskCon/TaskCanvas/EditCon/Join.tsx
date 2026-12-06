@@ -29,7 +29,7 @@ const PopupWrap = styled.ul`
     .toolTipCon {
       border-radius: var(--radius-sm);
       width: auto;
-      background: var(--color-background-primary);
+      background: var(--color-background-card);
       box-shadow: var(--shadow-lg);
       position: absolute;
       bottom: calc(100% + 11px);
@@ -47,7 +47,7 @@ const PopupWrap = styled.ul`
         height: 0;
         border-left: 10px solid transparent;
         border-right: 10px solid transparent;
-        border-bottom: 10px solid var(--color-white);
+        border-bottom: 10px solid var(--color-background-card);
         transform: rotate(180deg);
         position: absolute;
         bottom: -6px;

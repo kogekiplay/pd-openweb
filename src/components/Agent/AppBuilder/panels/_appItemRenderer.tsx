@@ -44,10 +44,10 @@ const DEFAULT_ICON: Record<string, string> = {
 };
 
 const DEFAULT_COLOR: Record<string, string> = {
-  worksheet: '#277B2B',
-  dashboard: '#3154EC',
-  workspace: '#4CAF50',
-  aiAssistant: '#732ED1',
+  worksheet: 'var(--color-success-solid)',
+  dashboard: 'var(--color-primary)',
+  workspace: 'var(--color-success)',
+  aiAssistant: 'var(--color-mingo)',
 };
 
 // plan 阶段为元素挑的 icon 是 HAP customIcon 字体类（sys_ 前缀），按此 URL 渲染 SVG；
@@ -422,7 +422,7 @@ export default function AppItemListRenderer({
           {group.items.map((item, i) => {
             const type = item.type || fallbackType;
             const badge = panelConfig(TYPE_BADGE, type) || TYPE_BADGE[fallbackType];
-            const color = item.color || panelConfig(DEFAULT_COLOR, type) || '#999';
+            const color = item.color || panelConfig(DEFAULT_COLOR, type) || 'var(--color-text-tertiary)';
             const name = getItemName(item);
 
             return (

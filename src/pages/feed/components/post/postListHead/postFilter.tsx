@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { Dropdown } from 'ming-ui';
+import { Dropdown, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import DateFilter from 'src/components/DateFilter';
 import type { RootState } from 'src/redux/types';
@@ -207,7 +207,7 @@ class HomePostFilter extends React.Component<any, any> {
                 onKeyUp={this.keyupSearchInput}
                 onChange={this.changeSearchKeywords}
               />
-              <i className="icon-search Font16 textTertiary" onClick={this.focusSearchInput} />
+              <Icon icon="search" className="Font16 textTertiary" onClick={this.focusSearchInput} />
             </div>
           </Tooltip>
           <DateFilter
@@ -232,8 +232,9 @@ class HomePostFilter extends React.Component<any, any> {
                   hide: this.props.options.listType === postEnum.LIST_TYPE.ireply,
                 })}
               >
-                <i
-                  className={'icon-calander Font16 ' + (this.props.options.startDate ? 'colorPrimary' : 'textTertiary')}
+                <Icon
+                  icon="calander"
+                  className={cx('Font16', this.props.options.startDate ? 'colorPrimary' : 'textTertiary')}
                 />
               </div>
             </Tooltip>

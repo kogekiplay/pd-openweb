@@ -682,20 +682,4 @@ MingoContent.propTypes = {
 
 export default forwardRef(MingoContent);
 
-/**
- * 打开 mingo 创建工作表
- * @param {Object} params - 参数
- * @param {string} params.worksheetName - 工作表名称
- * @param {string} params.worksheetDescription - 工作表描述
- * @returns {void}
- */
-export function openMingoCreateWorksheet(params) {
-  window.mingoPendingStartTask = { type: MINGO_TASK_TYPE.CREATE_WORKSHEET_ASSIGNMENT, params };
-  localStorage.removeItem(`MINGO_CACHE_CREATE_WORKSHEET_BOT_${get(md, 'global.Account.accountId')}`);
-  if (!isEmpty(params)) {
-    window.createWorksheetParams = params;
-    emitter.emit('MINGO_START_CRETE_WORKSHEET', params);
-  }
-
-  emitter.emit('SET_MINGO_VISIBLE');
-}
+export { openMingoCreateWorksheet } from './config';

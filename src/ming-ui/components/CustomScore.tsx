@@ -125,7 +125,8 @@ class CustomScore extends Component<any, any> {
     const isMobile = isDingTalkPcSlide ? false : browserIsMobile();
     const text = _.get(itemnames[lastScore - 1], 'value') || lastScore;
     const selectColor =
-      (itemcolor.type === 1 ? itemcolor.color : _.get((itemcolor.colors || [])[score - 1], 'value')) || '#FED156';
+      (itemcolor.type === 1 ? itemcolor.color : _.get((itemcolor.colors || [])[score - 1], 'value')) ||
+      'var(--color-yellow-dark)';
 
     return (
       <div className={cx('Score-wrapper customScoreWrap', className)}>

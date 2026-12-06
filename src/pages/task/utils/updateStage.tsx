@@ -61,7 +61,7 @@ export default (taskId: string, controls) => {
       let foregroundColor = 'var(--color-error)';
 
       if (score === 6 || type === 1) {
-        foregroundColor = '#fed156';
+        foregroundColor = 'var(--color-yellow-dark)';
       } else if (score > 6) {
         foregroundColor = 'var(--color-success)';
       }

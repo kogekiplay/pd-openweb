@@ -143,7 +143,7 @@ const ModuleEntry = styled(BaseEntry)`
        12px 要 4.5。图标走 WCAG 非文本那一套（3:1），不必跟着变深。 */
     .fullName,
     .name {
-      color: ${({ textColor, themeColor }) => textColor || themeColor};
+      color: var(--color-primary-text);
     }
     .entryIcon {
       color: ${({ themeColor }) => themeColor};

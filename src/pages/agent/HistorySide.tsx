@@ -161,7 +161,7 @@ export default function HistorySide({
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
-  const [sessions, setSessions] = useState([]);
+  const [sessions, setSessions] = useState<AgentSession[]>([]);
   const [searchVisible, setSearchVisible] = useState(false);
   const [menuOpenId, setMenuOpenId] = useState('');
   const scrollViewRef = useRef<ScrollViewHandle>(null);
@@ -233,7 +233,7 @@ export default function HistorySide({
     onLoadMore: handleLoadMore,
   });
 
-  const doRename = (item, newTitle: string) => {
+  const doRename = (item: AgentSession, newTitle: string) => {
     renameAgentSession(item.sessionId, newTitle)
       .then(resultTitle => {
         setSessions(prev => prev.map(s => (s.sessionId === item.sessionId ? { ...s, title: resultTitle } : s)));
@@ -245,7 +245,7 @@ export default function HistorySide({
       });
   };
 
-  const doDelete = item => {
+  const doDelete = (item: AgentSession) => {
     deleteAgentSession(item.sessionId)
       .then(() => {
         setSessions(prev => prev.filter(s => s.sessionId !== item.sessionId));

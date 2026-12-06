@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ClickAway from 'ming-ui/components/ClickAway';
 import { SelectGroupTrigger } from 'ming-ui/functions/quickSelectGroup';
@@ -369,8 +370,9 @@ class PostCommentInput extends React.Component<any, any> {
                     colorPrimary: this.state.showAttachment,
                   })}
                 >
-                  <i
-                    className="icon-attachment icon-attachment Font18 TxtMiddle"
+                  <Icon
+                    icon="attachment"
+                    className="Font18 TxtMiddle"
                     id={'cm_' + postItem.postID + '_' + postItem.commentID + 'C'}
                   />
                 </span>
@@ -389,8 +391,9 @@ class PostCommentInput extends React.Component<any, any> {
                 </div>
                 <Tooltip title={_l('同时转发此条')}>
                   <span>
-                    <i
-                      className={cx('relayBtn icon-forward2 Font19 colorPrimary', {
+                    <Icon
+                      icon="forward2"
+                      className={cx('relayBtn Font19 colorPrimary', {
                         hoverRelayBtn: !this.state.isReshare,
                       })}
                       onClick={this.handleReshareToggle}

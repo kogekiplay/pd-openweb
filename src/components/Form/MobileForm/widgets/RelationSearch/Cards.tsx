@@ -6,7 +6,14 @@ import RecordCoverCard from '../../components/RelateRecordCards/RecordCoverCard'
 import { getCoverUrl } from '../../tools/utils';
 import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 
-export default function Cards(props) {
+type CardsProps = {
+  controls: FormControl[];
+  records: RecordRow[];
+  setState: (update: (previous: { showAll?: boolean }) => { showAll: boolean }) => void;
+  [key: string]: any;
+};
+
+export default function Cards(props: CardsProps) {
   const {
     loading,
     allowOpenRecord,
@@ -26,8 +33,8 @@ export default function Cards(props) {
     onAdd,
     onOpen,
     disabled,
-  }: { controls: FormControl[]; [key: string]: any } = props;
-  let { records }: { records: RecordRow[]; [key: string]: any } = props;
+  } = props;
+  let { records } = props;
   const showNewRecord = !disabled && allowNewRecord;
 
   if (control.type === 51 && control.enumDefault === 1) {

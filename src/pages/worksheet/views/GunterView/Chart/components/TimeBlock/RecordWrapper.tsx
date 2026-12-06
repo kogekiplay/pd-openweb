@@ -12,7 +12,7 @@ import RecordBlock from './RecordBlock';
 
 const LoadableRecordInfo = lazy(() => import('worksheet/views/GunterView/components/RecordInfo'));
 let RecordWrapper = class RecordWrapper extends Component<any, any> {
-  constructor(props) {
+  constructor(props: { [key: string]: unknown; gunterView?: object }) {
     super(props);
     this.state = {
       recordInfoVisible: false,
@@ -20,7 +20,7 @@ let RecordWrapper = class RecordWrapper extends Component<any, any> {
   }
 
   handleClick = () => {
-    if (this.props.scrollController.recordDragging) {
+    if ((this.props as { scrollController: { recordDragging: boolean } }).scrollController.recordDragging) {
       return;
     }
 
@@ -84,5 +84,5 @@ RecordWrapper = connect(
     ..._.pick(state.sheet, ['isCharge', 'base', 'worksheetInfo', 'controls', 'sheetSwitchPermit']),
   }),
   dispatch => bindActionCreators(actions, dispatch),
-)(withGunterScroll(RecordWrapper));
+)(withGunterScroll(RecordWrapper)) as unknown as typeof RecordWrapper;
 export default RecordWrapper;

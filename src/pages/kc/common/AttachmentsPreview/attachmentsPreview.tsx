@@ -4,6 +4,7 @@ import { bindActionCreators } from 'redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import Button from 'ming-ui/components/Button';
 import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import LoadDiv from 'ming-ui/components/LoadDiv';
@@ -299,7 +300,7 @@ class AttachmentsPreview extends React.Component<any, any> {
                     });
                   }}
                 >
-                  <i className="icon-arrow-left-border" />
+                  <Icon icon="arrow-left-border" />
                 </span>
               )}
               {this.props.index < this.props.attachments.length - 1 && (
@@ -319,7 +320,7 @@ class AttachmentsPreview extends React.Component<any, any> {
                     });
                   }}
                 >
-                  <i className="icon-arrow-right-border" />
+                  <Icon icon="arrow-right-border" />
                 </span>
               )}
             </div>

@@ -7,7 +7,22 @@ import workflowPushSoket from 'mobile/components/socket/workflowPushSoket';
 import { compatibleMDJS } from 'src/utils/project';
 import ProcessRecordInfo from './ProcessRecordInfo';
 
-export default props => {
+type ProcessRecordResult = { id: string; workId?: string };
+type ProcessRecordCallback = (result: ProcessRecordResult) => void;
+
+type ProcessRecordProps = {
+  isModal?: boolean | undefined;
+  className?: string | undefined;
+  visible?: boolean | undefined;
+  match?: { params: { instanceId: string; workId?: string | undefined } } | undefined;
+  instanceId?: string | undefined;
+  workId?: string | undefined;
+  onClose?: ProcessRecordCallback | undefined;
+  onSave?: ProcessRecordCallback | undefined;
+  [key: string]: unknown;
+};
+
+export default (props: ProcessRecordProps) => {
   const { isModal, match } = props;
   const { className, visible, onClose, onSave } = props;
 
@@ -20,18 +35,23 @@ export default props => {
     return (
       <MobilePopup
         className={cx('processRecordInfoModal mobileModal full', className)}
-        onClose={onClose}
+        onClose={onClose as (() => void) | undefined}
         visible={visible}
         layerId={`processRecord-${instanceId}`}
       >
         {instanceId && (
           <ProcessRecordInfo isModal={true} instanceId={instanceId} workId={workId} onClose={onClose} onSave={onSave} />
         )}
-        <Back icon="back" className="Fixed" style={{ bottom: 120 }} onClick={onClose} />
+        <Back
+          icon="back"
+          className="Fixed"
+          style={{ bottom: 120 }}
+          onClick={onClose as unknown as React.MouseEventHandler<HTMLDivElement>}
+        />
       </MobilePopup>
     );
   } else {
-    const { instanceId, workId } = match.params;
+    const { instanceId, workId } = match!.params;
     return (
       <ProcessRecordInfo
         className="processRecordInfoPage"

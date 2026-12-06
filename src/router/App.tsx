@@ -124,7 +124,7 @@ class App extends Component<any, any> {
                   style={{
                     cursor: 'pointer',
                     fontWeight: 'bold',
-                    color: '#47B14B',
+                    color: 'var(--color-success-text)',
                     padding: '2px 10px',
                   }}
                 >

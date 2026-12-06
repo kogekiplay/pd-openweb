@@ -147,7 +147,7 @@ const ChartWrap = styled.div`
       background: var(--color-primary);
     }
     .colorGreen {
-      background: #61ddaa;
+      background: var(--color-task);
     }
     .FontW500 {
       font-weight: 500;

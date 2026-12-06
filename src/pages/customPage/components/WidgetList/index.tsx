@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
+import { Icon } from 'ming-ui';
 import type { RootState } from 'src/redux/types';
 import { containerWidgets, widgets } from '../../enum';
 import { componentCountLimit, getEnumType } from '../../util';
@@ -155,10 +156,10 @@ function WidgetList({ components, activeContainerInfo = {}, addWidget = _.noop, 
           }
         }}
       >
-        <i className={`Font18 icon-${icon} textSecondary`}></i>
+        <Icon icon={icon} className="Font18 textSecondary" />
         <span>{name}</span>
         <span className="flex" />
-        <i className="add icon-add Font18 textSecondary"></i>
+        <Icon icon="add" className="add Font18 textSecondary" />
       </li>
     );
   };

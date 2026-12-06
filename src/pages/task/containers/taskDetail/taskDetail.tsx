@@ -4,7 +4,7 @@ import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Dialog, LoadDiv, ScrollView } from 'ming-ui';
+import { Dialog, Icon, LoadDiv, ScrollView } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ClickAway from 'ming-ui/components/ClickAway';
 import ajaxRequest from 'src/api/taskCenter';
@@ -488,7 +488,7 @@ class TaskDetail extends Component<any, any> {
           {beforeTaskId ? (
             <div className="applyReturn">
               <span onClick={() => this.switchTaskDetail(beforeTaskId)}>
-                <i className="icon-arrow-left-border" />
+                <Icon icon="arrow-left-border" />
                 {_l('返回')}
               </span>
             </div>
@@ -496,7 +496,7 @@ class TaskDetail extends Component<any, any> {
           {openType === OPEN_TYPE.dialog ? (
             <Tooltip title={_l('关闭')}>
               <span className="taskCloseBtn colorPrimary" onMouseDown={this.closeDetail}>
-                <i className="icon-delete" />
+                <Icon icon="delete" />
               </span>
             </Tooltip>
           ) : null}

@@ -15,7 +15,14 @@ import { useRouteProps } from './routeProps';
  * 注意本组件自己【不再渲染 <Route>】：它现在是被当作 element 传进 <Route> 的，
  * 再套一层 Route 会变成嵌套路由、path 语义完全不对。
  */
-export default function WithTitle(props) {
+type WithTitleProps = {
+  title?: React.ComponentProps<typeof DocumentTitle>['title'];
+  component: React.ElementType;
+  preCallback?: ((route: ReturnType<typeof useRouteProps> & Record<string, unknown>) => void) | undefined;
+  [key: string]: unknown;
+};
+
+export default function WithTitle(props: WithTitleProps) {
   const { title, component: Comp, preCallback, ...rest } = props;
   const routeProps = useRouteProps();
 

@@ -356,14 +356,14 @@ export default props => {
 
     if (value === 1) {
       return {
-        color: '#fff',
+        color: 'var(--color-white)',
         backgroundColor: iconColor,
       };
     }
 
     if (value === 2) {
       return {
-        color: '#fff',
+        color: 'var(--color-white)',
         background: `linear-gradient(to right, ${iconColor}, ${pageBgColor})`,
       };
     }

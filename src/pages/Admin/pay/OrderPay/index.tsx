@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import cx from 'classnames';
 import _ from 'lodash';
 import { match } from 'path-to-regexp';
-import { Button, Dialog, LoadDiv, Qr } from 'ming-ui';
+import { Button, Dialog, Icon, LoadDiv, Qr } from 'ming-ui';
 import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import paymentAjax from 'src/api/payment';
 import preall from 'src/common/preall';
@@ -303,6 +303,7 @@ export default class OrderPay extends Component<any, any> {
     } = orderInfo;
     const orderStatus = errorMessage || msg ? -1 : this.state.orderStatus;
     const { text, icon, color } = getOrderStatusInfo(msg || errorMessage ? -1 : orderStatus, msg || errorMessage);
+    const statusIconName = icon ? icon.replace(/^icon-/, '') : '';
     const isMobile = browserIsMobile();
 
     return (
@@ -310,13 +311,13 @@ export default class OrderPay extends Component<any, any> {
         <div className="content Font15">
           <div className="flexColumn alignItemsCenter mBottom40">
             {orderStatus === 4 ? (
-              <i className={`overTimeIcon icon ${icon}`} />
+              <Icon icon={statusIconName} className="overTimeIcon" />
             ) : (
               <div
                 className="okIcon"
                 style={_.includes([1, 2, 3, 5], orderStatus) ? { background: color } : { color, fontSize: '44px' }}
               >
-                <i className={`icon ${icon}`} />
+                <Icon icon={statusIconName} />
               </div>
             )}
             <div className="Font28 bold">{text}</div>
@@ -556,7 +557,7 @@ export default class OrderPay extends Component<any, any> {
                     className="mRight10 weChatPay pLeft24 pRight24 flex"
                     onClick={() => this.renderOrderQrCode(orderId, 1)}
                   >
-                    <i className="icon-wechat_pay mRight10  Font28 TxtMiddle" />
+                    <Icon icon="wechat_pay" className="mRight10 Font28 TxtMiddle" />
                     <span className="flex">{_l('微信支付')}</span>
                   </Button>
                 )}
@@ -576,7 +577,7 @@ export default class OrderPay extends Component<any, any> {
                       }
                     }}
                   >
-                    <i className="icon-order-alipay mRight10  Font28 TxtMiddle" />
+                    <Icon icon="order-alipay" className="mRight10 Font28 TxtMiddle" />
                     <span className="flex bold Font14">{_l('支付宝')}</span>
                   </a>
                 )}

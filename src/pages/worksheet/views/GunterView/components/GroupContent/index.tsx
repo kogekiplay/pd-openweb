@@ -6,8 +6,16 @@ import { UserHead } from 'ming-ui';
 import { isSameType } from 'worksheet/common/ViewConfig/util';
 import type { RootState } from 'src/redux/types';
 
-let GroupContent = class GroupContent extends Component<any, any> {
-  constructor(props) {
+type GroupContentProps = {
+  base: { appId?: string | undefined };
+  group: { name?: string | undefined };
+  viewConfig: { viewControl?: string | undefined };
+  controls: readonly import('src/utils/controlTypes').FormControl[];
+  worksheetInfo: { projectId?: string | undefined };
+};
+
+let GroupContent = class GroupContent extends Component<GroupContentProps> {
+  constructor(props: GroupContentProps) {
     super(props);
   }
 
@@ -53,5 +61,5 @@ let GroupContent = class GroupContent extends Component<any, any> {
 GroupContent = connect((state: RootState) => ({
   ..._.pick(state.sheet.gunterView, ['viewConfig']),
   ..._.pick(state.sheet, ['isCharge', 'base', 'worksheetInfo', 'controls']),
-}))(GroupContent);
-export default GroupContent;
+}))(GroupContent) as unknown as typeof GroupContent;
+export default GroupContent as unknown as React.ComponentType<Pick<GroupContentProps, 'group'>>;

@@ -73,7 +73,23 @@ const PopupWrap = styled(Popup)`
   }
 `;
 
-const ConfirmPopup = props => {
+type ConfirmPopupProps = {
+  visible?: boolean | undefined;
+  descIcon?: React.ReactNode;
+  title?: React.ReactNode;
+  subDesc?: React.ReactNode;
+  cancelText?: React.ReactNode;
+  confirmText?: React.ReactNode;
+  confirmType?: string | undefined;
+  removeCancelBtn?: boolean | undefined;
+  onCancel?: (() => void) | undefined;
+  onConfirm?: (() => void) | undefined;
+  children?: React.ReactNode;
+  className?: string | undefined;
+  [key: string]: unknown;
+};
+
+const ConfirmPopup = (props: ConfirmPopupProps) => {
   const {
     visible,
     descIcon,
@@ -137,6 +153,6 @@ ConfirmPopup.propTypes = {
   onConfirm: PropTypes.func,
 };
 
-export const mobileConfirmPopupFunc = props => FunctionWrap(ConfirmPopup, { ...props });
+export const mobileConfirmPopupFunc = (props: ConfirmPopupProps) => FunctionWrap(ConfirmPopup, { ...props });
 
 export default ConfirmPopup;

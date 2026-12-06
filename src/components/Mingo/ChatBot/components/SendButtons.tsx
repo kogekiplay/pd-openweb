@@ -3,7 +3,7 @@ import cx from 'classnames';
 import { get } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { BgIconButton } from 'ming-ui';
+import { BgIconButton, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import mingoAjax from 'src/api/mingo';
 import { formatResponseData } from 'src/components/UploadFiles/utils';
@@ -170,7 +170,7 @@ function SendButtons(
       <div className="t-flex-1">
         {window.isMingDaoApp && !isRecording && allowUpload && (
           <AppUploadWrap>
-            <i className="icon icon-attachment" onClick={onMingDaoAppChooseImage} />
+            <Icon icon="attachment" onClick={onMingDaoAppChooseImage} />
           </AppUploadWrap>
         )}
         {!window.isMingDaoApp && !isRecording && allowUpload && (
@@ -288,7 +288,7 @@ function SendButtons(
                 focusSendTextArea();
               }}
             >
-              <i className="icon icon-pause"></i>
+              <Icon icon="pause" />
             </AbortButton>
           </Tooltip>
         ) : (

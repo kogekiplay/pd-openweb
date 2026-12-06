@@ -1,8 +1,14 @@
 import { Input } from 'antd';
 
-export default props => {
+type TitleStylesProps = {
+  currentReport?: { name?: string; desc?: string };
+  onChangeStyle?: unknown;
+  onChangeCurrentReport: (changes: { name?: string; desc?: string }, save: boolean) => void;
+};
+
+export default (props: TitleStylesProps) => {
   const { currentReport, onChangeCurrentReport } = props;
-  const { name, desc } = currentReport;
+  const { name, desc } = currentReport!;
 
   return (
     <div className="mBottom12">
