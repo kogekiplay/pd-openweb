@@ -82,9 +82,7 @@ const SignatureWrap = styled.div`
   border: 1px solid var(--color-border-secondary);
   border-radius: var(--radius-sm);
   &:hover {
-    box-shadow:
-      0 4px 12px rgba(0, 0, 0, 0.12),
-      0 0 2px rgba(0, 0, 0, 0.12);
+    box-shadow: var(--shadow-md);
     .remove {
       visibility: visible;
     }

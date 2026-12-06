@@ -17,7 +17,7 @@ const BatchAddContent = styled.div`
     display: flex;
     justify-content: flex-end;
     .countBox {
-      color: ${props => (props.disabled ? '#F52222' : 'var(--color-text-tertiary)')};
+      color: ${props => (props.disabled ? 'var(--color-error-text)' : 'var(--color-text-tertiary)')};
     }
   }
 `;

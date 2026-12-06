@@ -3,7 +3,9 @@
 /**
  * 动态带的徽章
  */
-function MedalContent(props) {
+function MedalContent(props: {
+  medal: { MedalName?: string; MedalPath?: string; MedalDescription?: string };
+}) {
   const medal = props.medal;
   const medalName = medal.MedalName;
   const medalPath = medal.MedalPath;
@@ -22,7 +24,7 @@ function MedalContent(props) {
               </p>
               <p
                 style={{ color: 'var(--color-text-secondary)', fontSize: '12px', lineHeight: '20px' }}
-                dangerouslySetInnerHTML={{ __html: description }}
+                dangerouslySetInnerHTML={{ __html: description! }}
               />
             </td>
           </tr>

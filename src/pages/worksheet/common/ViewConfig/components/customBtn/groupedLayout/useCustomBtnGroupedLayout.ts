@@ -141,7 +141,7 @@ export default function useCustomBtnGroupedLayout({
       projectId,
       name: _l('未命名分组'),
       icon: 'adds',
-      iconColor: '#757575',
+      iconColor: 'var(--color-text-secondary)',
       hideColor: true,
       onModify: patch => {
         iconDraftRef.current = { ...iconDraftRef.current, ...patch };
@@ -199,7 +199,7 @@ export default function useCustomBtnGroupedLayout({
         projectId,
         name: seg.name,
         icon: (seg.icon || 'adds').replace(/_svg$/, ''),
-        iconColor: seg.iconColor || '#757575',
+        iconColor: seg.iconColor || 'var(--color-text-secondary)',
         hideColor: true,
         onModify: patch => {
           iconDraftRef.current = { ...iconDraftRef.current, ...patch };

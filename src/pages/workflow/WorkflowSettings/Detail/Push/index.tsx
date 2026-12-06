@@ -3,7 +3,7 @@ import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Checkbox, Dropdown, LoadDiv, Radio, ScrollView } from 'ming-ui';
+import { Checkbox, Dropdown, Icon, LoadDiv, Radio, ScrollView } from 'ming-ui';
 import flowNode from '../../../api/flowNode';
 import homeApp from 'src/api/homeApp';
 import { ACTION_ID, APP_TYPE, PUSH_LIST, PUSH_TYPE, RELATION_TYPE } from '../../enum';
@@ -407,8 +407,9 @@ export default class Push extends Component<any, any> {
               return (
                 <BtnContent key={index}>
                   <div className="workflowMessageTitle">{_l('按钮%0', index + 1)}</div>
-                  <i
-                    className="icon-trash workflowMessageDelete"
+                  <Icon
+                    icon="trash"
+                    className="workflowMessageDelete"
                     onClick={() => {
                       this.updateSource({ buttons: data.buttons.filter((_o, i) => i !== index) });
                     }}
@@ -462,7 +463,7 @@ export default class Push extends Component<any, any> {
                     })
                   }
                 >
-                  <i className="icon-add Font16" />
+                  <Icon icon="add" className="Font16" />
                   {_l('添加按钮')}
                 </span>
               </div>
@@ -570,7 +571,7 @@ export default class Push extends Component<any, any> {
               className="flexRow mTop15 colorPrimary workflowDetailAddBtn"
               onClick={() => this.setState({ showSelectUserDialog: true })}
             >
-              <i className="Font28 icon-task-add-member-circle mRight10" />
+              <Icon icon="task-add-member-circle" className="Font28 mRight10" />
               {_l('添加推送人')}
               <SelectUserDropDown
                 appId={this.props.relationType === RELATION_TYPE.APP ? this.props.relationId : ''}
@@ -641,10 +642,10 @@ export default class Push extends Component<any, any> {
   renderMessageType() {
     const { data } = this.state;
     const list = [
-      { text: _l('成功'), value: 1, color: 'var(--color-success)', icon: 'icon-check_circle' },
-      { text: _l('失败'), value: 2, color: 'var(--color-error)', icon: 'icon-cancel' },
-      { text: _l('警告'), value: 3, color: 'var(--color-warning)', icon: 'icon-error1' },
-      { text: _l('通知'), value: 4, color: 'var(--color-primary)', icon: 'icon-info' },
+      { text: _l('成功'), value: 1, color: 'var(--color-success)', icon: 'check_circle' },
+      { text: _l('失败'), value: 2, color: 'var(--color-error)', icon: 'cancel' },
+      { text: _l('警告'), value: 3, color: 'var(--color-warning)', icon: 'error1' },
+      { text: _l('通知'), value: 4, color: 'var(--color-primary)', icon: 'info' },
     ];
 
     return (
@@ -658,7 +659,7 @@ export default class Push extends Component<any, any> {
                 className={cx({ active: data.promptType === item.value })}
                 onClick={() => this.updateSource({ promptType: item.value })}
               >
-                <i className={item.icon} style={{ color: item.color }} />
+                <Icon icon={item.icon} style={{ color: item.color }} />
                 {item.text}
               </MsgTypeBtn>
             );

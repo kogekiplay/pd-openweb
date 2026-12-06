@@ -1,7 +1,7 @@
 import { Component } from 'react';
 import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
-import { ScrollView } from 'ming-ui';
+import { Icon, ScrollView } from 'ming-ui';
 import Dropdown from 'ming-ui/components/Dropdown';
 import LoadDiv from 'ming-ui/components/LoadDiv';
 import GroupController from 'src/api/group';
@@ -33,7 +33,7 @@ export class Member extends Component<MemberProps> {
           <div className="name" title={item.fullname}>
             {item.fullname}
           </div>
-          {item.groupUserRole === 1 ? <i className="icon-crown" /> : undefined}
+          {item.groupUserRole === 1 ? <Icon icon="crown" /> : undefined}
           <div className="memberInfo">
             {item.companyName ? <span>{item.companyName}</span> : undefined}
             {item.job ? <span>{item.job}</span> : undefined}
@@ -41,7 +41,7 @@ export class Member extends Component<MemberProps> {
         </div>
         {accountId === item.accountId ? undefined : (
           <div className="userAction" onClick={this.props.onOpenSession.bind(this, item)}>
-            <i className="colorPrimary icon-chat-session" />
+            <Icon icon="chat-session" className="colorPrimary" />
           </div>
         )}
       </div>
@@ -172,7 +172,7 @@ export default class MembersPanel extends Component<MembersPanelProps, MembersPa
       <div className="ChatPanel-MembersPanel">
         <div className="header">
           <span className="slideInfoBar colorPrimary" onClick={this.props.onSetPanelVisible.bind(this, false)}>
-            <i className="icon-arrow-left-border" />
+            <Icon icon="arrow-left-border" />
             {_l('返回')}
           </span>
           <span className="title">{`${_l('成员')} (${groupMemberCount})`}</span>

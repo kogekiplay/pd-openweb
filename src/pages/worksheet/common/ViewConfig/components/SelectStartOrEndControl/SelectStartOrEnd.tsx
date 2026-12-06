@@ -13,7 +13,7 @@ import type { FormControl } from 'src/utils/controlTypes';
 
 const renderOptionLabel = item => (
   <div className="flexRow alignItemsCenter">
-    <i className={cx('icon textTertiary mRight12 Font16', 'icon-' + getIconByType(item.type))} />
+    <Icon icon={getIconByType(item.type)} className="textTertiary mRight12 Font16" />
     <span className="flex WordBreak overflow_ellipsis">{item.controlName}</span>
   </div>
 );
@@ -75,7 +75,7 @@ const TimeSelect = ({
       }}
       notFoundContent={
         <div className="addControl">
-          <i className={cx('icon mRight12 Font16', 'icon-plus')} />
+          <Icon icon="plus" className="mRight12 Font16" />
           {_l('添加日期字段')}
         </div>
       }
@@ -92,7 +92,7 @@ const TimeSelect = ({
       ))}
       {canAddControl && (
         <Select.Option className="addControl" value="add">
-          <i className={cx('icon mRight12 Font16', 'icon-plus')} />
+          <Icon icon="plus" className="mRight12 Font16" />
           {_l('添加日期字段')}
         </Select.Option>
       )}

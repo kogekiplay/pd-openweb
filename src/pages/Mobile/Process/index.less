@@ -115,8 +115,7 @@
   .batchApprovalFooter {
     display: flex;
     padding: 17px 13px;
-    padding-bottom: calc(~'17px + constant(safe-area-inset-bottom)');
-    padding-bottom: calc(~'17px + env(safe-area-inset-bottom)');
+    padding-bottom: calc(~'17px + env(safe-area-inset-bottom, 0px)');
     font-weight: 700;
     box-shadow: var(--shadow-lg);
     background-color: var(--color-background-card);

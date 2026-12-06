@@ -1,5 +1,6 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { pathCompletion } from 'src/utils/common';
 import { CreateNode, NodeOperate } from '../components';
 
@@ -21,7 +22,7 @@ export default class SubProcess extends Component<any, any> {
     if (item.selectNodeId && !item.selectNodeName) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('指定的节点对象已删除')}
         </div>
       );
@@ -40,8 +41,9 @@ export default class SubProcess extends Component<any, any> {
           )}
         </div>
         {item.subProcessId && (
-          <i
-            className="mLeft5 icon-task-new-detail Font12 colorPrimary hoverColorPrimaryDark"
+          <Icon
+            icon="task-new-detail"
+            className="mLeft5 Font12 colorPrimary hoverColorPrimaryDark"
             onMouseDown={this.openSubProcess}
           />
         )}
@@ -73,7 +75,7 @@ export default class SubProcess extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i className={cx('workflowAvatar icon-subprocess', item.selectNodeId ? 'BGBlueAsh' : 'BGGray')} />
+              <Icon icon="subprocess" className={cx('workflowAvatar', item.selectNodeId ? 'BGBlueAsh' : 'BGGray')} />
             </div>
             <NodeOperate nodeClassName="BGBlueAsh" {...this.props} />
             <div className="workflowContent Font13">

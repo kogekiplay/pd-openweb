@@ -4,7 +4,34 @@ import _ from 'lodash';
 import { Icon } from 'ming-ui';
 import PersonalStatus from 'src/pages/chat/components/MyStatus/PersonalStatus';
 
-const isChecked = (id, ids) => {
+interface UserOrDepartment {
+  accountId?: string;
+  departmentId?: string;
+  departmentInfo?: { departmentName?: string };
+  department?: string;
+  departmentName?: string;
+  job?: string;
+  avatar?: string;
+  fullname?: string;
+  onStatusOption?: React.ComponentProps<typeof PersonalStatus>['onStatusOption'];
+  disabledSubDepartment?: boolean;
+  disabled?: boolean;
+  haveSubDepartment?: boolean;
+}
+
+interface UserItemProps {
+  renderKey?: React.Key;
+  renderItemType?: string;
+  item: UserOrDepartment;
+  onlyOne?: boolean;
+  filterAccountIds?: string[];
+  selectedUsers?: UserOrDepartment[];
+  selectedAccount?: (item: UserOrDepartment) => void;
+  selectedDepartment?: (item: UserOrDepartment | React.MouseEvent<HTMLDivElement>) => void;
+  handleSelectSubDepartment?: (item: UserOrDepartment) => void;
+}
+
+const isChecked = (id: string | undefined, ids: (string | undefined)[]) => {
   let result = false;
 
   for (let i = 0; i < ids.length; i++) {
@@ -27,7 +54,7 @@ export default function UserItem({
   selectedAccount = () => {},
   selectedDepartment = () => {},
   handleSelectSubDepartment = () => {},
-}) {
+}: UserItemProps) {
   if (renderItemType === 'user') {
     let { departmentName } = _.get(item, 'departmentInfo') || {};
     // 指定人员时，部门字段取department

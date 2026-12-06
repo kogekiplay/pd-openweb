@@ -90,7 +90,7 @@ const IconWrap = styled.div`
   cursor: pointer;
   color: ${props => (props.isActive ? 'var(--color-text-secondary)' : 'var(--color-text-disabled)')};
   &:hover {
-    background: rgba(0, 0, 0, 0.04);
+    background: var(--color-background-hover);
   }
 `;
 

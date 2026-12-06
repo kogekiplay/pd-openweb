@@ -200,7 +200,7 @@ function forkWebpackWatch() {
 
 // 构建单入口页面需要复用的公共模块资源。
 function buildSingleEntryExtractModulesWebpack() {
-  return runWebpackTask(merge(webpackConfig('singleExtractModules'), { entry: findEntryMap('singleExtractModules') }));
+  return runWebpackTask(webpackConfig('singleExtractModules', findEntryMap('singleExtractModules')));
 }
 
 // 构建不走主站公共资源的单入口页面资源。

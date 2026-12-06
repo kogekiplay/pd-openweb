@@ -73,7 +73,14 @@ const mathods = [
   },
 ];
 
-export default function PurchaseMethodModal(props) {
+interface PurchaseMethodProps {
+  projectId?: string | undefined;
+  select?: string | number | boolean;
+  isTrial?: boolean;
+  onCancel: () => void;
+}
+
+export default function PurchaseMethodModal(props: PurchaseMethodProps) {
   const { onCancel, projectId, select, isTrial } = props;
 
   const handleClick = (it: { type: string; icon: string; iconColor: string; title: string; description: string }) => {
@@ -121,4 +128,4 @@ export default function PurchaseMethodModal(props) {
   );
 }
 
-export const purchaseMethodFunc = props => FunctionWrap(PurchaseMethodModal, { ...props });
+export const purchaseMethodFunc = (props: Omit<PurchaseMethodProps, 'onCancel'> & { onCancel?: () => void }) => FunctionWrap(PurchaseMethodModal, { ...props });

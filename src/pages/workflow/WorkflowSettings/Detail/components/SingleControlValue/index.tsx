@@ -123,8 +123,9 @@ export default class SingleControlValue extends Component<any, any> {
             isSourceApp={item.isSourceApp}
           />
         </span>
-        <i
-          className="icon-delete actionControlDel colorPrimary"
+        <Icon
+          icon="delete"
+          className="actionControlDel colorPrimary"
           onClick={() =>
             this.updateSingleControlValue({ nodeId: '', nodeName: '', fieldValueId: '', fieldValueName: '' }, i)
           }
@@ -151,13 +152,14 @@ export default class SingleControlValue extends Component<any, any> {
               className="flowDetailMemberNodeName ellipsis"
               style={{ paddingRight: 10, borderRadius: 26, borderRightWidth: 1 }}
             >
-              <i className="Font14 mRight5 icon-workflow_empty textSecondary" />
+              <Icon icon="workflow_empty" className="Font14 mRight5 textSecondary" />
               {_l('清空')}
             </div>
           </div>
         </span>
-        <i
-          className="icon-delete actionControlDel colorPrimary"
+        <Icon
+          icon="delete"
+          className="actionControlDel colorPrimary"
           onClick={() =>
             this.updateSingleControlValue(
               {

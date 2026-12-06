@@ -57,7 +57,7 @@ const SelectFieldWrap = styled.div`
   margin: 10px auto;
   background-color: var(--color-background-primary);
   border-radius: var(--radius-sm);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 16%);
+  box-shadow: var(--shadow-sm);
   overflow: auto;
   max-height: 100%;
   .hintText {

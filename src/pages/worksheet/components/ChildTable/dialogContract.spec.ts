@@ -74,7 +74,7 @@ interface EditFixture {
 }
 async function scenario(
   source: string,
-  options: { editable: boolean; childSheet?: string; failure?: boolean; edit: EditFixture },
+  options: { editable: boolean; childSheet?: string; failure?: boolean; edit: EditFixture; expectPhoneRegistration?: boolean },
 ) {
   const hooks: unknown[] = [];
   let cursor = 0;
@@ -86,6 +86,8 @@ async function scenario(
   const timers: number[] = [];
   const emitter = new EventEmitter();
   emitter.on('RELOAD_RECORD_INFO', (value: unknown) => events.push(value));
+  const phoneValidation = { getDefaultCode: () => '+86', telIsValidNumber: () => true };
+  let phoneRegistrations = 0;
   const Button = () => null;
   const ChildTable = () => null;
   const styled = () => () => null;
@@ -127,7 +129,13 @@ async function scenario(
       },
       'worksheet/components/ChildTable': ChildTable,
       'worksheet/constants/enum': { ROW_HEIGHT: {} },
+      'ming-ui/components/PhoneNumberInput/util': phoneValidation,
       'src/components/Form/core/formUtils': {
+        registerPhoneValidation(implementation: typeof phoneValidation) {
+          assert.equal(implementation.getDefaultCode, phoneValidation.getDefaultCode);
+          assert.equal(implementation.telIsValidNumber, phoneValidation.telIsValidNumber);
+          phoneRegistrations++;
+        },
         onValidator(value: Record<string, unknown>) {
           validations.push(value);
           return {};
@@ -145,6 +153,7 @@ async function scenario(
     },
     timers,
   );
+  assert.equal(phoneRegistrations, options.expectPhoneRegistration ? 1 : 0);
   let cleared = 0;
   let closed = 0;
   const store = {
@@ -311,7 +320,7 @@ async function scenario(
         for (const edit of edits) {
           const options = { editable, childSheet, failure, edit };
           const before = await scenario(original, options);
-          const after = await scenario(current, options);
+          const after = await scenario(current, { ...options, expectPhoneRegistration: true });
           assert.deepEqual(after, before, 'real dialog request, value reset and refresh contracts match production');
         }
       }

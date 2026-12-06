@@ -48,8 +48,6 @@ const AppContent = styled.div`
   display: flex;
   flex-direction: column;
   background: var(--color-background-primary);
-  padding: calc(18px + constant(safe-area-inset-top)) constant(safe-area-inset-right)
-    calc(10px + constant(safe-area-inset-bottom)) var(--space-4);
   padding: calc(18px + env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px)
     calc(10px + env(safe-area-inset-bottom, 0px)) var(--space-4);
   box-sizing: border-box;

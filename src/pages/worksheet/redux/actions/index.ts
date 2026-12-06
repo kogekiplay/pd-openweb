@@ -51,6 +51,8 @@ import {
 import { isHaveCharge } from './util';
 import { cancelViewRequests, worksheetViewKey } from './viewRequests';
 
+export { initMobileGunter } from './viewRequests';
+
 export function fireWhenViewLoaded(view: WorksheetView = {}, { forceUpdate, controls } = {}) {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { base, quickFilter } = getState().sheet;
@@ -994,36 +996,6 @@ export function updateSearchRecord(view: WorksheetView = {}, record) {
         data: record,
       });
     }
-  };
-}
-
-// 初始化移动端甘特图所需要的数据
-export function initMobileGunter({
-  appId,
-  worksheetId,
-  viewId,
-}: {
-  appId?: string;
-  worksheetId?: string;
-  viewId?: string;
-  [key: string]: any;
-}) {
-  return function (dispatch) {
-    const base = {
-      appId,
-      worksheetId,
-      viewId,
-    };
-    dispatch({
-      type: 'WORKSHEET_UPDATE_BASE',
-      base,
-    });
-    worksheetAjax.getWorksheetInfo({ worksheetId, getViews: true, getTemplate: true, getRules: true }).then(res => {
-      dispatch({
-        type: 'WORKSHEET_INIT',
-        value: res,
-      });
-    });
   };
 }
 

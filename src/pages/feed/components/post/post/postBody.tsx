@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { UserHead } from 'ming-ui';
+import { Icon, UserHead } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { navigateTo } from 'src/router/navigateTo';
 import postEnum from '../../../constants/postEnum';
@@ -230,11 +230,11 @@ class PostBody extends React.Component<any, PostBodyState> {
               )}
               onClick={this.props.isSummary ? this.gotoPostDetail : this.toggleCommentBox}
             >
-              <i
+              <Icon
                 ref={commentButton => {
                   this.commentButton = commentButton;
                 }}
-                className={'icon-replyto'}
+                icon="replyto"
               />
               <span>{commentCount || 0}</span>
               {this.state.selectedOperation === postEnum.OPERATE_TYPE.comment && (
@@ -252,7 +252,7 @@ class PostBody extends React.Component<any, PostBodyState> {
             >
               <Tooltip title={postItem.liked ? _l('取消点赞') : _l('点赞')}>
                 <span>
-                  <i className={cx('Hand icon-some-praise')} onClick={this.toggleLike} />
+                  <Icon icon="some-praise" className="Hand" onClick={this.toggleLike} />
                 </span>
               </Tooltip>
               {postItem.likeCount ? (
@@ -277,7 +277,7 @@ class PostBody extends React.Component<any, PostBodyState> {
                 this.favBtn = favBtn;
               }}
             >
-              <i className="icon-task-star Hand" />
+              <Icon icon="task-star" className="Hand" />
             </div>
           </Tooltip>
         </PostFooter>

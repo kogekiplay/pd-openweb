@@ -76,7 +76,7 @@
 
 /*ͼƬ*/
 .votePicContainer .uploadPicList img {
-  border-radius: 0% !important;
+  border-radius: 0 !important;
 }
 
 .votePicContainer .uploadPicList {

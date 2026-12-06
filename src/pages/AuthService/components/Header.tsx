@@ -15,10 +15,16 @@ const BrandLogoImg = styled.img`
   }
 `;
 
-function Header(props) {
+function Header(props: {
+  lineLoading?: boolean | undefined;
+  logo?: string | undefined;
+  hasGetLogo?: boolean | undefined;
+  isDefaultLogo?: boolean | undefined;
+  loading?: boolean | undefined;
+}) {
   const { lineLoading, logo, hasGetLogo, isDefaultLogo, loading } = props;
 
-  let brandLogo = '';
+  let brandLogo: string | undefined = '';
 
   if (!window.platformENV.isOverseas && !window.platformENV.isLocal) {
     if (hasGetLogo) {

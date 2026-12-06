@@ -1,7 +1,6 @@
-import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { Menu, MenuItem } from 'ming-ui';
+import { Icon, Menu, MenuItem } from 'ming-ui';
 import { CONTROL_FILTER_WHITELIST } from 'worksheet/common/WorkSheetFilter/enum';
 import BaseColumnHead from 'worksheet/components/BaseColumnHead';
 import { isOtherShowFeild } from 'src/pages/widgetConfig/util';
@@ -53,13 +52,13 @@ export default function ColumnHead(props: TrashFilterColumnProps) {
                   closeMenu();
                 }}
               >
-                <i className={cx('icon', item.value === 1 ? 'icon-descending-order2' : 'icon-ascending-order2')}></i>
+                <Icon icon={item.value === 1 ? 'descending-order2' : 'ascending-order2'} />
                 {item.text}
               </MenuItem>
             ))}
           {maskData && (
             <MenuItem onClick={onShowFullValue}>
-              <i className="icon icon-eye_off"></i>
+              <Icon icon="eye_off" />
               {_l('解码')}
             </MenuItem>
           )}
@@ -70,7 +69,7 @@ export default function ColumnHead(props: TrashFilterColumnProps) {
                 closeMenu();
               }}
             >
-              <i className="icon icon-worksheet_filter"></i>
+              <Icon icon="worksheet_filter" />
               {_l('筛选')}
             </MenuItem>
           )}

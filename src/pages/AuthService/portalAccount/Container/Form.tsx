@@ -4,7 +4,12 @@ import Password from 'src/pages/AuthService/components/Inputs/Password.jsx';
 import VerifyCode from 'src/pages/AuthService/components/Inputs/VerifyCode.jsx';
 import Warn from 'src/pages/AuthService/components/Warn.jsx';
 
-export default function (props) {
+type PortalFormProps = import('../../components/Inputs/Password').PasswordProps &
+  import('../../components/Warn').VerificationWarningProps &
+  import('react').ComponentProps<typeof Account> &
+  import('react').ComponentProps<typeof VerifyCode>;
+
+export default function (props: PortalFormProps) {
   const { keys = [] } = props;
   return (
     <React.Fragment>

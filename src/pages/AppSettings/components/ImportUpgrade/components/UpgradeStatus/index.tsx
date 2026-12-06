@@ -196,7 +196,7 @@ export default class UpgradeStatus extends Component<any, UpgradeStatusState> {
             <div className="appIconWrap">
               <SvgIcon
                 url={iconUrl}
-                fill={['black', 'light'].includes(themeType) ? iconColor : '#FFF'}
+                fill={['black', 'light'].includes(themeType) ? iconColor : 'var(--color-white)'}
                 size={pcNaviStyle === 1 ? 28 : 24}
               />
             </div>

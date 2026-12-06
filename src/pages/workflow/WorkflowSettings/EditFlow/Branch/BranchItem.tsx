@@ -2,6 +2,7 @@ import { Component, Fragment } from 'react';
 import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import Confirm from 'ming-ui/components/Dialog/Confirm';
 import { addFlowNode } from '../../../redux/actions';
 import { NODE_TYPE } from '../../enum';
@@ -215,8 +216,9 @@ export default class BranchItem extends Component<any, BranchItemState> {
     if (isCopy) return null;
 
     return (
-      <i
-        className="icon-workflow_cancel workflowNodeDel"
+      <Icon
+        icon="workflow_cancel"
+        className="workflowNodeDel"
         onMouseDown={e => {
           e.stopPropagation();
 
@@ -269,12 +271,12 @@ export default class BranchItem extends Component<any, BranchItemState> {
                 <div className="workflowName flexRow">
                   {_.includes([1, 3], item.resultTypeId) ? (
                     <div className="Font15 workflowYes">
-                      <i className="icon-check_circle mRight5 Font18" />
+                      <Icon icon="check_circle" className="mRight5 Font18" />
                       {resultTypeText[item.resultTypeId]}
                     </div>
                   ) : (
                     <div className="Font15 workflowNo">
-                      <i className="icon-cancel mRight5 Font18" />
+                      <Icon icon="cancel" className="mRight5 Font18" />
                       {resultTypeText[item.resultTypeId]}
                     </div>
                   )}

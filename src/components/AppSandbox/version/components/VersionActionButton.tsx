@@ -84,7 +84,7 @@ const outlinedStyle = css`
   height: 32px;
   padding: 0 ${({ $variant }) => ($variant === VERSION_ACTION_BUTTON_VARIANT.RECT ? '24px' : '18px')};
   border: 1px solid ${({ $action }) => getActionStyle($action).borderColor || getActionStyle($action).color};
-  border-radius: ${({ $variant }) => ($variant === VERSION_ACTION_BUTTON_VARIANT.RECT ? '3px' : '16px')};
+  border-radius: ${props => (props.$variant === VERSION_ACTION_BUTTON_VARIANT.RECT ? 'var(--radius-xs)' : 'var(--radius-pill)')};
   background-color: ${({ $action }) => getActionStyle($action).backgroundColor};
   color: ${({ $action }) => getActionStyle($action).color};
 

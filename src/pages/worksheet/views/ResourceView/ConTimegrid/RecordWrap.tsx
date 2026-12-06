@@ -37,21 +37,39 @@ const Wrap = styled.div`
   }
 `;
 
-export default function RecordWrap(props) {
+interface ResourceGroup {
+  height: number;
+  rows: RecordRow[];
+  key: string;
+  totalNum: number;
+}
+
+interface RecordWrapProps {
+  resourceview: { resourceDataByKey: ResourceGroup[] };
+  view: { viewId: string; rowHeight?: string | number; advancedSetting?: { begindate?: string; enddate?: string } };
+  viewId: string;
+  mx: number;
+  width: number;
+  directoryWidth: number;
+  controls: FormControl[];
+  fetchRowsByGroupId: (key: string, page: number) => void;
+}
+
+export default function RecordWrap(props: RecordWrapProps) {
   const [data, setData] = useState(_.get(props, 'resourceview.resourceDataByKey'));
   const { view } = props;
-  const tbodyContainer = useRef(null);
+  const tbodyContainer = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setData(_.get(props, 'resourceview.resourceDataByKey'));
   }, [_.get(props, 'resourceview.resourceDataByKey')]);
   const bodyScroll = () => {
     const { viewId } = props;
-    const scrollTop = tbodyContainer.current && tbodyContainer.current.scrollTop;
-    document.getElementById(`leftCon_${viewId}`).scrollTop = scrollTop;
-    document.getElementById(`scrollDiv_${viewId}`).scrollTop = scrollTop;
+    const scrollTop = (tbodyContainer.current && tbodyContainer.current.scrollTop)!;
+    document.getElementById(`leftCon_${viewId}`)!.scrollTop = scrollTop;
+    document.getElementById(`scrollDiv_${viewId}`)!.scrollTop = scrollTop;
     if (
       Math.floor(props.mx) < Math.floor(props.width) &&
-      Math.floor($(`#resourceGroup_${viewId}_${0}`).width()) <= Math.floor(props.directoryWidth)
+      Math.floor($(`#resourceGroup_${viewId}_${0}`).width()!) <= Math.floor(props.directoryWidth)
     ) {
       $(`#leftCon_${viewId}`).css({
         paddingBottom: 10,
@@ -60,7 +78,7 @@ export default function RecordWrap(props) {
   };
 
   const renderContent = () => {
-    const { view, viewId, fetchRowsByGroupId, controls }: { controls: FormControl[]; [key: string]: any } = props;
+    const { view, viewId, fetchRowsByGroupId, controls } = props;
     const dateStart = controls.find((o: FormControl) => o.controlId === _.get(view, 'advancedSetting.begindate'));
     const dateEnd = controls.find((o: FormControl) => o.controlId === _.get(view, 'advancedSetting.enddate'));
     const hasStartAndEnd = !!dateStart && !!dateEnd;

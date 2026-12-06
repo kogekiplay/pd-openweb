@@ -12,7 +12,7 @@ const DATE_FILTER = [
   { id: 'custom', text: _l('自定义日期') },
 ];
 
-const formatDate = date => date.format('YYYY-MM-DD');
+const formatDate = (date: moment.Moment) => date.format('YYYY-MM-DD');
 
 const getDateFilter = (id: string) => {
   const today = formatDate(moment());
@@ -36,14 +36,16 @@ const getDateFilter = (id: string) => {
   return undefined;
 };
 
-export default function DatePickerFilter(props) {
+export default function DatePickerFilter(props: {
+  updateData: (dates: NonNullable<ReturnType<typeof getDateFilter>>) => void;
+}) {
   const { updateData } = props;
   const $ref = useRef(null);
   let _endDate = formatDate(moment());
 
   const handleClick = (id: string) => {
     const data = getDateFilter(id);
-    updateData(data);
+    updateData(data!);
   };
 
   return (
@@ -61,7 +63,7 @@ export default function DatePickerFilter(props) {
             }}
             onClear={() => {
               const data = getDateFilter('currentMonth');
-              updateData(data);
+              updateData(data!);
             }}
             onSelect={selectedValue => {
               if (selectedValue && selectedValue[1]) {

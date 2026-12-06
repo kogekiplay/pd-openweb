@@ -3,7 +3,15 @@ import copy from 'src/utils/copyToClipboard';
 import { Button, Dialog, Input } from 'ming-ui';
 import RegExpValidator from 'src/utils/expression';
 
-const CreateLinkDialog = props => {
+interface LinkDialogProps {
+  visible?: boolean | undefined;
+  onCancel: () => void;
+  baseUrl?: string | undefined;
+  projectId: string;
+  isWX?: boolean | undefined;
+}
+
+const CreateLinkDialog = (props: LinkDialogProps) => {
   const { visible, onCancel } = props;
   const { baseUrl, projectId, isWX } = props;
   const [appLink, setAppLink] = useState('');
@@ -17,11 +25,11 @@ const CreateLinkDialog = props => {
     }
 
     if (isWX) {
-      const url = `${baseUrl.split('?')[0]}?p=${projectId}&url=${encodeURIComponent(appLink)}`;
+      const url = `${baseUrl!.split('?')[0]}?p=${projectId}&url=${encodeURIComponent(appLink)}`;
       setSsoLink(url);
     } else {
       const { pathname } = new URL(appLink);
-      const url = `${baseUrl.split('?')[0]}?p=${projectId}&url=${encodeURIComponent(pathname)}`;
+      const url = `${baseUrl!.split('?')[0]}?p=${projectId}&url=${encodeURIComponent(pathname)}`;
       setSsoLink(url);
     }
   };

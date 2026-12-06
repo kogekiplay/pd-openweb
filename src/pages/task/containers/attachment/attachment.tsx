@@ -15,6 +15,43 @@ import { errorMessage, setStateToStorage } from '../../utils/utils';
 import TaskDetail from '../taskDetail/taskDetail';
 import './attachment.less';
 
+interface TaskAttachment {
+  accountId: string;
+  allowDown: string;
+  attachmentType: number;
+  commentID: string;
+  createTime: string;
+  createUserAvatar: string;
+  downloadUrl: string;
+  ext: string;
+  fileID: string;
+  filesize: number;
+  fromType: number;
+  isFolder: boolean;
+  middleName: string;
+  middlePath: string;
+  originalFilename: string;
+  previewUrl: string;
+  refId?: string;
+  shareUrl?: string;
+  sourceID: string;
+  taskName: string;
+}
+
+interface AttachmentProps {
+  taskConfig: RootState['task']['taskConfig'];
+  dispatch: typeof import('src/redux/configureStore').default.dispatch;
+}
+
+interface AttachmentState {
+  pageIndex: number;
+  isMore: boolean;
+  isFirstPostComplete: boolean;
+  dataSource: TaskAttachment[];
+  openTaskDetail: boolean;
+  taskId: string;
+}
+
 const attachmentSettings = {
   dialog:
     '<ul id="attachmentOperation" class="boxShadow5"><li data-type="share" class="bgColorPrimary">' +
@@ -22,12 +59,12 @@ const attachmentSettings = {
     '</li><li data-type="download" class="bgColorPrimary">' +
     _l('下载') +
     '</li></ul>',
-  itemData: null,
+  itemData: null as TaskAttachment | null,
   ajaxPost: false,
 };
 
-class Attachment extends Component<any, any> {
-  constructor(props) {
+class Attachment extends Component<AttachmentProps, AttachmentState> {
+  constructor(props: AttachmentProps) {
     super(props);
     this.state = {
       pageIndex: 1,
@@ -59,11 +96,11 @@ class Attachment extends Component<any, any> {
 
         $('.operationActive').removeClass('operationActive');
 
-        let left = $this.offset().left;
-        let top = $this.offset().top;
+        let left = $this.offset()!.left;
+        let top = $this.offset()!.top;
 
-        top = top + 100 > $(window).height() ? top - 75 : top + 25;
-        left = left + 105 > $(window).width() ? left - 90 : left - 20;
+        top = top + 100 > $(window).height()! ? top - 75 : top + 25;
+        left = left + 105 > $(window).width()! ? left - 90 : left - 20;
 
         $this.addClass('operationActive');
         attachmentSettings.itemData = $this.data('source');
@@ -83,13 +120,13 @@ class Attachment extends Component<any, any> {
     // 绑定操作
     $('body').on('click.taskAttchment', '#attachmentOperation li', function (this: HTMLElement) {
       if ($(this).attr('data-type') === 'download') {
-        if (attachmentSettings.itemData.allowDown === 'ok' && attachmentSettings.itemData.downloadUrl) {
-          window.open(downloadFile(attachmentSettings.itemData.downloadUrl));
+        if (attachmentSettings.itemData!.allowDown === 'ok' && attachmentSettings.itemData!.downloadUrl) {
+          window.open(downloadFile(attachmentSettings.itemData!.downloadUrl));
         } else {
           alert(_l('您权限不足，无法下载，请联系管理员或文件上传者'), 3);
         }
       } else {
-        const source = attachmentSettings.itemData;
+        const source = attachmentSettings.itemData!;
         import('src/components/shareAttachment/shareAttachment').then(share => {
           share.default({
             attachmentType: source.refId ? 2 : 1,
@@ -124,7 +161,7 @@ class Attachment extends Component<any, any> {
     });
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: AttachmentProps) {
     if (!shallowEqual(prevProps, this.props)) {
       // 切换项目
       if (this.props.taskConfig.folderId && this.props.taskConfig.folderId !== prevProps.taskConfig.folderId) {
@@ -147,7 +184,7 @@ class Attachment extends Component<any, any> {
     let mRight = 0;
     /* 存在滚动条*/
 
-    if (domHeight < elementHeight) {
+    if (domHeight! < elementHeight!) {
       mRight = window.isChrome ? 10 : 17;
     }
 
@@ -161,9 +198,9 @@ class Attachment extends Component<any, any> {
           const $this = $(this);
           const nDivHight = $this.height();
           const nScrollTop = $this.scrollTop();
-          const nScrollHight = $this.children()[0].scrollHeight;
+          const nScrollHight = $this.children()[0]!.scrollHeight;
 
-          if (nScrollTop + nDivHight + 30 >= nScrollHight) {
+          if (nScrollTop! + nDivHight! + 30 >= nScrollHight) {
             $('#attachmentLoading').removeClass('Hidden');
             const pageIndex = that.state.pageIndex + 1;
             that.setState(
@@ -224,7 +261,7 @@ class Attachment extends Component<any, any> {
   /**
    * 打开任务详情
    */
-  openDetail(item, event) {
+  openDetail(item: TaskAttachment, event: React.MouseEvent) {
     if (!item.isFolder) {
       this.setState({ openTaskDetail: true, taskId: item.sourceID });
       event.stopPropagation();
@@ -260,7 +297,7 @@ class Attachment extends Component<any, any> {
   renderList() {
     const { dataSource } = this.state;
 
-    const renderItem = (item, i) => {
+    const renderItem = (item: TaskAttachment, i: number) => {
       const extClass = getClassNameByExt(item.ext);
 
       return (
@@ -322,7 +359,7 @@ class Attachment extends Component<any, any> {
   renderThumbnail() {
     const { dataSource } = this.state;
 
-    const renderItem = (item, i) => {
+    const renderItem = (item: TaskAttachment, i: number) => {
       const extClass = getClassNameByExt(item.ext);
 
       return (
@@ -387,9 +424,9 @@ class Attachment extends Component<any, any> {
   /**
    * 呈现附件详情
    */
-  showDetail(item) {
+  showDetail(item: TaskAttachment) {
     if (item.attachmentType === 5) {
-      window.open(item.shareUrl);
+      window.open(item.shareUrl!);
     } else {
       // 知识附件无权限
       if (item.refId && !item.shareUrl) {

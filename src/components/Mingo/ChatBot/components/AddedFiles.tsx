@@ -14,7 +14,6 @@ const Con = styled.div`
   overflow: hidden;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
 `;
 
 export default function AddedFiles({ files, onRemove, readonly = false }) {

@@ -1,6 +1,8 @@
 import _ from 'lodash';
 import { MDIntlTelInput } from './DialCodeSelect';
 
+export { getDefaultCode } from './DialCodeSelect/utils';
+
 export const specialTelVerify = value => {
   return /\+61\d{9,10}$|\+861[3-9]\d{9}$|\+84\d{9,10}$/.test(value || '');
 };

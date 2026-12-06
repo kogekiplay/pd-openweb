@@ -1,49 +1,64 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import _ from 'lodash';
 import { navigateTo } from 'router/navigateTo';
 import { Dialog, Icon, LoadDiv, ScrollView } from 'ming-ui';
 import packageVersion from '../../api/packageVersion';
 import './index.less';
 
+const defaultTypes = [1, 2, 3];
+interface ApiPackage {
+  id: string;
+  name: string;
+  hasAuth?: boolean;
+  iconName?: string;
+  explain?: string;
+}
+
 export default ({
   appId,
   companyId,
   title = _l('选择 API 连接与认证'),
-  types = [1, 2, 3],
+  types = defaultTypes,
   visible,
   allowAdd = true,
   onSave,
   onClose,
 }) => {
-  const [data, setData] = useState(null);
+  const [data, setData] = useState<ApiPackage[] | null>(null);
   const [pageIndex, setIndex] = useState(1);
   const [keywords, setKeywords] = useState('');
   const [hasMore, setMore] = useState(false);
 
-  const getListFunc = (index = 1, keyword = '') => {
-    packageVersion
-      .getList(
-        {
-          apkId: appId,
-          companyId,
-          keyword,
-          pageIndex: index,
-          pageSize: 20,
-          types,
-        },
-        { isIntegration: true },
-      )
-      .then(res => {
-        setKeywords(keyword);
-        setData(index === 1 ? res.filter(o => !o.hasAuth) : data.concat(res.filter(o => !o.hasAuth)));
-        setIndex(index);
-        setMore(res.length === 20);
-      });
-  };
+  const requestVersion = useRef(0);
 
-  const onChange = _.debounce(keyword => {
-    getListFunc(1, keyword);
-  }, 500);
+  const getListFunc = useCallback(
+    (index = 1, keyword = '') => {
+      const version = ++requestVersion.current;
+      packageVersion
+        .getList(
+          {
+            apkId: appId,
+            companyId,
+            keyword,
+            pageIndex: index,
+            pageSize: 20,
+            types,
+          },
+          { isIntegration: true },
+        )
+        .then((res: ApiPackage[]) => {
+          if (version !== requestVersion.current) return;
+          const items = res.filter(o => !o.hasAuth);
+          setKeywords(keyword);
+          setData(previous => (index === 1 || previous === null ? items : previous.concat(items)));
+          setIndex(index);
+          setMore(res.length === 20);
+        });
+    },
+    [appId, companyId, types],
+  );
+
+  const onChange = useMemo(() => _.debounce((keyword: string) => getListFunc(1, keyword), 500), [getListFunc]);
 
   const renderList = () => {
     return (
@@ -91,7 +106,11 @@ export default ({
 
   useEffect(() => {
     visible && getListFunc();
-  }, [visible]);
+    return () => {
+      ++requestVersion.current;
+      onChange.cancel();
+    };
+  }, [visible, getListFunc, onChange]);
 
   if (!visible) return null;
 

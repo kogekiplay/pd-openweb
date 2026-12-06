@@ -366,8 +366,9 @@ export class FlowChart extends Component<any, any> {
         <div className={cx('workflowEditBtn', { mobile: isMobile })}>
           <Tooltip title={isMobile ? '' : _l('缩小')}>
             <span>
-              <i
-                className={cx('icon-minus', { hoverColorPrimary: !isMobile }, { disabled: scale === 50 })}
+              <Icon
+                icon="minus"
+                className={cx({ hoverColorPrimary: !isMobile }, { disabled: scale === 50 })}
                 onClick={() => scale > 50 && this.setState({ scale: scale - 10 })}
               />
             </span>
@@ -377,8 +378,9 @@ export class FlowChart extends Component<any, any> {
           </span>
           <Tooltip title={isMobile ? '' : _l('放大')}>
             <span>
-              <i
-                className={cx('icon-add', { hoverColorPrimary: !isMobile }, { disabled: scale === 100 })}
+              <Icon
+                icon="add"
+                className={cx({ hoverColorPrimary: !isMobile }, { disabled: scale === 100 })}
                 onClick={() => scale < 100 && this.setState({ scale: scale + 10 })}
               />
             </span>
@@ -386,8 +388,9 @@ export class FlowChart extends Component<any, any> {
 
           <Tooltip title={isMobile ? '' : _l('适应高度')}>
             <span>
-              <i
-                className={cx('icon-settings_overscan', { hoverColorPrimary: !isMobile })}
+              <Icon
+                icon="settings_overscan"
+                className={cx({ hoverColorPrimary: !isMobile })}
                 onClick={this.fullDisplay}
               />
             </span>

@@ -1,7 +1,15 @@
 import { Dialog, RichText } from 'ming-ui';
 import './editAgreementOrPrivacy.less';
 
-export default function EditAgreementOrPrivacy(props) {
+interface AgreementEditorProps {
+  type?: number | null | undefined;
+  data?: string | undefined;
+  show: boolean;
+  onChange: (value: string) => void;
+  setShow: () => void;
+}
+
+export default function EditAgreementOrPrivacy(props: AgreementEditorProps) {
   const { onChange, setShow } = props;
 
   return (
@@ -18,7 +26,7 @@ export default function EditAgreementOrPrivacy(props) {
         showTool={true}
         className="mdEditorContent"
         data={props.data || ''}
-        onActualSave={value => onChange(value)}
+        onActualSave={(value: string) => onChange(value)}
       />
     </Dialog>
   );

@@ -56,7 +56,7 @@ const NUM_10_SETTINGS = {
 };
 
 // 获取动态默认颜色组
-export const getDynamicColors = (colors, max) => {
+export const getDynamicColors = (colors: { key?: string | undefined; value?: string | undefined; color?: string | undefined; min?: number | undefined; max?: number | undefined }[] | null | undefined, max: number) => {
   if (colors && colors.length === max && colors.length > 0) {
     return colors;
   } else {
@@ -77,7 +77,7 @@ export const getColor = (data: FormControl = {}) => {
 };
 
 // 根据enumDefault将老配置替换成新的
-export const getDefaultData = data => {
+export const getDefaultData = (data: Pick<FormControl, 'enumDefault'>) => {
   return data.enumDefault === 2 ? NUM_10_SETTINGS : NUM_5_SETTINGS;
 };
 

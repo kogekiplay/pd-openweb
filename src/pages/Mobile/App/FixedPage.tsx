@@ -70,7 +70,7 @@ export default class FixedPage extends Component<any, any> {
     return (
       <FixedContent>
         <div className="iconInfo mBottom25">
-          <Icon className="Font48" icon="setting" style={{ color: '#fd7558' }} />
+          <Icon className="Font48" icon="setting" style={{ color: 'var(--color-warning)' }} />
         </div>
         <div className="Font18 mBottom20 fixeding">{_l('应用维护中...')}</div>
         <div className="fixedInfo mBottom20">{_l('该应用被%0设置为维护中状态,暂停访问', fullName)}</div>

@@ -24,7 +24,12 @@ const Bg = styled.div`
     border-radius: 50%;
   }
 `;
-const Mask = styled.div`position: absolute; width: 100%; height: 300px; background-color: rgba(0, 0, 0, .05);}`;
+const Mask = styled.div`
+  position: absolute;
+  width: 100%;
+  height: 300px;
+  background-color: var(--color-overlay-ink-5);
+`;
 
 export default function FormContainer(props: {
   className?: string | undefined;

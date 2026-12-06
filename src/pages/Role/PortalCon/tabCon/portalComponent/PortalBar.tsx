@@ -8,16 +8,27 @@ import _ from 'lodash';
 import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import externalPortalAjax from 'src/api/externalPortal';
-import type { RootState } from 'src/redux/types';
+import type { AppDispatch, RootState } from 'src/redux/types';
 import * as actions from '../../redux/actions';
 import FilterDrop from './FilterDrop';
 import SearchTelsDialog from './SearchTels';
 import { ClearIcon, Popup, PortalBarWrap } from './style';
 import type { FormControl } from 'src/utils/controlTypes';
 
-function PortalBar(props) {
+type PortalBarProps = Pick<typeof actions, 'setHideIds' | 'setKeyWords' | 'setFilter'> & {
+  portal: RootState['portal'];
+  keys: string[];
+  refresh?: (() => void) | undefined;
+  down?: ((downloadSelection: boolean) => void) | undefined;
+  comp?: (() => React.ReactNode) | undefined;
+  columns?: unknown[] | undefined;
+  onChange?: (() => void) | undefined;
+  appId: string;
+};
+
+function PortalBar(props: PortalBarProps) {
   const { portal, setHideIds, setKeyWords, keys, appId } = props;
-  const { showPortalControlIds = [], controls = [] }: { controls: FormControl[]; [key: string]: any } = portal;
+  const { showPortalControlIds = [], controls = [] }: { controls?: FormControl[]; showPortalControlIds?: string[] } = portal;
   const [showTels, setShowTels] = useState(false);
   const [columnsKey, setcolumnsKey] = useState('');
   const [inputValue, setInputValue] = useState('');
@@ -35,7 +46,7 @@ function PortalBar(props) {
   }, []);
 
   const getControls = () => {
-    return controls.filter(o => !['avatar'].includes(o.alias));
+    return controls.filter(o => !['avatar'].includes(o.alias!));
   };
 
   const [columns, setColumns] = useState<FormControl[]>([]);
@@ -44,7 +55,7 @@ function PortalBar(props) {
     setColumns(getControls() || []);
   }, [controls]);
 
-  const setShowControls = showPortalControlIds => {
+  const setShowControls = (showPortalControlIds: string[]) => {
     externalPortalAjax
       .editViewShowControls({
         appId,
@@ -109,7 +120,7 @@ function PortalBar(props) {
             className="mRight14 Font18 Hand InlineBlock actIcon"
             icon="task-later"
             onClick={() => {
-              props.refresh();
+              props.refresh!();
             }}
           />
         </Tooltip>
@@ -136,7 +147,7 @@ function PortalBar(props) {
                         setColumns(getControls());
                       } else {
                         setcolumnsKey(searchValue);
-                        setColumns(getControls().filter(it => it.controlName.indexOf(searchValue) >= 0));
+                        setColumns(getControls().filter(it => it.controlName!.indexOf(searchValue) >= 0));
                       }
                     }}
                     value={columnsKey || ''}
@@ -155,14 +166,14 @@ function PortalBar(props) {
                 <div className="listBox mTop10">
                   {columns.length > 0 ? (
                     columns.map((item, index) => {
-                      let isChecked = showPortalControlIds.includes(item.controlId);
+                      let isChecked = showPortalControlIds.includes(item.controlId!);
                       return (
                         <div
                           className="widgetList overflow_ellipsis WordBreak Hand"
                           key={`widgetList-${index}`}
                           onClick={() => {
                             if (!isChecked) {
-                              setShowControls(showPortalControlIds.concat(item.controlId));
+                              setShowControls(showPortalControlIds.concat(item.controlId!));
                             } else {
                               setShowControls(showPortalControlIds.filter(o => o !== item.controlId));
                             }
@@ -204,13 +215,13 @@ function PortalBar(props) {
             className="mRight14 Font18 Hand InlineBlock actIcon"
             icon="worksheet_export"
             onClick={() => {
-              props.down(true);
+              props.down!(true);
             }}
           />
         </Tooltip>
       )}
       {showTels && <SearchTelsDialog setShow={setShowTels} show={showTels} />}
-      {props.comp && props.comp()}
+      {props.comp && props.comp!()}
     </PortalBarWrap>
   );
 }
@@ -219,6 +230,6 @@ const mapStateToProps = (state: RootState) => ({
   portal: state.portal,
 });
 
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: AppDispatch) => bindActionCreators(actions, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(PortalBar);

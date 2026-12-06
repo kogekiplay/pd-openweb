@@ -10,7 +10,7 @@ import { pathCompletion } from 'src/utils/common';
 const SelectDialog = styled(Dialog)`
   .certItem {
     padding: var(--space-4);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
     background: var(--color-background-secondary);
     border: 1px solid var(--color-background-secondary);
     cursor: pointer;

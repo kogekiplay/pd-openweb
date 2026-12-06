@@ -257,16 +257,17 @@ export default function TrashDialog(props) {
         return (
           <div className="flex">
             <Tooltip title={_l('恢复')} placement="bottom">
-              <i
-                className="icon icon-reply1"
+              <Icon
+                icon="reply1"
                 onClick={() => {
                   reply(data.id, data.processListType);
                 }}
-              ></i>
+              />
             </Tooltip>
             <Tooltip title={_l('彻底删除')} placement="bottom">
-              <i
-                className="icon icon-trash mLeft25"
+              <Icon
+                icon="trash"
+                className="mLeft25"
                 onClick={() => {
                   DeleteReconfirm({
                     title: _l('将彻底删除工作流“%0”', data.name),
@@ -278,7 +279,7 @@ export default function TrashDialog(props) {
                     },
                   });
                 }}
-              ></i>
+              />
             </Tooltip>
           </div>
         );
@@ -374,7 +375,7 @@ export default function TrashDialog(props) {
           ) : list.length <= 0 ? (
             <div className="nullData TxtCenter flex">
               <div className="emptyIcon">
-                <i className="icon icon-recycle"></i>
+                <Icon icon="recycle" />
               </div>
               <p className="TxtCenter textSecondary Font17 mTop10">
                 {cache.current.keyWords ? _l('没有找到符合条件的结果') : _l('回收站暂无内容')}

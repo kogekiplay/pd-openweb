@@ -113,7 +113,7 @@ const WaterMarkSettingWrap = styled.div`
       background-size: 100% 100%;
       .defaultText {
         font-size: 33px;
-        color: rgba(0, 0, 0, 0.2);
+        color: var(--color-overlay-ink-20);
       }
     }
   }
@@ -137,7 +137,7 @@ const WaterMarkSettingWrap = styled.div`
         margin-bottom: 6px;
         cursor: pointer;
         &:hover {
-          box-shadow: rgba(0, 0, 0, 0.1) 0px 2px 6px;
+          box-shadow: var(--shadow-md);
         }
       }
       .ming.Radio {

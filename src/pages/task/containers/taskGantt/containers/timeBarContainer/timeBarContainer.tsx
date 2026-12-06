@@ -2,10 +2,11 @@ import { Component } from 'react';
 import { connect } from 'react-redux';
 import moment from 'moment';
 import ajaxRequest from 'src/api/taskCenter';
-import type { RootState } from 'src/redux/types';
+import type { AppDispatch, RootState } from 'src/redux/types';
 import { updateTimeError, updateTimeErrorDialog } from '../../../../components/updateTimeError/updateTimeError';
 import TaskDetail from '../../../taskDetail/taskDetail';
 import TaskTimeBar from '../../component/taskTimeBar/taskTimeBar';
+import type { TaskTimeBarAccount } from '../../component/taskTimeBar/taskTimeBar';
 import TimeBarFences from '../../component/timeBarFences/timeBarFences';
 import config from '../../config/config';
 import {
@@ -24,10 +25,23 @@ export interface TimeBarContainerState {
   taskId: string;
 }
 
-class TimeBarContainer extends Component<any, TimeBarContainerState> {
+interface TimeBarContainerProps {
+  accountTasksKV: TaskTimeBarAccount[];
+  stateConfig: {
+    currentView: number;
+    dragHoverIndex: number;
+    dragTaskId: string;
+    filterWeekend: boolean;
+  };
+  timeAxisSource: { dateList: string[]; [key: string]: unknown }[];
+  dispatch: AppDispatch;
+  getMoreSubordinateTasks: (accountIds: string[], startTime: string, endTime: string) => void;
+}
+
+class TimeBarContainer extends Component<TimeBarContainerProps, TimeBarContainerState> {
   declare timeBarContainer: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: TimeBarContainerProps) {
     super(props);
     this.state = {
       openTaskDetail: false,
@@ -38,7 +52,7 @@ class TimeBarContainer extends Component<any, TimeBarContainerState> {
   override componentDidMount() {
     const that = this;
     // 竖着滚动对应左侧竖着滚动  横向滚动对应时间条滚动
-    $(this.timeBarContainer).on({
+    $(this.timeBarContainer!).on({
       mouseover() {
         config.scrollSelector = $(this);
       },
@@ -49,17 +63,17 @@ class TimeBarContainer extends Component<any, TimeBarContainerState> {
 
         utils.syncUpdateScroll();
         // 无起止时间数据居中显示
-        $('.timeBars.noDateList').css('padding-left', $('.timeBarContainer').scrollLeft() + 20);
+        $('.timeBars.noDateList').css('padding-left', $('.timeBarContainer').scrollLeft()! + 20);
 
         // 左侧接近触边加载数据 不是拖拽的时候加载
         if (
           !config.folderId &&
-          $(this).scrollLeft() < 50 &&
+          $(this).scrollLeft()! < 50 &&
           config.isReady &&
           !config.isSingleDrag &&
           !$('#ganttDragPreview').length
         ) {
-          const accountIds = [];
+          const accountIds: string[] = [];
           that.props.accountTasksKV.forEach(item => {
             if (!item.account.hidden) {
               accountIds.push(item.account.accountId);
@@ -101,7 +115,7 @@ class TimeBarContainer extends Component<any, TimeBarContainerState> {
    * @param  {string} id
    * @param  {number} arrowStatus
    */
-  showOrHideTask(index: number, id, arrowStatus) {
+  showOrHideTask(index: number, id: string, arrowStatus: boolean) {
     this.props.dispatch(showOrHideTask(index, id, arrowStatus));
   }
 
@@ -126,7 +140,7 @@ class TimeBarContainer extends Component<any, TimeBarContainerState> {
    * @param  {string} taskId
    */
   ganttEndDrop() {
-    let timeLock = '';
+    let timeLock: string | boolean = '';
     let chargeAccountId = '';
 
     // 开始时间不存在
@@ -139,14 +153,14 @@ class TimeBarContainer extends Component<any, TimeBarContainerState> {
 
     // 已经过别的用户
     if (this.props.stateConfig.dragHoverIndex !== -1) {
-      chargeAccountId = this.props.accountTasksKV[this.props.stateConfig.dragHoverIndex].account.accountId;
+      chargeAccountId = this.props.accountTasksKV[this.props.stateConfig.dragHoverIndex]!.account.accountId;
     }
 
     this.updateTaskStartTimeAndDeadline(
       this.props.stateConfig.dragTaskId,
       timeLock,
-      config.newStartTime,
-      config.newEndTime,
+      config.newStartTime as string,
+      config.newEndTime as string,
       0,
       chargeAccountId,
     );
@@ -163,7 +177,7 @@ class TimeBarContainer extends Component<any, TimeBarContainerState> {
    * @param  {number} updateType
    * @param  {string} chargeAccountId
    */
-  updateTaskStartTimeAndDeadline(taskId: string, timeLock, startTime, endTime, updateType = 0, chargeAccountId = '') {
+  updateTaskStartTimeAndDeadline(taskId: string, timeLock: string | boolean, startTime: string, endTime: string, updateType = 0, chargeAccountId = '') {
     ajaxRequest
       .updateTaskStartTimeAndDeadline({
         taskId,
@@ -196,7 +210,7 @@ class TimeBarContainer extends Component<any, TimeBarContainerState> {
 
           // 二次确认层
           if (source.data.updateTypes) {
-            const callback = updateType => {
+            const callback = (updateType: number) => {
               this.updateTaskStartTimeAndDeadline(taskId, source.data.timeLock, startTime, endTime, updateType);
             };
 
@@ -216,7 +230,7 @@ class TimeBarContainer extends Component<any, TimeBarContainerState> {
    * @param  {number} type
    * @param  {boolean} isReset
    */
-  updateStartTimeAndEndTime(taskId: string, index: number, time, type, isReset = false) {
+  updateStartTimeAndEndTime(taskId: string, index: number, time: string, type: number, isReset = false) {
     this.props.dispatch(updateStartTimeAndEndTime(taskId, index, time, type, isReset));
   }
 
@@ -241,11 +255,11 @@ class TimeBarContainer extends Component<any, TimeBarContainerState> {
   taskTimeBarBoxStyle() {
     if (
       this.props.accountTasksKV.length === 2 &&
-      this.props.accountTasksKV[0].account.hidden &&
-      this.props.accountTasksKV[1].account.hidden
+      this.props.accountTasksKV[0]!.account.hidden &&
+      this.props.accountTasksKV[1]!.account.hidden
     ) {
       return {
-        paddingTop: $(document).height() - 338,
+        paddingTop: $(document).height()! - 338,
       };
     }
 
@@ -263,8 +277,8 @@ class TimeBarContainer extends Component<any, TimeBarContainerState> {
     const { accountTasksKV, stateConfig, timeAxisSource } = this.props;
     const currentView = stateConfig.currentView;
     const filterWeekend = stateConfig.filterWeekend;
-    const minStartTime = timeAxisSource[0].dateList[0];
-    const lastDateList = timeAxisSource[timeAxisSource.length - 1].dateList;
+    const minStartTime = timeAxisSource[0]!.dateList[0];
+    const lastDateList = timeAxisSource[timeAxisSource.length - 1]!.dateList;
     const maxEndTime = lastDateList[lastDateList.length - 1];
     const dragTaskId = stateConfig.dragTaskId;
     const dragHoverIndex = stateConfig.dragHoverIndex;

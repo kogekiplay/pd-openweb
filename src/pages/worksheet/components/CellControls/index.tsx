@@ -6,7 +6,8 @@ import { RELATE_RECORD_SHOW_TYPE, ROW_HEIGHT } from 'worksheet/constants/enum';
 import { WORKSHEETTABLE_FROM_MODULE } from 'worksheet/constants/enum';
 import { FORM_ERROR_TYPE_TEXT } from 'src/components/Form/core/config';
 import DataFormat from 'src/components/Form/core/DataFormat';
-import { onValidator } from 'src/components/Form/core/formUtils';
+import { getDefaultCode, telIsValidNumber } from 'ming-ui/components/PhoneNumberInput/util';
+import { onValidator, registerPhoneValidation } from 'src/components/Form/core/formUtils';
 import 'src/components/Form/DesktopForm/style.less';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
 import { accDiv } from 'src/utils/common';
@@ -43,6 +44,8 @@ import Text from './Text';
 import Time from './Time';
 import User from './User';
 import './CellControls.less';
+
+registerPhoneValidation({ getDefaultCode, telIsValidNumber });
 
 export function isSameTypeForPaste(type1, type2) {
   if (_.includes([15, 16], type1) && _.includes([15, 16], type2)) {

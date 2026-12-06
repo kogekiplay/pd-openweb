@@ -48,7 +48,8 @@ const Content = styled.div`
 const Footer = styled.div`
   display: flex;
   gap: 10px;
-  padding: 10px var(--space-5);
+  padding: 10px calc(var(--space-5) + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px))
+    calc(var(--space-5) + env(safe-area-inset-left, 0px));
   .basicBtn {
     display: flex;
     align-items: center;

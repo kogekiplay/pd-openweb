@@ -109,7 +109,19 @@ const Menu = styled.div`
 
 const COLOR_BOX_HEIGHT = [48, 24, 32, 24, 13, 29, 22, 41];
 
-export default function ChartColorSetting(props) {
+interface ChartColorSettingProps {
+  name?: string | undefined;
+  editable?: boolean | undefined;
+  selected?: boolean | undefined;
+  colors?: string[] | undefined;
+  openDialog: () => void;
+  handleSelect?: ((selected: boolean) => void) | undefined;
+  remove?: (() => void) | undefined;
+  copy?: (() => void) | undefined;
+  disablechecked?: boolean | undefined;
+}
+
+export default function ChartColorSetting(props: ChartColorSettingProps) {
   const {
     name,
     editable = false,

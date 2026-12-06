@@ -558,7 +558,7 @@ function EntityRelationship(props) {
       width: exportWidth,
       height: exportHeight,
       padding: 40,
-      backgroundColor: '#f0f0f0',
+      backgroundColor: getComputedStyle(document.body).getPropertyValue('--color-background-tertiary').trim(),
       stylesheet: stylesheet_er,
     });
   };

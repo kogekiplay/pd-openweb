@@ -52,7 +52,7 @@ const ViewCon = styled.div`
     padding: 0 15px;
     background-color: var(--color-background-primary);
     border-radius: 0 0 var(--radius-md) var(--radius-md);
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
+    box-shadow: var(--shadow-md);
   }
 `;
 
@@ -66,7 +66,6 @@ const AddBtn = styled.div`
   position: fixed;
   right: 20px;
   bottom: 20px;
-  bottom: calc(20px + constant(safe-area-inset-bottom));
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;

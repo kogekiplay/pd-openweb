@@ -21,8 +21,46 @@ const Y_AXIS_SORT_SUFFIX = '-yaxis';
 const RIGHT_AXIS_SORT_SUFFIX = '-right';
 const SAME_AXIS_SORT_SUFFIXES = [RIGHT_AXIS_SORT_SUFFIX, Y_AXIS_SORT_SUFFIX];
 
-export default class ChartSort extends Component<any, any> {
-  constructor(props) {
+type SortId = string | null | undefined;
+type SortValue = ReturnType<typeof formatSorts>[number][string];
+type SortEntry = Record<string, SortValue>;
+
+interface ChartAxis {
+  controlId?: SortId;
+  originalControlId?: SortId;
+  controlType?: number | undefined;
+  controlName?: string | undefined;
+  particleSizeType?: number | undefined;
+  [key: string]: unknown;
+}
+
+interface ChartSortReport {
+  xaxes?: ChartAxis | undefined;
+  yaxisList?: ChartAxis[] | undefined;
+  split?: ChartAxis | undefined;
+  rightY?: { yaxisList?: ChartAxis[] | undefined; split?: ChartAxis | undefined } | undefined;
+  reportType?: number | undefined;
+  lines?: ChartAxis[] | undefined;
+  columns?: ChartAxis[] | undefined;
+  sorts?: SortEntry[] | undefined;
+  displaySetup?: object | undefined;
+}
+
+interface ChartSortProps {
+  currentReport: ChartSortReport;
+  onChangeCurrentReport: (update: { sorts: SortEntry[] }) => void;
+}
+
+interface ChartSortState {
+  currentCustomSort: SortId;
+  visible: boolean;
+  sortList: { originalName: string }[];
+  customSortLoading: boolean;
+  rightYaxisList: ChartAxis[];
+}
+
+export default class ChartSort extends Component<ChartSortProps, ChartSortState> {
+  constructor(props: ChartSortProps) {
     super(props);
     const { rightY } = props.currentReport;
     this.state = {
@@ -34,7 +72,7 @@ export default class ChartSort extends Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: ChartSortProps) {
     if (!shallowEqual(prevProps, this.props)) {
       const { rightY } = this.props.currentReport;
       this.setState({
@@ -42,25 +80,25 @@ export default class ChartSort extends Component<any, any> {
       });
     }
   }
-  getAxisSortId = axis => {
+  getAxisSortId = (axis: ChartAxis | undefined) => {
     if (!axis || !axis.controlId) return null;
 
     return axis.particleSizeType ? `${axis.controlId}-${axis.particleSizeType}` : axis.controlId;
   };
-  getOriginalSortId = id => {
+  getOriginalSortId = (id: SortId) => {
     if (!_.isString(id)) return id;
 
     const suffix = _.find(SAME_AXIS_SORT_SUFFIXES, suffix => id.endsWith(suffix));
     return suffix ? id.slice(0, -suffix.length) : id;
   };
-  getYaxisSortId = (item, xaxes) => {
+  getYaxisSortId = (item: ChartAxis, xaxes: ChartAxis | undefined) => {
     const controlId = _.get(item, 'controlId');
 
     if (!controlId) return controlId;
 
     return this.getAxisSortId(xaxes) === controlId ? `${controlId}${Y_AXIS_SORT_SUFFIX}` : controlId;
   };
-  getYaxisSortItem = (item, xaxes) => {
+  getYaxisSortItem = (item: ChartAxis, xaxes: ChartAxis | undefined) => {
     const controlId = this.getYaxisSortId(item, xaxes);
 
     return controlId === item.controlId
@@ -71,10 +109,10 @@ export default class ChartSort extends Component<any, any> {
           controlId,
         };
   };
-  getSortKey = item => Object.keys(item || {})[0];
-  hasSortValue = value => !!value || _.isArray(value);
-  normalizeSorts = (sorts, ids) => {
-    const sortQueues = {};
+  getSortKey = (item: SortEntry | null | undefined) => Object.keys(item || {})[0]!;
+  hasSortValue = (value: SortValue | undefined): value is SortValue => !!value || _.isArray(value);
+  normalizeSorts = (sorts: SortEntry[], ids: SortId[]): SortEntry[] => {
+    const sortQueues: Record<string, SortEntry[]> = {};
 
     (sorts || []).forEach(item => {
       const key = this.getSortKey(item);
@@ -84,17 +122,17 @@ export default class ChartSort extends Component<any, any> {
         sortQueues[key] = [];
       }
 
-      sortQueues[key].push(item);
+      sortQueues[key]!.push(item);
     });
 
     return ids
-      .filter(id => id)
+      .filter((id): id is string => id as unknown as boolean)
       .map(id => {
         const originalId = this.getOriginalSortId(id);
-        let item = sortQueues[id] && sortQueues[id].shift();
+        let item = sortQueues[id] && sortQueues[id]!.shift();
 
         if (!item && originalId !== id) {
-          item = sortQueues[originalId] && sortQueues[originalId].shift();
+          item = sortQueues[originalId!] && sortQueues[originalId!]!.shift();
         }
 
         if (!item) return null;
@@ -108,7 +146,7 @@ export default class ChartSort extends Component<any, any> {
             }
           : null;
       })
-      .filter(item => item);
+      .filter((item): item is SortEntry => item as unknown as boolean);
   };
   getReportSortIds = () => {
     const {
@@ -123,8 +161,8 @@ export default class ChartSort extends Component<any, any> {
     const isPivotTable = reportType === reportTypes.PivotTable;
 
     if (isPivotTable) {
-      const formatPivotId = item =>
-        isTimeControl(item.controlType) ? `${item.controlId}-${item.particleSizeType}` : item.controlId;
+      const formatPivotId = (item: ChartAxis) =>
+        isTimeControl(item.controlType!) ? `${item.controlId}-${item.particleSizeType}` : item.controlId;
       return [...lines.map(formatPivotId), ...columns.map(formatPivotId), ...yaxisList.map(item => item.controlId)];
     }
 
@@ -141,7 +179,7 @@ export default class ChartSort extends Component<any, any> {
 
     return this.normalizeSorts(sorts, this.getReportSortIds());
   };
-  setYaxisList = (list = []) => {
+  setYaxisList = (list: ChartAxis[] = []) => {
     const { xaxes = {}, yaxisList = [] } = this.props.currentReport;
     const sameAxisIds = [this.getAxisSortId(xaxes), ...yaxisList.map(item => item.controlId)].filter(id => id);
 
@@ -154,7 +192,7 @@ export default class ChartSort extends Component<any, any> {
       return item;
     });
   };
-  handleChangeSorts = sorts => {
+  handleChangeSorts = (sorts: SortEntry[]) => {
     const {
       xaxes = {},
       yaxisList = [],
@@ -169,10 +207,10 @@ export default class ChartSort extends Component<any, any> {
 
     if (isPivotTable) {
       const linesId = lines.map(item =>
-        isTimeControl(item.controlType) ? `${item.controlId}-${item.particleSizeType}` : item.controlId,
+        isTimeControl(item.controlType!) ? `${item.controlId}-${item.particleSizeType}` : item.controlId,
       );
       const columnsId = columns.map(item =>
-        isTimeControl(item.controlType) ? `${item.controlId}-${item.particleSizeType}` : item.controlId,
+        isTimeControl(item.controlType!) ? `${item.controlId}-${item.particleSizeType}` : item.controlId,
       );
       sorts = formatSorts(sorts, [...linesId, ...columnsId, ...yList]);
     } else {
@@ -217,13 +255,13 @@ export default class ChartSort extends Component<any, any> {
       visible: !visible,
     });
   };
-  createSortItem = (id, value) => {
+  createSortItem = (id: SortId, value: SortValue) => {
     const obj = {
-      [id]: value,
+      [id!]: value,
     };
     this.handleChangeSorts([obj]);
   };
-  handleChangeXSort = (value, { controlId }: { controlId?: string; [key: string]: any }) => {
+  handleChangeXSort = (value: SortValue, { controlId }: ChartAxis) => {
     const { currentReport } = this.props;
     const { yaxisList, split, displaySetup, reportType } = currentReport;
     const sorts = this.getSorts();
@@ -232,38 +270,38 @@ export default class ChartSort extends Component<any, any> {
     const isExclusion = _.isEmpty(splitId) || isDualAxes;
 
     if (sorts.length) {
-      const currentEmpty = _.isEmpty(_.find(sorts, item => _.has(item, controlId)));
+      const currentEmpty = _.isEmpty(_.find(sorts, item => _.has(item, controlId!)));
 
       if (currentEmpty) {
         sorts.push({
-          [controlId]: value,
+          [controlId!]: value,
         });
       }
 
       const newSorts = sorts
         .map(n => {
-          if (_.has(n, controlId)) {
+          if (_.has(n, controlId!)) {
             if (value) {
-              n[controlId] = value;
+              n[controlId!] = value;
               return n;
             } else {
               return null;
             }
           } else {
-            if (displaySetup.isPile && yaxisList[0].controlId == this.getOriginalSortId(this.getSortKey(n))) {
-              return isExclusion || displaySetup.isPile ? null : n;
+            if ((displaySetup as { isPile?: boolean }).isPile && yaxisList![0]!.controlId == this.getOriginalSortId(this.getSortKey(n))) {
+              return isExclusion || (displaySetup as { isPile?: boolean }).isPile ? null : n;
             } else {
               return isExclusion ? null : n;
             }
           }
         })
-        .filter(item => item);
+        .filter((item): item is SortEntry => item as unknown as boolean);
       this.handleChangeSorts(newSorts);
     } else {
       value && this.createSortItem(controlId, value);
     }
   };
-  handleChangeYSort = (value, { controlId }: { controlId?: string; [key: string]: any }) => {
+  handleChangeYSort = (value: SortValue, { controlId }: ChartAxis) => {
     const { currentReport } = this.props;
     const { yaxisList, split, xaxes, displaySetup, reportType } = currentReport;
     const sorts = this.getSorts();
@@ -275,25 +313,25 @@ export default class ChartSort extends Component<any, any> {
     const xaxesId = this.getAxisSortId(xaxes);
 
     if (sorts.length) {
-      const currentEmpty = _.isEmpty(_.find(sorts, item => _.has(item, controlId)));
+      const currentEmpty = _.isEmpty(_.find(sorts, item => _.has(item, controlId!)));
 
       if (currentEmpty) {
         sorts.push({
-          [controlId]: value,
+          [controlId!]: value,
         });
       }
 
       const newSorts = sorts.map(n => {
-        if (_.has(n, controlId)) {
+        if (_.has(n, controlId!)) {
           if (value) {
-            n[controlId] = value;
+            n[controlId!] = value;
             return n;
           } else {
             return null;
           }
-        } else if (_.has(n, xaxesId)) {
-          if (displaySetup.isPile && yaxisList[0].controlId == this.getOriginalSortId(controlId)) {
-            return isExclusion || displaySetup.isPile ? null : n;
+        } else if (_.has(n, xaxesId!)) {
+          if ((displaySetup as { isPile?: boolean }).isPile && yaxisList![0]!.controlId == this.getOriginalSortId(controlId)) {
+            return isExclusion || (displaySetup as { isPile?: boolean }).isPile ? null : n;
           } else {
             return isExclusion ? null : n;
           }
@@ -302,7 +340,7 @@ export default class ChartSort extends Component<any, any> {
             const key = this.getOriginalSortId(this.getSortKey(n));
             return _.find(yaxisList, { controlId: key }) ? null : n;
           } else {
-            if (displaySetup.isPile || isTopChart) {
+            if ((displaySetup as { isPile?: boolean }).isPile || isTopChart) {
               return n;
             } else {
               return null;
@@ -310,27 +348,27 @@ export default class ChartSort extends Component<any, any> {
           }
         }
       });
-      this.handleChangeSorts(newSorts.filter(item => item));
+      this.handleChangeSorts(newSorts.filter((item): item is SortEntry => item as unknown as boolean));
     } else {
       value && this.createSortItem(controlId, value);
     }
   };
-  handleChangePivotTableSort = (value, { controlId }: { controlId?: string; [key: string]: any }) => {
+  handleChangePivotTableSort = (value: SortValue, { controlId }: ChartAxis) => {
     const sorts = this.getSorts();
 
     if (sorts.length) {
-      const currentEmpty = _.isEmpty(_.find(sorts, item => _.has(item, controlId)));
+      const currentEmpty = _.isEmpty(_.find(sorts, item => _.has(item, controlId!)));
 
       if (currentEmpty) {
         sorts.push({
-          [controlId]: value,
+          [controlId!]: value,
         });
       }
 
       const newSorts = sorts.map(n => {
-        if (_.has(n, controlId)) {
+        if (_.has(n, controlId!)) {
           if (value) {
-            n[controlId] = value;
+            n[controlId!] = value;
             return n;
           } else {
             return null;
@@ -339,26 +377,26 @@ export default class ChartSort extends Component<any, any> {
           return n;
         }
       });
-      this.handleChangeSorts(newSorts.filter(item => item));
+      this.handleChangeSorts(newSorts.filter((item): item is SortEntry => item as unknown as boolean));
     } else {
       value && this.createSortItem(controlId, value);
     }
   };
-  renderItem(item, fn) {
+  renderItem(item: ChartAxis, fn: (value: SortValue, item: ChartAxis) => void) {
     const sorts = this.getSorts();
-    const sortData = getSortData(item);
-    const sortsItem = _.find(sorts, sort => _.has(sort, item.controlId));
-    const value = sortsItem ? sortsItem[item.controlId] : 0;
+    const sortData = getSortData(item as Parameters<typeof getSortData>[0]);
+    const sortsItem = _.find(sorts, sort => _.has(sort, item.controlId!));
+    const value = sortsItem ? sortsItem[item.controlId!] : 0;
     return (
       !_.isEmpty(sortData) && (
         <div key={item.controlId}>
           <div className="flexRow valignWrapper Font13 textSecondary mBottom16">
             {item.particleSizeType
-              ? `${item.controlName}(${_.find(timeParticleSizeDropdownData, { value: item.particleSizeType }).text})`
+              ? `${item.controlName}(${_.find(timeParticleSizeDropdownData, { value: item.particleSizeType })!.text})`
               : item.controlName}
           </div>
           <div className="itemWrapper flexRow valignWrapper">
-            {[defaultSort, ...sortData].map(data => (
+            {[defaultSort, ...sortData!].map(data => (
               <div
                 key={data.value}
                 className={cx('item Font12 textPrimary', {
@@ -401,24 +439,24 @@ export default class ChartSort extends Component<any, any> {
           )}
         {reportType == reportTypes.PivotTable && (
           <Fragment>
-            {currentReport.lines.map(yItem =>
+            {currentReport.lines!.map(yItem =>
               this.renderItem(
                 {
                   ...yItem,
                   originalControlId: yItem.controlId,
-                  controlId: isTimeControl(yItem.controlType)
+                  controlId: isTimeControl(yItem.controlType!)
                     ? `${yItem.controlId}-${yItem.particleSizeType}`
                     : yItem.controlId,
                 },
                 this.handleChangePivotTableSort,
               ),
             )}
-            {currentReport.columns.map(yItem =>
+            {currentReport.columns!.map(yItem =>
               this.renderItem(
                 {
                   ...yItem,
                   originalControlId: yItem.controlId,
-                  controlId: isTimeControl(yItem.controlType)
+                  controlId: isTimeControl(yItem.controlType!)
                     ? `${yItem.controlId}-${yItem.particleSizeType}`
                     : yItem.controlId,
                 },
@@ -441,9 +479,9 @@ export default class ChartSort extends Component<any, any> {
         {rightYSplitId &&
           this.renderItem(
             {
-              ...rightY.split,
+              ...rightY!.split,
               originalControlId: rightYSplitId,
-              controlId: this.getAxisSortId(rightY.split),
+              controlId: this.getAxisSortId(rightY!.split),
             },
             this.handleChangeYSort,
           )}

@@ -1,11 +1,10 @@
 import { Component } from 'react';
 import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
 import { SpinLoading } from 'antd-mobile';
 import _ from 'lodash';
 import ViewErrorPage from 'mobile/RecordList/View/components/ViewErrorPage';
 import { SYS } from 'src/pages/widgetConfig/config/widget';
-import * as actions from 'src/pages/worksheet/redux/actions';
+import { initMobileGunter } from 'src/pages/worksheet/redux/actions/viewRequests';
 import type { RootState } from 'src/redux/types';
 import { getRequest } from 'src/utils/common';
 import { getAdvanceSetting } from 'src/utils/control';
@@ -69,6 +68,6 @@ let MobileGunter = class MobileGunter extends Component<any, any> {
 };
 MobileGunter = connect(
   (state: RootState) => ({ ...state.sheet }),
-  dispatch => bindActionCreators(actions, dispatch),
+  { initMobileGunter },
 )(MobileGunter);
 export default MobileGunter;

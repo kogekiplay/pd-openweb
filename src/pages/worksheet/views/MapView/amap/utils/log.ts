@@ -23,7 +23,6 @@ const log = {
 
   // 是一个错误，导致本插件无法运行，但是不会影响开发者的其他功能
   warning: (key: string) => {
-    // console.log(`%c${getMessage(key)}`, 'color:#f66;border-left: 2px solid red;padding-left: 4px;');
     console.warn(getMessage(key));
   },
 

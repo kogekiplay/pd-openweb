@@ -1,10 +1,13 @@
 import _, { trim } from 'lodash';
 import moment from 'moment';
-import { onValidator } from 'src/components/Form/core/formUtils';
+import { getDefaultCode, telIsValidNumber } from 'ming-ui/components/PhoneNumberInput/util';
+import { onValidator, registerPhoneValidation } from 'src/components/Form/core/formUtils';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget.js';
 import { postWithToken } from 'src/utils/common';
 import { decodeHandledPreview, decodeImportPreviewEntities } from 'src/utils/commonRequestBoundary';
 import type { RecordRow } from 'src/utils/controlTypes';
+
+registerPhoneValidation({ getDefaultCode, telIsValidNumber });
 
 function getSelectedOptionKeys(text = '', options, isMultiple?: boolean | undefined) {
   if (!text.trim()) {

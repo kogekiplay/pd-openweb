@@ -13,7 +13,6 @@ const AttachmentsWrap = styled.div`
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(var(--space-8) + constant(safe-area-inset-bottom));
   padding-bottom: calc(var(--space-8) + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
   .empty {

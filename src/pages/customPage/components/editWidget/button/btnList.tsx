@@ -185,7 +185,7 @@ export default function BtnList({
                               <div className="iconWrap flexRow valignWrapper">
                                 <SvgIcon
                                   url={iconUrl}
-                                  fill={style === 3 ? color : '#fff'}
+                                  fill={style === 3 ? color : 'var(--color-white)'}
                                   size={direction === 1 ? 36 : 28}
                                 />
                               </div>
@@ -196,7 +196,7 @@ export default function BtnList({
                           </GraphWrap>
                         ) : (
                           <Button fullWidth={isFullWidth} radius={style === 2} icon={iconUrl ? null : item.icon}>
-                            {iconUrl && <SvgIcon url={iconUrl} fill={style === 3 ? color : '#fff'} size={20} />}
+                            {iconUrl && <SvgIcon url={iconUrl} fill={style === 3 ? color : 'var(--color-white)'} size={20} />}
                             <span className="overflow_ellipsis">{name}</span>
                           </Button>
                         )}

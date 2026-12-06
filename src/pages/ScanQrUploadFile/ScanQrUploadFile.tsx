@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { get, isUndefined } from 'lodash';
 import styled from 'styled-components';
-import { LoadDiv } from 'ming-ui';
+import { Icon, LoadDiv } from 'ming-ui';
 import attachmentAjax from 'src/api/attachment';
 import { UPLOAD_TYPE } from 'worksheet/constants/enum';
 import Attachments from './Attachments';
@@ -131,7 +131,7 @@ const ScanQrUploadFile = () => {
   if (!scanId || status === STATUS.ERROR || status === STATUS.EXPIRED) {
     return (
       <Con className="center">
-        <i className="errorIcon icon-network_disconnection"></i>
+        <Icon icon="network_disconnection" className="errorIcon" />
         <div className="error">{_l('此二维码已失效，请重新点击扫码上传')}</div>
       </Con>
     );
@@ -140,7 +140,7 @@ const ScanQrUploadFile = () => {
   if (status === STATUS.SUCCESS) {
     return (
       <Con className="center">
-        <i className="successIcon icon-check_circle"></i>
+        <Icon icon="check_circle" className="successIcon" />
         <div className="error">{_l('签名已经上传成功')}</div>
       </Con>
     );
@@ -157,7 +157,7 @@ const ScanQrUploadFile = () => {
   return (
     <Con>
       <StatusBar className={status === STATUS.OFFLINE ? 'offline' : ''}>
-        <i className={`icon icon-${status === STATUS.OFFLINE ? 'network_disconnection' : 'check_circle'}`}></i>
+        <Icon icon={status === STATUS.OFFLINE ? 'network_disconnection' : 'check_circle'} />
         <span>{status === STATUS.OFFLINE ? _l('已断开') : _l('已连接')}</span>
       </StatusBar>
       <Content>

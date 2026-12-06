@@ -100,7 +100,7 @@ const Wrap = styled.div`
     width: 1px;
     height: 22px;
     margin: 0 10px;
-    background-color: #d2d1d1;
+    background-color: var(--color-border-tertiary);
   }
   .line {
     width: 100%;

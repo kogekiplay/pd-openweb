@@ -124,11 +124,34 @@ const CustomUrlSet = styled.div`
   }
 `;
 
-function Setting(props) {
+interface PortalAddress {
+  ext: string;
+  name?: string;
+  roleId?: string | undefined;
+  registerMode: Record<string, boolean>;
+  loginMode: Record<string, boolean>;
+}
+
+interface PortalRole {
+  roleId: string;
+  name: string;
+  isDefault?: boolean;
+}
+
+interface PortalUrlProps {
+  show?: boolean | undefined;
+  closeSet: () => void;
+  appId: string;
+  baseSetResult?: { addressExt?: PortalAddress[]; portalUrl?: string };
+  roleList: PortalRole[];
+  onChange: (addressExt: string) => void;
+}
+
+function Setting(props: PortalUrlProps) {
   const { show, closeSet, appId } = props;
   const [{ customLink, editData, list, roleList }, setState] = useSetState({
     customLink: '',
-    editData: null,
+    editData: null as PortalAddress | null,
     list: _.get(props, 'baseSetResult.addressExt') || [],
     roleList: props.roleList || [],
   });
@@ -137,7 +160,7 @@ function Setting(props) {
   }, [props]);
   const initUrl = () => {
     ExternalPortalApi.initAddressExt({ appId, customLink }).then(res => {
-      const roleInfo = roleList.find(o => o.isDefault) || {};
+      const roleInfo = roleList.find(o => o.isDefault) || ({} as Partial<PortalRole>);
       setState({
         editData: {
           ext: res.ext,
@@ -156,7 +179,7 @@ function Setting(props) {
     });
   };
 
-  const onSave = addressExt => {
+  const onSave = (addressExt: PortalAddress[]) => {
     ExternalPortalApi.editCustomAddressExt({
       appId,
       addressExt,
@@ -178,7 +201,7 @@ function Setting(props) {
       mask={true}
       rootClassName=""
       placement="right"
-      open={show}
+      open={show!}
 
       closable={false}
       styles={{ body: { padding: 0 } }}
@@ -315,7 +338,7 @@ function Setting(props) {
               type="text"
               className="mTop6 w100 nameInput"
               placeholder={_l('请输入')}
-              defaultValue={editData.name}
+              defaultValue={editData.name!}
               onBlur={e => {
                 setState({
                   editData: { ...editData, name: e.target.value },
@@ -330,9 +353,9 @@ function Setting(props) {
                     key={index}
                     className="mTop16 InlineBlock mRight60 setCheckbox"
                     text={o.txt}
-                    checked={editData.registerMode[o.key]}
+                    checked={editData.registerMode[o.key]!}
                     onClick={() => {
-                      editData.registerMode[o.key] = !editData.registerMode[o.key];
+                      editData.registerMode[o.key]! = !editData.registerMode[o.key]!;
                       setState({
                         editData: editData,
                       });
@@ -351,9 +374,9 @@ function Setting(props) {
                     key={index}
                     className="mTop16 InlineBlock mRight60 setCheckbox"
                     text={o.txt}
-                    checked={editData.loginMode[o.key]}
+                    checked={editData.loginMode[o.key]!}
                     onClick={() => {
-                      editData.loginMode[o.key] = !editData.loginMode[o.key];
+                      editData.loginMode[o.key]! = !editData.loginMode[o.key]!;
                       setState({
                         editData: editData,
                       });
@@ -373,7 +396,7 @@ function Setting(props) {
               value={editData.roleId}
               onChange={value => {
                 setState({
-                  editData: { ...editData, roleId: value },
+                  editData: { ...editData, roleId: value as string },
                 });
               }}
               {...(!roleList.find(o => o.roleId === editData.roleId)

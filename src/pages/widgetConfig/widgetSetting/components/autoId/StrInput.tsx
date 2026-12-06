@@ -18,7 +18,7 @@ export default function StrInput({ rule, deleteRule, updateRule }: StrInputProps
     if (status === 'error') {
       return {
         borderColor: 'var(--color-error)',
-        boxShadow: '0 0 4px 1px rgba(244,67,54,.25)',
+        boxShadow: '0 0 4px 1px var(--color-error-20)',
       };
     }
 

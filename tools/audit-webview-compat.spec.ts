@@ -13,24 +13,21 @@ const {
   checkUnidirectionalImports,
 }: import('./audit-webview-compat.ts').WebviewCompatExports = require('./audit-webview-compat.ts');
 
-const wave13Caps = {
-  'index.html': { js: 695_058, css: 64_664 },
-  'mobile.html': { js: 548_538, css: 35_695 },
-  'publicworksheet.html': { js: 469_020, css: 35_653 },
+const wave14Caps = {
+  'index.html': { js: 433_338, css: 57_485 },
+  'mobile.html': { js: 381_036, css: 30_862 },
+  'publicworksheet.html': { js: 328_442, css: 29_229 },
 };
-const wave14MeasuredBytes = {
-  'index.html': { js: 424_842, css: 56_358 },
-  'mobile.html': { js: 373_565, css: 30_257 },
-  'publicworksheet.html': { js: 322_002, css: 28_656 },
+const wave15MeasuredBytes = {
+  'index.html': { js: 355_803, css: 56_156 },
+  'mobile.html': { js: 367_232, css: 30_567 },
+  'publicworksheet.html': { js: 316_772, css: 28_656 },
 };
-for (const name of Object.keys(wave13Caps) as Array<keyof typeof wave13Caps>) {
+for (const name of Object.keys(wave14Caps) as Array<keyof typeof wave14Caps>) {
   for (const kind of ['js', 'css'] as const) {
     const bytes = ENTRY_BUDGET_BYTES[name][kind];
-    assert.equal(
-      bytes,
-      Math.min(wave13Caps[name][kind], Math.floor(wave14MeasuredBytes[name][kind] * 102 / 100)),
-    );
-    assert.ok(Number.isSafeInteger(bytes) && bytes > 0 && bytes <= wave13Caps[name][kind], `${name} ${kind} Wave 13 budget`);
+    assert.equal(bytes, Math.min(wave14Caps[name][kind], Math.floor(wave15MeasuredBytes[name][kind] * 1.02)));
+    assert.ok(Number.isSafeInteger(bytes) && bytes > 0 && bytes <= wave14Caps[name][kind], `${name} ${kind} Wave 14 cap`);
   }
 }
 

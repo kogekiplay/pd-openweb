@@ -10,7 +10,7 @@
 | `CI/serve.ts` | 将旧桌面书签重定向到当前设备的工作台 | 旧书签匹配后返回 302，主站路径由 rewrite 进入 index.html | 与 Nginx 同步 UA、Portal 和原始查询参数语义 |
 | `CI/utils.spec.ts` | 验证各构建模式只从 HTML 模板发现入口 | 以实际模板目录对照入口映射 | 保留真实入口及 README 排除断言 |
 | `CI/utils.ts` | 入口映射仅扫描 `.html` 模板 | 在读取模板前过滤扩展名 | 保留入口类型筛选和散列命名 |
-| `CI/webpack.config.ts` | 配置分包、公开表单同编译去重及交互功能加载边界 | 在独立编译声明 globals 依赖 cookies，按入口注入 Markdown，共享组排除按需日志、搜索、地图及二维码等模块 | 核对异步 chunk、冷路由重复工厂和首屏预算。Wave 10 更新Webpack 分包、入口资产顺序与图标外置，核对 61 个模板、三端 gzip 和 H5 五路由工厂集合。Wave 11 控制桌面和 H5 资源分包，复核 61 个模板、三端 gzip、H5 冷路由及资源哈希。Wave 12 缩减三端首包与 H5 冷路由，核对三端 gzip、六路由工厂、图标外置和源码映射。Wave 13 限制 H5 跨入口脚本缓存组，核对嵌入页、首包与直接路由组的重复工厂。浏览器基线升至 Chrome 111，移除 tinycolor 的专用 Babel 规则并核对三端发布产物。Wave 14 抽取 H5 重叠的异步工厂，核对初始组、六条直接路由和嵌入入口工厂唯一性 |
+| `CI/webpack.config.ts` | 配置分包、公开表单同编译去重及交互功能加载边界 | 在独立编译声明 globals 依赖 cookies，按入口注入 Markdown，共享组排除按需日志、搜索、地图及二维码等模块 | 核对异步 chunk、冷路由重复工厂和首屏预算。Wave 10 更新Webpack 分包、入口资产顺序与图标外置，核对 61 个模板、三端 gzip 和 H5 五路由工厂集合。Wave 11 控制桌面和 H5 资源分包，复核 61 个模板、三端 gzip、H5 冷路由及资源哈希。Wave 12 缩减三端首包与 H5 冷路由，核对三端 gzip、六路由工厂、图标外置和源码映射。Wave 13 限制 H5 跨入口脚本缓存组，核对嵌入页、首包与直接路由组的重复工厂。浏览器基线升至 Chrome 111，移除 tinycolor 的专用 Babel 规则并核对三端发布产物。Wave 14 抽取 H5 重叠的异步工厂，核对初始组、六条直接路由和嵌入入口工厂唯一性。Wave 15 核对桌面和公开表单的异步工厂、H5 父入口及三个嵌入页的直接分块 |
 | `bun.lock` | 同步旧组件依赖和 Markdown 解析器清理，锁定 `lottie-web` 与 DOM 测试依赖 | 由 Bun 同步依赖声明与锁文件 | 随 `package.json` 更新并运行安装一致性检查。Wave 12 显式声明 Terser 5.51.2，复核冻结安装、安装戳和三端生产压缩 |
 | `docker/nginx.conf` | 按设备重定向旧桌面书签及携带会话 Cookie 的无参数根路径 GET | 沿用 `$mobile`，根路径快路径使用禁止缓存的 302，由工作台校验会话 | 保留带参及无 Cookie 根路径的登录改写，核对 UA、Portal 例外和过期会话回退 |
 | `docker/rewrite.setting` | 移除旧桌面 HTML 的内部改写 | 主站写入 index.html，移动与公开入口使用各自 HTML | 保留受保护路由及静态文件的 rewrite 顺序 |
@@ -345,7 +345,7 @@
 
 | 文件 | 用途 | 隔离机制 | 上游合并复核 |
 | --- | --- | --- | --- |
-| `scripts/build.ts` | 装配单页入口依赖并裁剪发布时的简中词库 | 仅 single 编译消费带依赖的入口映射，词库处理限定发布路径 | 核对构建变体、开发复制和其他语言文件 |
+| `scripts/build.ts` | 装配单页入口依赖并裁剪发布时的简中词库 | single 与 singleExtractModules 编译均由 Webpack 配置装配入口依赖，词库处理限定发布路径 | 核对构建变体、开发复制和其他语言文件。Wave 15 在正式 H5 编译构建配置时传入入口映射，核对发布图中的 globals 父依赖 |
 | `scripts/pruneLocaleTranslations.spec.ts` | 对照完整词库的真实翻译输出和 gzip 体积 | 在独立 VM 中执行生产翻译函数和脚本 | 随词库更新复核全键、传参、元数据和大小上限 |
 | `scripts/pruneLocaleTranslations.ts` | 移除简中翻译中与键回退等价的条目 | 解析原始字面量，保留全局声明和必要条目 | 核对语境后缀、参数替换、反斜杠及原型查找 |
 | `src/components/kc/folderSelectDialog/folderSelectDialog.tsx` | 文件夹选择器使用共享加载占位 HTML | 固定字符串供既有 jQuery 与模板路径使用 | 核对展开、切换路径及占位移除 |
@@ -691,7 +691,7 @@
 | `src/pages/FormExtend/PublicWorksheetConfig/PublicConfig/ReceiptSettings.tsx` | 对齐表单发布与公开设置外观 | 沿用现有业务容器并复用公共色与圆角变量 | 核对预览、配置弹层和公开表单回退 |
 | `src/pages/FormExtend/index.less` | 对齐表单发布与公开设置外观 | 沿用现有业务容器并复用公共色与圆角变量 | 核对预览、配置弹层和公开表单回退 |
 | `src/pages/FormExtend/utils.spec.ts` | 对照封面上传行为与历史渲染结果 | 历史夹具仅映射已批准的上传区主题背景色 | 核对 URL、封面字段和空态上传。Wave 13 适配业务图标迁移后的测试夹具，保留业务断言、完整渲染树和逐字节比较 |
-| `src/pages/FormSet/components/rangeDropdown.spec.ts` | 对照打印范围、视图选择及调用方类型擦除结果 | 历史源码对照同步层级配置导入、Wave 11 阴影令牌与新增记录按需边界 | 核对标签筛选、打印参数和移动冷启动依赖。Wave 13 缩减 H5 首包与冷路由组，核对初始组与直接路由组工厂、路由大小和打开后交互 |
+| `src/pages/FormSet/components/rangeDropdown.spec.ts` | 对照打印范围、视图选择及调用方类型擦除结果 | 历史源码对照同步层级配置导入、Wave 11 阴影令牌与新增记录按需边界 | 核对标签筛选、打印参数和移动冷启动依赖。Wave 13 缩减 H5 首包与冷路由组，核对初始组与直接路由组工厂、路由大小和打开后交互。Wave 15 允许自定义页面按钮的覆盖色令牌迁移，其余编译输出继续与历史源码对照 |
 | `src/pages/FormSet/containers/AIAction/EditAIActionDrawer.tsx` | 统一表单配置、动作抽屉及打印控件外观 | 保留原配置容器和业务入口并复用公共令牌 | 核对配置态、打印预览与明暗主题 |
 | `src/pages/FormSet/containers/CustomBtnFormSet/style.ts` | 统一表单配置、动作抽屉及打印控件外观 | 保留原配置容器和业务入口并复用公共令牌 | 核对配置态、打印预览与明暗主题 |
 | `src/pages/FormSet/containers/Print/style.less` | 统一表单配置、动作抽屉及打印控件外观 | 保留原配置容器和业务入口并复用公共令牌 | 核对配置态、打印预览与明暗主题。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
@@ -2433,7 +2433,7 @@
 | `src/pages/mingo/common/MingoBuilderEmptyState.tsx` | 统一桌面及共享组件视觉 | 在原组件作用域使用语义颜色、圆角及公共图标 | 核对浅深主题、图标回退和视觉棘轮 |
 | `src/pages/plugin/pluginComponent/DetailList.tsx` | 统一桌面及共享组件视觉 | 在原组件作用域使用语义颜色、圆角及公共图标 | 核对浅深主题、图标回退和视觉棘轮 |
 | `src/pages/plugin/pluginComponent/ImportPlugin.tsx` | 统一桌面及共享组件视觉 | 在原组件作用域使用语义颜色、圆角及公共图标 | 核对浅深主题、图标回退和视觉棘轮 |
-| `src/pages/task/components/exportFolder/exportFolder.tsx` | 统一桌面及共享组件视觉 | 在原组件作用域使用语义颜色、圆角及公共图标 | 核对浅深主题、图标回退和视觉棘轮 |
+| `src/pages/task/components/exportFolder/exportFolder.tsx` | 统一桌面及共享组件视觉 | 在原组件作用域使用语义颜色、圆角及公共图标 | 核对浅深主题、图标回退和视觉棘轮。Wave 15 用可擦除的 React 属性声明保留旧导出 DOM，核对联合元素 ref 和双模式 Babel |
 | `src/pages/task/containers/taskDetail/checklist/checklistItem.tsx` | 统一桌面及共享组件视觉 | 在原组件作用域使用语义颜色、圆角及公共图标 | 核对浅深主题、图标回退和视觉棘轮 |
 | `src/pages/task/containers/taskDetail/printTask/printTask.tsx` | 统一桌面及共享组件视觉 | 在原组件作用域使用语义颜色、圆角及公共图标 | 核对浅深主题、图标回退和视觉棘轮 |
 | `src/pages/task/containers/taskDetail/taskTime/taskTime.less` | 统一桌面及共享组件视觉 | 在原组件作用域使用语义颜色、圆角及公共图标 | 核对浅深主题、图标回退和视觉棘轮 |
@@ -2542,6 +2542,198 @@
 | `src/pages/worksheetApi/components/WorkAliasDialog/index.tsx` | 清零存量 Strict 诊断 | 以可擦除类型保持运行时行为及调用契约 | 核对零 Strict 诊断、两档生产 Babel 输出及配额 |
 | `src/utils/platform/browser/formIntegrationSdk.ts` | 拆分浏览器表单集成 SDK | 表单集成 API 从专用模块加载 | 核对桥接方法和普通表单入口隔离 |
 | `src/utils/worksheet.ts` | 缩小首包或冷路由加载范围 | 在实际操作或控件分支加载依赖 | 核对加载顺序、交互行为与原调用契约 |
+
+## Wave 15 新增接缝
+
+本节补录首次变更的路径。既有路径仍在原节登记，验收同时覆盖 Wave 15 的实际入口图、生命周期回放、Strict 配额和视觉令牌。
+
+| 路径 | 变更意图 | 维护方式 | 演练检查 |
+| --- | --- | --- | --- |
+| `src/common/requestCache.spec.ts` | 验证延迟写入和缓存隔离 | 驱动真实缓存条件并替换存储加载函数 | 核对写入微任务、分享与微信环境不加载缓存 |
+| `src/components/AppSandbox/version/components/VersionActionButton.tsx` | 统一组件圆角令牌 | 在局部样式中按组件尺寸选择圆角档位 | 核对正常和边界状态及圆角棘轮 |
+| `src/components/ChangeLang/index.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/components/DynamicRender/index.less` | 统一组件圆角令牌 | 在局部样式中按组件尺寸选择圆角档位 | 核对正常和边界状态及圆角棘轮 |
+| `src/components/Form/MobileForm/components/RelateRecordCards/RelateTreeSection.tsx` | 适配移动安全区与触控 | 以安全区、动态视口或触控尺寸令牌约束局部布局 | 核对横竖屏、弹层边缘和实际点击范围 |
+| `src/components/Mingo/ChatBot/components/AddedFiles.tsx` | 统一 H5 和保护入口的主题接缝 | 优先使用通用令牌和保护入口兼容样式 | 核对浅深色、横竖屏与 WebView 兼容 |
+| `src/components/addFriends/AddressBookInvite.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/ming-ui/components/PhoneNumberInput/util.ts` | 统一手机号校验能力入口 | 从号码工具共同导出区号和号码校验 | 核对同步校验和公开表单按字段加载 |
+| `src/ming-ui/components/SvgIcon.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/ming-ui/components/antNotification/index.tsx` | 统一 H5 和保护入口的主题接缝 | 优先使用通用令牌和保护入口兼容样式 | 核对浅深色、横竖屏与 WebView 兼容 |
+| `src/pages/Admin/homePage/components/UserCard.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/Admin/integration/others/index.less` | 统一 H5 和保护入口的主题接缝 | 优先使用通用令牌和保护入口兼容样式 | 核对浅深色、横竖屏与 WebView 兼容 |
+| `src/pages/Admin/integration/platformIntegration/ding/dingSyncCourse/CreateLinkDialog.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/Admin/organization/billing/statistics/BillingChart.tsx` | 同步图表主题 | 复用公共图表主题并订阅切换 | 核对浅深色变化、图表重绘和卸载清理 |
+| `src/pages/Admin/organization/billing/statistics/index.less` | 统一 H5 和保护入口的主题接缝 | 优先使用通用令牌和保护入口兼容样式 | 核对浅深色、横竖屏与 WebView 兼容 |
+| `src/pages/Admin/organization/orgothers/components/stat/datePickerFilter.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/Admin/pay/Merchant/components/CreateJxqfMerchant.lifecycle.spec.ts` | 验证 Wave 15 生命周期修复 | 通过可控请求、假时钟或隔离事件总线回放 | 核对晚到结果、失败重试与卸载清理 |
+| `src/pages/Admin/security/data/utils.ts` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/Admin/settings/components/CustomColor/ChartColorSetting.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/Admin/settings/components/CustomColor/index.tsx` | 统一 H5 和保护入口的主题接缝 | 优先使用通用令牌和保护入口兼容样式 | 核对浅深色、横竖屏与 WebView 兼容 |
+| `src/pages/Admin/user/membersDepartments/structure/reducers/pagination.ts` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/Admin/user/reportRelation/index.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/Admin/user/roleManage/components/RoleSearchBox.lifecycle.spec.ts` | 验证 Wave 15 生命周期修复 | 通过可控请求、假时钟或隔离事件总线回放 | 核对晚到结果、失败重试与卸载清理 |
+| `src/pages/Admin/user/roleManage/components/RoleSearchBox.tsx` | 约束角色搜索防抖 | 清空和卸载时取消实例防抖 | 核对旧搜索未回传 |
+| `src/pages/AppHomepage/AppCenter/components/SortableAppList.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/AppHomepage/Dashboard/CollectionApps.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/AppHomepage/Dashboard/utils.ts` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/AppSettings/components/appBackupRestore/components/RegularBackup.tsx` | 统一组件圆角令牌 | 在局部样式中按组件尺寸选择圆角档位 | 核对正常和边界状态及圆角棘轮 |
+| `src/pages/AuthService/components/AccountInfo.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/AuthService/components/Footer.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/AuthService/components/Inputs/FullName.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/AuthService/components/Inputs/OtpInput/index.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/AuthService/components/Inputs/Password.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/AuthService/components/Warn.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/AuthService/portalAccount/Container/Form.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/AuthService/register/container/Name.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/AuthService/register/container/create/SelectCountry.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/AuthService/register/container/create/index.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/AuthService/register/container/createPermissionCheckWrapper.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/Chatbot/Edit.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/FormExtend/PublicWorksheetConfig/components/AddControlDialog.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/FormSet/components/AliasDialog/index.less` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/FormSet/containers/SubmitFormSetting/DoubleConfirmDialog.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/Group/createGroup/SelectAvatarTrigger.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/Mobile/App/FixedPage.tsx` | 统一 H5 和保护入口的主题接缝 | 优先使用通用令牌和保护入口兼容样式 | 核对浅深色、横竖屏与 WebView 兼容 |
+| `src/pages/Mobile/RecordList/View/BoardView/index.tsx` | 适配移动安全区与触控 | 以安全区、动态视口或触控尺寸令牌约束局部布局 | 核对横竖屏、弹层边缘和实际点击范围 |
+| `src/pages/Mobile/components/Chart/Sort.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/Mobile/components/SelectUser/components/UserOrDepartmentItem.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/NativeEmbedCustomWidgetView/MobileContainer.tsx` | 缩小嵌入插件页的 Redux 依赖 | 只绑定移动嵌入初始化 thunk | 核对请求参数与两次 dispatch 的顺序 |
+| `src/pages/Personal/SecuritySetting/index.less` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/Personal/SecuritySetting/index.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/Personal/components/InitBindAccountDialog/index.less` | 统一组件圆角令牌 | 在局部样式中按组件尺寸选择圆角档位 | 核对正常和边界状态及圆角棘轮 |
+| `src/pages/Personal/components/ValidateInfo/index.spec.ts` | 验证 Wave 15 生命周期修复 | 通过可控请求、假时钟或隔离事件总线回放 | 核对晚到结果、失败重试与卸载清理 |
+| `src/pages/Personal/components/ValidateInfo/index.tsx` | 隔离验证码计时器 | 将计时句柄归属具体实例并在结束时清理 | 核对双实例、到期及卸载后的计时器 |
+| `src/pages/Personal/enterprise/reportRelation/index.less` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/PublicWorksheet/fillLifecycle.spec.ts` | 验证 Wave 15 生命周期修复 | 通过可控请求、假时钟或隔离事件总线回放 | 核对晚到结果、失败重试与卸载清理 |
+| `src/pages/Role/PortalCon/components/EditAgreementOrPrivacy.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/Role/PortalCon/components/ReviewFreeByWorksheetWrap.tsx` | 统一 H5 和保护入口的主题接缝 | 优先使用通用令牌和保护入口兼容样式 | 核对浅深色、横竖屏与 WebView 兼容 |
+| `src/pages/Role/PortalCon/customUrl/index.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/Role/PortalCon/redux/actions.ts` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/Role/PortalCon/tabCon/Statistics.tsx` | 同步图表主题 | 复用公共图表主题并订阅切换 | 核对浅深色变化、图表重绘和卸载清理 |
+| `src/pages/Role/PortalCon/tabCon/portalComponent/FilterDrop.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/Role/PortalCon/tabCon/portalComponent/PortalBar.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/Role/PortalCon/tabCon/portalComponent/SearchTels.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/Role/component/RoleSet/TooltipSetting/sheetSet.tsx` | 统一组件圆角令牌 | 在局部样式中按组件尺寸选择圆角档位 | 核对正常和边界状态及圆角棘轮 |
+| `src/pages/Role/component/RoleSet/batch/style.ts` | 统一组件圆角令牌 | 在局部样式中按组件尺寸选择圆角档位 | 核对正常和边界状态及圆角棘轮 |
+| `src/pages/Statistics/components/ChartStyle/components/BgPicker/Custom.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/Statistics/components/ChartStyle/components/Color/BaseColor.less` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/Statistics/components/ChartStyle/components/TopChartPanel.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/UploadTemplateSheet/index.less` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/agent/AgentLand.tsx` | 统一组件圆角令牌 | 在局部样式中按组件尺寸选择圆角档位 | 核对正常和边界状态及圆角棘轮 |
+| `src/pages/certification/components/EnterpriseForm/UploadCertificate.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/chat/components/SearchMember/index.tsx` | 统一组件圆角令牌 | 在局部样式中按组件尺寸选择圆角档位 | 核对正常和边界状态及圆角棘轮 |
+| `src/pages/customPage/components/ConfigSideWrap/PageConfig.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/customPage/components/ConfigSideWrap/index.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/customPage/components/ConfigSideWrap/util.ts` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/customPage/components/SideWrap/index.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/customPage/components/WidgetContent/Tools/Delete.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/customPage/components/WidgetContent/Tools/Image.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/customPage/components/editWidget/button/BtnListSort.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/customPage/components/editWidget/button/btnSetting.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/customPage/components/editWidget/carousel/Preview.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/feed/components/post/post/postBody.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/feed/components/post/post/postOperator.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/feed/components/post/postComponent/medalContent.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/globalSearch/components/selectApp/index.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/globalSearch/index.less` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/integration/apiIntegration/APIWrap/index.tsx` | 统一 H5 和保护入口的主题接缝 | 优先使用通用令牌和保护入口兼容样式 | 核对浅深色、横竖屏与 WebView 兼容 |
+| `src/pages/integration/apiIntegration/ConnectWrap/util.ts` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/integration/components/PublishFail.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/EditCon/Aggregate.tsx` | 统一 H5 和保护入口的主题接缝 | 优先使用通用令牌和保护入口兼容样式 | 核对浅深色、横竖屏与 WebView 兼容 |
+| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/components/AddSourceOrDest.tsx` | 统一 H5 和保护入口的主题接缝 | 优先使用通用令牌和保护入口兼容样式 | 核对浅深色、横竖屏与 WebView 兼容 |
+| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/index.tsx` | 统一 H5 和保护入口的主题接缝 | 优先使用通用令牌和保护入口兼容样式 | 核对浅深色、横竖屏与 WebView 兼容 |
+| `src/pages/kc/common/AttachmentsPreview/constant/enum.ts` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/kc/decorators/withDragSelect.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/task/components/quickCreateTask/quickCreateTask.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/task/containers/attachment/attachment.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/task/containers/taskCenter/taskCenter.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/task/containers/taskDetail/checklist/common/emptyItem.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/task/containers/taskGantt/component/taskTimeBar/taskTimeBar.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/task/containers/taskGantt/component/timeBarFences/timeBarFences.less` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/task/containers/taskGantt/containers/taskGantt/taskGantt.lifecycle.spec.ts` | 验证 Wave 15 生命周期修复 | 通过可控请求、假时钟或隔离事件总线回放 | 核对晚到结果、失败重试与卸载清理 |
+| `src/pages/task/containers/taskGantt/containers/taskGantt/taskGantt.tsx` | 隔离甘特订阅和定时器 | 只清理当前实例的监听与定时器 | 核对同伴监听仍有效且卸载后无重复订阅 |
+| `src/pages/task/containers/taskGantt/containers/timeAxis/timeAxis.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/task/containers/taskGantt/containers/timeBarContainer/timeBarContainer.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/widgetConfig/config/score.ts` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/widgetConfig/widgetDisplay/components/WidgetStyle.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/widgetConfig/widgetSetting/components/ColumnListDropdown.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/UploadField.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/ChatBot/ReactCodeEditor.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/ChatBot/useChat.ts` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/widgetConfig/widgetSetting/components/OptionList/BatchAdd.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/widgetConfig/widgetSetting/components/PreSuffix.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/widgetConfig/widgetSetting/components/SelectControlWithRelate.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/widgetConfig/widgetSetting/components/WorksheetReference/index.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/widgetConfig/widgetSetting/components/autoId/TimeFormatConfig.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/widgetConfig/widgetSetting/components/relationSearch/SelectSearchSheetFromApp.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/widgetConfig/widgetSetting/settings/formula_func.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/widgetConfig/widgetSetting/settings/money.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/widgetConfig/widgetSetting/settings/number.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/widgetConfig/widgetSetting/settings/relate_sheet.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/widgetConfig/widgetSetting/settings/search_btn.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/widgetConfig/widgetSetting/settings/sub_list.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/workflow/WorkflowSettings/Detail/Approval/index.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/workflow/WorkflowSettings/Detail/Push/index.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/workflow/WorkflowSettings/Detail/Template/index.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/ParameterList/index.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/SelectOtherFields/index.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/SingleControlValue/index.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Branch/BranchItem.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Formula/index.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/workflow/apiV2/chatbot.ts` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/workflow/components/SelectApiPackage/index.tsx` | 约束 API 包搜索回包 | 按请求版本提交结果并在卸载时失效 | 逆序完成回包时只展示最新结果 |
+| `src/pages/workflow/components/SelectApiPackage/requestOrder.spec.ts` | 验证 Wave 15 生命周期修复 | 通过可控请求、假时钟或隔离事件总线回放 | 核对晚到结果、失败重试与卸载清理 |
+| `src/pages/worksheet/common/BatchEditRecord/EditControlItem.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/worksheet/common/ChangeColumn/ChangeColumn.less` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/common/DragMask.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/common/Sheet/GroupFilter/NavSearch.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/common/Sheet/QuickFilter/Inputs/Text.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/common/ViewConfig/CardAppearance.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/common/ViewConfig/components/DebugConfig/index.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/common/ViewConfig/components/DisplayControl.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/common/ViewConfig/components/NavSort/customSet/components/DropCon.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/common/ViewConfig/components/PluginSettings/editStyle.ts` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/common/ViewConfig/components/SelectStartOrEndControl/SelectStartOrEnd.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/common/ViewConfig/components/Submit/index.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/useCustomBtnGroupedLayout.ts` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/common/ViewConfig/components/navGroup/NavShow.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/common/ViewConfig/components/style.ts` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/common/WorkSheetFilter/components/Condition.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/common/WorkSheetTrash/TrashColumnHead.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/common/newRecord/MobileNewRecord/components/MingoCreation/index.less` | 统一 H5 和保护入口的主题接缝 | 优先使用通用令牌和保护入口兼容样式 | 核对浅深色、横竖屏与 WebView 兼容 |
+| `src/pages/worksheet/common/newRecord/MobileNewRecord/components/RecordRecoverConfirm/index.tsx` | 统一 H5 和保护入口的主题接缝 | 优先使用通用令牌和保护入口兼容样式 | 核对浅深色、横竖屏与 WebView 兼容 |
+| `src/pages/worksheet/common/newRecord/addRecord.spec.ts` | 验证 Wave 15 生命周期修复 | 通过可控请求、假时钟或隔离事件总线回放 | 核对晚到结果、失败重试与卸载清理 |
+| `src/pages/worksheet/common/recordInfo/RecordForm/CustomButtons.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/components/BaseColumnHead/getTableColumnWidth.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/components/CellControls/index.tsx` | 保持单元格手机号同步校验 | 在直接调用同步校验前登记号码能力 | 核对带区号和默认区号号码 |
+| `src/pages/worksheet/components/ImportFileToChildTable/convertData.ts` | 保持子表导入手机号校验 | 在导入转换入口登记同步号码能力 | 核对有效和无效号码的导入结果 |
+| `src/pages/worksheet/components/ViewItems/HideItem.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/views/CalendarView/CalendarEvent.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/worksheet/views/CalendarView/CalendarIds.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/worksheet/views/CustomWidgetView/bridge.ts` | 延迟插件 RPC 工厂 | 在匹配的 RPC 调用内加载实现 | 核对消息端口回传成功、分块失败与重试 |
+| `src/pages/worksheet/views/DetailView/DetaiIItem.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/worksheet/views/GunterView/mobile.tsx` | 缩小移动甘特页的 Redux 依赖 | 只绑定移动嵌入初始化 thunk | 核对请求参数、挂载和两次 dispatch 的顺序 |
+| `src/pages/worksheet/views/ResourceView/util.ts` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+| `src/pages/worksheet/views/components/EditText.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/worksheet/views/components/EditableCard.tsx` | 清零存量 Strict 诊断 | 以可擦除类型表达现有数据和调用契约 | 核对零诊断、双模式 Babel 及配额 |
+| `src/pages/worksheet/views/components/SelectField.tsx` | 统一桌面及共享组件的颜色语义 | 按局部背景、正文或状态消费公共主题令牌 | 核对浅深色、状态可读性和颜色棘轮 |
+
+### Wave 15 联合发布实测
+
+执行 `npm run release` 和 `npm run publish` 后，按发布 HTML 直接引用的本地资源去重，逐文件累计 gzip 字节。JS 含 `staticLanguages.js`。三端预算取实测的 102% 向下取整，并以 Wave 14 上限封顶。
+
+| 入口 | 实测 JS / CSS 字节 | Wave 15 预算 JS / CSS 字节 | 初始工厂重复 |
+| --- | ---: | ---: | ---: |
+| `index.html` | 355,803 / 56,156 | 362,919 / 57,279 | 0 |
+| `mobile.html` | 367,232 / 30,567 | 374,576 / 30,862 | 0 |
+| `publicworksheet.html` | 316,772 / 28,656 | 323,107 / 29,229 | 0 |
+| `viewembed.html` | 465,180 / 33,729 | — | 0 |
+| `mobileGunter.html` | 359,472 / 37,696 | — | 0 |
+| `nativeEmbedCustomWidget.html` | 358,486 / 37,696 | — | 0 |
+
+公开表单入口和直接填表分块各合计 0 个 `libphonenumber-js`、0 个 `hot-formula-parser` 模块。H5 普通 App 初始及直接路由合计 0 个 Markdown、0 个 Prism 模块。
+
+Strict 清零达到 2,761 / 4,963（55.63%），86 个目标的生产 Babel 普通及紧凑模式逐字节一致。Strict 诊断配额 44,327 → 43,079，语义配额 7,181 → 6,949，颜色 1,577 → 1,401，圆角 27 → 14，字号保持 0。五项棘轮逐键无新增或上调配额。
 
 ## 单入口验收与版本回退
 

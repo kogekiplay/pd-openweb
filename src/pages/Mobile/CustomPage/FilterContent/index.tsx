@@ -22,7 +22,6 @@ const Wrap = styled.div`
     pointer-events: none;
   }
   &.filterStepListWrapper {
-    -webkit-overflow-scrolling: touch;
     position: inherit;
   }
 `;

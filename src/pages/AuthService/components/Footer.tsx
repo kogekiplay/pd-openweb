@@ -55,15 +55,21 @@ const Wrap = styled.div`
   }
 `;
 
+interface FooterLink {
+  name: string;
+  href: string;
+  sortIndex: number;
+}
+
 export default function Footer() {
-  const [links, setState] = useState([]);
+  const [links, setState] = useState<FooterLink[]>([]);
 
   useEffect(() => {
     getLinks();
   }, []);
 
   const getLinks = () => {
-    privateLinkAjax.getLinkList({}).then(res => {
+    privateLinkAjax.getLinkList({}).then((res: FooterLink[]) => {
       setState(
         res
           .filter(o => !!o.name && !!o.href)

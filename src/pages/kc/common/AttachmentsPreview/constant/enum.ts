@@ -21,12 +21,12 @@ const FROM_TYPE = {
   KNOWLEDGE: 7,
 };
 
-function createDict(map) {
-  const result = {};
+function createDict(map: Record<string, string[]>) {
+  const result: Record<string, number> = {};
 
   for (const key in map) {
-    map[key].forEach(ext => {
-      result[ext] = PREVIEW_TYPE[key] || PREVIEW_TYPE.OTHER;
+    map[key]!.forEach(ext => {
+      result[ext] = PREVIEW_TYPE[key as keyof typeof PREVIEW_TYPE] || PREVIEW_TYPE.OTHER;
     });
   }
 

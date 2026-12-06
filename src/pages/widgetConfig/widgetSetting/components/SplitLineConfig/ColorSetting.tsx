@@ -26,7 +26,7 @@ const ColorBox = styled.div`
   .iconBox {
     padding: var(--space-1);
     line-height: 15px;
-    color: rgb(177, 177, 177);
+    color: var(--color-text-disabled);
     font-size: var(--font-md);
     margin-left: 5px;
     border-radius: var(--radius-sm);

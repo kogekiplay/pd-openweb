@@ -25,6 +25,7 @@ const selected = nodes.map((node: BabelVariableNode) => generate(node).code).joi
 const windowStub = { shareState: {}, isWeiXin: false, isWxWork: false };
 const mdStub = { global: { Account: { accountId: 'user', lang: 'zh-Hans' } } };
 let writes = 0;
+let cacheLoads = 0;
 const cache = {
   setItem: () => {
     writes++;
@@ -40,7 +41,7 @@ const factory = new Function(
   'location',
   'getPathWithoutSubPath',
   'browserIsMobile',
-  'localForage',
+  'loadLocalizationCache',
   'versionApi',
   'moment',
   selected + '\nreturn {disposeRequestParams, getLocalizationKey, insertLocalData};',
@@ -55,7 +56,7 @@ const functions = factory(
   { pathname: '/app/my', href: 'https://example.com/app/my' },
   (value: string) => value,
   () => false,
-  cache,
+  () => { cacheLoads++; return Promise.resolve(cache); },
   { getVersion: () => Promise.resolve({ version: '1' }) },
   require('moment'),
 );
@@ -70,18 +71,28 @@ assert.equal(worksheet.data.getViews, true);
 assert.equal(worksheet.data.getSwitchPermit, true);
 assert.equal(worksheet.data.getRules, true);
 assert.equal(functions.getLocalizationKey('Worksheet', 'GetWorksheetById', { worksheetId: 'sheet' }).moduleType, 5);
-const entry = { key: 'Worksheet_GetWorksheetById', sourceId: 'sheet', version: '1', data: { views: [{}] } };
-functions.insertLocalData(entry);
-assert.equal(writes, 1);
-windowStub.isWeiXin = true;
-functions.insertLocalData(entry);
-assert.equal(writes, 1, '微信缓存不得污染登录态缓存');
-windowStub.isWeiXin = false;
-windowStub.isWxWork = true;
-functions.insertLocalData(entry);
-assert.equal(writes, 1, '企业微信缓存不得写入');
-windowStub.isWxWork = false;
-windowStub.shareState = { shareId: 'public-share' };
-functions.insertLocalData(entry);
-assert.equal(writes, 1, '分享页缓存不得写入登录态缓存');
-console.log('GET 对象不变、工作表缓存完整形状及分享/微信隔离测试通过。');
+async function verifyWrites() {
+  const entry = { key: 'Worksheet_GetWorksheetById', sourceId: 'sheet', version: '1', data: { views: [{}] } };
+  assert.equal(functions.insertLocalData(entry), undefined);
+  assert.equal(writes, 0);
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(writes, 1);
+  assert.equal(cacheLoads, 1);
+  windowStub.isWeiXin = true;
+  functions.insertLocalData(entry);
+  assert.equal(cacheLoads, 1);
+  assert.equal(writes, 1, '微信缓存不得污染登录态缓存');
+  windowStub.isWeiXin = false;
+  windowStub.isWxWork = true;
+  functions.insertLocalData(entry);
+  assert.equal(cacheLoads, 1);
+  assert.equal(writes, 1, '企业微信缓存不得写入');
+  windowStub.isWxWork = false;
+  windowStub.shareState = { shareId: 'public-share' };
+  functions.insertLocalData(entry);
+  assert.equal(cacheLoads, 1);
+  assert.equal(writes, 1, '分享页缓存不得写入登录态缓存');
+  console.log('GET 对象不变、工作表缓存完整形状及分享/微信隔离测试通过。');
+}
+
+void verifyWrites();

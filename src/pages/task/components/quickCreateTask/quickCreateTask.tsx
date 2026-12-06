@@ -11,8 +11,24 @@ import { checkIsProject, errorMessage } from '../../utils/utils';
 import quickCreateTask from './tpl/quickCreateTask.html';
 import './css/quickCreateTask.less';
 
+declare module 'react' {
+  interface HTMLAttributes<T> {
+    class?: string | undefined;
+  }
+}
+
+interface QuickTaskSettings {
+  stageId: string;
+  stageName: string;
+  folderId: string;
+  projectId: string;
+  ProjectID?: string;
+}
+
 class QuickCreateTask {
-  init(settings) {
+  declare settings: QuickTaskSettings;
+
+  init(settings: Partial<QuickTaskSettings>) {
     // 默认参数
     const defaults = {
       stageId: '',
@@ -87,7 +103,7 @@ class QuickCreateTask {
                       projectId: checkIsProject(_this.settings.projectId) ? _this.settings.projectId : '',
                       unique: true,
                       callback: users => {
-                        _this.updateCharge(users[0].accountId, users[0].avatar);
+                        _this.updateCharge(users[0]!.accountId, users[0]!.avatar);
                       },
                     },
                   });
@@ -116,7 +132,7 @@ class QuickCreateTask {
 
     const bindDate = () => {
       const { start: defaultStart, end: defaultEnd } = $createSingleDate.data();
-      const root = createRoot($createSingleDate[0]);
+      const root = createRoot($createSingleDate[0]!);
 
       root.render(
         <DateTimeRange
@@ -141,8 +157,8 @@ class QuickCreateTask {
             return undefined;
           }}
           onClear={() => {
-            delete $createSingleDate.data().start;
-            delete $createSingleDate.data().end;
+            delete ($createSingleDate.data() as { start?: string }).start;
+            delete ($createSingleDate.data() as { end?: string }).end;
 
             root.unmount();
             bindDate();
@@ -166,9 +182,9 @@ class QuickCreateTask {
     $('.createNewSingle')
       .on('click', '.showStage', function (this: HTMLElement) {
         const $stageDrop = $('ul.stageDrop').show();
-        const WINHEIGHT = $(window).height();
-        const top = $(this).offset().top;
-        const stageDropHeight = $stageDrop.height();
+        const WINHEIGHT = $(window).height()!;
+        const top = $(this).offset()!.top;
+        const stageDropHeight = $stageDrop.height()!;
         const winBottomGap = 30;
 
         if (top + stageDropHeight + winBottomGap > WINHEIGHT) {
@@ -198,15 +214,15 @@ class QuickCreateTask {
         }
 
         const $taskList = $('#taskList');
-        const taskListHeight = $taskList.height();
-        const scrollHeight = $taskList[0].scrollHeight;
+        const taskListHeight = $taskList.height()!;
+        const scrollHeight = $taskList[0]!.scrollHeight;
 
         // 移动滚动条 有滚动条
         if (scrollHeight > taskListHeight) {
-          const top = $('.createNewSingle').offset().top;
-          const taskListTop = $taskList.offset().top;
+          const top = $('.createNewSingle').offset()!.top;
+          const taskListTop = $taskList.offset()!.top;
           const gapTop = top - taskListTop;
-          const scrolllTop = $taskList.scrollTop() + gapTop - 30;
+          const scrolllTop = $taskList.scrollTop()! + gapTop - 30;
           $taskList.scrollTop(scrolllTop);
         }
       });
@@ -215,8 +231,8 @@ class QuickCreateTask {
     $('.createNewSingle .chargeImgWrapQuick').on('click', function (this: HTMLElement) {
       const $this = $(this);
 
-      const callback = function (users) {
-        _this.updateCharge(users[0].accountId, users[0].avatar);
+      const callback = function (users: { accountId: string; avatar?: string | undefined }[]) {
+        _this.updateCharge(users[0]!.accountId, users[0]!.avatar);
       };
 
       quickSelectUser($this[0], {
@@ -342,7 +358,7 @@ class QuickCreateTask {
           const $stageBox = $('.createNewSingle .stageBox');
 
           if ($stageBox.length > 0) {
-            $stageBox.html('').append(spanShow);
+            $stageBox.html('').append(spanShow!);
             $stageBox.append(sb);
           }
         } else {
@@ -352,8 +368,8 @@ class QuickCreateTask {
   }
 
   // 更换负责人
-  updateCharge(uid, uHead) {
-    $('.createNewSingle .chargeImgWrapQuick').data('avatar', uHead).data('id', uid).data('hasbusinesscard', false);
+  updateCharge(uid: string, uHead?: string) {
+    $('.createNewSingle .chargeImgWrapQuick').data('avatar', uHead!).data('id', uid).data('hasbusinesscard', false);
     this.renderReactUserCard();
   }
 

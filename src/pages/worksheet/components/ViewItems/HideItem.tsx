@@ -125,7 +125,7 @@ export default function HideItem(props) {
         _.get(item, 'advancedSetting.showhide').search(/hpc|happ/g) > -1 && (
           <Icon
             icon={_.get(item, 'advancedSetting.showhide').includes('hpc') ? 'desktop_off' : 'mobile_off'}
-            style={{ color: '#EE6F08' }}
+            style={{ color: 'var(--color-warning)' }}
             className="Font17 hideicon"
           />
         )}

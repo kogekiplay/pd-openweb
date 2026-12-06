@@ -2,6 +2,7 @@ import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 
 const DropWrap = styled.div`
   padding: 5px 0;
@@ -94,7 +95,7 @@ export default function ScoreInput(props) {
                 }}
               >
                 <span className="flex">{_l('%0 级', parseInt(num, 10))}</span>
-                {(props.values || []).includes(num + '') && <i className="icon icon-done" />}
+                {(props.values || []).includes(num + '') && <Icon icon="done" />}
               </div>
             );
           })}
@@ -114,9 +115,10 @@ export default function ScoreInput(props) {
           {(props.values || []).length <= 0 ? _l('请选择') : _l('选中%0个', props.values.length)}
         </span>
         <div className="iconBox">
-          <i className="icon icon-arrow-down-border dropIcon TxtCenter textTertiary" />
-          <i
-            className="icon icon-cancel Hand clearIcon TxtCenter "
+          <Icon icon="arrow-down-border" className="dropIcon TxtCenter textTertiary" />
+          <Icon
+            icon="cancel"
+            className="Hand clearIcon TxtCenter"
             onClick={() => {
               onChange([]);
             }}

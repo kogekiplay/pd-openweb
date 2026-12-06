@@ -9,6 +9,8 @@ import styled from 'styled-components';
 import { Dialog, Icon } from 'ming-ui';
 import externalPortalAjax from 'src/api/externalPortal';
 import * as actions from 'src/pages/Role/PortalCon/redux/actions';
+import type { AppDispatch, RootState } from 'src/redux/types';
+import type { FormControl } from 'src/utils/controlTypes';
 import BaseSet from './BaseSet';
 import InfoSet from './InfoSet';
 import LoginSet from './LoginSet';
@@ -114,12 +116,64 @@ const WrapCon = styled.div`
   }
 `;
 const SETTYPE = [_l('基础设置'), _l('信息收集'), _l('自定义登录界面'), _l('消息设置')];
-const TYPE_TO_COMP = [BaseSet, InfoSet, LoginSet, TextMessage];
+interface PortalConfiguredModel {
+  pageTitle?: string;
+  smsSignature?: string;
+  emailSignature?: string;
+  allowUserType?: number;
+  noticeScope?: object;
+  pageMode?: number;
+  backGroundType?: number;
+  backColor?: string;
+  logoImagePath?: string;
+  backImagePath?: string;
+  appId?: string;
+  customizeName?: string;
+  logoHeight?: number;
+  [key: string]: unknown;
+}
 
-class PortalSetting extends React.Component<any, any> {
+interface PortalConfig {
+  portalSetModel?: PortalConfiguredModel | undefined;
+  controlTemplate?: { controls?: FormControl[] };
+  authorizerInfo?: { isUnBind?: boolean; appId?: string };
+  epDiscussWorkFlow?: object;
+}
+
+interface PortalSettingsProps {
+  portal: RootState['portal'];
+  appPkg: RootState['appPkg'];
+  visible?: boolean | undefined;
+  portalSet?: PortalConfig | undefined;
+  show?: boolean | undefined;
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  callback?: (() => void) | undefined;
+  closeSet: () => void;
+  closePortal: () => void;
+  onChangePortal: (model: PortalConfiguredModel) => void;
+}
+
+interface PortalSettingsState {
+  type: number;
+  saveLoading: boolean;
+  hasChange: boolean;
+  portalSet?: PortalConfig | undefined;
+  name?: string | undefined;
+}
+
+type PortalSettingsSection = React.ComponentType<PortalSettingsProps & {
+  onChangePortalSet: (data: PortalConfig, isChange?: boolean) => void;
+  onChangePortalSetModel: (data: Partial<PortalConfiguredModel>) => void;
+  onSave: () => void;
+}>;
+
+const TYPE_TO_COMP = [BaseSet, InfoSet, LoginSet, TextMessage] as unknown as PortalSettingsSection[];
+
+class PortalSetting extends React.Component<PortalSettingsProps, PortalSettingsState> {
   declare saveRef: HTMLSpanElement | null;
 
-  constructor(props) {
+  constructor(props: PortalSettingsProps) {
     super(props);
     this.state = {
       type: 0,
@@ -136,7 +190,7 @@ class PortalSetting extends React.Component<any, any> {
     this.setState({ portalSet });
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: PortalSettingsProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (!_.isEqual(prevProps.portalSet, this.props.portalSet)) {
         this.setState({
@@ -146,7 +200,7 @@ class PortalSetting extends React.Component<any, any> {
     }
   }
 
-  closeSetFn = callback => {
+  closeSetFn = (callback?: () => void) => {
     if (this.state.hasChange) {
       return Dialog.confirm({
         title: _l('您是否保存当前页的更改'),
@@ -180,7 +234,7 @@ class PortalSetting extends React.Component<any, any> {
 
   editPortal = (noClose?: boolean | undefined) => {
     const { portalSet = {} } = this.state;
-    const { closeSet, appPkg = {} } = this.props;
+    const { closeSet, appPkg = {} as RootState['appPkg'] } = this.props;
     const { portalSetModel = {}, controlTemplate = {}, authorizerInfo = {}, epDiscussWorkFlow = {} } = portalSet;
     let {
       pageTitle,
@@ -198,7 +252,7 @@ class PortalSetting extends React.Component<any, any> {
       logoHeight,
     } = portalSetModel;
 
-    smsSignature = smsSignature.trim();
+    smsSignature = smsSignature!.trim();
 
     if (!customizeName) {
       alert(_l('外部门户名称不能为空'), 3);
@@ -229,7 +283,7 @@ class PortalSetting extends React.Component<any, any> {
       return false;
     }
 
-    if (controlTemplate.controls.filter(l => !l.controlName).length !== 0) {
+    if (controlTemplate.controls!.filter(l => !l.controlName).length !== 0) {
       alert(_l('用户列表信息名称不能为空'), 3);
       return false;
     }
@@ -306,7 +360,7 @@ class PortalSetting extends React.Component<any, any> {
         },
         worksheetControls: {
           ...controlTemplate,
-          controls: controlTemplate.controls.filter(o => !!o.type),
+          controls: controlTemplate.controls!.filter(o => !!o.type),
           appId,
         },
       })
@@ -333,7 +387,7 @@ class PortalSetting extends React.Component<any, any> {
   override render() {
     const { show, closeSet } = this.props;
     const { type, portalSet = {} } = this.state;
-    const Component = TYPE_TO_COMP[type];
+    const Component = TYPE_TO_COMP[type]!;
 
     return (
       <Drawer
@@ -393,7 +447,7 @@ class PortalSetting extends React.Component<any, any> {
                   portalSet: {
                     ...this.state.portalSet,
                     portalSetModel: {
-                      ...this.state.portalSet.portalSetModel,
+                      ...this.state.portalSet!.portalSetModel,
                       ...data,
                     },
                   },
@@ -434,11 +488,11 @@ class PortalSetting extends React.Component<any, any> {
     );
   }
 }
-const mapStateToProps = state => ({
+const mapStateToProps = (state: RootState) => ({
   portal: state.portal,
-  visible: state.chat.visible,
+  visible: (state.chat as RootState['chat'] & { visible?: boolean }).visible,
   appPkg: state.appPkg,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: AppDispatch) => bindActionCreators(actions, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(PortalSetting);

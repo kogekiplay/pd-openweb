@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { CreateNode, NodeOperate, WorksheetMessage } from '../components';
 
 export default class File extends Component<any, any> {
@@ -20,7 +21,7 @@ export default class File extends Component<any, any> {
     if (item.appId && !item.appName) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('工作表已删除')}
         </div>
       );
@@ -29,7 +30,7 @@ export default class File extends Component<any, any> {
     if (item.selectNodeId && !item.selectNodeName) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('指定的节点对象已删除')}
         </div>
       );
@@ -54,7 +55,7 @@ export default class File extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i className={cx('workflowAvatar icon-print', item.selectNodeId ? 'BGBlueAsh' : 'BGGray')} />
+              <Icon icon="print" className={cx('workflowAvatar', item.selectNodeId ? 'BGBlueAsh' : 'BGGray')} />
             </div>
             <NodeOperate nodeClassName="BGBlueAsh" {...this.props} />
             <div className="workflowContent Font13">

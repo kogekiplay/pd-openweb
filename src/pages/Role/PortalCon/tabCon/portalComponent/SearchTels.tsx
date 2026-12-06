@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import styled from 'styled-components';
 import { Dialog } from 'ming-ui';
-import type { RootState } from 'src/redux/types';
+import type { AppDispatch, RootState } from 'src/redux/types';
 import * as actions from '../../redux/actions';
 
 const Wrap = styled.div`
@@ -18,8 +18,15 @@ const Wrap = styled.div`
   }
 `;
 
-function SearchTelsDialog(props) {
-  const { portal = {}, show, setShow, setTelFilters } = props;
+interface SearchTelsProps {
+  portal?: Pick<RootState['portal'], 'telFilters'> | undefined;
+  show: boolean;
+  setShow: (show: boolean) => void;
+  setTelFilters: typeof actions.setTelFilters;
+}
+
+function SearchTelsDialog(props: SearchTelsProps) {
+  const { portal = {} as NonNullable<SearchTelsProps['portal']>, show, setShow, setTelFilters } = props;
   const [tels, setTels] = useState(portal.telFilters || '');
 
   const onChange = (value: string) => {
@@ -57,6 +64,6 @@ function SearchTelsDialog(props) {
 const mapStateToProps = (state: RootState) => ({
   portal: state.portal,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: AppDispatch) => bindActionCreators(actions, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(SearchTelsDialog);

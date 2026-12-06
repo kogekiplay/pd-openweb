@@ -8,7 +8,6 @@ import ErrorBoundary from 'ming-ui/components/ErrorBoundary';
 import { VIEW_DISPLAY_TYPE } from 'worksheet/constants/enum';
 import UnNormal from 'worksheet/views/components/UnNormal';
 import SheetView from 'worksheet/views/SheetView';
-import TreeTableView from 'worksheet/views/TreeTableView';
 import { REFRESH_TIME_VALUES } from 'src/pages/worksheet/common/ViewConfig/config';
 import { hierarchyViewCanSelectFields } from 'src/pages/worksheet/views/HierarchyView/util';
 import { updateHierarchyConfigLevel } from './hierarchyConfig';
@@ -42,6 +41,7 @@ const HierarchyVerticalView = lazy(() => import('./HierarchyVerticalView'));
 const HierarchyView = lazy(() => import('./HierarchyView'));
 const MapView = lazy(() => import('./MapView'));
 const ResourceView = lazy(() => import('./ResourceView'));
+const TreeTableView = lazy(() => import('./TreeTableView'));
 
 const TYPE_TO_COMP = {
   [board]: BoardView,

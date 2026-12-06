@@ -1,6 +1,7 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { SUMMARY_LIST } from 'src/utils/record';
 import { ACTION_ID, APP_TYPE } from '../../enum';
 import { getIcons } from '../../utils';
@@ -42,7 +43,7 @@ export default class Formula extends Component<any, any> {
       if (!selectNodeName) {
         return (
           <div className="pLeft8 pRight8 red">
-            <i className="icon-report Font18 mRight5" />
+            <Icon icon="report" className="Font18 mRight5" />
             {_l('指定的节点对象已删除')}
           </div>
         );
@@ -54,7 +55,7 @@ export default class Formula extends Component<any, any> {
     if (isException) {
       return (
         <div className="pLeft8 pRight8 yellow">
-          <i className="icon-info_outline Font18 mRight5" />
+          <Icon icon="info_outline" className="Font18 mRight5" />
           {_l('节点存在异常')}
         </div>
       );
@@ -64,7 +65,7 @@ export default class Formula extends Component<any, any> {
       if (item.appId && !item.appName) {
         return (
           <div className="pLeft8 pRight8 red">
-            <i className="icon-report Font18 mRight5" />
+            <Icon icon="report" className="Font18 mRight5" />
             {item.appType === APP_TYPE.SHEET ? _l('工作表已删除') : _l('聚合表已删除')}
           </div>
         );
@@ -155,11 +156,11 @@ export default class Formula extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i
+              <Icon
+                icon={getIcons(item.typeId, item.appType, item.actionId)?.replace(/^icon-/, '')}
                 className={cx(
                   'workflowAvatar',
                   item.formulaValue || item.selectNodeId || item.appId ? 'BGGreen' : 'BGGray',
-                  getIcons(item.typeId, item.appType, item.actionId),
                 )}
               />
             </div>

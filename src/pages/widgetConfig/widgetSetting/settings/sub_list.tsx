@@ -5,7 +5,7 @@ import { useSetState } from 'react-use';
 import _, { filter, find, findIndex, isEmpty } from 'lodash';
 import styled from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
-import { LoadDiv } from 'ming-ui';
+import { Icon, LoadDiv } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import worksheetAjax from 'src/api/worksheet';
 import { SYSTEM_CONTROLS } from 'worksheet/constants/enum';
@@ -397,7 +397,7 @@ export default function SubListSetting(props) {
                 '以下字段在关联表中设为不允许重复。除了在本记录中不能重复输入外，也不能与关联表中的所有数据重复。',
               )}
             >
-              <i className="icon-help tipsIcon textTertiary Font16 pointer" />
+              <Icon icon="help" className="tipsIcon textTertiary Font16 pointer" />
             </Tooltip>
           </div>
           <div className="globalDetail">{renderUniqText(true)}</div>
@@ -407,7 +407,7 @@ export default function SubListSetting(props) {
         <div className="settingItemTitle Normal">
           {_l('本记录内不允许重复输入')}
           <Tooltip placement="bottom" title={_l('以下字段不允许在当前主记录内重复输入')}>
-            <i className="icon-help tipsIcon textTertiary Font16 pointer" />
+            <Icon icon="help" className="tipsIcon textTertiary Font16 pointer" />
           </Tooltip>
         </div>
         {renderUniqControls()}
@@ -432,7 +432,7 @@ export default function SubListSetting(props) {
                 : _l('创建时间-最旧的在前')}
             </div>
             <div className="edit">
-              <i className="icon-edit"></i>
+              <Icon icon="edit" />
             </div>
           </EditInfo>
           {sortVisible && (

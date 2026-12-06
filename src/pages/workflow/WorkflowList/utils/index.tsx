@@ -88,7 +88,7 @@ export const FLOW_TYPE_NULL: Record<number, { icon: string; text: string }> = {
 export const START_APP_TYPE = {
   1: {
     iconName: 'table',
-    iconColor: '#ffa340',
+    iconColor: 'var(--color-warning)',
     text: _l('工作表事件'),
   },
   5: {
@@ -103,32 +103,32 @@ export const START_APP_TYPE = {
   },
   7: {
     iconName: 'workflow_webhook',
-    iconColor: '#4C7D9E',
+    iconColor: 'var(--color-hr)',
     text: _l('Webhook'),
   },
   8: {
     iconName: 'custom_actions',
-    iconColor: '#4C7D9E',
+    iconColor: 'var(--color-hr)',
     text: _l('自定义动作'),
   },
   ai_actions: {
     iconName: 'auto_awesome',
-    iconColor: '#2196f3',
+    iconColor: 'var(--color-primary)',
     text: _l('AI 动作'),
   },
   9: {
     iconName: 'approval',
-    iconColor: '#4158DB',
+    iconColor: 'var(--color-primary-dark)',
     text: _l('审批流程'),
   },
   subprocess: {
     iconName: 'subprocess',
-    iconColor: '#4C7D9E',
+    iconColor: 'var(--color-hr)',
     text: _l('子流程'),
   },
   17: {
     iconName: 'pbc',
-    iconColor: '#4C7D9E',
+    iconColor: 'var(--color-hr)',
     text: _l('封装业务流程'),
   },
   20: {
@@ -148,22 +148,22 @@ export const START_APP_TYPE = {
   },
   25: {
     iconName: 'sending',
-    iconColor: '#4C7D9E',
+    iconColor: 'var(--color-hr)',
     text: _l('事件推送'),
   },
   28: {
     iconName: 'custom_actions',
-    iconColor: '#4C7D9E',
+    iconColor: 'var(--color-hr)',
     text: _l('自定义动作'),
   },
   45: {
     iconName: 'arrow_loop',
-    iconColor: '#4C7D9E',
+    iconColor: 'var(--color-hr)',
     text: _l('循环'),
   },
   49: {
     iconName: 'chat-full',
-    iconColor: '#2196f3',
+    iconColor: 'var(--color-primary)',
     text: _l('对话机器人'),
   },
 };

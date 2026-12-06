@@ -74,7 +74,7 @@ export const Wrap = styled.div`
       content: ' ';
       width: 2px;
       background: var(--color-border-primary);
-      border-radius: 1px;
+      border-radius: var(--radius-pill);
       display: block;
       margin-left: var(--space-2);
       margin-right: var(--space-5);

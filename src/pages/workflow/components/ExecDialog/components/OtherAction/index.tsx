@@ -737,7 +737,7 @@ export default class OtherAction extends Component<any, any> {
                       left: 0,
                       right: 0,
                       bottom: 0,
-                      background: 'rgba(51, 51, 51, 0.80)',
+                      background: 'var(--color-background-overlay)',
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}

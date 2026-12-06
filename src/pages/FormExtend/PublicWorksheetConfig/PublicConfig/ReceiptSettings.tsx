@@ -64,7 +64,7 @@ const ContentWrap = styled.div`
 const PopupWrap = styled.div`
   background: var(--color-background-primary);
   border-radius: var(--radius-xs);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.26);
+  box-shadow: var(--shadow-lg);
   overflow: hidden;
   padding: 6px 0;
   .searchCon {

@@ -74,11 +74,8 @@ const HorizontalChildTableContent = styled.div`
     !props.$isHorizontalPortrait &&
     `
       padding-top: env(safe-area-inset-top, 0px);
-      padding-left: constant(safe-area-inset-left);
       padding-left: env(safe-area-inset-left, 0px);
-      padding-right: constant(safe-area-inset-right);
       padding-right: env(safe-area-inset-right, 0px);
-      padding-bottom: constant(safe-area-inset-bottom);
       padding-bottom: env(safe-area-inset-bottom, 0px);
       max-height: 100dvh;
       max-width: 100dvw;
@@ -87,7 +84,6 @@ const HorizontalChildTableContent = styled.div`
     flex: 1;
     min-height: 0;
     padding: 0 var(--space-4);
-    -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
     scrollbar-color: var(--color-text-disabled) transparent;
     &::-webkit-scrollbar {

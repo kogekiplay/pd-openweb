@@ -12,7 +12,6 @@ const SortableBtnIconWrap = styled.div`
   cursor: pointer;
 `;
 const SortableBtnListWrap = styled.ul`
-  /* box-shadow: 0 0 2px rgba(0, 0, 0, 0.25); */
   background-color: var(--color-background-primary);
   padding: 6px var(--space-6);
   min-height: 205px;

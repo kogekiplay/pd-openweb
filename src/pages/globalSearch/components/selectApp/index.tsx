@@ -57,7 +57,7 @@ export default function SelectApp(props) {
                     onClick={() => clickHandle(item)}
                   >
                     <span className="imgCon" style={{ background: item.iconColor }}>
-                      <SvgIcon url={item.iconUrl} fill="#FFF" size={16} />
+                      <SvgIcon url={item.iconUrl} fill="var(--color-white)" size={16} />
                     </span>
                     <span className="name mLeft15 ellipsis">{item.name}</span>
                   </li>
@@ -70,7 +70,7 @@ export default function SelectApp(props) {
       <span className={`${className} selectApp appSelectTrigger ${value ? 'light' : ''}`}>
         {value ? (
           <span className="selectedIconCon" style={{ background: value.iconColor }}>
-            <SvgIcon url={value.iconUrl} fill="#FFF" size={10} />
+            <SvgIcon url={value.iconUrl} fill="var(--color-white)" size={10} />
           </span>
         ) : (
           <Icon icon="widgets" className={`${value ? 'color_light' : 'textTertiary'}`} />

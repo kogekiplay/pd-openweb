@@ -7,12 +7,25 @@ import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import { transferValue } from 'src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/util';
 import { embedUrlSegment } from 'src/pages/worksheet/views/CustomWidgetView/valueBoundary';
 import { getTitleControlForCard } from 'src/pages/worksheet/views/util.js';
-import type { FormControl } from 'src/utils/controlTypes';
+import type { FormControl, RecordRow } from 'src/utils/controlTypes';
+import type { WorksheetBase, WorksheetInfo, WorksheetView } from 'src/pages/worksheet/types';
 import { getRecordColor, getRecordColorConfig } from 'src/utils/record';
 import EditableCard from '../components/EditableCard';
 import { getRecordAttachments, RENDER_RECORD_NECESSARY_ATTR } from '../util';
 
-export default function DetailItem(props) {
+interface DetailItemProps extends WorksheetBase {
+  views: (WorksheetView & { coverCid?: string | undefined })[];
+  sheetSwitchPermit: Parameters<typeof isOpenPermit>[1];
+  worksheetInfo: WorksheetInfo;
+  isCharge?: boolean | undefined;
+  controls: FormControl[];
+  itemData: RecordRow & { allowedit?: boolean | undefined; allowdelete?: boolean | undefined };
+  currentRecordId?: string | undefined;
+  onClick?: React.MouseEventHandler<HTMLDivElement> | undefined;
+  onUpdateFn: (ids: string[], updates: Partial<RecordRow> & { rowid?: string | undefined }) => void;
+}
+
+export default function DetailItem(props: DetailItemProps) {
   const {
     viewId,
     appId,
@@ -27,17 +40,17 @@ export default function DetailItem(props) {
     currentRecordId,
     onClick,
     onUpdateFn,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const currentView = views.find(o => o.viewId === viewId) || {};
   const coverCid = currentView.coverCid || _.get(worksheetInfo, ['advancedSetting', 'coverid']);
 
   let formData = controls.map((o: FormControl) => {
-    return { ...o, value: itemData[o.controlId] };
+    return { ...o, value: itemData[o.controlId!] };
   });
-  const { coverImage, allAttachments } = getRecordAttachments(itemData[coverCid]);
+  const { coverImage, allAttachments } = getRecordAttachments(itemData[coverCid!]);
   let coverData = {
     ...(controls.find((it: FormControl) => it.controlId === coverCid) || {}),
-    value: itemData[coverCid],
+    value: itemData[coverCid!],
   };
 
   if (coverData.type === 45) {
@@ -68,7 +81,7 @@ export default function DetailItem(props) {
     coverData = { ...coverData, value: urlList.join('') };
   }
 
-  const transFieldData = row => {
+  const transFieldData = (row: RecordRow) => {
     const { displayControls = [] } = currentView;
     const parsedRow = row;
     const arr = [];
@@ -77,7 +90,7 @@ export default function DetailItem(props) {
 
     if (titleControl) {
       // 标题字段
-      arr.push({ ..._.pick(titleControl, RENDER_RECORD_NECESSARY_ATTR), value: parsedRow[titleControl.controlId] });
+      arr.push({ ..._.pick(titleControl, RENDER_RECORD_NECESSARY_ATTR), value: parsedRow[titleControl.controlId!] });
     }
 
     const isShowWorkflowSys = isOpenPermit(permitList.sysControlSwitch, sheetSwitchPermit);
@@ -102,7 +115,7 @@ export default function DetailItem(props) {
     return arr;
   };
 
-  const recordColorConfig = getRecordColorConfig(currentView);
+  const recordColorConfig = getRecordColorConfig(currentView as Parameters<typeof getRecordColorConfig>[0]);
   const recordColor =
     recordColorConfig &&
     getRecordColor({
@@ -124,7 +137,7 @@ export default function DetailItem(props) {
     rowId: itemData.rowid,
   };
 
-  const updateTitleData = control => {
+  const updateTitleData = (control: FormControl) => {
     worksheetAjax
       .updateWorksheetRow({
         rowId: data.rowId,
@@ -142,7 +155,7 @@ export default function DetailItem(props) {
     <div
       className={cx('detailItem', {
         isActive: currentRecordId === itemData.rowid,
-        hasBgColor: recordColor && recordColorConfig.showBg,
+        hasBgColor: recordColor && recordColorConfig!.showBg,
       })}
       onClick={onClick}
     >

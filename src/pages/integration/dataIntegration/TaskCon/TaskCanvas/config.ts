@@ -17,7 +17,7 @@ export const NODE_TYPE_LIST = [
     nodeType: 'UNION',
     icon: 'merge',
     name: _l('数据合并'),
-    color: '#1FBCD4',
+    color: 'var(--color-cyan)',
   },
   {
     nodeType: 'JOIN',
@@ -29,13 +29,13 @@ export const NODE_TYPE_LIST = [
     nodeType: 'AGGREGATE',
     icon: 'classify',
     name: _l('分类汇总'),
-    color: '#FFA340',
+    color: 'var(--color-warning)',
   },
   {
     nodeType: 'FILTER',
     icon: 'filter',
     name: _l('筛选过滤'),
-    color: '#4C7D9E',
+    color: 'var(--color-hr)',
   },
   {
     nodeType: 'DEST_TABLE',
@@ -49,7 +49,7 @@ export const ACTION_LIST = [
   {
     txt: _l('筛选过滤'),
     type: 'FILTER',
-    color: '#4C7D9E',
+    color: 'var(--color-hr)',
     icon: 'filter',
   },
   {
@@ -61,13 +61,13 @@ export const ACTION_LIST = [
   {
     txt: _l('分类汇总'),
     type: 'AGGREGATE',
-    color: '#FFA340',
+    color: 'var(--color-warning)',
     icon: 'classify',
   },
   {
     txt: _l('数据合并'),
     type: 'UNION',
-    color: '#1FBCD4',
+    color: 'var(--color-cyan)',
     icon: 'merge',
   },
 ];

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Line as LinePlot, LineOptions } from '@antv/g2plot';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import cx from 'classnames';
@@ -6,6 +7,7 @@ import moment from 'moment';
 import styled from 'styled-components';
 import { Dialog, Dropdown } from 'ming-ui';
 import externalPortalAjax from 'src/api/externalPortal';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import LoginInfoDialog from 'src/pages/Role/PortalCon/components/LoginInfo';
 import type { RootState } from 'src/redux/types';
 import * as actions from '../redux/actions';
@@ -54,7 +56,7 @@ const Wrap = styled.div`
     margin-top: var(--space-6);
   }
 `;
-let g2plotComponent = null;
+let g2plotComponent: typeof import('@antv/g2plot') | null = null;
 const TIME = [
   {
     value: 0,
@@ -77,8 +79,8 @@ const TIME = [
     text: _l('最近一年'),
   },
 ]; //颗粒度：最近7天、最近一个月、最近一季度、最近半年、最近一年
-let LineChartRegisterEl = null;
-let LineChartLoginEl = null;
+let LineChartRegisterEl: LinePlot | null = null;
+let LineChartLoginEl: LinePlot | null = null;
 
 function Statistics(props) {
   const { appId } = props;
@@ -87,41 +89,47 @@ function Statistics(props) {
   const [dataRegister, setData] = useState([]); //注册量
   //访问量
   const [dataVisits, setDataLogin] = useState([]);
+  const [g2plotReady, setG2plotReady] = useState(Boolean(g2plotComponent));
+  const [themeVersion, setThemeVersion] = useState(0);
   const registerEl = useRef<HTMLDivElement | null>(null);
   const loginEl = useRef<HTMLDivElement | null>(null);
-  const prarm = {
-    xField: 'date',
-    yField: 'value',
-    label: { offsetY: 5, position: 'top' },
-    tooltip: {
-      fields: ['date', 'value'],
-      formatter: datum => {
-        return { name: datum.date, value: datum.value };
-      },
-      showTitle: true,
-      title: v => `${moment().format('MM月DD日')}   ${v}`,
-      showContent: true,
-      domStyles: {
-        // 上游 7.5.3：给 g2 的 tooltip 容器补背景/阴影/文字色，避免沿用默认浅色皮肤
-        'g2-tooltip': {
-          backgroundColor: 'var(--color-background-card)',
-          boxShadow: 'var(--shadow-lg)',
-          color: 'var(--color-text-title)',
+  const getPlotOptions = (): Omit<LineOptions, 'data'> => {
+    const chartTheme = resolveChartThemeTokens({ isDark: isChartDarkMode() });
+    return {
+      xField: 'date',
+      yField: 'value',
+      theme: chartTheme.plotTheme,
+      label: { offsetY: 5, position: 'top' },
+      tooltip: {
+        fields: ['date', 'value'],
+        formatter: datum => {
+          return { name: datum['date'], value: datum['value'] };
         },
-        'g2-tooltip-list-item': { textAlign: 'left', color: 'var(--color-text-title)' },
-        'g2-tooltip-title': { color: 'var(--color-text-secondary)' },
+        showTitle: true,
+        title: v => `${moment().format('MM月DD日')}   ${v}`,
+        showContent: true,
+        domStyles: {
+          ...chartTheme.tooltipDomStyles,
+          'g2-tooltip-list-item': {
+            ...chartTheme.tooltipDomStyles['g2-tooltip-list-item'],
+            textAlign: 'left',
+          },
+        },
       },
-    },
-    interactions: [{ type: 'marker-active' }],
+      interactions: [{ type: 'marker-active' }],
+    };
   };
   useEffect(() => {
+    let active = true;
     import('@antv/g2plot').then(data => {
       g2plotComponent = data;
+      if (active) setG2plotReady(true);
     });
-    () => {
-      g2plotComponent = null;
+    return () => {
+      active = false;
     };
   }, []);
+  useEffect(() => subscribeChartThemeChange(() => setThemeVersion(version => version + 1)), []);
   useEffect(() => {
     //查看量
     externalPortalAjax
@@ -161,37 +169,45 @@ function Statistics(props) {
   }, [timeType]);
   useEffect(() => {
     const $iframe = loginEl.current;
-    if (!$iframe) return;
+    if (!$iframe) return undefined;
     LineChartLoginEl && LineChartLoginEl.destroy();
     LineChartLoginEl = null;
     if (!g2plotComponent) {
-      return;
+      return undefined;
     }
 
     const { Line } = g2plotComponent;
-    LineChartLoginEl = new Line(loginEl.current, {
-      ...prarm,
+    LineChartLoginEl = new Line($iframe, {
+      ...getPlotOptions(),
       data: dataRegister,
     });
-    return LineChartLoginEl.render();
-  }, [timeType, dataRegister]);
+    LineChartLoginEl.render();
+    return () => {
+      LineChartLoginEl && LineChartLoginEl.destroy();
+      LineChartLoginEl = null;
+    };
+  }, [timeType, dataRegister, g2plotReady, themeVersion]);
 
   useEffect(() => {
     const $iframe = registerEl.current;
-    if (!$iframe) return;
+    if (!$iframe) return undefined;
     LineChartRegisterEl && LineChartRegisterEl.destroy();
     LineChartRegisterEl = null;
     if (!g2plotComponent) {
-      return;
+      return undefined;
     }
 
     const { Line } = g2plotComponent;
-    LineChartRegisterEl = new Line(registerEl.current, {
-      ...prarm,
+    LineChartRegisterEl = new Line($iframe, {
+      ...getPlotOptions(),
       data: dataVisits,
     });
-    return LineChartRegisterEl.render();
-  }, [timeType, dataVisits]);
+    LineChartRegisterEl.render();
+    return () => {
+      LineChartRegisterEl && LineChartRegisterEl.destroy();
+      LineChartRegisterEl = null;
+    };
+  }, [timeType, dataVisits, g2plotReady, themeVersion]);
 
   return (
     <Wrap>

@@ -84,10 +84,10 @@ const TestHeader = styled.div`
     background: var(--color-warning);
   }
   &.BGDarkRed {
-    background: #a00416;
+    background: var(--color-error-solid);
   }
   &.BGBlueAsh {
-    background: #4c7d9e;
+    background: var(--color-hr);
   }
   &.BGBlue {
     background: var(--color-primary);
@@ -99,7 +99,7 @@ const TestHeader = styled.div`
     background: var(--color-task);
   }
   &.BGDarkBlue {
-    background: #4158db;
+    background: var(--color-primary-dark);
   }
   &.BGRed {
     background: var(--color-calendar);

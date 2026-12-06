@@ -86,11 +86,11 @@ export default class CreateNode extends Component<any, CreateNodeState> {
     const { removeCopyBtn } = this.props;
     const { showOptions } = this.state;
     const LIST = [
-      { type: 4, name: _l('审批'), iconColor: '#A00416', iconName: 'icon-workflow_ea' },
+      { type: 4, name: _l('审批'), iconColor: 'var(--color-error-solid)', iconName: 'icon-workflow_ea' },
       { type: 3, name: _l('填写%03025'), iconColor: 'var(--color-cyan)', iconName: 'icon-workflow_write' },
       { type: 5, name: _l('抄送%03026'), iconColor: 'var(--color-info)', iconName: 'icon-send' },
-      { type: 1, name: _l('分支'), iconColor: '#4C7D9E', iconName: 'icon-workflow_branch' },
-      { type: 26, name: _l('更多动作'), iconColor: '#ffa340', iconName: 'icon-workflow' },
+      { type: 1, name: _l('分支'), iconColor: 'var(--color-hr)', iconName: 'icon-workflow_branch' },
+      { type: 26, name: _l('更多动作'), iconColor: 'var(--color-warning)', iconName: 'icon-workflow' },
       { type: -1, name: _l('复制'), iconColor: 'var(--color-text-disabled)', iconName: 'icon-copy' },
     ];
 

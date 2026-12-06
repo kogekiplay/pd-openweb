@@ -25,6 +25,9 @@ import TimeBarContainer from '../timeBarContainer/timeBarContainer';
 import './taskGantt.less';
 
 class TaskGantt extends Component<any, any> {
+  private subscriptionTimer?: ReturnType<typeof setInterval>;
+  private removeSocketListener?: () => void;
+
   constructor(props) {
     super(props);
     config.projectId = props.taskConfig.projectId;
@@ -41,17 +44,22 @@ class TaskGantt extends Component<any, any> {
       this.socketSubscribe();
 
       // 10分钟重新订阅一下
-      setInterval(() => {
+      this.subscriptionTimer = setInterval(() => {
         this.socketSubscribe();
       }, 600000);
     } else {
       // 10分钟重新订阅我的下属一下
-      setInterval(() => {
+      this.subscriptionTimer = setInterval(() => {
         if (this.props.accountTasksKV) {
           this.subordinateSocketSubscribe(this.props.accountTasksKV.map(item => item.account.accountId));
         }
       }, 600000);
     }
+  }
+
+  override componentWillUnmount() {
+    clearInterval(this.subscriptionTimer);
+    this.removeSocketListener?.();
   }
 
   /**
@@ -97,8 +105,12 @@ class TaskGantt extends Component<any, any> {
    * 甘特图socket监听
    */
   socketMonitor() {
-    IM.socket.removeAllListeners('subscribe message');
-    IM.socket.on('subscribe message', data => {
+    const { socket } = IM;
+    const handleMessage = (data: {
+      fid: string;
+      id: string;
+      data: { eventType: string; startTime?: string; deadline?: string }[];
+    }) => {
       // 推回来的项目id就是当前项目并且当前视图还是甘特图  或  推回来的项目id包含当前网络id并且在我的下属时间tab
       if (
         config.folderId === data.fid ||
@@ -134,7 +146,9 @@ class TaskGantt extends Component<any, any> {
           this.props.dispatch(updateSubordinateSocketSource(data));
         }
       }
-    });
+    };
+    socket.on('subscribe message', handleMessage);
+    this.removeSocketListener = () => socket.off('subscribe message', handleMessage);
   }
 
   /**

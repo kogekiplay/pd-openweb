@@ -605,7 +605,7 @@ export const getResourceRowHoverHandlers = (viewId: string, index: number) => {
   const resourceGroupId = `resourceGroup_${viewId}_${index}`;
 
   const setBackground = (isEnter: boolean) => {
-    const bg = isEnter ? 'rgba(0,0,0,0.04)' : 'transparent';
+    const bg = isEnter ? 'var(--color-background-hover)' : 'transparent';
     const resourceRow = document.getElementById(resourceRowId);
     const resourceGroup = document.getElementById(resourceGroupId);
     if (resourceRow) resourceRow.style.background = bg;

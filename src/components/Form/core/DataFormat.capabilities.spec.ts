@@ -24,6 +24,8 @@ const modules = new Map<string, object>();
 const requests: string[] = [];
 let failFormula = true;
 let parserLoads = 0;
+let phoneLoads = 0;
+let failPhone = true;
 const round = (_control: FormulaControl, value: number) => Number(value).toFixed(2);
 function loadFile(name: string): object {
   const cached = modules.get(name);
@@ -41,6 +43,16 @@ function loadFile(name: string): object {
       case 'hot-formula-parser':
         parserLoads++;
         return require(request);
+      case './formUtils':
+        return loadFile('formUtils/index.ts');
+      case 'ming-ui/components/PhoneNumberInput/util':
+        requests.push('phone');
+        if (failPhone) throw new Error('phone chunk unavailable');
+        phoneLoads++;
+        return {
+          getDefaultCode: () => '+86',
+          telIsValidNumber: (value: string) => require('libphonenumber-js').isValidPhoneNumber(value),
+        };
       case './DataFormatBase':
         return loadFile('DataFormatBase.ts');
       case './formUtils/activeFormula':
@@ -77,7 +89,26 @@ async function verify() {
   assert.equal(needsDataFormatPreparation(text), false);
   assert.equal(prepareDataFormat(text), undefined);
   assert.equal(parserLoads, 0);
+  assert.equal(phoneLoads, 0);
   assert.deepEqual(requests, []);
+
+  const phone = { type: 3, controlId: 'phone', value: '13800138000' };
+  assert.equal(needsDataFormatPreparation([phone]), true);
+  const failedPhone = prepareDataFormat([phone]);
+  assert.ok(failedPhone);
+  await assert.rejects(failedPhone, /phone chunk unavailable/);
+  assert.equal(needsDataFormatPreparation([phone]), true);
+  assert.equal(phoneLoads, 0);
+  failPhone = false;
+  const relationControls: FormulaControl[] = [phone];
+  const childTable = { type: 34, relationControls };
+  relationControls.push(childTable);
+  assert.equal(needsDataFormatPreparation([childTable]), true);
+  await prepareDataFormat([childTable]);
+  assert.equal(needsDataFormatPreparation([childTable]), false);
+  assert.equal(phoneLoads, 1);
+  assert.equal(parserLoads, 0);
+  assert.deepEqual(requests.splice(0), ['phone', 'phone', 'related']);
 
   const formula = { type: 31, controlId: 'formula', dataSource: '$number$+1' };
   assert.equal(needsDataFormatPreparation([formula]), true);
@@ -98,11 +129,11 @@ async function verify() {
   assert.deepEqual(parseNewFormula(data, { ...formula, dataSource: '$empty$+1' }), { columnIsUndefined: true });
   assert.deepEqual(parseNewFormula(data, { ...formula, dataSource: '1/0' }), { result: null });
 
-  assert.equal(needsDataFormatPreparation([{ type: 34, relationControls: [formula] }]), true);
+  assert.equal(needsDataFormatPreparation([{ type: 34, relationControls: [formula] }]), false);
   await prepareDataFormat([{ type: 34, relationControls: [formula] }]);
   assert.equal(needsDataFormatPreparation([{ type: 29 }]), false);
   assert.equal(parserLoads, 1);
-  assert.deepEqual(requests, ['formula', 'formula', 'related']);
+  assert.deepEqual(requests, ['formula', 'formula']);
   const { default: Legacy } = loadFile('DataFormat.ts') as Pick<FormatCapabilities, 'default'>;
   assert.equal(Base, Legacy);
 }

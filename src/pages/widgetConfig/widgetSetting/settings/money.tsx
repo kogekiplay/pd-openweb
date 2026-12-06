@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { Dropdown } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import fixedDataAjax from 'src/api/fixedData';
 import worksheetAjax from 'src/api/worksheet';
 import { AnimationWrap, DropdownContentWrap, DropdownPlaceholder, SettingItem } from '../../styled';
@@ -28,7 +29,7 @@ const SelectCountryDropdown = ({ data = [], lang, setData, setVisible }) => {
   return (
     <DropdownContentWrap>
       <div className="searchWrap" onClick={e => e.stopPropagation()}>
-        <i className="icon-search Font16 textSecondary"></i>
+        <Icon icon="search" className="Font16 textSecondary" />
         <input
           name="settingsMoney"
           autoComplete="off"
@@ -160,8 +161,9 @@ export default function Money(props) {
         >
           <DropdownPlaceholder cancelAble={!!currentCurrency}>
             {renderPlaceholder()}
-            <i
-              className="icon-cancel textTertiary Font14 clearIcon"
+            <Icon
+              icon="cancel"
+              className="textTertiary Font14 clearIcon"
               onClick={e => {
                 e.stopPropagation();
                 onChange(
@@ -173,7 +175,7 @@ export default function Money(props) {
                 );
               }}
             />
-            <i className="icon-arrow-down-border Font14 textTertiary arrowIcon"></i>
+            <Icon icon="arrow-down-border" className="Font14 textTertiary arrowIcon" />
           </DropdownPlaceholder>
         </Dropdown>
       </SettingItem>

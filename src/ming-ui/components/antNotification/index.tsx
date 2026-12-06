@@ -1,6 +1,7 @@
 import { notification } from 'antd';
 import cx from 'classnames';
 import styled from 'styled-components';
+import Icon from '../Icon';
 import './index.less';
 
 const DefaultBtn = styled.div`
@@ -45,12 +46,12 @@ const getProps = (props, type = 'success') => {
     if (loading) {
       return (
         <div className="notificationIconWrap">
-          <i className="icon-loading_button"></i>
+          <Icon icon="loading_button" />
         </div>
       );
     }
 
-    return <i className={`${type} icon-${getIconName(type)}`} style={{ color }}></i>;
+    return <Icon icon={getIconName(type)} className={type} style={{ color }} />;
   };
 
   // 如果使用默认样式，传入按钮文字, 否则传入自定义按钮
@@ -71,7 +72,7 @@ const getProps = (props, type = 'success') => {
       </div>
     ),
     className: cx(defaultClass, type, className),
-    closeIcon: <i className="closeNotice icon-close"></i>,
+    closeIcon: <Icon icon="close" className="closeNotice" />,
     onClose: () => {
       // 多窗口关闭
       if (props.key && !window.platformENV.isOverseas && !window.platformENV.isLocal) {

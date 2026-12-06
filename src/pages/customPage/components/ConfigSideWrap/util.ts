@@ -10,20 +10,20 @@ export const defaultTitleStyles = {
   index: 0,
 } satisfies CustomPageTitleStyles;
 
-export const replaceTitleColor = (data, themeColor) => {
+export const replaceTitleColor = <Style extends Partial<CustomPageTitleStyles>>(data: Style, themeColor?: string | null) => {
   data = { ...data };
   if (data.color === 'DARK_COLOR' && themeColor) {
     data.color = themeColor;
   }
 
   if (data.color === 'LIGHT_COLOR' && themeColor) {
-    data.color = generate(themeColor)[0];
+    data.color = generate(themeColor)[0]!;
   }
 
   return data;
 };
 
-export const replaceTitleStyle = (data, themeColor) => {
+export const replaceTitleStyle = (data: Partial<CustomPageTitleStyles>, themeColor?: string | null) => {
   const { color } = replaceTitleColor(data, themeColor);
   const style = {
     fontSize: data.fontSize,

@@ -6,7 +6,22 @@ import Icon from 'ming-ui/components/Icon';
 import RegExpValidator from 'src/utils/expression';
 
 // 'inputPassword',//密码
-export default function (props) {
+export interface AuthWarning {
+  tipDom: string;
+  warnTxt?: string;
+  noErr?: boolean;
+  isError?: boolean;
+}
+
+export interface PasswordProps {
+  warnList?: AuthWarning[];
+  password?: string;
+  onChange?: (update: { focusDiv?: string; password?: string; warnList?: AuthWarning[] }) => void;
+  focusDiv?: string;
+  keys: string[];
+}
+
+export default function (props: PasswordProps) {
   const { warnList = [], password, onChange = () => {}, focusDiv, keys } = props;
   const [{ isOpen, inputType }, setState] = useSetState({ isOpen: false, inputType: 'text' });
 
@@ -75,7 +90,7 @@ export default function (props) {
         {warn && (
           <div
             className={cx('warnTips', { noIcon: !!warn.noErr })}
-            dangerouslySetInnerHTML={{ __html: warn.warnTxt }}
+            dangerouslySetInnerHTML={{ __html: warn.warnTxt! }}
           ></div>
         )}
       </div>

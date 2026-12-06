@@ -3,6 +3,7 @@ import type { Column, Pie } from '@antv/g2plot';
 import cx from 'classnames';
 import { Icon, LoadDiv } from 'ming-ui';
 import { Button } from 'ming-ui/antd-components';
+import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import loadG2Plot from 'src/pages/Statistics/Charts/loadG2Plot';
 import { formatFileTimestamp } from 'src/utils/core/date';
 import { formatNumberThousand } from 'src/utils/domain/control/number';
@@ -13,6 +14,46 @@ const EXPORT_PADDING_X = 20;
 const EXPORT_TITLE_Y = 32;
 const EXPORT_TITLE_HEIGHT = 56;
 const EXPORT_TITLE_GAP = 20;
+
+const resolveBillingChartThemeConfig = (
+  container: HTMLDivElement,
+  options: Record<string, unknown>,
+): Record<string, unknown> => {
+  const isDark = Boolean(container.closest?.('[data-theme="dark"]')) || isChartDarkMode();
+  const chartTheme = resolveChartThemeTokens({ isDark });
+  const rawTooltip = options['tooltip'];
+  const tooltip =
+    rawTooltip && typeof rawTooltip === 'object'
+      ? { ...(rawTooltip as Record<string, unknown>), domStyles: chartTheme.tooltipDomStyles }
+      : { domStyles: chartTheme.tooltipDomStyles };
+  const rawStatistic = options['statistic'];
+  const statistic =
+    rawStatistic && typeof rawStatistic === 'object'
+      ? (() => {
+          const statObj = rawStatistic as Record<string, unknown>;
+          const rawContent = statObj['content'];
+          if (!rawContent || typeof rawContent !== 'object') return rawStatistic;
+          const contentObj = rawContent as Record<string, unknown>;
+          const rawStyle = contentObj['style'];
+          return {
+            ...statObj,
+            content: {
+              ...contentObj,
+              style: {
+                color: chartTheme.textPrimary,
+                ...(rawStyle && typeof rawStyle === 'object' ? (rawStyle as Record<string, unknown>) : {}),
+              },
+            },
+          };
+        })()
+      : rawStatistic;
+
+  return {
+    theme: chartTheme.plotTheme,
+    tooltip,
+    ...(statistic !== undefined ? { statistic } : {}),
+  };
+};
 
 const resolveCanvasColor = (source: Element | null, property: 'color' | 'backgroundColor', fallback: string) => {
   const color = source && getComputedStyle(source)[property];
@@ -144,8 +185,7 @@ export default function BillingChart({
       .then((g2plot: typeof import('@antv/g2plot')) => {
         if (cancelled || !chartContainerRef.current) return;
 
-        const ChartComponent = type === 'pie' ? g2plot.Pie : g2plot.Column;
-        chartRef.current = new ChartComponent(chartContainerRef.current, {
+        const chartConfig = {
           angleField: 'value',
           colorField: 'type',
           xField: 'date',
@@ -154,9 +194,15 @@ export default function BillingChart({
           ...options,
           data,
           autoFit: true,
-          // 图表实例不在 React 主题上下文中，需要从容器所在主题节点显式确定主题。
-          theme: chartContainerRef.current.closest?.('[data-theme="dark"]') ? 'dark' : 'default',
-        });
+          ...resolveBillingChartThemeConfig(chartContainerRef.current, options),
+        };
+        chartRef.current =
+          type === 'pie'
+            ? new g2plot.Pie(chartContainerRef.current, chartConfig as ConstructorParameters<typeof g2plot.Pie>[1])
+            : new g2plot.Column(
+                chartContainerRef.current,
+                chartConfig as ConstructorParameters<typeof g2plot.Column>[1],
+              );
         chartRef.current?.render();
         setStatus('ready');
       })
@@ -173,6 +219,15 @@ export default function BillingChart({
       }
     };
   }, [data, options, type]);
+
+  useEffect(
+    () =>
+      subscribeChartThemeChange(() => {
+        if (!chartRef.current || !chartContainerRef.current) return;
+        chartRef.current.update(resolveBillingChartThemeConfig(chartContainerRef.current, options) as never);
+      }),
+    [options],
+  );
 
   const handleDownload = async () => {
     if (downloadPendingRef.current || status !== 'ready') return;

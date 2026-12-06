@@ -72,7 +72,7 @@ const OrgList = styled.ul`
 
 const OrgItem = styled.li`
   padding: 11px var(--space-5);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: var(--font-md);
   color: var(--color-text-primary);
   cursor: pointer;

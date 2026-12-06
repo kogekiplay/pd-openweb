@@ -1,7 +1,7 @@
-export const arrayToObject = (array = []) => {
+export const arrayToObject = <Value,>(array: { key: string; value: Value }[] | null = []) => {
   if (!array || !array.length) return {};
 
-  return array.reduce((res, item) => {
+  return array.reduce<Record<string, Value>>((res, item) => {
     res[`"${item.key}"`] = item.value;
     return res;
   }, {});

@@ -170,7 +170,7 @@ const ToolbarDrawer = (props: ToolbarDrawerProps) => {
             onClose();
             localStorage.removeItem('toolBarOpenType');
           }}
-          getContainer={() => document.querySelector('#containerWrapper')}
+          getContainer={() => document.querySelector<HTMLElement>('#containerWrapper')!}
           size={drawerWidht}
           rootStyle={{
             // position: 'absolute',

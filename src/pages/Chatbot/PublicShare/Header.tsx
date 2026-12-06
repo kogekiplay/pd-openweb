@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Button, Qr } from 'ming-ui';
+import { Button, Icon, Qr } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import PublicAppLangDropdown from 'src/components/PublicAppLangDropdown';
 import { pathCompletion } from 'src/utils/common';
@@ -181,13 +181,14 @@ export default function Header({
     return (
       <Con className={cx('t-flex t-items-center t-justify-between isEmbed')}>
         <div className="title">{title}</div>
-        <i
-          className="Right icon icon-launch Font18 textSecondary Hand"
+        <Icon
+          icon="launch"
+          className="Right Font18 textSecondary Hand"
           onClick={() => {
             const urlObj = new URL(location.href);
             window.open(location.href.replace(urlObj.search, ''), '_blank');
           }}
-        ></i>
+        />
       </Con>
     );
   }
@@ -205,12 +206,12 @@ export default function Header({
         {isShare && (!isSmallMode || isFooter) && !error && (
           <Fragment>
             <WrappedButton type="ghostgray" onClick={onCopyLink}>
-              <i className="icon icon-copy"></i>
+              <Icon icon="copy" />
               {_l('复制链接')}
             </WrappedButton>
             {!isSmallMode && (
               <WrappedButton type="ghostgray" className="urlQrCode icon">
-                <i className="icon icon-qr_code"></i>
+                <Icon icon="qr_code" />
                 <QrCode className={cx('urlQrCode', { isAiAction })}>
                   <Qr content={window.location.href} gap={6} />
                 </QrCode>
@@ -218,7 +219,7 @@ export default function Header({
             )}
             {!isAiAction && (
               <WrappedButton className="new-chat" onClick={onContinueChat}>
-                <i className="icon icon-new_chat"></i>
+                <Icon icon="new_chat" />
                 {_l('对话')}
               </WrappedButton>
             )}

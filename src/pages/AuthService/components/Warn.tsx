@@ -6,7 +6,14 @@ import { isTel } from 'src/pages/AuthService/util.js';
 import { emitter } from 'src/utils/common';
 
 // 'code',//验证码计时与报错提示
-export default function (props) {
+export interface VerificationWarningProps {
+  warnList?: import('./Inputs/Password').AuthWarning[];
+  keys: string[];
+  emailOrTel?: string;
+  type?: string;
+}
+
+export default function (props: VerificationWarningProps) {
   const { warnList, keys, emailOrTel, type } = props;
   let warn = _.find(warnList, it => it.tipDom === 'code');
   if (!warn) return null;
@@ -22,7 +29,7 @@ export default function (props) {
           {_l('收不到验证码？')}
         </a>
       )}
-      {(keys.includes('emailOrTel') || keys.includes('tel')) && isTel(emailOrTel) && type !== 'portalLogin' ? (
+      {(keys.includes('emailOrTel') || keys.includes('tel')) && isTel(emailOrTel!) && type !== 'portalLogin' ? (
         <React.Fragment>
           {_l('重新获取或')}
           <span onClick={() => emitter.emit('ON_SEND_VERIFYCODE_VOICE')} className="mLeft2">
@@ -38,7 +45,7 @@ export default function (props) {
   ) : (
     <div
       className={cx('warnTxtDiv', { RedWarn: warn.isError, GreenWarn: !warn.isError })}
-      dangerouslySetInnerHTML={{ __html: warn.warnTxt }}
+      dangerouslySetInnerHTML={{ __html: warn.warnTxt! }}
     />
   );
 }

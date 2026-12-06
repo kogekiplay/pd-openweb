@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import CustomFields from 'src/components/Form';
+import type { FormControl } from 'src/utils/controlTypes';
 import { getDisabledTabs } from './controller';
 
 const TabContainer = styled.div`
@@ -23,7 +24,13 @@ const Tab = styled.div`
   cursor: ${props => (props.disabled ? 'not-allowed' : 'pointer')};
 `;
 
-function Tabs({ disabledTabs, activeTab = 'modify', onTabChange }) {
+type EditTab = 'modify' | 'clear';
+
+function Tabs({ disabledTabs, activeTab = 'modify', onTabChange }: {
+  disabledTabs: readonly string[];
+  activeTab?: EditTab | undefined;
+  onTabChange: (tab: EditTab) => void;
+}) {
   return (
     <TabContainer>
       <Tab
@@ -95,7 +102,19 @@ const EmptyTag = styled.div`
   border-radius: var(--radius-sm);
 `;
 
-export default function EditControlItem(props) {
+interface EditControlItemProps {
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  projectId?: string | undefined;
+  isCharge?: boolean | undefined;
+  control: FormControl;
+  type?: EditTab | undefined;
+  onChange: (update: { type: EditTab; value?: FormControl['value'] }) => void;
+  onDelete: () => void;
+  setRef: (ref: React.ComponentRef<typeof CustomFields> | null | undefined) => void;
+}
+
+export default function EditControlItem(props: EditControlItemProps) {
   const { isCharge, appId, worksheetId, projectId, control, type, onChange, onDelete, setRef } = props;
   const disabledTabs = getDisabledTabs(control);
   return (
@@ -137,9 +156,9 @@ export default function EditControlItem(props) {
                 projectId={projectId}
                 appId={appId}
                 worksheetId={worksheetId}
-                onChange={data => {
+                onChange={(data: FormControl[]) => {
                   if (data && data[0]) {
-                    onChange({ type: 'modify', value: data[0].value });
+                    onChange({ type: 'modify', value: data[0]!.value });
                   }
                 }}
               />

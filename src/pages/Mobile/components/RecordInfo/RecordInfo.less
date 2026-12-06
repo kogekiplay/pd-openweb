@@ -1,9 +1,6 @@
 .mobileSheetRowRecord {
   background-color: var(--color-background-primary);
   box-sizing: border-box;
-  .recordScroll {
-    -webkit-overflow-scrolling: touch;
-  }
   .recordScroll > .pullToRefreshContainer {
     .adm-pull-to-refresh-content {
       height: 100%;
@@ -134,11 +131,7 @@
   .justifyContentCenter {
     justify-content: center;
   }
-  .moreHoriz {
-    color: var(--color-primary-text);
-  }
   .customFieldsWrapper {
-    -webkit-overflow-scrolling: auto;
     &.edit {
       padding-top: 10px;
     }
@@ -152,8 +145,7 @@
   }
   .saveWrapper {
     padding: 10px var(--space-5);
-    padding-bottom: calc(~'10px + constant(safe-area-inset-bottom)');
-    padding-bottom: calc(~'10px + env(safe-area-inset-bottom)');
+    padding-bottom: calc(~'10px + env(safe-area-inset-bottom, 0px)');
     background-color: var(--color-background-primary);
     border-top: 1px solid var(--color-border-secondary);
     .save {
@@ -175,8 +167,7 @@
   .extraAction {
     position: fixed;
     bottom: 80px;
-    padding-bottom: max(0px, calc(~'constant(safe-area-inset-bottom) - var(--space-5)'));
-    padding-bottom: max(0px, calc(~'env(safe-area-inset-bottom) - var(--space-5)'));
+    padding-bottom: max(0px, calc(~'env(safe-area-inset-bottom, 0px) - var(--space-5)'));
     right: 20px;
     z-index: 100;
     &.low {
@@ -205,13 +196,9 @@
       }
     }
   }
-  .iosChatMessage {
-    bottom: 85px;
-  }
   .footer {
     border-top: 1px solid var(--color-border-secondary);
-    padding-bottom: calc(~'10px + constant(safe-area-inset-bottom)') !important;
-    padding-bottom: calc(~'10px + env(safe-area-inset-bottom)') !important;
+    padding-bottom: calc(~'10px + env(safe-area-inset-bottom, 0px)') !important;
     .adm-button {
       min-height: 40px;
     }
@@ -228,10 +215,6 @@
       & > i {
         line-height: 36px;
       }
-    }
-    .flexShink {
-      flex-shrink: 0;
-      font-weight: 500;
     }
     .opcIcon {
       color: var(--color-on-app-paper-80, var(--color-white));
@@ -252,7 +235,6 @@
   background-color: var(--color-background-card);
   box-shadow: var(--shadow-md);
   z-index: 99;
-  padding-bottom: max(0px, calc(~'constant(safe-area-inset-bottom) - var(--space-5)'));
-  padding-bottom: max(0px, calc(~'env(safe-area-inset-bottom) - var(--space-5)'));
+  padding-bottom: max(0px, calc(~'env(safe-area-inset-bottom, 0px) - var(--space-5)'));
   color: var(--color-text-secondary);
 }

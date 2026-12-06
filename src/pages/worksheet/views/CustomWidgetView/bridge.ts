@@ -1,7 +1,6 @@
 import { get, isFunction } from 'lodash';
 import _ from 'lodash';
 import { isApiMethod, valueObject } from './valueBoundary';
-import { api, mainWebApi, utils } from './widgetFunctions';
 
 export default class WidgetBridge {
   declare onLoad: (() => void) | undefined;
@@ -66,6 +65,7 @@ export default class WidgetBridge {
         if (e.data.containerId !== this.containerId) return;
         const { functionName, args } = e.data;
 
+        const { api } = await import('./widgetFunctions');
         if (!isFunction(api[functionName])) {
           throw new Error('not a md api function');
         }
@@ -84,6 +84,7 @@ export default class WidgetBridge {
       try {
         const { functionName, args } = e.data;
 
+        const { utils } = await import('./widgetFunctions');
         if (!isFunction(utils[functionName])) {
           throw new Error('not a md api function');
         }
@@ -110,27 +111,23 @@ export default class WidgetBridge {
       document.body.dispatchEvent(new Event('mousedown'));
     } else if (e.data.action === 'call-main-web') {
       if (e.data.containerId !== this.containerId) return;
-      const { args = {} } = e.data;
-      const { data } = args;
-      let controller = args.controller;
-      let action = args.action;
-      controller = _.lowerCase(controller[0]) + controller.slice(1);
-      action = _.lowerCase(action[0]) + action.slice(1);
-      action;
-      const method: unknown = get(mainWebApi, [controller, action].join('.'));
-      if (isApiMethod(method)) {
-        try {
+      try {
+        const { args = {} } = e.data;
+        const { data } = args;
+        let controller = args.controller;
+        let action = args.action;
+        controller = _.lowerCase(controller[0]) + controller.slice(1);
+        action = _.lowerCase(action[0]) + action.slice(1);
+        const { mainWebApi } = await import('./widgetFunctions');
+        const method: unknown = get(mainWebApi, [controller, action].join('.'));
+        if (isApiMethod(method)) {
           const requestData = data === undefined ? undefined : valueObject(data);
           if (data !== undefined && !requestData) throw new TypeError('Widget API parameters must be an object');
           const result = await method(requestData);
-          e.ports[0].postMessage({
-            result,
-          });
-        } catch (err) {
-          e.ports[0].postMessage({
-            error: err,
-          });
+          e.ports[0].postMessage({ result });
         }
+      } catch (err) {
+        e.ports[0].postMessage({ error: err });
       }
     }
   };

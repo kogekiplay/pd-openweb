@@ -103,7 +103,7 @@ const SettingConfigWrap = styled.div`
   &:hover {
     background: var(--color-background-hover);
     span {
-      color: #2e77fa !important;
+      color: var(--color-primary-text) !important;
     }
   }
 `;

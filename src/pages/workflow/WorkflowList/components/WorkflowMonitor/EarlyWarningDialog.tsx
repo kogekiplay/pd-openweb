@@ -194,7 +194,7 @@ class EarlyWarningDialog extends Component<any, any> {
                   '设置后，在扣款时若组织账户信用点低于预警值则会发送预警给通知人（每天仅发送 1 次预警，若重置预警值则会再次发送）',
                 )}
               >
-                <i className="icon icon-info textDisabled mLeft8" />
+                <Icon icon="info" className="textDisabled mLeft8" />
               </Tooltip>
             </div>
           ) : (
@@ -259,8 +259,9 @@ class EarlyWarningDialog extends Component<any, any> {
                   />
                   <div className="userName flexRow pLeft5">
                     <span className="ellipsis flex">{it.fullname}</span>
-                    <i
-                      className="ming Icon icon-default icon icon-close Font16 mLeft8 textSecondary Hand"
+                    <Icon
+                      icon="close"
+                      className="Font16 mLeft8 textSecondary Hand"
                       onClick={() => this.deleteNotifier(it.accountId)}
                     />
                   </div>
@@ -268,7 +269,7 @@ class EarlyWarningDialog extends Component<any, any> {
               );
             })}
             <AddNotifierBtn className="Hand" onClick={this.addNotifier}>
-              <i className="ming Icon icon-default icon icon-plus Font16" />
+              <Icon icon="plus" className="Font16" />
             </AddNotifierBtn>
           </div>
         </NotifierCon>

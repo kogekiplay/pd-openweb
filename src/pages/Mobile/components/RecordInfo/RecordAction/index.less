@@ -3,8 +3,7 @@
     display: flex;
     flex-direction: column;
     padding-bottom: var(--space-3) !important;
-    padding-bottom: calc(~'var(--space-3) + constant(safe-area-inset-bottom)') !important;
-    padding-bottom: calc(~'var(--space-3) + env(safe-area-inset-bottom)') !important;
+    padding-bottom: calc(~'var(--space-3) + env(safe-area-inset-bottom, 0px)') !important;
     max-height: calc(~'100% - 40px');
   }
   .popupWrapper {
@@ -78,32 +77,5 @@
       height: 1px;
       background-color: var(--color-border-secondary);
     }
-  }
-}
-
-.feedbackInfo {
-  font-weight: 600;
-  .custBtnName {
-    max-width: 135px;
-    display: inline-block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    vertical-align: middle;
-  }
-  .verticalAlignM {
-    vertical-align: middle;
-  }
-}
-.flowToastInfo {
-  .anticon-info-circle {
-    display: none;
-  }
-  .ant-message-notice-content {
-    height: 36px;
-    line-height: 14px;
-    background: var(--color-background-primary);
-    box-shadow: var(--shadow-md);
-    border-radius: var(--radius-pill);
   }
 }

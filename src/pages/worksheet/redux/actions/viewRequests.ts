@@ -1,3 +1,4 @@
+import worksheetAjax from 'src/api/worksheet';
 import type { WorksheetBase } from 'src/pages/worksheet/types';
 import type { AppDispatch, GetState } from 'src/redux/types';
 
@@ -40,5 +41,35 @@ export function beginViewRequest(dispatch: AppDispatch, getState: GetState, purp
     isCurrent: () => activeRequests.get(purpose) === cancel && key === worksheetViewKey(getState().sheet.base),
     onCancel: (cleanup: Cancel) => cleanups.push(cleanup),
     finish,
+  };
+}
+
+// 初始化移动端甘特图所需要的数据
+export function initMobileGunter({
+  appId,
+  worksheetId,
+  viewId,
+}: {
+  appId?: string;
+  worksheetId?: string;
+  viewId?: string;
+  [key: string]: unknown;
+}) {
+  return function (dispatch: AppDispatch) {
+    const base = {
+      appId,
+      worksheetId,
+      viewId,
+    };
+    dispatch({
+      type: 'WORKSHEET_UPDATE_BASE',
+      base,
+    });
+    worksheetAjax.getWorksheetInfo({ worksheetId, getViews: true, getTemplate: true, getRules: true }).then(res => {
+      dispatch({
+        type: 'WORKSHEET_INIT',
+        value: res,
+      });
+    });
   };
 }

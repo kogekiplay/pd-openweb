@@ -10,7 +10,8 @@
 
   .disable {
     cursor: default;
-    background: var(--color-text-disabled) !important;
+    background: var(--color-background-disabled) !important;
+    color: var(--color-text-disabled) !important;
   }
 
   .inputWrap {
@@ -32,16 +33,8 @@
         border-color: var(--color-text-placeholder);
         outline: 0;
       }
-      ::-webkit-input-placeholder {
-        color: var(--color-text-tertiary);
-      }
-      :-moz-placeholder {
-        color: var(--color-text-tertiary);
-      }
-      ::-moz-placeholder {
-        color: var(--color-text-tertiary);
-      }
-      :-ms-input-placeholder {
+      &::placeholder,
+      input::placeholder {
         color: var(--color-text-tertiary);
       }
     }
@@ -75,7 +68,7 @@
   .submitBtn {
     width: 101px;
     height: 36px;
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     text-align: center;
     line-height: 36px;
     color: var(--color-white);

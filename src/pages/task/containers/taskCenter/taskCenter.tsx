@@ -27,8 +27,16 @@ import TaskToolbar from '../taskToolbar/taskToolbar';
 import TaskTree from '../taskTree/taskTree';
 import './taskCenter.less';
 
-class TaskCenter extends Component<any, any> {
-  constructor(props) {
+type TaskCenterProps = RootState['task'] & {
+  dispatch: typeof import('src/redux/configureStore').default.dispatch;
+  folderId: string;
+  hideNavigation: boolean;
+  pathname?: string;
+  emitter?: React.ComponentProps<typeof TaskList>['emitter'];
+};
+
+class TaskCenter extends Component<TaskCenterProps> {
+  constructor(props: TaskCenterProps) {
     super(props);
   }
 
@@ -77,9 +85,16 @@ class TaskCenter extends Component<any, any> {
 
           // 状态修改  检查是否有子任务  阶段和列表都在这里触发
           if (isMask) {
-            checkTaskSubTask(taskId, ($li, status, isAll) => {
+            checkTaskSubTask(taskId, ($li: JQuery, status: number, isAll: boolean) => {
               that.props.dispatch(
-                editTaskStatus(taskId, status, isAll, '', source => afterUpdateTaskStatus(source, status, isAll, $li)),
+                editTaskStatus(
+                  taskId,
+                  status,
+                  isAll,
+                  '',
+                  ((source: Parameters<typeof afterUpdateTaskStatus>[0]) =>
+                    afterUpdateTaskStatus(source, status, isAll, $li)) as () => void,
+                ),
               );
             });
           } else {
@@ -205,7 +220,7 @@ class TaskCenter extends Component<any, any> {
       });
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: TaskCenterProps) {
     if (!shallowEqual(prevProps, this.props)) {
       const pathname = this.props.pathname || '';
       const folderIndex =
@@ -241,7 +256,7 @@ class TaskCenter extends Component<any, any> {
   /**
    * 初始化
    */
-  init(folderId) {
+  init(folderId: string) {
     const storage = getTaskStorage('TaskCenterState');
     const pathname = location.pathname;
     const folderIndex =
@@ -286,7 +301,7 @@ class TaskCenter extends Component<any, any> {
   /**
    * 设置项目options
    */
-  setFolderOptions(folderId) {
+  setFolderOptions(folderId: string) {
     const taskConfig = Object.assign(
       {},
       getFolderState(),

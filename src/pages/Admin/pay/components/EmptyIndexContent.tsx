@@ -66,7 +66,7 @@ export interface EmptyIndexContentProps {
 
 export default function EmptyIndexContent(props: EmptyIndexContentProps) {
   const { type = 'merchant', onBtnClick = () => {}, hideBtn = false } = props;
-  const data = CONFIG_DATA[type] || {};
+  const data = (CONFIG_DATA[type as keyof typeof CONFIG_DATA] || {}) as (typeof CONFIG_DATA)[keyof typeof CONFIG_DATA];
 
   return (
     <div className="flexColumn alignItemsCenter justifyContentCenter pBottom20">

@@ -15,11 +15,29 @@ import { WorksheetField, WorksheetRules, WorksheetView, WorksheetWorkflow } from
 import { ReferenceWrap } from './styled';
 import '../../../styled/style.less';
 
-const iteratee = item => {
+type ReferenceApp = import('./ReferenceModule').ReferenceApp;
+type ReferenceItem = import('./ReferenceModule').ReferenceItem;
+type ReferenceRuleGroup = import('./ReferenceModule').ReferenceRuleGroup;
+type ReferenceSheetInfo = import('./ReferenceModule').ReferenceSheetInfo;
+
+interface WorksheetReferenceProps {
+  data?: { controlId?: string; controlName?: string };
+  globalSheetInfo?: ReferenceSheetInfo;
+  type?: number;
+  className?: string;
+}
+
+interface ReferenceResponse {
+  data: ReferenceApp[];
+  isRefresh?: boolean;
+  isInit?: boolean;
+}
+
+const iteratee = (item: ReferenceItem) => {
   return item.parentId + '|' + item.id;
 };
 
-const filterByAppId = (list = [], appId: string, appType: string, subModule: number) => {
+const filterByAppId = (list: ReferenceApp[] = [], appId: string | undefined, appType: string, subModule: number) => {
   const filterList = list.filter(r => {
     if (appType === 'sub') return r.appId === appId;
     if (appType === 'subList') return !r.appId;
@@ -31,7 +49,7 @@ const filterByAppId = (list = [], appId: string, appType: string, subModule: num
   });
 };
 
-const showNav = (subModule: number, list = [], appType: string) => {
+const showNav = (subModule: number, list: ReferenceApp[] = [], appType: string) => {
   if (
     (subModule !== SUB_MODULE_TYPES.WIDGET && appType === 'subList') ||
     (subModule === SUB_MODULE_TYPES.WIDGET && appType === 'subList' && list.every(l => !!l.appId))
@@ -40,13 +58,13 @@ const showNav = (subModule: number, list = [], appType: string) => {
   return true;
 };
 
-const groupByDisabled = (list = []) => {
-  let totalRe = _.reduce(
+const groupByDisabled = (list: ReferenceApp[] = []) => {
+  let totalRe: ReferenceItem[] | ReferenceRuleGroup[] = _.reduce(
     list,
     (total, cur) => {
       return total.concat(cur.references || []);
     },
-    [],
+    [] as ReferenceItem[],
   );
   totalRe = _.map(_.groupBy(totalRe, 'disabled'), (list, key) => {
     return { disabled: key === 'false' ? false : true, references: list };
@@ -54,13 +72,13 @@ const groupByDisabled = (list = []) => {
   return _.sortBy(totalRe, 'disabled');
 };
 
-const getGroupCount = (list, subModule: number) => {
+const getGroupCount = (list: ReferenceApp[], subModule: number) => {
   const totalList = _.reduce(
     list,
     (total, cur) => {
       return total.concat(cur.references || []);
     },
-    [],
+    [] as ReferenceItem[],
   );
   return _.uniqBy(totalList, subModule === SUB_MODULE_TYPES.WORKFLOW ? 'parentId' : 'id').length;
 };
@@ -74,7 +92,7 @@ const renderEmptyReference = () => {
   );
 };
 
-function WorksheetReferenceDialog(props) {
+function WorksheetReferenceDialog(props: WorksheetReferenceProps) {
   const { data = {}, globalSheetInfo = {}, type = 1 } = props;
   const { worksheetId, appId, name: worksheetName } = globalSheetInfo;
   const { controlId, controlName } = data;
@@ -82,10 +100,10 @@ function WorksheetReferenceDialog(props) {
     useSetState({
       subModule: SUB_MODULE_TYPES.WIDGET,
       moduleType: MODULE_TYPES.WIDGET,
-      references: [],
+      references: [] as ReferenceApp[],
       loading: false,
       appType: 'sub', // 本应用
-      workflowLoadings: {}, // 工作流单条刷新
+      workflowLoadings: {} as Record<string, boolean>, // 工作流单条刷新
       visible: true,
       isInit: true,
     });
@@ -119,7 +137,7 @@ function WorksheetReferenceDialog(props) {
     if (loading) return;
     setState({ loading: true });
     getWorkflowReferences({ appId: '' })
-      .then(({ data, isRefresh = false, isInit = true }) => {
+      .then(({ data, isRefresh = false, isInit = true }: ReferenceResponse) => {
         setState({ references: data, loading: isRefresh, isInit });
       })
       .catch(() => {
@@ -172,7 +190,7 @@ function WorksheetReferenceDialog(props) {
     const referencePromise = isWorkflow ? getWorkflowReferences(options) : getWorksheetReferences(options);
 
     referencePromise
-      .then(({ data, isRefresh = false, isInit = true }) => {
+      .then(({ data, isRefresh = false, isInit = true }: ReferenceResponse) => {
         setState({
           references: data.map(item => {
             item.appName = getTranslateInfo(item.appId, null, item.appId).name || item.appName;
@@ -193,7 +211,7 @@ function WorksheetReferenceDialog(props) {
   };
 
   // 单条刷新
-  const refreshItemWorkflowReference = ({ appId }: { appId?: string; [key: string]: any }) => {
+  const refreshItemWorkflowReference = ({ appId }: Pick<ReferenceApp, 'appId'>) => {
     if (workflowLoadings[appId]) return;
 
     setState({ workflowLoadings: { ...workflowLoadings, [appId]: true } });
@@ -201,11 +219,11 @@ function WorksheetReferenceDialog(props) {
     const refreshPromise = getWorkflowReferences({ isRefresh: true, appId });
 
     refreshPromise
-      .then(({ data }) => {
+      .then(({ data }: ReferenceResponse) => {
         const currentData = data.filter(i => i.appId === appId);
         const tempReferences = _.isEmpty(currentData)
           ? references.filter(i => i.appId !== appId)
-          : references.map(i => (i.appId === appId ? _.get(currentData, '0') : i));
+          : references.map(i => (i.appId === appId ? _.get(currentData, '0')! : i));
         setState({ references: tempReferences, workflowLoadings: { ...workflowLoadings, [appId]: false } });
       })
       .catch(() => {
@@ -257,7 +275,7 @@ function WorksheetReferenceDialog(props) {
       loading,
     };
 
-    let content = '';
+    let content: React.ReactNode = '';
 
     switch (subModule) {
       case SUB_MODULE_TYPES.WIDGET:
@@ -427,11 +445,11 @@ function WorksheetReferenceDialog(props) {
   );
 }
 
-export function renderDialog(opts) {
+export function renderDialog(opts: WorksheetReferenceProps) {
   functionWrap(WorksheetReferenceDialog, opts);
 }
 
-export default function WorksheetReference(props) {
+export default function WorksheetReference(props: WorksheetReferenceProps) {
   return (
     <Fragment>
       <span

@@ -27,10 +27,15 @@ const Wrap = styled.div`
     }
     .deleteRecord {
       position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
       color: var(--color-error-text);
       font-size: 22px;
-      right: 10px;
-      bottom: 10px;
+      right: 3px;
+      bottom: 3px;
     }
     .emptyTag {
       border-radius: var(--radius-sm);
@@ -121,8 +126,8 @@ export default function DraftList(props) {
             </div>
           );
         })}
-        <div className="deleteRecord">
-          <Icon icon="trash" onClick={e => handleDelete(e, data)} />
+        <div className="deleteRecord" onClick={e => handleDelete(e, data)}>
+          <Icon icon="trash" />
         </div>
 
         {!!currentRowId && (

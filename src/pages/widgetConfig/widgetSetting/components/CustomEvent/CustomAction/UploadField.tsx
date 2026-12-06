@@ -195,7 +195,7 @@ export default class UploadFile extends Component<any, any> {
                     <Progress
                       style={{ width: 196, marginLeft: '36px' }}
                       railColor="var(--color-border-secondary)"
-                      strokeColor="#1677ff"
+                      strokeColor="var(--color-primary)"
                       strokeWidth={4}
                       percent={Math.floor((file.loaded / (file.size || 0)) * 100)}
                     />

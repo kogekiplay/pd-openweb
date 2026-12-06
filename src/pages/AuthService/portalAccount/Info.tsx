@@ -97,7 +97,7 @@ function clearCollectionClientId() {
 }
 
 /* 只恢复本次提交移除的匿名表单身份，不能覆盖新凭证或与已登录账号混用。 */
-function captureCollectionContext(state) {
+function captureCollectionContext(state: string) {
   if (
     window.clientId !== state ||
     sessionStorage.getItem('clientId') !== state ||
@@ -113,7 +113,7 @@ function captureCollectionContext(state) {
   };
 }
 
-function getCollectionContextRestorer(context) {
+function getCollectionContextRestorer(context: ReturnType<typeof captureCollectionContext> | undefined) {
   if (
     !context ||
     window.clientId ||
@@ -136,8 +136,34 @@ function getCollectionContextRestorer(context) {
 
 const LoadableForm = lazy(() => import('src/components/Form'));
 
-export default function Info(props) {
-  const [result, setResult] = useState(null);
+interface CollectionIdentity {
+  appId: string;
+  state: string;
+  attempt: number;
+}
+
+interface CollectionResult {
+  identity: CollectionIdentity;
+  cells: FormControl[];
+  failed: boolean;
+}
+
+interface PortalInfoProps {
+  pageMode?: number;
+  logoImageUrl?: string;
+  logoHeight?: string | number;
+  appId: string;
+  state?: string;
+  setStatus: (status: number) => void;
+  onRestart: () => void;
+  isAutoLogin?: boolean;
+  autoLogin?: boolean;
+  registerMode?: { email?: boolean; phone?: boolean };
+  customLink?: string;
+}
+
+export default function Info(props: PortalInfoProps) {
+  const [result, setResult] = useState<CollectionResult | null>(null);
   const [attempt, setAttempt] = useState(0);
   const {
     pageMode = 3,
@@ -151,17 +177,19 @@ export default function Info(props) {
     autoLogin,
     registerMode = {},
   } = props;
-  const [pendingIdentity, setPendingIdentity] = useState(null);
+  const [pendingIdentity, setPendingIdentity] = useState<CollectionIdentity | null>(null);
   const [submitFailed, setSubmitFailed] = useState(false);
 
   const requestIdentity = useMemo(() => ({ appId, state, attempt }), [appId, state, attempt]);
   const pending = useRef(false);
-  const requestScope = useRef(null);
+  const requestScope = useRef<{ active: boolean; identity: CollectionIdentity } | null>(null);
   const sending = pendingIdentity === requestIdentity;
   const loading = result?.identity !== requestIdentity;
-  const cells = loading ? [] : result.cells;
-  const failed = !loading && result.failed;
-  const customwidget = useRef(null);
+  const cells = loading ? [] : result!.cells;
+  const failed = !loading && result!.failed;
+  const customwidget = useRef<React.ComponentRef<typeof LoadableForm> & {
+    getSubmitData: () => { data?: FormControl[]; hasError?: boolean };
+  }>(null);
   useEffect(() => {
     const { appId, state } = requestIdentity;
     const scope = { active: true, identity: requestIdentity };
@@ -176,11 +204,11 @@ export default function Info(props) {
         })
       : Promise.reject(new Error('Missing collection state'));
     request
-      .then(res => {
+      .then((res: FormControl[]) => {
         res = (res || []).map(o => {
           if (o.type === 36) {
             //检查框默认值处理
-            let defsource = _.get(o, ['advancedSetting', 'defsource']);
+            let defsource: string | { staticValue?: string } | undefined = _.get(o, ['advancedSetting', 'defsource']);
 
             try {
               defsource = safeParse(defsource, 'array')[0] || {};
@@ -189,7 +217,7 @@ export default function Info(props) {
               defsource = {};
             }
 
-            let { staticValue = '' } = defsource;
+            let { staticValue = '' } = defsource as { staticValue?: string };
             return { ...o, value: staticValue || o.value };
           } else if (o.type === 29) {
             return { ...o, enumDefault2: 1 };
@@ -208,7 +236,7 @@ export default function Info(props) {
     };
   }, [requestIdentity]);
 
-  const onLogin = async data => {
+  const onLogin = async (data: FormControl[]) => {
     if (pending.current || loading || failed) return;
     const scope = requestScope.current;
     if (!scope?.active || scope.identity !== requestIdentity) return;

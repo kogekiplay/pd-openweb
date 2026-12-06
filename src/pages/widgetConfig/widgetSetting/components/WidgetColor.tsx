@@ -6,13 +6,13 @@ import { ColorPicker, Icon } from 'ming-ui';
  * @param {string} backgroundColor - 背景色，格式为 '#RRGGBB'
  * @returns {number} - 文字颜色判断值
  */
-const getColorCountByBg = backgroundColor => {
-  const parseHex = hex => parseInt(hex, 16);
+const getColorCountByBg = (backgroundColor: string) => {
+  const parseHex = (hex: string) => parseInt(hex, 16);
   const [r, g, b] = [backgroundColor.slice(1, 3), backgroundColor.slice(3, 5), backgroundColor.slice(5, 7)].map(
     parseHex,
   );
 
-  return r * 0.299 + g * 0.587 + b * 0.114;
+  return r! * 0.299 + g! * 0.587 + b! * 0.114;
 };
 
 const SelectIcon = styled.div`
@@ -79,7 +79,13 @@ const NormalIconStyle = styled.div`
   }
 `;
 
-export default function WidgetColor({ handleChange, color, text, isNormal = true, fromWidget }) {
+export default function WidgetColor({ handleChange, color, text, isNormal = true, fromWidget }: {
+  handleChange: NonNullable<React.ComponentProps<typeof ColorPicker>['onChange']>;
+  color?: string | undefined;
+  text?: React.ReactNode;
+  isNormal?: boolean;
+  fromWidget?: boolean | undefined;
+}) {
   return (
     <ColorPicker
       dynamicColor
@@ -99,7 +105,7 @@ export default function WidgetColor({ handleChange, color, text, isNormal = true
           <div>{!color && <div className="line"></div>}</div>
         </NormalIconStyle>
       ) : (
-        <SelectIcon color={color} textColor={getColorCountByBg(color)}>
+        <SelectIcon color={color} textColor={getColorCountByBg(color!)}>
           <span className="text">{text}</span>
           <div className="hoverMask">
             <Icon icon="task_custom_btn_unfold" />

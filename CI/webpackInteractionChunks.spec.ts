@@ -5,7 +5,7 @@ const os: typeof import('node:os') = require('node:os');
 const webpack: typeof import('webpack') = require('webpack');
 
 process.env['NODE_ENV'] = 'production';
-const make: (kind?: string) => import('webpack').Configuration = require('./webpack.config.ts');
+const make: (kind?: string, entries?: Record<string, string>) => import('webpack').Configuration = require('./webpack.config.ts');
 
 const protectedPaths = [
   'src/pages/worksheet/components/WorksheetRecordLog/WorksheetRocordLog.tsx',
@@ -51,6 +51,11 @@ for (const kind of ['', 'singleExtractModules']) {
   assert.equal(groups['node_modules']!.test({ resource: path.resolve('node_modules/lodash/lodash.js') }), true);
 }
 
+assert.deepEqual((make('singleExtractModules', { 'mobile-a': './mobile', other: './other' }).entry as import('webpack').EntryObject)['mobile-a'], {
+  import: './mobile',
+  dependOn: 'globals',
+});
+
 const mobileSplitChunks = make('singleExtractModules').optimization?.splitChunks;
 assert.ok(mobileSplitChunks);
 const groups = mobileSplitChunks.cacheGroups as unknown as Record<string, CacheGroup>;
@@ -94,6 +99,19 @@ for (const [file, conditional, module] of boundaries) {
   assert.match(code, new RegExp(`lazy\\(\\(\\) => import\\('[^']*${module}'\\)`), file);
   assert.match(code, conditional, file);
 }
+const sheetHeader = source('pages/worksheet/common/Sheet/SheetHeader.tsx');
+for (const control of ['Statistics', 'Discussion', 'WorkSheetFilter', 'ImportMenu', 'SheetMoreOperate', 'WorksheetDraft']) {
+  assert.match(sheetHeader, new RegExp(`const ${control} = withRetryableImport`));
+  assert.doesNotMatch(sheetHeader, new RegExp(`^import ${control} from`, 'm'));
+}
+assert.match(sheetHeader, /<ImportMenu\s+loadWhen=\{importVisible\}/);
+assert.match(sheetHeader, /<Discussion\s+loadWhen=\{discussionVisible\}/);
+assert.match(sheetHeader, /<Statistics\s+loadWhen=\{statisticsVisible\}/);
+const views = source('pages/worksheet/views/index.tsx');
+assert.match(views, /const TreeTableView = lazy/);
+assert.match(views, /\[sheet\]: SheetView/);
+assert.match(views, /treeTableView: TreeTableView/);
+
 assert.match(source('pages/Mobile/Discuss/DiscussInfo.tsx'), /recordLogSwitch && pageType === 3 && \([\s\S]*<Logs/);
 assert.match(source('pages/worksheet/components/WorksheetRecordLog/WorksheetRocordLog.tsx'), /useImperativeHandle\(ref/);
 assert.match(source('pages/worksheet/components/WorksheetRecordLog/component/WorksheetRecordLogSubList.tsx'), /lazy\(\(\) => import\('\.\/WorksheetRecordLogSubTable'\)\)/);
@@ -214,7 +232,7 @@ async function verifyDesktopEntryAndFileIcons() {
   }
 }
 
-async function verifyScopedMinify() {
+async function verifyScopedMinify(kind: string, entry: string, directGroup?: string) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'webpack-entry-minify-'));
   const app = 'globalThis.run = function (number) { var hidden = number + 1; return hidden + hidden; };';
   const before = new Map<string, string>();
@@ -231,15 +249,16 @@ async function verifyScopedMinify() {
     },
   };
   try {
-    fs.writeFileSync(path.join(directory, 'desktop.js'), app);
+    fs.writeFileSync(path.join(directory, 'desktop.js'), app + (directGroup ? `globalThis.open = () => import(/* webpackChunkName: '${directGroup}' */ './direct');` : ''));
+    if (directGroup) fs.writeFileSync(path.join(directory, 'direct.js'), app.replace('run', 'direct'));
     fs.writeFileSync(path.join(directory, 'other.js'), app.replace('run', 'other'));
     const compiler = webpack({
       context: directory,
       mode: 'production',
       devtool: 'hidden-source-map',
-      entry: { 'index-a': './desktop.js', other: './other.js' },
+      entry: { [entry]: './desktop.js', other: './other.js' },
       output: { path: directory, filename: '[name].[contenthash:8].js' },
-      optimization: make('').optimization,
+      optimization: make(kind).optimization,
       plugins: [capture],
     });
     assert.ok(compiler);
@@ -256,9 +275,9 @@ async function verifyScopedMinify() {
       assert.ok(filename);
       return filename;
     };
-    const run = entryFile('index-a');
+    const run = entryFile(entry);
     const other = entryFile('other');
-    const esbuild = [...before].find(([filename]) => filename.startsWith('index-a.'))?.[1];
+    const esbuild = [...before].find(([filename]) => filename.startsWith(`${entry}.`))?.[1];
     assert.ok(esbuild);
     const terser: typeof import('terser') = require('terser');
     const expected = await terser.minify(esbuild, { ecma: 2022, compress: { passes: 2 }, mangle: true });
@@ -266,14 +285,27 @@ async function verifyScopedMinify() {
     assert.equal(fs.readFileSync(path.join(directory, other), 'utf8'), [...before].find(([filename]) => filename.startsWith('other.'))?.[1]);
     const sourceMap = JSON.parse(fs.readFileSync(path.join(directory, `${run}.map`), 'utf8'));
     assert.ok(sourceMap.sources.some((name: string) => name.endsWith('/desktop.js')));
-    assert.ok(sourceMap.sourcesContent.includes(app));
+    assert.ok(sourceMap.sourcesContent.some((content: string) => content.includes(app)));
+    if (directGroup) {
+      const output = compilation.namedChunkGroups.get(directGroup)?.getFiles()[0];
+      const original = [...before].find(([filename]) => filename.startsWith(`${directGroup}.`))?.[1];
+      assert.ok(output && original);
+      const minified = await terser.minify(original, { ecma: 2022, compress: { passes: 2 }, mangle: true });
+      assert.equal(fs.readFileSync(path.join(directory, output), 'utf8'), minified.code);
+    }
     assert.ok(sourceMap.mappings.length);
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
 }
 
-Promise.all([verifyDesktopEntryAndFileIcons(), verifyScopedMinify()]).then(() => {
+Promise.all([
+  verifyDesktopEntryAndFileIcons(),
+  verifyScopedMinify('', 'index-a'),
+  verifyScopedMinify('singleExtractModules', 'viewembed-a', 'viewembed-mobile-view'),
+  verifyScopedMinify('singleExtractModules', 'mobileGunter-a', 'mobile-gunter-view'),
+  verifyScopedMinify('singleExtractModules', 'nativeEmbedCustomWidget-a', 'native-embed-widget-container'),
+]).then(() => {
   console.log('Interaction boundaries, scoped minification with source maps and external file icons verified');
 }).catch(error => {
   console.error(error);

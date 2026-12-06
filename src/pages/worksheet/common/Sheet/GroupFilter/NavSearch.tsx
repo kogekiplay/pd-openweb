@@ -1,6 +1,7 @@
 import React, { useCallback, useRef } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 
 export default function (props) {
   const { isOpenGroup, keywords, setKeywords, updateFilter } = props;
@@ -22,7 +23,7 @@ export default function (props) {
     >
       {isOpenGroup && (
         <React.Fragment>
-          <i className="icon icon-search"></i>
+          <Icon icon="search" />
           <input
             name="groupFilterNavSearch"
             autoComplete="off"
@@ -35,24 +36,26 @@ export default function (props) {
         </React.Fragment>
       )}
       {keywords && (
-        <i
-          className="icon icon-cancel Hand"
+        <Icon
+          icon="cancel"
+          className="Hand"
           onClick={() => {
             setKeywords('');
             updateFilter('');
             inputRef.current.value = '';
           }}
-        ></i>
+        />
       )}
       {!keywords && (
-        <i
-          className={cx(`icon Font12 icon-${!isOpenGroup ? 'next-02' : 'back-02'} Hand LineHeight34`, {
+        <Icon
+          icon={!isOpenGroup ? 'next-02' : 'back-02'}
+          className={cx('Font12 Hand LineHeight34', {
             pLeft9: !isOpenGroup,
           })}
           onClick={() => {
             props.changeGroupStatus(!isOpenGroup);
           }}
-        ></i>
+        />
       )}
     </div>
   );

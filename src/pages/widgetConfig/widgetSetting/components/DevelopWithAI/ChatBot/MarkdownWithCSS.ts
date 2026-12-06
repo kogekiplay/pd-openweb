@@ -1163,7 +1163,7 @@ export const MarkdownWithCSS = styled.div`
   :not(pre) > code[class*='language-'] {
     position: relative;
     padding: 0.2em;
-    border-radius: 0.3em;
+    border-radius: var(--radius-xs);
     color: var(--color-error-text);
     border: 1px solid var(--color-border-secondary);
     display: inline;

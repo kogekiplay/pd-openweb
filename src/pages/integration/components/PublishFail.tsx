@@ -9,7 +9,12 @@ const EditShowNameCon = styled.div`
   }
 `;
 
-export default function PublishFail(props) {
+export default function PublishFail(props: {
+  name: string;
+  onCancel: () => void;
+  toNode: (id: unknown) => void;
+  errorMsgList?: React.ReactNode[];
+}) {
   const { name, onCancel, toNode, errorMsgList = [] } = props;
   return (
     <Dialog

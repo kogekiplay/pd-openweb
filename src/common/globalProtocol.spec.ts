@@ -12,7 +12,7 @@ function compile(source: string) {
     filename: root + '/src/common/global.ts',
     configFile: false,
     babelrc: false,
-    plugins: ['@babel/plugin-transform-modules-commonjs'],
+    plugins: ['@babel/plugin-transform-dynamic-import', '@babel/plugin-transform-modules-commonjs'],
   }).code;
 }
 function boot(source: string) {
@@ -22,6 +22,8 @@ function boot(source: string) {
     cache = new Map<string, unknown>();
   let nextReply: unknown = { state: 1, data: { ok: true } },
     nextFailure: unknown = null;
+  let cacheLoads = 0;
+  let failCacheLoad = false;
   const axios = (config: {
     method: string;
     url: string;
@@ -96,6 +98,13 @@ function boot(source: string) {
     module: { exports: {} },
     exports: {},
     require: (name: string) => {
+      if (name === 'localforage') {
+        cacheLoads++;
+        if (failCacheLoad) {
+          failCacheLoad = false;
+          throw new Error('cache chunk unavailable');
+        }
+      }
       if (!(name in imports)) throw new Error('Unstubbed ' + name);
       return imports[name];
     },
@@ -174,6 +183,7 @@ function boot(source: string) {
   appGlobal.global.Account = { accountId: 'account', lang: 'en', projects: [] };
   return {
     context: context as typeof context & {
+      clearLocalDataTime(options: { requestData: object; clearSpecificKeys: string[] }): void;
       mdyAPI(
         controller: string,
         action: string,
@@ -184,6 +194,8 @@ function boot(source: string) {
     requests,
     alerts,
     cache,
+    get cacheLoads() { return cacheLoads; },
+    failNextCacheLoad: () => { failCacheLoad = true; },
     setReply: (value: unknown) => {
       nextReply = value;
     },
@@ -223,6 +235,7 @@ async function scenarios(source: string) {
   ).toString();
   b.setReply({ state: 1, encrypted: true, key, data: encrypted });
   outputs.push(await c.mdyAPI('Other', 'Encrypted', {}));
+  assert.equal(b.cacheLoads, 0, 'Requests outside the cache policy leave localforage unloaded');
   b.cache.set('AppManagement_GetAppLangDetail_app_en', {
     version: '1',
     data: { cached: true },
@@ -230,6 +243,7 @@ async function scenarios(source: string) {
   });
   outputs.push(await c.mdyAPI('AppManagement', 'GetAppLangDetail', { appId: 'app', appLangId: 'en' }));
   assert.equal(typeof pending.abort, 'function');
+  assert.equal(b.cacheLoads, 1, 'The first cacheable request loads localforage');
   return JSON.parse(JSON.stringify({ outputs, requests: b.requests, alerts: b.alerts }));
 }
 (async () => {
@@ -265,6 +279,27 @@ async function scenarios(source: string) {
   assert.match(nonceText, /^fixed-uuid_\d+$/);
   invalid.setReply({ state: 1, encrypted: true, key: 42, data: 'cipher' });
   await assert.rejects(invalid.context.mdyAPI('Other', 'MalformedEncrypted', {}), /Invalid API response envelope/);
+
+  const cacheKey = 'AppManagement_GetAppLangDetail_app_en';
+  const lazy = boot(source);
+  assert.equal(lazy.cacheLoads, 0, 'Boot keeps localforage unloaded');
+  lazy.failNextCacheLoad();
+  const fromNetwork = await lazy.context.mdyAPI('AppManagement', 'GetAppLangDetail', { appId: 'app', appLangId: 'en' });
+  assert.equal(fromNetwork['ok'], true, 'Chunk failure still uses the network request');
+  assert.equal(lazy.requests.filter(request => String(request['url']).includes('GetAppLangDetail')).length, 1);
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(lazy.cacheLoads, 2, 'Writing after the response retries the failed load');
+  const clear = () => lazy.context.clearLocalDataTime({
+    requestData: { appId: 'app', langId: 'en' },
+    clearSpecificKeys: ['AppManagement_GetAppLangDetail'],
+  });
+  clear();
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal((lazy.cache.get(cacheKey) as { time: unknown }).time, null);
+  lazy.cache.set(cacheKey, { version: '1', data: { ok: false }, time: 42 });
+  clear();
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(lazy.cache.has(cacheKey), false, 'Invalid cache envelopes are removed');
 
   const unavailable = boot(source);
   const failure = { response: { status: 503, data: { exception: 'service unavailable' } } };

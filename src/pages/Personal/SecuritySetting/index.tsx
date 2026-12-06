@@ -248,7 +248,7 @@ export default class SecuritySetting extends Component<any, any> {
             </div>
           </Tooltip>
         ) : (
-          <div className="iconWrap bgWhite" />
+          <div className="iconWrap" style={{ pointerEvents: 'none' }} />
         )}
       </div>
     );

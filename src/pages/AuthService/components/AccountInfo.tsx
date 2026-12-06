@@ -34,7 +34,7 @@ export default function () {
   }, []);
   if (loading) return '';
   const { tpType } = getRequest();
-  const str = types[tpType] || _l('平台');
+  const str = types[tpType as unknown as keyof typeof types] || _l('平台');
   return (
     <Wrap className="flexRow mTop20">
       <div className="flex">

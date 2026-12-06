@@ -23,7 +23,17 @@ const styles = [
   },
 ];
 
-const TopStyle = props => {
+interface TopChartStyle {
+  topStyle?: string | false | undefined;
+  valueProgressVisible?: boolean | undefined;
+}
+
+interface StyleControlProps {
+  style?: TopChartStyle | undefined;
+  onChangeStyle: (style: TopChartStyle) => void;
+}
+
+const TopStyle = (props: StyleControlProps) => {
   const { style, onChangeStyle } = props;
   const { topStyle } = style || {};
   return (
@@ -46,14 +56,14 @@ const TopStyle = props => {
   );
 };
 
-const ValueProgressVisible = props => {
+const ValueProgressVisible = (props: StyleControlProps) => {
   const { style, onChangeStyle } = props;
   const { valueProgressVisible } = style || {};
   return (
     <div className="flexRow valignWrapper">
       <Checkbox
         className="mLeft0 mBottom16"
-        checked={valueProgressVisible}
+        checked={valueProgressVisible!}
         onChange={() => {
           onChangeStyle({ valueProgressVisible: !valueProgressVisible });
         }}
@@ -64,9 +74,9 @@ const ValueProgressVisible = props => {
   );
 };
 
-export default function topChartPanelGenerator(props) {
+export default function topChartPanelGenerator(props: { currentReport?: { style?: TopChartStyle | undefined } | undefined; onChangeStyle: StyleControlProps['onChangeStyle'] }) {
   const { currentReport, onChangeStyle } = props;
-  const { topStyle = 'crown', valueProgressVisible = true } = currentReport.style || {};
+  const { topStyle = 'crown', valueProgressVisible = true } = currentReport!.style || {};
   return (
     <Fragment>
       <Collapse.Panel
@@ -86,7 +96,7 @@ export default function topChartPanelGenerator(props) {
           />
         }
       >
-        <ValueProgressVisible style={currentReport.style} onChangeStyle={onChangeStyle} />
+        <ValueProgressVisible style={currentReport!.style} onChangeStyle={onChangeStyle} />
       </Collapse.Panel>
       <Collapse.Panel
         key="topStyle"
@@ -95,7 +105,7 @@ export default function topChartPanelGenerator(props) {
         extra={
           <Switch
             size="small"
-            checked={topStyle}
+            checked={topStyle as boolean}
             onClick={(_checked, event) => {
               event.stopPropagation();
             }}
@@ -105,7 +115,7 @@ export default function topChartPanelGenerator(props) {
           />
         }
       >
-        <TopStyle style={currentReport.style} onChangeStyle={onChangeStyle} />
+        <TopStyle style={currentReport!.style} onChangeStyle={onChangeStyle} />
       </Collapse.Panel>
     </Fragment>
   );

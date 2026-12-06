@@ -13,7 +13,56 @@ import { ExtraTime } from './styled';
 import type { FormControl } from 'src/utils/controlTypes';
 
 
-const renderHeader = l => {
+export interface ReferenceItem {
+  id: string;
+  appId: string;
+  parentId: string;
+  parentName: string;
+  type: number;
+  name: string;
+  referenceType: number;
+  disabled?: boolean;
+  enabled?: boolean;
+  appType?: number;
+  actionId?: string;
+  referenceItems?: ReferenceItem[];
+}
+
+export interface ReferenceApp {
+  appId: string;
+  appName: string;
+  iconColor?: string;
+  appIcon?: string;
+  ctime?: string;
+  references: ReferenceItem[];
+}
+
+export interface ReferenceSheetInfo {
+  worksheetId?: string;
+  appId?: string | undefined;
+  name?: string;
+  controls?: FormControl[];
+  worksheetList?: { worksheetId: string; controls: FormControl[] }[];
+}
+
+interface ReferenceModuleProps {
+  appType: string;
+  list?: ReferenceApp[];
+  loading?: boolean;
+  type?: number;
+  globalSheetInfo?: ReferenceSheetInfo;
+}
+
+type GroupedReferenceApp = Omit<ReferenceApp, 'references'> & {
+  references: { parentId: string; parentName?: string | undefined; referenceItems: ReferenceItem[] }[];
+};
+
+export interface ReferenceRuleGroup {
+  disabled: boolean;
+  references: ReferenceItem[];
+}
+
+const renderHeader = (l: Pick<ReferenceApp, 'iconColor' | 'appIcon' | 'appName'>) => {
   return (
     <div className="flexCenter">
       <div className="itemAppIcon" style={{ background: l.iconColor }}>
@@ -24,18 +73,18 @@ const renderHeader = l => {
   );
 };
 
-export const WorksheetField = props => {
+export const WorksheetField = (props: ReferenceModuleProps) => {
   const { appType, list = [], loading, type, globalSheetInfo = {} } = props;
   const isWorksheet = type === 2;
-  const [expandKeys, setExpandKeys] = useState([]);
-  const [groupList, setGroupList] = useState([]);
+  const [expandKeys, setExpandKeys] = useState<string[]>([]);
+  const [groupList, setGroupList] = useState<GroupedReferenceApp[]>([]);
 
   useEffect(() => {
     handleGroup();
   }, [loading]);
 
-  const isPassive = item => {
-    const { worksheetList, controls }: { controls: FormControl[]; [key: string]: any } = globalSheetInfo;
+  const isPassive = (item: ReferenceItem) => {
+    const { worksheetList, controls } = globalSheetInfo;
 
     if ((!worksheetList && !controls) || item.type !== 29 || type !== 2) return false;
 
@@ -47,7 +96,7 @@ export const WorksheetField = props => {
         _.get(
           _.find(control.relationControls, l => l.controlId === item.id),
           'row',
-        ) > 9999
+        )! > 9999
       );
     }
 
@@ -72,7 +121,7 @@ export const WorksheetField = props => {
     }
   };
 
-  const renderChildItem = item => {
+  const renderChildItem = (item: ReferenceItem) => {
     const isPassiveItem = isPassive(item);
     return (
       <Fragment>
@@ -101,7 +150,7 @@ export const WorksheetField = props => {
     );
   };
 
-  const renderItem = i => {
+  const renderItem = (i: GroupedReferenceApp) => {
     return (
       <Fragment>
         {(i.references || []).map((item, index) => {
@@ -127,8 +176,8 @@ export const WorksheetField = props => {
         headerPadding={12}
         bordered={false}
         activeKey={expandKeys}
-        expandIcon={({ isActive }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
-        onChange={value => {
+        expandIcon={({ isActive }: { isActive?: boolean }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
+        onChange={(value: string[]) => {
           setExpandKeys(value);
         }}
         /* antd 6 已废弃 Panel children，改用 items；header -> label，key 原样沿用。 */
@@ -140,7 +189,7 @@ export const WorksheetField = props => {
   return <Fragment>{groupList.map(l => renderItem(l))}</Fragment>;
 };
 
-const renderWorkflowItem = item => {
+const renderWorkflowItem = (item: ReferenceApp) => {
   return (
     <Fragment>
       {(item.references || []).map((i, index) => {
@@ -175,9 +224,12 @@ const renderWorkflowItem = item => {
   );
 };
 
-export const WorksheetWorkflow = props => {
+export const WorksheetWorkflow = (props: ReferenceModuleProps & {
+  workflowLoadings: Record<string, boolean>;
+  refreshItemWorkflowReference: (app: ReferenceApp) => void;
+}) => {
   const { appType, list = [], loading, workflowLoadings, refreshItemWorkflowReference } = props;
-  const [expandKeys, setExpandKeys] = useState([]);
+  const [expandKeys, setExpandKeys] = useState<string[]>([]);
 
   useEffect(() => {
     if (appType === 'total') {
@@ -185,12 +237,12 @@ export const WorksheetWorkflow = props => {
     }
   }, [loading]);
 
-  const renderExtra = item => {
+  const renderExtra = (item: ReferenceApp) => {
     return (
       <ExtraTime
         className="pointer"
         isLoading={workflowLoadings[item.appId]}
-        onClick={e => {
+        onClick={(e: React.MouseEvent) => {
           e.stopPropagation();
           refreshItemWorkflowReference(item);
         }}
@@ -208,8 +260,8 @@ export const WorksheetWorkflow = props => {
         headerPadding={12}
         contentBg="var(--color-background-secondary)"
         activeKey={expandKeys}
-        expandIcon={({ isActive }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
-        onChange={value => {
+        expandIcon={({ isActive }: { isActive?: boolean }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
+        onChange={(value: string[]) => {
           setExpandKeys(value);
         }}
         /* extra 在 ItemType 里同名，直接搬过来即可。 */
@@ -226,7 +278,7 @@ export const WorksheetWorkflow = props => {
   return <Fragment>{list.map(l => renderWorkflowItem(l))}</Fragment>;
 };
 
-const renderRuleItem = i => {
+const renderRuleItem = (i: ReferenceRuleGroup) => {
   return (
     <Fragment>
       {(i.references || []).map((item, index) => {
@@ -246,9 +298,9 @@ const renderRuleItem = i => {
   );
 };
 
-export const WorksheetRules = props => {
+export const WorksheetRules = (props: { list?: ReferenceRuleGroup[]; loading?: boolean }) => {
   const { list = [], loading } = props;
-  const [expandKeys, setExpandKeys] = useState([]);
+  const [expandKeys, setExpandKeys] = useState<string[]>([]);
 
   useEffect(() => {
     // key 已统一成字符串（见下面 items 里的 String(l.disabled)），这里同步转换才能对上
@@ -261,8 +313,8 @@ export const WorksheetRules = props => {
       headerPadding={12}
       contentBg="var(--color-background-secondary)"
       activeKey={expandKeys}
-      expandIcon={({ isActive }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
-      onChange={value => {
+      expandIcon={({ isActive }: { isActive?: boolean }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
+      onChange={(value: string[]) => {
         setExpandKeys(value);
       }}
       /* 这里的 key 是布尔 l.disabled（上面 setExpandKeys(list.map(i => i.disabled)) 也按它来），
@@ -276,9 +328,9 @@ export const WorksheetRules = props => {
   );
 };
 
-export const WorksheetView = props => {
+export const WorksheetView = (props: ReferenceModuleProps) => {
   const { list = [], appType, loading, globalSheetInfo = {} } = props;
-  const [expandKeys, setExpandKeys] = useState([]);
+  const [expandKeys, setExpandKeys] = useState<string[]>([]);
 
   useEffect(() => {
     if (appType === 'total') {
@@ -286,11 +338,11 @@ export const WorksheetView = props => {
     }
   }, [loading]);
 
-  const renderItem = i => {
+  const renderItem = (i: ReferenceApp) => {
     return (
       <Fragment>
         {(i.references || []).map((item, index) => {
-          const viewType = VIEW_DISPLAY_TYPE[item.type];
+          const viewType = VIEW_DISPLAY_TYPE[item.type as keyof typeof VIEW_DISPLAY_TYPE];
           const { color, icon } = _.find(VIEW_TYPE_ICON, v => v.id === viewType) || {};
           return (
             <div key={index} className="referenceItem">
@@ -321,8 +373,8 @@ export const WorksheetView = props => {
         headerPadding={12}
         contentBg="var(--color-background-secondary)"
         activeKey={expandKeys}
-        expandIcon={({ isActive }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
-        onChange={value => {
+        expandIcon={({ isActive }: { isActive?: boolean }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
+        onChange={(value: string[]) => {
           setExpandKeys(value);
         }}
         items={list.map(l => ({ key: l.appId, label: renderHeader(l), children: renderItem(l) }))}

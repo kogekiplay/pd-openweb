@@ -28,7 +28,7 @@ export default ({ type, appType, actionId, isPlugin, moduleType, isFirst, isLast
   // 日程
   if (appType === APP_TYPE.CALENDAR) {
     icon = 'sidebar_calendar';
-    bgColor = '#F15B75';
+    bgColor = 'var(--color-calendar)';
   }
 
   // webhook 事件推送
@@ -39,13 +39,13 @@ export default ({ type, appType, actionId, isPlugin, moduleType, isFirst, isLast
   // 电子开票
   if (appType === APP_TYPE.INVOICE) {
     icon = 'Invoice';
-    bgColor = '#4c7d9e';
+    bgColor = 'var(--color-hr)';
   }
 
   // 支付订单退款
   if (appType === APP_TYPE.REFUND) {
     icon = 'refund';
-    bgColor = '#4c7d9e';
+    bgColor = 'var(--color-hr)';
   }
 
   if (type === 'action' && actionId === ACTION_ID.UPDATE_RECORD_FOLLOWERS) {
@@ -78,7 +78,7 @@ export default ({ type, appType, actionId, isPlugin, moduleType, isFirst, isLast
   // ai actions
   if (moduleType === 1) {
     icon = 'auto_awesome';
-    bgColor = '#2196f3';
+    bgColor = 'var(--color-primary)';
   }
 
   return (

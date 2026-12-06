@@ -58,6 +58,7 @@ const LoadMask = styled.div`
 export default class FillWorksheet extends React.Component<any, any> {
   declare issubmitting: boolean | undefined;
   declare hotkeySubmitTimer: ReturnType<typeof setTimeout> | undefined;
+  private submitReadyTimer?: ReturnType<typeof setTimeout>;
   readonly enableSubmitHotkey: boolean;
 
   static override propTypes = {
@@ -85,18 +86,11 @@ export default class FillWorksheet extends React.Component<any, any> {
     if (this.enableSubmitHotkey) document.addEventListener('keydown', this.handleHotkeyDown);
 
     if (!this.props.isPreview && !request.isMDClient) {
-      window.onbeforeunload = function (e) {
-        e = e || window.event;
-        if (e) {
-          e.returnValue = '关闭提示';
-        }
-
-        return '关闭提示';
-      };
+      window.addEventListener('beforeunload', this.handleBeforeUnload);
     }
 
     if (!this.props.loading) {
-      setTimeout(() => {
+      this.submitReadyTimer = setTimeout(() => {
         this.setState({ submitBtnLoading: false });
       }, 100);
     }
@@ -104,8 +98,15 @@ export default class FillWorksheet extends React.Component<any, any> {
 
   override componentWillUnmount() {
     document.removeEventListener('keydown', this.handleHotkeyDown);
+    window.removeEventListener('beforeunload', this.handleBeforeUnload);
+    clearTimeout(this.submitReadyTimer);
     clearTimeout(this.hotkeySubmitTimer);
   }
+
+  private handleBeforeUnload = (event: BeforeUnloadEvent) => {
+    event.preventDefault();
+    event.returnValue = '关闭提示';
+  };
 
   con = React.createRef();
   customwidget = React.createRef();
@@ -262,7 +263,7 @@ export default class FillWorksheet extends React.Component<any, any> {
           // 添加成功
           (!res.isPaySuccessAddRecord || browserIsMobile()) && submitSuccess();
 
-          window.onbeforeunload = null;
+          window.removeEventListener('beforeunload', this.handleBeforeUnload);
           const payment: Promise<void> | undefined = onSubmit(res, data, submitSuccess);
           if (payment) {
             this.issubmitting = true;

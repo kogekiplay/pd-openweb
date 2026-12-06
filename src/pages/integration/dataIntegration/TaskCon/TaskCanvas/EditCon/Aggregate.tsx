@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useSetState } from 'react-use';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import ChangeName from 'src/pages/integration/components/ChangeName.jsx';
 import DropChoose from 'src/pages/integration/components/DropChoose';
 import DropOption from 'src/pages/integration/components/DropOption';
@@ -84,8 +85,9 @@ export default function Aggregate(props) {
                     {o.alias || o.name}
                   </span>
                   {!isTimeTypes(o) ? (
-                    <i
-                      className="icon icon-edit mLeft8 InlineBlock Hand"
+                    <Icon
+                      icon="edit"
+                      className="mLeft8 InlineBlock Hand"
                       onClick={() => {
                         setState({
                           info: o,
@@ -127,8 +129,9 @@ export default function Aggregate(props) {
                   )}
                 </React.Fragment>
               )}
-              <i
-                className="icon icon-clear_bold mLeft8 InlineBlock Hand"
+              <Icon
+                icon="clear_bold"
+                className="mLeft8 InlineBlock Hand"
                 onClick={() => {
                   setData({ groupFields: groupFields.filter(a => a.id !== o.id) });
                 }}
@@ -204,8 +207,9 @@ export default function Aggregate(props) {
                   />
                 </React.Fragment>
               )}
-              <i
-                className="icon icon-clear_bold mLeft8 InlineBlock Hand"
+              <Icon
+                icon="clear_bold"
+                className="mLeft8 InlineBlock Hand"
                 onClick={() => {
                   setData({
                     aggregateFields: aggregateFields.filter((_a, i) => item !== i),

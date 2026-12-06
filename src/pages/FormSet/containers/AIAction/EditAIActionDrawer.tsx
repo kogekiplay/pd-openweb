@@ -285,7 +285,7 @@ export default function EditAIActionDrawer(props) {
         closable={false}
         zIndex={2}
         getContainer={false}
-        styles={{ body: { padding: 0 }, mask: { background: 'rgba(0, 0, 0, 0.32)' } }}
+        styles={{ body: { padding: 0 }, mask: { background: 'var(--color-background-overlay)' } }}
         style={{ transform: 'translateX(1px)' }}
         onClose={onClose}
       >

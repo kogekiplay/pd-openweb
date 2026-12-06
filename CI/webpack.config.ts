@@ -166,7 +166,11 @@ const ENTRIES = {
 
 const getEntries = (alonePath: string, pageEntries: Record<string, string>): import('webpack').EntryObject => {
   const entries: import('webpack').EntryObject = { ...ENTRIES, ...pageEntries };
-  if (alonePath === 'single') {
+  if (alonePath === 'singleExtractModules') {
+    for (const [name, entry] of Object.entries(pageEntries)) {
+      if (isMobileEntry(name)) entries[name] = { import: entry, dependOn: 'globals' };
+    }
+  } else if (alonePath === 'single') {
     entries['globals'] = { import: ENTRIES.globals, dependOn: 'cookies' };
     const filename = 'publicworksheet.html';
     const page = getEntryFromHtml(filename, 'single');
@@ -245,6 +249,15 @@ const MOBILE_ROUTES = [...MOBILE_COLD_ROUTES, MOBILE_APP_ROUTE];
 const HTML_BOOTSTRAP_ENTRIES = ['cookies', 'vendors', 'globals'];
 const MOBILE_BOOTSTRAP_ENTRIES = new Set([...HTML_BOOTSTRAP_ENTRIES, 'css']);
 const isMobileEntry = (entry: string) => /^mobile(?:-|$)/.test(entry);
+const isEmbedEntry = (entry: string) => /^(?:viewembed|mobileGunter|nativeEmbedCustomWidget)-[0-9a-f]+$/i.test(entry);
+const EMBED_BUSINESS_GROUPS = new Set([
+  'viewembed-desktop-view',
+  'viewembed-mobile-view',
+  'mobile-gunter-view',
+  'native-embed-widget-container',
+  'native-embed-redux-provider',
+  'native-embed-redux-store',
+]);
 const mobileRouteRequest = (group: import('webpack').ChunkGroup) =>
   group.origins.find(origin =>
     /[\\/]src[\\/]pages[\\/]Mobile[\\/]config\.ts$/.test(origin.module?.nameForCondition() ?? '') &&
@@ -394,7 +407,7 @@ const minifyDirectHtmlScripts = (alonePath: string): import('webpack').WebpackPl
           : alonePath === 'single'
             ? (entry: string) => /^publicworksheet-[0-9a-f]+$/.test(entry)
             : (entry: string) => /^index-[0-9a-f]+$/.test(entry);
-        const entries = [...compilation.entrypoints].filter(([entry]) => isTarget(entry));
+        const entries = [...compilation.entrypoints].filter(([entry]) => isTarget(entry) || isEmbedEntry(entry));
         if (!entries.length) return;
         const files = new Set<string>();
         for (const group of [
@@ -406,8 +419,16 @@ const minifyDirectHtmlScripts = (alonePath: string): import('webpack').WebpackPl
         if (alonePath === 'singleExtractModules') {
           for (const group of compilation.chunkGroups) {
             if (mobileRouteRequest(group) || group.name === 'mobile-runtime') {
-            for (const file of group.getFiles()) files.add(file);
+              for (const file of group.getFiles()) files.add(file);
+            }
           }
+        }
+
+        if (entries.some(([entry]) => isEmbedEntry(entry))) {
+          for (const group of compilation.chunkGroups) {
+            if (group.name && EMBED_BUSINESS_GROUPS.has(group.name)) {
+              for (const file of group.getFiles()) files.add(file);
+            }
           }
         }
 
@@ -453,6 +474,12 @@ const recheckAvailableModulesAfterSplitChunks: import('webpack').WebpackPluginIn
 };
 
 class ShareFactoryChunks {
+  private readonly includeInitial: boolean;
+
+  constructor(includeInitial: boolean) {
+    this.includeInitial = includeInitial;
+  }
+
   apply(compiler: import('webpack').Compiler) {
     const name = 'ShareFactoryChunks';
     compiler.hooks.thisCompilation.tap(name, compilation => {
@@ -463,7 +490,7 @@ class ShareFactoryChunks {
         const chunkIndex = new Map([...chunks].map((chunk, index) => [chunk, index]));
         // Initial HTML and async routing each have their own dependency closure.
         // Keep startup chunks independent from unrelated async consumers in other entrypoints.
-        for (const initial of [true, false]) {
+        for (const initial of this.includeInitial ? [true, false] : [false]) {
           const consumers = new Map<import('webpack').Module, import('webpack').Chunk[]>();
           for (const chunk of chunkIndex.keys()) {
             if (chunk.canBeInitial() !== initial) continue;
@@ -512,9 +539,13 @@ const getPlugins = alonePath => {
     }),
   ];
 
-  if (alonePath === 'singleExtractModules') {
+  if (ENV.isProduction || alonePath === 'singleExtractModules') {
     plugins.push(recheckAvailableModulesAfterSplitChunks);
-    if (ENV.isProduction) plugins.push(trackMobileChunkMembership, new ShareFactoryChunks(), verifyMobileRouteChunks);
+  }
+  if (ENV.isProduction) {
+    const isMobileBuild = alonePath === 'singleExtractModules';
+    plugins.push(new ShareFactoryChunks(isMobileBuild));
+    if (isMobileBuild) plugins.push(trackMobileChunkMembership, verifyMobileRouteChunks);
   }
   if (!alonePath && ENV.isProduction) plugins.push(trackDesktopInitialModules);
 
@@ -1048,7 +1079,7 @@ module.exports = function (alonePath = '', pageEntries: Record<string, string> =
       },
     },
     optimization: {
-      ...(alonePath === 'singleExtractModules' ? { removeAvailableModules: true } : {}),
+      ...(ENV.isProduction || alonePath === 'singleExtractModules' ? { removeAvailableModules: true } : {}),
       minimizer: [
         new EsbuildPlugin({
           target: 'chrome111',

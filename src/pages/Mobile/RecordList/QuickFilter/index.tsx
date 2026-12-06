@@ -34,7 +34,6 @@ const debouncedInputTypes = [
 ];
 
 const Con = styled.div`
-  padding-bottom: max(0px, calc(constant(safe-area-inset-bottom) - 6px));
   padding-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - 6px));
   background-color: var(--color-background-card);
   .header {

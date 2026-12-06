@@ -33,7 +33,11 @@ const TYPES = [
 ];
 const types = ['suffix', 'prefix'];
 
-export default function PreSuffix({ data, value, onChange }) {
+export default function PreSuffix({ data, value, onChange }: {
+  data: NonNullable<Parameters<typeof getAdvanceSetting>[0]>;
+  value?: string;
+  onChange: (change: ReturnType<typeof handleAdvancedSettingChange>) => void;
+}) {
   const setting = getAdvanceSetting(data);
 
   const getDefaultType = () => {
@@ -57,7 +61,7 @@ export default function PreSuffix({ data, value, onChange }) {
         className="selectDropdown"
         value={type}
         data={TYPES}
-        onChange={t => {
+        onChange={(t: string) => {
           if (t === type) return;
           setType(t);
           const prev = t === 'suffix' ? 'prefix' : 'suffix';

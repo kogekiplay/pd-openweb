@@ -19,9 +19,6 @@ const ModalWrap = styled(Popup)`
   .mobileContainer {
     padding-top: 25px;
   }
-  .mobileNewRecord {
-    -webkit-overflow-scrolling: touch;
-  }
 `;
 
 export interface MobileRecordRecoverConfirmProps {

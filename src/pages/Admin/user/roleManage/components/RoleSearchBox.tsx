@@ -21,20 +21,25 @@ export default class RoleSearchBox extends Component<any, RoleSearchBoxState> {
   handleFocus = () => {};
   handleBlur = () => {};
   handChange = _.debounce(value => {
-    this.props.updateSearchValue(value);
     if (!value) {
       this.handleClear();
     } else {
+      this.props.updateSearchValue(value);
       this.props.updateIsRequestList(true);
       this.props.handleSearch(value);
     }
   }, 500);
   handleClear = () => {
+    this.handChange.cancel();
     this.setState({ searchValue: '' });
     this.props.updateSearchValue('');
     this.props.updateIsRequestList(true);
     this.props.handleClear();
   };
+
+  override componentWillUnmount() {
+    this.handChange.cancel();
+  }
 
   override render() {
     const { searchValue } = this.state;

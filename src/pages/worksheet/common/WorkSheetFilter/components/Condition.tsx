@@ -231,12 +231,12 @@ export default class Condition extends Component<LegacyConditionProps, Condition
                   onDelete();
                 }}
               >
-                <i className="icon icon-close"></i>
+                <Icon icon="close" />
               </span>
             </React.Fragment>
           ) : (
             <div className="deletedColumn">
-              <i className="icon icon-info"></i>
+              <Icon icon="info" />
               <Tooltip
                 overlayInnerStyle={{ padding: 'var(--space-2) 10px' }}
                 title={_l('ID: %0', String(condition.controlId))}
@@ -250,7 +250,7 @@ export default class Condition extends Component<LegacyConditionProps, Condition
                   onDelete();
                 }}
               >
-                <i className="icon icon-close"></i>
+                <Icon icon="close" />
               </span>
             </div>
           )}

@@ -199,10 +199,11 @@ export default class CustomColor extends Component<any, any> {
               hasRemove={editable}
             >
               <div className="colorBg">
-                <i className={cx('icon-done selectIcon', { hide: !item.enable })}></i>
+                <Icon icon="done" className={cx('selectIcon', { hide: !item.enable })} />
               </div>
-              <i
-                className="icon-minus-square removeIcon"
+              <Icon
+                icon="minus-square"
+                className="removeIcon"
                 onClick={e => {
                   e.stopPropagation();
 
@@ -217,7 +218,7 @@ export default class CustomColor extends Component<any, any> {
                     'theme',
                   );
                 }}
-              ></i>
+              />
             </ColorBox>
           );
         })}
@@ -250,7 +251,7 @@ export default class CustomColor extends Component<any, any> {
               });
             }}
           >
-            <i className="icon-add addIcon"></i>
+            <Icon icon="add" className="addIcon" />
           </div>
         )}
       </div>

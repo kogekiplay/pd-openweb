@@ -43,6 +43,11 @@ const ClearIconWrap = styled.span`
   align-items: center;
   justify-content: center;
   -webkit-tap-highlight-color: transparent;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
   .icon {
     color: var(--color-text-tertiary);
   }

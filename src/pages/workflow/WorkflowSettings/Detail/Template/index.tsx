@@ -1,7 +1,7 @@
 import { Component, Fragment } from 'react';
 import { shallowEqual } from 'react-redux';
 import _ from 'lodash';
-import { Dropdown, LoadDiv, Radio, ScrollView } from 'ming-ui';
+import { Dropdown, Icon, LoadDiv, Radio, ScrollView } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import flowNode from '../../../api/flowNode';
 import WeChatServiceAccount from 'src/components/WeChatServiceAccountsDialog';
@@ -189,7 +189,7 @@ export default class Template extends Component<any, any> {
         <div className="mTop20 bold">
           {_l('发送给')}
           <Tooltip title={_l('发送对象必须是已关注当前服务号的外部用户')}>
-            <i className="Font16 icon-info mLeft5 textTertiary" />
+            <Icon icon="info" className="Font16 mLeft5 textTertiary" />
           </Tooltip>
         </div>
         <Member
@@ -203,7 +203,7 @@ export default class Template extends Component<any, any> {
           className="flexRow mTop15 colorPrimary workflowDetailAddBtn"
           onClick={() => this.setState({ showSelectUserDialog: true })}
         >
-          <i className="Font28 icon-task-add-member-circle mRight10" />
+          <Icon icon="task-add-member-circle" className="Font28 mRight10" />
           {_l('选择成员或包含openid的文本字段')}
           <SelectUserDropDown
             appId={this.props.relationType === RELATION_TYPE.APP ? this.props.relationId : ''}
@@ -248,7 +248,7 @@ export default class Template extends Component<any, any> {
           <Tooltip
             title={_l('请严格按照模板消息的运营规范配置，防止模板消息被封。如未添加消息模板，请先去服务号中配置。')}
           >
-            <i className="Font16 icon-info mLeft5 textTertiary" />
+            <Icon icon="info" className="Font16 mLeft5 textTertiary" />
           </Tooltip>
         </div>
         <Dropdown

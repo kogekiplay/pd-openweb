@@ -140,7 +140,10 @@
       }
       .iconWrap {
         &.unable {
-          background-color: var(--color-text-disabled) !important;
+          background-color: var(--color-background-disabled) !important;
+          .icon {
+            color: var(--color-text-disabled);
+          }
         }
         width: 36px;
         height: 36px;
@@ -351,7 +354,10 @@
     }
     .iconWrap {
       &.unable {
-        background-color: var(--color-text-disabled) !important;
+        background-color: var(--color-background-disabled) !important;
+        .icon {
+          color: var(--color-text-disabled);
+        }
       }
       width: 36px;
       height: 36px;

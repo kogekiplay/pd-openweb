@@ -106,7 +106,7 @@ const SwitchStyle = styled.div`
   .icon {
     vertical-align: middle;
     &-ic_toggle_on {
-      color: #00c345;
+      color: var(--color-success);
     }
     &-ic_toggle_off {
       color: var(--color-text-disabled);
@@ -289,7 +289,7 @@ export default function NavShow(props) {
             {filters.length <= 0 ? _l('设置指定项') : _l('选中%0个', filters.length)}
           </div>
           <div className="edit">
-            <i className="icon-edit"></i>
+            <Icon icon="edit" />
           </div>
         </EditInfo>
       )}
@@ -383,8 +383,9 @@ export default function NavShow(props) {
             <div className="switchText InlineBlock Normal mLeft12 mTop8">{_l('显示“全部”项')}</div>
           </SwitchStyle>
           <Tooltip title={_l('重命名')}>
-            <i
-              className="icon-rename_input Font18 mLeft3 TxtMiddle Hand"
+            <Icon
+              icon="rename_input"
+              className="Font18 mLeft3 TxtMiddle Hand"
               onClick={() => {
                 setState({ showChangeName: true, showName: 'showallitem' });
               }}
@@ -423,8 +424,9 @@ export default function NavShow(props) {
             <div className="switchText InlineBlock Normal mLeft12 mTop8">{_l('显示“空”项')}</div>
           </SwitchStyle>
           <Tooltip title={_l('重命名')}>
-            <i
-              className="icon-rename_input Font18 mLeft3 TxtMiddle Hand"
+            <Icon
+              icon="rename_input"
+              className="Font18 mLeft3 TxtMiddle Hand"
               onClick={() => {
                 setState({ showChangeName: true, showName: 'shownullitem' });
               }}

@@ -90,7 +90,7 @@ function AddSourceOrDest(props) {
                   tableName: '',
                   schema: '',
                   className: 'table',
-                  iconBgColor: '#E8F4FE',
+                  iconBgColor: 'var(--color-primary-transparent)',
                   workSheetId: '',
                   appId: '',
                 },

@@ -3,7 +3,7 @@ import { useSetState } from 'react-use';
 import cx from 'classnames';
 import _ from 'lodash';
 import Trigger from '@rc-component/trigger';
-import { LoadDiv, Menu, MenuItem } from 'ming-ui';
+import { Icon, LoadDiv, Menu, MenuItem } from 'ming-ui';
 import homeAppAjax from 'src/api/homeApp';
 import worksheetAjax from 'src/api/worksheet';
 import { SettingItem } from 'src/pages/widgetConfig/styled';
@@ -20,7 +20,7 @@ import type { FormControl } from 'src/utils/controlTypes';
 const renderSearchCom = () => {
   return (
     <React.Fragment>
-      <i className="icon icon-add"></i>
+      <Icon icon="add" />
       {_l('筛选条件')}
     </React.Fragment>
   );
@@ -125,7 +125,7 @@ export default function ReviewFreeByWorksheetWrap(props) {
                           marginBottom: 5,
                         }}
                       >
-                        <i className="icon-search textSecondary Font14" />
+                        <Icon icon="search" className="textSecondary Font14" />
                         <input
                           name="reviewFreeByWorksheetWrap"
                           autoComplete="off"
@@ -195,7 +195,7 @@ export default function ReviewFreeByWorksheetWrap(props) {
                 )}
               </div>
               <div className="edit">
-                <i className="icon-arrow-down-border"></i>
+                <Icon icon="arrow-down-border" />
               </div>
             </div>
           </Trigger>

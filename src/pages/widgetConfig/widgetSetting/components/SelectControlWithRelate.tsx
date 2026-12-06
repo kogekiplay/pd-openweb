@@ -1,11 +1,32 @@
 import { useRef, useState } from 'react';
 import { useClickAway } from 'react-use';
 import _ from 'lodash';
+import type { FormControl } from 'src/utils/controlTypes';
 import { SelectFieldsWrap } from '../../styled';
 import { getIconByType } from '../../util';
 import { isSingleRelateSheet } from '../../util/setting';
 
-const getAvailableControlCount = list => {
+type FieldLists = Record<string, FormControl[]>;
+interface RelateFieldSelection {
+  controlName?: string | undefined;
+  controlType?: number | undefined;
+  fieldId?: string | undefined;
+  relationControlName?: string | undefined;
+  relateSheetControlId?: string | undefined;
+}
+interface SelectControlProps {
+  from?: string | undefined;
+  filter?: ((controls: FormControl[]) => FormControl[]) | undefined;
+  allControls: FormControl[];
+  globalSheetControls: FormControl[];
+  globalSheetInfo: { worksheetId?: string | undefined };
+  className?: string | undefined;
+  searchable?: boolean | undefined;
+  onClick: (selection: RelateFieldSelection) => void;
+  onClickAway?: ((event: Event) => void) | undefined;
+}
+
+const getAvailableControlCount = (list: FieldLists) => {
   return _.keys(list).reduce((p, c) => p + (list[c] || []).length, 0);
 };
 
@@ -20,9 +41,9 @@ export default function SelectControlWithRelate({
   searchable = true,
   onClick,
   onClickAway,
-}) {
+}: SelectControlProps) {
   const ref = useRef(null);
-  useClickAway(ref, onClickAway);
+  useClickAway(ref, onClickAway!);
   const [searchValue, setSearchValue] = useState('');
   const { worksheetId: globalSheetId } = globalSheetInfo;
 
@@ -35,7 +56,7 @@ export default function SelectControlWithRelate({
   };
 
   const getDataList = () => {
-    const initSheetList =
+    const initSheetList: { id?: string | undefined; name?: string | undefined; type?: number | undefined }[] =
       from === 'subList'
         ? [
             { id: globalSheetId, name: _l('主记录'), type: 29 },
@@ -51,20 +72,20 @@ export default function SelectControlWithRelate({
       })),
     );
     // 获取当前表的控件
-    const fieldList = {
+    const fieldList: FieldLists = {
       current: filter(allControls),
-      [globalSheetId]: filter(globalSheetControls),
+      [globalSheetId!]: filter(globalSheetControls),
     };
     // 获取关联表控件下的所有符合条件的字段
     sheetList.slice(initSheetList.length).forEach(({ id }) => {
       const relateSheetControl = _.find(allControls, ({ controlId }) => controlId === id);
-      const filteredRelationControls = filter(_.get(relateSheetControl, 'relationControls'));
-      fieldList[id] = filteredRelationControls;
+      const filteredRelationControls = filter(_.get(relateSheetControl, 'relationControls')!);
+      fieldList[id!] = filteredRelationControls;
     });
     if (!searchValue) return { sheetList, filteredFieldList: fieldList };
-    const filteredFieldList = {};
+    const filteredFieldList: FieldLists = {};
     _.keys(fieldList).forEach(key => {
-      const item = fieldList[key];
+      const item = fieldList[key]!;
       filteredFieldList[key] = item.filter(field => _.includes(field.controlName, searchValue));
     });
     return { sheetList, filteredFieldList };
@@ -87,11 +108,11 @@ export default function SelectControlWithRelate({
       )}
       <div className="fieldsWrap">
         {sheetList.map(({ id: recordId, name, type: relationControlType }) => {
-          const fieldList = filteredFieldList[recordId];
+          const fieldList = filteredFieldList[recordId!]!;
           let relationName = name;
 
           if (relationControlType) {
-            relationName = relationControlType.type === 35 ? _l('级联选择 “%0”', name) : _l('关联记录 “%0”', name);
+            relationName = (relationControlType as unknown as { type?: number }).type === 35 ? _l('级联选择 “%0”', name) : _l('关联记录 “%0”', name);
           }
 
           return fieldList.length > 0 ? (
@@ -101,7 +122,7 @@ export default function SelectControlWithRelate({
                   <span>{relationName}</span>
                 </div>
                 <ul className="fieldList">
-                  {fieldList.map(({ type, controlName, controlId }: { controlId?: string; [key: string]: any }) => {
+                  {fieldList.map(({ type, controlName, controlId }: FormControl) => {
                     const obj =
                       recordId === 'current'
                         ? {

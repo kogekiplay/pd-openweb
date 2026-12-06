@@ -405,7 +405,7 @@ const Skel = styled.div`
   flex-shrink: 0;
   height: ${p => p.$h}px;
   width: ${p => p.$w || '100%'};
-  border-radius: ${p => (p.$r != null ? p.$r : 8)}px;
+  border-radius: ${p => (p.$r == null ? 'var(--radius-md)' : p.$r + 'px')};
   background-color: var(--color-background-tertiary);
   background-image: linear-gradient(100deg, transparent 20%, var(--color-background-card) 50%, transparent 80%);
   background-size: 200% 100%;

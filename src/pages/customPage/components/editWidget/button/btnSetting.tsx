@@ -140,7 +140,7 @@ const BtnSettingWrap = styled.div`
             width: 24px;
             height: 24px;
             border-radius: 50%;
-            background-color: rgba(0, 0, 0, 0.2);
+            background-color: var(--color-overlay-ink-20);
           }
         }
         & > .icon {

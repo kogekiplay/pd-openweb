@@ -6,7 +6,7 @@ import { TwofactorType } from 'src/pages/AuthService/twofactor/config';
 import { WrapCon } from './styled';
 
 // 发送状态管理 hook
-function useOtpSending(timeLeft, _hasSend, onSend) {
+function useOtpSending(timeLeft: number, _hasSend: boolean, onSend: () => void) {
   const [internalSending, setInternalSending] = React.useState(false);
   const isSendingRef = useRef(false);
   const prevTimeLeftRef = useRef(timeLeft);
@@ -39,7 +39,7 @@ function useOtpSending(timeLeft, _hasSend, onSend) {
     onSend();
   }, [canSend, onSend]);
 
-  const setSending = useCallback(value => {
+  const setSending = useCallback((value: boolean) => {
     isSendingRef.current = value;
     setInternalSending(value);
   }, []);
@@ -53,7 +53,14 @@ function useOtpSending(timeLeft, _hasSend, onSend) {
 }
 
 // 处理粘贴文本
-const processPasteText = (pastedText, value, verifyLen, startIndex: number, onChange, focusInput: (index: number, delay?: number, shouldSelect?: boolean) => void) => {
+const processPasteText = (
+  pastedText: string,
+  value: string,
+  verifyLen: number,
+  startIndex: number,
+  onChange: (value: string) => void,
+  focusInput: (index: number, delay?: number, shouldSelect?: boolean) => void,
+) => {
   const digits = pastedText.replace(/[^\d]/g, '');
   if (!digits) return;
   const newValue = (value.slice(0, startIndex) + digits).slice(0, verifyLen);
@@ -63,7 +70,23 @@ const processPasteText = (pastedText, value, verifyLen, startIndex: number, onCh
   focusInput(targetIndex, 0, shouldSelect);
 };
 
-const OtpInput = forwardRef(function OtpInput(props, ref) {
+interface OtpInputProps {
+  value?: string;
+  onChange?: (value: string) => void;
+  verifyLen?: number;
+  timeLeft?: number;
+  onSend?: () => void;
+  type?: (typeof TwofactorType)[keyof typeof TwofactorType] | string | number | undefined;
+  hasError?: boolean;
+  hasSend?: boolean;
+}
+
+interface OtpInputHandle {
+  resetSending: () => void;
+  setSending: (value: boolean) => void;
+}
+
+const OtpInput = forwardRef<OtpInputHandle, OtpInputProps>(function OtpInput(props, ref) {
   const {
     value = '',
     onChange = () => {},
@@ -76,7 +99,7 @@ const OtpInput = forwardRef(function OtpInput(props, ref) {
   } = props;
 
   const isTotp = type === TwofactorType.totp;
-  const inputRefs = useRef([]);
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const stateRef = useRef({
     value,
     type,
@@ -190,7 +213,7 @@ const OtpInput = forwardRef(function OtpInput(props, ref) {
   }, [value, verifyLen, onChange]);
 
   const handleFocus = useCallback(
-    clickedIndex => {
+    (clickedIndex: number) => {
       if (stateRef.current.isKeyboardNavigation) {
         stateRef.current.isKeyboardNavigation = false;
         focusInput(clickedIndex);
@@ -204,7 +227,7 @@ const OtpInput = forwardRef(function OtpInput(props, ref) {
   );
 
   const handleChange = useCallback(
-    (index: number, inputValue) => {
+    (index: number, inputValue: string) => {
       const digits = inputValue.replace(/[^\d]/g, '');
 
       if (!digits) {
@@ -228,7 +251,7 @@ const OtpInput = forwardRef(function OtpInput(props, ref) {
   );
 
   const handlePaste = useCallback(
-    (e, index: number) => {
+    (e: React.ClipboardEvent<HTMLInputElement>, index: number) => {
       e.preventDefault();
       const pastedText = e.clipboardData?.getData('Text') || '';
       processPasteText(pastedText, value, verifyLen, index, onChange, focusInput);
@@ -237,7 +260,7 @@ const OtpInput = forwardRef(function OtpInput(props, ref) {
   );
 
   const handleContainerPaste = useCallback(
-    e => {
+    (e: React.ClipboardEvent<HTMLDivElement>) => {
       e.preventDefault();
       const pastedText = e.clipboardData?.getData('Text') || '';
       processPasteText(pastedText, value, verifyLen, 0, onChange, focusInput);
@@ -246,7 +269,7 @@ const OtpInput = forwardRef(function OtpInput(props, ref) {
   );
 
   const handleKeyDown = useCallback(
-    (e, index: number) => {
+    (e: React.KeyboardEvent<HTMLInputElement>, index: number) => {
       const { key } = e;
 
       if (key === 'Backspace') {
@@ -283,7 +306,7 @@ const OtpInput = forwardRef(function OtpInput(props, ref) {
             type="text"
             value={value[index] || ''}
             onChange={e => handleChange(index, e.target.value)}
-            onInput={e => handleChange(index, e.target.value)}
+            onInput={e => handleChange(index, (e.target as HTMLInputElement).value)}
             onFocus={() => handleFocus(index)}
             onKeyDown={e => handleKeyDown(e, index)}
             onPaste={e => handlePaste(e, index)}

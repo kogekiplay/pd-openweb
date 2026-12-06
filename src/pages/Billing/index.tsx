@@ -16,7 +16,7 @@ const PageWrap = styled.div`
     padding: 30px;
     border-radius: var(--radius-md);
     background-color: var(--color-background-primary);
-    box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px 1px;
+    box-shadow: var(--shadow-sm);
     min-width: 840px;
     max-width: 1000px;
     margin: var(--space-5) auto 0;

@@ -74,7 +74,7 @@ const SelectSheetWrap = styled.div`
       align-items: center;
     }
     .icon-aggregate_table {
-      color: rgb(76, 175, 80) !important;
+      color: var(--color-success) !important;
     }
   }
   .iconWrap {

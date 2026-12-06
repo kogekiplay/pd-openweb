@@ -40,10 +40,17 @@ const Wrap = styled.div`
   }
 `;
 
-export default function DoubleConfirmationDialog(props) {
+type DoubleConfirm = typeof defaultDoubleConfirm & { confirmContent: string };
+
+export default function DoubleConfirmationDialog(props: {
+  doubleConfirm?: Partial<DoubleConfirm>;
+  onCancel: () => void;
+  visible: boolean;
+  onChange: (settings: DoubleConfirm) => void;
+}) {
   const { onCancel, visible, onChange } = props;
-  const [{ doubleConfirm }, setState] = useSetState({
-    doubleConfirm: _.isEmpty(props.doubleConfirm) ? defaultDoubleConfirm : props.doubleConfirm,
+  const [{ doubleConfirm }, setState] = useSetState<{ doubleConfirm: Partial<DoubleConfirm> }>({
+    doubleConfirm: _.isEmpty(props.doubleConfirm) ? defaultDoubleConfirm : props.doubleConfirm!,
   });
   return (
     <Dialog

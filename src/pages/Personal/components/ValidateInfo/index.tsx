@@ -66,9 +66,10 @@ const StepLine = styled.div`
   }
 `;
 
-let timer: NodeJS.Timeout | null = null;
-
 export default class ValidateInfoCon extends Component<any, any> {
+  private countdownTimer: ReturnType<typeof setInterval> | undefined;
+  private mounted = false;
+
   constructor(props) {
     super(props);
     this.state = {
@@ -85,11 +86,17 @@ export default class ValidateInfoCon extends Component<any, any> {
   }
 
   override componentDidMount() {
+    this.mounted = true;
     const { passVerifyPassword, type } = this.props;
 
     if (passVerifyPassword && type === 'mobilePhone') {
       this.initTel();
     }
+  }
+
+  override componentWillUnmount() {
+    this.mounted = false;
+    this.stopCountdown();
   }
 
   changeValue = (e: ChangeEvent<HTMLInputElement>, filed: string) => {
@@ -178,7 +185,7 @@ export default class ValidateInfoCon extends Component<any, any> {
     const _this = this;
 
     var callback = function (res) {
-      if (res.ret !== 0) {
+      if (!_this.mounted || res.ret !== 0) {
         return;
       }
 
@@ -192,6 +199,7 @@ export default class ValidateInfoCon extends Component<any, any> {
           captchaType: md.global.getCaptchaType(),
         })
         .then(data => {
+          if (!_this.mounted) return;
           if (data === 1) {
             alert(_l('验证码发送成功'), 1);
             _this.countdown();
@@ -216,7 +224,7 @@ export default class ValidateInfoCon extends Component<any, any> {
         })
 
         .catch(() => {
-          _this.setState({ sendCodeLoading: false, sendCodeTxt: _l('获取验证码') });
+          if (_this.mounted) _this.setState({ sendCodeLoading: false, sendCodeTxt: _l('获取验证码') });
         });
     };
 
@@ -225,17 +233,23 @@ export default class ValidateInfoCon extends Component<any, any> {
 
   // 验证码倒计时
   countdown = () => {
+    this.stopCountdown();
     let seconds = 60;
-    timer = setInterval(() => {
+    this.countdownTimer = setInterval(() => {
       if (seconds <= 0) {
+        this.stopCountdown();
         this.setState({ sendCodeLoading: false, sendCodeTxt: _l('重新发送验证码') });
-        clearInterval(timer);
       } else {
         this.setState({ sendCodeTxt: _l('%0秒后重新发送', seconds) });
         seconds--;
       }
     }, 1000);
   };
+
+  private stopCountdown() {
+    clearInterval(this.countdownTimer);
+    this.countdownTimer = undefined;
+  }
 
   // 更新绑定账号
   updateAccount = () => {

@@ -34,7 +34,8 @@ const Wrap = styled.div`
     padding: 13px;
     .isDecrypt {
       padding: 3px 5px;
-      background: var(--color-warning-border);
+      background: var(--color-warning-bg);
+      color: var(--color-warning-text);
       border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) var(--radius-sm);
     }
     &.isChild {

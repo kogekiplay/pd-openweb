@@ -65,7 +65,7 @@ const ColumnListWrap = styled.div`
       }
       .MenuItem:hover {
         .controlTextValue {
-          color: rgba(255, 255, 255, 0.8);
+          color: var(--color-on-app-paper-80);
         }
       }
     }

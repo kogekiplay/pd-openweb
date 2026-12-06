@@ -36,16 +36,7 @@
     width: 800px;
     background: var(--color-background-card);
     box-shadow: var(--shadow-lg);
-    ::-webkit-input-placeholder {
-      color: var(--color-text-disabled);
-    }
-    :-moz-placeholder {
-      color: var(--color-text-disabled);
-    }
-    ::-moz-placeholder {
-      color: var(--color-text-disabled);
-    }
-    :-ms-input-placeholder {
+    ::placeholder {
       color: var(--color-text-disabled);
     }
     &.workflowDetailRelease {
@@ -90,7 +81,7 @@
         }
       }
       &.BGYellow {
-        background: var(--color-warning);
+        background: var(--color-warning-solid);
       }
       &.BGDarkRed {
         background: var(--color-error-solid);
@@ -105,7 +96,7 @@
         background: var(--color-cyan);
       }
       &.BGGreen {
-        background: var(--color-task);
+        background: var(--color-success-solid);
       }
       &.BGDarkBlue {
         background: var(--color-primary-dark);
@@ -147,7 +138,7 @@
       color: var(--color-white);
       margin-bottom: -20px;
       &.BGYellow {
-        background: var(--color-warning);
+        background: var(--color-warning-solid);
       }
       &.BGBlue {
         background: var(--color-primary);
@@ -156,7 +147,7 @@
         background: var(--color-cyan-dark);
       }
       &.BGGreen {
-        background: var(--color-task);
+        background: var(--color-success-solid);
       }
       &.BGDarkBlue {
         background: var(--color-primary-dark);

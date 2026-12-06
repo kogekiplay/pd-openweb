@@ -18,8 +18,19 @@ interface ExportFolderState {
   taskArray: ExportFolderOption[];
 }
 
-export default class ExportFolder extends Component<any, ExportFolderState> {
-  constructor(props) {
+declare module 'react' {
+  interface HTMLAttributes<T> {
+    name?: string | undefined;
+  }
+}
+
+interface ExportFolderProps {
+  folderId: string;
+  onClose: () => void;
+}
+
+export default class ExportFolder extends Component<ExportFolderProps, ExportFolderState> {
+  constructor(props: ExportFolderProps) {
     super(props);
     this.state = {
       folderArry: [

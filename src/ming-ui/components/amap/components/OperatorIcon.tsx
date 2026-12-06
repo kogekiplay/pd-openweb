@@ -22,7 +22,7 @@ const ToolbarIconWrap = styled.div<{ isMobile?: boolean; icon?: string }>`
   top: ${({ isMobile, icon }) => (icon === 'gpsFixed' ? (isMobile ? '140px' : '470px') : isMobile ? '180px' : '520px')};
   z-index: 10;
   padding: 6px;
-  border-radius: ${({ icon }) => (icon === 'gpsFixed' ? 'var(--radius-circle)' : 'var(--radius-sm)')};
+  border-radius: ${props => (props.icon === 'gpsFixed' ? 'var(--radius-circle)' : 'var(--radius-sm)')};
   background: var(--color-background-primary);
   box-shadow: var(--shadow-md);
 `;

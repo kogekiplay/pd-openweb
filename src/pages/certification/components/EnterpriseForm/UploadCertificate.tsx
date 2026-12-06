@@ -51,7 +51,7 @@ const Wrapper = styled.div`
     }
     .mask {
       opacity: 0;
-      background-color: rgba(0, 0, 0, 0.6);
+      background-color: var(--color-background-overlay);
       position: absolute;
       top: 0;
       left: 0;

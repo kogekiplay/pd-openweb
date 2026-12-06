@@ -8,7 +8,34 @@ import ajaxRequest from 'src/api/taskCenter';
 import { expireDialogAsync } from 'src/components/upgradeVersion';
 import './less/createFolder.less';
 
-export default class CreateFolder extends Component<any, any> {
+interface FolderScope {
+  shareGroupIds: string[];
+  shareProjectIds: string[];
+}
+
+interface CreateFolderProps {
+  mdAppId: string;
+  projectId: string;
+  templateId: string;
+  templateName: string;
+  createFolderCallback: ((folder: unknown) => void) | null;
+  background: string;
+  materials: string[];
+  scope?: FolderScope | undefined;
+  onClose: () => void;
+}
+
+interface CreateFolderState {
+  projectId: string;
+  companyName: string;
+  showNetworkList: boolean;
+  showRangeBox: boolean;
+  onlyMemberLook: boolean;
+  visible: boolean;
+  scope?: FolderScope | undefined;
+}
+
+export default class CreateFolder extends Component<CreateFolderProps, CreateFolderState> {
   static defaultProps = {
     mdAppId: '',
     projectId: '',
@@ -20,7 +47,7 @@ export default class CreateFolder extends Component<any, any> {
     scope: undefined,
   };
 
-  constructor(props) {
+  constructor(props: CreateFolderProps) {
     super(props);
     let projectId = props.projectId;
     let companyName = _l('个人');
@@ -99,7 +126,7 @@ export default class CreateFolder extends Component<any, any> {
    * @param  {string} projectId
    * @param  {string} companyName
    */
-  networkSelect(projectId: string, companyName) {
+  networkSelect(projectId: string, companyName: string) {
     if (projectId !== this.state.projectId) {
       // 监测网络是否过期
       expireDialogAsync(projectId)
@@ -126,7 +153,7 @@ export default class CreateFolder extends Component<any, any> {
    * 回车创建项目
    * @param  {oblect} evt
    */
-  folderNameKeyDown(evt) {
+  folderNameKeyDown(evt: React.KeyboardEvent<HTMLInputElement>) {
     if (evt.keyCode === 13) {
       this.create();
     }
@@ -139,7 +166,7 @@ export default class CreateFolder extends Component<any, any> {
     const { scope } = this.state;
     const folderName = String($('#folderName').val() ?? '').trim();
     let visibility;
-    let groupIds = [];
+    let groupIds: string[] = [];
 
     if (folderName.length === 0) {
       alert(_l('请输入项目名称'), 3);
@@ -191,11 +218,11 @@ export default class CreateFolder extends Component<any, any> {
     return undefined;
   }
 
-  handleScope = value => this.setState({ scope: value });
+  handleScope = (value: FolderScope) => this.setState({ scope: value });
 
   override render() {
     const sliderHeight = {
-      height: $(window).height() - 180,
+      height: $(window).height()! - 180,
       overflow: 'hidden',
     };
     const dialogOpts = {
@@ -237,7 +264,7 @@ export default class CreateFolder extends Component<any, any> {
                 type="text"
                 id="folderName"
                 className="borderColorPrimary boxSizing"
-                maxLength="100"
+                maxLength={"100" as unknown as number}
                 onKeyDown={evt => this.folderNameKeyDown(evt)}
                 placeholder={_l('请输入项目名称')}
                 defaultValue={this.props.templateId ? this.props.templateName : ''}

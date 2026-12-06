@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { ComponentType } from 'react';
 import styled from 'styled-components';
 import registerAjax from 'src/api/register';
 
@@ -17,8 +18,8 @@ const Abnormal = styled.div`
   }
 `;
 
-export default function createPermissionCheckWrapper(Comp) {
-  return function (props) {
+export default function createPermissionCheckWrapper<Props extends object>(Comp: ComponentType<Props>) {
+  return function <PassedProps extends object>(props: PassedProps) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | undefined>();
 
@@ -52,6 +53,6 @@ export default function createPermissionCheckWrapper(Comp) {
       );
     }
 
-    return <Comp {...props} />;
+    return <Comp {...(props as unknown as Props)} />;
   };
 }

@@ -148,7 +148,7 @@ function APISetting(props) {
       {
         companyId: localStorage.getItem('currentProjectId'),
         explain: '',
-        iconColor: '#455a64',
+        iconColor: 'var(--color-hr)',
         iconName: md.global.FileStoreConfig.pubHost + '/customIcon/10_13_rocket.svg',
         name: _l('未命名 API'),
         relationId: props.id,
@@ -159,7 +159,7 @@ function APISetting(props) {
     );
     let newRes = {
       ...res,
-      iconColor: '#455a64',
+      iconColor: 'var(--color-hr)',
       iconName: md.global.FileStoreConfig.pubHost + '/customIcon/10_13_rocket.svg',
       name: _l('未命名 API'),
       type: 1,

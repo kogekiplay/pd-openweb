@@ -12,7 +12,7 @@ import ChangeRoleDialog from 'src/pages/Role/PortalCon/components/ChangeRoleDial
 import ReviewFree from 'src/pages/Role/PortalCon/components/ReviewFree';
 import UserInfoWrap from 'src/pages/Role/PortalCon/components/UserInfoWrap';
 import { pageSizeForPortal } from 'src/pages/Role/PortalCon/tabCon/config';
-import type { RootState } from 'src/redux/types';
+import type { AppDispatch, RootState } from 'src/redux/types';
 import { renderText as renderCellText } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
 import * as actions from '../../redux/actions';
@@ -87,9 +87,37 @@ const WrapRejectBtn = styled.div`
   }
 `;
 
-function PendingReview(props) {
+interface PendingPortalRow extends Record<string, FormControl['value']> {
+  rowid: string;
+  portal_name?: string | undefined;
+  portal_email?: string | undefined;
+}
+
+type PendingPortalColumn = {
+  id?: string | undefined;
+  name?: string | undefined;
+  fixed?: string;
+  minW?: number;
+  className?: string | undefined;
+  sorter?: boolean | undefined;
+  render?: (control: unknown, row: PendingPortalRow) => React.ReactNode;
+};
+
+type ReviewActions = Pick<typeof actions,
+  'getList' | 'getCount' | 'changePageIndex' | 'setFilter' | 'setKeyWords' | 'setSortControls' | 'handleChangeSort' | 'setTelFilters'>;
+
+type PendingReviewProps = ReviewActions & {
+  portal: RootState['portal'];
+  appId?: string | undefined;
+  projectId?: string | undefined;
+  roleId?: string | undefined;
+  title?: string | undefined;
+  onChangePortalVersion?: ((version: number) => void) | undefined;
+};
+
+function PendingReview(props: PendingReviewProps) {
   const {
-    portal = {},
+    portal = {} as RootState['portal'],
     getList,
     appId,
     getCount,
@@ -110,18 +138,18 @@ function PendingReview(props) {
     keyWords,
     filters = [],
     telFilters,
-  }: { controls: FormControl[]; [key: string]: any } = portal;
+  } = portal;
   const [show, setShow] = useState(false);
   const [showPassDrop, setShowPassDrop] = useState(false);
-  const [selectedIds, setSelectedIds] = useState([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [data, setData] = useState({});
   const [showUserInfoDialog, setShowUserInfoDialog] = useState(false);
-  const [currentData, setCurrentData] = useState([]); //当前用户详情
+  const [currentData, setCurrentData] = useState<FormControl[]>([]); //当前用户详情
   const [currentId, setCurrentId] = useState(''); //当前用户id
 
   //controls 信息收集的配置项
-  const [columns, setColumns] = useState([]);
+  const [columns, setColumns] = useState<PendingPortalColumn[]>([]);
 
   //当前免审名单相关信息
   const getInfo = () => {
@@ -158,7 +186,7 @@ function PendingReview(props) {
   };
 
   useEffect(() => {
-    let columns = [];
+    let columns: PendingPortalColumn[] = [];
     controls
       .filter(
         o =>
@@ -171,7 +199,7 @@ function PendingReview(props) {
             'portal_status',
             'portal_openid',
             'partal_id',
-          ].includes(o.controlId),
+          ].includes(o.controlId!),
       )
       .map(o => {
         if (o.controlId === 'portal_name') {
@@ -213,17 +241,17 @@ function PendingReview(props) {
             },
           });
         } else {
-          let pram = [15, 16].includes(o.type) ? { minW: 130 } : {};
+          let pram = [15, 16].includes(o.type!) ? { minW: 130 } : {};
           columns.push({
             ...o,
             ...pram,
             id: o.controlId,
             name: o.controlName,
-            sorter: [15, 16].includes(o.type),
+            sorter: [15, 16].includes(o.type!),
             render: (_control, data) => {
               return (
-                <div className="ellipsis TxtMiddle" title={renderCellText({ ...o, value: data[o.controlId] })}>
-                  {renderText({ ...o, value: data[o.controlId] })}
+                <div className="ellipsis TxtMiddle" title={renderCellText({ ...o, value: data[o.controlId!] })}>
+                  {renderText({ ...o, value: data[o.controlId!] })}
                 </div>
               );
             },
@@ -264,19 +292,19 @@ function PendingReview(props) {
   }, [controls]);
 
   //拒绝
-  const editAppApplyStatus = rowIds => {
+  const editAppApplyStatus = (rowIds: string[]) => {
     externalPortalAjax
       .refusePassExAccount({
         appId,
         rowIds: rowIds,
       })
       .then(() => {
-        getCount(appId); //重新获取总计数
+        getCount(appId!); //重新获取总计数
         fetch();
       });
   };
 
-  const rejectDialog = (rowIds?) => {
+  const rejectDialog = (rowIds?: string[]) => {
     if (selectedIds.length <= 0 && (rowIds || []).length <= 0) {
       return undefined;
     }
@@ -325,7 +353,7 @@ function PendingReview(props) {
             keys={['search', 'refresh', 'filter']}
             columns={columns}
             onChange={() => {}}
-            appId={appId}
+            appId={appId!}
             comp={() => {
               return (
                 <div
@@ -340,7 +368,7 @@ function PendingReview(props) {
             }}
             refresh={() => {
               getList(3);
-              getCount(appId); //重新获取总计数
+              getCount(appId!); //重新获取总计数
             }}
           />
         )}
@@ -352,7 +380,7 @@ function PendingReview(props) {
         columns={columns}
         controls={controls}
         selectedIds={selectedIds}
-        setSelectedIds={list => {
+        setSelectedIds={(list: string[]) => {
           setSelectedIds(list);
         }}
         list={
@@ -377,12 +405,12 @@ function PendingReview(props) {
           getList(3);
         }}
         loading={props.portal.loading}
-        handleChangeSortHeader={sorter => {
+        handleChangeSortHeader={(sorter: actions.PortalSorter) => {
           handleChangeSort(sorter, 3);
         }}
-        clickRow={(_info, id) => {
+        clickRow={(_info: unknown, id: string) => {
           let data = controls.map(it => {
-            return { ...it, value: (props.portal.list.find(item => item.rowid === id) || {})[it.controlId] };
+            return { ...it, value: ((props.portal.list.find(item => item.rowid === id) || {}) as Partial<PendingPortalRow>)[it.controlId!] };
           });
           setCurrentId(id);
           setCurrentData(data);
@@ -396,7 +424,7 @@ function PendingReview(props) {
           roleList={roleList}
           setChangeRoleDialog={setShowPassDrop}
           changeRoleDialog={showPassDrop}
-          onOk={roleId => {
+          onOk={(roleId: string) => {
             externalPortalAjax
               .auditPassExAccountToNewRole({
                 appId,
@@ -406,7 +434,7 @@ function PendingReview(props) {
               .then(res => {
                 if (res.success) {
                   fetch();
-                  getCount(appId); //重新获取总计数
+                  getCount(appId!); //重新获取总计数
                 } else {
                   alert(_l('操作失败,请稍后再试'), 3);
                 }
@@ -448,24 +476,24 @@ function PendingReview(props) {
             }),
           )}
           setShow={setShowUserInfoDialog}
-          onOk={(data, ids) => {
+          onOk={(data: FormControl[], ids: string[]) => {
             let newCell = formatDataForPortalControl(
               data.filter(o =>
                 [...ids, 'portal_role', 'portal_status'] //角色和状态默认更新
-                  .includes(o.controlId),
+                  .includes(o.controlId!),
               ),
             );
             ///更新数据 /////
             externalPortalAjax
               .auditPassExAccountToNewRole({
                 appId,
-                roleId: (newCell.find(o => o.controlId === 'portal_role') || {}).value,
+                roleId: (newCell.find((o: FormControl) => o.controlId === 'portal_role') || {}).value,
                 rowIds: [currentId],
                 newCell,
               })
               .then(res => {
                 if (res.success) {
-                  getCount(appId); //重新获取总计数
+                  getCount(appId!); //重新获取总计数
                   fetch();
                 } else {
                   alert(_l('操作失败，请稍后再试'), 3);
@@ -495,6 +523,6 @@ function PendingReview(props) {
 const mapStateToProps = (state: RootState) => ({
   portal: state.portal,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: AppDispatch) => bindActionCreators(actions, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(PendingReview);

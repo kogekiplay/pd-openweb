@@ -38,7 +38,25 @@ const defaultItemColor = {
   colors: [],
 };
 
-export default function Number(props) {
+interface NumberSettingProps {
+  data: NonNullable<Parameters<typeof getAdvanceSetting>[0]>;
+  onChange: (patch: ReturnType<typeof handleAdvancedSettingChange>) => void;
+  fromPortal?: boolean;
+  fromExcel?: boolean;
+}
+
+interface NumberOptions {
+  showtype: string | undefined;
+  numinterval?: string;
+  min?: string;
+  max?: string;
+  itemcolor?: string;
+  showinput?: string;
+  datamask?: string;
+  checkrange?: string;
+}
+
+export default function Number(props: NumberSettingProps) {
   const { data, onChange, fromPortal, fromExcel } = props;
   const [visible, setVisible] = useState(false);
   const [numValue, setNumValue] = useState<string | undefined>();
@@ -61,11 +79,11 @@ export default function Number(props) {
   }, [data.controlId]);
 
   const handleBlur = () => {
-    function isEmpty(v) {
+    function isEmpty(v: unknown) {
       return _.isUndefined(v) || v === '';
     }
 
-    let changes: Record<string, any> = {};
+    let changes: { minValue?: number; maxValue?: number } = {};
 
     if (isEmpty(min)) {
       onChange(handleAdvancedSettingChange(data, { min: '0' }));
@@ -104,7 +122,7 @@ export default function Number(props) {
                 value={min}
                 type={data.type}
                 placeholder={_l('最小')}
-                onChange={value => {
+                onChange={(value: string) => {
                   onChange(handleAdvancedSettingChange(data, { min: value }));
                 }}
                 onBlur={handleBlur}
@@ -114,7 +132,7 @@ export default function Number(props) {
                 value={max}
                 type={data.type}
                 placeholder={_l('最大')}
-                onChange={value => {
+                onChange={(value: string) => {
                   onChange(handleAdvancedSettingChange(data, { max: value }));
                 }}
                 onBlur={handleBlur}
@@ -127,7 +145,7 @@ export default function Number(props) {
               className="w100"
               type={data.type}
               value={numValue}
-              onChange={value => {
+              onChange={(value: string) => {
                 setNumValue(value);
               }}
               onBlur={() => {
@@ -181,10 +199,10 @@ export default function Number(props) {
               value={numinterval}
               type={data.type}
               placeholder={_l('请输入步长')}
-              onChange={value => {
+              onChange={(value: string) => {
                 onChange(handleAdvancedSettingChange(data, { numinterval: value }));
               }}
-              onBlur={value => {
+              onBlur={(value: string) => {
                 const tempValue = (value || '1').toString().substring(0, 10);
                 onChange(handleAdvancedSettingChange(data, { numinterval: tempValue }));
               }}
@@ -212,7 +230,7 @@ export default function Number(props) {
           data={FILTER_NUMBER_TYPES}
           value={showtype}
           onChange={type => {
-            let newOptions = { showtype: type };
+            let newOptions: NumberOptions = { showtype: type };
 
             if (type === '2') {
               newOptions.numinterval = '1';
@@ -271,7 +289,7 @@ export default function Number(props) {
                   {itemcolor.type === 1 ? (
                     <WidgetColor
                       color={itemcolor.color}
-                      handleChange={color => {
+                      handleChange={(color: string) => {
                         onChange(
                           handleAdvancedSettingChange(data, { itemcolor: JSON.stringify({ ...itemcolor, color }) }),
                         );
@@ -297,7 +315,7 @@ export default function Number(props) {
           max={max}
           colors={itemcolor.colors}
           onClose={() => setVisible(false)}
-          handleChange={colors => {
+          handleChange={(colors: unknown[]) => {
             onChange(handleAdvancedSettingChange(data, { itemcolor: JSON.stringify({ ...itemcolor, colors }) }));
           }}
         />

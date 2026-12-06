@@ -28,7 +28,7 @@ const Wrap = styled.div`
       position: absolute;
       top: 0;
       left: 0;
-      background: rgba(0, 0, 0, 0.2);
+      background: var(--color-background-overlay-light);
       width: 100%;
       height: 100%;
       padding: 10px;

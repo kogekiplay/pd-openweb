@@ -2,6 +2,7 @@ import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { AGENT_TOOLS, APP_TYPE } from '../../enum';
 import { getToolName } from '../../utils';
 import { CreateNode, NodeOperate } from '../components';
@@ -54,7 +55,7 @@ export default class Agent extends Component<any, any> {
     if (item.isException) {
       return (
         <div className="pLeft8 pRight8 yellow">
-          <i className="icon-info_outline Font18 mRight5" />
+          <Icon icon="info_outline" className="Font18 mRight5" />
           {_l('节点存在异常')}
         </div>
       );
@@ -81,8 +82,8 @@ export default class Agent extends Component<any, any> {
 
               return (
                 <TOOLS_ITEM key={index} className={cx({ executing: status === 0 })}>
-                  <i className={tool.icon} />
-                  {status === 0 && <i className="icon-agent_loading" />}
+                  <Icon icon={tool.icon?.replace(/^icon-/, '')} />
+                  {status === 0 && <Icon icon="agent_loading" />}
                 </TOOLS_ITEM>
               );
             })}
@@ -109,7 +110,7 @@ export default class Agent extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i className={cx('workflowAvatar icon-AI_Agent', item.appId ? 'BGDarkViolet' : 'BGGray')} />
+              <Icon icon="AI_Agent" className={cx('workflowAvatar', item.appId ? 'BGDarkViolet' : 'BGGray')} />
             </div>
             <NodeOperate
               nodeClassName="BGDarkViolet"

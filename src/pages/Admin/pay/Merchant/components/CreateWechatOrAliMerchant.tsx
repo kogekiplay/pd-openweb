@@ -284,8 +284,9 @@ export default function CreateWechatOrAliMerchant(props) {
         />
 
         {weChatServiceAccounts.length > 1 ? (
-          <i
-            className="icon icon-exchange textTertiary Hand hoverColorPrimary Font20 Absolute exchangeIcon"
+          <Icon
+            icon="exchange"
+            className="textTertiary Hand hoverColorPrimary Font20 Absolute exchangeIcon"
             onClick={() => {
               setWeChatServiceAccountsDialog({
                 projectId,
@@ -429,14 +430,15 @@ export default function CreateWechatOrAliMerchant(props) {
                 ))}
               </div>
               <div>
-                <i
-                  className="icon icon-edit textTertiary Hand hoverColorPrimary Font18 Absolute"
+                <Icon
+                  icon="edit"
+                  className="textTertiary Hand hoverColorPrimary Font18 Absolute"
                   onClick={() => setShowSecretDialog(true)}
                 />
               </div>
             </div>
             <div className="textSecondary Font12 mTop10">
-              <i className="icon icon-error1 textTertiary mRight5" />
+              <Icon icon="error1" className="textTertiary mRight5" />
               {_l('出于安全考虑，原始密钥信息不能直接编辑，点击上方按钮进行替换更新')}
             </div>
           </Fragment>

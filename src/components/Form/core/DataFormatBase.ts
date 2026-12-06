@@ -43,9 +43,11 @@ import {
   getCurrentValue,
   getDynamicValue,
   handleDotAndRound,
+  needsPhoneValidation,
   onValidator,
   parseDateFormula,
   parseValueIframe,
+  registerPhoneValidation,
 } from './formUtils';
 import { formatTimeValue, getItemFilters, getOtherWorksheetFieldValue } from './formUtils/helper';
 import type { FormConditionRule } from './formUtils/types';
@@ -70,29 +72,36 @@ export function registerRelatedStores(module: RelatedStores) {
 function requiredCapabilities(controls: readonly FormControl[] = []) {
   let needsFormula = false;
   let needsRelatedStores = false;
+  let hasPhoneField = false;
   const visited = new Set<FormControl>();
   const visit = (fields: readonly FormControl[]) => {
     for (const field of fields) {
       if (visited.has(field)) continue;
       visited.add(field);
+      if (field.type === 3) hasPhoneField = true;
       if (field.type === 31) needsFormula = true;
       if (field.type === 29 || field.type === 34) needsRelatedStores = true;
       if (field.type === 34 && field.relationControls) visit(field.relationControls);
     }
   };
   visit(controls);
-  return { needsFormula: needsFormula && !formula, needsRelatedStores: needsRelatedStores && !relatedStores };
+  return {
+    needsFormula: needsFormula && !formula,
+    needsRelatedStores: needsRelatedStores && !relatedStores,
+    needsPhone: hasPhoneField && needsPhoneValidation(),
+  };
 }
 
 export function needsDataFormatPreparation(controls?: readonly FormControl[]) {
-  const { needsFormula, needsRelatedStores } = requiredCapabilities(controls);
-  return needsFormula || needsRelatedStores;
+  const { needsFormula, needsRelatedStores, needsPhone } = requiredCapabilities(controls);
+  return needsFormula || needsRelatedStores || needsPhone;
 }
 
 export function prepareDataFormat(controls?: readonly FormControl[]): Promise<void> | undefined {
-  const { needsFormula, needsRelatedStores } = requiredCapabilities(controls);
+  const { needsFormula, needsRelatedStores, needsPhone } = requiredCapabilities(controls);
   const pending: Promise<void>[] = [];
   if (needsFormula) pending.push(import('./formUtils/activeFormula').then(registerFormula));
+  if (needsPhone) pending.push(import('ming-ui/components/PhoneNumberInput/util').then(registerPhoneValidation));
   if (needsRelatedStores) pending.push(import('./formUtils/relatedStores').then(registerRelatedStores));
   return pending.length ? Promise.all(pending).then(() => undefined) : undefined;
 }

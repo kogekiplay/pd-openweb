@@ -29,6 +29,7 @@
     background-color: var(--color-background-primary);
 
     .selectedItem {
+      position: relative;
       border-radius: var(--radius-pill);
       padding: 0px var(--space-4);
       height: 30px;
@@ -36,9 +37,21 @@
       background-color: var(--color-background-disabled);
       margin: 0 10px 10px 0;
       float: left;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -3px 0;
+      }
     }
     .icon {
+      position: relative;
+      z-index: 1;
       margin-left: 5px;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -10px;
+      }
     }
   }
   .jobList {

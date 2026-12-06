@@ -1,5 +1,6 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { CreateNode, MembersName, NodeOperate } from '../components';
 
 export default class Write extends Component<any, any> {
@@ -20,7 +21,7 @@ export default class Write extends Component<any, any> {
     if (!item.selectNodeName) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('指定的节点对象已删除')}
         </div>
       );
@@ -29,7 +30,7 @@ export default class Write extends Component<any, any> {
     if (!item.accounts.length) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('未设置填写人')}
         </div>
       );
@@ -68,7 +69,7 @@ export default class Write extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i className={cx('workflowAvatar icon-workflow_write', item.selectNodeId ? 'BGSkyBlue' : 'BGGray')} />
+              <Icon icon="workflow_write" className={cx('workflowAvatar', item.selectNodeId ? 'BGSkyBlue' : 'BGGray')} />
             </div>
             <NodeOperate nodeClassName="BGSkyBlue" {...this.props} />
             <div className="workflowContent Font13">

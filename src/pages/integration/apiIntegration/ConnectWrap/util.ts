@@ -1,13 +1,16 @@
 //计算节点数据
-export const getNodeList = res => {
-  let l = [];
+export const getNodeList = <Node extends { nextId?: string | undefined; typeId?: number | string | undefined }>(res?: {
+  flowNodeMap?: Record<string, Node> | undefined;
+  startEventId?: string | undefined;
+} | null) => {
+  let l: Node[] = [];
   if (!res || !res.flowNodeMap) return l;
 
-  const getList = startEventId => {
-    let data = res.flowNodeMap[startEventId];
+  const getList = (startEventId?: string) => {
+    let data = res!.flowNodeMap![startEventId!];
     if (!data) return;
     l.push(data);
-    if (res.flowNodeMap[data.nextId]) {
+    if (res!.flowNodeMap![data.nextId!]) {
       getList(data.nextId);
     }
   };

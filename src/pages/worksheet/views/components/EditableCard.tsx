@@ -2,6 +2,8 @@ import { forwardRef } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
 import worksheetAjax from 'src/api/worksheet';
+import type { WorksheetView } from 'src/pages/worksheet/types';
+import type { FormControl } from 'src/utils/controlTypes';
 import BaseCard from './BaseCard';
 
 const EditableCardWrap = styled.div`
@@ -34,28 +36,51 @@ const EditableCardWrap = styled.div`
   }
 `;
 
-const EditableCard = forwardRef((props, ref) => {
+type TitleUpdate = FormControl | { data: Record<string, FormControl['value']>; rowId?: string | undefined };
+
+interface EditableCardProps {
+  stateData?: { path?: unknown[] | undefined } | undefined;
+  data: { rowId?: string | undefined; [key: string]: unknown };
+  type?: string | undefined;
+  currentView: WorksheetView & { appId?: string | undefined; groupId?: string | undefined; projectId?: string | undefined };
+  updateTitleData?: { update(value: TitleUpdate): void }['update'] | undefined;
+  className?: string | undefined;
+  showNull?: boolean | undefined;
+  hoverShowAll?: boolean | undefined;
+  canDrag?: boolean | undefined;
+  isCharge?: boolean | undefined;
+  buttonsCheckStatus?: unknown;
+  allowCopy?: boolean | undefined;
+  allowRecreate?: boolean | undefined;
+  sheetSwitchPermit?: unknown;
+  editTitle?: (() => void) | undefined;
+  onCopySuccess?: ((event: { recordId?: string }) => void) | undefined;
+  onDelete?: ((event: { recordId?: string }) => void) | undefined;
+  onUpdate?: ((update: FormControl) => void) | undefined;
+}
+
+const EditableCard = forwardRef<HTMLDivElement, EditableCardProps>((props, ref) => {
   const { stateData = {}, data, type, currentView, updateTitleData } = props;
   const rowId = data.rowId;
   let { childType, viewControls } = currentView;
 
-  const updateRow = (controlItem, value) => {
+  const updateRow = (controlItem: FormControl, value: FormControl['value']) => {
     if (type === 'board') {
-      updateTitleData({ ...controlItem, value });
+      updateTitleData!({ ...controlItem, value });
       return;
     }
 
     let worksheetId = currentView.worksheetId;
 
     if (String(childType) === '2') {
-      const currentIndex = stateData.path.length - 1;
-      worksheetId = _.get(viewControls[currentIndex], 'worksheetId');
+      const currentIndex = stateData.path!.length - 1;
+      worksheetId = _.get(viewControls![currentIndex], 'worksheetId');
     }
 
     worksheetAjax.updateWorksheetRow({ rowId, worksheetId, newOldControl: [{ ...controlItem, value }] }).then(res => {
       if (res.data && res.resultCode === 1) {
-        const nextControl = { [controlItem.controlId]: value };
-        updateTitleData({ data: nextControl, rowId });
+        const nextControl = { [controlItem.controlId!]: value };
+        updateTitleData!({ data: nextControl, rowId });
       }
     });
   };

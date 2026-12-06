@@ -4,7 +4,7 @@ import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Dropdown } from 'ming-ui';
+import { Dropdown, Icon } from 'ming-ui';
 import { JOIN_TYPE } from '../config';
 import { ALL_OPERATION_TYPE_DATA, TYPE_DATA } from '../config';
 import { WrapL } from './style';
@@ -246,7 +246,7 @@ export default function Join(props) {
                   <DropWrap className={cx('joinDrop flexColumn alignItemsCenter Hand', { visible })}>
                     <div className="colorPrimary Bold">{typeData.txt}</div>
                     <div className={cx(`iconImg InlineBlock ${typeData.img}`)} style={{ width: 24, height: 24 }}></div>
-                    <i className="icon icon-arrow-down-border textDisabled" />
+                    <Icon icon="arrow-down-border" className="textDisabled" />
                   </DropWrap>
                 </Trigger>
               )}
@@ -339,8 +339,9 @@ export default function Join(props) {
               </div>
             )}
             {i > 0 && (
-              <i
-                className="icon icon-close closeBtn Hand Font16 mLeft5"
+              <Icon
+                icon="close"
+                className="closeBtn Hand Font16 mLeft5"
                 onClick={() => {
                   onUpdate({
                     ...node,
@@ -353,7 +354,7 @@ export default function Join(props) {
                     },
                   });
                 }}
-              ></i>
+              />
             )}
           </div>
         );
@@ -371,7 +372,7 @@ export default function Join(props) {
           });
         }}
       >
-        <i className="icon icon-add1 textPrimary mRight3" />
+        <Icon icon="add1" className="textPrimary mRight3" />
         {_l('条件')}
       </div>
     </WrapL>

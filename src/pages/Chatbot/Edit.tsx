@@ -59,7 +59,7 @@ const Wrap = styled.div`
       position: absolute;
       top: 0;
       left: 0;
-      background: #00000080;
+      background: var(--color-background-overlay);
       display: none;
     }
   }

@@ -46,7 +46,12 @@ const STATUS_INFO = {
   search: { text: _l('没有搜索结果'), icon: 'search' },
 };
 
-export default function ViewEmpty({ filters = {}, viewFilter = [] }) {
+type ViewEmptyProps = {
+  filters?: { keyWords?: string | undefined; filterControls?: unknown } | undefined;
+  viewFilter?: unknown[] | undefined;
+};
+
+export default function ViewEmpty({ filters = {}, viewFilter = [] }: ViewEmptyProps) {
   const getStatus = () => {
     if (filters.keyWords) return 'search';
     if (!isEmpty(filters.filterControls)) return 'filter';

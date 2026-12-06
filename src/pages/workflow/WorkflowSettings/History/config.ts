@@ -239,19 +239,19 @@ export const NODE_ICON = {
       106: _l('讨论通知触发'),
     },
     bgColor: {
-      1: '#ffa340',
+      1: 'var(--color-warning)',
       5: 'var(--color-info)',
       6: 'var(--color-info)',
-      7: '#4C7D9E',
-      8: '#4C7D9E',
-      9: '#4158DB',
-      17: '#4C7D9E',
+      7: 'var(--color-hr)',
+      8: 'var(--color-hr)',
+      9: 'var(--color-primary-dark)',
+      17: 'var(--color-hr)',
       20: 'var(--color-task)',
       21: 'var(--color-task)',
       23: 'var(--color-task)',
-      25: '#4C7D9E',
-      45: '#4C7D9E',
-      49: '#2196f3',
+      25: 'var(--color-hr)',
+      45: 'var(--color-hr)',
+      49: 'var(--color-primary)',
       106: 'var(--color-info)',
     },
   },
@@ -268,7 +268,7 @@ export const NODE_ICON = {
   approve: {
     icon: 'workflow_ea',
     text: _l('审批'),
-    bgColor: '#A00416',
+    bgColor: 'var(--color-error-solid)',
   },
   cc: {
     icon: 'send',
@@ -290,17 +290,17 @@ export const NODE_ICON = {
       8: _l('更新记录关注者'),
       20: _l('获得指定关联记录'),
     },
-    bgColor: '#FFA340',
+    bgColor: 'var(--color-warning)',
   },
   find: {
     icon: 'search',
     text: _l('获取单条数据'),
-    bgColor: '#FFA340',
+    bgColor: 'var(--color-warning)',
   },
   webhook: {
     icon: 'workflow_webhook',
     text: _l('发送 API 请求'),
-    bgColor: '#4c7d9e',
+    bgColor: 'var(--color-hr)',
   },
   formula: {
     icon: 'workflow_function',
@@ -320,27 +320,27 @@ export const NODE_ICON = {
   delay: {
     icon: 'workflow_delayed',
     text: _l('延时'),
-    bgColor: '#4c7d9e',
+    bgColor: 'var(--color-hr)',
   },
   records: {
     icon: 'transport',
     text: _l('获取多条数据'),
-    bgColor: '#FFA340',
+    bgColor: 'var(--color-warning)',
   },
   code: {
     icon: 'url',
     text: _l('代码块'),
-    bgColor: '#4c7d9e',
+    bgColor: 'var(--color-hr)',
   },
   link: {
     icon: 'link2',
     text: _l('获得链接'),
-    bgColor: '#4c7d9e',
+    bgColor: 'var(--color-hr)',
   },
   subprocess: {
     icon: 'subprocess',
     text: _l('子流程'),
-    bgColor: '#4c7d9e',
+    bgColor: 'var(--color-hr)',
   },
   push: {
     icon: 'interface_push',
@@ -350,7 +350,7 @@ export const NODE_ICON = {
   file: {
     icon: 'print',
     text: _l('获取记录打印文件'),
-    bgColor: '#4c7d9e',
+    bgColor: 'var(--color-hr)',
   },
   template: {
     icon: 'wechat',
@@ -360,37 +360,37 @@ export const NODE_ICON = {
   pbc: {
     icon: 'pbc',
     text: _l('封装业务流程(PBP)'),
-    bgColor: '#4c7d9e',
+    bgColor: 'var(--color-hr)',
   },
   jsonParse: {
     icon: 'task_custom_polymer',
     text: _l('JSON 解析'),
-    bgColor: '#4c7d9e',
+    bgColor: 'var(--color-hr)',
   },
   auth: {
     icon: 'key1',
     text: _l('API 连接与认证'),
-    bgColor: '#4c7d9e',
+    bgColor: 'var(--color-hr)',
   },
   parameter: {
     icon: 'input',
     text: _l('连接参数'),
-    bgColor: '#4c7d9e',
+    bgColor: 'var(--color-hr)',
   },
   apiPackage: {
     icon: 'connect',
     text: _l('API 连接与认证'),
-    bgColor: '#4c7d9e',
+    bgColor: 'var(--color-hr)',
   },
   api: {
     icon: 'api',
     text: _l('调用已集成 API'),
-    bgColor: '#4c7d9e',
+    bgColor: 'var(--color-hr)',
   },
   approveProcess: {
     icon: 'approval',
     text: _l('审批流程'),
-    bgColor: '#4158DB',
+    bgColor: 'var(--color-primary-dark)',
   },
   notice: {
     icon: 'notifications',
@@ -400,17 +400,17 @@ export const NODE_ICON = {
   snapshot: {
     icon: 'camera_alt',
     text: _l('获取页面快照'),
-    bgColor: '#4c7d9e',
+    bgColor: 'var(--color-hr)',
   },
   loop: {
     icon: 'arrow_loop',
     text: _l('循环'),
-    bgColor: '#4c7d9e',
+    bgColor: 'var(--color-hr)',
   },
   return: {
     icon: 'rounded_square',
     text: _l('中止流程'),
-    bgColor: '#F15B75',
+    bgColor: 'var(--color-calendar)',
   },
   aigc: {
     icon: {
@@ -463,15 +463,15 @@ export const NODE_ICON = {
       406: _l('查询记录'),
     },
     bgColor: {
-      1: '#ffa340',
-      2: '#ffa340',
+      1: 'var(--color-warning)',
+      2: 'var(--color-warning)',
       7: 'var(--color-info)',
       8: 'var(--color-info)',
-      10: '#ffa340',
-      17: '#4c7d9e',
-      42: '#4c7d9e',
-      107: '#ffa340',
-      406: '#ffa340',
+      10: 'var(--color-warning)',
+      17: 'var(--color-hr)',
+      42: 'var(--color-hr)',
+      107: 'var(--color-warning)',
+      406: 'var(--color-warning)',
     },
   },
   singleInfo: {

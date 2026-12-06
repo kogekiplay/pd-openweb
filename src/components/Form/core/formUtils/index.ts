@@ -1,8 +1,6 @@
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
 import _ from 'lodash';
 import moment from 'moment';
-import { getDefaultCode } from 'ming-ui/components/PhoneNumberInput/DialCodeSelect/utils';
-import { telIsValidNumber } from 'ming-ui/components/PhoneNumberInput/util';
 import { RELATE_RECORD_SHOW_TYPE } from 'worksheet/constants/enum';
 import { formatColumnToText } from 'src/pages/widgetConfig/util/data.js';
 import { transferValue } from 'src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/util';
@@ -66,6 +64,17 @@ import {
   stringValue,
   valueRecord,
 } from './valueBoundary';
+
+type PhoneValidation = Pick<typeof import('ming-ui/components/PhoneNumberInput/util'), 'getDefaultCode' | 'telIsValidNumber'>;
+let phoneValidation: PhoneValidation | undefined;
+
+export function registerPhoneValidation(implementation: PhoneValidation) {
+  phoneValidation = implementation;
+}
+
+export function needsPhoneValidation() {
+  return !phoneValidation;
+}
 
 function getTimeUnit(
   unit: string | undefined,
@@ -1064,12 +1073,14 @@ export const onValidator = ({
       const value = String(fieldValue || '').trim();
 
       // 手机
-      if (item.type === 3) {
+      if (item.type === 3 && value) {
+        if (!phoneValidation) throw new Error('Phone validation support has not been loaded');
+        const { getDefaultCode, telIsValidNumber } = phoneValidation;
         const defaultArea = parsedRecord(item.advancedSetting?.['defaultarea'] || '{}');
         const defaultCountry = stringValue(defaultArea['iso2']) || md.global.Config.DefaultRegion || 'cn';
         // 裸默认值按字段显示的默认区号校验，避免沿用全局实例的历史区号。
-        const phoneValue = value && !value.startsWith('+') ? `${getDefaultCode(defaultCountry)}${value}` : value;
-        errorType = !value || telIsValidNumber(phoneValue) ? '' : FORM_ERROR_TYPE.MOBILE_PHONE;
+        const phoneValue = value.startsWith('+') ? value : `${getDefaultCode(defaultCountry)}${value}`;
+        errorType = telIsValidNumber(phoneValue) ? '' : FORM_ERROR_TYPE.MOBILE_PHONE;
       }
 
       // 座机

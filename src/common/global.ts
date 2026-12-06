@@ -2,7 +2,6 @@ import baseAxios from 'axios';
 import type { InternalAxiosRequestConfig } from 'axios';
 import AES from 'crypto-js/aes';
 import CryptoCore from 'crypto-js/core';
-import localForage from 'localforage';
 import _, { get, isFunction, isObject, replace, some } from 'lodash';
 import moment from 'moment';
 import qs from 'query-string';
@@ -683,6 +682,8 @@ const getLocalizationKey = (
 /**
  * 插入本地化存储数据
  */
+const loadLocalizationCache = () => import('localforage').then(module => module.default);
+
 const canUseLocalizationCache = () => !_.get(window, 'shareState.shareId') && !window.isWeiXin && !window.isWxWork;
 
 const insertLocalData = ({
@@ -697,11 +698,15 @@ const insertLocalData = ({
   if (['Worksheet_GetWorksheetInfo', 'Worksheet_GetWorksheetById'].includes(key) && !_.get(data, 'views.length'))
     return;
 
+  const write = (version: string | undefined) => {
+    const time = moment().format('YYYY-MM-DD HH:mm:ss');
+    return loadLocalizationCache().then(cache => cache.setItem(`${key}_${sourceId}`, { version, data, time }));
+  };
   if (version) {
-    localForage.setItem(`${key}_${sourceId}`, { version, data, time: moment().format('YYYY-MM-DD HH:mm:ss') });
+    void write(version);
   } else {
     versionApi.getVersion({ moduleType, sourceId }).then(({ version }) => {
-      localForage.setItem(`${key}_${sourceId}`, { version, data, time: moment().format('YYYY-MM-DD HH:mm:ss') });
+      void write(version);
     });
   }
 };
@@ -737,8 +742,9 @@ window.clearLocalDataTime = ({
 
   if (!localKeys.length) return;
 
-  localKeys.forEach(localKey => {
-    localForage.getItem<unknown>(localKey).then<unknown>(rawCache => {
+  localKeys.forEach(async localKey => {
+    const localForage = await loadLocalizationCache();
+    await localForage.getItem<unknown>(localKey).then<unknown>(rawCache => {
       let localSource;
       try {
         localSource = parseCacheEnvelope(rawCache);
@@ -945,6 +951,7 @@ export function requestApi(
 
       try {
         if (canUseLocalizationCache() && key && sourceId) {
+          const localForage = await loadLocalizationCache();
           const localSource = parseCacheEnvelope(await localForage.getItem<unknown>(`${key}_${sourceId}`));
 
           if (localSource && !localStorage.getItem('IS_DEV_MODE')) {

@@ -2,7 +2,15 @@ import { Checkbox } from 'ming-ui';
 import { getControlTypeName } from '../../../utils';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default ({ data, controls, showRequired, updateSource, hideControlType }) => {
+interface ParameterListProps {
+  data?: FormControl[];
+  controls?: (FormControl & { value?: React.ReactNode })[];
+  showRequired?: boolean;
+  updateSource?: (patch: { controls: FormControl[] }) => void;
+  hideControlType?: boolean;
+}
+
+export default ({ data, controls, showRequired, updateSource, hideControlType }: ParameterListProps) => {
   return (
     <div className="mTop15 webhookBox">
       <div className="webhookHeader flexRow">
@@ -25,7 +33,7 @@ export default ({ data, controls, showRequired, updateSource, hideControlType })
                   <Checkbox
                     checked={item.required}
                     onClick={(checked: boolean) => {
-                      const newControls: FormControl[] = [].concat(data);
+                      const newControls: FormControl[] = ([] as FormControl[]).concat(data!);
 
                       newControls.forEach(o => {
                         if (o.controlId === item.controlId) {
@@ -33,7 +41,7 @@ export default ({ data, controls, showRequired, updateSource, hideControlType })
                         }
                       });
 
-                      updateSource({ controls: newControls });
+                      updateSource!({ controls: newControls });
                     }}
                   />
                 </div>

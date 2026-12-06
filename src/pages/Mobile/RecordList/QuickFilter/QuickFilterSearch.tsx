@@ -10,13 +10,12 @@ import Search from './Search';
 const SearchWrapper = styled.div`
   background-color: var(--color-background-secondary);
   .filterStepListWrapper {
-    -webkit-overflow-scrolling: touch;
     position: inherit;
   }
   &.fixedMobileQuickFilter {
     position: fixed;
-    bottom: 20px;
-    left: 16px;
+    bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+    left: calc(var(--space-4) + env(safe-area-inset-left, 0px));
     width: 40px;
     height: 40px;
     border-radius: var(--radius-circle);
@@ -26,7 +25,7 @@ const SearchWrapper = styled.div`
     z-index: 2;
     display: flex !important;
     &.bottom70 {
-      bottom: 70px;
+      bottom: calc(70px + env(safe-area-inset-bottom, 0px));
     }
     > div {
       margin: 0;

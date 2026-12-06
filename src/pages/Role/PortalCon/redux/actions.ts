@@ -3,8 +3,17 @@ import { pageSizeForPortal } from 'src/pages/Role/PortalCon/tabCon/config';
 import { translatePortalRoleOptions } from 'src/pages/Role/PortalCon/tabCon/util-pure';
 import type { AppDispatch, GetState } from 'src/redux/types';
 
+type PortalState = ReturnType<GetState>['portal'];
+type FastFilter = NonNullable<PortalState['fastFilters']>[number] & { value?: unknown; values?: unknown[] };
+type AccountSelection = { rowIds: string[]; cb?: (() => void) | undefined };
+export interface PortalSorter {
+  field?: string | undefined;
+  column?: { type?: number | undefined } | undefined;
+  order?: string | undefined;
+}
+
 export const getControls = (appId: string, projectId: string) => {
-  return dispatch => {
+  return (dispatch: AppDispatch) => {
     dispatch(
       setBaseInfo({
         appId,
@@ -18,7 +27,7 @@ export const getControls = (appId: string, projectId: string) => {
 };
 
 export const getCount = (appId: string) => {
-  return dispatch => {
+  return (dispatch: AppDispatch) => {
     externalPortalAjax.getExAccountCategoryCount({ appId }).then(res => {
       const { commonCount = 0, unApproveCount = 0, roleMemberStatistics } = res;
       dispatch({
@@ -38,7 +47,7 @@ export const getCount = (appId: string) => {
 };
 
 //控件
-export const setBaseInfo = data => {
+export const setBaseInfo = (data: Partial<PortalState['baseInfo']>) => {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { portal } = getState();
     const { baseInfo } = portal;
@@ -53,35 +62,35 @@ export const setBaseInfo = data => {
 };
 
 //控件
-export const setControls = data => {
-  return dispatch => {
+export const setControls = (data: PortalState['controls']) => {
+  return (dispatch: AppDispatch) => {
     dispatch({ type: 'UPDATE_CONTROLS', data });
   };
 };
 
 //设置
-export const setControlsSetting = data => {
-  return dispatch => {
+export const setControlsSetting = (data: unknown) => {
+  return (dispatch: AppDispatch) => {
     dispatch({ type: 'UPDATE_CONTROLS_SETTING', data });
   };
 };
 
 //成员
-export const setList = data => {
-  return dispatch => {
+export const setList = (data: PortalState['list']) => {
+  return (dispatch: AppDispatch) => {
     dispatch({ type: 'UPDATE_LIST', data });
   };
 };
 
 //成员count
-export const setCount = data => {
-  return dispatch => {
+export const setCount = (data: number) => {
+  return (dispatch: AppDispatch) => {
     dispatch({ type: 'UPDATE_LIST_COUNT', data });
   };
 };
 
 //更新用户数据 角色
-export const updateListByRoleid = ({ roleId = '', rowIds = [] }, cb) => {
+export const updateListByRoleid = ({ roleId = '', rowIds = [] }: { roleId?: string | undefined; rowIds?: string[] | undefined }, cb?: () => void) => {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { portal } = getState();
     const { baseInfo, list } = portal;
@@ -115,7 +124,7 @@ export const updateListByRoleid = ({ roleId = '', rowIds = [] }, cb) => {
 };
 
 //激活用户
-export const activateExAccounts = ({ rowIds, cb }) => {
+export const activateExAccounts = ({ rowIds, cb }: AccountSelection) => {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { portal } = getState();
     const { baseInfo = {}, list = [] } = portal;
@@ -148,7 +157,7 @@ export const activateExAccounts = ({ rowIds, cb }) => {
 };
 
 //更新用户数据 状态
-export const updateListByStatus = ({ newState, rowIds, cb }) => {
+export const updateListByStatus = ({ newState, rowIds, cb }: AccountSelection & { newState: number }) => {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { portal } = getState();
     const { baseInfo = {}, list = [] } = portal;
@@ -181,7 +190,7 @@ export const updateListByStatus = ({ newState, rowIds, cb }) => {
 };
 
 export const changePageIndex = (index: number) => {
-  return dispatch => {
+  return (dispatch: AppDispatch) => {
     dispatch({ type: 'UPDATE_INDEX', data: index });
     if (index === 1) {
       dispatch(setList([]));
@@ -191,7 +200,7 @@ export const changePageIndex = (index: number) => {
 };
 
 export const getPortalRoleList = (appId: string) => {
-  return dispatch => {
+  return (dispatch: AppDispatch) => {
     dispatch({ type: 'UPDATE_LOADING', data: true });
     externalPortalAjax
       .getExRoles({
@@ -204,33 +213,33 @@ export const getPortalRoleList = (appId: string) => {
   };
 };
 
-export const setPortalRoleList = res => {
-  return dispatch => {
+export const setPortalRoleList = (res: unknown) => {
+  return (dispatch: AppDispatch) => {
     dispatch({ type: 'UPDATE_ROLELIST', data: res });
   };
 };
 
-export const setDefaultRole = data => {
-  return dispatch => {
+export const setDefaultRole = (data: unknown) => {
+  return (dispatch: AppDispatch) => {
     dispatch({ type: 'UPDATE_DEFAULTROLE', data: data });
   };
 };
 
-export const setHideIds = list => {
-  return dispatch => {
+export const setHideIds = (list: string[]) => {
+  return (dispatch: AppDispatch) => {
     dispatch({ type: 'UPDATE_HIDEIDS', data: list });
   };
 };
 
-export const setFilter = data => {
-  return dispatch => {
+export const setFilter = (data: PortalState['filters']) => {
+  return (dispatch: AppDispatch) => {
     dispatch({ type: 'UPDATE_FILTERS', data });
   };
 };
 
 //快速筛选
-export const setFastFilters = data => {
-  return dispatch => {
+export const setFastFilters = (data?: FastFilter | null) => {
+  return (dispatch: AppDispatch) => {
     dispatch(setFastFiltersData(data));
     dispatch(changePageIndex(1));
     dispatch(getList());
@@ -238,7 +247,7 @@ export const setFastFilters = data => {
 };
 
 //快速筛选参数
-export const setFastFiltersData = data => {
+export const setFastFiltersData = (data?: FastFilter | null) => {
   return (dispatch: AppDispatch, getState: GetState) => {
     if (!data) {
       dispatch({
@@ -276,7 +285,7 @@ export const setFastFiltersData = data => {
 };
 
 export const setDefaultFastFilters = () => {
-  return dispatch => {
+  return (dispatch: AppDispatch) => {
     dispatch({
       type: 'UPDATE_FASTFILTERS',
       data: [],
@@ -284,28 +293,28 @@ export const setDefaultFastFilters = () => {
   };
 };
 
-export const setSortControls = (data, cb: () => void) => {
-  return dispatch => {
+export const setSortControls = (data: PortalState['sortControls'], cb?: () => void) => {
+  return (dispatch: AppDispatch) => {
     dispatch({ type: 'UPDATE_SORTCONTROLS', data });
     cb && cb();
   };
 };
 
-export const setKeyWords = data => {
-  return dispatch => {
+export const setKeyWords = (data: string) => {
+  return (dispatch: AppDispatch) => {
     dispatch({ type: 'UPDATE_KEYWORDS', data });
   };
 };
 
-export const setTelFilters = data => {
-  return dispatch => {
+export const setTelFilters = (data: string) => {
+  return (dispatch: AppDispatch) => {
     dispatch({ type: 'UPDATE_TELFILTERS', data });
   };
 };
 
 //排序
-export const handleChangeSort = (sorter, PotralStatus = 0) => {
-  return dispatch => {
+export const handleChangeSort = (sorter: PortalSorter, PotralStatus = 0) => {
+  return (dispatch: AppDispatch) => {
     const { field, column, order } = sorter;
 
     if (!order) {
@@ -320,7 +329,7 @@ export const handleChangeSort = (sorter, PotralStatus = 0) => {
           [
             {
               controlId: field,
-              datatype: column.type,
+              datatype: column!.type,
               isAsc: order === 'ascend',
             },
           ],
@@ -350,7 +359,7 @@ const getFilterTels = (telFilters: string) => {
 
 let ajaxFn: ApiResult | null = null;
 
-export const getList = (PotralStatus = 0, cb?) => {
+export const getList = (PotralStatus = 0, cb?: () => void) => {
   return (dispatch: AppDispatch, getState: GetState) => {
     dispatch({ type: 'UPDATE_LOADING', data: true });
     const { portal } = getState();
@@ -407,14 +416,14 @@ export const getList = (PotralStatus = 0, cb?) => {
 
 // 快捷标签只用来切当前角色；不传 roleId 时落到 'all'
 export const setQuickTag = (data: { roleId?: string } = {}) => {
-  return dispatch => {
+  return (dispatch: AppDispatch) => {
     dispatch({ type: 'UPDATE_QUICKTAG', data });
     dispatch(setRoleId(data.roleId || 'all'));
   };
 };
 
 export const setRoleId = (data: string) => {
-  return dispatch => {
+  return (dispatch: AppDispatch) => {
     dispatch({ type: 'UPDATE_DEFAULT_ROLEID', data });
   };
 };

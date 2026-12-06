@@ -13,6 +13,7 @@
     background-color: var(--color-background-primary);
 
     .selectedItem {
+      position: relative;
       display: flex;
       align-items: center;
       border-radius: var(--radius-pill);
@@ -23,12 +24,25 @@
       float: left;
       font-size: var(--font-sm);
 
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -6px 0;
+      }
+
       .curSelected {
         max-width: 200px;
       }
     }
     .icon {
+      position: relative;
+      z-index: 1;
       margin-left: 5px;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -10px;
+      }
     }
   }
 
@@ -36,9 +50,6 @@
     .adm-list-body,
     .adm-list-body-inner {
       height: 100%;
-    }
-    .avtive {
-      color: var(--color-primary-text);
     }
   }
 

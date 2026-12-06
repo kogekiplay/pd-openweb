@@ -3,13 +3,28 @@ import cx from 'classnames';
 import _ from 'lodash';
 
 // 'inputFullname',//账户名
-export default function (props) {
+interface FullNameWarning {
+  tipDom?: string | undefined;
+  noErr?: boolean | undefined;
+  warnTxt?: string | undefined;
+}
+
+interface FullNameProps {
+  warnList?: FullNameWarning[] | undefined;
+  fullName?: string | undefined;
+  onChange?: ((update: { fullName?: string; focusDiv: string; warnList?: FullNameWarning[] }) => void) | undefined;
+  focusDiv?: string | undefined;
+  accountTxtType?: number | undefined;
+  accountTxt?: string | undefined;
+}
+
+export default function (props: FullNameProps) {
   const { warnList = [], fullName, onChange = () => {}, focusDiv, accountTxtType, accountTxt } = props;
   const warn = _.find(warnList, it => it.tipDom === 'inputFullname');
   const InputRef = useRef<HTMLInputElement>(null);
 
   const getTxt = () => {
-    let txt = _l('用户名');
+    let txt: string | undefined = _l('用户名');
 
     switch (accountTxtType) {
       case 10:
@@ -59,7 +74,7 @@ export default function (props) {
         <div
           className="title"
           onClick={() => {
-            InputRef.current.focus();
+            InputRef.current!.focus();
           }}
         >
           {getTxt()}

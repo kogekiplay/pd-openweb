@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import homeAppApi from 'api/homeApp';
 import cx from 'classnames';
@@ -7,13 +7,14 @@ import styled from 'styled-components';
 import { LoadDiv } from 'ming-ui';
 import appManagementApi from 'src/api/appManagement';
 import worksheet from 'src/api/worksheet';
-import MobileSingleView from 'mobile/components/SingleView';
-import SingleView from 'worksheet/common/SingleView';
 import preall from 'src/common/preall';
 import { applyAppTheme, resetToPlatformTheme } from 'src/common/theme/applyThemeVars';
 import socketInit from 'src/socket';
 import { getTranslateInfo } from 'src/utils/app';
 import { browserIsMobile } from 'src/utils/common';
+
+const MobileSingleView = lazy(() => import(/* webpackChunkName: 'viewembed-mobile-view' */ 'mobile/components/SingleView'));
+const SingleView = lazy(() => import(/* webpackChunkName: 'viewembed-desktop-view' */ 'worksheet/common/SingleView'));
 
 const Con = styled.div`
   height: 100%;
@@ -38,7 +39,7 @@ export default function ViewLand() {
   $('body').addClass('fixedScreen');
   const pathname = location.pathname.split('/').slice(-3);
   const [appId, worksheetId, viewId] = pathname;
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [showHeader, setShowHeader] = useState(true);
   const [worksheetInfo, setWorksheetInfo] = useState<
     { worksheetName: string | undefined; viewName: string; appColor: string | undefined } | undefined
@@ -85,7 +86,6 @@ export default function ViewLand() {
     };
 
     socketInit();
-    setLoading(true);
     window.hideColumnHeadFilter = true;
     load();
 
@@ -106,25 +106,27 @@ export default function ViewLand() {
   }
 
   return (
-    <Con>
-      <Component
-        showPageTitle
-        showHeader={showHeader}
-        headerLeft={
-          !!worksheetInfo && (
-            <div
-              className={cx('Font16 bold flexRow alignItemsCenter ellipsis', { mLeft24: !isMobile })}
-              style={{ minWidth: 0 }}
-            >
-              {`${worksheetInfo.worksheetName}-${worksheetInfo.viewName}`}
-            </div>
-          )
-        }
-        appId={appId}
-        worksheetId={worksheetId}
-        viewId={viewId}
-      />
-    </Con>
+    <Suspense fallback={<LoadDiv />}>
+      <Con>
+        <Component
+          showPageTitle
+          showHeader={showHeader}
+          headerLeft={
+            !!worksheetInfo && (
+              <div
+                className={cx('Font16 bold flexRow alignItemsCenter ellipsis', { mLeft24: !isMobile })}
+                style={{ minWidth: 0 }}
+              >
+                {`${worksheetInfo.worksheetName}-${worksheetInfo.viewName}`}
+              </div>
+            )
+          }
+          appId={appId}
+          worksheetId={worksheetId}
+          viewId={viewId}
+        />
+      </Con>
+    </Suspense>
   );
 }
 

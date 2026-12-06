@@ -136,7 +136,7 @@ export const HoverButton = styled(Button)`
   }
   &.operates-standard:hover {
     &::before {
-      background-color: rgba(0, 0, 0, 0.12);
+      background-color: var(--color-overlay-ink-12);
     }
   }
 `;

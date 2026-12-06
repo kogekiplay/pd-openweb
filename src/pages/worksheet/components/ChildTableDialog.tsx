@@ -15,7 +15,8 @@ import type {
   ChildTableRefresh,
 } from 'worksheet/components/ChildTable/publicTypes';
 import { ROW_HEIGHT } from 'worksheet/constants/enum';
-import { onValidator } from 'src/components/Form/core/formUtils';
+import { getDefaultCode, telIsValidNumber } from 'ming-ui/components/PhoneNumberInput/util';
+import { onValidator, registerPhoneValidation } from 'src/components/Form/core/formUtils';
 import type { FormQueryConfig } from 'src/components/Form/core/queryTypes';
 import type { FormRule } from 'src/components/Form/core/types';
 import { formatControlToServer } from 'src/components/Form/core/utils';
@@ -24,6 +25,8 @@ import { getSubListErrorOfStore } from 'src/pages/worksheet/components/ChildTabl
 import { emitter } from 'src/utils/common';
 import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 import type { FieldStoreMasterData } from 'src/utils/subListStoreTypes';
+
+registerPhoneValidation({ getDefaultCode, telIsValidNumber });
 
 const Con = styled.div`
   width: 100%;

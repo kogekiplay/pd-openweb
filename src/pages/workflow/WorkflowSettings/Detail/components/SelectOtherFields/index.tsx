@@ -3,7 +3,7 @@ import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { MenuItem } from 'ming-ui';
+import { Icon, MenuItem } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import flowNode from '../../../../api/flowNode';
 import SelectGlobalVar from 'src/pages/Admin/app/globalVariable/components/SelectGlobalVarDialog';
@@ -216,7 +216,7 @@ export default class SelectOtherFields extends Component<SelectOtherFieldsProps,
     return (
       <ul className="flowDetailUserList">
         <MenuItem
-          icon={<i className="icon-global_variable" />}
+          icon={<Icon icon="global_variable" />}
           onClick={() => {
             SelectGlobalVar({
               projectId,
@@ -310,7 +310,7 @@ export default class SelectOtherFields extends Component<SelectOtherFieldsProps,
     return (
       <ul className={cx('flowDetailUserList clearAllFields', { BorderTopGrayC: !disabledInterface })}>
         <MenuItem
-          icon={<i className="icon-workflow_empty" />}
+          icon={<Icon icon="workflow_empty" />}
           onClick={() => {
             this.props.handleFieldClick({
               fieldValue: item.type === 26 || item.type === 27 ? '[]' : '',
@@ -348,13 +348,10 @@ export default class SelectOtherFields extends Component<SelectOtherFieldsProps,
               this.getFlowNodeAppDtos();
             }}
           >
-            <i
-              className={
-                // fieldValue 没有时原来是 test(undefined)，即拿字符串 'undefined' 去匹配，结果同样是 false
-                item.fieldValueId || /\$.*\$/.test(item.fieldValue ?? '')
-                  ? 'icon-workflow_ok colorPrimary'
-                  : 'icon-workflow_other'
-              }
+            <Icon
+              // fieldValue 没有时原来是 test(undefined)，即拿字符串 'undefined' 去匹配，结果同样是 false
+              icon={item.fieldValueId || /\$.*\$/.test(item.fieldValue ?? '') ? 'workflow_ok' : 'workflow_other'}
+              className={cx({ colorPrimary: item.fieldValueId || /\$.*\$/.test(item.fieldValue ?? '') })}
             />
           </div>
         </Tooltip>

@@ -12,10 +12,7 @@ import tailwindIcon from './tailwind.svg';
 import vueIcon from './vue.svg';
 
 const Wrap = styled.div`
-  --tabCon-bg: #e0efff;
-  [data-theme='dark'] & {
-    --tabCon-bg: #063554;
-  }
+  --tabCon-bg: var(--color-primary-bg);
   li {
     .leftLine {
       width: 1px;
@@ -101,13 +98,6 @@ const OPTIONS = [
     iconTxt: 'react',
     color: '#61DAFB',
   },
-  // {
-  //   text: _l('Typescript 基础示例模板'),
-  //   template: 'TypeScript',
-  //   value: 2,
-  //   iconTxt: 'TS',
-  // color:'#0288D1'
-  // },
   {
     text: _l('JavaScript 基础示例模板'),
     template: 'JavaScript',

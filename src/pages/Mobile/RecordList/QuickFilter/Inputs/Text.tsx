@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
@@ -39,7 +40,18 @@ const SearchTypeWrap = styled.div`
   }
 `;
 
-export default function Text(props) {
+interface TextFilterProps {
+  viewId?: string | undefined;
+  values?: string[] | undefined;
+  control: { controlName?: string | undefined; [key: string]: unknown };
+  filterType: number;
+  advancedSetting: { allowscan?: string | undefined; [key: string]: unknown };
+  onChange: (value: { values: string[]; advancedSetting: Record<string, unknown> }, options: object) => void;
+  showTextAdvanced?: boolean | undefined;
+  projectId?: string | undefined;
+}
+
+export default function Text(props: TextFilterProps) {
   const { viewId, values = [], control, filterType, advancedSetting, onChange, showTextAdvanced = true } = props;
   const [isExact, setIsExact] = useState(false);
   const [isCaseSensitive, setIsCaseSensitive] = useState(false);
@@ -75,7 +87,7 @@ export default function Text(props) {
           <InputCon
             placeholder={_l('请输入')}
             value={values.join(' ')}
-            onChange={e => {
+            onChange={(e: ChangeEvent<HTMLInputElement>) => {
               const value = e.target.value;
 
               if (filterType === FILTER_CONDITION_TYPE.TEXT_ALLCONTAIN) {
@@ -91,7 +103,7 @@ export default function Text(props) {
                 projectId={props.projectId}
                 scantype="0"
                 control={props.control || {}}
-                onChange={value => handleChange({ values: [value] })}
+                onChange={(value: string) => handleChange({ values: [value] })}
               />
             </div>
           )}

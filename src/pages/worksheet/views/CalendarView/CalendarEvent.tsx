@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Popover } from 'antd';
 import _ from 'lodash';
@@ -15,10 +16,53 @@ import { embedUrlSegment } from 'src/pages/worksheet/views/CustomWidgetView/valu
 import { getRecordAttachments } from 'src/pages/worksheet/views/util.js';
 import { RENDER_RECORD_NECESSARY_ATTR } from 'src/pages/worksheet/views/util.js';
 import { getAdvanceSetting, isTimeStyle } from 'src/utils/control';
-import type { FormControl } from 'src/utils/controlTypes';
+import type { FormControl, RecordRow } from 'src/utils/controlTypes';
+import type { WorksheetBase, WorksheetInfo, WorksheetView } from 'src/pages/worksheet/types';
 import { getRecordColorConfig } from 'src/utils/record';
 import { CARD_WIDTH } from './constants';
 import { isEmojiCharacter } from './util';
+
+type CalendarRow = RecordRow & {
+  allowdelete?: boolean | undefined;
+  info?: { begin?: string; end?: string; startData?: FormControl; endData?: FormControl } | undefined;
+};
+
+interface EventMountArg {
+  el: HTMLElement;
+  event: { allDay: boolean; extendedProps?: unknown; _def?: { extendedProps?: CalendarRow } };
+}
+
+interface CalendarEventColors {
+  stringColor?: string | undefined;
+  backgroundColor?: string | undefined;
+  borderColor?: string | undefined;
+  textColor?: string | undefined;
+  recordColor?: unknown;
+}
+
+type CalendarRecordView = WorksheetView & { coverCid?: string | undefined };
+
+interface CalendarCardContext {
+  info: EventMountArg;
+  currentView: CalendarRecordView;
+  controls: FormControl[];
+  worksheetInfo: WorksheetInfo;
+  base: WorksheetBase;
+  sheetSwitchPermit: Parameters<typeof isOpenPermit>[1];
+  isCharge: boolean;
+  eventClick: () => void;
+  getButtonsCheckStatus: () => unknown;
+}
+
+interface CalendarCardActions {
+  sheetButtons?: unknown[] | undefined;
+  printList?: unknown[] | undefined;
+  views?: WorksheetView[] | undefined;
+  refresh: () => void;
+  refreshEventList: () => void;
+}
+
+type CalendarCardProps = CalendarCardContext & CalendarCardActions & { isMove?: boolean | undefined };
 
 const EventCardContent = ({
   info,
@@ -33,9 +77,9 @@ const EventCardContent = ({
   eventClick,
   getButtonsCheckStatus,
   ...props
-}) => {
+}: CalendarCardProps) => {
   // 准备卡片数据
-  const item = _.cloneDeep(_.get(info, 'event.extendedProps'));
+  const item = _.cloneDeep(_.get(info, 'event.extendedProps')) as unknown as CalendarRow;
 
   if (item?.info?.begin && item[item.info.begin]) {
     item[item.info.begin] = isTimeStyle(_.get(item, 'info.startData'))
@@ -48,10 +92,10 @@ const EventCardContent = ({
   }
 
   const coverCid = currentView.coverCid || _.get(worksheetInfo, 'advancedSetting.coverid');
-  let formData = controls.map((o: FormControl) => ({ ...o, value: item[o.controlId] }));
-  const { coverImage, allAttachments } = getRecordAttachments(item[coverCid]);
+  let formData = controls.map((o: FormControl) => ({ ...o, value: item[o.controlId!] }));
+  const { coverImage, allAttachments } = getRecordAttachments(item[coverCid!]);
   const { viewId, appId, worksheetId, groupId } = base;
-  let coverData = { ...(controls.find((it: FormControl) => it.controlId === coverCid) || {}), value: item[coverCid] };
+  let coverData = { ...(controls.find((it: FormControl) => it.controlId === coverCid) || {}), value: item[coverCid!] };
 
   if (coverData.type === 45) {
     let dataSource = transferValue(coverData.value);
@@ -80,7 +124,7 @@ const EventCardContent = ({
     coverData = { ...coverData, value: urlList.join('') };
   }
 
-  const formDataForCard = row => {
+  const formDataForCard = (row: RecordRow) => {
     const { displayControls = [] } = currentView;
     const parsedRow = row;
     const arr = [];
@@ -90,7 +134,7 @@ const EventCardContent = ({
     if (titleControl) {
       arr.push({
         ..._.pick(titleControl, RENDER_RECORD_NECESSARY_ATTR),
-        value: parsedRow[titleControl.controlId],
+        value: parsedRow[titleControl.controlId!],
       });
     }
 
@@ -117,7 +161,7 @@ const EventCardContent = ({
     allowEdit: false,
     allowDelete: item.allowdelete,
     rawRow: item,
-    recordColorConfig: getRecordColorConfig(currentView),
+    recordColorConfig: getRecordColorConfig(currentView as Parameters<typeof getRecordColorConfig>[0]),
     fields: formDataForCard(item),
     formData,
     rowId: item.rowid,
@@ -183,14 +227,14 @@ const EventCard = ({
   isMove,
   getButtonsCheckStatus,
   ...props
-}) => {
+}: CalendarCardProps) => {
   const { event, el } = info;
   const eventEl = el;
   const [visible, setVisible] = useState(false);
   const [offsetX, setOffsetX] = useState(0);
   const hoverRef = useRef<HTMLDivElement | null>(null);
 
-  const { stringColor, backgroundColor, borderColor, textColor, recordColor } = _.get(event, 'extendedProps', {});
+  const { stringColor, backgroundColor, borderColor, textColor, recordColor } = _.get(event, 'extendedProps', {}) as CalendarEventColors;
   const colortype = getAdvanceSetting(currentView).colortype || RECORD_COLOR_SHOW_TYPE.BG;
 
   useEffect(() => {
@@ -198,10 +242,10 @@ const EventCard = ({
       eventEl.style.cursor = 'not-allowed';
     }
 
-    const titleEl = eventEl.querySelector('.fc-event-title');
+    const titleEl = eventEl.querySelector<HTMLElement>('.fc-event-title');
 
     if (titleEl) {
-      titleEl.style.setProperty('color', textColor, 'important');
+      titleEl.style.setProperty('color', textColor!, 'important');
       const mark = _.get(event, ['extendedProps', 'mark']);
       const title = _.get(event, 'title', '');
 
@@ -242,7 +286,7 @@ const EventCard = ({
     }
 
     ['Top', 'Bottom', 'Left', 'Right'].forEach(side => {
-      eventEl.style[`border${side}`] = `1px solid ${borderColor}`;
+      eventEl.style[`border${side}` as 'borderTop' | 'borderBottom' | 'borderLeft' | 'borderRight'] = `1px solid ${borderColor}`;
     });
     eventEl.style.setProperty('background-color', 'var(--color-background-primary)', 'important');
     if (colortype !== RECORD_COLOR_SHOW_TYPE.LINE || !recordColor) {
@@ -260,7 +304,7 @@ const EventCard = ({
     }
   }, [eventEl, event, currentView, info, stringColor, backgroundColor, borderColor, colortype, recordColor]);
 
-  const handleMouseMove = e => {
+  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     if (!hoverRef.current) return;
 
     const timebarRect = hoverRef.current.getBoundingClientRect();
@@ -290,9 +334,9 @@ const EventCard = ({
           currentView={{
             ...currentView,
             displayControls: _.uniq([
-              _.get(info, 'event._def.extendedProps.info.begin'),
-              _.get(info, 'event._def.extendedProps.info.end'),
-              ...currentView.displayControls,
+              _.get(info, 'event._def.extendedProps.info.begin')!,
+              _.get(info, 'event._def.extendedProps.info.end')!,
+              ...currentView.displayControls!,
             ]),
           }}
           controls={controls}
@@ -342,17 +386,17 @@ const EventCard = ({
 };
 
 export const eventDidMount = (
-  info,
-  currentView,
-  controls,
-  worksheetInfo,
-  base,
-  sheetSwitchPermit,
+  info: EventMountArg,
+  currentView: CalendarRecordView,
+  controls: FormControl[],
+  worksheetInfo: WorksheetInfo,
+  base: WorksheetBase,
+  sheetSwitchPermit: CalendarCardContext['sheetSwitchPermit'],
   isCharge: boolean,
-  props,
+  props: CalendarCardActions,
   eventClick: () => void,
-  isMove,
-  getButtonsCheckStatus,
+  isMove: boolean | undefined,
+  getButtonsCheckStatus: CalendarCardContext['getButtonsCheckStatus'],
 ) => {
   const container = document.createElement('div');
   container.className = `custom-card-container_${_.get(info, 'event.extendedProps.rowid')}`;

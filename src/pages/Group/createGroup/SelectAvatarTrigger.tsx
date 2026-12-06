@@ -10,9 +10,7 @@ const PopupWrap = styled.div`
   border-radius: var(--radius-sm);
   text-align: left;
   width: 400px;
-  box-shadow:
-    0 5px 11px 0 rgba(0, 0, 0, 0.12),
-    0 4px 15px 0 rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-lg);
 
   .settingPictureLayerTitle {
     font-size: var(--font-sm);

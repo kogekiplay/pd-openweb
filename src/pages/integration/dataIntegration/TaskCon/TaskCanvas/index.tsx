@@ -224,7 +224,8 @@ class TaskCanvas extends Component<any, any> {
     const name = 'scrennshot' + '.png';
 
     try {
-      domtoimage.toBlob(copyDom, { bgcolor: '#f5f5f5', width: width, height: height }).then(function (blob) {
+      const bgcolor = getComputedStyle(document.body).getPropertyValue('--color-background-tertiary').trim();
+      domtoimage.toBlob(copyDom, { bgcolor, width: width, height: height }).then(function (blob) {
         saveAs(blob, name);
         document.querySelector('body').removeChild(copyDom);
       });

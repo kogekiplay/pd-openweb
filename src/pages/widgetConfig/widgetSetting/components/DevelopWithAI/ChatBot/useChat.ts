@@ -9,8 +9,10 @@ class ChunkLoader {
   declare interval: number;
   declare isProcessing: boolean;
   declare decoder: TextDecoder;
+  declare buffer: string;
+  declare feedFn: (chunk: string) => void;
 
-  constructor(feedFn, chunkSize = 4, interval = 30) {
+  constructor(feedFn: (chunk: string) => void, chunkSize = 4, interval = 30) {
     this.feedFn = feedFn;
     this.chunkSize = chunkSize;
     this.interval = interval;
@@ -19,7 +21,7 @@ class ChunkLoader {
     this.decoder = new TextDecoder();
   }
 
-  async feed(data) {
+  async feed(data: string | BufferSource) {
     const text = typeof data === 'string' ? data : this.decoder.decode(data, { stream: true });
     this.buffer += text;
     if (!this.isProcessing) {
@@ -40,8 +42,32 @@ class ChunkLoader {
   }
 }
 
-function useChatBot({ sessionId, params = [], defaultMessages = [], currentCode, onError = () => {} }) {
-  const [, setFirstInputMessage] = useState<string | undefined>();
+type MessageContent = string | { type: string; text?: string; image_url?: { url: string } }[];
+
+interface ChatMessage {
+  role: string;
+  content: MessageContent;
+  id?: string;
+  codeIsClosed?: boolean;
+  type?: string | number;
+}
+
+interface ChatOptions {
+  sessionId: string;
+  params?: unknown[];
+  defaultMessages?: ChatMessage[];
+  currentCode?: string;
+  onError?: (message: string, detail: string) => void;
+}
+
+interface ChatAttachment {
+  url: string;
+  name?: string;
+  size?: number;
+}
+
+function useChatBot({ sessionId, params = [], defaultMessages = [], currentCode, onError = () => {} }: ChatOptions) {
+  const [, setFirstInputMessage] = useState<MessageContent | { errorMsg: string } | undefined>();
   const [messages, setMessages] = useState(defaultMessages);
   const [code, setCode] = useState(currentCode);
   const [input, setInput] = useState('');
@@ -50,7 +76,7 @@ function useChatBot({ sessionId, params = [], defaultMessages = [], currentCode,
   const [isRequesting, setIsRequesting] = useState(false);
   // 使用 ref 存储当前的 AbortController
   const abortControllerRef = useRef<AbortController | null>(null);
-  const streamReaderRef = useRef(null);
+  const streamReaderRef = useRef<ReadableStreamDefaultReader<Uint8Array> | null>(null);
 
   useEffect(() => {
     // 组件卸载时中止所有请求
@@ -78,7 +104,7 @@ function useChatBot({ sessionId, params = [], defaultMessages = [], currentCode,
     setLoading(false);
   };
 
-  const sendMessage = async (content, { attachment } = {}) => {
+  const sendMessage = async (content: string, { attachment }: { attachment?: ChatAttachment; noCode?: boolean } = {}) => {
     const text = (content || '').trim();
     if (!text && !attachment) return;
 
@@ -182,13 +208,13 @@ function useChatBot({ sessionId, params = [], defaultMessages = [], currentCode,
             const messageContent = data.Delta || '';
 
             setMessages(prev => {
-              const lastMessage = prev[prev.length - 1];
+              const lastMessage = prev[prev.length - 1]!;
               const newMessages = [
                 ...prev.slice(0, -1),
                 {
                   ...lastMessage,
-                  content: lastMessage.content + messageContent,
-                  codeIsClosed: ((lastMessage.content + messageContent).match(/```/g) || []).length % 2 === 0,
+                  content: (lastMessage.content as string) + messageContent,
+                  codeIsClosed: (((lastMessage.content as string) + messageContent).match(/```/g) || []).length % 2 === 0,
                 },
               ];
               return newMessages;
@@ -204,7 +230,7 @@ function useChatBot({ sessionId, params = [], defaultMessages = [], currentCode,
 
       // 创建加载器实例
       const loader = new ChunkLoader(
-        chunk => {
+        (chunk: string) => {
           parser.feed(chunk);
         },
         100,

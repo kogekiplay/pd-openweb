@@ -26,7 +26,7 @@ const Box = styled.div`
   }
 `;
 
-export default props => {
+export default (props: { className?: string | undefined }) => {
   const displayMap: Record<string, string> = {
     en: 'EN',
     'zh-Hans': 'CN',
@@ -50,7 +50,7 @@ export default props => {
           return <span className="txt">{(DATA.find(o => o.value === currentValue) || {}).display}</span>;
         }}
         onChange={value => {
-          setCookie('i18n_langtag', value);
+          setCookie('i18n_langtag', value!);
           window.location.reload();
         }}
       />

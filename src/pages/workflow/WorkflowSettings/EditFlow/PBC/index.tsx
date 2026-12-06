@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { pathCompletion } from 'src/utils/common';
 import { ACTION_ID } from '../../enum';
 import { CreateNode, NodeOperate, WhiteNode } from '../components';
@@ -23,7 +24,7 @@ export default class PBC extends Component<any, any> {
     if (item.appId && !item.appName && !isPBCExport) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('指定的业务流程已删除')}
         </div>
       );
@@ -39,8 +40,9 @@ export default class PBC extends Component<any, any> {
           <span className="textSecondary">{_l('调用封装业务流程：')}</span>
           {item.appName}
         </div>
-        <i
-          className="mLeft5 icon-task-new-detail Font12 colorPrimary hoverColorPrimaryDark"
+        <Icon
+          icon="task-new-detail"
+          className="mLeft5 Font12 colorPrimary hoverColorPrimaryDark"
           onMouseDown={this.openProcess}
         />
         <div className="flex" />
@@ -87,12 +89,9 @@ export default class PBC extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i
-                className={cx(
-                  'workflowAvatar',
-                  isPBCExport ? 'icon-output' : 'icon-pbc',
-                  item.appId ? 'BGBlueAsh' : 'BGGray',
-                )}
+              <Icon
+                icon={isPBCExport ? 'output' : 'pbc'}
+                className={cx('workflowAvatar', item.appId ? 'BGBlueAsh' : 'BGGray')}
               />
             </div>
             <NodeOperate nodeClassName="BGBlueAsh" {...this.props} noDelete={isPBCExport} noCopy={isPBCExport} />

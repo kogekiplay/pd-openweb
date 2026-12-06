@@ -4,20 +4,33 @@ import _ from 'lodash';
 import { Dropdown } from 'ming-ui';
 import fixedDataAjax from 'src/api/fixedData';
 
-export default function RegionDropdown(props) {
+interface Country {
+  id: string;
+  name: string;
+  text: string;
+  value: string;
+}
+
+interface RegionDropdownProps {
+  geoCountryRegionCode?: string | undefined;
+  onChange: (region: string) => void;
+  onVisibleChange: (visible: boolean) => void;
+}
+
+export default function RegionDropdown(props: RegionDropdownProps) {
   const { onChange, onVisibleChange } = props;
   const [{ loading, geoCountryRegionCode, country, keywords, searchResultCountry }, setState] = useSetState({
     geoCountryRegionCode: props.geoCountryRegionCode,
-    country: [],
-    searchResultCountry: [],
-    keywords: '',
+    country: [] as Country[],
+    searchResultCountry: [] as Country[],
+    keywords: '' as string | undefined,
     loading: false,
   });
 
-  const searchRef = useRef<any>(undefined);
+  const searchRef = useRef<(keywords: string) => void>(undefined);
 
   searchRef.current = useCallback(
-    _.debounce(async searchKeywords => {
+    _.debounce(async (searchKeywords: string) => {
       if (loading) return;
       setState({ loading: true });
       fixedDataAjax
@@ -27,7 +40,7 @@ export default function RegionDropdown(props) {
           keywords: searchKeywords,
         })
         .then(res => {
-          const countryData = _.get(res, 'citys', []).map(l => ({ ...l, text: l.name, value: l.id }));
+          const countryData = _.get(res, 'citys', []).map((l: Pick<Country, 'name' | 'id'>) => ({ ...l, text: l.name, value: l.id }));
 
           if (searchKeywords) {
             setState({ searchResultCountry: countryData, loading: false });
@@ -44,10 +57,10 @@ export default function RegionDropdown(props) {
   );
 
   useEffect(() => {
-    searchRef.current('');
+    searchRef.current!('');
   }, []);
 
-  const onChangRegionCode = code => {
+  const onChangRegionCode = (code: string) => {
     setState({ geoCountryRegionCode: code });
     onChange(code);
   };
@@ -55,11 +68,11 @@ export default function RegionDropdown(props) {
   const handleSearch = (newKeywords: string | undefined) => {
     setState({ keywords: newKeywords });
     if (newKeywords) {
-      searchRef.current(newKeywords);
+      searchRef.current!(newKeywords);
     }
   };
 
-  const currentCountry = _.find(country, v => v.id === geoCountryRegionCode) || {};
+  const currentCountry = _.find(country, v => v.id === geoCountryRegionCode) || ({} as Partial<Country>);
 
   return (
     <Dropdown
@@ -72,7 +85,7 @@ export default function RegionDropdown(props) {
       isAppendToBody
       renderTitle={() => <span title={currentCountry.text}>{currentCountry.text}</span>}
       onSearch={handleSearch}
-      onChange={onChangRegionCode}
+      onChange={onChangRegionCode as (region: string | undefined) => void}
       noData={keywords && _.isEmpty(searchResultCountry) ? _l('暂无搜索结果') : _l('无数据')}
       itemLoading={loading}
       placeholder={_l('请选择')}

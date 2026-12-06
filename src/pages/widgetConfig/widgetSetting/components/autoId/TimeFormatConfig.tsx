@@ -23,10 +23,14 @@ const TimeFormatConfigWrap = styled.div`
   }
 `;
 
-export default function TimeFormatConfig({ rule, onOk, onClose }) {
+export default function TimeFormatConfig({ rule, onOk, onClose }: {
+  rule: { format?: string };
+  onOk: (format: string) => void;
+  onClose: () => void;
+}) {
   const [data, setData] = useState(rule.format || 'YYYY-MM-DD hh:mm:ss');
 
-  const handleChange = e => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
     if (value.trim().length > 32) return;
     setData(value);

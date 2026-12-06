@@ -92,7 +92,16 @@ const config = {
   ],
 };
 
-export default function HomeSetting(props) {
+interface AppHomeSetting {
+  displayType?: number;
+  isAllAndProject?: boolean;
+  exDisplay?: boolean;
+}
+
+export default function HomeSetting(props: {
+  setting?: AppHomeSetting;
+  onUpdate?: (setting: AppHomeSetting, editingKey?: string) => void;
+}) {
   const { setting = {}, onUpdate = _.noop } = props;
   const [customDrawerVisible, setCustomDrawerVisible] = useState(false);
 

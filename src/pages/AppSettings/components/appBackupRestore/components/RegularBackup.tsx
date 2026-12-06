@@ -58,7 +58,7 @@ const DaySelectWrap = styled.div`
     height: 30px;
     text-align: center;
     line-height: 30px;
-    border-radius: 1px;
+    border-radius: var(--radius-xs);
     &.active {
       color: var(--color-white);
       background-color: var(--color-primary-solid);

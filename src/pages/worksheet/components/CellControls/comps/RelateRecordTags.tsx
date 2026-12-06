@@ -4,6 +4,7 @@ import { useKey } from 'react-use';
 import cx from 'classnames';
 import _, { pick } from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import addRecord from 'worksheet/common/newRecord/addRecord';
 import { openRecordInfo } from 'worksheet/common/recordInfo';
@@ -23,7 +24,7 @@ function getCellHeight(texts = [], width: number) {
   div.style.position = 'absolute';
   // div.style.left = '10px';
   // div.style.top = '10px';
-  div.style.background = '#fff';
+  div.style.background = 'var(--color-background-primary)';
   div.style.zIndex = '999';
   div.style.left = '-10000px';
   div.style.bottom = '-10000px';
@@ -376,8 +377,8 @@ export default forwardRef(function RelateRecordTags(props, ref) {
               >
                 {text}
                 {isediting && allowRemove && (
-                  <i
-                    className="icon-close"
+                  <Icon
+                    icon="close"
                     onClick={e => {
                       e.stopPropagation();
                       setChanged(true);
@@ -385,7 +386,7 @@ export default forwardRef(function RelateRecordTags(props, ref) {
                       setDeletedIds([...deletedIds, record.rowid]);
                       setCount(count - 1);
                     }}
-                  ></i>
+                  />
                 )}
               </Tag>
             </ViewHoverRelateRecordCard>
@@ -406,7 +407,7 @@ export default forwardRef(function RelateRecordTags(props, ref) {
                 handleSearchRecords();
               }}
             >
-              <i className="icon icon-more_horiz" />
+              <Icon icon="more_horiz" />
             </Tag>
           </Tooltip>
         )}
@@ -443,7 +444,7 @@ export default forwardRef(function RelateRecordTags(props, ref) {
               }
             }}
           >
-            <i className="icon icon-plus" />
+            <Icon icon="plus" />
           </Tag>
         )}
       </Fragment>

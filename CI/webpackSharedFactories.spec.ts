@@ -7,18 +7,25 @@ const webpack: typeof import('webpack') = require('webpack');
 process.env['NODE_ENV'] = 'production';
 const make: (kind: string) => import('webpack').Configuration = require('./webpack.config.ts');
 
-async function verify() {
+async function verify(kind: string) {
   const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'shared-factories-')));
-  const plugin = make('singleExtractModules').plugins?.find(candidate => candidate?.constructor.name === 'ShareFactoryChunks');
-  assert.ok(plugin);
+  const config = make(kind);
+  const plugin = config.plugins?.find(candidate => candidate?.constructor.name === 'ShareFactoryChunks');
+  const recheck = config.plugins?.find(candidate =>
+    candidate && candidate.constructor === Object && String(candidate.apply).includes('RecheckAvailableModulesAfterSplitChunks'),
+  );
+  assert.ok(plugin && recheck);
+  assert.equal(config.optimization?.removeAvailableModules, true);
   const files = {
     'entry.js': `globalThis.open = [
       () => import(/* webpackChunkName: 'list' */ './list'),
       () => import(/* webpackChunkName: 'record' */ './record'),
       () => import(/* webpackChunkName: 'other' */ './other'),
-    ];`,
-    'list.js': `module.exports = [require('./common'), require('./listOnly'), require('./sound.bin')];`,
-    'record.js': `module.exports = [require('./common'), require('./recordOnly'), require('./sound.bin')];`,
+    ];
+    globalThis.parentModule = require('./parentModule');`,
+    'parentModule.js': 'module.exports = 4;',
+    'list.js': `module.exports = [require('./common'), require('./listOnly'), require('./sound.bin'), require('./parentModule')];`,
+    'record.js': `module.exports = [require('./common'), require('./recordOnly'), require('./sound.bin'), require('./parentModule')];`,
     'other.js': `module.exports = require('./recordOnly');`,
     'sound.bin': 'asset bytes',
     'common.js': 'module.exports = 1;',
@@ -32,8 +39,17 @@ async function verify() {
     entry: './entry.js',
     output: { path: path.join(directory, 'dist') },
     module: { rules: [{ test: /\.bin$/, type: 'asset/resource' }] },
-    optimization: { splitChunks: false, concatenateModules: false, minimize: false },
-    plugins: [plugin],
+    optimization: {
+      removeAvailableModules: config.optimization?.removeAvailableModules,
+      splitChunks: {
+        cacheGroups: {
+          parent: { test: /parentModule/, name: 'parent-available', chunks: 'initial', enforce: true },
+        },
+      },
+      concatenateModules: false,
+      minimize: false,
+    },
+    plugins: [recheck, plugin],
   });
   assert.ok(compiler);
   try {
@@ -49,6 +65,7 @@ async function verify() {
       assert.equal(matches.length, 1, file);
       return [...namedChunkGroups].filter(([, group]) => group.chunks.includes(matches[0]!)).map(([name]) => name).sort();
     };
+    assert.deepEqual(consumers('parentModule.js'), ['main']);
     assert.deepEqual(consumers('common.js'), ['list', 'record']);
     assert.deepEqual(consumers('recordOnly.js'), ['other', 'record']);
     assert.deepEqual(consumers('listOnly.js'), ['list']);
@@ -59,4 +76,4 @@ async function verify() {
     fs.rmSync(directory, { recursive: true, force: true });
   }
 }
-void verify();
+void Promise.all(['', 'single', 'singleExtractModules'].map(verify));

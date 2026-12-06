@@ -319,7 +319,7 @@ check('getShowViews type propagation and view-consumer fixes erase identically a
     'src/pages/worksheet/components/ViewItems/ViewItems.tsx',
   ]) {
     const old = cp.execFileSync('git', ['show', `${h.BASE}:${rel}`], { cwd: h.ROOT, encoding: 'utf8' });
-    const expected = rel === 'src/pages/Mobile/RecordList/index.tsx'
+    let expected = rel === 'src/pages/Mobile/RecordList/index.tsx'
       ? old
           .replace(
             "import { updateHierarchyConfigLevel } from 'src/pages/worksheet/views';",
@@ -359,6 +359,9 @@ const RecordInfoModal = loadOnOpen(
 const MobileNewRecord =`,
           )
       : old;
+    if (rel === 'src/pages/customPage/components/editWidget/button/btnSetting.tsx') {
+      expected = expected.replace('background-color: rgba(0, 0, 0, 0.2);', 'background-color: var(--color-overlay-ink-20);');
+    }
     assert.equal(h.compile(fs.readFileSync(path.join(h.ROOT, rel), 'utf8'), rel), h.compile(expected, rel), rel);
   }
 });

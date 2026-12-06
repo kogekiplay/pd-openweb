@@ -4,9 +4,44 @@ import moment from 'moment';
 import Trigger from '@rc-component/trigger';
 import addRecord from 'worksheet/common/newRecord/addRecord';
 import { controlState } from 'src/utils/control';
+import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 import { WrapChoose } from './styles';
 
-export default function (props) {
+interface CalendarDay {
+  date: moment.MomentInput;
+  view: { type: string };
+}
+
+interface CalendarSource {
+  begin: string;
+  end: string;
+  mark?: string | undefined;
+  startFormat?: string | undefined;
+  endFormat?: string | undefined;
+  startData: FormControl;
+}
+
+type SelectedCalendarTime = { startStr?: string | undefined; endStr?: string | undefined; allDay?: boolean | undefined };
+
+interface CalendarIdsProps {
+  item: CalendarDay;
+  calendarInfo: CalendarSource[];
+  isHide?: boolean | undefined;
+  canNew?: boolean | undefined;
+  calendarview: { calendarData?: { calendarInfo?: CalendarSource[] | undefined } | undefined };
+  changeEventFn?: ((event: { rowId?: string; data: CalendarSource; calendar: Record<string, unknown> }) => void) | undefined;
+  selectTimeInfo?: SelectedCalendarTime | undefined;
+  changeData?: RecordRow | null | undefined;
+  onChangeState?: ((change: { changeData?: null; selectTimeInfo?: SelectedCalendarTime }) => void) | undefined;
+  base?: { worksheetId?: string | undefined } | undefined;
+  getEventsFn?: (() => void) | undefined;
+  updateCalendarEventIsAdd: (isAdd: boolean) => void;
+  onChangeClickData: (data: null) => void;
+  random?: number | string | undefined;
+  clickData?: unknown;
+}
+
+export default function (props: CalendarIdsProps) {
   const {
     item,
     calendarInfo,
@@ -28,7 +63,7 @@ export default function (props) {
     return '';
   }
 
-  const [{ popupVisible }, setState] = useSetState({
+  const [{ popupVisible }, setState] = useSetState<{ popupVisible: boolean | string }>({
     popupVisible: false,
   });
   let date = moment(item.date).format('YYYY-MM-DD');
@@ -51,9 +86,9 @@ export default function (props) {
     });
   };
 
-  const useViewInfoUpdate = (o, item) => {
+  const useViewInfoUpdate = (o: CalendarSource, item: CalendarDay) => {
     //他表 公式 汇总 作为开始时间，不支持编辑
-    if ([30, 31, 38, 53, 37].includes(o.startData.type) || !controlState(o.startData).editable) {
+    if ([30, 31, 38, 53, 37].includes(o.startData.type!) || !controlState(o.startData).editable) {
       return alert(_l('当前日期字段不可编辑'), 3);
     }
 
@@ -89,7 +124,7 @@ export default function (props) {
     }
   };
 
-  const renderPopup = item => {
+  const renderPopup = (item: CalendarDay) => {
     const { calendarData = {} } = calendarview;
     const { calendarInfo = [] } = calendarData;
     return (
@@ -121,7 +156,7 @@ export default function (props) {
       onPopupVisibleChange={visible => {
         if (visible) {
           if (calendarInfo.length <= 1) {
-            useViewInfoUpdate(calendarInfo[0], item);
+            useViewInfoUpdate(calendarInfo[0]!, item);
           } else {
             setState({ popupVisible: `${date}` });
           }

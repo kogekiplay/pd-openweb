@@ -21,7 +21,16 @@ const Wrapper = styled.div`
   }
 `;
 
-export default function CollectionApps(props) {
+type ListProps = import('react').ComponentProps<typeof RecentOrCollectAppList>;
+type CollectOptions = Parameters<typeof AddCollectApp>[0];
+
+type CollectionAppsProps = Pick<ListProps, 'onMarkApp' | 'onAppSorted'> &
+  Pick<CollectOptions, 'apps' | 'markedApps' | 'onMarkApps' | 'projectId' | 'appLang'> & {
+    loading?: boolean;
+    currentTheme: { appCollectIcon?: string };
+  };
+
+export default function CollectionApps(props: CollectionAppsProps) {
   const { projectId, markedApps, onMarkApp, apps, appLang, onMarkApps, loading, onAppSorted, currentTheme } = props;
   const [isExpand, setIsExpand] = useState(localStorage.getItem(`collectAppExpand_${projectId}`) === 'true');
   const [isOverflow, setIsOverflow] = useState(false);
@@ -52,7 +61,7 @@ export default function CollectionApps(props) {
             className="titleBtn"
             onClick={() => {
               setIsExpand(!isExpand);
-              localStorage.setItem(`collectAppExpand_${projectId}`, !isExpand);
+              localStorage.setItem(`collectAppExpand_${projectId}`, !isExpand as unknown as string);
             }}
           >
             {isExpand ? _l('折叠') : _l('显示全部')}

@@ -62,7 +62,7 @@ function load(file: string, stubs: Record<string, unknown> = {}, globals: Record
   const moduleLike: { exports: unknown } = { exports: {} };
   const { code } = transformFileSync(path.join(__dirname, file), {
     babelrc: false,
-    plugins: ['@babel/plugin-transform-modules-commonjs'],
+    plugins: ['@babel/plugin-transform-dynamic-import', '@babel/plugin-transform-modules-commonjs'],
   });
   new Function('module', 'exports', 'require', 'safeParse', ...Object.keys(globals), code)(
     moduleLike,
@@ -163,26 +163,34 @@ interface BridgeEvent {
     from: string;
     action: string;
     containerId: string;
-    args: { controller: string; action: string; data?: unknown };
+    args: Record<string, unknown>;
+    functionName?: string;
   };
   ports: { postMessage(value: unknown): void }[];
 }
 const posted: unknown[] = [];
 const apiRequests: Array<Record<string, unknown> | undefined> = [];
+let widgetFunctionLoads = 0;
+let failWidgetFunctions = false;
+const unavailable = new Error('widget functions chunk unavailable');
 const { default: WidgetBridge } = load('./bridge.ts', {
   './valueBoundary': boundary,
-  './widgetFunctions': {
-    api: {},
-    utils: {},
-    mainWebApi: {
-      worksheet: {
-        getRows: (args: Record<string, unknown> | undefined) => {
-          apiRequests.push(args);
-          return Promise.resolve({ data: ['result'] });
+  get './widgetFunctions'() {
+    widgetFunctionLoads++;
+    if (failWidgetFunctions) throw unavailable;
+    return {
+      api: { listRows: async (args: unknown) => args },
+      utils: { convert: async (args: unknown) => args },
+      mainWebApi: {
+        worksheet: {
+          getRows: (args: Record<string, unknown> | undefined) => {
+            apiRequests.push(args);
+            return Promise.resolve({ data: ['result'] });
+          },
+          notCallable: {},
         },
-        notCallable: {},
       },
-    },
+    };
   },
 }) as {
   default: new (options: { cache: object; containerId: string }) => {
@@ -265,8 +273,17 @@ assert.equal(
 );
 assert.equal(boundary.isApiMethod({}), false);
 async function run(): Promise<void> {
+  assert.equal(widgetFunctionLoads, 0, 'The bridge does not load RPC implementations at startup');
   const requestBag = { worksheetId: 'sheet', pageIndex: 2 };
+  await bridge.handleWidgetContainerMessage(bridgeEvent(requestBag, 'GetRows', 'other-widget'));
+  assert.equal(widgetFunctionLoads, 0);
+  failWidgetFunctions = true;
   await bridge.handleWidgetContainerMessage(bridgeEvent(requestBag));
+  assert.deepEqual(posted.pop(), { error: unavailable });
+  assert.equal(apiRequests.length, 0);
+  failWidgetFunctions = false;
+  await bridge.handleWidgetContainerMessage(bridgeEvent(requestBag));
+  assert.equal(widgetFunctionLoads, 2);
   assert.equal(apiRequests[0], requestBag);
   assert.deepEqual(posted[0], { result: { data: ['result'] } });
   await bridge.handleWidgetContainerMessage(bridgeEvent('invalid-scalar'));
@@ -275,6 +292,19 @@ async function run(): Promise<void> {
   await bridge.handleWidgetContainerMessage(bridgeEvent(requestBag, 'GetRows', 'other-widget'));
   await bridge.handleWidgetContainerMessage(bridgeEvent(requestBag, 'NotCallable'));
   assert.equal(apiRequests.length, 1);
+
+  for (const [action, functionName] of [['call-md-api', 'listRows'], ['call-md-util', 'convert']]) {
+    const event = bridgeEvent(requestBag);
+    event.data = { ...event.data, action, functionName, args: requestBag };
+    failWidgetFunctions = true;
+    await bridge.handleWidgetContainerMessage(event);
+    assert.deepEqual(posted.pop(), { error: unavailable });
+    failWidgetFunctions = false;
+    await bridge.handleWidgetContainerMessage(event);
+    assert.deepEqual(posted.pop(), {
+      result: action === 'call-md-api' ? requestBag : { ...requestBag, projectId: undefined, worksheetInfo: undefined },
+    });
+  }
 
   response = { action: 'row', value: '[{"rowid":"r1"}]' };
   assert.deepEqual(await utils.openRecordInfo({ appId: 'app', worksheetId: 'sheet', recordId: 'r1' }), {

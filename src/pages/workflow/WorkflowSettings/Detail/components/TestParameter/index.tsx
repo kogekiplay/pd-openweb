@@ -179,7 +179,7 @@ export default ({
       content = content.replace(
         new RegExp(key.replace(/\$/g, '\\$'), 'g'),
         cacheTestMap[key]
-          ? `#{<span style="background: var(--color-warning)">${cacheTestMap[key]}</span>}`
+          ? `#{<span style="background: var(--color-warning-bg); color: var(--color-warning-text)">${cacheTestMap[key]}</span>}`
           : `#{${formulaMap[nodeId]?.name}-${formulaMap[`${nodeId}-${controlId}`]?.name}}`,
       );
     });

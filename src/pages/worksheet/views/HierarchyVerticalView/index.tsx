@@ -243,7 +243,8 @@ function HierarchyVertical(props) {
 
     try {
       const { default: domtoimage } = await import('dom-to-image');
-      const blob = await domtoimage.toBlob(copyDom, { bgcolor: '#f5f5f5', width, height });
+      const bgcolor = getComputedStyle(document.body).getPropertyValue('--color-background-tertiary').trim();
+      const blob = await domtoimage.toBlob(copyDom, { bgcolor, width, height });
       saveAs(blob, name);
     } catch (error) {
       console.log(error);

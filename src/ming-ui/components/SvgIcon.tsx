@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { ReactSVG } from 'react-svg';
 import { normalizeFileUrl } from 'src/utils/fileUrl';
 
@@ -25,7 +26,11 @@ export default ({
   addClassName = '',
 }: {
   className?: string;
-  [key: string]: any;
+  url?: string | undefined;
+  size?: number | string | undefined;
+  fill?: string | null | undefined;
+  addClassName?: string | undefined;
+  style?: CSSProperties | undefined;
 }) => {
   return (
     <ReactSVG
@@ -39,7 +44,7 @@ export default ({
       // 旧实现是把这些值直接写进 svg 的 fill 属性（fill="null" / fill=""），属无效值、退化成黑色。
       // 全仓有 40 处 fill 是取服务端数据的动态表达式（如 _.get(item, 'appIconColor')）会踩到。
       // as any：React 的 CSSProperties 不认 CSS 自定义属性（TS2353），断言是这个场景的常规写法。
-      style={{ color: fill || 'var(--color-primary)', [SVG_SIZE_VAR]: `${size}px` } as any}
+      style={{ color: fill || 'var(--color-primary)', [SVG_SIZE_VAR]: `${size}px` } as CSSProperties & Record<typeof SVG_SIZE_VAR, string>}
       beforeInjection={svg => {
         if (addClassName) {
           svg.classList.add(...addClassName.split(' '));
@@ -51,8 +56,8 @@ export default ({
         if (styleTagArray.length) {
           const uniqKey = 'svg_' + Math.random().toString(36).substring(2, 10);
           svg.classList.add(uniqKey);
-          styleTagArray.forEach(styleTag => {
-            styleTag.textContent = styleTag.textContent.replace(/\.([a-zA-Z0-9_-]+)/g, `.${uniqKey} .$1`);
+          (styleTagArray as unknown as NodeListOf<HTMLStyleElement>).forEach(styleTag => {
+            styleTag.textContent = styleTag.textContent!.replace(/\.([a-zA-Z0-9_-]+)/g, `.${uniqKey} .$1`);
           });
         }
 

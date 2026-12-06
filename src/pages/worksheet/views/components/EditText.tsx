@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Textarea } from 'ming-ui';
 
-export default function EditText({ content, onBlur, style }) {
+export default function EditText({ content, onBlur, style }: {
+  content: string;
+  onBlur: (value: string, changed: boolean) => void;
+  style?: React.CSSProperties;
+}) {
   const [value, setValue] = useState(content);
   const $ref = useRef<HTMLTextAreaElement | null>(null);
   useEffect(() => {

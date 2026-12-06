@@ -6,8 +6,22 @@ import InviteController from 'src/api/invitation';
 import DialogSettingInviteRules from 'src/pages/Admin/user/membersDepartments/structure/components/dialogSettingInviteRules';
 import inviteFailedDialog from './InviteFailedDialog';
 
-export default class AddressBookInvite extends Component<any, any> {
-  constructor(props) {
+interface InviteProps {
+  projectId: string;
+  fromType: number;
+  showInviteRules?: boolean | undefined;
+  onCancel: () => void;
+}
+
+type SelectedUser = Parameters<NonNullable<NonNullable<Parameters<typeof dialogSelectUser>[0]['SelectUserSettings']>['callback']>>[0][number];
+interface InviteState {
+  selectUsers: SelectedUser[];
+  loading: boolean;
+  showDialogSettingInviteRules: boolean;
+}
+
+export default class AddressBookInvite extends Component<InviteProps, InviteState> {
+  constructor(props: InviteProps) {
     super(props);
     this.state = {
       selectUsers: [],

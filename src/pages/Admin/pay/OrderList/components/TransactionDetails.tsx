@@ -112,7 +112,7 @@ export default class TransactionDetails extends Component<any, any> {
           <Fragment>
             <span className="TxtMiddle">{_l('结算金额')}</span>
             <Tooltip title={_l('微信/支付宝直连无法获取结算金额')}>
-              <i className="icon icon-info textTertiary Font14 mLeft5 TxtMiddle" />
+              <Icon icon="info" className="textTertiary Font14 mLeft5 TxtMiddle" />
             </Tooltip>
           </Fragment>
         ),
@@ -128,7 +128,7 @@ export default class TransactionDetails extends Component<any, any> {
           <Fragment>
             <span className="TxtMiddle">{_l('结算手续费')}</span>
             <Tooltip title={_l('微信/支付宝直连无法获取手续费')}>
-              <i className="icon icon-info textTertiary Font14 mLeft5 TxtMiddle" />
+              <Icon icon="info" className="textTertiary Font14 mLeft5 TxtMiddle" />
             </Tooltip>
           </Fragment>
         ),
@@ -144,7 +144,7 @@ export default class TransactionDetails extends Component<any, any> {
           <Fragment>
             <span className="TxtMiddle">{_l('结算手续费率')}</span>
             <Tooltip title={_l('微信/支付宝直连无法获取手续费率')}>
-              <i className="icon icon-info textTertiary Font14 mLeft5 TxtMiddle" />
+              <Icon icon="info" className="textTertiary Font14 mLeft5 TxtMiddle" />
             </Tooltip>
           </Fragment>
         ),
@@ -923,7 +923,7 @@ export default class TransactionDetails extends Component<any, any> {
                             : _l('总收入-手续费-退款金额，微信/支付宝直连无法获取手续费')
                         }
                       >
-                        <i className="icon icon-info textTertiary Font14 mRight5" />
+                        <Icon icon="info" className="textTertiary Font14 mRight5" />
                       </Tooltip>
                     )}
                     <span className="mLeft3">¥</span>

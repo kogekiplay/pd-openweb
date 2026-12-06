@@ -1,10 +1,9 @@
 import { Component } from 'react';
 import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
 import { SpinLoading } from 'antd-mobile';
 import _ from 'lodash';
 import { arrayOf, bool, func, shape } from 'prop-types';
-import * as actions from 'src/pages/worksheet/redux/actions';
+import { initMobileGunter } from 'src/pages/worksheet/redux/actions/viewRequests';
 import CustomWidgetView from 'src/pages/worksheet/views/CustomWidgetView';
 import type { RootState } from 'src/redux/types';
 import { getRequest } from 'src/utils/common';
@@ -40,7 +39,7 @@ let MobileContainer = class MobileContainer extends Component<any, any> {
 };
 MobileContainer = connect(
   (state: RootState) => ({ ...state.sheet }),
-  dispatch => bindActionCreators(actions, dispatch),
+  { initMobileGunter },
 )(MobileContainer);
 export default MobileContainer;
 MobileContainer.propTypes = {

@@ -116,15 +116,12 @@ const ModalWrap = styled(Popup)`
     }
   }
   .actionButtons {
-    padding: 7px 0 calc(7px + constant(safe-area-inset-bottom));
-    padding-bottom: calc(7px + env(safe-area-inset-bottom, 0px));
+    padding: 7px 0 calc(7px + env(safe-area-inset-bottom, 0px));
   }
   &.projectListModal {
-    height: calc(280px + constant(safe-area-inset-bottom));
     height: calc(280px + env(safe-area-inset-bottom, 0px));
     .adm-popup-body {
-      padding: var(--space-4) 0 constant(safe-area-inset-bottom);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding: var(--space-4) 0 env(safe-area-inset-bottom, 0px);
       box-sizing: border-box;
     }
     .header {

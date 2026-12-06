@@ -49,10 +49,15 @@ const LayoutSettingWrap = styled.div`
   }
 `;
 
-export default function LayoutSetting(props) {
+export default function LayoutSetting(props: {
+  hide?: boolean;
+  paperSize?: Parameters<typeof getPrintPaperSizeOption>[0];
+  paperDirection?: Parameters<typeof getPrintPaperDirectionOption>[0];
+  changeAdvanceSettings: (patch: { key: string; value?: unknown }) => void;
+}) {
   const { hide, paperSize, paperDirection, changeAdvanceSettings } = props;
-  const currentPaperSize = getPrintPaperSizeOption(paperSize).value;
-  const currentPaperDirection = getPrintPaperDirectionOption(paperDirection).value;
+  const currentPaperSize = getPrintPaperSizeOption(paperSize)!.value;
+  const currentPaperDirection = getPrintPaperDirectionOption(paperDirection)!.value;
 
   if (hide) return null;
 

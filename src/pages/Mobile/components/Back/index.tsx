@@ -29,8 +29,16 @@ const Content = styled.div`
   }
 `;
 
-export default class Back extends Component<any, any> {
-  constructor(props) {
+interface BackProps {
+  onClick?: React.MouseEventHandler<HTMLDivElement>;
+  className?: string;
+  style?: Omit<React.CSSProperties, 'position'> & { position?: string };
+  filterWxWork?: boolean;
+  icon?: string;
+}
+
+export default class Back extends Component<BackProps> {
+  constructor(props: BackProps) {
     super(props);
   }
   renderContent() {
@@ -39,7 +47,7 @@ export default class Back extends Component<any, any> {
     return (
       <Content
         className={cx('flexRow alignItemsCenter justifyContentCenter card', className)}
-        style={style}
+        style={style as React.CSSProperties}
         onClick={onClick}
       >
         <Icon icon={icon ? icon : 'back'} />
@@ -52,7 +60,7 @@ export default class Back extends Component<any, any> {
     // 钉钉、企微、飞书客户端内在侧边栏打开记录详情时，显示返回按钮
     if (
       (window.isDingTalk || window.isWxWork || window.isFeiShu) &&
-      (pc_slide.includes('true') || sessionStorage.getItem('dingtalk_pc_slide'))
+      (pc_slide!.includes('true') || sessionStorage.getItem('dingtalk_pc_slide'))
     ) {
       return this.renderContent();
     }

@@ -60,7 +60,7 @@ const Transfer = styled.div`
   display: flex;
 
   .errorCount {
-    color: var(--color-error);
+    color: var(--color-error-text);
   }
 `;
 

@@ -15,11 +15,23 @@ import { isErrSet } from '../util';
 import Container from './Container';
 import { Wrap, WrapCon } from './style';
 
-function ContainerCon(props) {
-  const [baseSetInfo, setBaseSetInfo] = useState({}); //门户配置
+interface PortalBranding {
+  pageMode?: number;
+  backGroundType?: number;
+  backColor?: string;
+  backImageUrl?: string;
+  logoImageUrl?: string;
+  logoHeight?: number;
+  pageTitle?: string;
+}
+
+type PortalMaintenance = { fixAccount?: { fullName?: string }; fixRemark?: string };
+
+function ContainerCon(props: { isErrUrl?: boolean | undefined }) {
+  const [baseSetInfo, setBaseSetInfo] = useState<PortalBranding>({}); //门户配置
   const [loading, setLoading] = useState(true);
   const [appId, setAppId] = useState('');
-  const [fixInfo, setFixInfo] = useState({});
+  const [fixInfo, setFixInfo] = useState<PortalMaintenance>({});
   const [status, setStatus] = useState(0); //0登录  1注册成功 2您的账号已停用 3待审核 4 审核未通过! 12您访问的门户成员已满额 10000  你访问的链接错误! 20000  你访问的链接已停止访问 是否进入填写信息  status = 9
   const [documentTitle, setdocumentTitle] = useState('');
   const { customLink } = getRequest();
@@ -199,7 +211,7 @@ function ContainerCon(props) {
 }
 
 const WrappedComp = preall(ContainerCon, { allowNotLogin: true });
-const root = createRoot(document.querySelector('#app'));
+const root = createRoot(document.querySelector('#app')!);
 
 root.render(
   <WrapCom>

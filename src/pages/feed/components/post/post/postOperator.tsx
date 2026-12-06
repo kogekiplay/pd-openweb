@@ -10,7 +10,27 @@ import PostOperateList from './postOperateList';
 /**
  * 动态右上角的操作项
  */
-class PostOperator extends React.Component<any, any> {
+interface PostItem {
+  postID: string;
+  allowOperate?: boolean | undefined;
+  user: { accountId: string };
+  projectIds?: string[] | undefined;
+  [key: string]: unknown;
+}
+
+interface PostOperatorProps {
+  dispatch: import('src/redux/types').AppDispatch;
+  postItem: PostItem;
+  isShowOperate?: boolean | undefined;
+}
+
+interface PostOperatorState {
+  allowOperate: boolean;
+  checkIsProjectAdmin: boolean;
+  showOperateList: boolean;
+}
+
+class PostOperator extends React.Component<PostOperatorProps, PostOperatorState> {
   declare toggleBtn: HTMLSpanElement | null | undefined;
 
   static override propTypes = {
@@ -23,7 +43,7 @@ class PostOperator extends React.Component<any, any> {
     isShowOperate: false,
   };
 
-  constructor(props) {
+  constructor(props: PostOperatorProps) {
     super(props);
     const { postItem } = props;
 
@@ -60,7 +80,7 @@ class PostOperator extends React.Component<any, any> {
     this.getPostAllowOperate();
   };
 
-  hideOperateList = e => {
+  hideOperateList = (e?: { target?: EventTarget | null }) => {
     if (e && e.target && e.target === this.toggleBtn) {
       return;
     }

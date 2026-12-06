@@ -48,8 +48,8 @@ const Container = styled.div`
     justify-content: center;
     align-items: center;
     position: absolute;
-    left: 20px;
-    bottom: 20px;
+    left: calc(var(--space-5) + env(safe-area-inset-left, 0px));
+    bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
     width: 44px;
     height: 44px;
     border-radius: 50%;

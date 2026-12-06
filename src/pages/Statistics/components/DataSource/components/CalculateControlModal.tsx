@@ -184,7 +184,7 @@ class CalculateControl extends Component<any, any> {
       <ControlTag className={cx('flexRow valignWrapper', { invalid })}>
         <span className="Font12">{invalid ? _l('字段已删除') : control.controlName}</span>
         {norm && (
-          <span className="Font12 mLeft5" style={{ color: '#688ca7' }}>
+          <span className="Font12 mLeft5" style={{ color: 'var(--color-primary-text)' }}>
             {norm.text}
           </span>
         )}

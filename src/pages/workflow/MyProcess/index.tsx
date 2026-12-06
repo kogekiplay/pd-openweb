@@ -458,7 +458,7 @@ export default class MyProcess extends Component<any, any> {
                       dangerouslySetInnerHTML={{
                         __html: _l(
                           '%0 条',
-                          `<span style="color: var(--color-success);font-weight: bold;">${success.length}</span>`,
+                          `<span style="color: var(--color-success-text);font-weight: bold;">${success.length}</span>`,
                         ),
                       }}
                     />
@@ -486,7 +486,7 @@ export default class MyProcess extends Component<any, any> {
                             dangerouslySetInnerHTML={{
                               __html: _l(
                                 '%0 条',
-                                `<span style="color: var(--color-success);">${success.length}</span>`,
+                                `<span style="color: var(--color-success-text);">${success.length}</span>`,
                               ),
                             }}
                           />
@@ -508,7 +508,7 @@ export default class MyProcess extends Component<any, any> {
                             {': '}
                             <span
                               dangerouslySetInnerHTML={{
-                                __html: _l('%0 条', `<span style="color: var(--color-error);">${fail.length}</span>`),
+                                __html: _l('%0 条', `<span style="color: var(--color-error-text);">${fail.length}</span>`),
                               }}
                             />
                           </div>
@@ -848,7 +848,7 @@ export default class MyProcess extends Component<any, any> {
                 placement="bottomRight"
                 arrow={{ pointAtCenter: true }}
                 trigger={['click']}
-                color="#FFF"
+                color="var(--color-background-card)"
                 content={
                   <div className="pAll10 flexColumn">
                     <span className="textPrimary Font15">{_l('您将通过选择的%0个审批事项', approveCards.length)}</span>

@@ -23,9 +23,15 @@ const Popup = styled.div`
   }
 `;
 
-export default function FilterDrop(props) {
+type FilterDropProps = {
+  portal: import('src/redux/types').RootState['portal'];
+  setFilter: typeof import('../../redux/actions').setFilter;
+  appId: string;
+};
+
+export default function FilterDrop(props: FilterDropProps) {
   const { portal, setFilter, appId } = props;
-  const { controls = [], filters = [] }: { controls: FormControl[]; [key: string]: any } = portal;
+  const { controls = [], filters = [] }: { controls?: FormControl[]; filters?: FilterDropProps['portal']['filters'] } = portal;
   const [show, setShow] = useState(false);
   return (
     <ClickAwayable
@@ -56,7 +62,7 @@ export default function FilterDrop(props) {
             <div className="filterHeader">{_l('筛选')}</div>
             <SingleFilter
               canEdit
-              columns={controls.filter(o => !['avatar', 'firstLoginTime', 'roleid', 'status'].includes(o.alias))}
+              columns={controls.filter(o => !['avatar', 'firstLoginTime', 'roleid', 'status'].includes(o.alias!))}
               filters={filters}
               onConditionsChange={conditions => {
                 setFilter(conditions);

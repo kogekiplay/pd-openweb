@@ -30,7 +30,11 @@ const ANIMATION_TYPE = [
   },
 ];
 
-export default function Preview(props) {
+export default function Preview(props: {
+  componentConfig: React.ComponentProps<typeof Carousel>['componentConfig'];
+  config: { effect?: string; autoplaySpeed?: number };
+  setConfig: (config: { effect?: string; autoplaySpeed?: number }) => void;
+}) {
   const { componentConfig, config, setConfig } = props;
   return (
     <Wrap className="flexColumn">
@@ -57,7 +61,7 @@ export default function Preview(props) {
           needCloseSelect={true}
           suffix={_l('秒')}
           mode="select"
-          onChange={value => {
+          onChange={(value: number) => {
             setConfig({ autoplaySpeed: value });
           }}
         />

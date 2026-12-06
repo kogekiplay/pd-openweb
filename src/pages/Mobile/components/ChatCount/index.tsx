@@ -13,21 +13,24 @@ const DiscussInfo = retryableComponent(() => import('mobile/Discuss'), {
 });
 
 const ChartCountWrap = styled.div`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 0 10px;
   width: auto;
-  height: 32px;
+  height: var(--control-lg);
   color: var(--color-text-secondary);
   text-align: center;
-  line-height: 32px;
+  line-height: var(--control-lg);
   border-radius: var(--radius-pill);
   background-color: var(--color-background-primary);
   box-shadow: var(--shadow-md);
   position: fixed;
-  bottom: 60px;
-  right: 20px;
+  bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  right: calc(var(--space-5) + env(safe-area-inset-right, 0px));
   z-index: 99;
   &.low {
-    bottom: 20px;
+    bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
   }
 `;
 

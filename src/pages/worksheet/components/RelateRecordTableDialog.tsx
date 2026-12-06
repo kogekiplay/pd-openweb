@@ -80,7 +80,30 @@ const Content = styled.div`
   overflow: hidden;
 `;
 
-function Table(props) {
+type RelateTableProps = React.ComponentProps<typeof RelateRecordTable>;
+
+interface TableProps {
+  addRefreshEvents: (name: string, refresh: () => void) => void;
+  appId?: RelateTableProps['appId'];
+  isCharge?: RelateTableProps['isCharge'];
+  worksheetId?: string | undefined;
+  recordId?: RelateTableProps['recordId'];
+  allowEdit?: RelateTableProps['allowEdit'];
+  formdata?: RelateTableProps['formData'];
+  control: NonNullable<RelateTableProps['control']> | import('src/utils/controlTypes').FormControl;
+  isDraft?: RelateTableProps['isDraft'];
+  openFrom?: RelateTableProps['openFrom'];
+  onUpdateCount?: RelateTableProps['onCountChange'];
+  updateWorksheetControls?: RelateTableProps['updateWorksheetControls'];
+}
+
+interface RelateRecordTableDialogProps extends Omit<TableProps, 'addRefreshEvents'> {
+  onClose: () => void;
+  onClosed?: () => void;
+  reloadTable?: () => void;
+}
+
+function Table(props: TableProps) {
   const {
     addRefreshEvents,
     appId,
@@ -104,9 +127,11 @@ function Table(props) {
       useHeight
       allowEdit={allowEdit}
       isDraft={isDraft}
-      control={{ ...control, addRefreshEvents }}
+      control={{ ...control, addRefreshEvents } as NonNullable<RelateTableProps['control']> & {
+        addRefreshEvents: TableProps['addRefreshEvents'];
+      }}
       recordId={recordId}
-      worksheetId={worksheetId}
+      worksheetId={worksheetId!}
       formData={formdata}
       onCountChange={onUpdateCount}
       updateWorksheetControls={updateWorksheetControls}
@@ -125,7 +150,7 @@ Table.propTypes = {
   addRefreshEvents: PropTypes.func,
 };
 
-export default function RelateRecordTableDialog(props) {
+export default function RelateRecordTableDialog(props: RelateRecordTableDialogProps) {
   const {
     appId,
     isCharge,
@@ -150,7 +175,7 @@ export default function RelateRecordTableDialog(props) {
     onClose();
   };
 
-  const cache = useRef({});
+  const cache = useRef<Record<string, () => void>>({});
   const [isFullScreen, setIsFullScreen] = useState(openFrom !== 'cell');
   const callFromDialog = openFrom !== 'cell';
   const width = window.innerWidth - 32 * 2 > 1600 ? 1600 : window.innerWidth - 32 * 2;
@@ -265,4 +290,4 @@ RelateRecordTableDialog.propTypes = {
   onUpdateCount: PropTypes.func,
 };
 
-export const openRelateRelateRecordTable = props => functionWrap(RelateRecordTableDialog, props);
+export const openRelateRelateRecordTable = (props: Omit<RelateRecordTableDialogProps, 'onClose'> & { onClose?: () => void; [key: string]: unknown }) => functionWrap(RelateRecordTableDialog, props);

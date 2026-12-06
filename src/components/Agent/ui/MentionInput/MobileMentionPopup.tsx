@@ -15,8 +15,7 @@ const Content = styled.div`
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   }
 
   .mentionAppItem {

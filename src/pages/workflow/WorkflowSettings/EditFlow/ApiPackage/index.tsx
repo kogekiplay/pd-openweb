@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { pathCompletion } from 'src/utils/common';
 import { CreateNode, NodeOperate } from '../components';
 
@@ -21,7 +22,7 @@ export default class ApiPackage extends Component<any, any> {
     if (item.appId && !item.appName) {
       return (
         <div className="pLeft8 pRight8 yellow">
-          <i className="icon-info_outline Font18 mRight5" />
+          <Icon icon="info_outline" className="Font18 mRight5" />
           {_l('API 连接与认证已删除')}
         </div>
       );
@@ -30,8 +31,9 @@ export default class ApiPackage extends Component<any, any> {
     return (
       <div className="pLeft8 pRight8 flexRow alignItemsCenter">
         <div className="ellipsis">{item.appName}</div>
-        <i
-          className="mLeft5 icon-task-new-detail Font12 colorPrimary hoverColorPrimaryDark"
+        <Icon
+          icon="task-new-detail"
+          className="mLeft5 Font12 colorPrimary hoverColorPrimaryDark"
           onMouseDown={this.openApiPackage}
         />
         <div className="flex" />
@@ -62,7 +64,7 @@ export default class ApiPackage extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i className={cx('workflowAvatar icon-connect', item.appId ? 'BGBlueAsh' : 'BGGray')} />
+              <Icon icon="connect" className={cx('workflowAvatar', item.appId ? 'BGBlueAsh' : 'BGGray')} />
             </div>
             <NodeOperate nodeClassName="BGBlueAsh" {...this.props} />
             <div className="workflowContent Font13">

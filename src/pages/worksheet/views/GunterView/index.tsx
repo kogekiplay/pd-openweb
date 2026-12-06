@@ -1,4 +1,4 @@
-import { Component, Fragment } from 'react';
+import { Component, Fragment, lazy, Suspense } from 'react';
 import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
@@ -11,12 +11,13 @@ import { PERIOD_TYPE } from 'src/pages/worksheet/views/GunterView/config';
 import type { RootState } from 'src/redux/types';
 import { browserIsMobile } from 'src/utils/common';
 import GunterChart from './Chart';
-import SelectionIndicator from './components/SelectionIndicator';
-import GunterDirectory from './Directory';
 import { GunterScrollContext } from './scrollContext';
 import { createGunterScrollController } from './scrollState';
 import { getMaxTime } from './util';
 import './index.less';
+
+const SelectionIndicator = lazy(() => import('./components/SelectionIndicator'));
+const GunterDirectory = lazy(() => import('./Directory'));
 
 const Drag = styled.div(
   ({ left }) => `
@@ -216,7 +217,9 @@ let Gunter = class Gunter extends Component<any, any> {
                   }}
                 />
               )}
-              <GunterDirectory width={directoryWidth} />
+              <Suspense fallback={null}>
+                <GunterDirectory width={directoryWidth} />
+              </Suspense>
               <Drag
                 left={directoryWidth}
                 onMouseDown={() =>
@@ -228,7 +231,11 @@ let Gunter = class Gunter extends Component<any, any> {
             </Fragment>
           )}
           <GunterChart isMobile={isMobile} />
-          {!loading && !isMobile && <SelectionIndicator />}
+          {!loading && !isMobile && (
+            <Suspense fallback={null}>
+              <SelectionIndicator />
+            </Suspense>
+          )}
         </div>
       </GunterScrollContext.Provider>
     );

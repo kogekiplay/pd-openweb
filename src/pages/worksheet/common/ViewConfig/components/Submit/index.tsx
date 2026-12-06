@@ -70,7 +70,7 @@ const WrapPopup = styled.div`
   padding: 6px 0;
   width: 160px;
   background: var(--color-background-primary);
-  box-shadow: 0px 4px 16px 1px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-lg);
   & > div {
     height: 36px;
     font-weight: 400;

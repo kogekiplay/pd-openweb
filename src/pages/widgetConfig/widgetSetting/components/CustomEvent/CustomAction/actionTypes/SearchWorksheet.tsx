@@ -54,7 +54,7 @@ const EmptyDisplay = [
 const dealRelationControls = (controls: FormControl[] = []) => {
   return controls.map((control = {}) => {
     if (control.type === 30) {
-      const currentItemRelate = _.find(controls, c => (control.dataSource || '').includes(c.controlId)) || {};
+      const currentItemRelate = _.find(controls, c => (control.dataSource || '').includes(c.controlId!)) || {};
       const currentItem = _.find(
         currentItemRelate.relationControls || [],
         r => r.controlId === control.sourceControlId,
@@ -68,10 +68,73 @@ const dealRelationControls = (controls: FormControl[] = []) => {
   });
 };
 
-class SearchWorksheetActionDialog extends Component<any, any> {
+type SearchMapping = { cid?: string | undefined; subCid?: string | undefined; pid?: string | undefined };
+type SearchWorksheetOption = { sheetId?: string | undefined; sheetName?: string | undefined };
+type QueryCondition = { isGroup?: boolean | undefined; groupFilters?: Record<string, unknown>[] | undefined; [key: string]: unknown };
+type QuerySort = { controlId?: string | undefined; dataType?: number | undefined; [key: string]: unknown };
+type SearchSource = { id?: string | undefined; sourceId?: string | undefined };
+type SearchActionData = { advancedSetting?: { dynamicsrc?: string | undefined } | undefined; [key: string]: unknown };
+
+interface SearchQueryConfig extends SearchSource {
+  items?: QueryCondition[] | undefined;
+  configs?: SearchMapping[] | undefined;
+  moreType?: number | undefined;
+  recordsNotFound?: number | undefined;
+  moreSort?: QuerySort[] | undefined;
+  sourceName?: string | undefined;
+  appName?: string | undefined;
+  templates?: { controls: FormControl[] }[] | undefined;
+}
+
+interface SearchWorksheetProps {
+  data: FormControl;
+  globalSheetInfo?: { appId?: string; appName?: string; worksheetId?: string; projectId?: string } | undefined;
+  allControls?: FormControl[] | undefined;
+  actionData?: SearchActionData | undefined;
+  customQueryConfig?: SearchQueryConfig[] | undefined;
+  handleOk: (data: SearchActionData) => void;
+  onClose: () => void;
+  updateQueryConfigs: (data: SearchQueryConfig) => void;
+}
+
+interface SearchDialogProps extends SearchWorksheetProps {
+  dynamicData?: SearchSource | undefined;
+  queryConfig?: SearchQueryConfig | undefined;
+  handleChange: (value: SearchSource) => void;
+}
+
+interface SearchDialogState {
+  id?: string | undefined;
+  sheetList: SearchWorksheetOption[];
+  originSheetList: SearchWorksheetOption[];
+  appId?: string | undefined;
+  appName?: string | undefined;
+  sheetId?: string | undefined;
+  sheetName?: string | undefined;
+  isSheetDelete: boolean;
+  controls: FormControl[];
+  configs?: SearchMapping[] | undefined;
+  items?: QueryCondition[] | undefined;
+  moreType?: number | undefined;
+  recordsNotFound?: number | undefined;
+  resultType: number;
+  moreSort?: QuerySort[] | undefined;
+  queryCount: string;
+  visible: boolean;
+  showMenu: boolean;
+  controlVisible: boolean;
+  childVisible: boolean;
+  relationControls: FormControl[];
+  sheetSwitchPermit: Parameters<typeof FilterConfig>[0]['sheetSwitchPermit'];
+  views?: { viewId?: string | undefined }[] | undefined;
+  loading: boolean;
+  emptyRule: string;
+}
+
+class SearchWorksheetActionDialog extends Component<SearchDialogProps, SearchDialogState> {
   declare box: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: SearchDialogProps) {
     super(props);
     const {
       data: { relationControls = [] },
@@ -112,7 +175,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
   setValue() {
     const { globalSheetInfo = {}, dynamicData = {}, queryConfig = {} } = this.props;
 
-    let stateParams = {
+    let stateParams: Partial<SearchDialogState> = {
       appId: globalSheetInfo.appId,
       appName: globalSheetInfo.appName,
       sheetId: '',
@@ -143,7 +206,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
 
     this.setState({
       ...stateParams,
-    });
+    } as SearchDialogState);
   }
 
   getWorksheetList = () => {
@@ -239,7 +302,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
   }, 300);
 
   // 获取查询表映射数据
-  getDropData = (controls: FormControl[] = [], control: Record<string, any> = {}, hasRowId) => {
+  getDropData = (controls: FormControl[] = [], control: FormControl = {}, hasRowId?: string | boolean) => {
     const { configs = [] } = this.state;
     controls = controls.filter(
       a =>
@@ -265,7 +328,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
     if (
       hasRowId &&
       filterControls.length > 0 &&
-      ((control.type === 29 && control.dataSource === this.state.sheetId) || _.includes([2, 32], control.type))
+      ((control.type === 29 && control.dataSource === this.state.sheetId) || _.includes([2, 32], control.type!))
     ) {
       filterControls = [...ROW_ID_CONTROL, ...filterControls];
     }
@@ -276,7 +339,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
   };
 
   // 过滤已经选中的本表字段
-  filterSelectControls = (controls?) => {
+  filterSelectControls = (controls?: FormControl[]) => {
     const { allControls = [] } = this.props;
     const { configs = [] } = this.state;
     controls = (controls || allControls).filter(a => !_.find(configs, c => c.cid === a.controlId));
@@ -284,20 +347,20 @@ class SearchWorksheetActionDialog extends Component<any, any> {
       return (
         _.includes(
           [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 19, 23, 24, 26, 27, 28, 34, 35, 36, 40, 41, 46, 48],
-          co.type,
+          co.type!,
         ) ||
         (co.type === 29 && !isSheetDisplay(co))
       );
     });
   };
 
-  renderMappingItem = (item, index: number) => {
+  renderMappingItem = (item: SearchMapping, index: number) => {
     const { allControls = [] } = this.props;
     const { controls = [], configs = [], childVisible } = this.state;
     const { cid, subCid, pid } = item;
 
     // 本表字段
-    let cidControls = [].concat(allControls);
+    let cidControls = ([] as FormControl[]).concat(allControls);
 
     if (pid) {
       const parentControl = _.find(allControls, a => a.controlId === pid) || {};
@@ -310,8 +373,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
     const curIsSubList = _.get(cidControl, 'type') === 34;
 
     if (curIsSubList) {
-      const { relationControls = [], showControls = [] }: { relationControls: FormControl[]; [key: string]: any } =
-        cidControl;
+      const { relationControls = [], showControls = [] } = cidControl!;
       cidControls = relationControls.filter(r => _.includes(showControls, r.controlId));
     }
 
@@ -319,7 +381,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
 
     // 查询表字段
     let subCidControl = _.find(controls, c => c.controlId === subCid);
-    let subCidControls = [].concat(controls);
+    let subCidControls = ([] as FormControl[]).concat(controls);
 
     if (pid) {
       const pidMapId = _.get(
@@ -362,7 +424,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
             }
             value={isSubCidDelete ? undefined : subCid || undefined}
             data={this.getDropData(subCidControls, cidControl, pid)}
-            onChange={(controlId: string) => {
+            onChange={(controlId: string | undefined) => {
               let newConfigs = configs.map((i, idx) => (idx === index ? { ...i, subCid: controlId } : i));
 
               if (curIsSubList) {
@@ -402,9 +464,9 @@ class SearchWorksheetActionDialog extends Component<any, any> {
             popup={
               <SelectControl
                 list={this.filterSelectControls(cidControls)}
-                onClick={item => {
+                onClick={(item: FormControl) => {
                   this.setState({
-                    configs: update(this.state.configs, {
+                    configs: update(this.state.configs!, {
                       $splice: [
                         [
                           index + 1,
@@ -631,7 +693,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
           <EmptyRuleConfig
             {...this.props}
             filters={filterItems}
-            handleChange={value => this.setState({ emptyRule: value })}
+            handleChange={(value: string) => this.setState({ emptyRule: value })}
           />
 
           <SettingItem className="mTop12">
@@ -656,8 +718,8 @@ class SearchWorksheetActionDialog extends Component<any, any> {
               popup={
                 <SelectControl
                   list={this.filterSelectControls()}
-                  onClick={item => {
-                    let childConfigs = [];
+                  onClick={(item: FormControl) => {
+                    let childConfigs: SearchMapping[] = [];
 
                     if (item.type === 34) {
                       const relateControls = (item.relationControls || []).filter(
@@ -671,7 +733,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
                     }
 
                     this.setState({
-                      configs: this.state.configs.concat([{ cid: item.controlId, subCid: '' }, ...childConfigs]),
+                      configs: this.state.configs!.concat([{ cid: item.controlId, subCid: '' }, ...childConfigs]),
                     });
                   }}
                 />
@@ -715,10 +777,10 @@ class SearchWorksheetActionDialog extends Component<any, any> {
             <SortConditions
               className="searchWorksheetSort"
               helperClass="zIndex99999"
-              columns={controls.filter(o => ![22, 43, 45, 49, 51, 52, 10010].includes(o.type))}
+              columns={controls.filter(o => ![22, 43, 45, 49, 51, 52, 10010].includes(o.type!))}
               sortConditions={moreSort}
               showSystemControls
-              onChange={value =>
+              onChange={(value: QuerySort[]) =>
                 this.setState({
                   moreSort: value.map(i => ({
                     ...i,
@@ -747,7 +809,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
               {...this.props}
               {...this.state}
               onClose={() => this.setState({ visible: false })}
-              onOk={data => {
+              onOk={(data: SearchWorksheetOption & { appId?: string; appName?: string }) => {
                 this.setState(
                   {
                     appId: data.appId,
@@ -767,7 +829,7 @@ class SearchWorksheetActionDialog extends Component<any, any> {
   }
 }
 
-export default function SearchWorksheet(props) {
+export default function SearchWorksheet(props: SearchWorksheetProps) {
   const { actionData = {}, handleOk, customQueryConfig = [] } = props;
   const [{ advancedSetting, visible }, setState] = useSetState({
     advancedSetting: actionData.advancedSetting,

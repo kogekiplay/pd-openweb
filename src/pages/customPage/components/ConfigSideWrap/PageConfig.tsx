@@ -35,7 +35,26 @@ const refreshs = [
   },
 ];
 
-export default props => {
+interface PageDisplayConfig {
+  refresh?: number;
+  headerVisible?: boolean;
+  shareVisible?: boolean;
+  downloadVisible?: boolean;
+  fullScreenVisible?: boolean;
+  chartShare?: boolean;
+  chartExportExcel?: boolean;
+  autoLinkage?: boolean;
+}
+
+interface PageConfigProps {
+  appPkg: { currentPcNaviStyle?: number | undefined };
+  adjustScreen?: boolean;
+  config: PageDisplayConfig;
+  updatePageInfo: (patch: { adjustScreen: boolean }) => void;
+  handleChangeConfig: (patch: PageDisplayConfig) => void;
+}
+
+export default (props: PageConfigProps) => {
   const { appPkg, adjustScreen, config, updatePageInfo, handleChangeConfig } = props;
   const { currentPcNaviStyle } = appPkg;
   return (
@@ -65,7 +84,7 @@ export default props => {
         <div className="flex">
           <Select
             className="pageSelect w100"
-            value={config.refresh}
+            value={config.refresh!}
             suffixIcon={<Icon icon="expand_more" className="textTertiary Font20" />}
             onChange={value => {
               handleChangeConfig({
@@ -90,7 +109,7 @@ export default props => {
                 <Switch
                   className="mRight5"
                   size="small"
-                  checked={config.headerVisible}
+                  checked={config.headerVisible!}
                   onChange={checked => {
                     handleChangeConfig({
                       headerVisible: checked,
@@ -105,7 +124,7 @@ export default props => {
                 <div className="mRight15">{_l('页面操作')}</div>
                 <Checkbox
                   className="flexRow alignItemsCenter"
-                  checked={config.shareVisible}
+                  checked={config.shareVisible!}
                   onChange={event => {
                     handleChangeConfig({
                       shareVisible: event.target.checked,
@@ -116,7 +135,7 @@ export default props => {
                 </Checkbox>
                 <Checkbox
                   className="flexRow alignItemsCenter"
-                  checked={config.downloadVisible}
+                  checked={config.downloadVisible!}
                   onChange={event => {
                     handleChangeConfig({
                       downloadVisible: event.target.checked,
@@ -127,7 +146,7 @@ export default props => {
                 </Checkbox>
                 <Checkbox
                   className="flexRow alignItemsCenter"
-                  checked={config.fullScreenVisible}
+                  checked={config.fullScreenVisible!}
                   onChange={event => {
                     handleChangeConfig({
                       fullScreenVisible: event.target.checked,
@@ -175,7 +194,7 @@ export default props => {
             <Switch
               className="mRight5"
               size="small"
-              checked={config.autoLinkage}
+              checked={config.autoLinkage!}
               onChange={checked => {
                 handleChangeConfig({
                   autoLinkage: checked,

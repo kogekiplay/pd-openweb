@@ -24,9 +24,6 @@ const ModalWrap = styled(MobilePopup)`
   .mobileContainer {
     padding-top: 25px;
   }
-  .mobileNewRecord {
-    -webkit-overflow-scrolling: touch;
-  }
   .mingoCreateIcon {
     width: 24px;
   }
@@ -62,12 +59,19 @@ const LoadingMask = styled.div`
 `;
 
 const CloseIcon = styled.div`
+  position: relative;
   width: 24px;
+  height: 24px;
   line-height: 24px;
   border-radius: 50%;
   background-color: var(--color-border-secondary);
   text-align: center;
   cursor: pointer;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
 `;
 
 const checkUploading = () => {

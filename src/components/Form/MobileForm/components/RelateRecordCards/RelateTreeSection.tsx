@@ -19,6 +19,7 @@ interface SectionProps extends Omit<MobileRelateTreeTableProps, 'showExpand' | '
 const ExpandedContent = styled.div<{ $width: number; $height: number; $rotate: boolean }>`
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
   background: var(--color-background-primary);
   position: fixed;
   top: 0;
@@ -26,9 +27,24 @@ const ExpandedContent = styled.div<{ $width: number; $height: number; $rotate: b
   width: ${props => props.$width}px;
   height: ${props => props.$height}px;
   ${props => props.$rotate && `transform: rotate(90deg); transform-origin: top left; left: ${props.$height}px;`}
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: ${props =>
+    props.$rotate
+      ? 'env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) env(safe-area-inset-top, 0px)'
+      : 'env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)'};
   .treeExpandHeader { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); }
   .treeExpandedBody { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 var(--space-3); }
+`;
+const TreeActionButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  flex-shrink: 0;
 `;
 const rowHeightLabels = [_l('紧凑'), _l('中等'), _l('高'), _l('自适应')];
 export default function RelateTreeSection(props: SectionProps) {
@@ -77,17 +93,17 @@ export default function RelateTreeSection(props: SectionProps) {
   return <div className="mobileChildTableCon">
     <div className="flexRow alignItemsCenter mBottom10" style={{ gap: 'var(--space-3)' }}>
       <SearchInput keywords={keywords} onOk={onSearch} onClear={() => onSearch('')} />
-      <button type="button" aria-label={_l('调整行高')} onClick={chooseRowHeight}><Icon icon="row_height" /></button>
-      <button type="button" aria-label={_l('展开')} onClick={() => { setViewport(getViewportSize()); setExpanded(true); }}><Icon icon="enlarge1" /></button>
+      <TreeActionButton type="button" aria-label={_l('调整行高')} onClick={chooseRowHeight}><Icon icon="row_height" /></TreeActionButton>
+      <TreeActionButton type="button" aria-label={_l('展开')} onClick={() => { setViewport(getViewportSize()); setExpanded(true); }}><Icon icon="enlarge1" /></TreeActionButton>
     </div>
     {!expanded && <MobileRelateTreeTable {...props} rows={rows} h5height={rowHeight} showHeader={Boolean(keywords) || rows.length > 0} />}
     {renderLoadMore()}
-    <Popup visible={expanded} position="bottom" onMaskClick={() => setExpanded(false)} bodyStyle={{ width: '100vw', height: '100vh', borderRadius: 0 }}>
+    <Popup visible={expanded} position="bottom" onMaskClick={() => setExpanded(false)} bodyStyle={{ width: '100dvw', height: '100dvh', borderRadius: 0 }}>
       <ExpandedContent $width={portrait ? viewport.height : viewport.width} $height={portrait ? viewport.width : viewport.height} $rotate={portrait}>
         <div className="treeExpandHeader">
           <span className="flex bold ellipsis">{props.control.controlName}</span>
-          <button type="button" aria-label={_l('调整行高')} onClick={chooseRowHeight}><Icon icon="row_height" /></button>
-          <button type="button" aria-label={_l('关闭')} onClick={() => setExpanded(false)}><Icon icon="close" /></button>
+          <TreeActionButton type="button" aria-label={_l('调整行高')} onClick={chooseRowHeight}><Icon icon="row_height" /></TreeActionButton>
+          <TreeActionButton type="button" aria-label={_l('关闭')} onClick={() => setExpanded(false)}><Icon icon="close" /></TreeActionButton>
         </div>
         <div className="treeExpandedBody">
           <MobileRelateTreeTable {...props} rows={rows} h5height={rowHeight} showExpand showHeader={Boolean(keywords) || rows.length > 0} />

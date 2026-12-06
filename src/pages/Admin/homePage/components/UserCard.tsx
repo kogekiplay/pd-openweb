@@ -6,7 +6,21 @@ import PurchaseExpandPack from '../../components/PurchaseExpandPack';
 import { formatValue, getValue } from '../utils';
 
 // 组织管理首页-用户信息卡片
-export default function UserCard(props) {
+export default function UserCard(props: {
+  projectId: string;
+  data: {
+    effectiveUserCount?: number | undefined;
+    limitUserCount?: number | undefined;
+    basicLoading?: boolean | undefined;
+  };
+  isMingdaoSaas?: boolean;
+  isTrial?: boolean;
+  isFree?: boolean;
+  routerLocation?: unknown;
+  authority?: unknown;
+  trialAuthenticate?: boolean;
+  updateData?: unknown;
+}) {
   const { projectId, data, isMingdaoSaas, isTrial, isFree } = props;
   const isShowInviteUser = (md.global.Account.projects || []).some(it => it.licenseType === 1);
 

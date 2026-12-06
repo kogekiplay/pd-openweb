@@ -35,6 +35,7 @@ interface FormUtils {
     recordId?: string,
   ) => { isAvailable: boolean; filterControlIds: unknown[]; availableControlIds: unknown[] };
   getRuleErrorInfo: (rules: unknown[], badData: string[]) => unknown[];
+  registerPhoneValidation: (validation: { getDefaultCode(country: string): string; telIsValidNumber(value: string): boolean }) => void;
   onValidator: (options: { item: Control; data?: Control[] }) => { errorType: string; errorText?: string };
 }
 interface HelperUtils {
@@ -57,6 +58,7 @@ globalScope.window = { isPublicWorksheet: false, worksheetControlsCache: {} };
 globalScope.localStorage = { getItem: () => null };
 const errors = {
   REQUIRED: 'REQUIRED',
+  MOBILE_PHONE: 'MOBILE_PHONE',
   CUSTOM: 'CUSTOM',
   NUMBER_RANGE: 'NUMBER_RANGE',
   TEXT_RANGE: 'TEXT_RANGE',
@@ -67,12 +69,6 @@ const errors = {
 const checkedPhones: string[] = [];
 const stubs: Record<string, unknown> = {
     'src/pages/widgetConfig/config/widget': { WIDGETS_TO_API_TYPE_ENUM: { TEXT: 2, FORMULA_FUNC: 53 } },
-  'ming-ui/components/PhoneNumberInput/util': {
-    telIsValidNumber: (value: string) => {
-      checkedPhones.push(value);
-      return true;
-    },
-  },
   'worksheet/constants/enum': { RELATE_RECORD_SHOW_TYPE: { CARD: 3 } },
   'src/pages/widgetConfig/util/data.js': { formatColumnToText: (control: Control) => String(control.value ?? '') },
   'src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/util': {
@@ -151,12 +147,7 @@ function loadModule(file: string): Record<string, unknown> & Partial<FormUtils &
     moduleLike.exports,
     (name: string) => {
       if (Object.hasOwn(stubs, name)) return stubs[name];
-      if (name === 'ming-ui/components/PhoneNumberInput/DialCodeSelect/utils') {
-        return loadModule(
-          path.resolve(__dirname, '../../../../ming-ui/components/PhoneNumberInput/DialCodeSelect/utils.ts'),
-        );
-      }
-
+      assert.ok(!name.startsWith('ming-ui/components/PhoneNumberInput'), 'Shared form utilities must not eagerly load phone support');
       if (name.startsWith('.')) {
         const original =
           full.startsWith('/private/tmp/hap-form-utils-strict-20261009/') && ['./helper', './ruleUtils'].includes(name)
@@ -190,6 +181,7 @@ const boundaries = loadModule(path.join(__dirname, 'valueBoundary.ts')) as Bound
 const phoneUtils = loadModule(
   path.resolve(__dirname, '../../../../ming-ui/components/PhoneNumberInput/DialCodeSelect/utils.ts'),
 ) as {
+  getDefaultCode: (country: string) => string;
   parsePhoneValue: (input: { value?: string; defaultCountry?: string; code?: string }) => {
     code: string;
     numberValue: string;
@@ -209,6 +201,18 @@ assert.deepEqual(
   { code: '+852', numberValue: '62621234' },
   'Explicit international prefixes remain selected',
 );
+assert.equal(utils.onValidator({ item: { type: 2, value: 'plain text' } }).errorType, '');
+assert.equal(utils.onValidator({ item: { type: 3, value: '' } }).errorType, '');
+assert.throws(() => utils.onValidator({ item: { type: 3, value: '13800138000' } }), /Phone validation support/);
+utils.registerPhoneValidation({
+  getDefaultCode: phoneUtils.getDefaultCode,
+  telIsValidNumber: (value: string) => {
+    checkedPhones.push(value);
+    return require('libphonenumber-js').isValidPhoneNumber(value);
+  },
+});
+assert.equal(utils.onValidator({ item: { type: 3, value: '13800138000' } }).errorType, '');
+assert.equal(utils.onValidator({ item: { type: 3, value: '123' } }).errorType, errors.MOBILE_PHONE);
 utils.onValidator({ item: { type: 3, value: '2025550123', advancedSetting: { defaultarea: '{"iso2":"us"}' } } });
 assert.equal(checkedPhones.pop(), '+12025550123', 'Validation uses the field country for a bare default');
 utils.onValidator({ item: { type: 3, value: '13800138000' } });

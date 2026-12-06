@@ -413,7 +413,7 @@ export default class Approval extends Component<any, any> {
           className="flexRow mTop12 colorPrimary workflowDetailAddBtn"
           onClick={() => this.setState({ showSelectUserDialog: true })}
         >
-          <i className="Font28 icon-task-add-member-circle mRight10" />
+          <Icon icon="task-add-member-circle" className="Font28 mRight10" />
           {_l('添加审批人')}
           <SelectUserDropDown
             appId={this.props.relationType === RELATION_TYPE.APP ? this.props.relationId : ''}
@@ -530,7 +530,7 @@ export default class Approval extends Component<any, any> {
                 <div className="mLeft5">{_l('部门负责人')}</div>
               )}
               <div className="flex" />
-              <i className="icon-arrow-down-border mLeft8 textSecondary" />
+              <Icon icon="arrow-down-border" className="mLeft8 textSecondary" />
 
               <SelectUserDropDown
                 appId={this.props.relationType === RELATION_TYPE.APP ? this.props.relationId : ''}
@@ -611,7 +611,7 @@ export default class Approval extends Component<any, any> {
               }}
             />
             <Tooltip title={_l('如不勾选，则需要触发者所属的所有部门的对应层级的部门负责人一起审批')}>
-              <i className="Font14 icon-help textTertiary mLeft5" />
+              <Icon icon="help" className="Font14 textTertiary mLeft5" />
             </Tooltip>
           </div>
         )}

@@ -18,7 +18,7 @@ import type { ReduxAction } from 'src/redux/types';
 
 const mergeUserList = (action: ReduxAction, type: string) => {
   const { response, departmentId, pageIndex } = action;
-  let userList = [];
+  let userList: { accountId: string }[] = [];
   let allCountNum = 0;
 
   if (type === APPROVAL_USER_SUCCESS) {
@@ -45,8 +45,18 @@ const mergeUserList = (action: ReduxAction, type: string) => {
   };
 };
 
+export interface UserPagination {
+  isLoading: boolean;
+  pageIndex: number;
+  pageSize: number;
+  ids?: string[];
+  allCount?: number | undefined;
+  searchId?: string[];
+  isSearchResult?: boolean;
+}
+
 const updatePagination = (
-  state = {
+  state: UserPagination = {
     isLoading: false,
     pageIndex: 1,
     pageSize: PAGE_SIZE,
@@ -90,7 +100,7 @@ const updatePagination = (
   }
 };
 
-export default (state = {}, action: ReduxAction) => {
+export default (state: { userList?: UserPagination } = {}, action: ReduxAction) => {
   switch (action.type) {
     case 'PROJECT_ID_CHANGED':
       return {};

@@ -18,7 +18,7 @@ import './index.less';
 const SearchWrap = styled.div`
   input {
     border: none;
-    border-radius: 17px;
+    border-radius: var(--radius-pill);
     background: var(--color-background-secondary);
     border: 1px solid var(--color-background-secondary);
     padding: var(--space-1) 5px var(--space-1) 35px;

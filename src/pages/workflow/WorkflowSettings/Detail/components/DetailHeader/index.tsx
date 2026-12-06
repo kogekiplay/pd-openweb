@@ -6,7 +6,7 @@ import { APP_TYPE, NODE_TYPE, PUSH_TYPE, SUPPORT_HREF } from '../../../enum';
 import NodeNameInput from '../NodeNameInput';
 
 // 获取当前打开节点的详细类型
-const getNodeTypeForSupportHref = ({ actionId, appType, pushType }, selectNodeType) => {
+const getNodeTypeForSupportHref = ({ actionId, appType, pushType }: WorkflowNodeHeaderData, selectNodeType?: number) => {
   if (selectNodeType === NODE_TYPE.FIRST) {
     return `${String(selectNodeType)}-${String(appType)}`;
   }
@@ -40,7 +40,7 @@ export default function DetailHeader({
   removeNodeName,
   customNodeName,
   isPlugin,
-}) {
+}: DetailHeaderProps) {
   const { name, appType, app = {} } = data;
   const type = getNodeTypeForSupportHref(data, selectNodeType);
   const href = SUPPORT_HREF[type];
@@ -84,4 +84,24 @@ export default function DetailHeader({
       <Icon icon="delete" className="Font18 mLeft10" onClick={closeDetail} />
     </div>
   );
+}
+
+interface WorkflowNodeHeaderData {
+  actionId?: number | string | undefined;
+  appType?: number | undefined;
+  pushType?: number | undefined;
+  name?: string | undefined;
+  app?: { iconColor?: string; iconName?: string } | undefined;
+}
+
+interface DetailHeaderProps {
+  data: WorkflowNodeHeaderData;
+  icon?: string | undefined;
+  bg?: string | undefined;
+  updateSource: React.ComponentProps<typeof NodeNameInput>['updateSource'];
+  closeDetail?: (() => void) | undefined;
+  selectNodeType?: number | undefined;
+  removeNodeName?: boolean | undefined;
+  customNodeName?: string | undefined;
+  isPlugin?: boolean | undefined;
 }

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { get } from 'lodash';
 import _ from 'lodash';
-import { Checkbox, Dropdown } from 'ming-ui';
+import { Checkbox, Dropdown, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { DynamicInputStyle } from 'src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/styled.js';
 import { OUTPUT_FORMULA_FUNC, TIME_DISPLAY_TYPE } from '../../config/setting';
@@ -84,7 +84,7 @@ export default function FormulaFunc(props) {
           {isFunc ? (
             <Fragment>
               <div className={`text ${_.get(funcObj, 'status') === -1 ? 'error' : ''}`}>
-                <i className="icon-formula Font16 mRight10 textSecondary" />
+                <Icon icon="formula" className="Font16 mRight10 textSecondary" />
                 <span className="Bold flex overflow_ellipsis">{_l('函数计算')}</span>
               </div>
               <div className="options">
@@ -96,11 +96,11 @@ export default function FormulaFunc(props) {
                       onChange({ dataSource: '' });
                     }}
                   >
-                    <i className="icon-cancel"></i>
+                    <Icon icon="cancel" />
                   </div>
                 </Tooltip>
                 <div className="edit">
-                  <i className="icon-edit"></i>
+                  <Icon icon="edit" />
                 </div>
               </div>
             </Fragment>

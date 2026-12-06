@@ -60,9 +60,12 @@ const Description = styled.div`
 `;
 
 // 聚合支付
+type AbortableMerchantRequest = { abort?: () => void };
+
 export default class CreateJxqfMerchant extends Component<any, any> {
   declare timeInterval: NodeJS.Timeout | null;
   declare promise: ApiResult | null;
+  private pendingRequests = new Set<AbortableMerchantRequest>();
 
   constructor(props) {
     super(props);
@@ -106,8 +109,29 @@ export default class CreateJxqfMerchant extends Component<any, any> {
 
   override componentWillUnmount() {
     clearInterval(this.timeInterval);
+    for (const request of this.pendingRequests) this.cancelRequest(request);
 
     this.props.getDataList();
+  }
+
+  private cancelRequest(request: AbortableMerchantRequest) {
+    if (this.pendingRequests.delete(request)) request.abort?.();
+  }
+
+  private observeRequest<T>(
+    request: Promise<T> & AbortableMerchantRequest,
+    onSuccess: (result: T) => void,
+    onFailure?: () => void,
+  ) {
+    this.pendingRequests.add(request);
+    void request.then(
+      result => {
+        if (this.pendingRequests.delete(request)) onSuccess(result);
+      },
+      () => {
+        if (this.pendingRequests.delete(request)) onFailure?.();
+      },
+    );
   }
 
   // 获取商户信息
@@ -116,12 +140,12 @@ export default class CreateJxqfMerchant extends Component<any, any> {
     const { merchantId } = this.state;
     this.setState({ loading: true });
 
-    paymentAjax
-      .getMerchant({
+    this.observeRequest(
+      paymentAjax.getMerchant({
         projectId,
         merchantId,
-      })
-      .then(res => {
+      }),
+      res => {
         this.setState({
           merchant: res,
           loading: false,
@@ -143,24 +167,27 @@ export default class CreateJxqfMerchant extends Component<any, any> {
         if (isOpen) {
           this.updateMerchantStatus({ merchantId: res.id, merchantNo: res.merchantNo, status: 2 });
         }
-      });
+      },
+      () => this.setState({ loading: false }),
+    );
   };
 
   // 更新商户状态
   updateMerchantStatus = ({ merchantNo, status } = {}) => {
     const { projectId, updateCurrentMerchant = () => {} } = this.props;
     const { merchant } = this.state;
-    paymentAjax
-      .editMerchantStatus({
+    this.observeRequest(
+      paymentAjax.editMerchantStatus({
         projectId,
         merchantNo,
         status,
-      })
-      .then(res => {
+      }),
+      res => {
         if (res) {
           updateCurrentMerchant({ ...merchant, status });
         }
-      });
+      },
+    );
   };
 
   // 轮询获取商户状态
@@ -168,10 +195,9 @@ export default class CreateJxqfMerchant extends Component<any, any> {
     const { projectId } = this.props;
     const { step } = this.state;
 
+    clearInterval(this.timeInterval ?? undefined);
     this.timeInterval = setInterval(() => {
-      if (this.promise && this.promise.abort && _.isFunction(this.promise.abort)) {
-        this.promise.abort();
-      }
+      if (this.promise) this.cancelRequest(this.promise);
 
       // 原来存的是 .then() 返回的新 Promise，它没有 abort，上面「先取消上一次轮询请求」从来没生效过
       this.promise = paymentAjax.getMerchantStatus({
@@ -179,7 +205,7 @@ export default class CreateJxqfMerchant extends Component<any, any> {
         merchantId,
         merchantNo,
       });
-      this.promise.then(res => {
+      this.observeRequest(this.promise, res => {
         if (res === 1) {
           this.getMerchant();
         }
@@ -211,8 +237,8 @@ export default class CreateJxqfMerchant extends Component<any, any> {
     }
 
     if (isNewCreate) {
-      paymentAjax
-        .createMerchant({
+      this.observeRequest(
+        paymentAjax.createMerchant({
           projectId,
           aliPayStatus: aliPayStatus ? 1 : 0,
           wechatPayStatus: wechatPayStatus ? 1 : 0,
@@ -220,8 +246,8 @@ export default class CreateJxqfMerchant extends Component<any, any> {
           merchantPayConfigInfo: currentWeChatServiceAccount?.appId
             ? { appId: currentWeChatServiceAccount?.appId }
             : undefined,
-        })
-        .then(res => {
+        }),
+        res => {
           if (res.merchantNo) {
             this.setState(
               {
@@ -233,7 +259,8 @@ export default class CreateJxqfMerchant extends Component<any, any> {
               () => this.getMerchant({ isPoll: true }),
             );
           }
-        });
+        },
+      );
     } else {
       const successCallback = () => {
         this.setState(
@@ -265,8 +292,8 @@ export default class CreateJxqfMerchant extends Component<any, any> {
         return;
       }
 
-      paymentAjax
-        .editMerchantPayStatus({
+      this.observeRequest(
+        paymentAjax.editMerchantPayStatus({
           merchantId,
           projectId,
           aliPayStatus: aliPayStatus ? 1 : 0,
@@ -274,12 +301,13 @@ export default class CreateJxqfMerchant extends Component<any, any> {
           merchantPayConfigInfo: currentWeChatServiceAccount?.appId
             ? { appId: currentWeChatServiceAccount?.appId }
             : undefined,
-        })
-        .then(res => {
+        }),
+        res => {
           if (res) {
             successCallback();
           }
-        });
+        },
+      );
     }
   };
 

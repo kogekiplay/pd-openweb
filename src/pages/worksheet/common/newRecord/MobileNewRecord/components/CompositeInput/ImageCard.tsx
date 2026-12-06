@@ -44,6 +44,11 @@ const Con = styled.div`
     color: var(--color-text-secondary);
     background-color: var(--color-background-primary);
     box-shadow: var(--shadow-sm);
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -10px;
+    }
   }
   .uploading {
     color: var(--color-text-secondary) !important;

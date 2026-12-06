@@ -46,7 +46,7 @@ test('public forms load the payment chunk only for an order and keep the origina
         }
         return /^(?:ming-ui|worksheet|src\/|\.)/.test(name) ? {} : require(name);
       },
-      { location: { search: '' }, parent: { postMessage() {} } },
+      Object.assign(new EventTarget(), { location: { search: '' }, parent: { postMessage() {} } }),
       () => ({}),
       (value: string) => value,
       (...args: unknown[]) => alerts.push(args),

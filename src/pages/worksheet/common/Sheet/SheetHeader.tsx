@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
+import type { ComponentType } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import { useKey } from 'react-use';
@@ -10,11 +11,8 @@ import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { Icon, RichText } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
-import Statistics from 'statistics';
 import BatchOperate from 'worksheet/common/BatchOperate';
-import Discussion from 'worksheet/common/Discussion';
 import SheetDesc from 'worksheet/common/SheetDesc';
-import WorkSheetFilter from 'worksheet/common/WorkSheetFilter';
 import RightInMotion from 'worksheet/components/Animations/RightInMotion';
 import SearchInput from 'worksheet/components/SearchInput';
 import selectIconDialog from 'worksheet/components/selectIconDialog';
@@ -33,7 +31,6 @@ import { isHaveCharge } from 'worksheet/redux/actions/util';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import { getAppSectionData, getAppSectionRef } from 'src/pages/PageHeader/AppPkgHeader/LeftAppGroup';
-import WorksheetDraft from 'src/pages/worksheet/common/WorksheetDraft';
 import type { RootState } from 'src/redux/types';
 import { navigateTo } from 'src/router/navigateTo';
 import { getTranslateInfo } from 'src/utils/app';
@@ -42,8 +39,45 @@ import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 import { needHideViewFilters } from 'src/utils/filter';
 import { getHighAuthSheetSwitchPermit } from 'src/utils/worksheet';
 import { findSheet } from 'src/utils/worksheet';
-import ImportMenu from './ImportMenu';
-import SheetMoreOperate from './SheetMoreOperate';
+
+function withRetryableImport<Props extends object>(load: () => Promise<{ default: ComponentType<Props> }>) {
+  let cached: ComponentType<Props> | undefined;
+  let pending: Promise<ComponentType<Props>> | undefined;
+
+  return function DeferredHeaderControl(props: Props & { loadWhen?: boolean }) {
+    const { loadWhen = true, ...controlProps } = props;
+    const [Control, setControl] = useState(() => cached);
+    const [failed, setFailed] = useState(false);
+
+    useEffect(() => {
+      if (!loadWhen || Control || failed) return undefined;
+      let active = true;
+      pending ??= load().then(({ default: component }) => {
+        cached = component;
+        return component;
+      }).finally(() => {
+        pending = undefined;
+      });
+      pending.then(
+        component => { if (active) setControl(() => component); },
+        () => { if (active) setFailed(true); },
+      );
+      return () => { active = false; };
+    }, [loadWhen, Control, failed]);
+
+    if (Control) return <Control {...(controlProps as Props)} />;
+    return loadWhen && failed ? (
+      <button type="button" className="actionWrap" onClick={() => setFailed(false)}>{_l('重试')}</button>
+    ) : null;
+  };
+}
+
+const Statistics = withRetryableImport(() => import('statistics'));
+const Discussion = withRetryableImport(() => import('worksheet/common/Discussion'));
+const WorkSheetFilter = withRetryableImport(() => import('worksheet/common/WorkSheetFilter'));
+const WorksheetDraft = withRetryableImport(() => import('src/pages/worksheet/common/WorksheetDraft'));
+const ImportMenu = withRetryableImport(() => import('./ImportMenu'));
+const SheetMoreOperate = withRetryableImport(() => import('./SheetMoreOperate'));
 
 const Con = styled.div`
   display: flex;
@@ -503,6 +537,7 @@ function SheetHeader(props) {
                 popupAlign={{ points: ['tl', 'bl'], offset: [5, 5], overflow: { adjustX: true, adjustY: true } }}
                 popup={
                   <ImportMenu
+                    loadWhen={importVisible}
                     className="Relative"
                     isCharge={isDevAndOps}
                     allowAdd={allowAdd}
@@ -597,6 +632,7 @@ function SheetHeader(props) {
         visible={discussionVisible}
       >
         <Discussion
+          loadWhen={discussionVisible}
           title={worksheetInfo.name}
           appId={appId}
           appSectionId={groupId}
@@ -622,6 +658,7 @@ function SheetHeader(props) {
         visible={statisticsVisible}
       >
         <Statistics
+          loadWhen={statisticsVisible}
           worksheetId={worksheetId}
           viewId={worksheetId === viewId ? _.get(views.filter(view => view.viewId !== viewId)[0], 'viewId') : viewId}
           appId={appId}

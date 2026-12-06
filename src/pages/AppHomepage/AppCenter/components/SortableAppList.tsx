@@ -16,7 +16,31 @@ const SORT_TYPE: Record<string, number> = {
   owned: 8,
 };
 
-export default class SortableComponent extends Component<any, any> {
+interface SortableApp {
+  id: string;
+  pcDisplay?: boolean | number | undefined;
+  permissionType?: number | undefined;
+}
+
+interface SortableAppProps {
+  items: SortableApp[];
+  type: string;
+  projectId?: string | undefined;
+  groupId?: string | undefined;
+  groupType?: number | undefined;
+  allowCreate?: boolean | undefined;
+  keywords?: string | undefined;
+  createAppFromEmpty?: unknown;
+  myPermissions?: unknown[] | undefined;
+  onAppSorted: (sort: { appIds: string[]; projectId?: string | undefined; sortType?: number | undefined; groupId?: string | undefined }) => void;
+}
+
+interface SortableAppState {
+  sortedIds: string[];
+  canDrag: boolean;
+}
+
+export default class SortableComponent extends Component<SortableAppProps, SortableAppState> {
   static override propTypes = {
     items: arrayOf(
       shape({
@@ -35,7 +59,7 @@ export default class SortableComponent extends Component<any, any> {
     onAppSorted: _.noop,
   };
 
-  constructor(props) {
+  constructor(props: SortableAppProps) {
     super(props);
     this.state = {
       sortedIds: props.items.map(item => item.id),
@@ -43,13 +67,13 @@ export default class SortableComponent extends Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: SortableAppProps) {
     if (prevProps.items.length !== this.props.items.length) {
       this.setState({ sortedIds: this.props.items.map(item => item.id) });
     }
   }
 
-  onSortEnd = newItems => {
+  onSortEnd = (newItems: SortableApp[]) => {
     const { type, projectId, groupId } = this.props;
     const sortedAppIds = newItems.map(item => item.id);
     this.setState({ sortedIds: sortedAppIds });
@@ -95,14 +119,14 @@ export default class SortableComponent extends Component<any, any> {
           items={sortedIds
             .map(id => _.find(items, { id }))
             .concat(items.filter(item => !_.includes(sortedIds, item.id)))
-            .filter(o => o && (!o.pcDisplay || canEditApp(o.permissionType)))}
+            .filter((o): o is SortableApp => (o && (!o.pcDisplay || canEditApp(o.permissionType!))) as boolean)}
           renderItem={({ item }) => (
             <MyAppItem
               {...this.props}
               {...item}
               isExternalApp={projectId === 'external'}
               canDrag={canDrag}
-              onChangeCanDrag={value => this.setState({ canDrag: value })}
+              onChangeCanDrag={(value: boolean) => this.setState({ canDrag: value })}
             />
           )}
           itemKey="id"

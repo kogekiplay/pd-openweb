@@ -190,7 +190,7 @@ export default function OcrDisplay(props: OcrProps) {
                 <Button
                   style={{
                     borderStyle: isEmpty(ocrMap) ? 'dashed' : 'solid',
-                    color: batchDisabled ? 'rgba(51, 51, 51, 0.5)' : 'var(--color-text-title)',
+                    color: batchDisabled ? 'var(--color-text-title-50)' : 'var(--color-text-title)',
                   }}
                   onClick={() => {
                     if (batchDisabled) return;

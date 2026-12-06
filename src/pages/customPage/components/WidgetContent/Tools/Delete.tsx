@@ -10,7 +10,7 @@ const DelVerify = styled.div`
   background-color: var(--color-background-primary);
   padding: var(--space-4);
   border-radius: var(--radius-sm);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-md);
   p {
     margin: 0;
     font-size: var(--font-md);

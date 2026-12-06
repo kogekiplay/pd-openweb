@@ -14,13 +14,39 @@ import { setPssId } from 'src/utils/pssId';
 import SelectCountry from './SelectCountry';
 import { Wrap, WrapConDp } from './style';
 
-export default function (props) {
+type AuthWarning = import('../../../components/Inputs/Password').AuthWarning;
+
+interface ExtraField {
+  id: string;
+  name: string;
+  type: number;
+  required: number;
+}
+
+interface CompanyInfo {
+  companyName?: string;
+  code?: string;
+  extraDatas?: Record<string, string>;
+}
+
+interface CreateCompanyProps {
+  updateCompany?: (company: CompanyInfo) => void;
+  onChange?: (update: { lineLoading?: boolean; step?: string }) => void;
+  company?: CompanyInfo;
+  lineLoading?: boolean;
+  projectId?: string | string[];
+  email?: string;
+  emailOrTel?: string;
+  TPParams?: { unionId?: string; state?: string; tpType?: string | number };
+}
+
+export default function (props: CreateCompanyProps) {
   const { updateCompany = () => {}, onChange = () => {} } = props;
   const [{ warnList, focusDiv, loading, extraList, geoCountryRegionCode }, setState] = useSetState({
-    warnList: [],
+    warnList: [] as AuthWarning[],
     focusDiv: '',
     loading: true,
-    extraList: [],
+    extraList: [] as ExtraField[],
     geoCountryRegionCode: _.get(md, 'global.Config.DefaultRegion') || 'CN',
   });
   const companyNameRef = useRef<HTMLInputElement>(null);
@@ -37,7 +63,7 @@ export default function (props) {
   }, [setState]);
 
   useEffect(() => {
-    if (companyNameRef.current) companyNameRef.current.value = companyName;
+    if (companyNameRef.current) companyNameRef.current.value = companyName!;
   }, [companyName]);
 
   // 提交企业网络信息
@@ -73,7 +99,7 @@ export default function (props) {
         }),
       );
       RegisterController.createCompany({
-        companyName: filterXSS(companyName),
+        companyName: filterXSS(companyName!),
         code,
         email,
         unionId: TPParams.unionId,
@@ -166,7 +192,7 @@ export default function (props) {
     const { company = {} } = props;
     const { companyName, extraDatas = {} } = company;
 
-    const renderClassName = (key, value) => {
+    const renderClassName = (key: string, value: string | undefined) => {
       const warn = warnList.find(o => o.tipDom === key + '');
       return {
         hasValue: !!value || focusDiv === key + '',
@@ -176,7 +202,7 @@ export default function (props) {
       };
     };
 
-    const onVisibleChange = (show, key, value) => {
+    const onVisibleChange = (show: boolean, key: string, value: string | undefined) => {
       if (show) {
         setState({ focusDiv: key });
       } else {
@@ -193,7 +219,7 @@ export default function (props) {
             <input
               name="containerCreate1"
               type="text"
-              maxLength={'60'}
+              maxLength={'60' as unknown as number}
               className="companyName"
               autoComplete="off"
               autoFocus
@@ -247,14 +273,14 @@ export default function (props) {
                   <CompanyDrop
                     extraDatas={extraDatas || {}}
                     extraList={extraList || []}
-                    updateCompany={data => {
+                    updateCompany={(data: CompanyInfo) => {
                       updateCompany(data);
                       setState({ focusDiv: '', warnList: warnList.filter(it => it.tipDom !== o.id) });
                     }}
-                    updateState={data => setState({ ...data })}
+                    updateState={(data: { focusDiv?: string; warnList?: AuthWarning[] }) => setState({ ...data })}
                     info={o}
                     warnList={warnList}
-                    onVisibleChange={show => onVisibleChange(show, o.id, extraDatas[o.id])}
+                    onVisibleChange={(show: boolean) => onVisibleChange(show, o.id, extraDatas[o.id])}
                   />
                   <div className="title" onClick={() => setState({ focusDiv: o.id })}>
                     {o.name}

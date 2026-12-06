@@ -54,7 +54,7 @@ const SwitchStyle = styled.div`
   .icon {
     vertical-align: middle;
     &-ic_toggle_on {
-      color: #00c345;
+      color: var(--color-success);
     }
     &-ic_toggle_off {
       color: var(--color-text-disabled);
@@ -259,15 +259,16 @@ export default class CardAppearance extends Component<any, any> {
                           }
                           placement="top"
                         >
-                          <i className="icon-help Font16 textTertiary mLeft3 TxtMiddle" />
+                          <Icon icon="help" className="Font16 textTertiary mLeft3 TxtMiddle" />
                         </Tooltip>
                       </div>
                     </SwitchStyle>
                   </div>
                   {navempty === '1' && (
                     <Tooltip title={_l('重命名')}>
-                      <i
-                        className="icon-rename_input Font18 textTertiary mLeft3 TxtMiddle Hand pRight5"
+                      <Icon
+                        icon="rename_input"
+                        className="Font18 textTertiary mLeft3 TxtMiddle Hand pRight5"
                         onClick={() => {
                           this.setState({ showChangeName: true });
                         }}
@@ -297,7 +298,7 @@ export default class CardAppearance extends Component<any, any> {
                   <div className="switchText InlineBlock Normal mLeft12">
                     {_l('固定第1个看板')}
                     <Tooltip title={_l('当看板滚动时，始终固定第1个看板在左侧，方便向其他看板中拖拽记录。')}>
-                      <i className="icon-help Font16 textTertiary mLeft3 TxtMiddle" />
+                      <Icon icon="help" className="Font16 textTertiary mLeft3 TxtMiddle" />
                     </Tooltip>
                   </div>
                 </SwitchStyle>

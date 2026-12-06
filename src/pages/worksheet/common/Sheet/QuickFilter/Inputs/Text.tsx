@@ -4,7 +4,7 @@ import cx from 'classnames';
 import _, { isUndefined } from 'lodash';
 import { arrayOf, func, number, shape, string } from 'prop-types';
 import styled from 'styled-components';
-import { Input } from 'ming-ui';
+import { Icon, Input } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { FILTER_CONDITION_TYPE } from 'worksheet/common/WorkSheetFilter/enum';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
@@ -229,7 +229,7 @@ export default function Text(props) {
                   handleChange({ values, newIsExact: !isExact });
                 }}
               >
-                <i className="icon icon-quote-left"></i>
+                <Icon icon="quote-left" />
               </IconBtn>
             </Tooltip>
             <Tooltip title={_l('区分大小写')}>
@@ -240,7 +240,7 @@ export default function Text(props) {
                   handleChange({ values, newIsCaseSensitive: !isCaseSensitive });
                 }}
               >
-                <i className="icon icon-case"></i>
+                <Icon icon="case" />
               </IconBtn>
             </Tooltip>
           </Fragment>
@@ -258,8 +258,9 @@ export default function Text(props) {
       </Con>
       <AdvancePasteIcon onClick={() => setPasteDialogVisible(true)}>
         <Tooltip title={_l('添加多个搜索关键词')}>
-          <i
-            className={cx('icon icon-lookup hoverColorPrimary', { colorPrimary: isMultiple })}
+          <Icon
+            icon="lookup"
+            className={cx('hoverColorPrimary', { colorPrimary: isMultiple })}
             onClick={() => setPasteDialogVisible(true)}
           />
         </Tooltip>

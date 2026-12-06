@@ -9,14 +9,34 @@ import { getDataByFilterXSS, registerSuc } from 'src/pages/AuthService/util.js';
 import { getRequest } from 'src/utils/common';
 import RegExpValidator from 'src/utils/expression';
 
-let request = getRequest();
+let request = getRequest() as { from?: string; ReturnUrl?: string };
 const Wrap = styled.div`
   min-height: 460px;
 `;
 
-export default function (props) {
+type AuthWarning = import('../../components/Inputs/Password').AuthWarning;
+
+interface NameProps {
+  onChange: (update: { fullName?: string; email?: string; step?: string }) => void;
+  fullName?: string;
+  onlyReadName?: boolean | string;
+  email?: string;
+  emailOrTel?: string;
+  isLink?: boolean;
+  loginForAdd?: boolean;
+  nextAction?: number;
+}
+
+interface NameState {
+  createAccountLoading: boolean;
+  warnList: AuthWarning[];
+  focusDiv: string | null;
+  fullName?: string;
+}
+
+export default function (props: NameProps) {
   let { onChange, fullName = '', onlyReadName, email, emailOrTel } = props;
-  const [{ createAccountLoading, warnList, focusDiv }, setState] = useSetState({
+  const [{ createAccountLoading, warnList, focusDiv }, setState] = useSetState<NameState>({
     createAccountLoading: false,
     warnList: [],
     focusDiv: '',
@@ -92,11 +112,11 @@ export default function (props) {
     let isRight = true;
     let warnList = [];
 
-    if (!fullName.trim()) {
+    if (!fullName!.trim()) {
       warnList.push({ tipDom: 'fullName', warnTxt: _l('请填写姓名') });
       isRight = false;
     } else {
-      await fixedDataAjax.checkSensitive({ content: fullName }).then(res => {
+      await fixedDataAjax.checkSensitive({ content: fullName! }).then(res => {
         if (res) {
           warnList.push({ tipDom: 'fullName', warnTxt: _l('输入内容包含敏感词，请重新填写') });
           isRight = false;
@@ -105,7 +125,7 @@ export default function (props) {
     }
 
     if (!(emailOrTel && RegExpValidator.isEmail(emailOrTel))) {
-      if (!RegExpValidator.isEmail(email) && !!email) {
+      if (!RegExpValidator.isEmail(email!) && !!email) {
         warnList.push({ tipDom: 'email', warnTxt: _l('邮箱格式错误') });
         isRight = false;
       }
@@ -122,7 +142,7 @@ export default function (props) {
     return <div className={cx('warnTips')}>{warn.warnTxt}</div>;
   };
 
-  const renderClassName = (key: string, value) => {
+  const renderClassName = (key: string, value: string | undefined) => {
     const warn = warnList.find(o => o.tipDom === key);
     return {
       hasValue: !!value || focusDiv === key,
@@ -142,10 +162,10 @@ export default function (props) {
           <input
             name="containerName1"
             type="text"
-            maxLength={'60'}
+            maxLength={'60' as unknown as number}
             autoComplete="off"
             className={cx('fullName', { onlyRead: !!onlyReadName })}
-            disabled={onlyReadName ? 'disabled' : ''}
+            disabled={(onlyReadName ? 'disabled' : '') as unknown as boolean}
             ref={InputRef}
             onBlur={() => setState({ focusDiv: '', fullName: fullName.trim() })}
             onFocus={() => setState({ focusDiv: 'fullName' })}
@@ -165,10 +185,10 @@ export default function (props) {
               name="containerName2"
               type="text"
               className={cx('email', { onlyRead: emailOrTel && RegExpValidator.isEmail(emailOrTel) })}
-              maxLength={'60'}
+              maxLength={'60' as unknown as number}
               autoComplete="off"
               ref={InputEmail}
-              readOnly={emailOrTel && RegExpValidator.isEmail(emailOrTel)}
+              readOnly={(emailOrTel && RegExpValidator.isEmail(emailOrTel)) as boolean}
               onBlur={() => setState({ focusDiv: '' })}
               onFocus={() => setState({ focusDiv: 'email' })}
               onChange={e => onChange({ email: e.target.value })}

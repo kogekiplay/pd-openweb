@@ -17,7 +17,7 @@ export default (props: LoopProcessContentProps) => {
   return (
     <Fragment>
       <div className="flowDetailStartHeader flexColumn BGBlueAsh" style={{ height: 245 }}>
-        <div className="flowDetailStartIcon flexRow" style={{ background: 'rgba(0, 0, 0, 0.24)' }}>
+        <div className="flowDetailStartIcon flexRow" style={{ background: 'var(--color-background-overlay-light)' }}>
           <i className="icon-arrow_loop Font40 white" />
         </div>
         <div className="Font16 mTop10">

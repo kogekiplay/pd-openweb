@@ -18,7 +18,10 @@ export const getGreetingText = () => {
   }
 };
 
-export const getAppOrItemColor = (appItem, isItem?: boolean) => {
+export const getAppOrItemColor = (
+  appItem: { iconColor?: string | undefined; navColor?: string | undefined; lightColor?: string | undefined },
+  isItem?: boolean,
+) => {
   const iconColor = appItem.iconColor || '#1677ff';
   const navColor = appItem.navColor || iconColor;
   const black = '#1b2025' === navColor;
@@ -28,7 +31,7 @@ export const getAppOrItemColor = (appItem, isItem?: boolean) => {
   const appIconColor = black || light ? iconColor : '#fff';
   const itemIconColor = black || light ? iconColor : appBgColor;
   return {
-    bg: isItem ? getRgbaByColor(itemIconColor, '0.08') : appBgColor,
+    bg: isItem ? getRgbaByColor(itemIconColor!, '0.08') : appBgColor,
     iconColor: isItem ? itemIconColor : appIconColor,
   };
 };

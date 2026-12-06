@@ -22,7 +22,7 @@ const Wrap = styled.div`
     color: var(--color-text-disabled);
   }
   .icon-ic_toggle_on {
-    color: #00c345;
+    color: var(--color-success);
   }
   .bold400 {
     font-weight: 400;

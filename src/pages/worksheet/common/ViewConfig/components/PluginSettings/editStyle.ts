@@ -28,7 +28,7 @@ export const Wrap = styled.div`
   right: 0;
   top: 0;
   bottom: 0;
-  box-shadow: 0px 8px 36px 1px rgba(0, 0, 0, 0.24);
+  box-shadow: var(--shadow-xl);
   background: var(--color-background-primary);
   .con {
     height: 100%;

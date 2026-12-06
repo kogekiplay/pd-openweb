@@ -31,7 +31,7 @@ export default function getTableColumnWidth(
 
       conForRender.style.position = 'relative';
       conForRender.style.zIndex = '999';
-      conForRender.style.backgroundColor = '#fff';
+      conForRender.style.backgroundColor = 'var(--color-background-primary)';
       conForRender.style.top = '0px';
       conForRender.style.left = '0px';
       flushSync(() => {
@@ -93,7 +93,7 @@ export function getMaxControlNameWidthOfControls(controls: readonly FormControl[
     conForRender.style.top = '-10000px';
     conForRender.style.left = '-10000px';
     conForRender.style.maxWidth = '320px';
-    conForRender.style.backgroundColor = '#fff';
+    conForRender.style.backgroundColor = 'var(--color-background-primary)';
     conForRender.style.fontWeight = 'bold';
     conForRender.style.fontSize = '13';
     conForRender.innerText = String(control.controlName);

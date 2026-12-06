@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Dialog, Dropdown } from 'ming-ui';
+import { Dialog, Dropdown, Icon } from 'ming-ui';
 import aIService from 'src/api/aIService';
 import selectAIModelDialog from '../../../../components/selectAIModelDialog';
 import SpecificFieldsValue from '../SpecificFieldsValue';
@@ -24,11 +24,11 @@ export default ({
 
   const renderModelInfo = info => {
     const ICONS: Record<number, { icon: string; color: string }> = {
-      0: { icon: 'icon-AI_Agent', color: 'var(--color-primary)' },
-      1: { icon: 'icon-chatgpt', color: 'var(--color-text-primary)' },
-      2: { icon: 'icon-Qwen', color: '#615ced' },
-      3: { icon: 'icon-deepseek', color: '#4d6bfe' },
-      100: { icon: 'icon-construction', color: 'var(--color-primary)' },
+      0: { icon: 'AI_Agent', color: 'var(--color-primary)' },
+      1: { icon: 'chatgpt', color: 'var(--color-text-primary)' },
+      2: { icon: 'Qwen', color: '#615ced' },
+      3: { icon: 'deepseek', color: '#4d6bfe' },
+      100: { icon: 'construction', color: 'var(--color-primary)' },
     };
 
     return (
@@ -36,7 +36,7 @@ export default ({
         {info.type === 100 && info.icon ? (
           <img className="circle" src={info.icon} width={20} height={20} />
         ) : info.type === -1 ? null : (
-          <i className={cx('Font20', ICONS[info.type].icon)} style={{ color: ICONS[info.type].color }} />
+          <Icon icon={ICONS[info.type].icon} className="Font20" style={{ color: ICONS[info.type].color }} />
         )}
         <div className={cx('Font13 ellipsis flex', info.type === -1 ? 'textTertiary' : 'mLeft10')}>{info.name}</div>
       </div>
@@ -44,17 +44,19 @@ export default ({
   };
 
   const renderTitle = item => {
+    const iconName = !item.id
+      ? 'AI_Agent'
+      : _.includes(item.id?.toLocaleLowerCase(), 'deepseek')
+        ? 'deepseek'
+        : _.includes(item.id, 'GPT') || _.includes(['O3', 'O4-mini'], item.id)
+          ? 'chatgpt'
+          : _.includes(item.id, 'QWen')
+            ? 'Qwen'
+            : '';
+
     return (
       <div className="flexRow alignCenter alignItemsCenter">
-        <i
-          className={cx(
-            'Font16',
-            { 'icon-AI_Agent': !item.id },
-            { 'icon-deepseek': _.includes(item.id?.toLocaleLowerCase(), 'deepseek') },
-            { 'icon-chatgpt': _.includes(item.id, 'GPT') || _.includes(['O3', 'O4-mini'], item.id) },
-            { 'icon-Qwen': _.includes(item.id, 'QWen') },
-          )}
-        />
+        <Icon icon={iconName} className="Font16" />
         <span className="Font13 mLeft10">
           {_.includes(['O3', 'O4-mini'], item.id) ? _.lowerFirst(item.name) : item.name}
         </span>
@@ -143,7 +145,7 @@ export default ({
               setModelParameter({ temperature: data.temperature, maxTokens: data.maxTokens || '' });
             }}
           >
-            <i className="icon-tune" />
+            <Icon icon="tune" />
           </div>
         )}
 
@@ -189,7 +191,7 @@ export default ({
 
       {modelDetail.caps && !_.includes(modelDetail.caps, 1) && (
         <div className="mTop5">
-          <i className="Font14 icon-info_outline textTertiary" />
+          <Icon icon="info_outline" className="Font14 textTertiary" />
           <span className="textSecondary mLeft3">{_l('该模型不支持图片识别能力')}</span>
         </div>
       )}
