@@ -205,25 +205,25 @@ export default function PrintSortableItem(props: PrintSortableItemProps) {
         id: item.id,
         name: inputName,
       })
-      .then(res => {
-        if (res) {
-          let cloudExtraParams: PrintCloudParameter[] | undefined = [];
+      .then(
+        res => {
+          if (res) {
+            let cloudExtraParams: PrintCloudParameter[] | undefined;
 
-          if (item.type === PRINT_TYPE.CLOUD_PRINT) {
-            cloudExtraParams = _.cloneDeep(item.cloudExtraParams);
-            const index = cloudExtraParams!.findIndex(item => item.fieldKey === 'name');
-            cloudExtraParams![index]!.value = inputName;
+            if (item.type === PRINT_TYPE.CLOUD_PRINT) {
+              cloudExtraParams = _.cloneDeep(item.cloudExtraParams);
+              const nameParameter = cloudExtraParams?.find(parameter => parameter.fieldKey === 'name');
+              if (nameParameter) nameParameter.value = inputName;
+            }
+
+            setIsRename(false);
+            updatePrint(item.id, { name: inputName, cloudExtraParams });
+          } else {
+            alert(_l('修改失败'), 2);
           }
-
-          setIsRename(false);
-          updatePrint(item.id, {
-            name: inputName,
-            cloudExtraParams: item.type === PRINT_TYPE.CLOUD_PRINT ? cloudExtraParams : undefined,
-          });
-        } else {
-          alert(_l('修改失败'), 2);
-        }
-      });
+        },
+        () => alert(_l('修改失败'), 2),
+      );
   };
 
   const editPrintFilters = ({ filters, isShowBtnFilterDialog, isOk }: PrintFilterChange) => {
@@ -239,26 +239,36 @@ export default function PrintSortableItem(props: PrintSortableItemProps) {
         ).length === 0;
       const _filters = isEmptyFilter ? [] : filters || [];
 
-      sheetAjax.editPrintFilter({ id: item.id, filters: _filters.map(formatValuesOfCondition) }).then(res => {
-        if (!res) {
-          alert(_l('修改失败'), 2);
-        } else {
-          loadPrint({ worksheetId });
-        }
-      });
+      sheetAjax.editPrintFilter({ id: item.id, filters: _filters.map(formatValuesOfCondition) }).then(
+        res => {
+          if (!res) {
+            alert(_l('修改失败'), 2);
+          } else {
+            loadPrint({ worksheetId });
+          }
+        },
+        () => alert(_l('修改失败'), 2),
+      );
     }
   };
 
   const deletePrint = () => {
-    sheetAjax.deletePrint({ id: item.id }).then(res => {
-      res && loadPrint({ worksheetId });
-    });
+    sheetAjax.deletePrint({ id: item.id }).then(
+      res => {
+        res && loadPrint({ worksheetId });
+      },
+      () => alert(_l('删除失败'), 2),
+    );
   };
 
   const editPrintRange = (showDropOption: boolean) => {
     setShowDropOption(showDropOption);
 
     if (isChangeDrop) {
+      const onSaveFailure = () => {
+        alert(_l('修改失败'), 2);
+        loadPrint({ worksheetId });
+      };
       sheetAjax
         .editPrintRange({
           id: item.id,
@@ -267,11 +277,8 @@ export default function PrintSortableItem(props: PrintSortableItemProps) {
           worksheetId,
         })
         .then(res => {
-          if (!res) {
-            alert(_l('修改失败'), 2);
-            loadPrint({ worksheetId });
-          }
-        });
+          if (!res) onSaveFailure();
+        }, onSaveFailure);
     }
   };
 
@@ -304,18 +311,21 @@ export default function PrintSortableItem(props: PrintSortableItemProps) {
 
   //复制打印模板
   const onCopy = (id: PrintItemData['id']) => {
-    sheetAjax.copyPrint({ id }).then(res => {
-      if (res) {
-        alert({
-          msg: _l('复制成功'),
-          onClose: () => {
-            loadPrint({ worksheetId });
-          },
-        });
-      } else {
-        alert(_l('复制失败'), 2);
-      }
-    });
+    sheetAjax.copyPrint({ id }).then(
+      res => {
+        if (res) {
+          alert({
+            msg: _l('复制成功'),
+            onClose: () => {
+              loadPrint({ worksheetId });
+            },
+          });
+        } else {
+          alert(_l('复制失败'), 2);
+        }
+      },
+      () => alert(_l('复制失败'), 2),
+    );
   };
 
   const renderMoreOption = () => {

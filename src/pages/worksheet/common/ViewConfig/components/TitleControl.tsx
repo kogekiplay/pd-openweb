@@ -30,15 +30,25 @@ const Wrap = styled.div`
   }
 `;
 
-function TitleDrop(props) {
-  const { advancedSetting, worksheetControls, handleChange, controls, cancelAble }: { worksheetControls: FormControl[]; controls: FormControl[]; [key: string]: any } = props;
+interface TitleControlProps {
+  advancedSetting: { viewtitle?: string | undefined };
+  worksheetControls?: FormControl[] | undefined;
+  handleChange: (controlId: string) => void;
+  cancelAble?: boolean | undefined;
+  isCard?: boolean | undefined;
+  className?: string | undefined;
+  title?: React.ReactNode;
+}
+
+function TitleDrop(props: TitleControlProps & { controls: FormControl[] }) {
+  const { advancedSetting, worksheetControls, handleChange, controls, cancelAble } = props;
   const { viewtitle } = advancedSetting;
 
-  const resolveTitleControl = () => {
+  const resolveTitleControl = (): Pick<FormControl, 'controlId'> => {
     if (!viewtitle && cancelAble) return {};
     // 兼容 $单个字段ID$：高亮按归一后的真实字段 ID 匹配；保存仍走 handleChange 写回原值。
     const controlId = getWrappedViewTitleControlId(viewtitle);
-    return worksheetControls.find((o: FormControl) => (controlId ? o.controlId === controlId : o.attribute === 1)) || {};
+    return worksheetControls!.find((o: FormControl) => (controlId ? o.controlId === controlId : o.attribute === 1)) || {};
   };
 
   const [{ titleControl }, setState] = useSetState({
@@ -74,10 +84,10 @@ function TitleDrop(props) {
   );
 }
 
-export default function (props) {
-  const { isCard, advancedSetting, className, worksheetControls, handleChange, title }: { worksheetControls: FormControl[]; [key: string]: any } = props;
+export default function (props: TitleControlProps) {
+  const { isCard, advancedSetting, className, worksheetControls, handleChange, title } = props;
   const { viewtitle } = advancedSetting;
-  const controls: FormControl[] = worksheetControls
+  const controls: FormControl[] = worksheetControls!
     .filter((o: FormControl) => canSetAsTitle(o) && !_.includes(ALL_SYS, o.controlId))
     .map(it => {
       return {
@@ -105,8 +115,8 @@ export default function (props) {
             hideTitle
             withSYS={false}
             allControls={controls}
-            onChange={data => {
-              handleChange(data.dataSource);
+            onChange={(data: { dataSource?: string | undefined }) => {
+              handleChange(data.dataSource!);
             }}
           />
         )}

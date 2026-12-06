@@ -148,11 +148,21 @@ interface ExternalLinkInfo {
   webMobileDisplay?: boolean | undefined;
   appDisplay?: boolean | undefined;
 }
-export default function ExternalLinkDialog(props) {
+interface ExternalLinkDialogProps {
+  isEdit?: boolean | undefined;
+  onCancel: () => void;
+  projectId?: string | undefined;
+  createAppFromEmpty?: (data: ExternalLinkInfo & { projectId?: string | undefined; createType: number;
+    icon: string; iconColor: string; navColor: string; lightColor: string }) => void;
+  record?: (ExternalLinkInfo & { id: string }) | undefined;
+  onAppChange?: ((data: ExternalLinkInfo & { projectId?: string | undefined; appId: string }, isEdit: boolean) => void) | undefined;
+}
+
+export default function ExternalLinkDialog(props: ExternalLinkDialogProps) {
   const { isEdit, onCancel, projectId, createAppFromEmpty, record, onAppChange } = props;
   const [popupVisible, setPopupVisible] = useState(false);
   const [appInfo, setAppInfo] = useSetState<ExternalLinkInfo>(
-    isEdit ? _.omit(record, ['id']) : { pcDisplay: false, webMobileDisplay: true, appDisplay: true },
+    isEdit ? _.omit(record!, ['id']) : { pcDisplay: false, webMobileDisplay: true, appDisplay: true },
   );
   const tagTextAreaRef = useRef<any>(undefined);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -170,12 +180,12 @@ export default function ExternalLinkDialog(props) {
     }
 
     if (isEdit) {
-      onAppChange({ projectId, appId: record.id, ...appInfo }, true);
+      onAppChange!({ projectId, appId: record!.id, ...appInfo }, true);
     } else {
       const visual = recommendAppVisual(appInfo.name || _l('未命名应用'), {
-        allowedColors: getThemeColors(projectId),
+        allowedColors: getThemeColors(projectId!),
       });
-      createAppFromEmpty({
+      createAppFromEmpty!({
         projectId,
         icon: visual.icon,
         iconColor: visual.iconColor,
@@ -225,7 +235,7 @@ export default function ExternalLinkDialog(props) {
                 className="flex"
                 defaultValue={appInfo.urlTemplate}
                 placeholder={_l('输入完整链接，以http://或https://开头')}
-                renderTag={tag => {
+                renderTag={(tag: string) => {
                   const tagName = _.get(
                     _.find(USER_LIST.concat(SYSTEM_LIST), i => i.id === tag),
                     'text',
@@ -233,7 +243,7 @@ export default function ExternalLinkDialog(props) {
                   return <TagWrapper className="overflow_ellipsis">{tagName}</TagWrapper>;
                 }}
                 ref={tagTextAreaRef}
-                onChange={(_err, value) => setAppInfo({ urlTemplate: value.trim() })}
+                onChange={(_err: unknown, value: string) => setAppInfo({ urlTemplate: value.trim() })}
               />
               <Trigger
                 action={['click']}

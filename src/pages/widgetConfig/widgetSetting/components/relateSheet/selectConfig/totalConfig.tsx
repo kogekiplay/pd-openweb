@@ -56,12 +56,19 @@ const TotalConfigWrap = styled.div`
   }
 `;
 
-export default function ReportConfig(props) {
-  const { data, controls = [], handleChange }: { controls: FormControl[]; [key: string]: any } = props;
+type Props = {
+  data: FormControl & { showControls?: string[] };
+  controls?: FormControl[] | undefined;
+  handleChange: (data: Partial<FormControl>) => void;
+};
+type ReportSetting = { controlId?: string | undefined; type?: number | string | undefined };
+
+export default function ReportConfig(props: Props) {
+  const { data, controls = [], handleChange } = props;
   const [visible, setVisible] = useState(false);
   const { chooseshow = '0' } = getAdvanceSetting(data);
   const chooseshowids = getAdvanceSetting(data, 'chooseshowids') || [];
-  const reportsetting = getAdvanceSetting(data, 'reportsetting') || [];
+  const reportsetting: ReportSetting[] = getAdvanceSetting(data, 'reportsetting') || [];
   const isDisabled = reportsetting.length >= 10;
 
   const getTypeList = (controlId: string) => {
@@ -73,9 +80,9 @@ export default function ReportConfig(props) {
     return (summaryInfo.list || []).filter(_.identity).filter(item => !(item.type === 'COMMON' && !item.value));
   };
 
-  const renderItem = item => {
-    const currentControl = _.find(controls, c => c.controlId === item.controlId) || {};
-    const dropData = getTypeList(item.controlId)
+  const renderItem = (item: ReportSetting) => {
+    const currentControl: FormControl = _.find(controls, c => c.controlId === item.controlId) || {};
+    const dropData = getTypeList(item.controlId!)
       .filter(_.identity)
       .map(i => ({ text: i.label, value: i.value }));
     const isDelete = !currentControl.controlName;
@@ -132,14 +139,14 @@ export default function ReportConfig(props) {
               if (_.find(reportsetting, r => r.controlId === controlId)) return false;
               return true;
             })}
-            onClick={item => {
+            onClick={(item: { controlId: string }) => {
               if (isDisabled) {
                 alert(_l('最多添加10个'), 3);
                 return;
               }
 
               const newSettings = reportsetting.concat([
-                { controlId: item.controlId, type: _.get(getTypeList(item.controlId), '0.value') },
+                { controlId: item.controlId, type: _.get(getTypeList(item.controlId!), '0.value') },
               ]);
               handleChange(handleAdvancedSettingChange(data, { reportsetting: JSON.stringify(newSettings) }));
               if (newSettings.length >= 10) setVisible(false);

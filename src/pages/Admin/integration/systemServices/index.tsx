@@ -243,7 +243,7 @@ class SystemServices extends Component<any, any> {
                     {isConnected ? (
                       <>
                         <div className="serviceCardConnected flexRow alignItemsCenter">
-                          <i className="icon-check_circle Font16 Green"></i>
+                          <Icon icon="check_circle" className="Font16 Green" />
                           <span className="mLeft4 Font14 Green">{_l('已连接')}</span>
                         </div>
                         {card.key === 'twilio' && (
@@ -251,7 +251,7 @@ class SystemServices extends Component<any, any> {
                             className="serviceCardEdit flexRow alignItemsCenter Font14 textSecondary adminHoverColor Hand"
                             onClick={e => this.handleEditClick(e, card.key)}
                           >
-                            {_l('编辑')} <i className="icon-arrow-right-border Font14 mLeft4"></i>
+                            {_l('编辑')} <Icon icon="arrow-right-border" className="Font14 mLeft4" />
                           </span>
                         )}
                       </>

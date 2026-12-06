@@ -5,7 +5,7 @@ import DropComponent from 'src/pages/widgetConfig/components/Dropdown';
 import { DefaultEmpty, SectionItemWrap } from './style';
 import './index.less';
 
-const THEME_COLORS: Record<number, string> = {
+const THEME_COLORS: Record<string, string> = {
   0: 'var(--color-warning)',
   1: 'var(--color-primary)',
   2: 'var(--color-success)',
@@ -18,7 +18,7 @@ const DropComponentWrap = styled(DropComponent)`
   }
 `;
 
-const renderItem = newVal => {
+const renderItem = (newVal: string) => {
   let iconContent: React.JSX.Element | null = null;
 
   if (newVal === '1') {
@@ -32,7 +32,7 @@ const renderItem = newVal => {
       className="mTop5 w100 mBottom5 flexColumn"
       style={{ background: 'var(--color-background-primary)', padding: '0 var(--space-3)', borderRadius: '3px' }}
     >
-      <SectionItemWrap theme={THEME_COLORS[newVal]} color="var(--color-text-primary)" sectionstyle={newVal}>
+      <SectionItemWrap theme={THEME_COLORS[newVal]!} color="var(--color-text-primary)" sectionstyle={newVal}>
         <div className="titleBox">
           {iconContent}
           <div className="titleText">{_l('标题')}</div>
@@ -53,7 +53,12 @@ const getDropData = () => {
   });
 };
 
-export default function StyleSetting({ sectionstyle, onChange }) {
+interface StyleSettingProps {
+  sectionstyle: string;
+  onChange: (value: string) => void;
+}
+
+export default function StyleSetting({ sectionstyle, onChange }: StyleSettingProps) {
   return (
     <DropComponentWrap
       /* 这个 props 会被 widgetConfig/components/Dropdown 原样透传给 antd 的 Dropdown，
@@ -64,7 +69,7 @@ export default function StyleSetting({ sectionstyle, onChange }) {
       value={sectionstyle}
       data={getDropData()}
       renderDisplay={() => renderItem(sectionstyle)}
-      onChange={value => onChange(value)}
+      onChange={(value: string) => onChange(value)}
     />
   );
 }

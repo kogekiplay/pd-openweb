@@ -3,14 +3,19 @@ import { Loading } from '../components/ChartStatus';
 import { reportTypes } from './reportTypes';
 import VerificationDataLength from './VerificationDataLength';
 
-const createChart = (loader, { verifyLength = false } = {}) => {
-  const LazyChart = lazy(() =>
+type ChartComponent = Parameters<typeof VerificationDataLength>[0];
+
+const createChart = (
+  loader: () => Promise<{ default: ChartComponent }>,
+  { verifyLength = false } = {},
+) => {
+  const LazyChart = lazy<ChartComponent>(() =>
     loader().then(component => ({
       default: verifyLength ? VerificationDataLength(component.default) : component.default,
     })),
   );
 
-  return props => (
+  return (props: Record<string, unknown>) => (
     <Suspense fallback={<Loading />}>
       <LazyChart {...props} />
     </Suspense>

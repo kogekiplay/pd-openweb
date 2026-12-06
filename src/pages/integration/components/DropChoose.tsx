@@ -66,7 +66,7 @@ export default function DropChoose(props) {
         return (
           <WrapChoose className="WrapChoose flexColumn">
             <div className="search flexRow alignItemsCenter">
-              <i className="icon icon-search textTertiary Hand Font16 mRight5"></i>
+              <Icon icon="search" className="textTertiary Hand Font16 mRight5" />
               <input
                 name="dropChoose"
                 autoComplete="off"
@@ -131,10 +131,11 @@ export default function DropChoose(props) {
         overflow: { adjustX: true, adjustY: true },
       }}
     >
-      <i
-        className="icon icon-task_add-02 mTop12 Hand Font24 TxtBottom InlineBlock"
+      <Icon
+        icon="task_add-02"
+        className="mTop12 Hand Font24 TxtBottom InlineBlock"
         style={{ color: 'var(--color-border-primary)' }}
-      ></i>
+      />
     </Trigger>
   );
 }

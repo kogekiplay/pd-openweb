@@ -30,7 +30,20 @@ export function getGroupMenuStyle(type: string | undefined): CSSProperties {
   return type === 'button' ? { ...GROUP_MENU_STYLE, width: 240 } : GROUP_MENU_STYLE;
 }
 
-export function renderGroupMenuIcon(group) {
+interface GroupMenuDetails {
+  icon?: string | undefined;
+  iconUrl?: string | undefined;
+  iconColor?: string | undefined;
+  name?: string | undefined;
+}
+interface GroupMenuProps {
+  group: GroupMenuDetails;
+  buttons: readonly unknown[];
+  buttonsProps: { type?: string | undefined; setCustomButtonActive?: ((active: boolean) => void) | undefined;
+    triggerCallback?: (() => void) | undefined };
+}
+
+export function renderGroupMenuIcon(group: GroupMenuDetails | null | undefined) {
   const { icon, iconUrl, iconColor } = group || {};
   const color = iconColor || 'var(--color-text-primary)';
   const useSvg = !!iconUrl && !!icon && (String(icon).endsWith('_svg') || String(icon).startsWith('sys_'));
@@ -57,7 +70,7 @@ export const EmptyGroupTip = styled.div`
   white-space: nowrap;
 `;
 
-export default function GroupedMenuItem(props) {
+export default function GroupedMenuItem(props: GroupMenuProps) {
   const { group, buttons, buttonsProps } = props;
   const [submenuVisible, setSubmenuVisible] = useState(false);
   const parentSetCustomButtonActive = buttonsProps.setCustomButtonActive;
@@ -65,7 +78,7 @@ export default function GroupedMenuItem(props) {
   // 填写动作打开 FillRecordControls 时关闭子菜单弹层，并向上冒泡通知父级溢出弹层一起关；
   // Trigger 去掉 autoDestroy，避免连带卸载 CustomButtons 内部的 FillRecordControls Modal。
   const handleCustomButtonActive = useCallback(
-    active => {
+    (active: boolean) => {
       if (active) setSubmenuVisible(false);
       if (parentSetCustomButtonActive) parentSetCustomButtonActive(active);
     },

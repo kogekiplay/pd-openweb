@@ -83,22 +83,39 @@ const Wrap = styled.div`
   }
 `;
 
-export default function Preview(props) {
+type FilterObjectControl = { controlId?: string | undefined; control?: unknown; worksheetId?: string | undefined };
+type PreviewFilter = {
+  filterId?: string | undefined;
+  global?: boolean | undefined;
+  objectControls?: FilterObjectControl[] | undefined;
+  advancedSetting?: { requiredcids?: string[] | undefined } | undefined;
+};
+interface PreviewProps<Filter extends PreviewFilter> {
+  loading?: boolean | undefined;
+  activeId?: string | undefined;
+  setActiveId: (id: string) => void;
+  filters: Filter[];
+  setFilters: (filters: Filter[]) => void;
+  setFilter?: unknown;
+  filter: { advancedSetting?: { requiredcids?: string[] | undefined } | undefined; enableBtn?: boolean | undefined };
+}
+
+export default function Preview<Filter extends PreviewFilter>(props: PreviewProps<Filter>) {
   const { loading, activeId, setActiveId, filters, setFilters } = props;
   const { filter } = props;
   const requiredcids = _.get(filter.advancedSetting, 'requiredcids') || [];
 
   const add = () => {
     const filterId = uuidv4();
-    const filter = _.find(filters, { filterId: activeId });
-    const data = {
+    const filter = _.find(filters, { filterId: activeId }) as PreviewFilter;
+    const data: PreviewFilter = {
       ...defaultFilterData,
       filterId,
       global: filter.global,
     };
 
     if (filter.global) {
-      data.objectControls = filter.objectControls.map(c => {
+      data.objectControls = filter.objectControls!.map(c => {
         return {
           ...c,
           controlId: '',
@@ -108,7 +125,7 @@ export default function Preview(props) {
     }
 
     setActiveId(filterId);
-    setFilters(filters.concat(data));
+    setFilters(filters.concat(data as Filter));
   };
 
   return (
@@ -139,7 +156,7 @@ export default function Preview(props) {
                 }}
                 filters={formatFilters(filters)}
                 activeFilterId={activeId}
-                onFilterClick={id => {
+                onFilterClick={(id: string) => {
                   setActiveId(id);
                 }}
               />

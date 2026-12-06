@@ -55,9 +55,9 @@ type SortableButtonProps = SortableRenderItemOptions<CustomPageButton> & { DragH
 const renderSortableBtn = ({ item, DragHandle }: SortableButtonProps) => (
   <li className="overflow_ellipsis">
     <DragHandle>
-      <i className="icon-drag textDisabled Font18"></i>
+      <Icon icon="drag" className="textDisabled Font18" />
     </DragHandle>
-    <i style={{ color: item.color }} className={`btnIcon Font16 icon-${item.icon || 'custom_actions'}`}></i>
+    <Icon icon={item.icon || 'custom_actions'} style={{ color: item.color }} className="btnIcon Font16" />
     <span>{item.name}</span>
   </li>
 );

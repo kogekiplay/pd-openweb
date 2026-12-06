@@ -3,6 +3,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
+import type { FormControl } from 'src/utils/controlTypes';
 
 const DropWrap = styled.div`
   padding: 5px 0;
@@ -71,7 +72,7 @@ const Wrap = styled.div`
   }
 `;
 
-export default function ScoreInput(props) {
+export default function ScoreInput(props: { control?: FormControl | undefined; values?: string[] | undefined; onChange?: (values: string[]) => void }) {
   const { onChange = () => {}, control } = props;
   const list = new Array(parseInt(_.get(control, ['advancedSetting', 'max']) || '1', 10));
 
@@ -94,7 +95,7 @@ export default function ScoreInput(props) {
                   }
                 }}
               >
-                <span className="flex">{_l('%0 级', parseInt(num, 10))}</span>
+                <span className="flex">{_l('%0 级', parseInt(num as unknown as string, 10))}</span>
                 {(props.values || []).includes(num + '') && <Icon icon="done" />}
               </div>
             );
@@ -112,7 +113,7 @@ export default function ScoreInput(props) {
     >
       <Wrap className="inputBox flexRow Hand">
         <span className={cx('flex', { textDisabled: (props.values || []).length <= 0 })}>
-          {(props.values || []).length <= 0 ? _l('请选择') : _l('选中%0个', props.values.length)}
+          {(props.values || []).length <= 0 ? _l('请选择') : _l('选中%0个', props.values!.length)}
         </span>
         <div className="iconBox">
           <Icon icon="arrow-down-border" className="dropIcon TxtCenter textTertiary" />

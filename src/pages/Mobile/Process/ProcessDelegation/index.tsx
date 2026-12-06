@@ -10,11 +10,23 @@ import './index.less';
 const DelegationConfigModal = retryableComponent(() => import('./DelegationConfigModal'));
 const TodoEntrustList = retryableComponent(() => import('./TodoEntrustList'));
 
-export default function ProcessDelegation(props) {
+interface DelegationEntry {
+  id: string;
+  companyId: string;
+  startDate: string;
+  endDate: string;
+  trustee: { accountId: string };
+}
+interface ProcessDelegationProps {
+  topTab?: { id?: string | undefined } | undefined;
+  className?: string | undefined;
+}
+
+export default function ProcessDelegation(props: ProcessDelegationProps) {
   const { topTab = {}, className } = props;
   const isWaitingApproval = topTab.id === 'waitingApproval';
   const [cardListVisible, setCardListVisible] = useState(false);
-  const [delegationList, setDelegationList] = useState([]);
+  const [delegationList, setDelegationList] = useState<DelegationEntry[]>([]);
   const [configVisible, setConfigVisible] = useState(false);
 
   const getList = useCallback(() => {
@@ -29,7 +41,7 @@ export default function ProcessDelegation(props) {
     !_.isEmpty(delegationList) ? setCardListVisible(true) : setConfigVisible(true);
   };
 
-  const finishDelegation = item => {
+  const finishDelegation = (item: DelegationEntry) => {
     const params = {
       id: item.id,
       status: 0,

@@ -214,12 +214,15 @@ class Print extends React.Component<PrintControllerProps, PrintControllerState> 
       .getPrintList({
         worksheetId,
       })
-      .then(data => {
-        this.setState({
-          loading: false,
-          printData: data,
-        });
-      });
+      .then(
+        data => {
+          this.setState({
+            loading: false,
+            printData: data,
+          });
+        },
+        () => this.setState({ loading: false }),
+      );
   };
 
   addDrawerPrintTemp = (fileType: 'Word' | 'Excel') => {
@@ -269,10 +272,16 @@ class Print extends React.Component<PrintControllerProps, PrintControllerState> 
         worksheetId: worksheetId,
         sortItems: sortItems.map((l, i) => ({ printId: l.id, sort: i })),
       })
-      .then(res => {
-        this.setState({ printData: res ? sortItems : _.cloneDeep(printData) });
-        !res && alert(_l('移动失败'), 2);
-      });
+      .then(
+        res => {
+          this.setState({ printData: res ? sortItems : _.cloneDeep(printData) });
+          !res && alert(_l('移动失败'), 2);
+        },
+        () => {
+          this.setState({ printData: _.cloneDeep(this.state.printData) });
+          alert(_l('移动失败'), 2);
+        },
+      );
   };
 
   changeState = (value: Partial<PrintControllerState>) => {
@@ -313,9 +322,14 @@ class Print extends React.Component<PrintControllerProps, PrintControllerState> 
 
     systemIntegrationAjax
       .getSystemIntegrationList({ projectId: worksheetInfo.projectId, type: 1 })
-      .then((res: unknown[]) => {
-        this.setState({ bindKuaiMai: res.length >= 1 });
-      });
+      .then(
+        (res: unknown[]) => {
+          this.setState({ bindKuaiMai: res.length >= 1 });
+        },
+        () => {
+          // Keep the last confirmed integration state if the lookup fails.
+        },
+      );
   };
 
   addKuaiMaiPrintTemp = () => {

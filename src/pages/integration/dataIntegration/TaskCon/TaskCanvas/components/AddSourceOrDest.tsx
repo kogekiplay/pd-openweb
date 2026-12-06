@@ -142,7 +142,7 @@ function AddSourceOrDest(props) {
             className="addSource Bold Hand TxtCenter"
             style={{ height: `${props.height || 58}px`, lineHeight: `${props.height || 58}px` }}
           >
-            <i className="icon icon-add_circle_outline  mRight5" />
+            <Icon icon="add_circle_outline" className="mRight5" />
             {_l('选择数据源')}
           </div>
         ) : (
@@ -173,7 +173,7 @@ function AddSourceOrDest(props) {
               </div>
               <div className="des textTertiary">{tableName}</div>
             </div>
-            {props.canEdit && <i className="icon icon-expand_more Font20 Hand Block" />}
+            {props.canEdit && <Icon icon="expand_more" className="Font20 Hand Block" />}
           </div>
         )}
       </Trigger>

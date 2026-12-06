@@ -374,7 +374,7 @@ export default class NodeOperate extends Component<any, NodeOperateState> {
                 })}
               >
                 <Tooltip placement="bottom" title={branchItemIndex === flowIds.length - 1 ? '' : _l('右移一位')}>
-                  <Icon icon="right" onClick={() => this.updateBranchSort(3)} />
+                  <Icon icon="arrow-right-border" onClick={() => this.updateBranchSort(3)} />
                 </Tooltip>
                 <Tooltip placement="bottom" title={branchItemIndex === flowIds.length - 1 ? '' : _l('移至最右')}>
                   <Icon icon="rightmost" onClick={() => this.updateBranchSort(4)} />
@@ -440,8 +440,8 @@ export default class NodeOperate extends Component<any, NodeOperateState> {
         {status === 0 && <AILoading />}
         <Tooltip title={_l('日志')}>
           <TestResultBox className="testResultBox">
-            {status === 1 && <i className="icon-ok" />}
-            {status === 2 && <i className="icon-error" />}
+            {status === 1 && <Icon icon="ok" />}
+            {status === 2 && <Icon icon="error" />}
             {_.includes([0, 1, 2], status) && (
               <Icon
                 icon="wysiwyg"

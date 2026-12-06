@@ -1,7 +1,19 @@
 import { find } from 'lodash';
 import CellControl from 'worksheet/components/CellControls';
 
-export default function MDCell(props) {
+type DataCellControl = import('src/utils/controlTypes').FormControl & { key?: string | undefined; disabled?: boolean | undefined };
+type DataCellRow = import('src/utils/controlTypes').RecordRow;
+type DataCellProps = React.ComponentProps<typeof CellControl> & {
+  control: DataCellControl;
+  row: DataCellRow;
+  columnIndex: number;
+  rowIndex: number;
+  getRow?: (() => DataCellRow | undefined) | undefined;
+  getPopupContainer: (isFixed: boolean) => HTMLElement;
+  leftFixedCount: number;
+};
+
+export default function MDCell(props: DataCellProps) {
   const {
     key,
     direction,
@@ -134,7 +146,7 @@ export default function MDCell(props) {
       setActiveRow={setActiveRow}
       scrollTo={scrollTo}
       tableScrollTop={tableScrollTop}
-      updateCell={(cell, options) => {
+      updateCell={(cell: DataCellControl, options?: Record<string, unknown>) => {
         updateCell({ cell, control, row: getRow() || row }, options);
       }}
       onClick={onClick}

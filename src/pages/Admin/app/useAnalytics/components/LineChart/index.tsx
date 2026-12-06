@@ -8,12 +8,15 @@ import { SYS_CHART_COLORS } from 'src/pages/Admin/settings/config';
 import { formatFileSize } from 'src/utils/common';
 import { formatter } from '../../util';
 
-let g2plotPromise;
+let g2plotPromise: Promise<typeof import('@antv/g2plot')> | undefined;
 const CLASSIC_CHART_COLORS = SYS_CHART_COLORS[0]?.colors ?? [];
 
 const loadG2Plot = () => {
   if (!g2plotPromise) {
-    g2plotPromise = import('@antv/g2plot');
+    g2plotPromise = import('@antv/g2plot').catch((error: unknown) => {
+      g2plotPromise = undefined;
+      throw error;
+    });
   }
 
   return g2plotPromise;
@@ -77,12 +80,15 @@ export default class LineChart extends React.Component<any, any> {
     this.unsubscribeChartTheme = subscribeChartThemeChange(() => {
       if (this.chart) this.renderChart();
     });
-    loadG2Plot().then(data => {
-      if (!this.isMountedComponent) return;
+    loadG2Plot().then(
+      data => {
+        if (!this.isMountedComponent) return;
 
-      this.g2plotComponent = data;
-      this.renderChart();
-    });
+        this.g2plotComponent = data;
+        this.renderChart();
+      },
+      error => console.warn('Failed to load G2Plot', error),
+    );
   }
   override componentDidUpdate(prevProps) {
     if (

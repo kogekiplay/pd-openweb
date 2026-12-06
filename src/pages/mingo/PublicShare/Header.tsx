@@ -1,5 +1,6 @@
 import cx from 'classnames';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { Button as AntdButton, Tooltip } from 'ming-ui/antd-components';
 import PublicAppLangDropdown from 'src/components/PublicAppLangDropdown';
 import mingoLogo from 'src/pages/mingo/common/images/mingo-logo.png';
@@ -141,13 +142,14 @@ export default function Header({
     return (
       <Con className={cx('t-flex t-items-center t-justify-between isEmbed')}>
         <div className="title">{title}</div>
-        <i
-          className="Right icon icon-launch Font18 textSecondary Hand"
+        <Icon
+          icon="launch"
+          className="Right Font18 textSecondary Hand"
           onClick={() => {
             const urlObj = new URL(location.href);
             window.open(location.href.replace(urlObj.search, ''), '_blank');
           }}
-        ></i>
+        />
       </Con>
     );
   }
@@ -168,7 +170,7 @@ export default function Header({
         {/* 头部右侧与窄屏底部条都只有「继续对话」（底部条居中） */}
         {isShare && (!isSmallMode || isFooter) && !error && (
           <ContinueButton onClick={onContinueChat}>
-            <i className="icon icon-new_chat"></i>
+            <Icon icon="new_chat" />
             {_l('继续对话')}
           </ContinueButton>
         )}

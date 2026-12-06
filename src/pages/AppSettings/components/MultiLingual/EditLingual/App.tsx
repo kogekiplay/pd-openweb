@@ -7,13 +7,24 @@ import { filterHtmlTag } from '../util';
 import EditDescription from './EditDescription';
 import EditInput from './EditInput';
 
-export default function App(props) {
+type AppText = { name?: string | undefined; description?: string | undefined };
+type LanguageItem = { id?: string | undefined; correlationId?: string; data?: AppText };
+type Props = {
+  app: { id: string };
+  translateData: readonly LanguageItem[];
+  comparisonLangId?: string | undefined;
+  comparisonLangData?: unknown;
+  selectNode: AppText;
+  onEditAppLang: (entry: LanguageItem & { parentId: string; type: number }) => void;
+};
+
+export default function App(props: Props) {
   const { app, translateData, comparisonLangId, comparisonLangData, selectNode, onEditAppLang } = props;
-  const data = _.find(translateData, { correlationId: app.id }) || {};
+  const data: LanguageItem = _.find(translateData, { correlationId: app.id }) || {};
   const translateInfo = data.data || {};
   const comparisonLangInfo = getTranslateInfo(app.id, null, app.id, comparisonLangData);
 
-  const handleSave = info => {
+  const handleSave = (info: AppText) => {
     onEditAppLang({
       id: data.id,
       parentId: '',

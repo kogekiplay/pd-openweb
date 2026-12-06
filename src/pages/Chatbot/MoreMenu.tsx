@@ -24,7 +24,20 @@ const MenuWrap = styled(Menu)`
   }
 `;
 
-const MoreMenu = props => {
+type Props = {
+  base: RootState['sheet']['base'];
+  appPkg: RootState['appPkg'];
+  data: { name: string; chatbotId: string; parentGroupId?: string; icon?: string };
+  children?: import('react').ReactNode;
+  isCharge?: boolean | undefined;
+  isLand?: boolean | undefined;
+  desc?: string | undefined;
+  onChangeDesc: (value: string) => void;
+  deleteSheet: typeof actions.deleteSheet;
+  updateSheetListAppItem: typeof actions.updateSheetListAppItem;
+};
+
+const MoreMenu = (props: Props) => {
   const { base, data, appPkg, isCharge, isLand } = props;
   const { desc, onChangeDesc } = props;
   const [editIntroVisible, setEditIntroVisible] = useState(false);
@@ -56,10 +69,10 @@ const MoreMenu = props => {
           groupId,
           worksheetId: data.chatbotId,
           parentGroupId: data.parentGroupId,
-        };
+        } as Parameters<typeof actions.deleteSheet>[0];
 
-        if ([1, 3].includes(currentPcNaviStyle)) {
-          const singleRef = getAppSectionRef(groupId);
+        if ([1, 3].includes(currentPcNaviStyle!)) {
+          const singleRef = getAppSectionRef(groupId!);
           singleRef.dispatch(actions.deleteSheet(param));
         } else {
           props.deleteSheet(param);
@@ -68,7 +81,7 @@ const MoreMenu = props => {
     });
   };
 
-  const handleSaveDesc = value => {
+  const handleSaveDesc = (value: string) => {
     appManagementApi
       .updateChatBotDesc({
         appId,
@@ -194,7 +207,7 @@ const MoreMenu = props => {
         onClose={() => {
           setEditIntroVisible(false);
         }}
-        onSave={value => {
+        onSave={(value: string) => {
           handleSaveDesc(value);
           setEditIntroVisible(false);
         }}

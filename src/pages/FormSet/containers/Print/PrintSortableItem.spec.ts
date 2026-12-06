@@ -33,8 +33,8 @@ function rename(s) {
   return one(s.render(), 'input');
 }
 async function main() {
-  await check('all four complete modules erase byte-identically to frozen history', () => {
-    for (const rel of [h.ROW, h.MENU, h.PARENT, h.RECORD])
+  await check('supporting print modules erase byte-identically to frozen history', () => {
+    for (const rel of [h.MENU, h.RECORD])
       assert.equal(h.compile(h.current[rel], rel), h.compile(h.old[rel], rel), rel);
   });
   await check('full print type/range/label matrix preserves actual JSX and missing-view behavior', async () => {
@@ -364,25 +364,36 @@ async function main() {
       return h.tree(s.events);
     });
   });
-  await check('legacy transport and invalid cloud-name failures remain explicit old/new child-process failures', () => {
-    const outputs = [];
-    for (const version of ['old', 'current']) {
-      const child = cp.spawnSync(process.execPath, [__filename, '--legacy-batch', version], {
+  await check('transport failures preserve the UI and keep strict rejection mode clean', async () => {
+    const messages = { rename: '修改失败', filter: '修改失败', copy: '复制失败', delete: '删除失败', range: '修改失败' };
+    for (const [action, message] of Object.entries(messages)) {
+      const child = cp.spawnSync(process.execPath, ['--unhandled-rejections=strict', __filename, '--legacy-failure', action], {
         cwd: h.ROOT,
         encoding: 'utf8',
       });
-      assert.equal(child.status, 1);
-      assert.equal(child.stderr, '');
-      const result = JSON.parse(child.stdout);
-      assert.equal(result.length, 6);
-      outputs.push(result);
+      assert.equal(child.status, 1, action);
+      assert.match(child.stderr, /Error: print-request-rejected/);
+      const { s, settledEvents } = await runRequest(action, 'current');
+      assert.deepEqual(
+        settledEvents,
+        action === 'range' ? [['alert', message, 2], ['load', { worksheetId: 'sheet' }]] : [['alert', message, 2]],
+      );
+      if (action === 'rename') assert.equal(one(s.render(), 'input').props.value, 'New');
     }
-    assert.deepEqual(outputs[0], outputs[1]);
+  });
+  await check('cloud rename succeeds with empty or missing name parameters', async () => {
+    for (const cloudExtraParams of [undefined, [], [{ fieldKey: 'other', value: 'keep' }]]) {
+      const { s } = await runRequest('bad-cloud-name', 'current', cloudExtraParams);
+      assert.deepEqual(s.events.filter(([kind]) => kind === 'update'), [
+        ['update', 'print', { name: 'New', cloudExtraParams }],
+      ]);
+      assert.equal(h.nodes(s.render(), 'input').length, 0);
+    }
   });
   console.log(`${checks} complete print item checks passed`);
 }
-async function legacyFailure(action, version) {
-  const s = h.renderer(version, { item: h.item({ type: action === 'bad-cloud-name' ? 6 : 0, cloudExtraParams: [] }) });
+async function runRequest(action, version, cloudExtraParams?) {
+  const s = h.renderer(version, { item: h.item({ type: action === 'bad-cloud-name' ? 6 : 0, cloudExtraParams }) });
   let root = s.render();
   if (action === 'rename' || action === 'bad-cloud-name') {
     let field = rename(s);
@@ -402,37 +413,13 @@ async function legacyFailure(action, version) {
     rangeTrigger(root).props.onPopupVisibleChange(false);
   }
   assert.equal(s.requests.length, 1);
+  const beforeSettlement = s.events.length;
   if (action === 'bad-cloud-name') s.requests[0].resolve(true);
   else s.requests[0].reject(Error('print-request-rejected'));
   await h.settle();
+  return { s, settledEvents: s.events.slice(beforeSettlement) };
 }
-async function legacyBatch(version) {
-  const errors = [],
-    results = [];
-  const observe = error => {
-    errors.push(error);
-    process.exitCode = 1;
-  };
-  process.on('unhandledRejection', observe);
-  try {
-    for (const action of ['rename', 'filter', 'copy', 'delete', 'range', 'bad-cloud-name']) {
-      const before = errors.length;
-      await legacyFailure(action, version);
-      assert.equal(errors.length, before + 1, action + ' must emit one real unhandled rejection');
-      const error = errors[before];
-      assert.equal(error.name, action === 'bad-cloud-name' ? 'TypeError' : 'Error');
-      assert.match(
-        error.message,
-        action === 'bad-cloud-name' ? /Cannot set properties of undefined/ : /print-request-rejected/,
-      );
-      results.push([action, error.name, error.message]);
-    }
-    console.log(JSON.stringify(results));
-  } finally {
-    process.removeListener('unhandledRejection', observe);
-  }
-}
-const run = process.argv[2] === '--legacy-batch' ? legacyBatch(process.argv[3]) : main();
+const run = process.argv[2] === '--legacy-failure' ? runRequest(process.argv[3], 'old') : main();
 run.catch(error => {
   console.error(error);
   process.exitCode = 1;

@@ -20,7 +20,12 @@ const CRED_TYPES = [
   },
 ];
 
-export default function Cred({ data, onChange }) {
+interface CredProps {
+  data: { enumDefault?: number | undefined };
+  onChange: (patch: { enumDefault: number; controlName: string; hint: string }) => void;
+}
+
+export default function Cred({ data, onChange }: CredProps) {
   return (
     <SettingItem>
       <div className="settingItemTitle">{_l('类型')}</div>
@@ -30,7 +35,7 @@ export default function Cred({ data, onChange }) {
         data={CRED_TYPES}
         value={data.enumDefault}
         onChange={type => {
-          const { value, text } = CRED_TYPES.find(item => item.value === type);
+          const { value, text } = CRED_TYPES.find(item => item.value === type)!;
           onChange({ enumDefault: value, controlName: text, hint: _l('填写%0', text) });
         }}
       />

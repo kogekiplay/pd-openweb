@@ -13,24 +13,29 @@ const renderFn = {
   [String(PREVIEW_TYPE.TXT)]: renderTxt,
 };
 
-let _mermaidPromise = null;
+let _mermaidPromise: Promise<typeof import('mermaid').default> | undefined;
 
 // 懒加载并初始化 mermaid（模块级缓存，避免重复加载）；htmlLabels=false 保证纯 SVG 文本渲染稳定
 function getMermaid() {
   if (!_mermaidPromise) {
-    _mermaidPromise = import('mermaid').then(m => {
-      const mermaid = m.default;
+    _mermaidPromise = import('mermaid')
+      .then(m => {
+        const mermaid = m.default;
 
-      mermaid.initialize({
-        startOnLoad: false,
-        theme: 'neutral',
-        securityLevel: 'strict',
-        fontFamily: "'PingFang SC', 'Microsoft YaHei', sans-serif",
-        flowchart: { useMaxWidth: true, htmlLabels: false },
-        maxTextSize: 99999,
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: 'neutral',
+          securityLevel: 'strict',
+          fontFamily: "'PingFang SC', 'Microsoft YaHei', sans-serif",
+          flowchart: { useMaxWidth: true, htmlLabels: false },
+          maxTextSize: 99999,
+        });
+        return mermaid;
+      })
+      .catch((error: unknown) => {
+        _mermaidPromise = undefined;
+        throw error;
       });
-      return mermaid;
-    });
   }
 
   return _mermaidPromise;
@@ -63,7 +68,7 @@ function renderMermaidIn(root) {
     })
     .catch(() => {
       // mermaid 加载失败：标记已处理以露出原始源码，避免占位被永久隐藏
-      nodes.forEach(node => node.setAttribute('data-processed', '1'));
+      if (!cancelled) nodes.forEach(node => node.setAttribute('data-processed', '1'));
     });
 
   return () => {

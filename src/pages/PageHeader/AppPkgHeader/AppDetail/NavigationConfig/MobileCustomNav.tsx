@@ -89,7 +89,7 @@ export default function MobileCustomNav(props) {
             <DragHandle>
               <div className="Hand ellipsis textPrimary flexRow">
                 <span className="flex ellipsis"> {item.workSheetName}</span>
-                <i className="icon textTertiary Font16 Right hoverColorPrimary dragHandle icon-drag"></i>
+                <Icon icon="drag" className="textTertiary Font16 Right hoverColorPrimary dragHandle" />
               </div>
             </DragHandle>
           </div>
@@ -120,7 +120,7 @@ export default function MobileCustomNav(props) {
         removeIcon={null}
         value={selectedAppNavList.map(item => item.workSheetId)}
         showSearch={false}
-        suffixIcon={<i className="icon icon-arrow-down-border textTertiary" />}
+        suffixIcon={<Icon icon="arrow-down-border" className="textTertiary" />}
         popupRender={() => {
           const unselectList = appItemList.filter(it => !_.includes(appNavItemIds, it.workSheetId));
 

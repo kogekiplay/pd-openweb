@@ -1,11 +1,13 @@
 import { antNotification } from 'ming-ui';
 import { downloadFile } from 'src/utils/common';
 
+type ReportExportEvent = { status: number; reportId: string; reportName: string; downloadUrl: string };
+
 export default () => {
-  IM.socket.on('report_export', ({ status, reportId, reportName, downloadUrl }) => {
+  IM.socket.on('report_export', ({ status, reportId, reportName, downloadUrl }: ReportExportEvent) => {
     let message = '';
     let description = '';
-    let action = '';
+    let action: '' | 'info' | 'success' | 'error' = '';
     let duration: 5 | null = null;
 
     if (status === 1) {

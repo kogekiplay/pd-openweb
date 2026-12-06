@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useSetState } from 'react-use';
 import { ConfigProvider, Table } from 'antd';
 import styled from 'styled-components';
-import { Checkbox, Dropdown, LoadDiv, SvgIcon, UserHead } from 'ming-ui';
+import { Checkbox, Dropdown, Icon, LoadDiv, SvgIcon, UserHead } from 'ming-ui';
 import { dialogSelectApp, dialogSelectUser } from 'ming-ui/functions';
 import packageVersionAjax from 'src/pages/workflow/api/packageVersion.js';
 import processAjax from 'src/pages/workflow/api/process.js';
@@ -287,7 +287,7 @@ function AuthorizeToApp(props) {
     return (
       <div className="noData">
         <span className="iconCon InlineBlock TxtCenter ">
-          <i className="icon-admin-apps Font56 TxtMiddle" />
+          <Icon icon="admin-apps" className="Font56 TxtMiddle" />
         </span>
         <p className="textTertiary mTop32 mBottom0">{_l('无授权应用')}</p>
         {!keywords && (
@@ -418,7 +418,7 @@ function AuthorizeToApp(props) {
               addMembers(e);
             }}
           >
-            <i className={'icon-plus Font14'} />
+            <Icon icon="plus" className="Font14" />
           </div>
         </div>
         <div className="topSet flexRow mTop20 LineHeight36">

@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { Dropdown } from 'ming-ui';
 import { isCustomWidget } from 'src/pages/widgetConfig/util';
 import InputValue from 'src/pages/widgetConfig/widgetSetting/components/WidgetVerify/InputValue';
+import type { FormControl } from 'src/utils/controlTypes';
 import { SettingItem } from '../../../styled';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../../util/setting';
 
@@ -20,9 +21,9 @@ const MULTI_SELECT_DISPLAY = [
   },
 ];
 
-export default function DisplayOptions({ data, onChange }) {
+export default function DisplayOptions({ data, onChange }: { data: FormControl; onChange: (data: Partial<FormControl>) => void }) {
   const { direction = '2', width = '200' } = getAdvanceSetting(data);
-  const [tempWidth, setTempWidth] = useState(width);
+  const [tempWidth, setTempWidth] = useState<string | number>(width);
 
   useEffect(() => {
     if (width !== tempWidth) {
@@ -50,8 +51,8 @@ export default function DisplayOptions({ data, onChange }) {
               type={2}
               value={tempWidth.toString()}
               onChange={setTempWidth}
-              onBlur={value => {
-                if (value < 80) {
+              onBlur={(value: string | number) => {
+                if ((value as number) < 80) {
                   value = 80;
                 }
 

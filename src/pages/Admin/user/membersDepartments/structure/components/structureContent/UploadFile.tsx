@@ -4,10 +4,17 @@ import createUploader from 'src/utils/createUploader';
 import RegExpValidator from 'src/utils/expression';
 import { UploadError } from 'src/utils/uploader/constants';
 
-export default class UploadFile extends Component<any, any> {
+type Props = {
+  needCheckCert?: boolean | undefined;
+  projectId?: string | undefined;
+  fileName?: string | undefined;
+  updateUploadInfo: (info: { fileName: string; fileUrl: string }) => void;
+};
+
+export default class UploadFile extends Component<Props, object> {
   declare con: HTMLButtonElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: Props) {
     super(props);
     this.state = {};
   }
@@ -23,7 +30,7 @@ export default class UploadFile extends Component<any, any> {
     createUploader({
       runtimes: 'html5',
       max_file_count: 1,
-      browse_button: _this.con,
+      browse_button: _this.con as HTMLButtonElement,
       drop_element: 'importExcelBox',
       multi_selection: false,
       max_file_size: '4mb',

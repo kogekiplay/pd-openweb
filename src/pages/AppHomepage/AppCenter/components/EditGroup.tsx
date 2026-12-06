@@ -33,7 +33,22 @@ const IconInputCon = styled.div`
   }
 `;
 
-function IconInput(props) {
+type GroupChange = { name: string | undefined; groupType: number; icon: string; langData: unknown[] };
+type EditGroupProps = {
+  projectId?: string | null | undefined;
+  editingGroupId?: string | undefined;
+  name?: string | undefined;
+  icon?: string | undefined;
+  groupType?: number | undefined;
+  type?: string | undefined;
+  onChange?: (group: GroupChange) => void;
+  onCancel?: () => void;
+  hasManageAppAuth?: boolean | undefined;
+  actions?: { dispatch: (action: { type: string; data: object }) => void } | undefined;
+  projectGroupsLang?: object | undefined;
+};
+
+function IconInput(props: EditGroupProps & { setIcon: (icon: string) => void; setName: (name: string) => void; setLangData?: import('react').Dispatch<import('react').SetStateAction<unknown[]>> }) {
   const { projectId, icon, name, setIcon, setName, groupType, editingGroupId, type, actions, projectGroupsLang } =
     props;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -59,15 +74,15 @@ function IconInput(props) {
         <OrgNameMultipleLanguages
           className="mRight10"
           type={20}
-          projectId={projectId}
+          projectId={projectId!}
           correlationId={editingGroupId}
           currentLangName={name}
           updateName={(data = {}) => {
-            actions.dispatch({
+            actions!.dispatch({
               type: 'PROJECT_GROUPS_NAME_LANG',
               data: {
                 ...projectGroupsLang,
-                [editingGroupId]: { ...data, projectId, correlationId: editingGroupId },
+                [editingGroupId!]: { ...data, projectId, correlationId: editingGroupId },
               },
             });
           }}
@@ -82,7 +97,7 @@ function IconInput(props) {
             icon,
             name,
             iconColor: 'var(--color-text-secondary)',
-            onModify: newIcon => setIcon(newIcon.icon),
+            onModify: (newIcon: { icon: string }) => setIcon(newIcon.icon),
           });
         }}
       >
@@ -105,12 +120,12 @@ IconInput.propTypes = {
   setIcon: func,
 };
 
-export default function EditGroup(props) {
+export default function EditGroup(props: EditGroupProps) {
   const { hasManageAppAuth, type = 'add', projectId, editingGroupId, onChange = () => {}, onCancel = () => {} } = props;
   const [groupType, setGroupType] = useState(props.groupType || 0);
   const [name, setName] = useState(props.name);
   const [icon, setIcon] = useState(props.icon || '8_4_folder');
-  const [langData, setLangData] = useState([]);
+  const [langData, setLangData] = useState<unknown[]>([]);
 
   return (
     <Modal
@@ -136,7 +151,7 @@ export default function EditGroup(props) {
       <div className="Font14 mTop20 mBottom8">{_l('名称')}</div>
       <IconInput
         {...props}
-        projectId={projectId}
+        projectId={projectId!}
         icon={icon}
         groupType={Number(groupType)}
         editingGroupId={editingGroupId}

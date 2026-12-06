@@ -27,10 +27,17 @@ import TreeView from '../departmentView';
 import CreateBtn from '../departmentView/createBtn';
 import './index.less';
 
-const shouldLoadDepartments = props => {
+type DepartmentLoadProps = {
+  haveSubDepartment?: boolean | undefined;
+  subDepartments?: readonly unknown[] | undefined;
+  isLoading?: boolean | undefined;
+  isExpired?: boolean | undefined;
+};
+
+const shouldLoadDepartments = (props: DepartmentLoadProps) => {
   const { haveSubDepartment, subDepartments, isLoading, isExpired } = props;
   if (isLoading) return false;
-  return isExpired || (haveSubDepartment && !subDepartments.length);
+  return isExpired || (haveSubDepartment && !subDepartments!.length);
 };
 
 export interface TabListState {
@@ -39,8 +46,30 @@ export interface TabListState {
   hasDepartmentAuth: boolean;
 }
 
-class TabList extends React.Component<any, TabListState> {
-  constructor(props) {
+type TabListActions = import('react-redux').ResolveThunks<{
+  fetchInActive: typeof fetchInActive;
+  fetchApproval: typeof fetchApproval;
+  updateCursor: typeof updateCursor;
+  updateTypeCursor: typeof updateTypeCursor;
+  loadAllUsers: typeof loadAllUsers;
+  loadDepartments: typeof loadDepartments;
+  loadUsers: typeof loadUsers;
+  loadInactiveUsers: typeof loadInactiveUsers;
+  loadApprovalUsers: typeof loadApprovalUsers;
+  updateImportType: typeof updateImportType;
+  updateShowExport: typeof updateShowExport;
+  updateNoDepartmentUsers: typeof updateNoDepartmentUsers;
+}>;
+type TabListProps = DepartmentLoadProps & Partial<TabListActions> & {
+  projectId?: string | null | undefined;
+  cursor?: string | undefined;
+  typeCursor?: number | undefined;
+  approveNumber?: number | undefined;
+  inActiveNumber?: number | undefined;
+};
+
+class TabList extends React.Component<TabListProps, TabListState> {
+  constructor(props: TabListProps) {
     super(props);
     this.state = {
       showPositionDialog: false,
@@ -56,10 +85,10 @@ class TabList extends React.Component<any, TabListState> {
     // 而同一棵树里写在 componentDidMount 的请求只发了一次。
     // 副作用挪到 componentDidMount，保证「挂载成功才发请求」。
     const { projectId, fetchInActive = () => {}, fetchApproval = () => {} } = this.props;
-    fetchInActive(projectId);
-    fetchApproval(projectId);
+    fetchInActive(projectId!);
+    fetchApproval(projectId!);
 
-    const myPermissions = getMyPermissions(projectId);
+    const myPermissions = getMyPermissions(projectId!);
     const hasDepartmentAuth = hasPermission(myPermissions, PERMISSION_ENUM.DEPARTMENT);
     this.setState({ hasDepartmentAuth });
   }
@@ -88,7 +117,7 @@ class TabList extends React.Component<any, TabListState> {
 
     switch (typeCursor) {
       case 0:
-        loadAllUsers(projectId, 1);
+        loadAllUsers(projectId!, 1);
         break;
       case 1:
         if (shouldLoadDepartments(this.props)) {
@@ -98,10 +127,10 @@ class TabList extends React.Component<any, TabListState> {
         loadUsers('');
         break;
       case 2:
-        loadInactiveUsers(projectId, 1);
+        loadInactiveUsers(projectId!, 1);
         break;
       case 3:
-        loadApprovalUsers(projectId, 1);
+        loadApprovalUsers(projectId!, 1);
         break;
     }
   };
@@ -161,7 +190,7 @@ class TabList extends React.Component<any, TabListState> {
               <Icon className="Font16 textTertiary listName mRight10" icon="check_circle" />
               <span>
                 {_l('未激活')}
-                {inActiveNumber > 0 && <span className="numTag">{inActiveNumber > 99 ? '99+' : inActiveNumber}</span>}
+                {inActiveNumber! > 0 && <span className="numTag">{inActiveNumber! > 99 ? '99+' : inActiveNumber}</span>}
               </span>
             </li>
             <li
@@ -173,7 +202,7 @@ class TabList extends React.Component<any, TabListState> {
               <Icon className="Font16 textTertiary listName mRight10" icon="watch_later" />
               <span>
                 {_l('待审核')}
-                {approveNumber > 0 && <span className="numTag">{approveNumber > 99 ? '99+' : approveNumber}</span>}
+                {approveNumber! > 0 && <span className="numTag">{approveNumber! > 99 ? '99+' : approveNumber}</span>}
               </span>
             </li>
           </ul>
@@ -194,7 +223,7 @@ class TabList extends React.Component<any, TabListState> {
   }
 }
 
-const mapStateToProps = state => {
+const mapStateToProps = (state: import('../../types').StructureState) => {
   const {
     current: {
       departmentId,
@@ -207,7 +236,7 @@ const mapStateToProps = state => {
       typeCursor,
     },
     pagination,
-  } = state;
+  } = state as import('../../types').StructureState & { current: { inActiveNumber?: number | undefined } };
   const { departments, isLoading } = state.entities;
   const department = departments[''];
   return {

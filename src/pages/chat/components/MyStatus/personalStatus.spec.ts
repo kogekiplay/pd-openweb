@@ -281,20 +281,20 @@ async function main() {
       await browser.happyDOM.close();
     }
   });
-  await test('request rejection keeps the original unhandled derived rejection visible', async () => {
+  await test('request rejection leaves the personal status and success callback untouched', async () => {
     const failure = new Error('asynchronous cancellation failure');
-    const rejections: unknown[] = [];
-    const listener = (error: unknown) => rejections.push(error);
-    process.on('unhandledRejection', listener);
-    try {
-      const fn = field(modules({ value: false, changes: [] }, { cancelPersonalStatus() { return Promise.reject(failure); } })(target), 'default');
-      const tree = call(fn, [{ onStatusOption: { ...valid, icon: 'ok' }, showCancel: true }]);
-      const close = find(tree, item => item.type === 'i' && item.props['icon'] === 'closeelement-bg-circle');
-      assert.ok(close);
-      call(close.props['onClick'], [{ stopPropagation() {} }]);
-      await new Promise<void>(resolve => setImmediate(resolve));
-      assert.deepEqual(rejections, [failure]);
-    } finally { process.removeListener('unhandledRejection', listener); }
+    const alerts: unknown[] = [];
+    const state = { value: false, changes: [] };
+    let cancelled = 0;
+    const fn = field(modules(state, { cancelPersonalStatus() { return Promise.reject(failure); } }, alerts)(target), 'default');
+    const tree = call(fn, [{ onStatusOption: { ...valid, icon: 'ok' }, showCancel: true, onCancel() { cancelled++; } }]);
+    const close = find(tree, item => item.type === 'i' && item.props['icon'] === 'closeelement-bg-circle');
+    assert.ok(close);
+    call(close.props['onClick'], [{ stopPropagation() {} }]);
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.deepEqual(state.changes, []);
+    assert.equal(cancelled, 0);
+    assert.deepEqual(alerts, [['取消失败', 2]]);
   });
   for (const failure of failures) console.error(failure);
   console.log(JSON.stringify({ checks, failures: failures.length, before: before || null, actualModules: ['decodeUsers', 'UserItem', 'PersonalStatus', 'createLinksForMessage', 'decodeMessageArgs', 'messageTokens', 'formatDateShow'], actualReactSsrAndStyled: true, fixtures: ['UI leaves', 'translation', 'plain-string emotion catalog', 'callback state/API only'] }));

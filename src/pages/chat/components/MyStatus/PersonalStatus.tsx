@@ -100,12 +100,15 @@ export default function PersonalStatus(props: PersonalStatusProps) {
   // 取消状态
   const onCancel = (e: MouseEvent<HTMLElement>) => {
     e.stopPropagation();
-    personalStyleApi.cancelPersonalStatus({ statusId }).then(res => {
-      if (res) {
-        props.onCancel && props.onCancel();
-        alert(_l('取消成功'));
-      }
-    });
+    personalStyleApi.cancelPersonalStatus({ statusId }).then(
+      res => {
+        if (res) {
+          props.onCancel && props.onCancel();
+          alert(_l('取消成功'));
+        }
+      },
+      () => alert(_l('取消失败'), 2),
+    );
   };
 
   if (

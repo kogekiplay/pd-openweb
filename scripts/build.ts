@@ -264,6 +264,7 @@ function buildStaticLanguages() {
     outfile: resolvePath('build/files/staticfiles/staticLanguages.js'),
     bundle: true,
     format: 'iife',
+    minify: true,
     // 【别往上调】这是登录页在主包之前跑的引导脚本，面向的浏览器范围比主站宽
     target: 'es2015',
     // 【必须显式给 utf8】默认会把中文全转义成 \uXXXX，同一份内容从 11KB 涨到 16KB，

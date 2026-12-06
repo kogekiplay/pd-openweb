@@ -9,11 +9,31 @@ import { filterHtmlTag } from '../../util';
 import EditDescription from '../EditDescription';
 import EditInput from '../EditInput';
 
-export default function CustomPage(props) {
+type PageTranslation = { name?: string | undefined; description?: string | undefined };
+interface TranslationEntry {
+  id?: string | undefined;
+  correlationId?: string | undefined;
+  data?: PageTranslation | undefined;
+}
+interface CustomPageProps {
+  app: { id: string };
+  selectNode: {
+    key: string;
+    parentId?: string | undefined;
+    originalTitle?: string | undefined;
+    externalLinkInfo?: { desc: string } | undefined;
+  };
+  translateData?: TranslationEntry[] | undefined;
+  comparisonLangId?: string | undefined;
+  comparisonLangData?: unknown;
+  onEditAppLang: (entry: TranslationEntry & { parentId?: string | undefined; type: number }) => void;
+}
+
+export default function CustomPage(props: CustomPageProps) {
   const { app, selectNode, translateData, comparisonLangId, comparisonLangData, onEditAppLang } = props;
   const [loading, setLoading] = useState(true);
   const [desc, setDesc] = useState('');
-  const data = _.find(translateData, { correlationId: selectNode.key }) || {};
+  const data: TranslationEntry = _.find(translateData, { correlationId: selectNode.key }) || {};
   const translateInfo = data.data || {};
 
   useEffect(() => {
@@ -33,7 +53,7 @@ export default function CustomPage(props) {
     }
   }, [selectNode.key]);
 
-  const handleSave = info => {
+  const handleSave = (info: PageTranslation) => {
     onEditAppLang({
       id: data.id,
       parentId: selectNode.parentId,

@@ -1,3 +1,13 @@
+type OperationLogTextOptions = {
+  workItem?: { type?: number; workItemLog?: { action: number; actionTargetName?: string } };
+  flowNode?: { triggerId?: number | string; btnMap?: Record<number, string> };
+  translateInfo?: Record<string, string | undefined>;
+  operationLogActionMap?: Record<number, string>;
+  triggerActionMap?: Record<number, string>;
+  formatReturnText?: (name: string) => string;
+  noNeedFillText?: string;
+};
+
 export const getPrintOperationLogActionText = ({
   workItem = {},
   flowNode = {},
@@ -6,7 +16,7 @@ export const getPrintOperationLogActionText = ({
   triggerActionMap = {},
   formatReturnText = (name: string) => `退回到${name}`,
   noNeedFillText = '',
-}) => {
+}: OperationLogTextOptions) => {
   const { workItemLog } = workItem;
 
   if (workItem.type === 0) {

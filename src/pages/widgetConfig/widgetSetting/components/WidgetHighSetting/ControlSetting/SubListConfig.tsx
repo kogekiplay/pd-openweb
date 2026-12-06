@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import _ from 'lodash';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { getAdvanceSetting, handleAdvancedSettingChange, updateConfig } from '../../../../util/setting';
 import SetHiddenControls from '../components/SetHiddenControls';
@@ -34,7 +34,7 @@ export default function SubListConfig(props) {
               }
             >
               <Tooltip placement="bottom" title={_l('在表单中显示子表的数量')}>
-                <i className="icon icon-help textDisabled Font15 mLeft5 pointer" />
+                <Icon icon="help" className="textDisabled Font15 mLeft5 pointer" />
               </Tooltip>
             </Checkbox>
           </div>
@@ -69,7 +69,7 @@ export default function SubListConfig(props) {
                     </span>
                   }
                 >
-                  <i className="icon icon-help textDisabled Font15 mLeft5 pointer" />
+                  <Icon icon="help" className="textDisabled Font15 mLeft5 pointer" />
                 </Tooltip>
               </Checkbox>
             </div>

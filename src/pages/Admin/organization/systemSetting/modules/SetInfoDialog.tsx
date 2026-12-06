@@ -54,6 +54,10 @@ export default class SetInfoDialog extends Component<any, any> {
     this.getTimeZones();
   }
 
+  override componentWillUnmount() {
+    this.onSearch.cancel();
+  }
+
   // 获取时区数据
   getTimeZones() {
     const timeZones: { text: string; value: number }[] = [];

@@ -35,7 +35,7 @@ const renderLanguagePopover = () => {
           key={item.key}
           onClick={() => {
             accountSettingApi
-              .editAccountSetting({ settingType: '6', settingValue: getCurrentLangCode(item.key).toString() })
+              .editAccountSetting({ settingType: '6', settingValue: getCurrentLangCode(item.key)!.toString() })
               .then(res => {
                 if (res) {
                   setCookie('i18n_langtag', item.key);
@@ -86,7 +86,7 @@ const logout = () => {
       localForage.clear();
       removePssId();
       window.localStorage.removeItem('LoginCheckList'); // accountId 和 encryptPassword 清理掉
-      navigateToLogin({ needReturnUrl: false, redirectUrl: _.isObject(data) ? data.redirectUrl : undefined });
+      navigateToLogin({ needReturnUrl: false, redirectUrl: (_.isObject(data) ? (data as { redirectUrl?: string }).redirectUrl : undefined)! });
     }
   });
 };
@@ -155,7 +155,7 @@ export default (props: UserDrawerProps) => {
               classNames={{ root: "userConfigPopover" }}
               styles={{ root: { padding: 0 } }}
               content={renderProjectsPopover(props)}
-              getPopupContainer={() => document.querySelector('.userDrawerWrap')}
+              getPopupContainer={() => document.querySelector<HTMLElement>('.userDrawerWrap')!}
             >
               <div className="flexRow alignItemsCenter pointer itemWrap mTop10">
                 <Icon className="textTertiary Font22" icon="admin_panel_settings" />

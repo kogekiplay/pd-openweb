@@ -60,6 +60,9 @@ new Function(
     if (name === '../components/AppPermissions') return (component: unknown) => component;
     if (name === 'statistics/api/custom') return { getPage: () => queued(pageRequests) };
     if (name === 'src/api/homeApp') return { getPageInfo: () => queued(infoRequests) };
+    if (name === 'src/common/theme/chartTheme') {
+      return { isChartDarkMode: () => false, subscribeChartThemeChange: () => () => {} };
+    }
     if (name === 'src/pages/customPage/util')
       return {
         reorderComponents: (value: unknown) => value,

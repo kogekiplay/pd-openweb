@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useClickAway } from 'react-use';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import type { FormControl } from 'src/utils/controlTypes';
 import { SelectFieldsWrap } from '../../styled';
 import { getIconByType } from '../../util';
@@ -96,7 +97,7 @@ export default function SelectControlWithRelate({
     <SelectFieldsWrap ref={ref} className={className}>
       {searchable && (
         <div className="search">
-          <i className="icon-search textTertiary" />
+          <Icon icon="search" className="textTertiary" />
           <input
             name="selectControlWithRelate"
             autoComplete="off"
@@ -141,7 +142,7 @@ export default function SelectControlWithRelate({
                           };
                     return (
                       <li key={controlId} onClick={() => onClick(obj)}>
-                        <i className={`icon-${getIconByType(type)}`}></i>
+                        <Icon icon={getIconByType(type)} />
                         <span className="overflow_ellipsis flex">{controlName}</span>
                       </li>
                     );

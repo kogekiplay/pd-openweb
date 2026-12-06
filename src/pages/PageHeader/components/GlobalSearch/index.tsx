@@ -8,6 +8,7 @@ import Icon from 'ming-ui/components/Icon';
 import homeAppAjax from 'src/api/homeApp';
 import shouldForwardProp from 'src/common/shouldForwardProp';
 import { currentThemeSeed } from 'src/common/theme/applyThemeVars';
+import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { antdTheme } from 'src/common/theme/palette';
 import { hasStandaloneRootWrapper, wrapStandaloneRootTree } from 'src/common/theme/standaloneRootHost';
 import AppIconTile from 'src/components/AppIconTile';
@@ -71,8 +72,15 @@ function GlobalSearchPalette(props: any) {
   const trimmedKeyword = committedKeyword.trim();
   const isZeroQuery = !trimmedKeyword;
   const isMac = useMemo(() => isMacPlatform(), []);
-  const currentThemeMode: 'light' | 'dark' =
-    typeof window !== 'undefined' && window.themeMode === 'dark' ? 'dark' : 'light';
+  const [isDarkTheme, setIsDarkTheme] = useState<boolean>(() => isChartDarkMode());
+
+  useEffect(() => {
+    const syncTheme = () => setIsDarkTheme(isChartDarkMode());
+    syncTheme();
+    return subscribeChartThemeChange(syncTheme);
+  }, []);
+
+  const currentThemeMode: 'light' | 'dark' = isDarkTheme ? 'dark' : 'light';
 
   const quickCommands = useMemo(() => buildQuickCommands(currentThemeMode, _l), [currentThemeMode]);
 

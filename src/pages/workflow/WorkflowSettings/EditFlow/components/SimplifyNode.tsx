@@ -53,7 +53,24 @@ const Box = styled.div`
   }
 `;
 
-export default props => {
+type Props = {
+  processId?: string | undefined;
+  item?: { id: string; name?: string | undefined } | undefined;
+  disabled?: boolean | undefined;
+  isCopy?: boolean | undefined;
+  updateNodeName?: (processId: string, nodeId: string, name: string) => void;
+  deleteNode?: (processId: string, nodeId: string) => void;
+  nodeClassName?: string | undefined;
+  IconClassName?: string | undefined;
+  IconElement?: import('react').ReactNode;
+  allowMoreOperator?: boolean | undefined;
+  info?: import('react').ReactNode;
+  nodeTriggerFunc?: import('react').MouseEventHandler;
+  IconTriggerFunc?: () => void;
+  operatorTriggerFunc?: () => void;
+};
+
+export default (props: Props) => {
   const {
     processId,
     disabled,
@@ -70,7 +87,7 @@ export default props => {
     IconTriggerFunc = () => {},
     operatorTriggerFunc = () => {},
   } = props;
-  const nodeNameRef = useRef(null);
+  const nodeNameRef = useRef<HTMLInputElement>(null);
   const [showOperate, setShowOperate] = useState(false);
   const [editName, setEditName] = useState(false);
   const list = [
@@ -85,9 +102,9 @@ export default props => {
       events: () => {
         Dialog.confirm({
           className: 'deleteApprovalProcessDialog',
-          title: <span style={{ color: 'var(--color-error-text)' }}>{_l('删除“%0”', item.name)}</span>,
+          title: <span style={{ color: 'var(--color-error-text)' }}>{_l('删除“%0”', item!.name)}</span>,
           onOk: () => {
-            deleteNode(processId, item.id);
+            deleteNode!(processId!, item!.id);
           },
         });
       },
@@ -99,16 +116,16 @@ export default props => {
   const nodeNameEdit = () => {
     setEditName(true);
     setTimeout(() => {
-      nodeNameRef && nodeNameRef.current.focus();
+      nodeNameRef && nodeNameRef.current!.focus();
     }, 100);
   };
 
   // 修改节点名称
-  const updateName = evt => {
+  const updateName = (evt: { currentTarget: HTMLInputElement }) => {
     const name = evt.currentTarget.value.trim();
 
-    if (name && name !== item.name) {
-      updateNodeName(processId, item.id, name);
+    if (name && name !== item!.name) {
+      updateNodeName!(processId!, item!.id, name);
     }
 
     setEditName(false);
@@ -136,13 +153,13 @@ export default props => {
             type="text"
             ref={nodeNameRef}
             className="workflowNodeName"
-            defaultValue={item.name}
+            defaultValue={item!.name}
             onMouseDown={evt => evt.stopPropagation()}
             onKeyDown={evt => evt.keyCode === 13 && updateName(evt)}
             onBlur={updateName}
           />
         ) : (
-          <span onClick={nodeNameEdit}>{item.name}</span>
+          <span onClick={nodeNameEdit}>{item!.name}</span>
         )}
       </div>
       {info && (

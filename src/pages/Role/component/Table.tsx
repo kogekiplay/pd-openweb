@@ -188,31 +188,28 @@ export default function PorTalTable(props) {
   const [columnsCell, setColumns] = useState(props.columns || []);
   const scorllRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    () => {
-      scorllRef.current && $(scorllRef.current).off('scroll');
-    };
-  }, []);
 
   useEffect(() => {
     setList(props.list || []);
     setColumns(props.columns || []);
   }, [props.list, props.columns]);
 
-  const onScroll = _.debounce(() => {
-    if (bottomRef.current && window.innerHeight + 40 > $(bottomRef.current).offset().top) {
-      !props.loading && props.total > listCell.length && props.onScrollEnd();
-    }
-  }, 500);
-
   useEffect(() => {
-    scorllRef.current && $(scorllRef.current).off('scroll');
-    scorllRef.current &&
-      bottomRef.current &&
-      $(scorllRef.current).on('scroll', () => {
-        onScroll();
-      });
-  }, [listCell]);
+    const scrollElement = scorllRef.current;
+    if (!scrollElement) return undefined;
+
+    const onScroll = _.debounce(() => {
+      if (bottomRef.current && window.innerHeight + 40 > $(bottomRef.current).offset().top) {
+        !props.loading && props.total > listCell.length && props.onScrollEnd();
+      }
+    }, 500);
+
+    $(scrollElement).on('scroll', onScroll);
+    return () => {
+      $(scrollElement).off('scroll', onScroll);
+      onScroll.cancel();
+    };
+  }, [listCell, props.loading, props.total, props.onScrollEnd]);
 
   const customizeRenderEmpty = () => (
     <div className="emptyCon">

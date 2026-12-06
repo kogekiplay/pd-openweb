@@ -38,10 +38,10 @@ const GUIDE_IMAGES = {
 
 const CHINESE_LANGS = ['zh-Hans', 'zh-Hant'];
 
-export default function SqlServerGuide(props) {
+export default function SqlServerGuide(props: { type?: string }) {
   const { type } = props;
-  const [currentPic, setCurrentPic] = useState('');
-  const guideImages = CHINESE_LANGS.includes(window.getCurrentLang()) ? GUIDE_IMAGES.zh : GUIDE_IMAGES.en;
+  const [currentPic, setCurrentPic] = useState<keyof typeof GUIDE_IMAGES.zh | ''>('');
+  const guideImages = CHINESE_LANGS.includes(window.getCurrentLang()!) ? GUIDE_IMAGES.zh : GUIDE_IMAGES.en;
 
   return type === 'source' ? (
     <div className="guideWrapper">

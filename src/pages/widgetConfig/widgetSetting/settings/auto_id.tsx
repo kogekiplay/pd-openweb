@@ -5,7 +5,7 @@ import update from 'immutability-helper';
 import { isEmpty } from 'lodash';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Menu, MenuItem, SortableList } from 'ming-ui';
+import { Icon, Menu, MenuItem, SortableList } from 'ming-ui';
 import type { FormControl } from 'src/utils/controlTypes';
 import AutoIcon from '../../components/Icon';
 import { DropdownPlaceholder, InfoWrap, SettingItem } from '../../styled';
@@ -362,7 +362,7 @@ function SortableRules({ rules, data, deleteRule, updateRule, addRule, onSortEnd
               data={data}
               renderDragHandle={() => (
                 <DragHandle>
-                  <i className="icon-drag textSecondary hoverColorPrimary pointer"></i>
+                  <Icon icon="drag" className="textSecondary hoverColorPrimary pointer" />
                 </DragHandle>
               )}
               updateRule={obj => updateRule(index, obj)}
@@ -386,7 +386,7 @@ function SortableRules({ rules, data, deleteRule, updateRule, addRule, onSortEnd
         )}
       >
         <li className="addRule" ref={$addRule}>
-          <i className="icon-add Font16"></i>
+          <Icon icon="add" className="Font16" />
           {_l('添加规则')}
         </li>
       </Dropdown>

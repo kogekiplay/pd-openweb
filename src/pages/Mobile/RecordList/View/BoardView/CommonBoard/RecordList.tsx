@@ -8,7 +8,24 @@ import { isShowAddRecord } from 'worksheet/views/BoardView/util';
 import AddRecordBtn from '../components/AddRecordBtn';
 import './index.less';
 
-const RecordList = props => {
+type Props = {
+  appId: string;
+  worksheetId?: string | undefined;
+  controls: import('src/utils/controlTypes').FormControl[];
+  view: import('worksheet/types').WorksheetView;
+  worksheetInfo?: import('worksheet/types').WorksheetInfo | undefined;
+  sheetSwitchPermit: Parameters<typeof isShowAddRecord>[3];
+  itemFirstGroup: { rows: string[]; totalNum: number; key: string };
+  getSingleBoardGroup: (data: { pageIndex: number; kanbanKey: string }, done: () => void) => void;
+  openRecord: (options: { key: string; preRow: object }, row: object) => void;
+  boardData: unknown;
+  addBoardViewRecord: import('react').ComponentProps<typeof AddRecordBtn>['addBoardViewRecord'];
+  viewData: import('react').ComponentProps<typeof AddRecordBtn>['viewData'];
+  viewRootEl?: HTMLElement | null | undefined;
+  delBoardViewRecord: (data: { key: string; rowId: string }) => void;
+};
+
+const RecordList = (props: Props) => {
   const {
     appId,
     controls,

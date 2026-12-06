@@ -45,7 +45,19 @@ const UpgradeContentItem = styled.div`
   }
 `;
 
-export default function UpgradeItemWrap(props) {
+export default function UpgradeItemWrap(props: {
+  titleClassName?: string | undefined;
+  itleClassName?: string | undefined;
+  worksheetDetailData?: unknown;
+  isWorksheetDetail?: boolean | undefined;
+  item?: { type?: string | undefined; icon?: string | undefined; name?: string | undefined } | undefined;
+  itemList?: readonly object[] | undefined;
+  isExpand?: boolean | undefined;
+  fileType?: number | undefined;
+  modelType?: number | undefined;
+  handleExpandCollapse?: (item: object) => void;
+  openShowUpgradeDetail?: (item: never) => void;
+}) {
   const {
     titleClassName,
     isWorksheetDetail,
@@ -58,6 +70,10 @@ export default function UpgradeItemWrap(props) {
     openShowUpgradeDetail = () => {},
   } = props;
   const { type } = item;
+  type UpgradeRow = {
+    id?: string; upgradeType?: number; iconUrl?: string; icon?: string; displayName?: string;
+    originalIconUrl?: string; originIcon?: string; originalName?: string;
+  };
 
   return (
     <UpgradeContentItem className={`${isWorksheetDetail ? 'pAll0 Border0' : ''}`}>
@@ -88,7 +104,7 @@ export default function UpgradeItemWrap(props) {
             </div>
             <div className="w50 TxtLeft"></div>
           </div>
-          {itemList
+          {(itemList as readonly UpgradeRow[])
             .filter(v => (!modelType && v.upgradeType !== 4) || modelType)
             .map((it, i) => {
               const isAdd = it.upgradeType === 3 || fileType === 1;
@@ -156,7 +172,7 @@ export default function UpgradeItemWrap(props) {
                     )}
                     <div className="w50 TxtLeft">
                       {type === 'worksheets' && !isDelete ? (
-                        <span className="Hand colorPrimary" onClick={() => openShowUpgradeDetail(it)}>
+                        <span className="Hand colorPrimary" onClick={() => openShowUpgradeDetail(it as never)}>
                           {_l('详情')}
                         </span>
                       ) : (

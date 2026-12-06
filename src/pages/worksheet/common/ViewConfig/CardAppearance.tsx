@@ -73,7 +73,7 @@ const SelectValue = styled(DisplayControlOption)`
 export default class CardAppearance extends Component<any, any> {
   static override propTypes = {};
   static defaultProps = {};
-  constructor(props) {
+  constructor(props: Readonly<object>) {
     super(props);
 
     this.state = {
@@ -91,7 +91,7 @@ export default class CardAppearance extends Component<any, any> {
     });
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: { view?: { viewId?: string | undefined } | undefined }) {
     if (!shallowEqual(prevProps, this.props)) {
       const { view } = this.props;
       const { emptyname = '' } = getAdvanceSetting(view);
@@ -185,7 +185,7 @@ export default class CardAppearance extends Component<any, any> {
                     return;
                   }
 
-                  let advanced = {
+                  let advanced: { navsorts: string; customitems: string; navshow?: string; navfilters?: string } = {
                     navsorts: '',
                     customitems: '',
                   };

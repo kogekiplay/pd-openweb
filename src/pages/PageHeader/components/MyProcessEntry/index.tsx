@@ -4,21 +4,24 @@ import MyProcessEntry from 'src/pages/workflow/MyProcess/Entry';
 
 const LoadableMyProcess = lazy(() => import('src/pages/workflow/MyProcess'));
 
-export default props => {
+type EntryProps = import('react').ComponentProps<typeof MyProcessEntry>;
+type CountData = Parameters<EntryProps['updateCountData']>[0];
+
+export default (props: { type: EntryProps['type']; renderContent?: EntryProps['renderContent'] }) => {
   const { type, renderContent } = props;
-  const [countData, setCountData] = useState({});
+  const [countData, setCountData] = useState<Partial<CountData>>({});
   const [myProcessVisible, setMyProcessVisible] = useState(false);
 
   return (
     <Fragment>
       <MyProcessEntry
         type={type}
-        renderContent={renderContent}
+        renderContent={renderContent as NonNullable<EntryProps['renderContent']>}
         countData={countData}
         onClick={() => {
           setMyProcessVisible(true);
         }}
-        updateCountData={countData => {
+        updateCountData={(countData: CountData) => {
           setCountData(countData);
         }}
       />
@@ -30,12 +33,12 @@ export default props => {
               onCancel={() => {
                 setMyProcessVisible(false);
               }}
-              updateCountData={countData => {
+              updateCountData={(countData: CountData) => {
                 setCountData(countData);
               }}
             />
           </Suspense>,
-          document.querySelector('#containerWrapper'),
+          document.querySelector('#containerWrapper')!,
         )}
     </Fragment>
   );

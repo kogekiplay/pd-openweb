@@ -42,7 +42,16 @@ const FocusBtn = styled.div`
 
 let isOnComposition = false;
 
-export default function SearchInput(props) {
+interface SearchInputProps {
+  clickShowInput?: boolean | undefined;
+  placeholder?: string | undefined;
+  value?: string | undefined;
+  className?: string | undefined;
+  name?: string | undefined;
+  onChange: (value: string) => void;
+}
+
+export default function SearchInput(props: SearchInputProps) {
   // name 是给浏览器认字段用的（缺了 DevTools 会报 "A form field element should have an
   // id or name attribute"）。同时必须配 autoComplete="off"：这个 input 此前一直没有
   // name，浏览器从没存过它的历史值；只补 name 会开始积累自动填充历史，多出一个下拉框
@@ -92,14 +101,14 @@ export default function SearchInput(props) {
             isOnComposition = false;
           }
 
-          onChange(e.target.value);
+          onChange((e.target as HTMLInputElement).value);
         }}
       />
       {value && (
         <BaseBtnCon
           className="searchClearIcon"
           onClick={() => {
-            inputRef.current.value = '';
+            inputRef.current!.value = '';
             setIsFocus(false);
             onChange('');
           }}

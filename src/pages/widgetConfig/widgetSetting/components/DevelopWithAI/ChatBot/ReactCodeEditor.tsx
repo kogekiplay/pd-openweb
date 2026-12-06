@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import styled from 'styled-components';
+import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 
 // CodeMirror 6。这是 CM5 → CM6 迁移的第一步（试点），仓里另外两处
 // （ming-ui/components/TagTextarea、FunctionEditorDialog/Func）仍在 CM5 上。
@@ -7,7 +8,17 @@ import styled from 'styled-components';
 // 两者能共存是因为只装了 @codemirror/* 子包、没装名为 codemirror 的 CM6 元包——
 // 元包与 CM5 同名，装了就会顶掉 CM5，分步迁移根本无从下手。以后迁另外两处时也要守这一条，
 // 直到 CM5 的最后一个引用被删掉，才可以考虑换成元包。
-let cmPromise;
+interface CodeMirrorModules {
+  state: typeof import('@codemirror/state');
+  view: typeof import('@codemirror/view');
+  language: typeof import('@codemirror/language');
+  autocomplete: typeof import('@codemirror/autocomplete');
+  commands: typeof import('@codemirror/commands');
+  langJavascript: typeof import('@codemirror/lang-javascript');
+  tags: typeof import('@lezer/highlight').tags;
+}
+
+let cmPromise: Promise<CodeMirrorModules> | undefined;
 
 function loadCodeMirror() {
   if (!cmPromise) {
@@ -18,14 +29,21 @@ function loadCodeMirror() {
       import('@codemirror/autocomplete'),
       import('@codemirror/commands'),
       import('@codemirror/lang-javascript'),
-    ]).then(([state, view, language, autocomplete, commands, langJavascript]) => ({
-      state,
-      view,
-      language,
-      autocomplete,
-      commands,
-      langJavascript,
-    }));
+      import('@lezer/highlight'),
+    ])
+      .then(([state, view, language, autocomplete, commands, langJavascript, { tags }]) => ({
+        state,
+        view,
+        language,
+        autocomplete,
+        commands,
+        langJavascript,
+        tags,
+      }))
+      .catch((error: unknown) => {
+        cmPromise = undefined;
+        throw error;
+      });
   }
 
   return cmPromise;
@@ -200,8 +218,8 @@ const Con = styled.div`
 const MAX_KB = 64;
 
 const CodeEditor = ({ value = '', onChange = () => {} }) => {
-  const conRef = useRef(null);
-  const viewRef = useRef(null);
+  const conRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<import('@codemirror/view').EditorView>(null);
   // onChange 每次渲染都可能是新函数，而 CM6 的扩展只在建 view 时装一次，
   // 所以用 ref 读最新值，避免为了拿到新 onChange 去重建整个编辑器。
   const onChangeRef = useRef(onChange);
@@ -214,16 +232,31 @@ const CodeEditor = ({ value = '', onChange = () => {} }) => {
 
   useEffect(() => {
     let disposed = false;
+    let unsubscribeTheme: (() => void) | undefined;
 
-    loadCodeMirror().then(({ state, view, language, autocomplete, commands, langJavascript }) => {
+    loadCodeMirror().then(({ state, view, language, autocomplete, commands, langJavascript, tags }) => {
       if (disposed || !conRef.current) return;
 
-      const { EditorState } = state;
+      const { Compartment, EditorState } = state;
       const { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection } = view;
-      const { indentUnit, bracketMatching, syntaxHighlighting, defaultHighlightStyle } = language;
+      const { indentUnit, bracketMatching, syntaxHighlighting, defaultHighlightStyle, HighlightStyle } = language;
       const { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } = autocomplete;
       const { defaultKeymap, history, historyKeymap, indentWithTab } = commands;
       const { javascript, autoCloseTags } = langJavascript;
+
+      const highlightTheme = new Compartment();
+      const lightHighlight = syntaxHighlighting(defaultHighlightStyle, { fallback: true });
+      const darkHighlight = syntaxHighlighting(
+        HighlightStyle.define([
+          { tag: [tags.keyword, tags.operatorKeyword, tags.self], color: 'var(--color-mingo-light)' },
+          { tag: [tags.tagName, tags.attributeName, tags.function(tags.variableName)], color: 'var(--color-link-hover)' },
+          { tag: [tags.string, tags.attributeValue, tags.regexp], color: 'var(--color-success-text)' },
+          { tag: [tags.number, tags.bool, tags.null, tags.atom], color: 'var(--color-warning-border)' },
+          { tag: tags.invalid, color: 'var(--color-error-text)' },
+          { tag: tags.comment, color: 'var(--color-text-tertiary)' },
+        ]),
+      );
+      let isDark = isChartDarkMode();
 
       const editorView = new EditorView({
         state: EditorState.create({
@@ -240,7 +273,7 @@ const CodeEditor = ({ value = '', onChange = () => {} }) => {
             // mode: 'jsx' 的等价物
             javascript({ jsx: true }),
             autoCloseTags,
-            syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+            highlightTheme.of(isDark ? darkHighlight : lightHighlight),
             // CM5 的 lineWrapping: true
             EditorView.lineWrapping,
             // CM5 的 tabSize: 2 + indentWithTabs: false
@@ -279,10 +312,17 @@ const CodeEditor = ({ value = '', onChange = () => {} }) => {
       });
 
       viewRef.current = editorView;
-    });
+      unsubscribeTheme = subscribeChartThemeChange(() => {
+        const nextIsDark = isChartDarkMode();
+        if (nextIsDark === isDark) return;
+        isDark = nextIsDark;
+        editorView.dispatch({ effects: highlightTheme.reconfigure(isDark ? darkHighlight : lightHighlight) });
+      });
+    }, (error: unknown) => console.warn('Failed to load CodeMirror', error));
 
     return () => {
       disposed = true;
+      unsubscribeTheme?.();
 
       if (viewRef.current) {
         viewRef.current.destroy();

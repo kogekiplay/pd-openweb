@@ -259,6 +259,18 @@ const EMBED_BUSINESS_GROUPS = new Set([
   'native-embed-redux-provider',
   'native-embed-redux-store',
 ]);
+const WORKSHEET_FILTER_GROUPS = new Set(['worksheet-quick-filter', 'worksheet-group-filter']);
+const EMBED_FILTER_SHARED_FACTORY =
+  /[\\/](?:node_modules[\\/]path-to-regexp[\\/]|src[\\/]pages[\\/]workflow[\\/]socket[\\/]promptSound\.ts$|staticfiles[\\/]images[\\/]session_new_message\.mp3$)/;
+const DESKTOP_BUSINESS_REQUESTS = new Set([
+  './Application',
+  'src/desktopModern/DesktopModernProvider',
+  'src/pages/PageHeader/AppPkgHeader',
+  'src/pages/worksheet/WorkSheet',
+  'src/pages/worksheet/pages/WorksheetRowLand',
+  './RecordInfo',
+]);
+const PUBLIC_FILL_REQUESTS = new Set(['./PublicWorksheet', './FillWorksheet', 'src/common/preall']);
 const mobileRouteRequest = (group: import('webpack').ChunkGroup) =>
   group.origins.find(origin =>
     /[\\/]src[\\/]pages[\\/]Mobile[\\/]config\.ts$/.test(origin.module?.nameForCondition() ?? '') &&
@@ -433,6 +445,21 @@ const minifyDirectHtmlScripts = (alonePath: string): import('webpack').WebpackPl
           }
         }
 
+        for (const group of compilation.chunkGroups) {
+          const businessGroup = group.origins.some(origin => {
+            const resource = origin.module?.nameForCondition() ?? '';
+            if (!alonePath) {
+              return /[\\/]src[\\/]router[\\/]mountApp\.tsx$/.test(resource) ||
+                (DESKTOP_BUSINESS_REQUESTS.has(origin.request) &&
+                  (origin.request !== './RecordInfo' ||
+                    /[\\/]worksheet[\\/]common[\\/]recordInfo[\\/]RecordInfoWrapper\.tsx$/.test(resource)));
+            }
+            return alonePath === 'single' && PUBLIC_FILL_REQUESTS.has(origin.request) &&
+              /[\\/]src[\\/]pages[\\/]PublicWorksheet[\\/](?:index|PublicWorksheet|action)\.tsx?$/.test(resource);
+          });
+          if (businessGroup) for (const file of group.getFiles()) files.add(file);
+        }
+
         for (const file of files) {
           if (!file.endsWith('.js')) continue;
           const asset = compilation.getAsset(file);
@@ -489,13 +516,23 @@ class ShareFactoryChunks {
       compilation.hooks.optimizeChunks.tap({ name, stage: 30 }, chunks => {
         const graph = compilation.chunkGraph;
         const chunkIndex = new Map([...chunks].map((chunk, index) => [chunk, index]));
+        const embedFilterChunks = new Set([...WORKSHEET_FILTER_GROUPS]
+          .flatMap(group => compilation.namedChunkGroups.get(group)?.chunks ?? []));
+        const embedFilterFactories = new Set<import('webpack').Module>();
+        for (const chunk of embedFilterChunks) {
+          for (const module of graph.getChunkModulesIterableBySourceType(chunk, 'javascript') ?? []) {
+            if (EMBED_FILTER_SHARED_FACTORY.test(module.nameForCondition() ?? '')) embedFilterFactories.add(module);
+          }
+        }
         // Initial HTML and async routing each have their own dependency closure.
-        // Keep startup chunks independent from unrelated async consumers in other entrypoints.
-        for (const initial of this.includeInitial ? [true, false] : [false]) {
+        // Filter children of the embed can repeat a few bootstrap factories across this boundary.
+        const scopes = this.includeInitial ? ['embed-filter', 'initial', 'async'] : ['async'];
+        for (const scope of scopes) {
           const consumers = new Map<import('webpack').Module, import('webpack').Chunk[]>();
           for (const chunk of chunkIndex.keys()) {
-            if (chunk.canBeInitial() !== initial) continue;
+            if (scope !== 'embed-filter' && chunk.canBeInitial() !== (scope === 'initial')) continue;
             for (const module of graph.getChunkModulesIterableBySourceType(chunk, 'javascript') ?? []) {
+              if (this.includeInitial && embedFilterFactories.has(module) !== (scope === 'embed-filter')) continue;
               const group = consumers.get(module);
               if (group) group.push(chunk);
               else consumers.set(module, [chunk]);

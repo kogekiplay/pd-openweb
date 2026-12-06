@@ -87,7 +87,23 @@ const CancelButton = styled(Button)`
   }
 `;
 
-export default function EditingBar(props) {
+export default function EditingBar(props: {
+  style?: CSSProperties | undefined;
+  isBlack?: boolean | undefined;
+  saveShortCut?: boolean | undefined;
+  loading?: boolean | undefined;
+  visible?: boolean | undefined;
+  defaultTop?: number | undefined;
+  visibleTop?: number | undefined;
+  title?: import('react').ReactNode;
+  okDisabled?: boolean | undefined;
+  didMountTimestamp?: number | undefined;
+  updateText?: import('react').ReactNode;
+  cancelText?: import('react').ReactNode;
+  onUpdate?: () => void;
+  onCancel?: () => void;
+  onOkMouseDown?: import('react').MouseEventHandler;
+}) {
   const {
     style = {},
     isBlack = false,
@@ -125,8 +141,8 @@ export default function EditingBar(props) {
 
     if (cache.current.okDisabled) return;
     if (includes(['input', 'textarea'], (document.activeElement?.tagName || '').toLowerCase())) {
-      document.activeElement.blur();
-      document.querySelector('.recordInfoForm').dispatchEvent(new MouseEvent('mousedown'));
+      (document.activeElement as HTMLElement).blur();
+      document.querySelector('.recordInfoForm')!.dispatchEvent(new MouseEvent('mousedown'));
     }
 
     onUpdate();

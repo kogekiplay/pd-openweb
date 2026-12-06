@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import type Vditor from '@mdfe/vditor';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
+import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { getToken } from 'src/utils/common';
 import { requireFileToken } from 'src/utils/commonRequestBoundary';
 import RegExpValidator from 'src/utils/expression';
@@ -207,7 +209,7 @@ function MdMarkdown(props) {
   } = props;
   const [isFocus, setFocus] = useState(false);
   const vditorRef = useRef<HTMLDivElement | null>(null);
-  const vditorInstance = useRef(null);
+  const vditorInstance = useRef<Vditor | null>(null);
   const latestDisabledRef = useRef<boolean>(disabled);
   const latestDataRef = useRef(data);
 
@@ -224,6 +226,13 @@ function MdMarkdown(props) {
       vditorInstance.current && vditorInstance.current.destroy();
       vditorInstance.current = null;
     };
+  }, []);
+
+  useEffect(() => {
+    return subscribeChartThemeChange(() => {
+      const dark = isChartDarkMode();
+      vditorInstance.current?.setTheme(dark ? 'dark' : 'classic', dark ? 'dark' : 'light');
+    });
   }, []);
 
   useEffect(() => {
@@ -341,10 +350,11 @@ function MdMarkdown(props) {
     loadVditor().then(Vditor => {
       if (isDisposed() || !vditorRef.current) return;
 
+      const dark = isChartDarkMode();
       const vditor = new Vditor(vditorRef.current, {
         mode,
         ...(isFullScreen ? { height: '100%' } : { minHeight }),
-        ...(window.themeMode === 'dark' ? { theme: 'dark' } : {}),
+        theme: dark ? 'dark' : 'classic',
         cdn: getVditorCdn(),
         placeholder,
         toolbar: TOOLBAR,
@@ -356,6 +366,9 @@ function MdMarkdown(props) {
           delay: 0,
           actions: [],
           hljs: { ...CODE_HIGHLIGHT_OPTIONS },
+          theme: {
+            current: dark ? 'dark' : 'light',
+          },
           math: {
             // $ 后紧跟数字不作为行内公式：否则「预算 $100 和 $200」会被解析成公式，正文被吃掉；
             // $x+1$ 这类正常公式不受影响，正文渲染（renderPostMarkdown）也使用同一取值
@@ -394,6 +407,10 @@ function MdMarkdown(props) {
           if (!indentCodeBlock) vditor.vditor?.lute?.SetIndentCodeBlock(false);
           vditor.setValue(latestDataRef.current);
           vditorInstance.current = vditor;
+          const currentDark = isChartDarkMode();
+          if (currentDark !== dark) {
+            vditor.setTheme(currentDark ? 'dark' : 'classic', currentDark ? 'dark' : 'light');
+          }
           registerRef(vditor);
 
           if (vditorInstance.current) {

@@ -6,7 +6,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import 'moment/locale/zh-cn';
 import styled from 'styled-components';
-import { DatePicker } from 'ming-ui';
+import { DatePicker, Icon } from 'ming-ui';
 import { filterOnlyShowField } from 'src/pages/widgetConfig/util';
 import type { FormControl } from 'src/utils/controlTypes';
 import { SYSTEM_DATE_CONTROL } from '../../config/widget';
@@ -113,12 +113,12 @@ export default function DynamicSelectDateControl({ value, onChange, allControls,
           </div>
           {value && (
             <div className="clearValue" onClick={() => onChange('')}>
-              <i className="icon-close"></i>
+              <Icon icon="close" />
             </div>
           )}
         </div>
         <div className="selectControl" onClick={() => setVisible({ dateControlVisible: true })}>
-          <i className="icon-workflow_other"></i>
+          <Icon icon="workflow_other" />
         </div>
       </DateInfoWrap>
 

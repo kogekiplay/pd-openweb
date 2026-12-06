@@ -31,17 +31,21 @@ const InputComponent = ({ str, handleBlur }: InputComponentProps) => {
   );
 };
 
-export default function SubmitButtonSettings(props) {
+export default function SubmitButtonSettings(props: {
+  advancedSetting: { continuestatus?: string };
+  worksheetInfo?: { views?: readonly import('worksheet/types').WorksheetView[] | undefined } | undefined;
+  onChangeSetting: (data: Record<string, unknown>) => void;
+}) {
   const { advancedSetting, onChangeSetting } = props;
 
   const [{ str, index }, setState] = useSetState({
     str: '',
-    index: null,
+    index: null as number | null,
   });
 
-  const renderBtnCon = (data, i) => {
+  const renderBtnCon = (data: readonly [string, string, string, string], i: number) => {
     const noAction = i === 1 && advancedSetting.continuestatus === '0';
-    const btnStr = _.get(advancedSetting, data[1]) || (i === 0 ? _l('提交') : _l('继续创建'));
+    const btnStr = _.get(advancedSetting as Record<string, string | undefined>, data[1]) || (i === 0 ? _l('提交') : _l('继续创建'));
 
     return (
       // 这个 Fragment 是 btnList.map 直接返回的根节点，要有 key（btnList 是固定两项，用下标即可）
@@ -97,14 +101,14 @@ export default function SubmitButtonSettings(props) {
               menuStyle={{ minWidth: 150, width: 'auto' }}
               currentItemClass="currentMenu"
               data={SUBMIT_NEXT_ACTION_LIST}
-              value={_.get(advancedSetting, data[0]) || (i === 0 ? '1' : '2')}
+              value={_.get(advancedSetting as Record<string, string | undefined>, data[0]) || (i === 0 ? '1' : '2')}
               className={cx('flex InlineBlock')}
               onChange={newValue => {
-                if (newValue === _.get(advancedSetting, data[0])) return;
+                if (newValue === _.get(advancedSetting as Record<string, string | undefined>, data[0])) return;
                 let param = {};
 
                 if (newValue === '3') {
-                  if (!_.get(advancedSetting, data[2])) {
+                  if (!_.get(advancedSetting as Record<string, string | undefined>, data[2])) {
                     param = {
                       ...param,
                       [data[2]]: _.get(props, 'worksheetInfo.views[0].viewId'),
@@ -118,7 +122,7 @@ export default function SubmitButtonSettings(props) {
                 });
               }}
             />
-            {_.get(advancedSetting, data[0]) === '3' && (
+            {_.get(advancedSetting as Record<string, string | undefined>, data[0]) === '3' && (
               <span className="viewCon mLeft25">
                 <span className="textSecondary TxtMiddle">{_l('视图：')}</span>
                 <Dropdown
@@ -127,13 +131,13 @@ export default function SubmitButtonSettings(props) {
                   data={getShowViews(_.get(props, 'worksheetInfo.views') || []).map(item => {
                     return { text: item.name, value: item.viewId };
                   })}
-                  value={_.get(advancedSetting, data[2])}
+                  value={_.get(advancedSetting as Record<string, string | undefined>, data[2])}
                   placeholder={
-                    _.get(advancedSetting, data[2]) ? <span className="Red">{_l('视图已删除')}</span> : _l('选择视图')
+                    _.get(advancedSetting as Record<string, string | undefined>, data[2]) ? <span className="Red">{_l('视图已删除')}</span> : _l('选择视图')
                   }
                   className={cx('flex InlineBlock')}
                   onChange={newValue => {
-                    if (newValue === _.get(advancedSetting, data[2])) return;
+                    if (newValue === _.get(advancedSetting as Record<string, string | undefined>, data[2])) return;
                     onChangeSetting({ [data[2]]: newValue });
                   }}
                 />
@@ -144,10 +148,10 @@ export default function SubmitButtonSettings(props) {
           {i === 1 && (
             <Switch
               className="Hand switchBtn"
-              checked={_.get(advancedSetting, data[3]) !== '0'}
+              checked={_.get(advancedSetting as Record<string, string | undefined>, data[3]) !== '0'}
               onClick={() => {
                 onChangeSetting({
-                  [data[3]]: _.get(advancedSetting, data[3]) === '0' ? '1' : '0',
+                  [data[3]]: _.get(advancedSetting as Record<string, string | undefined>, data[3]) === '0' ? '1' : '0',
                 });
               }}
             />
@@ -160,7 +164,7 @@ export default function SubmitButtonSettings(props) {
   return (
     <>
       <h5>{_l('提交按钮')}</h5>
-      {btnList.map((o, i) => renderBtnCon(o, i))}
+      {btnList.map((o, i) => renderBtnCon(o as [string, string, string, string], i))}
     </>
   );
 }

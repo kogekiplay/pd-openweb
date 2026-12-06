@@ -38,6 +38,7 @@ import { navigateTo } from 'src/router/navigateTo';
 import { getTranslateInfo, setFavicon } from 'src/utils/app';
 import { emitter, getAppFeaturesVisible, pathCompletion } from 'src/utils/common';
 import copy from 'src/utils/copyToClipboard';
+import { APP_NAV_DARK, APP_NAV_GRAY, APP_NAV_WHITE } from 'src/utils/domain/app/color';
 import {
   getPeerEnvironmentUrl,
   isAppSandboxEnabled,
@@ -64,6 +65,7 @@ const APP_STATUS_TEXT: Record<number, string> = {
   11: _l('还原中'),
   12: _l('迁移中'),
 };
+const DEFAULT_APP_ICON_COLOR = '#616161';
 const Drag = styled.div(
   ({ left }) => `
   position: absolute;
@@ -158,7 +160,7 @@ let AppInfo = class AppInfo extends Component<any, any> {
       }
 
       if (window.themeMode === 'dark') {
-        appCacheData.navColor = '#1b2025';
+        appCacheData.navColor = APP_NAV_DARK;
       }
     }
 
@@ -294,14 +296,14 @@ let AppInfo = class AppInfo extends Component<any, any> {
       body && body.classList.remove('leftNavigationStyleWrap');
     }
   };
-  getThemeType = (iconColor = '#616161', navColor) => {
+  getThemeType = (iconColor = DEFAULT_APP_ICON_COLOR, navColor) => {
     const lightColor = generate(iconColor)[0];
 
-    if ([lightColor, '#ffffff', '#f5f6f7'].includes(navColor)) {
+    if ([lightColor, APP_NAV_WHITE, APP_NAV_GRAY].includes(navColor)) {
       return 'light';
     }
 
-    if ('#1b2025' === navColor) {
+    if (APP_NAV_DARK === navColor) {
       return 'black';
     }
 
@@ -325,7 +327,7 @@ let AppInfo = class AppInfo extends Component<any, any> {
     const { iconColor, lightThemeModeNavColor } = this.state.data;
 
     if (value === 'dark') {
-      const navColor = '#1b2025';
+      const navColor = APP_NAV_DARK;
       this.handleModify({
         iconColor,
         navColor,
@@ -391,7 +393,7 @@ let AppInfo = class AppInfo extends Component<any, any> {
     this.translateDebugRoles(data, appId);
 
     if (window.themeMode === 'dark') {
-      data.navColor = '#1b2025';
+      data.navColor = APP_NAV_DARK;
     }
 
     data.themeType = this.getThemeType(data.iconColor, data.navColor);
@@ -1119,8 +1121,8 @@ let AppInfo = class AppInfo extends Component<any, any> {
     } = this.state;
     const {
       id: appId,
-      iconColor = '#616161',
-      navColor = '#616161',
+      iconColor = DEFAULT_APP_ICON_COLOR,
+      navColor = DEFAULT_APP_ICON_COLOR,
       iconUrl,
       description,
       permissionType,
@@ -1278,7 +1280,7 @@ let AppInfo = class AppInfo extends Component<any, any> {
             centered={true}
             styles={{
               mask: {
-                backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                backgroundColor: 'var(--color-background-overlay)',
               },
               body: {
                 padding: 0,

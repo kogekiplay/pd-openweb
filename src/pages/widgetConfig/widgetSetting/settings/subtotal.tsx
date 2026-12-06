@@ -124,7 +124,7 @@ const getTotalType = (control): TotalTypeOption[] => {
 
 const RecordCount = styled.div`
   padding-bottom: 6px;
-  border-bottom: 1px solid --color-background-disabled;
+  border-bottom: 1px solid var(--color-border-secondary);
   margin-bottom: 6px;
 `;
 

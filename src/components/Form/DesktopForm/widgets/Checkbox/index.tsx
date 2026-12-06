@@ -433,9 +433,9 @@ const CheckboxWidgets = props => {
         {isFocus && (
           <Icon
             // 彩色标签里这个叉跟着标签的文字色走（继承即可），
-            // 非彩色标签仍按主题明暗决定
+            // 非彩色标签使用语义次级文字色，自动适配明暗主题
             icon={cx('close Font14 mLeft5 pointer', {
-              textWhite: enumDefault2 !== 1 && window.themeMode === 'dark',
+              textSecondary: enumDefault2 !== 1,
             })}
             onMouseDown={event => {
               event.preventDefault();

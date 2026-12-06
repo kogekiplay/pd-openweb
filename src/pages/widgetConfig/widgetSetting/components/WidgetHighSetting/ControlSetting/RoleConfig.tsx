@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import cx from 'classnames';
 import update from 'immutability-helper';
 import _ from 'lodash';
-import { Dropdown } from 'ming-ui';
+import { Dropdown, Icon } from 'ming-ui';
 import { dialogSelectOrgRole } from 'ming-ui/functions';
 import { SettingItem } from '../../../../styled';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../../../util/setting';
@@ -86,7 +86,7 @@ export default function RoleConfig(props) {
             handleRemove(item);
           }}
         >
-          <i className="icon-close" />
+          <Icon icon="close" />
         </div>
       </FieldInfo>
     );

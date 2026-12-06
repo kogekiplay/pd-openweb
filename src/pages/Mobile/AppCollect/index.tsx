@@ -6,6 +6,10 @@ import homeAppAjax from 'src/api/homeApp';
 import ApplicationItem from 'mobile/AppHome/components/ApplicationItem';
 import Back from '../components/Back';
 
+interface RecordCollectProps { match?: { params?: { projectId?: string | undefined } } | undefined }
+type MarkedApp = NonNullable<HapApi.MD.Web.Ajax.ResultModel.App.MyPlatformDto['markedAppItems']>[number];
+interface RecordCollectState { loading: boolean; markedAppItems: MarkedApp[]; langItems: NonNullable<React.ComponentProps<typeof ApplicationItem>['myPlatformLang']> }
+
 const Wrap = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -20,8 +24,8 @@ const Wrap = styled.div`
 `;
 
 //  应用收藏
-export default class RecordCollect extends Component<any, any> {
-  constructor(props) {
+export default class RecordCollect extends Component<RecordCollectProps, RecordCollectState> {
+  constructor(props: RecordCollectProps) {
     super(props);
     this.state = {
       loading: false,
@@ -41,7 +45,7 @@ export default class RecordCollect extends Component<any, any> {
     this.setState({ loading: true });
 
     Promise.all([
-      homeAppAjax.myPlatform({ projectId, containsLinks: true }),
+      homeAppAjax.myPlatform({ projectId, containsLinks: true } as { projectId: string }),
       projectId ? homeAppAjax.myPlatformLang({ projectId, noCache: false }) : undefined,
     ])
       .then(result => {

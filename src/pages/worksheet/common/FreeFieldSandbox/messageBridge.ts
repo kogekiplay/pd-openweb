@@ -4,6 +4,7 @@ export const emitter = new EventEmitter();
 
 export default class MessageBridge {
   declare mainWindow: Window;
+  declare emitter: EventEmitter;
   declare iframeId: string | null;
   declare type: string | null;
   declare options: { currentEnvName: string; containerEnvName: string };
@@ -30,11 +31,11 @@ export default class MessageBridge {
     window.handleFreeFieldWindowEventBonded = true;
   }
   bindEmitterToWindow() {
-    this.emitter.on('send-message-to-main', data => {
+    this.emitter.on('send-message-to-main', (data: unknown) => {
       this.sendMessageToMain(data);
     });
   }
-  handleMessage(event) {
+  handleMessage(event: MessageEvent<{ source?: string; payload?: unknown } | undefined>) {
     const { source, payload } = event.data || {};
 
     if (source === this.options.containerEnvName) {
@@ -44,7 +45,7 @@ export default class MessageBridge {
   handleWindowOnload() {
     this.sendMessageToMain({ event: 'window-ready' });
   }
-  sendMessageToMain(data) {
+  sendMessageToMain(data: unknown) {
     this.mainWindow.postMessage(
       {
         source: this.options.currentEnvName,

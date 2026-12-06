@@ -208,7 +208,8 @@ const SectionBody = styled.div`
 
 const OverviewFooter = styled.div`
   flex-shrink: 0;
-  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  padding: 10px max(14px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px))
+    max(14px, env(safe-area-inset-left, 0px));
   background: var(--color-background-card);
   .generateBtn {
     width: 100%;

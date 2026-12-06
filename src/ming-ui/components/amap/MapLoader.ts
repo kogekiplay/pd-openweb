@@ -3,7 +3,13 @@
 import _ from 'lodash';
 import global from 'src/api/global';
 
-let mapConfig;
+interface MapProviderConfig {
+  key?: string;
+  host?: string;
+  secret?: string;
+}
+
+let mapConfig: Record<string, MapProviderConfig | undefined> | undefined;
 // 并发调用只发一次；resolve 出来的是地图配置（key / 安全码等），调用点自己收窄
 let mapConfigRequest: Promise<Record<string, unknown>> | null = null;
 
@@ -37,13 +43,13 @@ export const getMapKey = async (keyName: string) => {
     await mapConfigRequest;
   }
 
-  const mapInfo = _.get(mapConfig, [keyName]);
+  const mapInfo = _.get(mapConfig, [keyName]) as MapProviderConfig | undefined;
 
   if (keyName === 'amap') {
-    window._AMapSecurityConfig = {
+    (window as Window & { _AMapSecurityConfig?: { serviceHost?: string; securityJsCode?: string } })._AMapSecurityConfig = {
       ...(_.get(mapInfo, 'host')
-        ? { serviceHost: _.get(mapInfo, 'host') }
-        : { securityJsCode: _.get(mapInfo, 'secret') }),
+        ? { serviceHost: _.get(mapInfo, 'host')! }
+        : { securityJsCode: _.get(mapInfo, 'secret')! }),
     };
   }
 

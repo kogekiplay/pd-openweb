@@ -56,7 +56,7 @@ const CodeEditCon = styled.div`
 `;
 const TipCon = styled.div`
   height: 200px;
-  border-top: 1px solid --color-background-disabled;
+  border-top: 1px solid var(--color-border-secondary);
 `;
 
 const ActiveJsSwitchCon = styled.div`

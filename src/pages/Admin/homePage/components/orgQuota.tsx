@@ -13,7 +13,17 @@ import { TitleWrap } from '../styled';
 import { formatFileSize, getValue } from '../utils';
 
 // 租住管理首页-组织额度
-export default function orgQuota(props) {
+export default function orgQuota(props: {
+  projectId: string;
+  data: Partial<HapApi.MD.Web.Ajax.ResultModel.Project.ProjectModel>;
+  routerLocation?: unknown;
+  trialAuthenticate?: boolean | undefined;
+  isFree?: boolean | undefined;
+  isTrial?: boolean | undefined;
+  isMingdaoSaas?: boolean | undefined;
+  authority: number[];
+  updateData?: (data: { balanceManageVisible: boolean }) => void;
+}) {
   const { projectId, data, isFree, isTrial, isMingdaoSaas, authority, updateData = () => {} } = props;
   const analysisPermission = authority.includes(PERMISSION_ENUM.USER_ANALYTICS);
   const IsPlatformLocal = window.platformENV.isPlatform;
@@ -33,18 +43,18 @@ export default function orgQuota(props) {
       case 'limitDataPipelineEtlJobCount':
       case 'limitVectorKnowledgeCount':
       case 'limitVectorKnowledgeChunkCount':
-        return data[key] >= 2147483647;
+        return (data as Record<string, number | undefined>)[key]! >= 2147483647;
       case 'limitExecCount':
-        return data[key] >= 1000000000;
+        return (data as Record<string, number | undefined>)[key]! >= 1000000000;
     }
 
     return false;
   };
 
   const getCountProcess = (key: string, limit: string) => {
-    if (getValue(data[limit]) === '-' || getNoLimit(limit)) return 1;
+    if (getValue((data as Record<string, number | undefined>)[limit]!) === '-' || getNoLimit(limit)) return 1;
 
-    let percent = 0;
+    let percent: number | string = 0;
 
     if (
       [
@@ -59,11 +69,11 @@ export default function orgQuota(props) {
       ].includes(key)
     ) {
       percent =
-        data[key] / data[limit] > 0 && (data[key] / data[limit]) * 10000 <= 1
+        (data as Record<string, number | undefined>)[key]! / (data as Record<string, number | undefined>)[limit]! > 0 && ((data as Record<string, number | undefined>)[key]! / (data as Record<string, number | undefined>)[limit]!) * 10000 <= 1
           ? 0.01
-          : ((data[key] / data[limit]) * 100).toFixed(2);
+          : (((data as Record<string, number | undefined>)[key]! / (data as Record<string, number | undefined>)[limit]!) * 100).toFixed(2);
     } else {
-      percent = ((data[key] / (getValue(data[limit]) * Math.pow(1024, 3))) * 100).toFixed(2);
+      percent = (((data as Record<string, number | undefined>)[key]! / (getValue((data as Record<string, number | undefined>)[limit]!) * Math.pow(1024, 3))) * 100).toFixed(2);
     }
 
     return percent;
@@ -80,19 +90,19 @@ export default function orgQuota(props) {
   };
 
   const getUsage = (key: string) => {
-    if (getValue(data[key]) === '-' || getNoLimit(key)) return _l('不限');
+    if (getValue((data as Record<string, number | undefined>)[key]!) === '-' || getNoLimit(key)) return _l('不限');
 
-    let value = key === 'effectiveApkStorageCount' ? formatFileSize(data[key]) : getValue(data[key]);
+    let value = key === 'effectiveApkStorageCount' ? formatFileSize((data as Record<string, number | undefined>)[key]!) : getValue((data as Record<string, number | undefined>)[key]!);
     let overMillion = false;
     let overTenThousand = false;
 
     if (key !== 'effectiveApkStorageCount') {
-      overMillion = data[key] >= 100000000;
-      overTenThousand = data[key] >= 10000;
+      overMillion = (data as Record<string, number | undefined>)[key]! >= 100000000;
+      overTenThousand = (data as Record<string, number | undefined>)[key]! >= 10000;
       value = overMillion
-        ? _.floor(getValue(data[key] / 100000000), 4)
+        ? _.floor(getValue((data as Record<string, number | undefined>)[key]! / 100000000), 4)
         : overTenThousand
-          ? getValue(data[key] / 10000)
+          ? getValue((data as Record<string, number | undefined>)[key]! / 10000)
           : value;
     }
 
@@ -133,7 +143,7 @@ export default function orgQuota(props) {
   const getCountText = (key: string, limit: string) => {
     const isAttachmentUpload = key === 'effectiveApkStorageCount'; // 附件上传量
     const percentValue =
-      getValue(data[limit]) === '-' || getNoLimit(limit) || data[limit] === 0 ? undefined : getCountProcess(key, limit);
+      getValue((data as Record<string, number | undefined>)[limit]!) === '-' || getNoLimit(limit) || (data as Record<string, number | undefined>)[limit]! === 0 ? undefined : getCountProcess(key, limit);
 
     return (
       <div className="useCount">
@@ -147,7 +157,7 @@ export default function orgQuota(props) {
           )}
         </div>
         <div className="flex TxtRight">
-          <span className="mLeft4">{isAttachmentUpload ? `${getValue(data[limit])}GB` : getUsage(limit)}</span>
+          <span className="mLeft4">{isAttachmentUpload ? `${getValue((data as Record<string, number | undefined>)[limit]!)}GB` : getUsage(limit)}</span>
         </div>
       </div>
     );
@@ -175,7 +185,7 @@ export default function orgQuota(props) {
 
                     if (featureId && !getFeatureStatus(projectId, featureId)) return undefined;
 
-                    const percentValue = data[key] === 0 ? 0 : getCountProcess(key, limit);
+                    const percentValue = (data as Record<string, number | undefined>)[key]! === 0 ? 0 : getCountProcess(key, limit);
 
                     return (
                       <li
@@ -225,7 +235,7 @@ export default function orgQuota(props) {
                           strokeColor={
                             _.isNaN(Number(percentValue))
                               ? 'var(--color-border-secondary)'
-                              : percentValue > 90
+                              : (percentValue as number) > 90
                                 ? { from: 'var(--color-error)', to: 'var(--color-error-hover)' }
                                 : { from: 'var(--color-primary)', to: 'var(--color-primary-light)' }
                           }
@@ -233,10 +243,10 @@ export default function orgQuota(props) {
                              Please use `size` instead."）。line 型的 size 是 [宽, 高]，宽可以给字符串，
                              所以用 '100%' 保持原来的撑满容器，高仍是 4 —— 实测替换前后都是 高4 / 宽300。 */
                           size={['100%', 4]}
-                          percent={percentValue}
+                          percent={percentValue as number}
                         />
                         {getCountText(key, limit)}
-                        {isMingdaoSaas && hasBalance && !!autoPurchase && !data[autoPurchase] && (
+                        {isMingdaoSaas && hasBalance && !!autoPurchase && !(data as Record<string, boolean | undefined>)[autoPurchase!] && (
                           <span
                             className="mTop10 InlineBlock textSecondary Font13 Underline hoverColorPrimary"
                             onClick={e => {
@@ -247,7 +257,7 @@ export default function orgQuota(props) {
                             {_l('启用自动增补')}
                           </span>
                         )}
-                        {data[autoPurchase] && item.autoPurchaseText && (
+                        {(data as Record<string, boolean | undefined>)[autoPurchase!] && item.autoPurchaseText && (
                           <div className="mTop10 textSecondary Font13 mul2_overflow_ellipsis">
                             {item.autoPurchaseText}
                           </div>

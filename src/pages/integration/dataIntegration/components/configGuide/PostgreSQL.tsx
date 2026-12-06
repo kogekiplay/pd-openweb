@@ -1,18 +1,18 @@
 import './index.less';
 
-export default function PostgreSQLGuide(props) {
+export default function PostgreSQLGuide(props: { type?: string | undefined }) {
   const { type } = props;
   return type === 'source' ? (
     <div className="guideContent">
       <p>{_l('你可以把 PostgreSQL 数据库的数据通过系统实时同步到工作表或者其它数据目的地。')}</p>
       <h5>{_l('先决条件')}</h5>
       <ul>
-        <li className="pointer textUnderline" onClick={() => document.getElementById('versionId').scrollIntoView()}>
+        <li className="pointer textUnderline" onClick={() => document.getElementById('versionId')!.scrollIntoView()}>
           {_l('支持PostgreSQL的版本：9.6, 10, 11, 12+')}
         </li>
         <li
           className="pointer textUnderline"
-          onClick={() => document.getElementById('checkDefaultId').scrollIntoView()}
+          onClick={() => document.getElementById('checkDefaultId')!.scrollIntoView()}
         >
           {_l('检查 max_replication_slots 和  max_wal_senders 的默认值')}
         </li>

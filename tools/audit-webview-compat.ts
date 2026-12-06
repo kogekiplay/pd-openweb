@@ -59,12 +59,12 @@ const DESKTOP_ENTRY_KEY = /^index-[0-9a-f]+$/;
 const DESKTOP_STARTUP_VALUE = /(?:^|[^\w-])data-pd-desktop(?![\w-])/;
 const MIN_DESKTOP_JS_BYTES = 500;
 const KIB = 1024;
-// Wave 17 联合 release/publish 产物按 HTML 直接引用逐文件统计 gzip，JS 含静态语言脚本。
-// 各入口预算取实测 102% 向下取整，并以 Wave 16 上限封顶。
+// Wave 18 联合 release/publish 产物按 HTML 直接引用逐文件统计 gzip，JS 含静态语言脚本。
+// 各入口预算取实测 102% 向下取整，并以 Wave 17 上限封顶。
 const ENTRY_BUDGET_BYTES = {
-  'index.html': { js: 362_919, css: 57_279 },
-  'mobile.html': { js: 374_576, css: 30_862 },
-  'publicworksheet.html': { js: 323_107, css: 29_229 },
+  'index.html': { js: 362_919, css: 56_730 },
+  'mobile.html': { js: 374_576, css: 30_624 },
+  'publicworksheet.html': { js: 323_107, css: 28_680 },
 } as const;
 type EntryBudget = Readonly<{ js: number; css: number }>;
 const PROTECTED_ENTRY_BUDGETS = new Map<string, EntryBudget>([

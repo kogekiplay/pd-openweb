@@ -65,6 +65,7 @@ const Header = styled.div`
 const AddBtn = styled.div`
   position: fixed;
   right: 20px;
+  right: calc(20px + env(safe-area-inset-right, 0px));
   bottom: 20px;
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   display: flex;

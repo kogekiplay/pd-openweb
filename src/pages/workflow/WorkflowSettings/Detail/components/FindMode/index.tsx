@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { Radio } from 'ming-ui';
 
-export default ({ execute, onChange, isFormula = false }) => {
+export default ({ execute, onChange, isFormula = false }: { execute?: boolean | undefined; onChange: (value: boolean) => void; isFormula?: boolean | undefined }) => {
   let TYPE = [
     {
       text: _l('直接获取'),
@@ -34,7 +34,7 @@ export default ({ execute, onChange, isFormula = false }) => {
     <Fragment>
       <div className="mTop20 bold">{isFormula ? _l('运算方式') : _l('获取方式')}</div>
       {TYPE.map(item => (
-        <div className="mTop15" key={item.value}>
+        <div className="mTop15" key={item.value as unknown as import('react').Key}>
           <Radio text={item.text} checked={execute === item.value} onClick={() => onChange(item.value)} />
           {item.desc && <div className="mTop5 mLeft30 textSecondary">{item.desc}</div>}
         </div>

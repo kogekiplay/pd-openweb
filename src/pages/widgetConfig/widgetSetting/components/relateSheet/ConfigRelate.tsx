@@ -17,7 +17,7 @@ const InputWrap = styled.div`
   width: 100%;
   margin-bottom: var(--space-3);
   padding-right: 10px;
-  border-bottom: 1px solid --color-background-disabled;
+  border-bottom: 1px solid var(--color-border-secondary);
   input {
     line-height: 36px;
     flex: 1;

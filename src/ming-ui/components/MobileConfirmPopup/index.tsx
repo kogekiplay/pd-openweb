@@ -7,7 +7,6 @@ const PopupWrap = styled(Popup)`
   .wrapperBody {
     overflow: hidden;
     transform: translateZ(0);
-    -webkit-transform: translateZ(0);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     max-height: calc(100% - 40px);
     display: flex;
@@ -49,7 +48,8 @@ const PopupWrap = styled(Popup)`
     overflow-y: auto;
   }
   .footerBox {
-    padding: 10px;
+    padding: 10px max(10px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px))
+      max(10px, env(safe-area-inset-left, 0px));
     display: flex;
     gap: 10px;
     button {

@@ -22,8 +22,7 @@ import { getTranslateInfo } from 'src/utils/app';
 import { emitter as globalEmitter } from 'src/utils/common';
 import type { FormControl } from 'src/utils/controlTypes';
 import { needHideViewFilters } from 'src/utils/filter';
-import GroupFilter from './GroupFilter';
-import QuickFilter from './QuickFilter';
+import retryableComponent from 'src/utils/retryableComponent';
 import SheetContext from './SheetContext';
 import SheetHeader from './SheetHeader';
 import SheetFooter from './SheetFooter';
@@ -31,6 +30,9 @@ import ViewControl from './ViewControl';
 import './style.less';
 
 const { sheet, gallery, board, calendar, gunter, detail, customize, map, resource, structure } = VIEW_DISPLAY_TYPE;
+
+const GroupFilter = retryableComponent(() => import(/* webpackChunkName: 'worksheet-group-filter' */ './GroupFilter'));
+const QuickFilter = retryableComponent(() => import(/* webpackChunkName: 'worksheet-quick-filter' */ './QuickFilter'));
 
 const Con = styled.div`
   flex: 1;

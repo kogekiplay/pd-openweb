@@ -29,7 +29,8 @@
 
   .handleBar {
     min-height: 50px;
-    padding: 0 15px env(safe-area-inset-bottom, 0px);
+    padding: 0 max(15px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px)
+      max(15px, env(safe-area-inset-left, 0px));
     box-sizing: border-box;
     background-color: var(--color-background-primary);
 
@@ -37,6 +38,11 @@
       color: var(--color-text-tertiary);
       font-size: var(--font-3xl);
       margin-right: var(--space-5);
+      min-width: 36px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .addRecord {

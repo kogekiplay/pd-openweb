@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import cx from 'classnames';
 import { includes } from 'lodash';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { NEED_SPECIAL_DISPLAY_CONTROLS } from '../config';
 import { TITLE_SIZE_OPTIONS } from '../config/setting';
 import { CommonDisplay, TitleContentWrap } from '../styled';
@@ -135,8 +136,8 @@ export default function WidgetDisplay(props) {
         {required && !(_.includes([51], data.type) || isSheetDisplay(data)) && (
           <div className={cx({ required })}>*</div>
         )}
-        {customtype === '1' && <i className={cx(`typeIcon icon-custom-01`)}></i>}
-        <i className={cx(`typeIcon icon-${getIconByType(type)}`)}></i>
+        {customtype === '1' && <Icon icon="custom-01" className="typeIcon" />}
+        <Icon icon={getIconByType(type)} className="typeIcon" />
 
         {getTitleContent()}
       </div>

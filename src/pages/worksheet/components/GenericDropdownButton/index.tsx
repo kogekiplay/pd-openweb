@@ -92,7 +92,9 @@ const GenericDropdownButton = ({
   icon?: string;
   disabled?: boolean;
   className?: string;
-  [key: string]: any;
+  buttonText?: import('react').ReactNode;
+  dropdownItems?: { text: import('react').ReactNode; onClick: () => void }[] | undefined;
+  onClick?: import('react').MouseEventHandler<HTMLDivElement> | undefined;
 }) => {
   const [menuVisible, setMenuVisible] = useState(false);
   const conRef = useRef<HTMLDivElement>(null);
@@ -108,7 +110,7 @@ const GenericDropdownButton = ({
         // 一直是死代码。这里只删不改名：改名会让 Trigger 真的获得点击开合行为，
         // 那是行为变更，不该混在依赖升级里做。开合目前由 popupVisible +
         // onPopupVisibleChange 受控，功能是正常的。
-        getPopupContainer={() => conRef.current}
+        getPopupContainer={() => conRef.current!}
         onPopupVisibleChange={setMenuVisible}
         popup={
           <MenuCon>
@@ -142,7 +144,7 @@ const GenericDropdownButton = ({
           {hasDropdown && (
             <DropIcon
               className="dropdownButtonIcon"
-              onClick={e => {
+              onClick={(e: import('react').MouseEvent<HTMLDivElement>) => {
                 e.stopPropagation();
                 setMenuVisible(true);
               }}

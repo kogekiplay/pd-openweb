@@ -3,14 +3,23 @@ import MDMap from 'ming-ui/components/amap/MDMap';
 import functionWrap from 'ming-ui/components/FunctionWrap';
 import { browserIsMobile } from 'src/utils/common';
 
-function ShowMap(props) {
+import type { WidgetLocation } from './widgetFunctionTypes';
+interface MapPickerProps {
+  distance?: number | undefined;
+  defaultPosition?: WidgetLocation | { x?: number | undefined; y?: number | undefined } | undefined;
+  closeAfterSelect?: boolean | undefined;
+  onSelect?: ((location: WidgetLocation) => void) | undefined;
+  onClose?: (() => void) | undefined;
+}
+
+function ShowMap(props: MapPickerProps) {
   const { distance, defaultPosition, closeAfterSelect, onSelect = () => {}, onClose = () => {} } = props;
   return (
     <MDMap
       isMobile={browserIsMobile()}
       distance={distance}
       defaultAddress={defaultPosition}
-      onAddressChange={(...args) => {
+      onAddressChange={(...args: [WidgetLocation]) => {
         onSelect(...args);
         if (closeAfterSelect) {
           onClose();
@@ -29,6 +38,6 @@ ShowMap.propTypes = {
   onClose: func,
 };
 
-export default function openMDMap(props) {
+export default function openMDMap(props: MapPickerProps) {
   functionWrap(ShowMap, props);
 }

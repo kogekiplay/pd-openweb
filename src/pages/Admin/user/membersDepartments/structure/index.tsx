@@ -8,7 +8,13 @@ import './index.less';
 
 const store = configureStore();
 
-export default class App extends React.Component<any, any> {
+interface StructureProps {
+  projectId?: string | null | undefined;
+  authority?: React.ComponentProps<typeof Root>['authority'];
+  handleShowHeader?: React.ComponentProps<typeof Root>['handleShowHeader'];
+}
+
+export default class App extends (React.Component as unknown as new () => React.Component<StructureProps>) {
   constructor() {
     super();
     Config.setPageTitle(_l('用户 - 成员与部门'));
@@ -24,7 +30,7 @@ export default class App extends React.Component<any, any> {
   }
 
   override render() {
-    store.dispatch(updateProjectId(this.props.projectId));
+    store.dispatch(updateProjectId(this.props.projectId!));
 
     return (
       <Provider store={store}>

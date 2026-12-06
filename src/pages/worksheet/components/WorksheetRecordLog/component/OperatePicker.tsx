@@ -48,18 +48,23 @@ const OptionWrap = styled.div`
   }
 `;
 
-function OperatePicker(props) {
+interface OperatePickerProps {
+  value?: number | undefined;
+  onChange: (value: number) => void;
+}
+
+function OperatePicker(props: OperatePickerProps) {
   const { value = 0, onChange } = props;
   const [visible, setVisible] = useState(false);
   const [selected, setSelected] = useState(OPTIONS.find(l => l.value === value));
 
-  const onSelect = l => {
+  const onSelect = (l: (typeof OPTIONS)[number] | undefined) => {
     setSelected(l);
     setVisible(false);
     onChange(l ? l.value : 0);
   };
 
-  const onClear = e => {
+  const onClear = (e: React.MouseEvent<HTMLElement>) => {
     e.stopPropagation();
     onSelect(undefined);
   };

@@ -83,13 +83,28 @@ const Con = styled.div`
   }
 `;
 
+interface TriggerButton {
+  btnId?: string | undefined;
+  name: string;
+  desc?: string | undefined;
+  advancedSetting?: { prompt?: string | undefined } | undefined;
+}
+interface TriggerButtonsProps {
+  isCharge?: boolean | undefined;
+  worksheetInfo: { appId?: string | undefined; worksheetId?: string | undefined; advancedSetting?: { actionsort?: string | undefined } | undefined };
+  buttons?: TriggerButton[] | undefined;
+  onChat?: ((button: TriggerButton) => void) | undefined;
+  onReloadButtons?: (() => void) | undefined;
+}
+type SaveAction = Pick<TriggerButton, 'name' | 'desc' | 'advancedSetting'>;
+
 export default function TriggerButtons({
   isCharge,
   worksheetInfo,
   buttons = [],
   onChat = () => {},
   onReloadButtons = () => {},
-}: { isCharge?: boolean; [key: string]: any }) {
+}: TriggerButtonsProps) {
   const [createAIActionDialogVisible, setCreateAIActionDialogVisible] = useState(false);
 
   const handleCreateAction = () => {
@@ -101,7 +116,7 @@ export default function TriggerButtons({
     setCreateAIActionDialogVisible(true);
   };
 
-  const handleSave = params => {
+  const handleSave = (params: SaveAction) => {
     if (!trim(params.name)) {
       return;
     }
@@ -190,8 +205,8 @@ export default function TriggerButtons({
         <CreateAIActionDialog
           worksheetInfo={worksheetInfo}
           onCancel={() => setCreateAIActionDialogVisible(false)}
-          onSuccess={data => {
-            handleSave({ ...data, desc: data.description, advancedSetting: { prompt: data.prompt || '' } }, true);
+          onSuccess={(data: { name: string; description?: string | undefined; prompt?: string | undefined }) => {
+            (handleSave as (params: SaveAction, legacyFlag: boolean) => void)({ ...data, desc: data.description, advancedSetting: { prompt: data.prompt || '' } }, true);
           }}
         />
       )}

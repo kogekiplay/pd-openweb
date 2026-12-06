@@ -45,12 +45,25 @@ const QrCodeOption = [
   { text: _l('内部成员访问链接'), value: 1 },
 ];
 
-export default function AdditionSetting(props) {
+export default function AdditionSetting(props: {
+  hide?: boolean | undefined;
+  formNameSite?: number | string | undefined;
+  shareType?: number | undefined;
+  printData: {
+    formName?: string;
+    formNameChecked?: boolean;
+    qrCode?: boolean;
+    advanceSettings?: { key: string; value: string }[];
+    [key: string]: unknown;
+  };
+  handChange: (data: Record<string, unknown>) => void;
+  changeAdvanceSettings: (data: { key: string; value: string | number }) => void;
+}) {
   const { hide, formNameSite, shareType, printData, handChange, changeAdvanceSettings } = props;
 
   const [formatDialogVisible, setFormatDialogVisible] = useState(false);
 
-  const changeTimeFormat = value => {
+  const changeTimeFormat = (value: string) => {
     changeAdvanceSettings({
       key: 'printTime',
       value: value,
@@ -124,11 +137,11 @@ export default function AdditionSetting(props) {
         return (
           <div className={cx('mTop12', { valignWrapper: isSysTime })} key={`AdditionSettingConfig-${l.key}`}>
             <Checkbox
-              checked={printData[l.key]}
+              checked={printData[l.key] as boolean | undefined}
               className={cx({ flex: isSysTime })}
               onClick={() =>
                 handChange({
-                  [l.key]: !printData[l.key],
+                  [l.key]: !printData[l.key] as boolean | undefined,
                 })
               }
               text={l.text}

@@ -5,10 +5,21 @@ import { getTranslateInfo } from 'src/utils/app';
 import { LANG_DATA_TYPE } from '../config';
 import EditInput from './EditInput';
 
-export default function Collections(props) {
+type Option = { key: string; value: string; isDeleted?: boolean };
+type Entry = { id?: string | undefined; correlationId?: string; data?: { name?: string | undefined } & Record<string, string | undefined> };
+type Props = {
+  app: { id: string; collections?: { collectionId: string; name?: string; options?: Option[] }[] };
+  selectNode: { key: string; title?: string };
+  translateData: readonly Entry[];
+  comparisonLangId?: string | undefined;
+  comparisonLangData?: unknown;
+  onEditAppLang: (entry: Entry & { parentId: string; type: number }) => void;
+};
+
+export default function Collections(props: Props) {
   const { app, selectNode, translateData, comparisonLangId, comparisonLangData, onEditAppLang } = props;
   const { collections } = app;
-  const data = _.find(translateData, { correlationId: selectNode.key }) || {};
+  const data: Entry = _.find(translateData, { correlationId: selectNode.key }) || {};
   const translateInfo = data.data || {};
   const comparisonLangInfo = getTranslateInfo(app.id, null, selectNode.key, comparisonLangData);
   const { name, options = [] } = _.find(collections, { collectionId: selectNode.key }) || {};
@@ -26,7 +37,7 @@ export default function Collections(props) {
     });
   };
 
-  const renderOption = option => {
+  const renderOption = (option: Option) => {
     return (
       <div className="flexRow alignItemsCenter nodeItem">
         <Input

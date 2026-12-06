@@ -66,9 +66,23 @@ const WidgetContent = styled.div`
   }
 `;
 
-const fistLetterUpper = str => str.charAt(0).toUpperCase() + str.slice(1);
+const fistLetterUpper = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 
-function WidgetDisplay(props) {
+type WidgetDisplayProps = {
+  ids: { appId: string; worksheetId: string; groupId?: string };
+  widget: import('src/pages/customPage/redux/types').AppWidget & {
+    name?: string | undefined;
+    param?: unknown[] | undefined;
+    componentConfig?: object | undefined;
+  };
+  apk: { appId: string; projectId: string; iconColor?: string };
+  pageComponents: import('src/pages/customPage/redux/types').AppWidget[];
+  pageConfig: object;
+  componentType: string | undefined;
+  updateComponents?: ((components: import('src/pages/customPage/redux/types').AppWidget[]) => void) | undefined;
+};
+
+function WidgetDisplay(props: WidgetDisplayProps) {
   const { ids, widget, apk, pageComponents, pageConfig, componentType } = props;
   const { value, name, button, param = [], config = {} } = widget;
 
@@ -96,7 +110,7 @@ function WidgetDisplay(props) {
     if (componentType === 'button')
       return (
         <ButtonList
-          themeColor={apk.iconColor}
+          themeColor={apk.iconColor!}
           customPageConfig={pageConfig}
           editable={false}
           widget={widget}
@@ -121,7 +135,7 @@ function WidgetDisplay(props) {
           pageComponents={pageComponents.filter(p => p.type === 1)}
           pageConfig={pageConfig}
           appId={apk.appId}
-          themeColor={apk.iconColor}
+          themeColor={apk.iconColor!}
           projectId={apk.projectId}
         />
       );
@@ -140,7 +154,7 @@ function WidgetDisplay(props) {
       return <CarouselPreview config={config} componentConfig={componentConfig} />;
     }
 
-    if (['tabs', 'card'].includes(componentType)) {
+    if (['tabs', 'card'].includes(componentType!)) {
       return (
         <TabsContent
           widget={widget}
@@ -148,7 +162,7 @@ function WidgetDisplay(props) {
           isMobile={true}
           ids={ids}
           apk={apk}
-          themeColor={apk.iconColor}
+          themeColor={apk.iconColor!}
           editable={false}
           components={pageComponents}
           customPageConfig={pageConfig}
@@ -158,7 +172,7 @@ function WidgetDisplay(props) {
     }
 
     if (componentType === 'image') {
-      return <Image themeColor={apk.iconColor} widget={widget} editable={false} customPageConfig={pageConfig} />;
+      return <Image themeColor={apk.iconColor!} widget={widget as import('react').ComponentProps<typeof Image>['widget']} editable={false} customPageConfig={pageConfig} />;
     }
 
     if (componentType === 'subsection') {
@@ -169,7 +183,7 @@ function WidgetDisplay(props) {
 
   return (
     <WidgetContent
-      className={`mobile${fistLetterUpper(componentType)} ${componentType}-${['tabs', 'card'].includes(componentType) ? _.get(widget, 'config.objectId') : widget.id} flexColumn`}
+      className={`mobile${fistLetterUpper(componentType!)} ${componentType}-${['tabs', 'card'].includes(componentType!) ? _.get(widget, 'config.objectId') : widget.id} flexColumn`}
     >
       {renderContent()}
     </WidgetContent>

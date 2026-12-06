@@ -1,5 +1,14 @@
 import moment from 'moment';
-import type { FormControl } from 'src/utils/controlTypes';
+type CalendarControl = { controlId?: string | undefined };
+interface CalendarSchedule {
+  startData?: CalendarControl | undefined;
+  endData?: CalendarControl | undefined;
+  extendedProps?: Record<string, moment.MomentInput> | undefined;
+}
+interface CalendarView {
+  displayControls?: string[] | undefined;
+  advancedSetting?: object | undefined;
+}
 
 export type CalendarDimension = 'month' | 'week';
 
@@ -40,9 +49,9 @@ export const WEEK_DAYS = [_l('日%25011'), _l('一'), _l('二'), _l('三'), _l('
 export const WEEKS = [_l('星期日'), _l('星期一'), _l('星期二'), _l('星期三'), _l('星期四'), _l('星期五'), _l('星期六')];
 
 // 根据原始日期时间，格式化显示
-export const dateFormat = ({ startData = {}, endData = {}, extendedProps = {} }) => {
-  const start = extendedProps[startData.controlId];
-  const end = extendedProps[endData.controlId];
+export const dateFormat = ({ startData = {}, endData = {}, extendedProps = {} }: CalendarSchedule) => {
+  const start = extendedProps[startData.controlId!];
+  const end = extendedProps[endData.controlId!];
 
   if (!start && !end) return undefined;
   // 没有结束时间
@@ -73,13 +82,13 @@ export const dateFormat = ({ startData = {}, endData = {}, extendedProps = {} })
 
 // 过滤指定日期的日程数据
 // 因为 FullCalendar 对全天事件的结束时间通常是 结束当天的“后半夜”，即不包含结束当天的整天，所以需要根据原始的日期筛选，而不是格式化后的日期
-export const filterDailyScheduleData = (calendarFormatData, date) => {
+export const filterDailyScheduleData = <T extends Required<CalendarSchedule>>(calendarFormatData: T[], date: moment.MomentInput) => {
   const targetStart = moment(date).startOf('day');
   const targetEnd = moment(targetStart).endOf('day');
 
   return calendarFormatData.filter(({ startData, endData, extendedProps }) => {
-    const start = extendedProps[startData.controlId];
-    const end = extendedProps[endData.controlId];
+    const start = extendedProps![startData!.controlId!];
+    const end = extendedProps![endData!.controlId!];
     const startMoment = moment(start);
     const endMoment = end ? moment(end) : startMoment;
 
@@ -91,10 +100,10 @@ export const filterDailyScheduleData = (calendarFormatData, date) => {
   });
 };
 
-export const getFormateView = (view, formatDataItem = {}) => {
+export const getFormateView = <T extends CalendarView>(view: T, formatDataItem: CalendarSchedule = {}) => {
   const { displayControls = [] } = view;
   const { startData = {}, endData = {} } = formatDataItem;
-  const controls: FormControl[] = [startData.controlId, endData.controlId, ...displayControls].filter(Boolean);
+  const controls = [startData.controlId, endData.controlId, ...displayControls].filter(Boolean) as string[];
   return {
     ...view,
     advancedSetting: {

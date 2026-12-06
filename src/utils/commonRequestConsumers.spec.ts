@@ -103,8 +103,13 @@ let convertFailure: unknown;
 let fileRequests = 0;
 let signingFailure: unknown;
 const signedFiles: string[] = [];
+const getUploadError = loadClosure('src/utils/services/file/uploadError.ts', 'getUploadError', {
+  _l: (text: string) => text,
+  safeParse: JSON.parse,
+});
 const dependencies: Record<string, unknown> = {
   ...boundary,
+  getUploadError,
   ganttExportKey: require('../pages/task/containers/taskGantt/component/ganttDialog/dataBoundary.ts').ganttExportKey,
   md: {
     global: {

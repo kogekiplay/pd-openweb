@@ -24,7 +24,10 @@ const AiCheckbox = styled(Checkbox)`
   }
 `;
 
-export function ConfigPanel({ config, checkboxTextPosition = 'right', onConfigChange }) {
+type SampleConfig = { includeSamplePeople: boolean; includeSampleAttachments: boolean };
+type ConfigProps = { config: SampleConfig; onConfigChange: (config: SampleConfig) => void };
+
+export function ConfigPanel({ config, checkboxTextPosition = 'right', onConfigChange }: ConfigProps & { checkboxTextPosition?: 'left' | 'right' }) {
   const { includeSamplePeople, includeSampleAttachments } = config;
   return (
     <div>
@@ -45,7 +48,7 @@ export function ConfigPanel({ config, checkboxTextPosition = 'right', onConfigCh
   );
 }
 
-export default function Recommend({ config, onSelect = () => {}, onConfigChange = () => {} }) {
+export default function Recommend({ config, onSelect = () => {}, onConfigChange = () => {} }: Partial<Pick<ConfigProps, 'onConfigChange'>> & { config: SampleConfig; onSelect?: (label: string) => void }) {
   return (
     <Con className="t-flex t-flex-col">
       <div>

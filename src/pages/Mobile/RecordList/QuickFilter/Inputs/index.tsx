@@ -15,9 +15,9 @@ import Text from './Text';
 import Time from './Time';
 import Users from './Users';
 
-const Comps = {};
+const Comps: Partial<Record<number, React.ElementType>> = {};
 
-function mapToComp(keys: number[], Comp) {
+function mapToComp(keys: number[], Comp: React.ElementType) {
   keys.forEach(key => (Comps[key] = Comp));
 }
 
@@ -90,11 +90,17 @@ mapToComp(CascaderComp, Cascader);
 export const OrgRoleTypes = [WIDGETS_TO_API_TYPE_ENUM.ORG_ROLE];
 mapToComp(OrgRoleTypes, OrgRole);
 
-export default function Input(props) {
+interface QuickFilterInputProps {
+  control: import('src/utils/controlTypes').FormControl;
+  advancedSetting?: { allowitem?: string | number | undefined } | undefined;
+  [field: string]: unknown;
+}
+
+export default function Input(props: QuickFilterInputProps) {
   const { advancedSetting = {} } = props;
   const { allowitem } = advancedSetting;
   const isMultiple = String(allowitem) === '2';
-  const type = getType(props.control);
+  const type = getType(props.control) as number;
 
   if (_.isEmpty(props.control.controlName)) {
     props.control.controlName = _l('未命名');

@@ -407,7 +407,7 @@ function ConnectCon(props) {
                       }}
                       trigger={
                         <ActWrap className="act InlineBlock TxtMiddle TxtCenter">
-                          <i className="icon-moreop Font22 TxtMiddle" />
+                          <Icon icon="moreop" className="Font22 TxtMiddle" />
                         </ActWrap>
                       }
                     />
@@ -453,7 +453,7 @@ function ConnectCon(props) {
             <UpgradeContentWrap>
               <div className="unusualContent">
                 <div className="imgWrap mBottom14">
-                  <i className="icon-unarchive Font56" style={{ color: 'var(--color-success)' }} />
+                  <Icon icon="unarchive" className="Font56" style={{ color: 'var(--color-success)' }} />
                 </div>
                 <div className="Font17 bold">{_l('连接正在升级中...')}</div>
               </div>

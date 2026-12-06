@@ -46,7 +46,7 @@ const Drag = styled.div(
 );
 // connect 包过、会收到 dispatch；socketEvent 里的函数用 .call(this) 调，要求 this.props.dispatch 存在
 const WindowChat = class WindowChat extends Component<{ dispatch: AppDispatch; [key: string]: any }, any> {
-  constructor(props) {
+  constructor(props: { dispatch: AppDispatch }) {
     super(props);
     this.state = {
       sessionListWidth: Number(localStorage.getItem(`windowChatSessionListWidth`)) || 280,
@@ -66,7 +66,7 @@ const WindowChat = class WindowChat extends Component<{ dispatch: AppDispatch; [
 
   closeChatPanel = (e: KeyboardEvent) => {
     if ((e.key === 'Escape' || e.keyCode === 26) && _.isEmpty(window.closeFns)) {
-      const closeEl = document.querySelector('.ChatPanel .icon-close');
+      const closeEl = document.querySelector<HTMLElement>('.ChatPanel .icon-close');
       closeEl && closeEl.click();
     }
   };
@@ -89,8 +89,8 @@ const WindowChat = class WindowChat extends Component<{ dispatch: AppDispatch; [
             value={sessionListWidth}
             min={280}
             max={580}
-            onChange={value => {
-              localStorage.setItem(`windowChatSessionListWidth`, value);
+            onChange={(value: number) => {
+              localStorage.setItem(`windowChatSessionListWidth`, value as unknown as string);
               this.setState({
                 sessionListWidth: value,
                 dragMaskVisible: false,

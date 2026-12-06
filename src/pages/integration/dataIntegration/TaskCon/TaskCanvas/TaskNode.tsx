@@ -461,7 +461,7 @@ class TaskNode extends Component<any, TaskNodeState> {
                   e.stopPropagation();
                 }}
               >
-                <i className="icon icon-more_horiz"></i>
+                <Icon icon="more_horiz" />
               </MoreOperate>
             </Trigger>
           )}
@@ -484,7 +484,7 @@ class TaskNode extends Component<any, TaskNodeState> {
             zIndex={1000}
           >
             <AddNode size={24} className="addNode">
-              <i className="icon icon-add" />
+              <Icon icon="add" />
             </AddNode>
           </Trigger>
         )}

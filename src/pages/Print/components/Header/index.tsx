@@ -345,7 +345,7 @@ class Header extends React.Component<any, HeaderState> {
                         className="exportForWord InlineBlock textSecondary Hand mLeft10"
                         onClick={() => this.setState({ exportLoading: true }, this.exportWord)}
                       >
-                        <i className="icon-download textTertiary mRight3 TxtMiddle Font15"></i>
+                        <Icon icon="download" className="textTertiary mRight3 TxtMiddle Font15" />
                         {_l('导出Word')}
                       </div>
                     ))}
@@ -363,7 +363,7 @@ class Header extends React.Component<any, HeaderState> {
                   {isDefault ? (
                     <React.Fragment>
                       <div className="printButton Hand InlineBlock bold mLeft20" onClick={this.handlePrint}>
-                        <i className="icon-print Font15 mRight10"></i>
+                        <Icon icon="print" className="Font15 mRight10" />
                         {_l('打印')}
                       </div>
                     </React.Fragment>
@@ -376,7 +376,10 @@ class Header extends React.Component<any, HeaderState> {
                           downFn();
                         }}
                       >
-                        <i className={` Font15 mRight10 ${fileTypeNum === 5 ? 'icon-new_excel' : 'icon-new_word'}`}></i>
+                        <Icon
+                          icon={fileTypeNum === 5 ? 'new_excel' : 'new_word'}
+                          className="Font15 mRight10"
+                        />
                         {fileTypeNum === 5 ? _l('导出为excel') : _l('导出为word')}
                       </div>
                     )

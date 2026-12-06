@@ -16,12 +16,23 @@ const TYPE_TO_COMPONENTS = {
 const componentLookup: Partial<Record<string, (typeof TYPE_TO_COMPONENTS)[keyof typeof TYPE_TO_COMPONENTS]>> =
   TYPE_TO_COMPONENTS;
 
-function EditWidget(props) {
+type WidgetChange = { sectionId?: string | undefined; tabId?: string | undefined; [key: string]: unknown };
+type Props = {
+  components: RootState['customPage']['components'];
+  widget: import('src/pages/customPage/redux/types').AppWidget & { needUpdate?: boolean | undefined };
+  onClose: () => void;
+  mode?: string | undefined;
+  activeContainerInfo?: RootState['customPage']['activeContainerInfo'];
+  addWidget: (data: WidgetChange) => void;
+  updateWidget: (data: WidgetChange) => void;
+};
+
+function EditWidget(props: Props) {
   const { components, widget, onClose, mode, activeContainerInfo = {}, addWidget, updateWidget } = props;
   const type = getEnumType(widget.type);
   const Comp = componentLookup[String(type)];
 
-  const handleEdit = obj => {
+  const handleEdit = (obj: WidgetChange) => {
     if (mode === 'add') {
       if (!componentCountLimit(components)) return;
       if (activeContainerInfo.sectionId) {
@@ -40,7 +51,7 @@ function EditWidget(props) {
     onClose();
   };
 
-  const handleUpdate = obj => {
+  const handleUpdate = (obj: WidgetChange) => {
     updateWidget({ widget, ...obj });
   };
 

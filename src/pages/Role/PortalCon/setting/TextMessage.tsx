@@ -86,7 +86,14 @@ const Wrap = styled.div`
   }
 `;
 
-export default function TextMessage(props) {
+interface PortalMessageSettings { smsSignature?: string | undefined; emailSignature?: string | undefined; customizeName?: string | undefined }
+interface TextMessageProps {
+  projectId: string;
+  portalSet: { portalSetModel: PortalMessageSettings };
+  onChangePortalSet: (patch: { portalSetModel: PortalMessageSettings }) => void;
+}
+
+export default function TextMessage(props: TextMessageProps) {
   const { projectId, onChangePortalSet, portalSet } = props;
   const [sign, setSign] = useState(_.get(portalSet, 'portalSetModel.smsSignature')); //签名
   const [emailSignature, setEmailSignature] = useState(_.get(portalSet, 'portalSetModel.emailSignature'));
@@ -95,7 +102,7 @@ export default function TextMessage(props) {
     showTelDialog: false,
   });
   const [twilioLoading, setTwilioLoading] = useState(true);
-  const [twilioBaseInfo, setTwilioBaseInfo] = useState({});
+  const [twilioBaseInfo, setTwilioBaseInfo] = useState<{ name?: string | undefined }>({});
 
   useEffect(() => {
     if (window.platformENV.isOverseas && window.platformENV.isPlatform) {
@@ -178,7 +185,7 @@ export default function TextMessage(props) {
                 <SmsSignSet
                   projectId={projectId}
                   sign={sign}
-                  onOk={value => {
+                  onOk={(value: string) => {
                     setSign(value);
                     onChangePortalSet({ portalSetModel: { ...props.portalSet.portalSetModel, smsSignature: value } });
                   }}

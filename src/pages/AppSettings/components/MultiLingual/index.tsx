@@ -17,16 +17,22 @@ const keys: Record<string, string> = {
   ms: 'msName',
 };
 
-export default function MultiLingual(props) {
+interface LanguageEntry { id: string }
+interface MultiLingualProps {
+  data: { id: string; projectId: string };
+  match: { params: { appId?: string | undefined } };
+}
+
+export default function MultiLingual(props: MultiLingualProps) {
   const { data, match } = props;
   const { id, projectId } = data;
   const routeAppId = match.params.appId;
   const [loading, setLoading] = useState(true);
-  const [langs, setLangs] = useState([]);
-  const [langInfo, setLangInfo] = useState(null);
+  const [langs, setLangs] = useState<LanguageEntry[]>([]);
+  const [langInfo, setLangInfo] = useState<LanguageEntry | null | undefined>(null);
   const [allLangList, setAllLangList] = useState<HapApi.MD.Caching.FixedDataCache.LangConfig[]>([]);
   const { langId, flag } = getRequest();
-  const currentLangKey = keys[getCookie('i18n_langtag')];
+  const currentLangKey = keys[getCookie('i18n_langtag')!];
 
   const handleGetAppLangs = useCallback(() => {
     appManagementApi
@@ -88,7 +94,7 @@ export default function MultiLingual(props) {
         setLoading(true);
         handleGetAppLangs();
       }}
-      onChangeLangInfo={data => {
+      onChangeLangInfo={(data: LanguageEntry) => {
         navigateTo(`/app/${id}/settings/language?langId=${data.id}`);
         setLangInfo(data);
       }}

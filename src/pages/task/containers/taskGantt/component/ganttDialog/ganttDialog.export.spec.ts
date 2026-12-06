@@ -17,7 +17,7 @@
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const {
   jsxRuntimeFrom,
   transformFileSync,
@@ -78,11 +78,6 @@ const element = (_tag: string, className = '') => {
 
 /** 记录所有 alert 调用，用于断言失败提示 */
 let alertCalls: unknown[][] = [];
-/**
- * html2canvas 拒绝时原实现没有 .catch —— 这会变成未处理拒绝。
- * 这里挂一个临时监听把它记下来，既不让规格进程被杀，也能把
- * "原实现与当前实现在该路径上的差异/一致性"作为可断言的数据。
- */
 /** 规格自身输出用真实 console；产品代码的 console 调用另记进 productConsole */
 const realConsole = {
   log: console.log.bind(console),
@@ -90,10 +85,6 @@ const realConsole = {
 };
 let productConsole: string[] = [];
 
-let unhandled: string[] = [];
-process.on('unhandledRejection', reason => {
-  unhandled.push(reason instanceof Error ? reason.message : String(reason));
-});
 let removedSelectors: string[] = [];
 let appendedCount = 0;
 let domMap: Record<string, unknown> = {};
@@ -199,7 +190,6 @@ function resetStub() {
   alertCalls = [];
   removedSelectors = [];
   appendedCount = 0;
-  unhandled = [];
   productConsole = [];
   trace.length = 0;
 }
@@ -348,7 +338,6 @@ async function runExport(variant: 'orig' | 'current', options: { oversize?: bool
 
   return {
     syncThrew,
-    unhandled: [...unhandled],
     canvasWidth: canvas.width,
     canvasHeight: canvas.height,
     drawCalls: canvas.calls,
@@ -438,6 +427,24 @@ async function main(): Promise<void> {
     resetStub();
     item.setup();
     const origState = { token: stub.token, post: stub.post, canvas: stub.canvas, oversize: stub.oversize };
+    if (origState.canvas === 'reject') {
+      const child = spawnSync(process.execPath, ['--unhandled-rejections=strict', __filename, '--legacy-canvas-fail'], {
+        cwd: ROOT,
+        encoding: 'utf8',
+      });
+      assert.equal(child.status, 1);
+      assert.match(child.stderr, /Error: canvas-fail/);
+
+      const currentValue = await item.run('current');
+      assert.equal(currentValue.syncThrew, null);
+      assert.equal(currentValue.appendedTempBox, 1);
+      assert.equal(currentValue.removedSelectors.length, 1);
+      assert.deepEqual(currentValue.alerts, ['保存失败!']);
+      assert.equal(currentValue.state.showExportDialog, false);
+      assert.ok(currentValue.productConsole.includes('error:Error: canvas-fail'));
+      realConsole.log(`  ✓ ${item.name}`);
+      continue;
+    }
     const origValue = await item.run('orig');
 
     resetStub();
@@ -456,19 +463,7 @@ async function main(): Promise<void> {
     const expected = comparable(origValue);
     const actual = comparable(currentValue);
 
-    if (origState.canvas === 'reject') {
-      assert.deepEqual(origValue.unhandled, ['canvas-fail']);
-      assert.deepEqual(origValue.removedSelectors, []);
-      assert.deepEqual(currentValue.unhandled, []);
-      assert.equal(currentValue.removedSelectors.length, 1);
-      assert.deepEqual(currentValue.alerts, ['保存失败!']);
-      assert.equal(currentValue.state.showExportDialog, false);
-      assert.ok(currentValue.productConsole.includes('error:Error: canvas-fail'));
-      expected.unhandled = [];
-      expected.removedSelectors = ['owned-clone'];
-      expected.alerts = ['保存失败!'];
-      expected.productConsole = ['failure:Error: canvas-fail'];
-    } else if (origState.token !== 'ok' || origState.post === 'reject') {
+    if (origState.token !== 'ok' || origState.post === 'reject') {
       assert.equal(origValue.state.showExportDialog, true);
       assert.equal(currentValue.state.showExportDialog, false, 'failed upload closes its pending dialog for retry');
       expected.state = { ...expected.state, showExportDialog: false };
@@ -497,9 +492,13 @@ async function main(): Promise<void> {
   );
 }
 
-// The unhandledRejection observer above records the legacy implementation's
-// defect. Assertion/setup failures belong to the spec and must fail its process.
-main().catch((error: unknown) => {
+function runLegacyCanvasFailure() {
+  stub.canvas = 'reject';
+  return runExport('orig');
+}
+
+const run = process.argv[2] === '--legacy-canvas-fail' ? runLegacyCanvasFailure() : main();
+run.catch((error: unknown) => {
   realConsole.error(`Gantt export spec failed in ${activeCase}:`, error);
   process.exitCode = 1;
 });

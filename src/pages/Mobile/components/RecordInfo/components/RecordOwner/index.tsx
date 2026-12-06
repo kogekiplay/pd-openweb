@@ -56,7 +56,21 @@ const OwnerOptionPopup = styled(Popup)`
   }
 `;
 
-const RecordOwner = props => {
+type OwnerUpdate = Awaited<ReturnType<typeof updateRecordOwner>>;
+interface RecordOwnerProps {
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  recordId?: string | undefined;
+  ownerEditable?: boolean | undefined;
+  isRecordLock?: boolean | undefined;
+  ownerAccount?: { accountId?: string | undefined; fullname?: string | undefined } | undefined;
+  entityName?: string | undefined;
+  updateRecordDialogOwner: (account: OwnerUpdate['account'], record: OwnerUpdate['record']) => void;
+}
+interface OwnerSelection { accountId: string }
+
+const RecordOwner = (props: RecordOwnerProps) => {
   const {
     projectId,
     appId,
@@ -86,14 +100,14 @@ const RecordOwner = props => {
     });
   };
 
-  const handleUpdateOwner = async users => {
+  const handleUpdateOwner = async (users: OwnerSelection[]) => {
     try {
       const { account, record } = await updateRecordOwner({
         worksheetId,
         recordId,
         accountId:
-          users[0].accountId === 'user-self' ? _.get(md, ['global', 'Account', 'accountId']) : users[0].accountId,
-      });
+          users[0]!.accountId === 'user-self' ? _.get(md, ['global', 'Account', 'accountId']) : users[0]!.accountId,
+      } as Parameters<typeof updateRecordOwner>[0]);
       updateRecordDialogOwner(account, record);
       alert(_l('修改成功'));
     } catch (thrown) {
@@ -132,7 +146,7 @@ const RecordOwner = props => {
         projectId, // 网络ID, 默认为空, 不限制
         count: 1, // 默认为空, 不限制数量
         selected: [],
-        success: function (res) {
+        success: function (res: { results: OwnerSelection[] }) {
           // 最终选择结果, 完全替换已有数据
           if (_.isEmpty(res.results)) {
             return;
@@ -154,7 +168,7 @@ const RecordOwner = props => {
           userType: 3,
           filterAccountIds: [ownerAccount.accountId],
           includeUndefinedAndMySelf: true,
-          onSave: users => handleUpdateOwner(users),
+          onSave: (users: OwnerSelection[]) => handleUpdateOwner(users),
         });
       },
     );

@@ -34,8 +34,8 @@ async function loaded(version, items, provided = {}, options = {}) {
   return s;
 }
 async function main() {
-  await check('controller and count card full Babel outputs remain byte-identical to frozen history', () => {
-    for (const rel of [h.MAIN, h.CARD]) assert.equal(h.compile(h.current[rel], rel), h.compile(h.old[rel], rel), rel);
+  await check('the count card Babel output remains byte-identical to frozen history', () => {
+    assert.equal(h.compile(h.current[h.CARD], h.CARD), h.compile(h.old[h.CARD], h.CARD));
   });
   await check(
     'mount request order/loading and actual array assignment retain identity, own undefined and partial state',
@@ -434,50 +434,36 @@ async function main() {
       return h.tree(s.events);
     });
   });
-  await check('legacy load/sort/integration request rejections remain real old/new unhandled failures', () => {
-    const results = [];
-    for (const v of ['old', 'current']) {
-      const child = cp.spawnSync(process.execPath, [__filename, '--failure-batch', v], {
+  await check('load, sort and integration transport errors preserve the last confirmed state', async () => {
+    for (const action of ['load', 'sort', 'integration']) {
+      const child = cp.spawnSync(process.execPath, ['--unhandled-rejections=strict', __filename, '--legacy-failure', action], {
         cwd: h.ROOT,
         encoding: 'utf8',
       });
-      assert.equal(child.status, 1);
-      assert.equal(child.stderr, '');
-      const data = JSON.parse(child.stdout);
-      assert.equal(data.length, 3);
-      results.push(data);
+      assert.equal(child.status, 1, action);
+      assert.match(child.stderr, /Error: controller-request-rejected/);
+      const s = await rejectRequest(action, 'current');
+      assert.equal(s.controller.state.loading, false);
+      assert.deepEqual(s.controller.state.printData, [{ id: 'saved', type: 0 }]);
+      assert.equal(s.controller.state.bindKuaiMai, true);
+      assert.deepEqual(s.events.filter(([kind]) => kind === 'alert'), action === 'sort' ? [['alert', '移动失败', 2]] : []);
     }
-    assert.deepEqual(results[0], results[1]);
   });
   console.log(`${checks} complete print controller checks passed`);
 }
-async function failures(version) {
-  const errors = [],
-    results = [],
-    observe = e => {
-      errors.push(e);
-      process.exitCode = 1;
-    };
-  process.on('unhandledRejection', observe);
-  try {
-    for (const action of ['load', 'sort', 'integration']) {
-      const s = h.instance(version);
-      if (action === 'load') s.controller.loadPrint({});
-      else if (action === 'sort') s.controller.onSortEnd([], 0);
-      else s.controller.checkedCloudPrint();
-      const n = errors.length;
-      s.requests[0].reject(Error('controller-request-rejected'));
-      await h.settle();
-      assert.equal(errors.length, n + 1);
-      assert.equal(errors[n].message, 'controller-request-rejected');
-      results.push([action, errors[n].name, errors[n].message]);
-    }
-    console.log(JSON.stringify(results));
-  } finally {
-    process.removeListener('unhandledRejection', observe);
-  }
+async function rejectRequest(action, version) {
+  const s = h.instance(version);
+  s.controller.setState({ printData: [{ id: 'saved', type: 0 }], bindKuaiMai: true });
+  if (action === 'load') {
+    s.controller.loadPrint({});
+    assert.equal(s.controller.state.loading, true);
+  } else if (action === 'sort') s.controller.onSortEnd([], 0);
+  else s.controller.checkedCloudPrint();
+  s.requests[0].reject(Error('controller-request-rejected'));
+  await h.settle();
+  return s;
 }
-const run = process.argv[2] === '--failure-batch' ? failures(process.argv[3]) : main();
+const run = process.argv[2] === '--legacy-failure' ? rejectRequest(process.argv[3], 'old') : main();
 run.catch(e => {
   console.error(e);
   process.exitCode = 1;

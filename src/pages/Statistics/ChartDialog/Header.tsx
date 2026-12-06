@@ -14,54 +14,66 @@ export interface HeaderState {
   editDescVisible: boolean;
 }
 
-export default class Header extends Component<any, HeaderState> {
-  constructor(props) {
+type HeaderTitleStyles = Partial<import('src/pages/customPage/configTypes').CustomPageTitleStyles> & { isInitial?: boolean | undefined };
+interface HeaderProps {
+  appId?: string | undefined;
+  report?: { id?: string | undefined } | undefined;
+  currentReport?: { name?: string | undefined; desc?: string | undefined; style?: { titleStyles?: HeaderTitleStyles | undefined } | undefined } | undefined;
+  reportData?: { displaySetup?: { showTitle?: boolean | undefined } | undefined } | undefined;
+  permissions?: boolean | undefined;
+  themeColor?: string | undefined;
+  customPageConfig?: { titleStyles?: HeaderTitleStyles | undefined } | undefined;
+  changeCurrentReport?: (patch: { name?: string | undefined; desc?: string | undefined }) => void;
+}
+
+export default class Header extends Component<HeaderProps, HeaderState> {
+  constructor(props: HeaderProps) {
     super(props);
     this.state = {
       isEdit: false,
       editDescVisible: false,
     };
   }
-  handleBlur = event => {
+  handleBlur = (event: { target: { value: string } }) => {
     const name = event.target.value;
     const { report } = this.props;
 
-    if (report.id) {
+    if (report!.id) {
       reportConfig
         .updateReportName({
-          reportId: report.id,
+          reportId: report!.id,
           name,
         })
         .then(() => {});
     }
 
     this.setState({ isEdit: false });
-    this.props.changeCurrentReport({ name });
+    this.props.changeCurrentReport!({ name });
   };
   override render() {
     const { appId, report, permissions, currentReport, reportData, themeColor, customPageConfig = {} } = this.props;
-    const pageTitleStyles = customPageConfig.titleStyles || {};
-    const titleStyles = _.get(currentReport.style, 'titleStyles') || defaultTitleStyles;
+    const pageTitleStyles: HeaderTitleStyles = customPageConfig.titleStyles || {};
+    const titleStyles = _.get(currentReport!.style, 'titleStyles') || defaultTitleStyles;
     const newTitleStyles =
-      pageTitleStyles.index >= titleStyles.index
+      pageTitleStyles.index! >= titleStyles.index!
         ? {
             ...pageTitleStyles,
             color: pageTitleStyles.isInitial ? 'var(--color-text-primary)' : pageTitleStyles.color,
           }
         : titleStyles;
-    const { displaySetup = {} } = reportData;
+    const { displaySetup = {} } = reportData!;
     const { isEdit, editDescVisible } = this.state;
-    const translateInfo = getTranslateInfo(appId, null, report.id);
+    const translateInfo = getTranslateInfo(appId!, null, report!.id);
     return (
       <Fragment>
         {isEdit ? (
           <Input
             autoFocus
             className="flex mRight20"
-            defaultValue={currentReport.name}
+            defaultValue={currentReport!.name}
             onBlur={this.handleBlur}
             onKeyDown={event => {
-              event.which === 13 && this.handleBlur(event);
+              event.which === 13 && this.handleBlur(event as React.KeyboardEvent<HTMLInputElement> & { target: HTMLInputElement });
             }}
           />
         ) : (
@@ -75,7 +87,7 @@ export default class Header extends Component<any, HeaderState> {
                     color: 'var(--color-text-primary)',
                   }}
                 >
-                  {translateInfo.name || currentReport.name}
+                  {translateInfo.name || currentReport!.name}
                 </span>
                 {permissions && (
                   <Icon
@@ -88,15 +100,15 @@ export default class Header extends Component<any, HeaderState> {
                     }}
                   />
                 )}
-                {(permissions ? true : currentReport.desc) && (
+                {(permissions ? true : currentReport!.desc) && (
                   <Trigger
                     action={['click']}
                     popup={
                       <ChartDesc
-                        reportId={report.id}
-                        desc={currentReport.desc}
+                        reportId={report!.id!}
+                        desc={currentReport!.desc!}
                         onSave={desc => {
-                          this.props.changeCurrentReport({ desc });
+                          this.props.changeCurrentReport!({ desc });
                         }}
                         onClose={() => {
                           this.setState({ editDescVisible: false });
@@ -115,13 +127,13 @@ export default class Header extends Component<any, HeaderState> {
                     }}
                   >
                     <Tooltip
-                      title={translateInfo.description || currentReport.desc || _l('编辑图表说明')}
+                      title={translateInfo.description || currentReport!.desc || _l('编辑图表说明')}
                       placement="bottom"
                     >
                       <Icon
                         icon="info"
                         className={cx('Font18 pointer textTertiary mLeft7', {
-                          hideDesc: !editDescVisible && _.isEmpty(currentReport.desc),
+                          hideDesc: !editDescVisible && _.isEmpty(currentReport!.desc),
                         })}
                       />
                     </Tooltip>

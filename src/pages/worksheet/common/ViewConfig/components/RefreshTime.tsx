@@ -3,19 +3,23 @@ import _ from 'lodash';
 import { Dropdown } from 'ming-ui';
 import { REFRESH_TIME_OPTIONS } from '../config';
 
-export default function RefreshTime(props) {
+export default function RefreshTime(props: {
+  appId?: string | undefined;
+  view?: import('worksheet/types').WorksheetView | undefined;
+  updateCurrentView?: (view: Partial<import('worksheet/types').WorksheetView> & { appId?: string | undefined; editAttrs: string[]; editAdKeys?: string[] }) => void;
+}) {
   const { appId, view, updateCurrentView } = props;
 
-  const handleChange = (obj, editAttrs?) => {
+  const handleChange = (obj: { refreshtime?: string | undefined }, editAttrs?: string[]) => {
     if (editAttrs) {
-      updateCurrentView({
+      updateCurrentView!({
         ...view,
         appId,
         ...obj,
         editAttrs,
       });
     } else {
-      updateCurrentView({
+      updateCurrentView!({
         ...view,
         appId,
         advancedSetting: obj,

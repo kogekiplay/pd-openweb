@@ -54,7 +54,13 @@ const defaultConfig = {
   displayMode: 0,
 };
 
-export default function Carousel(props) {
+type Props = {
+  widget: { componentConfig?: typeof defaultComponentConfig; config?: typeof defaultConfig };
+  onEdit: (data: { config: typeof defaultConfig; componentConfig: typeof defaultComponentConfig }) => void;
+  onClose: () => void;
+};
+
+export default function Carousel(props: Props) {
   const { widget, onEdit, onClose } = props;
 
   const [componentConfig, setComponentConfig] = useState(widget.componentConfig || defaultComponentConfig);
@@ -99,7 +105,7 @@ export default function Carousel(props) {
             {...props}
             config={config}
             componentConfig={componentConfig}
-            setConfig={data => {
+            setConfig={(data: Partial<typeof defaultConfig>) => {
               setConfig({
                 ...config,
                 ...data,
@@ -109,14 +115,14 @@ export default function Carousel(props) {
           <Setting
             {...props}
             componentConfig={componentConfig}
-            setComponentConfig={data => {
+            setComponentConfig={(data: Partial<typeof defaultComponentConfig>) => {
               setComponentConfig({
                 ...componentConfig,
                 ...data,
               });
             }}
             config={config}
-            setConfig={data => {
+            setConfig={(data: Partial<typeof defaultConfig>) => {
               setConfig({
                 ...config,
                 ...data,

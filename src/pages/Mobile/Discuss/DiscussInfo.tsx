@@ -341,13 +341,14 @@ class Discuss extends Component<any, any> {
           >
             {_.isEmpty(firstTemporaryDiscuss) ? (
               <Fragment>
-                <i className="icon icon-chat Font24 textTertiary mTop3" />
+                <Icon icon="chat" className="Font24 textTertiary mTop3" />
                 {discussionCount ? <span className="Font15 textSecondary mLeft5 mTop2">{discussionCount}</span> : null}
                 <div className="flex"></div>
                 {!md.global.Account.isPortal && entityType !== 2 && rowId && (
                   <div onClick={this.handleShowAttention}>
-                    <i
-                      className={`icon Font24 mTop3 ${isAttention ? 'icon-notification_turn_on colorPrimary' : 'icon-Silent textTertiary'}`}
+                    <Icon
+                      icon={isAttention ? 'notification_turn_on' : 'Silent'}
+                      className={`Font24 mTop3 ${isAttention ? 'colorPrimary' : 'textTertiary'}`}
                     />
                   </div>
                 )}
@@ -431,7 +432,7 @@ class Discuss extends Component<any, any> {
               className={`flexRow alignItemsCenter pLeft15 pRight15 mBottom20 ${isAttention ? 'colorPrimary' : 'textTertiary'}`}
               onClick={this.setFollow}
             >
-              <i className="icon icon-notification_turn_on Font24 mRight12" />
+              <Icon icon="notification_turn_on" className="Font24 mRight12" />
               <div className="flex">
                 <div className={`Font15 bold ${isAttention ? 'colorPrimary' : 'textPrimary'}`}>
                   {!isAttention ? _l('关注') : _l('关注中...')}
@@ -440,7 +441,7 @@ class Discuss extends Component<any, any> {
                   {isAttention ? _l('通知所有讨论') : _l('关注后接收全部提醒，未关注仅@你或回复时通知')}
                 </div>
               </div>
-              {isAttention ? <i className="icon icon-done Font24" /> : null}
+              {isAttention ? <Icon icon="done" className="Font24" /> : null}
             </div>
           </Popup>
         )}

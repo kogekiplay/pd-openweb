@@ -36,11 +36,21 @@ const ChangeRoleDialogWrap = styled.div`
   }
 `;
 
-export default function ChangeRoleDialog(props) {
+interface RoleOption { roleId: string; name: string; isDefault?: boolean | undefined }
+interface ChangeRoleDialogProps {
+  appId?: string | undefined;
+  setChangeRoleDialog: (visible: boolean) => void;
+  changeRoleDialog: boolean;
+  roleList?: RoleOption[] | undefined;
+  title?: string | undefined;
+  onOk: (roleId: string) => void;
+}
+
+export default function ChangeRoleDialog(props: ChangeRoleDialogProps) {
   const { appId, setChangeRoleDialog, changeRoleDialog, roleList = [], title } = props;
-  const [roleId, setRoleId] = useState('');
+  const [roleId, setRoleId] = useState<string | undefined>('');
   useEffect(() => {
-    setRoleId((roleList.find(o => o.isDefault) || {}).roleId);
+    setRoleId((roleList.find(o => o.isDefault) || ({} as Partial<RoleOption>)).roleId);
   }, [roleList]);
   return (
     <Dialog
@@ -71,7 +81,7 @@ export default function ChangeRoleDialog(props) {
           isAppendToBody
           placeholder={_l('请选择角色')}
           data={roleList.map(o => {
-            return { ...o, value: o.roleId, text: getTranslateInfo(appId, null, o.roleId).name || o.name };
+            return { ...o, value: o.roleId, text: getTranslateInfo(appId!, null, o.roleId).name || o.name };
           })}
           value={roleId}
           className={cx('flex InlineBlock topActDrop mLeft16')}

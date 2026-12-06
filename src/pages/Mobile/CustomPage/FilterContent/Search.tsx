@@ -39,8 +39,24 @@ const Mask = styled.div`
   z-index: 1;
 `;
 
-class Search extends Component<any, any> {
-  constructor(props) {
+interface TextFilter {
+  control: { controlId?: string | undefined; controlName?: string | undefined };
+  values?: string[] | undefined;
+  filterType?: number | undefined;
+  spliceType?: number | undefined;
+}
+interface FilterSearchProps {
+  textFilters: TextFilter[];
+  updateQuickFilter: (filters: ReturnType<typeof formatQuickFilter>) => void;
+}
+interface FilterSearchState {
+  searchVlaue?: string | undefined;
+  visible: boolean;
+  filterIndex: number;
+}
+
+class Search extends Component<FilterSearchProps, FilterSearchState> {
+  constructor(props: FilterSearchProps) {
     super(props);
     const { values = [] } = props.textFilters[0] || {};
     this.state = {
@@ -59,12 +75,12 @@ class Search extends Component<any, any> {
     const { filterIndex, searchVlaue } = this.state;
     const { textFilters, updateQuickFilter } = this.props;
     // 快速搜索
-    const quickFilter = [textFilters[filterIndex]]
+    const quickFilter = [textFilters[filterIndex]!]
       .map(filter => ({
         ...filter,
         filterType: filter.filterType || 1,
         spliceType: filter.spliceType || 1,
-        values: searchVlaue.split(' '),
+        values: searchVlaue!.split(' '),
       }))
       .filter(validate)
       .map(conditionAdapter);
@@ -81,7 +97,7 @@ class Search extends Component<any, any> {
             {textFilters.map((item, index: number) => (
               <div
                 key={item.control.controlId}
-                style={{ color: index === filterIndex ? 'var(--color-primary-text)' : null }}
+                style={{ color: (index === filterIndex ? 'var(--color-primary-text)' : null) as React.CSSProperties['color'] }}
                 className="pTop5 pBottom5 Font14 ellipsis"
                 onClick={() => {
                   this.setState({

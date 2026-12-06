@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import _ from 'lodash';
 import { arrayOf, func, number, shape, string } from 'prop-types';
 import styled from 'styled-components';
-import { Input, Modal, Slider } from 'ming-ui';
+import { Icon, Input, Modal, Slider } from 'ming-ui';
 import { Tip9e } from 'worksheet/components/Basics';
 
 const SliderCon = styled.div`
@@ -106,9 +106,10 @@ export default function SliderScaleDialog(props) {
               onChange={v => updateScale(i, item.key, v)}
             />
             <Buttons>
-              <i
+              <Icon
+                icon="remove_circle_outline"
                 className={
-                  'icon-remove_circle_outline Font18 mRight12 ' +
+                  'Font18 mRight12 ' +
                   (removeDisabled ? 'textPlaceholder' : 'textTertiary Hand')
                 }
                 onClick={
@@ -116,9 +117,10 @@ export default function SliderScaleDialog(props) {
                     ? () => {}
                     : () => setScales(oldScales => [...oldScales.slice(0, i), ...oldScales.slice(i + 1)])
                 }
-              ></i>
-              <i
-                className={'icon-add_circle_outline Font18 mRight12 textTertiary Hand'}
+              />
+              <Icon
+                icon="add_circle_outline"
+                className="Font18 mRight12 textTertiary Hand"
                 onClick={() =>
                   setScales(oldScales => [
                     ...oldScales.slice(0, i + 1),
@@ -126,7 +128,7 @@ export default function SliderScaleDialog(props) {
                     ...oldScales.slice(i + 1),
                   ])
                 }
-              ></i>
+              />
             </Buttons>
           </ScaleItem>
         ))}

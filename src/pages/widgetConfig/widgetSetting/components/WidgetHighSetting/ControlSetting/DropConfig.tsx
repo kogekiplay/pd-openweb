@@ -5,7 +5,14 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { handleAdvancedSettingChange } from '../../../../util/setting';
 import AssignValue from '../../OptionList/AssignValue';
 
-export default function DropConfig(props) {
+type DropControl = import('src/utils/controlTypes').FormControl;
+interface DropConfigProps {
+  data: DropControl;
+  onChange: (patch: Partial<DropControl>) => void;
+  fromPortal?: boolean | undefined;
+}
+
+export default function DropConfig(props: DropConfigProps) {
   const { data, onChange, fromPortal } = props;
   const [visible, setVisible] = useState(false);
   const {
@@ -16,7 +23,7 @@ export default function DropConfig(props) {
     enumDefault,
   } = data;
 
-  const hasScore = _.find(options, (i = {}) => _.isNumber(i.score));
+  const hasScore = _.find(options, (i: Partial<NonNullable<DropControl['options']>[number]> = {}) => _.isNumber(i.score));
 
   return (
     <Fragment>
@@ -48,7 +55,7 @@ export default function DropConfig(props) {
           options={options}
           colorful={data.enumDefault2 === 1}
           enableScore={enumDefault === 1}
-          onOk={({ options, enableScore }) => {
+          onOk={({ options, enableScore }: { options: NonNullable<DropControl['options']>; enableScore: boolean }) => {
             onChange({ options, enumDefault: +enableScore });
             setVisible(false);
           }}

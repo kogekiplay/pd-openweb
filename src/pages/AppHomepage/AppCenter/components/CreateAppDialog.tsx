@@ -160,12 +160,15 @@ const Wrapper = styled.div`
 
 const remarkMaxLength = 150;
 
-const CreateAppDialog = props => {
+type Props = { projectId?: string | undefined; onSave: (data: AppCreation) => void; onCancel: () => void };
+type AppCreation = { name: string; shortdesc: string | undefined; icon: string; iconColor: string; navColor: string; lightColor: string };
+
+const CreateAppDialog = (props: Props) => {
   const { projectId, onSave, onCancel } = props;
   const [appInfo, setAppInfo] = useState<{
     name?: string;
     shortdesc?: string;
-    sourceAi?: boolean;
+    sourceAi?: boolean | undefined;
     lastShortdesc?: string;
   }>({});
   const [loading, setLoading] = useState(false);
@@ -174,11 +177,11 @@ const CreateAppDialog = props => {
   const [manualIcon, setManualIcon] = useState<string | null>(null);
   const [manualColor, setManualColor] = useState<string | null>(null);
 
-  const allowedColors = useMemo(() => getThemeColors(projectId), [projectId]);
+  const allowedColors = useMemo(() => getThemeColors(projectId!), [projectId]);
   const recommended = useMemo(
     () =>
       recommendAppVisual(appInfo.name || '', {
-        description: appInfo.shortdesc,
+        description: appInfo.shortdesc!,
         allowedColors,
       }),
     [appInfo.name, appInfo.shortdesc, allowedColors],
@@ -216,7 +219,7 @@ const CreateAppDialog = props => {
     setAppInfo(values => ({ ...values, shortdesc: '' }));
     generateAppOrWorksheetDescription({
       name: appInfo.name,
-      description: appInfo.shortdesc,
+      description: appInfo.shortdesc!,
       data: appInfo,
       isApp: true,
     })

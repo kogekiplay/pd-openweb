@@ -19,12 +19,20 @@ const RecordInfoPageStyle = createGlobalStyle`
   }
 `;
 
-const RecordInfoPage = props => {
+interface RecordRouteParams {
+  appId: string;
+  worksheetId: string;
+  viewId: string | null;
+  rowId: string;
+  from?: number | string | undefined;
+}
+
+const RecordInfoPage = (props: { match: { params: RecordRouteParams } }) => {
   const { params } = props.match;
   let { appId, worksheetId, viewId, rowId, from } = params;
 
   if (rowId.indexOf('-') === -1 && params.rowId === '21') {
-    rowId = params.viewId;
+    rowId = params.viewId!;
     viewId = null;
     from = Number(params.rowId);
   }
@@ -95,7 +103,7 @@ export const RecordInfoModal = (props: any) => {
         hideOtherOperate={hideOtherOperate}
         allowEmptySubmit={allowEmptySubmit}
         updateSuccess={updateSuccess}
-        updateEditStatus={isEditable => setIsEditable(isEditable)}
+        updateEditStatus={(isEditable: boolean) => setIsEditable(isEditable)}
         updateRow={updateRow}
       />
     </Provider>
@@ -130,4 +138,4 @@ export const RecordInfoModal = (props: any) => {
   );
 };
 
-export const openMobileRecordInfo = props => functionWrap(RecordInfoModal, { ...props });
+export const openMobileRecordInfo = (props: object) => functionWrap(RecordInfoModal, { ...props });

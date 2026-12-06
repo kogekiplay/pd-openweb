@@ -1,3 +1,17 @@
+interface ApproveAuth {
+  passTypeList?: unknown[] | undefined;
+  overruleTypeList?: unknown[] | undefined;
+}
+
+type ActionButtonDescriptions = Record<number, unknown>;
+interface ApproveActionOptions {
+  action?: string | undefined;
+  auth?: ApproveAuth | undefined;
+  encrypt?: boolean | undefined;
+  btnDescMap?: ActionButtonDescriptions | undefined;
+  backFlowNodeCount?: number | undefined;
+}
+
 const APPROVE_ACTION_BUTTON_DESC_KEYS: Record<string, number> = {
   pass: 4,
   overrule: 5,
@@ -6,16 +20,16 @@ const APPROVE_ACTION_BUTTON_DESC_KEYS: Record<string, number> = {
 
 // auth 是这一步审批允许的操作方式：通过 / 否决各一张列表
 export function getApproveActionTypeList(
-  action,
-  auth: { passTypeList?: unknown[]; overruleTypeList?: unknown[] } = {},
+  action: string | undefined,
+  auth: ApproveAuth = {},
 ) {
   return action === 'pass' ? auth.passTypeList || [] : auth.overruleTypeList || [];
 }
 
-export function hasApproveActionButtonDesc(action, btnDescMap = {}) {
+export function hasApproveActionButtonDesc(action: string, btnDescMap: ActionButtonDescriptions = {}) {
   const descKey = APPROVE_ACTION_BUTTON_DESC_KEYS[action];
 
-  return !!String(btnDescMap[descKey] || '').trim();
+  return !!String(btnDescMap[descKey!] || '').trim();
 }
 
 export function canDirectSubmitApproveAction({
@@ -24,11 +38,11 @@ export function canDirectSubmitApproveAction({
   encrypt = false,
   btnDescMap = {},
   backFlowNodeCount = 0,
-} = {}) {
+}: ApproveActionOptions = {}) {
   if (
-    !APPROVE_ACTION_BUTTON_DESC_KEYS[action] ||
+    !APPROVE_ACTION_BUTTON_DESC_KEYS[action!] ||
     encrypt ||
-    hasApproveActionButtonDesc(action, btnDescMap) ||
+    hasApproveActionButtonDesc(action!, btnDescMap) ||
     (action === 'return' && backFlowNodeCount > 1)
   ) {
     return false;
@@ -39,7 +53,12 @@ export function canDirectSubmitApproveAction({
   return typeList.length === 1 && typeList[0] === 101;
 }
 
-export function getOperationLogActionText(action, btnMap, operationLogAction: Record<number, string>, translateInfo) {
+export function getOperationLogActionText(
+  action: number,
+  btnMap: Record<number, string> | null | undefined,
+  operationLogAction: Record<number, string>,
+  translateInfo?: Record<string, string | undefined> | null,
+) {
   btnMap = btnMap || {};
   operationLogAction = operationLogAction || {};
   translateInfo = translateInfo || {};

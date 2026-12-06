@@ -41,8 +41,14 @@ const Wrap = styled.div`
   }
 `;
 
-export default function (props) {
-  const tagtextarea = useRef(null);
+type Props = {
+  view?: import('worksheet/types').WorksheetView | undefined;
+  updateCurrentView?: (view: import('worksheet/types').WorksheetView, cb: () => void) => void;
+  saveViewSetLoading?: boolean | undefined;
+};
+
+export default function (props: Props) {
+  const tagtextarea = useRef<import('react').ComponentRef<typeof TagTextarea> | null | undefined>(null);
   const { view, updateCurrentView } = props;
   const [{ environmentparams, version }, setState] = useSetState({
     environmentparams: _.get(view, 'advancedSetting.environmentparams') || '',
@@ -54,7 +60,7 @@ export default function (props) {
 
     if (_.get(tagtextarea, 'current.props.defaultValue')) {
       try {
-        value = JSON.parse(_.get(tagtextarea, 'current.props.defaultValue'));
+        value = JSON.parse(_.get(tagtextarea, 'current.props.defaultValue')!);
       } catch (error) {
         console.log(error);
         return alert(_l('请输入正确的格式'), 3);
@@ -76,8 +82,8 @@ export default function (props) {
   };
 
   const updateAdvancedSetting = (data: { environmentparams: string }, cb: () => void) => {
-    updateCurrentView(
-      Object.assign(view, {
+    updateCurrentView!(
+      Object.assign(view!, {
         advancedSetting: data,
         editAdKeys: Object.keys(data),
         editAttrs: ['advancedSetting'],

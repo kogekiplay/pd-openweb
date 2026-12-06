@@ -17,6 +17,7 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { WaterMark } from 'ming-ui';
 import homeAppApi from 'src/api/homeApp';
+import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import customApi from 'statistics/api/custom';
 import DocumentTitle from 'mobile/components/DocumentTitle';
 import workflowPushSoket from 'mobile/components/socket/workflowPushSoket';
@@ -179,10 +180,12 @@ class CustomPage extends Component<any, any> {
       pageConfig: {},
       pageName: '',
       urlTemplate: '',
+      isThemeDark: isChartDarkMode(),
     };
   }
 
   releaseWorkflowPush: (() => void) | undefined;
+  unsubscribeTheme: (() => void) | undefined;
   private pageGeneration = 0;
 
   private reloadOnOrientationChange = () => location.reload();
@@ -190,6 +193,12 @@ class CustomPage extends Component<any, any> {
   override componentDidMount() {
     $(window).on('orientationchange', this.reloadOnOrientationChange);
     this.loadPage();
+    this.unsubscribeTheme = subscribeChartThemeChange(() => {
+      const nextDark = isChartDarkMode();
+      if (nextDark !== this.state['isThemeDark']) {
+        this.setState({ isThemeDark: nextDark });
+      }
+    });
 
     if (!window.isMingDaoApp) {
       this.releaseWorkflowPush = workflowPushSoket();
@@ -210,6 +219,7 @@ class CustomPage extends Component<any, any> {
   override componentWillUnmount() {
     this.pageGeneration += 1;
     $(window).off('orientationchange', this.reloadOnOrientationChange);
+    this.unsubscribeTheme?.();
     this.releaseWorkflowPush?.();
   }
 
@@ -342,7 +352,7 @@ class CustomPage extends Component<any, any> {
     const pageComponents = this.state.pageComponents.filter(c => !c.sectionId);
     const { params } = this.props.match;
     const layout = getLayout(pageComponents);
-    const isThemeDark = window.themeMode === 'dark';
+    const isThemeDark = isChartDarkMode();
     const bgIsDark = pageConfig.pageBgColor ? !isLightColor(pageConfig.pageBgColor) : isThemeDark;
     const widgetIsDark = pageConfig.widgetBgColor ? !isLightColor(pageConfig.widgetBgColor) : isThemeDark;
     const useInvertedPageColors = Boolean(pageConfig.pageBgColor) && bgIsDark && !isThemeDark;

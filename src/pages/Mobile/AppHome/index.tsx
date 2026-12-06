@@ -5,7 +5,6 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { Icon, PullToRefreshWrapper, SvgIcon, WaterMark } from 'ming-ui';
 import TextScanQRCode from 'src/components/Form/MobileForm/components/TextScanQRCode';
-import BulletinBoard from 'src/pages/AppHomepage/Dashboard/BulletinBoard';
 import { MODULE_TYPES } from 'src/pages/AppHomepage/Dashboard/utils';
 import type { RootState } from 'src/redux/types';
 import RegExpValidator from 'src/utils/expression';
@@ -26,6 +25,7 @@ import retryableComponent from 'src/utils/retryableComponent';
 type RecordInfoModalProps = Parameters<typeof import('mobile/Record').RecordInfoModal>[0];
 const RecordInfoModal = retryableComponent<RecordInfoModalProps>(() => import('mobile/Record').then(({ RecordInfoModal }) => ({ default: RecordInfoModal })), { dismiss: props => props.onClose?.() });
 const MobileChart = retryableComponent(() => import('mobile/CustomPage/ChartContent'));
+const BulletinBoard = retryableComponent(() => import('src/pages/AppHomepage/Dashboard/BulletinBoard'));
 
 class AppHome extends React.Component<any, any> {
   declare isSetScrollTop: boolean;

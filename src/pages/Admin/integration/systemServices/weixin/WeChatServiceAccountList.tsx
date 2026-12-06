@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 
 export default function WeChatServiceAccountList(props: { weiXinInfo: ApiPayload[]; authLoading?: boolean | undefined; handleClick: (item: ApiPayload) => void }) {
   const { weiXinInfo, handleClick } = props;
@@ -19,13 +20,13 @@ export default function WeChatServiceAccountList(props: { weiXinInfo: ApiPayload
 
         return (
           <div key={index} className="weiXinServiceAccountItem flexRow">
-            <i className="icon icon-wechat Font40" />
+            <Icon icon="wechat" className="Font40" />
             <span className="Font17 bold mLeft20">{nickName}</span>
             <span className="Font13 textSecondary mLeft20">AppID：{appId}</span>
             <div className="flex"></div>
             <span className="colorPrimary Hand Hover_51 pRight25 pLeft10" onClick={() => handleClick(appId)}>
               {_l('查看')}
-              <i className="icon icon-arrow-right-border mLeft3" />
+              <Icon icon="arrow-right-border" className="mLeft3" />
             </span>
           </div>
         );

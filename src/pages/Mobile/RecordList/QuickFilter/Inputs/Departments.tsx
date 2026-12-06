@@ -53,6 +53,14 @@ const DepartmentsItem = styled.span`
     margin: 0 var(--space-5) 0 var(--space-2);
     vertical-align: middle;
   }
+  .icon-close {
+    position: relative;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+    }
+  }
 `;
 
 type SelectedItem = { departmentId: string; departmentName: string };

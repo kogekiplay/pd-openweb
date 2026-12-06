@@ -37,7 +37,7 @@ export const DropdownOverlay = styled.div`
     width: 100%;
     padding: 0 var(--space-4);
     margin-bottom: 6px;
-    border-bottom: 1px solid --color-background-disabled;
+    border-bottom: 1px solid var(--color-border-secondary);
     input {
       line-height: 36px;
       border: none;

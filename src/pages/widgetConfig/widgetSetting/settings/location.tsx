@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { Dropdown, RadioGroup } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
+import type { FormControl } from 'src/utils/controlTypes';
 import { SettingItem } from '../../styled';
 import { getAdvanceSetting, handleAdvancedSettingChange, updateConfig } from '../../util/setting';
 
@@ -49,7 +50,7 @@ const getDistanceConfig = () => [
   },
 ];
 
-export default function Location({ data, onChange }) {
+export default function Location({ data, onChange }: { data: FormControl; onChange: (data: Partial<FormControl>) => void }) {
   const { enumDefault2 } = data;
   const strDefault = data.strDefault || '00';
   const { distance, showxy = '0', allowcustom } = getAdvanceSetting(data);
@@ -76,7 +77,7 @@ export default function Location({ data, onChange }) {
                 showxy: value === '0' ? showxy : '1',
                 allowcustom: value === '0' ? allowcustom : '0',
               }),
-              strDefault: updateConfig({ config: strDefault, value, index: 0 }),
+              strDefault: (updateConfig as (options: { config: string; value: unknown; index: number }) => string)({ config: strDefault, value, index: 0 }),
             })
           }
         />

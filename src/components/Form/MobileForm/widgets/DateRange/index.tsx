@@ -7,7 +7,15 @@ import { Icon } from 'ming-ui';
 import { DateTimeRange } from 'ming-ui/components/NewDateTimePicker';
 import { FROM } from '../../../core/config';
 
-export default class Widgets extends Component<any, any> {
+type Props = {
+  from?: number | undefined;
+  type?: number | undefined;
+  disabled?: boolean | undefined;
+  value?: string | null | undefined;
+  onChange: (value: string) => void;
+};
+
+export default class Widgets extends Component<Props, object> {
   static override propTypes = {
     from: PropTypes.number,
     type: PropTypes.number,
@@ -16,15 +24,15 @@ export default class Widgets extends Component<any, any> {
     onChange: PropTypes.func,
   };
 
-  onChange = value => {
+  onChange = (value: string | readonly [import('moment').Moment, import('moment').Moment]) => {
     const { type } = this.props;
     const formatText = type === 17 ? 'YYYY-MM-DD' : 'YYYY-MM-DD HH:mm';
 
     if (value) {
-      value = JSON.stringify([value[0].format(formatText), value[1].format(formatText)]);
+      value = JSON.stringify([(value[0] as import('moment').Moment).format(formatText), (value[1] as import('moment').Moment).format(formatText)]);
     }
 
-    this.props.onChange(value);
+    this.props.onChange(value as string);
   };
 
   duration() {

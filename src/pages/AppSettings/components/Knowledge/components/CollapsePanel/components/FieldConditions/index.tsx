@@ -58,7 +58,19 @@ const Footer = styled.div`
   margin-top: var(--space-5);
 `;
 
-const FieldConditions = props => {
+type Props = {
+  appId: string;
+  projectId: string;
+  visible: boolean;
+  setVisible: (value: boolean) => void;
+  worksheetInfo?: { name?: string; worksheetId?: string; switches?: import('react').ComponentProps<typeof FilterConfig>['sheetSwitchPermit'] } | undefined;
+  dataFilterFields: import('src/utils/controlTypes').FormControl[];
+  filterConditions: FilterSaveItem[];
+  setDelayOpenFilter: (value: boolean) => void;
+  onSave: (data: { filter: FilterSaveItem[]; worksheetId: string | undefined }) => void;
+};
+
+const FieldConditions = (props: Props) => {
   const {
     appId,
     projectId,
@@ -73,7 +85,7 @@ const FieldConditions = props => {
   const [filter, setFilter] = useState<FilterSaveItem[] | null>(null);
   const [hasInvalidConditions, setHasInvalidConditions] = useState(false);
 
-  const handleFilterDataClick = e => {
+  const handleFilterDataClick = (e: import('react').MouseEvent<HTMLElement>) => {
     e.stopPropagation();
     // 第一次展开，等待数据加载完成
     if (_.isEmpty(worksheetInfo)) {
@@ -148,7 +160,7 @@ const FieldConditions = props => {
                 }
 
                 onSave({
-                  filter: filter.filter(item => !item.isGroup || item.groupFilters?.length),
+                  filter: filter!.filter(item => !item.isGroup || item.groupFilters?.length),
                   worksheetId: worksheetInfo.worksheetId,
                 });
                 setVisible(false);

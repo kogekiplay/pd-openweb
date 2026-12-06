@@ -35,7 +35,24 @@ const Wrap = styled.div`
   }
 `;
 
-export default function (props) {
+type NavSortView = React.ComponentProps<typeof SortInput>['view'];
+type NavSortPatch = Record<string, string> & { navsorts?: string; customitems?: string };
+type NavSortControl = Partial<import('src/utils/controlTypes').FormControl>;
+interface NavSortProps {
+  view?: NavSortView | import('worksheet/types').WorksheetView | undefined;
+  onChange: (patch: NavSortPatch) => void;
+  projectId?: string | undefined;
+  worksheetId?: string | undefined;
+  appId?: string | undefined;
+  controls?: import('src/utils/controlTypes').FormControl[] | undefined;
+  advancedSetting?: object | undefined;
+  navsortsKey?: string | undefined;
+  customitemsKey?: string | undefined;
+  viewControlData?: NavSortControl | undefined;
+  hideSort?: boolean | undefined;
+}
+
+export default function (props: NavSortProps) {
   const {
     view,
     onChange,
@@ -58,13 +75,13 @@ export default function (props) {
           (isSameType([29], viewControlData) ? (
             <SortInput
               className="flex mTop0 sortInput mRight10"
-              {...props}
+              {...(props as NavSortProps & { view: NavSortView })}
               advancedSettingKey={navsortsKey}
-              viewControlData={viewControlData}
-              relationControls={viewControlData.relationControls}
+              viewControlData={viewControlData as React.ComponentProps<typeof SortInput>['viewControlData']}
+              relationControls={viewControlData.relationControls!}
               onChange={data => {
                 onChange({
-                  [navsortsKey]: !data ? '[]' : _.get(data, `advancedSetting.${navsortsKey}`),
+                  [navsortsKey]: !data ? '[]' : _.get(data, `advancedSetting.${navsortsKey}`)!,
                 });
               }}
               canClear
@@ -118,9 +135,9 @@ export default function (props) {
             title={_l('自定义排序')}
             advancedSettingKey={customitemsKey}
             description={_l('最多可对50项排序，设置排序的项显示在最前')}
-            onChange={infos => {
+            onChange={(infos: Array<Record<string, unknown>>) => {
               const type = viewControlData.type === 30 ? viewControlData.sourceControlType : viewControlData.type;
-              let values = [];
+              let values: unknown[] = [];
 
               switch (type) {
                 case 29:

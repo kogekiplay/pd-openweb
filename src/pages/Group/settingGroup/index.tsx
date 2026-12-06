@@ -521,7 +521,7 @@ function SettingGroup(props: GroupSettingProps) {
   };
 
   const onClickUserAction = (value: number | undefined, user: GroupMember) => {
-    const ajaxFun = groupAjax[USER_ACTION_AJAX[rolePropertyKey(value)]];
+    const ajaxFun = groupAjax[USER_ACTION_AJAX[rolePropertyKey(value)]!];
     const singleUserActions: readonly (number | undefined)[] = [0, 3];
     const isSingle = singleUserActions.includes(value);
 

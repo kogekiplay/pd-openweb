@@ -930,7 +930,8 @@
 }
 
 // Prism Light — based on prism-one-light
-.mdcode {
+.mdcode,
+.chatGPTElement {
   code[class*='language-'],
   pre[class*='language-'] {
     color: #383a42;
@@ -939,7 +940,7 @@
 
   :not(pre) > code[class*='language-'],
   pre[class*='language-'] {
-    background: #fafafa;
+    background: var(--color-background-secondary);
   }
 
   .token.comment,
@@ -1076,7 +1077,8 @@
     }
   }
 
-  .mdcode {
+  .mdcode,
+  .chatGPTElement {
     code[class*='language-'],
     pre[class*='language-'] {
       color: #abb2bf;

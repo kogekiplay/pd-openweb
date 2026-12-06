@@ -9,7 +9,7 @@ import { VersionProductType } from 'src/utils/enum';
 import { getFeatureStatus } from 'src/utils/project';
 import { Wrap } from './style';
 
-function AddNode(props) {
+function AddNode(props: { canEdit?: boolean | undefined; onAdd: () => void }) {
   const featureType = getFeatureStatus(localStorage.getItem('currentProjectId'), VersionProductType.codeBlockNode);
 
   if (!props.canEdit || !featureType) {
@@ -22,7 +22,7 @@ function AddNode(props) {
         className="Hand flexRow alignItemsCenter"
         onClick={() => {
           if (featureType === '2') {
-            buriedUpgradeVersionDialog(localStorage.getItem('currentProjectId'), VersionProductType.codeBlockNode);
+            buriedUpgradeVersionDialog(localStorage.getItem('currentProjectId')!, VersionProductType.codeBlockNode);
             return;
           }
 
@@ -40,7 +40,12 @@ function AddNode(props) {
 }
 
 //连接代码块
-function ConnectItem(props) {
+function ConnectItem(props: {
+  node: { typeId?: number | undefined; id?: string };
+  canEdit?: boolean | undefined;
+  className?: string | undefined;
+  onChange: () => void;
+}) {
   const [{ newPreId }, setState] = useSetState({
     newPreId: props.node.typeId,
   });

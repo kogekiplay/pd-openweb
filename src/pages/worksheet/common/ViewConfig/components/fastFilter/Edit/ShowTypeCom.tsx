@@ -2,8 +2,21 @@ import React from 'react';
 import { Radio } from 'antd';
 import { MULTI_SELECT_FILTER_TYPE } from '../util';
 
-export default function ShowTypeCom(props) {
-  const { updateViewSet, data = {}, advancedSetting = {}, dataType } = props;
+interface ShowTypeData {
+  key: string;
+  txt?: React.ReactNode;
+  default?: string | number | undefined;
+  types: Array<{ value: string | number; text?: React.ReactNode; txt?: React.ReactNode }>;
+}
+interface ShowTypeProps {
+  data?: ShowTypeData | undefined;
+  advancedSetting?: Record<string, unknown> | undefined;
+  dataType: number;
+  updateViewSet: (patch: Record<string, unknown>) => void;
+}
+
+export default function ShowTypeCom(props: ShowTypeProps) {
+  const { updateViewSet, data = {} as ShowTypeData, advancedSetting = {}, dataType } = props;
   return (
     <React.Fragment>
       <div className="title">{data.txt}</div>

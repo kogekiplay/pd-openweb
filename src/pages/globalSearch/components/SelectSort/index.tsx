@@ -32,7 +32,7 @@ const SORT_TYPE = [
   },
 ];
 
-export default function SelectSort(props) {
+export default function SelectSort(props: { value?: number | undefined; onChange: (value: number) => void; className?: string }) {
   const { value = 0, onChange, className = '' } = props;
 
   const [visible, setVisible] = useState(false);
@@ -72,8 +72,8 @@ export default function SelectSort(props) {
       }
     >
       <span className={`selectSort textTertiary appSelectTrigger ${className} ${value === 0 ? '' : 'lighthigh'}`}>
-        {value === 0 ? _l('更新时间') : SORT_TYPE[value].label}
-        <Icon icon={SORT_TYPE[value].icon} className="textTertiary" />
+        {value === 0 ? _l('更新时间') : SORT_TYPE[value]!.label}
+        <Icon icon={SORT_TYPE[value]!.icon} className="textTertiary" />
       </span>
     </Trigger>
   );

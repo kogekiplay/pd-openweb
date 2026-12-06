@@ -450,7 +450,7 @@ export default class Function {
                 }
 
                 override toDOM() {
-                  return createElement(mark.text, { margin: '0 3px', color: '#F44336' });
+                  return createElement(mark.text, { margin: '0 3px', color: 'var(--color-error)' });
                 }
 
                 override ignoreEvent() {
@@ -471,7 +471,7 @@ export default class Function {
                 }
 
                 override toDOM() {
-                  return createElement(mark.text, { color: '#F44336' }, { tooltip: _l('函数括号未闭合') });
+                  return createElement(mark.text, { color: 'var(--color-error)' }, { tooltip: _l('函数括号未闭合') });
                 }
 
                 override ignoreEvent() {
@@ -485,7 +485,7 @@ export default class Function {
 
         if (mark.kind === 'badEnd') {
           // CM5 用的是 markText 的 css 选项（只改色、不替换文本）
-          ranges.push(Decoration.mark({ attributes: { style: 'color: #F44336' } }).range(mark.from, mark.to));
+          ranges.push(Decoration.mark({ attributes: { style: 'color: var(--color-error)' } }).range(mark.from, mark.to));
           return;
         }
 

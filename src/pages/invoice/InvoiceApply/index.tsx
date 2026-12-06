@@ -15,14 +15,22 @@ import Apply from './Apply';
 // 遇到畸形百分号会抛 URIError 把调用方带崩；v6 原样返回。参数都是 ID，本就不该解码。
 const invoiceParams = match('/invoice/:orderId', { decode: false });
 
-const InvoiceApply = props => {
+interface InvoiceApplyProps {
+  orderId?: string | number | undefined;
+  isLandPage?: boolean | undefined;
+  onCancel?: (() => void) | undefined;
+  onApplySuccess?: ((requestId: string) => void) | undefined;
+  onCancelSuccess?: (() => void) | undefined;
+}
+
+const InvoiceApply = (props: InvoiceApplyProps) => {
   const { onCancel, isLandPage, onApplySuccess, onCancelSuccess } = props;
   const [statusType, setStatusType] = useState('loading'); // statusType: apply | status | loading | edit
   const [orderInfo, setOrderInfo] = useState({});
   const [accountEmail, setAccountEmail] = useState('');
   const [invoiceDetail, setInvoiceDetail] = useState({});
 
-  const orderId = props.orderId || invoiceParams(getPathWithoutSubPath(location.pathname))?.params?.orderId; //支付订单id
+  const orderId = props.orderId || (invoiceParams(getPathWithoutSubPath(location.pathname)) as ReturnType<typeof invoiceParams> & { params?: { orderId?: string } })?.params?.orderId; //支付订单id
   const isMobile = browserIsMobile();
 
   const getInfo = useCallback(async () => {
@@ -117,4 +125,4 @@ const InvoiceApply = props => {
 
 export default InvoiceApply;
 
-export const InvoiceApplyDialog = props => FunctionWrap(InvoiceApply, { ...props });
+export const InvoiceApplyDialog = (props: InvoiceApplyProps) => FunctionWrap(InvoiceApply, { ...props });

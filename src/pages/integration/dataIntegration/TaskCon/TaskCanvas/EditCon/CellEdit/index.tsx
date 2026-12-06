@@ -4,6 +4,7 @@ import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import LoadDiv from 'ming-ui/components/LoadDiv';
 import dataSourceApi from 'src/pages/integration/api/datasource.js';
@@ -627,20 +628,22 @@ export default class CellEdit extends Component<any, any> {
             </span>
             {nodeType === 'SOURCE_TABLE' && (
               <Tooltip title={_l('刷新数据源字段')} placement="bottom">
-                <i
-                  className="icon icon-refresh1  Hand Font20 mLeft10"
+                <Icon
+                  icon="refresh1"
+                  className="Hand Font20 mLeft10"
                   onClick={() => {
                     this.getSourceFieldList();
                   }}
-                ></i>
+                />
               </Tooltip>
             )}
-            <i
-              className="icon icon-close  Hand Font20 mLeft10"
+            <Icon
+              icon="close"
+              className="Hand Font20 mLeft10"
               onClick={() => {
                 onClose();
               }}
-            ></i>
+            />
           </div>
           {loading ? (
             <LoadDiv />

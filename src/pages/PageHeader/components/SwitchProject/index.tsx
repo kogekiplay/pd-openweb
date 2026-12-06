@@ -79,7 +79,7 @@ const NewMenuItem = styled(MenuItem)`
 
 function SwitchProject() {
   const request = getRequest();
-  const projectId = request.projectId;
+  const projectId = (request as { projectId?: string | string[] | null }).projectId;
   const projects = md.global.Account.projects;
   const createRef = useRef<HTMLDivElement>(null);
   const [currentProject, setCurrentProject] = useState<{
@@ -160,7 +160,7 @@ function SwitchProject() {
                   </NewMenuItem>
                 </Menu>
               }
-              getPopupContainer={() => createRef.current}
+              getPopupContainer={() => createRef.current!}
               autoDestroy
             >
               <div ref={createRef}>

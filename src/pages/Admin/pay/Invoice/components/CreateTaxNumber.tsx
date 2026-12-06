@@ -97,8 +97,6 @@ const StepContentWrap = styled.div`
   }
 `;
 
-let timer: NodeJS.Timeout | null = null;
-
 const privateFields = [
   { label: _l('百望账号'), key: 'account' },
   { label: _l('百望密码'), key: 'password' },
@@ -135,6 +133,8 @@ export default function CreateTaxNumber(props) {
   const [uploading, setUploading] = useState(false);
   const [productUpdating, setProductUpdating] = useState(false);
   const inputRef = useRef(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const mountedRef = useRef(false);
 
   const {
     certId,
@@ -154,6 +154,15 @@ export default function CreateTaxNumber(props) {
   useEffect(() => {
     curTaxNo ? getProductList() : getData();
   }, [curTaxNo]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      clearInterval(timerRef.current);
+      timerRef.current = undefined;
+    };
+  }, []);
 
   const getProductList = () => {
     setProductLoading(true);
@@ -198,12 +207,14 @@ export default function CreateTaxNumber(props) {
 
   // 验证码倒计时
   const countdown = () => {
+    clearInterval(timerRef.current);
     let seconds = 60;
-    timer = setInterval(() => {
+    timerRef.current = setInterval(() => {
       if (seconds <= 0) {
         setCodeSending(false);
         setSendCodeText(_l('获取验证码'));
-        clearInterval(timer);
+        clearInterval(timerRef.current);
+        timerRef.current = undefined;
       } else {
         setSendCodeText(_l('%0秒后重发', seconds));
         seconds--;
@@ -216,7 +227,7 @@ export default function CreateTaxNumber(props) {
     if (codeSending) return;
 
     const callback = function (res) {
-      if (res.ret !== 0) {
+      if (!mountedRef.current || res.ret !== 0) {
         return;
       }
 
@@ -231,6 +242,7 @@ export default function CreateTaxNumber(props) {
           captchaType: md.global.getCaptchaType(),
         })
         .then(data => {
+          if (!mountedRef.current) return;
           if (data === 1) {
             alert(_l('验证码发送成功'), 1);
             inputRef?.current?.focus();

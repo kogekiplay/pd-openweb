@@ -159,7 +159,9 @@ const UpgradeWrap = styled.div`
   }
 `;
 
-function AppCenterHeader(props) {
+type AppCenterHeaderProps = { match: ReturnType<typeof import('src/router/routeProps').useRouteProps>['match'] };
+
+function AppCenterHeader(props: AppCenterHeaderProps) {
   const projectId = _.get(props, 'match.params.projectId');
   const projects = md.global.Account.projects;
   const createRef = useRef<HTMLDivElement>(null);
@@ -182,12 +184,12 @@ function AppCenterHeader(props) {
 
   // 跟随外部组织切换（右侧 Mingo 等同样 emit CHANGE_CURRENT_PROJECT）：更新头部选中组织，保持两边一致
   useEffect(() => {
-    const onChangeProject = project => {
+    const onChangeProject = (project: ReturnType<typeof getCurrentProject>) => {
       if (project && project.projectId) setCurrentProject(project);
     };
 
     emitter.addListener('CHANGE_CURRENT_PROJECT', onChangeProject);
-    return () => emitter.removeListener('CHANGE_CURRENT_PROJECT', onChangeProject);
+    return (() => emitter.removeListener('CHANGE_CURRENT_PROJECT', onChangeProject)) as () => void;
   }, []);
   // 必须给初值 false：不给的话状态类型被推成 undefined，setX(true/false) 全是 TS2345。
   // 运行时等价——每个传 popupVisible 的站点都把 onPopupVisibleChange 接回了 state
@@ -284,7 +286,7 @@ function AppCenterHeader(props) {
                           </NewMenuItem>
                         </Menu>
                       }
-                      getPopupContainer={() => createRef.current}
+                      getPopupContainer={() => createRef.current!}
                       autoDestroy
                     >
                       <div ref={createRef}>

@@ -1,7 +1,7 @@
 import type { FormControl } from 'src/utils/controlTypes';
 import { get, head } from 'lodash';
 import styled from 'styled-components';
-import { Slider } from 'ming-ui';
+import { Icon, Slider } from 'ming-ui';
 import { CommonDisplay } from '../../styled';
 import { getAdvanceSetting, levelSafeParse } from '../../util';
 
@@ -63,10 +63,10 @@ export default function FormulaNumber({ data }: { data: FormControl }) {
       {isStep && (
         <div className="numberControl">
           <div className="iconWrap ">
-            <i className="icon-arrow-up-border pointer" />
+            <Icon icon="arrow-up-border" className="pointer" />
           </div>
           <div className="iconWrap">
-            <i className="icon-arrow-down-border pointer" />
+            <Icon icon="arrow-down-border" className="pointer" />
           </div>
         </div>
       )}

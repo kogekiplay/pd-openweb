@@ -38,6 +38,7 @@ let rootMaxViewUpdateTime;
 class FolderChart extends Component<any, any> {
   charts = new Map<string, { destroy?: () => void; update?: (config: Record<string, unknown>) => void }>();
   unsubscribeChartTheme?: () => void;
+  private plotLoad?: Promise<typeof import('@antv/g2plot')> | undefined;
 
   constructor(props) {
     super(props);
@@ -54,13 +55,20 @@ class FolderChart extends Component<any, any> {
       });
     });
 
-    import('@antv/g2plot').then(data => {
-      this.Column = data.Column;
-      this.Pie = data.Pie;
+    const plotLoad = import('@antv/g2plot');
+    this.plotLoad = plotLoad;
+    plotLoad.then(
+      data => {
+        if (this.plotLoad !== plotLoad) return;
 
-      this.init();
-      this.bindEvents();
-    });
+        this.Column = data.Column;
+        this.Pie = data.Pie;
+
+        this.init();
+        this.bindEvents();
+      },
+      error => console.warn('Failed to load G2Plot', error),
+    );
   }
 
   override componentDidUpdate(prevProps) {
@@ -74,6 +82,7 @@ class FolderChart extends Component<any, any> {
   }
 
   override componentWillUnmount() {
+    this.plotLoad = undefined;
     this.unsubscribeChartTheme?.();
     this.destroyChart();
     $('body').off('.folderChart');

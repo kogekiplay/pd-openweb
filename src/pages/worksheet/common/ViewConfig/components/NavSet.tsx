@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { NAVSHOW_TYPE } from 'src/pages/worksheet/common/ViewConfig/components/navGroup/util';
 import NavShow from './navGroup/NavShow';
 import NavSort from './NavSort';
+import type { WorksheetView } from 'worksheet/types';
 import type { FormControl } from 'src/utils/controlTypes';
 
 const Wrap = styled.div`
@@ -13,7 +14,22 @@ const Wrap = styled.div`
   }
 `;
 
-export default function NavSet(props) {
+type Props = {
+  appId?: string | undefined;
+  view?: WorksheetView | undefined;
+  updateCurrentView?: (view: WorksheetView & { appId?: string | undefined; editAttrs: string[]; editAdKeys: string[] }) => void;
+  worksheetControls?: FormControl[] | undefined;
+  columns?: unknown;
+  currentSheetInfo?: object | undefined;
+  viewControlData: FormControl;
+  navGroupId?: string | undefined;
+  canShowAll?: boolean | undefined;
+  canShowNull?: boolean | undefined;
+  forBoard?: boolean | undefined;
+  hideSort?: boolean | undefined;
+};
+
+export default function NavSet(props: Props) {
   const {
     appId,
     view,
@@ -27,10 +43,10 @@ export default function NavSet(props) {
     canShowNull,
     forBoard,
     hideSort,
-  }: { worksheetControls: FormControl[]; [key: string]: any } = props;
-  const { advancedSetting = {} } = view;
+  } = props;
+  const { advancedSetting = {} } = view!;
   const type = viewControlData.type === 30 ? viewControlData.sourceControlType : viewControlData.type;
-  const { navshow = [26, 27, 48].includes(type) ? '1' : '0', navfilters = '[]' } = advancedSetting;
+  const { navshow = [26, 27, 48].includes(type!) ? '1' : '0', navfilters = '[]' } = advancedSetting;
   return (
     <Wrap>
       <NavShow
@@ -42,23 +58,23 @@ export default function NavSet(props) {
               ? forBoard
                 ? ['1', '2'].includes(o.value) //看板分组设置异化不显示全部和筛选
                 : true //关联记录 4项
-              : [9, 10, 11, 28].includes(type) // 排除筛选
+              : [9, 10, 11, 28].includes(type!) // 排除筛选
                 ? o.value !== '3'
-                : [26, 27, 48].includes(type) //分组字段为人员时，显示设置只有 显示有数据的项，显示指定项
+                : [26, 27, 48].includes(type!) //分组字段为人员时，显示设置只有 显示有数据的项，显示指定项
                   ? ['1', '2'].includes(o.value)
                   : true,
           ),
           txt: _l('显示项'),
         }}
         value={navshow}
-        onChange={newValue => {
+        onChange={(newValue: Record<string, string>) => {
           let param = newValue;
 
-          if (newValue.navshow === '2') {
+          if ((newValue as { navshow?: string }).navshow === '2') {
             param = { ...param, navsorts: '', customitems: '' };
           }
 
-          updateCurrentView({
+          updateCurrentView!({
             ...view,
             appId,
             advancedSetting: param,
@@ -84,7 +100,7 @@ export default function NavSet(props) {
         }}
       />
       {/*  支持排序的字段：关联记录、人员、选项、等级*/}
-      {[29, 26, 9, 10, 11, 28, 27, 48].includes(type) && !['2'].includes(navshow) && (
+      {[29, 26, 9, 10, 11, 28, 27, 48].includes(type!) && !['2'].includes(navshow) && (
         <NavSort
           hideSort={hideSort}
           view={view}
@@ -93,8 +109,8 @@ export default function NavSet(props) {
           projectId={_.get(currentSheetInfo, 'projectId')}
           controls={worksheetControls}
           advancedSetting={advancedSetting}
-          onChange={newValue => {
-            updateCurrentView({
+          onChange={(newValue: Record<string, string>) => {
+            updateCurrentView!({
               ...view,
               appId,
               advancedSetting: newValue,

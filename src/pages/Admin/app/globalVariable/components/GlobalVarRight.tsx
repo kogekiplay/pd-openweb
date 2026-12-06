@@ -10,10 +10,19 @@ import GlobalVarTable from './GlobalVarTable';
 import VarAddOrEditModal from './VarAddOrEditModal';
 import '../index.less';
 
-export default function GlobalVarRight(props) {
+interface GlobalVariableEntry { id: string; name: string }
+interface GlobalVarRightProps {
+  projectId: string;
+  activeItem: string;
+  loading?: boolean | undefined;
+  varList: GlobalVariableEntry[];
+  onRefreshVarList: (type: string, item: GlobalVariableEntry) => void;
+}
+
+export default function GlobalVarRight(props: GlobalVarRightProps) {
   const { projectId, activeItem, loading, varList, onRefreshVarList } = props;
   const [keyWord, setKeyWord] = useState('');
-  const [addOrEditVar, setAddOrEditVar] = useState({ visible: false, isEdit: false });
+  const [addOrEditVar, setAddOrEditVar] = useState<{ visible: boolean; isEdit?: boolean | undefined }>({ visible: false, isEdit: false });
   const [defaultFormValue, setDefaultFormValue] = useState({});
   const [activeId, setActiveId] = useState('');
   const featureType = getFeatureStatus(projectId, VersionProductType.globalVariable);
@@ -51,7 +60,7 @@ export default function GlobalVarRight(props) {
             setAddOrEditVar({ visible: true, isEdit: false });
             setDefaultFormValue({ name });
           }}
-          onEdit={detailData => {
+          onEdit={(detailData: GlobalVariableEntry) => {
             setActiveId(detailData.id);
             setAddOrEditVar({ visible: true, isEdit: true });
             setDefaultFormValue(detailData);

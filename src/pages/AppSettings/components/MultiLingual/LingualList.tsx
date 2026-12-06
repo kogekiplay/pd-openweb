@@ -13,12 +13,12 @@ import AddLangModal from './AddLangModal';
 const Wrap = styled.div`
   .header {
     padding: 10px 0;
-    border-bottom: 1px solid --color-background-disabled;
+    border-bottom: 1px solid var(--color-border-secondary);
   }
   .item {
     cursor: pointer;
     padding: var(--space-5) 0;
-    border-bottom: 1px solid --color-background-disabled;
+    border-bottom: 1px solid var(--color-border-secondary);
     &:hover {
       .langName {
         color: var(--color-primary-text);

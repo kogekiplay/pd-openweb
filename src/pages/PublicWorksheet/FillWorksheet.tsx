@@ -1,7 +1,6 @@
 import React, { Fragment, lazy, Suspense } from 'react';
 import { TinyColor } from '@ctrl/tinycolor';
 import cx from 'classnames';
-import localForage from 'localforage';
 import _ from 'lodash';
 import moment from 'moment';
 import PropTypes from 'prop-types';
@@ -19,7 +18,7 @@ import type { FormControl } from 'src/utils/controlTypes';
 import { TIME_TYPE } from '../FormExtend/enum';
 import CountDown from '../FormExtend/PublicWorksheetConfig/CountDown';
 import { getLimitWriteTimeDisplayText } from '../FormExtend/utils';
-import { addWorksheetRow, canViewFilledRecords } from './action';
+import { addWorksheetRow, canViewFilledRecords, loadPublicWorksheetCache } from './action';
 import { FILL_STATUS } from './enum';
 import { getPublicSubmitStorage } from './utils';
 import './index.less';
@@ -162,6 +161,7 @@ export default class FillWorksheet extends React.Component<any, any> {
       smsVerificationFiled,
       smsVerification,
       cacheFieldData = {},
+      cacheDraft,
       writeScope,
       weChatSetting = {},
     } = publicWorksheetInfo;
@@ -183,11 +183,13 @@ export default class FillWorksheet extends React.Component<any, any> {
           value:
             item.type === 34 ? (_.get(item, 'value.rows') ? JSON.stringify(item.value.rows) : undefined) : item.value,
         }));
-        localForage.setItem(`cacheFieldData_${shareId}`, cacheData);
+        void loadPublicWorksheetCache().then(cache => cache.setItem(`cacheFieldData_${shareId}`, cacheData)).catch(() => {});
       }
 
       //提交成功，清除未提交缓存
-      localForage.removeItem(`cacheDraft_${shareId}`);
+      if (cacheDraft) {
+        void loadPublicWorksheetCache().then(cache => cache.removeItem(`cacheDraft_${shareId}`)).catch(() => {});
+      }
     };
 
     let hasError;
@@ -511,7 +513,9 @@ export default class FillWorksheet extends React.Component<any, any> {
                             : undefined
                           : item.value,
                     }));
-                    localForage.setItem(`cacheDraft_${publicWorksheetInfo.shareId}`, draftData);
+                    void loadPublicWorksheetCache()
+                      .then(cache => cache.setItem(`cacheDraft_${publicWorksheetInfo.shareId}`, draftData))
+                      .catch(() => {});
                   }
 
                   this.setState({

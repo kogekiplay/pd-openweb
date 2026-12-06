@@ -49,7 +49,25 @@ const FilterWrapper = styled.div`
   }
 `;
 
-export default function QuickFilterSearch(props) {
+export default function QuickFilterSearch(props: {
+  isFilter?: boolean | undefined;
+  detail?: string | undefined;
+  filters?: { visible?: boolean } | undefined;
+  view: import('worksheet/types').WorksheetView;
+  worksheetInfo: import('worksheet/types').WorksheetInfo;
+  sheetControls: import('src/utils/controlTypes').FormControl[];
+  className?: string | undefined;
+  showSearch?: boolean | undefined;
+  savedFilters?: unknown;
+  activeSavedFilter?: object | undefined;
+  quickFilterWithDefault?: { controlId?: string }[] | undefined;
+  updateFilters?: (data: { visible: boolean }, view: import('worksheet/types').WorksheetView) => void;
+  updateActiveSavedFilter?: (...args: never[]) => unknown;
+  base?: { type?: string } | undefined;
+  config?: { allowFilter?: boolean } | undefined;
+  canFilter?: boolean | undefined;
+  filterControls?: unknown;
+}) {
   const {
     isFilter,
     filters = {},
@@ -82,7 +100,7 @@ export default function QuickFilterSearch(props) {
     updateFilters({ visible: !filters.visible }, view);
   };
 
-  const renderSidebar = view => {
+  const renderSidebar = (view: import('worksheet/types').WorksheetView) => {
     return (
       <QuickFilter
         projectId={worksheetInfo.projectId}
@@ -132,7 +150,7 @@ export default function QuickFilterSearch(props) {
           backgroundColor: 'var(--color-background-card)',
         }}
         position="right"
-        visible={filters.visible}
+        visible={filters.visible!}
         onMaskClick={handleOpenDrawer}
         onClose={handleOpenDrawer}
       >

@@ -75,12 +75,20 @@ const DataSourceWrap = styled.div`
   }
 `;
 
-export default function Cascader(props) {
+export default function Cascader(props: {
+  data: import('src/utils/controlTypes').FormControl;
+  globalSheetInfo: { appId?: string | undefined; groupId?: string | undefined; worksheetId?: string | undefined; projectId?: string | undefined };
+  onChange: (input: Record<string, unknown>) => void;
+  deleteWidget: (controlId: string) => void;
+  viewId: unknown;
+  worksheetId: unknown;
+  relateToNewPage: import('react').ComponentProps<typeof RelateDetailInfo>['relateToNewPage'];
+}) {
   const { data, globalSheetInfo, onChange, deleteWidget } = props;
   const { appId: currentAppId, groupId } = globalSheetInfo;
   const { appId = currentAppId, controlId, dataSource, viewId, enumDefault } = data;
   const { showtype = '3' } = getAdvanceSetting(data);
-  const [{ sheetInfo, viewInfo, hasError }, setInfo] = useSetState({
+  const [{ sheetInfo, viewInfo, hasError }, setInfo] = useSetState<{ sheetInfo: Partial<Awaited<ReturnType<typeof worksheetAjax.getWorksheetInfo>>>; viewInfo: { name?: string | undefined } | undefined; hasError: boolean }>({
     sheetInfo: {},
     viewInfo: {},
     hasError: false,
@@ -168,9 +176,9 @@ export default function Cascader(props) {
           editType={0}
           appId={appId}
           onClose={() => {
-            deleteWidget(controlId);
+            deleteWidget(controlId!);
           }}
-          onOk={({ appId, sheetId, viewId }: { appId?: string; viewId?: string; [key: string]: any }) => {
+          onOk={({ appId, sheetId, viewId }: { appId?: string | undefined; viewId?: string | undefined; sheetId?: string | undefined }) => {
             setVisible(false);
             onChange({ viewId, dataSource: sheetId, appId });
             setEdit({ editType: 3 });
@@ -212,7 +220,7 @@ export default function Cascader(props) {
           globalSheetInfo={globalSheetInfo}
           viewId={viewId}
           onClose={() => setEdit({ editVisible: false })}
-          onOk={({ appId, sheetId, viewId }: { appId?: string; viewId?: string; [key: string]: any }) => {
+          onOk={({ appId, sheetId, viewId }: { appId?: string | undefined; viewId?: string | undefined; sheetId?: string | undefined }) => {
             onChange({ viewId, dataSource: sheetId, appId });
             setEdit({ editVisible: false, editType: 3 });
             setInfo({ hasError: false, viewInfo: _.find(sheetInfo.views, item => item.viewId === viewId) });

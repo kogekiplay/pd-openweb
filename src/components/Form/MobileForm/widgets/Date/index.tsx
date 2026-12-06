@@ -14,7 +14,32 @@ import {
 import { getDynamicValue } from '../../../core/formUtils';
 import { dateBoundaryValue } from '../../../core/formUtils/valueBoundary';
 
-const DateWidget = props => {
+interface DateWidgetProps {
+  value?: string | undefined;
+  controlName?: string | undefined;
+  formData?: import('src/utils/controlTypes').FormControl[] | undefined;
+  masterData?: object | undefined;
+  formDisabled?: boolean | undefined;
+  type?: number | undefined;
+  notConvertZone?: boolean | undefined;
+  disabled?: boolean | undefined;
+  hideIcon?: boolean | undefined;
+  advancedSetting?: {
+    timeinterval?: string | undefined;
+    showtimezone?: string | undefined;
+    timezonetype?: string | undefined;
+    locationbegin?: string | undefined;
+    showtype?: string | undefined;
+    min?: string | undefined;
+    max?: string | undefined;
+    showformat?: string | undefined;
+  } | undefined;
+  hint?: string | undefined;
+  appId?: string | undefined;
+  onChange: (value: string | Date | moment.Moment | null) => void;
+}
+
+const DateWidget = (props: DateWidgetProps) => {
   const {
     value,
     controlName,
@@ -38,7 +63,7 @@ const DateWidget = props => {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [minDate, setMinDate] = useState<string | null>(null);
   const [maxDate, setMaxDate] = useState<string | null>(null);
-  const [dateTime, setDateTime] = useState(null);
+  const [dateTime, setDateTime] = useState<Date | string | moment.Moment | null>(null);
   const precision = useMemo(() => {
     let mode =
       dateProps.formatMode === 'YYYY-MM-DD HH'
@@ -49,7 +74,7 @@ const DateWidget = props => {
     return ['year', 'month', 'date'].includes(dateProps.mode) ? dateProps.mode : mode;
   }, [dateProps.mode, dateProps.formatMode]);
 
-  const onChange = value => {
+  const onChange = (value: string | Date | moment.Moment | null) => {
     if (value) {
       const date = moment(moment(value).format(dateProps.formatMode));
       value =
@@ -148,9 +173,9 @@ const DateWidget = props => {
           customHeader={controlName}
           isOpen={showDatePicker}
           precision={precision}
-          value={dateTime}
-          min={minDate ? new Date(moment(minDate)) : new Date(1900, 1, 1, 0, 0, 0)}
-          max={maxDate ? new Date(moment(maxDate)) : new Date(2100, 12, 31, 23, 59, 59)}
+          value={dateTime as Date | null}
+          min={minDate ? new Date(moment(minDate) as unknown as string) : new Date(1900, 1, 1, 0, 0, 0)}
+          max={maxDate ? new Date(moment(maxDate) as unknown as string) : new Date(2100, 12, 31, 23, 59, 59)}
           disabled={disabled}
           onClose={() => setShowDatePicker(false)}
           onSelect={date => {

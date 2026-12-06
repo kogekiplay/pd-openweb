@@ -18,14 +18,20 @@ const ActionWrap = styled.div`
   }
 `;
 
-function DelegationManage(props) {
+interface DelegationEditEntry {
+  startDate?: moment.MomentInput;
+  endDate?: moment.MomentInput;
+}
+type DelegationDateSelection = Omit<DelegationEditEntry, 'startDate' | 'endDate'> & { startDate: moment.Moment | undefined; endDate: moment.Moment };
+
+function DelegationManage(props: { match?: { params?: { projectId?: string | undefined } | undefined } | undefined }) {
   const projectId = _.get(props, 'match.params.projectId');
 
-  const [searchUser, setSearchUser] = useState([]);
-  const [addModal, setAddModal] = useState({ visible: false, data: null });
+  const [searchUser, setSearchUser] = useState<string[]>([]);
+  const [addModal, setAddModal] = useState<{ visible: boolean; data: DelegationDateSelection | null }>({ visible: false, data: null });
   const [refreshFlag, setRefreshFlag] = useState(true);
 
-  const onEdit = value => {
+  const onEdit = (value: DelegationEditEntry) => {
     setAddModal({
       visible: true,
       data: {
@@ -36,7 +42,7 @@ function DelegationManage(props) {
     });
   };
 
-  const onSearch = data => setSearchUser(data.map(l => l.accountId));
+  const onSearch = (data: Array<{ accountId: string }>) => setSearchUser(data.map(l => l.accountId));
 
   const renderActionWrap = () => {
     return (

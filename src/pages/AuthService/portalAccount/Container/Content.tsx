@@ -11,7 +11,44 @@ import { pathCompletion } from 'src/utils/common';
 import { WrapWXCon } from '../style';
 import Form from './Form';
 
-export default function (props) {
+type PortalValidationArgs = Omit<Parameters<typeof validation>[0], 'keys'> & { keys: string[] };
+type PortalValidation = (args: PortalValidationArgs) => ReturnType<typeof validation>;
+type PortalFormProps = React.ComponentProps<typeof Form>;
+type PortalWarning = { tipDom: string; warnTxt: string };
+interface PortalLoginProps {
+  appId?: string | undefined;
+  customLink?: string | undefined;
+  registerMode?: { email?: boolean | undefined; phone?: boolean | undefined } | undefined;
+  paramForPcWx?: unknown;
+  isAutoLogin?: boolean | undefined;
+  autoLogin?: boolean | undefined;
+  allowUserType?: number | undefined;
+  termsAndAgreementEnable?: boolean | undefined;
+  setAutoLogin?: ((checked: boolean) => void) | undefined;
+  registerInfo?: { enable?: boolean | undefined; startTime?: string | undefined; endTime?: string | undefined } | undefined;
+  subscribeWXOfficial?: boolean | undefined;
+  scan?: boolean | undefined;
+  urlWX?: string | undefined;
+  type: string;
+  loading?: boolean | undefined;
+  sending?: boolean | undefined;
+  dialCode?: string | undefined;
+  emailOrTel?: string | undefined;
+  verifyCode?: string | undefined;
+  password?: string | undefined;
+  isRegister?: boolean | undefined;
+  txt?: string | undefined;
+  warnList?: PortalWarning[] | undefined;
+  focusDiv?: PortalFormProps['focusDiv'];
+  onlyRead?: boolean | undefined;
+  updateWarn?: ((warnings: PortalWarning[]) => void) | undefined;
+  onChange?: ((patch: Record<string, unknown>) => void) | undefined;
+  onLogin?: (() => void) | undefined;
+  doPwdLogin?: (() => void) | undefined;
+  getScanUrl?: (() => void) | undefined;
+}
+
+export default function (props: PortalLoginProps) {
   const {
     appId = '',
     registerMode = {},
@@ -134,7 +171,7 @@ export default function (props) {
         <div
           className={cx('loginBtn mTop32 TxtCenter Hand', { sending })}
           onClick={async () => {
-            let validationData = await validation({
+            let validationData = await (validation as PortalValidation)({
               isForSendCode: false,
               keys,
               type: 'portalLogin',
@@ -183,7 +220,7 @@ export default function (props) {
             )}
             {!paramForPcWx && autoLogin && (
               <div className="mTop12 flexRow alignItemsCenter">
-                <div className="flexRow alignItemsCenter" onClick={() => setAutoLogin(!isAutoLogin)}>
+                <div className="flexRow alignItemsCenter" onClick={() => setAutoLogin!(!isAutoLogin)}>
                   <Checkbox checked={isAutoLogin} className="Hand" />
                   <span className="textPrimary Font14 Bold Hand">{_l('7天内免登录')}</span>
                 </div>
@@ -206,7 +243,7 @@ export default function (props) {
     password,
     onlyRead,
     type: 'portalLogin',
-    onChange: data => onChange({ ...data }),
+    onChange: (data: Record<string, unknown>) => onChange({ ...data }),
   };
 
   switch (type) {
@@ -270,7 +307,7 @@ export default function (props) {
           {autoLogin && (
             <div
               className="mTop32 flexRow alignItemsCenter Hand justifyContentCenter"
-              onClick={() => setAutoLogin(!isAutoLogin)}
+              onClick={() => setAutoLogin!(!isAutoLogin)}
             >
               <Checkbox checked={isAutoLogin} className="" />
               <span className="textTertiary Font14 Bold Hand">{_l('7天内免登录')}</span>

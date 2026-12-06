@@ -285,7 +285,7 @@ export default function ChartSettingDialog(props) {
                 }}
               >
                 <div className="bgColor" style={{ background: item.color }}>
-                  <i className={cx('icon-done selectIcon', { hide: !selected })}></i>
+                  <Icon icon="done" className={cx('selectIcon', { hide: !selected })} />
                 </div>
               </div>
             );
@@ -374,13 +374,14 @@ export default function ChartSettingDialog(props) {
             <div key={index} className={cx('colorItem', { disable: !editable })}>
               <div className="colorBg" style={{ background: color }}></div>
               {editable && (
-                <i
-                  className="icon-minus-square removeIcon"
+                <Icon
+                  icon="minus-square"
+                  className="removeIcon"
                   onClick={e => {
                     e.stopPropagation();
                     setThemeColors(themeColors.filter(l => l !== color));
                   }}
-                ></i>
+                />
               )}
             </div>
           ))}

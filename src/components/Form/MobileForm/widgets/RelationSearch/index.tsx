@@ -4,7 +4,7 @@ import { Popup } from 'antd-mobile';
 import cx from 'classnames';
 import _, { identity } from 'lodash';
 import styled from 'styled-components';
-import { LoadDiv } from 'ming-ui';
+import { Icon, LoadDiv } from 'ming-ui';
 import sheetAjax from 'src/api/worksheet';
 import { RecordInfoModal } from 'mobile/Record';
 import { openAddRecord } from 'mobile/Record/addRecord';
@@ -666,7 +666,7 @@ export default function RelationSearch(props: any) {
       <OperateWrap className="w100 flexRow" $separate>
         {!expanded && !isMobileSearchFocus && allowNewRecord && (
           <div className="addRecordButton customFormControlBox customFormButton" onClick={handleAddRecord}>
-            <i className="icon icon-plus Font16 mRight6" />
+            <Icon icon="plus" className="Font16 mRight6" />
             <span>{entityName || _l('记录')}</span>
           </div>
         )}
@@ -675,7 +675,7 @@ export default function RelationSearch(props: any) {
             inputWidth={100}
             searchIcon={
               <div className="operateBtnBox">
-                <i className="icon icon-search" />
+                <Icon icon="search" />
               </div>
             }
             keywords={keywords}
@@ -695,7 +695,7 @@ export default function RelationSearch(props: any) {
         {!isMobileSearchFocus && recordId && (
           <span className="mLeft12 Hand" onClick={() => loadRecords(1, keywords)}>
             <div className="operateBtnBox">
-              <i className="icon icon-task-later" />
+              <Icon icon="task-later" />
             </div>
           </span>
         )}
@@ -705,8 +705,9 @@ export default function RelationSearch(props: any) {
             onClick={() => setState((oldState: any) => ({ ...oldState, showRowHeightModal: true }))}
           >
             <div className="operateBtnBox">
-              <i
-                className={cx('icon icon-row_height', {
+              <Icon
+                icon="row_height"
+                className={cx({
                   colorPrimary: h5height !== (advancedSetting.h5height || '0'),
                 })}
               />
@@ -731,7 +732,7 @@ export default function RelationSearch(props: any) {
                 }}
               >
                 <div className="operateBtnBox">
-                  <i className="icon icon-table" />
+                  <Icon icon="table" />
                 </div>
               </span>
             )}
@@ -747,7 +748,7 @@ export default function RelationSearch(props: any) {
               }
             >
               <div className="operateBtnBox">
-                <i className={cx('icon', expanded ? 'themeIcon icon-zoom_out2' : 'icon-enlarge1')} />
+                <Icon icon={expanded ? 'zoom_out2' : 'enlarge1'} className={cx({ themeIcon: expanded })} />
               </div>
             </span>
           </Fragment>
@@ -833,7 +834,7 @@ export default function RelationSearch(props: any) {
                 >
                   {isLoadingMore && (
                     <span className="loading">
-                      <i className="icon icon-loading_button" />
+                      <Icon icon="loading_button" />
                     </span>
                   )}
                   {_l('加载更多')}
@@ -906,7 +907,7 @@ export default function RelationSearch(props: any) {
                     className="closeIcon Hand"
                     onClick={() => setState((oldState: any) => ({ ...oldState, showRowHeightModal: false }))}
                   >
-                    <i className="icon icon-close Font17 textTertiary bold" />
+                    <Icon icon="close" className="Font17 textTertiary bold" />
                   </div>
                 </div>
                 {[
@@ -927,7 +928,7 @@ export default function RelationSearch(props: any) {
                     }
                   >
                     <div className="flex">{item.text}</div>
-                    {h5height === item.value && <i className="icon icon-done colorPrimary Font20" />}
+                    {h5height === item.value && <Icon icon="done" className="colorPrimary Font20" />}
                   </div>
                 ))}
               </RowHeightPopupContent>
@@ -941,7 +942,7 @@ export default function RelationSearch(props: any) {
             <OperateWrap className="w100 flexRow">
               <SearchInput
                 inputWidth={100}
-                searchIcon={<i className="icon icon-search" />}
+                searchIcon={<Icon icon="search" />}
                 onOk={(value: string) => loadRecords(1, value)}
                 onClear={() => {
                   loadRecords(1, '');

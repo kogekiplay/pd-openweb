@@ -5,6 +5,7 @@ import { bindActionCreators } from 'redux';
 import { SpinLoading } from 'antd-mobile';
 import cx from 'classnames';
 import _, { identity } from 'lodash';
+import { Icon } from 'ming-ui';
 import { RecordInfoModal } from 'mobile/Record';
 import { WithoutRows } from 'mobile/RecordList/SheetRows';
 import RecordCoverCard from 'src/components/Form/MobileForm/components/RelateRecordCards/RecordCoverCard';
@@ -165,7 +166,7 @@ class RelationList extends Component<any, any> {
         {!_.isUndefined(keywords) || relationRows.length ? (
           <div className="searchRelationWrap">
             <div className="inputCon">
-              <i className="icon icon-search textTertiary" />
+              <Icon icon="search" className="textTertiary" />
               <input
                 name="relationRowRelationList"
                 autoComplete="off"
@@ -177,8 +178,9 @@ class RelationList extends Component<any, any> {
                   this.setState({ keywords: e.target.value }, this.onSearch);
                 }}
               />
-              <i
-                className={cx('icon icon-workflow_cancel Hand textTertiary Font16', {
+              <Icon
+                icon="workflow_cancel"
+                className={cx('Hand textTertiary Font16', {
                   none: !keywords,
                 })}
                 onClick={() => this.setState({ keywords: '' }, this.onSearch)}

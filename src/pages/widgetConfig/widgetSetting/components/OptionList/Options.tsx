@@ -102,7 +102,7 @@ const DragItem = styled.div`
     align-items: center;
     flex: 1;
     align-items: center;
-    border-bottom: 1px solid --color-background-disabled;
+    border-bottom: 1px solid var(--color-border-secondary);
     border-color: ${props => (props.isFocus ? 'var(--color-primary)' : 'var(--color-background-disabled)')};
   }
 

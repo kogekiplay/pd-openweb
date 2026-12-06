@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import cx from 'classnames';
 import update from 'immutability-helper';
 import _ from 'lodash';
-import { Dropdown } from 'ming-ui';
+import { Dropdown, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { dialogSelectDept } from 'ming-ui/functions';
 import { SettingItem } from '../../../../styled';
@@ -93,7 +93,7 @@ export default function DepartmentConfig(props) {
             handleRemove(item);
           }}
         >
-          <i className="icon-close" />
+          <Icon icon="close" />
         </div>
       </FieldInfo>
     );
@@ -104,7 +104,7 @@ export default function DepartmentConfig(props) {
       <div className="settingItemTitle">
         {_l('选择范围')}
         <Tooltip placement="bottom" title={_l('使用成员字段设置选择范围时，成员所在的所有部门可选。')}>
-          <i className="icon-help textTertiary Font16 Hand mLeft4"></i>
+          <Icon icon="help" className="textTertiary Font16 Hand mLeft4" />
         </Tooltip>
       </div>
 

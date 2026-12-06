@@ -9,18 +9,20 @@ import type { RootState } from 'src/redux/types';
 import { getRequest } from 'src/utils/common';
 
 const data = getRequest();
-let MobileContainer = class MobileContainer extends Component<any, any> {
-  constructor(props) {
+type Props = Partial<Pick<RootState['sheet'], 'loading' | 'base' | 'views'>> & { initMobileGunter?: (params: Parameters<typeof initMobileGunter>[0]) => void };
+
+let MobileContainer = class MobileContainer extends Component<Props, object> {
+  constructor(props: Props) {
     super(props);
   }
 
   override componentDidMount() {
-    this.props.initMobileGunter(data);
+    this.props.initMobileGunter!(data);
   }
 
   override render() {
     const { loading, base = {}, views } = this.props;
-    const { appId, worksheetId, viewId } = base;
+    const { appId, worksheetId, viewId } = base as Partial<RootState['sheet']['base']>;
 
     if (loading) {
       return (
@@ -31,7 +33,7 @@ let MobileContainer = class MobileContainer extends Component<any, any> {
     }
 
     const view = _.find(views, {
-      viewId: data.viewId,
+      viewId: (data as { viewId?: string }).viewId,
     });
 
     return <CustomWidgetView appId={appId} worksheetId={worksheetId} viewId={viewId} view={view} />;
@@ -40,7 +42,7 @@ let MobileContainer = class MobileContainer extends Component<any, any> {
 MobileContainer = connect(
   (state: RootState) => ({ ...state.sheet }),
   { initMobileGunter },
-)(MobileContainer);
+)(MobileContainer) as unknown as typeof MobileContainer;
 export default MobileContainer;
 MobileContainer.propTypes = {
   loading: bool,

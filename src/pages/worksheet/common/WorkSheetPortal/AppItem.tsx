@@ -12,14 +12,31 @@ import Drag from '../WorkSheetLeft/Drag';
 import MoreOperation from '../WorkSheetLeft/MoreOperation';
 import { convertColor } from '../WorkSheetLeft/WorkSheetItem';
 
-const AppItem = props => {
+type Props = {
+  appItem: {
+    workSheetId: string;
+    workSheetName?: string;
+    iconUrl?: string;
+    status: number;
+    parentStatus: number;
+    configuration?: { openType?: string };
+    urlTemplate?: string;
+  };
+  appPkg: import('src/redux/types').RootState['appPkg'];
+  projectId: string;
+  appId: string;
+  groupId: string;
+  isCharge?: boolean | undefined;
+};
+
+const AppItem = (props: Props) => {
   const { appItem, appPkg, projectId, appId, groupId, isCharge } = props;
   const { iconColor } = appPkg;
   const { workSheetId, iconUrl, status, parentStatus, configuration = {}, urlTemplate } = appItem;
   const isNewOpen = configuration.openType == '2';
 
   const getNavigateUrl = () => {
-    const storage = JSON.parse(localStorage.getItem(`mdAppCache_${md.global.Account.accountId}_${appId}`)) || {};
+    const storage = JSON.parse(localStorage.getItem(`mdAppCache_${md.global.Account.accountId}_${appId}`)!) || {};
     const viewId =
       (_.find(storage.worksheets || [], item => item.groupId === groupId && item.worksheetId === workSheetId) || {})
         .viewId || '';
@@ -80,7 +97,7 @@ const AppItem = props => {
     <Fragment>
       <div
         className="flex flexRow alignItemsCenter justifyContentCenter"
-        style={{ backgroundColor: convertColor(iconColor) }}
+        style={{ backgroundColor: convertColor(iconColor) as import('react').CSSProperties['backgroundColor'] }}
       >
         <SvgIcon url={iconUrl} fill={iconColor} size={44} />
       </div>

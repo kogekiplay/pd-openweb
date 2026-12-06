@@ -114,10 +114,14 @@ const Avatar = styled.div`
   border-radius: 50%;
   font-size: var(--font-3xl);
   color: var(--color-white);
-  background: var(--color-background-disabled);
+  background: var(--color-mingo);
   display: flex;
   align-items: center;
   justify-content: center;
+  .icon-ai1 {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
   img {
     width: 100%;
     height: 100%;
@@ -160,6 +164,63 @@ const ListContent = styled.div`
     }
     > pre {
       border-radius: var(--radius-md) !important;
+    }
+  }
+  [data-theme='dark'] & {
+    .markdown-body.mdcode {
+      pre,
+      pre[class*='language-'],
+      :not(pre) > code[class*='language-'] {
+        background: var(--color-background-secondary);
+        color: var(--color-text-primary);
+      }
+      .token.comment,
+      .token.block-comment,
+      .token.prolog,
+      .token.doctype,
+      .token.cdata {
+        color: var(--color-text-tertiary);
+        font-style: italic;
+      }
+      .token.punctuation {
+        color: var(--color-text-secondary);
+      }
+      .token.tag,
+      .token.attr-name,
+      .token.namespace,
+      .token.deleted {
+        color: var(--color-error-text);
+      }
+      .token.function-name,
+      .token.function,
+      .token.operator,
+      .token.entity,
+      .token.url {
+        color: var(--color-link-hover);
+      }
+      .token.boolean,
+      .token.number,
+      .token.property,
+      .token.class-name,
+      .token.constant,
+      .token.symbol {
+        color: var(--color-warning-text);
+      }
+      .token.selector,
+      .token.important,
+      .token.atrule,
+      .token.keyword,
+      .token.builtin {
+        color: var(--color-mingo-light);
+      }
+      .token.string,
+      .token.char,
+      .token.attr-value,
+      .token.regex,
+      .token.variable,
+      .token.inserted {
+        color: var(--color-success-text);
+      }
     }
   }
 `;
@@ -408,7 +469,7 @@ export default ({ processId, nodeId, codeType = 1, onSave = () => {}, onClose = 
                         ) : (
                           <Fragment>
                             <div
-                              className="markdown-body"
+                              className="markdown-body mdcode"
                               dangerouslySetInnerHTML={{ __html: getMarkdownContent(item.content) }}
                             />
                             {code && (

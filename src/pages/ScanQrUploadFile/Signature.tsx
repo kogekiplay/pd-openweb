@@ -60,8 +60,8 @@ const SignatureComp = ({
     const el = wrapRef.current;
     if (!el) return undefined;
 
-    const blockSwipeBack = e => {
-      if (e.target.closest('button, a, [role="button"]')) return;
+    const blockSwipeBack = (e: Event) => {
+      if ((e.target as Element).closest('button, a, [role="button"]')) return;
       e.stopPropagation();
       if (e.cancelable) {
         e.preventDefault();
@@ -131,7 +131,7 @@ const SignatureComp = ({
           disabled={disabled || !started || isUploading}
           onClick={() => {
             signatureRef.current.saveSignature(
-              ({ url }) => {
+              ({ url }: { url: string }) => {
                 setIsUploading(true);
                 attachmentAjax
                   .addScanAttachments({
@@ -152,7 +152,7 @@ const SignatureComp = ({
                   });
               },
               {
-                getTokenFn: files => {
+                getTokenFn: (files: { name: string; size?: number }[]) => {
                   return attachmentAjax.getScanUploadToken({
                     files,
                     scanId,

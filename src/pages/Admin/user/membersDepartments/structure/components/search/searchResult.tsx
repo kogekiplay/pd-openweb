@@ -5,8 +5,19 @@ import { LoadDiv } from 'ming-ui';
 import ClickAway from 'ming-ui/components/ClickAway';
 import { formatSearchDeptData } from '../../modules/util';
 
-const UnwrappedResult = class Result extends React.Component<any, any> {
-  renderDepartments = (departments = [], keywords: string) => {
+type SearchDepartment = Parameters<typeof formatSearchDeptData>[0][number];
+type SearchUser = { accountId: string; avatar?: string; fullname: string; jobs: { name: string }[] };
+type Props = {
+  keywords: string;
+  data?: { departments?: SearchDepartment[]; users?: SearchUser[] } | undefined;
+  isSearching?: boolean | undefined;
+  showResult?: boolean | undefined;
+  onDepartmentClick: (department: SearchDepartment) => void;
+  onUserClick: (accountId: string) => void;
+};
+
+const UnwrappedResult = class Result extends React.Component<Props, object> {
+  renderDepartments = (departments: SearchDepartment[] = [], keywords: string) => {
     if (!departments || !departments.length) return null;
     const result = formatSearchDeptData(departments, keywords);
 
@@ -34,7 +45,7 @@ const UnwrappedResult = class Result extends React.Component<any, any> {
       </div>
     );
   };
-  renderUsers = users => {
+  renderUsers = (users: SearchUser[]) => {
     if (!users || !users.length) return null;
     return (
       <div className="searchUserList">

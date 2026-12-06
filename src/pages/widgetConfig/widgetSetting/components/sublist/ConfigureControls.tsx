@@ -171,7 +171,7 @@ const SortableItem = ({ item, deleteWidget, copyWidget, configureWidget, DragHan
         </div>
       </DragHandle>
       <div className="widgetItem noSelect overflow_ellipsis pointer" onMouseDown={configureWidget}>
-        <i className={`icon-${icon} textTertiary Font_16`}></i>
+        <Icon icon={icon} className="textTertiary Font_16" />
         <div className="name overflow_ellipsis" title={controlName || widgetName}>
           {controlName || widgetName}
         </div>
@@ -278,7 +278,7 @@ export default function ConfigureControl(props) {
                         key={type}
                         className="widgetMenuItem"
                         icon={
-                          <i style={{ verticalAlign: 'text-top' }} className={`icon-${icon} icon pointer Font16`}></i>
+                          <Icon icon={icon} style={{ verticalAlign: 'text-top' }} className="pointer Font16" />
                         }
                         onClick={() => {
                           if (disabledAdd) {

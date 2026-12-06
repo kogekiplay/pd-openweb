@@ -28,7 +28,8 @@ const MarkdownContent = styled.div`
   p {
     margin-bottom: 0;
   }
-  .markdown-body {
+  .markdown-body,
+  &.mdcode {
     h1 {
       font-size: var(--font-lg) !important;
       padding-bottom: 0 !important;
@@ -49,6 +50,58 @@ const MarkdownContent = styled.div`
     }
     > pre {
       border-radius: var(--radius-md) !important;
+    }
+    pre,
+    code {
+      background: var(--color-background-secondary);
+      color: var(--color-text-primary);
+    }
+    .token.comment,
+    .token.block-comment,
+    .token.prolog,
+    .token.doctype,
+    .token.cdata {
+      color: var(--color-text-tertiary);
+      font-style: italic;
+    }
+    .token.punctuation {
+      color: var(--color-text-secondary);
+    }
+    .token.tag,
+    .token.attr-name,
+    .token.namespace,
+    .token.deleted {
+      color: var(--color-error-text);
+    }
+    .token.function-name,
+    .token.function,
+    .token.operator,
+    .token.entity,
+    .token.url {
+      color: var(--color-link-hover);
+    }
+    .token.boolean,
+    .token.number,
+    .token.property,
+    .token.class-name,
+    .token.constant,
+    .token.symbol {
+      color: var(--color-warning-text);
+    }
+    .token.selector,
+    .token.important,
+    .token.atrule,
+    .token.keyword,
+    .token.builtin {
+      color: var(--color-mingo-light);
+    }
+    .token.string,
+    .token.char,
+    .token.attr-value,
+    .token.regex,
+    .token.variable,
+    .token.inserted {
+      color: var(--color-success-text);
     }
   }
 `;
@@ -243,7 +296,7 @@ export default class AIGC extends Component<any, any> {
           <Fragment>
             {data.actionId === ACTION_ID.AIGC_TEXT && data.result && (
               <MarkdownContent
-                className="Font13 workflowDetailDesc mTop25 subProcessDesc"
+                className="Font13 workflowDetailDesc mTop25 subProcessDesc mdcode"
                 dangerouslySetInnerHTML={{ __html: this.renderMarkdownContent(data.result) }}
               />
             )}

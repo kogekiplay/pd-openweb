@@ -17,7 +17,13 @@ const AppTimeZoneDropdown = styled(Dropdown)`
   }
 `;
 
-export default function AppTimeZone(props) {
+interface AppTimeZoneProps {
+  appId: string;
+  data?: { timeZone?: number | undefined } | undefined;
+  onChangeData: (patch: { timeZone: number }) => void;
+}
+
+export default function AppTimeZone(props: AppTimeZoneProps) {
   const { appId, data = {}, onChangeData } = props;
   const [timeZones, setTimeZones] = useState<{ text: string; value: number }[]>([]);
   const [currentTimeZone, setCurrentTimeZone] = useState(
@@ -28,7 +34,7 @@ export default function AppTimeZone(props) {
     fixedDataApi.loadTimeZones().then(res => {
       if (res) {
         const data = Object.keys(res)
-          .map(key => ({ text: res[key], value: parseInt(key) }))
+          .map(key => ({ text: res[key]!, value: parseInt(key) }))
           .sort((a, b) => a.value - b.value);
 
         setTimeZones(data);
@@ -36,7 +42,7 @@ export default function AppTimeZone(props) {
     });
   }, []);
 
-  const onChangeTimeZone = timeZone => {
+  const onChangeTimeZone = (timeZone: number) => {
     homeAppApi.editAppTimeZones({ appId, timeZone }).then(res => {
       if (res) {
         setCurrentTimeZone(timeZone);

@@ -24,7 +24,7 @@ export const ADD_EVENT_DISPLAY = [
   // { text: _l('点击时'), value: ADD_EVENT_ENUM.CLICK },
 ];
 
-export const dealEventDisplay = (data = {}, list = []) => {
+export const dealEventDisplay = (data: FormControl = {}, list: { text: string; value: string }[] = []) => {
   if (isUnTextWidget(data)) {
     return list;
   } else {
@@ -132,8 +132,8 @@ export const getEventDisplay = (data: FormControl = {}) => {
 };
 
 // 根据字段类型筛选支持的动作
-export const getActionDisplay = eventType => {
-  if (!_.includes([ADD_EVENT_ENUM.CLICK], eventType)) {
+export const getActionDisplay = (eventType: string | FormControl | undefined) => {
+  if (!_.includes([ADD_EVENT_ENUM.CLICK], eventType as string)) {
     const filterAction = [ACTION_VALUE_ENUM.LINK, ACTION_VALUE_ENUM.CREATE];
     return ACTION_VALUE_TYPE.filter(i => !_.includes(filterAction, i.value));
   }
@@ -142,7 +142,7 @@ export const getActionDisplay = eventType => {
 };
 
 // 根据动作类型展示文案
-export const getActionTextByValue = type => {
+export const getActionTextByValue = (type: string | undefined) => {
   switch (type) {
     case ACTION_VALUE_ENUM.SHOW:
       return _l('显示');

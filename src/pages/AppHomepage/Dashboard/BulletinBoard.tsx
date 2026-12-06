@@ -98,7 +98,10 @@ const BulletinSkeleton = styled.div`
   }
 `;
 
-export default function BulletinBoard(props) {
+type Bulletin = { url: string; link?: string; title?: string; description?: string };
+export type BulletinBoardProps = { loading?: boolean; platformSetting?: { bulletinBoards?: Bulletin[] } | undefined; height: number };
+
+export default function BulletinBoard(props: BulletinBoardProps) {
   const { loading, platformSetting = {}, height } = props;
   const { bulletinBoards = [] } = platformSetting;
   const isMobile = browserIsMobile();

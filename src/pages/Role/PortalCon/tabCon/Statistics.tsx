@@ -82,13 +82,20 @@ const TIME = [
 let LineChartRegisterEl: LinePlot | null = null;
 let LineChartLoginEl: LinePlot | null = null;
 
-function Statistics(props) {
+function Statistics(props: {
+  appId?: string | undefined;
+  timeType?: number | undefined;
+  portal?: RootState['portal'];
+  handleChangePage?: (handler: () => void) => void;
+  getControls?: (appId: string, projectId: string) => void;
+  getPortalRoleList?: (appId: string) => void;
+}) {
   const { appId } = props;
   const [show, setShow] = useState(false);
   const [timeType, setTimeType] = useState(props.timeType || 0); //时间段
-  const [dataRegister, setData] = useState([]); //注册量
+  const [dataRegister, setData] = useState<{ date: string; value: number }[]>([]); //注册量
   //访问量
-  const [dataVisits, setDataLogin] = useState([]);
+  const [dataVisits, setDataLogin] = useState<{ date: string; value: number }[]>([]);
   const [g2plotReady, setG2plotReady] = useState(Boolean(g2plotComponent));
   const [themeVersion, setThemeVersion] = useState(0);
   const registerEl = useRef<HTMLDivElement | null>(null);
@@ -218,7 +225,7 @@ function Statistics(props) {
           value={timeType}
           className={cx('flex InlineBlock timeTypeDrop mLeft16')}
           onChange={newValue => {
-            setTimeType(newValue);
+            setTimeType(newValue!);
           }}
         />
       </div>
@@ -247,7 +254,7 @@ function Statistics(props) {
             setShow(false);
           }}
         >
-          <LoginInfoDialog appId={appId} />
+          <LoginInfoDialog appId={appId!} />
         </Dialog>
       )}
     </Wrap>
@@ -257,6 +264,6 @@ function Statistics(props) {
 const mapStateToProps = (state: RootState) => ({
   portal: state.portal,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: import('src/redux/types').AppDispatch) => bindActionCreators(actions, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(Statistics);

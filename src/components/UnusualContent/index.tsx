@@ -32,7 +32,7 @@ export default class UnusualContent extends Component<any, any> {
     applyJoinAppVisible: false,
     reinstallLoading: false,
   };
-  updateState = (obj, cb) => {
+  updateState = (obj: unknown, cb?: () => void) => {
     this.setState({ obj }, cb);
   };
   applyJoinApp = () => {
@@ -77,7 +77,7 @@ export default class UnusualContent extends Component<any, any> {
         <div className="mTop15 mBottom30 flexRow alignItemsCenter">
           <div className="textTertiary mRight20">{_l('管理员')}</div>
           <div className="flexRow">
-            {managers.slice(0, 20).map(data => (
+            {managers.slice(0, 20).map((data: { accountId: string; avatar?: string }) => (
               <UserHead
                 key={data.accountId}
                 className="manager"
@@ -107,7 +107,7 @@ export default class UnusualContent extends Component<any, any> {
   };
   override render() {
     const { status, appPkg } = this.props;
-    const { src, text } = STATUS_TO_TEXT[status] || {};
+    const { src, text } = STATUS_TO_TEXT[status as keyof typeof STATUS_TO_TEXT] || {};
     const { applyJoinAppVisible, remark, reinstallLoading } = this.state;
     return (
       <div className="unusualContentWrap">

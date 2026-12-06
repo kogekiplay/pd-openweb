@@ -862,8 +862,9 @@ export default class AppAndWorksheetLog extends Component<any, any> {
             )}
             {appId && (
               <Tooltip title={_l('查看旧版工作表日志')}>
-                <i
-                  className="icon icon-draft-box textTertiary Hand mLeft26 Font17 hoverColorPrimary"
+                <Icon
+                  icon="draft-box"
+                  className="textTertiary Hand mLeft26 Font17 hoverColorPrimary"
                   onClick={() => this.setState({ showWorksheetLog: true })}
                 />
               </Tooltip>
@@ -889,8 +890,9 @@ export default class AppAndWorksheetLog extends Component<any, any> {
                 );
               }}
             />
-            <i
-              className="icon-task-later textTertiary hoverText mRight26 Font17 mLeft26"
+            <Icon
+              icon="task-later"
+              className="textTertiary hoverText mRight26 Font17 mLeft26"
               onClick={() => this.setState({ searchValues: {}, pageIndex: 1 }, this.getLogList)}
             />
             <Tooltip placement="bottom" title={_l('导出上限10万条，超出限制可以先筛选，再分次导出。')}>

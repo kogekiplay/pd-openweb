@@ -1,8 +1,10 @@
 ﻿import { getPostDetail } from '../../redux/postActions';
 
-export function changePostDetailId(postId, knowledgeId, projectId: string) {
-  return dispatch => {
-    dispatch(getPostDetail(postId, knowledgeId, projectId));
+type PostRouteParam = string | Array<string | null> | null | undefined;
+
+export function changePostDetailId(postId: PostRouteParam, knowledgeId: PostRouteParam, projectId: string | undefined) {
+  return (dispatch: (action: ReturnType<typeof getPostDetail> | { type: string; postId: PostRouteParam }) => unknown) => {
+    dispatch(getPostDetail(postId as string, knowledgeId as string | undefined, projectId));
     dispatch({ type: 'POST_DETAIL_CHANGE_ID', postId });
   };
 }

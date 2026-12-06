@@ -47,19 +47,28 @@ export const pcNavList = [
   },
 ];
 
-export default function AppNavStyle(props) {
+type AppNavStylePatch = Partial<Record<string, number | string>> & { displayIcon?: string };
+
+interface AppNavStyleProps {
+  type: string;
+  data?: unknown;
+  onChangeApp?: ((patch: AppNavStylePatch) => void) | undefined;
+  className?: string | undefined;
+}
+
+export default function AppNavStyle(props: AppNavStyleProps) {
   const { type, data, onChangeApp, className = '' } = props;
   const navList = type === 'pcNaviStyle' ? pcNavList : mobileNavList;
-  const naviStyle = data[type];
+  const naviStyle = (data as Record<string, number | undefined>)[type];
 
-  const handleEditAppINfo = item => {
-    const data = { [type]: item.value };
+  const handleEditAppINfo = (item: { value: number; defaultDisplayIcon?: string }) => {
+    const data: AppNavStylePatch = { [type]: item.value };
 
     if (item.defaultDisplayIcon) {
       data.displayIcon = item.defaultDisplayIcon;
     }
 
-    onChangeApp(data);
+    onChangeApp!(data);
   };
 
   return (

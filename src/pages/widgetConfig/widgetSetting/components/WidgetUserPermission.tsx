@@ -53,7 +53,16 @@ const DISPLAY_OPTIONS = [
   },
 ];
 
-export default function WidgetUserPermission({ data, onChange }) {
+interface UserPermissionData {
+  userPermission?: number | undefined;
+  type?: number | undefined;
+  enumDefault2?: number | undefined;
+}
+
+export default function WidgetUserPermission({ data, onChange }: {
+  data: UserPermissionData;
+  onChange: (patch: Partial<UserPermissionData>) => void;
+}) {
   const { userPermission, type, enumDefault2 = 0 } = data;
 
   return (
@@ -74,12 +83,12 @@ export default function WidgetUserPermission({ data, onChange }) {
       <Dropdown
         border
         data={TYPE_OPTIONS}
-        renderTitle={({ value }) => {
+        renderTitle={(({ value }: { value: number }) => {
           return _.get(
             _.find(TYPE_OPTIONS, t => t.value === value),
             'text',
           );
-        }}
+        }) as (selected: { value: number } | undefined) => React.ReactNode}
         value={userPermission}
         onChange={value =>
           onChange({

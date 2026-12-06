@@ -1,6 +1,9 @@
 import { createRoot } from 'react-dom/client';
 
-const previewAttachments = async function (options, extra?) {
+type PreviewProps = React.ComponentProps<typeof import('src/pages/kc/common/AttachmentsPreview').default>;
+type PreviewOptions = PreviewProps['options'] & { closeCallback?: (() => void) | undefined };
+
+const previewAttachments = async function (options: PreviewOptions, extra?: PreviewProps['extra']) {
   let container: HTMLDivElement | undefined;
   let root: ReturnType<typeof createRoot> | undefined;
   let closed = false;
@@ -42,7 +45,7 @@ export default previewAttachments;
  * 所以字段既有入参也有出参。
  */
 export const transformQiniuUrl = (
-  file,
+  file: string | string[],
   options: {
     index?: number;
     attachments?: unknown[];

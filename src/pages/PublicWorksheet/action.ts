@@ -1,4 +1,3 @@
-import localForage from 'localforage';
 import _ from 'lodash';
 import moment from 'moment';
 import qs from 'query-string';
@@ -26,6 +25,13 @@ import { FILL_STATUS, SYSTEM_FIELD_IDS } from './enum';
 import { getInfo } from './utils';
 import { canSubmitByLimitFrequency } from './utils';
 import type { FormControl } from 'src/utils/controlTypes';
+
+export async function loadPublicWorksheetCache() {
+  const { default: cache } = await import('localforage');
+  return cache;
+}
+
+type CachedField = { controlId: string; value: FormControl['value'] };
 
 function getVisibleControls(data) {
   const disabledControlIds = getDisabledControls(
@@ -418,7 +424,8 @@ export async function getFormData(data, status: string) {
 
   //自动填充未提交缓存内容
   if (cacheDraft) {
-    const localForageCache = await localForage.getItem(`cacheDraft_${shareId}`);
+    const cache = await loadPublicWorksheetCache();
+    const localForageCache = await cache.getItem<CachedField[]>(`cacheDraft_${shareId}`);
     const cacheFormData = localForageCache || [];
 
     if (cacheFormData.length) {
@@ -485,7 +492,8 @@ export async function getFormData(data, status: string) {
 
   //自动填充本地缓存内容
   if (cacheFieldData.isEnable) {
-    const localForageCache = await localForage.getItem(`cacheFieldData_${shareId}`);
+    const cache = await loadPublicWorksheetCache();
+    const localForageCache = await cache.getItem<CachedField[]>(`cacheFieldData_${shareId}`);
     const cacheFormData = localForageCache || [];
 
     if (cacheFormData.length) {

@@ -3,7 +3,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import { bool, func, string } from 'prop-types';
 import styled from 'styled-components';
-import { SvgIcon, UserHead, VerifyPasswordConfirm } from 'ming-ui';
+import { Icon, SvgIcon, UserHead, VerifyPasswordConfirm } from 'ming-ui';
 import homeAppAjax from 'src/api/homeApp';
 import BaseTrash from './BaseTrash';
 
@@ -127,7 +127,7 @@ export default function AppTrash(props) {
                 </span>,
               ]
             : [
-                <i key={'0'} className="icon icon-system Font24 textSecondary" />,
+                <Icon key={'0'} icon="system" className="Font24 textSecondary" />,
                 <span key={'1'} className="mLeft8 LineHeight24">
                   {_l('系统')}
                 </span>,
@@ -178,7 +178,7 @@ export default function AppTrash(props) {
           VerifyPasswordConfirm.confirm({
             title: (
               <div className="Bold" style={{ color: 'var(--color-error-text)' }}>
-                <i className="icon-error error" style={{ fontSize: '28px', marginRight: '8px' }}></i>
+                <Icon icon="error" className="error" style={{ fontSize: '28px', marginRight: '8px' }} />
                 {_l('将彻底删除应用 “%0”，请认证你的身份', app.appName)}
               </div>
             ),

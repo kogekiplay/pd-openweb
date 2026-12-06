@@ -78,10 +78,16 @@ const TABS = [
   },
 ];
 
-export default function BgPicker(props) {
+export default function BgPicker(props: {
+  themeColor: string;
+  config: { bgStyleValue?: string; bgColor?: string; gradient?: string; bgImageIndex?: number };
+  displaySetup?: { previewUrl?: string; imageUrl?: string } | undefined;
+  handleChangeDisplaySetup?: (config: Record<string, unknown>) => void;
+  onChange: (config: Record<string, unknown>) => void;
+}) {
   const { themeColor, config, onChange } = props;
   const { bgStyleValue } = config;
-  const [tab, setTab] = useState(bgStyleValue || TABS[0].value);
+  const [tab, setTab] = useState(bgStyleValue || TABS[0]!.value);
   const colorPickerRef = useRef<any>(undefined);
 
   const getBgStyle = () => {
@@ -104,7 +110,7 @@ export default function BgPicker(props) {
 
     if (bgStyleValue === 'custom') {
       const { displaySetup } = props;
-      const previewUrl = displaySetup.previewUrl || displaySetup.imageUrl;
+      const previewUrl = displaySetup!.previewUrl || displaySetup!.imageUrl;
       return { backgroundImage: `url(${previewUrl})`, backgroundSize: 'cover' };
     }
 

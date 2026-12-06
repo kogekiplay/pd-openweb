@@ -2,8 +2,8 @@ import _ from 'lodash';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export const isTimeControl = (value, controls: FormControl[] = []) => {
-  const data = _.find(controls, { controlId: value });
+export const isTimeControl = (value: string | number | undefined, controls: FormControl[] = []) => {
+  const data = _.find(controls, { controlId: value }) as FormControl | undefined;
 
   if (_.isEmpty(data)) {
     return (
@@ -13,9 +13,9 @@ export const isTimeControl = (value, controls: FormControl[] = []) => {
     );
   } else {
     return (
-      data.type === WIDGETS_TO_API_TYPE_ENUM.DATE ||
-      data.type === WIDGETS_TO_API_TYPE_ENUM.DATE_TIME ||
-      data.type === WIDGETS_TO_API_TYPE_ENUM.TIME
+      data!.type === WIDGETS_TO_API_TYPE_ENUM.DATE ||
+      data!.type === WIDGETS_TO_API_TYPE_ENUM.DATE_TIME ||
+      data!.type === WIDGETS_TO_API_TYPE_ENUM.TIME
     );
   }
 };
@@ -23,7 +23,7 @@ export const isTimeControl = (value, controls: FormControl[] = []) => {
 /**
  * 是否是数值和公式控件
  */
-export const isNumberControl = (type, isIncludeRecord = true) => {
+export const isNumberControl = (type: unknown, isIncludeRecord = true) => {
   if (
     type === WIDGETS_TO_API_TYPE_ENUM.NUMBER ||
     type === WIDGETS_TO_API_TYPE_ENUM.MONEY ||
@@ -40,21 +40,21 @@ export const isNumberControl = (type, isIncludeRecord = true) => {
 /**
  * 是否是数值&公式和检查框控件
  */
-export const isFormatNumber = type => {
+export const isFormatNumber = (type: unknown) => {
   return isNumberControl(type) || type === WIDGETS_TO_API_TYPE_ENUM.SWITCH || type === WIDGETS_TO_API_TYPE_ENUM.SCORE;
 };
 
 /**
  * 是否是关联记录
  */
-export const isRelateSheetControl = type => {
+export const isRelateSheetControl = (type: unknown) => {
   return type === WIDGETS_TO_API_TYPE_ENUM.RELATE_SHEET;
 };
 
 /**
  * 是否是地区控件
  */
-export const isAreaControl = type => {
+export const isAreaControl = (type: unknown) => {
   return (
     type === WIDGETS_TO_API_TYPE_ENUM.AREA_PROVINCE ||
     type === WIDGETS_TO_API_TYPE_ENUM.AREA_CITY ||
@@ -65,7 +65,7 @@ export const isAreaControl = type => {
 /**
  * 是否是选项控件
  */
-export const isOptionControl = type => {
+export const isOptionControl = (type: unknown) => {
   return (
     type === WIDGETS_TO_API_TYPE_ENUM.FLAT_MENU ||
     type === WIDGETS_TO_API_TYPE_ENUM.MULTI_SELECT ||
@@ -77,7 +77,7 @@ export const isOptionControl = type => {
 /**
  * 是否支持按照字段样式显示
  */
-export const isDisplayModes = type => {
+export const isDisplayModes = (type: unknown) => {
   return (
     isOptionControl(type) ||
     type === WIDGETS_TO_API_TYPE_ENUM.DEPARTMENT ||
@@ -89,7 +89,7 @@ export const isDisplayModes = type => {
 /**
  * 渲染字段样式内容
  */
-export const renderFieldStyleValue = (controlType, controlValue) => {
+export const renderFieldStyleValue = (controlType: number | undefined, controlValue: unknown) => {
   if (controlType === 29) {
     return _l('关联表');
   }

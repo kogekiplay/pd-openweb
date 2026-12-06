@@ -6,7 +6,7 @@ import cx from 'classnames';
 import { isEqual } from 'lodash';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import fixedDataController from 'src/api/fixedData';
 import { DropdownPlaceholder, SettingItem } from '../../../../styled';
@@ -128,7 +128,7 @@ export default function TelConfig({ data, onChange, globalSheetInfo = {} }) {
             <div className={cx('text', { textDisabled: !defaultCountry.name })}>
               {defaultCountry.name ? `+${defaultCountry.dialCode} ${defaultCountry.name}` : _l('请选择')}
             </div>
-            <i className="icon-arrow-down-border Font14 textTertiary"></i>
+            <Icon icon="arrow-down-border" className="Font14 textTertiary" />
           </DropdownPlaceholder>
         </Dropdown>
       </SettingItem>
@@ -154,7 +154,7 @@ export default function TelConfig({ data, onChange, globalSheetInfo = {} }) {
           <div className="title">
             {_l('常用的国家/地区')}
             <Tooltip placement="bottom" title={_l('常用的将优先显示在选择列表')}>
-              <i className="icon icon-help textDisabled Font15 mLeft5 pointer" />
+              <Icon icon="help" className="textDisabled Font15 mLeft5 pointer" />
             </Tooltip>
           </div>
           <div className="commonUseDisplay pointer" onClick={() => setVisible({ commonUseVisible: true })}>

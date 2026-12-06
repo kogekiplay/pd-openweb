@@ -13,7 +13,17 @@ import { useWidgetEvent } from '../../../core/useFormEventManager';
 import { dealUserRange, getUserValue } from '../../../core/utils';
 import QuickOperate from './QuickOperate';
 
-const UserSelect = props => {
+type Props = import('src/utils/controlTypes').FormControl & {
+  from?: number | undefined;
+  disabled?: boolean | undefined;
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  formItemId?: string | undefined;
+  formData?: import('src/utils/controlTypes').FormControl[] | undefined;
+  onChange: (value: string) => void;
+};
+
+const UserSelect = (props: Props) => {
   const {
     from,
     disabled,
@@ -62,7 +72,7 @@ const UserSelect = props => {
     }, []),
   );
 
-  const onSave = (users, replaceItem: SelectedEntityValue | undefined) => {
+  const onSave = (users: SelectedEntityValue[], replaceItem: SelectedEntityValue | undefined) => {
     const currentValue = currentValueRef.current;
 
     const newAccounts =
@@ -78,7 +88,7 @@ const UserSelect = props => {
     onChange(JSON.stringify(newAccounts));
   };
 
-  const removeUser = (accountId: string) => {
+  const removeUser = (accountId: string | undefined) => {
     const newValue = currentValue.filter(item => item.accountId !== accountId);
     onChange(JSON.stringify(newValue));
   };

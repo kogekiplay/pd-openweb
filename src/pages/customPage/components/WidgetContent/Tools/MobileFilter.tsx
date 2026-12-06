@@ -15,11 +15,24 @@ const showTyps = [
   },
 ];
 
-export default props => {
+type Widget = {
+  id?: string;
+  uuid?: string;
+  tabId?: string;
+  sectionId?: string;
+  mobile: { layout: { h?: number } };
+};
+type Props = {
+  widget: Widget;
+  updateWidget: (data: { widget: Widget; mobile: Widget['mobile'] }) => void;
+  renderItem: (props: { onClick: () => void }) => import('react').ReactNode;
+};
+
+export default (props: Props) => {
   const { widget, updateWidget, renderItem } = props;
   const height = _.get(widget.mobile, 'layout.h') || 1;
   const [dropdownVisible, setDropdownVisible] = useState(false);
-  const [placement, setPlacement] = useState('bottom');
+  const [placement, setPlacement] = useState<'top' | 'bottom'>('bottom');
 
   const onChangeHeight = (value: number) => {
     updateWidget({
@@ -43,7 +56,7 @@ export default props => {
         document.querySelector(`.${className}`),
         widget.sectionId || widget.tabId ? 'parentNode.parentNode.parentNode' : 'parentNode.parentNode',
       );
-      const tuneIcon = card.querySelector('.widgetContentTools .icon-tune');
+      const tuneIcon = (card as Element).querySelector('.widgetContentTools .icon-tune');
 
       if (container && tuneIcon) {
         const elementRect = tuneIcon.getBoundingClientRect();

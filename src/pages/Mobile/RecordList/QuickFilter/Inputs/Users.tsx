@@ -55,6 +55,14 @@ const UserItem = styled.span`
     display: inline-block;
     max-width: 180px;
   }
+  .icon-close {
+    position: relative;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+    }
+  }
 `;
 
 const emptyAvatar = _.get(md, 'global.FileStoreConfig.pictureHost')

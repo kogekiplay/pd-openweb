@@ -44,17 +44,24 @@ const ConfirmDialog = styled(Dialog)`
   }
 `;
 
-export default function OperateColumn(props) {
+export default function OperateColumn(props: {
+  pluginId: string;
+  source: number | string;
+  onDeleteSuccess: () => void;
+  projectId: string;
+  pluginType: string;
+  license?: import('react').ComponentProps<typeof ProductLicenseInfo>['license'];
+}) {
   const { pluginId, source, onDeleteSuccess, projectId, pluginType, license = {} } = props;
   const [visible, setVisible] = useState(false);
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [needVerifyPwd, setNeedVerifyPwd] = useState(false);
   const [password, setPassword] = useState('');
 
-  const pluginApi = pluginApiConfig[pluginType];
+  const pluginApi = pluginApiConfig[pluginType as keyof typeof pluginApiConfig];
 
   const onRemove = () => {
-    pluginApi.remove({ id: pluginId, source }, API_EXTENDS).then(res => {
+    pluginApi.remove({ id: pluginId, source }, API_EXTENDS).then((res: unknown) => {
       if (res) {
         alert(_l('删除成功'));
         setConfirmVisible(false);

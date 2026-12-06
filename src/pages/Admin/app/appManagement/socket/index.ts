@@ -11,12 +11,21 @@ const TYPES: Record<number, string> = {
   5: _l('文件处理'),
 };
 
+type AppTransferEvent = {
+  state: number;
+  type: number;
+  apps?: { name: string; appId: string }[];
+  id: string;
+  index?: number;
+  totalIndex?: number;
+};
+
 export default () => {
   if (!window.IM) return;
-  IM.socket.on('mdy_export', ({ state, type, apps = [], id, index, totalIndex }: { index?: number; [key: string]: any }) => {
+  IM.socket.on('mdy_export', ({ state, type, apps = [], id, index, totalIndex }: AppTransferEvent) => {
     let message = '';
     let description = '';
-    let action = '';
+    let action: '' | 'info' | 'success' | 'error' = '';
     let duration: 5 | null = null;
 
     if (state === 1) {
@@ -54,10 +63,10 @@ export default () => {
     });
   });
 
-  IM.socket.on('mdy_import', ({ state, type, apps = [], id, index, totalIndex }: { index?: number; [key: string]: any }) => {
+  IM.socket.on('mdy_import', ({ state, type, apps = [], id, index, totalIndex }: AppTransferEvent) => {
     let message = '';
     let description = '';
-    let action = '';
+    let action: '' | 'info' | 'success' | 'error' = '';
     let duration: 5 | null = null;
 
     if (state === 4) {

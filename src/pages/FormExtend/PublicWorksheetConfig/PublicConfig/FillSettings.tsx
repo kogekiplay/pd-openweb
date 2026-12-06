@@ -45,7 +45,20 @@ const ALERT_TEXT: Record<string, string> = {
   buttonName: _l('请填写按钮名称'),
 };
 
-export default function FillSettings(props) {
+type FillSettingsData = Pick<import('./models').PublicConfigState,
+  'needCaptcha' | 'smsVerification' | 'smsVerificationFiled' | 'smsSignature' | 'cacheDraft' |
+  'cacheFieldData' | 'extendSourceId' | 'weChatSetting' | 'titleFolded' | 'extendDatas'> & {
+  originalControls?: FormControl[] | undefined;
+  controls?: FormControl[] | undefined;
+};
+interface FillSettingsProps {
+  data: FillSettingsData;
+  projectId?: string | undefined;
+  projectName?: string | undefined;
+  setState: import('./models').PublicLinkSetter;
+}
+
+export default function FillSettings(props: FillSettingsProps) {
   const { data, setState, projectId, projectName } = props;
   const {
     needCaptcha,
@@ -53,15 +66,15 @@ export default function FillSettings(props) {
     smsVerificationFiled,
     smsSignature,
     cacheDraft,
-    cacheFieldData = {},
+    cacheFieldData = {} as NonNullable<FillSettingsData['cacheFieldData']>,
     originalControls = [],
     extendSourceId,
     weChatSetting,
     controls,
     titleFolded,
-    extendDatas = {},
+    extendDatas = {} as NonNullable<FillSettingsData['extendDatas']>,
   } = data;
-  const preFillDesc = safeParse(extendDatas.preFillDesc || '{}', 'object');
+  const preFillDesc = safeParse((extendDatas as { preFillDesc?: string | undefined }).preFillDesc || '{}', 'object');
 
   const [preFillDescVisible, setPreFillDescVisible] = useState(false);
   const [preFillDescData, setPreFillDescData] = useState(preFillDesc);
@@ -126,7 +139,7 @@ export default function FillSettings(props) {
           minHeight={200}
           dropdownPanelPosition={{ left: '0px', right: 'initial' }}
           data={preFillDescData.content || ''}
-          onSave={value => setPreFillDescData({ ...preFillDescData, content: value })}
+          onSave={(value: string) => setPreFillDescData({ ...preFillDescData, content: value })}
         />
         <div className="textPrimary Font13 mBottom8">
           <span className="Bold">{_l('按钮名称')}</span>
@@ -220,7 +233,7 @@ export default function FillSettings(props) {
                 <span className="mLeft20 textTertiary nowrap">{_l('短信签名：')}</span>
                 <SmsSignSet
                   projectId={projectId}
-                  onOk={value => setState({ smsSignature: value })}
+                  onOk={(value: string) => setState({ smsSignature: value })}
                   sign={smsSignature}
                   suffix={projectName}
                 />

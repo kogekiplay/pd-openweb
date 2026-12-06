@@ -7,6 +7,7 @@ import _ from 'lodash';
 import PropTypes from 'prop-types';
 import type {
   AnnotationType,
+  Compartment,
   EditorState,
   Extension,
   StateEffectType,
@@ -16,6 +17,7 @@ import type {
 } from '@codemirror/state';
 import type { DecorationSet, EditorView, ViewUpdate, WidgetType } from '@codemirror/view';
 import { Tooltip } from 'ming-ui/antd-components';
+import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { MODE } from './enum';
 import loadCodeMirror from './loadCodeMirror';
 import type { CodeMirrorModules } from './loadCodeMirror';
@@ -236,6 +238,7 @@ export default class TagTextarea extends React.Component<TagTextareaProps, { act
   marksField: StateField<DecorationSet> | undefined;
   forceRemark: StateEffectType<null> | undefined;
   heightRaf: number | null | undefined;
+  unsubscribeTheme: (() => void) | undefined;
 
   constructor(props: TagTextareaProps) {
     super(props);
@@ -253,6 +256,8 @@ export default class TagTextarea extends React.Component<TagTextareaProps, { act
   override componentWillUnmount() {
     this.unmounted = true;
     this.props.getRef?.(undefined);
+    this.unsubscribeTheme?.();
+    this.unsubscribeTheme = undefined;
 
     if (this.heightRaf) {
       cancelAnimationFrame(this.heightRaf);
@@ -271,16 +276,17 @@ export default class TagTextarea extends React.Component<TagTextareaProps, { act
 
     if (!this.cmcon) return;
 
-    loadCodeMirror(codeMirrorMode).then(cm => {
-      if (this.unmounted || !this.cmcon) return;
+    Promise.all([loadCodeMirror(codeMirrorMode), import('@lezer/highlight')])
+      .then(([cm, { tags }]) => {
+        if (this.unmounted || !this.cmcon) return;
 
-      const Widget = initCmGlobals(cm);
-      this.cm = cm;
+        const Widget = initCmGlobals(cm);
+        this.cm = cm;
 
-      const { EditorState, StateField, StateEffect, RangeSetBuilder } = cm.state;
-      const { EditorView, Decoration, keymap, lineNumbers: lineNumbersExt, placeholder: placeholderExt } = cm.view;
-      const { defaultKeymap, history, historyKeymap } = cm.commands;
-      const { syntaxHighlighting, defaultHighlightStyle } = cm.language;
+        const { Compartment: CmCompartment, EditorState, StateField, StateEffect, RangeSetBuilder } = cm.state;
+        const { EditorView, Decoration, keymap, lineNumbers: lineNumbersExt, placeholder: placeholderExt } = cm.view;
+        const { defaultKeymap, history, historyKeymap } = cm.commands;
+        const { syntaxHighlighting, defaultHighlightStyle, HighlightStyle } = cm.language;
 
       const nextValue = _.isUndefined(this.pendingValue) ? defaultValue : this.pendingValue;
 
@@ -358,12 +364,47 @@ export default class TagTextarea extends React.Component<TagTextareaProps, { act
       // CM5 的 mode 是全局注册 + 字符串引用，CM6 是显式的 LanguageSupport 值。
       // 染色也要显式挂：CM5 的颜色来自 codemirror.css 自带的默认主题，
       // 那份 CSS 已经不再引入了。
-      if (cm.lang) extensions.push(cm.lang, syntaxHighlighting(defaultHighlightStyle, { fallback: true }));
+      let highlightTheme: Compartment | undefined;
+      let lightHighlight: Extension | undefined;
+      let darkHighlight: Extension | undefined;
+      let isDark = isChartDarkMode();
+
+      if (cm.lang) {
+        highlightTheme = new CmCompartment();
+        lightHighlight = syntaxHighlighting(defaultHighlightStyle, { fallback: true });
+        darkHighlight = syntaxHighlighting(
+          HighlightStyle.define([
+            { tag: [tags.keyword, tags.operatorKeyword, tags.self], color: 'var(--color-mingo-light)' },
+            {
+              tag: [tags.tagName, tags.attributeName, tags.function(tags.variableName)],
+              color: 'var(--color-link-hover)',
+            },
+            { tag: [tags.string, tags.attributeValue, tags.regexp], color: 'var(--color-success-text)' },
+            { tag: [tags.number, tags.bool, tags.null, tags.atom], color: 'var(--color-warning-border)' },
+            { tag: tags.invalid, color: 'var(--color-error-text)' },
+            { tag: tags.comment, color: 'var(--color-text-tertiary)' },
+          ]),
+        );
+        extensions.push(cm.lang, highlightTheme.of(isDark ? darkHighlight : lightHighlight));
+      }
 
       this.view = new EditorView({
         state: EditorState.create({ doc: nextValue || '', extensions }),
         parent: this.cmcon,
       });
+
+      if (highlightTheme && lightHighlight && darkHighlight) {
+        this.unsubscribeTheme?.();
+        const themeCompartment = highlightTheme;
+        const lightExt = lightHighlight;
+        const darkExt = darkHighlight;
+        this.unsubscribeTheme = subscribeChartThemeChange(() => {
+          const nextDark = isChartDarkMode();
+          if (nextDark === isDark || !this.view) return;
+          isDark = nextDark;
+          this.view.dispatch({ effects: themeCompartment.reconfigure(isDark ? darkExt : lightExt) });
+        });
+      }
 
       // CM5 的 setSize('100%', h)。写成行内样式而不是 EditorView.theme，
       // 是因为 TagTextarea.less 里 `.tagInputarea:not(.autoHeight) .cm-editor`

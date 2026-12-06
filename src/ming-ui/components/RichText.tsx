@@ -270,7 +270,7 @@ const Wrapper = styled.div(
       border: 0px !important;
       &.ck-focused {
         background: var(--color-background-primary) !important;
-        border: 1px solid var(--color-white) !important;
+        border: 0px !important;
       }
     }
     .ck.ck-editor__editable.ck-blurred .ck-widget.ck-widget_selected, .ck.ck-editor__editable.ck-blurred .ck-widget.ck-widget_selected:hover{

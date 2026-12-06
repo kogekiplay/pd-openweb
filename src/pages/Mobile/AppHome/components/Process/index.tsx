@@ -3,7 +3,7 @@ import { useSetState } from 'react-use';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { LoadDiv } from 'ming-ui';
+import { Icon, LoadDiv } from 'ming-ui';
 import instanceVersionApi from 'src/pages/workflow/api/instanceVersion';
 import { getTodoCount } from 'src/pages/workflow/MyProcess/Entry';
 import EmptyStatus from '../EmptyStatus';
@@ -172,7 +172,7 @@ export default function Process(props) {
             }}
           >
             <span className="textSecondary mRight2 Font15 bold500">{_l('全部')}</span>
-            <i className="icon icon-navigate_next textDisabled Font18" />
+            <Icon icon="navigate_next" className="textDisabled Font18" />
           </div>
         </div>
         <div className="tabWrap flexRow">
@@ -249,7 +249,7 @@ export default function Process(props) {
           }}
         >
           <span className="textSecondary Font15 bold500">{_l('已完成')}</span>
-          <i className="icon icon-navigate_next textDisabled Font18" />
+          <Icon icon="navigate_next" className="textDisabled Font18" />
         </div>
       </div>
       <div className="flexRow">

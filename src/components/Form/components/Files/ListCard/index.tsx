@@ -9,7 +9,58 @@ import ResetNamePopup from '../ResetNamePopup';
 import { handleDownload, handleShare, loadImage } from '../utils';
 import './index.less';
 
-const ListCard = props => {
+type CardFile = import('src/utils/controlTypes').AttachmentValue & {
+  createTime?: moment.MomentInput;
+  createUserName?: string | undefined;
+  originalFileName?: string | undefined;
+};
+type FileHandler = (file: CardFile) => void;
+interface CardActions {
+  onDeleteMDFile?: FileHandler | undefined;
+  onOpenControlAttachmentInNewTab?: ((fileId: string | undefined, options?: { openAsPopup: boolean }) => void) | undefined;
+  onMDPreview?: FileHandler | undefined;
+  onAttachmentName?: ((id: string | undefined, name: string) => void) | undefined;
+  onDeleteKCFile?: FileHandler | undefined;
+  onDeleteFile?: FileHandler | undefined;
+  onResetNameFile?: ((id: string | undefined, name: string) => void) | undefined;
+  onKCPreview?: FileHandler | undefined;
+  onPreview?: FileHandler | undefined;
+  onTriggerMore?: FileHandler | undefined;
+}
+interface CardOptions extends CardActions {
+  isMdFile?: boolean | string | undefined;
+  isMobile?: boolean | undefined;
+  isDeleteFile?: boolean | undefined;
+  wpsEditUrl?: string | undefined;
+  allowShare?: boolean | undefined;
+  allowDownload?: boolean | undefined;
+  isMore?: boolean | undefined;
+  allowSort?: boolean | undefined;
+  allowEditName?: boolean | undefined;
+  recordId?: string | undefined;
+  controlId?: string | undefined;
+  DragHandle: React.ElementType;
+  masterData?: { controlId?: string; worksheetId?: string; recordId?: string } | undefined;
+  isSubListFile?: boolean | undefined;
+  isKc?: boolean | undefined;
+  browse?: boolean | undefined;
+  fileClassName?: string | undefined;
+  fileSize?: React.ReactNode;
+  isDownload?: boolean | undefined;
+  isUrlPreview?: boolean | undefined;
+  isPicture?: boolean | undefined;
+  url?: string | undefined;
+  attachmentContext?: Parameters<typeof handleShare>[2];
+}
+interface UploadCardData {
+  progress: string;
+  base: { fileName?: string | undefined; fileExt?: string | undefined };
+  ext?: string | undefined;
+}
+
+type CardProps = CardOptions & { data: CardFile };
+
+const ListCard = (props: CardProps) => {
   const {
     data,
     isMobile,
@@ -30,7 +81,7 @@ const ListCard = props => {
   const { isKc, browse, fileClassName, fileSize, isDownload, isUrlPreview } = props;
   const previewUrl = isUrlPreview
     ? data.previewUrl
-    : data.previewUrl.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, `imageView2/2/w/200/h/140`);
+    : data.previewUrl!.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, `imageView2/2/w/200/h/140`);
   const [dropdownVisible, setDropdownVisible] = useState(false);
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
@@ -39,7 +90,7 @@ const ListCard = props => {
 
   useEffect(() => {
     if (isPicture) {
-      loadImage(previewUrl)
+      loadImage(previewUrl!)
         .then()
         .catch(() => {
           setIsPicture(false);
@@ -106,9 +157,9 @@ const ListCard = props => {
     </Menu>
   );
 
-  const handlePreview = e => {
+  const handlePreview = (e: React.MouseEvent<HTMLElement>) => {
     e.stopPropagation();
-    browse ? onMDPreview(data) : alert(_l('您权限不足，无法预览，请联系管理员或文件上传者'), 3);
+    browse ? onMDPreview!(data) : alert(_l('您权限不足，无法预览，请联系管理员或文件上传者'), 3);
   };
 
   return (
@@ -153,7 +204,7 @@ const ListCard = props => {
                 <div className="cancelBtn mRight6" onClick={() => setDeleteConfirmVisible(false)}>
                   {_l('取消')}
                 </div>
-                <div className="deleteBtn mRight10" onClick={() => onDeleteMDFile(data)}>
+                <div className="deleteBtn mRight10" onClick={() => onDeleteMDFile!(data)}>
                   {_l('删除')}
                 </div>
               </Fragment>
@@ -165,7 +216,7 @@ const ListCard = props => {
                     isEdit={isEdit}
                     setIsEdit={setIsEdit}
                     onSave={(name: string) => {
-                      onAttachmentName(data.fileID, name);
+                      onAttachmentName!(data.fileID, name);
                     }}
                   >
                     <Tooltip title={_l('重命名')} placement="bottom">
@@ -205,7 +256,7 @@ const ListCard = props => {
                     popup={renderDropdownOverlay}
                     popupVisible={dropdownVisible}
                     onPopupVisibleChange={dropdownVisible => {
-                      dropdownVisible && !wpsEditUrl && props.onTriggerMore(data);
+                      dropdownVisible && !wpsEditUrl && props.onTriggerMore!(data);
                       setDropdownVisible(dropdownVisible);
                     }}
                     popupAlign={{
@@ -230,7 +281,7 @@ const ListCard = props => {
   );
 };
 
-const NotSaveListCard = props => {
+const NotSaveListCard = (props: CardProps) => {
   const { data, isMobile, allowSort } = props;
   const { onDeleteKCFile, onDeleteFile, onResetNameFile, onKCPreview, onPreview } = props;
   const { isKc, fileClassName, isPicture, fileSize, url, isUrlPreview } = props;
@@ -238,14 +289,14 @@ const NotSaveListCard = props => {
     ? data.viewUrl
     : isUrlPreview
       ? url
-      : url.indexOf('imageView2') > -1
-        ? url.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, 'imageView2/1/w/200/h/140')
-        : url + `${url.includes('?') ? '&' : '?'}imageView2/1/w/200/h/140`;
+      : url!.indexOf('imageView2') > -1
+        ? url!.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, 'imageView2/1/w/200/h/140')
+        : url + `${url!.includes('?') ? '&' : '?'}imageView2/1/w/200/h/140`;
   const [isEdit, setIsEdit] = useState(false);
 
   const handlePreview = () => {
     if (isEdit) return;
-    isKc ? onKCPreview(data) : onPreview(data);
+    isKc ? onKCPreview!(data) : onPreview!(data);
   };
 
   return (
@@ -277,7 +328,7 @@ const NotSaveListCard = props => {
               isEdit={isEdit}
               setIsEdit={setIsEdit}
               onSave={(name: string) => {
-                onResetNameFile(data.fileID, name);
+                onResetNameFile!(data.fileID, name);
               }}
             >
               <Tooltip title={_l('重命名')} placement="bottom">
@@ -291,7 +342,7 @@ const NotSaveListCard = props => {
             <div
               className="btnWrap pointer delete"
               onClick={() => {
-                isKc ? onDeleteKCFile(data) : onDeleteFile(data);
+                isKc ? onDeleteKCFile!(data) : onDeleteFile!(data);
               }}
             >
               <Icon className="textTertiary Font17" icon="trash" />
@@ -316,7 +367,7 @@ export const ListCardHeader = () => {
   );
 };
 
-export default props => {
+export default (props: CardOptions & { data: CardFile | UploadCardData }) => {
   const { data, ...otherProps } = props;
   const { isMdFile } = props;
 

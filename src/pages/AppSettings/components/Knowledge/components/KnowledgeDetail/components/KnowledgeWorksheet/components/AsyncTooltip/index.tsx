@@ -3,7 +3,14 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { fetchFilterData, formatFilterConditionToText } from '../../../../../../core/utils';
 import type { FormControl } from 'src/utils/controlTypes';
 
-const AsyncTooltip = props => {
+type FilterRequest = Parameters<typeof fetchFilterData>[0];
+interface AsyncTooltipProps extends FilterRequest {
+  filterConditions?: Parameters<typeof formatFilterConditionToText>[0] | undefined;
+  controls: FormControl[];
+  children: React.ReactNode;
+}
+
+const AsyncTooltip = (props: AsyncTooltipProps) => {
   const {
     filterId,
     worksheetId,
@@ -12,7 +19,7 @@ const AsyncTooltip = props => {
     controls,
     setWorksheetControlsMap,
     children,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
 
   const [loading, setLoading] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -28,7 +35,7 @@ const AsyncTooltip = props => {
   useEffect(() => {
     return () => {
       mountedRef.current = false;
-      clearTimeout(timerRef.current);
+      clearTimeout(timerRef.current!);
     };
   }, []);
 
@@ -51,7 +58,7 @@ const AsyncTooltip = props => {
         filterId,
         setWorksheetControlsMap,
         setFilterConditionsMap,
-      });
+      } as FilterRequest);
     } finally {
       setLoading(false);
       inFlightRef.current = false;
@@ -68,7 +75,7 @@ const AsyncTooltip = props => {
 
   const handleMouseLeave = () => {
     // 清理定时器
-    clearTimeout(timerRef.current);
+    clearTimeout(timerRef.current!);
     setVisible(false);
   };
 

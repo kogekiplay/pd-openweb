@@ -28,7 +28,7 @@ const SelectSheetWrap = styled.div`
   .tabNav {
     display: flex;
     padding-left: var(--space-5);
-    border-bottom: 1px solid --color-background-disabled;
+    border-bottom: 1px solid var(--color-border-secondary);
   }
   .navItem {
     margin-bottom: 0 !important;

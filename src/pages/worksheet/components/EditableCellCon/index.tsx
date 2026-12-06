@@ -19,7 +19,29 @@ const Con = styled.div`
   }
 `;
 
-function EditableCellCon(props) {
+interface EditableCellProps {
+  className?: string | undefined;
+  style?: React.CSSProperties | undefined;
+  error?: React.ReactNode;
+  iconName?: string | undefined;
+  iconClassName?: string | undefined;
+  isediting?: boolean | undefined;
+  popupContainer?: HTMLElement | null | undefined;
+  onIconClick?: React.MouseEventHandler<HTMLSpanElement> | undefined;
+  children?: React.ReactNode;
+  conRef?: React.RefCallback<HTMLDivElement> | React.RefObject<unknown> | null | undefined;
+  ref?: React.Ref<HTMLDivElement> | undefined;
+  iconRef?: React.RefCallback<HTMLSpanElement> | React.RefObject<unknown> | null | undefined;
+  hideOutline?: boolean | undefined;
+  clickAwayWrap?: boolean | undefined;
+  onClick?: React.MouseEventHandler<HTMLDivElement> | undefined;
+  onClickAwayExceptions?: string[] | undefined;
+  onClickAway?: ((target: Node) => void) | undefined;
+  editable?: boolean | undefined;
+  onClear?: (() => void) | undefined;
+}
+
+function EditableCellCon(props: EditableCellProps) {
   const {
     className,
     style,
@@ -46,7 +68,7 @@ function EditableCellCon(props) {
     <Trigger
       zIndex={99}
       popup={<div className="cellControlErrorTip">{error}</div>}
-      getPopupContainer={() => popupContainer}
+      getPopupContainer={() => popupContainer!}
       popupClassName="filterTrigger"
       popupVisible={!!error}
       autoDestroy
@@ -64,7 +86,7 @@ function EditableCellCon(props) {
         // 必须写成【块体】：React 19 把 callback ref 的返回值当作清理函数，
         // 简写体 `node => assign(node)` 会把赋值结果当 cleanup 返回，报
         // "Unexpected return value from a callback ref"。
-        ref={node => {
+        ref={(node: HTMLDivElement | null) => {
           if (typeof conRef === 'function') conRef(node);
           else if (conRef) conRef.current = node;
 
@@ -79,14 +101,14 @@ function EditableCellCon(props) {
           // iconRef 仅唯一绑定在外层 .editIcon 容器上，避免原先编辑/清空双 <i> 共用同一 ref 导致引用被隐藏的 .clearbtn 覆盖；
           // ClickAway 通过 node.contains(target) 判定点击边界，挂在容器上同时覆盖编辑图标、清空图标与按钮内边距。
           <span
-            ref={iconRef}
+            ref={iconRef as React.Ref<HTMLSpanElement>}
             className={cx('editIcon textTertiary hoverColorPrimary', { canClear: !!onClear })}
             onClick={e => {
               e.stopPropagation();
               if (onClear) {
                 onClear();
               } else {
-                onIconClick(e);
+                onIconClick!(e);
               }
             }}
           >
@@ -112,7 +134,7 @@ function EditableCellCon(props) {
   );
 }
 
-export default props => {
+export default (props: EditableCellProps) => {
   const Comp = props.clickAwayWrap ? ClickAway.wrap(EditableCellCon) : EditableCellCon;
   return <Comp {...props} />;
 };

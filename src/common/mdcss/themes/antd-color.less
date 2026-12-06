@@ -77,7 +77,7 @@
    选中/禁用也从「父级类 + inner 子元素」变成同一个元素上的
    .ant-checkbox-checked / .ant-checkbox-disabled。
    类名一个都没报错、构建也不受影响，只是深色主题下这几条全落空 ——
-   复选框会退回 antd 默认的白底，在 #222 的面板上变成一排白方块。
+   复选框会退回 antd 默认的白底，在深灰卡片底的面板上变成一排白方块。
    （结构是渲染两版 DOM 实测对出来的，不是照文档推的。） */
 .ant-checkbox-wrapper {
   color: var(--color-text-primary) !important;
@@ -243,11 +243,11 @@
 
   /* antd 5 删掉了 .ant-popover-arrow-content 这个类，箭头也从 .ant-popover-content
      里挪到了 .ant-popover 直下，改成用 CSS 变量上色：
-       .ant-popover { --antd-arrow-background-color: #ffffff }
+       .ant-popover { --antd-arrow-background-color: 纯白底 }
        .ant-popover .ant-popover-arrow::before { background: var(--antd-arrow-background-color) }
      所以原来那两条（给 .ant-popover-arrow-content 设底色、再用 ::before 铺一层
      同色渐变盖住 v4 的阴影接缝）在 v5 下一个元素都匹配不到 —— 不报错、不影响构建、
-     tsc 也看不见，只有深色主题下气泡底是 #222 而箭头还留在 antd 默认的 #ffffff，
+     tsc 也看不见，只有深色主题下气泡底是深灰卡片底而箭头还留在 antd 默认的纯白底，
      变成一个白色小三角。本仓没有配 antd 的 theme token，箭头不会自己跟着走。
      v5 改设这个变量即可，两条旧规则合并成这一行。
      特异性 (0,1,0) 与 antd 的 (0,1,0) 并列，但 cssinjs 以 prependQueue 插在
@@ -540,9 +540,7 @@
   [data-theme='dark'] & {
     /* antd 6: .ant-tooltip-content > .ant-tooltip-inner 两层合并成 .ant-tooltip-container */
     .ant-tooltip-container {
-      box-shadow:
-        0 0 0 1px var(--color-overlay-paper-4),
-        0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: var(--shadow-lg);
     }
   }
 }

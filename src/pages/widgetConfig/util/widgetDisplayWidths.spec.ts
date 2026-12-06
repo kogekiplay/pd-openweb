@@ -109,6 +109,7 @@ const imports = {
   react: React,
   'react/jsx-runtime': require('react/jsx-runtime'),
   lodash,
+  'ming-ui': { Icon: () => null },
   'src/api/worksheet': {
     getWorksheetInfo: () => {
       throw new Error('Unexpected request in editor preview');

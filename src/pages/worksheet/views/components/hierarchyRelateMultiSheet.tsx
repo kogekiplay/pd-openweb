@@ -85,7 +85,7 @@ const InputWrap = styled.div`
   align-items: center;
   width: 100%;
   padding: 0 var(--space-3);
-  border-bottom: 1px solid --color-background-disabled;
+  border-bottom: 1px solid var(--color-border-secondary);
   input {
     line-height: 32px;
     border: none;

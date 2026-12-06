@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { sum } from 'lodash';
 import type { FormControl } from 'src/utils/controlTypes';
 
-function getDefaultWidth(control: FormControl) {
+function getDefaultWidth(control: TableColumn) {
   if ((control.type === 2 || control.type === 1) && control.attribute === 1) {
     return 350;
   }
@@ -10,14 +10,23 @@ function getDefaultWidth(control: FormControl) {
   return 150;
 }
 
-export default function useTableWidth(props) {
-  const { width, xIsScroll, visibleControls = [], sheetColumnWidths = {} }: { visibleControls: FormControl[]; [key: string]: any } = props;
+type TableColumn = Pick<FormControl, 'controlId' | 'width' | 'appendWidth' | 'attribute'> & { type?: number | string | undefined };
+
+type Props = {
+  width: number;
+  xIsScroll?: boolean | undefined;
+  visibleControls?: readonly TableColumn[] | undefined;
+  sheetColumnWidths?: Record<string, number> | undefined;
+};
+
+export default function useTableWidth(props: Props) {
+  const { width, xIsScroll, visibleControls = [], sheetColumnWidths = {} } = props;
   const sumControlWidth = useCallback(
-    controls =>
+    (controls: readonly TableColumn[]) =>
       sum(
         controls.map(
-          (control: FormControl) =>
-            (sheetColumnWidths[control.controlId] ||
+          (control: TableColumn) =>
+            (sheetColumnWidths[control.controlId!] ||
               control.width ||
               ((control.type === 2 || control.type === 1) && control.attribute === 1 && 350) ||
               0) + (control.appendWidth || 0),
@@ -26,7 +35,7 @@ export default function useTableWidth(props) {
     [sheetColumnWidths],
   );
   const summedWidth = useMemo(
-    () => sumControlWidth(visibleControls.map((c: FormControl) => ({ ...c, width: c.width || getDefaultWidth(c) }))),
+    () => sumControlWidth(visibleControls.map((c: TableColumn) => ({ ...c, width: c.width || getDefaultWidth(c) }))),
     [visibleControls, sheetColumnWidths],
   );
   const averageWidth = useMemo(
@@ -35,7 +44,7 @@ export default function useTableWidth(props) {
       Math.floor(
         (width - sumControlWidth(visibleControls)) /
           visibleControls.filter(
-            (c: FormControl) => !(sheetColumnWidths[c.controlId] || c.width || ((c.type === 2 || c.type === 1) && c.attribute === 1)),
+            (c: TableColumn) => !(sheetColumnWidths[c.controlId!] || c.width || ((c.type === 2 || c.type === 1) && c.attribute === 1)),
           ).length,
       ),
     [width, summedWidth],
@@ -45,7 +54,7 @@ export default function useTableWidth(props) {
       const control = visibleControls[index] || {};
       return (
         (control.width ||
-          sheetColumnWidths[control.controlId] ||
+          sheetColumnWidths[control.controlId!] ||
           ((control.type === 2 || control.type === 1) && control.attribute === 1 && 350) ||
           (!xIsScroll && averageWidth) ||
           getDefaultWidth(control)) + (control.appendWidth || 0)

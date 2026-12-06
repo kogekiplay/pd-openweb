@@ -25,7 +25,38 @@ const BottomLine = styled.div`
   border-bottom: 1px solid var(--color-border-secondary);
 `;
 
-function TableContainer(props) {
+type RelateTableProps = import('worksheet/components/RelateRecordTable').RelateRecordTableProps;
+type SectionControl = RelateTableProps['control'] & { child?: RelateTableProps['formData'] };
+type SectionCountChange = NonNullable<RelateTableProps['onCountChange']>;
+interface SectionProps extends Pick<RelateTableProps, 'isCharge' | 'appId' | 'worksheetId' | 'recordId' | 'sheetSwitchPermit' | 'isDraft'> {
+  from?: number | undefined;
+  disabled?: boolean | undefined;
+  tabControls?: SectionControl[] | undefined;
+  widgetStyle?: object | undefined;
+  controlProps?: { sideVisible?: boolean | undefined; addRefreshEvents?: unknown } | undefined;
+  tabControlProp?: {
+    isSplit?: boolean | undefined;
+    setSplit?: ((split: boolean) => void) | undefined;
+    scrollToTable?: (() => void) | undefined;
+    beginDrag?: React.MouseEventHandler<HTMLDivElement> | undefined;
+    formWidth?: number | undefined;
+    updateRelateRecordTableCount?: ((id: string, count: number | undefined, options: { changed: boolean | undefined }) => void) | undefined;
+    formdata?: RelateTableProps['formData'];
+    recordbase?: unknown;
+    relateRecordData?: unknown;
+    setRelateNumOfControl?: RelateTableProps['setRelateNumOfControl'];
+    onRelateRecordsChange?: unknown;
+    updateWorksheetControls?: RelateTableProps['updateWorksheetControls'];
+  } | undefined;
+  renderForm?: ((controls: SectionControl['child']) => React.ReactNode) | undefined;
+  showSplitIcon?: boolean | undefined;
+  activeTabControlId?: string | undefined;
+  setActiveTabControlId: (id: string) => void;
+  hasCommon?: boolean | undefined;
+  triggerCustomEvent: (control: SectionControl & { triggerType: string }) => void;
+}
+
+function TableContainer(props: Omit<RelateTableProps, 'control'> & { control: SectionControl & { from?: number | undefined }; formdata?: RelateTableProps['formData']; disabled?: boolean | undefined }) {
   const {
     isCharge,
     appId,
@@ -60,7 +91,7 @@ function TableContainer(props) {
   );
 }
 
-export default function WidgetSection(props) {
+export default function WidgetSection(props: SectionProps) {
   const {
     from,
     disabled,
@@ -97,7 +128,7 @@ export default function WidgetSection(props) {
   } = tabControlProp;
   const activeControl = _.find(tabControls, i => i.controlId === activeTabControlId) || tabControls[0];
   const [version, setVersion] = useState(Math.random());
-  const $sectionControls = useRef([]);
+  const $sectionControls = useRef<SectionControl[]>([]);
 
   // 上下布局时只有一个标签页时隐藏，左右布局直接隐藏
   const hideTab =
@@ -135,18 +166,18 @@ export default function WidgetSection(props) {
   }, [tabControls.length]);
 
   const renderContent = () => {
-    if (activeControl.type === 52) {
+    if (activeControl!.type === 52) {
       return (
         <div className="customFieldsContainer" style={isSplit ? { margin: 0, padding: '0 var(--space-3)' } : {}}>
-          {activeControl.desc && (
-            <div className="textTertiary WordBreak pLeft12 pRight12 mTop12">{activeControl.desc}</div>
+          {activeControl!.desc && (
+            <div className="textTertiary WordBreak pLeft12 pRight12 mTop12">{activeControl!.desc}</div>
           )}
-          {renderForm(activeControl.child)}
+          {(renderForm(activeControl!.child) as React.ReactNode)}
         </div>
       );
     }
 
-    if (_.includes([29, 51], activeControl.type)) {
+    if (_.includes([29, 51], activeControl!.type)) {
       // 列表多条
       return (
         <TableContainer
@@ -160,7 +191,7 @@ export default function WidgetSection(props) {
             recordId,
             formWidth,
             isSplit,
-            control: { ...activeControl, ...controlProps, from },
+            control: { ...activeControl!, ...controlProps, from },
             sideVisible: controlProps.sideVisible,
             sheetSwitchPermit,
             addRefreshEvents: controlProps.addRefreshEvents,
@@ -172,16 +203,16 @@ export default function WidgetSection(props) {
             onRelateRecordsChange,
             updateWorksheetControls,
           }}
-          onCountChange={(newCount, changed) => {
-            updateRelateRecordTableCount(activeControl.controlId, newCount, { changed });
+          onCountChange={(newCount: Parameters<SectionCountChange>[0], changed: Parameters<SectionCountChange>[1]) => {
+            updateRelateRecordTableCount(activeControl!.controlId!, newCount, { changed });
             if (changed) {
-              props.triggerCustomEvent({ ...activeControl, triggerType: ADD_EVENT_ENUM.CHANGE });
+              props.triggerCustomEvent({ ...activeControl!, triggerType: ADD_EVENT_ENUM.CHANGE });
             }
 
             setVersion(Math.random());
           }}
           onUpdateCell={() => {
-            props.triggerCustomEvent({ ...activeControl, triggerType: ADD_EVENT_ENUM.CHANGE });
+            props.triggerCustomEvent({ ...activeControl!, triggerType: ADD_EVENT_ENUM.CHANGE });
           }}
         />
       );

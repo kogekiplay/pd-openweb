@@ -1,4 +1,5 @@
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { SYSTEM_FIELD_TO_TEXT } from 'src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/config.js';
 import { SYSTEM_CONTROL } from '../../config/widget';
 import { CommonDisplay, EditModelWrap } from '../../styled';
@@ -26,7 +27,7 @@ export default function RelateSheet({ data = {}, isTab }) {
       return (
         <CommonDisplay>
           <div className="intro">
-            <i className="icon-add"></i>
+            <Icon icon="add" />
             <span>{_l('记录')}</span>
           </div>
         </CommonDisplay>
@@ -38,7 +39,7 @@ export default function RelateSheet({ data = {}, isTab }) {
       return (
         <CommonDisplay>
           <div>{hint}</div>
-          <i className="icon-expand_more"></i>
+          <Icon icon="expand_more" />
         </CommonDisplay>
       );
     }

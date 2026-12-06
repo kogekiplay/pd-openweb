@@ -61,8 +61,8 @@ export default function RowHeadForSelectRecords({
           disabled={!data.length}
           size="small"
           noMargin
-          clearselected={data.length && selectedRowIds.length && !isAllSelected}
-          checked={isAllSelected}
+          clearselected={(data.length && selectedRowIds.length && !isAllSelected) as boolean}
+          checked={isAllSelected as boolean}
           onClick={() => {
             if (selectedRowIds.length) {
               onUpdateSelectedRowIds([]);
@@ -78,9 +78,9 @@ export default function RowHeadForSelectRecords({
   return (
     <Con className={className} style={style}>
       {type === 0 ? (
-        <Checkbox checked={checked} noMargin size="small" onClick={() => onToggleSelect(row.rowid, rowIndex)} />
+        <Checkbox checked={checked as boolean | undefined} noMargin size="small" onClick={() => onToggleSelect(row.rowid, rowIndex)} />
       ) : (
-        <Radio checked={checked} noMargin size="small" onClick={() => onToggleSelect(row.rowid, rowIndex)} />
+        <Radio checked={checked as boolean} noMargin size="small" onClick={() => onToggleSelect(row.rowid, rowIndex)} />
       )}
     </Con>
   );

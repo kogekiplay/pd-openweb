@@ -51,7 +51,14 @@ const Wrap = styled.div`
 // 只能输入数字、字母、中划线（前端校验）
 // 重复校验（点击确定按钮，或失焦时校验） 提示：此名称已被占用
 // 不能和HAP地址冲突（点击确定按钮，或失焦时校验，提示：此名称和系统地址冲突，请重新输入
-export default function EditPortalUrlDialog(props) {
+export default function EditPortalUrlDialog(props: {
+  onOk: (suffix: string, url: string) => void;
+  onCancel: () => void;
+  urlPre: string;
+  appId: string;
+  urlSuffix: string;
+  show?: boolean | undefined;
+}) {
   const { onOk, onCancel, urlPre, appId } = props;
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [{ urlSuffix, loading, errStr }, setState] = useSetState({
@@ -60,8 +67,8 @@ export default function EditPortalUrlDialog(props) {
     errStr: '',
   });
 
-  const verify = str => {
-    if (!str.match(/[\d|\w]/g) || str.match(/[\d|\w]/g).length < 4) {
+  const verify = (str: string) => {
+    if (!str.match(/[\d|\w]/g) || str.match(/[\d|\w]/g)!.length < 4) {
       setState({
         errStr: _l('至少包含4位字母或数字'),
       });
@@ -80,7 +87,7 @@ export default function EditPortalUrlDialog(props) {
     }
   };
 
-  const editAddressSuffix = _.debounce(cb => {
+  const editAddressSuffix = _.debounce((cb: (url: string) => void) => {
     externalPortalAjax
       .editCustomAddressSuffix({
         appId,
@@ -162,7 +169,7 @@ export default function EditPortalUrlDialog(props) {
             autoComplete="off"
             className="flex"
             value={urlSuffix}
-            maxLength={'60'} //最大60个字
+            maxLength={'60' as unknown as number} //最大60个字
             ref={inputRef}
             onChange={e => {
               const str = e.target.value.trim().replace(/[^\w-]|_/gi, '');

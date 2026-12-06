@@ -2,6 +2,7 @@ import React from 'react';
 import { shallowEqual } from 'react-redux';
 import _ from 'lodash';
 import moment from 'moment';
+import { Icon } from 'ming-ui';
 import groupController from 'src/api/group';
 import * as actions from 'src/pages/chat/redux/actions';
 import store from 'src/redux/configureStore';
@@ -125,12 +126,12 @@ export default class GroupValidate extends React.Component<any, any> {
         {result.isMember ? (
           <div className="group-btns">
             <div className="group-btn group-send bgColorPrimary" onClick={this.handleOpenChat}>
-              <i className="icon-replyto"></i>
+              <Icon icon="replyto" />
               {_l('发消息')}
             </div>
             {result.isPost ? (
               <div className="group-btn group-feed" onClick={this.handleOpenFeed}>
-                <i className="icon-dynamic-empty"></i>
+                <Icon icon="dynamic-empty" />
                 {_l('群组动态')}
               </div>
             ) : undefined}

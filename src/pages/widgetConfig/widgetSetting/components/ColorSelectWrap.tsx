@@ -4,8 +4,13 @@ import { ColorPicker, Icon } from 'ming-ui';
 import { SCORE_COLORS_LIST } from '../../config/score';
 import { SelectColorWrap } from './SplitLineConfig/style';
 
-export default function ColorSelectWrap({ color: activeColor, handleChange }) {
-  const [customColor, setCustomColor] = useState([]);
+interface ColorSelectProps {
+  color?: string | undefined;
+  handleChange: (value: string) => void;
+}
+
+export default function ColorSelectWrap({ color: activeColor, handleChange }: ColorSelectProps) {
+  const [customColor, setCustomColor] = useState<string[]>([]);
   const [addColor, setAddColor] = useState('');
   const customMax = 9;
 
@@ -23,12 +28,12 @@ export default function ColorSelectWrap({ color: activeColor, handleChange }) {
               <ColorPicker
                 dynamicColor
                 value={addColor || 'var(--color-text-primary)'}
-                onChange={value => {
+                onChange={(value: string) => {
                   setAddColor(value);
                 }}
                 handleClose={() => {
                   if (addColor) {
-                    let newCustomColor = [].concat([addColor]).concat(customColor);
+                    let newCustomColor = ([] as string[]).concat([addColor]).concat(customColor);
                     newCustomColor = newCustomColor.slice(0, customMax);
                     setCustomColor(newCustomColor);
                     setAddColor('');

@@ -49,7 +49,14 @@ export const handleDeleteRecord = ({ worksheetId, recordId, onDeleteSuccess }: {
   });
 };
 
-export const handleShareRecord = ({ switchPermit, recordBase, controls, rowData }) => {
+interface RecordShareProps {
+  switchPermit: Parameters<typeof isOpenPermit>[1];
+  recordBase: Parameters<typeof getWorksheetShareUrl>[0] & Parameters<typeof getRecordUrl>[0];
+  controls: Parameters<typeof getTitleTextFromControls>[0];
+  rowData: Parameters<typeof getTitleTextFromControls>[1];
+}
+
+export const handleShareRecord = ({ switchPermit, recordBase, controls, rowData }: RecordShareProps) => {
   const publicShare = isOpenPermit(permitList.recordShareSwitch, switchPermit, recordBase.viewId);
   const innerShare = isOpenPermit(permitList.embeddedLink, switchPermit, recordBase.viewId);
 

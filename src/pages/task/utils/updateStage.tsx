@@ -5,7 +5,15 @@ import { htmlEncodeReg } from 'src/utils/common';
 import { returnCustonValue } from './utils';
 
 // 更新阶段视图下的任务列表自定义数据自动更新
-export default (taskId: string, controls) => {
+interface StageControl {
+  type?: number | undefined;
+  value?: string | undefined;
+  controlName?: string | undefined;
+  unit?: string | undefined;
+  enumDefault?: number | undefined;
+}
+
+export default (taskId: string, controls: StageControl[]) => {
   const { viewType, folderId } = Store.getState().task.taskConfig;
 
   if (viewType === 2 && folderId) {
@@ -66,7 +74,7 @@ export default (taskId: string, controls) => {
         foregroundColor = 'var(--color-success)';
       }
 
-      const root = createRoot($li.find('.listStageCustomItemStar')[0]);
+      const root = createRoot($li.find('.listStageCustomItemStar')[0]!);
 
       root.render(
         <Score

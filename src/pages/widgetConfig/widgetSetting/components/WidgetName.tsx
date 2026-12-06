@@ -7,16 +7,16 @@ import { SettingItem } from '../../styled';
 import { isSheetDisplay } from '../../util';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../util/setting';
 
-export default function WidgetName(props) {
+export default function WidgetName(props: { title?: import('react').ReactNode; data?: import('src/utils/controlTypes').FormControl | undefined; onChange: (value: Record<string, unknown>) => void; isRecycle?: boolean | undefined }) {
   const { title = _l('字段名称'), data = {}, onChange, isRecycle } = props;
   const { type, controlName, controlId = '' } = data;
   const hidetitle = getAdvanceSetting(data, 'hidetitle');
-  const $ref = useRef(null);
+  const $ref = useRef<import('antd').InputRef>(null);
   const showHiden = !(isSheetDisplay(data) || type === 52);
 
   useEffect(() => {
     if ($ref.current && !isRecycle) {
-      const $dom = $ref.current.input;
+      const $dom = $ref.current.input!;
 
       if (controlId.includes('-')) {
         $dom.setSelectionRange(0, $dom.value.length);
@@ -54,7 +54,7 @@ export default function WidgetName(props) {
           }
         }}
         onChange={e => onChange({ controlName: e.target.value })}
-        maxLength="255"
+        maxLength={"255" as unknown as number}
       />
     </SettingItem>
   );

@@ -64,16 +64,25 @@ const Wrap = styled.div`
   }
 `;
 
-export default props => {
+type ButtonTitleStyles = Partial<import('../../../configTypes').CustomPageTitleStyles>;
+type ButtonConfig = { titleStyles?: ButtonTitleStyles | undefined };
+interface ButtonStyleProps {
+  widgetBtnSetting: { title?: string | undefined; explain?: string | undefined; config?: ButtonConfig | undefined };
+  setSetting: (patch: Partial<ButtonStyleProps['widgetBtnSetting']>) => void;
+  appPkg: { iconColor?: string | null | undefined };
+  config?: ButtonConfig | undefined;
+}
+
+export default (props: ButtonStyleProps) => {
   const { widgetBtnSetting, setSetting, appPkg, config: customPageConfig = {} } = props;
   const { iconColor } = appPkg;
   const { title, explain, config } = widgetBtnSetting;
   const pageTitleStyles = customPageConfig.titleStyles || {};
   const { titleStyles = { ...defaultTitleStyles, textAlign: 'center' } } = config || {};
-  const newTitleStyles = pageTitleStyles.index >= titleStyles.index ? pageTitleStyles : titleStyles;
+  const newTitleStyles = pageTitleStyles.index! >= titleStyles.index! ? pageTitleStyles : titleStyles;
   const { color } = replaceTitleColor(newTitleStyles, iconColor);
 
-  const handleChange = data => {
+  const handleChange = (data: ButtonTitleStyles) => {
     setSetting({
       config: {
         ...config,
@@ -104,7 +113,7 @@ export default props => {
               sysColor={true}
               themeColor={iconColor}
               value={color}
-              onChange={value => {
+              onChange={(value: string) => {
                 const data = { color: value };
                 handleChange(data);
               }}

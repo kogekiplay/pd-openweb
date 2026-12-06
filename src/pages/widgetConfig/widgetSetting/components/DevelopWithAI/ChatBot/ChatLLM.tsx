@@ -84,7 +84,7 @@ const Avatar = styled.div`
   overflow: hidden;
   .icon-ai1 {
     font-size: var(--font-md);
-    color: var(--color-white);
+    color: var(--color-mingo);
   }
   img {
     width: 100%;

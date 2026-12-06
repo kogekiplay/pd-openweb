@@ -26,12 +26,35 @@ const DialogFooter = styled.div`
   }
 `;
 
-export default function SelectOptionList(props) {
+type OptionList = {
+  name?: string;
+  collectionId?: string;
+  options?: import('src/utils/controlTypes').ControlOption[];
+  colorful?: boolean;
+  enableScore?: boolean;
+};
+type CompleteOptionList = OptionList & {
+  name: string;
+  options: NonNullable<OptionList['options']>;
+  colorful: boolean;
+  enableScore: boolean;
+};
+
+export default function SelectOptionList(props: {
+  globalSheetInfo: { projectId?: string | undefined; appId?: string | undefined };
+  onOk: (result: { app: string | undefined; listId: string | undefined; listItem: CompleteOptionList }) => void;
+  onCancel: () => void;
+}) {
   const { globalSheetInfo, onOk, onCancel } = props;
   const { projectId, appId } = globalSheetInfo;
   const [apps] = useGetApps({ projectId });
   const [visible, setVisible] = useState(false);
-  const [{ app, list, listId, listItem }, setInfo] = useSetState({ app: appId, list: [], listId: '', listItem: {} });
+  const [{ app, list, listId, listItem }, setInfo] = useSetState<{
+    app: string | undefined;
+    list: OptionList[];
+    listId: string | undefined;
+    listItem: OptionList | undefined;
+  }>({ app: appId, list: [], listId: '', listItem: {} });
 
   const getList = useCallback(() => {
     if (!app) return;
@@ -93,7 +116,7 @@ export default function SelectOptionList(props) {
           <div className="text hoverText textTertiary pointer" onClick={onCancel}>
             {_l('取消')}
           </div>
-          <Button disabled={!listId} onClick={() => onOk({ app, listId, listItem })}>
+          <Button disabled={!listId} onClick={() => onOk({ app, listId, listItem } as Parameters<typeof onOk>[0])}>
             {_l('确定')}
           </Button>
         </div>

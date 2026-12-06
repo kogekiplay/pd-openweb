@@ -9,8 +9,17 @@ const TextareaWrapper = styled(Textarea)`
   }
 `;
 
-export default class AppFixStatus extends Component<any, any> {
-  constructor(props) {
+type Props = {
+  appId: string;
+  projectId: string;
+  fixed?: boolean | undefined;
+  fixRemark?: string | undefined;
+  onCancel: () => void;
+  onChangeStatus: (status: { fixed: boolean; fixRemark: string }) => void;
+};
+
+export default class AppFixStatus extends Component<Props, { fixRemark: string }> {
+  constructor(props: Props) {
     super(props);
     this.state = {
       fixRemark: props.fixRemark || '',
@@ -18,7 +27,7 @@ export default class AppFixStatus extends Component<any, any> {
   }
   override componentDidMount() {
     let appFixTextarea = document.getElementById('appFixTextarea');
-    appFixTextarea.focus();
+    appFixTextarea!.focus();
   }
   handleCloseFix = () => {
     const { appId, projectId, onCancel, onChangeStatus } = this.props;
@@ -108,7 +117,7 @@ export default class AppFixStatus extends Component<any, any> {
           value={fixRemark}
           className="Font13"
           placeholder={_l('简短说明维护原因，预计恢复时间...')}
-          onChange={value => {
+          onChange={(value: string) => {
             this.setState({ fixRemark: value });
           }}
         />

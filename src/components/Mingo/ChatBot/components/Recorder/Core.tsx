@@ -16,7 +16,15 @@ function secondToMMSS(seconds: number) {
 
 const AUTO_STOP_TIME = 60 * 1000;
 
-const Core = forwardRef(
+interface RecorderCoreProps {
+  authConfig: Parameters<typeof useRecorder>[0]['authConfig'];
+  updateStatus?: ((status: string) => void) | undefined;
+  onStop?: (() => void) | undefined;
+  updateRecognizedText?: ((text: string) => void) | undefined;
+}
+type RecorderControls = Pick<ReturnType<typeof useRecorder>, 'start' | 'stop'>;
+
+const Core = forwardRef<RecorderControls, RecorderCoreProps>(
   ({ authConfig, updateStatus = () => {}, onStop = () => {}, updateRecognizedText = () => {} }, ref) => {
     const { status, recognizedText, volume, recordTime, start, stop } = useRecorder({
       onStop,

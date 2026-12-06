@@ -1,7 +1,7 @@
 import type { FormControl } from 'src/utils/controlTypes';
 
 import { Fragment } from 'react';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../util/setting';
 
@@ -34,7 +34,7 @@ export default function SheetDealDataType({ data, onChange }: { data: FormContro
         >
           <span style={{ marginRight: '4px' }}>{_l('在显示表单前先获取输入')}</span>
           <Tooltip placement="bottom" title={tip[0]}>
-            <i className="icon-help textTertiary Font16"></i>
+            <Icon icon="help" className="textTertiary Font16" />
           </Tooltip>
         </Checkbox>
       </div>
@@ -46,7 +46,7 @@ export default function SheetDealDataType({ data, onChange }: { data: FormContro
         >
           <span style={{ marginRight: '4px' }}>{_l('获取后直接提交表单')}</span>
           <Tooltip placement="bottom" title={tip[1]}>
-            <i className="icon-help textTertiary Font16"></i>
+            <Icon icon="help" className="textTertiary Font16" />
           </Tooltip>
         </Checkbox>
       </div>

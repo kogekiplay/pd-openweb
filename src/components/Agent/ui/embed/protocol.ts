@@ -1,3 +1,5 @@
+type AskReplyData = { answers?: readonly ({ skipped?: boolean } | null | undefined)[] };
+
 // 「嵌入数据」协议的纯逻辑层（不依赖任何 React 组件），供服务层（agentService）与组件层（index.js）共用。
 // 协议：把结构化产物以 ```mingo_embed_data_<suffix>\n<json>\n``` 的代码块落进消息文本。
 export const EMBED_LANGUAGE_PREFIX = 'mingo_embed_data_';
@@ -25,20 +27,22 @@ export const SILENT_EMBED_SUFFIXES = [TRIGGER_BUILD_SUMMARY_SUFFIX];
 
 // ask_reply 全部跳过：用户对所有提问都点了「跳过」，回传无信息量。
 // 按设计稿「全部跳过时直接发送，界面中不显示」——照常发给 AI，但该 ask_reply 整段不渲染。
-export function isAskReplyAllSkipped(suffix: string, data) {
+export function isAskReplyAllSkipped(suffix: string, data: unknown) {
   if (suffix !== ASK_REPLY_SUFFIX) return false;
-  const answers = data && Array.isArray(data.answers) ? data.answers : [];
+  const answers = data && Array.isArray((data as AskReplyData).answers)
+    ? (data as AskReplyData).answers!
+    : [];
 
   return answers.length > 0 && answers.every(a => a && a.skipped);
 }
 
 // 该 embed 段是否应整段静默（不进消息 parts）：系统触发类后缀，或全部跳过的 ask_reply。
-export function isSilentEmbedSegment(suffix: string, data) {
+export function isSilentEmbedSegment(suffix: string, data: unknown) {
   return SILENT_EMBED_SUFFIXES.includes(suffix) || isAskReplyAllSkipped(suffix, data);
 }
 
 // 解析 fence：命中前缀、后缀已登记、JSON 可解析为非空对象 → { suffix, data }；否则 null。
-export function parseEmbed(language: string, code) {
+export function parseEmbed(language: string, code: string) {
   if (typeof language !== 'string' || !language.startsWith(EMBED_LANGUAGE_PREFIX)) return null;
 
   const suffix = language.slice(EMBED_LANGUAGE_PREFIX.length);
@@ -73,7 +77,7 @@ export function extractEmbedSegments(text?: string): EmbedSegment[] {
 
   while ((match = fenceRe.exec(text))) {
     const [full, language, code] = match;
-    const embed = parseEmbed(language.trim(), code.trim());
+    const embed = parseEmbed(language!.trim(), code!.trim());
 
     if (!embed) continue; // 非已登记 embed：留作普通文本，不切分
 

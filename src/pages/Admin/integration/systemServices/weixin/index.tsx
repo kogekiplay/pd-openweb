@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import cx from 'classnames';
 import copy from 'src/utils/copyToClipboard';
 import _ from 'lodash';
-import { Button, Dialog, LoadDiv } from 'ming-ui';
+import { Button, Dialog, Icon, LoadDiv } from 'ming-ui';
 import Ajax from 'src/api/project';
 import { getRequest, pathCompletion } from 'src/utils/common';
 import Config from '../../../config';
@@ -237,8 +237,9 @@ export default class WeiXin extends Component<any, any> {
       <div className="orgManagementWrap adminWeiXinContainer" ref={this.props.ref}>
         <div className="orgManagementHeader">
           <span className="Font17 Bold">
-            <i
-              className="icon-backspace Font22 hoverColorPrimary pointer mRight10"
+            <Icon
+              icon="backspace"
+              className="Font22 hoverColorPrimary pointer mRight10"
               onClick={() => {
                 if (currentAppId) {
                   this.setState({ currentAppId: '' });
@@ -254,7 +255,7 @@ export default class WeiXin extends Component<any, any> {
               _l('授权中...')
             ) : (
               <span>
-                <i className="icon-add mRight4" />
+                <Icon icon="add" className="mRight4" />
                 {_l('绑定服务号')}
               </span>
             )}

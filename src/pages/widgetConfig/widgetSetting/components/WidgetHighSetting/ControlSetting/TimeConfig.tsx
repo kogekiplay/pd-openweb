@@ -3,7 +3,7 @@ import { useSetState } from 'react-use';
 import { Dropdown } from 'antd';
 import cx from 'classnames';
 import styled from 'styled-components';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { DropdownContent, DropdownPlaceholder } from '../../../../styled';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../../../util/setting';
@@ -89,7 +89,7 @@ export default function TimeConfig(props) {
             placement="bottom"
             title={_l('用于控制时间选择器上的分钟按多少间隔显示，但依然可手动输入任意分钟数')}
           >
-            <i className="icon-help tipsIcon textTertiary Font16 pointer"></i>
+            <Icon icon="help" className="tipsIcon textTertiary Font16 pointer" />
           </Tooltip>
         </Checkbox>
       </div>
@@ -116,7 +116,7 @@ export default function TimeConfig(props) {
         >
           <DropdownPlaceholder className={cx({ active: timeIntervalVisible })} color="var(--color-text-primary)">
             {_l('%0分钟', timeinterval)}
-            <i className="icon-arrow-down-border Font16 textTertiary"></i>
+            <Icon icon="arrow-down-border" className="Font16 textTertiary" />
           </DropdownPlaceholder>
         </Dropdown>
       )}

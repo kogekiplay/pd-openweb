@@ -129,7 +129,7 @@ const ImportWrap = styled.div`
         font-size: var(--font-md);
         font-family: FZLanTingHeiS;
         font-weight: 600;
-        color: --color-text-inverse;
+        color: var(--color-text-inverse);
         &.notAllowed {
           cursor: not-allowed;
         }

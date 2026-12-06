@@ -7,7 +7,9 @@ import OtherSettings from './OtherSettings';
 import { Con } from './style';
 import SubmitButtonSettings from './SubmitButtonSettings';
 
-function SubmitFormSetting(props) {
+type Props = { worksheetId?: string | undefined; worksheetInfo?: { appId?: string | undefined; views?: readonly import('worksheet/types').WorksheetView[] | undefined } | undefined };
+
+function SubmitFormSetting(props: Props) {
   const { worksheetId } = props;
   const { appId } = _.get(props, 'worksheetInfo') || {};
   const [{ advancedSetting, loading }, setState] = useSetState({
@@ -40,7 +42,7 @@ function SubmitFormSetting(props) {
     };
   }, [appId, worksheetId]);
 
-  const onChangeSetting = data => {
+  const onChangeSetting = (data: Record<string, unknown>) => {
     setState({ advancedSetting: { ...advancedSetting, ...data } });
     sheetAjax
       .editWorksheetSetting({

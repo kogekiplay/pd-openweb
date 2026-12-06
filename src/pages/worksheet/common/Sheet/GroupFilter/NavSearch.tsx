@@ -3,7 +3,15 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { Icon } from 'ming-ui';
 
-export default function (props) {
+interface NavSearchProps {
+  isOpenGroup: boolean;
+  keywords?: string | undefined;
+  setKeywords: (value: string) => void;
+  updateFilter: (value: string) => void;
+  changeGroupStatus: (value: boolean) => void;
+}
+
+export default function (props: NavSearchProps) {
   const { isOpenGroup, keywords, setKeywords, updateFilter } = props;
   const inputRef = useRef<HTMLInputElement | null>(null);
   const handleSearch = useMemo(

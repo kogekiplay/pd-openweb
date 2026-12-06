@@ -37,8 +37,10 @@ const TOOLS_ITEM = styled.span`
   }
 `;
 
+type WorkflowAgentTool = { type: keyof typeof AGENT_TOOLS; configs: Array<{ nodeId: string }> };
+
 export default class Agent extends Component<any, any> {
-  constructor(props) {
+  constructor(props: Readonly<object>) {
     super(props);
   }
 
@@ -73,11 +75,11 @@ export default class Agent extends Component<any, any> {
                   : item.appId)}
           </span>
           <div className="flexRow mTop2" style={{ flexWrap: 'wrap' }}>
-            {item.tools.map((o, index: number) => {
+            {item.tools.map((o: WorkflowAgentTool, index: number) => {
               const tool = AGENT_TOOLS[o.type];
               const { status } =
                 workflowTestRunning[
-                  `${processId}_${item.id}_${_.includes([5, 6], o.type) ? o.configs[0].nodeId : tool.name}`
+                  `${processId}_${item.id}_${_.includes([5, 6], o.type) ? o.configs[0]!.nodeId : tool.name}`
                 ] || {};
 
               return (

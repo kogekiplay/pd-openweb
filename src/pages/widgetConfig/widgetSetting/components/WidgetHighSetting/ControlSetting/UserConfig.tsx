@@ -3,7 +3,7 @@ import { Dropdown } from 'antd';
 import cx from 'classnames';
 import update from 'immutability-helper';
 import _ from 'lodash';
-import { Dropdown as MingDropdown } from 'ming-ui';
+import { Dropdown as MingDropdown, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { dialogSelectDept, dialogSelectOrgRole, dialogSelectUser } from 'ming-ui/functions';
 import { DropdownContent, SettingItem } from '../../../../styled';
@@ -167,7 +167,7 @@ export default function UserConfig(props) {
             handleRemove(item);
           }}
         >
-          <i className="icon-close" />
+          <Icon icon="close" />
         </div>
       </FieldInfo>
     );
@@ -185,7 +185,7 @@ export default function UserConfig(props) {
                 '用户通讯录指当前操作人的通讯录；组织通讯录指当前组织的通讯录。此外，使用部门作为选择范围时，所设置部门及所有子部门中的人员可选；使用组织角色作为选择范围时，所设置角色下的所有人员可选。',
               )}
             >
-              <i className="icon-help textTertiary Font16 Hand mLeft4"></i>
+              <Icon icon="help" className="textTertiary Font16 Hand mLeft4" />
             </Tooltip>
           </div>
 

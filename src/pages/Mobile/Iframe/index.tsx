@@ -9,13 +9,15 @@ const data: Record<string, { url: string; title: string }> = {
   },
 };
 
-export default class Iframe extends Component<any, any> {
-  constructor(props) {
+type Props = { match: { params: { alias: string } } };
+
+export default class Iframe extends Component<Props, object> {
+  constructor(props: Props) {
     super(props);
   }
   override render() {
     const { alias } = this.props.match.params;
-    const { url, title } = data[alias];
+    const { url, title } = data[alias]!;
     return (
       <Fragment>
         <DocumentTitle title={title} />

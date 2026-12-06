@@ -53,7 +53,14 @@ const GROUP_TYPES = [
   },
 ];
 
-function CreateGroup(props) {
+type GroupDialogProps = {
+  visible?: boolean | undefined;
+  projectId?: string | null | undefined;
+  onClose: () => void;
+  callback?: (result: { projectId?: string | undefined; groupId?: string | undefined }) => void;
+};
+
+function CreateGroup(props: GroupDialogProps) {
   const { visible, projectId, onClose, callback } = props;
   const currentProject = projectId ? { projectId } : getCurrentProject(localStorage.getItem('currentProjectId'));
   const initialDepartment: { department: DepartmentChoice | undefined } = { department: undefined };
@@ -75,16 +82,16 @@ function CreateGroup(props) {
     setState,
   ] = useSetState({
     type: 0,
-    name: undefined,
+    name: undefined as string | undefined,
     orgId: currentProject.projectId,
     lastOrgId: currentProject.projectId,
-    avatar: undefined,
+    avatar: undefined as string | undefined,
     isApproval: true,
     isOfficial: false,
     hideOfficial: false,
     disabledCreate: false,
     ...initialDepartment,
-    avatarName: undefined,
+    avatarName: undefined as string | undefined,
     createLoading: false,
   });
 
@@ -202,7 +209,7 @@ function CreateGroup(props) {
             avatar || `${md.global.FileStoreConfig.pictureHost}/GroupAvatar/default.png?imageView2/1/w/100/h/100/q/90`
           }
         />
-        <SelectAvatarTrigger onChange={value => setState(value)}>
+        <SelectAvatarTrigger onChange={(value: { avatar: string; avatarName?: string | undefined }) => setState(value)}>
           <span className="colorPrimary mLeft12 Hand">{_l('修改')}</span>
         </SelectAvatarTrigger>
       </div>
@@ -299,6 +306,6 @@ function CreateGroup(props) {
   );
 }
 
-export default function createGroup(props) {
+export default function createGroup(props: Omit<GroupDialogProps, 'onClose'>) {
   functionWrap(CreateGroup, props);
 }

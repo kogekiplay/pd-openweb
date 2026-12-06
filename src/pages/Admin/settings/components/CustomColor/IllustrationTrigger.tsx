@@ -21,7 +21,7 @@ const GuildWrap = styled.div`
   }
 `;
 
-function IllustrationTrigger(props) {
+function IllustrationTrigger(props: { type: keyof typeof CUSTOM_ILLUSTRATION; children: import('react').ReactElement }) {
   const { type, children } = props;
 
   return (

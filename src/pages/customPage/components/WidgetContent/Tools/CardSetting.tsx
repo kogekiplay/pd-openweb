@@ -4,24 +4,36 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { TabsSettingPopover } from './styled.js';
 
-const Content = props => {
+type CardConfig = { showTitle?: boolean | undefined; showType?: number | undefined; name?: string | undefined;
+  desc?: string | undefined; isEdit?: boolean | undefined };
+type CardChartData = Pick<CardConfig, 'name' | 'desc'> & { displaySetup?: { showTitle?: boolean | undefined } | undefined };
+interface CardSettingProps<Widget extends { config?: CardConfig | undefined }> {
+  widget: Widget;
+  widgetType?: string | undefined;
+  updateWidget: (data: { widget: Widget; config: CardConfig }) => void;
+  getChartData?: (() => CardChartData) | undefined;
+  setChartData?: ((data: CardChartData) => void) | undefined;
+  renderItem: () => React.ReactNode;
+}
+
+const Content = <Widget extends { config?: CardConfig | undefined }>(props: CardSettingProps<Widget>) => {
   const { widget, updateWidget } = props;
   const { widgetType, getChartData, setChartData } = props;
   const { config = {} } = widget;
-  const isView = ['view'].includes(widgetType);
+  const isView = ['view'].includes(widgetType!);
   const showTitle = _.get(config, 'showTitle') ?? true;
   const name = _.get(config, 'name') || '';
   const desc = _.get(config, 'desc') || '';
   const showType = _.get(config, 'showType') ?? 2;
 
-  const handleChangeConfig = data => {
+  const handleChangeConfig = (data: CardConfig) => {
     if (!isView && _.isUndefined(data.isEdit)) {
       data.isEdit = true;
     }
 
     if (data.isEdit && getChartData) {
       const chartData = getChartData();
-      setChartData({
+      setChartData!({
         name: data.name ?? name,
         desc: data.desc ?? desc,
         displaySetup: {
@@ -95,7 +107,7 @@ const Content = props => {
           });
         }}
       />
-      {['analysis'].includes(widgetType) && (
+      {['analysis'].includes(widgetType!) && (
         <div className="flexRow valignWrapper mTop15 mBottom10">
           <div className="bold mRight10">{_l('显示方式')}</div>
           <div className="typeSelect flex flexRow valignWrapper">
@@ -120,7 +132,7 @@ const Content = props => {
 
 let isEdit = false;
 
-export default props => {
+export default <Widget extends { config?: CardConfig | undefined }>(props: CardSettingProps<Widget>) => {
   const { renderItem } = props;
   const [popoverVisible, setPopoverVisible] = useState(false);
 
