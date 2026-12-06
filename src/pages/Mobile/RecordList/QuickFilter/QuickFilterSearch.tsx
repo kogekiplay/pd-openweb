@@ -39,8 +39,8 @@ const FilterWrapper = styled.div`
   background-color: var(--color-background-primary);
   padding: 10px;
   border-radius: 50%;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;

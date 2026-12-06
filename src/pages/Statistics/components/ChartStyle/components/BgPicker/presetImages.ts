@@ -1,4 +1,4 @@
-const presetImageLoaders = {
+const presetImageLoaders: Record<number, () => Promise<typeof import('*.jpg')>> = {
   1: () => import('./images/1.jpg'),
   2: () => import('./images/2.jpg'),
   3: () => import('./images/3.jpg'),
@@ -17,7 +17,7 @@ const presetImageLoaders = {
   16: () => import('./images/16.jpg'),
 };
 
-const presetImageCache = {};
+const presetImageCache: Record<number, string> = {};
 
 export const normalizePresetImageIndex = (index: number) => {
   const value = Number(index);
@@ -32,11 +32,11 @@ export const loadPresetImage = (index: number) => {
   }
 
   if (presetImageCache[normalizedIndex]) {
-    return Promise.resolve(presetImageCache[normalizedIndex]);
+    return Promise.resolve(presetImageCache[normalizedIndex]!);
   }
 
-  return presetImageLoaders[normalizedIndex]().then(module => {
-    const image = module.default || module;
+  return presetImageLoaders[normalizedIndex]!().then(module => {
+    const image = (module.default || module) as string;
     presetImageCache[normalizedIndex] = image;
     return image;
   });

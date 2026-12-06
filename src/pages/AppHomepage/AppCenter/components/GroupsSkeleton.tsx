@@ -10,7 +10,7 @@ const Row = styled.div`
 const Cell = styled.div`
   ${({ width }) => (width ? `width: ${width}px;` : 'width: 100%;')}
   height: 17px;
-  border-radius: 17px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-background-secondary);
 `;
 

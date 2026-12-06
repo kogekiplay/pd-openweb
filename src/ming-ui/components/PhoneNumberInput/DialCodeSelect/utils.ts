@@ -79,8 +79,8 @@ export const getRegionName = (iso2?: string, locale?: LocaleTag): string => {
   if (isZhLocale(resolvedLocale)) {
     const labels = isZhHantLocale(resolvedLocale) ? ZH_HANT_REGION_LABELS : ZH_HANS_REGION_LABELS;
 
-    if (labels[region]) {
-      return labels[region];
+    if (labels[region as keyof typeof labels]) {
+      return labels[region as keyof typeof labels];
     }
   }
 

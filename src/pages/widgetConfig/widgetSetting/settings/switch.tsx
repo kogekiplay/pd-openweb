@@ -74,8 +74,8 @@ export default function Switch({ data, onChange }: { data: FormControl; onChange
                           // 左格要看起来像「标签」而不是第二个输入框。
                           // 原来的 addon 走 .ant-input-group-addon，本仓主题把它设成
                           // --color-background-primary；普通 Input 走的是
-                          // --color-background-input。浅色下两者都是 #ffffff、看不出区别，
-                          // 深色下分别是 #161616 / #222222 —— 不补这行，深色主题里左格会跟
+                          // --color-background-input。浅色下两者都是纯白、看不出区别，
+                          // 深色下底面与输入框面有明暗阶差 —— 不补这行，深色主题里左格会跟
                           // 右边输入框同色，失去「这是标签」的视觉区分。
                           background: 'var(--color-background-primary)',
                         }}

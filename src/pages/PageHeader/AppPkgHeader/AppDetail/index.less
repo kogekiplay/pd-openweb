@@ -216,10 +216,8 @@
      `:has(.appPkgHeaderWrap)` 让这条规则只在应用头栏**真的渲染出来**时才生效，
      设置页在场时容器保持 column，那一帧就不会歪。
      （`:has` 的浏览器门槛比本仓已经在用的 `color-mix()` 还低，不引入新的兼容包袱。） */
-  @supports selector(:has(*)) {
-    #containerWrapper:has(.appPkgHeaderWrap) {
-      flex-direction: row !important;
-    }
+  #containerWrapper:has(.appPkgHeaderWrap) {
+    flex-direction: row !important;
   }
   .appPkgHeaderWrap {
     height: 100%;

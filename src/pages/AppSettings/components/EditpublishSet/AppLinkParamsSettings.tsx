@@ -3,7 +3,7 @@ import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Checkbox } from 'ming-ui';
+import { Icon, Checkbox } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import copy from 'src/utils/copyToClipboard';
 
@@ -12,7 +12,7 @@ const LinkParamSettings = styled.div`
   padding: 19px var(--space-5);
   box-sizing: border-box;
   background-color: var(--color-background-primary);
-  box-shadow: 0px 3px 12px 1px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-lg);
 `;
 
 type LinkParamKey = 's' | 'td' | 'ss' | 'ch' | 'ac';
@@ -76,7 +76,7 @@ export default function AppLinkParamsSettings(props: { url?: string | undefined;
           </div>
           <Tooltip placement="bottom" title={_l('新窗口打开')}>
             <span className="Font14 textTertiary mLeft6 hoverText" onClick={() => window.open(appLinkUrl)}>
-              <i className="icon icon-task-new-detail" />
+              <Icon icon="task-new-detail" />
             </span>
           </Tooltip>
         </div>

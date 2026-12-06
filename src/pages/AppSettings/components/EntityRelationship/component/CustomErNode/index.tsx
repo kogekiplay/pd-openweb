@@ -21,7 +21,7 @@ const TIPS = [_l('焦点'), _l('编辑表单')];
 const Menu = styled.ul`
   width: 160px;
   background: var(--color-background-primary);
-  box-shadow: 0px 4px 20px 1px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-lg);
   border-radius: var(--radius-sm);
   padding: 6px 0;
   li {

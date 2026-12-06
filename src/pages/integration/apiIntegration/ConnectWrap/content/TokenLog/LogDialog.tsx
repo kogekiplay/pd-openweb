@@ -21,7 +21,7 @@ const Wrap = styled.div`
       margin: 0 18px;
       padding: 0 var(--space-5) 10px;
       box-sizing: border-box;
-      border-bottom: 3px solid rgba(0, 0, 0, 0);
+      border-bottom: 3px solid transparent;
       &.isCur {
         color: var(--color-primary-text);
         border-bottom: 3px solid var(--color-primary);

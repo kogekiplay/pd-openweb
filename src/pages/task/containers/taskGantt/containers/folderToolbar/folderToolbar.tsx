@@ -18,6 +18,7 @@ import {
   updateDataSource,
 } from '../../redux/actions';
 import './folderToolbar.less';
+import { Icon } from 'ming-ui';
 
 const ClickAwayable = ClickAway;
 
@@ -186,7 +187,7 @@ class FolderToolbar extends Component<FolderToolbarProps, FolderToolbarState> {
             onClick={() => this.setState({ showOperator: !this.state.showOperator })}
           >
             <span>{this.getTaskStatusName()}</span>
-            <i className="Font12 icon-arrow-down-border" />
+            <Icon icon="arrow-down-border" className="Font12" />
           </span>
         </span>
 
@@ -241,7 +242,7 @@ class FolderToolbar extends Component<FolderToolbarProps, FolderToolbarState> {
 
         <Tooltip title={_l('展开层级')}>
           <span className="folderGanttLevelBtn pointer" onClick={evt => this.showTaskLevel(evt)}>
-            <i className="icon-task-show-tree Font15" />
+            <Icon icon="task-show-tree" className="Font15" />
           </span>
         </Tooltip>
 
@@ -267,7 +268,7 @@ class FolderToolbar extends Component<FolderToolbarProps, FolderToolbarState> {
             className="Right pointer mRight20 folderStaticGantt colorPrimary"
             onClick={() => this.switchGanttDialogVisible()}
           >
-            <i className="Font16 icon-gantt_chart mRight5" />
+            <Icon icon="gantt_chart" className="Font16 mRight5" />
             {_l('甘特图')}
           </span>
         )}

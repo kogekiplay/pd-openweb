@@ -289,6 +289,7 @@ async function verifyMobileRuntime(
     write('cookies', 'globalThis.cookieBooted = true;');
     write('vendors', 'globalThis.vendorsBooted = true;');
     write('globals', 'globalThis.globalsBooted = true;');
+    write('css', '');
     write('recordAi', 'globalThis.highlight = require("prismjs"); module.exports = require("markdown-it")("record AI");');
     fs.writeFileSync(path.join(directory, configPath), `globalThis.routes = {
       ${Object.entries(routes).map(([name, request]) =>
@@ -326,7 +327,7 @@ async function verifyMobileRuntime(
       context: directory,
       mode: 'production',
       entry: {
-        cookies: './cookies.js', vendors: './vendors.js', globals: './globals.js', css: './globals.js',
+        cookies: './cookies.js', vendors: './vendors.js', globals: './globals.js', css: './css.js',
         ...Object.fromEntries(Object.entries(entryNames).map(([name, key]) => [key, `./${name}.js`])),
       },
       resolve: { alias: Object.fromEntries([
@@ -339,7 +340,7 @@ async function verifyMobileRuntime(
         publicPath: '/dist/singleExtractModules/pack/',
       },
       optimization: { ...optimization, concatenateModules: false },
-      plugins: [...plugins.filter(plugin => plugin && plugin.constructor === Object), coreStyles],
+      plugins: [...plugins.filter(plugin => plugin && (plugin.constructor === Object || plugin.constructor.name === 'ShareFactoryChunks')), coreStyles],
     };
     const { compilation } = await compile(config);
 
@@ -434,7 +435,11 @@ async function verifyMobileRuntime(
       }
     }
     await assert.rejects(
-      compile({ ...config, optimization: { ...config.optimization, splitChunks: false, removeAvailableModules: false } }),
+      compile({
+        ...config,
+        optimization: { ...config.optimization, splitChunks: false, removeAvailableModules: false },
+        plugins: config.plugins?.filter(plugin => plugin?.constructor.name !== 'ShareFactoryChunks') ?? [],
+      }),
       /VerifyMobileRouteChunks: .* repeats factory/,
     );
     fs.appendFileSync(path.join(directory, 'App.js'), '\nmodule.exports = require("markdown-it");');

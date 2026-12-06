@@ -10,7 +10,7 @@ const CreateKnowledgeBtnContainer = styled.div`
   justify-content: center;
   padding: 0 var(--space-4);
   height: 36px;
-  border-radius: 36px;
+  border-radius: var(--radius-pill);
   font-size: var(--font-md);
   font-weight: 700;
   color: var(--color-text-inverse);

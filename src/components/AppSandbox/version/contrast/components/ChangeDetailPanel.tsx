@@ -26,7 +26,7 @@ const Panel = styled.div`
   height: 560px;
   overflow: hidden;
   border: 1px solid var(--color-border-secondary);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background-color: var(--color-background-primary);
 `;
 

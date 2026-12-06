@@ -9,7 +9,7 @@ const DRAWER_STYLES = { body: { padding: 'var(--space-5) var(--space-6)' } };
 const Description = styled.div`
   margin-bottom: 28px;
   padding: 14px var(--space-3);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--color-background-secondary);
 `;
 

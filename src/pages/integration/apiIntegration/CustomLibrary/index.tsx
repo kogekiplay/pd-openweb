@@ -74,10 +74,10 @@ const Content = styled.div`
     padding: var(--space-6) var(--space-6) 0;
     cursor: pointer;
     &:hover {
-      box-shadow: rgba(0, 0, 0, 0.16) 0 2px 5px;
+      box-shadow: var(--shadow-sm);
     }
     &.null {
-      color: var(--color-border-secondary);
+      color: var(--color-text-disabled);
       font-size: 60px;
     }
     .listItemHeader {

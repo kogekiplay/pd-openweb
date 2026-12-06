@@ -1,7 +1,7 @@
 import { forwardRef, Fragment, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { arrayOf, bool, func, number, shape, string } from 'prop-types';
 import styled from 'styled-components';
-import { Dialog } from 'ming-ui';
+import { Icon, Dialog } from 'ming-ui';
 import WorkSheetFilter from 'worksheet/common/WorkSheetFilter';
 import Pagination from 'worksheet/components/Pagination';
 import SearchInput from 'worksheet/components/SearchInput';
@@ -11,7 +11,7 @@ const Con = styled.div`
   height: 62px;
   display: flex;
   align-items: center;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.09) !important;
+  border-bottom: 1px solid var(--color-border-secondary) !important;
   margin: 0 -24px;
   padding: 0 var(--space-6);
   .queryInput {
@@ -198,7 +198,7 @@ function Header(props, ref) {
           </Fragment>
         )}
         <Close onClick={onCancel}>
-          <i className="icon icon-close" />
+          <Icon icon="close" />
         </Close>
       </Operate>
     </Con>

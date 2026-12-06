@@ -4,7 +4,7 @@ import _ from 'lodash';
 import { CreateNode, MembersName, NodeOperate } from '../components';
 
 export default class Approval extends Component<any, any> {
-  constructor(props) {
+  constructor(props: Approval['props']) {
     super(props);
   }
 

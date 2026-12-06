@@ -14,7 +14,7 @@ const Con = styled.div`
     margin-top: -2px;
   }
   .addFilter {
-    border-radius: 36px !important;
+    border-radius: var(--radius-pill) !important;
     padding: 0 var(--space-4) !important;
     background-color: var(--color-primary);
     &:hover {

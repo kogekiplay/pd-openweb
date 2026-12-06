@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Button, Skeleton } from 'ming-ui';
+import { Icon, Button, Skeleton } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import FilterDetailName from 'worksheet/common/WorkSheetFilter/components/FilterDetailName';
 import saveTemplateConfirm from 'src/pages/Print/components/SaveDia/saveTemplateConfirm';
@@ -40,7 +40,7 @@ const Header = styled.div`
   padding: 0 var(--space-6) 0 3px;
   height: 50px;
   background: var(--color-background-primary);
-  box-shadow: 0px 1px 4px 1px rgba(0, 0, 0, 0.1608);
+  box-shadow: var(--shadow-sm);
   z-index: 2;
   display: flex;
   align-items: center;
@@ -292,7 +292,7 @@ export default function PrintQrBarCode(props) {
     <Con className="doNotTriggerClickAway">
       <Header>
         <span className="backIcon" onClick={onClose}>
-          <i className="icon icon-backspace"></i>
+          <Icon icon="backspace" />
         </span>
         {mode === 'newTemplate' && <span className="Font16 Bold mRight6">{_l('新建模板')}</span>}
         {mode === 'editTemplate' && <span className="Font16 Bold mRight6">{_l('编辑模板')}</span>}

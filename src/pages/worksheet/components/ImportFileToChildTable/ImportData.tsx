@@ -4,7 +4,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { arrayOf, func, number, shape, string } from 'prop-types';
 import styled from 'styled-components';
-import { Button, Dropdown } from 'ming-ui';
+import { Icon, Button, Dropdown } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import UploadFile from 'worksheet/components/DialogImportExcelCreate/DialogUpload/UploadFile';
 import { usePasteText } from 'worksheet/hooks';
@@ -27,7 +27,7 @@ const Header = styled.div`
   line-height: 52px;
   text-align: center;
   position: relative;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.09);
+  border-bottom: 1px solid var(--color-border-secondary);
   .title {
     position: absolute;
     font-weight: 500;
@@ -410,7 +410,7 @@ function PasteEdit(props) {
             onChange={setSplitCharType}
           />
           <Tooltip title={_l('切换分隔符，仅针对新粘贴数据有效，已有数据不会产生影响”')}>
-            <i className="infoIcon icon icon-info_outline Font18 textDisabled"></i>
+            <Icon icon="info_outline" className="infoIcon Font18 textDisabled" />
           </Tooltip>
         </div>
       </PasteHeader>

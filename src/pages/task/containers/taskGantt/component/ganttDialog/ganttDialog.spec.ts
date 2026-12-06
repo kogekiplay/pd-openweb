@@ -446,6 +446,7 @@ function buildStubs(deps: Deps) {
 function loadAll(variant: 'orig' | 'current', deps: Deps, overrides: Record<string, unknown> = {}) {
   const stubs = { ...buildStubs(deps), ...overrides };
   return {
+    variant,
     GanttHeader: load(variant, 'GanttHeader.tsx', stubs).default,
     GanttSideBar: load(variant, 'GanttSideBar.tsx', stubs).default,
     GraphBg: load(variant, 'GraphBg.tsx', stubs).default,
@@ -480,6 +481,13 @@ function probes(): Probe[] {
           showDetail: () => {},
         }).render();
         const bg = new m.GraphBg({ time: TIME_ENTRIES, type: 'week', durFromBeginToToday: 2 }).render();
+        for (const cell of byClass(bg, 'subBg')) {
+          assert.equal(
+            cell.props.style.background,
+            m.variant === 'orig' ? '#fff' : 'var(--color-background-primary)',
+          );
+          cell.props.style.background = 'var(--color-background-primary)';
+        }
         const content = new m.GraphContent({ ...CONTENT_PROPS, data: [FULL_TASK] }).render();
         const dialog = new m.GanttDialog({ folderID: 'f1' });
         dialog.state = { ...dialog.state, loading: false, data: TASK_TREE, name: '项目甲' };

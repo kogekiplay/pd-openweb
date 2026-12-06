@@ -17,7 +17,7 @@ const renderHeader = l => {
   return (
     <div className="flexCenter">
       <div className="itemAppIcon" style={{ background: l.iconColor }}>
-        <SvgIcon url={l.appIcon} fill="#fff" size={13} />
+        <SvgIcon url={l.appIcon} fill="var(--color-white)" size={13} />
       </div>
       {l.appName}
     </div>
@@ -196,7 +196,7 @@ export const WorksheetWorkflow = props => {
         }}
       >
         <span className="time">{item.ctime}</span>
-        <i className="getBtn icon-workflow_cycle" />
+        <Icon icon="workflow_cycle" className="getBtn" />
       </ExtraTime>
     );
   };

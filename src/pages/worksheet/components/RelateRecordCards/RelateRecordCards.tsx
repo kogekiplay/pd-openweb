@@ -102,10 +102,8 @@ const Con = styled.div(
 );
 
 const OperateCon = styled.div`
-  @supports selector(:has(*)) {
-    &:has(.content:empty) {
-      margin-top: -10px;
-    }
+  &:has(.content:empty) {
+    margin-top: -10px;
   }
 `;
 

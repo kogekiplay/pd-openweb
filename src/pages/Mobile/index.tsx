@@ -1,112 +1,12 @@
-import React, { Component } from 'react';
+import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { shallowEqual } from 'react-redux';
-import { Provider } from 'react-redux';
-import { Route, BrowserRouter as Router, Routes, useLocation } from 'react-router';
-import { Dialog, Modal } from 'antd-mobile';
-import _ from 'lodash';
+import { useLocation } from 'react-router';
 import preall from 'src/common/preall';
-import { loadSDK } from 'src/components/Form/core/utils';
-import { formatPortalHref } from 'src/pages/Portal/util';
-import store from 'src/redux/configureStore';
-import genRouteComponent from 'src/router/genRouteComponent';
 import { navigateTo } from 'src/router/navigateTo';
-import { socketInit } from 'src/socket/mobileSocketInit';
-import { getPathWithoutSubPath, getRequest, pathCompletion } from 'src/utils/common';
-import withRouter from '../../router/withRouter';
-import DeclareConfirm from './components/DeclareConfirm';
-import { PORTAL, ROUTE_CONFIG } from './config';
+import { getPathWithoutSubPath } from 'src/utils/common';
+import retryableComponent from 'src/utils/retryableComponent';
+import type { MobileRuntimeProps } from './routeRuntime';
 import './index.less';
-
-let App = class App extends Component<any, any> {
-  genRouteComponent = genRouteComponent();
-
-  override componentDidMount() {
-    this.switchPath(this.props.location);
-    this.initPageEnv();
-    this.initSession();
-    this.clearNavWorksheetCache();
-    this.registerMobileNavigateTo();
-  }
-
-  override componentDidUpdate(prevProps) {
-    if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.location.pathname !== prevProps.location.pathname) {
-        Dialog.clear();
-        Modal.clear();
-        this.switchPath(this.props.location);
-      }
-    }
-  }
-
-  switchPath(url) {
-    const { hash } = url;
-
-    if (hash.includes('noredirect')) {
-      sessionStorage.setItem('noredirect', true);
-      return;
-    } else if (sessionStorage.getItem('noredirect')) {
-      return;
-    }
-  }
-
-  initPageEnv() {
-    socketInit();
-    loadSDK();
-    document.body.classList.add('bgPrimary');
-  }
-
-  initSession() {
-    sessionStorage.setItem('entryUrl', location.href);
-
-    const { pc_slide = '' } = getRequest();
-
-    if (pc_slide.includes('true')) {
-      sessionStorage.setItem('dingtalk_pc_slide', 'true');
-    }
-  }
-
-  clearNavWorksheetCache() {
-    Object.keys(localStorage).forEach(key => {
-      if (key.indexOf('currentNavWorksheetInfo') > -1) {
-        localStorage.removeItem(key);
-      }
-    });
-  }
-
-  registerMobileNavigateTo() {
-    window.mobileNavigateTo = (url, isReplace) => {
-      url = pathCompletion(url, {
-        hasDomain: false,
-      });
-
-      if (window.isPublicApp && !new URL('http://z.z' + url).hash) {
-        url = url + '#publicapp' + window.publicAppAuthorization;
-      }
-
-      if (isReplace) {
-        this.props.history.replace(url);
-      } else {
-        this.props.history.push(url);
-      }
-    };
-  }
-
-  override render() {
-    const isPortal = md.global.Account.isPortal;
-    const ROUTER = isPortal ? _.pick(ROUTE_CONFIG, PORTAL) : ROUTE_CONFIG;
-    return (
-      <Routes>
-        {this.genRouteComponent(ROUTER, params => {
-          formatPortalHref(params);
-        })}
-        {/* v7 的 <Route> 没有 render，只有 element；而 element 拿不到 location，
-            所以把原来的 render 回调搬进一个小组件，用 useLocation 取。 */}
-        <Route path="*" element={<MobileFallback isPortal={isPortal} />} />
-      </Routes>
-    );
-  }
-};
 
 export interface MobileFallbackProps {
   isPortal: boolean;
@@ -141,19 +41,10 @@ function MobileFallback({ isPortal }: MobileFallbackProps) {
   return null;
 }
 
-App = preall(withRouter(DeclareConfirm(App)));
+const Runtime = retryableComponent<MobileRuntimeProps>(async () => {
+  const { default: load } = await import(/* webpackChunkName: 'mobile-runtime' */ './routeRuntime');
+  return load();
+});
+const App = preall(() => <Runtime Fallback={MobileFallback} />);
 
-class Mobile extends Component<any, any> {
-  override render() {
-    return (
-      <Provider store={store}>
-        <Router>
-          <App />
-        </Router>
-      </Provider>
-    );
-  }
-}
-
-const root = createRoot(document.getElementById('app'));
-root.render(<Mobile />);
+createRoot(document.getElementById('app')!).render(<App />);

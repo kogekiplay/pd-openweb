@@ -31,6 +31,7 @@ import ChatPanelHeader from '../ChatPanelHeader';
 import ChatPanelSessionInfo from '../ChatPanelSessionInfo';
 import MessageView from '../MessageView';
 import type { MentionsInputElement } from 'src/components/MentionsInput';
+import { Icon } from 'ming-ui';
 
 const WarnBox = styled.div`
   height: 40px;
@@ -40,7 +41,7 @@ const WarnBox = styled.div`
   font-size: var(--font-sm);
   font-weight: bold;
   color: var(--color-error);
-  background: rgba(244, 67, 54, 0.1);
+  background: var(--color-error-bg);
 `;
 
 
@@ -538,7 +539,7 @@ class ChatPanelSession extends Component<ChatPanelSessionProps, ChatPanelSession
           <div className="ChatPanel-sessionWrapper">
             {(!isSecured || !isCertificated) && (
               <WarnBox>
-                <i className="Font20 icon-error1 mRight10" />
+                <Icon icon="error1" className="Font20 mRight10" />
                 <div className="flex">{_l('本平台仅用于企业协作，警惕交友、投资、刷单等各类诈骗！')}</div>
                 <a
                   href={`https://d557778d685be9b5.share.mingdao.net/public/form/9877cd6f85d447fc9bc630129d523814?source=${session.isGroup ? _.get(session, 'groupUsers[0].accountId') : session.accountId}`}

@@ -23,7 +23,7 @@ const WrapBtn = styled.div`
   line-height: 40px;
   display: block;
   background: var(--color-primary);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: var(--font-md);
   color: var(--color-text-inverse);
   margin-top: var(--space-8);

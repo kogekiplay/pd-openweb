@@ -5,7 +5,7 @@ import { Dialog, VerifyPasswordConfirm } from 'ming-ui';
 import AuthorizationController from 'src/api/authorization';
 
 interface ViewKeyProps {
-  projectId: string | null;
+  projectId: string | null | undefined;
   visible?: boolean | undefined;
   handleChangeVisible: (visible: boolean) => void;
 }

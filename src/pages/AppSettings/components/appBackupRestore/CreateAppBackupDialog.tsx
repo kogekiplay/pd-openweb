@@ -182,7 +182,7 @@ export default function CreateBackupModal(props) {
           <div className="Font12 textTertiary mBottom12">{_l('正在备份应用：')}</div>
           <div className="flexRow mBottom30">
             <div className="appIcon mRight12" style={{ background: data.iconColor }}>
-              <SvgIcon url={data.iconUrl} fill="#fff" size={24} />
+              <SvgIcon url={data.iconUrl} fill="var(--color-white)" size={24} />
             </div>
             <div>
               <div className="bold Font16 textPrimary">{appName}</div>

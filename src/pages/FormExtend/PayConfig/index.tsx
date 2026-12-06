@@ -2,7 +2,7 @@ import { Component, Fragment } from 'react';
 import { Select, Tag } from 'antd';
 import cx from 'classnames';
 import _, { isArray } from 'lodash';
-import { Button, Dialog, Dropdown, LoadDiv, Support, Switch } from 'ming-ui';
+import { Icon, Button, Dialog, Dropdown, LoadDiv, Support, Switch } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import paymentAjax from 'src/api/payment';
 import worksheetAjax from 'src/api/worksheet';
@@ -517,7 +517,7 @@ export default class PayConfig extends Component<any, any> {
                           })}
                           onClick={() => this.setState({ showFilterDialog: true, filterType: key })}
                         >
-                          <i className="icon icon-plus" />
+                          <Icon icon="plus" />
                           {_l('筛选条件')}
                         </div>
                       )}
@@ -669,7 +669,7 @@ export default class PayConfig extends Component<any, any> {
                     optionLabelProp="label"
                     // showSearch 传对象等于开启搜索，只在多选商户时传入。
                     {...(isMultipleMerchant ? { showSearch: { optionFilterProp: 'label' } } : {})}
-                    suffixIcon={<i className="icon icon-arrow-down-border textTertiary" />}
+                    suffixIcon={<Icon icon="arrow-down-border" className="textTertiary" />}
                     onChange={value => this.setState({ mchId: _.isArray(value) ? value : [value] })}
                     tagRender={props => {
                       const { value, onClose, disabled } = props;
@@ -792,7 +792,7 @@ export default class PayConfig extends Component<any, any> {
                     }, searchValue: searchValue }}
                     placeholder={_l('选择或填写时间')}
                     value={expireTime}
-                    suffixIcon={<i className="icon icon-arrow-down-border textTertiary" />}
+                    suffixIcon={<Icon icon="arrow-down-border" className="textTertiary" />}
                     options={options}
                     onChange={value => {
                       this.setState({ expireTime: value, searchValue: undefined });

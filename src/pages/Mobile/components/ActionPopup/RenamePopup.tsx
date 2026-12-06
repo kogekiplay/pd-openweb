@@ -6,7 +6,7 @@ const POPUP_STOP_PROPAGATION_EVENTS = ['click', 'touchstart'];
 
 const StyledPopup = styled(Popup)`
   .renamePopupBody {
-    padding: 10px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 10px;
     background: var(--color-background-card);
   }
   .renameInput {
@@ -34,16 +34,16 @@ const StyledPopup = styled(Popup)`
   }
   .renameButton {
     flex: 1;
-    height: 34px;
+    height: 36px;
     border: 1px solid var(--color-border-primary);
     border-radius: var(--radius-pill);
     font-size: var(--font-sm);
     color: var(--color-text-secondary);
     background: var(--color-background-card);
     &.save {
-      border-color: var(--color-primary);
-      color: var(--color-white);
-      background: var(--color-primary);
+      border-color: var(--color-primary-solid);
+      color: var(--color-on-primary);
+      background: var(--color-primary-solid);
     }
     &:disabled {
       cursor: default;

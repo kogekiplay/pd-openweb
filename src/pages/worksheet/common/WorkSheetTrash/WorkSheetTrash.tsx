@@ -3,7 +3,7 @@ import update from 'immutability-helper';
 import _ from 'lodash';
 import { arrayOf, bool, func, shape, string } from 'prop-types';
 import styled from 'styled-components';
-import { Checkbox, Dialog, Modal, VerifyPasswordConfirm } from 'ming-ui';
+import { Icon, Checkbox, Dialog, Modal, VerifyPasswordConfirm } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import WorksheetTable from 'worksheet/components/WorksheetTable';
 import { RowHead } from 'worksheet/components/WorksheetTable/components/';
@@ -35,7 +35,7 @@ const SearchIcon = styled.div`
   height: 130px;
   background-color: var(--color-background-secondary);
   display: inline-block;
-  border-radius: 130px;
+  border-radius: 50%;
   text-align: center;
   line-height: 130px;
   font-size: 80px;
@@ -313,7 +313,7 @@ export default function WorkSheetTrash(props) {
                     className="Bold"
                     style={{ color: 'var(--color-error-text)', display: 'flex', alignItems: 'center' }}
                   >
-                    <i className="icon-error error" style={{ fontSize: '28px', marginRight: '8px' }}></i>
+                    <Icon icon="error" className="error" style={{ fontSize: '28px', marginRight: '8px' }} />
                     {_l('彻底删除%0', worksheetInfo.entityName)}
                   </div>
                 ),
@@ -501,7 +501,7 @@ export default function WorkSheetTrash(props) {
                 )}
                 emptyIcon={
                   <SearchIcon>
-                    <i className="icon icon-search" />
+                    <Icon icon="search" />
                   </SearchIcon>
                 }
                 emptyText={_l('没有搜索结果')}

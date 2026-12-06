@@ -25,7 +25,7 @@ interface DataFormatInstance {
 type DataFormatCtor = new (opts: Record<string, unknown>) => DataFormatInstance;
 
 function loadDataFormat(): DataFormatCtor {
-  const compiled = transformFileSync(path.join(__dirname, 'DataFormat.ts'), {
+  const compiled = transformFileSync(path.join(__dirname, 'DataFormatBase.ts'), {
     babelrc: false,
     plugins: ['@babel/plugin-transform-modules-commonjs'],
   });

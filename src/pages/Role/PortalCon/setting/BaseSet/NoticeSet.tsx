@@ -6,12 +6,36 @@ import { SwitchStyle } from './style';
 
 let ajaxRequest: ApiResult | null = null;
 
-export default function (props) {
+interface NoticeScope {
+  admin?: boolean | undefined;
+  exAccountSmsNotice?: boolean | undefined;
+  discussionNotice?: boolean | undefined;
+}
+
+interface PortalSetModel {
+  noticeScope?: NoticeScope | undefined;
+}
+
+interface DiscussWorkflow {
+  workFlowId?: string | undefined;
+  workFlowName?: string | undefined;
+  isEnable?: boolean | undefined;
+}
+
+export default function (props: {
+  admin?: boolean | undefined;
+  exAccountSmsNotice?: boolean | undefined;
+  epDiscussWorkFlow: DiscussWorkflow;
+  portalSetModel: PortalSetModel;
+  portalSet?: { portalSetModel?: PortalSetModel | undefined } | undefined;
+  onChangePortalSet: (patch: { portalSetModel?: PortalSetModel; epDiscussWorkFlow?: DiscussWorkflow }) => void;
+  appId?: string | undefined;
+}) {
   const { admin, exAccountSmsNotice, epDiscussWorkFlow, portalSetModel, onChangePortalSet, appId } = props;
   const { noticeScope = {} } = portalSetModel;
   const [{ showWorkflowDialog }, setCommonState] = useSetState({ showWorkflowDialog: false });
 
-  const createWorkFlow = (callback?) => {
+  const createWorkFlow = (callback?: (workflow: DiscussWorkflow) => void) => {
     if (ajaxRequest) {
       ajaxRequest.abort();
     }
@@ -129,7 +153,7 @@ export default function (props) {
       {showWorkflowDialog && (
         <WorkflowDialog
           flowId={epDiscussWorkFlow.workFlowId}
-          onBack={value => {
+          onBack={(value: boolean) => {
             setCommonState({ showWorkflowDialog: false });
             onChangePortalSet({
               epDiscussWorkFlow: { ...epDiscussWorkFlow, isEnable: value },

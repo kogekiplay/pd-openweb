@@ -41,7 +41,7 @@ const CheckedWorkflowWrap = styled.div`
     }
     .iconWrap {
       align-items: center;
-      border-radius: 5px;
+      border-radius: var(--radius-sm);
       display: flex;
       height: 36px;
       justify-content: center;

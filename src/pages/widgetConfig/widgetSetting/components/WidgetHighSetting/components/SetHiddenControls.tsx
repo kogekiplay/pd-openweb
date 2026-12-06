@@ -6,9 +6,15 @@ import { getAdvanceSetting, handleAdvancedSettingChange } from '../../../../util
 import SelectFields from '../../CustomEvent/CustomAction/SelectFields';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function SetHiddenControls(props) {
-  const { data, controls = [], onChange }: { controls: FormControl[]; [key: string]: any } = props;
-  const additionalids = getAdvanceSetting(data, 'additionalids') || [];
+interface SetHiddenControlsProps {
+  data: FormControl & { showControls?: string[] | undefined };
+  controls?: FormControl[] | undefined;
+  onChange: (data: FormControl) => void;
+}
+
+export default function SetHiddenControls(props: SetHiddenControlsProps) {
+  const { data, controls = [], onChange } = props;
+  const additionalids: string[] = getAdvanceSetting(data, 'additionalids') || [];
 
   const [checked, setChecked] = useState(false);
 
@@ -55,7 +61,7 @@ export default function SetHiddenControls(props) {
           allControls={filterControls}
           actionType={6}
           actionItems={actionItems}
-          onSelectField={value => {
+          onSelectField={(value: { controlId: string }[]) => {
             const newAdditionalids = value
               .map(i => i.controlId)
               .filter(i => {

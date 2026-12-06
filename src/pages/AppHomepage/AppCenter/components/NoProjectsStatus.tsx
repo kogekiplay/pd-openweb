@@ -29,7 +29,7 @@ const JoinGroupCon = styled.div`
     padding: 0 30px;
     line-height: 44px;
     background: var(--color-primary-transparent);
-    border-radius: 22px;
+    border-radius: var(--radius-pill);
     color: var(--color-text-secondary);
     span {
       color: var(--color-primary-text);

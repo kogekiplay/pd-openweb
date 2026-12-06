@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client';
 import doT from 'dot';
 import _ from 'lodash';
 import moment from 'moment';
-import { Checkbox, DatePicker, Dialog, Dropdown, UserCard } from 'ming-ui';
+import { Icon, Checkbox, DatePicker, Dialog, Dropdown, UserCard } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import type { DateTimeRangeProps } from 'ming-ui/components/NewDateTimePicker/types';
 import { quickSelectUser } from 'ming-ui/functions';
@@ -938,7 +938,7 @@ CreateCalendar.methods = {
             <UserCard className={`imgMemberMessage_${user.accountId}`} sourceId={user.accountId}>
               <span>
                 <span className="removeMember circle ">
-                  <i className="icon-delete Icon"></i>
+                  <Icon icon="delete" />
                 </span>
                 <img
                   className="createMember circle imgWidth"
@@ -1248,9 +1248,9 @@ CreateCalendar.methods = {
               root.render(
                 <Tooltip
                   placement="bottom"
-                  type="white"
+                  color="var(--color-background-card)"
                   title={
-                    <div className="memberBusyCalendarsWrap">
+                    <div className="memberBusyCalendarsWrap textPrimary">
                       <div
                         style={{
                           color: 'var(--color-error-text)',

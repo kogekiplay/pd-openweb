@@ -26,7 +26,7 @@ const ActionButton = styled.button`
   height: 32px;
   padding: 0 var(--space-6);
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   background-color: transparent;
   color: var(--color-text-secondary);
   font-size: var(--font-md);

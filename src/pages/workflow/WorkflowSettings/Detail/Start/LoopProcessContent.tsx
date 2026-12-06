@@ -3,7 +3,15 @@ import { pathCompletion } from 'src/utils/common';
 import { ACTION_ID } from '../../enum';
 import { LoopProcessParameters } from '../components';
 
-export default props => {
+interface LoopProcessContentProps {
+  data: {
+    triggerId?: string | number | undefined;
+    processList: { processId: string; processName: string; flowNodes: { name: string }[] }[];
+  };
+  updateSource: (change: { controls: readonly unknown[] }, callback?: () => void) => void;
+}
+
+export default (props: LoopProcessContentProps) => {
   const { data } = props;
 
   return (

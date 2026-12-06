@@ -20,7 +20,27 @@ const VerifyModifyDialogWrap = styled.div`
   }
 `;
 
-export default function VerifyModifyDialog({ desc = undefined, cancelText = undefined, onClose, onOk, onCancel }) {
+interface VerifyModifyDialogProps {
+  desc?: string | undefined;
+  cancelText?: string | undefined;
+  onClose?: (() => void) | undefined;
+  onOk?: (() => void) | undefined;
+  onCancel?: (() => void) | undefined;
+}
+
+interface VerifyModifyOptions extends VerifyModifyDialogProps {
+  okText?: string | undefined;
+  handleSave: (onSaved: () => void) => void;
+  toPage?: (() => void) | undefined;
+}
+
+export default function VerifyModifyDialog({
+  desc = undefined,
+  cancelText = undefined,
+  onClose,
+  onOk,
+  onCancel,
+}: VerifyModifyDialogProps) {
   return (
     <Dialog visible footer={null} onCancel={onCancel} title={<span>{_l('您是否保存此次更改')}</span>}>
       <VerifyModifyDialogWrap>
@@ -38,7 +58,7 @@ export default function VerifyModifyDialog({ desc = undefined, cancelText = unde
   );
 }
 
-export function verifyModifyDialog(props) {
+export function verifyModifyDialog(props: VerifyModifyOptions) {
   const div = document.createElement('div');
 
   document.body.appendChild(div);

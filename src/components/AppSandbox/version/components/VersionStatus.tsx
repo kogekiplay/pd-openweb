@@ -40,7 +40,7 @@ const Status = styled.span`
   align-items: center;
   height: 20px;
   padding: 0 10px;
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   background-color: ${props => props.$backgroundColor};
   color: ${props => props.$color};
   font-size: var(--font-xs);

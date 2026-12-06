@@ -64,7 +64,7 @@ const LoadingMask = styled.div`
 const CloseIcon = styled.div`
   width: 24px;
   line-height: 24px;
-  border-radius: 12px;
+  border-radius: 50%;
   background-color: var(--color-border-secondary);
   text-align: center;
   cursor: pointer;

@@ -31,7 +31,7 @@ export const StepsWrap = styled(Steps)`
     width: 28px;
     height: 28px;
     line-height: 26px;
-    border-radius: 28px;
+    border-radius: 50%;
     font-weight: 500;
   }
   .ant-steps-item-process .ant-steps-item-rail::after,

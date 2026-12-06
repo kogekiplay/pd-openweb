@@ -24,8 +24,8 @@ const Con = styled(ScrollView)`
       font-weight: bold;
     }
     .closeIcon {
-      width: 30px;
-      height: 30px;
+      width: 36px;
+      height: 36px;
       font-size: var(--font-xl);
       color: var(--color-text-secondary);
     }
@@ -79,6 +79,12 @@ const Con = styled(ScrollView)`
     }
     .operateIcon {
       display: flex !important;
+      position: relative;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -6px;
+      }
     }
   }
 `;

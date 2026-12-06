@@ -23,7 +23,7 @@ const Wrap = styled.div`
     }
   }
   .statusIcon {
-    color: var(--color-border-secondary);
+    color: var(--color-text-disabled);
     font-size: 84px;
   }
   .icon-task-later {

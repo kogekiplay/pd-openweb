@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
@@ -25,7 +26,15 @@ const Bg = styled.div`
 `;
 const Mask = styled.div`position: absolute; width: 100%; height: 300px; background-color: rgba(0, 0, 0, .05);}`;
 
-export default function FormContainer(props) {
+export default function FormContainer(props: {
+  className?: string | undefined;
+  children?: ReactNode;
+  theme?: string | undefined;
+  mask?: boolean | undefined;
+  coverUrl?: string | null | undefined;
+  isDisplayAvatar?: boolean | undefined;
+  compactNoCover?: boolean | undefined;
+}) {
   const { className, children, theme, mask, coverUrl = '', isDisplayAvatar, compactNoCover = false } = props;
 
   return (

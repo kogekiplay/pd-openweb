@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { get } from 'lodash';
 import styled from 'styled-components';
-import { BgIconButton, Checkbox, Dialog } from 'ming-ui';
+import { Icon, BgIconButton, Checkbox, Dialog } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { navigateTo } from 'src/router/navigateTo';
 import { MODE } from './enum';
@@ -85,7 +85,7 @@ export default function Header({
 
     return (
       <div className="recordTitle">
-        <i className="icon icon-knowledge-log"></i>
+        <Icon icon="knowledge-log" />
         <div className="ellipsis">{title}</div>
       </div>
     );
@@ -100,19 +100,16 @@ export default function Header({
       <div className="header">
         <div className="t-flex t-items-center overflowHidden">
           {mode === MODE.CHAT && !isTest && (
-            <i className="icon icon-arrow_back Font18 Hand textSecondary mRight10" onClick={onBack}></i>
+            <Icon icon="arrow_back" className="Font18 Hand textSecondary mRight10" onClick={onBack} />
           )}
           {mode === MODE.BUTTONS && <div className="title ellipsis">{_l('AI 动作')}</div>}
           {mode === MODE.CHAT && <div className="title ellipsis">{isTest ? _l('测试') : activeButton!.name}</div>}
           {mode === MODE.BUTTONS && isCharge && (
             <Tooltip title={_l('设置')}>
               <span className="settingIcon">
-                <i
-                  className="icon icon-settings"
-                  onClick={() => {
+                <Icon icon="settings" onClick={() => {
                     navigateTo(`/worksheet/formSet/edit/${worksheetInfo!.worksheetId}/aiAction`);
-                  }}
-                />
+                  }} />
               </span>
             </Tooltip>
           )}

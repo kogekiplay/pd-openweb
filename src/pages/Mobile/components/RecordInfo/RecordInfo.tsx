@@ -17,7 +17,6 @@ import { RECORD_INFO_FROM } from 'worksheet/constants/enum';
 import { checkRuleLocked } from 'src/components/Form/core/formUtils';
 import { isPublicLink } from 'src/components/Form/core/utils';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
-import ShareCardConfig from 'src/components/ShareCardConfig';
 import { SHARECARDTYPS } from 'src/components/ShareCardConfig/config';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
@@ -418,13 +417,16 @@ class RecordInfo extends Component<any, any> {
           }
 
           if (isCurrent() && window.isWeiXin) {
-            ShareCardConfig({
-              title: renderCellText((data.formData || []).find(o => o.attribute === 1)),
-              projectId: recordInfo?.projectId,
-              controls: data.formData,
-              worksheetId,
-              type: SHARECARDTYPS.RECORD,
-            });
+            void import('src/components/ShareCardConfig').then(({ default: shareCardConfig }) => {
+              if (!isCurrent()) return;
+              shareCardConfig({
+                title: renderCellText((data.formData || []).find(o => o.attribute === 1)),
+                projectId: recordInfo?.projectId,
+                controls: data.formData,
+                worksheetId,
+                type: SHARECARDTYPS.RECORD,
+              });
+            }).catch(error => console.error(error));
           }
         },
       );

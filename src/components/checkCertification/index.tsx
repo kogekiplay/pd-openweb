@@ -6,7 +6,7 @@ import { browserIsMobile, pathCompletion } from 'src/utils/common';
 import { getCurrentProject } from 'src/utils/project';
 import './index.less';
 
-export const identityInterception = (projectId: string, isPersonal) => {
+export const identityInterception = (projectId: string | undefined, isPersonal?: boolean) => {
   const isMobile = browserIsMobile();
 
   Dialog.confirm({
@@ -35,7 +35,7 @@ export const identityInterception = (projectId: string, isPersonal) => {
   });
 };
 
-export const checkCertification = props => {
+export const checkCertification = (props: { projectId?: string | undefined; checkSuccess: () => unknown; isPersonal?: boolean | undefined; forceCheck?: boolean | undefined; authType?: number | undefined }) => {
   const { projectId, checkSuccess, isPersonal, forceCheck = false, authType = 1 } = props;
   const paidProjects = (_.get(md, 'global.Account.projects') || []).filter(
     project => _.get(project, 'licenseType') === 1,

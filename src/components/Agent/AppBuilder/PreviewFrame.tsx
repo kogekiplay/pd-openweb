@@ -4,19 +4,19 @@ import { pathCompletion } from 'src/utils/common';
 import { navigateInFrame, withPreviewMode } from './previewNavigation';
 
 // 预览外框呼吸：mingo 紫描边阴影在最浅 / 最深之间 3s 缓动循环（外扩光环，不遮挡预览内容）。
-// 用 color-mix(var(--color-mingo)) 取各档透明度，兼容自定义品牌色，不写死色值。
+// 使用全局 mingo 语义令牌取各档透明度，兼容明暗主题与受保护入口，不写死色值。
 const shadowBreath = keyframes`
   0%, 100% {
       /* 呼吸最浅点 */
       box-shadow:
-          0 0 0px 3px rgba(110, 9, 249, 0.5),
-          0 0 2px 0px rgba(110, 9, 249, 0.15);
+          0 0 0px 3px var(--color-mingo-transparent),
+          0 0 2px 0px var(--color-mingo-transparent-light);
   }
   50% {
       /* 呼吸最深点 */
       box-shadow:
-          0 0 0px 5px rgba(110, 9, 249, 1),
-          0 0 8px 4px rgba(110, 9, 249, 0.45);
+          0 0 0px 5px var(--color-mingo),
+          0 0 8px 4px var(--color-mingo-transparent);
   }
 `;
 

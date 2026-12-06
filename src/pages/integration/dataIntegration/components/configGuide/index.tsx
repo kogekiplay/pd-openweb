@@ -40,7 +40,12 @@ const TabList = styled.div`
   }
 `;
 
-export default function ConfigGuide(props) {
+interface ConfigGuideProps {
+  source: { roleType?: string | undefined; type?: string | number | undefined; name?: string | undefined };
+  current: string;
+}
+
+export default function ConfigGuide(props: ConfigGuideProps) {
   const { source, current } = props;
   const [currentTab, setCurrentTab] = useState(props.current);
 

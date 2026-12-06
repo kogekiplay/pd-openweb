@@ -19,7 +19,15 @@ const CHECK_RESULTS = {
   NOAUTHORITY: 3,
 };
 
-export default function HandoverDialogCom(props) {
+interface HandoverOptions {
+  accountId?: string | undefined;
+  projectId?: string | undefined;
+  user?: { fullname?: string | undefined } | undefined;
+  success?: (() => void) | undefined;
+  onCancel?: (() => void) | undefined;
+}
+
+export default function HandoverDialogCom(props: HandoverOptions) {
   const { accountId, projectId, user = {}, success = () => {}, onCancel = () => {} } = props;
   const [showWorkHandover, setShowWorkHandover] = useState(false);
 
@@ -85,4 +93,4 @@ export default function HandoverDialogCom(props) {
   );
 }
 
-export const handoverDialog = props => FunctionWrap(HandoverDialogCom, props);
+export const handoverDialog = (props: HandoverOptions) => FunctionWrap(HandoverDialogCom, props);

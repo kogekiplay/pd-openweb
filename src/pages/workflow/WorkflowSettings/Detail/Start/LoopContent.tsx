@@ -29,7 +29,7 @@ export default class LoopContent extends Component<any, LoopContentState> {
       <Fragment>
         {data.repeatType === DATE_TYPE.CUSTOM && this.renderFrequencyContent()}
 
-        <div className="workflowDetailDesc pTop15 pBottom15 mTop20" style={{ background: 'rgba(255, 163, 64, 0.12)' }}>
+        <div className="workflowDetailDesc pTop15 pBottom15 mTop20" style={{ background: 'var(--color-warning-bg)' }}>
           <div className="textSecondary mBottom5">
             {_l('新版定时触发器可以综合小时、天/星期、月三个维度来设置定时任务。')}
             <span style={{ color: 'var(--color-warning-text)' }}>
@@ -802,7 +802,7 @@ export default class LoopContent extends Component<any, LoopContentState> {
       <Fragment>
         <div className="flowDetailStartHeader flexColumn BGBlue">
           <div className="flowDetailStartIcon flexRow">
-            <i className="icon-access_alarm Font40 blue" />
+            <Icon icon="access_alarm" className="Font40 blue" />
           </div>
           <div className="Font16 mTop10">{_l('定时')}</div>
         </div>
@@ -834,7 +834,7 @@ export default class LoopContent extends Component<any, LoopContentState> {
             >
               {data.executeTime ? moment(data.executeTime).format('YYYY-MM-DD HH:mm') : _l('请选择')}
             </DateTime>
-            <i className="icon-task_custom_today Absolute Font16 textSecondary" style={{ right: 10, top: 10 }} />
+            <Icon icon="task_custom_today" className="Absolute Font16 textSecondary" style={{ right: 10, top: 10 }} />
           </div>
 
           <div className="Font13 bold mTop20">{_l('结束执行时间')}</div>
@@ -849,7 +849,7 @@ export default class LoopContent extends Component<any, LoopContentState> {
             >
               {data.executeEndTime ? moment(data.executeEndTime).format('YYYY-MM-DD HH:mm') : _l('请选择')}
             </DateTime>
-            <i className="icon-task_custom_today Absolute Font16 textSecondary" style={{ right: 10, top: 10 }} />
+            <Icon icon="task_custom_today" className="Absolute Font16 textSecondary" style={{ right: 10, top: 10 }} />
           </div>
 
           {data.executeTime && (

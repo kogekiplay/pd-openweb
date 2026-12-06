@@ -1,3 +1,6 @@
+import type { ReactNode } from 'react';
+import type { RecordRow } from 'src/utils/controlTypes';
+import type { WorksheetBase, WorksheetInfo, WorksheetView } from 'src/pages/worksheet/types';
 import { Fragment, useEffect } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
@@ -85,7 +88,27 @@ const AddBtn = styled.div`
   }
 `;
 
-function ViewComp(props) {
+interface ViewCompProps {
+  showHeader?: boolean | undefined;
+  headerLeft?: ReactNode;
+  headerRight?: ReactNode;
+  base?: WorksheetBase | undefined;
+  batchOptVisible?: boolean | undefined;
+  workSheetLoading?: boolean | undefined;
+  worksheetInfo: WorksheetInfo;
+  sheetSwitchPermit: RootState['mobile']['sheetSwitchPermit'];
+  filtersGroup?: unknown;
+  showPageTitle?: boolean | undefined;
+  config?: { isDraft?: boolean | undefined } | undefined;
+  loadWorksheet: (reload: boolean) => void;
+  updateFilters: (filters: { filtersGroup: unknown }, view: WorksheetView) => void;
+  updateFiltersGroup: (filters: unknown, view: WorksheetView) => void;
+  addNewRecord: (row: RecordRow, view: WorksheetView) => void;
+  unshiftSheetRow: (row: RecordRow) => void;
+  changeBatchOptVisible: (visible: boolean) => void;
+}
+
+function ViewComp(props: ViewCompProps) {
   const { showHeader, headerLeft, headerRight } = props;
   const {
     base = {},
@@ -108,7 +131,7 @@ function ViewComp(props) {
   let hasGroupFilter =
     view.viewId === base.viewId &&
     !_.isEmpty(view.navGroup) &&
-    view.navGroup.length > 0 &&
+    view.navGroup!.length > 0 &&
     !location.search.includes('chartId') &&
     _.includes(['0'], String(view.viewType)) &&
     navData &&
@@ -157,7 +180,7 @@ function ViewComp(props) {
         return;
       }
 
-      if ([0, 1, 3, 4, 6].includes(view.viewType)) {
+      if ([0, 1, 3, 4, 6].includes(view.viewType!)) {
         updateFiltersGroup(filtersGroup, view);
       } else {
         updateFilters({ filtersGroup }, view);
@@ -173,7 +196,7 @@ function ViewComp(props) {
       return;
     }
 
-    const addRecord = data => {
+    const addRecord = (data: RecordRow) => {
       if (view.viewType) {
         props.addNewRecord(data, view);
       } else {
@@ -195,7 +218,7 @@ function ViewComp(props) {
 
         if (value) {
           const res = JSON.parse(value);
-          res.forEach(data => {
+          res.forEach((data: RecordRow) => {
             addRecord(data);
           });
         }
@@ -248,7 +271,7 @@ function ViewComp(props) {
             <Button
               radius
               className={cx('valignWrapper flexRow addRecord mTop10', {
-                'Right mRight16': [2, 5, 7].includes(view.viewType),
+                'Right mRight16': [2, 5, 7].includes(view.viewType!),
               })}
               style={{
                 backgroundColor: 'var(--color-primary-solid)',

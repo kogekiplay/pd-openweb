@@ -5,6 +5,7 @@ import toolBar from './modules/toolbar/toolbar';
 import { destroyCalendar } from './modules/calendar/fcInstance';
 import './modules/calendarControl/css/fullcalendar.less';
 import './modules/css/share.less';
+import { Icon } from 'ming-ui';
 
 export interface CalendarEntrypointState {
   openTaskDetail: boolean;
@@ -61,19 +62,19 @@ export default class CalendarEntrypoint extends Component<any, CalendarEntrypoin
         <div id="calendarMenu" className="calendarMenu bgPrimary flexColumn">
           <ul className="calendarMenuTop liThemeHover0">
             <li className="boxSizing relative hoverBgTertiary" id="calInvite">
-              <i className="icon-calendar-confirmed textSecondary" />
+              <Icon icon="calendar-confirmed" className="textSecondary" />
               <span className="textPrimary">{_l('待确认日程')}</span>
               <span className="calendarNumber" id="calendarNumber" />
             </li>
             <li className="boxSizing hoverBgTertiary" id="synchronous">
-              <i className="icon-calendar-synchro textSecondary" />
+              <Icon icon="calendar-synchro" className="textSecondary" />
               <span className="textPrimary">{_l('同步日程到其他应用')}</span>
             </li>
           </ul>
           <div className="calendarType flex" id="calendarType">
             <div className="calendarTypeTitle boxSizing relative">
               <span className="textSecondary">{_l('分类日程')}</span>
-              <i className="icon-edit pointer textSecondary addCalendarType" id="addCalendarType" />
+              <Icon icon="edit" className="pointer textSecondary addCalendarType" id="addCalendarType" />
             </div>
             <div className="calendarTypeList" id="calendarTypeList" />
             <div id="hideOneself" className="borderTertiary textSecondary">
@@ -86,7 +87,7 @@ export default class CalendarEntrypoint extends Component<any, CalendarEntrypoin
             <div id="tb_OtherUserCalendar" className="textSecondary" />
           </div>
           <div className="selectOther" id="others" title={_l('查看同事日程')}>
-            <i className="icon-charger iconSelectOther textTertiary" />
+            <Icon icon="charger" className="iconSelectOther textTertiary" />
             <span className="textSecondary">{_l('查看同事日程')}</span>
           </div>
         </div>

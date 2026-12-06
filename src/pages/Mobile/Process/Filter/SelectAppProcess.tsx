@@ -48,7 +48,7 @@ const SelectApp = props => {
                 className="appIcon flexRow alignItemsCenter justifyContentCenter"
                 style={{ backgroundColor: app.iconColor }}
               >
-                <SvgIcon url={app.iconUrl} fill="#fff" size={20} />
+                <SvgIcon url={app.iconUrl} fill="var(--color-white)" size={20} />
               </div>
               <div className="flex mLeft10 mRight10 ellipsis Font15">{app.name}</div>
               {selectAppId === app.id && <Icon icon="done" className="colorPrimary Font18 mRight8" />}

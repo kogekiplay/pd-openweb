@@ -5,7 +5,7 @@ import Account from 'src/pages/AuthService/components/Inputs/Account.jsx';
 import FullName from 'src/pages/AuthService/components/Inputs/FullName.jsx';
 import Password from 'src/pages/AuthService/components/Inputs/Password.jsx';
 
-export default function (props) {
+export default function (props: React.ComponentProps<typeof Account> & React.ComponentProps<typeof FullName> & React.ComponentProps<typeof Password> & { warnList?: { tipDom?: string | undefined; isError?: boolean | undefined; warnTxt: string }[] | undefined; keys: string[] }) {
   const { warnList, keys } = props;
   let warn = _.find(warnList, it => it.tipDom === 'code');
   return (

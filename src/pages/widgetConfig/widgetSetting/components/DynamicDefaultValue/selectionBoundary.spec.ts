@@ -83,7 +83,7 @@ const stubs: Record<string, unknown> = {
   'prop-types': require('prop-types'),
   'styled-components': require('styled-components'),
   '@rc-component/trigger': { __esModule: true, default: 'trigger' },
-  'ming-ui': { Menu: 'menu', MenuItem: 'menu-item' },
+  'ming-ui': { Icon: 'i', Menu: 'menu', MenuItem: 'menu-item' },
   'ming-ui/antd-components': { Tooltip: 'tooltip' },
   'src/pages/widgetConfig/util': {
     isSheetDisplay: (control: FormControl) => control.type === 29 && control.enumDefault === 2,

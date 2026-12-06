@@ -16,6 +16,14 @@ const Wrap = styled.div`
   .header {
     padding: var(--space-2) 10px;
   }
+  .headerActionBtn {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
 `;
 
 export const Chatbot = props => {
@@ -70,14 +78,16 @@ export const Chatbot = props => {
     <Wrap className="w100 h100 flexColumn">
       {chatbot.workSheetName && <DocumentTitle title={chatbot.workSheetName} />}
       <div className="flexRow alignItemsCenter justifyContentBetween header">
-        <Icon
-          icon="access_time"
-          className="Font24 textTertiary pRight16"
+        <div
+          className="headerActionBtn"
           onClick={() => {
             setHistoryVisible(true);
           }}
-        />
+        >
+          <Icon icon="access_time" className="Font24 textTertiary" />
+        </div>
         <div
+          className="headerActionBtn"
           onClick={() => {
             navigateToConversation('');
           }}
@@ -107,7 +117,6 @@ export const Chatbot = props => {
             <div className="Font13">{_l('历史记录')}</div>
             <div
               className="closeIcon TxtCenter"
-              style={{ height: 24 }}
               onClick={() => {
                 setHistoryVisible(false);
               }}
@@ -118,7 +127,6 @@ export const Chatbot = props => {
           <div className="flex" style={{ overflowY: 'auto' }}>
             <ConversationList
               isMobile
-              isDark={false}
               allowShareChat={chatbotConfig.allowShare}
               chatbotId={chatbotId}
               currentConversationId={conversationId}

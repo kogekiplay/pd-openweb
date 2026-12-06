@@ -84,20 +84,16 @@ const SignaturePopup = styled(Popup)`
   }
   &.landscapeSignatureModal {
     .adm-popup-body-position-left {
-      width: 100vw;
-      height: 100vh;
-      max-width: 100vw;
+      width: 100dvw;
+      height: 100dvh;
       max-width: 100dvw;
-      max-height: 100vh;
       max-height: 100dvh;
       overflow: hidden;
       background: var(--color-background-card);
     }
     .adm-popup-body-position-bottom {
-      height: 100vh;
-      max-width: 100vw;
+      height: 100dvh;
       max-width: 100dvw;
-      max-height: 100vh;
       max-height: 100dvh;
       box-sizing: border-box;
       padding-top: env(safe-area-inset-top, 0px);

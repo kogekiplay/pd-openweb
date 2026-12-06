@@ -51,7 +51,7 @@ const renderState = data => {
         className="state bold valignWrapper Font13"
         style={{
           backgroundColor: 'var(--color-text-disabled)',
-          color: '#fff',
+          color: 'var(--color-white)',
         }}
       >
         {_l('流程撤回')}

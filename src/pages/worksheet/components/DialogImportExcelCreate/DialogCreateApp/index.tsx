@@ -131,7 +131,7 @@ export default class DialogCreateApp extends Component<any, any> {
             >
               <SvgIcon
                 url={appInfo.iconUrl || md.global.FileStoreConfig.pubHost + '/customIcon/0_lego.svg'}
-                fill="#fff"
+                fill="var(--color-white)"
                 size={48}
               />
 

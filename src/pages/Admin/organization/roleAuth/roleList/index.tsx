@@ -13,7 +13,7 @@ import RoleItem from './roleItem';
 import './style.less';
 
 interface RoleListProps extends Record<string, ApiPayload> {
-  projectId: string | null;
+  projectId: string | null | undefined;
   entry?: ApiPayload;
   manualRef?: (roleList: RoleList) => void;
 }

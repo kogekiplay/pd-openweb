@@ -4,7 +4,7 @@ import { Fragment, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Checkbox, ClickAway } from 'ming-ui';
+import { Icon, Checkbox, ClickAway } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../../../util/setting';
 
@@ -17,7 +17,7 @@ const WeekdayWrap = styled.ul`
   border-radius: var(--radius-sm);
   background-color: var(--color-background-primary);
   cursor: pointer;
-  box-shadow: 0 3px 12px rgb(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-lg);
   li {
     line-height: 24px;
     padding: 6px var(--space-3);
@@ -120,7 +120,7 @@ export default function WeekdaySetting({ data, onChange }: { data: FormControl &
           >
             <span style={{ marginRight: '6px' }}>{_l('不显示负值')}</span>
             <Tooltip placement="bottom" title={_l('勾选后，当计算结果为负数时，则显示为空')}>
-              <i className="icon-help textDisabled Font16 pointer"></i>
+              <Icon icon="help" className="textDisabled Font16 pointer" />
             </Tooltip>
           </Checkbox>
         </div>

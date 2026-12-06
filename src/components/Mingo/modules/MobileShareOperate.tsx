@@ -65,6 +65,19 @@ const MobileShareOperate = ({
   setShareMode = () => {},
   setSelectedMessageIds = () => {},
   setIsSelectAll = () => {},
+}: {
+  from?: string | undefined;
+  appId?: string | undefined;
+  chatbotId: string;
+  conversationId: string;
+  isCharge?: boolean | undefined;
+  isSelectAll?: boolean | undefined;
+  messages: readonly { modelMessageId: string }[];
+  maxWidth?: string | number | undefined;
+  selectedMessageIds: string[];
+  setShareMode?: ((mode: boolean) => void) | undefined;
+  setSelectedMessageIds?: ((ids: string[]) => void) | undefined;
+  setIsSelectAll?: ((selected: boolean) => void) | undefined;
 }) => {
   const selectedCount = Math.floor(selectedMessageIds.length / 2);
   const [confirmVisible, setConfirmVisible] = useState(false);

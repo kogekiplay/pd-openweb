@@ -28,7 +28,7 @@ const Cover = styled.div(
   img {
     width: ${size}px;
     height: ${size}px;
-    border: 1px solid rgba(0, 0, 0, 0.06);
+    border: 1px solid var(--color-overlay-ink-6);
     border-radius: var(--radius-sm);
   }
 `,

@@ -55,7 +55,7 @@ const NodeWrap = styled.div`
       padding: 0px var(--space-2);
       height: 20px;
       line-height: 20px;
-      border-radius: 12px;
+      border-radius: var(--radius-pill);
       color: var(--color-white);
       background-color: var(--color-text-disabled);
       font-size: var(--font-xs);

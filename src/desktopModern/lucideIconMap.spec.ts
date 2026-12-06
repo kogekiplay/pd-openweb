@@ -15,6 +15,8 @@ const {
   ArrowUpNarrowWide,
   Award,
   Ban,
+  BellOff,
+  BellRing,
   Blocks,
   Bot,
   Boxes,
@@ -24,6 +26,8 @@ const {
   CalendarCheck,
   CalendarCheck2,
   CalendarClock,
+  CalendarRange,
+  CalendarSync,
   CaseSensitive,
   ChartGantt,
   Check,
@@ -31,6 +35,8 @@ const {
   ChevronsDownUp,
   ChevronsUpDown,
   CircleCheck,
+  CircleDot,
+  CircleHelp,
   CirclePlus,
   ClipboardCheck,
   ClipboardPaste,
@@ -40,6 +46,8 @@ const {
   CloudDownload,
   CloudUpload,
   Copy,
+  Crown,
+  Download,
   Eraser,
   ExternalLink,
   Eye,
@@ -50,10 +58,15 @@ const {
   FileOutput,
   FilePenLine,
   FileText,
+  FileUp,
+  Flag,
+  FolderKanban,
   FolderLock,
   FolderOpen,
   FolderSearch,
+  FolderUp,
   Forward,
+  GalleryVertical,
   GitBranch,
   GitFork,
   GitMerge,
@@ -68,11 +81,13 @@ const {
   Inbox,
   Info,
   Kanban,
+  KeyRound,
   Layers,
   LayoutGrid,
   Link,
   Link2,
   ListPlus,
+  ListTree,
   Loader2,
   LocateFixed,
   LogIn,
@@ -82,12 +97,14 @@ const {
   Maximize,
   Maximize2,
   Megaphone,
+  MessageSquare,
   MessageSquarePlus,
   MessagesSquare,
   Mic,
   Minimize2,
   Monitor,
   MonitorOff,
+  MonitorSmartphone,
   Moon,
   Network,
   PaintRoller,
@@ -111,6 +128,7 @@ const {
   ShieldCheck,
   Sigma,
   SlidersHorizontal,
+  Smartphone,
   Sparkles,
   Square,
   SquareFunction,
@@ -119,6 +137,8 @@ const {
   TableProperties,
   TabletSmartphone,
   Tag,
+  Tags,
+  ThumbsUp,
   Trash2,
   Truck,
   Type,
@@ -1009,6 +1029,74 @@ for (const [iconName, expected] of wave7dIcons) {
   assert.ok(
     Object.keys(LUCIDE_ICON_MAP).length >= 555,
     `LUCIDE_ICON_MAP 键数应 >= 555，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
+  );
+}
+
+// 20. Wave 14 Track 14C：6 项消跳变成对状态键 + 33 项高频通用语义图标映射回归（555 -> 594）
+{
+  const wave14cPairedIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['notification_turn_on', BellRing],
+    ['Silent', BellOff],
+    ['get_bigger', Maximize2],
+    ['put_away', Minimize2],
+    ['week', CalendarRange],
+    ['month', Calendar],
+  ];
+  assert.equal(wave14cPairedIcons.length, 6, 'Wave 14C 必须覆盖全部 6 项成对状态切换图标');
+  for (const [iconName, expected] of wave14cPairedIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 14C 成对切换图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+
+  const wave14cSemanticIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['radio', CircleDot],
+    ['zoom_out2', ZoomOut],
+    ['exchange', ArrowLeftRight],
+    ['folder-sort', FolderUp],
+    ['live_help', CircleHelp],
+    ['thumb_up_alt', ThumbsUp],
+    ['chat-session', MessageSquare],
+    ['export', FileUp],
+    ['navigation_key', KeyRound],
+    ['phonelink', MonitorSmartphone],
+    ['account_balance_wallet', Wallet],
+    ['offline', WifiOff],
+    ['admin-apps', LayoutGrid],
+    ['mobile_phone', Smartphone],
+    ['school', GraduationCap],
+    ['build', Wrench],
+    ['how_to_reg', UserCheck],
+    ['merge', GitMerge],
+    ['classify', Tags],
+    ['go_out', ExternalLink],
+    ['project-new', FolderKanban],
+    ['task-today', CalendarCheck2],
+    ['fact_check_black', ClipboardCheck],
+    ['worksheet_fall', GalleryVertical],
+    ['milestone1', Flag],
+    ['calendar-confirmed', CalendarCheck],
+    ['calendar-synchro', CalendarSync],
+    ['crown', Crown],
+    ['kc-download', Download],
+    ['task-show-tree', ListTree],
+    ['gantt_chart', ChartGantt],
+    ['compress_width', ArrowLeftRight],
+    ['person_three', Users],
+  ];
+  assert.equal(wave14cSemanticIcons.length, 33, 'Wave 14C 必须覆盖全部 33 项高频通用语义图标');
+  for (const [iconName, expected] of wave14cSemanticIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 14C 高频语义图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+  assert.ok(
+    Object.keys(LUCIDE_ICON_MAP).length >= 594,
+    `LUCIDE_ICON_MAP 键数应 >= 594，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
   );
 }
 

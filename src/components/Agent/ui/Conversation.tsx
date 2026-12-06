@@ -80,7 +80,7 @@ const ScrollButton = styled.button`
   justify-content: center;
   border: 1px solid ${colors.border};
   border-radius: 50%;
-  /* 浅色底色用接近白的 #fafafa（#f5f5f5 偏灰）；暗色 #fafafa 对应 #090909 反而比面板暗，单独提到卡片面 */
+  /* 浅色底色用接近白的次级表面（三级灰底偏灰）；暗色下该变量反而比面板暗，单独提到卡片面 */
   background: ${colors.backgroundMuted};
   box-shadow: ${shadows.subtle};
   color: ${colors.textMuted};

@@ -42,7 +42,7 @@ export function createLabelOption(control: FormControl, sourceWorksheet) {
       ],
       attrs: {
         txt: {
-          fill: '#151515',
+          fill: 'var(--color-text-primary)',
           fontSize: 13,
           textAnchor: 'middle',
           textVerticalAnchor: 'middle',
@@ -64,7 +64,7 @@ export function createLabelOption(control: FormControl, sourceWorksheet) {
       ],
       attrs: {
         txt: {
-          fill: '#151515',
+          fill: 'var(--color-text-primary)',
           fontSize: 13,
           textAnchor: 'middle',
           textVerticalAnchor: 'middle',

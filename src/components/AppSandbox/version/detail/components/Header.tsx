@@ -60,7 +60,7 @@ const AppIdentity = styled.div`
     height: 30px;
     align-items: center;
     justify-content: center;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     color: var(--color-white);
     flex-shrink: 0;
 

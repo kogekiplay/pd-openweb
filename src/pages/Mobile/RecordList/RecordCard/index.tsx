@@ -19,6 +19,7 @@ import RegExpValidator from 'src/utils/expression';
 import { compatibleMDJS } from 'src/utils/project';
 import { getRecordColor, getRecordColorConfig } from 'src/utils/record';
 import retryableComponent from 'src/utils/retryableComponent';
+import { hasWorksheetRowActions } from 'src/utils/worksheet';
 import { getMobileCardTitle } from './util';
 import './index.less';
 
@@ -333,7 +334,7 @@ export default class RecordCard extends Component<any, any> {
                       maxWidth: 230,
                       maxHeight: 200,
                       overflowY: 'auto',
-                      color: '#fff',
+                      color: 'var(--color-white)',
                       whiteSpace: 'pre-wrap',
                     }}
                   >
@@ -485,7 +486,7 @@ export default class RecordCard extends Component<any, any> {
     let batchOptChecked = batchOptVisible && batchOptCheckedData.includes(data.rowid);
     const showControlStyle = _.get(view, 'advancedSetting.controlstyleapp') === '1';
     const { coverPosition } = getCoverStyle(view);
-    const showOperateButtons = [0, 1, 3].includes(view.viewType);
+    const showOperateButtons = [0, 1, 3].includes(view.viewType) && hasWorksheetRowActions(view);
     const isPublicShare =
       _.get(window, 'shareState.isPublicRecord') ||
       _.get(window, 'shareState.isPublicView') ||

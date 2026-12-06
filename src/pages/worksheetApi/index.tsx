@@ -13,6 +13,7 @@ import integrationAjax from 'src/pages/integration/api/syncTask';
 import processAjax from 'src/pages/workflow/api/process';
 import { SHARE_STATE, ShareState, VerificationPass } from 'worksheet/components/ShareState';
 import preall from 'src/common/preall';
+import AntdThemeProvider from 'src/common/providers/theme/AntdThemeProvider';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
 import AliasDialog from 'src/pages/FormSet/components/AliasDialog';
 import { FIELD_TYPE_LIST } from 'src/pages/workflow/WorkflowSettings/enum';
@@ -2477,4 +2478,8 @@ const appElement = document.getElementById('app');
 if (!appElement) throw new TypeError('Worksheet API root is missing');
 const root = createRoot(appElement);
 
-root.render(<Entry />);
+root.render(
+  <AntdThemeProvider>
+    <Entry />
+  </AntdThemeProvider>,
+);

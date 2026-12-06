@@ -28,7 +28,7 @@ export default function (props) {
         wrapClassName="appIntroDialogWrapCenter"
         open={editAppIntroVisible}
         onClose={() => setEditAppIntroVisible(false)}
-        styles={{ mask: { backgroundColor: 'rgba(0, 0, 0, 0.7)' }, body: { padding: 0 } }}
+        styles={{ mask: { backgroundColor: 'var(--color-background-overlay)' }, body: { padding: 0 } }}
         closable={false}
         // closeIcon={<Icon icon="close" />}
       >

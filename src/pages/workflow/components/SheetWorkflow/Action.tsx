@@ -234,7 +234,7 @@ const MobileUpdateUserWrap = styled.div`
       margin-bottom: 10px;
     }
     .accountWrap {
-      border-radius: 16px;
+      border-radius: var(--radius-pill);
       padding-right: 10px;
       background-color: var(--color-background-secondary);
       position: relative;

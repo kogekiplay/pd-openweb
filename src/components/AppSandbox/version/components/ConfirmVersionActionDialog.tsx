@@ -14,7 +14,7 @@ const RejectReasonInput = styled.textarea`
   min-height: 96px;
   padding: 10px var(--space-3);
   border: 1px solid var(--color-border-tertiary);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   box-sizing: border-box;
   background-color: var(--color-background-input);
   color: var(--color-text-primary);

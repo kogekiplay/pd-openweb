@@ -287,7 +287,7 @@ const verifyMobileRouteChunks: import('webpack').WebpackPluginInstance = {
           return seen;
         }
 
-        const initial = factories(initialChunks);
+        const initial = factories(initialChunks, 'initial group');
         const coldUnion = new Set<import('webpack').Chunk>();
         for (const route of MOBILE_ROUTES) {
           const chunks = routeChunks.get(route);
@@ -405,7 +405,9 @@ const minifyDirectHtmlScripts = (alonePath: string): import('webpack').WebpackPl
         }
         if (alonePath === 'singleExtractModules') {
           for (const group of compilation.chunkGroups) {
-            if (mobileRouteRequest(group)) for (const file of group.getFiles()) files.add(file);
+            if (mobileRouteRequest(group) || group.name === 'mobile-runtime') {
+            for (const file of group.getFiles()) files.add(file);
+          }
           }
         }
 
@@ -450,6 +452,50 @@ const recheckAvailableModulesAfterSplitChunks: import('webpack').WebpackPluginIn
   },
 };
 
+class ShareFactoryChunks {
+  apply(compiler: import('webpack').Compiler) {
+    const name = 'ShareFactoryChunks';
+    compiler.hooks.thisCompilation.tap(name, compilation => {
+      // SplitChunks may reuse a named chunk for unrelated consumers. Share any remaining
+      // duplicate factories by their actual consumers after the availability pass.
+      compilation.hooks.optimizeChunks.tap({ name, stage: 30 }, chunks => {
+        const graph = compilation.chunkGraph;
+        const chunkIndex = new Map([...chunks].map((chunk, index) => [chunk, index]));
+        // Initial HTML and async routing each have their own dependency closure.
+        // Keep startup chunks independent from unrelated async consumers in other entrypoints.
+        for (const initial of [true, false]) {
+          const consumers = new Map<import('webpack').Module, import('webpack').Chunk[]>();
+          for (const chunk of chunkIndex.keys()) {
+            if (chunk.canBeInitial() !== initial) continue;
+            for (const module of graph.getChunkModulesIterableBySourceType(chunk, 'javascript') ?? []) {
+              const group = consumers.get(module);
+              if (group) group.push(chunk);
+              else consumers.set(module, [chunk]);
+            }
+          }
+          const sharedByConsumers = new Map<string, import('webpack').Chunk>();
+          for (const [module, originalChunks] of consumers) {
+            if (originalChunks.length < 2) continue;
+            const sourceTypes = module.getSourceTypes();
+            // Asset modules emit a resource and a factory returning its URL.
+            if (sourceTypes.size > 1 && !(sourceTypes.size === 2 && sourceTypes.has('asset'))) continue;
+            if (originalChunks.some(chunk => graph.isEntryModuleInChunk(module, chunk))) continue;
+            const key = originalChunks.map(chunk => chunkIndex.get(chunk)).join(',');
+            let shared = sharedByConsumers.get(key);
+            if (!shared) {
+              shared = compilation.addChunk();
+              for (const chunk of originalChunks) chunk.split(shared);
+              sharedByConsumers.set(key, shared);
+            }
+            for (const chunk of originalChunks) graph.disconnectChunkAndModule(chunk, module);
+            graph.connectChunkAndModule(shared, module);
+          }
+        }
+      });
+    });
+  }
+}
+
 // Plugin configurations
 const getPlugins = alonePath => {
   const plugins = [
@@ -468,7 +514,7 @@ const getPlugins = alonePath => {
 
   if (alonePath === 'singleExtractModules') {
     plugins.push(recheckAvailableModulesAfterSplitChunks);
-    if (ENV.isProduction) plugins.push(trackMobileChunkMembership, verifyMobileRouteChunks);
+    if (ENV.isProduction) plugins.push(trackMobileChunkMembership, new ShareFactoryChunks(), verifyMobileRouteChunks);
   }
   if (!alonePath && ENV.isProduction) plugins.push(trackDesktopInitialModules);
 

@@ -30,7 +30,6 @@ const RecordCon = styled.div`
   }
 `;
 const MobileCon = styled.div`
-  height: 100vh;
   height: 100dvh;
   overflow: hidden;
   background: var(--color-background-primary);

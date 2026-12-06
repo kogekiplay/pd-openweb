@@ -3,11 +3,22 @@ import AdminController from 'src/api/adminManage';
 import { getCurrentProject } from 'src/utils/project';
 import type { ProjectInfo } from 'src/utils/projectTypes';
 
+interface AdminConfig {
+  params: string[] | null;
+  projectId: string | null | undefined;
+  project: ProjectInfo | null;
+  AdminController: typeof AdminController;
+  getParams: () => void;
+  setPageTitle: (prefix?: string) => void;
+  getTitle: (prefix?: string) => string;
+  DATE_FILTER: { id: string; text: string; pastDays?: number }[];
+}
+
 const Config = {
   params: null, // parameters from url， eg: /admin/:routeType/:projectId
   projectId: null, // current projectId
   project: null as ProjectInfo | null, // current project info (from `md.global`)
-};
+} as AdminConfig;
 
 Config.AdminController = AdminController;
 

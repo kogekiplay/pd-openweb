@@ -86,6 +86,11 @@ const ClickAwayStub = (props: Record<string, unknown>) =>
   );
 const GanttDialogStub = (props: Record<string, unknown>) =>
   React.createElement('span', { className: 'stubGanttDialog', 'data-folder': String(props['folderID'] ?? '') });
+const IconStub = ({ icon, className }: { icon: string; className: string }) =>
+  React.createElement('i', {
+    className:
+      icon === 'task-show-tree' ? `icon-${icon} ${className}` : className.replace(/^\S+/, `$& icon-${icon}`),
+  });
 
 function buildStubs() {
   return {
@@ -96,6 +101,7 @@ function buildStubs() {
     classnames: realClassnames,
     lodash: realLodash,
     moment: require('moment'),
+    'ming-ui': { Icon: IconStub },
     'ming-ui/antd-components': { Tooltip: TooltipStub },
     'ming-ui/components/ClickAway': { __esModule: true, default: ClickAwayStub },
     'src/components/createTask/load': { __esModule: true, default: () => {} },

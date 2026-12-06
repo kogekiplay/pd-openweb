@@ -4,7 +4,7 @@ const ErrorIconWrap = styled.div`
   width: 90px;
   height: 90px;
   background: var(--color-background-primary);
-  border-radius: 45px;
+  border-radius: 50%;
   border: 2px solid var(--color-background-secondary);
   text-align: center;
   .icon {

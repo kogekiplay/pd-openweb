@@ -199,7 +199,14 @@ export default class CommentListItem extends React.Component<any, any> {
                   }}
                   projectId={comment.projectId}
                 />
-                <Tooltip title={this.state.replayMsg ? <span>{this.state.replayMsg}</span> : <LoadDiv />} type="white">
+                <Tooltip
+                  title={
+                    <div className="textPrimary">
+                      {this.state.replayMsg ? <span>{this.state.replayMsg}</span> : <LoadDiv />}
+                    </div>
+                  }
+                  color="var(--color-background-card)"
+                >
                   <span
                     className="msgTip icon-task-reply-msg colorPrimary pLeft5"
                     onMouseOver={() => !this.ajax && this.fetchReplyMsg()}

@@ -93,7 +93,7 @@ const Content = styled.div`
   overflow-x: hidden;
 
   /* MarkdownText 内部颜色写死 primary 且被全局规则直接命中、改 color 盖不住，
-     用透明度把思考内容整体压到 color-text-secondary 的观感（#151515 → ≈#757575） */
+     用透明度把思考内容整体压到 color-text-secondary 的观感 */
   > div {
     opacity: 0.6;
   }

@@ -557,7 +557,7 @@ class EditFlow extends Component<any, any> {
         IconElement={
           flowInfo.iconName ? (
             <span className="workflowAvatar workflowAvatarSvg" style={{ background: flowInfo.iconColor }}>
-              <SvgIcon url={flowInfo.iconName} fill="#fff" size={22} />
+              <SvgIcon url={flowInfo.iconName} fill="var(--color-white)" size={22} />
             </span>
           ) : (
             <Icon

@@ -18,7 +18,7 @@ const Button = styled.span`
   height: 28px;
   line-height: 28px;
   display: inline-flex;
-  border-radius: 28px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
   align-items: center;
 `;
@@ -465,7 +465,7 @@ export default ({
                         className="flexRow colorPrimary workflowDetailAddBtn mTop15"
                         onClick={() => showUserDialog(Object.assign({}, userDialogState, { [item.id]: true }))}
                       >
-                        <i className="Font28 icon-task-add-member-circle mRight10" />
+                        <Icon icon="task-add-member-circle" className="Font28 mRight10" />
                         {_l('添加提醒人')}
                         <SelectUserDropDown
                           appId={relationType === RELATION_TYPE.APP ? relationId : ''}

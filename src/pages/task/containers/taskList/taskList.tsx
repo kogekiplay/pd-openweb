@@ -4,7 +4,7 @@ import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import doT from 'dot';
 import _ from 'lodash';
-import { UserHead } from 'ming-ui';
+import { Icon, UserHead } from 'ming-ui';
 import { dialogSelectUser } from 'ming-ui/functions';
 import ajaxRequest from 'src/api/taskCenter';
 import createTask from 'src/components/createTask/load';
@@ -1194,15 +1194,15 @@ class TaskList extends Component<any, TaskListState> {
       <Fragment>
         <ul className="myTaskSettingList boderRadAll_3 Hidden">
           <li data-type="1" className="myTaskChoice bgColorPrimary">
-            <i className="icon-task-today" />
+            <Icon icon="task-today" />
             {_l('今天要做')}
           </li>
           <li data-type="2" className="myTaskChoice bgColorPrimary">
-            <i className="icon-task-soon" />
+            <Icon icon="task-soon" />
             {_l('最近要做')}
           </li>
           <li data-type="3" className="myTaskChoice bgColorPrimary">
-            <i className="icon-task-later" />
+            <Icon icon="task-later" />
             {_l('以后考虑')}
           </li>
         </ul>

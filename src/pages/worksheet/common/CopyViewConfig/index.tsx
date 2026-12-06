@@ -46,7 +46,7 @@ const ContentWrap = styled.div`
       line-height: 34px !important;
     }
     &.ant-select-multiple .ant-select-selection-item {
-      border-radius: 13px !important;
+      border-radius: var(--radius-pill) !important;
       align-items: center !important;
       background: var(--color-background-secondary) !important;
       border: none !important;

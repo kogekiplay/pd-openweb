@@ -4,6 +4,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import 'rc-trigger/assets/index.css';
+import { Icon } from 'ming-ui';
 
 const SelectCountWrap = styled.div`
   display: flex;
@@ -125,19 +126,19 @@ export default function SelectCount({
             className={cx('add item', { disabled: count === maxCount })}
             onClick={() => onChange(Math.min(maxCount, count + 1))}
           >
-            <i className="icon-arrow-up-border"></i>
+            <Icon icon="arrow-up-border" />
           </div>
           <div
             className={cx('sub item', { disabled: count === minCount })}
             onClick={() => onChange(Math.max(minCount, count - 1))}
           >
-            <i className="icon-arrow-down-border"></i>
+            <Icon icon="arrow-down-border" />
           </div>
         </div>
       ) : (
         <div className="operateWrap h100 flexColumn justifyContentCenter">
           <div className="item" onClick={() => setVisible(true)}>
-            <i className="icon-arrow-down-border"></i>
+            <Icon icon="arrow-down-border" />
           </div>
         </div>
       )}

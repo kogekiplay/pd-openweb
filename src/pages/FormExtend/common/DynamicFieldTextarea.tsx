@@ -38,7 +38,7 @@ const Wrapper = styled.div`
     font-size: var(--font-xs);
     line-height: 16px;
     padding: 0 10px;
-    border-radius: 16px;
+    border-radius: var(--radius-pill);
     background: var(--color-primary-transparent);
     color: var(--color-primary);
     border: 1px solid var(--color-primary-transparent);

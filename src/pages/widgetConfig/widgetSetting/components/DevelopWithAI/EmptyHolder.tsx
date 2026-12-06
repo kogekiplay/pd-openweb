@@ -16,7 +16,7 @@ const Con = styled.div`
   .genBtn {
     padding: 0 var(--space-3);
     background-color: var(--color-background-primary);
-    border-radius: 30px;
+    border-radius: var(--radius-pill);
     height: 30px;
     display: flex;
     align-items: center;

@@ -1,13 +1,14 @@
+import type { MouseEvent, ReactNode } from 'react';
 import cx from 'classnames';
 
-function click(func) {
-  return e => {
+function click(func: () => void) {
+  return (e: MouseEvent) => {
     e.stopPropagation();
     func();
   };
 }
 
-export default function RecordTag(props) {
+export default function RecordTag(props: { disabled?: boolean | undefined; title?: ReactNode; onClick?: (() => void) | null | undefined; onDelete: () => void; enumDefault?: number | undefined }) {
   const { disabled, title, onClick, onDelete, enumDefault } = props;
 
   return (

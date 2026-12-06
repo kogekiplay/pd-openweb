@@ -27,6 +27,8 @@ interface NewFriendsListState {
 }
 
 export default class NewFriendsList extends React.Component<NewFriendsListProps, NewFriendsListState> {
+  private friendRequest?: symbol | undefined;
+
   constructor(props: NewFriendsListProps) {
     // 原实现 `super()` 未传 props；React 之后仍会写 this.props，运行等价（Babel 1 行差异）。
     super(props);
@@ -43,6 +45,7 @@ export default class NewFriendsList extends React.Component<NewFriendsListProps,
   override componentDidUpdate(prevProps: NewFriendsListProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.isLoaded !== prevProps.isLoaded && this.props.isLoaded === false) {
+        this.friendRequest = undefined;
         this.setState(
           {
             isLoading: false,
@@ -60,32 +63,44 @@ export default class NewFriendsList extends React.Component<NewFriendsListProps,
     this.fetch();
   }
 
+  override componentWillUnmount() {
+    this.friendRequest = undefined;
+  }
+
   fetch() {
     const { isLoading, hasMore } = this.state;
     if (isLoading || !hasMore) return;
+    const request = Symbol();
+    this.friendRequest = request;
     this.setState({
       isLoading: true,
     });
     API.fetchNewFriends({
       pageIndex: this.state.pageIndex,
       pageSize: 10,
-    }).then(({ allCount, list }) => {
-      const { listData, pageIndex } = this.state;
+    }).then(
+      ({ allCount, list }) => {
+        if (this.friendRequest !== request) return;
+        const { listData, pageIndex } = this.state;
 
-      if (allCount !== 0) {
+        if (allCount !== 0) {
+          this.setState({
+            hasMore: list && list.length >= 10,
+            pageIndex: pageIndex + 1,
+            listData: (listData || []).concat(list),
+          });
+        }
+
         this.setState({
-          hasMore: list && list.length >= 10,
-          pageIndex: pageIndex + 1,
-          listData: (listData || []).concat(list),
+          isLoading: false,
         });
-      }
-
-      this.setState({
-        isLoading: false,
-      });
-      // 最后去update父组件状态，不然会直接触发render
-      this.props.update(allCount !== 0);
-    });
+        // 最后去update父组件状态，不然会直接触发render
+        this.props.update(allCount !== 0);
+      },
+      () => {
+        if (this.friendRequest === request) this.setState({ isLoading: false });
+      },
+    );
   }
 
   updateListData(accountId: string | undefined, isAdd: boolean) {

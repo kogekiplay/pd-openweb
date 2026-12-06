@@ -1,6 +1,7 @@
 import styled from 'styled-components';
 import { FlexCenter } from 'worksheet/styled';
 import { browserIsMobile } from 'src/utils/common';
+import { Icon } from 'ming-ui';
 
 const CountTip = styled(FlexCenter)`
   box-sizing: border-box;
@@ -8,7 +9,7 @@ const CountTip = styled(FlexCenter)`
   height: 24px;
   margin-right: var(--space-1);
   line-height: 24px;
-  border-radius: 12px;
+  border-radius: var(--radius-pill);
   color: var(--color-white);
   font-weight: bold;
   cursor: pointer;
@@ -28,6 +29,6 @@ export default ({ count, rowId, visible, onClick }: { rowId?: string; [key: stri
     }}
   >
     <span>{count}</span>
-    {count > 0 && !visible && !browserIsMobile() && <i className="icon icon-navigate_next" />}
+    {count > 0 && !visible && !browserIsMobile() && <Icon icon="navigate_next" />}
   </CountTip>
 );

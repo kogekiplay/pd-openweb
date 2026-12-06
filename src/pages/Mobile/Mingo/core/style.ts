@@ -60,8 +60,8 @@ export const mobileMingoPromptInputCss = css`
     }
     .promptSendButton {
       flex: none;
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       padding: 0 !important;
       border-radius: var(--radius-md) !important;
       .btnIcon {

@@ -8,7 +8,7 @@ const SearchWrap = styled.div`
   padding: 9px 10px;
   box-sizing: border-box;
   background: var(--color-background-secondary);
-  border-radius: 15px;
+  border-radius: var(--radius-pill);
   input {
     background: var(--color-background-secondary);
     border: none;

@@ -76,13 +76,10 @@ export default function RoleHeader(props) {
   return (
     <TopBar className={cx('', { mBottom0: editType === 1 })}>
       <div className="flexRow alignItemsCenter mLeft16">
-        <i
-          className="icon-backspace simpleHeaderBackIcon Font20 textTertiary hoverColorPrimary"
-          onClick={() => backToApp()}
-        />
+        <Icon icon="backspace" className="simpleHeaderBackIcon Font20 textTertiary hoverColorPrimary" onClick={() => backToApp()} />
         <Tooltip placement="bottomLeft" title={_l('应用：%0', name)}>
           <IconWrap style={{ backgroundColor: iconColor }}>
-            <SvgIcon url={iconUrl} fill="#fff" size={18} />
+            <SvgIcon url={iconUrl} fill="var(--color-white)" size={18} />
           </IconWrap>
         </Tooltip>
       </div>

@@ -101,7 +101,7 @@ function EditPanel(props) {
     return (
       <EditPanelCon>
         <Empty>
-          <i className="icon icon-folder_off Font26 textTertiary"></i>
+          <Icon icon="folder_off" className="Font26 textTertiary" />
           <div className="Font13 textTertiary mTop12">
             {isDashboard ? _l('无分组') : _l('无分组，可从左侧列表创建')}
           </div>
@@ -113,7 +113,7 @@ function EditPanel(props) {
   return (
     <EditPanelCon>
       <Header className="search">
-        <i className="icon icon-search Font18 textTertiary"></i>
+        <Icon icon="search" className="Font18 textTertiary" />
         <input
           name="editGroupMenuItem"
           autoComplete="off"
@@ -176,7 +176,7 @@ export default function EditGroupMenuItem(props) {
       <div ref={itemRef}>
         <Con icon={<Icon className="operationIcon" icon={'addto-folder'} />}>
           {_l('设置分组%01010')}
-          <i className="icon icon-arrow-right-tip Right mTop11"></i>
+          <Icon icon="arrow-right-tip" className="Right mTop11" />
         </Con>
       </div>
     </Trigger>

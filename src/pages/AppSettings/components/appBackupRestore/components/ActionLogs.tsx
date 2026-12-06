@@ -90,7 +90,7 @@ const ActionLogWrap = styled.div`
   padding: var(--space-4);
   background-color: var(--color-background-primary);
   margin: 0 var(--space-6) var(--space-4);
-  box-shadow: 0px 1px 2px 1px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-sm);
   .row {
     justify-content: space-between;
     font-size: var(--font-sm);

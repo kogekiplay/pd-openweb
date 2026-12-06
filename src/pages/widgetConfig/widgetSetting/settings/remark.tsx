@@ -57,7 +57,7 @@ export default function Remark({ data, onChange }: { data: FormControl; onChange
             }}
             centered={true}
             width={800}
-            styles={{ mask: { backgroundColor: 'rgba(0, 0, 0, 0.7)' }, body: { minHeight: '480px', padding: 0 } }}
+            styles={{ mask: { backgroundColor: 'var(--color-background-overlay)' }, body: { minHeight: '480px', padding: 0 } }}
             closeIcon={<Icon icon="close" />}
           >
             <EditIntro

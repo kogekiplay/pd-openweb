@@ -74,7 +74,7 @@ const CardWrapper = styled.div`
     align-items: center;
     height: 24px;
     padding: 0 10px;
-    border-radius: 12px;
+    border-radius: var(--radius-pill);
     color: var(--color-on-primary);
     background-color: var(--color-primary-solid);
     font-weight: normal;

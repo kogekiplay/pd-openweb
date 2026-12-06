@@ -79,7 +79,7 @@ export default function GlobalVarLeft(props) {
                     onClick={() => onSelect(app.appId)}
                   >
                     <div className="appIcon" style={{ background: app.iconColor }}>
-                      <SvgIcon url={app.iconUrl} fill="#fff" size={12} />
+                      <SvgIcon url={app.iconUrl} fill="var(--color-white)" size={12} />
                     </div>
                     <span className="overflow_ellipsis" title={app.appName}>
                       {app.appName}

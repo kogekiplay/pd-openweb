@@ -85,7 +85,7 @@ const COLOR_BOX = styled.span(
   ({ background }) => `
     min-width: 32px;
     height: 32px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--color-border-primary);
     cursor: pointer;
     display: inline-flex;
@@ -96,7 +96,7 @@ const COLOR_BOX = styled.span(
     .color_box_content {
       width: 100%;
       height: 100%;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       background: ${background};
     }
     `,

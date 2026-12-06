@@ -17,7 +17,13 @@ const relateMoneyControl = (value: string | undefined, controls: FormControl[] =
   return _.find(controls, a => a.controlId === value) || {};
 };
 
-export default function MoneyCn({ data, onChange, allControls }) {
+interface MoneyCnProps {
+  data: FormControl & { controlId: string };
+  onChange: (data: FormControl) => void;
+  allControls: FormControl[];
+}
+
+export default function MoneyCn({ data, onChange, allControls }: MoneyCnProps) {
   const { currencytype = '0' } = getAdvanceSetting(data);
   const moneyControls = getMoneyCnControls(allControls, data);
   const relateId = parseDataSource(data.dataSource);

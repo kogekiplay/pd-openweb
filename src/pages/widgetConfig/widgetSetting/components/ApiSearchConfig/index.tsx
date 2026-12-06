@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Dropdown, LoadDiv, SvgIcon } from 'ming-ui';
+import { Icon, Dropdown, LoadDiv, SvgIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { dialogSelectIntegrationApi } from 'ming-ui/functions';
 import worksheetAjax from 'src/api/worksheet';
@@ -48,7 +48,7 @@ const SearchMode = styled.div`
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       position: relative;
       svg {
         vertical-align: middle !important;
@@ -130,7 +130,7 @@ function BasicInfo(props) {
                     <img src={apiInfo.iconUrl} />
                   ) : (
                     <div className="defaultIcon">
-                      <i className="icon-connect" />
+                      <Icon icon="connect" />
                     </div>
                   )}
                 </Tooltip>
@@ -138,13 +138,10 @@ function BasicInfo(props) {
               <div className="iconDesc">
                 <span className="flexCenter">
                   <span className="Bold ellipsis">{apiInfo.name}</span>{' '}
-                  <i
-                    className="icon-launch textTertiary mLeft5 hoverColorPrimary Hand"
-                    onClick={e => {
+                  <Icon icon="launch" className="textTertiary mLeft5 hoverColorPrimary Hand" onClick={e => {
                       e.stopPropagation();
                       window.open(pathCompletion(`/integrationApi/${data.dataSource}`));
-                    }}
-                  />
+                    }} />
                 </span>
                 {apiInfo.explain && (
                   <Tooltip placement="bottom" title={apiInfo.explain}>
@@ -158,7 +155,7 @@ function BasicInfo(props) {
       ) : (
         <span className="textTertiary">{_l('请选择')}</span>
       )}
-      <i className="icon-arrow-down-border Font14 textTertiary mLeft8" />
+      <Icon icon="arrow-down-border" className="Font14 textTertiary mLeft8" />
     </SearchMode>
   );
 }

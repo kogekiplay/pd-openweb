@@ -18,7 +18,7 @@ class PostUsernameGroup extends React.Component<any, any> {
   override render() {
     const { postItem, ...props } = this.props;
 
-    const children = [];
+    const children: (React.JSX.Element | string)[] = [];
 
     if (postItem.Secretary) {
       // mingdao xiao mi shu

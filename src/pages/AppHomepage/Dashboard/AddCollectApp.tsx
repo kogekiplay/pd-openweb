@@ -20,7 +20,7 @@ const ContentWrapper = styled.div`
     input {
       flex: 1;
       border: none;
-      border-radius: 26px;
+      border-radius: var(--radius-pill);
       background-color: var(--color-background-secondary);
       padding: 0 18px 0 40px;
       &:hover {

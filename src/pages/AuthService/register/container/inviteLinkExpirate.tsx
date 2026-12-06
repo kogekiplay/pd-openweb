@@ -15,7 +15,7 @@ const Wrap = styled.div`
     height: 48px;
     background: var(--color-primary-solid);
     opacity: 1;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     display: block;
     color: var(--color-on-primary);
     line-height: 48px;

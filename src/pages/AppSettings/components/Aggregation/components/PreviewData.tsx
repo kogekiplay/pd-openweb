@@ -39,7 +39,7 @@ const Wrap = styled.div`
     }
   }
   .statusIcon {
-    color: var(--color-border-secondary);
+    color: var(--color-text-disabled);
     font-size: 84px;
   }
   .icon-task-later {
@@ -319,7 +319,7 @@ export default function PreviewData(props) {
                       });
                     }}
                   >
-                    <i className="icon icon-filter textTertiary Hand Font18 hoverColorPrimary"></i>
+                    <Icon icon="filter" className="textTertiary Hand Font18 hoverColorPrimary" />
                   </span>
                 </Tooltip>
               )}
@@ -332,18 +332,15 @@ export default function PreviewData(props) {
                     })
                   }
                 >
-                  <i className="icon icon-filter filterIcon"></i>
+                  <Icon icon="filter" className="filterIcon" />
                   <span className="text ellipsis">{filteredText}</span>
-                  <i
-                    className="icon icon-close closeIcon"
-                    onClick={e => {
+                  <Icon icon="close" className="closeIcon" onClick={e => {
                       e.stopPropagation();
                       setState({
                         filters: [],
                         pageIndex: 1,
                       });
-                    }}
-                  ></i>
+                    }} />
                 </SelectedFilter>
               )}
               {renderFilterDialog()}

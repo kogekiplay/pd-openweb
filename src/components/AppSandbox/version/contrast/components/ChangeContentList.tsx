@@ -46,7 +46,7 @@ const IconChange = styled.span`
     height: 28px;
     align-items: center;
     justify-content: center;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     background-color: var(--color-background-secondary);
     flex-shrink: 0;
   }

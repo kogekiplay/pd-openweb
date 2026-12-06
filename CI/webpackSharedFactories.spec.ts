@@ -1,0 +1,62 @@
+const assert: typeof import('node:assert/strict') = require('node:assert/strict');
+const fs: typeof import('node:fs') = require('node:fs');
+const path: typeof import('node:path') = require('node:path');
+const os: typeof import('node:os') = require('node:os');
+const webpack: typeof import('webpack') = require('webpack');
+
+process.env['NODE_ENV'] = 'production';
+const make: (kind: string) => import('webpack').Configuration = require('./webpack.config.ts');
+
+async function verify() {
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'shared-factories-')));
+  const plugin = make('singleExtractModules').plugins?.find(candidate => candidate?.constructor.name === 'ShareFactoryChunks');
+  assert.ok(plugin);
+  const files = {
+    'entry.js': `globalThis.open = [
+      () => import(/* webpackChunkName: 'list' */ './list'),
+      () => import(/* webpackChunkName: 'record' */ './record'),
+      () => import(/* webpackChunkName: 'other' */ './other'),
+    ];`,
+    'list.js': `module.exports = [require('./common'), require('./listOnly'), require('./sound.bin')];`,
+    'record.js': `module.exports = [require('./common'), require('./recordOnly'), require('./sound.bin')];`,
+    'other.js': `module.exports = require('./recordOnly');`,
+    'sound.bin': 'asset bytes',
+    'common.js': 'module.exports = 1;',
+    'listOnly.js': 'module.exports = 2;',
+    'recordOnly.js': 'module.exports = 3;',
+  };
+  for (const [file, content] of Object.entries(files)) fs.writeFileSync(path.join(directory, file), content);
+  const compiler = webpack({
+    context: directory,
+    mode: 'production',
+    entry: './entry.js',
+    output: { path: path.join(directory, 'dist') },
+    module: { rules: [{ test: /\.bin$/, type: 'asset/resource' }] },
+    optimization: { splitChunks: false, concatenateModules: false, minimize: false },
+    plugins: [plugin],
+  });
+  assert.ok(compiler);
+  try {
+    const stats = await new Promise<import('webpack').Stats>((resolve, reject) => {
+      compiler.run((error, result) => error || !result ? reject(error ?? new Error('missing stats')) : resolve(result));
+    });
+    assert.equal(stats.hasErrors(), false, stats.toString({ all: false, errors: true }));
+    const { chunkGraph, namedChunkGroups, chunks } = stats.compilation;
+    const consumers = (file: string) => {
+      const matches = [...chunks].filter(chunk => [...chunkGraph.getChunkModulesIterable(chunk)].some(
+        module => module.nameForCondition() === path.join(directory, file),
+      ));
+      assert.equal(matches.length, 1, file);
+      return [...namedChunkGroups].filter(([, group]) => group.chunks.includes(matches[0]!)).map(([name]) => name).sort();
+    };
+    assert.deepEqual(consumers('common.js'), ['list', 'record']);
+    assert.deepEqual(consumers('recordOnly.js'), ['other', 'record']);
+    assert.deepEqual(consumers('listOnly.js'), ['list']);
+    assert.deepEqual(consumers('sound.bin'), ['list', 'record']);
+    assert.equal(stats.compilation.getAssets().filter(asset => asset.name.endsWith('.bin')).length, 1);
+  } finally {
+    await new Promise<void>((resolve, reject) => compiler.close(error => error ? reject(error) : resolve()));
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+void verify();

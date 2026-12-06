@@ -22,7 +22,7 @@ const Status = styled.span`
   justify-content: center;
   width: 38px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background-color: ${({ $backgroundColor }) => $backgroundColor};
   color: ${({ $color }) => $color};
   font-size: var(--font-xs);

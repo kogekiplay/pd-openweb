@@ -25,7 +25,7 @@ const FormGroup = styled.div`
       border-color: var(--color-primary);
     }
     &.error {
-      border-color: #f00 !important;
+      border-color: var(--color-error) !important;
     }
     &.disabled {
       background-color: var(--color-background-secondary);

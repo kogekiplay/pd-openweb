@@ -145,7 +145,7 @@ const ContentBox = styled.div`
     padding: 0 var(--space-3);
     display: flex;
     align-items: center;
-    border-radius: 12px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--color-text-disabled);
     font-size: var(--font-xs);
     margin-right: var(--space-2);

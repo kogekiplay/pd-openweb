@@ -9,7 +9,7 @@ import MarkdownIt from 'markdown-it';
 import styled from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
 import filterXss from 'xss';
-import { Dialog, Dropdown, LoadDiv, ScrollView, Support, Switch } from 'ming-ui';
+import { Icon, Dialog, Dropdown, LoadDiv, ScrollView, Support, Switch } from 'ming-ui';
 import flowNode from '../../../api/flowNode';
 import { pathCompletion } from 'src/utils/common';
 import { ACTION_ID } from '../../enum';
@@ -48,7 +48,7 @@ const MarkdownContent = styled.div`
       word-break: break-all !important;
     }
     > pre {
-      border-radius: 8px !important;
+      border-radius: var(--radius-md) !important;
     }
   }
 `;
@@ -352,7 +352,7 @@ export default class AIGC extends Component<any, any> {
               className="colorPrimary hoverColorPrimaryDark pointer"
               onClick={() => this.setState({ templateKey: source.templateKey })}
             >
-              <i className="Font14 icon-lightbulb_outline mRight5" />
+              <Icon icon="lightbulb_outline" className="Font14 mRight5" />
               {source.templateTitle}
             </div>
           )}

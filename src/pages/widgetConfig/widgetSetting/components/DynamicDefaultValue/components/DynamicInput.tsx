@@ -10,6 +10,7 @@ import { functionSetting, widgetObject } from '../../../../util/advancedSettingB
 import type { DynamicInputProps } from '../dynamicTypes';
 import { readDynamicValueSources } from '../dynamicTypes';
 import { DynamicInputStyle } from '../styled';
+import { Icon } from 'ming-ui';
 
 const ICON_TYPES = [
   { key: 'dynamicsrc', icon: 'icon-lookup', text: _l('查询工作表') },
@@ -98,7 +99,7 @@ export default function DynamicInput({
               onChange(handleAdvancedSettingChange(data, { defsource: JSON.stringify([]) }));
             }}
           >
-            <i className="icon-cancel"></i>
+            <Icon icon="cancel" />
           </div>
         </Tooltip>
       </DynamicInputStyle>
@@ -117,11 +118,11 @@ export default function DynamicInput({
       <div className="options">
         <Tooltip title={_l('清除')}>
           <div className="delete" onClick={handleDelete}>
-            <i className="icon-cancel"></i>
+            <Icon icon="cancel" />
           </div>
         </Tooltip>
         <div className="edit">
-          <i className="icon-edit"></i>
+          <Icon icon="edit" />
         </div>
       </div>
     </DynamicInputStyle>

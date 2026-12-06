@@ -4,9 +4,11 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { Icon } from 'ming-ui';
 import delegationApi from 'src/pages/workflow/api/delegation';
-import DelegationConfigModal from './DelegationConfigModal';
-import TodoEntrustList from './TodoEntrustList';
+import retryableComponent from 'src/utils/retryableComponent';
 import './index.less';
+
+const DelegationConfigModal = retryableComponent(() => import('./DelegationConfigModal'));
+const TodoEntrustList = retryableComponent(() => import('./TodoEntrustList'));
 
 export default function ProcessDelegation(props) {
   const { topTab = {}, className } = props;
@@ -38,8 +40,7 @@ export default function ProcessDelegation(props) {
     };
     delegationApi.update(params).then(res => {
       if (res) {
-        let temp = delegationList.filter(it => it.id !== res.id);
-        setDelegationList(temp);
+        setDelegationList(current => current.filter(it => it.id !== res.id));
         alert(_l('结束委托成功'));
       }
     });
@@ -95,12 +96,12 @@ export default function ProcessDelegation(props) {
         </Popup>
       )}
 
-      <DelegationConfigModal
+      {configVisible && <DelegationConfigModal
         configVisible={configVisible}
         onCancel={() => setConfigVisible(false)}
         getList={getList}
         delegationList={delegationList}
-      />
+      />}
     </div>
   );
 }

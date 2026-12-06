@@ -22,7 +22,7 @@ export default ({ type, appType, actionId, isPlugin, moduleType, isFirst, isLast
   // 任务
   if (appType === APP_TYPE.TASK) {
     icon = 'assignment';
-    bgColor = '#01CA83';
+    bgColor = 'var(--color-task)';
   }
 
   // 日程
@@ -56,7 +56,7 @@ export default ({ type, appType, actionId, isPlugin, moduleType, isFirst, isLast
   // 校准数据
   if (_.includes([ACTION_ID.REFRESH_SINGLE_DATA, ACTION_ID.REFRESH_MULTIPLE_DATA], actionId)) {
     icon = 'architecture';
-    bgColor = '#01CA83';
+    bgColor = 'var(--color-task)';
   }
 
   // 支付链接
@@ -66,13 +66,13 @@ export default ({ type, appType, actionId, isPlugin, moduleType, isFirst, isLast
 
   // 插件输入参数异化
   if (isPlugin && isFirst) {
-    bgColor = '#1677ff';
+    bgColor = 'var(--color-info)';
   }
 
   // 插件输出参数异化
   if (isPlugin && isLast) {
     icon = 'output';
-    bgColor = '#1677ff';
+    bgColor = 'var(--color-info)';
   }
 
   // ai actions
@@ -83,7 +83,7 @@ export default ({ type, appType, actionId, isPlugin, moduleType, isFirst, isLast
 
   return (
     <div className="workflowNodeIconWrap" style={{ backgroundColor: bgColor, width: 22, height: 22 }}>
-      <Icon icon={icon} style={{ color: '#fff' }} />
+      <Icon icon={icon} style={{ color: 'var(--color-white)' }} />
     </div>
   );
 };

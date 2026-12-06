@@ -1,3 +1,4 @@
+import type { FocusEvent } from 'react';
 import { useRef, useState } from 'react';
 import { Button, Popup } from 'antd-mobile';
 import cx from 'classnames';
@@ -28,7 +29,31 @@ const InputWrap = styled.div`
   }
 `;
 
-function AgreeOrRefuseRefund(props) {
+interface RefundDecisionProps {
+  visible?: boolean | undefined;
+  status?: number | undefined;
+  amount?: string | number | undefined;
+  onClose?: (() => void) | undefined;
+  onOk?: (() => void) | undefined;
+}
+
+interface RefundProps {
+  visible?: boolean | undefined;
+  amount?: string | number | undefined;
+  max?: string | number | undefined;
+  projectId?: string | undefined;
+  merchantNo?: string | undefined;
+  orderId?: string | undefined;
+  merchantOrderId?: string | undefined;
+  taxAmount?: string | number | undefined;
+  description?: string | undefined;
+  refundSourceType?: number | string | undefined;
+  viewId?: string | undefined;
+  onClose?: (() => void) | undefined;
+  refundSuccuss?: (() => void) | undefined;
+}
+
+function AgreeOrRefuseRefund(props: RefundDecisionProps) {
   const { visible, status, amount, onClose = () => {}, onOk = () => {} } = props;
   const isRefund = status === 4;
 
@@ -57,9 +82,9 @@ function AgreeOrRefuseRefund(props) {
   );
 }
 
-export const agreeOrRefuseRefundConfirm = props => FunctionWrap(AgreeOrRefuseRefund, props);
+export const agreeOrRefuseRefundConfirm = (props: RefundDecisionProps) => FunctionWrap(AgreeOrRefuseRefund, props);
 
-function RefundConfirm(props) {
+function RefundConfirm(props: RefundProps) {
   const {
     visible,
     max = 0,
@@ -97,7 +122,7 @@ function RefundConfirm(props) {
     setAmount(val);
   };
 
-  const onBlur = e => {
+  const onBlur = (e: FocusEvent<HTMLInputElement>) => {
     setIsFocus(false);
     if (e.target.value) {
       setAmount(parseFloat(e.target.value).toFixed(3).slice(0, -1));
@@ -116,7 +141,7 @@ function RefundConfirm(props) {
       return;
     }
 
-    if (Number(amount) > max) {
+    if (Number(amount) > (max as number)) {
       alert(_l('金额大于可退款额，请重新输入'), 2);
       return;
     }
@@ -158,7 +183,7 @@ function RefundConfirm(props) {
           onBlur={onBlur}
           onFocus={() => setIsFocus(true)}
         />
-        <div className="Hand colorPrimary hoverColorPrimary Font14" onClick={() => setAmount(max > 0 ? max : 0)}>
+        <div className="Hand colorPrimary hoverColorPrimary Font14" onClick={() => setAmount((max as number) > 0 ? max : 0)}>
           {_l('全部退款')}
         </div>
       </InputWrap>
@@ -174,4 +199,4 @@ function RefundConfirm(props) {
   );
 }
 
-export const refundConfirmFunc = props => FunctionWrap(RefundConfirm, props);
+export const refundConfirmFunc = (props: RefundProps) => FunctionWrap(RefundConfirm, props);

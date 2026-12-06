@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { bool, node, number, shape } from 'prop-types';
 import styled from 'styled-components';
 
@@ -22,20 +22,11 @@ const Con = styled.div`
 
 export default function DropMotion(props: MotionProps) {
   const { style = {}, visible, children, animateOffset, duration = 300 } = props;
-  const cache = useRef<{ timer?: NodeJS.Timeout | undefined }>({});
-  const [childrenVisible, setChildrenVisible] = useState(props.visible);
+  const [childrenVisible, setChildrenVisible] = useState(visible);
   useEffect(() => {
-    if (cache.current.timer) {
-      clearInterval(cache.current.timer);
-    }
-
-    cache.current.timer = setInterval(
-      () => {
-        setChildrenVisible(props.visible);
-      },
-      props.visible ? 0 : duration,
-    );
-  }, [props.visible]);
+    const timer = setTimeout(() => setChildrenVisible(visible), visible ? 0 : duration);
+    return () => clearTimeout(timer);
+  }, [visible, duration]);
   return (
     <Con className={visible ? 'active' : ''} style={style} animateOffset={animateOffset} duration={duration}>
       {childrenVisible && children}

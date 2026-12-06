@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Menu, MenuItem } from 'ming-ui';
+import { Icon, Menu, MenuItem } from 'ming-ui';
 import styled from 'src/utils/typedStyled';
 import type { SaveButtonProps } from './detailTypes';
 
@@ -11,7 +11,7 @@ const Con = styled.div`
   flex-direction: row;
   height: 32px;
   background: var(--color-background-primary);
-  border-radius: 16px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--color-border-secondary);
   color: var(--color-text-secondary);
   font-weight: bold;
@@ -81,7 +81,7 @@ export default function SaveButton(props: SaveButtonProps) {
       </div>
       {hasDownList && (
         <DropdownIcon onClick={() => setPopupVisible(true)}>
-          <i className="icon icon-arrow-down"></i>
+          <Icon icon="arrow-down" />
         </DropdownIcon>
       )}
     </Con>

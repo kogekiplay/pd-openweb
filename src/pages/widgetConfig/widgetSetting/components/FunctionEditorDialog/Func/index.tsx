@@ -27,7 +27,7 @@ const Con = styled.div`
 `;
 const Header = styled.div`
   height: 50px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid var(--color-overlay-ink-8);
   font-size: 17px;
   font-weight: bold;
   padding: 0 var(--space-6);

@@ -73,7 +73,7 @@ export const DATE_TYPE_H_M = [
 ];
 export const DATE_TYPE_ALL = _.flattenDeep(DATE_TYPE)
   .map(o => o.value)
-  .filter(o => o !== 'all');
+  .filter(o => (o as number | string) !== 'all');
 
 //日期时间字段showtype
 export const DATE_SHOW_TYPE = {

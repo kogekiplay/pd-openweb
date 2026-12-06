@@ -21,7 +21,7 @@ const Con = styled.div`
 
 const Label = styled.div`
   box-shadow: var(--shadow-lg);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   font-size: 0px;
   canvas {

@@ -22,6 +22,7 @@ test('public form chunks follow state and content, and failed chunks can be retr
   document.body.append(target);
   const root = createRoot(target as unknown as HTMLElement);
   const chunks: string[] = [];
+  const preparedControls: unknown[][] = [];
   const area = {
     worksheetId: 'sheet',
     writeScope: 1,
@@ -101,6 +102,7 @@ test('public form chunks follow state and content, and failed chunks can be retr
     'src/utils/control': { getTitleTextFromControls: () => 'Existing response' },
     'src/utils/controlCommon': { getRgbaByColor: () => '' },
     'src/components/Form': () => null,
+    'src/components/Form/core/DataFormatBase': { prepareDataFormat: (controls: unknown[]) => preparedControls.push(controls) },
     './utils': { canSubmitByLimitFrequency: () => true },
     './payment': { PublicInvoiceButton: () => null },
   };
@@ -241,6 +243,13 @@ test('public form chunks follow state and content, and failed chunks can be retr
     assert.doesNotMatch(target.textContent, /Password ready/);
     assert.deepEqual(chunks, []);
     assert.equal(historyRequests, 0);
+    const textControls = [{ type: 2, controlId: 'text' }];
+    await update({ formData: textControls });
+    assert.deepEqual(preparedControls, []);
+    const formulaControls = [{ type: 31, controlId: 'formula' }];
+    await update({ formData: formulaControls });
+    assert.deepEqual(preparedControls, [formulaControls]);
+    await update({ formData: textControls });
     const qrIcon = target.querySelector('.qrIcon');
     assert.ok(qrIcon);
     await React.act(async () => {

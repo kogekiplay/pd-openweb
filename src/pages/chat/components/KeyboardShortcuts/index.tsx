@@ -18,7 +18,7 @@ const DialogWrap = styled(Dialog)`
   .container {
     height: 100%;
     display: flex;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     overflow: hidden;
     background: var(--color-background-primary);
   }

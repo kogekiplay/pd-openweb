@@ -42,7 +42,7 @@ const NumberInput = styled.input`
   height: 36px;
   padding: 0 var(--space-2);
   border: 1px solid ${({ $invalid }) => ($invalid ? 'var(--color-error)' : 'var(--color-border-tertiary)')};
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   box-sizing: border-box;
   background-color: var(--color-background-input);
   color: var(--color-text-primary);

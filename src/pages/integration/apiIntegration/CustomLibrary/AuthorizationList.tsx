@@ -12,7 +12,7 @@ const AuthListDrawer = styled(Drawer)`
     background-color: transparent;
   }
   .ant-drawer-content-wrapper {
-    box-shadow: 0px 3px 24px 1px rgba(0, 0, 0, 0.16);
+    box-shadow: var(--shadow-xl);
   }
   .ant-drawer-header {
     border-bottom: 0;

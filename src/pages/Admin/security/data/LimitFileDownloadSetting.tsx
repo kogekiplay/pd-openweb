@@ -20,7 +20,7 @@ const Wrap = styled.div`
     position: relative;
     height: 40px;
     line-height: 40px;
-    border-radius: 11px;
+    border-radius: var(--radius-lg);
     display: inline-block;
     margin-right: var(--space-2);
     padding: 0 15px;

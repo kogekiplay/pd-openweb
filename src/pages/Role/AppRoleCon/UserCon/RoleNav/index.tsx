@@ -31,7 +31,7 @@ const WrapTips = styled.div`
   width: 200px;
   margin: 10px auto;
   background: var(--color-background-secondary);
-  border-radius: 24px;
+  border-radius: var(--radius-pill);
 `;
 
 const navList = [

@@ -9,8 +9,8 @@ import { resolveAgentErrorMessage } from '../errorMessages';
 const ERROR_CODE_INSUFFICIENT_CREDIT = 'insufficient_credit';
 const ERROR_CODE_QUOTA_EXHAUSTED = 'quota_exhausted';
 
-// 数值对齐设计稿（Pixso 拦截提示 矩形22176）：卡片 #F0F0F0 圆角 5、1px #DDDDDD 描边、文案 13px；
-// 按钮 50x26 圆角 5、字号 13 粗体(700)、间距 10、右对齐；关闭=白底无描边、主按钮 #1677FF 白字。贴在输入框上方。
+// 数值对齐设计稿（Pixso 拦截提示 矩形22176）：浅灰卡片、细边框描边、小号正文；
+// 按钮 50x26、粗体(700)、间距 10、右对齐；关闭=白底无描边、主按钮主色白字。贴在输入框上方。
 const Card = styled.div`
   margin: 0 0 var(--space-2);
   max-width: 100%;

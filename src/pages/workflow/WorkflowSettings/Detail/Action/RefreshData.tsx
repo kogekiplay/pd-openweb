@@ -1,7 +1,20 @@
 import { Fragment } from 'react';
 import { RefreshFieldData, SelectNodeObject } from '../components';
+import type { FormControl } from 'src/utils/controlTypes';
 
-export default ({ data, SelectNodeObjectChange, updateSource }) => {
+interface RefreshDataProps {
+  data: {
+    flowNodeList?: readonly unknown[] | undefined;
+    selectNodeId?: string | undefined;
+    selectNodeObj?: object | undefined;
+    controls?: FormControl[] | undefined;
+    fields?: { fieldId: string }[] | undefined;
+  };
+  SelectNodeObjectChange: (nodeId: string, node: object) => void;
+  updateSource: (change: { fields: { fieldId: string }[] }) => void;
+}
+
+export default ({ data, SelectNodeObjectChange, updateSource }: RefreshDataProps) => {
   return (
     <Fragment>
       <div className="textSecondary workflowDetailDesc pTop15 pBottom15">

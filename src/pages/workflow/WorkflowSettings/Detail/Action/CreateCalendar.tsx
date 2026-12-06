@@ -2,8 +2,29 @@ import { Fragment } from 'react';
 import _ from 'lodash';
 import { ACTION_ID } from '../../enum';
 import { SingleControlValue } from '../components';
+import type { FormControl } from 'src/utils/controlTypes';
 
-export default props => {
+interface CalendarField {
+  fieldId: string;
+  [key: string]: unknown;
+}
+
+interface CreateCalendarProps {
+  companyId?: string | undefined;
+  relationId?: string | undefined;
+  processId?: string | undefined;
+  selectNodeId?: string | undefined;
+  data: {
+    actionId: string | number;
+    fields: CalendarField[];
+    controls: FormControl[];
+    selectNodeId?: string | undefined;
+    formulaMap?: Record<string, unknown> | undefined;
+  };
+  updateSource: (change: { fields: CalendarField[] }) => void;
+}
+
+export default (props: CreateCalendarProps) => {
   const { data, updateSource } = props;
 
   return (

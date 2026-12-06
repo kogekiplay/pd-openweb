@@ -304,7 +304,7 @@ export default class ImportApp extends React.Component<any, any> {
               return (
                 <div className="importAppContentItem" key={item.appId}>
                   <div className="mRight15 svgBox" style={{ backgroundColor: item.iconColor }}>
-                    <SvgIcon url={item.iconUrl} fill="#fff" size={14} />
+                    <SvgIcon url={item.iconUrl} fill="var(--color-white)" size={14} />
                   </div>
                   <div className="flex ellipsis">{item.name}</div>
                   {isHighVersions && <span className="textTertiary">{_l('（从高版本系统导出）')}</span>}

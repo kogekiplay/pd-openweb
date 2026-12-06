@@ -78,7 +78,7 @@ const CoverWrap = styled.div`
   max-height: 350px;
   overflow-x: hidden;
   background: var(--color-background-primary);
-  box-shadow: 0px 4px 12px 1px rgba(0, 0, 0, 0.1608);
+  box-shadow: var(--shadow-lg);
   padding: var(--space-4);
   .coverTitle {
     display: flex;
@@ -315,7 +315,7 @@ export default function RelationSearch(props) {
                 </div>
               )}
               <div className="edit">
-                <i className="icon-edit"></i>
+                <Icon icon="edit" />
               </div>
             </EditInfo>
           </SettingItem>
@@ -380,7 +380,7 @@ export default function RelationSearch(props) {
                 : _l('创建时间-最旧的在前')}
             </div>
             <div className="edit">
-              <i className="icon-edit"></i>
+              <Icon icon="edit" />
             </div>
           </EditInfo>
           {sortVisible && (

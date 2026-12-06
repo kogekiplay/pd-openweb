@@ -79,7 +79,7 @@ const BuildAppBox = styled.div`
     line-height: 36px;
     background: var(--color-primary-solid);
     opacity: 1;
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     color: var(--color-on-primary);
     font-size: var(--font-md);
     font-weight: 600;

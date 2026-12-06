@@ -3,7 +3,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import PropTypes from 'prop-types';
 import Trigger from '@rc-component/trigger';
-import { DatePicker, Menu, MenuItem } from 'ming-ui';
+import { Icon, DatePicker, Menu, MenuItem } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { getIconByType } from 'src/pages/widgetConfig/util';
 import './DateCalcPicker.less';
@@ -121,7 +121,7 @@ export default class DateCalcPicker extends Component<any, any> {
         value: widget.data.controlId || widget.id,
         element: (
           <span className="controlItem">
-            <i className={`controlIcon icon-${getIconByType(widget.data.type)}`}></i>
+            <Icon icon={getIconByType(widget.data.type)} className="controlIcon" />
             <span className="controlName ellipsis">{widget.data.controlName}</span>
             <span className="controlValue ellipsis">{this.formatDate(widget.data, worksheetData)}</span>
           </span>
@@ -180,16 +180,13 @@ export default class DateCalcPicker extends Component<any, any> {
                 this.setState({ showMenu: true });
               }}
             >
-              <i className="icon icon-workflow_other"></i>
+              <Icon icon="workflow_other" />
             </span>
           </Tooltip>
           {value && (
-            <i
-              className="icon icon-close remove Hand Right"
-              onClick={() => {
+            <Icon icon="close" className="remove Hand Right" onClick={() => {
                 this.handleChange();
-              }}
-            ></i>
+              }} />
           )}
         </div>
       </Trigger>

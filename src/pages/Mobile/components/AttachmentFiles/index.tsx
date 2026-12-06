@@ -23,6 +23,7 @@ export class UploadFileWrapper extends Component<any, any> {
   declare uploading: boolean;
   declare uploadContainer: HTMLDivElement | null | undefined;
   declare uploadFileEl: HTMLSpanElement | null | undefined;
+  private quotaRequest?: { release: () => void } | undefined;
 
   constructor(props) {
     super(props);
@@ -35,6 +36,13 @@ export class UploadFileWrapper extends Component<any, any> {
   }
 
   override componentDidUpdate(prevProps) {
+    const { projectId, appId } = this.props;
+    if (projectId !== prevProps.projectId || appId !== prevProps.appId) {
+      const request = this.quotaRequest;
+      this.quotaRequest = undefined;
+      request?.release();
+    }
+
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.files.length !== prevProps.files.length) {
         this.setState({
@@ -44,6 +52,10 @@ export class UploadFileWrapper extends Component<any, any> {
     }
   }
 
+  override componentWillUnmount() {
+    this.quotaRequest = undefined;
+  }
+
   getMethod() {
     const self = this;
     const {
@@ -51,8 +63,6 @@ export class UploadFileWrapper extends Component<any, any> {
       customUploadType,
       checkValueByFilterRegex,
       formData,
-      projectId,
-      appId,
       currentLocation,
     } = self.props;
     const method = {
@@ -71,25 +81,36 @@ export class UploadFileWrapper extends Component<any, any> {
 
         //判断应用上传量是否达到上限
         const isPublicWorkflow = _.get(window, 'shareState.isPublicWorkflowRecord');
+        const { projectId, appId } = self.props;
 
         if (projectId && !window.isPublicApp && !window.isPublicWorksheet && !isPublicWorkflow) {
           const filesSize = getFilesSize(files);
           const params = { projectId, appId, fromType: 9 };
+          const request = { release: () => self.setUploadLock(uploader, false) };
+          self.quotaRequest = request;
+          const isCurrent = () => {
+            const { projectId: currentProjectId, appId: currentAppId } = self.props;
+            return self.quotaRequest === request && currentProjectId === projectId && currentAppId === appId;
+          };
           let available;
 
           try {
             available = await checkAccountUploadLimit(filesSize, params);
           } catch (error) {
+            if (!isCurrent()) return;
+            self.quotaRequest = undefined;
             console.error(error);
-            self.setUploadLock(uploader, false);
+            request.release();
             return;
           }
 
+          if (!isCurrent()) return;
+          self.quotaRequest = undefined;
           if (!available) {
             alert(_l('应用附件上传量已到最大值'), 3);
             self.onRemoveAll(uploader);
             self.props.onChange([], true);
-            self.setUploadLock(uploader, false);
+            request.release();
             return;
           }
         }

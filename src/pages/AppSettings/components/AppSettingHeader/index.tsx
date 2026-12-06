@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import cx from 'classnames';
 import { any, bool, element, func, string } from 'prop-types';
 import styled from 'styled-components';
-import { Button, Input, Support, UpgradeIcon } from 'ming-ui';
+import { Icon, Button, Input, Support, UpgradeIcon } from 'ming-ui';
 
 const HeaderWrap = styled.div`
   margin-bottom: var(--space-6);
@@ -16,7 +16,7 @@ const HeaderWrap = styled.div`
     height: 36px;
     background: var(--color-background-primary);
     border: 1px solid var(--color-border-secondary);
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     padding: 0 var(--space-3);
     margin-left: var(--space-5);
     overflow: hidden;
@@ -64,7 +64,7 @@ export default function AppSettingHeader(props) {
         {extraElement && <Fragment>{extraElement}</Fragment>}
         {showSearch && (
           <div className="searchWrap">
-            <i className="icon-search Font18 textTertiary" />
+            <Icon icon="search" className="Font18 textTertiary" />
             <Input className="flex" placeholder={_l('搜索') || placeholder} onChange={handleSearch} />
           </div>
         )}
@@ -75,7 +75,7 @@ export default function AppSettingHeader(props) {
             radius
             onClick={handleAdd}
           >
-            <i className={`icon icon-${addIcon ? addIcon : 'plus'} Font12 mRight5`} />
+            <Icon icon={addIcon ? addIcon : 'plus'} className="Font12 mRight5" />
             {addBtnName}
             {needUpgrade && <UpgradeIcon />}
           </Button>

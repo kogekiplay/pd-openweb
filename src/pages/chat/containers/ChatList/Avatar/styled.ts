@@ -42,7 +42,7 @@ export const Wrap = styled.div`
   .accountStatus {
     height: 32px;
     background-color: var(--color-background-primary);
-    border-radius: 16px;
+    border-radius: var(--radius-pill);
     padding: 10px var(--space-3);
     cursor: pointer;
     margin: var(--space-4) var(--space-5) 0;

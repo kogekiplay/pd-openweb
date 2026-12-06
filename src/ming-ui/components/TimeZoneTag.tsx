@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import _ from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
@@ -17,7 +18,7 @@ const TimeZone = styled.div`
   background: var(--color-background-primary);
 `;
 
-const getTimeZoneText = timeZone => {
+const getTimeZoneText = (timeZone: number) => {
   const isInteger = Number.isInteger(timeZone / 60);
   const utcTag = isInteger ? 'UTC' : '';
   const symbol = timeZone > 0 ? '+' : timeZone < 0 ? '-' : '';
@@ -31,7 +32,7 @@ const getTimeZoneText = timeZone => {
   return utcTag + symbol + num + extra;
 };
 
-export default function TimeZoneTag(props) {
+export default function TimeZoneTag(props: { appId?: string | undefined; position?: CSSProperties | undefined; displayFixedValue?: boolean | undefined }) {
   const { appId, position = {}, displayFixedValue } = props;
 
   const appTimeZone = window[`timeZone_${appId}`];

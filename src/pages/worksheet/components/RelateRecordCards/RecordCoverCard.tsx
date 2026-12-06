@@ -45,9 +45,7 @@ const Con = styled.div`
     cursor: grab;
   }
   &.Hand:hover {
-    box-shadow:
-      rgba(0, 0, 0, 0.12) 0px 4px 12px 0px,
-      rgba(0, 0, 0, 0.12) 0px 0px 2px 0px;
+    box-shadow: var(--shadow-md);
     ${({ isMobile }) => (isMobile ? ' box-shadow:unset' : '')};
   }
   &:hover {

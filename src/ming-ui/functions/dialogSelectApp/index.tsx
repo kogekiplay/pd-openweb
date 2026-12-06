@@ -167,7 +167,7 @@ const SelectApp = props => {
         return (
           <div className="flexRow alignItemsCenter">
             <div className="appIcon" style={{ background: item.iconColor }}>
-              <SvgIcon url={item.iconUrl} fill="#fff" size={24} />
+              <SvgIcon url={item.iconUrl} fill="var(--color-white)" size={24} />
             </div>
             <span className="overflow_ellipsis mRight10" title={item.appName}>
               {item.appName}

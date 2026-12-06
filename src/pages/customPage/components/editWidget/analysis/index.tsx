@@ -6,7 +6,37 @@ import ChartDialog from 'statistics/ChartDialog';
 import { replaceColor } from 'src/pages/customPage/util';
 import CreateAnalysis from './CreateAnalysis';
 
-export default function Analysis(props) {
+interface AnalysisConfig {
+  objectId?: string | undefined;
+  [key: string]: unknown;
+}
+
+interface AnalysisReportChange {
+  value?: string | undefined;
+  config: AnalysisConfig;
+  worksheetId?: string | undefined;
+  name?: string | undefined;
+  reportType?: number | undefined;
+}
+
+interface AnalysisProps {
+  widget: {
+    value?: string | undefined;
+    name?: string | undefined;
+    config?: AnalysisConfig | undefined;
+    needUpdate?: boolean | undefined;
+  };
+  onEdit: (change: AnalysisReportChange) => void;
+  onUpdate: (change: { needUpdate: boolean }) => void;
+  onClose: () => void;
+  ids: { appId: string };
+  projectId: string;
+  appPkg: { iconColor?: string | undefined; permissionType?: number | undefined };
+  config?: Record<string, unknown> | undefined;
+  apk?: { iconColor?: string | undefined } | undefined;
+}
+
+export default function Analysis(props: AnalysisProps) {
   const { widget, onEdit, onUpdate, onClose, ids, projectId, appPkg, config, apk } = props;
   const { appId } = ids;
   const iconColor = _.get(apk, 'iconColor') || _.get(appPkg, 'iconColor');
@@ -56,7 +86,14 @@ export default function Analysis(props) {
             reportName,
             reportType,
             worksheetId,
-          }: { worksheetId?: string; [key: string]: any }) => {
+          }: {
+            worksheetId?: string | undefined;
+            dialogVisible?: boolean | undefined;
+            isRequest?: boolean | undefined;
+            reportId?: string | undefined;
+            reportName?: string | undefined;
+            reportType?: number | undefined;
+          }) => {
             const { config = {} } = widget;
             const newConfig = config.objectId ? config : { ...config, objectId: uuidv4() };
 

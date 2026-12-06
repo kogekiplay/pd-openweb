@@ -57,7 +57,7 @@ const WrapCom = styled.div`
     button {
       width: 90px;
       height: 36px;
-      border-radius: 18px;
+      border-radius: var(--radius-pill);
     }
   }
 `;

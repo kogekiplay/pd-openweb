@@ -1,7 +1,7 @@
 import { Component, Fragment } from 'react';
 import { shallowEqual } from 'react-redux';
 import _ from 'lodash';
-import { Dialog, LoadDiv, ScrollView } from 'ming-ui';
+import { Icon, Dialog, LoadDiv, ScrollView } from 'ming-ui';
 import flowNode from '../../../api/flowNode';
 import { OPERATION_TYPE, RELATION_TYPE } from '../../enum';
 import { clearFlowNodeMapParameter } from '../../utils';
@@ -199,7 +199,7 @@ export default class ApprovalProcess extends Component<any, any> {
                 className="mTop12 flexRow colorPrimary workflowDetailAddBtn"
                 onClick={() => this.setState({ showSelectUserDialog: true })}
               >
-                <i className="Font28 icon-task-add-member-circle mRight10" />
+                <Icon icon="task-add-member-circle" className="Font28 mRight10" />
                 {_l('指定发起人')}
                 <SelectUserDropDown
                   appId={this.props.relationType === RELATION_TYPE.APP ? this.props.relationId : ''}
@@ -273,8 +273,8 @@ export default class ApprovalProcess extends Component<any, any> {
         <div className="flex overflowHidden">
           <ScrollView>
             <div className="flowDetailStartHeader flexColumn BGDarkBlue" style={{ height: 245 }}>
-              <div className="flowDetailStartIcon flexRow" style={{ background: 'rgba(0, 0, 0, 0.24)' }}>
-                <i className="icon-approval Font40 white" />
+              <div className="flowDetailStartIcon flexRow" style={{ background: 'var(--color-overlay-ink-24)' }}>
+                <Icon icon="approval" className="Font40 white" />
               </div>
               <div className="Font16 mTop10">{_l('发起审批流程')}</div>
               <div className="Font14 mTop10">

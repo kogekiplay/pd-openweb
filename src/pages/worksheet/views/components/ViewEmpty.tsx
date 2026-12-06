@@ -2,6 +2,7 @@ import { isEmpty } from 'lodash';
 import styled from 'styled-components';
 import { browserIsMobile } from 'src/utils/common';
 import withoutRows from './assets/withoutRows.png';
+import { Icon } from 'ming-ui';
 
 const ViewEmptyWrap = styled.div`
   width: 100%;
@@ -20,7 +21,7 @@ const ViewEmptyWrap = styled.div`
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background-color: rgba(0, 0, 0, 0.04);
+    background-color: var(--color-overlay-ink-4);
     i {
       color: var(--color-text-tertiary);
       font-size: 70px;
@@ -71,7 +72,7 @@ export default function ViewEmpty({ filters = {}, viewFilter = [] }) {
   return (
     <ViewEmptyWrap className={status + ' flexColumn'}>
       <div className="iconCon">
-        <i className={`icon-${icon}`}></i>
+        <Icon icon={icon} />
       </div>
       <p>{text}</p>
     </ViewEmptyWrap>

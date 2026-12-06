@@ -3,6 +3,17 @@ const { execFileSync }: typeof import('node:child_process') = require('node:chil
 const fs: typeof import('node:fs') = require('node:fs');
 const { tmpdir }: typeof import('node:os') = require('node:os');
 const path: typeof import('node:path') = require('node:path');
+// Isolate both the fixture's Git commands and subprocesses reached through the drill.
+for (const key of [
+  'GIT_DIR',
+  'GIT_WORK_TREE',
+  'GIT_INDEX_FILE',
+  'GIT_COMMON_DIR',
+  'GIT_OBJECT_DIRECTORY',
+  'GIT_ALTERNATE_OBJECT_DIRECTORIES',
+]) {
+  delete process.env[key];
+}
 const { seamRegistryAudit, upstreamMergeDrill, tierOneEntry, tierTwoAssets, loadRoutes } =
   require('./verify-modernization-drills.ts') as import('./verify-modernization-drills').ModernizationDrills;
 

@@ -12,7 +12,7 @@ const SwitchStyle = styled.div`
   .icon {
     vertical-align: middle;
     &-ic_toggle_on {
-      color: #00c345;
+      color: var(--color-success);
     }
     &-ic_toggle_off {
       color: var(--color-text-disabled);
@@ -22,7 +22,7 @@ const SwitchStyle = styled.div`
 const Wrap = styled.div`
   border: 1px solid var(--color-border-primary);
   opacity: 1;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   margin-top: 13px;
   .actionLi {
     border-bottom: 1px solid var(--color-border-secondary);

@@ -86,7 +86,7 @@ const AppItem = props => {
     >
       <Checkbox clearselected={clearSelected} checked={checked} onClick={handleChecked} />
       <div className="appIconWrap" style={{ backgroundColor: iconColor }}>
-        <SvgIcon url={iconUrl} fill="#fff" size={16} addClassName="mTop2" />
+        <SvgIcon url={iconUrl} fill="var(--color-white)" size={16} addClassName="mTop2" />
       </div>
       <Tooltip title={!nameTips ? '' : appName} placement="topLeft" mouseEnterDelay={0.5}>
         <span className="flex ellipsis mLeft8"> {appName}</span>

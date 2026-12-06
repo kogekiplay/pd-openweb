@@ -2,6 +2,7 @@ import cx from 'classnames';
 import { bool, element, func, shape, string } from 'prop-types';
 import styled from 'styled-components';
 import { SvgIcon } from 'ming-ui';
+import type { CSSProperties, MouseEventHandler, ReactNode } from 'react';
 
 const Con = styled.div`
   display: inline-block;
@@ -36,7 +37,21 @@ const Text = styled.span`
   font-size: var(--font-sm);
 `;
 
-export default function IconText(props) {
+interface IconTextProps {
+  disabled?: boolean | undefined;
+  className?: string | undefined;
+  icon?: string | undefined;
+  text?: ReactNode;
+  title?: string | undefined;
+  iconColor?: string | undefined;
+  style?: CSSProperties | undefined;
+  onClick?: MouseEventHandler<HTMLDivElement> | undefined;
+  textCmp?: (() => ReactNode) | undefined;
+  iconUrl?: string | undefined;
+  dataEvent?: string | undefined;
+}
+
+export default function IconText(props: IconTextProps) {
   const { disabled, className, icon, text, iconColor, style, onClick, textCmp, iconUrl, dataEvent = '' } = props;
   return (
     <Con className={cx(className, { disabled })} style={style} onClick={onClick} data-event={dataEvent}>

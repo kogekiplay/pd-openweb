@@ -3,7 +3,7 @@ import { Dropdown } from 'antd';
 import update from 'immutability-helper';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Dialog } from 'ming-ui';
+import { Icon, Dialog } from 'ming-ui';
 import { DropdownContentWrap } from '../../../../styled';
 import allData from './telData';
 import '../../../../styled/style.less';
@@ -58,7 +58,7 @@ export const SelectCountryDropdown = ({ unique, data, setData, selectableData, s
   return (
     <DropdownContentWrap style={style}>
       <div className="searchWrap" onClick={e => e.stopPropagation()}>
-        <i className="icon-search Font16 textSecondary"></i>
+        <Icon icon="search" className="Font16 textSecondary" />
         <input
           name="controlSettingSelectDialog1"
           autoComplete="off"
@@ -128,14 +128,11 @@ export default function SelectCountryDialog(props) {
               data.map((item, index: number) => (
                 <div key={item.name} className="countryItem">
                   <span className="countryName overflow_ellipsis">{item.name}</span>
-                  <i
-                    className="icon-close"
-                    onClick={e => {
+                  <Icon icon="close" onClick={e => {
                       e.stopPropagation();
                       const nextData = update(data, { $splice: [[index, 1]] });
                       setData(nextData);
-                    }}
-                  ></i>
+                    }} />
                 </div>
               ))
             ) : (
@@ -156,7 +153,7 @@ const SelectAreaCountryDropdown = ({ data, setData, selectableData, style }) => 
   return (
     <DropdownContentWrap style={style}>
       <div className="searchWrap" onClick={e => e.stopPropagation()}>
-        <i className="icon-search Font16 textSecondary"></i>
+        <Icon icon="search" className="Font16 textSecondary" />
         <input
           name="controlSettingSelectDialog2"
           autoComplete="off"
@@ -218,14 +215,11 @@ export function SelectAreaCountryDialog(props) {
                 return (
                   <div key={id} className="countryItem">
                     <span className="countryName overflow_ellipsis">{name}</span>
-                    <i
-                      className="icon-close"
-                      onClick={e => {
+                    <Icon icon="close" onClick={e => {
                         e.stopPropagation();
                         const nextData = update(selectableData, { $splice: [[index, 1]] });
                         setSelectData(nextData);
-                      }}
-                    ></i>
+                      }} />
                   </div>
                 );
               })

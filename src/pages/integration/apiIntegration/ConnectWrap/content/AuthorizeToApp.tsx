@@ -226,7 +226,7 @@ function AuthorizeToApp(props) {
         return (
           <div className="flexRow alignItemsCenter WordBreak">
             <div className="logo iconWrap flexRow alignItemsCenter" style={{ backgroundColor: record.iconColor }}>
-              <SvgIcon url={record.iconUrl} fill={'#fff'} size={28} />
+              <SvgIcon url={record.iconUrl} fill="var(--color-white)" size={28} />
             </div>
             <div className="flex mLeft16 WordBreak">{record.name}</div>
           </div>

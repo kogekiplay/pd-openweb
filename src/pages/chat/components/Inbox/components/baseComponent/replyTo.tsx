@@ -8,6 +8,7 @@ import type { DiscussionReplyResponse, InboxRequest, PostReplyResponse } from 's
 import PostController from 'src/api/post';
 import { SOURCE_TYPE } from '../../constants';
 import type { InboxMessageBody } from '../../payloadTypes';
+import { Icon } from 'ming-ui';
 
 interface ReplyToProps {
   /** 来源类型（`SOURCE_TYPE`；POST 为 undefined） */
@@ -98,11 +99,12 @@ export default class ReplyTo extends React.Component<ReplyToProps, ReplyToState>
 
   override render() {
     return (
-      <Tooltip title={this.state.replayMsg || <LoadDiv />} type="white" mouseEnterDelay={0.3}>
-        <i
-          className="mLeft2 mRight2 colorPrimaryLight icon-replyto Hand colorPrimaryLight"
-          onMouseOver={this.fetchReplyMsg.bind(this)}
-        />
+      <Tooltip
+        title={<div className="textPrimary">{this.state.replayMsg || <LoadDiv />}</div>}
+        color="var(--color-background-card)"
+        mouseEnterDelay={0.3}
+      >
+        <Icon icon="replyto" className="mLeft2 mRight2 colorPrimaryLight Hand colorPrimaryLight" onMouseOver={this.fetchReplyMsg.bind(this)} />
       </Tooltip>
     );
   }

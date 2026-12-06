@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import type { MouseEvent } from 'react';
 import type { ChatMessage, ChatSession } from '../../../redux/types';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -32,8 +33,8 @@ export default class SystemMessage extends Component<SystemMessageProps, {}> {
   }
   // 事件 target 的真实类型（EventTarget 上的 tagName/classList）在 React 类型里无法不加断言闭环，
   // 保留隐式 any 作为本切片未闭环债务（不引入 as/instanceof 伪装）。
-  handleClick(event) {
-    const { target } = event;
+  handleClick(event: MouseEvent<HTMLDivElement>) {
+    const { target } = event as MouseEvent<HTMLDivElement> & { target: Element };
 
     if (target.tagName === 'SPAN') {
       target.classList.contains('addFriend') && this.addFriend();

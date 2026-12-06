@@ -13,7 +13,7 @@ const Content = styled.div`
   }
 `;
 
-function ConfirmMoveDialog(props) {
+function ConfirmMoveDialog(props: { visible?: boolean | undefined; type?: string | undefined; projectId?: string | undefined; dataBaseInfo?: { id?: string | undefined; name?: string | undefined } | undefined; appInfo?: { appId?: string | undefined; appName?: string | undefined } | undefined; onClose: () => void }) {
   const { visible = false, type = 'move', projectId, dataBaseInfo = {}, appInfo = {}, onClose } = props;
 
   const [name, setName] = useState<string | undefined>(undefined);

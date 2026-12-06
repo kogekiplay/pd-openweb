@@ -22,7 +22,7 @@ const Wrap = styled.div`
     min-height: ${props => `${props.minHeight}px`};
     height: auto;
     display: grid;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.09);
+    border-bottom: 1px solid var(--color-border-secondary);
     .lineTimeHr {
       min-height: ${props => `${props.minHeight}px`};
       height: auto;

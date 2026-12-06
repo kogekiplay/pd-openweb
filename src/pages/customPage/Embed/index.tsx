@@ -5,6 +5,7 @@ import { LoadDiv } from 'ming-ui';
 import appManagementApi from 'src/api/appManagement';
 import homeAppApi from 'src/api/homeApp';
 import preall from 'src/common/preall';
+import { applyAppTheme } from 'src/common/theme';
 import UnusualContent from 'src/components/UnusualContent';
 import CustomPageContent from 'src/pages/customPage/pageContent';
 import MobileCustomPage from 'src/pages/Mobile/CustomPage';
@@ -57,8 +58,9 @@ export default class EmbedPage extends Component<any, EmbedPageState> {
 
           this.setState({ loading: false, status });
           window[`timeZone_${this.appId}`] = data.timeZone;
-          document.body.style.setProperty('--app-primary-color', data.iconColor);
-          document.body.style.setProperty('--app-primary-hover-color', data.iconColor);
+          if (data.iconColor) {
+            applyAppTheme(data.iconColor);
+          }
           store.dispatch(changeAppColor(''));
         });
       })

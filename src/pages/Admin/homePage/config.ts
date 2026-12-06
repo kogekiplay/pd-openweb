@@ -15,7 +15,7 @@ export const QUICK_ENTRY_CONFIG = [
   },
   {
     icon: 'hr_structure',
-    color: 'var(--color-hr)',
+    color: 'var(--color-text-secondary)',
     title: _l('创建部门'),
     explain: _l('创建部门'),
     action: 'createDepartment',
@@ -29,7 +29,7 @@ export const QUICK_ENTRY_CONFIG = [
   },
   {
     icon: 'task_custom_mode_edit',
-    color: 'var(--color-cyan-dark)',
+    color: 'var(--color-text-secondary)',
     title: _l('完善组织信息'),
     explain: _l('可以上传组织 logo'),
     action: 'completeInfo',

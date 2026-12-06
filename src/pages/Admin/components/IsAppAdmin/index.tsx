@@ -35,7 +35,7 @@ export default function IsAppAdmin(props) {
   return (
     <Wrap className={`flexRow overflowHidden ${className}`}>
       <div className="iconWrap" style={{ backgroundColor: iconColor }}>
-        {iconUrl ? <SvgIcon url={iconUrl} fill="#fff" size={16} /> : <Icon icon={defaultIcon} />}
+        {iconUrl ? <SvgIcon url={iconUrl} fill="var(--color-white)" size={16} /> : <Icon icon={defaultIcon} />}
       </div>
       <div
         className={cx('flex nameBox ellipsis Font14', {

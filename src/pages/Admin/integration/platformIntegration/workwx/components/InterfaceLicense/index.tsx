@@ -51,7 +51,7 @@ const OrderInfo = styled.div`
     margin: var(--space-5) 0 28px 0;
   }
   .borderRadius16 {
-    border-radius: 16px;
+    border-radius: var(--radius-xl);
   }
 `;
 

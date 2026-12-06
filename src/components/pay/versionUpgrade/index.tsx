@@ -315,7 +315,7 @@ export default class VersionUpgrade extends Component<any, any> {
                       })}
                       onMouseOver={() => {
                         $(`.${item.className}`).css({
-                          backgroundColor: 'rgba(38, 128, 235, 0.05)',
+                          backgroundColor: 'var(--color-primary-transparent-light)',
                         });
                       }}
                       onMouseLeave={() => {

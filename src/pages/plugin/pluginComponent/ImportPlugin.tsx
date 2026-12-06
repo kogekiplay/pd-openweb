@@ -96,7 +96,7 @@ function ExistPluginDialog(props) {
         <div className="flexRow alignItemsCenter">
           {importing && !isCreateLoading && (
             <div className="notificationIconWrap mRight8">
-              <i className="icon-loading_button Font20 textWhite"></i>
+              <Icon icon="loading_button" className="Font20 textWhite" />
             </div>
           )}
           {_l('确认')}
@@ -331,7 +331,7 @@ function ImportPlugin(props) {
         <div className="flexRow alignItemsCenter">
           {importing && (
             <div className="notificationIconWrap mRight8">
-              <i className="icon-loading_button Font20 textWhite"></i>
+              <Icon icon="loading_button" className="Font20 textWhite" />
             </div>
           )}
           <span>{!pluginId ? _l('导入创建') : _l('导入')}</span>
@@ -365,7 +365,7 @@ function ImportPlugin(props) {
             {(fileChecking || uploading) && (
               <div className="flexRow mTop16">
                 <div className="notificationIconWrap">
-                  <i className="icon-loading_button Font20 colorPrimary"></i>
+                  <Icon icon="loading_button" className="Font20 colorPrimary" />
                 </div>
                 {
                   <span className="textSecondary mLeft10">

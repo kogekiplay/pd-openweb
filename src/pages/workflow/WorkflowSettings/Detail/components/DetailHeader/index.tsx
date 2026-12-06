@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Support, SvgIcon } from 'ming-ui';
+import { Icon, Support, SvgIcon } from 'ming-ui';
 import { APP_TYPE, NODE_TYPE, PUSH_TYPE, SUPPORT_HREF } from '../../../enum';
 import NodeNameInput from '../NodeNameInput';
 
@@ -72,7 +72,7 @@ export default function DetailHeader({
       ) : (
         <Fragment>
           {appType === APP_TYPE.PLUGIN && app.iconName ? (
-            <SvgIcon url={app.iconName} fill="#fff" size={24} />
+            <SvgIcon url={app.iconName} fill="var(--color-white)" size={24} />
           ) : (
             <i className={cx('Font24', icon)} />
           )}
@@ -81,7 +81,7 @@ export default function DetailHeader({
         </Fragment>
       )}
       {href && <Support href={href} type={1} className="workflowDetailHeaderSupport mLeft10" />}
-      <i className="icon-delete Font18 mLeft10" onClick={closeDetail} />
+      <Icon icon="delete" className="Font18 mLeft10" onClick={closeDetail} />
     </div>
   );
 }

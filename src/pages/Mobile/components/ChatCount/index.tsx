@@ -52,6 +52,8 @@ interface ChatCountProps {
 }
 
 export default class ChatCount extends Component<ChatCountProps, any> {
+  private requestVersion = 0;
+
   constructor(props: ChatCountProps) {
     super(props);
     this.state = {
@@ -68,8 +70,25 @@ export default class ChatCount extends Component<ChatCountProps, any> {
     }
   }
 
+  override componentDidUpdate(previous: ChatCountProps) {
+    const { worksheetId, rowId, allowExAccountDiscuss, exAccountDiscussEnum } = this.props;
+    if (
+      worksheetId !== previous.worksheetId ||
+      rowId !== previous.rowId ||
+      allowExAccountDiscuss !== previous.allowExAccountDiscuss ||
+      exAccountDiscussEnum !== previous.exAccountDiscussEnum
+    ) {
+      this.getDiscussionsCount();
+    }
+  }
+
+  override componentWillUnmount() {
+    this.requestVersion++;
+  }
+
   getDiscussionsCount = () => {
     const { worksheetId, rowId, allowExAccountDiscuss, exAccountDiscussEnum } = this.props;
+    const version = ++this.requestVersion;
     let entityType = 0;
 
     //外部用户且未开启讨论 不能内部讨论
@@ -83,9 +102,12 @@ export default class ChatCount extends Component<ChatCountProps, any> {
         sourceType: 8,
         entityType,
       })
-      .then(res => {
-        this.setState({ discussionCount: res.data });
-      });
+      .then(
+        res => {
+          if (version === this.requestVersion) this.setState({ discussionCount: res.data });
+        },
+        _.noop,
+      );
   };
 
   override render() {

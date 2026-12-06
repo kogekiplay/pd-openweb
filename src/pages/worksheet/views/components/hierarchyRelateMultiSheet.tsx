@@ -73,7 +73,7 @@ const EmptyHint = styled.div`
   padding: var(--space-3);
   background: var(--color-background-primary);
   border-radius: var(--radius-sm);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  box-shadow: var(--shadow-lg);
   width: 280px;
   color: var(--color-text-tertiary);
   font-size: var(--font-sm);

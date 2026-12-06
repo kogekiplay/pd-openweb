@@ -101,7 +101,7 @@ export const isInterestedList = [
     text: (
       <div
         className="itemText"
-        style={{ height: 'auto', 'overflow-x': 'auto', 'text-overflow': 'initial' }}
+        style={{ height: 'auto', 'overflow-x': 'auto', 'text-overflow': 'initial' } as React.CSSProperties}
         dangerouslySetInnerHTML={{
           __html: _l(
             '我是用户，并对明道云 %0伙伴政策%1 感兴趣',

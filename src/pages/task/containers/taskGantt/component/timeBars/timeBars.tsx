@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 // react-dnd v14 删除了 DragSource / DropTarget 装饰器且没有官方替代，
 // 这里用 v16 的 hooks 重建了一份语义一致的（含 spec 第三参 component）。
@@ -367,7 +368,7 @@ let TimeBars: any = class TimeBars extends Component<any, any> {
     if (data.showHourLong === 0) {
       style.left = 0;
       style.right = 0;
-      style.background = 'rgba(240, 240, 240, .7)';
+      style.background = 'var(--color-overlay-ink-6)';
       return style;
     } // 只有开始时间
 
@@ -515,7 +516,7 @@ let TimeBars: any = class TimeBars extends Component<any, any> {
 
     if (data.singleTime === config.SINGLE_TIME.START || moment(config.timeStamp) <= moment(data.deadline)) {
       // 淡灰色
-      style.background = 'rgba(240, 240, 240, .7)';
+      style.background = 'var(--color-overlay-ink-6)';
     } // 已完成
 
     if (data.status === config.TASKSTATUS.COMPLETED) {
@@ -625,7 +626,7 @@ let TimeBars: any = class TimeBars extends Component<any, any> {
   tooltip() {
     const { data } = this.props;
     return (
-      <div>
+      <div className="textPrimary">
         <div
           className="Font13"
           style={{
@@ -698,7 +699,7 @@ let TimeBars: any = class TimeBars extends Component<any, any> {
     return (
       <Tooltip
         title={this.tooltip()}
-        type="white"
+        color="var(--color-background-card)"
         mouseEnterDelay={0.5}
         align={{
           offset,
@@ -728,10 +729,8 @@ let TimeBars: any = class TimeBars extends Component<any, any> {
 
           {data.arrowStatus !== config.ARROW_STATUS.NULL ? (
             <span className="timeBarArrowBtn" style={this.timeBarArrowBtnStyle()} onClick={() => this.showOrHideTask()}>
-              <i
-                className={cx(
-                  data.arrowStatus === config.ARROW_STATUS.OPEN ? 'icon-remove_circle_outline' : 'icon-add_circle',
-                )}
+              <Icon
+                icon={data.arrowStatus === config.ARROW_STATUS.OPEN ? 'remove_circle_outline' : 'add_circle'}
               />
             </span>
           ) : undefined}

@@ -5,7 +5,7 @@ import { Menu, Switch } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Button, Dialog, Dropdown } from 'ming-ui';
+import { Icon, Button, Dialog, Dropdown } from 'ming-ui';
 import homeApp from 'src/api/homeApp';
 import { APP_ROLE_TYPE } from 'src/pages/worksheet/constants/enum';
 import { moveSheet } from 'src/pages/worksheet/redux/actions/sheetList';
@@ -265,7 +265,7 @@ function OperateMenu(props) {
                 popupClassName="customPageSubMenu"
                 title={
                   <Fragment>
-                    <i className={`icon-${icon} `}></i>
+                    <Icon icon={icon} />
                     <span>{text}</span>
                   </Fragment>
                 }
@@ -299,7 +299,7 @@ function OperateMenu(props) {
                 popupClassName="customPageSubMenu"
                 title={
                   <Fragment>
-                    <i className={`icon-${icon} `}></i>
+                    <Icon icon={icon} />
                     <span>{text}</span>
                   </Fragment>
                 }
@@ -324,7 +324,7 @@ function OperateMenu(props) {
 
           return (
             <Menu.Item data-event={type} key={type} onClick={() => onClick(type)} {...rest}>
-              <i className={`icon-${icon}`}></i>
+              <Icon icon={icon} />
               <span>{text}</span>
             </Menu.Item>
           );

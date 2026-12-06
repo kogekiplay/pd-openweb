@@ -4,7 +4,7 @@ import cx from 'classnames';
 import _, { get, includes } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Dialog } from 'ming-ui';
+import { Icon, Dialog } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import DeleteConfirm from 'ming-ui/components/DeleteReconfirm';
 import { mdNotification } from 'ming-ui/functions';
@@ -827,7 +827,7 @@ class BatchOperate extends React.Component<any, any> {
                         bodyStyle: { marginLeft: 36 },
                         title: (
                           <div className="Bold flexRow alignItemsCenter">
-                            <i className="icon-error error" style={{ fontSize: '28px', marginRight: '8px' }} />
+                            <Icon icon="error" className="error" style={{ fontSize: '28px', marginRight: '8px' }} />
                             {_l('彻底删除所有%0行记录', selectedLength)}
                           </div>
                         ),
@@ -860,7 +860,7 @@ class BatchOperate extends React.Component<any, any> {
 
                     configOptions.cancelText = (
                       <CancelTextContent>
-                        <i className="icon icon-error" />
+                        <Icon icon="error" />
                         {_l('彻底删除所有%0', entityName)}
                       </CancelTextContent>
                     );
@@ -873,10 +873,9 @@ class BatchOperate extends React.Component<any, any> {
 
             {showCusTomBtn ? customButtonComp : <div className="flex" />}
             <Tooltip placement="bottom" title={_l('刷新视图')}>
-              <i
-                className={cx(
-                  'refreshBtn icon icon-task-later refresh textTertiary Font18 pointer hoverColorPrimary mTop5 mRight12',
-                )}
+              <Icon
+                icon="task-later"
+                className="refreshBtn refresh textTertiary Font18 pointer hoverColorPrimary mTop5 mRight12"
                 onClick={() => {
                   refresh({ noClearSelected: true, updateWorksheetControls: true });
                 }}
@@ -954,7 +953,7 @@ class BatchOperate extends React.Component<any, any> {
                     : []),
                 ]}
               >
-                <i className="icon icon-more_horiz  textTertiary Font18 pointer hoverColorPrimary  mRight12" />
+                <Icon icon="more_horiz" className="textTertiary Font18 pointer hoverColorPrimary mRight12" />
               </SubButton>
             )}
           </div>

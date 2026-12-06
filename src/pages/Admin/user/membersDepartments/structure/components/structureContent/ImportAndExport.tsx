@@ -18,7 +18,7 @@ import UploadFile from './UploadFile';
 
 const ImportBtn = styled.div`
   background: var(--color-primary-dark);
-  border-radius: 32px;
+  border-radius: var(--radius-pill);
   color: var(--color-white);
   height: 36px;
   line-height: 36px;

@@ -8,7 +8,16 @@ import { PortalLogoImg, WrapContainer } from '../style';
 import { statusList } from '../util';
 import LoginContainer from './LoginContainer';
 
-export default function Container(props) {
+export default function Container(props: React.ComponentProps<typeof LoginContainer> & {
+  logoImageUrl?: string | undefined;
+  logoHeight?: number | undefined;
+  pageMode?: number | undefined;
+  pageTitle?: string | undefined;
+  status: number;
+  isErrUrl?: boolean | undefined;
+  noticeScope?: { exAccountSmsNotice?: boolean | undefined } | undefined;
+  fixInfo?: { fixAccount?: { fullName?: string | undefined } | undefined; fixRemark?: string | undefined } | undefined;
+}) {
   const {
     logoImageUrl,
     logoHeight,
@@ -20,7 +29,7 @@ export default function Container(props) {
     fixInfo = {},
   } = props;
 
-  const getWaring = status => {
+  const getWaring = (status: number) => {
     switch (status) {
       case 2:
         return _l('您的账号已被停用');

@@ -52,7 +52,7 @@ export default function showAddAppActionSheet() {
       (md.global.SysSettings.hideTemplateLibrary && v.key !== 'application') ||
       !md.global.SysSettings.hideTemplateLibrary,
   );
-  let actionSheetHandler;
+  let actionSheetHandler: ReturnType<typeof ActionSheet.show>;
 
   actionSheetHandler = ActionSheet.show({
     actions: buttons,

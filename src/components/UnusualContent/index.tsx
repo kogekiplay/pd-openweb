@@ -70,7 +70,7 @@ export default class UnusualContent extends Component<any, any> {
           className="flexRow alignItemsCenter justifyContentCenter circle mBottom15"
           style={{ width: 80, height: 80, backgroundColor: iconColor }}
         >
-          <SvgIcon url={iconUrl} fill="#fff" size={56} />
+          <SvgIcon url={iconUrl} fill="var(--color-white)" size={56} />
         </div>
         <div className="Font24 textPrimary bold mBottom5">{name}</div>
         {companyName && <div className="Font14 textTertiary">{companyName}</div>}

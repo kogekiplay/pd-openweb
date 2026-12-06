@@ -7,8 +7,15 @@ import { currentThemeSeed } from 'src/common/theme/applyThemeVars';
 import { hasStandaloneRootWrapper, wrapStandaloneRootTree } from 'src/common/theme/standaloneRootHost';
 import RecordInfo from './RecordInfoWrapper';
 
-export default class Record extends React.Component<any, any> {
-  override shouldComponentUpdate(nextProps) {
+interface RecordInfoProps {
+  recordId?: string | undefined;
+  appColor?: string | null | undefined;
+  onClose?: (() => void) | undefined;
+  [key: string]: unknown;
+}
+
+export default class Record extends React.Component<RecordInfoProps> {
+  override shouldComponentUpdate(nextProps: RecordInfoProps) {
     return this.props.recordId !== nextProps.recordId;
   }
   override render() {
@@ -16,7 +23,7 @@ export default class Record extends React.Component<any, any> {
   }
 }
 
-export function openRecordInfo(props) {
+export function openRecordInfo(props: RecordInfoProps) {
   const div = document.createElement('div');
 
   document.body.appendChild(div);

@@ -18,7 +18,7 @@ const LogDrawer = styled(Drawer)`
     background-color: transparent;
   }
   .ant-drawer-content-wrapper {
-    box-shadow: -3px 3px 6px 1px rgba(0, 0, 0, 0.13);
+    box-shadow: var(--shadow-lg);
   }
   .ant-drawer-header {
     border-bottom: 0;

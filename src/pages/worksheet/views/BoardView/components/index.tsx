@@ -18,7 +18,7 @@ const BoardIconWrap = styled(FlexCenter)`
   height: ${props => props.size || '56px'};
   padding: var(--space-2);
   background-color: var(--color-success);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 `;
 const VerticalItem = styled.div`
   background-color: var(--color-background-primary);

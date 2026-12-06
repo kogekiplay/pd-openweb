@@ -11,7 +11,16 @@ const Wrapper = styled.div`
   border-radius: var(--radius-sm);
 `;
 
-export default function SetComment(props) {
+interface FieldMapping {
+  destField?: { comment?: string | undefined } | null | undefined;
+}
+
+interface SetCommentProps {
+  itemData: FieldMapping;
+  updateFieldsMapping: (item: FieldMapping) => void;
+}
+
+export default function SetComment(props: SetCommentProps) {
   const { itemData, updateFieldsMapping } = props;
   const [visible, setVisible] = useState(false);
   const destField = itemData.destField || {};

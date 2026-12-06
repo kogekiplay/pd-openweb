@@ -18,7 +18,7 @@ const CreateWrap = styled.div`
   bottom: 24px;
   right: 8px;
   background: var(--color-primary);
-  box-shadow: 0px 3px 12px 1px rgba(0, 0, 0, 0.24);
+  box-shadow: var(--shadow-lg);
   .icon {
     transition: 0.3s;
   }

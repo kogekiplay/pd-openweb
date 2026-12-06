@@ -69,6 +69,8 @@ export interface MembersPanelState {
 }
 
 export default class MembersPanel extends Component<MembersPanelProps, MembersPanelState> {
+  private requestVersion = 0;
+
   constructor(props: MembersPanelProps) {
     super(props);
     this.state = {
@@ -88,7 +90,8 @@ export default class MembersPanel extends Component<MembersPanelProps, MembersPa
     if (!shallowEqual(prevProps, this.props)) {
       const { session } = this.props;
 
-      if (session.groupMemberCount !== this.state.groupMemberCount) {
+      if (session.id !== prevProps.session.id || session.groupMemberCount !== this.state.groupMemberCount) {
+        this.requestVersion++;
         this.setState(
           {
             pageIndex: 1,
@@ -105,33 +108,45 @@ export default class MembersPanel extends Component<MembersPanelProps, MembersPa
   override componentDidMount() {
     this.getGroupUsers();
   }
+  override componentWillUnmount() {
+    this.requestVersion++;
+  }
   getGroupUsers() {
-    const { session } = this.props;
+    const { id: sessionId } = this.props.session;
     const { members, loading, pageIndex, dropdownValue } = this.state;
 
     if (loading || !pageIndex) {
       return;
     }
 
+    const version = ++this.requestVersion;
+    const isCurrent = () => version === this.requestVersion && sessionId === this.props.session.id;
     this.setState({
       loading: true,
     });
     GroupController.getGroupUsers({
-      groupId: session.id,
+      groupId: sessionId,
       pageIndex,
       pageSize: 15,
       type: dropdownValue,
-    }).then(result => {
-      const { groupUsers, groupMemberCount } = result;
-      this.setState({
-        pageIndex: groupUsers.length >= 15 ? pageIndex + 1 : 0,
-        loading: false,
-        members: members.concat(groupUsers),
-        groupMemberCount,
-      });
-    });
+    }).then(
+      result => {
+        if (!isCurrent()) return;
+        const { groupUsers, groupMemberCount } = result;
+        this.setState({
+          pageIndex: groupUsers.length >= 15 ? pageIndex + 1 : 0,
+          loading: false,
+          members: members.concat(groupUsers),
+          groupMemberCount,
+        });
+      },
+      () => {
+        if (isCurrent()) this.setState({ loading: false });
+      },
+    );
   }
   handleDropdownChange(value: number | undefined) {
+    this.requestVersion++;
     this.setState(
       {
         pageIndex: 1,

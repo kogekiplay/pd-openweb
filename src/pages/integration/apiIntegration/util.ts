@@ -1,4 +1,8 @@
-export const renderValue = (formulaValue = '', node = {}) => {
+interface FormulaNode {
+  formulaMap?: Record<string, { name?: string | undefined }> | undefined;
+}
+
+export const renderValue = (formulaValue = '', node: FormulaNode = {}) => {
   const arr = formulaValue.match(/\$[^ \r\n]+?\$/g);
 
   if (arr) {
@@ -10,7 +14,7 @@ export const renderValue = (formulaValue = '', node = {}) => {
       const { formulaMap = {} } = node;
       formulaValue = formulaValue.replace(
         obj,
-        `{${(formulaMap[data[0]] || {}).name || ''}.${(formulaMap[data.join('-')] || {}).name || ''}}`,
+        `{${(formulaMap[data[0]!] || {}).name || ''}.${(formulaMap[data.join('-')] || {}).name || ''}}`,
       );
     });
   }

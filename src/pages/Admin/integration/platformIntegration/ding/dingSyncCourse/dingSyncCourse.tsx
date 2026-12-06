@@ -544,7 +544,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
                   this.appIconForDown = el;
                 }}
               >
-                <SvgIcon url={this.state.iconUrl} fill="#fff" size={this.state.isWX ? 750 : 200} />
+                <SvgIcon url={this.state.iconUrl} fill="var(--color-white)" size={this.state.isWX ? 750 : 200} />
               </div>
             </div>
           )}

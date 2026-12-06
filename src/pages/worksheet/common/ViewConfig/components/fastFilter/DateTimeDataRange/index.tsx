@@ -16,7 +16,14 @@ const Wrap = styled.div`
   }
 `;
 
-export default function DateTimeRange(props) {
+interface DateTimeRangeProps {
+  daterange: (number | string)[];
+  dateRangeType?: number | string | undefined;
+  showType?: string | undefined;
+  onChange?: ((range: (number | string)[]) => void) | undefined;
+}
+
+export default function DateTimeRange(props: DateTimeRangeProps) {
   const { daterange } = props;
   const [{ show }, setState] = useSetState({
     show: false,

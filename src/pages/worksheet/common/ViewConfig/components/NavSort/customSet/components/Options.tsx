@@ -4,7 +4,7 @@ import { getOptionChipStyle } from 'src/utils/optionColor';
 
 const Wrap = styled.span`
   padding: 5px var(--space-2);
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
 `;
 
 export default function (props) {

@@ -45,7 +45,7 @@ const WrapCon = styled.div`
   }
   .fixedCon {
     line-height: 36px;
-    background: rgba(230, 162, 60, 0.17);
+    background: var(--color-warning-bg);
     border-radius: var(--radius-sm);
     margin-top: 10px;
     padding: 0 var(--space-3);

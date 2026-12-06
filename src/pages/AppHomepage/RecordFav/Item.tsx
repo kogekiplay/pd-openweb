@@ -150,7 +150,7 @@ export default function Item(props) {
           className="itemIcon flexRow alignItemsCenter justifyContentCenter"
           style={{ backgroundColor: props.worksheetIconColor }}
         >
-          <SvgIcon url={props.worksheetIconUrl} fill={'#fff'} size={15} />
+          <SvgIcon url={props.worksheetIconUrl} fill="var(--color-white)" size={15} />
         </div>
         <div className="itemName overflow_ellipsis mLeft12 flex">{props.title}</div>
       </div>

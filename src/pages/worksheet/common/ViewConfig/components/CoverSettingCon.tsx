@@ -71,7 +71,7 @@ export interface CoverSettingState {
 }
 
 export default class CoverSetting extends React.Component<any, CoverSettingState> {
-  constructor(props) {
+  constructor(props: CoverSetting['props'] & { fromRelative?: boolean; view?: object }) {
     super(props);
     const cardwidth = _.get(!props.fromRelative ? props.view : props, 'advancedSetting.cardwidth') || '2';
     this.state = {
@@ -112,10 +112,12 @@ export default class CoverSetting extends React.Component<any, CoverSettingState
       filter:
         VIEW_DISPLAY_TYPE.gallery === String(viewType) //目前只有画廊视图支持嵌入字段(统计图不支持)作为封面
           ? item =>
-              [14, 47].includes(item.type) ||
-              [14, 47].includes(item.sourceControlType) ||
+              ([14, 47] as (number | undefined)[]).includes(item.type) ||
+              ([14, 47] as (number | undefined)[]).includes(item.sourceControlType) ||
               (item.type === 45 && item.enumDefault === 1)
-          : item => [14, 47].includes(item.type) || [14, 47].includes(item.sourceControlType),
+          : item =>
+              ([14, 47] as (number | undefined)[]).includes(item.type) ||
+              ([14, 47] as (number | undefined)[]).includes(item.sourceControlType),
     });
     let coverValue =
       _.get(

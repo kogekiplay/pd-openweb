@@ -201,7 +201,7 @@ export const SectionItemWrap = styled.div`
       color: var(--color-text-primary);
     }
     &:hover {
-      background: rgba(0, 0, 0, 0.06);
+      background: var(--color-overlay-ink-6);
     }
   }
 

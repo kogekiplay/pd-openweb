@@ -4,7 +4,22 @@ import { getTranslateInfo } from 'src/utils/app';
 import { LANG_DATA_TYPE } from '../config';
 import EditInput from './EditInput';
 
-export default function Gourup(props) {
+interface TranslationEntry {
+  id?: string | undefined;
+  correlationId?: string | undefined;
+  data?: { name?: string | undefined } | undefined;
+}
+
+interface TranslationProps {
+  app: { id: string };
+  translateData?: TranslationEntry[] | undefined;
+  comparisonLangId?: string | undefined;
+  comparisonLangData?: Parameters<typeof getTranslateInfo>[3];
+  selectNode: { key: string; originalTitle?: string | undefined };
+  onEditAppLang: (entry: TranslationEntry & { parentId: string; type: number }) => void;
+}
+
+export default function Gourup(props: TranslationProps) {
   const { app, translateData, comparisonLangId, comparisonLangData, selectNode, onEditAppLang } = props;
   const data = _.find(translateData, { correlationId: selectNode.key }) || {};
   const translateInfo = data.data || {};

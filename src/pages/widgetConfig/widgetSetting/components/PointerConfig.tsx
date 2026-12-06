@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Input } from 'antd';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Checkbox, Dropdown } from 'ming-ui';
+import { Icon, Checkbox, Dropdown } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { SettingItem } from '../../styled';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../util/setting';
@@ -97,10 +97,10 @@ export default function PointConfig({ data = {}, onChange }) {
           <Input value={dot} onChange={handleChange} />
           <div className="numberControlBox">
             <div className="iconWrap addIcon" onClick={addNumber}>
-              <i className="icon-arrow-up-border pointer" />
+              <Icon icon="arrow-up-border" className="pointer" />
             </div>
             <div className="iconWrap subIcon" onClick={reduceNumber}>
-              <i className="icon-arrow-down-border pointer" />
+              <Icon icon="arrow-down-border" className="pointer" />
             </div>
           </div>
         </div>
@@ -125,7 +125,7 @@ export default function PointConfig({ data = {}, onChange }) {
           <Tooltip
             title={_l('勾选后，不足小数位数时省略末尾的0。如设置4位小数时，默认显示完整精度2.800，勾选后显示为2.8')}
           >
-            <i className="icon-help textDisabled Font15"></i>
+            <Icon icon="help" className="textDisabled Font15" />
           </Tooltip>
         </Checkbox>
       ) : null}

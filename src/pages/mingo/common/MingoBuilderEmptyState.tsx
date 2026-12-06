@@ -38,17 +38,14 @@ const Wrap = styled.div`
     left: 0;
     background: linear-gradient(
       135deg,
-      #fff 0%,
-      #fbf9ff 20%,
-      #ddcdff 35%,
-      #ffb4d3 50%,
-      #ddcdff 65%,
-      #fbf9ff 80%,
-      #fff 100%
+      var(--color-background-primary) 0%,
+      var(--color-mingo-transparent-light) 25%,
+      var(--color-mingo-transparent) 50%,
+      var(--color-mingo-transparent-light) 75%,
+      var(--color-background-primary) 100%
     );
     background-size: 400% 400%;
     animation: ${gradientShiftDiagonal} 6s linear infinite;
-    opacity: 0.2;
     z-index: 1;
   }
 

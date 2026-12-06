@@ -11,7 +11,7 @@ const EditingCardWrap = styled.div`
   width: ${porps => `${porps.width ? porps.width : 280}px`};
   border-radius: var(--radius-sm);
   background-color: var(--color-background-primary);
-  box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 3px;
+  box-shadow: var(--shadow-sm);
   .editTitleTextInput {
     border: none;
     width: 100%;

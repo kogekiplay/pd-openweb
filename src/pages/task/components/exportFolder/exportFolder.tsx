@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import cx from 'classnames';
-import { Dialog } from 'ming-ui';
+import { Icon, Dialog } from 'ming-ui';
 import { addToken } from 'src/utils/common';
 import './less/exportFolder.less';
 
@@ -90,7 +90,7 @@ export default class ExportFolder extends Component<any, ExportFolderState> {
                     )}
                     name={item.key}
                   >
-                    <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                    <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                     {item.name}
                   </div>
                 </li>
@@ -113,7 +113,7 @@ export default class ExportFolder extends Component<any, ExportFolderState> {
                     )}
                     name={item.key}
                   >
-                    <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                    <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                     {item.name}
                   </div>
                 </li>
@@ -136,7 +136,7 @@ export default class ExportFolder extends Component<any, ExportFolderState> {
                     )}
                     name={item.key}
                   >
-                    <i className="operationCheckbox icon-ok bgColorPrimary borderColorPrimary" />
+                    <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                     {item.name}
                   </div>
                 </li>

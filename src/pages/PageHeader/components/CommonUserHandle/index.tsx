@@ -72,7 +72,7 @@ let CommonUserHandle = class CommonUserHandle extends Component<any, any> {
     }
   }
 
-  handleAddMenuVisible(visible) {
+  handleAddMenuVisible(visible: boolean) {
     this.setState({
       addMenuVisible: visible,
     });
@@ -201,7 +201,7 @@ let LeftCommonUserHandle = class LeftCommonUserHandle extends Component<any, any
   };
 
   override componentDidMount() {
-    const { id, permissionType, isLock } = this.props.data;
+    const { id, permissionType, isLock } = (this.props as { data: { id: string; permissionType: number; isLock: boolean } }).data;
 
     if (!canEditData(permissionType) && !canEditApp(permissionType, isLock)) {
       appManagementApi

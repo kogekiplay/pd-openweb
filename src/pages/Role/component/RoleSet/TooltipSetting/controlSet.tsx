@@ -3,7 +3,7 @@ import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Checkbox } from 'ming-ui';
+import { Icon, Checkbox } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { getIconByType } from 'src/pages/widgetConfig/util';
 import lookPng from './img/s.png';
@@ -132,14 +132,12 @@ export default class extends React.PureComponent<any, any> {
           }}
         >
           {ids.includes(fieldId) && (
-            <i
-              className={cx(
-                'icon mRight6 Font14 isParent',
-                !closeList.includes(fieldId) ? 'icon-arrow-down' : 'icon-arrow-right-tip',
-              )}
-            ></i>
+            <Icon
+              icon={!closeList.includes(fieldId) ? 'arrow-down' : 'arrow-right-tip'}
+              className="mRight6 Font14 isParent"
+            />
           )}
-          {<i className={cx('icon textTertiary mRight6 Font16', 'icon-' + getIconByType(type))}></i>}
+          <Icon icon={getIconByType(type)} className="textTertiary mRight6 Font16" />
           <span className="flex">
             {fieldName || (type === 22 ? _l('分段') : _l('备注'))}
             {isDecryptField && <span className="isDecrypt mLeft3">{_l('脱敏')}</span>}
@@ -219,7 +217,7 @@ export default class extends React.PureComponent<any, any> {
               {_l('新增')}
             </Checkbox>
             <Tooltip title={_l('指“新增记录”时，可查看的字段')}>
-              <i className="icon-info_outline Font16 textTertiary mLeft3 TxtMiddle" />
+              <Icon icon="info_outline" className="Font16 textTertiary mLeft3 TxtMiddle" />
             </Tooltip>
           </div>
           <div className={'filedSetting flex Bold'}>

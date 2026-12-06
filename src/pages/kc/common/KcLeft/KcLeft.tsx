@@ -409,7 +409,7 @@ class KcLeft extends Component<any, any> {
               }
               placement="bottom"
             >
-              <i class="icon-help colorPrimaryLight"></i>
+              <Icon icon="help" className="colorPrimaryLight" />
             </Tooltip>
           </span>
           <span class="usageSize">
@@ -497,7 +497,7 @@ class KcLeft extends Component<any, any> {
                 <li className="nullData textSecondary">
                   <span>
                     {_l('点击 " + " 号，创建共享文件夹')}
-                    <i className="icon-restart arrow textTertiary" />
+                    <Icon icon="restart" className="arrow textTertiary" />
                   </span>
                 </li>
               )
@@ -599,7 +599,7 @@ class KcLeft extends Component<any, any> {
         {companyNameComp}
         {!isFolded && (projectRoots.length > 10 || keywords) && (
           <div className="rootSearch">
-            <i className="icon-search" />
+            <Icon icon="search" />
             <Input
               placeholder={_l('搜索文件夹名称')}
               value={keywords}
@@ -761,7 +761,7 @@ class KcLeft extends Component<any, any> {
             <div className="folderHeader">
               <span className="folderCheckedType left" onClick={this.handleSelectFile}>
                 <span className="selectOptions textTertiary">{selectName}</span>
-                <i className="icon-arrow-down font10 iconArrowDown textSecondary" />
+                <Icon icon="arrow-down" className="font10 iconArrowDown textSecondary" />
                 {selectOptions}
               </span>
               <span className="addNewFolder right">

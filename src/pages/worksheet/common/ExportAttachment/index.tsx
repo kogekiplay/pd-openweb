@@ -37,6 +37,8 @@ const Container = styled.div`
 const { Option } = Select;
 
 class ExportAttachment extends Component<any, any> {
+  private exporting = false;
+
   constructor(props) {
     super(props);
     this.state = {
@@ -62,7 +64,9 @@ class ExportAttachment extends Component<any, any> {
     return fieldPermission[0] === '1' && controlPermissions[0] === '1' && isDownload;
   }
 
-  handleExport = () => {
+  handleExport = async () => {
+    if (this.exporting) return;
+
     const {
       appId,
       viewId,
@@ -98,18 +102,24 @@ class ExportAttachment extends Component<any, any> {
       isGetWorksheet: true,
     };
 
-    window
-      .mdyAPI('', '', params, {
+    this.exporting = true;
+    try {
+      const res = await window.mdyAPI('', '', params, {
         ajaxOptions: {
           url: `${md.global.Config.AjaxApiUrl}File/DownloadRowsBatchFile`,
         },
         customParseResponse: true,
-      })
-      .then(res => {
-        if (res && res.exception) {
-          alert(res.exception, 2);
-        }
       });
+      if (res && res.exception) {
+        alert(res.exception, 2);
+        return;
+      }
+    } catch {
+      alert(_l('导出失败，请稍后重试'), 2);
+      return;
+    } finally {
+      this.exporting = false;
+    }
 
     this.props.onCancel();
   };

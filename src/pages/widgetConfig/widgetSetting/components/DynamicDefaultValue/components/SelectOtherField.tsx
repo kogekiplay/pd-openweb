@@ -1,10 +1,9 @@
 import { Component, createRef, Fragment } from 'react';
 import Trigger from '@rc-component/trigger';
-import cx from 'classnames';
 import _ from 'lodash';
 import { func } from 'prop-types';
 import styled from 'styled-components';
-import { Menu, MenuItem } from 'ming-ui';
+import { Icon, Menu, MenuItem } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { isSheetDisplay } from 'src/pages/widgetConfig/util';
 import { DATE_TYPE } from 'src/pages/worksheet/common/ViewConfig/components/fastFilter/config.js';
@@ -370,7 +369,7 @@ export default class SelectOtherField extends Component<SelectOtherFieldProps, S
                 }}
               >
                 <MenuStyle>
-                  <i className={`icon-task_custom_today Font20 mRight15`}></i>
+                  <Icon icon="task_custom_today" className="Font20 mRight15" />
                   {_l('动态时间')}
                 </MenuStyle>
               </MenuItem>
@@ -382,7 +381,7 @@ export default class SelectOtherField extends Component<SelectOtherFieldProps, S
                 }}
               >
                 <MenuStyle>
-                  <i className={`icon-global_variable Font20 mRight15`}></i>
+                  <Icon icon="global_variable" className="Font20 mRight15" />
                   {_l('链接参数')}
                 </MenuStyle>
               </MenuItem>
@@ -455,15 +454,11 @@ export default class SelectOtherField extends Component<SelectOtherFieldProps, S
                   this.setState({ isDynamic: true });
                 }}
               >
-                <i
-                  className={cx(
-                    withLinkParams && !withDY
-                      ? 'icon-global_variable'
-                      : isSubList
-                        ? 'icon-lookup'
-                        : 'icon-workflow_other',
-                  )}
-                ></i>
+                <Icon
+                  icon={
+                    withLinkParams && !withDY ? 'global_variable' : isSubList ? 'lookup' : 'workflow_other'
+                  }
+                />
               </SelectOtherFieldWrap>
             </Tooltip>
           </Trigger>

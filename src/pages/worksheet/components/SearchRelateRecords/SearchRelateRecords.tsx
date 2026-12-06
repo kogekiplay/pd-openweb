@@ -57,7 +57,7 @@ const Empty = styled.div`
 const NewRecordButton = styled.div`
   margin-top: var(--space-5);
   height: 38px;
-  border-radius: 38px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-primary);
   padding: 0 var(--space-6);
   color: var(--color-white);
@@ -272,7 +272,7 @@ export default function SearchRelateRecords(props) {
                   onCancel();
                 }}
               >
-                <i className="Icon icon icon-plus Font13 mRight5 textWhite" />
+                <Icon icon="plus" className="Font13 mRight5 textWhite" />
                 {_l('新建%0', sourceEntityName)}
               </NewRecordButton>
             )}

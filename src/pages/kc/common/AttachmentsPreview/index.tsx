@@ -6,7 +6,7 @@ import reducer from './reducers/reducer';
 // configureStore 默认装 thunk 并自动接管 devtools。
 const store = configureStore({ reducer });
 
-export default function (props) {
+export default function (props: import('react').ComponentProps<typeof AttachmentsPreview>) {
   return (
     <Provider store={store}>
       <AttachmentsPreview {...props} />

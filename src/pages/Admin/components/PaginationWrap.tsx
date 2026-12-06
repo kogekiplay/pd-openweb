@@ -57,7 +57,7 @@ const Wrap = styled.div`
         }
       }
       a[disabled] {
-        color: rgba(0, 0, 0, 0.25);
+        color: var(--color-text-disabled);
         cursor: not-allowed;
       }
     }

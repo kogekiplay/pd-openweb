@@ -12,7 +12,7 @@ const Wrap = styled.div`
     width: 180px;
     height: 36px;
     box-shadow: var(--shadow-md);
-    border-radius: 22px;
+    border-radius: var(--radius-pill);
     border: none;
   }
   .optionList {

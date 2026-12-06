@@ -5,10 +5,32 @@ import user from 'src/api/user';
 import { getAppFeaturesVisible } from 'src/utils/common';
 import UserProfile from './components/Profile';
 
-export default class UserEntryPoint extends React.PureComponent<any, any> {
-  declare request: ApiResult | undefined;
+interface ProfileAccount {
+  accountId: string;
+  userName: string;
+  avatar: string;
+}
 
-  override state = {
+interface RelatedUser {
+  accountId: string;
+  fullname: string;
+  avatar: string;
+}
+
+interface UserEntryState {
+  accountId: string;
+  isMe: boolean;
+  isLoading: boolean;
+  userInfo: Partial<ProfileAccount> | false | null | undefined;
+  rUserList: RelatedUser[];
+  isFriend: boolean;
+  isTask: boolean;
+}
+
+export default class UserEntryPoint extends React.PureComponent<unknown, UserEntryState> {
+  declare request: ApiResultOf<ProfileAccount | false | null | undefined> | undefined;
+
+  override state: UserEntryState = {
     accountId: '',
     isMe: false,
     isLoading: true,
@@ -58,7 +80,7 @@ export default class UserEntryPoint extends React.PureComponent<any, any> {
           return;
         }
 
-        var rUserList = [];
+        var rUserList: RelatedUser[] = [];
         if (!isMe) {
           rUserList = [
             {

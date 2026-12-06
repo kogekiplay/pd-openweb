@@ -13,7 +13,7 @@ const SideMaskWrap = styled.div`
   height: 100%;
   z-index: 20;
   padding: var(--space-3) 30px 0;
-  background: rgba(0, 0, 0, 0.7);
+  background: var(--color-background-overlay);
 `;
 
 function clearLatestMessagesOfMingoCreateRecord(worksheetId: string) {

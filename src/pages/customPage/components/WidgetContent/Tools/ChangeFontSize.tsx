@@ -3,7 +3,15 @@ import { Input, Popover, Slider } from 'antd';
 import cx from 'classnames';
 import { formatNumberFromInput } from 'src/utils/control';
 
-export default props => {
+interface ChangeFontSizeProps {
+  highlight?: boolean | undefined;
+  toolItem: { type: string; icon: string };
+  widget: { config?: { mobileFontSize?: number | undefined } | undefined };
+  toolsWrapRef: { current: HTMLElement | null };
+  handleToolClick: (type: string, data: { config: { mobileFontSize: number } }) => void;
+}
+
+export default (props: ChangeFontSizeProps) => {
   const { highlight, toolItem, widget, toolsWrapRef, handleToolClick } = props;
   const { config = {} } = widget;
   const { type, icon } = toolItem;

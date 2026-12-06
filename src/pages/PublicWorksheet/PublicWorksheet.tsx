@@ -16,6 +16,7 @@ import { getPageThemeColor, readPageConfig } from 'src/pages/FormExtend/pageConf
 import type { PublicPageConfig } from 'src/pages/FormExtend/pageConfig';
 import BgContainer from 'src/pages/FormExtend/PublicWorksheetConfig/components/BgContainer';
 import { getPageConfig } from 'src/pages/FormExtend/utils';
+import type { FormControl } from 'src/utils/controlTypes';
 import { getRequest } from 'src/utils/common';
 import { getFormData, getPublicWorksheet, getPublicWorksheetInfo } from './action';
 import { FILL_STATUS } from './enum';
@@ -120,7 +121,19 @@ const VerificationPass = createFormSection<{
     </div>
   ),
 );
-const FillWorksheet = createFormSection(() => import('./FillWorksheet'), FormSkeleton);
+const FillWorksheetSection = createFormSection(() => import('./FillWorksheet'), FormSkeleton);
+
+function FillWorksheet(props: React.ComponentProps<typeof FillWorksheetSection>) {
+  const { formData } = props;
+  useEffect(() => {
+    if (!formData?.some((control: FormControl) => control.type === 29 || control.type === 31 || control.type === 34)) return;
+    // Keep the fields renderer and its capability chunks on parallel loading paths.
+    void import('src/components/Form/core/DataFormatBase')
+      .then(({ prepareDataFormat }) => prepareDataFormat(formData))
+      .catch(() => {});
+  }, [formData]);
+  return <FillWorksheetSection {...props} />;
+}
 const RichText = createFormSection(
   () => import('ming-ui/components/RichText'),
   () => <Skeleton direction="column" widths={['80%', '60%']} active />,

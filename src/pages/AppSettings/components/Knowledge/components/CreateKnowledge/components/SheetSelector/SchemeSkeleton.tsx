@@ -18,7 +18,7 @@ const SchemeSkeletonWrapper = styled.div`
   height: 140px;
   border: 1px solid var(--color-border-tertiary);
   background-color: var(--color-background-primary);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 
   div {
     border-radius: var(--radius-sm);

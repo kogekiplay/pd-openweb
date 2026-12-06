@@ -10,10 +10,15 @@ import AppAction from './modules/AppAction';
 import UpgradeRecords from './UpgradeRecords';
 import './index.less';
 
+interface AppManagementProps {
+  match: { params: { projectId: string; type?: string | undefined } };
+  location: { search: string };
+}
+
 export default class AppManagement extends Component<any, any> {
   declare appListRef: AppList | null | undefined;
 
-  constructor(props) {
+  constructor(props: AppManagementProps) {
     super(props);
     const savedTotalNum = localStorage.getItem('appListTotalNum');
     this.state = {
@@ -30,7 +35,7 @@ export default class AppManagement extends Component<any, any> {
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: AppManagementProps) {
     const { type: prevType } = _.get(prevProps, 'match.params');
     const { type } = _.get(this.props, 'match.params');
 
@@ -79,10 +84,10 @@ export default class AppManagement extends Component<any, any> {
           className={currentTab === 'list' ? '' : 'hide'}
           ref={ele => { this.appListRef = ele; }}
           projectId={projectId}
-          queryString={this.props.location.search && this.props.location.search.slice(1)}
-          updateListTotalNum={num => {
+          queryString={(this.props as AppManagementProps).location.search && (this.props as AppManagementProps).location.search.slice(1)}
+          updateListTotalNum={(num: string | number) => {
             this.setState({ listTotalNum: num });
-            localStorage.setItem('appListTotalNum', num);
+            localStorage.setItem('appListTotalNum', num as string);
           }}
         />
         {currentTab === 'export' && <ExportRecords projectId={projectId} type="export" />}

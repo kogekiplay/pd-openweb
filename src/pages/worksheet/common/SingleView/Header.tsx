@@ -18,6 +18,10 @@ import { browserIsMobile } from 'src/utils/common';
 import { renderText as renderCellText } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
 import { getGroupControlId } from 'src/utils/worksheet';
+import type { MouseEvent, ReactNode } from 'react';
+import type { RecordRow } from 'src/utils/controlTypes';
+import type { SheetSwitchPermitItem } from 'src/utils/worksheetTypes';
+import type { WorksheetInfo, WorksheetView } from 'worksheet/types';
 
 const Con = styled.div`
   display: flex;
@@ -90,7 +94,38 @@ const EmbedAddRecord = styled.div`
 
 const isMobile = browserIsMobile();
 
-export default function Header(props) {
+interface SingleViewHeaderProps {
+  appId?: string | undefined;
+  viewId?: string | undefined;
+  views?: WorksheetView[] | undefined;
+  headerLeft?: ReactNode;
+  headerRight?: ReactNode;
+  maxCount?: number | undefined;
+  forcePageSize?: number | undefined;
+  worksheetInfo: WorksheetInfo;
+  view: WorksheetView;
+  searchData?: { data: RecordRow[]; queryKey: string } | undefined;
+  sheetViewData: { count?: number | undefined };
+  showAsSheetView?: boolean | undefined;
+  sheetFetchParams: { pageIndex: number; pageSize: number };
+  sheetSwitchPermit?: SheetSwitchPermitItem[] | undefined;
+  fromEmbed?: boolean | undefined;
+  isDraft?: boolean | undefined;
+  isAddRecord?: boolean | undefined;
+  searchRecord?: boolean | undefined;
+  allowFilter?: boolean | undefined;
+  allowDraft?: boolean | undefined;
+  allowImport?: boolean | undefined;
+  changePageSize: (size: number) => void;
+  changePageIndex: (index: number) => void;
+  updateFiltersWithView: (filters: { keyWords: string }) => void;
+  updateSearchRecord: (view: WorksheetView, record: RecordRow | null) => void;
+  refreshSheet: (view: WorksheetView, options: { isRefreshBtn: boolean }) => void;
+  openNewRecord: (argument: { isDraft?: boolean | undefined } | MouseEvent<HTMLElement>) => void;
+  onExport?: (() => void) | undefined;
+}
+
+export default function Header(props: SingleViewHeaderProps) {
   const { headerLeft, headerRight } = props;
   const {
     maxCount,
@@ -117,7 +152,7 @@ export default function Header(props) {
   const { entityName, allowAdd } = worksheetInfo;
   const viewType = String(view.viewType);
 
-  const handleSearchData = () => {
+  const handleSearchData = (): RecordRow[] | void => {
     if (!searchData) return;
 
     const controls: FormControl[] = _.get(worksheetInfo, 'template.controls') || [];
@@ -194,9 +229,9 @@ export default function Header(props) {
         get(view, 'advancedSetting.hierarchyViewType') !== '3' &&
         !showAsSheetView ? (
           <SearchRecord
-            queryKey={searchData.queryKey}
+            queryKey={searchData!.queryKey}
             data={handleSearchData()}
-            onSearch={record => {
+            onSearch={(record: RecordRow) => {
               updateSearchRecord(view, record);
             }}
             onClose={() => {
@@ -210,7 +245,7 @@ export default function Header(props) {
         ) : (
           <SearchInput
             className="queryInput"
-            onOk={value => {
+            onOk={(value?: string) => {
               updateFiltersWithView({ keyWords: (value || '').trim() });
             }}
             onClear={() => {

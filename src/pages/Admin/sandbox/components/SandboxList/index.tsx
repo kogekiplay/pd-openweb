@@ -69,7 +69,7 @@ const AppInfoWrap = styled.div`
     justify-content: center;
     width: 36px;
     height: 36px;
-    border-radius: 5px;
+    border-radius: var(--radius-sm);
     color: var(--color-white);
     flex-shrink: 0;
 

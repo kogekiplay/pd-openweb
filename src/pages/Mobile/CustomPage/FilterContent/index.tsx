@@ -188,9 +188,11 @@ function FilterContent(props) {
         forceRender={true}
         bodyStyle={{
           width: '80%',
-          borderRadius: '14px 0 0 14px',
+          borderRadius: 'var(--radius-lg) 0 0 var(--radius-lg)',
           overflow: 'hidden',
           backgroundColor: 'var(--color-background-card)',
+          paddingTop: 'env(safe-area-inset-top, 0px)',
+          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
         }}
         position="right"
         visible={visible}

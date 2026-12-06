@@ -52,7 +52,7 @@ const Empty = styled(FlexCenter)`
 const Circle = styled(FlexCenter)`
   width: 130px;
   height: 130px;
-  border-radius: 130px;
+  border-radius: 50%;
   background: var(--color-background-secondary);
   font-size: 100px;
   color: var(--color-text-disabled);
@@ -143,7 +143,7 @@ const getWarningText = time => {
 const renderControlLabel = control => (
   <span>
     {!_.isUndefined(control.type) && (
-      <i className={`icon-${getIconByType(control.type)} textTertiary Font16 mRight8`}></i>
+      <Icon icon={getIconByType(control.type)} className="textTertiary Font16 mRight8" />
     )}
     <span className={control.isDeletedControl ? 'Red' : undefined}>{control.controlName}</span>
   </span>
@@ -330,7 +330,7 @@ export default function RefreshRecordDialog(props) {
         {!refreshVisible && (
           <Empty>
             <Circle>
-              <i className="icon-view_quilt"></i>
+              <Icon icon="view_quilt" />
             </Circle>
             <span className="textTertiary Font13 mTop20">{_l('当前工作表没有可以校准的字段。')}</span>
           </Empty>

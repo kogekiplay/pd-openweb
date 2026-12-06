@@ -17,7 +17,7 @@ const VarDrawer = styled(Drawer)`
     background-color: transparent;
   }
   .ant-drawer-content-wrapper {
-    box-shadow: -7px 0px 6px 1px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-lg);
   }
   .ant-drawer-header {
     border-bottom: 0;

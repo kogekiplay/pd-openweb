@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { Checkbox } from 'ming-ui';
+import { Icon, Checkbox } from 'ming-ui';
 import { switchFilterConditions } from '../../../utils';
 import Sort from '../Sort';
 import TriggerCondition from '../TriggerCondition';
@@ -67,14 +67,14 @@ export default ({
               )
             }
           >
-            <i className="icon-add Font16" />
+            <Icon icon="add" className="Font16" />
             {_l('筛选条件')}
           </span>
         </div>
       )}
 
       {!!data.conditions.length && !disabledNewFilter && (
-        <div className="workflowDetailDesc pTop15 pBottom15 mTop20" style={{ background: 'rgba(255, 163, 64, 0.12)' }}>
+        <div className="workflowDetailDesc pTop15 pBottom15 mTop20" style={{ background: 'var(--color-warning-bg)' }}>
           <div className="textSecondary mBottom5">
             {_l('筛选器现已支持且或组合；手动切换后，不会丢失您现有的配置，可以直接在现有筛选条件的基础上进一步配置')}
           </div>

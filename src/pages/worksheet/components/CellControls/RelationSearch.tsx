@@ -5,11 +5,12 @@ import styled from 'styled-components';
 import { openRelateRelateRecordTable } from 'worksheet/components/RelateRecordTableDialog';
 import { RELATION_SEARCH_SHOW_TYPE } from 'worksheet/constants/enum';
 import { openRelationSearchDialog } from 'src/components/Form/DesktopForm/widgets/RelationSearch';
+import { Icon } from 'ming-ui';
 
 const Con = styled.div`
   .relationSearchTag {
     display: inline-block;
-    background-color: rgba(0, 100, 240, 0.08);
+    background-color: var(--color-primary-transparent-light);
     border-radius: var(--radius-sm);
     height: 21px;
     line-height: 21px;
@@ -92,7 +93,7 @@ export default function RelationSearch(props: Props) {
           }
         }}
       >
-        <i className="icon icon-table"></i>
+        <Icon icon="table" />
         {_l('查看')}
       </div>
     </Con>

@@ -3,6 +3,7 @@ import Trigger from '@rc-component/trigger';
 import styled from 'styled-components';
 import { Menu, MenuItem, VCenterIconText } from 'ming-ui';
 import IconText from 'worksheet/components/IconText';
+import type { ComponentProps, ReactNode } from 'react';
 
 const Con = styled.div`
   display: inline-block;
@@ -10,7 +11,15 @@ const Con = styled.div`
   }
 `;
 
-export default function SubButton(props) {
+interface SubButtonProps extends Omit<ComponentProps<'div'>, 'children'> {
+  text?: ReactNode;
+  icon?: string | undefined;
+  children?: ReactNode;
+  popupAlign?: ComponentProps<typeof Trigger>['popupAlign'];
+  list?: { icon: string; text: ReactNode; onClick: () => void }[] | undefined;
+}
+
+export default function SubButton(props: SubButtonProps) {
   const { text, icon, children, popupAlign, list = [], ...rest } = props;
   const [popupVisible, setPopupVisible] = useState(false);
   return (

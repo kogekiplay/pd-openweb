@@ -18,7 +18,16 @@ const Wrap = styled.div`
   }
 `;
 
-export default function WorkAliasDialog(props) {
+interface WorkAliasDialogProps {
+  type?: 'worksheet' | 'workflow' | undefined;
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  alias?: string | undefined;
+  updateAlias: (alias: string) => void;
+  onClose: () => void;
+}
+
+export default function WorkAliasDialog(props: WorkAliasDialogProps) {
   const { type = 'worksheet', appId, worksheetId, updateAlias, onClose } = props;
   const [alias, setAlias] = useState(props.alias || '');
   const workType = type === 'worksheet' ? _l('工作表') : _l('工作流');

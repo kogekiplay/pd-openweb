@@ -134,8 +134,6 @@ const HorizontalConfiguredContent = styled.div<{
       padding-right: env(safe-area-inset-right, 0px);
       padding-bottom: constant(safe-area-inset-bottom);
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      max-height: 100vh;
-      max-width: 100vw;
       max-height: 100dvh;
       max-width: 100dvw;
     `}

@@ -6,6 +6,7 @@ import { isEmpty } from 'lodash';
 import styled from 'styled-components';
 import { DRAG_ITEMS } from '../config/Drag';
 import { DEFAULT_CONFIG } from '../config/widget';
+import { Icon } from 'ming-ui';
 
 const ItemLayer = styled.div`
   position: fixed;
@@ -23,7 +24,7 @@ const ItemLayer = styled.div`
     background: var(--color-background-secondary);
     border-radius: var(--radius-sm);
     border: 1px solid var(--color-border-primary);
-    box-shadow: 0 4px 16px 0px rgba(0, 0, 0, 0.24);
+    box-shadow: var(--shadow-lg);
     opacity: 0;
     &.isDragging {
       opacity: 1;
@@ -78,7 +79,7 @@ export default function ListItemLayer(props) {
     if (isTemplate) {
       return (
         <div className="content">
-          {templateIcon && <i className={`Font18 icon-${templateIcon}`}></i>}
+          {templateIcon && <Icon icon={templateIcon} className="Font18" />}
           <span>{templateName}</span>
         </div>
       );
@@ -88,7 +89,7 @@ export default function ListItemLayer(props) {
     const { icon, widgetName } = DEFAULT_CONFIG[enumType];
     return (
       <div className="content">
-        <i className={`Font18 icon-${icon}`}></i> <span>{widgetName}</span>
+        <Icon icon={icon} className="Font18" /> <span>{widgetName}</span>
       </div>
     );
   };

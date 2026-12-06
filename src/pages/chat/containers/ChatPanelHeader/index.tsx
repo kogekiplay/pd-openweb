@@ -328,7 +328,11 @@ class ChatPanelHeader extends Component<ChatPanelHeaderProps, ChatPanelHeaderSta
           </Tooltip>
         )}
         {session.isPost && (
-          <Tooltip placement="bottomLeft" type="white" title={this.getGroupMessage()}>
+          <Tooltip
+            placement="bottomLeft"
+            color="var(--color-background-card)"
+            title={<div className="textPrimary">{this.getGroupMessage()}</div>}
+          >
             <Icon
               icon={session.project ? 'business' : 'person_new'}
               className="mRight10 Font20"

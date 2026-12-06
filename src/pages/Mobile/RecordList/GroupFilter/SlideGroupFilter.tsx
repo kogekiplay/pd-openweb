@@ -12,7 +12,11 @@ const FilterWrap = styled.div`
   background-color: var(--color-background-primary);
 `;
 const CloseIcon = styled.i`
-  padding: 5px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
   background-color: var(--color-border-secondary);
 `;
@@ -41,8 +45,11 @@ export default function SlideGroupFilter(props) {
         visible={drawerVisible}
         forceRender={true}
         bodyStyle={{
-          borderRadius: '0 10px 10px 0',
+          borderRadius: '0 var(--radius-md) var(--radius-md) 0',
           overflow: 'hidden',
+          backgroundColor: 'var(--color-background-card)',
+          paddingTop: 'env(safe-area-inset-top, 0px)',
+          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
         }}
         onClose={() => setDrawerVisible(false)}
         onMaskClick={() => setDrawerVisible(false)}

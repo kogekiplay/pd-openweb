@@ -133,7 +133,7 @@ export default class RecordCollect extends Component<any, any> {
                 >
                   <div className="recordIconWrap mRight15" style={{ backgroundColor: appColor }}>
                     {appIconUrl ? (
-                      <SvgIcon url={appIconUrl} fill="#fff" size={18} addClassName="mTop4" />
+                      <SvgIcon url={appIconUrl} fill="var(--color-white)" size={18} addClassName="mTop4" />
                     ) : (
                       <Icon icon={appIcon} className="Font18" />
                     )}

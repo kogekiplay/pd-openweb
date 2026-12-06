@@ -539,7 +539,7 @@ export default class Filter extends Component<any, any> {
                     }}
                   >
                     <div className="appIcon flexRow valignWrapper" style={{ backgroundColor: item.app.iconColor }}>
-                      <SvgIcon url={item.app.iconUrl} fill="#fff" size={18} />
+                      <SvgIcon url={item.app.iconUrl} fill="var(--color-white)" size={18} />
                     </div>
                     <div className="flex processAppName ellipsis">{item.app.name}</div>
                     <div className="textSecondary">{item.count}</div>

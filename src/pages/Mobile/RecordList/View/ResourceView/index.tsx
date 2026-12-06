@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { lazy, Suspense } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
@@ -18,7 +19,11 @@ const ResourceViewWrap = styled.div`
 `;
 const LoadableResourceView = lazy(() => import('src/pages/worksheet/views/ResourceView'));
 
-function MobileResourceView(props) {
+function MobileResourceView(props: React.ComponentProps<typeof LoadableResourceView> & {
+  controls: (FormControl & { controlId: string })[];
+  view: import('src/pages/worksheet/types').WorksheetView;
+  sheetSwitchPermit: RootState['mobile']['sheetSwitchPermit'];
+}) {
   const { view, controls, sheetSwitchPermit } = props;
   const viewControlInfo =
     (
@@ -32,9 +37,9 @@ function MobileResourceView(props) {
             !['rowid'].includes(item.controlId) &&
             !isRelateRecordTableControl(item),
         ),
-        sheetSwitchPermit,
+        sheetSwitchPermit as never[],
       ) || []
-    ).find(it => it.controlId === view.viewControl) || {};
+    ).find(it => it.controlId === view.viewControl) || {} as FormControl;
 
   if (!viewControlInfo.controlId) {
     return <ViewErrorPage icon="arrows_square" viewName={view.name + _l('视图')} color="var(--color-success)" />;

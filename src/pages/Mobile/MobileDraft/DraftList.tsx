@@ -16,7 +16,7 @@ const Wrap = styled.div`
     background-color: var(--color-background-primary);
     border: 1px solid var(--color-white);
     border-radius: var(--radius-sm);
-    box-shadow: 0px 1px 3px rgb(0 0 0 / 16%);
+    box-shadow: var(--shadow-sm);
     position: relative;
     overflow: hidden;
     .controlWrapper {

@@ -5,7 +5,7 @@ import { Icon } from 'ming-ui';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
 import { getIconByType } from 'src/pages/widgetConfig/util';
 
-const SourceBox = ({ item, isActive, onChangeCheckbox }) => {
+const SourceBox = ({ item, isActive, onChangeCheckbox }: { item: { controlId?: string | undefined; type: number; controlName?: string | undefined }; isActive?: boolean | undefined; onChangeCheckbox?: React.ComponentProps<typeof Checkbox>['onChange'] }) => {
   const [{ isDragging }, drag] = useDrag({
     type: 'ChartDnd',
     item: { type: 'ChartDnd', data: item },
@@ -46,8 +46,8 @@ const SourceBox = ({ item, isActive, onChangeCheckbox }) => {
         <Checkbox
           disabled={item.type === WIDGETS_TO_API_TYPE_ENUM.RICH_TEXT}
           className="mRight10"
-          checked={isActive}
-          onChange={onChangeCheckbox}
+          checked={isActive!}
+          onChange={onChangeCheckbox!}
         ></Checkbox>
       </div>
       <Icon

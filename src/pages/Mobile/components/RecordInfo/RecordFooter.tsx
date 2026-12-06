@@ -1,4 +1,4 @@
-import React, { Component, Fragment, lazy, Suspense } from 'react';
+import { Component, Fragment } from 'react';
 import { ActionSheet, Button } from 'antd-mobile';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -17,8 +17,8 @@ import { renderText } from 'src/utils/control';
 import copy from 'src/utils/copyToClipboard';
 import { compatibleMDJS } from 'src/utils/project';
 import { replaceBtnsTranslateInfo } from 'src/utils/translate';
-import AiActionButtons from './RecordAction/AiActionButtons';
-import CustomButtons from './RecordAction/CustomButtons';
+import retryableComponent from 'src/utils/retryableComponent';
+import type RecordAction from './RecordAction';
 
 const CustomBtnBox = styled.div`
   ${({ load }) => !load && 'display: none !important;'}
@@ -36,7 +36,9 @@ const CustomBtnBox = styled.div`
     max-width: 100%;
   }
 `;
-const LoadableRecordAction = lazy(() => import('mobile/components/RecordInfo/RecordAction'));
+const LoadableRecordAction = retryableComponent(() => import('./RecordAction'));
+const AiActionButtons = retryableComponent(() => import('./RecordAction/AiActionButtons'));
+const CustomButtons = retryableComponent(() => import('./RecordAction/CustomButtons'));
 
 export const getRecordUrl = ({
   appId,
@@ -132,7 +134,26 @@ export default class RecordFooter extends Component<any, any> {
     };
   }
 
-  recordRef = React.createRef();
+  private recordAction: RecordAction | null = null;
+  private pendingCustomButton: { recordId: string; button: Parameters<RecordAction['handleTriggerCustomBtn']>[0] } | undefined;
+
+  setRecordAction = (action: RecordAction | null) => {
+    this.recordAction = action;
+    if (action && this.pendingCustomButton) {
+      const { recordId, button } = this.pendingCustomButton;
+      this.pendingCustomButton = undefined;
+      if (recordId === this.props['recordBase'].recordId) action.handleTriggerCustomBtn(button);
+    }
+  };
+
+  handleCustomButton = (button: Parameters<RecordAction['handleTriggerCustomBtn']>[0]) => {
+    if (this.recordAction) {
+      this.recordAction.handleTriggerCustomBtn(button);
+    } else {
+      this.pendingCustomButton = { recordId: this.props['recordBase'].recordId, button };
+      this.setState({ recordActionRequested: true });
+    }
+  };
 
   /** ActionSheet.show 返回的句柄，卸载时用来关掉浮层 */
   shareSheetHandler?: { close: () => void };
@@ -535,7 +556,7 @@ export default class RecordFooter extends Component<any, any> {
               load={customBtns.length > 0 || (aiActionBtns.length > 0 && !md.global.SysSettings.hideAIBasicFun)}
               id={`actionBar-${recordBase.recordId}`}
             >
-              <CustomButtons
+              {!!customBtns.length && <CustomButtons
                 classNames="customBtnItem flexRow ellipsis justifyContentCenter"
                 customBtns={customBtns}
                 view={view}
@@ -546,13 +567,9 @@ export default class RecordFooter extends Component<any, any> {
                 isRecordLock={isRecordLock}
                 entityName={recordInfo.entityName}
                 viewId={recordBase.viewId}
-                handleClick={btn => {
-                  if (this.recordRef.current) {
-                    this.recordRef.current.handleTriggerCustomBtn(btn);
-                  }
-                }}
-              />
-              <AiActionButtons
+                handleClick={this.handleCustomButton}
+              />}
+              {!!aiActionBtns.length && !md.global.SysSettings.hideAIBasicFun && <AiActionButtons
                 appId={recordBase.appId}
                 customBtns={customBtns}
                 aiActionBtns={aiActionBtns}
@@ -560,7 +577,7 @@ export default class RecordFooter extends Component<any, any> {
                 worksheetId={recordBase.worksheetId}
                 recordInfo={recordInfo}
                 worksheetInfo={worksheetInfo}
-              />
+              />}
             </CustomBtnBox>
             {(!getDataType || getDataType !== 21) &&
             (allowDelete || allowShare || allowPrint) &&
@@ -571,6 +588,7 @@ export default class RecordFooter extends Component<any, any> {
                 color="primary"
                 onClick={() =>
                   this.setState({
+                    recordActionRequested: true,
                     recordActionVisible: true,
                   })
                 }
@@ -585,6 +603,7 @@ export default class RecordFooter extends Component<any, any> {
                 className="moreOperation flex-shrink-0"
                 onClick={() =>
                   this.setState({
+                    recordActionRequested: true,
                     recordActionVisible: true,
                   })
                 }
@@ -629,11 +648,11 @@ export default class RecordFooter extends Component<any, any> {
       appDetail,
     } = this.props;
 
-    const { recordActionVisible, customBtns, isFavorite, aiActionBtns } = this.state;
+    const { recordActionRequested, recordActionVisible, customBtns, isFavorite, aiActionBtns } = this.state;
+    if (!recordActionRequested) return null;
     const view = _.find(_.get(worksheetInfo, 'views'), item => item.viewId === recordBase.viewId) || {};
 
     return (
-      <Suspense fallback={null}>
         <LoadableRecordAction
           appDetail={appDetail}
           appId={recordBase.appId}
@@ -659,7 +678,7 @@ export default class RecordFooter extends Component<any, any> {
               recordActionVisible: false,
             });
           }}
-          ref={this.recordRef}
+          ref={this.setRecordAction}
           updateBtnDisabled={val => {
             this.setState({
               btnDisable: val,
@@ -678,7 +697,6 @@ export default class RecordFooter extends Component<any, any> {
           worksheetInfo={worksheetInfo}
           getWorksheetShareUrl={getWorksheetShareUrl}
         />
-      </Suspense>
     );
   }
 

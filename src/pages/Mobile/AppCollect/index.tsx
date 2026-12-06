@@ -15,7 +15,7 @@ const Wrap = styled.div`
   background-color: var(--color-background-primary);
   .loadingWrap {
     width: 100%;
-    height: 100vh;
+    height: 100dvh;
   }
 `;
 

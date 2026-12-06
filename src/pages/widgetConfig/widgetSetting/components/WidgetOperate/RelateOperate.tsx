@@ -4,7 +4,7 @@ import { useSetState } from 'react-use';
 import cx from 'classnames';
 import { isEmpty } from 'lodash';
 import _ from 'lodash';
-import { Checkbox, Dialog, Dropdown } from 'ming-ui';
+import { Icon, Checkbox, Dialog, Dropdown } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { permitList } from 'src/pages/FormSet/config';
 import { isOpenPermit } from 'src/pages/FormSet/util';
@@ -311,7 +311,7 @@ export default function RelateOperate(props) {
             >
               <span style={{ marginRight: '4px' }}>{_l('允许导出')}</span>
               <Tooltip placement="bottom" title={_l('勾选后支持在主记录详情中将已关联的记录导出为 Excel')}>
-                <i className="icon-help textTertiary Font16"></i>
+                <Icon icon="help" className="textTertiary Font16" />
               </Tooltip>
             </Checkbox>
           </div>
@@ -347,10 +347,7 @@ export default function RelateOperate(props) {
             />
             {allowbatch === '1' && (
               <Tooltip placement="bottom" title={_l('批量设置')}>
-                <i
-                  className="icon-settings textTertiary Font16 Hand Right hoverColorPrimary"
-                  onClick={() => setVisible(true)}
-                ></i>
+                <Icon icon="settings" className="textTertiary Font16 Hand Right hoverColorPrimary" onClick={() => setVisible(true)} />
               </Tooltip>
             )}
           </div>
@@ -362,7 +359,7 @@ export default function RelateOperate(props) {
             >
               <span style={{ marginRight: '4px' }}>{_l('显示记录快捷方式')}</span>
               <Tooltip placement="bottom" title={_l('点击后可以在下拉菜单中进行记录的其他操作')}>
-                <i className="icon-help textTertiary Font16"></i>
+                <Icon icon="help" className="textTertiary Font16" />
               </Tooltip>
             </Checkbox>
           </div>

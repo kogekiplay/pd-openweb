@@ -16,7 +16,7 @@ const SpeedCreateTimeWrapper = styled.div`
   position: absolute;
   top: 0;
   left: 0;
-  background-color: rgba(0, 0, 0, 0.04);
+  background-color: var(--color-overlay-ink-4);
   pointer-events: none;
 `;
 const TimeWrapper = styled.div`

@@ -1,8 +1,22 @@
+import type { RecordRow } from 'src/utils/controlTypes';
 import RecordCardIO from 'mobile/RecordList/RecordCard/RecordCardIO';
 import { isShowAddRecord } from 'worksheet/views/BoardView/util';
 import AddRecordBtn from '../components/AddRecordBtn';
 
-const SecondGroupItem = props => {
+type GroupItemProps = Omit<React.ComponentProps<typeof AddRecordBtn>, 'itemFirstGroup' | 'secondGroupControl'> & {
+  viewControl: Parameters<typeof isShowAddRecord>[2];
+  items: { rawRow: string }[];
+  groupKey: string;
+  mapRowKey: string;
+  openRecord: (position: { key: string; preRow: RecordRow }, row: RecordRow) => void;
+  control: React.ComponentProps<typeof AddRecordBtn>['secondGroupControl'];
+  list: React.ComponentProps<typeof AddRecordBtn>['itemFirstGroup'];
+  allowOperation?: boolean | undefined;
+  viewRootEl?: HTMLElement | null | undefined;
+  delBoardViewRecord?: ((position: { key: string; rowId: RecordRow['rowid'] }) => void) | undefined;
+};
+
+const SecondGroupItem = (props: GroupItemProps) => {
   const {
     viewControl,
     items,
@@ -41,7 +55,7 @@ const SecondGroupItem = props => {
             allowAdd={worksheetInfo.allowAdd}
             sheetSwitchPermit={sheetSwitchPermit}
             viewRootEl={viewRootEl}
-            onDeleteSuccess={() => delBoardViewRecord({ key: groupKey, rowId: _row.rowid })}
+            onDeleteSuccess={() => delBoardViewRecord!({ key: groupKey, rowId: _row.rowid })}
             onClick={() =>
               openRecord(
                 {

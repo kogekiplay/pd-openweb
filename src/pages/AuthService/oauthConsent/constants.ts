@@ -118,15 +118,23 @@ export const SCOPES: Record<number, string> = {
   50300: _l('获取地区信息'),
 };
 
-export function getScopeDisplayListFromScopes(scopes) {
+interface ScopeEntry {
+  code?: number | undefined;
+  checked?: boolean | undefined;
+  displayName?: string | undefined;
+  key?: string | undefined;
+  children?: ScopeEntry[] | undefined;
+}
+
+export function getScopeDisplayListFromScopes(scopes: ScopeEntry[] | null | undefined) {
   if (!Array.isArray(scopes) || scopes.length === 0) return [];
-  const list = [];
+  const list: { prefix: string; suffix: string }[] = [];
   scopes.forEach(scope => {
     const categoryName = scope && scope.code != null ? SCOPES[scope.code] : null;
     const children = scope && Array.isArray(scope.children) ? scope.children : [];
     const labels = children
       .filter(child => child && child.checked)
-      .map(child => SCOPES[child.code] || child.displayName || child.key)
+      .map(child => SCOPES[child.code!] || child.displayName || child.key)
       .filter(Boolean);
 
     if (labels.length > 0) {

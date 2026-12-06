@@ -57,7 +57,7 @@ const ResourceItem = styled.button`
     bottom: 8px;
     left: 0;
     width: 3px;
-    border-radius: 0 3px 3px 0;
+    border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
     background-color: ${({ $active, $disabled }) => (!$disabled && $active ? 'var(--color-primary)' : 'transparent')};
     content: '';
   }

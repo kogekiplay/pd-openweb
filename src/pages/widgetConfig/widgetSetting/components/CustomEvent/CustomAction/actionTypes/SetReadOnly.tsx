@@ -5,6 +5,7 @@ import { Checkbox, Dialog, RadioGroup } from 'ming-ui';
 import { SettingItem } from '../../../../../styled';
 import { CustomActionWrap } from '../../style';
 import SelectFields from '../SelectFields';
+import type { ComponentProps } from 'react';
 
 const DISPLAY_OPTIONS = [
   {
@@ -17,7 +18,19 @@ const DISPLAY_OPTIONS = [
   },
 ];
 
-export default function SetReadOnly(props) {
+type FieldsProps = ComponentProps<typeof SelectFields>;
+interface ReadOnlyAction {
+  actionType?: FieldsProps['actionType'];
+  actionItems?: FieldsProps['actionItems'];
+  isAll?: boolean | undefined;
+}
+
+export default function SetReadOnly(
+  props: FieldsProps & {
+    actionData?: ReadOnlyAction | undefined;
+    handleOk: (action: ReadOnlyAction) => void;
+  },
+) {
   const { actionData = {}, handleOk } = props;
   const [{ actionType, actionItems, isAll, visible }, setState] = useSetState({
     actionType: actionData.actionType,

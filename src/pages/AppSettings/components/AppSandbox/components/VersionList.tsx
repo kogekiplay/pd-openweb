@@ -27,7 +27,7 @@ const VersionCard = styled.section`
   margin-top: var(--space-8);
   overflow: hidden;
   border: 1px solid var(--color-border-secondary);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background-color: var(--color-background-primary);
 `;
 

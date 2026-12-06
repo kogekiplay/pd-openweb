@@ -5,7 +5,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { arrayOf, func, number, shape, string } from 'prop-types';
 import styled from 'styled-components';
-import { Dialog, Input } from 'ming-ui';
+import { Icon, Dialog, Input } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { FlexCenter, VerticalMiddle } from 'worksheet/components/Basics';
 import ControlSelect from 'worksheet/components/ControlSelect';
@@ -73,8 +73,8 @@ const Tag = styled.div`
   align-items: center;
   max-width: 100%;
   margin-right: 6px;
-  border-radius: 12px;
-  background: #d8eeff;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-bg);
   color: var(--color-link-hover);
   border: 1px solid var(--color-primary-transparent);
   padding: 0 var(--space-2) 0 var(--space-3);
@@ -206,14 +206,15 @@ export default function SelectControlWithInput(props) {
       <Title className="flexRow alignItemsCenter">
         <span className="flex"> {_l('字段%0', index + 1)}</span>
         <Tooltip title={_l('强制单行')}>
-          <i
-            className={cx('icon-compress_width compressWidth', { on: forceInLine })}
+          <Icon
+            icon="compress_width"
+            className={cx('compressWidth', { on: forceInLine })}
             onClick={() => {
               update({
                 forceInLine: !forceInLine,
               });
             }}
-          ></i>
+          />
         </Tooltip>
       </Title>
       <ControlSelect
@@ -245,17 +246,14 @@ export default function SelectControlWithInput(props) {
                   <div className="controlName ellipsis" title={name || sourceControl.controlName}>
                     {name || sourceControl.controlName}
                   </div>
-                  <i
-                    className="icon-close close"
-                    onClick={e => {
+                  <Icon icon="close" className="close" onClick={e => {
                       setTextEditing(true);
                       update({
                         type: 2,
                         value: '',
                       });
                       e.stopPropagation();
-                    }}
-                  ></i>
+                    }} />
                 </Tag>
               )}
               {type === 2 && (
@@ -274,19 +272,16 @@ export default function SelectControlWithInput(props) {
             </Selected>
             {!disabled && type === 1 && (
               <Tooltip title={_l('重命名')}>
-                <i
-                  className="icon-rename_input setName"
-                  onClick={e => {
+                <Icon icon="rename_input" className="setName" onClick={e => {
                     e.stopPropagation();
                     setEditNameVisible(true);
-                  }}
-                ></i>
+                  }} />
               </Tooltip>
             )}
           </Content>
           <Tooltip title={_l('使用动态值')} placement="bottom">
             <DropdownBtn className="dropdownBtn">
-              <i className="icon-workflow_other"></i>
+              <Icon icon="workflow_other" />
             </DropdownBtn>
           </Tooltip>
         </Con>

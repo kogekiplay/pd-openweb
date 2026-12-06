@@ -3,7 +3,7 @@ import { isFunction } from 'lodash';
 import { includes } from 'lodash';
 import { bool, number, string } from 'prop-types';
 import styled from 'styled-components';
-import { Button } from 'ming-ui';
+import { Icon, Button } from 'ming-ui';
 import { CUSTOM_WIDGET_VIEW_STATUS } from 'worksheet/constants/enum';
 import abnormal from 'src/pages/worksheet/assets/abnormal.png';
 
@@ -17,7 +17,7 @@ const Con = styled.div`
   .iconCon {
     width: 130px;
     height: 130px;
-    border-radius: 130px;
+    border-radius: 50%;
     background: var(--color-background-secondary);
     display: flex;
     justify-content: center;
@@ -60,9 +60,9 @@ const Con = styled.div`
 `;
 
 const statusIcons = {
-  [CUSTOM_WIDGET_VIEW_STATUS.NOT_PUBLISH]: <i className={`icon icon-setting`}></i>,
+  [CUSTOM_WIDGET_VIEW_STATUS.NOT_PUBLISH]: <Icon icon="setting" />,
   [CUSTOM_WIDGET_VIEW_STATUS.LOAD_SCRIPT_ERROR]: <img src={abnormal} />,
-  [CUSTOM_WIDGET_VIEW_STATUS.DELETED]: <i className={`icon icon-setting`}></i>,
+  [CUSTOM_WIDGET_VIEW_STATUS.DELETED]: <Icon icon="setting" />,
 };
 
 const statusTexts = {

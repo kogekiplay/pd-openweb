@@ -15,7 +15,7 @@ const ContentWrap = styled.ul`
   > li {
     margin-bottom: var(--space-5);
     padding: var(--space-4) var(--space-5);
-    border-radius: 6px 6px 6px 6px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--color-border-secondary);
     cursor: pointer;
   }

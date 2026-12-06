@@ -22,7 +22,7 @@ border-bottom-color: var(--color-background-primary);
   width: 0px;
   height: 0px;
   border: 8px solid transparent;
-  border-bottom-color: rgba(0, 0, 0, 0.12);
+  border-bottom-color: var(--color-overlay-ink-12);
 }
 `,
 );

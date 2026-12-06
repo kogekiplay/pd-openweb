@@ -34,6 +34,7 @@ test('public forms load the payment chunk only for an order and keep the origina
       module.exports,
       (name: string) => {
         if (Object.hasOwn(imports, name)) return imports[name];
+        if (name === 'ming-ui') return { Dialog: () => null };
         if (name === '../Admin/pay/PrePayorder') {
           requests.push('payment');
           if (loadFails) throw new Error('chunk unavailable');

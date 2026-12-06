@@ -44,7 +44,7 @@ const DisplayRowListWrap = styled.div`
     }
   }
   .rowsWrap {
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     padding: var(--space-2) 0;
     box-sizing: border-box;
     background: var(--color-background-primary);

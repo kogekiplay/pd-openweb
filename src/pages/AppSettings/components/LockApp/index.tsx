@@ -23,7 +23,7 @@ const Wrap = styled.div`
   }
 `;
 
-export default function LockAppCom(props) {
+export default function LockAppCom(props: { appId?: string | undefined; data?: { sourceType?: number | undefined; isPassword?: boolean | undefined; isLock?: boolean | undefined; permissionType?: number | undefined } | undefined }) {
   const { appId, data = {} } = props;
   const { sourceType, isPassword, isLock, permissionType } = data;
   const isRecovery = !isLock && isPassword;

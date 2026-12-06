@@ -8,18 +8,18 @@ import { Icon, LoadDiv, PullToRefreshWrapper } from 'ming-ui';
 import instanceVersion from 'src/pages/workflow/api/instanceVersion';
 import DocumentTitle from 'mobile/components/DocumentTitle';
 import * as actions from 'mobile/RelationRow/redux/actions';
-import FormCover from 'worksheet/common/recordInfo/RecordForm/FormCover';
 import { RECORD_INFO_FROM } from 'worksheet/constants/enum';
 import CustomFields from 'src/components/Form';
-import RecordPay from 'src/components/RecordPay';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
-import PayLog from 'src/pages/worksheet/components/DiscussLogFile/PayLog';
 import type { RootState } from 'src/redux/types';
 import { controlState, getTitleTextFromControls } from 'src/utils/control';
 import retryableComponent from 'src/utils/retryableComponent';
-import RecordOwner from './components/RecordOwner';
 
+const FormCover = retryableComponent(() => import('worksheet/common/recordInfo/RecordForm/FormCover'));
+const RecordOwner = retryableComponent(() => import('./components/RecordOwner'));
+const RecordPay = retryableComponent(() => import('src/components/RecordPay'));
+const PayLog = retryableComponent(() => import('src/pages/worksheet/components/DiscussLogFile/PayLog'));
 const SheetWorkflow = retryableComponent(() => import('src/pages/workflow/components/SheetWorkflow'), {
   placeholder: () => <LoadDiv />,
 });
@@ -45,6 +45,8 @@ let RecordForm = class RecordForm extends Component<any, any> {
   declare formWrap: HTMLDivElement | null | undefined;
   declare con: HTMLDivElement | null | undefined;
 
+  approveRequest = 0;
+
   constructor(props) {
     super(props);
     this.state = {
@@ -67,6 +69,7 @@ let RecordForm = class RecordForm extends Component<any, any> {
   }
 
   override componentWillUnmount() {
+    this.approveRequest++;
     window.removeEventListener('pagehide', this.handlePageHide);
   }
 
@@ -76,15 +79,17 @@ let RecordForm = class RecordForm extends Component<any, any> {
 
   getApproveTodoList() {
     const { recordBase } = this.props;
-    instanceVersion
+    const request = ++this.approveRequest;
+    return instanceVersion
       .getTodoCount2({
         startAppId: recordBase.worksheetId,
         startSourceId: recordBase.recordId,
       })
       .then(data => {
-        this.setState({
-          approveCount: data,
-        });
+        if (request === this.approveRequest) this.setState({ approveCount: data });
+      })
+      .catch(error => {
+        if (request === this.approveRequest) console.error(error);
       });
   }
 
@@ -517,7 +522,7 @@ let RecordForm = class RecordForm extends Component<any, any> {
               </div>
             )}
             {/* 工作流获取支付链接要显示支付入口 */}
-            {(!isEditRecord || _.get(window, 'shareState.isPublicWorkflowRecord')) && (
+            {payConfig?.isShowPay && (!isEditRecord || _.get(window, 'shareState.isPublicWorkflowRecord')) && (
               <RecordPay
                 projectId={recordInfo.projectId}
                 appId={recordInfo.appId}

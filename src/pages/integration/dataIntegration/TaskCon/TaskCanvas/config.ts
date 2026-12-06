@@ -11,7 +11,7 @@ export const NODE_TYPE_LIST = [
     nodeType: 'SOURCE_TABLE',
     icon: 'storage',
     name: _l('读取数据源'),
-    color: '#DDDDDD',
+    color: 'var(--color-border-primary)',
   },
   {
     nodeType: 'UNION',
@@ -23,7 +23,7 @@ export const NODE_TYPE_LIST = [
     nodeType: 'JOIN',
     icon: 'join_inner',
     name: _l('多表连接'),
-    color: '#1677ff',
+    color: 'var(--color-info)',
   },
   {
     nodeType: 'AGGREGATE',
@@ -41,7 +41,7 @@ export const NODE_TYPE_LIST = [
     nodeType: 'DEST_TABLE',
     icon: 'storage',
     name: _l('写入数据目的地'),
-    color: '#DDDDDD',
+    color: 'var(--color-border-primary)',
   },
 ];
 
@@ -55,7 +55,7 @@ export const ACTION_LIST = [
   {
     txt: _l('多表连接'),
     type: 'JOIN',
-    color: '#1677ff',
+    color: 'var(--color-info)',
     icon: 'join_inner',
   },
   {
@@ -76,31 +76,24 @@ export const JOIN_TYPE = [
   {
     txt: _l('内连接'),
     type: 'INNER_JOIN',
-    color: '#1677ff',
+    color: 'var(--color-info)',
     img: 'joinInner',
     tips: _l('左右互查，只合并命中条目'),
   },
   {
     txt: _l('左连接'),
     type: 'LEFT_JOIN',
-    color: '#1677ff',
+    color: 'var(--color-info)',
     img: 'joinLeft',
     tips: _l('左查右，合并全部'),
   },
   {
     txt: _l('右连接'),
     type: 'RIGHT_JOIN',
-    color: '#1677ff',
+    color: 'var(--color-info)',
     img: 'joinRight',
     tips: _l('右查左，合并全部'),
   },
-  // {
-  //   txt: _l('全连接'), //全外连接
-  //   type: 'FULL_OUTER_JOIN',
-  //   color: '#1677ff',
-  //   img: 'joinFull',
-  //   tips: _l('左右表按连接字段全部合并'),
-  // },
 ];
 
 export const FILTER_RELATION_TYPE_DATA = [

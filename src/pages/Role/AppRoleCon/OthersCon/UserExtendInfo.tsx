@@ -29,7 +29,7 @@ const UserInfoCon = styled.div`
     width: 66px;
     height: 31px;
     background: var(--color-background-primary);
-    border-radius: 16px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--color-border-primary);
     text-align: center;
     line-height: 31px;

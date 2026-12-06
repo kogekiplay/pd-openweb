@@ -3,7 +3,7 @@ import cx from 'classnames';
 import { difference, filter, find, get, isEmpty, isEqual, sortBy, uniq } from 'lodash';
 import styled, { keyframes } from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon as MingIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import appManagementAjax from 'src/api/appManagement';
 import worksheetAjax from 'src/api/worksheet';
@@ -285,7 +285,7 @@ function CreateWorksheetOfRelateRecord({
           >
             {isRequesting ? (
               <Fragment>
-                <i className="icon icon-loading_button" />
+                <MingIcon icon="loading_button" />
                 {_l('创建中...')}
               </Fragment>
             ) : (
@@ -396,11 +396,9 @@ function WidgetList({
                   {!isExist ? (
                     <Checkbox checked={selectedWidgetIds.includes(item.id)} disabled={isDisabled} />
                   ) : (
-                    <i className="icon icon-ok textTertiary Font18 mRight5"></i>
+                    <MingIcon icon="ok" className="textTertiary Font18 mRight5" />
                   )}
-                  <i
-                    className={`icon icon-${getIconByType(mapWidgetTypeToControlType(item.type))} Font18 textTertiary`}
-                  />
+                  <MingIcon icon={getIconByType(mapWidgetTypeToControlType(item.type))} className="Font18 textTertiary" />
                   <div className="name">{item.name}</div>
                 </div>
                 <span className="widget-name">{DEFAULT_CONFIG[mapWidgetTypeToControlType(item.type)]?.widgetName}</span>

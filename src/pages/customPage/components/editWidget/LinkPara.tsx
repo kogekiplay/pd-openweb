@@ -6,6 +6,7 @@ import styled from 'styled-components';
 import { Tooltip } from 'ming-ui/antd-components';
 import { DropdownContent } from '../../../widgetConfig/styled';
 import { LINK_PARA_FIELDS } from '../../config';
+import { Icon } from 'ming-ui';
 
 const DEFAULT_PARA_ITEM = { key: '', value: { type: 'static', data: '' } };
 const LinkParaWrap = styled.div`
@@ -133,14 +134,14 @@ function ParaItem({ deleteItem, item, updateItem }) {
         >
           <Tooltip title={_l('使用动态参数')}>
             <div className={cx('selectField pointer', { active: visible })}>
-              <i className="icon-workflow_other Font18 "></i>
+              <Icon icon="workflow_other" className="Font18" />
             </div>
           </Tooltip>
         </Dropdown>
       </div>
       <Tooltip title={_l('删除')}>
         <div className="deleteWrap pointer" onClick={deleteItem}>
-          <i className="icon-delete_12"></i>
+          <Icon icon="delete_12" />
         </div>
       </Tooltip>
     </div>
@@ -178,7 +179,7 @@ export default function LinkPara(props) {
             ))}
           </div>
           <div className="add pointer" onClick={() => setParas(update(paras, { $push: [DEFAULT_PARA_ITEM] }))}>
-            <i className="icon-add"></i>
+            <Icon icon="add" />
             {_l('添加')}
           </div>
         </div>

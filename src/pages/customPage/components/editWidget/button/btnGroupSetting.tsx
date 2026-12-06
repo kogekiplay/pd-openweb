@@ -5,6 +5,7 @@ import { Button, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import BtnListSort from './BtnListSort';
 import SelectCount from './SelectCount';
+import type { AppWidgetButton } from '../../../redux/types';
 
 const BTN_TYPE = [
   {
@@ -131,7 +132,22 @@ const SettingWrap = styled.div`
   }
 `;
 
-export default function BtnGroupSetting(props) {
+interface BtnSetting {
+  style?: number | undefined;
+  width?: number | undefined;
+  count?: number | undefined;
+  mobileCount?: number | undefined;
+  config?: { btnType?: number | undefined; direction?: number | undefined } | undefined;
+  buttonList?: AppWidgetButton[] | undefined;
+}
+
+interface BtnGroupSettingProps extends BtnSetting {
+  buttonList: AppWidgetButton[] | undefined;
+  setSetting: (setting: BtnSetting) => void;
+  addBtn: () => void;
+}
+
+export default function BtnGroupSetting(props: BtnGroupSettingProps) {
   const { style = 2, width, setSetting, addBtn, count, config } = props;
   const { btnType = 1, direction = 1 } = config || {};
   return (
@@ -201,9 +217,9 @@ export default function BtnGroupSetting(props) {
           </Fragment>
         )}
         <div className="itemTitle overflow_ellipsis">{_l('每行')}</div>
-        <SelectCount maxCount={8} minCount={1} count={count} onChange={value => setSetting({ count: value })} />
+        <SelectCount maxCount={8} minCount={1} count={count} onChange={(value: number) => setSetting({ count: value })} />
         <div>{_l('个')}</div>
-        <BtnListSort {...props} onSortEnd={list => setSetting({ buttonList: list })} />
+        <BtnListSort {...props} onSortEnd={(list: AppWidgetButton[]) => setSetting({ buttonList: list })} />
       </div>
       <Button icon="add" className="addBtn overflow_ellipsis" onClick={addBtn}>
         {_l('添加按钮')}

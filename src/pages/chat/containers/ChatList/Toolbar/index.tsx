@@ -37,7 +37,7 @@ const Wrap = styled.div`
     position: absolute;
     right: 6px;
     top: -2px;
-    border-radius: 16px;
+    border-radius: var(--radius-pill);
     text-align: center;
     min-width: 18px;
     /* 徽标底用实心档：白字压 --color-error 只有 3.68，而徽标是 12px 白字、要 4.5；换成 --color-error-solid 后 5.62。

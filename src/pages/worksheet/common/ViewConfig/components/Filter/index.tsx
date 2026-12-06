@@ -29,7 +29,7 @@ const Wrap = styled.div`
     line-height: 32px;
     min-height: 32px;
     padding: 0 var(--space-4);
-    border-radius: 16px;
+    border-radius: var(--radius-pill);
     min-width: 0;
   }
   .cancelBtn {

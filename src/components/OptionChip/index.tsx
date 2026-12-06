@@ -13,7 +13,7 @@ import { getOptionChipStyle } from 'src/utils/optionColor';
 const chipShape = `
   height: 24px;
   line-height: 24px;
-  border-radius: 12px;
+  border-radius: var(--radius-pill);
   padding: 0 var(--space-3);
   box-sizing: border-box;
   max-width: 100%;

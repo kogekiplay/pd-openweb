@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import cx from 'classnames';
-import { SvgIcon } from 'ming-ui';
+import { Icon, SvgIcon } from 'ming-ui';
 import { CreateNode, NodeOperate } from '../components';
 
 export default class Plugin extends Component<any, any> {
@@ -17,7 +17,7 @@ export default class Plugin extends Component<any, any> {
     if (item.appId && !item.appName) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-info_outline Font18 mRight5" />
+          <Icon icon="info_outline" className="Font18 mRight5" />
           {_l('插件已删除')}
         </div>
       );
@@ -30,7 +30,7 @@ export default class Plugin extends Component<any, any> {
     if (item.isException) {
       return (
         <div className="pLeft8 pRight8 yellow">
-          <i className="icon-info_outline Font18 mRight5" />
+          <Icon icon="info_outline" className="Font18 mRight5" />
           {_l('节点存在异常')}
         </div>
       );
@@ -57,17 +57,14 @@ export default class Plugin extends Component<any, any> {
             <div className="workflowAvatars flexRow">
               {item.iconName ? (
                 <span className="workflowAvatar workflowAvatarSvg" style={{ background: item.iconColor }}>
-                  <SvgIcon url={item.iconName} fill="#fff" size={22} />
+                  <SvgIcon url={item.iconName} fill="var(--color-white)" size={22} />
                 </span>
               ) : (
-                <i
-                  className="workflowAvatar icon-workflow"
-                  style={{
+                <Icon icon="workflow" className="workflowAvatar" style={{
                     background: (item.fields || []).length
                       ? item.iconColor || 'var(--color-primary)'
                       : 'var(--color-border-primary)',
-                  }}
-                />
+                  }} />
               )}
             </div>
             <NodeOperate nodeStyle={{ background: item.iconColor || 'var(--color-primary)' }} {...this.props} />

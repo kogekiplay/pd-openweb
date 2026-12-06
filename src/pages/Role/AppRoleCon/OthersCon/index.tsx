@@ -42,7 +42,7 @@ const Des = styled.div`
     height: 56px;
     text-align: center;
     line-height: 56px;
-    border-radius: 6px 6px 6px 6px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--color-border-primary);
     background: var(--color-background-primary);
     &.c {

@@ -8,6 +8,7 @@ import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { getFieldsData, maskValue } from 'src/pages/Admin/security/account/utils';
 import DepartmentFullName from './DepartmentFullName';
+import { Icon } from 'ming-ui';
 
 const NoProjectCardInfoData = [
   { id: 'companyName', text: _l('组织') },
@@ -54,7 +55,7 @@ const UserProjectInfoWrap = styled.div`
     margin-left: 5px;
     border-radius: 50%;
     &:hover {
-      background: rgba(221, 221, 221, 0.31);
+      background: var(--color-overlay-ink-8);
     }
   }
   .multipleJobs {
@@ -328,7 +329,7 @@ export default function UserBaseProfile(props) {
                       }
                     }}
                   >
-                    <i className="icon icon-eye_off textDisabled" />
+                    <Icon icon="eye_off" className="textDisabled" />
                   </span>
                 )}
               </div>

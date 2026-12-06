@@ -15,7 +15,7 @@ const Content = styled.div`
   right: 20px;
   bottom: 20px;
   z-index: 99;
-  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-lg);
   &.low {
     bottom: 20px;
   }

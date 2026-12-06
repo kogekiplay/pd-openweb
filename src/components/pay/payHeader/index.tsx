@@ -13,7 +13,7 @@ const PayHeaderWrap = styled.div`
   height: 60px;
   background-color: var(--color-background-primary);
   z-index: 10;
-  box-shadow: 0 0 2px 2px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-sm);
   &::before {
     content: '';
     line-height: 60px;

@@ -93,12 +93,12 @@ export const START_APP_TYPE = {
   },
   5: {
     iconName: 'access_alarm',
-    iconColor: '#1677ff',
+    iconColor: 'var(--color-info)',
     text: _l('时间'),
   },
   6: {
     iconName: 'task_custom_today',
-    iconColor: '#1677ff',
+    iconColor: 'var(--color-info)',
     text: _l('时间'),
   },
   7: {
@@ -133,17 +133,17 @@ export const START_APP_TYPE = {
   },
   20: {
     iconName: 'hr_structure',
-    iconColor: '#01ca83',
+    iconColor: 'var(--color-task)',
     text: _l('人员事件'),
   },
   21: {
     iconName: 'workflow',
-    iconColor: '#01ca83',
+    iconColor: 'var(--color-task)',
     text: _l('人员事件'),
   },
   23: {
     iconName: 'language',
-    iconColor: '#01ca83',
+    iconColor: 'var(--color-task)',
     text: _l('人员事件'),
   },
   25: {

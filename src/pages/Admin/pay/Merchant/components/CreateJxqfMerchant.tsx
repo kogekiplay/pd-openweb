@@ -465,12 +465,12 @@ export default class CreateJxqfMerchant extends Component<any, any> {
                       {_l('开通支付')}
                       {signUrl && (
                         <Tooltip
-                          type="white"
+                          color="var(--color-background-card)"
                           placement="bottom"
                           title={
-                            <span className="mTop3 mBottom3">
+                            <div className="textPrimary mTop3 mBottom3">
                               <Qr content={signUrl} width={110} height={110} />
-                            </span>
+                            </div>
                           }
                         >
                           <span className="Hand whiteWrap">

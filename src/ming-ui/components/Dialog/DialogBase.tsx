@@ -361,7 +361,7 @@ class DialogBase extends Component<DialogBaseProps, DialogBaseState> {
       }
 
       if (this.props.dislocate && dislocateIndex > 1) {
-        mask = <div className="mui-dialog-mask" style={{ backgroundColor: 'rgba(0, 0, 0, 0.2)' }} />;
+        mask = <div className="mui-dialog-mask" style={{ backgroundColor: 'var(--color-background-overlay-light)' }} />;
       }
 
       container = (

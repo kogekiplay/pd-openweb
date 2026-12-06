@@ -2,12 +2,10 @@ import _, { isEmpty } from 'lodash';
 import publicWorksheetApi from 'src/api/publicWorksheet';
 import worksheetAjax from 'src/api/worksheet';
 import { getRowDetail, type RecordDetail } from 'worksheet/api';
-import { exportSheet } from 'worksheet/components/ChildTable/redux/actions';
 import { getRuleErrorInfo } from 'src/components/Form/core/formUtils';
 import type { FormConditionRule } from 'src/components/Form/core/formUtils/types';
 import type { RuleFilterItem } from 'src/components/Form/core/types';
 import { formatControlToServer } from 'src/components/Form/core/utils';
-import { getCustomWidgetUri } from 'src/pages/worksheet/constants/common';
 import { postWithToken } from 'src/utils/common';
 import type { FormControl, RecordRow, WorksheetCustomBtn } from 'src/utils/controlTypes';
 import { getRecordLandUrl, handleRecordError } from 'src/utils/record';
@@ -689,7 +687,8 @@ interface WorksheetInfoBrief {
 }
 
 export function handleCustomWidget(worksheetId: string) {
-  getWorksheetInfo({ worksheetId }).then(({ name, templateId, projectId, appId, groupId }: WorksheetInfoBrief) => {
+  Promise.all([getWorksheetInfo({ worksheetId }), import('src/pages/worksheet/constants/common')])
+    .then(([{ name, templateId, projectId, appId, groupId }, { getCustomWidgetUri }]: [WorksheetInfoBrief, typeof import('src/pages/worksheet/constants/common')]) => {
     getCustomWidgetUri({
       sourceName: name,
       templateId,
@@ -700,7 +699,7 @@ export function handleCustomWidget(worksheetId: string) {
         appSectionId: groupId,
       },
     });
-  });
+  }).catch(() => alert(_l('加载失败，请重试'), 2));
 }
 
 interface ExportRelateRecordOptions {
@@ -750,6 +749,7 @@ export async function exportRelateRecordRecords({
       responseType: 'blob',
     });
   } else {
+    const { exportSheet } = await import('worksheet/components/ChildTable/redux/actions');
     return exportSheet({ worksheetId, rowId, controlId, fileName, filterControls, onDownload })();
   }
 }

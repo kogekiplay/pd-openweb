@@ -171,7 +171,7 @@ export default class AppSettings extends React.Component<any, any> {
               <div className="singleItemHeader">
                 <div className="singleItemLeft">
                   <div className="mRight15 svgBox" style={{ backgroundColor: item.iconColor }}>
-                    <SvgIcon url={item.iconUrl} fill="#fff" size={14} />
+                    <SvgIcon url={item.iconUrl} fill="var(--color-white)" size={14} />
                   </div>
                   <div className="flex ellipsis pRight10">
                     {getTranslateInfo(item.appId, null, item.appId).name || item.appName}

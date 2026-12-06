@@ -904,7 +904,12 @@ class Header extends Component<any, any> {
             <div className="Font17 ellipsis pointer" onClick={openFlowInfo}>
               {flowInfo.name}
               {flowInfo.explain && (
-                <Tooltip placement="bottomLeft" align={{ offset: [-12, 0] }} type="white" title={flowInfo.explain}>
+                <Tooltip
+                  placement="bottomLeft"
+                  align={{ offset: [-12, 0] }}
+                  color="var(--color-background-card)"
+                  title={<div className="textPrimary">{flowInfo.explain}</div>}
+                >
                   <Icon icon="info" className="textTertiary Font18 mLeft5" />
                 </Tooltip>
               )}

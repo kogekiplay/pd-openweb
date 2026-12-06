@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import Trigger from '@rc-component/trigger';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Button, Checkbox, Dialog } from 'ming-ui';
+import { Icon, Button, Checkbox, Dialog } from 'ming-ui';
 
 const ChangeSheetLayout = styled.span`
   position: absolute;
@@ -23,7 +23,7 @@ const PopupCon = styled.div`
   width: 360px;
   border-radius: var(--radius-sm);
   padding: var(--space-5);
-  box-shadow: 0px 4px 16px 0px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-lg);
   background-color: var(--color-background-primary);
   .title {
     font-size: 15px;
@@ -71,9 +71,7 @@ export default function LayoutChangedIcon(props) {
   return (
     <ChangeSheetLayout className={className} style={style}>
       {isSheetView ? (
-        <i
-          className="icon icon-save1"
-          onClick={() => {
+        <Icon icon="save1" onClick={() => {
             Dialog.confirm({
               onlyClose: true,
               title: _l('你变更了表格样式，是否保存？'),
@@ -104,8 +102,7 @@ export default function LayoutChangedIcon(props) {
               },
               onCancel: onCancel.bind(null, { closePopup }),
             });
-          }}
-        ></i>
+          }} />
       ) : (
         <Trigger
           popupVisible={popupVisible}
@@ -135,7 +132,7 @@ export default function LayoutChangedIcon(props) {
             overflow: { adjustX: true, adjustY: true },
           }}
         >
-          <i className="icon icon-save1"></i>
+          <Icon icon="save1" />
         </Trigger>
       )}
     </ChangeSheetLayout>

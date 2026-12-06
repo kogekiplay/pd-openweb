@@ -2,7 +2,7 @@ import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Button, Dialog, FunctionWrap, QiniuUpload, Support, VerifyPasswordConfirm } from 'ming-ui';
+import { Icon, Button, Dialog, FunctionWrap, QiniuUpload, Support, VerifyPasswordConfirm } from 'ming-ui';
 import appManagementAjax from 'src/api/appManagement';
 import importActiveImg from 'src/pages/Admin/app/appManagement/img/import_active.png';
 import importDisabledImg from 'src/pages/Admin/app/appManagement/img/import_disabled.png';
@@ -16,7 +16,7 @@ const Wrap = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border-secondary);
   .uploadImg {
     width: 52px;
@@ -261,7 +261,7 @@ class BackupFromFilesCom extends Component<any, any> {
             {analyzeLoading && (
               <div className="flexRow mTop16">
                 <div className="notificationIconWrap">
-                  <i className="icon-loading_button Font20 colorPrimary"></i>
+                  <Icon icon="loading_button" className="Font20 colorPrimary" />
                 </div>
                 <span className="textSecondary mLeft10">{_l('正在解析文件...')}</span>
               </div>

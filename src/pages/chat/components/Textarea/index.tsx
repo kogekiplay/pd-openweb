@@ -9,6 +9,7 @@ import * as utils from '../../utils/';
 import config from '../../utils/config';
 import Constant from '../../utils/constant';
 import './index.less';
+import { Icon } from 'ming-ui';
 
 /** 唯一真实 producer 是 `containers/ChatPanelSession/index.tsx:552-562` 的 `<Textarea …/>`：
  *  `disabled={!isContact}`、`value`（会话草稿字符串）、`session`、`placeholder`（三目得到 string）、
@@ -167,9 +168,9 @@ export default class TextareaBox extends Component<TextareaBoxProps, TextareaBox
   }
   renderIcon(type: number | undefined) {
     if (type === Constant.MSGTYPE_FILE) {
-      return <i className="icon-defaultFile" />;
+      return <Icon icon="defaultFile" />;
     } else if (type === Constant.MSGTYPE_PIC) {
-      return <i className="icon-picture" />;
+      return <Icon icon="picture" />;
     } else {
       return undefined;
     }
@@ -188,7 +189,7 @@ export default class TextareaBox extends Component<TextareaBoxProps, TextareaBox
         <div className="text" title={text}>
           “ {this.renderIcon(type)} {present(fromAccount, 'name').name}：{present(msg, 'con').con} ”
         </div>
-        <i onClick={this.props.onRemoveReferMessage.bind(this)} className="icon-delete" />
+        <Icon icon="delete" onClick={this.props.onRemoveReferMessage.bind(this)} />
       </div>
     );
   }

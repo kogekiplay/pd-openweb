@@ -19,7 +19,7 @@ const Wrap = styled.div`
       font-size: 100px;
     }
     .icon {
-      color: var(--color-border-secondary);
+      color: var(--color-text-disabled);
     }
   }
   .Font120 {

@@ -23,7 +23,7 @@ const FooterActions = styled.div`
 const FooterButton = styled(Button)`
   height: 32px;
   padding: 0 var(--space-6);
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
 
   &.cancelButton {
     color: var(--color-text-secondary);

@@ -11,7 +11,7 @@ const CopyPrintLinkPopupWrap = styled(PopupWrapper)`
     height: 36px;
     line-height: 36px;
     text-align: center;
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     color: var(--color-white);
   }
 `;

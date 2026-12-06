@@ -1,15 +1,21 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import _ from 'lodash';
+import type { ReactNode } from 'react';
 
-export default function RecordPortal({ children, closeEdit = _.noop }) {
+interface RecordPortalProps {
+  children?: ReactNode;
+  closeEdit?: (() => void) | undefined;
+}
+
+export default function RecordPortal({ children, closeEdit = _.noop }: RecordPortalProps) {
   let $el = document.createElement('div');
   $el.className = 'editingRecordItemWrap';
   useEffect(() => {
     document.body.appendChild($el);
-    const clickHandler = e => {
+    const clickHandler = (e: MouseEvent) => {
       e.stopPropagation();
-      if (e.target.className === 'editingRecordItemWrap') {
+      if ((e.target as Element).className === 'editingRecordItemWrap') {
         $el.parentElement && $el.parentElement.removeChild($el);
         closeEdit();
       }

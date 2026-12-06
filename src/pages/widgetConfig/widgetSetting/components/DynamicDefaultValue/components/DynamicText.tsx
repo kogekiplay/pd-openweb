@@ -12,6 +12,7 @@ import { DynamicTextWrap, FieldInfo, OptionControl, RelateControl } from '../sty
 import { getControlType, getDateType, getTypeList } from '../util';
 import OtherField from './OtherField';
 import type { OtherFieldProps } from './OtherField';
+import { Icon } from 'ming-ui';
 
 const getValue = (item: DynamicValueSource, type: string | undefined): unknown => {
   if (_.includes(['user', 'role', 'department', 'area', 'cascader', 'relateSheet'], type)) {
@@ -66,7 +67,7 @@ export default ({
               return (
                 <FieldInfo key={organizeId} title={organizeName}>
                   <div className="departWrap">
-                    <i className="icon-group"></i>
+                    <Icon icon="group" />
                   </div>
                   <div className="name">{organizeName}</div>
                 </FieldInfo>
@@ -78,7 +79,7 @@ export default ({
               return (
                 <FieldInfo key={departmentId} title={departmentName}>
                   <div className="departWrap">
-                    <i className="icon-department"></i>
+                    <Icon icon="department" />
                   </div>
                   <div className="name">{departmentName}</div>
                 </FieldInfo>
@@ -123,7 +124,7 @@ export default ({
 
               return (
                 <RelateControl>
-                  <i className="icon-link-worksheet" />
+                  <Icon icon="link-worksheet" />
                   <span className="overflow_ellipsis">{name}</span>
                 </RelateControl>
               );

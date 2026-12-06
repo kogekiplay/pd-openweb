@@ -59,7 +59,7 @@ const OperationWrap = styled.div`
     padding: 0 var(--space-1);
     margin-right: var(--space-1);
     background-color: var(--color-background-primary);
-    box-shadow: rgba(0, 0, 0, 0.05) 0 0 4px 2px;
+    box-shadow: var(--shadow-sm);
     border-radius: 50%;
     font-size: 0;
     i {

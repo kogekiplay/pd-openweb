@@ -37,7 +37,7 @@ const OtherOptionTextInputCon = styled.div`
   background: var(--color-background-primary);
   z-index: 2;
   padding: var(--space-2) var(--space-3);
-  box-shadow: 0px 4px 16px 1px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-lg);
   border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) var(--radius-sm);
   .header {
     margin-bottom: var(--space-2);

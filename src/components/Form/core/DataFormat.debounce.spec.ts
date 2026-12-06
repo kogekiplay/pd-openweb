@@ -17,7 +17,7 @@ const debounce = (callback: (...args: unknown[]) => unknown) => {
     args = next;
   };
 };
-const compiled = transformFileSync(`${__dirname}/DataFormat.ts`);
+const compiled = transformFileSync(`${__dirname}/DataFormatBase.ts`);
 assert.ok(compiled?.code);
 const moduleStub = { exports: {} as { default: new (options: object) => DataFormatFixture } };
 new Function('module', 'exports', 'require', compiled.code)(moduleStub, moduleStub.exports, (name: string) => {

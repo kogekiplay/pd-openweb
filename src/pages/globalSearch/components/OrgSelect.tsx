@@ -12,7 +12,7 @@ const OrgSelectCon = styled.div`
   .orgShowCon {
     padding: 0 14px;
     border: 1px solid var(--color-border-primary);
-    border-radius: 14px;
+    border-radius: var(--radius-pill);
     height: 28px;
     line-height: 28px;
     display: flex;

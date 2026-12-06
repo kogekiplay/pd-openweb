@@ -3,6 +3,7 @@ import worksheetApi from 'src/api/worksheet';
 import type { AppDispatch, GetState } from 'src/redux/types';
 import { getFilledRequestParams } from 'src/utils/common';
 import { formatQuickFilter } from 'src/utils/filter';
+import type { RecordRow } from 'src/utils/controlTypes';
 
 let detailRowsRequest: ApiResult | null = null;
 
@@ -67,14 +68,14 @@ export const refresh = () => {
 };
 
 export const clearData = () => {
-  return dispatch => {
+  return (dispatch: AppDispatch) => {
     dispatch({ type: 'CHANGE_DETAIL_VIEW_ROWS', list: [] });
     dispatch({ type: 'CHANGE_DETAIL_VIEW_KEYWORDS', keyWords: '' });
   };
 };
 
 //add | update
-export const updateRow = data => {
+export const updateRow = (data: RecordRow) => {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { detailView } = getState().sheet;
     let { detailViewRows } = detailView;
@@ -102,7 +103,7 @@ export const updateRow = data => {
 };
 
 //删除
-export const deleteRow = id => {
+export const deleteRow = (id: string | undefined) => {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { detailView } = getState().sheet;
     let { detailViewRows } = detailView;

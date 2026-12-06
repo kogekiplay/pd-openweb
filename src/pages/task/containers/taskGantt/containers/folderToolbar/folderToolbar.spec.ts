@@ -104,6 +104,11 @@ const esm = <T>(value: T) => ({ __esModule: true, default: value });
 const GanttDialogStub = (props: unknown) => createElement('GanttDialog', props as never);
 const TooltipStub = (props: unknown) => createElement('Tooltip', props as never);
 const ClickAwayStub = (props: unknown) => createElement('ClickAway', props as never);
+const IconStub = ({ icon, className }: { icon: string; className: string }) =>
+  createElement('i', {
+    className:
+      icon === 'task-show-tree' ? `icon-${icon} ${className}` : className.replace(/^\S+/, `$& icon-${icon}`),
+  });
 
 /** 产品代码里用到的工具函数替身（保持纯函数语义，便于 A/B 两侧一致） */
 const lodashStub = require('lodash');
@@ -177,6 +182,7 @@ function buildStubs() {
     },
     classnames: cxStub,
     lodash: lodashStub,
+    'ming-ui': { Icon: IconStub },
     'ming-ui/antd-components': { Tooltip: TooltipStub },
     'ming-ui/components/ClickAway': { __esModule: true, default: ClickAwayStub },
     'src/components/createTask/load': esm(() => {}),
@@ -270,6 +276,7 @@ function fingerprint(node: unknown, depth = 0): unknown {
   if (Array.isArray(node)) return node.map(child => fingerprint(child, depth));
   if (typeof node !== 'object') return String(node);
   const n = node as any;
+  if (n.type === IconStub) return fingerprint(IconStub(n.props), depth);
   const tag = typeof n.type === 'string' ? n.type : `[fn:${n.type?.name || 'anon'}]`;
   const props: Record<string, unknown> = {};
 

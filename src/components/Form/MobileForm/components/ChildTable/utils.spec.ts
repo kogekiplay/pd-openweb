@@ -79,7 +79,7 @@ const common = load(
 );
 const empty = load(selected('src/utils/control.ts', ['checkCellIsEmpty']));
 const records = load(selected('src/utils/record.ts', ['filterEmptyChildTableRows']), {}, env);
-const dataFormatSource = fs.readFileSync(path.join(root, 'src/components/Form/core/DataFormat.ts'), 'utf8');
+const dataFormatSource = fs.readFileSync(path.join(root, 'src/components/Form/core/DataFormatBase.ts'), 'utf8');
 const getterStart = dataFormatSource.indexOf('  getErrorControls() {');
 const getterEnd = dataFormatSource.indexOf('\n  }', getterStart);
 assert.ok(getterStart > 0 && getterEnd > getterStart);

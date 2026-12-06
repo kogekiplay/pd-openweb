@@ -54,7 +54,7 @@ text / longText / number / amount / region / location / date / dateTime / boolea
 请选择需要的字段添加到表单。您可以补充描述后重新生成，表单中已添加字段在下次生成时保留。
 `;
 
-export function buildGenerateWorksheetWidgetsUserMessage(description, existWidgets) {
+export function buildGenerateWorksheetWidgetsUserMessage(description: string | undefined, existWidgets: readonly { controlName?: string | undefined; type?: number | undefined; description?: string | undefined; alias?: string | undefined }[]) {
   return `创建要求：
   ${description}
   已添加字段：

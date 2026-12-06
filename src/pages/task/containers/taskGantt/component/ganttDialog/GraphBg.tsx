@@ -49,7 +49,7 @@ export default class GraphBg extends Component<GraphBgProps> {
                         (moment(`${item.pub}.${sub}`).days() === 6 || moment(`${item.pub}.${sub}`).days() === 0) &&
                         moment(`${item.pub}.${sub}`).format('YYYY-MM-DD') !== moment().format('YYYY-MM-DD')
                           ? 'var(--color-background-secondary)'
-                          : '#fff',
+                          : 'var(--color-background-primary)',
                     }}
                     className="subBg"
                   />

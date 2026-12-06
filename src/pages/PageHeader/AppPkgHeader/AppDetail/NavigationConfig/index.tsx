@@ -8,7 +8,21 @@ import MobileCustomNav from './MobileCustomNav';
 import Navigation from './Navigation';
 import './index.less';
 
-export default function NavigationConfig(props) {
+export default function NavigationConfig(props: React.ComponentProps<typeof Navigation> & {
+  app: {
+    gridDisplayMode?: number | undefined;
+    appNaviDisplayType?: number | undefined;
+    expandType?: number | undefined;
+    displayIcon?: string | undefined;
+    hideFirstSection?: boolean | undefined;
+    currentPcNaviStyle?: number | undefined;
+    selectAppItmeType?: number | undefined;
+    viewHideNavi?: boolean | undefined;
+    appNaviStyle?: number | undefined;
+  };
+  onClose: () => void;
+  onChangeApp: (data: Record<string, unknown>) => void;
+}) {
   const { onClose } = props;
   const { app, onChangeApp } = props;
   const [gridDisplayMode, setGridDisplayMode] = useState(app.gridDisplayMode || 0);
@@ -25,7 +39,7 @@ export default function NavigationConfig(props) {
           <AppNavStyle
             type={type}
             data={app}
-            onChangeApp={data => {
+            onChangeApp={(data: Record<string, unknown>) => {
               onChangeApp(data);
             }}
           />
@@ -46,7 +60,7 @@ export default function NavigationConfig(props) {
               const value = e.target.checked ? '1' : '0';
               const res = displayIcon
                 .split('')
-                .map((n, i) => (i === index ? value : n))
+                .map((n: string, i: number) => (i === index ? value : n))
                 .join('');
               setDisplayIcon(res);
               onChangeApp({ displayIcon: res });

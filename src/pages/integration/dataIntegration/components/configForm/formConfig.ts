@@ -208,7 +208,7 @@ export const customFormData = (
           value: 'ServiceName',
           index: 1,
           isDeleted: false,
-          color: '#1677ff',
+          color: 'var(--color-info)',
           score: 0,
         },
         {
@@ -318,7 +318,7 @@ export const customFormData = (
           value: _l('账号密码（SASL）'),
           index: 2,
           isDeleted: false,
-          color: '#1677ff',
+          color: 'var(--color-info)',
           score: 0,
         },
       ],
@@ -340,7 +340,7 @@ export const customFormData = (
                 value: 'PLAIN',
                 index: 1,
                 isDeleted: false,
-                color: '#2196F3',
+                color: 'var(--color-info)',
                 score: 0,
               },
               {

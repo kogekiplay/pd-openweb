@@ -343,7 +343,7 @@ export default class Search extends Component<any, any> {
 
             <div
               className="workflowDetailDesc pTop15 pBottom15 mTop20"
-              style={{ background: 'rgba(255, 163, 64, 0.12)' }}
+              style={{ background: 'var(--color-warning-bg)' }}
             >
               <div className="textSecondary">{_l('新版查找方式支持通过多个筛选条件和排序规则来实现更精准查找。')}</div>
               <div className="mBottom5">

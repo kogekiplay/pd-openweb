@@ -214,7 +214,7 @@ export default class CustomIcon extends Component<any, any> {
                   className={cx('appManagementCustomItem', { selected: _.includes(selected, item.fileName) })}
                   onClick={() => this.onSelected(item.fileName)}
                 >
-                  <SvgIcon url={item.iconUrl} fill="#47505B" size={32} />
+                  <SvgIcon url={item.iconUrl} fill="var(--color-text-secondary)" size={32} />
                 </span>
               );
             })}

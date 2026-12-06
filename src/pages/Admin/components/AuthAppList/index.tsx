@@ -83,7 +83,7 @@ export default function AuthAppList(props) {
         return (
           <div className="flexRow alignItemsCenter">
             <div className="appIcon" style={{ background: item.iconColor }}>
-              <SvgIcon url={item.iconUrl} fill="#fff" size={16} />
+              <SvgIcon url={item.iconUrl} fill="var(--color-white)" size={16} />
             </div>
             <span className="overflow_ellipsis mRight10" title={item.appName}>
               {item.appName}

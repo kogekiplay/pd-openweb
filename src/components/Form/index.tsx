@@ -7,6 +7,7 @@ import React, {
   useMemo,
   useReducer,
   useRef,
+  useState,
 } from 'react';
 import _ from 'lodash';
 import { Dialog, Icon } from 'ming-ui';
@@ -16,12 +17,12 @@ import RecordInfoContext from 'src/pages/worksheet/common/recordInfo/RecordInfoC
 import { browserIsMobile } from 'src/utils/common';
 import type { SubListStore } from 'src/utils/controlTypes';
 import { FORM_ERROR_TYPE } from './core/config';
-import DataFormat from './core/DataFormat';
+import DataFormat, { needsDataFormatPreparation, prepareDataFormat } from './core/DataFormatBase';
 import { commonDefaultProps, commonPropTypes } from './core/formPropTypes';
 import { destroyMapLocation, retainMapLocation } from './core/mapUtils';
 import type { FormControl, FormError } from './core/types';
 import { useFormEventManager } from './core/useFormEventManager';
-import { loadSDK } from './core/utils';
+import { loadFormIntegrationSdk } from 'src/utils/platform/browser/formIntegrationSdk';
 import { fixWeixinInputBlurScroll } from './MobileForm/tools/utils';
 import retryableFormWidget from './retryableFormWidget';
 import {
@@ -60,7 +61,7 @@ const isMobile = browserIsMobile();
 const LoadableMobileForm = retryableFormWidget(() => import('./MobileForm'));
 const LoadableDesktopForm = retryableFormWidget(() => import('./DesktopForm'));
 const WidgetsVerifyCode = retryableFormWidget(() => import('./components/WidgetsVerifyCode'));
-const Entrance = React.forwardRef<EntranceRef, EntranceProps>((componentProps, ref) => {
+const Form = React.forwardRef<EntranceRef, EntranceProps>((componentProps, ref) => {
   const initialProps: EntranceProps = {};
   const props: EntranceProps = _.defaults(initialProps, componentProps, commonDefaultProps);
   const recordInfoContext = useContext(RecordInfoContext);
@@ -543,7 +544,7 @@ const Entrance = React.forwardRef<EntranceRef, EntranceProps>((componentProps, r
       $(document).on('blur.weixinInputBlurScroll', '.customMobileFormContainer input', fixWeixinInputBlurScroll);
     }
 
-    loadSDK();
+    loadFormIntegrationSdk();
     return () => {
       $(document).off('blur.weixinInputBlurScroll', '.customMobileFormContainer input', fixWeixinInputBlurScroll);
     };
@@ -654,5 +655,37 @@ const Entrance = React.forwardRef<EntranceRef, EntranceProps>((componentProps, r
     </EntranceContext.Provider>
   );
 });
+const Entrance = React.forwardRef<EntranceRef, EntranceProps>((props: EntranceProps, ref) => {
+  const controls = useMemo(
+    () => props.controlProps ? props.data?.map(control => ({ ...control, ...props.controlProps })) : props.data,
+    [props.data, props.controlProps],
+  );
+  const [preparation, setPreparation] = useState<{ controls: typeof controls; status: 'ready' | 'failed' }>();
+  const [attempt, setAttempt] = useState(0);
+  const needsPreparation = needsDataFormatPreparation(controls);
+
+  useEffect(() => {
+    if (!needsPreparation) return undefined;
+    let active = true;
+    Promise.resolve(prepareDataFormat(controls)).then(
+      () => { if (active) setPreparation({ controls, status: 'ready' }); },
+      () => { if (active) setPreparation({ controls, status: 'failed' }); },
+    );
+    return () => { active = false; };
+  }, [controls, needsPreparation, attempt]);
+
+  if (needsPreparation && preparation?.controls === controls && preparation?.status === 'failed') {
+    return (
+      <div role="alert">
+        <button type="button" onClick={() => { setPreparation(undefined); setAttempt(value => value + 1); }}>
+          {_l('加载失败，点击重试')}
+        </button>
+      </div>
+    );
+  }
+  if (needsPreparation) return <div aria-busy="true" />;
+  return <Form {...props} ref={ref} />;
+});
+
 Entrance.propTypes = { ...commonPropTypes };
 export default Entrance;

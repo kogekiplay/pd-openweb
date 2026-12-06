@@ -164,20 +164,18 @@ export default class KcListHeader extends Component<any, any> {
         <div className="kcRightHeadOperate boxSizing">
           <Tooltip title={_l('文件详情')}>
             <span className="tip-con InlineBlock">
-              <i
-                className={cx(
-                  'icon-info showDetail hoverColorPrimary',
-                  { colorPrimary: isPinDetail },
-                  { hide: isRecycle },
-                )}
+              <Icon
+                icon="info"
+                className={cx('showDetail hoverColorPrimary', { colorPrimary: isPinDetail }, { hide: isRecycle })}
                 onClick={toggleDetailAndTogglePin}
               />
             </span>
           </Tooltip>
           <Tooltip title={isList ? _l('切换为缩略图') : _l('切换为列表')}>
             <span className="tip-con InlineBlock">
-              <i
-                className={cx('hoverColorPrimary', { hide: isRecycle }, isList ? 'icon-home-navigation' : 'icon-list')}
+              <Icon
+                icon={isList ? 'home-navigation' : 'list'}
+                className={cx('hoverColorPrimary', { hide: isRecycle })}
                 onClick={changeKcView}
               />
             </span>
@@ -238,7 +236,7 @@ export default class KcListHeader extends Component<any, any> {
                     currentRoot !== PICK_TYPE.MY),
               })}
             >
-              <i className="icon-plus" />
+              <Icon icon="plus" />
               {_l('添加')}
             </span>
           </Trigger>

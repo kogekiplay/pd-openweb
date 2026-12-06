@@ -3,7 +3,7 @@ import { Component } from 'react';
 import update from 'immutability-helper';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Checkbox } from 'ming-ui';
+import { Icon, Checkbox } from 'ming-ui';
 import ClickAway from 'ming-ui/components/ClickAway';
 import { SYS_CONTROLS } from 'src/pages/widgetConfig/config/widget';
 import { SelectFieldsWrap } from 'src/pages/widgetConfig/styled';
@@ -245,7 +245,7 @@ const UnwrappedSelectFields = class SelectFields extends Component<SelectFieldsP
         }
       >
         <div className="search">
-          <i className="icon-search textTertiary" />
+          <Icon icon="search" className="textTertiary" />
           <input
             name="selectFields"
             autoComplete="off"
@@ -289,13 +289,13 @@ const UnwrappedSelectFields = class SelectFields extends Component<SelectFieldsP
                               });
                             }}
                           >
-                            <i className={`icon-${getIconByType(type)}`}></i>
+                            <Icon icon={getIconByType(type)} />
                             <span className="overflow_ellipsis">{controlName}</span>
                           </Checkbox>
                         </li>
                       ) : (
                         <li className="overflow_ellipsis" onClick={() => onClick?.(ids)}>
-                          <i className={`icon-${getIconByType(type)}`}></i>
+                          <Icon icon={getIconByType(type)} />
                           <span className="overflow_ellipsis">{controlName}</span>
                           {isEqualSource && <span className="textTertiary">（{_l('相同选项集')}）</span>}
                         </li>

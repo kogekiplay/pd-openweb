@@ -5,6 +5,7 @@ import { Dialog, RadioGroup } from 'ming-ui';
 import { SettingItem } from '../../../../../styled';
 import { CustomActionWrap } from '../../style';
 import SelectFields from '../SelectFields';
+import type { ComponentProps } from 'react';
 
 const DISPLAY_OPTIONS = [
   {
@@ -17,7 +18,15 @@ const DISPLAY_OPTIONS = [
   },
 ];
 
-export default function ShowOrHide(props) {
+type FieldsProps = ComponentProps<typeof SelectFields>;
+type VisibilityAction = Pick<FieldsProps, 'actionType' | 'actionItems'>;
+
+export default function ShowOrHide(
+  props: FieldsProps & {
+    actionData?: VisibilityAction | undefined;
+    handleOk: (action: VisibilityAction) => void;
+  },
+) {
   const { actionData = {}, handleOk } = props;
   const [{ actionType, actionItems, visible }, setState] = useSetState({
     actionType: actionData.actionType,

@@ -114,20 +114,20 @@ export const formatTimeInfo = (time: moment.Moment, isCompleteAppear: boolean) =
 
   if (diff == 0) {
     text = _l('今天');
-    color = '#4caf50';
+    color = 'var(--color-success-text)';
     text = `${text} ${time.format('HH:mm')}`;
   } else if (diff == -1) {
     text = _l('明天');
-    color = '#1677ff';
+    color = 'var(--color-primary-text)';
     text = `${text} ${time.format('HH:mm')}`;
   } else if (diff == 1) {
     text = _l('昨天');
-    color = '#1677ff';
+    color = 'var(--color-primary-text)';
     text = `${text} ${time.format('HH:mm')}`;
   } else if (moment(currentTime).isSame(time, 'week')) {
     // 本周
     text = time.format('ddd');
-    color = '#1677ff';
+    color = 'var(--color-primary-text)';
     text = `${text} ${time.format('HH:mm')}`;
   } else if (currentYear === timeYear) {
     // 本年
@@ -174,12 +174,12 @@ const getTimeInfo = (start, end, isCompleteAppear: boolean) => {
     const end = formatTimeInfo(endTime, isCompleteAppear);
     let color = 'var(--color-text-secondary)'; // 默认灰色
 
-    if (start.color == '#4caf50' || end.color == '#4caf50') {
+    if (start.color == 'var(--color-success-text)' || end.color == 'var(--color-success-text)') {
       // 如果有绿色
-      color = '#4caf50';
-    } else if (start.color == '#1677ff' || end.color == '#1677ff') {
+      color = 'var(--color-success-text)';
+    } else if (start.color == 'var(--color-primary-text)' || end.color == 'var(--color-primary-text)') {
       // 如果有蓝色
-      color = '#1677ff';
+      color = 'var(--color-primary-text)';
     }
 
     el = `<span style="color:${color};">${start.text} ~ ${end.text}</span>`;
@@ -202,10 +202,10 @@ export const formatTaskTime = (status, startTime, endTime, actualStartTime, comp
   const render = (text: string, color: string, className = '') => `<span style="color:${color};" class="${className}">${text}</span>`;
   const COLORS = {
     gray: 'var(--color-text-secondary)',
-    blue: '#1677ff',
-    green: 'var(--color-success)',
-    red: 'var(--color-error)',
-    yellow: 'var(--color-warning)',
+    blue: 'var(--color-primary-text)',
+    green: 'var(--color-success-text)',
+    red: 'var(--color-error-text)',
+    yellow: 'var(--color-warning-text)',
   };
   let diff;
   let day;

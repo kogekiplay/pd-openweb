@@ -29,7 +29,7 @@ const UsageDetailWrapper = styled.div`
       font-size: var(--font-2xl);
     }
     .ant-switch-checked {
-      background-color: rgba(40, 202, 131, 1);
+      background-color: var(--color-task);
     }
   }
 

@@ -4,7 +4,7 @@ import { getSuffix } from 'src/pages/AuthService/portalAccount/util';
 import { navigateToLogout } from 'src/router/navigateTo';
 import { pathCompletion } from 'src/utils/common';
 
-export const compatibleWorksheetRoute = (worksheetId: string, rowId: string, viewId?) => {
+export const compatibleWorksheetRoute = (worksheetId: string, rowId: string, viewId?: string) => {
   //工作表老路由id补齐
   api.getAppSimpleInfo({ workSheetId: worksheetId }).then(({ appId, appSectionId, workSheetId }) => {
     if (appId) {
@@ -23,9 +23,9 @@ export const compatibleWorksheetRoute = (worksheetId: string, rowId: string, vie
   });
 };
 
-export function formatPortalHref(props) {
+export function formatPortalHref(props: unknown) {
   // The Router compatibility wrapper supplies match; computedMatch was a v4-only prop.
-  const params = _.get(props, 'match.params') || _.get(props, 'computedMatch.params') || {};
+  const params = (_.get(props, 'match.params') || _.get(props, 'computedMatch.params') || {}) as { appId: string; worksheetId?: string; rowId: string; viewId?: string };
   // 外部门户 并且应用id对应不上 自定义域名后缀也对应不上
   if (
     md.global.Account.isPortal &&

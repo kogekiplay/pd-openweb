@@ -30,18 +30,16 @@
        top 18 = 起点圆心，bottom 18 = 终点圆心（两行都是 36 高、行距 16，容器 88，
        两个圆心分别在 18 和 70，上下各留 18）。
        `:has` 限定「确实有结束行」才画 —— 只选了开始字段的那一组不该拖一根断线出来。 */
-    @supports selector(:has(*)) {
-      &:has(.startCom.end)::before {
-        content: ' ';
-        position: absolute;
-        left: 9px;
-        transform: translateX(-50%);
-        top: 18px;
-        bottom: 18px;
-        width: 1px;
-        background: var(--color-border-primary);
-        z-index: 0;
-      }
+    &:has(.startCom.end)::before {
+      content: ' ';
+      position: absolute;
+      left: 9px;
+      transform: translateX(-50%);
+      top: 18px;
+      bottom: 18px;
+      width: 1px;
+      background: var(--color-border-primary);
+      z-index: 0;
     }
     .startCom {
       position: relative;

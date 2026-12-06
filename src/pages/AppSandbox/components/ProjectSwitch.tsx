@@ -15,7 +15,7 @@ const ProjectTrigger = styled.button`
   height: 30px;
   padding: 3px 5px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: transparent;
   color: var(--color-text-primary);
   font-size: 17px;

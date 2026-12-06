@@ -2,7 +2,7 @@ import React from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { LoadDiv } from 'ming-ui';
+import { Icon, LoadDiv } from 'ming-ui';
 import kcAjax from 'src/api/kc';
 import { downloadFile } from 'src/utils/common';
 
@@ -134,29 +134,20 @@ class VersionList extends React.Component<any, any> {
           <span className="historyBtn btnDelete">
             {(version.isAdmin || version.isCreateUser || version.owner.accountId === md.global.Account.accountId) &&
               list.length > 1 && (
-                <i
-                  className="icon-delete"
-                  onClick={() => {
+                <Icon icon="delete" onClick={() => {
                     this.remove(version, i);
-                  }}
-                />
+                  }} />
               )}
           </span>
           <span className="historyBtn btnDownload">
-            <i
-              className="icon-kc-download"
-              onClick={() => {
+            <Icon icon="kc-download" onClick={() => {
                 this.download(version);
-              }}
-            />
+              }} />
           </span>
           <span className="historyBtn btnView">
-            <i
-              className="icon-search"
-              onClick={() => {
+            <Icon icon="search" onClick={() => {
                 this.changeVersion(version);
-              }}
-            />
+              }} />
           </span>
         </div>
       );

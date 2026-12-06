@@ -170,7 +170,7 @@ const AI_ACTIONS_BOX = styled.div`
   .ai_actions_checkbox {
     margin-left: 10px;
     height: 28px;
-    border-radius: 14px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-background-secondary);
     border: 1px solid var(--color-border-primary);
     .Checkbox {

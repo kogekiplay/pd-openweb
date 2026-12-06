@@ -17,7 +17,7 @@ const BaseBtnCon = styled.div`
   cursor: pointer;
   width: 32px;
   height: 32px;
-  border-radius: 32px;
+  border-radius: 50%;
   z-index: 2;
   &:hover {
     background: var(--color-background-hover);
@@ -125,7 +125,7 @@ const NavCon = styled.div`
 const Cell = styled.div`
   ${({ width }) => (width ? `width: ${width}px;` : 'width: 100%;')}
   height:   ${({ height }) => (height ? `${height}px;` : '17px')};
-  border-radius: ${({ height }) => (!height ? `17px;` : '3px')};
+  border-radius: ${props => (!props.height ? 'var(--radius-pill)' : 'var(--radius-xs)')};
   background-color: var(--color-background-secondary);
   margin: ${({ forCard }) => (forCard ? `16px 0` : '25px 0 0 0')};
 `;
@@ -244,7 +244,7 @@ function RecordFav(props) {
           >
             <SvgIcon
               url={o.appId === 'all' ? 'https://fp1.mingdaoyun.cn/customIcon/sys_10_5_star.svg' : o.appIconUrl}
-              fill={'#fff'}
+              fill="var(--color-white)"
               size={15}
             />
           </div>

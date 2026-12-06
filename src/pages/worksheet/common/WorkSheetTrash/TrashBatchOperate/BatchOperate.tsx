@@ -5,7 +5,18 @@ import DropMotion from 'worksheet/components/Animations/DropMotion';
 import IconText from '../../../components/IconText';
 import './BatchOperate.less';
 
-export default function BatchOperate(props) {
+interface TrashBatchOperateProps {
+  isAll?: boolean | undefined;
+  isCharge?: boolean | undefined;
+  selectedLength: number;
+  totalLength?: number | undefined;
+  onRestore: () => void;
+  onHardDelete: () => void;
+  onCancel: () => void;
+  entityName?: string | undefined;
+}
+
+export default function BatchOperate(props: TrashBatchOperateProps) {
   const { isAll, isCharge, selectedLength, onRestore, onHardDelete, onCancel, entityName } = props;
   const [state, setState] = useState<{ select1000?: boolean | undefined }>({});
   const { select1000 } = state;

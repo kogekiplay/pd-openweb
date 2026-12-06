@@ -7,6 +7,7 @@ import CellControl from 'src/pages/worksheet/components/CellControls';
 import { getTitleTextFromControls } from 'src/utils/control';
 import RegExpValidator from 'src/utils/expression';
 import './RecordCard.less';
+import { Icon } from 'ming-ui';
 
 const FROMS = {
   RECORDDETAIL: 1,
@@ -156,25 +157,21 @@ export default class RecordCard extends Component<any, RecordCardState> {
               onDelete();
             }}
           >
-            <i className="icon icon-minus-square"></i>
+            <Icon icon="minus-square" />
           </span>
         )}
         <span className={cx('selectedIcon', { hide: !selected })}>
-          <i className="icon icon-ok"></i>
+          <Icon icon="ok" />
         </span>
         <p className="titleText ellipsis">
           <span className={cx({ maskHoverTheme: isMask })}>
             {titleText}
             {isMask && (
-              <i
-                className="icon icon-eye_off Hand Font14 textDisabled mLeft4"
-                style={{ verticalAlign: 'text-top' }}
-                onClick={e => {
+              <Icon icon="eye_off" className="Hand Font14 textDisabled mLeft4" style={{ verticalAlign: 'text-top' }} onClick={e => {
                   if (!isMask) return;
                   e.stopPropagation();
                   this.setState({ forceShowFullValue: true });
-                }}
-              ></i>
+                }} />
             )}
           </span>
         </p>

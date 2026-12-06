@@ -145,7 +145,7 @@ const HoverPreviewPanelCon = styled.div`
   text-align: center;
   width: 240px;
   box-shadow: var(--shadow-lg);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background-color: var(--color-background-card);
   overflow: hidden;
   .fileDetail {

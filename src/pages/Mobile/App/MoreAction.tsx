@@ -44,7 +44,7 @@ const ModalWrap = styled(Popup)`
       }
     }
     .languageActionContent {
-      max-height: calc(100vh - 84px);
+      max-height: calc(100dvh - 84px);
       overflow-y: auto;
     }
     .active {

@@ -18,7 +18,15 @@ const Con = styled.div`
   background: var(--color-background-primary);
 `;
 
-function AppGroups(props) {
+interface AppGroupsProps {
+  match?: { params?: { groupId?: string | undefined; groupType?: string | undefined } };
+  currentProject?: object | undefined;
+  projectId?: string | undefined;
+  dashboardColor?: string | undefined;
+  myPermissions?: readonly import('src/components/checkPermission/types').PermissionId[] | undefined;
+}
+
+function AppGroups(props: AppGroupsProps) {
   const activeGroupId = _.get(props, 'match.params.groupId');
   const activeGroupType = _.get(props, 'match.params.groupType');
   const isOwnedApp = getPathWithoutSubPath(location.pathname).includes('/app/my/owned');
@@ -46,11 +54,11 @@ function AppGroups(props) {
     ownedApps = [],
   } = state;
 
-  function load(projectIdForLoad) {
+  function load(projectIdForLoad: string | undefined) {
     cache.current.projectLoaded = true;
     actions.updateKeywords('');
     actions.loadAppAndGroups({
-      projectId: projectIdForLoad,
+      projectId: projectIdForLoad!,
       ...(activeGroupId ? { activeGroupId, activeGroupType } : {}),
       isOwnedApp,
     });

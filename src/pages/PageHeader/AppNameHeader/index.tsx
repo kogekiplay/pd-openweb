@@ -56,7 +56,7 @@ export default class AppNameHeader extends Component<AppNameHeaderProps, AppName
                   navigateTo(`/app/${this.props.match.params.apkId}`);
                 }}
               >
-                <SvgIcon url={iconUrl} fill="#fff" size={24} />
+                <SvgIcon url={iconUrl} fill="var(--color-white)" size={24} />
               </span>
             </div>
             <div

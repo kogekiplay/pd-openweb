@@ -56,7 +56,7 @@ const Wrap = styled.div`
     line-height: 18px;
     height: 18px;
     background: var(--color-primary-solid);
-    border-radius: 9px 9px 9px 9px;
+    border-radius: var(--radius-pill);
     color: var(--color-on-primary);
     .tag {
       font-size: var(--font-xs);
@@ -379,7 +379,7 @@ function User(props) {
               </Tooltip>
               {isHead && (
                 <Tooltip title={_l('角色负责人')}>
-                  <i className="icon-people_5 Font14 mLeft7" style={{ color: 'var(--color-warning-border)' }} />
+                  <Icon icon="people_5" className="Font14 mLeft7" style={{ color: 'var(--color-warning-border)' }} />
                 </Tooltip>
               )}
               {[2].includes(data.memberType) && (

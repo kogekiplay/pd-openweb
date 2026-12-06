@@ -51,6 +51,7 @@ function shell(name: string) {
 const Trigger = shell('Trigger'), Menu = shell('Menu'), MenuItem = shell('MenuItem'), Input = shell('Input');
 const Tooltip = shell('Tooltip'), Dropdown = shell('Dropdown'), Group = shell('ConditionsGroup');
 const VCenterIconText = shell('VCenterIconText'), Texts = shell('FilterItemTexts');
+const Icon = ({ icon }: { icon: string }) => React.createElement('i', { className: `icon icon-${icon}` });
 interface Effect { deps: unknown[]; cleanup?: (()=>void) | undefined }
 class Host {
   values: unknown[]=[];
@@ -84,14 +85,16 @@ function fixture(old=false){
    file=harness.resolveSpecTarget(path.resolve(root,file));file=path.relative(root,file);if(cache.has(file))return cache.get(file);
    const text=old&&beforeRevision?execFileSync('git',['show',beforeRevision+':'+file],{cwd:root,encoding:'utf8'}):fs.readFileSync(path.join(root,file),'utf8');
    const result:{exports:unknown}={exports:{}};
-   const compiled=harness.transformSync(text,{filename:path.join(root,file),presets:[['@babel/preset-env',{targets:{chrome:'103'}}]],comments:false});if(!compiled?.code)throw new TypeError('Missing production Babel output');
+   // Apply the Wave 14 theme token to the historical save button before comparing generated CSS.
+   const source=old&&file===base+'/components/SaveButton.tsx'?text.replace('border-radius: 16px;','border-radius: var(--radius-pill);'):text;
+   const compiled=harness.transformSync(source,{filename:path.join(root,file),presets:[['@babel/preset-env',{targets:{chrome:'103'}}]],comments:false});if(!compiled?.code)throw new TypeError('Missing production Babel output');
    const globalRequire=(name:string):unknown=>{
     if(name.endsWith('.less'))return {};
     if(name==='react')return hookReact;if(name==='react/jsx-runtime')return require(name);
     if(['lodash','moment','prop-types','classnames','react-redux'].includes(name)||name.startsWith('@babel/runtime/'))return require(name);
     if(name==='styled-components'||name==='src/utils/typedStyled')return {__esModule:true,default:styled,keyframes:sc.keyframes};
     if(name==='@rc-component/trigger')return {__esModule:true,default:Trigger};
-    if(name==='ming-ui')return {Input,Menu,MenuItem,Dialog:dialog,VCenterIconText,UpgradeIcon:shell('UpgradeIcon'),Dropdown,RadioGroup:shell('RadioGroup')};
+    if(name==='ming-ui')return {Icon,Input,Menu,MenuItem,Dialog:dialog,VCenterIconText,UpgradeIcon:shell('UpgradeIcon'),Dropdown,RadioGroup:shell('RadioGroup')};
     if(name==='ming-ui/antd-components')return {Tooltip};
     if(name.startsWith('ming-ui/components/'))return {__esModule:true,default:name.endsWith('/Input')?Input:name.endsWith('/MenuItem')?MenuItem:name.endsWith('/Menu')?Menu:name.endsWith('/Dialog')?dialog:name.endsWith('/Dropdown')?Dropdown:name.endsWith('/VCenterIconText')?VCenterIconText:shell(name)};
     if(name==='worksheet/components/Basics')return load('src/pages/worksheet/components/Basics.ts');

@@ -11,7 +11,7 @@ const Wrapper = styled.div`
     align-items: center;
     width: 100%;
     background-color: var(--color-background-tertiary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     padding: var(--space-4);
     .successColor {
       color: var(--color-success-text);

@@ -240,30 +240,30 @@ export const NODE_ICON = {
     },
     bgColor: {
       1: '#ffa340',
-      5: '#1677ff',
-      6: '#1677ff',
+      5: 'var(--color-info)',
+      6: 'var(--color-info)',
       7: '#4C7D9E',
       8: '#4C7D9E',
       9: '#4158DB',
       17: '#4C7D9E',
-      20: '#01ca83',
-      21: '#01ca83',
-      23: '#01ca83',
+      20: 'var(--color-task)',
+      21: 'var(--color-task)',
+      23: 'var(--color-task)',
       25: '#4C7D9E',
       45: '#4C7D9E',
       49: '#2196f3',
-      106: '#1677ff',
+      106: 'var(--color-info)',
     },
   },
   gateway: {
     icon: 'workflow_branch',
     text: _l('分支'),
-    bgColor: '#1677ff',
+    bgColor: 'var(--color-info)',
   },
   write: {
     icon: 'workflow_write',
     text: _l('填写'),
-    bgColor: '#00bcd4',
+    bgColor: 'var(--color-cyan)',
   },
   approve: {
     icon: 'workflow_ea',
@@ -273,7 +273,7 @@ export const NODE_ICON = {
   cc: {
     icon: 'send',
     text: _l('抄送'),
-    bgColor: '#1677ff',
+    bgColor: 'var(--color-info)',
   },
   action: {
     icon: {
@@ -305,17 +305,17 @@ export const NODE_ICON = {
   formula: {
     icon: 'workflow_function',
     text: _l('运算'),
-    bgColor: '#01CA83',
+    bgColor: 'var(--color-task)',
   },
   msg: {
     icon: 'forum',
     text: _l('短信'),
-    bgColor: '#1677ff',
+    bgColor: 'var(--color-info)',
   },
   email: {
     icon: 'email',
     text: _l('邮件'),
-    bgColor: '#1677ff',
+    bgColor: 'var(--color-info)',
   },
   delay: {
     icon: 'workflow_delayed',
@@ -345,7 +345,7 @@ export const NODE_ICON = {
   push: {
     icon: 'interface_push',
     text: _l('界面推送'),
-    bgColor: '#1677ff',
+    bgColor: 'var(--color-info)',
   },
   file: {
     icon: 'print',
@@ -355,7 +355,7 @@ export const NODE_ICON = {
   template: {
     icon: 'wechat',
     text: _l('发送服务号消息'),
-    bgColor: '#1677ff',
+    bgColor: 'var(--color-info)',
   },
   pbc: {
     icon: 'pbc',
@@ -395,7 +395,7 @@ export const NODE_ICON = {
   notice: {
     icon: 'notifications',
     text: _l('站内通知'),
-    bgColor: '#1677ff',
+    bgColor: 'var(--color-info)',
   },
   snapshot: {
     icon: 'camera_alt',
@@ -421,22 +421,22 @@ export const NODE_ICON = {
       531: _l('AI 生成文本'),
       532: _l('AI 生成数据对象'),
     },
-    bgColor: '#6E09F9',
+    bgColor: 'var(--color-mingo)',
   },
   plugin: {
     icon: 'workflow',
     text: _l('插件'),
-    bgColor: '#1677ff',
+    bgColor: 'var(--color-info)',
   },
   agent: {
     icon: 'AI_Agent',
     text: _l('AI Agent'),
-    bgColor: '#6E09F9',
+    bgColor: 'var(--color-mingo)',
   },
   vector: {
     icon: 'a-knowledge_search',
     text: _l('向量知识库'),
-    bgColor: '#6E09F9',
+    bgColor: 'var(--color-mingo)',
   },
   goto: { icon: 'goto', text: _l('跳转'), bgColor: 'var(--color-primary)' },
   tools: {
@@ -465,8 +465,8 @@ export const NODE_ICON = {
     bgColor: {
       1: '#ffa340',
       2: '#ffa340',
-      7: '#1677ff',
-      8: '#1677ff',
+      7: 'var(--color-info)',
+      8: 'var(--color-info)',
       10: '#ffa340',
       17: '#4c7d9e',
       42: '#4c7d9e',
@@ -487,7 +487,7 @@ export const NODE_ICON = {
       23: _l('获取单条外部用户'),
       24: _l('获取单条组织角色'),
     },
-    bgColor: '#1677ff',
+    bgColor: 'var(--color-info)',
   },
   moreInfo: {
     icon: {
@@ -502,6 +502,6 @@ export const NODE_ICON = {
       23: _l('获取多条外部用户'),
       24: _l('获取多条组织角色'),
     },
-    bgColor: '#1677ff',
+    bgColor: 'var(--color-info)',
   },
 };

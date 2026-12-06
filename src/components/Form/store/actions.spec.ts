@@ -159,7 +159,7 @@ const stubs: Record<string, unknown> = {
       typeof value === 'object' && value !== null && 'queries' in value ? value.queries : [],
   },
   'src/pages/widgetConfig/widgetSetting/components/SplitLineConfig/config': { getExpandWidgetIdsMap: () => ({}) },
-  'src/pages/worksheet/components/ChildTable/utils': { getSubListErrorOfStore: () => ({}) },
+  '../core/DataFormatBase': { getSubListErrorOfStore: () => ({}) },
   'src/utils/common': { browserIsMobile: () => false },
   'src/utils/control': {
     controlState: (control?: Control) => ({
@@ -246,7 +246,7 @@ const dispatch = (action: Action) => {
 };
 
 // Compile actual DataFormat public member source, with only its constructor excluded from this unit scope.
-const dataCode = transformFileSync(path.join(__dirname, '../core/DataFormat.ts'), { plugins: [] }).code;
+const dataCode = transformFileSync(path.join(__dirname, '../core/DataFormatBase.ts'), { plugins: [] }).code;
 const ast = parser.parse(dataCode, { sourceType: 'module' });
 const declaration = ast.program.body.find(
   (node: { type: string; declaration?: { type: string } }) =>

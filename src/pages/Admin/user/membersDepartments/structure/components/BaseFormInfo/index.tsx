@@ -35,7 +35,7 @@ const RoleTagsWrap = styled.div`
   flex-wrap: wrap;
   .roleTag {
     background: var(--color-border-secondary);
-    border-radius: 12px 12px 12px 12px;
+    border-radius: var(--radius-pill);
     padding: 0 var(--space-2);
     height: 24px;
     line-height: 24px;

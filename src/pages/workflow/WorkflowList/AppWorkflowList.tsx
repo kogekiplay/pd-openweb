@@ -391,13 +391,10 @@ class AppWorkflowList extends Component<any, any> {
     return (
       <HeaderWrap className="flexRow alignItemsCenter">
         <div className="flexRow alignItemsCenter">
-          <i
-            className="icon-backspace simpleHeaderBackIcon Font20 textTertiary hoverColorPrimary"
-            onClick={() => this.backToApp()}
-          />
+          <Icon icon="backspace" className="simpleHeaderBackIcon Font20 textTertiary hoverColorPrimary" onClick={() => this.backToApp()} />
           <Tooltip placement="bottomLeft" title={_l('应用：%0', appDetail.name)}>
             <div className="applicationIcon" style={{ backgroundColor: appDetail.iconColor }}>
-              <SvgIcon url={appDetail.iconUrl} fill="#fff" size={18} />
+              <SvgIcon url={appDetail.iconUrl} fill="var(--color-white)" size={18} />
             </div>
           </Tooltip>
         </div>
@@ -515,7 +512,7 @@ class AppWorkflowList extends Component<any, any> {
                 this.setState({ showTrash: true });
               }}
             >
-              <i className="Font18 icon-knowledge-recycle textSecondary" />
+              <Icon icon="knowledge-recycle" className="Font18 textSecondary" />
               <span className="flex ellipsis mLeft10">
                 {_l('回收站')}
                 {isFree && <UpgradeIcon />}
@@ -713,9 +710,9 @@ class AppWorkflowList extends Component<any, any> {
   renderListItem(item) {
     const { type, selectFlowId, appDetail, sortType } = this.state;
     const ICON: Record<string, string> = {
-      timer: 'icon-access_alarm',
-      User: 'icon-hr_structure',
-      ExternalUser: 'icon-language',
+      timer: 'access_alarm',
+      User: 'hr_structure',
+      ExternalUser: 'language',
     };
 
     return (
@@ -733,7 +730,7 @@ class AppWorkflowList extends Component<any, any> {
                       addClassName="mTop2 mRight5"
                     />
                   ) : (
-                    <i className={cx('textSecondary Font20 mRight5', ICON[item.groupId] || 'icon-worksheet')} />
+                    <Icon icon={ICON[item.groupId] || 'worksheet'} className="textSecondary Font20 mRight5" />
                   )}
                 </Fragment>
               )}

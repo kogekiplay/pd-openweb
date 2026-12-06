@@ -44,8 +44,8 @@ register({
             width: NODE_WIDTH,
             height: 2,
             strokeWidth: 1,
-            stroke: 'rgba(0,0,0,0)',
-            fill: 'rgba(0,0,0,0)',
+            stroke: 'transparent',
+            fill: 'transparent',
             magnet: false,
           },
         },
@@ -100,7 +100,7 @@ function EntityRelationship(props) {
             return new GraphModule.Shape.Edge({
               attrs: {
                 line: {
-                  stroke: '#A2B1C3',
+                  stroke: 'var(--color-border-strong)',
                   strokeWidth: 2,
                 },
               },
@@ -150,7 +150,7 @@ function EntityRelationship(props) {
         edgeRef.current = edge.id;
         edge.updateAttrs({
           line: {
-            stroke: '#5f95ff',
+            stroke: 'var(--color-primary-light)',
             strokeWidth: 2,
           },
         });
@@ -181,7 +181,7 @@ function EntityRelationship(props) {
     edge &&
       edge.updateAttrs({
         line: {
-          stroke: '#bdbdbd',
+          stroke: 'var(--color-border-hover)',
           strokeWidth: 1,
         },
       });
@@ -357,7 +357,7 @@ function EntityRelationship(props) {
             },
             attrs: {
               line: {
-                stroke: '#bdbdbd',
+                stroke: 'var(--color-border-hover)',
                 strokeWidth: 1,
                 sourceMarker: isBothRelate ? 'block' : null,
                 targetMarker: 'block',
@@ -395,7 +395,7 @@ function EntityRelationship(props) {
         },
         attrs: {
           line: {
-            stroke: 'rgba(0,0,0,0)',
+            stroke: 'transparent',
             strokeWidth: 1,
             sourceMarker: null,
             targetMarker: null,
@@ -699,14 +699,14 @@ function EntityRelationship(props) {
                 getTranslateInfo(appId, null, filterWorksheet.worksheetId).name || filterWorksheet.worksheetName,
               )}
               <Tooltip
-                type="white"
+                color="var(--color-background-card)"
                 title={
-                  <span>
+                  <div className="textPrimary">
                     {_l(
                       '仅显示%0的关联关系，退出后可显示所有工作表',
                       getTranslateInfo(appId, null, filterWorksheet.worksheetId).name || filterWorksheet.worksheetName,
                     )}
-                  </span>
+                  </div>
                 }
               >
                 <Icon icon="info_outline" className="textWhite Font16 mLeft6" />

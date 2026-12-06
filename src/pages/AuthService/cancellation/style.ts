@@ -9,7 +9,7 @@ export const Wrap = styled.div`
   height: auto;
   .contentWrap {
     background: var(--color-background-secondary);
-    height: 100vh;
+    height: 100dvh;
     .contentBox {
       width: 80%;
       max-width: 1000px;

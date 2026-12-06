@@ -22,7 +22,7 @@ const MenuWrap = styled(Menu)`
     width: 160px;
     bottom: 0;
     background: var(--color-background-primary);
-    box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.25) !important;
+    box-shadow: var(--shadow-lg) !important;
     opacity: 1;
     border-radius: var(--radius-md);
     padding: 6px 0;

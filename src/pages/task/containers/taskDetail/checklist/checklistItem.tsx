@@ -9,6 +9,7 @@ import ClickAway from 'ming-ui/components/ClickAway';
 import Textarea from 'ming-ui/components/Textarea';
 import config from './common/config';
 import DragPreview from './common/dragPreview';
+import { Icon } from 'ming-ui';
 
 const ClickAwayable = ClickAway;
 let root;
@@ -32,11 +33,11 @@ class ChecklistOperator extends Component<ChecklistOperatorProps, any> {
         onClickAway={() => this.props.isShowOperator()}
       >
         <li className="bgColorPrimary" onClick={() => this.props.createTask()}>
-          <i className="icon-task-card" />
+          <Icon icon="task-card" />
           {_l('转为任务')}
         </li>
         <li className="bgColorPrimary" onClick={() => this.props.removeItem()}>
-          <i className="icon-trash" />
+          <Icon icon="trash" />
           {_l('删除')}
         </li>
       </ClickAwayable>
@@ -250,7 +251,7 @@ let ChecklistItem: any = class ChecklistItem extends Component<any, any> {
           )}
 
           {this.props.noAuth ? undefined : (
-            <i className="icon-moreop colorPrimary" onClick={() => this.setState({ isShowOperator: true })} />
+            <Icon icon="moreop" className="colorPrimary" onClick={() => this.setState({ isShowOperator: true })} />
           )}
 
           {this.state.isShowOperator ? (

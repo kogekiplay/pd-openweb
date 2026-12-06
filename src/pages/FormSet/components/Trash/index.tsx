@@ -245,7 +245,7 @@ export default function TrashDialog(props) {
                   className="InlineBlock TxtTop Icon iconTitle"
                   addClassName="TxtMiddle"
                   url={data.iconUrl}
-                  fill={data.color === 'transparent' ? 'var(--color-text-primary)' : '#fff'}
+                  fill={data.color === 'transparent' ? 'var(--color-text-primary)' : 'var(--color-white)'}
                   size={16}
                 />
               ) : (
@@ -322,17 +322,12 @@ export default function TrashDialog(props) {
         return (
           <div className="flex">
             <Tooltip title={_l('恢复')} placement="bottom">
-              <i
-                className="icon icon-reply1"
-                onClick={() => {
+              <Icon icon="reply1" onClick={() => {
                   reply(data.btnId);
-                }}
-              ></i>
+                }} />
             </Tooltip>
             <Tooltip title={_l('彻底删除')} placement="bottom">
-              <i
-                className="icon icon-trash mLeft25"
-                onClick={() => {
+              <Icon icon="trash" className="mLeft25" onClick={() => {
                   DeleteReconfirm({
                     title: _l('将彻底删除动作“%0”', data.name),
                     description: _l('彻底删除该数据后，将无法恢复。'),
@@ -342,8 +337,7 @@ export default function TrashDialog(props) {
                       removeBtn(data.btnId);
                     },
                   });
-                }}
-              ></i>
+                }} />
             </Tooltip>
           </div>
         );
@@ -419,7 +413,7 @@ export default function TrashDialog(props) {
           ) : list.length <= 0 ? (
             <div className="nullData TxtCenter flex">
               <div className="emptyIcon">
-                <i className="icon icon-recycle"></i>
+                <Icon icon="recycle" />
               </div>
               <p className="TxtCenter textTertiary Font17 mTop10">
                 {keyWords ? _l('没有找到符合条件的结果') : _l('回收站暂无内容')}

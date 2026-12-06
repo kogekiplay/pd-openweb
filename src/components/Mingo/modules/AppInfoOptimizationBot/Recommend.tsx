@@ -58,7 +58,19 @@ const AiCheckbox = styled(Checkbox)`
   }
 `;
 
-export function ConfigPanel({ config, checkboxTextPosition = 'right', onConfigChange, disabled = false }) {
+interface RecommendationConfig {
+  includeAppName: boolean;
+  includeAppIcon: boolean;
+}
+
+interface ConfigPanelProps {
+  config: RecommendationConfig;
+  checkboxTextPosition?: 'left' | 'right' | undefined;
+  onConfigChange: (config: RecommendationConfig) => void;
+  disabled?: boolean | undefined;
+}
+
+export function ConfigPanel({ config, checkboxTextPosition = 'right', onConfigChange, disabled = false }: ConfigPanelProps) {
   const { includeAppName, includeAppIcon } = config;
   return (
     <div>
@@ -93,7 +105,7 @@ export function ConfigPanel({ config, checkboxTextPosition = 'right', onConfigCh
   );
 }
 
-export default function Recommend({ config, onGenerate = () => {}, onConfigChange = () => {}, disabled = false }) {
+export default function Recommend({ config, onGenerate = () => {}, onConfigChange = () => {}, disabled = false }: Omit<ConfigPanelProps, 'onConfigChange'> & { onGenerate?: ((text: string) => void) | undefined; onConfigChange?: ConfigPanelProps['onConfigChange'] | undefined }) {
   const btnText = (() => {
     if (config.includeAppName && config.includeAppIcon) return _l('优化名称、图标');
     if (config.includeAppName) return _l('优化名称');

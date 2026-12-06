@@ -20,7 +20,7 @@ const Badge = styled.div`
     justify-content: center;
     width: 124px;
     height: 24px;
-    border-radius: 0 0 8px 8px;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
     background-color: var(--color-warning);
     color: var(--color-white);
     font-size: var(--font-md);

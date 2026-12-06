@@ -8,9 +8,8 @@ const Wrap = styled.div(
   .logo {
     width: ${width || 32}px;
     height: ${width || 32}px;
-    // background: rgb(221, 221, 221);
     border-radius: 50%;
-    border: 1px solid rgb(239,239,239);
+    border: 1px solid var(--color-border-secondary);
   }
   .iconLogo{
   }

@@ -11,7 +11,7 @@ const Load = styled.div`
   height: 15px;
   border: 2px solid var(--color-white);
   border-top-color: transparent;
-  border-radius: 100%;
+  border-radius: 50%;
   animation: circle infinite 0.75s linear;
   display: inline-block;
   @keyframes circle {

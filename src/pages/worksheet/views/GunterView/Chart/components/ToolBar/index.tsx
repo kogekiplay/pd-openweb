@@ -26,7 +26,7 @@ const ToolBarWrap = styled.div(
   left: ${isMobile ? '16px' : 'auto'};
   right:  ${isMobile ? 'auto' : '20px'};
   background-color: var(--color-background-card);
-  border-radius: 26px;
+  border-radius: var(--radius-pill);
   height: ${isMobile ? '40px' : '44px'};
   padding:${isMobile ? '0 18px' : '0 22px 0 16px'};
   z-index: 10;

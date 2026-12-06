@@ -147,7 +147,7 @@ export default class AppFilter extends Component<AppFilterProps, AppFilterState>
             }}
           >
             <div className="valignWrapper iconWrqaper" style={{ backgroundColor: item.iconColor }}>
-              <SvgIcon url={item.iconUrl} fill="#fff" size={20} addClassName="mTop2" />
+              <SvgIcon url={item.iconUrl} fill="var(--color-white)" size={20} addClassName="mTop2" />
             </div>
             <span className="flex overflow_ellipsis">{item.name}</span>
           </div>

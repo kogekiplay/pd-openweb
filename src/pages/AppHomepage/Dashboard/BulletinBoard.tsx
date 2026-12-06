@@ -20,7 +20,7 @@ const CarouselWrapper = styled(Carousel)`
         border-radius: 50%;
         border: 1px solid var(--color-white);
         background-color: transparent;
-        box-shadow: 0 2px 6px 0px rgb(0 0 0 / 15%);
+        box-shadow: var(--shadow-md);
         opacity: 1;
         &:hover {
           opacity: 1;

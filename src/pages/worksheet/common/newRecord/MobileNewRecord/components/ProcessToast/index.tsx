@@ -28,7 +28,7 @@ const ProcessToastContent = styled.div`
     margin-top: 35px;
     min-width: 180px;
     height: 50px;
-    border-radius: 50px;
+    border-radius: var(--radius-pill);
     font-size: 1em;
     font-weight: 600;
     color: var(--color-error-text);

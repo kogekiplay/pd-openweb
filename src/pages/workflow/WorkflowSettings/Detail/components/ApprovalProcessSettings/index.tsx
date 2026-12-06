@@ -62,7 +62,7 @@ const SortableItemBox = styled.div`
     color: var(--color-success);
   }
   .icon-doc {
-    color: #465a65;
+    color: var(--color-text-secondary);
   }
   .red {
     color: var(--color-error-text);
@@ -283,7 +283,7 @@ export default props => {
       <SortableItemBox className="flexRow mTop10 alignItemsCenter">
         <DragHandle>
           <Tooltip title={dragging ? '' : _l('拖拽调整排序')}>
-            <i className="icon-drag Font16 textSecondary hoverColorPrimary" style={{ cursor: 'move' }} />
+            <Icon icon="drag" className="Font16 textSecondary hoverColorPrimary" style={{ cursor: 'move' }} />
           </Tooltip>
         </DragHandle>
         <div className="flex mLeft10 Font13 workflowPrintItem flexRow alignItemsCenter">
@@ -300,14 +300,11 @@ export default props => {
           )}
         </div>
         <Tooltip title={_l('删除')}>
-          <i
-            className="icon-trash Font16 textSecondary pointer mLeft10"
-            onClick={() =>
+          <Icon icon="trash" className="Font16 textSecondary pointer mLeft10" onClick={() =>
               updateSource({
                 processConfig: Object.assign({}, data.processConfig, { printIds: items.filter(id => id !== item) }),
               })
-            }
-          />
+            } />
         </Tooltip>
       </SortableItemBox>
     );
@@ -500,11 +497,9 @@ export default props => {
               })
             }
           >
-            <i
-              className={cx(
-                'Font28',
-                data.processConfig.initiatorMaps[initiator].length ? 'icon-add-member3' : 'icon-task-add-member-circle',
-              )}
+            <Icon
+              icon={data.processConfig.initiatorMaps[initiator].length ? 'add-member3' : 'task-add-member-circle'}
+              className="Font28"
             />
           </div>
         </div>
@@ -543,11 +538,9 @@ export default props => {
                 })
               }
             >
-              <i
-                className={cx(
-                  'Font28',
-                  data.processConfig.agents.length ? 'icon-add-member3' : 'icon-task-add-member-circle',
-                )}
+              <Icon
+                icon={data.processConfig.agents.length ? 'add-member3' : 'task-add-member-circle'}
+                className="Font28"
               />
             </div>
           </div>

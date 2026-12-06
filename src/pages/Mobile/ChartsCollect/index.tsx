@@ -15,12 +15,12 @@ const Wrap = styled.div`
   overflow-y: auto;
   .loadingWrap {
     width: 100%;
-    height: 100vh;
+    height: 100dvh;
   }
   .chartItemWrap {
     height: 300px;
     background: var(--color-background-primary);
-    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-sm);
     border-radius: var(--radius-sm);
     margin-bottom: 10px;
     padding: var(--space-4) 15px 15px;

@@ -3,7 +3,7 @@ import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Checkbox, Dropdown, LoadDiv, ScrollView, Support } from 'ming-ui';
+import { Icon, Checkbox, Dropdown, LoadDiv, ScrollView, Support } from 'ming-ui';
 import flowNode from '../../../api/flowNode';
 import worksheet from 'src/api/worksheet';
 import { OPERATION_TYPE, RELATION_TYPE } from '../../enum';
@@ -220,7 +220,7 @@ export default class CC extends Component<any, any> {
           <Fragment>
             <div
               className="workflowDetailDesc pTop15 pBottom15 mTop20"
-              style={{ background: 'rgba(255, 163, 64, 0.12)' }}
+              style={{ background: 'var(--color-warning-bg)' }}
             >
               <div className="textSecondary mBottom5">
                 {_l(
@@ -295,7 +295,7 @@ export default class CC extends Component<any, any> {
               className="flexRow mTop15 colorPrimary workflowDetailAddBtn"
               onClick={() => this.setState({ showSelectUserDialog: true })}
             >
-              <i className="Font28 icon-task-add-member-circle mRight10" />
+              <Icon icon="task-add-member-circle" className="Font28 mRight10" />
               {_l('添加抄送人')}
               <SelectUserDropDown
                 appId={this.props.relationType === RELATION_TYPE.APP ? this.props.relationId : ''}

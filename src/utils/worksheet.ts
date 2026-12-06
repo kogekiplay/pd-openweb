@@ -301,6 +301,10 @@ export function getCardWidth(view: WorksheetView): number | undefined {
   return positionIsLeftOrRight ? cardWidth + 96 : cardWidth;
 }
 
+export function hasWorksheetRowActions(view: WorksheetView | undefined): boolean {
+  return decodeActionColumn(view?.advancedSetting?.['actioncolumn']).length > 0;
+}
+
 // 【按钮 / 打印模板用泛型】函数只读按钮的 btnId、status 和打印模板的 id、name，其余字段原样带进结果；
 // 用泛型把调用方自己的元素类型保住。默认值 [] 不写类型的话会被推成 never[]，调用方一旦传进有类型的数组就报错。
 export function getSheetOperatesButtons<

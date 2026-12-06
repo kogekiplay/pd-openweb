@@ -39,8 +39,8 @@ const Con = styled.div`
     }
   }
   .am-button-small {
-    height: 35px;
-    line-height: 35px;
+    height: 36px;
+    line-height: 36px;
   }
   .DialogButton {
     width: auto;

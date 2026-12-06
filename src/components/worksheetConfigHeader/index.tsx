@@ -17,11 +17,23 @@ import './index.less';
  * &templateId={templateId} 模板 id
  */
 
-export default function WorksheetConfigHeader(props) {
+export default function WorksheetConfigHeader(props: HeaderProps) {
   const {
     store: { mingoCreateWorksheetAction },
   } = useGlobalStore();
   return <WorksheetConfigHeaderComponent {...props} mingoCreateWorksheetAction={mingoCreateWorksheetAction} />;
+}
+
+interface HeaderProps {
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  showSaveButton?: boolean | undefined;
+  saveLoading?: boolean | undefined;
+  statusText?: string | undefined;
+  worksheetName?: string | undefined;
+  onBack?: ((options: { redirectfn?: (() => void) | undefined; desp?: string | undefined }) => void) | undefined;
+  onSave?: (() => void) | undefined;
+  onClose?: (() => void) | undefined;
 }
 
 class WorksheetConfigHeaderComponent extends Component<any, any> {
@@ -42,7 +54,7 @@ class WorksheetConfigHeaderComponent extends Component<any, any> {
     onBack: () => {},
   };
 
-  constructor(props) {
+  constructor(props: HeaderProps & { mingoCreateWorksheetAction?: unknown }) {
     super(props);
     if (location.href.includes('field/edit')) {
       // 编辑页的参数较多需要保存下来,以便后续切换页面
@@ -52,7 +64,7 @@ class WorksheetConfigHeaderComponent extends Component<any, any> {
 
   currentModuleName = location.pathname.replace(/.*\/worksheet/, '/worksheet').split('/')[2];
 
-  handleRedirect(modulename) {
+  handleRedirect(modulename: string) {
     const { worksheetId, onBack } = this.props;
     const sheetConfigNavInfoStr = localStorage.getItem('sheetConfigNavInfo');
     const sheetConfigNavInfo = sheetConfigNavInfoStr ? safeParse(sheetConfigNavInfoStr) || {} : {};
@@ -115,7 +127,7 @@ class WorksheetConfigHeaderComponent extends Component<any, any> {
                 { value: 'formSet', text: _l('更多设置') },
                 { value: 'form', text: _l('扩展功能') },
               ]}
-              onChange={tab => {
+              onChange={(tab: { value: string }) => {
                 this.handleRedirect(tab.value);
               }}
             />

@@ -2,6 +2,7 @@ import { Component, Fragment } from 'react';
 import { connect } from 'react-redux';
 import cx from 'classnames';
 import moment from 'moment';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { DateTime } from 'ming-ui/components/NewDateTimePicker';
 import type { RootState } from 'src/redux/types';
@@ -24,11 +25,11 @@ const TASK_STATUS_TEXT: Record<string, string> = {
 };
 
 const COLORS = {
-  gray: '#9e9e9e',
-  blue: '#1677ff',
-  green: '#30af00',
-  red: '#ff0000',
-  yellow: '#ffa414',
+  gray: 'var(--color-text-tertiary)',
+  blue: 'var(--color-primary-text)',
+  green: 'var(--color-success-text)',
+  red: 'var(--color-error-text)',
+  yellow: 'var(--color-warning-text)',
 };
 
 class TaskTime extends Component<any, any> {
@@ -381,12 +382,16 @@ class TaskTime extends Component<any, any> {
     return (
       <div className="detailTime flexRow">
         <div className="mRight10 detailTimeIcon">
-          <i
-            className={cx(
-              { 'icon-watch_later': status === TASK_STATUS.nostart },
-              { 'icon-go_out': status === TASK_STATUS.processing },
-              { 'icon-check_circle': status === TASK_STATUS.completed },
-            )}
+          <Icon
+            icon={
+              status === TASK_STATUS.nostart
+                ? 'watch_later'
+                : status === TASK_STATUS.processing
+                  ? 'go_out'
+                  : status === TASK_STATUS.completed
+                    ? 'check_circle'
+                    : ''
+            }
           />
         </div>
         <div className="detailTimeLabel">

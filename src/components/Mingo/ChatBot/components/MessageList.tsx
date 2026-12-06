@@ -12,7 +12,7 @@ import cx from 'classnames';
 import { findLast, findLastIndex, includes, isEmpty, isFunction, last } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { BgIconButton, Checkbox, ScrollView, Skeleton } from 'ming-ui';
+import { Icon, BgIconButton, Checkbox, ScrollView, Skeleton } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import GetHelp from 'src/components/GetHelp';
 import previewAttachments, { transformQiniuUrl } from 'src/components/previewAttachments/previewAttachments';
@@ -39,11 +39,8 @@ const MessageListWrap = styled(ScrollView)`
     width: 100%;
     margin: 0 auto;
     padding: var(--space-5) 0 30px;
-    @supports selector(:has(*)) {
-      > *:not(.noPaddingBottom):not(:has(~ *:not(.noPaddingBottom))) {
-        min-height: calc(100vh - 336px);
-        min-height: calc(100dvh - 336px);
-      }
+    > *:not(.noPaddingBottom):not(:has(~ *:not(.noPaddingBottom))) {
+      min-height: calc(100dvh - 336px);
     }
   }
   &.isMobile {
@@ -1081,7 +1078,7 @@ function MessageList(
           ref={scrollToBottomRef}
           onClick={() => scrollToBottom()}
         >
-          <i className="icon icon-arrow_back"></i>
+          <Icon icon="arrow_back" />
         </ScrollToBottom>
       </div>
     </MessageListWrap>

@@ -374,7 +374,7 @@ export default class Header extends Component<any, any> {
           <header className="flexRow workflowStepHeader">
             {this.renderRefreshBtn()}
             <div className="workflowStepIcon" style={{ background: app.iconColor }}>
-              <SvgIcon url={app.iconUrl} fill="#fff" size={20} addClassName="mTop1" />
+              <SvgIcon url={app.iconUrl} fill="var(--color-white)" size={20} addClassName="mTop1" />
             </div>
             <div className="flex mLeft10 mRight30 Font17 bold overflow_ellipsis" title={`${app.name} · ${processName}`}>
               {`${app.name} · ${processName}`}

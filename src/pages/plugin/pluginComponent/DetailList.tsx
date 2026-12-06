@@ -38,7 +38,7 @@ const ListWrapper = styled.div`
       line-height: 24px;
       padding: 0px var(--space-2);
       background: var(--color-success-bg);
-      border-radius: 36px;
+      border-radius: var(--radius-pill);
       color: var(--color-success-text);
       font-weight: 600;
       font-size: var(--font-xs);

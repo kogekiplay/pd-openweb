@@ -97,7 +97,7 @@ export default function SelectAppDialog(props) {
                     }}
                   >
                     <div className="appIcon" style={{ background: item.iconColor }}>
-                      <SvgIcon url={item.iconUrl} fill="#fff" size={20} />
+                      <SvgIcon url={item.iconUrl} fill="var(--color-white)" size={20} />
                     </div>
                     <div className="mLeft15 flexRow flex appName h100 alignItemsCenter">
                       <div className="flex overflow_ellipsis">{item.appName}</div>

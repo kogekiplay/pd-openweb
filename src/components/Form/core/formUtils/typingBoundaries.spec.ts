@@ -296,16 +296,17 @@ assert.equal(
   '[{"accountId":"other","fullname":"Other"}]',
 );
 assert.equal(utils.handleDotAndRound({ type: 6, dot: 2, advancedSetting: { roundtype: '2' } }, '-1.236'), '-1.24');
+const formula = loadModule(path.join(__dirname, 'newFormula.ts')) as Pick<FormUtils, 'parseNewFormula'>;
 const formulaControl = {
   type: 31,
   dot: 2,
   dataSource: '$number$+1',
   advancedSetting: { nullzero: '1', roundtype: '2' },
 };
-assert.deepEqual(utils.parseNewFormula([{ controlId: 'number', type: 6, value: '2.5' }], formulaControl), {
+assert.deepEqual(formula.parseNewFormula([{ controlId: 'number', type: 6, value: '2.5' }], formulaControl), {
   result: 3.5,
 });
-assert.deepEqual(utils.parseNewFormula([], { ...formulaControl, advancedSetting: { nullzero: '0', roundtype: '2' } }), {
+assert.deepEqual(formula.parseNewFormula([], { ...formulaControl, advancedSetting: { nullzero: '0', roundtype: '2' } }), {
   columnIsUndefined: true,
 });
 assert.equal(

@@ -10,7 +10,7 @@ const AddWorksheetBtn = styled.div`
   padding: 0 var(--space-3);
   min-width: 88px;
   height: 36px;
-  border-radius: 36px;
+  border-radius: var(--radius-pill);
   font-size: var(--font-md);
   font-weight: 700;
   color: var(--color-text-inverse);

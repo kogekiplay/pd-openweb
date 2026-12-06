@@ -13,7 +13,7 @@ import { emitter } from 'src/utils/common';
 const WrapPopup = styled.div`
   width: 620px;
   background: var(--color-background-primary);
-  box-shadow: 0px 2px 9px 1px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-lg);
   border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) var(--radius-sm);
   padding: 18px;
   .controlCon {

@@ -3,7 +3,6 @@
 const MOBILE_BREAKPOINT = '768px';
 
 export const PageWrap = styled.div`
-  min-height: 100vh;
   min-height: 100dvh;
   width: 100%;
   box-sizing: border-box;

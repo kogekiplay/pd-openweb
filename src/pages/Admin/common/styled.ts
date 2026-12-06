@@ -229,7 +229,7 @@ export const BillInfoWrap = styled.div`
     background-color: var(--color-warning-solid);
     color: var(--color-white);
     line-height: 24px;
-    border-radius: 12px;
+    border-radius: var(--radius-pill);
   }
 
   .recordItem {

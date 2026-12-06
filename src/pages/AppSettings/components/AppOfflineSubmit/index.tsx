@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import _ from 'lodash';
 import Trigger from '@rc-component/trigger';
-import { Button, Dialog, Input, LoadDiv, Menu, MenuItem, ScrollView, Support, SvgIcon, Switch } from 'ming-ui';
+import { Icon, Button, Dialog, Input, LoadDiv, Menu, MenuItem, ScrollView, Support, SvgIcon, Switch } from 'ming-ui';
 import appManagementAjax from 'src/api/appManagement';
 import homeAppAjax from 'src/api/homeApp';
 import AppSettingHeader from '../AppSettingHeader';
@@ -87,7 +87,7 @@ export default function AppOfflineSubmit(props) {
     return (
       <div className="menuWrapper">
         <div className="searchWrapper flexRow">
-          <i className="icon icon-search" />
+          <Icon icon="search" />
           <Input
             autoFocus
             placeholder={_l('搜索')}
@@ -102,7 +102,7 @@ export default function AppOfflineSubmit(props) {
               <MenuItem iconAtEnd key={item.workSheetId} onClick={() => addOfflineItem(item.workSheetId)}>
                 <span className="flex ellipsis Block">{item.workSheetName}</span>
                 {_.includes(offlineItemIds, item.workSheetId) && (
-                  <i className="icon icon-done Font18 TxtMiddle mLeft10" />
+                  <Icon icon="done" className="Font18 TxtMiddle mLeft10" />
                 )}
               </MenuItem>
             );
@@ -131,7 +131,7 @@ export default function AppOfflineSubmit(props) {
               popup={renderSheetList}
             >
               <Button className="mLeft20 pLeft20 pRight20" type="primary" radius>
-                <i className="icon icon-plus Font12 mRight5" />
+                <Icon icon="plus" className="Font12 mRight5" />
                 {_l('离线提交')}
               </Button>
             </Trigger>
@@ -184,17 +184,14 @@ export default function AppOfflineSubmit(props) {
                     <Switch checked={status === 1} onClick={() => editOfflineItemStatus(worksheetId, status)} />
                   </div>
                   <div className="action">
-                    <i
-                      className="icon icon-trash Hand Font20"
-                      onClick={() => {
+                    <Icon icon="trash" className="Hand Font20" onClick={() => {
                         Dialog.confirm({
                           className: 'deleteOfflineItemDialog',
                           title: _l('是否确认删除？'),
                           okText: _l('删除'),
                           onOk: () => editOfflineItemStatus(worksheetId, 2),
                         });
-                      }}
-                    />
+                      }} />
                   </div>
                 </div>
               );

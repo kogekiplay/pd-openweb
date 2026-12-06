@@ -53,7 +53,7 @@ const CascaderSearchSelectWrap = styled.ul`
     padding: 0 var(--space-3);
     flex-wrap: wrap;
     &:hover {
-      background: rgba(0, 0, 0, 0.06);
+      background: var(--color-overlay-ink-6);
     }
     &.active {
       background: var(--color-primary-transparent);

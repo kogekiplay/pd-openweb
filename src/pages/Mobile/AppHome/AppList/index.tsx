@@ -49,7 +49,7 @@ class AppList extends Component<any, any> {
         >
           <div className="myAppItemDetail TxtCenter Relative" style={{ backgroundColor: data.iconColor }}>
             {data.iconUrl ? (
-              <SvgIcon url={data.iconUrl} fill="#fff" size={32} addClassName="mTop12" />
+              <SvgIcon url={data.iconUrl} fill="var(--color-white)" size={32} addClassName="mTop12" />
             ) : (
               <Icon icon={data.icon} className="Font30" />
             )}

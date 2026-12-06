@@ -13,6 +13,7 @@ import { getOptions, handleAdvancedSettingChange } from '../../../../util/settin
 import { DynamicInput, OtherField, SelectOtherField } from '../components';
 import type { DynamicInputProps, DynamicValueSource } from '../dynamicTypes';
 import { OptionControl } from '../styled';
+import { Icon } from 'ming-ui';
 
 export const DefaultOptionSetting = styled(SettingItem)`
   .holder {
@@ -69,7 +70,7 @@ export const DefaultOptionsMenu = styled(DropdownContent)`
     }
   }
   .emptyOption {
-    border-top: 1px solid rgba(0, 0, 0, 0.09);
+    border-top: 1px solid var(--color-overlay-ink-9);
     height: 0;
     margin: 6px 0;
   }
@@ -86,8 +87,7 @@ export default function DefaultOptions(props: DynamicInputProps) {
   if (from === DYNAMIC_FROM_MODE.FAST_FILTER && _.get(data, 'advancedSetting.shownullitem') === '1') {
     options = [
       {
-        // color: '#C9E6FC',
-        hide: false,
+          hide: false,
         index: 0,
         isDeleted: false,
         key: 'isEmpty',
@@ -221,7 +221,7 @@ export default function DefaultOptions(props: DynamicInputProps) {
                         ) : (
                           <div className="text overflow_ellipsis">{value}</div>
                         )}
-                        {checked && <i className="icon-done"></i>}
+                        {checked && <Icon icon="done" />}
                       </div>
                       {isEmpty && <div className="emptyOption" />}
                     </Fragment>
@@ -257,13 +257,10 @@ export default function DefaultOptions(props: DynamicInputProps) {
                       ) : (
                         <div className="text overflow_ellipsis">{option?.value || _l('已删除')}</div>
                       )}
-                      <i
-                        className="icon-close"
-                        onClick={e => {
+                      <Icon icon="close" onClick={e => {
                           e.stopPropagation();
                           removeItem({ cid, rcid, staticValue });
-                        }}
-                      ></i>
+                        }} />
                     </OptionControl>
                   );
                 }

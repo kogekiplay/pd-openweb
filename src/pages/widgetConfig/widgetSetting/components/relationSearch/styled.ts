@@ -13,7 +13,7 @@ export const AddRelate = styled.div`
     margin-top: 40px;
     min-height: 300px;
     border: 1px solid var(--color-border-primary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     padding: var(--space-5) 18px;
     .relateWarning {
       height: 44px;

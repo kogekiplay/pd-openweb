@@ -13,7 +13,7 @@ const Tag = styled.div`
   background-color: var(--tag-bg);
   border: 1px solid var(--color-border-tertiary);
   padding: 6px 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-pill);
   max-width: 360px;
   height: 24px;
   display: flex;

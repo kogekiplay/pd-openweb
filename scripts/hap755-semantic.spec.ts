@@ -111,7 +111,7 @@ function nodes(tree) {
 }
 test('DataFormat: concurrent real requests and rejection drain pending, duplicates do not add pending', async () => {
   const requests = [];
-  const Class = load('src/components/Form/core/DataFormat.ts', {
+  const Class = load('src/components/Form/core/DataFormatBase.ts', {
     'worksheet/common/WorkSheetFilter/util': { getFilter: ({ control }) => [{ controlId: control.controlId }] },
     './formUtils/helper': { getItemFilters: data => data },
     './formUtils': { checkRuleLocked: () => false },

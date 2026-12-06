@@ -80,7 +80,7 @@ export default class CountDown extends Component<CountDownProps, CountDownState>
     let diffDays = moment(endTime).diff(moment(), 'days');
 
     if (diffTime < 0) {
-      clearInterval(timer);
+      clearInterval(timer!);
     }
 
     this.setState({

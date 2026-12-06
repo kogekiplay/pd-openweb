@@ -291,10 +291,9 @@ export default function MobileTable(props: MobileTableProps) {
                   expandHeader: isExpand,
                 })}
               >
-                <i
-                  className={`icon ${
-                    expandRowIndex === index ? 'icon-unfold_less' : 'icon-unfold_more'
-                  } LineHeight40 mRight10 Font17`}
+                <Icon
+                  icon={expandRowIndex === index ? 'unfold_less' : 'unfold_more'}
+                  className="LineHeight40 mRight10 Font17"
                   onClick={() => {
                     setRandom(Date.now());
                     setExpandRowIndex(!isExpand ? index : undefined);
@@ -315,7 +314,7 @@ export default function MobileTable(props: MobileTableProps) {
                   <Fragment>
                     {(allowcancel || /^temp/.test(rowid)) && (
                       <div className="delete pTop3" onClick={() => deleteRecord(rowid)}>
-                        <i className="icon icon-trash Red Font18" />
+                        <Icon icon="trash" className="Red Font18" />
                       </div>
                     )}
                   </Fragment>
@@ -399,7 +398,7 @@ export default function MobileTable(props: MobileTableProps) {
                     deleteRecord(row.rowid ?? '');
                   }}
                 >
-                  <i className="icon icon-trash Font16 Red"></i>
+                  <Icon icon="trash" className="Font16 Red" />
                   <span
                     className={cx({ Red: _.some(controls, v => cellErrors[(row.rowid ?? '') + '-' + v.controlId]) })}
                   >
@@ -414,7 +413,7 @@ export default function MobileTable(props: MobileTableProps) {
                     deleteRecord(row.rowid ?? '');
                   }}
                 >
-                  <i className="icon icon-trash Font16 Red"></i>
+                  <Icon icon="trash" className="Font16 Red" />
                 </div>
               ) : showNumber ? (
                 i + 1
