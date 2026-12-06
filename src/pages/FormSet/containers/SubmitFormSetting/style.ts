@@ -38,7 +38,7 @@ export const Con = styled.div`
     width: 100%;
     padding: var(--space-6) var(--space-4);
     background: var(--color-background-primary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--color-border-secondary);
     display: flex;
     align-items: center;
@@ -184,7 +184,7 @@ export const Con = styled.div`
 export const Wrap = styled.div`
   width: 340px;
   background: var(--color-background-primary);
-  box-shadow: 0px 3px 12px 1px rgba(0, 0, 0, 0.1607843137254902);
+  box-shadow: var(--shadow-lg);
   border-radius: var(--radius-sm);
   padding: var(--space-4);
   p {

@@ -1,6 +1,7 @@
 import React, { Fragment } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import { Drawer } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -13,8 +14,21 @@ import * as actions from './redux/actions/columnRules';
 import * as columnRules from './redux/actions/columnRules';
 import RuleItem from './RuleItem';
 
-class ColumnRulesCon extends React.Component<any, any> {
-  constructor(props) {
+type Rule = { ruleId?: string | undefined; type?: number | undefined; [key: string]: any };
+interface ColumnRulesProps {
+  columnRulesListData: Rule[];
+  selectRules?: Rule | undefined;
+  activeTab: number;
+  saveLoading: boolean;
+  clearColumnRules: typeof actions.clearColumnRules;
+  updateActiveTab: typeof actions.updateActiveTab;
+  grabControlRules: typeof actions.grabControlRules;
+  addColumnRules: typeof actions.addColumnRules;
+  saveControlRules: typeof actions.saveControlRules;
+}
+
+class ColumnRulesCon extends React.Component<ColumnRulesProps, { focusedRuleNameId: string | undefined }> {
+  constructor(props: ColumnRulesProps) {
     super(props);
     this.state = {
       focusedRuleNameId: '',
@@ -58,7 +72,7 @@ class ColumnRulesCon extends React.Component<any, any> {
           itemKey="ruleId"
           helperClass="columnRuleSortableList"
           canDrag={!focusedRuleNameId}
-          onSortEnd={newItems => grabControlRules(newItems)}
+          onSortEnd={newItems => (grabControlRules as unknown as (rules: Rule[]) => void)(newItems)}
           renderItem={({ item }) => (
             <div className="ruleDrabItemContainer">
               <div className={cx('grabIcon')}>
@@ -175,6 +189,6 @@ const mapStateToProps = (state: RootState) => ({
   activeTab: state.formSet.activeTab,
   saveLoading: state.formSet.saveLoading,
 });
-const mapDispatchToProps = dispatch => bindActionCreators({ ...actions, ...columnRules }, dispatch);
+const mapDispatchToProps = (dispatch: Dispatch) => bindActionCreators({ ...actions, ...columnRules }, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(ColumnRulesCon);

@@ -14,9 +14,11 @@ import 'rc-trigger/assets/index.css';
 
 const ClickAwayable = ClickAway;
 const Box = styled.span`
-  color: ${props => (props.isBranch ? 'var(--color-text-secondary)' : 'rgba(255, 255, 255, 0.8)')};
+  color: ${props => (props.isBranch ? 'var(--color-text-secondary)' : 'var(--color-white)')};
+  opacity: ${props => (props.isBranch ? 1 : 0.85)};
   &:hover {
-    color: ${props => (props.isBranch ? 'var(--color-primary)' : '#fff')};
+    color: ${props => (props.isBranch ? 'var(--color-primary)' : 'var(--color-white)')};
+    opacity: 1;
   }
 `;
 

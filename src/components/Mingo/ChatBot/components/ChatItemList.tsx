@@ -247,7 +247,7 @@ function ChatHistoryItem({
         }
       >
         <span className="operateIcon" onClick={e => e.stopPropagation()}>
-          <i className="icon icon-more_horiz Font18 textTertiary Hand" />
+          <Icon icon="more_horiz" className="Font18 textTertiary Hand" />
         </span>
       </Trigger>
     );
@@ -257,7 +257,7 @@ function ChatHistoryItem({
     return (
       <Fragment>
         <span className="operateIcon" onClick={() => setMobileMenuVisible(true)}>
-          <i className="icon icon-more_horiz Font18 textTertiary Hand" />
+          <Icon icon="more_horiz" className="Font18 textTertiary Hand" />
         </span>
         <PopupWrapper
           visible={mobileMenuVisible}
@@ -337,7 +337,7 @@ export default function ChatItemList(props) {
         <div className="header t-flex t-items-center t-space-between">
           <div className="title">{_l('历史记录')}</div>
           <div className="closeIcon Hand t-flex t-items-center t-justify-center Hand">
-            <i className="icon icon-close" onClick={onClose}></i>
+            <Icon icon="close" onClick={onClose} />
           </div>
         </div>
       )}

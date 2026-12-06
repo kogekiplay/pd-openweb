@@ -73,7 +73,7 @@ const Wrapper = styled.div`
       line-height: 32px;
       padding: 0 var(--space-3);
       cursor: pointer;
-      color: rgba(0, 0, 0, 0.85);
+      color: var(--color-text-primary);
       &:hover {
         color: var(--color-primary-text);
       }
@@ -118,7 +118,7 @@ const OptionItem = styled.div`
     font-size: var(--font-lg);
     cursor: pointer;
     &:hover {
-      color: #f00;
+      color: var(--color-error);
     }
   }
 

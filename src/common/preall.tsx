@@ -281,7 +281,7 @@ const getGlobalMeta = ({
     // 设置语言
     $('body').attr('id', lang);
 
-    if (window.shareState.shareId) {
+    if (window.shareState.shareId || allowNotLogin) {
       initThemeMode();
     }
 

@@ -12,7 +12,7 @@ const AppIcon = styled.div`
   justify-content: center;
   align-items: center;
   background-color: ${({ color }) => color};
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   width: 38px;
   height: 38px;
 `;
@@ -99,7 +99,7 @@ export default function AppTrash(props) {
                     ? app.iconUrl
                     : `${md.global.FileStoreConfig.pubHost}/customIcon/${app.iconUrl}.svg`
                 }
-                fill="#fff"
+                fill="var(--color-white)"
                 size={24}
                 className="InlineBlock"
               />

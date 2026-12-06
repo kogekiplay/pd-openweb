@@ -28,9 +28,9 @@ const wrapStyles = `
   .searchRecordSign {
     width: 48px;
     height: 16px;
-    background: rgba(255, 147, 0, 0.3);
+    background: var(--color-warning-bg);
     border: 1px solid var(--color-warning);
-    border-radius: 100%;
+    border-radius: var(--radius-circle);
     position: absolute;
     top: 24px;
     left: -6px;
@@ -120,8 +120,8 @@ const PinCardCon = styled.div`
 function getTagColor(tagType, colorControl, record = {}) {
   if (tagType === '1') {
     return {
-      color: '#fff',
-      bgColor: '#151515',
+      color: 'var(--color-white)',
+      bgColor: 'var(--color-black)',
     };
   } else if (tagType === '2') {
     try {
@@ -132,11 +132,17 @@ function getTagColor(tagType, colorControl, record = {}) {
       }
 
       const activeOption = colorControl.options.find(c => c.key === activeKey);
-      const color = colorControl.enumDefault2 === 0 ? '#fff' : activeOption.color;
+      if (colorControl.enumDefault2 === 0) {
+        return {
+          bgColor: 'var(--color-white)',
+          color: 'var(--color-black)',
+        };
+      }
+      const color = activeOption.color;
 
       return {
         bgColor: color,
-        color: new TinyColor(color).isLight() ? '#151515' : '#fff',
+        color: new TinyColor(color).isLight() ? 'var(--color-black)' : 'var(--color-white)',
       };
     } catch (err) {
       console.log(err);
@@ -147,8 +153,8 @@ function getTagColor(tagType, colorControl, record = {}) {
     }
   } else {
     return {
-      color: '#151515',
-      bgColor: '#fff',
+      color: 'var(--color-black)',
+      bgColor: 'var(--color-white)',
     };
   }
 }

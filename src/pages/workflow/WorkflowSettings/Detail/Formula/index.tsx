@@ -4,7 +4,7 @@ import cx from 'classnames';
 import _, { get } from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
-import { Checkbox, Dropdown, LoadDiv, Radio, ScrollView } from 'ming-ui';
+import { Checkbox, Dropdown, Icon, LoadDiv, Radio, ScrollView } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { DateTime } from 'ming-ui/components/NewDateTimePicker';
 import flowNode from '../../../api/flowNode';
@@ -396,8 +396,9 @@ export default class Formula extends Component<any, any> {
                 controlName={data.fieldControlName}
               />
             </span>
-            <i
-              className="icon-delete actionControlDel colorPrimary"
+            <Icon
+              icon="delete"
+              className="actionControlDel colorPrimary"
               onClick={() =>
                 callback({
                   fieldNodeType: 0,
@@ -474,7 +475,7 @@ export default class Formula extends Component<any, any> {
               '如：可以将 2008/11/11 12:23 格式化为“日期”，以2008/11/11参与运算。+8h后，得到时间结果：2008/11/11 8:00',
             )}
           >
-            <i className="icon-help mLeft5" />
+            <Icon icon="help" className="mLeft5" />
           </Tooltip>
         </div>
 
@@ -891,7 +892,7 @@ export default class Formula extends Component<any, any> {
             <div className="Font13 textSecondary mTop5 flexRow alignItemsCenter">
               {_l('设置筛选条件，获得满足条件的数据。如果未设置筛选条件，则获取所有数据')}
               <Tooltip title={_l('请谨慎选择“他表字段”作为条件字段，可能因为数据同步更新延迟而导致结果非预期')}>
-                <i className="icon-info Font16 mLeft5 textTertiary" />
+                <Icon icon="info" className="Font16 mLeft5 textTertiary" />
               </Tooltip>
             </div>
             {data.filters.length ? (
@@ -913,7 +914,7 @@ export default class Formula extends Component<any, any> {
                   className="borderColorPrimary"
                   onClick={() => this.updateSource({ filters: [{ conditions: [[{}]], spliceType: 2 }] })}
                 >
-                  <i className="icon-add Font16" />
+                  <Icon icon="add" className="Font16" />
                   {_l('筛选条件')}
                 </span>
               </div>

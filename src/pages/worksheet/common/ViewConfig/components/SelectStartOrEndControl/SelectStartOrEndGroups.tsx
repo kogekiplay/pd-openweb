@@ -24,8 +24,8 @@ const WrapFragment = styled.div`
   .addMarkInput {
     background: var(--color-background-primary);
     /* 【和旁边的下拉框用同一个边框档】这个输入框就贴在「开始」那个字段选择器右边、
-       同样 36px 高。原先用的是 secondary(#ddecf8)，而抽屉里所有 antd 控件的边框
-       走的是 primary(#cbe0f0)——实测这一屏 4 个控件用 primary，只有它一个用 secondary，
+       同样 36px 高。原先用的是 secondary，而抽屉里所有 antd 控件的边框
+       走的是 primary——实测这一屏 4 个控件用 primary，只有它一个用 secondary，
        并排放着就是它比邻居浅一档。 */
     border: 1px solid var(--color-border-primary);
     opacity: 1;
@@ -258,7 +258,7 @@ export default function SelectStartOrEndGroups(props) {
                   }, 300);
                 }}
               >
-                <i className="icon icon-add Font16 mRight5"></i>
+                <Icon icon="add" className="Font16 mRight5" />
                 {_l('标签')}
               </span>
             )}
@@ -308,7 +308,7 @@ export default function SelectStartOrEndGroups(props) {
                         setVisible(false);
                       }}
                     >
-                      <i className={cx('icon textTertiary mRight12 Font16', 'icon-' + getIconByType(o.type))}></i>
+                      <Icon icon={getIconByType(o.type)} className="textTertiary mRight12 Font16" />
                       {o.controlName}
                     </div>
                   );
@@ -321,7 +321,7 @@ export default function SelectStartOrEndGroups(props) {
                   setVisible(false);
                 }}
               >
-                <i className={cx('icon mRight12 Font16 icon-plus')}></i>
+                <Icon icon="plus" className="mRight12 Font16" />
                 {_l('添加日期字段')}
               </div>
             </Wrap>
@@ -336,7 +336,7 @@ export default function SelectStartOrEndGroups(props) {
           }}
         >
           <span className="addCalendarcids Hand textSecondary pBottom5 mTop24 InlineBlock bold">
-            <i className="icon icon-add Font16 mRight5"></i>
+            <Icon icon="add" className="Font16 mRight5" />
             {_l('添加一组日期字段')}
           </span>
         </Trigger>

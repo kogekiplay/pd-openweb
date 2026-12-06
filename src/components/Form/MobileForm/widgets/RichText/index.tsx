@@ -1,4 +1,5 @@
 import { memo, useRef } from 'react';
+import type { MouseEvent } from 'react';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
@@ -17,7 +18,23 @@ const RichTextWrap = styled.div`
   }
 `;
 
-const RichTextWidget = props => {
+interface Props {
+  disabled?: boolean | undefined;
+  value?: string | undefined;
+  triggerCustomEvent: (type: string) => void;
+  type?: number | undefined;
+  flag?: string | undefined;
+  richTextControlCount?: number | undefined;
+  widgetStyle?: { titlelayout_app?: string } | undefined;
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  width?: number | undefined;
+  controlName?: string | undefined;
+  onChange: (value: string) => void;
+}
+
+const RichTextWidget = (props: Props) => {
   const {
     disabled,
     value,
@@ -48,10 +65,10 @@ const RichTextWidget = props => {
     }
   };
 
-  const handleClick = e => {
+  const handleClick = (e: MouseEvent<HTMLDivElement>) => {
     if (!disabled) return;
 
-    const target = e.target;
+    const target = e.target as HTMLImageElement;
 
     // 判断是否点击的是 img
     if (target && target.tagName === 'IMG') {

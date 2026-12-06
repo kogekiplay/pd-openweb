@@ -61,7 +61,7 @@ const WrapHeader = styled.div`
     height: 72px;
     background: var(--color-background-secondary);
     border: 1px solid var(--color-border-primary);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     line-height: 72px;
     padding: 0 var(--space-5);
   }
@@ -87,7 +87,7 @@ const Wrap = styled.div`
   .warnCon {
     padding: 5px 10px;
     color: var(--color-warning-text);
-    background: rgba(243, 180, 84, 0.1);
+    background: var(--color-warning-bg);
     border-radius: var(--radius-sm);
   }
 `;

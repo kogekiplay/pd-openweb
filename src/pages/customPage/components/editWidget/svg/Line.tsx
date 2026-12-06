@@ -14,11 +14,11 @@ export default (props: React.SVGProps<SVGSVGElement>) => (
           <path
             data-name="\u8DEF\u5F84 60034"
             d="M2.218 64.088L2 61.096l23.14-1.605 24.065-25.64 30.908 15-1.369 2.687-28.836-14-23.33 24.857z"
-            fill="#1677ff"
+            fill="var(--color-primary)"
           />
         </g>
       </g>
-      <path data-name="\u8DEF\u5F84 60032" d="M3.542 80.458V0H-.005v84h84v-3.542z" fill="#151515" />
+      <path data-name="\u8DEF\u5F84 60032" d="M3.542 80.458V0H-.005v84h84v-3.542z" fill="var(--color-text-primary)" />
     </g>
   </svg>
 );

@@ -235,7 +235,7 @@ export default function WorksheetItemTree({
                       )
                     : appInfo.iconUrl
                 }
-                fill="#fff"
+                fill="var(--color-white)"
               />
             </div>
             <div className="rowName">{editName && optimizedMap.app?.name ? optimizedMap.app.name : appInfo.name}</div>
@@ -281,7 +281,7 @@ export default function WorksheetItemTree({
                           ? buildCustomIconUrl(hasReason ? buildIconFileNameByStyle(item.icon, isLine) : item.icon)
                           : item.iconUrl
                       }
-                      fill="#757575"
+                      fill="var(--color-text-secondary)"
                     />
                   </div>
                 )}

@@ -5,7 +5,7 @@ import { ACTION_ID } from '../../enum';
 import { CreateNode, NodeOperate, WhiteNode } from '../components';
 
 export default class PBC extends Component<any, any> {
-  constructor(props) {
+  constructor(props: PBC['props']) {
     super(props);
   }
 
@@ -48,7 +48,7 @@ export default class PBC extends Component<any, any> {
     );
   }
 
-  openProcess = evt => {
+  openProcess = (evt: React.MouseEvent<HTMLElement>) => {
     const { item } = this.props;
 
     evt.stopPropagation();

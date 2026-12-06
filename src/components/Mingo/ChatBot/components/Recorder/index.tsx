@@ -2,6 +2,7 @@
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import mingoAjax from 'src/api/mingo';
 import Core from './Core';
 
@@ -194,17 +195,17 @@ const Recorder = forwardRef(
           )}
           {!error && loading && (
             <div className="recorderIcon t-flex t-content-center t-items-center">
-              <i className="icon icon-microphone"></i>
+              <Icon icon="microphone" />
             </div>
           )}
           {!!error && (
             <Fragment>
               <div className="error t-flex t-flex-row t-items-center t-flex-1">
-                <i className="icon icon-error1"></i>
+                <Icon icon="error1" />
                 {error}
               </div>
               <div className="recorderClose t-flex t-content-center t-items-center">
-                <i className="icon icon-close" onClick={onStop}></i>
+                <Icon icon="close" onClick={onStop} />
               </div>
             </Fragment>
           )}

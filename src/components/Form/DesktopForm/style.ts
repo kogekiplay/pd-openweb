@@ -1,5 +1,6 @@
 import _ from 'lodash';
 import styled from 'styled-components';
+import { normalizeLegacyNeutralTextColor } from 'src/utils/controlCommon';
 
 export const CustomFormItemControlWrap = styled.div`
   &.customFormItemControl {
@@ -74,6 +75,18 @@ export const CustomFormItemControlWrap = styled.div`
             ? 'border-color: var(--color-background-secondary) !important;background-color: var(--color-background-secondary) !important;'
             : ''}
       }
+      [data-theme='dark'] & {
+        ${props =>
+          !props.isCreated
+            ? 'border-color: var(--color-border-primary);background-color: var(--color-background-input);'
+            : ''}
+        &:hover {
+          ${props =>
+            !props.isCreated
+              ? 'border-color: var(--color-border-hover) !important;background-color: var(--color-background-input) !important;'
+              : ''}
+        }
+      }
     }
   }
 `;
@@ -114,7 +127,7 @@ ${({ item, showTitle }) =>
       return undefined;
     }}
     font-size: ${props => props.titleSize} !important;
-    color: ${props => props.titleColor} !important;
+    color: ${props => normalizeLegacyNeutralTextColor(props.titleColor, 'var(--color-text-primary)')} !important;
     ${props => props.titleStyle || ''};
   }
   .requiredBtnBox .customFormItemLoading {

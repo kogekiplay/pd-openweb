@@ -22,7 +22,7 @@
   .ant-tree-list-scrollbar {
     width: 6px !important;
     .ant-tree-list-scrollbar-thumb {
-      background: rgba(187, 187, 187, 0.8) !important;
+      background: var(--color-border-hover) !important;
     }
   }
 
@@ -301,7 +301,7 @@
 
   // antd 5 把目录树【选中态的实心蓝】画在 content-wrapper 的 ::before 上：
   //   .ant-tree.ant-tree-directory .ant-tree-treenode-selected .ant-tree-node-content-wrapper:before
-  //     { background: #1677ff }
+  //     { background: 主题主色 }
   // 不中和它，上面画在节点本身的浅蓝底会被这层盖住，又变回实心蓝。
   .ant-tree.ant-tree-directory .ant-tree-treenode-selected .ant-tree-node-content-wrapper::before {
     background: transparent !important;
@@ -356,7 +356,7 @@
   .departmentStatusWrap {
     display: inline-block;
     padding: 0px 10px;
-    border-radius: 22px;
+    border-radius: var(--radius-pill);
     background: var(--color-background-secondary);
   }
 }

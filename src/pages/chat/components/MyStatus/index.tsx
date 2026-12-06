@@ -49,7 +49,7 @@ const DialogWrap = styled(Dialog)`
       border-radius: var(--radius-sm);
       padding-left: var(--space-2);
       &:hover {
-        background: rgba(0, 0, 0, 0.04);
+        background: var(--color-background-hover);
       }
       img {
         width: 24px;
@@ -75,13 +75,13 @@ const DialogWrap = styled(Dialog)`
       }
     }
     &.active {
-      background: rgba(25, 150, 239, 0.03);
+      background: var(--color-primary-transparent-light);
       border: 1px solid var(--color-primary-focus);
       .editIcon {
         display: block !important;
       }
       &:hover {
-        background: rgba(25, 150, 239, 0.03);
+        background: var(--color-primary-transparent-light);
         border: 1px solid var(--color-primary-focus);
         .transparentBg {
           background: transparent;

@@ -10,7 +10,30 @@ import './index.less';
 // 新用户加入企业必填字段
 
 class DialogSettingInviteRules extends React.Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<
+    {
+      projectId?: string | null | undefined;
+      showDialogSettingInviteRules: boolean;
+      setValue: (value: { showDialogSettingInviteRules: boolean; ischage?: boolean }) => void;
+      updateAllowProjectCodeJoin?: (allow: boolean | undefined) => void;
+    } & Record<string, ApiPayload>
+  >;
+  declare state: Readonly<
+    {
+      regCode: string;
+      projectId?: string | null | undefined;
+      rulesData: Record<string, boolean>;
+      userAuditEnabled?: boolean;
+      allowProjectCodeJoin?: boolean;
+      userFillCompanyEnabled?: boolean;
+      userFillDepartmentEnabled?: boolean;
+      userFillJobEnabled?: boolean;
+      userFillWorkSiteEnabled?: boolean;
+      userFillJobNumberEnabled?: boolean;
+    } & Record<string, ApiPayload>
+  >;
+
+  constructor(props: DialogSettingInviteRules['props']) {
     super(props);
     this.state = {
       regCode: '', //企业号

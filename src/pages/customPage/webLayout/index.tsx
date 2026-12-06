@@ -315,13 +315,17 @@ function WebLayout(props) {
         id="componentsWrap"
         style={{
           backgroundColor,
-          '--title-color': bgIsDark ? '#ffffffcc' : 'var(--color-text-primary)',
-          '--icon-color': bgIsDark ? '#ffffffcc' : 'var(--color-text-tertiary)',
-          '--bg-color': bgIsDark ? '#e6e6e633' : 'var(--color-border-secondary)',
-          '--auxiliaryLine-color': bgIsDark ? 'rgb(255 255 255 / 10%)' : 'var(--color-overlay-ink-2)',
+          '--title-color': bgIsDark ? 'var(--color-on-app-paper-80, var(--color-white))' : 'var(--color-text-primary)',
+          '--icon-color': bgIsDark ? 'var(--color-on-app-paper-80, var(--color-white))' : 'var(--color-text-tertiary)',
+          '--bg-color': bgIsDark ? 'var(--color-on-app-paper-30)' : 'var(--color-border-secondary)',
+          '--auxiliaryLine-color': bgIsDark ? 'var(--color-on-app-paper-30)' : 'var(--color-overlay-ink-2)',
           '--widget-color': pageConfig.widgetBgColor,
-          '--widget-title-color': widgetIsDark ? '#ffffffcc' : 'var(--color-text-primary)',
-          '--widget-icon-color': widgetIsDark ? '#ffffffcc' : 'var(--color-text-tertiary)',
+          '--widget-title-color': widgetIsDark
+            ? 'var(--color-on-app-paper-80, var(--color-white))'
+            : 'var(--color-text-primary)',
+          '--widget-icon-color': widgetIsDark
+            ? 'var(--color-on-app-paper-80, var(--color-white))'
+            : 'var(--color-text-tertiary)',
           '--widget-icon-hover-color': widgetIsDark ? 'var(--color-white)' : 'var(--color-primary)',
         }}
       >

@@ -36,8 +36,24 @@ const Wrap = styled.div`
   }
 `;
 
-class DoubleConfirmDialog extends React.Component<any, any> {
-  constructor(props) {
+type Confirmation = { confirmMsg?: string; cancelName?: string; sureName?: string };
+type DialogInfo = { doubleConfirm?: Confirmation; advancedSetting?: Record<string, string> };
+interface DialogProps {
+  info: DialogInfo;
+  cloneInfo?: DialogInfo | undefined;
+  visible?: boolean | undefined;
+  onCancel: () => void;
+  onChange: (info: DialogInfo) => void;
+}
+interface DialogState {
+  doubleConfirm: Confirmation;
+  advancedSetting?: Record<string, string> | undefined;
+  visible?: boolean | undefined;
+  showApprovalTemplate?: boolean;
+}
+
+class DoubleConfirmDialog extends React.Component<DialogProps, DialogState> {
+  constructor(props: DialogProps) {
     super(props);
     const { info = {} } = props;
     this.state = {
@@ -52,7 +68,7 @@ class DoubleConfirmDialog extends React.Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: DialogProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (!_.isEqual(prevProps.info, this.props.info)) {
         const { info } = this.props;
@@ -283,7 +299,7 @@ class DoubleConfirmDialog extends React.Component<any, any> {
               description={_l('预置常用项作为模板，帮助操作人快捷填写')}
               keys={[{ key: 'template', text: _l('模板') }]}
               opinionTemplate={{ opinions: safeParse(remarkoptions), inputType: remarktype === '1' ? 2 : 1 }}
-              onSave={data => {
+              onSave={(data: { inputType: number; opinions: unknown[] }) => {
                 this.setState({
                   advancedSetting: {
                     ...advancedSetting,

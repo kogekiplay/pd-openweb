@@ -29,7 +29,7 @@ const Con = styled.div`
 const Header = styled.div`
   height: 50px;
   background: var(--color-background-primary);
-  box-shadow: 0px 1px 5px 0px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-sm);
   flex-shrink: 0;
   padding: 0 var(--space-4);
   display: flex;
@@ -59,8 +59,8 @@ const PreviewAndEditor = styled.div`
 
 const Card = styled.div`
   background: var(--color-background-primary);
-  border-radius: 10px;
-  box-shadow: 0px 1px 5px 0px rgba(0, 0, 0, 0.08);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
   overflow-y: auto;
 `;
 

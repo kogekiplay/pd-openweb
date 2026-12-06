@@ -70,10 +70,52 @@ const Wrap = styled.div`
   }
 `;
 
+interface SheetOption {
+  workSheetId: string;
+  workSheetName: string;
+  iconUrl: string;
+}
+interface AggregateSheetOption {
+  worksheetId: string;
+  name?: string | undefined;
+  aggTableTaskStatus: number;
+  taskStatus: string;
+}
+interface SheetViewOption {
+  worksheetId?: string | undefined;
+  viewId: string;
+  name?: string | undefined;
+}
+interface SheetViews {
+  views?: SheetViewOption[];
+  show?: boolean;
+  loading?: boolean;
+}
+
 export default class SheetModal extends Component<any, any> {
+  declare props: Readonly<
+    {
+      appId: string;
+      projectId: string;
+      appType?: number | undefined;
+      viewId?: string | null | undefined;
+      worksheetInfo: { views?: SheetViewOption[] | undefined; worksheetId?: string | undefined };
+      onChange: (worksheetId: string, viewId: ApiPayload, appType: number) => void;
+      onChangeDialogVisible: (visible: boolean) => void;
+    } & Record<string, ApiPayload>
+  >;
+  declare state: Readonly<
+    {
+      appId: string;
+      views?: SheetViewOption[] | undefined;
+      viewsData: Record<string, SheetViews>;
+      sheets: SheetOption[];
+      aggregationSheets: AggregateSheetOption[];
+    } & Record<string, ApiPayload>
+  >;
   declare hideAggregation: boolean;
 
-  constructor(props) {
+  constructor(props: SheetModal['props']) {
     super(props);
     this.state = {
       myApps: [],
@@ -152,7 +194,9 @@ export default class SheetModal extends Component<any, any> {
       .then(data => {
         const { content } = data;
         this.setState({
-          aggregationSheets: content.filter(n => n.aggTableTaskStatus !== 0 && n.taskStatus !== 'ERROR'),
+          aggregationSheets: content.filter(
+            (n: AggregateSheetOption) => n.aggTableTaskStatus !== 0 && n.taskStatus !== 'ERROR',
+          ),
           aggregationSheetsLoading: false,
         });
       });
@@ -207,7 +251,7 @@ export default class SheetModal extends Component<any, any> {
       alert(activeKey === 'workSheet' ? _l('请选择一个工作表和视图') : _l('请选择一个聚合表'), 3);
     }
   };
-  renderWorkSheetItem(sheet) {
+  renderWorkSheetItem(sheet: SheetOption) {
     const { newWorksheetId } = this.state;
     const isActive = newWorksheetId === sheet.workSheetId;
 
@@ -239,7 +283,7 @@ export default class SheetModal extends Component<any, any> {
       </Fragment>
     );
   }
-  renderAggregationSheetItem(sheet) {
+  renderAggregationSheetItem(sheet: AggregateSheetOption) {
     const { newWorksheetId } = this.state;
     const isActive = newWorksheetId === sheet.worksheetId;
     return (
@@ -311,9 +355,9 @@ export default class SheetModal extends Component<any, any> {
               onChange={value => {
                 this.setState({ appId: value, sheets: [], aggregationSheets: [] });
                 if (activeKey === 'workSheet') {
-                  this.getSheets(value);
+                  this.getSheets(value!);
                 } else {
-                  this.getAggregationSheetList(value);
+                  this.getAggregationSheetList(value!);
                 }
               }}
             />

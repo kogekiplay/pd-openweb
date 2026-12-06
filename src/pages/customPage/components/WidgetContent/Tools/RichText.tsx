@@ -6,7 +6,12 @@ import { TabsSettingPopover } from './styled.js';
 
 let isEdit = false;
 
-export default props => {
+export default (props: {
+  toolItem: { icon: string; type: string };
+  highlight?: boolean | undefined;
+  widget: { componentConfig?: { showType?: number }; editRichText?: boolean | undefined };
+  handleToolClick: (type: string, config: { componentConfig?: { showType: number }; editRichText?: boolean }) => void;
+}) => {
   const { toolItem, highlight, widget } = props;
   const { icon, type } = toolItem;
   const { componentConfig = {}, editRichText } = widget;

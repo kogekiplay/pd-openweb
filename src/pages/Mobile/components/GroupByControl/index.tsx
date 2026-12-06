@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import cx from 'classnames';
 import { find, includes } from 'lodash';
 import _ from 'lodash';
@@ -72,7 +74,26 @@ const IconWrap = styled.div`
   }
 `;
 
-function ControlContent(props) {
+type ControlContentProps = {
+  control?: FormControl | undefined;
+  groupKey?: string | number | undefined;
+  name?: string | undefined;
+  groupEmptyName: string;
+  canFold?: boolean | undefined;
+};
+
+type GroupByControlProps = Omit<ControlContentProps, 'groupEmptyName'> & {
+  className?: string | undefined;
+  folded?: boolean | undefined;
+  style?: CSSProperties | undefined;
+  count?: number | undefined;
+  onFold?: ((fold: boolean) => void) | undefined;
+  view?: object | undefined;
+  customEmptyName?: string | undefined;
+  [key: string]: unknown;
+};
+
+function ControlContent(props: ControlContentProps) {
   const { control = {}, groupKey, name, groupEmptyName } = props;
 
   if (String(groupKey) === '-1') {
@@ -89,7 +110,7 @@ function ControlContent(props) {
   );
 
   if (isOptions && control.enumDefault2 === 1) {
-    const color = (find(control.options || [], v => v.key === groupKey) || {}).color;
+    const color = (find(control.options || [], v => v.key === groupKey) || {} as { color?: string }).color;
 
     return (
       <div className="controlContent">
@@ -144,7 +165,7 @@ ControlContent.propTypes = {
   canFold: PropTypes.bool,
 };
 
-export default function GroupByControl(props) {
+export default function GroupByControl(props: GroupByControlProps) {
   const {
     className,
     folded,

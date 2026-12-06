@@ -1,53 +1,39 @@
 export const QUICK_ENTRY_CONFIG = [
   {
     icon: 'people_5',
-    color: '#00CB80',
+    color: 'var(--color-task)',
     title: _l('添加人员'),
     explain: _l('添加人员'),
     action: 'addPerson',
   },
   {
     icon: 'layers',
-    color: '#00BBD7',
+    color: 'var(--color-cyan)',
     title: _l('批量导入'),
     explain: _l('批量导入成员'),
     action: 'batchImport',
   },
   {
     icon: 'hr_structure',
-    color: '#435A65',
+    color: 'var(--color-hr)',
     title: _l('创建部门'),
     explain: _l('创建部门'),
     action: 'createDepartment',
   },
   {
     icon: 'settings',
-    color: '#1677ff',
+    color: 'var(--color-primary)',
     title: _l('设置组织管理员'),
     explain: _l('拥有后台操作的权限'),
     action: 'settingAdmin',
   },
   {
     icon: 'task_custom_mode_edit',
-    color: '#445A65',
+    color: 'var(--color-cyan-dark)',
     title: _l('完善组织信息'),
     explain: _l('可以上传组织 logo'),
     action: 'completeInfo',
   },
-  // {
-  //   icon: 'laptop_mac',
-  //   color: '#1677ff',
-  //   title: _l('客户端安装'),
-  //   explain: _l('为成员安装客户端'),
-  //   action: 'installDesktop',
-  // },
-  // {
-  //   icon: 'task_custom_phone_android',
-  //   color: '#1FCB80',
-  //   title: _l('App 安装'),
-  //   explain: _l('为成员安装 App'),
-  //   action: 'installApp',
-  // },
 ];
 
 export const UPLOAD_COUNT = [

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import cx from 'classnames';
 import styled from 'styled-components';
-import { Dialog, Dropdown } from 'ming-ui';
+import { Dialog, Dropdown, Icon } from 'ming-ui';
 import { quickSelectUser } from 'ming-ui/functions';
 import oauth2 from '../../../../api/oauth2';
 import CustomTextarea from '../CustomTextarea';
@@ -13,7 +13,7 @@ const Member = styled.span`
   vertical-align: top;
   margin-right: 10px;
   background: var(--color-background-secondary);
-  border-radius: 26px;
+  border-radius: var(--radius-pill);
   padding-right: 10px;
   position: relative;
   img {
@@ -143,16 +143,17 @@ export default props => {
             className={cx('actionControlMore', { colorPrimary: fromType !== 2 })}
             onClick={() => setShowDialog(true)}
           >
-            <i className="icon-lookup" />
+            <Icon icon="lookup" />
           </div>
         )}
 
         {!!authIdAccounts.length && (
           <Message className="Absolute flexRow pLeft12 pRight12 alignItemsCenter">
-            <i className="icon-lookup Font18 mRight10" />
+            <Icon icon="lookup" className="Font18 mRight10" />
             <span className="flex">{_l('查询账户')}</span>
-            <i
-              className="icon-cancel Font16 textSecondary hoverColorPrimary pointer"
+            <Icon
+              icon="cancel"
+              className="Font16 textSecondary hoverColorPrimary pointer"
               onClick={() => onChange({ authIdAccounts: [], authIdKeywords: '' })}
             />
           </Message>
@@ -194,11 +195,9 @@ export default props => {
               );
             })}
 
-            <i
-              className={cx(
-                'Font26 textSecondary hoverColorPrimary pointer',
-                users.length ? 'icon-task-folder-charge' : 'icon-task-add-member-circle',
-              )}
+            <Icon
+              icon={users.length ? 'task-folder-charge' : 'task-add-member-circle'}
+              className="Font26 textSecondary hoverColorPrimary pointer"
               onClick={selectUser}
             />
           </div>

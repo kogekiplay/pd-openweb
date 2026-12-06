@@ -4,7 +4,7 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon, SvgIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
-import { getTitleStyle } from 'src/utils/controlCommon';
+import { getTitleStyle, normalizeLegacyNeutralTextColor } from 'src/utils/controlCommon';
 import type { ControlAdvancedSetting, FormControl } from 'src/utils/controlTypes';
 import { isRelateRecordTableStore } from 'src/utils/subListStoreTypes';
 
@@ -147,7 +147,11 @@ export function renderTabs(props: SectionTabsProps) {
             <Tab
               key={i}
               titleStyle={titleStyle}
-              titleColor={control.advancedSetting.titlecolor}
+              titleColor={
+                control.advancedSetting.titlecolor
+                  ? normalizeLegacyNeutralTextColor(control.advancedSetting.titlecolor)
+                  : undefined
+              }
               title={control.controlName}
               className={cx('ellipsis sectionTabItem', activeControlId === control.controlId ? 'active' : '')}
               onClick={() => {

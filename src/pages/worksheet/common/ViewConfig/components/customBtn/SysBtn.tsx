@@ -68,7 +68,13 @@ const actions = [
   },
 ];
 
-export default function ActionBtn(props) {
+interface Props {
+  isListOption?: boolean | undefined;
+  data?: string[] | undefined;
+  onChange: (value: string) => void;
+}
+
+export default function ActionBtn(props: Props) {
   return (
     <React.Fragment>
       <p className="Bold textSecondary Font13 mTop25 mBottom0">{_l('系统操作')}</p>

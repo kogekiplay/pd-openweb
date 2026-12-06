@@ -12,8 +12,8 @@ import EditInput from './EditInput';
 const ControlTag = styled.div`
   line-height: 24px;
   padding: 0 var(--space-3);
-  border-radius: 16px;
-  background: #d8eeff;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-bg);
   color: var(--color-link-hover);
   border: 1px solid var(--color-primary-transparent);
 `;

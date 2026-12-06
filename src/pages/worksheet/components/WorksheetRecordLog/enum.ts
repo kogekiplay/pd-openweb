@@ -15,14 +15,14 @@ export const WFSTATUS_OPTIONS = [
   },
   {
     key: 'abort',
-    color: '#e8e8e8',
+    color: 'var(--color-border-secondary)',
     index: 3,
     enumDefault2: 1,
     value: _l('中止'),
   },
   {
     key: 'other',
-    color: 'rgba(33, 150, 243, 0.13)',
+    color: 'var(--color-primary-transparent)',
     index: 4,
     enumDefault2: 1,
     value: _l('其他'),

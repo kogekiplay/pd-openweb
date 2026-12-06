@@ -22,7 +22,15 @@ const Wrap = styled.div(
 `,
 );
 
-export default function ConnectAvator(props) {
+interface Props {
+  className?: string | undefined;
+  width?: number | undefined;
+  size?: number | undefined;
+  iconName?: string | undefined;
+  [key: string]: unknown;
+}
+
+export default function ConnectAvator(props: Props) {
   return (
     <Wrap className={props.className} width={props.width} height={props.width} size={props.size}>
       {props.iconName ? (

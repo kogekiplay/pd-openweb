@@ -23,7 +23,7 @@ const NotifierItem = styled.div`
   align-items: center;
   background: var(--color-background-secondary);
   padding-right: 10px;
-  border-radius: 24px;
+  border-radius: var(--radius-pill);
   max-width: 200px;
 `;
 
@@ -45,7 +45,7 @@ const AddNotifierBtn = styled.div`
 const InputWrap = styled(Input)`
   &.overLimit,
   &.overLimit.Input:focus {
-    border-color: #f00 !important;
+    border-color: var(--color-error) !important;
   }
 `;
 

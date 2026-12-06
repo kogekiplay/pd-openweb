@@ -13,7 +13,9 @@ const AttachmentsWrap = styled.div`
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding-bottom: var(--space-8);
+  padding-bottom: calc(var(--space-8) + constant(safe-area-inset-bottom));
+  padding-bottom: calc(var(--space-8) + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
   .empty {
     font-size: var(--font-md);
     color: var(--color-text-secondary);
@@ -47,7 +49,7 @@ const AttachmentsList = styled.div`
       bottom: 0;
       display: flex;
       border-radius: var(--radius-sm);
-      border: 1px solid rgba(0, 0, 0, 0.12);
+      border: 1px solid var(--color-border-primary);
       align-items: center;
       justify-content: center;
       overflow: hidden;
@@ -75,7 +77,7 @@ const Footer = styled.div`
   padding: 0 15px;
   .selectFile {
     height: 44px;
-    border-radius: 44px;
+    border-radius: var(--radius-pill);
     width: 100% !important;
     display: flex;
     align-items: center;

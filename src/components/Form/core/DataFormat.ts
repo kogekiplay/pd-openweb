@@ -176,12 +176,12 @@ export default class DataFormat {
 
   declare abortController?: AbortController | undefined;
   declare requestPool: ReturnType<typeof createRequestPool>;
-  /** key -> 防抖后的函数，debounceByKey 用它做缓存 */
-  declare debounceMap: Map<string, (...args: ControlValue[]) => void>;
-  declare debounceByKey: (fn: (...args: ControlValue[]) => void, wait: number) => (...args: ControlValue[]) => void;
-  // 返回值会被 await 后读（const res = await this.debounceGetFilterRowsData(...); if (!res ...)），
-  // 标 void 会报 TS1345「void 类型不能做真值判断」。
-  declare debounceGetFilterRowsData: (...args: ControlValue[]) => ControlValue;
+  declare debounceMap: Map<string, (...args: ControlValue[]) => Promise<ControlValue>>;
+  declare debounceByKey: (
+    fn: (...args: ControlValue[]) => ControlValue,
+    wait: number,
+  ) => (key: string, ...args: ControlValue[]) => Promise<ControlValue>;
+  declare debounceGetFilterRowsData: (key: string, ...args: ControlValue[]) => Promise<ControlValue>;
 
   // 返回值在调用点会被读（形如 !res），所以不能标 void
   declare onAsyncChange: (...args: ControlValue[]) => ControlValue;
@@ -272,19 +272,39 @@ export default class DataFormat {
     this.debounceByKey = (fn, wait) => {
       const { debounceMap } = this;
 
-      return function (key: string, ...args: ControlValue[]) {
-        if (!debounceMap.has(key)) {
-          debounceMap.set(
-            key,
-            _.debounce((resolve: (v: ControlValue) => void, ...args: ControlValue[]) => resolve(fn(...args)), wait),
+      return (key, ...args) => {
+        let schedule = debounceMap.get(key);
+        if (!schedule) {
+          let invalidate: (() => void) | undefined;
+          const run = _.debounce(
+            async (
+              current: () => void,
+              resolve: (result: ControlValue) => void,
+              reject: (reason: unknown) => void,
+              args: ControlValue[],
+            ) => {
+              try {
+                resolve(await fn(...args));
+              } catch (error) {
+                reject(error);
+              } finally {
+                if (invalidate === current) debounceMap.delete(key);
+              }
+            },
+            wait,
           );
+
+          schedule = (...args) =>
+            new Promise((resolve, reject) => {
+              invalidate?.();
+              const current = () => resolve(null);
+              invalidate = current;
+              run(current, resolve, reject, args);
+            });
+          debounceMap.set(key, schedule);
         }
 
-        const debouncedFn = debounceMap.get(key) as (...args: ControlValue[]) => void;
-
-        return new Promise(resolve => {
-          debouncedFn(resolve, ...args);
-        });
+        return schedule(...args);
       };
     };
 

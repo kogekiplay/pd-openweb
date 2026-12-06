@@ -16,7 +16,7 @@
 .ChatPanel-unreadTop {
   padding: var(--space-2) 10px var(--space-2) var(--space-5);
   box-shadow: var(--shadow-sm);
-  border-radius: 20px 0 0 20px;
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
   cursor: pointer;
   position: absolute;
   top: 20px;
@@ -60,7 +60,7 @@
   display: flex;
   align-items: center;
   position: absolute;
-  background: rgba(0, 136, 255, 0.8);
+  background: var(--color-primary);
   height: 40px;
   bottom: 0;
   left: 0;
@@ -91,7 +91,7 @@
 }
 
 .ChatPanel-InviteMessage {
-  border-bottom: 1px solid rgba(201, 201, 201, 0.3);
+  border-bottom: 1px solid var(--color-border-secondary);
   padding: 80px 0;
   text-align: center;
   color: var(--color-text-tertiary);

@@ -13,7 +13,7 @@ const BaseBtnCon = styled(FlexCenter)`
   cursor: pointer;
   width: 32px;
   height: 32px;
-  border-radius: 32px;
+  border-radius: var(--radius-circle);
   &:hover {
     background: var(--color-background-hover);
   }
@@ -62,7 +62,7 @@ const CustomDrawer = styled(Drawer)`
     }
   }
   .ant-drawer-content-wrapper {
-    box-shadow: -8px 8px 24px rgba(0, 0, 0, 0.16) !important;
+    box-shadow: var(--shadow-xl) !important;
     .ant-drawer-body {
       padding: 0 var(--space-6);
     }

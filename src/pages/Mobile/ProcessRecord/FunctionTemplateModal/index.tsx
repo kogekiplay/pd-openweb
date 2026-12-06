@@ -49,8 +49,21 @@ const Wrap = styled.div`
   }
 `;
 
-class ModalWrap extends Component<any, any> {
-  constructor(props) {
+type Opinion = { opinion: string };
+interface ModalProps {
+  visible: boolean;
+  instanceId: string;
+  opinionList?: Opinion[] | undefined;
+  opinions?: { value: string }[] | undefined;
+  inputType?: number | undefined;
+  updateOpinionList: (list: Opinion[]) => void;
+  onSelect: (opinion: string) => void;
+  onClose: () => void;
+  onCustom: () => void;
+}
+
+class ModalWrap extends Component<ModalProps, { searchValue: string; opinionList: Opinion[] }> {
+  constructor(props: ModalProps) {
     super(props);
     this.state = {
       searchValue: '',
@@ -89,7 +102,7 @@ class ModalWrap extends Component<any, any> {
     );
   }
 
-  deleteOpinion = opinion => {
+  deleteOpinion = (opinion: string) => {
     const { instanceId, updateOpinionList } = this.props;
     const { opinionList } = this.state;
 
@@ -186,7 +199,7 @@ class ModalWrap extends Component<any, any> {
   }
 }
 
-export default function functionTemplateModal(props) {
+export default function functionTemplateModal(props: Omit<ModalProps, 'onClose' | 'visible'>) {
   const div = document.createElement('div');
 
   document.body.appendChild(div);

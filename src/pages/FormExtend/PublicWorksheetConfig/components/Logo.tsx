@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { QiniuUpload } from 'ming-ui';
+import type { Uploader, UploaderFile } from 'src/utils/uploader/types';
 
 const Con = styled.div`
   cursor: pointer;
@@ -48,7 +49,12 @@ export interface LogoState {
   logourl?: string | undefined;
 }
 
-export default class Logo extends React.Component<any, LogoState> {
+interface LogoProps {
+  url?: string | undefined;
+  onChange: (url: string | undefined) => void;
+}
+
+export default class Logo extends React.Component<LogoProps, LogoState> {
   static override propTypes = {
     url: PropTypes.string,
     onChange: PropTypes.func,
@@ -58,14 +64,14 @@ export default class Logo extends React.Component<any, LogoState> {
     onChange: () => {},
   };
 
-  constructor(props) {
+  constructor(props: LogoProps) {
     super(props);
     this.state = {
       isUploading: false,
     };
   }
 
-  handleUploaded = (up, file) => {
+  handleUploaded = (up: Uploader, file: UploaderFile) => {
     const { onChange } = this.props;
     this.setState({
       isUploading: false,

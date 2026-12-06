@@ -10,7 +10,7 @@ const SearchWrapper = styled.div`
   padding: 7px 10px;
   margin: 10px 15px;
   background-color: var(--color-background-tertiary);
-  border-radius: 24px;
+  border-radius: var(--radius-pill);
 
   input {
     width: 100%;

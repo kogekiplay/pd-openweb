@@ -11,6 +11,7 @@ import NewRecord from 'src/pages/worksheet/common/newRecord';
 import type { RootState } from 'src/redux/types';
 import { navigateTo } from 'src/router/navigateTo';
 import { emitter } from 'src/utils/common';
+import type { RecordRow } from 'src/utils/controlTypes';
 import withRouter from '../../router/withRouter';
 import successPng from './success.png';
 import './index.less';
@@ -40,7 +41,7 @@ const STATUS = {
   ERROR: 3,
 };
 let NewRecordLand = class NewRecordLand extends Component<any, any> {
-  constructor(props) {
+  constructor(props: NewRecordLand['props']) {
     super(props);
     this.state = {
       isLarge: localStorage.getItem('NEW_RECORD_IS_LARGE') === 'true',
@@ -59,7 +60,7 @@ let NewRecordLand = class NewRecordLand extends Component<any, any> {
     emitter.off('MINGO_CREATE_RECORD_ACTIVE', this.handleMingoCreateRecordActive);
   }
 
-  handleAddWorksheetRow(args, callBack) {
+  handleAddWorksheetRow(args: Parameters<typeof sheetAjax.addWorksheetRow>[0], callBack?: (row: RecordRow) => void) {
     sheetAjax.addWorksheetRow(args).then(res => {
       if (res && res.data) {
         alert(_l('添加成功'));
@@ -73,7 +74,7 @@ let NewRecordLand = class NewRecordLand extends Component<any, any> {
     });
   }
 
-  handleMingoCreateRecordActive(value) {
+  handleMingoCreateRecordActive(value: boolean) {
     this.setState({
       mingoActive: value,
     });
@@ -217,7 +218,7 @@ let NewRecordLand = class NewRecordLand extends Component<any, any> {
                   status: STATUS.ERROR,
                 })
               }
-              onAdd={(row, { continueAdd }) => {
+              onAdd={(row: RecordRow, { continueAdd }: { continueAdd?: boolean }) => {
                 if (isMingoCreate) {
                   if (continueAdd) {
                     emitter.emit('MINGO_CREATE_RECORD_CLEAN', row);

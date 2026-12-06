@@ -18,6 +18,26 @@ export default ({
   disabledNewFilter = false,
   filterEncryptCondition = false,
   hideSort = false,
+}: {
+  companyId: string;
+  relationId?: string | undefined;
+  processId: string;
+  selectNodeId: string;
+  data: {
+    conditions: ApiPayload[];
+    filters: ApiPayload[];
+    controls: ApiPayload[];
+    sorts: ApiPayload[];
+    random?: boolean | undefined;
+  };
+  updateSource: (patch: ApiPayload) => void;
+  filterText?: React.ReactNode;
+  sortText?: React.ReactNode;
+  showRandom?: boolean | undefined;
+  openNewFilter?: boolean | undefined;
+  disabledNewFilter?: boolean | undefined;
+  filterEncryptCondition?: boolean | undefined;
+  hideSort?: boolean | undefined;
 }) => {
   return (
     <Fragment>
@@ -33,7 +53,7 @@ export default ({
           openNewFilter={openNewFilter}
           controls={data.controls}
           data={openNewFilter ? data.filters : data.conditions}
-          updateSource={data => updateSource(openNewFilter ? { filters: data } : { conditions: data })}
+          updateSource={(data: ApiPayload[]) => updateSource(openNewFilter ? { filters: data } : { conditions: data })}
           singleCondition={!openNewFilter}
           filterEncryptCondition={filterEncryptCondition}
         />

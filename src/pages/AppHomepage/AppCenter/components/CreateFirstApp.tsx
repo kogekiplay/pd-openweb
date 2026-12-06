@@ -5,6 +5,12 @@ import { hasPermission } from 'src/components/checkPermission';
 import { PERMISSION_ENUM } from 'src/pages/Admin/enum';
 import AddAppItem from './AddAppItem';
 
+interface Props {
+  projectId?: string | undefined;
+  myPermissions: Parameters<typeof hasPermission>[0];
+  createAppFromEmpty?: ((options: { createType?: number; [key: string]: unknown }) => void) | undefined;
+}
+
 const FullCon = styled.div`
   flex: 1;
   padding: 56px var(--space-6);
@@ -33,7 +39,7 @@ const FullCon = styled.div`
 `;
 
 // 新用户 /app/my 无应用时的引导页：欢迎文案 + 复用「创建应用」入口内容（AI 创建 + 更多创建方式）。
-export default function CreateFirstApp(props) {
+export default function CreateFirstApp(props: Props) {
   const { projectId, myPermissions, createAppFromEmpty } = props;
   const project = _.find(md.global.Account.projects, { projectId });
   const canCreate = !_.get(project, 'cannotCreateApp') || hasPermission(myPermissions, PERMISSION_ENUM.CREATE_APP);

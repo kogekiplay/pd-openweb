@@ -81,7 +81,7 @@ const CarouselComponent = styled(Carousel)`
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(9, 5, 5, 0.03) 16%, rgba(0, 0, 0, 0.35) 100%);
+    background: linear-gradient(180deg, transparent 0%, transparent 16%, var(--color-background-overlay) 100%);
     .content {
       overflow: auto;
       padding: 0 30px;
@@ -290,7 +290,7 @@ export default function CarouselPreview(props) {
         ? isDark
           ? customPageConfig.widgetBgColor || config.fillColor
           : config.fillColor
-        : '#fff',
+        : 'var(--color-background-card)',
   };
 
   async function handleTriggerAction(data) {

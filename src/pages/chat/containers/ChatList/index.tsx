@@ -3,15 +3,17 @@ import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import type { RootState } from 'src/redux/types';
+import retryableComponent from 'src/utils/retryableComponent';
 import * as actions from '../../redux/actions';
 import * as socket from '../../utils/socketEvent';
-import Apps from '../Apps';
-import SessionList from '../SessionList';
-import Mingo from './Mingo';
-import Toolbar from './Toolbar';
-import ToolbarDrawer from './Toolbar/Drawer';
 import type { AppDispatch } from 'src/redux/types';
 import './index.less';
+
+const Apps = retryableComponent(() => import('../Apps'));
+const SessionList = retryableComponent(() => import('../SessionList'));
+const Mingo = retryableComponent(() => import('./Mingo'));
+const Toolbar = retryableComponent(() => import('./Toolbar'));
+const ToolbarDrawer = retryableComponent(() => import('./Toolbar/Drawer'));
 
 /**
  * 真实注入 props：只有两个键，全部来自 canonical 来源。
@@ -26,10 +28,27 @@ interface ChatProps {
   toolbarConfig: RootState['chat']['toolbarConfig'];
 }
 
+interface ChatState {
+  hasOpenedDrawer: boolean;
+  hasShownSessionList: boolean;
+  hasShownApps: boolean;
+}
+
 // connect 包过、会收到 dispatch；socketEvent 里的函数用 .call(this) 调，要求 this.props.dispatch 存在
-class Chat extends Component<ChatProps> {
+class Chat extends Component<ChatProps, ChatState> {
   constructor(props: ChatProps) {
     super(props);
+    this.state = { hasOpenedDrawer: false, hasShownSessionList: false, hasShownApps: false };
+  }
+
+  static getDerivedStateFromProps({ toolbarConfig }: ChatProps, state: ChatState) {
+    const { mingoVisible, sessionListVisible, favoriteVisible, isOpenMessageList, isOpenCommonApp, hideOpenCommonApp } =
+      toolbarConfig;
+    return {
+      hasOpenedDrawer: state.hasOpenedDrawer || Boolean(mingoVisible || sessionListVisible || favoriteVisible),
+      hasShownSessionList: state.hasShownSessionList || Boolean(isOpenMessageList && !sessionListVisible),
+      hasShownApps: state.hasShownApps || Boolean(isOpenCommonApp && !hideOpenCommonApp),
+    };
   }
   override componentDidMount() {
     if (location.href.includes('chat_window')) return;
@@ -105,18 +124,19 @@ class Chat extends Component<ChatProps> {
   override render() {
     const { toolbarConfig } = this.props;
     const { isOpenMessageList, isOpenCommonApp, sessionListVisible, hideOpenCommonApp } = toolbarConfig;
+    const { hasOpenedDrawer, hasShownSessionList, hasShownApps } = this.state;
     const showMingo = !md.global.SysSettings.hideAIBasicFun;
 
     return (
       <Fragment>
-        <ToolbarDrawer />
+        {hasOpenedDrawer && <ToolbarDrawer />}
         <div className="ChatList-wrapper">
           <Toolbar />
           <div className="divider" />
           <div className="flexColumn flex minHeight0" onClick={this.onCloseSessionList}>
             {isOpenMessageList && (
               <div className={cx('flexColumn flex minHeight0 mTop12 mBottom14', { hide: sessionListVisible })}>
-                <SessionList visible={false} />
+                {hasShownSessionList && <SessionList visible={false} />}
               </div>
             )}
             {isOpenMessageList && isOpenCommonApp && !sessionListVisible && (
@@ -127,13 +147,13 @@ class Chat extends Component<ChatProps> {
                 className={cx('flexColumn alignItemsCenter mTop14 mBottom8', { hide: hideOpenCommonApp })}
                 style={{ height: isOpenMessageList && !sessionListVisible ? '30%' : '100%' }}
               >
-                <Apps />
+                {hasShownApps && <Apps />}
               </div>
             )}
           </div>
           <div className={cx({ Hidden: !showMingo })}>
             <div className="divider" />
-            <Mingo />
+            {showMingo && <Mingo />}
           </div>
         </div>
       </Fragment>

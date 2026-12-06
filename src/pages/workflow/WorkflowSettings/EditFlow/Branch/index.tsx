@@ -1,7 +1,7 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Dialog, Radio } from 'ming-ui';
+import { Dialog, Icon, Radio } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { CreateNode } from '../components';
 import BranchItem from './BranchItem';
@@ -41,7 +41,7 @@ export default class Branch extends Component<BranchProps, { showTips: boolean; 
       <div className="flexRow alignItemsCenter">
         <Tooltip title={_l('收起')}>
           <span className="workflowBranchBtnSmall textSecondary hoverColorPrimary" onClick={this.changeShrink}>
-            <i className={'icon-arrow-up-border'} />
+            <Icon icon="arrow-up-border" />
           </span>
         </Tooltip>
 
@@ -63,7 +63,7 @@ export default class Branch extends Component<BranchProps, { showTips: boolean; 
               this.handleTipsPosition();
             }}
           >
-            <i className="icon-add" />
+            <Icon icon="add" />
           </span>
         </Tooltip>
       </div>
@@ -143,7 +143,7 @@ export default class Branch extends Component<BranchProps, { showTips: boolean; 
               ) : (
                 <Tooltip title={this.renderTips} overlayClassName="workflowBranchTips" align={{ offset: [0, 34] }}>
                   <i className="workflowBranchBtn icon-milestone1">
-                    <span className={cx('Font16', item.gatewayType === 1 ? 'icon-all_run2' : 'icon-clear_bold')} />
+                    <Icon icon={item.gatewayType === 1 ? 'all_run2' : 'clear_bold'} className="Font16" />
                   </i>
                 </Tooltip>
               )}

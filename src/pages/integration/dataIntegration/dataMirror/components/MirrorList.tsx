@@ -85,7 +85,7 @@ const ListBox = styled.div`
       align-items: center;
       width: 32px;
       height: 32px;
-      border-radius: 16px;
+      border-radius: var(--radius-circle);
       margin-right: var(--space-2);
       font-size: var(--font-lg);
       min-width: 32px;

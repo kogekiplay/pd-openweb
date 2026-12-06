@@ -33,7 +33,9 @@ const Con = styled.div`
 `;
 
 const StatusBar = styled.div`
-  height: 32px;
+  min-height: 32px;
+  padding: env(safe-area-inset-top, 0px) var(--space-3) 0;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -46,10 +48,10 @@ const StatusBar = styled.div`
     margin-right: 6px;
   }
   &.offline {
-    color: var(--color-white);
-    background-color: var(--color-text-disabled);
+    color: var(--color-text-disabled);
+    background-color: var(--color-background-disabled);
     .icon {
-      color: var(--color-white);
+      color: var(--color-text-disabled);
     }
   }
 `;

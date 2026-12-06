@@ -62,7 +62,7 @@ const NOT_LOGIN_HIDDEN_TYPES = [26, 27, 21, 48];
 const Shadow = styled.div`
   margin-top: 6px;
   height: 6px;
-  box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-md);
 `;
 
 const FixedCon = styled.div`
@@ -121,7 +121,7 @@ const LockWrap = styled.div`
     border-left: 3px solid var(--color-border-primary);
     .lockIcon {
       font-size: var(--font-lg);
-      color: #56799d;
+      color: var(--color-text-secondary);
       &:hover {
         ${props => (props.isAdmin ? 'cursor: pointer;color:var(--color-primary-text);' : '')}
       }

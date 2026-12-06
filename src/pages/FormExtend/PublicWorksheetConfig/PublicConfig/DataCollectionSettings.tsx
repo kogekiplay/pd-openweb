@@ -95,8 +95,8 @@ const DaySelectContainer = styled.div`
   width: 320px;
   padding: var(--space-3) 13px;
   background: var(--color-background-primary);
-  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.16);
-  border-radius: 6px;
+  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-sm);
 
   .dayItem {
     display: inline-block;

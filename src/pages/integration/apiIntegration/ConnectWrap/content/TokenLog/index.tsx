@@ -20,7 +20,7 @@ const Wrap = styled.div`
   right: 0;
   top: 0;
   bottom: 0;
-  box-shadow: 0 8px 36px rgb(0 0 0 / 24%);
+  box-shadow: var(--shadow-xl);
   background: var(--color-background-primary);
   padding: 0 0 30px var(--space-6);
   margin: 0 auto;
@@ -28,7 +28,7 @@ const Wrap = styled.div`
     height: 36px;
     line-height: 36px;
     border: 1px solid var(--color-border-secondary);
-    border-radius: 20px;
+    border-radius: var(--radius-pill);
     padding: 0 48px;
     color: var(--color-primary-text);
   }

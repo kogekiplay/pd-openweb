@@ -1,11 +1,11 @@
 import _ from 'lodash';
 import moment from 'moment';
-import Emotion from 'src/components/emotion/emotion';
 import type { InboxType } from 'src/pages/chat/components/Inbox/constants';
 import { INBOXTYPES } from 'src/pages/chat/components/Inbox/constants';
 import { htmlDecodeReg, pathCompletion } from 'src/utils/common';
 import { dateConvertToUserZone } from 'src/utils/project';
 import Constant from './constant';
+import { tagConvert, toLink } from './messageText';
 import type {
   ChatMessage,
   ChatNewMessageWire,
@@ -16,13 +16,14 @@ import type {
   ChatSessionWireNormalized,
 } from '../redux/types';
 
+export { tagConvert, toLink } from './messageText';
+export { messageContentParser } from '../components/Message/TextMessage/parseMessageContent';
+
 /**
  * 本切片按 8ae raw 的 20 条（`combined-raw-v1.log:26395` 起）只消「能 type-only 消的」，
  * 下面 10 条**有意保留**（未运行验证，按源码读数判断；理由逐条落在对应函数旁）：
  * - `449` `cardDisposeName(card)`：唯一非空调用点 `ChatPanelSession:341` 传 `card.card`（可缺），
  *   签 `NonNullable` 会打破 `CardMessage:37` 的调用；签可缺则 `const { md } = card` 变成新诊断。
- * - `550` `messageContentParser(message)`：唯一调用点传 `present(message.msg,'con').con`（`string | undefined`）；
- *   签 string 破坏调用方，签 `string | undefined` 破坏 `tagConvert(message)`。
  * - `566` `formatFileSize` 的 `byteSize` 同时承载 number 与 `toFixed` 的 string（JS 隐式转换域），
  *   定联合会连带 `byteSize > 1024` 报错 —— 属行为决定。
  * - `643` `$('…')[0]` 在 noUncheckedIndexedAccess 下可缺；加 guard 会改掉「对 undefined 调 scrollTo」的原生失败。
@@ -532,42 +533,6 @@ export const cardDisposeName = card => {
         name: _l('链接'),
       };
   }
-};
-
-/**
- * 链接转化,将字符串中的链接转化为成a 标签
- * @param {*} str
- */
-export const toLink = (str: string): string => {
-  // url前面加一个空格
-  // str = str.replace(/(http|https|ftp):\/\//ig, ' $1://');
-  const urlReg = /((http|https|ftp):\/\/|w{1,3}\.)[^\s|<|\u4E00-\u9FA5]+/gi;
-  // var urlReg = /((http|https|ftp):\/\/|www)[^\s\|<\|\u4E00-\u9FA5]*[^(http|https|ftp:\/\/)]/ig;
-  return str.replace(urlReg, m => {
-    let _href = m;
-
-    if (m.match(/^w{1,3}/)) {
-      _href = 'http://' + m;
-    }
-
-    return '<a class="convertLink" target="_blank" href="' + _href + '">' + m.replace('&', '&amp;') + '</a>';
-  });
-};
-
-/**
- * 标签转化
- * @param {*} msg
- */
-export const tagConvert = (msg: string): string => {
-  return msg.replace(/</g, '&lt').replace(/>/g, '&gt;');
-};
-
-/**
- * 解析消息中的文本
- * @param {*} message
- */
-export const messageContentParser = message => {
-  return Emotion.parse(toLink(tagConvert(message)).replace(/\n/g, '<br>').replace(/\s{2}/g, ' &nbsp;'));
 };
 
 /**

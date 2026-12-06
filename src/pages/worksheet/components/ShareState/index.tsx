@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, ConfigProvider, Form, Input } from 'antd';
+import { Button, Form, Input } from 'antd';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
@@ -67,83 +67,81 @@ export const VerificationPass = props => {
   const passwordField = _.find(fromFields, { name: ['sharePassword'] });
 
   return (
-    <ConfigProvider button={{ autoInsertSpace: false }}>
-      <VerificationPassWrap className="w100 h100 flexColumn justifyContentCenter bgPrimary">
-        <div className="flexColumn alignItemsCenter" style={{ marginTop: -120 }}>
-          <div className="flexRow alignItemsCenter mBottom18">
-            <div className="Font13 mRight5">{_l('请输入密码访问')}</div>
-            <div className="Font12">{_l('(密码区分大小写)')}</div>
-          </div>
-          <Form
-            form={form}
-            name="shareform"
-            validateTrigger="submit"
-            onFinish={() => {
-              setLoading(false);
-            }}
-            onFinishFailed={() => {
-              setLoading(false);
-            }}
-            onFieldsChange={changedFields => {
-              setFromFields(changedFields);
-            }}
-            autoComplete="off"
-          >
-            {/* 反自动填充诱饵：吸掉浏览器对下面真正的 sharePassword 的填充。
-                给它 name 只为满足 DevTools 的 form field 提示，不改变它的作用。 */}
-            <input type="password" name="ignoreAutofill" hidden autoComplete="new-password" />
-            <Form.Item
-              name="sharePassword"
-              rules={[
-                {
-                  required: true,
-                  message: _l('请输入密码访问'),
-                },
-                () => ({
-                  validator: (_, value) => {
-                    return new Promise(async (resolve, reject) => {
-                      const callback = data => {
-                        if (data.ret === 0) {
-                          setLoading(true);
-                          const captchaResult = {
-                            randStr: data.randstr,
-                            ticket: data.ticket,
-                            captchaType: md.global.getCaptchaType(),
-                          };
-                          resolve(validatorPassPromise(value, captchaResult));
-                        } else {
-                          reject(_l('图形验证失败'));
-                        }
-                      };
-
-                      new captcha(callback);
-                    });
-                  },
-                }),
-              ]}
-            >
-              <Input.Password
-                className="Font13"
-                autoComplete="off"
-                placeholder={_l('请输入密码')}
-                visibilityToggle={false}
-                size="large"
-              />
-            </Form.Item>
-            <Form.Item>
-              <Button
-                className="w100 bold"
-                type="primary"
-                htmlType="submit"
-                loading={loading}
-                disabled={passwordField ? passwordField.value.length < 4 || passwordField.value.length > 8 : true}
-              >
-                {_l('确定')}
-              </Button>
-            </Form.Item>
-          </Form>
+    <VerificationPassWrap className="w100 h100 flexColumn justifyContentCenter bgPrimary">
+      <div className="flexColumn alignItemsCenter" style={{ marginTop: -120 }}>
+        <div className="flexRow alignItemsCenter mBottom18">
+          <div className="Font13 mRight5">{_l('请输入密码访问')}</div>
+          <div className="Font12">{_l('(密码区分大小写)')}</div>
         </div>
-      </VerificationPassWrap>
-    </ConfigProvider>
+        <Form
+          form={form}
+          name="shareform"
+          validateTrigger="submit"
+          onFinish={() => {
+            setLoading(false);
+          }}
+          onFinishFailed={() => {
+            setLoading(false);
+          }}
+          onFieldsChange={changedFields => {
+            setFromFields(changedFields);
+          }}
+          autoComplete="off"
+        >
+          {/* 反自动填充诱饵：吸掉浏览器对下面真正的 sharePassword 的填充。
+              给它 name 只为满足 DevTools 的 form field 提示，不改变它的作用。 */}
+          <input type="password" name="ignoreAutofill" hidden autoComplete="new-password" />
+          <Form.Item
+            name="sharePassword"
+            rules={[
+              {
+                required: true,
+                message: _l('请输入密码访问'),
+              },
+              () => ({
+                validator: (_, value) => {
+                  return new Promise(async (resolve, reject) => {
+                    const callback = data => {
+                      if (data.ret === 0) {
+                        setLoading(true);
+                        const captchaResult = {
+                          randStr: data.randstr,
+                          ticket: data.ticket,
+                          captchaType: md.global.getCaptchaType(),
+                        };
+                        resolve(validatorPassPromise(value, captchaResult));
+                      } else {
+                        reject(_l('图形验证失败'));
+                      }
+                    };
+
+                    new captcha(callback);
+                  });
+                },
+              }),
+            ]}
+          >
+            <Input.Password
+              className="Font13"
+              autoComplete="off"
+              placeholder={_l('请输入密码')}
+              visibilityToggle={false}
+              size="large"
+            />
+          </Form.Item>
+          <Form.Item>
+            <Button
+              className="w100 bold"
+              type="primary"
+              htmlType="submit"
+              loading={loading}
+              disabled={passwordField ? passwordField.value.length < 4 || passwordField.value.length > 8 : true}
+            >
+              {_l('确定')}
+            </Button>
+          </Form.Item>
+        </Form>
+      </div>
+    </VerificationPassWrap>
   );
 };

@@ -2,7 +2,7 @@ import { Fragment, useEffect } from 'react';
 import { useSetState } from 'react-use';
 import { isEmpty } from 'lodash';
 import _ from 'lodash';
-import { Checkbox, Dropdown } from 'ming-ui';
+import { Checkbox, Dropdown, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { getAdvanceSetting, handleAdvancedSettingChange, updateConfig } from 'src/pages/widgetConfig/util/setting';
 import FilterDialog from 'src/pages/widgetConfig/widgetSetting/components/FilterData/FilterDialog';
@@ -61,7 +61,7 @@ export default function RelateConfig(props) {
               </span>
             }
           >
-            <i className="icon-help textDisabled Font16 pointer"></i>
+            <Icon icon="help" className="textDisabled Font16 pointer" />
           </Tooltip>
         </Checkbox>
       </div>
@@ -125,7 +125,7 @@ export default function RelateConfig(props) {
                 >
                   <span style={{ marginRight: '6px' }}>{_l('按条件过滤')}</span>
                   <Tooltip placement="bottom" title={_l('设置筛选条件，只显示满足条件的关联记录')}>
-                    <i className="icon-help textDisabled Font16 pointer"></i>
+                    <Icon icon="help" className="textDisabled Font16 pointer" />
                   </Tooltip>
                 </Checkbox>
               </div>
@@ -192,7 +192,7 @@ export default function RelateConfig(props) {
                       </span>
                     }
                   >
-                    <i className="icon icon-help textDisabled Font15 mLeft5 pointer" />
+                    <Icon icon="help" className="textDisabled Font15 mLeft5 pointer" />
                   </Tooltip>
                 </Checkbox>
               </div>
@@ -214,7 +214,7 @@ export default function RelateConfig(props) {
                 }
               >
                 <Tooltip placement="bottom" title={_l('在表单中显示关联记录的数量')}>
-                  <i className="icon icon-help textDisabled Font15 mLeft5 pointer" />
+                  <Icon icon="help" className="textDisabled Font15 mLeft5 pointer" />
                 </Tooltip>
               </Checkbox>
             </div>

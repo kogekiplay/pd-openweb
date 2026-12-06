@@ -18,7 +18,7 @@ const InputCon = styled.input`
 const SearchTypeWrap = styled.div`
   margin-top: 10px;
   .searchType {
-    border-radius: 13px;
+    border-radius: var(--radius-pill);
     background: var(--color-background-secondary);
     padding: 0px var(--space-4);
     line-height: 26px;

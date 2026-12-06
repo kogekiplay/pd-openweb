@@ -49,7 +49,22 @@ const navList = [
   },
 ];
 
+interface AppRoleItem {
+  roleId: string;
+  roleType: number;
+  name: string;
+}
+
 export default class Con extends React.Component<any, any> {
+  declare props: Readonly<
+    {
+      roleList?: AppRoleItem[] | undefined;
+      roleListClone?: AppRoleItem[] | undefined;
+      onChange: (value: ApiPayload) => void;
+      setQuickTag?: ((value: { roleId: string; tab: string }) => void) | undefined;
+    } & Record<string, ApiPayload>
+  >;
+
   renderNav = () => {
     const {
       setRoleId,
@@ -113,7 +128,7 @@ export default class Con extends React.Component<any, any> {
                 this.props.onChange({
                   keywords,
                   roleList: roleInfos.filter(
-                    o => o.name.toLocaleLowerCase().indexOf(keywords.toLocaleLowerCase()) >= 0,
+                    (o: AppRoleItem) => o.name.toLocaleLowerCase().indexOf(keywords.toLocaleLowerCase()) >= 0,
                   ),
                 });
               }}
@@ -142,9 +157,9 @@ export default class Con extends React.Component<any, any> {
                 <AddWrap
                   className="Hand"
                   onClick={() => {
-                    this.props.setQuickTag({ roleId: 'new', tab: 'roleSet' });
+                    this.props.setQuickTag!({ roleId: 'new', tab: 'roleSet' });
                     setTimeout(() => {
-                      this.props.setQuickTag({ roleId: '', tab: 'roleSet' });
+                      this.props.setQuickTag!({ roleId: '', tab: 'roleSet' });
                     }, 0);
                   }}
                 >

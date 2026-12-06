@@ -3,10 +3,31 @@ import _ from 'lodash';
 import nzh from 'nzh';
 import { DEPARTMENT_ORGANIZE, RELATION_TYPE, USER_ORGANIZE, USER_TYPE } from '../../enum';
 
-export default ({ accounts, multipleLevelAccounts, relationType, relationId }) => {
+interface WorkflowMember {
+  type: number;
+  entityId: string;
+  entityName?: string | undefined;
+  roleName?: string | undefined;
+  roleTypeId?: number | undefined;
+  count?: number | undefined;
+  includeSub?: boolean | undefined;
+  controlType?: number | undefined;
+}
+
+export default ({
+  accounts,
+  multipleLevelAccounts,
+  relationType,
+  relationId,
+}: {
+  accounts: WorkflowMember[];
+  multipleLevelAccounts?: WorkflowMember[][] | null | undefined;
+  relationType?: number | undefined;
+  relationId?: string | undefined;
+}) => {
   const appId = relationType === RELATION_TYPE.APP ? relationId : '';
 
-  const getMemberNames = data => {
+  const getMemberNames = (data: WorkflowMember[]) => {
     return data.map((obj, i) => {
       const split = i !== data.length - 1 ? '、' : '';
 
@@ -50,9 +71,11 @@ export default ({ accounts, multipleLevelAccounts, relationType, relationId }) =
 
       if (_.includes([USER_TYPE.ROLE, USER_TYPE.DEPARTMENT, USER_TYPE.JOB], obj.type)) {
         const department =
-          obj.type === USER_TYPE.DEPARTMENT && obj.roleTypeId ? ` - ${DEPARTMENT_ORGANIZE[obj.roleTypeId]}` : '';
+          obj.type === USER_TYPE.DEPARTMENT && obj.roleTypeId
+            ? ` - ${DEPARTMENT_ORGANIZE[obj.roleTypeId as keyof typeof DEPARTMENT_ORGANIZE]}`
+            : '';
         const text =
-          (obj.roleName ? obj.roleName + (appId !== obj.entityId ? `（${obj.entityName}）` : '') : obj.entityName) +
+          (obj.roleName ? obj.roleName + (appId !== obj.entityId ? `（${obj.entityName}）` : '') : obj.entityName!) +
           (obj.includeSub ? `(${_l('包含下级部门')})` : '');
 
         if (!obj.entityName) {
@@ -82,7 +105,7 @@ export default ({ accounts, multipleLevelAccounts, relationType, relationId }) =
       return (
         obj.roleName +
         (obj.roleTypeId
-          ? ` - ${obj.controlType !== 27 ? USER_ORGANIZE[obj.roleTypeId] : DEPARTMENT_ORGANIZE[obj.roleTypeId]}`
+          ? ` - ${obj.controlType !== 27 ? USER_ORGANIZE[obj.roleTypeId as keyof typeof USER_ORGANIZE] : DEPARTMENT_ORGANIZE[obj.roleTypeId as keyof typeof DEPARTMENT_ORGANIZE]}`
           : '') +
         split
       );
@@ -96,7 +119,7 @@ export default ({ accounts, multipleLevelAccounts, relationType, relationId }) =
           <span className="textSecondary">{_l('一级：')}</span>
           {getMemberNames(accounts)}
         </div>
-        {multipleLevelAccounts.map((item, i) => {
+        {multipleLevelAccounts!.map((item, i) => {
           return (
             <div key={i}>
               <span className="textSecondary">{_l('%0级：', nzh.cn.encodeS(i + 2))}</span>

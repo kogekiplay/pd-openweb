@@ -8,12 +8,13 @@ type LoadState<P> =
 type Options<P> = {
   placeholder?: (props: P) => ReactNode;
   dismiss?: (props: P) => void;
+  showFallback?: (props: P) => boolean;
 };
 
 /** Share one in-flight import and let mounted consumers retry a failed chunk. */
 export default function retryableComponent<P extends object>(
   load: () => Promise<{ default: ComponentType<P> }>,
-  { placeholder, dismiss }: Options<P> = {},
+  { placeholder, dismiss, showFallback }: Options<P> = {},
 ) {
   let state: LoadState<P> = { status: 'idle' };
   const listeners = new Set<() => void>();
@@ -39,7 +40,8 @@ export default function retryableComponent<P extends object>(
     const current = useSyncExternalStore(subscribe, snapshot, snapshot);
     useEffect(start, []);
     if (current.status === 'ready') return <current.Component {...props} />;
-    if (current.status !== 'failed' || placeholder) return placeholder?.(props) ?? null;
+    if (showFallback && !showFallback(props)) return null;
+    if (current.status !== 'failed') return placeholder?.(props) ?? null;
     return (
       <div role="alert">
         <button type="button" onClick={start}>{_l('加载失败，点击重试')}</button>

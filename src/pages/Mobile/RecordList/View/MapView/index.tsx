@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { setSysWorkflowTimeControlFormat } from 'src/pages/worksheet/views/CalendarView/util.js';
@@ -9,7 +10,13 @@ const Wrap = styled.div`
   position: relative;
 `;
 
-export default function MobileMapView(props) {
+type Props = ComponentProps<typeof MapView> & {
+  view: { name: string; viewControl?: string | undefined; [key: string]: unknown };
+  controls: Parameters<typeof setSysWorkflowTimeControlFormat>[0];
+  sheetSwitchPermit: Parameters<typeof setSysWorkflowTimeControlFormat>[1];
+};
+
+export default function MobileMapView(props: Props) {
   const { view, controls, sheetSwitchPermit } = props;
   const { viewControl } = view;
   const isHaveSelectControl =

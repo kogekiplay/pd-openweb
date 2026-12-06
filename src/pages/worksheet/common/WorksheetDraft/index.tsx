@@ -35,7 +35,7 @@ const Header = styled.div`
   align-items: center;
   margin: 0 -24px;
   padding: 0 var(--space-4) 0 var(--space-6);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.09) !important;
+  border-bottom: 1px solid var(--color-border-secondary) !important;
   .title {
     font-size: 17px;
     font-weight: 500;
@@ -63,7 +63,7 @@ const TotalNumWrap = styled.span`
   background-color: var(--color-primary-transparent);
   padding: 0px 6px;
   line-height: 20px;
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
 `;
 
 function DraftModal(props) {
@@ -186,7 +186,7 @@ function DraftModal(props) {
                   setDisableMaskDataControls({ ...disableMaskDataControls, [control.controlId]: true });
                 }}
               >
-                <i className="icon icon-eye_off"></i>
+                <Icon icon="eye_off" />
                 {_l('解码')}
               </MenuItem>
             )}
@@ -244,11 +244,11 @@ function DraftModal(props) {
             <div className="flex"></div>
             {errorCode !== 300016 && (
               <span className="refreshBtn mRight10" onClick={() => loadRows()}>
-                <i className="icon icon-refresh1" />
+                <Icon icon="refresh1" />
               </span>
             )}
             <span className="closeBtn" onClick={onCancel}>
-              <i className="icon icon-close" />
+              <Icon icon="close" />
             </span>
           </Header>
           {errorCode === 300016 ? (

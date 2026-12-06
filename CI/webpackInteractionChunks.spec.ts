@@ -66,7 +66,7 @@ assert.equal(typeof groups['mobileRoutes']!.chunks, 'function');
 assert.equal(groups['mobileRoutes']!.minChunks, 1);
 assert.equal(groups['mobileRoutes']!.minSize, 0);
 assert.equal(groups['mobileRoutes']!.enforce, true);
-assert.equal(groups['otherEntryScripts']!.chunks, 'all');
+assert.equal(groups['otherEntryScripts']!.chunks, 'initial');
 assert.equal(groups['otherEntryScripts']!.name, false);
 assert.equal(groups['otherEntryScripts']!.minChunks, 2);
 assert.equal(groups['otherEntryScripts']!.minSize, 30000);

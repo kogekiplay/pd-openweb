@@ -1,42 +1,45 @@
-import Area from './Area';
-import Attachment from './Attachment';
-import BarCode from './BarCode';
-import Cascader from './Cascader';
+import type { ComponentType } from 'react';
+import retryableFormWidget from '../../retryableFormWidget';
 import Check from './Check';
-import Checkbox from './Checkbox';
-import DateWidgets from './Date';
-import DateCalc from './DateCalc';
-import DateRange from './DateRange';
-import DepartmentSelect from './DepartmentSelect';
-import Dropdown from './Dropdown';
 import Email from './Email';
-import Embed from './Embed';
-import FormulaFunc from './FormulaFunc';
 import ID from './ID';
-import Location from './Location';
-import MobilePhone from './MobilePhone';
 import NumberWidgets from './Number';
-import OCR from './OCR';
-import OrgRole from './OrgRole';
-import Radio from './Radio';
-import RangeWidgets from './Range';
 import Readonly from './Readonly';
-import RelateRecord from './RelateRecord';
-import Relation from './Relation';
-import RelationSearch from './RelationSearch';
-import RichText from './RichText';
-import Search from './Search';
-import Section from './Section';
-import Signature from './Signature';
-import SplitLine from './SplitLine';
-import SubList from './SubList';
-import Subtotal from './Subtotal';
-import TelPhone from './TelPhone';
 import Textarea from './Textarea';
-import Time from './Time';
-import UserSelect from './UserSelect';
 
-export default {
+const Area = retryableFormWidget(() => import('./Area'));
+const Attachment = retryableFormWidget(() => import('./Attachment'));
+const BarCode = retryableFormWidget(() => import('./BarCode'));
+const Cascader = retryableFormWidget(() => import('./Cascader'));
+const Checkbox = retryableFormWidget(() => import('./Checkbox'));
+const DateWidgets = retryableFormWidget(() => import('./Date'));
+const DateCalc = retryableFormWidget(() => import('./DateCalc'));
+const DateRange = retryableFormWidget(() => import('./DateRange'));
+const DepartmentSelect = retryableFormWidget(() => import('./DepartmentSelect'));
+const Dropdown = retryableFormWidget(() => import('./Dropdown'));
+const Embed = retryableFormWidget(() => import('./Embed'));
+const FormulaFunc = retryableFormWidget(() => import('./FormulaFunc'));
+const Location = retryableFormWidget(() => import('./Location'));
+const MobilePhone = retryableFormWidget(() => import('./MobilePhone'));
+const OCR = retryableFormWidget(() => import('./OCR'));
+const OrgRole = retryableFormWidget(() => import('./OrgRole'));
+const Radio = retryableFormWidget(() => import('./Radio'));
+const RangeWidgets = retryableFormWidget(() => import('./Range'));
+const RelateRecord = retryableFormWidget(() => import('./RelateRecord'));
+const Relation = retryableFormWidget(() => import('./Relation'));
+const RelationSearch = retryableFormWidget(() => import('./RelationSearch'));
+const RichText = retryableFormWidget(() => import('./RichText'));
+const Search = retryableFormWidget(() => import('./Search'));
+const Section = retryableFormWidget(() => import('./Section'));
+const Signature = retryableFormWidget(() => import('./Signature'));
+const SplitLine = retryableFormWidget(() => import('./SplitLine'));
+const SubList = retryableFormWidget(() => import('./SubList'));
+const Subtotal = retryableFormWidget(() => import('./Subtotal'));
+const TelPhone = retryableFormWidget(() => import('./TelPhone'));
+const Time = retryableFormWidget(() => import('./Time'));
+const UserSelect = retryableFormWidget(() => import('./UserSelect'));
+
+const widgets: Record<string, ComponentType<any>> = {
   RADIO: Radio,
   CHECKBOX: Checkbox,
   DROP_DOWN: Dropdown,
@@ -75,3 +78,5 @@ export default {
   SplitLine: SplitLine,
   FormulaFunc: FormulaFunc,
 };
+
+export default widgets;

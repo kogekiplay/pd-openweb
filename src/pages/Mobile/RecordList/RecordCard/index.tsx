@@ -6,24 +6,25 @@ import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import worksheetAjax from 'src/api/worksheet';
-import BarCode from 'src/components/Form/MobileForm/widgets/BarCode/index.jsx';
-import previewAttachments from 'src/components/previewAttachments/previewAttachments';
 import { isDocument } from 'src/components/UploadFiles/utils';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import { isIframeControl } from 'src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/util';
 import { WORKFLOW_SYSTEM_FIELDS_SORT } from 'src/pages/worksheet/common/ViewConfig/enum';
 import { getCoverStyle } from 'src/pages/worksheet/common/ViewConfig/utils';
-import CellControl from 'src/pages/worksheet/components/CellControls';
 import { getClassNameByExt } from 'src/utils/common';
 import { controlState } from 'src/utils/control';
 import { checkCellIsEmpty, getControlStyles } from 'src/utils/control';
 import RegExpValidator from 'src/utils/expression';
 import { compatibleMDJS } from 'src/utils/project';
 import { getRecordColor, getRecordColorConfig } from 'src/utils/record';
-import OperateButtons from './components/OperateButtons';
+import retryableComponent from 'src/utils/retryableComponent';
 import { getMobileCardTitle } from './util';
 import './index.less';
+
+const BarCode = retryableComponent(() => import('src/components/Form/MobileForm/widgets/BarCode/index.jsx'));
+const CellControl = retryableComponent(() => import('src/pages/worksheet/components/CellControls'));
+const OperateButtons = retryableComponent(() => import('./components/OperateButtons'));
 
 const Con = styled.div`
   width: 100%;
@@ -165,17 +166,19 @@ export default class RecordCard extends Component<any, any> {
         controlId: view.coverCid,
       },
       () => {
-        previewAttachments({
-          index: index || 0,
-          attachments: attachmentsData,
-          showThumbnail: true,
-          hideFunctions,
-          disableNoPeimission: true,
-          recordId: data.rowid,
-          controlId: view.coverCid,
-          worksheetId: view.worksheetId,
-          projectId,
-        });
+        import('src/components/previewAttachments/previewAttachments').then(({ default: previewAttachments }) => {
+          previewAttachments({
+            index: index || 0,
+            attachments: attachmentsData,
+            showThumbnail: true,
+            hideFunctions,
+            disableNoPeimission: true,
+            recordId: data.rowid,
+            controlId: view.coverCid,
+            worksheetId: view.worksheetId,
+            projectId,
+          });
+        }).catch(() => alert(_l('加载失败，请重试'), 2));
       },
     );
   }

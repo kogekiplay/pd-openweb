@@ -14,8 +14,8 @@ const Box = styled.div`
   width: ${thumbnailWidth}px;
   height: ${thumbnailHeight}px;
   background-color: var(--color-background-secondary);
-  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.16);
-  border-radius: 6px;
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-sm);
   border: 5px solid transparent;
   box-sizing: initial;
   background-size: contain;

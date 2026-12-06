@@ -3,7 +3,7 @@ import { useSetState } from 'react-use';
 import { Dropdown } from 'antd';
 import cx from 'classnames';
 import _, { isEmpty } from 'lodash';
-import { Dialog, LoadDiv, RadioGroup } from 'ming-ui';
+import { Dialog, Icon, LoadDiv, RadioGroup } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { SYSTEM_CONTROLS } from 'src/pages/worksheet/constants/enum';
 import { CAN_NOT_AS_OTHER_FIELD } from '../../config';
@@ -202,7 +202,7 @@ export default function SheetField(props) {
               ) : (
                 <span className="textTertiary">{_l('选择配置的 “关联记录” 字段')}</span>
               )}
-              {!dataSourceDisabled && <i className="icon-arrow-down-border Font14 textTertiary"></i>}
+              {!dataSourceDisabled && <Icon icon="arrow-down-border" className="Font14 textTertiary" />}
             </DropdownPlaceholder>
           </Dropdown>
         )}
@@ -220,7 +220,7 @@ export default function SheetField(props) {
           getPopupContainer={() => $ref.current}
           popupRender={() => <DropdownOverlay>
               <div className="searchWrap" onClick={e => e.stopPropagation()}>
-                <i className="icon-search textTertiary" />
+                <Icon icon="search" className="textTertiary" />
                 <input
                   name="settingsSheetField"
                   autoComplete="off"
@@ -251,7 +251,7 @@ export default function SheetField(props) {
                         setInfo({ controlDel: false });
                       }}
                     >
-                      <i className={`Font16 icon-${getIconByType(item.type)}`}></i>
+                      <Icon icon={getIconByType(item.type)} className="Font16" />
                       <span className="flex ellipsis">{item.controlName}</span>
                     </li>
                   ))}
@@ -274,7 +274,7 @@ export default function SheetField(props) {
             ) : (
               <span className="textTertiary">{_l('请选择')}</span>
             )}
-            {!sheetFieldDisabled && <i className="icon-arrow-down-border Font14 textTertiary"></i>}
+            {!sheetFieldDisabled && <Icon icon="arrow-down-border" className="Font14 textTertiary" />}
           </DropdownPlaceholder>
         </Dropdown>
       </SettingItem>

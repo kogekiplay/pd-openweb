@@ -4,7 +4,21 @@ import SearchInput from 'src/pages/AppHomepage/AppCenter/components/SearchInput'
 import { WrapNav } from 'src/pages/Role/style';
 import RoleList from './RoleList';
 
+interface PermissionRole {
+  roleId?: string | undefined;
+  name: string;
+}
+
 export default class Con extends React.Component<any, any> {
+  declare props: Readonly<
+    {
+      roleList?: PermissionRole[] | undefined;
+      roleListClone: PermissionRole[];
+      onChange: (data: ApiPayload) => void;
+      handleChangePage?: ((handler: () => void) => void) | undefined;
+    } & Record<string, ApiPayload>
+  >;
+
   override render() {
     const { roleList = [], keywords } = this.props;
     return (
@@ -19,7 +33,7 @@ export default class Con extends React.Component<any, any> {
                   return;
                 }
 
-                this.props.handleChangePage(() => {
+                this.props.handleChangePage!(() => {
                   this.props.onChange({
                     roleId: '',
                     roleList: roleList.concat({ roleId: '', name: _l('新角色') }),

@@ -19,7 +19,7 @@ const naturalTime = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 21];
 
 const InputCon = styled(Input)`
   width: 100%;
-  border-radius: 18px !important;
+  border-radius: var(--radius-pill) !important;
   border: none !important;
   background-color: var(--color-background-secondary);
 `;

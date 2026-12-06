@@ -9,7 +9,6 @@ import { WaterMark } from 'ming-ui';
 import FixedPage from 'mobile/App/FixedPage.jsx';
 import DocumentTitle from 'mobile/components/DocumentTitle';
 import { AddRecordBtn, BatchOperationBtn } from 'mobile/components/RecordActions';
-import { RecordInfoModal } from 'mobile/Record';
 import functionWrap from 'ming-ui/components/FunctionWrap';
 import { VIEW_DISPLAY_TYPE } from 'worksheet/constants/enum';
 import { addNewRecord } from 'src/pages/worksheet/redux/actions';
@@ -21,7 +20,7 @@ import { mdAppResponse } from 'src/utils/project';
 import withRouter from '../../../router/withRouter';
 import AppPermissions from '../components/AppPermissions';
 import Back from '../components/Back';
-import SlideGroupFilter from './GroupFilter/SlideGroupFilter';
+import loadOnOpen from './loadOnOpen';
 import * as actions from './redux/actions';
 import State from './State';
 import alreadyDelete from './State/assets/alreadyDelete.png';
@@ -29,6 +28,13 @@ import { getDefaultValueInCreate, getViewActionInfo } from './util';
 import View from './View';
 import './index.less';
 import retryableComponent from 'src/utils/retryableComponent';
+
+const SlideGroupFilter = retryableComponent(() => import('./GroupFilter/SlideGroupFilter'));
+const RecordInfoModal = loadOnOpen(
+  async () => ({ default: (await import('mobile/Record')).RecordInfoModal }),
+  props => Boolean(props.visible),
+  () => <SpinLoading />,
+);
 
 const MobileNewRecord = retryableComponent(() => import('worksheet/common/newRecord/MobileNewRecord'), {
   dismiss: props => props.hideNewRecord?.(),

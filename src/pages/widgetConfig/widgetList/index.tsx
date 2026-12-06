@@ -248,16 +248,16 @@ const WidgetList = styled.div`
     background-origin: padding-box, border-box;
     background-image:
       linear-gradient(to bottom, var(--color-background-primary), var(--color-background-primary)),
-      linear-gradient(180deg, #6e00ff, #c822eb);
+      linear-gradient(180deg, var(--color-mingo), var(--color-mingo-light));
     .widgetItem > span:not(.betaIcon) {
-      background: linear-gradient(316deg, #c822eb, #6e00ff);
+      background: linear-gradient(316deg, var(--color-mingo-light), var(--color-mingo));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     &:hover {
       background-image:
         linear-gradient(to bottom, var(--color-background-hover), var(--color-background-hover)),
-        linear-gradient(180deg, #6e00ff, #c822eb);
+        linear-gradient(180deg, var(--color-mingo), var(--color-mingo-light));
     }
   }
   .widgetLi {
@@ -280,7 +280,7 @@ const WidgetList = styled.div`
     }
     .betaIcon {
       position: absolute;
-      color: #6e00ff !important;
+      color: var(--color-mingo) !important;
       font-size: var(--font-lg);
       top: -6px;
       right: -11px;

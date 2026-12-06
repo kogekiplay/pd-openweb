@@ -11,7 +11,7 @@ const WrapCon = styled.div`
     height: auto;
     .itemT {
       background: var(--color-background-secondary);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       padding: 3px var(--space-2) 3px 10px;
       border: 1px solid var(--color-border-secondary);
       line-height: 20px;

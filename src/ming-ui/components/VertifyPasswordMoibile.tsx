@@ -34,7 +34,7 @@ const VertifyPasswordDialogWrap = styled(Popup)`
       height: 36px;
       line-height: 36px;
       flex: 1;
-      border-radius: 18px;
+      border-radius: var(--radius-pill);
     }
     .ming.Button--link {
       border: 1px solid var(--color-border-primary);

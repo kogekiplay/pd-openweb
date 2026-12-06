@@ -33,12 +33,12 @@ const Wrapper = styled.div`
     color: var(--color-success);
   }
   .icon-info {
-    color: #fb0;
+    color: var(--color-warning);
   }
   .nextBtn {
     height: 44px;
     line-height: 44px;
-    border-radius: 25px !important;
+    border-radius: var(--radius-pill) !important;
     font-size: 15px;
 
     &.Button--disabled {

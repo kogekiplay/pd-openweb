@@ -16,11 +16,17 @@ const CopyDialogWrap = styled.div`
   }
 `;
 
-export default function CopyRoleDialog(props) {
+export default function CopyRoleDialog(props: {
+  copyData?: { name: string; roleId: string } | null | undefined;
+  setCopyData: (data: null) => void;
+  updataRoleData: (roleId: string) => void;
+  appId: string;
+  editType?: number | undefined;
+}) {
   const { copyData, setCopyData, updataRoleData, appId, editType } = props;
   const { name, roleId } = copyData || {};
-  const [roleName, setRoleName] = useState(name + _l('-复制'));
-  const inputRef = useRef(null);
+  const [roleName, setRoleName] = useState(name! + _l('-复制'));
+  const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (inputRef && inputRef.current) {
       $(inputRef.current).select().focus();

@@ -6,7 +6,7 @@ import update from 'immutability-helper';
 import { head, isEmpty, last } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Button, Dialog, ScrollView, Skeleton, Switch } from 'ming-ui';
+import { Button, Dialog, Icon, ScrollView, Skeleton, Switch } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { H2, Hr, Tip9e } from 'worksheet/components/Basics';
 import ShareUrl from 'worksheet/components/ShareUrl';
@@ -36,7 +36,7 @@ const BackBtn = styled.span`
   line-height: 32px;
   color: var(--color-primary);
   background: var(--color-primary-transparent);
-  border-radius: 32px;
+  border-radius: var(--radius-pill);
   &:hover {
     color: var(--color-link-hover);
     background: var(--color-primary-transparent);
@@ -361,7 +361,7 @@ class ConfigPanel extends React.Component<any, ConfigPanelState> {
 
               <div className="flexRow mTop8">
                 <PublishSetBtn className="flex" onClick={() => this.setState({ publicConfigVisible: true })}>
-                  <i className="icon icon-send Font16 mRight10"></i>
+                  <Icon icon="send" className="Font16 mRight10" />
                   {_l('发布设置')}
                 </PublishSetBtn>
                 {featureType && (
@@ -375,7 +375,7 @@ class ConfigPanel extends React.Component<any, ConfigPanelState> {
                       location.href = pathCompletion(`/worksheet/form/edit/${worksheetInfo.worksheetId}/pay`);
                     }}
                   >
-                    <i className="icon icon-sp_payment_white Font20 mRight5" />
+                    <Icon icon="sp_payment_white" className="Font20 mRight5" />
                     <span className="payButtonText">{_l('支付')}</span>
                   </PayButton>
                 )}
@@ -390,7 +390,7 @@ class ConfigPanel extends React.Component<any, ConfigPanelState> {
             </H2>
             <Tooltip title={_l('重置公开表单字段')}>
               <span className="Right mTop16" onClick={this.resetControls}>
-                <i className="icon icon-refresh1 textTertiary Font16 Hand"></i>
+                <Icon icon="refresh1" className="textTertiary Font16 Hand" />
               </span>
             </Tooltip>
           </div>

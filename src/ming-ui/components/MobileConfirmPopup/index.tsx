@@ -8,7 +8,7 @@ const PopupWrap = styled(Popup)`
     overflow: hidden;
     transform: translateZ(0);
     -webkit-transform: translateZ(0);
-    border-radius: 12px 12px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     max-height: calc(100% - 40px);
     display: flex;
     flex-direction: column;

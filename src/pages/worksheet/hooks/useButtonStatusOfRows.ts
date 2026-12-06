@@ -1,3 +1,5 @@
+type ButtonStatus = { btnId: string; rowIds: string[] };
+
 import { useEffect, useState } from 'react';
 import _ from 'lodash';
 import worksheetAjax from 'src/api/worksheet';
@@ -22,8 +24,8 @@ export default function useButtonStatusOfRows(worksheetId: string, rowIds = [], 
     worksheetAjax
       .checkWorksheetRowsBtn({ worksheetId, rowIds, btnIds })
       .then(data => {
-        const newStatus = {};
-        data.forEach(item => {
+        const newStatus: Record<string, boolean> = {};
+        data.forEach((item: ButtonStatus) => {
           item.rowIds.forEach((rowId: string) => {
             newStatus[`${rowId}-${item.btnId}`] = true;
           });

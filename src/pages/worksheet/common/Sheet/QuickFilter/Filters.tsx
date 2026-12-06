@@ -2,7 +2,9 @@ import propTypes from 'prop-types';
 import QuickFilter from './QuickFilter';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function Filters(props) {
+type Filter = { id?: string | undefined; filterId?: string | undefined; [key: string]: unknown };
+
+export default function Filters(props: { controls?: FormControl[] | undefined; filters: Filter[]; [key: string]: unknown }) {
   const {
     projectId,
     showTextAdvanced,
@@ -17,7 +19,7 @@ export default function Filters(props) {
     updateQuickFilter = () => {},
     resetQuickFilter = () => {},
     onFilterClick = () => {},
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  }: { controls?: FormControl[] | undefined; [key: string]: any } = props;
   return (
     <QuickFilter
       showTextAdvanced={showTextAdvanced}
@@ -30,9 +32,9 @@ export default function Filters(props) {
       noExpand
       view={{ advancedSetting }}
       activeFilterId={activeFilterId}
-      filters={filters.map(f => ({ ...f, id: f.id || f.filterId }))}
+      filters={filters.map((f: Filter) => ({ ...f, id: f.id || f.filterId }))}
       controls={controls}
-      updateQuickFilter={queryFilters => updateQuickFilter(queryFilters)}
+      updateQuickFilter={(queryFilters: unknown) => updateQuickFilter(queryFilters)}
       resetQuickFilter={() => resetQuickFilter()}
       onFilterClick={onFilterClick}
     />

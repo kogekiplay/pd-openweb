@@ -4,7 +4,19 @@ import { Checkbox } from 'antd';
 import cx from 'classnames';
 import { Dialog, Icon } from 'ming-ui';
 
-const SourceBox = ({ item, isActive, onOpenEdit, onDelete, onChangeCheckbox }) => {
+const SourceBox = ({
+  item,
+  isActive,
+  onOpenEdit,
+  onDelete,
+  onChangeCheckbox,
+}: {
+  item: { controlId: string; controlName: string };
+  isActive: boolean;
+  onOpenEdit: () => void;
+  onDelete: (controlId: string) => void;
+  onChangeCheckbox: NonNullable<React.ComponentProps<typeof Checkbox>['onChange']>;
+}) => {
   const [{ isDragging }, drag] = useDrag({
     type: 'ChartDnd',
     item: { type: 'ChartDnd', data: item },

@@ -1,7 +1,15 @@
 import { Dialog } from 'ming-ui';
 import CreateAppEntryContent from './CreateAppEntryContent';
 
-export default function CreateAppEntryDialog(props) {
+interface Props {
+  actions?: ReadonlyArray<{ variant?: string; hidden?: boolean; disabled?: boolean; onClick?: () => void }> | undefined;
+  showAi?: boolean | undefined;
+  projectId?: string | undefined;
+  onAiSubmit?: ((text: string, attachments: never[]) => void) | undefined;
+  onClose?: (() => void) | undefined;
+}
+
+export default function CreateAppEntryDialog(props: Props) {
   const { actions = [], showAi = true, projectId, onAiSubmit = () => {}, onClose = () => {} } = props;
 
   return (

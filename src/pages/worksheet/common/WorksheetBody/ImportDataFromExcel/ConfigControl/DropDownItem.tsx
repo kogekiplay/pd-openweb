@@ -1,9 +1,24 @@
 import { Component } from 'react';
+import type { ReactNode } from 'react';
 import { Dropdown, Menu } from 'antd';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 
-export default class DropDownItem extends Component<any, any> {
+type ColumnValue = string | number;
+interface ColumnOption {
+  value: ColumnValue;
+  text: ReactNode;
+  previewContent?: ReactNode;
+}
+interface Props {
+  value: ColumnValue;
+  dropDownData: ColumnOption[];
+  onChange: (value: ColumnValue) => void;
+  className?: string | undefined;
+  listWidth?: number | undefined;
+}
+
+export default class DropDownItem extends Component<Props, { value: ColumnValue }> {
   static override propTypes = {
     value: PropTypes.any,
     dropDownData: PropTypes.array,
@@ -11,13 +26,13 @@ export default class DropDownItem extends Component<any, any> {
     className: PropTypes.string,
     listWidth: PropTypes.number,
   };
-  constructor(props) {
+  constructor(props: Props) {
     super(props);
     this.state = {
       value: this.props.value,
     };
   }
-  getTextByValue(key: string, value) {
+  getTextByValue(key: 'text' | 'previewContent', value: ColumnValue) {
     const { dropDownData } = this.props;
     let result;
     dropDownData.forEach(item => {

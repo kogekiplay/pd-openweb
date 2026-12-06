@@ -5,10 +5,11 @@ import _ from 'lodash';
 import PropTypes from 'prop-types';
 import { CustomScore } from 'ming-ui';
 import { browserIsMobile } from 'src/utils/common';
+import type { FormControl } from 'src/utils/controlTypes';
 import { FROM } from './enum';
 
-function levelSafeParse(value) {
-  let levelValue = parseInt(value, 10);
+function levelSafeParse(value: unknown) {
+  let levelValue = parseInt(value as string, 10);
 
   if (!_.isNumber(levelValue) || _.isNaN(levelValue)) {
     levelValue = 0;
@@ -17,7 +18,12 @@ function levelSafeParse(value) {
   return levelValue;
 }
 
-export default class Level extends React.Component<any, any> {
+type Props = Record<string, any> & {
+  cell: FormControl;
+  editable?: boolean | undefined;
+};
+
+export default class Level extends React.Component<Props, { value: number }> {
   declare prevValue: number | undefined;
 
   static override propTypes = {
@@ -29,14 +35,14 @@ export default class Level extends React.Component<any, any> {
     updateCell: PropTypes.func,
     onClick: PropTypes.func,
   };
-  constructor(props) {
+  constructor(props: Props) {
     super(props);
     this.state = {
       value: levelSafeParse(props.cell.value),
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Props) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.cell.value !== prevProps.cell.value) {
         this.setState({
@@ -46,7 +52,7 @@ export default class Level extends React.Component<any, any> {
     }
   }
 
-  handleTableKeyDown = e => {
+  handleTableKeyDown = (e: { key: string }) => {
     const { cell, updateCell, onValidate } = this.props;
     const { max } = cell.advancedSetting || {};
     const minNumber = 0;
@@ -89,7 +95,7 @@ export default class Level extends React.Component<any, any> {
     }
   };
 
-  handleChange = value => {
+  handleChange = (value: number) => {
     const { cell, updateCell, onValidate } = this.props;
 
     if (cell.required && !value) {

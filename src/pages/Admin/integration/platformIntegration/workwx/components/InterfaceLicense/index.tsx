@@ -79,8 +79,28 @@ const OrderDetail = styled.div`
   }
 `;
 
+interface LicenseOrder {
+  [key: string]: ApiPayload;
+  orderId: string;
+  orderType: ApiPayload;
+  accountCount: number;
+  accountDuration: number;
+  price: number;
+  orderStatus: ApiPayload;
+  operatorName?: string | undefined;
+  payTime?: string | undefined;
+  createTime?: string | undefined;
+}
+
 export default class InterfaceLicense extends Component<any, any> {
-  constructor(props) {
+  declare state: Readonly<
+    { pageIndex: number; loading?: boolean | undefined; step: number; orderList?: LicenseOrder[] | undefined } & Record<
+      string,
+      ApiPayload
+    >
+  >;
+
+  constructor(props: InterfaceLicense['props']) {
     super(props);
     this.state = {
       step: 1,
@@ -138,7 +158,7 @@ export default class InterfaceLicense extends Component<any, any> {
   };
 
   // 申请下单
-  applyPayOrder = isRenewal => {
+  applyPayOrder = (isRenewal: boolean) => {
     const { projectId } = this.props;
 
     if (isRenewal) {

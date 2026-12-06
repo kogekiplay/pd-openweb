@@ -231,11 +231,11 @@ export default class DropDownItem extends Component<RuleActionDropdownProps, Rul
                     });
                   }}
                 >
-                  <i className="icon-settings" />
+                  <Icon icon="settings" />
                 </div>
               )}
-              <i
-                className="icon-close"
+              <Icon
+                icon="close"
                 onClick={e => {
                   e.stopPropagation();
                   this.updateValues(item.parentId, item.controlId);
@@ -365,11 +365,9 @@ export default class DropDownItem extends Component<RuleActionDropdownProps, Rul
             </div>
           )}
         {showArrow ? (
-          <i
-            className={cx(
-              'iconDown mLeft5',
-              _.includes(extendId, item.controlId) ? 'icon-arrow-up-border' : 'icon-arrow-down-border',
-            )}
+          <Icon
+            icon={_.includes(extendId, item.controlId) ? 'arrow-up-border' : 'arrow-down-border'}
+            className="iconDown mLeft5"
           />
         ) : null}
       </div>
@@ -510,7 +508,7 @@ export default class DropDownItem extends Component<RuleActionDropdownProps, Rul
             )}
           </span>
           <span className="iconArrow">
-            <i className="icon-arrow-down-border textTertiary" />
+            <Icon icon="arrow-down-border" className="textTertiary" />
           </span>
         </div>
       </Trigger>

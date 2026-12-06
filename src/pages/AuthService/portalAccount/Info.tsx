@@ -8,6 +8,7 @@ import { formatControlToServer } from 'src/components/Form/core/utils';
 import { browserIsMobile } from 'src/utils/common';
 import type { FormControl } from 'src/utils/controlTypes';
 import { getPssId } from 'src/utils/pssId';
+import { PortalLogoImg } from './style';
 import { accountResultAction, setAutoLoginKey, statusList } from './util';
 
 const Wrap = styled.div`
@@ -75,7 +76,7 @@ const Wrap = styled.div`
   .send {
     background: var(--color-primary-solid);
     height: 40px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     line-height: 40px;
     color: var(--color-on-primary);
     max-width: 120px;
@@ -304,7 +305,7 @@ export default function Info(props) {
         </div>
       ) : (
         <React.Fragment>
-          {logoImageUrl ? <img src={logoImageUrl} height={logoHeight || 40} /> : ''}
+          {logoImageUrl ? <PortalLogoImg src={logoImageUrl} height={logoHeight || 40} /> : ''}
           <h6 className="Font28 Bold textPrimary mTop20">{_l('请继续完善信息')}</h6>
           {submitFailed && <p role="alert">{_l('提交失败，请稍后重试')}</p>}
           <div className="messageConBox">

@@ -53,6 +53,7 @@ const Content = styled.div`
         white-space: nowrap;
       }
       .operateIcon {
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -63,6 +64,14 @@ const Content = styled.div`
         border-radius: var(--radius-xs);
         background: var(--color-background-tertiary);
         color: var(--color-text-secondary);
+        &::after {
+          content: '';
+          position: absolute;
+          top: -6px;
+          right: -6px;
+          bottom: -6px;
+          left: -6px;
+        }
       }
       &.active {
         background: var(--color-mingo-transparent-light);

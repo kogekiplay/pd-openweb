@@ -78,7 +78,17 @@ const conList = [
   },
 ];
 class PortalCon extends React.Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<
+    {
+      portal: ApiPayload;
+      handleChangePage: (handler: () => void) => void;
+      getControls: (appId: string, projectId: string) => void;
+      getPortalRoleList: (appId: string) => void;
+    } & Record<string, ApiPayload>
+  >;
+  declare state: Readonly<{ tab: string } & Record<string, ApiPayload>>;
+
+  constructor(props: PortalCon['props']) {
     super(props);
     const { canEditApp, canEditUser } = props;
     const tab = canEditUser ? 'user' : canEditApp ? 'roleSet' : '';
@@ -102,7 +112,7 @@ class PortalCon extends React.Component<any, any> {
     this.fetchPorBaseInfo();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: PortalCon['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       const { canEditApp, canEditUser } = this.props;
       const tab = canEditUser ? 'user' : canEditApp ? 'roleSet' : '';
@@ -156,7 +166,7 @@ class PortalCon extends React.Component<any, any> {
             {...this.props}
             version={version}
             portalSetModel={baseSetResult}
-            onChangePortalVersion={version => {
+            onChangePortalVersion={(version: number) => {
               this.setState({
                 version: version,
               });
@@ -277,7 +287,7 @@ class PortalCon extends React.Component<any, any> {
             appId={appId}
             urlPre={baseSetResult.domainName}
             urlSuffix={baseSetResult.customeAddressSuffix}
-            onOk={(customeAddressSuffix, url) => {
+            onOk={(customeAddressSuffix: string, url: string) => {
               if (customeAddressSuffix !== baseSetResult.customeAddressSuffix) {
                 this.setState({
                   portalSet: { ...portalSet, portalSetModel: { ...portalSet.portalSetModel, portalUrl: url } },
@@ -308,7 +318,7 @@ class PortalCon extends React.Component<any, any> {
               this.fetchPorBaseInfo();
             }}
             closePortal={closePortal}
-            onChangePortal={data => {
+            onChangePortal={(data: ApiPayload) => {
               this.setState({
                 portalSet: data,
                 baseSetResult: data.portalSetModel,
@@ -328,7 +338,7 @@ class PortalCon extends React.Component<any, any> {
               })
             }
             roleList={_.get(this.props, 'portal.roleList')}
-            onChange={addressExt => {
+            onChange={(addressExt: string) => {
               this.setState({
                 baseSetResult: { ...baseSetResult, addressExt },
                 portalSet: { ...portalSet, portalSetModel: { ..._.get(portalSet, 'portalSetModel'), addressExt } },
@@ -344,6 +354,6 @@ class PortalCon extends React.Component<any, any> {
 const mapStateToProps = (state: RootState) => ({
   portal: state.portal,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: import('src/redux/types').AppDispatch) => bindActionCreators(actions, dispatch);
 
-export default connect(mapStateToProps, mapDispatchToProps)(PortalCon);
+export default connect(mapStateToProps, mapDispatchToProps)(PortalCon as React.ComponentType<ApiPayload>);

@@ -1,7 +1,10 @@
 import { Fragment, useEffect, useState } from 'react';
 import { Popup } from 'antd-mobile';
 import styled from 'styled-components';
-import GroupFilterList from './GroupFilterList';
+import { LoadDiv } from 'ming-ui';
+import retryableComponent from 'src/utils/retryableComponent';
+
+const GroupFilterList = retryableComponent(() => import('./GroupFilterList'), { placeholder: () => <LoadDiv /> });
 
 const FilterWrap = styled.div`
   height: 40px;

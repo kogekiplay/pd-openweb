@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, ComponentPropsWithoutRef, RefObject } from 'react';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
@@ -13,7 +14,7 @@ const Input = styled.input`
   max-width: calc(100% - 30px);
 `;
 
-function getWidth(value) {
+function getWidth(value: unknown) {
   if (!value || !_.isString(value)) {
     return 4;
   }
@@ -28,7 +29,14 @@ function getWidth(value) {
   return width;
 }
 
-export default function AutoWidthInput(props) {
+type Props = Omit<ComponentPropsWithoutRef<'input'>, 'onChange' | 'height'> & {
+  maxWidth?: number | undefined;
+  height?: number | undefined;
+  mountRef?: ((ref: RefObject<HTMLInputElement | null>) => void) | undefined;
+  onChange?: ((value: string) => void) | undefined;
+};
+
+export default function AutoWidthInput(props: Props) {
   const { value, height, placeholder = '', mountRef = () => {}, onChange = () => {}, ...rest } = props;
   const [width, setWidth] = useState(4);
   const ref = useRef<HTMLInputElement>(null);
@@ -49,7 +57,7 @@ export default function AutoWidthInput(props) {
       placeholder={placeholder}
       value={value}
       style={{ width: width + 2, lineHeight: `${height || 34}px` }}
-      onChange={e => {
+      onChange={(e: ChangeEvent<HTMLInputElement>) => {
         onChange(e.target.value);
       }}
       {...rest}

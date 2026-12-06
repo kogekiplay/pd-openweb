@@ -158,6 +158,8 @@ export default class MyProcess extends Component<any, any> {
   getApproveCards = () => getValidApproveCards(this.state.approveCards, this.state.list as ApiPayload[]);
 
   updateCountData(countData) {
+    if (!this.mounted) return;
+
     const { visible, stateTab } = this.state;
     const { updateCountData } = this.props;
     this.setState({

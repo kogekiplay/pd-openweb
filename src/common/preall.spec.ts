@@ -152,8 +152,14 @@ async function run() {
   assert.doesNotMatch(renderToStaticMarkup(invalidInitial.render()), /invalid initial tree must stay hidden/);
   md.global = lastValidMetadata;
   reply = { 'md.global': initial };
+  location.pathname = '/login';
+  location.href = 'https://example.com/login';
+  reply = { 'md.global': { ...initial, Account: { ...initial.Account, accountId: '' } } };
+  const beforeStandaloneTheme = themeInitializations;
   assert.equal(bootstrap.default({ type: 'function' }, { allowNotLogin: true }), undefined);
   assert.equal(calls.at(-1)?.sync, true, 'The public-page sentinel completes metadata synchronously');
+  assert.equal(themeInitializations, beforeStandaloneTheme + 1, 'Standalone pages synchronize theme without an account');
+  reply = { 'md.global': initial };
   const baselineThemeInitializations = themeInitializations;
   const shareId = 'ab0123456789cd0123456789ef012345';
   for (const prefix of ['/form', '/public/form']) {

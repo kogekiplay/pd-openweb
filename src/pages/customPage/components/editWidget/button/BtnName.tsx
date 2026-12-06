@@ -28,7 +28,7 @@ const ButtonWrap = styled.div`
     position: absolute;
     right: 9px;
     top: 10px;
-    background: #00000042;
+    background: var(--color-on-app-ink-24);
     border-radius: 50%;
     font-size: var(--font-xs);
     padding: 2px;
@@ -89,7 +89,7 @@ export default function BtnName(props) {
         />
         <ButtonWrap color={color}>
           <Button type="primary" onClick={onEditIcon}>
-            <SvgIcon url={iconUrl} fill="#fff" size={22} />
+            <SvgIcon url={iconUrl} fill="var(--color-white)" size={22} />
             <div className="arrowWrap valignWrapper">
               <Icon icon="arrow-down-border" />
             </div>

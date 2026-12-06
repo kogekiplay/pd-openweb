@@ -1,24 +1,33 @@
-import { Component, Fragment } from 'react';
+import { Component, Fragment, lazy, Suspense } from 'react';
 import { ActionSheet, Button, Checkbox, Popup, Tabs } from 'antd-mobile';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Icon, LoadDiv, ScrollView, Signature, VerifyPasswordInput } from 'ming-ui';
+import { Icon, LoadDiv, ScrollView } from 'ming-ui';
 import instanceVersion from 'src/pages/workflow/api/instanceVersion';
-import ProcessRecordInfo from 'mobile/ProcessRecord';
 import 'mobile/ProcessRecord/OtherAction/index.less';
 import verifyPassword from 'src/components/verifyPassword';
 import { getTodoCount } from 'src/pages/workflow/MyProcess/Entry';
 import 'src/pages/worksheet/common/newRecord/NewRecord.less';
 import { navigateTo } from 'src/router/navigateTo';
 import { getRequest } from 'src/utils/common';
+import retryableComponent from 'src/utils/retryableComponent';
 import Back from '../components/Back';
-import Card from './Card';
-import Filter from './Filter';
-import ProcessDelegation from './ProcessDelegation';
-import Sort from './Sort';
+import loadOnOpen from '../RecordList/loadOnOpen';
 import { formatQueryParam } from './utils';
 import './index.less';
+
+const Card = retryableComponent(() => import('./Card'), { placeholder: () => <LoadDiv /> });
+const ProcessDelegation = retryableComponent(() => import('./ProcessDelegation'));
+const Signature = lazy(() => import('ming-ui/components/Signature'));
+const VerifyPasswordInput = lazy(() => import('ming-ui/components/VerifyPasswordInput'));
+const ProcessRecordInfo = loadOnOpen(
+  () => import('mobile/ProcessRecord'),
+  props => Boolean(props.visible),
+  () => <LoadDiv />,
+);
+const Filter = loadOnOpen(() => import('./Filter'), props => Boolean(props.visible));
+const Sort = loadOnOpen(() => import('./Sort'), props => Boolean(props.visible));
 
 const ModalWrap = styled(Popup)`
   .content {
@@ -111,7 +120,7 @@ const tabs = [
 
 export default class ProcessMatters extends Component<any, any> {
   declare request: ApiResult | undefined;
-  declare signature: Signature | null | undefined;
+  declare signature: InstanceType<typeof import('ming-ui/components/Signature').default> | null | undefined;
   private isUnmounted = false;
   private listRequestSeq = 0;
 
@@ -521,25 +530,27 @@ export default class ProcessMatters extends Component<any, any> {
               {!!(signatureApproveCards.length && encryptCard.length) && '，'}
               {!!encryptCard.length && _l('%0个事项需要验证登录密码', encryptCard.length)}
             </div>
-            {!!signatureApproveCards.length && (
-              <Signature
-                ref={signature => {
-                  this.signature = signature;
-                }}
-              />
-            )}
-            {encryptType && (
-              <div className="mTop20 TxtLeft">
-                <VerifyPasswordInput
-                  showSubTitle={false}
-                  isRequired={true}
-                  allowNoVerify={false}
-                  onChange={({ password }) => {
-                    if (password !== undefined) this.password = password;
+            <Suspense fallback={<LoadDiv />}>
+              {!!signatureApproveCards.length && (
+                <Signature
+                  ref={signature => {
+                    this.signature = signature;
                   }}
                 />
-              </div>
-            )}
+              )}
+              {encryptType && (
+                <div className="mTop20 TxtLeft">
+                  <VerifyPasswordInput
+                    showSubTitle={false}
+                    isRequired={true}
+                    allowNoVerify={false}
+                    onChange={({ password }) => {
+                      if (password !== undefined) this.password = password;
+                    }}
+                  />
+                </div>
+              )}
+            </Suspense>
           </div>
           <div className="flexRow actionBtnWrapper">
             <div
@@ -553,14 +564,16 @@ export default class ProcessMatters extends Component<any, any> {
             <div
               className="flex actionBtn ok"
               onClick={() => {
-                if (signatureApproveCards.length && this.signature.checkContentIsEmpty()) {
+                const signaturePad = this.signature;
+                if (signatureApproveCards.length && !signaturePad) return;
+                if (signatureApproveCards.length && signaturePad?.checkContentIsEmpty()) {
                   alert(_l('请填写签名'), 2);
                   return;
                 }
 
                 const submitFun = () => {
                   if (signatureApproveCards.length) {
-                    this.signature.saveSignature(signature => {
+                    signaturePad?.saveSignature(signature => {
                       this.handleBatchApprove(signature, this.state.approveType);
                       this.setState({ approveType: null, encryptType: null });
                     });

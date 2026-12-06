@@ -1,10 +1,27 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo } from 'react';
+import type { ForwardedRef, ReactNode } from 'react';
 import { Provider } from 'react-redux';
 import { updateBase } from 'mobile/RecordList/redux/actions';
 import { configureStore } from 'src/redux/configureStore';
 import ViewComp from './ViewComp';
 
-function SingleView(props, ref) {
+interface SingleViewProps {
+  singleAppId?: string | undefined;
+  appId?: string | undefined;
+  viewId?: string | undefined;
+  worksheetId?: string | undefined;
+  maxCount?: number | undefined;
+  showHeader?: boolean | undefined;
+  headerLeft?: ReactNode;
+  headerRight?: ReactNode;
+  filtersGroup?: unknown;
+  showPageTitle?: boolean | undefined;
+  config?: object | undefined;
+  [key: string]: unknown;
+}
+type Store = ReturnType<typeof configureStore>;
+
+function SingleView(props: SingleViewProps, ref: ForwardedRef<Pick<Store, 'dispatch' | 'getState'>>) {
   const {
     singleAppId,
     appId,

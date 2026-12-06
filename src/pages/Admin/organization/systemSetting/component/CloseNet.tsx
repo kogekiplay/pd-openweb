@@ -19,7 +19,7 @@ export interface CloseNetProps {
   setLevel: (value: number) => void;
 }
 
-export default class CloseNet extends Component<CloseNetProps, CloseNetState> {
+export default class CloseNet extends (Component as new () => Component<CloseNetProps, CloseNetState>) {
   constructor() {
     super();
     this.state = {

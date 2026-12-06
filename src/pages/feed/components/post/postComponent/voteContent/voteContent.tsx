@@ -7,6 +7,11 @@ import VoteList from './voteList';
 import VoteResult from './voteResult';
 import './voteContent.css';
 
+type VoteContentProps = Record<string, any> & {
+  voteItem: { postID: string; isPostVote?: boolean; isDeadline?: boolean };
+  dispatch: import('redux').Dispatch;
+};
+
 export interface VoteContentState {
   isShowResult: boolean;
 }
@@ -14,7 +19,7 @@ export interface VoteContentState {
 /**
  * 投票动态所带的投票内容
  */
-class VoteContent extends React.Component<any, VoteContentState> {
+class VoteContent extends React.Component<VoteContentProps, VoteContentState> {
   static override propTypes = {
     dispatch: PropTypes.func,
     voteItem: PropTypes.shape({
@@ -34,7 +39,7 @@ class VoteContent extends React.Component<any, VoteContentState> {
     }),
   };
 
-  constructor(props) {
+  constructor(props: VoteContentProps) {
     super(props);
     const isShowResult = !!(props.voteItem.isPostVote || props.voteItem.isDeadline);
 
@@ -44,7 +49,7 @@ class VoteContent extends React.Component<any, VoteContentState> {
   }
 
   handleReloadVote = () => {
-    this.props.dispatch(getPostDetail(this.props.voteItem.postID));
+    this.props.dispatch(getPostDetail(this.props.voteItem.postID) as unknown as import('redux').UnknownAction);
     this.handleShowResult();
   };
 

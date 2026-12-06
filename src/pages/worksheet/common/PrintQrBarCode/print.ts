@@ -173,18 +173,19 @@ export class QrPdf {
     this.config = config || {};
   }
   async render() {
-    return new Promise(async resolve => {
-      import('jspdf').then(jsPDF => {
-        this.jsPDF = jsPDF.jsPDF || jsPDF.default;
-        if (this.printType === PRINT_TYPE.A4) {
-          resolve(this.renderA4());
-        } else if (this.printType === PRINT_TYPE.QR) {
-          resolve(this.renderQr());
-        } else if (this.printType === PRINT_TYPE.BAR) {
-          resolve(this.renderBar());
-        }
-      });
-    });
+    const jsPDF = await import('jspdf');
+    this.jsPDF = jsPDF.jsPDF || jsPDF.default;
+
+    switch (this.printType) {
+      case PRINT_TYPE.A4:
+        return this.renderA4();
+      case PRINT_TYPE.QR:
+        return this.renderQr();
+      case PRINT_TYPE.BAR:
+        return this.renderBar();
+      default:
+        throw new Error(`Unknown print type: ${this.printType}`);
+    }
   }
   async renderQr() {
     const config = this.config;
@@ -514,9 +515,11 @@ export default async function (
   /* 这里原先还有一支 if (pdf.isPdfKit) { this.doc.end(); this.stream.on('finish', ...) }。
      isPdfKit 全仓从来没被赋过值（恒为 undefined），是标签类改由 GeneratingPdf 走 pdfkit 渲染之后留下的死分支；
      里面的 this 在这个模块级函数里是 undefined、stream 也不是 QrPdf 的字段，真走进去会直接抛错。 */
-  await pdf.render();
-
-  console.timeEnd('render qr');
+  try {
+    await pdf.render();
+  } finally {
+    console.timeEnd('render qr');
+  }
   pdf.openDialog();
   cb();
 }

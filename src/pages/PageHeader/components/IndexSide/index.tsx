@@ -31,7 +31,7 @@ const UnwrappedIndexSide = class IndexSide extends Component<any, any> {
 
   closeWhenPressEsc = (e: KeyboardEvent) => {
     if (e.key === 'Escape' || e.keyCode === 27) {
-      this.props.onClose();
+      (this.props as { onClose: () => void }).onClose();
     }
   };
 

@@ -13,7 +13,12 @@ const FOLD_DISPLAY = [
   { text: _l('不折叠'), value: 0 },
 ];
 
-export default function SplitLine(props) {
+export default function SplitLine(props: {
+  data: import('src/utils/controlTypes').FormControl;
+  globalSheetInfo?: ApiPayload;
+  styleInfo?: { info?: { sectionstyle?: string | undefined } };
+  onChange: (data: ApiPayload) => void;
+}) {
   const { data, globalSheetInfo, styleInfo: { info = {} } = {}, onChange } = props;
   const { enumDefault2 = 1 } = data;
   const { theme = 'var(--color-primary)', color = '#151515', icon = '' } = getAdvanceSetting(data);

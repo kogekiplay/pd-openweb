@@ -7,7 +7,7 @@ import packageVersionAjax from 'src/pages/workflow/api/packageVersion';
 const ApplyBtn = styled.div`
   padding: 0 var(--space-8);
   height: 36px;
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-white);
   cursor: pointer;
@@ -20,7 +20,7 @@ const IconWrapper = styled.div`
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  border: 1px solid rgb(239, 239, 239);
+  border: 1px solid var(--color-border-secondary);
   text-align: center;
   i {
     line-height: 56px;

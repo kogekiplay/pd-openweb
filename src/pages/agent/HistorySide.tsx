@@ -33,7 +33,7 @@ const Con = styled.div`
   }
   .new-chat-btn {
     height: 40px;
-    border-radius: 40px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--color-border-secondary);
     margin: var(--space-1) var(--space-4) var(--space-3);
     cursor: pointer;
@@ -58,7 +58,7 @@ const Con = styled.div`
     margin: 0 var(--space-2) var(--space-1);
     height: 40px;
     padding: 0 var(--space-3);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     transition: background 0.2s ease;
     &:hover {
@@ -86,7 +86,7 @@ const Con = styled.div`
     padding: 0 var(--space-2);
     .sessionItem {
       cursor: pointer;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       padding: 0 6px 0 var(--space-3);
       height: 40px;
       font-size: var(--font-md);
@@ -265,15 +265,15 @@ export default function HistorySide({
           <img className="brand-wordmark" src={md.global.SysSettings.aiBrandLogoUrl || mingoLogo} alt="mingo" />
         </a>
         <ExpandIcon className="t-flex t-items-center t-justify-center" onClick={onExpand}>
-          <i className="icon icon-menu_left"></i>
+          <Icon icon="menu_left" />
         </ExpandIcon>
       </div>
       <div className="new-chat-btn t-flex t-items-center t-justify-center" onClick={onNewChat}>
-        <i className="icon icon-new_chat"></i>
+        <Icon icon="new_chat" />
         <span>{_l('新对话')}</span>
       </div>
       <div className="searchBox t-flex t-items-center" onClick={() => setSearchVisible(true)}>
-        <i className="icon-search" />
+        <Icon icon="search" />
         <span className="placeholder">{_l('搜索历史对话')}</span>
       </div>
       <div className="list-title">{_l('历史对话')}</div>
@@ -365,7 +365,7 @@ export default function HistorySide({
                   }
                 >
                   <span className="operateIcon" onClick={e => e.stopPropagation()}>
-                    <i className="icon icon-more_horiz Font18 textTertiary Hand" />
+                    <Icon icon="more_horiz" className="Font18 textTertiary Hand" />
                   </span>
                 </Trigger>
               </div>

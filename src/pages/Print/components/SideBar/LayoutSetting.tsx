@@ -23,7 +23,7 @@ const LayoutSettingWrap = styled.div`
     flex: 1;
     height: 80px;
     border: 1px solid var(--color-border-primary);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--color-background-secondary);
     display: flex;
     align-items: center;
@@ -33,7 +33,7 @@ const LayoutSettingWrap = styled.div`
 
     .Icon {
       font-size: 52px;
-      color: #bfbfbf !important;
+      color: var(--color-text-disabled) !important;
       transition: all 0.2s ease;
     }
 

@@ -4,6 +4,8 @@ import cx from 'classnames';
 import { Icon } from 'ming-ui';
 import { VIEW_TYPE_ICON } from 'src/pages/worksheet/constants/enum.js';
 
+type ViewTypeItem = (typeof VIEW_TYPE_ICON)[number] & { isNew?: boolean };
+
 export default class ViewDisplayMenu extends Component<any, any> {
   static override propTypes = {};
   static defaultProps = {};
@@ -24,7 +26,7 @@ export default class ViewDisplayMenu extends Component<any, any> {
       <Menu
         className="viewTypeMenuWrap"
         {...rest}
-        items={VIEW_TYPE_ICON.filter(o => o.id !== 'customize').map(({ icon, text, id, color, isNew }) => ({
+        items={VIEW_TYPE_ICON.filter(o => o.id !== 'customize').map(({ icon, text, id, color, isNew }: ViewTypeItem) => ({
           key: id,
           'data-event': id,
           className: cx('viewTypeItem', { current: viewType === id }),

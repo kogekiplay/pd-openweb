@@ -118,7 +118,7 @@ export default function TextMessage(props) {
                 {_l('短信通知')}
                 {window.platformENV.isPlatform && (
                   <Tooltip title={<PriceTip text={_l('短信费用自动从组织信用点中扣除')} />}>
-                    <i className="icon-help mLeft5 textTertiary"></i>
+                    <Icon icon="help" className="mLeft5 textTertiary" />
                   </Tooltip>
                 )}
               </h6>
@@ -170,7 +170,7 @@ export default function TextMessage(props) {
                     </div>
                   }
                 >
-                  <i className="icon-help mLeft5 textTertiary"></i>
+                  <Icon icon="help" className="mLeft5 textTertiary" />
                 </Tooltip>
               </h6>
               <div className="mTop6 textTertiary">{_l('(仅用于中国大陆地区)')}</div>
@@ -201,7 +201,7 @@ export default function TextMessage(props) {
           {_l('邮件通知')}
           {window.platformENV.isPlatform && (
             <Tooltip title={<PriceTip text={_l('邮件费用自动从组织信用点中扣除')} />}>
-              <i className="icon-help mLeft5 textTertiary"></i>
+              <Icon icon="help" className="mLeft5 textTertiary" />
             </Tooltip>
           )}
         </h6>

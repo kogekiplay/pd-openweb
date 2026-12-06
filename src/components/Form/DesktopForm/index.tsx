@@ -5,13 +5,15 @@ import _ from 'lodash';
 import { LoadDiv } from 'ming-ui';
 import { getExpandWidgetIdsMap } from 'src/pages/widgetConfig/widgetSetting/components/SplitLineConfig/config';
 import { controlState } from 'src/utils/control';
+import retryableFormWidget from '../retryableFormWidget';
 import { FROM } from '../core/config';
 import { desktopFormPropTypes } from '../core/formPropTypes';
 import { getControlsByTab, getWidgetDisplayRow } from '../core/utils';
 import DeskFormWidget from './components/DeskFormWidget';
 import FormLabel from './components/FormLabel';
-import WidgetSection from './components/WidgetSection';
 import './style.less';
+
+const WidgetSection = retryableFormWidget(() => import('./components/WidgetSection'));
 
 const useEventCallback = callback => {
   const callbackRef = useRef(callback);

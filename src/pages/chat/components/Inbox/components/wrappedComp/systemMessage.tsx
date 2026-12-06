@@ -26,7 +26,7 @@ import Star from '../baseComponent/star';
 const Dot = styled.span`
   width: 4px;
   height: 4px;
-  background: rgb(198, 198, 198);
+  background: var(--color-border-tertiary);
   margin-left: 6px;
   margin-right: 6px;
   display: inline-block;
@@ -378,7 +378,7 @@ export default class SystemMessage extends PureComponent<SystemMessageProps, Sys
               background: app.color,
             }}
           >
-            <SvgIcon url={app.iconUrl} fill="#fff" size={20} />
+            <SvgIcon url={app.iconUrl} fill="var(--color-white)" size={20} />
           </span>
         );
       }

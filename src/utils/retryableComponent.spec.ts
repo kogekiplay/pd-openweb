@@ -12,13 +12,17 @@ test('concurrent mounted consumers share a load and retry after failure', async 
   const compiled = transformFileSync(`${__dirname}/retryableComponent.tsx`);
   assert.ok(compiled?.code);
   type Component = (props: { name: string }) => import('react').ReactNode;
-  const exports = {} as { default: (load: () => Promise<{ default: Component }>) => Component };
+  const exports = {} as {
+    default: (load: () => Promise<{ default: Component }>, options: { placeholder: Component }) => Component;
+  };
   new Function('exports', 'require', '_l', compiled.code)(exports, require, (text: string) => text);
   const first = deferred<never>();
   const second = deferred<{ default: (props: { name: string }) => import('react').ReactNode }>();
   let attempts = 0;
   const visited: string[] = [];
-  const Boundary = exports.default(() => ++attempts === 1 ? first.promise : second.promise);
+  const Boundary = exports.default(() => ++attempts === 1 ? first.promise : second.promise, {
+    placeholder: ({ name }) => React.createElement('span', { 'data-placeholder': name }),
+  });
   const element = (name: string) => React.createElement(Boundary, { name });
   const target = window.document.createElement('div');
   const root = createRoot(target as unknown as HTMLElement);
@@ -26,10 +30,13 @@ test('concurrent mounted consumers share a load and retry after failure', async 
     assert.equal(attempts, 0);
     await React.act(async () => root.render(React.createElement('div', null, element('A'), element('B'))));
     assert.equal(attempts, 1);
+    assert.equal(target.querySelectorAll('[data-placeholder]').length, 2);
     await React.act(async () => first.reject(new Error('offline')));
+    assert.equal(target.querySelectorAll('[data-placeholder]').length, 0);
     assert.equal(target.querySelectorAll('button').length, 2);
     await React.act(async () => { target.querySelectorAll('button').forEach(button => button.click()); });
     assert.equal(attempts, 2);
+    assert.equal(target.querySelectorAll('[data-placeholder]').length, 2);
     await React.act(async () => root.render(React.createElement('div', null, element('A'))));
     await React.act(async () => second.resolve({ default: ({ name }) => { visited.push(name); return name; } }));
     assert.equal(target.textContent, 'A');

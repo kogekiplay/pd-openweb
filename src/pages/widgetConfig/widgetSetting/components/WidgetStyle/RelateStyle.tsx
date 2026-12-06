@@ -10,7 +10,10 @@ import TableConfig from './component/TableConfig';
 import TitleWrapConfig from './component/TitleWrapConfig';
 import TreeTableLevel from './component/TreeTableLevel';
 
-export default function RelateStyle(props) {
+export default function RelateStyle(props: {
+  data: import('src/utils/controlTypes').FormControl;
+  onChange: (data: ApiPayload) => void;
+}) {
   const { data, onChange } = props;
   const {
     alternatecolor = '1',

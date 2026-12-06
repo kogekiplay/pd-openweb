@@ -1,7 +1,7 @@
 import { forwardRef, Fragment, useImperativeHandle, useRef, useState } from 'react';
 import { useCallback } from 'react';
 import styled from 'styled-components';
-import { QiniuUpload } from 'ming-ui';
+import { Icon, QiniuUpload } from 'ming-ui';
 import { humanFileSize } from 'src/pages/kc/utils';
 
 const Con = styled.div`
@@ -134,13 +134,13 @@ function UploadImage(
         <Con className={status}>
           {status === 'init' && (
             <Fragment>
-              <i className="icon icon-upload_pictures"></i>
+              <Icon icon="upload_pictures" />
               <span className="hint">{_l('上传图片，不超过3MB')}</span>
             </Fragment>
           )}
           {status === 'uploading' && file && (
             <Fragment>
-              <i className="icon icon-loading_button loading"></i>
+              <Icon icon="loading_button" className="loading" />
               <span className="hint">{_l('正在上传 %0', `${file.name} (${humanFileSize(file.size)})`)}</span>
             </Fragment>
           )}
@@ -151,9 +151,9 @@ function UploadImage(
                   <img src={imagePreviewUrl} alt={file.name} />
                 </ImagePreview>
               )}
-              <i className="icon icon-custom_insert_photo"></i>
+              <Icon icon="custom_insert_photo" />
               <span className="hint">{`${file.name} (${humanFileSize(file.size)})`}</span>
-              <i className="icon icon-trash delete" onClick={handleClear}></i>
+              <Icon icon="trash" className="delete" onClick={handleClear} />
             </Fragment>
           )}
         </Con>

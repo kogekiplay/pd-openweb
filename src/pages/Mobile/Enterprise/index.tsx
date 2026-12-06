@@ -17,7 +17,7 @@ const EmptyProject = styled.div`
   background: var(--color-background-primary);
   padding: var(--space-8) 0 var(--space-6);
   margin: 10px 15px var(--space-5);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   font-weight: 600;
   .joinNetwork,
   .createNetwork {

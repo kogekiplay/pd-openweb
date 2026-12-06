@@ -3,7 +3,7 @@ import { useMeasure } from 'react-use';
 import cx from 'classnames';
 import _, { identity } from 'lodash';
 import styled from 'styled-components';
-import { LoadDiv, Modal } from 'ming-ui';
+import { Icon, LoadDiv, Modal } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import functionWrap from 'ming-ui/components/FunctionWrap';
 import sheetAjax from 'src/api/worksheet';
@@ -148,7 +148,7 @@ function Cards(props) {
         <div className="mBottom10">
           <Button onClick={onAdd}>
             <div className="content">
-              <i className={`icon icon-plus mRight5 Font16`}></i>
+              <Icon icon="plus" className="mRight5 Font16" />
               {entityName || _l('记录')}
             </div>
           </Button>
@@ -196,7 +196,7 @@ function Cards(props) {
               >
                 {isLoadingMore && (
                   <span className="loading">
-                    <i className="icon icon-loading_button"></i>
+                    <Icon icon="loading_button" />
                   </span>
                 )}
                 {_l('加载更多')}
@@ -268,7 +268,7 @@ function Texts(props) {
       {allowNewRecord && (
         <Tooltip title={_l('新建%0', recordName)}>
           <RecordTextAdd style={records.length ? { marginLeft: 13 } : {}} onClick={onAdd}>
-            <i className="icon icon-plus"></i>
+            <Icon icon="plus" />
           </RecordTextAdd>
         </Tooltip>
       )}

@@ -21,7 +21,7 @@ const BarCodeWrap = styled.span`
   ${({ isRecord }) => isRecord && 'border: 1px solid var(--color-border-secondary);'}
   ${({ isView }) => (isView ? 'height: 170px;' : '')}
   &:hover {
-    ${({ isRecord }) => isRecord && 'box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.12);'}
+    ${({ isRecord }) => isRecord && 'box-shadow: var(--shadow-md);'}
   }
   img {
     ${({ width }) => width && `width: ${width}px;`}
@@ -31,7 +31,7 @@ const BarCodeWrap = styled.span`
 `;
 
 const EmptyTag = styled.div`
-  border-radius: 6px;
+  border-radius: var(--radius-pill);
   width: 22px;
   height: 6px;
   background-color: var(--color-border-secondary);

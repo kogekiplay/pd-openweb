@@ -17,7 +17,7 @@ const RecordColorSign = styled.div`
     display: inline-block;
     width: 14px;
     height: 14px;
-    border-radius: 14px;
+    border-radius: var(--radius-circle);
     border: 2px solid var(--color-white);
     margin-left: -6px;
     transform: translateY(2px);
@@ -25,10 +25,10 @@ const RecordColorSign = styled.div`
       background: var(--color-error);
     }
     &:nth-child(2) {
-      background: #fad714;
+      background: var(--color-yellow-dark);
     }
     &:nth-child(3) {
-      background: #00c345;
+      background: var(--color-success);
     }
   }
 `;

@@ -6,7 +6,26 @@ import SelectOrgRole from 'mobile/components/SelectOrgRole';
 import DisabledDepartmentAndRoleName from 'src/components/DisabledDepartmentAndRoleName';
 import { dealUserRange } from '../../../core/utils';
 
-function OrgRole(props) {
+type Role = {
+  organizeId?: string | undefined;
+  id?: string | undefined;
+  organizeName?: string | undefined;
+  name?: string | undefined;
+  disabled?: boolean | undefined;
+};
+
+type Props = Parameters<typeof dealUserRange>[0] & {
+  projectId?: string | undefined;
+  disabled?: boolean | undefined;
+  formDisabled?: boolean | undefined;
+  enumDefault?: number | undefined;
+  formData?: Parameters<typeof dealUserRange>[1] | undefined;
+  masterData?: Parameters<typeof dealUserRange>[2] | undefined;
+  value?: string | undefined;
+  onChange?: ((value: string) => void) | undefined;
+};
+
+function OrgRole(props: Props) {
   const {
     projectId,
     disabled,
@@ -17,7 +36,7 @@ function OrgRole(props) {
     value,
     onChange = () => {},
   } = props;
-  const rawOrgRoles = useMemo(() => safeParse(value || '[]', 'array'), [value]);
+  const rawOrgRoles = useMemo<Role[]>(() => safeParse(value || '[]', 'array'), [value]);
   const selectOrgRoles = useMemo(
     () =>
       rawOrgRoles.map(item => {
@@ -51,20 +70,20 @@ function OrgRole(props) {
     setShowMobileOrgRole(true);
   };
 
-  const onSave = data => {
+  const onSave = (data: Role[]) => {
     const filterData = data.map(i => ({ organizeId: i.organizeId, organizeName: i.organizeName }));
     const newData = isUnique ? filterData : _.uniqBy(filterData, 'organizeId');
 
     onChange(JSON.stringify(newData));
   };
 
-  const removeOrgRole = organizeId => {
+  const removeOrgRole = (organizeId: string | undefined) => {
     const newValue = rawOrgRoles.filter(item => (item.organizeId ?? item.id) !== organizeId);
 
     onChange(JSON.stringify(newValue));
   };
 
-  const renderItem = item => {
+  const renderItem = (item: Role) => {
     return (
       <span key={item.organizeId} className="customFormCapsule">
         {item.disabled ? (
@@ -96,7 +115,7 @@ function OrgRole(props) {
       {isUnique ? (
         <div className="flexRow alignItemsCenter" style={{ width: '100%' }}>
           {hasSelectedOrgRoles ? (
-            <div className="flex">{renderItem(firstSelectedOrgRole)}</div>
+            <div className="flex">{renderItem(firstSelectedOrgRole!)}</div>
           ) : (
             <div className="flex textDisabled">{_l('请选择')}</div>
           )}

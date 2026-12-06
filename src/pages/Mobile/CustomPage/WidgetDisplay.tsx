@@ -1,16 +1,24 @@
 import _ from 'lodash';
 import styled from 'styled-components';
-import CarouselPreview from 'src/pages/customPage/components/editWidget/carousel/Carousel';
-import Image from 'src/pages/customPage/components/editWidget/Image';
-import { EditRichText as RichText } from 'src/pages/customPage/components/editWidget/richText';
-import Subsection from 'src/pages/customPage/components/editWidget/subsection';
-import { ButtonList } from 'src/pages/customPage/components/WidgetContent/ButtonList';
 import { getTranslateInfo } from 'src/utils/app';
-import { StateChartContent } from './ChartContent';
-import Filter from './FilterContent';
-import PreviewContent from './PreviewContent';
-import TabsContent from './TabsContent';
-import ViewContent from './ViewContent';
+import retryableComponent from 'src/utils/retryableComponent';
+
+const CarouselPreview = retryableComponent(() => import('src/pages/customPage/components/editWidget/carousel/Carousel'));
+const Image = retryableComponent(() => import('src/pages/customPage/components/editWidget/Image'));
+const RichText = retryableComponent(async () => ({
+  default: (await import('src/pages/customPage/components/editWidget/richText')).EditRichText,
+}));
+const Subsection = retryableComponent(() => import('src/pages/customPage/components/editWidget/subsection'));
+const ButtonList = retryableComponent(async () => ({
+  default: (await import('src/pages/customPage/components/WidgetContent/ButtonList')).ButtonList,
+}));
+const StateChartContent = retryableComponent(async () => ({
+  default: (await import('./ChartContent')).StateChartContent,
+}));
+const Filter = retryableComponent(() => import('./FilterContent'));
+const PreviewContent = retryableComponent(() => import('./PreviewContent'));
+const TabsContent = retryableComponent(() => import('./TabsContent'));
+const ViewContent = retryableComponent(() => import('./ViewContent'));
 
 const WidgetContent = styled.div`
   flex: 1;
@@ -48,7 +56,7 @@ const WidgetContent = styled.div`
     color: var(--widget-title-color);
   }
   &.mobileAnalysis .numberChart {
-    border-radius: 20px;
+    border-radius: var(--radius-xl);
   }
   img {
     max-width: 100%;

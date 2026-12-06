@@ -1,5 +1,17 @@
 import styled from 'styled-components';
 
+export const PortalLogoImg = styled.img`
+  max-width: 100%;
+  object-fit: contain;
+  [data-theme='dark'] & {
+    box-sizing: border-box;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-md);
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border-primary);
+  }
+`;
+
 export const FixedContent = styled.div`
   width: 100%;
   box-sizing: border-box;

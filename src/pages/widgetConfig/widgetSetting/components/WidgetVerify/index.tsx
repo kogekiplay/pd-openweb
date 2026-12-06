@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { canAsUniqueWidget, getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widgetConfig/util/setting';
 import { pathCompletion } from 'src/utils/common';
@@ -117,7 +117,7 @@ export default function WidgetVerify(props) {
                     '忽略业务规则的配置，在所有写入数据的场景中校验必填，包括工作流、批量导入、API写入、数据集成同步等',
                   )}
                 >
-                  <i className="icon-help tipsIcon textTertiary Font16 pointer"></i>
+                  <Icon icon="help" className="tipsIcon textTertiary Font16 pointer" />
                 </Tooltip>
               </span>
             </Checkbox>
@@ -153,7 +153,7 @@ export default function WidgetVerify(props) {
                       </span>
                     }
                   >
-                    <i className="icon-help tipsIcon textTertiary Font16 pointer"></i>
+                    <Icon icon="help" className="tipsIcon textTertiary Font16 pointer" />
                   </Tooltip>
                 )}
               </span>
@@ -235,7 +235,7 @@ export default function WidgetVerify(props) {
             >
               <span>{_l('选择“%0”时，补充信息必填', otherText)}</span>
               <Tooltip placement="bottom" title={_l('勾选后，当用户选中“其他”时，必须在后面的文本框中填写内容。')}>
-                <i className="icon-help tipsIcon textTertiary Font16 pointer"></i>
+                <Icon icon="help" className="tipsIcon textTertiary Font16 pointer" />
               </Tooltip>
             </Checkbox>
           </div>
@@ -249,7 +249,7 @@ export default function WidgetVerify(props) {
           >
             <span>{_l('选择“%0”时，不能选择常规选项', otherText)}</span>
             <Tooltip placement="bottom" title={_l('勾选后，选择“其他”时清空常规选项，选择常规选项时清空“其他”。')}>
-              <i className="icon-help tipsIcon textTertiary Font16 pointer"></i>
+              <Icon icon="help" className="tipsIcon textTertiary Font16 pointer" />
             </Tooltip>
           </Checkbox>
         </div>

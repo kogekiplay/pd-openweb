@@ -3,6 +3,7 @@ import _ from 'lodash';
 import type { Transition } from 'motion/react';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { SPRING_DEFAULT } from 'src/utils/spring';
 import { renderTabs } from './renderSectionTabs';
@@ -99,26 +100,27 @@ export default function SectionTableNav(props) {
       </TabCon>
       {scrollBtnVisible && (
         <ScrollBtn>
-          <i
-            className={`icon icon-arrow-left-tip ${scrollLeft === 0 ? 'textDisabled' : 'textSecondary Hand'} Font13`}
+          <Icon
+            icon="arrow-left-tip"
+            className={`${scrollLeft === 0 ? 'textDisabled' : 'textSecondary Hand'} Font13`}
             onClick={() => scroll('prev')}
-          ></i>
-          <i
-            className={`icon icon-arrow-right-tip ${
+          />
+          <Icon
+            icon="arrow-right-tip"
+            className={`${
               scrollLeft === scrollWidth - clientWidth ? 'textDisabled' : 'textSecondary Hand'
             } Font13`}
             onClick={() => scroll('next')}
-          ></i>
+          />
         </ScrollBtn>
       )}
       {showSplitIcon && (
         <SplitBtn>
           <Tooltip title={isSplit ? _l('取消分栏') : _l('分栏显示')}>
             <span>
-              <i
-                className={`icon icon-${
-                  isSplit ? 'call_to_action_off' : 'call_to_action_on'
-                } Font20 textTertiary Hand hoverColorPrimary`}
+              <Icon
+                icon={isSplit ? 'call_to_action_off' : 'call_to_action_on'}
+                className="Font20 textTertiary Hand hoverColorPrimary"
                 onClick={() => setSplit(!isSplit)}
               />
             </span>

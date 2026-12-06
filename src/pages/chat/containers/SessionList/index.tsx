@@ -667,7 +667,7 @@ class SessionList extends Component<SessionListProps, SessionListState> {
               </div>
               <Tooltip title={_l('忽略全部消息')} placement="left">
                 <div className="clearAll" onClick={this.handleClearAllCount.bind(this, visible)}>
-                  <i className="icon-clean_all colorPrimary"></i>
+                  <Icon icon="clean_all" className="colorPrimary" />
                 </div>
               </Tooltip>
             </Fragment>
@@ -691,7 +691,7 @@ class SessionList extends Component<SessionListProps, SessionListState> {
               </div>
               <Tooltip title={_l('刷新页面')} placement="left">
                 <div className="clearAll" onClick={() => location.reload()}>
-                  <i className="icon-network_disconnection red"></i>
+                  <Icon icon="network_disconnection" className="red" />
                 </div>
               </Tooltip>
             </Fragment>
@@ -710,7 +710,7 @@ class SessionList extends Component<SessionListProps, SessionListState> {
           {socketState === 0 && (
             <Tooltip placement="left" title={chatCount ? _l('%0条未读消息', chatCount) : _l('暂无新消息')}>
               <div className="SessionList-bell" style={{ cursor: chatCount ? 'pointer' : 'initial' }}>
-                <i className="icon-notifications"></i>
+                <Icon icon="notifications" />
                 {chatCount ? <span>{chatCount >= 99 ? '99+' : chatCount}</span> : undefined}
               </div>
             </Tooltip>
@@ -725,7 +725,7 @@ class SessionList extends Component<SessionListProps, SessionListState> {
           {socketState === 2 && (
             <Tooltip placement="left" title={_l('网络已断开，点击刷新页面')}>
               <div className="SessionList-bell" onClick={() => location.reload()}>
-                <i className="icon-network_disconnection red Font20"></i>
+                <Icon icon="network_disconnection" className="red Font20" />
               </div>
             </Tooltip>
           )}

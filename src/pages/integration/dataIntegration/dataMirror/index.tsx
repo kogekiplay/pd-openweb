@@ -52,7 +52,7 @@ const Wrap = styled.div`
     line-height: 36px;
     height: 36px;
     background: var(--color-primary-solid);
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     color: var(--color-on-primary);
     display: inline-block;
     cursor: pointer;

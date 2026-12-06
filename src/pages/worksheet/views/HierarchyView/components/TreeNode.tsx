@@ -4,7 +4,14 @@ import CreateRecord from '../../components/createRecord';
 import { getRelateDefaultValue } from '../util';
 import SortableNode from './SortableNode';
 
-export default class TreeNode extends Component<any, any> {
+type TreeRow = { rowId: string };
+type TreeNodeProps = Record<string, any> & {
+  handleAddRecord: (record: object) => void;
+  view: Parameters<typeof getRelateDefaultValue>[1]['currentView'];
+  controls: Parameters<typeof getRelateDefaultValue>[1]['worksheetControls'];
+};
+
+export default class TreeNode extends Component<TreeNodeProps, any> {
   static override propTypes = {};
   static defaultProps = {};
 
@@ -23,14 +30,14 @@ export default class TreeNode extends Component<any, any> {
         )}
         {visible && !_.isEmpty(children) && (
           <div className="childNodeWrap">
-            {children.map((item, index: number) => {
+            {children.map((item: string | TreeRow | null, index: number) => {
               if (!item) return null;
               const itemData = treeData[typeof item === 'string' ? item : item.rowId];
               if (!itemData) return null;
               if (itemData.type === 'textTitle') {
                 return (
                   <CreateRecord
-                    key={item}
+                    key={item as string}
                     {...this.props}
                     index={index}
                     treeData={treeData}
@@ -50,7 +57,7 @@ export default class TreeNode extends Component<any, any> {
 
               return (
                 <TreeNode
-                  key={item.rowId}
+                  key={(item as TreeRow).rowId}
                   depth={depth + 1}
                   pid={pathId.join('-')}
                   data={item}

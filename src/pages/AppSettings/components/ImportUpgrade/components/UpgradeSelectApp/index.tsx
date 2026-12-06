@@ -12,7 +12,7 @@ const Wrap = styled.div`
   gap: var(--space-6);
   width: 100%;
   min-height: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow-y: auto;
   border: 1px dashed var(--color-border-secondary);
   box-sizing: border-box;
@@ -27,7 +27,7 @@ const Wrap = styled.div`
       width: 310px;
       height: 72px;
       padding: var(--space-4);
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       display: flex;
       align-items: center;
       &.leftBox {
@@ -182,7 +182,7 @@ export default function UpgradeSelectApp(props) {
       <div className={cx('box Hand', type, { selectAppBtn: item.type === undefined })}>
         {(isLeft || item.type === 0) && (
           <span className="iconWrap mRight10" style={{ background: appInfo.iconColor }}>
-            <SvgIcon url={appInfo.iconUrl} fill="#fff" size={24} />
+            <SvgIcon url={appInfo.iconUrl} fill="var(--color-white)" size={24} />
           </span>
         )}
         <span className="flex name overflow_ellipsis Font15">

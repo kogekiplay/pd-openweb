@@ -1,7 +1,8 @@
 import { useCallback } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import { getMaxControlNameWidthOfControls } from '../components/BaseColumnHead/getTableColumnWidth';
 
-function getControlWidth(_visibleColumns, i: number, sheetColumnWidths = {}) {
+function getControlWidth(_visibleColumns: readonly FormControl[], i: number, sheetColumnWidths: Record<number, number> = {}) {
   // const control = visibleColumns[i];
   // if (control && control.width) {
   //   return control.width;

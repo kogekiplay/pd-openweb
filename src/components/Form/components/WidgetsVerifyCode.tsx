@@ -13,6 +13,7 @@ export interface WidgetsVerifyCodeState {
 
 export default class WidgetsVerifyCode extends Component<any, WidgetsVerifyCodeState> {
   declare timer: NodeJS.Timeout | undefined;
+  private sendGeneration = 0;
 
   constructor(props) {
     super(props);
@@ -25,6 +26,8 @@ export default class WidgetsVerifyCode extends Component<any, WidgetsVerifyCodeS
 
   override shouldComponentUpdate(nextProps, nextState) {
     if (
+      nextProps['value'] !== this.props['value'] ||
+      nextProps['worksheetId'] !== this.props['worksheetId'] ||
       !_.isEqual(_.pick(nextProps, ['verifyCode']), _.pick(this.props, ['verifyCode'])) ||
       !_.isEqual(_.pick(nextState, ['isSubmit', 'count']), _.pick(this.state, ['isSubmit', 'count']))
     ) {
@@ -36,7 +39,6 @@ export default class WidgetsVerifyCode extends Component<any, WidgetsVerifyCodeS
 
   handleVerify = () => {
     const { value, worksheetId } = this.props;
-    const _this = this;
 
     if (this.state.isSubmit) return;
 
@@ -58,9 +60,14 @@ export default class WidgetsVerifyCode extends Component<any, WidgetsVerifyCodeS
     this.inputRef.current && this.inputRef.current.focus();
     this.setState({ isSubmit: true });
 
-    const cb = function (res) {
+    const generation = ++this.sendGeneration;
+    const isCurrent = () =>
+      generation === this.sendGeneration && value === this.props['value'] && worksheetId === this.props['worksheetId'];
+
+    const cb = res => {
+      if (!isCurrent()) return;
       if (res.ret !== 0) {
-        _this.setState({ isSubmit: false });
+        this.setState({ isSubmit: false });
         return;
       }
 
@@ -73,8 +80,10 @@ export default class WidgetsVerifyCode extends Component<any, WidgetsVerifyCodeS
           captchaType: md.global.getCaptchaType(),
         })
         .then(data => {
+          if (!isCurrent()) return;
+
           if (data === 1) {
-            _this.handleSend();
+            this.handleSend();
           } else if (data === 15) {
             captchaFuc();
           } else {
@@ -86,14 +95,16 @@ export default class WidgetsVerifyCode extends Component<any, WidgetsVerifyCodeS
               }[data] || _l('发送失败'),
               2,
             );
-            _this.setState({ isSubmit: false });
+            this.setState({ isSubmit: false });
           }
         })
-        .catch(() => _this.setState({ isSubmit: false }));
+        .catch(() => {
+          if (isCurrent()) this.setState({ isSubmit: false });
+        });
     };
 
     const onCancel = isOk => {
-      if (isOk) return;
+      if (isOk || !isCurrent()) return;
       this.setState({ isSubmit: false });
     };
 
@@ -122,9 +133,19 @@ export default class WidgetsVerifyCode extends Component<any, WidgetsVerifyCodeS
 
   handleClear() {
     clearInterval(this.timer);
+    this.timer = undefined;
+  }
+
+  override componentDidUpdate(prevProps: Readonly<typeof this.props>) {
+    if (prevProps['value'] === this.props['value'] && prevProps['worksheetId'] === this.props['worksheetId']) return;
+
+    this.sendGeneration += 1;
+    this.handleClear();
+    if (this.state.isSubmit) this.setState({ isSubmit: false, count: 0 });
   }
 
   override componentWillUnmount() {
+    this.sendGeneration += 1;
     this.handleClear();
   }
 

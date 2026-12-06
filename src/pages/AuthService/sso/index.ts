@@ -78,7 +78,7 @@ function start() {
         decodeData: decodeSsoProviderInfo,
         success: result => {
           const { corpId, state } = result.data;
-          const redirect_uri = encodeURIComponent(pathCompletion(`/sso/workweixin?ret=${newRet || ''}&i=${i || ''}`), {
+          const redirect_uri = (encodeURIComponent as (value: string, legacyOptions: Record<string, boolean>) => string)(pathCompletion(`/sso/workweixin?ret=${newRet || ''}&i=${i || ''}`), {
             hasDomain: true,
             localHasDomain: true,
           });
@@ -105,7 +105,7 @@ function start() {
       const hosts = location.host.split('.');
       const projectId = p || hosts[0];
 
-      function onFail(err) {
+      function onFail(err: unknown) {
         window.alert(JSON.stringify(err));
       }
 
@@ -124,7 +124,7 @@ function start() {
             dd.ready(function () {
               dd.runtime.permission.requestAuthCode({
                 corpId: corpId,
-                onSuccess: function (result) {
+                onSuccess: function (result: { code: string }) {
                   const { code } = result;
                   const dingdingLoginUrl = pathCompletion(
                     `/sso/dingding?state=${state}&ret=${encodeURIComponent(newRet || '')}&i=${
@@ -148,7 +148,7 @@ function start() {
                 onFail: onFail,
               });
             });
-            dd.error(function (error) {
+            dd.error(function (error: unknown) {
               onFail(error);
             });
           }

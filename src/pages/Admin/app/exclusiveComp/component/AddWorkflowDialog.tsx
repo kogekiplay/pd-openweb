@@ -41,7 +41,7 @@ const AddWorkflowDialogContentWrap = styled.div`
     }
     &.ant-select,
     & .ant-select {
-      --ant-select-border-radius: 53px !important;
+      --ant-select-border-radius: var(--radius-pill) !important;
       box-shadow: none !important;
     }
     .ant-select-content {
@@ -502,7 +502,7 @@ function AddWorkflowDialog(props) {
                   <Select.Option key={index} value={item.appId}>
                     <SelectAppOption>
                       <span className="imgCon" style={{ background: item.iconColor }}>
-                        <SvgIcon url={item.iconUrl} fill="#FFF" size={16} />
+                        <SvgIcon url={item.iconUrl} fill="var(--color-white)" size={16} />
                       </span>
                       {item.appName}
                     </SelectAppOption>

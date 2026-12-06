@@ -8,8 +8,34 @@ import { Tooltip } from 'ming-ui/antd-components';
 import PaginationWrap from 'src/pages/Admin/components/PaginationWrap';
 import './index.less';
 
+type TableRow = Record<string, ApiPayload>;
+interface TableColumn {
+  dataIndex: string;
+  title?: React.ReactNode;
+  explain?: React.ReactNode;
+  sorter?: boolean | undefined;
+  className?: string | undefined;
+  render?: ((row: TableRow) => React.ReactNode) | undefined;
+}
+interface SorterInfo {
+  order?: string | undefined;
+  sortFiled?: string | undefined;
+}
+
 export default class CustomTableCom extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<
+    {
+      dataSource?: TableRow[] | undefined;
+      columns?: TableColumn[] | undefined;
+      defaultSorter?: SorterInfo | undefined;
+      dealSorter: (sorter: ApiPayload) => void;
+      pageSize?: number | undefined;
+      changePage: (page: number) => void;
+    } & Record<string, ApiPayload>
+  >;
+  declare state: Readonly<{ dataSource?: TableRow[] | undefined; sorterInfo: SorterInfo } & Record<string, ApiPayload>>;
+
+  constructor(props: CustomTableCom['props']) {
     super(props);
     this.state = {
       dataSource: props.dataSource,
@@ -17,7 +43,7 @@ export default class CustomTableCom extends Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: CustomTableCom['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (!_.isEqual(prevProps.dataSource, this.props.dataSource)) {
         this.setState({
@@ -41,7 +67,7 @@ export default class CustomTableCom extends Component<any, any> {
     );
   };
 
-  clickSorter = item => {
+  clickSorter = (item: TableColumn) => {
     const { sorterInfo = {} } = this.state;
     if (!item.sorter) return;
     this.setState(

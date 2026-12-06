@@ -19,7 +19,7 @@ const GeneratingHeaderCon = styled.div`
   .fixedCon {
     position: fixed;
     top: 31px;
-    border-radius: 20px;
+    border-radius: var(--radius-pill);
     background: var(--color-background-card);
   }
 `;
@@ -39,7 +39,7 @@ const StatusBar = styled.div`
   align-items: center;
   justify-content: center;
   height: 40px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--color-border-primary);
   box-shadow: var(--shadow-lg);
   font-size: var(--font-sm);

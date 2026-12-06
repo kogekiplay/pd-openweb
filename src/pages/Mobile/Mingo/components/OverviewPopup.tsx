@@ -57,8 +57,8 @@ const ICON_STYLE_BY_KEY: Partial<Record<SidebarKey, { color: string; background:
     background: 'var(--color-success-bg)',
   },
   customActions: {
-    color: '#22BCD5',
-    background: 'rgba(34, 188, 213, 0.1)',
+    color: 'var(--color-cyan)',
+    background: 'var(--color-cyan-blue)',
   },
   workflows: {
     color: 'var(--color-info)',
@@ -142,8 +142,8 @@ const SectionHeader = styled.button<{ $color: string; $background: string; $coll
   text-align: left;
   background: var(--color-background-card);
   .tileIcon {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     border-radius: var(--radius-sm);
     flex-shrink: 0;
     display: flex;

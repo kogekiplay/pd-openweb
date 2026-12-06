@@ -345,9 +345,9 @@ class AppearanceConfig extends React.Component<AppearanceConfigProps, Appearance
             borderRadius="6"
           >
             {isUploading ? (
-              <i className="icon icon-loading_button rotate textTertiary"></i>
+              <Icon icon="loading_button" className="rotate textTertiary" />
             ) : (
-              <i className="icon icon-file_upload textTertiary"></i>
+              <Icon icon="file_upload" className="textTertiary" />
             )}
             <span className="Bold">{_l('上传自定义封面图片')}</span>
           </UploadBtn>
@@ -383,7 +383,7 @@ class AppearanceConfig extends React.Component<AppearanceConfigProps, Appearance
           <Con>
             <Absolute right="24">
               <Close onClick={onClose}>
-                <i className="icon icon-close hoverColorPrimary"></i>
+                <Icon icon="close" className="hoverColorPrimary" />
               </Close>
             </Absolute>
             <H1>{_l('设置封面')}</H1>

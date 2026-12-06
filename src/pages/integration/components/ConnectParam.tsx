@@ -40,7 +40,7 @@ const Wrap = styled.div`
       min-height: 34px;
       line-height: 34px;
       &:hover {
-        background: rgba(0, 0, 0, 0.02);
+        background: var(--color-overlay-ink-2);
       }
     }
     .param,
@@ -318,7 +318,7 @@ function ConnectParam(props) {
                 <Tooltip
                   placement="topLeft"
                   align={{ offset: [-15, 0] }}
-                  title={<span style={{ color: '#fff' }}>{_l('隐藏参数会加密存储，不可取消隐藏')}</span>}
+                  title={<span style={{ color: 'var(--color-text-inverse)' }}>{_l('隐藏参数会加密存储，不可取消隐藏')}</span>}
                 >
                   <Icon icon="error_outline" className={cx('mLeft5')} />
                 </Tooltip>

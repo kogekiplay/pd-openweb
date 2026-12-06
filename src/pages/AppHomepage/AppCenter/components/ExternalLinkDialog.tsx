@@ -40,7 +40,7 @@ const Wrapper = styled.div`
         position: absolute;
         left: 0;
         top: 2px;
-        color: #f00;
+        color: var(--color-error-text);
         font-weight: bold;
       }
     }
@@ -130,8 +130,8 @@ const PopupWrapper = styled.div`
 const TagWrapper = styled.div`
   display: flex;
   align-items: center;
-  border-radius: 16px;
-  background: #d8eeff;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-bg);
   color: var(--color-link-hover);
   border: 1px solid var(--color-primary-transparent);
   padding: 0 var(--space-3);

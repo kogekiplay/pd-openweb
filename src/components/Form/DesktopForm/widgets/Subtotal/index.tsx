@@ -9,15 +9,16 @@ import { formatNumberThousand, formatStrZero } from 'src/utils/control';
 import { getDatePickerConfigs } from 'src/utils/controlCommon';
 
 const Tips = styled.div`
-  max-width: 230;
-  max-height: 200;
+  max-width: 230px;
+  max-height: 200px;
   overflow-y: auto;
-  color: var(--color-white);
-  white-space: 'pre-wrap';
+  color: var(--color-text-inverse);
+  white-space: pre-wrap;
   .customSubtotalMessage {
-    color: var(--color-background-primary) !important;
+    color: var(--color-text-inverse) !important;
+    text-decoration: underline;
     &:hover {
-      color: rgba(255, 255, 255, 0.8) !important;
+      opacity: 0.85;
     }
     .mLeft5 {
       margin-left: 0 !important;

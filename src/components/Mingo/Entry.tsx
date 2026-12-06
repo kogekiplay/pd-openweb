@@ -21,6 +21,18 @@ export default function MingoEntry(props: Parameters<typeof MingoTask>[0]) {
   );
 }
 
+type MingoTaskProps = {
+  taskType: number;
+  sheetList?: unknown;
+  base?: unknown;
+  updateIsChatting?: ((value: boolean) => void) | undefined;
+  setTitle?: ((title: string) => void) | undefined;
+  onUpdateTaskType?: ((type: number) => void) | undefined;
+  onClose?: (() => void) | undefined;
+  onBack?: (() => void) | undefined;
+  [key: string]: unknown;
+};
+
 function MingoTask({
   taskType,
   sheetList,
@@ -30,7 +42,7 @@ function MingoTask({
   onUpdateTaskType = () => {},
   onClose = () => {},
   onBack = () => {},
-}) {
+}: MingoTaskProps) {
   if (taskType === MINGO_TASK_TYPE.MINGDAO_HELP_ASSISTANT) {
     // 抽屉默认态：直接渲染新 mingo 首页 MingoWelcome（原由已下线的人工客服 HelpBot 托管）。
     // 点击首页建议/输入提交时切到对应任务（如 CREATE_APP_ASSIGNMENT 走新 agent）。

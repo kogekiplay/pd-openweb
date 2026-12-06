@@ -26,7 +26,22 @@ const LogsWrap = styled.div`
 `;
 
 export default class AppImportUpgrade extends Component<any, any> {
-  constructor(props) {
+  declare state: Readonly<
+    {
+      logList: Array<{
+        fileName: string;
+        createTime: string;
+        creater?: { avatar?: string | undefined; fullName?: string | undefined };
+        sourceId?: string | undefined;
+        id?: string | undefined;
+        status?: number | undefined;
+      }>;
+      showUpgradeProcess: boolean;
+      loading?: boolean | undefined;
+    } & Record<string, ApiPayload>
+  >;
+
+  constructor(props: AppImportUpgrade['props']) {
     super(props);
     this.state = {
       showUpgradeProcess: false,

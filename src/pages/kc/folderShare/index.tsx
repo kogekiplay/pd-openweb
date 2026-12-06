@@ -335,7 +335,9 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
     );
     this.$fileList = this.$container.find('.fileList');
     const $logo = this.$container.find('.header .logo');
-    $logo.html(`<img src="${_.get(md, 'global.SysSettings.brandLogoUrl') || _.get(md, 'global.Config.Logo')}" />`);
+    $logo.html(
+      `<img class="brandLogoImg" src="${_.get(md, 'global.SysSettings.brandLogoUrl') || _.get(md, 'global.Config.Logo')}" />`,
+    );
   },
   renderList: function (nodes) {
     var SF = this;

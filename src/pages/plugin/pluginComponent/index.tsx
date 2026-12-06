@@ -34,7 +34,7 @@ const Wrapper = styled.div`
   min-height: 100%;
   .headerWrapper {
     height: 260px;
-    background: linear-gradient(180deg, #ffffff 0%, var(--color-background-secondary) 100%);
+    background: linear-gradient(180deg, var(--color-background-primary) 0%, var(--color-background-secondary) 100%);
     box-sizing: border-box;
 
     .headerContent {
@@ -53,7 +53,7 @@ const Wrapper = styled.div`
         display: inline-block;
         margin: 0 30px;
         box-sizing: border-box;
-        border-bottom: 4px solid rgba(0, 0, 0, 0);
+        border-bottom: 4px solid transparent;
         a {
           height: 44px;
           color: var(--color-text-title);
@@ -95,7 +95,7 @@ const Wrapper = styled.div`
       .headerBtn {
         padding: var(--space-2) var(--space-6);
         background: var(--color-primary-solid);
-        border-radius: 18px;
+        border-radius: var(--radius-pill);
         color: var(--color-white);
         display: inline-block;
         cursor: pointer;
@@ -135,7 +135,7 @@ const PluginListBox = styled.div`
     }
 
     .ant-switch-checked {
-      background-color: rgba(40, 202, 131, 1);
+      background-color: var(--color-task);
     }
   }
 

@@ -6,8 +6,10 @@ import styled from 'styled-components';
 import { Linkify, Textarea } from 'ming-ui';
 import { ADD_EVENT_ENUM } from 'src/pages/widgetConfig/widgetSetting/components/CustomEvent/config.js';
 import { dealMaskValue } from 'src/pages/widgetConfig/widgetSetting/components/WidgetSecurity/util';
-import TextMarkdown from '../../../components/TextMarkdown';
 import { useWidgetEvent } from '../../../core/useFormEventManager';
+import retryableFormWidget from '../../../retryableFormWidget';
+
+const TextMarkdown = retryableFormWidget(() => import('../../../components/TextMarkdown'));
 
 const TextareaWrap = styled.div`
   position: relative;

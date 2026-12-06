@@ -25,7 +25,11 @@ const EnhanceInfoContent = styled.div`
   }
 `;
 
-const EnhanceInfoDialog = props => {
+const EnhanceInfoDialog = (props: {
+  content?: readonly string[] | undefined;
+  title?: React.ReactNode;
+  className?: string | undefined;
+}) => {
   const { content, title = _l('增强信息'), className } = props;
   const [visible, setVisible] = useState(false);
 

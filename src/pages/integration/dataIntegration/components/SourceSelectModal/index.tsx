@@ -43,7 +43,7 @@ const TabList = styled.div`
       display: inline-block;
       margin-right: var(--space-8);
       box-sizing: border-box;
-      border-bottom: 4px solid rgba(0, 0, 0, 0);
+      border-bottom: 4px solid transparent;
       a {
         color: var(--color-text-title);
         display: inline-block;
@@ -65,7 +65,7 @@ const DataSourceCard = styled.div`
   height: 150px;
   background: var(--color-background-primary);
   margin: 0 var(--space-3);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   box-sizing: border-box;
   cursor: pointer;
 

@@ -86,7 +86,7 @@ const GUIDE_STEP_LIST = [
   },
 ];
 
-const Guide = props => {
+const Guide = (props: React.ComponentProps<typeof CreateKnowledgeEntry>) => {
   return (
     <GuideContainer>
       <Icon icon="database" className="guideIcon" />

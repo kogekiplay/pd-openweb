@@ -19,11 +19,13 @@ export default class Item extends Component<any, ItemState> {
     replace: PropTypes.func,
   };
 
-  constructor(props) {
+  declare timer: ReturnType<typeof setTimeout> | null;
+
+  constructor(props: Item['props']) {
     super(props);
 
     this.state = {
-      isDisabled: props.status !== 1,
+      isDisabled: (props as { status?: number | undefined }).status !== 1,
       showOpList: false,
     };
     this.timer = null;

@@ -5,8 +5,6 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { Icon, PullToRefreshWrapper, SvgIcon, WaterMark } from 'ming-ui';
 import DocumentTitle from 'mobile/components/DocumentTitle';
-import CustomPage from 'mobile/CustomPage';
-import RecordList from 'mobile/RecordList';
 import WorksheetUnNormal from 'mobile/RecordList/State';
 import { getEmbedValue } from 'src/components/Form/core/formUtils/helper';
 import UpgradeContent from 'src/components/UpgradeContent';
@@ -19,6 +17,7 @@ import { getTranslateInfo } from 'src/utils/app';
 import { getAppFeaturesVisible } from 'src/utils/common';
 import { isHistoryLayerPopstate } from 'src/utils/mobileNavigation';
 import { addBehaviorLog } from 'src/utils/project';
+import retryableComponent from 'src/utils/retryableComponent';
 import { AppPermissionsInfo } from '../components/AppPermissions';
 import Back from '../components/Back';
 import DebugInfo from '../components/DebugInfo';
@@ -28,6 +27,8 @@ import MoreAction from './MoreAction';
 import * as actions from './redux/actions';
 import './index.less';
 
+const RecordList = retryableComponent(() => import('mobile/RecordList'), { placeholder: () => <SpinLoading /> });
+const CustomPage = retryableComponent(() => import('mobile/CustomPage'), { placeholder: () => <SpinLoading /> });
 const Chatbot = lazy(() => import('mobile/Chatbot').then(({ Chatbot }) => ({ default: Chatbot })));
 const PortalUserSet = lazy(() => import('src/pages/PageHeader/components/PortalUserSet'));
 

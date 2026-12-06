@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { useSetState } from 'react-use';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { RadioGroup } from 'ming-ui';
+import { Icon, RadioGroup } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import { pathCompletion } from 'src/utils/common';
 import { SettingItem } from '../../styled';
@@ -61,9 +61,9 @@ const DataSourceWrap = styled.div`
 
     &.error {
       border-color: var(--color-error);
-      background-color: rgba(255, 0, 0, 0.05);
+      background-color: var(--color-error-bg);
       span {
-        color: rgba(244, 67, 54, 1);
+        color: var(--color-error-text);
       }
     }
   }
@@ -126,7 +126,7 @@ export default function Cascader(props) {
       return (
         <div className="info empty" onClick={() => setEdit({ editVisible: true, editType: 1 })}>
           <span>{_l('选择数据源')}</span>
-          <i className="icon-arrow-right-border"></i>
+          <Icon icon="arrow-right-border" />
         </div>
       );
     }
@@ -135,7 +135,7 @@ export default function Cascader(props) {
       return (
         <div className="info error" onClick={() => setEdit({ editVisible: true, editType: 3 })}>
           <span>{_l('数据源异常')}</span>
-          <i className="icon-edit_17 textTertiary pointer"></i>
+          <Icon icon="edit_17" className="textTertiary pointer" />
         </div>
       );
     }
@@ -151,10 +151,11 @@ export default function Cascader(props) {
             {(viewInfo || {}).name}
           </div>
         </div>
-        <i
-          className="icon-edit_17 textTertiary pointer"
+        <Icon
+          icon="edit_17"
+          className="textTertiary pointer"
           onClick={() => setEdit({ editVisible: true, editType: 3 })}
-        ></i>
+        />
       </div>
     );
   };

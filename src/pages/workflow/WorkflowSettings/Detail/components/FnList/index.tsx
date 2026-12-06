@@ -37,7 +37,7 @@ export default class FnList extends Component<any, any> {
           ) : (
             <MenuItem key={i} onClick={() => onFnClick(key)}>
               <span className="fnKey"> {key} </span>
-              <span className="fnName"> {FORMULA[key].fnName} </span>
+              <span className="fnName"> {FORMULA[key]!.fnName} </span>
             </MenuItem>
           ),
         )}

@@ -4,7 +4,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { func, number, string } from 'prop-types';
 import styled from 'styled-components';
-import { Button, Checkbox, Dialog, LoadDiv, Menu, MenuItem, Radio, ScrollView, TagTextarea } from 'ming-ui';
+import { Button, Checkbox, Dialog, Icon, LoadDiv, Menu, MenuItem, Radio, ScrollView, TagTextarea } from 'ming-ui';
 import flowNodeAjax from '../../api/flowNode';
 import { checkPermission } from 'src/components/checkPermission';
 import { PERMISSION_ENUM } from 'src/pages/Admin/enum';
@@ -407,7 +407,7 @@ const CodeSnippet = ({
           </ul>
           <div className="flex" />
           <div className="codeSnippetSearch">
-            <i className="icon-search Font16 textSecondary"></i>
+            <Icon icon="search" className="Font16 textSecondary" />
             <input
               name="codeSnippet2"
               autoComplete="off"
@@ -417,8 +417,9 @@ const CodeSnippet = ({
               onChange={e => updateKeywords(e.target.value)}
             />
             {keywords && (
-              <i
-                className="icon-cancel Font16 textSecondary hoverColorPrimary"
+              <Icon
+                icon="cancel"
+                className="Font16 textSecondary hoverColorPrimary"
                 onClick={() => {
                   setKeywords('');
                   inputName.current.value = '';
@@ -501,7 +502,7 @@ const CodeSnippet = ({
                               active: popupVisibleId === item.id,
                             })}
                           >
-                            <i className="icon-moreop Font16" />
+                            <Icon icon="moreop" className="Font16" />
                           </div>
                         </Trigger>
                       )}
@@ -516,7 +517,7 @@ const CodeSnippet = ({
             {!data.length ? (
               <div className="flex flexColumn alignItemsCenter justifyContentCenter">
                 <div className="codeSnippetNull flexRow alignItemsCenter justifyContentCenter">
-                  <i className="icon-url" />
+                  <Icon icon="url" />
                 </div>
                 <div className="mTop20">
                   {keywords ? (

@@ -3,7 +3,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { arrayOf, bool, func, shape, string } from 'prop-types';
 import styled from 'styled-components';
-import { LoadDiv, Modal, ScrollView } from 'ming-ui';
+import { Icon, LoadDiv, Modal, ScrollView } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import SearchInput from 'src/pages/AppHomepage/AppCenter/components/SearchInput';
 
@@ -12,7 +12,7 @@ const Header = styled.div`
   display: flex;
   align-items: center;
   padding: 0 var(--space-6);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.09) !important;
+  border-bottom: 1px solid var(--color-border-secondary) !important;
 `;
 
 const Content = styled.div`
@@ -74,7 +74,7 @@ const EmptyCon = styled.div`
     align-items: center;
     width: 130px;
     height: 130px;
-    border-radius: 130px;
+    border-radius: var(--radius-circle);
     background: var(--color-background-secondary);
     .icon {
       color: var(--color-text-disabled);
@@ -130,7 +130,7 @@ export default function AppTrash(props) {
       {!loading && !data.length && (
         <EmptyCon>
           <div className="emptyIcon">
-            <i className="icon icon-recycle"></i>
+            <Icon icon="recycle" />
           </div>
           <div className="Font17 textTertiary mTop16">
             {keyword ? _l('没有找到符合条件的结果') : _l('回收站暂无内容')}
@@ -174,18 +174,20 @@ export default function AppTrash(props) {
                     ))}
                     <Tooltip title={_l('恢复')} placement="bottom">
                       <span className="mLeft40 mRight25">
-                        <i
-                          className="operateIcon icon icon-restart Font14 textTertiary Hand"
+                        <Icon
+                          icon="restart"
+                          className="operateIcon Font14 textTertiary Hand"
                           onClick={() => onRestore(rowKey)}
-                        ></i>
+                        />
                       </span>
                     </Tooltip>
                     <Tooltip title={_l('彻底删除')} placement="bottom">
                       <span className="mRight35">
-                        <i
-                          className="operateIcon icon icon-trash Font16 textTertiary Hand"
+                        <Icon
+                          icon="trash"
+                          className="operateIcon Font16 textTertiary Hand"
                           onClick={() => onDelete(rowKey)}
-                        ></i>
+                        />
                       </span>
                     </Tooltip>
                   </TableRow>

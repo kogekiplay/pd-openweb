@@ -79,7 +79,7 @@ if (code) {
       decodeData: decodeSsoProviderInfo,
       success: result => {
         const { corpId, agentId, state } = result.data;
-        const redirect_uri = encodeURIComponent(
+        const redirect_uri = (encodeURIComponent as (value: string, legacyOptions: Record<string, boolean>) => string)(
           pathCompletion(`/auth/workwx?url=${newUrl ? encodeURIComponent(newUrl) : ''}`),
           {
             hasDomain: true,

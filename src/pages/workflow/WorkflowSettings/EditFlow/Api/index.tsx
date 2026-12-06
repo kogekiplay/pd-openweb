@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { pathCompletion } from 'src/utils/common';
 import { CreateNode, NodeOperate } from '../components';
 
@@ -21,7 +22,7 @@ export default class Api extends Component<any, any> {
     if (item.appId && !item.appName) {
       return (
         <div className="pLeft8 pRight8 yellow">
-          <i className="icon-info_outline Font18 mRight5" />
+          <Icon icon="info_outline" className="Font18 mRight5" />
           {_l('API已删除')}
         </div>
       );
@@ -30,7 +31,7 @@ export default class Api extends Component<any, any> {
     if (item.isException) {
       return (
         <div className="pLeft8 pRight8 yellow">
-          <i className="icon-info_outline Font18 mRight5" />
+          <Icon icon="info_outline" className="Font18 mRight5" />
           {_l('节点存在异常')}
         </div>
       );
@@ -42,8 +43,9 @@ export default class Api extends Component<any, any> {
           <span className="textSecondary">{_l('调用API')}：</span>
           {item.appName}
         </div>
-        <i
-          className="mLeft5 icon-task-new-detail Font12 colorPrimary hoverColorPrimaryDark"
+        <Icon
+          icon="task-new-detail"
+          className="mLeft5 Font12 colorPrimary hoverColorPrimaryDark"
           onMouseDown={this.openApi}
         />
         <div className="flex" />
@@ -74,7 +76,7 @@ export default class Api extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i className={cx('workflowAvatar icon-api', item.appId ? 'BGBlueAsh' : 'BGGray')} />
+              <Icon icon="api" className={cx('workflowAvatar', item.appId ? 'BGBlueAsh' : 'BGGray')} />
             </div>
             <NodeOperate nodeClassName="BGBlueAsh" {...this.props} />
             <div className="workflowContent Font13">

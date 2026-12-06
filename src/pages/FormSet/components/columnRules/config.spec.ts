@@ -419,7 +419,7 @@ const fixture = load(
     dropSource.slice(method.start, method.end) +
     '\n}',
   { classnames: require('classnames') },
-  { ...current, Tooltip: () => null },
+  { ...current, Tooltip: () => null, Icon: () => null },
 );
 const ctor = fixture['Fixture'];
 assert.equal(typeof ctor, 'function');

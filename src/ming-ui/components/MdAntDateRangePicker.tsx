@@ -20,8 +20,13 @@ const Comp = styled(RangePicker)`
   }
 `;
 
-const MdAntDateRangePicker = (props, ref) => {
+const MdAntDateRangePicker = (
+  props: React.ComponentPropsWithoutRef<typeof RangePicker>,
+  ref: React.ForwardedRef<React.ComponentRef<typeof RangePicker>>,
+) => {
   return <Comp ref={ref} locale={datePickerLocale} {...props} />;
 };
 
-export default forwardRef(MdAntDateRangePicker);
+export default forwardRef(MdAntDateRangePicker) as React.ForwardRefExoticComponent<
+  Record<string, ApiPayload> & React.RefAttributes<ApiPayload>
+>;

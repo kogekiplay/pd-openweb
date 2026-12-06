@@ -7,6 +7,7 @@ import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import sheetApi from 'src/api/worksheet';
 import { SHARE_STATE, ShareState, VerificationPass } from 'worksheet/components/ShareState';
 import preall from 'src/common/preall';
+import AntdThemeProvider from 'src/common/providers/theme/AntdThemeProvider';
 import { applyAppTheme, resetToPlatformTheme } from 'src/common/theme/applyThemeVars';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
 import globalEvents from 'src/router/globalEvents';
@@ -162,7 +163,7 @@ const Entry = () => {
             className="svgWrap flexRow alignItemsCenter justifyContentCenter pTop3 mRight10"
             style={{ backgroundColor: appIconColor }}
           >
-            <SvgIcon url={appIcon} fill="#fff" size={20} />
+            <SvgIcon url={appIcon} fill="var(--color-white)" size={20} />
           </div>
         )}
         <div className="flex ellipsis" title={title}>
@@ -194,4 +195,8 @@ const Entry = () => {
 
 const root = createRoot(document.getElementById('app'));
 
-root.render(<Entry />);
+root.render(
+  <AntdThemeProvider>
+    <Entry />
+  </AntdThemeProvider>,
+);

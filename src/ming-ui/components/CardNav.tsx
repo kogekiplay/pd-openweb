@@ -54,7 +54,18 @@ const Wrap = styled.ul`
   }
 `;
 
-export default function CardNav(props) {
+export default function CardNav(props: {
+  currentNav?: string | undefined;
+  navList?: Array<{
+    icon: string;
+    title: React.ReactNode;
+    description?: React.ReactNode;
+    url: string;
+    showBeta?: boolean | undefined;
+    showUpgradeIcon?: boolean | undefined;
+    onClick?: () => void;
+  }>;
+}) {
   const { navList = [], currentNav } = props;
 
   return (

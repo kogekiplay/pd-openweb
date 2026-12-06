@@ -38,14 +38,14 @@ const STATUS_CONFIG = {
     textColor: 'var(--color-text-secondary)',
     loading: false,
     icon: null,
-    color: '#00CA86',
+    color: 'var(--color-task)',
   },
   3: {
     text: _l('启动中'),
     textColor: 'var(--color-text-secondary)',
     loading: false,
     icon: null,
-    color: '#00CA86',
+    color: 'var(--color-task)',
   },
   4: {
     text: _l('停止中'),

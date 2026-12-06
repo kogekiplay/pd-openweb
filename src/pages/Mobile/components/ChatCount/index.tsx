@@ -1,11 +1,16 @@
 import { Component, Fragment } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Icon } from 'ming-ui';
+import { Icon, LoadDiv } from 'ming-ui';
 import discussionAjax from 'src/api/discussion';
-import DiscussInfo from 'mobile/Discuss';
 import type { FormControl } from 'src/utils/controlTypes';
 import { compatibleMDJS } from 'src/utils/project';
+import retryableComponent from 'src/utils/retryableComponent';
+
+const DiscussInfo = retryableComponent(() => import('mobile/Discuss'), {
+  placeholder: () => <LoadDiv />,
+  dismiss: props => props.onClose?.(),
+});
 
 const ChartCountWrap = styled.div`
   padding: 0 10px;
@@ -14,7 +19,7 @@ const ChartCountWrap = styled.div`
   color: var(--color-text-secondary);
   text-align: center;
   line-height: 32px;
-  border-radius: 16px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-background-primary);
   box-shadow: var(--shadow-md);
   position: fixed;
@@ -135,33 +140,35 @@ export default class ChatCount extends Component<ChatCountProps, any> {
           <Icon icon={recordDiscussSwitch ? 'chat' : 'assignment'} className="TxtMiddle Font20" />
           {recordDiscussSwitch && <span className="mLeft5">{discussionCount}</span>}
         </ChartCountWrap>
-        <DiscussInfo
-          isModal
-          className="full"
-          visible={visible}
-          {...rest}
-          appId={appId}
-          worksheetId={worksheetId}
-          rowId={rowId}
-          viewId={viewId}
-          originalData={originalData}
-          projectId={projectId}
-          discussionCount={discussionCount}
-          getDiscussionsCount={this.getDiscussionsCount}
-          onClose={() => {
-            this.setState({
-              visible: false,
-            });
-            if (autoOpenDiscuss) {
-              window.mobileNavigateTo(location.pathname, true);
-            }
-          }}
-          onAddCount={() => {
-            this.setState({
-              discussionCount: discussionCount + 1,
-            });
-          }}
-        ></DiscussInfo>
+        {visible && (
+          <DiscussInfo
+            isModal
+            className="full"
+            visible={visible}
+            {...rest}
+            appId={appId}
+            worksheetId={worksheetId}
+            rowId={rowId}
+            viewId={viewId}
+            originalData={originalData}
+            projectId={projectId}
+            discussionCount={discussionCount}
+            getDiscussionsCount={this.getDiscussionsCount}
+            onClose={() => {
+              this.setState({
+                visible: false,
+              });
+              if (autoOpenDiscuss) {
+                window.mobileNavigateTo(location.pathname, true);
+              }
+            }}
+            onAddCount={() => {
+              this.setState({
+                discussionCount: discussionCount + 1,
+              });
+            }}
+          />
+        )}
       </Fragment>
     );
   }

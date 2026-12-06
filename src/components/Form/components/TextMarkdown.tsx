@@ -16,7 +16,7 @@ const TextMarkdownWrap = styled.div`
   height: auto;
   ${props => (props.maxHeight ? `max-height: ${props.maxHeight}px` : '')};
   background: ${props =>
-    props.disabled ? 'transparent' : props.isEditing ? '#fff' : 'var(--color-background-secondary)'} !important;
+    props.disabled ? 'transparent' : 'var(--color-background-input)'} !important;
 
   .vditor {
     .vditor-reset {
@@ -28,14 +28,12 @@ const TextMarkdownWrap = styled.div`
             : 'background: var(--color-background-primary) !important;'
           : ''}
     }
-    border-color: ${props =>
+    border: ${props =>
       props.disabled
-        ? 'transparent'
+        ? '1px solid transparent'
         : props.isEditing
-          ? 'var(--color-primary)'
-          : props.isMobile
-            ? 'var(--color-border-primary)'
-            : 'var(--color-background-secondary)'} !important;
+          ? '1px solid var(--color-primary)'
+          : '1px solid var(--color-border-primary)'} !important;
   }
 
   .iconFullScreen {

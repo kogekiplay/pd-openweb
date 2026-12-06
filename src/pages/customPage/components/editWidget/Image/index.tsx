@@ -93,8 +93,8 @@ export default props => {
       })}
       style={{
         '--app-primary-color': themeColor,
-        '--border-color': isDark ? '#e6e6e633' : 'var(--color-border-hover)',
-        '--hover-bg-color': isDark ? '#f5f5f533' : 'var(--color-background-hover)',
+        '--border-color': isDark ? 'var(--color-on-app-paper-30)' : 'var(--color-border-hover)',
+        '--hover-bg-color': isDark ? 'var(--color-on-app-paper-30)' : 'var(--color-background-hover)',
       }}
       onClick={handleTriggerAction}
     >

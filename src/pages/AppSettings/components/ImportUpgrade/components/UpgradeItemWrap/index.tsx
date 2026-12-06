@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import cx from 'classnames';
 import styled from 'styled-components';
-import { SvgIcon } from 'ming-ui';
+import { Icon, SvgIcon } from 'ming-ui';
 
 const UpgradeContentItem = styled.div`
   padding: 0 var(--space-3);
@@ -34,11 +34,11 @@ const UpgradeContentItem = styled.div`
   }
   .actionDelete {
     color: var(--color-error-text);
-    background: rgba(244, 67, 54, 0.1);
+    background: var(--color-error-bg);
   }
   .actionUpdate {
     color: var(--color-warning-text);
-    background: rgba(235, 145, 57, 0.28);
+    background: var(--color-warning-bg);
   }
   .w50 {
     width: 50px;
@@ -64,12 +64,13 @@ export default function UpgradeItemWrap(props) {
       {!isWorksheetDetail && (
         <div className="flexRow itemTitle">
           <div className="flex">
-            {item.icon && <i className={`icon-${item.icon} textTertiary Font18 mRight7 TxtMiddle`} />}
+            {item.icon && <Icon icon={item.icon} className="textTertiary Font18 mRight7 TxtMiddle" />}
             <span className={cx('bold TxtMiddle', titleClassName)}>{item.name}</span>
           </div>
           <div className="w50 TxtCenter">
-            <i
-              className={cx(`textDisabled Font18 Hand ${isExpand ? 'icon-arrow-up-border' : 'icon-arrow-down-border'}`)}
+            <Icon
+              icon={isExpand ? 'arrow-up-border' : 'arrow-down-border'}
+              className="textDisabled Font18 Hand"
               onClick={() => handleExpandCollapse(item)}
             />
           </div>
@@ -111,7 +112,7 @@ export default function UpgradeItemWrap(props) {
                           />
                         </div>
                       ) : it.icon ? (
-                        <i className={`icon-${it.icon} textTertiary mRight3`} />
+                        <Icon icon={it.icon} className="textTertiary mRight3" />
                       ) : (
                         ''
                       )}
@@ -144,7 +145,7 @@ export default function UpgradeItemWrap(props) {
                             />
                           </div>
                         ) : it.originIcon ? (
-                          <i className={`icon-${it.originIcon} textTertiary mRight3`} />
+                          <Icon icon={it.originIcon} className="textTertiary mRight3" />
                         ) : (
                           ''
                         )}

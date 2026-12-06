@@ -10,7 +10,7 @@ import 'rc-trigger/assets/index.css';
 
 const ApprovalProcessBox = styled.div`
   min-width: 309px;
-  border-radius: 24px 24px 24px 24px;
+  border-radius: var(--radius-xl);
   padding: 0 var(--space-3);
   &:not(.foldCurrentNode) {
     background: var(--color-border-secondary);
@@ -65,9 +65,11 @@ const Box = styled.div`
       color: var(--color-link-hover);
     }
     .workflowOperate {
-      color: rgba(255, 255, 255, 0.8);
+      color: var(--color-on-primary);
+      opacity: 0.85;
       &:hover {
         color: var(--color-on-primary);
+        opacity: 1;
       }
     }
   }
@@ -83,9 +85,9 @@ const Box = styled.div`
   }
   .approvalIcon {
     cursor: pointer;
-    background: #4158db;
+    background: var(--color-primary);
     &:hover {
-      background-color: #122ec9;
+      background-color: var(--color-primary-dark);
     }
   }
   .icon-launch {

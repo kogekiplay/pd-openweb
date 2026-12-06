@@ -74,7 +74,7 @@ const Con = styled.div`
       overflow: hidden;
       background: var(--color-border-secondary);
       height: 28px;
-      border-radius: 28px;
+      border-radius: var(--radius-pill);
       input {
         width: 150px;
         margin-left: 30px;
@@ -115,7 +115,7 @@ const SearchInputCon = styled.div`
   width: 360px;
   height: 44px;
   background: var(--color-background-primary);
-  box-shadow: 0px 2px 8px 1px rgba(0, 0, 0, 0.24);
+  box-shadow: var(--shadow-lg);
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;

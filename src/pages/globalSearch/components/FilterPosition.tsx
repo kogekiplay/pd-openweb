@@ -63,8 +63,8 @@ const FilterDialog = styled(Dialog)`
       margin-right: 10px;
       width: 20px;
       height: 20px;
-      border-radius: 18px;
-      background: rgb(247, 247, 247);
+      border-radius: var(--radius-circle);
+      background: var(--color-background-tertiary);
       text-align: center;
       line-height: 20px;
       min-width: 20px;
@@ -203,7 +203,7 @@ export default function FilterPosition(props) {
                             >
                               <SvgIcon
                                 url={item.iconUrl}
-                                fill={listKey === 'app' ? '#fff' : 'var(--color-text-secondary)'}
+                                fill={listKey === 'app' ? 'var(--color-white)' : 'var(--color-text-secondary)'}
                                 size={12}
                               />
                             </span>

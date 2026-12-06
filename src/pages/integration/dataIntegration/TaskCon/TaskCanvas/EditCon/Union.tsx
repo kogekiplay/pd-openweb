@@ -8,7 +8,7 @@ import { UNION_TYPE_LIST } from '../config';
 import { WrapL } from './style';
 
 const PopupWrap = styled.div`
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--color-background-primary);
   box-shadow: var(--shadow-lg);
   padding: var(--space-4) var(--space-6);

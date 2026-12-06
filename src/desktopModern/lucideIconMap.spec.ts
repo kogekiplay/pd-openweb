@@ -43,6 +43,7 @@ const {
   Eraser,
   ExternalLink,
   Eye,
+  File,
   FileCheck,
   FileCheck2,
   FileInput,
@@ -52,6 +53,7 @@ const {
   FolderLock,
   FolderOpen,
   FolderSearch,
+  Forward,
   GitBranch,
   GitFork,
   GitMerge,
@@ -59,26 +61,36 @@ const {
   GraduationCap,
   Handshake,
   Headset,
+  IdCard,
   Image,
+  ImagePlus,
   ImageUp,
   Inbox,
   Info,
+  Kanban,
+  Layers,
   LayoutGrid,
   Link,
   Link2,
   ListPlus,
   Loader2,
+  LocateFixed,
+  LogIn,
   LogOut,
   Mail,
+  MapPinned,
   Maximize,
+  Maximize2,
   Megaphone,
   MessageSquarePlus,
   MessagesSquare,
   Mic,
+  Minimize2,
   Monitor,
   MonitorOff,
   Moon,
   Network,
+  PaintRoller,
   Paintbrush,
   Palette,
   PanelTopClose,
@@ -86,6 +98,8 @@ const {
   Phone,
   Puzzle,
   QrCode,
+  Quote,
+  ReceiptText,
   RefreshCw,
   Repeat,
   Reply,
@@ -109,8 +123,13 @@ const {
   Truck,
   Type,
   UserCheck,
+  UserPen,
   UserPlus,
+  UserSearch,
+  UserX,
+  Users,
   UsersRound,
+  Video,
   Volume2,
   Vote,
   Wallet,
@@ -931,6 +950,65 @@ for (const [iconName, expected] of wave7dIcons) {
   assert.ok(
     Object.keys(LUCIDE_ICON_MAP).length >= 525,
     `LUCIDE_ICON_MAP 键数应 >= 525，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
+  );
+}
+
+// 19. Wave 13 Track 13C：6 项消跳变成对状态键 + 24 项高频通用语义图标映射回归（525 -> 555）
+{
+  const wave13cPairedIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['update_information', UserPen],
+    ['invited_users', UserPlus],
+    ['enlarge', Maximize2],
+    ['Narrow', Minimize2],
+    ['exit', LogOut],
+    ['enter', LogIn],
+  ];
+  assert.equal(wave13cPairedIcons.length, 6, 'Wave 13C 必须覆盖全部 6 项成对状态切换图标');
+  for (const [iconName, expected] of wave13cPairedIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 13C 成对切换图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+
+  const wave13cSemanticIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['file', File],
+    ['defaultFile', File],
+    ['quote-left', Quote],
+    ['chat-inputer-post', Send],
+    ['adds', CirclePlus],
+    ['sp_filter_none_white', Layers],
+    ['empty_member', UserX],
+    ['official-group', Building2],
+    ['AI_image', ImagePlus],
+    ['person_search', UserSearch],
+    ['individual_department', Network],
+    ['external_users', UsersRound],
+    ['multiple_user', Users],
+    ['workflow_empty', Inbox],
+    ['task-soon', ClockAlert],
+    ['ocr_id_card', IdCard],
+    ['ocr_invoice', ReceiptText],
+    ['locate', LocateFixed],
+    ['forward2', Forward],
+    ['video2', Video],
+    ['kanban', Kanban],
+    ['hierarchy', GitFork],
+    ['location_map', MapPinned],
+    ['format_paint', PaintRoller],
+  ];
+  assert.equal(wave13cSemanticIcons.length, 24, 'Wave 13C 必须覆盖全部 24 项高频通用语义图标');
+  for (const [iconName, expected] of wave13cSemanticIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 13C 高频语义图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+  assert.ok(
+    Object.keys(LUCIDE_ICON_MAP).length >= 555,
+    `LUCIDE_ICON_MAP 键数应 >= 555，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
   );
 }
 

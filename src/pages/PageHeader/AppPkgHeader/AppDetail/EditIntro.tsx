@@ -6,6 +6,16 @@ import Editor from './EditorDiaLogContent';
 import './index.less';
 
 export default class AppIntro extends Component<any, any> {
+  declare props: Readonly<
+    {
+      isEditing: boolean;
+      onSave: (data: ApiPayload) => void;
+      title?: React.ReactNode;
+      renderLeftContent?: () => React.ReactNode;
+    } & Record<string, ApiPayload>
+  >;
+  declare state: Readonly<{ isEditing: boolean } & Record<string, ApiPayload>>;
+
   static override propTypes = {
     isEditing: bool,
     description: string,
@@ -19,14 +29,14 @@ export default class AppIntro extends Component<any, any> {
     isEditing: false,
   };
 
-  constructor(props) {
+  constructor(props: AppIntro['props']) {
     super(props);
     this.state = {
       isEditing: props.isEditing,
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: AppIntro['props']) {
     if (prevProps.isEditing !== this.props.isEditing) {
       this.setState({
         isEditing: this.props.isEditing,
@@ -34,13 +44,16 @@ export default class AppIntro extends Component<any, any> {
     }
   }
 
-  override shouldComponentUpdate(nextProps, nextState) {
+  override shouldComponentUpdate(nextProps: AppIntro['props'], nextState: AppIntro['state']) {
     const props = this.props || {};
     const state = this.state || {};
-    return compareProps(props, nextProps, ['description', 'isEditing']) || nextState.isEditing !== state.isEditing;
+    return (
+      compareProps(props, nextProps, ['description', 'isEditing']) ||
+      nextState.isEditing !== (state as AppIntro['state']).isEditing
+    );
   }
 
-  handleSave = val => {
+  handleSave = (val: string) => {
     this.props.onSave({
       description: val,
     });
@@ -72,7 +85,7 @@ export default class AppIntro extends Component<any, any> {
         showRemark={this.props['showRemark']}
         isEditing={isEditing}
         permissionType={permissionType}
-        changeEditState={isEditing => {
+        changeEditState={(isEditing: boolean) => {
           if (cacheKey === 'appMultilingual') return;
           this.setState({ isEditing });
           changeEditState(isEditing);

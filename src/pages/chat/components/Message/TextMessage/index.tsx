@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import type { ChatMessage } from '../../../redux/types';
-import * as utils from '../../../utils';
+import { messageContentParser } from '../../../utils';
 import { present } from '../../../utils/present';
 import './index.less';
 
@@ -20,7 +20,7 @@ export default class TextMessage extends Component<TextMessageProps, {}> {
     return (
       <span
         className="Message-text"
-        dangerouslySetInnerHTML={{ __html: utils.messageContentParser(present(message.msg, 'con').con) }}
+        dangerouslySetInnerHTML={{ __html: messageContentParser(present(message.msg, 'con').con) }}
       />
     );
   }

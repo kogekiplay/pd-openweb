@@ -49,6 +49,7 @@ function useViewportObserver(options: ObserverOptions): ReturnType<typeof useInV
 
 interface RecordCardIOProps {
   colNum?: number | undefined;
+  renderImmediately?: boolean | undefined;
   viewRootEl?: Element | null | undefined;
   view: { viewId?: string | undefined; displayControls?: string[] | undefined };
   data: RecordRow;
@@ -68,7 +69,7 @@ interface RecordCardIOProps {
 }
 
 const RecordCardIO = (props: RecordCardIOProps) => {
-  const { viewRootEl, colNum, ...rest } = props;
+  const { viewRootEl, colNum, renderImmediately, ...rest } = props;
   const recordCardRef = useRef<HTMLDivElement | null>(null);
   const observerEnabled = viewRootEl instanceof Element;
 
@@ -83,7 +84,7 @@ const RecordCardIO = (props: RecordCardIOProps) => {
     root: observerEnabled ? viewRootEl : undefined,
     rootMargin,
     threshold: 0,
-    skip: !observerEnabled,
+    skip: !observerEnabled || !!renderImmediately,
   });
   const setCardRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -92,7 +93,7 @@ const RecordCardIO = (props: RecordCardIOProps) => {
     },
     [ref],
   );
-  const shouldRender = observerEnabled ? inView : false;
+  const shouldRender = renderImmediately || (observerEnabled && inView);
   useEffect(() => {
     const element = recordCardRef.current;
     if (!shouldRender || !element) return undefined;

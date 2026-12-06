@@ -9,8 +9,8 @@ const AppStatus = styled.div`
   left: 50%;
   bottom: 0;
   border: 2px solid var(--color-background-primary);
-  background-color: #202124;
-  border-radius: 13px;
+  background-color: var(--color-background-inverse);
+  border-radius: var(--radius-pill);
   color: var(--color-white);
   line-height: 20px;
   box-sizing: border-box;
@@ -21,13 +21,13 @@ const AppStatus = styled.div`
     background: var(--color-text-disabled);
   }
   &.fixed {
-    background: #fd7558;
+    background: var(--color-calendar);
   }
   &.isUpgrade {
     background: var(--color-success);
   }
   &.isNew {
-    background-color: #202124;
+    background-color: var(--color-background-inverse);
   }
   &.mobilePadding {
     padding: 0 var(--space-2);

@@ -5,14 +5,16 @@ import { Icon } from 'ming-ui';
 import { isCustomWidget } from 'src/pages/widgetConfig/util';
 import { controlState, getValueStyle, isRelateRecordTableControl } from 'src/utils/control';
 import { addBehaviorLog } from 'src/utils/project.js';
-import FreeField from '../../components/FreeField';
 import WidgetsDesc from '../../components/WidgetsDesc';
 import { FROM, MASK_ADVANCEDSETTING } from '../../core/config';
 import { ADD_EVENT_ENUM } from '../../core/enum';
 import { convertControl, getControlDisabled, isUnTextWidget, showRefreshBtn } from '../../core/utils';
 import { CustomFormItemControlWrap } from '../style';
+import retryableFormWidget from '../../retryableFormWidget';
 import widgets from '../widgets';
 import RefreshBtn from './RefreshBtn';
+
+const FreeField = retryableFormWidget(() => import('../../components/FreeField'));
 
 // 阻止默认的tab行为
 const createEventHandler = (event, customHandler) => {

@@ -121,6 +121,8 @@ const earlyThemeTemplates = new Set([
   'publicworksheet.html', 'mobile.html', 'viewshare.html', 'recordshare.html', 'publicQuery.html',
   'workflowrecordshare.html', 'statisticschartshare.html', 'custompageshare.html', 'chatbotshare.html',
   'mingoshare.html', 'mobileChart.html', 'mobileGunter.html', 'mobileFlowChart.html', 'mobileLog.html',
+  'recordfileupload.html', 'kcshare.html', 'kcsharefolder.html', 'calendar-share.html', 'invoice-land.html',
+  'portalLogin.html', 'portalFindPassWord.html', 'login.html',
 ]);
 const desktopMarkers = /data-pd-desktop|desktopModern|__PD_DESKTOP_MODERN_|pd_(?:desktop_)?modern|index\.app\./;
 function verifyColorScheme(html: string, filename: string): string {
@@ -615,7 +617,7 @@ async function main(): Promise<void> {
         : entry.src, filename);
     }
   }
-  assert.equal(protectedTemplates, 52);
+  assert.equal(protectedTemplates, 44);
   assert.deepEqual(new Set(themeScripts.keys()), earlyThemeTemplates);
   for (const script of new Set(themeScripts.values())) verifyEarlyThemeScript(script);
   assert.deepEqual(templateCounts, { index: 9, singleExtractModules: 5, single: 47 });

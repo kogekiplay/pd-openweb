@@ -16,7 +16,7 @@ const Wrap = styled.div`
     width: 100%;
     // border: 1px solid var(--color-border-secondary);
     padding: var(--space-5) var(--space-6);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     &.liCon {
       padding: 0;
     }

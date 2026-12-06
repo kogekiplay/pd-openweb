@@ -16,7 +16,7 @@ const FormItem = styled.div`
     display: flex;
     align-items: center;
     margin-right: 10px;
-    border-radius: 24px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-background-secondary);
     max-width: calc(100% - 36px);
   }
@@ -270,7 +270,7 @@ export default function TodoEntrustModal(props) {
                   <div className="name">
                     <div className="flexRow alignItemsCenter">
                       <div className="appIcon" style={{ background: appItem.iconColor }}>
-                        <SvgIcon url={appItem.iconUrl} fill="#fff" size={16} />
+                        <SvgIcon url={appItem.iconUrl} fill="var(--color-white)" size={16} />
                       </div>
                       <span className="overflow_ellipsis mRight10" title={appItem.appName}>
                         {appItem.appName}

@@ -105,8 +105,11 @@ export const replaceColor = (gaugeColor, themeColor) => {
   }
 
   if (gaugeColor === 'LIGHT_COLOR') {
-    const lightColor = generate(themeColor)[0];
-    return lightColor;
+    if (!themeColor) return gaugeColor;
+    const lightColor = isChartDarkMode()
+      ? generate(themeColor, { theme: 'dark', backgroundColor: '#' + '161616' })[0]
+      : generate(themeColor)[0];
+    return lightColor || themeColor;
   }
 
   return gaugeColor;

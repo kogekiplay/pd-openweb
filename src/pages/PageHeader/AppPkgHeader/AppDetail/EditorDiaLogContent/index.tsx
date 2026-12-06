@@ -37,7 +37,7 @@ const Wrap = styled.div`
       cursor: pointer;
       color: var(--color-mingo-light);
       &:hover {
-        background: #9709f20f;
+        background: var(--color-mingo-transparent-light);
       }
     }
     .error {
@@ -353,7 +353,7 @@ export default class Editor extends Component<any, any> {
                 className="flexRow alignItemsCenter justifyContentCenter circle mBottom10"
                 style={{ width: 60, height: 60, marginTop: 64, backgroundColor: iconColor }}
               >
-                <SvgIcon url={iconUrl} fill="#fff" size={40} />
+                <SvgIcon url={iconUrl} fill="var(--color-white)" size={40} />
               </div>
               <div className="Font20 textPrimary bold mBottom5 pLeft20 pRight20">{name}</div>
               {companyName && <div className="Font14 textTertiary">{companyName}</div>}
@@ -424,7 +424,7 @@ export default class Editor extends Component<any, any> {
               autoFocus={true}
               className={'mdEditorContent editorContent'}
               disabled={true}
-              backGroundColor={'#fff'}
+              backGroundColor={'var(--color-background-primary)'}
               minHeight={minHeight}
               maxHeight={maxHeight}
             />

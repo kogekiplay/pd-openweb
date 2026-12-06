@@ -34,7 +34,7 @@ const UpgradeContentItem = styled.div`
     color: var(--color-text-secondary);
     background-color: var(--color-border-secondary);
     padding: 0 7px;
-    border-radius: 12px;
+    border-radius: var(--radius-pill);
   }
 `;
 

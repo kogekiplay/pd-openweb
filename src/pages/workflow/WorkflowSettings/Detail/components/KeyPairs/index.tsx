@@ -2,7 +2,7 @@ import { Fragment, useRef, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Checkbox, Dropdown, Menu, MenuItem, Textarea } from 'ming-ui';
+import { Checkbox, Dropdown, Icon, Menu, MenuItem, Textarea } from 'ming-ui';
 import { getIcons, handleGlobalVariableName } from '../../../utils';
 import CustomTextarea from '../CustomTextarea';
 import SelectOtherFields from '../SelectOtherFields';
@@ -105,8 +105,9 @@ export default ({
             controlName={controlObj.name || ''}
           />
         </span>
-        <i
-          className="icon-delete actionControlDel colorPrimary"
+        <Icon
+          icon="delete"
+          className="actionControlDel colorPrimary"
           onClick={() => updateKeyValues({ key: 'value', value: '', i })}
         />
       </div>
@@ -189,7 +190,7 @@ export default ({
                 </Fragment>
               ) : (
                 <span className="Font14 mLeft5 textSecondary">
-                  <i className="icon-info_outline Font14 mRight5" />
+                  <Icon icon="info_outline" className="Font14 mRight5" />
                   {_l('设置此节点后才能选择')}
                 </span>
               )}
@@ -288,7 +289,7 @@ export default ({
 
               {!!flowNodeList.length && (
                 <NodeListIcon ref={menuBtn} onClick={() => setIndex(i)}>
-                  <i className="icon-arrow-down-border Font16 hoverColorPrimary pointer textDisabled" />
+                  <Icon icon="arrow-down-border" className="Font16 hoverColorPrimary pointer textDisabled" />
                 </NodeListIcon>
               )}
 
@@ -296,8 +297,9 @@ export default ({
               {renderNodeListTag(item)}
             </div>
             {!onlyFile && (
-              <i
-                className="icon-trash Font16 mTop20 hoverColorPrimary pointer textDisabled"
+              <Icon
+                icon="trash"
+                className="Font16 mTop20 hoverColorPrimary pointer textDisabled"
                 onClick={() => deleteKeys(i)}
               />
             )}

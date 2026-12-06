@@ -29,7 +29,11 @@ const TabWrap = styled.div`
 `;
 
 export default class UpgradeDetail extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<
+    { worksheetDetailData?: ApiPayload; currentWorksheet?: ApiPayload } & Record<string, ApiPayload>
+  >;
+
+  constructor(props: UpgradeDetail['props']) {
     super(props);
     this.state = {
       expandTypeList: UPGRADE_DETAIL_TYPE_LIST.map(item => item.type),
@@ -47,7 +51,7 @@ export default class UpgradeDetail extends Component<any, any> {
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: UpgradeDetail['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (!_.isEqual(prevProps.worksheetDetailData, this.props.worksheetDetailData)) {
         const { worksheetDetailData, currentWorksheet } = this.props;

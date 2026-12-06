@@ -4,6 +4,7 @@ import { updateRulesData } from 'src/components/Form/core/formUtils/updateRulesD
 import { canSetWidgetStyle, getTitleStyle } from 'src/pages/widgetConfig/util/setting';
 import { emitter } from 'src/utils/common';
 import { controlState, replaceByIndex } from 'src/utils/control';
+import { normalizeLegacyNeutralTextColor } from 'src/utils/controlCommon';
 import type { FormControl } from 'src/utils/controlTypes';
 
 const KEY_MAP = {
@@ -455,7 +456,10 @@ export function getSheetCellRuleFieldStyleVars(control) {
   }
 
   const { valuecolor = 'var(--color-text-primary)' } = mergedAdv;
-  return { '--rule-value-color': valuecolor, ...styleObject };
+  return {
+    '--rule-value-color': normalizeLegacyNeutralTextColor(valuecolor, 'var(--color-text-primary)'),
+    ...styleObject,
+  };
 }
 
 function getTextHeight(text = '', width: number, style = '') {

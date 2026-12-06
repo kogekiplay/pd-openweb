@@ -54,7 +54,7 @@ const AppPanel = styled.section`
   margin-bottom: var(--space-4);
   overflow: hidden;
   border: 1px solid var(--color-border-secondary);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background-color: var(--color-background-primary);
 `;
 
@@ -73,7 +73,7 @@ const AppIcon = styled.span`
   width: 32px;
   height: 32px;
   margin-right: var(--space-3);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   flex-shrink: 0;
 `;
 

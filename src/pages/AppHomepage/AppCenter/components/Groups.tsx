@@ -33,7 +33,7 @@ const Con = styled.div`
     font-size: var(--font-2xl);
   }
   .upgradeIcon {
-    color: #fcb400;
+    color: var(--color-yellow-dark);
     font-size: var(--font-lg);
     margin-left: 6px;
   }
@@ -61,7 +61,7 @@ const BaseBtnCon = styled(FlexCenter)`
   cursor: pointer;
   width: 32px;
   height: 32px;
-  border-radius: 32px;
+  border-radius: var(--radius-circle);
   z-index: 2;
   &:hover {
     background: var(--color-background-hover);

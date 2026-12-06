@@ -11,7 +11,9 @@ import { getVerifyValueError } from 'src/utils/domain/security/verification';
 
 const ConfirmDialogWrap = styled(Popup)`
   .adm-popup-body {
-    padding: 10px var(--space-5) 10px;
+    padding: 10px var(--space-5) calc(10px + constant(safe-area-inset-bottom));
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
   }
   .remarkButton {
     box-sizing: border-box;
@@ -88,7 +90,10 @@ const SectionName = styled.div`
 
 const RemarkModeModal = styled(Popup)`
   .adm-popup-body {
-    padding: 10px;
+    padding: calc(10px + constant(safe-area-inset-top)) 10px calc(10px + constant(safe-area-inset-bottom));
+    padding-top: calc(10px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
   }
   .searchWrap {
     background-color: var(--color-background-primary);

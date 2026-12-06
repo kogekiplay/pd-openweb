@@ -45,7 +45,7 @@ const Box = styled.div`
       right: 0;
       width: 200px;
       height: 100%;
-      background: linear-gradient(271deg, var(--color-background-card) 0%, rgba(255, 255, 255, 0) 100%);
+      background: linear-gradient(271deg, var(--color-background-card) 0%, transparent 100%);
       border-radius: var(--radius-sm);
       align-items: center;
       justify-content: end;
@@ -54,7 +54,7 @@ const Box = styled.div`
         width: 28px;
         height: 28px;
         background: var(--color-background-primary);
-        box-shadow: 0px 2px 4px 1px rgba(0, 0, 0, 0.06);
+        box-shadow: var(--shadow-sm);
         border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) var(--radius-sm);
         border: 1px solid var(--color-border-secondary);
         display: flex;
@@ -79,7 +79,7 @@ const Box = styled.div`
     margin-left: 14px;
     width: 32px;
     height: 32px;
-    border-radius: 18px;
+    border-radius: var(--radius-circle);
     background: var(--color-background-secondary);
     text-align: center;
     line-height: 32px;

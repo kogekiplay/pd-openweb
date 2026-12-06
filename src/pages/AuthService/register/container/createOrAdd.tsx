@@ -5,7 +5,7 @@ const Wrap = styled.div`
   background: var(--color-background-primary) 0% 0% no-repeat padding-box;
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--color-border-primary);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   padding: 40px var(--space-6);
   cursor: pointer;
   transition:

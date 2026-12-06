@@ -12,7 +12,33 @@ import RoleDetail from '../roleDetail';
 import RoleItem from './roleItem';
 import './style.less';
 
-class RoleList extends React.Component<any, any> {
+interface RoleListProps extends Record<string, ApiPayload> {
+  projectId: string | null;
+  entry?: ApiPayload;
+  manualRef?: (roleList: RoleList) => void;
+}
+interface OrganizationRole extends Record<string, ApiPayload> {
+  roleId?: string | undefined;
+  roleName: string;
+}
+interface RoleListState extends Record<string, ApiPayload> {
+  list: OrganizationRole[];
+  applyList: OrganizationRole[];
+  drawer: {
+    visible: boolean;
+    role?: OrganizationRole | undefined;
+    type?: number | string | undefined;
+    closeNeedOpenDetail?: boolean | undefined;
+    defaultTab?: string | undefined;
+  };
+  pageIndex: number;
+  pageSize: number;
+  isLoading: boolean;
+  hasChanged: boolean;
+}
+
+class RoleList extends (React.Component as (new () => React.Component<RoleListProps, RoleListState>) &
+  Pick<typeof React.Component, 'propTypes'>) {
   static override propTypes = {
     projectId: PropTypes.string.isRequired,
     manualRef: PropTypes.func,
@@ -45,12 +71,12 @@ class RoleList extends React.Component<any, any> {
     }
   }
 
-  getMyRoles(isReload?) {
+  getMyRoles(isReload?: boolean) {
     const { projectId, entry } = this.props;
     const { isLoading, pageIndex, pageSize } = this.state;
     if (isLoading || entry === 'apply') return;
 
-    const { isSuperAdmin } = getCurrentProject(projectId);
+    const { isSuperAdmin } = getCurrentProject(projectId!);
 
     this.setState({ isLoading: true });
 
@@ -77,7 +103,7 @@ class RoleList extends React.Component<any, any> {
   getCanApplyRoles = async () => {
     const { projectId, entry } = this.props;
     const { pageSize } = this.state;
-    const { isSuperAdmin } = getCurrentProject(projectId);
+    const { isSuperAdmin } = getCurrentProject(projectId!);
 
     if (isSuperAdmin) return;
 
@@ -100,7 +126,11 @@ class RoleList extends React.Component<any, any> {
     const { list, applyList, drawer, hasChanged } = this.state;
     const { projectId } = this.props;
 
-    const onOpenDrawer = (role, type, closeNeedOpenDetail?: boolean | undefined) => {
+    const onOpenDrawer = (
+      role: OrganizationRole | undefined,
+      type?: string | number,
+      closeNeedOpenDetail?: boolean | undefined,
+    ) => {
       this.setState({ drawer: { visible: true, role, type, closeNeedOpenDetail } });
     };
 
@@ -113,7 +143,7 @@ class RoleList extends React.Component<any, any> {
             role={role}
             projectId={projectId}
             selectedRole={role.roleId === drawer.role?.roleId}
-            onOpenDrawer={type => onOpenDrawer(role, type)}
+            onOpenDrawer={(type: string | number) => onOpenDrawer(role, type)}
             onRefreshRoleList={this.getMyRoles}
           />
         ))}
@@ -126,9 +156,9 @@ class RoleList extends React.Component<any, any> {
               hasChanged && this.getMyRoles();
               this.setState({ drawer: { visible: false }, hasChanged: false });
             }}
-            onOpenDrawer={type => onOpenDrawer(drawer.role, type, true)}
+            onOpenDrawer={(type: string | number) => onOpenDrawer(drawer.role, type, true)}
             onUpdateSuccess={() => this.setState({ hasChanged: true })}
-            onUpdateRoleName={roleName => {
+            onUpdateRoleName={(roleName: string) => {
               const newList = list.map(item =>
                 item.roleId === _.get(drawer, 'role.roleId') ? { ...item, roleName } : item,
               );

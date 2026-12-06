@@ -8,6 +8,25 @@ import UploadFiles from 'src/components/UploadFiles';
 import { SOURCE_TYPE } from './config';
 
 export default class FileList extends Component<any, any> {
+  declare props: Readonly<
+    {
+      manualRef?: ((fileList: FileList) => void) | undefined;
+      sourceId: string;
+      sourceType: number;
+      appId: string;
+    } & Record<string, ApiPayload>
+  >;
+  declare state: Readonly<
+    {
+      files: ApiPayload[];
+      isLoading: boolean;
+      isUploadComplete: boolean;
+      isShowBtns: boolean;
+      attachmentData: ApiPayload[];
+      kcAttachmentData: ApiPayload[];
+    } & Record<string, ApiPayload>
+  >;
+
   declare promise: ApiResult | undefined;
 
   static TYPES = SOURCE_TYPE;
@@ -23,7 +42,7 @@ export default class FileList extends Component<any, any> {
     manualRef: () => {},
   };
 
-  constructor(props) {
+  constructor(props: FileList['props']) {
     super(props);
     this.state = {
       files: [],
@@ -40,7 +59,7 @@ export default class FileList extends Component<any, any> {
 
   override componentDidMount() {
     this.getFiles();
-    this.props.manualRef(this);
+    this.props.manualRef!(this);
   }
 
   cancel() {
@@ -103,14 +122,14 @@ export default class FileList extends Component<any, any> {
     });
   }
 
-  onTemporaryDataUpdate(res) {
+  onTemporaryDataUpdate(res: ApiPayload[]) {
     this.setState({
       attachmentData: res,
       isShowBtns: this.state.kcAttachmentData.length + res.length > 0,
     });
   }
 
-  onKcAttachmentDataUpdate(res) {
+  onKcAttachmentDataUpdate(res: ApiPayload[]) {
     this.setState({
       kcAttachmentData: res,
       isShowBtns: this.state.attachmentData.length + res.length > 0,
@@ -134,7 +153,7 @@ export default class FileList extends Component<any, any> {
         <UploadFiles
           arrowLeft={16}
           column={3}
-          onUploadComplete={res => this.setState({ isUploadComplete: res })}
+          onUploadComplete={(res: boolean) => this.setState({ isUploadComplete: res })}
           temporaryData={this.state.attachmentData}
           kcAttachmentData={this.state.kcAttachmentData}
           onTemporaryDataUpdate={this.onTemporaryDataUpdate.bind(this)}

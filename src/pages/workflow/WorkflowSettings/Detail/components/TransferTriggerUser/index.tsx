@@ -2,7 +2,15 @@ import { Fragment } from 'react';
 import { Checkbox } from 'ming-ui';
 import { NODE_TYPE } from '../../../enum';
 
-export default ({ selectNodeType, data, updateSource }) => {
+export default ({
+  selectNodeType,
+  data,
+  updateSource,
+}: {
+  selectNodeType: number;
+  data: { fromTrigger?: boolean | undefined };
+  updateSource: (patch: { fromTrigger: boolean }) => void;
+}) => {
   const TEXT = {
     [NODE_TYPE.SUB_PROCESS]: _l('将子流程的触发者设置为本流程的触发者'),
     [NODE_TYPE.PBC]: _l('将业务流程的触发者设置为本流程的触发者'),
@@ -15,7 +23,7 @@ export default ({ selectNodeType, data, updateSource }) => {
       <div className="mTop5">
         <Checkbox
           checked={data.fromTrigger}
-          text={TEXT[selectNodeType]}
+          text={TEXT[selectNodeType as keyof typeof TEXT]}
           onClick={(checked: boolean) => updateSource({ fromTrigger: !checked })}
         />
       </div>

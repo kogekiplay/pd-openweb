@@ -79,6 +79,7 @@ export default class RecordEditLock {
   declare timeoutTime: number | null;
   /** 构造函数里 getEditLockStatus() 必定赋值，所以不是可选 */
   declare lockData: LockData;
+  private pollGeneration = 0;
 
   constructor({
     worksheetId,
@@ -113,27 +114,36 @@ export default class RecordEditLock {
     ) as unknown as LockData;
 
     if (this.lockData.status === EDIT_LOCK_STATUS.LOCKED) {
-      if (this.lockStatusInterval) {
-        clearInterval(this.lockStatusInterval);
-        this.lockStatusInterval = null;
-      }
-
       this.pollGetLockStatus();
+    } else {
+      this.stopPolling();
     }
   }
 
   // 轮询获取锁定状态
   pollGetLockStatus() {
+    if (this.lockStatusInterval !== null) return;
+
     const { worksheetId, recordId } = this;
+    const generation = ++this.pollGeneration;
 
     this.lockStatusInterval = setInterval(() => {
-      worksheetAjax.checkRowEditLock({ worksheetId, rowId: recordId }).then((res: LockData) => {
-        if (res.status === EDIT_LOCK_STATUS.UNLOCK) {
-          if (this.lockStatusInterval) clearInterval(this.lockStatusInterval);
-          this.updateLockedUser(null);
-        }
-      });
+      worksheetAjax.checkRowEditLock({ worksheetId, rowId: recordId }).then(
+        (res: LockData) => {
+          if (generation === this.pollGeneration && res.status === EDIT_LOCK_STATUS.UNLOCK) {
+            this.stopPolling();
+            this.updateLockedUser(null);
+          }
+        },
+        () => {},
+      );
     }, 10 * 1000);
+  }
+
+  private stopPolling() {
+    this.pollGeneration += 1;
+    if (this.lockStatusInterval !== null) clearInterval(this.lockStatusInterval);
+    this.lockStatusInterval = null;
   }
 
   // locked 省略时表示"记录已被修改"，传 true 表示"正在被其他人编辑"
@@ -252,9 +262,11 @@ export default class RecordEditLock {
   }
 
   destroy() {
-    if (this.lockStatusInterval) clearInterval(this.lockStatusInterval);
+    this.stopPolling();
     if (this.toastTimer) clearTimeout(this.toastTimer);
     if (this.lockTimer) clearTimeout(this.lockTimer);
+    this.toastTimer = null;
+    this.lockTimer = null;
   }
 }
 

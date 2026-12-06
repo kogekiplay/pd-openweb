@@ -6,15 +6,17 @@ import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { Linkify } from 'ming-ui';
 import { dealMaskValue } from 'src/pages/widgetConfig/widgetSetting/components/WidgetSecurity/util';
-import TextMarkdown from '../../../components/TextMarkdown';
+import { browserIsMobile } from 'src/utils/common';
 import { ADD_EVENT_ENUM } from '../../../core/enum';
 import ClearValueIcon, { CLEAR_ICON_SAFE_CLASS } from '../../components/ClearValueIcon';
-import { getIsScanQR } from '../../components/ScanQRCode';
-import TextScanQRCode from '../../components/TextScanQRCode';
 import { FIELD_SIZE_OPTIONS } from '../../tools/config';
 import { fixWeixinInputBlurScroll } from '../../tools/utils';
+import retryableFormWidget from '../../../retryableFormWidget';
 
-const isScanQR = getIsScanQR();
+const TextMarkdown = retryableFormWidget(() => import('../../../components/TextMarkdown'));
+
+const isScanQR = browserIsMobile();
+const TextScanQRCode = retryableFormWidget(() => import('../../components/TextScanQRCode'));
 
 const TextareaWrap = styled.div`
   position: relative;

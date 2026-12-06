@@ -7,6 +7,7 @@ import worksheetAjax from 'src/api/worksheet';
 import 'mobile/index.less';
 import { SHARE_STATE, VerificationPass } from 'worksheet/components/ShareState';
 import preall from 'src/common/preall';
+import AntdThemeProvider from 'src/common/providers/theme/AntdThemeProvider';
 import CreateByMingDaoYun from 'src/components/CreateByMingDaoYun';
 import PublicAppLangDropdown from 'src/components/PublicAppLangDropdown';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
@@ -296,4 +297,8 @@ class WorksheetRowEdit extends Component<any, any> {
 }
 
 const root = createRoot(document.getElementById('app'));
-root.render(<WorksheetRowEdit />);
+root.render(
+  <AntdThemeProvider>
+    <WorksheetRowEdit />
+  </AntdThemeProvider>,
+);

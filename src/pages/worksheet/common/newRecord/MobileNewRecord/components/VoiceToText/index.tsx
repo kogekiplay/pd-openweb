@@ -27,8 +27,8 @@ const VoiceToTextWrapper = styled.div`
       padding: 0 10px;
       width: 100%;
       height: 36px;
-      border-radius: 36px;
-      background: linear-gradient(129deg, #d56dfd 0%, #3e15fd 100%);
+      border-radius: var(--radius-pill);
+      background: linear-gradient(129deg, var(--color-mingo-light) 0%, var(--color-mingo) 100%);
       color: var(--color-white);
       .icon {
         font-size: 30px;

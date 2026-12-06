@@ -3,7 +3,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Dialog, FunctionWrap, LoadDiv, ScrollView, SvgIcon } from 'ming-ui';
+import { Dialog, FunctionWrap, Icon, LoadDiv, ScrollView, SvgIcon } from 'ming-ui';
 import process from '../../api/process';
 import processVersion from '../../api/processVersion';
 import ajaxRequest from 'src/api/appManagement';
@@ -52,7 +52,7 @@ const NavBox = styled.div`
     font-size: var(--font-sm);
     font-weight: bold;
     border: 1px solid var(--color-border-primary);
-    border-radius: 16px;
+    border-radius: var(--radius-pill);
     height: 32px;
     line-height: 32px;
     cursor: pointer;
@@ -107,7 +107,7 @@ const ContentBox = styled.div`
       width: 36px;
       height: 36px;
       border-radius: var(--radius-sm);
-      background-color: #4c7d9e;
+      background-color: var(--color-hr);
       margin-right: 15px;
       i {
         color: var(--color-white);
@@ -245,7 +245,7 @@ class SelectPBPDialog extends Component<any, any> {
                       }}
                     >
                       <div className="appIcon" style={{ background: o.iconColor }}>
-                        <SvgIcon url={o.iconUrl} fill="#fff" size={16} className="mTop4" />
+                        <SvgIcon url={o.iconUrl} fill="var(--color-white)" size={16} className="mTop4" />
                       </div>
                       <div className="ellipsis flex">{o.appName + (o.appId === appId ? `(${_l('本应用')})` : '')}</div>
                     </li>
@@ -258,7 +258,7 @@ class SelectPBPDialog extends Component<any, any> {
             </NavBox>
             <ContentBox className="flexColumn flex">
               <div className="searchBox flexRow alignItemsCenter">
-                <i className="icon-search Font18 textTertiary" />
+                <Icon icon="search" className="Font18 textTertiary" />
                 <input
                   name="selectPBPDialog"
                   autoComplete="off"
@@ -267,10 +267,11 @@ class SelectPBPDialog extends Component<any, any> {
                   onChange={e => this.setState({ keyword: e.target.value })}
                 />
                 {keyword.trim() && (
-                  <i
-                    className="icon-cancel textTertiary Font15 pointer"
+                  <Icon
+                    icon="cancel"
+                    className="textTertiary Font15 pointer"
                     onClick={() => this.setState({ keyword: '' })}
-                  ></i>
+                  />
                 )}
               </div>
               {list === null && <LoadDiv className="mTop15" />}
@@ -292,14 +293,15 @@ class SelectPBPDialog extends Component<any, any> {
                       }}
                     >
                       <div className="listItemIcon">
-                        <i className="Font24 icon-pbc" />
+                        <Icon icon="pbc" className="Font24" />
                       </div>
                       <div className="listItemContent flexColumn flex">
                         <div className="Font14 bold ellipsis">{o.title}</div>
                         <div className="Font13 textTertiary ellipsis">{o.desc}</div>
                       </div>
-                      <i
-                        className="Font14 icon-task-new-detail colorPrimary hoverColorPrimaryDark pointer mLeft15"
+                      <Icon
+                        icon="task-new-detail"
+                        className="Font14 colorPrimary hoverColorPrimaryDark pointer mLeft15"
                         onClick={() => window.open(pathCompletion(`/workflowedit/${o.id}`))}
                       />
                     </div>

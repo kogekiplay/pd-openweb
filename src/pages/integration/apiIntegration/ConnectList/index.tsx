@@ -53,7 +53,7 @@ const Wrap = styled.div`
         display: inline-block;
         margin: 0 18px;
         box-sizing: border-box;
-        border-bottom: 4px solid rgba(0, 0, 0, 0);
+        border-bottom: 4px solid transparent;
         a {
           height: 44px;
           color: var(--color-text-title);
@@ -80,7 +80,7 @@ const WrapListHeader = styled.div`
   .addConnect {
     padding: var(--space-2) var(--space-6);
     background: var(--color-primary-solid);
-    border-radius: 21px;
+    border-radius: var(--radius-pill);
     color: var(--color-on-primary);
     display: inline-block;
     &:hover {

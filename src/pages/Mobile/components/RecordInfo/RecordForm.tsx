@@ -4,7 +4,7 @@ import { bindActionCreators } from 'redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Icon, PullToRefreshWrapper } from 'ming-ui';
+import { Icon, LoadDiv, PullToRefreshWrapper } from 'ming-ui';
 import instanceVersion from 'src/pages/workflow/api/instanceVersion';
 import DocumentTitle from 'mobile/components/DocumentTitle';
 import * as actions from 'mobile/RelationRow/redux/actions';
@@ -14,11 +14,15 @@ import CustomFields from 'src/components/Form';
 import RecordPay from 'src/components/RecordPay';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
-import SheetWorkflow from 'src/pages/workflow/components/SheetWorkflow';
 import PayLog from 'src/pages/worksheet/components/DiscussLogFile/PayLog';
 import type { RootState } from 'src/redux/types';
 import { controlState, getTitleTextFromControls } from 'src/utils/control';
+import retryableComponent from 'src/utils/retryableComponent';
 import RecordOwner from './components/RecordOwner';
+
+const SheetWorkflow = retryableComponent(() => import('src/pages/workflow/components/SheetWorkflow'), {
+  placeholder: () => <LoadDiv />,
+});
 
 const LockWrap = styled.div`
   .lockContent {

@@ -11,8 +11,8 @@ const Box = styled.div`
   max-width: 261px;
   height: 40px;
   background: var(--color-background-primary);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 16%);
-  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-pill);
   padding: 0 var(--space-3) 0 5px;
   position: relative;
   border: 1px solid var(--color-border-primary);
@@ -22,8 +22,8 @@ const Box = styled.div`
   }
   &.errorShadow {
     box-shadow:
-      0 0 1px 1px rgba(244, 67, 54, 1),
-      0 1px 4px rgba(0, 0, 0, 0.16);
+      0 0 1px 1px var(--color-error),
+      var(--shadow-sm);
   }
   .approvalIcon {
     width: 30px;

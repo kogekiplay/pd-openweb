@@ -351,8 +351,12 @@ export default function CustomPageHeader(props) {
         })}
         style={{
           zIndex: hasPageBg ? 0 : 2,
-          '--title-color': isDarkTheme ? '#ffffffcc' : 'var(--color-text-primary)',
-          '--icon-color': isDarkTheme ? '#ffffffcc' : 'var(--color-text-tertiary)',
+          '--title-color': isDarkTheme
+            ? 'var(--color-on-app-paper-80, var(--color-white))'
+            : 'var(--color-text-primary)',
+          '--icon-color': isDarkTheme
+            ? 'var(--color-on-app-paper-80, var(--color-white))'
+            : 'var(--color-text-tertiary)',
           '--icon-hover-color': isDarkTheme ? 'var(--color-white)' : 'var(--color-primary)',
           backgroundColor: backgroundColor,
         }}
@@ -405,7 +409,7 @@ export default function CustomPageHeader(props) {
           {isPublicShare ? (
             <div className="valignWrapper mLeft10 w100">
               <div className="svgWrap valignWrapper" style={{ backgroundColor: apk.iconColor }}>
-                <SvgIcon url={apk.iconUrl} fill="#fff" size={22} />
+                <SvgIcon url={apk.iconUrl} fill="var(--color-white)" size={22} />
               </div>
               {(showAppName || showName) && (
                 <span className="pageName Font17 ellipsis">{pageTitle || `${showAppName}-${showName}`}</span>

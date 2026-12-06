@@ -502,6 +502,19 @@ function consumer(
         crypto.createHash('sha256').update(source).digest('hex'),
         base === WRITER_BASE ? WRITER_SHA[rel] : CONSUMERS[rel],
       );
+    let member = memberSource(source, name);
+    if (variant === 'old' && name === 'renderUpload') {
+      // Expect the same upload tree with the shared icon components.
+      member = member
+        .replace(
+          '<i className="icon icon-loading_button rotate textTertiary"></i>',
+          '<Icon icon="loading_button" className="rotate textTertiary" />',
+        )
+        .replace(
+          '<i className="icon icon-file_upload textTertiary"></i>',
+          '<Icon icon="file_upload" className="textTertiary" />',
+        );
+    }
     makeModule = new Function(
       'module',
       'getPageConfig',
@@ -532,7 +545,7 @@ function consumer(
       'Tooltip',
       'TinyColor',
       'React',
-      compile(`module.exports = function() { return (${memberSource(source, name)}); };`, path.join(ROOT, rel)),
+      compile(`module.exports = function() { return (${member}); };`, path.join(ROOT, rel)),
     );
     consumerFactories.set(cacheKey, makeModule);
   }

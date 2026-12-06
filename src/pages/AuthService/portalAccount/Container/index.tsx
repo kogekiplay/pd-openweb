@@ -4,7 +4,7 @@ import { Icon } from 'ming-ui';
 import ChangeLang from 'src/components/ChangeLang';
 import { FixedContent } from 'src/pages/AuthService/portalAccount/style';
 import { browserIsMobile } from 'src/utils/common';
-import { WrapContainer } from '../style';
+import { PortalLogoImg, WrapContainer } from '../style';
 import { statusList } from '../util';
 import LoginContainer from './LoginContainer';
 
@@ -64,7 +64,7 @@ export default function Container(props) {
         <div className={'lang'}>
           <ChangeLang />
         </div>
-        {logoImageUrl ? <img src={logoImageUrl} height={logoHeight || 40} /> : ''}
+        {logoImageUrl ? <PortalLogoImg src={logoImageUrl} height={logoHeight || 40} /> : ''}
         <p className="Font26 textPrimary mAll0 mTop20 Bold pageTitle" style={{ WebkitBoxOrient: 'vertical' }}>
           {pageTitle}
         </p>
@@ -96,7 +96,7 @@ export default function Container(props) {
         ) : [14].includes(status) ? (
           <FixedContent>
             <div className="iconInfo mBottom25">
-              <Icon className="Font48" icon="setting" style={{ color: '#fd7558' }} />
+              <Icon className="Font48" icon="setting" style={{ color: 'var(--color-warning)' }} />
             </div>
             <div className="Font18 mBottom20 fixeding">{_l('应用维护中...')}</div>
             <div className="fixedInfo mBottom20">

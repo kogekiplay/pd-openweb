@@ -12,7 +12,16 @@ const userInfoList = [
 ];
 
 export default class EditCardInfo extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<
+    {
+      userInfo: { projectId: string; contactPhone?: string | undefined } & Record<string, ApiPayload>;
+      closeDialog: () => void;
+      updateData?: (data: ApiPayload) => void;
+    } & Record<string, ApiPayload>
+  >;
+  declare state: Readonly<{ contactPhone?: string | undefined } & Record<string, ApiPayload>>;
+
+  constructor(props: EditCardInfo['props']) {
     super(props);
     this.state = {
       contactPhone: this.props.userInfo.contactPhone,
@@ -33,7 +42,7 @@ export default class EditCardInfo extends Component<any, any> {
     }
   }
 
-  getItems(list, key: string) {
+  getItems(list: Array<Record<string, string>>, key: string) {
     const listInfo = list.map(item => item[key]);
     return listInfo.join(' ; ');
   }

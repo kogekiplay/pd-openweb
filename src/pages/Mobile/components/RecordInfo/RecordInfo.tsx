@@ -10,7 +10,6 @@ import paymentAjax from 'src/api/payment';
 import worksheetApi from 'src/api/worksheet';
 import ChatCount from 'mobile/components/ChatCount';
 import * as actions from 'mobile/RelationRow/redux/actions';
-import RelationAction from 'mobile/RelationRow/RelationAction';
 import { handleSubmitDraft, loadRecord, updateRecord } from 'worksheet/common/recordInfo/crtl';
 import { updateRecordLockStatus } from 'worksheet/common/recordInfo/crtl';
 import RecordEditLock from 'worksheet/common/recordInfo/RecordEditLock';
@@ -41,6 +40,9 @@ import './RecordInfo.less';
 import retryableComponent from 'src/utils/retryableComponent';
 
 const MobileRecordRecoverConfirm = retryableComponent(() => import('worksheet/common/newRecord/MobileNewRecord/components/RecordRecoverConfirm'));
+const RelationAction = retryableComponent(() => import('mobile/RelationRow/RelationAction'), {
+  placeholder: () => <LoadDiv />,
+});
 
 const imgAndVideoReg = /(swf|avi|flv|mpg|rm|mov|wav|asf|3gp|mkv|rmvb|mp4|gif|png|jpg|jpeg|webp|svg|psd|bmp|tif|tiff)/i;
 class RecordInfo extends Component<any, any> {

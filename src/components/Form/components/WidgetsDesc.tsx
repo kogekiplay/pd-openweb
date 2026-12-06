@@ -99,7 +99,7 @@ class WidgetsDesc extends React.Component<WidgetsDescProps, WidgetsDescState> {
                 maxWidth: 230,
                 maxHeight: 200,
                 overflowY: 'auto',
-                color: '#fff',
+                color: 'var(--color-text-inverse)',
                 whiteSpace: 'pre-wrap',
                 wordBreak: 'normal',
                 overflowWrap: 'break-word',

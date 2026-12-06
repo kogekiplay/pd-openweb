@@ -91,7 +91,7 @@ export default class SelectApp extends React.Component<any, any> {
               onClick={() => this.updateSelectList(isSelect, item)}
             >
               <div className="mRight10 svgBox" style={{ backgroundColor: item.iconColor }}>
-                <SvgIcon url={item.iconUrl} fill="#fff" size={14} />
+                <SvgIcon url={item.iconUrl} fill="var(--color-white)" size={14} />
               </div>
               <div className="flex ellipsis">{item.appName}</div>
             </Checkbox>
@@ -129,7 +129,7 @@ export default class SelectApp extends React.Component<any, any> {
         <div className="selectAppSortableItem pLeft6 Hand">
           <span className="icon-drag grabIcon textTertiary"></span>
           <div className="mRight10 svgBox mLeft5" style={{ backgroundColor: item.iconColor }}>
-            <SvgIcon url={item.iconUrl} fill="#fff" size={14} />
+            <SvgIcon url={item.iconUrl} fill="var(--color-white)" size={14} />
           </div>
           <span className="overflow_ellipsis WordBreak flex">{item.appName}</span>
           <div className="marginLeftAuto">

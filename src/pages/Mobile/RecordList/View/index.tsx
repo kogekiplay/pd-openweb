@@ -23,12 +23,14 @@ import {
   getSheetOperateButtonIds,
   getSheetOperatesButtons,
 } from 'src/utils/worksheet';
-import GroupFilter from '../GroupFilter';
-import GroupFilterList from '../GroupFilter/GroupFilterList';
+import retryableComponent from 'src/utils/retryableComponent';
 import MobileSheetContext from '../MobileSheetContext';
-import { WithoutRows } from '../SheetRows';
+import { WithoutRows } from '../SheetRows/EmptyRows';
 
 const { board, sheet, calendar, gallery, structure, gunter, detail, customize, resource, map } = VIEW_DISPLAY_TYPE;
+
+const GroupFilter = retryableComponent(() => import('../GroupFilter'));
+const GroupFilterList = retryableComponent(() => import('../GroupFilter/GroupFilterList'));
 
 const SheetView = lazy(() => import('./SheetView'));
 const HierarchyView = lazy(() => import('./HierarchyView'));

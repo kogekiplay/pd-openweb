@@ -342,6 +342,22 @@ const MobileNewRecord = retryableComponent(() => import('worksheet/common/newRec
             'openAddRecord({',
             "functionWrap(MobileNewRecord, { closeFnName: 'hideNewRecord',",
           )
+          .replace("import { RecordInfoModal } from 'mobile/Record';\n", '')
+          .replace(
+            "import SlideGroupFilter from './GroupFilter/SlideGroupFilter';",
+            "import loadOnOpen from './loadOnOpen';",
+          )
+          .replace(
+            'const MobileNewRecord =',
+            `const SlideGroupFilter = retryableComponent(() => import('./GroupFilter/SlideGroupFilter'));
+const RecordInfoModal = loadOnOpen(
+  async () => ({ default: (await import('mobile/Record')).RecordInfoModal }),
+  props => Boolean(props.visible),
+  () => <SpinLoading />,
+);
+
+const MobileNewRecord =`,
+          )
       : old;
     assert.equal(h.compile(fs.readFileSync(path.join(h.ROOT, rel), 'utf8'), rel), h.compile(expected, rel), rel);
   }

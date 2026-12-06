@@ -10,7 +10,7 @@ const SkeletonWrap = styled.div`
   .title {
     width: 220px;
     height: 32px;
-    border-radius: 16px;
+    border-radius: var(--radius-pill);
   }
   .app {
     width: 80px;
@@ -37,7 +37,7 @@ const SkeletonWrap = styled.div`
     margin: 0 auto;
     margin-top: var(--space-3);
     height: 16px;
-    border-radius: 8px;
+    border-radius: var(--radius-pill);
     &.subName {
       width: 56px;
       margin-top: 6px;

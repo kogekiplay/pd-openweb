@@ -16,7 +16,7 @@ import noAppListImg from './img/noList.png';
 
 const ApplyJoinAppPopup = styled(Popup)`
   .adm-popup-body {
-    border-radius: 8px 8px 0 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
     padding: var(--space-4) 15px 7px;
     .ming.Textarea {
       border: 1px solid var(--color-border-secondary);

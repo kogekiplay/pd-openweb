@@ -84,7 +84,7 @@ const Wrap = styled.div`
     bottom: 0;
     left: 0;
     background-color: var(--color-background-primary);
-    box-shadow: 0px -2px 6px 1px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-md);
     z-index: 1000;
     .actionContent {
       width: 70%;
@@ -105,7 +105,7 @@ const Wrap = styled.div`
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     overflow-y: auto;
     border: 1px dashed var(--color-border-secondary);
     box-sizing: border-box;

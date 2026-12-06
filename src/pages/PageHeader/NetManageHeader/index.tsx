@@ -12,7 +12,7 @@ const HomeEntry = styled.div`
   display: inline-block;
   width: 28px;
   height: 28px;
-  border-radius: 14px;
+  border-radius: var(--radius-circle);
   border: 1px solid var(--color-border-secondary);
   margin: 0 var(--space-3) 0 var(--space-4);
   color: var(--color-text-tertiary);

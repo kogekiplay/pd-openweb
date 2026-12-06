@@ -17,6 +17,7 @@ import { getTitleStyle, getVerifyInfo } from '../util/setting';
 import WidgetStatus from './components/WidgetStatus';
 import { TabHeaderItem } from './displayTabs/tabHeader';
 import displayTypes from './displayTypes';
+import { normalizeLegacyNeutralTextColor } from 'src/utils/controlCommon';
 import type { FormControl } from 'src/utils/controlTypes';
 
 export default function WidgetDisplay(props) {
@@ -44,6 +45,7 @@ export default function WidgetDisplay(props) {
   } = getAdvanceSetting(data);
   const titleSize = TITLE_SIZE_OPTIONS[titlesize];
   const titleStyle = getTitleStyle(titlestyle);
+  const resolvedTitleColor = normalizeLegacyNeutralTextColor(titlecolor, 'var(--color-text-primary)');
   const { titlelayout_pc = '1', titlewidth_pc = '100', align_pc = '1' } = info;
 
   // 分割线字段
@@ -110,7 +112,7 @@ export default function WidgetDisplay(props) {
   // 标签页，标签页表格单独展示
   if (fixedBottomWidgets(data)) {
     return (
-      <TitleContentWrap titleStyle={titleStyle} titleColor={titlecolor}>
+      <TitleContentWrap titleStyle={titleStyle} titleColor={resolvedTitleColor}>
         <div className="tabHeaderTileWrap">
           <TabHeaderItem {...props} />
         </div>
@@ -126,7 +128,7 @@ export default function WidgetDisplay(props) {
       textAlign={align_pc}
       titleStyle={titleStyle}
       titleSize={titleSize}
-      titleColor={titlecolor}
+      titleColor={resolvedTitleColor}
       readOnly={readOnly}
     >
       <div className={cx('nameAndStatus', { minHeight18: !isSpecialControl && hidetitle === '1' })}>

@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import type { ReactNode } from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import Icon from 'ming-ui/components/Icon';
@@ -8,7 +9,33 @@ import MenuItem from 'ming-ui/components/MenuItem';
 import Textarea from 'ming-ui/components/Textarea';
 import { Config, getCalendarColor, getUserAllCalCategories } from '../common';
 
-export default class CalendarHeader extends Component<any, any> {
+type CalendarCategory = { catID: string; catName: string; color: number };
+interface CalendarHeaderProps {
+  children?: ReactNode;
+  title: string;
+  auth: { showEdit?: boolean; showExit?: boolean; showDelete?: boolean };
+  color: number;
+  canLook?: boolean | undefined;
+  changeCategory: (category: CalendarCategory) => void;
+  changeTitle: (title: string) => void;
+  joinOutLook: () => void;
+  openDetailPage: () => void;
+  postMessage: () => void;
+  deleteCalendar: () => void;
+  exitCalendar: () => void;
+  createTask: () => void;
+  reFetchData: () => void;
+  [key: string]: unknown;
+}
+interface CalendarHeaderState {
+  isCategoryReady: boolean;
+  isShowCategory: boolean;
+  isShowOpList: boolean;
+  categories: CalendarCategory[] | null;
+  title: string;
+}
+
+export default class CalendarHeader extends Component<CalendarHeaderProps, CalendarHeaderState> {
   declare catBtn: HTMLSpanElement | null | undefined;
   declare opBtn: HTMLSpanElement | null | undefined;
 
@@ -28,7 +55,7 @@ export default class CalendarHeader extends Component<any, any> {
     createTask: PropTypes.func.isRequired,
   };
 
-  constructor(props) {
+  constructor(props: CalendarHeaderProps) {
     super(props);
     // private for states
     this.state = {
@@ -48,7 +75,7 @@ export default class CalendarHeader extends Component<any, any> {
       getUserAllCalCategories().then(data => {
         this.setState({
           isCategoryReady: true,
-          categories: data,
+          categories: data as CalendarCategory[],
         });
       });
     }
@@ -58,7 +85,7 @@ export default class CalendarHeader extends Component<any, any> {
     }
   }
 
-  handleChangeCategory(item) {
+  handleChangeCategory(item: CalendarCategory) {
     const { changeCategory } = this.props;
 
     return () => {
@@ -73,7 +100,7 @@ export default class CalendarHeader extends Component<any, any> {
     this.setState({ isShowOpList: false });
   }
 
-  handleChangeTitle(value) {
+  handleChangeTitle(value: string) {
     if (value.trim().length <= 266) {
       this.props.changeTitle(value);
       this.setState({ title: value });
@@ -110,7 +137,7 @@ export default class CalendarHeader extends Component<any, any> {
     );
   }
 
-  renderCategoryList(showEdit) {
+  renderCategoryList(showEdit: boolean | undefined) {
     const { isCategoryReady, isShowCategory, categories } = this.state;
     return showEdit && isShowCategory ? (
       <Menu
@@ -119,7 +146,7 @@ export default class CalendarHeader extends Component<any, any> {
         }}
         onClickAwayExceptions={[this.catBtn]}
       >
-        {(() => {
+        {((): any => {
           if (!isCategoryReady) {
             return (
               <MenuItem>
@@ -143,7 +170,7 @@ export default class CalendarHeader extends Component<any, any> {
     ) : null;
   }
 
-  renderCategory(showEdit) {
+  renderCategory(showEdit: boolean | undefined) {
     if (!this.props.canLook) return null;
     const colorClassName = getCalendarColor(this.props.color);
     return (

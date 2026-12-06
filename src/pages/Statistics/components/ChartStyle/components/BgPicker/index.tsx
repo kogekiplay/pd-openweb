@@ -11,12 +11,9 @@ import Image, { images } from './Image';
 
 const Wrap = styled.div`
   background: var(--color-background-primary);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   width: 485px;
-  box-shadow:
-    0 6px 16px 0 rgba(0, 0, 0, 0.08),
-    0 3px 6px -4px rgba(0, 0, 0, 0.12),
-    0 9px 28px 8px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-lg);
   .ant-tabs {
     .ant-tabs-nav {
       margin: 0 !important;

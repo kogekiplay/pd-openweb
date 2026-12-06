@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
@@ -54,16 +55,26 @@ const DepartmentsItem = styled.span`
   }
 `;
 
-export default function Departments(props) {
+type SelectedItem = { departmentId: string; departmentName: string };
+interface Props {
+  control: FormControl;
+  values?: SelectedItem[] | undefined;
+  onChange?: ((change: { values: SelectedItem[] }) => void) | undefined;
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  isMultiple?: boolean | undefined;
+}
+
+export default function Departments(props: Props) {
   const { control, values = [], onChange = () => {}, projectId, appId, isMultiple } = props;
 
   const [showSelectDepartment, setShowSelectDepartment] = useState(false);
 
-  const onSave = data => {
+  const onSave = (data: SelectedItem[]) => {
     onChange({ values: isMultiple ? _.uniqBy([...values, ...data], 'departmentId') : data });
   };
 
-  const deleteCurrentDepartment = item => {
+  const deleteCurrentDepartment = (item: SelectedItem) => {
     onChange({ values: values.filter(v => v.departmentId !== item.departmentId) });
   };
 

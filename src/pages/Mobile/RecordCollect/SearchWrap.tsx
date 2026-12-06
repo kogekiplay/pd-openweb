@@ -15,6 +15,7 @@ const SearchCom = styled.div`
     padding: var(--space-2) 14px;
   }
   .filterWrap {
+    position: relative;
     width: 32px;
     height: 32px;
     display: flex;
@@ -23,6 +24,14 @@ const SearchCom = styled.div`
     background: var(--color-background-primary);
     border-radius: 50%;
     margin-left: 10px;
+    &::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      bottom: -4px;
+      left: -4px;
+    }
   }
 `;
 
@@ -39,15 +48,28 @@ const AppContent = styled.div`
   display: flex;
   flex-direction: column;
   background: var(--color-background-primary);
-  padding: 18px 0 10px var(--space-4);
+  padding: calc(18px + constant(safe-area-inset-top)) constant(safe-area-inset-right)
+    calc(10px + constant(safe-area-inset-bottom)) var(--space-4);
+  padding: calc(18px + env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px)
+    calc(10px + env(safe-area-inset-bottom, 0px)) var(--space-4);
+  box-sizing: border-box;
   border-radius: var(--radius-lg) 0 0 var(--radius-lg);
   .closeIcon {
+    position: relative;
     width: 24px;
     height: 24px;
     text-align: center;
     line-height: 24px;
     background: var(--color-border-secondary);
     border-radius: 50%;
+    &::after {
+      content: '';
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      bottom: -6px;
+      left: -6px;
+    }
   }
   .appList {
     flex: 1;

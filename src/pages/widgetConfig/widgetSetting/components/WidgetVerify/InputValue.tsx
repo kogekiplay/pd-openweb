@@ -3,7 +3,7 @@ import _ from 'lodash';
 import { Input } from 'ming-ui';
 import { formatNumberThousand } from 'src/utils/control';
 
-const displayValue = value => {
+const displayValue = (value: string | undefined | null) => {
   if (!value) return '';
   if (value === '-') return '-';
   value = value.replace(/,/g, '');
@@ -12,7 +12,7 @@ const displayValue = value => {
   if (_.includes(value, '.')) {
     formatNumber = _.endsWith(value, '.')
       ? `${String(parseFloat(value))}.`
-      : String(parseFloat(value).toFixed(value.split('.')[1].length));
+      : String(parseFloat(value).toFixed(value.split('.')[1]!.length));
   } else {
     formatNumber = String(parseFloat(value));
   }

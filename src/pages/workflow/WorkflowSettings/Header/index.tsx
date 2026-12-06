@@ -126,7 +126,7 @@ const BotBox = styled.div`
   position: absolute;
   right: 16px;
   top: 71px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--color-background-primary);
 `;
@@ -443,21 +443,21 @@ class Header extends Component<any, any> {
                 style={isPlugin ? { background: flowInfo.iconColor || 'var(--color-primary)' } : {}}
               >
                 {isPlugin && flowInfo.iconName ? (
-                  <SvgIcon url={flowInfo.iconName} fill="#fff" size={24} />
+                  <SvgIcon url={flowInfo.iconName} fill="var(--color-white)" size={24} />
                 ) : (
-                  <i
-                    className={cx(
-                      'Font24',
+                  <Icon
+                    icon={
                       isPlugin
-                        ? 'icon-workflow'
+                        ? 'workflow'
                         : flowInfo.child
-                          ? 'icon-subprocess'
-                          : getIcons(typeId, appType, triggerId),
-                    )}
+                          ? 'subprocess'
+                          : (getIcons(typeId, appType, triggerId) || '').replace(/^icon-/, '')
+                    }
+                    className="Font24"
                   />
                 )}
                 <div className="flex mLeft10 Font17 bold">{isPlugin ? flowInfo.name : name}</div>
-                <i className="icon-delete Font18 mLeft10" onClick={() => this.setState({ showTestFlow: false })} />
+                <Icon icon="delete" className="Font18 mLeft10" onClick={() => this.setState({ showTestFlow: false })} />
               </TestHeader>
               <ScrollView className="flex">
                 <div className="workflowDetailBox pBottom0">
@@ -889,7 +889,7 @@ class Header extends Component<any, any> {
       <div className={cx('workflowSettingsHeader flexRow relative', { workflowReleaseHeader: flowInfo.parentId })}>
         <Tooltip title={flowInfo.parentId ? _l('返回最新版本') : _l('返回')} placement="bottomRight">
           <div className="workflowReturn" onClick={this.back}>
-            <i className="icon-backspace" />
+            <Icon icon="backspace" />
           </div>
         </Tooltip>
 

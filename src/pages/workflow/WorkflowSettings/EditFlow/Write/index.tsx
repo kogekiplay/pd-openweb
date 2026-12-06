@@ -3,7 +3,7 @@ import cx from 'classnames';
 import { CreateNode, MembersName, NodeOperate } from '../components';
 
 export default class Write extends Component<any, any> {
-  constructor(props) {
+  constructor(props: Write['props']) {
     super(props);
   }
 

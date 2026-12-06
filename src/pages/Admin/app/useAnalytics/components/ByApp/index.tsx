@@ -136,7 +136,7 @@ export default class ByApp extends Component<any, any> {
             return (
               <div className="flexRow overflowHidden">
                 <div className="iconWrap" style={{ backgroundColor: item.iconColor }}>
-                  <SvgIcon url={item.icon} fill="#fff" size={16} />
+                  <SvgIcon url={item.icon} fill="var(--color-white)" size={16} />
                 </div>
                 <div
                   className={cx('flex nameBox ellipsis Font14 Hand', { unable: !item.status })}
@@ -245,7 +245,7 @@ export default class ByApp extends Component<any, any> {
             return (
               <div className="flexRow overflowHidden">
                 <div className="iconWrap" style={{ backgroundColor: app.iconColor }}>
-                  <SvgIcon url={app.iconUrl} fill="#fff" size={16} />
+                  <SvgIcon url={app.iconUrl} fill="var(--color-white)" size={16} />
                 </div>
                 <div
                   className="flex nameBox ellipsis Font14"

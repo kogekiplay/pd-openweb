@@ -131,7 +131,7 @@ const QrCode = styled.div`
   left: calc(50% - 90px);
   width: 180px;
   height: 180px;
-  background-color: var(--color-background-primary);
+  background-color: var(--color-white);
   border-radius: var(--radius-sm);
   padding: var(--space-4);
   border: 1px solid var(--color-border-secondary);
@@ -212,7 +212,7 @@ export default function Header({
               <WrappedButton type="ghostgray" className="urlQrCode icon">
                 <i className="icon icon-qr_code"></i>
                 <QrCode className={cx('urlQrCode', { isAiAction })}>
-                  <Qr content={window.location.href} />
+                  <Qr content={window.location.href} gap={6} />
                 </QrCode>
               </WrappedButton>
             )}

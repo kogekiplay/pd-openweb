@@ -1,6 +1,19 @@
 import React from 'react';
 import _ from 'lodash';
+import styled from 'styled-components';
 import { pathCompletion } from 'src/utils/common';
+
+const BrandLogoImg = styled.img`
+  max-width: 100%;
+  object-fit: contain;
+  [data-theme='dark'] & {
+    box-sizing: border-box;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-md);
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border-primary);
+  }
+`;
 
 function Header(props) {
   const { lineLoading, logo, hasGetLogo, isDefaultLogo, loading } = props;
@@ -23,7 +36,13 @@ function Header(props) {
     window.platformENV.isOverseas || window.platformENV.isLocal ? md.global.SysSettings.brandLogoRedirectUrl : '/';
 
   const renderLogo = () => {
-    return <img src={brandLogo} height={_.get(md, 'global.SysSettings.brandLogoHeight') || 40} />;
+    return (
+      <BrandLogoImg
+        className="brandLogoImg"
+        src={brandLogo}
+        height={_.get(md, 'global.SysSettings.brandLogoHeight') || 40}
+      />
+    );
   };
 
   return (

@@ -47,7 +47,12 @@ const getTabList = () => {
 };
 
 class Con extends React.Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<
+    { appRole: ApiPayload; handleChangePage: (handler: () => void) => void } & Record<string, ApiPayload>
+  >;
+  declare state: Readonly<{ tab: string } & Record<string, ApiPayload>>;
+
+  constructor(props: Con['props']) {
     super(props);
     this.state = {
       tab: 'user',
@@ -77,7 +82,7 @@ class Con extends React.Component<any, any> {
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Con['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (!_.isEqual(prevProps.appRole.quickTag, this.props.appRole.quickTag) && !!this.props.appRole.quickTag.tab) {
         this.setState({
@@ -305,6 +310,6 @@ class Con extends React.Component<any, any> {
 const mapStateToProps = (state: RootState) => ({
   appRole: state.appRole,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: import('src/redux/types').AppDispatch) => bindActionCreators(actions, dispatch);
 
-export default connect(mapStateToProps, mapDispatchToProps)(Con);
+export default connect(mapStateToProps, mapDispatchToProps)(Con as React.ComponentType<ApiPayload>);

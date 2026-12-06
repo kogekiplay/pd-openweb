@@ -7,7 +7,7 @@ import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import externalPortalAjax from 'src/api/externalPortal';
 import preall from 'src/common/preall';
 import 'src/pages/AuthService/components/form.less';
-import { FixedContent } from 'src/pages/AuthService/portalAccount/style';
+import { FixedContent, PortalLogoImg } from 'src/pages/AuthService/portalAccount/style';
 import { WrapCom } from 'src/pages/AuthService/style.jsx';
 import { browserIsMobile } from 'src/utils/common';
 import { getRequest } from 'src/utils/sso';
@@ -139,7 +139,7 @@ function ContainerCon(props) {
         <div>
           <div>
             {baseSetInfo.logoImageUrl ? (
-              <img src={baseSetInfo.logoImageUrl} height={baseSetInfo.logoHeight || 40} className="mRight20" />
+              <PortalLogoImg src={baseSetInfo.logoImageUrl} height={baseSetInfo.logoHeight || 40} className="mRight20" />
             ) : (
               ''
             )}
@@ -159,7 +159,7 @@ function ContainerCon(props) {
           ) : [14].includes(status) ? (
             <FixedContent>
               <div className="iconInfo mBottom25 mTop30">
-                <Icon className="Font48" icon="setting" style={{ color: '#fd7558' }} />
+                <Icon className="Font48" icon="setting" style={{ color: 'var(--color-warning)' }} />
               </div>
               <div className="Font18 mBottom20 fixeding">{_l('应用维护中...')}</div>
               <div className="fixedInfo mBottom20">

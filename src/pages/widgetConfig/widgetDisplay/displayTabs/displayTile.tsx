@@ -6,8 +6,8 @@ import BottomDragPointer from '../components/BottomDragPointer';
 import DisplayItem from '../displayItem';
 
 const DisplayTabWrap = styled.div`
-  border-radius: 8px;
-  box-shadow: rgba(0, 0, 0, 0.08) 0px 4px 16px 1px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
   box-sizing: border-box;
   background: var(--color-background-primary);
   display: flex;

@@ -138,7 +138,7 @@ export const WrapL = styled.div`
     background: var(--color-background-secondary);
     border: 1px solid var(--color-border-primary);
     padding: 5px var(--space-3);
-    border-radius: 14px;
+    border-radius: var(--radius-pill);
     margin-right: var(--space-2);
     display: inline-block;
   }

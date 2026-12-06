@@ -1,3 +1,4 @@
+import type { ComponentProps, MouseEventHandler, ReactNode } from 'react';
 import cx from 'classnames';
 import styled from 'styled-components';
 import ConnectAvator from './ConnectAvator';
@@ -56,7 +57,17 @@ const Wrap = styled.div(
 `,
 );
 
-function Card(props) {
+type CardProps = Partial<ComponentProps<typeof ConnectAvator>> & {
+  w: number;
+  i: number;
+  onClick?: MouseEventHandler<HTMLDivElement> | undefined;
+  name?: ReactNode;
+  explain?: ReactNode;
+  installCount?: number | undefined;
+  apiCount?: number | undefined;
+};
+
+function Card(props: CardProps) {
   let n = Math.floor(props.w / (320 + 24)) < 1 ? 1 : Math.floor(props.w / (320 + 24)); //一行几个
   return (
     <Wrap

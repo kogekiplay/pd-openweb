@@ -1,5 +1,5 @@
 import { Fragment, memo, useCallback, useEffect, useRef, useState } from 'react';
-import type { ChangeEvent, FocusEvent } from 'react';
+import type { ChangeEvent, FocusEvent, KeyboardEventHandler, ReactNode } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
@@ -16,7 +16,23 @@ const EmailWrap = styled.div`
   z-index: ${props => (props.isEditing ? 2 : -1)};
 `;
 
-const Email = props => {
+interface Props {
+  hint?: string | undefined;
+  disabled?: boolean | undefined;
+  value?: string | undefined;
+  onChange: (value: string) => void;
+  onBlur: (value: string) => void;
+  triggerCustomEvent?: ((type: string) => void) | undefined;
+  renderMaskContent?: (() => ReactNode) | undefined;
+  handleMaskClick?: (() => void) | undefined;
+  showMaskValue?: boolean | undefined;
+  isMaskReadonly?: boolean | undefined;
+  formItemId?: string | undefined;
+  createEventHandler?: KeyboardEventHandler<HTMLInputElement> | undefined;
+  [key: string]: unknown;
+}
+
+const Email = (props: Props) => {
   const {
     hint,
     disabled,

@@ -306,6 +306,13 @@ export const isNumberChartMultiRow = ({
   columnCount: number;
 }): boolean => !oneNumber && columnCount > 0 && count > columnCount;
 
+const LEGACY_NUMBER_CHART_TEXT_COLORS: Record<string, string> = {
+  '151515': 'var(--color-text-primary)',
+  '333': 'var(--color-text-primary)',
+  '333333': 'var(--color-text-primary)',
+  '757575': 'var(--color-text-secondary)',
+};
+
 export const replaceColor = (
   data,
   customPageConfig: { numberChartColor?: string; numberChartColorIndex?: number } = {},
@@ -314,9 +321,17 @@ export const replaceColor = (
   const { numberChartColor, numberChartColorIndex = 1 } = customPageConfig;
 
   const resolveColor = color => {
-    if (color === '#151515') return 'var(--color-text-primary)';
+    if (typeof color === 'string' && color.startsWith('#')) {
+      const mapped = LEGACY_NUMBER_CHART_TEXT_COLORS[color.slice(1).toLowerCase()];
+      if (mapped) return mapped;
+    }
     if (color === 'DARK_COLOR' && themeColor) return themeColor;
-    if (color === 'LIGHT_COLOR' && themeColor) return generate(themeColor)[0];
+    if (color === 'LIGHT_COLOR' && themeColor) {
+      const lightColor = isChartDarkMode()
+        ? generate(themeColor, { theme: 'dark', backgroundColor: '#' + '161616' })[0]
+        : generate(themeColor)[0];
+      return lightColor || themeColor;
+    }
     return color;
   };
 
@@ -749,7 +764,7 @@ export default class extends Component<any, any> {
               className={cx('svgIconWrap valignWrapper justifyContentCenter', shape, `svgIconSize${newFontSize}`)}
               style={{ backgroundColor: iconColor }}
             >
-              <SvgIcon url={`${md.global.FileStoreConfig.pubHost}/customIcon/${icon}.svg`} fill="#fff" size={32} />
+              <SvgIcon url={`${md.global.FileStoreConfig.pubHost}/customIcon/${icon}.svg`} fill="var(--color-white)" size={32} />
             </div>
           )}
           <NumberChartContent className={cx('flex', `numberChartAlign-${textAlign}`)} fontSize={newFontSize}>

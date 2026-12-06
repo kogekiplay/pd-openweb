@@ -6,12 +6,33 @@ import { MobileSearch, PopupWrapper, Radio } from 'ming-ui';
 import { MAX_OPTIONS_COUNT } from 'src/pages/widgetConfig/config';
 import './less/MobileCheckbox.less';
 
+interface RadioOption {
+  key: string;
+  value: string;
+  pinYin?: string | undefined;
+  isDeleted?: boolean | undefined;
+  hide?: boolean | undefined;
+}
+
 export interface MobileRadioState {
   visible: boolean;
   keywords: string;
 }
 
-export default class MobileRadio extends Component<any, MobileRadioState> {
+export default class MobileRadio extends Component<
+  {
+    disabled?: boolean | undefined;
+    allowAdd?: boolean | undefined;
+    callback: (key: string) => void;
+    data: RadioOption[];
+    value?: readonly RadioOption[] | undefined;
+    children?: React.ReactNode;
+    renderText?: (item: RadioOption) => React.ReactNode;
+    controlName?: string | undefined;
+    delOptions?: Pick<RadioOption, 'value'>[] | undefined;
+  },
+  MobileRadioState
+> {
   static override propTypes = {
     disabled: PropTypes.bool,
     allowAdd: PropTypes.bool,
@@ -34,7 +55,7 @@ export default class MobileRadio extends Component<any, MobileRadioState> {
     keywords: '',
   };
 
-  onChange(key) {
+  onChange(key: string) {
     const { callback } = this.props;
     this.setState({ visible: false, keywords: '' });
     callback(key);

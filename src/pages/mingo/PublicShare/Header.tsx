@@ -8,10 +8,11 @@ import { isShareViewerLoggedIn } from './shareAccount';
 
 const Con = styled.div`
   width: 100%;
-  height: 50px;
+  min-height: 50px;
+  box-sizing: border-box;
   flex-shrink: 0;
   border-bottom: 1px solid var(--color-border-primary);
-  padding: 0 var(--space-6);
+  padding: env(safe-area-inset-top, 0px) var(--space-6) 0;
   .brand-wordmark {
     /* 设计稿 logo 高 28 */
     height: 28px;
@@ -50,14 +51,18 @@ const Con = styled.div`
   }
   /* 窄屏底部条只保留「继续对话」，整条居中 */
   &.isFooter {
-    padding: 0 15px;
+    height: auto;
+    min-height: 50px;
+    padding: var(--space-2) 15px calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    border-bottom: none;
+    border-top: 1px solid var(--color-border-primary);
     justify-content: center;
     > div {
       flex-direction: row;
       justify-content: center;
     }
     &.isSmallMode {
-      height: 60px;
+      min-height: 60px;
     }
   }
   &.isEmbed {
@@ -86,7 +91,7 @@ const Right = styled.div`
 const ContinueButton = styled(AntdButton)`
   height: 36px;
   min-width: 128px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
   justify-content: center;

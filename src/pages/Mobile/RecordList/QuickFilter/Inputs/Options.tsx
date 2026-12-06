@@ -13,7 +13,7 @@ export const Option = styled.div`
   margin: 0 var(--space-3) var(--space-3) 0;
   color: var(--color-text-title);
   padding: var(--space-1) var(--space-3);
-  border-radius: 28px;
+  border-radius: var(--radius-pill);
   max-width: 200px;
   user-select: none;
   background-color: var(--color-background-secondary);

@@ -20,7 +20,7 @@ const Wrap = styled.div`
     padding: 0 15px;
     color: var(--color-primary-text);
     border: none;
-    border-radius: 24px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-background-card);
     box-shadow: var(--shadow-sm);
     &:hover {
@@ -34,7 +34,7 @@ const Wrap = styled.div`
   }
   .body {
     border-radius: var(--radius-sm);
-    box-shadow: 0px 1px 4px #00000029;
+    box-shadow: var(--shadow-md);
     padding: 10px;
     overflow: auto;
     background-color: var(--color-background-card);

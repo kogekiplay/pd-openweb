@@ -81,7 +81,7 @@ if (code) {
       success: result => {
         const { clientId, state } = result.data;
         const defaultCallBackUrl = 'https://login.dingtalk.com/oauth2/auth';
-        const redirect_uri = encodeURIComponent(
+        const redirect_uri = (encodeURIComponent as (value: string, legacyOptions: Record<string, boolean>) => string)(
           pathCompletion(`/auth/dingding?url=${newUrl ? encodeURIComponent(newUrl) : ''}`),
           {
             hasDomain: true,

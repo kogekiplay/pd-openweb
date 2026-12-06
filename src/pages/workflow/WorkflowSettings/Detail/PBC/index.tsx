@@ -4,7 +4,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { v4 as uuidv4, validate } from 'uuid';
-import { Checkbox, Dialog, Dropdown, LoadDiv, Radio, ScrollView } from 'ming-ui';
+import { Checkbox, Dialog, Dropdown, Icon, LoadDiv, Radio, ScrollView } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import flowNode from '../../../api/flowNode';
 import process from '../../../api/process';
@@ -268,7 +268,7 @@ export default class PBC extends Component<any, any> {
 
         <div className="addActionBtn mTop25">
           <span className="borderColorPrimary" onClick={this.addParameters}>
-            <i className="icon-add Font16" />
+            <Icon icon="add" className="Font16" />
             {_l('添加参数')}
           </span>
         </div>
@@ -478,7 +478,7 @@ export default class PBC extends Component<any, any> {
                     this.cacheItem = item;
                   }}
                 >
-                  <i className="icon-edit " />
+                  <Icon icon="edit" />
                 </span>
               </Tooltip>
             )}
@@ -506,7 +506,7 @@ export default class PBC extends Component<any, any> {
                   this.updateSource({ fields });
                 }}
               >
-                <i className="icon-trash" />
+                <Icon icon="trash" />
               </span>
             </Tooltip>
 
@@ -516,7 +516,7 @@ export default class PBC extends Component<any, any> {
                 style={{ visibility: item.type === 10000008 && item.fieldValueId ? 'hidden' : 'visible' }}
                 onClick={() => this.addParameters(item)}
               >
-                <i className="icon-add" />
+                <Icon icon="add" />
               </span>
             </Tooltip>
           </div>

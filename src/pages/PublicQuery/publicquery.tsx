@@ -11,7 +11,8 @@ import type { FormControl } from 'src/utils/controlTypes';
 
 const Con = styled.div`
   background: var(--color-background-secondary);
-  padding: 0 var(--space-5);
+  padding: env(safe-area-inset-top, 0px) var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
   min-height: 100%;
   .queryBox {
     max-width: 320px;
@@ -55,19 +56,21 @@ const Con = styled.div`
       border-radius: var(--radius-sm);
       font-size: var(--font-sm);
       font-weight: 700;
-      color: var(--color-white);
+      color: var(--color-on-primary);
       line-height: 36px;
       width: 100%;
       &.disable {
-        background: var(--color-text-disabled) !important;
+        background: var(--color-background-disabled) !important;
+        color: var(--color-text-disabled) !important;
+        cursor: not-allowed;
       }
-      &:hover {
+      &:not(.disable):hover {
         background: var(--color-primary-dark);
       }
     }
     .fot {
       font-size: var(--font-xs);
-      color: var(--color-text-disabled);
+      color: var(--color-text-tertiary);
       margin-top: 40px;
       text-align: center;
       display: flex;

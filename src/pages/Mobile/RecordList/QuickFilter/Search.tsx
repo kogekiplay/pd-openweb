@@ -40,11 +40,20 @@ const SearchRowsWrapper = styled.div`
     flex-shrink: 0;
   }
   .caseSensitive {
+    position: relative;
     width: 32px;
     height: 32px;
     background: var(--color-background-secondary);
     text-align: center;
     border-radius: var(--radius-circle);
+    &::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      bottom: -4px;
+      left: -4px;
+    }
   }
 `;
 

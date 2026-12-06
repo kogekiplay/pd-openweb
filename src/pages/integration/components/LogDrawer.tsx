@@ -22,7 +22,7 @@ const Wrap = styled.div`
     height: 36px;
     line-height: 36px;
     border: 1px solid var(--color-border-secondary);
-    border-radius: 20px;
+    border-radius: var(--radius-pill);
     padding: 0 48px;
     color: var(--color-primary-text);
   }

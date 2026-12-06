@@ -734,6 +734,27 @@ export const dealMaskValue = (data: FormControl = {}) => {
   return getValueByMaskSetting({ maskmid, masklen, value, maskValue, maskwords });
 };
 
+// 将历史表单持久化存储的深灰/近黑中性文字色归一化到语义 token，避免暗色主题失明
+const LEGACY_NEUTRAL_TEXT_COLOR_MAP: Record<string, string> = {
+  '151515': 'var(--color-text-primary)',
+  '333': 'var(--color-text-primary)',
+  '333333': 'var(--color-text-primary)',
+  '454545': 'var(--color-text-title)',
+  '5d5d5d': 'var(--color-text-secondary)',
+  '757575': 'var(--color-text-secondary)',
+};
+
+export const normalizeLegacyNeutralTextColor = (color?: string, fallback = 'var(--color-text-primary)'): string => {
+  if (!color || typeof color !== 'string') return fallback;
+  const trimmed = color.trim();
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith('#')) {
+    const mapped = LEGACY_NEUTRAL_TEXT_COLOR_MAP[trimmed.slice(1).toLowerCase()];
+    if (mapped) return mapped;
+  }
+  return trimmed;
+};
+
 // 将颜色变量转换为颜色值
 export const getColorValue = (color = '') => {
   if (_.isString(color) && color.includes('var(')) {

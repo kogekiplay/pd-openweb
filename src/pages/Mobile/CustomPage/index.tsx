@@ -100,7 +100,7 @@ const EmptyData = styled.div`
     }
   }
 `;
-let CustomPage = class CustomPage extends Component<any, any> {
+class CustomPage extends Component<any, any> {
   constructor(props) {
     super(props);
     this.state = {
@@ -114,10 +114,13 @@ let CustomPage = class CustomPage extends Component<any, any> {
   }
 
   releaseWorkflowPush: (() => void) | undefined;
+  private pageGeneration = 0;
+
+  private reloadOnOrientationChange = () => location.reload();
 
   override componentDidMount() {
-    this.getPage(this.props);
-    this.getPageInfo(this.props);
+    $(window).on('orientationchange', this.reloadOnOrientationChange);
+    this.loadPage();
 
     if (!window.isMingDaoApp) {
       this.releaseWorkflowPush = workflowPushSoket();
@@ -129,28 +132,41 @@ let CustomPage = class CustomPage extends Component<any, any> {
       const { params: newParams } = this.props.match;
       const { params } = prevProps.match;
 
-      if (newParams.worksheetId !== params.worksheetId) {
-        this.getPage(this.props);
-        this.getPageInfo(this.props);
+      if (newParams.appId !== params.appId || newParams.worksheetId !== params.worksheetId) {
+        this.loadPage();
       }
     }
   }
 
   override componentWillUnmount() {
-    $(window).off('orientationchange');
+    this.pageGeneration += 1;
+    $(window).off('orientationchange', this.reloadOnOrientationChange);
     this.releaseWorkflowPush?.();
   }
 
-  getPage(props) {
+  private loadPage() {
+    const { props } = this;
+    const { appId, worksheetId } = props['match'].params;
+    const generation = ++this.pageGeneration;
+    const isCurrent = () => {
+      const params = this.props['match'].params;
+      return this.pageGeneration === generation && params.appId === appId && params.worksheetId === worksheetId;
+    };
+    this.getPage(props, isCurrent);
+    this.getPageInfo(props, isCurrent);
+  }
+
+  getPage(props, isCurrent: () => boolean) {
     const { params } = props.match;
     const { appNaviStyle, appSection = [] } = props;
-    let currentNavWorksheetId = localStorage.getItem('currentNavWorksheetId');
-    let currentNavWorksheetInfo =
-      currentNavWorksheetId &&
-      localStorage.getItem(`currentNavWorksheetInfo-${currentNavWorksheetId}`) &&
-      JSON.parse(localStorage.getItem(`currentNavWorksheetInfo-${currentNavWorksheetId}`));
+    const currentNavWorksheetId = localStorage.getItem('currentNavWorksheetId');
+    const cachedPage =
+      currentNavWorksheetId === params.worksheetId
+        ? localStorage.getItem(`currentNavWorksheetInfo-${currentNavWorksheetId}`)
+        : null;
 
-    if (appNaviStyle === 2 && currentNavWorksheetInfo) {
+    if (appNaviStyle === 2 && cachedPage) {
+      const currentNavWorksheetInfo = JSON.parse(cachedPage);
       const components = (currentNavWorksheetInfo || {}).components || [];
       const pageComponents = reorderComponents(components);
       const newPageComponents = (pageComponents ? pageComponents : components).filter(item => item.mobile.visible);
@@ -174,6 +190,8 @@ let CustomPage = class CustomPage extends Component<any, any> {
           appId: params.worksheetId,
         })
         .then(result => {
+          if (!isCurrent()) return;
+
           compatibleMDJS('workItemInfo', {
             item: result,
           });
@@ -208,13 +226,9 @@ let CustomPage = class CustomPage extends Component<any, any> {
           store.dispatch(updateFilterComponents(newPageComponents.filter(item => item.value && item.type === 6)));
         });
     }
-
-    $(window).bind('orientationchange', () => {
-      location.reload();
-    });
   }
 
-  getPageInfo(props) {
+  getPageInfo(props, isCurrent: () => boolean) {
     const { params } = props.match;
     homeAppApi
       .getPageInfo({
@@ -223,6 +237,8 @@ let CustomPage = class CustomPage extends Component<any, any> {
         id: params.worksheetId,
       })
       .then(data => {
+        if (!isCurrent()) return;
+
         this.setState({
           pageName: data.name,
           urlTemplate: data.urlTemplate,
@@ -431,6 +447,6 @@ let CustomPage = class CustomPage extends Component<any, any> {
       </WaterMark>
     );
   }
-};
-CustomPage = AppPermissions(CustomPage);
-export default CustomPage;
+}
+const CustomPageWithPermissions: typeof CustomPage = AppPermissions(CustomPage);
+export default CustomPageWithPermissions;

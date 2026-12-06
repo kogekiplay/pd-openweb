@@ -12,7 +12,7 @@ const BtnCon = styled.div<{ $isSlice: boolean }>`
   display: flex;
   align-items: center;
   justify-content: left;
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
   padding: 0 10px;
   box-sizing: border-box;
   overflow: hidden;

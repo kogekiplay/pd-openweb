@@ -275,16 +275,16 @@ function ChartWrapper(props) {
 
     if (titleStyle === 1) {
       return {
-        '--title-color': hideNumberChartName ? undefined : '#fff',
-        '--icon-color': hideNumberChartName ? undefined : '#fff',
+        '--title-color': hideNumberChartName ? undefined : 'var(--color-white)',
+        '--icon-color': hideNumberChartName ? undefined : 'var(--color-white)',
         backgroundColor: themeColor,
       };
     }
 
     if (titleStyle === 2) {
       return {
-        '--title-color': hideNumberChartName ? undefined : '#fff',
-        '--icon-color': hideNumberChartName ? undefined : '#fff',
+        '--title-color': hideNumberChartName ? undefined : 'var(--color-white)',
+        '--icon-color': hideNumberChartName ? undefined : 'var(--color-white)',
         background: `linear-gradient(to right, ${themeColor}, ${pageBgColor})`,
       };
     }

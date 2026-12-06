@@ -28,7 +28,7 @@ const BarCodeWrap = styled.span`
 `;
 
 const EmptyTag = styled.div`
-  border-radius: 6px;
+  border-radius: var(--radius-pill);
   width: 22px;
   height: 6px;
   background-color: var(--color-border-primary);

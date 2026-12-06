@@ -34,6 +34,11 @@ test('custom-page password submission settles on network failure, wrong password
     'react-dom/client': { createRoot: () => root },
     'react-redux': { Provider: wrapper },
     'styled-components': { div: () => wrapper },
+    'src/common/providers/theme/AntdThemeProvider': wrapper,
+    'src/common/theme/applyThemeVars': {
+      applyAppTheme: () => {},
+      resetToPlatformTheme: () => {},
+    },
     'src/api/appManagement': {
       async getEntityShareById(request: Record<string, unknown>) {
         if (request['password']) {

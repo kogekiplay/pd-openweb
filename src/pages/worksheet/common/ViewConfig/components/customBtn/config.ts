@@ -19,8 +19,8 @@ export const BTN_LIST = [
 ];
 
 export const SYS_BTN_LIST = [
-  { txt: _l('复制'), key: 'copy', icon: 'copy', color: '#757575' },
-  { txt: _l('分享'), key: 'share', icon: 'share', color: '#757575' },
-  { txt: _l('打印'), key: 'sysprint', icon: 'print', color: '#757575' },
-  { txt: _l('删除'), key: 'delete', icon: 'trash', color: '#E82828' },
+  { txt: _l('复制'), key: 'copy', icon: 'copy', color: 'var(--color-text-secondary)' },
+  { txt: _l('分享'), key: 'share', icon: 'share', color: 'var(--color-text-secondary)' },
+  { txt: _l('打印'), key: 'sysprint', icon: 'print', color: 'var(--color-text-secondary)' },
+  { txt: _l('删除'), key: 'delete', icon: 'trash', color: 'var(--color-error)' },
 ];

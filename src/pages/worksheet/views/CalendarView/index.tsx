@@ -492,6 +492,7 @@ const MemoFullCalendar = React.memo(
 
 class RecordCalendarBase extends Component<any, any> {
   private eventsTimer?: ReturnType<typeof setTimeout>;
+  private saveGeneration = 0;
   constructor(props) {
     super(props);
     this.calendarComponentRef = React.createRef();
@@ -526,6 +527,7 @@ class RecordCalendarBase extends Component<any, any> {
   }
 
   override componentWillUnmount() {
+    this.saveGeneration += 1;
     clearTimeout(this.eventsTimer);
     this.calendarActionOff();
     this.props.cancelCalendarRequests();
@@ -546,6 +548,14 @@ class RecordCalendarBase extends Component<any, any> {
 
       const { calendarData = {}, calendarFormatData } = calendarview;
       const { viewId } = base;
+      if (
+        base.appId !== prevProps.base.appId ||
+        base.worksheetId !== prevProps.base.worksheetId ||
+        viewId !== prevProps.base.viewId
+      ) {
+        this.saveGeneration += 1;
+      }
+
       const currentView = getCurrentView(this.props);
       const preView = getCurrentView(prevProps);
       const { initialView } = calendarData;
@@ -752,11 +762,24 @@ class RecordCalendarBase extends Component<any, any> {
     });
   };
 
-  updateData = (newOldControl, rowId: string, cb?) => {
+  updateData = async (newOldControl, rowId: string, cb?) => {
     const { base, updataEditable } = this.props;
     const { appId, worksheetId, viewId } = base;
+    const generation = ++this.saveGeneration;
+    const { changeData } = this.state;
+    const isCurrent = () => {
+      const { base: current } = this.props;
+      return (
+        generation === this.saveGeneration &&
+        current.appId === appId &&
+        current.worksheetId === worksheetId &&
+        current.viewId === viewId &&
+        this.state['changeData'] === changeData
+      );
+    };
+
     updataEditable(false);
-    worksheetAjax
+    const result = await worksheetAjax
       .updateWorksheetRow({
         rowId,
         appId,
@@ -764,19 +787,21 @@ class RecordCalendarBase extends Component<any, any> {
         viewId,
         newOldControl,
       })
-      .then(({ data, resultCode }) => {
-        if (data && resultCode === 1) {
-          this.getEventsFn();
-          if (cb) {
-            cb(data);
-          }
+      .catch(() => null);
+    if (!isCurrent()) return;
 
-          clickData = null;
-          this.setState({
-            changeData: null,
-          });
-        }
-      });
+    if (!result?.data || result.resultCode !== 1) {
+      updataEditable(true);
+      return;
+    }
+
+    this.getEventsFn();
+    cb?.(result.data);
+
+    if (isCurrent()) {
+      clickData = null;
+      this.setState({ changeData: null });
+    }
   };
 
   // 显示农历

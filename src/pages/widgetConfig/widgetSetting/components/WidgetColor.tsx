@@ -31,7 +31,7 @@ const SelectIcon = styled.div`
     font-size: var(--font-lg);
   }
   .text {
-    color: ${props => (props.textColor >= 192 ? 'var(--color-text-title)' : '#fff')};
+    color: ${props => (props.textColor >= 192 ? 'var(--color-text-title)' : 'var(--color-white)')};
   }
   &:hover {
     .text {
@@ -41,7 +41,7 @@ const SelectIcon = styled.div`
       display: block;
       width: 100%;
       height: 100%;
-      background: rgba(0, 0, 0, 0.1);
+      background: var(--color-background-overlay-light);
       text-align: center;
       line-height: 32px;
       color: var(--color-white);
@@ -67,7 +67,7 @@ const NormalIconStyle = styled.div`
     height: 24px;
     background: ${props => props.color};
     border-radius: var(--radius-sm);
-    border: 1px solid rgba(0, 0, 0, 0.15);
+    border: 1px solid var(--color-border-primary);
     .line {
       position: absolute;
       width: 135%;

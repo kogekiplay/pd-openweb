@@ -13,7 +13,11 @@ import ManageDataBase from './container/ManageDataBase';
 import './index.less';
 
 export default class ExclusiveComp extends Component<any, any> {
-  constructor(props) {
+  declare state: Readonly<{ activeKey: string; refresh: number | boolean } & Record<string, ApiPayload>>;
+
+  constructor(
+    props: { match: { url: string; params: { explanId?: string | undefined } } } & Record<string, ApiPayload>,
+  ) {
     super(props);
     this.state = {
       activeKey: _.get(props.match, 'url').includes('computing') ? 'computing' : 'database',

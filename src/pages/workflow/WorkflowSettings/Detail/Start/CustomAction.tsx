@@ -2,7 +2,18 @@ import { Fragment } from 'react';
 import cx from 'classnames';
 import { ACTION_ID, CUSTOM_ACTION_TEXT } from '../../enum';
 
-export default ({ data, isAIActions }) => {
+export default ({
+  data,
+  isAIActions,
+}: {
+  data: {
+    appName?: string;
+    actionId?: string | undefined;
+    triggerName?: string;
+    clickType: keyof typeof CUSTOM_ACTION_TEXT;
+  };
+  isAIActions?: boolean | undefined;
+}) => {
   return (
     <Fragment>
       <div className={cx('flowDetailStartHeader flexColumn', isAIActions ? 'BGBlue' : 'BGBlueAsh')}>

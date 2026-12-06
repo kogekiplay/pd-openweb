@@ -26,7 +26,7 @@ const GroupItemCon = styled.div`
   height: 36px;
   padding: 0 14px;
   margin: 0 -14px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--color-background-primary);
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
@@ -110,12 +110,12 @@ const MenuItemWrap = styled(MenuItem)`
 
 const MoreBtnCon = styled(VerticalMiddle)`
   display: inline-flex;
-  border-radius: 24px;
+  border-radius: var(--radius-circle);
   justify-content: center;
   width: 24px;
   height: 24px;
   &:hover {
-    background: rgba(0, 0, 0, 0.04);
+    background: var(--color-background-hover);
   }
 `;
 

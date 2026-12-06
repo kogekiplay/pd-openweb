@@ -26,7 +26,7 @@ const ContentWrapper = styled.div`
     input {
       flex: 1;
       border: none;
-      border-radius: 26px;
+      border-radius: var(--radius-pill);
       background-color: var(--color-background-secondary);
       padding: 0 18px 0 40px;
       &:hover {
@@ -368,7 +368,7 @@ function SelectWorksheet(props: SelectWorksheetProps & { onClose: () => void }) 
                   clearselected={appSelectionState.indeterminate}
                 />
                 <div className="appIcon" style={{ backgroundColor: app.iconColor }}>
-                  <SvgIcon url={app.iconUrl} fill="#fff" size={20} />
+                  <SvgIcon url={app.iconUrl} fill="var(--color-white)" size={20} />
                 </div>
                 <div className="overflow_ellipsis">{app.appName}</div>
               </Item>

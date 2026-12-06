@@ -799,7 +799,7 @@ const getSplitChunksConfig = alonePath => {
             priority: 85,
           },
           otherEntryScripts: {
-            chunks: 'all' as const,
+            chunks: 'initial' as const,
             name: false as const,
             minChunks: 2,
             minSize: 30000,

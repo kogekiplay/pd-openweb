@@ -8,8 +8,44 @@ import { errorMessage } from '../../utils/utils';
 import CreateFolder from '../createFolder/createFolder';
 import './less/folderTemplate.less';
 
+interface FolderTemplateItem {
+  templateId: string;
+  templateName: string;
+  icon: string;
+  background?: string | undefined;
+  materials?: ApiPayload[] | undefined;
+  description?: string | undefined;
+  createAccountId?: string | undefined;
+  isCustom?: boolean | undefined;
+  title?: string | undefined;
+  createAccountName?: string | undefined;
+}
+interface FolderTemplateCategory {
+  templateTypeId: string;
+  templateTypeIcon: string;
+}
+
 export default class FolderTemplate extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<
+    {
+      appId?: string | undefined;
+      projectId?: string | undefined;
+      onClose: () => void;
+      callback: (folder: ApiPayload) => void;
+    } & Record<string, ApiPayload>
+  >;
+  declare state: Readonly<{
+    selectType: string;
+    templateType: FolderTemplateCategory[];
+    templates: FolderTemplateItem[];
+    showCreateFolder: boolean;
+    templateId?: string | undefined;
+    templateName?: string | undefined;
+    background?: string | undefined;
+    materials?: ApiPayload[] | undefined;
+  }>;
+
+  constructor(props: FolderTemplate['props']) {
     super(props);
     this.state = {
       selectType: '',
@@ -37,7 +73,7 @@ export default class FolderTemplate extends Component<any, any> {
    * 获取模板列表
    * @param  {string} templateTypeId
    */
-  getTemplates(templateTypeId) {
+  getTemplates(templateTypeId: string) {
     this.setState({
       templates: [],
       selectType: templateTypeId,
@@ -58,7 +94,12 @@ export default class FolderTemplate extends Component<any, any> {
    * @param  {string} image
    * @param  {array} materials
    */
-  folderTemplateListClick(templateId, templateName, image, materials = []) {
+  folderTemplateListClick(
+    templateId: string,
+    templateName: string,
+    image: string | undefined,
+    materials: ApiPayload[] = [],
+  ) {
     this.createFolder(templateId, templateName, image, materials);
   }
 
@@ -69,7 +110,7 @@ export default class FolderTemplate extends Component<any, any> {
    * @param  {string} background
    * @param  {array} materials
    */
-  createFolder(templateId, templateName, background, materials) {
+  createFolder(templateId: string, templateName: string, background: string | undefined, materials: ApiPayload[]) {
     this.setState({
       templateId,
       templateName,
@@ -84,7 +125,7 @@ export default class FolderTemplate extends Component<any, any> {
    * @param  {string} templateId
    * @param  {object} evt
    */
-  delTemplate(templateId, evt) {
+  delTemplate(templateId: string, evt: React.MouseEvent<HTMLElement>) {
     evt.stopPropagation();
 
     Dialog.confirm({
@@ -146,7 +187,7 @@ export default class FolderTemplate extends Component<any, any> {
                       onClick={() => this.getTemplates(type.templateTypeId)}
                     >
                       <i className={type.templateTypeIcon} />
-                      {TYPE_NAME[type.templateTypeId]}
+                      {TYPE_NAME[type.templateTypeId as keyof typeof TYPE_NAME]}
                     </li>
                   );
                 })}

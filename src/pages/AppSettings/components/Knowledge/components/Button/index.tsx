@@ -10,8 +10,8 @@ const Button = ({
   children,
   onClick,
   ...rest
-}) => {
-  const handleClick = e => {
+}: React.ComponentPropsWithoutRef<'div'> & { type?: 'primary' | 'text'; disabled?: boolean; loading?: boolean }) => {
+  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (disabled || loading) return;
     onClick?.(e);
   };

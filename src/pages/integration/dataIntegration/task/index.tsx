@@ -51,7 +51,7 @@ const SyncTaskWrapper = styled.div`
     .addTaskButton {
       padding: var(--space-2) var(--space-6);
       background: var(--color-primary-solid);
-      border-radius: 18px;
+      border-radius: var(--radius-pill);
       color: var(--color-white);
       display: inline-block;
       cursor: pointer;

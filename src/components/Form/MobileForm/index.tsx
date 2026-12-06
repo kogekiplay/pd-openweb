@@ -4,6 +4,7 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { LoadDiv } from 'ming-ui';
 import { controlState } from 'src/utils/control';
+import retryableFormWidget from '../retryableFormWidget';
 import { FROM } from '../core/config';
 import { mobileFormPropTypes } from '../core/formPropTypes';
 import { getControlsByTab, getWidgetDisplayRow, showRefreshBtn } from '../core/utils';
@@ -11,11 +12,12 @@ import { useFormStore } from '../index';
 import { updateEmSizeNumAction } from '../store/actions';
 import FormLabel from './components/FormLabel';
 import MobileFormWidget from './components/MobileFormWidget';
-import MobileWidgetSection from './components/MobileWidgetSection';
 import RefreshBtn from './components/RefreshBtn';
 // import { FIELD_SIZE_OPTIONS } from './tools/config';
 import { getValueStyle } from './tools/utils';
 import './style.less';
+
+const MobileWidgetSection = retryableFormWidget(() => import('./components/MobileWidgetSection'));
 
 const CONTROL_HEIGHT_MAP: Record<string, string> = {
   '1em': '39px',

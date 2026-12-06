@@ -5,7 +5,7 @@ import PositionInfo from '../PositionInfo';
 import SubDomain from '../SubDomain';
 import WorkPlace from '../WorkPlace';
 
-export default class ProjectInfo extends Component<any, any> {
+export default class ProjectInfo extends (Component as new () => Component<ApiPayload, { level: number }>) {
   constructor() {
     super();
     let level = 1;
@@ -25,7 +25,7 @@ export default class ProjectInfo extends Component<any, any> {
     this.state = { level };
   }
 
-  setLevel = level => {
+  setLevel = (level: number) => {
     const { changeShowHeader } = this.props;
     this.setState({ level }, () => {
       changeShowHeader(level === 1);

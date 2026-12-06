@@ -67,6 +67,8 @@ for (const kind of ['ViewShare', 'RecordShare']) {
           },
         },
         'src/common/preall': () => {},
+        'src/common/providers/theme/AntdThemeProvider': ({ children }: { children?: import('react').ReactNode }) =>
+          React.createElement(React.Fragment, null, children),
         'src/common/theme/applyThemeVars': {
           applyAppTheme: (seed: string) => theme.push(seed),
           resetToPlatformTheme: () => {},

@@ -398,7 +398,7 @@ class EditBox extends React.Component<any, any> {
                   {i.label}
                   {i.warnText && (
                     <Tooltip placement="bottom" title={i.warnText}>
-                      <i className="icon-info_outline textTertiary Font16"></i>
+                      <Icon icon="info_outline" className="textTertiary Font16" />
                     </Tooltip>
                   )}
                 </div>
@@ -492,7 +492,7 @@ class EditBox extends React.Component<any, any> {
                     '勾选后，在条件字段输入和失焦时实时提示错误。取消勾选后，只会在最后点击提交按钮时提示错误。',
                   )}
                 >
-                  <i className="icon-help textTertiary Font16 Hand mLeft6"></i>
+                  <Icon icon="help" className="textTertiary Font16 Hand mLeft6" />
                 </Tooltip>
               </span>
             }
@@ -524,7 +524,7 @@ class EditBox extends React.Component<any, any> {
                       </span>
                     }
                   >
-                    <i className="icon-help textTertiary Font16 Hand mLeft6"></i>
+                    <Icon icon="help" className="textTertiary Font16 Hand mLeft6" />
                   </Tooltip>
                 </span>
               }

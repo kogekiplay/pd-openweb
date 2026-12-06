@@ -11,7 +11,7 @@ import UseScope from './UseScope';
 
 const DrawerWrap = styled(Drawer)`
   .ant-drawer-content-wrapper {
-    box-shadow: -7px 0px 6px 1px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-lg);
   }
   .ant-drawer-header {
     border-color: var(--color-border-secondary);
@@ -59,7 +59,7 @@ const TabWrap = styled.div`
       left: 0;
       width: 3px;
       height: 18px;
-      border-radius: 10px;
+      border-radius: var(--radius-pill);
       background: var(--color-primary);
     }
   }

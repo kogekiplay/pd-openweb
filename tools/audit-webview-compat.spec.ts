@@ -16,11 +16,20 @@ const {
 const wave12Caps = {
   'index.html': { js: 860_000, css: 66_000 },
   'mobile.html': { js: 569_561, css: 36_315 },
-  'publicworksheet.html': { js: 491_519, css: 35_653 },
+  'publicworksheet.html': { js: 483_400, css: 35_653 },
+};
+const wave13MeasuredBytes = {
+  'index.html': { js: 681_430, css: 63_397 },
+  'mobile.html': { js: 537_783, css: 34_996 },
+  'publicworksheet.html': { js: 459_824, css: 35_576 },
 };
 for (const name of Object.keys(wave12Caps) as Array<keyof typeof wave12Caps>) {
   for (const kind of ['js', 'css'] as const) {
     const bytes = ENTRY_BUDGET_BYTES[name][kind];
+    assert.equal(
+      bytes,
+      Math.min(wave12Caps[name][kind], Math.floor(wave13MeasuredBytes[name][kind] * 102 / 100)),
+    );
     assert.ok(Number.isSafeInteger(bytes) && bytes > 0 && bytes <= wave12Caps[name][kind], `${name} ${kind} Wave 12 budget`);
   }
 }

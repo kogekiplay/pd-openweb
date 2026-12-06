@@ -4,19 +4,19 @@
 
 | 文件 | 用途 | 隔离机制 | 上游合并复核 |
 | --- | --- | --- | --- |
-| `CI/generate.spec.ts` | 验证桌面及 47 个独立入口的资源顺序和依赖 | 用真实模板、manifest 及小型 Webpack 编译检查 | 核对 12 个不加载 globals 的例外、路径隔离和脚本转义。Wave 10 更新Webpack 分包、入口资产顺序与图标外置，核对 61 个模板、三端 gzip 和 H5 五路由工厂集合。Wave 11 控制桌面和 H5 资源分包，复核 61 个模板、三端 gzip、H5 冷路由及资源哈希。Wave 12 保护微信深色首帧及公开表单长短链，核对 67 模板、14 同步入口、52 受保护入口及两种表单路径 |
-| `CI/generate.ts` | 生成入口 HTML 并校验公开表单的 globals 依赖 | 按当前编译的 manifest 和入口依赖注入 JS/CSS | 保留脚本、样式顺序及内联 JSON 转义。Wave 10 更新Webpack 分包、入口资产顺序与图标外置，核对 61 个模板、三端 gzip 和 H5 五路由工厂集合。Wave 11 控制桌面和 H5 资源分包，复核 61 个模板、三端 gzip、H5 冷路由及资源哈希。Wave 12 保护微信深色首帧及公开表单长短链，核对 67 模板、14 同步入口、52 受保护入口及两种表单路径 |
+| `CI/generate.spec.ts` | 验证桌面及 47 个独立入口的资源顺序和依赖 | 用真实模板、manifest 及小型 Webpack 编译检查 | 核对 12 个不加载 globals 的例外、路径隔离和脚本转义。Wave 10 更新Webpack 分包、入口资产顺序与图标外置，核对 61 个模板、三端 gzip 和 H5 五路由工厂集合。Wave 11 控制桌面和 H5 资源分包，复核 61 个模板、三端 gzip、H5 冷路由及资源哈希。Wave 12 保护微信深色首帧及公开表单长短链，核对 67 模板、14 同步入口、52 受保护入口及两种表单路径。Wave 13 补齐独立页暗色首帧同步，核对 67 个模板的双色系声明及 22 个首帧主题脚本，保留公开表单启动时序 |
+| `CI/generate.ts` | 生成入口 HTML 并校验公开表单的 globals 依赖 | 按当前编译的 manifest 和入口依赖注入 JS/CSS | 保留脚本、样式顺序及内联 JSON 转义。Wave 10 更新Webpack 分包、入口资产顺序与图标外置，核对 61 个模板、三端 gzip 和 H5 五路由工厂集合。Wave 11 控制桌面和 H5 资源分包，复核 61 个模板、三端 gzip、H5 冷路由及资源哈希。Wave 12 保护微信深色首帧及公开表单长短链，核对 67 模板、14 同步入口、52 受保护入口及两种表单路径。Wave 13 补齐独立页暗色首帧同步，核对 67 个模板的双色系声明及 22 个首帧主题脚本，保留公开表单启动时序 |
 | `CI/serve.spec.ts` | 验证开发服务器与 Nginx 的旧书签重定向 | 用真实请求处理器对照 Nginx 规则 | 同步 UA、查询参数、单跳 302 和最终 HTML |
 | `CI/serve.ts` | 将旧桌面书签重定向到当前设备的工作台 | 旧书签匹配后返回 302，主站路径由 rewrite 进入 index.html | 与 Nginx 同步 UA、Portal 和原始查询参数语义 |
 | `CI/utils.spec.ts` | 验证各构建模式只从 HTML 模板发现入口 | 以实际模板目录对照入口映射 | 保留真实入口及 README 排除断言 |
 | `CI/utils.ts` | 入口映射仅扫描 `.html` 模板 | 在读取模板前过滤扩展名 | 保留入口类型筛选和散列命名 |
-| `CI/webpack.config.ts` | 配置分包、公开表单同编译去重及交互功能加载边界 | 在独立编译声明 globals 依赖 cookies，按入口注入 Markdown，共享组排除按需日志、搜索、地图及二维码等模块 | 核对异步 chunk、冷路由重复工厂和首屏预算。Wave 10 更新Webpack 分包、入口资产顺序与图标外置，核对 61 个模板、三端 gzip 和 H5 五路由工厂集合。Wave 11 控制桌面和 H5 资源分包，复核 61 个模板、三端 gzip、H5 冷路由及资源哈希。Wave 12 缩减三端首包与 H5 冷路由，核对三端 gzip、六路由工厂、图标外置和源码映射 |
+| `CI/webpack.config.ts` | 配置分包、公开表单同编译去重及交互功能加载边界 | 在独立编译声明 globals 依赖 cookies，按入口注入 Markdown，共享组排除按需日志、搜索、地图及二维码等模块 | 核对异步 chunk、冷路由重复工厂和首屏预算。Wave 10 更新Webpack 分包、入口资产顺序与图标外置，核对 61 个模板、三端 gzip 和 H5 五路由工厂集合。Wave 11 控制桌面和 H5 资源分包，复核 61 个模板、三端 gzip、H5 冷路由及资源哈希。Wave 12 缩减三端首包与 H5 冷路由，核对三端 gzip、六路由工厂、图标外置和源码映射。Wave 13 限制 H5 跨入口脚本缓存组，核对嵌入页、首包与直接路由组的重复工厂 |
 | `bun.lock` | 同步旧组件依赖和 Markdown 解析器清理，锁定 `lottie-web` 与 DOM 测试依赖 | 由 Bun 同步依赖声明与锁文件 | 随 `package.json` 更新并运行安装一致性检查。Wave 12 显式声明 Terser 5.51.2，复核冻结安装、安装戳和三端生产压缩 |
 | `docker/nginx.conf` | 按设备重定向旧桌面书签及携带会话 Cookie 的无参数根路径 GET | 沿用 `$mobile`，根路径快路径使用禁止缓存的 302，由工作台校验会话 | 保留带参及无 Cookie 根路径的登录改写，核对 UA、Portal 例外和过期会话回退 |
 | `docker/rewrite.setting` | 移除旧桌面 HTML 的内部改写 | 主站写入 index.html，移动与公开入口使用各自 HTML | 保留受保护路由及静态文件的 rewrite 顺序 |
 | `docs/desktop-modern-seams.md` | 登记单入口整合涉及的全部路径和演练标准 | 每路径只登记一次，含已删除文件 | 对照工作树及上游基线检查漏登和重复。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁。Wave 12 登记四轨路径和验收契约，核对漏登、重复和四文件上游演练 |
 | `package.json` | 登记工程检查、DOM 测试依赖和 `lottie-web`，移除旧日期选择器、触发器、Markdown 与 React 包装器依赖 | 安装后写入安装戳，浮层适配器显式声明初始化副作用 | 核对脚本、开发依赖、运行时调用方与生产分包。Wave 11 缩短测试编译与子进程等待，复核默认并发、六并发和工具测试。Wave 12 显式声明 Terser 5.51.2，复核冻结安装、安装戳和三端生产压缩 |
-| `scripts/typecheck/strict-debt.json` | 登记严格类型欠债文件及逐 TS 码限额 | 由原生 TypeScript 诊断原子生成，只允许收紧 | 对照 Wave 8 确认逐文件逐码配额未提升。Wave 11 更新质量门禁与基线，核对源码、产物及逐键棘轮。Wave 12 收紧质量审计基线，核对明细配额、总量与完整回归链 |
+| `scripts/typecheck/strict-debt.json` | 登记严格类型欠债文件及逐 TS 码限额 | 由原生 TypeScript 诊断原子生成，只允许收紧 | 对照 Wave 8 确认逐文件逐码配额未提升。Wave 11 更新质量门禁与基线，核对源码、产物及逐键棘轮。Wave 12 收紧质量审计基线，核对明细配额、总量与完整回归链。Wave 13 收紧类型诊断棘轮，对照 Wave 12 检查键的新增和上调均为零 |
 | `src/common/mdcss/basic.css` | 升级公共正文字体并保留 Chrome 103 兼容样式 | 默认正文使用 Inter 字体链，保留 body#ja 日文字体链 | 保持移动核心样式顺序，禁止 CSS 传递导入 Less |
 | `src/common/mdcss/cssImportGraph.spec.ts` | 锁定 CSS 导入闭包、核心样式顺序及桌面分包边界 | 从实际模板和 Webpack 配置检查入口发现及推荐器异步分组 | 核对移动与独立页的共享分组、图标算法的不同打包边界和 CSS 闭包 |
 | `src/common/mdcss/fonts.css` | 声明 Inter Latin 可变字重与字符范围 | 桌面、移动和轻量共享样式显式引入，使用本地 WOFF2 和 `font-display: swap` | 核对字重范围、标点覆盖、资源路径与其他语言字体回退 |
@@ -26,7 +26,7 @@
 | `src/common/mdcss/surface-modern.less` | 为公开表单和认证页共享 Inter 字体、字形渲染及等宽数字样式 | 由独立入口显式加载，保留日语字体回退 | 核对字体资产路径、入口样式顺序与 Chrome 103 兼容性 |
 | `src/common/mdcss/themes/antd-color.less` | Antd 公共反馈色与阴影的透明阶降级 | 沿用公共 sRGB token | 保留共享控件状态和原透明度。Wave 12 对齐公开表单与移动输入的深浅主题，复核主题切换、受保护入口、对比度与视觉审计 |
 | `src/common/mdcss/themes/theme-default.less` | 提供大尺寸图标的公共圆角令牌 | `--radius-xl` 由平台底座定义，可随桌面偏好覆盖 | 核对默认 16px、桌面三档圆角和经典回退。Wave 12 对齐公开表单与移动输入的深浅主题，复核主题切换、受保护入口、对比度与视觉审计 |
-| `src/common/preall.tsx` | 页面启动时配置 React 树外的静态浮层 | 通过公共主题入口配置桌面主题宿主及移动渲染器 | 保留平台主题、静态浮层和 URL 主题同步的初始化顺序。Wave 12 保护微信深色首帧及公开表单长短链，核对 67 模板、14 同步入口、52 受保护入口及两种表单路径 |
+| `src/common/preall.tsx` | 页面启动时配置 React 树外的静态浮层 | 通过公共主题入口配置桌面主题宿主及移动渲染器 | 保留平台主题、静态浮层和 URL 主题同步的初始化顺序。Wave 12 保护微信深色首帧及公开表单长短链，核对 67 模板、14 同步入口、52 受保护入口及两种表单路径。Wave 13 补齐独立页暗色首帧同步，核对 67 个模板的双色系声明及 22 个首帧主题脚本，保留公开表单启动时序 |
 | `src/common/theme/AppThemeScope.spec.ts` | 验证工作台上色、应用优先和平台回退 | 通过公共主题入口验证种子和根节点主色 | 保留部署子路径、应用会话和公共模块边界用例 |
 | `src/common/theme/AppThemeScope.tsx` | 按路由选择应用色、工作台组织色或平台色 | 公共主题引擎负责规范化组织色与切换路由 | 保留应用 URL 优先级、应用会话回退与工作台路由范围 |
 | `src/common/theme/antdMobileReact19.spec.ts` | 验证 React 19 下真实 Toast、Dialog、ActionSheet 的渲染与清理 | Node DOM 测试使用包的 CJS 公共接口 | 保留 20 轮开关、root 复用和过期清理断言 |
@@ -45,7 +45,7 @@
 | `src/components/AppIconTile/AppIconTile.spec.ts` | 验证共享图标块的尺寸、保色和主题订阅 | 用 React DOM 和模拟观察器覆盖 SSR 与挂载 | 保留状态标裁切、单观察器复用及最后卸载清理断言 |
 | `src/components/AppIconTile/index.less` | 设置应用图标块布局、居中与裁切 | 外层定位叠加状态标，内层裁切图标表面 | 核对卡片和顶栏尺寸及溢出徽标 |
 | `src/components/AppIconTile/index.tsx` | 统一渲染亮暗应用及应用项图标 | 用共享观察器读取宿主明暗和皮肤，沿用文件存储地址与图标渲染契约 | 核对多色 SVG、无 DOM 回退、尺寸和状态叠加 |
-| `src/components/Form/DesktopForm/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 11 应用主题色、圆角和浮层规则，复核亮暗状态、旧 WebView 和视觉棘轮 |
+| `src/components/Form/DesktopForm/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 11 应用主题色、圆角和浮层规则，复核亮暗状态、旧 WebView 和视觉棘轮。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/components/Form/MobileForm/components/MobileCardCellControls/SummaryCom.tsx` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围 |
 | `src/components/Form/MobileForm/widgets/Radio/index.tsx` | 统一公开表单单选项的横排和纵排识别 | 复用控件分类与禁用态判断 | 核对横排样式、纵排间距及禁用态 |
 | `src/components/Form/components/Files/ImageCard/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 11 应用主题色、圆角和浮层规则，复核亮暗状态、旧 WebView 和视觉棘轮 |
@@ -54,7 +54,7 @@
 | `src/components/Mingo/ChatBot/components/MessageList.tsx` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围。Wave 10 更新AI 助手界面主题，复核深浅色对比和主题棘轮 |
 | `src/components/Mingo/ChatBot/components/ReactRemarkable.tsx` | 聊天 Markdown 改用 `markdown-it` | 保留组件入口，通过围栏钩子处理 Prism 与 React 自定义块 | 核对自动链接、记录跳转、流式链接及自定义块顺序 |
 | `src/components/Mingo/ChatBot/components/markdownMigration.spec.ts` | 验证 Markdown 迁移后的聊天、字段开发、附件和插件输出 | 用真实解析器和渲染入口断言 DOM 及回调 | 保留链接、换行、HTML 转义、Mermaid 源码和代码块用例 |
-| `src/components/UploadFiles/index.less` | 兼容化上传组件色阶及底部分隔线 | 沿用选择器与公共边框令牌 | 核对弹窗和上传列表的明暗边界 |
+| `src/components/UploadFiles/index.less` | 兼容化上传组件色阶及底部分隔线 | 沿用选择器与公共边框令牌 | 核对弹窗和上传列表的明暗边界。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/components/kc/folderSelectDialog/folderSelectStyle.css` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 11 应用主题色、圆角和浮层规则，复核亮暗状态、旧 WebView 和视觉棘轮 |
 | `src/components/recordCard/RecordCard.less` | 应用色透明阶兼容降级，修复卡片外框与封面分隔线 | 沿用原选择器，边框使用 `--color-border-primary` | 核对明暗主题边框和透明阶，保留上游选择器变更 |
 | `src/components/shareAttachment/style.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 10 更新主题和交互接缝，复核深浅色、独立入口和对应门禁 |
@@ -119,7 +119,7 @@
 | `src/ming-ui/components/less/ColorPicker.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/ming-ui/components/less/DatePicker.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/ming-ui/components/less/Dialog.less` | 修复公共弹窗标题区左右上角圆角 | 复用弹窗原有 Less 圆角变量 | 核对标题背景、关闭按钮区及原布局间距。Wave 12 收敛硬编码色值、圆角和模糊表面，核对明暗状态、旧 WebView 和视觉棘轮 |
-| `src/ming-ui/components/less/MDMap.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/ming-ui/components/less/MDMap.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/ming-ui/components/less/TimePicker.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 12 收敛硬编码色值、圆角和模糊表面，核对明暗状态、旧 WebView 和视觉棘轮 |
 | `src/ming-ui/functions/dialogSelectApp/index.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/ming-ui/functions/dialogSelectIcon/SelectIcon.tsx` | 为图标选择弹窗提供智能候选和现代精选色板 | 由弹窗入口异步加载，通过公共浮层宿主判断桌面增强 | 核对组织色、经典回退、手动选择及导航色回传 |
@@ -132,14 +132,14 @@
 | `src/pages/Admin/menu/index.less` | 对齐组织管理侧栏标题图标、分组列表和选中标记 | 样式限定于后台菜单容器 | 核对列表内外边距、选中标记垂直居中与经典布局。Wave 11 应用主题色、圆角和浮层规则，复核亮暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/Admin/menu/index.tsx` | 按实际内容高度展开组织管理侧栏分组，统一使用公共 Icon | 由分组列表管理过渡和清理，Icon 通过公共渲染槽适配宿主 | 核对快速切换、内容变化、减弱动效、权限过滤与图标回退 |
 | `src/pages/Admin/menu/menuHeight.spec.ts` | 验证侧栏测量、展开收起及图标契约 | 用模拟布局和组件生命周期驱动菜单测试 | 保留内容高度、过渡中断、减弱动效和公共 Icon 断言 |
-| `src/pages/AppHomepage/AppCenter/AppGroups.less` | 调整应用分组侧栏及卡片布局 | 使用分组容器和公共间距、圆角令牌 | 核对折叠、悬停、拖拽和溢出状态 |
-| `src/pages/AppHomepage/AppCenter/SideNav.tsx` | 统一工作台入口和收藏选中态的图标 | 通过公共 Icon 及现有侧栏状态渲染 | 核对收藏态、管理入口和折叠图标回退。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁 |
+| `src/pages/AppHomepage/AppCenter/AppGroups.less` | 调整应用分组侧栏及卡片布局 | 使用分组容器和公共间距、圆角令牌 | 核对折叠、悬停、拖拽和溢出状态。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/AppHomepage/AppCenter/SideNav.tsx` | 统一工作台入口和收藏选中态的图标 | 通过公共 Icon 及现有侧栏状态渲染 | 核对收藏态、管理入口和折叠图标回退。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/AppHomepage/AppCenter/components/AddAppItem.tsx` | 为快速创建及导入初始化推荐图标和颜色 | 从创建事件按需读取推荐器，沿用组织可用色及创建 API | 核对未命名应用、导入数据和创建异常 |
 | `src/pages/AppHomepage/AppCenter/components/AppList.less` | 对齐应用列表主题圆角及卡片容器样式 | 通过既有应用列表选择器限定 | 核对图标与卡片几何及交互状态 |
 | `src/pages/AppHomepage/AppCenter/components/CreateAppDialog.tsx` | 为创建应用提供即时推荐预览、手动微调及恢复推荐 | 使用共享图标块和组织允许色，沿用保存回调及请求字段 | 核对手动选择保留、请求去重和导航色 |
-| `src/pages/AppHomepage/AppCenter/components/ExternalLinkDialog.tsx` | 为外链应用创建匹配名称的图标和颜色 | 沿用外链保存路径和组织色板 | 核对 URL 校验、主题字段及保存回调 |
-| `src/pages/AppHomepage/AppCenter/components/GroupItem.tsx` | 将应用分组图标、收藏及操作入口接入公共 Icon | 保留现有分组事件与收藏状态 | 核对事件传播、菜单及拖拽项目样式 |
-| `src/pages/AppHomepage/AppCenter/components/Groups.tsx` | 统一应用分组折叠和新增入口 | 在既有侧栏容器内关联折叠状态及公共 Icon | 核对权限、展开收起和新增分组 |
+| `src/pages/AppHomepage/AppCenter/components/ExternalLinkDialog.tsx` | 为外链应用创建匹配名称的图标和颜色 | 沿用外链保存路径和组织色板 | 核对 URL 校验、主题字段及保存回调。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/AppHomepage/AppCenter/components/GroupItem.tsx` | 将应用分组图标、收藏及操作入口接入公共 Icon | 保留现有分组事件与收藏状态 | 核对事件传播、菜单及拖拽项目样式。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/AppHomepage/AppCenter/components/Groups.tsx` | 统一应用分组折叠和新增入口 | 在既有侧栏容器内关联折叠状态及公共 Icon | 核对权限、展开收起和新增分组。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/AppHomepage/AppCenter/components/MyAppItem.tsx` | 应用卡片采用共享宝石图标块 | 复用原图标和颜色数据，状态徽标作为外层叠加 | 核对拖拽、点击、打开方式和状态样式 |
 | `src/pages/AppHomepage/AppCenter/index.tsx` | 将当前组织工作台配置接入公共主题 | 随配置和组织变化同步，由路由处理离开时的主题切换 | 保留即时选色、组织请求作用域和顶栏遮罩更新 |
 | `src/pages/AppHomepage/Dashboard/AddCollectApp.tsx` | 为新增收藏列表统一应用及应用项的图标层级 | 应用及应用项分别使用图标块两种变体 | 核对选择状态、分组和工作表数据 |
@@ -153,17 +153,17 @@
 | `src/pages/AuthService/style.ts` | 调整认证卡片、标题及默认画布 | 使用语义阴影和渐变，沿用移动分支及自定义背景优先级 | 核对移动边界、自定义背景和认证流程容器 |
 | `src/pages/FormExtend/PublicWorksheetConfig/components/BgContainer.tsx` | 公开表单无封面时收拢头部留白 | 新增可选紧凑布局，由运行时公开页显式启用 | 核对预览和编辑器默认尺寸、封面及头像 |
 | `src/pages/FormSet/components/columnRules/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 12 收敛硬编码色值、圆角和模糊表面，核对明暗状态、旧 WebView 和视觉棘轮 |
-| `src/pages/Mobile/App/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
+| `src/pages/Mobile/App/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Mobile/CustomPage/ChartContent.tsx` | 应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 12 兼容移动触屏、旧 WebView 和受保护入口，核对安全区、触达面积、深浅主题和源码兼容 |
 | `src/pages/Mobile/Members/List/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
 | `src/pages/Mobile/MyHome/index.tsx` | 移动个人页读写主题模式 | 共享存储访问器及会话回退 | 保留已有主题交互及存储键 |
 | `src/pages/Mobile/RecordList/GroupFilter/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
-| `src/pages/Mobile/RecordList/View/CalendarView/components/SchedulePopup/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
+| `src/pages/Mobile/RecordList/View/CalendarView/components/SchedulePopup/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView。Wave 13 调整移动日历弹层触控区域，核对触控热区、字号与间距棘轮 |
 | `src/pages/Mobile/RecordList/View/CalendarView/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
-| `src/pages/Mobile/RelationRow/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/Mobile/RelationRow/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Mobile/components/RecordInfo/RecordAction/AiActionButtons/index.less` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围。Wave 10 更新移动及受保护入口样式，复核横竖屏、深浅色和 Chrome 103 源码及产物 |
-| `src/pages/Mobile/components/RecordInfo/RecordInfo.less` | 调节移动记录详情底部安全区及操作栏样式 | 保留旧 iOS constant 与 env 回退 | 核对 iPhone 底边、安卓和详情滚动 |
-| `src/pages/Mobile/index.less` | 保持移动端输入控制及 iOS 表单可用性 | 样式限定为移动入口，遵循触控宿主 | 核对输入和字号变化。Wave 12 兼容移动触屏、旧 WebView 和受保护入口，核对安全区、触达面积、深浅主题和源码兼容 |
+| `src/pages/Mobile/components/RecordInfo/RecordInfo.less` | 调节移动记录详情底部安全区及操作栏样式 | 保留旧 iOS constant 与 env 回退 | 核对 iPhone 底边、安卓和详情滚动。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/index.less` | 保持移动端输入控制及 iOS 表单可用性 | 样式限定为移动入口，遵循触控宿主 | 核对输入和字号变化。Wave 12 兼容移动触屏、旧 WebView 和受保护入口，核对安全区、触达面积、深浅主题和源码兼容。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/PageHeader/AppPkgHeader/AppDetail/index.less` | 选择器兼容降级 | 以 @supports 控制增强规则 | 保留 Chrome 103 回退选择器及现代匹配范围。Wave 12 收敛硬编码色值、圆角和模糊表面，核对明暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/PageHeader/AppPkgHeader/AppDetail/index.tsx` | 应用名称旁使用共享宝石图标块 | 复用原图标 URL、应用色及点击区域 | 核对尺寸、主题切换和应用菜单 |
 | `src/pages/PageHeader/AppPkgHeader/AppGroup/SortableAppItem.tsx` | 导航图标继承父项文字颜色 | SVG 使用 currentColor，桌面壳定义活动颜色 | 保留可排序项、选中态、悬停和自定义 SVG |
@@ -178,7 +178,7 @@
 | `src/pages/PageHeader/components/IndexSide/Animated.spec.ts` | 验证侧栏动画生命周期 | 独立组件沙箱 | 同步动画时序、关闭及卸载测试 |
 | `src/pages/PageHeader/components/IndexSide/Animated.tsx` | 统一侧栏动画并协调面板位移 | 由通用侧栏组件处理动画状态 | 保留侧栏状态、减弱动效及退出后的清理 |
 | `src/pages/PageHeader/components/IndexSide/SideAppItem.tsx` | 左侧全局导航快捷应用使用共享图标块 | 保留原尺寸、事件和应用图标数据路径 | 核对窄侧栏对齐、展开和切换应用。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮 |
-| `src/pages/PageHeader/components/IndexSide/index.tsx` | 接收侧栏动画位移并应用到面板 | 通过可选通用组件属性传递 | 保留默认侧栏行为及所有调用方契约 |
+| `src/pages/PageHeader/components/IndexSide/index.tsx` | 接收侧栏动画位移并应用到面板 | 通过可选通用组件属性传递 | 保留默认侧栏行为及所有调用方契约。Wave 13 清零存量 Strict 诊断，核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
 | `src/pages/PageHeader/components/PortalUserSet/PortalUserInfoDrawer.tsx` | Portal 主题模式安全读写 | 共享存储助手，不引入外观入口 | 保留 Portal 默认主题和应用顺序 |
 | `src/pages/Personal/personalInfo/modules/AvatarCropper.tsx` | 提供 React 19 Canvas 头像裁剪器 | 在组件内处理裁剪几何、指针和导出，沿用父组件回调 | 核对圆形和方形导出、边界钳位、指针释放与移动触摸 |
 | `src/pages/Personal/personalInfo/modules/AvatorInfo.spec.ts` | 验证头像裁剪几何、渲染和依赖边界 | 对纯函数与真实组件源码执行独立断言 | 保留进出裁剪区、缩放钳位、导出以及旧包移除测试 |
@@ -186,16 +186,16 @@
 | `src/pages/PublicWorksheet/FillWorksheet.tsx` | 为公开表单内容建立间距和样式挂载点 | 使用独立表单内容容器和既有校验路径 | 核对嵌入态、填写、校验与提交行为。Wave 10 更新公开表单按状态加载，复核白屏、受保护入口和表单首包预算。Wave 11 按实际用途加载公开表单和移动浮层，复核普通填写、微信、多语、关闭和重复打开。Wave 12 对齐公开表单与移动输入的深浅主题，复核主题切换、受保护入口、对比度与视觉审计 |
 | `src/pages/PublicWorksheet/PublicWorksheet.tsx` | 处理无效公开链接和可重试加载失败 | 以当前加载代次提交结果并保留访问受限状态 | 核对密码、微信回跳及 iframe 提交协议。Wave 10 更新公开表单按状态加载，复核白屏、受保护入口和表单首包预算。Wave 11 按实际用途加载公开表单和移动浮层，复核普通填写、微信、多语、关闭和重复打开。Wave 12 对齐公开表单与移动输入的深浅主题，复核主题切换、受保护入口、对比度与视觉审计 |
 | `src/pages/PublicWorksheet/index.less` | 处理公开表单封面、无封面头部、卡片与页脚布局 | 使用局部语义色、公共间距和 Chrome 103 兼容规则 | 核对桌面限宽、移动全宽、嵌入态及生产直接 CSS。Wave 12 对齐公开表单与移动输入的深浅主题，复核主题切换、受保护入口、对比度与视觉审计 |
-| `src/pages/PublicWorksheet/index.tsx` | 公开表单启动时加载轻量共享外观 | 由独立入口加载 `surface-modern.less` | 保留挂载流程及表单样式加载顺序。Wave 11 按实际用途加载公开表单和移动浮层，复核普通填写、微信、多语、关闭和重复打开 |
+| `src/pages/PublicWorksheet/index.tsx` | 公开表单启动时加载轻量共享外观 | 由独立入口加载 `surface-modern.less` | 保留挂载流程及表单样式加载顺序。Wave 11 按实际用途加载公开表单和移动浮层，复核普通填写、微信、多语、关闭和重复打开。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/PublicWorksheet/layout.spec.ts` | 验证公开表单布局选择及 Less 兼容 | 隔离测试布局纯函数并检查受保护入口样式 | 核对封面参数、紧凑头部及 Chrome 103 回退。Wave 12 对齐公开表单与移动输入的深浅主题，复核主题切换、受保护入口、对比度与视觉审计 |
 | `src/pages/Statistics/Charts/BarChart.tsx` | 柱形和条形统计图跟随共享图表主题 | 用主题配置刷新 G2Plot 实例的画布、轴、图例和 Tooltip | 保留横竖轴格式、堆叠总数及业务系列色 |
 | `src/pages/Statistics/Charts/BidirectionalBarChart.tsx` | 双向条形图跟随共享图表主题 | 挂载时订阅变化并刷新两侧轴、网格及 Tooltip | 保留左右轴刻度、联动和业务颜色 |
 | `src/pages/Statistics/Charts/CountryLayer.tsx` | 按主题刷新填色地图标签、描边和摘要文本 | 仅向已加载的 L7Plot 实例更新外观，限制异步回调的实例范围 | 保留分级业务色、气泡层、钻取路径及缩放 |
 | `src/pages/Statistics/Charts/DualAxes.tsx` | 双轴图统一根图层和子视图主题 | 从顶层 G2Plot 配置应用主题并随宿主刷新 | 保留各轴单位、柱线几何及各自业务色 |
 | `src/pages/Statistics/Charts/FunnelChart.tsx` | 漏斗图随主题换肤并保持 Tooltip 可读 | G2Plot 实例订阅主题并刷新布局相关样式 | 保留漏斗形状、转化文案和条件色 |
-| `src/pages/Statistics/Charts/GaugeChart.tsx` | 仪表盘指针、刻度和统计文字跟随主题 | 在仪表盘配置中传入已计算的画布和指针颜色 | 保留自定义指针几何、区间色、阈值与数值格式 |
+| `src/pages/Statistics/Charts/GaugeChart.tsx` | 仪表盘指针、刻度和统计文字跟随主题 | 在仪表盘配置中传入已计算的画布和指针颜色 | 保留自定义指针几何、区间色、阈值与数值格式。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Statistics/Charts/LineChart.tsx` | 折线、面积及对比图统一主题 | 常规和对比配置分别使用共享 Tooltip 样式 | 保留时序合并、辅助线、联动及对比系列色 |
-| `src/pages/Statistics/Charts/NumberChart.tsx` | 修复数字图表在多行数据和小尺寸下的布局 | 数值主体、标题和趋势区使用既有卡片结构及局部样式 | 核对四列场景下多行数据、垂直居中和滚动。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁 |
+| `src/pages/Statistics/Charts/NumberChart.tsx` | 修复数字图表在多行数据和小尺寸下的布局 | 数值主体、标题和趋势区使用既有卡片结构及局部样式 | 核对四列场景下多行数据、垂直居中和滚动。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Statistics/Charts/PieChart.tsx` | 饼图和环图统一画布、图例、总计与 Tooltip | 已挂载 G2Plot 实例随主题变化刷新 | 保留图例交互、统计格式、Tooltip 显隐和系列色 |
 | `src/pages/Statistics/Charts/ProgressChart.tsx` | 直条、环形和液位进度图共享主题与统计文字色 | 图表实例和普通文本都随主题更新，液位保留业务主色 | 核对百分比、目标值、进度色及图表类型切换。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁 |
 | `src/pages/Statistics/Charts/RadarChart.tsx` | 雷达图统一极坐标轴、网格、图例与 Tooltip | 挂载时订阅主题并更新 G2Plot 配置 | 保留辅助线、缩略图刻度及业务系列色 |
@@ -253,8 +253,8 @@
 | `src/pages/worksheet/components/ViewItems/AddViewDisplayMenu.tsx` | 新建视图菜单按需加载动画预览 | 懒加载 `LottiePreview`，保留预览占位高度 | 核对预览切换、入口分包及菜单选择行为 |
 | `src/pages/worksheet/components/ViewItems/LottiePreview.spec.ts` | 验证视图动画播放、减弱动效与卸载 | 模拟 `lottie-web` 动画实例并断言调用顺序 | 保留首帧静止、动画切换销毁、完成回调及懒加载用例 |
 | `src/pages/worksheet/components/ViewItems/LottiePreview.tsx` | 用 React 19 和 `lottie-web` 渲染视图预览 | 组件独立管理 SVG 实例和完成事件，减弱动效时停在首帧 | 保留尺寸、播放参数、主题动效偏好及实例清理 |
-| `src/pages/worksheet/components/ViewItems/ViewItems.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
-| `src/pages/worksheet/components/WorksheetRecordLog/WorksheetRecordLogValue.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
+| `src/pages/worksheet/components/ViewItems/ViewItems.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/components/WorksheetRecordLog/WorksheetRecordLogValue.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/worksheet/components/WorksheetTable/components/Cell.tsx` | 同步行高枚举和单行垂直对齐 | 显式枚举优先，回退经典尺寸映射 | 保持多行顶对齐并使用真实表头高度 |
 | `src/pages/worksheet/components/WorksheetTable/dimension.spec.ts` | 验证分组标题、加载更多和普通行的尺寸 | 执行实际尺寸计算声明 | 保留单行和多行分组的高度契约 |
 | `src/pages/worksheet/components/WorksheetTable/index.tsx` | 表头、常规行、总高与焦点共享尺寸来源 | 可空尺寸 Context，保留自定义行高 | 保留分组、子表底栏和多行高度，避免重复重测 |
@@ -262,7 +262,7 @@
 | `src/pages/worksheet/redux/actions/excelCreateAppAndSheet.ts` | 在 Excel 应用名称变化后按需推荐图标和配色 | 先更新导入状态，再异步加载推荐器并校验当前状态 | 核对并发名称更新、手动覆盖、组织色及加载失败回退 |
 | `src/pages/worksheet/redux/actions/excelCreateAppVisual.spec.ts` | 验证 Excel 图标推荐的异步状态一致性 | 用受控加载及 Redux 状态夹具模拟多次更新 | 核对较早的结果被忽略、手动选择及加载失败 |
 | `src/pages/worksheet/redux/reducers/excelCreateAppAndSheet.ts` | 提供 Excel 导入的同步默认图标及应用信息状态 | 推荐计算由创建动作按需加载，reducer 接收状态更新 | 核对默认 `0_lego`、入口隔离及旧导入字段兼容。Wave 11 收紧存量类型契约，复核零 Strict 诊断、生产 Babel 输出及语义差分 |
-| `src/pages/worksheet/views/CalendarView/index.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 11 应用主题色、圆角和浮层规则，复核亮暗状态、旧 WebView 和视觉棘轮 |
+| `src/pages/worksheet/views/CalendarView/index.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更。Wave 11 应用主题色、圆角和浮层规则，复核亮暗状态、旧 WebView 和视觉棘轮。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/worksheet/views/DetailView/index.less` | 墨色／纸色透明阶、应用色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/worksheet/views/GunterView/Chart/index.less` | 墨色／纸色透明阶兼容降级 | 使用公共 sRGB 变量，沿用原选择器 | 核对颜色、透明度和明暗状态，保留上游选择器变更 |
 | `src/pages/worksheet/views/GunterView/components/GunterScroll/index.spec.ts` | 验证甘特滚动组件的公共样式依赖 | 独立沙箱样式 mock | 与覆盖式滚动条样式导入同步 |
@@ -295,13 +295,13 @@
 | `src/pages/AppHomepage/Dashboard/CollectionCharts.tsx` | 对齐收藏图表的加载骨架与空态插图 | 使用局部语义样式，沿用图表和加载逻辑 | 核对收藏切换、动效偏好及空态 |
 | `src/pages/Mobile/AppHome/components/AppGroupSkeleton.tsx` | 对齐应用分组骨架与实际网格 | 使用移动端语义色和尺寸 | 核对加载到实际应用的过渡 |
 | `src/pages/Mobile/AppHome/components/ApplicationItem/index.tsx` | 统一移动应用卡片视觉和交互 | 使用应用卡片局部样式和语义变量 | 核对普通应用、集成应用和入口行为 |
-| `src/pages/Mobile/Process/Card/index.less` | 对齐移动流程卡片间距和状态色 | 通过流程卡片选择器作用于当前宿主 | 核对高亮、选中和暗色 |
+| `src/pages/Mobile/Process/Card/index.less` | 对齐移动流程卡片间距和状态色 | 通过流程卡片选择器作用于当前宿主 | 核对高亮、选中和暗色。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Mobile/Process/ProcessMatters.spec.ts` | 验证移动待办请求竞争与失败重试 | 使用可控的列表请求执行断言 | 核对搜索、分页和卸载后的请求结果 |
-| `src/pages/Mobile/Process/ProcessMatters.tsx` | 修复移动待办的分页、切换和错误重试 | 使用请求序号忽略已失效结果 | 核对筛选、重试、空状态和计数 |
+| `src/pages/Mobile/Process/ProcessMatters.tsx` | 修复移动待办的分页、切换和错误重试 | 使用请求序号忽略已失效结果 | 核对筛选、重试、空状态和计数。Wave 13 缩减 H5 首包与冷路由组，核对初始组与直接路由组工厂、路由大小和打开后交互 |
 | `src/pages/Mobile/Process/index.less` | 统一移动流程页与记录视图内嵌样式 | 在移动流程宿主内使用主题令牌 | 核对空态与加载状态。Wave 12 兼容移动触屏、旧 WebView 和受保护入口，核对安全区、触达面积、深浅主题和源码兼容 |
 | `src/pages/Mobile/Record/index.tsx` | 延迟创建移动记录弹层 Store 并修正背景 | 首次打开建立 Store，后续打开复用 | 核对关闭卸载内容、再次打开和独立记录页 |
-| `src/pages/Mobile/RecordList/SheetRows/index.tsx` | 在分组刷新移除展开项时回退到当前记录 | 先解析有效分组再消费记录数组 | 核对已有预览、分组消失与切换记录 |
-| `src/pages/Mobile/components/RecordInfo/RecordAction/index.less` | 对齐移动记录操作栏与按钮 | 使用语义边框及主题颜色 | 核对正常、编辑和禁用状态。Wave 10 更新移动及受保护入口样式，复核横竖屏、深浅色和 Chrome 103 源码及产物 |
+| `src/pages/Mobile/RecordList/SheetRows/index.tsx` | 在分组刷新移除展开项时回退到当前记录 | 先解析有效分组再消费记录数组 | 核对已有预览、分组消失与切换记录。Wave 13 缩减 H5 首包与冷路由组，核对初始组与直接路由组工厂、路由大小和打开后交互 |
+| `src/pages/Mobile/components/RecordInfo/RecordAction/index.less` | 对齐移动记录操作栏与按钮 | 使用语义边框及主题颜色 | 核对正常、编辑和禁用状态。Wave 10 更新移动及受保护入口样式，复核横竖屏、深浅色和 Chrome 103 源码及产物。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/PageHeader/components/GlobalSearch/GlobalSearch.spec.ts` | 验证全局搜索键盘、导航和请求边界 | 用独立夹具覆盖搜索交互 | 核对焦点、快捷键及异步竞态 |
 | `src/pages/PageHeader/components/GlobalSearch/index.less` | 统一全局搜索浮层样式 | 通过搜索浮层类名限定桌面主题 | 核对高亮、明暗对比及窄视口 |
 | `src/pages/PageHeader/components/GlobalSearch/index.tsx` | 整合命令面板搜索及键盘导航 | 沿用搜索接口和应用宿主路由 | 核对键盘与鼠标操作、异步响应和返回焦点。Wave 12 清零存量 Strict 诊断，核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
@@ -309,7 +309,7 @@
 | `src/pages/chat/containers/ChatList/Avatar/index.tsx` | 按需加载聊天设置抽屉 | 由抽屉可见性和 Suspense 控制模块加载 | 核对关闭销毁及重新读取设置 |
 | `src/pages/chat/containers/ChatList/Toolbar/Drawer.tsx` | 延迟加载右侧工具栏抽屉 | 首次打开加载模块，浮动抽屉保留内容 | 核对固定和弹出模式、尺寸及未读入口 |
 | `src/pages/chat/containers/ChatPanel/index.tsx` | 恢复异步面板当前会话并统一关闭图标 | 初次挂载时读取 Redux 选择和会话缓存，关闭按钮使用公共 Icon | 核对会话恢复、消息通知、关闭及重开 |
-| `src/pages/globalSearch/components/AppList.tsx` | 对齐搜索结果的应用卡片 | 复用应用图标和结果导航 | 核对点击、键盘高亮和权限 |
+| `src/pages/globalSearch/components/AppList.tsx` | 对齐搜索结果的应用卡片 | 复用应用图标和结果导航 | 核对点击、键盘高亮和权限。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/globalSearch/components/List.tsx` | 对齐通用搜索结果行 | 沿用搜索结果类型与路由 | 核对行布局及高亮 |
 | `src/pages/globalSearch/components/UserList.tsx` | 对齐搜索结果的联系人展示 | 沿用人员选择和信息入口 | 核对联系人行为与显示 |
 | `src/pages/globalSearch/containers/GlobalSearchAllContent.less` | 对齐搜索结果区域布局 | 通过搜索结果宿主限定样式 | 核对类别、空态及窄视口 |
@@ -329,14 +329,14 @@
 | `src/pages/workflow/MyProcess/config.ts` | 集中流程状态展示和标签配置 | 保留业务状态枚举和值域 | 核对审批、待办和结束状态 |
 | `src/pages/workflow/MyProcess/index.less` | 统一流程工作台整体样式 | 沿用流程工作台的语义样式作用域 | 核对现有布局与 Chrome 103 回退。Wave 12 收敛硬编码色值、圆角和模糊表面，核对明暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/workflow/socket/index.ts` | 从流程推送按需打开记录界面 | 在创建和详情事件触发时加载模块 | 核对草稿、刷新已开详情及加载失败提示 |
-| `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ImportDataFromExcel.tsx` | 拆分 Excel 导入 Socket 监听与对话框 | 保留原事件初始化函数的转导出 | 核对导入、配置和重置流程 |
+| `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ImportDataFromExcel.tsx` | 拆分 Excel 导入 Socket 监听与对话框 | 保留原事件初始化函数的转导出 | 核对导入、配置和重置流程。Wave 13 清零存量 Strict 诊断，核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
 | `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/wsexcelSocket.spec.ts` | 验证 Excel 导入通知及错误报告的加载时机 | 用通知和 Socket 测试桩执行事件链 | 核对账号过滤、计数文案和错误报告入口 |
 | `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/wsexcelSocket.ts` | 从轻量模块注册 Excel 导入完成通知 | 用户点击后再加载错误报告 | 核对过滤、关闭通知和加载失败重试 |
 | `src/pages/worksheet/views/HierarchyMixView/index.tsx` | 按需加载组合层级视图的截图模块 | 在下载时使用异步截图并清理临时节点 | 核对图片尺寸及失败重试 |
 | `src/pages/worksheet/views/HierarchyVerticalView/index.tsx` | 按需加载纵向层级视图的截图模块 | 在下载时使用异步截图并清理临时节点 | 核对图片尺寸及失败重试 |
 | `src/router/App.tsx` | 延迟加载主壳聊天面板和门户页头 | 以会话状态及门户身份触发独立边界 | 核对常驻 ChatList、首次会话和门户导航。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮 |
 | `src/socket/index.ts` | 主 Socket 使用轻量 Excel 导入监听 | 直接引用独立事件模块 | 核对初始化顺序与事件注册 |
-| `src/utils/control.ts` | 英文金额转大写只加载 en-US 词库 | 沿用金额预舍入和现有币种选项 | 核对繁简中文及自定义币种 |
+| `src/utils/control.ts` | 英文金额转大写只加载 en-US 词库 | 沿用金额预舍入和现有币种选项 | 核对繁简中文及自定义币种。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/utils/formatNumberToWords.spec.ts` | 锁定单语言入口的金额显示兼容性 | 对照原 en-US 根入口和金额边界用例 | 核对半分位、负值、自定义币种和繁简中文 |
 
 ## Wave 5 新增接缝
@@ -364,7 +364,7 @@
 | `src/pages/chat/containers/ChatPanel/index.less` | 聊天面板按视口限制展开尺寸 | 保留旧定位并使用面板尺寸变量 | 核对窄视口、边距和最大化 |
 | `src/pages/chat/containers/ChatPanelHeader/index.tsx` | 聊天标题栏操作接入公共图标 | 保留会话状态与现有点击处理 | 核对静音、搜索、文件、成员和关闭 |
 | `src/pages/chat/containers/SettingDrawer/index.tsx` | 调整聊天设置抽屉的页签及关闭交互 | 沿用抽屉可见性与页面局部布局 | 核对页签选择、键盘焦点和关闭 |
-| `src/pages/kc/folderShare/index.tsx` | 共享文件夹页使用固定加载占位 HTML | 由共享字符串输出既有 SVG 节点 | 核对公开入口、分页加载及完成后清理。Wave 12 修复异步交互与生命周期边界，回放网络失败、关闭、逆序响应与重试 |
+| `src/pages/kc/folderShare/index.tsx` | 共享文件夹页使用固定加载占位 HTML | 由共享字符串输出既有 SVG 节点 | 核对公开入口、分页加载及完成后清理。Wave 12 修复异步交互与生命周期边界，回放网络失败、关闭、逆序响应与重试。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/task/containers/batchTask/batchTask.tsx` | 批量操作使用共享加载占位 HTML | jQuery 写入固定字符串，React 列表沿用组件 | 核对批量操作完成和失败后的占位清理 |
 | `src/pages/task/containers/folderChart/folderChart.tsx` | 项目统计模板使用共享加载占位 HTML | 将固定字符串传给既有统计模板 | 核对统计卡片与放大视图 |
 | `src/pages/task/containers/taskNavigation/taskNavigation.tsx` | 项目导航使用共享加载占位 HTML | 固定字符串供 jQuery 导航使用 | 核对导航刷新和独立 React 加载状态 |
@@ -396,11 +396,11 @@
 
 | 文件 | 用途 | 隔离机制 | 上游合并复核 |
 | --- | --- | --- | --- |
-| `src/components/Agent/ui/ProjectSwitch.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/components/Agent/ui/ProjectSwitch.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 13 清零存量 Strict 诊断，核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
 | `src/components/Form/MobileForm/style.less` | 调整移动表单样式 | 在既有选择器内使用语义变量与兼容尺寸 | 核对正常、窄屏及交互状态。Wave 12 对齐公开表单与移动输入的深浅主题，复核主题切换、受保护入口、对比度与视觉审计 |
 | `src/components/Form/components/Files/ListCard/index.less` | 调整附件列表卡片样式 | 在既有选择器内使用语义变量与兼容尺寸 | 核对正常、窄屏及交互状态 |
 | `src/components/Mingo/Entry.spec.ts` | 验证 Mingo 欢迎页与 Agent 的独立加载 | 在实际懒加载入口观测模块请求和回调 | 核对未打开时无重型导入及首次聚焦参数 |
-| `src/components/Mingo/Entry.tsx` | 按助手任务懒加载 Mingo 实现 | 在已有抽屉入口以内使用 Suspense 和加载态 | 核对欢迎页、恢复会话、任务切换和首次展开 |
+| `src/components/Mingo/Entry.tsx` | 按助手任务懒加载 Mingo 实现 | 在已有抽屉入口以内使用 Suspense 和加载态 | 核对欢迎页、恢复会话、任务切换和首次展开。Wave 13 清零存量 Strict 诊断，核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
 | `src/components/SelectRecords/SelectDialog.tsx` | 规范记录选择器空态与操作图标 | 复用公共 Icon 和局部空态 SVG | 核对查询无结果、选择行为和共享样式 |
 | `src/components/UserInfoComponents/UserBaseProfile.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
 | `src/ming-ui/components/less/RichText.less` | 修复富文本链接相关浮层列表的空间和滚动 | 使用 CKEditor 已有尺寸变量及局部选择器 | 核对长列表、弹层布局及上下游 CKEditor 样式。Wave 10 更新移动及受保护入口样式，复核横竖屏、深浅色和 Chrome 103 源码及产物 |
@@ -419,13 +419,13 @@
 | `src/pages/Admin/organization/systemSetting/component/PositionInfo/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
 | `src/pages/Admin/pay/Invoice/components/CreateTaxNumber.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
 | `src/pages/Admin/pay/Merchant/components/CreateJxqfMerchant.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮 |
-| `src/pages/Admin/pay/Merchant/components/createMerchant.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/pay/Merchant/components/createMerchant.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Admin/pay/components/StepsWrap.ts` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
 | `src/pages/Admin/security/account/UseInfoDisplaySettings/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 11 应用主题色、圆角和浮层规则，复核亮暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/Admin/security/data/AppAccess/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
 | `src/pages/Admin/security/securityOthers/AIModelRule/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
 | `src/pages/Admin/settings/components/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
-| `src/pages/Admin/user/membersDepartments/structure/components/departmentView/departmentTree.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/Admin/user/membersDepartments/structure/components/departmentView/departmentTree.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Admin/user/membersDepartments/structure/components/tabList/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
 | `src/pages/Admin/user/roleManage/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 12 收敛硬编码色值、圆角和模糊表面，核对明暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/Admin/user/roleManage/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
@@ -433,42 +433,42 @@
 | `src/pages/AppHomepage/AppCenter/appHomeReducer.tsx` | 隔离 Dashboard 主请求及分组请求的回包顺序 | 按 reducer dispatch 记录请求代次和取消句柄 | 核对组织切换、失败停止加载和多语言数据 |
 | `src/pages/AppSettings/components/Aggregation/components/style.ts` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁 |
 | `src/pages/AppSettings/components/AppOfflineSubmit/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
-| `src/pages/AppSettings/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/AppSettings/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/FormSet/components/columnRules/WidgetConfigRuleItem.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
 | `src/pages/FormSet/containers/FunctionalSwitch/style.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
 | `src/pages/Mobile/AppHome/AppHome.spec.ts` | 验证移动工作台的卸载清理与搜索键 | 执行实际防抖和列表渲染，替身提供 Wave 11 按需组件工厂 | 核对事件生命周期及列表重新排序 |
 | `src/pages/Mobile/AppHome/index.tsx` | 清理移动工作台防抖并稳定搜索列表键 | 同步取滚动值、卸载取消任务并按应用 ID 标识结果 | 核对滚动恢复、卸载及排序。Wave 11 按渲染或交互加载记录与动画代码，复核可重试加载、冷路由工厂去重和首包大小 |
 | `src/pages/Mobile/Discuss/index.less` | 调整移动讨论页样式 | 在既有选择器内使用语义变量与兼容尺寸 | 核对正常、窄屏及交互状态 |
 | `src/pages/Mobile/RecordList/index.less` | 调整移动记录列表底部安全区样式 | 在既有选择器内使用语义变量与兼容尺寸 | 核对正常、窄屏及交互状态。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
-| `src/pages/Mobile/RecordList/recordRequests.spec.ts` | 验证移动记录列表查询乱序与预览回退 | 使用可控请求和真实组件渲染 | 核对独立 store、分组消失、失败与重试 |
+| `src/pages/Mobile/RecordList/recordRequests.spec.ts` | 验证移动记录列表查询乱序与预览回退 | 使用可控请求和真实组件渲染 | 核对独立 store、分组消失、失败与重试。Wave 13 缩减 H5 首包与冷路由组，核对初始组与直接路由组工厂、路由大小和打开后交互 |
 | `src/pages/Mobile/RecordList/redux/actions.ts` | 隔离移动工作表行和分组请求的竞争 | 以 store、工作表、视图和查询代次保护提交 | 核对旧回包、请求失败和分组续页重试 |
 | `src/pages/Mobile/SearchRecord/index.less` | 调整移动记录搜索页样式 | 在既有选择器内使用语义变量与兼容尺寸 | 核对正常、窄屏及交互状态 |
 | `src/pages/Mobile/components/RecordInfo/RecordInfo.spec.ts` | 复现移动快切时支付和详情乱序 | 驱动实际切行、换 props 和卸载并控制回包 | 核对最新数据、锁回调和防抖取消 |
-| `src/pages/Mobile/components/RecordInfo/RecordInfo.tsx` | 保护移动记录详情的主数据、支付和锁状态 | 切行和卸载令旧代次失效，并取消延后刷新 | 核对 A 到 B 的支付与主数据回包及卸载。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
+| `src/pages/Mobile/components/RecordInfo/RecordInfo.tsx` | 保护移动记录详情的主数据、支付和锁状态 | 切行和卸载令旧代次失效，并取消延后刷新 | 核对 A 到 B 的支付与主数据回包及卸载。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView。Wave 13 缩减 H5 首包与冷路由组，核对初始组与直接路由组工厂、路由大小和打开后交互 |
 | `src/pages/PageHeader/AppPkgHeader/AppDetail/NavigationConfig/index.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 12 收敛硬编码色值、圆角和模糊表面，核对明暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/PageHeader/components/CommonUserHandle/HelpCollection.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮 |
 | `src/pages/PageHeader/components/PortalUserSet/style.ts` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁 |
-| `src/pages/Print/components/SideBar/LayoutSetting.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
-| `src/pages/PublicWorksheet/action.ts` | 将公开表单规则、翻译及表单数据接入同一失败边界 | 保留公开 API 和受限状态，依序等待必需数据 | 核对失败重试、密码及微信回跳 |
+| `src/pages/Print/components/SideBar/LayoutSetting.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/PublicWorksheet/action.ts` | 将公开表单规则、翻译及表单数据接入同一失败边界 | 保留公开 API 和受限状态，依序等待必需数据 | 核对失败重试、密码及微信回跳。Wave 13 缩减公开表单首填体积，核对端别首填、分块失败重试和 gzip 预算 |
 | `src/pages/PublicWorksheet/load.spec.ts` | 验证公开表单加载异常和 iframe 协议 | 实际组件与 action 配合模拟接口 | 核对无效链接、三种失败、300016、重试和提交通知。Wave 11 按实际用途加载公开表单和移动浮层，复核普通填写、微信、多语、关闭和重复打开。Wave 12 对齐公开表单与移动输入的深浅主题，复核主题切换、受保护入口、对比度与视觉审计 |
 | `src/pages/Role/PortalCon/setting/LoginSet/style.ts` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁 |
 | `src/pages/Role/style.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
 | `src/pages/Role/style.ts` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮 |
 | `src/pages/Statistics/Charts/NumberChart.layout.spec.ts` | 覆盖数字图表的卡片布局修复 | 按实际样式和渲染分支断言 | 核对普通尺寸与边界尺寸的排版 |
-| `src/pages/calendar/modules/calendar/calendar.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
-| `src/pages/certification/IdentityAuth.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
-| `src/pages/certification/components/CertificationDetail/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/calendar/modules/calendar/calendar.less` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/certification/IdentityAuth.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/certification/components/CertificationDetail/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/certification/components/SelectCertification.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
 | `src/pages/chat/components/Inbox/components/baseComponent/appFilter.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
 | `src/pages/chat/components/Inbox/components/inboxHeader.tsx` | 更新收件箱标题栏的置顶、设置与静音操作的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
 | `src/pages/feed/components/post/postListHead/postFilter.css` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
-| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/EditCon/style.ts` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/EditCon/style.ts` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/TaskNode.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
 | `src/pages/integration/dataIntegration/connector/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮 |
-| `src/pages/integration/dataIntegration/dataMirror/components/MirrorList.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
-| `src/pages/integration/dataIntegration/dataMirror/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁 |
+| `src/pages/integration/dataIntegration/dataMirror/components/MirrorList.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/integration/dataIntegration/dataMirror/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/integration/dataIntegration/source/components/SourceList/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁 |
-| `src/pages/integration/dataIntegration/task/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 10 更新Strict 类型收口，复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
+| `src/pages/integration/dataIntegration/task/index.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 10 更新Strict 类型收口，复核 0 Strict 诊断、生产 Babel 字节一致和语义差分。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/kc/common/KcMain/KcMain.tsx` | 注册并卸载 KC 列表 DOM ref | 稳定回调关联当前 store 的注册项 | 核对列表替换、挂载和快速离开。Wave 10 更新管理及系统页面视觉接缝，复核深浅色对比、触屏回退和对应门禁 |
 | `src/pages/kc/redux/actions/kcAction.ts` | 以 store 键控的 ref 获取 KC 滚动视口 | WeakMap 在 Redux state 外持有 DOM | 核对 40px 续页阈值和旧清理回调 |
 | `src/pages/kc/redux/actions/kcListElement.spec.ts` | 验证 KC ref 注册及近底续页 | 用模拟视口执行实际 thunk | 核对两个 store、替换清理和 40px 判定 |
@@ -497,7 +497,7 @@
 | `src/pages/worksheet/components/RelateRecordDropdown/RecordItem.tsx` | 更新关联记录下拉项的选中状态的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
 | `src/pages/worksheet/components/RelateRecordDropdown/RelateRecordDropdown.tsx` | 更新关联记录下拉的新增和排序操作的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
 | `src/pages/worksheet/components/RelateRecordDropdown/RelateRecordList.tsx` | 更新关联记录列表的空态和新增入口的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
-| `src/pages/worksheet/components/RelateRecordTable/Operate.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题 |
+| `src/pages/worksheet/components/RelateRecordTable/Operate.tsx` | 将既有控件色阶改为 Chrome 103 可解析的颜色 | 保留原选择器和状态，以公共 sRGB 变量表达混色 | 核对编辑、悬停、选中及亮暗主题。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/worksheet/components/RelateRecordTable/RelateRecordTableRowHead.tsx` | 更新关联表行头的删除与展开操作的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
 | `src/pages/worksheet/components/RelateRecordTable/TableComp.tsx` | 更新关联表工具栏与展开操作的图标或样式 | 由公共图标渲染槽提供宿主回退，保留原组件事件 | 核对可见性、权限和点击行为 |
 | `src/pages/worksheet/components/WorksheetRecordLog/component/WorksheetRecordLogSubList.spec.ts` | 覆盖日志摘要和详情表加载边界 | 使用真实 Suspense 和模拟详情模块 | 核对手机不加载、桌面点击后渲染 |
@@ -520,7 +520,7 @@
 | --- | --- | --- | --- |
 | `scripts/hap755-semantic.spec.ts` | 验证甘特导出筛选快照及窗口选项 | 在真实工具栏外注入甘特 Context 适配夹具 | 核对加载禁用、参数和同步新窗口调用 |
 | `scripts/spec-harness.ts` | 统一异步回归的可控 Promise 夹具 | 由 Node 测试辅助层提供，保持 ES2022 工具类型范围 | 核对异常和乱序用例仍驱动真实模块。Wave 11 缩短测试编译与子进程等待，复核默认并发、六并发和工具测试 |
-| `scripts/typecheck/baseline.json` | 记录语义诊断多重集配额 | 冷跑差分门禁生成，每项计数只降不升 | 以 Wave 8 基线校验诊断键与次数。Wave 11 更新质量门禁与基线，核对源码、产物及逐键棘轮。Wave 12 收紧质量审计基线，核对明细配额、总量与完整回归链 |
+| `scripts/typecheck/baseline.json` | 记录语义诊断多重集配额 | 冷跑差分门禁生成，每项计数只降不升 | 以 Wave 8 基线校验诊断键与次数。Wave 11 更新质量门禁与基线，核对源码、产物及逐键棘轮。Wave 12 收紧质量审计基线，核对明细配额、总量与完整回归链。Wave 13 收紧类型诊断棘轮，对照 Wave 12 检查键的新增和上调均为零 |
 | `src/common/cookies.ts` | 在页面启动时安装 URL.canParse 兼容实现 | 由已有 cookies 引导入口安装，原生实现优先 | 核对加载先后、跨源语言和 Cookie 行为。Wave 11 补齐旧 WebView 缺少的内建方法，核对原生方法保留、负索引、越界与无原型对象 |
 | `src/common/latestRequest.ts` | 为异步读取提供请求身份与失效控制 | 由每个消费者按实例持有 | 核对切换、关闭与过期响应 |
 | `src/common/urlCanParsePolyfill.spec.ts` | 补齐 Chrome 103 URL 解析能力及回归验证 | 只在 URL.canParse 缺失时安装，Cookie 启动入口夹具支持 Wave 11 导出 | 核对无效输入、相对地址和原生保留 |
@@ -536,21 +536,21 @@
 | `src/ming-ui/components/UserCard/lazyChat.spec.ts` | 将人员卡聊天依赖延后到当前页发消息 | 头像悬停只取资料，新窗口由同步点击打开 | 核对单聊、群聊和包加载失败重试 |
 | `src/pages/Mobile/CustomPage/FilterContent/Search.tsx` | 统一移动自定义页搜索和预览表面 | 在原移动容器内复用公共色与圆角变量 | 核对筛选、预览和窄屏布局 |
 | `src/pages/Mobile/CustomPage/PreviewContent.tsx` | 统一移动自定义页搜索和预览表面 | 在原移动容器内复用公共色与圆角变量 | 核对筛选、预览和窄屏布局 |
-| `src/pages/Mobile/CustomPage/index.tsx` | 统一移动自定义页搜索和预览表面 | 在原移动容器内复用公共色与圆角变量 | 核对筛选、预览和窄屏布局 |
+| `src/pages/Mobile/CustomPage/index.tsx` | 统一移动自定义页搜索和预览表面 | 在原移动容器内复用公共色与圆角变量 | 核对筛选、预览和窄屏布局。Wave 13 修复异步交互状态与资源清理，核对失败和重试、逆序响应与卸载清理 |
 | `src/pages/Mobile/ProcessRecord/Footer/index.less` | 对齐移动审批详情及底部操作 | 保留移动容器及触控操作路径 | 核对权限、操作区、安全区和窄屏 |
 | `src/pages/Mobile/ProcessRecord/ProcessRecordInfo.tsx` | 对齐移动审批详情及底部操作 | 保留移动容器及触控操作路径 | 核对权限、操作区、安全区和窄屏 |
 | `src/pages/Mobile/SearchRecord/index.tsx` | 对齐移动搜索与确认操作样式 | 按现有组件作用域使用语义变量 | 核对搜索状态与确认回调。Wave 10 更新移动端查找记录，复核过期导航、失败清理与重试 |
 | `src/pages/Mobile/components/DeclareConfirm/index.tsx` | 对齐移动搜索与确认操作样式 | 按现有组件作用域使用语义变量 | 核对搜索状态与确认回调。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView。Wave 12 修复异步交互与生命周期边界，回放网络失败、关闭、逆序响应与重试 |
 | `src/pages/Mobile/components/RecordInfo/MobilePrintList/index.tsx` | 按打印事件加载标签 PDF | 沿用原移动端权限、参数和记录预检 | 核对打印、取消、失败重试与加载边界 |
-| `src/pages/Mobile/components/RecordInfo/RecordAction/AiActionButtons/index.tsx` | 按可见状态加载移动 AI 对话框 | 由现有弹层托管 Suspense 和会话回调 | 核对冷路径无请求和对话开关、清理 |
+| `src/pages/Mobile/components/RecordInfo/RecordAction/AiActionButtons/index.tsx` | 按可见状态加载移动 AI 对话框 | 由现有弹层托管 Suspense 和会话回调 | 核对冷路径无请求和对话开关、清理。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Mobile/components/RecordInfo/RecordAction/AiActionButtons/lazyChat.spec.ts` | 按可见状态加载移动 AI 对话框 | 由现有弹层托管 Suspense 和会话回调 | 核对冷路径无请求和对话开关、清理 |
-| `src/pages/Statistics/Card/Card.tsx` | 管理桌面图表刷新与轮询的请求归属 | 由卡片生命周期释放旧轮询和在途任务 | 核对可见性、刷新、筛选和迟到回包 |
+| `src/pages/Statistics/Card/Card.tsx` | 管理桌面图表刷新与轮询的请求归属 | 由卡片生命周期释放旧轮询和在途任务 | 核对可见性、刷新、筛选和迟到回包。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/chat/components/Inbox/inboxIdentity.spec.ts` | 对照懒加载收件箱的会话标识 | 从真实 ChatPanel 的渲染树读取 props | 核对八种合法标识及未知类型保护 |
 | `src/pages/customPage/chartRuntime.spec.ts` | 约束自定义页请求的更新归属并验证图表刷新 | 页面与图表按当前请求和生命周期提交结果 | 核对切页、筛选、异常及时钟清理。Wave 12 对齐四轨交叉覆盖的历史回归夹具，复核挂载卸载、范围内 Babel 字节等价及兼容初始化 |
 | `src/pages/customPage/components/WidgetContent/widthProvider.spec.ts` | 按实例管理自定义页宽度事件 | 注销匹配当前实例的回调 | 核对多实例挂卸载及尺寸更新 |
 | `src/pages/customPage/components/WidgetContent/widthProvider.tsx` | 按实例管理自定义页宽度事件 | 注销匹配当前实例的回调 | 核对多实例挂卸载及尺寸更新 |
 | `src/pages/customPage/index.tsx` | 约束自定义页请求的更新归属并验证图表刷新 | 页面与图表按当前请求和生命周期提交结果 | 核对切页、筛选、异常及时钟清理。Wave 12 修复异步交互与生命周期边界，回放网络失败、关闭、逆序响应与重试 |
-| `src/pages/customPage/pageContent/index.tsx` | 约束自定义页请求的更新归属并验证图表刷新 | 页面与图表按当前请求和生命周期提交结果 | 核对切页、筛选、异常及时钟清理 |
+| `src/pages/customPage/pageContent/index.tsx` | 约束自定义页请求的更新归属并验证图表刷新 | 页面与图表按当前请求和生命周期提交结果 | 核对切页、筛选、异常及时钟清理。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/kc/common/KcLeft/KcLeft.tsx` | 同步知识中心筛选状态读取方式 | 普通对象参数仍由 Redux action 更新 | 核对搜索、排序和选中状态 |
 | `src/pages/kc/redux/actions/selectAction.ts` | 同步知识中心筛选状态读取方式 | 普通对象参数仍由 Redux action 更新 | 核对搜索、排序和选中状态 |
 | `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/common/FnList.tsx` | 提供独立的公式编辑器帮助 | 由编辑器入口读取说明和分类 | 核对帮助内容、顺序及普通表单包 |
@@ -566,7 +566,7 @@
 | `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/releaseEntry.ts` | 保留独立公式库多语交付 | 在单次同步调用内应用交付语言 | 核对 Jint 启动、语言回退及调用形式 |
 | `src/pages/workflow/MyProcess/Entry/index.less` | 统一工作流列表、回收站及操作区样式 | 在原容器内采用语义图标和样式变量 | 核对操作权限、垃圾箱和列表展示 |
 | `src/pages/workflow/MyProcess/allRead.spec.ts` | 处理批量已读失败与请求状态恢复 | 按当前请求释放加载并保护列表状态 | 核对成功、业务失败和网络拒绝 |
-| `src/pages/workflow/MyProcess/index.tsx` | 处理批量已读失败与请求状态恢复 | 按当前请求释放加载并保护列表状态 | 核对成功、业务失败和网络拒绝 |
+| `src/pages/workflow/MyProcess/index.tsx` | 处理批量已读失败与请求状态恢复 | 按当前请求释放加载并保护列表状态 | 核对成功、业务失败和网络拒绝。Wave 13 修复异步交互状态与资源清理，核对失败和重试、逆序响应与卸载清理 |
 | `src/pages/workflow/WorkflowList/AppWorkflowList.tsx` | 统一工作流列表、回收站及操作区样式 | 在原容器内采用语义图标和样式变量 | 核对操作权限、垃圾箱和列表展示 |
 | `src/pages/workflow/WorkflowList/components/Trash/index.tsx` | 统一工作流列表、回收站及操作区样式 | 在原容器内采用语义图标和样式变量 | 核对操作权限、垃圾箱和列表展示 |
 | `src/pages/workflow/components/ExecDialog/Header.tsx` | 统一审批弹窗子组件数据与类型边界 | 保留标题、更多操作及打印既有事件 | 核对加载、可见性、权限和打印 |
@@ -592,7 +592,7 @@
 | `src/pages/worksheet/common/WorkSheetFilter/components/ConditionV2.tsx` | 对齐工作表筛选和视图控件 | 复用局部筛选容器和公共状态令牌 | 核对选择、清空、弹层及焦点行为 |
 | `src/pages/worksheet/common/WorkSheetFilter/components/QueryButton.tsx` | 对齐工作表筛选和视图控件 | 复用局部筛选容器和公共状态令牌 | 核对选择、清空、弹层及焦点行为 |
 | `src/pages/worksheet/common/recordInfo/RecordForm/PrintList.tsx` | 在批量或单条打印触发时加载标签与 PDF | 沿用打印预检与二维码公共实现 | 核对系统、批量、单条、失败和分页参数 |
-| `src/pages/worksheet/common/recordInfo/RecordForm/index.tsx` | 复用记录表单的 tab 计算并约束复算 | 使用已有字段合并逻辑及调用次数断言 | 核对空事件、动态 tab 与兼容输入 |
+| `src/pages/worksheet/common/recordInfo/RecordForm/index.tsx` | 复用记录表单的 tab 计算并约束复算 | 使用已有字段合并逻辑及调用次数断言 | 核对空事件、动态 tab 与兼容输入。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/worksheet/common/recordInfo/RecordForm/tabMerge.spec.ts` | 复用记录表单的 tab 计算并约束复算 | 使用已有字段合并逻辑及调用次数断言 | 核对空事件、动态 tab 与兼容输入 |
 | `src/pages/worksheet/components/BaseColumnHead/style.less` | 对齐工作表编辑、分组、搜索和分享控件样式 | 沿用现有事件并使用公共图标与语义变量 | 核对编辑态、悬停、键盘与窄屏 |
 | `src/pages/worksheet/components/ChildTable/ChildTableRowHead.tsx` | 对齐工作表编辑、分组、搜索和分享控件样式 | 沿用现有事件并使用公共图标与语义变量 | 核对编辑态、悬停、键盘与窄屏 |
@@ -621,7 +621,7 @@
 | `src/pages/worksheet/views/BoardView/components/BoardTitle.tsx` | 对齐看板样式和切换生命周期 | 限制旧视图定时任务，沿用看板刷新入口 | 核对分组、快速切换和日期边界 |
 | `src/pages/worksheet/views/BoardView/index.tsx` | 对齐看板样式和切换生命周期 | 限制旧视图定时任务，沿用看板刷新入口 | 核对分组、快速切换和日期边界 |
 | `src/pages/worksheet/views/CalendarView/constants.ts` | 统一日历标识、显示及切换行为 | 由当前日历视图驱动局部渲染 | 核对事件、时间区间和 Chrome 103 回退 |
-| `src/pages/worksheet/views/CalendarView/index.tsx` | 统一日历标识、显示及切换行为 | 由当前日历视图驱动局部渲染 | 核对事件、时间区间和 Chrome 103 回退 |
+| `src/pages/worksheet/views/CalendarView/index.tsx` | 统一日历标识、显示及切换行为 | 由当前日历视图驱动局部渲染 | 核对事件、时间区间和 Chrome 103 回退。Wave 13 修复异步交互状态与资源清理，核对失败和重试、逆序响应与卸载清理 |
 | `src/pages/worksheet/views/CalendarView/util.ts` | 统一日历标识、显示及切换行为 | 由当前日历视图驱动局部渲染 | 核对事件、时间区间和 Chrome 103 回退 |
 | `src/pages/worksheet/views/CustomWidgetView/widgetFunctions.ts` | 按菜单或插件调用加载 Excel 导入弹窗 | 通过动态导入复用原导入函数和权限边界 | 核对失败提示、回调与 socket 通知。Wave 12 修复异步交互与生命周期边界，回放网络失败、关闭、逆序响应与重试 |
 | `src/pages/worksheet/views/DetailView/index.tsx` | 统一非默认视图与共享视图控件样式 | 使用现有视图配置和公共样式变量 | 核对详情、层级和字段可见性 |
@@ -663,10 +663,10 @@
 | `src/components/Form/DesktopForm/widgets/Signature/index.tsx` | 统一签名控件与弹层视觉、输入状态 | 按签名容器和现有设备入口限定样式 | 核对透明度、落笔、取消和提交。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁 |
 | `src/components/Form/MobileForm/widgets/Cascader/style.ts` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
 | `src/components/Form/MobileForm/widgets/Signature/index.tsx` | 统一签名控件与弹层视觉、输入状态 | 按签名容器和现有设备入口限定样式 | 核对透明度、落笔、取消和提交。Wave 10 更新移动及受保护入口样式，复核横竖屏、深浅色和 Chrome 103 源码及产物 |
-| `src/components/Form/components/SectionTableNav.tsx` | 拆分导航标签和桌面水平滚动动画 | 固定侧栏复用纯标签渲染，水平导航单独引用 motion | 核对左右布局、点击和水平滚动。Wave 11 按渲染或交互加载记录与动画代码，复核可重试加载、冷路由工厂去重和首包大小 |
+| `src/components/Form/components/SectionTableNav.tsx` | 拆分导航标签和桌面水平滚动动画 | 固定侧栏复用纯标签渲染，水平导航单独引用 motion | 核对左右布局、点击和水平滚动。Wave 11 按渲染或交互加载记录与动画代码，复核可重试加载、冷路由工厂去重和首包大小。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/components/Form/components/renderSectionTabs.spec.ts` | 拆分导航标签和桌面水平滚动动画 | 固定侧栏复用纯标签渲染，水平导航单独引用 motion | 核对左右布局、点击和水平滚动 |
-| `src/components/Form/components/renderSectionTabs.tsx` | 拆分导航标签和桌面水平滚动动画 | 固定侧栏复用纯标签渲染，水平导航单独引用 motion | 核对左右布局、点击和水平滚动。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁 |
-| `src/components/Form/index.tsx` | 保护切换工作表后的规则与查询状态 | 以表单实例的配置版本校验异步结果 | 核对乱序成功、失败、回调和卸载 |
+| `src/components/Form/components/renderSectionTabs.tsx` | 拆分导航标签和桌面水平滚动动画 | 固定侧栏复用纯标签渲染，水平导航单独引用 motion | 核对左右布局、点击和水平滚动。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/components/Form/index.tsx` | 保护切换工作表后的规则与查询状态 | 以表单实例的配置版本校验异步结果 | 核对乱序成功、失败、回调和卸载。Wave 13 缩减公开表单首填体积，核对端别首填、分块失败重试和 gzip 预算 |
 | `src/components/Form/store/actions.spec.ts` | 保护切换工作表后的规则与查询状态 | 以表单实例的配置版本校验异步结果 | 核对乱序成功、失败、回调和卸载 |
 | `src/components/Form/store/actions.tsx` | 保护切换工作表后的规则与查询状态 | 以表单实例的配置版本校验异步结果 | 核对乱序成功、失败、回调和卸载 |
 | `src/components/UploadFiles/File.tsx` | 统一附件操作区图标 | 通过共享 Icon 保持经典和受保护入口回退 | 核对附件分享、下载与禁用行为 |
@@ -687,14 +687,14 @@
 | `src/pages/Admin/user/membersDepartments/structure/index.less` | 收敛后台管理页面的硬编码色与控件样式 | 在后台现有容器复用语义变量与共享图标 | 核对账单、安全、成员目录和明暗模式 |
 | `src/pages/FormExtend/InvoiceConfig/CustomRemark.tsx` | 对齐表单发布与公开设置外观 | 沿用现有业务容器并复用公共色与圆角变量 | 核对预览、配置弹层和公开表单回退 |
 | `src/pages/FormExtend/PublicQuery/QueryConfigDialog.tsx` | 对齐表单发布与公开设置外观 | 沿用现有业务容器并复用公共色与圆角变量 | 核对预览、配置弹层和公开表单回退 |
-| `src/pages/FormExtend/PublicWorksheetConfig/AppearanceConfig.tsx` | 对齐表单发布与公开设置外观 | 沿用现有业务容器并复用公共色与圆角变量 | 核对预览、配置弹层和公开表单回退。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁 |
+| `src/pages/FormExtend/PublicWorksheetConfig/AppearanceConfig.tsx` | 对齐表单发布与公开设置外观 | 沿用现有业务容器并复用公共色与圆角变量 | 核对预览、配置弹层和公开表单回退。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/FormExtend/PublicWorksheetConfig/PublicConfig/ReceiptSettings.tsx` | 对齐表单发布与公开设置外观 | 沿用现有业务容器并复用公共色与圆角变量 | 核对预览、配置弹层和公开表单回退 |
 | `src/pages/FormExtend/index.less` | 对齐表单发布与公开设置外观 | 沿用现有业务容器并复用公共色与圆角变量 | 核对预览、配置弹层和公开表单回退 |
-| `src/pages/FormExtend/utils.spec.ts` | 对照封面上传行为与历史渲染结果 | 历史夹具仅映射已批准的上传区主题背景色 | 核对 URL、封面字段和空态上传 |
-| `src/pages/FormSet/components/rangeDropdown.spec.ts` | 对照打印范围、视图选择及调用方类型擦除结果 | 历史源码对照同步层级配置导入、Wave 11 阴影令牌与新增记录按需边界 | 核对标签筛选、打印参数和移动冷启动依赖 |
+| `src/pages/FormExtend/utils.spec.ts` | 对照封面上传行为与历史渲染结果 | 历史夹具仅映射已批准的上传区主题背景色 | 核对 URL、封面字段和空态上传。Wave 13 适配业务图标迁移后的测试夹具，保留业务断言、完整渲染树和逐字节比较 |
+| `src/pages/FormSet/components/rangeDropdown.spec.ts` | 对照打印范围、视图选择及调用方类型擦除结果 | 历史源码对照同步层级配置导入、Wave 11 阴影令牌与新增记录按需边界 | 核对标签筛选、打印参数和移动冷启动依赖。Wave 13 缩减 H5 首包与冷路由组，核对初始组与直接路由组工厂、路由大小和打开后交互 |
 | `src/pages/FormSet/containers/AIAction/EditAIActionDrawer.tsx` | 统一表单配置、动作抽屉及打印控件外观 | 保留原配置容器和业务入口并复用公共令牌 | 核对配置态、打印预览与明暗主题 |
 | `src/pages/FormSet/containers/CustomBtnFormSet/style.ts` | 统一表单配置、动作抽屉及打印控件外观 | 保留原配置容器和业务入口并复用公共令牌 | 核对配置态、打印预览与明暗主题 |
-| `src/pages/FormSet/containers/Print/style.less` | 统一表单配置、动作抽屉及打印控件外观 | 保留原配置容器和业务入口并复用公共令牌 | 核对配置态、打印预览与明暗主题 |
+| `src/pages/FormSet/containers/Print/style.less` | 统一表单配置、动作抽屉及打印控件外观 | 保留原配置容器和业务入口并复用公共令牌 | 核对配置态、打印预览与明暗主题。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/FormSet/index.less` | 统一表单配置、动作抽屉及打印控件外观 | 保留原配置容器和业务入口并复用公共令牌 | 核对配置态、打印预览与明暗主题。Wave 11 应用主题色、圆角和浮层规则，复核亮暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/Mobile/AddDiscuss/index.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
 | `src/pages/Mobile/AddDiscuss/index.tsx` | 对齐移动页面操作区的主题和控件外观 | 保留当前移动宿主及页面导航路径 | 核对触控、导航和明暗样式 |
@@ -704,7 +704,7 @@
 | `src/pages/Mobile/Discuss/index.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
 | `src/pages/Mobile/Members/index.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
 | `src/pages/Mobile/MyHome/index.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
-| `src/pages/Mobile/Process/Filter/Date.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/Process/Filter/Date.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Mobile/Process/Filter/OperationType.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
 | `src/pages/Mobile/Process/Filter/SelectProject.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
 | `src/pages/Mobile/Process/Filter/Status.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
@@ -712,17 +712,17 @@
 | `src/pages/Mobile/ProcessRecord/Footer/index.tsx` | 按移动记录与审批生命周期管理工作流监听 | 为同一 socket 保留可精确解绑的订阅身份 | 核对共享监听、连续开关、嵌套挂载和 socket 替换 |
 | `src/pages/Mobile/ProcessRecord/index.tsx` | 按移动记录与审批生命周期管理工作流监听 | 为同一 socket 保留可精确解绑的订阅身份 | 核对共享监听、连续开关、嵌套挂载和 socket 替换 |
 | `src/pages/Mobile/Record/MobileRecordInfoWrap.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
-| `src/pages/Mobile/RecordCollect/SearchWrap.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
+| `src/pages/Mobile/RecordCollect/SearchWrap.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Mobile/RecordList/QuickFilter/Inputs/CheckboxComp.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
 | `src/pages/Mobile/RecordList/QuickFilter/Inputs/RightSidebar.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为。Wave 12 兼容移动触屏、旧 WebView 和受保护入口，核对安全区、触达面积、深浅主题和源码兼容 |
 | `src/pages/Mobile/RecordList/QuickFilter/index.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
-| `src/pages/Mobile/RecordList/RecordCard/RecordCardIO.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
+| `src/pages/Mobile/RecordList/RecordCard/RecordCardIO.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为。Wave 13 缩减 H5 首包与冷路由组，核对初始组与直接路由组工厂、路由大小和打开后交互 |
 | `src/pages/Mobile/RecordList/RecordCard/components/MoreButtonPopup/index.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
 | `src/pages/Mobile/RecordList/State/index.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
-| `src/pages/Mobile/RecordList/View/index.tsx` | 按移动记录与审批生命周期管理工作流监听 | 为同一 socket 保留可精确解绑的订阅身份 | 核对共享监听、连续开关、嵌套挂载和 socket 替换 |
-| `src/pages/Mobile/RecordList/index.tsx` | 切断移动记录列表对桌面视图入口的依赖 | 按轻量模块存取层级配置及时间戳 | 核对默认层数、用户配置及普通列表冷启动。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
+| `src/pages/Mobile/RecordList/View/index.tsx` | 按移动记录与审批生命周期管理工作流监听 | 为同一 socket 保留可精确解绑的订阅身份 | 核对共享监听、连续开关、嵌套挂载和 socket 替换。Wave 13 缩减 H5 首包与冷路由组，核对初始组与直接路由组工厂、路由大小和打开后交互 |
+| `src/pages/Mobile/RecordList/index.tsx` | 切断移动记录列表对桌面视图入口的依赖 | 按轻量模块存取层级配置及时间戳 | 核对默认层数、用户配置及普通列表冷启动。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView。Wave 13 缩减 H5 首包与冷路由组，核对初始组与直接路由组工厂、路由大小和打开后交互 |
 | `src/pages/Mobile/components/Chart/index.less` | 对齐移动图表容器、标题与数据反馈 | 使用移动容器和共享语义令牌 | 核对窄屏、加载、空态及图表交互 |
-| `src/pages/Mobile/components/Chart/index.tsx` | 对齐移动图表容器、标题与数据反馈 | 使用移动容器和共享语义令牌 | 核对窄屏、加载、空态及图表交互 |
+| `src/pages/Mobile/components/Chart/index.tsx` | 对齐移动图表容器、标题与数据反馈 | 使用移动容器和共享语义令牌 | 核对窄屏、加载、空态及图表交互。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Mobile/components/RecordCardListDialog/QuickFilterView.tsx` | 补齐组件在现有业务入口的输入与回调类型 | 沿用既有接口和仅编译期的类型约束 | 核对调用方签名及类型擦除后的行为 |
 | `src/pages/Mobile/components/RecordCardListDialog/index.less` | 收敛原业务容器内的颜色、圆角和间距 | 以原选择器应用共享令牌和 WebView 安全回退 | 核对明暗主题、受保护入口和控件状态 |
 | `src/pages/Mobile/components/RecordInfo/RecordAction/index.tsx` | 按移动记录与审批生命周期管理工作流监听 | 为同一 socket 保留可精确解绑的订阅身份 | 核对共享监听、连续开关、嵌套挂载和 socket 替换。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
@@ -804,7 +804,7 @@
 
 | 文件 | 用途 | 隔离机制 | 上游合并复核 |
 | --- | --- | --- | --- |
-| `CI/webpackInteractionChunks.spec.ts` | 验证日志、搜索和交互控件的分包边界 | 直接检查两套共享组及源入口条件 | 比较生产入口工厂与首次打开交互。Wave 10 更新Webpack 分包、入口资产顺序与图标外置，核对 61 个模板、三端 gzip 和 H5 五路由工厂集合。Wave 11 控制桌面和 H5 资源分包，复核 61 个模板、三端 gzip、H5 冷路由及资源哈希。Wave 12 缩减三端首包与 H5 冷路由，核对三端 gzip、六路由工厂、图标外置和源码映射 |
+| `CI/webpackInteractionChunks.spec.ts` | 验证日志、搜索和交互控件的分包边界 | 直接检查两套共享组及源入口条件 | 比较生产入口工厂与首次打开交互。Wave 10 更新Webpack 分包、入口资产顺序与图标外置，核对 61 个模板、三端 gzip 和 H5 五路由工厂集合。Wave 11 控制桌面和 H5 资源分包，复核 61 个模板、三端 gzip、H5 冷路由及资源哈希。Wave 12 缩减三端首包与 H5 冷路由，核对三端 gzip、六路由工厂、图标外置和源码映射。Wave 13 限制 H5 跨入口脚本缓存组，核对嵌入页、首包与直接路由组的重复工厂 |
 | `scripts/spec-fixtures/deferred.ts` | 为竞态测试提供可手动决议的 Promise | 在 ES2022 下通过测试夹具注入 | 复核 resolve、reject 及工具链类型 |
 | `scripts/spec-fixtures/mobileInviteLoader.ts` | 同步 mobileInviteLoader 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
 | `src/api/accountLookupBoundary.spec.ts` | 验证认证、加密或账户查询相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
@@ -867,19 +867,19 @@
 | `src/pages/AuthService/portalAccount/Container/twofactorSession.spec.ts` | 验证认证、加密或账户查询相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
 | `src/pages/AuthService/portalAccount/FindPassWord/Container.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
 | `src/pages/AuthService/portalAccount/FindPassWord/style.ts` | 统一 style 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
-| `src/pages/AuthService/portalAccount/style.ts` | 统一 style 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
-| `src/pages/AuthService/register/container/createOrAdd.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/AuthService/portalAccount/style.ts` | 统一 style 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/AuthService/register/container/createOrAdd.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/AuthService/register/container/editInfo.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
 | `src/pages/AuthService/register/util.ts` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
 | `src/pages/AuthService/resetPassword/index.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
 | `src/pages/Billing/util.ts` | 补足 util 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
-| `src/pages/Chatbot/PublicShare/Header.tsx` | 统一 Header 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现。Wave 12 清零存量 Strict 诊断，核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
+| `src/pages/Chatbot/PublicShare/Header.tsx` | 统一 Header 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现。Wave 12 清零存量 Strict 诊断，核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/FormExtend/PublicWorksheetConfig/PublicConfig/index.tsx` | 连接公开表单合并设置与异步保存动作 | 以 thunk dispatch 的真实 Promise 保持回调契约 | 复核成功保存及分享卡片更新 |
 | `src/pages/FormExtend/PublicWorksheetConfig/PublicWorksheetConfigForm.tsx` | 连接公开表单页头配置与异步保存动作 | 以 thunk dispatch 的真实 Promise 保持类型和行为 | 复核外观、扩展字段及失败恢复 |
 | `src/pages/FormExtend/PublicWorksheetConfig/redux/actions.spec.ts` | 验证公开表单设置相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
 | `src/pages/FormExtend/PublicWorksheetConfig/redux/actions.ts` | 维护公开表单设置入口 | 按工作表串行保存，保留回调和失败恢复 | 检查调用方及类型、加载和失败契约 |
 | `src/pages/FormSet/containers/Print/BindKuaiMaiDialog.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
-| `src/pages/Mobile/App/index.tsx` | 维护H5 工作台、应用及门户消息入口 | 按实际路由类型、预览或会话状态启动异步组件 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/Mobile/App/index.tsx` | 维护H5 工作台、应用及门户消息入口 | 按实际路由类型、预览或会话状态启动异步组件 | 检查调用方及类型、加载和失败契约。Wave 13 缩减 H5 首包与冷路由组，核对初始组与直接路由组工厂、路由大小和打开后交互 |
 | `src/pages/Mobile/AppBox/index.tsx` | 补足 AppBox 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
 | `src/pages/Mobile/AppHome/components/Process/index.tsx` | 维护H5 工作台、应用及门户消息入口 | 按实际路由类型、预览或会话状态启动异步组件 | 检查调用方及类型、加载和失败契约。Wave 12 兼容移动触屏、旧 WebView 和受保护入口，核对安全区、触达面积、深浅主题和源码兼容 |
 | `src/pages/Mobile/Discuss/DiscussInfo.tsx` | 维护移动讨论列表入口 | 请求与记录代次绑定，失败和卸载时结束当前会话 | 检查调用方及类型、加载和失败契约 |
@@ -891,7 +891,7 @@
 | `src/pages/Mobile/Members/List/redux/reducers.ts` | 同步 reducers 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
 | `src/pages/Mobile/Members/redux/reducers.ts` | 同步 reducers 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
 | `src/pages/Mobile/RecordList/View/CalendarView/components/EmptyStatus/index.tsx` | 补足 EmptyStatus 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
-| `src/pages/Mobile/RecordList/View/SheetView/index.tsx` | 统一 SheetView 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
+| `src/pages/Mobile/RecordList/View/SheetView/index.tsx` | 统一 SheetView 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView。Wave 13 缩减 H5 首包与冷路由组，核对初始组与直接路由组工厂、路由大小和打开后交互 |
 | `src/pages/Mobile/components/DebugInfo/index.tsx` | 补足 DebugInfo 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
 | `src/pages/Mobile/components/DocumentTitle/index.tsx` | 补足 DocumentTitle 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
 | `src/pages/Mobile/components/SingleView/ViewComp.tsx` | 统一 ViewComp 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
@@ -927,8 +927,8 @@
 | `src/pages/certification/index.tsx` | 统一 certification 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现。Wave 11 统一界面图标、主题状态或类型契约，复核交互、明暗主题及对应源码门禁 |
 | `src/pages/chat/containers/ChatList/Toolbar/RenderAddressBook.tsx` | 维护全局搜索与快捷键入口 | 搜索入口按需载入，输入变化即使旧代次失效 | 检查调用方及类型、加载和失败契约 |
 | `src/pages/chat/containers/ChatList/Toolbar/index.tsx` | 维护全局搜索与快捷键入口 | 搜索入口按需载入，输入变化即使旧代次失效 | 检查调用方及类型、加载和失败契约 |
-| `src/pages/customPage/components/editWidget/svg/Column.tsx` | 补足 Column 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
-| `src/pages/customPage/components/editWidget/svg/Line.tsx` | 补足 Line 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/customPage/components/editWidget/svg/Column.tsx` | 补足 Column 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/customPage/components/editWidget/svg/Line.tsx` | 补足 Line 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/customPage/components/editWidget/svg/Number.tsx` | 补足 Number 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
 | `src/pages/customPage/components/editWidget/svg/Pie.tsx` | 补足 Pie 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
 | `src/pages/globalSearch/containers/GlobalSearchAllContent.spec.ts` | 验证全局搜索与快捷键相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
@@ -947,7 +947,7 @@
 | `src/pages/task/containers/taskDetail/copyTask/copyTask.tsx` | 统一 copyTask 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现。Wave 12 清零存量 Strict 诊断，核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/task/containers/taskDetail/header/header.less` | 统一 header 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
 | `src/pages/task/containers/taskDetail/header/header.tsx` | 统一 header 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
-| `src/pages/task/containers/taskToolbar/taskToolbar.less` | 统一 taskToolbar 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/task/containers/taskToolbar/taskToolbar.less` | 统一 taskToolbar 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/task/containers/taskToolbar/taskToolbar.tsx` | 统一 taskToolbar 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
 | `src/pages/widgetConfig/widgetDisplay/displayTypes/area_city.tsx` | 补足 area_city 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
 | `src/pages/widgetConfig/widgetDisplay/displayTypes/attachment.tsx` | 补足 attachment 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
@@ -973,7 +973,7 @@
 | `src/pages/workflow/WorkflowSettings/EditFlow/FindSystem/index.tsx` | 补足 FindSystem 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
 | `src/pages/workflow/WorkflowSettings/EditFlow/GetMoreRecord/index.tsx` | 补足 GetMoreRecord 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
 | `src/pages/workflow/WorkflowSettings/EditFlow/JSONParse/index.tsx` | 补足 JSONParse 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
-| `src/pages/workflow/WorkflowSettings/EditFlow/Link/index.tsx` | 补足 Link 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Link/index.tsx` | 补足 Link 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/workflow/WorkflowSettings/EditFlow/Plugin/index.tsx` | 补足 Plugin 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
 | `src/pages/workflow/WorkflowSettings/EditFlow/Search/index.tsx` | 补足 Search 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮 |
 | `src/pages/workflow/WorkflowSettings/EditFlow/Snapshot/index.tsx` | 补足 Snapshot 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
@@ -989,11 +989,11 @@
 | `src/pages/worksheet/components/CellControls/Location.tsx` | 维护位置预览与编辑入口 | 显示地址，开始编辑时载入交互地图 | 检查调用方及类型、加载和失败契约 |
 | `src/pages/worksheet/components/DiscussLogFile/DiscussLogFile.spec.ts` | 验证记录日志和日志弹层相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
 | `src/pages/worksheet/components/DiscussLogFile/DiscussLogFile.tsx` | 维护记录日志和日志弹层入口 | 首次展示或点击后加载，保留 reload 和独立日志页 | 检查调用方及类型、加载和失败契约 |
-| `src/pages/worksheet/components/ShareState/index.tsx` | 统一 ShareState 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
+| `src/pages/worksheet/components/ShareState/index.tsx` | 统一 ShareState 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/worksheet/pages/RecordShare/RecordShare.tsx` | 维护公开填写、分享和鉴权入口 | 保留独立入口与参数，按打开条件加载交互子树 | 检查调用方及类型、加载和失败契约。Wave 12 清零存量 Strict 诊断，核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
-| `src/pages/worksheet/pages/RecordShare/index.tsx` | 维护公开填写、分享和鉴权入口 | 保留独立入口与参数，按打开条件加载交互子树 | 检查调用方及类型、加载和失败契约 |
-| `src/pages/worksheet/pages/ViewShare/index.tsx` | 维护公开填写、分享和鉴权入口 | 保留独立入口与参数，按打开条件加载交互子树 | 检查调用方及类型、加载和失败契约 |
-| `src/pages/worksheet/pages/ViewShare/passwordValidation.spec.ts` | 验证公开填写、分享和鉴权相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
+| `src/pages/worksheet/pages/RecordShare/index.tsx` | 维护公开填写、分享和鉴权入口 | 保留独立入口与参数，按打开条件加载交互子树 | 检查调用方及类型、加载和失败契约。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/worksheet/pages/ViewShare/index.tsx` | 维护公开填写、分享和鉴权入口 | 保留独立入口与参数，按打开条件加载交互子树 | 检查调用方及类型、加载和失败契约。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/worksheet/pages/ViewShare/passwordValidation.spec.ts` | 验证公开填写、分享和鉴权相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果。Wave 13 适配公开分享主题入口，保留公开分享密码、失败和重试断言 |
 | `src/router/subPathNavigation.spec.ts` | 验证公开填写、分享和鉴权相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
 | `src/utils/services/security/accountIdentity.ts` | 同步 accountIdentity 的 Wave 9 接缝 | 在现有模块内保留入口边界，并检查原调用契约 | 对照实际模块、类型门禁及对应入口验收 |
 | `src/utils/services/security/encryption.ts` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
@@ -1043,9 +1043,9 @@
 | `src/components/Form/MobileForm/components/ChildTable/style.less` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物。Wave 12 对齐公开表单与移动输入的深浅主题，复核主题切换、受保护入口、对比度与视觉审计 |
 | `src/components/Mingo/ChatBot/CreateByMingoButton.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮 |
 | `src/components/Mingo/ChatBot/components/CreateWorksheetRecommend.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮 |
-| `src/components/Mingo/ChatBot/components/FileCard.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮 |
+| `src/components/Mingo/ChatBot/components/FileCard.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/components/Mingo/ChatBot/components/MingoWelcome.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮 |
-| `src/components/Mingo/ChatBot/components/Recorder/index.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮 |
+| `src/components/Mingo/ChatBot/components/Recorder/index.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/components/Mingo/ChatBot/components/ResponseError.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮 |
 | `src/components/Mingo/ChatBot/components/Send.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮 |
 | `src/components/Mingo/ChatBot/components/TryTry.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮 |
@@ -1057,7 +1057,7 @@
 | `src/components/Mingo/modules/AiActionChatBot/index.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮 |
 | `src/components/Mingo/modules/AppInfoOptimizationBot/AppOptimizationComp.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮 |
 | `src/components/Mingo/modules/AppInfoOptimizationBot/Recommend.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮 |
-| `src/components/Mingo/modules/AppInfoOptimizationBot/WorksheetItemTree.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮 |
+| `src/components/Mingo/modules/AppInfoOptimizationBot/WorksheetItemTree.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/components/Mingo/modules/CreateRecordBot/RecordControlDataSelector.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮 |
 | `src/components/Mingo/modules/CreateRecordBot/index.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮 |
 | `src/components/Mingo/modules/CreateWorksheetBot/MingoCreateWorksheet.tsx` | AI 助手界面主题 | 用共享令牌统一圆角、色值及图标，保留现有交互边界 | 复核深浅色对比和主题棘轮 |
@@ -1106,13 +1106,13 @@
 | `src/pages/Mobile/App/MoreAction.tsx` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物 |
 | `src/pages/Mobile/ChartsCollect/index.tsx` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
 | `src/pages/Mobile/Members/List/redux/actions.ts` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
-| `src/pages/Mobile/Process/ProcessDelegation/DelegationConfigModal.tsx` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物。Wave 12 兼容移动触屏、旧 WebView 和受保护入口，核对安全区、触达面积、深浅主题和源码兼容 |
+| `src/pages/Mobile/Process/ProcessDelegation/DelegationConfigModal.tsx` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物。Wave 12 兼容移动触屏、旧 WebView 和受保护入口，核对安全区、触达面积、深浅主题和源码兼容。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Mobile/RecordList/QuickFilter/Inputs/Areas.tsx` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物 |
 | `src/pages/Mobile/RecordList/QuickFilter/Inputs/Cascader.tsx` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物。Wave 11 修复移动及受保护页面呈现，复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
-| `src/pages/Mobile/RecordList/QuickFilter/Inputs/Departments.tsx` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物 |
-| `src/pages/Mobile/RecordList/QuickFilter/Inputs/OrgRole.tsx` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物 |
+| `src/pages/Mobile/RecordList/QuickFilter/Inputs/Departments.tsx` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物。Wave 13 清零存量 Strict 诊断，核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Mobile/RecordList/QuickFilter/Inputs/OrgRole.tsx` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物。Wave 13 清零存量 Strict 诊断，核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
 | `src/pages/Mobile/RecordList/QuickFilter/Inputs/Users.tsx` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物 |
-| `src/pages/Mobile/RecordList/QuickFilter/index.tsx` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物 |
+| `src/pages/Mobile/RecordList/QuickFilter/index.tsx` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物。Wave 13 缩减 H5 首包与冷路由组，核对初始组与直接路由组工厂、路由大小和打开后交互 |
 | `src/pages/Mobile/RecordList/View/CustomWidgetView/index.tsx` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
 | `src/pages/Mobile/SearchRecord/index.spec.ts` | 移动端查找记录 | 以查询、路由和实例识别有效请求 | 复核过期导航、失败清理与重试 |
 | `src/pages/Mobile/SearchRecord/redux/actions.ts` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
@@ -1130,7 +1130,7 @@
 | `src/pages/Print/components/Content/index.less` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物 |
 | `src/pages/Print/components/PrintContentBox/index.less` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物 |
 | `src/pages/Print/components/SaveDia/saveTemplateConfirm.ts` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
-| `src/pages/Print/index.less` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物 |
+| `src/pages/Print/index.less` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Print/index.tsx` | 桌面打印预览缓存 | 缓存失效和失败时退出加载态，保留有效缓存流程 | 复核空缓存、拒绝和有效结果 |
 | `src/pages/Print/previewCache.spec.ts` | 桌面打印预览缓存 | 缓存失效和失败时退出加载态，保留有效缓存流程 | 复核空缓存、拒绝和有效结果 |
 | `src/pages/Role/AppRoleCon/UserCon/config.ts` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
@@ -1144,11 +1144,11 @@
 | `src/pages/chat/components/Message/FileMessage/index.less` | 管理及系统页面视觉接缝 | 在现有模块中替换色值、圆角或图标，保留状态和操作 | 复核深浅色对比、触屏回退和对应门禁 |
 | `src/pages/chat/containers/ChatWindow/chatWindow.spec.ts` | 独立聊天窗口生命周期 | 按实例隔离会话请求和监听，复用 socket 并允许失败后重试 | 复核卸载重挂、迟到回包和共享测试夹具 |
 | `src/pages/chat/containers/ChatWindow/index.tsx` | 独立聊天窗口生命周期 | 按实例隔离会话请求和监听，复用 socket 并允许失败后重试 | 复核卸载重挂、迟到回包和共享测试夹具 |
-| `src/pages/customPage/PublicShare/index.spec.ts` | 自定义页导出或分享 | 异步失败结束等待，释放导出资源并恢复重试入口 | 复核断网、错误密码及导出失败 |
-| `src/pages/customPage/PublicShare/index.tsx` | 自定义页导出或分享 | 异步失败结束等待，释放导出资源并恢复重试入口 | 复核断网、错误密码及导出失败 |
+| `src/pages/customPage/PublicShare/index.spec.ts` | 自定义页导出或分享 | 异步失败结束等待，释放导出资源并恢复重试入口 | 复核断网、错误密码及导出失败。Wave 13 适配公开分享主题入口，保留公开分享密码、失败和重试断言 |
+| `src/pages/customPage/PublicShare/index.tsx` | 自定义页导出或分享 | 异步失败结束等待，释放导出资源并恢复重试入口 | 复核断网、错误密码及导出失败。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/customPage/components/editWidget/button/FilterData.tsx` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
 | `src/pages/customPage/exportImage.ts` | 自定义页导出或分享 | 异步失败结束等待，释放导出资源并恢复重试入口 | 复核断网、错误密码及导出失败 |
-| `src/pages/customPage/pageContent/CustomPageHeader.tsx` | 自定义页导出或分享 | 异步失败结束等待，释放导出资源并恢复重试入口 | 复核断网、错误密码及导出失败。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮 |
+| `src/pages/customPage/pageContent/CustomPageHeader.tsx` | 自定义页导出或分享 | 异步失败结束等待，释放导出资源并恢复重试入口 | 复核断网、错误密码及导出失败。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/customPage/pageContent/exportImage.spec.ts` | 主题和交互接缝 | 在既有模块内使用主题令牌或语义图标并保留交互 | 复核深浅色、独立入口和对应门禁 |
 | `src/pages/feed/components/app/style.css` | 管理及系统页面视觉接缝 | 在现有模块中替换色值、圆角或图标，保留状态和操作 | 复核深浅色对比、触屏回退和对应门禁 |
 | `src/pages/feed/components/post/postList/postLoader.tsx` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
@@ -1159,7 +1159,7 @@
 | `src/pages/kc/common/AttachmentsPreview/VideoPlayer/VideoPlayer.spec.ts` | 知识中心视频预览 | 按当前媒体和附件绑定错误降级 | 复核换源后单次错误和卸载后无回调 |
 | `src/pages/kc/common/AttachmentsPreview/VideoPlayer/VideoPlayer.tsx` | 知识中心视频预览 | 按当前媒体和附件绑定错误降级 | 复核换源后单次错误和卸载后无回调 |
 | `src/pages/kc/components/KcNewFolder.tsx` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
-| `src/pages/kc/shareMobile/css/mobileShare.less` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物 |
+| `src/pages/kc/shareMobile/css/mobileShare.less` | 移动及受保护入口样式 | 保持既有入口边界，处理安全区、触达范围、打印纸面或旧 WebView 回退 | 复核横竖屏、深浅色和 Chrome 103 源码及产物。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/plugin/SideNav.tsx` | 管理及系统页面视觉接缝 | 在现有模块中替换色值、圆角或图标，保留状态和操作 | 复核深浅色对比、触屏回退和对应门禁 |
 | `src/pages/task/containers/taskDetail/checklist/checklist.tsx` | 工作流、任务或协作控件 | 保留业务交互和危险态，使用主题令牌或语义图标 | 复核图标状态、菜单悬停和深浅色对比 |
 | `src/pages/task/containers/taskDetail/taskBasic/taskBasic.tsx` | 工作流、任务或协作控件 | 保留业务交互和危险态，使用主题令牌或语义图标 | 复核图标状态、菜单悬停和深浅色对比 |
@@ -1188,7 +1188,7 @@
 | `src/pages/workflow/WorkflowSettings/Detail/components/Member/index.tsx` | 工作流、任务或协作控件 | 保留业务交互和危险态，使用主题令牌或语义图标 | 复核图标状态、菜单悬停和深浅色对比 |
 | `src/pages/workflow/WorkflowSettings/Detail/components/TriggerCondition/Condition.tsx` | 工作流、任务或协作控件 | 保留业务交互和危险态，使用主题令牌或语义图标 | 复核图标状态、菜单悬停和深浅色对比 |
 | `src/pages/workflow/WorkflowSettings/EditFlow/Action/index.tsx` | 工作流、任务或协作控件 | 保留业务交互和危险态，使用主题令牌或语义图标 | 复核图标状态、菜单悬停和深浅色对比。Wave 12 清零存量 Strict 诊断，核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
-| `src/pages/workflow/WorkflowSettings/EditFlow/Api/index.tsx` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Api/index.tsx` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/workflow/WorkflowSettings/EditFlow/ApiPackage/index.tsx` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
 | `src/pages/workflow/WorkflowSettings/EditFlow/LoopProcess/index.tsx` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
 | `src/pages/workflow/WorkflowSettings/EditFlow/SubProcess/index.tsx` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
@@ -1215,7 +1215,7 @@
 | `src/pages/worksheet/views/GalleryView/components/AddGalleryCard.tsx` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
 | `src/pages/worksheet/views/HierarchyView/components/CountTip.tsx` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
 | `src/pages/worksheet/views/MapView/amap/utils/log.ts` | Strict 类型收口 | 补足可擦除的类型标注并保留产品执行行为 | 复核 0 Strict 诊断、生产 Babel 字节一致和语义差分 |
-| `src/pages/worksheet/views/MapView/components/PinMarker.tsx` | 工作表视图及单元格交互 | 沿用现有作用域和主题令牌，保留公开入口与移动端行为 | 复核悬停、触屏、深浅色和嵌入入口 |
+| `src/pages/worksheet/views/MapView/components/PinMarker.tsx` | 工作表视图及单元格交互 | 沿用现有作用域和主题令牌，保留公开入口与移动端行为 | 复核悬停、触屏、深浅色和嵌入入口。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/worksheet/views/MapView/components/ToolBar.tsx` | 工作表视图及单元格交互 | 沿用现有作用域和主题令牌，保留公开入口与移动端行为 | 复核悬停、触屏、深浅色和嵌入入口。Wave 12 清零存量 Strict 诊断，核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/worksheet/views/MapView/index.tsx` | 工作表视图及单元格交互 | 沿用现有作用域和主题令牌，保留公开入口与移动端行为 | 复核悬停、触屏、深浅色和嵌入入口 |
 | `src/pages/worksheet/views/ResourceView/ConTimegrid/RecordBlock.tsx` | 工作表视图及单元格交互 | 沿用现有作用域和主题令牌，保留公开入口与移动端行为 | 复核悬停、触屏、深浅色和嵌入入口 |
@@ -1256,7 +1256,7 @@
 | `src/components/pay/versionUpgrade/index.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
 | `src/components/pay/wechatPay/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/ming-ui/antd-components/Button/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
-| `src/ming-ui/components/MobilePersonalInfo/index.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
+| `src/ming-ui/components/MobilePersonalInfo/index.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/ming-ui/components/NewDateTimePicker/calender/style.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
 | `src/ming-ui/components/Skeleton/index.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
 | `src/ming-ui/components/Steps.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
@@ -1267,7 +1267,7 @@
 | `src/ming-ui/functions/alert/mobilePopups.spec.ts` | 按实际用途加载公开表单和移动浮层 | 保留同步 Toast、表单会话校验和首次打开触发点 | 复核普通填写、微信、多语、关闭和重复打开 |
 | `src/ming-ui/functions/dialogSelectColor/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/ming-ui/functions/dialogSelectIntegrationApi/index.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
-| `src/ming-ui/functions/dialogSelectWorksheet/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
+| `src/ming-ui/functions/dialogSelectWorksheet/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Admin/api/cloudApi/base.ts` | 收紧存量类型契约 | 采用可擦除的类型标注和既有领域类型 | 复核零 Strict 诊断、生产 Babel 输出及语义差分 |
 | `src/pages/Admin/app/globalVariable/components/OptionColumn.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/Admin/components/AppTransfer/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
@@ -1305,7 +1305,7 @@
 | `src/pages/AppSettings/components/ImportUpgrade/components/UpgradeStatus/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/AppSettings/components/Knowledge/api/knowledge.ts` | 收紧存量类型契约 | 采用可擦除的类型标注和既有领域类型 | 复核零 Strict 诊断、生产 Babel 输出及语义差分 |
 | `src/pages/AppSettings/components/Knowledge/api/knowledgeCollection.ts` | 收紧存量类型契约 | 采用可擦除的类型标注和既有领域类型 | 复核零 Strict 诊断、生产 Babel 输出及语义差分 |
-| `src/pages/AppSettings/components/Knowledge/components/CreateKnowledge/components/SheetSelector/index.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
+| `src/pages/AppSettings/components/Knowledge/components/CreateKnowledge/components/SheetSelector/index.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/AppSettings/components/Knowledge/components/CreateKnowledge/index.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/AppSettings/components/appBackupRestore/CreateAppBackupDialog.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/AppSettings/components/appBackupRestore/less/manageBackupFiles.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
@@ -1329,13 +1329,13 @@
 | `src/pages/Group/settingGroup/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/Mobile/AppHome/components/ApplicationBox/index.less` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
 | `src/pages/Mobile/Members/ChangeRole/redux/actions.ts` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
-| `src/pages/Mobile/Mingo/components/OverviewPopup.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
+| `src/pages/Mobile/Mingo/components/OverviewPopup.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Mobile/Mingo/core/style.ts` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
-| `src/pages/Mobile/MobileDraft/index.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
-| `src/pages/Mobile/MobileMyStatus/index.less` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
+| `src/pages/Mobile/MobileDraft/index.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/MobileMyStatus/index.less` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Mobile/Process/ProcessDelegation/TodoList.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
 | `src/pages/Mobile/Process/ProcessDelegation/index.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
-| `src/pages/Mobile/ProcessRecord/FunctionTemplateModal/index.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
+| `src/pages/Mobile/ProcessRecord/FunctionTemplateModal/index.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView。Wave 13 清零存量 Strict 诊断，核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
 | `src/pages/Mobile/ProcessRecord/OtherAction/index.less` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
 | `src/pages/Mobile/Record/addRecord.tsx` | 按渲染或交互加载记录与动画代码 | 保留组件触发条件和原始交互，缓存并合并并发加载 | 复核可重试加载、冷路由工厂去重和首包大小 |
 | `src/pages/Mobile/RecordList/View/CalendarView/components/IconDimension/index.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
@@ -1344,9 +1344,9 @@
 | `src/pages/Mobile/RelationRow/RelationAction.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
 | `src/pages/Mobile/RelationRow/redux/actions.spec.ts` | 修复跨请求及组件生命周期竞态 | 按请求、记录或实例校验更新，释放订阅并处理失败 | 回放乱序响应、重挂、取消、失败或重试 |
 | `src/pages/Mobile/RelationRow/redux/actions.ts` | 修复跨请求及组件生命周期竞态 | 按请求、记录或实例校验更新，释放订阅并处理失败 | 回放乱序响应、重挂、取消、失败或重试 |
-| `src/pages/Mobile/components/ChatCount/index.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
+| `src/pages/Mobile/components/ChatCount/index.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView。Wave 13 按需加载移动评论并更新明暗样式，核对 H5 记录组、评论交互和明暗样式 |
 | `src/pages/Mobile/components/RecordCardListDialog/index.tsx` | 按渲染或交互加载记录与动画代码 | 保留组件触发条件和原始交互，缓存并合并并发加载 | 复核可重试加载、冷路由工厂去重和首包大小 |
-| `src/pages/Mobile/components/RecordInfo/RecordAction/DoubleConfirm.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
+| `src/pages/Mobile/components/RecordInfo/RecordAction/DoubleConfirm.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Mobile/components/SelectJob/index.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
 | `src/pages/Mobile/components/SelectOrgRole/index.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
 | `src/pages/Mobile/components/SelectUser/index.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
@@ -1367,8 +1367,8 @@
 | `src/pages/Role/PortalCon/tabCon/UserCon/User/style.ts` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/Role/component/RoleSet/TooltipSetting/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 12 清零存量 Strict 诊断，核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/ScanQrUploadFile/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
-| `src/pages/Statistics/Charts/PivotTable/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
-| `src/pages/Statistics/PublicShare/index.tsx` | 修复跨请求及组件生命周期竞态 | 按请求、记录或实例校验更新，释放订阅并处理失败 | 回放乱序响应、重挂、取消、失败或重试 |
+| `src/pages/Statistics/Charts/PivotTable/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Statistics/PublicShare/index.tsx` | 修复跨请求及组件生命周期竞态 | 按请求、记录或实例校验更新，释放订阅并处理失败 | 回放乱序响应、重挂、取消、失败或重试。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Statistics/PublicShare/refresh.spec.ts` | 修复跨请求及组件生命周期竞态 | 按请求、记录或实例校验更新，释放订阅并处理失败 | 回放乱序响应、重挂、取消、失败或重试 |
 | `src/pages/Statistics/components/ChartAnalyse/components/PeriodTarget.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/Statistics/components/ChartSetting/components/RenameModal.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
@@ -1383,10 +1383,10 @@
 | `src/pages/chat/components/MyStatus/personalStatus.spec.ts` | 验证跨端兼容或交互边界 | 以独立夹具覆盖成功、失败或回退路径 | 核对确定性断言与对应生产行为 |
 | `src/pages/customPage/ConfigHeader.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/customPage/components/WidgetList/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
-| `src/pages/customPage/components/editWidget/Image/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮 |
+| `src/pages/customPage/components/editWidget/Image/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/customPage/components/editWidget/button/ButtonDisplay.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮 |
-| `src/pages/customPage/components/editWidget/carousel/Carousel.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮 |
-| `src/pages/customPage/components/editWidget/tabs/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮 |
+| `src/pages/customPage/components/editWidget/carousel/Carousel.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/customPage/components/editWidget/tabs/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/customPage/index.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/customPage/pageContent/index.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/embed/mingoEntry/EntryWidget.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
@@ -1394,21 +1394,21 @@
 | `src/pages/embed/mingoPlan/index.tsx` | 修复移动及受保护页面呈现 | 使用公共主题令牌、安全区与原生交互边界 | 复核横竖屏、触达尺寸、暗亮对比和旧 WebView |
 | `src/pages/feed/components/createFeed/style.css` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/feed/components/voteUpdater/voteUpdater.css` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
-| `src/pages/integration/Sidenav.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
+| `src/pages/integration/Sidenav.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/integration/apiIntegration/APIWrap/Item.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/integration/apiIntegration/ConnectWrap/content/AuthorizeToApp.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/integration/apiIntegration/ConnectWrap/style.ts` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/integration/apiIntegration/CustomLibrary/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
-| `src/pages/integration/apiIntegration/style.ts` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
-| `src/pages/integration/components/Card.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
-| `src/pages/integration/components/ConnectParam.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
+| `src/pages/integration/apiIntegration/style.ts` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/integration/components/Card.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 13 清零存量 Strict 诊断，核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/integration/components/ConnectParam.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/integration/dataIntegration/TaskCon/Disposition/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/EditCon/CellEdit/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/EditCon/Join.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
-| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/EditCon/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
+| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/EditCon/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/integration/dataIntegration/TaskCon/TaskHeader.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/integration/dataIntegration/components/FieldsMappingList/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
-| `src/pages/integration/dataIntegration/task/components/TaskList/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
+| `src/pages/integration/dataIntegration/task/components/TaskList/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/invoice/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/kc/common/AttachmentsPreview/actions/pdfSigning.spec.ts` | 修复跨请求及组件生命周期竞态 | 按请求、记录或实例校验更新，释放订阅并处理失败 | 回放乱序响应、重挂、取消、失败或重试 |
 | `src/pages/kc/common/AttachmentsPreview/previewHeader/CommonHeader/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
@@ -1481,14 +1481,14 @@
 | `src/pages/workflow/WorkflowSettings/Detail/Start/WebhookContent.tsx` | 修复跨请求及组件生命周期竞态 | 按请求、记录或实例校验更新，释放订阅并处理失败 | 回放乱序响应、重挂、取消、失败或重试 |
 | `src/pages/workflow/WorkflowSettings/Detail/components/SelectUserDropDown/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/workflow/WorkflowSettings/EditFlow/Agent/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
-| `src/pages/workflow/WorkflowSettings/EditFlow/Branch/index.tsx` | 收紧存量类型契约 | 采用可擦除的类型标注和既有领域类型 | 复核零 Strict 诊断、生产 Babel 输出及语义差分 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Branch/index.tsx` | 收紧存量类型契约 | 采用可擦除的类型标注和既有领域类型 | 复核零 Strict 诊断、生产 Babel 输出及语义差分。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/workflow/WorkflowSettings/EditFlow/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
-| `src/pages/workflow/WorkflowSettings/Header/index.tsx` | 修复跨请求及组件生命周期竞态 | 按请求、记录或实例校验更新，释放订阅并处理失败 | 回放乱序响应、重挂、取消、失败或重试 |
+| `src/pages/workflow/WorkflowSettings/Header/index.tsx` | 修复跨请求及组件生命周期竞态 | 按请求、记录或实例校验更新，释放订阅并处理失败 | 回放乱序响应、重挂、取消、失败或重试。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/workflow/WorkflowSettings/Header/listeners.spec.ts` | 修复跨请求及组件生命周期竞态 | 按请求、记录或实例校验更新，释放订阅并处理失败 | 回放乱序响应、重挂、取消、失败或重试 |
 | `src/pages/workflow/WorkflowSettings/ProcessConfig/index.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/workflow/apiV2/DataLimit.ts` | 收紧存量类型契约 | 采用可擦除的类型标注和既有领域类型 | 复核零 Strict 诊断、生产 Babel 输出及语义差分 |
 | `src/pages/workflow/apiV2/instance.ts` | 收紧存量类型契约 | 采用可擦除的类型标注和既有领域类型 | 复核零 Strict 诊断、生产 Babel 输出及语义差分 |
-| `src/pages/workflow/components/CodeSnippet/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
+| `src/pages/workflow/components/CodeSnippet/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/workflow/components/ExecDialog/components/AddApproveWay/index.tsx` | 收紧存量类型契约 | 采用可擦除的类型标注和既有领域类型 | 复核零 Strict 诊断、生产 Babel 输出及语义差分 |
 | `src/pages/workflow/components/SelectApiPackage/index.less` | 应用主题色、圆角和浮层规则 | 复用现有语义令牌并保留模块选择器边界 | 复核亮暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/worksheet/common/BatchEditRecord/BatchEditRecord.tsx` | 修复跨请求及组件生命周期竞态 | 按请求、记录或实例校验更新，释放订阅并处理失败 | 回放乱序响应、重挂、取消、失败或重试 |
@@ -1525,8 +1525,8 @@
 | `src/pages/worksheet/views/components/hierarchyRelateMultiSheet.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁 |
 | `src/pages/worksheetApi/index.tsx` | 统一界面图标、主题状态或类型契约 | 沿用原组件状态和公开导出，使用语义令牌或可擦除标注 | 复核交互、明暗主题及对应源码门禁。Wave 12 统一模块的语义图标和深浅色呈现，核对图标回退、对比度和视觉棘轮 |
 | `src/utils/inviteCommon.spec.ts` | 验证跨端兼容或交互边界 | 以独立夹具覆盖成功、失败或回退路径 | 核对确定性断言与对应生产行为 |
-| `src/utils/retryableComponent.spec.ts` | 按渲染或交互加载记录与动画代码 | 保留组件触发条件和原始交互，缓存并合并并发加载 | 复核可重试加载、冷路由工厂去重和首包大小 |
-| `src/utils/retryableComponent.tsx` | 按渲染或交互加载记录与动画代码 | 保留组件触发条件和原始交互，缓存并合并并发加载 | 复核可重试加载、冷路由工厂去重和首包大小 |
+| `src/utils/retryableComponent.spec.ts` | 按渲染或交互加载记录与动画代码 | 保留组件触发条件和原始交互，缓存并合并并发加载 | 复核可重试加载、冷路由工厂去重和首包大小。Wave 13 修复延迟组件失败状态，核对带占位配置的失败和重试 |
+| `src/utils/retryableComponent.tsx` | 按渲染或交互加载记录与动画代码 | 保留组件触发条件和原始交互，缓存并合并并发加载 | 复核可重试加载、冷路由工厂去重和首包大小。Wave 13 修复延迟组件失败状态，核对带占位配置的失败和重试 |
 | `src/utils/uploader/qiniuV1.spec.ts` | 验证跨端兼容或交互边界 | 以独立夹具覆盖成功、失败或回退路径 | 核对确定性断言与对应生产行为 |
 
 ## Wave 12 新增接缝
@@ -1539,7 +1539,7 @@
 | `scripts/spec-fixtures/chatSearchFixture.ts` | 缩短行为门禁与夹具等待 | 按真实消费复用解析并释放夹具连接，保留进程退出断言 | 核对六并发全量测试、失败样例与耗时 |
 | `scripts/spec-fixtures/editPrintLoader.ts` | 缩短行为门禁与夹具等待 | 按真实消费复用解析并释放夹具连接，保留进程退出断言 | 核对六并发全量测试、失败样例与耗时 |
 | `src/common/mdcss/themes/theme-dark.less` | 对齐公开表单与移动输入的深浅主题 | 使用公共语义色、表单主题和浮层令牌 | 复核主题切换、受保护入口、对比度与视觉审计 |
-| `src/common/preall.spec.ts` | 保护微信深色首帧及公开表单长短链 | 全部模板声明原生色系，移动与分享白名单首帧同步 | 核对 67 模板、14 同步入口、52 受保护入口及两种表单路径 |
+| `src/common/preall.spec.ts` | 保护微信深色首帧及公开表单长短链 | 全部模板声明原生色系，移动与分享白名单首帧同步 | 核对 67 模板、14 同步入口、52 受保护入口及两种表单路径。Wave 13 补齐独立页暗色首帧同步，核对 67 个模板的双色系声明及 22 个首帧主题脚本，保留公开表单启动时序 |
 | `src/components/Agent/ChatPanel.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/components/DateFilter/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/components/Form/DesktopForm/widgets/Relation/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
@@ -1555,7 +1555,7 @@
 | `src/components/Form/MobileForm/widgets/Dropdown/dropdown.tsx` | 对齐公开表单与移动输入的深浅主题 | 使用公共语义色、表单主题和浮层令牌 | 复核主题切换、受保护入口、对比度与视觉审计 |
 | `src/components/Form/MobileForm/widgets/Number/Numeric.tsx` | 对齐公开表单与移动输入的深浅主题 | 使用公共语义色、表单主题和浮层令牌 | 复核主题切换、受保护入口、对比度与视觉审计 |
 | `src/components/Form/MobileForm/widgets/Subtotal/index.tsx` | 对齐公开表单与移动输入的深浅主题 | 使用公共语义色、表单主题和浮层令牌 | 复核主题切换、受保护入口、对比度与视觉审计 |
-| `src/components/Form/components/WidgetsDesc.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
+| `src/components/Form/components/WidgetsDesc.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/components/Mingo/modules/AgentPromptGenBot/conifg.ts` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/components/Mingo/modules/AiActionChatBot/Header.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/components/addFriends/InviteFailedDialog.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
@@ -1574,7 +1574,7 @@
 | `src/ming-ui/components/TagTextarea/TagTextarea.less` | 收敛硬编码色值、圆角和模糊表面 | 沿用样式作用域并使用语义令牌 | 核对明暗状态、旧 WebView 和视觉棘轮 |
 | `src/ming-ui/components/VerifyPasswordConfirm.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/ming-ui/components/VerifyPasswordInput.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
-| `src/ming-ui/components/VertifyPasswordMoibile.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
+| `src/ming-ui/components/VertifyPasswordMoibile.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/ming-ui/functions/checkIsAppAdmin/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/ming-ui/functions/dialogSelectUser/GeneralSelect/css/result.less` | 收敛硬编码色值、圆角和模糊表面 | 沿用样式作用域并使用语义令牌 | 核对明暗状态、旧 WebView 和视觉棘轮 |
 | `src/ming-ui/functions/dialogSelectUser/GeneralSelect/style.less` | 收敛硬编码色值、圆角和模糊表面 | 沿用样式作用域并使用语义令牌 | 核对明暗状态、旧 WebView 和视觉棘轮 |
@@ -1636,7 +1636,7 @@
 | `src/pages/Mobile/CustomPage/redux/actions.ts` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/Mobile/CustomPage/redux/reducers.ts` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/Mobile/Mingo/components/ScrollToBottom.tsx` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容 |
-| `src/pages/Mobile/Mingo/components/SessionHistory/index.tsx` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容 |
+| `src/pages/Mobile/Mingo/components/SessionHistory/index.tsx` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Mobile/Mingo/components/Welcome.tsx` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容 |
 | `src/pages/Mobile/Process/Filter/SelectAllAppProcess.tsx` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容 |
 | `src/pages/Mobile/Process/Filter/SelectAppProcess.tsx` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容 |
@@ -1646,7 +1646,7 @@
 | `src/pages/Mobile/RecordList/GroupFilter/GroupFilterList.tsx` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容 |
 | `src/pages/Mobile/RecordList/QuickFilter/Inputs/Number.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/Mobile/RecordList/QuickFilter/QuickFilterSearch.tsx` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容 |
-| `src/pages/Mobile/RecordList/QuickFilter/Search.tsx` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容 |
+| `src/pages/Mobile/RecordList/QuickFilter/Search.tsx` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/Mobile/RecordList/View/DetailView/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/Mobile/RecordList/View/GalleryView/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/Mobile/RecordList/View/GunterView/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
@@ -1656,17 +1656,17 @@
 | `src/pages/Mobile/components/SelectJob/index.less` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容 |
 | `src/pages/Mobile/components/SelectOrgRole/index.less` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容 |
 | `src/pages/Mobile/components/SelectUser/index.less` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容 |
-| `src/pages/Mobile/components/socket/modalMessage.tsx` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容 |
+| `src/pages/Mobile/components/socket/modalMessage.tsx` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/PageHeader/AppNameHeader/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/PageHeader/AppPkgHeader/AppDetail/AppNavStyle/index.less` | 收敛硬编码色值、圆角和模糊表面 | 沿用样式作用域并使用语义令牌 | 核对明暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/PageHeader/AppPkgHeader/AppDetail/RoleSelect.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/PageHeader/AppPkgHeader/AppGroup/AppGroupIntro.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/PageHeader/AppPkgHeader/AppGroup/DelAppGroup.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/PageHeader/GlobalSearchHeader/index.less` | 收敛硬编码色值、圆角和模糊表面 | 沿用样式作用域并使用语义令牌 | 核对明暗状态、旧 WebView 和视觉棘轮 |
-| `src/pages/PageHeader/GlobalSearchHeader/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
+| `src/pages/PageHeader/GlobalSearchHeader/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/PageHeader/HubAndPluginHeader/index.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/PageHeader/NetManageHeader/index.less` | 收敛硬编码色值、圆角和模糊表面 | 沿用样式作用域并使用语义令牌 | 核对明暗状态、旧 WebView 和视觉棘轮 |
-| `src/pages/PageHeader/NetManageHeader/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
+| `src/pages/PageHeader/NetManageHeader/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/PageHeader/components/CommonUserHandle/HapAiDialog.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/PageHeader/components/CoordinationIcon/index.less` | 收敛硬编码色值、圆角和模糊表面 | 沿用样式作用域并使用语义令牌 | 核对明暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/PageHeader/components/IndexSide/index.less` | 收敛硬编码色值、圆角和模糊表面 | 沿用样式作用域并使用语义令牌 | 核对明暗状态、旧 WebView 和视觉棘轮 |
@@ -1682,7 +1682,7 @@
 | `src/pages/Role/PortalCon/components/SelectExDrop.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/Role/PortalCon/portalUser.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/Role/PortalCon/setting/BaseSet/style.ts` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
-| `src/pages/Role/PortalCon/setting/TextMessage.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
+| `src/pages/Role/PortalCon/setting/TextMessage.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/Statistics/ChartDialog/Header.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/Statistics/ChartDialog/index.less` | 收敛硬编码色值、圆角和模糊表面 | 沿用样式作用域并使用语义令牌 | 核对明暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/Statistics/components/ChartDesc/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
@@ -1720,10 +1720,10 @@
 | `src/pages/customPage/components/editWidget/richText/index.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/customPage/components/editWidget/subsection/index.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/customPage/components/editWidget/view/Preview.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
-| `src/pages/customPage/mobileLayout/index.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
+| `src/pages/customPage/mobileLayout/index.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/customPage/save.spec.ts` | 修复异步交互与生命周期边界 | 完成或拒绝均结算，隔离请求代次或当前操作的回调 | 回放网络失败、关闭、逆序响应与重试 |
 | `src/pages/customPage/util.ts` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
-| `src/pages/customPage/webLayout/index.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
+| `src/pages/customPage/webLayout/index.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/embed/mingoEntry/widgetEntry.ts` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容 |
 | `src/pages/embed/mingoPlan/PlanPage.tsx` | 兼容移动触屏、旧 WebView 和受保护入口 | 复用语义令牌、原生能力回退及既有入口边界 | 核对安全区、触达面积、深浅主题和源码兼容 |
 | `src/pages/feed/components/app/userFeed.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
@@ -1737,14 +1737,14 @@
 | `src/pages/globalSearch/components/TextHeightLine.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/integration/apiIntegration/APIWrap/Set.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/integration/apiIntegration/ConnectWrap/content/AccountList.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
-| `src/pages/integration/apiIntegration/ConnectWrap/content/Upgrade/UpgradeItemWrap.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
+| `src/pages/integration/apiIntegration/ConnectWrap/content/Upgrade/UpgradeItemWrap.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/integration/components/APICard.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/integration/components/ConnectAuth.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/integration/components/style.ts` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/components/EditFeildsName.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/integration/dataIntegration/components/configForm/index.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/integration/dataIntegration/dataMirror/components/OptionColumn.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
-| `src/pages/integration/dataIntegration/source/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
+| `src/pages/integration/dataIntegration/source/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/integration/integrationApi/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/kc/common/AttachmentsPreview/VideoPlayer/VideoPlayer.less` | 收敛硬编码色值、圆角和模糊表面 | 沿用样式作用域并使用语义令牌 | 核对明暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/kc/common/AttachmentsPreview/thumbnailItem/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
@@ -1768,14 +1768,14 @@
 | `src/pages/task/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/widgetConfig/Header/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/widgetConfig/components/Dropdown.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
-| `src/pages/widgetConfig/components/GeneratingHeader.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
+| `src/pages/widgetConfig/components/GeneratingHeader.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/widgetConfig/index.less` | 收敛硬编码色值、圆角和模糊表面 | 沿用样式作用域并使用语义令牌 | 核对明暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/widgetConfig/widgetDisplay/components/FieldRecycleBin.less` | 收敛硬编码色值、圆角和模糊表面 | 沿用样式作用域并使用语义令牌 | 核对明暗状态、旧 WebView 和视觉棘轮 |
 | `src/pages/widgetConfig/widgetDisplay/displayTabs/index.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/widgetConfig/widgetDisplay/displayTypes/relation.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/widgetConfig/widgetDisplay/displayTypes/split_line.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/widgetConfig/widgetList/draggableItem.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
-| `src/pages/widgetConfig/widgetList/index.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
+| `src/pages/widgetConfig/widgetList/index.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/common/SelectFnControl.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/widgetConfig/widgetSetting/components/OcrMap.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/widgetConfig/widgetSetting/components/RelateDetailInfo.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
@@ -1807,7 +1807,7 @@
 | `src/pages/workflow/WorkflowSettings/Detail/Start/DiscussContent.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/workflow/WorkflowSettings/Detail/components/PromptSound/index.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
 | `src/pages/workflow/WorkflowSettings/EditFlow/components/CreateNodeDialog.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
-| `src/pages/workflow/WorkflowSettings/EditFlow/components/NodeWrap.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/components/NodeWrap.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/workflow/WorkflowSettings/EditFlow/components/WhiteNode.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/workflow/WorkflowSettings/EditFlow/components/WorksheetMessage.tsx` | 清零存量 Strict 诊断 | 采用可擦除的类型标注，保留现有运行时行为 | 核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价 |
 | `src/pages/workflow/WorkflowSettings/Header/HistoryVersion.tsx` | 统一模块的语义图标和深浅色呈现 | 保留业务状态，替换失效类名并复用已有主题令牌 | 核对图标回退、对比度和视觉棘轮 |
@@ -1863,6 +1863,321 @@
 | `scripts/verifyWebpackAssets.spec.ts` | 核验两种压缩器生成的异步 CSS 映射 | 识别变量与内联标记图，并拒绝不可解析或悬空的映射 | 复核三套真实运行时和缺失样式负例 |
 | `scripts/verifyWebpackAssets.ts` | 核验两种压缩器生成的异步 CSS 映射 | 识别变量与内联标记图，并拒绝不可解析或悬空的映射 | 复核三套真实运行时和缺失样式负例 |
 | `src/pages/FormSet/containers/FormIndexSetting.spec.ts` | 对齐四轨交叉覆盖的历史回归夹具 | 保留历史行为和两档已验契约，单独核对已批准的半径、主题订阅或 WebView 变化 | 复核挂载卸载、范围内 Babel 字节等价及兼容初始化 |
+
+## Wave 13 新增接缝
+
+既有路径的 Wave 13 改动记在原登记行。
+
+| 路径 | 接缝 | 处理方式 | 上游合并后复核 |
+| --- | --- | --- | --- |
+| `scripts/spec-fixtures/printItemLoader.ts` | 同步打印测试依赖的规则夹具摘要 | 保留 SHA-256 校验并沿用真实规则模块 | 核对打印行、菜单和打印控制器的全部原断言 |
+| `scripts/spec-fixtures/ruleActionLoader.ts` | 适配业务图标迁移后的测试夹具 | 补齐共享图标测试桩及历史预期元素 | 保留业务断言、完整渲染树和逐字节比较 |
+| `src/components/AppSandbox/dataSync/DataSyncSettings.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/components/Form/DesktopForm/components/DeskFormWidget.tsx` | 缩减公开表单首填体积 | 沿用既有字段、端别和分区条件按需加载，表单请求与启动并发 | 核对端别首填、分块失败重试和 gzip 预算 |
+| `src/components/Form/DesktopForm/components/FormLabel.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/components/Form/DesktopForm/index.tsx` | 缩减公开表单首填体积 | 沿用既有字段、端别和分区条件按需加载，表单请求与启动并发 | 核对端别首填、分块失败重试和 gzip 预算 |
+| `src/components/Form/DesktopForm/style.ts` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/components/Form/DesktopForm/widgets/BarCode/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/components/Form/DesktopForm/widgets/Dropdown/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/components/Form/DesktopForm/widgets/Email/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/components/Form/DesktopForm/widgets/ID/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/components/Form/DesktopForm/widgets/Location/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/components/Form/DesktopForm/widgets/RelationSearch/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/components/Form/DesktopForm/widgets/Subtotal/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/components/Form/DesktopForm/widgets/Textarea/index.tsx` | 缩减公开表单首填体积 | 沿用既有字段、端别和分区条件按需加载，表单请求与启动并发 | 核对端别首填、分块失败重试和 gzip 预算 |
+| `src/components/Form/DesktopForm/widgets/index.ts` | 缩减公开表单首填体积 | 沿用既有字段、端别和分区条件按需加载，表单请求与启动并发 | 核对端别首填、分块失败重试和 gzip 预算 |
+| `src/components/Form/MobileForm/components/MobileFormWidget.tsx` | 缩减公开表单首填体积 | 沿用既有字段、端别和分区条件按需加载，表单请求与启动并发 | 核对端别首填、分块失败重试和 gzip 预算 |
+| `src/components/Form/MobileForm/components/MobileWidgetSection.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/components/Form/MobileForm/index.tsx` | 缩减公开表单首填体积 | 沿用既有字段、端别和分区条件按需加载，表单请求与启动并发 | 核对端别首填、分块失败重试和 gzip 预算 |
+| `src/components/Form/MobileForm/widgets/BarCode/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/components/Form/MobileForm/widgets/Dropdown/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/components/Form/MobileForm/widgets/OrgRole/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/components/Form/MobileForm/widgets/RichText/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/components/Form/MobileForm/widgets/Textarea/index.tsx` | 缩减公开表单首填体积 | 沿用既有字段、端别和分区条件按需加载，表单请求与启动并发 | 核对端别首填、分块失败重试和 gzip 预算 |
+| `src/components/Form/MobileForm/widgets/index.ts` | 缩减公开表单首填体积 | 沿用既有字段、端别和分区条件按需加载，表单请求与启动并发 | 核对端别首填、分块失败重试和 gzip 预算 |
+| `src/components/Form/components/TextMarkdown.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/components/Form/components/WidgetsVerifyCode.lifecycle.spec.ts` | 修复异步交互状态与资源清理 | 沿用请求、订阅或视图生命周期验证当前操作 | 核对失败和重试、逆序响应与卸载清理 |
+| `src/components/Form/components/WidgetsVerifyCode.tsx` | 修复异步交互状态与资源清理 | 沿用请求、订阅或视图生命周期验证当前操作 | 核对失败和重试、逆序响应与卸载清理 |
+| `src/components/Form/core/DataFormat.debounce.spec.ts` | 修复异步交互状态与资源清理 | 沿用请求、订阅或视图生命周期验证当前操作 | 核对失败和重试、逆序响应与卸载清理 |
+| `src/components/Form/core/DataFormat.ts` | 修复异步交互状态与资源清理 | 沿用请求、订阅或视图生命周期验证当前操作 | 核对失败和重试、逆序响应与卸载清理 |
+| `src/components/Form/retryableFormWidget.tsx` | 缩减公开表单首填体积 | 沿用既有字段、端别和分区条件按需加载，表单请求与启动并发 | 核对端别首填、分块失败重试和 gzip 预算 |
+| `src/components/Mingo/ChatBot/components/ChatItemList.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/components/Mingo/modules/shared/MingoChatHistory.spec.ts` | 适配业务图标迁移后的测试夹具 | 补齐共享图标测试桩及历史预期元素 | 保留业务断言、完整渲染树和逐字节比较 |
+| `src/components/comment/FileList.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/components/kc/layerMain.css` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/ming-ui/antd-components/Cascader/index.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/ming-ui/components/CardNav.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/ming-ui/components/MdAntDatePicker.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/ming-ui/components/MdAntDateRangePicker.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/ming-ui/components/MdAntTimePicker.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/ming-ui/components/MobileConfirmPopup/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/ming-ui/components/MobileRadio.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/ming-ui/components/MobileSearch/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/ming-ui/components/ScrollView/index.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/ming-ui/components/antNotification/index.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/ming-ui/components/less/Switch.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/ming-ui/components/less/multidropdownpills.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Admin/app/appManagement/modules/AppDisplay.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Admin/app/appManagement/modules/SelectApp.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Admin/app/appManagement/modules/index.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Admin/app/exclusiveComp/component/AddWorkflowDialog.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Admin/app/exclusiveComp/component/Status.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Admin/app/exclusiveComp/index.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Admin/app/exclusiveComp/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Admin/app/globalVariable/components/GlobalVarTable.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Admin/app/useAnalytics/components/ByApp/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Admin/components/CustomTableCom/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Admin/components/WorkHandoverDialog/index.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Admin/homePage/config.ts` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Admin/integration/platformIntegration/feishu/feishuSyncCourse/feishuSyncCourse.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Admin/integration/platformIntegration/welink/welinkSyncCourse/welinkSyncCourse.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Admin/integration/platformIntegration/workwx/components/ChartSetting/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Admin/integration/platformIntegration/workwx/components/InterfaceLicense/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Admin/integration/thirdpartyApp/components/ConfigScopeDrawer.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Admin/organization/roleAuth/roleList/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Admin/organization/systemSetting/component/CloseNet.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Admin/organization/systemSetting/component/ProjectInfo/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Admin/security/account/contactsHidden/actions/action.ts` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Admin/user/membersDepartments/structure/components/dialogSettingInviteRules/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Admin/user/membersDepartments/structure/modules/dialogBatchEdit/index.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Admin/user/reportRelation/components/item.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/AppHomepage/AppCenter/components/AppGrid.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/AppHomepage/AppCenter/components/AppGroupSkeleton.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/AppHomepage/AppCenter/components/AppStatus.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/AppHomepage/AppCenter/components/CreateAppEntryDialog.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/AppHomepage/AppCenter/components/CreateFirstApp.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/AppHomepage/AppCenter/components/HomeSetting.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/AppHomepage/AppCenter/components/SearchInput.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/AppSandbox/components/BatchPublishPage/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/AppSettings/components/AllOptionList/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/AppSettings/components/ImportUpgrade/components/UpgradeDetail/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/AppSettings/components/ImportUpgrade/components/UpgradeFileList/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/AppSettings/components/ImportUpgrade/components/UpgradeItemWrap/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/AppSettings/components/ImportUpgrade/components/UpgradeProcess/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/AppSettings/components/ImportUpgrade/components/UpgradeSelectApp/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/AppSettings/components/ImportUpgrade/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/AppSettings/components/Knowledge/components/Button/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/AppSettings/components/Knowledge/components/EnhanceInfo/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/AppSettings/components/Knowledge/components/Guide/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/AppSettings/components/Knowledge/components/KnowledgeDetail/components/KnowledgeWorksheet/core/hooks.ts` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/WorkflowNode.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/AuthService/authLogin/authDingDing/index.ts` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/AuthService/authLogin/authWorkwx/index.ts` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/AuthService/components/Header.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/AuthService/components/companyDrop.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/AuthService/portalAccount/Container/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/AuthService/portalAccount/FindPassWord/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/AuthService/portalAccount/Info.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/AuthService/portalAccount/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/AuthService/sso/index.ts` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Chatbot/PublicShare/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/FormExtend/PublicWorksheetConfig/ConfigPanel.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/FormExtend/PublicWorksheetConfig/PublicConfig/DataCollectionSettings.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/FormExtend/PublicWorksheetConfig/components/Logo.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/FormSet/components/columnRules/ColumnRulesCon.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/FormSet/components/columnRules/EditBox.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/FormSet/components/columnRules/actionDropdown/ActionDropDown.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/FormSet/components/columnRules/actionDropdown/ActionDropDown.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/FormSet/components/columnRules/config.spec.ts` | 适配业务图标迁移后的测试夹具 | 补齐共享图标测试桩及历史预期元素 | 保留业务断言、完整渲染树和逐字节比较 |
+| `src/pages/FormSet/components/editPrint.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/FormSet/containers/SubmitFormSetting/style.ts` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/Group/settingGroup/QrPopup.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/CustomPage/WidgetDisplay.tsx` | 缩减 H5 首包与冷路由组 | 按实际分支下载交互组件并维持既有实例和首行渲染 | 核对初始组与直接路由组工厂、路由大小和打开后交互 |
+| `src/pages/Mobile/CustomPage/requestLifecycle.spec.ts` | 修复异步交互状态与资源清理 | 沿用请求、订阅或视图生命周期验证当前操作 | 核对失败和重试、逆序响应与卸载清理 |
+| `src/pages/Mobile/Enterprise/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/Members/Apply/index.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/Members/ChangeRole/index.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/Process/Filter/Users.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/Process/Filter/styled.ts` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/RecordList/GroupFilter/SlideGroupFilter.tsx` | 缩减 H5 首包与冷路由组 | 按实际分支下载交互组件并维持既有实例和首行渲染 | 核对初始组与直接路由组工厂、路由大小和打开后交互 |
+| `src/pages/Mobile/RecordList/MobileSheetContext.ts` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Mobile/RecordList/QuickFilter/Inputs/DateTime.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/RecordList/QuickFilter/Inputs/Options.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/RecordList/QuickFilter/Inputs/Text.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/RecordList/QuickFilter/Inputs/Time.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/RecordList/RecordCard/index.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/RecordList/RecordCard/index.tsx` | 缩减 H5 首包与冷路由组 | 按实际分支下载交互组件并维持既有实例和首行渲染 | 核对初始组与直接路由组工厂、路由大小和打开后交互 |
+| `src/pages/Mobile/RecordList/SheetRows/EmptyRows.tsx` | 缩减 H5 首包与冷路由组 | 按实际分支下载交互组件并维持既有实例和首行渲染 | 核对初始组与直接路由组工厂、路由大小和打开后交互 |
+| `src/pages/Mobile/RecordList/View/MapView/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Mobile/RecordList/loadOnOpen.tsx` | 缩减 H5 首包与冷路由组 | 按实际分支下载交互组件并维持既有实例和首行渲染 | 核对初始组与直接路由组工厂、路由大小和打开后交互 |
+| `src/pages/Mobile/RecordList/mobile.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Mobile/components/AppPermissions/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/components/Chart/Filter.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/components/GroupByControl/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Mobile/components/RecordInfo/RecordAction/CustomButtons.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/components/RecordInfo/RecordForm.tsx` | 缩减 H5 首包与冷路由组 | 按实际分支下载交互组件并维持既有实例和首行渲染 | 核对初始组与直接路由组工厂、路由大小和打开后交互 |
+| `src/pages/Mobile/components/SelectAppDialog/index.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Mobile/components/SingleView/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Mobile/components/TabBar/index.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/NewRecord/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/PageHeader/AppPkgHeader/AppDetail/EditIntro.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/PageHeader/AppPkgHeader/AppDetail/EditorDiaLogContent/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/PageHeader/components/IndexSide/Content.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/Personal/enterprise/modules/EditCardInfo.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Personal/personalAccessToken/index.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/Personal/privatekey/privatekey.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/Print/components/Header/index.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Print/components/SideBar/index.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/PublicQuery/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/PublicQuery/publicquery.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/PublicWorksheet/action.spec.ts` | 缩减公开表单首填体积 | 沿用既有字段、端别和分区条件按需加载，表单请求与启动并发 | 核对端别首填、分块失败重试和 gzip 预算 |
+| `src/pages/Role/AppRoleCon/UserCon/RoleNav/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Role/AppRoleCon/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Role/PortalCon/components/CopyRoleDialog.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Role/PortalCon/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Role/component/RolePermissions/RoleNav.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Role/component/RoleSet/SettingForm.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/ScanQrUploadFile/Attachments.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/ScanQrUploadFile/ScanQrUploadFile.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/ScanQrUploadFile/Signature.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Statistics/components/ChartStyle/components/BgPicker/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/Statistics/components/ChartStyle/components/DataFilter.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Statistics/components/DataSource/components/CalculateControlItem.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/Statistics/components/DataSource/components/SheetModal.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/agent/HistorySide.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/calendar/modules/calendarDetail/container/CalendarHeader.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/calendar/modules/calendarDetail/lib/css/recurUpdate.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/chat/components/Inbox/components/wrappedComp/systemMessage.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/chat/components/Message/CardMessage/index.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/chat/components/Message/TextMessage/index.tsx` | 缩减桌面首包 | 将解析、校验或可见子区域留在实际消费边界 | 核对桌面 gzip 预算、可见态加载和原调用契约 |
+| `src/pages/chat/components/Message/TextMessage/parseMessageContent.ts` | 缩减桌面首包 | 将解析、校验或可见子区域留在实际消费边界 | 核对桌面 gzip 预算、可见态加载和原调用契约 |
+| `src/pages/chat/components/Message/VideoMessage/index.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/chat/components/MyStatus/CustomDatePicker.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/chat/components/MyStatus/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/chat/containers/ChatList/index.tsx` | 缩减桌面首包 | 将解析、校验或可见子区域留在实际消费边界 | 核对桌面 gzip 预算、可见态加载和原调用契约 |
+| `src/pages/chat/containers/ChatList/lazyRegions.spec.ts` | 缩减桌面首包 | 将解析、校验或可见子区域留在实际消费边界 | 核对桌面 gzip 预算、可见态加载和原调用契约 |
+| `src/pages/chat/containers/MessageView/index.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/chat/containers/SessionList/index.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/chat/containers/SessionList/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/chat/utils/index.ts` | 缩减桌面首包 | 将解析、校验或可见子区域留在实际消费边界 | 核对桌面 gzip 预算、可见态加载和原调用契约 |
+| `src/pages/chat/utils/messageText.ts` | 缩减桌面首包 | 将解析、校验或可见子区域留在实际消费边界 | 核对桌面 gzip 预算、可见态加载和原调用契约 |
+| `src/pages/customPage/components/WidgetContent/Tools/RichText.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/customPage/components/editWidget/button/BtnName.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/customPage/components/editWidget/filter/Preview.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/feed/components/post/postComponent/editShareScope/style.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/feed/components/post/postComponent/voteContent/voteContent.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/feed/components/post/postDetails/detailStyle.css` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/globalSearch/components/FilterPosition.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/integration/apiIntegration/APIWrap/Card.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/integration/apiIntegration/APIWrap/Cite.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/integration/apiIntegration/APIWrap/Log.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/integration/apiIntegration/ConnectList/ImportDialog.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/integration/apiIntegration/ConnectList/List.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/integration/apiIntegration/ConnectList/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/integration/apiIntegration/ConnectWrap/content/APIList.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/integration/apiIntegration/ConnectWrap/content/TokenLog/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/integration/apiIntegration/ConnectWrap/content/Upgrade/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/integration/apiIntegration/CustomLibrary/Apply.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/integration/components/ConnectAvator.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/integration/components/LogDrawer.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/integration/components/PublishDialog.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/EditCon/Union.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/integration/dataIntegration/components/SourceSelectModal/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/integration/dataIntegration/components/configForm/SSHConnect.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/invoice/constant.ts` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/kc/components/KcListHeader.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/kc/folderShare/css/style.less` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/mingo/PublicShare/Header.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/mingo/common/Header.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/plugin/pluginComponent/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/task/components/folderTemplate/folderTemplate.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/task/components/folderTemplate/less/folderTemplate.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/styled/common.ts` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/util/setting.ts` | 缩减桌面首包 | 将解析、校验或可见子区域留在实际消费边界 | 核对桌面 gzip 预算、可见态加载和原调用契约 |
+| `src/pages/widgetConfig/util/verifyInfo.spec.ts` | 缩减桌面首包 | 将解析、校验或可见子区域留在实际消费边界 | 核对桌面 gzip 预算、可见态加载和原调用契约 |
+| `src/pages/widgetConfig/util/verifyInfo.ts` | 缩减桌面首包 | 将解析、校验或可见子区域留在实际消费边界 | 核对桌面 gzip 预算、可见态加载和原调用契约 |
+| `src/pages/widgetConfig/widgetDisplay/displayTabs/displayCollapse.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/widgetDisplay/displayTabs/displayTile.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/widgetDisplay/displayTabs/tabHeader.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/widgetDisplay/widgetDisplay.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/SelectFields.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/ChatBot/AutoHeightInput.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/ChatBot/UploadImage.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/widgetSetting/components/OptionList/Options.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/widgetSetting/components/SearchWorksheet/SearchWorksheetDialog.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetColor.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/RelateConfig.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetStyle/RelateStyle.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetVerify/InputValue.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetVerify/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/widgetSetting/components/formula/DateCalcPicker.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/widgetSetting/components/formula/FnList.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/widgetConfig/widgetSetting/settings/cascader.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/widgetSetting/settings/drop_down.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/widgetConfig/widgetSetting/settings/sheet_field.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/widgetConfig/widgetSetting/settings/split_line.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/workflow/MyProcess/TodoEntrust/TodoEntrustModal.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/workflow/MyProcess/countLifecycle.spec.ts` | 修复异步交互状态与资源清理 | 沿用请求、订阅或视图生命周期验证当前操作 | 核对失败和重试、逆序响应与卸载清理 |
+| `src/pages/workflow/WorkflowList/components/MsgTemplate/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/workflow/WorkflowList/components/WorkflowMonitor/EarlyWarningDialog.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/workflow/WorkflowSettings/Detail/Formula/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/workflow/WorkflowSettings/Detail/PBC/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/workflow/WorkflowSettings/Detail/Start/CustomAction.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/DetailFooter/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/FilterAndSort/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/FnList/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/KeyPairs/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/SelectAuthAccount/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/SelectNodeObject/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/TransferTriggerUser/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/WriteFields/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/ApprovalProcess/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Branch/index.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/CC/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Message/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/PBC/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Template/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Write/index.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/components/CopyNode.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/components/MembersName.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/components/NodeOperate.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/components/SimplifyNode.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/components/Thumbnail.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/workflow/components/selectPBPDialog/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/common/CreateCustomBtn/components/DoubleConfirmDialog.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/common/PrintQrBarCode/print.ts` | 修复异步交互状态与资源清理 | 沿用请求、订阅或视图生命周期验证当前操作 | 核对失败和重试、逆序响应与卸载清理 |
+| `src/pages/worksheet/common/PrintQrBarCode/renderImport.spec.ts` | 修复异步交互状态与资源清理 | 沿用请求、订阅或视图生命周期验证当前操作 | 核对失败和重试、逆序响应与卸载清理 |
+| `src/pages/worksheet/common/Sheet/QuickFilter/Filters.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/common/Sheet/SheetContext.ts` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/common/Trash/AppTrash.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/common/Trash/BaseTrash.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/common/ViewConfig/components/SelectStartOrEndControl/SelectStartOrEndGroups.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/common/ViewConfig/components/SideNav.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/common/ViewConfig/components/TableSet.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/SysBtn.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/config.ts` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/common/ViewConfig/style.ts` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/common/WorkSheetFilter/components/contents/Users.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ConfigControl/DropDownItem.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/common/WorksheetDraft/WorksheetDraftOperate.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/common/WorksheetDraft/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/common/newRecord/MobileNewRecord/components/CompositeInput/ConfirmAction.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/common/newRecord/MobileNewRecord/components/CompositeInput/ImageCard.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/common/newRecord/MobileNewRecord/components/VoiceToText/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/common/newRecord/MobileNewRecord/index.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/common/recordInfo/RecordEditLock.polling.spec.ts` | 修复异步交互状态与资源清理 | 沿用请求、订阅或视图生命周期验证当前操作 | 核对失败和重试、逆序响应与卸载清理 |
+| `src/pages/worksheet/common/recordInfo/RecordEditLock.tsx` | 修复异步交互状态与资源清理 | 沿用请求、订阅或视图生命周期验证当前操作 | 核对失败和重试、逆序响应与卸载清理 |
+| `src/pages/worksheet/common/recordInfo/RecordInfoContext.ts` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/components/CellControls/Level.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/components/CellControls/Switch.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/components/RelateRecordDropdown/AutoWidthInput.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/components/ViewItems/viewDisplayMenu.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/components/WorksheetRecordLog/enum.ts` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/components/WorksheetTable/util.ts` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/hooks/useButtonStatusOfRows.ts` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/hooks/userVerticalTableWidth.ts` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/pages/WorksheetRowEdit/index.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
+| `src/pages/worksheet/views/CalendarView/saveLifecycle.spec.ts` | 修复异步交互状态与资源清理 | 沿用请求、订阅或视图生命周期验证当前操作 | 核对失败和重试、逆序响应与卸载清理 |
+| `src/pages/worksheet/views/CustomWidgetView/Abnormal.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/views/HierarchyView/components/SortableNode.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/pages/worksheet/views/HierarchyView/components/TreeNode.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/views/ViewContext.ts` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
+| `src/pages/worksheet/views/components/createRecord.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/router/index.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/socket/index.less` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
+| `src/utils/controlCommon.ts` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
 
 ## 单入口验收与版本回退
 

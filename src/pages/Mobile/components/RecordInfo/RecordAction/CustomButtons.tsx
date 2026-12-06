@@ -12,14 +12,14 @@ const BtnCon = styled.div`
   display: flex;
   align-items: center;
   justify-content: left;
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
   padding: 0 10px;
   box-sizing: border-box;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   .opcIcon {
-    color: rgba(117, 117, 117, 0.5) !important;
+    color: var(--color-text-tertiary) !important;
   }
   &.disabled {
     background-color: var(--color-background-secondary) !important;
@@ -143,7 +143,7 @@ export default class CustomButtons extends Component<any, any> {
   renderGroupButton = button => {
     const { classNames, btnDisable = {} } = this.props;
     const disabled = btnDisable[button.btnId] || button.disabled;
-    const iconColor = button.iconColor || '#757575';
+    const iconColor = button.iconColor || 'var(--color-text-secondary)';
 
     return (
       <BtnCon
@@ -268,7 +268,7 @@ export default class CustomButtons extends Component<any, any> {
               url={btn.iconUrl}
               fill={
                 btnDisable[btn.btnId] || btn.disabled
-                  ? 'rgba(117, 117, 117, 0.5)'
+                  ? 'var(--color-text-disabled)'
                   : btn.color && btn.color !== 'transparent'
                     ? getButtonColor(btn.color).color
                     : 'var(--color-text-title)'

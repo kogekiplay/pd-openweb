@@ -138,10 +138,13 @@ export default class SortableRecordItem extends Component<any, any> {
     const draw = SVG(`svg-${view.viewId}${pathId.join('-')}-${uniqId}`).size('100%', '100%');
 
     if (advancedSetting.hierarchyViewConnectLine === '1' || isStraightLine) {
-      draw.polyline([start, straightLineInflection, end]).stroke({ width: 2, color: '#d3d3d3' }).fill('none');
+      draw
+        .polyline([start, straightLineInflection, end])
+        .stroke({ width: 2, color: 'var(--color-border-tertiary)' })
+        .fill('none');
     } else {
       const linePath = ['M', ...start, 'Q', ...controlPoint, ...end].join(' ');
-      draw.path(linePath).stroke({ width: 2, color: '#d3d3d3' }).fill('none');
+      draw.path(linePath).stroke({ width: 2, color: 'var(--color-border-tertiary)' }).fill('none');
     }
 
     if (this.isFirstSkip) this.isFirstSkip = false;

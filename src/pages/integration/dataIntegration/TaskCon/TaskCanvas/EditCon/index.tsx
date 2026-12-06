@@ -53,7 +53,7 @@ const Wrap = styled.div`
       // width: 224px;
       height: 72px;
       border: 1px solid var(--color-border-secondary);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       padding: var(--space-4) var(--space-3);
       .iconCon {
         width: 40px;

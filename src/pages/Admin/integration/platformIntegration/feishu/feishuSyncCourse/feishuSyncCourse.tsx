@@ -20,9 +20,16 @@ const PlatformName: Record<string, string> = {
 };
 
 export default class WorkwxSyncCourse extends React.Component<any, any> {
+  declare props: Readonly<
+    { match: { params: { projectId: string; apkId?: string | undefined } } } & Record<string, ApiPayload>
+  >;
+  declare state: Readonly<
+    { loading: boolean; type: ApiPayload; position: ApiPayload; scanSafeDomain: string } & Record<string, ApiPayload>
+  >;
+
   declare syncApprovalRef: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: WorkwxSyncCourse['props']) {
     super(props);
     this.state = {
       loading: true,
@@ -61,7 +68,7 @@ export default class WorkwxSyncCourse extends React.Component<any, any> {
     });
   }
 
-  override shouldComponentUpdate(_nextProps, nextState) {
+  override shouldComponentUpdate(_nextProps: WorkwxSyncCourse['props'], nextState: WorkwxSyncCourse['state']) {
     return compareProps(this.state, nextState);
   }
 

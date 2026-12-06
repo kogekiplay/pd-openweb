@@ -6,7 +6,14 @@ import { Checkbox, Dialog, Icon, ScrollView } from 'ming-ui';
 import EmptyStatus from '../../components/Empty';
 import './index.less';
 
+interface MessageTemplate extends Record<string, ApiPayload> {
+  id: string;
+  status?: number | undefined;
+}
+
 export default class MsgTemplate extends Component<any, any> {
+  declare state: Readonly<{ data: MessageTemplate[] } & Record<string, ApiPayload>>;
+
   declare pending: boolean | undefined;
 
   static override propTypes = {
@@ -15,7 +22,7 @@ export default class MsgTemplate extends Component<any, any> {
   static defaultProps = {
     closeLayer: () => {},
   };
-  constructor(props) {
+  constructor(props: MsgTemplate['props']) {
     super(props);
     this.state = {
       messageTemplateIds: [],
@@ -38,7 +45,7 @@ export default class MsgTemplate extends Component<any, any> {
     const para = { companyId, pageIndex, pageSize, isAsc, sortId };
 
     if (haveMoreData && !this.pending) {
-      api(para).then(res => {
+      api(para).then((res: ApiPayload) => {
         this.pending = false;
         data = pageIndex === 1 ? res : data.concat(res);
         this.setState({
@@ -80,12 +87,12 @@ export default class MsgTemplate extends Component<any, any> {
     );
   };
 
-  handleDelete = messageTemplateIds => {
+  handleDelete = (messageTemplateIds: string[]) => {
     const { deleteSMSTemplate } = this.props;
     let { data = [] } = this.state;
     deleteSMSTemplate({
       messageTemplateIds,
-    }).then(res => {
+    }).then((res: boolean) => {
       if (res) {
         let result = data.filter(item => !_.includes(messageTemplateIds, item.id));
         this.setState({ data: result });

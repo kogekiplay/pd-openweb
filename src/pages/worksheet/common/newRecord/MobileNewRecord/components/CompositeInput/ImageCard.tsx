@@ -5,7 +5,7 @@ const Con = styled.div`
   position: relative;
   width: 130px;
   height: 80px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border-primary);
   overflow: hidden;
   flex-shrink: 0;
@@ -26,7 +26,7 @@ const Con = styled.div`
     justify-content: center;
     width: 100%;
     height: 100%;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     color: var(--color-text-secondary);
     font-size: var(--font-xs);
   }

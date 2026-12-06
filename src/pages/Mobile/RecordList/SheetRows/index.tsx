@@ -4,19 +4,25 @@ import { bindActionCreators } from 'redux';
 import { SpinLoading } from 'antd-mobile';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { Icon, LoadDiv, PullToRefreshWrapper, ScrollView } from 'ming-ui';
+import { LoadDiv, PullToRefreshWrapper, ScrollView } from 'ming-ui';
 import type { ScrollViewHandle } from 'ming-ui/components/ScrollView';
-import { RecordInfoModal } from 'mobile/Record';
 import RecordCardIO from 'mobile/RecordList/RecordCard/RecordCardIO';
 import GroupByControl from 'src/pages/Mobile/components/GroupByControl';
 import type { RootState } from 'src/redux/types';
+import type { RecordRow } from 'src/utils/controlTypes';
 import { browserIsMobile, pathCompletion } from 'src/utils/common';
 import RegExpValidator from 'src/utils/expression';
 import { addBehaviorLog } from 'src/utils/project';
 import { getGroupControlId } from 'src/utils/worksheet';
+import loadOnOpen from '../loadOnOpen';
 import * as actions from '../redux/actions';
-import withoutRows from './assets/withoutRows.png';
 import './index.less';
+
+const RecordInfoModal = loadOnOpen(
+  async () => ({ default: (await import('mobile/Record')).RecordInfoModal }),
+  props => Boolean(props.visible),
+  () => <SpinLoading />,
+);
 
 class SheetRows extends Component<any, any> {
   declare intervalId: NodeJS.Timeout | null | undefined;
@@ -63,7 +69,7 @@ class SheetRows extends Component<any, any> {
     this.props.changePageIndex(1);
   };
 
-  renderRow = item => {
+  renderRow = (item, renderImmediately = false) => {
     const {
       worksheetControls,
       base,
@@ -83,6 +89,7 @@ class SheetRows extends Component<any, any> {
       <RecordCardIO
         key={item.rowid}
         colNum={colNum}
+        renderImmediately={renderImmediately}
         data={item}
         view={view}
         appId={base.appId}
@@ -217,7 +224,7 @@ class SheetRows extends Component<any, any> {
             {isGroup ? (
               this.renderGroupContent()
             ) : (
-              <div className="rowWrap">{currentSheetRows.map(item => this.renderRow(item))}</div>
+              <div className="rowWrap">{currentSheetRows.map((item: RecordRow, index: number) => this.renderRow(item, index === 0))}</div>
             )}
             {sheetView.isMore ? (
               <div className="flexRow justifyContentCenter">
@@ -256,35 +263,8 @@ class SheetRows extends Component<any, any> {
   }
 }
 
-export interface WithoutRowsProps {
-  text: string;
-  onRefresh?: (() => void) | undefined;
-  children?: React.ReactNode | undefined;
-}
-
-export const WithoutRows = (props: WithoutRowsProps) => {
-  return (
-    <div className="withoutRows">
-      <div className="withoutRowsContent flexColumn alignItemsCenter justifyContentCenter h100">
-        <img className="img mBottom10" src={withoutRows} />
-        <div className="text">{props.text}</div>
-      </div>
-    </div>
-  );
-};
-
-export interface WithoutSearchRowsProps {
-  text: string;
-}
-
-export const WithoutSearchRows = (props: WithoutSearchRowsProps) => {
-  return (
-    <div className="withoutRows flexColumn alignItemsCenter justifyContentCenter">
-      <Icon icon="search" />
-      <div className="text mTop10">{props.text}</div>
-    </div>
-  );
-};
+export { WithoutRows, WithoutSearchRows } from './EmptyRows';
+export type { WithoutRowsProps, WithoutSearchRowsProps } from './EmptyRows';
 
 export default connect(
   (state: RootState) => ({

@@ -6,12 +6,14 @@ import { isCustomWidget } from 'src/pages/widgetConfig/util';
 import { isRelateRecordTableControl } from 'src/utils/control';
 import { controlState } from 'src/utils/control';
 import { addBehaviorLog } from 'src/utils/project.js';
-import FreeField from '../../components/FreeField';
 import WidgetsDesc from '../../components/WidgetsDesc';
 import { FROM, MASK_ADVANCEDSETTING } from '../../core/config';
 import { ADD_EVENT_ENUM } from '../../core/enum';
 import { convertControl, isUnTextWidget } from '../../core/utils';
+import retryableFormWidget from '../../retryableFormWidget';
 import widgets from '../widgets';
+
+const FreeField = retryableFormWidget(() => import('../../components/FreeField'));
 
 export default function MobileFormWidget(props) {
   const {

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import cx from 'classnames';
@@ -17,8 +17,21 @@ import { formatForSave } from 'src/pages/worksheet/common/WorkSheetFilter/model'
 import * as sheetActions from 'src/pages/worksheet/redux/actions';
 import type { RootState } from 'src/redux/types';
 import { compatibleMDJS } from 'src/utils/project';
-import FilterInput, { NumberTypes, TextTypes } from './Inputs';
 import { conditionAdapter, turnControl, validate } from './utils';
+
+const FilterInput = lazy(() => import('./Inputs'));
+const debouncedInputTypes = [
+  WIDGETS_TO_API_TYPE_ENUM.TEXT,
+  WIDGETS_TO_API_TYPE_ENUM.TELEPHONE,
+  WIDGETS_TO_API_TYPE_ENUM.MOBILE_PHONE,
+  WIDGETS_TO_API_TYPE_ENUM.EMAIL,
+  WIDGETS_TO_API_TYPE_ENUM.CRED,
+  WIDGETS_TO_API_TYPE_ENUM.CONCATENATE,
+  WIDGETS_TO_API_TYPE_ENUM.AUTO_ID,
+  WIDGETS_TO_API_TYPE_ENUM.NUMBER,
+  WIDGETS_TO_API_TYPE_ENUM.MONEY,
+  WIDGETS_TO_API_TYPE_ENUM.FORMULA_NUMBER,
+];
 
 const Con = styled.div`
   padding-bottom: max(0px, calc(constant(safe-area-inset-bottom) - 6px));
@@ -214,7 +227,7 @@ export function QuickFilter(props) {
         };
       });
 
-      if (_.includes(TextTypes.concat(NumberTypes), store.current.activeType)) {
+      if (_.includes(debouncedInputTypes, store.current.activeType)) {
         debounceUpdateQuickFilter.current(quickFilterDataFormat, view);
       } else {
         debounceUpdateQuickFilter.current.cancel();
@@ -395,33 +408,35 @@ export function QuickFilter(props) {
                 })
               }
             >
-              <FilterInput
-                controls={controls}
-                key={item.controlId}
-                {...item}
-                {...values[i]}
-                filtersData={filtersData}
-                projectId={props.projectId}
-                appId={props.appId}
-                worksheetId={props.worksheetId}
-                filterText={props.filterText}
-                onChange={(change = {}) => {
-                  store.current.activeType = item.control.type;
-                  const newValues = { ...values, [i]: { ...values[i], ...change } };
-                  setValues(newValues);
-                }}
-                onRemove={() => {
-                  values[i] = {
-                    ...values[i],
-                    dateRange: 0,
-                    minValue: undefined,
-                    maxValue: undefined,
-                    value: undefined,
-                  };
-                  const newValues = { ...values };
-                  setValues(newValues);
-                }}
-              />
+              <Suspense fallback={null}>
+                <FilterInput
+                  controls={controls}
+                  key={item.controlId}
+                  {...item}
+                  {...values[i]}
+                  filtersData={filtersData}
+                  projectId={props.projectId}
+                  appId={props.appId}
+                  worksheetId={props.worksheetId}
+                  filterText={props.filterText}
+                  onChange={(change = {}) => {
+                    store.current.activeType = item.control.type;
+                    const newValues = { ...values, [i]: { ...values[i], ...change } };
+                    setValues(newValues);
+                  }}
+                  onRemove={() => {
+                    values[i] = {
+                      ...values[i],
+                      dateRange: 0,
+                      minValue: undefined,
+                      maxValue: undefined,
+                      value: undefined,
+                    };
+                    const newValues = { ...values };
+                    setValues(newValues);
+                  }}
+                />
+              </Suspense>
             </Item>
           ))}
         </div>

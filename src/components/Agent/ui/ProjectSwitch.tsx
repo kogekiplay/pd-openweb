@@ -49,23 +49,33 @@ const ScrollCon = styled(ScrollView)`
   height: ${({ height }) => height}px !important;
 `;
 
-export default function ProjectSwitch({ value, onChange = () => {}, placement = 'bottom', children }) {
+export default function ProjectSwitch({
+  value,
+  onChange = () => {},
+  placement = 'bottom',
+  children,
+}: {
+  value?: string | undefined;
+  onChange?: (projectId: string) => void;
+  placement?: string;
+  children?: React.ReactNode;
+}) {
   const [visible, setVisible] = useState(false);
-  const wrapRef = useRef(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const projects = get(md, 'global.Account.projects', []) || [];
 
   // 点击浮层与触发器之外关闭（mousedown 捕获阶段，先于 React click，避免误判）
   useEffect(() => {
     if (!visible) return undefined;
     const onDocMouseDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target)) setVisible(false);
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node | null)) setVisible(false);
     };
 
     document.addEventListener('mousedown', onDocMouseDown, true);
     return () => document.removeEventListener('mousedown', onDocMouseDown, true);
   }, [visible]);
 
-  const handleSwitch = project => {
+  const handleSwitch = (project: { projectId: string }) => {
     setVisible(false);
     if (project.projectId === value) return;
     safeLocalStorageSetItem('currentProjectId', project.projectId);

@@ -7,7 +7,9 @@ import functionWrap from 'ming-ui/components/FunctionWrap';
 const ModalWrap = styled(Popup)`
   overflow: hidden;
   .adm-popup-body {
-    padding: var(--space-4);
+    padding: var(--space-4) var(--space-4) calc(var(--space-4) + constant(safe-area-inset-bottom));
+    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
     color: var(--color-text-title);
     font-size: var(--font-sm);
     display: flex;
@@ -45,12 +47,21 @@ const ModalWrap = styled(Popup)`
     }
   }
   .closeIcon {
+    position: relative;
     display: inline-block;
     width: 24px;
     height: 24px;
     line-height: 24px;
     border-radius: var(--radius-circle);
     background-color: var(--color-border-secondary);
+    &::after {
+      content: '';
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      bottom: -6px;
+      left: -6px;
+    }
   }
 `;
 

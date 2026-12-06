@@ -35,13 +35,13 @@ export default class KcListHeader extends Component<any, any> {
     onSelectAllItems: PropTypes.func,
     onRemoveNode: PropTypes.func,
   };
-  constructor(props) {
+  constructor(props: KcListHeader['props']) {
     super(props);
     this.state = {
       showAddNodeBtnMenu: false,
     };
   }
-  getUrlByPosition(position) {
+  getUrlByPosition(position: string) {
     const { baseUrl } = this.props;
     return baseUrl + position.replace(new RegExp('^/' + md.global.Account.accountId), '/my');
   }
@@ -106,7 +106,7 @@ export default class KcListHeader extends Component<any, any> {
             </span>
             {currentFolder &&
               currentFolder.position &&
-              currentFolder.position.split('/').map((part, i) => {
+              (currentFolder.position as string).split('/').map((part, i) => {
                 if (i == 0 || i == 1 || !part) {
                   return undefined;
                 }

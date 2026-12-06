@@ -47,8 +47,8 @@ const PopupWrap = styled.div`
   min-width: 434px;
   height: 365px;
   background: var(--color-background-primary);
-  border-radius: 8px 0 0 8px;
-  box-shadow: 0px 2px 8px 0px rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  box-shadow: var(--shadow-md);
   .ant-picker-dropdown-range,
   .ant-picker-panel-container,
   .ant-picker-panels,

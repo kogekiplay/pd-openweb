@@ -22,7 +22,7 @@ const Wrap = styled.div`
   }
 `;
 
-export default function ChartSetting(props) {
+export default function ChartSetting(props: { projectId: string }) {
   const { projectId } = props;
   const [copyValue, setCopyValue] = useState<string | undefined>();
   const [url, setUrl] = useState<string>();
@@ -64,7 +64,7 @@ export default function ChartSetting(props) {
           disabled={!newURL}
           className="mLeft20"
           onClick={() => {
-            const targetUrl = encodeURIComponent(newURL.split('?')[0]);
+            const targetUrl = encodeURIComponent(newURL.split('?')[0]!);
             setCopyValue(pathCompletion(`/auth/chatTools?p=${projectId}&url=${targetUrl}`));
           }}
         >

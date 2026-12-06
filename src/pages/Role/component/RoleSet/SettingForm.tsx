@@ -254,7 +254,7 @@ export default class extends PureComponent<any, any> {
                 />
                 <span className="mLeft10"> {_l('下属加入/拥有的记录')}</span>
                 <Tooltip title={_l('在组织管理【汇报关系】中管理用户的下属')}>
-                  <i className="icon-info_outline Font16 textTertiary mLeft3 TxtMiddle" />
+                  <Icon icon="info_outline" className="Font16 textTertiary mLeft3 TxtMiddle" />
                 </Tooltip>
               </div>
             ) : null}
@@ -382,7 +382,7 @@ export default class extends PureComponent<any, any> {
                                 </span>
                               }
                             >
-                              <i className="icon-info_outline Font16 textTertiary mLeft3 TxtMiddle" />
+                              <Icon icon="info_outline" className="Font16 textTertiary mLeft3 TxtMiddle" />
                             </Tooltip>
                           )}
                         </Checkbox>
@@ -513,8 +513,9 @@ export default class extends PureComponent<any, any> {
                 {_l('数据操作权限')}
               </span>
               <Tooltip title={_l('批量编辑')}>
-                <i
-                  className={cx('icon-align_setting Font20 textSecondary mLeft8 mRight8 TxtMiddle', {
+                <Icon
+                  icon="align_setting"
+                  className={cx('Font20 textSecondary mLeft8 mRight8 TxtMiddle', {
                     'Hand hoverColorPrimary': sheets.length > 0,
                   })}
                   onClick={() => {
@@ -699,7 +700,7 @@ export default class extends PureComponent<any, any> {
                         '对当前角色下的用户仅授予权限，但不显示应用入口。通常用于跨应用关联数据或引用视图时，只需要用户从另一个应用中进行操作的场景。',
                       )}
                     >
-                      <i className="icon-info_outline Font16 textDisabled mLeft7" />
+                      <Icon icon="info_outline" className="Font16 textDisabled mLeft7" />
                     </Tooltip>
                   </span>
                 )}

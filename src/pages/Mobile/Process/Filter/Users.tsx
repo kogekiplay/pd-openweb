@@ -6,6 +6,7 @@ import SelectUser from 'mobile/components/SelectUser';
 const UsersCon = styled.div`
   position: relative;
   .addBtn {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -15,6 +16,14 @@ const UsersCon = styled.div`
     background: var(--color-background-secondary);
     font-size: 22px;
     color: var(--color-text-tertiary);
+    &::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      bottom: -4px;
+      left: -4px;
+    }
   }
   .rightArrow {
     position: absolute;
@@ -28,7 +37,7 @@ const UsersCon = styled.div`
 const UserItem = styled.span`
   height: 32px;
   background: var(--color-background-secondary);
-  border-radius: 14px;
+  border-radius: var(--radius-pill);
   margin: 0 var(--space-2) 10px 0;
   padding-right: var(--space-3);
   display: flex;

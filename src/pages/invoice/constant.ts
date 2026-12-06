@@ -39,8 +39,13 @@ export const INVOICE_STATUS_OPTIONS = [
 ];
 
 export const STATUS_INFO_APPLY = {
-  [INVOICE_STATUS.UN_INVOICED]: { title: _l('发票申请中...'), okText: _l('修改信息'), icon: 'wait', color: '#bdbdbd' },
-  [INVOICE_STATUS.PROCESSING]: { title: _l('发票开具中...'), icon: 'wait', color: '#bdbdbd' },
+  [INVOICE_STATUS.UN_INVOICED]: {
+    title: _l('发票申请中...'),
+    okText: _l('修改信息'),
+    icon: 'wait',
+    color: 'var(--color-text-disabled)',
+  },
+  [INVOICE_STATUS.PROCESSING]: { title: _l('发票开具中...'), icon: 'wait', color: 'var(--color-text-disabled)' },
   [INVOICE_STATUS.INVOICED]: {
     title: _l('发票开具成功'),
     okText: _l('查看发票'),
@@ -63,7 +68,12 @@ export const STATUS_INFO_APPLY = {
 };
 
 export const STATUS_INFO_CONFIRM = {
-  [INVOICE_STATUS.PROCESSING]: { title: _l('正在开票中...'), okText: _l('刷新'), icon: 'wait', color: '#bdbdbd' },
+  [INVOICE_STATUS.PROCESSING]: {
+    title: _l('正在开票中...'),
+    okText: _l('刷新'),
+    icon: 'wait',
+    color: 'var(--color-text-disabled)',
+  },
   [INVOICE_STATUS.INVOICED]: {
     title: _l('开票成功'),
     okText: _l('查看发票'),

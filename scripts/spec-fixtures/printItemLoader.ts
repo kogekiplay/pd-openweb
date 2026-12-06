@@ -38,7 +38,7 @@ const filterSpec = 'src/pages/FormSet/components/columnRules/config.spec.ts',
   filterSource = fs.readFileSync(path.join(ROOT, filterSpec), 'utf8');
 assert.equal(
   crypto.createHash('sha256').update(filterSource).digest('hex'),
-  'f28fc97b28805f7aa34dd8d73ff3f9f087383c65bafe843ea46ca86e66aab35e',
+  'e1bf6e06c75f66b6a8634b4b6632e890ca0f9e88998abc155258251750ed7386',
 );
 const end = filterSource.indexOf('const previous = beforeRev ?');
 assert.ok(end > 0);

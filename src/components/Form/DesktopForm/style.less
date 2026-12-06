@@ -59,7 +59,7 @@
 
   .customFormLine {
     height: 1px;
-    background: var(--color-background-secondary);
+    background: var(--color-border-secondary);
     clear: both;
     margin: 0 var(--space-3);
   }
@@ -120,7 +120,7 @@
     /* 【只读的选项字段要跟同表单其它只读字段长得一样】
        这张表单里所有只读控件都是 .customFormControlBox —— 背景和边框都是透明的 36px 盒子。
        选项字段是唯一的例外：它渲染成 antd Select，而 antd 6 的禁用态变体会把
-       --ant-select-background-color 改成自己的 colorBgContainerDisabled（rgba(0,0,0,.04)），
+       --ant-select-background-color 改成自己的 colorBgContainerDisabled（极浅半透明灰），
        边框色却仍是我们在 .ant-select.customAntSelect 里给的 --color-background-secondary（近白），
        两者合起来就是「一条没有边框的灰带」，夹在一排透明的只读字段中间格外扎眼。
 
@@ -359,20 +359,24 @@
 
     .customFormControlBox,
     .customFormTextarea {
+      &::placeholder {
+        color: var(--color-text-placeholder);
+      }
+
       &::-webkit-input-placeholder {
-        color: var(--color-text-disabled);
+        color: var(--color-text-placeholder);
       }
 
       &:-moz-placeholder {
-        color: var(--color-text-disabled);
+        color: var(--color-text-placeholder);
       }
 
       &::-moz-placeholder {
-        color: var(--color-text-disabled);
+        color: var(--color-text-placeholder);
       }
 
       &:-ms-input-placeholder {
-        color: var(--color-text-disabled);
+        color: var(--color-text-placeholder);
       }
     }
 
@@ -1356,7 +1360,7 @@ input.customFormControlBox:disabled {
     }
   }
   .ant-select-placeholder {
-    color: var(--color-text-disabled);
+    color: var(--color-text-placeholder);
   }
 }
 
@@ -1488,5 +1492,35 @@ input.customFormControlBox:disabled {
   }
   100% {
     background-color: var(--color-mingo-transparent-light);
+  }
+}
+
+[data-theme='dark'] {
+  .customFieldsContainer {
+    .customFormItem.isFilledByAi .customFormItemLabel .controlLabelName {
+      color: var(--color-mingo);
+    }
+
+    .customFormItemControl:not(.customFormItemControlCreate) {
+      .customFormControlBox:not(.controlDisabled):not(.controlOtherDisabled):not(.formBoxNoBorder):not(.customFormControlUser) {
+        background: var(--color-background-input);
+        border-color: var(--color-border-primary);
+
+        &:hover {
+          background: var(--color-background-input);
+          border-color: var(--color-border-hover);
+        }
+      }
+    }
+  }
+
+  .ant-select.customAntSelect:not(.ant-select-disabled):not(.optionDisabled) {
+    --ant-select-border-color: var(--color-border-primary);
+    --ant-select-background-color: var(--color-background-input);
+
+    &:not(.ant-select-open):hover {
+      --ant-select-border-color: var(--color-border-hover);
+      --ant-select-background-color: var(--color-background-input);
+    }
   }
 }

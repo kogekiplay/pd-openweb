@@ -23,8 +23,28 @@ import alreadyDelete from './State/assets/alreadyDelete.png';
 import View from './View';
 import './index.less';
 
-let RecordList = class RecordList extends Component<any, any> {
-  constructor(props) {
+type RouteParams = {
+  appId: string;
+  groupId: string;
+  worksheetId: string;
+  viewId: string;
+};
+type ViewInfo = { viewId?: string | undefined; viewType?: number | undefined; navGroup?: unknown };
+type RecordListProps = Record<string, any> & {
+  match: { params: RouteParams };
+  updateFilterControls: typeof actions.updateFilterControls;
+  changeMobileGroupFilters: typeof actions.changeMobileGroupFilters;
+  updateFilters: typeof actions.updateFilters;
+  updateBase: typeof actions.updateBase;
+  loadWorksheet: typeof actions.loadWorksheet;
+  emptySheetRows: typeof actions.emptySheetRows;
+  emptySheetControls: typeof actions.emptySheetControls;
+  resetSheetView: typeof actions.resetSheetView;
+  changeBatchOptVisible: typeof actions.changeBatchOptVisible;
+};
+
+let RecordList = class RecordList extends Component<RecordListProps, any> {
+  constructor(props: RecordListProps) {
     super(props);
     this.state = {
       previewRecordId: undefined,
@@ -49,14 +69,14 @@ let RecordList = class RecordList extends Component<any, any> {
       this.getApp(this.props);
 
       if (_.get(this.props, ['filters', 'visible'])) {
-        this.props.updateFilters({
+        (this.props.updateFilters as unknown as (filters: { visible: boolean }) => void)({
           visible: false,
         });
       }
     }
   }
 
-  getApp(props) {
+  getApp(props: RecordListProps) {
     const { params } = props.match;
     props.updateBase({
       appId: params.appId,
@@ -67,7 +87,7 @@ let RecordList = class RecordList extends Component<any, any> {
     props.loadWorksheet();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: RecordListProps) {
     if (!shallowEqual(prevProps, this.props)) {
       const { params: newParams } = this.props.match;
       const { params } = prevProps.match;
@@ -97,11 +117,11 @@ let RecordList = class RecordList extends Component<any, any> {
       tempViewIdForRecordInfo: viewId,
     });
   };
-  setCache = params => {
+  setCache = (params: Pick<RouteParams, 'worksheetId' | 'viewId'>) => {
     const { worksheetId, viewId } = params;
     safeLocalStorageSetItem(`mobileViewSheet-${worksheetId}`, viewId);
   };
-  handleChangeView = view => {
+  handleChangeView = (view: { viewId: string }) => {
     const { now } = this.props;
 
     if (now) {
@@ -118,7 +138,7 @@ let RecordList = class RecordList extends Component<any, any> {
     const { detail } = appDetail;
     const { appNaviStyle } = detail;
     let views = worksheetInfo.views.filter(
-      v => _.get(v, 'advancedSetting.showhide') !== 'hide' && _.get(v, 'advancedSetting.showhide') !== 'spc&happ',
+      (v: ViewInfo) => _.get(v, 'advancedSetting.showhide') !== 'hide' && _.get(v, 'advancedSetting.showhide') !== 'spc&happ',
     );
     const view =
       _.find(views, {

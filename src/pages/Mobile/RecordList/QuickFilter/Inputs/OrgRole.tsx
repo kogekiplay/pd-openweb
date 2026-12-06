@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
@@ -53,15 +54,25 @@ const OrgRoleItem = styled.span`
   }
 `;
 
-export default function OrgRole(props) {
+type SelectedItem = { organizeId: string; organizeName: string };
+interface Props {
+  control: FormControl;
+  values?: SelectedItem[] | undefined;
+  onChange?: ((change: { values: SelectedItem[] }) => void) | undefined;
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  isMultiple?: boolean | undefined;
+}
+
+export default function OrgRole(props: Props) {
   const { control, values = [], onChange = () => {}, projectId, isMultiple } = props;
   const [showSelectOrgRole, setShowSelectOrgRole] = useState(false);
 
-  const onSave = data => {
+  const onSave = (data: SelectedItem[]) => {
     onChange({ values: isMultiple ? _.uniqBy([...values, ...data], 'organizeId') : data });
   };
 
-  const deleteCurrentRoles = item => {
+  const deleteCurrentRoles = (item: SelectedItem) => {
     onChange({ values: values.filter(v => v.organizeId !== item.organizeId) });
   };
 

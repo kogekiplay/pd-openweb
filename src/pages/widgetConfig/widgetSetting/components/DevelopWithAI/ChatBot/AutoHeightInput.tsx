@@ -1,7 +1,20 @@
 import { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 
-const AutoHeightInput = ({ className, value, onChange, maxRows = 5, minRows = 1, placeholder, setRef, ...props }) => {
+const AutoHeightInput = ({
+  className,
+  value,
+  onChange,
+  maxRows = 5,
+  minRows = 1,
+  placeholder,
+  setRef,
+  ...props
+}: React.ComponentPropsWithoutRef<'textarea'> & {
+  minRows?: number | undefined;
+  maxRows?: number | undefined;
+  setRef?: (input: HTMLTextAreaElement | null) => void;
+}) => {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const calculateHeight = () => {

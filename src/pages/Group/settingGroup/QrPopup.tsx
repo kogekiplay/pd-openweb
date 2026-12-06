@@ -9,8 +9,8 @@ const Popup = styled.div`
   background-color: var(--color-background-primary);
   padding: 15px 15px var(--space-3);
   width: 230px;
-  box-shadow: 0px 1px 6px 1px rgba(0, 0, 0, 0.24);
-  border-radius: 6px;
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-sm);
   .error {
     color: var(--color-error-text);
     text-align: center;
@@ -48,7 +48,7 @@ const Popup = styled.div`
     height: 0px;
     border-left: 10px solid transparent;
     border-right: 10px solid transparent;
-    border-bottom: 10px solid var(--color-white);
+    border-bottom: 10px solid var(--color-background-primary);
     top: -10px;
     left: calc(50% - 10px);
   }
@@ -61,7 +61,7 @@ const Popup = styled.div`
     }
     &::after {
       border-bottom: none;
-      border-top: 10px solid var(--color-white);
+      border-top: 10px solid var(--color-background-primary);
       top: auto;
       bottom: -10px;
     }
@@ -104,7 +104,17 @@ export default function QrPopup(props) {
               <LoadDiv size="small" />
             </div>
           ) : (
-            <img src={link} style={{ height: 200, width: 200 }} />
+            <img
+              src={link}
+              style={{
+                height: 200,
+                width: 200,
+                backgroundColor: 'var(--color-white)',
+                padding: 6,
+                borderRadius: 'var(--radius-xs)',
+                boxSizing: 'border-box',
+              }}
+            />
           )}
         </Popup>
       }

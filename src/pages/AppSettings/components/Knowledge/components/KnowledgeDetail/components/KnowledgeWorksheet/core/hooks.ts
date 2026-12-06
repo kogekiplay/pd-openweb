@@ -6,7 +6,15 @@ import { COLLECTION_TASK_STATUS_NEEDS_REFRESH } from '../../../../../core/config
 import { usePolling } from '../../../../../core/hooks';
 import { removeKidHashFromUrl } from '../../../../../core/utils';
 
-export const useKnowledgeDetail = (knowledgeId, { enabled = true, callback = () => {} } = {}) => {
+interface KnowledgeCollection {
+  taskStatus: string;
+  worksheet?: { workSheetId: string; workSheetName?: string | undefined } | undefined;
+  controls: Parameters<typeof replaceControlsTranslateInfo>[2];
+}
+
+type KnowledgeStatus = { knowledgeCollections?: Pick<KnowledgeCollection, 'taskStatus'>[] | undefined };
+
+export const useKnowledgeDetail = (knowledgeId: string, { enabled = true, callback = () => {} } = {}) => {
   const [loading, setLoading] = useState(false);
   const [detail, setDetail] = useState({});
 
@@ -14,8 +22,10 @@ export const useKnowledgeDetail = (knowledgeId, { enabled = true, callback = () 
   const requestIdRef = useRef(0);
   const isInitializedRef = useRef(true);
 
-  const hasRunningTask = useCallback(data => {
-    return data?.knowledgeCollections?.some(item => COLLECTION_TASK_STATUS_NEEDS_REFRESH.includes(item.taskStatus));
+  const hasRunningTask = useCallback((data: KnowledgeStatus | unknown[] | null) => {
+    return (data as KnowledgeStatus | null)?.knowledgeCollections?.some(item =>
+      COLLECTION_TASK_STATUS_NEEDS_REFRESH.includes(item.taskStatus),
+    );
   }, []);
 
   const fetchDetail = useCallback(
@@ -32,7 +42,7 @@ export const useKnowledgeDetail = (knowledgeId, { enabled = true, callback = () 
         if (!mountedRef.current) return [];
         if (requestId !== requestIdRef.current) return null;
 
-        const list = data?.knowledgeCollections || [];
+        const list: KnowledgeCollection[] = data?.knowledgeCollections || [];
 
         const apkId = data.apk.apkId;
 

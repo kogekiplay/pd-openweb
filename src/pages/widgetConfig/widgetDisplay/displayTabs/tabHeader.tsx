@@ -5,6 +5,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon, SvgIcon } from 'ming-ui';
+import { normalizeLegacyNeutralTextColor } from 'src/utils/controlCommon';
 import { DRAG_ACCEPT, DRAG_ITEMS, DRAG_MODE } from '../../config/Drag';
 import { DropdownOverlay } from '../../styled';
 import { fixedBottomWidgets, putControlByOrder } from '../../util';
@@ -88,6 +89,7 @@ export function TabHeaderItem(props) {
   const isCollapse = _.get(styleInfo, 'info.sectionshow') === '2';
   const { titlestyle = '0000', titlecolor = 'var(--color-text-title)' } = getAdvanceSetting(data);
   const titleStyle = getTitleStyle(titlestyle);
+  const resolvedTitleColor = normalizeLegacyNeutralTextColor(titlecolor, 'var(--color-text-title)');
 
   const renderIcon = () => {
     const showIcon = _.get(styleInfo, 'info.showicon') || '1';
@@ -110,7 +112,7 @@ export function TabHeaderItem(props) {
   };
 
   return (
-    <TabHeaderItemWrap titleStyle={titleStyle} titleColor={titlecolor}>
+    <TabHeaderItemWrap titleStyle={titleStyle} titleColor={resolvedTitleColor}>
       {renderIcon()}
       <span className="Font15 Bold ellipsis tabHeaderTitle">{data.controlName}</span>
       <WidgetStatus data={data} style={{ lineHeight: '16px' }} />

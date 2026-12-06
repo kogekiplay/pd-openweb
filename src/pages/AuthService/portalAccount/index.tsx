@@ -13,7 +13,7 @@ import { browserIsMobile } from 'src/utils/common';
 import { getRequest } from 'src/utils/sso';
 import Container from './Container';
 import Info from './Info';
-import { Wrap, WrapWx } from './style';
+import { PortalLogoImg, Wrap, WrapWx } from './style';
 import TPAuth from './TpAuthLogin';
 import {
   accountResultAction,
@@ -271,7 +271,11 @@ function ContainerCon(props) {
     return (
       <WrapWx className="flexColumn">
         <DocumentTitle title={documentTitle} />
-        {baseSetInfo.logoImageUrl ? <img src={baseSetInfo.logoImageUrl} height={baseSetInfo.logoHeight || 40} /> : ''}
+        {baseSetInfo.logoImageUrl ? (
+          <PortalLogoImg src={baseSetInfo.logoImageUrl} height={baseSetInfo.logoHeight || 40} />
+        ) : (
+          ''
+        )}
         <p className="Font26 textPrimary mAll0 Bold pageTitle flex" style={{ WebkitBoxOrient: 'vertical' }}>
           {baseSetInfo.pageTitle}
         </p>

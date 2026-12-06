@@ -7,12 +7,15 @@ import ImportExcel from './ImportExcel';
 
 export { wsexcelSocketInit } from './wsexcelSocket';
 
+type ExcelSheet = { rows: unknown[]; [key: string]: unknown };
+type ExcelFileInfo = { fileName?: string; filePath?: string; token?: string };
+
 function getInitialImportState() {
   return {
     showImportConfigDialog: false,
     showConfigControl: false,
-    fileList: [], // 上传文件的预览数据
-    fileInfo: {} as { fileName?: string; filePath?: string; token?: string }, // fileName、filePath、token
+    fileList: [] as ExcelSheet[], // 上传文件的预览数据
+    fileInfo: {} as ExcelFileInfo, // fileName、filePath、token
     fileKey: '', // 预览返回的 randomKey
     importSheetInfo: {},
     selectRow: {},
@@ -53,7 +56,7 @@ export default class ImportDataFromExcel extends Component<any, any> {
           hideImportConfig={hideImportDataFromExcel}
           fileName={fileInfo.fileName}
           fileList={fileList}
-          nextStep={(selectRow, importSheetInfo) => {
+          nextStep={(selectRow: object, importSheetInfo: object) => {
             this.setState({ showImportConfigDialog: false, showConfigControl: true, selectRow, importSheetInfo });
           }}
         />
@@ -68,7 +71,7 @@ export default class ImportDataFromExcel extends Component<any, any> {
           token={fileInfo.token}
           filePath={fileInfo.filePath}
           fileKey={fileKey}
-          onSave={key => {
+          onSave={(key: string) => {
             antNotification.info({
               key,
               loading: true,
@@ -91,7 +94,7 @@ export default class ImportDataFromExcel extends Component<any, any> {
 
     return (
       <ImportExcel
-        hideUploadExcel={(fileList, fileInfo, fileKey) => {
+        hideUploadExcel={(fileList?: ExcelSheet[], fileInfo?: ExcelFileInfo, fileKey?: string) => {
           if (!fileList) {
             hideImportDataFromExcel();
             return;

@@ -10,13 +10,19 @@ import { Checkbox, RadioGroup, Switch as SwitchComponent } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { browserIsMobile } from 'src/utils/common';
 import { getSwitchItemNames } from 'src/utils/control';
+import type { FormControl } from 'src/utils/controlTypes';
 import { FROM } from './enum';
 
 export interface SwitchState {
   value: boolean;
 }
 
-export default class Switch extends React.Component<any, SwitchState> {
+type Props = Record<string, any> & {
+  cell: FormControl;
+  editable?: boolean | undefined;
+};
+
+export default class Switch extends React.Component<Props, SwitchState> {
   static override propTypes = {
     from: PropTypes.number,
     className: PropTypes.string,
@@ -27,14 +33,14 @@ export default class Switch extends React.Component<any, SwitchState> {
     onClick: PropTypes.func,
   };
 
-  constructor(props) {
+  constructor(props: Props) {
     super(props);
     this.state = {
       value: props.cell.value === '1' || props.cell.value === 1,
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Props) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.cell.value !== prevProps.cell.value) {
         this.setState({
@@ -44,7 +50,7 @@ export default class Switch extends React.Component<any, SwitchState> {
     }
   }
 
-  handleTableKeyDown = e => {
+  handleTableKeyDown = (e: { key: string }) => {
     switch (e.key) {
       case 'Enter':
         this.handleChange(!!this.state.value);

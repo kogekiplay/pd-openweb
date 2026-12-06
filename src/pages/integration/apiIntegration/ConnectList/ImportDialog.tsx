@@ -73,7 +73,7 @@ const Wrap = styled.div`
         height: 36px;
         line-height: 36px;
         background: var(--color-primary);
-        border-radius: 18px;
+        border-radius: var(--radius-pill);
         &:hover {
           background: var(--color-primary-dark);
         }

@@ -47,7 +47,7 @@
     color: var(--color-text-title);
   }
 
-  /* 轨道用 hover 底而不是 secondary 底：secondary 是 #f7faff，压在白色工具栏上
+  /* 轨道用 hover 底而不是极浅 secondary 底：后者压在白色工具栏上
      几乎看不出来，白色的选中片也就没了依托。 */
   .fc-button-group {
     box-shadow: none;
@@ -140,7 +140,7 @@
     margin-top: 7px;
     color: var(--color-white);
     padding: 0 18px 0 14px;
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     .icon-plus {
       font-size: var(--font-sm);
       margin-right: 5px;
@@ -372,7 +372,7 @@
   }
 
   .calendarNoList .calendarNoListBtn {
-    border: 1px solid #6f9cc3;
+    border: 1px solid var(--color-primary-border);
     -webkit-border-radius: var(--radius-sm);
     -moz-border-radius: var(--radius-sm);
     -ms-border-radius: var(--radius-sm);
@@ -384,7 +384,7 @@
     line-height: 36px;
     margin-top: 30px;
     font-size: var(--font-md);
-    color: #6f9cc3;
+    color: var(--color-link);
   }
 
   .calendarNoList .calendarNoListBtn:hover {

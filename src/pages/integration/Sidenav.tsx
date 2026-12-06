@@ -23,7 +23,7 @@ const Wrap = styled.div`
   li {
     width: 230px;
     height: 44px;
-    border-radius: 0px 22px 22px 0px;
+    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
     a {
       display: inline-flex;
       align-items: center;

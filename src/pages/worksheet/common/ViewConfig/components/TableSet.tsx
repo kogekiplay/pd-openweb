@@ -8,11 +8,18 @@ import { VIEW_DISPLAY_TYPE } from 'src/pages/worksheet/constants/enum';
 import { setList } from '../config';
 import { SwitchStyle } from './style';
 
-export default function TableSet(props) {
+type ViewSettings = { viewId?: string; worksheetId?: string; viewType?: number | string; [key: string]: unknown };
+interface Props {
+  appId?: string | undefined;
+  view: ViewSettings;
+  updateCurrentView: (view: ViewSettings & { appId?: string | undefined; editAttrs: string[]; editAdKeys?: string[] }) => void;
+}
+
+export default function TableSet(props: Props) {
   const { appId, view, updateCurrentView } = props;
   const isManageView = view.viewId === view.worksheetId;
 
-  const handleChange = (obj, editAttrs?: string[] | undefined) => {
+  const handleChange = (obj: Record<string, string | number>, editAttrs?: string[] | undefined) => {
     if (editAttrs) {
       updateCurrentView({
         ...view,

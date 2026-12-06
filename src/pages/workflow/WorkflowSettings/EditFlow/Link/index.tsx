@@ -1,5 +1,6 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { ACTION_ID } from '../../enum';
 import { CreateNode, NodeOperate, WorksheetMessage } from '../components';
 
@@ -28,7 +29,7 @@ export default class Link extends Component<any, any> {
     if (item.appId && !item.appName) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('工作表已删除')}
         </div>
       );
@@ -37,7 +38,7 @@ export default class Link extends Component<any, any> {
     if (item.selectNodeId && !item.selectNodeName) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('指定的节点对象已删除')}
         </div>
       );
@@ -49,7 +50,7 @@ export default class Link extends Component<any, any> {
         <div className={cx('workflowContentInfo ellipsis textSecondary mTop4 pBottom5', { yellow: item.isException })}>
           {item.isException ? (
             <Fragment>
-              <i className="icon-info_outline Font18 mRight5" />
+              <Icon icon="info_outline" className="Font18 mRight5" />
               {_l('链接名称存在异常')}
             </Fragment>
           ) : (
@@ -76,12 +77,9 @@ export default class Link extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i
-                className={cx(
-                  'workflowAvatar',
-                  item.appId ? 'BGBlueAsh' : 'BGGray',
-                  item.actionId === ACTION_ID.RECORD_LINK_PAY ? 'icon-Collection' : 'icon-link2',
-                )}
+              <Icon
+                icon={item.actionId === ACTION_ID.RECORD_LINK_PAY ? 'Collection' : 'link2'}
+                className={cx('workflowAvatar', item.appId ? 'BGBlueAsh' : 'BGGray')}
               />
             </div>
             <NodeOperate nodeClassName="BGBlueAsh" {...this.props} />

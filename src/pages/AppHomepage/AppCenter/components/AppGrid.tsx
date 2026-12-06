@@ -101,7 +101,7 @@ const GroupTab = styled.div`
   color: var(--color-text-secondary);
   background-color: var(--color-background-secondary);
   margin-right: var(--space-2);
-  border-radius: 36px;
+  border-radius: var(--radius-pill);
   font-weight: bolder;
   max-width: 200px;
   margin-bottom: var(--space-2);
@@ -172,7 +172,7 @@ const AddAppItemBtn = styled(AddAppItem)`
     color: var(--color-white);
     line-height: 36px;
     font-weight: 700;
-    border-radius: 36px;
+    border-radius: var(--radius-pill);
     height: 36px;
     padding: 0 18px 0 var(--space-4);
     cursor: pointer;
@@ -231,7 +231,7 @@ const GroupTabList = styled.div`
         position: relative;
         margin-right: var(--space-8);
         .itemText {
-          border-bottom: 2px solid rgba(0, 0, 0, 0);
+          border-bottom: 2px solid transparent;
           padding-bottom: 2px;
           max-width: 200px;
           color: var(--color-text-secondary);

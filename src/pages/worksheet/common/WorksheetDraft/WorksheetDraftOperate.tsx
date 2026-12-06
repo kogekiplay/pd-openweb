@@ -2,7 +2,14 @@ import { Icon } from 'ming-ui';
 import DropMotion from 'worksheet/components/Animations/DropMotion';
 import './index.less';
 
-export default function WorksheetDraftOperate(props) {
+interface Props {
+  selected?: string[] | undefined;
+  total?: number | undefined;
+  onCancel?: (() => void) | undefined;
+  deleteSelete?: ((ids: string[]) => void) | undefined;
+}
+
+export default function WorksheetDraftOperate(props: Props) {
   const { selected = [], onCancel = () => {}, deleteSelete = () => {} } = props;
 
   return (

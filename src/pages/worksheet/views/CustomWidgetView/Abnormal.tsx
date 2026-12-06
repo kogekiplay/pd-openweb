@@ -73,17 +73,23 @@ const statusTexts = {
   [CUSTOM_WIDGET_VIEW_STATUS.LOAD_SCRIPT_ERROR]: _l('插件加载出错，请检查项目URL'),
 };
 
-export default function Abnormal(props) {
+interface Props {
+  showDebugButton?: boolean | undefined;
+  status?: number | undefined;
+  text?: string | false | undefined;
+}
+
+export default function Abnormal(props: Props) {
   const { showDebugButton, status = CUSTOM_WIDGET_VIEW_STATUS.NOT_PUBLISH } = props;
   const isDark = status === CUSTOM_WIDGET_VIEW_STATUS.NOT_PUBLISH;
 
   return (
     <Con className={cx('absCenter', { isDark })}>
       <div className="iconCon absCenter">
-        {statusIcons[status] || statusIcons[CUSTOM_WIDGET_VIEW_STATUS.NOT_PUBLISH]}
+        {statusIcons[status as keyof typeof statusIcons] || statusIcons[CUSTOM_WIDGET_VIEW_STATUS.NOT_PUBLISH]}
       </div>
       <div className="tip">
-        {props.text || statusTexts[status] || statusTexts[CUSTOM_WIDGET_VIEW_STATUS.NOT_PUBLISH]}
+        {props.text || statusTexts[status as keyof typeof statusTexts] || statusTexts[CUSTOM_WIDGET_VIEW_STATUS.NOT_PUBLISH]}
       </div>
       {window.isSafari && status === CUSTOM_WIDGET_VIEW_STATUS.LOAD_SCRIPT_ERROR && (
         <div className="tip-sec">

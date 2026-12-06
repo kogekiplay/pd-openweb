@@ -5,11 +5,22 @@ import { Dropdown } from 'ming-ui';
 import { APP_TYPE } from '../../../enum';
 import { getIcons } from '../../../utils';
 
+interface NodeOption {
+  nodeId?: string | undefined;
+  nodeName?: string | undefined;
+  nodeTypeId?: number | undefined;
+  appId?: string | undefined;
+  appName?: string | undefined;
+  appType?: number | undefined;
+  appTypeName?: string | undefined;
+  actionId?: number | undefined;
+}
+
 export default class SelectNodeObject extends Component<any, any> {
   /**
    * dropdown title
    */
-  renderTitle(item) {
+  renderTitle(item: NodeOption) {
     const { isIntegration } = this.props;
 
     return (
@@ -37,7 +48,7 @@ export default class SelectNodeObject extends Component<any, any> {
   /**
    * dropdown list item
    */
-  renderDropdownItem(item) {
+  renderDropdownItem(item: NodeOption) {
     const { isIntegration } = this.props;
 
     return (
@@ -61,7 +72,7 @@ export default class SelectNodeObject extends Component<any, any> {
 
   override render() {
     const { isIntegration, appList, selectNodeId, selectNodeObj, onChange, smallBorder, disabled = false } = this.props;
-    const list = (appList || []).map(item => {
+    const list = (appList || []).map((item: NodeOption) => {
       return {
         text: this.renderDropdownItem(item),
         value: item.nodeId,

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import propTypes from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { FlexCenter, VerticalMiddle } from 'worksheet/components/Basics';
 
 const SearchInputCon = styled(VerticalMiddle)`
   width: 220px;
   height: 36px;
-  border-radius: 36px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-background-secondary);
   padding-left: 10px;
   overflow: hidden;
@@ -25,7 +26,7 @@ const BaseBtnCon = styled(FlexCenter)`
   cursor: pointer;
   width: 28px;
   height: 28px;
-  border-radius: 28px;
+  border-radius: var(--radius-pill);
   margin-right: 2px;
   &:hover {
     background: var(--color-background-hover);
@@ -63,14 +64,14 @@ export default function SearchInput(props) {
   if (clickShowInput && !isFocus) {
     return (
       <FocusBtn onClick={() => setIsFocus(true)}>
-        <i className="icon icon-search Font20 textTertiary"></i>
+        <Icon icon="search" className="Font20 textTertiary" />
       </FocusBtn>
     );
   }
 
   return (
     <SearchInputCon className={props.className}>
-      <i className="icon icon-search Font18 textTertiary"></i>
+      <Icon icon="search" className="Font18 textTertiary" />
       <input
         ref={inputRef}
         type="text"
@@ -103,7 +104,7 @@ export default function SearchInput(props) {
             onChange('');
           }}
         >
-          <i className="icon icon-cancel textTertiary Font16"></i>
+          <Icon icon="cancel" className="textTertiary Font16" />
         </BaseBtnCon>
       )}
     </SearchInputCon>

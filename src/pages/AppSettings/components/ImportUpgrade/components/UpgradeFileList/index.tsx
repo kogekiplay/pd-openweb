@@ -12,7 +12,7 @@ const FileListWrap = styled.div`
   gap: var(--space-6);
   width: 100%;
   min-height: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow-y: auto;
   border: 1px dashed var(--color-border-secondary);
   box-sizing: border-box;
@@ -32,7 +32,7 @@ const FileItemWrap = styled.div`
   display: flex;
   align-items: center;
   .itemInfo {
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--color-border-secondary);
     width: 310px;
     height: 72px;
@@ -230,7 +230,7 @@ export default function UpgradeFileList(props) {
           <FileItemWrap key={`UpgradeFileList-${i}-${item.fileName}`}>
             <div className="itemInfo mRight20">
               <span className="iconWrap mRight10" style={{ background: appInfo.iconColor }}>
-                <SvgIcon url={appInfo.iconUrl} fill="#fff" size={24} />
+                <SvgIcon url={appInfo.iconUrl} fill="var(--color-white)" size={24} />
               </span>
               <span className="flex name overflow_ellipsis Font15">{appInfo.name}</span>
               <span className="remove Font13 textTertiary Hand" onClick={() => onDelete(item.fileName)}>

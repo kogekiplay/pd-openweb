@@ -32,10 +32,10 @@ const ActionWrapper = styled.div`
   left: 0;
   width: 100%;
   background-color: var(--color-background-primary);
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
   z-index: 1001;
   animation: ${props => (props.closing ? slideUp : slideDown)} 0.25s ease-out forwards;
-  box-shadow: 0px 2px 4px 1px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-md);
 `;
 
 const Content = styled.div`
@@ -56,7 +56,7 @@ const Footer = styled.div`
     flex: 1;
     height: 36px;
     font-size: var(--font-sm);
-    border-radius: 36px;
+    border-radius: var(--radius-pill);
     font-weight: bold;
   }
   .cancel {

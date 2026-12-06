@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Button, Qr } from 'ming-ui';
+import { Button, Icon, Qr } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import mingoHead from 'src/pages/chat/containers/ChatList/Mingo/images/mingo.png';
 import { pathCompletion } from 'src/utils/common';
@@ -128,11 +128,10 @@ const QrCode = styled.div`
   left: calc(50% - 90px);
   width: 180px;
   height: 180px;
-  background-color: var(--color-background-primary);
+  background-color: var(--color-white);
   border-radius: var(--radius-sm);
   padding: var(--space-4);
-  background-color: var(--color-background-primary);
-  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-lg);
   img {
     width: 100% !important;
     height: 100% !important;
@@ -159,13 +158,14 @@ export default function Header({
     return (
       <Con className={cx('t-flex t-items-center t-justify-between isEmbed')}>
         <div className="title">{_l('Mingo')}</div>
-        <i
-          className="Right icon icon-launch Font18 textSecondary Hand"
+        <Icon
+          icon="launch"
+          className="Right Font18 textSecondary Hand"
           onClick={() => {
             const urlObj = new URL(location.href);
             window.open(location.href.replace(urlObj.search, ''), '_blank');
           }}
-        ></i>
+        />
       </Con>
     );
   }
@@ -192,19 +192,19 @@ export default function Header({
         {isShare && (!isSmallMode || isFooter) && !error && !window.callFromHelp && (
           <Fragment>
             <WrappedButton type="ghostgray" onClick={onCopyLink}>
-              <i className="icon icon-copy"></i>
+              <Icon icon="copy" />
               {_l('复制链接')}
             </WrappedButton>
             {!isSmallMode && (
               <WrappedButton type="ghostgray" className="urlQrCode icon">
-                <i className="icon icon-qr_code"></i>
+                <Icon icon="qr_code" />
                 <QrCode className="urlQrCode">
                   <Qr content={window.location.href} />
                 </QrCode>
               </WrappedButton>
             )}
             <WrappedButton className="new-chat" onClick={onContinueChat}>
-              <i className="icon icon-new_chat"></i>
+              <Icon icon="new_chat" />
               {_l('对话')}
             </WrappedButton>
           </Fragment>

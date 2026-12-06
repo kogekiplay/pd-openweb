@@ -16,7 +16,7 @@ export const Button = styled.div`
   }
   &:hover {
     background-color: var(--color-background-hover);
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.01);
+    box-shadow: 0 0 0 2px var(--color-background-hover);
   }
 `;
 
@@ -100,7 +100,7 @@ export const DropdownOverlay = styled.div`
       }
       &.delete {
         &:not(disabled):not(.grayItem):hover {
-          background-color: rgba(251, 0, 56, 0.08);
+          background-color: var(--color-error-bg);
           color: var(--color-error-text);
           i {
             color: var(--color-error);

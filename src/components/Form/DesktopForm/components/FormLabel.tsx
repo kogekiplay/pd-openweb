@@ -6,7 +6,12 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { RELATE_RECORD_SHOW_TYPE, RELATION_SEARCH_SHOW_TYPE } from 'worksheet/constants/enum';
 import { TITLE_SIZE_OPTIONS } from 'src/pages/widgetConfig/config/setting';
 import { controlState } from 'src/utils/control';
-import { canSetWidgetStyle, getTitleStyle, isSheetDisplay } from 'src/utils/controlCommon';
+import {
+  canSetWidgetStyle,
+  getTitleStyle,
+  isSheetDisplay,
+  normalizeLegacyNeutralTextColor,
+} from 'src/utils/controlCommon';
 import RelationSearchCount from '../../components/RelationSearchCount';
 import WidgetsDesc from '../../components/WidgetsDesc';
 import { FORM_ERROR_TYPE, FORM_ERROR_TYPE_TEXT, FROM } from '../../core/config';
@@ -97,7 +102,7 @@ function FormLabel({
         titleSize={titleSize}
         titlesize={titlesize}
         titleStyle={titleStyle}
-        titleColor={titlecolor}
+        titleColor={normalizeLegacyNeutralTextColor(titlecolor, 'var(--color-text-primary)')}
         valuesize={canSetWidgetStyle(item) ? valuesize : '0'}
         hasContent={showDesc || showOtherIcon || showTitle}
       >

@@ -7,7 +7,9 @@ import { reportTypes } from 'statistics/Charts/common';
 import { formatNumberFromInput } from 'src/utils/control';
 
 export default class DataFilter extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<{ showXAxisCount: number; onChange: (count: number) => void } & Record<string, ApiPayload>>;
+
+  constructor(props: DataFilter['props']) {
     super(props);
     const { showXAxisCount } = props;
     this.state = {
@@ -16,7 +18,7 @@ export default class DataFilter extends Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: DataFilter['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.showXAxisCount !== prevProps.showXAxisCount) {
         this.setState({

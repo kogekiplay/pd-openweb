@@ -110,6 +110,14 @@ const earlyThemeTemplates = new Set([
   'mobileGunter.html',
   'mobileFlowChart.html',
   'mobileLog.html',
+  'recordfileupload.html',
+  'kcshare.html',
+  'kcsharefolder.html',
+  'calendar-share.html',
+  'invoice-land.html',
+  'portalLogin.html',
+  'portalFindPassWord.html',
+  'login.html',
 ]);
 const earlyThemeScript = `<script>
   (function () {

@@ -55,6 +55,17 @@ export default function DetailFooter({
   selectNodeType,
   flowInfo,
   debugEvents,
+}: {
+  isCorrect?: boolean | undefined;
+  onSave: () => void;
+  closeDetail?: (() => void) | undefined;
+  isIntegration?: boolean | undefined;
+  processId?: string | undefined;
+  selectNodeId?: string | undefined;
+  instanceId?: string | undefined;
+  selectNodeType?: number | undefined;
+  flowInfo?: { parentId?: string | undefined } | undefined;
+  debugEvents?: readonly number[] | undefined;
 }) {
   const [source, setSource] = useState(null);
   const [showDialog, setShowDialog] = useState(false);
@@ -99,7 +110,7 @@ export default function DetailFooter({
 
   // 执行数据
   if ((_.includes(debugEvents, -1) || _.includes(debugEvents, 0)) && instanceId) {
-    if (_.includes(hideNodeType, selectNodeType)) return null;
+    if (_.includes(hideNodeType, selectNodeType!)) return null;
 
     return (
       <Fragment>
@@ -133,7 +144,7 @@ export default function DetailFooter({
     );
   }
 
-  if (flowInfo.parentId || instanceId) return null;
+  if (flowInfo!.parentId || instanceId) return null;
 
   return (
     <Footer className={cx('flexRow', { workflowDetailFooterWhile: isIntegration })}>

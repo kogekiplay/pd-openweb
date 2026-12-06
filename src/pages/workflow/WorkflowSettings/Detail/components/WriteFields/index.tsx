@@ -40,9 +40,10 @@ const SearchBox = styled.div`
 `;
 
 const DecryptBox = styled.span`
-  color: var(--color-black);
+  color: var(--color-warning-text);
   padding: 3px 5px;
-  background: var(--color-warning-border);
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
   border-radius: var(--radius-sm);
   font-size: var(--font-xs);
   min-width: max-content;

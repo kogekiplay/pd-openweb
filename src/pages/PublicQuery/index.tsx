@@ -5,6 +5,7 @@ import LoadDiv from 'ming-ui/components/LoadDiv';
 import publicWorksheetAjax from 'src/api/publicWorksheet';
 import sheetAjax from 'src/api/worksheet';
 import preall from 'src/common/preall';
+import AntdThemeProvider from 'src/common/providers/theme/AntdThemeProvider';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
 import { SYSTEM_CONTROL } from 'src/pages/widgetConfig/config/widget';
 import { SYS } from 'src/pages/widgetConfig/config/widget.js';
@@ -403,4 +404,8 @@ class WorksheetSahre extends React.Component<any, any> {
 }
 
 const root = createRoot(document.getElementById('app'));
-root.render(<WorksheetSahre />);
+root.render(
+  <AntdThemeProvider>
+    <WorksheetSahre />
+  </AntdThemeProvider>,
+);

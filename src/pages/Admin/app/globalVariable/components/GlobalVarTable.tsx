@@ -104,9 +104,9 @@ const Wrapper = styled.div`
         height: 16px;
         line-height: 16px;
         padding: 0 var(--space-2);
-        border-radius: 27px;
+        border-radius: var(--radius-pill);
         color: var(--color-error-text);
-        background: rgba(245, 23, 68, 0.08);
+        background: var(--color-error-bg);
         font-size: 11px;
       }
       .maskIcon {

@@ -6,7 +6,7 @@ import MobileDatePicker from 'src/ming-ui/components/MobileDatePicker';
 
 const InputCon = styled(Input)`
   width: 100%;
-  border-radius: 18px !important;
+  border-radius: var(--radius-pill) !important;
   border: none !important;
   background-color: var(--color-background-secondary);
 `;

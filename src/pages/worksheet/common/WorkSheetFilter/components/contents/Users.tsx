@@ -2,7 +2,7 @@ import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { UserHead } from 'ming-ui';
+import { Icon, UserHead } from 'ming-ui';
 import { dialogSelectUser, quickSelectUser } from 'ming-ui/functions';
 import type { NonEmptyUsers } from 'ming-ui/functions/dialogSelectUser/GeneralSelect/types';
 import { getTabTypeBySelectUser } from 'src/pages/worksheet/common/WorkSheetFilter/util';
@@ -162,13 +162,13 @@ export default class Users extends Component<SelectionProps, UsersState> {
     if (user.accountId === 'user-self') {
       return (
         <span className="iconCon">
-          <i className="icon icon-task_custom_personnel filterCustomUserHead"></i>
+          <Icon icon="task_custom_personnel" className="filterCustomUserHead" />
         </span>
       );
     } else if (user.accountId === 'user-sub') {
       return (
         <span className="iconCon">
-          <i className="icon icon-framework filterCustomUserHead"></i>
+          <Icon icon="framework" className="filterCustomUserHead" />
         </span>
       );
     } else {
@@ -211,14 +211,14 @@ export default class Users extends Component<SelectionProps, UsersState> {
                     this.removeUser(user);
                   }}
                 >
-                  <i className="icon icon-delete"></i>
+                  <Icon icon="delete" />
                 </span>
               </div>
             ))
           ) : (
             <Fragment>
               <span className="placeholder">{_l('请选择')}</span>
-              <i className="icon icon-arrow-down-border Font15 textTertiary Right mTop5"></i>
+              <Icon icon="arrow-down-border" className="Font15 textTertiary Right mTop5" />
             </Fragment>
           )}
         </div>

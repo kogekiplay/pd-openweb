@@ -7,6 +7,7 @@ import { LoadDiv } from 'ming-ui';
 import appManagementApi from 'src/api/appManagement';
 import 'worksheet/common/WorkSheetFilter/WorkSheetFilter.less';
 import preall from 'src/common/preall';
+import AntdThemeProvider from 'src/common/providers/theme/AntdThemeProvider';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
 import abnormal from 'src/pages/worksheet/assets/abnormal.png';
 import store from 'src/redux/configureStore';
@@ -188,4 +189,8 @@ export default class PublicShareChart extends Component<any, any> {
   }
 }
 const root = createRoot(document.getElementById('app'));
-root.render(<PublicShareChart />);
+root.render(
+  <AntdThemeProvider>
+    <PublicShareChart />
+  </AntdThemeProvider>,
+);

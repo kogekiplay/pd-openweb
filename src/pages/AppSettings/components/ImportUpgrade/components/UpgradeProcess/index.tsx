@@ -2,7 +2,7 @@ import { Component, Fragment } from 'react';
 import { Steps } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Button, Checkbox, Dialog, LoadDiv, QiniuUpload, Radio, Support, SvgIcon } from 'ming-ui';
+import { Button, Checkbox, Dialog, Icon, LoadDiv, QiniuUpload, Radio, Support, SvgIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import appManagementAjax from 'src/api/appManagement';
 import importActiveImg from 'src/pages/Admin/app/appManagement/img/import_active.png';
@@ -431,7 +431,7 @@ export default class UpgradeProcess extends Component<any, any> {
                 {(analyzeLoading || compareLoading) && (
                   <div className="flexRow mTop16">
                     <div className="notificationIconWrap">
-                      <i className="icon-loading_button Font20 colorPrimary"></i>
+                      <Icon icon="loading_button" className="Font20 colorPrimary" />
                     </div>
                     {
                       <span className="textSecondary mLeft10">
@@ -625,7 +625,7 @@ export default class UpgradeProcess extends Component<any, any> {
         {upgradeModel === 1 ? null : (
           <div className="settingsWrap">
             <div className="flexRow itemTitle">
-              <i className="icon-admin-apps textTertiary Font18 mRight7 TxtMiddle" />
+              <Icon icon="admin-apps" className="textTertiary Font18 mRight7 TxtMiddle" />
               <span className="bold TxtMiddle">{_l('应用')}</span>
               {modelType === 0 && (
                 <span className="mLeft5 textTertiary Hand" onClick={() => this.selectAllSettings(selectAll)}>
@@ -645,7 +645,7 @@ export default class UpgradeProcess extends Component<any, any> {
 
                   {v.desc && (
                     <Tooltip title={modelType === 1 && v.coverdesc ? v.coverdesc : v.desc} placement="bottom">
-                      <i className="icon icon-info_outline mLeft5 textSecondary Font16" />
+                      <Icon icon="info_outline" className="mLeft5 textSecondary Font16" />
                     </Tooltip>
                   )}
                 </li>
@@ -665,7 +665,7 @@ export default class UpgradeProcess extends Component<any, any> {
                   key={`upgradeScopeAppBox-${_.get(item, 'apps[0].appId')}`}
                 >
                   <span className="iconWrap" style={{ background: appInfo.iconColor }}>
-                    <SvgIcon url={appInfo.iconUrl} fill="#fff" size={20} />
+                    <SvgIcon url={appInfo.iconUrl} fill="var(--color-white)" size={20} />
                   </span>
                   <span className="text Font15">{appInfo.appName || appInfo.name}</span>
                   {((upgradeModel === 0 && item.type === 1) || (upgradeModel === 1 && !item.exixt)) && (
@@ -867,7 +867,7 @@ export default class UpgradeProcess extends Component<any, any> {
       <div className="upgradeProcessWrap Normal Font14">
         <div className="upgradeProcessHeader">
           <div>
-            <i className="icon-backspace textTertiary Font24 Hand TxtMiddle" onClick={this.clickBack} />
+            <Icon icon="backspace" className="textTertiary Font24 Hand TxtMiddle" onClick={this.clickBack} />
             <span className="Font17 TxtMiddle mLeft12 bold">{_l('应用导入升级')}</span>
           </div>
           {(!batchUpdate || items[current].key === 'renderUpgradeScope') && (
@@ -876,7 +876,7 @@ export default class UpgradeProcess extends Component<any, any> {
                 className="applicationIcon "
                 style={{ backgroundColor: batchUpdate ? appInfo.iconColor : appDetail.iconColor }}
               >
-                <SvgIcon url={batchUpdate ? appInfo.iconUrl : appDetail.iconUrl} fill="#fff" size={18} />
+                <SvgIcon url={batchUpdate ? appInfo.iconUrl : appDetail.iconUrl} fill="var(--color-white)" size={18} />
               </div>
               <div className="Font15">{batchUpdate ? appInfo.name || appInfo.appName : appDetail.name}</div>
             </div>

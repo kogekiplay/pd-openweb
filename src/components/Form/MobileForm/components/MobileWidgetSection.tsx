@@ -7,7 +7,7 @@ import styled from 'styled-components';
 import { Icon, SvgIcon } from 'ming-ui';
 import RelationList from 'mobile/RelationRow/RelationList';
 import { ADD_EVENT_ENUM } from '../../core/enum';
-import { getTitleStyle } from '../tools/utils';
+import { getTitleStyle, normalizeLegacyNeutralTextColor } from '../tools/utils';
 import RelateRecord from '../widgets/RelateRecord';
 import RelationSearch from '../widgets/RelationSearch';
 
@@ -242,7 +242,7 @@ function MobileWidgetSection(props) {
           }
 
           if (titleColor) {
-            style.color = titleColor;
+            style.color = normalizeLegacyNeutralTextColor(titleColor);
           }
 
           return (

@@ -48,7 +48,7 @@ export default class FnList extends Component<any, any> {
               }}
             >
               <span className="fnKey"> {key} </span>
-              <span className="fnName"> {FORMULA[key].fnName} </span>
+              <span className="fnName"> {FORMULA[key as keyof typeof FORMULA].fnName} </span>
             </MenuItem>
           ),
         )}

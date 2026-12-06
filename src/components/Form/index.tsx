@@ -1,7 +1,5 @@
 import React, {
   createContext,
-  lazy,
-  Suspense,
   useContext,
   useEffect,
   useImperativeHandle,
@@ -11,13 +9,12 @@ import React, {
   useRef,
 } from 'react';
 import _ from 'lodash';
-import { Dialog, Icon, LoadDiv } from 'ming-ui';
+import { Dialog, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { mobileConfirmPopupFunc } from 'ming-ui/components/MobileConfirmPopup';
 import RecordInfoContext from 'src/pages/worksheet/common/recordInfo/RecordInfoContext';
 import { browserIsMobile } from 'src/utils/common';
 import type { SubListStore } from 'src/utils/controlTypes';
-import WidgetsVerifyCode from './components/WidgetsVerifyCode';
 import { FORM_ERROR_TYPE } from './core/config';
 import DataFormat from './core/DataFormat';
 import { commonDefaultProps, commonPropTypes } from './core/formPropTypes';
@@ -26,6 +23,7 @@ import type { FormControl, FormError } from './core/types';
 import { useFormEventManager } from './core/useFormEventManager';
 import { loadSDK } from './core/utils';
 import { fixWeixinInputBlurScroll } from './MobileForm/tools/utils';
+import retryableFormWidget from './retryableFormWidget';
 import {
   checkControlUniqueAction,
   getConfigAction,
@@ -59,8 +57,9 @@ export const useFormStore = () => {
 };
 
 const isMobile = browserIsMobile();
-const LoadableMobileForm = lazy(() => import('./MobileForm'));
-const LoadableDesktopForm = lazy(() => import('./DesktopForm'));
+const LoadableMobileForm = retryableFormWidget(() => import('./MobileForm'));
+const LoadableDesktopForm = retryableFormWidget(() => import('./DesktopForm'));
+const WidgetsVerifyCode = retryableFormWidget(() => import('./components/WidgetsVerifyCode'));
 const Entrance = React.forwardRef<EntranceRef, EntranceProps>((componentProps, ref) => {
   const initialProps: EntranceProps = {};
   const props: EntranceProps = _.defaults(initialProps, componentProps, commonDefaultProps);
@@ -634,25 +633,23 @@ const Entrance = React.forwardRef<EntranceRef, EntranceProps>((componentProps, r
       }}
     >
       <div className="h100 w100 formContainer" ref={containerRef}>
-        <Suspense fallback={<LoadDiv className="mTop10" />}>
-          <Component
-            {...props}
-            {...state}
-            {...widgetEventProps}
-            controlProps={controlProps}
-            controlRefs={controlRefs}
-            dataFormat={dataFormat}
-            checkControlUnique={checkControlUnique}
-            submitFormData={submitFormData}
-            renderVerifyCode={renderVerifyCode}
-            setActiveTabControlId={setActiveTabControlId}
-            updateErrorState={updateErrorState}
-            handleChange={handleChange}
-            triggerCustomEvent={triggerCustomEvent}
-            setLoadingInfo={setLoadingInfo}
-            updateRenderData={updateRenderData}
-          />
-        </Suspense>
+        <Component
+          {...props}
+          {...state}
+          {...widgetEventProps}
+          controlProps={controlProps}
+          controlRefs={controlRefs}
+          dataFormat={dataFormat}
+          checkControlUnique={checkControlUnique}
+          submitFormData={submitFormData}
+          renderVerifyCode={renderVerifyCode}
+          setActiveTabControlId={setActiveTabControlId}
+          updateErrorState={updateErrorState}
+          handleChange={handleChange}
+          triggerCustomEvent={triggerCustomEvent}
+          setLoadingInfo={setLoadingInfo}
+          updateRenderData={updateRenderData}
+        />
       </div>
     </EntranceContext.Provider>
   );

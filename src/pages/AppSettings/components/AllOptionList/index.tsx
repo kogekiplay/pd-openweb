@@ -45,13 +45,13 @@ const ListItem = styled.div`
   overflow: hidden;
   transition: all 0.25s;
   border: 1px solid var(--color-border-secondary);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   .operate {
     /* visibility: hidden; */
   }
   &:hover {
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-md);
     .operate {
       visibility: visible;
     }

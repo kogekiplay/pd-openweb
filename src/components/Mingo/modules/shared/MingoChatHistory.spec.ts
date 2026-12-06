@@ -100,6 +100,7 @@ test('public attachment cards keep the file and have no preview click handler', 
     (name: string) => {
       if (name === 'react') return { ...React, memo: (value: unknown) => value };
       if (name === 'styled-components') return { div: () => 'div' };
+      if (name === 'ming-ui') return { Icon: () => null };
       return require(name);
     },
     moduleLike,

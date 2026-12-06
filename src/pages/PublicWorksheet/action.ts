@@ -7,7 +7,6 @@ import globalApi from 'src/api/global';
 import loginApi from 'src/api/login';
 import publicWorksheetAjax from 'src/api/publicWorksheet';
 import worksheetAjax from 'src/api/worksheet';
-import preall from 'src/common/preall';
 import { formatControlToServer } from 'src/components/Form/core/utils';
 import { themes } from 'src/pages/FormExtend/enum';
 import { getDisabledControls, overridePos } from 'src/pages/FormExtend/utils';
@@ -516,19 +515,26 @@ export async function getFormData(data, status: string) {
 }
 
 export function getPublicWorksheet(params, cb = () => {}) {
-  return publicWorksheetAjax
-    .getPublicWorksheet({
-      ...params,
-      langType: getCurrentLangCode(),
-    })
+  const request = publicWorksheetAjax.getPublicWorksheet({
+    ...params,
+    langType: getCurrentLangCode(),
+  });
+  const bootstrap = import('src/common/preall').then(
+    module => ({ preall: module.default }),
+    error => ({ error }),
+  );
+  return request
     .then(async data => {
+      const loaded = await bootstrap;
+      if ('error' in loaded) throw loaded.error;
+
       if (data.clientId) {
         window.clientId = data.clientId;
         !sessionStorage.getItem('clientId') && sessionStorage.setItem('clientId', data.clientId);
       }
 
       safeLocalStorageSetItem('currentProjectId', data.projectId);
-      preall({ type: 'function' }, { allowNotLogin: true, requestParams: { projectId: data.projectId } });
+      loaded.preall({ type: 'function' }, { allowNotLogin: true, requestParams: { projectId: data.projectId } });
       if (window.isWaiting) {
         return;
       }

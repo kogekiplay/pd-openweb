@@ -197,7 +197,7 @@ async function main() {
     'react-redux': { connect: () => (component: unknown) => component },
     'antd-mobile': {},
     'ming-ui': { ScrollView: passthrough, PullToRefreshWrapper: passthrough },
-    'mobile/Record': { RecordInfoModal: modal },
+    '../loadOnOpen': () => modal,
   }, { safeParse: JSON.parse }) as {
     default: new (props: object) => {
       state: { currentGroupKey: string };

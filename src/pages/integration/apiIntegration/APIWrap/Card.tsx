@@ -26,7 +26,7 @@ const Wrap = styled.div`
   }
   background: var(--color-background-primary);
   // border: 1px solid var(--color-border-secondary);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   max-width: 800px;
   .Green_right {
     color: var(--color-success-text);

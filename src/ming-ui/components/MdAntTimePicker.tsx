@@ -19,8 +19,13 @@ const Comp = styled(TimePicker)`
   }
 `;
 
-const MdAntTimePicker = (props, ref) => {
+const MdAntTimePicker = (
+  props: React.ComponentPropsWithoutRef<typeof TimePicker>,
+  ref: React.ForwardedRef<React.ComponentRef<typeof TimePicker>>,
+) => {
   return <Comp ref={ref} locale={datePickerLocale} {...props} />;
 };
 
-export default forwardRef(MdAntTimePicker);
+export default forwardRef(MdAntTimePicker) as React.ForwardRefExoticComponent<
+  Record<string, ApiPayload> & React.RefAttributes<ApiPayload>
+>;

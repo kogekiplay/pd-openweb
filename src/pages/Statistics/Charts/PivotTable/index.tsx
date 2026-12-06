@@ -8,6 +8,7 @@ import { Icon, Linkify, UserCard } from 'ming-ui';
 import ErrorBoundary from 'ming-ui/components/ErrorBoundary';
 import { isDisplayModes, isFormatNumber, isOptionControl, renderFieldStyleValue } from 'statistics/common/controlUtils';
 import { relevanceImageSize } from 'statistics/common/reportConfigUtils';
+import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import DepartmentTooltip from 'src/components/Form/DesktopForm/widgets/DepartmentSelect/DepartmentTooltip';
 import previewAttachments from 'src/components/previewAttachments/previewAttachments';
 import { isLightColor } from 'src/pages/customPage/util';
@@ -156,8 +157,8 @@ export const replaceColor = ({
     const isLight = isLightColor(pivoTableColor);
     data.columnBgColor = pivoTableColor;
     data.lineBgColor = pivoTableColor;
-    data.columnTextColor = isLight ? '#757575' : '#ffffffcc';
-    data.lineTextColor = isLight ? 'var(--color-black)' : '#ffffffcc';
+    data.columnTextColor = isLight ? 'var(--color-text-secondary)' : 'var(--color-on-app-paper-80, var(--color-white))';
+    data.lineTextColor = isLight ? 'var(--color-black)' : 'var(--color-on-app-paper-80, var(--color-white))';
   } else if (sourceType !== undefined && [2, 3].includes(sourceType)) {
     if (data.columnBgColor === 'themeColor') {
       data.columnBgColor = 'var(--color-background-secondary)';
@@ -165,12 +166,16 @@ export const replaceColor = ({
     }
 
     if (data.lineBgColor === 'themeColor') {
-      data.columnBgColor = '#ffffffcc';
+      data.columnBgColor = 'var(--color-on-app-paper-80, var(--color-white))';
       data.lineTextColor = 'var(--color-text-primary)';
     }
   } else {
     const { columnTextColor, lineTextColor } = data;
-    const lightColor = themeColor && generate(themeColor)[0];
+    const lightColor = themeColor
+      ? (isChartDarkMode()
+          ? generate(themeColor, { theme: 'dark', backgroundColor: '#' + '161616' })[0]
+          : generate(themeColor)[0]) || themeColor
+      : undefined;
 
     if (columnBgColor === 'themeColor' || columnBgColor === 'DARK_COLOR') {
       data.columnBgColor = themeColor;
@@ -207,9 +212,9 @@ export const replaceColor = ({
 
   if (pageStyleType === 'dark') {
     data.evenBgColor = originWidgetBgColor || widgetBgColor;
-    data.evenTextColor = '#ffffffcc';
+    data.evenTextColor = 'var(--color-on-app-paper-80, var(--color-white))';
     data.oddBgColor = originWidgetBgColor || widgetBgColor;
-    data.oddTextColor = '#ffffffcc';
+    data.oddTextColor = 'var(--color-on-app-paper-80, var(--color-white))';
   }
 
   // if (!_.isEmpty(linkageMatch)) {
@@ -231,6 +236,7 @@ export class PivotTable extends Component<PivotProps, PivotState> {
   declare cache: PivotCache;
   declare isViewOriginalData: boolean | undefined;
   declare isLinkageData: boolean | number | undefined;
+  private unsubscribeChartTheme?: () => void;
 
   constructor(props: PivotProps) {
     super(props);
@@ -247,6 +253,14 @@ export class PivotTable extends Component<PivotProps, PivotState> {
     };
     this.$ref = createRef<HTMLDivElement>();
     this.cache = {};
+  }
+
+  override componentDidMount() {
+    this.unsubscribeChartTheme = subscribeChartThemeChange(() => this.forceUpdate());
+  }
+
+  override componentWillUnmount() {
+    this.unsubscribeChartTheme?.();
   }
 
   override componentDidUpdate(prevProps: PivotProps) {

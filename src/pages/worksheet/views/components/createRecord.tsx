@@ -91,10 +91,13 @@ export default function CreateRecord(props) {
       const draw = SVG(uniqId ? `svg-${pathId.join('-')}-${uniqId}` : `svg-${pathId.join('-')}`).size('100%', '100%');
 
       if (advancedSetting.hierarchyViewConnectLine === '1' || isStraightLine) {
-        draw.polyline([start, straightLineInflection, end]).stroke({ width: 2, color: '#d3d3d3' }).fill('none');
+        draw
+          .polyline([start, straightLineInflection, end])
+          .stroke({ width: 2, color: 'var(--color-border-tertiary)' })
+          .fill('none');
       } else {
         const linePath = ['M', ...start, 'Q', ...controlPoint, ...end].join(' ');
-        draw.path(linePath).stroke({ width: 2, color: '#d3d3d3' }).fill('none');
+        draw.path(linePath).stroke({ width: 2, color: 'var(--color-border-tertiary)' }).fill('none');
       }
     }
   };

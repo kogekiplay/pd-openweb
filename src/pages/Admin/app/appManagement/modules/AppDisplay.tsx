@@ -74,7 +74,7 @@ export default function AppDisplay(props) {
   return (
     <AppDisplayWrap className={`${className} flexRow alignItemsCenter`}>
       <div className="iconWrap" style={{ backgroundColor: app.iconColor }}>
-        <SvgIcon url={app.icon} fill="#fff" size={24} />
+        <SvgIcon url={app.icon} fill="var(--color-white)" size={24} />
       </div>
       <div
         className={cx('flex flexRow', { 'Hand hoverColorPrimary': !isMultiple })}
@@ -103,7 +103,7 @@ export default function AppDisplay(props) {
                     <MenuItem key={item.appId} onClick={() => handleClick(item)}>
                       <div className="flexRow alignItemsCenter">
                         <div className="iconWrap" style={{ backgroundColor: item.iconColor }}>
-                          <SvgIcon url={item.icon} fill="#fff" size={16} />
+                          <SvgIcon url={item.icon} fill="var(--color-white)" size={16} />
                         </div>
                         <span className="flex ellipsis">{item.appName}</span>
                       </div>

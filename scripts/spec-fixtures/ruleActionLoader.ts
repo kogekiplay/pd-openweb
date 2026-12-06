@@ -185,6 +185,15 @@ for (const file of files) {
 }
 
 const [CONFIG, DROP, SETTING, STYLE] = files;
+// Keep the historical state and event behavior while expecting the shared icon API.
+old[DROP] = old[DROP]
+  .replace('<i className="icon-settings" />', '<Icon icon="settings" />')
+  .replace('<i\n                className="icon-close"', '<Icon\n                icon="close"')
+  .replace(
+    /<i\s+className=\{cx\(\s*'iconDown mLeft5',\s*_\.includes\(extendId, item\.controlId\) \? 'icon-arrow-up-border' : 'icon-arrow-down-border',\s*\)\}\s*\/>/,
+    `<Icon icon={_.includes(extendId, item.controlId) ? 'arrow-up-border' : 'arrow-down-border'} className="iconDown mLeft5" />`,
+  )
+  .replace('<i className="icon-arrow-down-border textTertiary" />', '<Icon icon="arrow-down-border" className="textTertiary" />');
 const compiled = new Map<string, string>();
 
 function compile(text, file) {

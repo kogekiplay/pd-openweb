@@ -2,6 +2,7 @@ import { Fragment, lazy, memo, Suspense } from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 
 const CircleProgress = lazy(() => import('ming-ui/components/Progress/CircleProgress'));
 
@@ -236,13 +237,13 @@ function FileCard({
             )}
             {status === 'error' && (
               <div className="file-error t-flex t-items-center t-justify-center">
-                <i className="icon icon-info_outline" />
+                <Icon icon="info_outline" />
                 <span>{errorText || _l('上传失败')}</span>
               </div>
             )}
             {status === 'ocr' && (
               <div className="file-ocr t-flex t-items-center t-justify-center">
-                <i className="icon icon-loading" />
+                <Icon icon="loading" />
                 <span>{_l('解析中...')}</span>
               </div>
             )}
@@ -253,8 +254,9 @@ function FileCard({
       )}
       {allowRemove && (
         <div className="close-icon">
-          <i
-            className="icon icon-close Hand"
+          <Icon
+            icon="close"
+            className="Hand"
             onClick={e => {
               onRemove(id);
               e.stopPropagation();

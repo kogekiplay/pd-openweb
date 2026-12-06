@@ -9,10 +9,12 @@ import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import appManagementApi from 'src/api/appManagement';
 import { SHARE_STATE, ShareState, VerificationPass } from 'worksheet/components/ShareState';
 import preall from 'src/common/preall';
+import AntdThemeProvider from 'src/common/providers/theme/AntdThemeProvider';
+import { applyAppTheme, resetToPlatformTheme } from 'src/common/theme/applyThemeVars';
 import CreateByMingDaoYun from 'src/components/CreateByMingDaoYun';
 import PublicAppLangDropdown from 'src/components/PublicAppLangDropdown';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
-import { changeAppColor, syncAppDetail } from 'src/pages/PageHeader/redux/action';
+import { syncAppDetail } from 'src/pages/PageHeader/redux/action';
 import store from 'src/redux/configureStore';
 import globalEvents from 'src/router/globalEvents';
 import { getTranslateInfo, shareGetAppLangDetail } from 'src/utils/app';
@@ -51,6 +53,13 @@ const Entry = () => {
   const [share, setShare] = useState({});
   const [errorCode, setErrorCode] = useState(null);
   const [mobileRefreshKey, setMobileRefreshKey] = useState(0);
+  const appIconColor = _.get(share, 'data.appIconColor');
+
+  useEffect(() => {
+    if (!appIconColor) return undefined;
+    applyAppTheme(appIconColor);
+    return resetToPlatformTheme;
+  }, [appIconColor]);
 
   const getEntityShareById = useCallback(
     async data => {
@@ -59,8 +68,6 @@ const Entry = () => {
         sourceType: 21,
         ...data,
       });
-      const appIconColor = _.get(result, 'data.appIconColor');
-      appIconColor && document.body.style.setProperty('--app-primary-color', appIconColor);
       const clientId = _.get(result, 'data.clientId');
       window.clientId = clientId;
       clientId && sessionStorage.setItem(id, clientId);
@@ -114,7 +121,6 @@ const Entry = () => {
             projectId: data.projectId,
           }),
         );
-        store.dispatch(changeAppColor(''));
         setShare(result);
         setLoading(false);
         setErrorCode(null);
@@ -189,7 +195,7 @@ const Entry = () => {
               className="svgWrap flexRow alignItemsCenter justifyContentCenter pTop3 mRight10"
               style={{ backgroundColor: appIconColor }}
             >
-              <SvgIcon url={appIcon} fill="#fff" size={20} />
+              <SvgIcon url={appIcon} fill="var(--color-white)" size={20} />
             </div>
           )}
           {title && (
@@ -266,4 +272,8 @@ const Entry = () => {
 };
 
 const root = createRoot(document.getElementById('app'));
-root.render(<Entry />);
+root.render(
+  <AntdThemeProvider>
+    <Entry />
+  </AntdThemeProvider>,
+);

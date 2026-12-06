@@ -3,7 +3,7 @@ import type { ContactsHiddenDispatch, ContactsHiddenGetState } from '../types';
 
 export const showEditFn =
   (showEdit: boolean, editType = '', ruleId = '') =>
-  dispatch => {
+  (dispatch: ContactsHiddenDispatch) => {
     dispatch({
       type: 'UPDATE_EDITTYPW',
       showEdit,
@@ -26,14 +26,14 @@ export const showEditFn =
  * action: 设置当前网络id
  * @param projectId
  */
-export const updateProjectId = (projectId: string) => dispatch => {
+export const updateProjectId = (projectId: string) => (dispatch: ContactsHiddenDispatch) => {
   dispatch({
     type: 'UPDATE_PROJECT_ID',
     projectId,
   });
 };
 
-export const getRulesAll = (projectId: string) => dispatch => {
+export const getRulesAll = (projectId: string) => (dispatch: ContactsHiddenDispatch) => {
   dispatch({
     type: 'ACTION_ING',
   });
@@ -53,7 +53,7 @@ export const getRulesAll = (projectId: string) => dispatch => {
     });
 };
 
-export const deleteRules = (projectId: string, ruleId) => dispatch => {
+export const deleteRules = (projectId: string, ruleId: string) => (dispatch: ContactsHiddenDispatch) => {
   dispatch({
     type: 'ACTION_ING',
   });
@@ -101,19 +101,19 @@ export const getRulesByRuleId =
   };
 
 //update单条规则
-export const updateRulesByRuleId = data => dispatch => {
+export const updateRulesByRuleId = (data: ApiPayload) => (dispatch: ContactsHiddenDispatch) => {
   dispatch({
     type: 'UPDATE_RULES_BY_RULEID',
     data,
   });
 };
 
-export const saveFn = (projectId: string, items, ruleId, ruleType, errorCallback) => dispatch => {
+export const saveFn = (projectId: string, items: ApiPayload, ruleId: string, ruleType: number, errorCallback: (ids: string[]) => void) => (dispatch: ContactsHiddenDispatch) => {
   dispatch({
     type: 'ISLOADING',
     isSaveing: true,
   });
-  let callback = res => {
+  let callback = (res: { success: boolean; errorIds: string[]; errorMessage?: string | undefined }) => {
     dispatch({
       type: 'ISLOADING',
       isSaveing: false,

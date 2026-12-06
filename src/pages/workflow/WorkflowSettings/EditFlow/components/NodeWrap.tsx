@@ -10,7 +10,7 @@ type NodeWrapProps = Omit<ComponentProps<typeof CreateNode>, 'children' | 'nodeI
 
 const Box = styled.div`
   min-width: 333px;
-  border-radius: 24px 24px 24px 24px;
+  border-radius: var(--radius-xl);
   padding: 0 var(--space-3);
   background: var(--color-border-secondary);
   .workflowBranch {
@@ -38,7 +38,7 @@ const Title = styled.div`
   height: 40px;
   background: var(--color-background-primary);
   box-shadow: var(--shadow-sm);
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   padding: 0 var(--space-5);
   position: relative;
   border: 1px solid var(--color-border-primary);

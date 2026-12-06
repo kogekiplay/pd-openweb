@@ -72,7 +72,7 @@ const TaskListBox = styled.div`
       font-weight: 600;
     }
     .ant-switch-checked {
-      background-color: rgba(40, 202, 131, 1);
+      background-color: var(--color-task);
     }
     .errorIcon {
       font-size: var(--font-lg);
@@ -197,7 +197,7 @@ const ErrorInfoWrapper = styled.div`
   padding: 18px var(--space-5);
   width: 220px;
   background: var(--color-background-primary);
-  box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.24);
+  box-shadow: var(--shadow-md);
   border-radius: var(--radius-sm);
 
   .errorText {

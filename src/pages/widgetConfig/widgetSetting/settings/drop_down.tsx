@@ -34,7 +34,19 @@ const MULTI_SELECT_DISPLAY = [
   },
 ];
 
-export default function DropdownCom({ data, onChange, globalSheetInfo, fromPortal, fromExcel }) {
+export default function DropdownCom({
+  data,
+  onChange,
+  globalSheetInfo,
+  fromPortal,
+  fromExcel,
+}: {
+  data: import('src/utils/controlTypes').FormControl;
+  onChange: (data: ApiPayload) => void;
+  globalSheetInfo?: ApiPayload;
+  fromPortal?: boolean | undefined;
+  fromExcel?: boolean | undefined;
+}) {
   const { showtype = '0', direction, otherrequired = '0', readonlyshowall } = getAdvanceSetting(data);
   const FILTER_OPTIONS_DISPLAY = fromPortal ? OPTIONS_DISPLAY.filter(i => i.value !== '2') : OPTIONS_DISPLAY;
   return (

@@ -4,7 +4,7 @@ import { getIcons } from '../../utils';
 import { CreateNode, MembersName, NodeOperate } from '../components';
 
 export default class CC extends Component<any, any> {
-  constructor(props) {
+  constructor(props: CC['props']) {
     super(props);
   }
 

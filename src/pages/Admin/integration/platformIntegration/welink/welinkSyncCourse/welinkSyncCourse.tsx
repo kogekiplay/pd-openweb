@@ -14,7 +14,12 @@ import welinkPng7 from './img/7.png';
 import './style.less';
 
 export default class WelinkSyncCourse extends React.Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<
+    { match: { params: { projectId: string; apkId?: string | undefined } } } & Record<string, ApiPayload>
+  >;
+  declare state: Readonly<{ loading: boolean; homeUrl: string } & Record<string, ApiPayload>>;
+
+  constructor(props: WelinkSyncCourse['props']) {
     super(props);
     this.state = {
       homeUrl: '',
@@ -45,7 +50,7 @@ export default class WelinkSyncCourse extends React.Component<any, any> {
     });
   }
 
-  override shouldComponentUpdate(_nextProps, nextState) {
+  override shouldComponentUpdate(_nextProps: WelinkSyncCourse['props'], nextState: WelinkSyncCourse['state']) {
     return compareProps(this.state, nextState);
   }
 

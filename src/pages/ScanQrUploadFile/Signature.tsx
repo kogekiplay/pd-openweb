@@ -11,7 +11,9 @@ const SignatureWrap = styled.div`
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: var(--space-3) 15px;
+  padding: var(--space-3) 15px calc(var(--space-3) + constant(safe-area-inset-bottom));
+  padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
   .tip {
     font-size: var(--font-md);
     color: var(--color-text-title);
@@ -31,7 +33,7 @@ const Footer = styled.div`
   gap: 10px;
   .Button {
     flex: 1;
-    border-radius: 44px;
+    border-radius: var(--radius-pill);
     height: 44px;
   }
 `;

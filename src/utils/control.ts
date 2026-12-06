@@ -28,6 +28,7 @@ import {
   getTitleStyle,
   handleAdvancedSettingChange,
   isSheetDisplay,
+  normalizeLegacyNeutralTextColor,
 } from 'src/utils/controlCommon';
 import type {
   AiRecommendControl,
@@ -768,13 +769,19 @@ export const getValueStyle = (data?: FormControl & { titleStyle?: string | undef
     type = _.get(item, 'sourceControl.type');
   }
 
+  const resolvedValueColor = valuecolor
+    ? normalizeLegacyNeutralTextColor(valuecolor, 'var(--color-text-primary)')
+    : '';
+
   return canSetWidgetStyle({ ...data, type })
     ? {
         type,
         isTextArea: item.type === 2 && item.enumDefault !== 2, // 多行、加单行line-height: 1.5,单行计算
         height: valuesize !== '0' ? (parseInt(valuesize) - 1) * 2 + 40 : 36,
         size: TITLE_SIZE_OPTIONS[Number(valuesize) as keyof typeof TITLE_SIZE_OPTIONS],
-        valueStyle: isEmptyValue(item.value) ? '' : `color: ${valuecolor} !important;${getTitleStyle(valuestyle)}`,
+        valueStyle: isEmptyValue(item.value)
+          ? ''
+          : `${resolvedValueColor ? `color: ${resolvedValueColor} !important;` : ''}${getTitleStyle(valuestyle)}`,
       }
     : { type };
 };
@@ -792,7 +799,7 @@ export function getControlStyles(controls: FormControl[]) {
           ...(c.advancedSetting || {}),
           // ControlAdvancedSetting 的索引签名是 string（后端就是全存字符串），
           // 这三个 get 取不到时是 undefined，兜个空串保持类型一致，真值判断不变
-          valuecolor: get(c, 'advancedSetting.titlecolor') || '',
+          valuecolor: normalizeLegacyNeutralTextColor(get(c, 'advancedSetting.titlecolor'), ''),
           valuesize: get(c, 'advancedSetting.titlesize') || '',
           valuestyle: get(c, 'advancedSetting.titlestyle') || '',
         },
@@ -832,7 +839,7 @@ function parseCardStyle(control: FormControl, value?: string, type?: string) {
         value: '_',
         advancedSetting: {
           ...control.advancedSetting,
-          valuecolor: parsedValue.color || 'none',
+          valuecolor: normalizeLegacyNeutralTextColor(parsedValue.color, 'none'),
           valuesize: parsedValue.size || (type === 'recordTitle' ? 1 : undefined),
           valuestyle: parsedValue.style,
         },

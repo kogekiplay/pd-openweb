@@ -30,7 +30,7 @@ const DraftEntry = styled.div`
 const TotalNumWrap = styled.span`
   background-color: var(--color-border-secondary);
   padding: 2px 6px;
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
 `;
 
 function MobileDraftList(props) {

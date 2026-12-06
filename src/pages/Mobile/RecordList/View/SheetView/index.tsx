@@ -8,7 +8,6 @@ import styled from 'styled-components';
 import { Button, Icon } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import processAjax from 'src/pages/workflow/api/process';
-import RecordAction from 'mobile/components/RecordInfo/RecordAction';
 import * as actions from 'mobile/RecordList/redux/actions';
 import { refreshWorksheetControls } from 'worksheet/redux/actions';
 import { permitList } from 'src/pages/FormSet/config.js';
@@ -16,7 +15,15 @@ import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import type { RootState } from 'src/redux/types';
 import type { FormControl } from 'src/utils/controlTypes';
 import { replaceBtnsTranslateInfo } from 'src/utils/translate';
-import SheetRows, { WithoutRows } from '../../SheetRows';
+import loadOnOpen from '../../loadOnOpen';
+import SheetRows from '../../SheetRows';
+import { WithoutRows } from '../../SheetRows/EmptyRows';
+
+const RecordAction = loadOnOpen(
+  () => import('mobile/components/RecordInfo/RecordAction'),
+  props => Boolean(props.recordActionVisible),
+  () => <SpinLoading />,
+);
 
 const BatchOptBtn = styled.div`
   display: flex;

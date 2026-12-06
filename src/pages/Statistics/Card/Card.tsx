@@ -372,11 +372,13 @@ class Card extends Component<any, any> {
 
       if (titleStyle === 1) {
         return {
-          '--title-color': hideNumberChartName ? undefined : '#fff',
-          '--icon-color': hideNumberChartName ? undefined : '#fff',
-          '--widget-title-color': isLight && !hideNumberChartName ? '#fff' : undefined,
-          '--widget-icon-color': isLight && !hideNumberChartName ? '#ffffffcc' : undefined,
-          '--widget-icon-hover-color': isLight && !hideNumberChartName ? '#ffffffcc' : undefined,
+          '--title-color': hideNumberChartName ? undefined : 'var(--color-white)',
+          '--icon-color': hideNumberChartName ? undefined : 'var(--color-white)',
+          '--widget-title-color': isLight && !hideNumberChartName ? 'var(--color-white)' : undefined,
+          '--widget-icon-color':
+            isLight && !hideNumberChartName ? 'var(--color-on-app-paper-80, var(--color-white))' : undefined,
+          '--widget-icon-hover-color':
+            isLight && !hideNumberChartName ? 'var(--color-on-app-paper-80, var(--color-white))' : undefined,
           marginBottom: 8,
           backgroundColor: themeColor,
         };
@@ -384,11 +386,13 @@ class Card extends Component<any, any> {
 
       if (titleStyle === 2) {
         return {
-          '--title-color': hideNumberChartName ? undefined : '#fff',
-          '--icon-color': hideNumberChartName ? undefined : '#fff',
-          '--widget-title-color': isLight && !hideNumberChartName ? '#fff' : undefined,
-          '--widget-icon-color': isLight && !hideNumberChartName ? '#ffffffcc' : undefined,
-          '--widget-icon-hover-color': isLight && !hideNumberChartName ? '#ffffffcc' : undefined,
+          '--title-color': hideNumberChartName ? undefined : 'var(--color-white)',
+          '--icon-color': hideNumberChartName ? undefined : 'var(--color-white)',
+          '--widget-title-color': isLight && !hideNumberChartName ? 'var(--color-white)' : undefined,
+          '--widget-icon-color':
+            isLight && !hideNumberChartName ? 'var(--color-on-app-paper-80, var(--color-white))' : undefined,
+          '--widget-icon-hover-color':
+            isLight && !hideNumberChartName ? 'var(--color-on-app-paper-80, var(--color-white))' : undefined,
           marginBottom: 8,
           background: `linear-gradient(to right, ${themeColor}, ${pageBgColor})`,
         };

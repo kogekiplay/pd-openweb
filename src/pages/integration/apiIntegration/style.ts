@@ -12,7 +12,7 @@ export const TableWrap = styled.div`
     }
   }
   .ant-switch-checked {
-    background-color: rgba(40, 202, 131, 1);
+    background-color: var(--color-task);
   }
 `;
 
@@ -135,8 +135,8 @@ export const CardTopWrap = styled.div`
     border-radius: var(--radius-pill);
     height: 28px;
     &:hover {
-      color: rgba(23, 100, 192, 1);
-      border: 1px solid rgba(23, 100, 192, 1);
+      color: var(--color-primary-dark);
+      border: 1px solid var(--color-primary-dark);
     }
   }
 `;

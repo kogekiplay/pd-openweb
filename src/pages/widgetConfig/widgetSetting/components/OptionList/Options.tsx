@@ -6,7 +6,7 @@ import { every } from 'lodash';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
-import { ColorPicker, SortableList } from 'ming-ui';
+import { ColorPicker, Icon, SortableList } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { EditableOptionChip } from 'src/components/OptionChip';
 import 'src/pages/widgetConfig/styled/style.less';
@@ -19,7 +19,7 @@ import 'rc-trigger/assets/index.css';
 
 const OptionsWrap = styled.div`
   margin-top: var(--space-2);
-  border: ${({ showBorder }) => (showBorder ? '1px solid rgba(253 ,180,50 ,0.3)' : 'none')};
+  border: ${({ showBorder }) => (showBorder ? '1px solid var(--color-warning-border)' : 'none')};
   .dragPointer {
     &:hover {
       cursor: move;
@@ -81,7 +81,7 @@ const DragItem = styled.div`
     height: 18px;
     border-radius: 50%;
     &:hover {
-      box-shadow: inset 0 0 1px 1px rgba(0, 0, 0, 0.2);
+      box-shadow: inset 0 0 1px 1px var(--color-border-strong);
     }
     .tri {
       width: 0;
@@ -89,7 +89,7 @@ const DragItem = styled.div`
       border: 4px solid transparent;
       border-top-color: var(--color-background-primary);
       &.isLight {
-        border-top-color: rgba(0, 0, 0, 0.7);
+        border-top-color: var(--color-black);
       }
       transform: translate(5px, 8px);
     }
@@ -283,7 +283,7 @@ function OptionItem({
             </Tooltip>
             <Tooltip title={_l('删除')} placement="bottom">
               <div className="deleteWrap pointer" onClick={() => updateOption(index, { isDeleted: true })}>
-                <i className="icon-delete Font18"></i>
+                <Icon icon="delete" className="Font18" />
               </div>
             </Tooltip>
           </div>
@@ -474,7 +474,7 @@ function SelectOptions(props, ref) {
               renderDragHandle={() => (
                 <DragHandle>
                   <div className="pointer dragPointer">
-                    <i className="icon-drag"></i>
+                    <Icon icon="drag" />
                   </div>
                 </DragHandle>
               )}
@@ -495,7 +495,7 @@ function SelectOptions(props, ref) {
             );
           }}
         >
-          <i className="icon-add Font18"></i>
+          <Icon icon="add" className="Font18" />
           <span>{_l('添加选项')}</span>
         </div>
         <div
