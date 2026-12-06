@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo } from 'react';
 import { useSetState } from 'react-use';
 import { Button, Popup } from 'antd-mobile';
 import _ from 'lodash';
-import { Input, LoadDiv, ScrollView, SvgIcon } from 'ming-ui';
+import { Icon, Input, LoadDiv, ScrollView, SvgIcon } from 'ming-ui';
 import appManagementApi from 'src/api/appManagement';
 import './index.less';
 
@@ -76,7 +76,7 @@ export default function SelectAppDialog(props) {
       ) : (
         <Fragment>
           <div className="searchWrap flexRow">
-            <i className="icon icon-search textTertiary" />
+            <Icon icon="search" className="textTertiary" />
             <Input className="flex" placeholder={_l('搜索')} onChange={onSearch} />
           </div>
           <ScrollView className="appListWrap flex overflowHidden" onScrollEnd={onScrollEnd}>
@@ -102,7 +102,7 @@ export default function SelectAppDialog(props) {
                     <div className="mLeft15 flexRow flex appName h100 alignItemsCenter">
                       <div className="flex overflow_ellipsis">{item.appName}</div>
                       {_.includes(selectedAppIds, item.appId) && (
-                        <i className="icon icon-done colorPrimary Font18 mLeft10" />
+                        <Icon icon="done" className="colorPrimary Font18 mLeft10" />
                       )}
                     </div>
                   </div>

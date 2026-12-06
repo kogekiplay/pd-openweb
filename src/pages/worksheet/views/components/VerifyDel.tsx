@@ -44,6 +44,18 @@ const DelVerify = styled.div`
   }
 `;
 
+interface VerifyDelProps {
+  title: import('react').ReactNode;
+  visible: boolean;
+  onVisibleChange: (visible: boolean) => void;
+  onCancel: import('react').MouseEventHandler<HTMLSpanElement>;
+  onDel: import('react').MouseEventHandler<HTMLSpanElement>;
+  children: import('react').ReactElement;
+  cancelText?: string;
+  delText?: string;
+  popupAlign?: import('react').ComponentProps<typeof Trigger>['popupAlign'];
+}
+
 export default function VerifyDel({
   title,
   visible,
@@ -54,7 +66,7 @@ export default function VerifyDel({
   cancelText = _l('取消'),
   delText = _l('删除'),
   popupAlign,
-}) {
+}: VerifyDelProps) {
   return (
     <Trigger
       popupVisible={visible}

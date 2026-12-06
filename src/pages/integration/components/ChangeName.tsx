@@ -10,7 +10,16 @@ const EditShowNameCon = styled.div`
   }
 `;
 
-export default function ChangeName(props) {
+interface ChangeNameProps {
+  name?: string | undefined;
+  title?: string | undefined;
+  deduplication?: boolean | undefined;
+  list?: { alias?: string | undefined }[] | undefined;
+  onCancel: () => void;
+  onChange: (name: string) => void;
+}
+
+export default function ChangeName(props: ChangeNameProps) {
   const { name, onCancel, onChange, title, deduplication, list } = props;
   const [value, setValue] = useState(name);
   return (
@@ -21,7 +30,7 @@ export default function ChangeName(props) {
       onOk={() => {
         let name = (value || '').trim();
 
-        if (deduplication && list.find(item => item.alias === name)) {
+        if (deduplication && list!.find(item => item.alias === name)) {
           return alert(_l('名称重复，请修改后提交'), 3);
         }
 

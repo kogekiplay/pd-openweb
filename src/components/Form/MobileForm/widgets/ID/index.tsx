@@ -1,3 +1,4 @@
+import type { MouseEventHandler, ReactNode } from 'react';
 import { memo, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FocusEvent } from 'react';
 import cx from 'classnames';
@@ -8,11 +9,27 @@ import { ADD_EVENT_ENUM } from '../../../core/enum';
 import ClearValueIcon, { CLEAR_ICON_SAFE_CLASS } from '../../components/ClearValueIcon';
 import { FIELD_SIZE_OPTIONS } from '../../tools/config';
 
-const formatValue = val => {
+const formatValue = (val: string) => {
   return (val || '').toUpperCase();
 };
 
-const IDWidget = props => {
+type IDWidgetProps = {
+  className?: string | undefined;
+  hint?: string | undefined;
+  value?: string | undefined;
+  triggerCustomEvent?: ((event: string) => void) | undefined;
+  disabled?: boolean | undefined;
+  formDisabled?: boolean | undefined;
+  advancedSetting?: { valuesize?: string | undefined } | undefined;
+  renderMaskContent: () => ReactNode;
+  handleMaskClick?: MouseEventHandler<HTMLSpanElement> | undefined;
+  showMaskValue?: boolean | undefined;
+  onChange: (value: string) => void;
+  onBlur: (previousValue: string) => void;
+  [key: string]: unknown;
+};
+
+const IDWidget = (props: IDWidgetProps) => {
   const {
     className,
     hint,
@@ -35,7 +52,7 @@ const IDWidget = props => {
   const [originValue, setOriginValue] = useState('');
   const [currentValue, setCurrentValue] = useState(getEditValue());
   const showClear = isEditing && !!currentValue;
-  const fieldSize = FIELD_SIZE_OPTIONS[advancedSetting.valuesize || '0'];
+  const fieldSize = FIELD_SIZE_OPTIONS[(advancedSetting.valuesize || '0') as unknown as keyof typeof FIELD_SIZE_OPTIONS];
 
   const getShowValue = () => {
     const value = getEditValue();
@@ -67,11 +84,11 @@ const IDWidget = props => {
     if (disabled) return;
 
     setIsEditing(true);
-    inputRef.current.focus();
+    inputRef.current!.focus();
   };
 
   const debouncedOnChange = useRef(
-    _.debounce((props, val) => {
+    _.debounce((props: IDWidgetProps, val: string) => {
       props.onChange(val);
     }, 300),
   ).current;

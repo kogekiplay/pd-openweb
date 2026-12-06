@@ -20,7 +20,10 @@ export const displayFieldForNameInfo: Record<number, { id: string; text: string 
   60: { id: 'currentWorkSiteName', text: _l('工作地点') },
 };
 
-export const getFieldsData = (isCard, data = []) => {
+type FieldPreference = { typeId: number; hideMask?: boolean | undefined };
+type DisplayField = FieldPreference & { id?: string; text?: string; isMask?: boolean };
+
+export const getFieldsData = (isCard: boolean, data: FieldPreference[] = []): DisplayField[] => {
   let initFieldsData = [1, 3, 4, 5, 6, 8, 7].map(item => ({ ...displayFieldForNameInfo[item], typeId: item }));
 
   if (isCard) {
@@ -41,7 +44,7 @@ export const getFieldsData = (isCard, data = []) => {
   return initFieldsData;
 };
 
-export function maskValue(value, type?) {
+export function maskValue(value: string | null | undefined, type?: string) {
   if (!value) return '';
   let pat = type === 'mobilePhone' ? /(\d{3})\d*(\d{4})/ : /(^\w)[^@]*(@.*$)/;
   let result = value.replace(pat, '$1***$2');

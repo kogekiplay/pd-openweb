@@ -19,8 +19,8 @@ const MoreButtonWrapper = styled.div`
           padding: 0 var(--space-2);
         `
       : `
-          width: 32px;
-          height: 32px;
+          min-width: 36px;
+          min-height: 36px;
           border-radius: var(--radius-sm);
           ${props.showType === 'standard' && 'border: 1px solid var(--color-border-primary);'}
         `}

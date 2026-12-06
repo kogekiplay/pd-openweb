@@ -2,7 +2,7 @@ import _ from 'lodash';
 import { renderText as renderCellText } from 'src/utils/control';
 import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 
-export function parseRecord(record: RecordRow = {}, mapViewConfig, controls: FormControl[]) {
+export function parseRecord(record: RecordRow = {}, mapViewConfig: { positionId?: string | undefined; summaryId?: string | undefined; coverId?: string | undefined }, controls: FormControl[]) {
   const titleField = controls.find((l: FormControl) => l.attribute === 1) || {};
   const titleValue = renderCellText(
     { ...titleField, value: titleField.controlId ? record[titleField.controlId] : undefined },
@@ -10,15 +10,15 @@ export function parseRecord(record: RecordRow = {}, mapViewConfig, controls: For
   );
 
   return {
-    position: safeParse(record[mapViewConfig.positionId]),
+    position: safeParse(record[mapViewConfig.positionId!]),
     title: titleValue || _l('未命名'),
-    summary: record[mapViewConfig.summaryId],
-    cover: record[mapViewConfig.coverId],
+    summary: record[mapViewConfig.summaryId!],
+    cover: record[mapViewConfig.coverId!],
     record,
   };
 }
 
-export function calculateZoomLevel(coordinates, mapWidth: number, mapHeight: number, paddingPercentage = 10) {
+export function calculateZoomLevel(coordinates: readonly (readonly number[])[], mapWidth: number, mapHeight: number, paddingPercentage = 10) {
   if (coordinates.length < 2) {
     return 0;
   }
@@ -29,8 +29,8 @@ export function calculateZoomLevel(coordinates, mapWidth: number, mapHeight: num
   var minLng = 180;
 
   for (var i = 0; i < coordinates.length; i++) {
-    var lat = coordinates[i][0];
-    var lng = coordinates[i][1];
+    var lat = coordinates[i]![0]!;
+    var lng = coordinates[i]![1]!;
 
     if (lat > maxLat) {
       maxLat = lat;
@@ -60,7 +60,7 @@ export function calculateZoomLevel(coordinates, mapWidth: number, mapHeight: num
   return zoomLevel;
 }
 
-export function calculatePoleCenter(coordinates) {
+export function calculatePoleCenter(coordinates: readonly (readonly number[])[]) {
   if (coordinates.length === 0) {
     return undefined;
   }
@@ -71,8 +71,8 @@ export function calculatePoleCenter(coordinates) {
   var maxLongitude = -180;
 
   for (var i = 0; i < coordinates.length; i++) {
-    var latitude = coordinates[i][0];
-    var longitude = coordinates[i][1];
+    var latitude = coordinates[i]![0]!;
+    var longitude = coordinates[i]![1]!;
 
     if (latitude < minLatitude) {
       minLatitude = latitude;

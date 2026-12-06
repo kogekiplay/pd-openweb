@@ -8,6 +8,7 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { getPorjectChartColors } from 'statistics/Charts/common';
 import BaseColor from 'statistics/components/ChartStyle/components/Color/BaseColor';
 import { replaceColor } from 'src/pages/customPage/util';
+import { APP_NAV_DARK, APP_NAV_GRAY, APP_NAV_WHITE } from 'src/utils/domain/app/color';
 import { defaultTitleStyles, replaceTitleColor } from './util';
 
 const TemplateTitleWrap = styled.div`
@@ -102,8 +103,8 @@ export default props => {
     const lightColors = [
       _.find(themeColors, { value: 'lightColor' }),
       {
-        color: '#f5f6f7',
-        value: '#f5f6f7',
+        color: APP_NAV_GRAY,
+        value: APP_NAV_GRAY,
         title: _l('灰色'),
       },
     ];
@@ -113,8 +114,8 @@ export default props => {
         title: _l('主题色'),
       },
       {
-        color: '#1b2025',
-        value: '#1b2025',
+        color: APP_NAV_DARK,
+        value: APP_NAV_DARK,
         title: _l('黑色'),
       },
     ];
@@ -174,16 +175,16 @@ export default props => {
     const lightColors = [
       _.find(themeColors, { value: 'lightColor' }),
       {
-        color: '#ffffff',
-        value: '#ffffff',
+        color: APP_NAV_WHITE,
+        value: APP_NAV_WHITE,
         title: _l('白色'),
       },
     ];
     const darkColors = [
       _.find(themeColors, { value: 'iconColor' }),
       {
-        color: '#1b2025',
-        value: '#1b2025',
+        color: APP_NAV_DARK,
+        value: APP_NAV_DARK,
         title: _l('黑色'),
       },
     ];

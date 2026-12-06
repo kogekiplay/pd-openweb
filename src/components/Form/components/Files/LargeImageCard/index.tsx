@@ -5,7 +5,9 @@ import RegExpValidator from 'src/utils/expression';
 import { loadImage } from '../utils';
 import './index.less';
 
-const LargeImageCard = props => {
+type PreviewEvent = import('react').MouseEvent<HTMLElement>;
+
+const LargeImageCard = (props: { isMobile?: boolean | undefined; previewUrl: string; onPreview: (event: PreviewEvent) => void }) => {
   const { isMobile, previewUrl, onPreview } = props;
   const [loading, setLoading] = useState(true);
   const [isError, setIsError] = useState(false);
@@ -38,7 +40,7 @@ const LargeImageCard = props => {
               src={previewUrl}
               onClick={() => {
                 if (isMobile) {
-                  onPreview();
+                  (onPreview as (event?: PreviewEvent) => void)();
                 }
               }}
             />
@@ -58,7 +60,20 @@ const LargeImageCard = props => {
   );
 };
 
-export default props => {
+interface ImageCardProps<File> {
+  data: File;
+  isMobile?: boolean | undefined;
+  isMdFile?: boolean | undefined;
+  isKc?: boolean | undefined;
+  isUrlPreview?: boolean | undefined;
+  url?: string | undefined;
+  browse?: boolean | undefined;
+  onMDPreview?: (file: File) => void;
+  onKCPreview?: (file: File) => void;
+  onPreview?: (file: File) => void;
+}
+
+export default <File extends { fileExt?: string | undefined; ext?: string | undefined; previewUrl?: string | undefined; viewUrl?: string | undefined }>(props: ImageCardProps<File>) => {
   const { data, ...otherProps } = props;
   const { isMdFile, isKc, isUrlPreview } = props;
   const isPicture = isMdFile
@@ -73,14 +88,14 @@ export default props => {
     const { browse, onMDPreview } = props;
     const previewUrl = isUrlPreview
       ? data.previewUrl
-      : data.previewUrl.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, `imageView2/0`);
+      : data.previewUrl!.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, `imageView2/0`);
     return (
       <LargeImageCard
         {...otherProps}
-        previewUrl={previewUrl}
+        previewUrl={previewUrl!}
         onPreview={e => {
           e.stopPropagation();
-          browse ? onMDPreview(data) : alert(_l('您权限不足，无法预览，请联系管理员或文件上传者'), 3);
+          browse ? onMDPreview!(data) : alert(_l('您权限不足，无法预览，请联系管理员或文件上传者'), 3);
         }}
       />
     );
@@ -90,15 +105,15 @@ export default props => {
       ? data.viewUrl
       : isUrlPreview
         ? url
-        : url.indexOf('imageView2') > -1
-          ? url.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, 'imageView2/0')
-          : url + `${url.includes('?') ? '&' : '?'}imageView2/0`;
+        : url!.indexOf('imageView2') > -1
+          ? url!.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, 'imageView2/0')
+          : url + `${url!.includes('?') ? '&' : '?'}imageView2/0`;
     return (
       <LargeImageCard
         {...otherProps}
-        previewUrl={previewImageUrl}
+        previewUrl={previewImageUrl!}
         onPreview={() => {
-          isKc ? onKCPreview(data) : onPreview(data);
+          isKc ? onKCPreview!(data) : onPreview!(data);
         }}
       />
     );

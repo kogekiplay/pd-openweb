@@ -7,7 +7,10 @@ import '../WorksheetRecordLogValue.less';
 
 const WorksheetRecordLogSubTable = lazy(() => import('./WorksheetRecordLogSubTable'));
 
-function WorksheetRecordLogSubList(props) {
+function WorksheetRecordLogSubList(props: {
+  prop: { name?: string | undefined; newValue?: string | undefined; oldValue?: string | undefined; editType?: number | undefined };
+  [key: string]: unknown;
+}) {
   const { prop } = props;
   const { newValue, oldValue, name } = prop;
   const isMobile = browserIsMobile();
@@ -15,9 +18,9 @@ function WorksheetRecordLogSubList(props) {
   const oldData = _.union(safeParse(oldValue, 'array'));
   const [dialog, setDialog] = useState(false);
   const [listCount, setListCount] = useState({
-    add: [],
-    update: [],
-    remove: [],
+    add: [] as unknown[],
+    update: [] as unknown[],
+    remove: [] as unknown[],
   });
 
   useEffect(() => {

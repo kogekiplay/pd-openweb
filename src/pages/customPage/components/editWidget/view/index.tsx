@@ -14,7 +14,18 @@ const Wrap = styled.div`
   display: flex;
 `;
 
-export default function View(props) {
+type ViewWidget = {
+  viewId?: string | undefined;
+  config?: { name?: string; objectId?: string; _workSheetName?: string; _viewName?: string };
+};
+type ViewProps<T extends ViewWidget> = {
+  widget: T;
+  onEdit: (widget: T) => void;
+  onClose: () => void;
+  [key: string]: unknown;
+};
+
+export default function View<T extends ViewWidget>(props: ViewProps<T>) {
   const { widget, onEdit, onClose } = props;
 
   const [setting, setSetting] = useState(widget);
@@ -73,7 +84,7 @@ export default function View(props) {
           <Setting
             {...props}
             setting={setting}
-            setSetting={data => {
+            setSetting={(data: Partial<T>) => {
               setSetting({
                 ...setting,
                 ...data,

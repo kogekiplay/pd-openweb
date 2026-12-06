@@ -21,7 +21,7 @@ const TOOLS_ITEM = styled.span`
   margin-top: 5px;
   position: relative;
   &.executing {
-    border: 5px solid var(--color-white);
+    border: 5px solid var(--color-background-card);
     font-size: var(--font-xs);
     & ~ span:not(.executing) {
       color: var(--color-white);

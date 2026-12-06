@@ -39,11 +39,21 @@ const ButtonWrap = styled.div`
   }
 `;
 
-export default function BtnName(props) {
+type ButtonIcon = { icon?: string | undefined; iconUrl?: string | undefined };
+type ButtonSetting = { name?: string | undefined; color?: string | undefined; icon?: string; config?: ButtonIcon | undefined };
+type ButtonNameProps<T extends ButtonSetting> = {
+  pageId: string;
+  projectId: string;
+  btnSetting: T;
+  btnConfig?: { btnType?: number | undefined } | undefined;
+  setBtnSetting: (setting: T) => void;
+};
+
+export default function BtnName<T extends ButtonSetting>(props: ButtonNameProps<T>) {
   const { pageId, projectId, btnSetting, btnConfig, setBtnSetting } = props;
   const { name, color, config } = btnSetting;
   const { btnType = 1 } = btnConfig || {};
-  const defaultConfig =
+  const defaultConfig: ButtonIcon =
     btnType === 2 ? { iconUrl: `${md.global.FileStoreConfig.pubHost}/customIcon/custom_actions.svg` } : {};
   const { icon, iconUrl } = config || defaultConfig;
 
@@ -54,7 +64,7 @@ export default function BtnName(props) {
       icon,
       projectId,
       workSheetId: pageId,
-      onModify: data => {
+      onModify: (data: ButtonIcon & { iconColor: string }) => {
         const { iconColor, icon, iconUrl } = data;
         setBtnSetting({
           ...btnSetting,

@@ -7,9 +7,7 @@ export const stylesheet_er = `
   text-overflow: ellipsis;
 }
 .flex {
-  -webkit-flex: 1;
   flex: 1;
-  -ms-flex: 1;
 }
 .customErNode {
   box-sizing: border-box;
@@ -70,14 +68,7 @@ export const stylesheet_er = `
   color: var(--color-text-secondary);
 }
 .valignWrapper {
-  display: -webkit-box;
-  display: -moz-box;
-  display: -ms-flexbox;
-  display: -webkit-flex;
   display: flex;
-  -webkit-flex-align: center;
-  -ms-flex-align: center;
-  -webkit-align-items: center;
   align-items: center;
 }
 .Font14 {

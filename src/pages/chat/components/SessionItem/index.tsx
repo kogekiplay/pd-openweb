@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import type { ChatSession } from '../../redux/types';
 import './index.less';
@@ -88,7 +89,7 @@ export default class SessionItem extends Component<any, any> {
         <div className="msg textSecondary" title={msg.con}>
           {this.renderImportantInfo()}
           <span className="msg-con">{isDraft ? `${_l('我')}: ${item.sendMsg}` : msg.con}</span>
-          {!isPush || isSilent ? <i className="textTertiary icon-chat-bell-nopush" /> : undefined}
+          {!isPush || isSilent ? <Icon icon="chat-bell-nopush" className="textTertiary" /> : undefined}
         </div>
       </div>
     );
@@ -148,7 +149,7 @@ export default class SessionItem extends Component<any, any> {
           )}
           {item.sendMsg && !isActive ? (
             <div className="SessionList-draft">
-              <i className="icon-edit" />
+              <Icon icon="edit" />
             </div>
           ) : undefined}
         </div>

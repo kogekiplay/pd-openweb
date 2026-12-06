@@ -38,12 +38,12 @@ export default function SelectedInfo({ selectedRowIds = [], summaryControls = []
       <span>{selectedRowIds.length}</span>
       <div className="flex summary_list">
         {summaryControls.map(control => {
-          let summaryResult = getSummaryResult(selectedRecords, control, control.summaryType);
+          let summaryResult: number | string | undefined = getSummaryResult(selectedRecords, control, control.summaryType);
           const isPercent = get(control, 'advancedSetting.numshow') === '1';
 
           if (!isUndefined(summaryResult)) {
             if (includes([3, 4, 5, 6], control.summaryType)) {
-              summaryResult = toFixed(summaryResult * (isPercent ? 100 : 1), control.dot);
+              summaryResult = toFixed((summaryResult as number) * (isPercent ? 100 : 1), control.dot);
               summaryResult = formatNumberThousand(summaryResult);
               if (isPercent) {
                 summaryResult = summaryResult + '%';

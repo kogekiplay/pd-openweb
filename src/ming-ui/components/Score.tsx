@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import { shallowEqual } from 'react-redux';
-import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { Tooltip } from 'ming-ui/antd-components';
+import Icon from './Icon';
 import './less/Score.less';
 
 interface ScoreProps {
@@ -179,9 +179,9 @@ class Score extends Component<ScoreProps, ScoreState> {
           onMouseLeave={this.onMouseLeave}
         >
           {index < score ? (
-            <i style={selectStyle} className="icon-task_custom_starred" />
+            <Icon icon="task_custom_starred" style={selectStyle} />
           ) : (
-            <i style={defaultStyle} className={cx('icon-task_custom_starred', defaultIcon)} />
+            <Icon icon="task_custom_starred" style={defaultStyle} className={defaultIcon} />
           )}
         </div>
       </Tooltip>

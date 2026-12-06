@@ -7,9 +7,7 @@ import styled from 'styled-components';
 import { Icon, Slider } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { copyViewConfig } from 'worksheet/common/CopyViewConfig';
-import CreateCustomBtn from 'worksheet/common/CreateCustomBtn';
 import exportSheet from 'worksheet/common/ExportSheet';
-import ViewConfig from 'worksheet/common/ViewConfig';
 import { redefineComplexControl } from 'worksheet/common/WorkSheetFilter/util';
 import Pagination from 'worksheet/components/Pagination';
 import ViewItems from 'worksheet/components/ViewItems';
@@ -38,15 +36,25 @@ import { getSearchData } from 'worksheet/views/util';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import { exportAttachment } from 'src/pages/worksheet/common/ExportAttachment';
-import EditFastFilter from 'src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit';
 import { openShareDialog } from 'src/pages/worksheet/components/Share';
 import { APP_ROLE_TYPE, VIEW_DISPLAY_TYPE } from 'src/pages/worksheet/constants/enum';
 import type { RootState } from 'src/redux/types';
 import { navigateTo } from 'src/router/navigateTo';
 import { renderText as renderCellText } from 'src/utils/control';
 import { filterHidedControls } from 'src/utils/control';
+import retryableComponent from 'src/utils/retryableComponent';
 import { getGroupControlId } from 'src/utils/worksheet';
 import type { FormControl } from 'src/utils/controlTypes';
+
+const ViewConfig = retryableComponent(() => import('worksheet/common/ViewConfig'), {
+  dismiss: props => (props as { onClose: () => void }).onClose(),
+});
+const CreateCustomBtn = retryableComponent(() => import('worksheet/common/CreateCustomBtn'), {
+  dismiss: props => props.onClose(),
+});
+const EditFastFilter = retryableComponent(() => import('src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit'), {
+  dismiss: props => (props as { onClose: () => void }).onClose(),
+});
 
 const Con = styled.div`
   display: flex;

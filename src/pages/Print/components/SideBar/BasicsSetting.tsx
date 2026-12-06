@@ -50,7 +50,18 @@ const BasicsSettingConfig = [
   },
 ];
 
-export default function BasicsSetting(props) {
+type PrintData = { emptyPlaceholderMode?: string | undefined; showData?: boolean | number | undefined; enableEmptyPlaceholder?: boolean | number | undefined; [key: string]: boolean | number | string | undefined };
+type BasicsSettingProps = {
+  hide?: boolean | undefined;
+  printFont?: number | undefined;
+  nameWidth?: number | undefined;
+  params: { type?: number | string; from?: number | string };
+  printData: PrintData;
+  handChange: (changes: Record<string, boolean | number>) => void;
+  changeAdvanceSettings: (setting: { key: string; value: string | number }) => void;
+};
+
+export default function BasicsSetting(props: BasicsSettingProps) {
   const { hide, printFont, nameWidth, params, printData, handChange, changeAdvanceSettings } = props;
   const debouncedChange = useRef(
     _.debounce(value => {
@@ -66,7 +77,7 @@ export default function BasicsSetting(props) {
     };
   }, []);
 
-  const handleCheckboxChange = item => {
+  const handleCheckboxChange = (item: (typeof BasicsSettingConfig)[number]) => {
     const { type } = item;
 
     if (type === 'enableEmptyPlaceholder') {
@@ -130,7 +141,7 @@ export default function BasicsSetting(props) {
         <BasicItemWrapper key={`BasicsSetting-${item.type}`}>
           <div className="checkboxWrapper">
             <Checkbox
-              checked={item.negate ? !printData[item.type] : printData[item.type]}
+              checked={item.negate ? !printData[item.type] : (printData[item.type] as boolean | undefined)}
               onClick={() => handleCheckboxChange(item)}
               text={item.label}
             />

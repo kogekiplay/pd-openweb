@@ -154,7 +154,7 @@ export default function Set(props) {
                   </Checkbox>
                   {o.tips && (
                     <Tooltip title={o.tips}>
-                      <i className="icon-info_outline Font16 textTertiary mLeft3 TxtMiddle" />
+                      <Icon icon="info_outline" className="Font16 textTertiary mLeft3 TxtMiddle" />
                     </Tooltip>
                   )}
                   {o.key === 'recordLogging' && (sheet[o.key] || {}).enable && (
@@ -246,7 +246,7 @@ export default function Set(props) {
                   </Checkbox>
                   {o.tips && (
                     <Tooltip title={o.tips}>
-                      <i className="icon-info_outline Font16 textTertiary mLeft3" />
+                      <Icon icon="info_outline" className="Font16 textTertiary mLeft3" />
                     </Tooltip>
                   )}
                 </div>

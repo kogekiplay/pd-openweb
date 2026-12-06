@@ -44,12 +44,29 @@ const EXPIRED_RADIO_GROUP = [
   { text: _l('不允许继续编辑'), value: '2' },
 ];
 
-export default function EditProtect(props) {
-  const { worksheetInfo, onChange } = props;
-  const { projectId, appId, worksheetId, advancedSetting = {} } = worksheetInfo || {};
-  const [lock, setLock] = useState(safeParse(advancedSetting.roweditlock) || { isopen: '0' });
+interface RowEditLock {
+  isopen?: string | undefined;
+  expiretime?: unknown;
+  countdown?: unknown;
+  expiredaction?: unknown;
+}
 
-  const onEditSetting = data => {
+interface EditProtectInfo {
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  advancedSetting?: Record<string, unknown> | undefined;
+}
+
+export default function EditProtect<Info extends EditProtectInfo>(props: {
+  worksheetInfo: Info;
+  onChange: (info: Info) => void;
+}) {
+  const { worksheetInfo, onChange } = props;
+  const { projectId, appId, worksheetId, advancedSetting = {} } = (worksheetInfo || {}) as EditProtectInfo;
+  const [lock, setLock] = useState(safeParse((advancedSetting as { roweditlock?: string }).roweditlock) || { isopen: '0' });
+
+  const onEditSetting = (data: RowEditLock) => {
     setLock(data);
     const newAdvancedSetting = { ...advancedSetting, roweditlock: JSON.stringify(data) };
 

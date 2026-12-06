@@ -3,6 +3,7 @@ import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import './index.less';
 
 export default class SearchInput extends Component<any, any> {
@@ -91,8 +92,9 @@ export default class SearchInput extends Component<any, any> {
               {searchIcon}
             </span>
           ) : (
-            <i
-              className="icon icon-search textTertiary"
+            <Icon
+              icon="search"
+              className="textTertiary"
               onClick={() => {
                 this.setState(
                   {
@@ -145,8 +147,9 @@ export default class SearchInput extends Component<any, any> {
               }
             }}
           />
-          <i
-            className={cx('icon icon-workflow_cancel textTertiary Font16', {
+          <Icon
+            icon="workflow_cancel"
+            className={cx('textTertiary Font16', {
               hide: !value,
             })}
             style={{

@@ -90,7 +90,7 @@ export default class Editor extends Component<any, any> {
       aiCreateLoading: false,
       showType: resume ? 1 : 0,
       resume: resumeInfo.value || '',
-      resumeColor: resumeInfo.color || '#151515',
+      resumeColor: resumeInfo.color || 'var(--color-text-primary)',
       remark,
       sourceAi: false,
     };

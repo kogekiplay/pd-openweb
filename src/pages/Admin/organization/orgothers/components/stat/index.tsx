@@ -44,7 +44,9 @@ export interface StatProps {
   onClose: () => void;
 }
 
-export default class Stat extends React.Component<StatProps, any> {
+type StatState = { startDate: string; endDate: string; datePickerVisible: boolean; activeTab: string };
+
+export default class Stat extends (React.Component as new (props?: StatProps) => React.Component<StatProps, StatState>) {
   constructor() {
     super();
 
@@ -118,7 +120,7 @@ export default class Stat extends React.Component<StatProps, any> {
     );
   }
 
-  handleChangeTab(item) {
+  handleChangeTab(item: (typeof routeList)[number]) {
     this.setState({
       activeTab: item.routeType,
     });

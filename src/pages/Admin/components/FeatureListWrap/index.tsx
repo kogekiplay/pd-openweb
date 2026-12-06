@@ -1,3 +1,4 @@
+import type { ComponentProps, MouseEventHandler, ReactNode } from 'react';
 import { Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -18,7 +19,24 @@ const ConfigItemWrap = styled.div`
   }
 `;
 
-export default function FeatureListWrap(props) {
+type Feature = {
+  key: string;
+  icon?: string | undefined;
+  title?: ReactNode;
+  description?: ReactNode;
+  showSlideIcon?: boolean;
+  showSwitch?: boolean;
+  switchChecked?: boolean;
+  showSetting?: boolean;
+  customContent?: ReactNode;
+  featureId?: number | undefined;
+  onClick?: () => void;
+  isEnabled?: boolean;
+  clickSwitch?: ComponentProps<typeof Switch>['onClick'];
+  clickSetting?: MouseEventHandler<HTMLSpanElement>;
+};
+
+export default function FeatureListWrap(props: { projectId: string | null | undefined; configs: (Feature | false)[] }) {
   const { projectId, configs } = props;
 
   return (
@@ -39,7 +57,7 @@ export default function FeatureListWrap(props) {
           isEnabled,
           clickSwitch = () => {},
           clickSetting = () => {},
-        } = item;
+        } = item as Feature;
 
         const featureType = getFeatureStatus(projectId, featureId);
 
@@ -51,7 +69,7 @@ export default function FeatureListWrap(props) {
             className={cx({ hoverStyle: showSlideIcon, Hand: showSlideIcon })}
             onClick={() => {
               if (featureId && featureType === '2') {
-                buriedUpgradeVersionDialog(projectId, featureId);
+                buriedUpgradeVersionDialog(projectId!, featureId);
                 return;
               }
 

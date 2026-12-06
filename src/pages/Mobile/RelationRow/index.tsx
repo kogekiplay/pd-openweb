@@ -9,13 +9,13 @@ import RelationAction from './RelationAction';
 import RelationList from './RelationList';
 
 let Home = class Home extends Component<any, any> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
   }
 
-  handleScroll = event => {
+  handleScroll = (event: import('react').UIEvent<HTMLDivElement>) => {
     const { loadParams, updatePageIndex } = this.props;
-    const { clientHeight, scrollHeight, scrollTop } = event.target;
+    const { clientHeight, scrollHeight, scrollTop } = event.target as HTMLDivElement;
     const targetVlaue = scrollHeight - clientHeight - 30;
     const { loading, isMore, pageIndex } = loadParams;
 

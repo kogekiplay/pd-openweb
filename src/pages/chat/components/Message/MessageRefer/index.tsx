@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react';
 import type { ChatMessage } from '../../../redux/types';
 import { referencedEntityId } from './entityId';
 import { Component } from 'react';
+import { Icon } from 'ming-ui';
 import kc from 'src/api/kc';
 import previewAttachments from 'src/components/previewAttachments/previewAttachments';
 import Constant from '../../../utils/constant';
@@ -64,9 +65,9 @@ export default class MessageRefer extends Component<MessageReferProps, Record<st
   }
   renderIcon(type: NonNullable<ChatMessage['refer']>['type']) {
     if (type === Constant.MSGTYPE_FILE) {
-      return <i className="icon-defaultFile" />;
+      return <Icon icon="defaultFile" />;
     } else if (type === Constant.MSGTYPE_PIC) {
-      return <i className="icon-picture" />;
+      return <Icon icon="picture" />;
     } else {
       return undefined;
     }

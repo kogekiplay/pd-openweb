@@ -46,17 +46,26 @@ const DelVerify = styled.div`
   }
 `;
 
-export default props => {
+interface DeleteToolProps {
+  widgetType?: string | undefined;
+  widget: import('src/pages/customPage/redux/types').AppWidget & { componentConfig?: { name?: string | undefined } };
+  toolItem: { type: string };
+  allComponents: { sectionId?: string | undefined }[];
+  handleToolClick: (type: string) => void;
+  renderItem: (props: { onClick: () => void }) => import('react').ReactElement;
+}
+
+export default (props: DeleteToolProps) => {
   const { widgetType, widget, toolItem, allComponents, handleToolClick, renderItem } = props;
   const { type } = toolItem;
   const [visible, toggle] = useToggle(false);
 
-  if (['tabs', 'card'].includes(widgetType)) {
+  if (['tabs', 'card'].includes(widgetType!)) {
     const { componentConfig = {} } = widget;
 
     const handleDeleteConfirm = () => {
       const relevance = allComponents.filter(c => c.sectionId === _.get(widget, 'config.objectId'));
-      const name = ['tabs'].includes(widgetType) ? _l('标签') : _l('容器');
+      const name = ['tabs'].includes(widgetType!) ? _l('标签') : _l('容器');
 
       if (!relevance.length) {
         handleToolClick('delTabsWidget');

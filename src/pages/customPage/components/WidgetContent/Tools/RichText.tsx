@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import { Popover } from 'antd';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { TabsSettingPopover } from './styled.js';
 
@@ -38,7 +39,7 @@ export default (props: {
               props.handleToolClick(type, { editRichText: true });
             }}
           >
-            <i className={`icon-edit Font18`}></i>
+            <Icon icon="edit" className="Font18" />
           </li>
         </Tooltip>
       )}
@@ -101,7 +102,7 @@ export default (props: {
         getPopupContainer={() => document.body}
       >
         <li className={cx(type, { highlight })} key={type}>
-          <i className={`icon-${icon} Font18`}></i>
+          <Icon icon={icon} className="Font18" />
         </li>
       </Popover>
     </Fragment>

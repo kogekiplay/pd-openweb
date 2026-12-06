@@ -13,7 +13,15 @@ const Wrap = styled.div`
   }
 `;
 
-function EditRoleFolderDialog(props) {
+interface EditRoleFolderProps {
+  visible: boolean;
+  info: { name?: string | undefined; id?: string | undefined };
+  projectId: string;
+  refresh: () => void;
+  onClose: () => void;
+}
+
+function EditRoleFolderDialog(props: EditRoleFolderProps) {
   const { visible, info, projectId, refresh, onClose } = props;
 
   const [name, setName] = useState(info.name || undefined);
@@ -66,7 +74,7 @@ function EditRoleFolderDialog(props) {
           autoComplete="off"
           type="text"
           value={name}
-          maxlength="64"
+          {...({ maxlength: "64" } as { maxlength: string; maxLength?: number })}
           autoFocus
           className="roleFolderName TxtBottom w100"
           onChange={e => setName(e.target.value || '')}

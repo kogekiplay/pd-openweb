@@ -1,10 +1,27 @@
+import type { ComponentProps } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import FreeFieldRunner from 'worksheet/common/FreeFieldRunner/FreeFieldRunner';
 import { getEnv } from 'src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/util';
 import { browserIsMobile } from 'src/utils/common';
 
-export default function FreeField(props) {
+type FreeFieldProps = {
+  flag?: string | number | boolean | undefined;
+  worksheetId?: string | undefined;
+  controlId?: string | undefined;
+  recordId?: string | undefined;
+  disabled?: boolean | undefined;
+  value?: unknown;
+  formData: FormControl[];
+  onChange: (...args: Parameters<NonNullable<RunnerParams['onChange']>>) => void;
+  advancedSetting?: { custom_js?: string | undefined; height?: Parameters<NonNullable<RunnerParams['setControlHeight']>>[0] | undefined; reference?: string | undefined } | undefined;
+  refreshRecord?: (() => void) | undefined;
+  addRefreshEvents?: unknown;
+};
+type RunnerParams = NonNullable<ComponentProps<typeof FreeFieldRunner>['widgetParams']>;
+
+export default function FreeField(props: FreeFieldProps) {
   const {
     flag,
     worksheetId,
@@ -17,7 +34,7 @@ export default function FreeField(props) {
     advancedSetting = {},
     refreshRecord = () => {},
   } = props;
-  const cache = useRef({});
+  const cache = useRef<{ disabled?: boolean | undefined }>({});
   const { custom_js: code, height } = advancedSetting;
   const reference = safeParse(advancedSetting.reference, 'array');
   const [controlHeight, setControlHeight] = useState(height);

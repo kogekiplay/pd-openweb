@@ -171,7 +171,7 @@ export default function (props) {
                   </Checkbox>
                   {o.tips && (
                     <Tooltip title={o.tips}>
-                      <i className="icon-info_outline Font16 textDisabled mLeft3 TxtMiddle" />
+                      <Icon icon="info_outline" className="Font16 textDisabled mLeft3 TxtMiddle" />
                     </Tooltip>
                   )}
                   {o.key === 'recordLogging' && (sheet[o.key] || {}).enable && (
@@ -215,7 +215,7 @@ export default function (props) {
           </span>
           {type !== 'read' && (
             <Tooltip title={_l('在组织管理【汇报关系】中管理用户的下属')}>
-              <i className="icon-info_outline Font16 mLeft6 textDisabled" />
+              <Icon icon="info_outline" className="Font16 mLeft6 textDisabled" />
             </Tooltip>
           )}
         </div>

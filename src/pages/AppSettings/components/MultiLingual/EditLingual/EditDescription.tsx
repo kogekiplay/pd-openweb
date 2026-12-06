@@ -4,7 +4,14 @@ import { RichText } from 'ming-ui';
 import EditAppIntro from 'src/pages/PageHeader/AppPkgHeader/AppDetail/EditIntro';
 import { filterHtmlTag } from '../util';
 
-export default function (props) {
+interface EditDescriptionProps {
+  value?: string | undefined;
+  originalValue?: string | undefined;
+  onChange: { change(value: string | undefined): void }['change'];
+  title: string;
+}
+
+export default function (props: EditDescriptionProps) {
   const { value, originalValue, onChange, title } = props;
   const [editAppIntroVisible, setEditAppIntroVisible] = useState(false);
 
@@ -27,7 +34,7 @@ export default function (props) {
         className="appIntroDialog appMultilingualDialog"
         wrapClassName="appIntroDialogWrapCenter"
         open={editAppIntroVisible}
-        onClose={() => setEditAppIntroVisible(false)}
+        {...({ onClose: () => setEditAppIntroVisible(false) } as { onClose: () => void; onCancel?: () => void })}
         styles={{ mask: { backgroundColor: 'var(--color-background-overlay)' }, body: { padding: 0 } }}
         closable={false}
         // closeIcon={<Icon icon="close" />}

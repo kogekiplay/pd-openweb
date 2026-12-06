@@ -37,8 +37,15 @@ const Wrap = styled.div`
   }
 `;
 
-export default function LogDialog(props) {
-  const { logInfo = {} } = props;
+type RequestLog = { method: number; url: string; contentType: number; requests?: object | undefined; body?: string | undefined; json?: { result?: string } };
+type LogDialogProps = {
+  title?: string | undefined;
+  onCancel: () => void;
+  logInfo?: { requestCatch?: RequestLog | undefined; msg?: object | undefined; createdDate?: string; completeDate?: string; completeType?: number } | null | undefined;
+};
+
+export default function LogDialog(props: LogDialogProps) {
+  const { logInfo = {} } = props as Omit<LogDialogProps, 'logInfo'> & { logInfo?: NonNullable<LogDialogProps['logInfo']> };
   const [isDark, setIsDark] = useState(() => isChartDarkMode());
   const [{ data, tab }, setState] = useSetState({
     data: logInfo.requestCatch,
@@ -71,7 +78,7 @@ export default function LogDialog(props) {
     );
   };
 
-  const getInfo = info => {
+  const getInfo = (info: string | undefined) => {
     let da = {};
 
     if (!info) {
@@ -110,7 +117,7 @@ export default function LogDialog(props) {
             <p className="textTertiary mTop24 WordBreak">
               {tab === 0 ? (
                 <React.Fragment>
-                  {`(${(METHODS_TYPE.find(o => o.value === data.method) || {}).text})`} {data.url}
+                  {`(${(METHODS_TYPE.find(o => o.value === data!.method) || {}).text})`} {data!.url}
                 </React.Fragment>
               ) : (
                 <React.Fragment>
@@ -149,9 +156,9 @@ export default function LogDialog(props) {
                 data={
                   tab !== 0
                     ? getInfo(_.get(data, 'json.result'))
-                    : [1, 4, 5].includes(data.contentType)
-                      ? data.requests
-                      : getInfo(data.body)
+                    : [1, 4, 5].includes(data!.contentType)
+                      ? data!.requests
+                      : getInfo(data!.body)
                 }
               />
             </div>

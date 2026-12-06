@@ -2,8 +2,14 @@ import React from 'react';
 import { isNaN } from 'lodash';
 import useListenedValue from 'worksheet/hooks/useListenedValue';
 
+interface RelationSearchCountProps {
+  control: { controlId?: string | undefined };
+  count?: number | undefined;
+  recordId?: string | undefined;
+}
+
 const RelationSearchCount = React.memo(
-  function RelationSearchCount({ control }) {
+  function RelationSearchCount({ control }: RelationSearchCountProps) {
     const countValue = useListenedValue(`relationSearchCount:${control.controlId}`);
     const count = Number(countValue);
 

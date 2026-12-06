@@ -7,13 +7,20 @@ const Wrap = styled.span`
   border-radius: var(--radius-pill);
 `;
 
-export default function (props) {
+interface SortOption {
+  key?: string | undefined;
+  color?: string | undefined;
+  isDeleted?: boolean | undefined;
+  value?: string | undefined;
+}
+
+export default function (props: { controlInfo: { options: SortOption[] }; item: unknown }) {
   let style = {};
   const data = props.controlInfo.options.find(o => o.key === props.item) || {};
 
   if (_.get(props, 'controlInfo.enumDefault2') === 1) {
     // 配色交给 getOptionChipStyle（底 = 选的颜色，字色按对比度挑），见 src/utils/optionColor.ts
-    style = getOptionChipStyle(data.color);
+    style = getOptionChipStyle(data.color!);
   }
 
   return (

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { InputRef } from 'antd';
 import Input, { type HapInputProps } from '../../antd-components/Input';
+import Icon from '../Icon';
 
 export interface SearchInputProps extends Omit<
   HapInputProps,
@@ -32,7 +33,7 @@ export default function SearchInput({
   if (clickShowInput && !focused)
     return (
       <span className="Hand mLeft5 mRight5" onClick={() => setFocused(true)}>
-        <i className="icon icon-search Font20 textTertiary" />
+        <Icon icon="search" className="Font20 textTertiary" />
       </span>
     );
   return (
@@ -41,7 +42,7 @@ export default function SearchInput({
       ref={inputRef}
       allowClear
       radius
-      prefix={<i className="icon icon-search Font18 textTertiary" />}
+      prefix={<Icon icon="search" className="Font18 textTertiary" />}
       value={composing ? compositionValue : (value ?? inputValue)}
       variant={variant}
       onChange={event => {

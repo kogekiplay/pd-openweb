@@ -21,11 +21,13 @@ const SubmitButton = styled(Button)`
   }
 `;
 
-export interface EditableButtonState {
+export type EditableButtonProps = { name?: string | undefined; onChange: (name: string) => void; themeBgColor?: string | undefined };
+
+interface EditableButtonState {
   isEditing: boolean;
 }
 
-export default class EditableButton extends React.Component<any, EditableButtonState> {
+export default class EditableButton extends React.Component<EditableButtonProps, EditableButtonState> {
   declare con: HTMLInputElement | null | undefined;
 
   static override propTypes = {
@@ -34,7 +36,7 @@ export default class EditableButton extends React.Component<any, EditableButtonS
     themeBgColor: PropTypes.string,
   };
 
-  constructor(props) {
+  constructor(props: EditableButtonProps) {
     super(props);
     this.state = {
       isEditing: false,
@@ -53,7 +55,7 @@ export default class EditableButton extends React.Component<any, EditableButtonS
             onBlur={e => {
               if (e.target.value.trim() === '') {
                 alert(_l('提交名称不能为空'), 3);
-                this.con.focus();
+                this.con!.focus();
                 e.preventDefault();
                 return;
               }

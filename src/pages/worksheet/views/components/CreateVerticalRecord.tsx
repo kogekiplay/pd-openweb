@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 ﻿import { useRef, useState } from 'react';
 import { Input } from 'antd';
 // import 'antd/es/input/style/css';
@@ -51,7 +52,16 @@ const CreateVerticalRecordWrap = styled.div`
   }
 `;
 
-export default function CreateVerticalRecord(props) {
+type RecordPath = { path: string[]; pathId: string[] };
+type VerticalRecordProps = {
+  itemData: RecordPath & { rowId: string };
+  data: { path: string[] };
+  removeHierarchyTempItem: (input: { rowId: string; path: string[] }) => void;
+  createTextTitleRecord: (title: string | string[], multiple?: boolean) => void;
+  handleAddRecord: (path: RecordPath) => void;
+};
+
+export default function CreateVerticalRecord(props: VerticalRecordProps) {
   const { itemData, data, removeHierarchyTempItem, createTextTitleRecord, handleAddRecord } = props;
   const { rowId, pathId } = itemData;
   const [value, setValue] = useState('');
@@ -59,7 +69,7 @@ export default function CreateVerticalRecord(props) {
   const getLinesValue = () => value.trim().split('\n');
   const lines = getLinesValue();
 
-  const handleClick = type => {
+  const handleClick = (type: 'multi' | MouseEvent<HTMLElement>) => {
     createTextTitleRecord(type === 'multi' ? getLinesValue() : value);
     setValue('');
     removeHierarchyTempItem({ rowId, path: data.path });

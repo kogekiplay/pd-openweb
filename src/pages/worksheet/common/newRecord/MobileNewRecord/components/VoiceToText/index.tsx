@@ -1,4 +1,4 @@
-import { memo, useEffect } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import useRecorder from 'src/components/Mingo/ChatBot/components/Recorder/useRecorder';
@@ -58,6 +58,7 @@ const VoiceToTextWrapper = styled.div`
 const VoiceToText = props => {
   const { from, lastText = '' } = props;
   const { authConfig, onReset, onComplete } = useVoice();
+  const actionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const { status, recognizedText, recordTime, start, stop } = useRecorder({
     authConfig,
@@ -67,19 +68,21 @@ const VoiceToText = props => {
     },
   });
 
-  const handleComplete = () => {
+  const finishRecording = (afterStop: () => void) => {
+    clearTimeout(actionTimer.current);
     stop();
-    setTimeout(() => onComplete(recognizedText), 300);
+    actionTimer.current = setTimeout(afterStop, 300);
   };
 
-  const handleCancel = () => {
-    stop();
-    setTimeout(() => onReset(), 300);
-  };
+  const handleComplete = () => finishRecording(() => onComplete(recognizedText));
+  const handleCancel = () => finishRecording(() => onReset());
 
   useEffect(() => {
     start();
-    return () => stop();
+    return () => {
+      clearTimeout(actionTimer.current);
+      stop();
+    };
   }, []);
 
   useEffect(() => {

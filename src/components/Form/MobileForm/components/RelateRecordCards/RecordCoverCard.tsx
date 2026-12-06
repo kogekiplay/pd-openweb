@@ -102,15 +102,15 @@ const ControlCon = styled.div`
   }
 `;
 
-function click(func) {
-  return e => {
+function click(func: () => void) {
+  return (e: import('react').MouseEvent<HTMLElement>) => {
     e.preventDefault();
     e.stopPropagation();
     func();
   };
 }
 
-export default function RecordCoverCard(props) {
+export default function RecordCoverCard(props: { controls: FormControl[]; title?: import('react').ReactNode } & Record<string, ApiPayload>) {
   const {
     className,
     hideTitle,
@@ -134,7 +134,7 @@ export default function RecordCoverCard(props) {
     onReplaceRecord = () => {},
     canSelect = false,
     selected = false,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const [forceShowFullValue, setForceShowFullValue] = useState(false);
   const titleControl = _.find(parentControl.relationControls, { attribute: 1 });
   const titleMasked =
@@ -232,7 +232,7 @@ export default function RecordCoverCard(props) {
             projectId={projectId}
             viewId={viewId}
             isCharge={isCharge}
-            sheetSwitchPermit={sheetSwitchPermit}
+            sheetSwitchPermit={sheetSwitchPermit as import('react').ComponentProps<typeof CardCellControls>['sheetSwitchPermit']}
           />
         </Content>
       </ControlCon>

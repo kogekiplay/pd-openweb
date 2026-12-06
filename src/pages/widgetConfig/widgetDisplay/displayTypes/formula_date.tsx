@@ -1,8 +1,11 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { UNIT_TO_TEXT } from '../../config/setting';
 import { CommonDisplay } from '../../styled';
 import { getAdvanceSetting } from '../../util';
 
-export default function FormulaDate({ data }) {
+export default function FormulaDate({ data }: {
+  data: FormControl & { unit: keyof typeof UNIT_TO_TEXT };
+}) {
   const { hint, unit, enumDefault } = data;
   const { prefix, suffix } = getAdvanceSetting(data);
 

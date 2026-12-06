@@ -10,7 +10,7 @@ const GroupButtonInCard = styled.div`
   align-items: center;
   gap: 5px;
   padding: 0 var(--space-2);
-  height: 32px;
+  min-height: 36px;
   border-radius: var(--radius-sm);
   color: var(--color-text-primary);
   ${props => props.disabled && 'opacity: 0.5;'}

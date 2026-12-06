@@ -45,7 +45,14 @@ const RedMenuItem = styled(MenuItem)`
   color: var(--color-error);
 `;
 
-export default function OptionColumn(props) {
+interface SourceOptionProps<Source> {
+  currentProjectId: string;
+  sourceId: string;
+  sourceList: Source[];
+  setSourceList: (sources: Source[]) => void;
+}
+
+export default function OptionColumn<Source extends { id?: string | undefined }>(props: SourceOptionProps<Source>) {
   const { sourceId, sourceList, setSourceList } = props;
   const [visible, setVisible] = useState(false);
   const [dialogVisible, setDialogVisible] = useState(false);

@@ -370,10 +370,9 @@ export default function ChildTableFlatComp(props) {
             >
               <div className="cardTitleRow">
                 {!alwaysExpand && !openRecordOnClick && hasExpandedFields && (
-                  <i
-                    className={`icon ${
-                      isExpand ? 'icon-arrow-up-border' : 'icon-arrow-down-border'
-                    } LineHeight22 mRight10 Font15`}
+                  <Icon
+                    icon={isExpand ? 'arrow-up-border' : 'arrow-down-border'}
+                    className="LineHeight22 mRight10 Font15"
                   />
                 )}
                 <div className="cardTitleText flex bold Font17 ellipsis">
@@ -384,7 +383,7 @@ export default function ChildTableFlatComp(props) {
                   <Fragment>
                     {(allowcancel || /^temp/.test(rowid)) && (
                       <div className="delete pTop3" onClick={() => onDelete(rowid)}>
-                        <i className="icon icon-trash Red Font18" />
+                        <Icon icon="trash" className="Red Font18" />
                       </div>
                     )}
                   </Fragment>

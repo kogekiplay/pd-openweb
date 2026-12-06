@@ -3,6 +3,7 @@ import type { ChangeEvent } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { FILTER_CONDITION_TYPE } from 'worksheet/common/WorkSheetFilter/enum';
 import TextScanQRCode from './components/TextScanQrCode';
 
@@ -117,7 +118,7 @@ export default function Text(props: TextFilterProps) {
                 handleChange({ values, newIsExact: !isExact });
               }}
             >
-              <i className="icon icon-quote-left Font20" />
+              <Icon icon="quote-left" className="Font20" />
               <span className="Font12">{_l('精确匹配')}</span>
             </div>
             <div
@@ -127,7 +128,7 @@ export default function Text(props: TextFilterProps) {
                 handleChange({ values, newIsCaseSensitive: !isCaseSensitive });
               }}
             >
-              <i className="icon icon-case Font20" />
+              <Icon icon="case" className="Font20" />
               <span className="Font12">{_l('区分大小写')}</span>
             </div>
           </SearchTypeWrap>

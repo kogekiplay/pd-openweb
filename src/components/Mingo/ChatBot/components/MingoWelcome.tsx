@@ -87,17 +87,17 @@ const MingoWelcomeWrap = styled.div`
        用 mask 而非颜色叠层，dark/light 自动正确（透出的就是当前主题背景，无需写死色值）。 */
     -webkit-mask-image: linear-gradient(
       to right,
-      rgba(0, 0, 0, 0.2) 0,
-      #000 50px,
-      #000 calc(100% - 50px),
-      rgba(0, 0, 0, 0.2) 100%
+      var(--color-overlay-ink-20) 0,
+      var(--color-black) 50px,
+      var(--color-black) calc(100% - 50px),
+      var(--color-overlay-ink-20) 100%
     );
     mask-image: linear-gradient(
       to right,
-      rgba(0, 0, 0, 0.2) 0,
-      #000 50px,
-      #000 calc(100% - 50px),
-      rgba(0, 0, 0, 0.2) 100%
+      var(--color-overlay-ink-20) 0,
+      var(--color-black) 50px,
+      var(--color-black) calc(100% - 50px),
+      var(--color-overlay-ink-20) 100%
     );
   }
   .subline {

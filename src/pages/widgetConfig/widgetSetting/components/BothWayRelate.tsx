@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment, useEffect, useState } from 'react';
 import { useSetState } from 'react-use';
 import _ from 'lodash';
@@ -7,12 +8,22 @@ import { DISPLAY_TYPE_TEXT, RELATE_COUNT_TEXT } from '../../config/setting';
 import { BothRelateInfo } from '../../styled';
 import { toEditWidgetPage } from '../../util';
 
-export default function BothWayRelate(props) {
+type SubListConfigWindow = {
+  subListSheetConfig: Record<string, { sheetInfo?: { name?: string; worksheetId?: string } }>;
+};
+
+type BothWayRelateProps = {
+  data: FormControl;
+  globalSheetInfo?: { name?: string | undefined } | undefined;
+  relateToNewPage: (open: () => void) => void;
+};
+
+export default function BothWayRelate(props: BothWayRelateProps) {
   const { data, globalSheetInfo = {} } = props;
   const { sourceControl = {}, controlId } = data;
   const { controlId: sourceControlId, controlName, enumDefault = 2, advancedSetting = {} } = sourceControl;
 
-  const { sheetInfo = {} } = window.subListSheetConfig[controlId] || {};
+  const { sheetInfo = {} } = (window as unknown as SubListConfigWindow).subListSheetConfig[controlId!] || {};
 
   const [sourceName, setSourceName] = useState(globalSheetInfo.name);
   const { name: sheetName, worksheetId } = sheetInfo;
@@ -78,7 +89,7 @@ export default function BothWayRelate(props) {
             <span className="Bold breakAll">{name || sourceName}</span>
           </div>
           <div className="displayType">
-            {_l('类型: %0 ( %1 )', DISPLAY_TYPE_TEXT[displayType], RELATE_COUNT_TEXT[enumDefault])}
+            {_l('类型: %0 ( %1 )', DISPLAY_TYPE_TEXT[displayType as unknown as keyof typeof DISPLAY_TYPE_TEXT], RELATE_COUNT_TEXT[enumDefault as keyof typeof RELATE_COUNT_TEXT])}
           </div>
         </BothRelateInfo>
       )}

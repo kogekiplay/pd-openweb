@@ -1,10 +1,11 @@
+import type { ComponentProps } from 'react';
 import cx from 'classnames';
 import _, { get, identity } from 'lodash';
 import styled from 'styled-components';
 import CellControl from 'worksheet/components/CellControls';
 import { checkCellIsEmpty } from 'src/utils/control';
 import { checkControlCanSetStyle } from 'src/utils/control';
-import type { FormControl } from 'src/utils/controlTypes';
+import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 import { getRecordCardStyle } from '../../tools/utils';
 
 const Control = styled.div`
@@ -107,7 +108,22 @@ const Control = styled.div`
   }
 `;
 
-export default function CardCellControls(props) {
+type CardCellProps = {
+  className?: string | undefined;
+  fullShowCard?: boolean | undefined;
+  controls: FormControl[];
+  data: RecordRow;
+  parentControl: FormControl;
+  projectId?: string | undefined;
+  worksheetId?: string | undefined;
+  viewId?: string | undefined;
+  isCharge?: boolean | undefined;
+  sheetSwitchPermit?: ComponentProps<typeof CellControl>['sheetSwitchPermit'];
+  appId?: string | undefined;
+  isMobileTable?: boolean | undefined;
+};
+
+export default function CardCellControls(props: CardCellProps) {
   const {
     className,
     controls,
@@ -120,7 +136,7 @@ export default function CardCellControls(props) {
     sheetSwitchPermit,
     appId,
     isMobileTable,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
 
   return (
     <div className={className}>
@@ -128,7 +144,7 @@ export default function CardCellControls(props) {
         const recordCardStyle = getRecordCardStyle(parentControl);
         const isColumn = get(recordCardStyle, 'controlTitleStyle.direction') === '2';
         const isTextControl = checkControlCanSetStyle(control.type === 30 ? control.sourceControlType : control.type);
-        const isNotEmpty = !checkCellIsEmpty(data[control.controlId]);
+        const isNotEmpty = !checkCellIsEmpty(data[control.controlId!]);
         return (
           <Control
             className="controlWrap"
@@ -154,7 +170,7 @@ export default function CardCellControls(props) {
               {isNotEmpty ? (
                 <CellControl
                   isMobileTable={isMobileTable}
-                  cell={Object.assign({}, control, { value: data[control.controlId] })}
+                  cell={Object.assign({}, control, { value: data[control.controlId!] })}
                   row={data}
                   worksheetId={worksheetId}
                   from={4}

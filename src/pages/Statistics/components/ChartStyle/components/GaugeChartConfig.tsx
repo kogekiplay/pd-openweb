@@ -4,7 +4,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { ColorPicker, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
-import { getChartColors } from 'statistics/Charts/common';
+import { colorGroup, getChartColors } from 'statistics/Charts/common';
 import { replaceColor } from 'statistics/Charts/GaugeChart';
 import { SYS_CHART_COLORS } from 'src/pages/Admin/settings/config';
 import RuleColor from './Color/RuleColor';
@@ -356,7 +356,7 @@ const GaugeColor = props => {
   const { chartColor, chartColorIndex = 1 } = customPageConfig;
   const styleConfig = currentReport.style || {};
   const colors = getChartColors(styleConfig, themeColor, projectId);
-  const { gaugeColor = '#64B5F6' } = currentReport.style;
+  const { gaugeColor = colorGroup[0]?.value[0] ?? '' } = currentReport.style;
   const color =
     chartColor && chartColorIndex >= (styleConfig.chartColorIndex || 0)
       ? colors[0]

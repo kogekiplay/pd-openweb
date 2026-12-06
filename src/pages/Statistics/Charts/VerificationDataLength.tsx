@@ -3,10 +3,17 @@ import _ from 'lodash';
 import { Overload } from 'statistics/components/ChartStatus';
 import { reportTypes } from '../Charts/common';
 
-const verificationDataLength = Component => {
-  class VerificationDataLength extends React.Component<any, any> {
+type Chart = Exclude<React.ElementType, string>;
+type ChartData = {
+  reportType: number;
+  map?: { value?: unknown[] }[];
+  contrastMap?: { value?: unknown[] }[];
+};
+
+const verificationDataLength = (Component: Chart) => {
+  class VerificationDataLength extends React.Component<Record<string, unknown>> {
     get isOverload() {
-      const { reportData } = this.props;
+      const { reportData } = this.props as { reportData: ChartData };
       const { map = [], contrastMap = [] } = reportData;
 
       if ([reportTypes.BarChart, reportTypes.LineChart, reportTypes.DualAxes].includes(reportData.reportType)) {
@@ -50,6 +57,6 @@ const verificationDataLength = Component => {
   return VerificationDataLength;
 };
 
-export default Component => {
+export default (Component: Chart) => {
   return verificationDataLength(Component);
 };

@@ -10,6 +10,7 @@ import CreateByMingDaoYun from 'src/components/CreateByMingDaoYun';
 import PublicAppLangDropdown from 'src/components/PublicAppLangDropdown';
 import { navigateTo } from 'src/router/navigateTo';
 import { browserIsMobile } from 'src/utils/common';
+import { APP_NAV_DARK, APP_NAV_GRAY, APP_NAV_WHITE } from 'src/utils/domain/app/color';
 import { TAB_TYPE } from '../../core/enum';
 import Beta from '../Beta';
 
@@ -142,8 +143,8 @@ const getIconColor = ({ iconColor, navColor }: { iconColor?: string | undefined;
     if (!allStrings || typeof first !== 'string') throw new TypeError('Invalid generated API icon palette');
     lightColor = first;
   }
-  const light = typeof navColor === 'string' && [lightColor, '#ffffff', '#f5f6f7'].includes(navColor);
-  const black = '#1b2025' === navColor;
+  const light = typeof navColor === 'string' && [lightColor, APP_NAV_WHITE, APP_NAV_GRAY].includes(navColor);
+  const black = APP_NAV_DARK === navColor;
   const backgroundColor = light ? lightColor : navColor || color;
   const fillColor = black || light ? color : 'var(--color-white)';
   return { backgroundColor, fillColor };

@@ -202,15 +202,16 @@ function Header({ data, apkInfo, isConnectOwner, forPage, listId, onCancel, onDe
                     setShowMenu(true);
                   }}
                 >
-                  <i className={'icon-moreop Font22 TxtMiddle'} />
+                  <Icon icon="moreop" className="Font22 TxtMiddle" />
                 </ActWrap>
               </Trigger>
             )}
           </div>
         )}
         {location.href.indexOf('integrationApi') < 0 && (
-          <i
-            className={'icon-close Font24 TxtMiddle Hand LineHeight35 textTertiary hoverColorPrimaryLight closeBtn'}
+          <Icon
+            icon="close"
+            className="Font24 TxtMiddle Hand LineHeight35 textTertiary hoverColorPrimaryLight closeBtn"
             onClick={() => onCancel && onCancel()}
           />
         )}

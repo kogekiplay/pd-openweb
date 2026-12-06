@@ -12,28 +12,28 @@ import './less/relationControl.less';
 const defaultArr = [
   {
     name: _l('任务'),
-    icon: 'icon-task-responsible',
+    icon: 'task-responsible',
     value: 1,
     searchText: _l('搜索任务'),
     sortText: _l('按任务的最近更新排序'),
   },
   {
     name: _l('项目'),
-    icon: 'icon-knowledge_file',
+    icon: 'knowledge_file',
     value: 2,
     searchText: _l('搜索项目'),
     sortText: _l('按项目的创建时间排序'),
   },
   {
     name: _l('日程'),
-    icon: 'icon-task_custom_today',
+    icon: 'task_custom_today',
     value: 3,
     searchText: _l('搜索日程'),
     sortText: _l('按日程的开始时间排序'),
   },
   {
     name: _l('申请单'),
-    icon: 'icon-content_paste2',
+    icon: 'content_paste2',
     value: 5,
     searchText: _l('搜索申请单'),
     sortText: _l('按申请单的发起时间排序'),
@@ -266,7 +266,11 @@ export default class RelationControl extends Component<any, any> {
         onClick={() => this.setState({ item })}
       >
         <div className="flexRow relationControlItem">
-          <i className={item.type === 4 ? getClassNameByExt(item.ext1) + ' relationControlIcon' : currentType.icon} />
+          {item.type === 4 ? (
+            <i className={getClassNameByExt(item.ext1) + ' relationControlIcon'} />
+          ) : (
+            <Icon icon={currentType.icon} />
+          )}
           <span className={cx('overflow_ellipsis', { flex: item.type !== 4 })}>{item.name}</span>
 
           {item.type !== 1 && item.ext1 ? (
@@ -354,7 +358,7 @@ export default class RelationControl extends Component<any, any> {
                       onClick={() => this.switchType(item.value)}
                       className={cx({ active: this.state.selectIndex === item.value })}
                     >
-                      <i className={item.icon} />
+                      <Icon icon={item.icon} />
                       {item.name}
                     </li>
                   );

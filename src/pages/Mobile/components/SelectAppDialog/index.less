@@ -5,11 +5,13 @@
     flex-direction: column;
     background-color: var(--color-background-disabled);
     padding-top: env(safe-area-inset-top, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
     box-sizing: border-box;
   }
   .searchWrap {
-    height: 32px;
-    min-height: 32px;
+    min-height: 36px;
     margin: 10px var(--space-3);
     background-color: var(--color-background-primary);
     border-radius: var(--radius-pill);
@@ -42,7 +44,7 @@
   }
   .footer {
     min-height: 50px;
-    padding: 7px 0 calc(7px + env(safe-area-inset-bottom, 0px));
+    padding: 7px 0;
     box-sizing: border-box;
     background-color: var(--color-background-primary);
   }

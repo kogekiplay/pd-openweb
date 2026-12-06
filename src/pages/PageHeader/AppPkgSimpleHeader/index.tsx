@@ -41,13 +41,19 @@ const titleInfo = {
   settings: _l('应用管理'),
 };
 
-function AppPkgSimpleHeader(props) {
-  const { appId, navTab } = _.get(props, 'match.params') || '';
+interface AppPkgSimpleHeaderProps {
+  path: string;
+  match?: { params?: { appId?: string | undefined; navTab?: string | undefined } } | undefined;
+  syncAppDetail: typeof syncAppDetail;
+}
+
+function AppPkgSimpleHeader(props: AppPkgSimpleHeaderProps) {
+  const { appId, navTab } = (_.get(props, 'match.params') || '') as { appId: string; navTab?: string };
   const [appDetail, setAppDetail] = useState<
     Pick<Awaited<ReturnType<typeof homeApp.getApp>>, 'name' | 'icon' | 'iconUrl' | 'iconColor'>
   >({});
   const routerInfo = _.find(['logs', 'analytics', 'settings'], it => props.path.indexOf(it) > -1);
-  const text = titleInfo[routerInfo] || '';
+  const text = titleInfo[routerInfo as keyof typeof titleInfo] || '';
   const currentSettingMenu = (_.find(routerConfigs, v => v.type === navTab) || { text: _l('选项集') }).text;
 
   const getAppDetail = () => {

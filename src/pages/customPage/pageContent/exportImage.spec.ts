@@ -69,6 +69,10 @@ test('font, reader and decoder terminal events release the export button and tem
     {
       'dom-to-image': { toBlob: async () => blob },
       'statistics/Charts/reportTypes': { reportTypes: { CountryLayer: 'country', WorldMap: 'world' } },
+      'src/common/theme/chartTheme': {
+        isChartDarkMode: () => false,
+        resolveChartThemeTokens: () => ({ surfaceColor: '#f5f5f5', textSecondary: '#757575' }),
+      },
     },
     {
       document: {

@@ -15,7 +15,15 @@ const SearchWrap = styled.div`
   }
 `;
 
-export default function SearchInput(props) {
+type SearchInputProps = {
+  className?: string | undefined;
+  placeholder?: string | undefined;
+  keywords?: string | undefined;
+  onSearch?: ((value: string) => void) | undefined;
+  onChange?: ((value: string) => void) | undefined;
+};
+
+export default function SearchInput(props: SearchInputProps) {
   const { className, placeholder, keywords, onSearch = () => {}, onChange = () => {} } = props;
   const [searchValue, setSearchValue] = useState(keywords);
 
@@ -34,7 +42,7 @@ export default function SearchInput(props) {
         value={searchValue}
         onKeyUp={e => {
           if (e.keyCode === 13) {
-            onSearch(e.target.value);
+            onSearch((e.target as HTMLInputElement).value);
           }
         }}
         onChange={e => {

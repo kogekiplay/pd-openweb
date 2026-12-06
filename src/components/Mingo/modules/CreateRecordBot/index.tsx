@@ -3,7 +3,7 @@ import cx from 'classnames';
 import { get, isArray } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { BgIconButton } from 'ming-ui';
+import { BgIconButton, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import agentApi from 'src/api/agent';
 import type { StreamError } from 'src/components/Mingo/ChatBot/utils';
@@ -356,9 +356,9 @@ function MingoContent(props, ref) {
                   cache.current.isSmartFill = !enableAiFillButton;
                 }}
               >
-                <i className="starIcon icon icon-auto_one_star"></i>
+                <Icon icon="auto_one_star" className="starIcon" />
                 {_l('智能填写')}
-                {enableAiFillButton && <i className="enabledIcon icon icon-ok"></i>}
+                {enableAiFillButton && <Icon icon="ok" className="enabledIcon" />}
               </div>
             </Tooltip>
           </div>

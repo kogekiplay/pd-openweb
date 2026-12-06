@@ -10,7 +10,19 @@ import AccountCon from './AccountCon';
 
 const DelDialogWrap = styled.div``;
 
-export default function DelDialog(props) {
+type DelDialogProps = {
+  setShow: (visible: boolean) => void;
+  show: boolean;
+  appId: string;
+  classNames?: string | undefined;
+  account: string;
+  type: string;
+  url?: string | undefined;
+  exAccountId?: string | undefined;
+  onOk?: (() => void) | undefined;
+};
+
+export default function DelDialog(props: DelDialogProps) {
   const { setShow, show, appId, classNames, account, type } = props;
   const [code, setCode] = useState('');
 
@@ -99,7 +111,7 @@ export default function DelDialog(props) {
       <DelDialogWrap>
         <AccountCon
           inputType={type}
-          setCode={data => setCode(data)}
+          setCode={(data: string) => setCode(data)}
           code={code}
           account={props.account}
           type={1}

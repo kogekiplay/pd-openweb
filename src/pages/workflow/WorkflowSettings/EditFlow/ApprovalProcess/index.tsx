@@ -95,9 +95,28 @@ const Box = styled.div`
   }
 `;
 
-export default props => {
+export interface ApprovalProcessProps {
+  item: {
+    id: string;
+    selectNodeId?: string | undefined;
+    isException?: boolean | undefined;
+    sourceAppId?: string | undefined;
+    processNode?: {
+      flowNodeMap?: Record<string, { appId: string }>;
+      startEventId?: string | undefined;
+      id?: string | undefined;
+    };
+  };
+  renderNode: (node: ApiPayload) => import('react').ReactNode;
+  hideNodes: string[];
+  updateHideNodes: (ids: string[]) => void;
+  updateRefreshThumbnail: () => void;
+  [key: string]: unknown;
+}
+
+export default (props: ApprovalProcessProps) => {
   const { item, renderNode, hideNodes, updateHideNodes, updateRefreshThumbnail } = props;
-  const nodeNameRef = useRef(null);
+  const nodeNameRef = useRef<HTMLInputElement>(null);
   const [foldBtn, showFoldBtn] = useState(true);
   const { flowNodeMap = {}, startEventId, id } = item.processNode || {};
   const isHide = _.includes(hideNodes, item.id);
@@ -110,7 +129,7 @@ export default props => {
             errorShadow:
               item.selectNodeId &&
               item.isException &&
-              (_.isEmpty(flowNodeMap) || item.sourceAppId !== flowNodeMap[startEventId].appId),
+              (_.isEmpty(flowNodeMap) || item.sourceAppId !== flowNodeMap[startEventId!]!.appId),
           },
           { foldNode: isHide },
         )}

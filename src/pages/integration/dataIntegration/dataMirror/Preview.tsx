@@ -36,12 +36,12 @@ const Wrap = styled.div`
 
 let ajaxPromise: ApiResult | null = null;
 
-export default function Preview(props) {
+export default function Preview(props: { match?: { params?: { id?: string } } | undefined }) {
   const { match = {} } = props;
   let { params } = match;
-  const { id } = params;
+  const { id } = params!;
   const [{ controls, loading, data, tableName }, setState] = useSetState({
-    controls: [],
+    controls: [] as { controlName: string; controlId: string; type: number }[],
     loading: true,
     data: [],
     tableName: '',

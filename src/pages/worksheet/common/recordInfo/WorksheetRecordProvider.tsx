@@ -14,6 +14,8 @@ export default Component =>
       rowId: PropTypes.string,
       viewId: PropTypes.string,
     };
+    private requestVersion = 0;
+
     constructor(props) {
       super(props);
       this.state = {
@@ -24,9 +26,11 @@ export default Component =>
 
     override componentDidMount() {
       const { loadWorksheetInfo, loadWorksheetRecord, worksheetId, appId, rowId, viewId } = this.props;
+      const requestVersion = ++this.requestVersion;
 
       if (loadWorksheetInfo) {
         sheetAjax.getWorksheetInfo({ worksheetId: worksheetId, getTemplate: true }).then(data => {
+          if (requestVersion !== this.requestVersion) return;
           this.setState({
             loading: false,
             worksheetinfo: _.pick(data, ['appId', 'projectId', 'entityName', 'allowAdd', 'template']),
@@ -40,6 +44,7 @@ export default Component =>
           viewId,
           worksheetId,
         }).then(data => {
+          if (requestVersion !== this.requestVersion) return;
           this.setState({
             loading: false,
             worksheetinfo: {
@@ -49,6 +54,10 @@ export default Component =>
           });
         });
       }
+    }
+
+    override componentWillUnmount() {
+      this.requestVersion++;
     }
 
     override render() {

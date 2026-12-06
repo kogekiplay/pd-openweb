@@ -90,10 +90,6 @@ const CoverImgWrap = styled.div`
     background-size: cover !important;
     background: ${props => `url(${props.url})`};
     background-position: 50%;
-    -webkit-filter: blur(30px);
-    -moz-filter: blur(30px);
-    -o-filter: blur(30px);
-    -ms-filter: blur(30px);
     filter: blur(30px);
   }
 `;

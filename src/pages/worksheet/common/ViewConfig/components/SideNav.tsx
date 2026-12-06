@@ -18,7 +18,7 @@ const RecordColorSign = styled.div`
     width: 14px;
     height: 14px;
     border-radius: var(--radius-circle);
-    border: 2px solid var(--color-white);
+    border: 2px solid var(--color-background-primary);
     margin-left: -6px;
     transform: translateY(2px);
     &:nth-child(1) {

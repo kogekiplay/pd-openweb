@@ -1,3 +1,4 @@
+import type { getRequest } from 'src/utils/common';
 import { useEffect, useState } from 'react';
 import _ from 'lodash';
 import { Icon } from 'ming-ui';
@@ -5,7 +6,19 @@ import { navigateTo } from 'src/router/navigateTo';
 import { INVOICE_STATUS } from '../constant';
 import { InvoiceApplyDialog } from '../InvoiceApply';
 
-export default function ApplyInvoiceBtn(props) {
+type InvoiceButtonProps = {
+  className?: string | undefined;
+  icon?: string | undefined;
+  orderInfo?: { orderId?: string | undefined; orderStatus?: number | undefined; payAccountId?: string | undefined; amount?: number | undefined } | undefined;
+  isOpenInvoice?: boolean | undefined;
+  invoiceStatus?: number | undefined;
+  invoiceId?: string | undefined;
+  onCallback?: (() => void) | undefined;
+  landPageOpen?: ReturnType<typeof getRequest>[string] | boolean | undefined;
+  worksheetId?: string | undefined;
+};
+
+export default function ApplyInvoiceBtn(props: InvoiceButtonProps) {
   const {
     className,
     icon = '',
@@ -29,7 +42,7 @@ export default function ApplyInvoiceBtn(props) {
 
   if (
     !isOpenInvoice ||
-    ![1, 5].includes(orderStatus) ||
+    ![1, 5].includes(orderStatus!) ||
     (isApply &&
       ((payAccountId && (!_.get(md, 'global.Account.accountId') || md.global.Account.accountId !== payAccountId)) ||
         amount === 0))
@@ -48,7 +61,7 @@ export default function ApplyInvoiceBtn(props) {
 
         InvoiceApplyDialog({
           orderId,
-          onApplySuccess: resId => {
+          onApplySuccess: (resId: string) => {
             setStatus(INVOICE_STATUS.UN_INVOICED);
             setId(resId);
             onCallback();

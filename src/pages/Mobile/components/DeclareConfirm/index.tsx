@@ -38,10 +38,6 @@ const Con = styled.div`
       border-color: var(--color-primary-solid) !important;
     }
   }
-  .am-button-small {
-    height: 36px;
-    line-height: 36px;
-  }
   .DialogButton {
     width: auto;
     height: 36px;

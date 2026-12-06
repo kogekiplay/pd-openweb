@@ -7,8 +7,13 @@ import './index.less';
 
 const MAX_LENGTH = 100;
 
+type KnowledgeStore = {
+  dispatch: (action: { type: string; [key: string]: unknown }) => void;
+  state: { knowledgeName: string; knowledgeDesc: string };
+};
+
 const BaseInfo = () => {
-  const { dispatch, state } = useCreateKnowledgeStore();
+  const { dispatch, state } = useCreateKnowledgeStore() as KnowledgeStore;
   const { knowledgeName, knowledgeDesc } = state;
 
   const inputRef = useRef(null);

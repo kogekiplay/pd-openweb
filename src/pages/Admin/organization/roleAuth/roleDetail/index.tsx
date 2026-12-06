@@ -70,14 +70,24 @@ const ROLE_TAB_LIST = [
   { key: 'auth', text: _l('权限') },
 ];
 
-export default function RoleDetail(props) {
+interface RoleDetailProps {
+  onClose: () => void;
+  projectId?: string | null | undefined;
+  role?: { roleName?: string | undefined; roleId?: string | undefined; isSuperAdmin?: boolean | undefined; allowAssignSamePermission?: boolean | undefined } | undefined;
+  onOpenDrawer: (tab: string) => void;
+  onUpdateSuccess: () => void;
+  onUpdateRoleName: (name: string) => void;
+  defaultTab?: string | undefined;
+}
+
+export default function RoleDetail(props: RoleDetailProps) {
   const { onClose, projectId, role = {}, onOpenDrawer, onUpdateSuccess, onUpdateRoleName, defaultTab } = props;
   const [currentTab, setCurrentTab] = useState(defaultTab || 'member');
   const [roleInfo, setRoleInfo] = useSetState({
     roleName: role.roleName,
     allowAddMembers: false,
-    permissions: [],
-    hrPermissions: [],
+    permissions: [] as ReturnType<typeof filterMyPermissions>,
+    hrPermissions: [] as ReturnType<typeof filterMyPermissions>,
   });
   const [loading, setLoading] = useState(false);
   const [nameEditing, setNameEditing] = useState(false);
@@ -93,7 +103,7 @@ export default function RoleDetail(props) {
   const getPermissions = async () => {
     setLoading(true);
     const standardPermission = await roleApi.getRoleStandardPermission({ projectId, roleId: role.roleId });
-    let hrPermission = {};
+    let hrPermission: { permissions?: Parameters<typeof filterMyPermissions>[0] } = {};
 
     isHrVisible && (hrPermission = await roleApi.getRoleHRPermission({ projectId, roleId: role.roleId }));
     setRoleInfo({

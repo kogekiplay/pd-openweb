@@ -1,6 +1,8 @@
+import { TinyColor } from '@ctrl/tinycolor';
 import domtoimage from 'dom-to-image';
 import _ from 'lodash';
 import { reportTypes } from 'statistics/Charts/reportTypes';
+import { isChartDarkMode, resolveChartThemeTokens } from 'src/common/theme/chartTheme';
 
 const waitForLoad = (target: EventTarget, start: () => void, message: string) =>
   new Promise<void>((resolve, reject) => {
@@ -58,7 +60,7 @@ const addHintWatermark = (canvas: HTMLCanvasElement, layouts: { left: number; to
     const text = _l('不支持打印');
     const ctx = canvas.getContext('2d');
     ctx.font = '40px';
-    ctx.fillStyle = '#757575';
+    ctx.fillStyle = resolveChartThemeTokens({ isDark: isChartDarkMode() }).textSecondary;
     ctx.textAlign = 'center';
     layouts.forEach(({ left, top }) => {
       ctx.fillText(text, left, top);
@@ -95,7 +97,9 @@ const addUserWatermark = (canvas, currentProject) => {
     const ctx = canvas.getContext('2d');
 
     ctx.font = '18px normal';
-    ctx.fillStyle = 'rgba(0, 0, 0, .06)';
+    ctx.fillStyle = new TinyColor(resolveChartThemeTokens({ isDark: isChartDarkMode() }).textPrimary)
+      .setAlpha(0.06)
+      .toRgbString();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
@@ -147,7 +151,7 @@ export const exportImage = async ({ pageBgColor, isUserWatermark, currentProject
     .filter((item): item is HTMLElement => item instanceof HTMLElement);
   const { offsetWidth, offsetHeight } = wrap;
   const blob = await domtoimage.toBlob(wrap, {
-    bgcolor: pageBgColor || '#f5f5f5',
+    bgcolor: pageBgColor || resolveChartThemeTokens({ isDark: isChartDarkMode() }).surfaceColor,
     width: offsetWidth,
     height: offsetHeight,
     filter: (node: Node) => !(node instanceof Element && node.classList.contains('mapboxgl-ctrl')),

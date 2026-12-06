@@ -1,7 +1,7 @@
 import { Component } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Button, Checkbox, Dialog, LoadDiv, SvgIcon } from 'ming-ui';
+import { Button, Checkbox, Dialog, Icon, LoadDiv, SvgIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { dialogSelectUser } from 'ming-ui/functions';
 import appManagementAjax from 'src/api/appManagement';
@@ -354,7 +354,7 @@ export default class WorkHandoverDialog extends Component<any, any> {
         <div>{_l('没有内容需要交接')}</div>
         <div className="workHandoverRefresh Hand colorPrimary flexRow alignItemsCenter mTop12" onClick={this.refresh}>
           <span>{_l('刷新')}</span>
-          <i className="icon icon-refresh1 Font18 mLeft6" />
+          <Icon icon="refresh1" className="Font18 mLeft6" />
         </div>
       </div>
     );
@@ -493,7 +493,7 @@ export default class WorkHandoverDialog extends Component<any, any> {
             <div className="flex TxtRight pRight24">
               <div className="workHandoverRefresh textTertiary Hand flexRow alignItemsCenter" onClick={this.refresh}>
                 <span className="mRight6">{_l('刷新')}</span>
-                <i className="icon icon-refresh1 Font18" />
+                <Icon icon="refresh1" className="Font18" />
               </div>
             </div>
           </div>

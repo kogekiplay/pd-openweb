@@ -4,15 +4,24 @@ import { get } from 'lodash';
 import { ITEM_TYPE } from '../config';
 import { AddRecord } from '../styled';
 
-export default function LeftBoundary(props) {
+interface HierarchyDragItem {
+  path: string[];
+  [key: string]: unknown;
+}
+
+export default function LeftBoundary(props: {
+  becomeTopLevelRecord: (data: HierarchyDragItem) => void;
+  showAdd?: boolean | undefined;
+  onClick?: (() => void) | undefined;
+}) {
   const { becomeTopLevelRecord, showAdd, onClick } = props;
 
-  const [{ isOver, canDrop }, drop] = useDrop<any, any, any>({
+  const [{ isOver, canDrop }, drop] = useDrop<HierarchyDragItem, void, { isOver: boolean; canDrop: boolean }>({
     accept: ITEM_TYPE.ITEM,
     canDrop(_, monitor) {
       const data = monitor.getItem();
       const $wrap = document.querySelector('.hierarchyViewWrap');
-      return (get(data, 'path') || []).length > 1 && $wrap.scrollLeft === 0;
+      return (get(data, 'path') || []).length > 1 && $wrap!.scrollLeft === 0;
     },
     drop(_item, monitor) {
       const data = monitor.getItem();

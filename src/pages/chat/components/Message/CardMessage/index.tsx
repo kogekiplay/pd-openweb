@@ -4,7 +4,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
 import filterXss from 'xss';
-import { Dialog } from 'ming-ui';
+import { Dialog, Icon } from 'ming-ui';
 import ChatController from 'src/api/chat';
 import postAjax from 'src/api/post';
 import PostDetails from 'src/pages/feed/components/post/postDetails/postDetails';
@@ -350,11 +350,11 @@ export default class CardMessage extends Component<any, any> {
       <div className="Message-cardHeader">
         <div className="Message-cardHeader-title">
           <span>{name}</span>
-          {attachments && attachments.length ? <i className="icon-attachment" /> : undefined}
+          {attachments && attachments.length ? <Icon icon="attachment" /> : undefined}
         </div>
         {commentCount ? (
           <div className="Message-cardHeader-icon">
-            <i className="icon-textsms" />
+            <Icon icon="textsms" />
             <span>{commentCount}</span>
           </div>
         ) : undefined}

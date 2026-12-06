@@ -5,7 +5,18 @@ import { func, string } from 'prop-types';
 import { Dialog, Input } from 'ming-ui';
 import './index.less';
 
-export default class VerifyDel extends Component<any, any> {
+type DeleteTarget = { name?: string | undefined; [key: string]: unknown };
+type VerifyDelProps = {
+  name?: string | undefined;
+  para?: DeleteTarget | undefined;
+  onCancel?: (() => void) | undefined;
+  cancelText?: string | undefined;
+} & (
+  | { mode?: false | 0 | '' | undefined; onOk?: ((target: '') => void) | undefined }
+  | { mode: string | number | true; onOk?: ((target: DeleteTarget) => void) | undefined }
+);
+
+export default class VerifyDel extends Component<VerifyDelProps> {
   static override propTypes = {
     name: string,
     onOk: func,
@@ -18,13 +29,13 @@ export default class VerifyDel extends Component<any, any> {
     cancelText: _l('删除应用'),
     name: '',
   };
-  constructor(props) {
+  constructor(props: VerifyDelProps) {
     super(props);
   }
   override state = {
     isDelChecked: false,
     value: '',
-    delObj: {},
+    delObj: {} as DeleteTarget,
   };
   override componentDidMount() {
     const { para = {}, mode } = this.props;
@@ -75,7 +86,7 @@ export default class VerifyDel extends Component<any, any> {
               {_l('取消')}
             </button>
             <button
-              onClick={() => onOk(mode ? delObj : '')}
+              onClick={() => (onOk as (target: DeleteTarget | '') => void)(mode ? delObj : '')}
               disabled={!isCanDel}
               className={cx('btnOk', { btnDel: isCanDel })}
             >

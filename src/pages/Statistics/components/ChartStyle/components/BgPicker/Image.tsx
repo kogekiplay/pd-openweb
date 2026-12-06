@@ -33,7 +33,7 @@ const Wrap = styled.div`
   }
 `;
 
-export const images = require.context('./images', false, /\.jpg$/);
+export const images = (require as NodeJS.Require & { context: (directory: string, recursive: boolean, pattern: RegExp) => (key: string) => string }).context('./images', false, /\.jpg$/);
 
 export interface LoadImageProps {
   index: number;
@@ -45,7 +45,13 @@ const LoadImage = (props: LoadImageProps) => {
   return <div className="w100 h100 image" style={{ backgroundImage: `url(${src})` }} />;
 };
 
-export default props => {
+type ImagePickerProps = {
+  value: number | string;
+  config: { bgImageIndex?: number | undefined };
+  onChange: (config: { bgStyleValue: number | string; bgImageIndex: number }) => void;
+};
+
+export default (props: ImagePickerProps) => {
   const { value, config, onChange } = props;
   const { bgImageIndex } = config;
   return (

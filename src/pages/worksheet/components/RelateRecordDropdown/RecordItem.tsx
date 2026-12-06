@@ -9,8 +9,10 @@ import { renderText as renderCellText } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
 import RegExpValidator from 'src/utils/expression';
 
-function getCoverControlData(data) {
-  return _.find(data, file => RegExpValidator.fileIsPicture(file.ext) || file.previewUrl);
+type CoverFile = { ext: string; previewUrl?: string; viewUrl?: string; largeThumbnailUrl?: string; [key: string]: unknown };
+
+function getCoverControlData(data: CoverFile[]) {
+  return _.find(data, (file: CoverFile) => RegExpValidator.fileIsPicture(file.ext) || file.previewUrl) as CoverFile | undefined;
 }
 
 const SIZE = {
@@ -55,7 +57,7 @@ export default class RecordItem extends React.PureComponent<any, RecordItemState
     data: {},
   };
 
-  constructor(props) {
+  constructor(props: Record<string, unknown>) {
     super(props);
     this.state = {
       coverError: false,
@@ -160,7 +162,7 @@ export default class RecordItem extends React.PureComponent<any, RecordItemState
 
     if (cover) {
       coverUrl = RegExpValidator.fileIsPicture(cover.ext)
-        ? cover.previewUrl.replace(/imageView2\/1\/w\/\d+\/h\/\d+/, `|imageView2/1/w/${coverSize}/h/${coverSize}`)
+        ? cover.previewUrl!.replace(/imageView2\/1\/w\/\d+\/h\/\d+/, `|imageView2/1/w/${coverSize}/h/${coverSize}`)
         : cover.previewUrl;
     }
 

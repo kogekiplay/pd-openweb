@@ -1,5 +1,7 @@
-export const formatVarList = list => {
-  let resultList = [];
+type VariableTreeItem = { key: string; name: string | undefined; pid: string; hasChild: boolean };
+
+export const formatVarList = <T extends { name: string }>(list: T[]) => {
+  let resultList: (VariableTreeItem & Partial<T>)[] = [];
   list.forEach(el => {
     const nameArr = el.name.split('.');
 
@@ -14,7 +16,7 @@ export const formatVarList = list => {
           name: nameArr[i],
           pid: i === 0 ? '' : nameArr.slice(0, i).join('.'),
           hasChild,
-          ...varItem,
+          ...(varItem as Partial<T>),
         });
       }
     }

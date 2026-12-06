@@ -29,9 +29,23 @@ const FormItemWrap = styled.div`
   }
 `;
 
-function EditContactInfo(props) {
+interface ContactInfo {
+  contactName?: string | undefined;
+  contactIdNumber?: string | undefined;
+  contactMobile?: string | undefined;
+}
+
+interface EditContactProps {
+  contactInfo?: ContactInfo | undefined;
+  projectId: string;
+  relationId: string;
+  onUpdateSuccess: () => void;
+  onClose: () => void;
+}
+
+function EditContactInfo(props: EditContactProps) {
   const { onClose, contactInfo, projectId, relationId, onUpdateSuccess } = props;
-  const [data, setData] = useSetState(contactInfo || {});
+  const [data, setData] = useSetState<ContactInfo>(contactInfo || {});
   const [submitLoading, setSubmitLoading] = useState(false);
 
   const onValidate = () => {
@@ -121,4 +135,4 @@ function EditContactInfo(props) {
   );
 }
 
-export default props => FunctionWrap(EditContactInfo, props);
+export default (props: Omit<EditContactProps, 'onClose'>) => FunctionWrap(EditContactInfo, props);

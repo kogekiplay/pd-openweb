@@ -3,7 +3,7 @@ import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { MdLink } from 'ming-ui';
+import { Icon, MdLink } from 'ming-ui';
 import { VersionProductType } from 'src/utils/enum';
 import { getFeatureStatus } from 'src/utils/project';
 import { dataIntegrationList, list } from './config';
@@ -30,7 +30,8 @@ const Wrap = styled.div`
       width: 100%;
       line-height: 44px;
       color: var(--color-text-primary);
-      i {
+      i,
+      .icon {
         color: var(--color-text-secondary);
       }
     }
@@ -38,7 +39,8 @@ const Wrap = styled.div`
       background: var(--color-primary-transparent);
       a {
         color: var(--color-primary-text);
-        i {
+        i,
+        .icon {
           color: var(--color-primary);
         }
       }
@@ -75,7 +77,7 @@ class Sidenav extends React.Component<any, any> {
                 className={cx('Bold Font14', { cur: o.type === type || (!type && o.type === 'connect') })}
               >
                 <MdLink className="pLeft18 overflow_ellipsis pRight10" to={`/integration/${o.type}`}>
-                  <i className={`icon-${o.icon} mRight8 Font20 TxtMiddle`} /> {o.txt}
+                  <Icon icon={o.icon} className="mRight8 Font20 TxtMiddle" /> {o.txt}
                 </MdLink>
               </li>
             );
@@ -102,7 +104,7 @@ class Sidenav extends React.Component<any, any> {
                 return (
                   <li key={index} className={cx('Bold', { cur: o.type === type || (!type && o.type === 'connect') })}>
                     <MdLink className="pLeft18 overflow_ellipsis pRight10" to={`/integration/${o.type}`}>
-                      <i className={`icon-${o.icon} mRight8 Font20 TxtMiddle`} /> {o.txt}
+                      <Icon icon={o.icon} className="mRight8 Font20 TxtMiddle" /> {o.txt}
                     </MdLink>
                   </li>
                 );

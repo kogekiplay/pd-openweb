@@ -12,7 +12,6 @@ class TaskDetailEntrypoint extends Component<any, any> {
   }
   override componentWillUnmount() {
     $('html').removeClass('AppTaskDetail');
-    $('body').off('.task');
   }
   override render() {
     const { taskDetails, match } = this.props;

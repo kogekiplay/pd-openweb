@@ -4,7 +4,7 @@ import { Select } from 'antd';
 import _ from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
-import { Button, Dialog, Input, LoadDiv, QiniuUpload, Support } from 'ming-ui';
+import { Button, Dialog, Icon, Input, LoadDiv, QiniuUpload, Support } from 'ming-ui';
 import { captcha } from 'ming-ui/functions';
 import accountApi from 'src/api/account';
 import merchantInvoiceApi from 'src/api/merchantInvoice';
@@ -611,14 +611,15 @@ export default function CreateTaxNumber(props) {
                         ))}
                       </div>
                       <div>
-                        <i
-                          className="icon icon-edit textTertiary Hand hoverColorPrimary Font18 Absolute"
+                        <Icon
+                          icon="edit"
+                          className="textTertiary Hand hoverColorPrimary Font18 Absolute"
                           onClick={() => setPwdDialogVisible(true)}
                         />
                       </div>
                     </div>
                     <div className="textSecondary Font12 mTop10 mBottom20">
-                      <i className="icon icon-error1 textTertiary mRight5" />
+                      <Icon icon="error1" className="textTertiary mRight5" />
                       {_l('出于安全考虑，原始账号信息不能直接编辑，点击上方按钮进行替换更新')}
                     </div>
                   </Fragment>

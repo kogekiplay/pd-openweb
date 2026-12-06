@@ -1,9 +1,19 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { useSetState } from 'react-use';
 import _ from 'lodash';
 import { DYNAMIC_FROM_MODE } from '../../../DynamicDefaultValue/config';
 import SearchWorksheetDialog from '../../../SearchWorksheet/SearchWorksheetDialog';
 
-export default function SearchWorksheet(props) {
+type FilterData = { valueType?: number | undefined; spliceType?: number | undefined; advancedSetting?: { dynamicsrc?: string } };
+type SearchWorksheetProps = {
+  filterData?: FilterData | undefined;
+  data: FormControl;
+  customQueryConfig?: { id: string }[] | undefined;
+  handleOk: (data: FilterData) => void;
+  [key: string]: unknown;
+};
+
+export default function SearchWorksheet(props: SearchWorksheetProps) {
   const { filterData = {}, data, customQueryConfig = [], handleOk } = props;
   const { valueType, advancedSetting = {}, spliceType } = filterData;
 
@@ -24,7 +34,7 @@ export default function SearchWorksheet(props) {
       queryConfig={queryConfig}
       customTitle={_l('配置查询工作表条件')}
       from={DYNAMIC_FROM_MODE.CUSTOM_EVENT}
-      onChange={newData => {
+      onChange={(newData: { advancedSetting: { dynamicsrc?: string; defaulttype?: string } }) => {
         handleOk({
           valueType,
           spliceType,

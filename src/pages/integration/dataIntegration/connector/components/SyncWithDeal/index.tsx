@@ -39,13 +39,24 @@ const SyncWithDealWrapper = styled.div`
   }
 `;
 
-export default function SyncWithDeal(props) {
+interface ConnectorEndpoint {
+  type: string;
+  id?: string | undefined;
+  name?: string | undefined;
+}
+
+export default function SyncWithDeal(props: {
+  source: ConnectorEndpoint;
+  dest: ConnectorEndpoint;
+  onClose: () => void;
+  [key: string]: unknown;
+}) {
   const { source, dest, onClose } = props;
   const [sheetNameData, setSheetNameData] = useSetState({
     sheetCreateType: CREATE_TYPE.NEW,
     sheetName: '',
     sheetNameValue: '',
-    optionList: [],
+    optionList: [] as { label: string | undefined; value: string | undefined }[],
   });
   const [sourceDataObj, setSourceDataObj] = useSetState({});
   const [destDataObj, setDestDataObj] = useSetState({});

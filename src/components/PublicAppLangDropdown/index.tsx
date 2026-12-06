@@ -41,10 +41,11 @@ const MobileLangContent = styled.div`
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
 
   .langList {
     flex: 1;
-    padding: 0 var(--space-5) var(--space-5);
+    padding: 0 var(--space-5) max(var(--space-5), env(safe-area-inset-bottom, 0px));
   }
 
   .langItem {

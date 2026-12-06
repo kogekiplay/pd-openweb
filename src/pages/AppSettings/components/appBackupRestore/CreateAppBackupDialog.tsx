@@ -86,7 +86,18 @@ const Footer = styled.div`
   }
 `;
 
-export default function CreateBackupModal(props) {
+type CreateBackupProps = {
+  appId: string;
+  projectId: string;
+  appName: string;
+  data?: { iconColor?: string | undefined; iconUrl?: string | undefined } | undefined;
+  validLimit?: number | undefined;
+  getList?: (() => void) | undefined;
+  closeDialog: () => void;
+  openManageBackupDrawer: () => void;
+};
+
+export default function CreateBackupModal(props: CreateBackupProps) {
   const { appId, projectId, appName, data = {}, getList = () => {} } = props;
   const [validLimit, setValidLimit] = useState(0);
   const [currentValid, setCurrentValid] = useState(0);
@@ -167,7 +178,7 @@ export default function CreateBackupModal(props) {
           <span className="cancelBtn" onClick={props.closeDialog}>
             {_l('取消')}
           </span>
-          <span className={cx('confirmBtn', { disabledBtn: !countInfo.appItemTotal })} type="primary" onClick={onOk}>
+          <span className={cx('confirmBtn', { disabledBtn: !countInfo.appItemTotal })} {...{ type: "primary" }} onClick={onOk}>
             {_l('确认')}
           </span>
         </Footer>

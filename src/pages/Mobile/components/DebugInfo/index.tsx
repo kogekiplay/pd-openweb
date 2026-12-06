@@ -5,12 +5,14 @@ import appManagementApi from 'src/api/appManagement';
 
 const Wrap = styled.div`
   width: 100%;
-  height: 40px;
+  min-height: calc(40px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 0 var(--space-4);
+  padding: 0 max(var(--space-4), env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px)
+    max(var(--space-4), env(safe-area-inset-left, 0px));
   font-size: var(--font-xs);
   font-weight: 600;
   display: flex;

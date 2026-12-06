@@ -7,8 +7,6 @@ import OtherSettings from './OtherSettings';
 import { Con } from './style';
 import SubmitButtonSettings from './SubmitButtonSettings';
 
-let ajaxPromise: ApiResult | null = null;
-
 function SubmitFormSetting(props) {
   const { worksheetId } = props;
   const { appId } = _.get(props, 'worksheetInfo') || {};
@@ -19,22 +17,28 @@ function SubmitFormSetting(props) {
 
   useEffect(() => {
     if (!appId || !worksheetId) {
-      return;
+      return undefined;
     }
 
-    if (ajaxPromise) {
-      ajaxPromise.abort();
-    }
+    let active = true;
+    setState({ loading: true });
+    const request = sheetAjax.getFormSubmissionSettings({ workSheetId: worksheetId, appId: appId });
+    request.then(
+      res => {
+        if (!active) return;
+        const { advancedSetting = {} } = res;
+        setState({ loading: false, advancedSetting });
+      },
+      () => {
+        // The API reports load failures. Keep the editor gated on a successful response.
+      },
+    );
 
-    ajaxPromise = sheetAjax.getFormSubmissionSettings({ workSheetId: worksheetId, appId: appId });
-    ajaxPromise.then(res => {
-      const { advancedSetting = {} } = res;
-      setState({
-        loading: false,
-        advancedSetting,
-      });
-    });
-  }, []);
+    return () => {
+      active = false;
+      request.abort();
+    };
+  }, [appId, worksheetId]);
 
   const onChangeSetting = data => {
     setState({ advancedSetting: { ...advancedSetting, ...data } });

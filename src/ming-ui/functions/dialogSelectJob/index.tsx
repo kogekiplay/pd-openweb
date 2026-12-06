@@ -1,7 +1,7 @@
 import { Component } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Checkbox, Dialog, FunctionWrap, LoadDiv, ScrollView } from 'ming-ui';
+import { Checkbox, Dialog, FunctionWrap, Icon, LoadDiv, ScrollView } from 'ming-ui';
 import JobController from 'src/api/job';
 import './style.less';
 
@@ -82,7 +82,7 @@ class DialogSelectJob extends Component<any, any> {
     if (!data.length) {
       return (
         <div className="GSelect-NoData">
-          <i className="icon-search GSelect-iconNoData" />
+          <Icon icon="search" className="GSelect-iconNoData" />
           <p className="GSelect-noDataText">{keywords ? _l('搜索无结果') : _l('无结果')}</p>
         </div>
       );
@@ -117,7 +117,7 @@ class DialogSelectJob extends Component<any, any> {
             className="GSelect-result-subItem__avatar"
             style={isAppRole ? { background: 'unset', color: 'var(--color-text-tertiary)' } : {}}
           >
-            <i className="icon-limit-principal" />
+            <Icon icon="limit-principal" />
           </div>
           <div className="GSelect-result-subItem__name overflow_ellipsis">{item.jobName}</div>
           <div className="GSelect-result-subItem__remove" onClick={() => this.toggle(item, false)}>

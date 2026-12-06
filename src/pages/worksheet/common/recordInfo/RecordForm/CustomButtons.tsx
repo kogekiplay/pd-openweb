@@ -19,9 +19,13 @@ import { emitter } from 'src/utils/common';
 import { appendDataToLocalPushUniqueId } from 'src/utils/common';
 import { getButtonColor } from 'src/utils/control';
 import { handleRecordError } from 'src/utils/record';
-import FillRecordControls from '../FillRecordControls';
+import retryableComponent from 'src/utils/retryableComponent';
 import CustomButtonConfirm from './CustomButtonConfirm';
 import type { FormControl, RecordRow } from 'src/utils/controlTypes';
+
+const FillRecordControls = retryableComponent(() => import('../FillRecordControls'), {
+  dismiss: props => props.hideDialog(),
+});
 
 export const MenuItemWrap = styled(MenuItem)`
   .btnName {

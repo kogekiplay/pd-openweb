@@ -1,3 +1,4 @@
+import type { SVGProps } from 'react';
 import { Component } from 'react';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
@@ -113,7 +114,7 @@ class CircleProgress extends Component<any, any> {
       className,
     );
 
-    const fontSize = `${parseInt(diameter * 0.16, 10)}px`;
+    const fontSize = `${parseInt((diameter * 0.16) as unknown as string, 10)}px`;
 
     const foregroundStyle = {
       stroke: foregroundColor,
@@ -142,8 +143,8 @@ class CircleProgress extends Component<any, any> {
               cy={diameter / 2}
               cx={diameter / 2}
               fill="none"
-              strokeLinejoin={isRound ? 'round' : 'initial'}
-              strokeLinecap={isRound ? 'round' : 'initial'}
+              strokeLinejoin={(isRound ? 'round' : 'initial') as SVGProps<SVGCircleElement>['strokeLinejoin']}
+              strokeLinecap={(isRound ? 'round' : 'initial') as SVGProps<SVGCircleElement>['strokeLinecap']}
               style={{ ...this.getStrokePathStyle(), ...foregroundStyle }}
               className="Progress--circle-path"
               strokeWidth={strokeWidth}

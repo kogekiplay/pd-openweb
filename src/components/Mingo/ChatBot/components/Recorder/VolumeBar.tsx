@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 
 const Container = styled.div`
   position: relative;
@@ -38,7 +39,7 @@ export default function VolumeBar({
   segmentWidth = 2,
   segmentGap = 10,
   bgColor = '#9e9e9e',
-  fillColor = '#1677ff',
+  fillColor = PLATFORM_PRIMARY,
   borderRadius = 0,
   className = '',
 }) {

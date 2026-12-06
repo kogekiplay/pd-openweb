@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import styled from 'styled-components';
 
@@ -22,7 +23,20 @@ const Wrapper = styled.div`
   }
 `;
 
-export default function ListContainer(props) {
+type CertificationListItem = {
+  id: string;
+  authType: number;
+  personalInfo?: { fullName?: string };
+  enterpriseInfo?: { companyName?: string };
+};
+
+type ListContainerProps<T> = {
+  list?: T[] | undefined;
+  renderItem: (item: T) => ReactNode;
+  className?: string | undefined;
+};
+
+export default function ListContainer<T = CertificationListItem>(props: ListContainerProps<T>) {
   const { list = [], renderItem, className = '' } = props;
   const [showMore, setShowMore] = useState(false);
 

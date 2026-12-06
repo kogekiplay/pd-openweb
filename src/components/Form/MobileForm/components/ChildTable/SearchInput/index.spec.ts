@@ -43,6 +43,7 @@ function findByType(node, type) {
 
 function createSearchInput(props) {
   const SearchInput = requireEsm('./index.js', {
+    'ming-ui': { Icon: 'Icon' },
     './index.less': {},
   }).default;
   const component = new SearchInput({

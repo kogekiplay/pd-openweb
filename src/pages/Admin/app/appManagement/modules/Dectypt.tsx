@@ -2,7 +2,7 @@ import { Component } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Button, Dialog, QiniuUpload } from 'ming-ui';
+import { Button, Dialog, Icon, QiniuUpload } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import FunctionWrap from 'ming-ui/components/FunctionWrap';
 import appManagementAjax from 'src/api/appManagement';
@@ -183,7 +183,7 @@ export default class Dectypt extends Component<any, any> {
           {loading && file.name && (
             <div className="flexRow mTop16">
               <div className="notificationIconWrap">
-                <i className="icon-loading_button Font20 colorPrimary"></i>
+                <Icon icon="loading_button" className="Font20 colorPrimary" />
               </div>
               {<span className="textSecondary mLeft10">{_l('正在解析文件...')}</span>}
             </div>
@@ -198,8 +198,9 @@ export default class Dectypt extends Component<any, any> {
                   <div>
                     <span className="password">{this.state[item.key]}</span>
                     <Tooltip title={_l('复制')}>
-                      <i
-                        className="icon icon-copy Hand textTertiary Font16 mLeft8"
+                      <Icon
+                        icon="copy"
+                        className="Hand textTertiary Font16 mLeft8"
                         onClick={() => {
                           copy(this.state[item.key]);
                           alert(_l('复制成功'));

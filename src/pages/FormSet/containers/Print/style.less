@@ -5,9 +5,7 @@
   overflow: hidden;
 
   .flex2 {
-    -webkit-flex: 2;
     flex: 2;
-    -ms-flex: 2;
   }
 
   .printBoxList {
@@ -82,7 +80,7 @@
             height: 15px;
             border-radius: 50%;
             line-height: 15px;
-            background-color: var(--color-warning);
+            background-color: var(--color-warning-solid);
             color: var(--color-white);
             text-align: center;
 
@@ -340,7 +338,6 @@
       &::-webkit-scrollbar {
         width: 0px !important;
       }
-      -ms-overflow-style: none; /* Internet Explorer和Edge */
       scrollbar-width: none; /* Firefox */
     }
     .printTemplatesList-header {

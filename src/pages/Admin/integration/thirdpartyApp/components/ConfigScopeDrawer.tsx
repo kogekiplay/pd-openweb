@@ -65,12 +65,21 @@ const TabWrap = styled.div`
   }
 `;
 
-export default function ConfigScopeDrawer(props) {
+interface ConfigScopeDrawerProps {
+  projectId?: string | undefined;
+  oAuthAppId?: string | undefined;
+  onClose: () => void;
+  editAppConfigs?: ((...args: never[]) => unknown) | undefined;
+  isPersonalAuthorized?: boolean | undefined;
+  scopeCodes?: number[] | undefined;
+}
+
+export default function ConfigScopeDrawer(props: ConfigScopeDrawerProps) {
   const { projectId, oAuthAppId, onClose, editAppConfigs, isPersonalAuthorized, scopeCodes = [] } = props;
   const [{ activeTab, loading, detail }, setState] = useSetState({
     activeTab: 'authScope',
     loading: !isPersonalAuthorized,
-    detail: { scopes: SCOPE_LIST },
+    detail: { scopes: SCOPE_LIST } as { scopes?: typeof SCOPE_LIST },
   });
 
   useEffect(() => {

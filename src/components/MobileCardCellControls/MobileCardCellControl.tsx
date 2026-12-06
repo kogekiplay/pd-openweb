@@ -125,7 +125,7 @@ const fieldConfigs: Record<number, { controlName: string; icon: string }> = {
   29: { controlName: _l('关联'), icon: 'link_record' },
 };
 
-export const getControlMultipleValue = (control, value) => {
+export const getControlMultipleValue = (control: { type?: number | undefined; enumDefault?: number | undefined }, value: unknown) => {
   // 单个值显示具体值
   if (
     (_.includes([26, 27, 48], control.type) && control.enumDefault !== 1) ||
@@ -134,7 +134,7 @@ export const getControlMultipleValue = (control, value) => {
     return false;
   }
 
-  const multipleControl = fieldConfigs[control.type];
+  const multipleControl = fieldConfigs[control.type as keyof typeof fieldConfigs];
 
   if (multipleControl) {
     return (
@@ -148,7 +148,11 @@ export const getControlMultipleValue = (control, value) => {
   return false;
 };
 
-export default function MobileCardCellControl(props) {
+export default function MobileCardCellControl(props: {
+  control: import('src/utils/controlTypes').FormControl;
+  row: import('src/utils/controlTypes').RecordRow;
+  updateCell?: ((data: Record<string, unknown>) => void) | undefined;
+} & Record<string, ApiPayload>) {
   const {
     cellCellWrapClassName,
     control,
@@ -169,7 +173,7 @@ export default function MobileCardCellControl(props) {
     style,
     updateCell,
   } = props;
-  const value = row[control.controlId];
+  const value = row[control.controlId!];
   const isEmpty = checkCellIsEmpty(value);
   const multipleValue = !isEmpty && getControlMultipleValue(control, value);
 

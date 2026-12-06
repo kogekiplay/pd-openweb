@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Support } from 'ming-ui';
@@ -44,9 +45,9 @@ const OTHER_TEXT = {
   },
 };
 
-export default function WidgetWarning({ type }) {
-  const detail = _.includes(HAS_WARNING_CONTROL, type) ? DEFAULT_TEXT : OTHER_TEXT[type];
-  const isBg = _.includes(['widgetStyle'], type);
+export default function WidgetWarning({ type }: { type: number | keyof typeof OTHER_TEXT }) {
+  const detail: { text: ReactNode; href?: string } = _.includes(HAS_WARNING_CONTROL, type as (typeof HAS_WARNING_CONTROL)[number]) ? DEFAULT_TEXT : OTHER_TEXT[type as keyof typeof OTHER_TEXT]!;
+  const isBg = _.includes<string | number>(['widgetStyle'], type);
   return (
     <WarningWrap isBg={isBg}>
       {detail.text}

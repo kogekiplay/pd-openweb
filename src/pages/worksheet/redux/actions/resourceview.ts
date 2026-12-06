@@ -263,7 +263,7 @@ const formatRows = (item, view, controls, gridTimes, mustParse = true, currentTi
     let colorData = controls.find((it: FormControl) => it.controlId === _.get(view, 'advancedSetting.colorid')) || {};
     data = fillRecordTimeBlockColor(data, colorData);
     const hoverColor = getHoverColor(data.color);
-    const fontColor = isLightColor(data.color) ? '#151515' : '#fff';
+    const fontColor = isLightColor(data.color) ? 'var(--color-black)' : 'var(--color-white)';
     data = {
       ...data, // color
       ...formatRecordPoint(data, view, gridTimes, controls, currentTime),

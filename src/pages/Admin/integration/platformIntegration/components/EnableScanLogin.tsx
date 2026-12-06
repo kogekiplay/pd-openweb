@@ -35,7 +35,20 @@ const integrationText: Record<number, { title: string; subTitle: string; hrefTxt
   },
 };
 
-export default function EnableScanLogin(props) {
+type NameIcon = { name?: string | undefined; icon?: string | undefined; iconUrl?: string | undefined };
+type ScanLoginProps = {
+  integrationType: number;
+  projectId: string;
+  disabled?: boolean | undefined;
+  href?: string | undefined;
+  customNameIcon?: NameIcon | undefined;
+  customDoc?: boolean | undefined;
+  scanEnabled?: boolean | undefined;
+  updateScanEnabled?: ((enabled: boolean) => void) | undefined;
+  updateCustomNameIcon?: ((value: NameIcon) => void) | undefined;
+};
+
+export default function EnableScanLogin(props: ScanLoginProps) {
   const {
     integrationType,
     projectId,
@@ -63,7 +76,7 @@ export default function EnableScanLogin(props) {
       });
   };
 
-  const saveCustomName = ({ name, icon, iconUrl, success = () => { } }: { name?: string; icon?: string; [key: string]: any }) => {
+  const saveCustomName = ({ name, icon, iconUrl, success = () => { } }: NameIcon & { success?: () => void }) => {
     workWeiXinAjax
       .editThirdPartyCustomNameIcon({
         projectId,
@@ -96,7 +109,7 @@ export default function EnableScanLogin(props) {
           href="https://help.mingdao.com/wecom/ways-login-HAP#scan-code-login"
         />
       ) : (
-        <a target="_blank" href={pathCompletion(href)} className="helpEntry">
+        <a target="_blank" href={pathCompletion(href) as string | undefined} className="helpEntry">
           {(integrationText[integrationType] || {}).hrefTxt}
         </a>
       )}
@@ -109,7 +122,7 @@ export default function EnableScanLogin(props) {
           defaultName={(integrationText[integrationType] || {}).defaultName}
           name={customNameIcon.name}
           iconUrl={customNameIcon.iconUrl}
-          defaultIcon={integrationIcon[integrationType]}
+          defaultIcon={integrationIcon[integrationType as keyof typeof integrationIcon]}
           handleSave={saveCustomName}
         />
       )}

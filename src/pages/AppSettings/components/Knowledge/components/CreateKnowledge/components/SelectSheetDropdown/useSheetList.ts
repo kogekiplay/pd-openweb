@@ -14,12 +14,14 @@ export function useSheetList({ appId, selectedWorksheetList = [], allWorksheetLi
 
   // 请求数据（只在没有缓存时请求）
   useEffect(() => {
-    if (!appId) return;
-    if (allWorksheetList.length) return; // 已缓存
+    if (!appId) return undefined;
+    if (allWorksheetList.length) return undefined; // 已缓存
 
+    let active = true;
     homeAppAjax
       .getWorksheetsByAppId({ appId, type: 0 })
       .then(data => {
+        if (!active) return;
         if (!data?.length) {
           setAllWorksheetList(dispatch, []);
           return;
@@ -33,9 +35,16 @@ export function useSheetList({ appId, selectedWorksheetList = [], allWorksheetLi
 
         setAllWorksheetList(dispatch, list);
       })
+      .catch(() => {
+        if (active) setAllWorksheetList(dispatch, []);
+      })
       .finally(() => {
-        setWorksheetIsLoaded(dispatch, { loaded: true });
+        if (active) setWorksheetIsLoaded(dispatch, { loaded: true });
       });
+
+    return () => {
+      active = false;
+    };
   }, [appId, allWorksheetList.length, dispatch]);
 
   // 过滤掉已选择的工作表

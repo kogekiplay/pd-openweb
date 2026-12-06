@@ -5,6 +5,7 @@ import { Icon, SvgIcon } from 'ming-ui';
 import { getAdvanceSetting } from 'src/pages/widgetConfig/util/setting';
 import WidgetStatus from 'src/pages/widgetConfig/widgetDisplay/components/WidgetStatus.jsx';
 import { browserIsMobile } from 'src/utils/common';
+import { normalizeLegacyNeutralTextColor } from 'src/utils/controlCommon';
 import { getExpandWidgetIds } from './config';
 import { SectionItemWrap } from './style';
 
@@ -38,7 +39,7 @@ export default function SplitLineSection(props) {
     worksheetId,
   } = props;
   const { enumDefault2 = 0, controlName, controlId, sectionId } = data;
-  const { theme = 'var(--color-primary)', color = '#151515', icon = '', hidetitle } = getAdvanceSetting(data);
+  const { theme = 'var(--color-primary)', color, icon = '', hidetitle } = getAdvanceSetting(data);
   const isMobile = browserIsMobile();
   const [visible, setVisible] = useState(enumDefault2 !== 2);
   const expandWidgetIds = useMemo(() => {
@@ -154,7 +155,7 @@ export default function SplitLineSection(props) {
   return (
     <SectionItemWrap
       theme={theme}
-      color={color}
+      color={normalizeLegacyNeutralTextColor(color, 'var(--color-text-primary)')}
       visible={visible}
       ref={$ref}
       sectionstyle={sectionstyle}

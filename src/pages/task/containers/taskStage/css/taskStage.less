@@ -44,7 +44,6 @@
     height: 23px;
     margin-left: 1px;
     padding: 13px 15px 13px;
-    cursor: -webkit-grab;
     cursor: grab;
     border-radius: var(--radius-sm) var(--radius-sm) 0 0;
     background-color: var(--color-background-secondary);
@@ -187,9 +186,6 @@
     overflow-x: hidden;
     overflow-y: auto;
     margin-right: 5px;
-    -webkit-box-flex: 1;
-    -webkit-flex: 1 1 auto;
-    -ms-flex: 1 1 auto;
     flex: 1 1 auto;
   }
   .listStageContent > ul > li {
@@ -336,16 +332,11 @@
     padding: 7px 10px;
     cursor: pointer;
     -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
     user-select: none;
     text-decoration: none;
     color: var(--color-text-secondary);
     border-radius: var(--radius-sm);
     background-color: var(--color-background-primary);
-    -webkit-box-flex: 0;
-    -webkit-flex: 0 0 auto;
-    -ms-flex: 0 0 auto;
     flex: 0 0 auto;
   }
   .listStageBottom:hover {
@@ -380,8 +371,6 @@
     margin: 0 0 5px 5px;
     padding: var(--space-2) 0 6px 22px;
     cursor: move;
-    -webkit-transform: rotate(3deg);
-    -ms-transform: rotate(3deg);
     transform: rotate(3deg);
     background-color: var(--color-background-primary);
     list-style: none;
@@ -425,8 +414,6 @@
     z-index: 99;
     cursor: move;
     width: 300px;
-    -webkit-transform: rotate(3deg);
-    -ms-transform: rotate(3deg);
     transform: rotate(3deg);
     list-style: none;
     box-shadow: var(--shadow-lg);
@@ -523,28 +510,12 @@
       }
     }
   }
-  @-webkit-keyframes taskStageAnimation {
-    0% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
   @keyframes taskStageAnimation {
     0% {
       opacity: 0;
     }
     100% {
       opacity: 1;
-    }
-  }
-  @-webkit-keyframes txtAddNew {
-    0% {
-      width: 0;
-    }
-    100% {
-      width: 270px;
     }
   }
   @keyframes txtAddNew {
@@ -556,10 +527,8 @@
     }
   }
   .taskStageAnimation {
-    -webkit-animation: taskStageAnimation 0.3s ease-in-out both;
     animation: taskStageAnimation 0.3s ease-in-out both;
     .txtAddNew {
-      -webkit-animation: txtAddNew 0.3s ease-in-out both;
       animation: txtAddNew 0.3s ease-in-out both;
     }
   }

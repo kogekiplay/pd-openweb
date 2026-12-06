@@ -4,7 +4,13 @@ import PropTypes from 'prop-types';
 import { Icon } from 'ming-ui';
 import { UPLOAD_STATUS } from 'src/pages/kc/constant/enum';
 
-export default class UploadProgress extends React.Component<any, any> {
+interface UploadProgressProps {
+  status?: number | undefined;
+  percentage?: number | undefined;
+  errorText?: string | undefined;
+}
+
+export default class UploadProgress extends React.Component<UploadProgressProps> {
   static override propTypes = {
     status: PropTypes.number,
     percentage: PropTypes.number, // 百分比，1 === 100%
@@ -13,7 +19,7 @@ export default class UploadProgress extends React.Component<any, any> {
 
   override render() {
     const { status, errorText } = this.props;
-    let percentage = (parseInt(this.props.percentage * 100, 10) || 0) + '%';
+    let percentage = (parseInt((this.props.percentage! * 100) as unknown as string, 10) || 0) + '%';
     let colorClass, text, icon;
 
     switch (status) {

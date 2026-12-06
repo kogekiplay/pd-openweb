@@ -4,6 +4,16 @@ import sheetSetAjax from 'src/api/worksheetSetting';
 import { getDynamicValue } from 'src/components/Form/core/formUtils';
 import type { FormControl } from 'src/utils/controlTypes';
 
+type ShareConfigProps = {
+  title?: string | undefined;
+  desc?: string | undefined;
+  projectId?: string | undefined;
+  worksheetId?: string | undefined;
+  type: number;
+  viewType?: string | number | undefined;
+  controls?: FormControl[] | undefined;
+};
+
 // 微信脚本加载
 const loadWeiXinScript = () => {
   if (window.wx) return Promise.resolve();
@@ -25,10 +35,10 @@ const isDesktopMacWeChat = () => {
 };
 
 // 微信分享卡片配置
-const initShareConfig = async props => {
-  const { title = '', desc = '', projectId, controls = [], worksheetId, type }: { controls: FormControl[]; [key: string]: any } = props;
+const initShareConfig = async (props: ShareConfigProps) => {
+  const { title = '', desc = '', projectId, controls = [], worksheetId, type } = props;
 
-  const renderTxt = value => {
+  const renderTxt = (value: string | undefined) => {
     if (!value || !(value || '').startsWith('[')) {
       return value;
     }
@@ -84,7 +94,7 @@ const initShareConfig = async props => {
   });
 };
 
-export default async function (props) {
+export default async function (props: ShareConfigProps) {
   const { worksheetId } = props;
   if (!window.isWeiXin || isDesktopMacWeChat() || !worksheetId) return;
 

@@ -15,7 +15,10 @@ const DISPLAY_OPTIONS = [
   },
 ];
 
-export default function Text(props) {
+export default function Text(props: {
+  data: import('src/utils/controlTypes').FormControl;
+  onChange: (data: ApiPayload) => void;
+}) {
   const { data, onChange } = props;
   const { type, controlId } = data;
   const { datamask } = getAdvanceSetting(data);
@@ -32,7 +35,7 @@ export default function Text(props) {
 
             if (controlId && controlId.includes('-')) {
               newData = Object.assign(newData, {
-                controlName: DISPLAY_OPTIONS.find(item => item.value === value).text,
+                controlName: DISPLAY_OPTIONS.find(item => item.value === value)!.text,
                 hint: value === 3 ? _l('请填写手机号码') : _l('请填写座机号码'),
               });
             }

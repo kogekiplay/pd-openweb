@@ -1,3 +1,4 @@
+import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 import { Fragment, memo, useEffect, useRef } from 'react';
 import { useSetState } from 'react-use';
 import { Icon, LoadDiv, MobileSearch, PopupWrapper, ScrollView } from 'ming-ui';
@@ -6,7 +7,19 @@ import { getFormateView } from '../../util';
 import EmptyStatus from '../EmptyStatus';
 import './index.less';
 
-const ScheduleModal = props => {
+type ScheduleProps = {
+  view: Parameters<typeof getFormateView>[0];
+  base: { appId: string };
+  worksheetInfo: { projectId: string };
+  controls: FormControl[];
+  calenderNotScheduled?: { list?: RecordRow[]; hasMore?: boolean; loading?: boolean; total?: number } | undefined;
+  getNotScheduledEventList: (query?: { pageIndex: number; keyWords: string }) => void;
+  resetCalendarNotScheduled: () => void;
+  openRecord: (row: RecordRow) => void;
+  refreshCalendarViewData: () => void;
+};
+
+const ScheduleModal = (props: ScheduleProps) => {
   const {
     view,
     base,

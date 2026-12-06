@@ -244,7 +244,7 @@ export default function WorksheetItemTree({
         <div className="rowRight">
           {optimizedMap.app?.reason && (
             <Tooltip title={optimizedMap.app.reason} placement="top">
-              <i className="autoStarIcon icon icon-auto_one_star" />
+              <Icon icon="auto_one_star" className="autoStarIcon" />
             </Tooltip>
           )}
         </div>
@@ -291,7 +291,7 @@ export default function WorksheetItemTree({
             <div className="rowRight">
               {item.reason && (
                 <Tooltip title={item.reason} placement="top">
-                  <i className="autoStarIcon icon icon-auto_one_star" />
+                  <Icon icon="auto_one_star" className="autoStarIcon" />
                 </Tooltip>
               )}
             </div>

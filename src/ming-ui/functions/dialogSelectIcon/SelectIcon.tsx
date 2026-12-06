@@ -10,6 +10,7 @@ import { hasStandaloneRootWrapper } from 'src/common/theme/standaloneRootHost';
 import AppIconTile from 'src/components/AppIconTile';
 import AppNavStyle from 'src/pages/PageHeader/AppPkgHeader/AppDetail/AppNavStyle';
 import { MODERN_CURATED_COLORS, recommendAppVisual } from 'src/utils/domain/app/appIconRecommender';
+import { APP_NAV_DARK, APP_NAV_GRAY, APP_NAV_WHITE } from 'src/utils/domain/app/color';
 import { getThemeColors } from 'src/utils/project';
 import dialogSelectColor from '../dialogSelectColor';
 import './index.less';
@@ -121,7 +122,7 @@ export default class SelectIcon extends Component<SelectIconProps, SelectIconSta
 
   getNavColorList(iconColor: string) {
     const lightColor = generate(iconColor)[0] ?? iconColor;
-    return [iconColor, lightColor, '#ffffff', '#f5f6f7', '#1b2025'];
+    return [iconColor, lightColor, APP_NAV_WHITE, APP_NAV_GRAY, APP_NAV_DARK];
   }
 
   // 调用 onModify，始终传入当前 state 中的最新值，确保即使 onModify 是闭包也能拿到最新值

@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import type { ChildTableChange } from 'worksheet/components/ChildTable/publicTypes';
@@ -10,7 +11,25 @@ function actionIds(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
 }
 
-export default function SubList(props) {
+type SubListValue = { isAdd?: boolean; rows: RecordRow[]; deleted?: (string | undefined)[]; updated?: (string | undefined)[] };
+type SubListProps = FormControl & {
+  formData: FormControl[];
+  worksheetId: string;
+  recordId?: string | undefined;
+  from?: number | undefined;
+  formDisabled?: boolean | undefined;
+  disabled?: boolean | undefined;
+  onChange?: ((value: SubListValue) => void) | undefined;
+  registerCell?: ComponentProps<typeof ChildTable>['registerCell'];
+  appId?: string | undefined;
+  initSource?: ComponentProps<typeof ChildTable>['initSource'];
+  viewIdForPermit?: string | undefined;
+  sheetSwitchPermit?: ComponentProps<typeof ChildTable>['sheetSwitchPermit'];
+  flag?: ComponentProps<typeof ChildTable>['flag'];
+  isDraft?: boolean | undefined;
+};
+
+export default function SubList(props: SubListProps) {
   const {
     recordId,
     from,
@@ -45,7 +64,7 @@ export default function SubList(props) {
 
   const debounceChange = _.debounce(onChange, 500);
 
-  const handleChange = ({ rows, originRows = [], lastAction }: ChildTableChange, value) => {
+  const handleChange = ({ rows, originRows = [], lastAction }: ChildTableChange, value: unknown) => {
     const onChangeData = lastAction.type === 'UPDATE_ROW' && lastAction['asyncUpdate'] ? debounceChange : onChange;
     const isAdd = !recordId;
 

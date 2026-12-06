@@ -1,3 +1,4 @@
+import type { Key } from 'react';
 import { useEffect, useState } from 'react';
 import { Popup } from 'antd-mobile';
 import _ from 'lodash';
@@ -47,7 +48,14 @@ const Wrap = styled.div`
 
 const width = document.documentElement.clientWidth - 60;
 
-export default props => {
+type SortProps = {
+  visible: boolean;
+  onClose: () => void;
+  sort: { isAsc?: boolean | undefined };
+  onSort: (sort: { isAsc: boolean | undefined }) => void;
+};
+
+export default (props: SortProps) => {
   const { visible, onClose } = props;
   const { sort, onSort } = props;
   const isAsc = _.get(sort, 'isAsc');
@@ -78,7 +86,7 @@ export default props => {
         <div className="body flex">
           {SORT_LIST.map(item => (
             <div
-              key={item.value}
+              key={item.value as unknown as Key}
               className="flexRow valignWrapper pTop10 pBottom10"
               onClick={() => setIsAscValue(item.value)}
             >

@@ -10,6 +10,7 @@ import { Tooltip } from 'ming-ui/antd-components';
 import BgPickerCustom from 'statistics/components/ChartStyle/components/BgPicker/Custom';
 import BgPickerImage, { images as presetBgImages } from 'statistics/components/ChartStyle/components/BgPicker/Image';
 import { isLightColor } from 'src/utils/control';
+import { APP_NAV_DARK, APP_NAV_GRAY, APP_NAV_WHITE } from 'src/utils/domain/app/color';
 import { replaceColor } from '../../util';
 import { bgImages } from './bgImages';
 import { getPageBgStyleValue } from './bgStyle';
@@ -105,13 +106,13 @@ export default props => {
   const lightColors = [
     _.find(themeColors, { value: 'lightColor' }),
     {
-      color: '#ffffff',
-      value: '#ffffff',
+      color: APP_NAV_WHITE,
+      value: APP_NAV_WHITE,
       title: _l('白色'),
     },
     {
-      color: '#f5f6f7',
-      value: '#f5f6f7',
+      color: APP_NAV_GRAY,
+      value: APP_NAV_GRAY,
       title: _l('灰色'),
     },
   ];
@@ -123,8 +124,8 @@ export default props => {
       className: 'themeColorWrap',
     },
     {
-      color: '#1b2025',
-      value: '#1b2025',
+      color: APP_NAV_DARK,
+      value: APP_NAV_DARK,
       title: _l('黑色'),
     },
   ];
@@ -208,7 +209,7 @@ export default props => {
                   numberChartColorIndex: numberChartColorIndex + 1,
                   titleStyles: {
                     ...titleStyles,
-                    color: '#fff',
+                    color: APP_NAV_WHITE,
                     isInitial: true,
                     index: Date.now(),
                   },

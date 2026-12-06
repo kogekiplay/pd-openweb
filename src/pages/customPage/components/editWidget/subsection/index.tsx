@@ -30,7 +30,11 @@ const Wrap = styled.div`
   }
 `;
 
-const Subsection = props => {
+const Subsection = (props: {
+  editable?: boolean | undefined;
+  widget: import('src/pages/customPage/redux/types').AppWidget & { index?: number | undefined; edit?: boolean | undefined; componentConfig?: { name?: string | undefined } | undefined };
+  updateWidget: typeof updateWidget;
+}) => {
   const { widget, updateWidget } = props;
   const { edit, componentConfig } = widget;
   const { name } = componentConfig || {};
@@ -38,7 +42,7 @@ const Subsection = props => {
 
   useEffect(() => {
     if (edit) {
-      const input = document.querySelector('.editWrap input');
+      const input = document.querySelector<HTMLInputElement>('.editWrap input');
 
       if (input) {
         input.focus();

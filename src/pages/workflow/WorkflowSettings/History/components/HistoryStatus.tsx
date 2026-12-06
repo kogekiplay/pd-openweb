@@ -21,7 +21,7 @@ export default ({
   color = 'var(--color-text-primary)',
   textSize = 14,
 }) => {
-  const { status, text } = config[statusCode];
+  const { status, text } = config[statusCode]!;
   return (
     <div className="historyStatus">
       <div

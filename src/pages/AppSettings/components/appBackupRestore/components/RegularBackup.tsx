@@ -66,12 +66,27 @@ const DaySelectWrap = styled.div`
   }
 `;
 
-export default function RegularBackup(props) {
+interface BackupTask {
+  status?: number | undefined;
+  cycleType?: number | undefined;
+  cycleValue?: number | undefined;
+  datum?: boolean | undefined;
+}
+
+interface RegularBackupProps {
+  backupTask: BackupTask;
+  appId?: string | undefined;
+  popupVisible?: boolean | undefined;
+  editBackupTaskInfo?: (task: BackupTask) => void;
+  updatePopupVisibleChange?: (visible: boolean) => void;
+}
+
+export default function RegularBackup(props: RegularBackupProps) {
   const { editBackupTaskInfo = () => {}, updatePopupVisibleChange = () => {} } = props;
   const [backupTask, setBackupTask] = useState(props.backupTask ? props.backupTask : {});
   const { cycleType, cycleValue, datum = false } = backupTask;
 
-  const updateData = data => {
+  const updateData = (data: BackupTask) => {
     setBackupTask(data.status === 0 ? { status: 0 } : { ...backupTask, ...data });
   };
 
@@ -148,7 +163,7 @@ export default function RegularBackup(props) {
             border={true}
             data={RegularBackupTabs}
             value={cycleType}
-            onChange={value => updateData({ cycleType: value, cycleValue: undefined })}
+            onChange={value => updateData({ cycleType: value as number, cycleValue: undefined })}
           />
           {cycleType === 2 && (
             <div className="flexRow weekWrap">

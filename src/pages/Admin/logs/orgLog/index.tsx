@@ -273,16 +273,18 @@ export default class orgLog extends React.Component<any, any> {
             )}
             {historyLogInfo.allCount ? (
               <Tooltip title={_l('历史日志')}>
-                <i
-                  className="icon icon-draft-box textTertiary hoverText mRight26"
+                <Icon
+                  icon="draft-box"
+                  className="textTertiary hoverText mRight26"
                   onClick={() => this.setState({ showHistoryLogs: true })}
                 />
               </Tooltip>
             ) : (
               ''
             )}
-            <i
-              className="icon-task-later textTertiary hoverText mRight26 Font17"
+            <Icon
+              icon="task-later"
+              className="textTertiary hoverText mRight26 Font17"
               onClick={() => this.setState({ searchValues: {}, pageIndex: 1 }, this.fetchLogs)}
             />
             <Tooltip placement="bottom" title={_l('导出上限10万条，超出限制可以先筛选，再分次导出。')}>

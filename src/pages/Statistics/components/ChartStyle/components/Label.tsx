@@ -5,6 +5,7 @@ import _ from 'lodash';
 import { ColorPicker, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { reportTypes, roundTypes } from 'statistics/Charts/common';
+import { isChartDarkMode, resolveChartThemeTokens } from 'src/common/theme/chartTheme';
 import RuleColor from './Color/RuleColor';
 
 export interface LabelState {
@@ -192,7 +193,10 @@ export default class Label extends Component<any, LabelState> {
 
     if (reportType === reportTypes.GaugeChart) {
       const { ruleColorModalVisible } = this.state;
-      const { fontColor = 'rgba(0, 0, 0, 1)', isApplyGaugeColor = false } = currentReport.style;
+      const {
+        fontColor = resolveChartThemeTokens({ isDark: isChartDarkMode() }).textPrimary,
+        isApplyGaugeColor = false,
+      } = currentReport.style;
       const { colorRules } = currentReport.displaySetup;
       const colorRule = _.get(colorRules[0], 'dataBarRule');
       const onCancel = () => this.setState({ ruleColorModalVisible: false });

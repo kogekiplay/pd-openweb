@@ -11,7 +11,19 @@ const MenuWrap = styled(Menu)`
   min-width: 130px;
 `;
 
-export default function ActionDrop(props) {
+interface ResignedMember {
+  accountId: string;
+  fullname: string;
+}
+
+interface ActionDropProps<Member> {
+  record: Member;
+  authority: Parameters<typeof hasPermission>[0];
+  recovery?: (accountId: string, fullname: string) => void;
+  updateData?: (update: { showWorkHandover: boolean; transferor: Member }) => void;
+}
+
+export default function ActionDrop<Member extends ResignedMember>(props: ActionDropProps<Member>) {
   const { record, authority, recovery = () => {}, updateData = () => {} } = props;
   const { accountId, fullname } = record;
   const [visible, setVisible] = useState(false);
@@ -20,7 +32,7 @@ export default function ActionDrop(props) {
   return (
     <div className="actionWrap">
       <Trigger
-        getPopupContainer={node.current}
+        getPopupContainer={node.current!}
         popupVisible={visible}
         onPopupVisibleChange={dropdownVisible => setVisible(dropdownVisible)}
         action={['click']}

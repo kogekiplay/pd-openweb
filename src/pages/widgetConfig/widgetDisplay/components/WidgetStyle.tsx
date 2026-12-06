@@ -40,9 +40,9 @@ const TAB_POSITION_TYPE = [
 ];
 
 export const FILL_COLOR = [
-  { value: '3', text: _l('黑色'), color: '#151515' },
-  { value: '1', text: _l('白色'), color: '#ffffff' },
-  { value: '2', text: _l('灰色'), color: '#F5F5F5' },
+  { value: '3', text: _l('黑色'), color: 'var(--color-black)' },
+  { value: '1', text: _l('白色'), color: 'var(--color-white)' },
+  { value: '2', text: _l('灰色'), color: 'var(--color-background-tertiary)' },
   { value: '4', text: _l('模糊图片'), img: img },
 ];
 
@@ -253,7 +253,7 @@ export function WidgetStyleSetting(props) {
                           </span>
                         }
                       >
-                        <i className="icon-help textTertiary Font16 Hand"></i>
+                        <Icon icon="help" className="textTertiary Font16 Hand" />
                       </Tooltip>
                     </Checkbox>
                   </div>
@@ -535,7 +535,7 @@ export function WidgetStyleSetting(props) {
                         placement="bottom"
                         title={_l('勾选后，当只有一个标签页时隐藏此标签页标题。直接显示内部内容')}
                       >
-                        <i className="icon-help textTertiary Font16 Hand"></i>
+                        <Icon icon="help" className="textTertiary Font16 Hand" />
                       </Tooltip>
                     </Checkbox>
                   </div>

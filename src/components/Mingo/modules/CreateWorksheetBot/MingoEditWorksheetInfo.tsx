@@ -4,7 +4,7 @@ import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import { isEmpty } from 'lodash';
 import styled from 'styled-components';
-import { Input, SvgIcon } from 'ming-ui';
+import { Icon, Input, SvgIcon } from 'ming-ui';
 import appManagementAjax from 'src/api/appManagement';
 import { MINGO_TASK_STATUS } from 'src/components/Mingo/ChatBot/enum';
 import { emitter } from 'src/utils/common';
@@ -195,7 +195,7 @@ export default function MingoEditWorksheetInfo({
                   fill={selectedIconName ? 'var(--color-mingo)' : 'var(--color-text-secondary)'}
                   size={22}
                 />
-                <i className="icon icon-arrow-down-border textTertiary Font15"></i>
+                <Icon icon="arrow-down-border" className="textTertiary Font15" />
               </div>
             </Trigger>
           </div>
@@ -243,7 +243,7 @@ export default function MingoEditWorksheetInfo({
             </div>
             <span className="worksheetName">{worksheetName}</span>
           </div>
-          <i className="icon icon-edit textTertiary Font15 Hand" onClick={() => setIsEditing(true)}></i>
+          <Icon icon="edit" className="textTertiary Font15 Hand" onClick={() => setIsEditing(true)} />
         </Fragment>
       )}
     </Con>

@@ -4,7 +4,20 @@ import { COVER_FILL_TYPES } from '../../../../config/setting';
 import { CoverWrap } from '../../../../styled';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../../../util/setting';
 
-export default function DropdownCover(props) {
+interface CoverField {
+  type?: number | undefined;
+  sourceControl?: { type?: number | undefined } | null | undefined;
+  controlName?: string | undefined;
+  controlId?: string | undefined;
+}
+
+interface DropdownCoverProps {
+  data: { dataSource?: string | undefined; coverCid?: string | undefined };
+  filterControls?: CoverField[] | undefined;
+  handleChange: (data: ApiPayload) => void;
+}
+
+export default function DropdownCover(props: DropdownCoverProps) {
   const { data, filterControls = [], handleChange } = props;
   const { dataSource, coverCid } = data;
   const { covertype = '0' } = getAdvanceSetting(data);

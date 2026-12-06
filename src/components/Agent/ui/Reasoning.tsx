@@ -127,7 +127,7 @@ export function Reasoning({ children, streaming = false, defaultOpen = false, cl
   const [endTs, setEndTs] = useState<number | null>(null);
   const [open, setOpen] = useState(streaming || defaultOpen);
   const prevStreamingRef = useRef(streaming);
-  const contentRef = useRef(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!streaming) return undefined;
@@ -158,7 +158,7 @@ export function Reasoning({ children, streaming = false, defaultOpen = false, cl
 
   return (
     <Root className={className}>
-      <Trigger type="button" className={streaming ? 'notClickable' : ''} onClick={() => !streaming && setOpen(v => !v)}>
+      <Trigger type="button" className={streaming ? 'notClickable' : ''} onClick={() => !streaming && setOpen((v: boolean) => !v)}>
         {streaming ? (
           <Dots>
             <span />

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { trim } from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import worksheetAjax from 'src/api/worksheet';
 import CreateAIActionDialog from 'src/pages/FormSet/containers/AIAction/CreateAIActionDialog';
@@ -163,7 +164,7 @@ export default function TriggerButtons({
       {isCharge && !sortedButtons.length ? (
         <div className="emptyAction">
           <div className="emptyIcon">
-            <i className="icon icon-auto_awesome"></i>
+            <Icon icon="auto_awesome" />
           </div>
           <div className="emptyDesc">
             {_l('根据当前记录内容，自动执行数据查询、字段更新、邮件发送等一系列复杂任务。')}
@@ -178,7 +179,7 @@ export default function TriggerButtons({
             <Tooltip title={item.desc || item.name}>
               <div className="triggerButton" onClick={() => onChat(item)}>
                 <div className="ellipsis">{item.name}</div>
-                <i className="icon icon-arrow_forward"></i>
+                <Icon icon="arrow_forward" />
               </div>
             </Tooltip>
           </div>

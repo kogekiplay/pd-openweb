@@ -4,6 +4,7 @@ import styled from 'styled-components';
 import { isChartDarkMode } from 'src/common/theme/chartTheme';
 import { PLATFORM_PRIMARY, primaryTextColor } from 'src/common/theme/palette';
 import { getRgbaByColor } from 'src/utils/controlCommon';
+import { APP_NAV_DARK, APP_NAV_GRAY, APP_NAV_WHITE } from 'src/utils/domain/app/color';
 
 export const getGreetingText = () => {
   const hours = new Date().getHours();
@@ -26,8 +27,8 @@ export const getAppOrItemColor = (
 ) => {
   const iconColor = appItem.iconColor || PLATFORM_PRIMARY;
   const navColor = appItem.navColor || iconColor;
-  const black = '#1b2025' === navColor;
-  const light = [appItem.lightColor, '#ffffff', '#f5f6f7'].includes(navColor);
+  const black = APP_NAV_DARK === navColor;
+  const light = [appItem.lightColor, APP_NAV_WHITE, APP_NAV_GRAY].includes(navColor);
 
   const appBgColor = light ? appItem.lightColor : navColor || iconColor;
   const appIconColor = black || light ? iconColor : 'var(--color-white)';

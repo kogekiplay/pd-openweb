@@ -21,7 +21,7 @@ export default function SplitLine(props: {
 }) {
   const { data, globalSheetInfo, styleInfo: { info = {} } = {}, onChange } = props;
   const { enumDefault2 = 1 } = data;
-  const { theme = 'var(--color-primary)', color = '#151515', icon = '' } = getAdvanceSetting(data);
+  const { theme = 'var(--color-primary)', color = 'var(--color-text-title)', icon = '' } = getAdvanceSetting(data);
 
   return (
     <Fragment>

@@ -30,7 +30,7 @@ export const WrapCon = styled.div`
     padding-bottom: var(--space-3);
     -webkit-text-size-adjust: 100%;
     -webkit-appearance: none;
-    -moz-appearance: textfield;
+    appearance: none;
     &:focus {
       background: transparent !important;
       border-bottom: 2px solid var(--color-primary);
@@ -44,7 +44,7 @@ export const WrapCon = styled.div`
     &:-webkit-autofill:hover,
     &:-webkit-autofill:focus {
       -webkit-text-fill-color: var(--color-text-primary) !important;
-      -webkit-box-shadow: 0 0 0px 1000px transparent inset !important;
+      box-shadow: 0 0 0px 1000px transparent inset !important;
       transition: background-color 5000s ease-in-out 0s;
     }
   }

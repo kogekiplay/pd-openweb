@@ -386,7 +386,7 @@ const Cascader = props => {
         )}
         {!item.isLeaf && (
           <div className="pLeft10 Font16 textTertiary">
-            <i className="icon-arrow-right-border" />
+            <Icon icon="arrow-right-border" />
           </div>
         )}
       </OptionWrap>
@@ -413,7 +413,7 @@ const Cascader = props => {
         <Fragment>
           <div className="splitLine" />
           <div className="pLeft10 Font16 textTertiary" onClick={() => loadNextOperatePath(item)}>
-            <i className="icon-arrow-right-border" />
+            <Icon icon="arrow-right-border" />
           </div>
         </Fragment>
       )}

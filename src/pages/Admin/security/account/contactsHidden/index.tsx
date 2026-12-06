@@ -10,7 +10,14 @@ import './index.less';
 // createStore(reducer, compose(applyMiddleware(thunk)))。
 const store = configureStore({ reducer });
 
-export default class ContactsHiddenWrap extends React.Component<any, any> {
+interface ContactsHiddenProps {
+  projectId?: string | null | undefined;
+  onClose: () => void;
+}
+
+type ContactsHiddenBase = new () => React.Component<ContactsHiddenProps>;
+
+export default class ContactsHiddenWrap extends (React.Component as ContactsHiddenBase) {
   constructor() {
     super();
   }
@@ -24,11 +31,11 @@ export default class ContactsHiddenWrap extends React.Component<any, any> {
   }
 
   override render() {
-    store.dispatch(updateProjectId(this.props.projectId));
+    store.dispatch(updateProjectId(this.props.projectId!));
 
     return (
       <Provider store={store}>
-        <ContactsHidden {...this.props} />
+        <ContactsHidden {...(this.props as import('react').ComponentProps<typeof ContactsHidden>)} />
       </Provider>
     );
   }

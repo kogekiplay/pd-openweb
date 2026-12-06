@@ -6,6 +6,7 @@ import moment from 'moment';
 import styled from 'styled-components';
 import { Dialog, FunctionWrap, Icon, LoadDiv, ScrollView } from 'ming-ui';
 import flowNode from '../../../api/flowNode';
+import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import GetHelp from 'src/components/GetHelp';
 import { formatNumberThousand } from 'src/utils/control';
 import copy from 'src/utils/copyToClipboard';
@@ -291,6 +292,10 @@ const LogDialog = props => {
     [],
   );
 
+  const [isDark, setIsDark] = useState<boolean>(() => isChartDarkMode());
+
+  useEffect(() => subscribeChartThemeChange(() => setIsDark(isChartDarkMode())), []);
+
   useEffect(() => {
     return () => {
       onScroll.cancel();
@@ -541,7 +546,11 @@ const LogDialog = props => {
                                 </div>
                                 {showConfigInfo && (
                                   <div className="mTop6">
-                                    <JsonView theme="transparent" data={item.toolCall} enableClipboard={false} />
+                                    <JsonView
+                                      theme={isDark ? 'dark' : 'transparent'}
+                                      data={item.toolCall}
+                                      enableClipboard={false}
+                                    />
                                   </div>
                                 )}
                               </div>
@@ -564,7 +573,7 @@ const LogDialog = props => {
                                 <div className="mTop6">
                                   {convertObjectData(item.toolCall.arguments) ? (
                                     <JsonView
-                                      theme="transparent"
+                                      theme={isDark ? 'dark' : 'transparent'}
                                       data={convertObjectData(item.toolCall.arguments)}
                                       enableClipboard={false}
                                     />
@@ -592,7 +601,7 @@ const LogDialog = props => {
                                 <div className="mTop6 breakAll">
                                   {convertObjectData(item.toolCall.responseData) ? (
                                     <JsonView
-                                      theme="transparent"
+                                      theme={isDark ? 'dark' : 'transparent'}
                                       data={convertObjectData(item.toolCall.responseData)}
                                       enableClipboard={false}
                                     />

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useEffect } from 'react';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
@@ -88,7 +89,23 @@ const Wrap = styled.div`
   }
 `;
 
-export default function Header(props) {
+type HeaderProps = {
+  onBack?: (() => void) | undefined;
+  onChangeTitle: (title: string) => void;
+  onChangeTab: (tab: (typeof taskTabList)[number]['type']) => void;
+  tab: (typeof taskTabList)[number]['type'];
+  title?: string | undefined;
+  flowData?: { taskStatus?: string | undefined } | undefined;
+  publishTask: () => void;
+  isNew?: boolean | undefined;
+  isUpdate?: boolean | undefined;
+  changeTask: (status: 'STOP' | 'RUNNING') => void;
+  updating?: boolean | undefined;
+  currentProjectId?: string | undefined;
+  flowId?: string | undefined;
+};
+
+export default function Header(props: HeaderProps) {
   const { onBack, onChangeTab, tab, flowData = {}, publishTask, isNew, isUpdate, changeTask, updating } = props;
   const { taskStatus } = flowData;
   const [{ showInput, title, status }, setState] = useSetState({
@@ -177,7 +194,7 @@ export default function Header(props) {
         className="flex flexRow"
         style={{
           'justify-content': 'flex-end',
-        }}
+        } as CSSProperties & { 'justify-content': string }}
       >
         {(isNew || isUpdate) && (
           <span

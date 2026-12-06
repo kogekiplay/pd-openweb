@@ -12,6 +12,17 @@ const RenderLoading = () => {
   );
 };
 
+interface RefreshWrapperProps {
+  mode?: string | undefined;
+  onRefresh: () => unknown;
+  pullText?: import('react').ReactNode;
+  completeText?: import('react').ReactNode;
+  threshold?: number | undefined;
+  autoRefreshDuration?: number | undefined;
+  disabled?: boolean | undefined;
+  children: import('react').ReactNode;
+}
+
 const PullToRefreshWrapper = ({
   mode = 'auto',
   onRefresh,
@@ -21,7 +32,7 @@ const PullToRefreshWrapper = ({
   autoRefreshDuration = 1500,
   disabled = false,
   children,
-}) => {
+}: RefreshWrapperProps) => {
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const handleRefresh = async () => {
@@ -52,7 +63,7 @@ const PullToRefreshWrapper = ({
     <div className="pullToRefreshContainer">
       <PullToRefresh
         onRefresh={handleRefresh}
-        pullText={pullText}
+        {...({ pullText: pullText } as { pullText: import('react').ReactNode; pullingText?: import('react').ReactNode })}
         canReleaseText={<RenderLoading />}
         refreshingText={<RenderLoading />}
         completeText={completeText}

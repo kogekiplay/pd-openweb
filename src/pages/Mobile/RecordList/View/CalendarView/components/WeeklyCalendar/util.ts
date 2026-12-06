@@ -4,7 +4,7 @@ import { WEEKS } from '../../util';
 
 export const FORMAT = 'YYYY-MM-DD';
 
-export const getCurrentWeekDates = (date, weekBegin = 1) => {
+export const getCurrentWeekDates = (date: moment.Moment, weekBegin = 1) => {
   const day = date.day();
   // 计算本周第一天与传入日期差几天
   let diff = day - weekBegin;
@@ -19,7 +19,7 @@ export const getCurrentWeekDates = (date, weekBegin = 1) => {
   return dates;
 };
 
-export const formatDateWithWeekday = dateStr => {
+export const formatDateWithWeekday = (dateStr: moment.MomentInput) => {
   const date = moment(dateStr);
   if (!date.isValid()) return '';
   return `${date.year()}/${date.month() + 1}/${date.date()}  ${WEEKS[date.day()]}`;
@@ -39,13 +39,13 @@ export const getWeekTitle = (dates: moment.Moment[]) => {
 };
 
 // 计算给定日期是所在周第几天（基于weekBegin起算）
-export const calcDayIndex = (date, weekBegin) => {
+export const calcDayIndex = (date: moment.MomentInput, weekBegin: number) => {
   const day = moment(date).day(); // 0-6，0周日
   // 计算基于weekBegin调整后的索引，保证0~6循环
   return (day - weekBegin + 7) % 7;
 };
 
 // 根据周起始日期和dayIndex计算具体日期字符串
-export const calcDateByWeekAndIndex = (weekStartDate, dayIndex) => {
-  return moment(weekStartDate).add(dayIndex, 'days').format(FORMAT);
+export const calcDateByWeekAndIndex = (weekStartDate: moment.MomentInput, dayIndex: number | null) => {
+  return moment(weekStartDate).add(dayIndex!, 'days').format(FORMAT);
 };

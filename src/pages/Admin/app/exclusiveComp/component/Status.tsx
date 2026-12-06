@@ -91,13 +91,22 @@ const STATUS_CONFIG = {
   },
 };
 
-function Status(props) {
+type StatusConfig = { text: string; textColor?: string | null; loading?: boolean; icon?: string | null; color?: string | null };
+type StatusProps = {
+  text?: string | undefined;
+  className?: string | undefined;
+  textColor?: string | undefined;
+  value?: number | string | null | undefined;
+  statusConfig?: Record<string, StatusConfig> | undefined;
+};
+
+function Status(props: StatusProps) {
   const { text = '', className = '', textColor = '', value = null, statusConfig } = props;
 
-  const [config, setConfig] = useState(statusConfig ? statusConfig[value] : STATUS_CONFIG[value]);
+  const [config, setConfig] = useState<StatusConfig | undefined>(statusConfig ? statusConfig[value!] : STATUS_CONFIG[value as keyof typeof STATUS_CONFIG]);
 
   useEffect(() => {
-    setConfig(statusConfig ? statusConfig[value] : STATUS_CONFIG[value]);
+    setConfig(statusConfig ? statusConfig[value!] : STATUS_CONFIG[value as keyof typeof STATUS_CONFIG]);
   }, [value]);
 
   if (!config) return null;
@@ -112,10 +121,10 @@ function Status(props) {
           style={
             config.icon
               ? {
-                  color: config.color,
+                  color: config.color as string | undefined,
                 }
               : {
-                  background: config.color,
+                  background: config.color as string | undefined,
                 }
           }
         ></span>
@@ -124,7 +133,7 @@ function Status(props) {
       <span
         className="statusText"
         style={{
-          color: textColor || config.textColor,
+          color: textColor || (config.textColor as string | undefined),
         }}
       >
         {text || config.text}

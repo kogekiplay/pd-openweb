@@ -2,6 +2,7 @@ import { Component } from 'react';
 import JsonView from '@mingdaocom/json-view';
 import { LoadDiv, ScrollView } from 'ming-ui';
 import api from '../../api/flowNode';
+import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import ErrorState from 'src/components/errorPage/errorState';
 import { pathCompletion } from 'src/utils/common';
 import './index.less';
@@ -11,6 +12,8 @@ interface WebHookProps {
 }
 
 export default class WebHookCheatSheet extends Component<WebHookProps, any> {
+  private unsubscribeChartTheme?: () => void;
+
   constructor(props: WebHookProps) {
     super(props);
     const { selectNodeId, processId } = props.match.params;
@@ -18,9 +21,13 @@ export default class WebHookCheatSheet extends Component<WebHookProps, any> {
       apiData: { data: {}, formatData: [] },
       loading: true,
       errorState: !selectNodeId || !processId,
+      isDark: isChartDarkMode(),
     };
   }
   override componentDidMount() {
+    this.unsubscribeChartTheme = subscribeChartThemeChange(() => {
+      this.setState({ isDark: isChartDarkMode() });
+    });
     const { processId, currentNodeId: nodeId, selectNodeId } = this.props.match.params;
 
     if (processId && selectNodeId) {
@@ -29,11 +36,14 @@ export default class WebHookCheatSheet extends Component<WebHookProps, any> {
       });
     }
   }
+  override componentWillUnmount() {
+    this.unsubscribeChartTheme?.();
+  }
   goIndex = () => {
     location.href = pathCompletion('/');
   };
   override render() {
-    const { apiData, loading, errorState } = this.state;
+    const { apiData, loading, errorState, isDark } = this.state;
     const { app, process, data, formatData } = apiData;
     if (errorState) return <ErrorState text={_l('参数错误')} />;
     if (loading) return <LoadDiv />;
@@ -71,7 +81,7 @@ export default class WebHookCheatSheet extends Component<WebHookProps, any> {
               </ul>
             </div>
             <div className="jsonExample">
-              <JsonView theme="transparent" data={data} />
+              <JsonView theme={isDark ? 'dark' : 'transparent'} data={data} />
             </div>
           </ScrollView>
         </div>

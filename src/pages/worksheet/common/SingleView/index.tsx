@@ -5,7 +5,29 @@ import { updateBase } from 'worksheet/redux/actions';
 import { configureStore } from 'src/redux/configureStore';
 import ViewComp from './ViewComp';
 
-function SingleView(props, ref) {
+interface SingleViewProps {
+  allowOpenRecord?: boolean | undefined;
+  config?: Record<string, unknown> | undefined;
+  showPageTitle?: boolean | undefined;
+  showHeader?: boolean | undefined;
+  showAsSheetView?: boolean | undefined;
+  singleAppId?: string | undefined;
+  appId?: string | undefined;
+  viewId?: string | undefined;
+  worksheetId?: string | undefined;
+  maxCount?: number | undefined;
+  pageSize?: number | undefined;
+  authRefreshTime?: number | undefined;
+  chartId?: string | undefined;
+  showControlIds?: string[] | undefined;
+  headerLeft?: import('react').ReactNode;
+  headerRight?: import('react').ReactNode;
+  filtersGroup?: unknown[] | undefined;
+}
+
+type SingleViewHandle = Pick<ReturnType<typeof configureStore>, 'dispatch' | 'getState'>;
+
+function SingleView(props: SingleViewProps, ref: import('react').ForwardedRef<SingleViewHandle>) {
   const {
     allowOpenRecord,
     config = {},

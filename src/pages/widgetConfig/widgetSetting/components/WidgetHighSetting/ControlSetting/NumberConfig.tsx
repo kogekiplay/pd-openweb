@@ -5,7 +5,10 @@ import { EditInfo } from '../../../../styled';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../../../util/setting';
 import SliderScaleConfig from '../components/SliderScaleConfig';
 
-export default function NumberConfig(props) {
+export default function NumberConfig(props: {
+  data: import('src/utils/controlTypes').FormControl;
+  onChange: (data: ApiPayload) => void;
+}) {
   const { data, onChange } = props;
   const {
     type,
@@ -83,11 +86,11 @@ export default function NumberConfig(props) {
           <SliderScaleConfig
             itemnames={itemnames}
             itemcolor={itemcolor}
-            step={parseFloat(numinterval)}
-            min={parseFloat(min)}
-            max={parseFloat(max)}
+            step={parseFloat(numinterval!)}
+            min={parseFloat(min!)}
+            max={parseFloat(max!)}
             onCancel={() => setNameVisible(false)}
-            onChange={value => {
+            onChange={(value: { value: string }[]) => {
               onChange(handleAdvancedSettingChange(data, { itemnames: JSON.stringify(value) }));
             }}
           />

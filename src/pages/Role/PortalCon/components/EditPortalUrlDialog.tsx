@@ -9,7 +9,7 @@ import externalPortalAjax from 'src/api/externalPortal.js';
 const Load = styled.div`
   width: 15px;
   height: 15px;
-  border: 2px solid var(--color-white);
+  border: 2px solid currentColor;
   border-top-color: transparent;
   border-radius: 50%;
   animation: circle infinite 0.75s linear;

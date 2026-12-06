@@ -20,7 +20,16 @@ const limitData = [
   { text: _l('超级搜索 - 搜索记录'), value: 'superSearchOnlyManager' },
 ];
 
-function LimitFeatureDialog(props) {
+type LimitSettings = Partial<Record<(typeof limitData)[number]['value'], boolean>>;
+
+interface LimitFeatureProps {
+  projectId?: string | null | undefined;
+  data: LimitSettings;
+  updateData?: (data: LimitSettings) => void;
+  onCancel?: () => void;
+}
+
+function LimitFeatureDialog(props: LimitFeatureProps) {
   const { projectId, updateData = () => {}, onCancel = () => {} } = props;
   const [data, setData] = useSetState(props.data);
   const [loading, setLoading] = useState(false);
@@ -71,4 +80,4 @@ function LimitFeatureDialog(props) {
   );
 }
 
-export default props => FunctionWrap(LimitFeatureDialog, props);
+export default (props: LimitFeatureProps) => FunctionWrap(LimitFeatureDialog, props);

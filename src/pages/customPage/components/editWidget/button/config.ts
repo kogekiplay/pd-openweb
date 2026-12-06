@@ -1,3 +1,8 @@
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
+
+const PRESET_BUTTON_GREEN = '#4caf50';
+const PRESET_BUTTON_ORANGE = '#f69926';
+
 export const ICONS = [
   'clear_1',
   'done_2',
@@ -34,7 +39,7 @@ export const GET_DEFAULT_BUTTON_LIST = () => [
     explain: '',
     count: 5,
     mobileCount: 1,
-    buttonList: [{ name: _l('添加新订单'), color: '#1677ff' }],
+    buttonList: [{ name: _l('添加新订单'), color: PLATFORM_PRIMARY }],
   },
   {
     style: 1,
@@ -43,9 +48,9 @@ export const GET_DEFAULT_BUTTON_LIST = () => [
     count: 5,
     mobileCount: 1,
     buttonList: [
-      { name: _l('添加客户'), color: '#4caf50' },
-      { name: _l('添加拜访记录'), color: '#4caf50' },
-      { name: _l('添加报表'), color: '#1677ff' },
+      { name: _l('添加客户'), color: PRESET_BUTTON_GREEN },
+      { name: _l('添加拜访记录'), color: PRESET_BUTTON_GREEN },
+      { name: _l('添加报表'), color: PLATFORM_PRIMARY },
     ],
   },
   {
@@ -57,7 +62,7 @@ export const GET_DEFAULT_BUTTON_LIST = () => [
     buttonList: [
       {
         name: _l('我的客户'),
-        color: '#f69926',
+        color: PRESET_BUTTON_ORANGE,
         config: {
           icon: '18_1_apartment_house',
           iconUrl: `${md.global.FileStoreConfig.pubHost}/customIcon/18_1_apartment_house.svg`,
@@ -96,17 +101,17 @@ export const GET_DEFAULT_BUTTON_LIST = () => [
     buttonList: [
       {
         name: _l('采购入库'),
-        color: '#4caf50',
+        color: PRESET_BUTTON_GREEN,
         config: { icon: '1_6_document', iconUrl: `${md.global.FileStoreConfig.pubHost}/customIcon/1_6_document.svg` },
       },
       {
         name: _l('销售出库'),
-        color: '#1677ff',
+        color: PLATFORM_PRIMARY,
         config: { icon: '1_0_home', iconUrl: `${md.global.FileStoreConfig.pubHost}/customIcon/1_0_home.svg` },
       },
       {
         name: _l('产品库存'),
-        color: '#f69926',
+        color: PRESET_BUTTON_ORANGE,
         config: {
           icon: '10_1_health_data',
           iconUrl: `${md.global.FileStoreConfig.pubHost}/customIcon/10_1_health_data.svg`,
@@ -133,10 +138,10 @@ export const GET_DEFAULT_BUTTON_LIST = () => [
     count: 2,
     mobileCount: 1,
     buttonList: [
-      { name: _l('添加新订单'), color: '#1677ff' },
-      { name: _l('添加新客户'), color: '#1677ff' },
-      { name: _l('查看我的订单'), color: '#1677ff' },
-      { name: _l('查看我的统计'), color: '#1677ff' },
+      { name: _l('添加新订单'), color: PLATFORM_PRIMARY },
+      { name: _l('添加新客户'), color: PLATFORM_PRIMARY },
+      { name: _l('查看我的订单'), color: PLATFORM_PRIMARY },
+      { name: _l('查看我的统计'), color: PLATFORM_PRIMARY },
     ],
   },
 ];

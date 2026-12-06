@@ -66,7 +66,20 @@ const widthModels = [
   },
 ];
 
-const PreinstallStyle = props => {
+interface PivotChartStyle {
+  pivotTableStyle?: typeof defaultPivotTableStyle | undefined;
+  paginationVisible?: boolean | undefined;
+  paginationSize?: number | undefined;
+  pcWidthModel?: number | undefined;
+  mobileWidthModel?: number | undefined;
+  pivotTableUnilineShow?: boolean | undefined;
+}
+
+const PreinstallStyle = (props: {
+  style: PivotChartStyle;
+  onChangeStyle: (style: PivotChartStyle, isRequest?: boolean) => void;
+  customPageConfig: { pivoTableColor?: boolean | undefined; pivoTableColorIndex?: number | undefined };
+}) => {
   const { style, onChangeStyle, customPageConfig } = props;
   const {
     pivotTableStyle = defaultPivotTableStyle,
@@ -80,9 +93,9 @@ const PreinstallStyle = props => {
 
   const handleChangePivotTableStyle = (
     data: { columnTextColor: string; columnBgColor: string; lineTextColor: string; lineBgColor: string },
-    isRequest?,
+    isRequest?: boolean,
   ) => {
-    const config = {
+    const config: typeof defaultPivotTableStyle & { pivoTableColorIndex?: number } = {
       ...pivotTableStyle,
       ...data,
     };
@@ -188,7 +201,7 @@ const PreinstallStyle = props => {
       <div className="flexRow valignWrapper mTop16">
         <Checkbox
           className="mLeft0"
-          checked={paginationVisible}
+          checked={paginationVisible!}
           onChange={e => {
             onChangeStyle({ paginationVisible: e.target.checked });
           }}
@@ -220,7 +233,7 @@ const PreinstallStyle = props => {
       <div className="flexRow valignWrapper mTop16">
         <Checkbox
           className="mLeft0"
-          checked={style.pivotTableUnilineShow}
+          checked={style.pivotTableUnilineShow!}
           onChange={e => {
             onChangeStyle({ pivotTableUnilineShow: e.target.checked });
           }}

@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -27,7 +28,17 @@ const tabs = [
   { tab: _l('已拒绝'), type: 2 },
 ];
 
-export default function ApprovalContent(props) {
+type ApprovalContentProps = {
+  projectId: string;
+  userStatus?: number | undefined;
+  selectedAccountIds?: string[] | undefined;
+  loadApprovalUsers?: (projectId: string, page: number) => void;
+  updateUserStatus?: (status: number) => void;
+  updateSelectedAccountIds?: (ids: string[]) => void;
+  updateApplyDateOrderBy?: (order: number) => void;
+};
+
+export default function ApprovalContent(props: ApprovalContentProps) {
   const {
     projectId,
     userStatus,
@@ -46,7 +57,7 @@ export default function ApprovalContent(props) {
       description: (
         <div className="textPrimary">
           {_l('您共勾选了')}
-          <span className="colorPrimary"> {selectedAccountIds.length} </span>
+          <span className="colorPrimary"> {selectedAccountIds!.length} </span>
           {_l('个用户')}
         </div>
       ),
@@ -127,7 +138,7 @@ export default function ApprovalContent(props) {
           </div>
         )}
       </div>
-      <UserTable projectId={projectId} />
+      <UserTable {...{ projectId: projectId } as ComponentProps<typeof UserTable>} />
     </Fragment>
   );
 }

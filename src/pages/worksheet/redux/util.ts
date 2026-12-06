@@ -1,6 +1,6 @@
 import { find, head } from 'lodash';
 
-export function getBoardItemKey(data) {
+export function getBoardItemKey(data: string) {
   try {
     const parseData = JSON.parse(data);
 
@@ -21,7 +21,9 @@ export function getBoardItemKey(data) {
   }
 }
 
-export const getCurrentView = sheet => {
-  const { base, views } = sheet;
-  return find(views, item => item.viewId === base.viewId) || {};
+type SheetWithViews<T> = { base: { viewId?: string | undefined }; views: T[] };
+
+export const getCurrentView = <T extends { viewId?: string | undefined }>(sheet: SheetWithViews<T> | Record<string, unknown>) => {
+  const { base, views } = sheet as SheetWithViews<T>;
+  return find(views, item => item.viewId === base.viewId) || ({} as T);
 };

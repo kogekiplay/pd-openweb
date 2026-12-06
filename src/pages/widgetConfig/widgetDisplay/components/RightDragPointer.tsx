@@ -20,9 +20,9 @@ const DragPointer = styled.div`
   }
 `;
 
-export default function RightDragPointer({ rowIndex }) {
+export default function RightDragPointer({ rowIndex }: { rowIndex: number }) {
   const ref = useRef(null);
-  const [{ isOver, canDrop }, drop] = useDrop({
+  const [{ isOver, canDrop }, drop] = useDrop<unknown, { mode: string; rowIndex: number }, { isOver: boolean; canDrop?: boolean }>({
     accept: DRAG_ACCEPT.tab,
     drop() {
       return { mode: DRAG_MODE.INSERT_NEW_LINE, rowIndex };

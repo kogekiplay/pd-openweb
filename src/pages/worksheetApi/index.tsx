@@ -14,6 +14,7 @@ import processAjax from 'src/pages/workflow/api/process';
 import { SHARE_STATE, ShareState, VerificationPass } from 'worksheet/components/ShareState';
 import preall from 'src/common/preall';
 import AntdThemeProvider from 'src/common/providers/theme/AntdThemeProvider';
+import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
 import AliasDialog from 'src/pages/FormSet/components/AliasDialog';
 import { FIELD_TYPE_LIST } from 'src/pages/workflow/WorkflowSettings/enum';
@@ -103,6 +104,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
   private requests = new Set<ApiResultOf<unknown>>();
   private stateCompletions = new Set<() => void>();
   private retryRequest: (() => Promise<void>) | undefined;
+  private unsubscribeChartTheme: (() => void) | undefined;
   private scrollTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** IP 白名单输入框（Textarea），由 manualRef 回填 */
@@ -157,10 +159,15 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
 
   override componentDidMount() {
     this.disposed = false;
+    this.unsubscribeChartTheme = subscribeChartThemeChange(() => {
+      if (!this.disposed) this.forceUpdate();
+    });
     void this.getAppInfo();
   }
   override componentWillUnmount() {
     this.disposed = true;
+    this.unsubscribeChartTheme?.();
+    this.unsubscribeChartTheme = undefined;
     this.appVersion++;
     this.selectionVersion++;
     this.authorizeVersion++;
@@ -1398,7 +1405,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
               ) : o.id === 'AreaInfo' ? (
                 <div className="worksheetApiContent2">
                   <div className="Font14 mTop20 textWhite mBottom6">{_l('获取地区信息')}</div>
-                  <JsonView data={o['cityData']} />
+                  <JsonView theme={isChartDarkMode() ? 'dark' : 'light'} data={o['cityData']} />
                 </div>
               ) : (
                 tabIndex === TAB_TYPE.API_V2 && <div className="worksheetApiContent2" />
@@ -1893,24 +1900,25 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
     /** 有一处调用点传了它，但函数体并不读 —— 如实列出，不动调用方的意图 */
     enableClipboard?: boolean;
   }) {
+    const jsonTheme = isChartDarkMode() ? 'dark' : 'light';
     return (
       <div className="worksheetApiContent2">
         <div className="mBottom16 Font14 textDisabled">{_l('提交数据提示')}</div>
 
-        <JsonView data={data} />
+        <JsonView theme={jsonTheme} data={data} />
 
         {successData ? (
           <Fragment>
             <div className="mTop16 mBottom16 Font14 textDisabled">{_l('返回数据示例')}</div>
-            {successData && <JsonView data={successData} rootKey={_l('成功')} />}
-            <JsonView data={errorData} rootKey={_l('失败')} />
+            {successData && <JsonView theme={jsonTheme} data={successData} rootKey={_l('成功')} />}
+            <JsonView theme={jsonTheme} data={errorData} rootKey={_l('失败')} />
           </Fragment>
         ) : null}
 
         {!!outputData && (
           <Fragment>
             <div className="mTop16 mBottom16 Font14 textDisabled">{_l('返回数据示例')}</div>{' '}
-            <JsonView data={outputData} />
+            <JsonView theme={jsonTheme} data={outputData} />
           </Fragment>
         )}
       </div>

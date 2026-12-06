@@ -14,7 +14,7 @@ const Wrap = styled.div`
     padding: 5px var(--space-3);
     margin: 0 10px 10px;
     background-color: var(--color-background-primary);
-    border: 1px solid var(--color-white);
+    border: 1px solid var(--color-border-secondary);
     border-radius: var(--radius-sm);
     box-shadow: var(--shadow-sm);
     position: relative;

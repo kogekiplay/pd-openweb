@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import { Icon } from 'ming-ui';
@@ -6,14 +6,16 @@ import { Icon } from 'ming-ui';
 export default function (props) {
   const { isOpenGroup, keywords, setKeywords, updateFilter } = props;
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const handleSearch = useCallback(
-    _.debounce(value => {
-      let keyWords = value.trim();
-      setKeywords(keyWords);
-      updateFilter('');
-    }, 500),
+  const handleSearch = useMemo(
+    () =>
+      _.debounce((value: string) => {
+        setKeywords(value.trim());
+        updateFilter('');
+      }, 500),
     [],
   );
+  useEffect(() => () => handleSearch.cancel(), [handleSearch]);
+
   return (
     <div
       className={cx('searchBar flexRow', {
@@ -40,9 +42,10 @@ export default function (props) {
           icon="cancel"
           className="Hand"
           onClick={() => {
+            handleSearch.cancel();
             setKeywords('');
             updateFilter('');
-            inputRef.current.value = '';
+            if (inputRef.current) inputRef.current.value = '';
           }}
         />
       )}

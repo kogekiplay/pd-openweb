@@ -94,14 +94,14 @@ const EmptyCon = styled.div`
   padding: var(--space-6);
 `;
 
-function getCoverUrl(record, coverControl) {
+function getCoverUrl(record: RecordRow, coverControl: FormControl | undefined) {
   if (!coverControl) return '';
-  const v = record[coverControl.controlId];
+  const v = record[coverControl.controlId!];
   if (!v) return '';
   // 附件类控件：值为 JSON 字符串，形如 [{ext, previewUrl, ...}]
   if (typeof v === 'string') {
     try {
-      const files = safeParse(v, 'array');
+      const files: { ext: string; previewUrl: string }[] = safeParse(v, 'array');
       const imageFile = files.find(f => RegExpValidator.fileIsPicture(f.ext));
       return imageFile ? imageFile.previewUrl : '';
     } catch {

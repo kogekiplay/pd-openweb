@@ -6,7 +6,7 @@ export const appDetail = (
     appSection: [],
     status: null, // 0: 加载中 1:正常 2:关闭 3:删除 4:不是应用成员 5:是应用成员但未分配视图
   },
-  action,
+  action: ReduxAction<{ data: ReduxAction['data'] }>,
 ) => {
   switch (action.type) {
     case 'UPDATE_APP_DETAIL':
@@ -47,7 +47,7 @@ export const debugRoles = (state = [], action: ReduxAction<{ data: HapApi.MD.Web
   }
 };
 
-export const appScrollY = (state = 0, action: ReduxAction) => {
+export const appScrollY = (state = 0, action: ReduxAction<{ data: ReduxAction['data'] }>) => {
   switch (action.type) {
     case 'APP_SCROLL_Y':
       return action.data;

@@ -22,7 +22,7 @@ const AxisLabel = styled.div`
   }
 `;
 
-const formatDate = (date, type) => {
+const formatDate = (date: string, type: number) => {
   const [, month, day] = date.split('-');
 
   if (type === PERIOD_TYPE.day) {
@@ -55,7 +55,13 @@ const formatDate = (date, type) => {
   return date;
 };
 
-const MinorAxisLabel = props => {
+type MinorAxisLabelProps = {
+  index?: number | undefined;
+  periodType: number;
+  item: { time: string; width: number; isToday?: boolean | undefined; left?: number | undefined };
+};
+
+const MinorAxisLabel = (props: MinorAxisLabelProps) => {
   const { index, item, periodType } = props;
   const title = formatDate(item.time, periodType);
   return (

@@ -3,6 +3,7 @@ import { Select } from 'antd';
 import JsonView from '@mingdaocom/json-view';
 import { Dialog, Icon } from 'ming-ui';
 import FilterConfig from 'worksheet/common/WorkSheetFilter/common/FilterConfig';
+import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import styled from 'src/utils/typedStyled';
 import { filterItems, optionalParsedId } from '../../core/filterBoundary';
 import type { ApiFilterFields, ApiFilterItem, ApiFilterVersion, ApiV3Filters } from '../../core/filterTypes';
@@ -106,6 +107,9 @@ export default function FiltersGenerate(props: FiltersGenerateProps) {
   const [apiVersion, setApiVersion] = useState<ApiFilterVersion>('apiV2');
   const [apiV3Filters, setApiV3Filters] = useState<ApiV3Filters>({});
   const [filterError, setFilterError] = useState<string | undefined>();
+  const [isDark, setIsDark] = useState<boolean>(() => isChartDarkMode());
+
+  useEffect(() => subscribeChartThemeChange(() => setIsDark(isChartDarkMode())), []);
 
   useEffect(() => {
     if (apiVersion === 'apiV3') {
@@ -193,7 +197,7 @@ export default function FiltersGenerate(props: FiltersGenerateProps) {
               </div>
               <div className="jsonViewWrapper">
                 {filterError && <div role="alert">{filterError}</div>}
-                <JsonView theme="light" data={apiVersion === 'apiV3' ? apiV3Filters : filters} />
+                <JsonView theme={isDark ? 'dark' : 'light'} data={apiVersion === 'apiV3' ? apiV3Filters : filters} />
               </div>
             </div>
           </Wrapper>

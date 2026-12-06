@@ -7,7 +7,14 @@ const radioData = [
   { text: _l('每次操作均需验证'), value: 0 },
 ];
 
-function PwdFreeVerify(props) {
+interface PwdFreeVerifyProps {
+  projectId?: string | null | undefined;
+  onCancel?: () => void;
+  enabled?: boolean | undefined;
+  updateEnabled: (enabled: boolean) => void;
+}
+
+function PwdFreeVerify(props: PwdFreeVerifyProps) {
   const { projectId, onCancel = () => {}, enabled, updateEnabled } = props;
   const [type, setType] = useState(enabled ? 1 : 0);
 
@@ -37,7 +44,7 @@ function PwdFreeVerify(props) {
             text={item.text}
             value={item.value}
             checked={type === item.value}
-            onClick={() => onClick(item.value, item.text)}
+            onClick={() => (onClick as (value: number, label: string) => void)(item.value, item.text)}
           />
         </div>
       ))}
@@ -46,4 +53,4 @@ function PwdFreeVerify(props) {
   );
 }
 
-export default props => FunctionWrap(PwdFreeVerify, props);
+export default (props: PwdFreeVerifyProps) => FunctionWrap(PwdFreeVerify, props);

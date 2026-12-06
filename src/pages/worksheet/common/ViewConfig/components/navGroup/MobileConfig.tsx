@@ -46,7 +46,7 @@ const MobileConfigWrap = styled.div`
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    border: 2px solid var(--color-white);
+    border: 2px solid var(--color-background-card);
     background-color: var(--color-primary-solid);
   }
   .activeTxt {

@@ -49,22 +49,13 @@
   color: var(--color-text-secondary);
 }
 .folderSelectDialog .folderContent .animated {
-  -webkit-transition: all 1s ease;
   transition: all 1s ease;
 }
 .folderSelectDialog .folderContent .folderNode .project .initFlop {
   transform: rotate(0deg);
-  -ms-transform: rotate(0deg);
-  -moz-transform: rotate(0deg);
-  -webkit-transform: rotate(0deg);
-  -o-transform: rotate(0deg);
 }
 .folderSelectDialog .folderContent .folderNode .flop {
   transform: rotate(180deg);
-  -ms-transform: rotate(180deg);
-  -moz-transform: rotate(180deg);
-  -webkit-transform: rotate(180deg);
-  -o-transform: rotate(180deg);
 }
 .folderSelectDialog .folderNode .nodeList {
   width: 100%;
@@ -354,8 +345,6 @@
     0 -2px 6px var(--color-overlay-ink-10);
 }
 .folderSelectDialog .contraryShareShadow {
-  -webkit-box-shadow: var(--shadow-lg);
-  -moz-box-shadow: var(--shadow-lg);
   box-shadow: var(--shadow-lg);
 }
 .folderSelectDialog .sharePermision .shareList {

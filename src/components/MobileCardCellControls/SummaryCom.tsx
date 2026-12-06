@@ -69,7 +69,7 @@ const SummaryWrap = styled.div`
 `;
 
 // 摘要组件
-export default function SummaryCom(props) {
+export default function SummaryCom(props: { controls: FormControl[] } & Record<string, ApiPayload>) {
   const {
     projectId,
     appId,
@@ -113,7 +113,7 @@ export default function SummaryCom(props) {
                 sheetSwitchPermit={sheetSwitchPermit}
                 appId={appId}
                 canedit={control.canEdit}
-                updateCell={control.updateCell ? data => control.updateCell({ ...data, row }) : undefined}
+                updateCell={control.updateCell ? (data: Record<string, unknown>) => control.updateCell!({ ...data, row }) : undefined}
               />
               {index < summaryControls.length - 1 && <div className="splitLine" />}
             </Fragment>

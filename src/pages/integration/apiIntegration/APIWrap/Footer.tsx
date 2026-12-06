@@ -44,7 +44,18 @@ const FooterCon = styled.div`
   }
 `;
 
-function Footer({ data, apkInfo, isConnectOwner, pending, onCancel, switchStatus, setState }) {
+type Connection = { publish?: boolean; publishStatus?: number; enabled?: boolean };
+type FooterProps<T extends Connection> = {
+  data: T;
+  apkInfo: { type: number };
+  isConnectOwner: boolean;
+  pending: boolean;
+  onCancel?: (() => void) | undefined;
+  switchStatus: (enabled: boolean, callback?: () => void) => void;
+  setState: (state: { data: T }) => void;
+};
+
+function Footer<T extends Connection>({ data, apkInfo, isConnectOwner, pending, onCancel, switchStatus, setState }: FooterProps<T>) {
   return (
     <FooterCon className="flexRow w100">
       <div className="boc flexRow divCenter w100">

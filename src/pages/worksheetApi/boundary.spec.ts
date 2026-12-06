@@ -224,6 +224,8 @@ function load(relative: string): unknown {
     if (name === 'react-dom/client') return { createRoot: () => ({ render() {} }) };
     if (name === 'src/common/providers/theme/AntdThemeProvider')
       return { __esModule: true, default: ({ children }: { children: unknown }) => children };
+    if (name === 'src/common/theme/chartTheme')
+      return { isChartDarkMode: () => false, subscribeChartThemeChange: () => () => {} };
     if (['lodash', 'classnames', '@ant-design/colors'].includes(name)) return require(name);
     if (name === 'antd')
       return {

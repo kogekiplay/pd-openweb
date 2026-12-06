@@ -2,9 +2,10 @@ import React, { Fragment, memo, useEffect, useRef, useState } from 'react';
 import { generate } from '@ant-design/colors';
 import cx from 'classnames';
 import _ from 'lodash';
-import { LoadDiv, ScrollView, SvgIcon, Switch } from 'ming-ui';
+import { Icon, LoadDiv, ScrollView, SvgIcon, Switch } from 'ming-ui';
 import ajaxRequest from 'src/api/appManagement';
 import SearchInput from 'src/pages/AppHomepage/AppCenter/components/SearchInput';
+import { APP_NAV_DARK, APP_NAV_GRAY, APP_NAV_WHITE } from 'src/utils/domain/app/color';
 import './iconfont/iconly.css';
 import './index.less';
 
@@ -53,8 +54,8 @@ function IconTabs(props) {
   const commonData = safeParse(localStorage.getItem('md_common_icons'), 'array');
   const commonSetting = safeParse(localStorage.getItem('md_common_icon_setting'));
   const lightColor = generate(iconColor)[0];
-  const light = [lightColor, '#ffffff', '#f5f6f7'].includes(navColor);
-  const black = '#1b2025' === navColor;
+  const light = [lightColor, APP_NAV_WHITE, APP_NAV_GRAY].includes(navColor);
+  const black = APP_NAV_DARK === navColor;
 
   const [loading, setLoading] = useState(true);
   const [typePage, setTypePage] = useState(0);
@@ -278,7 +279,7 @@ function IconTabs(props) {
         <div className="iconTypeList">
           {typePage !== 0 && (
             <div className="preButton" onClick={() => setTypePage(0)}>
-              <i className="icon-next-02 font10 textTertiary"></i>
+              <Icon icon="next-02" className="font10 textTertiary" />
             </div>
           )}
           <div className="iconTypeCon">
@@ -298,7 +299,7 @@ function IconTabs(props) {
           </div>
           {typePage !== 1 && (
             <div className="nextButton" onClick={() => setTypePage(1)}>
-              <i className="icon-next-02 font10 textTertiary"></i>
+              <Icon icon="next-02" className="font10 textTertiary" />
             </div>
           )}
         </div>

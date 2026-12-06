@@ -11,6 +11,8 @@ import { getGradientColors, textNormTypes } from 'statistics/common/reportConfig
 import { formatNumberFromInput } from 'src/utils/control';
 import './RuleColor.less';
 
+const DEFAULT_POSITIVE_RULE_COLOR = '#3bb057';
+
 const MemoColorPicker = props => {
   const { onChange } = props;
   const [color, setColor] = useState(props.color);
@@ -170,7 +172,7 @@ class ColorLevel extends Component<any, any> {
       },
       max: colorRule.max || {
         value: undefined,
-        color: '#3bb057',
+        color: DEFAULT_POSITIVE_RULE_COLOR,
       },
       controlId: colorRule.controlId || _.get(yaxisList[0], 'controlId') || null,
       applyValue: colorRule.applyValue || 1,
@@ -387,7 +389,7 @@ class ColorScope extends Component<any, any> {
         min: undefined,
         max: undefined,
         value: undefined,
-        color: '#3bb057',
+        color: DEFAULT_POSITIVE_RULE_COLOR,
         id: scopeRules.length + 1,
       }),
     });

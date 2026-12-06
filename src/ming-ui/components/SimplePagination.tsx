@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import cx from 'classnames';
 import { isNaN } from 'lodash';
 import { func, number } from 'prop-types';
-import { Input } from 'ming-ui';
+import { Icon, Input } from 'ming-ui';
 import styled from 'src/utils/typedStyled';
 
 interface SimplePaginationProps {
@@ -87,7 +87,7 @@ export default function SimplePagination(props: SimplePaginationProps) {
           changePageIndex(Number(tempPageIndex) - 1);
         }}
       >
-        <i className="icon-arrow-left-border"></i>
+        <Icon icon="arrow-left-border" />
       </span>
       <Input
         value={tempPageIndex}
@@ -113,7 +113,7 @@ export default function SimplePagination(props: SimplePaginationProps) {
           changePageIndex(Number(tempPageIndex) + 1);
         }}
       >
-        <i className="icon-arrow-right-border"></i>
+        <Icon icon="arrow-right-border" />
       </span>
     </Con>
   );

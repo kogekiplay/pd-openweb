@@ -64,7 +64,25 @@ const PhoneNumberWrap = styled.div`
   }
 `;
 
-const MobilePhone = props => {
+interface MobilePhoneProps {
+  hint?: string | undefined;
+  enumDefault?: number | undefined;
+  value?: string | undefined;
+  type?: number | undefined;
+  advancedSetting?: import('src/utils/controlTypes').FormControl['advancedSetting'];
+  triggerCustomEvent?: (event: string) => void;
+  disabled?: boolean | undefined;
+  formDisabled?: boolean | undefined;
+  onBlur?: (original: string, value: string) => void;
+  onChange: (value: string) => void;
+  renderMaskContent?: () => import('react').ReactNode;
+  handleMaskClick?: import('react').MouseEventHandler<HTMLSpanElement>;
+  showMaskValue?: boolean | undefined;
+  isMaskReadonly?: boolean | undefined;
+  [key: string]: unknown;
+}
+
+const MobilePhone = (props: MobilePhoneProps) => {
   const {
     hint,
     enumDefault = 0,
@@ -75,7 +93,7 @@ const MobilePhone = props => {
     disabled,
     formDisabled,
     onBlur = () => {},
-    renderMaskContent = () => {},
+    renderMaskContent = (() => {}) as () => import('react').ReactNode,
     handleMaskClick = () => {},
     showMaskValue = false,
     isMaskReadonly = false,
@@ -85,7 +103,7 @@ const MobilePhone = props => {
 
   const showTelBtn = !(showMaskValue && !renderMaskContent()) && value && formDisabled;
   const showClear = isEditing && !!value;
-  const fieldSize = FIELD_SIZE_OPTIONS[advancedSetting.valuesize || '0'];
+  const fieldSize = FIELD_SIZE_OPTIONS[((advancedSetting as { valuesize?: string }).valuesize || '0') as unknown as keyof typeof FIELD_SIZE_OPTIONS];
 
   const handleFocus = () => {
     setOriginValue(value || '');
@@ -96,7 +114,7 @@ const MobilePhone = props => {
     }
   };
 
-  const handleBlur = nextValue => {
+  const handleBlur = (nextValue: string) => {
     setIsEditing(false);
     onBlur(originValue, nextValue);
   };
@@ -106,7 +124,7 @@ const MobilePhone = props => {
     setIsEditing(true);
   };
 
-  const renderMask = maskValue => {
+  const renderMask = (maskValue: import('react').ReactNode) => {
     return (
       <span className={cx('InlineBlock overflowHidden', { maskHoverTheme: isMaskReadonly })} onClick={handleMaskClick}>
         {maskValue}

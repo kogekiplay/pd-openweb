@@ -133,7 +133,7 @@ export default function captcha(
     .then(TencentCaptcha => {
       new TencentCaptcha(md.global.Config.CaptchaAppId.toString(), callback, {
         needFeedBack: false,
-        userLanguage: LANG_MAPS[window.getCurrentLang()],
+        userLanguage: LANG_MAPS[window.getCurrentLang()!],
       }).show();
     })
     .catch(() => {

@@ -5,7 +5,7 @@ const Com = styled.span`
   font-size: var(--font-xs);
   padding: 0 3px;
   color: var(--color-white);
-  background: var(--color-success);
+  background: var(--color-success-solid);
   border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) var(--radius-sm);
   height: 16px;
   line-height: 14px;

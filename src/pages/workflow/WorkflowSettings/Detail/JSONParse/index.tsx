@@ -1,4 +1,4 @@
-import { Component, Fragment } from 'react';
+import { Component, Fragment, useEffect, useState } from 'react';
 import { shallowEqual } from 'react-redux';
 import JsonView from '@mingdaocom/json-view';
 import cx from 'classnames';
@@ -7,6 +7,7 @@ import styled from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
 import { Dialog, Icon, LoadDiv, Menu, MenuItem, Radio, ScrollView, Support } from 'ming-ui';
 import flowNode from '../../../api/flowNode';
+import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import copy from 'src/utils/copyToClipboard';
 import { FIELD_TYPE_LIST } from '../../enum';
 import { checkConditionsIsNull } from '../../utils';
@@ -20,6 +21,14 @@ import {
   SelectNodeObject,
   TriggerCondition,
 } from '../components';
+
+function PreviewJsonView({ data }: { data: unknown }) {
+  const [isDark, setIsDark] = useState<boolean>(() => isChartDarkMode());
+
+  useEffect(() => subscribeChartThemeChange(() => setIsDark(isChartDarkMode())), []);
+
+  return <JsonView theme={isDark ? 'dark' : 'light'} data={data} />;
+}
 
 const List = styled.div(
   ({ isHeader }) => `
@@ -523,7 +532,7 @@ export default class JSONParse extends Component<any, any> {
     Dialog.confirm({
       width: 720,
       title: _l('查看'),
-      description: <JsonView data={json} />,
+      description: <PreviewJsonView data={json} />,
       noFooter: true,
     });
   }

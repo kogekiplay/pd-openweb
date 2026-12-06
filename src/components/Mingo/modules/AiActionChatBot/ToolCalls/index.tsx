@@ -1,9 +1,10 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import JsonView from '@mingdaocom/json-view';
 import cx from 'classnames';
 import { get } from 'lodash';
 import styled from 'styled-components';
-import { Button } from 'ming-ui';
+import { Button, Icon } from 'ming-ui';
+import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import EmailCard from './EmailCard';
 import NotificationCard from './NotificationCard';
 import RecordCard from './RecordCard';
@@ -176,10 +177,14 @@ function renderToolArguments({ chatbotId, conversationId, config, functionArgume
 }
 
 function JSONDataComp({ data }) {
+  const [isDark, setIsDark] = useState<boolean>(() => isChartDarkMode());
+
+  useEffect(() => subscribeChartThemeChange(() => setIsDark(isChartDarkMode())), []);
+
   return (
     <JSONDataCon>
       <div className="title">json</div>
-      <JsonView data={data} />
+      <JsonView theme={isDark ? 'dark' : 'light'} data={data} />
     </JSONDataCon>
   );
 }
@@ -198,7 +203,7 @@ function FunctionCallCard(props) {
         }}
       >
         <div className="tool-icon">
-          <i className={`icon ${config.icon}`}></i>
+          <Icon icon={config.icon} />
         </div>
         <div className="tool-name ellipsis">{config.name}</div>
         {(config.type === TOOL_CALL_CARD_TYPES.CREATE_RECORD || config.type === TOOL_CALL_CARD_TYPES.UPDATE_RECORD) && (
@@ -214,7 +219,7 @@ function FunctionCallCard(props) {
           <Fragment>
             <div className="t-flex-1"></div>
             <div className="tool-calls-message-fold textSecondary Font20 Hand" onClick={() => setIsFolded(true)}>
-              <i className="icon icon-arrow-up-border1"></i>
+              <Icon icon="arrow-up-border1" />
             </div>
           </Fragment>
         )}

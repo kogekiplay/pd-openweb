@@ -25,8 +25,20 @@ const Wrap = styled.div`
   }
 `;
 
-export default class EditDes extends Component<any, any> {
-  constructor(props) {
+type EditDesProps = {
+  summary?: string | undefined;
+  onSave: (summary: string) => void;
+  canEditing?: boolean | undefined;
+  className?: string | undefined;
+  title?: string | undefined;
+  cacheKey?: string | undefined;
+  minHeight?: number | string | undefined;
+  maxHeight?: number | string | undefined;
+};
+type EditDesState = { summary: string | undefined; isEditing: boolean };
+
+export default class EditDes extends Component<EditDesProps, EditDesState> {
+  constructor(props: EditDesProps) {
     super(props);
     this.state = {
       summary: props.summary,
@@ -128,7 +140,7 @@ export default class EditDes extends Component<any, any> {
         <RichText
           data={summary || ''}
           className={'editorContent'}
-          onActualSave={value => {
+          onActualSave={(value: string) => {
             this.setState({
               summary: value,
             });

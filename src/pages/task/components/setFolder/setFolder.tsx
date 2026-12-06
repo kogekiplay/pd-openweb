@@ -1,5 +1,5 @@
 import { Component, Fragment } from 'react';
-import { Button, Dialog, RadioGroup } from 'ming-ui';
+import { Button, Dialog, Icon, RadioGroup } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ajaxRequest from 'src/api/taskCenter';
 import './less/setFolder.less';
@@ -269,7 +269,7 @@ export default class SetFolder extends Component<FolderProps, FolderState> {
                   }}
                 >
                   <span className="msgTip">
-                    <i className="icon-error1" />
+                    <Icon icon="error1" />
                   </span>
                 </Tooltip>
               </div>
@@ -284,7 +284,7 @@ export default class SetFolder extends Component<FolderProps, FolderState> {
                 <span>{_l('3、成员对项目下任务的可见权限')}</span>
                 <Tooltip title={_l('仅影响项目成员和在公开范围内人员，管理员固定为对项目下所有任务可见且可查看详情')}>
                   <span className="msgTip">
-                    <i className="icon-error1" />
+                    <Icon icon="error1" />
                   </span>
                 </Tooltip>
               </div>

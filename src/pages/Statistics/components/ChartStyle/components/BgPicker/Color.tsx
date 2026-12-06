@@ -2,6 +2,7 @@ import type { ComponentRef, Ref } from 'react';
 import styled from 'styled-components';
 import { ColorPicker } from 'ming-ui';
 import { replaceColor } from 'statistics/Charts/NumberChart';
+import { APP_NAV_WHITE } from 'src/utils/domain/app/color';
 
 interface ColorProps {
   themeColor: string;
@@ -22,7 +23,7 @@ const Wrap = styled.div`
 
 export default (props: ColorProps) => {
   const { themeColor, value, colorPickerRef, config, onChange } = props;
-  const { bgColor = '#fff' } = config;
+  const { bgColor = APP_NAV_WHITE } = config;
   const { iconColor } = replaceColor({ iconColor: bgColor }, {}, themeColor);
   return (
     <Wrap>

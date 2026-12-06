@@ -1,3 +1,4 @@
+import type { ElementType } from 'react';
 import hoistStatics from 'hoist-non-react-statics';
 import { useRouteProps } from './routeProps';
 
@@ -21,8 +22,8 @@ import { useRouteProps } from './routeProps';
 // 【原地重新赋值】的写法，TS 会按类去推 X 的类型，而 HOC 的具体返回类型跟它不兼容。
 // v4 时代本仓没装 @types/react-router-dom，withRouter 本身就是 any，所以一直没事。
 // 标成 any 是把类型精度维持在升级前的水平，避免为了类型去改 32 个消费方。
-export default function withRouter(Component): any {
-  function WithRouter(props) {
+export default function withRouter(Component: Exclude<ElementType, string>): any {
+  function WithRouter(props: Record<string, unknown>) {
     const routeProps = useRouteProps();
 
     return <Component {...props} {...routeProps} />;

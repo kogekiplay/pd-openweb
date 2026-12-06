@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSetState } from 'react-use';
 import JsonView from '@mingdaocom/json-view';
 import cx from 'classnames';
@@ -6,6 +6,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
 import { Dialog, LoadDiv } from 'ming-ui';
+import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import packageVersionAjax from 'src/pages/workflow/api/packageVersion';
 import { METHODS_TYPE } from 'src/pages/workflow/WorkflowSettings/enum.js';
 import { FLOW_STATUS } from 'src/pages/workflow/WorkflowSettings/History/config.js';
@@ -14,7 +15,7 @@ const TABLIST = [_l('请求参数'), _l('返回值')];
 
 const Wrap = styled.div`
   .tabCon {
-    border-bottom: 1px solid var(--color-background-secondary);
+    border-bottom: 1px solid var(--color-border-secondary);
     li {
       font-size: 15px;
       font-weight: 600;
@@ -64,12 +65,14 @@ const getInfo = info => {
 };
 
 export default function LogDialog(props) {
+  const [isDark, setIsDark] = useState(() => isChartDarkMode());
   const [{ data, tab, loading, isErr }, setState] = useSetState({
     data: {},
     tab: 0,
     loading: true,
     isErr: false,
   });
+  useEffect(() => subscribeChartThemeChange(() => setIsDark(isChartDarkMode())), []);
   useEffect(() => {
     getLogDetail();
   }, []);
@@ -133,7 +136,7 @@ export default function LogDialog(props) {
           <LoadDiv />
         ) : isErr ? (
           <div className="con mTop16">
-            <JsonView theme="transparent" data={data} />
+            <JsonView theme={isDark ? 'dark' : 'transparent'} data={data} />
           </div>
         ) : (
           <React.Fragment>
@@ -169,7 +172,7 @@ export default function LogDialog(props) {
                               ),
                         )}
                     ，{_l('请求结果')}
-                    <span className={cx('mLeft5', { Red: _.get(props, 'info.status') === 4 })}>
+                    <span className={cx('mLeft5', { textError: _.get(props, 'info.status') === 4 })}>
                       {FLOW_STATUS[_.get(props, 'info.status')].text}
                       {_.get(props, 'info.status') === 4
                         ? _.get(props, ['info', 'instanceLog', 'causeMsg'])
@@ -182,6 +185,7 @@ export default function LogDialog(props) {
               </div>
               <div className="con mTop16 flex">
                 <JsonView
+                  theme={isDark ? 'dark' : 'light'}
                   data={
                     tab !== 0
                       ? getInfo(_.get(data, 'json.result'))

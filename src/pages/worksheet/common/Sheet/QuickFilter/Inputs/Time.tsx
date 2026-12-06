@@ -1,3 +1,4 @@
+import type { QuickFilterDisplayCondition } from 'worksheet/types';
 import en_US from 'antd/es/date-picker/locale/en_US';
 import ja_JP from 'antd/es/date-picker/locale/ja_JP';
 import zh_CN from 'antd/es/date-picker/locale/zh_CN';
@@ -91,7 +92,13 @@ const Icon = styled.i`
   }
 `;
 
-export default function Time(props) {
+type TimeRange = { dateRange: number; minValue?: string | undefined; maxValue?: string | undefined; filterType?: number };
+type TimeProps = Pick<QuickFilterDisplayCondition, 'dateRange' | 'minValue' | 'maxValue'> & {
+  control: { unit?: number | string | undefined };
+  onChange?: ((range: TimeRange) => void) | undefined;
+};
+
+export default function Time(props: TimeProps) {
   const { control, dateRange, minValue, maxValue, onChange = () => {} } = props;
   const lang = getCookie('i18n_langtag') || window.getDefaultLangKey();
   const datePickerLocale = { en: en_US, ja: ja_JP, 'zh-Hans': zh_CN, 'zh-Hant': zh_TW }[lang] || en_US;
@@ -106,7 +113,7 @@ export default function Time(props) {
             format={timeFormat}
             locale={datePickerLocale}
             value={minValue && maxValue ? [moment(minValue, timeFormat), moment(maxValue, timeFormat)] : []}
-            onChange={moments => {
+            onChange={(moments: moment.Moment[] | null) => {
               if (!moments || !_.isArray(moments)) {
                 moments = [];
               }

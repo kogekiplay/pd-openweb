@@ -3,10 +3,13 @@ import type { Plot } from '@antv/g2plot';
 import _ from 'lodash';
 import moment from 'moment';
 import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
+import { SYS_CHART_COLORS } from 'src/pages/Admin/settings/config';
 import { formatFileSize } from 'src/utils/common';
 import { formatter } from '../../util';
 
 let g2plotPromise;
+const CLASSIC_CHART_COLORS = SYS_CHART_COLORS[0]?.colors ?? [];
 
 const loadG2Plot = () => {
   if (!g2plotPromise) {
@@ -324,7 +327,7 @@ export default class LineChart extends React.Component<any, any> {
             max: this.getCeil(maxValue),
             min: 0,
           },
-          color: ['#1677ff', '#61DDAA'],
+          color: [PLATFORM_PRIMARY, CLASSIC_CHART_COLORS[1] ?? PLATFORM_PRIMARY],
           tooltip: {
             title: date => {
               const currentDate = moment(date).format('YYYY/MM/DD');
@@ -433,7 +436,7 @@ export default class LineChart extends React.Component<any, any> {
               </div>`;
             },
           },
-          color: ['#27A1E4', '#2EC29B', '#F8A239', '#FB704A', '#8D67D3', '#B97036'],
+          color: CLASSIC_CHART_COLORS.slice(0, 6),
         };
         break;
       default:

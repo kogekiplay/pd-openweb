@@ -1,6 +1,6 @@
 import { Component, Fragment } from 'react';
 import _ from 'lodash';
-import { Dialog, FunctionWrap } from 'ming-ui';
+import { Dialog, FunctionWrap, Icon } from 'ming-ui';
 import { dialogSelectDept } from 'ming-ui/functions';
 import departmentController from 'src/api/department';
 import fixedDataAjax from 'src/api/fixedData.js';
@@ -241,8 +241,9 @@ export default class CreateEditDeptDialog extends Component<any, any> {
                         <div key={index} className="chargerUserItem">
                           <img src={avatar} alt={fullname} className="chargeUserAvatar" />
                           <span className="TxtMiddle chargeUserName">{fullname}</span>
-                          <i
-                            className="icon-minus-square Font18 chargeUserDel"
+                          <Icon
+                            icon="minus-square"
+                            className="Font18 chargeUserDel"
                             onClick={() =>
                               this.setState({ chargeUsers: chargeUsers.filter(it => it.accountId !== item.accountId) })
                             }
@@ -255,7 +256,7 @@ export default class CreateEditDeptDialog extends Component<any, any> {
                     className="TxtCenter textSecondary hoverBorderColorPrimary hoverColorPrimary pointer chargerUser"
                     onClick={this.selectCharger}
                   >
-                    <i className="icon-plus" />
+                    <Icon icon="plus" />
                   </span>
                 </div>
               </div>

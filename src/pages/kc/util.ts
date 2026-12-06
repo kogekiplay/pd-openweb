@@ -29,15 +29,15 @@ var EXECUTE_RESULT = {
   NO_EXIST_NODE: 5, // 节点已删除
 };
 
-var getKcFolderOperationTips = function (data, message) {
+var getKcFolderOperationTips = function (data: unknown, message: Partial<typeof EXECUTE_ERROR_MESSAGE>) {
   var result = '';
   var messages = $.extend(EXECUTE_ERROR_MESSAGE, message);
-  var failIds = data[EXECUTE_RESULT.FAIL];
-  var successIds = data[EXECUTE_RESULT.SUCCESS];
-  var noRightIds = data[EXECUTE_RESULT.NO_RIGHT];
-  var existNameIds = data[EXECUTE_RESULT.EXIST_NAME];
-  var noExistPathIds = data[EXECUTE_RESULT.NO_EXIST_PATH];
-  var noExistNodeIds = data[EXECUTE_RESULT.NO_EXIST_NODE];
+  var failIds = (data as Record<number, { length: number } | undefined>)[EXECUTE_RESULT.FAIL];
+  var successIds = (data as Record<number, { length: number } | undefined>)[EXECUTE_RESULT.SUCCESS];
+  var noRightIds = (data as Record<number, { length: number } | undefined>)[EXECUTE_RESULT.NO_RIGHT];
+  var existNameIds = (data as Record<number, { length: number } | undefined>)[EXECUTE_RESULT.EXIST_NAME];
+  var noExistPathIds = (data as Record<number, { length: number } | undefined>)[EXECUTE_RESULT.NO_EXIST_PATH];
+  var noExistNodeIds = (data as Record<number, { length: number } | undefined>)[EXECUTE_RESULT.NO_EXIST_NODE];
 
   var failSize = failIds ? failIds.length : 0;
   var successSize = successIds ? successIds.length : 0;

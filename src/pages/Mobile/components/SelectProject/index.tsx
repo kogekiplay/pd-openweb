@@ -5,7 +5,15 @@ import { Icon, PopupWrapper } from 'ming-ui';
 import { getCurrentProject } from 'src/utils/project';
 import './index.less';
 
-export default function SelectProject(props) {
+type SelectProjectProps<T> = ({ noCache?: false | undefined; changeProject?: ((update: false) => void) | undefined }
+  | { noCache: true; changeProject?: ((update: { project: T }) => void) | undefined }) & {
+  projects?: readonly T[] | undefined;
+  filterExternal?: boolean | undefined;
+  projectId?: string | undefined;
+  className?: string | undefined;
+};
+
+export default function SelectProject<T = ReturnType<typeof getCurrentProject>>(props: SelectProjectProps<T>) {
   const { changeProject = () => {}, noCache = false, filterExternal = false, projectId, className } = props;
   const projects = (md.global.Account.projects || []).concat(
     filterExternal ? [] : [{ companyName: _l('外部协作'), projectId: 'external' }],
@@ -21,14 +29,14 @@ export default function SelectProject(props) {
 
   const handleSelectProject = () => setVisible(true);
 
-  const handleProjectClick = project => {
+  const handleProjectClick = (project: ReturnType<typeof getCurrentProject>) => {
     // 人员选择层不需要真实修改组织
     if (!noCache) {
       safeLocalStorageSetItem('currentProjectId', project.projectId);
     }
 
     setCurrentProject(project);
-    changeProject(noCache && { project });
+    (changeProject as (update: false | { project: ReturnType<typeof getCurrentProject> }) => void)(noCache && { project });
     setVisible(false);
   };
 

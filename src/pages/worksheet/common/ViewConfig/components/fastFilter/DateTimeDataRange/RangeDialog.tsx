@@ -9,7 +9,18 @@ import { getDefaultDateRange, getShowtypeByDateRangeType } from '../util';
 
 const Wrap = styled.div``;
 
-export default function (props) {
+type RangeValue = string | number;
+type SerializedRange = { daterange: string };
+type RangeDialogProps = {
+  onClose: () => void;
+  showType?: string | number | undefined;
+  dateRangeType?: string | number | undefined;
+  daterange: RangeValue[];
+  // The parent retains the older array annotation. This dialog calls it with a settings patch.
+  onChange?: ((range: SerializedRange) => void) | ((range: RangeValue[]) => void) | undefined;
+};
+
+export default function (props: RangeDialogProps) {
   const { onClose, showType, dateRangeType, onChange = () => {} } = props;
 
   const [{ daterange }, setState] = useSetState({
@@ -38,7 +49,7 @@ export default function (props) {
       onCancel={onClose}
       className="subListSortDialog"
       onOk={() => {
-        onChange({ daterange: JSON.stringify(daterange) });
+        (onChange as (range: SerializedRange) => void)({ daterange: JSON.stringify(daterange) });
         onClose();
       }}
     >
@@ -108,7 +119,7 @@ export default function (props) {
 
                             const newList = sliceBetweenValues(DATE_TYPE_ALL, startIndex, item.value);
                             setState({
-                              daterange: _.uniq([...daterange, ...newList].filter(o => defaultRange.includes(o))),
+                              daterange: _.uniq([...daterange, ...newList].filter(o => defaultRange.includes(o as number))),
                             });
                             setStartIndex(null); // 重置起始索引
                           } else {

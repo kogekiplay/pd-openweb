@@ -11,7 +11,13 @@ const SectionWrap = styled.div`
   flex-direction: column;
 `;
 
-export default function Section(props) {
+interface SectionProps {
+  data?: import('src/utils/controlTypes').FormControl | undefined;
+  path?: number[] | undefined;
+  [key: string]: unknown;
+}
+
+export default function Section(props: SectionProps) {
   const { data = {}, path = [] } = props;
   const [row] = path;
   const relationControls = putControlByOrder(data.relationControls || []);
@@ -27,7 +33,7 @@ export default function Section(props) {
               key={id}
               sectionId={data.controlId}
               row={childRow}
-              index={row + index + 1}
+              index={row! + index + 1}
               {..._.omit(props, ['data', 'path'])}
               acceptList={DRAG_ACCEPT.tabItem}
               splitWidgets={relationControls}
@@ -37,10 +43,12 @@ export default function Section(props) {
         );
       })}
       <BottomDragPointer
-        sectionId={data.controlId}
-        rowIndex={row + relationControls.length + 1}
-        showEmpty={isEmpty(relationControls)}
-        displayItemType="tabItem"
+        {...({
+          sectionId: data.controlId,
+          rowIndex: row! + relationControls.length + 1,
+          showEmpty: isEmpty(relationControls),
+          displayItemType: "tabItem",
+        } as import('react').ComponentProps<typeof BottomDragPointer>)}
       />
     </SectionWrap>
   );

@@ -1,7 +1,7 @@
 ﻿import { Component } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Dialog, LoadDiv } from 'ming-ui';
+import { Dialog, Icon, LoadDiv } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ajaxRequest from 'src/api/taskCenter';
 import { errorMessage } from '../../utils/utils';
@@ -214,7 +214,7 @@ export default class FolderTemplate extends Component<any, any> {
                       <div
                         className={cx('folderTemplateItem ellipsis', { folderTemplateItemPosition: tpl.templateId })}
                       >
-                        {tpl.templateId ? undefined : <i className="icon-add_circle" />}
+                        {tpl.templateId ? undefined : <Icon icon="add_circle" />}
                         {tpl.templateName}
                       </div>
 
@@ -231,7 +231,7 @@ export default class FolderTemplate extends Component<any, any> {
                           {tpl.isCustom ? (
                             <Tooltip title={_l('删除模板')}>
                               <span className="colorPrimary" onClick={evt => this.delTemplate(tpl.templateId, evt)}>
-                                <i className="icon-trash" />
+                                <Icon icon="trash" />
                               </span>
                             </Tooltip>
                           ) : undefined}

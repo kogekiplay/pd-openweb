@@ -4,7 +4,7 @@ import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { AILoading, BgIconButton, Button, Checkbox, Switch } from 'ming-ui';
+import { AILoading, BgIconButton, Button, Checkbox, Icon, Switch } from 'ming-ui';
 import { updateSheetListAppItem } from 'src/pages/worksheet/redux/actions/sheetList';
 import type { AppDispatch } from 'src/redux/configureStore';
 import { emitter } from 'src/utils/common';
@@ -350,7 +350,7 @@ function AppInfoOptimizationPopup({ appInfo, optimizedMap, config, isStreaming, 
                   setEditName(prev => (prev && !editIcon ? true : !prev));
                 }}
               >
-                {editName && <i className="icon icon-ok selectedIcon" />}
+                {editName && <Icon icon="ok" className="selectedIcon" />}
                 {_l('名称')}
               </div>
             )}
@@ -362,7 +362,7 @@ function AppInfoOptimizationPopup({ appInfo, optimizedMap, config, isStreaming, 
                   setEditIcon(prev => (prev && !editName ? true : !prev));
                 }}
               >
-                {editIcon && <i className="icon icon-ok selectedIcon" />}
+                {editIcon && <Icon icon="ok" className="selectedIcon" />}
                 {_l('图标')}
               </div>
             )}

@@ -18,7 +18,10 @@ const SortableBtnListWrap = styled.ul`
   }
 `;
 
-const renderSortableBtn = ({ item, DragHandle }) => (
+type FilterItem = { name?: string | undefined };
+type FilterDragHandle = import('ming-ui/components/SortableList').SortableDragHandle;
+
+const renderSortableBtn = ({ item, DragHandle }: { item: FilterItem; DragHandle: FilterDragHandle }) => (
   <li>
     <DragHandle>
       <i className="icon-drag textDisabled Font18"></i>
@@ -27,14 +30,17 @@ const renderSortableBtn = ({ item, DragHandle }) => (
   </li>
 );
 
-export default function FilterListSort({ filters, onSortEnd }) {
+export default function FilterListSort<Item extends FilterItem>({ filters, onSortEnd }: {
+  filters: Item[];
+  onSortEnd: (items: Item[]) => void;
+}) {
   return (
     <SortableBtnListWrap>
       <SortableList
         useDragHandle
         items={filters}
         itemKey="filterId"
-        renderItem={options => renderSortableBtn({ ...options })}
+        renderItem={options => renderSortableBtn({ ...options } as Parameters<typeof renderSortableBtn>[0])}
         onSortEnd={newItems => onSortEnd(newItems)}
       />
     </SortableBtnListWrap>

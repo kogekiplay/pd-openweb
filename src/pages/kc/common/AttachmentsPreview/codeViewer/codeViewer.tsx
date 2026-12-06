@@ -100,12 +100,15 @@ const Content = styled.div`
 export default function TextViewer(props) {
   const { src, type, onError } = props;
   const [loading, setLoading] = useState(true);
-  const [content, setContent] = useState(false);
+  const [content, setContent] = useState<string | false>(false);
   const markdownRef = useRef(null);
   useEffect(() => {
+    let active = true;
     setLoading(true);
-    if (renderFn[String(type)]) {
-      renderFn[String(type)](src, (err, value) => {
+    const render = renderFn[String(type)];
+    if (render) {
+      render(src, (err, value) => {
+        if (!active) return;
         if (err) {
           onError(err);
           return;
@@ -117,7 +120,10 @@ export default function TextViewer(props) {
     } else {
       onError();
     }
-  }, [src]);
+    return () => {
+      active = false;
+    };
+  }, [src, type]);
 
   // markdown 内容注入后，把其中的 ```mermaid 占位异步渲染成图
   useEffect(() => {
@@ -131,7 +137,7 @@ export default function TextViewer(props) {
         <LoadDiv size="big" />
       ) : String(type) === String(PREVIEW_TYPE.TXT) ? (
         <Content>
-          <TextPreview text={content} />
+          <TextPreview text={content as string} />
         </Content>
       ) : (
         <Content ref={markdownRef} dangerouslySetInnerHTML={{ __html: content }} />

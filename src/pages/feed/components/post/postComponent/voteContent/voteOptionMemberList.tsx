@@ -4,7 +4,13 @@ import { UserHead } from 'ming-ui';
 /**
  * 某条投票项的投票用户列表
  */
-function VoteOptionMemberList(props) {
+interface VoteMember {
+  accountId: string;
+  name?: string | undefined;
+  avatarSmall?: string | undefined;
+}
+
+function VoteOptionMemberList(props: { members: VoteMember[] }) {
   return (
     <div className="mTop5 clearfix voteOptionMemberList">
       <div className="arrowUpOuter" style={{ float: 'right', marginRight: '50px', marginTop: '-10px' }}>

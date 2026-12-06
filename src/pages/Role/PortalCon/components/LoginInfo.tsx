@@ -144,7 +144,7 @@ function LoginInfo({ appId }: { appId: string }) {
             onKeyDown={event => {
               if (event.key === 'Enter') {
                 getList({
-                  searchValue: _.trim(event.target.value),
+                  searchValue: _.trim((event.target as HTMLInputElement).value),
                   pageIndex: 1,
                 });
               }
@@ -169,7 +169,7 @@ function LoginInfo({ appId }: { appId: string }) {
           value={info.startDate && info.endDate ? [moment(info.startDate), moment(info.endDate)] : []}
           showTime={{ format: 'HH:mm' }}
           format="YYYY-MM-DD HH:mm"
-          onChange={moments => {
+          onChange={(moments: [moment.Moment | null, moment.Moment | null] | null) => {
             getList({
               startDate: !moments || !moments[0] ? '' : moments[0].format('YYYY-MM-DD HH:mm'),
               endDate: !moments || !moments[1] ? '' : moments[1].format('YYYY-MM-DD HH:mm'),

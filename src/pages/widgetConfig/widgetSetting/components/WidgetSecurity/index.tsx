@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -28,9 +29,18 @@ const ViewWrap = styled.div`
   }
 `;
 
-export default function ControlMask(props) {
-  const { data = {}, encryData = [], globalSheetInfo, onChange } = props;
-  const { encryId = '', type } = data;
+type EncryptRule = { encryptRuleId: string; name: string; state: number; isDefault?: boolean | undefined };
+type ControlMaskProps = {
+  data?: FormControl | undefined;
+  encryData?: EncryptRule[] | undefined;
+  globalSheetInfo: { projectId: string };
+  onChange: (control: Partial<FormControl>) => void;
+  [key: string]: unknown;
+};
+
+export default function ControlMask(props: ControlMaskProps) {
+  const { data = {} as FormControl, encryData = [], globalSheetInfo, onChange } = props;
+  const { encryId = '', type } = data as FormControl & { encryId?: string };
   const { datamask, masktype } = getAdvanceSetting(data);
   const [visible, setVisible] = useState(false);
   const [encryptVisible, setEncryptVisible] = useState(false);
@@ -96,7 +106,7 @@ export default function ControlMask(props) {
           <Checkbox
             className="customWidgetCheckbox"
             size="small"
-            checked={encryId}
+            checked={encryId as unknown as boolean}
             onClick={(checked: boolean) => {
               if (!checked) {
                 if (isPayType) {

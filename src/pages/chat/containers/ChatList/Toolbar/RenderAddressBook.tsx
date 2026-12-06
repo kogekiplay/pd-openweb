@@ -1,3 +1,4 @@
+import type { AddressBookClosePayload } from 'src/pages/chat/lib/addressBook/types';
 import { lazy, Suspense, useEffect } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
@@ -75,7 +76,7 @@ const RenderAddressBook = (props: RenderAddressBookProps) => {
           launchGlobalSearch({
             match: {
               params: {
-                appId: pathname.startsWith('/app/') && path.length > 2 && path[2].length > 20 ? path[2] : undefined,
+                appId: pathname.startsWith('/app/') && path.length > 2 && path[2]!.length > 20 ? path[2] : undefined,
               },
             },
             onClose: () => {},
@@ -107,7 +108,7 @@ const RenderAddressBook = (props: RenderAddressBookProps) => {
     });
   };
 
-  const handleAddressBook = data => {
+  const handleAddressBook = (data: AddressBookClosePayload) => {
     const { accountId, groupId, type } = data;
 
     if (accountId) {
@@ -131,7 +132,14 @@ const RenderAddressBook = (props: RenderAddressBookProps) => {
       };
       props.addUserSession(type, message);
     } else {
-      const message = {
+      type SystemSession = {
+        count: number;
+        id: string | undefined;
+        type: string | number | undefined;
+        dtype: string | undefined;
+      };
+      type WireSession = SystemSession & { type: number | undefined };
+      const message: SystemSession = {
         count: 0,
         id: type,
         type,
@@ -168,11 +176,11 @@ const RenderAddressBook = (props: RenderAddressBookProps) => {
       }
 
       socket.Contact.recordAction({
-        id: message,
+        id: message as WireSession,
         type: 3,
       });
       socket.Contact.clearUnread({
-        type: message.type,
+        type: message.type as WireSession['type'],
         value: type,
       }).then(() => {
         props.updateSessionList({
@@ -180,7 +188,7 @@ const RenderAddressBook = (props: RenderAddressBookProps) => {
           clearCount: 0,
         });
       });
-      props.addSysSession(type, message);
+      props.addSysSession(type!, message as WireSession);
     }
   };
 

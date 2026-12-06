@@ -7,11 +7,14 @@ import { SheetViewWrap } from '../../../styled';
 import { formatViewToDropdown, isSheetDisplay } from '../../../util';
 
 // 高级设置
-export default function RelateSearchOperate(props) {
+export default function RelateSearchOperate(props: {
+  data: import('src/utils/controlTypes').FormControl;
+  onChange: (data: ApiPayload) => void;
+}) {
   const { data, onChange } = props;
   const { enumDefault2 = 1, controlId, viewId } = data;
   let { allowlink = '', openview = '', allowexport } = getAdvanceSetting(data);
-  const { loading = true, views = [] } = window.subListSheetConfig[controlId] || {};
+  const { loading = true, views = [] } = (window as unknown as { subListSheetConfig: Record<string, { loading?: boolean; views?: { viewId: string }[] }> }).subListSheetConfig[controlId!] || {};
   const selectedViewIsDeleted = !loading && viewId && !_.find(views, sheet => sheet.viewId === viewId);
   const selectedOpenViewIsDelete = !loading && openview && !_.find(views, sheet => sheet.viewId === openview);
   const disableOpenViewDrop = !openview && viewId && !selectedViewIsDeleted;
@@ -57,7 +60,7 @@ export default function RelateSearchOperate(props) {
                 _l('未设置')
               )
             }
-            disabled={disableOpenViewDrop}
+            disabled={disableOpenViewDrop as boolean | undefined}
             data={formatViewToDropdown(views)}
             value={openview && !selectedOpenViewIsDelete ? openview : undefined}
             onChange={value => {

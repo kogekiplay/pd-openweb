@@ -2,6 +2,7 @@ import { memo, useEffect, useState } from 'react';
 import { Empty, Select } from 'antd';
 import JsonView from '@mingdaocom/json-view';
 import { Support } from 'ming-ui';
+import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 
 export interface McpAuthorize {
   appKey?: string | undefined;
@@ -56,6 +57,9 @@ const formatRealMcpData = ({
 
 const Mcp = ({ authorizes = [] }: McpProps) => {
   const [appItem, setAppItem] = useState<McpAuthorize | undefined>({});
+  const [isDark, setIsDark] = useState<boolean>(() => isChartDarkMode());
+
+  useEffect(() => subscribeChartThemeChange(() => setIsDark(isChartDarkMode())), []);
 
   const handleChange = (value: string | undefined) => {
     const appItem = authorizes.find(item => item.appKey === value);
@@ -100,6 +104,7 @@ const Mcp = ({ authorizes = [] }: McpProps) => {
         </div>
         <div className="worksheetApiContentJsonViewBox mTop15">
           <JsonView
+            theme={isDark ? 'dark' : 'light'}
             bodyClassName="pAll15"
             data={formatMcpData(appItem || {})}
             copyData={formatRealMcpData(appItem || {})}

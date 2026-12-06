@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import App from './App';
 import AppRole from './AppRole';
 import Collections from './Collections';
@@ -71,8 +72,10 @@ const Components = {
   externalPortal: ExternalPortal,
 };
 
-export default function Content(props) {
+type ContentProps = { selectNode: { type: string | number }; [key: string]: unknown };
+
+export default function Content(props: ContentProps) {
   const { selectNode } = props;
-  const Component = Components[selectNode.type];
+  const Component = Components[selectNode.type as keyof typeof Components] as ComponentType<ContentProps>;
   return Component ? <Component {...props} /> : null;
 }

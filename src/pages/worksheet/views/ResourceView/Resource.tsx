@@ -1,5 +1,6 @@
 import { Fragment, useEffect } from 'react';
 import { useSetState } from 'react-use';
+import { TinyColor } from '@ctrl/tinycolor';
 import cx from 'classnames';
 import domtoimage from 'dom-to-image';
 import { saveAs } from 'file-saver';
@@ -147,7 +148,7 @@ export default function Resource(props) {
       const nodeBg = copyDom instanceof Element ? getComputedStyle(copyDom).backgroundColor : '';
       const bodyBg = getComputedStyle(document.body).backgroundColor;
       const rootBg = getComputedStyle(document.documentElement).getPropertyValue('--color-background-primary').trim();
-      const isOpaqueBg = (bg: string) => Boolean(bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)');
+      const isOpaqueBg = (bg: string) => Boolean(bg && bg !== 'transparent' && new TinyColor(bg).getAlpha() > 0);
       const bgcolor = isOpaqueBg(nodeBg) ? nodeBg : isOpaqueBg(bodyBg) ? bodyBg : rootBg || undefined;
       domtoimage.toBlob(copyDom, { bgcolor, width: width, height: height }).then(function (blob) {
         saveAs(blob, name);

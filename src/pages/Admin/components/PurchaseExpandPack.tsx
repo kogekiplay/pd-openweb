@@ -4,11 +4,21 @@ import projectApi from 'src/api/project';
 import { versionUpgradeModal } from 'src/components/pay/versionUpgrade/VersionUpgradeModal';
 import { navigateTo } from 'src/router/navigateTo';
 
-export default function PurchaseExpandPack(props) {
+interface PurchaseExpandPackProps {
+  className?: string | undefined;
+  text?: import('react').ReactNode;
+  type?: string | undefined;
+  projectId?: string | null | undefined;
+  routePath?: string | undefined;
+  extraParam?: string | number | undefined;
+  onClick?: (() => void) | undefined;
+}
+
+export default function PurchaseExpandPack(props: PurchaseExpandPackProps) {
   const { className, text, type, projectId, routePath = 'expansionservice', extraParam, onClick } = props;
   const { version, licenseType } = _.find(md.global.Account.projects, item => item.projectId === projectId) || {};
 
-  const handleClick = e => {
+  const handleClick = (e: import('react').MouseEvent<HTMLSpanElement>) => {
     e.stopPropagation();
     e.nativeEvent.stopImmediatePropagation();
     if (onClick && _.isFunction(onClick)) {
@@ -19,7 +29,7 @@ export default function PurchaseExpandPack(props) {
     if (!window.platformENV.isOverseas) {
       navigateTo(`/admin/${routePath}/${projectId}/${type}${extraParam ? '/' + extraParam : ''}`);
     } else {
-      if (['user', 'portalexpand'].includes(type)) {
+      if (['user', 'portalexpand'].includes(type!)) {
         projectApi.getCurrentLicense({ projectId }).then(res => {
           if (res) {
             !res.isOffLine
@@ -48,17 +58,17 @@ export default function PurchaseExpandPack(props) {
   if (
     window.platformENV.isOverseas &&
     ((licenseType === 0 && type !== 'recharge') ||
-      (licenseType === 2 && ['user', 'portalexpand', 'storage', 'workflow', 'dataSync'].includes(type)))
+      (licenseType === 2 && ['user', 'portalexpand', 'storage', 'workflow', 'dataSync'].includes(type!)))
   ) {
     return null;
   }
 
-  if ([0, 2].includes(licenseType) && type === 'aggregationtable') {
+  if ([0, 2].includes(licenseType!) && type === 'aggregationtable') {
     //免费版和试用版 不支持扩充聚合表
     return null;
   }
 
-  if (parseInt(_.get(version, 'versionIdV2')) === 0 && ['user', 'portalexpand'].includes(type)) {
+  if (parseInt(_.get(version, 'versionIdV2')) === 0 && ['user', 'portalexpand'].includes(type!)) {
     //开发版不支持 成员、外部门户扩容
     return null;
   }

@@ -5,7 +5,9 @@ import GroupsList from './GroupList';
 import MemberList from './MemberList';
 import './index.less';
 
-export default class GroupDept extends Component<any, any> {
+type GroupDeptState = { level: string; name: string; groupId: string };
+
+export default class GroupDept extends (Component as new (props?: object) => Component<object, GroupDeptState>) {
   constructor() {
     super();
     Config.setPageTitle(_l('用户 - 群组'));
@@ -16,7 +18,7 @@ export default class GroupDept extends Component<any, any> {
     };
   }
 
-  setLevel(level, name = '', groupId = '') {
+  setLevel(level: string, name = '', groupId = '') {
     this.setState({ level, name, groupId });
   }
 

@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment } from 'react';
 import { Checkbox, Dropdown, Icon, RadioGroup } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
@@ -39,8 +41,14 @@ const SOURCE_TYPES = [
   { text: _l('封装业务流程'), value: 1 },
 ];
 
-export default function SearchBtn(props) {
-  const { data = {}, onChange } = props;
+type SearchButtonProps = {
+  data?: FormControl | undefined;
+  onChange: (control: Partial<FormControl>) => void;
+  [key: string]: unknown;
+};
+
+export default function SearchBtn(props: SearchButtonProps) {
+  const { data = {} as FormControl, onChange } = props;
   const { type, enumDefault, controlId, enumDefault2 = 0 } = data;
   const { clicksearch = '0', searchfirst = '0' } = getAdvanceSetting(data);
   const isBtn = type === 49;
@@ -54,7 +62,7 @@ export default function SearchBtn(props) {
         <div className="settingItemTitle">{_l('显示方式')}</div>
         <Dropdown
           border
-          disabled={isBtn && isSaved}
+          disabled={(isBtn && isSaved) as boolean | undefined}
           data={FILTER_SEARCH_DISPLAY_OPTION}
           value={enumDefault}
           onChange={value => {
@@ -107,7 +115,7 @@ export default function SearchBtn(props) {
                 <Icon icon="help" className="textTertiary Font16 mLeft5" />
               </Tooltip>
             </div>
-            <AttachmentConfig data={data} onChange={onChange} attr="min" />
+            <AttachmentConfig {...{ data: data, onChange: onChange, attr: "min" } as ComponentProps<typeof AttachmentConfig>} />
           </SettingItem>
           <SettingItem>
             <div className="settingItemTitle">

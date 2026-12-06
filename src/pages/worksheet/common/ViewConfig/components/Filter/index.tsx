@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import { useEffect } from 'react';
 import { useSetState } from 'react-use';
 import _ from 'lodash';
@@ -51,11 +53,24 @@ const Wrap = styled.div`
   }
 `;
 
-export default function ViewFilter(props) {
-  const { view, projectId, appId, sheetSwitchPermit, updateCurrentView, columns = [] } = props;
+type FilterCondition = Parameters<typeof formatCondition>[0];
+type ViewFilterProps = {
+  view?: { viewId?: string | undefined; filters?: FilterCondition[] | undefined; advancedSetting?: { urlparams?: string } | undefined } | undefined;
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  sheetSwitchPermit?: ComponentProps<typeof FilterConfig>['sheetSwitchPermit'];
+  updateCurrentView?: ((view: object, callback: () => void) => void) | undefined;
+  onClose?: (() => void) | undefined;
+  columns?: FormControl[] | undefined;
+  saveViewSetLoading?: boolean | undefined;
+};
+
+export default function ViewFilter(props: ViewFilterProps) {
+  const { view, projectId, appId, sheetSwitchPermit, updateCurrentView, columns = [] } = props as ViewFilterProps & { view: NonNullable<ViewFilterProps['view']> };
   const [{ existingFilters, showMoreMenu, appearFilters, version }, setState] = useSetState({
     showMoreMenu: false,
-    existingFilters: [],
+    existingFilters: [] as { filterId: string; name?: string; items: FilterCondition[] }[],
     appearFilters: view.filters || [],
     version: 0,
   });
@@ -79,7 +94,7 @@ export default function ViewFilter(props) {
     if (props.saveViewSetLoading) return;
     const { view } = props;
     setState({
-      appearFilters: view.filters || [],
+      appearFilters: view!.filters || [],
     });
   }, [_.get(props, 'view.filters')]);
 
@@ -87,7 +102,7 @@ export default function ViewFilter(props) {
     if (props.saveViewSetLoading || _.isEqual(appearFilters, view.filters)) return;
     const data = appearFilters.map(it => formatCondition(it, columns)).filter(_.identity);
     let filters = filterUnavailableConditions(data);
-    updateCurrentView(
+    updateCurrentView!(
       Object.assign(view, {
         filters,
         editAttrs: ['filters'],
@@ -183,12 +198,12 @@ export default function ViewFilter(props) {
               className="cancelBtn Hand textSecondary mLeft16"
               onClick={() => {
                 if (_.isEqual(appearFilters, view.filters)) {
-                  props.onClose();
+                  props.onClose!();
                   return;
                 }
 
                 setState({
-                  appearFilters: view.filters,
+                  appearFilters: view.filters!,
                   version: version + 1,
                 });
               }}

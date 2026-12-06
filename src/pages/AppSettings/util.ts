@@ -2,7 +2,7 @@ import _ from 'lodash';
 import { APP_ROLE_TYPE, VIEW_DISPLAY_TYPE, VIEW_TYPE_ICON } from 'src/pages/worksheet/constants/enum';
 
 // 获取应用配置列表
-export const getAppConfig = (menus, permissionType) => {
+export const getAppConfig = <Menu extends { type: string }> (menus: Menu[], permissionType: number | string | undefined) => {
   switch (permissionType) {
     case APP_ROLE_TYPE.POSSESS_ROLE: // 拥有者
       break;
@@ -38,8 +38,8 @@ export const getAppConfig = (menus, permissionType) => {
   return menus;
 };
 
-export const getViewIcon = type => {
+export const getViewIcon = (type: string | number | undefined) => {
   if (_.isUndefined(type)) return undefined;
 
-  return (_.find(VIEW_TYPE_ICON, item => item.id === VIEW_DISPLAY_TYPE[type]) || {}).icon;
+  return (_.find(VIEW_TYPE_ICON, item => item.id === VIEW_DISPLAY_TYPE[type as keyof typeof VIEW_DISPLAY_TYPE]) || {}).icon;
 };

@@ -1,12 +1,16 @@
 import { getTranslateInfo } from 'src/utils/app';
 
-const getTranslatedName = (appId: string, id, originalName) => getTranslateInfo(appId, null, id).name || originalName;
+const getTranslatedName = (appId: string, id: Parameters<typeof getTranslateInfo>[2], originalName: unknown) => getTranslateInfo(appId, null, id).name || originalName;
 
-const translateObjectName = (appId: string, obj, idKey: string, nameKey: string) => {
-  obj[nameKey] = getTranslatedName(appId, obj[idKey], obj[nameKey]);
+const translateObjectName = (appId: string, obj: unknown, idKey: string, nameKey: string) => {
+  (obj as Record<string, unknown>)[nameKey] = getTranslatedName(
+    appId,
+    (obj as Record<string, Parameters<typeof getTranslateInfo>[2]>)[idKey],
+    (obj as Record<string, unknown>)[nameKey],
+  );
 };
 
-const translateArrayNames = (appId: string, array, idKey: string, nameKey: string) => {
+const translateArrayNames = (appId: string, array: unknown[] | undefined, idKey: string, nameKey: string) => {
   (array || []).forEach(item => translateObjectName(appId, item, idKey, nameKey));
 };
 

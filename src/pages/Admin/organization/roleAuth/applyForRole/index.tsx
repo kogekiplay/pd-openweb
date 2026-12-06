@@ -5,7 +5,11 @@ import RoleController from 'src/api/role';
 import PaginationWrap from '../../../components/PaginationWrap';
 import './style.less';
 
-export default class ApplyForRole extends React.Component<any, any> {
+type ApplyForRoleProps = { projectId: string; visible?: boolean | undefined; onOk?: (() => void) | undefined; onClose: () => void };
+type RequestedUser = { accountId: string; avatar?: string | undefined; fullName: string; departName?: string; jobName?: string; roleName?: string; roleId: string };
+type ApplyForRoleState = { pageIndex: number; pageSize: number; totalCount: number | null; list: RequestedUser[] | null; isLoading: boolean };
+
+export default class ApplyForRole extends (React.Component as new (props?: ApplyForRoleProps) => React.Component<ApplyForRoleProps, ApplyForRoleState>) {
   declare promise: Promise<void> | undefined;
 
   constructor() {
@@ -129,7 +133,7 @@ export default class ApplyForRole extends React.Component<any, any> {
           })
         ) : (
           <tr>
-            <td colSpan="6" className="listEmpty">
+            <td colSpan={"6" as unknown as number} className="listEmpty">
               <div>
                 <span className="icon-empty_member mainIcon" />
               </div>
@@ -177,9 +181,9 @@ export default class ApplyForRole extends React.Component<any, any> {
                 <tbody>{isLoading ? null : this.renderUsers()}</tbody>
               </table>
               {isLoading ? <LoadDiv /> : null}
-              {!isLoading && list && totalCount > pageSize ? (
+              {!isLoading && list && totalCount! > pageSize ? (
                 <PaginationWrap
-                  total={totalCount}
+                  total={totalCount!}
                   pageSize={pageSize}
                   pageIndex={this.state.pageIndex}
                   onChange={(pageIndex: number) => this.setState({ pageIndex }, this.fetchData)}

@@ -111,12 +111,28 @@ const ContentWrapper = styled.div`
   }
 `;
 
-export default function AddOrEditSource(props) {
+interface DataSourceDetail {
+  id?: string | undefined;
+  type?: string | undefined;
+  fromType?: string | undefined;
+  formData?: { roleType: string; name?: string; address?: string; post?: string | number; user?: string; password?: string; initDb?: string; connectOptions?: unknown; cdcParams?: unknown; enableSsh?: boolean; sshConfigId?: string };
+  [key: string]: unknown;
+}
+
+interface AddOrEditSourceProps {
+  source?: DataSourceDetail | undefined;
+  onRefresh?: (state: never) => void;
+  isCreateDialog?: boolean | undefined;
+  onClose?: () => void;
+  match?: { params?: { sourceId?: string | undefined; type?: string | undefined } } | undefined;
+}
+
+export default function AddOrEditSource(props: AddOrEditSourceProps) {
   const { source, onRefresh, isCreateDialog, onClose } = props;
   const { sourceId, type } = (props.match || {}).params || {};
   const currentProject = getCurrentProject(localStorage.getItem('currentProjectId')) || {};
   const [currentTab, setCurrentTab] = useState(type || DETAIL_TYPE.SETTING);
-  const [dataSource, setDataSource] = useState(isCreateDialog ? source : {});
+  const [dataSource, setDataSource] = useState(isCreateDialog ? source! : {});
   const [saveDisabled, setSaveDisabled] = useState(true);
   const [dialogVisible, setDialogVisible] = useState(false);
   const [noExistSource, setNoExistSource] = useState(false);
@@ -189,8 +205,8 @@ export default function AddOrEditSource(props) {
 
     if (create) {
       alert(_l('数据源创建成功'));
-      onClose();
-      onRefresh();
+      onClose!();
+      (onRefresh as () => void)();
     } else {
       alert(_l('数据源修改成功'));
       setDialogVisible(false);
@@ -199,7 +215,7 @@ export default function AddOrEditSource(props) {
   };
 
   const onSave = () => {
-    const { formData } = dataSource;
+    const { formData } = dataSource as DataSourceDetail & { formData: NonNullable<DataSourceDetail['formData']> };
     const roleTypeArr = JSON.parse(formData.roleType);
 
     const params = {
@@ -309,7 +325,7 @@ export default function AddOrEditSource(props) {
                   {...props}
                   currentProjectId={currentProject.projectId}
                   connectorConfigData={{ source: dataSource }}
-                  setConnectorConfigData={result => setDataSource(result.source)}
+                  setConnectorConfigData={(result: { source: DataSourceDetail }) => setDataSource(result.source)}
                   roleType="source"
                   isCreateConnector={false}
                   isEditSource={!isCreateDialog}

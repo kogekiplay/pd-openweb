@@ -9,6 +9,7 @@ import { formatterTooltipTitle } from 'statistics/common/timeUtils';
 import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { toFixed } from 'src/utils/control';
 import {
+  colorGroup,
   formatControlInfo,
   formatrChartAxisValue,
   formatrChartValue,
@@ -651,7 +652,7 @@ export default class extends Component<any, any> {
         LineChartComponent: ChartComponent,
         LineChartConfig: Object.assign({}, baseConfig, {
           data: newData,
-          color: ['#64B5F6', '#CCC'],
+          color: [colorGroup[0]?.value[0] ?? '', '#CCC'],
           tooltip: {
             domStyles: chartTheme.tooltipDomStyles,
             showTitle: false,

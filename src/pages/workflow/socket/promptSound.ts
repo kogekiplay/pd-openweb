@@ -26,7 +26,7 @@ export interface PromptSoundConfig {
   speed?: string | number;
 }
 
-export const playPromptSound = (promptSound: PromptSoundConfig = {}, playAudio) => {
+export const playPromptSound = (promptSound: PromptSoundConfig = {}, playAudio?: (src: string) => void) => {
   const { content, file, language, pitch, preset, speed, type } = promptSound || {};
   const soundType = Number(type);
 
@@ -54,7 +54,7 @@ export const playPromptSound = (promptSound: PromptSoundConfig = {}, playAudio) 
   const speechRate = parseInt(String(speed), 10);
   const utterance = new SpeechSynthesisUtterance(content);
 
-  utterance.lang = language;
+  utterance.lang = language!;
   utterance.pitch = Number.isFinite(speechPitch) ? speechPitch : 1;
   utterance.rate = Number.isFinite(speechRate) ? speechRate : 1;
   utterance.volume = 1;

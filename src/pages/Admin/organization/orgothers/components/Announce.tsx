@@ -2,7 +2,7 @@ import { Component, Fragment } from 'react';
 import { Input } from 'antd';
 import cx from 'classnames';
 import styled from 'styled-components';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import { dialogSelectUser } from 'ming-ui/functions';
 import messageController from 'src/api/message';
 import Attachment from 'src/components/Form/DesktopForm/widgets/Attachment';
@@ -265,7 +265,7 @@ export default class Announce extends Component<AnnounceProps, any> {
               $('.noticeOrgWrap .triggerTraget').click();
             }}
           >
-            <i className="icon-attachment" />
+            <Icon icon="attachment" />
             {_l('添加附件')}
           </span>
         </div>
@@ -301,7 +301,11 @@ export default class Announce extends Component<AnnounceProps, any> {
     return (
       <Fragment>
         <div className="orgManagementHeader">
-          <i className="icon-backspace Hand mRight10 TxtMiddle Font22 hoverColorPrimary" onClick={this.props.onClose} />
+          <Icon
+            icon="backspace"
+            className="Hand mRight10 TxtMiddle Font22 hoverColorPrimary"
+            onClick={this.props.onClose}
+          />
           {_l('群发通告')}
           <div className="flex"></div>
         </div>

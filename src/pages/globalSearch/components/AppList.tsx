@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { TinyColor } from '@ctrl/tinycolor';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -440,10 +441,7 @@ export default function AppList(props) {
                     style={{
                       background:
                         dataKey === 'record' && safeColor
-                          ? `rgba(${parseInt(safeColor.slice(1, 3), 16)}, ${parseInt(
-                              safeColor.slice(3, 5),
-                              16,
-                            )}, ${parseInt(safeColor.slice(5), 16)}, 0.06)`
+                          ? new TinyColor(safeColor).setAlpha(0.06).toRgbString()
                           : 'var(--color-background-secondary)',
                     }}
                   >

@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import MobileCardCellControl from './MobileCardCellControl';
-import type { FormControl } from 'src/utils/controlTypes';
+import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 
 const MobileCardCellControlsWrap = styled.div`
   ${props => (props.colNuber === 2 ? ' display: grid;grid-template-columns: 1fr 1fr;grid-column-gap: 4px;' : '')}
@@ -9,8 +9,16 @@ const MobileCardCellControlsWrap = styled.div`
   padding: var(--space-4) var(--space-3) var(--space-2);
 `;
 
-export default function MobileCardCellControls(props) {
-  const { className, colNuber = 1, controls, row }: { controls: FormControl[]; [key: string]: any } = props;
+type MobileCardProps = {
+  className?: string | undefined;
+  colNuber?: number | undefined;
+  controls: FormControl[];
+  row: RecordRow;
+  [key: string]: unknown;
+};
+
+export default function MobileCardCellControls(props: MobileCardProps) {
+  const { className, colNuber = 1, controls, row } = props;
 
   return (
     <MobileCardCellControlsWrap colNuber={colNuber} className={className}>
@@ -22,7 +30,7 @@ export default function MobileCardCellControls(props) {
             key={c.controlId}
             control={c}
             canedit={c.canEdit}
-            updateCell={c.updateCell ? data => c.updateCell({ ...data, row }) : undefined}
+            updateCell={c.updateCell ? (data: Record<string, unknown>) => c.updateCell!({ ...data, row }) : undefined}
           />
         );
       })}

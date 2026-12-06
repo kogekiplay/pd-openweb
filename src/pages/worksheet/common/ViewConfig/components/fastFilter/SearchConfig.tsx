@@ -40,11 +40,21 @@ const ConfigWrap = styled.div`
   }
 `;
 
-export default function SearchConfig(props) {
-  const { data, onChange, controls = [] }: { controls: FormControl[]; [key: string]: any } = props;
+interface SearchSettings {
+  searchcontrol?: string | undefined;
+  searchtype?: string | undefined;
+  clicksearch?: string | undefined;
+}
+
+export default function SearchConfig(props: {
+  controls?: FormControl[] | undefined;
+  data: SearchSettings;
+  onChange: (data: SearchSettings) => void;
+}) {
+  const { data, onChange, controls = [] }= props;
 
   const searchableControls = formatControlsToDropdown(
-    controls.filter((item: FormControl) => TEXT_TYPE_CONTROL.includes(item.type as number) && /^\w{24}$/.test(item.controlId)),
+    controls.filter((item: FormControl) => TEXT_TYPE_CONTROL.includes(item.type as number) && /^\w{24}$/.test(item.controlId!)),
   );
   const [{ searchcontrol, searchtype, clicksearch }, setState] = useSetState({
     searchtype: data.searchtype || '0',

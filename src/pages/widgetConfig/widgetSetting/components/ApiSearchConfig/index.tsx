@@ -63,7 +63,7 @@ const SearchMode = styled.div`
         top: -4px;
       }
       img {
-        border: 1px solid var(--color-white);
+        border: 1px solid var(--color-background-primary);
       }
       .defaultIcon {
         background: var(--color-background-primary);

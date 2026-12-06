@@ -2,7 +2,7 @@ import { Component, Fragment } from 'react';
 import { ConfigProvider, Dropdown, Input, Select, Spin, Table } from 'antd';
 import _ from 'lodash';
 import moment from 'moment';
-import { LoadDiv, VerifyPasswordConfirm } from 'ming-ui';
+import { Icon, LoadDiv, VerifyPasswordConfirm } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import Confirm from 'ming-ui/components/Dialog/Confirm';
 import { dialogSelectDept } from 'ming-ui/functions';
@@ -70,10 +70,10 @@ export default class GroupsList extends Component<any, any> {
             <div className="typeBox">
               {text ? (
                 <Tooltip placement="bottom" title={_l('关联部门：%0', record.mapDepartmentName)}>
-                  <i className="TxtMiddle mRight5 icon-official-group font10 color_y"></i>
+                  <Icon icon="official-group" className="TxtMiddle mRight5 font10 color_y" />
                 </Tooltip>
               ) : (
-                <i className="TxtMiddle mRight5 icon-official-group font10 transparentColor"></i>
+                <Icon icon="official-group" className="TxtMiddle mRight5 font10 transparentColor" />
               )}
               {text ? _l('官方') : _l('普通')}
             </div>

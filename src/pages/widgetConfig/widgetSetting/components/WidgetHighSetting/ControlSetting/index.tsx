@@ -1,3 +1,5 @@
+import type { ComponentType } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment } from 'react';
 import _ from 'lodash';
 import { Checkbox, Icon } from 'ming-ui';
@@ -35,7 +37,16 @@ const TYPE_TO_COMP = {
   51: RelateSearchConfig,
 };
 
-export default function WidgetConfig(props) {
+type NoticeControl = FormControl & { noticeItem?: number };
+
+type WidgetConfigProps = {
+  data: NoticeControl;
+  onChange: (control: Partial<NoticeControl>) => void;
+  from?: string | number | undefined;
+  [key: string]: unknown;
+};
+
+export default function WidgetConfig(props: WidgetConfigProps) {
   const { data, onChange, from } = props;
   const { type, enumDefault, enumDefault2, strDefault, noticeItem } = data;
   const {
@@ -260,6 +271,6 @@ export default function WidgetConfig(props) {
     return null;
   }
 
-  const Comp = TYPE_TO_COMP[type];
+  const Comp = TYPE_TO_COMP[type as keyof typeof TYPE_TO_COMP] as ComponentType<WidgetConfigProps>;
   return <Comp {...props} />;
 }

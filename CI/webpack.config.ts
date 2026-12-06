@@ -169,7 +169,7 @@ const getEntries = (alonePath: string, pageEntries: Record<string, string>): imp
   const entries: import('webpack').EntryObject = { ...ENTRIES, ...pageEntries };
   if (alonePath === 'singleExtractModules') {
     for (const [name, entry] of Object.entries(pageEntries)) {
-      if (isMobileEntry(name)) entries[name] = { import: entry, dependOn: 'globals' };
+      if (isMobileEntry(name) || isEmbedEntry(name)) entries[name] = { import: entry, dependOn: 'globals' };
     }
   } else if (alonePath === 'single') {
     entries['globals'] = { import: ENTRIES.globals, dependOn: 'cookies' };
@@ -1095,6 +1095,7 @@ module.exports = function (alonePath = '', pageEntries: Record<string, string> =
     },
     optimization: {
       ...(ENV.isProduction || alonePath === 'singleExtractModules' ? { removeAvailableModules: true } : {}),
+      ...(ENV.isProduction ? { mangleExports: 'size' } : {}),
       minimizer: [
         new EsbuildPlugin({
           target: 'chrome111',

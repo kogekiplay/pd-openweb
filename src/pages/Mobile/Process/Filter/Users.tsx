@@ -58,11 +58,18 @@ const UserItem = styled.span`
   }
 `;
 
-export default props => {
+type User = { avatar?: string | undefined; accountId: string; fullname?: string | undefined };
+type UsersProps = {
+  projectId: string | null;
+  createAccount?: User | null | undefined;
+  onChange: (user: User | null | undefined) => void;
+};
+
+export default (props: UsersProps) => {
   const { projectId, createAccount, onChange } = props;
   const [showSelectUser, setShowSelectUser] = useState(false);
 
-  const onSave = users => {
+  const onSave = (users: User[]) => {
     onChange(users[0]);
   };
 

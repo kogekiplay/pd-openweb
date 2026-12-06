@@ -23,10 +23,18 @@ const HierarchyViewConfigWrap = styled.div`
   }
 `;
 
-function StructureType(props) {
+interface StructureTypeProps {
+  base: RootState['sheet']['base'];
+  views: RootState['sheet']['views'];
+  saveView: typeof baseAction.saveView;
+  isRelateMultiSheetHierarchyView?: boolean | undefined;
+  clearFilters?: () => void;
+}
+
+function StructureType(props: StructureTypeProps) {
   const { base, saveView, isRelateMultiSheetHierarchyView, clearFilters = () => {} } = props;
   const { viewId } = base;
-  const [view, setView] = useState();
+  const [view, setView] = useState<StructureTypeProps['views'][number] | Record<string, never>>();
   useEffect(() => {
     const view = props.views.find(o => viewId === o.viewId) || {};
     setView(view);
@@ -50,7 +58,7 @@ function StructureType(props) {
                     }
 
                     clearFilters();
-                    saveView(viewId, {
+                    (saveView as (id: string, patch: Parameters<typeof baseAction.saveView>[1]) => unknown)(viewId!, {
                       advancedSetting: {
                         hierarchyViewType: item.value,
                         ...(item.value === '3' ? { topshow: '', topfilters: '' } : {}),

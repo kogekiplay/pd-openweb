@@ -31,7 +31,19 @@ const Item = styled.a`
   }
 `;
 
-export default function PopupLinks(props) {
+interface PopupLink {
+  type?: string | undefined;
+  title?: string | undefined;
+  name?: string | undefined;
+  text?: string | undefined;
+  href?: string | undefined;
+  icon?: string | undefined;
+  color?: string | undefined;
+  openInNew?: boolean | undefined;
+  onClick?: (() => void) | undefined;
+}
+
+export default function PopupLinks(props: { openInNew?: boolean; items: PopupLink[] }) {
   const { openInNew, items } = props;
   return (
     <Con>
@@ -44,9 +56,9 @@ export default function PopupLinks(props) {
             href={item.href || ''}
             onClick={
               item.onClick
-                ? e => {
+                ? (e: import('react').MouseEvent<HTMLAnchorElement>) => {
                     e.preventDefault();
-                    item.onClick();
+                    item.onClick!();
                   }
                 : _.noop
             }

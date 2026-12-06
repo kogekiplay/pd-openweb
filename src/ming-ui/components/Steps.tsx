@@ -39,7 +39,7 @@ const PortraitDrag = styled.div`
   width: 6px;
   cursor: pointer;
   position: absolute;
-  background: var(--color-white);
+  background: var(--color-background-card);
   top: -4px;
   display: inline-block;
   width: 14px;
@@ -83,7 +83,7 @@ const PortraitContent = styled.div`
 const Drag = styled.span`
   cursor: pointer;
   position: absolute;
-  background: var(--color-white);
+  background: var(--color-background-card);
   top: -4px;
   display: inline-block;
   width: 14px;
@@ -106,7 +106,7 @@ const ScalePoint = styled.span`
   border: 2px solid ${({ color }) => color};
 `;
 const PortraitScalePoint = styled.span`
-  background: var(--color-white);
+  background: var(--color-background-card);
   display: inline-block;
   width: 8px;
   height: 8px;

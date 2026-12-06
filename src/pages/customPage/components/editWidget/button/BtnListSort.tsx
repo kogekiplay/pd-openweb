@@ -1,3 +1,5 @@
+import type { SortableDragHandle, SortableRenderItemOptions } from 'ming-ui/components/SortableList';
+import type { AppWidgetButton } from 'src/pages/customPage/redux/types';
 import { Fragment, useState } from 'react';
 import { Modal } from 'antd';
 import styled from 'styled-components';
@@ -47,7 +49,10 @@ const ModalContentWrap = styled.div`
   }
 `;
 
-const renderSortableBtn = ({ item, DragHandle }) => (
+type CustomPageButton = AppWidgetButton & { color?: string; icon?: string; name?: string };
+type SortableButtonProps = SortableRenderItemOptions<CustomPageButton> & { DragHandle: SortableDragHandle };
+
+const renderSortableBtn = ({ item, DragHandle }: SortableButtonProps) => (
   <li className="overflow_ellipsis">
     <DragHandle>
       <i className="icon-drag textDisabled Font18"></i>
@@ -57,7 +62,10 @@ const renderSortableBtn = ({ item, DragHandle }) => (
   </li>
 );
 
-export default function BtnListSort({ buttonList, onSortEnd }) {
+export default function BtnListSort<T extends CustomPageButton>({ buttonList, onSortEnd }: {
+  buttonList: T[] | undefined;
+  onSortEnd: (items: T[]) => void;
+}) {
   const [visible, setVisible] = useState(false);
   return (
     (<Fragment>
@@ -81,9 +89,9 @@ export default function BtnListSort({ buttonList, onSortEnd }) {
           <SortableBtnListWrap>
             <SortableList
               useDragHandle
-              items={buttonList}
+              items={buttonList!}
               itemKey="id"
-              renderItem={options => renderSortableBtn({ ...options })}
+              renderItem={options => renderSortableBtn({ ...options } as SortableButtonProps)}
               onSortEnd={newItems => onSortEnd(newItems)}
             />
           </SortableBtnListWrap>

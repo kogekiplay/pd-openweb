@@ -4,6 +4,7 @@ import Trigger from '@rc-component/trigger';
 import styled from 'styled-components';
 import { Tooltip } from 'ming-ui/antd-components';
 import { replaceColor } from 'statistics/Charts/NumberChart';
+import { APP_NAV_WHITE } from 'src/utils/domain/app/color';
 import Color from './Color';
 import Custom from './Custom';
 import Gradient from './Gradient';
@@ -85,7 +86,7 @@ export default function BgPicker(props) {
 
   const getBgStyle = () => {
     if (bgStyleValue === 'color') {
-      const { bgColor = '#fff' } = config;
+      const { bgColor = APP_NAV_WHITE } = config;
       const { iconColor } = replaceColor({ iconColor: bgColor }, {}, themeColor);
       return { backgroundColor: iconColor };
     }
@@ -132,7 +133,7 @@ export default function BgPicker(props) {
                 <ClearWrap
                   className="pointer mRight10"
                   onClick={() => {
-                    onChange({ bgStyleValue: '', bgColor: '#fff' });
+                    onChange({ bgStyleValue: '', bgColor: APP_NAV_WHITE });
                   }}
                 />
               </Tooltip>

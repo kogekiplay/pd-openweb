@@ -3,8 +3,18 @@ import cx from 'classnames';
 import { PUSH_LIST, PUSH_TYPE } from '../../enum';
 import { CreateNode, NodeOperate } from '../components';
 
-export default class Push extends Component<any, any> {
-  constructor(props) {
+type PushProps = {
+  processId: string;
+  item: { id: string; typeId: number; pushType?: number | undefined; openMode?: number | undefined; isException?: boolean | undefined };
+  disabled?: boolean | undefined;
+  isSimple?: boolean | undefined;
+  selectNodeId?: string | undefined;
+  openDetail: (processId: string, nodeId: string, typeId: number) => void;
+  [key: string]: unknown;
+};
+
+export default class Push extends Component<PushProps> {
+  constructor(props: PushProps) {
     super(props);
   }
 
@@ -31,7 +41,7 @@ export default class Push extends Component<any, any> {
       return <div className="pLeft8 pRight8 ellipsis">{item.openMode === 1 ? _l('音频') : _l('语音播报')}</div>;
     }
 
-    return <div className="pLeft8 pRight8 ellipsis">{PUSH_LIST.find(o => o.value === item.pushType).text}</div>;
+    return <div className="pLeft8 pRight8 ellipsis">{PUSH_LIST.find(o => o.value === item.pushType)!.text}</div>;
   }
 
   override render() {

@@ -13,7 +13,33 @@ const handleCopy = () => {
   alert(_l('已经复制到粘贴板，你可以使用Ctrl+V 贴到需要的地方去了哦'));
 };
 
-function CreateShare(props) {
+interface CalendarShareOptions {
+  title: string;
+  openURL: string;
+  isAdmin: boolean;
+  keyStatus: boolean;
+  name: string;
+  startTime: string;
+  endTime: string;
+  address: string;
+  shareID: string;
+  recurTime: string;
+  token: string;
+  ajaxRequest: {
+    updateCalednarShare: (params: { calendarID: string; recurTime: string; keyStatus: boolean }) => Promise<{ code: number; data: string }>;
+  } | null;
+  shareCallback?: ((keyStatus: boolean, token: string) => void) | null | undefined;
+}
+
+interface ShareProps {
+  isCreate?: boolean | undefined;
+  isCalendar?: boolean | undefined;
+  linkURL?: string | undefined;
+  content?: string | undefined;
+  calendarOpt?: CalendarShareOptions | undefined;
+}
+
+function CreateShare(props: ShareProps) {
   const {
     isCreate = true,
     isCalendar = false, // 为true时弹左下角框
@@ -113,7 +139,7 @@ function CreateShare(props) {
   };
 
   const handleShareBtn = () => {
-    setting.ajaxRequest
+    setting.ajaxRequest!
       .updateCalednarShare({
         calendarID: setting.shareID,
         recurTime: setting.recurTime,
@@ -199,6 +225,6 @@ function CreateShare(props) {
   );
 }
 
-export default props => {
+export default (props: ShareProps) => {
   FunctionWrap(CreateShare, { ...props, onClose: () => {} });
 };

@@ -8,6 +8,7 @@ import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { LegendTypeData, reportTypes } from 'statistics/Charts/common';
 import * as actions from 'statistics/redux/actions';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import type { RootState } from 'src/redux/types';
 import allCountPanelGenerator from './components/AllCount';
 import Color from './components/Color/index';
@@ -431,17 +432,18 @@ let ChartStyle = class ChartStyle extends Component<any, any> {
               event.stopPropagation();
             }}
             onChange={checked => {
+              const defaultQuadrantAxisColor = '#9e9e9e';
               const defaultQuadrant = {
-                axisColor: '#9e9e9e',
+                axisColor: defaultQuadrantAxisColor,
                 topRightBgColor: '#F44336',
                 topRightText: _l('右上象限'),
                 topLeftBgColor: '#FFA340',
                 topLeftText: _l('左上象限'),
                 bottomLeftBgColor: '#4CAF50',
                 bottomLeftText: _l('左下象限'),
-                bottomRightBgColor: '#1677ff',
+                bottomRightBgColor: PLATFORM_PRIMARY,
                 bottomRightText: _l('右下象限'),
-                textColor: '#9e9e9e',
+                textColor: defaultQuadrantAxisColor,
               };
               this.handleChangeStyle({
                 quadrant: { ...(_.isEmpty(quadrant) ? defaultQuadrant : quadrant), visible: checked },

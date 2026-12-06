@@ -9,6 +9,7 @@ import { getVerifyInfo } from 'src/pages/widgetConfig/util/setting.js';
 import FormulaFunc from 'src/pages/widgetConfig/widgetSetting/settings/formula_func.jsx';
 import FormulaNumber from 'src/pages/widgetConfig/widgetSetting/settings/formula_number.jsx';
 import { handleAdvancedSettingChange } from 'src/utils/control';
+import type { FormControl } from 'src/utils/controlTypes';
 
 const Wrap = styled.div`
   .enumDefaultType {
@@ -53,9 +54,22 @@ const Wrap = styled.div`
   }
 `;
 
-export default function CalculationDialog(props) {
+type Calculation = Omit<FormControl, 'advancedSetting'> & {
+  advancedSetting?: Record<string, string | number | undefined> | undefined;
+};
+
+interface CalculationDialogProps {
+  onHide: () => void;
+  onOk: (calculation: Calculation) => void;
+  visible: boolean;
+  className?: string | undefined;
+  allControls: FormControl[];
+  calculation?: Calculation | undefined;
+}
+
+export default function CalculationDialog(props: CalculationDialogProps) {
   const { onHide, onOk, visible, className, allControls } = props;
-  const [{ calculation }, setState] = useSetState({
+  const [{ calculation }, setState] = useSetState<{ calculation: Calculation }>({
     calculation: props.calculation || {
       advancedSetting: {
         dot: 2,
@@ -81,7 +95,7 @@ export default function CalculationDialog(props) {
     };
   };
 
-  const onChange = result => {
+  const onChange = (result: Calculation) => {
     setState({
       calculation: {
         ...calculation,
@@ -89,7 +103,7 @@ export default function CalculationDialog(props) {
         advancedSetting: {
           ...calculation.advancedSetting,
           ...result.advancedSetting,
-          ..._.pick(result, ['dot']),
+          ...(_.pick(result, ['dot']) as Pick<Calculation, 'dot'>),
           numshow: _.get(calculation, 'advancedSetting.numshow'),
         },
       },
@@ -111,7 +125,7 @@ export default function CalculationDialog(props) {
         }
 
         const info = getVerifyInfo(
-          { ...calculation, type: calculation.type || 31, enumDefault: calculation.enumDefault || 1 },
+          { ...calculation, type: calculation.type || 31, enumDefault: calculation.enumDefault || 1 } as FormControl,
           { controls: allControls },
         );
         const funcObj = safeParse(calculation.dataSource || '{}');
@@ -170,7 +184,7 @@ export default function CalculationDialog(props) {
                 checked={_.get(calculation, 'advancedSetting.thousandth') !== '1'}
                 onClick={(checked: boolean) => {
                   setState({
-                    calculation: handleAdvancedSettingChange(calculation, {
+                    calculation: handleAdvancedSettingChange(calculation as FormControl, {
                       thousandth: checked ? '1' : '0',
                     }),
                   });
@@ -182,7 +196,7 @@ export default function CalculationDialog(props) {
                 checked={_.get(calculation, 'advancedSetting.numshow') === '1'}
                 onClick={(checked: boolean) => {
                   setState({
-                    calculation: handleAdvancedSettingChange(calculation, {
+                    calculation: handleAdvancedSettingChange(calculation as FormControl, {
                       suffix: checked ? '' : '%',
                       prefix: '',
                       numshow: checked ? '0' : '1',

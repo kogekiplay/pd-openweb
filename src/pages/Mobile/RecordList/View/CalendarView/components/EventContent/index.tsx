@@ -21,13 +21,25 @@ const EventContentWrapper = styled.div`
   }
 `;
 
-const EventContent = props => {
+interface CalendarEvent {
+  title?: string | undefined;
+  extendedProps?: {
+    stringColor?: string | undefined;
+    backgroundColor?: string | undefined;
+    textColor?: string | undefined;
+    borderColor?: string | undefined;
+    recordColor?: string | undefined;
+    mark?: string | undefined;
+  } | undefined;
+}
+
+const EventContent = (props: { eventArg: { event?: CalendarEvent }; colortype: string }) => {
   const { eventArg, colortype } = props;
   const { event = {} } = eventArg;
-  const extendedProps = _.get(event, 'extendedProps', {});
+  const extendedProps: NonNullable<CalendarEvent['extendedProps']> = _.get(event, 'extendedProps', {});
   const { stringColor, backgroundColor, textColor, borderColor, recordColor, mark = '' } = extendedProps;
 
-  const ref = useRef(null);
+  const ref = useRef<HTMLDivElement>(null);
 
   const style = {
     backgroundColor: colortype !== RECORD_COLOR_SHOW_TYPE.LINE || !recordColor ? backgroundColor : 'transparent',
@@ -46,7 +58,7 @@ const EventContent = props => {
   useEffect(() => {
     if (!ref.current) return;
 
-    const parentA = ref.current.closest('a.fc-event');
+    const parentA = ref.current.closest<HTMLAnchorElement>('a.fc-event');
 
     if (parentA) {
       Object.assign(parentA.style, borderStyle);

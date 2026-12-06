@@ -208,7 +208,7 @@ function List(props) {
 
         const trigger = (
           <MoreOperate onClick={e => e.stopPropagation()}>
-            <i className="icon icon-more_horiz"></i>
+            <Icon icon="more_horiz" />
           </MoreOperate>
         );
 
@@ -285,7 +285,7 @@ function List(props) {
       ) : (
         <div className="noData TxtCenter">
           <span className="iconCon InlineBlock TxtCenter ">
-            <i className={`icon-connect Font64 TxtMiddle`} />
+            <Icon icon="connect" className="Font64 TxtMiddle" />
           </span>
           <p className="textTertiary mTop20 mBottom0">
             {props.keywords ? _l('无匹配的结果，换一个关键词试试吧') : _l('暂无可用连接')}

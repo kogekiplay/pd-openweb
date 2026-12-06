@@ -5,6 +5,7 @@ import _ from 'lodash';
 import { any, func } from 'prop-types';
 import styled from 'styled-components';
 import { Dialog, LoadDiv, ScrollView } from 'ming-ui';
+import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import flowNode from '../../../../api/flowNode';
 import { ACTION_ID, NODE_TYPE } from '../../../enum';
 
@@ -28,7 +29,7 @@ const Footer = styled.div`
     box-sizing: border-box;
   }
   .footerSaveBtn {
-    color: var(--color-white);
+    color: var(--color-on-primary);
   }
   .footerCancelBtn {
     border-width: 1px;
@@ -69,6 +70,9 @@ export default function DetailFooter({
 }) {
   const [source, setSource] = useState(null);
   const [showDialog, setShowDialog] = useState(false);
+  const [isDark, setIsDark] = useState<boolean>(() => isChartDarkMode());
+
+  useEffect(() => subscribeChartThemeChange(() => setIsDark(isChartDarkMode())), []);
 
   const getSource = () => {
     setShowDialog(true);
@@ -134,7 +138,7 @@ export default function DetailFooter({
                 <LoadDiv className="mTop10" />
               ) : (
                 <ScrollView className="flex">
-                  <JsonView data={source} />
+                  <JsonView theme={isDark ? 'dark' : 'light'} data={source} />
                 </ScrollView>
               )}
             </div>

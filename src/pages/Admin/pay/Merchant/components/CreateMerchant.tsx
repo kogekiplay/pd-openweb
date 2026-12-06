@@ -35,7 +35,7 @@ const PayChannelItem = styled.div`
     color: var(--color-white);
     margin-right: 10px;
     &.wechatBgColor {
-      background: var(--color-success);
+      background: var(--color-success-solid);
     }
     &.aliBgColor {
       background: var(--color-primary);

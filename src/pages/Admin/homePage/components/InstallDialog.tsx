@@ -1,7 +1,7 @@
 import { Fragment, useRef } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Button } from 'ming-ui';
+import { Button, Icon } from 'ming-ui';
 import { dialogSelectUser } from 'ming-ui/functions';
 import projectAjax from 'src/api/project';
 import { pathCompletion } from 'src/utils/common';
@@ -142,11 +142,11 @@ export default ({ projectId, type, onClose }: { projectId?: string; [key: string
         {isDesktop ? (
           <Fragment>
             <div className="iconWrap">
-              <i className="icon-link" />
+              <Icon icon="link" />
             </div>
             <div className="line" />
             <div className="iconWrap">
-              <i className="icon-group" />
+              <Icon icon="group" />
             </div>
           </Fragment>
         ) : (

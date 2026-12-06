@@ -4,8 +4,10 @@ import AIService from 'src/api/aIService';
 import { initialFunctionData } from '../config';
 import EditableTable from './EditableTable';
 
+type BasicRate = { type: number; price?: number; description?: string; chargeLocation?: string };
+
 const Base = () => {
-  const [originalData, setOriginalData] = useState([]);
+  const [originalData, setOriginalData] = useState<BasicRate[]>([]);
   const [loading, setLoading] = useState(false);
 
   //获取基础功能价格

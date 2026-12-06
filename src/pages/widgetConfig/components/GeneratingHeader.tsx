@@ -1,4 +1,5 @@
 import styled, { keyframes } from 'styled-components';
+import { Icon } from 'ming-ui';
 
 const GeneratingHeaderCon = styled.div`
   position: relative;
@@ -84,13 +85,13 @@ export default function GeneratingHeader({ globalSheetInfo, mingoIsCreatingWorks
       <div className="fixedCon">
         {mingoIsCreatingWorksheetStatus === 1 && (
           <StatusBar className="unsaved">
-            <i className="icon icon-auto_awesome"></i>
+            <Icon icon="auto_awesome" />
             <div className="statusText">{_l('字段生成中')}</div>
           </StatusBar>
         )}
         {mingoIsCreatingWorksheetStatus === 2 && (
           <StatusBar>
-            <i className="generated icon icon-ok"></i>
+            <Icon icon="ok" className="generated" />
             <div className="statusText">{_l('已生成，请在对话中确认')}</div>
           </StatusBar>
         )}

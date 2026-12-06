@@ -4,7 +4,7 @@ import { bindActionCreators } from 'redux';
 import { ActionSheet, Button } from 'antd-mobile';
 import cx from 'classnames';
 import _ from 'lodash';
-import { LoadDiv, WaterMark } from 'ming-ui';
+import { Icon, LoadDiv, WaterMark } from 'ming-ui';
 import externalPortalApi from 'src/api/externalPortal';
 import paymentAjax from 'src/api/payment';
 import worksheetApi from 'src/api/worksheet';
@@ -1369,7 +1369,7 @@ class RecordInfo extends Component<any, any> {
               )
             }
           >
-            <i className="icon icon-arrow-up-border Font20 LineHeight40" />
+            <Icon icon="arrow-up-border" className="Font20 LineHeight40" />
           </div>
         )}
         {!hideNext && (
@@ -1384,7 +1384,7 @@ class RecordInfo extends Component<any, any> {
               )
             }
           >
-            <i className="icon icon-arrow-down-border Font20 LineHeight42" />
+            <Icon icon="arrow-down-border" className="Font20 LineHeight42" />
           </div>
         )}
       </Fragment>

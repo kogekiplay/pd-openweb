@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styled from 'styled-components';
+import { isChartDarkMode, resolveChartThemeTokens } from 'src/common/theme/chartTheme';
 
 // 导出文件名时间戳后缀：yyMMddHHmmss（年月日时分秒，各 2 位）
 const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -55,7 +56,14 @@ async function getMermaid() {
 // 把已渲染的 mermaid <svg> 导出为 PNG 下载：克隆 SVG 并补全尺寸 → 经 data URL 载入 Image →
 // 按 scale 倍率绘制到铺白底的 canvas（避免透明背景）→ toBlob 触发下载。
 // 用 data:URL（非外链）保证 canvas 不被污染，toBlob 可用。
-function downloadDiagramPng(svgEl, { filename = 'diagram.png', scale = 2, background = '#ffffff' } = {}) {
+function downloadDiagramPng(
+  svgEl,
+  {
+    filename = 'diagram.png',
+    scale = 2,
+    background = resolveChartThemeTokens({ isDark: isChartDarkMode() }).surfaceColor,
+  } = {},
+) {
   if (!svgEl) return;
   const viewBox = svgEl.viewBox && svgEl.viewBox.baseVal;
   const width = Math.round((viewBox && viewBox.width) || svgEl.clientWidth || 800);

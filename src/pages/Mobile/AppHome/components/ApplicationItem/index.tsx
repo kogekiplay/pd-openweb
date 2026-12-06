@@ -61,7 +61,38 @@ const AppItemWrap = styled.div`
   }
 `;
 
-export default function ApplicationItem(props) {
+interface ApplicationItemData {
+  id?: string | undefined;
+  createType?: number | undefined;
+  urlTemplate?: string | undefined;
+  projectId?: string | undefined;
+  icon?: string | undefined;
+  iconUrl?: string | undefined;
+  appStatus?: number | undefined;
+  fixed?: boolean | undefined;
+  isGoodsStatus?: boolean | undefined;
+  isNew?: boolean | undefined;
+  type?: number | undefined;
+  itemId?: string | undefined;
+  itemUrl?: string | undefined;
+  sectionId?: string | undefined;
+  name?: string | undefined;
+  itemName?: string | undefined;
+  iconColor?: string | undefined;
+  onClick?: (() => void) | undefined;
+}
+
+interface ApplicationItemProps {
+  data?: ApplicationItemData | undefined;
+  direction?: string | undefined;
+  myPlatformLang?: { key?: string | undefined; value?: string | undefined }[] | undefined;
+  className?: string | undefined;
+  index?: number | undefined;
+  iconSize?: number | undefined;
+  radius?: number | undefined;
+}
+
+export default function ApplicationItem(props: ApplicationItemProps) {
   const { data = {}, direction = 'vertical', myPlatformLang, ...rest } = props;
   const {
     id,
@@ -143,7 +174,7 @@ export default function ApplicationItem(props) {
     if (id === 'empty') {
       return (
         <AppItemWrap
-          className={cx(`appItem ${className}`, { mRight10: index % 2 === 0 })}
+          className={cx(`appItem ${className}`, { mRight10: index! % 2 === 0 })}
           key={generateRandomPassword(10)}
         />
       );
@@ -154,9 +185,9 @@ export default function ApplicationItem(props) {
     return (
       <AppItemWrap
         radius={radius}
-        className={cx(`appItem ${className}`, { mRight10: index % 2 === 0 })}
+        className={cx(`appItem ${className}`, { mRight10: index! % 2 === 0 })}
         key={id}
-        onClick={e => {
+        onClick={(e: import('react').MouseEvent<HTMLElement>) => {
           if (type) {
             //应用项
             addBehaviorLog(type === 2 ? 'worksheet' : 'customPage', itemId); // 埋点
@@ -168,7 +199,7 @@ export default function ApplicationItem(props) {
           if (createType === 1) {
             e.stopPropagation();
             e.preventDefault();
-            window.open(transferExternalLinkUrl(urlTemplate, projectId, id));
+            window.open(transferExternalLinkUrl(urlTemplate!, projectId!, id!));
             return;
           }
 
@@ -211,7 +242,7 @@ export default function ApplicationItem(props) {
           if (createType === 1) {
             e.stopPropagation();
             e.preventDefault();
-            window.open(transferExternalLinkUrl(urlTemplate, projectId, id));
+            window.open(transferExternalLinkUrl(urlTemplate!, projectId!, id!));
             return;
           }
 

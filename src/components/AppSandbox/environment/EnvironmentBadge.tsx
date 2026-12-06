@@ -7,7 +7,7 @@ const Badge = styled.div`
   right: 0;
   top: 0;
   height: 4px;
-  background-color: var(--color-warning);
+  background-color: var(--color-warning-solid);
   z-index: 9999;
 
   .sign {
@@ -21,7 +21,7 @@ const Badge = styled.div`
     width: 124px;
     height: 24px;
     border-radius: 0 0 var(--radius-md) var(--radius-md);
-    background-color: var(--color-warning);
+    background-color: var(--color-warning-solid);
     color: var(--color-white);
     font-size: var(--font-md);
     font-weight: 500;

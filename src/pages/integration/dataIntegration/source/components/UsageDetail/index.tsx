@@ -111,7 +111,7 @@ const TaskIcon = styled.div`
     width: 19px;
     height: 19px;
     line-height: 17px;
-    border: 1px solid var(--color-white);
+    border: 1px solid var(--color-background-card);
     border-radius: 50%;
     background: var(--color-background-inverse);
     color: var(--color-white);

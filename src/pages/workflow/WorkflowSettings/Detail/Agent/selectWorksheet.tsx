@@ -4,7 +4,14 @@ import _ from 'lodash';
 import { Checkbox, Dialog, FunctionWrap, LoadDiv, Radio, ScrollView } from 'ming-ui';
 import homeApp from 'src/api/homeApp';
 
-const SelectWorksheet = props => {
+interface SelectWorksheetProps {
+  appId: string;
+  selectIds?: (string | undefined)[] | undefined;
+  onOk: (sheets: HapApi.MD.Entity.Apk.EntityInfo[]) => void;
+  onClose: () => void;
+}
+
+const SelectWorksheet = (props: SelectWorksheetProps) => {
   const { appId, selectIds = [], onOk, onClose } = props;
   const [type, setType] = useState(selectIds.length ? 1 : 0);
   const [worksheetList, setWorksheetList] = useState<HapApi.MD.Entity.Apk.EntityInfo[]>([]);
@@ -68,4 +75,4 @@ const SelectWorksheet = props => {
   );
 };
 
-export default props => FunctionWrap(SelectWorksheet, { ...props });
+export default (props: Omit<SelectWorksheetProps, 'onClose'>) => FunctionWrap(SelectWorksheet, { ...props });

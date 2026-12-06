@@ -1,3 +1,4 @@
+import type { ComponentProps, CSSProperties } from 'react';
 import ReactDOM from 'react-dom';
 import { useDragLayer } from 'react-dnd';
 import BaseCard from '../../components/BaseCard';
@@ -5,7 +6,7 @@ import { ITEM_TYPE } from '../config';
 import { dealHierarchyData } from '../util';
 import type { FormControl } from 'src/utils/controlTypes';
 
-const layerStyles = {
+const layerStyles: CSSProperties = {
   position: 'fixed',
   pointerEvents: 'none',
   zIndex: 100,
@@ -15,8 +16,18 @@ const layerStyles = {
   height: '100%',
 };
 
-export default function CustomDragLayer(props) {
-  const { treeData, currentView, controls, hierarchyRelateSheetControls, sheetSwitchPermit }: { controls: FormControl[]; [key: string]: any } = props;
+type DragLayerProps = {
+  treeData: Record<string, Parameters<typeof dealHierarchyData>[0]>;
+  currentView: ComponentProps<typeof BaseCard>['currentView'];
+  controls: FormControl[];
+  hierarchyRelateSheetControls: Record<string, FormControl[]>;
+  isCharge?: boolean | undefined;
+  sheetSwitchPermit?: ComponentProps<typeof BaseCard>['sheetSwitchPermit'];
+  scale: number;
+};
+
+export default function CustomDragLayer(props: DragLayerProps) {
+  const { treeData, currentView, controls, hierarchyRelateSheetControls, sheetSwitchPermit } = props;
   const { item, isDragging, currentOffset, itemType } = useDragLayer(monitor => ({
     item: monitor.getItem(),
     itemType: monitor.getItemType(),

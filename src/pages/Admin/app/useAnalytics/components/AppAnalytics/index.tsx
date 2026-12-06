@@ -45,10 +45,17 @@ export interface AppAnalyticsState {
   isAuthority: boolean;
 }
 
-export default class AppAnalytics extends Component<any, AppAnalyticsState> {
+interface AppAnalyticsProps {
+  match?: { params?: { projectId?: string | undefined; appId?: string | undefined } } | undefined;
+  currentAppInfo?: { appId?: string; name?: string; iconColor?: string; iconUrl?: string } | undefined;
+  projectId?: string | undefined;
+  onCancel?: () => void;
+}
+
+export default class AppAnalytics extends Component<AppAnalyticsProps, AppAnalyticsState> {
   declare analysisEle: Overview | null | undefined;
 
-  constructor(props) {
+  constructor(props: AppAnalyticsProps) {
     super(props);
     this.state = {
       currentTab: 1,
@@ -74,8 +81,8 @@ export default class AppAnalytics extends Component<any, AppAnalyticsState> {
         if (data1.resultCode === 7 || data2.resultCode === 7) {
           this.setState({ isAuthority: false });
         } else {
-          this.analysisEle.updateChartData({ workflow, record, app, attachment });
-          this.analysisEle.updateAppOverviewData({ list });
+          this.analysisEle!.updateChartData({ workflow, record, app, attachment });
+          this.analysisEle!.updateAppOverviewData({ list });
         }
       });
     }

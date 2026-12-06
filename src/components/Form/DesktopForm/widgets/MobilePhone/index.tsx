@@ -18,7 +18,29 @@ const PhoneNumberWrap = styled.div`
   }
 `;
 
-const MobilePhone = props => {
+interface MobilePhoneProps {
+  disabled?: boolean | undefined;
+  value?: string | undefined;
+  onChange: (value: string) => void;
+  inputClassName?: string | undefined;
+  onBlur?: (original: string, value: string) => void;
+  onInputKeydown?: ((event: import('react').KeyboardEvent<HTMLInputElement>) => void) | undefined;
+  isCell?: boolean | undefined;
+  triggerCustomEvent?: (event: string) => void;
+  showMaskValue?: boolean | undefined;
+  renderMaskContent?: () => import('react').ReactNode;
+  handleMaskClick?: import('react').MouseEventHandler<HTMLSpanElement>;
+  isMaskReadonly?: boolean | undefined;
+  formItemId?: string | undefined;
+  createEventHandler?: (event: import('react').KeyboardEvent<HTMLInputElement>, handler?: MobilePhoneProps['onInputKeydown']) => void;
+  hint?: string | undefined;
+  enumDefault?: number | undefined;
+  advancedSetting?: import('src/utils/controlTypes').FormControl['advancedSetting'];
+  type?: number | undefined;
+  [key: string]: unknown;
+}
+
+const MobilePhone = (props: MobilePhoneProps) => {
   const {
     disabled,
     value,
@@ -29,7 +51,7 @@ const MobilePhone = props => {
     isCell,
     triggerCustomEvent,
     showMaskValue = false,
-    renderMaskContent = () => {},
+    renderMaskContent = (() => {}) as () => import('react').ReactNode,
     handleMaskClick = () => {},
     isMaskReadonly = false,
     formItemId,
@@ -66,12 +88,12 @@ const MobilePhone = props => {
     }
   };
 
-  const handleBlur = blurValue => {
+  const handleBlur = (blurValue: string) => {
     setIsEditing(false);
     onBlur(originValue || '', blurValue || '');
   };
 
-  const renderMask = maskValue => {
+  const renderMask = (maskValue: import('react').ReactNode) => {
     return (
       <span className={cx('InlineBlock overflowHidden', { maskHoverTheme: isMaskReadonly })} onClick={handleMaskClick}>
         {maskValue}
@@ -99,7 +121,7 @@ const MobilePhone = props => {
         onBlur={handleBlur}
         renderMask={renderMask}
         className={cx('customFormControlBox', { controlDisabled: disabled })}
-        inputClassName={inputClassName}
+        inputClassName={inputClassName as import('react').ComponentProps<typeof PhoneNumberInput>['inputClassName']}
         onKeyDown={event => {
           createEventHandler(event, onInputKeydown);
         }}

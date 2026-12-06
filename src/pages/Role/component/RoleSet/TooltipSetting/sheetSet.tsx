@@ -98,7 +98,7 @@ function TipsRender(props) {
                 </span>
               }
             >
-              <i className="icon-info_outline Font16 mLeft6 textDisabled TxtMiddle" />
+              <Icon icon="info_outline" className="Font16 mLeft6 textDisabled TxtMiddle" />
             </Tooltip>
           )}
         </div>
@@ -120,7 +120,7 @@ function TipsRender(props) {
             </span>
             {type !== 'look' && (
               <Tooltip title={_l('在组织管理【汇报关系】中管理用户的下属')}>
-                <i className="icon-info_outline Font16 mLeft6 textDisabled" />
+                <Icon icon="info_outline" className="Font16 mLeft6 textDisabled" />
               </Tooltip>
             )}
           </div>
