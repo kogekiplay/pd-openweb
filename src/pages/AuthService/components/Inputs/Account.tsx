@@ -67,7 +67,7 @@ export default function (props) {
     }
   }, [emailOrTel, isTelMode, isEmailOnly]);
 
-  let autoCompleteData = { autoComplete: type !== 'login' ? 'new-password' : 'on' };
+  const autoCompleteData = { autoComplete: type === 'login' ? 'username' : 'off' };
 
   const normalizeAccount = (value: string) => (isEmailOnly ? value.replace(/\s+/g, '') : getEmailOrTel(value));
 
@@ -121,6 +121,8 @@ export default function (props) {
       <input
         type="text"
         id="txtMobilePhone"
+        name="username"
+        inputMode={isEmailOnly ? 'email' : undefined}
         className={cx({ onlyRead: onlyRead, showIti })}
         disabled={onlyRead ? 'disabled' : ''}
         ref={mobileInput}

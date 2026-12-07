@@ -33,6 +33,7 @@
     // display: none !important;
     transform: translateY(800px);
     opacity: 0 !important;
+    pointer-events: none;
   }
   &-inbox-close {
     position: absolute;
@@ -65,10 +66,18 @@
     z-index: 100;
     opacity: 1;
     transition:
-      right 0.3s,
-      opacity 0.3s,
-      transform 0.3s,
-      box-shadow 0.3s;
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease-out,
+      right 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.3s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    html[data-pd-motion='reduced'] & {
+      transition: none;
+    }
   }
 
   &-position {

@@ -23,24 +23,27 @@ export interface PasswordProps {
 
 export default function (props: PasswordProps) {
   const { warnList = [], password, onChange = () => {}, focusDiv, keys } = props;
-  const [{ isOpen, inputType }, setState] = useSetState({ isOpen: false, inputType: 'text' });
+  const isSetPassword = keys.includes('setPassword');
+  const [{ isOpen, inputType }, setState] = useSetState({
+    isOpen: false,
+    inputType: isSetPassword ? 'text' : 'password',
+  });
 
   const warn = _.find(warnList, it => it.tipDom === 'inputPassword');
   const InputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setState({
-      inputType:
-        (keys.includes('setPassword') && isOpen) || (keys.includes('setPassword') && !password) ? 'text' : 'password',
+      inputType: isSetPassword && (isOpen || !password) ? 'text' : 'password',
     });
-  }, [keys, isOpen, password]);
+  }, [isSetPassword, isOpen, password]);
 
   const passwordOnWarn = (txt: string, changeWarn: boolean, info: { focusDiv: string } | { password: string }) => {
-    if (keys.includes('setPassword') || (changeWarn && keys.includes('password'))) {
+    if (isSetPassword || (changeWarn && keys.includes('password'))) {
       let data = _.filter(warnList, it => !('inputPassword' === it.tipDom));
 
       //设置密码时，提示密码规则 符合验证则不再提示
-      if (!RegExpValidator.isPasswordValid(txt) && keys.includes('setPassword')) {
+      if (!RegExpValidator.isPasswordValid(txt) && isSetPassword) {
         data = data.concat({
           tipDom: 'inputPassword',
           noErr: true,
@@ -67,7 +70,7 @@ export default function (props: PasswordProps) {
         })}
       >
         <input
-          name="inputsPassword"
+          name={isSetPassword ? 'new-password' : 'password'}
           type={inputType}
           className="passwordIcon"
           ref={InputRef}
@@ -77,12 +80,12 @@ export default function (props: PasswordProps) {
           }}
           onFocus={e => passwordOnWarn(e.target.value, false, { focusDiv: 'inputPassword' })}
           onChange={e => passwordOnWarn(e.target.value, true, { password: e.target.value })}
-          autoComplete={'new-password'} //密码不自动填充
+          autoComplete={isSetPassword ? 'new-password' : 'current-password'}
         />
         <div className="title" onClick={() => onChange({ focusDiv: 'inputPassword' })}>
           {_l('密码')}
         </div>
-        {keys.includes('setPassword') && (
+        {isSetPassword && (
           <span className="passwordTip Hand" onClick={() => setState({ isOpen: !isOpen })}>
             <Icon type={!isOpen ? 'eye_off' : 'eye'} />
           </span>

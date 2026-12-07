@@ -308,6 +308,7 @@
 | `src/pages/PageHeader/components/GlobalSearch/paletteUtils.ts` | 提供全局搜索面板的结果和操作处理 | 集中纯转换以及键盘目标计算 | 核对类别、选择和空结果 |
 | `src/pages/chat/containers/ChatList/Avatar/index.tsx` | 按需加载聊天设置抽屉 | 由抽屉可见性和 Suspense 控制模块加载 | 核对关闭销毁及重新读取设置 |
 | `src/pages/chat/containers/ChatList/Toolbar/Drawer.tsx` | 延迟加载右侧工具栏抽屉 | 首次打开加载模块，浮动抽屉保留内容 | 核对固定和弹出模式、尺寸及未读入口 |
+| `src/pages/chat/containers/ChatPanel/firstOpenAnimation.spec.ts` | 验证聊天面板首次打开及减少动态效果 | 挂载真实面板并手动推进动画帧 | 复核双帧入场、嵌入和减动效直开及卸载取消 |
 | `src/pages/chat/containers/ChatPanel/index.tsx` | 恢复异步面板当前会话并统一关闭图标 | 初次挂载时读取 Redux 选择和会话缓存，关闭按钮使用公共 Icon | 核对会话恢复、消息通知、关闭及重开 |
 | `src/pages/globalSearch/components/AppList.tsx` | 对齐搜索结果的应用卡片 | 复用应用图标和结果导航 | 核对点击、键盘高亮和权限。Wave 13 对齐桌面深浅主题与语义图标，核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/globalSearch/components/List.tsx` | 对齐通用搜索结果行 | 沿用搜索结果类型与路由 | 核对行布局及高亮 |

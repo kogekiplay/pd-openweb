@@ -45,6 +45,15 @@ const exceptions = [
   '.inboxAppFilterWrapper',
 ];
 
+function shouldSkipEnterAnimation(embed?: boolean) {
+  return (
+    embed ||
+    typeof window === 'undefined' ||
+    (typeof document !== 'undefined' && document.documentElement?.getAttribute('data-pd-motion') === 'reduced') ||
+    !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+  );
+}
+
 /** connect 注入的 5 项 + 宿主传入的 embed */
 interface ChatPanelProps {
   dispatch: AppDispatch;
@@ -57,6 +66,7 @@ interface ChatPanelProps {
 }
 
 interface ChatPanelState {
+  entering: boolean;
   loading: boolean;
   isError: boolean;
   /** 来自 `_.get(error, 'errorMessage')`（接口异常信息，可能缺省） */
@@ -65,16 +75,21 @@ interface ChatPanelState {
 
 class ChatPanel extends Component<ChatPanelProps, ChatPanelState> {
   declare ajax: ReturnType<typeof ajax.chatSessionItem>;
+  private enterFrame: number | undefined;
+  private enterTransitionFrame: number | undefined;
 
   constructor(props: ChatPanelProps) {
     super(props);
     this.state = {
+      entering: !props.embed && !_.isEmpty(props.currentSession) && !shouldSkipEnterAnimation(props.embed),
       loading: false,
       isError: false,
       error: undefined,
     };
   }
-  override shouldComponentUpdate(nextProps: ChatPanelProps) {
+  override shouldComponentUpdate(nextProps: ChatPanelProps, nextState: ChatPanelState) {
+    if (nextState.entering !== this.state.entering) return true;
+
     const { currentSession } = nextProps;
 
     if ('isRender' in currentSession && !currentSession.isRender) {
@@ -101,6 +116,21 @@ class ChatPanel extends Component<ChatPanelProps, ChatPanelState> {
   }
 
   override componentDidMount() {
+    if (this.state.entering) {
+      if (typeof window.requestAnimationFrame === 'function') {
+        // 先让隐藏态完成一帧绘制，再移除关闭类名。
+        this.enterFrame = window.requestAnimationFrame(() => {
+          this.enterFrame = undefined;
+          this.enterTransitionFrame = window.requestAnimationFrame(() => {
+            this.enterTransitionFrame = undefined;
+            this.setState({ entering: false });
+          });
+        });
+      } else {
+        this.setState({ entering: false });
+      }
+    }
+
     const { currentSession, currentSessionList, currentInboxList } = this.props;
     if (!currentSession.value || currentSession.isRender === false) return;
     if (
@@ -110,6 +140,13 @@ class ChatPanel extends Component<ChatPanelProps, ChatPanelState> {
       return;
     }
     this.loadSession(currentSession);
+  }
+
+  override componentWillUnmount() {
+    if (this.enterFrame !== undefined) window.cancelAnimationFrame(this.enterFrame);
+    if (this.enterTransitionFrame !== undefined) window.cancelAnimationFrame(this.enterTransitionFrame);
+    this.enterFrame = undefined;
+    this.enterTransitionFrame = undefined;
   }
 
   override componentDidUpdate(prevProps: ChatPanelProps) {
@@ -266,7 +303,7 @@ class ChatPanel extends Component<ChatPanelProps, ChatPanelState> {
     );
   }
   override render() {
-    const { loading, isError, error } = this.state;
+    const { entering, loading, isError, error } = this.state;
     const { currentSession, currentSessionList = [], currentInboxList = [], embed = false } = this.props;
     const rightOffset = embed ? undefined : this.getRightValue();
     const panelStyle: (CSSProperties & { '--chat-panel-right'?: string }) | undefined =
@@ -284,7 +321,7 @@ class ChatPanel extends Component<ChatPanelProps, ChatPanelState> {
         className={cx('ChatPanel-wrapper', {
           'ChatPanel-position': !embed,
           'ChatPanel-boxShadow': !embed,
-          'ChatPanel-close': _.isEmpty(currentSession),
+          'ChatPanel-close': _.isEmpty(currentSession) || entering,
           'ChatPanel-small': embed ? undefined : window.innerHeight < 700,
           'ChatPanel-big': embed ? undefined : window.innerHeight > 2000,
         })}

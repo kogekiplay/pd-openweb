@@ -12,7 +12,7 @@ const { document } = browser;
 Object.assign(globalThis, { window: browser, document, IS_REACT_ACT_ENVIRONMENT: true });
 after(() => browser.happyDOM.close());
 
-const { act, createElement: h, useState }: typeof import('react') = require('react');
+const { act, createElement: h, Profiler, useState }: typeof import('react') = require('react');
 const { createRoot }: typeof import('react-dom/client') = require('react-dom/client');
 
 type Settings = { enableEmailRegister?: boolean; enableMobilePhoneRegister?: boolean; hideRegister?: boolean };
@@ -157,6 +157,10 @@ test('an email-only account input keeps its label, padding and empty dial code f
   await act(() => root.render(h(Form)));
   const input = host.querySelector('input');
   assert.ok(input);
+  assert.equal(input.type, 'text');
+  assert.equal(input.name, 'username');
+  assert.equal(input.getAttribute('autocomplete'), 'username');
+  assert.equal(input.getAttribute('inputmode'), 'email');
   assert.equal(host.querySelector('.title')?.textContent, '邮箱');
   assert.equal(input.style.paddingLeft, '12px');
 
@@ -178,4 +182,42 @@ test('an email-only account input keeps its label, padding and empty dial code f
   assert.equal(host.querySelector('.showIti, .mdIntlTelDialCodeTrigger, .iti__country-container'), null);
   assert.equal(createIntlTelInput.mock.callCount(), 0);
   assert.equal(initIntlTelInput.mock.callCount(), 0);
+});
+
+test('password inputs expose the right password-manager attributes on the first commit', async t => {
+  const { load, commonStubs } = setup(t);
+  const { default: Password } = load<{ default: import('react').ComponentType<{ keys: string[] }> }>(
+    'components/Inputs/Password.tsx',
+    { ...commonStubs, 'ming-ui/components/Icon': () => null },
+  );
+  const host = document.createElement('div');
+  const root = createRoot(host as unknown as Parameters<typeof createRoot>[0]);
+  t.after(() => act(() => root.unmount()));
+
+  const firstCommits: Array<Array<string | null>> = [];
+  for (const field of ['password', 'setPassword']) {
+    await act(() =>
+      root.render(
+        h(
+          Profiler,
+          {
+            id: field,
+            key: field,
+            onRender: (_id, phase) => {
+              if (phase !== 'mount') return;
+              const input = host.querySelector('input');
+              assert.ok(input);
+              firstCommits.push(['type', 'autocomplete', 'name'].map(attr => input.getAttribute(attr)));
+            },
+          },
+          h(Password, { keys: ['email', field] }),
+        ),
+      ),
+    );
+  }
+
+  assert.deepEqual(firstCommits, [
+    ['password', 'current-password', 'password'],
+    ['text', 'new-password', 'new-password'],
+  ]);
 });
