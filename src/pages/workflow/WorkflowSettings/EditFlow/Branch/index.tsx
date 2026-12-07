@@ -134,17 +134,19 @@ export default class Branch extends Component<BranchProps, { showTips: boolean; 
             <Fragment>
               {isHide ? (
                 <Tooltip title={_l('展开')}>
-                  <i className={cx('workflowBranchBtn icon-milestone1', { colorPrimary: isHide })}>
+                  <span className={cx('workflowBranchBtn', { colorPrimary: isHide })}>
+                    <Icon icon="milestone1" />
                     <span className="Font16 workflowBranchNumber bold pointer" onClick={this.changeShrink}>
                       {item.flowIds.length}
                     </span>
-                  </i>
+                  </span>
                 </Tooltip>
               ) : (
                 <Tooltip title={this.renderTips} overlayClassName="workflowBranchTips" align={{ offset: [0, 34] }}>
-                  <i className="workflowBranchBtn icon-milestone1">
+                  <span className="workflowBranchBtn">
+                    <Icon icon="milestone1" />
                     <Icon icon={item.gatewayType === 1 ? 'all_run2' : 'clear_bold'} className="Font16" />
-                  </i>
+                  </span>
                 </Tooltip>
               )}
             </Fragment>

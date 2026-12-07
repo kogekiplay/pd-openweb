@@ -1,11 +1,13 @@
 import { Component } from 'react';
+import type { ComponentPropsWithRef } from 'react';
 import _ from 'lodash';
 import { Dialog, Dropdown, FunctionWrap, Icon } from 'ming-ui';
 import { checkPermission } from 'src/components/checkPermission';
 import { PERMISSION_ENUM } from 'src/pages/Admin/enum';
 import { browserIsMobile } from 'src/utils/common';
 import { getCurrentProject } from 'src/utils/project';
-import GeneralSelect from './GeneralSelect';
+import type GeneralSelect from './GeneralSelect';
+import retryableComponent from 'src/utils/retryableComponent';
 import { decodeProjectHeaders } from './GeneralSelect/boundary';
 import NoData from './GeneralSelect/NoData';
 import type {
@@ -18,6 +20,8 @@ import type {
   SelectUser,
 } from './GeneralSelect/types';
 import './index.less';
+
+const SelectContent = retryableComponent<ComponentPropsWithRef<typeof GeneralSelect>>(() => import('./GeneralSelect'));
 
 function isProjectSelection(value: string | number | undefined): value is string | undefined {
   return typeof value === 'string' || value === undefined;
@@ -259,7 +263,7 @@ class DialogSelectUser extends Component<DialogProps, DialogState> {
     }
 
     return (
-      <GeneralSelect
+      <SelectContent
         ref={generalSelect => {
           this.generalSelect = generalSelect;
         }}

@@ -1,6 +1,7 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { CreateNode, MembersName, NodeOperate } from '../components';
 
 export default class Approval extends Component<any, any> {
@@ -21,7 +22,7 @@ export default class Approval extends Component<any, any> {
     if (!item.selectNodeName) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('指定的节点对象已删除')}
         </div>
       );
@@ -84,7 +85,7 @@ export default class Approval extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i className={cx('workflowAvatar icon-workflow_ea', item.selectNodeId ? 'BGDarkRed' : 'BGGray')} />
+              <Icon icon="workflow_ea" className={cx('workflowAvatar', item.selectNodeId ? 'BGDarkRed' : 'BGGray')} />
             </div>
             <NodeOperate nodeClassName="BGDarkRed" {...this.props} />
             <div className="workflowContent">

@@ -14,6 +14,7 @@ export interface GanttSideBarProps {
 
 export default class GanttSideBar extends Component<GanttSideBarProps> {
   declare taskList: HTMLDivElement | null | undefined;
+  private detachTaskListListeners: (() => void) | undefined;
 
   override componentDidMount() {
     const graphWrap = document.querySelector('.graphWrap');
@@ -22,14 +23,25 @@ export default class GanttSideBar extends Component<GanttSideBarProps> {
     if (!taskList || !(graphWrap instanceof HTMLElement)) return undefined;
 
     // 监听挂在 taskList 自己身上（scroll 不冒泡），e.target / e.currentTarget 都是它
-    taskList.addEventListener('scroll', () => {
+    const onScroll = () => {
       taskList.className == config.scrollingEle && (graphWrap.scrollTop = taskList.scrollTop);
-    });
-    taskList.addEventListener('mouseover', () => {
+    };
+    const onMouseOver = () => {
       config.scrollingEle = taskList.className;
-    });
+    };
+    taskList.addEventListener('scroll', onScroll);
+    taskList.addEventListener('mouseover', onMouseOver);
+    this.detachTaskListListeners = () => {
+      taskList.removeEventListener('scroll', onScroll);
+      taskList.removeEventListener('mouseover', onMouseOver);
+    };
 
     return undefined;
+  }
+
+  override componentWillUnmount() {
+    this.detachTaskListListeners?.();
+    this.detachTaskListListeners = undefined;
   }
 
   /**

@@ -28,7 +28,7 @@ function parseJsFilenameMaps(runtimeCode) {
     const expression = match[2];
     const id = '([0-9]+(?:[eE]\\+?[0-9]+)?)';
     const conditionReg = new RegExp(
-      `(?:${variableName}\\s*===\\s*${id}|${id}\\s*===\\s*${variableName})\\s*(?:\\?|\\)\\s*return\\s+)\\s*` +
+      `(?:${variableName}\\s*===\\s*${id}|${id}\\s*===\\s*${variableName})\\s*(?:\\?|\\)\\s*return\\s*)\\s*` +
         `(?:(${variableName})\\s*\\+\\s*)?["']([^"']+\\.js)["']`,
       'g',
     );
@@ -39,20 +39,26 @@ function parseJsFilenameMaps(runtimeCode) {
       entries.set(chunkId, conditionMatch[3] ? `${chunkId}${conditionMatch[4]}` : conditionMatch[4]);
     }
 
-    const table = `\\{([^{}]*)\\}\\[${variableName}\\]`;
+    const table = name => `\\{(?<${name}>[^{}]*)\\}\\[${variableName}\\]`;
+    const numericId = '[0-9]+(?:[eE]\\+?[0-9]+)?';
+    const conditionalName =
+      `\\((?:${variableName}\\s*===\\s*(?<rightId>${numericId})|(?<leftId>${numericId})\\s*===\\s*${variableName})` +
+      `\\s*\\?\\s*["'](?<name>[^"']+)["']\\s*:\\s*${variableName}\\)`;
     const hashMapMatch = expression.match(
       new RegExp(
-        `(?:\\(${table}\\s*\\|\\|\\s*${variableName}\\)|${table}|${variableName})\\s*\\+\\s*["']\\.["']\\s*\\+\\s*` +
-          `${table}\\s*\\+\\s*["']\\.(chunk|entry)\\.js["']`,
+        `(?:\\(${table('fallbackNames')}\\s*\\|\\|\\s*${variableName}\\)|${table('names')}|${conditionalName}|${variableName})` +
+          `\\s*\\+\\s*["']\\.["']\\s*\\+\\s*${table('hashes')}\\s*\\+\\s*["']\\.(?<kind>chunk|entry)\\.js["']`,
       ),
-    );
+    )?.groups;
 
     if (hashMapMatch) {
-      const nameMap = parseObjectEntries(hashMapMatch[1] ?? hashMapMatch[2] ?? '');
-      const hashMap = parseObjectEntries(hashMapMatch[3]);
+      const { fallbackNames, names, name, leftId, rightId, hashes, kind } = hashMapMatch;
+      const nameMap = parseObjectEntries(fallbackNames ?? names ?? '');
+      if (name) nameMap.set(String(Number(leftId ?? rightId)), name);
+      const hashMap = parseObjectEntries(hashes);
 
       hashMap.forEach((chunkHash, chunkId) => {
-        entries.set(chunkId, `${nameMap.get(chunkId) || chunkId}.${chunkHash}.${hashMapMatch[4]}.js`);
+        entries.set(chunkId, `${nameMap.get(chunkId) || chunkId}.${chunkHash}.${kind}.js`);
       });
     }
 
@@ -69,13 +75,14 @@ function parseJsFilenameMaps(runtimeCode) {
 function parseCssFilenameMap(runtimeCode) {
   const maps = [];
   const reg =
-    /\.miniCssF\s*=\s*([a-zA-Z_$][\w$]*)\s*=>\s*(?:["']{2}\s*\+\s*)?\(?\s*\{([\s\S]*?)\}\)?\[\1\]\s*\+\s*["']\.css["']/g;
+    /\.miniCssF\s*=\s*([a-zA-Z_$][\w$]*)\s*=>\s*(?:(\1\s*\+\s*["']\.["']\s*\+\s*)|["']{2}\s*\+\s*)?\(?\s*\{([\s\S]*?)\}\)?\[\1\]\s*\+\s*["']\.css["']/g;
   let match;
 
   while ((match = reg.exec(runtimeCode))) {
-    const entries = parseObjectEntries(match[2]);
-
-    maps.push(new Map([...entries].map(([chunkId, cssHash]) => [chunkId, `${cssHash}.css`])));
+    const includesId = Boolean(match[2]);
+    const entries = parseObjectEntries(match[3]);
+    entries.forEach((hash, id) => entries.set(id, includesId ? `${id}.${hash}.css` : `${hash}.css`));
+    maps.push(entries);
   }
 
   return maps;

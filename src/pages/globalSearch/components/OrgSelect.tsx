@@ -31,11 +31,18 @@ const OrgSelectCon = styled.div`
 
 const ALL_ORG = { companyName: _l('全部组织'), projectId: 'all' };
 
-export default function OrgSelect(props) {
+type Org = (typeof md.global.Account.projects)[number];
+export default function OrgSelect(props: {
+  currentProjectId?: string | undefined;
+  needAll?: boolean | undefined;
+  onChange: (projectId: Org['projectId']) => void;
+  style?: React.CSSProperties | undefined;
+  filterFucntion?: ((org: Org) => unknown) | undefined;
+}) {
   const { currentProjectId, needAll = false, onChange, style = {}, filterFucntion = l => l } = props;
 
   const [orgList, setOrgList] = useState(md.global.Account.projects || []);
-  const [selected, setSelected] = useState(undefined);
+  const [selected, setSelected] = useState<Org | undefined>(undefined);
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [visible, setVisible] = useState(false);
 
@@ -51,7 +58,7 @@ export default function OrgSelect(props) {
     setSelected(_.find(orgList, { projectId: current }) || ALL_ORG);
   }, [currentProjectId]);
 
-  const onClick = item => {
+  const onClick = (item: Org) => {
     setSelected(item);
     setVisible(false);
     onChange(item.projectId);

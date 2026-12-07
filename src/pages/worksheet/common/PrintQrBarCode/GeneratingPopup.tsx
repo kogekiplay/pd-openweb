@@ -107,7 +107,22 @@ const Embed = styled.div`
   ${({ loading }) => (loading ? 'display: none;' : '')}
 `;
 
-export default function GeneratingPopup(props) {
+interface GeneratingPopupProps {
+  zIndex?: number | undefined;
+  name?: string | undefined;
+  loading?: boolean | undefined;
+  loadingText?: string | undefined;
+  embedUrl?: string | undefined;
+  allowLoadMore?: boolean | undefined;
+  pageIndex?: number | undefined;
+  pageSize?: number | undefined;
+  count?: number | undefined;
+  onPrev?: (() => void) | undefined;
+  onNext?: (() => void) | undefined;
+  onClose?: ((event?: unknown) => void) | undefined;
+}
+
+export default function GeneratingPopup(props: GeneratingPopupProps) {
   const {
     name = _l('打印'),
     loading,
@@ -174,7 +189,7 @@ export default function GeneratingPopup(props) {
           <PrintButton
             onClick={() => {
               try {
-                embedRef.current.querySelector('iframe').contentWindow.print();
+                embedRef.current!.querySelector('iframe')!.contentWindow!.print();
               } catch (e) {
                 console.error(e);
               }

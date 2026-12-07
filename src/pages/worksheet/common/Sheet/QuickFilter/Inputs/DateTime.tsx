@@ -276,7 +276,7 @@ export default function DateTime(props) {
               onVisibleChange={setActive}
             />
           ) : (
-            <span className="mLeft8" style={{ color: 'red' }}>
+            <span className="mLeft8" style={{ color: 'var(--color-error-text)' }}>
               {_l('已删除')}
             </span>
           ))}

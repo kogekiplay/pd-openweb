@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useClickAway } from 'react-use';
 import { isEmpty } from 'lodash';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { SelectFieldsWrap } from '../../styled';
 import { getIconByType } from '../../util';
 import type { FormControl } from 'src/utils/controlTypes';
@@ -27,7 +28,7 @@ export default function SelectControl({
     <SelectFieldsWrap ref={ref} className={className}>
       {searchable && (
         <div className="search" onClick={e => e.stopPropagation()}>
-          <i className="icon-search textTertiary" />
+          <Icon icon="search" className="textTertiary" />
           <input
             name="selectControl"
             autoComplete="off"
@@ -51,7 +52,7 @@ export default function SelectControl({
                   onClick(item);
                 }}
               >
-                <i className={`icon-${getIconByType(item.type)}`}></i>
+                <Icon icon={getIconByType(item.type)} />
                 {item.controlName}
               </li>
             ))}

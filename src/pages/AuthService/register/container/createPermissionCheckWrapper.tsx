@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import registerAjax from 'src/api/register';
 
 const Abnormal = styled.div`
@@ -12,7 +13,7 @@ const Abnormal = styled.div`
   height: 450px;
   font-size: 15px;
   color: var(--color-text-title);
-  > i {
+  > .Icon {
     font-size: 66px;
     color: var(--color-warning);
   }
@@ -47,7 +48,7 @@ export default function createPermissionCheckWrapper<Props extends object>(Comp:
     if (error) {
       return (
         <Abnormal>
-          <i className="icon-error1"></i>
+          <Icon icon="error1" />
           <div className="mTop10">{error}</div>
         </Abnormal>
       );

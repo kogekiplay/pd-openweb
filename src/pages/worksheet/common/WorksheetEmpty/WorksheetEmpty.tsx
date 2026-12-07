@@ -30,14 +30,14 @@ class WorksheetEmpty extends Component<any, WorksheetEmptyState> {
   static override propTypes = {
     dispatch: PropTypes.func,
   };
-  constructor(props) {
+  constructor(props: WorksheetEmpty['props']) {
     super(props);
     this.state = {
       createType: '',
       flag: true,
     };
   }
-  handleCreate = (type, args) => {
+  handleCreate = (type: number, args: object) => {
     const { appId, groupId, createAppItem } = this.props;
     createAppItem({
       appId,
@@ -180,7 +180,7 @@ class WorksheetEmpty extends Component<any, WorksheetEmptyState> {
               appId={appId}
               projectId={projectId}
               refreshPage={() =>
-                this.props.getSheetList({
+                (this.props as typeof this.props & { getSheetList: (request: { appId: string; appSectionId: string }) => void }).getSheetList({
                   appId,
                   appSectionId: groupId,
                 })

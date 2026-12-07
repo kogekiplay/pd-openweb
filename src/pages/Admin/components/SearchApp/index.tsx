@@ -7,7 +7,14 @@ import appManagementAjax from 'src/api/appManagement';
 const PAGE_SIZE = 50;
 
 export default function SearchApp({ projectId, className, mode, onChange = () => {} }: { projectId?: string | undefined; className?: string; [key: string]: any }) {
-  const [state, setState] = useSetState({
+  const [state, setState] = useSetState<{
+    appList: { label: string | undefined; value: string | undefined }[];
+    pageIndex: number;
+    keyword: string;
+    isMoreApp: boolean;
+    loadingApp: boolean;
+    appId: string | string[] | undefined;
+  }>({
     appList: [],
     pageIndex: 1,
     keyword: '',
@@ -16,11 +23,11 @@ export default function SearchApp({ projectId, className, mode, onChange = () =>
     appId: undefined,
   });
   const { appList, pageIndex, keyword, isMoreApp, loadingApp, appId } = state;
-  const appPromiseRef = useRef<ApiResult | null>(null);
+  const appPromiseRef = useRef<ReturnType<typeof appManagementAjax.getAppsByProject> | null>(null);
   let extra = {};
 
   const getAppList = useCallback(
-    (params: Record<string, any> = {}) => {
+    (params: { pageIndex?: number | undefined; keyword?: string | undefined } = {}) => {
       if (appPromiseRef.current && appPromiseRef.current.abort) {
         appPromiseRef.current.abort();
       }
@@ -66,8 +73,8 @@ export default function SearchApp({ projectId, className, mode, onChange = () =>
   );
 
   const handleScroll = useCallback(
-    e => {
-      const { scrollTop, scrollHeight, offsetHeight } = e.target;
+    (e: import('react').UIEvent<HTMLElement>) => {
+      const { scrollTop, scrollHeight, offsetHeight } = e.target as HTMLElement;
 
       if (scrollTop + offsetHeight >= scrollHeight - 5 && isMoreApp && !loadingApp) {
         getAppList();
@@ -88,7 +95,7 @@ export default function SearchApp({ projectId, className, mode, onChange = () =>
       <Select
         className={`mdAntSelect ${className}`}
         placeholder={_l('全部应用')}
-        showSearch={{ filterOption: (input, option) => option.label.toLowerCase().includes(input.toLowerCase()), onSearch: debouncedSearch }}
+        showSearch={{ filterOption: (input, option) => option!.label!.toLowerCase().includes(input.toLowerCase()), onSearch: debouncedSearch }}
         allowClear
         suffixIcon={null}
         value={appId}

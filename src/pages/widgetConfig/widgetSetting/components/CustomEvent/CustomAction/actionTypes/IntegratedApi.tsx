@@ -9,15 +9,15 @@ import ApiSearchConfig from '../../../ApiSearchConfig';
 import { CustomActionWrap } from '../../style';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function IntegratedApi(props) {
-  const { actionData = {}, data, handleOk, fromCustomFilter, allControls = [] }: { allControls: FormControl[]; [key: string]: any } = props;
+export default function IntegratedApi(props: { allControls?: FormControl[]; [key: string]: any }) {
+  const { actionData = {}, data, handleOk, fromCustomFilter, allControls = [] } = props;
   const [{ advancedSetting, dataSource, filterItems, visible }, setState] = useSetState({
     advancedSetting: actionData.advancedSetting || {},
     filterItems: actionData.filterItems || [],
     dataSource: actionData.dataSource || '',
     visible: true,
   });
-  const [requestControls, setControls] = useState([]);
+  const [requestControls, setControls] = useState<FormControl[]>([]);
 
   useEffect(() => {
     setState({
@@ -73,8 +73,8 @@ export default function IntegratedApi(props) {
           fromCustomEventApi={true}
           setControls={setControls}
           data={{ ...data, type: 49, advancedSetting, dataSource, filterItems }}
-          handleFilters={value => setState({ filterItems: value })}
-          onChange={newData => {
+          handleFilters={(value: typeof filterItems) => setState({ filterItems: value })}
+          onChange={(newData: Partial<{ advancedSetting: typeof advancedSetting; dataSource: string; filterItems: typeof filterItems }>) => {
             setState({
               advancedSetting: {
                 ..._.pick(newData.advancedSetting, ['requestmap', 'responsemap', 'authaccount']),

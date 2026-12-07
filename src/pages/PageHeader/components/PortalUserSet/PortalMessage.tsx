@@ -44,8 +44,8 @@ const Wrap = styled.div`
 `;
 
 // connect 包过、会收到 dispatch；socketEvent 里的函数用 .call(this) 调，要求 this.props.dispatch 存在
-class PortalMessage extends Component<{ dispatch: AppDispatch; [key: string]: any }, any> {
-  constructor(props) {
+class PortalMessage extends Component<{ dispatch: AppDispatch; sessionList?: RootState['chat']['sessionList']; [key: string]: any }, any> {
+  constructor(props: PortalMessage['props']) {
     super(props);
     this.state = {
       count: 0,
@@ -57,15 +57,15 @@ class PortalMessage extends Component<{ dispatch: AppDispatch; [key: string]: an
     this.getChatCount();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: PortalMessage['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       const { sessionList = [] } = this.props;
-      const count = ((Array.isArray(sessionList) ? sessionList : []).find(o => o.value === 'worksheet') || {}).count;
+      const count = ((Array.isArray(sessionList) ? sessionList : []).find((o: RootState['chat']['sessionList'][number]) => o.value === 'worksheet') || {}).count;
       const countProps = (
-        (Array.isArray(prevProps.sessionList) ? prevProps.sessionList : []).find(o => o.value === 'worksheet') || {}
+        (Array.isArray(prevProps.sessionList) ? prevProps.sessionList : []).find((o: RootState['chat']['sessionList'][number]) => o.value === 'worksheet') || {}
       ).count;
 
-      if (count > 0 && countProps !== count) {
+      if (count! > 0 && countProps !== count) {
         this.setState({
           count,
         });
@@ -78,11 +78,11 @@ class PortalMessage extends Component<{ dispatch: AppDispatch; [key: string]: an
         pageIndex: 1,
         pageSize: 100,
       })
-      .then(sessionList => {
+      .then((sessionList: RootState['chat']['sessionList']) => {
         const count = ((Array.isArray(sessionList) ? sessionList : []).find(o => o && o.value === 'worksheet') || {})
           .count;
 
-        if (count > 0) {
+        if (count! > 0) {
           this.setState({
             count,
           });
@@ -123,7 +123,7 @@ class PortalMessage extends Component<{ dispatch: AppDispatch; [key: string]: an
   }
 }
 export default connect((state: RootState) => {
-  const { currentSession, visible, sessionList } = state.chat;
+  const { currentSession, visible, sessionList } = state.chat as RootState['chat'] & { visible?: boolean };
   return {
     currentSession,
     visible,

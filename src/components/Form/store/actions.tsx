@@ -1,6 +1,4 @@
-import { Dialog as MobileDialog } from 'antd-mobile';
 import _, { isEmpty } from 'lodash';
-import { Dialog } from 'ming-ui';
 import sheetAjax from 'src/api/worksheet';
 import { formatSearchConfigs } from 'src/pages/widgetConfig/util';
 import { getExpandWidgetIdsMap } from 'src/pages/widgetConfig/widgetSetting/components/SplitLineConfig/config';
@@ -10,7 +8,7 @@ import { isChildTableStore } from 'src/utils/subListStoreTypes';
 import { replaceRulesTranslateInfo } from 'src/utils/translate';
 import { FORM_ERROR_TYPE, FROM } from '../core/config';
 import { getSubListErrorOfStore } from '../core/DataFormatBase';
-import { dealCustomEvent } from '../core/customEvent';
+import { dispatchCustomEvents } from '../core/customEventTypes';
 import { checkAllValueAvailable, checkRequired, getRuleErrorInfo } from '../core/formUtils';
 import { mergeFormDataWidthSystem, replaceStr } from '../core/formUtils/helper';
 import { updateRulesData } from '../core/formUtils/updateRulesData';
@@ -282,10 +280,9 @@ export const updateErrorStateAction = (
 /**
  * 提交错误信息弹层
  */
-export const errorDialog = (errors: string[]) => {
-  const isMobile = browserIsMobile();
-
-  if (isMobile) {
+export const errorDialog = async (errors: string[]) => {
+  if (browserIsMobile()) {
+    const { Dialog: MobileDialog } = await import('antd-mobile');
     MobileDialog.alert({
       content: (
         <div>
@@ -299,6 +296,7 @@ export const errorDialog = (errors: string[]) => {
       confirmText: _l('取消'),
     });
   } else {
+    const { default: Dialog } = await import('ming-ui/components/Dialog');
     Dialog.confirm({
       className: 'ruleErrorMsgDialog',
       title: <span className="Bold Font17 Red">{_l('错误提示')}</span>,
@@ -584,7 +582,7 @@ export const submitFormDataAction = (
 
       // 后端校验隐藏字段报错
       if (hideControlErrors.length > 0) {
-        errorDialog(hideControlErrors);
+        void errorDialog(hideControlErrors).catch(console.error);
       }
 
       updateErrorItemsAction(dispatch, serviceError);
@@ -685,7 +683,8 @@ export const handleChangeAction = (
  */
 export const triggerCustomEventAction = (
   dispatch: StoreDispatch,
-  { params, props, getState, dataFormat, updateRenderData, handleChange }: TriggerEventAction,
+  { params, props, getState, dataFormat, updateRenderData, handleChange, isCurrent = () => true }:
+    TriggerEventAction & { isCurrent?: () => boolean },
 ) => {
   const { systemControlData = [], handleEventPermission = () => {}, from, tabControlProp = {} } = props;
   const { searchConfig = [], renderData = [] } = getState();
@@ -726,7 +725,10 @@ export const triggerCustomEventAction = (
       }
     },
   };
-  dealCustomEvent(customProps);
+  dispatchCustomEvents(customProps, async event => {
+    const { runCustomEvent } = await import('../core/customEvent');
+    if (isCurrent()) await runCustomEvent(customProps, event);
+  }, dispatch);
 };
 
 /**

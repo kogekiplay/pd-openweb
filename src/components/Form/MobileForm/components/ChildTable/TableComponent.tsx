@@ -6,6 +6,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import MobileCardCellControl from 'src/components/MobileCardCellControls/MobileCardCellControl';
 import * as actions from 'src/pages/worksheet/components/ChildTable/redux/actions';
 import { getControlStyles } from 'src/utils/control';
@@ -450,7 +451,7 @@ export function TableComponent(props) {
                       onDelete(record.rowid);
                     }}
                   >
-                    <i className="icon icon-trash Font16 Red"></i>
+                    <Icon icon="trash" className="Font16 Red" />
                   </div>
                 ) : null;
               }

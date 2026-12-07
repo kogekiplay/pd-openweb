@@ -28,7 +28,7 @@ const LayoutContent = styled.div`
 const { appId, reportId, getFilters } = getRequest();
 
 class MobileChart extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: MobileChart['props']) {
     super(props);
     this.state = {
       loading: true,
@@ -57,10 +57,10 @@ class MobileChart extends React.Component<any, any> {
         .getApp({
           appId,
           getLang: true,
-        })
+        } as Parameters<typeof homeAppApi.getApp>[0])
         .then(async data => {
           const { langInfo } = data;
-          window.appInfo = data;
+          (window as Window & { appInfo?: ApiPayload }).appInfo = data;
           if (langInfo && langInfo.appLangId && langInfo.version !== window[`langVersion-${appId}`]) {
             const lang = await appManagementApi.getAppLangDetail({
               projectId: data.projectId,
@@ -102,6 +102,6 @@ class MobileChart extends React.Component<any, any> {
 }
 
 const Comp = preall(MobileChart, { allowNotLogin: false });
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(<Comp />);

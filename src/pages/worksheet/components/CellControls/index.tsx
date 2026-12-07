@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import { RELATE_RECORD_SHOW_TYPE, ROW_HEIGHT } from 'worksheet/constants/enum';
 import { WORKSHEETTABLE_FROM_MODULE } from 'worksheet/constants/enum';
 import { FORM_ERROR_TYPE_TEXT } from 'src/components/Form/core/config';
-import DataFormat from 'src/components/Form/core/DataFormat';
+import DataFormat, { needsDataFormatPreparation, prepareDataFormat } from 'src/components/Form/core/DataFormatBase';
 import { onValidator } from 'src/components/Form/core/formUtils';
 import 'src/components/Form/DesktopForm/style.less';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
@@ -194,6 +194,7 @@ export default class CellControl extends React.Component<any, any> {
   }
 
   override componentWillUnmount() {
+    this.editRequest++;
     this.handleRegisterRef(this.props.registerRef, undefined);
   }
 
@@ -202,6 +203,13 @@ export default class CellControl extends React.Component<any, any> {
   }
 
   cell = React.createRef();
+  private editRequest = 0;
+
+  private getRowControls(): FormControl[] {
+    const { rowFormData, cell } = this.props;
+    const controls = _.isFunction(rowFormData) ? rowFormData() : rowFormData;
+    return Array.isArray(controls) && controls.length ? controls : cell ? [cell] : [];
+  }
 
   get error() {
     return this.state.error || this.props.error;
@@ -358,15 +366,15 @@ export default class CellControl extends React.Component<any, any> {
 
     let rowForCheckRule = { ...row, [cell.controlId]: value };
 
-    try {
-      const tempRow = new DataFormat({
-        projectId,
-        data: _.isFunction(rowFormData) ? rowFormData() : rowFormData,
-      });
-      tempRow.updateDataSource({ controlId: cell.controlId, value });
-      rowForCheckRule = [{}, ...tempRow.data].reduce((a = {}, b = {}) => Object.assign(a, { [b.controlId]: b.value }));
-    } catch (err) {
-      console.log(err);
+    const controls = this.getRowControls();
+    if (!needsDataFormatPreparation(controls)) {
+      try {
+        const tempRow = new DataFormat({ projectId, data: controls });
+        tempRow.updateDataSource({ controlId: cell.controlId, value });
+        rowForCheckRule = [{}, ...tempRow.data].reduce((a = {}, b = {}) => Object.assign(a, { [b.controlId]: b.value }));
+      } catch (err) {
+        console.log(err);
+      }
     }
 
     const ruleError = checkRulesErrorOfControl({
@@ -440,7 +448,7 @@ export default class CellControl extends React.Component<any, any> {
   };
 
   handleTableKeyDown = (e, cache) => {
-    const { tableType, cell, onClick, tableFromModule } = this.props;
+    const { cell, onClick, tableFromModule } = this.props;
     const { isediting } = this.state;
     const haveEditingStatus = this.haveEditingStatus(cell);
     const key = String(e.key || '');
@@ -490,10 +498,6 @@ export default class CellControl extends React.Component<any, any> {
         if (this.editable && haveEditingStatus && !isediting) {
           this.handleUpdateEditing(true);
           e.preventDefault();
-          if (tableType === 'classic') {
-            cache.hasEditingCell = true;
-            window.hasEditingCell = true;
-          }
         }
 
         if (
@@ -544,6 +548,19 @@ export default class CellControl extends React.Component<any, any> {
 
   handleUpdateEditing = (isediting: boolean, cb = () => {}, options: Record<string, any> = {}) => {
     if (isediting && !this.editable) {
+      return;
+    }
+
+    const request = ++this.editRequest;
+    const { cell: currentCell, row: currentRow, worksheetId } = this.props;
+    const prepare = isediting && !this.props['disableValidate'] && prepareDataFormat(this.getRowControls());
+    if (prepare) {
+      const isCurrent = () => request === this.editRequest && worksheetId === this.props['worksheetId'] &&
+        currentCell.controlId === this.props['cell'].controlId && currentRow?.rowid === this.props['row']?.rowid;
+      void prepare.then(
+        () => { if (isCurrent()) this.handleUpdateEditing(isediting, cb, options); },
+        () => { if (isCurrent()) alert(_l('加载失败，请重试'), 2); },
+      );
       return;
     }
 
@@ -610,7 +627,7 @@ export default class CellControl extends React.Component<any, any> {
       }
     }
 
-    if (isediting && !cellFullVisible.fullvisible) {
+    if (cellFullVisible && !cellFullVisible.fullvisible) {
       let newPos: { left?: number; top?: number } = {};
 
       if (_.isNumber(cellFullVisible.newLeft)) {
@@ -622,7 +639,7 @@ export default class CellControl extends React.Component<any, any> {
       }
 
       scrollTo(newPos);
-      setTimeout(run, 10);
+      setTimeout(() => { if (request === this.editRequest) run(); }, 10);
       return;
     }
 

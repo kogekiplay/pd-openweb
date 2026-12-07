@@ -40,7 +40,20 @@ const SplitBtn = styled.div`
   }
 `;
 
-export default function SectionTableNav(props) {
+type SectionTableNavProps = Omit<Parameters<typeof renderTabs>[0], 'widgetStyle' | 'controls'> & {
+  widgetStyle?: object | undefined;
+  controls?: import('src/utils/controlTypes').FormControl[] | undefined;
+  version?: number | undefined;
+  style?: import('react').CSSProperties | undefined;
+  sideVisible?: boolean | undefined;
+  formWidth?: number | undefined;
+  showSplitIcon?: boolean | undefined;
+  isSplit?: boolean | undefined;
+  setSplit?: ((split: boolean) => void) | undefined;
+  children?: import('react').ReactNode;
+};
+
+export default function SectionTableNav(props: SectionTableNavProps) {
   const { style = {}, sideVisible, formWidth, showSplitIcon, isSplit, setSplit } = props;
   const tabConRef = useRef<HTMLDivElement>(null);
   const [clientWidth = 0, setClientWidth] = useState<number | undefined>();
@@ -65,15 +78,15 @@ export default function SectionTableNav(props) {
   useEffect(() => {
     // setScrollWidth(tabConRef.current.scrollWidth);
     // children 的静态类型是 Element（没有 offsetWidth）；这里装的都是真实 HTML 元素
-    const newScrollWidth = _.sum([...tabConRef.current.children].map(a => (a as HTMLElement).offsetWidth));
+    const newScrollWidth = _.sum([...tabConRef.current!.children].map(a => (a as HTMLElement).offsetWidth));
 
     if (newScrollWidth) {
       setScrollWidth(newScrollWidth);
-      if (tabConRef.current.clientWidth < newScrollWidth) {
-        setClientWidth(tabConRef.current.clientWidth - 36);
+      if (tabConRef.current!.clientWidth < newScrollWidth) {
+        setClientWidth(tabConRef.current!.clientWidth - 36);
         setScrollBtnVisible(true);
       } else {
-        setClientWidth(tabConRef.current.clientWidth);
+        setClientWidth(tabConRef.current!.clientWidth);
         setScrollBtnVisible(false);
       }
     }
@@ -96,7 +109,7 @@ export default function SectionTableNav(props) {
           animate={{ marginLeft: -1 * scrollLeft }}
           transition={SPRING_DEFAULT}
         />
-        {renderTabs(props)}
+        {renderTabs(props as Parameters<typeof renderTabs>[0])}
       </TabCon>
       {scrollBtnVisible && (
         <ScrollBtn>
@@ -121,7 +134,7 @@ export default function SectionTableNav(props) {
               <Icon
                 icon={isSplit ? 'call_to_action_off' : 'call_to_action_on'}
                 className="Font20 textTertiary Hand hoverColorPrimary"
-                onClick={() => setSplit(!isSplit)}
+                onClick={() => setSplit!(!isSplit)}
               />
             </span>
           </Tooltip>

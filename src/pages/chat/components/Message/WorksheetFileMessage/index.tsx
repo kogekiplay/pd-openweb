@@ -13,12 +13,18 @@ interface WorksheetFileMessageState {
 }
 
 export default class WorksheetFileMessage extends Component<WorksheetFileMessageProps, WorksheetFileMessageState> {
+  private mounted = false;
+
   constructor(props: WorksheetFileMessageProps) {
     super(props);
     this.state = {};
   }
   override componentDidMount() {
+    this.mounted = true;
     this.loadFrom();
+  }
+  override componentWillUnmount() {
+    this.mounted = false;
   }
   handleOpenWorksheet() {
     const { card } = this.props.message;
@@ -45,13 +51,11 @@ export default class WorksheetFileMessage extends Component<WorksheetFileMessage
 
     Promise.all([promise])
       .then(name => {
-        this.setState({ from: name });
+        if (this.mounted) this.setState({ from: name });
       })
-      .catch(() =>
-        this.setState({
-          from: _l('应用'),
-        }),
-      );
+      .catch(() => {
+        if (this.mounted) this.setState({ from: _l('应用') });
+      });
   }
   override render() {
     const { card } = this.props.message;

@@ -20,7 +20,27 @@ const InputWrap = styled.div`
   }
 `;
 
-function WithdrawReimburseDialog(props) {
+interface Props {
+  amount?: string | number | undefined;
+  projectId?: string | undefined;
+  type?: string | undefined;
+  title?: React.ReactNode;
+  okText?: string | undefined;
+  buttonType?: React.ComponentProps<typeof Dialog>['buttonType'];
+  label?: string | undefined;
+  desc?: React.ReactNode;
+  max?: number | string | undefined;
+  min?: number | undefined;
+  viewId?: string | undefined;
+  refundSourceType?: string | number | undefined;
+  cancelPasswordVerify?: boolean | undefined;
+  orderInfo?: { merchantNo?: string; orderId?: string; merchantOrderId?: string; taxAmount?: number; description?: string } | undefined;
+  onCancel?: (() => void) | undefined;
+  updateList?: (() => void) | undefined;
+  updateStatus?: ((status: boolean) => void) | undefined;
+}
+
+function WithdrawReimburseDialog(props: Props) {
   const {
     projectId,
     type,
@@ -54,7 +74,7 @@ function WithdrawReimburseDialog(props) {
         merchantNo,
         orderId,
         merchantOrderId,
-        amount: +amount,
+        amount: +amount!,
         taxFee: taxAmount,
         description,
         refundSourceType,
@@ -78,7 +98,7 @@ function WithdrawReimburseDialog(props) {
       // 校验是否有申请中的发票，如果存在，则提示
       refundSourceType === 1
         ? onRefund()
-        : merchantInvoiceApi.isTipsForRefund({ orderId, refundAmount: +amount }).then(res => {
+        : merchantInvoiceApi.isTipsForRefund({ orderId, refundAmount: +amount! }).then(res => {
             if (res) {
               Dialog.confirm({
                 title: _l('确认继续退款？'),
@@ -93,7 +113,7 @@ function WithdrawReimburseDialog(props) {
           });
     } else {
       // 提现
-      paymentAjax.applyWithDraw({ projectId, merchantNo, amount: +amount, description }).then(res => {
+      paymentAjax.applyWithDraw({ projectId, merchantNo, amount: +amount!, description }).then(res => {
         if (res) {
           setTimeout(updateList, 1000);
           alert(_l('提现成功'));
@@ -128,7 +148,7 @@ function WithdrawReimburseDialog(props) {
           return;
         }
 
-        if (Number(amount) > max) {
+        if (Number(amount) > (max as number)) {
           alert(type === 'reimburse' ? _l('金额大于可退款额，请重新输入') : _l('金额大于可提现额，请重新输入'), 2);
           return;
         }
@@ -159,7 +179,7 @@ function WithdrawReimburseDialog(props) {
               ? undefined
               : type === 'reimburse'
                 ? _l('最多可退款%0元', max)
-                : _l('最多可提现%0元', max > 0 ? max : 0)
+                : _l('最多可提现%0元', (max as number) > 0 ? max : 0)
           }
           onChange={value => {
             let val = value
@@ -187,7 +207,7 @@ function WithdrawReimburseDialog(props) {
           }}
           onFocus={() => setIsFocus(true)}
         />
-        <div className="Hand colorPrimary Hover_51" onClick={() => setAmount(max > 0 ? max : 0)}>
+        <div className="Hand colorPrimary Hover_51" onClick={() => setAmount((max as number) > 0 ? max : 0)}>
           {type === 'reimburse' ? _l('全部退款') : _l('全部提现')}
         </div>
       </InputWrap>
@@ -196,4 +216,4 @@ function WithdrawReimburseDialog(props) {
   );
 }
 
-export default props => FunctionWrap(WithdrawReimburseDialog, props);
+export default (props: Props) => FunctionWrap(WithdrawReimburseDialog, props);

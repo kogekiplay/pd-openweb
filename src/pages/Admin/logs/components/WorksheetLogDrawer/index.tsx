@@ -9,16 +9,26 @@ import { getTranslateInfo } from 'src/utils/app';
 import WorksheetLog from './WorksheetLog';
 import './index.less';
 
-export default function WorksheetLogDrawer(props) {
+interface WorksheetLogDrawerProps {
+  visible?: boolean | undefined;
+  appId: string;
+  projectId?: string | undefined;
+  selectWorksheetId?: string | undefined;
+  onClose?: (() => void) | undefined;
+}
+
+type WorksheetListItem = Awaited<ReturnType<typeof homeAppAjax.getWorksheetsByAppId>>[number];
+
+export default function WorksheetLogDrawer(props: WorksheetLogDrawerProps) {
   const { visible, appId, onClose = () => {} } = props;
   const worksheetListRef = useRef<HTMLDivElement | null>(null);
   const [{ worksheetLoading, worksheetList, selectWorksheetId, searchValue, searchWorksheetList }, setData] =
     useSetState({
       worksheetLoading: true,
-      worksheetList: [],
-      selectWorksheetId: '',
+      worksheetList: [] as WorksheetListItem[],
+      selectWorksheetId: '' as string | undefined,
       searchValue: '',
-      searchWorksheetList: [],
+      searchWorksheetList: [] as WorksheetListItem[],
     });
 
   const getWorksheets = () => {
@@ -47,7 +57,7 @@ export default function WorksheetLogDrawer(props) {
 
   const handleSearch = (val: string) => {
     const searchValue = _.trim(val);
-    const list = worksheetList.filter(item => item.workSheetName.toLowerCase().includes(searchValue.toLowerCase()));
+    const list = worksheetList.filter(item => item.workSheetName!.toLowerCase().includes(searchValue.toLowerCase()));
     setData({ searchWorksheetList: list, selectWorksheetId: _.get(list, '[0].workSheetId'), searchValue: val });
   };
 
@@ -58,7 +68,7 @@ export default function WorksheetLogDrawer(props) {
   useEffect(() => {
     if (!!props.selectWorksheetId && worksheetListRef) {
       const index = _.findIndex(worksheetList, v => v.workSheetId === props.selectWorksheetId);
-      worksheetListRef.current.scrollTop = index * 36;
+      worksheetListRef.current!.scrollTop = index * 36;
     }
   }, [worksheetList]);
 

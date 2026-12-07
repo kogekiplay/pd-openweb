@@ -3,6 +3,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { dealMaskValue } from 'src/pages/widgetConfig/widgetSetting/components/WidgetSecurity/util';
 import { accAdd, accDiv, accMul, accSub } from 'src/utils/common';
 import { formatNumberThousand, formatStrZero, toFixed } from 'src/utils/control';
@@ -212,7 +213,7 @@ const Numeric = props => {
         type={type}
         onClick={() => handleControl(type === 'subtract' ? 'subtract' : 'add')}
       >
-        <i className={`icon icon-${type === 'subtract' ? 'minus' : 'add1'}`} />
+        <Icon icon={type === 'subtract' ? 'minus' : 'add1'} />
       </MobileAction>
     );
   };

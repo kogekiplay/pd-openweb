@@ -5,7 +5,14 @@ import { Dropdown, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { getControlTypeName } from '../../../utils';
 
-export default function ({ controls, selectedIds, placeholder = _l('请选择'), updateSource }) {
+interface SelectFieldsProps {
+  controls?: ReadonlyArray<import('src/utils/controlTypes').FormControl> | undefined;
+  selectedIds: string[];
+  placeholder?: string | undefined;
+  updateSource: (ids: string[]) => void;
+}
+
+export default function ({ controls, selectedIds, placeholder = _l('请选择'), updateSource }: SelectFieldsProps) {
   const list = (controls || []).map(item => {
     return {
       text: (
@@ -21,7 +28,7 @@ export default function ({ controls, selectedIds, placeholder = _l('请选择'),
   });
 
   return (
-    <Dropdown
+    <Dropdown<string | number>
       className="flowDropdown mTop10 flowDropdownMoreSelect"
       selectClose={false}
       data={list}
@@ -29,13 +36,13 @@ export default function ({ controls, selectedIds, placeholder = _l('请选择'),
       border
       openSearch
       placeholder={placeholder}
-      onChange={value => updateSource(selectedIds.concat(value))}
+      onChange={value => updateSource(selectedIds.concat(value as string))}
       disabledClickElement=".ant-tooltip"
       renderTitle={() =>
         !!selectedIds.length && (
           <ul className="tagWrap">
             {selectedIds.map(id => {
-              const control = _.find(controls, item => item.controlId === id);
+              const control = _.find(controls!, item => item.controlId === id);
 
               return (
                 <li key={id} className={cx('tagItem flexRow', { error: !control })}>
@@ -46,7 +53,7 @@ export default function ({ controls, selectedIds, placeholder = _l('请选择'),
                     className="delTag"
                     onClick={e => {
                       e.stopPropagation();
-                      const ids = [].concat(selectedIds);
+                      const ids = ([] as string[]).concat(selectedIds);
 
                       _.remove(ids, item => item === id);
                       updateSource(ids);

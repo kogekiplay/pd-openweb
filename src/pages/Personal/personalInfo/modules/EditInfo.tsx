@@ -5,8 +5,15 @@ import RegExpValidator from 'src/utils/expression';
 import common from '../../common';
 import './index.less';
 
-export default class EditInfo extends React.Component<any, any> {
-  constructor(props) {
+type ContactInfo = { weiXin?: string | undefined; snsLinkedin?: string | undefined; snsSina?: string | undefined };
+interface Props {
+  baseInfo?: ContactInfo | undefined;
+  updateValue: (value: ContactInfo) => void;
+  closeDialog: () => void;
+}
+
+export default class EditInfo extends React.Component<Props, { baseInfo: ContactInfo }> {
+  constructor(props: Props) {
     super(props);
     this.state = {
       baseInfo: this.props.baseInfo || {},

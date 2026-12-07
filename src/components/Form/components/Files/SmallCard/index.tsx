@@ -8,7 +8,14 @@ import ResetNamePopup from '../ResetNamePopup';
 import { handleDownload, handleShare, loadImage } from '../utils';
 import './index.less';
 
-const SmallCard = props => {
+interface CardProps {
+  isPicture?: boolean | undefined;
+  attachmentContext?: Parameters<typeof handleShare>[2];
+  onTriggerMore?: (file: ApiPayload) => void;
+  [key: string]: ApiPayload;
+}
+
+const SmallCard = (props: CardProps) => {
   const { data, isMobile, isDeleteFile, wpsEditUrl, allowEditName, recordId, controlId, masterData, isSubListFile } =
     props;
   const { allowShare, allowDownload, onDeleteMDFile, onOpenControlAttachmentInNewTab, onMDPreview, onAttachmentName } =
@@ -146,7 +153,7 @@ const SmallCard = props => {
     </Menu>
   );
 
-  const handlePreview = e => {
+  const handlePreview = (e: React.MouseEvent) => {
     e.stopPropagation();
     browse ? onMDPreview(data) : alert(_l('您权限不足，无法预览，请联系管理员或文件上传者'), 3);
   };
@@ -245,7 +252,7 @@ const SmallCard = props => {
                   popup={renderDropdownOverlay}
                   popupVisible={dropdownVisible}
                   onPopupVisibleChange={dropdownVisible => {
-                    dropdownVisible && !wpsEditUrl && props.onTriggerMore(data);
+                    dropdownVisible && !wpsEditUrl && props.onTriggerMore!(data);
                     setDropdownVisible(dropdownVisible);
                   }}
                   popupAlign={{
@@ -283,7 +290,7 @@ const SmallCard = props => {
   );
 };
 
-const NotSaveSmallCard = props => {
+const NotSaveSmallCard = (props: CardProps) => {
   const { data, isMobile } = props;
   const { onDeleteKCFile, onDeleteFile, onResetNameFile, onKCPreview, onPreview } = props;
   const { isKc, fileClassName, isPicture, fileSize, url, isUrlPreview } = props;
@@ -456,7 +463,7 @@ const NotSaveSmallCard = props => {
   );
 };
 
-export default props => {
+export default (props: CardProps) => {
   const { data, removeUploadingFile, ...otherProps } = props;
   const { isMdFile } = props;
 

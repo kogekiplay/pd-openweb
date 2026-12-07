@@ -58,14 +58,21 @@ function getDefaultValueOfMingoCache() {
   return {};
 }
 
-function Mingo(props) {
+interface MingoProps extends ReturnType<typeof mapStateToProps> {
+  mingoFixing?: boolean | undefined;
+  onFixing: (options: { saveStateToLocal?: boolean }) => void;
+  onClose: () => void;
+  drawerVisible?: boolean | undefined;
+}
+
+function Mingo(props: MingoProps) {
   const { mingoFixing, onFixing, onClose, drawerVisible, sheetList, worksheetInfo } = props;
   // 抽屉未固定时，从 MingoWelcome / 首页提交会经 SET_MINGO_FIXED|SET_MINGO_VISIBLE 触发固定，
   // 而固定/非固定分属 ToolbarDrawer 的 FixingWrap / Drawer 两个分支，会把 Mingo 整体重挂，
   // 旧实例 onStartTask 设的 isChatting/taskType 随之丢失。这里在新实例挂载时直接用 pendingTask
   // 初始化进入对应任务（如 CREATE_APP → Agent），让 Agent 接力读取 window.mingoInitialMessage 自动发起。
   const pendingStartTask = window.mingoPendingStartTask;
-  const [base, setBase] = useState(
+  const [base, setBase] = useState<MingoProps['base'] & { worksheetInfo?: MingoProps['worksheetInfo'] }>(
     pendingStartTask && pendingStartTask.base ? { ...props.base, ...pendingStartTask.base } : props.base,
   );
   const hadPendingTask = useRef(!!pendingStartTask);
@@ -93,7 +100,7 @@ function Mingo(props) {
   }, [defaultMingoCache.taskType]);
   const [, setCurrentChatId] = useState(null);
   // 新版 Agent 当前会话 id（由 ChatPanel 广播 SESSION_ACTIVE 得到）：供「新窗口打开」续接同一会话
-  const [agentSessionId, setAgentSessionId] = useState(null);
+  const [agentSessionId, setAgentSessionId] = useState<string | null>(null);
   const [taskInstanceKey, setTaskInstanceKey] = useState(0);
   const contentRef = useRef(null);
   const [taskType, setTaskType] = useState(
@@ -158,7 +165,7 @@ function Mingo(props) {
       handleMingoFixing();
     }
 
-    const handleAgentSessionActive = ({ sessionId } = {}) => sessionId && setAgentSessionId(sessionId);
+    const handleAgentSessionActive = ({ sessionId }: { sessionId?: string | undefined } = {}) => sessionId && setAgentSessionId(sessionId);
 
     emitter.on('SET_MINGO_FIXED', handleMingoFixing);
     window.addEventListener('popstate', handleClose);
@@ -174,7 +181,7 @@ function Mingo(props) {
     };
   }, []);
   useEffect(() => {
-    window.mingoFixing = mingoFixing;
+    (window as unknown as { mingoFixing: boolean | undefined }).mingoFixing = mingoFixing;
   }, [drawerVisible, mingoFixing]);
 
   if (!drawerVisible && !mingoFixing) {
@@ -200,7 +207,7 @@ function Mingo(props) {
                 mingoFixing ? { color: 'var(--color-text-title)' } : { color: 'var(--color-text-placeholder)' }
               }
               icon="set_top"
-              onClick={onFixing}
+              onClick={onFixing as import('react').MouseEventHandler<HTMLDivElement>}
             />
           )}
           {isChatting && (

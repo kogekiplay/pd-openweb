@@ -13,6 +13,11 @@ function actionIds(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
 }
 
+interface SubListChangeProps {
+  onChange: (...args: unknown[]) => void;
+  formItemId: string;
+}
+
 export default class SubList extends React.Component<any, any> {
   declare eventHelper: WidgetEventHelper;
   declare debounceChange: _.DebouncedFunc<(change: unknown) => void>;
@@ -31,10 +36,10 @@ export default class SubList extends React.Component<any, any> {
 
   childTable = React.createRef<React.ElementRef<typeof ChildTable>>();
 
-  constructor(props) {
+  constructor(props: SubList['props']) {
     super(props);
-    this.debounceChange = _.debounce(this.props.onChange, 300);
-    this.eventHelper = new WidgetEventHelper(props.formItemId);
+    this.debounceChange = _.debounce((this.props as SubListChangeProps).onChange, 300);
+    this.eventHelper = new WidgetEventHelper((props as SubListChangeProps).formItemId);
   }
 
   handleChange = ({ rows, originRows = [], lastAction }: ChildTableChange, mode?: unknown) => {
@@ -50,7 +55,9 @@ export default class SubList extends React.Component<any, any> {
     const { value, recordId, onChildTableLoaded = () => {} } = this.props;
     // 子表导入场景这里可以异化，导入完成再调用 onChange
     const onChange =
-      lastAction.type === 'UPDATE_ROW' && lastAction['asyncUpdate'] ? this.debounceChange : this.props.onChange;
+      lastAction.type === 'UPDATE_ROW' && lastAction['asyncUpdate']
+        ? this.debounceChange
+        : (this.props as SubListChangeProps).onChange;
 
     const isAdd = !recordId;
 
@@ -209,7 +216,7 @@ export default class SubList extends React.Component<any, any> {
             flag={flag}
             isDraft={isDraft}
             masterData={{
-              controlId: control.controlId,
+              controlId: (control as { controlId?: string }).controlId,
               recordId,
               worksheetId,
               appId,
@@ -226,7 +233,7 @@ export default class SubList extends React.Component<any, any> {
                     'sourceControlType',
                   ]),
                 )
-                .filter(c => !!c.value),
+                .filter((c: { value: unknown }) => !!c.value),
             }}
             onChange={this.handleChange}
           />

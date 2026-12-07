@@ -275,7 +275,7 @@ export default function VarAddOrEditModal(props) {
       placement="right"
       mask={false}
       title={drawerTitle}
-      closeIcon={<i className="icon-close Font18" />}
+      closeIcon={<Icon icon="close" className="Font18" />}
       onClose={onCloseAndClearData}
     >
       <div className="formContent">

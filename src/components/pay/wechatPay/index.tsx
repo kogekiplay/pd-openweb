@@ -79,10 +79,19 @@ const WecharPayWrap = styled.div`
   }
 `;
 
-export default class WechatPay extends Component<any, any> {
+interface PayState {
+  qrCodeUrl: string;
+  price: string | number;
+  subject: string;
+  loading: boolean;
+  payState: string;
+  disabledScan: boolean;
+}
+
+export default class WechatPay extends Component<{ match?: { params?: { projectId?: string; orderId?: string } } }, PayState> {
   declare timeInterval: NodeJS.Timeout | null;
 
-  constructor(props) {
+  constructor(props: WechatPay['props']) {
     super(props);
     this.state = {
       qrCodeUrl: '',
@@ -102,7 +111,7 @@ export default class WechatPay extends Component<any, any> {
     this.getQRCode();
   }
   override componentWillUnmount() {
-    clearInterval(this.timeInterval);
+    clearInterval(this.timeInterval!);
   }
 
   // 获取微信支付二维码
@@ -137,14 +146,14 @@ export default class WechatPay extends Component<any, any> {
     payAjax.weChatQueryOrder({ projectId, state: this.state.payState }).then(res => {
       if (res.resultCode === 0) {
         // 二维码过期
-        clearInterval(this.timeInterval);
+        clearInterval(this.timeInterval!);
         this.setState({ disabledScan: true });
         return;
       }
 
       if (res.tradeStatus === 'SUCCESS') {
         // 支付成功
-        clearInterval(this.timeInterval);
+        clearInterval(this.timeInterval!);
         window.open(pathCompletion(`/pay/success?orderId=${orderId}&payType=1`), '_self');
       }
     });
@@ -170,7 +179,7 @@ export default class WechatPay extends Component<any, any> {
               <div className="textSecondary nowrap">{_l('订单号：%0', orderId)}</div>
             </div>
             <div className="payNum">
-              <span className="Font24 bold">{_l('%0元', price / 100)}</span>
+              <span className="Font24 bold">{_l('%0元', (price as number) / 100)}</span>
             </div>
             <div className="qrCode">
               <img src={qrCodeUrl} />

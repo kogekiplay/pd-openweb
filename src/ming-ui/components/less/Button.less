@@ -5,6 +5,9 @@
     text-shadow: none;
     border: none;
     outline: none;
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+    }
     border-radius: var(--radius-sm);
     color: var(--color-white);
     vertical-align: middle;
@@ -42,25 +45,27 @@
       }
     }
     &--success {
-      background: var(--color-success);
+      background: var(--color-success-solid);
       &:hover {
-        background: var(--color-success-hover);
+        background: var(--color-success-solid);
+        filter: brightness(0.92);
       }
     }
     &--danger {
-      background: var(--color-error);
+      background: var(--color-error-solid);
       &:hover {
-        background: var(--color-error-hover);
+        background: var(--color-error-solid);
+        filter: brightness(0.92);
       }
     }
     &--ghost {
-      color: var(--app-primary-color);
+      color: var(--color-primary-text);
       background: transparent;
       border: 1px solid var(--app-primary-color);
       line-height: 26px !important;
       &:hover {
-        color: var(--color-white);
-        background: var(--app-primary-color);
+        color: var(--color-on-primary);
+        background: var(--color-primary-solid);
       }
     }
     &--ghostgray {

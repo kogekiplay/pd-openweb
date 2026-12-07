@@ -36,6 +36,10 @@ export const WrapCon = styled.div`
       border-bottom: 2px solid var(--color-primary);
       color: var(--color-text-primary) !important;
     }
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+      border-radius: var(--radius-xs);
+    }
     &::placeholder {
       color: transparent;
     }

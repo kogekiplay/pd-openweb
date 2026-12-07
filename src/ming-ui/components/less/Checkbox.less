@@ -7,7 +7,17 @@
   span {
     vertical-align: middle;
   }
+  &:focus-visible {
+    outline: none;
+    .Checkbox-box {
+      box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+    }
+  }
   .Checkbox-box {
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+    }
     display: inline-block;
     box-sizing: border-box;
     width: 18px;

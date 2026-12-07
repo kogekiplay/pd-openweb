@@ -22,7 +22,13 @@ const iconMaps = {
   chatbot: chatbotIcon,
 };
 
-function CreateAppItem(props) {
+function CreateAppItem(props: {
+  appId?: string | undefined;
+  projectId?: string | undefined;
+  groupId?: string | undefined;
+  worksheetId?: string | undefined;
+  [key: string]: any;
+}) {
   const { isCharge, projectId, appId, groupId, worksheetId, children, appPkg } = props;
   const { appSectionDetail } = props;
   const { addFirstAppSection } = props;
@@ -30,8 +36,8 @@ function CreateAppItem(props) {
   const [createMenuVisible, setCreateMenuVisible] = useState(false);
   const [createType, setCreateType] = useState('');
   const [dialogImportExcel, setDialogImportExcel] = useState(false);
-  const singleRef = getAppSectionRef(groupId);
-  const appItem = findSheet(worksheetId, appSectionDetail);
+  const singleRef = getAppSectionRef(groupId!);
+  const appItem = findSheet(worksheetId!, appSectionDetail);
   /* 【原先这里是个三元，五处都写成 `appItem ? appItem.parentGroupId || appItem.parentId : groupId`】
      只要在某张表里点「+ 新建」，appItem 就找得到，于是走三元的【真】分支；
      可 findSheet 是直接从 sheetList.appSectionDetail 里原样捞出来的后端对象，
@@ -45,7 +51,7 @@ function CreateAppItem(props) {
 
   useEffect(() => {
     window.__worksheetLeftReLoad = () => {
-      singleRef.dispatch(getSheetList({ appId, appSectionId: targetGroupId }));
+      singleRef!.dispatch(getSheetList({ appId, appSectionId: targetGroupId }));
     };
 
     return () => {
@@ -53,9 +59,9 @@ function CreateAppItem(props) {
     };
   }, []);
 
-  const handleCreate = (type, args) => {
+  const handleCreate = (type: string, args: Record<string, unknown>) => {
     if (singleRef) {
-      singleRef.dispatch(
+      singleRef!.dispatch(
         createAppItem({
           appId,
           groupId: targetGroupId,
@@ -120,8 +126,8 @@ function CreateAppItem(props) {
                         handleSwitchCreateType(item.createType);
                       }}
                     >
-                      {iconMaps[item.createType] ? (
-                        <img className="createIcon" src={iconMaps[item.createType]} />
+                      {iconMaps[item.createType as keyof typeof iconMaps] ? (
+                        <img className="createIcon" src={iconMaps[item.createType as keyof typeof iconMaps]} />
                       ) : (
                         <Icon
                           icon={item.icon}
@@ -168,7 +174,7 @@ function CreateAppItem(props) {
             onCancel={() => setDialogImportExcel(false)}
             createType="worksheet"
             refreshPage={() => {
-              singleRef.dispatch(getSheetList({ appId, appSectionId: targetGroupId }));
+              singleRef!.dispatch(getSheetList({ appId, appSectionId: targetGroupId }));
             }}
           />
         </Suspense>

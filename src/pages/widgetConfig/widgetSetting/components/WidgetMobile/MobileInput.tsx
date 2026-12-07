@@ -17,7 +17,12 @@ const SCAN_CODE_CONFIG = [
   },
 ];
 
-export default ({ data, onChange }) => {
+export default ({ data, onChange }: {
+  data: import('src/utils/controlTypes').FormControl;
+  from?: string | undefined;
+  globalSheetInfo?: unknown;
+  onChange: (data: Partial<import('src/utils/controlTypes').FormControl>) => void;
+}) => {
   let { strDefault, advancedSetting = {} } = data;
   strDefault = strDefault || '00';
   const { scantype, dismanual = 0, getinput, getsave } = advancedSetting;
@@ -29,7 +34,7 @@ export default ({ data, onChange }) => {
         ...(dismanual || getinput || getsave
           ? handleAdvancedSettingChange(data, { dismanual: '0', getinput: '0', getsave: '0' })
           : {}),
-        ...(data.strDefault ? { strDefault: updateConfig({ config: strDefault, value: 0, index: 0 }) } : {}),
+        ...(data.strDefault ? { strDefault: updateConfig({ config: strDefault, value: 0, index: 0 } as Parameters<typeof updateConfig>[0]) } : {}),
       });
     }
   }, [data.controlId]);
@@ -67,7 +72,7 @@ export default ({ data, onChange }) => {
 
                   onChange({
                     ...handleAdvancedSettingChange(data, { scantype: newScanType }),
-                    strDefault: updateConfig({ config: strDefault, value: +!checked, index: 1 }),
+                    strDefault: updateConfig({ config: strDefault, value: +!checked, index: 1 } as Parameters<typeof updateConfig>[0]),
                   });
                 }}
                 text={i.text}
@@ -94,12 +99,12 @@ export default ({ data, onChange }) => {
               size="small"
               checked={disableAlbum === '1'}
               onClick={(checked: boolean) =>
-                onChange({ strDefault: updateConfig({ config: strDefault, value: +!checked, index: 0 }) })
+                onChange({ strDefault: updateConfig({ config: strDefault, value: +!checked, index: 0 } as Parameters<typeof updateConfig>[0]) })
               }
               text={_l('禁用相册')}
             />
           </div>
-          <SheetDealDataType data={data} onChange={onChange} />
+          <SheetDealDataType data={data as React.ComponentProps<typeof SheetDealDataType>['data']} onChange={onChange} />
         </SettingItem>
       )}
     </Fragment>

@@ -8,15 +8,30 @@ import ApiSearchConfig from '../../../ApiSearchConfig';
 import { CustomActionWrap } from '../../style';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function OperationFlow(props) {
-  const { actionData = {}, data, handleOk, fromCustomFilter, allControls = [] }: { allControls: FormControl[]; [key: string]: any } = props;
-  const [{ advancedSetting, dataSource, filterItems, visible }, setState] = useSetState({
+interface OperationFlowState {
+  advancedSetting: Record<string, unknown> & { requestmap?: unknown };
+  filterItems: unknown[];
+  dataSource: string | undefined;
+  visible: boolean;
+}
+
+interface OperationFlowProps {
+  actionData?: { advancedSetting?: Record<string, unknown>; dataSource?: string; filterItems?: unknown[] } | undefined;
+  data?: FormControl | undefined;
+  handleOk?: ((data: object) => void) | undefined;
+  fromCustomFilter?: boolean | undefined;
+  allControls?: FormControl[] | undefined;
+}
+
+export default function OperationFlow(props: OperationFlowProps) {
+  const { actionData = {}, data, handleOk, fromCustomFilter, allControls = [] } = props;
+  const [{ advancedSetting, dataSource, filterItems, visible }, setState] = useSetState<OperationFlowState>({
     advancedSetting: actionData.advancedSetting || {},
     filterItems: actionData.filterItems || [],
     dataSource: actionData.dataSource || '',
     visible: true,
   });
-  const [requestControls, setControls] = useState([]);
+  const [requestControls, setControls] = useState<FormControl[]>([]);
 
   useEffect(() => {
     setState({
@@ -55,7 +70,7 @@ export default function OperationFlow(props) {
       overlayClosable={false}
       onCancel={() => setState({ visible: false })}
       onOk={() => {
-        handleOk({
+        handleOk!({
           ...actionData,
           advancedSetting: { ...advancedSetting, apiEventId: uuidv4() },
           dataSource,
@@ -73,8 +88,8 @@ export default function OperationFlow(props) {
           fromOperationFlow={true}
           setControls={setControls}
           data={{ ...data, type: 49, advancedSetting, dataSource, filterItems }}
-          handleFilters={value => setState({ filterItems: value })}
-          onChange={newData => {
+          handleFilters={(value: unknown[]) => setState({ filterItems: value })}
+          onChange={(newData: Partial<FormControl>) => {
             setState({
               advancedSetting: {
                 ..._.pick(newData.advancedSetting, ['requestmap', 'responsemap', 'authaccount']),

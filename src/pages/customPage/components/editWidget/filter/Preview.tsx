@@ -24,7 +24,7 @@ const Wrap = styled.div`
     background-color: var(--color-background-card);
     box-shadow: var(--shadow-sm);
     &:hover {
-      color: var(--color-primary-dark);
+      color: var(--color-link-hover);
       background-color: var(--color-background-hover);
     }
   }

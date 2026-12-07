@@ -16,7 +16,22 @@ const RedMenuItemWrap = styled(MenuItemWrap)`
   }
 `;
 
-export default function DropOption(props) {
+interface DropOptionItem {
+  type?: string | undefined;
+  text?: React.ReactNode;
+  showLine?: boolean | undefined;
+}
+
+interface DropOptionProps<T extends object> {
+  key?: React.Key | undefined;
+  dataList: T[];
+  popupAlign?: import('@rc-component/trigger').TriggerProps['popupAlign'];
+  showHeader?: (() => React.ReactNode) | undefined;
+  onAction: (option: T) => void;
+  iconType?: string | undefined;
+}
+
+export default function DropOption<T extends object>(props: DropOptionProps<T>) {
   const { key, dataList = [] } = props;
   const [optionShow, setOptionShow] = useState(false);
 
@@ -36,36 +51,36 @@ export default function DropOption(props) {
         <MenuWrap className="Relative">
           {props.showHeader && props.showHeader()}
           {props.dataList.map((o, index) => {
-            if (o.type === 'err') {
+            if ((o as DropOptionItem).type === 'err') {
               return (
                 <RedMenuItemWrap
                   key={index}
-                  onClick={e => {
+                  onClick={(e: React.MouseEvent<HTMLElement>) => {
                     e.stopPropagation();
                     props.onAction(o);
                     setOptionShow(false);
                   }}
                 >
-                  {o.text}
+                  {(o as DropOptionItem).text}
                 </RedMenuItemWrap>
               );
             }
 
             return (
               <React.Fragment key={index}>
-                {o.showLine && (
+                {(o as DropOptionItem).showLine && (
                   <div
                     style={{ width: '100%', margin: '6px 0', borderTop: '1px solid var(--color-border-secondary)' }}
                   />
                 )}
                 <MenuItemWrap
-                  onClick={e => {
+                  onClick={(e: React.MouseEvent<HTMLElement>) => {
                     e.stopPropagation();
                     props.onAction(o);
                     setOptionShow(false);
                   }}
                 >
-                  {o.text}
+                  {(o as DropOptionItem).text}
                 </MenuItemWrap>
               </React.Fragment>
             );
@@ -85,7 +100,7 @@ export default function DropOption(props) {
       <Icon
         className="TxtMiddle Hand moreop Font20"
         type={props.iconType || 'moreop'}
-        onClick={e => {
+        onClick={(e: React.MouseEvent<HTMLElement>) => {
           e.stopPropagation();
         }}
       />

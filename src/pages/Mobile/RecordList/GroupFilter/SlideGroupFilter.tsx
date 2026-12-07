@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { Popup } from 'antd-mobile';
 import styled from 'styled-components';
-import { LoadDiv } from 'ming-ui';
+import { Icon, LoadDiv } from 'ming-ui';
 import retryableComponent from 'src/utils/retryableComponent';
 
 const GroupFilterList = retryableComponent(() => import('./GroupFilterList'), { placeholder: () => <LoadDiv /> });
@@ -11,7 +11,7 @@ const FilterWrap = styled.div`
   padding: 0 var(--space-3);
   background-color: var(--color-background-primary);
 `;
-const CloseIcon = styled.i`
+const CloseIcon = styled(Icon)`
   width: 36px;
   height: 36px;
   display: inline-flex;
@@ -34,7 +34,7 @@ export default function SlideGroupFilter(props) {
   return (
     <Fragment>
       <FilterWrap className="valignWrapper bold" onClick={() => setDrawerVisible(true)}>
-        <i className="icon icon-table_rows Font20" />
+        <Icon icon="table_rows" className="Font20" />
         <div className="flex Font17 mLeft10 ellipsis">{currentGroup.txt}</div>
         {currentGroup.count ? <div className="Font17">{currentGroup.count}</div> : ''}
       </FilterWrap>
@@ -56,7 +56,7 @@ export default function SlideGroupFilter(props) {
       >
         <div className="valignWrapper pLeft16 pRight10 pTop15 pBottom15">
           <div className="flex textTertiary Font13">{_l('筛选列表')}</div>
-          <CloseIcon className="icon-close textTertiary" onClick={() => setDrawerVisible(false)} />
+          <CloseIcon icon="close" className="textTertiary" onClick={() => setDrawerVisible(false)} />
         </div>
         <GroupFilterList
           {...props}

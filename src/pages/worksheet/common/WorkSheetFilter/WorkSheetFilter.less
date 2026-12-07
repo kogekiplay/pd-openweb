@@ -540,6 +540,11 @@
 .worksheetFilterTextCondition {
   outline: none;
 
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-primary-focus-outer) !important;
+    border-radius: var(--radius-xs);
+  }
+
   &.ant-select,
   & .ant-select {
     --ant-select-border-color: var(--color-border-primary) !important;

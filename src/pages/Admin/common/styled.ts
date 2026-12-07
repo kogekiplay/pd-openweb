@@ -58,8 +58,8 @@ export const BillInfoWrap = styled.div`
       color: var(--color-primary-text);
       &:hover {
         background-color: var(--color-background-primary);
-        border: 1px solid var(--color-primary-dark);
-        color: var(--color-primary-dark);
+        border: 1px solid var(--color-primary-text);
+        color: var(--color-primary-text);
       }
     }
   }

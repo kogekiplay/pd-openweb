@@ -121,6 +121,8 @@ function fixture(before = false) {
         if (request === 'react')
           return {
             ...React,
+            useEffect: () => {},
+            useMemo: (factory: () => unknown) => factory(),
             useRef: (initial: unknown) => {
               const ref = { current: initial };
               inputRefs.push(ref);

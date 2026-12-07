@@ -5,7 +5,7 @@ import externalPortalAjax from 'src/api/externalPortal';
 import { ActionResult } from 'src/pages/AuthService/config';
 import AccountCon from './AccountCon';
 
-export default function (props) {
+export default function (props: { appId?: string | undefined; type?: string | undefined; onOk?: (() => void) | undefined }) {
   const { appId, type = '', onOk = () => {} } = props;
   const [newAccount, setNewAccount] = useState('');
   const [code, setCode] = useState('');
@@ -52,7 +52,7 @@ export default function (props) {
           {_l('绑定')}
         </Button>,
       ]}
-      bodyClass="telDialogCon"
+      {...({ bodyClass: "telDialogCon" } as React.ComponentProps<typeof Modal>)}
       width={560}
     >
       <AccountCon
@@ -61,8 +61,8 @@ export default function (props) {
         inputType={type}
         code={code}
         newAccount={newAccount}
-        setCode={data => setCode(data)}
-        setNewAccount={data => setNewAccount(data)}
+        setCode={(data: string) => setCode(data)}
+        setNewAccount={(data: string) => setNewAccount(data)}
         account={''}
         appId={appId}
         type={3}

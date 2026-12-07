@@ -110,7 +110,11 @@
         font-weight: 700;
         line-height: 1;
         outline: none;
+        border-radius: var(--radius-xs);
         text-decoration: none;
+        &:focus-visible {
+          box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+        }
 
         .Icon {
           cursor: pointer;
@@ -168,7 +172,7 @@
           color: var(--color-text-secondary);
           background: transparent;
           &:hover {
-            color: var(--color-primary-dark);
+            color: var(--color-primary-text);
             background: var(--color-background-hover);
           }
         }

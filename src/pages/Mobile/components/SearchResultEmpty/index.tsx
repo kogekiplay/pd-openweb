@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 
 const EmptyWrap = styled.div`
   width: 100%;
@@ -16,7 +17,7 @@ const EmptyWrap = styled.div`
 export default function SearchResultEmpty() {
   return (
     <EmptyWrap className="flexColumn">
-      <i className="icon icon-h5_search Font50" />
+      <Icon icon="h5_search" className="Font50" />
       <div className="textTertiary Font17 Bold">{_l('没有搜索结果')}</div>
     </EmptyWrap>
   );

@@ -9,7 +9,7 @@ import { WIDGETS_TO_API_TYPE, WIDGETS_TO_API_TYPE_ENUM_N } from './config';
 import { WrapSortControls } from './style';
 import { initData } from './util';
 
-export default function Item(props) {
+export default function Item(props: { controlName?: string | undefined; [key: string]: any }) {
   let {
     type,
     showEditDialog,
@@ -34,13 +34,13 @@ export default function Item(props) {
       </DragHandle>
       {type ? (
         <span className="InlineBlock controlN">
-          {DEFAULT_CONFIG[WIDGETS_TO_API_TYPE_ENUM_N[type] || 'TEXT'].widgetName}
+          {DEFAULT_CONFIG[(WIDGETS_TO_API_TYPE_ENUM_N[type] || 'TEXT') as keyof typeof DEFAULT_CONFIG].widgetName}
         </span>
       ) : (
         <Dropdown
           isAppendToBody
           data={WIDGETS_TO_API_TYPE.map(o => {
-            return { text: DEFAULT_CONFIG[o].widgetName, value: o };
+            return { text: DEFAULT_CONFIG[o as keyof typeof DEFAULT_CONFIG].widgetName, value: o };
           })}
           className="InlineBlock controlN"
           onChange={newValue => {
@@ -111,7 +111,7 @@ export default function Item(props) {
           allControls={[]}
           fromPortal={true}
           globalSheetInfo={{ appId, projectId }}
-          onOk={({ sheetId, sheetName }) => {
+          onOk={({ sheetId, sheetName }: { sheetId: string; sheetName: string }) => {
             let para = handleAdvancedSettingChange(
               {
                 ...initData('RELATE_SHEET', null, showCreateRelateControlId),

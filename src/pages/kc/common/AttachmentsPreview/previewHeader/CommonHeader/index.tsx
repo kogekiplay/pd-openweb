@@ -11,7 +11,16 @@ import VersionList from '../../versionList';
 import './index.less';
 
 // 文件预览&编辑
-function AttachmentAction(props) {
+interface AttachmentActionProps {
+  cauUseWpsPreview?: boolean | 0 | '' | undefined;
+  userWps?: boolean | undefined;
+  showEdit?: boolean | 0 | '' | undefined;
+  editLoading?: boolean | undefined;
+  changePreview?: ((service: string) => void) | undefined;
+  clickEdit?: (() => void) | undefined;
+}
+
+function AttachmentAction(props: AttachmentActionProps) {
   const {
     cauUseWpsPreview,
     userWps,
@@ -83,12 +92,49 @@ function AttachmentAction(props) {
   );
 }
 
-export default function CommonHeader(props) {
+type PreviewSourceNode = import('../previewHeader').PreviewSourceNode;
+
+interface AttachmentHeaderProps {
+  className?: string | undefined;
+  editNameInfo?: {
+    name?: string | undefined;
+    ext?: string | undefined;
+    canEditFileName?: boolean | undefined;
+    changeEditName?: (name: string) => void;
+    validateFileName?: (name: string) => unknown;
+  } | undefined;
+  showKcVersionPanel?: boolean | undefined;
+  attachment?: import('../previewHeader').HeaderAttachment | undefined;
+  historyPanelInfo?: {
+    performRemoveItems?: ((...args: unknown[]) => unknown) | undefined;
+    downloadAttachment?: ((...args: unknown[]) => unknown) | undefined;
+    callback?: (item: unknown) => void;
+    replaceAttachment?: ((...args: unknown[]) => unknown) | undefined;
+  } | undefined;
+  attachmentActionInfo?: AttachmentActionProps | undefined;
+  uploadNewVersion?: ((item: PreviewSourceNode) => void) | undefined;
+  clickShare?: (() => void) | undefined;
+  addKc?: boolean | '' | undefined;
+  canSaveToKnowlege?: boolean | 0 | '' | undefined;
+  saveToKnowlwdge?: ((type: number) => void) | undefined;
+  showOpenNewPage?: boolean | undefined;
+  clickOpenNewPage?: (() => void) | undefined;
+  showSwitchHtmlPreview?: boolean | undefined;
+  clickSwitchHtmlPreview?: (() => void) | undefined;
+  showShare?: boolean | '' | undefined;
+  showDownload?: boolean | undefined;
+  showRefresh?: boolean | undefined;
+  clickRefresh?: (() => void) | undefined;
+  onClose?: (() => void) | undefined;
+  clickDownLoad?: (() => void) | undefined;
+}
+
+export default function CommonHeader(props: AttachmentHeaderProps) {
   const {
     className,
     editNameInfo = {},
     showKcVersionPanel,
-    attachment = {},
+    attachment = {} as import('../previewHeader').HeaderAttachment,
     historyPanelInfo = {},
     attachmentActionInfo = {},
     uploadNewVersion = () => {},
@@ -175,7 +221,7 @@ export default function CommonHeader(props) {
                   <VersionList
                     attachment={attachment.sourceNode}
                     download={downloadAttachment}
-                    callback={item => {
+                    callback={(item: unknown) => {
                       callback(item);
                       setShowKcVersionList(false);
                     }}
@@ -191,11 +237,11 @@ export default function CommonHeader(props) {
       </div>
       {!isMobile ? <AttachmentAction {...attachmentActionInfo} /> : <div className="flex"></div>}
       <div className="flexRow btns">
-        {showKcVersionPanel && attachment.sourceNode.canEdit && (
+        {showKcVersionPanel && (attachment.sourceNode as PreviewSourceNode & { canEdit?: boolean }).canEdit && (
           <div className="historyPanel">
             <Tooltip title={_l('上传新版本')}>
               <span className="normal">
-                <UploadNewVersion item={attachment.sourceNode} callback={item => uploadNewVersion(item)} />
+                <UploadNewVersion item={attachment.sourceNode} callback={(item: PreviewSourceNode) => uploadNewVersion(item)} />
                 <Icon icon="upload_file" className="Hand" onClick={clickShare} />
               </span>
             </Tooltip>

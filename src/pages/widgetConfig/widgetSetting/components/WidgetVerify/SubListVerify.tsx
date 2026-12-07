@@ -5,11 +5,16 @@ import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widget
 import { NumberRange } from '../../../styled';
 import InputValue from './InputValue';
 
-export default function SubListVerify(props) {
+interface SubListVerifyProps {
+  data: import('src/utils/controlTypes').FormControl;
+  onChange: (change: Partial<import('src/utils/controlTypes').FormControl>) => void;
+}
+
+export default function SubListVerify(props: SubListVerifyProps) {
   const { data, onChange } = props;
   const { enablelimit, min = '0', max = '200' } = getAdvanceSetting(data);
-  const [tempMin, setMin] = useState(min);
-  const [tempMax, setMax] = useState(max);
+  const [tempMin, setMin] = useState<string | number>(min);
+  const [tempMax, setMax] = useState<string | number>(max);
 
   useEffect(() => {
     setMin(min);
@@ -48,11 +53,11 @@ export default function SubListVerify(props) {
             type={2}
             value={tempMin.toString()}
             placeholder={_l('最小')}
-            onChange={value => setMin(value)}
-            onBlur={value => {
-              if (value > 1000) {
+            onChange={(value: string | number) => setMin(value)}
+            onBlur={(value: number | string) => {
+              if ((value as number) > 1000) {
                 value = 1000;
-              } else if (max && value > Number(max)) {
+              } else if (max && (value as number) > Number(max)) {
                 value = max;
               }
 
@@ -65,11 +70,11 @@ export default function SubListVerify(props) {
             type={2}
             value={tempMax.toString()}
             placeholder={_l('最大')}
-            onChange={value => setMax(value)}
-            onBlur={value => {
-              if (value > 1000) {
+            onChange={(value: string | number) => setMax(value)}
+            onBlur={(value: number | string) => {
+              if ((value as number) > 1000) {
                 value = 1000;
-              } else if (min && value <= Number(min)) {
+              } else if (min && (value as number) <= Number(min)) {
                 value = Number(min) + 1;
               } else if (value === 0) {
                 value = 1;

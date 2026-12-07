@@ -468,8 +468,9 @@ export default class Widgets extends Component<any, any> {
           >
             <div className="cardWrap">
               {!disabled && (
-                <i
-                  className="icon icon-cancel removeBtn"
+                <Icon
+                  icon="cancel"
+                  className="removeBtn"
                   onClick={evt => {
                     evt.stopPropagation();
                     onChange('');

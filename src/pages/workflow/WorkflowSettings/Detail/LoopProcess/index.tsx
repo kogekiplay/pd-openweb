@@ -1,7 +1,7 @@
 import { Component, Fragment } from 'react';
 import { shallowEqual } from 'react-redux';
 import _ from 'lodash';
-import { LoadDiv, Radio, ScrollView } from 'ming-ui';
+import { Icon, LoadDiv, Radio, ScrollView } from 'ming-ui';
 import flowNode from '../../../api/flowNode';
 import { pathCompletion } from 'src/utils/common';
 import { ACTION_ID } from '../../enum';
@@ -146,8 +146,9 @@ export default class LoopProcess extends Component<any, any> {
             {data.subProcessName || <span style={{ color: 'var(--color-error-text)' }}>{_l('流程已删除')}</span>}
           </div>
           {data.subProcessId && data.subProcessName && (
-            <i
-              className="mLeft5 icon-task-new-detail Font12 colorPrimary hoverColorPrimaryDark pointer"
+            <Icon
+              icon="task-new-detail"
+              className="mLeft5 Font12 colorPrimary hoverColorPrimaryDark pointer"
               onMouseDown={this.openSubProcess}
             />
           )}
@@ -226,7 +227,7 @@ export default class LoopProcess extends Component<any, any> {
           className={data.appId ? 'borderColorPrimary' : 'textDisabled borderTertiary'}
           onClick={() => this.updateSource({ conditions: [[{}]] })}
         >
-          <i className="icon-add Font16" />
+          <Icon icon="add" className="Font16" />
           {_l('筛选条件')}
         </span>
       </div>

@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { MdLink, ScrollView } from 'ming-ui';
+import { Icon, MdLink, ScrollView } from 'ming-ui';
 import api from '../../api/instance';
 import processVersion from '../../api/processVersion';
 import ArchivedList from 'src/components/ArchivedList';
@@ -206,7 +206,7 @@ let History = class History extends Component<any, any> {
               );
             }}
           >
-            <i className="icon-delete" />
+            <Icon icon="delete" />
           </MdLink>
         </div>
       </div>
@@ -271,8 +271,9 @@ let History = class History extends Component<any, any> {
                 {_l('重置')}
               </div>
             )}
-            <i
-              className="icon-menu_left Font20 textTertiary hoverColorPrimary pointer"
+            <Icon
+              icon="menu_left"
+              className="Font20 textTertiary hoverColorPrimary pointer"
               onClick={() =>
                 this.setState({
                   showTalksDrawer: false,

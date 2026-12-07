@@ -24,7 +24,22 @@ const AddActionBtn = styled.div`
   }
 `;
 
-const WorksheetFilter = props => {
+type FilterItem = { conditions: Parameters<typeof checkConditionsIsNull>[0]; spliceType: number };
+interface Props {
+  data?: unknown;
+  updateSource?: (...args: never[]) => void;
+  filter?: FilterItem[] | undefined;
+  onOk: (filters: FilterItem[]) => void;
+  onClose: () => void;
+  processId?: string | undefined;
+  selectNodeId?: string | undefined;
+  worksheetId?: string | undefined;
+  companyId?: string | undefined;
+  relationId?: string | undefined;
+  nodeId?: string | undefined;
+}
+
+const WorksheetFilter = (props: Props) => {
   const { onOk, onClose } = props;
   const [filters, setFilters] = useState(props.filter || []);
   const [controls, setControls] = useState([]);
@@ -86,7 +101,7 @@ const WorksheetFilter = props => {
               openNewFilter
               controls={controls}
               data={filters}
-              updateSource={filters => setFilters(filters)}
+              updateSource={(filters: FilterItem[]) => setFilters(filters)}
               filterEncryptCondition
             />
           ) : (
@@ -103,4 +118,4 @@ const WorksheetFilter = props => {
   );
 };
 
-export default props => FunctionWrap(WorksheetFilter, { ...props });
+export default (props: Omit<Props, 'onClose'> & Partial<Pick<Props, 'onClose'>>) => FunctionWrap(WorksheetFilter, { ...props });

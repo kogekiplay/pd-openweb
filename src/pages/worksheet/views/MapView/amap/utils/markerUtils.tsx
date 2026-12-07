@@ -28,29 +28,32 @@ export const MarkerAllProps = MarkerConfigurableProps.concat([
   'shape',
 ]);
 
-export const getPropValue = (key, value) => {
+export const getPropValue = (key: string, value: unknown) => {
   if (MarkerAllProps.indexOf(key) === -1) {
     return null;
   }
 
   if (key === 'position') {
-    return getAMapPosition(value);
+    return getAMapPosition(value as Parameters<typeof getAMapPosition>[0]);
   } else if (key === 'offset') {
-    return getAMapPixel(value);
+    return getAMapPixel(value as Parameters<typeof getAMapPixel>[0]);
   }
 
   return value;
 };
 
-export const renderMarkerComponent = (component, marker) => {
+export const renderMarkerComponent = (component: React.ReactNode | ((data: unknown) => React.ReactNode), marker: {
+  getExtData(): unknown;
+  getContent(): unknown;
+}) => {
   let child = component;
 
   if (isFun(component)) {
     const extData = marker.getExtData();
-    child = component(extData);
+    child = (component as (data: unknown) => React.ReactNode)(extData);
   }
 
-  const root = createRoot(marker.getContent());
+  const root = createRoot(marker.getContent() as Parameters<typeof createRoot>[0]);
 
-  root.render(<div>{child}</div>);
+  root.render(<div>{child as React.ReactNode}</div>);
 };

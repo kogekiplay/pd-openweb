@@ -40,6 +40,7 @@ test('leaving the form removes its navigation guard and cancels submit readiness
     if (id === 'styled-components') return { div: () => null };
     if (id === 'prop-types') return require(id);
     if (id === 'src/utils/common') return { getRequest: () => ({}) };
+    if (id === 'src/utils/retryableComponent') return () => () => null;
     return {};
   };
   new Function('require', 'exports', 'window', 'document', code!)(localRequire, sourceExports, window, document);

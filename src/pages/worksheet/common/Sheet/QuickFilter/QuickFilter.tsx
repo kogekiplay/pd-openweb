@@ -27,11 +27,11 @@ const Empty = styled.div`
   color: var(--color-text-disabled);
 `;
 
-function isFullLine(filter) {
+function isFullLine(filter: { control: FormControl; advancedSetting?: { direction?: string } }) {
   return String((filter.advancedSetting || {}).direction) === '1';
 }
 
-function QuickFilter(props) {
+function QuickFilter(props: { controls: FormControl[]; enablebtn?: string; [key: string]: any }) {
   const {
     mode,
     isDark,
@@ -55,7 +55,7 @@ function QuickFilter(props) {
     resetQuickFilter = () => {},
     fireWhenViewLoaded = () => {},
     onFilterClick = () => {},
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const { worksheetId } = base;
   const isConfigMode = mode === 'config';
   const filtersLength = useRef(filters.length);
@@ -109,11 +109,11 @@ function QuickFilter(props) {
     if (lastIsFullLine) {
       operateIsNewLine = true;
     } else if (fullLineCount === 0) {
-      operateIsNewLine = _.sum(visibleFilters.map(f => (isFullLine(f) ? colNum : 1))) % colNum === 0;
+      operateIsNewLine = _.sum(visibleFilters.map((f: Parameters<typeof isFullLine>[0]) => (isFullLine(f) ? colNum : 1))) % colNum === 0;
     } else {
       const lastFullLineIndex = _.findLastIndex(visibleFilters, isFullLine);
       operateIsNewLine =
-        _.sum(visibleFilters.slice(lastFullLineIndex + 1).map(f => (isFullLine(f) ? colNum : 1))) % colNum === 0;
+        _.sum(visibleFilters.slice(lastFullLineIndex + 1).map((f: Parameters<typeof isFullLine>[0]) => (isFullLine(f) ? colNum : 1))) % colNum === 0;
     }
   }
 

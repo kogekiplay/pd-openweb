@@ -18,12 +18,9 @@ import DragMask from 'worksheet/common/DragMask';
 import { refreshSheetList } from 'worksheet/redux/actions/sheetList';
 import ProductLicenseInfo from 'src/components/productLicenseInfo';
 import { buriedUpgradeVersionDialog } from 'src/components/upgradeVersion';
-import AppAnalytics from 'src/pages/Admin/app/useAnalytics/components/AppAnalytics';
-import CopyApp from 'src/pages/AppHomepage/components/CopyApp';
 import { unlockAppLockPassword } from 'src/pages/AppSettings/components/LockApp/AppLockPasswordDialog';
 import { pcNavList } from 'src/pages/PageHeader/AppPkgHeader/AppDetail/AppNavStyle';
 import launchGlobalSearch from 'src/pages/PageHeader/components/GlobalSearch/launch';
-import PortalUserSet from 'src/pages/PageHeader/components/PortalUserSet';
 import {
   changeAppColor,
   changeNavColor,
@@ -53,13 +50,18 @@ import HomepageIcon from '../../components/HomepageIcon';
 import AnimatedIndexSide from '../../components/IndexSide/Animated';
 import MyProcessEntry from '../../components/MyProcessEntry';
 import { compareProps, getAppConfig, getIds } from '../../util';
-import AppGroup from '../AppGroup';
 import { DROPDOWN_APP_CONFIG } from '../config';
-import LeftAppGroup from '../LeftAppGroup';
-import EditAppIntro from './EditIntro';
-import NavigationConfig from './NavigationConfig';
 import RoleSelect from './RoleSelect';
+import retryableComponent from 'src/utils/retryableComponent';
 import './index.less';
+
+const AppAnalytics = retryableComponent(() => import('src/pages/Admin/app/useAnalytics/components/AppAnalytics'));
+const CopyApp = retryableComponent(() => import('src/pages/AppHomepage/components/CopyApp'));
+const PortalUserSet = retryableComponent(() => import('src/pages/PageHeader/components/PortalUserSet'));
+const LeftAppGroup = retryableComponent(() => import('../LeftAppGroup'));
+const AppGroup = retryableComponent(() => import('../AppGroup'));
+const EditAppIntro = retryableComponent(() => import('./EditIntro'));
+const NavigationConfig = retryableComponent(() => import('./NavigationConfig'));
 
 const APP_STATUS_TEXT: Record<number, string> = {
   11: _l('还原中'),

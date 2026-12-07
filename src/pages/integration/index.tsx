@@ -44,11 +44,11 @@ const TYPE_TO_COMP = {
 };
 const ENABLE_DATAPIPELINE_KEYS = ['dataConnect', 'taskCon', 'task', 'source', 'dataMirror', 'stats'];
 
-const getRoutes = param => {
+const getRoutes = (param: { currentProjectId?: string | undefined; [key: string]: any }) => {
   let components: React.JSX.Element[] = [];
   _.keys(ROUTE_CONFIG_PATH).forEach((key, i) => {
     const path = ROUTE_CONFIG_PATH[key];
-    const Component = TYPE_TO_COMP[key];
+    const Component = TYPE_TO_COMP[key as keyof typeof TYPE_TO_COMP];
     const featureType = getFeatureStatus(param.currentProjectId, VersionProductType.dataMirror);
     const noRender = !featureType && key === 'dataMirror';
 
@@ -95,7 +95,7 @@ const getRoutes = param => {
 };
 
 export default class HubContainer extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: HubContainer['props']) {
     super(props);
 
     const projectInfo = this.getProjectInfo();
@@ -134,7 +134,7 @@ export default class HubContainer extends React.Component<any, any> {
     // 由路由参数提供。它本来就是 /integration/ 之后的那一段，直接从路径取。
     const seg = location.pathname.split('/');
     const type = seg[seg.indexOf('integration') + 1] || '';
-    const info = integrationConfig.find(o => o.type === type) || {};
+    const info: { txt?: string } = integrationConfig.find(o => o.type === type) || {};
     const { currentProjectId } = this.state;
     const myPermissions = getMyPermissions(currentProjectId);
     const menuAuth = getDataIntegrationPermissions(myPermissions);

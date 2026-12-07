@@ -87,10 +87,10 @@ export const ACTION_VALUE_TYPE = [
 
 // 条件信息
 export const EVENT_DETAIL = [
-  { color: 'var(--color-success)', bgColor: 'var(--color-success-bg)' },
-  { color: 'var(--color-warning)', bgColor: 'var(--color-warning-bg)' },
-  { color: 'var(--color-error)', bgColor: 'var(--color-error-bg)' },
-  { color: 'var(--color-primary)', bgColor: 'var(--color-primary-bg)' },
+  { color: 'var(--color-success-text)', bgColor: 'var(--color-success-bg)' },
+  { color: 'var(--color-warning-text)', bgColor: 'var(--color-warning-bg)' },
+  { color: 'var(--color-error-text)', bgColor: 'var(--color-error-bg)' },
+  { color: 'var(--color-primary-text)', bgColor: 'var(--color-primary-bg)' },
 ];
 
 // 更多操纵

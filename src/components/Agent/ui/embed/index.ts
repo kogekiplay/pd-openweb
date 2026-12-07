@@ -33,20 +33,22 @@ const EMBED_REGISTRY = {
 };
 
 // 按后缀取登记的渲染组件（用户消息按段渲染时用），未登记返回 null。
-export function getEmbedComponent(suffix) {
-  return EMBED_REGISTRY[suffix] || null;
+export function getEmbedComponent(suffix: string | undefined) {
+  return (EMBED_REGISTRY[suffix as keyof typeof EMBED_REGISTRY] as unknown as
+    import('react').ComponentType<{ data: unknown; isStreaming?: boolean | undefined }>) || null;
 }
 
 // 解析 fence 并附带渲染组件：命中前缀、后缀有登记组件、JSON 可解析 → { Component, data }；否则 null。
 // 供 CodeBlock（assistant markdown 内的代码块）分发使用；streaming 半包 / 未登记后缀自然回退普通代码块。
-export function resolveEmbed(language, code) {
+export function resolveEmbed(language: string | undefined, code: string) {
   if (typeof language !== 'string' || !language.startsWith(EMBED_LANGUAGE_PREFIX)) return null;
 
   const embed = parseEmbed(language, code);
 
   if (!embed) return null;
 
-  const Component = EMBED_REGISTRY[embed.suffix];
+  const Component = EMBED_REGISTRY[embed.suffix as keyof typeof EMBED_REGISTRY] as unknown as
+    import('react').ComponentType<{ data: unknown; isStreaming?: boolean | undefined }>;
 
   if (!Component) return null;
 

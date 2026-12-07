@@ -61,17 +61,14 @@ const ModalWrap = styled(Popup)`
         cursor: pointer;
         color: var(--color-text-tertiary);
         position: absolute;
-        top: -5px;
-        right: -5px;
+        top: -15px;
+        right: -15px;
+        width: 36px;
+        height: 36px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         transition: all 0.2s ease-out;
-        &::after {
-          content: '';
-          position: absolute;
-          inset: -10px;
-        }
       }
     }
     .client {
@@ -116,12 +113,14 @@ const ModalWrap = styled(Popup)`
     }
   }
   .actionButtons {
-    padding: 7px 0 calc(7px + env(safe-area-inset-bottom, 0px));
+    padding: 7px env(safe-area-inset-right, 0px) calc(7px + env(safe-area-inset-bottom, 0px))
+      env(safe-area-inset-left, 0px);
   }
   &.projectListModal {
     height: calc(280px + env(safe-area-inset-bottom, 0px));
     .adm-popup-body {
-      padding: var(--space-4) 0 env(safe-area-inset-bottom, 0px);
+      padding: var(--space-4) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+        env(safe-area-inset-left, 0px);
       box-sizing: border-box;
     }
     .header {
@@ -430,8 +429,9 @@ export default function DelegationConfigModal(props) {
                         return (
                           <div key={item.appId} className="appTags">
                             <span className="ellipsis">{item.appName}</span>
-                            <i
-                              className="icon-minus-square Font16 tagDel"
+                            <Icon
+                              icon="minus-square"
+                              className="Font16 tagDel"
                               onClick={() => setSelectedApps(selectedApps.filter(v => v.appId !== item.appId))}
                             />
                           </div>

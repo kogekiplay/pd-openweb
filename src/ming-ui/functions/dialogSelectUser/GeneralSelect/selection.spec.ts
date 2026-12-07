@@ -176,6 +176,7 @@ function load(file: string): unknown {
         };
       if (name === 'styled-components') return { __esModule: true, default: styled };
       if (name === 'src/utils/typedStyled') return load('../../../../utils/typedStyled.ts');
+      if (name === 'src/utils/retryableComponent') return () => moduleAbi.default;
       if (name === 'react-redux') return { shallowEqual: () => false };
       if (name === 'lodash') return lodash;
       if (name === 'classnames') return () => '';

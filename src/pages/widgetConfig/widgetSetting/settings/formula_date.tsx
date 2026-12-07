@@ -21,8 +21,8 @@ const FORMAT_TYPE = [
   { text: _l('开始日期 00:00，结束日期 00:00'), value: '0' },
 ];
 
-export default function FormulaDate(props) {
-  const { allControls, data, onChange }: { allControls: FormControl[]; [key: string]: any } = props;
+export default function FormulaDate(props: { allControls: FormControl[]; data: FormControl; onChange: (value: Partial<FormControl>) => void; [key: string]: any }) {
+  const { allControls, data, onChange } = props;
   const { strDefault, enumDefault, unit, controlId } = data;
   const isSaved = controlId && !controlId.includes('-');
   const { autocarry = '0' } = getAdvanceSetting(data);
@@ -69,7 +69,7 @@ export default function FormulaDate(props) {
           </SettingItem>
           <PointerConfig
             data={data}
-            onChange={value => {
+            onChange={(value: { advancedSetting?: FormControl['advancedSetting']; dot?: number; dotformat?: string }) => {
               if (value.advancedSetting) {
                 onChange(value);
               } else {
@@ -95,7 +95,7 @@ export default function FormulaDate(props) {
     }
 
     if (enumDefault === 2) {
-      const isDateFn = val => _.includes(['1', '3'], val);
+      const isDateFn = (val: string | undefined) => _.includes(['1', '3'], val);
       const saveData = isSaved
         ? isDateFn(unit)
           ? _.filter(OUTPUT_FORMULA_DATE, o => isDateFn(o.value))
@@ -161,8 +161,8 @@ export default function FormulaDate(props) {
                 className={'isolate'}
                 list={getFormulaControls(allControls, data)}
                 onClickAway={() => setVisible(false)}
-                onClick={item => {
-                  $ref.current.insertColumnTag(item.controlId);
+                onClick={(item: { controlId: string }) => {
+                  $ref.current!.insertColumnTag(item.controlId);
                   setVisible(false);
                 }}
               />
@@ -190,8 +190,8 @@ export default function FormulaDate(props) {
           <Dropdown
             border
             value={enumDefault}
-            data={CALC_TYPE}
-            onChange={value => {
+            data={CALC_TYPE as React.ComponentProps<typeof Dropdown<string | number>>['data']}
+            onChange={(value: number | string | undefined) => {
               if (value === enumDefault) return;
               if (value === 3) {
                 onChange({ enumDefault: value, dataSource: '', sourceControlId: '', unit: '3' });
@@ -199,7 +199,7 @@ export default function FormulaDate(props) {
               }
 
               onChange({
-                enumDefault: value,
+                enumDefault: value as number,
                 dataSource: '',
                 sourceControlId: '',
                 ...(value === '2' ? { unit: !_.includes(['1', '3', '8', '9'], unit) ? '3' : unit, dot: 0 } : {}),

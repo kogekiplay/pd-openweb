@@ -262,11 +262,21 @@ const moduleEntries = [
   },
 ];
 
-export default function SideNav(props) {
+type Resource = { color?: string | undefined; iconUrl?: string | undefined; icon?: string | undefined; name?: string | undefined; id?: string | undefined; href?: string | null | undefined };
+interface NavProps {
+  active?: string | undefined;
+  currentProject?: { projectId?: string | undefined; companyName?: string | undefined } | undefined;
+  countData?: { waitingDispose?: number | undefined } | undefined;
+  dashboardColor?: { themeColor: string; textColor?: string; activeColor?: string } | undefined;
+  hasBgImg?: string | boolean | undefined;
+  myPermissions?: Parameters<typeof hasPermission>[0];
+}
+
+export default function SideNav(props: NavProps) {
   const { active, currentProject = {}, countData, dashboardColor, hasBgImg, myPermissions = [] } = props;
   const [isExpanded, setIsExpanded] = useState(localStorage.getItem('homeNavIsExpanded') === '1');
   const [thirdPartyAppVisible, setThirdPartyAppVisible] = useState<boolean | undefined>();
-  const [sourcesList, setSourcesList] = useState([]);
+  const [sourcesList, setSourcesList] = useState<Resource[]>([]);
   // 侧边栏那层淡色底（.sideNavMask）原来是 Dashboard/index.tsx 用 jQuery 刷上去的：
   //   $('.sideNavMask').css('background', color)
   // 但侧边栏是 AppCenter 这一层的常驻组件，工作台 / 应用 / 收藏 / 应用库 / 协作 / 集成 /
@@ -277,8 +287,8 @@ export default function SideNav(props) {
   // 颜色本来就来自 AppCenter 算好、并且已经传进来的 dashboardColor，侧边栏完全可以自己画。
   // 这里把它收回组件内部，顺带保留对 CHANGE_THEME_MODE 的响应（深色模式透明度不同）。
   const [themeMode, setThemeMode] = useState(window.themeMode);
-  const maskBg = dashboardColor.themeColor
-    ? getRgbaByColor(dashboardColor.themeColor, themeMode === 'dark' ? '0.1' : '0.08')
+  const maskBg = dashboardColor!.themeColor
+    ? getRgbaByColor(dashboardColor!.themeColor, themeMode === 'dark' ? '0.1' : '0.08')
     : undefined;
   const { projectId } = currentProject;
   const cooperationItems = NATIVE_APP_ITEM.filter(
@@ -286,7 +296,7 @@ export default function SideNav(props) {
       md.global.SysSettings.forbidSuites.indexOf(String(item.key)) === -1 &&
       (item.id !== 'hr' || _.get(currentProject, 'isHrVisible')),
   );
-  const count = countData ? (countData.waitingDispose > 99 ? '99+' : countData.waitingDispose) : 0;
+  const count = countData ? (countData.waitingDispose! > 99 ? '99+' : countData.waitingDispose) : 0;
   const isExternal = _.isEmpty(getCurrentProject(projectId));
   const hasPluginAuth =
     _.get(
@@ -302,7 +312,7 @@ export default function SideNav(props) {
     ]);
 
   useEffect(() => {
-    const onThemeModeChange = value => setThemeMode(value);
+    const onThemeModeChange = (value: typeof themeMode) => setThemeMode(value);
     emitter.addListener('CHANGE_THEME_MODE', onThemeModeChange);
     return () => {
       emitter.removeListener('CHANGE_THEME_MODE', onThemeModeChange);
@@ -311,7 +321,7 @@ export default function SideNav(props) {
 
   useEffect(() => {
     privateSource.getSources({ status: 1 }).then(result => {
-      const list = result.map(item => {
+      const list = result.map((item: Resource & { eventParams?: { name?: string }; linkParams?: { url?: string } }) => {
         return {
           color: item.color,
           iconUrl: item.iconUrl,
@@ -325,7 +335,7 @@ export default function SideNav(props) {
     });
   }, []);
 
-  const renderModuleItem = (entry, index: number) => {
+  const renderModuleItem = (entry: (typeof moduleEntries)[number], index: number) => {
     if (isExternal && ['favorite', 'integration', 'plugin'].includes(entry.type)) {
       return '';
     }
@@ -336,9 +346,9 @@ export default function SideNav(props) {
     const content = (
       <ModuleEntry
         key={index}
-        themeColor={dashboardColor.themeColor}
-        textColor={dashboardColor.textColor}
-        activeColor={dashboardColor.activeColor}
+        themeColor={dashboardColor!.themeColor}
+        textColor={dashboardColor!.textColor}
+        activeColor={dashboardColor!.activeColor}
         className={cx('moduleEntry', {
           active: isEntryActive,
           libraryEntry: 'lib' === entry.type,
@@ -427,13 +437,13 @@ export default function SideNav(props) {
     }
   };
 
-  const renderResourceItem = (entry, index: number) => {
+  const renderResourceItem = (entry: Resource, index: number) => {
     const content = (
       <ResourceEntry
         {...(entry.href ? { target: '_blank' } : {})}
         className="resourceEntry"
         key={index}
-        href={entry.href}
+        href={entry.href as string | undefined}
         onClick={() => {
           if (!entry.href) {
             if (entry.id === 'thirdPartyApp') {

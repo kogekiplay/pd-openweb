@@ -59,6 +59,7 @@ export default function OptionColumn({
   onRefreshComponents,
 }: {
   projectId?: string | undefined;
+  taskList: Array<{ id: string; name?: string | undefined }>;
   [key: string]: any;
 }) {
   const [visible, setVisible] = useState(false);
@@ -68,12 +69,12 @@ export default function OptionColumn({
   const onEditTaskName = () => {
     setEditPopupVisible(true);
     setTimeout(() => {
-      inputRef.current.select();
+      inputRef.current!.select();
     }, 0);
   };
 
   const onSaveTaskName = () => {
-    const taskName = inputRef.current.value.trim();
+    const taskName = inputRef.current!.value.trim();
 
     if (!taskName || taskName === record.name) {
       return;

@@ -24,7 +24,7 @@ const ChatbotWrap = withRouter(props => {
       .getPageInfo({
         appId,
         id: chatbotId,
-      })
+      } as Parameters<typeof homeAppApi.getPageInfo>[0] & { appId: string })
       .then(data => {
         if (data.resultCode === 1) {
           setState(true);
@@ -32,7 +32,7 @@ const ChatbotWrap = withRouter(props => {
 
         setLoading(false);
       });
-    window.reactRouterHistory = history;
+    (window as unknown as { reactRouterHistory: typeof history }).reactRouterHistory = history;
   }, []);
 
   if (loading) {
@@ -52,7 +52,7 @@ const ChatbotWrap = withRouter(props => {
       <Chatbot
         data={{ appId, chatbotId, conversationId }}
         isEmbed={true}
-        navigateToConversation={(conversationId, isReplace = false) => {
+        navigateToConversation={(conversationId: string | undefined, isReplace = false) => {
           const pathname = getPathWithoutSubPath(location.pathname);
           const basePathName = pathname.startsWith('/embed/chatbot/s') ? '/embed/chatbot/s' : '/embed/chatbot';
           navigateTo(`${basePathName}/${appId}/${chatbotId}/${conversationId || ''}`, isReplace);
@@ -63,7 +63,7 @@ const ChatbotWrap = withRouter(props => {
 });
 
 class LandChatbot extends Component<any, any> {
-  constructor(props) {
+  constructor(props: LandChatbot['props']) {
     super(props);
   }
   override render() {
@@ -84,6 +84,6 @@ class LandChatbot extends Component<any, any> {
 }
 
 const Comp = preall(LandChatbot);
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(<Comp />);

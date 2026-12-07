@@ -1,4 +1,5 @@
 import React from 'react';
+import type { MenuProps } from 'antd';
 import { Menu } from 'antd';
 import { Icon } from 'ming-ui';
 
@@ -18,9 +19,14 @@ const HIDDEN_MENU = [
     textShow: _l('仅在移动端显示%05006'),
     key: ['spc&happ', 'hpc&sapp'],
   },
-];
+] as const;
 
-export default function HiddenMenu(props) {
+type HiddenMenuProps = Omit<MenuProps, 'onClick'> & {
+  onClick: (visibility: string) => void;
+  showhide: string;
+};
+
+export default function HiddenMenu(props: HiddenMenuProps) {
   const { onClick, showhide, ...rest } = props;
   let type = showhide === 'hide' ? 1 : 0;
 
@@ -32,12 +38,12 @@ export default function HiddenMenu(props) {
       {...rest}
       items={HIDDEN_MENU.map((item, index) => ({
         key: 'hiddenMenu' + index,
-        className: `hiddenMenuItem ${showhide === HIDDEN_MENU[index].key[type] ? 'current' : ''}`,
-        onClick: () => onClick(showhide === HIDDEN_MENU[index].key[type] ? '' : HIDDEN_MENU[index].key[type]),
+        className: `hiddenMenuItem ${showhide === HIDDEN_MENU[index]!.key[type] ? 'current' : ''}`,
+        onClick: () => onClick(showhide === HIDDEN_MENU[index]!.key[type] ? '' : HIDDEN_MENU[index]!.key[type]!),
         label: (
           <React.Fragment>
             {item[showhide !== 'hide' ? 'text' : 'textShow']}
-            {showhide === HIDDEN_MENU[index].key[type] && <Icon icon="done" />}
+            {showhide === HIDDEN_MENU[index]!.key[type] && <Icon icon="done" />}
           </React.Fragment>
         ),
       }))}

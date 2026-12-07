@@ -1,19 +1,19 @@
 import './index.less';
 
-export default function MariaDBGuide(props) {
+export default function MariaDBGuide(props: { type?: string | undefined }) {
   const { type } = props;
   return type === 'source' ? (
     <div className="guideContent">
       <p>{_l('你可以把 MariaDB 数据库的数据通过系统实时同步到工作表或者其它数据目的地。')}</p>
       <h5>{_l('先决条件')}</h5>
       <ul>
-        <li className="pointer textUnderline" onClick={() => document.getElementById('versionId').scrollIntoView()}>
+        <li className="pointer textUnderline" onClick={() => document.getElementById('versionId')!.scrollIntoView()}>
           {_l('支持MariaDB的版本: 10.3及以上')}
         </li>
-        <li className="pointer textUnderline" onClick={() => document.getElementById('binLogId').scrollIntoView()}>
+        <li className="pointer textUnderline" onClick={() => document.getElementById('binLogId')!.scrollIntoView()}>
           {_l('需要开启Binlog并设置为ROW模式')}
         </li>
-        <li className="pointer textUnderline" onClick={() => document.getElementById('authId').scrollIntoView()}>
+        <li className="pointer textUnderline" onClick={() => document.getElementById('authId')!.scrollIntoView()}>
           {_l('授权MariaDB账户对应的权限')}
         </li>
         <li>{_l('确保数据库可以与数据集成通信')}</li>

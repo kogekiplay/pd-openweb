@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import cx from 'classnames';
 import update from 'immutability-helper';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { SYS_CONTROLS } from 'src/pages/widgetConfig/config/widget';
 import type { FormControl } from 'src/utils/controlTypes';
@@ -239,18 +240,18 @@ export default function OtherField(props: OtherFieldProps) {
       className={cx(className, { pointer: !isText, haveCloseIcon: !isText, deleted: isFieldDelete, isGreenTag })}
     >
       <span className="overflow_ellipsis">
-        {isGreenTag && <i className="icon-search searchIcon"></i>}
+        {isGreenTag && <Icon icon="search" className="searchIcon" />}
         <span>{fieldName}</span>
         {recordName && <span className="recordName">{recordName}</span>}
       </span>
       {!isText && (
-        <i
-          className="icon-close"
+        <Icon
+          icon="close"
           onClick={e => {
             e.stopPropagation();
             delField(item);
           }}
-        ></i>
+        />
       )}
     </OtherFieldWrap>
   );

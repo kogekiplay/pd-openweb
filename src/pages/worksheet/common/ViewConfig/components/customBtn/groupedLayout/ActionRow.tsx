@@ -85,7 +85,7 @@ function ActionItemRow({ btn, editBtn, deleteBtn, handleCopy, toggleEnable, disa
         <span className="Font13 WordBreak textPrimary Bold flexRow alignItemsCenter">
           {disable ? (
             <Tooltip placement="bottom" title={_l('批量操作的按钮不支持关联形态表单填写')}>
-              <Icon icon="error1" style={{ color: 'red' }} className={cx('mRight12 Font18')} />
+              <Icon icon="error1" style={{ color: 'var(--color-error)' }} className={cx('mRight12 Font18')} />
             </Tooltip>
           ) : (
             renderCustomBtnStyleIcon(icon, iconUrl, isDisabled ? 'var(--color-text-disabled)' : color)

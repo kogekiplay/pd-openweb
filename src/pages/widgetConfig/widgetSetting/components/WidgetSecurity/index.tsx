@@ -49,7 +49,7 @@ export default function ControlMask(props: ControlMaskProps) {
     _.find(encryData, i => i.encryptRuleId === encryId),
     'name',
   );
-  const isDeleteRule = encryId && !ruleName;
+  const isDeleteRule = Boolean(encryId && !ruleName);
   // 旗舰版可用
   const isPayType = getFeatureStatus(globalSheetInfo.projectId, VersionProductType.dataEnctypt) === '2';
 
@@ -94,7 +94,7 @@ export default function ControlMask(props: ControlMaskProps) {
             )}
           </div>
           <div className="edit">
-            <i className="icon-edit"></i>
+            <Icon icon="edit" />
           </div>
         </EditInfo>
       )}
@@ -155,7 +155,7 @@ export default function ControlMask(props: ControlMaskProps) {
               {isDeleteRule ? _l('规则已删除') : ruleName}
             </div>
             <div className="edit">
-              <i className="icon-edit"></i>
+              <Icon icon="edit" />
             </div>
           </EditInfo>
         </ViewWrap>

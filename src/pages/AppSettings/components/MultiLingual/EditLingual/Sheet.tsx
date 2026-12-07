@@ -9,11 +9,45 @@ import { filterHtmlTag } from '../util';
 import EditDescription from './EditDescription';
 import EditInput from './EditInput';
 
-export default function Sheet(props) {
+interface LingualSheetProps {
+  app: { id: string };
+  selectNode: { key: string; parentId?: string; originalTitle?: string };
+  translateData: Array<{ id?: string; correlationId?: string; data?: {
+    name?: string | undefined;
+    description?: string | undefined;
+    formTitle?: string | undefined;
+    formSub?: string | undefined;
+    formContinue?: string | undefined;
+    confirmMsg?: string | undefined;
+    confirmContent?: string | undefined;
+    sureName?: string | undefined;
+    cancelName?: string | undefined;
+    recordName?: string | undefined;
+    createBtnName?: string | undefined;
+    defaultTabName?: string | undefined;
+  } }>;
+  comparisonLangId?: string | undefined;
+  comparisonLangData?: Parameters<typeof getTranslateInfo>[3];
+  onEditAppLang: (patch: object) => void;
+}
+interface SheetLocalizationInfo {
+  desc?: string | undefined;
+  entityName?: string | undefined;
+  advancedSetting?: {
+    doubleconfirm?: string;
+    title?: string;
+    sub?: string;
+    continue?: string;
+    deftabname?: string;
+    btnname?: string;
+  } | undefined;
+}
+
+export default function Sheet(props: LingualSheetProps) {
   const { app, selectNode, translateData, comparisonLangId, comparisonLangData, onEditAppLang } = props;
   const [loading, setLoading] = useState(true);
-  const [sheetInfo, setSheetInfo] = useState({});
-  const data = _.find(translateData, { correlationId: selectNode.key }) || {};
+  const [sheetInfo, setSheetInfo] = useState<SheetLocalizationInfo>({});
+  const data = (_.find(translateData, { correlationId: selectNode.key }) || {}) as LingualSheetProps['translateData'][number];
   const translateInfo = data.data || {};
 
   useEffect(() => {
@@ -24,11 +58,11 @@ export default function Sheet(props) {
       })
       .then(data => {
         setLoading(false);
-        setSheetInfo(data);
+        setSheetInfo(data as SheetLocalizationInfo);
       });
   }, [selectNode.key]);
 
-  const handleSave = info => {
+  const handleSave = (info: object) => {
     onEditAppLang({
       id: data.id,
       parentId: selectNode.parentId,

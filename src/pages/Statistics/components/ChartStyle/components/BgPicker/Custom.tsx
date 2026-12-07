@@ -76,18 +76,29 @@ const fillTypes = [
   },
 ].filter(item => item.value !== 2);
 
-export default props => {
+type Change = { bgStyleValue?: string | undefined; fillType?: number | undefined };
+type ImageSetup = { imageUrl?: string | undefined; previewUrl?: string | undefined };
+interface Props {
+  value?: string | undefined;
+  config?: { fillType?: number | undefined; bgStyleValue?: string | undefined; bgColor?: string | undefined; gradient?: string | undefined; bgImageIndex?: number | undefined } | undefined;
+  themeColor?: string | undefined;
+  displaySetup?: ImageSetup | undefined;
+  handleChangeDisplaySetup?: ((setup: ImageSetup) => void) | undefined;
+  onChange: (change: Change) => void;
+}
+
+export default (props: Props) => {
   const { value, config, onChange } = props;
   const { displaySetup, handleChangeDisplaySetup } = props;
   const { fillType = 1 } = config || {};
-  const previewUrl = displaySetup.previewUrl || displaySetup.imageUrl;
+  const previewUrl = displaySetup!.previewUrl || displaySetup!.imageUrl;
   const fillTypeRef = useRef(fillType);
 
   useEffect(() => {
     fillTypeRef.current = fillType;
   }, [fillType]);
 
-  const handleChange = data => {
+  const handleChange = (data: Change) => {
     onChange({
       bgStyleValue: value,
       ...data,
@@ -119,7 +130,7 @@ export default props => {
                   className="resetBtn pointer flexRow alignItemsCenter justifyContentCenter"
                   onClick={e => {
                     e.stopPropagation();
-                    handleChangeDisplaySetup({
+                    handleChangeDisplaySetup!({
                       imageUrl: '',
                       previewUrl: '',
                     });
@@ -144,8 +155,8 @@ export default props => {
           }}
           onUploaded={(up, file) => {
             up.disableBrowse(false);
-            const url = file.serverName + file.key;
-            handleChangeDisplaySetup({
+            const url = file.serverName! + file.key!;
+            handleChangeDisplaySetup!({
               imageUrl: url,
               previewUrl: file.url,
             });

@@ -54,6 +54,7 @@ let detached = 0;
 const stubs: Record<string, unknown> = {
   react: { ...react, Component },
   'src/utils/typedStyled': styled,
+  'src/utils/retryableComponent': () => () => null,
   'react-redux': { shallowEqual: (a: unknown, b: unknown) => a === b },
   'worksheet/constants/enum': { RECORD_INFO_FROM: enums },
   'src/utils/common': {

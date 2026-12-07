@@ -51,7 +51,7 @@ const FormWrapper = styled(Form)`
     }
 
     &:not(&.isLast) {
-      border-bottom: 1px solid --color-background-disabled;
+      border-bottom: 1px solid var(--color-border-secondary);
       padding-bottom: var(--space-4);
       margin-bottom: var(--space-4);
     }

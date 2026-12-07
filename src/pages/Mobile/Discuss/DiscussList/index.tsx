@@ -156,7 +156,7 @@ class DiscussList extends Component<any, any> {
             this.props.onReply(item.discussionId, item.createAccount.fullname);
           }}
         >
-          <i className="icon icon-chat Font20 textDisabled" />
+          <Icon icon="chat" className="Font20 textDisabled" />
         </div>
       </List.Item>
     );

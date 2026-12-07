@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import ErrorBoundary from 'ming-ui/components/ErrorBoundary';
 import discussionAjax from 'src/api/discussion';
 import { emitter, getRequest } from 'src/utils/common';
-import PayLog from './PayLog';
+import retryableComponent from 'src/utils/retryableComponent';
 import {
   formatDiscussTabText,
   getRecordDiscussionsCountArgs,
@@ -13,8 +13,10 @@ import {
   shouldLoadRecordDiscussionCount,
   shouldReloadDiscussionCountOnTabClick,
 } from './utils';
-import WorkSheetComment from './WorkSheetComment';
 import './DiscussLogFile.less';
+
+const PayLog = retryableComponent(() => import('./PayLog'));
+const WorkSheetComment = retryableComponent(() => import('./WorkSheetComment'));
 
 const WorksheetRocordLog = lazy(() => import('../WorksheetRecordLog/WorksheetRocordLog'));
 

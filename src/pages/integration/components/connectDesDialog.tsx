@@ -82,7 +82,8 @@ const WrapAvatorInfo = styled.div`
 const CONNECT_NAME_MAX_LENGTH = 50;
 const CONNECT_EXPLAIN_MAX_LENGTH = 1000;
 
-function ConnectDesDia(props) {
+type Description = { iconName?: string | undefined; name?: string | undefined; explain?: string | undefined };
+function ConnectDesDia(props: { data?: Description | undefined; onOk: (data: Description) => void }) {
   const [{ iconName, name, explain }, setState] = useSetState({
     iconName: _.get(props, ['data', 'iconName']),
     name: _.get(props, ['data', 'name']),
@@ -101,7 +102,7 @@ function ConnectDesDia(props) {
       children: (
         <WrapAvatorInfo>
           <AvatorInfo
-            editAvatar={res => {
+            editAvatar={(res: { url: string }) => {
               setState({ iconName: res.url });
             }}
             from="integration"
@@ -158,7 +159,7 @@ function ConnectDesDia(props) {
         <textarea
           name="connectDesDialog2"
           autoComplete="off"
-          type="text"
+          {...({ type: "text" } as React.TextareaHTMLAttributes<HTMLTextAreaElement>)}
           value={explain}
           className="Block mTop8"
           onChange={e => {
@@ -181,7 +182,7 @@ function ConnectDesDia(props) {
           e.stopPropagation();
           props.onOk({
             iconName,
-            name: !name.trim() ? _l('未命名连接') : name,
+            name: !name!.trim() ? _l('未命名连接') : name,
             explain,
           });
         }}

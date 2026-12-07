@@ -10,9 +10,8 @@ import React, {
   useState,
 } from 'react';
 import _ from 'lodash';
-import { Dialog, Icon } from 'ming-ui';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
-import { mobileConfirmPopupFunc } from 'ming-ui/components/MobileConfirmPopup';
 import RecordInfoContext from 'src/pages/worksheet/common/recordInfo/RecordInfoContext';
 import { browserIsMobile } from 'src/utils/common';
 import type { SubListStore } from 'src/utils/controlTypes';
@@ -260,7 +259,9 @@ const Form = React.forwardRef<EntranceRef, EntranceProps>((componentProps, ref) 
 
   const triggerCustomEvent = (params: CustomEventParams) => {
     if (!dataFormat.current) return;
+    const version = configVersion.current;
     triggerCustomEventAction(dispatch, {
+      isCurrent: () => version === configVersion.current,
       params,
       props,
       getState,
@@ -424,12 +425,15 @@ const Form = React.forwardRef<EntranceRef, EntranceProps>((componentProps, ref) 
   // @types/lodash 后会【反向约束】它 —— TS 把 errors 推成字符串数组，于是
   // i.ignoreErrorMessage / item.errorMessage 全部报 TS2339
   // （报文里那串 charAt / charCodeAt 就是 String 的原型成员，很好认）。
-  const newErrorDialog = (errors: FormValidateError[], options?: StoreRuleOptions) => {
+  const showErrorDialog = async (errors: FormValidateError[], options?: StoreRuleOptions) => {
+    const version = configVersion.current;
     const isAllIgnoreError = errors.every(i => i.ignoreErrorMessage);
 
     const uniqueErrors = _.uniqBy(errors, 'errorMessage');
 
     if (isMobile) {
+      const { mobileConfirmPopupFunc } = await import('ming-ui/components/MobileConfirmPopup');
+      if (version !== configVersion.current) return;
       mobileConfirmPopupFunc({
         title: _l('表单存在以下错误，请正确填写'),
         cancelText: _l('忽略，继续保存'),
@@ -470,6 +474,8 @@ const Form = React.forwardRef<EntranceRef, EntranceProps>((componentProps, ref) 
         ),
       });
     } else {
+      const { default: Dialog } = await import('ming-ui/components/Dialog');
+      if (version !== configVersion.current) return;
       Dialog.confirm({
         className: 'newRuleErrorMsgDialog',
         title: <span className="Bold Font17">{_l('表单存在以下错误，请正确填写')}</span>,
@@ -510,6 +516,10 @@ const Form = React.forwardRef<EntranceRef, EntranceProps>((componentProps, ref) 
         },
       });
     }
+  };
+
+  const newErrorDialog = (errors: FormValidateError[], options?: StoreRuleOptions) => {
+    void showErrorDialog(errors, options).catch(() => alert(_l('加载失败，请重试'), 2));
   };
 
   const setLoadingInfo = (key: string, status: boolean) => {

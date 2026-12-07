@@ -91,9 +91,9 @@ const Wrap = styled.div`
 `;
 
 class SideNav extends React.Component<any, any> {
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: SideNav['props']) {
     if (!shallowEqual(prevProps, this.props)) {
-      const { params = {} } = this.props.match;
+      const { params = {} } = (this.props as typeof this.props & { match: { params?: { type?: string } } }).match;
       !params.type ? localStorage.removeItem('pluginUrl') : safeLocalStorageSetItem(`pluginUrl`, params.type);
     }
   }
@@ -109,7 +109,7 @@ class SideNav extends React.Component<any, any> {
           .map((group, index) => {
             return (
               <React.Fragment key={index}>
-                {group.title && <div className="textTertiary mTop28 pLeft18">{group.title}</div>}
+                {(group as typeof group & { title?: string }).title && <div className="textTertiary mTop28 pLeft18">{(group as typeof group & { title?: string }).title}</div>}
                 <ul className={index === 0 ? 'mTop16' : 'mTop12'}>
                   {group.list
                     .filter(
@@ -123,7 +123,7 @@ class SideNav extends React.Component<any, any> {
                           key={index}
                           className={cx({
                             isCurrent: item.type === type || (!type && item.type === 'view'),
-                            isDisabled: item.disabled,
+                            isDisabled: (item as typeof item & { disabled?: boolean }).disabled,
                           })}
                         >
                           <MdLink

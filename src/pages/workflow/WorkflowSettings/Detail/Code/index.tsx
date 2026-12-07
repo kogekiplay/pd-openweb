@@ -21,7 +21,7 @@ const CodeSnippetButton = styled.div`
     background: var(--color-background-hover);
   }
   i {
-    color: var(--color-cyan-dark);
+    color: var(--color-text-secondary);
     margin-right: 3px;
   }
 `;
@@ -441,7 +441,7 @@ export default class Code extends Component<any, any> {
                   className="flexRow alignItemsCenter"
                   onClick={() => this.setState({ showCodeSnippetDialog: true })}
                 >
-                  <i className="icon-custom-description Font20" />
+                  <Icon icon="custom-description" className="Font20" />
                   {_l('代码片段库')}
                 </CodeSnippetButton>
                 {!md.global.SysSettings.hideAIBasicFun ? (
@@ -449,7 +449,7 @@ export default class Code extends Component<any, any> {
                     className="flexRow alignItemsCenter mLeft15"
                     onClick={() => this.setState({ showChatGPTDialog: true })}
                   >
-                    <i className="icon-ai1 Font20" />
+                    <Icon icon="ai1" className="Font20" />
                     {_l('生成代码')}
                   </CodeSnippetButton>
                 ) : null}

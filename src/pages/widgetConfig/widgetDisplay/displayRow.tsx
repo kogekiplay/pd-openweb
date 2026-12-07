@@ -88,7 +88,7 @@ const DisplayRowListWrap = styled.div`
   }
 `;
 
-export default function DisplayRow(props) {
+export default function DisplayRow(props: { allControls: FormControl[]; globalSheetInfo?: React.ComponentProps<typeof GeneratingHeader>['globalSheetInfo']; [key: string]: any }) {
   const {
     store: { mingoCreateWorksheetAction, mingoIsCreatingWorksheetStatus },
   } = useGlobalStore();
@@ -101,7 +101,7 @@ export default function DisplayRow(props) {
     widgetPanelFixed,
     widgetVisible,
     setPanelVisible = () => {},
-  }: { allControls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const maxControlsCount = getMaxControlsCount();
   const { commonWidgets = [], tabWidgets = [] } = getSectionWidgets(widgets);
   const noWidgets = isEmpty(widgets);
@@ -124,18 +124,20 @@ export default function DisplayRow(props) {
           );
         })}
         <BottomDragPointer
-          isDialog={isDialog}
-          showCreateByMingo={!!noWidgets && showCreateByMingo}
-          displayItemType="common"
-          rowIndex={commonWidgets.length}
-          showEmpty={!commonWidgets.length}
-          globalSheetInfo={props.globalSheetInfo}
+          {...({
+            isDialog: isDialog,
+            showCreateByMingo: !!noWidgets && showCreateByMingo,
+            displayItemType: "common",
+            rowIndex: commonWidgets.length,
+            showEmpty: !commonWidgets.length,
+            globalSheetInfo: props.globalSheetInfo,
+          } as React.ComponentProps<typeof BottomDragPointer>)}
         />
       </div>
       {!noWidgets && (
         <Fragment>
           {isEmpty(tabWidgets) ? (
-            <BottomDragPointer displayItemType="tab" rowIndex={widgets.length} />
+            <BottomDragPointer {...({ displayItemType: "tab", rowIndex: widgets.length } as React.ComponentProps<typeof BottomDragPointer>)} />
           ) : (
             <DisplayTab {...props} commonLength={commonWidgets.length} tabWidgets={tabWidgets} />
           )}
@@ -187,7 +189,7 @@ export default function DisplayRow(props) {
             </div>
             {mingoIsCreatingWorksheetStatus && (
               <GeneratingHeader
-                globalSheetInfo={props.globalSheetInfo}
+                globalSheetInfo={props.globalSheetInfo!}
                 mingoIsCreatingWorksheetStatus={mingoIsCreatingWorksheetStatus}
               />
             )}

@@ -39,6 +39,9 @@
     }
     .ok,
     .ok2 {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
       padding: 5px 10px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--color-background-primary);
@@ -121,12 +124,15 @@
           .purchase {
             color: var(--color-primary-text);
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            min-height: 36px;
           }
         }
         .appHomeHeader {
           flex-shrink: 0;
           .appMarketEntry {
-            height: 32px;
+            height: 36px;
             min-width: 68px;
             margin-right: 6px;
             padding: 0 10px 0 var(--space-5);

@@ -55,7 +55,7 @@ const ContentWrap = styled(FlexCenter)`
     border: none;
     border-radius: var(--radius-pill);
     &:hover {
-      color: var(--color-primary-dark);
+      color: var(--color-link-hover);
     }
   }
 `;

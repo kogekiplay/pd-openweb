@@ -43,7 +43,7 @@ const Wrap = styled.div(
 `,
 );
 
-export default function Avator(props) {
+export default function Avator(props: { nodeData: { nodeType: string; color?: string | undefined; icon?: string | undefined; nodeConfig?: unknown } }) {
   const [{ nodeData, isAct, defaultInfo }, setState] = useSetState({
     nodeData: props.nodeData,
     isAct: ACTION_LIST.map(o => o.type).includes(props.nodeData.nodeType),
@@ -63,7 +63,7 @@ export default function Avator(props) {
         <div
           className={cx(
             `iconImg ${
-              UNION_TYPE_LIST.find(o => o.type === (_.get(nodeData, ['nodeConfig', 'config', 'unionType']) || 'UNION'))
+              UNION_TYPE_LIST.find(o => o.type === (_.get(nodeData, ['nodeConfig', 'config', 'unionType']) || 'UNION'))!
                 .img
             }`,
           )}
@@ -78,7 +78,7 @@ export default function Avator(props) {
           )}
         ></div>
       ) : (
-        <Icon className="Font28 textSecondary flex flexColumn justifyContentCenter" type={defaultInfo.icon} />
+        <Icon className="Font28 textSecondary flex flexColumn justifyContentCenter" type={defaultInfo!.icon} />
       )}
     </Wrap>
   ) : (
@@ -96,7 +96,7 @@ export default function Avator(props) {
       {!_.get(nodeData, ['nodeConfig', 'config', 'className']) ? (
         <Icon
           className="Font28 flex"
-          type={nodeData.icon || NODE_TYPE_LIST.find(o => o.nodeType === nodeData.nodeType).icon}
+          type={nodeData.icon || NODE_TYPE_LIST.find(o => o.nodeType === nodeData.nodeType)!.icon}
         />
       ) : (
         <svg className="icon svg-icon" aria-hidden="true">

@@ -1,7 +1,7 @@
 ﻿import React from 'react';
 import { findIndex, isEmpty } from 'lodash';
 import styled from 'styled-components';
-import { LoadDiv, WaterMark } from 'ming-ui';
+import { Icon, LoadDiv, WaterMark } from 'ming-ui';
 import preall from 'src/common/preall';
 import { NODE_TYPE } from '../../constant/enum';
 import AttachmentsPreview from '../AttachmentsPreview';
@@ -13,11 +13,10 @@ const Abnormal = styled.div`
   justify-content: center;
   align-items: center;
   width: 100%;
-  height: 100vh;
   height: 100dvh;
   color: var(--color-text-title);
   font-size: 17px;
-  > i {
+  > .Icon {
     font-size: 66px;
     color: var(--color-warning);
   }
@@ -72,7 +71,7 @@ class NodeShare extends React.Component<any, any> {
     } else if (!this.state.node && isEmpty(attachments)) {
       return (
         <Abnormal>
-          <i className="icon-error1"></i>
+          <Icon icon="error1" />
           <div className="mTop20">{_l('当前文件不存在或您没有权限查看此文件')}</div>
         </Abnormal>
       );

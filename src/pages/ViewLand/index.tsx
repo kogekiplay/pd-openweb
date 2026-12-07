@@ -69,9 +69,9 @@ export default function ViewLand() {
       }
 
       worksheet.getWorksheetInfo({ worksheetId, getViews: true }).then(worksheetInfo => {
-        worksheetInfo.name = getTranslateInfo(appId, null, worksheetId).name || worksheetInfo.name;
-        worksheetInfo.views.forEach(view => {
-          view.name = getTranslateInfo(appId, worksheetId, view.viewId).name || view.name;
+        worksheetInfo.name = getTranslateInfo(appId!, null, worksheetId!).name || worksheetInfo.name;
+        worksheetInfo.views!.forEach(view => {
+          view.name = getTranslateInfo(appId!, worksheetId!, view.viewId!).name || view.name;
         });
         const view = _.find(worksheetInfo.views, v => v.viewId === viewId);
         const isSingleRecordDetailView = _.get(view, 'viewType') === 6 && String(_.get(view, 'childType')) === '1';
@@ -131,6 +131,6 @@ export default function ViewLand() {
 }
 
 const Comp = preall(ViewLand);
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(<Comp />);

@@ -1,14 +1,13 @@
 import _ from 'lodash';
-import homeAppAjax from 'src/api/homeApp';
-import { playPromptSound } from 'src/pages/workflow/socket/promptSound';
 import { PUSH_TYPE } from 'src/pages/workflow/WorkflowSettings/enum';
 import { equalToLocalPushUniqueId, pathCompletion } from 'src/utils/common';
 import { compatibleMDJS } from 'src/utils/project';
-import modalMessage from './modalMessage';
 import { createSocketSubscription } from './retainSocketEvent';
 
 const getAppSimpleInfo = workSheetId => {
-  return homeAppAjax.getAppSimpleInfo({ workSheetId }, { silent: true });
+  return import('src/api/homeApp').then(({ default: homeAppAjax }) =>
+    homeAppAjax.getAppSimpleInfo({ workSheetId }, { silent: true }),
+  );
 };
 
 const playAudio = audioSrc => {
@@ -18,7 +17,7 @@ const playAudio = audioSrc => {
   }
 
   window.workflowAudioPlayer.src = audioSrc;
-  window.workflowAudioPlayer.play();
+  void window.workflowAudioPlayer.play().catch(console.error);
 };
 
 const retainWorkflowPush = createSocketSubscription('workflow_push', () => {
@@ -75,7 +74,7 @@ const retainWorkflowPush = createSocketSubscription('workflow_push', () => {
             } else if (pushType === PUSH_TYPE.PAGE) {
               location.href = pathCompletion(`/mobile/customPage/${appId}/${appSectionId}/${worksheetId}`);
             }
-          });
+          }).catch(console.error);
         }
 
         if (pushType === PUSH_TYPE.LINK) {
@@ -83,7 +82,9 @@ const retainWorkflowPush = createSocketSubscription('workflow_push', () => {
         }
 
         if (pushType === PUSH_TYPE.AUDIO) {
-          playPromptSound(promptSound, playAudio);
+          void import('src/pages/workflow/socket/promptSound')
+            .then(({ playPromptSound }) => playPromptSound(promptSound, playAudio))
+            .catch(console.error);
         }
       };
 
@@ -96,7 +97,7 @@ const retainWorkflowPush = createSocketSubscription('workflow_push', () => {
 
       if (pushType === PUSH_TYPE.NOTIFICATION) {
         const functionName: Record<number, string> = { 1: 'success', 2: 'error', 3: 'warning', 4: 'info' };
-        modalMessage({
+        void import('./modalMessage').then(({ default: modalMessage }) => modalMessage({
           title,
           type: functionName[promptType],
           description: content,
@@ -109,7 +110,7 @@ const retainWorkflowPush = createSocketSubscription('workflow_push', () => {
               },
             };
           }),
-        });
+        })).catch(console.error);
       } else {
         actionFun(result[pushType], pushType);
       }

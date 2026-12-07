@@ -11,17 +11,25 @@ import { filterControlsFromAll } from '../../../../util';
 import { getAdvanceSetting, handleAdvancedSettingChange, isSingleRelateSheet } from '../../../../util/setting';
 import EmptyRuleConfig from '../../EmptyRuleConfig';
 
+interface RelatedCondition {
+  groupFilters?: RelatedCondition[] | undefined;
+  controlId?: string | undefined;
+  filterType?: number | undefined;
+  isDynamicsource?: boolean | undefined;
+  dynamicSource?: unknown[] | undefined;
+}
+
 const formatCondition = ({ filters = [], relationControls = [], ruleValue }: {
-  filters?: readonly unknown[] | undefined;
+  filters?: readonly RelatedCondition[] | undefined;
   relationControls?: FormControl[] | undefined;
   ruleValue: unknown;
 }) => {
-  function formatCondition(condition) {
+  function formatCondition(condition: RelatedCondition): RelatedCondition | null {
     if (condition.groupFilters) {
       if (_.isEmpty(condition.groupFilters)) return null;
       return {
         ...condition,
-        groupFilters: condition.groupFilters.map(formatCondition),
+        groupFilters: condition.groupFilters.map(formatCondition) as RelatedCondition[],
       };
     }
 
@@ -29,7 +37,7 @@ const formatCondition = ({ filters = [], relationControls = [], ruleValue }: {
     // type为关联他表，type取sourceControlType的值 -1//无值, 通用方法转换redefineComplexControl
 
     const conditionGroupKey = getTypeKey(redefineComplexControl(control).type);
-    const conditionGroupType = (CONTROL_FILTER_WHITELIST[conditionGroupKey] || {}).value;
+    const conditionGroupType = (CONTROL_FILTER_WHITELIST[conditionGroupKey!] || {}).value;
 
     const ruleConfig = ruleValue ? { emptyRule: ruleValue } : {};
     let initialDynamicSource = {
@@ -72,7 +80,19 @@ const formatCondition = ({ filters = [], relationControls = [], ruleValue }: {
   return data;
 };
 
-export default function FilterDialog(props) {
+interface FilterDialogProps {
+  data?: FormControl | undefined;
+  controls?: FormControl[] | undefined;
+  allControls?: FormControl[] | undefined;
+  views?: unknown[] | undefined;
+  globalSheetControls?: FormControl[] | undefined;
+  globalSheetInfo?: { projectId?: string; appId?: string; worksheetId?: string } | undefined;
+  sheetSwitchPermit?: import('src/pages/worksheet/common/WorkSheetFilter/common/FilterConfig').FilterConfigProps['sheetSwitchPermit'];
+  from?: string | undefined;
+  handleChange: (change: Partial<FormControl>) => void;
+}
+
+export default function FilterDialog(props: FilterDialogProps) {
   const {
     data = {},
     controls = [],
@@ -81,13 +101,13 @@ export default function FilterDialog(props) {
     globalSheetControls, //主标控件 用于 子表中的关联记录字段筛选选择范围，支持使用主表中的字段
     sheetSwitchPermit = [],
     from,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
 
   const [ruleValue, setValue] = useState('');
 
   const { sourceControlId = '', type = '' } = data;
   const filters = getAdvanceSetting(data, 'filters') || [];
-  const allControls: FormControl[] = props.allControls.concat(
+  const allControls: FormControl[] = props.allControls!.concat(
     SYSTEM_CONTROL.filter(c => _.includes(['caid', 'ownerid'], c.controlId)),
   );
   const relateSheetList = filterControlsFromAll(
@@ -101,7 +121,7 @@ export default function FilterDialog(props) {
     value?: unknown,
   ) => {
     const newFilters = formatCondition({
-      filters: newConditions || filters,
+      filters: (newConditions || filters) as RelatedCondition[],
       relationControls: controls,
       ruleValue: value || ruleValue,
     });
@@ -137,7 +157,7 @@ export default function FilterDialog(props) {
       <EmptyRuleConfig
         {...props}
         filters={filters}
-        handleChange={value => {
+        handleChange={(value: string) => {
           setValue(value);
           dealFilters(undefined, value);
         }}

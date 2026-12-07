@@ -5,6 +5,7 @@ import { Component } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import { browserIsMobile } from 'src/utils/common';
 import RecordInfoWrapper from '../../common/recordInfo/RecordInfoWrapper';
 import { renderCellText } from '../../components/CellControls';
@@ -58,7 +59,7 @@ class RelateWorksheet extends Component<any, any> {
             evt.stopPropagation();
           }}
         >
-          <i className="icon icon-link-worksheet"></i>
+          <Icon icon="link-worksheet" />
           {renderCellText(
             Object.assign({}, cell, {
               type: cell.sourceControlType,
@@ -73,7 +74,7 @@ class RelateWorksheet extends Component<any, any> {
           ''
         ) : (
           <span className="cellRelateWorksheetRecord mutiple">
-            <i className="icon icon-link-worksheet"></i>
+            <Icon icon="link-worksheet" />
             {(value + '').replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
           </span>
         );

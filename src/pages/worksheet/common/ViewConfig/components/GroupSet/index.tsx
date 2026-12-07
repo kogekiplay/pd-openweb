@@ -236,8 +236,9 @@ export default function (props) {
                   <div className="switchText InlineBlock Normal mLeft12 mTop8">{_l('显示“未分组”')}</div>
                 </SwitchStyle>
                 <Tooltip title={_l('重命名')}>
-                  <i
-                    className="icon-rename_input Font18 mLeft3 TxtMiddle Hand"
+                  <Icon
+                    icon="rename_input"
+                    className="Font18 mLeft3 TxtMiddle Hand"
                     onClick={() => setState({ showChangeName: true })}
                   />
                 </Tooltip>
@@ -271,7 +272,7 @@ export default function (props) {
             comp: () => {
               return (
                 <span className="addIcon">
-                  <i className="icon icon-add Font16 mRight5"></i>
+                  <Icon icon="add" className="Font16 mRight5" />
                   {_l('添加分组字段')}
                 </span>
               );

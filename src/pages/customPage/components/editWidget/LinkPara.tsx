@@ -63,7 +63,7 @@ const LinkParaWrap = styled.div`
     font-weight: bold;
     color: var(--color-primary-text);
     &:hover {
-      color: var(--color-primary-dark);
+      color: var(--color-link-hover);
     }
   }
   .deleteWrap {

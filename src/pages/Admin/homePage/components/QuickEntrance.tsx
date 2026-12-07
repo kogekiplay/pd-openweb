@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from 'ming-ui';
 import addFriends from 'src/components/addFriends';
 import { hasPermission } from 'src/components/checkPermission';
 import { PERMISSION_ENUM } from 'src/pages/Admin/enum';
@@ -61,7 +62,7 @@ export default function QuickEntrance(props: { projectId: string; authority: Par
               <li key={action} onClick={() => handleActionClick(action)}>
                 <div className="wrap">
                   <div className="iconWrap" style={{ backgroundColor: color }}>
-                    <i className={`icon-${icon}`} />
+                    <Icon icon={icon} />
                   </div>
                   <div className="text">
                     <div className="entryTitle Font14 Bold">{title}</div>

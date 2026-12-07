@@ -16,24 +16,6 @@
   }
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes fadeOut {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
 .mingoCreationWrapper {
   .creationTypesList {
     display: flex;
@@ -64,7 +46,7 @@
   }
   .closeBtn {
     position: fixed;
-    bottom: 0;
+    bottom: env(safe-area-inset-bottom, 0px);
     left: 50%;
     transform: translateX(-50%) translateY(-45px) rotate(90deg);
     width: 52px;

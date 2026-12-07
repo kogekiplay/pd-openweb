@@ -12,9 +12,13 @@ export default function SelectApp(props) {
   const [list, setList] = useState([]);
 
   useEffect(() => {
+    let active = true;
     HomeAjax.getMyApp({ projectId: projectId || localStorage.getItem('currentProjectId') }).then(res => {
-      setList(res.apps);
+      if (active) setList(res.apps);
     });
+    return () => {
+      active = false;
+    };
   }, [projectId]);
 
   const searchHandle = (value: string) => {

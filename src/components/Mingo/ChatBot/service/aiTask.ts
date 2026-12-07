@@ -3,7 +3,20 @@ import agentApi from 'src/api/agent';
 import sseAjax from 'src/api/sse';
 import buildCreateWorksheetInfoMessages from './buildCreateWorksheetInfoMessages';
 
-export async function createWorksheetSuggestionSSE({ message, agentParams, context, sessionId, abortController }) {
+type AgentRequest = Parameters<typeof agentApi.agentExecuteStream>[0];
+type AgentOptions = Parameters<typeof agentApi.agentExecuteStream>[1];
+type WorksheetAgentArgs = Pick<AgentRequest, 'context' | 'sessionId'> & {
+  agentParams?: Partial<AgentRequest> | undefined;
+  abortController?: NonNullable<AgentOptions>['abortController'];
+};
+
+export async function createWorksheetSuggestionSSE({
+  message,
+  agentParams,
+  context,
+  sessionId,
+  abortController,
+}: WorksheetAgentArgs & Pick<AgentRequest, 'message'>) {
   const response = await agentApi.agentExecuteStream(
     {
       agentName: 'worksheet-requirement-agent',
@@ -12,12 +25,12 @@ export async function createWorksheetSuggestionSSE({ message, agentParams, conte
       message,
       context,
     },
-    { abortController },
+    { abortController } as AgentOptions,
   );
   return response;
 }
 
-export async function generateWorksheetWidgetsSSE({ agentParams, context, sessionId, abortController }) {
+export async function generateWorksheetWidgetsSSE({ agentParams, context, sessionId, abortController }: WorksheetAgentArgs) {
   const response = await agentApi.agentExecuteStream(
     {
       agentName: 'worksheet-generator-agent',
@@ -26,7 +39,7 @@ export async function generateWorksheetWidgetsSSE({ agentParams, context, sessio
       sessionId,
       ...agentParams,
     },
-    { abortController },
+    { abortController } as AgentOptions,
   );
   return response;
 }
@@ -40,7 +53,10 @@ export async function fetchWorksheetNameIconRecommend({
   abortController,
 }: {
   projectId?: string | undefined;
-  [key: string]: any;
+  message?: AgentRequest['message'];
+  context?: AgentRequest['context'];
+  sessionId?: AgentRequest['sessionId'];
+  abortController?: NonNullable<AgentOptions>['abortController'];
 }) {
   try {
     const result = await agentApi.agentExecute(
@@ -51,7 +67,7 @@ export async function fetchWorksheetNameIconRecommend({
         context,
         ...(projectId ? { projectId: String(projectId) } : {}),
       },
-      { abortController, silent: true },
+      { abortController, silent: true } as AgentOptions,
     );
 
     return {
@@ -64,7 +80,11 @@ export async function fetchWorksheetNameIconRecommend({
   }
 }
 
-export async function getWorksheetNameAndIcon(appId: string, createPrompt, abortController) {
+export async function getWorksheetNameAndIcon(
+  appId: string,
+  createPrompt: Parameters<typeof buildCreateWorksheetInfoMessages>[0],
+  abortController?: AbortController,
+) {
   return new Promise(async resolve => {
     const response = await sseAjax.buildWorkSheet(
       {

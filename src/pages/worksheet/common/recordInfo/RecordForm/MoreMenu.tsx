@@ -5,7 +5,42 @@ import RecordOperate from 'worksheet/components/RecordOperate';
 import { handleRowData } from 'src/utils/record';
 import IconBtn from './IconBtn';
 
-export default function MoreMenu(props) {
+type MoreMenuProps = {
+  recordbase: {
+    from?: number;
+    isCharge?: boolean;
+    appId: string;
+    worksheetId: string;
+    viewId?: string;
+    recordId: string;
+    workId?: string;
+    instanceId?: string;
+  };
+  recordinfo: {
+    allowDelete?: boolean;
+    formData?: import('src/utils/controlTypes').FormControl[];
+    projectId?: string;
+    allowAdd?: boolean;
+    roleType?: number;
+    allowEdit?: boolean;
+    advancedSetting?: { print_count_enabled?: string };
+  };
+  btnDisable?: boolean | undefined;
+  sheetSwitchPermit?: unknown;
+  onButtonClick?: (...args: unknown[]) => void;
+  onDelete?: (...args: unknown[]) => void;
+  reloadRecord?: (...args: unknown[]) => void;
+  onUpdate?: (...args: unknown[]) => void;
+  handleAddSheetRow: (record: Record<string, unknown>, recordId: string) => void;
+  hideRecordInfo?: () => void;
+  hideFav?: boolean | undefined;
+  isDraft?: boolean | undefined;
+  printCharge?: boolean | undefined;
+  isRecordLock?: boolean | undefined;
+  updateRecordLock?: (...args: unknown[]) => void;
+};
+
+export default function MoreMenu(props: MoreMenuProps) {
   const {
     recordbase,
     btnDisable,
@@ -77,9 +112,9 @@ export default function MoreMenu(props) {
         handleRowData({
           rowId: recordId,
           worksheetId: worksheetId,
-          columns: formData,
+          columns: formData!,
         }).then(res => {
-          const { defaultData, defcontrols } = res;
+          const { defaultData, defcontrols } = res!;
           addRecord({
             worksheetId,
             appId,
@@ -89,7 +124,7 @@ export default function MoreMenu(props) {
             directAdd: false,
             writeControls: defcontrols,
             isDraft,
-            onAdd: record => {
+            onAdd: (record: Record<string, unknown>) => {
               handleAddSheetRow({ ...record }, recordId);
               alert(_l('创建成功'));
             },

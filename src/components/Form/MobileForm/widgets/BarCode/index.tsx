@@ -35,7 +35,24 @@ const EmptyTag = styled.div`
   margin: 15px 0;
 `;
 
-const BarCodeWidget = props => {
+interface BarcodeProps {
+  isCell?: boolean | undefined;
+  enumDefault?: number | undefined;
+  enumDefault2?: number | undefined;
+  dataSource?: string | undefined;
+  formData?: Parameters<typeof getBarCodeValue>[0]['data'] | null | undefined;
+  advancedSetting?: import('src/utils/controlTypes').FormControl['advancedSetting'];
+  recordId?: string | undefined;
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  viewIdForPermit?: string | undefined;
+  viewId?: string | undefined;
+  isView?: boolean | undefined;
+  from?: number | undefined;
+  className?: string | undefined;
+}
+
+const BarCodeWidget = (props: BarcodeProps) => {
   const {
     from,
     formData,
@@ -50,17 +67,17 @@ const BarCodeWidget = props => {
     isView,
     advancedSetting: { width, faultrate } = {},
     className,
-  } = props;
-  const parseWidth = parseFloat(width);
+  } = props as BarcodeProps & { advancedSetting?: { width?: string; faultrate?: string } };
+  const parseWidth = parseFloat(width!);
   const timer = useRef<NodeJS.Timeout | null>(null);
-  const imgCodeRef = useRef(null);
+  const imgCodeRef = useRef<HTMLDivElement>(null);
   const [value, setValue] = useState<string | undefined>('');
 
-  const updateValue = data => {
+  const updateValue = (data: Parameters<typeof getBarCodeValue>[0]['data']) => {
     const newVal = getBarCodeValue({
       data,
       control: { enumDefault, enumDefault2, dataSource: parseDataSource(dataSource) },
-      codeInfo: { recordId, appId, worksheetId, viewId: viewId || viewIdForPermit },
+      codeInfo: { recordId, appId, worksheetId, viewId: viewId || viewIdForPermit } as Parameters<typeof getBarCodeValue>[0]['codeInfo'],
     });
 
     if (newVal !== value) {
@@ -75,15 +92,15 @@ const BarCodeWidget = props => {
     }
   };
 
-  const onPreview = e => {
+  const onPreview = (e: import('react').MouseEvent<HTMLElement>) => {
     e.stopPropagation();
-    const url = imgCodeRef.current.childNodes[0] ? imgCodeRef.current.childNodes[0].src : '';
+    const url = imgCodeRef.current!.childNodes[0] ? (imgCodeRef.current!.childNodes[0] as HTMLImageElement).src : '';
     if (!url) return;
     previewAttachments(transformQiniuUrl(url, { disableDownload: true, ext: 'png', name: 'code.png', theme: 'light' }));
   };
 
   useEffect(() => {
-    updateValue(formData);
+    updateValue(formData!);
 
     return () => {
       timer.current && clearTimeout(timer.current);
@@ -117,7 +134,7 @@ const BarCodeWidget = props => {
           content={value}
           width={parseWidth}
           height={parseWidth}
-          correctLevel={QRErrorCorrectLevel[faultrate]}
+          correctLevel={QRErrorCorrectLevel[faultrate as keyof typeof QRErrorCorrectLevel]}
         />
       )}
     </BarCodeWrap>

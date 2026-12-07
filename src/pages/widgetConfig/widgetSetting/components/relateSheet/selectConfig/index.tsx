@@ -69,7 +69,7 @@ const getTabsDisplay = (isDropdown: boolean) => {
   ];
 };
 
-function SelectConfig(props) {
+function SelectConfig(props: { data: FormControl; allControls?: FormControl[]; [key: string]: any }) {
   const {
     data,
     relationSheetConfig: initialRelationSheetConfig = {},
@@ -79,7 +79,7 @@ function SelectConfig(props) {
     onChange,
   } = props;
   const [relationSheetLoadState, setRelationSheetLoadState] = useState(() => {
-    const cacheConfig = window.subListSheetConfig[data.controlId];
+    const cacheConfig = (window as unknown as Window & { subListSheetConfig: Record<string, ApiPayload> }).subListSheetConfig[data.controlId!];
     const relationSheetConfig =
       _.get(cacheConfig, 'sheetInfo.worksheetId') === data.dataSource ? cacheConfig : initialRelationSheetConfig;
     const isReady = !relationSheetLoading && _.get(relationSheetConfig, 'sheetInfo.worksheetId') === data.dataSource;
@@ -144,11 +144,11 @@ function SelectConfig(props) {
       controls,
       views,
       sheetSwitchPermit: sheetInfo.switches,
-      handleChange: newData => setData({ configData: newData }),
+      handleChange: (newData: FormControl) => setData({ configData: newData }),
     };
 
     if (showTab === 0) {
-      return <FilterConfig {...editProps} />;
+      return <FilterConfig {...(editProps as React.ComponentProps<typeof FilterConfig>)} />;
     } else if (showTab === 1) {
       return <RelateSearchConfig {...editProps} />;
     } else if (showTab === 2) {
@@ -159,9 +159,9 @@ function SelectConfig(props) {
       if (chooselisttype === '2') return null;
       return <ShowControls {...editProps} />;
     } else if (showTab === 3) {
-      return <ReportConfig {...editProps} />;
+      return <ReportConfig {...(editProps as React.ComponentProps<typeof ReportConfig>)} />;
     } else if (showTab === 4) {
-      return <SortConfig {...editProps} />;
+      return <SortConfig {...(editProps as React.ComponentProps<typeof SortConfig>)} />;
     }
     return undefined;
   };
@@ -211,6 +211,6 @@ function SelectConfig(props) {
   );
 }
 
-export default function openSelectConfig(props) {
+export default function openSelectConfig(props: Parameters<typeof SelectConfig>[0]) {
   return functionWrap(SelectConfig, props);
 }

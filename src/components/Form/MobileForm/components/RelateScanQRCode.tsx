@@ -17,7 +17,14 @@ interface ScanRelationResponse {
   msg?: string | undefined;
 }
 
-export default class Widgets extends Component<any, any> {
+interface Props {
+  onChange: (value: ApiPayload) => void;
+  worksheetId?: string | undefined;
+  onOpenRecordCardListDialog: (value: string) => void;
+  [key: string]: any;
+}
+
+export default class Widgets extends Component<Props> {
   static override propTypes = {
     projectId: PropTypes.string,
     onChange: PropTypes.func,
@@ -130,12 +137,12 @@ export default class Widgets extends Component<any, any> {
       }
     });
   };
-  handleRelateRow = content => {
+  handleRelateRow = (content: string) => {
     const currentWorksheetId = this.props.worksheetId;
     const { controlId, controlName, enumDefault } = _.get(this.props, 'control') || {};
 
     if (content.includes('worksheetshare') || content.includes('public/record')) {
-      const shareId = (content.match(/\/worksheetshare\/(.*)/) || content.match(/\/public\/record\/(.*)/))[1];
+      const shareId = (content.match(/\/worksheetshare\/(.*)/) || content.match(/\/public\/record\/(.*)/))![1];
       sheetAjax
         .getShareInfoByShareId({
           shareId,
@@ -180,7 +187,7 @@ export default class Widgets extends Component<any, any> {
               worksheetId,
               viewId,
               rowId,
-            });
+            } as Parameters<Widgets['getRowById']>[0]);
           } else {
             if (window.isMingDaoApp) {
               this.handleScanRelationLoaded({

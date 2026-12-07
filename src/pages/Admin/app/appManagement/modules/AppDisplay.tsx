@@ -39,14 +39,22 @@ const MenuWrap = styled(Menu)`
   }
 `;
 
-export default function AppDisplay(props) {
+interface DisplayApp {
+  status?: number | undefined;
+  appId?: string | undefined;
+  appName?: string | undefined;
+  icon?: string | undefined;
+  iconColor?: string | undefined;
+}
+
+export default function AppDisplay(props: { className?: string | undefined; apps?: DisplayApp[] | undefined }) {
   const { className, apps = [] } = props;
   const isMultiple = apps.length > 1;
   const [popupVisible, setPopupVisible] = useState(false);
 
-  const app = apps.length ? apps[0] : {};
+  const app = apps.length ? apps[0]! : {};
 
-  const handleClick = (app, multiple?: boolean | undefined) => {
+  const handleClick = (app: DisplayApp, multiple?: boolean | undefined) => {
     if (multiple) {
       return;
     }
@@ -58,7 +66,7 @@ export default function AppDisplay(props) {
 
     setPopupVisible(false);
     checkIsAppAdmin({
-      appId: app.appId,
+      appId: app.appId!,
       appName: app.appName,
     });
   };
@@ -66,8 +74,8 @@ export default function AppDisplay(props) {
   // apps 为空时物理删除，app.status === 2 逻辑删除
   if (
     !apps.length ||
-    (apps.length === 1 && [0, 2].includes(app.status)) ||
-    apps.every(item => [0, 2].includes(item.status))
+    (apps.length === 1 && [0, 2].includes(app.status!)) ||
+    apps.every(item => [0, 2].includes(item.status!))
   )
     return <div>{_l('应用已删除')}</div>;
 

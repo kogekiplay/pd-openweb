@@ -3,7 +3,7 @@ import { useSetState } from 'react-use';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Button, Dialog, Dropdown, LoadDiv, Support, SvgIcon, Switch } from 'ming-ui';
+import { Button, Dialog, Dropdown, Icon, LoadDiv, Support, SvgIcon, Switch } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import { DEFAULT_CONFIG } from 'src/pages/widgetConfig/config/widget';
 import { enumWidgetType } from 'src/pages/widgetConfig/util';
@@ -172,7 +172,7 @@ export default function ConfigRelate(props) {
               </span>
             </div>
             <InputWrap>
-              <i className="icon-search textSecondary Font16"></i>
+              <Icon icon="search" className="textSecondary Font16" />
               <input
                 name="relateSheetConfigRelate"
                 autoComplete="off"
@@ -184,7 +184,7 @@ export default function ConfigRelate(props) {
                 }}
               />
               {searchValue && (
-                <i className="icon-cancel textTertiary Font16 pointer" onClick={() => setSearchValue('')}></i>
+                <Icon icon="cancel" className="textTertiary Font16 pointer" onClick={() => setSearchValue('')} />
               )}
             </InputWrap>
 

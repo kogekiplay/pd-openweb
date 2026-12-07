@@ -13,12 +13,12 @@ const TABS = [
   { key: 'self_built', label: _l('自建') },
 ];
 
-export default function ThirdpartyApp(props) {
-  const [currentTab, setCurrentTab] = useState(_.find(TABS, { key: props?.match?.params?.type })?.key || 'public');
+export default function ThirdpartyApp(props: { match?: { params?: { projectId?: string; type?: string } } }) {
+  const [currentTab, setCurrentTab] = useState(_.find(TABS, { key: props?.match?.params?.type! })?.key || 'public');
   const [publicIsEnabled, setPublicIsEnabled] = useState(false);
   const { projectId } = props?.match?.params || {};
-  const selfBuiltThirdPartyAppRef = useRef(null);
-  const publicThirdPartyAppRef = useRef(null);
+  const selfBuiltThirdPartyAppRef = useRef<InstanceType<typeof SelfBuiltThirdPartyApp>>(null);
+  const publicThirdPartyAppRef = useRef<{ isEnabled: boolean; handleClose(): void }>(null);
 
   // 使用 useLayoutEffect 在 DOM 更新后同步检查 ref
   useLayoutEffect(() => {
@@ -77,7 +77,7 @@ export default function ThirdpartyApp(props) {
         </div>
       </div>
       {currentTab === 'public' ? (
-        <PublicThirdPartyApp projectId={projectId} ref={publicThirdPartyAppRef} updateIsEnabled={setPublicIsEnabled} />
+        <PublicThirdPartyApp {...({ projectId: projectId, ref: publicThirdPartyAppRef, updateIsEnabled: setPublicIsEnabled } as React.ComponentProps<typeof PublicThirdPartyApp>)} />
       ) : (
         <SelfBuiltThirdPartyApp projectId={projectId} ref={selfBuiltThirdPartyAppRef} />
       )}

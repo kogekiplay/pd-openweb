@@ -13,11 +13,13 @@ export function useRecords({
   ...rest
 } = {}) {
   const cache = useRef({});
+  const requestGeneration = useRef(0);
   const [loading, setLoading] = useState(true);
   const [records, setRecords] = useState([]);
   const [controls, setControls] = useState([]);
   const [filterControls, setFilterControls] = useState(rest.filterControls);
   const loadRecords = useCallback(async () => {
+    const generation = ++requestGeneration.current;
     setLoading(true);
     let filtersFromFilterId = [];
 
@@ -26,6 +28,7 @@ export function useRecords({
         filtersFromFilterId = cache.current[filterId];
       } else {
         const filterRes = await worksheet.getWorksheetFilterById({ filterId });
+        if (generation !== requestGeneration.current) return;
         cache.current[filterId] = formatValuesOfOriginConditions(filterRes.items || []);
         filtersFromFilterId = cache.current[filterId];
       }
@@ -40,6 +43,8 @@ export function useRecords({
       isGetWorksheet,
     });
 
+    if (generation !== requestGeneration.current) return;
+
     if (res.resultCode !== 1) {
       setLoading(false);
       onError(res);
@@ -52,10 +57,13 @@ export function useRecords({
 
     setRecords(res.data);
     setLoading(false);
-  }, [appId, viewId, worksheetId, keyWords, filterId, rest.filterControls]);
+  }, [appId, viewId, worksheetId, keyWords, filterId, filterControls, isGetWorksheet, onError]);
   useEffect(() => {
     loadRecords();
-  }, [keyWords, filterControls]);
+    return () => {
+      requestGeneration.current++;
+    };
+  }, [appId, worksheetId, viewId, filterId, keyWords, filterControls, isGetWorksheet]);
   return {
     loading,
     records,

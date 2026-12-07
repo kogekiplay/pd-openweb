@@ -14,8 +14,18 @@ import PreSuffix from '../components/PreSuffix';
 import Date from './date';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function FormulaFunc(props) {
-  const { data, allControls, onChange }: { allControls: FormControl[]; [key: string]: any } = props;
+interface FormulaFuncProps {
+  allControls: FormControl[];
+  data: FormControl;
+  fromAggregation?: boolean | undefined;
+  className?: string | undefined;
+  subListData?: FormControl | undefined;
+  globalSheetInfo?: { worksheetId?: string; projectId?: string; appId?: string } | undefined;
+  onChange: (change: Partial<FormControl>) => void;
+}
+
+export default function FormulaFunc(props: FormulaFuncProps) {
+  const { data, allControls, onChange } = props;
   const { controlName, dataSource, enumDefault2, controlId } = data;
   const { numshow, nullzero } = getAdvanceSetting(data);
   const [visible, setVisible] = useState(false);
@@ -74,7 +84,7 @@ export default function FormulaFunc(props) {
   };
 
   let supportDebug = !props.subListData;
-  const targetWorksheetInfo = get(props, 'globalSheetInfo', {});
+  const targetWorksheetInfo = get(props, 'globalSheetInfo', {}) as NonNullable<FormulaFuncProps['globalSheetInfo']>;
   return (
     <Fragment>
       <SwitchType {...props} />
@@ -123,12 +133,12 @@ export default function FormulaFunc(props) {
         <div className="settingItemTitle">{_l('输出格式')}</div>
         <Dropdown
           border
-          disabled={saveDisabled}
+          disabled={saveDisabled as boolean | undefined}
           value={enumDefault2}
           data={filterData}
           onChange={value => {
             if (value === enumDefault2) return;
-            let newAdvancedSetting = { nullzero: '0' };
+            let newAdvancedSetting: import('src/utils/controlTypes').FormControl['advancedSetting'] = { nullzero: '0' };
 
             if (value === 2) {
               newAdvancedSetting = { analysislink: '1', sorttype: 'en' };

@@ -242,7 +242,7 @@ class ProcessConfig extends Component<any, any> {
               className={cx('colorPrimary AddUserBtn mTop12', { mLeft12: data.agents.length })}
               onClick={this.selectProcessCharge}
             >
-              <i className={cx('Font28', data.agents.length ? 'icon-add-member3' : 'icon-task-add-member-circle')} />
+              <Icon icon={data.agents.length ? 'add-member3' : 'task-add-member-circle'} className="Font28" />
             </div>
           </div>
 
@@ -260,7 +260,7 @@ class ProcessConfig extends Component<any, any> {
 
           <div className="mTop15 relative">
             <div className="colorPrimary AddUserBtn" onClick={() => this.setState({ showSelectUserDialog: true })}>
-              <i className="Font28 icon-task-add-member-circle" />
+              <Icon icon="task-add-member-circle" className="Font28" />
             </div>
 
             <SelectUserDropDown

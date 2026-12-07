@@ -3,7 +3,7 @@ import { useKey } from 'react-use';
 import cx from 'classnames';
 import { includes } from 'lodash';
 import type { HTMLMotionProps } from 'motion/react';
-import type { CSSProperties, MouseEvent, ReactNode } from 'react';
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, MouseEvent, ReactNode } from 'react';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import Tooltip from 'ming-ui/antd-components/Tooltip';
@@ -40,7 +40,7 @@ const ConBox = styled.div`
 const Con = styled.div`
   height: 48px;
   border-radius: var(--radius-pill);
-  color: var(--color-white);
+  color: var(--color-on-primary);
   line-height: 48px;
   padding: 0 10px 0 var(--space-6);
   z-index: 9;
@@ -53,7 +53,7 @@ const Con = styled.div`
 
 const Loading = styled.i`
   height: 1em;
-  color: var(--color-white);
+  color: inherit;
   opacity: 0.8;
   font-size: var(--font-2xl);
   margin-right: 10px;
@@ -67,20 +67,25 @@ const Button = styled.div`
   line-height: 28px;
   padding: 0 18px;
   border-radius: var(--radius-pill);
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+  }
 `;
 const OkButton = styled(Button)`
   background-color: var(--color-text-inverse);
+  color: var(--color-primary-solid);
   font-weight: 600;
   user-select: none;
   &:not(.disabled):hover {
   }
   &.disabled {
-    color: var(--color-border-primary);
+    color: var(--color-text-disabled);
     cursor: not-allowed;
   }
 `;
 const CancelButton = styled(Button)`
-  color: var(--color-white);
+  color: inherit;
   font-weight: bold;
   &:hover {
     background-color: var(--color-background-overlay-light);
@@ -166,11 +171,27 @@ export default function EditingBar(props: {
       onClick={(e: MouseEvent<HTMLDivElement>) => e.stopPropagation()}
       className="editingBar"
     >
-      <Con style={{ background: isBlack ? 'var(--color-background-inverse)' : 'var(--color-primary)' }}>
+      <Con
+        style={{
+          background: isBlack ? 'var(--color-background-inverse)' : 'var(--color-primary-solid)',
+          color: isBlack ? 'var(--color-text-inverse)' : 'var(--color-on-primary)',
+        }}
+      >
         <span className="flex bold">{title}</span>
         {loading && <Loading className="icon icon-loading_button" />}
         {!loading && cancelText && (
-          <CancelButton className="mLeft30  mRight10" onClick={onCancel}>
+          <CancelButton
+            role="button"
+            tabIndex={0}
+            className="mLeft30  mRight10"
+            onClick={onCancel}
+            onKeyDown={(e: ReactKeyboardEvent<HTMLDivElement>) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onCancel();
+              }
+            }}
+          >
             {cancelText}
           </CancelButton>
         )}
@@ -180,9 +201,17 @@ export default function EditingBar(props: {
             shortcut={saveShortCut && !okDisabled ? (window.isMacOs ? '⌘S' : 'Ctrl+S') : ''}
           >
             <OkButton
-              className={cx({ disabled: okDisabled }, isBlack ? 'textBlack' : 'colorPrimary')}
+              role="button"
+              tabIndex={okDisabled ? -1 : 0}
+              className={cx({ disabled: okDisabled, textBlack: isBlack && !okDisabled })}
               onMouseDown={onOkMouseDown}
               onClick={okDisabled ? () => {} : onUpdate}
+              onKeyDown={(e: ReactKeyboardEvent<HTMLDivElement>) => {
+                if (!okDisabled && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault();
+                  onUpdate();
+                }
+              }}
             >
               {updateText}
             </OkButton>

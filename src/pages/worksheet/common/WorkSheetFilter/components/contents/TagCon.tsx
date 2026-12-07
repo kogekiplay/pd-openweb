@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -19,10 +19,21 @@ const InputWrap = styled.span`
 function TagCon<T extends { name?: ReactNode }>(props: TagConProps<T>) {
   const { disabled, data, renderItem, onRemove, needInput = false, search, onChangeInput = () => {} } = props;
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const changeInputRef = useRef(onChangeInput);
 
-  const onFetchData = _.debounce((value: string) => {
-    onChangeInput({ keywords: value });
-  }, 500);
+  const onFetchData = useMemo(
+    () =>
+      _.debounce((value: string) => {
+        changeInputRef.current({ keywords: value });
+      }, 500),
+    [],
+  );
+
+  useEffect(() => {
+    changeInputRef.current = onChangeInput;
+  }, [onChangeInput]);
+
+  useEffect(() => () => onFetchData.cancel(), [onFetchData]);
 
   return (
     <div className={cx('filterTagCon', { disabled })} onClick={() => inputRef.current?.focus()}>

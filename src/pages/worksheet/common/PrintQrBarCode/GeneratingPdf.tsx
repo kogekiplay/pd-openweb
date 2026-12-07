@@ -16,7 +16,7 @@ import { generateLabelPdf } from './vectorLabel';
 
 const PAGE_SIZE = 200;
 
-export default function GeneratingPdf(props) {
+export default function GeneratingPdf(props: { controls?: FormControl[] | undefined; selectedRows: RecordRow[]; name?: string | undefined; [key: string]: any }) {
   const {
     config,
     appId,
@@ -36,7 +36,7 @@ export default function GeneratingPdf(props) {
     precheckEnabled,
     onAllPrecheckFailed = () => {},
     onClose,
-  }: { controls: FormControl[]; selectedRows: RecordRow[]; [key: string]: any } = props;
+  } = props;
   const [printConfig, setPrintConfig] = useState(config && { ...config });
   const [loading, setLoading] = useState(true);
   // 必须显式给类型参数：useState() 不带初值会被推成 useState<undefined>，
@@ -94,7 +94,7 @@ export default function GeneratingPdf(props) {
     }
   }
 
-  async function handlePrint(config) {
+  async function handlePrint(config: typeof printConfig) {
     async function execute(urls?: CodeUrlSource) {
       const printData = rows.current.map((row, i) => ({
         value: getCodeContent({
@@ -105,17 +105,17 @@ export default function GeneratingPdf(props) {
           urls,
           index: i,
           controls,
-        }),
+        } as Parameters<typeof getCodeContent>[0]),
         texts: getCodeTexts(
           {
             showTexts: config.showTexts,
             showControlName: config.showControlName,
             controls,
             firstIsBold: config.firstIsBold,
-          },
+          } as Parameters<typeof getCodeTexts>[0],
           row,
         ),
-      }));
+      })) as NonNullable<Parameters<typeof generateLabelPdf>[0]>['printData'];
       const usePdfKit = includes([PRINT_TYPE.QR, PRINT_TYPE.BAR], config.printType);
 
       if (usePdfKit) {
@@ -169,7 +169,7 @@ export default function GeneratingPdf(props) {
   }
 
   useEffect(() => {
-    function print(config) {
+    function print(config: typeof printConfig) {
       if (shouldLoadDataOnOpen.current) {
         loadData(1, () => handlePrint(config));
       } else {
@@ -199,7 +199,7 @@ export default function GeneratingPdf(props) {
         pageIndex={pageIndex}
         pageSize={PAGE_SIZE}
         count={count}
-        zIndex={zIndex}
+        zIndex={zIndex as number}
         loading={loading}
         loadingText={loadingText}
         name={name}
@@ -225,4 +225,4 @@ export default function GeneratingPdf(props) {
   );
 }
 
-export const generatePdf = props => functionWrap(GeneratingPdf, props);
+export const generatePdf = (props: Parameters<typeof GeneratingPdf>[0]) => functionWrap(GeneratingPdf, props);

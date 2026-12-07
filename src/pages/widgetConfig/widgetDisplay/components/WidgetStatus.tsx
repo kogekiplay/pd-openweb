@@ -1,6 +1,7 @@
 import type { FormControl } from 'src/utils/controlTypes';
 import type { CSSProperties } from 'react';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 
 const StatusWrap = styled.div`
   max-height: 18px;
@@ -22,12 +23,12 @@ export default function WidgetStatus({ data, showTitle, style }: { data: FormCon
   const [visible, , canAdd] = fieldPermission.split('');
   return (
     <StatusWrap showTitle={showTitle} style={style}>
-      {data.attribute === 1 && <i className="title icon-ic_title"></i>}
+      {data.attribute === 1 && <Icon icon="ic_title" className="title" />}
       {[visible, canAdd].some(i => i === '0') && (
-        <i
-          className="icon-visibility_off"
+        <Icon
+          icon="visibility_off"
           style={{ color: visible === '0' ? 'var(--color-text-tertiary)' : 'var(--color-warning)' }}
-        ></i>
+        />
       )}
     </StatusWrap>
   );

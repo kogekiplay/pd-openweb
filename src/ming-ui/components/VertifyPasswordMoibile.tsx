@@ -10,8 +10,9 @@ import { getVerifyValueError } from 'src/utils/domain/security/verification';
 const VertifyPasswordDialogWrap = styled(Popup)`
   .adm-popup-body {
     overflow: auto;
-    max-height: calc(100vh - 30px);
-    padding: var(--space-5) var(--space-5) 0px;
+    max-height: calc(100dvh - 30px);
+    padding: var(--space-5) max(var(--space-5), env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px)
+      max(var(--space-5), env(safe-area-inset-left, 0px));
   }
   .ming.Textarea {
     border: 1px solid var(--color-border-secondary);

@@ -23,8 +23,11 @@ const Wrap = styled.div`
   }
 `;
 const ClickAwayable = ClickAway;
-let PortalMg = class PortalMg extends Component<any, any> {
-  constructor(props) {
+let PortalMg = class PortalMg extends Component<{
+  dispatch?: (action: ReturnType<typeof actions.setNewCurrentSession>) => void;
+  [key: string]: any;
+}, { loading: boolean; isError: boolean }> {
+  constructor(props: PortalMg['props']) {
     super(props);
     this.state = {
       loading: false,
@@ -36,16 +39,16 @@ let PortalMg = class PortalMg extends Component<any, any> {
     const { currentSession } = this.props;
 
     if (currentSession.value) {
-      this.props.dispatch(actions.setNewCurrentSession({}));
+      this.props.dispatch!(actions.setNewCurrentSession({}));
       socket.Contact.recordAction({
         id: '',
       });
       socket.Contact.clearAllUnread();
     }
   };
-  handleClickAway = e => {
+  handleClickAway = (e: Node | React.MouseEvent) => {
     this.handleClosePanel();
-    e.stopPropagation && e.stopPropagation();
+    (e as React.MouseEvent).stopPropagation && (e as React.MouseEvent).stopPropagation();
   };
 
   override render() {
@@ -126,11 +129,11 @@ let PortalMg = class PortalMg extends Component<any, any> {
   }
 };
 PortalMg = connect((state: RootState) => {
-  const { currentSession, currentSessionList, visible } = state.chat;
+  const { currentSession, currentSessionList, visible } = state.chat as RootState['chat'] & { visible?: boolean };
   return {
     currentSession,
     currentSessionList,
     visible,
   };
-})(PortalMg);
+})(PortalMg as React.ComponentType<Record<string, ApiPayload>>) as unknown as typeof PortalMg;
 export default PortalMg;

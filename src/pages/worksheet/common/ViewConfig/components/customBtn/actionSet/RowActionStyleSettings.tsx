@@ -6,7 +6,12 @@ import NumInput from 'src/pages/worksheet/common/ViewConfig/components/NumInput.
 import { BTN_TYPE, maxNum } from '../config';
 import { AnimationWrap, WrapCount, WrapPopover } from './ActionSetStyled';
 
-export default function RowActionStyleSettings({ acstyle, onChangeAcStyle }) {
+type ActionStyle = { style?: number; icon?: number; btncount?: number | string; primarycount?: number | string };
+
+export default function RowActionStyleSettings({ acstyle, onChangeAcStyle }: {
+  acstyle: ActionStyle;
+  onChangeAcStyle: (style: ActionStyle) => void;
+}) {
   const { style = 1 } = acstyle || {};
 
   return (
@@ -44,8 +49,8 @@ export default function RowActionStyleSettings({ acstyle, onChangeAcStyle }) {
             className="flex"
             minNum={0}
             maxNum={maxNum}
-            value={Number(acstyle.btncount > maxNum ? maxNum : acstyle.btncount || maxNum)}
-            onChange={value => {
+            value={Number((acstyle.btncount as number) > maxNum ? maxNum : acstyle.btncount || maxNum)}
+            onChange={(value: number) => {
               const btncount = JSON.stringify(maxNum >= value ? value : maxNum);
 
               if (btncount !== (acstyle.btncount || maxNum)) {
@@ -56,7 +61,7 @@ export default function RowActionStyleSettings({ acstyle, onChangeAcStyle }) {
         </div>
         <span className="pLeft10">，{_l('超出后放在更多菜单中')}</span>
       </WrapCount>
-      {![2, 3].includes(acstyle.style) && (
+      {![2, 3].includes(acstyle.style!) && (
         <WrapCount className="flexRow alignItemsCenter mTop15">
           <span>{_l('首要按钮数量')}</span>
           <div className="mLeft12 showCount flexRow alignItemsCenter">
@@ -65,7 +70,7 @@ export default function RowActionStyleSettings({ acstyle, onChangeAcStyle }) {
               minNum={0}
               maxNum={maxNum}
               value={Number(acstyle.primarycount || 1)}
-              onChange={value => {
+              onChange={(value: number) => {
                 const primarycount = JSON.stringify(maxNum >= value ? value : maxNum);
 
                 if (primarycount !== (acstyle.primarycount || maxNum) && primarycount !== (acstyle.primarycount || 1)) {

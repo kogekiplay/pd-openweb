@@ -8,7 +8,14 @@ import { SetConfig, SettingItem } from '../../../styled';
 import { openDevelopWithAI } from '../DevelopWithAI';
 import CustomReference from './CustomReference';
 
-export default function WidgetCustom(props) {
+export default function WidgetCustom(props: {
+  data: import('src/utils/controlTypes').FormControl;
+  globalSheetInfo: { worksheetId?: string | undefined };
+  onChange: (data: Partial<import('src/utils/controlTypes').FormControl>) => void;
+  from?: string | undefined;
+  queryControls?: import('src/utils/controlTypes').FormControl[] | undefined;
+  [key: string]: any;
+}) {
   const { data, globalSheetInfo, onChange, from } = props;
   const { customtype, custom_js, height } = getAdvanceSetting(data);
   const reference = getAdvanceSetting(data, 'reference') || [];
@@ -19,7 +26,7 @@ export default function WidgetCustom(props) {
           {customtype === '1' ? (
             <span>
               {_l('存储数据为')}
-              <span className="mLeft8">{_.get(DEFAULT_DATA[enumWidgetType[data.type]], 'controlName')}</span>
+              <span className="mLeft8">{_.get(DEFAULT_DATA[enumWidgetType[data.type!] as keyof typeof DEFAULT_DATA], 'controlName')}</span>
             </span>
           ) : (
             <span>{_l('不存储数据，仅引用其他字段值')}</span>
@@ -52,7 +59,7 @@ export default function WidgetCustom(props) {
           {...props}
           className="mTop0"
           reference={reference}
-          handleChange={value =>
+          handleChange={(value: unknown) =>
             onChange(handleAdvancedSettingChange(data, { reference: _.isEmpty(value) ? '' : JSON.stringify(value) }))
           }
         />
@@ -64,15 +71,15 @@ export default function WidgetCustom(props) {
             value={height}
             type={2}
             className="Width90 mRight12"
-            onChange={value => onChange(handleAdvancedSettingChange(data, { height: value }))}
-            onBlur={value => {
+            onChange={(value: string) => onChange(handleAdvancedSettingChange(data, { height: value }))}
+            onBlur={(value: string | number) => {
               let tempValue = value;
 
-              if (tempValue < 36) {
+              if ((tempValue as number) < 36) {
                 tempValue = 36;
               }
 
-              if (tempValue > 10000) {
+              if ((tempValue as number) > 10000) {
                 tempValue = 10000;
               }
 

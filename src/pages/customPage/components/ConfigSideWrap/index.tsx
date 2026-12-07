@@ -237,7 +237,20 @@ const Wrap = styled.div`
 
 export { defaultConfig };
 
-export default props => {
+type PageConfig = Partial<typeof defaultConfig> & { autoLinkage?: boolean | undefined };
+type ConfigPatch = { config?: PageConfig; linkageFiltersGroup?: object; urlParams?: string[]; adjustScreen?: boolean } & ImageSetup;
+type ImageSetup = { imageUrl?: string | undefined; previewUrl?: string | undefined };
+export default (props: {
+  config?: PageConfig | undefined;
+  urlParams?: string[] | undefined;
+  imageUrl?: string | undefined;
+  previewUrl?: string | undefined;
+  className?: string | undefined;
+  adjustScreen?: boolean | undefined;
+  onClose: () => void;
+  updatePageInfo: (changes: ConfigPatch) => void;
+  updateModified?: ((modified: boolean) => void) | undefined;
+}) => {
   const { adjustScreen, className, urlParams = [] } = props;
   const { imageUrl, previewUrl, onClose, updatePageInfo, updateModified = _.noop } = props;
   const { appPkg } = store.getState();
@@ -246,9 +259,9 @@ export default props => {
   const lightColor = generate(iconColor === undefined ? '' : iconColor)[0];
   const config = props.config || defaultConfig;
 
-  const handleChangeConfig = data => {
+  const handleChangeConfig = (data: Partial<PageConfig>) => {
     updateModified(true);
-    const params = {
+    const params: { config: PageConfig; linkageFiltersGroup?: object } = {
       config: {
         ...config,
         ...data,
@@ -262,7 +275,7 @@ export default props => {
     updatePageInfo(params);
   };
 
-  const handleChangeImage = (imageData, styleData = {}) => {
+  const handleChangeImage = (imageData: ImageSetup, styleData: Partial<PageConfig> = {}) => {
     const isRemoveImage = !imageData.imageUrl && !imageData.previewUrl;
     updateModified(true);
     updatePageInfo({
@@ -328,8 +341,8 @@ export default props => {
         <div className="line mTop20 mBottom20" />
         <PageConfig
           appPkg={appPkg}
-          adjustScreen={adjustScreen}
-          config={config}
+          adjustScreen={adjustScreen!}
+          config={config as React.ComponentProps<typeof PageConfig>['config']}
           updatePageInfo={updatePageInfo}
           handleChangeConfig={handleChangeConfig}
         />

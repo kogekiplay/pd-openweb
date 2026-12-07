@@ -260,8 +260,6 @@ const EMBED_BUSINESS_GROUPS = new Set([
   'native-embed-redux-store',
 ]);
 const WORKSHEET_FILTER_GROUPS = new Set(['worksheet-quick-filter', 'worksheet-group-filter']);
-const EMBED_FILTER_SHARED_FACTORY =
-  /[\\/](?:node_modules[\\/]path-to-regexp[\\/]|src[\\/]pages[\\/]workflow[\\/]socket[\\/]promptSound\.ts$|staticfiles[\\/]images[\\/]session_new_message\.mp3$)/;
 const DESKTOP_BUSINESS_REQUESTS = new Set([
   './Application',
   'src/desktopModern/DesktopModernProvider',
@@ -518,10 +516,19 @@ class ShareFactoryChunks {
         const chunkIndex = new Map([...chunks].map((chunk, index) => [chunk, index]));
         const embedFilterChunks = new Set([...WORKSHEET_FILTER_GROUPS]
           .flatMap(group => compilation.namedChunkGroups.get(group)?.chunks ?? []));
+        const embedChunks = new Set([...compilation.entrypoints]
+          .filter(([entry]) => isEmbedEntry(entry))
+          .flatMap(([, group]) => group.chunks));
+        for (const group of EMBED_BUSINESS_GROUPS) {
+          for (const chunk of compilation.namedChunkGroups.get(group)?.chunks ?? []) embedChunks.add(chunk);
+        }
+        const embedFactories = new Set([...embedChunks].flatMap(chunk =>
+          [...(graph.getChunkModulesIterableBySourceType(chunk, 'javascript') ?? [])],
+        ));
         const embedFilterFactories = new Set<import('webpack').Module>();
         for (const chunk of embedFilterChunks) {
           for (const module of graph.getChunkModulesIterableBySourceType(chunk, 'javascript') ?? []) {
-            if (EMBED_FILTER_SHARED_FACTORY.test(module.nameForCondition() ?? '')) embedFilterFactories.add(module);
+            if (embedFactories.has(module)) embedFilterFactories.add(module);
           }
         }
         // Initial HTML and async routing each have their own dependency closure.
@@ -592,7 +599,8 @@ const getPlugins = alonePath => {
       normalizeUpstreamCss,
       initialEntryFiles,
       new MiniCssExtractPlugin({
-        filename: '[contenthash].css',
+        filename: '[id].[contenthash].css',
+        chunkFilename: '[id].[contenthash].css',
         ignoreOrder: true,
       }),
     );
@@ -1132,7 +1140,7 @@ module.exports = function (alonePath = '', pageEntries: Record<string, string> =
     },
     optimization: {
       ...(ENV.isProduction || alonePath === 'singleExtractModules' ? { removeAvailableModules: true } : {}),
-      ...(ENV.isProduction ? { mangleExports: 'size' } : {}),
+      ...(ENV.isProduction ? { mangleExports: 'size', moduleIds: 'size', chunkIds: 'size' } : {}),
       minimizer: [
         new EsbuildPlugin({
           target: 'chrome111',

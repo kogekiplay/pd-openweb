@@ -21,7 +21,7 @@ import displayTypes from './displayTypes';
 import { normalizeLegacyNeutralTextColor } from 'src/utils/controlCommon';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function WidgetDisplay(props) {
+export default function WidgetDisplay(props: { allControls?: FormControl[]; [key: string]: any }) {
   const {
     data = {},
     activeWidget,
@@ -31,7 +31,7 @@ export default function WidgetDisplay(props) {
     fromType,
     commonWidgets = [],
     isTab,
-  }: { allControls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const { type, sourceControlType, required, hint, unit, desc, strDefault, controlId, fieldPermission = '111' } = data;
   const readOnly = fieldPermission[1] === '0';
   const {
@@ -44,7 +44,7 @@ export default function WidgetDisplay(props) {
     showtype,
     customtype,
   } = getAdvanceSetting(data);
-  const titleSize = TITLE_SIZE_OPTIONS[titlesize];
+  const titleSize = TITLE_SIZE_OPTIONS[titlesize as unknown as keyof typeof TITLE_SIZE_OPTIONS];
   const titleStyle = getTitleStyle(titlestyle);
   const resolvedTitleColor = normalizeLegacyNeutralTextColor(titlecolor, 'var(--color-text-primary)');
   const { titlelayout_pc = '1', titlewidth_pc = '100', align_pc = '1' } = info;
@@ -57,7 +57,7 @@ export default function WidgetDisplay(props) {
   // 他表字段
   const showIcon = type === 30 && (strDefault || '')[0] !== '1';
 
-  const Component = displayTypes[enumWidgetType[type]];
+  const Component = (displayTypes as Record<string, React.ComponentType<Record<string, unknown>>>)[enumWidgetType[type]]!;
 
   const { isValid, text: verifyText } = getVerifyInfo(data, { controls: allControls });
   // 非激活状态或保存后校验字段是否配置正常
@@ -115,7 +115,7 @@ export default function WidgetDisplay(props) {
     return (
       <TitleContentWrap titleStyle={titleStyle} titleColor={resolvedTitleColor}>
         <div className="tabHeaderTileWrap">
-          <TabHeaderItem {...props} />
+          <TabHeaderItem {...(props as React.ComponentProps<typeof TabHeaderItem>)} />
         </div>
         <Component {...props} isTab={true} />
       </TitleContentWrap>

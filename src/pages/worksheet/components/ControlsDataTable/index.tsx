@@ -93,9 +93,9 @@ export default function ControlsDataTable(props) {
 
   const getSortIcon = () => {
     if (isAsc === true) {
-      return <i className="icon icon-score-up sortIcon" />;
+      return <Icon icon="score-up" className="sortIcon" />;
     } else if (isAsc === false) {
-      return <i className="icon icon-score-down sortIcon" />;
+      return <Icon icon="score-down" className="sortIcon" />;
     }
     return undefined;
   };

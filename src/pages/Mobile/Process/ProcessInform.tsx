@@ -156,6 +156,14 @@ export default class ProcessInform extends Component<any, any> {
             <Icon
               icon="close"
               className="textSecondary Font20 pointer"
+              style={{
+                width: 36,
+                height: 36,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
               onClick={() => {
                 this.setState(
                   {

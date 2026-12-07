@@ -17,13 +17,21 @@ const TabConWrap = styled.div`
   }
 `;
 
-function TabCon({ data, info, tab, setTab, forPage }) {
+interface TabConProps {
+  data: { parentId?: unknown };
+  info: object | undefined;
+  tab: number;
+  setTab: (tab: number) => void;
+  forPage?: boolean | undefined;
+}
+
+function TabCon({ data, info, tab, setTab, forPage }: TabConProps) {
   if (data.parentId) return <div className="pBottom10" />;
 
   return (
     <TabConWrap className={cx('TxtCenter BorderBottom pLeft40 pRight24 Top0', { TxtLeft: !forPage })}>
       <ul>
-        {TABLIST.filter((_o, i) => (!info.startEventId ? [0].includes(i) : true)).map((o, i) => {
+        {TABLIST.filter((_o, i) => (!(info as { startEventId?: unknown }).startEventId ? [0].includes(i) : true)).map((o, i) => {
           return (
             <li
               key={i}

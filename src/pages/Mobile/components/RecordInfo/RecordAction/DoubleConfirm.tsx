@@ -11,7 +11,8 @@ import { getVerifyValueError } from 'src/utils/domain/security/verification';
 
 const ConfirmDialogWrap = styled(Popup)`
   .adm-popup-body {
-    padding: 10px var(--space-5) calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 10px max(var(--space-5), env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px))
+      max(var(--space-5), env(safe-area-inset-left, 0px));
     box-sizing: border-box;
   }
   .remarkButton {
@@ -41,7 +42,7 @@ const ConfirmDialogWrap = styled(Popup)`
   .ant-input-password-icon:hover {
     color: var(--color-text-tertiary) !important;
   }
-  .ming.Textarea::-webkit-input-placeholder {
+  .ming.Textarea::placeholder {
     color: var(--color-text-disabled);
   }
   .actionsWrap {
@@ -89,7 +90,8 @@ const SectionName = styled.div`
 
 const RemarkModeModal = styled(Popup)`
   .adm-popup-body {
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: calc(10px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px))
+      calc(10px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
     box-sizing: border-box;
   }
   .searchWrap {

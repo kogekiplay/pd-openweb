@@ -30,7 +30,19 @@ const DropdownWrap = styled.div`
   }
 `;
 
-function SelectDBInstance(props) {
+interface DatabaseOption {
+  label: string;
+  value: string;
+}
+
+interface SelectDBInstanceProps {
+  visible?: boolean | undefined;
+  options?: DatabaseOption[] | undefined;
+  onOk?: Function | undefined;
+  onCancel?: (() => void) | undefined;
+}
+
+function SelectDBInstance(props: SelectDBInstanceProps) {
   const { visible = false, options = [], onOk = () => {}, onCancel = () => {} } = props;
 
   const [dbInstance, setDbInstance] = useState({ label: _l('系统默认数据库'), value: '' });

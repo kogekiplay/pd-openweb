@@ -63,11 +63,20 @@ const VerifySettingItem = styled(SettingItem)`
   }
 `;
 
-export default function WidgetVerify(props) {
+type VerifyControl = import('src/utils/controlTypes').FormControl;
+interface WidgetVerifyProps {
+  data: VerifyControl;
+  onChange: (change: Partial<VerifyControl>) => void;
+  fromPortal?: boolean | undefined;
+  globalSheetInfo?: { worksheetId?: string | undefined; projectId?: string | undefined } | undefined;
+  from?: string | undefined;
+}
+
+export default function WidgetVerify(props: WidgetVerifyProps) {
   const { data = {}, onChange, fromPortal, globalSheetInfo = {}, from } = props;
   const isSubList = from === 'subList';
   const { type, options = [], required = false, unique = false, enumDefault } = data;
-  const Comp = CompConfig[type] || null;
+  const Comp = CompConfig[type as keyof typeof CompConfig] || null;
   const {
     max = '',
     min = '',
@@ -77,7 +86,7 @@ export default function WidgetVerify(props) {
     required: forceReCheck,
     chooseothertype,
   } = getAdvanceSetting(data);
-  const { title, placeholder = [] } = TYPE_TO_TEXT[type] || {};
+  const { title, placeholder = [] } = TYPE_TO_TEXT[type as keyof typeof TYPE_TO_TEXT] || {};
   const otherText =
     _.get(
       _.find(options, i => i && i.key === 'other' && !i.isDeleted),
@@ -186,7 +195,7 @@ export default function WidgetVerify(props) {
             <InputValue
               type={type}
               value={min}
-              onChange={value => {
+              onChange={(value: string) => {
                 if (type === 2) {
                   if (value === '0' || (max && +value > +max)) {
                     onChange(handleAdvancedSettingChange(data, { min: '' }));
@@ -202,7 +211,7 @@ export default function WidgetVerify(props) {
             <InputValue
               type={type}
               value={max}
-              onChange={value => {
+              onChange={(value: string) => {
                 if (type === 2) {
                   if (value === '0') {
                     onChange(handleAdvancedSettingChange(data, { max: '' }));

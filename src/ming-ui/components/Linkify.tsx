@@ -2,16 +2,22 @@ import { useMemo } from 'react';
 // linkify-it 6 去掉了 default export，只保留具名的 linkifyit / LinkifyIt / REBuilder。
 import { linkifyit } from 'linkify-it';
 
-export default function MdLinkify(props) {
+interface LinkifyProps {
+  properties?: import('react').AnchorHTMLAttributes<HTMLAnchorElement> | undefined;
+  unLimit?: boolean | undefined;
+  children?: unknown;
+}
+
+export default function MdLinkify(props: LinkifyProps) {
   const { properties, unLimit } = props;
 
   // 剥离string
-  const parseChildren = children => {
+  const parseChildren = (children: unknown) => {
     if (typeof children === 'string') {
       return children.length > 1000 && !unLimit ? children : parseString(children);
     }
 
-    return children;
+    return children as import('react').ReactNode;
   };
 
   // 匹配
@@ -28,7 +34,7 @@ export default function MdLinkify(props) {
     // 更多格式链接扩展。v6 起 add(schema, '别名字符串') 这种形式在【match() 时】才抛
     // `__schemas__[...].validate is not a function`（注册时不报），所以必须写成
     // validate + testSchemaAt 的形式，否则用户输入里一出现 weixin:/alipays: 渲染就炸。
-    const aliasHttp = { validate: (text, pos, self) => self.testSchemaAt(text, 'http:', pos) };
+    const aliasHttp = { validate: (text: string, pos: number, self: ReturnType<typeof linkifyit>) => self.testSchemaAt(text, 'http:', pos) };
     linkify.add('weixin:', aliasHttp);
     linkify.add('alipays:', aliasHttp);
     const matches = linkify.match(string);

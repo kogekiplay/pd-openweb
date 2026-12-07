@@ -132,8 +132,9 @@ export default function Header(props: HeaderProps) {
         >
           <Icon icon="backspace" className="Font16" />
         </ActWrap> */}
-        <i
-          className="icon-backspace Font20 back"
+        <Icon
+          icon="backspace"
+          className="Font20 back"
           onClick={() => {
             onBack && onBack();
             navigateTo('/integration/task');

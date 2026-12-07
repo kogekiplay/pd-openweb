@@ -123,8 +123,8 @@ export const HomePageWrap = styled.div`
         border: 1px solid var(--color-border-primary);
         cursor: pointer;
         &:hover {
-          color: var(--color-primary-dark);
-          border: 1px solid var(--color-primary-dark);
+          color: var(--color-primary-text);
+          border: 1px solid var(--color-primary-text);
           cursor: pointer;
         }
       }
@@ -727,8 +727,8 @@ export const TitleWrap = styled.div`
     cursor: pointer;
     border: 1px solid var(--color-border-primary);
     &:hover {
-      color: var(--color-primary-dark);
-      border: 1px solid var(--color-primary-dark);
+      color: var(--color-primary-text);
+      border: 1px solid var(--color-primary-text);
       cursor: pointer;
     }
   }

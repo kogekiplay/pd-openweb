@@ -1,7 +1,7 @@
 /*编辑动态*/
 .editUpdaterDialog .editUpdaterUploadMore {
   background-color: var(--color-background-secondary);
-  border: 1px solid --color-background-disabled;
+  border: 1px solid var(--color-border-primary);
   padding: 7px;
   margin-top: 5px;
 }

@@ -169,7 +169,7 @@ export default function MobileMyStatus() {
             <div className="textSecondary">{_l('设置您的个人状态，让所有协作的同事及时知晓')}</div>
           </div>
           <Icon
-            className="textTertiary Font17"
+            className="textTertiary Font17 closeIcon"
             icon="closeelement-bg-circle"
             onClick={() => setData({ visible: false, currentStatusId: unsetStatus ? undefined : currentStatusId })}
           />
@@ -205,7 +205,7 @@ export default function MobileMyStatus() {
         <div className="header flexRow pLeft0 pRight0">
           <div className="flex"></div>
           <Icon
-            className="textTertiary Font17"
+            className="textTertiary Font17 closeIcon"
             icon="closeelement-bg-circle"
             onClick={() =>
               setData({

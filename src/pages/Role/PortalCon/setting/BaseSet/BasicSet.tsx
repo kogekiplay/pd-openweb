@@ -11,7 +11,26 @@ const PORTAL_WATERMARK_CONTROLS = [
   { controlId: 'email', controlName: _l('邮箱') },
 ];
 
-export default function (props) {
+interface PortalNoticeScope {
+  discussionNotice?: boolean;
+}
+interface PortalSettings {
+  noticeScope?: PortalNoticeScope;
+  allowExAccountDiscuss?: boolean;
+  watermark?: number;
+  watermarkTxt?: string;
+  exAccountDiscussEnum?: number;
+  approved?: boolean;
+  editPersonalInfo?: boolean;
+  editPersonalExtInfo?: boolean;
+}
+interface PortalBaseProps {
+  portalSetModel: PortalSettings;
+  portalSet?: { portalSetModel?: PortalSettings };
+  onChangePortalSet: (data: { portalSetModel: PortalSettings }) => void;
+}
+
+export default function (props: PortalBaseProps) {
   const { portalSetModel, onChangePortalSet } = props;
   const { noticeScope = {} } = portalSetModel;
   const [showWaterMarkSetting, setShowWaterMarkSetting] = useState(false);
@@ -26,7 +45,7 @@ export default function (props) {
             onClick={() => {
               const { portalSet = {} } = props;
               const { portalSetModel = {} } = portalSet;
-              let data = {
+              let data: PortalSettings = {
                 allowExAccountDiscuss: !portalSetModel.allowExAccountDiscuss,
               };
 
@@ -48,7 +67,7 @@ export default function (props) {
           />
           <div className="switchText LineHeight32 InlineBlock Normal textPrimary mLeft12">{_l('允许参与记录讨论')}</div>
         </SwitchStyle>
-        <div style={{ 'margin-left': '36px' }}>
+        <div style={{ 'margin-left': '36px' } as React.CSSProperties}>
           {portalSetModel.allowExAccountDiscuss && (
             <React.Fragment>
               <div className="mTop8 mLeft8">
@@ -160,7 +179,7 @@ export default function (props) {
           <div className="switchText LineHeight32 InlineBlock Normal textPrimary mLeft12">{_l('屏幕水印')}</div>
         </SwitchStyle>
         {portalSetModel.watermark === 1 && (
-          <div style={{ 'margin-left': '44px' }}>
+          <div style={{ 'margin-left': '44px' } as React.CSSProperties}>
             <div className="textTertiary Font13 mBottom8">
               {_l('启用水印配置后，将在外部门户门户所有页面显示水印。可自定义水印文字')}
             </div>
@@ -214,7 +233,7 @@ export default function (props) {
           defaultValue={typeof portalSetModel.watermarkTxt === 'string' ? portalSetModel.watermarkTxt : ''}
           controls={PORTAL_WATERMARK_CONTROLS}
           onClose={() => setShowWaterMarkSetting(false)}
-          onSave={value => {
+          onSave={(value: string) => {
             onChangePortalSet({
               portalSetModel: {
                 ...portalSetModel,

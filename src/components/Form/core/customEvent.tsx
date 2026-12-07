@@ -7,7 +7,6 @@ import { getFilter } from 'worksheet/common/WorkSheetFilter/util';
 import { upgradeVersionDialog } from 'src/components/upgradeVersion';
 import {
   ACTION_VALUE_ENUM,
-  ADD_EVENT_ENUM,
   FILTER_VALUE_ENUM,
   SPLICE_TYPE_ENUM,
   VOICE_FILE_LIST,
@@ -18,10 +17,11 @@ import { isSheetDisplay } from 'src/utils/controlCommon';
 import type { FormControl } from 'src/utils/controlTypes';
 import { getRelateRecordRowIds } from 'src/utils/domain/control/value';
 import { FORM_ERROR_TYPE } from './config.js';
-import { decodeCustomEventEntries, eventQueryResponse, eventRows } from './customEventTypes';
+import { dispatchCustomEvents, eventQueryResponse, eventRows } from './customEventTypes';
 import type {
   CustomEventAction,
   CustomEventFilter,
+  CustomEventEntry,
   CustomEventProps,
   EventQueryContext,
   EventQueryRequest,
@@ -958,73 +958,23 @@ const triggerCustomActions = async (props: CustomEventProps & { actions?: Custom
   return completeActionsCount;
 };
 
-/**
- * 执行自定义事件
- * triggerType: 当前触发执行的事件类型
- */
-export const dealCustomEvent = (props: CustomEventProps): void => {
-  const { triggerType, renderData = [], checkEventComplete, isRecordLock } = props;
-  const rawEvents: unknown = safeParse(props.advancedSetting?.['custom_event'], 'array');
-  const customEvent = decodeCustomEventEntries(rawEvents);
-
-  // 以下情况不生效
-  if (
-    _.get(window, 'shareState.isPublicRecord') ||
-    _.get(window, 'shareState.isPublicView') ||
-    _.get(window, 'shareState.isPublicPage') ||
-    _.get(window, 'shareState.isPublicQuery') ||
-    _.get(window, 'shareState.isPublicPrint') ||
-    isRecordLock
-  )
-    return;
-
-  // 避免提交、保存等操作组件卸载事件触发隐藏事件
-  if (
-    triggerType === ADD_EVENT_ENUM.HIDE &&
-    _.get(
-      _.find(renderData, r => r.controlId === props.controlId),
-      'fieldPermission.[0]',
-    ) === '1'
-  ) {
-    return;
-  }
-
-  const isBlurEvent = _.includes([ADD_EVENT_ENUM.BLUR, ADD_EVENT_ENUM.CHANGE], triggerType);
-
-  customEvent.forEach(async item => {
-    const { eventType, eventActions = [], eventId } = item;
-    const loadingKey = eventId === undefined ? 'undefined' : eventId;
-
-    if (eventType === triggerType) {
-      // 失焦事件才检查事件是否完成，事件开始执行
-      isBlurEvent && checkEventComplete({ [loadingKey]: true });
-
-      let executed = false;
+/** Run the first matching action group, retaining the form update turn before releasing blur. */
+export async function runCustomEvent(props: CustomEventProps, event: CustomEventEntry): Promise<void> {
+  for (const { filters = [], actions = [] } of event.eventActions ?? []) {
+    const filterResult = await checkFiltersAvailable({ ...props, filters });
+    if (_.isEmpty(filters) || filterResult) {
       try {
-        for (const e of eventActions) {
-          const { filters = [], actions = [] } = e;
-          const filterResult = await checkFiltersAvailable({ ...props, filters });
-          if (_.isEmpty(filters) || filterResult) {
-            executed = true;
-            await triggerCustomActions({ ...props, actions });
-            return;
-          }
-        }
-      } catch (error) {
-        console.log(error);
+        await triggerCustomActions({ ...props, actions });
       } finally {
-        // Success, failure, cancellation and skipped actions all finish the event's loading lifecycle.
-        if (isBlurEvent) {
-          if (executed) {
-            const eventTimer = setTimeout(() => {
-              checkEventComplete({ [loadingKey]: false });
-              clearTimeout(eventTimer);
-            }, 0);
-          } else {
-            checkEventComplete({ [loadingKey]: false });
-          }
+        if (props.triggerType === '1' || props.triggerType === '5') {
+          await new Promise<void>(resolve => setTimeout(resolve, 0));
         }
       }
+      return;
     }
-  });
+  }
+}
+
+export const dealCustomEvent = (props: CustomEventProps): void => {
+  dispatchCustomEvents(props, event => runCustomEvent(props, event));
 };

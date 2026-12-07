@@ -198,7 +198,12 @@ const CAMERA_STATUS = {
 
 const MAX_PHOTO_COUNT = 10;
 
-function PcUpload(props) {
+interface CameraProps {
+  onOk: (files: File[]) => void;
+  onClose?: (() => void) | undefined;
+}
+
+function PcUpload(props: CameraProps) {
   const [cameraStatus, setCameraStatus] = useState<number | null>(null);
   const [photoList, setPhotoList] = useState<File[]>([]);
   const [previewIndex, setPreviewIndex] = useState(0);
@@ -294,11 +299,11 @@ function PcUpload(props) {
     }
 
     const ctx = canvasContextRef.current || canvas.getContext('2d');
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    ctx!.drawImage(video, 0, 0, canvas.width, canvas.height);
 
     canvas.toBlob(blob => {
       const fileName = `Cam_${moment().format('yyyyMMDDHHmmss')}.jpg`;
-      var file = new File([blob], fileName, { type: 'image/jpeg', lastModified: Date.now() });
+      var file = new File([blob!], fileName, { type: 'image/jpeg', lastModified: Date.now() });
       setPhotoList([...photoList, file]);
     });
   };
@@ -347,7 +352,7 @@ function PcUpload(props) {
                 }}
               >
                 <Fragment>
-                  <img src={URL.createObjectURL(_.last(photoList))} alt="photo" width="100%" height="100%" />
+                  <img src={URL.createObjectURL(_.last(photoList)!)} alt="photo" width="100%" height="100%" />
                   <div className="photoCount">{photoList.length}</div>
                 </Fragment>
               </div>
@@ -441,6 +446,6 @@ function PcUpload(props) {
   );
 }
 
-export default function openPcCamera(props) {
+export default function openPcCamera(props: CameraProps) {
   return functionWrap(PcUpload, props);
 }

@@ -53,7 +53,17 @@ const BtnForSure = styled.div`
   }
 `;
 
-function ResourceView(props) {
+interface ResourceViewProps {
+  view: { viewControl?: string | undefined; advancedSetting?: object };
+  saveView: (viewId: string, update: object) => void;
+  controls?: FormControl[] | undefined;
+  isCharge?: boolean | undefined;
+  sheetSwitchPermit: never[];
+  viewId: string;
+  initData: () => void;
+}
+
+function ResourceView(props: ResourceViewProps) {
   const {
     view,
     saveView,
@@ -62,10 +72,10 @@ function ResourceView(props) {
     sheetSwitchPermit,
     viewId,
     initData,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
 
   const [{ viewControlInfo, viewControl }, setState] = useSetState({
-    viewControlInfo: {},
+    viewControlInfo: {} as FormControl,
     viewControl: view.viewControl,
   });
 
@@ -74,7 +84,7 @@ function ResourceView(props) {
   }, [viewId, _.get(view, 'advancedSetting.showtitle')]);
 
   useEffect(() => {
-    const { view, controls = [] }: { controls: FormControl[]; [key: string]: any } = props;
+    const { view, controls = [] } = props;
     const { viewControl = '' } = view;
     const viewControlInfo =
       (
@@ -85,7 +95,7 @@ function ResourceView(props) {
                 (item.type === 30 &&
                   _.includes([27, 48, 9, 10, 11, 26, 29, 28], item.sourceControlType) &&
                   (item.strDefault || '').split('')[0] !== '1')) &&
-              !['rowid'].includes(item.controlId) &&
+              !['rowid'].includes(item.controlId!) &&
               !isRelateRecordTableControl(item),
           ),
           sheetSwitchPermit,
@@ -115,7 +125,7 @@ function ResourceView(props) {
                             (item.type === 30 &&
                               _.includes([27, 48, 9, 10, 11, 26, 29, 28], item.sourceControlType) &&
                               (item.strDefault || '').split('')[0] !== '1')) &&
-                          !['rowid'].includes(item.controlId) &&
+                          !['rowid'].includes(item.controlId!) &&
                           !isRelateRecordTableControl(item),
                       )
                       .map(o => {

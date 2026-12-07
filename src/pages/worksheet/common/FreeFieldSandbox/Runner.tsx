@@ -51,19 +51,19 @@ const REMOVED_BRAND_ICON_FALLBACK: Record<string, string> = {
 
 // 用户代码可能写 Github / GithubIcon / LucideGithub 任一形式，统一归一到基名再查表。
 function resolveLucideIcon(name: string) {
-  if (LucideIconComp[name]) return LucideIconComp[name];
+  if (LucideIconComp[name as keyof typeof LucideIconComp]) return LucideIconComp[name as keyof typeof LucideIconComp];
 
   const base = String(name || '')
     .replace(/^Lucide/, '')
     .replace(/Icon$/, '');
   const fallbackName = REMOVED_BRAND_ICON_FALLBACK[base];
 
-  return (fallbackName && LucideIconComp[fallbackName]) || LucideIconComp.RectangleVertical;
+  return (fallbackName && LucideIconComp[fallbackName as keyof typeof LucideIconComp]) || LucideIconComp.RectangleVertical;
 }
 
-function LucideIcon(props) {
+function LucideIcon(props: import('lucide-react').LucideProps & { name: string }) {
   const { name, ...rest } = props;
-  const Comp = resolveLucideIcon(name);
+  const Comp = resolveLucideIcon(name) as React.ComponentType<import('lucide-react').LucideProps & { name: string }>;
   return <Comp name={name} {...rest} />;
 }
 

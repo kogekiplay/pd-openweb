@@ -102,6 +102,10 @@
         border-radius: var(--radius-pill);
         flex: 1 0 0%;
         display: flex;
+        &:focus-within {
+          border-color: var(--color-primary);
+          box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+        }
       }
       &-input {
         border: none;

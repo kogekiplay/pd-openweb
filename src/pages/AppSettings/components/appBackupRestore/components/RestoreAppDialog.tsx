@@ -26,7 +26,23 @@ const restoreData = [
   },
 ];
 
-export const RestoreContent = props => {
+type RestoreOptions = { backupCurrentVersion: boolean; containData: boolean };
+interface ContentProps {
+  containData?: boolean | undefined;
+  operationDateTime?: string | undefined;
+  appItemTotal?: number | undefined;
+  rowTotal?: number | undefined;
+  validLimit?: number | undefined;
+  currentValid?: number | undefined;
+  isFileRestore?: boolean | undefined;
+  appName?: string | undefined;
+  time?: string | undefined;
+  fileType?: number | undefined;
+  handleRestore?: ((value: RestoreOptions) => void) | undefined;
+  onCancel?: (() => void) | undefined;
+}
+
+export const RestoreContent = (props: ContentProps) => {
   const {
     containData,
     operationDateTime,
@@ -92,7 +108,7 @@ export const RestoreContent = props => {
           text={_l('还原前备份当前版本') + (dataChecked ? _l('(同时备份数据)') : '')}
           checked={backupCurrentVersion}
           onClick={(checked: boolean) => {
-            if (validLimit !== -1 && currentValid >= validLimit) {
+            if (validLimit !== -1 && currentValid! >= validLimit!) {
               alert(
                 window.platformENV.isHap
                   ? _l('备份文件已达上限，升级旗舰版可以无限备份')
@@ -121,7 +137,18 @@ export const RestoreContent = props => {
   );
 };
 
-function RestoreAppDialog(props) {
+function RestoreAppDialog(props: {
+  visible?: boolean | undefined;
+  token?: string | undefined;
+  getList?: (() => void) | undefined;
+  getBackupCount?: (() => void) | undefined;
+  appId?: string | undefined;
+  projectId?: string | undefined;
+  validLimit?: number | undefined;
+  currentValid?: number | undefined;
+  changeRestoreAppVisible?: (() => void) | undefined;
+  actCurrentFileInfo?: ContentProps & { id?: string; backupFileName?: string };
+}) {
   const {
     visible,
     appId,
@@ -132,7 +159,7 @@ function RestoreAppDialog(props) {
     actCurrentFileInfo = {},
   } = props;
 
-  const onOk = data => {
+  const onOk = (data: RestoreOptions) => {
     changeRestoreAppVisible();
     const { backupCurrentVersion, containData } = data;
     VerifyPasswordConfirm.confirm({
@@ -183,5 +210,5 @@ export default connect(
     const { appPkg } = state;
     return { appPkg };
   },
-  dispatch => ({ syncAppDetail: detail => dispatch(syncAppDetail(detail)) }),
+  dispatch => ({ syncAppDetail: (detail: Parameters<typeof syncAppDetail>[0]) => dispatch(syncAppDetail(detail)) }),
 )(RestoreAppDialog);

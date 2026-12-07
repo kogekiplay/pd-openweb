@@ -7,13 +7,27 @@ import SetHiddenControls from '../components/SetHiddenControls';
 import SubListStatisticsConfig from '../components/SubListStatisticsConfig';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function SubListConfig(props) {
+interface SubListSheetConfig {
+  mode?: string;
+  sheetInfo?: {
+    template?: { controls?: FormControl[] };
+    relationControls?: FormControl[];
+  };
+}
+
+interface SubListConfigProps {
+  data: FormControl;
+  onChange: (change: Partial<FormControl>) => void;
+}
+
+export default function SubListConfig(props: SubListConfigProps) {
   const { data, onChange } = props;
   const { controlId = [], strDefault } = data;
   const { showcount = '0', layercontrolid } = getAdvanceSetting(data);
-  const { mode, sheetInfo = {} } = window.subListSheetConfig[controlId] || {};
+  const { mode, sheetInfo = {} } =
+    (window as unknown as { subListSheetConfig: Record<string, SubListSheetConfig> }).subListSheetConfig[controlId as string] || {};
   const [isHiddenOtherViewRecord] = (strDefault || '000').split('');
-  const controls: FormControl[] = _.get(sheetInfo, 'template.controls') || _.get(sheetInfo, 'relationControls');
+  const controls = (_.get(sheetInfo, 'template.controls') || _.get(sheetInfo, 'relationControls')) as FormControl[];
 
   return (
     <Fragment>
@@ -48,14 +62,14 @@ export default function SubListConfig(props) {
               <Checkbox
                 size="small"
                 text={_l('按用户权限访问')}
-                checked={!!+isHiddenOtherViewRecord}
+                checked={!!+isHiddenOtherViewRecord!}
                 onClick={(checked: boolean) => {
                   onChange({
                     strDefault: updateConfig({
                       config: strDefault,
                       value: +!checked,
                       index: 0,
-                    }),
+                    } as { config?: string | undefined }),
                   });
                 }}
               >

@@ -35,7 +35,7 @@ const newDropdownScopeData: TimeScopeOption[] = _.cloneDeep(
 newDropdownScopeData.splice(18, 0, ...pastAndFutureData);
 
 export default class TimeModal extends Component<any, any> {
-  constructor(props) {
+  constructor(props: TimeModal['props']) {
     super(props);
     const { filter } = props;
     this.state = {
@@ -108,7 +108,7 @@ export default class TimeModal extends Component<any, any> {
             );
           }}
         >
-          {controls.map(item => (
+          {controls.map((item: { controlId: string; controlName: string }) => (
             <Select.Option className="selectOptionWrapper" key={item.controlId} value={item.controlId}>
               {item.controlName}
             </Select.Option>
@@ -200,11 +200,11 @@ export default class TimeModal extends Component<any, any> {
           suffixIcon={null}
           locale={locale}
           format="YYYY/MM/DD"
-          value={rangeValue ? rangeValue.split('-').map(item => moment(item)) : null}
+          value={rangeValue ? (rangeValue as string).split('-').map(item => moment(item)) as [moment.Moment, moment.Moment] : null}
           onChange={date => {
-            const [start, end] = date;
+            const [start, end] = date!;
             this.setState({
-              rangeValue: `${start.format('YYYY/MM/DD')}-${end.format('YYYY/MM/DD')}`,
+              rangeValue: `${start!.format('YYYY/MM/DD')}-${end!.format('YYYY/MM/DD')}`,
             });
           }}
         />

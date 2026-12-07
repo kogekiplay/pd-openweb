@@ -344,6 +344,10 @@ html.AppKc {
 .kclist .listName {
   max-width: 300px;
   outline: none;
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+    border-radius: var(--radius-xs);
+  }
 }
 .kclist a.linkFileName {
   color: inherit;
@@ -534,6 +538,10 @@ html.AppKc {
   max-width: 110px;
   display: inline-block;
   outline: none;
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+    border-radius: var(--radius-xs);
+  }
 }
 #kclistContainer.thumbnail .thumbnailName a.listName {
   color: inherit;

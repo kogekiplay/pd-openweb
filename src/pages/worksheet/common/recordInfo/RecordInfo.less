@@ -1,5 +1,7 @@
 .workSheetRecordInfo {
-  box-shadow: var(--shadow-xl);
+  &:not(.mdModal) {
+    box-shadow: var(--shadow-xl);
+  }
   /* 记录头自己就有一个关闭按钮（RecordForm/Header.tsx 的 .closeBtn，在 !notDialog 时
      必渲染），MdModal 又总会给 antd 传 closeIcon，于是同一处叠了两个叉。
      v4 下这俩是像素级重合的 —— antd 4 的 .ant-modal-close 是 top:0 / right:0 的

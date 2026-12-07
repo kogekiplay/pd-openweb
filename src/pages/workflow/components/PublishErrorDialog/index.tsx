@@ -16,7 +16,13 @@ const warnTypes: Record<number, string> = {
 
 const FATAL_ERROR = [99, 100];
 
-export default ({ onOk, onCancel, info, isPlugin }) => {
+export default ({ onOk, onCancel, info, isPlugin }: {
+  visible?: boolean | undefined;
+  onOk: () => void;
+  onCancel: () => void;
+  info: { name?: string | undefined; processWarnings?: { warningType: number; errorCount: number; yellow?: boolean | undefined }[] | undefined };
+  isPlugin?: boolean | undefined;
+}) => {
   const { processWarnings, name } = info;
   return (
     <Dialog
@@ -29,7 +35,7 @@ export default ({ onOk, onCancel, info, isPlugin }) => {
       okText={_l('前往修改')}
     >
       <ul className="reasonList">
-        {processWarnings.map(item => {
+        {processWarnings!.map(item => {
           const warnNum = _.includes(FATAL_ERROR, item.warningType) ? '' : item.errorCount;
           return (
             <li className="errorItem" key={item.warningType}>

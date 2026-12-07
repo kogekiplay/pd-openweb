@@ -19,12 +19,12 @@ const IntervalWrap = styled(DropdownContent)`
   }
 `;
 
-function StartEndTime(props) {
-  const { data, onChange, allControls }: { allControls: FormControl[]; [key: string]: any } = props;
+function StartEndTime(props: { allControls: FormControl[]; [key: string]: any }) {
+  const { data, onChange, allControls } = props;
   const min = getAdvanceSetting(data, 'min');
   const max = getAdvanceSetting(data, 'max');
 
-  const handleValueChange = (value, mode: string) => {
+  const handleValueChange = (value: NonNullable<React.ComponentProps<typeof TimeInput>['dynamicValue']>, mode: string) => {
     onChange(handleAdvancedSettingChange(data, { [mode]: JSON.stringify(value) }));
   };
 
@@ -41,10 +41,10 @@ function StartEndTime(props) {
       </div>
       {min && (
         <TimeInput
-          {...props}
+          {...(props as React.ComponentProps<typeof TimeInput>)}
           controls={allControls}
           hideSearchAndFun
-          dynamicValue={min}
+          dynamicValue={min as React.ComponentProps<typeof TimeInput>['dynamicValue']}
           onDynamicValueChange={value => handleValueChange(value, 'min')}
         />
       )}
@@ -59,10 +59,10 @@ function StartEndTime(props) {
       </div>
       {max && (
         <TimeInput
-          {...props}
+          {...(props as React.ComponentProps<typeof TimeInput>)}
           hideSearchAndFun
           controls={allControls}
-          dynamicValue={max}
+          dynamicValue={max as React.ComponentProps<typeof TimeInput>['dynamicValue']}
           onDynamicValueChange={value => handleValueChange(value, 'max')}
         />
       )}
@@ -70,7 +70,7 @@ function StartEndTime(props) {
   );
 }
 
-export default function TimeConfig(props) {
+export default function TimeConfig(props: Parameters<typeof StartEndTime>[0]) {
   const { data, onChange } = props;
   const { timeinterval } = getAdvanceSetting(data);
 
@@ -95,7 +95,7 @@ export default function TimeConfig(props) {
       </div>
       {timeinterval && (
         <Dropdown
-          trigger={'click'}
+          trigger={'click' as unknown as ['click']}
           className="mTop8 mBottom8"
           open={timeIntervalVisible}
           onOpenChange={v => setVisible({ timeIntervalVisible: v })}

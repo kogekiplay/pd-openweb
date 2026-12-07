@@ -43,6 +43,10 @@ export const DropdownOverlay = styled.div`
       border: none;
       outline: none;
       padding-left: var(--space-2);
+      &:focus-visible {
+        box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+        border-radius: var(--radius-xs);
+      }
     }
   }
 

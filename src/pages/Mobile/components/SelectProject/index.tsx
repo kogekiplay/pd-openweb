@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Icon, PopupWrapper } from 'ming-ui';
+import { Icon } from 'ming-ui';
 import { getCurrentProject } from 'src/utils/project';
+import retryableComponent from 'src/utils/retryableComponent';
 import './index.less';
+
+const PopupWrapper = retryableComponent(() => import('ming-ui/components/PopupWrapper'), {
+  dismiss: props => props.onClose?.(),
+});
 
 type SelectProjectProps<T> = ({ noCache?: false | undefined; changeProject?: ((update: false) => void) | undefined }
   | { noCache: true; changeProject?: ((update: { project: T }) => void) | undefined }) & {
@@ -52,7 +57,7 @@ export default function SelectProject<T = ReturnType<typeof getCurrentProject>>(
           <Icon className="textTertiary Font14" icon="expand_more" style={{ lineHeight: '10px' }} />
         </div>
       </div>
-      <PopupWrapper
+      {visible && <PopupWrapper
         className="selectProjectWrap"
         bodyClassName="autoHeightPopupBody selectProjectBody"
         visible={visible}
@@ -79,7 +84,7 @@ export default function SelectProject<T = ReturnType<typeof getCurrentProject>>(
             );
           })}
         </div>
-      </PopupWrapper>
+      </PopupWrapper>}
     </React.Fragment>
   );
 }

@@ -18,7 +18,7 @@ import { getIcons, getStartNodeColor } from '../../utils';
 import { CreateNode, MembersName, NodeOperate, WhiteNode, WorksheetMessage } from '../components';
 
 export default class Start extends Component<any, any> {
-  constructor(props) {
+  constructor(props: Start['props']) {
     super(props);
   }
 
@@ -39,7 +39,7 @@ export default class Start extends Component<any, any> {
           <div className="pLeft8 pRight8 mTop9 textSecondary pBottom5">
             {(item.assignFieldNames || []).length ? (
               <Fragment>
-                {item.assignFieldNames.map(o => `“${o}”`).join('、')}
+                {item.assignFieldNames.map((o: string) => `“${o}”`).join('、')}
                 <span className="mLeft5">{_l('触发')}</span>
               </Fragment>
             ) : (
@@ -117,8 +117,8 @@ export default class Start extends Component<any, any> {
                     '每%0周(%1) %2 触发',
                     item.interval > 1 ? ` ${item.interval} ` : '',
                     item.weekDays
-                      .sort((a, b) => a - b)
-                      .map(o => days[o])
+                      .sort((a: number, b: number) => a - b)
+                      .map((o: number) => days[o])
                       .join('、'),
                     moment(item.executeTime).format('HH:mm'),
                   )}
@@ -226,7 +226,7 @@ export default class Start extends Component<any, any> {
       };
       return (
         <Fragment>
-          <div className="workflowContentInfo ellipsis">{TEXT[item.appType][item.triggerId]}</div>
+          <div className="workflowContentInfo ellipsis">{TEXT[item.appType]![item.triggerId]}</div>
         </Fragment>
       );
     }
@@ -298,7 +298,7 @@ export default class Start extends Component<any, any> {
     return undefined;
   }
 
-  openDocument = evt => {
+  openDocument = (evt: React.MouseEvent) => {
     const { relationId } = this.props;
 
     evt.stopPropagation();

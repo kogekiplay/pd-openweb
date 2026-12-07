@@ -12,8 +12,12 @@ const SearchControlWrapper = styled.div`
   padding: var(--space-2) 5px;
   border-bottom: 1px solid var(--color-border-primary);
   input {
-    color: var(--color-white);
+    color: var(--color-text-primary);
     border: none;
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+    }
   }
   .icon-close:hover {
     color: var(--color-primary) !important;

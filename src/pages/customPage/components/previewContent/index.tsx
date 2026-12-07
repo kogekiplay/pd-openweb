@@ -63,7 +63,15 @@ const imgReg = /^https?:\/\/.*?\.(gif|png|jpg|jpeg|webp|svg|psd|bmp|tif|tiff)$/i
 
 const iframeReg = /<iframe.*>\s*<\/iframe>/;
 
-function PreviewContent(props) {
+type PreviewProps = {
+  value: string;
+  info?: Parameters<typeof genUrl>[2];
+  param?: Parameters<typeof genUrl>[1];
+  reload?: boolean | undefined;
+  newTab?: boolean | undefined;
+};
+
+function PreviewContent(props: PreviewProps) {
   const { value, param, info } = props;
   const ref = useRef<HTMLIFrameElement | null>(null);
 
@@ -77,7 +85,7 @@ function PreviewContent(props) {
       const $shareBox = $doc.querySelector<HTMLElement>('.shareConBox');
 
       if ($header) {
-        $header.parentElement.removeChild($header);
+        $header.parentElement!.removeChild($header);
       }
 
       if ($shareBox) {
@@ -99,7 +107,7 @@ function PreviewContent(props) {
     return <div className="h100 flexRow alignItemsCenter justifyContentCenter">{_l('嵌入链接无法解析')}</div>;
   }
 
-  function parseLink(link) {
+  function parseLink(link: string) {
     const url = genUrl(link, param, info);
     if (!/^https?:\/\//.test(url)) return `https://${url}`;
     return insertPortal(url);
@@ -119,7 +127,7 @@ function PreviewContent(props) {
 
 const source = { key: 'source', value: { type: 'static', data: 'embedUrl' } };
 
-export function PreviewWraper(props) {
+export function PreviewWraper(props: PreviewProps) {
   const { value, reload, newTab, param = [] } = props;
 
   const [now, setNow] = useState(0);

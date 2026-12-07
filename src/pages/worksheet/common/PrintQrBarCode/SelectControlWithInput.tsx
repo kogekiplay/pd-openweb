@@ -150,7 +150,7 @@ const EditShowNameCon = styled.div`
   }
 `;
 
-function EditShowName(props) {
+function EditShowName(props: { name: string; onCancel: () => void; onChange: (name: string) => void }) {
   const { name, onCancel, onChange } = props;
   const [value, setValue] = useState(name);
   return (
@@ -170,7 +170,27 @@ function EditShowName(props) {
   );
 }
 
-export default function SelectControlWithInput(props) {
+interface LabelField {
+  type: number;
+  forceInLine: boolean;
+  name?: string;
+  value?: string;
+}
+
+interface SelectControlProps {
+  type?: number | undefined;
+  forceInLine?: boolean | undefined;
+  name?: string | undefined;
+  value?: string | undefined;
+  index: number;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
+  style?: React.CSSProperties | undefined;
+  controls: FormControl[];
+  onChange?: ((field: LabelField) => void) | undefined;
+}
+
+export default function SelectControlWithInput(props: SelectControlProps) {
   const {
     index,
     type = 2,
@@ -182,10 +202,10 @@ export default function SelectControlWithInput(props) {
     style,
     controls,
     onChange = () => {},
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const [textEditing, setTextEditing] = useState<boolean | undefined>();
   const [editNameVisible, setEditNameVisible] = useState(false);
-  const sourceControl = type === 1 && _.find(controls, { controlId: value });
+  const sourceControl = type === 1 && (_.find(controls, { controlId: value }) as FormControl | undefined);
 
   function update(changes = {}) {
     onChange(
@@ -197,7 +217,7 @@ export default function SelectControlWithInput(props) {
           forceInLine,
         },
         changes,
-      ),
+      ) as LabelField,
     );
   }
 
@@ -223,7 +243,7 @@ export default function SelectControlWithInput(props) {
         isAppendToBody
         offset={[0, 2]}
         popupStyle={{ width: 272 }}
-        onChange={newControl => {
+        onChange={(newControl: FormControl) => {
           update({
             type: 1,
             value: newControl.controlId,
@@ -233,7 +253,7 @@ export default function SelectControlWithInput(props) {
         <Con className={className + (disabled ? ' notAllow' : '')} style={style}>
           <Content
             className={type === 2 ? 'text' : ''}
-            onClick={e => {
+            onClick={(e: React.MouseEvent<HTMLElement>) => {
               if (type === 2) {
                 setTextEditing(true);
                 e.stopPropagation();
@@ -258,7 +278,7 @@ export default function SelectControlWithInput(props) {
               )}
               {type === 2 && (
                 <StaticInput
-                  value={value}
+                  value={value!}
                   isEditing={textEditing}
                   onChange={newValue => {
                     update({

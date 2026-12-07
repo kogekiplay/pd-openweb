@@ -8,7 +8,7 @@ import { getIcons } from '../../utils';
 import { CreateNode, NodeOperate, WorksheetMessage } from '../components';
 
 export default class Formula extends Component<any, any> {
-  constructor(props) {
+  constructor(props: Formula['props']) {
     super(props);
   }
 
@@ -79,7 +79,7 @@ export default class Formula extends Component<any, any> {
           <div className="workflowContentInfo ellipsis mTop4 pBottom5">
             {_l('汇总方式：')}
             {fields && fields[0].fieldId
-              ? `${fields[0].fieldName}（${SUMMARY_LIST.find(o => o.value === fields[0].enumDefault).label}）`
+              ? `${fields[0].fieldName}（${SUMMARY_LIST.find(o => o.value === fields[0].enumDefault)!.label}）`
               : _l('记录数量')}
           </div>
         </Fragment>
@@ -92,7 +92,7 @@ export default class Formula extends Component<any, any> {
           <div className="workflowContentInfo ellipsis">
             {_l('汇总方式：')}
             {fields && fields[0].fieldId
-              ? `${fields[0].fieldName}（${SUMMARY_LIST.find(o => o.value === fields[0].enumDefault).label}）`
+              ? `${fields[0].fieldName}（${SUMMARY_LIST.find(o => o.value === fields[0].enumDefault)!.label}）`
               : _l('记录数量')}
           </div>
         </Fragment>
@@ -100,7 +100,7 @@ export default class Formula extends Component<any, any> {
     }
 
     if (actionId !== ACTION_ID.DATE_DIFF_FORMULA) {
-      const arr = formulaValue.match(/\$[^ \r\n]+?\$/g);
+      const arr = (formulaValue as string).match(/\$[^ \r\n]+?\$/g);
 
       if (arr) {
         arr.forEach(obj => {

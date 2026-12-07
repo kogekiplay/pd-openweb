@@ -1,5 +1,6 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { CreateNode, NodeOperate } from '../components';
 
 export default class Example extends Component<any, any> {
@@ -20,7 +21,7 @@ export default class Example extends Component<any, any> {
     if (item.isException) {
       return (
         <div className="pLeft8 pRight8 yellow">
-          <i className="icon-info_outline Font18 mRight5" />
+          <Icon icon="info_outline" className="Font18 mRight5" />
           {_l('异常')}
         </div>
       );
@@ -51,7 +52,7 @@ export default class Example extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i className={cx('workflowAvatar icon-workflow_function', item.formulaValue ? 'BGBlueAsh' : 'BGGray')} />
+              <Icon icon="workflow_function" className={cx('workflowAvatar', item.formulaValue ? 'BGBlueAsh' : 'BGGray')} />
             </div>
             <NodeOperate nodeClassName="BGBlueAsh" {...this.props} />
             <div className="workflowContent Font13">

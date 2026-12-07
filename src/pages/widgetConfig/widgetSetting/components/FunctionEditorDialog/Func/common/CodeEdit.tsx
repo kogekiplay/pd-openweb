@@ -4,6 +4,7 @@ import _ from 'lodash';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'pages/widgetConfig/config/widget';
 import { arrayOf, bool, func, number, shape, string } from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { validateFnExpression } from 'src/utils/common';
 import type { CodeEditHandle, CodeEditProps, FormulaEditorError } from '../editorTypes';
@@ -268,7 +269,7 @@ function CodeEdit(props: CodeEditProps, ref: ForwardedRef<CodeEditHandle>) {
               }
             >
               <div className="subListInfo">
-                <i className="icon icon-novice-circle" /> {_l('子表更新说明')}
+                <Icon icon="novice-circle" /> {_l('子表更新说明')}
               </div>
             </Tooltip>
           )}
@@ -305,7 +306,7 @@ function CodeEdit(props: CodeEditProps, ref: ForwardedRef<CodeEditHandle>) {
       <Editor $readOnly={readOnly} ref={editorDomRef} />
       {error && !readOnly && (
         <Error>
-          <i className="icon icon-error1" />
+          <Icon icon="error1" />
           {error.text}
         </Error>
       )}

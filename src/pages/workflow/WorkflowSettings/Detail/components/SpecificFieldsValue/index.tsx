@@ -11,7 +11,7 @@ export interface SpecificFieldsValueState {
 }
 
 export default class SpecificFieldsValue extends Component<any, SpecificFieldsValueState> {
-  constructor(props) {
+  constructor(props: SpecificFieldsValue['props']) {
     super(props);
     this.state = {
       fieldsVisible: false,
@@ -146,29 +146,29 @@ export default class SpecificFieldsValue extends Component<any, SpecificFieldsVa
         value={data.fieldValue}
         onChange={e => updateSource({ fieldValue: this.formatVal(e.target.value) })}
         onBlur={e => {
-          if (min !== '' && min >= (isDecimal ? parseFloat : parseInt)(e.target.value || 0, 10)) {
+          if (min !== '' && min >= (isDecimal ? parseFloat : parseInt)((e.target.value || 0) as string, 10)) {
             e.target.value = min;
             updateSource({ fieldValue: min.toString() });
           }
 
-          if (max !== '' && max <= (isDecimal ? parseFloat : parseInt)(e.target.value || 0, 10)) {
+          if (max !== '' && max <= (isDecimal ? parseFloat : parseInt)((e.target.value || 0) as string, 10)) {
             e.target.value = max;
             updateSource({ fieldValue: max.toString() });
           }
 
           if (isDecimal) {
-            updateSource({ fieldValue: (parseFloat(e.target.value, 10) || min).toFixed(dot) });
+            updateSource({ fieldValue: ((parseFloat as (value: string, ignoredRadix: number) => number)(e.target.value, 10) || min).toFixed(dot) });
           }
         }}
       />
     );
   }
 
-  formatVal(value) {
+  formatVal(value: string | number): string | number | void {
     const { type, allowedEmpty, isDecimal } = this.props;
 
     if (!isDecimal) {
-      value = parseInt(value, 10);
+      value = parseInt(value as string, 10);
 
       if (allowedEmpty && !value && value !== 0) return '';
       if (typeof value !== 'number' || isNaN(value)) return '';
@@ -176,12 +176,12 @@ export default class SpecificFieldsValue extends Component<any, SpecificFieldsVa
 
     switch (type) {
       case 'numberFieldValue':
-        return Math.max(0, Math.min(value, 999));
+        return Math.max(0, Math.min(value as number, 999));
       case 'hourFieldValue':
-        return Math.max(0, Math.min(value, 23));
+        return Math.max(0, Math.min(value as number, 23));
       case 'minuteFieldValue':
       case 'secondFieldValue':
-        return Math.max(0, Math.min(value, 59));
+        return Math.max(0, Math.min(value as number, 59));
       case 'number':
         return value;
     }

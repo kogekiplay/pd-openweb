@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Input } from 'antd';
 import styled from 'styled-components';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import { Select, Tooltip } from 'ming-ui/antd-components';
 import captcha from 'ming-ui/functions/captcha';
 import accountAjax from 'src/api/account';
@@ -267,7 +267,7 @@ export default function VerifyPasswordInput(props: {
               }
             >
               <NoPassword className="flexRow alignItemsCenter">
-                <i className="icon icon-help mRight5 Font16" />
+                <Icon icon="help" className="mRight5 Font16" />
                 <span>{_l('没有密码')}</span>
               </NoPassword>
             </Tooltip>

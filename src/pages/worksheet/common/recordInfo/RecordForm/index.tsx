@@ -16,7 +16,7 @@ import CustomFields from 'src/components/Form';
 import SectionTableNav from 'src/components/Form/components/SectionTableNav';
 import { updateRulesData } from 'src/components/Form/core/formUtils/updateRulesData';
 import { getControlsByTab, isPublicLink } from 'src/components/Form/core/utils';
-import RecordPay from 'src/components/RecordPay';
+import retryableComponent from 'src/utils/retryableComponent';
 import { browserIsMobile } from 'src/utils/common';
 import { controlState } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
@@ -24,6 +24,8 @@ import Abnormal from './Abnormal';
 import FormCover from './FormCover';
 import FormHeader from './FormHeader';
 import FormSection, { getDefaultIsUnfold } from './FormSection';
+
+const RecordPay = retryableComponent(() => import('src/components/RecordPay'));
 
 /* RecordForm 往下透传给关联记录表格 / 下拉的上下文。原先是 React.createContext() 一个参数都没给，
    类型成了 Context<unknown>，消费方的解构在 strictFunctionTypes 下全部报错。
@@ -613,7 +615,7 @@ function RecordForm(props) {
                     recordId={recordId}
                   />
                 )}
-                {!tabHeaderControl && (
+                {!tabHeaderControl && payConfig?.isShowPay && (
                   <RecordPay
                     projectId={recordinfo.projectId || props.projectId}
                     appId={recordinfo.appId}

@@ -13,12 +13,12 @@ import { PLUGIN_TYPE } from './config';
 import PluginComponent from './pluginComponent';
 import SideNav from './SideNav';
 
-export default class PluginContainer extends React.Component<any, any> {
-  constructor(props) {
+export default class PluginContainer extends React.Component<{ match?: { params?: { type?: string } } }, any> {
+  constructor(props: PluginContainer['props']) {
     super(props);
 
     const request = getRequest();
-    const projectInfo = this.getProjectInfo(request.projectId);
+    const projectInfo = this.getProjectInfo((request as { projectId?: string }).projectId);
     const { projectId = '', companyName } = projectInfo;
 
     this.state = {
@@ -31,7 +31,7 @@ export default class PluginContainer extends React.Component<any, any> {
   override componentDidMount() {
     const request = getRequest();
     $('html').addClass('plugin');
-    this.loadPermissions(request.projectId);
+    this.loadPermissions((request as { projectId?: string }).projectId);
     emitter.addListener('CHANGE_CURRENT_PROJECT', () => this.loadPermissions());
   }
 
@@ -40,12 +40,12 @@ export default class PluginContainer extends React.Component<any, any> {
     emitter.removeListener('CHANGE_CURRENT_PROJECT', () => this.loadPermissions());
   }
 
-  getProjectInfo = initProjectId => {
+  getProjectInfo = (initProjectId?: string) => {
     const currentProject = getCurrentProject(initProjectId || localStorage.getItem('currentProjectId'));
     return (!_.isEmpty(currentProject) ? currentProject : _.get(md, 'global.Account.projects.0')) || {};
   };
 
-  loadPermissions = (initProjectId?) => {
+  loadPermissions = (initProjectId?: string) => {
     const projectInfo = this.getProjectInfo(initProjectId);
     const { projectId = '', companyName } = projectInfo;
     const myPermissions = getMyPermissions(projectId);
@@ -67,8 +67,8 @@ export default class PluginContainer extends React.Component<any, any> {
     const param = {
       ...this.props,
       match: {
-        ...(this.props as any).match,
-        params: { ...((this.props as any).match || {}).params, type: pluginType },
+        ...this.props.match,
+        params: { ...(this.props.match || {}).params, type: pluginType },
       },
       currentProjectId,
       currentProjectName,

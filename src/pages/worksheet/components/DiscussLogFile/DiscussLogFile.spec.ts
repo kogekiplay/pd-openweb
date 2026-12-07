@@ -29,13 +29,13 @@ test('loads the log on first open and keeps the reload ref behind Suspense', asy
     target.exports, (request: string) => {
       if (request === 'ming-ui/components/ErrorBoundary') return { wrap: (component: unknown) => component };
       if (request === 'src/utils/common') return { emitter, getRequest: () => ({}) };
+      if (request === 'src/utils/retryableComponent') return () => () => null;
       if (request === './utils') return {
         hasHiddenTabsChanged: () => false,
         formatDiscussTabText: (text: string) => text,
         shouldLoadRecordDiscussionCount: () => false,
         shouldReloadDiscussionCountOnTabClick: () => false,
       };
-      if (request === './WorkSheetComment' || request === './PayLog') return () => null;
       if (request === 'src/api/discussion' || request.endsWith('.less')) return {};
       return require(request);
     }, () => { loads++; return Promise.resolve({ default: Log }); }, (text: string) => text, () => {},

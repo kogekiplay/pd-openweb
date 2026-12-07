@@ -9,7 +9,7 @@ export const LOGGING_RANGE = {
   SELF: 3,
 };
 
-export function normalizeRecordLoggingSetting(data) {
+export function normalizeRecordLoggingSetting(data: unknown) {
   const rawRange = _.get(data, 'Range', _.get(data, 'range'));
   const normalizedRange = Number(rawRange);
   const rawAllowExport = _.get(data, 'AllowExport', _.get(data, 'allowExport'));
@@ -34,12 +34,12 @@ const RANGE_OPTIONS = [
 const RADIO_BOX_CENTER = 9;
 const DEFAULT_LOGGING_VALUE = {};
 
-export function getRecordLoggingRangeText(data) {
+export function getRecordLoggingRangeText(data: unknown) {
   const logging = normalizeRecordLoggingSetting(data);
   return _.get(
     RANGE_OPTIONS.find(item => item.value === logging.Range),
     'text',
-    RANGE_OPTIONS[0].text,
+    RANGE_OPTIONS[0]!.text,
   );
 }
 
@@ -85,7 +85,12 @@ const Wrap = styled.div`
   }
 `;
 
-function RecordLoggingSettingDialog({ visible = false, value = DEFAULT_LOGGING_VALUE, onChange, onClose }) {
+function RecordLoggingSettingDialog({ visible = false, value = DEFAULT_LOGGING_VALUE, onChange, onClose }: {
+  visible?: boolean | undefined;
+  value?: unknown;
+  onChange: (value: ReturnType<typeof normalizeRecordLoggingSetting> & { range?: number; allowExport?: boolean }) => void;
+  onClose: () => void;
+}) {
   if (!visible) {
     return null;
   }

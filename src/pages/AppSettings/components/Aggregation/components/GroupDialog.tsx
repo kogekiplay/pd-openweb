@@ -49,7 +49,7 @@ const WrapItem = styled.div(
         opacity: 1;
         color: var(--color-text-tertiary);
         &:hover {
-          color: Red;
+          color: var(--color-error-text);
         }
       }
     }
@@ -101,7 +101,7 @@ const WrapItem = styled.div(
       opacity: 1;
       color: var(--color-text-tertiary);
       &:hover {
-        color: Red;
+        color: var(--color-error-text);
       }
     }
     .conByWorksheet {

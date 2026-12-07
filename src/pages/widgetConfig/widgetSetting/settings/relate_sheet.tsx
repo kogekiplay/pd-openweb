@@ -7,7 +7,7 @@ import cx from 'classnames';
 import update from 'immutability-helper';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Dropdown, RadioGroup, Switch } from 'ming-ui';
+import { Dropdown, Icon, RadioGroup, Switch } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { SYSTEM_CONTROLS } from 'worksheet/constants/enum';
 import Sort from 'src/pages/widgetConfig/widgetSetting/components/sublist/Sort';
@@ -668,7 +668,7 @@ export default function RelateSheet(props) {
                   </span>
                 }
               >
-                <i className="icon-help textTertiary Font16 Hand mLeft6"></i>
+                <Icon icon="help" className="textTertiary Font16 Hand mLeft6" />
               </Tooltip>
             </span>
             {!isSheetDisplay() && rcsorttype === '1' && (
@@ -717,7 +717,7 @@ export default function RelateSheet(props) {
               {sorts.length > 0 && (
                 <div className="flexCenter">
                   <div className="edit">
-                    <i className="icon-edit"></i>
+                    <Icon icon="edit" />
                   </div>
                 </div>
               )}

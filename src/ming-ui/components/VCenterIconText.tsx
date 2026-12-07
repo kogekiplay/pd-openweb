@@ -1,6 +1,7 @@
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { number, shape, string } from 'prop-types';
 import styled from 'src/utils/typedStyled';
+import Icon from './Icon';
 
 const Con = styled.div`
   display: inline-flex;
@@ -34,10 +35,11 @@ export default function VCenterIconText(props: VCenterIconTextProps) {
   return (
     <Con {...rest}>
       {icon && (
-        <i
-          className={`frontIcon icon icon-${icon}`}
+        <Icon
+          icon={icon}
+          className="frontIcon"
           style={{ fontSize: iconSize, marginRight: textLeft, ...iconStyle }}
-        ></i>
+        />
       )}
       {text && (
         <span className="text" style={{ fontSize: textSize, ...textStyle }}>

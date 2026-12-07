@@ -10,10 +10,21 @@ const Item = styled.div`
   }
 `;
 
-export default function DateTimeList(props) {
+interface DateOption {
+  text: string;
+  value: number;
+}
+
+interface DateTimeListProps {
+  date: DateOption[][];
+  dateRange?: number | undefined;
+  onSelectOptionDate: (value: number) => void;
+}
+
+export default function DateTimeList(props: DateTimeListProps) {
   const { date, dateRange, onSelectOptionDate } = props;
 
-  const renderItem = date => {
+  const renderItem = (date: DateOption[]) => {
     return date.map((o, i) => (
       <Item className="flexRow valignWrapper pLeft15 pRight15 controlName" key={i}>
         <div

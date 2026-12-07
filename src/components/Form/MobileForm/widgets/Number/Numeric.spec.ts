@@ -126,6 +126,8 @@ function requireNumeric(renderer) {
       return (...args) => args.filter(Boolean).join(' ');
     }
 
+    if (importPath === 'ming-ui') return { Icon: 'icon' };
+
     if (importPath === 'lodash') {
       return require('lodash');
     }

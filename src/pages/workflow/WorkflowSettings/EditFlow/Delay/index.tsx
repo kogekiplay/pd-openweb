@@ -10,6 +10,12 @@ const EXECUTE_TYPE_TEXT: Record<number, string> = {
   2: _l('之后'),
 };
 
+interface DelayFieldValue {
+  fieldValue?: string | number;
+  fieldControlId?: string;
+  fieldControlName?: string;
+}
+
 export default class Delay extends Component<any, any> {
   checkHasContent() {
     const { item } = this.props;
@@ -33,7 +39,14 @@ export default class Delay extends Component<any, any> {
     );
   }
 
-  renderDelayDateText(timerNode) {
+  renderDelayDateText(timerNode: {
+    executeTimeType: number;
+    fieldValue?: string;
+    fieldControlName?: string;
+    number?: number;
+    time?: string;
+    unit: number;
+  }) {
     let { executeTimeType } = timerNode;
     const { fieldValue, fieldControlName, number, time, unit } = timerNode;
 
@@ -55,10 +68,10 @@ export default class Delay extends Component<any, any> {
     );
   }
 
-  renderDelayTimeText(timerNode) {
+  renderDelayTimeText(timerNode: Record<'numberFieldValue' | 'hourFieldValue' | 'minuteFieldValue' | 'secondFieldValue', DelayFieldValue>) {
     const { numberFieldValue, hourFieldValue, minuteFieldValue, secondFieldValue } = timerNode;
 
-    const getDesc = ({ fieldValue, fieldControlId, fieldControlName }, label: string) => {
+    const getDesc = ({ fieldValue, fieldControlId, fieldControlName }: DelayFieldValue, label: string) => {
       if (!fieldValue && !fieldControlId) {
         return '';
       }

@@ -102,7 +102,7 @@ const CarouselComponent = styled(Carousel)`
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      border: 1px solid var(--color-white);
+      border: 1px solid var(--color-background-card);
       background-color: transparent;
       opacity: 1;
       &:hover {

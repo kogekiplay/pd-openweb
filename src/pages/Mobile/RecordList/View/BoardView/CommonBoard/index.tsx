@@ -15,7 +15,25 @@ const GroupBoardWrap = styled.div`
   }
 `;
 
-const CommonBoard = props => {
+type BoardRecordProps = import('react').ComponentProps<typeof RecordList>;
+
+interface CommonBoardProps {
+  appId: BoardRecordProps['appId'];
+  controls: import('src/utils/controlTypes').FormControl[];
+  view: BoardRecordProps['view'];
+  boardView: { boardData: BoardRecordProps['boardData']; boardViewRecordCount: Record<string, number | undefined> };
+  worksheetInfo?: BoardRecordProps['worksheetInfo'];
+  sheetSwitchPermit: BoardRecordProps['sheetSwitchPermit'];
+  worksheetId?: string | undefined;
+  viewId?: string | undefined;
+  getSingleBoardGroup: BoardRecordProps['getSingleBoardGroup'];
+  openRecord: BoardRecordProps['openRecord'];
+  addBoardViewRecord: BoardRecordProps['addBoardViewRecord'];
+  delBoardViewRecord: BoardRecordProps['delBoardViewRecord'];
+  loadBoardViewNextGroup: (options: { callback: () => void }) => void;
+}
+
+const CommonBoard = (props: CommonBoardProps) => {
   const {
     appId,
     controls,
@@ -30,7 +48,7 @@ const CommonBoard = props => {
     addBoardViewRecord,
     loadBoardViewNextGroup,
   } = props;
-  const scrollViewRef = useRef(null);
+  const scrollViewRef = useRef<import('react').ElementRef<typeof ScrollView>>(null);
 
   const { boardData, boardViewRecordCount } = boardView;
   const viewData = dealBoardViewData({ view, controls, data: boardData });
@@ -39,13 +57,13 @@ const CommonBoard = props => {
   const { viewControl } = view;
 
   const [pending, setPending] = useState(false);
-  const [viewport, setViewport] = useState(null);
+  const [viewport, setViewport] = useState<HTMLElement | object | null>(null);
 
   const selectControl = () => {
     return _.find(controls, item => item.controlId === viewControl);
   };
 
-  const onReachHorizontalEdge = ({ direction }) => {
+  const onReachHorizontalEdge = ({ direction }: { direction: string }) => {
     if (direction === 'right' && !pending) {
       setPending(true);
       loadBoardViewNextGroup({
@@ -57,7 +75,7 @@ const CommonBoard = props => {
   const renderBoardTitle = () => {
     return (
       <Fragment>
-        {viewData.map(item => {
+        {(viewData as Array<BoardRecordProps['itemFirstGroup'] & { name?: string }>).map(item => {
           if (item.key === '-1' && !item.rows?.length) return undefined;
           return (
             <div key={item.key} className="groupHeaderItemWrap">
@@ -82,7 +100,7 @@ const CommonBoard = props => {
   const renderGroupBoardContent = () => {
     return (
       <Fragment>
-        {viewData.map(item => {
+        {(viewData as Array<BoardRecordProps['itemFirstGroup'] & { name?: string }>).map(item => {
           if (item.key === '-1' && !item.rows?.length) return undefined;
           return (
             <RecordList
@@ -99,7 +117,7 @@ const CommonBoard = props => {
               boardData={boardData}
               addBoardViewRecord={addBoardViewRecord}
               viewData={viewData}
-              viewRootEl={viewport}
+              viewRootEl={viewport as BoardRecordProps['viewRootEl']}
               {..._.pick(props, ['delBoardViewRecord'])}
             />
           );
@@ -110,7 +128,7 @@ const CommonBoard = props => {
 
   useEffect(() => {
     if (scrollViewRef.current) {
-      const viewport = scrollViewRef.current.getScrollInfo().viewport || {};
+      const viewport = scrollViewRef.current.getScrollInfo()!.viewport || {};
       setViewport(viewport);
     }
   }, []);
@@ -118,7 +136,7 @@ const CommonBoard = props => {
   return (
     <GroupBoardWrap
       className="mobileCommonBoardWrap"
-      width={view?.advancedSetting?.cardwidth ? getCardWidth(view) : 280}
+      width={(view as BoardRecordProps['view'] & { advancedSetting?: { cardwidth?: string } })?.advancedSetting?.cardwidth ? getCardWidth(view) : 280}
     >
       <ScrollView
         className="commonBoardScroll"

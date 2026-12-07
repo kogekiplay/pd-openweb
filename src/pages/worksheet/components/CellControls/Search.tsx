@@ -73,7 +73,7 @@ const Con = styled(EditableCellCon)`
   }
 `;
 
-export default function CellSearch(props) {
+export default function CellSearch(props: { cell?: import('src/utils/controlTypes').FormControl; [key: string]: any }) {
   const {
     isediting,
     editable,
@@ -114,7 +114,7 @@ export default function CellSearch(props) {
             }}
             formData={!rowFormData ? null : _.isFunction(rowFormData) ? rowFormData() : rowFormData}
             defaultSelectProps={{ open: true, popupMatchSelectWidth: 420 }}
-            onChange={(value, id) => {
+            onChange={(value: string | { rows: RecordRow[] }, id?: string) => {
               if (id) {
                 // 重写子表数据更新逻辑
                 setTimeout(() => {
@@ -131,12 +131,12 @@ export default function CellSearch(props) {
                             rowid: 'all',
                           },
                         ].concat(
-                          value.rows.map((row: RecordRow) => ({
+                          (value as { rows: RecordRow[] }).rows.map((row: RecordRow) => ({
                             editType: 0,
                             newOldControl: Object.keys(row)
                               .filter(key => key.length === 24)
                               .map(key => ({ controlId: key, value: row[key] })),
-                          })),
+                          })) as unknown as { editType: number; rowid: string }[],
                         ),
                       ),
                     });
@@ -144,10 +144,10 @@ export default function CellSearch(props) {
                 }, 10);
               } else {
                 updateCell({ value });
-                setValue(value);
+                setValue(value as string);
               }
             }}
-            onVisibleChange={visible => {
+            onVisibleChange={(visible: boolean) => {
               if (!visible) {
                 updateEditingStatus(false);
               }

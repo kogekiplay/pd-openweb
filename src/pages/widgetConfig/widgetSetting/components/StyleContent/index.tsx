@@ -11,7 +11,18 @@ import WidgetStyle from '../WidgetStyle';
 import { CardItem, WidgetItem } from './StyleContentItems';
 
 
-const getItems = props => {
+interface StyleContentProps {
+  data: import('src/utils/controlTypes').FormControl;
+  status?: { saveIndex?: number } | undefined;
+  from?: string | undefined;
+  allControls?: import('src/utils/controlTypes').FormControl[] | undefined;
+  globalSheetInfo?: object;
+  ruleList?: unknown[];
+  setConfig?: (value: object) => void;
+  onChange: (change: Partial<import('src/utils/controlTypes').FormControl>) => void;
+}
+
+const getItems = (props: StyleContentProps) => {
   const { data = {}, status = {}, from } = props;
   const defaultItem = [];
 
@@ -49,7 +60,7 @@ const getItems = props => {
     defaultItem.push({
       key: 'table',
       label: _l('表格'),
-      children: <WidgetStyle {...props} />,
+      children: <WidgetStyle {...props as import('react').ComponentProps<typeof WidgetStyle>} />,
     });
   }
 
@@ -64,7 +75,7 @@ const getItems = props => {
   return defaultItem;
 };
 
-export default function StyleCardContent(props) {
+export default function StyleCardContent(props: StyleContentProps) {
   const { data = {}, onChange } = props;
   const items = getItems(props);
   const totalKeys = items.map(i => i.key);
@@ -91,7 +102,7 @@ export default function StyleCardContent(props) {
               config: cardValueStyle.style,
               value: '1',
               index: 0,
-            }),
+            } as { config?: string | undefined }),
           }),
         }),
       );
@@ -102,9 +113,9 @@ export default function StyleCardContent(props) {
     <SettingCollapseWrap
       bordered={false}
       activeKey={expandKeys}
-      expandIcon={({ isActive }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
+      expandIcon={({ isActive }: { isActive?: boolean }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
       items={items}
-      onChange={value => setExpandKeys(value)}
+      onChange={(value: string[]) => setExpandKeys(value)}
     />
   );
 }

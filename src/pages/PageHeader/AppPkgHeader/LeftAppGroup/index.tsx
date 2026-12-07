@@ -29,7 +29,7 @@ import type { RootState } from 'src/redux/types';
 import { getTranslateInfo } from 'src/utils/app';
 import { getAppFeaturesVisible } from 'src/utils/common';
 import { findSheet } from 'src/utils/worksheet';
-import { getIds } from '../../util';
+import { getAppSectionData, getAppSectionRef, getIds, registerAppSectionRef } from '../../util';
 import DelAppGroup from '../AppGroup/DelAppGroup';
 import { ICON_ROLE_TYPE } from '../config';
 import SinglelLeftGroup from './SinglelLeftGroup';
@@ -47,8 +47,6 @@ const RoleSelectWrap = styled.div(
   }
 `,
 );
-
-const appSectionRefs = {};
 
 const AppSectionItem = props => {
   const { projectId, sheet, appPkg, ids, item, unfoldAppSectionId, appSectionDetail } = props;
@@ -93,13 +91,7 @@ const AppSectionItem = props => {
   const singleRef = useRef<any>(undefined);
   const sectionItemsRef = useGroupHeight(childrenVisible && !isDrag, !isDrag);
 
-  useEffect(() => {
-    const id = `AppSectionRef-${item.workSheetId}`;
-    appSectionRefs[id] = singleRef;
-    return () => {
-      delete appSectionRefs[id];
-    };
-  }, []);
+  useEffect(() => registerAppSectionRef(item.workSheetId, singleRef), [item.workSheetId]);
 
   useEffect(() => {
     setEdit(item.edit);
@@ -129,7 +121,7 @@ const AppSectionItem = props => {
 
   const handleCreateAppItem = (type, args) => {
     const singleRef = getAppSectionRef(item.workSheetId);
-    singleRef.dispatch(
+    singleRef?.dispatch(
       createAppItem({
         appId: ids.appId,
         groupId: item.workSheetId,
@@ -375,7 +367,7 @@ const AppSectionItem = props => {
             createType="worksheet"
             refreshPage={() => {
               const singleRef = getAppSectionRef(item.workSheetId);
-              singleRef.dispatch(
+              singleRef?.dispatch(
                 getSheetList({
                   appId: ids.appId,
                   appSectionId: item.workSheetId,
@@ -601,15 +593,7 @@ const LeftAppGroup = props => {
   );
 };
 
-export const getAppSectionRef = (appSectionId: string) => {
-  const ref = appSectionRefs[`AppSectionRef-${appSectionId}`] || {};
-  return ref.current;
-};
-
-export const getAppSectionData = (appSectionId: string) => {
-  const ref = getAppSectionRef(appSectionId);
-  return ref ? ref.getState().sheetList.data : [];
-};
+export { getAppSectionData, getAppSectionRef } from '../../util';
 
 export default connect(
   (state: RootState) => ({

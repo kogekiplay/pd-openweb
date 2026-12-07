@@ -33,8 +33,17 @@
   .adm-popup-body {
     display: flex;
     flex-direction: column;
-    padding: 0 var(--space-4) env(safe-area-inset-bottom, 0px);
+    padding: 0 max(var(--space-4), env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px)
+      max(var(--space-4), env(safe-area-inset-left, 0px));
     box-sizing: border-box;
+  }
+  .header .closeIcon {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
   }
   .statusListContainer {
     margin: 0 -16px;

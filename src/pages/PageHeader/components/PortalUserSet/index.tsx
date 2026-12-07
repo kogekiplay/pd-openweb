@@ -11,10 +11,14 @@ import 'src/pages/PageHeader/AppPkgHeader/index.less';
 import LanguageList from 'src/pages/PageHeader/components/LanguageList';
 import { browserIsMobile, pathCompletion } from 'src/utils/common';
 import { removePssId } from 'src/utils/pssId';
-import PortalMessage from './PortalMessage';
-import PortalUserInfoDrawer from './PortalUserInfoDrawer';
+import retryableComponent from 'src/utils/retryableComponent';
 import { WrapHeader } from './style';
 import './index.less';
+
+const PortalMessage = retryableComponent(() => import('./PortalMessage'));
+const PortalUserInfoDrawer = retryableComponent(() => import('./PortalUserInfoDrawer'), {
+  dismiss: props => props.onClose(),
+});
 
 export default class PortalUserSet extends Component<any, any> {
   declare avatar: HTMLDivElement | null | undefined;
@@ -179,7 +183,7 @@ export default class PortalUserSet extends Component<any, any> {
             )}
           </React.Fragment>
         </div>
-        <PortalUserInfoDrawer
+        {(showUserInfo || showBind) && <PortalUserInfoDrawer
           visible={showUserInfo}
           onClose={() => this.setState({ showUserInfo: false })}
           isMobile={isMobile}
@@ -199,7 +203,7 @@ export default class PortalUserSet extends Component<any, any> {
             this.setState({ showBind: false });
             this.updatePortalDetail(this.props.appId || getAppId(this.props.match.params), { showBind: false });
           }}
-        />
+        />}
       </WrapHeader>
     );
   }

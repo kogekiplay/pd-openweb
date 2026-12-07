@@ -1,3 +1,5 @@
+import type { RefObject } from 'react';
+import type { configureStore } from 'src/redux/configureStore';
 import _ from 'lodash';
 import { APP_ROLE_TYPE } from 'src/pages/worksheet/constants/enum';
 
@@ -14,6 +16,24 @@ export const formatData = data =>
       return items.length ? { type, projectApps: items } : null;
     }),
   ).filter(item => !!item);
+
+type AppSectionHandle = Pick<ReturnType<typeof configureStore>, 'dispatch' | 'getState'>;
+const appSectionRefs = new Map<string, RefObject<AppSectionHandle | null | undefined>>();
+
+export function registerAppSectionRef(appSectionId: string, ref: RefObject<AppSectionHandle | null | undefined>) {
+  appSectionRefs.set(appSectionId, ref);
+  return () => {
+    if (appSectionRefs.get(appSectionId) === ref) appSectionRefs.delete(appSectionId);
+  };
+}
+
+export function getAppSectionRef(appSectionId: string): any {
+  return appSectionRefs.get(appSectionId)?.current;
+}
+
+export function getAppSectionData(appSectionId: string) {
+  return getAppSectionRef(appSectionId)?.getState().sheetList.data ?? [];
+}
 
 const isPlainObject = obj => {
   if (typeof obj !== 'object' || obj === null) return false;

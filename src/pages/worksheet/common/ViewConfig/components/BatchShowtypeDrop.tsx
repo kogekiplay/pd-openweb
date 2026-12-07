@@ -17,7 +17,13 @@ const WrapMenu = styled(Menu)`
   }
 `;
 
-const CoverFillTypeDisplayMenu = props => {
+type CoverFillValue = (typeof COVER_DISPLAY_FILL)[number]['value'];
+interface CoverFillProps extends Omit<import('antd').MenuProps, 'onClick'> {
+  onClick: (value: CoverFillValue) => void;
+  coverFillType?: CoverFillValue | undefined;
+}
+
+const CoverFillTypeDisplayMenu = (props: CoverFillProps) => {
   const { onClick, coverFillType, ...rest } = props;
   return (
     <Menu className="viewTypeMenuWrap" {...rest}>
@@ -38,7 +44,18 @@ const CoverFillTypeDisplayMenu = props => {
   );
 };
 
-export default function (props) {
+interface BatchShowTypeProps {
+  border?: boolean | undefined;
+  placeholder?: string | undefined;
+  className?: string | undefined;
+  data: Array<{ value: number; text: string; divider?: boolean }>;
+  control: import('src/utils/controlTypes').FormControl;
+  info: { cid?: string | undefined; showtype?: number | undefined; coverFillType?: CoverFillValue | undefined };
+  changeValue: (info: BatchShowTypeProps['info']) => void;
+  menuStyle?: React.CSSProperties | undefined;
+}
+
+export default function (props: BatchShowTypeProps) {
   const { data, control, info, changeValue, menuStyle } = props;
   const [dropdownVisible, setDropdownVisible] = useState(false);
   const [dropdownPanelVisible, setDropdownPanelVisible] = useState(false);
@@ -138,7 +155,7 @@ export default function (props) {
       <div className="ming Dropdown pointer flex w100 ">
         <div className={cx('Dropdown--input Dropdown--border')}>
           <div className="w100 flexRow alignItemsCenter">
-            <span className="ellipsis flex">{data.find(o => o.value === showtype).text}</span>
+            <span className="ellipsis flex">{data.find(o => o.value === showtype)!.text}</span>
             <Icon icon={'arrow-down-border'} className="mLeft8 textTertiary" />
           </div>
         </div>

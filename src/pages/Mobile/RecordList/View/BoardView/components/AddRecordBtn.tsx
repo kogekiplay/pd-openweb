@@ -1,5 +1,6 @@
 import _ from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { openAddRecord } from 'mobile/Record/addRecord';
 import { getFirstGroupDefaultValue, getSecondGroupDefaultValue } from 'worksheet/views/BoardView/util';
 import { pathCompletion } from 'src/utils/common';
@@ -83,7 +84,7 @@ const AddRecordBtn = props => {
 
   return (
     <AddBtnWrap className={`addBoardRecord ${className}`} onClick={handleClick}>
-      <i className="icon icon-add"></i>
+      <Icon icon="add" />
     </AddBtnWrap>
   );
 };

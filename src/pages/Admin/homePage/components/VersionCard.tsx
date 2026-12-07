@@ -220,7 +220,7 @@ export default function VersionCard(props) {
                 </div>
                 <div className={cx('symbolWrap', { activeSymbolWrap: data.invitedUserCount >= inviteCount })}>
                   <div className="iconWrap">
-                    <i className="icon-ok" />
+                    <Icon icon="ok" />
                   </div>
                 </div>
                 <span className="Font12 textSecondary">{_l('邀请%0位用户', inviteCount)}</span>

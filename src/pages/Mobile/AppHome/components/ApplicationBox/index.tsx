@@ -5,7 +5,6 @@ import styled from 'styled-components';
 import { Button, Icon, SvgIcon } from 'ming-ui';
 import { pathCompletion } from 'src/utils/common';
 import { getCurrentProject } from 'src/utils/project';
-import showAddAppActionSheet from '../AddAppActionSheet';
 import ApplicationItem from '../ApplicationItem';
 import './index.less';
 
@@ -30,7 +29,11 @@ export default class ApplicationList extends Component<any, any> {
     }
   }
 
+  declare actionSheetHandler: ReturnType<typeof import('../AddAppActionSheet').default> | undefined;
+  private actionSheetRequest = 0;
+
   override componentWillUnmount() {
+    this.actionSheetRequest++;
     this.actionSheetHandler && this.actionSheetHandler.close();
   }
 
@@ -104,7 +107,14 @@ export default class ApplicationList extends Component<any, any> {
 
   // 添加应用
   showActionSheet = () => {
-    this.actionSheetHandler = showAddAppActionSheet();
+    const request = ++this.actionSheetRequest;
+    void import('../AddAppActionSheet').then(({ default: show }) => {
+      if (request !== this.actionSheetRequest) return;
+      this.actionSheetHandler?.close();
+      this.actionSheetHandler = show();
+    }).catch(() => {
+      if (request === this.actionSheetRequest) alert(_l('加载失败，请重试'), 2);
+    });
   };
 
   forTitle = ({

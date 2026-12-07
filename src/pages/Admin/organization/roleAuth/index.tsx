@@ -22,7 +22,9 @@ interface RoleAuthState {
 }
 
 export default class RoleAuth extends React.Component<any, RoleAuthState> {
-  constructor(props) {
+  declare roleList: { getMyRoles: (reload?: boolean) => void } | null | undefined;
+
+  constructor(props: RoleAuth['props']) {
     super(props);
     this.state = {
       isSuperAdmin: false,
@@ -167,7 +169,7 @@ export default class RoleAuth extends React.Component<any, RoleAuthState> {
           )}
           <RoleList
             projectId={projectId}
-            authority={this.props.authority}
+            authority={(this.props as typeof this.props & { authority: boolean }).authority}
             manualRef={comp => {
               this.roleList = comp;
             }}

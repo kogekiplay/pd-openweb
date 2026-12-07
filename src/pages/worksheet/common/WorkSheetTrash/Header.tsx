@@ -82,7 +82,9 @@ const Close = styled.span`
   }
 `;
 
-function Header(props, ref) {
+function Header(props: { controls?: FormControl[]; searchText?: string; [key: string]: any }, ref: React.ForwardedRef<{
+  addFilterByControl: (control: FormControl) => void;
+}>) {
   const {
     entityName,
     title,
@@ -101,7 +103,7 @@ function Header(props, ref) {
     onCancel = () => {},
     changePageSize = () => {},
     changePageIndex = () => {},
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const filterComp = useRef<any>(undefined);
   const inputRef = useRef<any>(undefined);
   const [searchActive, setSearchActive] = useState<boolean | undefined>();
@@ -156,7 +158,7 @@ function Header(props, ref) {
               className="queryInput"
               onFocus={() => !searchActive && setSearchActive(true)}
               onBlur={() => searchActive && setSearchActive(false)}
-              onOk={value => {
+              onOk={(value: string) => {
                 setSearchText(value);
                 loadRows({ pageIndex: 1, searchText: value });
               }}
@@ -224,4 +226,6 @@ Header.propTypes = {
   changePageIndex: func,
 };
 
-export default forwardRef(Header);
+export default forwardRef(Header as React.ForwardRefRenderFunction<
+  { addFilterByControl: (control: FormControl) => void }, Parameters<typeof Header>[0]
+>);

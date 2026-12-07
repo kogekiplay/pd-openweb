@@ -47,7 +47,25 @@ const settingMenuList = [
   },
 ];
 
-export default function SheetMoreOperate(props) {
+interface SheetMoreOperateProps {
+  appId: string;
+  groupId?: string | undefined;
+  viewId: string;
+  isCharge: boolean;
+  worksheetInfo: { name: string; projectId: string; worksheetId: string; allowAdd?: boolean };
+  sheet: { type?: number | undefined; parentGroupId?: string | undefined };
+  controls: FormControl[];
+  sheetSwitchPermit: Parameters<typeof getHighAuthSheetSwitchPermit>[0];
+  isLock?: boolean | undefined;
+  permissionType?: number | undefined;
+  setSheetDescVisible: (visible: boolean) => void;
+  selectIcon: () => void;
+  reloadWorksheet: () => void;
+  updateWorksheetInfo?: Function | undefined;
+  deleteSheet: Function;
+}
+
+export default function SheetMoreOperate(props: SheetMoreOperateProps) {
   const {
     appId,
     groupId,
@@ -59,7 +77,7 @@ export default function SheetMoreOperate(props) {
     sheetSwitchPermit,
     isLock,
     permissionType,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const { setSheetDescVisible, selectIcon, reloadWorksheet, deleteSheet } = props;
   const { name, projectId, worksheetId, allowAdd } = worksheetInfo;
   const [menuVisible, setMenuVisible] = useState<boolean | undefined>();
@@ -110,7 +128,7 @@ export default function SheetMoreOperate(props) {
                 <span className="text">{_l('编辑表单%02036')}</span>
               </MenuItem>
               <Trigger
-                getPopupContainer={() => document.querySelector('.moreOperate .settingSheet .Item-content')}
+                getPopupContainer={() => document.querySelector('.moreOperate .settingSheet .Item-content')!}
                 action={['hover']}
                 popupAlign={{ points: ['tl', 'tr'], offset: [0, -41] }}
                 popup={
@@ -131,7 +149,7 @@ export default function SheetMoreOperate(props) {
                           data-event={type}
                           key={type}
                           onClick={() => {
-                            saveSelectExtensionNavType(worksheetId, navType, type);
+                            saveSelectExtensionNavType(worksheetId, navType!, type!);
                             navigateTo(`/worksheet/${subPath}/edit/${worksheetId}/${type}`);
                           }}
                         >
@@ -251,14 +269,14 @@ export default function SheetMoreOperate(props) {
           {/* 导入数据权限 */}
           {canImportSwitch && (
             <Trigger
-              getPopupContainer={() => document.querySelector('.moreOperate .importMenu .Item-content')}
+              getPopupContainer={() => document.querySelector('.moreOperate .importMenu .Item-content')!}
               action={['hover']}
               popupAlign={{ points: ['tl', 'tr'], offset: [0, -5] }}
               popup={
                 <ImportMenu
                   className="subMenu sheetHeaderOperate_subMenu"
-                  isCharge={canEdit}
-                  allowAdd={allowAdd}
+                  isCharge={canEdit!}
+                  allowAdd={allowAdd!}
                   controls={controls}
                   projectId={projectId}
                   appId={appId}

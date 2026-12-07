@@ -1,6 +1,12 @@
 .workSheetNewRecord {
-  background-color: var(--color-background-primary);
-  border-radius: var(--radius-sm);
+  &:not(.mdModal) {
+    background-color: var(--color-background-primary);
+    border-radius: var(--radius-sm);
+  }
+  &.mdModal {
+    background-color: transparent;
+    border-radius: 0;
+  }
   .ant-modal-body,
   .ant-modal-footer {
     background-color: var(--color-background-primary) !important;

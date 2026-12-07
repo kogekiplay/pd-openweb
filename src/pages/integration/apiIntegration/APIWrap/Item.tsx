@@ -295,7 +295,7 @@ export default function Item(props) {
                     });
                   }}
                 >
-                  <i className={'icon-more_horiz Font22 TxtMiddle textTertiary'} />
+                  <Icon icon="more_horiz" className="Font22 TxtMiddle textTertiary" />
                 </ActWrap>
               </Trigger>
             </React.Fragment>

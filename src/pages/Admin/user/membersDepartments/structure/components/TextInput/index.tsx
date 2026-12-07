@@ -1,7 +1,17 @@
 import cx from 'classnames';
 import { checkForm } from '../../constant';
 
-export default function TextInput(props) {
+type TextInputProps = Omit<import('react').ComponentPropsWithRef<'input'>, 'maxLength' | 'disabled'> & {
+  maxLength?: number | string | undefined;
+  disabled?: boolean | string | undefined;
+  label?: import('react').ReactNode;
+  field?: keyof typeof checkForm | undefined;
+  error?: boolean | string | undefined;
+  isRequired?: boolean | string | undefined;
+  children?: import('react').ReactNode;
+};
+
+export default function TextInput(props: TextInputProps) {
   const { label, field, error, value, placeholder, onChange, onFocus, maxLength, ref, disabled, isRequired, type } =
     props;
   const inputProps = {
@@ -15,7 +25,7 @@ export default function TextInput(props) {
     onChange,
     onFocus,
     type,
-  };
+  } as import('react').ComponentPropsWithRef<'input'>;
 
   if (type === 'password') {
     inputProps.autoComplete = 'new-password';
@@ -33,10 +43,10 @@ export default function TextInput(props) {
         type="text"
         className={cx('formControl', { error, disabled, noBorder: disabled })}
         {...inputProps}
-        maxLength={maxLength || Infinity}
+        maxLength={(maxLength || Infinity) as number}
       />
       {props.children}
-      {error && checkForm[field] && <div className="Block Red LineHeight25 Hidden">{checkForm[field](value)}</div>}
+      {error && checkForm[field!] && <div className="Block Red LineHeight25 Hidden">{(checkForm[field!] as (value: unknown) => string | null)(value)}</div>}
     </div>
   );
 }

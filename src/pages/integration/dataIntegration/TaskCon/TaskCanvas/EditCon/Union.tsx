@@ -26,12 +26,22 @@ const PopupWrap = styled.div`
   }
 `;
 
-export default function Union(props) {
+type UnionNode = Partial<import('../canvasTypes').CanvasNode>;
+
+interface UnionProps {
+  node?: UnionNode | undefined;
+  list: UnionNode[];
+  renderCard: (node: UnionNode | undefined) => React.ReactNode;
+  onUpdate?: ((node: UnionNode) => void) | undefined;
+  onChangeCurrentNode?: ((nodeId: string | undefined) => void) | undefined;
+}
+
+export default function Union(props: UnionProps) {
   const { renderCard, onUpdate, list } = props;
   const [{ node, leftNode, rightNode, unionType }, setState] = useSetState({
     node: props.node,
-    leftNode: {},
-    rightNode: {},
+    leftNode: {} as UnionNode | undefined,
+    rightNode: {} as UnionNode | undefined,
     unionType: 'UNION_ALL',
   });
   useEffect(() => {
@@ -67,7 +77,7 @@ export default function Union(props) {
               <div
                 className="flex"
                 onClick={() => {
-                  props.onChangeCurrentNode(o.nodeId);
+                  props.onChangeCurrentNode!(o!.nodeId);
                 }}
               >
                 {renderCard(o)}
@@ -105,12 +115,12 @@ export default function Union(props) {
                   isCur: unionType === o.type,
                 })}
                 onClick={() => {
-                  onUpdate({
+                  onUpdate!({
                     ...node,
                     nodeConfig: {
-                      ...(node.nodeConfig || {}),
+                      ...(node!.nodeConfig || {}),
                       config: {
-                        ...(_.get(node, 'nodeConfig.config') || {}),
+                        ...((_.get(node, 'nodeConfig.config') || {}) as NonNullable<NonNullable<UnionNode['nodeConfig']>['config']>),
                         unionType: o.type,
                       },
                     },

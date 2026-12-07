@@ -11,7 +11,6 @@ import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { Icon, RichText } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
-import BatchOperate from 'worksheet/common/BatchOperate';
 import SheetDesc from 'worksheet/common/SheetDesc';
 import RightInMotion from 'worksheet/components/Animations/RightInMotion';
 import SearchInput from 'worksheet/components/SearchInput';
@@ -30,15 +29,18 @@ import * as sheetviewActions from 'worksheet/redux/actions/sheetview';
 import { isHaveCharge } from 'worksheet/redux/actions/util';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
-import { getAppSectionData, getAppSectionRef } from 'src/pages/PageHeader/AppPkgHeader/LeftAppGroup';
+import { getAppSectionData, getAppSectionRef } from 'src/pages/PageHeader/util';
 import type { RootState } from 'src/redux/types';
 import { navigateTo } from 'src/router/navigateTo';
 import { getTranslateInfo } from 'src/utils/app';
 import { getAppFeaturesVisible } from 'src/utils/common';
 import type { FormControl, RecordRow } from 'src/utils/controlTypes';
+import retryableComponent from 'src/utils/retryableComponent';
 import { needHideViewFilters } from 'src/utils/filter';
 import { getHighAuthSheetSwitchPermit } from 'src/utils/worksheet';
 import { findSheet } from 'src/utils/worksheet';
+
+const BatchOperate = retryableComponent(() => import('worksheet/common/BatchOperate'));
 
 function withRetryableImport<Props extends object>(load: () => Promise<{ default: ComponentType<Props> }>) {
   let cached: ComponentType<Props> | undefined;
@@ -247,8 +249,9 @@ function SheetHeader(props) {
     selectedLength = -1;
   }
 
-  const batchOperateComp = (
+  const batchOperateComp = !!selectedLength && (
     <BatchOperate
+      key={`${worksheetId}:${viewId}`}
       type={type}
       isCharge={isCharge}
       pageCountAbnormal={pageCountAbnormal}
@@ -302,7 +305,7 @@ function SheetHeader(props) {
     }
   });
   if (onlyBatchOperate) {
-    return batchOperateComp;
+    return batchOperateComp || null;
   }
 
   const { ln } = getAppFeaturesVisible();

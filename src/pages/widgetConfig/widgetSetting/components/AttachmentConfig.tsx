@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Input } from 'antd';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widgetConfig/util/setting';
 import { numberSetting } from '../../util/advancedSettingBoundary';
 
@@ -77,10 +78,10 @@ export default function AttachmentConfig({ data = {}, minCount = 1, maxNum, onCh
       <Input value={count} onChange={handleChange} onBlur={handleBlur} />
       <div className="numberControlBox">
         <div className="iconWrap addIcon" onClick={addNumber}>
-          <i className="icon-arrow-up-border pointer" />
+          <Icon icon="arrow-up-border" className="pointer" />
         </div>
         <div className="iconWrap subIcon" onClick={reduceNumber}>
-          <i className="icon-arrow-down-border pointer" />
+          <Icon icon="arrow-down-border" className="pointer" />
         </div>
       </div>
     </PointerConfigWrap>

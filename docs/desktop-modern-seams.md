@@ -3302,6 +3302,181 @@ Strict 逐码配额 42,615 → 42,194，语义配额 6,917 → 6,875，颜色 1,
 
 Strict 清零达到 3,141 / 4,965（63.26%），移出 136 个存量欠债文件，另有两个新增 Strict-clean 文件。Strict 逐码配额 42,194 → 41,608，欠债文件 1,960 → 1,824，语义配额 6,875 → 6,814，颜色 1,185 → 1,167，圆角保持 13，字号保持 0。五项棘轮逐键新增和上调均为 0。Lucide 映射共 772 条。
 
+## Wave 19 新增接缝
+
+既有路径沿用原登记。19A 按实际消费者共享嵌入和筛选工厂，并延迟表单、记录、桌面工作表和 H5 的交互依赖。独立记录公开分享的语言切换保持同步。19B 修复过期请求、失败重试和卸载清理。19C 与 19D 更新语义图标、颜色及共享样式。
+
+| 文件 | 目的 | 接缝契约 | 复核点 |
+| --- | --- | --- | --- |
+| `CI/wave19RuntimeBundles.spec.ts` | 验证工作表、记录、公开表单与 H5 的懒加载 | 使用真实模块、可控分块和拒绝时序 | 核对首次交互、失败重试、快速切换和同步语言切换 |
+| `src/components/Agent/ui/embed/index.ts` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/components/Form/DesktopForm/components/RefreshBtn.tsx` | 修复请求、分块或卸载竞态 | 在原入口处理过期结果、失败和清理 | 核对最新结果、异常、重试与卸载 |
+| `src/components/Form/DesktopForm/components/RefreshBtn.wave19.spec.ts` | 复现 Wave 19 异步竞态 | 独立执行真实组件或请求的成功、失败与卸载路径 | 核对状态归属、拒绝处理和清理 |
+| `src/components/Form/DesktopForm/widgets/Checkbox/OtherInput.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/components/Form/MobileForm/components/RelateScanQRCode.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/components/Form/MobileForm/widgets/Location/StaticMap.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/components/Form/MobileForm/widgets/Location/index.tsx` | 对齐共享组件和移动页面样式 | 沿用语义令牌及已登记的 WebView 边界 | 核对亮暗表现、入口隔离和静态审计 |
+| `src/components/Form/MobileForm/widgets/Number/Numeric.spec.ts` | 对齐四轨合流后的测试夹具 | 为懒分块、共享图标或 Hook 提供对应接口 | 保留原业务断言并在严格拒绝模式执行 |
+| `src/components/Form/MobileForm/widgets/Time/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/components/Form/components/Files/SmallCard/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/components/Form/core/customEvent.tsx` | 延迟表单事件运行时 | 先同步注册事件状态，再按需导入执行器 | 核对成功、拒绝、跳过和重叠失焦 |
+| `src/components/Form/core/customEventTypes.ts` | 延迟表单事件运行时 | 先同步注册事件状态，再按需导入执行器 | 核对成功、拒绝、跳过和重叠失焦 |
+| `src/components/Mingo/ChatBot/components/buildRecommender.ts` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/components/Mingo/ChatBot/service/aiTask.ts` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/components/Mingo/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/components/Mingo/modules/AppInfoOptimizationBot/saveOptimizationResult.ts` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/components/autoTextarea/autoTextarea.ts` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/ming-ui/components/Linkify.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/ming-ui/components/UpgradeIcon.tsx` | 对齐共享组件和移动页面样式 | 沿用语义令牌及已登记的 WebView 边界 | 核对亮暗表现、入口隔离和静态审计 |
+| `src/ming-ui/components/VCenterIconText.tsx` | 对齐共享组件和移动页面样式 | 沿用语义令牌及已登记的 WebView 边界 | 核对亮暗表现、入口隔离和静态审计 |
+| `src/ming-ui/components/less/Checkbox.less` | 对齐共享组件和移动页面样式 | 沿用语义令牌及已登记的 WebView 边界 | 核对亮暗表现、入口隔离和静态审计 |
+| `src/ming-ui/components/less/RadioGroup.less` | 对齐共享组件和移动页面样式 | 沿用语义令牌及已登记的 WebView 边界 | 核对亮暗表现、入口隔离和静态审计 |
+| `src/ming-ui/functions/dialogSelectUser/GeneralSelect/selection.spec.ts` | 对齐四轨合流后的测试夹具 | 为懒分块、共享图标或 Hook 提供对应接口 | 保留原业务断言并在严格拒绝模式执行 |
+| `src/ming-ui/functions/dialogSelectUser/index.tsx` | 延迟选人对话框内容 | 保留外层弹窗、接口和引用契约 | 核对首次打开、取消与选择回调 |
+| `src/pages/Admin/components/SearchApp/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Admin/integration/systemServices/weixin/PrivateAuthDialog.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Admin/integration/thirdpartyApp/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Admin/organization/billCenter/billInfo/config.ts` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Admin/organization/roleAuth/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Admin/pay/Merchant/components/WithdrawReimburseDialog.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Admin/user/membersDepartments/structure/components/DialogSelectDeptUser/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Admin/user/membersDepartments/structure/components/TextInput/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/AppHomepage/AppCenter/components/SelectDBInstance/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/AppSettings/components/Knowledge/components/CreateKnowledge/components/FieldConfig/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/AppSettings/components/Knowledge/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/Sheet.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/AppSettings/components/appBackupRestore/components/RestoreAppDialog.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Chatbot/Embed.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Mobile/AppHome/components/ApplicationBox/index.tsx` | 缩减入口的同步依赖 | 使用既有交互或显示条件触发延迟加载 | 核对首次打开、重试和过期分块 |
+| `src/pages/Mobile/CustomPage/ViewContent.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Mobile/MobileMyStatus/index.tsx` | 对齐共享组件和移动页面样式 | 沿用语义令牌及已登记的 WebView 边界 | 核对亮暗表现、入口隔离和静态审计 |
+| `src/pages/Mobile/RecordList/QuickFilter/Inputs/DateTimeList.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Mobile/RecordList/View/BoardView/CommonBoard/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Mobile/RecordList/View/BoardView/components/AddRecordBtn.tsx` | 对齐共享组件和移动页面样式 | 沿用语义令牌及已登记的 WebView 边界 | 核对亮暗表现、入口隔离和静态审计 |
+| `src/pages/Mobile/components/SearchResultEmpty/index.tsx` | 对齐共享组件和移动页面样式 | 沿用语义令牌及已登记的 WebView 边界 | 核对亮暗表现、入口隔离和静态审计 |
+| `src/pages/PageHeader/components/CommonUserHandle/CreateAppItem.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/PageHeader/components/PortalUserSet/BindContactDialog.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/PageHeader/components/PortalUserSet/index.tsx` | 缩减入口的同步依赖 | 使用既有交互或显示条件触发延迟加载 | 核对首次打开、重试和过期分块 |
+| `src/pages/PageHeader/util.ts` | 复用导航分组与请求注册 | 从左侧导航实现中分离共享逻辑 | 核对项目切换和分组数据 |
+| `src/pages/Personal/enterprise/modules/InvitationList.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Personal/personalInfo/modules/EditDetail.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Personal/personalInfo/modules/EditInfo.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/PublicWorksheet/RecordDetail.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Role/PortalCon/components/DropOption.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Role/PortalCon/setting/BaseSet/BasicSet.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Role/PortalCon/setting/InfoSet/Item.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Role/component/RoleSet/RecordLoggingSettingDialog.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Statistics/PrintPivotTable/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/Statistics/components/ChartSetting/components/ShowControlModal.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/Statistics/components/DataSource/components/TimeModal.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/certification/components/EnterpriseForm/index.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/chat/components/Message/WorksheetFileMessage/index.wave19.spec.ts` | 复现 Wave 19 异步竞态 | 独立执行真实组件或请求的成功、失败与卸载路径 | 核对状态归属、拒绝处理和清理 |
+| `src/pages/customPage/components/previewContent/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/feed/components/post/post/postOperateList.css` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/globalSearch/components/selectApp/index.wave19.spec.ts` | 复现 Wave 19 异步竞态 | 独立执行真实组件或请求的成功、失败与卸载路径 | 核对状态归属、拒绝处理和清理 |
+| `src/pages/integration/apiIntegration/APIWrap/TabCon.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/integration/apiIntegration/ConnectWrap/content/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/integration/config.ts` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/components/Avator.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/integration/dataIntegration/components/configGuide/MariaDB.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/integration/dataIntegration/components/configGuide/MySQL.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/integration/dataIntegration/task/components/TaskList/OptionColumn.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/integration/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/mobileChart/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/plugin/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/task/containers/taskDetail/taskControl/taskControl.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/task/containers/taskGantt/component/ganttDialog/GanttSideBar.tsx` | 修复请求、分块或卸载竞态 | 在原入口处理过期结果、失败和清理 | 核对最新结果、异常、重试与卸载 |
+| `src/pages/task/containers/taskGantt/component/ganttDialog/GanttSideBar.wave19.spec.ts` | 复现 Wave 19 异步竞态 | 独立执行真实组件或请求的成功、失败与卸载路径 | 核对状态归属、拒绝处理和清理 |
+| `src/pages/widgetConfig/hooks/index.ts` | 修复请求、分块或卸载竞态 | 在原入口处理过期结果、失败和清理 | 核对最新结果、异常、重试与卸载 |
+| `src/pages/widgetConfig/hooks/index.wave19.spec.ts` | 复现 Wave 19 异步竞态 | 独立执行真实组件或请求的成功、失败与卸载路径 | 核对状态归属、拒绝处理和清理 |
+| `src/pages/widgetConfig/widgetDisplay/displayTypes/multi_select.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/widgetConfig/widgetSetting/components/AttachmentConfig.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/IntegratedApi.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/OperationFlow .tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/widgetConfig/widgetSetting/components/CustomWidget/WidgetCustom.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/components/OtherField.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/inputLifecycle.spec.ts` | 对齐四轨合流后的测试夹具 | 为懒分块、共享图标或 Hook 提供对应接口 | 保留原业务断言并在严格拒绝模式执行 |
+| `src/pages/widgetConfig/widgetSetting/components/FilterData/FilterDialog.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/common/CodeEdit.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/widgetConfig/widgetSetting/components/PortalSettingDialog/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/widgetConfig/widgetSetting/components/StyleContent/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetMobile/MobileInput.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetMobile/MobileRelate.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetSecurity/EncryptSettingDialog.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetVerify/SubListVerify.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/widgetConfig/widgetSetting/components/relateSheet/selectConfig/filterConfig.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/widgetConfig/widgetSetting/components/relateSheet/selectConfig/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/widgetConfig/widgetSetting/settings/custom.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/widgetConfig/widgetSetting/settings/formula_date.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/workflow/WorkflowSettings/Detail/Action/Refund.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/workflow/WorkflowSettings/Detail/Agent/worksheetFilter.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/workflow/WorkflowSettings/Detail/Approval/NoticeTemplate.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/workflow/WorkflowSettings/Detail/Code/index.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/workflow/WorkflowSettings/Detail/LoopProcess/index.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/AppSelectTitle/index.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/ProcessDetails/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/SelectFields/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/SpecificFieldsValue/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Delay/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Start/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/workflow/WorkflowSettings/History/index.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/workflow/WorkflowSettings/ProcessConfig/index.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/workflow/components/PublishErrorDialog/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/common/BatchEditRecord/index.wave19.spec.ts` | 复现 Wave 19 异步竞态 | 独立执行真实组件或请求的成功、失败与卸载路径 | 核对状态归属、拒绝处理和清理 |
+| `src/pages/worksheet/common/CreateCustomBtn/components/ShowBtnFilterDialog.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/common/PrintQrBarCode/GeneratingPdf.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/common/Sheet/QuickFilter/Inputs/DateTime.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/worksheet/common/Sheet/QuickFilter/QuickFilter.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/common/Sheet/SheetMoreOperate.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/common/ViewConfig/components/BatchShowtypeDrop.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/common/ViewConfig/components/GroupSet/index.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/actionSet/ActionSetSections.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/actionSet/RowActionStyleSettings.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/ActionRow.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit/NavShowSetting.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/common/WorkSheetFilter/components/contents/TagCon.tsx` | 修复请求、分块或卸载竞态 | 在原入口处理过期结果、失败和清理 | 核对最新结果、异常、重试与卸载 |
+| `src/pages/worksheet/common/WorkSheetFilter/components/contents/TagCon.wave19.spec.ts` | 复现 Wave 19 异步竞态 | 独立执行真实组件或请求的成功、失败与卸载路径 | 核对状态归属、拒绝处理和清理 |
+| `src/pages/worksheet/common/WorkSheetFilter/components/contents/dynamic.spec.ts` | 对齐四轨合流后的测试夹具 | 为懒分块、共享图标或 Hook 提供对应接口 | 保留原业务断言并在严格拒绝模式执行 |
+| `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ConfigControl/index.less` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/worksheet/common/WorksheetEmpty/WorksheetEmpty.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/common/recordInfo/RecordForm/MoreMenu.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/components/CellControls/RelateWorksheet.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/worksheet/components/CellControls/Search.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/components/ControlsDataTable/index.tsx` | 替换桌面语义图标或旧样式 | 复用共享图标、明暗色和形状令牌 | 核对图标回退、明暗表现和视觉审计 |
+| `src/pages/worksheet/components/DialogImportExcelCreate/DialogUpload/UploadFile.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/components/DiscussLogFile/WorkSheetCommenter.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/components/SearchRecordResult/useRecords.ts` | 修复请求、分块或卸载竞态 | 在原入口处理过期结果、失败和清理 | 核对最新结果、异常、重试与卸载 |
+| `src/pages/worksheet/components/SearchRecordResult/useRecords.wave19.spec.ts` | 复现 Wave 19 异步竞态 | 独立执行真实组件或请求的成功、失败与卸载路径 | 核对状态归属、拒绝处理和清理 |
+| `src/pages/worksheet/components/ViewItems/HiddenMenu.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/components/selectIconDialog/index.ts` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/views/MapView/amap/utils/markerUtils.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+| `src/pages/worksheet/views/ResourceView/index.tsx` | 清零存量 Strict 诊断 | 使用可擦除类型表达既有数据和调用契约 | 核对双模式生产 Babel 和逐码配额 |
+
+### Wave 19 联合发布实测
+
+在默认 Node 栈执行 `release` 和 `publish`。按发布 HTML 的实际引用与生产分块图合并本地资源。同一加载组内，资源按文件去重后逐文件累计 gzip 字节，JS 包含 `staticLanguages.js`。记录深链按宿主挂载、`WorksheetRowLand` 和 `RecordInfo` 的业务分块计量。
+
+| 入口 | 实测 JS / CSS 字节 | 预算 JS / CSS 字节 | 重复工厂 |
+| --- | ---: | ---: | ---: |
+| index.html | 356,280 / 55,121 | 362,919 / 56,730 | 0 |
+| mobile.html | 369,529 / 29,586 | 374,576 / 30,624 | 0 |
+| publicworksheet.html | 317,824 / 27,607 | 323,107 / 28,680 | 0 |
+| viewembed.html | 463,885 / 32,890 | — | 0 |
+| mobileGunter.html | 361,038 / 35,881 | — | 0 |
+| nativeEmbedCustomWidget.html | 360,925 / 35,881 | — | 0 |
+
+| 加载组 | 实测 JS / CSS 字节 | P0 JS 预算字节 | 重复工厂 |
+| --- | ---: | ---: | ---: |
+| 桌面工作表冷开 | 1,645,623 / 105,828 | < 1,700,000 | 0 |
+| 桌面 viewembed | 1,206,445 / 59,904 | < 1,300,000 | 0 |
+| 桌面记录深链 | 1,103,686 / 75,519 | < 1,300,000 | 0 |
+| 公开表单首填，含 preall | 569,114 / 35,029 | < 595,000 | 0 |
+| H5 五页并集，含 mobile-runtime | 837,141 / 48,255 | < 840,000 | 0 |
+
+六入口和 26 个业务加载组的发布 JS 均无重复工厂。默认栈下 729 次 Terser 调用无错误或溢出。默认与严格拒绝模式的行为规格均为 642/642，工具规格为 4/4。三端各项入口体积降幅均小于 2 KiB，保留既有预算。
+
+Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码配额 41,608 → 40,925。语义配额 6,814 → 6,743、超额 0。色值 1,167、圆角 13、排版 0。Lucide 映射 824 个键。
+
 ## 单入口验收与版本回退
 
 1. **Tier 1 验证入口和首屏。** 普通桌面 `/dashboard` 与旧桌面书签最终交付 `index.html`，移动书签跳到 `/mobile/dashboard` 并交付 `mobile.html`。验证默认 `translucent-frost` 的浅色画布 `#edf3f9` 和深色画布 `#0d1117`，同时确认打印和移动宿主清除桌面标记并沿用各自的画布。

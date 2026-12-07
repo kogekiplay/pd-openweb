@@ -35,7 +35,9 @@ const UploadSuccess = styled.div`
 export default class UploadFile extends Component<any, any> {
   declare uplaodaExcel: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  declare uploader: ReturnType<typeof createUploader>;
+
+  constructor(props: UploadFile['props']) {
     super(props);
     this.state = {};
   }
@@ -48,7 +50,7 @@ export default class UploadFile extends Component<any, any> {
     const { fileUploaded = () => {}, onFilesAdded = () => {}, type = 8, getTokenParam } = this.props;
     this.uploader = createUploader({
       runtimes: 'html5',
-      browse_button: this.uplaodaExcel,
+      browse_button: this.uplaodaExcel!,
       drop_element: 'uploadExcel',
       max_file_size: '20mb',
       max_file_count: 1,
@@ -64,7 +66,7 @@ export default class UploadFile extends Component<any, any> {
           const {
             file: { name },
             code,
-          } = err;
+          } = err as typeof err & { file: { name: string } };
 
           if (
             RegExpValidator.getExtOfFileName(name) != 'xlsx' &&

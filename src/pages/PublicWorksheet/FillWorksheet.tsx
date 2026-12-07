@@ -6,22 +6,23 @@ import moment from 'moment';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { Button } from 'ming-ui';
-import { captcha } from 'ming-ui/functions';
 import CreateByMingDaoYun from 'src/components/CreateByMingDaoYun';
 import CustomFields from 'src/components/Form';
 import { updateRulesData } from 'src/components/Form/core/formUtils/updateRulesData';
 import { checkMobileVerify, getControlsByTab } from 'src/components/Form/core/utils';
-import FormSection from 'src/pages/worksheet/common/recordInfo/RecordForm/FormSection';
 import { browserIsMobile, getRequest } from 'src/utils/common';
 import { controlState } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
 import { TIME_TYPE } from '../FormExtend/enum';
-import CountDown from '../FormExtend/PublicWorksheetConfig/CountDown';
 import { getLimitWriteTimeDisplayText } from '../FormExtend/utils';
 import { addWorksheetRow, canViewFilledRecords, loadPublicWorksheetCache } from './action';
 import { FILL_STATUS } from './enum';
 import { getPublicSubmitStorage } from './utils';
+import retryableComponent from 'src/utils/retryableComponent';
 import './index.less';
+
+const FormSection = retryableComponent(() => import('src/pages/worksheet/common/recordInfo/RecordForm/FormSection'));
+const CountDown = retryableComponent(() => import('../FormExtend/PublicWorksheetConfig/CountDown'));
 
 const FilledRecord = lazy(() => import('./FilledRecord'));
 
@@ -57,6 +58,7 @@ const LoadMask = styled.div`
 export default class FillWorksheet extends React.Component<any, any> {
   declare issubmitting: boolean | undefined;
   declare hotkeySubmitTimer: ReturnType<typeof setTimeout> | undefined;
+  private disposed = false;
   private submitReadyTimer?: ReturnType<typeof setTimeout>;
   readonly enableSubmitHotkey: boolean;
 
@@ -96,6 +98,7 @@ export default class FillWorksheet extends React.Component<any, any> {
   }
 
   override componentWillUnmount() {
+    this.disposed = true;
     document.removeEventListener('keydown', this.handleHotkeyDown);
     window.removeEventListener('beforeunload', this.handleBeforeUnload);
     clearTimeout(this.submitReadyTimer);
@@ -195,6 +198,7 @@ export default class FillWorksheet extends React.Component<any, any> {
     let hasError;
 
     const submit = (res?) => {
+      if (this.disposed) return;
       if (res && !res.ticket) {
         this.setState({
           submitLoading: false,
@@ -293,7 +297,13 @@ export default class FillWorksheet extends React.Component<any, any> {
       return false;
     } else {
       if (needCaptcha) {
-        captcha(submit, () => submit({}));
+        void import('ming-ui/functions/captcha').then(({ default: captcha }) => {
+          if (!this.disposed) captcha(submit, () => submit({}));
+        }).catch(() => {
+          if (this.disposed) return;
+          this.setState({ submitLoading: false });
+          alert(_l('加载失败，请重试'), 2);
+        });
       } else {
         submit();
       }

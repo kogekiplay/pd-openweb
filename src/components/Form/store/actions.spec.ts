@@ -124,6 +124,15 @@ let uniqueFailure = false;
 let callbacks = 0;
 const calls: Array<{ kind: string; args: unknown }> = [];
 const alerts: unknown[] = [];
+const eventMessages: unknown[] = [];
+let eventChunk: Promise<{ runCustomEvent: () => void }>;
+let eventImports = 0;
+Object.assign(globalThis, {
+  window: { shareState: {} },
+  safeParse: (source?: string) => {
+    try { return JSON.parse(source || '[]'); } catch { return []; }
+  },
+});
 const scheduled: Array<() => void> = [];
 let dynamic = false;
 const ruleMessages: { errorMessage: string; ignoreErrorMessage: boolean }[] = [];
@@ -169,12 +178,7 @@ const stubs: Record<string, unknown> = {
   },
   'src/utils/translate': { replaceRulesTranslateInfo: (_app: string, _sheet: string, rules: Rule[]) => rules },
   '../core/config': { FORM_ERROR_TYPE: constants, FROM: { PUBLIC_ADD: 2, PUBLIC_EDIT: 3 } },
-  '../core/customEvent': {
-    dealCustomEvent: (props: { checkEventComplete: (loading: Record<string, boolean>) => void }) => {
-      props.checkEventComplete({ event: true });
-      props.checkEventComplete({ event: false });
-    },
-  },
+  '../core/customEventTypes': require('../core/customEventTypes.ts'),
   '../core/formUtils': {
     checkAllValueAvailable: () => ruleMessages,
     checkRequired: (control: Control) => (control.required && !control.value ? 'REQUIRED' : ''),
@@ -211,7 +215,9 @@ const stubs: Record<string, unknown> = {
   'react/jsx-runtime': { jsx: () => ({}), jsxs: () => ({}) },
 };
 const source = process.env.FORM_STORE_ACTION_SOURCE || path.join(__dirname, 'actions.tsx');
-const { code } = transformFileSync(source, { plugins: ['@babel/plugin-transform-modules-commonjs'] });
+const { code } = transformFileSync(source, {
+  plugins: ['@babel/plugin-transform-dynamic-import', '@babel/plugin-transform-modules-commonjs'],
+});
 const moduleLike: { exports: Partial<Actions> } = { exports: {} };
 new Function('module', 'exports', 'require', '_l', 'alert', 'setTimeout', '$', code)(
   moduleLike,
@@ -220,6 +226,10 @@ new Function('module', 'exports', 'require', '_l', 'alert', 'setTimeout', '$', c
     if (name === 'src/utils/subListStoreTypes')
       return require(path.join(__dirname, '../../../../src/utils/subListStoreTypes.ts'));
     if (name === 'lodash') return lodash;
+    if (name === '../core/customEvent') {
+      eventImports++;
+      return Object.assign(eventChunk, { __esModule: true });
+    }
     if (Object.hasOwn(stubs, name)) return stubs[name];
     throw new Error(`Unexpected form action dependency ${name}`);
   },
@@ -435,82 +445,44 @@ async function run(): Promise<void> {
     actions.checkControlUniqueAction(dispatch, { props: {}, getState: () => state, controlValue: 'missing' });
     assert.equal(calls.length, uniqueBefore, 'Missing control ID cannot issue a uniqueness request');
   }
-  actions.triggerCustomEventAction(dispatch, {
+  const trigger = (custom_event: string) => actions.triggerCustomEventAction(dispatch, {
     ...context(),
-    params: { triggerType: '1' },
+    params: { triggerType: '5', advancedSetting: { custom_event } },
     updateRenderData: () => {},
     handleChange: () => {},
   });
+  const active = '[{"eventType":"5","eventId":"event","eventActions":[{"actions":[{}]}]}]';
+  await new Promise<void>(resolve => {
+    eventChunk = new Promise(resolveImport => {
+      setImmediate(() => {
+        assert.equal(state.loadingItems.event, true);
+        assert.equal(eventImports, 1);
+        resolveImport({ runCustomEvent: () => { eventMessages.push('ran'); } });
+        resolve();
+      });
+    });
+    trigger(active);
+    assert.equal(state.loadingItems.event, true, 'blur marks loading in the same call');
+    assert.equal(eventImports, 0);
+  });
+  await settle();
   assert.equal(state.loadingItems.event, false);
+  assert.deepEqual(eventMessages, ['ran']);
+  eventChunk = Promise.resolve({ runCustomEvent: () => { throw new Error('action failure'); } });
+  trigger(active);
+  assert.equal(state.loadingItems.event, true);
+  await settle();
+  assert.equal(state.loadingItems.event, false, 'failed execution clears the loading flag');
+  trigger('[{"eventType":"5","eventId":"event","eventActions":[]}]');
+  assert.equal(state.loadingItems.event, true);
+  await settle();
+  assert.equal(state.loadingItems.event, false, 'skipped event clears the loading flag');
+  assert.equal(eventImports, 2, 'skipped event does not require the runtime');
+  trigger('[null,{"eventType":5},{"eventType":"5","eventActions":{}}]');
+  assert.equal(state.loadingItems.event, false, 'malformed event groups never enter loading');
   console.log('real form store reducer/actions/DataFormat member contracts passed');
 }
 void run().catch(error => {
-  console.error(error);
-  process.exitCode = 1;
-});
-
-// Validate the actual custom-event entry against stored string trigger IDs and malformed wire config.
-const customProtocol = require('../core/customEventTypes.ts');
-const eventAst = parser.parse(
-  transformFileSync(path.join(__dirname, '../core/customEvent.tsx'), { plugins: [] }).code,
-  { sourceType: 'module' },
-);
-const eventDeclaration = eventAst.program.body.find(
-  (node: { type: string; declaration?: { type: string; declarations?: { id?: { name?: string } }[] } }) =>
-    node.type === 'ExportNamedDeclaration' &&
-    node.declaration?.type === 'VariableDeclaration' &&
-    node.declaration.declarations?.[0]?.id?.name === 'dealCustomEvent',
-).declaration;
-const eventModule: { exports: { dealCustomEvent?: (props: Record<string, unknown>) => void } } = { exports: {} };
-new Function(
-  'module',
-  'exports',
-  '_',
-  'window',
-  'safeParse',
-  'decodeCustomEventEntries',
-  'ADD_EVENT_ENUM',
-  'checkFiltersAvailable',
-  'triggerCustomActions',
-  'setTimeout',
-  'clearTimeout',
-  generate(eventDeclaration).code + '\nexports.dealCustomEvent=dealCustomEvent;',
-)(
-  eventModule,
-  eventModule.exports,
-  lodash,
-  { shareState: {} },
-  (value: string) => JSON.parse(value || '[]'),
-  customProtocol.decodeCustomEventEntries,
-  { HIDE: '3', BLUR: '5', CHANGE: '1' },
-  async () => true,
-  async () => 1,
-  (fn: () => void) => {
-    queueMicrotask(fn);
-    return 1;
-  },
-  () => {},
-);
-async function checkEventEntry(): Promise<void> {
-  const loading: Record<string, boolean>[] = [];
-  eventModule.exports.dealCustomEvent?.({
-    triggerType: '1',
-    advancedSetting: { custom_event: '[{"eventType":"1","eventId":"event","eventActions":[{"actions":[{}]}]}]' },
-    checkEventComplete: (value: Record<string, boolean>) => loading.push(value),
-  });
-  await settle();
-  assert.deepEqual(loading, [{ event: true }, { event: false }]);
-  loading.length = 0;
-  eventModule.exports.dealCustomEvent?.({
-    triggerType: '1',
-    advancedSetting: { custom_event: '[null,{"eventType":1},{"eventType":"1","eventActions":{}}]' },
-    checkEventComplete: (value: Record<string, boolean>) => loading.push(value),
-  });
-  await settle();
-  assert.deepEqual(loading, [], 'Malformed event groups cannot publish a falsely completed event');
-  console.log('actual custom-event wire protocol passed');
-}
-void checkEventEntry().catch(error => {
   console.error(error);
   process.exitCode = 1;
 });

@@ -27,7 +27,7 @@ import {
 import * as sheetviewActions from 'worksheet/redux/actions/sheetview';
 import { isHaveCharge } from 'worksheet/redux/actions/util';
 import type { SheetFoldedMap } from 'worksheet/redux/reducers/sheetviewTypes';
-import DataFormat from 'src/components/Form/core/DataFormat';
+import DataFormat, { prepareDataFormat } from 'src/components/Form/core/DataFormatBase';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/components/Form/core/enum';
 import type { FormRule } from 'src/components/Form/core/types';
 import { openMingoCreateRecord } from 'src/components/Mingo/modules/CreateRecordBot/config';
@@ -872,7 +872,10 @@ class TableViewBase extends React.Component<any, any> {
     );
   }
 
+  private disposed = false;
+
   override componentWillUnmount() {
+    this.disposed = true;
     const { abortRequest = () => {} } = this.props;
     document.body?.removeEventListener('click', this.outerClickEvent);
     emitter.removeListener('RELOAD_SHEET_VIEW', this.props.refresh);
@@ -2019,15 +2022,28 @@ class TableViewBase extends React.Component<any, any> {
     };
   }
 
-  asyncUpdate(row: RecordRow, cell: FormControl, options?: Record<string, any>) {
+  async asyncUpdate(row: RecordRow, cell: FormControl, options: Record<string, any> = {}) {
     const { worksheetInfo, updateControlOfRow, controls, sheetSearchConfig, sheetViewData = {} } = this.props;
     const { rows = [] }: { rows: RecordRow[]; [key: string]: any } = sheetViewData;
     row = _.find(rows, { rowid: row.rowid }) || {};
-    const { projectId, rules = [] } = worksheetInfo;
+    const { projectId, rules = [], worksheetId } = worksheetInfo;
+    const preparedControls = controls.filter((c: FormControl) => c.advancedSetting);
+    const isCurrent = () => !this.disposed && this.props['worksheetInfo'].worksheetId === worksheetId;
+    const preparation = prepareDataFormat(preparedControls);
+    if (preparation) {
+      try {
+        await preparation;
+      } catch {
+        if (isCurrent()) alert(_l('加载失败，请重试'), 2);
+        return;
+      }
+      if (!isCurrent()) return;
+      row = _.find(this.props['sheetViewData']?.rows, { rowid: row.rowid }) || row;
+    }
     const asyncUpdateControlOfRow = this.debounceUpdateControlOfRow();
 
     const asyncUpdateCell = (cid: string, newValue: ControlValue) => {
-      if (typeof newValue === 'object' || cid === cell.controlId) {
+      if (!isCurrent() || typeof newValue === 'object' || cid === cell.controlId) {
         return;
       }
 
@@ -2035,9 +2051,7 @@ class TableViewBase extends React.Component<any, any> {
     };
 
     const dataFormat = new DataFormat({
-      data: controls
-        .filter((c: FormControl) => c.advancedSetting)
-        .map((c: FormControl) => ({ ...c, value: (row || {})[c.controlId] || c.value })),
+      data: preparedControls.map((c: FormControl) => ({ ...c, value: (row || {})[c.controlId] || c.value })),
       projectId,
       rules,
       // masterData,
@@ -2068,6 +2082,7 @@ class TableViewBase extends React.Component<any, any> {
       {
         ...options,
         onSuccess: () => {
+          if (!isCurrent()) return;
           this.checkSingleRowBtns(row.rowid);
           if (_.isFunction(options.onSuccess)) {
             options.onSuccess();
@@ -2413,7 +2428,7 @@ class TableViewBase extends React.Component<any, any> {
                 ) : undefined
               }
               updateCell={({ cell, row }: { cell: FormControl; row: RecordRow }, options?: Record<string, any>) => {
-                this.asyncUpdate(row, cell, options);
+                void this.asyncUpdate(row, cell, options).catch(console.error);
               }}
               onColumnWidthChange={updateSheetColumnWidths}
               onColumnHeadHeightUpdate={this.handleColumnHeadHeightUpdate}

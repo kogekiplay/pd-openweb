@@ -37,7 +37,15 @@ const RecordCon = styled.div`
   }
 `;
 
-export default function RecordDetail(props) {
+interface RecordDetailProps {
+  isEdit?: boolean | undefined;
+  publicWorksheetInfo: { worksheetId: string; appId: string };
+  onClose: () => void;
+  rowId: string;
+  onRefreshList: (recordId: string, data: unknown) => void;
+}
+
+export default function RecordDetail(props: RecordDetailProps) {
   const { isEdit, publicWorksheetInfo, onClose, rowId, onRefreshList } = props;
   const { worksheetId, appId } = publicWorksheetInfo;
 
@@ -51,7 +59,7 @@ export default function RecordDetail(props) {
       editable={isEdit}
       hideOtherOperate={isEdit}
       onClose={onClose}
-      updateSuccess={(recordIds, data) => onRefreshList(recordIds[0], data)}
+      updateSuccess={(recordIds: string[], data: unknown) => onRefreshList(recordIds[0]!, data)}
     />
   ) : (
     <Modal visible type="fixed" bodyStyle={{ padding: '0' }} width={1100} onCancel={onClose}>
@@ -64,7 +72,7 @@ export default function RecordDetail(props) {
           worksheetId={worksheetId}
           allowEdit={isEdit}
           recordId={rowId}
-          updateSuccess={(recordIds, data) => onRefreshList(recordIds[0], data)}
+          updateSuccess={(recordIds: string[], data: unknown) => onRefreshList(recordIds[0]!, data)}
         />
       </RecordCon>
     </Modal>

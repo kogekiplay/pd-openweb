@@ -345,8 +345,9 @@ export default class RecordCard extends Component<any, any> {
                 placement="topLeft"
                 align={{ offset: [-12, 0] }}
               >
-                <i
-                  className="icon-info_outline descBoxInfo pointer Font16 textTertiary mRight5"
+                <Icon
+                  icon="info_outline"
+                  className="descBoxInfo pointer Font16 textTertiary mRight5"
                   onClick={e => e.stopPropagation()}
                 />
               </Tooltip>

@@ -6,22 +6,32 @@ var EVENTS = _.map(['keyup', 'blur', 'focus'], function (e) {
   return e + prefixer;
 }).join(' ');
 
-export default (function ($) {
-  $.fn.autoTextarea = function (options) {
+interface TextareaOptions {
+  maxHeight?: number;
+  minHeight?: number;
+  gap?: number;
+  onChange?: (height: number) => void;
+}
+
+export default (function ($: JQueryStatic) {
+  ($.fn as JQuery & { autoTextarea: (options?: TextareaOptions) => JQuery }).autoTextarea = function (
+    this: JQuery<HTMLElement>,
+    options?: TextareaOptions,
+  ) {
     return $(this).each(function (this: HTMLElement) {
       var $this = $(this);
       var opts = $.extend(
         {
-          maxHeight: $this.height(),
-          minHeight: $this.height(),
-          gap: $this.outerHeight() - $this.height(),
+          maxHeight: $this.height()!,
+          minHeight: $this.height()!,
+          gap: $this.outerHeight()! - $this.height()!,
         },
         options,
       );
 
       var initTextArea = function () {
         $this.css('height', 0);
-        var origHeight = String($this.val() ?? '').trim() === '' ? opts.minHeight : $this.get(0).scrollHeight - opts.gap;
+        var origHeight = String($this.val() ?? '').trim() === '' ? opts.minHeight : $this.get(0)!.scrollHeight - opts.gap;
 
         if (origHeight > opts.maxHeight) {
           origHeight = opts.maxHeight;
@@ -29,14 +39,14 @@ export default (function ($) {
           origHeight = opts.minHeight;
         }
 
-        $this.height(origHeight).scrollTop($this.scrollTop());
+        $this.height(origHeight).scrollTop($this.scrollTop()!);
         $this.data('autoTextarea', {
-          setOpts: function (newOpts) {
+          setOpts: function (newOpts: TextareaOptions) {
             opts = Object.assign({}, opts, newOpts);
           },
         });
 
-        $this.on(KEYDOWN, function (event) {
+        $this.on(KEYDOWN, function (this: HTMLElement, event) {
           if (event.keyCode === 13) {
             var height = this.scrollHeight - opts.gap;
             if (height > opts.maxHeight) {

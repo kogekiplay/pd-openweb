@@ -144,6 +144,10 @@ test('public form chunks follow state and content, and failed chunks can be retr
           }
           return load('FillWorksheet.tsx');
         }
+        if (name === 'ming-ui/components/Dialog') {
+          chunks.push('DescriptionDialog');
+          return (modules['ming-ui'] as { Dialog: unknown }).Dialog;
+        }
         if (name === 'ming-ui/components/RichText') {
           chunks.push('RichText');
           if (richTextFails) throw new Error('description chunk unavailable');
@@ -206,14 +210,14 @@ test('public form chunks follow state and content, and failed chunks can be retr
       extendDatas: { preFillDesc: JSON.stringify({ enable: true, buttonName: 'Continue' }) },
     };
     await update({ status: 'NORMAL', publicWorksheetInfo: emptyInstructions });
-    assert.deepEqual(chunks, ['FillWorksheet']);
+    assert.deepEqual(chunks, ['FillWorksheet', 'DescriptionDialog']);
     assert.equal(target.querySelectorAll('[data-skeleton]').length, 3);
     await React.act(async () => {
       fillImport.reject(new Error('fill chunk unavailable'));
     });
     assert.match(target.textContent, /加载失败，请重试/);
     await press('重试');
-    assert.deepEqual(chunks.splice(0), ['FillWorksheet', 'FillWorksheet']);
+    assert.deepEqual(chunks.splice(0), ['FillWorksheet', 'DescriptionDialog', 'FillWorksheet']);
     assert.doesNotMatch(target.textContent, /加载失败，请重试|Password ready/);
     const described = {
       ...area,

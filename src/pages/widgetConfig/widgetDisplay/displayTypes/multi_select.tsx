@@ -22,10 +22,10 @@ const MultiSelectDrop = styled(CommonDisplay)`
   }
 `;
 
-function MultiSelect({ data, fromType }) {
+function MultiSelect({ data, fromType }: { data: import('src/utils/controlTypes').FormControl; fromType?: string | undefined }) {
   const { options, hint } = data;
   const { direction = '2', checktype = '0', width = '200', defsource } = getAdvanceSetting(data);
-  const checkedValue = safeParse(defsource || '[]')
+  const checkedValue = (safeParse(defsource || '[]') as { staticValue?: string }[])
     .map(item => item.staticValue)
     .filter(_.identity);
   const params = { direction, width };
@@ -39,7 +39,7 @@ function MultiSelect({ data, fromType }) {
           ) : (
             <Fragment>
               {checkedValue.map((id, index) => {
-                const item = find(options, option => option.key === id) || {};
+                const item: { color?: string | undefined; value?: string | undefined } = find(options, option => option.key === id) || {};
                 return (
                   <OptionWrap
                     key={index}

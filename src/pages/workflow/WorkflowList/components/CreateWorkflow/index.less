@@ -21,6 +21,11 @@
     outline: none;
     padding: var(--space-2);
     transition: all 0.5s;
+    &:focus-visible {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+      border-radius: var(--radius-xs);
+    }
   }
 }
 

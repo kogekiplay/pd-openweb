@@ -24,7 +24,7 @@ export default function AppSelectTitle({ data, selectAppItem, invalidText, place
   const url = getPeerEnvironmentUrl(peerPath || `/worksheet/${encodeURIComponent(data.appId)}`);
   return (
     <>
-      <span className="Normal" style={{ color: 'var(--color-warning)' }}>
+      <span className="Normal" style={{ color: 'var(--color-warning-text)' }}>
         {_l('已删除/未开启沙盒')}
       </span>
       {url && (

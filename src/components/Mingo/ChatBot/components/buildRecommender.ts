@@ -10,11 +10,11 @@ export const BUILD_RECOMMENDER_AGENT = 'app-build-recommender';
 
 // 内存缓存（按 projectId）：同一会话内（SPA 内来回切换）免重复请求接口，直接读缓存；
 // 页面刷新后模块级 Map 重置，自然重新拉一次。不再写 localStorage 持久化。
-const sessionCache = new Map();
+const sessionCache = new Map<string, string[]>();
 
 // 推荐顺延游标（按 projectId）：首次随机起点、之后每次取后自增循环轮换。模块级，跨组件重挂载保留；
 // 整页刷新会重置（自然重新随机起点），避免「只能刷新进入」的场景下永远从第一条开始。
-const seqCursor = new Map();
+const seqCursor = new Map<string, number>();
 
 // agent 输出结构化 JSON：{ "suggestions": ["搭建XX管理应用", ...] }（3~6 条）。
 // 用 partial-json 容忍半截 JSON；非字符串 / 空白统一过滤。异常返回 []。
@@ -36,7 +36,7 @@ export function parseBuildSuggestions(raw: string) {
 }
 
 // 拉取并解析推荐：累积 text-delta，completed 兜底取整段，结束后解析一次。
-async function fetchSuggestions({ projectId, forceRefresh, signal }: { projectId?: string; [key: string]: any }) {
+async function fetchSuggestions({ projectId, forceRefresh, signal }: { projectId?: string | undefined; forceRefresh?: boolean | undefined; signal: AbortSignal }) {
   let acc = '';
 
   await requestAgentStream(
@@ -48,14 +48,14 @@ async function fetchSuggestions({ projectId, forceRefresh, signal }: { projectId
       forceRefresh,
       // 注入当前语言，让 agent 按用户语言生成推荐
       context: { language: getCurrentLang() },
-    },
+    } as Parameters<typeof requestAgentStream>[0],
     {
       onEvent: event => {
         if (signal.aborted) return;
-        if (event.eventName === 'text-delta' && event.payload.delta) {
-          acc += event.payload.delta;
+        if (event.eventName === 'text-delta' && event.payload!.delta) {
+          acc += event.payload!.delta;
         } else if (event.eventName === 'completed' && !acc) {
-          acc = getCompletedText(event.payload.data) || '';
+          acc = getCompletedText(event.payload!.data) || '';
         }
       },
     },
@@ -73,9 +73,9 @@ async function fetchSuggestions({ projectId, forceRefresh, signal }: { projectId
 // enabled=false 时完全不请求（推荐由 agent 实时生成，隐藏 AI 功能的环境下不应发起）：
 // 保持 status='idle' 与空列表，调用方按「无推荐」渲染即可。Hook 不可条件调用，故用参数控制。
 export function useDailyBuildSuggestions(projectId: string, enabled = true) {
-  const [suggestions, setSuggestions] = useState([]);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [nextSuggestion, setNextSuggestion] = useState('');
-  const [randomSamples, setRandomSamples] = useState([]);
+  const [randomSamples, setRandomSamples] = useState<string[]>([]);
   const [status, setStatus] = useState('idle'); // idle | loading | done | error
   const abortRef = useRef<AbortController | null>(null);
 
@@ -84,7 +84,7 @@ export function useDailyBuildSuggestions(projectId: string, enabled = true) {
   // 只截取前几条的消费方（移动端搭建态取前 3）则每次都顺延一组，避免一直固定显示头几条。
   // 首次访问该 projectId 随机起点（刷新进入也能换一组），之后 +1 平滑顺延（SPA 重挂载轮换）。
   const pickFromList = useCallback(
-    list => {
+    (list: string[]) => {
       if (!list.length) {
         setNextSuggestion('');
         setRandomSamples([]);
@@ -96,14 +96,14 @@ export function useDailyBuildSuggestions(projectId: string, enabled = true) {
       const i = cursor % list.length;
       seqCursor.set(projectId, i + 1);
       const rotated = list.slice(i).concat(list.slice(0, i));
-      setNextSuggestion(rotated[0]);
+      setNextSuggestion(rotated[0]!);
       setRandomSamples(rotated);
     },
     [projectId],
   );
 
   const applySuggestions = useCallback(
-    list => {
+    (list: string[]) => {
       setSuggestions(list);
       pickFromList(list);
     },

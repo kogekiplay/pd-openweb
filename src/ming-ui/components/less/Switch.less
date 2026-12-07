@@ -6,16 +6,17 @@
   height: 24px;
   cursor: pointer;
   outline: 0;
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+  }
   text-align: left;
   &.hasText {
     width: 62px;
     min-width: 62px;
   }
   &.animate {
-    -webkit-transition: all 0.4s ease;
     transition: all 0.4s ease;
     .dot {
-      -webkit-transition: all 0.2s ease;
       transition: all 0.2s ease;
     }
   }

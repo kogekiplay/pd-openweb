@@ -38,7 +38,20 @@ const Angle = styled.div`
       : `border-bottom-color: ${color || 'var(--color-error-text)'};`}
 `;
 
-function CellErrorTipContent(props) {
+interface CellErrorTipProps {
+  pos?: 'top' | 'bottom' | undefined;
+  error?: string | undefined;
+  updateErrorState?: (() => void) | undefined;
+  color?: string | undefined;
+}
+type PopupContainer = HTMLElement | null | (() => HTMLElement | null) | undefined;
+interface CellErrorTipTriggerProps extends CellErrorTipProps {
+  visible?: boolean | undefined;
+  popupContainer?: PopupContainer;
+  children: import('react').ReactElement;
+}
+
+function CellErrorTipContent(props: CellErrorTipProps) {
   const { pos = 'top', error, color } = props;
   const [closed, setClosed] = useState(false);
 
@@ -53,7 +66,7 @@ function CellErrorTipContent(props) {
   );
 }
 
-export default function CellErrorTip(props) {
+export default function CellErrorTip(props: CellErrorTipProps) {
   const { error } = props;
 
   if (!error) return null;
@@ -71,16 +84,16 @@ CellErrorTip.propTypes = {
 // 表格 main 区域由 react-window 渲染，带 will-change: transform 会形成层叠上下文，且 overflow: hidden，
 // 挂在其中的错误提示既会被裁剪，也盖不过之后渲染的底部统计行（bottom-*）。
 // 表格根容器（.sheetViewTable）没有裁剪也不在该层叠上下文内，提示挂到这里可以同时绕开两者。
-function getErrorTipContainer(popupContainer) {
+function getErrorTipContainer(popupContainer: PopupContainer) {
   const con = _.isFunction(popupContainer) ? popupContainer() : popupContainer;
 
-  return (con && _.isFunction(con.closest) && con.closest('.sheetViewTable')) || con || document.body;
+  return (con && _.isFunction(con.closest) && con.closest<HTMLElement>('.sheetViewTable')) || con || document.body;
 }
 
 /**
  * 把错误提示以浮层方式渲染在表格根容器上，用于提示朝下展示、会被底部统计行遮挡的单元格（如子表第一行）
  */
-export function CellErrorTipTrigger(props) {
+export function CellErrorTipTrigger(props: CellErrorTipTriggerProps) {
   const { visible, error, color, popupContainer, children } = props;
 
   return (

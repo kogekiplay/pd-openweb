@@ -30,8 +30,12 @@
         border-color: var(--color-error) !important;
       }
       &:focus {
-        border-color: var(--color-text-placeholder);
+        border-color: var(--color-primary);
         outline: 0;
+      }
+      &:focus-visible {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
       }
       &::placeholder,
       input::placeholder {

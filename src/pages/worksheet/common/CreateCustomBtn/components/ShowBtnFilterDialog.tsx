@@ -3,10 +3,31 @@ import { Dialog } from 'ming-ui';
 import { SYS } from 'src/pages/widgetConfig/config/widget.js';
 import FilterConfig from 'src/pages/worksheet/common/WorkSheetFilter/common/FilterConfig';
 
-const segmentation = columns => {
+interface ShowBtnFilterChange {
+  filters: import('src/pages/worksheet/common/WorkSheetFilter/filterModelTypes').FilterWireItem[];
+  isShowBtnFilterDialog: boolean;
+  showType: number | undefined;
+  isOk: boolean;
+}
+
+type FilterColumn = import('src/utils/controlTypes').FormControl & { segmentation?: boolean };
+interface ShowBtnFilterProps {
+  filters?: import('src/pages/worksheet/common/WorkSheetFilter/filterModelTypes').FilterWireItem[] | null | undefined;
+  showType?: number | undefined;
+  setValue: (change: ShowBtnFilterChange) => void;
+  isShowBtnFilterDialog?: boolean | undefined;
+  projectId?: string | undefined;
+  columns: FilterColumn[];
+  sheetSwitchPermit?: unknown[] | undefined;
+  appId?: string | undefined;
+  description?: React.ReactNode;
+  title?: string | undefined;
+}
+
+const segmentation = (columns: FilterColumn[]) => {
   for (let i = 0; i < columns.length; i++) {
-    if (SYS.includes(columns[i].controlId)) {
-      columns[i].segmentation = true;
+    if (SYS.includes(columns[i]!.controlId!)) {
+      columns[i]!.segmentation = true;
       break;
     }
   }
@@ -14,7 +35,7 @@ const segmentation = columns => {
   return columns;
 };
 
-class ShowBtnFilterDialog extends React.Component<any, any> {
+class ShowBtnFilterDialog extends React.Component<ShowBtnFilterProps> {
   override state = {
     filters: this.props.filters || [],
   };
@@ -58,7 +79,7 @@ class ShowBtnFilterDialog extends React.Component<any, any> {
         visible={isShowBtnFilterDialog}
       >
         <FilterConfig
-          sheetSwitchPermit={sheetSwitchPermit}
+          sheetSwitchPermit={sheetSwitchPermit as Parameters<typeof FilterConfig>[0]['sheetSwitchPermit']}
           from="custombutton"
           canEdit
           feOnly

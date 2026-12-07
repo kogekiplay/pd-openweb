@@ -128,12 +128,12 @@ const ViewWrap = styled.div`
 `;
 const isMobile = browserIsMobile();
 
-const createLoadableSingleView = loader => lazy(loader);
+const createLoadableSingleView = (loader: () => Promise<typeof import('mobile/components/SingleView')>) => lazy(loader);
 
 const LoadableMobileSingleView = createLoadableSingleView(() => import('mobile/components/SingleView'));
 const LoadableSingleView = createLoadableSingleView(() => import('worksheet/common/SingleView'));
 
-const navigateToView = (workSheetId, viewId: string) => {
+const navigateToView = (workSheetId: string, viewId: string) => {
   homeAppApi
     .getAppSimpleInfo({
       workSheetId,
@@ -151,12 +151,39 @@ const navigateToView = (workSheetId, viewId: string) => {
     });
 };
 
-export function View(props) {
+interface ViewProps {
+  appId?: string | undefined;
+  setting?: object | undefined;
+  className?: string | undefined;
+  layoutType?: string | undefined;
+  filtersGroup?: unknown[] | undefined;
+  themeColor?: string | undefined;
+}
+
+interface ViewSettings {
+    id?: string | undefined;
+    apkId?: string | undefined;
+    value?: string | undefined;
+    viewId?: string | undefined;
+    config?: {
+      showTitle?: boolean;
+      isAddRecord?: boolean;
+      searchRecord?: boolean;
+      maxCount?: number;
+      pageCount?: number;
+      refresh?: number;
+      openView?: boolean;
+      name?: string;
+      desc?: string;
+    } | undefined;
+}
+
+export function View(props: ViewProps) {
   const { appId, setting = {}, className, layoutType, filtersGroup = [], themeColor } = props;
-  const { id, apkId, value, viewId, config = {} } = setting;
+  const { id, apkId, value, viewId, config = {} } = setting as ViewSettings;
   const singleViewRef = useRef<any>(undefined);
   const isMobileLayout = isMobile || layoutType === 'mobile';
-  const translateInfo = getTranslateInfo(appId, null, id);
+  const translateInfo = getTranslateInfo(appId!, null, id);
   const Component = isMobileLayout ? LoadableMobileSingleView : LoadableSingleView;
   const showTitle = config.showTitle ?? true;
 
@@ -200,7 +227,7 @@ export function View(props) {
                 })}
                 onClick={() => {
                   if (config.openView) {
-                    navigateToView(value, viewId);
+                    navigateToView(value!, viewId!);
                   }
                 }}
               >
@@ -219,7 +246,7 @@ export function View(props) {
   );
 }
 
-export default function Preview(props) {
+export default function Preview(props: ViewProps & { loading?: boolean | undefined; ids?: { appId?: string | undefined } }) {
   const { loading, ids = {}, setting } = props;
   const { appId } = ids;
   return (

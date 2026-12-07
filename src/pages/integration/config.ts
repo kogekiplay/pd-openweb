@@ -94,14 +94,14 @@ export const publishStatus2Text: Record<number, string> = {
 /**
  * format 日期
  */
-export const formatDate = date => {
+export const formatDate = (date: Parameters<typeof moment>[0]) => {
   // 今天
   if (moment(date).format('YYYY-MM-DD') === moment().format('YYYY-MM-DD')) {
     return `${_l('今天')} ${moment(date).format('HH:mm')}`;
   }
 
   // 昨天
-  if (new Date(moment().format('YYYY-MM-DD')) - new Date(moment(date).format('YYYY-MM-DD')) === 24 * 60 * 60 * 1000) {
+  if ((new Date(moment().format('YYYY-MM-DD')) as unknown as number) - (new Date(moment(date).format('YYYY-MM-DD')) as unknown as number) === 24 * 60 * 60 * 1000) {
     return `${_l('昨天')} ${moment(date).format('HH:mm')}`;
   }
 
@@ -113,7 +113,7 @@ export const formatDate = date => {
   return moment(date).format('YYYY-MM-DD HH:mm');
 };
 
-export const formatStr = str => {
+export const formatStr = (str: string) => {
   if (!str) return;
   let newStr;
 

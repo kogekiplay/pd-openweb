@@ -137,7 +137,7 @@ const renderDes = () => {
   );
 };
 
-function OthersCon(props) {
+function OthersCon(props: { appId?: string | undefined; projectId?: string | undefined; [key: string]: unknown }) {
   const { appId, projectId } = props;
   // 0: 说明 1: 创建 2: 编辑 3: 结果回现
   const [step, setStep] = useState(0);
@@ -164,7 +164,7 @@ function OthersCon(props) {
       .catch(() => setLoading(false));
   }, []);
 
-  const changeStep = num => {
+  const changeStep = (num: number) => {
     setStep(num);
   };
 
@@ -238,10 +238,10 @@ function OthersCon(props) {
           <EditUserExtendInfo
             {...params}
             value={
-              data && data.appExtendAttr.status === 1
+              data && data.appExtendAttr!.status === 1
                 ? {
-                    worksheetId: data.appExtendAttr.worksheetId,
-                    controlId: data.appExtendAttr.userControlId,
+                    worksheetId: data.appExtendAttr!.worksheetId,
+                    controlId: data.appExtendAttr!.userControlId,
                     appId: data.appIdOfWorksheet,
                   }
                 : {}

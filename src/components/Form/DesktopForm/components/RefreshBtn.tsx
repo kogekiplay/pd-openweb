@@ -19,18 +19,21 @@ export default (props: RefreshButtonProps) => {
     <Tooltip title={isRefresh ? _l('刷新中...') : _l('刷新')} placement="top">
       <span
         className="Font14 mLeft5 textTertiary pointer RefreshBtn hoverColorPrimary"
-        onClick={() => {
+        onClick={async () => {
           if (isRefresh) return;
 
           setRefresh(true);
 
-          sheetAjax.refreshSummary({ worksheetId, rowId: recordId, controlId: item.controlId }).then(data => {
+          try {
+            const data = await sheetAjax.refreshSummary({ worksheetId, rowId: recordId, controlId: item.controlId });
             if ((item.value || '') !== data) {
               onChange(data, item.controlId, item);
             }
-
+          } catch {
+            alert(_l('刷新失败'), 3);
+          } finally {
             setRefresh(false);
-          });
+          }
         }}
       >
         <i className={cx('icon-workflow_cycle', { isLoading: isRefresh })} />

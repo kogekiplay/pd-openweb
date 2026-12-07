@@ -19,9 +19,9 @@ import WidgetStatus from '../components/WidgetStatus';
 /** 拖标签页时携带的 item；落点回的是 { rowIndex }（插到第几行） */
 interface TabDragItem {
   type?: string;
-  widgetType?: number;
+  widgetType?: number | undefined;
   /** 被拖标签页的 controlId */
-  id?: string;
+  id?: string | undefined;
 }
 
 const TabHeaderItemWrap = styled.div`
@@ -83,8 +83,27 @@ const DragItemWrap = styled.div`
   }
 `;
 
-export function TabHeaderItem(props) {
-  const { data, styleInfo, setWidgets } = props;
+type TabControl = import('src/utils/controlTypes').FormControl;
+type TabRows = Parameters<typeof batchRemoveItems>[0];
+type TabCopyContext = Parameters<typeof batchCopyWidgets>[0];
+
+type TabHeaderItemProps = Partial<TabCopyContext> & {
+  data?: TabControl | undefined;
+  styleInfo?: object | undefined;
+};
+
+type DragHeaderItemProps = TabHeaderItemProps & {
+  data: TabControl;
+  widgets: TabRows;
+  path: Array<number | undefined>;
+  id?: string | undefined;
+  isActive?: boolean | undefined;
+  isOpen?: boolean | undefined;
+  handleClick: (item: TabControl) => void;
+};
+
+export function TabHeaderItem(props: TabHeaderItemProps) {
+  const { data, styleInfo, setWidgets } = props as TabHeaderItemProps & TabCopyContext & { data: TabControl };
   const [visible, setVisible] = useState(false);
   const isCollapse = _.get(styleInfo, 'info.sectionshow') === '2';
   const { titlestyle = '0000', titlecolor = 'var(--color-text-title)' } = getAdvanceSetting(data);
@@ -128,7 +147,7 @@ export function TabHeaderItem(props) {
                 onClick={e => {
                   e.stopPropagation();
                   if (fixedBottomWidgets(data)) {
-                    batchCopyWidgets(props, [data]);
+                    batchCopyWidgets(props as TabCopyContext, [data]);
                     setVisible(false);
                   }
                 }}
@@ -144,7 +163,7 @@ export function TabHeaderItem(props) {
                   onClick={e => {
                     e.stopPropagation();
                     if (fixedBottomWidgets(data)) {
-                      createTemplateDialog({ ...props, templateControls: [data] });
+                      createTemplateDialog({ ...props, templateControls: [data] } as Parameters<typeof createTemplateDialog>[0]);
                       setVisible(false);
                     }
                   }}
@@ -161,9 +180,9 @@ export function TabHeaderItem(props) {
                   e.stopPropagation();
                   if (fixedBottomWidgets(data)) {
                     if (data.type === 52) {
-                      deleteSection({ widgets: props.widgets, data }, props);
+                      deleteSection({ widgets: props.widgets!, data }, props as TabCopyContext);
                     } else {
-                      setWidgets(batchRemoveItems(props.widgets, [data]));
+                      setWidgets(batchRemoveItems(props.widgets!, [data]));
                     }
 
                     setVisible(false);
@@ -188,10 +207,10 @@ export function TabHeaderItem(props) {
   );
 }
 
-export function DragHeaderItem(props) {
+export function DragHeaderItem(props: DragHeaderItemProps) {
   const { data, path, isActive, isOpen, widgets, setWidgets, setActiveWidget, handleClick } = props;
   const [row] = path;
-  const $ref = useRef(null);
+  const $ref = useRef<HTMLDivElement>(null);
   const [pointerDir, setPointerDir] = useState('');
 
   const [, drag] = useDrag<TabDragItem, { rowIndex?: number }, unknown>({
@@ -207,8 +226,8 @@ export function DragHeaderItem(props) {
       if (!dropResult) return;
       const { rowIndex } = dropResult;
       if (rowIndex === undefined) return;
-      setWidgets(insertNewLine({ widgets, srcItem: data, srcPath: path, targetIndex: rowIndex }));
-      setActiveWidget(data);
+      setWidgets!(insertNewLine({ widgets, srcItem: data, srcPath: path as number[], targetIndex: rowIndex }));
+      setActiveWidget!(data);
     },
   });
 
@@ -220,7 +239,7 @@ export function DragHeaderItem(props) {
         let dir = '';
         // 若拖拽点在左半部则指示线在左
         const { width, left } = $ref.current.getBoundingClientRect();
-        const { x } = monitor.getClientOffset();
+        const { x } = monitor.getClientOffset()!;
         const marginLeft = 8;
         if (x - left - marginLeft < width / 2) dir = 'left';
         if (x - left - marginLeft >= width / 2) dir = 'right';
@@ -234,7 +253,7 @@ export function DragHeaderItem(props) {
         if (!pointerDir) return undefined;
         const childLength = data.type === 52 ? _.get(putControlByOrder(data.relationControls), 'length') || 1 : 1;
         // 左右插入标签页控件
-        return { mode: DRAG_MODE.INSERT_NEW_LINE, rowIndex: pointerDir === 'left' ? row : row + childLength };
+        return { mode: DRAG_MODE.INSERT_NEW_LINE, rowIndex: pointerDir === 'left' ? row! : row! + childLength };
       }
       return undefined;
     },

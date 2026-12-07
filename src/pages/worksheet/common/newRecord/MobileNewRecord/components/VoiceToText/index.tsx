@@ -55,9 +55,13 @@ const VoiceToTextWrapper = styled.div`
   }
 `;
 
-const VoiceToText = props => {
+const VoiceToText = (props: { from?: string | undefined; lastText?: string | undefined }) => {
   const { from, lastText = '' } = props;
-  const { authConfig, onReset, onComplete } = useVoice();
+  const { authConfig, onReset, onComplete } = useVoice() as {
+    authConfig: Parameters<typeof useRecorder>[0]['authConfig'];
+    onReset: () => void;
+    onComplete: (text: string) => void;
+  };
   const actionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const { status, recognizedText, recordTime, start, stop } = useRecorder({

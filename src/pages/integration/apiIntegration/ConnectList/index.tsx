@@ -93,7 +93,15 @@ const WrapListHeader = styled.div`
 `;
 let ajaxPromise: ApiResult | null = null;
 
-function Con(props) {
+interface ConnectListProps {
+  projectId?: string | undefined;
+  currentProjectId?: string | undefined;
+  myPermissions?: Parameters<typeof hasPermission>[0];
+  onChange?: (...args: unknown[]) => void;
+  [key: string]: unknown;
+}
+
+function Con(props: ConnectListProps) {
   const cache = useRef({ pgIndex: 1 });
   const initData = {
     loading: false,
@@ -135,8 +143,8 @@ function Con(props) {
     _.get(
       _.find(md.global.Account.projects, item => item.projectId === props.currentProjectId),
       'allowAPIIntegration',
-    ) || hasPermission(props.myPermissions, [PERMISSION_ENUM.CREATE_API_CONNECT, PERMISSION_ENUM.MANAGE_API_CONNECTS]);
-  const hasManageAuth = hasPermission(props.myPermissions, PERMISSION_ENUM.MANAGE_API_CONNECTS);
+    ) || hasPermission(props.myPermissions!, [PERMISSION_ENUM.CREATE_API_CONNECT, PERMISSION_ENUM.MANAGE_API_CONNECTS]);
+  const hasManageAuth = hasPermission(props.myPermissions!, PERMISSION_ENUM.MANAGE_API_CONNECTS);
 
   const fetchData = () => {
     if (!props.currentProjectId) {
@@ -367,7 +375,7 @@ function Con(props) {
       connectData,
       countSort,
       timeSort,
-      onChange: res => {
+      onChange: (res: { countSort?: number; timeSort?: number }) => {
         setState({ ...res });
       },
       onFresh: () => {
@@ -397,7 +405,7 @@ function Con(props) {
           tab={tab}
           onCreate={onCreate}
           featureType={featureType}
-          updateList={list => {
+          updateList={(list: typeof listData) => {
             setState({
               listData: list,
             });
@@ -456,7 +464,7 @@ function Con(props) {
             data={connectData}
             myPermissions={props.myPermissions}
             hasManageAuth={hasManageAuth}
-            onClose={isChange => {
+            onClose={(isChange?: boolean) => {
               if (isChange) {
                 onFresh();
               } else {
@@ -482,7 +490,7 @@ function Con(props) {
 
 const AutoSizeConnectList = autoSize(Con);
 
-function ConnectList(props) {
+function ConnectList(props: ConnectListProps) {
   return <AutoSizeConnectList {...props} />;
 }
 

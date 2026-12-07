@@ -3,7 +3,17 @@ import { getAdvanceSetting } from 'src/pages/widgetConfig/util/setting';
 import { AddCustomDialog } from '../components/CustomWidget';
 import { openDevelopWithAI } from '../components/DevelopWithAI';
 
-export default function Custom(props) {
+type CustomControl = import('src/utils/controlTypes').FormControl;
+interface CustomControlProps {
+  data: CustomControl;
+  globalSheetInfo?: { worksheetId?: string | undefined } | undefined;
+  saveControls: (options: { refresh: boolean; actualWidgets: CustomControl[][] }) => void;
+  onChange: (data: CustomControl, done: (widgets: CustomControl[][]) => void) => void;
+  deleteWidget: (controlId: string | undefined) => void;
+  from?: string | undefined;
+}
+
+export default function Custom(props: CustomControlProps) {
   const { data, globalSheetInfo = {}, saveControls, onChange, deleteWidget, from } = props;
   const { customtype } = getAdvanceSetting(data);
 
@@ -12,7 +22,7 @@ export default function Custom(props) {
       <AddCustomDialog
         {...props}
         onCancel={() => deleteWidget(data.controlId)}
-        onOk={(nextData, saveInfo: Record<string, any> = {}) => {
+        onOk={(nextData: CustomControl, saveInfo: { relateSelf?: boolean } = {}) => {
           onChange(nextData, widgets => {
             // 关联本表
             if (saveInfo.relateSelf) {

@@ -98,7 +98,8 @@ a:focus {
 }
 
 input,
-textarea {
+textarea,
+select {
   outline: none;
   background: transparent;
 }
@@ -1670,19 +1671,6 @@ i.DepGreen {
   background-color: transparent;
 }
 
-/*静态页面使用的按钮样式 扁平*/
-.btn-small {
-  padding: 7px 14px;
-  font-size: var(--font-lg);
-  border-radius: var(--radius-sm);
-}
-
-.btn-large {
-  padding: 11px 19px;
-  font-size: 17.5px;
-  border-radius: var(--radius-sm);
-}
-
 .btn {
   display: inline-block;
   margin-bottom: 0;
@@ -1727,46 +1715,12 @@ i.DepGreen {
   transition: background-position 0.1s linear;
 }
 
-.btn-primary-black {
-  color: var(--color-white);
-  text-shadow: 0 -1px 0 var(--color-background-overlay-light);
-  background-color: var(--color-text-tertiary);
-  background-repeat: repeat-x;
-  background-image: linear-gradient(to bottom, var(--color-text-tertiary), var(--color-text-tertiary));
-  border-left-color: var(--color-text-tertiary);
-  border-right-color: var(--color-text-tertiary);
-  border-top-color: var(--color-text-tertiary);
-  border-bottom-color: var(--color-text-tertiary);
-}
-
-.btn-primary-black:hover,
-.btn-primary-black:focus,
-.btn-primary-black:active,
-.btn-primary-black.active,
-.btn-primary-black.disabled,
-.btn-primary-black[disabled] {
-  color: var(--color-white);
-  background-color: var(--color-text-tertiary);
-}
-
 /*bootstrap按钮样式 立体*/
-.btnBootstrap-middle {
-  padding: 5px 19px;
-  font-size: 17.5px;
-  border-radius: var(--radius-sm);
-}
-
 .btnBootstrap-small {
   padding: 2px 6px;
   font-size: var(--font-xs);
   border-radius: var(--radius-sm);
   border: 0;
-}
-
-.btnBootstrap-large {
-  padding: 11px 19px;
-  font-size: 17.5px;
-  border-radius: var(--radius-sm);
 }
 
 .btnBootstrap {
@@ -1799,29 +1753,6 @@ i.DepGreen {
 .btnBootstrap-primary.disabled,
 .btnBootstrap-primary[disabled] {
   background-color: var(--color-primary-dark);
-}
-
-.btnBootstrap-black {
-  cursor: default;
-  color: var(--color-white);
-  text-shadow: 0 -1px 0 var(--color-background-overlay-light);
-  background-color: var(--color-text-tertiary);
-  background-repeat: repeat-x;
-  background-image: linear-gradient(to bottom, var(--color-text-tertiary), var(--color-text-tertiary));
-  border-left-color: var(--color-text-tertiary);
-  border-right-color: var(--color-text-tertiary);
-  border-top-color: var(--color-text-tertiary);
-  border-bottom-color: var(--color-text-tertiary);
-}
-
-.btnBootstrap-black:hover,
-.btnBootstrap-black:focus,
-.btnBootstrap-black:active,
-.btnBootstrap-black.active,
-.btnBootstrap-black.disabled,
-.btnBootstrap-black[disabled] {
-  color: var(--color-white);
-  background-color: var(--color-text-tertiary);
 }
 
 /* 链接式按钮 */
@@ -1985,130 +1916,6 @@ i.DepGreen {
   display: none;
 }
 
-/* button */
-.tgl {
-  display: none;
-}
-
-.tgl,
-.tgl:after,
-.tgl:before,
-.tgl *,
-.tgl *:after,
-.tgl *:before,
-.tgl + .tgl-btn {
-  box-sizing: border-box;
-}
-
-.tgl::selection,
-.tgl:after::selection,
-.tgl:before::selection,
-.tgl *::selection,
-.tgl *:after::selection,
-.tgl *:before::selection,
-.tgl + .tgl-btn::selection {
-  background: none;
-}
-
-.tgl + .tgl-btn {
-  position: relative;
-
-  display: block;
-
-  width: 46px;
-  height: 23px;
-
-  cursor: pointer;
-
-  outline: 0;
-}
-
-.tgl + .tgl-btn:after,
-.tgl + .tgl-btn:before {
-  position: relative;
-
-  display: block;
-
-  width: 21px;
-  height: 100%;
-
-  content: '';
-}
-
-.tgl + .tgl-btn:after {
-  left: 0;
-}
-
-.tgl + .tgl-btn:before {
-  display: none;
-}
-
-.tgl:checked + .tgl-btn:after {
-  left: 23px;
-}
-
-.tgl-light + .tgl-btn {
-  padding: 1px;
-
-  transition: all 0.4s ease;
-
-  border-radius: var(--radius-pill);
-  background: var(--color-border-primary);
-}
-
-.tgl-light + .tgl-btn:after {
-  transition: all 0.2s ease;
-
-  border-radius: 50%;
-  background: var(--color-background-primary);
-}
-
-.tgl-light:checked + .tgl-btn {
-  background: var(--color-success);
-}
-
-.tgl-light:checked + .tgl-btn:after {
-  transition: all 0.2s ease;
-
-  border-radius: 50%;
-  background: var(--color-background-primary);
-}
-
-.tgl-ios + .tgl-btn {
-  padding: 2px;
-
-  transition: all 0.4s ease;
-
-  border: 1px solid var(--color-border-secondary);
-  border-radius: var(--radius-pill);
-  background: var(--color-background-secondary);
-}
-
-.tgl-ios + .tgl-btn:after {
-  transition:
-    left 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275),
-    padding 0.3s ease,
-    margin 0.3s ease;
-
-  border-radius: var(--radius-pill);
-  background: var(--color-background-secondary);
-  box-shadow:
-    0 0 0 1px var(--color-overlay-ink-10),
-    0 4px 0 var(--color-overlay-ink-8);
-}
-
-.tgl-ios + .tgl-btn:active {
-  box-shadow: inset 0 0 0 2em var(--color-border-secondary);
-}
-
-.tgl-ios + .tgl-btn:active:after {
-  padding-right: 0.8em;
-}
-
-.tgl-ios:checked + .tgl-btn {
-  background: var(--color-task);
-}
-
 /* 刷新时白块 */
 body > object {
   width: 1px;
@@ -2146,11 +1953,6 @@ body > object {
 
 .nowrap {
   white-space: nowrap;
-}
-
-/* 强制显示五星红旗 */
-.iti__tw {
-  background-position: -1049px 0 !important;
 }
 
 .cursorDefault {
@@ -2196,20 +1998,8 @@ nav,
   box-shadow: var(--shadow-lg);
 }
 
-.z-depth-3 {
-  box-shadow: var(--shadow-xl);
-}
-
 .z-depth-4,
 .modal {
-  box-shadow: var(--shadow-xl);
-}
-
-.z-depth-5 {
-  box-shadow: var(--shadow-xl);
-}
-
-.z-depth-6 {
   box-shadow: var(--shadow-xl);
 }
 

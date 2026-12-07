@@ -3,7 +3,10 @@ import cx from 'classnames';
 import { Textarea } from 'ming-ui';
 import { getCheckAndOther } from '../../../core/utils';
 
-export default function OtherInput(props) {
+export default function OtherInput(props: {
+  options?: import('src/utils/controlTypes').ControlOption[] | undefined;
+  [key: string]: any;
+}) {
   const textRef = useRef<HTMLTextAreaElement | null>(null);
   const isOnCompositionRef = useRef(false);
 
@@ -28,7 +31,7 @@ export default function OtherInput(props) {
     }
   }, [value]);
 
-  const handleChange = (checkIds: string[], value) => {
+  const handleChange = (checkIds: string[], value: string) => {
     const newValues = checkIds.map(i => (i === 'other' && value ? `other:${value}` : i));
     onChange(JSON.stringify(newValues));
     changeValue(value);
@@ -37,11 +40,11 @@ export default function OtherInput(props) {
   const { checkIds, otherValue } = getCheckAndOther(value);
   if (fromFilter || (disabled && !otherValue)) return null;
 
-  const noDelOptions = options.filter(i => !i.isDeleted);
+  const noDelOptions = options!.filter(i => !i.isDeleted);
 
   const compositionOptions = {
     onCompositionStart: () => (isOnCompositionRef.current = true),
-    onCompositionEnd: event => {
+    onCompositionEnd: (event: React.CompositionEvent<HTMLTextAreaElement>) => {
       if (event.type === 'compositionend') {
         isOnCompositionRef.current = false;
       }
@@ -49,7 +52,7 @@ export default function OtherInput(props) {
       // 谷歌浏览器：compositionstart onChange compositionend
       // 火狐浏览器：compositionstart compositionend onChange
       if (window.isChrome) {
-        handleChange(checkIds, event.target.value.trim());
+        handleChange(checkIds, (event.target as HTMLTextAreaElement).value.trim());
       }
     },
   };

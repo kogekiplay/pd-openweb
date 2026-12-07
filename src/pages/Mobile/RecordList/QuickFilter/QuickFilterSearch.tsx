@@ -4,8 +4,10 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import { getGroupControlId } from 'src/utils/worksheet';
-import QuickFilter from './';
+import retryableComponent from 'src/utils/retryableComponent';
 import Search from './Search';
+
+const QuickFilter = retryableComponent(() => import('./index'));
 
 const SearchWrapper = styled.div`
   background-color: var(--color-background-secondary);
@@ -154,7 +156,7 @@ export default function QuickFilterSearch(props: {
         onMaskClick={handleOpenDrawer}
         onClose={handleOpenDrawer}
       >
-        {_.isEmpty(view) ? null : renderSidebar(view)}
+        {filters.visible && !_.isEmpty(view) && renderSidebar(view)}
       </Popup>
     </SearchWrapper>
   );

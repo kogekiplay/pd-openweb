@@ -38,7 +38,26 @@ const EmptyTag = styled.div`
   margin: 15px 0;
 `;
 
-export default function BarCodeWidgets(props) {
+interface BarcodeProps {
+  isCell?: boolean | undefined;
+  enumDefault?: number | undefined;
+  enumDefault2?: number | undefined;
+  dataSource?: string | undefined;
+  formData?: Parameters<typeof getBarCodeValue>[0]['data'] | null | undefined;
+  advancedSetting?:
+    | import('src/utils/controlTypes').FormControl['advancedSetting']
+    | { width?: string | number | undefined; faultrate?: string | undefined };
+  recordId?: string | undefined;
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  viewIdForPermit?: string | undefined;
+  viewId?: string | undefined;
+  isView?: boolean | undefined;
+  from?: number | undefined;
+  className?: string | undefined;
+}
+
+export default function BarCodeWidgets(props: BarcodeProps) {
   const {
     isCell,
     enumDefault,
@@ -58,13 +77,13 @@ export default function BarCodeWidgets(props) {
 
   const [value, setValue] = useState<string | undefined>('');
   const barIdRef = useRef<NodeJS.Timeout | null>(null);
-  const imgCodeRef = useRef(null);
+  const imgCodeRef = useRef<HTMLDivElement>(null);
 
-  const updateValue = data => {
+  const updateValue = (data: Parameters<typeof getBarCodeValue>[0]['data']) => {
     const newVal = getBarCodeValue({
       data,
       control: { enumDefault, enumDefault2, dataSource: parseDataSource(dataSource) },
-      codeInfo: { recordId, appId, worksheetId, viewId: viewId || viewIdForPermit },
+      codeInfo: { recordId, appId, worksheetId, viewId: viewId || viewIdForPermit } as Parameters<typeof getBarCodeValue>[0]['codeInfo'],
     });
 
     if (newVal !== value) {
@@ -80,7 +99,7 @@ export default function BarCodeWidgets(props) {
   };
 
   useEffect(() => {
-    updateValue(formData);
+    updateValue(formData!);
 
     return () => {
       if (barIdRef.current) {
@@ -90,18 +109,18 @@ export default function BarCodeWidgets(props) {
   }, []);
 
   useEffect(() => {
-    updateValue(formData);
+    updateValue(formData!);
   }, [formData, enumDefault2, enumDefault]);
 
-  const onPreview = e => {
+  const onPreview = (e: import('react').MouseEvent<HTMLElement>) => {
     e.stopPropagation();
-    const url = imgCodeRef.current?.childNodes[0] ? imgCodeRef.current.childNodes[0].src : '';
+    const url = imgCodeRef.current?.childNodes[0] ? (imgCodeRef.current!.childNodes[0] as HTMLImageElement).src : '';
     if (!url) return;
     previewAttachments(transformQiniuUrl(url, { disableDownload: true, ext: 'png', name: 'code.png', theme: 'light' }));
   };
 
-  const { width, faultrate } = advancedSetting || {};
-  const parseWidth = parseFloat(width);
+  const { width, faultrate } = (advancedSetting || {}) as { width?: string | number; faultrate?: string };
+  const parseWidth = parseFloat(width as string);
 
   if (!value) {
     return isCell ? (
@@ -132,7 +151,7 @@ export default function BarCodeWidgets(props) {
           content={value}
           width={parseWidth}
           height={parseWidth}
-          correctLevel={QRErrorCorrectLevel[faultrate]}
+          correctLevel={QRErrorCorrectLevel[faultrate as keyof typeof QRErrorCorrectLevel]}
         />
       )}
     </BarCodeWrap>

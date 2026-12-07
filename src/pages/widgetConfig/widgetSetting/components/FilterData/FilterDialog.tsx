@@ -18,7 +18,7 @@ import { getAdvanceSetting, isSingleRelateSheet } from '../../../util/setting';
 import EmptyRuleConfig from '../EmptyRuleConfig';
 import './FilterDialog.less';
 
-export default function FilterDialog(props) {
+export default function FilterDialog(props: { allControls?: FormControl[]; relationControls: (Omit<FormControl, 'id'> & { id?: string | null | undefined })[]; filters?: unknown; overlayClosable?: boolean | undefined; [key: string]: any }) {
   const {
     allowEmpty,
     supportGroup,
@@ -39,12 +39,12 @@ export default function FilterDialog(props) {
     sheetSwitchPermit = [],
     showEmptyRule = false,
     from,
-  }: { allControls: FormControl[]; relationControls: FormControl[]; [key: string]: any } = props;
+  } = props;
 
   const { sourceControlId = '', type = '' } = data;
   const originFilters = filterWireItems(filterSettings(props.filters || getAdvanceSetting(data, [filterKey])));
   const [filters, setFilters] = useState(originFilters);
-  const ruleRef = useRef(null);
+  const ruleRef = useRef<object | null>(null);
 
   const relateSheetList = filterControlsFromAll(
     allControls,
@@ -65,19 +65,19 @@ export default function FilterDialog(props) {
       overlayClosable={props.overlayClosable}
       onCancel={onClose}
       onOk={() => {
-        function formatCondition(condition) {
+        function formatCondition(condition: (typeof filters)[number]): object {
           if (condition.groupFilters) {
             return {
               ...condition,
-              groupFilters: condition.groupFilters.map(formatCondition),
+              groupFilters: (condition.groupFilters as typeof filters).map(formatCondition),
             };
           }
 
           const control = _.find(relationControls, column => condition.controlId === column.controlId) || {};
           // type为关联他表，type取sourceControlType的值 -1//无值, 通用方法转换redefineComplexControl
 
-          const conditionGroupKey = getTypeKey(redefineComplexControl(control).type);
-          const conditionGroupType = (CONTROL_FILTER_WHITELIST[conditionGroupKey] || {}).value;
+          const conditionGroupKey = getTypeKey(redefineComplexControl(control as FormControl).type);
+          const conditionGroupType = (CONTROL_FILTER_WHITELIST[conditionGroupKey!] || {}).value;
           const dataRangeInfo = fromCondition === 'subTotal' && conditionGroupKey === 'DATE' ? { dateRange: 18 } : {};
 
           const ruleConfig = showEmptyRule && ruleRef.current ? { emptyRule: ruleRef.current } : {};
@@ -137,7 +137,7 @@ export default function FilterDialog(props) {
           projectId={globalSheetInfo.projectId}
           appId={globalSheetInfo.appId}
           sheetSwitchPermit={sheetSwitchPermit}
-          columns={relationControls}
+          columns={relationControls as FormControl[]}
           conditions={filters}
           filterDept={type !== 29}
           currentColumns={currentColumns}
@@ -154,7 +154,7 @@ export default function FilterDialog(props) {
         />
 
         {showEmptyRule && (
-          <EmptyRuleConfig {...props} filters={filters} handleChange={value => (ruleRef.current = value)} />
+          <EmptyRuleConfig {...props} filters={filters} handleChange={(value: object | null) => (ruleRef.current = value)} />
         )}
 
         {!hideSupport && (

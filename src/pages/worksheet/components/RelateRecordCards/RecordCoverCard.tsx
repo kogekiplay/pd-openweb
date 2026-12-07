@@ -93,15 +93,15 @@ const ControlCon = styled.div`
   }
 `;
 
-function click(func) {
-  return e => {
+function click(func?: (...args: never[]) => void) {
+  return (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    func();
+    func!();
   };
 }
 
-export default function RecordCoverCard(props) {
+export default function RecordCoverCard(props: { controls?: (FormControl | undefined)[]; title?: string | undefined; [key: string]: any }) {
   const {
     className,
     hideTitle,
@@ -125,7 +125,7 @@ export default function RecordCoverCard(props) {
     isCharge,
     sheetSwitchPermit = [],
     onReplaceRecord = () => {},
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const isMobile = browserIsMobile();
   const [forceShowFullValue, setForceShowFullValue] = useState(false);
   const titleControl = _.find(parentControl.relationControls, { attribute: 1 });
@@ -150,7 +150,7 @@ export default function RecordCoverCard(props) {
       : _l('关联当前%0', sourceEntityName));
   const titleControlId = getTitleControlId(parentControl);
   const fullShowCard = containerWidth < 700;
-  const coverComp = cover && !!controls.length && (
+  const coverComp = cover && !!controls!.length && (
     <img
       className="cover"
       src={cover}
@@ -204,7 +204,7 @@ export default function RecordCoverCard(props) {
       )}
       <ControlCon
         style={{
-          ...(controls.length ? { paddingBottom: 10 } : {}),
+          ...(controls!.length ? { paddingBottom: 10 } : {}),
         }}
         small={containerWidth < 420}
       >
@@ -220,10 +220,10 @@ export default function RecordCoverCard(props) {
               key="title"
               title={title}
               style={{
-                marginBottom: controls.length ? 8 : 0,
+                marginBottom: controls!.length ? 8 : 0,
                 fontSize: get(recordCardStyle, 'recordTitleStyle.size') || '15px',
                 lineHeight:
-                  Math.floor(get(recordCardStyle, 'recordTitleStyle.size', '14px').replace(/[^\d]/g, '') * 1.3) + 'px',
+                  Math.floor((get(recordCardStyle, 'recordTitleStyle.size', '14px').replace(/[^\d]/g, '') as unknown as number) * 1.3) + 'px',
               }}
               titleStyle={get(recordCardStyle, 'recordTitleStyle.valueStyle', {})}
             >
@@ -245,7 +245,7 @@ export default function RecordCoverCard(props) {
             appId={appId}
             fullShowCard={fullShowCard}
             parentControl={parentControl}
-            controls={controls.filter(identity).filter(c => c.controlId !== titleControlId || hideTitle)}
+            controls={(controls as FormControl[]).filter(identity).filter(c => c.controlId !== titleControlId || hideTitle)}
             data={data}
             worksheetId={parentControl.dataSource}
             projectId={projectId}

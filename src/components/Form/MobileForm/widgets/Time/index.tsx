@@ -6,7 +6,12 @@ import { Icon, MobileDatePicker } from 'ming-ui';
 import { getDynamicValue } from '../../../core/formUtils';
 import { dateBoundaryValue } from '../../../core/formUtils/valueBoundary';
 
-const Time = props => {
+type TimeValue = string | Date | moment.Moment | null | undefined;
+const Time = (props: {
+  value?: TimeValue;
+  onChange: (value: TimeValue) => void;
+  [key: string]: any;
+}) => {
   const { value, controlName, formData, masterData, formDisabled, disabled, advancedSetting = {}, unit } = props;
   const timeInterval = parseInt(advancedSetting.timeinterval || '1');
   const currentMinute = moment().minute();
@@ -18,7 +23,7 @@ const Time = props => {
   const [minDate, setMinDate] = useState<string | null>(null);
   const [maxDate, setMaxDate] = useState<string | null>(null);
 
-  const onChange = value => {
+  const onChange = (value: TimeValue) => {
     const mode = unit === '6' ? 'HH:mm:ss' : 'HH:mm';
 
     if (value) {
@@ -28,7 +33,7 @@ const Time = props => {
     props.onChange(value);
   };
 
-  const formatValueToMoment = value => {
+  const formatValueToMoment = (value: TimeValue) => {
     const mode = unit === '6' ? 'HH:mm:ss' : 'HH:mm';
     return value ? (moment(value).year() ? moment(value) : moment(value, mode)) : '';
   };
@@ -95,8 +100,8 @@ const Time = props => {
           customHeader={controlName}
           isOpen={showTimePicker}
           value={currentValue || defaultValue}
-          min={minDate ? new Date(moment(minDate)) : new Date(1900, 1, 1, 0, 0, 0)}
-          max={maxDate ? new Date(moment(maxDate)) : new Date(2100, 12, 31, 23, 59, 59)}
+          min={minDate ? new Date(moment(minDate) as unknown as string) : new Date(1900, 1, 1, 0, 0, 0)}
+          max={maxDate ? new Date(moment(maxDate) as unknown as string) : new Date(2100, 12, 31, 23, 59, 59)}
           disabled={disabled}
           onClose={() => {
             setShowTimePicker(false);

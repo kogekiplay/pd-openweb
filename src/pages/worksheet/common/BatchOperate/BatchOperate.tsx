@@ -19,7 +19,7 @@ import { copyRow } from 'worksheet/controllers/record';
 import { canEditApp, canEditData, isHaveCharge } from 'worksheet/redux/actions/util';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
-import Buttons from 'src/pages/worksheet/common/recordInfo/RecordForm/CustomButtonsAutoWidth';
+import retryableComponent from 'src/utils/retryableComponent';
 import { emitter, getFilledRequestParams } from 'src/utils/common';
 import { checkCellIsEmpty } from 'src/utils/control';
 import type { FormControl, RecordRow } from 'src/utils/controlTypes';
@@ -32,6 +32,8 @@ import type { ExportListProps } from './ExportList';
 import PrintList from './PrintList';
 import SubButton from './SubButton';
 import './BatchOperate.less';
+
+const Buttons = retryableComponent(() => import('src/pages/worksheet/common/recordInfo/RecordForm/CustomButtonsAutoWidth'));
 
 const CancelTextContent = styled.div`
   display: flex;
@@ -99,10 +101,13 @@ class BatchOperate extends React.Component<any, any> {
   }
 
   override componentDidMount() {
-    const { onlyShowCustomButtons } = this.props;
+    const { appId, worksheetId, viewId, permission, updateViewPermission, onlyShowCustomButtons, selectedLength } = this.props;
     const selectedRow = this.props.selectedRows.length === 1 && this.props.selectedRows[0];
 
-    if (onlyShowCustomButtons) {
+    if (selectedLength && !onlyShowCustomButtons && _.isEmpty(permission)) {
+      updateViewPermission?.({ appId, worksheetId, viewId });
+    }
+    if (onlyShowCustomButtons || selectedLength) {
       this.loadCustomButtons(selectedRow ? selectedRow.rowid : undefined);
     }
   }
@@ -153,7 +158,7 @@ class BatchOperate extends React.Component<any, any> {
     }
   }
 
-  loadCustomButtons(rowId: string) {
+  loadCustomButtons(rowId?: string) {
     const { appId, worksheetId, viewId } = this.props;
     this.setState({
       customButtonLoading: true,
@@ -169,7 +174,9 @@ class BatchOperate extends React.Component<any, any> {
         viewId,
         rowId,
       });
-      this.getWorksheetBtnsAjax.then(data => {
+      const request = this.getWorksheetBtnsAjax;
+      request.then(data => {
+        if (this.unmounted || this.getWorksheetBtnsAjax !== request || this.props.viewId !== viewId || this.props.worksheetId !== worksheetId) return;
         this.setState({
           customButtonLoading: false,
           // 过滤已停用的按钮（status === 0）
@@ -181,6 +188,8 @@ class BatchOperate extends React.Component<any, any> {
                 (btn.writeObject === 1 && btn.writeType === 1)),
           ),
         });
+      }).catch(() => {
+        if (!this.unmounted && this.getWorksheetBtnsAjax === request) this.setState({ customButtonLoading: false });
       });
     }
   }
@@ -517,7 +526,7 @@ class BatchOperate extends React.Component<any, any> {
 
     function handleLock(isLock: boolean) {
       const hasAuthRowIds = selectedRows
-        .filter((item: RecordRow) => (item.allowdelete || item.allowDelete) && !(isLock ? item.sys_lock : false))
+        .filter((item: RecordRow) => (item.allowdelete || item['allowDelete']) && !(isLock ? item['sys_lock'] : false))
         .map(item => item.rowid);
 
       if (!allWorksheetIsSelected && !hasAuthRowIds.length) {
@@ -735,7 +744,7 @@ class BatchOperate extends React.Component<any, any> {
 
                   function handleDelete(thoroughDelete?: boolean) {
                     const hasAuthRowIds = selectedRows
-                      .filter((item: RecordRow) => (item.allowdelete || item.allowDelete) && !item.sys_lock)
+                      .filter((item: RecordRow) => (item.allowdelete || item['allowDelete']) && !item['sys_lock'])
                       .map(item => item.rowid);
 
                     if (!allWorksheetIsSelected && hasAuthRowIds.length === 0) {

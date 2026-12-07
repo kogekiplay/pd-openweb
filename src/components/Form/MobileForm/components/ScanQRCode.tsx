@@ -7,7 +7,6 @@ import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import { browserIsMobile } from 'src/utils/common';
 import { compatibleMDJS } from 'src/utils/project';
-import { bindFeishu, bindWeiXin, bindWxWork, handleTriggerEvent } from '../../core/authentication';
 
 const ErrorWrap = styled.div`
   justify-content: center;
@@ -133,14 +132,13 @@ export default class Widgets extends Component<any, any> {
     this.zxingComponent = null;
     this.zxingCodeReader = null;
   }
-  override componentDidMount() {
-    // if (window.isDingTalk || window.isWeLink || isWx || window.isWxWork || window.isFeiShu || window.customScan) {
-    //   return;
-    // }
-    // this.loadBuildInScan(false);
-  }
+  private scanRequest = 0;
+  private unmounted = false;
+
   override componentWillUnmount() {
-    this.clearQrcode();
+    this.unmounted = true;
+    this.scanRequest++;
+    void this.clearQrcode();
   }
   get formatsToSupport() {
     const { Html5QrcodeSupportedFormats } = this.qrCodeComponent;
@@ -222,30 +220,39 @@ export default class Widgets extends Component<any, any> {
     return undefined;
   };
   // 加载内置的扫码
-  loadBuildInScan = () => {
-    const { scantype } = this.props;
+  loadBuildInScan = async (request = this.scanRequest) => {
+    if (request !== this.scanRequest) return;
 
-    switch (scantype) {
-      case '2':
-        import('jsqr').then(data => {
-          this.jsQRComponent = data?.default;
+    try {
+      switch (this.props['scantype']) {
+        case '2': {
+          const { default: scanner } = await import('jsqr');
+          if (request !== this.scanRequest) return;
+          this.jsQRComponent = scanner;
           this.startJsQRCamera();
-        });
-        break;
-      case '1':
-        import('@zxing/library').then(data => {
-          this.zxingComponent = data;
+          break;
+        }
+        case '1': {
+          const scanner = await import('@zxing/library');
+          if (request !== this.scanRequest) return;
+          this.zxingComponent = scanner;
           this.startZxingLibraryCamera();
-        });
-        break;
-      default:
-        import('html5-qrcode').then(data => {
-          this.qrCodeComponent = data;
+          break;
+        }
+        default: {
+          const scanner = await import('html5-qrcode');
+          if (request !== this.scanRequest) return;
+          this.qrCodeComponent = scanner;
           this.handleScanQRCode();
-        });
+        }
+      }
+    } catch {
+      if (request === this.scanRequest) alert(_l('扫码异常'), 3);
     }
   };
   handleScanCode = () => {
+    const request = ++this.scanRequest;
+    const fallback = () => this.loadBuildInScan(request);
     // 嵌入第三方APP SDK扫码
     if (window.customScan && typeof window.customScan === 'function') {
       window.customScan({
@@ -278,30 +285,15 @@ export default class Widgets extends Component<any, any> {
         },
       },
       () => {
-        if (isWx) {
-          handleTriggerEvent(this.handleWxScanQRCode, bindWeiXin(projectId), errType => {
-            if (errType) {
-              this.loadBuildInScan();
-            }
-          });
-          return;
-        }
-
-        if (window.isWxWork) {
-          handleTriggerEvent(this.handleWxScanQRCode, bindWxWork(projectId), errType => {
-            if (errType) {
-              this.loadBuildInScan();
-            }
-          });
-          return;
-        }
-
-        if (window.isFeiShu) {
-          handleTriggerEvent(this.handleFeishuScanQRCode, bindFeishu(projectId), errType => {
-            if (errType) {
-              this.loadBuildInScan();
-            }
-          });
+        if (isWx || window.isWxWork || window.isFeiShu) {
+          void import('../../core/authentication').then(({ bindWeiXin, bindWxWork, bindFeishu, handleTriggerEvent }) => {
+            if (request !== this.scanRequest) return;
+            const isFeishu = !isWx && !window.isWxWork;
+            const bind = isWx ? bindWeiXin : window.isWxWork ? bindWxWork : bindFeishu;
+            handleTriggerEvent(isFeishu ? this.handleFeishuScanQRCode : this.handleWxScanQRCode, bind(projectId), errType => {
+              if (errType) void fallback();
+            });
+          }).catch(fallback);
           return;
         }
 
@@ -330,7 +322,7 @@ export default class Widgets extends Component<any, any> {
           return;
         }
 
-        this.loadBuildInScan();
+        void fallback();
       },
     );
   };
@@ -349,19 +341,23 @@ export default class Widgets extends Component<any, any> {
   handleScanQRCode = () => {
     if (this.disableEnvironment()) return;
 
+    const request = this.scanRequest;
     this.setState(
       {
         visible: true,
       },
       () => {
         setTimeout(() => {
+          if (request !== this.scanRequest) return;
           const { devices } = this.state;
 
           if (devices.length) {
             this.initQrcode();
           } else {
             this.getCameras().then(() => {
-              this.initQrcode();
+              if (request === this.scanRequest) this.initQrcode();
+            }).catch(() => {
+              if (request === this.scanRequest) this.setState({ isError: true });
             });
           }
         }, 300);
@@ -369,7 +365,9 @@ export default class Widgets extends Component<any, any> {
     );
   };
   handleClose = async () => {
+    const request = ++this.scanRequest;
     await this.clearQrcode();
+    if (request !== this.scanRequest) return;
 
     this.setState({
       visible: false,
@@ -458,12 +456,11 @@ export default class Widgets extends Component<any, any> {
   };
   getCameras() {
     const { Html5Qrcode } = this.qrCodeComponent;
-    return new Promise(reslove => {
-      Html5Qrcode.getCameras().then(devices => {
-        if (devices && devices.length) {
-          this.setState({ devices }, reslove);
-        }
-      });
+    const request = this.scanRequest;
+    return Html5Qrcode.getCameras().then(devices => {
+      if (request !== this.scanRequest) return undefined;
+      if (!devices.length) throw new Error('No cameras available');
+      return new Promise<void>(resolve => this.setState({ devices }, resolve));
     });
   }
   initQrcode() {
@@ -549,7 +546,7 @@ export default class Widgets extends Component<any, any> {
       this.stopZxing();
     }
 
-    this.setState({ isError: false, uploadFile: false, loadShadeRegion: false, cameraId: null });
+    if (!this.unmounted) this.setState({ isError: false, uploadFile: false, loadShadeRegion: false, cameraId: null });
   };
   waitForElementReady = (ref, errorMessage = '元素未挂载') => {
     return new Promise((resolve, reject) => {
@@ -595,13 +592,14 @@ export default class Widgets extends Component<any, any> {
   };
 
   initCamera = async video => {
+    const request = this.scanRequest;
     this.calculateBorderWidth(video);
 
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'environment' },
     });
 
-    if (!video || !this.state.visible) {
+    if (!video || request !== this.scanRequest || !this.state.visible) {
       stream.getTracks().forEach(track => track.stop());
       return;
     }
@@ -610,7 +608,7 @@ export default class Widgets extends Component<any, any> {
     video.setAttribute('playsinline', true); // iOS 兼容
     await video.play();
 
-    if (this.state.visible) {
+    if (request === this.scanRequest && this.state['visible']) {
       this.tick();
     }
   };

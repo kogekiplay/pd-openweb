@@ -7,8 +7,29 @@ import account from 'src/api/account';
 import fixedDataAjax from 'src/api/fixedData.js';
 import './index.less';
 
-export default class EditDetail extends React.Component<any, any> {
-  constructor(props) {
+interface BaseInfo {
+  fullname?: string;
+  birthdate?: string;
+  gender?: number;
+  companyName?: string;
+  profession?: string;
+  address?: string;
+}
+
+interface EditDetailProps {
+  baseInfo?: BaseInfo | undefined;
+  closeDialog: () => void;
+  updateValue: (value: BaseInfo) => void;
+}
+
+interface EditDetailState {
+  baseInfo: BaseInfo;
+  isError: boolean;
+  errTxtInfo: string[];
+}
+
+export default class EditDetail extends React.Component<EditDetailProps, EditDetailState> {
+  constructor(props: EditDetailProps) {
     super(props);
     this.state = {
       baseInfo: this.props.baseInfo || {},
@@ -17,7 +38,7 @@ export default class EditDetail extends React.Component<any, any> {
     };
   }
 
-  updateValue(key: string, value) {
+  updateValue<K extends keyof BaseInfo>(key: K, value: BaseInfo[K]) {
     this.setState(preState => ({
       baseInfo: {
         ...preState.baseInfo,

@@ -3,8 +3,10 @@ import _ from 'lodash';
 import { UserHead } from 'ming-ui';
 import Commenter from 'src/components/comment/commenter';
 
+type CommenterWithSourceTypes = typeof Commenter & { TYPES: { WORKSHEETROW: number; WORKSHEET: number } };
+
 export default class WorkSheetCommenter extends Component<any, any> {
-  commentRef = React.createRef();
+  commentRef = React.createRef<HTMLDivElement>();
   override render() {
     const {
       worksheet: { worksheetId, rowId, title, appId, name, appSectionId, viewId },
@@ -29,7 +31,7 @@ export default class WorkSheetCommenter extends Component<any, any> {
       placeholder: window.isPublicApp ? _l('预览模式下，不能参与讨论') : _l('发送讨论'),
       activePlaceholder: _l('输入@成员，按Ctrl+Enter快速发布'),
       sourceId: id,
-      sourceType: rowId ? Commenter.TYPES.WORKSHEETROW : Commenter.TYPES.WORKSHEET,
+      sourceType: rowId ? (Commenter as CommenterWithSourceTypes).TYPES.WORKSHEETROW : (Commenter as CommenterWithSourceTypes).TYPES.WORKSHEET,
       appId: rowId ? 'c8bc1b25-2bbe-4334-b1e3-be1b207f3126' : '1e31c859-1605-4d8d-b3be-437ff871f02d',
       fromAppId: appId,
       projectId,
@@ -50,7 +52,7 @@ export default class WorkSheetCommenter extends Component<any, any> {
       extendsId: `${appId || ''}|${viewId || ''}`,
       instanceId,
       workId,
-      onSubmit: discussion => {
+      onSubmit: (discussion: unknown) => {
         scrollToListTop();
         change({
           discussions: [discussion].concat(discussions),

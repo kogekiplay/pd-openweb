@@ -112,6 +112,9 @@ export const Wrap = styled.div`
         border-color: var(--color-primary);
         background: var(--color-background-primary);
       }
+      &:focus-visible {
+        box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+      }
     }
   }
   .pageMode {

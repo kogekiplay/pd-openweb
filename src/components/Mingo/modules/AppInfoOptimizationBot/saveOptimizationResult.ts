@@ -5,7 +5,7 @@ import type { AppOptimizationValue } from 'src/utils/sseTypes';
 const CUSTOM_ICON_BASE = 'https://fp1.mingdaoyun.cn/customIcon/';
 
 type OptimizationChange = Pick<AppOptimizationValue, 'name' | 'icon'>;
-type OptimizationMap = Record<string, OptimizationChange | undefined>;
+type OptimizationMap = Record<string, OptimizationChange | undefined> & { app?: OptimizationChange | undefined };
 interface TreeItem {
   id: string;
   name?: string | undefined;
@@ -148,7 +148,7 @@ export function saveOptimizationResult({
 }: SaveOptimizationParams) {
   const changes = buildChanges({ optimizedMap, selectedIds, editName, editIcon, isLine, treeData });
 
-  const changeMap = changes.reduce((map, item) => {
+  const changeMap = changes.reduce<Record<string, (typeof changes)[number]>>((map, item) => {
     map[item.id] = item;
     return map;
   }, {});
@@ -164,7 +164,7 @@ export function saveOptimizationResult({
   const appIconChanged = !!appIconCandidate && appIconCandidate !== appInfo.icon;
 
   const payload: BatchEditPayload = {
-    appId: appInfo.id || appInfo.appId,
+    appId: appInfo.id || (appInfo as GlobalAppInfo & { appId?: string }).appId,
     sections: sectionsPayload,
   };
 

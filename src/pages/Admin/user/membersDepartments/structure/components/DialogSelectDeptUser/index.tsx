@@ -6,8 +6,29 @@ import FunctionWrap from 'ming-ui/components/FunctionWrap';
 import departmentController from 'src/api/department';
 import './index.less';
 
-export default class SelectDeptUser extends Component<any, any> {
-  constructor(props) {
+type DepartmentUser = { accountId?: string | undefined; avatar?: string | undefined; fullname?: string | undefined; job?: string | undefined };
+interface Props {
+  projectId?: string | undefined;
+  departmentId?: string | undefined;
+  selectedUsersIds: (string | undefined)[];
+  visible?: boolean | undefined;
+  isUnique?: boolean | undefined;
+  maxCount?: number | undefined;
+  callback?: ((accounts: DepartmentUser[]) => void) | undefined;
+  onCancel?: (() => void) | undefined;
+}
+interface State {
+  pageIndex: number;
+  pageSize: number;
+  keywords: string;
+  selectedUsersIds: Props['selectedUsersIds'];
+  dataList: DepartmentUser[];
+  loading: boolean;
+  isMore?: boolean;
+}
+
+export default class SelectDeptUser extends Component<Props, State> {
+  constructor(props: Props) {
     super(props);
     this.state = {
       pageIndex: 1,
@@ -44,7 +65,7 @@ export default class SelectDeptUser extends Component<any, any> {
       });
   };
 
-  checkedCurrentUser = (checked: boolean, user) => {
+  checkedCurrentUser = (checked: boolean, user: DepartmentUser) => {
     const { isUnique, maxCount } = this.props;
     const { selectedUsersIds } = this.state;
     const copySelectedUsersIds = !checked
@@ -73,7 +94,7 @@ export default class SelectDeptUser extends Component<any, any> {
 
     const accounts = dataList.filter(item => _.includes(selectedUsersIds, item.accountId));
     callback(accounts);
-    onCancel();
+    onCancel!();
   };
 
   override render() {
@@ -134,4 +155,4 @@ export default class SelectDeptUser extends Component<any, any> {
   }
 }
 
-export const dialogSelectDeptUser = props => FunctionWrap(SelectDeptUser, { ...props });
+export const dialogSelectDeptUser = (props: Props) => FunctionWrap(SelectDeptUser, { ...props });

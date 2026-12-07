@@ -4,7 +4,14 @@ import { Dialog, Dropdown, Support } from 'ming-ui';
 import { SettingItem } from 'src/pages/widgetConfig/styled';
 import { pathCompletion } from 'src/utils/common';
 
-export default function EncryptSettingDialog(props) {
+export default function EncryptSettingDialog(props: {
+  data?: { encryId?: string | undefined } | undefined;
+  encryData?: { state: number; isDefault?: boolean | undefined; value?: string | undefined; text?: string | undefined }[] | undefined;
+  isDeleteRule?: boolean | '' | undefined;
+  globalSheetInfo?: { projectId?: string | undefined } | undefined;
+  onCancel: () => void;
+  onChange: (value: { encryId?: string | undefined }) => void;
+}) {
   const { data = {}, encryData = [], isDeleteRule, globalSheetInfo: { projectId } = {}, onCancel, onChange } = props;
   const { encryId = '' } = data;
   const [{ oldRule, newRule }, setRule] = useSetState({
@@ -15,7 +22,7 @@ export default function EncryptSettingDialog(props) {
         'value',
       ) ||
       '',
-    newRule: '',
+    newRule: '' as string | undefined,
   });
 
   const EmptyContent = (
@@ -54,13 +61,13 @@ export default function EncryptSettingDialog(props) {
         <Dropdown
           border
           isAppendToBody
-          disabled={encryId}
+          disabled={encryId as unknown as boolean}
           value={isDeleteRule ? undefined : oldRule || undefined}
           placeholder={isDeleteRule ? <span className="Red">{_l('规则已删除')}</span> : _l('请选择')}
           noData={EmptyContent}
           data={encryId ? encryData : encryData.filter(i => i.state === 1)}
           onChange={value => {
-            setRule({ oldRule: value });
+            setRule({ oldRule: value! });
           }}
         />
       </SettingItem>

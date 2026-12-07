@@ -5,11 +5,32 @@ import { Dropdown } from 'ming-ui';
 import { OPERATION_TYPE } from '../../../enum';
 import SingleControlValue from '../SingleControlValue';
 
-export default props => {
+type ProcessControl = import('src/utils/controlTypes').FormControl & { sourceEntityName?: string | undefined };
+interface OperationField {
+  fieldId?: string;
+  type?: number;
+}
+interface OperationDetails {
+  fields?: OperationField[];
+  controls?: ProcessControl[];
+  selectNodeId?: string;
+  formulaMap?: object;
+}
+interface ProcessDetailsProps {
+  data: OperationDetails & { controls: ProcessControl[]; flowNodeMap?: Record<number, OperationDetails> };
+  getNodeDetail: (data: object) => void;
+  updateSource: (data: object, done?: () => void) => void;
+  companyId?: string | undefined;
+  processId?: string | undefined;
+  relationId?: string | undefined;
+  selectNodeId?: string | undefined;
+}
+
+export default (props: ProcessDetailsProps) => {
   const { data, getNodeDetail, updateSource } = props;
   const fieldId = ((data.fields || [])[0] || {}).fieldId || '';
-  const item = data.controls.find(({ controlId }: { controlId?: string; [key: string]: any }) => controlId === fieldId);
-  const list = data.controls.map(({ controlId, controlName, sourceEntityName }: { controlId?: string; [key: string]: any }) => ({
+  const item = data.controls.find(({ controlId }) => controlId === fieldId);
+  const list = data.controls.map<{ text: import('react').ReactNode; value: string | undefined }>(({ controlId, controlName, sourceEntityName }) => ({
     text: (
       <span>
         {controlName}
@@ -44,8 +65,8 @@ export default props => {
               ? () => <span className="errorColor">{_l('字段不存在或已删除')}</span>
               : () => (
                   <span>
-                    {item.controlName}
-                    <span className="textSecondary">（{_l('关联表“%0”', item.sourceEntityName)}）</span>
+                    {item!.controlName}
+                    <span className="textSecondary">（{_l('关联表“%0”', item!.sourceEntityName)}）</span>
                   </span>
                 )
         }
@@ -61,7 +82,7 @@ export default props => {
       />
 
       {(detailSource.fields || []).map((item, i) => {
-        const singleObj = _.find(detailSource.controls, obj => obj.controlId === item.fieldId) || {};
+        const singleObj = _.find(detailSource.controls, (obj: ProcessControl) => obj.controlId === item.fieldId) || {};
         const { controlName, sourceEntityName } = singleObj;
 
         if (item.type === 29) return null;
@@ -93,13 +114,13 @@ export default props => {
               formulaMap={detailSource.formulaMap}
               fields={detailSource.fields}
               showCurrent
-              updateSource={(obj, callback = () => {}) =>
+              updateSource={(obj: object, callback = () => {}) =>
                 updateSource(
                   {
                     flowNodeMap: Object.assign({}, data.flowNodeMap, {
                       [OPERATION_TYPE.GET_OPERATION]: Object.assign(
                         {},
-                        data.flowNodeMap[OPERATION_TYPE.GET_OPERATION],
+                        data.flowNodeMap![OPERATION_TYPE.GET_OPERATION],
                         obj,
                       ),
                     }),

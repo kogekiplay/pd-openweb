@@ -2,8 +2,22 @@ import { Component, Fragment } from 'react';
 import account from 'src/api/account';
 import { pathCompletion } from 'src/utils/common';
 
-export default class InvitationList extends Component<any, any> {
-  renderOption(item) {
+interface Invitation {
+  status?: number | undefined;
+  projectId?: string | undefined;
+  token?: string | undefined;
+  companyName?: string | undefined;
+}
+
+interface Props {
+  list?: Invitation[] | undefined;
+  updateAuthCount: () => void;
+  existUserNotice: (status: number) => void;
+  closeDialog: () => void;
+}
+
+export default class InvitationList extends Component<Props> {
+  renderOption(item: Invitation) {
     switch (item.status) {
       case 0:
         return <li className="Left LineHeight25 TxtLeft mLeft20">{_l('已加入')}</li>;
@@ -37,7 +51,7 @@ export default class InvitationList extends Component<any, any> {
     }
   }
 
-  handleAdd(item) {
+  handleAdd(item: Invitation) {
     this.props.updateAuthCount();
     const { projectId, token } = item;
     account.checkJoinProjectByTokenWithCard({ projectId, token }).then(data => {
@@ -58,7 +72,7 @@ export default class InvitationList extends Component<any, any> {
     });
   }
 
-  handleCancel(item) {
+  handleCancel(item: Invitation) {
     this.props.updateAuthCount();
     const { projectId, token } = item;
     account.refuseJoin({ projectId, token }).then(result => {

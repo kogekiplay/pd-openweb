@@ -9,15 +9,17 @@ import styled from 'styled-components';
 import { Textarea } from 'ming-ui';
 import { WORKSHEETTABLE_FROM_MODULE } from 'worksheet/constants/enum';
 import { formatControlToServer } from 'src/components/Form/core/utils';
-import Checkbox from 'src/components/Form/DesktopForm/widgets/Checkbox';
-import Dropdown from 'src/components/Form/DesktopForm/widgets/Dropdown';
-import Radio from 'src/components/Form/DesktopForm/widgets/Radio';
 import { isKeyBoardInputChar } from 'src/utils/common';
 import { getSelectedOptions } from 'src/utils/control';
 import { getOptionChipStyle } from 'src/utils/optionColor';
 import EditableCellCon from '../EditableCellCon';
 import CellErrorTips from './comps/CellErrorTip';
 import { FROM } from './enum';
+import retryableComponent from 'src/utils/retryableComponent';
+
+const Checkbox = retryableComponent(() => import('src/components/Form/DesktopForm/widgets/Checkbox'));
+const Dropdown = retryableComponent(() => import('src/components/Form/DesktopForm/widgets/Dropdown'));
+const Radio = retryableComponent(() => import('src/components/Form/DesktopForm/widgets/Radio'));
 
 const OtherOptionCon = styled.div`
   background: var(--color-background-primary);

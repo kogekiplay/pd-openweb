@@ -19,6 +19,17 @@ import {
   HAS_VERITY_CONTROL,
 } from './configs';
 
+type PortalControl = import('src/utils/controlTypes').FormControl & { type: number };
+
+interface PortalSettingDialogProps {
+  data?: PortalControl | undefined;
+  allControls: import('src/utils/controlTypes').FormControl[];
+  globalSheetInfo?: object | undefined;
+  from?: string | undefined;
+  onClose: () => void;
+  onOk: (data: PortalControl) => void;
+}
+
 const PortalWrap = styled.div`
   & > div:first-child {
     margin-top: 0 !important;
@@ -30,15 +41,15 @@ const PortalWrap = styled.div`
 `;
 
 // 参数data(单个控件详情),globalSheetInfo（appId、groupId、name、projectId、worksheetId）
-export default class PortalSettingDialog extends Component<any, any> {
-  constructor(props) {
+export default class PortalSettingDialog extends Component<PortalSettingDialogProps, { data: PortalControl | undefined }> {
+  constructor(props: PortalSettingDialogProps) {
     super(props);
     this.state = {
       data: props.data,
     };
   }
 
-  onChange = value => {
+  onChange = (value: Partial<import('src/utils/controlTypes').FormControl>) => {
     this.setState({
       data: Object.assign({}, this.state.data, value),
     });
@@ -46,11 +57,13 @@ export default class PortalSettingDialog extends Component<any, any> {
 
   override render() {
     const { onClose, onOk, globalSheetInfo, from, allControls } = this.props;
-    const { data = {} } = this.state;
+    const { data = {} as PortalControl } = this.state;
     const { type } = data;
     const ENUM_TYPE = enumWidgetType[type];
     const allProps = { data, onChange: this.onChange, globalSheetInfo, from, allControls };
-    const SettingComponent = Settings[ENUM_TYPE];
+    const SettingComponent = Settings[ENUM_TYPE as keyof typeof Settings] as import('react').ComponentType<
+      typeof allProps & { className?: string; fromPortal?: boolean }
+    >;
     const { icon, widgetName } = getWidgetInfo(type);
     return (
       <Dialog

@@ -14,7 +14,14 @@ export function ToggleHeader({ open, title, count, onClick }: { title?: string; 
   );
 }
 
-export function RecordClickAction({ open, show, clicktype, clickcid, worksheetControls, updateViewSet }) {
+export function RecordClickAction({ open, show, clicktype, clickcid, worksheetControls, updateViewSet }: {
+  open?: boolean | undefined;
+  show?: boolean | undefined;
+  clicktype?: string | undefined;
+  clickcid?: string | undefined;
+  worksheetControls?: import('src/utils/controlTypes').FormControl[] | undefined;
+  updateViewSet: (setting: { clicktype?: string | undefined; clickcid?: string | undefined }) => void;
+}) {
   if (!show || !open) {
     return null;
   }
@@ -48,7 +55,7 @@ export function RecordClickAction({ open, show, clicktype, clickcid, worksheetCo
             border
             isAppendToBody
             data={(worksheetControls || [])
-              .filter(o => [1, 2].includes(o.type) && !ALL_SYS.includes(o.controlId))
+              .filter(o => [1, 2].includes(o.type!) && !ALL_SYS.includes(o.controlId!))
               .map(o => ({ value: o.controlId, text: o.controlName }))}
           />
         </React.Fragment>

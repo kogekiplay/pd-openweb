@@ -98,7 +98,7 @@ const JSX_ATTRS = [
   'readOnly',
 ].map(label => ({ label, type: 'property' }));
 
-function reactCompletionSource(context) {
+function reactCompletionSource(context: import('@codemirror/autocomplete').CompletionContext) {
   const word = context.matchBefore(/[\w.]*/);
 
   if (!word) return null;
@@ -217,7 +217,7 @@ const Con = styled.div`
 
 const MAX_KB = 64;
 
-const CodeEditor = ({ value = '', onChange = () => {} }) => {
+const CodeEditor = ({ value = '', onChange = () => {} }: { value?: string | undefined; onChange?: ((value: string) => void) | undefined }) => {
   const conRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<import('@codemirror/view').EditorView>(null);
   // onChange 每次渲染都可能是新函数，而 CM6 的扩展只在建 view 时装一次，

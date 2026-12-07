@@ -15,18 +15,25 @@ import {
 import SelectSheetDropDown from '../SelectSheetDropdown';
 import './index.less';
 
-const FieldConfig = ({ attachmentEnhancedTip }) => {
-  const { state, dispatch } = useCreateKnowledgeStore();
+const FieldConfig = ({ attachmentEnhancedTip }: { attachmentEnhancedTip?: boolean | undefined }) => {
+  const { state, dispatch } = useCreateKnowledgeStore() as {
+    state: {
+      appId: string;
+      projectId: string;
+      selectedWorksheetList: Array<{ worksheetId: string; worksheetName?: string; [key: string]: unknown }>;
+    };
+    dispatch: (...args: unknown[]) => void;
+  };
   const { appId, projectId, selectedWorksheetList } = state;
   const hasInitExpanded = useRef(false);
 
-  const [expandedKey, setExpandedKey] = useState(null);
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (hasInitExpanded.current) return;
     if (!selectedWorksheetList.length) return;
 
-    setExpandedKey(selectedWorksheetList[0].worksheetId);
+    setExpandedKey(selectedWorksheetList[0]!.worksheetId);
     hasInitExpanded.current = true;
   }, [selectedWorksheetList]);
 
@@ -55,7 +62,7 @@ const FieldConfig = ({ attachmentEnhancedTip }) => {
   };
 
   const handleRemoveSelectedWorksheet = ({ worksheetId }: { worksheetId?: string; [key: string]: any }) => {
-    removeSelectedWorksheet(dispatch, worksheetId);
+    removeSelectedWorksheet(dispatch, worksheetId!);
   };
 
   return (

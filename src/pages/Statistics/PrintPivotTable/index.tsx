@@ -2,7 +2,7 @@ import _ from 'lodash';
 import Chart from 'statistics/Card';
 import './index.less';
 
-const getPrintDelay = result => {
+const getPrintDelay = (result: unknown) => {
   const rowCount = _.get(result, 'data.data[0].data.length') || 0;
   const columnCount = _.get(result, 'data.data.length') || 0;
   const delay = window.isWindows ? 2.5 : 2;
@@ -10,10 +10,14 @@ const getPrintDelay = result => {
   return Math.min(Math.max(rowCount * delay, columnCount * delay, minDelay), 5000);
 };
 
-const PrintPivotTable = props => {
+interface PrintPivotTableProps {
+  match?: { params?: { reportId: string; themeColor: string } } | undefined;
+}
+
+const PrintPivotTable = (props: PrintPivotTableProps) => {
   const { match = {} } = props;
   const { params } = match;
-  const { reportId, themeColor } = params;
+  const { reportId, themeColor } = params!;
   return (
     <Chart
       report={{ id: reportId }}
@@ -21,10 +25,10 @@ const PrintPivotTable = props => {
       needEnlarge={false}
       needTimingRefresh={false}
       needRefresh={false}
-      onLoad={result => {
+      onLoad={(result: { name: string }) => {
         document.title = result.name;
         setTimeout(() => {
-          document.querySelector('#containerWrapper').classList.add('print');
+          document.querySelector('#containerWrapper')!.classList.add('print');
           window.print();
         }, getPrintDelay(result));
       }}

@@ -814,7 +814,7 @@ const GroupFilterList = props => {
     <div className={`groupFilterContainer ${className}`} style={style}>
       {showSearch && (
         <div className="searchBar flexRow">
-          <i className="icon icon-search Font17"></i>
+          <Icon icon="search" className="Font17" />
           <Input
             value={searchValue}
             placeholder={_l('搜索')}

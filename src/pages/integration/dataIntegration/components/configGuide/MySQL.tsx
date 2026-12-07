@@ -1,19 +1,19 @@
 import './index.less';
 
-export default function MySQLGuide(props) {
+export default function MySQLGuide(props: { type?: string | undefined }) {
   const { type } = props;
   return type === 'source' ? (
     <div className="guideContent">
       <p>{_l('你可以把 MySQL 数据库的数据通过系统实时同步到工作表或者其它数据目的地。')}</p>
       <h5>{_l('先决条件')}</h5>
       <ul>
-        <li className="pointer textUnderline" onClick={() => document.getElementById('versionId').scrollIntoView()}>
+        <li className="pointer textUnderline" onClick={() => document.getElementById('versionId')!.scrollIntoView()}>
           {_l('支持MySQL的版本:')} 5.6, 5.7, 8.0.x
         </li>
-        <li className="pointer textUnderline" onClick={() => document.getElementById('binLogId').scrollIntoView()}>
+        <li className="pointer textUnderline" onClick={() => document.getElementById('binLogId')!.scrollIntoView()}>
           {_l('需要开启Binlog并设置为ROW模式')}
         </li>
-        <li className="pointer textUnderline" onClick={() => document.getElementById('authId').scrollIntoView()}>
+        <li className="pointer textUnderline" onClick={() => document.getElementById('authId')!.scrollIntoView()}>
           {_l('授权MySQL账户对应的权限')}
         </li>
         <li>{_l('确保数据库可以与数据集成通信')}</li>

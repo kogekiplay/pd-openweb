@@ -6,10 +6,12 @@ import PropTypes from 'prop-types';
 import Trigger from '@rc-component/trigger';
 import ClickAway from 'ming-ui/components/ClickAway';
 import { WORKSHEETTABLE_FROM_MODULE } from 'worksheet/constants/enum';
-import TimePicker from 'src/components/Form/DesktopForm/widgets/Time';
+import retryableComponent from 'src/utils/retryableComponent';
 import { renderText } from 'src/utils/control';
 import EditableCellCon from '../EditableCellCon';
 import CellErrorTips from './comps/CellErrorTip';
+
+const TimePicker = retryableComponent(() => import('src/components/Form/DesktopForm/widgets/Time'));
 
 type DateCellProps = Record<string, any> & { cell: { value?: string } };
 

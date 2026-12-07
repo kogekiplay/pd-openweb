@@ -1,8 +1,13 @@
 import _ from 'lodash';
 
-const enumObj = obj => {
-  _.keys(obj).forEach(key => (obj[obj[key]] = key));
-  return obj;
+type BillingEnum<T> = T & {
+  // Preserve the caller contract for dynamic reverse lookups from API values.
+  [value: number]: any;
+};
+
+const enumObj = <T extends Record<string, number>>(obj: T): BillingEnum<T> => {
+  _.keys(obj).forEach(key => ((obj as T & Record<number, string>)[obj[key]!] = key));
+  return obj as BillingEnum<T>;
 };
 
 export const orderRecordType = enumObj({
@@ -120,7 +125,7 @@ export const orderRecordText: Record<string, string> = {
 };
 
 export const orderRecordStatusDropdownData = [{ value: 0, text: _l('全部') }].concat(
-  _.keys(orderRecordStatus).map(item => ({ value: orderRecordStatus[item], text: orderRecordText[item] })),
+  _.keys(orderRecordStatus).map(item => ({ value: orderRecordStatus[item]!, text: orderRecordText[item]! })),
 );
 
 export const enumOrderRecordStatus = enumObj(orderRecordStatus);
@@ -132,11 +137,11 @@ export const RECHARGE_RECORD_TYPE = [1, 15, 20, 24, 27, 29, 31, 30, 32, 33, 36, 
 
 // 支付记录类型
 export const orderRecordPaidTypeDropdownData = [{ value: 0, text: _l('全部') }].concat(
-  PAID_RECORD_TYPE.map(item => ({ value: item, text: orderTypeText[orderRecordType[item]] })),
+  PAID_RECORD_TYPE.map(item => ({ value: item, text: orderTypeText[orderRecordType[item]]! })),
 );
 // 扣费记录类型
 export const orderRecordRechargeTypeDropdownData = [{ value: 0, text: _l('全部') }].concat(
-  RECHARGE_RECORD_TYPE.map(item => ({ value: item, text: orderTypeText[orderRecordType[item]] })),
+  RECHARGE_RECORD_TYPE.map(item => ({ value: item, text: orderTypeText[orderRecordType[item]]! })),
 );
 
 export const invoiceConfig = [
@@ -157,7 +162,15 @@ export const invoiceConfig = [
   { key: 'fax', text: _l('传真') },
 ];
 
-export const applyInvoiceConfig = [
+interface InvoiceField {
+  key: string;
+  text: string;
+  verify?: RegExp;
+  half?: boolean;
+  require?: boolean;
+}
+
+export const applyInvoiceConfig: InvoiceField[] = [
   { key: 'companyName', text: _l('发票抬头') },
   { key: 'price', text: _l('发票金额') },
   { key: 'taxNumber', text: _l('税务登记号') },

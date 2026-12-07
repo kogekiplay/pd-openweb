@@ -13,7 +13,27 @@ import ConnectSet from './ConnectSet';
 
 const Wrap = styled.div``;
 
-export default function Info(props) {
+interface ConnectInfoProps {
+  onChangeSate: Function;
+  getInfo: (id?: string) => void;
+  getDetailInfo: (id?: string) => void;
+  setDefaultFlowNode: (node: object) => void;
+  connectData: { id?: string; name?: string; icon?: string; type?: number; hasAuth?: boolean; apks?: unknown[] };
+  nodeInfo: { startEventId?: string };
+  apkCount?: number | undefined;
+  loading?: boolean | undefined;
+  tab: number;
+  apiList: unknown[];
+  isConnectOwner?: boolean | undefined;
+  introduce?: string | undefined;
+  controls: unknown[];
+  hasManageAuth?: boolean | undefined;
+  currentProjectId: string;
+  actionId?: string | undefined;
+  authType?: number | undefined;
+}
+
+export default function Info(props: ConnectInfoProps) {
   const { onChangeSate, getInfo, getDetailInfo, setDefaultFlowNode } = props;
   const [
     {
@@ -106,7 +126,7 @@ export default function Info(props) {
   };
 
   //修改使用说明
-  const updateIntroduce = introduce => {
+  const updateIntroduce = (introduce: string) => {
     packageVersionAjax
       .update(
         {
@@ -150,7 +170,7 @@ export default function Info(props) {
               });
             }}
             controls={controls}
-            updateIntroduce={value => updateIntroduce(value)}
+            updateIntroduce={(value: string) => updateIntroduce(value)}
             introduce={introduce}
             connectId={connectData.id}
             connectType={connectData.type}
@@ -173,7 +193,7 @@ export default function Info(props) {
             }
             connectType={connectData.type}
             apiList={apiList}
-            updateList={apiList => {
+            updateList={(apiList: unknown[]) => {
               onChangeSate({ apiCount: apiList.length, apiList: apiList });
             }}
             apkCount={props.apkCount}

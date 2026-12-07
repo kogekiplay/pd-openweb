@@ -10,29 +10,21 @@ const SearchCom = styled.div`
   border-radius: var(--radius-pill);
   padding: 10px 10px 10px var(--space-3);
   .searchWrap {
-    height: 32px;
+    height: 36px;
     background-color: var(--color-background-primary);
     border-radius: var(--radius-pill);
     padding: var(--space-2) 14px;
   }
   .filterWrap {
     position: relative;
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     display: flex;
     justify-content: center;
     align-items: center;
     background: var(--color-background-primary);
     border-radius: 50%;
     margin-left: 10px;
-    &::after {
-      content: '';
-      position: absolute;
-      top: -4px;
-      right: -4px;
-      bottom: -4px;
-      left: -4px;
-    }
   }
 `;
 
@@ -49,8 +41,8 @@ const AppContent = styled.div`
   display: flex;
   flex-direction: column;
   background: var(--color-background-primary);
-  padding: calc(18px + env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px)
-    calc(10px + env(safe-area-inset-bottom, 0px)) var(--space-4);
+  padding: calc(18px + env(safe-area-inset-top, 0px)) max(0px, env(safe-area-inset-right, 0px))
+    calc(10px + env(safe-area-inset-bottom, 0px)) max(var(--space-4), env(safe-area-inset-left, 0px));
   box-sizing: border-box;
   border-radius: var(--radius-lg) 0 0 var(--radius-lg);
   .closeIcon {

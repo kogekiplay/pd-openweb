@@ -6,9 +6,15 @@ import { formatFiltersGroup } from 'src/pages/customPage/components/editWidget/f
 import { View } from 'src/pages/customPage/components/editWidget/view/Preview';
 import type { RootState } from 'src/redux/types';
 
-const emptyArray = [];
+const emptyArray: never[] = [];
 
-function ViewContent(props) {
+function ViewContent(props: {
+  setting: { id?: string; tabId?: string; config?: { objectId?: string } };
+  filtersGroup: Parameters<typeof formatFiltersGroup>[1];
+  loadFilterComponentCount: number;
+  filterComponents: RootState['mobile']['filterComponents'];
+  [key: string]: any;
+}) {
   const { setting, filterComponents, loadFilterComponentCount } = props;
   const objectId = _.get(setting, 'config.objectId');
   const filtersGroup = formatFiltersGroup(objectId, props.filtersGroup);
@@ -70,8 +76,8 @@ function ViewContent(props) {
   const isClickSearch = !!filterComponents
     .map(data => {
       const { filters, advancedSetting } = data;
-      const result = _.find(filters, { objectId });
-      return result && advancedSetting.clicksearch === '1';
+      const result = _.find(filters as { objectId?: string }[], { objectId });
+      return result && (advancedSetting as { clicksearch?: string }).clicksearch === '1';
     })
     .filter(n => n).length;
 

@@ -3,13 +3,22 @@ import _ from 'lodash';
 import { Radio } from 'ming-ui';
 import { FindResult, SelectNodeObject, SingleControlValue } from '../components';
 
-export default props => {
+type RefundField = { fieldId: string; fieldValue: string; fieldValueId?: string; nodeId?: string };
+export default (props: {
+  data: { fields: RefundField[]; flowNodeList?: ApiPayload; selectNodeId?: string; selectNodeObj?: ApiPayload; controls?: ApiPayload; formulaMap?: ApiPayload; appType?: number; executeType?: number };
+  SelectNodeObjectChange: (...args: never[]) => void;
+  updateSource: (data: { fields: RefundField[] }) => void;
+  companyId?: string | undefined;
+  relationId?: string | undefined;
+  processId?: string | undefined;
+  selectNodeId?: string | undefined;
+}) => {
   const { data, SelectNodeObjectChange, updateSource } = props;
   const REFUND_TYPES = [
     { text: _l('全额退款'), desc: _l('系统将退还该订单已支付的全部金额'), value: '1' },
     { text: _l('部分退款'), desc: _l('部分退款金额(动态值)不得大于订单实付金额'), value: '2' },
   ];
-  const refundType = data.fields.find(o => o.fieldId === 'refundType').fieldValue;
+  const refundType = data.fields.find(o => o.fieldId === 'refundType')!.fieldValue;
 
   return (
     <Fragment>
@@ -73,7 +82,7 @@ export default props => {
         </div>
       )}
 
-      <FindResult appType={data.appType} executeType={data.executeType} updateSource={updateSource} />
+      <FindResult {...({ appType: data.appType, executeType: data.executeType, updateSource: updateSource } as React.ComponentProps<typeof FindResult>)} />
     </Fragment>
   );
 };

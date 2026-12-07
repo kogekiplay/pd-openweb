@@ -7,12 +7,16 @@ const DEFAULT_MAP_STYLE = {
   minHeight: 300,
 };
 
-function StaticMap({ location, mapStyle, onError }) {
-  const containerRef = useRef(null);
+function StaticMap({ location, mapStyle, onError }: {
+  location?: { x?: number | undefined; y?: number | undefined } | undefined;
+  mapStyle?: React.CSSProperties | undefined;
+  onError?: (() => void) | undefined;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const hasReportedErrorRef = useRef(false);
   const [size, setSize] = useState({ width: 0, height: 0 });
 
-  const updateSize = useCallback(container => {
+  const updateSize = useCallback((container: HTMLDivElement | null) => {
     if (!container) return;
 
     const width = container.clientWidth;
@@ -26,7 +30,7 @@ function StaticMap({ location, mapStyle, onError }) {
   }, []);
 
   const setContainerRef = useCallback(
-    container => {
+    (container: HTMLDivElement | null) => {
       containerRef.current = container;
       updateSize(container);
     },
@@ -57,7 +61,7 @@ function StaticMap({ location, mapStyle, onError }) {
   }, [updateSize]);
 
   const { x, y } = location || {};
-  const src = getStaticMapUrl({ x, y, ...size });
+  const src = getStaticMapUrl({ x, y, ...size } as Parameters<typeof getStaticMapUrl>[0]);
   const hasSize = size.width > 0 && size.height > 0;
 
   useEffect(() => {

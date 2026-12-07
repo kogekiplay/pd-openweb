@@ -292,7 +292,8 @@ stubs['ming-ui/antd-components'] = { Tooltip: 'tooltip' };
 const field = load<{ default: (props: object) => Node }>(path.join(root, 'components/OtherField.tsx'));
 const beforeDelete = emitted.length;
 const stale = field.default({ ...props, data: { type: 6 }, controls: fields, globalSheetInfo: {}, item: { cid: 'stale' }, dynamicValue: [{ cid: 'number' }] });
-const close = find(stale, 'i');
+const close = find(stale, 'icon');
+assert.equal(close?.props['icon'], 'close');
 invoke(close, 'onClick', { stopPropagation: noOp });
 assert.equal(emitted.length, beforeDelete, 'a stale field must not splice the last configured source');
 for (const name of ['TextInput.tsx', 'ArrayInput.tsx']) {

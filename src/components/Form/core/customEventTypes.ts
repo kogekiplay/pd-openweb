@@ -146,6 +146,48 @@ function isEventEntry(value: unknown): value is CustomEventEntry {
 export function decodeCustomEventEntries(value: unknown): CustomEventEntry[] {
   return Array.isArray(value) ? value.filter(isEventEntry) : [];
 }
+const pendingEvents = new WeakMap<object, Map<string, number>>();
+
+export function dispatchCustomEvents(
+  props: CustomEventProps,
+  run: (event: CustomEventEntry) => Promise<void>,
+  owner: object = props.checkEventComplete,
+) {
+  const { triggerType, renderData = [], checkEventComplete, isRecordLock } = props;
+  const shared = window.shareState;
+  if (isRecordLock || shared?.isPublicRecord || shared?.isPublicView || shared?.isPublicPage ||
+      shared?.isPublicQuery || shared?.isPublicPrint) return;
+
+  // Hide events must not run when submitting a field that was visible.
+  if (triggerType === '3' && renderData.find(control => control.controlId === props.controlId)?.fieldPermission?.[0] === '1') return;
+
+  const events = decodeCustomEventEntries(safeParse(props.advancedSetting?.['custom_event'], 'array'));
+  const track = triggerType === '1' || triggerType === '5'; // CHANGE or BLUR
+  for (const event of events) {
+    if (event.eventType !== triggerType) continue;
+    const key = String(event.eventId);
+    const counts = pendingEvents.get(owner) ?? new Map<string, number>();
+    if (track) {
+      pendingEvents.set(owner, counts);
+      const pending = counts.get(key) ?? 0;
+      counts.set(key, pending + 1);
+      if (!pending) checkEventComplete({ [key]: true });
+    }
+    void Promise.resolve().then(() => {
+      return event.eventActions?.length ? run(event) : undefined;
+    }).catch(error => console.log(error)).finally(() => {
+      if (!track) return;
+      const remaining = (counts.get(key) ?? 1) - 1;
+      if (remaining) {
+        counts.set(key, remaining);
+        return;
+      }
+      counts.delete(key);
+      checkEventComplete({ [key]: false });
+    });
+  }
+}
+
 function isEventRow(value: unknown): value is EventRecordRow {
   const row = valueRecord(value);
   return !!row && ['rowid', 'sid', 'wsid', 'sourcevalue'].every(key => optionalString(row[key]));

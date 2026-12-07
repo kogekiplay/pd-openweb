@@ -13,12 +13,10 @@ import CreateByMingDaoYun from 'src/components/CreateByMingDaoYun';
 import PublicAppLangDropdown from 'src/components/PublicAppLangDropdown';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
-import PrintList from 'src/pages/worksheet/common/recordInfo/RecordForm/PrintList';
 import { emitter } from 'src/utils/common';
 import { getCurrentProject } from 'src/utils/project';
+import retryableComponent from 'src/utils/retryableComponent';
 import IconBtn from './IconBtn';
-import MoreMenu from './MoreMenu';
-import Operates from './Operates';
 import SwitchRecord from './SwitchRecord';
 
 const SideBarIcon = styled(IconBtn)`
@@ -33,6 +31,10 @@ const SideBarIcon = styled(IconBtn)`
   }
 `;
 let favCom: ApiResult | null = null;
+const PrintList = retryableComponent(() => import('./PrintList'));
+const Operates = retryableComponent(() => import('./Operates'));
+const MoreMenu = retryableComponent(() => import('./MoreMenu'));
+
 const LoadableAiActionChatBot = lazy(() => import('src/components/Mingo/modules/AiActionChatBot'));
 
 export default function InfoHeader(props) {

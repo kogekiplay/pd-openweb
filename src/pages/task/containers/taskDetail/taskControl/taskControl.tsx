@@ -3,6 +3,7 @@ import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import CustomFields from 'src/components/Form';
 import { deleteAttachment } from 'src/pages/kc/common/AttachmentsPreview/ajax';
@@ -259,13 +260,14 @@ class TaskControl extends Component<any, any> {
     return (
       <div className="taskContentBox mTop10">
         <div className={cx('flexRow taskControlHeader', { taskControlHeaderShow: !isHidden })}>
-          <i className="icon-task-extension" />
+          <Icon icon="task-extension" />
           {_l('自定义内容')}
           <div className="flex" />
           <Tooltip title={isHidden ? _l('展开') : _l('收起')}>
             <span className="taskDetailFold">
-              <i
-                className={cx('pointer colorPrimary', isHidden ? 'icon-arrow-down-border' : 'icon-arrow-up-border')}
+              <Icon
+                icon={isHidden ? 'arrow-down-border' : 'arrow-up-border'}
+                className="pointer colorPrimary"
                 onClick={this.updateTaskFoldStatus}
               />
             </span>

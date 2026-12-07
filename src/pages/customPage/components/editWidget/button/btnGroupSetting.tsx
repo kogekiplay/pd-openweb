@@ -91,7 +91,7 @@ const SettingWrap = styled.div`
     color: var(--color-primary-text);
     &:hover {
       background-color: var(--color-background-card);
-      color: var(--color-primary-dark);
+      color: var(--color-link-hover);
     }
   }
   .btnGroupSettingWrap {

@@ -27,7 +27,7 @@ export default class EmbedPage extends Component<any, EmbedPageState> {
   declare appId: string;
   declare pageId: string;
 
-  constructor(props) {
+  constructor(props: EmbedPage['props']) {
     super(props);
     const pathname = location.pathname.split(/.*\/embed\/page\/(.*?)\//).filter(o => o);
     const [appId, pageId] = pathname;
@@ -35,8 +35,8 @@ export default class EmbedPage extends Component<any, EmbedPageState> {
       loading: true,
       data: null,
     };
-    this.appId = appId;
-    this.pageId = pageId;
+    this.appId = appId!;
+    this.pageId = pageId!;
   }
   override componentDidMount() {
     const { appId } = this;
@@ -45,7 +45,7 @@ export default class EmbedPage extends Component<any, EmbedPageState> {
       .then(status => {
         homeAppApi.getApp({ appId, getLang: true }).then(async data => {
           const { langInfo } = data;
-          window.appInfo = data;
+          (window as unknown as { appInfo: typeof data }).appInfo = data;
           if (langInfo && langInfo.appLangId && langInfo.version !== window[`langVersion-${appId}`]) {
             const lang = await appManagementApi.getAppLangDetail({
               projectId: data.projectId,
@@ -93,6 +93,6 @@ export default class EmbedPage extends Component<any, EmbedPageState> {
 }
 
 const Comp = preall(EmbedPage);
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(<Comp />);

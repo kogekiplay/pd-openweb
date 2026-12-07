@@ -10,12 +10,17 @@ export const useSheetInfo = ({ worksheetId, saveIndex = 0, setConfigLoading, ...
   const [loading, setLoading] = useState(false);
   const [data, setData] = useSetState({});
   useEffect(() => {
-    if (!worksheetId || loading) return;
+    if (!worksheetId) {
+      setLoading(false);
+      return undefined;
+    }
+    let active = true;
     setLoading(true);
     if (_.isFunction(setConfigLoading)) setConfigLoading({ getLoading: true });
     worksheetAjax
       .getWorksheetInfo({ worksheetId, getTemplate: true, getViews: true, ...rest })
       .then(res => {
+        if (!active) return;
         const { views, template, appTimeZone, appId } = res;
         res.name = getTranslateInfo(appId, null, worksheetId).name || res.name;
         const noAuth = res.resultCode === 1 && ![2, 4, 6].includes(res.roleType);
@@ -42,8 +47,11 @@ export const useSheetInfo = ({ worksheetId, saveIndex = 0, setConfigLoading, ...
         });
       })
       .finally(() => {
-        setLoading(false);
+        if (active) setLoading(false);
       });
+    return () => {
+      active = false;
+    };
   }, [worksheetId, saveIndex]);
   return { loading, data, setData };
 };

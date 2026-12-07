@@ -8,10 +8,20 @@
 .ming.Radio {
   margin-right: var(--space-5);
   cursor: pointer;
+  &:focus-visible {
+    outline: none;
+    .Radio-box {
+      box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+    }
+  }
   span {
     vertical-align: middle;
   }
   .Radio-box {
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+    }
     border: 1px solid;
     width: 18px;
     height: 18px;

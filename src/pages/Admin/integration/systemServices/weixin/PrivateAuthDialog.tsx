@@ -5,7 +5,7 @@ import styled from 'styled-components';
 import { Dialog, Input } from 'ming-ui';
 import projectAjax from 'src/api/project';
 
-const FORM_CONFIG = [
+const FORM_CONFIG: Array<{ key: 'name' | 'appId' | 'appSecret'; label: string; type: string; description?: string }> = [
   { key: 'name', label: _l('服务号名称'), type: 'text' },
   {
     key: 'appId',
@@ -60,16 +60,29 @@ const DialogWrap = styled(Dialog)`
   }
 `;
 
-export default function PrivateAuthDialog(props) {
+interface PrivateAuthDialogProps {
+  visible?: boolean | undefined;
+  projectId?: string | null | undefined;
+  onCancel: () => void;
+  getWeiXinBindingInfo: () => void;
+}
+interface AuthForm {
+  name: string;
+  appId: string;
+  appSecret: string;
+  nameError?: boolean;
+  appIdError?: boolean;
+  appSecretError?: boolean;
+}
+
+export default function PrivateAuthDialog(props: PrivateAuthDialogProps) {
   const { visible, projectId, onCancel, getWeiXinBindingInfo } = props;
-  const [state, setState] = useState({ name: '', appId: '', appSecret: '' });
+  const [state, setState] = useState<AuthForm>({ name: '', appId: '', appSecret: '' });
   const { name, appId, appSecret } = state;
 
   const changeFormData = (
     value: string,
-    item:
-      | { key: string; label: string; type: string; description?: undefined }
-      | { key: string; label: string; type: string; description: string },
+    item: (typeof FORM_CONFIG)[number],
   ) => {
     setState({ ...state, [item.key]: value, [`${item.key}Error`]: false });
   };
@@ -81,7 +94,7 @@ export default function PrivateAuthDialog(props) {
       return;
     }
 
-    projectAjax.addTpAuthorizerInfo({ projectId, name, appId, appSecret }).then(res => {
+    projectAjax.addTpAuthorizerInfo({ projectId, name, appId, appSecret } as Parameters<typeof projectAjax.addTpAuthorizerInfo>[0]).then(res => {
       if (res) {
         onCancel();
         getWeiXinBindingInfo();

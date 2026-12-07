@@ -10,7 +10,7 @@ const VECTOR_KNOWLEDGE_HELP_URL = 'https://docs-pd.mingdao.com/faq/integrate/ai/
 
 const getInitialKnowledgeId = () => {
   const params = parseKidHash() || {};
-  return params.type === 'kid' && params.value ? params.value : '';
+  return (params as { type?: string }).type === 'kid' && (params as { value?: string }).value ? (params as { value: string }).value : '';
 };
 
 const getInitialState = () => {
@@ -34,12 +34,12 @@ const renderUnavailableContent = () => {
   );
 };
 
-const Knowledge = props => {
+const Knowledge = (props: { appId: string; projectId?: string | undefined }) => {
   const { appId, projectId } = props;
 
   const [{ knowledgeId, viewMode }, setState] = useState(getInitialState);
 
-  const handleOpenKnowledgeDetail = knowledgeId => {
+  const handleOpenKnowledgeDetail = (knowledgeId: string) => {
     setState({ viewMode: ViewMode.DETAIL, knowledgeId });
   };
 
@@ -53,11 +53,11 @@ const Knowledge = props => {
     }
 
     if (viewMode === ViewMode.LIST) {
-      return <KnowledgeList appId={appId} projectId={projectId} openKnowledgeDetail={handleOpenKnowledgeDetail} />;
+      return <KnowledgeList appId={appId} projectId={projectId!} openKnowledgeDetail={handleOpenKnowledgeDetail} />;
     }
 
     return (
-      <KnowledgeDetail appId={appId} projectId={projectId} knowledgeId={knowledgeId} backToList={handleBackToList} />
+      <KnowledgeDetail appId={appId} projectId={projectId!} knowledgeId={knowledgeId} backToList={handleBackToList} />
     );
   };
 

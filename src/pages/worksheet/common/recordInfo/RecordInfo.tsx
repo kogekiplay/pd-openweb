@@ -16,7 +16,6 @@ import { valueRecord } from 'src/components/Form/core/formUtils/valueBoundary';
 import { isPublicLink } from 'src/components/Form/core/utils';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
-import SheetWorkflow from 'src/pages/workflow/components/SheetWorkflow';
 import { getTranslateInfo } from 'src/utils/app';
 import {
   emitter,
@@ -51,7 +50,7 @@ import {
   rowEditLock,
 } from './recordInfoBoundary';
 import RecordInfoContext from './RecordInfoContext';
-import RecordInfoRight from './RecordInfoRight';
+import retryableComponent from 'src/utils/retryableComponent';
 import type {
   LoadRecordInfoOptions,
   RecordCellRegistration,
@@ -65,6 +64,9 @@ import type {
   RecordSaveResult,
 } from './recordInfoTypes';
 import './RecordInfo.less';
+
+const SheetWorkflow = retryableComponent(() => import('src/pages/workflow/components/SheetWorkflow'));
+const RecordInfoRight = retryableComponent(() => import('./RecordInfoRight'));
 
 const SIDE_MIN_WIDTH = 200 + 226;
 

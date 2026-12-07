@@ -4,7 +4,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Button, Dialog, ScrollView, Skeleton } from 'ming-ui';
+import { Button, ScrollView, Skeleton } from 'ming-ui';
 import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import { Absolute, FormTopImgCon } from 'worksheet/components/Basics';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
@@ -134,6 +134,7 @@ function FillWorksheet(props: React.ComponentProps<typeof FillWorksheetSection>)
   }, [formData]);
   return <FillWorksheetSection {...props} />;
 }
+const Dialog = createFormSection(() => import('ming-ui/components/Dialog'), () => null);
 const RichText = createFormSection(
   () => import('ming-ui/components/RichText'),
   () => <Skeleton direction="column" widths={['80%', '60%']} active />,
@@ -417,7 +418,7 @@ export default class PublicWorksheet extends React.Component<any, any> {
     const preFillDesc = _.get(publicWorksheetInfo, 'extendDatas.preFillDesc');
     const preFillDescConfig = safeParse(preFillDesc);
 
-    if (loading || !preFillDescConfig.enable || !_.includes([FILL_STATUS.NORMAL, FILL_STATUS.NOT_IN_FILL_TIME], status))
+    if (!preFillDescVisible || loading || !preFillDescConfig.enable || !_.includes([FILL_STATUS.NORMAL, FILL_STATUS.NOT_IN_FILL_TIME], status))
       return null;
 
     return (

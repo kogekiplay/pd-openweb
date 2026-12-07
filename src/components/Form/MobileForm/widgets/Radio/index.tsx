@@ -7,16 +7,36 @@ import { getCheckAndOther } from '../../../core/utils';
 import { CustomOptionCapsule } from '../../style';
 import OtherInput from '../Checkbox/OtherInput';
 
-const RadioWidget = props => {
+interface RadioOption {
+  key: string;
+  value: string;
+  color?: string | undefined;
+  hide?: boolean | undefined;
+  isDeleted?: boolean | undefined;
+}
+interface RadioWidgetProps {
+  from?: number | undefined;
+  width?: number | undefined;
+  direction?: string | undefined;
+  disabled?: boolean | undefined;
+  value?: string | undefined;
+  advancedSetting?: { direction?: string; readonlyshowall?: string } | undefined;
+  enumDefault2?: number | undefined;
+  options?: RadioOption[] | undefined;
+  vertical?: boolean | undefined;
+  onChange: (value: string) => void;
+}
+
+const RadioWidget = (props: RadioWidgetProps) => {
   const { disabled, value, advancedSetting = {}, enumDefault2, options, vertical } = props;
   const { direction = '2', readonlyshowall } = advancedSetting;
   const { checkIds } = getCheckAndOther(value);
   const readOnlyShow = readonlyshowall === '1' && disabled ? true : !disabled;
-  const displayOptions = options.filter(
+  const displayOptions = options!.filter(
     item => !item.isDeleted && (_.includes(checkIds, item.key) || (!item.hide && readOnlyShow)),
   );
 
-  const renderItem = (item, checkIds: string[]) => {
+  const renderItem = (item: RadioOption, checkIds: string[]) => {
     const { otherValue } = getCheckAndOther(value);
     const content = item.key === 'other' && otherValue && disabled ? otherValue : item.value;
 
@@ -29,7 +49,7 @@ const RadioWidget = props => {
     );
   };
 
-  const onChange = key => {
+  const onChange = (key: string | undefined) => {
     const { checkIds } = getCheckAndOther(value);
 
     if (_.includes(checkIds, key)) {
