@@ -395,7 +395,7 @@ export default function DataCollectionSettings(props) {
               ) : (
                 <span className="ellipsis InlineBlock">{selectedDays.sort((a, b) => a - b).join(', ')}</span>
               )}
-              <i className="icon-arrow-down-border"></i>
+              <Icon icon="arrow-down-border" />
             </NoExpandSelect>
           </Trigger>
         )}

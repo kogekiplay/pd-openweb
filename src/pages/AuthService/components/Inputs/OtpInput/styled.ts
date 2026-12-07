@@ -37,6 +37,7 @@ export const WrapCon = styled.div`
       color: var(--color-text-primary) !important;
     }
     &:focus-visible {
+      border-color: var(--color-primary);
       box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
       border-radius: var(--radius-xs);
     }

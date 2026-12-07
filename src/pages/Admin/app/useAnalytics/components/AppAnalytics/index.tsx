@@ -72,20 +72,22 @@ export default class AppAnalytics extends Component<AppAnalyticsProps, AppAnalyt
   }
 
   getData = () => {
-    if (this.analysisEle) {
-      this.analysisEle.getAppAnalysisData().then(res => {
-        const [data1, data2] = res;
+    const overview = this.analysisEle;
+    if (!overview) return;
+    overview.getAppAnalysisData()
+      .then(([data1, data2]) => {
+        if (this.analysisEle !== overview) return;
         const { list } = data1;
         const { workflow = {}, record = {}, app = {}, attachment = {} } = data2;
 
         if (data1.resultCode === 7 || data2.resultCode === 7) {
           this.setState({ isAuthority: false });
         } else {
-          this.analysisEle!.updateChartData({ workflow, record, app, attachment });
-          this.analysisEle!.updateAppOverviewData({ list });
+          overview.updateChartData({ workflow, record, app, attachment });
+          overview.updateAppOverviewData({ list });
         }
-      });
-    }
+      })
+      .catch(() => {});
   };
   override render() {
     const { projectId, appId } = _.get(this.props, 'match.params') || {};

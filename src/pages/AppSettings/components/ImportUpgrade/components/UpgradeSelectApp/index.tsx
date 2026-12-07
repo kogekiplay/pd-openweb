@@ -102,19 +102,34 @@ const SelectOptions = [
   },
 ];
 
-export default function UpgradeSelectApp(props) {
-  const { projectId, files = [], updateFields } = props;
-  const [popupVisibleId, setPopupVisibleId] = useState(undefined);
-  const [selectIds, setSelectIds] = useState([]);
+type SelectedApp = { appId: string; name?: string; iconUrl?: string; iconColor?: string; [key: string]: any };
+type UpgradeFile = {
+  fileName: string;
+  type?: number;
+  selectApp?: SelectedApp | undefined;
+  tradeRecordId?: string;
+  apps?: any[];
+  [key: string]: any;
+};
+type UpgradeSelectProps = {
+  projectId?: string | undefined;
+  files?: UpgradeFile[] | undefined;
+  updateFields: (files: UpgradeFile[]) => void;
+};
 
-  const onSelectOption = (fileName, type: number) => {
+export default function UpgradeSelectApp(props: UpgradeSelectProps) {
+  const { projectId, files = [], updateFields } = props;
+  const [popupVisibleId, setPopupVisibleId] = useState<string | undefined>(undefined);
+  const [selectIds, setSelectIds] = useState<string[]>([]);
+
+  const onSelectOption = (fileName: string, type: number) => {
     const index = _.findIndex(files, l => l.fileName === fileName);
     setPopupVisibleId(undefined);
 
     if (type === 1) {
-      files[index].type = type;
-      files[index].selectApp && setSelectIds(selectIds.filter(l => l !== files[index].selectApp.appId));
-      files[index].selectApp = undefined;
+      files[index]!.type = type;
+      files[index]!.selectApp && setSelectIds(selectIds.filter(l => l !== files[index]!.selectApp!.appId));
+      files[index]!.selectApp = undefined;
       updateFields([...files]);
     } else {
       dialogSelectApp({
@@ -123,21 +138,21 @@ export default function UpgradeSelectApp(props) {
         unionId: _.get(files[index], 'apps[0].unionId'),
         ajaxFun: 'getsByUnionId',
         filterIds: selectIds,
-        filterFun: l => !selectIds.includes(l.appId),
+        filterFun: (l: SelectedApp) => !selectIds.includes(l.appId),
         unique: true,
-        onOk: selectedApps => {
-          files[index].type = type;
-          files[index].selectApp
-            ? setSelectIds(selectIds.filter(l => l !== files[index].selectApp.appId).concat(selectedApps[0].appId))
-            : setSelectIds(selectIds.concat(selectedApps[0].appId));
-          files[index].selectApp = selectedApps[0];
+        onOk: (selectedApps: SelectedApp[]) => {
+          files[index]!.type = type;
+          files[index]!.selectApp
+            ? setSelectIds(selectIds.filter(l => l !== files[index]!.selectApp!.appId).concat(selectedApps[0]!.appId))
+            : setSelectIds(selectIds.concat(selectedApps[0]!.appId));
+          files[index]!.selectApp = selectedApps[0];
           updateFields([...files]);
         },
       });
     }
   };
 
-  const renderPopup = item => {
+  const renderPopup = (item: UpgradeFile) => {
     return (
       <SelectWrap>
         {SelectOptions.map(l => {
@@ -156,7 +171,7 @@ export default function UpgradeSelectApp(props) {
     );
   };
 
-  const renderSelectBtn = (item, children) => {
+  const renderSelectBtn = (item: UpgradeFile, children: NonNullable<React.ComponentProps<typeof Trigger>['children']>) => {
     return (
       <Trigger
         popupVisible={popupVisibleId === item.fileName}
@@ -174,7 +189,7 @@ export default function UpgradeSelectApp(props) {
     );
   };
 
-  const renderBox = (item, type = 'leftBox') => {
+  const renderBox = (item: UpgradeFile, type = 'leftBox') => {
     const isLeft = type === 'leftBox';
     const appInfo = isLeft ? _.get(item, 'apps[0]') : item.selectApp;
 

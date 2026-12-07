@@ -34,12 +34,15 @@ const Wrap = styled.div`
       box-sizing: border-box;
       width: 100%;
       height: 36px;
-      border: none;
       outline: none;
       padding-left: 30px;
       border: 1px solid var(--color-border-primary);
       opacity: 1;
       border-radius: var(--radius-sm);
+      &:focus-visible {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+      }
       &::placeholder {
         color: var(--color-text-placeholder);
       }

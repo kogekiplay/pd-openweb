@@ -61,7 +61,7 @@ export interface NodeOperateState {
 export default class NodeOperate extends Component<any, NodeOperateState> {
   declare workflowNodeName: HTMLInputElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: Record<string, any>) {
     super(props);
     this.state = {
       isEdit: false,
@@ -75,7 +75,7 @@ export default class NodeOperate extends Component<any, NodeOperateState> {
   /**
    * 进入编辑状态
    */
-  joinEdit = evt => {
+  joinEdit = (evt: import('react').MouseEvent) => {
     evt.stopPropagation();
     evt.preventDefault();
     this.setState({ isEdit: true });
@@ -84,14 +84,14 @@ export default class NodeOperate extends Component<any, NodeOperateState> {
   /**
    * 修改节点名称
    */
-  updateNodeName = evt => {
+  updateNodeName = (evt: import('react').SyntheticEvent<HTMLInputElement>) => {
     const { processId, item, updateNodeName } = this.props;
     const name = evt.currentTarget.value.trim();
 
     if (name && name !== item.name) {
       updateNodeName(processId, item.id, name);
     } else {
-      this.workflowNodeName.value = item.name;
+      this.workflowNodeName!.value = item.name;
     }
 
     this.setState({ isEdit: false });
@@ -151,7 +151,7 @@ export default class NodeOperate extends Component<any, NodeOperateState> {
         <Box
           className="Font15 pointer icon-info"
           isBranch={item.typeId === NODE_TYPE.BRANCH_ITEM}
-          onMouseDown={e => {
+          onMouseDown={(e: import('react').MouseEvent) => {
             e.stopPropagation();
             !isRelease && this.addNodeDescribe();
           }}
@@ -213,8 +213,8 @@ export default class NodeOperate extends Component<any, NodeOperateState> {
       okText: _l('保存'),
       onOk: () => {
         return new Promise<void>((resolve, reject) => {
-          const alias = document.getElementById('processNodeAlias').value.trim();
-          const desc = document.getElementById('workflowNodeNotes').value.trim();
+          const alias = (document.getElementById('processNodeAlias') as HTMLInputElement).value.trim();
+          const desc = (document.getElementById('workflowNodeNotes') as HTMLTextAreaElement).value.trim();
 
           if (alias && !/^[a-zA-Z]{1}\w*$/.test(alias)) {
             alert(_l('请输入正确的别名'), 2);
@@ -225,7 +225,7 @@ export default class NodeOperate extends Component<any, NodeOperateState> {
                 updateNodeDesc(processId, item.id, alias, desc);
                 resolve();
               } else {
-                document.getElementById('processNodeAlias').value = '';
+                (document.getElementById('processNodeAlias') as HTMLInputElement).value = '';
                 alert(_l('该别名已存在'), 2);
                 reject(true);
               }
@@ -394,7 +394,7 @@ export default class NodeOperate extends Component<any, NodeOperateState> {
     const { processId, item, flowIds, updateBranchSort } = this.props;
     const currentIndex = _.findIndex(flowIds, o => o === item.id);
 
-    const moveElements = array => {
+    const moveElements = (array: string[]) => {
       array.splice(currentIndex, 1);
 
       switch (type) {

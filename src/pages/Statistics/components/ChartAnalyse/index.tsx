@@ -1,3 +1,4 @@
+interface ChartAnalyseProps { currentReport?: any; changeCurrentReport?: (...args: any[]) => void; [key: string]: any }
 import { Component } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
@@ -16,23 +17,23 @@ import DataContrast from './components/DataContrast';
 import OriginalData from './components/OriginalData';
 import PeriodTarget from './components/PeriodTarget';
 
-let ChartAnalyse = class ChartAnalyse extends Component<any, any> {
-  constructor(props) {
+let ChartAnalyse = class ChartAnalyse extends Component<ChartAnalyseProps, any> {
+  constructor(props: ChartAnalyseProps) {
     super(props);
   }
 
-  handleChangeDisplaySetup = (data, isRequest = false) => {
+  handleChangeDisplaySetup = (data: Record<string, unknown>, isRequest = false) => {
     const { displaySetup } = this.props.currentReport;
-    this.props.changeCurrentReport(
+    this.props.changeCurrentReport!(
       {
         displaySetup: { ...displaySetup, ...data },
       },
       isRequest,
     );
   };
-  handleChangeStyle = (data, isRequest = false) => {
+  handleChangeStyle = (data: Record<string, unknown>, isRequest = false) => {
     const { style } = this.props.currentReport;
-    this.props.changeCurrentReport(
+    this.props.changeCurrentReport!(
       {
         style: { ...style, ...data },
       },
@@ -161,7 +162,7 @@ let ChartAnalyse = class ChartAnalyse extends Component<any, any> {
         {isNumberChart && (
           <ContrastValue
             numberChartStyle={numberChartStyle}
-            onChangeNumberStyle={data => {
+            onChangeNumberStyle={(data: Record<string, unknown>) => {
               this.handleChangeStyle({
                 numberChartStyle: { ...numberChartStyle, ...data },
               });
@@ -187,7 +188,7 @@ let ChartAnalyse = class ChartAnalyse extends Component<any, any> {
     );
   }
 
-  renderExpandIcon(panelProps) {
+  renderExpandIcon(panelProps: { isActive?: boolean | undefined }) {
     return (
       <Icon
         className={cx('Font18 mRight5 textTertiary', {
@@ -219,5 +220,5 @@ let ChartAnalyse = class ChartAnalyse extends Component<any, any> {
 ChartAnalyse = connect(
   (state: RootState) => ({ ..._.pick(state.statistics, ['currentReport', 'worksheetInfo', 'reportData', 'base']) }),
   dispatch => bindActionCreators(actions, dispatch),
-)(ChartAnalyse);
+)(ChartAnalyse) as unknown as typeof ChartAnalyse;
 export default ChartAnalyse;

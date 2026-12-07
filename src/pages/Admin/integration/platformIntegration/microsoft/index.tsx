@@ -35,7 +35,15 @@ const SSO_DESC = [
   },
 ];
 
-export default function Microsoft(props) {
+type MicrosoftProps = {
+  onClose: () => void;
+  projectId?: string | undefined;
+  featureId?: any;
+  featureType?: any;
+};
+type SyncCounts = { bindUsers: number; newUsers: number; deletedUsers: number; restoredUsers: number };
+
+export default function Microsoft(props: MicrosoftProps) {
   const { onClose, projectId, featureId, featureType } = props;
   const [pageLoading, setPageLoading] = useState(true);
   const [linkLoading, setLinkLoading] = useState(false);
@@ -89,14 +97,14 @@ export default function Microsoft(props) {
       integrationType: 7,
       onSave: handleConnect,
       onClose: () => setLinkLoading(false),
-    });
+    } as Parameters<typeof checkClearIntergrationData>[0]);
   };
 
-  const onEdit = (key, value, isCancel?) => {
+  const onEdit = (key: keyof typeof setting, value: string | boolean, isCancel?: boolean) => {
     if (
       key === 'groupId' &&
       value &&
-      !/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(value)
+      !/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(value as string)
     ) {
       alert(_l('GroupID格式不正确'), 2);
       return;
@@ -116,7 +124,7 @@ export default function Microsoft(props) {
           onClose();
         }
 
-        setSetting({ [key]: value });
+        setSetting({ [key]: value } as Partial<typeof setting>);
       }
     });
   };
@@ -158,7 +166,7 @@ export default function Microsoft(props) {
           return;
         }
 
-        const { logDetailItems = [] } = item3;
+        const { logDetailItems = [] }: { logDetailItems?: Array<{ type: number; items?: unknown[] }> } = item3;
         const bindUsers = logDetailItems.find(item => item.type === 6)?.items?.length || 0;
         const newUsers = logDetailItems.find(item => item.type === 4)?.items?.length || 0;
         const deletedUsers = logDetailItems.find(item => item.type === 5)?.items?.length || 0;
@@ -170,7 +178,7 @@ export default function Microsoft(props) {
       });
   };
 
-  const onSync = ({ bindUsers, newUsers, deletedUsers, restoredUsers }) => {
+  const onSync = ({ bindUsers, newUsers, deletedUsers, restoredUsers }: SyncCounts) => {
     Dialog.confirm({
       width: 600,
       title: _l('确定同步？'),

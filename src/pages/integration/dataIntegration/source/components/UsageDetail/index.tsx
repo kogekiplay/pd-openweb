@@ -120,8 +120,28 @@ const TaskIcon = styled.div`
   }
 `;
 
-export default function UsageDetail({ projectId, sourceId }: { projectId?: string; [key: string]: any }) {
-  const [detailTaskList, setDetailTaskList] = useState([]);
+type SourceUsage = {
+  sourceTables: string[];
+  destTables: string[];
+  taskStatus: string;
+  createTime: string;
+  taskName?: string;
+  sourceTypeName?: string;
+  sourceClassName?: string;
+  sourceNum: number;
+  destTypeName?: string;
+  destClassName?: string;
+  [key: string]: any;
+};
+type UsageColumn = {
+  dataIndex: string;
+  title: React.ReactNode;
+  renderTitle?: () => React.ReactNode;
+  render?: (row: SourceUsage) => React.ReactNode;
+};
+
+export default function UsageDetail({ projectId, sourceId }: { projectId?: string | undefined; sourceId?: string | undefined; [key: string]: any }) {
+  const [detailTaskList, setDetailTaskList] = useState<SourceUsage[]>([]);
   const [loadingState, setLoadingState] = useSetState({ loading: false, pageNo: 0, noMore: false });
 
   useEffect(() => {
@@ -148,7 +168,7 @@ export default function UsageDetail({ projectId, sourceId }: { projectId?: strin
     setLoadingState({ loading: true, pageNo: loadingState.pageNo + 1 });
   };
 
-  const columns = [
+  const columns: UsageColumn[] = [
     {
       dataIndex: 'taskName',
       title: _l('任务'),

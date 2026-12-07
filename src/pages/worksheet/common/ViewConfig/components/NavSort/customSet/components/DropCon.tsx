@@ -1,3 +1,6 @@
+type DropRecord = string | ControlOption | RecordRow;
+interface DropProps { controlInfo: any; currentList?: any[] | undefined; onChange: (...args: any[]) => void; [key: string]: any }
+import type { ControlOption, RecordRow } from 'src/utils/controlTypes';
 import { useEffect, useRef } from 'react';
 import { useSetState } from 'react-use';
 import Trigger from '@rc-component/trigger';
@@ -66,15 +69,15 @@ const TxtCenter = styled.div`
 `;
 let Ajax: ApiResult | null = null;
 
-export default function (props) {
+export default function (props: DropProps) {
   const trigger = useRef(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const { controlInfo, onChange, currentList = [] } = props;
   const [{ list, pageIndex, keyWords, controls, count, loading, showMenu }, setState] = useSetState({
-    list: [],
+    list: [] as DropRecord[],
     pageIndex: 1,
     keyWords: '',
-    controls: [], //字段信息
+    controls: [] as FormControl[], //字段信息
     count: 0,
     loading: true,
     showMenu: true,
@@ -90,8 +93,8 @@ export default function (props) {
     if (isSameType([9, 10, 11], controlInfo)) {
       setState({
         list: controlInfo.options
-          .filter(o => !o.isDeleted)
-          .filter(o => o.value.toLowerCase().indexOf(keyWords.toLowerCase()) >= 0),
+          .filter((o: ControlOption) => !o.isDeleted)
+          .filter((o: ControlOption) => o.value!.toLowerCase().indexOf(keyWords.toLowerCase()) >= 0),
         loading: false,
         count: controlInfo.options.length,
       });
@@ -138,18 +141,18 @@ export default function (props) {
     }
   };
 
-  const renderItemCon = record => {
+  const renderItemCon = (record: DropRecord) => {
     if (isSameType([9, 10, 11], controlInfo)) {
-      return <Option controlInfo={props.controlInfo} item={record.key} />;
+      return <Option controlInfo={props.controlInfo} item={(record as ControlOption).key} />;
     }
 
     if (isSameType([28], controlInfo)) {
-      return <span className="flex">{_l('%0 级', parseInt(record, 10))}</span>;
+      return <span className="flex">{_l('%0 级', parseInt(record as string, 10))}</span>;
     }
 
     if (29 === controlInfo.type) {
       const control = controls.find((o: FormControl) => o.attribute === 1);
-      return renderCellText({ ...control, value: record[control.controlId] }) || _l('未命名');
+      return renderCellText({ ...control, value: (record as RecordRow)[control!.controlId!] }) || _l('未命名');
     }
   };
 
@@ -181,13 +184,13 @@ export default function (props) {
                   {list.map((record, index) => {
                     const ids = isSameType([9, 10, 11, 28], controlInfo)
                       ? currentList
-                      : currentList.map(it => it.rowid);
+                      : currentList.map((it: RecordRow) => it.rowid);
                     const isHas = ids.includes(
                       isSameType([9, 10, 11], controlInfo)
-                        ? record.key
+                        ? (record as ControlOption).key
                         : isSameType([28], controlInfo)
                           ? record
-                          : record.rowid,
+                          : (record as RecordRow).rowid,
                     );
                     return (
                       <div
@@ -257,7 +260,7 @@ export default function (props) {
             }}
             autoFocus
             onChange={_.debounce(() => {
-              getColumns({ pageIndex: 1, keyWords: inputRef.current.value.trim() });
+              getColumns({ pageIndex: 1, keyWords: inputRef.current!.value.trim() });
             }, 500)}
           />
         </div>

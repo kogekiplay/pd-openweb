@@ -4,7 +4,7 @@ import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { UserHead } from 'ming-ui';
+import { Icon, UserHead } from 'ming-ui';
 import ClickAway from 'ming-ui/components/ClickAway';
 import { quickSelectUser } from 'ming-ui/functions';
 import { dealUserRange } from 'src/components/Form/core/utils';
@@ -101,13 +101,14 @@ export default class User extends React.Component<any, any> {
           />
           <span className="userName flex ellipsis">{user.fullname || user.name}</span>
           {isediting && !(cell.required && value.length === 1) && (
-            <i
-              className="Font14 textTertiary icon-close Hand mLeft4"
+            <Icon
+              icon="close"
+              className="Font14 textTertiary Hand mLeft4"
               onClick={e => {
                 e.stopPropagation();
                 this.deleteUser(user.accountId);
               }}
-            ></i>
+            />
           )}
         </div>
       </div>
@@ -385,7 +386,7 @@ export default class User extends React.Component<any, any> {
           {value.map((user, index: number) => this.renderCellUser(user, index))}
           {!single && (
             <span className="addUserBtn" onClick={this.pickUser}>
-              <i className="icon icon-add textSecondary Font14"></i>
+              <Icon icon="add" className="textSecondary Font14" />
             </span>
           )}
         </div>

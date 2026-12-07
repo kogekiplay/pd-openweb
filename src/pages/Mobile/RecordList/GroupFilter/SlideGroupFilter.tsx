@@ -18,7 +18,7 @@ const GroupFilterList = retryableComponent(() => import('./GroupFilterList'), { 
 
 const FilterWrap = styled.div`
   height: 40px;
-  padding: 0 var(--space-3);
+  padding: 0 max(var(--space-3), env(safe-area-inset-right, 0px)) 0 max(var(--space-3), env(safe-area-inset-left, 0px));
   background-color: var(--color-background-primary);
 `;
 const CloseIcon = styled(Icon)`
@@ -60,6 +60,7 @@ export default function SlideGroupFilter(props: SlideGroupFilterProps) {
           backgroundColor: 'var(--color-background-card)',
           paddingTop: 'env(safe-area-inset-top, 0px)',
           paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+          paddingLeft: 'env(safe-area-inset-left, 0px)',
         }}
         onClose={() => setDrawerVisible(false)}
         onMaskClick={() => setDrawerVisible(false)}

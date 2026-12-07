@@ -33,15 +33,15 @@ export default function UpgradeRecords({ projectId, type }: { projectId?: string
     loading: false,
     list: [],
     total: 0,
-    userInfo: [],
-    appId: '',
+    userInfo: [] as any[],
+    appId: '' as string | undefined,
     // '' 是「全部」，其余是数字状态值（和下拉项的 value 一致）
-    status: '' as '' | number,
+    status: '' as '' | number | undefined,
   });
   const promiseRef = useRef<ApiResult | null>(null);
 
   const getDataList = useCallback(
-    (params: Record<string, any> = {}) => {
+    (params: { appId?: string | undefined; userInfo?: any[]; status?: number | string | undefined; pageIndex?: number } = {}) => {
       if (promiseRef.current && promiseRef.current.abort) {
         promiseRef.current.abort();
       }
@@ -79,7 +79,7 @@ export default function UpgradeRecords({ projectId, type }: { projectId?: string
         title: _l('应用'),
         dataIndex: 'apps',
         ellipsis: true,
-        render: apps => {
+        render: (apps: React.ComponentProps<typeof AppDisplay>['apps']) => {
           return <AppDisplay apps={apps} />;
         },
       },
@@ -88,7 +88,7 @@ export default function UpgradeRecords({ projectId, type }: { projectId?: string
         width: 100,
         dataIndex: 'status',
         ellipsis: true,
-        render: status => {
+        render: (status: number) => {
           return <span>{_.find(STATUS, { value: status })?.text}</span>;
         },
       },
@@ -96,7 +96,7 @@ export default function UpgradeRecords({ projectId, type }: { projectId?: string
         title: _l('操作人'),
         dataIndex: 'creater',
         width: 160,
-        render: creator => {
+        render: (creator: { accountId: string; fullName: string; avatar: string }) => {
           const { accountId, fullName, avatar } = creator;
           return (
             <div className="flexRow alignItemsCenter">
@@ -126,7 +126,7 @@ export default function UpgradeRecords({ projectId, type }: { projectId?: string
         dataIndex: 'createTime',
         width: 180,
         ellipsis: true,
-        render: createTime => {
+        render: (createTime: string | undefined) => {
           return <div>{createTime ? dateConvertToUserZone(createTime) : '-'}</div>;
         },
       },
@@ -145,7 +145,7 @@ export default function UpgradeRecords({ projectId, type }: { projectId?: string
           <SearchApp
             className="w180"
             projectId={projectId}
-            onChange={value => setState({ appId: value, pageIndex: 1 })}
+            onChange={(value: string | undefined) => setState({ appId: value, pageIndex: 1 })}
           />
           <SelectUser
             className="mdAntSelect w180 mLeft15"
@@ -153,7 +153,7 @@ export default function UpgradeRecords({ projectId, type }: { projectId?: string
             projectId={projectId}
             userInfo={userInfo}
             isAdmin
-            changeData={data => setState({ userInfo: data, pageIndex: 1 })}
+            changeData={(data: any[]) => setState({ userInfo: data, pageIndex: 1 })}
           />
           {/* 项里 '' 是「全部」、其余是数字 —— 值类型混在一起时推不出来，这里写明 */}
           <Dropdown<'' | number>

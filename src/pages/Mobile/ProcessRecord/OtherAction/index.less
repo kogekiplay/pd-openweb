@@ -6,6 +6,7 @@
   background: var(--color-background-primary);
   &.mobileModal .adm-popup-body-position-bottom {
     box-sizing: border-box;
+    max-height: 95vh;
     max-height: 95dvh;
     padding-bottom: var(--other-action-bottom-inset) !important;
     padding-left: env(safe-area-inset-left, 0px);
@@ -16,7 +17,9 @@
   }
 }
 .otherActionWrapper {
+  max-height: calc(95vh - var(--other-action-bottom-inset));
   max-height: calc(95dvh - var(--other-action-bottom-inset));
+  min-height: min(200px, calc(95vh - var(--other-action-bottom-inset)));
   min-height: min(200px, calc(95dvh - var(--other-action-bottom-inset)));
   .otherActionContent {
     min-height: 0;

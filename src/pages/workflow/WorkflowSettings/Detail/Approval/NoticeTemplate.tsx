@@ -1,3 +1,8 @@
+interface NoticeTemplateProps {
+  companyId?: string | undefined; processId?: string | undefined; relationId?: string | undefined;
+  selectNodeId?: string | undefined; data: { formulaMap: Record<string, { name?: string }>; name?: string; [key: string]: any }; selectMsgKey: string;
+  updateSource(changes: Record<string, unknown>): void; onClose(): void;
+}
 import { useState } from 'react';
 import moment from 'moment';
 import styled from 'styled-components';
@@ -14,14 +19,14 @@ const Preview = styled.div`
   }
 `;
 
-export default ({ companyId, processId, relationId, selectNodeId, data, selectMsgKey, updateSource, onClose }) => {
+export default ({ companyId, processId, relationId, selectNodeId, data, selectMsgKey, updateSource, onClose }: NoticeTemplateProps) => {
   const [selectMsg, setMsg] = useState(data[selectMsgKey]);
 
-  const getNodeText = value => {
+  const getNodeText = (value: string) => {
     const arr = value.match(/\$[^ \r\n]+?\$/g);
 
     if (arr) {
-      arr.forEach(obj => {
+      arr!.forEach(obj => {
         const ids = obj
           .replace(/\$/g, '')
           .split(/([a-zA-Z0-9#]{24,32})-/)
@@ -29,7 +34,7 @@ export default ({ companyId, processId, relationId, selectNodeId, data, selectMs
 
         value = value.replace(
           obj,
-          `{${(data.formulaMap[ids[0]] || {}).name || ''}-${(data.formulaMap[ids.join('-')] || {}).name || ''}}`,
+          `{${((data.formulaMap[ids[0]!] || {}) as { name?: string }).name || ''}-${((data.formulaMap[ids.join('-')] || {}) as { name?: string }).name || ''}}`,
         );
       });
     }

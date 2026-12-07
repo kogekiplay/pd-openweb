@@ -320,7 +320,7 @@ function Disposition(props: DispositionProps) {
                 addMembers(e);
               }}
             >
-              <i className="Font28 icon-task-add-member-circle mRight10" />
+              <Icon icon="task-add-member-circle" className="Font28 mRight10" />
               <span className="LineHeight28 InlineBlock TxtTop">{_l('添加拥有者')}</span>
             </span>
           </div>

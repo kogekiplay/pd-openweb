@@ -986,7 +986,7 @@ export default function AppGrid(props) {
             }}
           >
             <span className="newAppBtn">
-              <i className="Icon icon icon-plus Font13 mRight5 textWhite" />
+              <Icon icon="plus" className="Font13 mRight5 textWhite" />
               {_l('新建应用')}
             </span>
           </AddAppItemBtn>

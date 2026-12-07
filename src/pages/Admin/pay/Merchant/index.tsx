@@ -68,7 +68,7 @@ export default class Merchant extends Component<MerchantProps, any> {
                     }
                   }}
                 >
-                  {featureType === '2' && <i className="icon icon-add Font17 TxtMiddle mRight4" />}
+                  {featureType === '2' && <Icon icon="add" className="Font17 TxtMiddle mRight4" />}
                   <span className="TxtMiddle"> {_l('创建商户')}</span>
                   {featureType === '2' && <UpgradeIcon />}
                 </CreateButton>

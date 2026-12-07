@@ -165,7 +165,7 @@ export default function SessionRow({
         }}
       >
         <span className="operateIcon" onClick={e => e.stopPropagation()}>
-          <i className="icon icon-more_horiz Font18 textTertiary Hand" />
+          <Icon icon="more_horiz" className="Font18 textTertiary Hand" />
         </span>
       </Dropdown>
       {/* 弹层经 portal 渲染，事件仍沿 React 树冒泡到行的 onSelect，这里阻断，避免操作弹窗时切走会话 */}

@@ -34,8 +34,10 @@ export interface CreateBtnState {
   popupVisible: boolean;
 }
 
-class CreateBtn extends Component<any, CreateBtnState> {
-  constructor(props) {
+type CreateBtnProps = { hasDepartmentAuth?: boolean; [key: string]: any };
+
+class CreateBtn extends Component<CreateBtnProps, CreateBtnState> {
+  constructor(props: CreateBtnProps) {
     super(props);
     this.state = {
       popupVisible: false,
@@ -59,7 +61,7 @@ class CreateBtn extends Component<any, CreateBtnState> {
     emitter.removeListener('handleClick', this.handleClick);
   }
 
-  handleClick(e?) {
+  handleClick(e?: React.MouseEvent) {
     if (e) {
       e.stopPropagation();
     }
@@ -70,7 +72,7 @@ class CreateBtn extends Component<any, CreateBtnState> {
       projectId,
       departmentId: '',
       isLevel0: true,
-      callback: (departmentInfo, parentId) => {
+      callback: (departmentInfo: { departmentId: string }, parentId: string) => {
         getFullTree({ departmentId: departmentInfo.departmentId, parentId, isGetAll: true });
       },
     });
@@ -91,7 +93,7 @@ class CreateBtn extends Component<any, CreateBtnState> {
         projectId,
       },
       exportFileName: fileName,
-    });
+    } as Parameters<typeof downloadFile>[0]);
   };
 
   clearDepartmentCache = () => {
@@ -188,10 +190,10 @@ const ConnectedCreateBtn = connect(
     const {
       current,
       entities: { newDepartments = [], showDisabledDepartment },
-    } = state;
+    } = state as RootState & { current: object; entities: { newDepartments?: any[]; showDisabledDepartment?: boolean } };
     return { ...current, newDepartments, showDisabledDepartment };
   },
-  dispatch => bindActionCreators({ ...currentActions, ...entitiesActions }, dispatch),
+  dispatch => bindActionCreators({ ...currentActions, ...entitiesActions } as any, dispatch),
 )(CreateBtn);
 
-export default ConnectedCreateBtn;
+export default ConnectedCreateBtn as React.ComponentType<Pick<CreateBtnProps, 'hasDepartmentAuth'>>;

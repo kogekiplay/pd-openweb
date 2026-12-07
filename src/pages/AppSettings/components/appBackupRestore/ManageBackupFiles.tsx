@@ -258,7 +258,7 @@ export default function ManageBackupFiles(props) {
                 </Trigger>
                 {backupTask.status === 1 && (
                   <Tooltip title={_l('凌晨时段自动执行备份')}>
-                    <i className="icon icon-info_outline textTertiary Font16 Hand" />
+                    <Icon icon="info_outline" className="textTertiary Font16 Hand" />
                   </Tooltip>
                 )}
                 {featureType === '2' && <UpgradeIcon />}

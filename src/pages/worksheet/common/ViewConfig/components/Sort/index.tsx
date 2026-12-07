@@ -1,3 +1,5 @@
+interface SortProps { columns?: FormControl[] | undefined; [key: string]: any }
+import type { FormControl } from 'src/utils/controlTypes';
 import { useEffect } from 'react';
 import { useSetState } from 'react-use';
 import { Divider } from 'antd';
@@ -30,12 +32,12 @@ const Wrap = styled.div`
   }
 `;
 
-export default function (props) {
+export default function (props: SortProps) {
   const { appId, columns, view = {}, updateCurrentView } = props;
-  const canSortLIst = columns.filter(
+  const canSortLIst = columns!.filter(
     o =>
       !(
-        CAN_NOT_AS_VIEW_SORT.includes(o.type === 30 ? o.sourceControlType : o.type) ||
+        CAN_NOT_AS_VIEW_SORT.includes((o.type === 30 ? o.sourceControlType : o.type)!) ||
         (o.type === 30 && o.strDefault === '10')
       ),
   );
@@ -55,10 +57,10 @@ export default function (props) {
     });
   }, [view]);
 
-  const handleAddCondition = value => {
+  const handleAddCondition = (value: string | undefined) => {
     const newSortCondition = {
       controlId: value,
-      isAsc: getSortTypes(value, columns)[0].value === 2,
+      isAsc: getSortTypes(value!, columns!)[0]!.value === 2,
     };
 
     updateCurrentView({
@@ -66,7 +68,7 @@ export default function (props) {
       editAttrs: ['moreSort', 'sortCid', 'sortType'],
       moreSort: [newSortCondition],
       sortCid: value,
-      sortType: newSortCondition.value === 2 ? 2 : 1,
+      sortType: (newSortCondition as typeof newSortCondition & { value?: number }).value === 2 ? 2 : 1,
     });
   };
 
@@ -114,7 +116,7 @@ export default function (props) {
             columns={canSortLIst}
             sortConditions={moreSort || []}
             canClear
-            onChange={value => {
+            onChange={(value: { controlId?: string; isAsc?: boolean }[]) => {
               const first = value[0] || {};
               // 展开进保存请求；editAttrs / editAdKeys 告诉后端这次改了哪些字段
               let param: { advancedSetting?: Record<string, string>; editAttrs?: string[]; editAdKeys?: string[] } = {};
@@ -153,7 +155,7 @@ export default function (props) {
             menuStyle={{ width: 200 }}
             className="flex mRight10 filterColumns"
             value={defaultsort.controlId}
-            data={getCanSelectColumnsForSort(defaultsort.controlId, defaultColumns)}
+            data={getCanSelectColumnsForSort(defaultsort.controlId, defaultColumns as never[])}
             onChange={value => {
               if (value !== defaultsort.controlId) {
                 changeAdvancedSettingForView({

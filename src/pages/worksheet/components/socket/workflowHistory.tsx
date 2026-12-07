@@ -1,3 +1,5 @@
+type HistoryRow = { instanceId?: string; appId?: string; sourceId?: string; title?: string; status: number; [key: string]: any };
+type HistoryState = { activeStatus: string; data: Record<string, HistoryRow[]> };
 import { Component } from 'react';
 import { createRoot } from 'react-dom/client';
 import cx from 'classnames';
@@ -80,10 +82,10 @@ const STATUS = [
   { id: 'unFiltered', text: _l('按钮禁用') },
 ];
 
-class WorkflowHistory extends Component<any, any> {
+class WorkflowHistory extends Component<any, HistoryState> {
   static override propTypes = {};
   static defaultProps = {};
-  override state = {
+  override state: HistoryState = {
     activeStatus: 'success',
     data: {},
   };
@@ -133,7 +135,7 @@ class WorkflowHistory extends Component<any, any> {
           {_.isEmpty(data[activeStatus]) ? (
             <div className="empty">{_l('没有行记录')}</div>
           ) : (
-            data[activeStatus].map(item => (
+            data[activeStatus]!.map(item => (
               <li
                 key={item.instanceId}
                 onClick={() => window.open(pathCompletion(`/worksheet/${item.appId}/row/${item.sourceId}`))}
@@ -155,7 +157,7 @@ class WorkflowHistory extends Component<any, any> {
   }
 }
 
-export default function workflowHistory(props) {
+export default function workflowHistory(props: { storeId?: string | undefined; title?: import('react').ReactNode; onCancel?: (() => void) | undefined; [key: string]: any }) {
   const div = document.createElement('div');
 
   document.body.appendChild(div);

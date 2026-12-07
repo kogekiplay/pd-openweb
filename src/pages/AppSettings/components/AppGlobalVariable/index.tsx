@@ -17,15 +17,17 @@ const tabInfos = [
   { label: _l('组织'), value: 'project' },
 ];
 
-export default function AppGlobalVariable(props) {
+type GlobalVariable = { id: string; name: string; [key: string]: any };
+
+export default function AppGlobalVariable(props: { projectId?: string | undefined; appId: string; sandboxStatus?: any }) {
   const { projectId, appId } = props;
   const readonly = isAppSandboxInProduction(props.sandboxStatus);
   const [currentTab, setCurrentTab] = useState('app');
   const [loading, setLoading] = useState(true);
   const [keyWord, setKeyWord] = useState('');
-  const [addOrEditVar, setAddOrEditVar] = useState({ visible: false, isEdit: false });
+  const [addOrEditVar, setAddOrEditVar] = useState<{ visible: boolean; isEdit?: boolean }>({ visible: false, isEdit: false });
   const [defaultFormValue, setDefaultFormValue] = useState({});
-  const [varList, setVarList] = useState([]);
+  const [varList, setVarList] = useState<GlobalVariable[]>([]);
   const [activeId, setActiveId] = useState('');
   const featureType = getFeatureStatus(projectId, VersionProductType.globalVariable);
 
@@ -41,7 +43,7 @@ export default function AppGlobalVariable(props) {
     });
   }, [currentTab]);
 
-  const onRefreshVarList = (type, updateItem) => {
+  const onRefreshVarList = (type: string, updateItem: GlobalVariable) => {
     let list = [];
 
     if (type === REFRESH_TYPE.ADD) {
@@ -99,7 +101,7 @@ export default function AppGlobalVariable(props) {
             setAddOrEditVar({ visible: true, isEdit: false });
             setDefaultFormValue({ name });
           }}
-          onEdit={detailData => {
+          onEdit={(detailData: GlobalVariable) => {
             setActiveId(detailData.id);
             setAddOrEditVar({ visible: true, isEdit: true });
             setDefaultFormValue(detailData);

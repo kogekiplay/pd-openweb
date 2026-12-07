@@ -45,6 +45,9 @@ const Empty = styled.div`
   }
 `;
 
+type QuotedField = { appId: string; appName: string; [key: string]: any };
+type QuotedFieldsByApp = Record<string, { appId: string; appName: string; data: QuotedField[] }>;
+
 export default function DeleteOptionList({
   collectionId,
   name,
@@ -53,23 +56,25 @@ export default function DeleteOptionList({
   ...rest
 }: {
   name?: string;
+  controls?: any[];
+  dataInfo?: QuotedFieldsByApp;
   [key: string]: any;
 }) {
   const [loading, setLoading] = useState(true);
   const [controls, setControls] = useState(rest.controls || []);
-  const [dataInfo, setDataInfo] = useState(rest.dataInfo || {});
+  const [dataInfo, setDataInfo] = useState<QuotedFieldsByApp>(rest.dataInfo || {});
 
   const getData = () => {
     worksheetAjax
       .getQuoteControlsById({ collectionId })
       .then(({ code, msg, data = [] }) => {
         if (code === 1) {
-          const obj = {};
-          data.forEach(item => {
+          const obj: QuotedFieldsByApp = {};
+          data.forEach((item: QuotedField) => {
             if (!obj[item.appId]) {
-              obj[item.appId] = { appId: item.appId, appName: item.appName, data: [].concat(item) };
+              obj[item.appId] = { appId: item.appId, appName: item.appName, data: ([] as QuotedField[]).concat(item) };
             } else {
-              obj[item.appId].data.push(item);
+              obj[item.appId]!.data.push(item);
             }
           });
           setDataInfo(obj);

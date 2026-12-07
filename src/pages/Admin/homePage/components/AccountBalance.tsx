@@ -1,3 +1,28 @@
+type BillingQuota = {
+  grantedMonthlyCredits?: number;
+  remainingCredits?: number;
+  giftRemaining?: number;
+  monthlyRemaining?: number;
+};
+type Notifier = { accountId: string };
+type BalanceNotice = {
+  noticeEnabled: boolean | number;
+  balanceLimit: number | string | undefined;
+  notifiers: Notifier[];
+  noticeTypes: string[];
+  closeDialog?: () => void;
+};
+type AccountBalanceProps = {
+  projectId?: string | undefined;
+  authority: readonly number[];
+  data: any;
+  isTrial?: boolean;
+  isFree?: boolean;
+  trialAuthenticate?: boolean;
+  refreshFlag?: any;
+  updateData?: (data: object) => void;
+};
+
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
@@ -54,10 +79,10 @@ const AIWelfarePointValue = styled.span`
 `;
 
 // 组织管理首页-账户信用点卡片
-export default function AccountBalance(props) {
+export default function AccountBalance(props: AccountBalanceProps) {
   const { projectId, data, authority, isTrial, isFree, trialAuthenticate, refreshFlag, updateData = () => {} } = props;
   const isSaas = !window.platformENV.isLocal;
-  const [agentBillingFreeQuota, setAgentBillingFreeQuota] = useState({});
+  const [agentBillingFreeQuota, setAgentBillingFreeQuota] = useState<BillingQuota>({});
   const { balanceInfo } = data;
   const hasBalance = authority.includes(PERMISSION_ENUM.FINANCE);
   const hasBalanceInfo = !_.isEmpty(balanceInfo) && hasBalance;
@@ -65,7 +90,7 @@ export default function AccountBalance(props) {
 
   const renderAIWelfarePointValue = () => {
     if (isFree) {
-      return <span className="Bold">{formatNumberThousand(agentBillingFreeQuota.remainingCredits)}</span>;
+      return <span className="Bold">{formatNumberThousand(agentBillingFreeQuota.remainingCredits!)}</span>;
     }
 
     const { giftRemaining = 0, monthlyRemaining = 0 } = agentBillingFreeQuota;
@@ -105,7 +130,7 @@ export default function AccountBalance(props) {
   }, [isSaas, projectId]);
 
   // 设置信用点警告提醒
-  const setBalanceLimitNotice = ({ noticeEnabled, balanceLimit, notifiers, noticeTypes, closeDialog = () => {} }) => {
+  const setBalanceLimitNotice = ({ noticeEnabled, balanceLimit, notifiers, noticeTypes, closeDialog = () => {} }: BalanceNotice) => {
     projectSettingAjax
       .setBalanceLimitNotice({
         projectId,
@@ -176,7 +201,7 @@ export default function AccountBalance(props) {
             SelectCertification({
               certList: res,
               projectId,
-              onUpdateCertStatus: authType => updateData({ authType }),
+              onUpdateCertStatus: (authType: number) => updateData({ authType }),
             });
           } else {
             navigateTo(`/certification/project/${projectId}?returnUrl=${encodeURIComponent(location.href)}`);

@@ -53,7 +53,25 @@ const Empty = styled(FlexCenter)`
   margin-bottom: -10px;
 `;
 
-function EditPanel(props) {
+type GroupOption = { id: string; name?: string; groupType?: number; [key: string]: any };
+type GroupListProps = {
+  groups?: GroupOption[] | undefined;
+  projectId?: string | undefined;
+  myPermissions?: Parameters<typeof hasPermission>[0];
+  selectedGroupIds?: string[] | undefined;
+  onUpdateAppBelongGroups?: (...args: any[]) => void;
+  isDashboard?: boolean | undefined;
+  projectGroupsLang?: any;
+  [key: string]: any;
+};
+type EditPanelProps = GroupListProps & {
+  personalGroups?: GroupOption[];
+  projectGroups?: GroupOption[];
+  isEmpty?: boolean;
+  hasManageAppAuth?: boolean;
+};
+
+function EditPanel(props: EditPanelProps) {
   const {
     isEmpty,
     hasManageAppAuth,
@@ -73,13 +91,13 @@ function EditPanel(props) {
     g => !keywords || new RegExp(keywords.toLowerCase()).test((g.name || '').toLowerCase()),
   );
 
-  function renderGroups(group, i) {
+  function renderGroups(group: GroupOption, i: number) {
     const checked = _.includes(selectedIds, group.id);
     return (
       <GroupItem
         key={i}
         onClick={() => {
-          onUpdateAppBelongGroups({
+          onUpdateAppBelongGroups!({
             editingGroup: group,
             isRemove: checked,
           });
@@ -144,7 +162,7 @@ function EditPanel(props) {
   );
 }
 
-export default function EditGroupMenuItem(props) {
+export default function EditGroupMenuItem(props: GroupListProps) {
   const { groups = [], projectId, myPermissions = [] } = props;
   const itemRef = useRef<HTMLDivElement>(null);
   const personalGroups = groups.filter(g => g.groupType === 0);
@@ -170,7 +188,7 @@ export default function EditGroupMenuItem(props) {
           hasManageAppAuth={hasManageAppAuth}
         />
       }
-      getPopupContainer={() => itemRef.current}
+      getPopupContainer={() => itemRef.current!}
       autoDestroy
     >
       <div ref={itemRef}>

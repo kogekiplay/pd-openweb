@@ -34,7 +34,7 @@ export default function QuotaCell({
           {app.appName ? (
             <Fragment>
               <div className="appIcon" style={{ background: app.appIconColor }}>
-                <SvgIcon url={app.appIconUrl} fill="var(--color-white)" size={18} className="mTop3" />
+                <SvgIcon url={app.appIconUrl} fill="var(--color-white)" size={18} />
               </div>
               <span className="flex ellipsis mRight10" title={app.appName}>
                 {app.appName}
@@ -49,7 +49,7 @@ export default function QuotaCell({
       return (
         <div className="flexRow alignItemsCenter">
           <div className="appIcon">
-            <SvgIcon url={appItem?.iconUrl} fill="var(--color-text-tertiary)" size={18} className="mTop3" />
+            <SvgIcon url={appItem?.iconUrl} fill="var(--color-text-tertiary)" size={18} />
           </div>
           <span className="flex ellipsis mRight10" title={appItem?.name}>
             {appItem?.name}

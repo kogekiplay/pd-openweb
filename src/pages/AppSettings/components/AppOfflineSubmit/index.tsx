@@ -8,15 +8,22 @@ import AppSettingHeader from '../AppSettingHeader';
 import EmptyStatus from '../EmptyStatus';
 import './index.less';
 
-export default function AppOfflineSubmit(props) {
+type OfflineItem = {
+  worksheetId: string;
+  status: number;
+  operator?: { fullname?: string };
+  [key: string]: any;
+};
+
+export default function AppOfflineSubmit(props: { appId: string }) {
   const { appId } = props;
   const [loading, setLoading] = useState(true);
   const [sheetData, setSheetData] = useState<HapApi.MD.Entity.Apk.EntityInfo[]>([]);
-  const [offlineItems, setOfflineItems] = useState([]);
+  const [offlineItems, setOfflineItems] = useState<OfflineItem[]>([]);
   const [keyword, setKeyword] = useState('');
   const offlineItemIds = offlineItems.map(v => v.worksheetId);
   const searchData = keyword
-    ? sheetData.filter(v => v.workSheetName.toLowerCase().indexOf(_.trim(keyword).toLowerCase()) > -1)
+    ? sheetData.filter(v => v.workSheetName!.toLowerCase().indexOf(_.trim(keyword).toLowerCase()) > -1)
     : [];
 
   const getWorksheetList = () => {
@@ -56,7 +63,7 @@ export default function AppOfflineSubmit(props) {
   };
 
   // 编辑离线应用项
-  const editOfflineItemStatus = (worksheetId: string, status) => {
+  const editOfflineItemStatus = (worksheetId: string, status: number) => {
     // status: 0=关闭 1=启用 2=删除
     appManagementAjax
       .editOfflineItemStatus({ appId, worksheetId, status: status === 1 ? 0 : status == 0 ? 1 : status })
@@ -68,7 +75,7 @@ export default function AppOfflineSubmit(props) {
             cloneItems = cloneItems.filter(v => v.worksheetId !== worksheetId);
           } else {
             const index = _.findIndex(offlineItems, v => v.worksheetId === worksheetId);
-            cloneItems[index] = { ...cloneItems[index], status: status === 1 ? 0 : 1 };
+            cloneItems[index] = { ...cloneItems[index]!, status: status === 1 ? 0 : 1 };
           }
 
           setOfflineItems(cloneItems);
@@ -99,7 +106,7 @@ export default function AppOfflineSubmit(props) {
         <Menu className="worksheetListMenu w100">
           {(keyword ? searchData : sheetData).map(item => {
             return (
-              <MenuItem iconAtEnd key={item.workSheetId} onClick={() => addOfflineItem(item.workSheetId)}>
+              <MenuItem iconAtEnd key={item.workSheetId} onClick={() => addOfflineItem(item.workSheetId!)}>
                 <span className="flex ellipsis Block">{item.workSheetName}</span>
                 {_.includes(offlineItemIds, item.workSheetId) && (
                   <Icon icon="done" className="Font18 TxtMiddle mLeft10" />
@@ -179,7 +186,7 @@ export default function AppOfflineSubmit(props) {
                     <SvgIcon addClassName="mTop3" url={iconUrl} fill={iconColor} size={20} />
                     <span className="Font14 mLeft12 flex ellipsis pRight10">{name}</span>
                   </div>
-                  <div className="operator ellipsis pRight10">{operator.fullname}</div>
+                  <div className="operator ellipsis pRight10">{(operator as { fullname?: string }).fullname}</div>
                   <div className="status">
                     <Switch checked={status === 1} onClick={() => editOfflineItemStatus(worksheetId, status)} />
                   </div>

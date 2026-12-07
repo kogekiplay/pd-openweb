@@ -1,3 +1,10 @@
+type ParameterField = { fieldId?: string | undefined; nodeId?: string | undefined; type?: number | undefined; fieldValueId?: string; [key: string]: any };
+interface ProcessParameterProps {
+  companyId?: string | undefined; processId?: string | undefined; relationId?: string | undefined; selectNodeId?: string | undefined;
+  data: { fields: ParameterField[]; subProcessVariables?: any[] | undefined; selectNodeId?: string | undefined; batchNodes?: ParameterField[]; formulaMap?: any; [key: string]: any };
+  updateSource(changes: { fields?: ParameterField[]; [key: string]: unknown }, callback?: () => void): void;
+  selectNodeType?: number | undefined; hideOtherField?: boolean | undefined;
+}
 import cx from 'classnames';
 import _ from 'lodash';
 import { NODE_TYPE } from '../../../enum';
@@ -13,11 +20,11 @@ export default ({
   updateSource,
   selectNodeType,
   hideOtherField = false,
-}) => {
+}: ProcessParameterProps) => {
   return data.fields.map((item, i) => {
     const singleObj = _.find(data.subProcessVariables, obj => obj.controlId === item.fieldId) || {};
     const { controlName, sourceEntityName } = singleObj;
-    const parentNode = singleObj.dataSource ? _.find(data.fields, o => o.fieldId === singleObj.dataSource) || {} : {};
+    const parentNode = singleObj.dataSource ? _.find(data.fields, o => o.fieldId === singleObj.dataSource) || {} as ParameterField : {} as ParameterField;
 
     if (
       parentNode.type === 10000007 ||
@@ -44,10 +51,10 @@ export default ({
             selectNodeType={selectNodeType}
             hideOtherField={hideOtherField}
             sourceNodeId={singleObj.dataSource ? parentNode.nodeId : data.selectNodeId}
-            controls={_.cloneDeep(data.subProcessVariables).map(o => {
+            controls={_.cloneDeep(data.subProcessVariables!).map(o => {
               if (o.type === 10000008) {
                 o.flowNodeAppDtos = (data.batchNodes || []).filter(
-                  o => o.nodeId !== data.selectNodeId || item.nodeId === data.selectNodeId,
+                  (o: ParameterField) => o.nodeId !== data.selectNodeId || item.nodeId === data.selectNodeId,
                 );
               }
 

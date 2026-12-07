@@ -1,3 +1,6 @@
+type RelationFilterSetting = { searchcontrol?: string | undefined; searchtype?: string | undefined; clicksearch?: string | undefined; navshow?: string; navfilters?: string; allowitem?: string; direction?: string; shownullitem?: string; nullitemname?: string; [key: string]: any };
+type RelatedValue = { rowid?: string | undefined; name?: string | undefined; [key: string]: any };
+import type { QuickFilterInputProps, FilterValueProps } from './Areas';
 import { useState } from 'react';
 import { useMeasure } from 'react-use';
 import cx from 'classnames';
@@ -91,38 +94,38 @@ const SelectedTags = styled.div`
   }
 `;
 
-export default function RelateRecord(props) {
-  const { isDark, worksheetId, values = [], filtersData, advancedSetting, onChange = () => {}, appId } = props;
-  const controlAdvancedSetting = _.get(props, 'control.advancedSetting') || {};
+export default function RelateRecord(props: QuickFilterInputProps) {
+  const { isDark, worksheetId, values = [], filtersData, advancedSetting, onChange = () => {}, appId } = props as FilterValueProps<RelatedValue> & { advancedSetting: RelationFilterSetting };
+  const controlAdvancedSetting = (_.get(props, 'control.advancedSetting') || {}) as RelationFilterSetting;
   const control = _.assign({}, props.control, {
     advancedSetting: {
       searchcontrol: controlAdvancedSetting.searchcontrol,
     },
   });
-  const { relationControls = [] }: { relationControls: FormControl[]; [key: string]: any } = control;
+  const { relationControls = [] }: { relationControls?: FormControl[] | undefined; [key: string]: any } = control;
   const { navshow, allowitem, navfilters, direction, shownullitem, nullitemname } = advancedSetting || {};
-  let staticRecords;
+  let staticRecords: RelatedValue[] | undefined;
 
   if (navshow === '3') {
-    control.advancedSetting.filters = navfilters;
+    (control.advancedSetting as { filters?: string | undefined }).filters = navfilters;
   } else if (navshow === '2') {
-    staticRecords = JSON.parse(navfilters)
+    staticRecords = JSON.parse(navfilters!)
       .map(safeParse)
-      .map(r => ({ rowid: r.id, ...r }));
+      .map((r: { id?: string | undefined; name?: string | undefined }) => ({ rowid: r.id, ...r }));
   }
 
   let fastSearchControlArgs;
 
-  if (advancedSetting.searchcontrol) {
-    control.advancedSetting.searchcontrol = advancedSetting.searchcontrol;
+  if (advancedSetting!.searchcontrol) {
+    control.advancedSetting!.searchcontrol = advancedSetting!.searchcontrol;
     fastSearchControlArgs = {
       controlId: advancedSetting.searchcontrol,
-      filterType: advancedSetting.searchtype === '1' ? 2 : 1,
+      filterType: advancedSetting!.searchtype === '1' ? 2 : 1,
     };
   }
 
-  if (advancedSetting.clicksearch && navshow !== '2') {
-    control.advancedSetting.clicksearch = advancedSetting.clicksearch;
+  if (advancedSetting!.clicksearch && navshow !== '2') {
+    (control.advancedSetting as { clicksearch?: string | undefined }).clicksearch = advancedSetting!.clicksearch;
   }
 
   const isRelateTable = isRelateRecordTableControl(props.control);
@@ -140,7 +143,7 @@ export default function RelateRecord(props) {
       : [];
   let renderSelected;
 
-  function handleChange(value) {
+  function handleChange(value: { values: RelatedValue[] }) {
     onChange({
       ...value,
     });
@@ -153,10 +156,10 @@ export default function RelateRecord(props) {
       </span>
     );
   } else if (isMultiple || values.length > 1) {
-    renderSelected = (selected = [], { handleDelete = () => {} } = {}) => {
+    renderSelected = (selected: RelatedValue[] = [], { handleDelete = () => {} }: { handleDelete?: (record: RelatedValue) => void } = {}) => {
       let text;
 
-      if ((selected[0] || {}).rowid === 'isEmpty') {
+      if (((selected[0] || {}) as RelatedValue).rowid === 'isEmpty') {
         text = nullitemname || _l('为空');
       } else {
         text = !selected.length || _l('选中 %0 个', selected.length);
@@ -211,7 +214,7 @@ export default function RelateRecord(props) {
               )
             : []
         }
-        onChange={newRecords => {
+        onChange={(newRecords: RelatedValue[]) => {
           handleChange({ values: newRecords });
         }}
       />
@@ -250,7 +253,7 @@ export default function RelateRecord(props) {
           prefixRecords={prefixRecords}
           staticRecords={staticRecords}
           fastSearchControlArgs={fastSearchControlArgs}
-          onChange={newRecords => {
+          onChange={(newRecords: RelatedValue[]) => {
             handleChange({ values: newRecords });
           }}
           onVisibleChange={setActive}

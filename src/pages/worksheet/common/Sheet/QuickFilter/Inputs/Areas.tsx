@@ -1,3 +1,6 @@
+export type QuickFilterInputProps = import('react').ComponentProps<typeof import('./index').default> & { isMultiple?: boolean | undefined; className?: string | undefined; originalFilterType?: number | undefined };
+export type FilterValueProps<T> = Omit<QuickFilterInputProps, 'values'> & { values?: T[] | undefined };
+type AreaValue = { id?: string | undefined; name?: string | undefined };
 import { useRef, useState } from 'react';
 import _ from 'lodash';
 import { arrayOf, func, shape, string } from 'prop-types';
@@ -49,10 +52,10 @@ const InputWrap = styled(Input)`
   }
 `;
 
-export default function Areas(props) {
-  const { values = [], control = {}, isMultiple, onChange = () => {}, projectId } = props;
+export default function Areas(props: QuickFilterInputProps) {
+  const { values = [], control = {}, isMultiple, onChange = () => {}, projectId } = props as FilterValueProps<AreaValue>;
   const [active, setActive] = useState<boolean | undefined>();
-  const [search, setSearch] = useState(undefined);
+  const [search, setSearch] = useState<string | undefined>(undefined);
   const [keywords, setKeywords] = useState('');
   const [defaultValue, setDefaultValue] = useState<string | null>(null);
   // 搜索命中后暂存的那一项，确认时才并进 values
@@ -78,7 +81,7 @@ export default function Areas(props) {
       commcountries={commcountries}
       level={enumDefault2}
       projectId={projectId}
-      callback={area => {
+      callback={(area: { id: string; path: string }[]) => {
         const last = _.last(area);
 
         if (last) {
@@ -123,7 +126,7 @@ export default function Areas(props) {
             className="CityPicker-input-textCon"
             placeholder={isMultiple && values.length ? '' : _l('请选择')}
             value={isMultiple ? search || '' : search !== undefined ? search : (values[0] || { name: '' }).name}
-            onChange={value => {
+            onChange={(value: string) => {
               setSearch(value);
               onFetchData(value);
             }}
@@ -133,7 +136,7 @@ export default function Areas(props) {
         {!!values.length && (
           <Icon
             className="icon icon-cancel clearIcon"
-            onClick={e => {
+            onClick={(e: import('react').MouseEvent) => {
               e.stopPropagation();
               onChange({ values: [] });
               tempArea.current = undefined;

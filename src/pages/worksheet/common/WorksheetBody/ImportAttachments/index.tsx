@@ -1,3 +1,5 @@
+type ImportAttachment = { progress?: number; base?: unknown; [key: string]: any };
+type ImportAttachmentProps = { controls: FormControl[]; [key: string]: any };
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
@@ -36,10 +38,10 @@ type AttachmentImportSetting = {
   triggerWorkflow: boolean;
 };
 
-const getFiledOptions = controls => {
+const getFiledOptions = (controls: FormControl[]) => {
   const controlOptions = controls
-    .filter(({ controlId }: { controlId?: string; [key: string]: any }) => ![...NORMAL_SYSTEM_FIELDS_SORT, ...WORKFLOW_SYSTEM_FIELDS_SORT].includes(controlId))
-    .map(({ controlName, controlId, type, sourceControlType, advancedSetting }: { controlId?: string; [key: string]: any }) => ({
+    .filter(({ controlId }: FormControl) => ![...NORMAL_SYSTEM_FIELDS_SORT, ...WORKFLOW_SYSTEM_FIELDS_SORT].includes(controlId!))
+    .map(({ controlName, controlId, type, sourceControlType, advancedSetting }: FormControl) => ({
       iconName: getIconByType(type),
       text: controlName,
       value: controlId,
@@ -49,15 +51,15 @@ const getFiledOptions = controls => {
     }));
   const matchFieldOptions = controlOptions.filter(
     control =>
-      [2, 3, 4, 5, 7, 33].includes(control.type) ||
-      (control.type === 30 && [2, 3, 4, 5, 7, 33].includes(control.sourceControlType)),
+      [2, 3, 4, 5, 7, 33].includes(control.type!) ||
+      (control.type === 30 && [2, 3, 4, 5, 7, 33].includes(control.sourceControlType!)),
   );
   const writeFieldOptions = controlOptions.filter(control => control.type === 14);
 
   return { matchFieldOptions, writeFieldOptions };
 };
 
-function ImportAttachments(props) {
+function ImportAttachments(props: ImportAttachmentProps) {
   const { onCancel, controls, projectId, appId, worksheetId, viewId, allowAdd }: { controls: FormControl[]; [key: string]: any } = props;
   const { matchFieldOptions, writeFieldOptions } = getFiledOptions(controls);
 
@@ -70,7 +72,7 @@ function ImportAttachments(props) {
     createWhenNoMatch: false,
     triggerWorkflow: false,
   });
-  const [attachments, setAttachments] = useState([]);
+  const [attachments, setAttachments] = useState<ImportAttachment[]>([]);
   const [isComplete, setIsComplete] = useState(true);
   const [isDrag, setIsDrag] = useState(false);
   const [importLoading, setImportLoading] = useState(false);
@@ -264,8 +266,8 @@ function ImportAttachments(props) {
             appId={appId}
             canAddKnowledge={false}
             temporaryData={attachments}
-            onTemporaryDataUpdate={data => setAttachments(data)}
-            onUploadComplete={isComplete => {
+            onTemporaryDataUpdate={(data: ImportAttachment[]) => setAttachments(data)}
+            onUploadComplete={(isComplete: boolean) => {
               setIsComplete(isComplete);
               // 强制更新，让UploadFiles内部state过滤掉仍然处于“上传中/未成功”的临时文件
               if (isComplete) {
@@ -322,4 +324,4 @@ function ImportAttachments(props) {
   );
 }
 
-export const importAttachmentsDialog = props => functionWrap(ImportAttachments, { ...props });
+export const importAttachmentsDialog = (props: ImportAttachmentProps) => functionWrap(ImportAttachments, { ...props });

@@ -384,7 +384,7 @@ export default function ExistSourceModal(props) {
                 ) : (
                   <NoDataWrapper>
                     <span className="iconCon InlineBlock TxtCenter ">
-                      <i className="icon-storage Font64 TxtMiddle" />
+                      <Icon icon="storage" className="Font64 TxtMiddle" />
                     </span>
                     <p className="textTertiary mTop28 mBottom0">{_l('暂无可选择数据')}</p>
                   </NoDataWrapper>

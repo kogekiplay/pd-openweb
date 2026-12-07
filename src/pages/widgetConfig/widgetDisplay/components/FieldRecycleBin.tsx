@@ -1,3 +1,5 @@
+import type { FormControl } from 'src/utils/controlTypes';
+type RecycledField = { controlId: string; controlName: string; alias?: string; type: number; sectionId?: string; size?: number; relationControls?: FormControl[]; deleteAccount?: any; deleteTime?: string; [key: string]: any };
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -16,7 +18,7 @@ import { isExceedMaxControlLimit } from '../../util/setting';
 import './FieldRecycleBin.less';
 
 export default class FieldRecycleBin extends Component<any, any> {
-  constructor(props) {
+  constructor(props: Record<string, any>) {
     super(props);
     this.state = {
       visible: false,
@@ -56,7 +58,7 @@ export default class FieldRecycleBin extends Component<any, any> {
   searchList = () => {
     const { originList, keywords } = this.state;
     const newFilterList = originList.filter(
-      item =>
+      (item: RecycledField) =>
         SearchFn(keywords, item.controlName) || SearchFn(keywords, item.controlId) || SearchFn(keywords, item.alias),
     );
     this.setState({
@@ -78,7 +80,7 @@ export default class FieldRecycleBin extends Component<any, any> {
         <SearchInput
           className="searchContainer"
           placeholder={_l('字段名称/id/别名')}
-          onOk={value => {
+          onOk={(value: string) => {
             this.setState({ keywords: value.trim() }, this.searchList);
           }}
           onClear={() => {
@@ -93,7 +95,7 @@ export default class FieldRecycleBin extends Component<any, any> {
     );
   };
 
-  handleDelete = item => {
+  handleDelete = (item: RecycledField) => {
     Dialog.confirm({
       width: 440,
       title: (
@@ -110,7 +112,7 @@ export default class FieldRecycleBin extends Component<any, any> {
     });
   };
 
-  updateStatus = (item, status: string) => {
+  updateStatus = (item: RecycledField, status: string) => {
     const { filterList, activeWidget = {}, isComplete } = this.state;
     const { globalSheetInfo = {}, allControls, widgets, setWidgets, setActiveWidget } = this.props;
 
@@ -144,7 +146,7 @@ export default class FieldRecycleBin extends Component<any, any> {
             const parentControl = item.sectionId ? _.find(allControls, a => a.controlId === item.sectionId) : '';
             const tempData = [
               {
-                ..._.head(res.data),
+                ...(_.head(res.data) as RecycledField | undefined),
                 attribute: 0,
                 sectionId: parentControl ? item.sectionId : '',
                 size: item.size || getDefaultSizeByType(item.type),
@@ -176,7 +178,7 @@ export default class FieldRecycleBin extends Component<any, any> {
             }
           }
 
-          const newFilterList = filterList.filter(i => item.controlId !== i.controlId);
+          const newFilterList = filterList.filter((i: RecycledField) => item.controlId !== i.controlId);
           this.setState({
             filterList: newFilterList,
             activeWidget: item.controlId === activeWidget.controlId ? newFilterList[0] : activeWidget,
@@ -189,7 +191,7 @@ export default class FieldRecycleBin extends Component<any, any> {
       });
   };
 
-  renderListItem = item => {
+  renderListItem = (item: RecycledField) => {
     const { activeWidget = {}, isAdmin } = this.state;
     const { icon, widgetName } = getWidgetInfo(item.type);
     return (
@@ -232,7 +234,7 @@ export default class FieldRecycleBin extends Component<any, any> {
                 className="textTertiary"
                 onClick={e => {
                   e.stopPropagation();
-                  this.handleDelete(item, 'delete');
+                  (this.handleDelete as (item: RecycledField, source: string) => void)(item, 'delete');
                 }}
               />
             </Tooltip>
@@ -270,7 +272,7 @@ export default class FieldRecycleBin extends Component<any, any> {
             <div className="columnWidth">{_l('删除时间')}</div>
             {isAdmin && <div className="editOption" />}
           </div>
-          <div className="tableContent">{filterList.map(item => this.renderListItem(item))}</div>
+          <div className="tableContent">{filterList.map((item: RecycledField) => this.renderListItem(item))}</div>
         </div>
         <div className="FieldRecycleBinDetail">
           <WidgetDetail {...this.props} activeWidget={activeWidget} isRecycle={true} />

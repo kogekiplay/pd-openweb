@@ -1,3 +1,6 @@
+type CalendarMember = { accountID?: string; head?: string; memberName?: string };
+interface CalendarData { createUser?: string; members?: CalendarMember[]; id?: string; title: string; discussions: unknown[]; recurTime?: import('moment').MomentInput }
+interface CalendarCommenterProps { calendar: Partial<CalendarData>; change(changes: { discussions: unknown[] }): void; scrollToListTop(): void }
 import { Component } from 'react';
 import cx from 'classnames';
 import moment from 'moment';
@@ -5,12 +8,12 @@ import Icon from 'ming-ui/components/Icon';
 import Commenter from 'src/components/comment/commenter';
 import { htmlDecodeReg } from 'src/utils/common';
 
-const getCalendarAtData = ({ createUser, members = [] }) => {
+const getCalendarAtData = ({ createUser, members = [] }: Pick<CalendarData, 'createUser' | 'members'>) => {
   const creator = members.find(member => member.accountID === createUser);
   const accountIds = new Set();
 
-  return [creator, ...members.filter(member => member.accountID !== createUser)]
-    .filter(Boolean)
+  return ([creator, ...members.filter(member => member.accountID !== createUser)]
+    .filter(Boolean) as CalendarMember[])
     .map((member, index) => ({
       accountId: member.accountID,
       avatar: member.head?.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, 'imageView2/1/w/48/h/48/q/90'),
@@ -32,8 +35,8 @@ export interface CalendarCommenterState {
   showCount: boolean;
 }
 
-export default class CalendarCommenter extends Component<any, CalendarCommenterState> {
-  constructor(props) {
+export default class CalendarCommenter extends Component<CalendarCommenterProps, CalendarCommenterState> {
+  constructor(props: CalendarCommenterProps) {
     super(props);
     this.state = {
       showCount: true,
@@ -45,13 +48,13 @@ export default class CalendarCommenter extends Component<any, CalendarCommenterS
       calendar: { id, title, discussions, recurTime },
       change,
       scrollToListTop,
-    } = this.props;
+    } = this.props as CalendarCommenterProps & { calendar: CalendarData };
 
     const recurTimeStr = recurTime ? moment(recurTime).format('YYYYMMDDHHmmss') : '';
 
     const props = {
       sourceId: id,
-      sourceType: Commenter.TYPES.CALENDAR,
+      sourceType: (Commenter as typeof Commenter & { TYPES: { CALENDAR: number } }).TYPES.CALENDAR,
       autoFocus: true,
       appId: '42c96ef1-3ab6-4269-9824-e21436f34a38',
       remark: (recurTime ? id + '_' + recurTimeStr : id) + '|' + htmlDecodeReg(title) + '|' + _l('日程'),
@@ -61,14 +64,14 @@ export default class CalendarCommenter extends Component<any, CalendarCommenterS
       atData: getCalendarAtData(this.props.calendar),
       selectGroupOptions: { position: 'top' },
       storageId: id,
-      onSubmit: discussion => {
+      onSubmit: (discussion: unknown) => {
         scrollToListTop();
         change({
           discussions: [discussion].concat(discussions),
         });
       },
 
-      onFocusStateChange: isFocus => {
+      onFocusStateChange: (isFocus: boolean) => {
         this.setState({ showCount: !isFocus });
       },
     };

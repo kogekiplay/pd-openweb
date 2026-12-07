@@ -22,8 +22,12 @@ const SearchTypeWrap = styled.div`
   .searchType {
     border-radius: var(--radius-pill);
     background: var(--color-background-secondary);
-    padding: 0px var(--space-4);
-    line-height: 26px;
+    min-height: 36px;
+    padding: 6px var(--space-4);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 20px;
     .icon {
       margin-right: 2px;
       color: var(--color-text-secondary);

@@ -87,7 +87,25 @@ const WrapBtn = styled.div`
   }
 `;
 
-export default function Item(props) {
+type ItemProps = {
+  info?: any;
+  nodeInfo?: any;
+  isNew?: boolean;
+  prveId?: string;
+  className?: string | undefined;
+  maxW?: string | number;
+  icon?: string;
+  title?: string;
+  des?: string;
+  support?: string;
+  canEdit?: boolean | undefined;
+  onCancel?: () => void;
+  hasChange: () => void;
+  [key: string]: any;
+};
+type CodeNodeOption = { actionId?: string; typeId?: number; txt?: string; key?: string };
+
+export default function Item(props: ItemProps) {
   const { onCancel = () => {} } = props;
   const [{ info, loading, showEdit, node, showMenu, showCodeSnippetDialog }, setState] = useSetState({
     info: props.info,
@@ -141,7 +159,7 @@ export default function Item(props) {
   }
 
   const addNode = (id = actionId, appId?: string | undefined) => {
-    let typeInfo = TYPENODE.find(o => o.actionId === id) || {};
+    let typeInfo: CodeNodeOption = TYPENODE.find(o => o.actionId === id) || {};
     flowNodeAjax
       .add(
         {
@@ -170,7 +188,7 @@ export default function Item(props) {
       return (
         <div className="con TxtCenter">
           <div className="mTop30">
-            {[...TYPENODE, { txt: _l('从代码片段库中选择'), key: 'codeSnippet' }].map((o, index) => {
+            {([...TYPENODE, { txt: _l('从代码片段库中选择'), key: 'codeSnippet' }] as CodeNodeOption[]).map((o, index) => {
               return (
                 <span key={index} className="chooseTypeCon">
                   <Radio
@@ -212,7 +230,7 @@ export default function Item(props) {
         </div>
       );
     } else {
-      let typeInfo = TYPENODE.find(o => o.actionId === actionId) || {};
+      let typeInfo: CodeNodeOption = TYPENODE.find(o => o.actionId === actionId) || {};
       return <div className="con textSecondary TxtLeft">{typeInfo.txt}</div>;
     }
   };
@@ -305,7 +323,7 @@ export default function Item(props) {
         {showEdit && props.canEdit && (
           <div className="workflowSettings">
             <Detail
-              companyId={localStorage.getItem('currentProjectId')}
+              companyId={localStorage.getItem('currentProjectId')!}
               processId={info.id}
               relationId={info.relationId}
               relationType={info.relationType}
@@ -327,8 +345,8 @@ export default function Item(props) {
         )}
         {showCodeSnippetDialog && (
           <CodeSnippet
-            projectId={localStorage.getItem('currentProjectId')}
-            onSave={({ actionId, inputData, code }) => {
+            projectId={localStorage.getItem('currentProjectId')!}
+            onSave={({ actionId, inputData, code }: { actionId: string; inputData: unknown; code: string }) => {
               addNode(actionId, JSON.stringify({ inputData, code: btoa(unescape(encodeURIComponent(code))) }));
               setState({ showCodeSnippetDialog: false });
             }}

@@ -110,7 +110,7 @@ function OperateDialog(props: OperateDialogProps) {
                 <span className="textPrimary">{item.text}</span>
               </Checkbox>
               {!isRelateView && (
-                <span style={{ color: 'var(--color-warning-border)' }}>（{_l('未设置关联视图')}）</span>
+                <span style={{ color: 'var(--color-warning-text)' }}>（{_l('未设置关联视图')}）</span>
               )}
             </div>
           );

@@ -2,6 +2,7 @@ import React from 'react';
 import cx from 'classnames';
 import _, { omit } from 'lodash';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import { getTitleTextFromControls } from 'src/utils/control';
 import { FILTER_CONDITION_TYPE } from '../../enum';
 import { controlCoverId, relatedName, relatedRecord, selectedRows, stringValues } from './dynamicBoundary';
@@ -108,7 +109,7 @@ export default class RelateRecord extends React.Component<EditorValueProps, Rela
           {records.length ? (
             records.map((record, index: number) => (
               <div className="recordItem" key={index}>
-                <i className="icon icon-link-worksheet"></i>
+                <Icon icon="link-worksheet" />
                 <span className="recordname WordBreak">{record.name}</span>
                 <span
                   className="remove"
@@ -117,7 +118,7 @@ export default class RelateRecord extends React.Component<EditorValueProps, Rela
                     this.removeRecord(record);
                   }}
                 >
-                  <i className="icon icon-delete"></i>
+                  <Icon icon="delete" />
                 </span>
               </div>
             ))

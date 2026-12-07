@@ -49,9 +49,17 @@ const Wrap = styled.div`
 `;
 let Ajax: ApiResult | null = null;
 
-export default function Cite(props) {
+type ApiUsage = {
+  type: number;
+  primaryId: string;
+  primaryName: string;
+  minorName: string;
+  [key: string]: any;
+};
+
+export default function Cite(props: { processId: string; connectInfo: { info?: { status: number }; type?: number; lastModifiedDate?: string; createdDate?: string } }) {
   const [{ data, loading }, setState] = useSetState({
-    data: [],
+    data: [] as ApiUsage[],
     loading: true,
   });
 

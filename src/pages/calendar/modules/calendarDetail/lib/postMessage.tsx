@@ -1,3 +1,14 @@
+interface CalendarMessage {
+  id?: string | undefined;
+  recurTime?: import('moment').MomentInput;
+  members?: { memberName?: string; accountID?: string; [key: string]: any }[] | undefined;
+  address?: string | undefined;
+  description?: string | undefined;
+  allDay?: boolean | undefined;
+  start?: import('moment').MomentInput;
+  end?: import('moment').MomentInput;
+  title?: string | undefined;
+}
 import doT from 'dot';
 import _ from 'lodash';
 import { Button, Dialog } from 'ming-ui';
@@ -6,7 +17,7 @@ import { formatShowTime } from '../common';
 import tpl from './template/postMessage.html';
 import './css/postMessage.less';
 
-export default function ({ id, recurTime, members, address, description, allDay, start, end, title }) {
+export default function ({ id, recurTime, members, address, description, allDay, start, end, title }: CalendarMessage) {
   var data = _.map(members, m => ({
     ...m,
     name: m.memberName,
@@ -14,7 +25,7 @@ export default function ({ id, recurTime, members, address, description, allDay,
   }));
 
   var defaultContent =
-    _l('%0 邀请您参加日程：%1', md.global.Account.fullname, title.replace(/\n/g, '')) +
+    _l('%0 邀请您参加日程：%1', md.global.Account.fullname, title!.replace(/\n/g, '')) +
     '\n' +
     _l('时间：%0', formatShowTime({ allDay, start, end })) +
     '\n' +
@@ -70,7 +81,7 @@ export default function ({ id, recurTime, members, address, description, allDay,
               op = 'sendEmailMessageToAccountIds';
             }
 
-            ajaxRequest[op]({
+            ajaxRequest[op as 'sendMessageToAccountIds' | 'sendEmailMessageToAccountIds']({
               calendarId: id,
               recurTime,
               accountIds: ids,
@@ -127,7 +138,7 @@ export default function ({ id, recurTime, members, address, description, allDay,
       var type = $(this).attr('type');
       $(this).addClass('colorPrimary').siblings().removeClass('colorPrimary');
 
-      $('#btnSendType').attr('type', type).removeClass().addClass(className[type]);
+      $('#btnSendType').attr('type', type!).removeClass().addClass(className[type as unknown as number]!);
     });
   }, 200);
 }

@@ -9,7 +9,7 @@ function requireMapUtils({ deferLoad = false } = {}) {
   const { code } = transformFileSync(path.join(__dirname, 'mapUtils.js'), {
     babelrc: false,
     presets: ['@babel/preset-env'],
-    plugins: ['@babel/plugin-transform-modules-commonjs'],
+    plugins: ['@babel/plugin-transform-dynamic-import', '@babel/plugin-transform-modules-commonjs'],
   });
 
   let loadCount = 0;

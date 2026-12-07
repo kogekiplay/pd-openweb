@@ -23,7 +23,7 @@ import SelectStartOrEndGroups from '../SelectStartOrEndControl/SelectStartOrEndG
 let obj = [_l('月'), _l('周'), _l('日'), _l('列表')];
 let weekObj = [_l('周一'), _l('周二'), _l('周三'), _l('周四'), _l('周五'), _l('周六'), _l('周日')];
 const locales = { 'zh-Hans': localeZhCn, 'zh-Hant': localeZhTw, en: localeEn, ja: localeJaJp };
-const locale = locales[md.global.Account.lang] || localeEn;
+const locale = locales[md.global.Account.lang as keyof typeof locales] || localeEn;
 
 const ShowChoose = styled.div`
   .showtimeCon {
@@ -95,13 +95,13 @@ const changePickerContainerLeft = () => {
   }, 500);
 };
 
-export default function CalendarSet(props) {
+export default function CalendarSet(props: { worksheetControls?: FormControl[] | undefined; [key: string]: any }) {
   const {
     appId,
     view,
     updateCurrentView,
     worksheetControls,
-  }: { worksheetControls: FormControl[]; [key: string]: any } = props;
+  }: { worksheetControls: FormControl[]; [key: string]: any } = props as { worksheetControls: FormControl[]; [key: string]: any };
   const { advancedSetting = {}, worksheetId, viewId } = view;
   const {
     calendarType = '0',
@@ -117,7 +117,7 @@ export default function CalendarSet(props) {
   useEffect(() => {
     setCheckedWorkDate(unweekday !== '');
   }, [unweekday]);
-  const handleChange = obj => {
+  const handleChange = (obj: Record<string, any>) => {
     updateCurrentView({
       ...view,
       appId,
@@ -159,7 +159,7 @@ export default function CalendarSet(props) {
         controls={worksheetControls}
         begindate={begindate}
         enddate={enddate}
-        handleChange={obj => {
+        handleChange={(obj: Record<string, any>) => {
           // const { begindate } = obj;
           const { moreSort } = view;
 
@@ -348,7 +348,7 @@ export default function CalendarSet(props) {
                 _.get(props, 'view.advancedSetting.showtime')
                   ? _.get(props, 'view.advancedSetting.showtime')
                       .split('-')
-                      .map(item => dayjs(item, 'HH:mm'))
+                      .map((item: string) => dayjs(item, 'HH:mm'))
                   : []
               }
               hourStep={1}

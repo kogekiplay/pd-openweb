@@ -12,6 +12,9 @@ import 'rc-trigger/assets/index.css';
 import './index.less';
 
 export default class AppFilter extends Component<any, any> {
+  private workflowRequestId = 0;
+  private unmounted = false;
+
   constructor(props) {
     super(props);
     this.state = {
@@ -25,18 +28,26 @@ export default class AppFilter extends Component<any, any> {
     };
   }
   override componentDidMount() {
-    api.getAllHomeApp().then(data => {
-      this.setState({
-        dataSource: data.validProject,
-        apps: data.validProject,
-      });
-    });
+    this.unmounted = false;
+    api.getAllHomeApp()
+      .then(data => {
+        if (this.unmounted) return;
+        this.setState({ dataSource: data.validProject, apps: data.validProject });
+      })
+      .catch(() => {});
+  }
+
+  override componentWillUnmount() {
+    this.unmounted = true;
+    this.workflowRequestId++;
   }
 
   override componentDidUpdate(prevProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.apkId !== prevProps.apkId && _.isEmpty(this.props.apkId)) {
+        this.workflowRequestId++;
         this.setState({
+          app: {},
           processList: [],
           processType: undefined,
           processId: undefined,
@@ -46,6 +57,8 @@ export default class AppFilter extends Component<any, any> {
   }
   getWorkFlowList() {
     const { app, processType } = this.state;
+    if (!app.id || this.unmounted) return;
+    const requestId = ++this.workflowRequestId;
     let request = null;
 
     if (processType) {
@@ -54,16 +67,15 @@ export default class AppFilter extends Component<any, any> {
       request = processVersionApi.listAll;
     }
 
-    request({
-      relationId: app.id,
-      processListType: processType || undefined,
-    }).then(data => {
-      this.setState({
-        processList: _.flatten(data.map(n => n.processList)),
-      });
-    });
+    request({ relationId: app.id, processListType: processType || undefined })
+      .then(data => {
+        if (requestId !== this.workflowRequestId) return;
+        this.setState({ processList: _.flatten(data.map(n => n.processList)) });
+      })
+      .catch(() => {});
   }
   handleSelection = app => {
+    this.workflowRequestId++;
     this.setState(
       {
         app,
@@ -103,7 +115,7 @@ export default class AppFilter extends Component<any, any> {
               }}
             >
               <div className="valignWrapper iconWrqaper" style={{ backgroundColor: item.iconColor }}>
-                <SvgIcon url={item.iconUrl} fill="var(--color-white)" size={20} addClassName="mTop2" />
+                <SvgIcon url={item.iconUrl} fill="var(--color-white)" size={20} />
               </div>
               <span className="flex overflow_ellipsis">{item.name}</span>
             </div>

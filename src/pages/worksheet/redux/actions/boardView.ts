@@ -1,7 +1,5 @@
 import update from 'immutability-helper';
-import { includes, isEmpty, noop } from 'lodash';
-import _ from 'lodash';
-import { uniqBy } from 'lodash/array';
+import _, { includes, isEmpty, noop, uniqBy } from 'lodash';
 import sheetAjax from 'src/api/worksheet';
 import worksheetAjax from 'src/api/worksheet';
 import {

@@ -43,9 +43,16 @@ const SaveInvoice = styled.div`
   text-align: right;
 `;
 
-export default function InvoiceSetting(props) {
+type InvoiceData = { invoiceType?: number | undefined } & Record<string, any>;
+type InvoiceSettingProps = {
+  projectId?: string | undefined;
+  orderId?: string | undefined;
+  onClose: () => void;
+};
+
+export default function InvoiceSetting(props: InvoiceSettingProps) {
   const { projectId, onClose } = props;
-  const [data, setData] = useSetState({});
+  const [data, setData] = useSetState<InvoiceData>({});
 
   useEffect(() => {
     projectAjax.getProjectFinance({ projectId }).then(data => {

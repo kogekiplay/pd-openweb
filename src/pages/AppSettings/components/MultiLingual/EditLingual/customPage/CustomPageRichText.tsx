@@ -10,10 +10,31 @@ import { filterHtmlTag } from '../../util';
 import EditDescription from '../EditDescription';
 import EditInput from '../EditInput';
 
-export default function CustomPageRichText(props) {
+type EditorProps = {
+  app: { id: string };
+  selectNode: { key: string; workSheetId?: string | undefined };
+  translateData: any;
+  comparisonLangId?: string | undefined;
+  comparisonLangData?: any;
+  onEditAppLang: (data: any) => void;
+};
+type PageComponent = {
+  id: string;
+  type: number;
+  button: any;
+  componentConfig: any;
+  config: any;
+  title?: string;
+  mobileTitle?: string;
+  mobile: { title?: string };
+  value?: any;
+  [key: string]: any;
+};
+
+export default function CustomPageRichText(props: EditorProps) {
   const { app, selectNode, translateData, comparisonLangId, comparisonLangData, onEditAppLang } = props;
   const [loading, setLoading] = useState(true);
-  const [list, setList] = useState([]);
+  const [list, setList] = useState<PageComponent[]>([]);
   const scrollViewRef = useRef<any>(undefined);
 
   useEffect(() => {
@@ -24,7 +45,7 @@ export default function CustomPageRichText(props) {
       })
       .then(data => {
         const { components } = data;
-        setList(components.filter(c => c.type === 2));
+        setList(components.filter((c: PageComponent) => c.type === 2));
         setLoading(false);
       });
   }, [selectNode.key]);
@@ -43,21 +64,21 @@ export default function CustomPageRichText(props) {
     );
   }
 
-  const handlePositionReport = item => {
+  const handlePositionReport = (item: PageComponent) => {
     const el = document.querySelector(`.navItem-${item.id}`);
     const className = 'highlight';
-    const highlightEl = el.querySelector('.itemName');
-    $(highlightEl)
+    const highlightEl = el!.querySelector('.itemName');
+    $(highlightEl!)
       .addClass(className)
       .on('webkitAnimationEnd oAnimationEnd MSAnimationEnd animationend', function (this: HTMLElement) {
         $(this).removeClass(className);
       });
     if (scrollViewRef.current) {
-      scrollViewRef.current.scrollTo({ top: el.offsetTop });
+      scrollViewRef.current.scrollTo({ top: (el as HTMLElement).offsetTop });
     }
   };
 
-  const renderNav = (item, index: number) => {
+  const renderNav = (item: PageComponent, index: number) => {
     return (
       <div
         className="navItem flexRow alignItemsCenter pointer"
@@ -69,12 +90,12 @@ export default function CustomPageRichText(props) {
     );
   };
 
-  const renderContent = (item, index: number) => {
+  const renderContent = (item: PageComponent, index: number) => {
     const data = _.find(translateData, { correlationId: item.id }) || {};
     const translateInfo = data.data || {};
     const comparisonLangInfo = getTranslateInfo(app.id, null, item.id, comparisonLangData);
 
-    const handleSave = info => {
+    const handleSave = (info: Record<string, unknown>) => {
       onEditAppLang({
         id: data.id,
         parentId: selectNode.workSheetId,

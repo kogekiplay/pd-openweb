@@ -111,7 +111,7 @@ const Wrap = styled.div`
     width: 200px;
   }
   .warn {
-    color: var(--color-warning-border);
+    color: var(--color-warning-text);
   }
   .headerCon {
     border-bottom: 1px solid var(--color-border-secondary);

@@ -21,6 +21,9 @@ interface ChartDescProps {
 }
 
 export default class ChartDesc extends Component<ChartDescProps, { desc: string }> {
+  private unmounted = false;
+  private saving = false;
+
   constructor(props: ChartDescProps) {
     super(props);
     const { desc } = props;
@@ -38,7 +41,12 @@ export default class ChartDesc extends Component<ChartDescProps, { desc: string 
       }
     }
   }
+  override componentWillUnmount() {
+    this.unmounted = true;
+  }
+
   handleSave = () => {
+    if (this.saving) return;
     const newDesc = this.state.desc.trim();
     const { desc, reportId, onSave, onClose } = this.props;
 
@@ -48,19 +56,20 @@ export default class ChartDesc extends Component<ChartDescProps, { desc: string 
       return;
     }
 
-    if (newDesc !== desc) {
-      reportConfig
-        .updateReportName({
-          reportId,
-          desc: newDesc,
-        })
-        .then(result => {
-          if (result) {
-            onSave(newDesc);
-          }
-        });
-      onClose();
-    }
+    if (newDesc === desc) return;
+
+    this.saving = true;
+    reportConfig
+      .updateReportName({ reportId, desc: newDesc })
+      .then(result => {
+        if (!result || this.unmounted) return;
+        onSave(newDesc);
+        onClose();
+      })
+      .catch(() => {})
+      .finally(() => {
+        this.saving = false;
+      });
   };
   override render() {
     const { desc } = this.state;

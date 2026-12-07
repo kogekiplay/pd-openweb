@@ -266,7 +266,6 @@
     text-decoration: none;
     text-rendering: auto;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
     user-select: none;
   }
 
@@ -575,105 +574,6 @@
     box-shadow: inset 0 -1px 0 var(--color-text-disabled);
   }
 
-  .markdown-body .pl-c {
-    color: #969896;
-  }
-
-  .markdown-body .pl-c1,
-  .markdown-body .pl-s .pl-v {
-    color: #0086b3;
-  }
-
-  .markdown-body .pl-e,
-  .markdown-body .pl-en {
-    color: #795da3;
-  }
-
-  .markdown-body .pl-s .pl-s1,
-  .markdown-body .pl-smi {
-    color: var(--color-text-title);
-  }
-
-  .markdown-body .pl-ent {
-    color: #63a35c;
-  }
-
-  .markdown-body .pl-k {
-    color: #a71d5d;
-  }
-
-  .markdown-body .pl-pds,
-  .markdown-body .pl-s,
-  .markdown-body .pl-s .pl-pse .pl-s1,
-  .markdown-body .pl-sr,
-  .markdown-body .pl-sr .pl-cce,
-  .markdown-body .pl-sr .pl-sra,
-  .markdown-body .pl-sr .pl-sre {
-    color: #183691;
-  }
-
-  .markdown-body .pl-v {
-    color: #ed6a43;
-  }
-
-  .markdown-body .pl-id {
-    color: var(--color-error-hover);
-  }
-
-  .markdown-body .pl-ii {
-    background-color: var(--color-error-hover);
-    color: var(--color-background-secondary);
-  }
-
-  .markdown-body .pl-sr .pl-cce {
-    color: #63a35c;
-    font-weight: bold;
-  }
-
-  .markdown-body .pl-ml {
-    color: #693a17;
-  }
-
-  .markdown-body .pl-mh,
-  .markdown-body .pl-mh .pl-en,
-  .markdown-body .pl-ms {
-    color: #1d3e81;
-    font-weight: bold;
-  }
-
-  .markdown-body .pl-mq {
-    color: var(--color-cyan);
-  }
-
-  .markdown-body .pl-mi {
-    color: var(--color-text-title);
-    font-style: italic;
-  }
-
-  .markdown-body .pl-mb {
-    color: var(--color-text-title);
-    font-weight: bold;
-  }
-
-  .markdown-body .pl-md {
-    background-color: var(--color-error-bg);
-    color: var(--color-error-hover);
-  }
-
-  .markdown-body .pl-mi1 {
-    background-color: var(--color-success-bg);
-    color: var(--color-success-text);
-  }
-
-  .markdown-body .pl-mdr {
-    color: #795da3;
-    font-weight: bold;
-  }
-
-  .markdown-body .pl-mo {
-    color: #1d3e81;
-  }
-
   .markdown-body kbd {
     display: inline-block;
     padding: 3px 5px;
@@ -922,12 +822,12 @@
   }
 }
 
-// Prism Light — based on prism-one-light
+// Prism 语义语法高亮（自适应亮暗双主题）
 .mdcode,
 .chatGPTElement {
   code[class*='language-'],
   pre[class*='language-'] {
-    color: #383a42;
+    color: var(--color-text-primary);
     background: none;
   }
 
@@ -941,36 +841,36 @@
   .token.prolog,
   .token.doctype,
   .token.cdata {
-    color: #6e7179;
+    color: var(--color-text-tertiary);
     font-style: italic;
   }
 
   .token.punctuation {
-    color: #383a42;
+    color: var(--color-text-secondary);
   }
 
   .token.tag,
   .token.attr-name,
   .token.namespace,
   .token.deleted {
-    color: #e45649;
+    color: var(--color-error-text);
   }
 
   .token.function-name,
   .token.function {
-    color: #4078f2;
+    color: var(--color-primary-text);
   }
 
   .token.boolean,
   .token.number {
-    color: #986801;
+    color: var(--color-warning-text);
   }
 
   .token.property,
   .token.class-name,
   .token.constant,
   .token.symbol {
-    color: #c18401;
+    color: var(--color-warning-text);
   }
 
   .token.selector,
@@ -978,7 +878,7 @@
   .token.atrule,
   .token.keyword,
   .token.builtin {
-    color: #a626a4;
+    color: var(--color-mingo);
   }
 
   .token.string,
@@ -986,21 +886,92 @@
   .token.attr-value,
   .token.regex,
   .token.variable {
-    color: #50a14f;
+    color: var(--color-success-text);
   }
 
   .token.operator,
   .token.entity,
   .token.url {
-    color: #0184bc;
+    color: var(--color-link);
   }
 
   .token.inserted {
-    color: #50a14f;
+    color: var(--color-success-text);
   }
 }
 
-// Prism Dark — based on prism-one-dark
+// 源码预览（恒处于深底 --color-background-inverse 之上，亮暗双模式统一使用深底高对比语义令牌）
+.codeViewer > div > pre.mdcode {
+  &,
+  code[class*='language-'] {
+    color: var(--color-white);
+    background: none;
+  }
+
+  .token.comment,
+  .token.block-comment,
+  .token.prolog,
+  .token.doctype,
+  .token.cdata {
+    color: var(--color-text-disabled);
+    font-style: italic;
+  }
+
+  .token.punctuation {
+    color: var(--color-white);
+  }
+
+  .token.tag,
+  .token.attr-name,
+  .token.namespace,
+  .token.deleted {
+    color: var(--color-error-border);
+  }
+
+  .token.function-name,
+  .token.function {
+    color: var(--color-info-border);
+  }
+
+  .token.boolean,
+  .token.number {
+    color: var(--color-warning-border);
+  }
+
+  .token.property,
+  .token.class-name,
+  .token.constant,
+  .token.symbol {
+    color: var(--color-warning-border);
+  }
+
+  .token.selector,
+  .token.important,
+  .token.atrule,
+  .token.keyword,
+  .token.builtin {
+    color: var(--color-mingo-light);
+  }
+
+  .token.string,
+  .token.char,
+  .token.attr-value,
+  .token.regex,
+  .token.variable {
+    color: var(--color-success-border);
+  }
+
+  .token.operator,
+  .token.entity,
+  .token.url {
+    color: var(--color-cyan);
+  }
+
+  .token.inserted {
+    color: var(--color-success-border);
+  }
+}
+
 [data-theme='dark'] {
   .codeViewer,
   .chatGPTElement {
@@ -1014,136 +985,6 @@
     .markdown-body pre tt {
       background: transparent;
       color: inherit;
-    }
-
-    .markdown-body .pl-c {
-      color: var(--color-text-tertiary);
-    }
-
-    .markdown-body .pl-c1,
-    .markdown-body .pl-s .pl-v {
-      color: var(--color-info-border);
-    }
-
-    .markdown-body .pl-e,
-    .markdown-body .pl-en,
-    .markdown-body .pl-mdr {
-      color: var(--color-mingo-light);
-    }
-
-    .markdown-body .pl-ent,
-    .markdown-body .pl-sr .pl-cce {
-      color: var(--color-success-border);
-    }
-
-    .markdown-body .pl-k {
-      color: var(--color-error-text);
-    }
-
-    .markdown-body .pl-pds,
-    .markdown-body .pl-s,
-    .markdown-body .pl-s .pl-pse .pl-s1,
-    .markdown-body .pl-sr,
-    .markdown-body .pl-sr .pl-sra,
-    .markdown-body .pl-sr .pl-sre {
-      color: var(--color-link-hover);
-    }
-
-    .markdown-body .pl-v {
-      color: var(--color-warning-border);
-    }
-
-    .markdown-body .pl-ml {
-      color: var(--color-warning-text);
-    }
-
-    .markdown-body .pl-mh,
-    .markdown-body .pl-mh .pl-en,
-    .markdown-body .pl-ms,
-    .markdown-body .pl-mo {
-      color: var(--color-link);
-    }
-
-    .markdown-body .pl-mi1 {
-      background-color: var(--color-success-bg);
-      color: var(--color-success-text);
-    }
-  }
-
-  .mdcode,
-  .chatGPTElement {
-    code[class*='language-'],
-    pre[class*='language-'] {
-      color: #abb2bf;
-      background: none;
-    }
-
-    :not(pre) > code[class*='language-'],
-    pre[class*='language-'] {
-      background: #282c34;
-    }
-
-    .token.comment,
-    .token.block-comment,
-    .token.prolog,
-    .token.doctype,
-    .token.cdata {
-      color: #7f8796;
-      font-style: italic;
-    }
-
-    .token.punctuation {
-      color: #abb2bf;
-    }
-
-    .token.tag,
-    .token.attr-name,
-    .token.namespace,
-    .token.deleted {
-      color: #e06c75;
-    }
-
-    .token.function-name,
-    .token.function {
-      color: #61afef;
-    }
-
-    .token.boolean,
-    .token.number {
-      color: #d19a66;
-    }
-
-    .token.property,
-    .token.class-name,
-    .token.constant,
-    .token.symbol {
-      color: #e5c07b;
-    }
-
-    .token.selector,
-    .token.important,
-    .token.atrule,
-    .token.keyword,
-    .token.builtin {
-      color: #c678dd;
-    }
-
-    .token.string,
-    .token.char,
-    .token.attr-value,
-    .token.regex,
-    .token.variable {
-      color: #98c379;
-    }
-
-    .token.operator,
-    .token.entity,
-    .token.url {
-      color: #56b6c2;
-    }
-
-    .token.inserted {
-      color: #98c379;
     }
   }
 }

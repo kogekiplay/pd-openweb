@@ -26,11 +26,15 @@ const Wrap = styled.div`
 
 const WrapCon = styled.div``;
 
-function LoginContainer(props) {
+type FindPasswordProps = { appId?: string | undefined; registerMode?: { email?: boolean; phone?: boolean } };
+type PasswordWarning = { tipDom: string; warnTxt: string; isError?: boolean };
+type CaptchaData = Partial<import('ming-ui/functions/captcha').CaptchaResult>;
+
+function LoginContainer(props: FindPasswordProps) {
   const { appId = '', registerMode = {} } = props;
   const [{ sending, warnList, focusDiv, dialCode, emailOrTel, verifyCode, password }, setState] = useSetState({
     sending: false, //点击登录
-    warnList: [],
+    warnList: [] as PasswordWarning[],
     dialCode: '',
     emailOrTel: '', // 邮箱或手机
     verifyCode: '', // 验证码
@@ -38,7 +42,7 @@ function LoginContainer(props) {
     focusDiv: '',
   });
 
-  const updateWarn = warnList => {
+  const updateWarn = (warnList: PasswordWarning[]) => {
     setState({ focusDiv: '', warnList });
   };
 
@@ -77,7 +81,7 @@ function LoginContainer(props) {
   };
 
   const doCaptchaFn = () => {
-    let callback = (res: Record<string, any> = {}) => {
+    let callback = (res: CaptchaData = {}) => {
       if (res.ret !== 0) {
         return;
       }
@@ -92,7 +96,7 @@ function LoginContainer(props) {
     new captcha(callback);
   };
 
-  const findPwdCallback = res => {
+  const findPwdCallback = (res: { accountResult?: number; state?: number; [key: string]: any }) => {
     const { accountResult } = res;
 
     switch (accountResult) {
@@ -166,7 +170,7 @@ function LoginContainer(props) {
     }
   };
 
-  const doFindPwd = (resRet = {}) => {
+  const doFindPwd = (resRet: CaptchaData = {}) => {
     if (sending) {
       return;
     }
@@ -195,7 +199,7 @@ function LoginContainer(props) {
       <React.Fragment>
         <Form
           {...param}
-          onChange={data => setState({ ...data })}
+          onChange={(data: Record<string, any>) => setState({ ...data })}
           type="portalLogin"
           keys={[way, 'code', 'setPassword']}
           appId={appId}
@@ -208,7 +212,7 @@ function LoginContainer(props) {
           onClick={async () => {
             let validationData = await validation({
               isForSendCode: false,
-              keys: [way, 'code', 'setPassword'],
+              keys: [way, 'code', 'setPassword'] as unknown as Parameters<typeof validation>[0]['keys'],
               type: 'portalLogin',
               info: { dialCode, emailOrTel, verifyCode, password },
             });

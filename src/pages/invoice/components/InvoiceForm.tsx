@@ -100,22 +100,32 @@ const optionalFields = [
   { key: 'phoneNumber', label: _l('电话') },
 ];
 
-export default function InvoiceForm(props) {
+type InvoiceProduct = { text: string; value: string; disabled?: boolean };
+type InvoiceFormProps = {
+  type: 'apply' | 'confirm' | 'test' | 'edit';
+  orderInfo: { price?: number; description?: string; orderId?: string | undefined };
+  formData: { invoiceOutputType?: number; invoiceTitle?: string; payTitle?: string } & Record<string, any>;
+  setFormData: (data: any) => void;
+  productList?: InvoiceProduct[] | undefined;
+};
+type TitleOption = { text: string; value: string };
+
+export default function InvoiceForm(props: InvoiceFormProps) {
   const { type, orderInfo, formData, productList = [], setFormData } = props; //type: apply | confirm | test | edit
   const { price, description, orderId } = orderInfo;
   const [showTitleList, setShowTitleList] = useState(false);
-  const [titleList, setTitleList] = useState([]);
+  const [titleList, setTitleList] = useState<TitleOption[]>([]);
   const [listLoading, setListLoading] = useState(false);
   const [isExpand, setIsExpand] = useState(false);
 
   const isConfirmOrTest = ['confirm', 'test'].includes(type);
 
-  const getTitleList = keyword => {
+  const getTitleList = (keyword: string) => {
     setListLoading(true);
     merchantInvoiceApi
       .companySearch({ keyword, orderId })
       .then(res => {
-        const list = res.map(item => ({ text: item.companyName, value: item.taxNo }));
+        const list = res.map((item: { companyName: string; taxNo: string }) => ({ text: item.companyName, value: item.taxNo }));
         setTitleList(list);
         setListLoading(false);
       })

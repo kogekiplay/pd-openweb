@@ -34,6 +34,10 @@ export default class TaskDetail extends Component<TaskDetailProps, TaskDetailSta
    * 获取讨论
    */
   getTaskLog() {
+    const finishFailure = () => {
+      this.setState({ getSuccess: true });
+      alert(_l('操作失败，请稍后重试'), 2);
+    };
     ajaxRequest
       .getTaskLog({
         taskID: this.props.taskId,
@@ -45,9 +49,9 @@ export default class TaskDetail extends Component<TaskDetailProps, TaskDetailSta
             getSuccess: true,
           });
         } else {
-          alert(_l('操作失败，请稍后重试'), 2);
+          finishFailure();
         }
-      });
+      }, finishFailure);
   }
 
   /**

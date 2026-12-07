@@ -1,3 +1,4 @@
+import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 import { useEffect } from 'react';
 import { useSetState } from 'react-use';
 import Api from 'api/homeApp';
@@ -58,11 +59,11 @@ const WrapRejectBtn = styled.div`
   }
 `;
 
-export default function User(props) {
+export default function User(props: { match: { params: { appId?: string | undefined; id?: string | undefined } }; [key: string]: any }) {
   const { appId, id } = props.match.params;
   const [{ disable, currentData, loading, hasPending }, setState] = useSetState({
     disable: false,
-    currentData: [],
+    currentData: [] as FormControl[],
     loading: true,
     hasPending: false,
   });
@@ -93,11 +94,11 @@ export default function User(props) {
             }
 
             if (_.get(res, 'template.controls')) {
-              res.template.controls = translatePortalRoleOptions(appId, res.template.controls);
+              res.template.controls = translatePortalRoleOptions(appId!, res.template.controls);
             }
 
-            let data = _.get(res, 'template.controls', []).map(it => {
-              return { ...it, value: (_.get(res, 'data').find(item => item.rowid === id) || {})[it.controlId] };
+            let data = _.get(res, 'template.controls', []).map((it: FormControl) => {
+              return { ...it, value: (_.get(res, 'data').find((item: RecordRow) => item.rowid === id) || {})[it.controlId!] };
             });
             setState({
               currentData: data,
@@ -110,7 +111,7 @@ export default function User(props) {
     });
   }, [appId, id, setState]);
   //拒绝
-  const editAppApplyStatus = rowIds => {
+  const editAppApplyStatus = (rowIds: string[]) => {
     externalPortalAjax
       .refusePassExAccount({
         appId,
@@ -122,7 +123,7 @@ export default function User(props) {
       });
   };
 
-  const rejectDialog = rowIds => {
+  const rejectDialog = (rowIds: string[]) => {
     return Dialog.confirm({
       title: <span className="Red">{_l('你确认拒绝吗？')}</span>,
       buttonType: 'danger',
@@ -168,18 +169,18 @@ export default function User(props) {
           }),
         )}
         setShow={() => {}}
-        onOk={(data, ids) => {
+        onOk={(data: FormControl[], ids: string[]) => {
           let newCell = formatDataForPortalControl(
             data.filter(o =>
               [...ids, 'portal_role', 'portal_status'] //角色和状态默认更新
-                .includes(o.controlId),
+                .includes(o.controlId!),
             ),
           );
           ///更新数据 /////
           externalPortalAjax
             .auditPassExAccountToNewRole({
               appId,
-              roleId: (newCell.find(o => o.controlId === 'portal_role') || {}).value,
+              roleId: ((newCell.find((o: FormControl) => o.controlId === 'portal_role') || {}) as FormControl).value,
               rowIds: [id],
               newCell,
             })
@@ -204,7 +205,7 @@ export default function User(props) {
                   return;
                 }
 
-                rejectDialog([id]);
+                rejectDialog([id!]);
               }}
             >
               {_l('拒绝')}

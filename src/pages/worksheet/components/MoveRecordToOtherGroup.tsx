@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import _, { get } from 'lodash';
 import styled from 'styled-components';
-import { Input, ScrollView } from 'ming-ui';
+import { Icon, Input, ScrollView } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import { ControlContent } from 'worksheet/components/GroupByControl';
 import { getDefaultValue } from 'worksheet/components/GroupByControl';
@@ -139,9 +139,9 @@ export default function MoveRecordToOtherGroup(props) {
   return (
     <MoveRecordToOtherGroupWrap>
       <Header>
-        <i className="icon icon-search" />
+        <Icon icon="search" />
         <Input value={keyWords} onChange={setKeyWords} placeholder={_l('将记录移动到...')} />
-        {!!keyWords && <i className="icon icon-cancel Hand textTertiary Font16" onClick={() => setKeyWords('')}></i>}
+        {!!keyWords && <Icon icon="cancel" className="Hand textTertiary Font16" onClick={() => setKeyWords('')} />}
       </Header>
       <Content style={{ maxHeight: '300px' }}>
         {!groupsForShow.length && <Empty>{_l('没有搜索结果')}</Empty>}

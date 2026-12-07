@@ -117,6 +117,10 @@ const getModuleRules = () => {
       sideEffects: false,
     },
     {
+      test: /[\\/]src[\\/]utils[\\/]domain[\\/]control[\\/]currencyWords\.ts$/,
+      sideEffects: false,
+    },
+    {
       test: /\.[jt]sx?$/,
       exclude: /(node_modules)/,
       use: LOADERS.js,

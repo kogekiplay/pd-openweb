@@ -11,10 +11,13 @@ interface MessageTemplate extends Record<string, ApiPayload> {
   status?: number | undefined;
 }
 
+type TemplateSort = { isAsc: boolean | undefined; sortId: string | undefined; pageIndex: number };
+
 export default class MsgTemplate extends Component<any, any> {
   declare state: Readonly<{ data: MessageTemplate[] } & Record<string, ApiPayload>>;
 
-  declare pending: boolean | undefined;
+  private requestId = 0;
+  private pending: number | undefined;
 
   static override propTypes = {
     closeLayer: func,
@@ -34,57 +37,46 @@ export default class MsgTemplate extends Component<any, any> {
   }
   override componentDidMount() {
     this.getData();
-    this.pending = true;
   }
-  /**
-   * 获取数据
-   */
-  getData = () => {
+
+  override componentWillUnmount() {
+    this.requestId++;
+  }
+
+  getData = (sort?: TemplateSort) => {
     const { companyId, api } = this.props;
-    let { data, pageIndex, pageSize, haveMoreData, isAsc, sortId } = this.state;
-    const para = { companyId, pageIndex, pageSize, isAsc, sortId };
+    const { data, pageSize, haveMoreData } = this.state;
+    if (!sort && (!haveMoreData || this.pending === this.requestId)) return;
 
-    if (haveMoreData && !this.pending) {
-      api(para).then((res: ApiPayload) => {
-        this.pending = false;
-        data = pageIndex === 1 ? res : data.concat(res);
-        this.setState({
-          data,
-          pageIndex: pageIndex + 1,
-        });
+    const requestId = ++this.requestId;
+    this.pending = requestId;
+    const { pageIndex, isAsc, sortId } = sort ?? this.state;
+    if (sort) this.setState({ ...sort, haveMoreData: true });
 
-        if (res.length < pageSize) {
-          this.setState({ haveMoreData: false });
-        }
-      });
-    }
+    const finish = () => {
+      if (requestId === this.requestId) this.pending = undefined;
+    };
+    api({ companyId, pageIndex, pageSize, isAsc, sortId })
+      .then((res: ApiPayload) => {
+        if (requestId !== this.requestId) return;
+        this.setState(
+          {
+            data: pageIndex === 1 ? res : data.concat(res),
+            pageIndex: pageIndex + 1,
+            haveMoreData: res.length >= pageSize,
+          },
+          finish,
+        );
+      })
+      .catch(finish);
   };
 
-  /**
-   * 滚动加载数据
-   */
   handleScroll = () => {
-    const { haveMoreData } = this.state;
-
-    if (haveMoreData) {
-      this.getData();
-      this.pending = true;
-    }
+    this.getData();
   };
 
-  handleSorter = (params: { isAsc: boolean | undefined; sortId: string | undefined; pageIndex: number }) => {
-    const { pageIndex, isAsc, sortId } = params;
-    this.setState(
-      {
-        pageIndex,
-        isAsc,
-        sortId,
-      },
-      () => {
-        this.getData();
-        this.pending = false;
-      },
-    );
+  handleSorter = (params: TemplateSort) => {
+    this.getData(params);
   };
 
   handleDelete = (messageTemplateIds: string[]) => {

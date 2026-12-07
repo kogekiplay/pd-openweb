@@ -49,9 +49,19 @@ const AppFilterWrap = styled.div`
     height: 23px;
     margin-right: 10px;
     border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    > div {
-      line-height: normal;
+    line-height: 0;
+    > div,
+    > div > div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+    svg {
+      display: block;
     }
   }
 `;
@@ -147,7 +157,7 @@ export default class AppFilter extends Component<AppFilterProps, AppFilterState>
             }}
           >
             <div className="valignWrapper iconWrqaper" style={{ backgroundColor: item.iconColor }}>
-              <SvgIcon url={item.iconUrl} fill="var(--color-white)" size={20} addClassName="mTop2" />
+              <SvgIcon url={item.iconUrl} fill="var(--color-white)" size={20} />
             </div>
             <span className="flex overflow_ellipsis">{item.name}</span>
           </div>

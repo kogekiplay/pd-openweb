@@ -89,7 +89,7 @@ export default function WeChatSettings(props: { data: { originalControls?: FormC
               style: { borderTop: '1px solid var(--color-border-primary)', paddingTop: '4px', height: '36px' } as import('react').CSSProperties,
               text: (
                 <AddControl className="hand colorPrimary" onClick={() => setAddControl({ visible: true, key })}>
-                  <i className="icon icon-plus mRight5 colorPrimary"></i>
+                  <Icon icon="plus" className="mRight5 colorPrimary" />
                   {_l('新建文本字段')}
                 </AddControl>
               ),

@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import React, { Fragment, useEffect } from 'react';
 import { useSetState } from 'react-use';
 import { Dropdown, Input } from 'antd';
@@ -62,7 +63,7 @@ const WEEKDAYS: Record<string, string> = {
   7: _l('周日'),
 };
 
-export default function DateVerify({ data, onChange }) {
+export default function DateVerify({ data, onChange }: { data: FormControl; onChange(changes: FormControl): void }) {
   const { type } = data;
   const { allowweek = '', allowtime = '', showtype } = getAdvanceSetting(data);
   const needHide = _.includes(['4', '5'], showtype);
@@ -158,7 +159,7 @@ export default function DateVerify({ data, onChange }) {
               trigger={['click']}
               open={weekVisible}
               onOpenChange={visible => setVisible({ weekVisible: visible })}
-              popupRender={() => <WeekWrap onClick={e => e.stopPropagation()}>
+              popupRender={() => <WeekWrap onClick={(e: import('react').MouseEvent) => e.stopPropagation()}>
                   {keys(WEEKDAYS).map(key => (
                     <div key={key} className="weekItem">
                       <Checkbox
@@ -211,7 +212,7 @@ export default function DateVerify({ data, onChange }) {
               <Dropdown
                 open={startTimeVisible}
                 onOpenChange={v => setVisible({ startTimeVisible: v })}
-                trigger="click"
+                trigger={"click" as unknown as ["click"]}
                 popupRender={() => <WeekWrap>
                     {TIME_FIELD.map(v => {
                       const nextVal = allowtime.split('-')[1];
@@ -236,7 +237,7 @@ export default function DateVerify({ data, onChange }) {
                 <Input
                   className="mTop12 allowTimeSelect1"
                   onFocus={() => {
-                    document.getElementsByClassName('allowTimeSelect1')[0].select();
+                    (document.getElementsByClassName('allowTimeSelect1')[0] as HTMLInputElement).select();
                   }}
                   value={startTime}
                   onChange={e => handleTimeChange(e, 'startTime')}
@@ -245,7 +246,7 @@ export default function DateVerify({ data, onChange }) {
               </Dropdown>
               <span>-</span>
               <Dropdown
-                trigger="click"
+                trigger={"click" as unknown as ["click"]}
                 open={endTimeVisible}
                 onOpenChange={v => setVisible({ endTimeVisible: v })}
                 popupRender={() => <WeekWrap>
@@ -273,7 +274,7 @@ export default function DateVerify({ data, onChange }) {
                   className="mTop12 allowTimeSelect2"
                   value={endTime}
                   onFocus={() => {
-                    document.getElementsByClassName('allowTimeSelect2')[0].select();
+                    (document.getElementsByClassName('allowTimeSelect2')[0] as HTMLInputElement).select();
                   }}
                   onChange={e => handleTimeChange(e, 'endTime')}
                   onBlur={e => handleTimeBlur(e, 'endTime')}

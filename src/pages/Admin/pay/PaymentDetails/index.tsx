@@ -11,8 +11,19 @@ const TableWrap = styled(PageTableCon)`
   }
 `;
 
-export default class PaymentDetails extends Component<any, any> {
-  constructor(props) {
+type PaymentDetailsProps = { projectId?: string | undefined; orderInfo: any; onClose?: () => void };
+type PaymentRow = { status: number; payOrderType: number };
+type PaymentColumn = {
+  title: string;
+  dataIndex: string;
+  width?: number;
+  render?: (text: string, record: PaymentRow) => React.ReactNode;
+};
+
+export default class PaymentDetails extends Component<PaymentDetailsProps, any> {
+  declare columns: PaymentColumn[];
+
+  constructor(props: PaymentDetailsProps) {
     super(props);
     this.state = {
       loading: false,

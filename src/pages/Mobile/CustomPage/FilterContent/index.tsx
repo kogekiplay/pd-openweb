@@ -48,20 +48,43 @@ const FilterEntry = styled.div`
   }
 `;
 
-function FilterContent(props) {
+type FilterControl = { worksheetId?: string; control?: any; [key: string]: any };
+type WidgetFilter = {
+  filterId: string;
+  dataType: number;
+  name?: string;
+  values?: any;
+  className: string;
+  objectControls: FilterControl[];
+  control?: any;
+  [key: string]: any;
+};
+type FilterGroup = { advancedSetting?: any; filters?: WidgetFilter[] };
+type FilterContentProps = {
+  ids?: any;
+  apk?: any;
+  widget: any;
+  className?: string | undefined;
+  updateLoadFilterComponentCount: (count: number) => void;
+  updateFiltersGroup: (id: string, filters: any[]) => void;
+  updateFilterComponents: (data: any) => void;
+  [key: string]: any;
+};
+
+function FilterContent(props: FilterContentProps) {
   const { ids = {}, apk = {}, widget, className = '' } = props;
   const { id, value, mobile } = widget;
   const [loading, setLoading] = useState(true);
-  const [filtersGroup, setFiltersGroup] = useState({});
+  const [filtersGroup, setFiltersGroup] = useState<FilterGroup>({});
   const [visible, setVisible] = useState(false);
-  const [otherFiltersGroup, setOtherFiltersGroup] = useState([]);
-  const [filtersText, setFiltersText] = useState([]);
+  const [otherFiltersGroup, setOtherFiltersGroup] = useState<any[]>([]);
+  const [filtersText, setFiltersText] = useState<any[]>([]);
   const isEdit = className.includes('disableFiltersGroup');
   const translateInfo = getTranslateInfo(ids.appId, null, id);
   const height = _.get(mobile, 'layout.h') || 1;
   const clicksearch = _.get(filtersGroup.advancedSetting, 'clicksearch');
 
-  const filters = formatFilters(filtersGroup.filters || []).filter(c => !c.className.includes('disable'));
+  const filters = (formatFilters(filtersGroup.filters || []) as WidgetFilter[]).filter(c => !c.className.includes('disable'));
 
   useEffect(() => {
     return () => {
@@ -79,7 +102,7 @@ function FilterContent(props) {
         })
         .then(data => {
           setLoading(false);
-          const filtersGroup = data[0];
+          const filtersGroup: FilterGroup & { filters: WidgetFilter[] } = data[0];
           const result = {
             ...filtersGroup,
             filters: filtersGroup.filters.map(f => {
@@ -210,8 +233,8 @@ function FilterContent(props) {
           filters={filters.filter(
             c => c.control && !(window.shareState.shareId && _.includes([26, 27, 48], c.control.type)),
           )}
-          getFiltersText={values => setFiltersText(values)}
-          updateQuickFilter={values => {
+          getFiltersText={(values: any[]) => setFiltersText(values)}
+          updateQuickFilter={(values: any[]) => {
             setOtherFiltersGroup(values);
           }}
           onCloseDrawer={() => {

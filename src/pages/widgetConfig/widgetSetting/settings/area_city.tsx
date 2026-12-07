@@ -1,3 +1,4 @@
+type CityRange = { id: string; name: string; value?: string; last?: boolean; [key: string]: any };
 import { stringSettings } from '../../util/advancedSettingBoundary';
 import { Fragment, useEffect, useState } from 'react';
 import cx from 'classnames';
@@ -39,14 +40,14 @@ const INTERNATIONAL_AREA_TYPE = [
   },
 ];
 
-const isChina = value => _.includes(['CN'], value);
+const isChina = (value: string | number | undefined) => _.includes(['CN'], value);
 
-export default function Area(props) {
+export default function Area(props: Record<string, any>) {
   const { data, onChange, globalSheetInfo = {} } = props;
   const { enumDefault = 0, enumDefault2, controlId } = data;
   const { chooserange, commcountries } = getAdvanceSetting(data);
-  const [originData, setData] = useState([]);
-  const [searchData, setSearchData] = useState([]);
+  const [originData, setData] = useState<CityRange[]>([]);
+  const [searchData, setSearchData] = useState<CityRange[]>([]);
   const [visible, setVisible] = useState(false);
 
   const commonData = _.isUndefined(commcountries)
@@ -93,10 +94,10 @@ export default function Area(props) {
           langType: getCurrentLangCode(),
         })
         .catch(() => ({}))) || {};
-    let list = citys.map(i => ({ ...i, text: i.name, value: i.id }));
+    let list = citys.map((i: CityRange) => ({ ...i, text: i.name, value: i.id }));
 
     if (!enumDefault) {
-      list = list.filter(l => !l.last);
+      list = list.filter((l: CityRange) => !l.last);
     }
 
     return list;
@@ -108,7 +109,7 @@ export default function Area(props) {
   }, 500);
 
   // 获取层级类型
-  const getEnum2 = value => {
+  const getEnum2 = (value: string | number | undefined) => {
     if (enumDefault === 1) {
       return 4;
     } else {
@@ -127,7 +128,7 @@ export default function Area(props) {
         let code = 'CN';
 
         if (!_.isEmpty(res)) {
-          code = _.get(res, 'code');
+          code = _.get(res, 'code')!;
         }
 
         onChange({
@@ -234,7 +235,7 @@ export default function Area(props) {
           title={_l('常用的国家/地区')}
           data={originData}
           selectableData={filterCommonData}
-          onOk={list => {
+          onOk={(list: CityRange[]) => {
             onChange(handleAdvancedSettingChange(data, { commcountries: JSON.stringify(list) }));
             setVisible(false);
           }}

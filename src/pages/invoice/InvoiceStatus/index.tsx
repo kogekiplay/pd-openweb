@@ -9,7 +9,20 @@ import { browserIsMobile } from 'src/utils/common';
 import { INVOICE_STATUS, STATUS_INFO_APPLY, STATUS_INFO_CONFIRM } from '../constant';
 import './index.less';
 
-export default function InvoiceStatus(props) {
+type InvoiceStatusProps = {
+  onCancel?: (() => void) | undefined;
+  isLandPage?: boolean | undefined;
+  fromType?: 'apply' | 'confirm' | undefined;
+  orderInfo?: any;
+  invoiceDetail: any;
+  noAuth?: boolean | undefined;
+  projectId?: string | undefined;
+  onCancelSuccess?: (() => void) | undefined;
+  onChangeStatusType?: (value: string) => void;
+  onUpdateInvoice?: (...args: any[]) => void;
+};
+
+export default function InvoiceStatus(props: InvoiceStatusProps) {
   const {
     onCancel,
     isLandPage,
@@ -50,7 +63,7 @@ export default function InvoiceStatus(props) {
     const onCancelInvoice = () => {
       merchantInvoiceApi.cancelInvoice({ orderId }).then(res => {
         if (res) {
-          !isLandPage && onCancel();
+          !isLandPage && onCancel!();
           onCancelSuccess();
           alert(_l('取消成功'));
         } else {
@@ -83,7 +96,7 @@ export default function InvoiceStatus(props) {
             </div>
           </div>
         ),
-      });
+      } as Parameters<typeof ActionSheet.show>[0]);
     } else {
       Dialog.confirm({
         title: _l('取消申请'),
@@ -201,9 +214,9 @@ export default function InvoiceStatus(props) {
           </Button>
         )}
 
-        {statusInfo.okText && (
+        {statusInfo!.okText && (
           <Button type="primary" radius={radius} onClick={onOk} disabled={syncing}>
-            {statusInfo.okText}
+            {statusInfo!.okText}
           </Button>
         )}
       </div>
@@ -214,8 +227,8 @@ export default function InvoiceStatus(props) {
     return (
       <div className="invoiceStatusLandPage">
         <div className="cardWrap">
-          <Icon className="Font50" style={{ color: statusInfo.color }} icon={statusInfo.icon} />
-          <div className="mTop16 Font28 bold">{statusInfo.title}</div>
+          <Icon className="Font50" style={{ color: statusInfo!.color }} icon={statusInfo!.icon} />
+          <div className="mTop16 Font28 bold">{statusInfo!.title}</div>
           {((status === INVOICE_STATUS.UN_INVOICED && invoiceRemark) || isError) && (
             <div className="textSecondary mTop12">
               {isError
@@ -244,7 +257,7 @@ export default function InvoiceStatus(props) {
       className="invoiceStatusDialog"
       visible
       width={800}
-      title={<span className={cx({ Red: status === INVOICE_STATUS.FAILED })}>{statusInfo.title}</span>}
+      title={<span className={cx({ Red: status === INVOICE_STATUS.FAILED })}>{statusInfo!.title}</span>}
       description={status === INVOICE_STATUS.UN_INVOICED && invoiceRemark && invoiceRemark}
       onCancel={onCancel}
       footer={renderFooterBtns()}
@@ -252,10 +265,10 @@ export default function InvoiceStatus(props) {
       {renderContent()}
     </Dialog>
   ) : (
-    <Popup position="bottom" className="mobileModal topRadius" visible onMaskClick={onCancel}>
+    <Popup position="bottom" className="mobileModal topRadius" visible onMaskClick={onCancel!}>
       <div className="flexRow header LineHeight24 pBottom0">
         <div className={`Font20 bold ${status === INVOICE_STATUS.FAILED ? 'Red' : 'textPrimary'}`}>
-          {statusInfo.title}
+          {statusInfo!.title}
         </div>
         <div className="closeIcon TxtCenter" onClick={onCancel}>
           <icon className="icon icon-close" />

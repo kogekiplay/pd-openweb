@@ -1,3 +1,23 @@
+type AppChoice = { appId?: string | undefined; [key: string]: any };
+interface AppAccessProps { projectId?: string | null | undefined; [key: string]: any }
+interface AccessRuleFields {
+  ipRule: string[];
+  hearderRule: { key: string; value: string }[];
+  addressRule: string[];
+  clientRule: string[];
+}
+interface AccessEditorState extends AccessRuleFields {
+  policyName: string;
+  accessType?: number | undefined;
+  accessPass: boolean;
+  limitAction: number;
+  whiteApps: AppChoice[];
+  blackApps: AppChoice[];
+  isAllowPublicAccess: boolean;
+  isAllowCrossApp: boolean;
+  saveLoading: boolean;
+  appList: AppChoice[];
+}
 import { Fragment, useEffect } from 'react';
 import { useSetState } from 'react-use';
 import { Drawer } from 'antd';
@@ -56,9 +76,9 @@ const ContentWrap = styled.div`
   }
 `;
 
-export default function AddAndEditAppAccess(props) {
+export default function AddAndEditAppAccess(props: AppAccessProps) {
   const { projectId, actionType, visible, actionRecord, updateAppLimit, getData, onClose } = props;
-  const [state, setState] = useSetState({
+  const [state, setState] = useSetState<AccessEditorState>({
     policyName: '',
     accessPass: false,
     ipRule: [],
@@ -94,16 +114,32 @@ export default function AddAndEditAppAccess(props) {
       return alert(_l('策略名称不能为空'), 2);
     }
 
-    const params = {
+    const params: {
+      projectId: string | null | undefined;
+      name: string;
+      accessType: number | undefined;
+      accessPass: boolean;
+      limitAction: number;
+      whiteApps: AppChoice[];
+      blackApps: AppChoice[];
+      isAllowPublicAccess: boolean;
+      isAllowCrossApp: boolean;
+      isEnable: boolean;
+      ipRule?: AccessRuleFields['ipRule'];
+      hearderRule?: ReturnType<typeof arrayToObject>;
+      addressRule?: AccessRuleFields['addressRule'];
+      clientRule?: AccessRuleFields['clientRule'];
+      id?: string;
+    } = {
       projectId,
       name: policyName,
       accessType,
       accessPass: accessPass ? true : false,
       limitAction,
       whiteApps:
-        limitAction === 1 ? appList.map(({ appId }: { appId?: string; [key: string]: any }) => ({ appId })) : [],
+        limitAction === 1 ? appList.map(({ appId }: AppChoice) => ({ appId })) : [],
       blackApps:
-        limitAction === 0 ? appList.map(({ appId }: { appId?: string; [key: string]: any }) => ({ appId })) : [],
+        limitAction === 0 ? appList.map(({ appId }: AppChoice) => ({ appId })) : [],
       isAllowPublicAccess,
       isAllowCrossApp,
       isEnable: isEdit ? actionRecord.isEnable : true,
@@ -229,7 +265,7 @@ export default function AddAndEditAppAccess(props) {
           value={policyName}
           onChange={value => setState({ policyName: value })}
         />
-        <AccessConditions updateData={data => setState(data)} actionRecord={actionRecord} />
+        <AccessConditions updateData={(data: Partial<AccessEditorState>) => setState(data)} actionRecord={actionRecord} />
         <div className="bold mBottom16">{_l('动作')}</div>
         <RadioGroup
           className="accessTypeRadioGroup"
@@ -253,7 +289,7 @@ export default function AddAndEditAppAccess(props) {
             <Icon icon="info_outline" className="textDisabled Font18 TxtMiddle pointer" />
           </Tooltip>
         </div>
-        <AppListLimit projectId={projectId} onChange={data => setState({ appList: data })} appList={appList} />
+        <AppListLimit projectId={projectId!} onChange={(data: AppChoice[]) => setState({ appList: data })} appList={appList} />
         <div className="bold mBottom20 mTop30">{_l('高级设置')}</div>
         {ADVANCED_SETTING_ENUM.map(item => {
           return (
@@ -262,7 +298,7 @@ export default function AddAndEditAppAccess(props) {
                 <Switch
                   size="small"
                   checked={item.value === 'isAllowPublicAccess' ? isAllowPublicAccess : isAllowCrossApp}
-                  onClick={value => setState({ [item.value]: !value })}
+                  onClick={(value: boolean) => setState({ [item.value]: !value })}
                 />
 
                 <span className="bold mLeft5">{item.text}</span>

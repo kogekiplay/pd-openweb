@@ -1,8 +1,6 @@
 import _, { find, get, includes } from 'lodash';
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
-import MapHandler from 'ming-ui/components/amap/MapHandler';
-import MapLoader from 'ming-ui/components/amap/MapLoader';
 import departmentAjax from 'src/api/department';
 import organizeAjax from 'src/api/organize';
 import { createRequestPool } from 'worksheet/api/standard';
@@ -15,7 +13,6 @@ import { browserIsMobile } from 'src/utils/common';
 import {
   checkCellIsEmpty,
   controlState,
-  formatNumberToWords,
   getDefaultCount,
   getMapConfig,
   isEmptyValue,
@@ -58,8 +55,11 @@ import { getRelateRecordRowIds } from 'src/utils/domain/control/value';
 
 type Formula = typeof import('./formUtils/activeFormula');
 type RelatedStores = typeof import('./formUtils/relatedStores');
+type CurrencyWords = typeof import('src/utils/domain/control/currencyWords');
 let formula: Formula | undefined;
 let relatedStores: RelatedStores | undefined;
+let currencyWords: CurrencyWords | undefined;
+let pendingCurrencyWords: Promise<void> | undefined;
 
 export function registerFormula(module: Formula) {
   formula = module;
@@ -69,9 +69,14 @@ export function registerRelatedStores(module: RelatedStores) {
   relatedStores = module;
 }
 
+export function registerCurrencyWords(module: CurrencyWords) {
+  currencyWords = module;
+}
+
 function requiredCapabilities(controls: readonly FormControl[] = []) {
   let needsFormula = false;
   let needsRelatedStores = false;
+  let needsCurrencyWords = false;
   let hasPhoneField = false;
   const visited = new Set<FormControl>();
   const visit = (fields: readonly FormControl[]) => {
@@ -79,6 +84,7 @@ function requiredCapabilities(controls: readonly FormControl[] = []) {
       if (visited.has(field)) continue;
       visited.add(field);
       if (field.type === 3) hasPhoneField = true;
+      if (field.type === 25) needsCurrencyWords = true;
       if (field.type === 31) needsFormula = true;
       if (field.type === 29 || field.type === 34) needsRelatedStores = true;
       if (field.type === 34 && field.relationControls) visit(field.relationControls);
@@ -88,21 +94,28 @@ function requiredCapabilities(controls: readonly FormControl[] = []) {
   return {
     needsFormula: needsFormula && !formula,
     needsRelatedStores: needsRelatedStores && !relatedStores,
+    needsCurrencyWords: needsCurrencyWords && !currencyWords,
     needsPhone: hasPhoneField && needsPhoneValidation(),
   };
 }
 
 export function needsDataFormatPreparation(controls?: readonly FormControl[]) {
-  const { needsFormula, needsRelatedStores, needsPhone } = requiredCapabilities(controls);
-  return needsFormula || needsRelatedStores || needsPhone;
+  const { needsFormula, needsRelatedStores, needsPhone, needsCurrencyWords } = requiredCapabilities(controls);
+  return needsFormula || needsRelatedStores || needsPhone || needsCurrencyWords;
 }
 
 export function prepareDataFormat(controls?: readonly FormControl[]): Promise<void> | undefined {
-  const { needsFormula, needsRelatedStores, needsPhone } = requiredCapabilities(controls);
+  const { needsFormula, needsRelatedStores, needsPhone, needsCurrencyWords } = requiredCapabilities(controls);
   const pending: Promise<void>[] = [];
   if (needsFormula) pending.push(import('./formUtils/activeFormula').then(registerFormula));
   if (needsPhone) pending.push(import('ming-ui/components/PhoneNumberInput/util').then(registerPhoneValidation));
   if (needsRelatedStores) pending.push(import('./formUtils/relatedStores').then(registerRelatedStores));
+  if (needsCurrencyWords) {
+    pendingCurrencyWords ??= import(/* webpackChunkName: "form-currency-words" */ 'src/utils/domain/control/currencyWords')
+      .then(registerCurrencyWords)
+      .finally(() => { pendingCurrencyWords = undefined; });
+    pending.push(pendingCurrencyWords);
+  }
   return pending.length ? Promise.all(pending).then(() => undefined) : undefined;
 }
 
@@ -1062,7 +1075,8 @@ export default class DataFormat {
               this.data,
               item => item.controlId === String(currentItem.dataSource).slice(1, -1),
             );
-            value = formatNumberToWords(currentItem, relateControl);
+            if (!currencyWords) throw new Error('DataFormat currency words have not been loaded');
+            value = currencyWords.formatNumberToWords(currentItem, relateControl);
           }
 
           // 他表字段
@@ -1803,7 +1817,11 @@ export default class DataFormat {
         },
       },
       () => {
-        new MapLoader().loadJs().then(() => {
+        Promise.all([
+          import(/* webpackChunkName: "form-map-adapters" */ 'src/ming-ui/components/amap/MapLoader'),
+          import(/* webpackChunkName: "form-map-adapters" */ 'src/ming-ui/components/amap/MapHandler'),
+        ]).then(async ([{ default: MapLoader }, { default: MapHandler }]) => {
+          await new MapLoader().loadJs();
           const mapHandler = new MapHandler();
           mapHandler.getCurrentPos(
             (status: string, res: ControlValue) => {
@@ -1837,7 +1855,7 @@ export default class DataFormat {
             false,
             { locationFailedAlert: !!ids.length },
           );
-        });
+        }).catch(error => console.warn('Location adapters failed:', error));
       },
     );
   }

@@ -1,3 +1,8 @@
+interface SearchProps {
+  updateFilters: (filters: Parameters<typeof actions.updateFilters>[0], view?: Parameters<typeof actions.updateFilters>[1]) => void;
+  changePageIndex: typeof actions.changePageIndex;
+  [key: string]: any;
+}
 import { Component, Fragment } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
@@ -71,8 +76,8 @@ export interface SearchState {
   filterIndex: number;
 }
 
-class Search extends Component<any, SearchState> {
-  constructor(props) {
+class Search extends Component<SearchProps, SearchState> {
+  constructor(props: SearchProps) {
     super(props);
     this.state = {
       visible: false,
@@ -117,10 +122,10 @@ class Search extends Component<any, SearchState> {
         <Mask onClick={this.handleVisibleChange}></Mask>
         <div style={{ width: document.body.clientWidth }} className="pLeft10 pRight10">
           <div className="bgPrimary card pLeft15 pRight15 pTop10 pBottom10">
-            {textFilters.map((item, index: number) => (
+            {textFilters.map((item: { control: { controlId?: string; controlName?: string }; [key: string]: any }, index: number) => (
               <div
                 key={item.control.controlId}
-                style={{ color: index === filterIndex ? 'var(--color-primary-text)' : null }}
+                style={{ color: index === filterIndex ? 'var(--color-primary-text)' : (null as unknown as undefined) }}
                 className="pTop5 pBottom5 Font14 ellipsis"
                 onClick={() => {
                   this.setState({

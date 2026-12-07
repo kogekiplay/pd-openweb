@@ -51,18 +51,18 @@ const OperationWrap = styled(FlexCenter)`
   }
 `;
 
-const isParent = (src, tar) => {
+const isParent = (src: string[], tar: string[]) => {
   return JSON.stringify(tar) === JSON.stringify(src.slice(0, -1));
 };
 
 // 判断是否拖拽到父节点的兄弟节点
-const isParentSibling = (src, tar) => {
+const isParentSibling = (src: string[], tar: string[]) => {
   if (src.length <= 1) return false;
   if (tar.length === src.length - 1 && !isParent(src, tar)) return true;
   return false;
 };
 
-export default function DraggableRecord(props) {
+export default function DraggableRecord(props: { controls?: FormControl[] | undefined; [key: string]: any }) {
   const {
     data,
     controls,
@@ -88,7 +88,7 @@ export default function DraggableRecord(props) {
     width,
     hierarchyTopLevelDataCount = 0,
     buttonsCheckStatus,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  }: { controls: FormControl[]; [key: string]: any } = props as { controls: FormControl[]; [key: string]: any };
   const { rowId, visible, path = [], pathId = [], children = [] } = data;
   const recordData = dealHierarchyData(treeData[rowId], {
     worksheetControls: controls,
@@ -99,9 +99,9 @@ export default function DraggableRecord(props) {
   const hasExpanded = _.some(children, child => typeof child === 'object');
   const normalDisplayedRecord = hasExpanded ? _.filter(children, child => !!child && !!child.display) : children;
   const isMultiRelate = String(view.childType) === '2';
-  const skeletonHeight = recordData.fields?.length * 30 || 200;
+  const skeletonHeight = (recordData as { fields?: unknown[] }).fields?.length! * 30 || 200;
 
-  const $ref = useRef(null);
+  const $ref = useRef<HTMLDivElement>(null);
   const $dragDropRef = useRef<HTMLDivElement | null>(null);
 
   const [{ isOver, canDrop }, drop] = useDrop<
@@ -296,7 +296,7 @@ export default function DraggableRecord(props) {
           />
         </RecordPortal>
       )}
-      <OperationWrap onClick={e => e.stopPropagation()}>
+      <OperationWrap onClick={(e: import('react').MouseEvent) => e.stopPropagation()}>
         {normalDisplayedRecord.length > 0 && (
           <CountTip
             rowId={rowId}
@@ -314,7 +314,7 @@ export default function DraggableRecord(props) {
                   worksheetControls: controls,
                   stateData: data,
                   hierarchyRelateSheetControls,
-                }),
+                } as Parameters<typeof getRelateDefaultValue>[1] & { stateData: unknown; hierarchyRelateSheetControls: unknown }),
                 path,
                 pathId,
                 isTextTitle: isMultiRelate ? false : isTextTitle(controls),

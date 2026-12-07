@@ -9,6 +9,7 @@ import exportPivotTableSocket from 'statistics/components/socket';
 import preall from 'src/common/preall';
 import { socketInit } from 'src/socket';
 import customNotice from 'src/socket/customNotice';
+import { decodeAppLanguageDetail } from 'src/utils/appTypes';
 import { browserIsMobile, getRequest } from 'src/utils/common';
 import './index.less';
 
@@ -46,13 +47,18 @@ export default class EmbedChart extends Component<any, any> {
         const { langInfo } = data;
         window.appInfo = data;
         if (langInfo && langInfo.appLangId && langInfo.version !== window[`langVersion-${appId}`]) {
-          const lang = await appManagementApi.getAppLangDetail({
-            projectId: data.projectId,
-            appId,
-            appLangId: langInfo.appLangId,
-          });
-          window[`langData-${appId}`] = lang.items;
-          window[`langVersion-${appId}`] = langInfo.version;
+          const lang = await appManagementApi
+            .getAppLangDetail({
+              projectId: data.projectId,
+              appId,
+              appLangId: langInfo.appLangId,
+            })
+            .then(decodeAppLanguageDetail)
+            .catch(() => undefined);
+          if (lang?.items) {
+            window[`langData-${appId}`] = lang.items;
+            window[`langVersion-${appId}`] = langInfo.version;
+          }
         }
 
         this.setState({

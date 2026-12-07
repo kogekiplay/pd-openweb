@@ -56,8 +56,14 @@ const SERVICE_CARDS = [
   },
 ];
 
-class SystemServices extends Component<any, any> {
-  constructor(props) {
+type SystemServicesProps = { location: { pathname: string }; [key: string]: any };
+type SystemServicesState = Record<string, any> & {
+  authLoading?: boolean;
+  twilioInfo?: React.ComponentProps<typeof Twilio>['twilioInfo'];
+};
+
+class SystemServices extends Component<SystemServicesProps, SystemServicesState> {
+  constructor(props: SystemServicesProps) {
     super(props);
     Config.getParams();
     Config.setPageTitle(_l('集成 - 系统服务'));
@@ -122,7 +128,7 @@ class SystemServices extends Component<any, any> {
       const featureType = getFeatureStatus(Config.projectId, VersionProductType.wordPrintTemplate);
 
       if (featureType === '2') {
-        buriedUpgradeVersionDialog(Config.projectId, VersionProductType.wordPrintTemplate);
+        buriedUpgradeVersionDialog(Config.projectId as string, VersionProductType.wordPrintTemplate);
         return;
       }
 
@@ -144,7 +150,7 @@ class SystemServices extends Component<any, any> {
     this.setState({ currentService: serviceKey });
   };
 
-  handleEditClick = (e, serviceKey: string) => {
+  handleEditClick = (e: React.MouseEvent, serviceKey: string) => {
     e.stopPropagation(); // 阻止事件冒泡，避免触发卡片点击
     this.setState({ currentService: serviceKey });
   };
@@ -332,7 +338,7 @@ class SystemServices extends Component<any, any> {
             visible={currentService === 'twilio'}
             twilioInfo={this.state.twilioInfo}
             onCancel={this.handleBack}
-            onSaveSuccess={() => this.getTwilioProvider().then(() => this.handleBack())}
+            onSaveSuccess={() => this.getTwilioProvider()!.then(() => this.handleBack())}
             helpUrl={TWILIO_HELP_URL}
             onRemoveSuccess={() => {
               this.setState({ twilioInfo: null });

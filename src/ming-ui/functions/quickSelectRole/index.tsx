@@ -20,6 +20,10 @@ const RoleSelectWrap = styled.div`
     height: 40px;
     border-bottom: 1px solid var(--color-border-secondary);
     overflow: hidden;
+    &:focus-within {
+      border-color: var(--color-primary);
+      box-shadow: inset 0 0 0 2px var(--color-primary-focus-outer);
+    }
     input {
       outline: none;
       border: none;

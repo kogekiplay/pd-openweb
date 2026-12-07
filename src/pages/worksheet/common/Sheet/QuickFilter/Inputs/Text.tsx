@@ -1,3 +1,4 @@
+import type { QuickFilterInputProps, FilterValueProps } from './Areas';
 import { Fragment, useEffect, useState } from 'react';
 import { useUpdateEffect } from 'react-use';
 import cx from 'classnames';
@@ -96,7 +97,7 @@ const IconBtn = styled.span`
   }
 `;
 
-function getPlaceHolder(filterType, limit) {
+function getPlaceHolder(filterType: number | undefined, limit: number | string | undefined) {
   if (filterType === FILTER_CONDITION_TYPE.EQ) {
     return '=';
   } else if (filterType === FILTER_CONDITION_TYPE.START) {
@@ -108,7 +109,7 @@ function getPlaceHolder(filterType, limit) {
   }
 }
 
-export default function Text(props) {
+export default function Text(props: QuickFilterInputProps) {
   const {
     showTextAdvanced,
     viewId,
@@ -118,7 +119,7 @@ export default function Text(props) {
     advancedSetting,
     onChange = () => {},
     onEnterDown = () => {},
-  } = props;
+  } = props as FilterValueProps<string> & { advancedSetting: { limit?: string | undefined; [key: string]: any } };
   const [tempValue, setTempValue] = useState<string | undefined>();
   const [isFocusing, setIsFocusing] = useState(false);
   const [isMultiple, setIsMultiple] = useState(false);
@@ -126,7 +127,7 @@ export default function Text(props) {
   const [pasteDialogVisible, setPasteDialogVisible] = useState<boolean | undefined>();
   const [isExact, setIsExact] = useState(false);
   const [isCaseSensitive, setIsCaseSensitive] = useState(false);
-  const limit = advancedSetting.limit && Number(advancedSetting.limit);
+  const limit = advancedSetting!.limit && Number(advancedSetting!.limit);
   const needCheckLength =
     _.includes([FILTER_CONDITION_TYPE.START, FILTER_CONDITION_TYPE.END], filterType) &&
     _.isNumber(limit) &&
@@ -204,7 +205,7 @@ export default function Text(props) {
                 }
               }}
               onPaste={e => {
-                const pasteValue = (e.clipboardData || window.clipboardData).getData('text');
+                const pasteValue = (e.clipboardData || (window as unknown as Window & { clipboardData: DataTransfer }).clipboardData).getData('text');
 
                 if (pasteValue && /\n/.test(pasteValue)) {
                   setValueForMultiple(pasteValue);
@@ -269,7 +270,7 @@ export default function Text(props) {
         <PasteDialog
           keywords={valueForMultiple}
           onClose={() => setPasteDialogVisible(false)}
-          onChange={v => {
+          onChange={(v: string) => {
             const newValues = v
               .split('\n')
               .map(v => v.trim())

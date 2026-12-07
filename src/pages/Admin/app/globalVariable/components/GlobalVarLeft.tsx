@@ -7,9 +7,21 @@ import appManagementApi from 'src/api/appManagement';
 import SearchInput from 'src/pages/AppHomepage/AppCenter/components/SearchInput';
 import '../index.less';
 
-export default function GlobalVarLeft(props) {
+type VariableApp = {
+  appId?: string | undefined;
+  appName?: string | undefined;
+  iconColor?: string | undefined;
+  iconUrl?: string | undefined;
+};
+type GlobalVarLeftProps = {
+  projectId?: string | undefined;
+  activeItem?: string | undefined;
+  onSelect: (id: string) => void;
+};
+
+export default function GlobalVarLeft(props: GlobalVarLeftProps) {
   const { projectId, activeItem, onSelect } = props;
-  const [appList, setAppList] = useState([]);
+  const [appList, setAppList] = useState<VariableApp[]>([]);
   const [fetchState, setFetchState] = useSetState({
     pageIndex: 1,
     loading: true,
@@ -29,8 +41,8 @@ export default function GlobalVarLeft(props) {
         keyword: fetchState.keyWords,
       })
       .then(({ apps }) => {
-        setAppList(fetchState.pageIndex > 1 ? appList.concat(apps) : apps);
-        setFetchState({ loading: false, noMore: apps.length < 50 });
+        setAppList(fetchState.pageIndex > 1 ? appList.concat(apps!) : apps!);
+        setFetchState({ loading: false, noMore: apps!.length < 50 });
       });
   };
 
@@ -76,7 +88,7 @@ export default function GlobalVarLeft(props) {
                   <div
                     key={index}
                     className={cx('listItem', { isActive: activeItem === app.appId })}
-                    onClick={() => onSelect(app.appId)}
+                    onClick={() => onSelect(app.appId!)}
                   >
                     <div className="appIcon" style={{ background: app.iconColor }}>
                       <SvgIcon url={app.iconUrl} fill="var(--color-white)" size={12} />

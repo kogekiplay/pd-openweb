@@ -16,7 +16,27 @@ import { getRequest, htmlDecodeReg } from 'src/utils/common';
 import Form from './Form.jsx';
 
 // 'privacyText'  注册 需要勾选 使用条款 与 隐私条款
-export default function (props) {
+type RegisterFormProps = {
+  onChange?: (data?: any) => void;
+  isFrequentLoginError?: boolean | undefined;
+  warnList?: any[];
+  titleStr?: string;
+  createAccountLoading?: boolean;
+  inviteInfo?: any;
+  isLink?: boolean;
+  loginForAdd?: boolean;
+  focusDiv?: string;
+  hasCheckPrivacy?: boolean;
+  canSendCodeByTel?: boolean;
+  dialCode?: string;
+  emailOrTel?: string;
+  loading?: boolean;
+  projectId?: string | (string | null)[] | undefined;
+  [key: string]: any;
+};
+type CaptchaData = Partial<import('ming-ui/functions/captcha').CaptchaResult>;
+
+export default function (props: RegisterFormProps) {
   const {
     onChange = () => {},
     warnList = [],
@@ -57,12 +77,12 @@ export default function (props) {
 
   useKey('Enter', () => {
     if (!hasCaptcha()) {
-      cache.current.onRegister();
+      cache.current.onRegister!();
     }
   });
 
   useEffect(() => {
-    !!props.projectId && getProjectLang(props.projectId);
+    !!props.projectId && getProjectLang(props.projectId as string);
   }, []);
 
   useEffect(() => {
@@ -92,7 +112,7 @@ export default function (props) {
 
   const doCaptchaFn = (isFrequentLoginError: boolean) => {
     if (createAccountLoading && !isFrequentLoginError) return;
-    const callback = (res: Record<string, any> = {}) => {
+    const callback = (res: CaptchaData = {}) => {
       if (isFrequentLoginError && res.ret !== 0) return;
 
       onChange({ createAccountLoading: true });
@@ -118,9 +138,9 @@ export default function (props) {
       onChange({ loginForAdd: !loginForAdd, focusDiv: '' });
     } else {
       if (ReturnUrl && from) {
-        navigateTo('/login?ReturnUrl=' + encodeURIComponent(ReturnUrl) + '&from=' + from);
+        navigateTo('/login?ReturnUrl=' + encodeURIComponent(ReturnUrl as string) + '&from=' + from);
       } else if (ReturnUrl) {
-        navigateTo('/login?ReturnUrl=' + encodeURIComponent(ReturnUrl));
+        navigateTo('/login?ReturnUrl=' + encodeURIComponent(ReturnUrl as string));
       } else {
         navigateTo('/login');
       }
@@ -129,7 +149,7 @@ export default function (props) {
 
   const onRegister = async () => {
     if (createAccountLoading) return;
-    const validationData = validation({ isForSendCode: false, keys, type, info: props });
+    const validationData = validation({ isForSendCode: false, keys, type, info: props } as unknown as Parameters<typeof validation>[0]);
     onChange({ warnList: validationData.warnList });
     let isV = await validationData.isRight;
 

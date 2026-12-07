@@ -8,10 +8,30 @@ import { getTranslateInfo } from 'src/utils/app';
 import { LANG_DATA_TYPE } from '../../config';
 import EditInput from '../EditInput';
 
-export default function CustomPageView(props) {
+type EditorProps = {
+  app: { id: string };
+  selectNode: { key: string; workSheetId?: string | undefined };
+  translateData: any;
+  comparisonLangId?: string | undefined;
+  comparisonLangData?: any;
+  onEditAppLang: (data: any) => void;
+};
+type PageComponent = {
+  id: string;
+  type: number;
+  button: any;
+  componentConfig: any;
+  config: any;
+  title?: string;
+  mobileTitle?: string;
+  value?: any;
+  [key: string]: any;
+};
+
+export default function CustomPageView(props: EditorProps) {
   const { app, selectNode, translateData, comparisonLangId, comparisonLangData, onEditAppLang } = props;
   const [loading, setLoading] = useState(true);
-  const [list, setList] = useState([]);
+  const [list, setList] = useState<PageComponent[]>([]);
   const scrollViewRef = useRef<any>(undefined);
 
   useEffect(() => {
@@ -23,7 +43,7 @@ export default function CustomPageView(props) {
       .then(data => {
         const { components } = data;
         setLoading(false);
-        setList(components.filter(c => c.type === 10));
+        setList(components.filter((c: PageComponent) => c.type === 10));
       });
   }, [selectNode.key]);
 
@@ -41,21 +61,21 @@ export default function CustomPageView(props) {
     );
   }
 
-  const handlePositionReport = item => {
+  const handlePositionReport = (item: PageComponent) => {
     const el = document.querySelector(`.navItem-${item.id}`);
     const className = 'highlight';
-    const highlightEl = el.querySelector('.itemName');
-    $(highlightEl)
+    const highlightEl = el!.querySelector('.itemName');
+    $(highlightEl!)
       .addClass(className)
       .on('webkitAnimationEnd oAnimationEnd MSAnimationEnd animationend', function (this: HTMLElement) {
         $(this).removeClass(className);
       });
     if (scrollViewRef.current) {
-      scrollViewRef.current.scrollTo({ top: el.offsetTop });
+      scrollViewRef.current.scrollTo({ top: (el as HTMLElement).offsetTop });
     }
   };
 
-  const renderNav = item => {
+  const renderNav = (item: PageComponent) => {
     const data = _.find(translateData, { correlationId: item.id }) || {};
     const translateInfo = data.data || {};
     return (
@@ -69,7 +89,7 @@ export default function CustomPageView(props) {
     );
   };
 
-  const renderContent = item => {
+  const renderContent = (item: PageComponent) => {
     const data = _.find(translateData, { correlationId: item.id }) || {};
     const translateInfo = data.data || {};
     const comparisonLangInfo = getTranslateInfo(app.id, null, item.id, comparisonLangData);

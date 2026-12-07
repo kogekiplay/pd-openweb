@@ -1,7 +1,5 @@
 import update from 'immutability-helper';
-import { get, head } from 'lodash';
-import _ from 'lodash';
-import findIndex from 'lodash/findIndex';
+import _, { findIndex, get, head } from 'lodash';
 import { WIDGET_VALUE_ID } from 'src/components/Form/core/config';
 import type {
   BoardAddRecordPayload,

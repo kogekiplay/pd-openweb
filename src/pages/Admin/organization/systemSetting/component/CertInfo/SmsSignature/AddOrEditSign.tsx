@@ -25,12 +25,32 @@ const Wrapper = styled.div`
   }
 `;
 
-function AddOrEditSign(props) {
+type SignInfo = {
+  id?: string;
+  signName?: string;
+  signSource?: number;
+  enterpriseInfo?: any;
+  trademark?: string;
+  trademarkUrl?: string;
+  contactIdCardFront?: string;
+  contactIdCardFrontUrl?: string;
+  contactIdCardBack?: string;
+  contactIdCardBackUrl?: string;
+};
+type SignProps = {
+  onCancel?: () => void;
+  projectId?: string | undefined;
+  signInfo?: SignInfo | undefined;
+  onSuccess?: () => void;
+};
+type CertOption = { text: string; value: string };
+
+function AddOrEditSign(props: SignProps) {
   const { onCancel, projectId, signInfo = {}, onSuccess } = props || {};
-  const [cerOptionList, setCerOptionList] = useState([]);
-  const [certId, setCertId] = useState(null);
+  const [cerOptionList, setCerOptionList] = useState<CertOption[]>([]);
+  const [certId, setCertId] = useState<string | null | undefined>(null);
   const [signName, setSignName] = useState(signInfo.signName || '');
-  const [signSource, setSignSource] = useState(signInfo.signSource || 1);
+  const [signSource, setSignSource] = useState<number | undefined>(signInfo.signSource || 1);
   const [attachments, setAttachments] = useSetState(
     signInfo.id
       ? {
@@ -42,7 +62,7 @@ function AddOrEditSign(props) {
   );
   const [saveLoading, setSaveLoading] = useState(false);
 
-  const [formData, setFormData] = useSetState({});
+  const [formData, setFormData] = useSetState<{ person?: string | undefined } & Record<string, any>>({});
   const [form] = Form.useForm();
 
   useEffect(() => {
@@ -57,7 +77,7 @@ function AddOrEditSign(props) {
   const getCertList = () => {
     certificationApi.getListCertInfo({ projectId }).then(res => {
       if (res) {
-        const list = (res || []).map(item => ({
+        const list = (res || []).map((item: { id: string; authType: number; personalInfo: { fullName: string }; enterpriseInfo: { companyName: string } }) => ({
           text: item.authType === 1 ? item.personalInfo.fullName : item.enterpriseInfo.companyName,
           value: item.id,
         }));
@@ -135,8 +155,8 @@ function AddOrEditSign(props) {
       .then(res => {
         if (res) {
           alert(signInfo.id ? _l('编辑成功') : _l('添加成功'));
-          onSuccess();
-          onCancel();
+          onSuccess!();
+          onCancel!();
         } else {
           alert(_l('保存失败'), 2);
         }
@@ -265,4 +285,4 @@ function AddOrEditSign(props) {
   );
 }
 
-export const AddOrEditSignDialog = props => FunctionWrap(AddOrEditSign, { ...props });
+export const AddOrEditSignDialog = (props: SignProps) => FunctionWrap(AddOrEditSign, { ...props });

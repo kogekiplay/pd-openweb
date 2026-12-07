@@ -12,7 +12,16 @@ const Wrap = styled.div`
   min-height: 400px;
 `;
 
-export default function (props) {
+type AddInviteProps = {
+  regcode?: string | undefined;
+  dialCode?: string | undefined;
+  password?: string | undefined;
+  emailOrTel?: string | undefined;
+  onChange?: (data: Record<string, unknown>) => void;
+};
+type CaptchaData = Partial<import('ming-ui/functions/captcha').CaptchaResult>;
+
+export default function (props: AddInviteProps) {
   const { onChange = () => {}, regcode = '' } = props;
   const [{ loading, warnTxt, focusDiv }, setState] = useSetState({
     loading: false,
@@ -20,10 +29,10 @@ export default function (props) {
     focusDiv: '',
   });
 
-  const doAddProjectCode = res => {
+  const doAddProjectCode = (res?: CaptchaData) => {
     setState({ loading: true });
     const { regcode = '', onChange = () => {} } = props;
-    let params = { projectCode: regcode };
+    let params: { projectCode: string; ticket?: string | undefined; randStr?: string | undefined; captchaType?: number } = { projectCode: regcode };
 
     if (res) {
       params.ticket = res.ticket;
@@ -108,12 +117,12 @@ export default function (props) {
       return <div className={cx('warnTips')} dangerouslySetInnerHTML={{ __html: warnTxt }}></div>;
     };
 
-    const renderClassName = (key: string, value) => {
+    const renderClassName = (key: string, value: string | undefined) => {
       const warn = warnTxt;
       return {
         hasValue: !!value || focusDiv === key,
         errorDiv: warn,
-        warnDiv: warn && warn.noErr,
+        warnDiv: warn && (warn as string & { noErr?: boolean }).noErr,
         errorDivCu: !!focusDiv && focusDiv === key,
       };
     };
@@ -146,7 +155,7 @@ export default function (props) {
   };
 
   const onSubmit = (isFrequentLoginError?: boolean | undefined) => {
-    let callback = (res: Record<string, any> = {}) => {
+    let callback = (res: CaptchaData = {}) => {
       if (isFrequentLoginError && res.ret !== 0) return;
       doAddProjectCode(res);
     };
@@ -160,7 +169,7 @@ export default function (props) {
 
   const currentLang = getCurrentLang();
   // 根据当前语言生成帮助文档路径，日语没有帮助文档，所以显示英文
-  const helpPath = currentLang === 'zh-Hant' ? 'zh-Hant/' : ['en', 'ja'].includes(currentLang) ? 'en/' : '';
+  const helpPath = currentLang === 'zh-Hant' ? 'zh-Hant/' : ['en', 'ja'].includes(currentLang!) ? 'en/' : '';
   const helpLink = `https://help.mingdao.com/${helpPath}org/id/`;
   const showBack = !location.href.match(/enterpriseRegister(\.htm)?\?type=add/i);
   return (

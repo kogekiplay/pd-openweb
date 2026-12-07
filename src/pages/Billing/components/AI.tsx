@@ -1,3 +1,6 @@
+type PricingDeveloper = { id?: string; type?: number; name?: string; remark?: string; mode?: number | string };
+type PricingModel = { id?: string; alias?: string; name?: string; price?: Record<string, string | number | null> };
+type PricingGroup = { developer: PricingDeveloper; models: PricingModel[] };
 import React, { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { Icon, LoadDiv } from 'ming-ui';
@@ -83,7 +86,7 @@ const AITableWrap = styled.div`
   }
 `;
 
-const getVendorInfo = developer => {
+const getVendorInfo = (developer: PricingDeveloper | undefined) => {
   if (!developer || !developer.type) {
     return { name: _l('未命名'), description: '' };
   }
@@ -105,7 +108,7 @@ const getVendorInfo = developer => {
 };
 
 const AI = () => {
-  const [aiModelData, setAiModelData] = useState([]);
+  const [aiModelData, setAiModelData] = useState<PricingGroup[]>([]);
   const [loading, setLoading] = useState(false);
   const [useMillionUnit, setUseMillionUnit] = useState(false);
 
@@ -146,7 +149,7 @@ const AI = () => {
   const hasAnyData = embeddingData.length > 0 || languageData.length > 0;
 
   // 渲染价格单元格
-  const renderPriceCell = (model, priceColumn: { type: string; label: string }) => {
+  const renderPriceCell = (model: PricingModel, priceColumn: { type: string; label: string }) => {
     const { type } = priceColumn;
     const value = model.price?.[type];
     const hasValue = value !== null && value !== undefined;
@@ -161,8 +164,8 @@ const AI = () => {
 
     // 根据 useMillionUnit 进行显示转换
     const getDisplayValue = () => {
-      if (!value || value <= 0) return '0';
-      const numValue = parseFloat(value);
+      if (!value || (value as number) <= 0) return '0';
+      const numValue = parseFloat(value as string);
       if (isNaN(numValue)) return '0';
 
       if (useMillionUnit) {
@@ -182,7 +185,7 @@ const AI = () => {
   };
 
   // 渲染单个类型下的表格
-  const renderTable = filteredData => (
+  const renderTable = (filteredData: PricingGroup[]) => (
     <table className="editableTable aiTable">
       <thead>
         <tr>
@@ -197,7 +200,7 @@ const AI = () => {
       </thead>
       <tbody>
         {filteredData?.map(item =>
-          item.models.map((model, modelIndex) => {
+          item.models.map((model: PricingModel, modelIndex) => {
             const vendorInfo = getVendorInfo(item.developer);
             return (
               <tr key={`${item.developer.id}-${model.id}`}>

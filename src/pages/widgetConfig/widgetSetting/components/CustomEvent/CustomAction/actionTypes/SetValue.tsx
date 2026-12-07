@@ -1,3 +1,6 @@
+type ActionValue = { controlId: string; type?: string | undefined; value?: string | undefined };
+type QuerySetting = { id?: string | undefined; [key: string]: any };
+interface SetValueProps { allControls?: FormControl[] | undefined; customQueryConfig?: QuerySetting[] | undefined; actionData?: object | undefined; [key: string]: any }
 import { useEffect } from 'react';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
@@ -13,8 +16,8 @@ import { CustomActionWrap } from '../../style';
 import AddFields from '../AddFields';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function SetValue(props) {
-  const { actionData = {}, handleOk, allControls = [], updateQueryConfigs = () => {} }: { allControls: FormControl[]; [key: string]: any } = props;
+export default function SetValue(props: SetValueProps) {
+  const { actionData = {}, handleOk, allControls = [], updateQueryConfigs = () => {} }: { allControls?: FormControl[] | undefined; actionData?: { actionItems?: ActionValue[] } | undefined; [key: string]: any } = props;
   const [{ actionItems, visible, customQueryConfig = [] }, setState] = useSetState({
     actionItems: actionData.actionItems || [],
     visible: true,
@@ -34,8 +37,8 @@ export default function SetValue(props) {
 
   const getDetail = (controlId: string) => {
     const currentControl = _.find(allControls, s => s.controlId === controlId) || {};
-    const enumType = enumWidgetType[currentControl.type];
-    const { icon } = DEFAULT_CONFIG[enumType] || {};
+    const enumType = enumWidgetType[currentControl.type!];
+    const { icon } = DEFAULT_CONFIG[enumType as keyof typeof DEFAULT_CONFIG] || {};
     return { icon, currentControl };
   };
 
@@ -90,7 +93,7 @@ export default function SetValue(props) {
                   ) : (
                     <div className="itemValue itemValueTitle">
                       <DynamicDefaultValue
-                        {...props}
+                        {...(props as any)}
                         data={handleAdvancedSettingChange(currentControl, {
                           [item.type === '1' ? 'defaultfunc' : item.type === '2' ? 'dynamicsrc' : 'defsource']:
                             item.value,
@@ -104,7 +107,7 @@ export default function SetValue(props) {
                           const index = _.findIndex(customQueryConfig, item => item.id === newConfig.id);
                           const newQueryConfigs =
                             index > -1
-                              ? customQueryConfig.map(item => {
+                              ? customQueryConfig.map((item: QuerySetting) => {
                                   return item.id === newConfig.id ? newConfig : item;
                                 })
                               : customQueryConfig.concat([newConfig]);
@@ -139,7 +142,7 @@ export default function SetValue(props) {
           </div>
         )}
         <AddFields
-          handleClick={value => setState({ actionItems: actionItems.concat([{ controlId: value.controlId }]) })}
+          handleClick={(value: FormControl) => setState({ actionItems: actionItems.concat([{ controlId: value.controlId! }]) })}
           selectControls={selectControls}
           disabled={!selectControls.length}
         />

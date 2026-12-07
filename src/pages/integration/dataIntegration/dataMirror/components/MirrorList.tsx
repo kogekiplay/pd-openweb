@@ -450,7 +450,7 @@ export default function MirrorList(props: MirrorListProps) {
             ) : (
               <NoDataWrapper>
                 <span className="iconCon InlineBlock TxtCenter ">
-                  <i className="icon-synchronization Font64 TxtMiddle" />
+                  <Icon icon="synchronization" className="Font64 TxtMiddle" />
                 </span>
                 <p className="textTertiary mTop20 mBottom0">{_l('暂无数据')}</p>
               </NoDataWrapper>

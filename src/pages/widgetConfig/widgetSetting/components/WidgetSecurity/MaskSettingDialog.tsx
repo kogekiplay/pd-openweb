@@ -1,3 +1,4 @@
+type MaskDisplayOption = { value?: string | number | undefined; text?: string; subText?: string };
 import { Fragment } from 'react';
 import { useSetState } from 'react-use';
 import _ from 'lodash';
@@ -122,7 +123,7 @@ const SelectItem = styled.div`
   }
 `;
 
-const getMaskTypeByType = type => {
+const getMaskTypeByType = (type: number | undefined) => {
   if (_.includes([3, 4], type)) {
     return '2';
   } else if (_.includes([5], type)) {
@@ -142,7 +143,7 @@ const originErr = {
   mlErr: false,
 };
 const renderShowValue = (item: Record<string, any> = {}) => {
-  const selectValue = _.find(DISPLAY_MASK, i => i.value === item.value) || {};
+  const selectValue = (_.find(DISPLAY_MASK, i => i.value === (item as MaskDisplayOption).value) || {}) as MaskDisplayOption;
   return (
     <span>
       {selectValue.text}
@@ -153,7 +154,7 @@ const renderShowValue = (item: Record<string, any> = {}) => {
   );
 };
 
-export default function MaskSettingDialog(props) {
+export default function MaskSettingDialog(props: Record<string, any>) {
   const { data = {}, onCancel, onChange } = props;
   let originAdvanceData = _.pick(getAdvanceSetting(data), [
     'masktype',
@@ -221,7 +222,7 @@ export default function MaskSettingDialog(props) {
           className="w100"
           maxHeight={385}
           value={masktype}
-          renderTitle={(i: Record<string, any> = {}) => i.text}
+          renderTitle={(i: { text?: import('react').ReactNode } = {}) => i.text}
           // 第一组是内置脱敏方式，后面接「自定义规则」；两边 text 的类型不同（元素 / 文案），用展开拼（和 concat 等价）
           data={[DISPLAY_MASK.map(item => ({ text: renderShowValue(item), value: item.value })), ...CUSTOM_DISPLAY]}
           onChange={value => {
@@ -249,8 +250,8 @@ export default function MaskSettingDialog(props) {
           {detail.defaultmask === '1' && (
             <Fragment>
               {Setting_Config.map(({ text, dropdownKey, inputKey, data, errKey }, index) => {
-                const dropValue = detail[dropdownKey] || '0';
-                const inputValue = detail[inputKey];
+                const dropValue = detail[dropdownKey as keyof typeof detail] || '0';
+                const inputValue = detail[inputKey as keyof typeof detail];
                 return (
                   <div key={index} className="flexCenter mTop12">
                     <span className="InlineBlock Width100 mRight10">{text}</span>
@@ -261,7 +262,7 @@ export default function MaskSettingDialog(props) {
                       showItemTitle
                       value={dropValue}
                       renderTitle={value => {
-                        return <span title={value.text}>{value.text}</span>;
+                        return <span title={value!.text}>{value!.text}</span>;
                       }}
                       data={data}
                       onChange={value => {
@@ -277,7 +278,7 @@ export default function MaskSettingDialog(props) {
                           type={2}
                           placeholder={_l('请输入字数')}
                           value={inputValue}
-                          onChange={value => {
+                          onChange={(value: string) => {
                             setDetail({ [inputKey]: value });
                             setErr({ mdErr: !value || !parseInt(value) });
                           }}
@@ -359,7 +360,7 @@ export default function MaskSettingDialog(props) {
                   type={2}
                   placeholder={_l('请输入')}
                   value={masklen}
-                  onChange={value => {
+                  onChange={(value: string) => {
                     setDetail({ masklen: value });
                     setErr({ mlErr: !value || !parseInt(value) || parseInt(value) > 100 });
                   }}

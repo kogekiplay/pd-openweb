@@ -1,3 +1,5 @@
+type RoleValue = { organizeId?: string | undefined; organizeName?: string | undefined };
+import type { QuickFilterInputProps, FilterValueProps } from './Areas';
 import { useEffect, useRef, useState } from 'react';
 import _ from 'lodash';
 import { arrayOf, func, string } from 'prop-types';
@@ -49,11 +51,11 @@ const Empty = styled.span`
   color: var(--color-text-disabled);
 `;
 
-export default function Departments(props) {
-  const { values = [], projectId, isMultiple, onChange = () => {} } = props;
+export default function Departments(props: QuickFilterInputProps) {
+  const { values = [], projectId, isMultiple, onChange = () => {} } = props as FilterValueProps<RoleValue>;
   const [active, setActive] = useState<boolean | undefined>();
   // 跟着 props.values 走的镜像，供异步回调里读到最新值
-  const valueRef = useRef<{ organizeId?: string }[]>([]);
+  const valueRef = useRef<RoleValue[]>([]);
 
   useEffect(() => {
     valueRef.current = values;
@@ -63,7 +65,7 @@ export default function Departments(props) {
     <Con
       isEmpty={!values.length}
       active={active}
-      onClick={e => {
+      onClick={(e: import('react').MouseEvent) => {
         if (md.global.Account.isPortal && !_.find(md.global.Account.projects, item => item.projectId === projectId)) {
           alert(_l('您不是该组织成员，无法获取其成员列表，请联系组织管理员'), 3);
           return;
@@ -76,7 +78,7 @@ export default function Departments(props) {
           showCompanyName: true,
           unique: !isMultiple,
           value: values,
-          onSave: (data, isCancel = false) => {
+          onSave: (data: RoleValue[], isCancel = false) => {
             if (!data.length) {
               return;
             }
@@ -85,7 +87,7 @@ export default function Departments(props) {
             onChange({
               values: isMultiple
                 ? isCancel
-                  ? valueRef.current.filter(l => l.organizeId !== data[0].organizeId)
+                  ? valueRef.current.filter(l => l.organizeId !== data[0]!.organizeId)
                   : _.uniqBy([...valueRef.current, ...data], 'organizeId')
                 : data,
             });
@@ -96,8 +98,8 @@ export default function Departments(props) {
       <DepartmentsCon>
         {!values.length && <Empty>{_l('请选择')}</Empty>}
         {!isMultiple && !!values.length && (
-          <DepartmentsText className="departmentsText ellipsis" title={values[0].organizeName}>
-            {values[0].organizeName}
+          <DepartmentsText className="departmentsText ellipsis" title={values[0]!.organizeName}>
+            {values[0]!.organizeName}
           </DepartmentsText>
         )}
         {isMultiple &&
@@ -118,7 +120,7 @@ export default function Departments(props) {
       {!!values.length && (
         <Icon
           className="icon icon-cancel clearIcon"
-          onClick={e => {
+          onClick={(e: import('react').MouseEvent) => {
             onChange({ values: [] });
             e.stopPropagation();
           }}

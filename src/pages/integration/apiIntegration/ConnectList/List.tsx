@@ -1,4 +1,7 @@
-﻿import React from 'react';
+﻿type ConnectionRow = { id?: string; isOwner?: boolean; hasAuth?: boolean; name?: string; explain?: string; defaultFlowNode?: { actionId?: string | number }; ownerAccount?: any; lastModifiedDate?: string; [key: string]: any };
+type ConnectionSort = { countSort?: number; timeSort?: number; onChange(data: Record<string, unknown>): void; [key: string]: any };
+interface ConnectionListProps { list: ConnectionRow[]; hasManageAuth?: boolean | undefined; currentProjectId?: string | undefined; onFresh(...args: any[]): void; pageIndex: number; loading?: boolean | undefined; onChange(data: Record<string, unknown>): void; keywords?: string | undefined; featureType?: string | number | undefined; canCreateAPIConnect?: boolean | undefined; tab?: string | number | undefined; onCreate(options?: object): void; [key: string]: any }
+import React from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
@@ -93,14 +96,14 @@ const Wrap = styled.div`
   }
 `;
 
-function List(props) {
+function List(props: ConnectionListProps) {
   // 滚动分页加载，每页30个，排序为添加时间倒序；
   // 组织内的所有连接都显示，只有超级管理员和拥有者可以点击查看连接详情；
   const keys = [
     {
       key: 'name',
       name: _l('名称'),
-      render: item => {
+      render: (item: ConnectionRow) => {
         return (
           <div className="flexRow alignItemsCenter">
             <ConnectAvator {...item} width={36} size={22} />
@@ -115,7 +118,7 @@ function List(props) {
     {
       key: 'authType',
       name: _l('鉴权方式'),
-      render: item => {
+      render: (item: ConnectionRow) => {
         return (
           <div className="pRight8">
             {item?.hasAuth
@@ -128,7 +131,7 @@ function List(props) {
     {
       key: 'apiCount',
       sortKey: 'countSort',
-      renderHead: info => {
+      renderHead: (info: ConnectionSort) => {
         return (
           <div
             className="pRight12 Hand hoverColorPrimary flexRow"
@@ -152,7 +155,7 @@ function List(props) {
     {
       key: 'cid',
       name: _l('创建人'),
-      render: item => {
+      render: (item: ConnectionRow) => {
         return (
           <div className="pRight8 flexRow alignItemsCenter">
             <UserHead
@@ -168,7 +171,7 @@ function List(props) {
     {
       key: 'ctime',
       sortKey: 'timeSort',
-      renderHead: info => {
+      renderHead: (info: ConnectionSort) => {
         return (
           <div
             className="pRight12 Hand hoverColorPrimary flexRow"
@@ -184,14 +187,14 @@ function List(props) {
           </div>
         );
       },
-      render: item => {
+      render: (item: ConnectionRow) => {
         return <span className="">{item.lastModifiedDate || '-'}</span>;
       },
     },
     {
       key: 'option',
       name: '',
-      render: (item, propsData) => {
+      render: (item: ConnectionRow, propsData: ConnectionListProps) => {
         const { isOwner, hasAuth } = item;
         const isConnectOwner = propsData.hasManageAuth || isOwner;
         const canShowMenu = isConnectOwner || hasAuth;
@@ -207,7 +210,7 @@ function List(props) {
         };
 
         const trigger = (
-          <MoreOperate onClick={e => e.stopPropagation()}>
+          <MoreOperate onClick={(e: import('react').MouseEvent) => e.stopPropagation()}>
             <Icon icon="more_horiz" />
           </MoreOperate>
         );
@@ -241,7 +244,7 @@ function List(props) {
                     {o.renderHead
                       ? o.renderHead({
                           [o.sortKey]: props[o.sortKey],
-                          onChange: info => {
+                          onChange: (info: ConnectionSort) => {
                             props.onChange(info);
                           },
                         })
@@ -250,7 +253,7 @@ function List(props) {
                 );
               })}
             </div>
-            {props.list.map(item => {
+            {props.list.map((item: ConnectionRow) => {
               const isCharge = item.isOwner || props.hasManageAuth; //只有超级管理员或拥有者可以查看详情 isOwner拥有者
 
               if (!isCharge && !item.hasAuth) {

@@ -7,6 +7,7 @@ import PropTypes from 'prop-types';
 import shallowEqual from 'shallowequal';
 import { Icon, Item, List, ScrollView, Splitter } from 'ming-ui';
 import groupController from 'src/api/group';
+import { parseDefaultGroupAvatarTone } from 'src/pages/chat/utils/group';
 import createGroup from 'src/pages/Group/createGroup/load';
 import type { RootState } from 'src/redux/types';
 import { navigateTo } from 'src/router/navigateTo';
@@ -258,32 +259,43 @@ class FeedLeftNav extends React.Component<any, any> {
             </li>
           ) : (
             _.chain(projectGroups)
-              .map(g => (
-                <Item
-                  iconAtEnd={g.isVerified}
-                  key={g.groupId}
-                  className={cx({
-                    hoverBgTertiary: true,
-                    bgColorPrimaryTransparent: !!this.props.options.groupId && this.props.options.groupId === g.groupId,
-                    folded: isFolded,
-                  })}
-                  onClick={() => navigateTo(`/feed?groupId=${g.groupId}&projectId=${projectId}`)}
-                >
-                  <img
-                    className="avatar"
-                    src={
-                      g.avatar.includes('?') > 0
-                        ? g.avatar.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, 'imageView2/1/w/48/h/48/q/100')
-                        : `${g.avatar}?imageView2/1/w/48/h/48/q/100`
-                    }
-                    placeholder={g.avatar}
-                  />
-                  <span className="textPrimary" title={g.name}>
-                    {g.name}
-                  </span>
-                  {g.isVerified && <Icon className="LineHeight40" icon="official-group" title={_l('官方群组')} />}
-                </Item>
-              ))
+              .map(g => {
+                const groupTone = parseDefaultGroupAvatarTone(g.avatar, g.groupId);
+                return (
+                  <Item
+                    iconAtEnd={g.isVerified}
+                    key={g.groupId}
+                    className={cx({
+                      hoverBgTertiary: true,
+                      bgColorPrimaryTransparent: !!this.props.options.groupId && this.props.options.groupId === g.groupId,
+                      folded: isFolded,
+                    })}
+                    onClick={() => navigateTo(`/feed?groupId=${g.groupId}&projectId=${projectId}`)}
+                  >
+                    {groupTone !== null ? (
+                      <div
+                        className="avatar ChatGroupDefaultAvatar"
+                        data-group-tone={groupTone}
+                        style={{ width: 22, height: 22 }}
+                      />
+                    ) : (
+                      <img
+                        className="avatar"
+                        src={
+                          g.avatar.includes('?') > 0
+                            ? g.avatar.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, 'imageView2/1/w/48/h/48/q/100')
+                            : `${g.avatar}?imageView2/1/w/48/h/48/q/100`
+                        }
+                        placeholder={g.avatar}
+                      />
+                    )}
+                    <span className="textPrimary" title={g.name}>
+                      {g.name}
+                    </span>
+                    {g.isVerified && <Icon className="LineHeight40" icon="official-group" title={_l('官方群组')} />}
+                  </Item>
+                );
+              })
               .concat(
                 projectId
                   ? []

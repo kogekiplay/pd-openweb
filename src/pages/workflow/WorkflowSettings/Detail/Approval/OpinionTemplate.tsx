@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
-import { Checkbox, Dialog, Radio, SortableList, Textarea } from 'ming-ui';
+import { Checkbox, Dialog, Icon, Radio, SortableList, Textarea } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 
 const SortableItemBox = styled.div`
@@ -76,7 +76,7 @@ export default ({
       <SortableItemBox className="flexRow mTop10 alignItemsCenter">
         <DragHandle>
           <Tooltip title={dragging ? '' : _l('拖拽调整排序')}>
-            <i className="icon-drag Font16 textSecondary hoverColorPrimary" style={{ cursor: 'move' }} />
+            <Icon icon="drag" className="Font16 textSecondary hoverColorPrimary" style={{ cursor: 'move' }} />
           </Tooltip>
         </DragHandle>
         <Textarea
@@ -120,8 +120,9 @@ export default ({
         </Tooltip>
 
         <Tooltip title={_l('删除')}>
-          <i
-            className="icon-trash Font16 textSecondary pointer mLeft10"
+          <Icon
+            icon="trash"
+            className="Font16 textSecondary pointer mLeft10"
             onClick={() => {
               const newSource = _.cloneDeep(items);
               _.remove(newSource, (_o, i) => i === index);

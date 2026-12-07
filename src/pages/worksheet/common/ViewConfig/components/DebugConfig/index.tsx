@@ -136,7 +136,7 @@ const handleCopy = (content: string) => {
   alert(_l('复制成功'));
 };
 
-const renderText = (content: string, renderTxt?) => {
+const renderText = (content: string, renderTxt?: () => import('react').ReactNode) => {
   return (
     <div className="textCopyCon flexRow alignItemsCenter mTop16 Hand" onClick={() => handleCopy(content)}>
       <div className="flex">{renderTxt ? renderTxt() : content}</div>
@@ -145,8 +145,8 @@ const renderText = (content: string, renderTxt?) => {
   );
 };
 
-export default function DebugConfig(params) {
-  const tagtextarea = useRef(null);
+export default function DebugConfig(params: { view?: any; worksheetId?: string | undefined; onChangeView: (...args: any[]) => void; [key: string]: any }) {
+  const tagtextarea = useRef<InstanceType<typeof TagTextarea> | undefined>(null as unknown as undefined);
   const { worksheetId, view = {}, onChangeView } = params;
   const { viewId, pluginInfo = {} } = view;
   const [
@@ -198,7 +198,7 @@ export default function DebugConfig(params) {
         {cur !== 0 && i === 0 && (
           <Fragment>
             <div className="mTop7">
-              {_l('已选择%0', OPTIONS.find(it => it.value === (templateType || 1)).text)}
+              {_l('已选择%0', OPTIONS.find(it => it.value === (templateType || 1))!.text)}
               <span
                 className="editHref colorPrimary mLeft25 Hand"
                 onClick={e => {
@@ -249,7 +249,7 @@ export default function DebugConfig(params) {
 
     if (_.get(tagtextarea, 'current.props.defaultValue')) {
       try {
-        value = JSON.parse(_.get(tagtextarea, 'current.props.defaultValue'));
+        value = JSON.parse(_.get(tagtextarea, 'current.props.defaultValue') as string);
       } catch (error) {
         console.log(error);
         return alert(_l('请输入正确的格式'), 3);
@@ -297,12 +297,12 @@ export default function DebugConfig(params) {
                 let item = OPTIONS.find(o => o.value === (templateType || 1));
                 return (
                   <div className={cx('itemText flexRow alignItemsCenter')}>
-                    {item.svg ? (
-                      <img className="Icon" src={item.svg} width={item.width} />
+                    {item!.svg ? (
+                      <img className="Icon" src={item!.svg} width={item!.width} />
                     ) : (
-                      <Icon className="Hand Font18" icon={item.iconTxt} style={{ color: item.color }} />
+                      <Icon className="Hand Font18" icon={item!.iconTxt} style={{ color: item!.color }} />
                     )}
-                    <span className="mLeft5"> {item.text}</span>
+                    <span className="mLeft5"> {item!.text}</span>
                   </div>
                 );
               }}
@@ -404,7 +404,7 @@ export default function DebugConfig(params) {
             <div className="flexRow mTop10">
               <Input
                 className="flex"
-                value={customViewDebugUrl}
+                value={customViewDebugUrl as string}
                 // 存了调试地址就锁住输入框（原来直接把地址字符串当 disabled 传，效果一样）
                 disabled={!!localStorageCustomViewDebugUrl}
                 onChange={customViewDebugUrl => {

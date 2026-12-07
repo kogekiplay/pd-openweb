@@ -1,3 +1,6 @@
+type SettingItem = { fieldId?: string | undefined; [key: string]: any };
+interface SettingListProps { items: SettingItem[]; onSortEnd?: any; [key: string]: any }
+interface SettingListItemProps { item: SettingItem; list: SettingItem[]; [key: string]: any }
 import { useEffect, useRef } from 'react';
 import styled from 'styled-components';
 import { Icon, Input, SortableList } from 'ming-ui';
@@ -11,7 +14,7 @@ const WrapLi = styled.div`
   margin-top: 10px;
 `;
 
-const Item = data => {
+const Item = (data: SettingListItemProps) => {
   const { item, onEdit, openEdit, onDelete, list, key, DragHandle } = data;
   const { type, controlName, fieldId, num, sourceControlType } = item;
 
@@ -26,13 +29,13 @@ const Item = data => {
   }, []);
   useEffect(() => {
     if (controlName) {
-      $ref.current.value = controlName;
+      $ref.current!.value = controlName;
     } else {
-      $ref.current.value = '';
+      $ref.current!.value = '';
     }
 
     if (fieldId && $refFieldId.current) {
-      $refFieldId.current.value = fieldId;
+      $refFieldId.current!.value = fieldId!;
     }
   }, [data]);
   return (
@@ -88,13 +91,13 @@ const Item = data => {
             let newFieldId = e.target.value.trim();
 
             if (list.find((o, n) => o.fieldId === newFieldId && n !== num)) {
-              $refFieldId.current.value = fieldId;
+              $refFieldId.current!.value = fieldId!;
               alert(_l('变量id重复'), 3);
               return;
             }
 
             if (!newFieldId) {
-              $refFieldId.current.value = fieldId;
+              $refFieldId.current!.value = fieldId!;
               // alert(_l('变量id必填'), 3);
             } else {
               onEdit({ fieldId: newFieldId }, num);
@@ -126,7 +129,7 @@ const Item = data => {
   );
 };
 
-function SettingList(props) {
+function SettingList(props: SettingListProps) {
   return (
     <SortableList
       useDragHandle

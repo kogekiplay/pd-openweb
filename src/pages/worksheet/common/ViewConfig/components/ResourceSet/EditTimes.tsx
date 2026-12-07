@@ -11,7 +11,7 @@ import styled from 'styled-components';
 import { Dialog } from 'ming-ui';
 
 const locales = { 'zh-Hans': localeZhCn, 'zh-Hant': localeZhTw, en: localeEn, ja: localeJaJp };
-const locale = locales[md.global.Account.lang] || localeEn;
+const locale = locales[md.global.Account.lang as keyof typeof locales] || localeEn;
 
 const Wrap = styled.div`
   .add {
@@ -51,10 +51,10 @@ const Wrap = styled.div`
   }
 `;
 
-export default function (props) {
+export default function (props: { showtime?: string | undefined; addTxt?: string | undefined; [key: string]: any }) {
   const { onClose, onChange } = props;
   const [{ showtime }, setState] = useSetState({
-    showtime: [],
+    showtime: [] as string[],
   });
 
   useEffect(() => {
@@ -82,7 +82,7 @@ export default function (props) {
               <TimePicker.RangePicker
                 className={cx('rangePicker w100 borderAll3 flex', { mTop12: n !== 0 })}
                 format="HH:mm"
-                value={o ? o.split('-').map(item => dayjs(item, 'HH:mm')) : []}
+                value={(o ? o.split('-').map(item => dayjs(item, 'HH:mm')) : []) as [dayjs.Dayjs, dayjs.Dayjs]}
                 hourStep={1}
                 minuteStep={
                   /* antd 5 把类型收紧到 1..59，但 60 是刻意的：rc-picker 内部是

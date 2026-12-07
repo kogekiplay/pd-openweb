@@ -96,7 +96,7 @@ export default function CloudPrint(props: CloudPrintProps) {
     <div className="orgManagementWrap adminCloudPrintContainer">
       <div className="orgManagementHeader">
         <span className="Font17 Bold flexRow alignItemsCenter">
-          <i className="icon-backspace Font22 hoverColorPrimary pointer mRight10" onClick={onBack} />
+          <Icon icon="backspace" className="Font22 hoverColorPrimary pointer mRight10" onClick={onBack} />
           {_l('云打印')}
         </span>
       </div>

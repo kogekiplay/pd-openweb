@@ -1,5 +1,5 @@
-import MapHandler from 'src/ming-ui/components/amap/MapHandler';
-import MapLoader from 'src/ming-ui/components/amap/MapLoader';
+import type MapHandler from 'src/ming-ui/components/amap/MapHandler';
+import type MapLoader from 'src/ming-ui/components/amap/MapLoader';
 
 export interface MapLocationResult {
   formattedAddress: string;
@@ -20,14 +20,6 @@ let mapLoader: MapLoader | null = null;
 let mapHandler: MapHandler | null = null;
 let formRefCount = 0;
 let lifecycleVersion = 0;
-
-function getMapLoader() {
-  if (!mapLoader) {
-    mapLoader = new MapLoader();
-  }
-
-  return mapLoader;
-}
 
 function destroyMapHandler() {
   if (!mapHandler) return;
@@ -52,16 +44,22 @@ export function getCurrentPos(): Promise<MapLocationResult> {
   }
 
   const currentVersion = lifecycleVersion;
-  const locationPromise = Promise.resolve()
-    .then(() => getMapLoader().loadJs())
-    .then(() => {
+  const locationPromise = Promise.all([
+    import(/* webpackChunkName: "form-map-adapters" */ 'src/ming-ui/components/amap/MapLoader'),
+    import(/* webpackChunkName: "form-map-adapters" */ 'src/ming-ui/components/amap/MapHandler'),
+  ]).then(async ([{ default: Loader }, { default: Handler }]) => {
+      if (!isCurrentLifecycle(currentVersion)) {
+        throw new Error('Location lifecycle expired before map init');
+      }
+      mapLoader ??= new Loader();
+      await mapLoader.loadJs();
       if (!isCurrentLifecycle(currentVersion)) {
         throw new Error('Location lifecycle expired before map init');
       }
 
       // 地图实例在表单生命周期内复用，减少 WebGL context 压力。
       if (!mapHandler) {
-        mapHandler = new MapHandler();
+        mapHandler = new Handler();
       }
 
       const currentHandler = mapHandler;

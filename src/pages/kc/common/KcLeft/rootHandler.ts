@@ -1,3 +1,9 @@
+type RootResult = Awaited<ReturnType<typeof createRoot>>;
+type RootCallback = (root: RootResult) => void;
+type RootPromise = ReturnType<typeof createRoot> & {
+  then(success: RootCallback, failure: () => void, progress?: (value: unknown) => void): Promise<unknown>;
+};
+
 import DeleteConfirm from 'ming-ui/components/DeleteReconfirm';
 import service from '../../api/service';
 import createRoot from 'src/components/kc/createRoot/createRoot';
@@ -5,7 +11,7 @@ import createRoot from 'src/components/kc/createRoot/createRoot';
 /**
  *创建左侧文件夹
  **/
-export function addNewRoot(args, cb?) {
+export function addNewRoot(args: Parameters<typeof createRoot>[0] | RootCallback, cb?: RootCallback) {
   if (typeof args === 'function') {
     cb = args;
   }
@@ -39,11 +45,11 @@ export function addNewRoot(args, cb?) {
  * 编辑文件夹
  * @param  {[object]} data
  */
-export function editRoot(rootId, successCb, progressCb) {
-  createRoot({
+export function editRoot(rootId: string, successCb: RootCallback, progressCb?: (progress: unknown) => void) {
+  (createRoot({
     isEdit: true,
     id: rootId,
-  })
+  }) as RootPromise)
     .then(successCb, () => alert(_l('操作失败, 请稍后重试'), 3), progressCb)
     .catch(() => alert(_l('操作失败, 请稍后重试'), 3));
 }
@@ -54,7 +60,7 @@ export function editRoot(rootId, successCb, progressCb) {
  * @param  {[Boolean]} isCreator
  * @param  {[Boolean]} isPermanent
  */
-export function removeRoot(item, isCreator, isPermanent: boolean, cb) {
+export function removeRoot(item: { id: string; name: string }, isCreator: boolean, isPermanent: boolean, cb: (rootId: string) => void) {
   isPermanent = true;
   const rootId = item.id;
   let messageTitle;

@@ -1,3 +1,7 @@
+type TaskAccount = { accountID?: string; avatar?: string; fullName?: string; fullname?: string };
+type TaskPeople = { charge: TaskAccount; member?: { type: number; status: number; account: TaskAccount }[] };
+type DiscussionDraft = Parameters<typeof addTaskDiscussions>[1] & { newAccounts: Parameters<typeof discussionsAddMembers>[1] };
+interface TaskCommentProps { scrollToComment(): void; dispatch(action: any): any; [key: string]: any }
 import { Component } from 'react';
 import { connect } from 'react-redux';
 import cx from 'classnames';
@@ -8,7 +12,7 @@ import { htmlDecodeReg } from 'src/utils/common';
 import { addTaskDiscussions, discussionsAddMembers } from '../../../redux/actions';
 import './taskComment.less';
 
-const getTaskAtData = data => {
+const getTaskAtData = (data: TaskPeople) => {
   const accounts = [
     {
       accountId: data.charge.accountID,
@@ -43,8 +47,8 @@ export interface TaskCommentState {
   showCount: boolean;
 }
 
-class TaskComment extends Component<any, TaskCommentState> {
-  constructor(props) {
+class TaskComment extends Component<TaskCommentProps, TaskCommentState> {
+  constructor(props: TaskCommentProps) {
     super(props);
     this.state = {
       showCount: true,
@@ -54,7 +58,7 @@ class TaskComment extends Component<any, TaskCommentState> {
   /**
    * 发表任务讨论
    */
-  onSubmit = data => {
+  onSubmit = (data: DiscussionDraft) => {
     const { taskId } = this.props;
     this.props.dispatch(addTaskDiscussions(taskId, data));
 
@@ -90,7 +94,7 @@ class TaskComment extends Component<any, TaskCommentState> {
         <div className={cx('commenterBox', { mRight0: !this.state.showCount })}>
           <Commenter
             sourceId={taskId}
-            sourceType={Commenter.TYPES.TASK}
+            sourceType={(Commenter as typeof Commenter & { TYPES: { TASK: number } }).TYPES.TASK}
             appId={'ab99d0bb-3249-46f9-8a60-6952cb76cac2'}
             remark={taskId + '|' + htmlDecodeReg(data.taskName) + '|' + _l('任务')}
             storageId={taskId}
@@ -100,7 +104,7 @@ class TaskComment extends Component<any, TaskCommentState> {
             projectId={data.projectID}
             selectGroupOptions={{ projectId: data.projectID, position: 'top' }}
             onSubmit={this.onSubmit}
-            onFocusStateChange={isFocus => this.setState({ showCount: !isFocus })}
+            onFocusStateChange={(isFocus: boolean) => this.setState({ showCount: !isFocus })}
           />
         </div>
       </div>

@@ -20,10 +20,18 @@ const InputWrapper = styled.div`
   }
 `;
 
-function TestSms(props) {
+type TestSmsProps = {
+  onCancel?: () => void;
+  signId: string;
+  signName?: string | undefined;
+  projectId?: string | undefined;
+};
+type CaptchaData = Partial<import('ming-ui/functions/captcha').CaptchaResult>;
+
+function TestSms(props: TestSmsProps) {
   const { onCancel, signId, signName, projectId } = props || {};
   const mobileRef = useRef<HTMLInputElement | null>(null);
-  const itiRef = useRef(null);
+  const itiRef = useRef<ReturnType<typeof createIntlTelInput> | null>(null);
   const [sendLoading, setSendLoading] = useState(false);
 
   useEffect(() => {
@@ -40,7 +48,7 @@ function TestSms(props) {
 
       if (itiRef.current) {
         userApi.getAccountBaseInfo().then(res => {
-          itiRef.current.setNumber(res?.mobilePhone || '');
+          itiRef.current!.setNumber(res?.mobilePhone || '');
         });
       }
     }
@@ -59,7 +67,7 @@ function TestSms(props) {
       return;
     }
 
-    const onSend = (captchaData: Record<string, any> = {}) => {
+    const onSend = (captchaData: CaptchaData = {}) => {
       if (!_.isEmpty(captchaData) && captchaData.ret !== 0) {
         return;
       }
@@ -79,7 +87,7 @@ function TestSms(props) {
           switch (res) {
             case 1:
               alert(_l('发送成功'));
-              onCancel();
+              onCancel!();
               break;
             case 3:
               alert(_l('图形验证码失败'), 3);
@@ -131,4 +139,4 @@ function TestSms(props) {
   );
 }
 
-export const TestSmsDialog = props => FunctionWrap(TestSms, { ...props });
+export const TestSmsDialog = (props: TestSmsProps) => FunctionWrap(TestSms, { ...props });

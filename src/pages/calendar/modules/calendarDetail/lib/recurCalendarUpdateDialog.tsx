@@ -4,10 +4,26 @@ import Dialog from 'ming-ui/components/Dialog';
 import tpl from './template/repeatCalendarOperator.html';
 import './css/recurUpdate.less';
 
+type CalendarPrompt = {
+  operatorTitle: string;
+  recurTitle: string;
+  recurCalendarUpdateFun: (...args: any[]) => void;
+};
+type Recurrence = {
+  isChildCalendar?: boolean | undefined;
+  isRecurChange?: boolean | undefined;
+  originRecur?: any;
+};
+type RecurrenceOptions = {
+  directRun?: boolean | undefined;
+  isEdit?: boolean | undefined;
+  callback?: () => void;
+};
+
 export default function recurCalendarUpdate(
-  { operatorTitle, recurTitle, recurCalendarUpdateFun },
-  { isChildCalendar, isRecurChange, originRecur },
-  { directRun, isEdit, callback } = {},
+  { operatorTitle, recurTitle, recurCalendarUpdateFun }: CalendarPrompt,
+  { isChildCalendar, isRecurChange, originRecur }: Recurrence,
+  { directRun, isEdit, callback }: RecurrenceOptions = {},
 ) {
   var directAll;
   var page = location.href.substr(location.href.lastIndexOf('/'));

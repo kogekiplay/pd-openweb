@@ -86,8 +86,22 @@ const FormBox = styled.div`
   }
 `;
 
-export default class WebProxySetting extends Component<any, any> {
-  constructor(props) {
+declare module 'antd/es/input/Password' {
+  interface PasswordProps {
+    autocomplete?: string;
+  }
+}
+
+type WebProxyProps = {
+  projectId?: string | null | undefined;
+  onClose?: () => void;
+  apiProxyEnabled?: boolean | undefined;
+  updateApiProxyEnabled: (data: boolean) => void;
+};
+type WebProxyState = Record<string, any> & { saveDisabled?: boolean };
+
+export default class WebProxySetting extends Component<WebProxyProps, WebProxyState> {
+  constructor(props: WebProxyProps) {
     super(props);
     this.state = {
       loading: true,
@@ -170,18 +184,18 @@ export default class WebProxySetting extends Component<any, any> {
     });
   };
 
-  changeValue = (val, field: string, type: string) => {
+  changeValue = (val: { target: { value?: string; checked?: boolean } } | string | number | boolean, field: string, type: string) => {
     let value;
 
     switch (type) {
       case 'checkbox':
-        value = val.target.checked;
+        value = (val as { target: { checked: boolean } }).target.checked;
         break;
       case 'switch':
         value = !val;
         break;
       case 'input':
-        value = val.target.value;
+        value = (val as React.ChangeEvent<HTMLInputElement>).target.value;
         break;
       default:
     }

@@ -5,11 +5,25 @@ import _ from 'lodash';
 import { Icon } from 'ming-ui';
 import PageMove from 'statistics/components/PageMove';
 
-export default props => {
+type MoveComponent = {
+  id: string;
+  uuid?: string;
+  type: number | string;
+  componentConfig?: { tabs: any[]; [key: string]: any };
+  [key: string]: any;
+};
+type MoveProps = {
+  appId?: string | undefined;
+  pageId?: string | undefined;
+  updatePageInfo?: (data: any) => void;
+  [key: string]: any;
+};
+
+export default (props: MoveProps) => {
   const { appId, pageId, updatePageInfo } = props;
   const { widgetType, widget, allComponents, handleToolClick, handleUpdateDropdownVisible, renderItem } = props;
-  const tabsComponents = allComponents.filter(c => [9, 'tabs'].includes(c.type));
-  const cardComponents = allComponents.filter(c => [10, 'card'].includes(c.type));
+  const tabsComponents: MoveComponent[] = allComponents.filter((c: MoveComponent) => [9, 'tabs'].includes(c.type));
+  const cardComponents: MoveComponent[] = allComponents.filter((c: MoveComponent) => [10, 'card'].includes(c.type));
   const showContainer = !!(tabsComponents.length + cardComponents.length);
   const [moveVisible, setMoveVisible] = useState(false);
 
@@ -38,7 +52,7 @@ export default props => {
                 icon={<Icon className="textTertiary Font18 mRight5" icon="tab_page" />}
                 popupOffset={[0, 0]}
               >
-                {_.get(c, 'componentConfig.tabs').map(tab => (
+                {_.get(c, 'componentConfig.tabs')!.map((tab: { id: string; name?: string }) => (
                   <Menu.Item
                     key={tab.id}
                     style={{ width: 180 }}
@@ -106,7 +120,7 @@ export default props => {
                   });
                   setTimeout(() => {
                     const wrap = document.querySelector('#componentsWrap');
-                    wrap.scrollTop = wrap.scrollTop + 1;
+                    wrap!.scrollTop = wrap!.scrollTop + 1;
                   }, 100);
                 }}
               >
@@ -123,7 +137,7 @@ export default props => {
                 onClick={() => {
                   setMoveVisible(true);
                   handleUpdateDropdownVisible(false);
-                  document.querySelector('.widgetToolMenu .toolItem-move').click();
+                  document.querySelector<HTMLElement>('.widgetToolMenu .toolItem-move')!.click();
                 }}
               >
                 <div className="flexRow valignWrapper">
@@ -142,8 +156,8 @@ export default props => {
           appId={appId}
           pageId={pageId}
           reportId={widget.value}
-          onSucceed={version => {
-            updatePageInfo({ version });
+          onSucceed={(version: number) => {
+            updatePageInfo!({ version });
             handleToolClick('move');
           }}
           onCancel={() => {

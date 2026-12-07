@@ -103,7 +103,7 @@ const WidthSettings = [
   { text: '1', size: 12 },
 ];
 
-export default function WidgetOperation(props) {
+export default function WidgetOperation(props: { onChange: (...args: any[]) => void; [key: string]: any }) {
   const {
     isBatchActive,
     batchMode,
@@ -209,13 +209,13 @@ export default function WidgetOperation(props) {
       );
     }
 
-    const handleDelete = (e?) => {
+    const handleDelete = (e?: import('react').MouseEvent) => {
       if (e && e.stopPropagation) e.stopPropagation();
       handleOperate('delete', queryConfig);
       setVisible(false);
     };
 
-    const deleteRelateControl = e => {
+    const deleteRelateControl = (e: import('react').MouseEvent) => {
       e.stopPropagation();
       worksheetAjax.editWorksheetControls({
         worksheetId: dataSource,

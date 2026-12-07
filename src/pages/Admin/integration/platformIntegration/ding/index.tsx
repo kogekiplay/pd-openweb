@@ -503,7 +503,7 @@ export default class Ding extends React.Component<any, any> {
         <div className="orgManagementHeader">
           <div className="h100 flexRow alignItemsCenter">
             {!(!this.state.isCloseDing && CorpId && AppKey && AppSecret && AgentId) && (
-              <i className="icon-backspace Font22 hoverColorPrimary pointer mRight10" onClick={this.props.onClose} />
+              <Icon icon="backspace" className="Font22 hoverColorPrimary pointer mRight10" onClick={this.props.onClose} />
             )}
             <div className={cx('tabBox', { singleTab: !(this.state.status === 1 && !this.state.isCloseDing) })}>
               {TABS.map(({ key, label }) => {

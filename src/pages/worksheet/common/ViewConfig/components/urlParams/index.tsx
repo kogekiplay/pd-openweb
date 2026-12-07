@@ -62,9 +62,9 @@ const LinkText = styled.span`
   }
 `;
 
-export default function UrlParams(props) {
+export default function UrlParams(props: Record<string, any>) {
   const { view = {}, updateCurrentView, appId, worksheetId, currentSheetInfo, sheetSwitchPermit, hasCharge } = props;
-  const [params, setParams] = useState(safeParse(view?.advancedSetting?.urlparams, 'array'));
+  const [params, setParams] = useState<string[]>(safeParse(view?.advancedSetting?.urlparams, 'array'));
   const [flag, setFlag] = useState(false);
   const paramsRef = useRef<HTMLDivElement>(null);
 
@@ -76,7 +76,7 @@ export default function UrlParams(props) {
     }
   }, [flag]);
 
-  const onUpdateView = newParams => {
+  const onUpdateView = (newParams: string[]) => {
     newParams = _.uniq(newParams.filter(item => item.trim() && item.trim().length <= 20));
 
     updateCurrentView({
@@ -91,7 +91,7 @@ export default function UrlParams(props) {
   const onValidate = (index: number) => {
     const currentValue = params[index];
 
-    if (!currentValue.trim()) {
+    if (!currentValue!.trim()) {
       alert(_l('参数名不能为空'), 3);
       return;
     }
@@ -124,9 +124,9 @@ export default function UrlParams(props) {
                 viewId: view.viewId,
                 title: view.name,
               },
-              getCopyContent: (type, url) =>
+              getCopyContent: (type: string, url: string) =>
                 type === 'private' ? url : `${url} ${currentSheetInfo.name}-${view.name}`,
-              onUpdate: value => {
+              onUpdate: (value: Record<string, unknown>) => {
                 updateCurrentView({ ...view, ...value, editAttrs: Object.keys(value) });
               },
             })

@@ -56,9 +56,16 @@ const SaveInvoice = styled.div`
   text-align: right;
 `;
 
-export default function InvoiceSetting(props) {
+type InvoiceData = { invoiceType?: number | undefined } & Record<string, any>;
+type InvoiceSettingProps = {
+  projectId?: string | undefined;
+  orderId?: string | undefined;
+  onClose: () => void;
+};
+
+export default function InvoiceSetting(props: InvoiceSettingProps) {
   const { projectId, orderId, onClose } = props;
-  const [data, setData] = useSetState({});
+  const [data, setData] = useSetState<InvoiceData>({});
 
   useEffect(() => {
     projectAjax.getProjectFinance({ projectId }).then(data => {
@@ -72,7 +79,7 @@ export default function InvoiceSetting(props) {
     const error = formConfig.some(({ key }) => !data[key]);
 
     if (error) {
-      const errInfo = _.find(formConfig, ({ key }) => !data[key]) || {};
+      const errInfo: { text?: string } = _.find(formConfig, ({ key }) => !data[key]) || {};
       alert(_l('请输入%0', errInfo.text), 2);
       return;
     }

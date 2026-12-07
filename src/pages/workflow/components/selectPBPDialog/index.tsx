@@ -20,6 +20,8 @@ const DialogWrapper = styled(Dialog)`
     flex-basis: 600px !important;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
   }
 `;
 
@@ -65,8 +67,20 @@ const NavBox = styled.div`
     border-radius: var(--radius-sm);
     overflow: hidden;
     display: inline-flex;
+    align-items: center;
     justify-content: center;
+    line-height: 0;
     margin-right: 10px;
+    > div,
+    > div > div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+    svg {
+      display: block;
+    }
   }
 `;
 
@@ -245,7 +259,7 @@ class SelectPBPDialog extends Component<any, any> {
                       }}
                     >
                       <div className="appIcon" style={{ background: o.iconColor }}>
-                        <SvgIcon url={o.iconUrl} fill="var(--color-white)" size={16} className="mTop4" />
+                        <SvgIcon url={o.iconUrl} fill="var(--color-white)" size={16} />
                       </div>
                       <div className="ellipsis flex">{o.appName + (o.appId === appId ? `(${_l('本应用')})` : '')}</div>
                     </li>

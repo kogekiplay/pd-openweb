@@ -3725,6 +3725,121 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 
 工作台拖拽 P0 沿用 `src/desktopModern/styles/dashboard.less` 的已有接缝。桌面 Bento 卡片移除影响固定定位拖动层的变换，拖动项单独应用表面和阴影。复核卡片内拖动定位、占位和落位排序。
 
+## Wave 22 新增接缝
+
+| 文件 | 目的 | 改造边界 | 复核要点 |
+| --- | --- | --- | --- |
+| `CI/wave22RuntimeBundles.spec.ts` | 22A 性能 · 生产资源与加载组回归规格 | 从实际产物核对 gzip、加载组和工厂注册，并验证地图、金额和表情模块 | 复核五项预算、工厂唯一性、按需加载及失败重试 |
+| `src/components/Agent/ui/SessionRow.tsx` | 22D · 会话行更多菜单图标 | 使用共享 `Icon`，沿用菜单触发器 | 复核菜单打开和暗色图标状态 |
+| `src/components/Form/core/mapUtils.spec.ts` | 22A 性能 · 地图适配器回归规格 | 在测试编译中支持异步导入，保留定位夹具 | 复核请求共享、卸载与原定位断言 |
+| `src/components/Form/core/mapUtils.ts` | 22A 性能 · 定位按需加载 | 触发定位时异步加载地图适配器 | 复核并发请求复用和最后一个调用方卸载时的清理 |
+| `src/components/UpgradeContent/index.tsx` | 22C · 升级状态对比度 | 使用警告色和主要文字令牌 | 复核浅深主题下升级状态的可读性 |
+| `src/components/emotion/twemojiAssets.ts` | 22A 性能 · 压缩表情资产索引 | 以码点范围与共享后缀表还原 SVG 文件名 | 与仓库 SVG 文件名逐项核对，保留无资源表情的回退 |
+| `src/ming-ui/components/MobilePersonalInfo/index.tsx` | 22D · 移动个人信息隐私图标 | 通过共享 `Icon` 呈现不可见状态 | 复核隐私可见性与移动主题 |
+| `src/pages/Admin/app/appManagement/UpgradeRecords.tsx` | 22A Strict 消债 | 以可擦除类型标注升级记录列表与查询 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/app/quota/components/BatchActions.tsx` | 22C · 批量操作应用图标居中 | 使用 Flex 对齐图标并移除顶部偏移 | 复核批量操作中的图标大小和居中 |
+| `src/pages/Admin/app/quota/components/QuotaCell.tsx` | 22C · 应用配额图标对齐 | 移除配额单元格图标的顶部偏移 | 复核两种应用图标在单元格内的对齐 |
+| `src/pages/Admin/app/quota/styled.ts` | 22C · 配额表格图标及表面 | 在共享包装处对齐 SVG，并使用底部圆角令牌 | 复核图标盒和表格底边 |
+| `src/pages/Admin/app/useAnalytics/components/AppAnalytics/index.wave22.spec.ts` | 22B 稳定性十六期 · 总览请求规格 | 模拟请求期间卸载或替换总览实例 | 核对旧实例零写入，当前图表和总览各更新一次 |
+| `src/pages/Admin/homePage/components/AccountBalance.tsx` | 22A Strict 消债 | 以可擦除类型明确账户余额数据与组件契约 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/integration/platformIntegration/ding/index.tsx` | 22D · 钉钉集成返回图标 | 接入共享 `Icon`，沿用关闭回调 | 复核点击返回和标题对齐 |
+| `src/pages/Admin/integration/platformIntegration/feishu/index.tsx` | 22D · 飞书集成返回图标 | 接入共享 `Icon`，沿用关闭回调 | 复核点击返回和标题对齐 |
+| `src/pages/Admin/integration/platformIntegration/welink/index.tsx` | 22D · WeLink 集成返回图标 | 接入共享 `Icon`，沿用关闭回调 | 复核点击返回和标题对齐 |
+| `src/pages/Admin/organization/billCenter/billInfo/applyInvoice.tsx` | 22A Strict 消债 | 以可擦除类型标注发票申请表单与提交契约 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/organization/billCenter/billInfo/invoiceSetting.tsx` | 22A Strict 消债 | 以可擦除类型标注开票设置及回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/organization/roleAuth/roleDetail/RoleUserList.tsx` | 22A Strict 消债 | 以可擦除类型标注角色成员列表及操作 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/organization/systemSetting/component/CertInfo/SmsSignature/AddOrEditSign.tsx` | 22A Strict 消债 | 以可擦除类型标注短信签名编辑契约 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/organization/systemSetting/component/CertInfo/SmsSignature/TestSmsDialog.tsx` | 22A Strict 消债 | 以可擦除类型标注短信测试表单与对话框回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/organization/systemSetting/component/WorkPlace.tsx` | 22D · 工作地点表格动态视口 | 滚动区域高度采用 `dvh` | 复核视口高度变化时的表格滚动 |
+| `src/pages/Admin/pay/PaymentDetails/index.tsx` | 22A Strict 消债 | 以可擦除类型标注支付明细与操作参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/security/account/contactsHidden/container/ContactsHidden.tsx` | 22D · 通讯录隐藏设置返回图标 | 接入共享 `Icon`，沿用点击事件 | 复核关闭行为和悬停状态 |
+| `src/pages/Admin/security/securityOthers/index.tsx` | 22A Strict 消债 | 以可擦除类型标注其他安全设置的数据与更新 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/user/membersDepartments/structure/components/DialogSelectDeptUser/index.wave22.spec.ts` | 22B 稳定性十六期 · 成员搜索规格 | 覆盖连续输入、防抖、旧响应和卸载 | 核对只请求一次 `abc` 且过期响应零写入 |
+| `src/pages/Admin/user/membersDepartments/structure/components/departmentView/createBtn.tsx` | 22A Strict 消债 | 以可擦除类型标注部门新增入口的参数和回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/user/membersDepartments/structure/reducers/entities.ts` | 22A Strict 消债 | 以可擦除类型标注部门实体和状态归并数据 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/user/membersDepartments/structure/store/configureStore.ts` | 22A Strict 消债 | 以可擦除类型标注部门模块的 store 契约 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/Aggregation/components/AggregationCon.tsx` | 22C · 聚合配置帮助图标 | 共享 `Icon` 接入现有帮助提示 | 复核提示触发和图标对比度 |
+| `src/pages/AppSettings/components/Aggregation/components/ChooseControls.tsx` | 22C · 聚合字段选择焦点 | 使用主色边框和共享焦点外环 | 复核键盘焦点与字段选择 |
+| `src/pages/AppSettings/components/Aggregation/components/Info.tsx` | 22C · 聚合详情返回图标 | 使用共享 `Icon`，保留返回控制 | 复核点击范围和标题布局 |
+| `src/pages/AppSettings/components/AllOptionList/DeleteOptionList.tsx` | 22A Strict 消债 | 以可擦除类型标注选项集删除参数和确认回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/AppGlobalVariable/index.tsx` | 22A Strict 消债 | 以可擦除类型标注全局变量列表与编辑契约 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/Knowledge/components/KnowledgeDetail/components/KnowledgeSearch/components/SideBar/index.tsx` | 22A Strict 消债 | 以可擦除类型标注知识搜索侧栏的输入和结果 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/Knowledge/components/KnowledgeList/hooks.ts` | 22A Strict 消债 | 以可擦除类型标注知识列表 Hook 的参数与数据 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/Knowledge/socket/index.tsx` | 22A Strict 消债 | 以可擦除类型标注知识模块的 Socket 消息 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/MultiLingual/AddLangModal.tsx` | 22A Strict 消债 | 以可擦除类型标注语言选项与新增回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/customPage/CustomPageButton.tsx` | 22A Strict 消债 | 以可擦除类型标注自定义页面按钮翻译 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/customPage/CustomPageCard.tsx` | 22A Strict 消债 | 以可擦除类型标注自定义页面卡片翻译 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/customPage/CustomPageRichText.tsx` | 22A Strict 消债 | 以可擦除类型标注自定义页面富文本翻译 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/customPage/CustomPageTabs.tsx` | 22A Strict 消债 | 以可擦除类型标注自定义页面标签页翻译 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/customPage/CustomPageView.tsx` | 22A Strict 消债 | 以可擦除类型标注自定义页面视图翻译 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/appBackupRestore/ManageBackupFiles.tsx` | 22C · 备份文件提示图标 | 将提示入口接入共享 `Icon` | 复核提示行为和浅深主题 |
+| `src/pages/AuthService/register/container/add.tsx` | 22A Strict 消债 | 以可擦除类型标注注册入口的表单与提交数据 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Mobile/AppHome/AppList/index.wave22.spec.ts` | 22B 稳定性十六期 · 移动应用分组规格 | 覆盖空分组、无效列表、请求失败、恢复及卸载 | 核对加载态结算与卸载后零写入 |
+| `src/pages/Mobile/RecordList/View/CalendarView/components/DailySchedule/index.tsx` | 22B Strict 消债 | 以可擦除类型标注移动日程分组及记录 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Mobile/components/ActionPopup/index.tsx` | 22D · 移动操作弹层安全区 | 以 `env()` 扩展左右和底部内边距 | 复核横竖屏安全区与普通设备间距 |
+| `src/pages/Mobile/components/SharePopup/index.tsx` | 22D · 移动分享弹层安全区 | 以 `env()` 扩展左右和底部内边距 | 复核分享操作在横竖屏下可触达 |
+| `src/pages/Role/AppRoleCon/component/ApplyAction.tsx` | 22B Strict 消债 | 以可擦除类型标注应用角色操作与回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Role/PortalCon/setting/BaseSet/index.tsx` | 22B Strict 消债 | 以可擦除类型标注门户基本设置及更新契约 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Statistics/Embed/index.tsx` | 22B 稳定性十六期 · 嵌入统计语言包失败降级 | 附加语言包独立捕获异常，仅在校验通过后更新缓存 | 复核应用和时区正常提交、加载结束及旧翻译保留 |
+| `src/pages/Statistics/Embed/index.wave22.spec.ts` | 22B 稳定性十六期 · 嵌入统计规格 | 覆盖翻译拒绝、缺失或无效条目及有效语言包 | 核对项目、时区、加载状态和缓存版本 |
+| `src/pages/Statistics/components/ChartAnalyse/index.tsx` | 22B Strict 消债 | 以可擦除类型标注图表分析的数据和交互接口 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Statistics/components/ChartDesc/ChartDesc.wave22.spec.ts` | 22B 稳定性十六期 · 图表描述保存规格 | 覆盖拒绝、业务失败、重复提交与卸载 | 核对失败保留草稿，成功先保存再关闭 |
+| `src/pages/calendar/modules/calendarDetail/container/CalendarCommenter.tsx` | 22B Strict 消债 | 以可擦除类型标注日程评论的组件与事件契约 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/calendar/modules/calendarDetail/lib/postMessage.tsx` | 22B Strict 消债 | 以可擦除类型标注日程详情消息参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/calendar/modules/calendarDetail/lib/recurCalendarUpdateDialog.tsx` | 22A Strict 消债 | 以可擦除类型标注重复日程更新选项及回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/customPage/components/WidgetContent/Tools/Move.tsx` | 22A Strict 消债 | 以可擦除类型标注组件移动工具的输入与操作 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/customPage/components/editWidget/filter/index.less` | 22D · 清理旧筛选拖动样式（删除） | 删除无引用的筛选拖动辅助样式 | 复核现有筛选编辑和拖动呈现 |
+| `src/pages/customPage/redux/reducers.ts` | 22A 性能 · 自定义页面 Lodash 依赖归并 | 从共享 Lodash 入口取用 `maxBy` | 复核 reducer 的排序运算及生产工厂去重 |
+| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/EditCon/Filter.tsx` | 22A Strict 消债 | 以可擦除类型标注集成任务筛选配置及回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/integration/dataIntegration/components/ExistSourceModal/index.tsx` | 22C · 已有数据源空态图标 | 使用共享存储图标 | 复核空态布局和主题表现 |
+| `src/pages/integration/dataIntegration/source/components/TimingSettingList/index.tsx` | 22C · 数据源定时设置空态图标 | 使用共享存储图标 | 复核空列表展示和主题表现 |
+| `src/pages/invoice/InvoiceStatus/index.tsx` | 22A Strict 消债 | 以可擦除类型标注开票进度状态数据 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/invoice/components/InvoiceForm.tsx` | 22A Strict 消债 | 以可擦除类型标注发票表单字段与提交参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/kc/common/KcLeft/rootHandler.ts` | 22A Strict 消债 | 以可擦除类型标注知识中心根节点处理接口 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/task/components/editFolder/editFolder.tsx` | 22B Strict 消债 | 以可擦除类型标注任务文件夹编辑参数与回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/task/containers/taskDetail/taskComment/taskComment.tsx` | 22B Strict 消债 | 以可擦除类型标注任务评论组件与数据 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/task/containers/taskDetail/taskLog/taskLog.wave22.spec.ts` | 22B 稳定性十六期 · 任务日志请求规格 | 覆盖业务失败、拒绝及重试后空日志 | 核对旧日志保留、加载结束以及空列表可渲染 |
+| `src/pages/widgetConfig/widgetDisplay/components/FieldRecycleBin.tsx` | 22B Strict 消债 | 以可擦除类型标注回收站字段及恢复操作 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetDisplay/rowItem.tsx` | 22B Strict 消债 | 以可擦除类型标注字段行数据和交互接口 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/SetValue.tsx` | 22B Strict 消债 | 以可擦除类型标注字段赋值动作的数据与回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/CustomEvent/components/MoreOptions.tsx` | 22B Strict 消债 | 以可擦除类型标注自定义事件的附加选项 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/CustomWidget/CustomSaveConfig.tsx` | 22B Strict 消债 | 以可擦除类型标注自定义控件的保存配置和可选名称 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetSecurity/MaskSettingDialog.tsx` | 22B Strict 消债 | 以可擦除类型标注字段掩码配置及回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetVerify/DateVerify.tsx` | 22B Strict 消债 | 以可擦除类型标注日期校验规则 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/relationSearch/relateSearchWorksheet.tsx` | 22B Strict 消债 | 以可擦除类型标注关联搜索的工作表选择数据 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/settings/area_city.tsx` | 22B Strict 消债 | 以可擦除类型标注地区字段配置与更新 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/MyProcess/AppFilter/index.wave22.spec.ts` | 22B 稳定性十六期 · 应用筛选规格 | 覆盖切换、清空和卸载后旧流程回包 | 核对当前应用结果及迟到响应零写入 |
+| `src/pages/workflow/WorkflowList/components/CreateWorkflow/index.tsx` | 22B Strict 消债 | 以可擦除类型标注新建工作流的参数与回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowList/components/MsgTemplate/index.wave22.spec.ts` | 22B 稳定性十六期 · 消息模板规格 | 覆盖排序重置、滚动去重及迟到结果 | 核对排序后首页必查且只提交当前请求结果 |
+| `src/pages/workflow/WorkflowSettings/Detail/Approval/OpinionTemplate.tsx` | 22D · 审批意见模板图标 | 拖动与删除入口使用共享 `Icon` | 复核拖动排序、删除和悬停提示 |
+| `src/pages/workflow/WorkflowSettings/Detail/Email/MJMLEditorDialog.tsx` | 22D · 邮件编辑器图标 | 编辑器入口及复制操作使用共享 `Icon` | 复核打开、复制和图标对齐 |
+| `src/pages/workflow/WorkflowSettings/Detail/WebHook/index.tsx` | 22D · WebHook 提示与删除图标 | 使用共享 `Icon`，沿用参数操作 | 复核提示与删除事件 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/ProcessParameters/index.tsx` | 22B Strict 消债 | 以可擦除类型标注流程字段及兼容可选回调的更新签名 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/UpdateFields/index.tsx` | 22D · 更新字段动作图标 | 将新增及删除图标接入共享 `Icon` | 复核字段增删与悬停状态 |
+| `src/pages/workflow/components/SelectUsersFromApp/index.tsx` | 22B Strict 消债 | 以可擦除类型标注应用选人数据及确认回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/common/Sheet/QuickFilter/Inputs/Cascader.tsx` | 22B Strict 消债 | 保留快速筛选共享 Props 并收窄级联值 | 核对 Strict 清零、双模式 Babel 字节一致及统一调用方 |
+| `src/pages/worksheet/common/Sheet/QuickFilter/Inputs/Number.tsx` | 22B Strict 消债 | 保留快速筛选共享 Props 并收窄数值条件 | 核对 Strict 清零、双模式 Babel 字节一致及统一调用方 |
+| `src/pages/worksheet/common/ViewConfig/components/PluginSettings/SettingList.tsx` | 22B Strict 消债 | 以可擦除类型标注插件配置列表与更新参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/common/ViewConfig/components/PluginSettings/index.tsx` | 22D · 插件设置帮助及清除图标 | 接入共享 `Icon`，保留现有事件 | 复核帮助提示和清除设置 |
+| `src/pages/worksheet/common/ViewConfig/components/ResourceSet/EditTimes.tsx` | 22B Strict 消债 | 以可擦除类型标注资源视图时间配置 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/common/ViewConfig/components/Sort/index.tsx` | 22B Strict 消债 | 以可擦除类型标注视图排序规则及更新回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/common/ViewConfig/components/calendarSet/index.tsx` | 22B Strict 消债 | 以可擦除类型标注日历视图设置 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/CustomBtnList.tsx` | 22B Strict 消债 | 以可擦除类型标注自定义按钮列表和排序契约 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/common/WorkSheetFilter/components/contents/RelateRecord.tsx` | 22D · 关联记录过滤图标 | 关联工作表及删除入口使用共享 `Icon` | 复核记录选择、清除和主题表现 |
+| `src/pages/worksheet/common/WorkSheetPortal/index.tsx` | 22A Strict 消债 | 以可擦除类型标注工作表门户组件的输入和调用契约 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/common/WorksheetBody/ImportAttachments/index.tsx` | 22B Strict 消债 | 以可擦除类型标注附件导入配置与处理结果 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/components/CellControls/Department.tsx` | 22D · 部门单元格图标 | 新增和移除部门使用共享 `Icon` | 复核选择、删除和只读态 |
+| `src/pages/worksheet/components/CellControls/OrgRole.tsx` | 22D · 组织角色单元格图标 | 新增和移除角色使用共享 `Icon` | 复核选择、删除和只读态 |
+| `src/pages/worksheet/components/CellControls/User.tsx` | 22D · 成员单元格图标 | 新增和移除成员使用共享 `Icon` | 复核选择、删除和只读态 |
+| `src/pages/worksheet/components/ChildTable/RowDetailMobileModal.tsx` | 22D · 移动子表详情图标 | 删除和关闭入口使用共享 `Icon` | 复核权限状态、删除和关闭事件 |
+| `src/pages/worksheet/components/DiscussLogFile/DiscussLogFile.less` | 22D · 清理讨论附件旧样式 | 移除冗余附件内容区覆盖 | 复核讨论附件列表、上传区与现用间距 |
+| `src/pages/worksheet/components/MoveRecordToOtherGroup.tsx` | 22D · 记录移组搜索图标 | 搜索及清空使用共享 `Icon` | 复核搜索文字清空及目标分组选择 |
+| `src/pages/worksheet/components/socket/workflowHistory.tsx` | 22B Strict 消债 | 以可擦除类型标注工作流历史消息与处理契约 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/redux/reducers/boardView.ts` | 22A 性能 · 看板 Lodash 依赖归并 | 从共享 Lodash 入口取用 `findIndex` | 复核看板更新及生产工厂去重 |
+| `src/pages/worksheet/views/GalleryView/utils/formatGalleryItem.ts` | 22B Strict 消债 | 以可擦除类型标注画廊条目的格式化输入与结果 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/views/HierarchyVerticalView/components/DraggableRecord.tsx` | 22B Strict 消债 | 以可擦除类型标注层级节点拖动数据和回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/utils/domain/control/currencyWords.ts` | 22A 性能 · 金额大写转换模块 | 独立承载中英文金额转换，供按需路径使用 | 复核原有金额格式、递归加载和分包边界 |
+
 ## 单入口验收与版本回退
 
 1. **Tier 1 验证入口和首屏。** 普通桌面 `/dashboard` 与旧桌面书签最终交付 `index.html`，移动书签跳到 `/mobile/dashboard` 并交付 `mobile.html`。验证默认 `translucent-frost` 的浅色画布 `#edf3f9` 和深色画布 `#0d1117`，同时确认打印和移动宿主清除桌面标记并沿用各自的画布。

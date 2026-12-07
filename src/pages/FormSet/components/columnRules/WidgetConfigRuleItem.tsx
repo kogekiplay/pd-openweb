@@ -348,7 +348,7 @@ class WidgetConfigRuleItem extends React.Component<any, any> {
             onClose={() => clearColumnRules()}
             open={true}
             getContainer={() => document.querySelector('.customWidgetContainer') || document.body}
-            closeIcon={<i className="icon-close Font20" />}
+            closeIcon={<Icon icon="close" className="Font20" />}
             footer={
               <DrawerFooter
                 saveLoading={saveLoading}

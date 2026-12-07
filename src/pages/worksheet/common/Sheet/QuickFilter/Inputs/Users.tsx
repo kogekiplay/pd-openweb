@@ -1,3 +1,5 @@
+type SelectedUser = { accountId?: string | undefined; fullname?: string | undefined; avatar?: string | undefined };
+import type { QuickFilterInputProps } from './Areas';
 import { useEffect, useRef, useState } from 'react';
 import _, { find, isEqual } from 'lodash';
 import { arrayOf, func, string } from 'prop-types';
@@ -74,29 +76,29 @@ const Empty = styled.span`
   color: var(--color-text-disabled);
 `;
 
-export default function Users(props) {
+export default function Users(props: QuickFilterInputProps) {
   const { projectId, isMultiple, advancedSetting = {}, onChange = () => {}, appId, from } = props;
-  const [values, setValues] = useState(props.values || []);
+  const [values, setValues] = useState<SelectedUser[]>((props.values || []) as SelectedUser[]);
   const cache = useRef({ values });
   const { shownullitem, nullitemname, navshow, navfilters } = advancedSetting;
   const [active, setActive] = useState<boolean | undefined>();
   const conRef = useRef<HTMLDivElement>(null);
   const tabType = getTabTypeBySelectUser(props.control);
-  let staticAccounts = [];
+  let staticAccounts: SelectedUser[] = [];
 
   const emptyAvatar = md.global.FileStoreConfig.pictureHost + '/UserAvatar/undefined.gif?imageView2/1/w/100/h/100/q/90';
 
   if (navshow === '2') {
     staticAccounts = safeParse(navfilters)
       .map(safeParse)
-      .map(u => ({
+      .map((u: { id?: string | undefined; name?: string | undefined; avatar?: string | undefined }) => ({
         accountId: (u || {}).id,
         fullname: (u || {}).name,
         avatar: (u || {}).avatar,
       }));
   }
 
-  const handleChange = ({ values }) => {
+  const handleChange = ({ values }: { values: SelectedUser[] }) => {
     onChange({ values });
     cache.current.values = values;
     setValues(values);
@@ -151,7 +153,7 @@ export default function Users(props) {
         zIndex: 10001,
         filterAccountIds: [md.global.Account.accountId],
         selectedAccountIds: selectIds,
-        staticAccounts: (shownullitem === '1'
+        staticAccounts: ((shownullitem === '1'
           ? [
               {
                 avatar: emptyAvatar,
@@ -160,7 +162,7 @@ export default function Users(props) {
               },
             ]
           : []
-        ).concat(staticAccounts),
+        ) as SelectedUser[]).concat(staticAccounts) as NonNullable<NonNullable<Parameters<typeof quickSelectUser>[1]>['staticAccounts']>,
         SelectUserSettings: {
           projectId,
           unique: !isMultiple,
@@ -183,8 +185,8 @@ export default function Users(props) {
 
   useEffect(() => {
     if (!isEqual(props.values, cache.current.values) && props.values) {
-      setValues(props.values);
-      cache.current.values = props.values;
+      setValues(props.values as SelectedUser[]);
+      cache.current.values = props.values as SelectedUser[];
     }
   }, [props.values]);
 
@@ -193,7 +195,7 @@ export default function Users(props) {
       <UsersCon ref={conRef}>
         {!values.length && <Empty>{_l('请选择')}</Empty>}
         {!isMultiple && !!values.length ? (
-          <SingleUserItem className="singleUserItem">{values[0].fullname || nullitemname || _l('为空')}</SingleUserItem>
+          <SingleUserItem className="singleUserItem">{values[0]!.fullname || nullitemname || _l('为空')}</SingleUserItem>
         ) : (
           values.map((user, index) => {
             if (user.accountId === 'isEmpty' && !user.avatar && !user.fullname) {
@@ -230,7 +232,7 @@ export default function Users(props) {
       {!!values.length && (
         <Icon
           className="icon icon-cancel clearIcon"
-          onClick={e => {
+          onClick={(e: import('react').MouseEvent) => {
             e.stopPropagation();
             handleChange({ values: [] });
           }}

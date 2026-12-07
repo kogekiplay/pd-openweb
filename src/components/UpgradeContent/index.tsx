@@ -56,11 +56,11 @@ const STATUS_INFO = {
   },
   10: {
     text: _l('应用正在升级中...'),
-    color: 'var(--color-success)',
+    color: 'var(--color-warning)',
   },
   11: {
     text: _l('应用正在还原中...'),
-    color: 'var(--color-success)',
+    color: 'var(--color-warning)',
   },
   12: {
     text: _l('应用迁移中...'),
@@ -80,7 +80,7 @@ export default function UpgradeContent({ appPkg, showLeftSkeleton = true, isMobi
         <IconWrap>
           <i className={cx('Font48', icon)} style={{ color: STATUS_INFO[appStatus].color }} />
         </IconWrap>
-        <div className="textDisabled Font17 mTop20">{STATUS_INFO[appStatus].text}</div>
+        <div className="textPrimary Font17 mTop20">{STATUS_INFO[appStatus].text}</div>
         {!!STATUS_INFO[appStatus].desc && <div className="textTertiary mTop10">{STATUS_INFO[appStatus].desc}</div>}
       </MobileWrap>
     );

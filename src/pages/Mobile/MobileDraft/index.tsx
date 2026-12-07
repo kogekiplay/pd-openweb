@@ -33,7 +33,19 @@ const TotalNumWrap = styled.span`
   border-radius: var(--radius-pill);
 `;
 
-function MobileDraftList(props) {
+type DraftEntry = { rowid: string; [key: string]: any };
+type DraftTotal = { updateDraftTotal?: ((total: number) => void) | undefined };
+type MobileDraftProps = {
+  appId: string;
+  controls?: FormControl[] | undefined;
+  worksheetInfo?: any;
+  worksheetId: string;
+  sheetSwitchPermit?: any;
+  mobileFilledByAiMap?: any;
+  [key: string]: any;
+};
+
+function MobileDraftList(props: MobileDraftProps & DraftTotal) {
   const {
     visible,
     onCancel = () => {},
@@ -43,7 +55,7 @@ function MobileDraftList(props) {
     worksheetInfo = {},
     updateDraftTotal = () => {},
   } = props;
-  const [draftData, setDraftDataList] = useState([]);
+  const [draftData, setDraftDataList] = useState<DraftEntry[]>([]);
 
   const getDraftData = () => {
     worksheetAjax
@@ -53,8 +65,8 @@ function MobileDraftList(props) {
         getType: 21,
       })
       .then(res => {
-        setDraftDataList(res.data);
-        updateDraftTotal(res.data.length);
+        setDraftDataList(res.data as DraftEntry[]);
+        updateDraftTotal!(res.data!.length);
       });
   };
 
@@ -89,14 +101,14 @@ function MobileDraftList(props) {
             worksheetInfo={worksheetInfo}
             addNewRecord={addNewRecord}
             getDraftData={getDraftData}
-            updateDraftList={(rowId: string, rowData) => {
+            updateDraftList={(rowId: string, rowData: DraftEntry | undefined) => {
               let data = _.clone(draftData);
 
               if (!rowData) {
                 data = data.filter(it => it.rowid !== rowId);
               } else {
                 const index = _.findIndex(data, it => it.rowid === rowId);
-                data[index] = rowData;
+                data[index] = rowData!;
               }
 
               updateDraftTotal(data.length);
@@ -122,8 +134,8 @@ function MobileDraftList(props) {
   );
 }
 
-export default function MobileDraft(props) {
-  const { appId, controls = [], worksheetInfo, worksheetId, sheetSwitchPermit, ...rest }: { controls: FormControl[]; [key: string]: any } = props;
+export default function MobileDraft(props: MobileDraftProps) {
+  const { appId, controls = [], worksheetInfo, worksheetId, sheetSwitchPermit, ...rest }: { controls?: FormControl[] | undefined; [key: string]: any } = props;
   const [visible, setVisible] = useState(false);
   const [total, setTotal] = useState(_.get(window, `draftTotalNumInfo[${worksheetId}]`));
 
@@ -181,7 +193,7 @@ export default function MobileDraft(props) {
         worksheetInfo={worksheetInfo}
         onCancel={() => setVisible(false)}
         sheetSwitchPermit={sheetSwitchPermit}
-        updateDraftTotal={total => {
+        updateDraftTotal={(total: number) => {
           setTotal(total);
           updateDraftTotalInfo({ worksheetId, total });
         }}

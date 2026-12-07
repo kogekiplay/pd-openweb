@@ -273,7 +273,7 @@ function Con(props: ConnectListProps) {
           }
         }}
       >
-        <i className="icon-add" />
+        <Icon icon="add" />
         {_l('自定义连接')}
       </span>
     );

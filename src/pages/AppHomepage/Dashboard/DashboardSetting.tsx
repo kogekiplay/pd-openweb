@@ -322,7 +322,7 @@ export default function DashboardSetting(props: DashboardSettingsProps) {
         title={_l('自定义工作台')}
         placement="right"
         afterOpenChange={(visible: boolean) => setEnableSlider(visible)}
-        closeIcon={<i className="icon-close Font24" />}
+        closeIcon={<Icon icon="close" className="Font24" />}
         onClose={onClose}
       >
         {hasProjectSetting && (

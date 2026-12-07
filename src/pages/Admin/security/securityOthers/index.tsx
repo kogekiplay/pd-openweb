@@ -10,8 +10,13 @@ import AIModelRule from './AIModelRule';
 import limitFeatureDialogFunc from './LimitFeatureDialog';
 import PwdFreeVerifyDialog from './PwdFreeVerify';
 
-export default class SecurityOthers extends Component<any, any> {
-  constructor(props) {
+type AiModelRule = { isEnable?: boolean; [key: string]: any };
+type SecurityState = Record<string, any> & { aiModelRuleList: AiModelRule[]; aiModelRuleListLoaded: boolean };
+
+export default class SecurityOthers extends Component<object, SecurityState> {
+  declare aiModelRuleListRequest: Promise<AiModelRule[]> | null | undefined;
+
+  constructor(props: object) {
     super(props);
     this.state = {
       noneVerificationEnabled: false,
@@ -95,7 +100,7 @@ export default class SecurityOthers extends Component<any, any> {
     return this.aiModelRuleListRequest;
   };
 
-  updateAIModelRuleList = aiModelRuleList => {
+  updateAIModelRuleList = (aiModelRuleList: AiModelRule[]) => {
     this.setState({
       aiModelRuleList: aiModelRuleList || [],
       aiModelRuleListLoaded: true,

@@ -100,20 +100,20 @@ const ContentWrap = styled.div`
   }
 `;
 
-const getTabsContainerForCard = event => {
+const getTabsContainerForCard = (event: MouseEvent | React.MouseEvent) => {
   const tabContainers = document.querySelectorAll('.widgetContent.tabs, .widgetContent.card');
   const otherContainers = [...document.querySelectorAll('.widgetContent')]
     .filter(el => !(el.classList.contains('tabs') || el.classList.contains('card')))
     .map(el => el.parentNode);
 
   for (let container of otherContainers) {
-    if (container.contains(event.target)) {
+    if (container!.contains(event.target as Node)) {
       return null;
     }
   }
 
   for (let container of tabContainers) {
-    if (container.contains(event.target)) {
+    if (container!.contains(event.target as Node)) {
       return container.querySelector('.tabs') || container.querySelector('.card');
     }
   }
@@ -131,7 +131,16 @@ const getTabIdentifierId = (classNames = '') => {
   return match ? match[1] : null;
 };
 
-function WebLayout(props) {
+type WebLayoutProps = {
+  config?: any;
+  appPkg: any;
+  components: any[];
+  apk: any;
+  updatePageInfo: (data: any) => void;
+  [key: string]: any;
+};
+
+function WebLayout(props: WebLayoutProps) {
   const {
     editable = true,
     updateWidget = _.noop,
@@ -148,7 +157,7 @@ function WebLayout(props) {
     index: null,
     image: null,
   });
-  const $ref = useRef(null);
+  const $ref = useRef<HTMLDivElement | null>(null);
   const { adjustScreen } = rest;
   const iconColor = appPkg.iconColor || rest.apk.iconColor;
   const pageConfig = replaceColor(config || {}, iconColor);
@@ -182,15 +191,15 @@ function WebLayout(props) {
   }, [presetBgImageIndex]);
 
   useEffect(() => {
-    const componentsWrap = document.querySelector('#componentsWrap');
+    const componentsWrap = document.querySelector<HTMLElement>('#componentsWrap');
 
-    const handleClickActiveWrap = event => {
+    const handleClickActiveWrap = (event: MouseEvent) => {
       const tabsContainer = getTabsContainerForCard(event);
 
       if (tabsContainer) {
         const sectionId = getTabsIdentifierId(tabsContainer.className);
-        const tabId = event.target.classList.contains('tab')
-          ? getTabIdentifierId(event.target.className)
+        const tabId = (event.target as HTMLElement).classList.contains('tab')
+          ? getTabIdentifierId((event.target as HTMLElement).className)
           : getTabIdentifierId(
               _.get(
                 tabsContainer.querySelector('.tabsHeader .tab.active') ||
@@ -212,11 +221,11 @@ function WebLayout(props) {
     };
 
     if (editable) {
-      componentsWrap.addEventListener('click', handleClickActiveWrap);
+      componentsWrap!.addEventListener('click', handleClickActiveWrap);
     }
 
     return () => {
-      componentsWrap.removeEventListener('click', handleClickActiveWrap);
+      componentsWrap!.removeEventListener('click', handleClickActiveWrap);
     };
   }, []);
 
@@ -246,7 +255,7 @@ function WebLayout(props) {
             color: lowAlphaIconColor,
           }}
           src={shape.value}
-          beforeInjection={svg => {
+          beforeInjection={(svg: SVGSVGElement) => {
             svg.setAttribute('fill', 'currentColor');
             svg.setAttribute('preserveAspectRatio', 'none');
           }}
@@ -275,7 +284,7 @@ function WebLayout(props) {
   };
 
   const renderGrid = () => {
-    const el = _.get($ref, 'current') ? $ref.current.querySelector('.componentsWrap') : null;
+    const el = _.get($ref, 'current') ? $ref.current!.querySelector<HTMLElement>('.componentsWrap') : null;
 
     if (el) {
       const clientWidth = el.clientWidth - 10;
@@ -308,8 +317,8 @@ function WebLayout(props) {
       <ContentWrap
         ref={$ref}
         className={cx(className, {
-          componentsEmpty: components <= 0,
-          Relative: components <= 0 && editable,
+          componentsEmpty: (components as unknown as number) <= 0,
+          Relative: (components as unknown as number) <= 0 && editable,
           adjustScreen,
         })}
         id="componentsWrap"

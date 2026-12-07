@@ -70,7 +70,23 @@ const UserListWrapper = styled.div`
   }
 `;
 
-export default function RoleUserList(props) {
+type RoleMember = {
+  accountId: string;
+  avatar?: string;
+  accountName?: string;
+  operatorName?: string;
+  createTime?: string;
+};
+type RoleUserListProps = {
+  projectId?: string | null | undefined;
+  roleId?: string | undefined;
+  isHrVisible?: boolean | undefined;
+  allowManageUser?: boolean | undefined;
+  isRoleSuperAdmin?: boolean | undefined;
+  onUpdateSuccess: () => void;
+};
+
+export default function RoleUserList(props: RoleUserListProps) {
   const { projectId, roleId, isHrVisible, allowManageUser, isRoleSuperAdmin, onUpdateSuccess } = props;
   const [fetchState, setFetchState] = useSetState({
     loading: true,
@@ -79,7 +95,7 @@ export default function RoleUserList(props) {
     keywords: '',
     noMore: false,
   });
-  const [userList, setUserList] = useState([]);
+  const [userList, setUserList] = useState<RoleMember[]>([]);
 
   useEffect(() => {
     setFetchState({ loading: true, pageIndex: 1 });
@@ -147,7 +163,7 @@ export default function RoleUserList(props) {
     });
   };
 
-  const onRemoveMember = user => {
+  const onRemoveMember = (user: RoleMember) => {
     const isOwner = user.accountId === md.global.Account.accountId;
     roleApi.removeUserFromRole({ accountId: user.accountId, projectId, roleId }).then(res => {
       if (res) {

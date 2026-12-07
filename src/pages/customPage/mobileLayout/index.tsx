@@ -87,17 +87,26 @@ const MobileConfig = styled.div`
   }
 `;
 
-const dealComponents = (components = []) => {
-  const hidedComponents = [];
-  const visibleComponents = [];
+const dealComponents = (components: MobileComponent[] = []) => {
+  const hidedComponents: MobileComponent[] = [];
+  const visibleComponents: MobileComponent[] = [];
   components.forEach(item => {
     const { mobile = {} } = item;
-    mobile.visible ? visibleComponents.push(item) : hidedComponents.push(item);
+    (mobile as { visible?: boolean }).visible ? visibleComponents.push(item) : hidedComponents.push(item);
   });
   return { hidedComponents, visibleComponents };
 };
 
-export default function MobileLayout(props) {
+type MobileComponent = { id?: string; type?: string | number; mobile?: any; [key: string]: any };
+type MobileLayoutProps = {
+  components: any[];
+  updateWidgetVisible?: (...args: any[]) => void;
+  config?: any;
+  appPkg?: any;
+  apk?: any;
+};
+
+export default function MobileLayout(props: MobileLayoutProps) {
   const { components, updateWidgetVisible, config, appPkg, apk } = props;
   const { hidedComponents, visibleComponents } = dealComponents(components);
   const pageConfig = replaceColor(config || {}, appPkg.iconColor || apk.iconColor);
@@ -115,7 +124,7 @@ export default function MobileLayout(props) {
             {hidedComponents.map(
               (item, index) =>
                 !item.mobile.visible && (
-                  <li key={index} onClick={() => updateWidgetVisible({ widget: item, layoutType: 'mobile' })}>
+                  <li key={index} onClick={() => updateWidgetVisible!({ widget: item, layoutType: 'mobile' })}>
                     <Icon icon={getIconByType(item.type)} className="textSecondary" />
                     <div className="name overflow_ellipsis">{getComponentTitleText(item)}</div>
                     <Icon icon="add" className="add" />
@@ -150,7 +159,7 @@ export default function MobileLayout(props) {
               ? 'var(--color-on-app-paper-80, var(--color-white))'
               : 'var(--color-text-tertiary)',
             '--widget-icon-hover-color': widgetIsDark ? 'var(--color-white)' : 'var(--color-primary)',
-          }}
+          } as React.CSSProperties}
         >
           <div className="mobileBox Relative">
             <div className="mobileContent">

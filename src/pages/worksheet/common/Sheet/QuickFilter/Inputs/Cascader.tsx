@@ -1,3 +1,5 @@
+type CascaderValue = { rowid?: string | undefined; name?: string | undefined };
+import type { QuickFilterInputProps, FilterValueProps } from './Areas';
 import { arrayOf, func, shape } from 'prop-types';
 import styled from 'styled-components';
 import CascaderDropdown from 'src/components/Form/DesktopForm/widgets/Cascader';
@@ -43,12 +45,12 @@ const Con = styled.div`
   }
 `;
 
-export default function RelateRecord(props) {
-  const { control, values = [], advancedSetting, onChange = () => {}, enumDefault } = props;
+export default function RelateRecord(props: QuickFilterInputProps) {
+  const { control, values = [], advancedSetting, onChange = () => {}, enumDefault } = props as FilterValueProps<CascaderValue> & { enumDefault?: number };
   const { allowitem } = advancedSetting || {};
   const isMultiple = enumDefault === 2 || String(allowitem) === '2';
 
-  function handleChange(value) {
+  function handleChange(value: { values: CascaderValue[] }) {
     onChange({
       filterType: props.filterType || 24,
       ...value,
@@ -73,9 +75,9 @@ export default function RelateRecord(props) {
             adjustY: true,
           },
         }}
-        onChange={newSelected => {
+        onChange={(newSelected: string) => {
           handleChange({
-            values: JSON.parse(newSelected || '[]').map(item => ({ rowid: item.sid, name: item.name })),
+            values: JSON.parse(newSelected || '[]').map((item: { sid?: string | undefined; name?: string | undefined }) => ({ rowid: item.sid, name: item.name })),
           });
         }}
         {...{

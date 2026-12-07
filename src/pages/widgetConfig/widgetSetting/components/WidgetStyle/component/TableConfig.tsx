@@ -97,7 +97,7 @@ export default function TableConfig(props: { data: FormControl; onChange: (chang
               </span>
             }
           >
-            <i className="icon-help textTertiary Font16"></i>
+            <Icon icon="help" className="textTertiary Font16" />
           </Tooltip>
         </div>
         <RadioGroup

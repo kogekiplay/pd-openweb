@@ -17,7 +17,22 @@ import { FreeTrialWrap } from '../styled';
 import { getValue } from '../utils';
 
 // 组织管理首页-版本卡片
-export default function VersionCard(props) {
+type VersionInfo = { loading: boolean; id?: string; cancelAtPeriodEnd?: boolean; isOffLine?: boolean };
+type VersionCardProps = {
+  data: any;
+  projectId?: string | undefined;
+  isTrial?: boolean;
+  isFree?: boolean;
+  isMingdaoSaas?: boolean;
+  routerLocation: { pathname?: string; hash?: string };
+  authority?: readonly number[];
+  trialAuthenticate?: boolean;
+  refreshing?: boolean;
+  updateData?: (data: object) => void;
+  onRefresh?: () => void;
+};
+
+export default function VersionCard(props: VersionCardProps) {
   const {
     projectId,
     data,
@@ -37,7 +52,7 @@ export default function VersionCard(props) {
   const { version: nextVersion } = nextLicense;
   const isNocolySaas = window.platformENV.isOverseas && !window.platformENV.isLocal;
   const [freeTrialVisible, setVisible] = useState(_.includes(routerLocation.pathname, 'showInvite'));
-  const [versionInfo, setVersionInfo] = useState({ loading: isNocolySaas });
+  const [versionInfo, setVersionInfo] = useState<VersionInfo>({ loading: isNocolySaas });
 
   const handleClick = (type: string) => {
     switch (type) {
@@ -45,7 +60,7 @@ export default function VersionCard(props) {
         location.assign(pathCompletion(`/admin/upgradeservice/${projectId}`));
         break;
       case 'renew':
-        purchaseMethodFunc({ projectId, isTrial });
+        purchaseMethodFunc({ projectId, isTrial } as Parameters<typeof purchaseMethodFunc>[0]);
         break;
       case 'toast':
         if (!isMingdaoSaas) {
@@ -212,7 +227,7 @@ export default function VersionCard(props) {
             <span className="remainTime">{_l('(剩余时间%0天)', data.leftDays || 0)}</span>
           </div>
           <ul className="inviteRules">
-            {(data.rules || []).map(({ inviteCount, achieveDays }, index: number) => (
+            {(data.rules || []).map(({ inviteCount, achieveDays }: { inviteCount: number; achieveDays: number }, index: number) => (
               <li key={inviteCount} style={{ flex: index + 1 }}>
                 <div className="achieveDays">
                   <span>{achieveDays}</span>

@@ -24,16 +24,23 @@ const renderResetDescription = ({
       <span
         className="mLeft8 mRight3"
         style={{
-          display: 'inline-block',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          lineHeight: 0,
           verticalAlign: 'middle',
           background: app.appIconColor,
           width: 24,
           height: 24,
           borderRadius: 'var(--radius-xs)',
-          textAlign: 'center',
         }}
       >
-        <SvgIcon url={app.appIconUrl} fill="var(--color-white)" size={18} className="mTop3" />
+        <SvgIcon
+          url={app.appIconUrl}
+          fill="var(--color-white)"
+          size={18}
+          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 0 }}
+        />
       </span>
       <span title={app.appName} className="mRight8">
         {app.appName}

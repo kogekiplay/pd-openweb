@@ -1,3 +1,4 @@
+import type { EventActions } from 'src/pages/widgetConfig/util/advancedSettingBoundary';
 import { Fragment, useState } from 'react';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
@@ -17,7 +18,7 @@ import '../../../../styled/style.less';
 import type { FormControl } from 'src/utils/controlTypes';
 
 // 查询工作表不支持复制
-const dealEventActions = eventActions => {
+const dealEventActions = (eventActions: EventActions | undefined) => {
   const { filters = [], actions = [] } = eventActions || {};
   const formatFilters = filters.filter(i => i.valueType !== FILTER_VALUE_ENUM.SEARCH_WORKSHEET);
 
@@ -32,9 +33,9 @@ const dealEventActions = eventActions => {
   return { ...eventActions, filters: formatFilters, actions: _.isEmpty(actions) ? [] : dealActions() };
 };
 
-function CopyCustomEvent(props) {
-  const { data, allControls = [], index, widgets = [], onCancel, setWidgets, eventId, onChange }: { allControls: FormControl[]; [key: string]: any } = props;
-  const [{ copyId, copyEventType, copyAction }, setData] = useSetState({
+function CopyCustomEvent(props: Record<string, any>) {
+  const { data, allControls = [], index, widgets = [], onCancel, setWidgets, eventId, onChange }: { allControls?: FormControl[]; [key: string]: any } = props;
+  const [{ copyId, copyEventType, copyAction }, setData] = useSetState<{ copyId: string | undefined; copyEventType: string | undefined; copyAction: boolean }>({
     copyId: '',
     copyEventType: '',
     copyAction: false,
@@ -85,8 +86,8 @@ function CopyCustomEvent(props) {
       } else {
         const [row, col] = getPathById(widgets, currentControl.controlId);
         const newWidgets = update(widgets, {
-          [row]: {
-            [col]: {
+          [row!]: {
+            [col!]: {
               $set: handleAdvancedSettingChange(currentControl, { custom_event: JSON.stringify(newEvent) }),
             },
           },
@@ -148,7 +149,7 @@ function CopyCustomEvent(props) {
   );
 }
 
-export default function MoreOptions(props) {
+export default function MoreOptions(props: Record<string, any>) {
   const { data, eventId, index, onChange, setFocusKey } = props;
   const customEvent = getAdvanceSetting(data, 'custom_event') || [];
   const [visible, setVisible] = useState(false);

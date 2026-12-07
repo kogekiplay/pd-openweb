@@ -1,3 +1,4 @@
+interface CreateFlowProps { appId: string; flowName?: string | undefined; onBack?: (() => void) | undefined; [key: string]: any }
 import { Component, createRef } from 'react';
 import { func, string } from 'prop-types';
 import { FullScreenCurtain, Icon, Support } from 'ming-ui';
@@ -68,7 +69,7 @@ const WORKFLOW_TRIGGER_MODE = [
     ],
   },
 ];
-export default class CreateFlow extends Component<any, any> {
+export default class CreateFlow extends Component<CreateFlowProps, any> {
   static override propTypes = {
     appId: string.isRequired,
     onBack: func,
@@ -79,7 +80,7 @@ export default class CreateFlow extends Component<any, any> {
     onBack: () => {},
   };
 
-  constructor(props) {
+  constructor(props: CreateFlowProps) {
     super(props);
 
     this.state = {
@@ -87,7 +88,7 @@ export default class CreateFlow extends Component<any, any> {
     };
   }
 
-  inputRef = createRef();
+  inputRef = createRef<HTMLInputElement>();
 
   requestPending = false;
 
@@ -115,7 +116,7 @@ export default class CreateFlow extends Component<any, any> {
 
   handleInputFocus = (focus = true) => {
     const $ele = this.inputRef.current;
-    focus ? $ele.classList.add('borderColorPrimary') : $ele.classList.remove('borderColorPrimary');
+    focus ? ($ele as HTMLElement).classList.add('borderColorPrimary') : ($ele as HTMLElement).classList.remove('borderColorPrimary');
   };
 
   override render() {
@@ -134,7 +135,7 @@ export default class CreateFlow extends Component<any, any> {
               type="text"
               value={flowName}
               placeholder={_l('请输入流程名称')}
-              onFocus={this.handleInputFocus}
+              onFocus={this.handleInputFocus as unknown as import('react').FocusEventHandler<HTMLInputElement>}
               onChange={e => this.setState({ flowName: e.target.value })}
               onBlur={() => this.handleInputFocus(false)}
               className="editWorkflowName"
@@ -160,8 +161,8 @@ export default class CreateFlow extends Component<any, any> {
                       <BgIcon
                         size={56}
                         iconSize={28}
-                        icon={START_APP_TYPE[item.startEventAppType].iconName}
-                        bgColor={START_APP_TYPE[item.startEventAppType].iconColor}
+                        icon={START_APP_TYPE[item.startEventAppType as keyof typeof START_APP_TYPE].iconName}
+                        bgColor={START_APP_TYPE[item.startEventAppType as keyof typeof START_APP_TYPE].iconColor}
                       />
                       <div className="detailExplain flexColumn">
                         <div className="Font15 mTop4">{item.title}</div>

@@ -398,7 +398,7 @@ export default function Info(props) {
       <Header className="flexRow alignItemsCenter">
         <div className="flex mLeft24 pageName">
           <div className="iconWrap Hand" onClick={() => onClose()}>
-            <i className="back icon-backspace Font24"></i>
+            <Icon icon="backspace" className="back Font24" />
           </div>
           {isEdit ? (
             <input

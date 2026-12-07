@@ -1,7 +1,6 @@
 import update from 'immutability-helper';
 import type { Spec } from 'immutability-helper';
-import _ from 'lodash';
-import maxBy from 'lodash/maxBy';
+import _, { maxBy } from 'lodash';
 import { v4 as uuidv4 } from 'uuid';
 import { enumWidgetType, getDefaultLayout, getIndexById } from '../util';
 import type {

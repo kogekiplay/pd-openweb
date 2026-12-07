@@ -93,30 +93,6 @@
     }
   }
 
-  // 组件searchBox新样式
-  .adminSearchBox {
-    border: 1px solid var(--color-border-tertiary);
-    display: table;
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-
-    .adminSearchInput {
-      background: transparent;
-      border: none;
-      outline: none;
-      height: 26px;
-    }
-
-    .adminSearchInput,
-    .adminSearchBtn {
-      display: table-cell;
-      vertical-align: middle;
-    }
-    .adminSearchBtn > span {
-      border-left: 1px solid var(--color-border-tertiary);
-    }
-  }
-
   .subMenuList {
     font-size: var(--font-md);
     text-align: center;
@@ -177,52 +153,6 @@
     align-items: center;
     img {
       width: 100px;
-    }
-  }
-
-  #menuTop {
-    flex: 0 0 220px;
-    height: 100%;
-
-    .menuContainer {
-      height: 100%;
-      z-index: 1;
-    }
-
-    .listContainer {
-      position: absolute;
-      top: 58px;
-      bottom: 0;
-      width: 220px;
-      overflow-y: auto;
-      overflow-x: hidden;
-    }
-
-    .title {
-      margin-bottom: 9px;
-      padding-bottom: 5px;
-      padding-top: 6px;
-      border-bottom: 1px solid transparent;
-    }
-
-    .manageItems {
-      .item {
-        font-size: var(--font-sm);
-        line-height: 40px;
-
-        a {
-          display: inline-block;
-          box-sizing: border-box;
-          width: 100%;
-          padding-left: 15px;
-          text-decoration: none;
-        }
-
-        i,
-        span {
-          vertical-align: middle;
-        }
-      }
     }
   }
 

@@ -1,3 +1,4 @@
+type PublicQueryProps = { onRef(instance: Publicquery): void; searchFn(params: Record<string, unknown>): void; [key: string]: any };
 import React, { lazy, Suspense } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -92,8 +93,10 @@ const ErrText: Record<number, string> = {
 };
 const LoadableForm = lazy(() => import('src/components/Form'));
 
-class Publicquery extends React.Component<any, any> {
-  constructor(props) {
+class Publicquery extends React.Component<PublicQueryProps, any> {
+  declare customWidget: { getSubmitData(): { data: any[]; error?: unknown } };
+
+  constructor(props: PublicQueryProps) {
     super(props);
     props.onRef(this);
   }
@@ -102,8 +105,8 @@ class Publicquery extends React.Component<any, any> {
     return <div className="err">{ErrText[errCode]}</div>;
   }; //查询
 
-  onSearch = controls => {
-    let callback = res => {
+  onSearch = (controls: FormControl[]) => {
+    let callback = (res: { ret: number; ticket?: string | undefined; randstr?: string | undefined }) => {
       if (res.ret !== 0) {
         return;
       } else {
@@ -123,14 +126,14 @@ class Publicquery extends React.Component<any, any> {
     const { publicqueryRes = {}, querydata = {}, appId } = this.props;
     const { queryControlIds = [], viewId, worksheet = {}, worksheetId = '', visibleType, title } = publicqueryRes;
     const { projectId = '', template = {}, views = [] } = worksheet;
-    const controls: FormControl[] = (template.controls || []).filter(o => queryControlIds.includes(o.controlId));
+    const controls: FormControl[] = (template.controls || []).filter((o: FormControl) => queryControlIds.includes(o.controlId));
     const errCode =
       visibleType === 1
         ? 1
         : queryControlIds.length <= 0 || !viewId || controls.length <= 0
           ? 2
           : !_.includes(
-                views.map(o => o.viewId),
+                views.map((o: { viewId?: string }) => o.viewId),
                 viewId,
               )
             ? 3
@@ -152,7 +155,7 @@ class Publicquery extends React.Component<any, any> {
                 disableRules
                 recordId="00000"
                 ref={customWidget => {
-                  this.customWidget = customWidget;
+                  this.customWidget = customWidget as unknown as typeof this.customWidget;
                 }}
                 data={controls.map(c => ({
                   ...c,
@@ -162,7 +165,7 @@ class Publicquery extends React.Component<any, any> {
                   sectionId: '',
                   fieldPermission: '111',
                   //公开查询，不受字段本身的只读属性影响
-                  value: ((querydata.controls || []).find(o => o.controlId === c.controlId) || {}).value,
+                  value: ((querydata.controls || []).find((o: FormControl) => o.controlId === c.controlId) || {}).value,
                 }))}
                 projectId={projectId}
                 worksheetId={worksheetId}
@@ -181,7 +184,7 @@ class Publicquery extends React.Component<any, any> {
               }
 
               this.onSearch(
-                submitData.data.map(o => {
+                submitData.data.map((o: { controlId?: string | undefined; type?: number | undefined; value?: any }) => {
                   return {
                     controlId: o.controlId,
                     dataType: o.type,

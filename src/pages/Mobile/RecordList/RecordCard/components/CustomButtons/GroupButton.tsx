@@ -71,7 +71,8 @@ const GroupButtonInPopup = styled.div`
 `;
 
 const GroupPopupContent = styled.div`
-  padding: 0 18px var(--space-3);
+  padding: 0 calc(18px + env(safe-area-inset-right, 0px)) calc(var(--space-3) + env(safe-area-inset-bottom, 0px))
+    calc(18px + env(safe-area-inset-left, 0px));
   .emptyGroupTip {
     height: 50px;
     line-height: 50px;

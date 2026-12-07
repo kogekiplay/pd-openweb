@@ -1,3 +1,6 @@
+interface ApplyRole { name: string; roleId?: string; [key: string]: any }
+interface ApplyActionProps { roles: ApplyRole[]; children?: import('react').ReactNode; [key: string]: any }
+interface ApplyActionState { popupVisible: boolean; keyWords: string; roles: ApplyRole[] }
 import { PureComponent } from 'react';
 import { shallowEqual } from 'react-redux';
 import _ from 'lodash';
@@ -28,8 +31,8 @@ const builtinPlacements = {
     points: ['tl', 'bl'],
   },
 };
-export default class ApplyAction extends PureComponent<any, any> {
-  constructor(props) {
+export default class ApplyAction extends PureComponent<ApplyActionProps, ApplyActionState> {
+  constructor(props: ApplyActionProps) {
     super(props);
     this.state = {
       popupVisible: false,
@@ -44,7 +47,7 @@ export default class ApplyAction extends PureComponent<any, any> {
     });
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: ApplyActionProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (!_.isEqual(prevProps.roles, this.props.roles)) {
         this.setState({
@@ -106,7 +109,7 @@ export default class ApplyAction extends PureComponent<any, any> {
       builtinPlacements,
       popupPlacement: 'bottomLeft',
       popupVisible: this.state.popupVisible,
-      onPopupVisibleChange: visible => {
+      onPopupVisibleChange: (visible: boolean) => {
         this.setState({
           popupVisible: visible,
         });
@@ -122,7 +125,7 @@ export default class ApplyAction extends PureComponent<any, any> {
     };
 
     return (
-      <Trigger {...triggerProps}>
+      <Trigger {...(triggerProps as unknown as import('react').ComponentProps<typeof Trigger>)}>
         <span
           className="colorPrimary hoverColorPrimaryDark Hand"
           onClick={() => {

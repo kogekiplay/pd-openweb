@@ -134,19 +134,20 @@ const Footer = styled.div`
   background-color: var(--color-background-primary);
 
   .enableBtn {
-    background: var(--color-success);
+    background: var(--color-success-solid);
     &:hover {
-      background: var(--color-success-hover);
+      background: var(--color-success-solid);
+      opacity: 0.9;
     }
   }
   .updateBtn {
     margin-right: var(--space-5);
     &.disabled {
-      color: var(--color-white);
-      background: var(--color-primary-transparent);
+      color: var(--color-text-disabled);
+      background: var(--color-background-disabled);
       cursor: not-allowed;
       &:hover {
-        background: var(--color-primary-transparent);
+        background: var(--color-background-disabled);
       }
     }
   }
@@ -154,7 +155,9 @@ const Footer = styled.div`
     border-color: var(--color-error);
     color: var(--color-error-text);
     &:hover {
-      background: var(--color-error);
+      background: var(--color-error-solid);
+      border-color: var(--color-error-solid);
+      color: var(--color-white);
     }
   }
 `;

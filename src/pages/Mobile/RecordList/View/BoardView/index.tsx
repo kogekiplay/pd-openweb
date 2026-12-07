@@ -1,3 +1,5 @@
+type BoardRowContext = { key?: string | undefined; preRow?: RecordRow | undefined };
+import type { RecordRow } from 'src/utils/controlTypes';
 import { useEffect, useMemo, useState } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
@@ -60,7 +62,7 @@ const Container = styled.div`
   }
 `;
 
-const MobileBoardView = props => {
+const MobileBoardView = (props: Record<string, any>) => {
   const {
     viewId,
     view,
@@ -97,14 +99,14 @@ const MobileBoardView = props => {
 
   // 是否已缩小
   const [isZoomedOut, setIsZoomedOut] = useState(false);
-  const [updateRowParam, setUpdateRowParam] = useState({});
+  const [updateRowParam, setUpdateRowParam] = useState<BoardRowContext>({});
 
-  const handleZoom = e => {
+  const handleZoom = (e: import('react').MouseEvent) => {
     e.stopPropagation();
     setIsZoomedOut(!isZoomedOut);
   };
 
-  const openRecord = (updateRowParam, item) => {
+  const openRecord = (updateRowParam: BoardRowContext, item: RecordRow) => {
     const { clicktype, clickcid } = view.advancedSetting || {};
     // clicktype：点击操作 空或者0：打开记录 1：打开链接 2：无
     if (clicktype === '2') return;
@@ -136,12 +138,12 @@ const MobileBoardView = props => {
 
     // 分组字段值
     // 之前
-    const preControlValue = updateRowParam.preRow[viewControl] || '';
+    const preControlValue = updateRowParam.preRow![viewControl] || '';
     // 现在
     const currentValue = rowData[viewControl];
     const isChangeGroup = preControlValue !== currentValue;
 
-    let param = {
+    let param: { key: string; rowId: string | undefined; item: RecordRow; info: { type: number; viewControl: string }; isChangeGroup: boolean; target?: any; targetName?: string } = {
       key: updateRowParam.key,
       rowId: recordId,
       item: {
@@ -195,7 +197,7 @@ const MobileBoardView = props => {
       {hasSecondGroup ? (
         <GroupBoard {...props} controlId={controlId} control={control} openRecord={openRecord} />
       ) : (
-        <CommonBoard {...props} openRecord={openRecord} />
+        <CommonBoard {...(props as Parameters<typeof CommonBoard>[0])} openRecord={openRecord} />
       )}
       <div className="zoomBox" onClick={handleZoom}>
         <Icon className={isZoomedOut ? 'icon-zoom_in2' : 'icon-zoom_out'} />

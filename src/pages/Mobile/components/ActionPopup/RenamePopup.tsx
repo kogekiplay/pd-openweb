@@ -6,7 +6,8 @@ const POPUP_STOP_PROPAGATION_EVENTS = ['click', 'touchstart'];
 
 const StyledPopup = styled(Popup)`
   .renamePopupBody {
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 10px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px))
+      calc(10px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
     background: var(--color-background-card);
   }
   .renameInput {

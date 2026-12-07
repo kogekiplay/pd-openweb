@@ -60,7 +60,20 @@ const ContentWrap = styled(FlexCenter)`
   }
 `;
 
-function EmbedUrl({ onClose, onEdit, widget = {}, info }) {
+type EmbedWidget = {
+  value?: string;
+  param?: any[];
+  config?: { reload?: boolean; newTab?: boolean };
+  [key: string]: any;
+};
+type EmbedUrlProps = {
+  onClose: () => void;
+  onEdit: (data: any) => void;
+  widget?: EmbedWidget | undefined;
+  info: any;
+};
+
+function EmbedUrl({ onClose, onEdit, widget = {}, info }: EmbedUrlProps) {
   const [url, setUrl] = useState(widget.value || '');
   const [preview, setPreview] = useState(!!widget.value);
 

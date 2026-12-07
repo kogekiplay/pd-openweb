@@ -163,7 +163,7 @@ const AbortButton = styled.div`
     width: 8px;
     height: 8px;
     border-radius: var(--radius-xs);
-    background-color: var(--color-background-primary);
+    background-color: var(--color-white);
   }
   &:hover {
     background-color: var(--color-background-inverse);

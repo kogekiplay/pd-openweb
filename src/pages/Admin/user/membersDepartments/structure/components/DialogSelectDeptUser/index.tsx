@@ -28,6 +28,9 @@ interface State {
 }
 
 export default class SelectDeptUser extends Component<Props, State> {
+  private requestId = 0;
+  private searchUsers = _.debounce(() => this.getData(), 500);
+
   constructor(props: Props) {
     super(props);
     this.state = {
@@ -43,7 +46,13 @@ export default class SelectDeptUser extends Component<Props, State> {
     this.getData();
   }
 
+  override componentWillUnmount() {
+    this.searchUsers.cancel();
+    this.requestId++;
+  }
+
   getData = () => {
+    const requestId = ++this.requestId;
     const { projectId, departmentId } = this.props;
     const { keywords = '', pageIndex, pageSize, dataList } = this.state;
     this.setState({ loading: true });
@@ -56,12 +65,16 @@ export default class SelectDeptUser extends Component<Props, State> {
         pageSize,
       })
       .then(res => {
+        if (requestId !== this.requestId) return;
         const { list = [], pageIndex } = res;
         this.setState({
           isMore: list.length >= pageSize,
           dataList: pageIndex === 1 ? list : dataList.concat(list),
           loading: false,
         });
+      })
+      .catch(() => {
+        if (requestId === this.requestId) this.setState({ loading: false });
       });
   };
 
@@ -112,12 +125,10 @@ export default class SelectDeptUser extends Component<Props, State> {
               type="text"
               className="searchInput"
               placeholder={_l('搜索成员')}
-              onChange={e =>
-                this.setState(
-                  { keywords: e.target.value, pageIndex: 1 },
-                  _.debounce(() => this.getData(), 500),
-                )
-              }
+              onChange={e => {
+                this.requestId++;
+                this.setState({ keywords: e.target.value, pageIndex: 1, loading: true }, this.searchUsers);
+              }}
             />
             <span className="searchClose icon-cancel"></span>
           </div>

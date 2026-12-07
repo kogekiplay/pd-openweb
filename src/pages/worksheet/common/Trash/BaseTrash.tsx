@@ -1,3 +1,6 @@
+type TrashColumn = { flex?: number | string | boolean; width?: number | string; name?: string; [key: string]: any };
+type TrashCell = { [key: string]: any };
+interface TrashProps { columns: TrashColumn[]; data: TrashCell[][]; [key: string]: any }
 import { useCallback } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -83,7 +86,7 @@ const EmptyCon = styled.div`
   }
 `;
 
-export default function AppTrash(props) {
+export default function AppTrash(props: TrashProps) {
   const {
     loading,
     title,
@@ -142,7 +145,7 @@ export default function AppTrash(props) {
           {!!data.length && (
             <TableHeaderCon>
               <TableHeader>
-                {columns.map((c, i) => (
+                {columns.map((c: TrashColumn, i: number) => (
                   <Cell
                     key={i}
                     className={cx('Font14 textSecondary', { flex: c.flex })}
@@ -159,9 +162,9 @@ export default function AppTrash(props) {
           <TableBody onScrollEnd={onScrollEnd}>
             <TableBodyPadding>
               {!!data.length &&
-                data.map((cells, rowKey) => (
+                data.map((cells: TrashCell[], rowKey: number) => (
                   <TableRow key={rowKey}>
-                    {columns.map((c, cellIndex) => (
+                    {columns.map((c: TrashColumn, cellIndex: number) => (
                       <Cell
                         key={cellIndex}
                         className={c.flex ? 'flex' : ''}

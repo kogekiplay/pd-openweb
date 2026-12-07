@@ -1,3 +1,4 @@
+type AuthorizationItem = { id: string; status: number; name?: string; ownerAccount?: any; apks?: { name?: string }[]; [key: string]: any };
 import { useEffect, useState } from 'react';
 import { useSetState } from 'react-use';
 import { Drawer } from 'antd';
@@ -94,10 +95,10 @@ const ListItem = styled.div`
   }
 `;
 
-export default function AuthorizationList(props) {
+export default function AuthorizationList(props: Record<string, any>) {
   const { hasManageAuth, companyId, onClose, onApproveSuccess } = props;
   const [fetchState, setFetchState] = useSetState({ loading: true, pageIndex: 1, noMore: false });
-  const [authorizationList, setAuthorizationList] = useState([]);
+  const [authorizationList, setAuthorizationList] = useState<AuthorizationItem[]>([]);
   const statusObj: Record<number, { color: string; text: string }> = {
     0: { color: 'reject', text: _l('已拒绝') },
     1: { color: 'reviewing', text: _l('待审核') },
@@ -132,7 +133,7 @@ export default function AuthorizationList(props) {
       });
   };
 
-  const onUpdateStatus = (id, status: number) => {
+  const onUpdateStatus = (id: string, status: number) => {
     packageVersionAjax.updateAuthorizeStatus({ id, status }, { isIntegration: true }).then(res => {
       if (res) {
         alert(status === 3 ? _l('同意使用') : _l('拒绝使用'));
@@ -155,7 +156,7 @@ export default function AuthorizationList(props) {
     {
       dataIndex: 'applyUser',
       title: _l('申请人'),
-      render: item => (
+      render: (item: AuthorizationItem) => (
         <div className="flexRow alignItemsCenter">
           <img src={(item.ownerAccount || {}).avatar} width={24} height={24} className="circle" />
           <span className="mLeft10 ellipsis" title={(item.ownerAccount || {}).fullName}>
@@ -167,7 +168,7 @@ export default function AuthorizationList(props) {
     {
       dataIndex: 'name',
       title: _l('名称'),
-      render: item => (
+      render: (item: AuthorizationItem) => (
         <div className="ellipsis" title={item.name}>
           {item.name}
         </div>
@@ -176,7 +177,7 @@ export default function AuthorizationList(props) {
     {
       dataIndex: 'apps',
       title: _l('授权应用'),
-      render: item => (
+      render: (item: AuthorizationItem) => (
         <div className="ellipsis" title={(item.apks || []).map(app => app.name).join(', ')}>
           {(item.apks || []).map(app => app.name).join(', ')}
         </div>
@@ -186,14 +187,14 @@ export default function AuthorizationList(props) {
     {
       dataIndex: 'status',
       title: _l('状态'),
-      render: item => (
+      render: (item: AuthorizationItem) => (
         <span className={(statusObj[item.status] || {}).color}>{(statusObj[item.status] || {}).text}</span>
       ),
     },
     {
       dataIndex: 'operate',
       title: _l('操作'),
-      render: item =>
+      render: (item: AuthorizationItem) =>
         item.status === 1 ? (
           <div>
             <span className="agree pointer" onClick={() => onUpdateStatus(item.id, 3)}>

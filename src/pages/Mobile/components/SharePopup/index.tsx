@@ -13,7 +13,8 @@ import { alertIfNotUnauthorized } from 'src/utils/services/request/error';
 const NOOP = () => {};
 
 const ScopeList = styled.div`
-  padding: 0 var(--space-5) var(--space-4);
+  padding: 0 calc(var(--space-5) + env(safe-area-inset-right, 0px))
+    calc(var(--space-4) + env(safe-area-inset-bottom, 0px)) calc(var(--space-5) + env(safe-area-inset-left, 0px));
   background: var(--color-background-card);
 
   .scopeItem {

@@ -34,7 +34,20 @@ export const ContentWrap = styled.div`
     height: 24px;
     border-radius: var(--radius-xs);
     margin-right: var(--space-2);
-    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+    > div,
+    > div > div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+    svg {
+      display: block;
+    }
   }
   .size {
     margin-right: 70px;
@@ -53,6 +66,7 @@ export const ContentWrap = styled.div`
     position: absolute;
     bottom: 0;
     background-color: var(--color-background-primary);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     align-items: center;
     justify-content: space-between;
   }

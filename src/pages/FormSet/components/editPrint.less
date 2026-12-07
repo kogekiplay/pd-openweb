@@ -196,63 +196,6 @@
     }
   }
 
-  .activeBox {
-    position: absolute;
-    padding: 15px var(--space-6);
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    z-index: 1;
-    height: 66px;
-    background: var(--color-background-secondary) 0% 0% no-repeat padding-box;
-
-    span {
-      height: 36px;
-      text-align: center;
-      background: var(--color-background-primary) 0% 0% no-repeat padding-box;
-      border-radius: var(--radius-sm);
-      padding: 0 40px;
-      line-height: 36px;
-      display: inline-block;
-      cursor: pointer;
-
-      &.sure {
-        background: var(--color-primary-solid) 0% 0% no-repeat padding-box;
-        color: var(--color-text-inverse);
-        border: 1px solid var(--color-primary);
-
-        &:hover {
-          border: 1px solid var(--color-primary-dark);
-          background: var(--color-primary-dark) 0% 0% no-repeat padding-box;
-        }
-
-        &.disa {
-          background-color: var(--color-border-primary);
-          border: 1px solid var(--color-border-primary);
-          cursor: no-drop;
-
-          &:hover {
-            color: var(--color-text-inverse);
-            border: 1px solid var(--color-border-primary);
-            background: var(--color-border-primary);
-          }
-        }
-      }
-
-      &.cancle {
-        margin-left: var(--space-4);
-        background: var(--color-background-primary) 0% 0% no-repeat padding-box;
-        border: 1px solid var(--color-primary);
-        color: var(--color-primary-text);
-
-        &:hover {
-          color: var(--color-primary-dark);
-          border: 1px solid var(--color-primary-dark);
-        }
-      }
-    }
-  }
-
   #fileForm {
     display: none;
   }

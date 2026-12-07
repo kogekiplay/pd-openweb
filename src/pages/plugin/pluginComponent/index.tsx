@@ -524,7 +524,7 @@ export default function PluginComponent(props) {
               ) : (
                 <NoDataWrapper>
                   <span className="iconCon InlineBlock TxtCenter ">
-                    <i className="icon-extension Font64 TxtMiddle" />
+                    <Icon icon="extension" className="Font64 TxtMiddle" />
                   </span>
                   <p className="textTertiary mTop20 mBottom0">
                     {fetchState.keyWords ? _l('暂无搜索结果') : _l('暂无数据')}

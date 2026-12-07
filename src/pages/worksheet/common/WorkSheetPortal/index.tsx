@@ -19,15 +19,41 @@ import MoreOperation from '../WorkSheetLeft/MoreOperation';
 import AppItem from './AppItem';
 import './index.less';
 
-const WorkSheetPortal = props => {
+type PortalSheet = {
+  type?: number;
+  status?: number;
+  navigateHide?: boolean;
+  items?: PortalSheet[];
+  workSheetId: string;
+  workSheetName?: string | false | undefined;
+  icon?: string;
+  iconUrl?: string;
+  layerIndex?: number;
+  notMore?: boolean;
+  edit?: boolean;
+  [key: string]: any;
+};
+type PortalProps = {
+  appId: string;
+  groupId: string;
+  isCharge?: boolean;
+  projectId?: string | undefined;
+  loading?: boolean;
+  appPkg: any;
+  sheetListActions: typeof sheetListActions;
+  data: PortalSheet[];
+  [key: string]: any;
+};
+
+const WorkSheetPortal = (props: PortalProps) => {
   const { appId, groupId, isCharge, projectId, loading, appPkg } = props;
   const { sheetListActions } = props;
   const [editId, setEditId] = useState('');
-  const filterEmptyAppItem = isCharge ? () => true : item => !(item.type === 2 && _.isEmpty(item.items));
+  const filterEmptyAppItem = isCharge ? () => true : (item: PortalSheet) => !(item.type === 2 && _.isEmpty(item.items));
   const data =
     isCharge && appPkg.viewHideNavi
       ? props.data
-      : props.data.filter(item => [1, 4].includes(item.status) && !item.navigateHide).filter(filterEmptyAppItem);
+      : props.data.filter(item => [1, 4].includes(item.status!) && !item.navigateHide).filter(filterEmptyAppItem);
   const ref = useRef<HTMLInputElement | null>(null);
   const isEditApp = canEditApp(_.get(appPkg, ['permissionType']), _.get(appPkg, ['isLock']));
 
@@ -40,9 +66,9 @@ const WorkSheetPortal = props => {
 
   useEffect(getSheetList, [groupId]);
 
-  const handleSaveName = (e, id) => {
+  const handleSaveName = (e: React.FocusEvent<HTMLInputElement> | React.KeyboardEvent<HTMLInputElement>, id: string) => {
     setEditId('');
-    const workSheetName = e.target.value.slice(0, 100) || _l('未命名分组');
+    const workSheetName = (e.target as HTMLInputElement).value.slice(0, 100) || _l('未命名分组');
     homeAppApi
       .updateAppSection({
         appId,
@@ -71,9 +97,11 @@ const WorkSheetPortal = props => {
     isCharge,
     appPkg,
     projectId,
+  } as Omit<React.ComponentProps<typeof AppItem>, 'appItem'> & {
+    sheetList: PortalSheet[];
   };
 
-  const renderGroupItem = item => {
+  const renderGroupItem = (item: PortalSheet) => {
     const appItem = {
       ...item,
       layerIndex: 1,
@@ -97,7 +125,7 @@ const WorkSheetPortal = props => {
       }
 
       return (
-        [2, 3, 4].includes(item.status) && (
+        [2, 3, 4].includes(item.status!) && (
           <Tooltip placement="bottom" title={_l('仅系统角色可见（包含管理员、开发者）')}>
             <Icon
               className="Font16 mLeft10 pointer visibilityIcon"
@@ -125,7 +153,7 @@ const WorkSheetPortal = props => {
                 autoFocus
                 ref={ref}
                 className="resetNameInput"
-                defaultValue={item.workSheetName}
+                defaultValue={item.workSheetName as string | undefined}
                 onBlur={e => {
                   handleSaveName(e, item.workSheetId);
                 }}
@@ -163,7 +191,7 @@ const WorkSheetPortal = props => {
           <div className="flexRow groupContent">
             {(isCharge && appPkg.viewHideNavi
               ? items
-              : items.filter(item => [1, 4].includes(item.status) && !item.navigateHide)
+              : items.filter(item => [1, 4].includes(item.status!) && !item.navigateHide)
             ).map((data, index: number) => (
               <AppItem
                 key={data.workSheetId}
@@ -174,7 +202,7 @@ const WorkSheetPortal = props => {
                   parentId: item.workSheetId,
                   parentStatus: item.status,
                   index,
-                }}
+                } as React.ComponentProps<typeof AppItem>['appItem']}
                 {...workSheetItemProps}
               />
             ))}
@@ -234,8 +262,8 @@ const WorkSheetPortal = props => {
   return <div className="flexColumn w100 h100">{renderContent()}</div>;
 };
 
-const mapDispatchToProps = dispatch => ({
-  sheetListActions: bindActionCreators(sheetListActions, dispatch),
+const mapDispatchToProps = (dispatch: import('redux').Dispatch) => ({
+  sheetListActions: bindActionCreators(sheetListActions as any, dispatch),
   dispatch,
 });
 

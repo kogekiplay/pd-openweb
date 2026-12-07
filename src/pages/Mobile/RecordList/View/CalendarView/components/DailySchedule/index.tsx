@@ -1,3 +1,17 @@
+type ScheduleItem = { row: RecordRow; mark?: string | undefined; extendedProps: Record<string, any>; [key: string]: any };
+interface ScheduleProps {
+  dailyScheduleData?: ScheduleItem[] | undefined;
+  base?: { appId?: string | undefined } | undefined;
+  visible?: boolean | undefined;
+  controls?: FormControl[] | undefined;
+  worksheetInfo?: { projectId?: string | undefined } | undefined;
+  view?: object | undefined;
+  onClose?: (() => void) | undefined;
+  title?: import('react').ReactNode;
+  openRecord?: ((row: RecordRow) => void) | undefined;
+}
+type ScheduleHandle = { updateDailyScheduleData(data: ScheduleItem[]): void };
+import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 import { forwardRef, Fragment, memo, useImperativeHandle } from 'react';
 import { useSetState } from 'react-use';
 import _ from 'lodash';
@@ -7,7 +21,7 @@ import { getFormateView } from '../../util';
 import EmptyStatus from '../EmptyStatus';
 import './index.less';
 
-const DailySchedule = forwardRef((props, ref) => {
+const DailySchedule = forwardRef<ScheduleHandle, ScheduleProps>((props, ref) => {
   const {
     dailyScheduleData = [],
     base = {},
@@ -27,7 +41,7 @@ const DailySchedule = forwardRef((props, ref) => {
   });
 
   const handleClose = () => {
-    onClose();
+    onClose!();
     setState({
       filterData: [],
     });
@@ -40,12 +54,12 @@ const DailySchedule = forwardRef((props, ref) => {
       return;
     }
 
-    let filterData = data.filter(({ extendedProps }) => extendedProps[titleControlId]?.includes(keywords));
+    let filterData = data.filter(({ extendedProps }) => extendedProps[titleControlId!]?.includes(keywords));
     setState({ filterData, keywords });
   };
 
   useImperativeHandle(ref, () => ({
-    updateDailyScheduleData: data => {
+    updateDailyScheduleData: (data: ScheduleItem[]) => {
       searchResult(keywords, data);
     },
   }));
@@ -56,7 +70,7 @@ const DailySchedule = forwardRef((props, ref) => {
         className="dailySchedulePopup"
         bodyClassName="heightPopupBody40"
         title={title}
-        visible={visible}
+        visible={visible!}
         onClose={handleClose}
         headerType="withIcon"
       >
@@ -74,7 +88,7 @@ const DailySchedule = forwardRef((props, ref) => {
                     projectId={worksheetInfo.projectId}
                     controls={controls}
                     mark={item.mark}
-                    onClick={() => openRecord(item.row)}
+                    onClick={() => openRecord!(item.row)}
                   />
                 ))}
               </div>

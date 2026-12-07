@@ -1,8 +1,6 @@
 import { generate } from '@ant-design/colors';
 import { TinyColor } from '@ctrl/tinycolor';
-import { get } from 'lodash';
-import _ from 'lodash';
-import maxBy from 'lodash/maxBy';
+import _, { get, maxBy } from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';

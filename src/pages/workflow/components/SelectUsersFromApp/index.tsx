@@ -1,3 +1,6 @@
+type AppRoleChoice = { value?: string | undefined; label?: string | undefined; count?: number; [key: string]: any };
+interface SelectUsersProps { appId?: string | undefined; companyId?: string | undefined; onOk(data: Record<string, unknown>): void; onCancel?: (() => void) | undefined; [key: string]: any }
+interface SelectUsersState { selectAppId?: string | undefined; selectRoleIds: string[]; appList: AppRoleChoice[] | null; roles: AppRoleChoice[]; [key: string]: any }
 import { Component, Fragment } from 'react';
 import PropTypes from 'prop-types';
 import { Button, Dialog, Dropdown, LoadDiv, MultipleDropdown } from 'ming-ui';
@@ -6,7 +9,7 @@ import ajaxRequest from 'src/api/appManagement';
 import { getTranslateInfo } from 'src/utils/app';
 import './index.less';
 
-export default class SelectUsersFromApp extends Component<any, any> {
+export default class SelectUsersFromApp extends Component<SelectUsersProps, SelectUsersState> {
   static override propTypes = {
     appId: PropTypes.string,
     companyId: PropTypes.string.isRequired,
@@ -21,7 +24,7 @@ export default class SelectUsersFromApp extends Component<any, any> {
     multiChoose: true,
   };
 
-  constructor(props) {
+  constructor(props: SelectUsersProps) {
     super(props);
 
     this.state = {
@@ -61,8 +64,8 @@ export default class SelectUsersFromApp extends Component<any, any> {
       this.setState({ appList });
 
       if (!selectAppId && appList.length) {
-        this.setState({ selectAppId: appList[0].value });
-        this.getRolesByApp(appList[0].value);
+        this.setState({ selectAppId: appList[0]!.value });
+        this.getRolesByApp(appList[0]!.value!);
       }
     });
   }
@@ -89,9 +92,9 @@ export default class SelectUsersFromApp extends Component<any, any> {
    */
   onOk = () => {
     const { selectAppId, selectRoleIds, appList, roles } = this.state;
-    const appName = appList.find(item => item.value === selectAppId).label;
+    const appName = appList!.find(item => item.value === selectAppId)!.label;
     const rolesList = selectRoleIds.map(roleId => {
-      const singleRole = roles.find(item => item.value === roleId);
+      const singleRole = roles.find(item => item.value === roleId)!;
       return {
         roleId,
         roleName: singleRole.label,
@@ -112,7 +115,7 @@ export default class SelectUsersFromApp extends Component<any, any> {
   renderContent() {
     const { onCancel, multiChoose } = this.props;
     const { selectAppId, selectRoleIds, appList, roles } = this.state;
-    const label = selectRoleIds.map(id => roles.find(item => item.value === id).label);
+    const label = selectRoleIds.map(id => roles.find(item => item.value === id)!.label);
 
     return (
       <Fragment>
@@ -127,10 +130,10 @@ export default class SelectUsersFromApp extends Component<any, any> {
               placeholder={_l('请选择')}
               noData={_l('没有可选的应用')}
               value={selectAppId}
-              data={appList}
+              data={appList!}
               onChange={id => {
                 this.setState({ selectAppId: id, selectRoleIds: [] });
-                this.getRolesByApp(id);
+                this.getRolesByApp(id!);
               }}
             />
           </div>
@@ -141,7 +144,7 @@ export default class SelectUsersFromApp extends Component<any, any> {
             <MultipleDropdown
               className={label.length ? '' : 'noSelectRoles'}
               value={selectRoleIds}
-              options={roles}
+              options={roles as NonNullable<import('react').ComponentProps<typeof MultipleDropdown>['options']>}
               multipleSelect={multiChoose}
               label={label.length ? label.join('、') : _l('选择角色')}
               multipleLevel={false}
@@ -149,7 +152,7 @@ export default class SelectUsersFromApp extends Component<any, any> {
               filter
               filterHint={_l('搜索')}
               onChange={(_evt: SelectionEvent, ids: DropdownKey | DropdownKey[]) =>
-                this.setState({ selectRoleIds: multiChoose ? ids : [ids] })
+                this.setState({ selectRoleIds: (multiChoose ? ids : [ids]) as string[] })
               }
             />
           </div>

@@ -84,7 +84,6 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   bottom: 0;
   background-color: var(--color-background-overlay);
   height: 100%;
-  filter: alpha(opacity=50);
   z-index: 1050;
 }
 .rc-trigger-popup-mask-hidden {

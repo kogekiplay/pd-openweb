@@ -1,3 +1,5 @@
+import type { FormControl } from 'src/utils/controlTypes';
+import type { QuickFilterInputProps } from './Areas';
 import React, { useState } from 'react';
 import cx from 'classnames';
 import _, { includes } from 'lodash';
@@ -11,11 +13,11 @@ import DatePicker from 'src/components/Form/DesktopForm/widgets/Date';
 import { getDatePickerConfigs, getShowFormat } from 'src/pages/widgetConfig/util/setting.js';
 import { FILTER_CONDITION_TYPE } from 'src/pages/worksheet/common/WorkSheetFilter/enum';
 
-function getPicker(type) {
+function getPicker(type: string | number | undefined) {
   return {
     4: 'month',
     5: 'year',
-  }[type];
+  }[type as 4 | 5];
 }
 
 const Con = styled.div`
@@ -121,15 +123,15 @@ const Icon = styled.i`
   }
 `;
 
-function removeDateLimit(control) {
-  control.advancedSetting.min = undefined;
-  control.advancedSetting.max = undefined;
-  control.advancedSetting.allowweek = undefined;
-  control.advancedSetting.allowtime = undefined;
-  control.advancedSetting.timeinterval = undefined;
+function removeDateLimit(control: FormControl) {
+  control.advancedSetting!.min = undefined;
+  control.advancedSetting!.max = undefined;
+  control.advancedSetting!.allowweek = undefined;
+  control.advancedSetting!.allowtime = undefined;
+  (control.advancedSetting as { timeinterval?: string | undefined }).timeinterval = undefined;
 }
 
-export default function DateTime(props) {
+export default function DateTime(props: QuickFilterInputProps) {
   const {
     control,
     dateRange,
@@ -147,7 +149,7 @@ export default function DateTime(props) {
   const [pickerVisible, setPickerVisible] = useState<boolean | undefined>();
 
   if (dateRangeType) {
-    control.advancedSetting.showtype = String(dateRangeType);
+    control.advancedSetting!.showtype = String(dateRangeType);
     if (includes(['3', '4', '5'], String(dateRangeType))) {
       control.type = 15;
     }
@@ -155,7 +157,7 @@ export default function DateTime(props) {
 
   removeDateLimit(control);
   const showType = _.get(control, 'advancedSetting.showtype');
-  const parsedDateRange = safeParse(advancedSetting.daterange, 'array');
+  const parsedDateRange = safeParse((advancedSetting as { daterange?: string }).daterange, 'array');
   const allowedDateRange = _.isArray(parsedDateRange) ? parsedDateRange : [];
 
   const showDatePicker = dateRange === 18 || (_.isEmpty(allowedDateRange) && dateRange === 0);
@@ -201,7 +203,7 @@ export default function DateTime(props) {
             format={showValueFormat}
             open={pickerVisible}
             onOpenChange={setPickerVisible}
-            onChange={moments => {
+            onChange={(moments: (import('moment').Moment | null)[] | null) => {
               setPickerVisible(false);
               if (!moments || !_.isArray(moments)) {
                 moments = [];
@@ -210,8 +212,8 @@ export default function DateTime(props) {
               onChange({
                 dateRange: 18,
                 filterType: 31,
-                minValue: moments[0] && moments[0].format(valueFormat),
-                maxValue: moments[1] && moments[1].format(valueFormat),
+                minValue: (moments[0] && moments[0].format(valueFormat)) as string | undefined,
+                maxValue: (moments[1] && moments[1].format(valueFormat)) as string | undefined,
               });
             }}
           />
@@ -231,10 +233,10 @@ export default function DateTime(props) {
             }}
             showTime={!!timeFormat}
             hideIcon={true}
-            value={value && moment(value)}
+            value={value && moment(value as import('moment').MomentInput)}
             dropdownClassName="scrollInTable"
             showDatePicker={pickerVisible}
-            onChange={date => {
+            onChange={(date: import('moment').MomentInput) => {
               onChange({
                 dateRange: 18,
                 filterType: filterType || FILTER_CONDITION_TYPE.DATEENUM,

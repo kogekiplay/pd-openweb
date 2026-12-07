@@ -27,6 +27,8 @@ type AppListItem = {
 
 class AppList extends Component<any, any> {
   declare actionSheetHandler: ReturnType<typeof showAddAppActionSheet> | undefined;
+  private groupRequestId = 0;
+
   constructor(props: Record<string, ApiPayload>) {
     super(props);
     this.state = {
@@ -39,6 +41,7 @@ class AppList extends Component<any, any> {
     this.getAppListInfo();
   }
   override componentWillUnmount() {
+    this.groupRequestId++;
     this.actionSheetHandler && this.actionSheetHandler.close();
   }
   getAppListInfo = () => {
@@ -49,9 +52,17 @@ class AppList extends Component<any, any> {
     );
     const currentProject = !_.isEmpty(projectObj) ? projectObj : { projectId: 'external', companyName: _l('外部协作') };
     const { projectId } = currentProject;
-    homeAppAjax.getGroup({ projectId, id: groupId, groupType }).then(res => {
-      this.setState({ currentGroupList: res.apps || [], loading: false, groupInfo: res });
-    });
+    const requestId = ++this.groupRequestId;
+    homeAppAjax.getGroup({ projectId, id: groupId, groupType })
+      .then(res => {
+        if (requestId !== this.groupRequestId) return;
+        const groupInfo = res && typeof res === 'object' && !Array.isArray(res) ? res : {};
+        const apps = Array.isArray(res?.apps) ? res.apps : [];
+        this.setState({ currentGroupList: apps, loading: false, groupInfo: { ...groupInfo, apps } });
+      })
+      .catch(() => {
+        if (requestId === this.groupRequestId) this.setState({ loading: false });
+      });
   };
   renderItem(data: AppListItem) {
     return (

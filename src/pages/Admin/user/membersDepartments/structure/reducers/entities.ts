@@ -21,7 +21,21 @@ const initialState = {
   applyDateOrderBy: 11,
 };
 
-const mergeDepartmentUsers = (department, payload) => {
+type Department = { departmentId?: string; departmentName?: string; collapsed?: boolean; [key: string]: any };
+type DepartmentState = Omit<
+  typeof initialState,
+  'departments' | 'newDepartments' | 'users' | 'expandedKeys'
+> & {
+  departments: Record<string, Department>;
+  newDepartments: any[];
+  users: any[];
+  expandedKeys: string[];
+  isLoading?: boolean;
+};
+type DepartmentAction = ReduxAction & { newDepartments?: any[]; expandedKeys?: string[] };
+type UserPayload = { listUser: { list: any[] }; totalMembers: number; list: any[] };
+
+const mergeDepartmentUsers = (department: Department, payload: UserPayload) => {
   const { departmentId } = department;
 
   if (departmentId === '') {
@@ -42,7 +56,7 @@ const mergeDepartmentUsers = (department, payload) => {
   }
 };
 
-const mergeDepartments = (state, action: ReduxAction) => {
+const mergeDepartments = (state: DepartmentState, action: DepartmentAction) => {
   const { departmentId, response, type } = action;
   const { departments } = state;
   const department = departments[departmentId];
@@ -59,12 +73,12 @@ const mergeDepartments = (state, action: ReduxAction) => {
         originData = [
           {
             ...department,
-            collapsed: !department.collapsed,
+            collapsed: !department!.collapsed,
           },
         ];
         break;
       case ACTIONS.USER_SUCCESS:
-        originData = [mergeDepartmentUsers(department, response)];
+        originData = [mergeDepartmentUsers(department!, response)];
         break;
       case ACTIONS.APPROVAL_USER_SUCCESS:
         originData = [
@@ -103,12 +117,12 @@ const mergeDepartments = (state, action: ReduxAction) => {
   }
 };
 
-const editDepartment = (state, action: ReduxAction) => {
-  const { newDepartments, expandedKeys = [] } = action;
+const editDepartment = (state: DepartmentState, action: DepartmentAction) => {
+  const { newDepartments, expandedKeys = [] } = action as DepartmentAction & { newDepartments: any[] };
   return { ...state, newDepartments, expandedKeys };
 };
 
-const entities = (state = initialState, action: ReduxAction) => {
+const entities = (state: DepartmentState = initialState, action: DepartmentAction): DepartmentState => {
   const {
     type,
     department,
@@ -130,7 +144,7 @@ const entities = (state = initialState, action: ReduxAction) => {
   }
 
   if (type === 'UPDATE_NEW_DEPARTMENT') {
-    return { ...state, newDepartments, departments: getFlatDepartments(newDepartments) };
+    return { ...state, newDepartments, departments: getFlatDepartments(newDepartments as Parameters<typeof getFlatDepartments>[0]) };
   }
 
   if (type === 'UPDATE_SEARCH_USERS') {
@@ -150,7 +164,7 @@ const entities = (state = initialState, action: ReduxAction) => {
   }
 
   if (type === 'PROJECT_ID_CHANGED') return initialState;
-  if (typeof ACTIONS[type] === 'undefined') return state;
+  if (typeof ACTIONS[type as keyof typeof ACTIONS] === 'undefined') return state;
 
   if (type === ACTIONS.EDIT_DEPARTMENT) {
     return editDepartment(state, action);
@@ -160,22 +174,22 @@ const entities = (state = initialState, action: ReduxAction) => {
     if (department) {
       return {
         ...state,
-        departments: getFlatDepartments(action.newDepartments),
-        newDepartments: action.newDepartments,
+        departments: getFlatDepartments(action.newDepartments as Parameters<typeof getFlatDepartments>[0]),
+        newDepartments: action.newDepartments!,
       };
     }
 
     return {
       ...state,
-      newDepartments: action.newDepartments,
-      departments: getFlatDepartments(action.newDepartments),
+      newDepartments: action.newDepartments!,
+      departments: getFlatDepartments(action.newDepartments as Parameters<typeof getFlatDepartments>[0]),
     };
   }
 
   if (type === ACTIONS.EXPANDED_KEYS_UPDATE) {
     return {
       ...state,
-      expandedKeys: action.expandedKeys,
+      expandedKeys: action.expandedKeys!,
       // expandedKeys: _.keys(state.departments),
     };
   }

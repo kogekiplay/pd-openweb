@@ -1,3 +1,4 @@
+type CustomButtonItem = { btnId?: string | undefined; color?: string; icon?: string; name?: string; iconUrl?: string; status?: number; [key: string]: any };
 import React from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -11,7 +12,12 @@ const Wrap = styled.li`
   }
 `;
 
-function CustomBtnList({ btnList, btnData, setList, onShowCreateCustomBtn }) {
+function CustomBtnList({ btnList, btnData, setList, onShowCreateCustomBtn }: {
+  btnList: CustomButtonItem[];
+  btnData: CustomButtonItem[];
+  setList(item: CustomButtonItem): void;
+  onShowCreateCustomBtn(visible: boolean, isEdit: boolean): void;
+}) {
   const data = btnList.filter(item => !_.find(btnData, it => it.btnId === item.btnId));
 
   if (btnList.length === btnData.length) {

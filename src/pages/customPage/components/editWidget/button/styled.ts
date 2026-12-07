@@ -73,7 +73,7 @@ export const GraphWrap = styled.div`
   .iconWrap {
     color: var(--color-white);
     font-size: 28px;
-    border-radius: ${props => props.radius};
+    border-radius: ${props => props.radius || 'var(--radius-sm)'};
     justify-content: center;
     background-color: ${props => props.color};
     transition:

@@ -44,10 +44,21 @@ const Wrap = styled.div`
   }
 `;
 
-function Search(props) {
+type SearchSheet = { worksheetId: string; worksheetName?: string };
+type SearchProps = {
+  list: SearchSheet[];
+  appId: string;
+  openList?: boolean;
+  className?: string;
+  warpClassName?: string;
+  onClick: (id: string) => void;
+  setOpenList: (open: boolean) => void;
+};
+
+function Search(props: SearchProps) {
   const { list, appId, openList, className = '', onClick, setOpenList } = props;
 
-  const [options, setOptions] = useState([]);
+  const [options, setOptions] = useState<Array<{ value: string; label: string }>>([]);
   const [searchValue, setSearchValue] = useState('');
 
   useEffect(() => {
@@ -55,13 +66,13 @@ function Search(props) {
       list.map(l => {
         return {
           value: l.worksheetId,
-          label: getTranslateInfo(appId, null, l.worksheetId).name || l.worksheetName,
+          label: getTranslateInfo(appId, null, l.worksheetId).name || l.worksheetName!,
         };
       }),
     );
   }, [list]);
 
-  const clickWorksheet = id => {
+  const clickWorksheet = (id: string) => {
     onClick(id);
     setOpenList(false);
   };

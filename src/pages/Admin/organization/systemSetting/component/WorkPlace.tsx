@@ -367,7 +367,7 @@ export default class WorkPlace extends Component<WorkPlaceProps, any> {
                           }
                         : false
                     }
-                    scroll={{ y: 'calc(100vh - 345px)' }}
+                    scroll={{ y: 'calc(100dvh - 345px)' }}
                   />
                 </Spin>
               </ConfigProvider>

@@ -1,3 +1,4 @@
+type SearchFilter = { groupFilters?: SearchFilter[] | null | undefined; [key: string]: any };
 import { filterSettings } from '../../../util/advancedSettingBoundary';
 import { Fragment, useEffect, useRef, useState } from 'react';
 
@@ -25,7 +26,7 @@ const RELATE_SEARCH_TYPE = [
   { key: 'exist', text: _l('已有关联') },
 ];
 
-function FilterRelateSearch(props) {
+function FilterRelateSearch(props: { allControls?: FormControl[] | undefined; relationControls?: FormControl[] | undefined; [key: string]: any }) {
   const {
     allControls,
     name,
@@ -43,11 +44,11 @@ function FilterRelateSearch(props) {
     setEmptyRule,
     globalSheetInfo = {},
     queryType,
-  }: { allControls: FormControl[]; relationControls: FormControl[]; [key: string]: any } = props;
+  }: { allControls?: FormControl[] | undefined; relationControls?: FormControl[] | undefined; [key: string]: any } = props;
 
   const isRelate = _.find(relationControls, r => _.includes([29, 34], r.type) && r.dataSource === worksheetId);
 
-  const currentColumns = allControls.map(redefineComplexControl).concat({
+  const currentColumns = allControls!.map(redefineComplexControl).concat({
     controlId: 'current-rowid',
     controlName: _l('当前记录'),
     dataSource: worksheetId,
@@ -110,7 +111,7 @@ function FilterRelateSearch(props) {
             currentColumns={currentColumns}
           />
         </div>
-        <EmptyRuleConfig {...props} filters={resultFilters} handleChange={value => setEmptyRule(value)} />
+        <EmptyRuleConfig {...props} filters={resultFilters} handleChange={(value: SearchFilter[]) => setEmptyRule(value)} />
       </Fragment>
     );
   };
@@ -118,12 +119,12 @@ function FilterRelateSearch(props) {
   return <FilterContent>{loading ? <LoadDiv /> : renderContent()}</FilterContent>;
 }
 
-export function RelateSearchWorksheet(props) {
-  const { globalSheetInfo, data = {}, deleteWidget, allControls, onOk, isDeleteWorksheet }: { allControls: FormControl[]; [key: string]: any } = props;
+export function RelateSearchWorksheet(props: { allControls?: FormControl[] | undefined; relateType?: string; appId?: string | undefined; sheetName?: string | undefined; [key: string]: any }) {
+  const { globalSheetInfo, data = {}, deleteWidget, allControls, onOk, isDeleteWorksheet }: { allControls?: FormControl[] | undefined; [key: string]: any } = props;
   const { dataSource, controlId } = data;
   const { querytype } = getAdvanceSetting(data);
   const { worksheetId, name } = globalSheetInfo;
-  const ruleRef = useRef(null);
+  const ruleRef = useRef<SearchFilter[] | null>(null);
 
   const defaultRelateType = props.relateType || (data.sourceControlId ? 'exist' : 'new');
   const defaultAppId = props.appId || globalSheetInfo.appId;
@@ -147,7 +148,7 @@ export function RelateSearchWorksheet(props) {
     resultFilters: filterSettings(getAdvanceSetting(data, 'resultfilters')),
     appId: defaultAppId,
     sheetId: dataSource,
-    sheetName: props.sheetName || '',
+    sheetName: (props.sheetName || '') as string | undefined,
     projectId: globalSheetInfo.projectId,
     queryType: querytype,
   });
@@ -223,7 +224,7 @@ export function RelateSearchWorksheet(props) {
         reControls,
         i =>
           JSON.stringify(resultFilters).search(
-            new RegExp('"controlId":"value"'.replace('value', _.get(i, 'sourceControl.controlId'))),
+            new RegExp('"controlId":"value"'.replace('value', _.get(i, 'sourceControl.controlId')!)),
           ) > -1,
       );
       setFields({
@@ -329,7 +330,7 @@ export function RelateSearchWorksheet(props) {
                     }}
                   >
                     <SvgIcon url={_.get(item, 'iconUrl')} fill="var(--color-text-tertiary)" size={18} className="InlineBlock" />
-                    <span className="Bold mLeft10">{item.sourceEntityName}</span>
+                    <span className="Bold mLeft10">{(item as FormControl & { sourceEntityName?: string }).sourceEntityName}</span>
                     <span className="textTertiary mLeft4 Font14">
                       {` - ${_.get(DEFAULT_CONFIG, [enumWidgetType[type ?? ''], 'widgetName'])}：${controlName}`}
                     </span>
@@ -360,8 +361,8 @@ export function RelateSearchWorksheet(props) {
         data,
         globalSheetInfo,
         queryType,
-        setEmptyRule: value => (ruleRef.current = value),
-        setFilters: value => setInfo({ resultFilters: value }),
+        setEmptyRule: (value: SearchFilter[]) => (ruleRef.current = value),
+        setFilters: (value: SearchFilter[]) => setInfo({ resultFilters: value }),
       };
       return <FilterRelateSearch {...opts} />;
     }
@@ -430,7 +431,7 @@ export function RelateSearchWorksheet(props) {
               }
               onClick={() => {
                 if (isFilter) {
-                  function formatCondition(condition) {
+                  function formatCondition(condition: SearchFilter): SearchFilter {
                     if (condition.groupFilters) {
                       return {
                         ...condition,
@@ -452,7 +453,7 @@ export function RelateSearchWorksheet(props) {
                   setVisible(false);
                 } else {
                   setState({ relateType: 'filter', loading: true });
-                  let resultFilters = [];
+                  let resultFilters: SearchFilter[] = [];
 
                   // 为关联表时，筛选条件有默认值
                   if (sourceControlId || (selectedControl || {}).sourceControl) {
@@ -492,6 +493,6 @@ export function RelateSearchWorksheet(props) {
   );
 }
 
-export function relateSearchWorksheet(opts) {
+export function relateSearchWorksheet(opts: Parameters<typeof RelateSearchWorksheet>[0]) {
   functionWrap(RelateSearchWorksheet, opts);
 }

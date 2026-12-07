@@ -1,3 +1,6 @@
+type PortalSettings = { noticeScope?: { admin?: boolean; exAccountSmsNotice?: boolean }; isFrontDomain?: boolean; allowUserType?: number; customizeName?: string; externalControls?: string[]; internalControls?: string[] };
+interface BaseSettingProps { appId?: string | undefined; onChangePortalSet: (...args: any[]) => void; portal?: { appId?: string; authorizerInfo?: any; controls?: FormControl[] }; portalSet?: { portalSetModel?: PortalSettings & Record<string, any>; epDiscussWorkFlow?: any; isWXExist?: number | boolean | undefined; authorizerInfo?: any; [key: string]: any }; [key: string]: any }
+import type { FormControl } from 'src/utils/controlTypes';
 import { useEffect, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -11,9 +14,9 @@ import LoginSet from './LoginSet';
 import NoticeSet from './NoticeSet';
 import { Wrap } from './style';
 
-export default function BaseSet(props) {
+export default function BaseSet(props: BaseSettingProps) {
   let { portalSet = {}, onChangePortalSet, projectId, portal = {} } = props;
-  const [portalSetModel, setPortalSetModel] = useState({});
+  const [portalSetModel, setPortalSetModel] = useState<PortalSettings>({});
   const { noticeScope = {}, isFrontDomain } = portalSetModel; //isFrontDomain是否为前置域名
   const [epDiscussWorkFlow, setEpDiscussWorkFlow] = useState(portalSet.epDiscussWorkFlow || {});
   const [isWXExist, setIsWXExist] = useState(portalSet.isWXExist);
@@ -22,9 +25,9 @@ export default function BaseSet(props) {
   const [exAccountSmsNotice, setExAccountSmsNotice] = useState(noticeScope.exAccountSmsNotice || false); //审核结果短信通知外部用户
   const [authorizerInfo, setAuthorizerInfo] = useState(portalSet.authorizerInfo || {});
   const [customizeName, setcustomizeName] = useState(portalSetModel.customizeName);
-  const [businessCardOption, setBusinessCardOption] = useState([]);
-  const [externalControls, setExternalControls] = useState([]);
-  const [internalControls, setInternalControls] = useState([]);
+  const [businessCardOption, setBusinessCardOption] = useState<{ label: string | undefined; value: string | undefined }[]>([]);
+  const [externalControls, setExternalControls] = useState<string[]>([]);
+  const [internalControls, setInternalControls] = useState<string[]>([]);
 
   useEffect(() => {
     let { portalSet = {} } = props;
@@ -42,11 +45,11 @@ export default function BaseSet(props) {
     setcustomizeName(portalSetModel.customizeName);
     let _controls = (portal.controls || [])
       .filter(
-        l =>
-          (!l.controlId.includes('_') || ['portal_mobile', 'portal_email', 'portal_role'].includes(l.controlId)) &&
-          ![29].includes(l.type),
+        (l: FormControl) =>
+          (!l.controlId!.includes('_') || ['portal_mobile', 'portal_email', 'portal_role'].includes(l.controlId!)) &&
+          ![29].includes(l.type!),
       )
-      .map(l => ({
+      .map((l: FormControl) => ({
         label: l.controlName,
         value: l.controlId,
       }));
@@ -176,7 +179,7 @@ export default function BaseSet(props) {
                   projectId={projectId}
                   appId={props.appId}
                   selectedServiceAppId={portalSet.authorizerInfo.appId || 'delete'}
-                  updateWeChatServiceInfo={({ weChatServiceAccounts = [], service }) => {
+                  updateWeChatServiceInfo={({ weChatServiceAccounts = [], service }: { weChatServiceAccounts?: any[]; service?: any }) => {
                     service.isUnBind = !weChatServiceAccounts.length;
 
                     if (
@@ -230,7 +233,7 @@ export default function BaseSet(props) {
           })}
         </div>
         <LoginSet {...props} portalSetModel={portalSetModel} />
-        <BasicSet {...props} portalSetModel={portalSetModel} />
+        <BasicSet {...(props as unknown as import('react').ComponentProps<typeof BasicSet>)} portalSetModel={portalSetModel as import('react').ComponentProps<typeof BasicSet>['portalSetModel']} />
         <NoticeSet
           {...props}
           portalSetModel={portalSetModel}
@@ -241,7 +244,7 @@ export default function BaseSet(props) {
         <CardSet
           {...props}
           portalSetModel={portalSetModel}
-          businessCardOption={businessCardOption}
+          businessCardOption={businessCardOption as import('react').ComponentProps<typeof CardSet>['businessCardOption']}
           externalControls={externalControls}
           internalControls={internalControls}
         />

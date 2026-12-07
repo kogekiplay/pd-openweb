@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { useRef, useState } from 'react';
 import { useDrop } from 'react-dnd';
 import cx from 'classnames';
@@ -16,10 +17,10 @@ const DisplayRowWrap = styled.div`
   margin: 0;
 `;
 
-export default function RowItem({ row, displayItemType, sectionId, index, ...rest }: { index?: number; [key: string]: any }) {
+export default function RowItem({ row, displayItemType, sectionId, index, ...rest }: { index?: number; displayItemType: keyof typeof DRAG_ACCEPT; batchDrag?: boolean; batchActive?: { row: number }[]; widgets?: FormControl[][]; [key: string]: any }) {
   const [pointerDir, setPointerDir] = useState('');
   const $ref = useRef<HTMLDivElement | null>(null);
-  const [{ isOver }, drop] = useDrop<WidgetDragItem>({
+  const [{ isOver }, drop] = useDrop<WidgetDragItem, unknown, { isOver: boolean }>({
     accept: DRAG_ACCEPT[displayItemType],
     canDrop(item) {
       const { path } = item;
@@ -42,13 +43,13 @@ export default function RowItem({ row, displayItemType, sectionId, index, ...res
           if ($ref.current) {
             // 若拖拽点在上半部则指示线在上方
             const { height, top } = $ref.current.getBoundingClientRect();
-            const { y } = monitor.getClientOffset();
+            const { y } = monitor.getClientOffset()!;
             if (y - top <= height / 2) dir = 'top';
           }
 
           setPointerDir(dir);
         } else {
-          const rowItem = (rest.widgets || [])[index] || [];
+          const rowItem = (rest.widgets || [])[index!] || [];
           const currentRow = head(item.path);
 
           // 拖拽到其他行如果已经有三个以上也不能拖
@@ -69,9 +70,9 @@ export default function RowItem({ row, displayItemType, sectionId, index, ...res
         // 上下插入整行控件
         return {
           mode: DRAG_MODE.INSERT_NEW_LINE,
-          rowIndex: pointerDir === 'top' ? index : index + 1,
+          rowIndex: pointerDir === 'top' ? index : index! + 1,
           sectionId,
-          activePath: [pointerDir === 'top' ? index - 1 : index, 0],
+          activePath: [pointerDir === 'top' ? index! - 1 : index, 0],
           displayItemType,
         };
       }
@@ -86,7 +87,7 @@ export default function RowItem({ row, displayItemType, sectionId, index, ...res
   return (
     <div ref={$ref} className="displayRow">
       <DisplayRowWrap>
-        {row.map((data, columnIndex) => {
+        {row.map((data: FormControl, columnIndex: number) => {
           return (
             <DisplayItem
               key={data.controlId}

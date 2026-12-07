@@ -3,7 +3,15 @@ import { antNotification, Icon } from 'ming-ui';
 import { navigateTo } from 'src/router/navigateTo';
 import { KNOWLEDGE_STATUS } from '../core/config';
 
-const getAction = status => {
+type KnowledgeEvent = {
+  apkId?: string;
+  knowledgeId: string;
+  knowledgeName: string;
+  knowledgeStatus: string;
+  chunkCount: number;
+};
+
+const getAction = (status: string): 'success' | 'info' | 'warning' | 'error' | undefined => {
   switch (status) {
     case KNOWLEDGE_STATUS.INITIALIZING:
     case KNOWLEDGE_STATUS.CHUNKING:
@@ -18,7 +26,7 @@ const getAction = status => {
   }
 };
 
-const getContent = ({ knowledgeName, knowledgeStatus, chunkCount }) => {
+const getContent = ({ knowledgeName, knowledgeStatus, chunkCount }: Omit<KnowledgeEvent, 'knowledgeId'>) => {
   switch (knowledgeStatus) {
     case KNOWLEDGE_STATUS.INITIALIZING:
     case KNOWLEDGE_STATUS.CHUNKING:
@@ -51,7 +59,7 @@ const getContent = ({ knowledgeName, knowledgeStatus, chunkCount }) => {
   }
 };
 
-const getCommon = ({ knowledgeId, knowledgeName, knowledgeStatus, chunkCount }) => {
+const getCommon = ({ knowledgeId, knowledgeName, knowledgeStatus, chunkCount }: KnowledgeEvent) => {
   const { title, description } = getContent({ knowledgeName, knowledgeStatus, chunkCount });
 
   return {
@@ -67,13 +75,13 @@ const getCommon = ({ knowledgeId, knowledgeName, knowledgeStatus, chunkCount }) 
 
 export default () => {
   if (!window.IM) return;
-  IM.socket.on('knowledge', data => {
+  IM.socket.on('knowledge', (data: KnowledgeEvent) => {
     const { apkId: appId, knowledgeId, knowledgeStatus } = data;
     let action = getAction(knowledgeStatus);
     const baseUrl = `/app/${appId}/settings/knowledge`;
     const targetUrl = `${baseUrl}#kid=${knowledgeId}`;
 
-    antNotification[action]({
+    antNotification[action!]({
       ...getCommon(data),
       btn: [
         KNOWLEDGE_STATUS.CHUNK_SUCCESS,

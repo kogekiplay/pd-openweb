@@ -21,11 +21,9 @@
 @keyframes pdModalBreath {
   from {
     opacity: 0;
-    transform: scale(0.985);
   }
   to {
     opacity: 1;
-    transform: scale(1);
   }
 }
 
@@ -530,6 +528,10 @@ html[data-pd-desktop='1'] {
     border: 1px solid var(--pd-border-hairline);
     border-radius: var(--pd-radius-md, var(--radius-md));
     box-shadow: var(--pd-shadow-float);
+  }
+
+  .RelateRecordList {
+    overflow: hidden;
   }
 
   /* UserCard 暗色未激活地球标低对比修复 + 防底栏漏角与尖角色对齐 */

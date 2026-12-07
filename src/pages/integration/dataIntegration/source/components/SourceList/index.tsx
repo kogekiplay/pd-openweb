@@ -235,7 +235,21 @@ let sortFlag = 0;
 
 const sortTypes = [null, SORT_TYPE.ASC, SORT_TYPE.DESC];
 
-export default function SourceList(props) {
+type DataSourceEntry = { hosts: string[]; [key: string]: any };
+type SourceColumn = {
+  dataIndex: string;
+  title?: React.ReactNode;
+  renderTitle?: () => React.ReactNode;
+  render?: (item: any) => React.ReactNode;
+  [key: string]: any;
+};
+type SourceListProps = {
+  flag?: string | number | boolean | undefined;
+  currentProjectId?: string | undefined;
+  [key: string]: any;
+};
+
+export default function SourceList(props: SourceListProps) {
   const { flag } = props;
   const [fetchState, setFetchState] = useSetState({
     pageNo: 0,
@@ -245,12 +259,12 @@ export default function SourceList(props) {
     fromType: 'ALL',
     dsType: 'ALL',
     keyWords: '',
-    sort: { fieldName: '', sortDirection: null },
+    sort: { fieldName: '', sortDirection: null as string | null | undefined },
   });
-  const [sourceList, setSourceList] = useState([]);
+  const [sourceList, setSourceList] = useState<any[]>([]);
   const [isFilterExpand, setIsFilterExpand] = useState(false);
   const [showFilter, setShowFilter] = useState(false);
-  const [dsTabList, setDsTabList] = useState([]);
+  const [dsTabList, setDsTabList] = useState<Array<{ key: string; text: string }>>([]);
   const FILTER_TYPES = [
     { title: _l('作为'), data: ROLE_TYPE_TAB_LIST, key: 'roleType', hasExpand: false },
     { title: _l('来源'), data: FROM_TYPE_TAB_LIST, key: 'fromType', hasExpand: false },
@@ -295,10 +309,10 @@ export default function SourceList(props) {
     ajaxPromise = dataSourceApi.list(params);
     ajaxPromise.then(result => {
       if (result && result.content && _.isArray(result.content)) {
-        const list = result.content.map(item => {
+        const list = result.content.map((item: DataSourceEntry) => {
           return {
             ...item,
-            address: item.hosts[0].split(':')[0],
+            address: item.hosts[0]!.split(':')[0],
           };
         });
         setSourceList(fetchState.pageNo > 0 ? sourceList.concat(list) : list);
@@ -334,7 +348,7 @@ export default function SourceList(props) {
     setFetchState({ loading: true, pageNo: 0 });
   }, [flag]);
 
-  const columns = [
+  const columns: SourceColumn[] = [
     {
       dataIndex: 'name',
       title: _l('数据源'),
@@ -486,7 +500,7 @@ export default function SourceList(props) {
       },
       render: item => (
         <OptionColumn
-          currentProjectId={props.currentProjectId}
+          currentProjectId={props.currentProjectId!}
           sourceId={item.id}
           sourceList={sourceList}
           setSourceList={setSourceList}
@@ -534,7 +548,7 @@ export default function SourceList(props) {
                         <li
                           key={index}
                           title={item.text}
-                          className={cx({ isActive: item.key === fetchState[list.key] })}
+                          className={cx({ isActive: item.key === fetchState[list.key as keyof typeof fetchState] })}
                           onClick={() => setFetchState({ loading: true, pageNo: 0, [list.key]: item.key })}
                         >
                           {item.text}

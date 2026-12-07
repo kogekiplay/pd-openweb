@@ -7,6 +7,7 @@ import { Tooltip } from 'ming-ui/antd-components';
 import Confirm from 'ming-ui/components/Dialog/Confirm';
 import { dialogSelectDept } from 'ming-ui/functions';
 import groupController from 'src/api/group';
+import { parseDefaultGroupAvatarTone } from 'src/pages/chat/utils/group';
 import createGroup from 'src/pages/Group/createGroup/load';
 import { pathCompletion } from 'src/utils/common';
 import Empty from '../../common/TableEmpty';
@@ -46,9 +47,18 @@ export default class GroupsList extends Component<any, any> {
         title: _l('群组名称'),
         dataIndex: 'name',
         render: (text, record) => {
+          const groupTone = parseDefaultGroupAvatarTone(record.avatar, record.groupId);
           return (
             <div className="nameBox">
-              <img src={record.avatar} alt="avatar" />
+              {groupTone !== null ? (
+                <div
+                  className="ChatGroupDefaultAvatar"
+                  data-group-tone={groupTone}
+                  style={{ width: 24, height: 24, marginRight: 'var(--space-2)' }}
+                />
+              ) : (
+                <img src={record.avatar} alt="avatar" />
+              )}
               <a
                 className="overflow_ellipsis"
                 href={pathCompletion(`/group/groupValidate?gID=${record.groupId}`)}
@@ -475,7 +485,7 @@ export default class GroupsList extends Component<any, any> {
                 showSorterTooltip={false}
                 sortDirections={['descend', 'ascend']}
                 onChange={this.handleChangeSort.bind(this)}
-                scroll={count == 0 ? {} : { y: count > pageSize ? 'calc(100vh - 300px)' : 'calc(100vh - 260px)' }}
+                scroll={count == 0 ? {} : { y: count > pageSize ? 'calc(100dvh - 300px)' : 'calc(100dvh - 260px)' }}
               />
               {count > pageSize && (
                 <PaginationWrap total={count} pageIndex={pageIndex} pageSize={pageSize} onChange={this.changPage} />

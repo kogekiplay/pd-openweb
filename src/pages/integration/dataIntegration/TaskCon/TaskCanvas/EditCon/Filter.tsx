@@ -6,18 +6,33 @@ import FilterDialog from 'src/pages/widgetConfig/widgetSetting/components/Filter
 import FilterItemTexts from 'src/pages/widgetConfig/widgetSetting/components/FilterData/FilterItemTexts';
 import { WrapL } from './style';
 
-export default function Filter(props) {
+type PipelineFilter = {
+  isGroup?: boolean;
+  groupFilters?: PipelineFilter[];
+  controlId?: string;
+  name?: string;
+  [key: string]: any;
+};
+type PipelineNode = { nodeId?: string; pathIds?: Array<{ toDt: { nodeId: string } }>; nodeConfig?: any };
+type FilterProps = {
+  list?: PipelineNode[] | undefined;
+  node?: PipelineNode | undefined;
+  currentProjectId?: string | undefined;
+  onUpdate?: (node: PipelineNode) => void;
+};
+
+export default function Filter(props: FilterProps) {
   const { onUpdate } = props;
   const [{ filterVisible, data, relateControls, filterInfo, filters }, setState] = useSetState({
     filterVisible: false,
     data: {},
     relateControls: [] as ReturnType<typeof formatControls>,
-    filterInfo: {},
+    filterInfo: {} as { allControls?: any[]; globalSheetInfo?: { projectId?: string | undefined }; [key: string]: any },
     filters: [],
   });
   useEffect(() => {
     const { list = [], node = {}, currentProjectId: projectId } = props;
-    const preNode = list.filter(o => o.pathIds.length > 0 && o.pathIds[0].toDt.nodeId === node.nodeId)[0];
+    const preNode = list.filter(o => o.pathIds!.length > 0 && o.pathIds![0]!.toDt.nodeId === node.nodeId)[0];
     let relateControls = formatControls(_.get(preNode, ['nodeConfig', 'fields']) || []).filter(
       o => o.isCheck,
     ); //过滤掉未勾选的字段
@@ -35,8 +50,8 @@ export default function Filter(props) {
       filters: _.get(node, ['nodeConfig', 'config', 'items']) || [],
     });
   }, [props]);
-  const setData = options => {
-    onUpdate({
+  const setData = (options: Record<string, unknown>) => {
+    onUpdate!({
       ...props.node,
       nodeConfig: {
         ...(_.get(props.node, ['nodeConfig']) || {}),
@@ -74,14 +89,14 @@ export default function Filter(props) {
           relationControls={relateControls}
           title={'筛选'}
           filters={filters}
-          allControls={filterInfo.allControls}
+          allControls={filterInfo.allControls!}
           globalSheetInfo={filterInfo.globalSheetInfo}
-          onChange={({ filters }) => {
+          onChange={({ filters }: { filters: PipelineFilter[] }) => {
             let items = filters.map(o => {
               if (o.isGroup) {
                 return {
                   ...o,
-                  groupFilters: o.groupFilters.map(it => {
+                  groupFilters: o.groupFilters!.map(it => {
                     return {
                       ...it,
                       fieldName: (relateControls.find(a => a.id === it.controlId && a.alias === it.name) || {}).name,

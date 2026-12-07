@@ -176,6 +176,7 @@ const {
   ListX,
   Loader2,
   LocateFixed,
+  Lock,
   LogIn,
   LogOut,
   Mail,
@@ -1748,6 +1749,88 @@ for (const [iconName, expected] of wave7dIcons) {
   assert.ok(
     Object.keys(LUCIDE_ICON_MAP).length >= 940,
     `LUCIDE_ICON_MAP 键数应 >= 940，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
+  );
+}
+
+// 28. Wave 22 Track 22C：64 项高频通用语义图标映射回归（948 -> 1,012，0 新增导入，0 品牌标）
+{
+  const wave22cSemanticIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['sidebar_home_page', Home],
+    ['sidebar_help', CircleHelp],
+    ['sidebar_dynamic', Rss],
+    ['sidebar_map', MapPin],
+    ['sidebar_video_tutorial', PlayCircle],
+    ['sidebar-more', Ellipsis],
+    ['home-calender', Calendar],
+    ['home-contacts', BookUser],
+    ['home-knowledge', BookOpen],
+    ['home-task', ListChecks],
+    ['custom_dashboard', LayoutDashboard],
+    ['custom_grid_on', LayoutGrid],
+    ['custom_layers', Layers],
+    ['custom_widgets', Blocks],
+    ['Tree_shaped', ListTree],
+    ['vertically', MoveVertical],
+    ['Import-success', CircleCheck],
+    ['Import-failure', CircleX],
+    ['Export_user', FileOutput],
+    ['batch_import', FileInput],
+    ['adddoc', FileText],
+    ['uploaddoc', FileUp],
+    ['localUpload', Upload],
+    ['uploadFlat', CloudUpload],
+    ['allow-download', Download],
+    ['not-download', Ban],
+    ['custom_folder', Folder],
+    ['custom_book', BookOpen],
+    ['custom_label', Tag],
+    ['custom_package', Boxes],
+    ['package', Boxes],
+    ['knowledge-cloud', Cloud],
+    ['workflow_new', CirclePlus],
+    ['workflow_find', Search],
+    ['workflow_help', CircleHelp],
+    ['workflow_info', Info],
+    ['workflow_notice', Bell],
+    ['workflow_role', UserCog],
+    ['workflow_contacts', BookUser],
+    ['workflow_task', ListChecks],
+    ['workflow_failure1', AlertCircle],
+    ['workflow_under_review', Clock],
+    ['worksheet_column_chart_c', BarChart3],
+    ['worksheet_transverse', BarChartHorizontal],
+    ['worksheet_numerical', Binary],
+    ['task-complete', CircleCheck],
+    ['task-copy', Copy],
+    ['task-filter', Filter],
+    ['task_sort', ArrowUpDown],
+    ['task-tag', Tag],
+    ['task-zoom', ZoomIn],
+    ['task-new-locked', Lock],
+    ['admin-members', Users],
+    ['admin-flag', Flag],
+    ['admin-tool', Wrench],
+    ['user_Review', UserCheck],
+    ['user_activation', UserCheck],
+    ['add-member22', UserPlus],
+    ['change-member', UserCog],
+    ['group-announcement', Megaphone],
+    ['initiate_chat', MessageSquarePlus],
+    ['all_reply', ReplyAll],
+    ['resend', Send],
+    ['tool-setting', Settings2],
+  ];
+  assert.equal(wave22cSemanticIcons.length, 64, 'Wave 22C 必须覆盖全部 64 项高频通用语义图标');
+  for (const [iconName, expected] of wave22cSemanticIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 22C 高频语义图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+  assert.ok(
+    Object.keys(LUCIDE_ICON_MAP).length >= 1012,
+    `LUCIDE_ICON_MAP 键数应 >= 1012，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
   );
 }
 

@@ -30,7 +30,7 @@ interface EditFolderFields {
   };
 }
 
-function EditFolder(this: EditFolderInstance, opts) {
+function EditFolder(this: EditFolderInstance, opts: Partial<EditFolderFields['settings']>) {
   const defaults = {
     folderId: null,
     visibility: null,
@@ -86,7 +86,7 @@ const editFolderMethods = defineMethods<EditFolderFields>()({
   initEvent() {
     const settings = this.settings;
     const project = [];
-    let group = [];
+    let group: string[] = [];
 
     if (settings.visibility === 2) {
       project.push(settings.projectId);
@@ -97,7 +97,7 @@ const editFolderMethods = defineMethods<EditFolderFields>()({
     const defaultValue = { shareProjectIds: project, shareGroupIds: group };
     settings.scope = defaultValue;
 
-    const root = createRoot(document.getElementById('privateGroupRange'));
+    const root = createRoot(document.getElementById('privateGroupRange')!);
     root.render(
       <SelectGroupTrigger
         className="editFolderSelectGroup"
@@ -120,7 +120,7 @@ const editFolderMethods = defineMethods<EditFolderFields>()({
     });
   },
 
-  handleChangeGroup(value) {
+  handleChangeGroup(value: NonNullable<EditFolderFields['settings']['scope']>) {
     const settings = this.settings;
 
     settings.scope =
@@ -180,9 +180,9 @@ const editFolderMethods = defineMethods<EditFolderFields>()({
         .next()
         .find('.select.item')
         .each(function (this: HTMLElement) {
-          folderObj.groupInfo.push({
-            groupID: $(this).attr('data-groupid'),
-            groupName: $(this).attr('data-name'),
+          folderObj.groupInfo!.push({
+            groupID: $(this).attr('data-groupid')!,
+            groupName: $(this).attr('data-name')!,
           });
         });
     }
@@ -211,6 +211,6 @@ const editFolderMethods = defineMethods<EditFolderFields>()({
 $.extend(EditFolder.prototype, editFolderMethods);
 type EditFolderInstance = EditFolderFields & typeof editFolderMethods;
 
-export default function (opts) {
-  return new EditFolder(opts);
+export default function (opts: Partial<EditFolderFields['settings']>) {
+  return new (EditFolder as unknown as new (opts: Partial<EditFolderFields['settings']>) => EditFolderInstance)(opts);
 }

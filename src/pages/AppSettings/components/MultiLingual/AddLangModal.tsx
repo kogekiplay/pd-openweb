@@ -13,7 +13,18 @@ const CheckboxWrap = styled(Checkbox)`
   }
 `;
 
-const AddLangModal = props => {
+type Language = { langCode: string; localLang?: string; isSystemLang?: boolean; [key: string]: any };
+type AddLangProps = {
+  app: { projectId?: string; id?: string; originalLang?: string };
+  currentLangKey: string;
+  allLangList?: Language[] | undefined;
+  langs?: Language[] | undefined;
+  visible: boolean;
+  onCancel: () => void;
+  onSave: () => void;
+};
+
+const AddLangModal = (props: AddLangProps) => {
   const { app, currentLangKey, allLangList = [], langs = [], visible, onCancel, onSave } = props;
   const [searchValue, setSearchValue] = useState('');
   const [saveLoading, setSaveLoading] = useState(false);
@@ -34,14 +45,14 @@ const AddLangModal = props => {
       });
   };
 
-  const renderLangItem = data => {
+  const renderLangItem = (data: Language) => {
     const disabled = _.find(langs, { langCode: data.langCode }) || app.originalLang === data.langCode;
     const Item = (
       <CheckboxWrap
         className={cx('mLeft0 mBottom10', { disabled })}
         key={data.langCode}
         checked={selectKey.includes(data.langCode)}
-        onChange={e => {
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
           if (disabled) {
             return;
           }

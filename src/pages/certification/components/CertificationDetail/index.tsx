@@ -70,7 +70,7 @@ const Wrapper = styled.div`
   }
 `;
 
-const maskCode = (data, startCount = 5, endCount = 5) => {
+const maskCode = (data: string | undefined, startCount = 5, endCount = 5) => {
   return data
     ? data.slice(0, startCount) + '*'.repeat(data.length - startCount - endCount) + data.slice(-endCount)
     : '';
@@ -81,11 +81,26 @@ const formatValidDate = (start = '', end = '') => {
   return [startDate, endDate].join(' - ');
 };
 
-export default function CertificationDetail(props) {
+type CertificationDetailProps = {
+  isHap?: boolean | undefined;
+  certSource?: string | number | undefined;
+  projectId?: string | undefined;
+  onRemoveSuccess?: (() => void) | undefined;
+  relationId?: string | undefined;
+};
+type CertificationInfo = {
+  authType?: number;
+  personalInfo?: any;
+  enterpriseInfo?: any;
+  createTime?: string;
+  operatorAccount?: any;
+};
+
+export default function CertificationDetail(props: CertificationDetailProps) {
   const { isHap, onRemoveSuccess, relationId } = props;
   const { certSource, projectId } = _.get(props, 'match.params') || props;
   const [loading, setLoading] = useState(true);
-  const [certInfo, setCertInfo] = useState({});
+  const [certInfo, setCertInfo] = useState<CertificationInfo>({});
   const { authType, personalInfo = {}, enterpriseInfo = {}, createTime, operatorAccount } = certInfo || {};
 
   useEffect(() => {
@@ -95,7 +110,7 @@ export default function CertificationDetail(props) {
   const getCertInfo = () => {
     setLoading(true);
     certificationApi
-      .getCertInfo({ projectId, certSource: SOURCE_TYPE[certSource], relationId })
+      .getCertInfo({ projectId, certSource: SOURCE_TYPE[certSource!], relationId })
       .then(res => {
         if (_.isEmpty(res)) {
           alert(_l('认证信息不存在或已移除，请刷新页面'), 3);
@@ -129,7 +144,7 @@ export default function CertificationDetail(props) {
             certificationApi.removeCertification({ projectId, relationId }).then(res => {
               if (res) {
                 alert(_l('移除成功'));
-                onRemoveSuccess();
+                onRemoveSuccess!();
               } else {
                 alert(_l('移除失败'), 2);
               }
@@ -231,7 +246,7 @@ export default function CertificationDetail(props) {
                         relationId,
                         contactInfo: _.pick(enterpriseInfo, ['contactName', 'contactIdNumber', 'contactMobile']),
                         onUpdateSuccess: getCertInfo,
-                      });
+                      } as Parameters<typeof EditContactInfo>[0]);
                     }}
                   />
                 )}

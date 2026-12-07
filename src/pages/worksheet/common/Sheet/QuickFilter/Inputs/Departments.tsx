@@ -1,3 +1,5 @@
+type DepartmentValue = { departmentId?: string | undefined; departmentName?: string | undefined };
+import type { QuickFilterInputProps, FilterValueProps } from './Areas';
 import { useEffect, useRef, useState } from 'react';
 import _ from 'lodash';
 import { arrayOf, func, string } from 'prop-types';
@@ -50,11 +52,11 @@ const Empty = styled.span`
   color: var(--color-text-disabled);
 `;
 
-export default function Departments(props) {
-  const { values = [], projectId, isMultiple, onChange = () => {} } = props;
+export default function Departments(props: QuickFilterInputProps) {
+  const { values = [], projectId, isMultiple, onChange = () => {} } = props as FilterValueProps<DepartmentValue>;
   const [active, setActive] = useState<boolean | undefined>();
   // 跟着 props.values 走的镜像，供异步回调里读到最新值
-  const valueRef = useRef<{ departmentId?: string }[]>([]);
+  const valueRef = useRef<DepartmentValue[]>([]);
 
   useEffect(() => {
     valueRef.current = values;
@@ -64,19 +66,19 @@ export default function Departments(props) {
     <Con
       isEmpty={!values.length}
       active={active}
-      onClick={e => {
+      onClick={(e: import('react').MouseEvent) => {
         if (!_.find(md.global.Account.projects, item => item.projectId === projectId)) {
           alert(_l('您不是该组织成员，无法获取其部门列表，请联系组织管理员'), 3);
           return;
         }
 
         setActive(true);
-        quickSelectDept(e.target, {
+        quickSelectDept(e.target as HTMLElement, {
           unique: !isMultiple,
           projectId,
           isIncludeRoot: false,
           showCurrentUserDept: true,
-          selectedDepartment: values,
+          selectedDepartment: values as DepartmentChoice[],
           onClose: () => setActive(false),
           selectFn: (data, isCancel: boolean | DepartmentChoice[] | null | undefined = false) => {
             const first = data[0];
@@ -99,8 +101,8 @@ export default function Departments(props) {
       <DepartmentsCon>
         {!values.length && <Empty>{_l('请选择')}</Empty>}
         {!isMultiple && !!values.length && (
-          <DepartmentsText className="departmentsText ellipsis" title={values[0].departmentName}>
-            {values[0].departmentName}
+          <DepartmentsText className="departmentsText ellipsis" title={values[0]!.departmentName}>
+            {values[0]!.departmentName}
           </DepartmentsText>
         )}
         {isMultiple &&
@@ -121,7 +123,7 @@ export default function Departments(props) {
       {!!values.length && (
         <Icon
           className="icon icon-cancel clearIcon"
-          onClick={e => {
+          onClick={(e: import('react').MouseEvent) => {
             onChange({ values: [] });
             e.stopPropagation();
           }}

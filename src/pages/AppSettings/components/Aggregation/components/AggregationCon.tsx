@@ -205,7 +205,7 @@ function FormatWrap(props) {
                     '勾选后，不足小数位数时省略末尾的0。如设置4位小数时，默认显示完整精度2.800，勾选后显示为2.8',
                   )}
                 >
-                  <i className="icon-help textDisabled Font15"></i>
+                  <Icon icon="help" className="textDisabled Font15" />
                 </Tooltip>
               </Checkbox>
             </div>

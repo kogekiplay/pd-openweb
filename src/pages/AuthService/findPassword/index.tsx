@@ -19,8 +19,22 @@ import { getRequest } from 'src/utils/common';
 import { encrypt } from 'src/utils/services/security/encryption';
 import From from './Form';
 
-export default class FindPassword extends React.Component<any, any> {
-  constructor(props) {
+type PasswordWarning = { tipDom: string; warnTxt: string; isError?: boolean };
+type PasswordState = {
+  loginDisabled: boolean;
+  loading: boolean;
+  warnList: PasswordWarning[];
+  focusDiv: string;
+  emailOrTel: string;
+  password: string;
+  verifyCode: string;
+  dialCode: string;
+  verifyCodeLoading: boolean;
+};
+type CaptchaResult = import('ming-ui/functions/captcha').CaptchaResult;
+
+export default class FindPassword extends React.Component<object, PasswordState> {
+  constructor(props: object) {
     super(props);
     this.state = {
       loginDisabled: false,
@@ -49,7 +63,7 @@ export default class FindPassword extends React.Component<any, any> {
     }
   };
 
-  updateWarn = data => this.setState({ warnList: data });
+  updateWarn = (data: PasswordWarning[]) => this.setState({ warnList: data });
 
   getKeys = () => [getAccountTypes(true), 'code', 'setPassword'];
 
@@ -57,7 +71,7 @@ export default class FindPassword extends React.Component<any, any> {
     const { emailOrTel, password, verifyCode, dialCode } = this.state;
     const _this = this;
 
-    const cb = function (res) {
+    const cb = function (res: CaptchaResult) {
       if (res.ret !== 0) {
         _this.setState({ loginDisabled: false });
         return;
@@ -140,7 +154,7 @@ export default class FindPassword extends React.Component<any, any> {
 
     const validationData = validation({
       isForSendCode: false,
-      keys: this.getKeys(),
+      keys: this.getKeys() as unknown as Parameters<typeof validation>[0]['keys'],
       type: 'findPassword',
       info: _.pick(this.state, ['emailOrTel', 'verifyCode', 'password', 'dialCode']),
     });
@@ -176,7 +190,7 @@ export default class FindPassword extends React.Component<any, any> {
               let returnUrl = request.ReturnUrl;
               this.updateWarn([]);
               if (returnUrl) {
-                navigateTo('/login?ReturnUrl=' + encodeURIComponent(returnUrl));
+                navigateTo('/login?ReturnUrl=' + encodeURIComponent(returnUrl as string));
               } else {
                 navigateTo('/login');
               }
@@ -189,7 +203,7 @@ export default class FindPassword extends React.Component<any, any> {
         <div className="titleHeader">
           <div className="title mTop20 Bold">{_l('重置密码')}</div>
         </div>
-        <From {...this.state} onChange={data => this.setState(data)} keys={this.getKeys()} type="findPassword" />
+        <From {...this.state} onChange={(data: PasswordState) => this.setState(data)} keys={this.getKeys()} type="findPassword" />
         <React.Fragment>
           {loginDisabled && <div className="loadingLine"></div>}
           <span

@@ -10,7 +10,6 @@ import { EditWidgetContent, Header } from '../../../styled';
 import { defaultFilterData } from './enum';
 import Preview from './Preview';
 import Setting from './Setting';
-import './index.less';
 
 const Wrap = styled.div`
   height: 100%;

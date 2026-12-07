@@ -15,9 +15,22 @@ const POLLING_STATUS = [
   KNOWLEDGE_STATUS.VECTORIZING,
 ];
 
+type KnowledgeWorksheet = { workSheetId: string; workSheetName?: string | undefined; [key: string]: any };
+type KnowledgeEntry = {
+  id: any;
+  taskStatus: string;
+  embeddingModel?: string;
+  creator?: { fullname?: string };
+  createTime?: string;
+  name?: string | undefined;
+  description?: string | undefined;
+  worksheets: KnowledgeWorksheet[];
+  [key: string]: any;
+};
+
 export const useKnowledgeList = (appId: string) => {
   const [loading, setLoading] = useState(true);
-  const [list, setList] = useState([]);
+  const [list, setList] = useState<KnowledgeEntry[]>([]);
 
   const mountedRef = useRef(true);
   const requestIdRef = useRef(0);
@@ -32,7 +45,7 @@ export const useKnowledgeList = (appId: string) => {
   /**
    * 是否需要继续轮询
    */
-  const hasRunningTask = useCallback(data => {
+  const hasRunningTask = useCallback((data: KnowledgeEntry[]) => {
     return data.some(item => POLLING_STATUS.includes(item.taskStatus));
   }, []);
 
@@ -55,7 +68,7 @@ export const useKnowledgeList = (appId: string) => {
         if (!mountedRef.current) return [];
         if (requestId !== requestIdRef.current) return [];
 
-        const listData = data || [];
+        const listData: KnowledgeEntry[] = data || [];
 
         setList(
           listData.map(item => ({
@@ -122,7 +135,7 @@ export const useKnowledgeList = (appId: string) => {
   /**
    * 删除
    */
-  const removeItem = id => {
+  const removeItem = (id: string) => {
     setList(prev => prev.filter(item => item.id !== id));
   };
 

@@ -270,7 +270,7 @@ export default class WebHook extends Component<any, any> {
         {this.renderHeaders()}
 
         <div className="textSecondary mTop15 flexRow alignItemsCenter">
-          <i className="icon-info_outline mRight5 Font16" />
+          <Icon icon="info_outline" className="mRight5 Font16" />
           {_l('查看发送数据的')}
           <a className="mLeft5" onClick={this.openChecksheet}>
             {_l('字段对照表')}
@@ -750,8 +750,9 @@ export default class WebHook extends Component<any, any> {
                     onBlur={e => this.updateErrorMsg('value', e.target.value.trim(), i)}
                   />
 
-                  <i
-                    className="icon-trash Font16 hoverColorPrimary pointer textDisabled mLeft8"
+                  <Icon
+                    icon="trash"
+                    className="Font16 hoverColorPrimary pointer textDisabled mLeft8"
                     onClick={() => this.deleteErrorMsg(i)}
                   />
                 </div>

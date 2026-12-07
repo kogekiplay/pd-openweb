@@ -1,6 +1,6 @@
 import { Component, Fragment } from 'react';
 import _ from 'lodash';
-import { Dropdown } from 'ming-ui';
+import { Dropdown, Icon } from 'ming-ui';
 import { getControlTypeName } from '../../../utils';
 import AddOptions from '../AddOptions';
 import SingleControlValue from '../SingleControlValue';
@@ -244,7 +244,7 @@ export default class UpdateFields extends Component<any, any> {
                   i={i}
                   moreNodesMenuStyle={{ marginLeft: item.nodeId ? 0 : -565, width: 701 }}
                 />
-                <i className="icon-trash Font16 colorPrimary actionItemDel" onClick={() => this.delFields(i)} />
+                <Icon icon="trash" className="Font16 colorPrimary actionItemDel" onClick={() => this.delFields(i)} />
               </div>
               {(item.desc || singleControl?.desc) && (
                 <div className="Font13 textSecondary mTop5">{item.desc || singleControl?.desc}</div>
@@ -255,7 +255,7 @@ export default class UpdateFields extends Component<any, any> {
         })}
         <div className="addActionBtn mTop20">
           <span className="borderColorPrimary" onClick={this.addFields}>
-            <i className="icon-add Font16" />
+            <Icon icon="add" className="Font16" />
             {type === 1 ? _l('添加字段') : _l('添加参数')}
           </span>
         </div>

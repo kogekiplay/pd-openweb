@@ -287,8 +287,29 @@ const SuccessInfo = styled.div`
   }
 `;
 
-export default class ImportDeptAndRole extends Component<any, any> {
-  constructor(props) {
+type CaptchaHandler = {
+  handle(result: import('ming-ui/functions/captcha').CaptchaResult): void;
+}['handle'];
+type CaptchaCancel = (confirmed?: boolean) => void;
+
+
+declare module 'ming-ui/functions' {
+  class captcha {
+    constructor(callback?: CaptchaHandler, onCancel?: CaptchaCancel);
+  }
+  function captcha(callback?: CaptchaHandler, onCancel?: CaptchaCancel): void;
+}
+
+type ImportProps = {
+  importType: string;
+  txt: string;
+  downLoadUrl?: string | undefined;
+  updateList: () => void;
+  clickBackList: (show: boolean) => void;
+};
+
+export default class ImportDeptAndRole extends Component<ImportProps, any> {
+  constructor(props: ImportProps) {
     super(props);
     this.state = {
       fileName: '',
@@ -322,11 +343,11 @@ export default class ImportDeptAndRole extends Component<any, any> {
     this.setState({ importFileLoading: true });
     const _this = this;
 
-    const callback = rsp => {
+    const callback: CaptchaHandler = rsp => {
       // 开始导入
       const requestData = {
         projectId: Config.projectId,
-        fileName: this.state.fileUrl,
+        fileName: (this.state as { fileUrl?: string }).fileUrl,
         ticket: rsp.ticket,
         randstr: rsp.randstr,
         captchaType: md.global.getCaptchaType(),
@@ -473,7 +494,7 @@ export default class ImportDeptAndRole extends Component<any, any> {
     return (
       <ImportWrap>
         <div className="exportHeader">
-          <Icon icon="backspace" onClick={clickBackList} />
+          <Icon icon="backspace" onClick={clickBackList as unknown as React.MouseEventHandler} />
           {_l('导入%0', txt)}
         </div>
         <div className="importContent">

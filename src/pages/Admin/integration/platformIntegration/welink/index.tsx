@@ -472,7 +472,7 @@ export default class Welink extends React.Component<any, any> {
         <div className="orgManagementHeader">
           <div className="h100 flexRow alignItemsCenter">
             {!(!this.state.isCloseDing && CorpId && Secret) && (
-              <i className="icon-backspace Font22 hoverColorPrimary pointer mRight10" onClick={this.props.onClose} />
+              <Icon icon="backspace" className="Font22 hoverColorPrimary pointer mRight10" onClick={this.props.onClose} />
             )}
             <div className="Font17 bold">Welink{_l('集成')}</div>
           </div>

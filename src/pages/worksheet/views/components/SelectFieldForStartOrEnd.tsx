@@ -40,6 +40,9 @@ const BtnForSure = styled.div`
     background-color: var(--color-primary-light);
     cursor: not-allowed;
   }
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+  }
 `;
 
 export default function SelectFieldForStartOrEnd(props: TimeFieldsProps) {
@@ -178,6 +181,9 @@ export default function SelectFieldForStartOrEnd(props: TimeFieldsProps) {
         />
       )}
       <BtnForSure
+        role="button"
+        tabIndex={isUnAb ? -1 : 0}
+        aria-disabled={isUnAb}
         className={cx({
           isUnAb: isUnAb,
         })}
@@ -186,6 +192,20 @@ export default function SelectFieldForStartOrEnd(props: TimeFieldsProps) {
             return;
           }
 
+          if (begindate) {
+            handleChangeFn(view);
+          } else {
+            alert(_l('请选择开始和结束时间'), 3);
+          }
+        }}
+        onKeyDown={(e: React.KeyboardEvent) => {
+          if (e.key !== 'Enter' && e.key !== ' ') {
+            return;
+          }
+          e.preventDefault();
+          if (isUnAb) {
+            return;
+          }
           if (begindate) {
             handleChangeFn(view);
           } else {

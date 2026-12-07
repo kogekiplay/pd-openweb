@@ -15,7 +15,22 @@ import {
 import { useAutoFocus } from '../../../../../../core/hooks';
 import './index.less';
 
-const SideBar = props => {
+type SearchParams = {
+  knowledgeIds: Array<string | undefined>;
+  query: string;
+  searchMode: string;
+  topK: number;
+  filter?: { worksheetIds?: string[]; types?: string[] };
+  minRelevance?: number;
+  rrfK?: number;
+};
+type SearchCollection = { worksheet?: { workSheetName?: string; workSheetId?: string } };
+type SideBarProps = {
+  knowledgeDetail: { id?: string; name?: string | undefined; knowledgeCollections?: SearchCollection[] };
+  onSearch: (params: SearchParams) => void;
+};
+
+const SideBar = (props: SideBarProps) => {
   const { knowledgeDetail, onSearch } = props;
   const { knowledgeCollections } = knowledgeDetail;
 
@@ -24,19 +39,19 @@ const SideBar = props => {
 
   const worksheetOptions = useMemo(
     () =>
-      knowledgeCollections
+      knowledgeCollections!
         .filter(item => item.worksheet?.workSheetName && item.worksheet?.workSheetId)
         .map(item => ({
-          label: item.worksheet.workSheetName,
-          value: item.worksheet.workSheetId,
+          label: item.worksheet!.workSheetName!,
+          value: item.worksheet!.workSheetId!,
         })),
     [knowledgeCollections],
   );
 
   const [searchConfig, setSearchConfig] = useState({
     query: '',
-    worksheetIds: [],
-    searchTypes: [],
+    worksheetIds: [] as string[],
+    searchTypes: [] as string[],
     // 检索模式
     searchMode: SEARCH_MODE.HYBRID,
     // 召回数量
@@ -57,7 +72,7 @@ const SideBar = props => {
       return;
     }
 
-    const filter: Record<string, any> = {};
+    const filter: NonNullable<SearchParams['filter']> = {};
 
     if (worksheetIds?.length) {
       filter.worksheetIds = worksheetIds;
@@ -67,7 +82,7 @@ const SideBar = props => {
       filter.types = searchTypes;
     }
 
-    const params = {
+    const params: SearchParams = {
       knowledgeIds: [knowledgeDetail.id],
       query: formatQuery,
       searchMode,

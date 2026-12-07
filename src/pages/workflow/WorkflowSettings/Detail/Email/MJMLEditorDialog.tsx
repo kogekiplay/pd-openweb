@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
-import { Dialog, LoadDiv, TagTextarea } from 'ming-ui';
+import { Dialog, Icon, LoadDiv, TagTextarea } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { emitter } from 'src/utils/common';
 import copy from 'src/utils/copyToClipboard';
@@ -237,7 +237,7 @@ export default function MJMLEditorDialog({
             <span className="flex Font15">MJML</span>
             {!readOnly && (
               <span className="mjmlFields mRight16" onClick={onFieldsClick}>
-                <i className="icon-workflow_other Font14 mRight4" />
+                <Icon icon="workflow_other" className="Font14 mRight4" />
                 {_l('节点对象')}
               </span>
             )}
@@ -249,7 +249,7 @@ export default function MJMLEditorDialog({
                   alert(_l('已复制'));
                 }}
               >
-                <i className="icon-content-copy Font18" />
+                <Icon icon="content-copy" className="Font18" />
               </span>
             </Tooltip>
           </div>

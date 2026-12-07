@@ -1,3 +1,11 @@
+type BatchRole = { roleId: string; name?: string; description?: string; [key: string]: any };
+interface BatchDialogProps {
+  roleInfos: BatchRole[];
+  title?: import('react').ReactNode;
+  txt?: import('react').ReactNode;
+  renderCon?: (() => import('react').ReactNode) | null | undefined;
+  [key: string]: any;
+}
 import { useCallback, useEffect, useMemo } from 'react';
 import { useSetState } from 'react-use';
 import { Select } from 'antd';
@@ -52,9 +60,9 @@ const Wrap = styled.div`
   }
 `;
 
-export default function BatchDialog(props) {
+export default function BatchDialog(props: BatchDialogProps) {
   const { show, roleInfos, okText, onOk, isMulti, onCancel, member = {}, appId, showRole } = props;
-  const [{ roles, defaultRoles, loading }, setState] = useSetState({
+  const [{ roles, defaultRoles, loading }, setState] = useSetState<{ roles: string[]; defaultRoles: (string | undefined)[]; loading: boolean }>({
     roles: [],
     defaultRoles: [],
     loading: showRole,
@@ -82,7 +90,7 @@ export default function BatchDialog(props) {
       setState({
         loading: false,
         defaultRoles:
-          roles.length <= 0 ? [] : roles.map(o => o.id).filter(o => !!translatedRoleInfos.find(it => it.roleId === o)),
+          roles.length <= 0 ? [] : roles.map((o: { id?: string | undefined }) => o.id).filter((o: { id?: string | undefined }) => !!translatedRoleInfos.find(it => it.roleId === o)),
       });
     });
   }, [appId, memberId, memberType, setState, translatedRoleInfos]);
@@ -110,19 +118,19 @@ export default function BatchDialog(props) {
         {loading ? (
           <LoadDiv />
         ) : (
-          <Select
-            mode={isMulti ? '' : 'multiple'}
+          <Select<string | string[]>
+            mode={(isMulti ? '' : 'multiple') as 'multiple'}
             size={'middle'}
             placeholder={_l('选择角色')}
             onChange={value => {
               setState({
-                roles: isMulti ? [value] : value,
+                roles: (isMulti ? [value] : value) as string[],
               });
             }}
             style={{
               width: '100%',
             }}
-            defaultValue={defaultRoles}
+            defaultValue={defaultRoles as string[]}
             notFoundContent={_l('无相关角色')}
             showSearch={
               // antd 6 把搜索相关的 props 收进了 showSearch 对象。这里不能无条件传对象：
@@ -131,7 +139,7 @@ export default function BatchDialog(props) {
               // 而 undefined 时只有 multiple / tags / combobox 才默认开。
               // 本组件 mode={isMulti ? '' : 'multiple'}（命名反直觉：isMulti 为真反而是单选），
               // 单选态原本没有搜索框，无条件传对象会凭空多出来一个。
-              isMulti ? undefined : { filterOption: (input, option) => String(option.label || '').includes(input) }
+              (isMulti ? undefined : { filterOption: (input: string, option?: { label?: import('react').ReactNode }) => String(option!.label || '').includes(input) })!
             }
             options={translatedRoleInfos.map(o => {
               return { label: o.name, value: o.roleId };

@@ -97,7 +97,7 @@ let GlobalSearchHeader = class GlobalSearchHeader extends Component<GlobalSearch
         <div className="netManageLogo">
           <Tooltip title={_l('工作台')}>
             <HomeEntry onClick={() => navigateTo('/dashboard')}>
-              <i className="icon-home_page Font18"></i>
+              <Icon icon="home_page" className="Font18" />
             </HomeEntry>
           </Tooltip>
           {text && <div className="netManageTitle">{text}</div>}

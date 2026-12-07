@@ -228,7 +228,7 @@ function PluginSettings(params) {
         <Icon icon={switchSettings.showRefresh === '1' ? 'ic_toggle_on' : 'ic_toggle_off'} className="Font28" />
         <div className="switchText switchTextP mLeft12 InlineBlock textPrimary Hand">{_l('自动刷新')}</div>
         <Tooltip title={_l('每隔一段时间后自动刷新当前视图')} placement="right">
-          <i className="icon-help textTertiary Font16"></i>
+          <Icon icon="help" className="textTertiary Font16" />
         </Tooltip>
       </SwitchStyle>
       <SwitchStyle
@@ -287,8 +287,9 @@ function PluginSettings(params) {
           </div>
           <div className="actionCon TxtRight">
             <Tooltip title={_l('清空参数')}>
-              <i
-                className="icon-clean_all Font20 textTertiary hoverColorPrimary Hand"
+              <Icon
+                icon="clean_all"
+                className="Font20 textTertiary hoverColorPrimary Hand"
                 onClick={() => {
                   setState({
                     key: moment().format('YYYYMMDDhhmmss'),

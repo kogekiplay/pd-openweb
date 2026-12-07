@@ -1,3 +1,4 @@
+import type { QuickFilterInputProps } from './Areas';
 import _ from 'lodash';
 import { func, number, string } from 'prop-types';
 import styled from 'styled-components';
@@ -57,10 +58,10 @@ const Splitter = styled.div`
   margin: 0 2px;
 `;
 
-export default function Number(props) {
+export default function Number(props: QuickFilterInputProps) {
   const { value, minValue = '', maxValue = '', filterType, onChange = () => {}, onEnterDown = () => {} } = props;
 
-  function update(changes, type: number) {
+  function update(changes: { value?: string; minValue?: string; maxValue?: string; filterType?: number }, type: number) {
     if (_.isUndefined(filterType)) {
       changes.filterType = type;
     }
@@ -77,10 +78,10 @@ export default function Number(props) {
               placeholder={_l('最小值')}
               value={minValue}
               valueFilter={formatNumberFromInput}
-              onChange={newValue => {
+              onChange={(newValue: string) => {
                 update({ minValue: newValue.trim() }, FILTER_CONDITION_TYPE.BETWEEN);
               }}
-              onKeyDown={e => e.keyCode === 13 && onEnterDown()}
+              onKeyDown={(e: import('react').KeyboardEvent) => e.keyCode === 13 && onEnterDown()}
             />
           </RangeInput>
           <Splitter>-</Splitter>
@@ -89,10 +90,10 @@ export default function Number(props) {
               placeholder={_l('最大值')}
               value={maxValue}
               valueFilter={formatNumberFromInput}
-              onChange={newValue => {
+              onChange={(newValue: string) => {
                 update({ maxValue: newValue.trim() }, FILTER_CONDITION_TYPE.BETWEEN);
               }}
-              onKeyDown={e => e.keyCode === 13 && onEnterDown()}
+              onKeyDown={(e: import('react').KeyboardEvent) => e.keyCode === 13 && onEnterDown()}
             />
           </RangeInput>
         </RangeInputCon>
@@ -101,10 +102,10 @@ export default function Number(props) {
           placeholder={_l('请输入')}
           value={value}
           valueFilter={formatNumberFromInput}
-          onChange={newValue => {
+          onChange={(newValue: string) => {
             update({ value: newValue.trim() }, FILTER_CONDITION_TYPE.EQ);
           }}
-          onKeyDown={e => e.keyCode === 13 && onEnterDown()}
+          onKeyDown={(e: import('react').KeyboardEvent) => e.keyCode === 13 && onEnterDown()}
         />
       )}
     </Con>
