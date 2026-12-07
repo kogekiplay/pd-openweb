@@ -1,10 +1,23 @@
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
 const { join }: typeof import('node:path') = require('node:path');
 const { after, test }: typeof import('node:test') = require('node:test');
+const { setImmediate: nextTurn }: typeof import('node:timers/promises') = require('node:timers/promises');
 const { Window }: typeof import('happy-dom') = require('happy-dom');
+const less: typeof import('less') = require('less');
+const postcss: typeof import('postcss') = require('postcss');
 const {
+  deferred,
+  readSource,
   transformFileSync,
 }: import('../../../../../scripts/spec-harness').SpecHarness = require('../../../../../scripts/spec-harness.ts');
+
+const {
+  createChatPanelPrefetcher,
+}: {
+  createChatPanelPrefetcher: (
+    loaders: Record<'chatPanel' | 'inbox' | 'chatSession', () => Promise<unknown>>,
+  ) => (isInbox?: boolean) => void;
+} = require('../../utils/prefetchChatPanel.ts');
 
 process.env['NODE_ENV'] = 'development';
 const browser = new Window();
@@ -168,3 +181,120 @@ for (const pendingFrame of [1, 2]) {
     assert.equal(setState.mock.callCount(), 0);
   });
 }
+
+for (const [isInbox, first, second] of [
+  [true, 'inbox', 'chatSession'],
+  [undefined, 'chatSession', 'inbox'],
+] as const) {
+  test(`prefetch starts the panel and ${first} together and deduplicates each loader`, async () => {
+    const panel = deferred<void>();
+    const content = deferred<void>();
+    const calls: string[] = [];
+    const prefetch = createChatPanelPrefetcher({
+      chatPanel: () => {
+        calls.push('chatPanel');
+        return panel.promise;
+      },
+      inbox: () => {
+        calls.push('inbox');
+        return content.promise;
+      },
+      chatSession: () => {
+        calls.push('chatSession');
+        return content.promise;
+      },
+    });
+
+    prefetch(isInbox);
+    assert.deepEqual(calls, ['chatPanel', first]);
+    prefetch(isInbox);
+    prefetch(!isInbox);
+    prefetch(!isInbox);
+    assert.deepEqual(calls, ['chatPanel', first, second]);
+
+    panel.resolve();
+    content.resolve();
+    await nextTurn();
+    prefetch(true);
+    prefetch();
+    assert.deepEqual(calls, ['chatPanel', first, second]);
+  });
+}
+
+test('only failed prefetch slots are retried and their rejections stay handled', async t => {
+  const firstPanelAttempt = deferred<void>();
+  const firstInboxAttempt = deferred<void>();
+  const chatPanel = t.mock.fn(() => firstPanelAttempt.promise);
+  const inbox = t.mock.fn(() => firstInboxAttempt.promise);
+  const chatSession = t.mock.fn(async () => {});
+  const prefetch = createChatPanelPrefetcher({ chatPanel, inbox, chatSession });
+
+  prefetch(true);
+  firstInboxAttempt.reject(new Error('Inbox chunk unavailable'));
+  await nextTurn();
+
+  inbox.mock.mockImplementationOnce(async () => {});
+  prefetch(true);
+  assert.equal(inbox.mock.callCount(), 2);
+  assert.equal(chatPanel.mock.callCount(), 1);
+
+  firstPanelAttempt.reject(new Error('ChatPanel chunk unavailable'));
+  await nextTurn();
+
+  chatPanel.mock.mockImplementationOnce(async () => {});
+  prefetch(true);
+  assert.equal(chatPanel.mock.callCount(), 2);
+  assert.equal(inbox.mock.callCount(), 2);
+  assert.equal(chatSession.mock.callCount(), 0);
+});
+
+test('a synchronous loader failure still lets the other prefetch start and can be retried', t => {
+  const chatPanel = t.mock.fn(async () => {});
+  chatPanel.mock.mockImplementationOnce(() => {
+    throw new Error('Loader unavailable');
+  });
+  const chatSession = t.mock.fn(async () => {});
+  const prefetch = createChatPanelPrefetcher({ chatPanel, inbox: async () => {}, chatSession });
+  prefetch();
+  prefetch();
+  assert.equal(chatPanel.mock.callCount(), 2);
+  assert.equal(chatSession.mock.callCount(), 1);
+});
+
+test('panel animations use a short offset and reduced motion overrides both transition states', async () => {
+  const filename = join(__dirname, 'index.less');
+  const source = readSource(filename);
+  assert.doesNotMatch(source, /translateY\(\s*800px\s*\)/);
+
+  const { css } = await less.render(source, { filename });
+  const stylesheet = postcss.parse(css);
+  const media = stylesheet.nodes.find(
+    node => node.type === 'atrule' && node.name === 'media' && node.params === '(prefers-reduced-motion: reduce)',
+  );
+  assert.ok(media?.type === 'atrule');
+
+  const declaration = (
+    selector: string,
+    property: string,
+    scope: import('postcss').Root | import('postcss').AtRule = stylesheet,
+  ) => {
+    const rule = scope.nodes?.find(node => node.type === 'rule' && node.selectors.includes(selector));
+    assert.ok(rule?.type === 'rule', `Missing rule for ${selector}`);
+    const decl = rule.nodes.find(node => node.type === 'decl' && node.prop === property);
+    assert.ok(decl?.type === 'decl', `Missing ${property} on ${selector}`);
+    return decl.value;
+  };
+
+  const wrapper = '.ChatPanel-wrapper';
+  const closed = '.ChatPanel-close';
+  assert.equal(declaration(wrapper, 'will-change'), 'transform, opacity');
+  assert.equal(declaration(wrapper, 'transform-origin'), 'bottom right');
+  assert.match(declaration(closed, 'transform'), /translate3d\(0, 20px, 0\) scale\(0\.985\)/);
+  assert.equal(declaration(closed, 'visibility'), 'hidden');
+  assert.equal(declaration(closed, 'pointer-events'), 'none');
+  for (const selector of [wrapper, `${wrapper}${closed}`]) {
+    assert.doesNotMatch(declaration(selector, 'transition'), /\bbox-shadow\b/);
+    assert.equal(declaration(selector, 'transition', media), 'none');
+    assert.equal(declaration(`html[data-pd-motion='reduced'] ${selector}`, 'transition'), 'none');
+  }
+});

@@ -17,6 +17,7 @@ import * as actions from '../../redux/actions';
 import * as utils from '../../utils/';
 import * as ajax from '../../utils/ajax';
 import Constant from '../../utils/constant';
+import prefetchChatPanel from '../../utils/prefetchChatPanel';
 import * as socket from '../../utils/socket';
 import './index.less';
 import type { MouseEvent, ReactNode } from 'react';
@@ -390,6 +391,7 @@ class SessionList extends Component<SessionListProps, SessionListState> {
     item && this.handleOpenPanel(item);
   }
   handleOpenPanel(item: ChatSession) {
+    prefetchChatPanel(Boolean(item.iconType));
     // 看是否打开过全局窗口
     // if (utils.chatWindow.is(item.value)) {
     //   return;

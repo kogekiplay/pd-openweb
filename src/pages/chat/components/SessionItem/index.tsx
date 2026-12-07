@@ -4,6 +4,7 @@ import _ from 'lodash';
 import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import type { ChatSession } from '../../redux/types';
+import prefetchChatPanel from '../../utils/prefetchChatPanel';
 import './index.less';
 
 /**
@@ -121,6 +122,8 @@ export default class SessionItem extends Component<any, any> {
           bgTertiary: isHover,
           topBGColor: visible && isTop,
         })}
+        onMouseEnter={() => prefetchChatPanel(Boolean(item.iconType))}
+        onFocus={() => prefetchChatPanel(Boolean(item.iconType))}
         onClick={this.props.onOpenPanel}
         onContextMenu={this.props.onContextMenu}
         data-id={item.value}

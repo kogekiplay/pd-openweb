@@ -2056,6 +2056,7 @@
 | `src/pages/chat/containers/SessionList/index.tsx` | 对齐桌面深浅主题与语义图标 | 在原组件作用域使用现有主题令牌和公共图标入口 | 核对表单和浮层明暗态、图标回退与视觉棘轮 |
 | `src/pages/chat/utils/index.ts` | 缩减桌面首包 | 将解析、校验或可见子区域留在实际消费边界 | 核对桌面 gzip 预算、可见态加载和原调用契约 |
 | `src/pages/chat/utils/messageText.ts` | 缩减桌面首包 | 将解析、校验或可见子区域留在实际消费边界 | 核对桌面 gzip 预算、可见态加载和原调用契约 |
+| `src/pages/chat/utils/prefetchChatPanel.ts` | 并行预取聊天面板及目标会话内容 | 会话交互触发动态导入，按加载项去重并允许失败重试 | 复核消息与普通会话的并行加载及拒绝处理 |
 | `src/pages/customPage/components/WidgetContent/Tools/RichText.tsx` | 清零存量 Strict 诊断 | 通过可擦除类型沿用现有调用契约 | 核对零 Strict 诊断、逐键配额与两档生产 Babel 输出 |
 | `src/pages/customPage/components/editWidget/button/BtnName.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/customPage/components/editWidget/filter/Preview.tsx` | 统一公开分享与移动端视觉接缝 | 沿用页面主题入口并在原组件作用域应用语义令牌和 WebView 回退 | 核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |

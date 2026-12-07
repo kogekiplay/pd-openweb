@@ -60,8 +60,7 @@ const AttachmentCon = styled.div`
   align-items: center;
   margin-right: var(--space-1);
   vertical-align: middle;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+  border-radius: var(--radius-xs);
   cursor: pointer;
   margin-bottom: 5px;
   &:hover {
@@ -75,7 +74,7 @@ const AttachmentCon = styled.div`
 const AttachmentImageCon = styled.div`
   position: relative;
   img {
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-xs);
     vertical-align: middle;
     min-width: 21px;
     object-fit: cover;
@@ -95,6 +94,7 @@ const AttachmentDoc = styled.span`
 `;
 
 const AttachmentDocFileName = styled.span`
+  min-width: 0;
   padding: 0 6px;
   &:not(.isSingleFile) {
     .name {
@@ -111,7 +111,7 @@ const AttachmentDocFileName = styled.span`
 
 const ShadowInset = styled.span`
   position: absolute;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   width: 100%;
   height: 100%;
   box-shadow: inset 0px 0px 0px 1px var(--color-overlay-ink-5);
@@ -119,7 +119,7 @@ const ShadowInset = styled.span`
 
 const ImageHoverMask = styled.span`
   position: absolute;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   width: 100%;
   height: 100%;
   background-color: var(--color-overlay-ink-5);
