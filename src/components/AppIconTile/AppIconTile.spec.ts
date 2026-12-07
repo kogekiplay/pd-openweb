@@ -1,6 +1,8 @@
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
+const { readFileSync }: typeof import('node:fs') = require('node:fs');
 const { join }: typeof import('node:path') = require('node:path');
 const { test }: typeof import('node:test') = require('node:test');
+const less: { render: (input: string) => Promise<{ css: string }> } = require('less');
 const { Window }: typeof import('happy-dom') = require('happy-dom');
 const { TinyColor }: typeof import('@ctrl/tinycolor') = require('@ctrl/tinycolor');
 const React: typeof import('react') = require('react');
@@ -168,4 +170,24 @@ test('app icon tile sizing, fallback rendering, theme updates, and shared observ
       else Reflect.deleteProperty(globalThis, name);
     }
   }
+});
+
+test('app icon tile stylesheet centers react-svg wrapper divs and inline svg/img vertically', async () => {
+  const source = readFileSync(join(__dirname, 'index.less'), 'utf8');
+  const { css } = await less.render(source);
+  assert.match(
+    css,
+    /\.pd-app-icon-tile\s*>\s*\.pd-app-icon-tile-surface\s*\{[^}]*line-height:\s*1\s*;/,
+    'surface 必须设置 line-height: 1 以保证回退 iconfont 垂直居中',
+  );
+  assert.match(
+    css,
+    /\.pd-app-icon-tile\s*>\s*\.pd-app-icon-tile-surface\s*>\s*div,\s*\.pd-app-icon-tile\s*>\s*\.pd-app-icon-tile-surface\s*>\s*div\s*>\s*div\s*\{[^}]*display:\s*flex\s*;[^}]*align-items:\s*center\s*;[^}]*justify-content:\s*center\s*;[^}]*line-height:\s*0\s*;/,
+    'react-svg 两层包装 div 必须使用 flex 居中并清零行高',
+  );
+  assert.match(
+    css,
+    /\.pd-app-icon-tile\s*>\s*\.pd-app-icon-tile-surface\s+svg,\s*\.pd-app-icon-tile\s*>\s*\.pd-app-icon-tile-surface\s+img\s*\{[^}]*display:\s*block\s*;/,
+    'svg 与 img 必须设为 display: block 以消除 inline 基线偏上间隙',
+  );
 });
