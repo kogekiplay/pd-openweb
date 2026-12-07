@@ -36,6 +36,10 @@
       border: none;
       outline: none;
       cursor: pointer;
+      &:focus-visible {
+        outline: 2px solid var(--color-primary-focus-outer);
+        outline-offset: 2px;
+      }
     }
     .btnCancel {
       background-color: transparent;
@@ -44,11 +48,12 @@
       }
     }
     .btnOk {
-      color: var(--color-white);
-      background-color: var(--color-text-disabled);
+      color: var(--color-text-disabled);
+      background-color: var(--color-background-disabled);
     }
     .btnDel {
-      background-color: var(--color-error);
+      color: var(--color-white);
+      background-color: var(--color-error-solid);
       &:hover {
         background-color: var(--color-error-hover);
       }

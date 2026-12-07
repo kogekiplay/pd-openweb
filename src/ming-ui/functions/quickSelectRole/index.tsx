@@ -35,9 +35,6 @@ const RoleSelectWrap = styled.div`
       transform: rotate(-90deg);
       transform-origin: center center;
       transition: none;
-      -webkit-transform: rotate(-90deg);
-      -webkit-transform-origin: center center;
-      -webkit-transition: none;
     }
     &:hover {
       background: var(--color-background-hover);

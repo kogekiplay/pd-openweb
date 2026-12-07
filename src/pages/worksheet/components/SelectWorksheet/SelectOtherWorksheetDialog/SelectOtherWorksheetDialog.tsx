@@ -1,3 +1,32 @@
+import type { ReactNode } from 'react';
+
+interface WorksheetChoice {
+  text?: string | undefined;
+  value?: string | undefined;
+}
+interface SelectOtherWorksheetState {
+  myApps: WorksheetChoice[];
+  worksheetsOfSelectedApp: WorksheetChoice[];
+  selectedAppId?: string | undefined;
+  selectedWorksheetId?: string | undefined;
+}
+interface SelectOtherWorksheetProps {
+  projectId?: string | undefined;
+  currentAppId?: string | undefined;
+  selectedAppId?: string | undefined;
+  selectedWorksheetId?: string | undefined;
+  worksheetType?: number | undefined;
+  visible?: boolean | undefined;
+  className?: string | undefined;
+  onlyApp?: boolean | undefined;
+  title?: ReactNode;
+  description?: ReactNode;
+  hideAppLabel?: boolean | undefined;
+  disabled?: boolean | undefined;
+  onHide: (...args: any[]) => void;
+  onOk: (...args: any[]) => void;
+}
+
 import { Component } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -8,7 +37,7 @@ import syncTaskApi from 'src/pages/integration/api/syncTask';
 import { canEditApp } from 'src/pages/worksheet/redux/actions/util';
 import './SelectOtherWorksheetDialog.less';
 
-export default class extends Component<any, any> {
+export default class extends Component<SelectOtherWorksheetProps, SelectOtherWorksheetState> {
   static override propTypes = {
     projectId: PropTypes.string,
     worksheetType: PropTypes.number, // 工作表类型 0: 工作表 1: 自定义页面 2: 聚合表
@@ -22,7 +51,7 @@ export default class extends Component<any, any> {
     description: PropTypes.string, // 描述
     hideAppLabel: PropTypes.bool, // 隐藏应用标题
   };
-  constructor(props) {
+  constructor(props: SelectOtherWorksheetProps) {
     super(props);
     this.state = {
       myApps: [],
@@ -34,14 +63,14 @@ export default class extends Component<any, any> {
   override componentDidMount() {
     const { projectId, currentAppId } = this.props;
     homeAppAjax.getAllHomeApp().then(data => {
-      let apps = [];
+      let apps: NonNullable<Awaited<ReturnType<typeof homeAppAjax.getAllHomeApp>>['aloneApps']> = [];
 
       if (projectId) {
         apps = _.flatten(
-          data.validProject.filter(project => project.projectId === projectId).map(project => project.projectApps),
-        ).concat(data.externalApps.filter(app => app.projectId === projectId));
+          data.validProject!.filter(project => project.projectId === projectId).map(project => project.projectApps),
+        ).concat(data.externalApps!.filter(app => app.projectId === projectId)) as typeof apps;
       } else {
-        apps = data.aloneApps;
+        apps = data.aloneApps!;
       }
 
       this.setState({
@@ -67,7 +96,7 @@ export default class extends Component<any, any> {
         .then(data => {
           this.setState({
             worksheetsOfSelectedApp: data.content
-              .filter(o => o.aggTableTaskStatus !== 0)
+              .filter((o: { aggTableTaskStatus?: number }) => o.aggTableTaskStatus !== 0)
               .map(({ name, worksheetId }: { name?: string; worksheetId?: string; [key: string]: any }) => ({ text: name, value: worksheetId })),
           });
         });
@@ -117,7 +146,7 @@ export default class extends Component<any, any> {
               data={myApps}
               onChange={value => {
                 this.setState({ selectedAppId: value, selectedWorksheetId: undefined });
-                !onlyApp && this.loadWorksheetsOfApp(value);
+                !onlyApp && this.loadWorksheetsOfApp(value!);
               }}
             />
           </div>
@@ -170,7 +199,7 @@ export default class extends Component<any, any> {
                 selectedWrorkesheet && {
                   workSheetName: selectedWrorkesheet.text,
                   workSheetId: selectedWrorkesheet.value,
-                  appName: myApps.find(item => item.value === selectedAppId).text,
+                  appName: myApps.find(item => item.value === selectedAppId)!.text,
                 },
               );
               onHide();

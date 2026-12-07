@@ -7,6 +7,9 @@ import ThirdAppGroup from './ThirdAppGroup';
 import './index.less';
 
 export default class ThirdPartyApp extends Component<any, any> {
+  private lifetime: object | undefined;
+  private listRequest = 0;
+
   static override propTypes = {
     onCancel: func,
   };
@@ -16,20 +19,41 @@ export default class ThirdPartyApp extends Component<any, any> {
   override state = {
     data: {},
     isLoading: true,
+    hasError: false,
   };
   override componentDidMount() {
-    this.getData();
+    this.lifetime = {};
+    void this.getData();
   }
-  getData = () => {
-    api.getAccountApps().then(({ data }) => {
-      this.setState({ data, isLoading: false });
-    });
+  override componentWillUnmount() {
+    this.lifetime = undefined;
+    this.listRequest += 1;
+  }
+  getData = async () => {
+    if (!this.lifetime) return;
+    const request = ++this.listRequest;
+    this.setState({ isLoading: true, hasError: false });
+
+    try {
+      const { data } = await api.getAccountApps();
+      if (request === this.listRequest) this.setState({ data, isLoading: false });
+    } catch {
+      if (request === this.listRequest) this.setState({ isLoading: false, hasError: true });
+    }
   };
 
-  handleSetTopClick = (isTop, para) => {
-    api.updateAccountAppTop({ isTop, apps: [para] }).then(res => {
-      if (res) this.getData();
-    });
+  handleSetTopClick = async (isTop, para) => {
+    const lifetime = this.lifetime;
+    if (!lifetime) return;
+    const request = this.listRequest;
+    try {
+      const res = await api.updateAccountAppTop({ isTop, apps: [para] });
+      if (res && lifetime === this.lifetime) void this.getData();
+    } catch {
+      if (lifetime === this.lifetime && request === this.listRequest) {
+        this.setState({ isLoading: false, hasError: true });
+      }
+    }
   };
 
   renderApps = () => {
@@ -61,7 +85,7 @@ export default class ThirdPartyApp extends Component<any, any> {
 
   override render() {
     const { onCancel } = this.props;
-    const { isLoading } = this.state;
+    const { isLoading, hasError } = this.state;
     return (
       <Dialog
         visible
@@ -74,7 +98,19 @@ export default class ThirdPartyApp extends Component<any, any> {
         footer={null}
         onCancel={onCancel}
       >
-        {isLoading ? <LoadDiv className="mTop10" /> : <div className="thirdAppWrap">{this.renderApps()}</div>}
+        {isLoading ? (
+          <LoadDiv className="mTop10" />
+        ) : (
+          <div className="thirdAppWrap">
+            {hasError ? (
+              <button type="button" className="Hand" onClick={this.getData}>
+                {_l('加载失败，点击重试')}
+              </button>
+            ) : (
+              this.renderApps()
+            )}
+          </div>
+        )}
       </Dialog>
     );
   }

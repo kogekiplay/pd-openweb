@@ -11,7 +11,11 @@ import { pathCompletion } from 'src/utils/common';
 import Config from '../../../config';
 import './style.less';
 
-let UpgradeService = class UpgradeService extends Component<any, any> {
+type UpgradeVersion = { name: string; versionIdV2: string };
+
+let UpgradeService = class UpgradeService extends (Component as unknown as new (
+  props?: Record<string, ApiPayload>,
+) => Component<any, any>) {
   constructor() {
     super();
     Config.setPageTitle(_l('升级产品'));
@@ -54,13 +58,13 @@ let UpgradeService = class UpgradeService extends Component<any, any> {
       })
       .then(data => {
         if (data) {
-          const { vertionType } = _.get(this.props, 'match.params') || {};
+          const { vertionType } = (_.get(this.props, 'match.params') || {}) as { vertionType?: string };
 
           if (data.versions && _.isArray(data.versions) && data.versions.length > 0) {
             const versionId =
               vertionType &&
               _.includes(
-                data.versions.map(it => it.versionIdV2),
+                data.versions.map((it: UpgradeVersion) => it.versionIdV2),
                 vertionType,
               )
                 ? vertionType
@@ -83,11 +87,11 @@ let UpgradeService = class UpgradeService extends Component<any, any> {
   } // 版本费用
 
   getUpgradeOrderPrice() {
-    if (!this.state.versionId) return false;
+    if (!(this.state as { versionId: string | null }).versionId) return false;
     orderController
       .getUpgradeVersionOrderPrice({
         projectId: Config.projectId,
-        versionId: this.state.versionId,
+        versionId: (this.state as { versionId: string | null }).versionId,
       })
       .then(data => {
         if (data) {
@@ -102,12 +106,12 @@ let UpgradeService = class UpgradeService extends Component<any, any> {
   }
 
   handleBack() {
-    if (!this.props.history.go(-1)) {
+    if (!(this.props as { history: { go: (steps: number) => boolean | void } }).history.go(-1)) {
       location.href = pathCompletion(`/admin/home/${Config.projectId}`);
       return;
     }
 
-    this.props.history.go(-1);
+    (this.props as { history: { go: (steps: number) => boolean | void } }).history.go(-1);
   }
 
   setStep(step: number) {
@@ -116,13 +120,13 @@ let UpgradeService = class UpgradeService extends Component<any, any> {
     });
   }
 
-  handleCheckBox(e) {
+  handleCheckBox(e: { target: { checked: boolean } }) {
     this.setState({
       needSalesAssistance: e.target.checked,
     });
   }
 
-  handleChange(item) {
+  handleChange(item: UpgradeVersion) {
     this.setState(
       {
         versionName: item.name,
@@ -206,7 +210,7 @@ let UpgradeService = class UpgradeService extends Component<any, any> {
                 <div className="infoEdit">
                   <ul className="viewRow productList">
                     {versions.length &&
-                      versions.map(item => {
+                      versions.map((item: UpgradeVersion) => {
                         return (
                           <li
                             key={item.versionIdV2}

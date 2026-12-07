@@ -51,7 +51,7 @@ const Wrap = styled.div`
       opacity: 1;
       border-radius: var(--radius-sm);
       &.err {
-        border: 1px solid red;
+        border: 1px solid var(--color-error);
       }
     }
     .name {

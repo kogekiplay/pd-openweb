@@ -18,7 +18,27 @@ import {
 import ChooseControls from './ChooseControls';
 import { WrapDropW } from './style';
 
-export default function (props) {
+type GroupControl = {
+  type: number;
+  controlId: string;
+  controlName: string;
+  attribute?: number;
+  dataSource?: string;
+  isLimit?: boolean;
+  relationControls?: GroupControl[];
+} & Record<string, ApiPayload>;
+type AddGroupProps = {
+  sourceInfos: Array<{ worksheetId: string; controls: GroupControl[] } & Record<string, ApiPayload>>;
+  flowData: Parameters<typeof getNodeInfo>[0];
+  updateLoading?: boolean;
+  onUpdate: (
+    updates: Array<ReturnType<typeof updateConfig>>,
+    included: boolean,
+    flowData: Parameters<typeof getNodeInfo>[0],
+  ) => void;
+};
+
+export default function (props: AddGroupProps) {
   const { onUpdate, flowData, sourceInfos } = props;
   const sourceDt = getNodeInfo(flowData, 'DATASOURCE');
   const getSourceTableData = (_.get(sourceDt, 'nodeConfig.config.sourceTables') || [])[0] || {};
@@ -56,7 +76,7 @@ export default function (props) {
               sourceInfos={sourceInfos.map(o => {
                 const { appId, workSheetId, tableName } =
                   (_.get(sourceDt, 'nodeConfig.config.sourceTables') || []).find(
-                    ii => ii.workSheetId === o.worksheetId,
+                    (ii: { workSheetId: string }) => ii.workSheetId === o.worksheetId,
                   ) || {};
                 const limitNum = getLimitControlByRelativeNum(flowData);
                 return {
@@ -69,7 +89,7 @@ export default function (props) {
                           if (limitNum >= GROUPMAXBYREL && GROUPLIMITTYPES.includes(o.type)) {
                             o.isLimit = true;
                           } else {
-                            o = _.omit(o, ['isLimit']);
+                            o = _.omit(o, ['isLimit']) as GroupControl;
                           }
 
                           return o;
@@ -81,7 +101,7 @@ export default function (props) {
                   tableName: getTranslateInfo(appId, null, workSheetId).name || tableName,
                 };
               })}
-              onChange={data => {
+              onChange={(data: { control: GroupControl; childrenControl?: GroupControl }) => {
                 const { control, childrenControl } = data;
                 const workSheetId = ((_.get(sourceDt, 'nodeConfig.config.sourceTables') || [])[0] || {}).workSheetId;
                 const controlData = childrenControl ? childrenControl : control;
@@ -107,7 +127,11 @@ export default function (props) {
                   scale: 0,
                 };
                 const resultField = { ...newDt, ...getGroupInfo({ fields: [newDt] }, flowData) };
-                let groupFieldAdd = {
+                let groupFieldAdd: {
+                  fields: Array<typeof newDt>;
+                  resultField: typeof resultField;
+                  arraySplit?: boolean;
+                } = {
                   fields: [newDt],
                   resultField: setResultFieldSettingByAggFuncType(resultField),
                 };

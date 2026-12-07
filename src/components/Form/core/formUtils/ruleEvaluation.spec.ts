@@ -109,6 +109,8 @@ function load(file: string): Modules {
       dateServerZoneToAppZone: (value: unknown) => value,
     },
     'src/utils/controlCommon': {
+      transferValue: (value: unknown) => value,
+      isEnableScoreOption: () => false,
       controlState: (control: Control) => ({ visible: control.fieldPermission?.[0] !== '0' }),
       isSheetDisplay: () => false,
       isEmptyValue: (value: unknown) => value === '' || value === null || value === undefined,
@@ -123,6 +125,7 @@ function load(file: string): Modules {
       }),
     },
     'src/utils/control': {
+      formatColumnToText: (control: Control) => control.value,
       controlState: (control: Control) => ({ visible: control.fieldPermission?.[0] !== '0' }),
       isSheetDisplay: () => false,
       isRelateRecordTableControl: () => false,
@@ -131,13 +134,8 @@ function load(file: string): Modules {
       getSwitchItemNames: () => [],
       toFixed: (value: number, dot?: number) => Number(value).toFixed(dot || 0),
     },
-    'src/utils/record': { filterEmptyChildTableRows: (rows: unknown[]) => rows },
+    'src/utils/recordRead': { filterEmptyChildTableRows: (rows: unknown[]) => rows },
     'ming-ui/components/PhoneNumberInput/util': { telIsValidNumber: () => true },
-    'src/pages/widgetConfig/util/data.js': { formatColumnToText: (control: Control) => control.value },
-    'src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/util': {
-      transferValue: (value: unknown) => value,
-      isEnableScoreOption: () => false,
-    },
     'src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/exec': {},
     'src/pages/worksheet/components/WorksheetRecordLog/enum.js': { WFSTATUS_OPTIONS: [] },
     'worksheet/constants/enum': { RELATE_RECORD_SHOW_TYPE: { CARD: 3 } },

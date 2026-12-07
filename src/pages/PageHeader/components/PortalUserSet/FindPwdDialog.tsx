@@ -78,13 +78,11 @@ const AccountWrap = styled.div`
       &.btnEnabled {
         background-color: var(--color-primary);
         cursor: pointer;
-        -webkit-transition: background-color 0.5s;
         transition: background-color 0.5s;
       }
 
       &.btnEnabled:hover {
         background-color: var(--color-primary-dark);
-        -webkit-transition: background-color 0.5s;
         transition: background-color 0.5s;
       }
       &.btnDisabled {

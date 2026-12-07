@@ -10,7 +10,7 @@ import { getFilter } from 'worksheet/common/WorkSheetFilter/util';
 import type { SetRowsFromStaticRowsParams } from 'worksheet/components/ChildTable/redux/actions';
 import { RELATE_RECORD_SHOW_TYPE, SYSTEM_CONTROLS } from 'worksheet/constants/enum';
 import { SYSTEM_CONTROL_WITH_UAID } from 'src/pages/widgetConfig/config/widget';
-import { formatColumnToText } from 'src/pages/widgetConfig/util/data.js';
+import { formatColumnToText } from 'src/utils/control';
 import { browserIsMobile } from 'src/utils/common';
 import {
   checkCellIsEmpty,
@@ -25,7 +25,7 @@ import {
 import { getDatePickerConfigs } from 'src/utils/controlCommon';
 import type { RecordRow } from 'src/utils/controlTypes';
 import { compatibleMDJS, getCurrentProject } from 'src/utils/project';
-import { filterEmptyChildTableRows } from 'src/utils/record';
+import { filterEmptyChildTableRows } from 'src/utils/recordRead';
 import {
   isChildTableAction,
   isChildTableStore,

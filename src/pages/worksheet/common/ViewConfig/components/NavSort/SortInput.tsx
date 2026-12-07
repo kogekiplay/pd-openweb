@@ -1,5 +1,6 @@
 import { useSetState } from 'react-use';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { SYSTEM_CONTROLS } from 'worksheet/constants/enum';
 import { EditInfo, SettingItem } from 'src/pages/widgetConfig/styled/index.js';
 import { getAdvanceSetting } from 'src/pages/widgetConfig/util/index.js';
@@ -61,11 +62,11 @@ export default function (props: SortInputProps) {
               e.stopPropagation();
             }}
           >
-            <i className="icon-cancel Hand"></i>
+            <Icon icon="cancel" className="Hand" />
           </div>
         )}
         <div className="edit">
-          <i className="icon-edit"></i>
+          <Icon icon="edit" />
         </div>
       </EditInfo>
       {sortVisible && (

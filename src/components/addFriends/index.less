@@ -209,10 +209,14 @@
           align-self: center;
           border-radius: 50%;
           padding: 3px;
-          background: var(--color-text-placeholder);
-          color: var(--color-white);
+          background: var(--color-overlay-ink-12);
+          color: var(--color-text-secondary);
           position: absolute;
           right: 10px;
+          &:hover {
+            background: var(--color-overlay-ink-20);
+            color: var(--color-text-primary);
+          }
         }
       }
 
@@ -323,7 +327,7 @@
         opacity: 1;
         border-radius: var(--radius-sm);
         &.err {
-          border: 1px solid red;
+          border: 1px solid var(--color-error);
         }
       }
       .del {

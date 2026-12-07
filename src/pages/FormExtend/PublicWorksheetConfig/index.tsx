@@ -13,7 +13,15 @@ import { getDisabledControls, isDisplayPromptText, renderLimitInfo } from '../ut
 import ConfigPanel from './ConfigPanel';
 import PublicWorksheetConfigForm from './PublicWorksheetConfigForm';
 
-function PublicWorksheetConfig(props) {
+type WorksheetControl = { controlId: string; type?: number; sectionId?: string } & Record<string, ApiPayload>;
+type PublicWorksheetConfigProps = {
+  worksheetId?: string | undefined;
+  projectId?: string | undefined;
+  originalControls: WorksheetControl[];
+  hidedControlIds: ApiPayload[];
+} & Record<string, ApiPayload>;
+
+function PublicWorksheetConfig(props: ApiPayload) {
   const {
     worksheetId,
     worksheetInfo,
@@ -27,7 +35,7 @@ function PublicWorksheetConfig(props) {
     hidedControlIds,
     hideControl,
     projectId,
-  } = props;
+  } = props as PublicWorksheetConfigProps;
   const [formVisible, setFormVisible] = useState(/detail/.test(location.hash));
   const enabled = worksheetInfo.visibleType === VISIBLE_TYPE.PUBLIC;
 
@@ -49,8 +57,8 @@ function PublicWorksheetConfig(props) {
   const onHideControl = (controlId: string) => {
     const disabledControlIds = getDisabledControls(originalControls, worksheetSettings);
     const needHidedControlIds = hidedControlIds.concat(disabledControlIds);
-    const curControl = originalControls.filter(item => item.controlId === controlId)[0] || {};
-    let sectionList = [];
+    const curControl = originalControls.filter(item => item.controlId === controlId)[0] || ({} as WorksheetControl);
+    let sectionList: WorksheetControl[] = [];
 
     if (curControl.type === 52) {
       sectionList = originalControls.filter(
@@ -60,13 +68,14 @@ function PublicWorksheetConfig(props) {
       hideControl(updateControls.map(item => item.controlId));
     } else {
       if (curControl.sectionId) {
-        const tabControl = originalControls.filter(item => item.controlId === curControl.sectionId)[0] || {};
+        const tabControl =
+          originalControls.filter(item => item.controlId === curControl.sectionId)[0] || ({} as WorksheetControl);
         const showTabSectionList = originalControls.filter(
           item => item.sectionId === tabControl.controlId && !_.find(needHidedControlIds, id => id === item.controlId),
         );
         let needHideIds = [controlId];
 
-        if (showTabSectionList.length === 1 && showTabSectionList[0].controlId === controlId) {
+        if (showTabSectionList.length === 1 && showTabSectionList[0]!.controlId === controlId) {
           //取消勾选标签页内最后一个字段，则取消勾选标签页
           needHideIds = [controlId, tabControl.controlId];
         }
@@ -180,6 +189,7 @@ const mapStateToProps = (state: RootState) => ({
     'hidedControlIds',
   ]),
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: Parameters<typeof bindActionCreators>[1]) =>
+  bindActionCreators(actions, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(PublicWorksheetConfig);

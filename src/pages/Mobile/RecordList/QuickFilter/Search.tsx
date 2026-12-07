@@ -17,7 +17,7 @@ const SearchRowsWrapper = styled.div`
   border-radius: var(--radius-pill);
   padding: 2px 3px 2px 10px;
   input {
-    height: 32px;
+    height: 36px;
   }
   .cuttingLine {
     height: 16px;

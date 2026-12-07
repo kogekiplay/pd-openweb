@@ -1,13 +1,25 @@
+type TriggerCondition = Record<string, unknown>;
+interface ConditionGroup {
+  conditions: TriggerCondition[][];
+  spliceType: number;
+}
+interface TriggerConditionProps {
+  data: any;
+  openNewFilter?: boolean | undefined;
+  updateSource: (data: any) => void;
+  [key: string]: any;
+}
+
 import { Fragment } from 'react';
 import Condition from './Condition';
 import './index.less';
 
-export default props => {
-  const updateConditions = (conditions, i) => {
+export default (props: TriggerConditionProps) => {
+  const updateConditions = (conditions: TriggerCondition[][], i: number) => {
     let newData;
 
     if (conditions.length) {
-      newData = props.data.map((item, index: number) => {
+      newData = (props.data as ConditionGroup[]).map((item, index: number) => {
         if (i === index) {
           item.conditions = conditions;
         }
@@ -15,29 +27,29 @@ export default props => {
         return item;
       });
     } else {
-      newData = props.data.filter((_item, index: number) => i !== index);
+      newData = (props.data as ConditionGroup[]).filter((_item, index: number) => i !== index);
     }
 
     props.updateSource(newData);
   };
 
   if (props.openNewFilter) {
-    return props.data.map((item, i) => (
+    return (props.data as ConditionGroup[]).map((item, i) => (
       <Fragment key={i}>
         <Condition
           {...props}
           data={item.conditions}
-          updateSource={conditions => updateConditions(conditions, i)}
+          updateSource={(conditions: TriggerCondition[][]) => updateConditions(conditions, i)}
           isLast={i === props.data.length - 1}
           addConditions={() =>
-            props.updateSource(props.data.concat({ conditions: [[{}]], spliceType: props.data[0].spliceType }))
+            props.updateSource(props.data.concat({ conditions: [[{}]], spliceType: props.data[0]!.spliceType }))
           }
         />
 
         {i !== props.data.length - 1 && (
           <div className="flowDetailTrigger">
             <div className="Font14 triggerConditionSplit mTop15">
-              <span>{props.data[0].spliceType === 1 ? _l('且') : _l('或')}</span>
+              <span>{props.data[0]!.spliceType === 1 ? _l('且') : _l('或')}</span>
             </div>
           </div>
         )}

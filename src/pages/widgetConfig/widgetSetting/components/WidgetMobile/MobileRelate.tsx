@@ -11,13 +11,13 @@ import type { FormControl } from 'src/utils/controlTypes';
 const TEXT_TYPE_CONTROL = [2, 3, 4, 5, 7, 32, 33];
 
 // 移动端设置
-export default function WidgetRelate(props) {
+export default function WidgetRelate(props: { data: FormControl; onChange: (value: FormControl) => void; from?: string | undefined; globalSheetInfo?: unknown }) {
   const { data, onChange } = props;
-  const { strDefault, relationControls = [] }: { relationControls: FormControl[]; [key: string]: any } = data;
+  const { strDefault, relationControls = [] }: { relationControls?: FormControl[] | undefined; strDefault?: string | undefined } = data;
   let { dismanual = 0, scanlink = '1', scancontrol = '1', scancontrolid } = getAdvanceSetting(data);
-  const [, disableAlbum, onlyRelateByScanCode] = strDefault.split('');
+  const [, disableAlbum, onlyRelateByScanCode] = strDefault!.split('');
 
-  const scanControls = formatControlsToDropdown(relationControls.filter(item => TEXT_TYPE_CONTROL.includes(item.type)));
+  const scanControls = formatControlsToDropdown(relationControls.filter(item => TEXT_TYPE_CONTROL.includes(item.type!)));
   const isScanControlDelete = scancontrolid && _.find(scanControls, s => s.value === scancontrolid) === -1;
 
   return (
@@ -34,7 +34,7 @@ export default function WidgetRelate(props) {
         </div>
         <Checkbox
           size="small"
-          checked={!!+onlyRelateByScanCode}
+          checked={!!+onlyRelateByScanCode!}
           onClick={(checked: boolean) =>
             onChange({
               ...handleAdvancedSettingChange(data, { scancontrolid: checked ? '' : scancontrolid }),
@@ -42,13 +42,13 @@ export default function WidgetRelate(props) {
                 config: strDefault,
                 value: +!checked,
                 index: 2,
-              }),
+              } as { config: string; value: string | number; index: number }),
             })
           }
           text={_l('扫码添加关联')}
         />
       </SettingItem>
-      {!!+onlyRelateByScanCode && (
+      {!!+onlyRelateByScanCode! && (
         <Fragment>
           <SettingItem>
             <div className="settingItemTitle" style={{ fontWeight: 'normal' }}>
@@ -109,20 +109,20 @@ export default function WidgetRelate(props) {
             <div className="labelWrap">
               <Checkbox
                 size="small"
-                checked={!!+disableAlbum}
+                checked={!!+disableAlbum!}
                 onClick={(checked: boolean) =>
                   onChange({
                     strDefault: updateConfig({
                       config: strDefault,
                       value: +!checked,
                       index: 1,
-                    }),
+                    } as { config: string; value: string | number; index: number }),
                   })
                 }
                 text={_l('禁用相册')}
               />
             </div>
-            <SheetDealDataType {...props} />
+            <SheetDealDataType {...(props as typeof props & { data: FormControl & { type: number } })} />
           </SettingItem>
         </Fragment>
       )}

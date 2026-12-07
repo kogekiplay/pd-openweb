@@ -1,3 +1,14 @@
+import type { RecordRow } from 'src/utils/controlTypes';
+
+interface SecondGroupProps {
+  items: (RecordRow & { _originIndex: number })[];
+  list: { key: string };
+  viewData: { key: string }[];
+  viewControl: string;
+  secondGroupOpt: { key: string };
+  [key: string]: any;
+}
+
 import { useState } from 'react';
 import { useDrop } from 'react-dnd';
 import _ from 'lodash';
@@ -8,7 +19,7 @@ import { ITEM_TYPE } from '../config';
 import { getFirstGroupDefaultValue, getSecondGroupDefaultValue, isShowAddRecord } from '../util';
 import { parseGroupsByOptions } from './core/util';
 
-const SecondGroupItem = props => {
+const SecondGroupItem = (props: SecondGroupProps) => {
   const {
     items,
     list,
@@ -38,7 +49,7 @@ const SecondGroupItem = props => {
     firstGroupValue: '',
     secondGroupValue: '',
   });
-  const [curList, setCurList] = useState({});
+  const [curList, setCurList] = useState<{ key?: string }>({});
   const [{ isOver, dragItem }, drop] = useDrop<any, any, any>({
     accept: ITEM_TYPE.RECORD,
     drop() {
@@ -62,7 +73,7 @@ const SecondGroupItem = props => {
     return defaultValue;
   };
 
-  const handleAddRecord = opt => {
+  const handleAddRecord = (opt: { key: string }) => {
     const firstGroupValue = getFirstGroupDefaultValue(list, boardData);
     const secondGroupValue = getSecondGroupDefaultValue(control, opt);
     setGroupDefaultValue({
@@ -92,7 +103,7 @@ const SecondGroupItem = props => {
             viewControl={viewControl}
             selectControl={selectControl()}
             sheetSwitchPermit={sheetSwitchPermit}
-            updateTitleData={data => updateTitleData({ key: list.key, index: item._originIndex, data })}
+            updateTitleData={(data: RecordRow) => updateTitleData({ key: list.key, index: item._originIndex, data })}
             {..._.pick(list, ['fieldPermission'])}
             sheetButtons={sheetButtons}
             onAdd={addRecord}
@@ -113,13 +124,13 @@ const SecondGroupItem = props => {
         <NewRecord
           visible
           showFillNext
-          onAdd={record => {
+          onAdd={(record: RecordRow) => {
             let key = curList.key;
 
             // 一级分组为-1时，表示未指定，新增的数据要重新判断在哪个一级分组下
             if (key === '-1') {
               const firstGroupKeys = viewData.map(group => group.key);
-              key = firstGroupKeys.find(item => item !== '-1' && record[viewControl].includes(item)) ?? '-1';
+              key = firstGroupKeys.find(item => item !== '-1' && (record[viewControl] as string).includes(item)) ?? '-1';
             }
 
             addRecord({ item: record, key });

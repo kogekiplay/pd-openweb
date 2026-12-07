@@ -31,8 +31,8 @@ const WidgetIconStyle = styled.div`
       background: var(--color-background-hover);
     }
     &.active {
-      background: var(--color-text-tertiary);
-      color: var(--color-white);
+      background: var(--color-primary-solid);
+      color: var(--color-on-primary);
     }
   }
 `;

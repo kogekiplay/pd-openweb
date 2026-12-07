@@ -5,7 +5,7 @@ import { find, includes } from 'lodash';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { UserHead } from 'ming-ui';
+import { Icon, UserHead } from 'ming-ui';
 import CustomScore from 'src/ming-ui/components/CustomScore';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
 
@@ -196,11 +196,12 @@ export default function GroupByControl(props: GroupByControlProps) {
     <Con className={className} style={style} onClick={() => canFold && onFold(!folded)}>
       {canFold && (
         <IconWrap>
-          <i
-            className={cx('icon-arrow-down', {
+          <Icon
+            icon="arrow-down"
+            className={cx({
               folded,
             })}
-          ></i>
+          />
         </IconWrap>
       )}
       <ControlContent

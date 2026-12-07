@@ -25,10 +25,14 @@ const CardPlaceholder = styled.div`
     width: 18px;
     height: 18px;
     font-size: var(--font-lg);
-    color: var(--color-white);
+    color: var(--color-text-secondary);
     border-radius: 50%;
-    background-color: var(--color-border-hover);
+    background-color: var(--color-overlay-ink-12);
     box-shadow: var(--shadow-sm);
+    &:hover {
+      background-color: var(--color-overlay-ink-20);
+      color: var(--color-text-primary);
+    }
   }
   .fileName {
     position: absolute;

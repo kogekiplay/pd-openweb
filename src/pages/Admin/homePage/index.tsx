@@ -24,7 +24,13 @@ type HomePageData = Partial<HapApi.MD.Web.Ajax.ResultModel.Project.ProjectModel>
   allowMingoAgentCharge?: ApiPayload;
 };
 
-export default function HomePage({ match, location: routerLocation, authority }) {
+type HomePageProps = {
+  match: { params: { projectId: string } };
+  location: { hash?: string };
+  authority: number[];
+};
+
+export default function HomePage({ match, location: routerLocation, authority }: HomePageProps) {
   const { projectId } = _.get(match, 'params');
   const { companyName } = getCurrentProject(projectId);
   const [data, setData] = useSetState<HomePageData>({ basicLoading: true, hideBalance: true });
@@ -46,8 +52,8 @@ export default function HomePage({ match, location: routerLocation, authority })
   // 获取基本信息
   const getBaseData = useCallback(() => {
     return projectAjax.getProjectLicenseSupportInfo({ projectId, onlyNormal: true, onlyUsage: false }).then(res => {
-      if (!res.currentLicense.version) {
-        res.currentLicense.version = { name: _l('免费版') };
+      if (!res.currentLicense!.version) {
+        res.currentLicense!.version = { name: _l('免费版') };
       }
 
       const resData = _.omit(res, [
@@ -106,7 +112,7 @@ export default function HomePage({ match, location: routerLocation, authority })
 
   const displayPaySuccess = useCallback(() => {
     const onClose = () => {
-      location.replace(location.href.split('#')[0]);
+      location.replace(location.href.split('#')[0]!);
     };
 
     if (_.includes(routerLocation.hash, 'paySuccess')) {
@@ -182,7 +188,7 @@ export default function HomePage({ match, location: routerLocation, authority })
           'allowMingoAgentCharge',
         ])}
         onClose={() => setData({ balanceManageVisible: false })}
-        onChange={value => setData(value)}
+        onChange={(value: Partial<HomePageData>) => setData(value)}
       />
     </HomePageWrap>
   );

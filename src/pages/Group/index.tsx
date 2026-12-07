@@ -11,7 +11,7 @@ import { getRequest } from 'src/utils/common';
 import './index.less';
 
 export default class GroupValidate extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: Record<string, ApiPayload>) {
     super(props);
     this.state = {
       loading: true,
@@ -19,7 +19,7 @@ export default class GroupValidate extends React.Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Readonly<typeof this.props>) {
     if (!shallowEqual(prevProps, this.props)) {
       this.init(_.get(this.props, 'location.search'));
     }
@@ -29,7 +29,7 @@ export default class GroupValidate extends React.Component<any, any> {
     this.init();
   }
 
-  init(search?) {
+  init(search?: string) {
     const request = getRequest(search);
     const { gID } = request;
 
@@ -40,7 +40,7 @@ export default class GroupValidate extends React.Component<any, any> {
     }
   }
 
-  validateUserJoinGroup(id) {
+  validateUserJoinGroup(id: string | Array<string | null>) {
     groupController
       .valideUserJoinGroup({
         groupId: id,
@@ -53,7 +53,7 @@ export default class GroupValidate extends React.Component<any, any> {
   }
 
   handleOpenChat = () => {
-    const { groupId } = this.state.result;
+    const { groupId } = (this.state as { result: { groupId: string } }).result;
     groupController
       .valideUserJoinGroup({
         groupId,
@@ -73,7 +73,7 @@ export default class GroupValidate extends React.Component<any, any> {
   };
 
   handleOpenFeed = () => {
-    const { groupId } = this.state.result;
+    const { groupId } = (this.state as { result: { groupId: string } }).result;
 
     navigateTo(`/feed?groupId=${groupId}`);
   };

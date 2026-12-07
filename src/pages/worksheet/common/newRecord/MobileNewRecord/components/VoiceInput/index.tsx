@@ -1,3 +1,14 @@
+import type { ChangeEvent } from 'react';
+
+interface VoiceInputState {
+  step: string;
+  text: string;
+  loading: boolean;
+  onStart: () => void;
+  onReset: () => void;
+  onGenerateRecord: (value: { text: string }) => void;
+}
+
 import { forwardRef, Fragment, memo, useEffect, useImperativeHandle, useState } from 'react';
 import cx from 'classnames';
 import { VOICE_STEP } from '../../core/config';
@@ -6,7 +17,7 @@ import { useVoice } from '../VoiceProvider';
 import VoiceToText from '../VoiceToText';
 
 const VoiceInput = forwardRef((_props, ref) => {
-  const { step, text, loading, onStart, onReset, onGenerateRecord } = useVoice();
+  const { step, text, loading, onStart, onReset, onGenerateRecord } = useVoice() as VoiceInputState;
 
   const [visible, setVisible] = useState(false);
   const [value, setValue] = useState('');
@@ -21,7 +32,7 @@ const VoiceInput = forwardRef((_props, ref) => {
     setValue(text);
   }, [text]);
 
-  const manualChangeText = e => {
+  const manualChangeText = (e: ChangeEvent<HTMLTextAreaElement>) => {
     setValue(e.target.value);
   };
 

@@ -1,3 +1,21 @@
+interface ProcessSummary {
+  createdDate?: string | undefined;
+  id?: string | undefined;
+  enabled?: boolean | undefined;
+  isLock?: boolean | undefined;
+  publishStatus?: number | undefined;
+  lastModifiedDate?: string | undefined;
+  processList?: ProcessSummary[] | undefined;
+}
+interface PublishProps {
+  disabled?: boolean | undefined;
+  showTime?: boolean | undefined;
+  showCreateTime?: boolean | undefined;
+  item: ProcessSummary;
+  list: ProcessSummary[];
+  updateSource: (list: ProcessSummary[]) => void;
+}
+
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -14,7 +32,7 @@ const publishStatus2Text: Record<number, string> = {
   3: _l('关闭%03055'),
 };
 
-export default class PublishBtn extends Component<any, any> {
+export default class PublishBtn extends Component<PublishProps, any> {
   override state = {
     publishing: false,
     publishData: {},
@@ -104,7 +122,7 @@ export default class PublishBtn extends Component<any, any> {
             ) : (
               <span
                 className={cx('mLeft10 Font12', item.publishStatus === 1 ? 'colorPrimary' : 'textSecondary')}
-              >{`${createTimeSpan(item.lastModifiedDate, 2)} ${publishStatus2Text[item.publishStatus]}`}</span>
+              >{`${createTimeSpan(item.lastModifiedDate, 2)} ${publishStatus2Text[item.publishStatus!]}`}</span>
             )}
           </Fragment>
         )}

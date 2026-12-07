@@ -9,6 +9,14 @@ import { APP_ROLE_TYPE } from 'src/pages/worksheet/constants/enum';
 import { navigateTo } from 'src/router/navigateTo';
 import { getTranslateInfo } from 'src/utils/app';
 
+type RoleOptionProps = {
+  setQuickTag: (patch: { roleId: string; tab: 'user' | 'roleSet' }) => void;
+  onChange: (patch: { roleId: string }) => void;
+  exitRole: (roleId: string) => void;
+  delDialog: (role: ApiPayload) => void;
+  roleList: Array<{ roleId: string } & Record<string, ApiPayload>>;
+};
+
 export default class ItemCon extends React.Component<any, any> {
   override render() {
     const {
@@ -53,8 +61,8 @@ export default class ItemCon extends React.Component<any, any> {
           Relative: roleId !== data.roleId,
         })}
         onClick={() => {
-          this.props.setQuickTag({ roleId: data.roleId, tab: 'user' });
-          this.props.onChange({
+          (this.props as RoleOptionProps).setQuickTag({ roleId: data.roleId, tab: 'user' });
+          (this.props as RoleOptionProps).onChange({
             roleId: data.roleId,
           });
           navigateTo(`/app/${appId}/role`);
@@ -94,16 +102,18 @@ export default class ItemCon extends React.Component<any, any> {
                     buttonType: 'danger',
                     description: _l('离开所有角色后你将不能访问此应用'),
                     onOk: () => {
-                      this.props.exitRole(data.roleId);
+                      (this.props as RoleOptionProps).exitRole(data.roleId);
                     },
                   });
                 } else if (it.value === 1) {
-                  this.props.setQuickTag({ roleId: data.roleId, tab: 'roleSet' });
+                  (this.props as RoleOptionProps).setQuickTag({ roleId: data.roleId, tab: 'roleSet' });
                 } else if (it.value === 'copyId') {
                   const copied = await copy(data.roleId).catch(() => false);
                   alert(copied ? _l('复制成功') : _l('复制失败'), copied ? 1 : 2);
                 } else if (it.value === 2) {
-                  this.props.delDialog(this.props.roleList.find(it => it.roleId === data.roleId));
+                  (this.props as RoleOptionProps).delDialog(
+                    (this.props as RoleOptionProps).roleList.find(it => it.roleId === data.roleId),
+                  );
                 }
               }}
             />

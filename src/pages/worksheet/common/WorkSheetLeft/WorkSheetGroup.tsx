@@ -1,3 +1,27 @@
+import type { CSSProperties } from 'react';
+
+interface WorkSheetGroupItem {
+  workSheetId: string;
+  workSheetName?: string | undefined;
+  status: number;
+  type: number;
+  navigateHide?: boolean | undefined;
+}
+interface WorkSheetGroupProps {
+  appItem: WorkSheetGroupItem & {
+    icon?: string | undefined;
+    iconUrl?: string | undefined;
+    layerIndex: number;
+    firstGroupIndex?: number | undefined;
+    items?: WorkSheetGroupItem[] | undefined;
+  };
+  appPkg: any;
+  sheetListVisible: boolean;
+  isCharge?: boolean | undefined;
+  activeSheetId?: string | undefined;
+  [key: string]: any;
+}
+
 import { Fragment, useEffect, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -12,7 +36,7 @@ import MoreOperation from './MoreOperation';
 import WorkSheetItem, { convertColor } from './WorkSheetItem';
 import useGroupHeight from './useGroupHeight';
 
-export default function WorkSheetGroup(props) {
+export default function WorkSheetGroup(props: WorkSheetGroupProps) {
   const { appItem, ...otherProps } = props;
   const { sheetListVisible, isCharge, activeSheetId, appPkg } = otherProps;
   const { workSheetId, icon, iconUrl, status, layerIndex, items = [] } = appItem;
@@ -131,7 +155,7 @@ export default function WorkSheetGroup(props) {
           className={cx('workSheetItem flexRow workSheetGroup', `workSheetItem-${workSheetId}`)}
           onClick={e => {
             if (sheetListVisible) {
-              if (shouldToggleGroupOnClick(e.target, e.currentTarget)) {
+              if (shouldToggleGroupOnClick(e.target, e.currentTarget as unknown as Parameters<typeof shouldToggleGroupOnClick>[1])) {
                 if (!childrenVisible) {
                   localStorage.setItem(childrenOpenKey, '1');
                 } else {
@@ -144,7 +168,7 @@ export default function WorkSheetGroup(props) {
             }
           }}
           style={{
-            backgroundColor: isActive && bgColor(),
+            backgroundColor: (isActive && bgColor()) as CSSProperties['backgroundColor'],
           }}
         >
           <div className="NoUnderline valignWrapper h100 nameWrap">

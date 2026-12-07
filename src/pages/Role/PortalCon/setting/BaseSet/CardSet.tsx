@@ -2,7 +2,10 @@ import React from 'react';
 import { Select } from 'antd';
 import cx from 'classnames';
 
-export default function (props) {
+export default function (props: {
+  businessCardOption: Array<{ value: string; label: string }>;
+  [key: string]: ApiPayload;
+}) {
   const { onChangePortalSet, externalControls, internalControls, businessCardOption, portalSetModel } = props;
 
   const renderSelectOptions = () => {

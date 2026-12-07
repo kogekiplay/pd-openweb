@@ -4,6 +4,7 @@ import settingGroup from 'src/pages/Group/settingGroup';
 import { closeGroup, openGroup } from '../api';
 import { config } from '../config';
 import type { AddressBookGroupDetail, AddressBookSettingResult, AddressBookGroupPatch } from '../types';
+import { parseDefaultGroupAvatarTone } from '../../../utils/group';
 import { pathCompletion } from 'src/utils/common';
 
 interface GroupDetailProps {
@@ -83,18 +84,28 @@ export default class GroupDetail extends React.Component<GroupDetailProps> {
     const {
       group: { avatar, name, groupId, isOpen },
     } = this.props as { group: AddressBookGroupDetail };
+    const groupTone = parseDefaultGroupAvatarTone(avatar, groupId);
+    const renderGroupAvatar = (disabled: boolean) =>
+      groupTone !== null ? (
+        <div
+          className={disabled ? 'detail-header-avatar ChatGroupDefaultAvatar disabled' : 'detail-header-avatar ChatGroupDefaultAvatar'}
+          data-group-tone={groupTone}
+        />
+      ) : (
+        <img src={avatar as string} className={disabled ? 'detail-header-avatar disabled' : 'detail-header-avatar'} />
+      );
     return (
       <React.Fragment>
         {isOpen === false ? (
           <div className="detail-header">
-            <img src={avatar as string} className="detail-header-avatar disabled" />
+            {renderGroupAvatar(true)}
             <div className="detail-header-info textDisabled">
               <div className="Font18 clearfix">{name}</div>
             </div>
           </div>
         ) : (
           <div className="detail-header">
-            <img src={avatar as string} className="detail-header-avatar" />
+            {renderGroupAvatar(false)}
             <div className="detail-header-info">
               <div className="Font18 clearfix">
                 {name}

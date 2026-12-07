@@ -508,18 +508,24 @@ async function verifyDesktopAsyncSplit(optimization: NonNullable<import('webpack
       optimization: { ...optimization, minimize: false },
     });
     const initial = compilation.entrypoints.get('desktop');
-    const deferredAntd = compilation.namedChunks.get('async-antd-table-steps');
-    assert.ok(initial && deferredAntd);
-    assert.ok(!initial.chunks.includes(deferredAntd));
-    const deferredModules = chunkModules(compilation, deferredAntd);
-    for (const name of ['table', 'steps', 'pagination', 'tree']) {
-      assert.ok([...deferredModules].some(id => id.includes(`/antd/es/${name}/`)), name);
-    }
-    for (const chunk of compilation.chunks) {
-      if (chunk !== deferredAntd) assertDisjoint(chunkModules(compilation, chunk), deferredModules, 'One Ant Design copy');
-    }
-    for (const consumer of ['admin-table', 'payment-steps']) {
-      assert.ok(compilation.namedChunkGroups.get(consumer)?.chunks.includes(deferredAntd), consumer);
+    assert.ok(initial);
+    for (const [name, consumers] of [
+      ['table', ['admin-table']],
+      ['tree', ['admin-table']],
+      ['steps', ['payment-steps']],
+      ['pagination', ['admin-table', 'payment-steps']],
+    ] as const) {
+      const matching = [...compilation.chunks].filter(chunk =>
+        [...chunkModules(compilation, chunk)].some(id => id.includes(`/antd/es/${name}/`)),
+      );
+      assert.equal(matching.length, 1, `${name} has a single factory`);
+      const [chunk] = matching;
+      assert.ok(chunk && !chunk.canBeInitial());
+      assert.deepEqual(
+        [...chunk.groupsIterable].map(group => group.name).sort(),
+        consumers,
+        name,
+      );
     }
     for (const [vendor, name] of asyncVendors) {
       const chunk = compilation.namedChunks.get(name);
@@ -686,6 +692,7 @@ async function main(): Promise<void> {
   assert.ok(vendors && typeof vendors === 'object' && typeof vendors.test === 'function');
   assert.ok(antd && typeof antd === 'object' && !(antd instanceof RegExp) && antd.test instanceof RegExp);
   assert.equal(antd.chunks, 'async');
+  assert.equal(antd.name, false);
   for (const component of ['table', 'steps', 'tree', 'pagination']) {
     const resource = `/repo/node_modules/antd/es/${component}/index.js`;
     const module = { resource } as never;

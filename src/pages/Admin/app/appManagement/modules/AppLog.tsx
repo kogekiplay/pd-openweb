@@ -33,11 +33,20 @@ const optionTypeIcon: Record<number, string> = {
   8: 'icon-restart',
 };
 
+type AppLogRow = {
+  appItem: { type: number | string; name: string };
+  message: string;
+  operator: import('src/utils/messageLinkTypes').MessageUserMention;
+  handleType: keyof typeof optionTypeIcon;
+  createTime: string;
+  appNames: string[];
+};
+
 export default class AppLog extends React.Component<any, any> {
   declare postList: ApiResult | undefined;
   declare search: HTMLInputElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: Record<string, ApiPayload>) {
     super(props);
     this.state = {
       activeTab: 'logs',
@@ -63,9 +72,9 @@ export default class AppLog extends React.Component<any, any> {
     this.getList();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Readonly<typeof this.props>) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.visible) {
+      if ((this.props as { visible?: boolean }).visible) {
         this.updateState({
           activeTab: 'logs',
           keyword: '',
@@ -116,7 +125,7 @@ export default class AppLog extends React.Component<any, any> {
     this.getList();
   }, 200);
 
-  updateState = obj => {
+  updateState = (obj: Record<string, unknown>) => {
     this.setState({ list: null, pageIndex: 1, ...obj }, this.searchDataList);
   };
 
@@ -172,7 +181,7 @@ export default class AppLog extends React.Component<any, any> {
                 popupAlign={{ points: ['tr', 'bl'], offset: [20, 5] }}
                 popup={
                   <DatePickerFilter
-                    updateData={data => {
+                    updateData={(data: { startDate: string; endDate: string }) => {
                       this.updateState({
                         datePickerVisible: false,
                         start: data.startDate,
@@ -197,7 +206,7 @@ export default class AppLog extends React.Component<any, any> {
             <Tooltip placement="top" title={_l('搜索')}>
               <span
                 className="mLeft24 Font18 hoverColorPrimaryLight textTertiary icon-search Hand"
-                onClick={() => this.setState({ searchVisible: true }, () => this.search.focus())}
+                onClick={() => this.setState({ searchVisible: true }, () => this.search!.focus())}
               ></span>
             </Tooltip>
           </div>
@@ -227,7 +236,7 @@ export default class AppLog extends React.Component<any, any> {
     );
   }
 
-  getAppNames(names = []) {
+  getAppNames(names: string[] = []) {
     return names.join('、');
   }
 
@@ -258,7 +267,7 @@ export default class AppLog extends React.Component<any, any> {
     const { list } = this.state;
     return (
       <Fragment>
-        {list.map((item, index) => {
+        {list.map((item: AppLogRow, index: number) => {
           const isAppItem = !!item.appItem;
           const message = createLinksForMessage({
             message: item.message,
@@ -298,7 +307,11 @@ export default class AppLog extends React.Component<any, any> {
       <div className="appLogContainer">
         <div className="appLogContent">
           {this.renderSearchBar(isLog)}
-          {pageIndex === 1 && loading ? <LoadDiv className="mTop15" /> : this.renderList(isLog)}
+          {pageIndex === 1 && loading ? (
+            <LoadDiv className="mTop15" />
+          ) : (
+            (this.renderList as (isLog: boolean) => React.ReactNode)(isLog)
+          )}
         </div>
       </div>
     );

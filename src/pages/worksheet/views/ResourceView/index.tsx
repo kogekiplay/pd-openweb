@@ -38,8 +38,8 @@ const BtnForSure = styled.div`
   padding: 0 var(--space-8);
   line-height: 36px;
   height: 36px;
-  color: var(--color-white);
-  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  background-color: var(--color-primary-solid);
   border-radius: var(--radius-sm);
   outline: none;
   cursor: pointer;
@@ -47,6 +47,10 @@ const BtnForSure = styled.div`
   margin-top: var(--space-8);
   box-sizing: border-box;
   display: inline-block;
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-focus-outer);
+    outline-offset: 2px;
+  }
   &.isUnAb {
     background-color: var(--color-primary-light);
     cursor: not-allowed;

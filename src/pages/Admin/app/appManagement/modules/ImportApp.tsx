@@ -267,7 +267,7 @@ export default class ImportApp extends React.Component<any, any> {
             {file.name && file.loaded === file.size && !errTip && (
               <div className="flexRow mTop16">
                 <div className="notificationIconWrap">
-                  <i className="icon-loading_button Font20 colorPrimary"></i>
+                  <Icon icon="loading_button" className="Font20 colorPrimary" />
                 </div>
                 <span className="textSecondary mLeft10">{_l('正在解析文件...')}</span>
               </div>

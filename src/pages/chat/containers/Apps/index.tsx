@@ -33,8 +33,6 @@ const AppWrap = styled.div`
     height: 12px;
     width: 4px;
     border-radius: var(--radius-sm);
-    -webkit-transform: translateY(-50%);
-    -ms-transform: translateY(-50%);
     transform: translateY(-50%);
     background: var(--color-primary);
   }

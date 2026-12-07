@@ -680,7 +680,8 @@ export const FreeTrialWrap = styled.div`
     .activeSymbolWrap {
       background: var(--color-primary) !important;
       .iconWrap {
-        background: var(--color-primary) !important;
+        background: var(--color-primary-solid) !important;
+        color: var(--color-on-primary);
       }
     }
     .symbolWrap {
@@ -699,7 +700,7 @@ export const FreeTrialWrap = styled.div`
         background: var(--color-border-secondary);
         text-align: center;
         line-height: 36px;
-        color: var(--color-white);
+        color: var(--color-text-tertiary);
         font-size: var(--font-2xl);
       }
     }

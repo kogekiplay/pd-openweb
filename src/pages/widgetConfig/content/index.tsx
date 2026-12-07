@@ -1,3 +1,16 @@
+import type { FormControl } from 'src/utils/controlTypes';
+
+interface ContentProps {
+  allControls: FormControl[];
+  globalSheetInfo?: any;
+  isRecycle?: boolean | undefined;
+  activeWidget?: FormControl | undefined;
+  setActiveWidget: (widget: FormControl) => void;
+  styleInfo?: { activeStatus?: boolean | undefined } | undefined;
+  setStyleInfo: (style: { activeStatus: boolean }) => void;
+  [key: string]: any;
+}
+
 import { useEffect } from 'react';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { DndProvider } from 'react-dnd';
@@ -17,7 +30,7 @@ const originFixedInfo = {
   settingPanelFixed: true,
 };
 
-export default function Content(props) {
+export default function Content(props: ContentProps) {
   const { globalSheetInfo = {}, isRecycle, activeWidget = {}, setActiveWidget, styleInfo = {}, setStyleInfo } = props;
   const { store: { mingoCreateWorksheetAction, mingoIsCreatingWorksheetStatus } = {} } = useGlobalStore({ optional: true }) || {};
   const [fixedInfo, setPanelFixed] = useSetState(originFixedInfo);
@@ -96,10 +109,10 @@ export default function Content(props) {
     ...fixedInfo,
     listPanelVisible: widgetVisible,
     settingPanelVisible: settingVisible,
-    setPanelVisible: value => {
+    setPanelVisible: (value: Partial<{ widgetVisible: boolean; settingVisible: boolean }>) => {
       setVisible(value);
     },
-    setPanelFixed: key => {
+    setPanelFixed: (key: keyof typeof originFixedInfo) => {
       const obj = { [key]: !fixedInfo[key] };
       setPanelFixed(obj);
       safeLocalStorageSetItem(
@@ -145,7 +158,7 @@ export default function Content(props) {
 
   const renderWidgetSetting = () => {
     function handleClose(target: EventTarget | null) {
-      const $el = $(target);
+      const $el = $(target as Element);
 
       if (
         $el &&

@@ -1,13 +1,32 @@
+import type { MouseEvent } from 'react';
+
+interface ProcessFilter {
+  type?: number | undefined;
+  resultType?: number | undefined;
+  startDate?: string | undefined;
+  endDate?: string | undefined;
+  isAsc?: boolean | undefined;
+  [key: string]: unknown;
+}
+
+interface FilterProps {
+  stateTab?: number | undefined;
+  visible?: boolean | undefined;
+  filter?: ProcessFilter | undefined;
+  handleClear: () => void;
+  handleOpen: any;
+}
+
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import { Icon } from 'ming-ui';
 import { TABS } from '../config';
 
-export default class Filter extends Component<any, any> {
+export default class Filter extends Component<FilterProps> {
   getFilterLength = () => {
     const { stateTab } = this.props;
-    const filter = {
+    const filter: ProcessFilter = {
       ...this.props.filter,
       isAsc: undefined,
     };
@@ -27,7 +46,7 @@ export default class Filter extends Component<any, any> {
 
     return _.toArray(filter).filter(item => item).length;
   };
-  handleClear = e => {
+  handleClear = (e: MouseEvent<HTMLElement>) => {
     e.stopPropagation();
     this.props.handleClear();
   };

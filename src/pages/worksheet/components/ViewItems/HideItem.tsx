@@ -1,3 +1,23 @@
+interface HiddenViewItem {
+  name?: string | undefined;
+  viewId?: string | undefined;
+  viewType?: keyof typeof VIEW_DISPLAY_TYPE | undefined;
+  advancedSetting?: { showhide?: string | undefined } | undefined;
+  deleteTime?: string | undefined;
+}
+interface HiddenViewProps {
+  appId: string;
+  item?: HiddenViewItem | undefined;
+  currentViewId?: string | undefined;
+  type?: string | undefined;
+  toView?: (() => void | Promise<void>) | undefined;
+  isCharge?: boolean | undefined;
+  updateAdvancedSetting?: ((patch: Record<string, unknown>) => void) | undefined;
+  updateViewName?: ((item: HiddenViewItem) => void) | undefined;
+  onRecycle?: ((...args: any[]) => void) | undefined;
+  [key: string]: any;
+}
+
 import { useRef, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -8,7 +28,7 @@ import { VIEW_DISPLAY_TYPE, VIEW_TYPE_ICON } from 'worksheet/constants/enum';
 import { getTranslateInfo } from 'src/utils/app';
 import SettingMenu from './SettingMenu';
 
-export default function HideItem(props) {
+export default function HideItem(props: HiddenViewProps) {
   const {
     appId,
     item = {},
@@ -37,10 +57,10 @@ export default function HideItem(props) {
         {...props}
         editName={true}
         clickEditName={clickEditName}
-        onChangeHidden={async showhiden => {
+        onChangeHidden={async (showhiden: string) => {
           setVisible(false);
-          await toView();
-          updateAdvancedSetting({
+          await toView!();
+          updateAdvancedSetting!({
             ...item,
             advancedSetting: {
               showhide: showhiden,
@@ -54,13 +74,13 @@ export default function HideItem(props) {
     );
   };
 
-  const handleSaveName = event => {
-    const value = event.target.value.trim();
+  const handleSaveName = (event: { target: EventTarget | null }) => {
+    const value = (event.target as HTMLInputElement).value.trim();
     const { name } = item;
     if (!edit) return;
     if (value && name !== value) {
       item.name = value;
-      updateViewName(item);
+      updateViewName!(item);
     }
 
     setEdit(false);
@@ -76,8 +96,8 @@ export default function HideItem(props) {
     }
   };
 
-  const viewInfo = VIEW_TYPE_ICON.find(it => it.id === VIEW_DISPLAY_TYPE[item.viewType]) || {};
-  const isCustomize = ['customize'].includes(VIEW_DISPLAY_TYPE[item.viewType]);
+  const viewInfo: Partial<(typeof VIEW_TYPE_ICON)[number]> = VIEW_TYPE_ICON.find(it => it.id === VIEW_DISPLAY_TYPE[item.viewType!]) || {};
+  const isCustomize = ['customize'].includes(VIEW_DISPLAY_TYPE[item.viewType!]);
   return (
     <li
       style={{ zIndex: 999999 }}
@@ -122,9 +142,9 @@ export default function HideItem(props) {
       {isCharge &&
         type === 'drawerWorksheetShowList' &&
         _.get(item, 'advancedSetting.showhide') &&
-        _.get(item, 'advancedSetting.showhide').search(/hpc|happ/g) > -1 && (
+        _.get(item, 'advancedSetting.showhide')!.search(/hpc|happ/g) > -1 && (
           <Icon
-            icon={_.get(item, 'advancedSetting.showhide').includes('hpc') ? 'desktop_off' : 'mobile_off'}
+            icon={_.get(item, 'advancedSetting.showhide')!.includes('hpc') ? 'desktop_off' : 'mobile_off'}
             style={{ color: 'var(--color-warning)' }}
             className="Font17 hideicon"
           />
@@ -150,7 +170,7 @@ export default function HideItem(props) {
               className="recycleIcon Font18 textTertiary hoverColorPrimary mTop3"
               onClick={e => {
                 e.stopPropagation();
-                _.isFunction(onRecycle) && onRecycle(item.viewId);
+                _.isFunction(onRecycle) && onRecycle!(item.viewId);
               }}
             />
           </Tooltip>

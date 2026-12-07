@@ -19,20 +19,22 @@ const RECHARGE_GIFT_THRESHOLD = 5000;
 const RECHARGE_GIFT_POINT = 1000;
 const RECHARGE_GIFT_END_TIME = new Date('2026/08/01 00:00:00').getTime();
 
-const getRechargeGiftPoint = price => {
+const getRechargeGiftPoint = (price: string | number) => {
   const amount = Number(price) || 0;
   return Math.floor(amount / RECHARGE_GIFT_THRESHOLD) * RECHARGE_GIFT_POINT;
 };
 
 const isRechargeGiftInDate = () => Date.now() < RECHARGE_GIFT_END_TIME;
 
-const isPaidSaasProject = project => {
+const isPaidSaasProject = (project: { licenseType?: string | number | undefined }) => {
   const { isOverseas, isLocal } = window.platformENV || {};
   const licenseType = Number(project.licenseType);
   return !isOverseas && !isLocal && licenseType === 1;
 };
 
-let ValueAddService = class ValueAddService extends Component<any, any> {
+let ValueAddService = class ValueAddService extends (Component as unknown as new (
+  props?: Record<string, ApiPayload>,
+) => Component<any, any>) {
   constructor() {
     super();
     this.state = {
@@ -92,15 +94,17 @@ let ValueAddService = class ValueAddService extends Component<any, any> {
   handleInputFocus() {
     this.setState({
       isInput: true,
-      inputValue: Number(this.state.inputValue) ? this.state.inputValue : CUSTOM_PRODUCT_PRICE,
+      inputValue: Number((this.state as { inputValue: string | number }).inputValue)
+        ? (this.state as { inputValue: string | number }).inputValue
+        : CUSTOM_PRODUCT_PRICE,
     });
   }
 
   handleBack() {
-    this.props.history.go(-1);
+    (this.props as { history: { go: (steps: number) => void } }).history.go(-1);
   } //自定义金额
 
-  handleInputChange(e) {
+  handleInputChange(e: { target: { value: string } }) {
     let tmpPrince = parseInt(e.target.value) || MIN_PRODUCT_PRICE;
 
     if (tmpPrince > MAX_PRODUCT_PRICE) {
@@ -119,7 +123,7 @@ let ValueAddService = class ValueAddService extends Component<any, any> {
     });
   }
 
-  handleCheckBox(e) {
+  handleCheckBox(e: { target: { checked: boolean } }) {
     this.setState({
       needSalesAssistance: e.target.checked,
     });

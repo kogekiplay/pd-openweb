@@ -8,21 +8,34 @@ import VoteOptionMemberList from './voteOptionMemberList';
 /**
  * 投票结果
  */
-class VoteResult extends React.Component<any, any> {
+type VoteOption = {
+  optionIndex: number;
+  count: number;
+  name: string;
+  percentage: number;
+  file?: string;
+  thumbnailFile?: string;
+  member: ApiPayload;
+};
+
+class VoteResult extends React.Component<any, { memberElements: Partial<Record<number, React.ReactElement>> }> {
   static override propTypes = {
     voteItem: PropTypes.object.isRequired,
   };
 
   override state = {
-    memberElements: {},
+    memberElements: {} as Partial<Record<number, React.ReactElement>>,
   };
 
-  handleToggleVoteMembers = optionIndex => {
+  handleToggleVoteMembers = (optionIndex: number) => {
     const memberElements = this.state.memberElements;
 
     if (!memberElements[optionIndex]) {
-      const option = _.find(this.props.voteItem.Options, o => o.optionIndex === optionIndex);
-      memberElements[optionIndex] = React.createElement(VoteOptionMemberList, { members: option.member });
+      const option = _.find(
+        (this.props as { voteItem: { Options: VoteOption[] } }).voteItem.Options,
+        o => o.optionIndex === optionIndex,
+      );
+      memberElements[optionIndex] = React.createElement(VoteOptionMemberList, { members: option!.member });
     } else {
       delete memberElements[optionIndex];
     }
@@ -31,7 +44,7 @@ class VoteResult extends React.Component<any, any> {
   };
 
   override render() {
-    const voteItem = this.props.voteItem;
+    const voteItem = (this.props as { voteItem: { Options: VoteOption[]; Anonymous?: boolean } }).voteItem;
     return (
       <ul className="voteResult">
         {_.map(_.orderBy(voteItem.Options, ['count', 'optionIndex'], [false, true]), o => (
@@ -40,7 +53,7 @@ class VoteResult extends React.Component<any, any> {
             {o.file && o.file !== 'undefined' ? (
               <div
                 onClick={() => {
-                  const { file, ext } = getVotePreviewArgs(o.file);
+                  const { file, ext } = getVotePreviewArgs(o.file!);
                   previewAttachments(transformQiniuUrl(file, ext ? { ext } : {}));
                 }}
               >

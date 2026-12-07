@@ -1,3 +1,7 @@
+import { PUSH_TYPE } from '../socket/pushType';
+
+export { PUSH_TYPE };
+
 export const NODE_TYPE = {
   FIRST: 0,
   BRANCH: 1,
@@ -576,17 +580,6 @@ export const DATE_LIST = [
     value: 20,
   },
 ];
-
-export const PUSH_TYPE = {
-  ALERT: 1,
-  CREATE: 2,
-  DETAIL: 3,
-  VIEW: 4,
-  PAGE: 5,
-  LINK: 6,
-  NOTIFICATION: 7,
-  AUDIO: 8,
-};
 
 export const PUSH_LIST = [
   { text: _l('弹出提示'), value: PUSH_TYPE.ALERT },

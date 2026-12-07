@@ -417,8 +417,9 @@ const BaseCard = props => {
         )}
         {content}
         {titleMasked('title') && titleValue && (
-          <i
-            className="icon icon-eye_off Hand maskData Font16 textDisabled mLeft4 mTop4 hoverShow"
+          <Icon
+            icon="eye_off"
+            className="Hand maskData Font16 textDisabled mLeft4 mTop4 hoverShow"
             style={{ verticalAlign: 'middle' }}
           />
         )}
@@ -488,8 +489,9 @@ const BaseCard = props => {
       >
         {abstractValue || <div className="emptyHolder"></div>}
         {titleMasked() && abstractValue && (
-          <i
-            className="icon icon-eye_off Hand maskData Font16 textDisabled mLeft4 mTop4 hoverShow"
+          <Icon
+            icon="eye_off"
+            className="Hand maskData Font16 textDisabled mLeft4 mTop4 hoverShow"
             style={{ verticalAlign: 'middle' }}
           />
         )}

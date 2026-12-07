@@ -1,5 +1,4 @@
 import React from 'react';
-import { shallowEqual } from 'react-redux';
 import { Provider } from 'react-redux';
 import PropTypes from 'prop-types';
 import store from 'src/redux/configureStore';
@@ -13,6 +12,9 @@ import './detailStyle.css';
 
 class PostDetails extends React.Component<any, any> {
   declare _mounted: boolean | undefined;
+  private unsubscribeOnUpdate?: () => void;
+  private onRemoveListener?: (action: { postId: string }) => void;
+  private removalTimer: ReturnType<typeof setTimeout> | undefined;
 
   static override propTypes = {
     postItem: PropTypes.object,
@@ -36,8 +38,12 @@ class PostDetails extends React.Component<any, any> {
     });
   }
 
-  override componentDidUpdate(prevProps) {
-    if (!shallowEqual(prevProps, this.props)) {
+  override componentDidUpdate(prevProps: Readonly<typeof this.props>) {
+    if (
+      prevProps['postItem']?.postID !== this.props['postItem']?.postID ||
+      prevProps['onRemove'] !== this.props['onRemove']
+    ) {
+      this.stopListeningToRemove();
       if (this.props.postItem) {
         this.listenToRemove(this.props.postItem.postID);
       }
@@ -46,26 +52,31 @@ class PostDetails extends React.Component<any, any> {
 
   override componentWillUnmount() {
     this._mounted = false;
-    this.unsubscribeOnUpdate();
+    this.unsubscribeOnUpdate?.();
+    this.stopListeningToRemove();
   }
 
-  listenToRemove = postId => {
-    const { onRemove } = this.props;
-
+  stopListeningToRemove = () => {
+    clearTimeout(this.removalTimer);
+    this.removalTimer = undefined;
     if (this.onRemoveListener) {
       emitter.removeListener('POST_REMOVE_SUCCESS', this.onRemoveListener);
       delete this.onRemoveListener;
     }
+  };
 
-    this.onRemoveListener = function (action) {
-      if (action.postId === postId) {
-        if (onRemove) {
-          onRemove(postId);
-        } else {
-          setTimeout(() => {
-            window.location.href = pathCompletion('/feed');
-          }, 3000);
-        }
+  listenToRemove = (postId: string) => {
+    const { onRemove } = this.props;
+
+    this.onRemoveListener = action => {
+      if (!this._mounted || action.postId !== postId) return;
+      if (onRemove) {
+        onRemove(postId);
+      } else if (this.removalTimer === undefined) {
+        this.removalTimer = setTimeout(() => {
+          this.removalTimer = undefined;
+          window.location.href = pathCompletion('/feed');
+        }, 3000);
       }
     };
 

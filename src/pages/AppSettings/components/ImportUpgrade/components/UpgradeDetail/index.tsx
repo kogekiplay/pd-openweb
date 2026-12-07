@@ -4,6 +4,7 @@ import { Drawer } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import type { FormControl } from 'src/utils/controlTypes';
 import { UPGRADE_DETAIL_TYPE_LIST } from '../../../../config';
 import UpgradeItemWrap from '../UpgradeItemWrap';
@@ -78,7 +79,7 @@ export default class UpgradeDetail extends Component<any, any> {
         mask={{ closable: false }}
         styles={{ header: {} }}
         size={520}
-        extra={<i className="icon-close Font20 Hand textTertiary" onClick={onClose} />}
+        extra={<Icon icon="close" className="Font20 Hand textTertiary" onClick={onClose} />}
       >
         <TabWrap className="flexRow">
           {[

@@ -1,7 +1,11 @@
 import React from 'react';
 import { Dialog } from 'ming-ui';
 
-class DoubleConfirmDialog extends React.Component<any, any> {
+class DoubleConfirmDialog extends React.Component<{
+  doubleConfirm?: { confirmMsg?: string; sureName?: string; cancelName?: string };
+  showDoubleConfirmDialog?: boolean;
+  setValue: (patch: Record<string, ApiPayload>) => void;
+}, any> {
   override state = {
     doubleConfirm: this.props.doubleConfirm || {
       confirmMsg: _l('你确认对记录执行此操作吗？'),
@@ -44,7 +48,7 @@ class DoubleConfirmDialog extends React.Component<any, any> {
         <textarea
           name="buttonDoubleConfirmDialog1"
           autoComplete="off"
-          type="textarea"
+          {...({ type: "textarea" } as React.TextareaHTMLAttributes<HTMLTextAreaElement>)}
           value={this.state.doubleConfirm.confirmMsg}
           onChange={event => {
             this.setState({

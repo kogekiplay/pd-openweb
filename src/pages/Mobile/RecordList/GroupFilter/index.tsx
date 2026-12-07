@@ -21,7 +21,15 @@ const TYPE_TO_COMP = {
   [map]: MobileMapView,
 };
 
-const GroupFilter = props => {
+type GroupSelection = { value?: string; txt?: string } & Record<string, ApiPayload>;
+type GroupFilterProps = {
+  quickFilter: ApiPayload[];
+  views?: ApiPayload[];
+  base?: { viewId?: string; appId?: string; type?: string };
+  controls?: import('src/utils/controlTypes').FormControl[];
+} & Record<string, ApiPayload>;
+
+const GroupFilter = (props: ApiPayload) => {
   const {
     views = [],
     base = {},
@@ -40,16 +48,16 @@ const GroupFilter = props => {
     activeSavedFilter,
     updateFilters = () => {},
     updateActiveSavedFilter = () => {},
-  } = props;
+  } = props as GroupFilterProps;
   const sheetControls = _.get(worksheetInfo, ['template', 'controls']);
-  const isFilter = quickFilter.length;
+  const isFilter = quickFilter.length as unknown as boolean;
   const { appId, viewId } = base;
   const view = _.find(views, { viewId }) || (!viewId && views[0]) || {};
   const { advancedSetting = {} } = view;
   const { appnavtype, usenav } = advancedSetting;
 
   const [drawerVisible, setDrawerVisible] = useState(false);
-  const [currentGroup, setCurrentGroup] = useState({});
+  const [currentGroup, setCurrentGroup] = useState<GroupSelection>({});
   const Component = TYPE_TO_COMP[String(view.viewType)];
   const viewProps = {
     ...base,
@@ -65,7 +73,7 @@ const GroupFilter = props => {
     sheetSwitchPermit,
     batchOptVisible,
     isGroupFilter: true,
-  });
+  } as Parameters<typeof getViewActionInfo>[0] & { viewId?: string });
 
   const getDefaultValueInCreate = () => {
     if (_.isEmpty(mobileNavGroupFilters)) return undefined;
@@ -102,7 +110,7 @@ const GroupFilter = props => {
     <Fragment>
       <GroupFilterList
         {...props}
-        handleClickItem={item => {
+        handleClickItem={(item: GroupSelection) => {
           setDrawerVisible(true);
           setCurrentGroup(item);
         }}
@@ -185,7 +193,7 @@ const GroupFilter = props => {
                         viewId: view.viewId,
                         addType: 2,
                         entityName: worksheetInfo.entityName,
-                        onAdd: data => {
+                        onAdd: (data: import('src/utils/controlTypes').RecordRow) => {
                           if (view.viewType) {
                             props.addNewRecord(data, view);
                           } else {

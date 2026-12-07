@@ -1,3 +1,11 @@
+import type { ControlAdvancedSetting, FormControl } from 'src/utils/controlTypes';
+
+interface DateSettingProps {
+  data: FormControl;
+  onChange: (value: FormControl) => void;
+  allControls: FormControl[];
+}
+
 import { Fragment } from 'react';
 import { Dropdown } from 'ming-ui';
 import { SettingItem } from '../../../styled';
@@ -16,7 +24,7 @@ const COMPUTE_MODE = [
   { value: '2', text: _l('此刻 减去 目标日期') },
 ];
 
-export default function ToTodaySetting({ data, onChange, ...rest }) {
+export default function ToTodaySetting({ data, onChange, ...rest }: DateSettingProps) {
   const { sourceControlId } = data;
   const { dateformulatype = '1', autocarry = '0' } = getAdvanceSetting(data);
   return (
@@ -44,7 +52,7 @@ export default function ToTodaySetting({ data, onChange, ...rest }) {
       </SettingItem>
       <PointerConfig
         data={data}
-        onChange={value => {
+        onChange={(value: FormControl & ControlAdvancedSetting) => {
           if (value.advancedSetting) {
             onChange(value);
           } else {

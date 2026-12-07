@@ -1,3 +1,20 @@
+interface ListedRelation {
+  type: number;
+  name: string;
+  link?: string | undefined;
+  ext1: string;
+  ext2?: string | undefined;
+  accountId?: string | undefined;
+  avatar?: string | undefined;
+}
+
+interface RelationListProps {
+  data: ListedRelation[];
+  from?: number | undefined;
+  disabled?: boolean | undefined;
+  onDelete: (item: ListedRelation, index: number) => void;
+}
+
 import React from 'react';
 import _ from 'lodash';
 import moment from 'moment';
@@ -28,10 +45,10 @@ const relationDelArr = [
   _l('日程已被删除'),
 ];
 
-const RelationList = props => {
+const RelationList = (props: RelationListProps) => {
   const { data, from, disabled, onDelete } = props;
 
-  const handleLinkClick = (item, e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
+  const handleLinkClick = (item: ListedRelation, e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
     const { type } = item;
 
     // 分享禁止点击
@@ -64,9 +81,9 @@ const RelationList = props => {
     }
   };
 
-  const renderItem = (item, i) => {
+  const renderItem = (item: ListedRelation, i: number) => {
     if (item.name === '') {
-      item.name = relationDelArr[item.type];
+      item.name = relationDelArr[item.type]!;
     }
 
     const iconName = item.type === 4 ? getClassNameByExt(item.ext1) : Icons[item.type];

@@ -36,10 +36,15 @@ const DeptSelectWrap = styled.div`
     height: 40px;
     border-bottom: 1px solid var(--color-border-secondary);
     overflow: hidden;
+    &:focus-within {
+      border-bottom-color: var(--color-primary);
+    }
     input {
       outline: none;
       border: none;
       margin-right: var(--space-3);
+      color: var(--color-text-primary);
+      background: transparent;
     }
   }
   .selectDepartmentContent {

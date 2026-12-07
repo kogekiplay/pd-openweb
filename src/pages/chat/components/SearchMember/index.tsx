@@ -13,6 +13,7 @@ import type { ScrollInfo } from 'ming-ui/components/ScrollView/types';
 import type { ChatRawMessageWire } from '../../redux/types';
 import type { AddressBookRequest, AddressBookSearchResult, AddressBookSearchEntry, AddressBookSearchRow } from 'src/api/addressBookTypes';
 import * as ajax from '../../utils/ajax';
+import { parseDefaultGroupAvatarTone } from '../../utils/group';
 import './index.less';
 
 const SearchWrap = styled.div`
@@ -261,6 +262,7 @@ class SearchMember extends Component<SearchMemberProps, SearchMemberState> {
   }
   renderGroup(group: AddressGroup, currentResult: Partial<AddressAccount> & Partial<AddressGroup>) {
     const isCurrent = group.groupId === currentResult.groupId;
+    const groupTone = parseDefaultGroupAvatarTone(group.avatar, group.groupId);
     return (
       <div
         id={`project-container-item-${group.groupId}`}
@@ -268,7 +270,11 @@ class SearchMember extends Component<SearchMemberProps, SearchMemberState> {
         onClick={this.handleOpenSession.bind(this, group)}
         key={group.groupId}
       >
-        <img src={group.avatar} />
+        {groupTone !== null ? (
+          <div className="ChatGroupDefaultAvatar" data-group-tone={groupTone} />
+        ) : (
+          <img src={group.avatar} />
+        )}
         <div className="flex minWidth0 mLeft10 ellipsis">
           <span className="groupname textPrimary bold Font13" title={group.name}>
             {group.name}

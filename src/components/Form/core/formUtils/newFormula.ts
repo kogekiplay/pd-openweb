@@ -1,6 +1,6 @@
 import { Parser } from 'hot-formula-parser';
 import _ from 'lodash';
-import { formatColumnToText } from 'src/pages/widgetConfig/util/data.js';
+import { formatColumnToText } from 'src/utils/control';
 import { toFixed } from 'src/utils/control';
 import type { FormControl } from '../types';
 import { handleDotAndRound } from './index';

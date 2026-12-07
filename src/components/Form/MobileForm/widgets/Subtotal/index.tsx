@@ -4,7 +4,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Support } from 'ming-ui';
+import { Icon, Support } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { formatNumberThousand, formatStrZero } from 'src/utils/control';
 import { getDatePickerConfigs } from 'src/utils/controlCommon';
@@ -91,7 +91,7 @@ const Subtotal = (props: SubtotalProps) => {
           placement="top"
           align={{ offset: [0, 0] }}
         >
-          <i className="icon-info_outline mLeft5" />
+          <Icon icon="info_outline" className="mLeft5" />
         </Tooltip>
       </div>
     );

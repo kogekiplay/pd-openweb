@@ -56,8 +56,9 @@ const NodeWrap = styled.div`
       height: 20px;
       line-height: 20px;
       border-radius: var(--radius-pill);
-      color: var(--color-white);
-      background-color: var(--color-text-disabled);
+      color: var(--color-text-secondary);
+      background-color: var(--color-background-tertiary);
+      border: 1px solid var(--color-border-primary);
       font-size: var(--font-xs);
     }
     .subordinateCount {

@@ -1,3 +1,17 @@
+interface ProcessListItem {
+  id?: string | undefined;
+  name?: string | undefined;
+  triggerId?: string | undefined;
+}
+interface SelectProcessProps {
+  appId?: string | undefined;
+  companyId: string;
+  processListType: number | string;
+  filterProcessId?: string | undefined;
+  onOk?: ((...args: any[]) => void) | undefined;
+  onCancel?: (() => void) | undefined;
+}
+
 import { Component, Fragment } from 'react';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
@@ -6,7 +20,7 @@ import processVersion from '../../api/processVersion';
 import ajaxRequest from 'src/api/appManagement';
 import '../SelectUsersFromApp/index.less';
 
-export default class SelectProcess extends Component<any, any> {
+export default class SelectProcess extends Component<SelectProcessProps, any> {
   static override propTypes = {
     appId: PropTypes.string,
     companyId: PropTypes.string.isRequired,
@@ -22,7 +36,7 @@ export default class SelectProcess extends Component<any, any> {
     onCancel: () => {},
   };
 
-  constructor(props) {
+  constructor(props: SelectProcessProps) {
     super(props);
 
     this.state = {
@@ -65,8 +79,8 @@ export default class SelectProcess extends Component<any, any> {
       this.setState({ appList });
 
       if (!selectAppId && appList.length) {
-        this.setState({ selectAppId: appList[0].value });
-        this.getProcessByApp(appList[0].value);
+        this.setState({ selectAppId: appList[0]!.value! });
+        this.getProcessByApp(appList[0]!.value!);
       }
     });
   }
@@ -78,15 +92,15 @@ export default class SelectProcess extends Component<any, any> {
     const { processListType, filterProcessId } = this.props;
 
     processVersion.list({ relationId: appId, processListType }).then(data => {
-      const processList = [];
+      const processList: { value?: string | undefined; text?: string | undefined; triggerId?: string | undefined }[] = [];
 
-      data.forEach(item => {
+      data.forEach((item: { processList: ProcessListItem[] }) => {
         item.processList
           .filter(
             item =>
               (processListType !== 13 || (processListType === 13 && item.triggerId)) && item.id !== filterProcessId,
           )
-          .forEach(({ id, name, triggerId }: { name?: string; [key: string]: any }) => {
+          .forEach(({ id, name, triggerId }: ProcessListItem) => {
             processList.push({
               value: id,
               text: name,
@@ -148,12 +162,12 @@ export default class SelectProcess extends Component<any, any> {
           <Button
             disabled={!selectAppId || !selectProcessId}
             onClick={() => {
-              onOk({
+              onOk!({
                 appId: selectAppId,
                 processId: selectProcessId,
                 triggerId: _.find(processList, o => o.value === selectProcessId).triggerId,
               });
-              onCancel();
+              onCancel!();
             }}
           >
             {_l('确定')}

@@ -21,18 +21,23 @@ import PublicQuery from './PublicQuery';
 import PublicWorksheetConfig from './PublicWorksheetConfig';
 import './index.less';
 
-export default function FormExtend(props) {
+export default function FormExtend(props: { match?: { params: { worksheetId?: string; type?: string } } }) {
   const { match = { params: {} } } = props;
-  const { worksheetId, type } = match.params;
-  const [worksheetInfo, setworksheetInfo] = useState({});
-  const [{ configChanged, cancelActionCallback }, setConfigChangedInfo] = useState({});
+  const { worksheetId, type } = match.params as { worksheetId: string; type?: string };
+  const [worksheetInfo, setworksheetInfo] = useState<
+    Partial<Awaited<ReturnType<typeof worksheetAjax.getWorksheetInfo>>>
+  >({});
+  const [{ configChanged, cancelActionCallback }, setConfigChangedInfo] = useState<{
+    configChanged?: boolean;
+    cancelActionCallback?: () => void;
+  }>({});
   const { name, roleType, projectId } = worksheetInfo;
   useEffect(() => {
     worksheetAjax.getWorksheetInfo({ worksheetId, getTemplate: true, getViews: true }).then(setworksheetInfo);
   }, []);
   const isloading = _.isEmpty(worksheetInfo);
-  const hasCharge = [2, 4, 6].includes(roleType); //0：非成员 1：表负责人（弃用） 2：管理员 3：成员 4:开发者 6:开发者+运营者
-  const payConfigRef = createRef();
+  const hasCharge = [2, 4, 6].includes(roleType!); //0：非成员 1：表负责人（弃用） 2：管理员 3：成员 4:开发者 6:开发者+运营者
+  const payConfigRef = createRef<import('react').ComponentRef<typeof PayConfig>>();
   const invoiceConfigRef = useRef<any>(undefined);
   const featureType = !isloading && !hasCharge ? false : getFeatureStatus(projectId, VersionProductType.PAY);
 
@@ -143,7 +148,7 @@ export default function FormExtend(props) {
           }}
           onClose={() => {
             setConfigChangedInfo({ configChanged: false });
-            cancelActionCallback();
+            cancelActionCallback!();
           }}
         />
       )}

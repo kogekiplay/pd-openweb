@@ -15,7 +15,9 @@ function login() {
 }
 
 function getParams() {
-  const query = qs.parse(location.search.slice(1, location.search.length));
+  const query = qs.parse(location.search.slice(1, location.search.length)) as ReturnType<typeof qs.parse> & {
+    id?: string;
+  };
 
   if (/\/rowfiles\/\w+/.test(location.pathname.replace(/^\/portal/, ''))) {
     const args = (location.pathname.match(/\/rowfiles\/(.+?)\/?$/) || [])[1]?.split('/') || [];
@@ -30,19 +32,19 @@ function getParams() {
   } else if (/\/apps\/kcshare\/(\w+)/.test(location.pathname)) {
     return {
       type: 'kc_share',
-      id: location.pathname.match(/.*\/apps\/kcshare\/(\w+)/)[1],
+      id: location.pathname.match(/.*\/apps\/kcshare\/(\w+)/)![1],
     };
   } else if (/.*\/(recordfile|rowfile)\/(\w+)\/(\d+)/.test(location.pathname.replace(/^\/portal/, ''))) {
     // 草稿箱内文件详情添加getType
     return {
       type: 'record_share',
-      id: location.pathname.match(/.*\/(recordfile|rowfile)\/(\w+)\/(\d+)/)[2],
-      getType: location.pathname.match(/.*\/(recordfile|rowfile)\/(\w+)\/(\d+)/)[3],
+      id: location.pathname.match(/.*\/(recordfile|rowfile)\/(\w+)\/(\d+)/)![2],
+      getType: location.pathname.match(/.*\/(recordfile|rowfile)\/(\w+)\/(\d+)/)![3],
     };
   } else if (/\/(recordfile|rowfile)\/\w+/.test(location.pathname.replace(/^\/portal/, ''))) {
     return {
       type: 'record_share',
-      id: location.pathname.match(/.*\/(recordfile|rowfile)\/(\w+)/)[2],
+      id: location.pathname.match(/.*\/(recordfile|rowfile)\/(\w+)/)![2],
     };
   } else if (query.id) {
     return {

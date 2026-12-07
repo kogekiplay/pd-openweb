@@ -220,7 +220,7 @@ export default function VarLog(props: VarLogProps) {
       size={470}
       placement="right"
       title={_l('日志')}
-      closeIcon={<i className="icon-close Font18" />}
+      closeIcon={<Icon icon="close" className="Font18" />}
       onClose={onClose}
     >
       <div className="filterWrapper">

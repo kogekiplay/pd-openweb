@@ -9,6 +9,7 @@ import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { Dropdown } from 'ming-ui';
+import Icon from '../Icon';
 import { getColorValue } from 'src/utils/controlCommon';
 import '../less/ColorPicker.less';
 
@@ -255,10 +256,11 @@ class ColorPicker extends Component<any, any> {
               this.setColor({ color: new TinyColor(colorItem) }, isTheme ? THEME_COLOR_VALUE[index] : undefined);
             }}
           >
-            <i
-              className={cx('icon-done selectedIcon', { hide: !isSameColor(colorItem, color) })}
+            <Icon
+              icon="done"
+              className={cx('selectedIcon', { hide: !isSameColor(colorItem, color) })}
               style={{ color: this.getSelectedIconColor(colorItem) }}
-            ></i>
+            />
           </div>
         ))}
       </div>

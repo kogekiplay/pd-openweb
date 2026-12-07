@@ -33,6 +33,10 @@ interface Script {
   showInviteBox: (options: Record<string, unknown>) => Promise<void> | void;
   addGroupMembers: (session: { id?: string; type?: number; projectId?: string }) => void;
   createDiscussion: (accountid?: string, cb?: (accounts: SelectedUser[], isCreated: boolean) => void) => void;
+  parseDefaultGroupAvatarTone: (
+    avatarUrl: string | null | undefined,
+    seedKey?: string | null | undefined,
+  ) => 0 | 1 | 2 | 3 | null;
 }
 
 function compile(source: string) {
@@ -237,6 +241,176 @@ check('加载中连点仅提示一次失败，再点击可以重试并完成选�
   settings.callback([{ accountId: 'u2' }]);
   assert.deepEqual(results, [[[{ accountId: 'u2' }], false]]);
   assert.deepEqual(h.alerts, [['加载失败，请重试', 2]]);
+});
+
+check('parseDefaultGroupAvatarTone：覆盖 default.(png|gif) 与 default1~24，自定义群图与个人头像零误伤', () => {
+  const { parseDefaultGroupAvatarTone } = make().script;
+  const validUrls = [
+    'https://p1.mingdaoyun.cn/GroupAvatar/default.png',
+    'https://p1.mingdaoyun.cn/GroupAvatar/default.gif',
+    'https://p1.mingdaoyun.cn/GroupAvatar/default1.png?imageView2/1/w/100/h/100/q/90',
+    'https://p1.mingdaoyun.cn/GroupAvatar/default24.png#hash',
+    '/GroupAvatar/default12.PNG?v=1',
+  ];
+  for (const url of validUrls) {
+    const tone = parseDefaultGroupAvatarTone(url, 'group-alpha');
+    assert.ok(tone === 0 || tone === 1 || tone === 2 || tone === 3, `应命中默认群头像并返 0~3: ${url}`);
+  }
+
+  const ignoredUrls = [
+    'https://p1.mingdaoyun.cn/GroupAvatar/9f8c7b6a-custom.png',
+    'https://p1.mingdaoyun.cn/GroupAvatar/default_custom.png',
+    'https://p1.mingdaoyun.cn/UserAvatar/default.png',
+    'https://p1.mingdaoyun.cn/UserAvatar/default.gif',
+    'https://p1.mingdaoyun.cn/UserAvatar/default1.png?imageView2/1/w/100',
+    '',
+    null,
+    undefined,
+  ];
+  for (const url of ignoredUrls) {
+    assert.equal(parseDefaultGroupAvatarTone(url, 'group-alpha'), null, `不应误伤非默认群头像: ${String(url)}`);
+  }
+});
+
+check('parseDefaultGroupAvatarTone：多群确定性分色与跨组件一致性', () => {
+  const { parseDefaultGroupAvatarTone } = make().script;
+  const baseUrl = 'https://p1.mingdaoyun.cn/GroupAvatar/default.png?imageView2/1/w/100/h/100/q/90';
+  const tones = new Set<number>();
+  for (let i = 0; i < 32; i++) {
+    const groupId = `group-id-${i}`;
+    const first = parseDefaultGroupAvatarTone(baseUrl, groupId);
+    const second = parseDefaultGroupAvatarTone(baseUrl, groupId);
+    assert.equal(first, second, '同一 (url, seedKey) 返回值必须恒等');
+    assert.ok(first !== null);
+    tones.add(first);
+  }
+  assert.deepEqual([...tones].sort(), [0, 1, 2, 3], '不同 groupId 应稳定覆盖全部 4 档语义色');
+});
+
+check('SessionItem 窄栏 Tooltip：默认群头像直接返回原生 <div>，单聊与自定义头像保持 <img>', () => {
+  const React: typeof import('react') = require('react');
+  const cx: typeof import('classnames') = require('classnames');
+  const _ = require('lodash');
+  const { parseDefaultGroupAvatarTone } = make().script;
+  const sessionItemTarget = 'src/pages/chat/components/SessionItem/index.tsx';
+  const compiled = harness.transformSync(harness.readSource(sessionItemTarget), {
+    filename: sessionItemTarget,
+    plugins: ['@babel/plugin-transform-modules-commonjs'],
+  });
+  assert.ok(compiled?.code);
+
+  const tooltipChildren: unknown[] = [];
+  const TooltipStub = ({ children }: { children?: unknown }) => {
+    tooltipChildren.push(children);
+    return children;
+  };
+  const mod = { exports: {} as { default?: new (props: Record<string, unknown>) => { render: () => unknown } } };
+  new Function('module', 'exports', 'require', 'md', '_l', compiled.code)(
+    mod,
+    mod.exports,
+    (dep: string) => {
+      switch (dep) {
+        case 'react':
+        case 'react/jsx-runtime':
+          return require(dep);
+        case 'classnames':
+          return cx;
+        case 'lodash':
+          return _;
+        case 'ming-ui':
+          return { Icon: () => null };
+        case 'ming-ui/antd-components':
+          return { Tooltip: TooltipStub };
+        case '../../utils/group':
+          return { parseDefaultGroupAvatarTone };
+        case '../../utils/prefetchChatPanel':
+          return { __esModule: true, default: () => {} };
+        case './index.less':
+          return {};
+        default:
+          throw new Error(`SessionItem 未预期的依赖：${dep}`);
+      }
+    },
+    { global: { Account: { accountId: 'me' } } },
+    (msg: string) => msg,
+  );
+  const SessionItem = mod.exports.default;
+  assert.ok(SessionItem);
+
+  const renderNarrow = (item: Record<string, unknown>) => {
+    tooltipChildren.length = 0;
+    const inst = new SessionItem({ item, isActive: false, isHover: false, visible: false });
+    const tree = inst.render() as { props: { children: unknown } };
+    const collectTooltips = (node: unknown): void => {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node)) {
+        node.forEach(collectTooltips);
+        return;
+      }
+      const el = node as { type?: unknown; props?: { children?: unknown } };
+      if (el.type === TooltipStub) {
+        tooltipChildren.push(el.props?.children);
+      }
+      if (el.props?.children) collectTooltips(el.props.children);
+    };
+    collectTooltips(tree);
+    return tooltipChildren[0] as { type?: unknown; props?: Record<string, unknown> };
+  };
+
+  // 1) 群聊默认头像 → 原生 <div> + ChatGroupDefaultAvatar + data-group-tone
+  const defaultGroupNode = renderNarrow({
+    id: 'g-1',
+    value: 'g-1',
+    groupId: 'g-1',
+    name: '产品研发群',
+    isGroup: true,
+    isPost: true,
+    logo: 'https://p1.mingdaoyun.cn/GroupAvatar/default3.png?imageView2/1/w/100',
+  });
+  assert.equal(defaultGroupNode.type, 'div', '窄栏默认群头像必须是原生 <div> 以支持 Tooltip 事件透传');
+  assert.match(String(defaultGroupNode.props?.['className']), /\bChatGroupDefaultAvatar\b/);
+  assert.doesNotMatch(String(defaultGroupNode.props?.['className']), /\bisDiscussion\b/);
+  const expectedTone = parseDefaultGroupAvatarTone(
+    'https://p1.mingdaoyun.cn/GroupAvatar/default3.png?imageView2/1/w/100',
+    'g-1',
+  );
+  assert.equal(defaultGroupNode.props?.['data-group-tone'], expectedTone);
+
+  // 2) 讨论组（isPost: false）默认头像 → 含 isDiscussion 类
+  const discussionNode = renderNarrow({
+    id: 'd-1',
+    value: 'd-1',
+    groupId: 'd-1',
+    name: '临时讨论组',
+    isGroup: true,
+    isPost: false,
+    logo: 'https://p1.mingdaoyun.cn/GroupAvatar/default.png',
+  });
+  assert.equal(discussionNode.type, 'div');
+  assert.match(String(discussionNode.props?.['className']), /\bChatGroupDefaultAvatar\b/);
+  assert.match(String(discussionNode.props?.['className']), /\bisDiscussion\b/);
+
+  // 3) 单聊（isGroup: false）恒走 <img>，不被群头像逻辑拦截
+  const directUserNode = renderNarrow({
+    id: 'u-1',
+    value: 'u-1',
+    name: '张三',
+    isGroup: false,
+    logo: 'https://p1.mingdaoyun.cn/GroupAvatar/default.png',
+  });
+  assert.equal(directUserNode.type, 'img', 'isGroup: false 单聊必须保持 <img>');
+
+  // 4) 自定义群头像保持 <img>
+  const customGroupNode = renderNarrow({
+    id: 'g-2',
+    value: 'g-2',
+    groupId: 'g-2',
+    name: '自定义群',
+    isGroup: true,
+    isPost: true,
+    logo: 'https://p1.mingdaoyun.cn/GroupAvatar/custom-upload-9a8b.png',
+  });
+  assert.equal(customGroupNode.type, 'img', '自定义群头像必须保持 <img>');
 });
 
 async function main(): Promise<void> {

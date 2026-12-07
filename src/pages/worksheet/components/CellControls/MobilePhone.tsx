@@ -6,17 +6,21 @@ import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import ClickAway from 'ming-ui/components/ClickAway';
-import PhoneNumberInput from 'ming-ui/components/PhoneNumberInput';
 import { emitter } from 'src/utils/common';
 import { isKeyBoardInputChar } from 'src/utils/common';
 import { formatNumberFromInput } from 'src/utils/control';
 import { renderText } from 'src/utils/control';
 import { addBehaviorLog } from 'src/utils/project';
+import retryableComponent from 'src/utils/retryableComponent';
 import EditableCellCon from '../EditableCellCon';
 import CellErrorTips, { CellErrorTipTrigger } from './comps/CellErrorTip';
 import { FROM } from './enum';
 
 const ClickAwayable = ClickAway;
+const PhoneNumberInput = retryableComponent(() =>
+  import(/* webpackChunkName: "worksheet-phone-editor" */ 'ming-ui/components/PhoneNumberInput'),
+);
+
 export default class MobilePhone extends React.Component<any, any> {
   declare postBlurUntil: number | null | undefined;
 
@@ -281,16 +285,18 @@ export default class MobilePhone extends React.Component<any, any> {
           }, 320);
         }}
       >
-        <PhoneNumberInput
-          control={{ ...cell, value: editValue, disabled: !editable }}
-          isFocused={isediting}
-          isCell={true}
-          inputClassName="stopPropagation"
-          className="phoneNumberEditWrapper"
-          onChange={this.handleChange}
-          onBlur={this.handleBlur}
-          onKeyDown={this.handleKeydown}
-        />
+        {isediting && (
+          <PhoneNumberInput
+            control={{ ...cell, value: editValue, disabled: !editable }}
+            isFocused={isediting}
+            isCell={true}
+            inputClassName="stopPropagation"
+            className="phoneNumberEditWrapper"
+            onChange={this.handleChange}
+            onBlur={this.handleBlur}
+            onKeyDown={this.handleKeydown}
+          />
+        )}
         {error && !showErrorTipAsPopup && (
           <CellErrorTips
             color={ignoreErrorMessage ? 'var(--color-warning)' : undefined}

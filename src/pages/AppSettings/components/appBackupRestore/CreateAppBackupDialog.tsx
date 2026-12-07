@@ -57,6 +57,10 @@ const Footer = styled.div`
     cursor: pointer;
     width: 92px;
     text-align: center;
+    &:focus-visible {
+      outline: 2px solid var(--color-primary-focus-outer);
+      outline-offset: 2px;
+    }
   }
   .cancelBtn {
     color: var(--color-text-tertiary);

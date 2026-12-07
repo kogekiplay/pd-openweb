@@ -7,6 +7,7 @@ import Base from './components/Base';
 
 const PageWrap = styled.div`
   height: 100vh;
+  height: 100dvh;
   overflow-y: auto;
   background: var(--color-background-secondary);
   padding: var(--space-8) 0 60px;

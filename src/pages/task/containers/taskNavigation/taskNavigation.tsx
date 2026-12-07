@@ -60,7 +60,6 @@ const SearchFolderCon = styled.ul`
   width: 360px;
   max-height: 400px;
   box-shadow: var(--shadow-lg);
-  -webkit-box-shadow: var(--shadow-lg);
   background: var(--color-background-card);
   border: 1px solid var(--color-border-secondary);
   border-radius: var(--radius-md);

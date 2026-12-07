@@ -117,7 +117,12 @@ function makeFixture(options: { uiLeaves?: readonly string[]; realGroupHelpers?:
           if (!leaves.has(base)) leaves.set(base, Object.assign(() => null, { fixturePath: base }));
           return leaves.get(base);
         }
-        if (base === 'src/pages/chat/utils/group' && options.uiLeaves && !options.realGroupHelpers) return { addGroupMembers: () => { throw new Error('Unexpected group mutation'); } };
+        if (base === 'src/pages/chat/utils/group' && options.uiLeaves && !options.realGroupHelpers) {
+          return {
+            addGroupMembers: () => { throw new Error('Unexpected group mutation'); },
+            parseDefaultGroupAvatarTone: load('src/pages/chat/utils/group.ts')['parseDefaultGroupAvatarTone'],
+          };
+        }
         const found = ['', '.ts', '.tsx', '/index.ts', '/index.tsx'].map(ext => base + ext).find(p => fs.existsSync(path.join(harness.ROOT, p)) && fs.statSync(path.join(harness.ROOT, p)).isFile());
         if (found) return load(found);
       }

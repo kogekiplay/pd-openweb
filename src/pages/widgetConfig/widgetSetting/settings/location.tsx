@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { Dropdown, RadioGroup } from 'ming-ui';
+import { Dropdown, Icon, RadioGroup } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import type { FormControl } from 'src/utils/controlTypes';
 import { SettingItem } from '../../styled';
@@ -21,7 +21,7 @@ const getLocationRangeType = () => [
         placement="bottom"
         title={_l('通过手机 GPS 获取当前位置，并自动将WGS84转换为GCJ-02 坐标系，用于在地图上精准定位。')}
       >
-        <i className="icon-help textTertiary Font16 pointer mLeft8"></i>
+        <Icon icon="help" className="textTertiary Font16 pointer mLeft8" />
       </Tooltip>
     ),
   },
@@ -62,7 +62,7 @@ export default function Location({ data, onChange }: { data: FormControl; onChan
           {_l('输入方式')}
           {(window.platformENV.isOverseas || window.platformENV.isLocal) && (
             <Tooltip placement="bottom" title={_l('由于高德定位组件限制，必须使用https协议以获得准确的定位信息')}>
-              <i className="icon-help textTertiary Font16 pointer mLeft6"></i>
+              <Icon icon="help" className="textTertiary Font16 pointer mLeft6" />
             </Tooltip>
           )}
         </div>

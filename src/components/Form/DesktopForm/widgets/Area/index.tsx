@@ -1,3 +1,21 @@
+import type { KeyboardEvent } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
+
+interface AreaWidgetProps extends FormControl {
+  disabled?: boolean | undefined;
+  recordId?: string | undefined;
+  projectId?: string | undefined;
+  formItemId?: string | undefined;
+  onChange: (value: string) => void;
+  createEventHandler?: ((event: KeyboardEvent<HTMLInputElement>) => void) | undefined;
+}
+
+interface AreaSelection {
+  id: string;
+  path: string;
+  last?: boolean;
+}
+
 import { useCallback, useRef, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -6,7 +24,7 @@ import { CityPicker, Icon, Input } from 'ming-ui';
 import { getAreaHintText } from 'src/utils/controlCommon';
 import { useWidgetEvent } from '../../../core/useFormEventManager';
 
-export default function AreaWidgets(props) {
+export default function AreaWidgets(props: AreaWidgetProps) {
   const {
     disabled,
     value,
@@ -23,7 +41,7 @@ export default function AreaWidgets(props) {
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [keywords, setKeywords] = useState('');
   const [visible, setVisible] = useState(false);
-  const inputRef = useRef(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useWidgetEvent(
     formItemId,
@@ -47,9 +65,9 @@ export default function AreaWidgets(props) {
     }, []),
   );
 
-  const handleChange = data => {
+  const handleChange = (data: AreaSelection[]) => {
     const { anylevel } = advancedSetting;
-    const last = _.last(data);
+    const last = _.last(data)!;
 
     if (search) {
       setSearch(undefined);
@@ -59,7 +77,7 @@ export default function AreaWidgets(props) {
     const index = last.path.split('/').length;
 
     // 必须选择最后一级
-    if (anylevel === '1' && !last.last && index < enumDefault2) {
+    if (anylevel === '1' && !last.last && index < enumDefault2!) {
       return;
     }
 
@@ -100,7 +118,7 @@ export default function AreaWidgets(props) {
           setKeywords('');
         }
       }}
-      handleVisible={value => {
+      handleVisible={(value: boolean) => {
         setVisible(value);
       }}
     >

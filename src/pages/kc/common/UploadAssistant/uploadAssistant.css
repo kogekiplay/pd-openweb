@@ -31,8 +31,8 @@
 }
 
 .uploadAssistant .chooseBtn {
-  color: var(--color-white);
-  background: blue;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
   display: inline-block;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -89,7 +89,7 @@
   background: var(--color-success);
 }
 .uploadAssistant .bgError {
-  background: red;
+  background: var(--color-error);
 }
 
 .uploadAssistant .fileList {

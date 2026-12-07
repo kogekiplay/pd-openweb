@@ -10,10 +10,34 @@ import './index.less';
 
 const defaultName = _l('记录');
 
-export default function Alias(props) {
-  const { match = {}, onChange } = props;
+type AliasWorksheet = {
+  projectId?: string;
+  appId?: string;
+  entityName?: string;
+  alias?: string;
+  developerNotes?: string;
+  template?: { controls?: import('src/utils/controlTypes').FormControl[] };
+  advancedSetting?: Record<string, string>;
+} & Record<string, ApiPayload>;
+type AliasProps = {
+  match?: { params?: { worksheetId?: string } };
+  worksheetInfo?: AliasWorksheet;
+  onChange: (data: AliasWorksheet) => void;
+};
+type AliasState = {
+  loading: boolean;
+  worksheetInfo: AliasWorksheet;
+  name: string;
+  nameFocus: boolean;
+  showAliasDialog: boolean;
+  btnname: string | undefined;
+  alias?: string;
+};
+
+export default function Alias(props: ApiPayload) {
+  const { match = {}, onChange } = props as AliasProps;
   const { worksheetId = '' } = match.params || {};
-  const [state, setState] = useSetState({
+  const [state, setState] = useSetState<AliasState>({
     loading: true,
     worksheetInfo: props.worksheetInfo || {},
     name: defaultName,
@@ -29,7 +53,7 @@ export default function Alias(props) {
     init(props);
   }, [props]);
 
-  const init = nextProps => {
+  const init = (nextProps: AliasProps) => {
     const { worksheetInfo = {} } = nextProps;
     setState({
       worksheetInfo: nextProps.worksheetInfo || {},
@@ -39,7 +63,7 @@ export default function Alias(props) {
     });
   };
 
-  const onChangeSetting = data => {
+  const onChangeSetting = (data: Record<string, string>) => {
     const { advancedSetting = {} } = worksheetInfo;
     let newValues = { ...advancedSetting, ...data };
     setState({ worksheetInfo: { ...worksheetInfo, advancedSetting: newValues } });
@@ -197,10 +221,12 @@ export default function Alias(props) {
       </ScrollView>
       {showAliasDialog && (
         <AliasDialog
-          data={(_.get(worksheetInfo, 'template.controls') || []).filter(it => !ALL_SYS.includes(it.controlId))}
+          data={(_.get(worksheetInfo, 'template.controls') || []).filter(
+            (it: import('src/utils/controlTypes').FormControl) => !ALL_SYS.includes(it.controlId!),
+          )}
           worksheetId={worksheetId}
           appId={appId}
-          onClose={(isUpdate, data) => {
+          onClose={(isUpdate: boolean | undefined, data: import('src/utils/controlTypes').FormControl[]) => {
             setState({ showAliasDialog: false });
             if (isUpdate) {
               onChange({ ...worksheetInfo, template: { ...(worksheetInfo || {}).template, controls: data } });

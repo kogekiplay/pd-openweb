@@ -1,16 +1,25 @@
+interface FindResultProps {
+  executeType?: number | undefined;
+  updateSource: (value: any) => void;
+  allowAdd?: boolean | undefined;
+  nodeType?: number | undefined;
+  appType?: number | undefined;
+  ignoreError?: boolean | undefined;
+}
+
 import { Fragment } from 'react';
 import _ from 'lodash';
 import { Checkbox, Radio } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { APP_TYPE, NODE_TYPE } from '../../../enum';
 
-export default ({ executeType, updateSource, allowAdd = false, nodeType, appType, ignoreError }) => {
+export default ({ executeType, updateSource, allowAdd = false, nodeType, appType, ignoreError }: FindResultProps) => {
   const EXECUTE_TYPE = [
     {
       text: _l('继续执行'),
       value: 2,
       desc:
-        _.includes([NODE_TYPE.WEBHOOK, NODE_TYPE.API], nodeType) || _.includes([APP_TYPE.REFUND, appType])
+        _.includes([NODE_TYPE.WEBHOOK, NODE_TYPE.API], nodeType) || (_.includes as (values: (number | undefined)[]) => boolean)([APP_TYPE.REFUND, appType])
           ? _l('之后节点在使用本节点对象或数据时将跳过无法匹配值的项')
           : _l('之后节点在使用本节点对象或数据时将跳过执行'),
     },
@@ -18,7 +27,7 @@ export default ({ executeType, updateSource, allowAdd = false, nodeType, appType
     {
       text:
         _.includes([NODE_TYPE.WEBHOOK, NODE_TYPE.JSON_PARSE, NODE_TYPE.API], nodeType) ||
-        _.includes([APP_TYPE.REFUND, appType])
+        (_.includes as (values: (number | undefined)[]) => boolean)([APP_TYPE.REFUND, appType])
           ? _l('中止流程')
           : _l('中止流程，或继续执行查找结果分支'),
       value: 0,
@@ -39,8 +48,8 @@ export default ({ executeType, updateSource, allowAdd = false, nodeType, appType
     <Fragment>
       <div className="mTop20 bold">
         {_.includes([NODE_TYPE.WEBHOOK, NODE_TYPE.JSON_PARSE, NODE_TYPE.API], nodeType)
-          ? TEXT[nodeType]
-          : TEXT[appType] || _l('未获取到数据时')}
+          ? TEXT[nodeType!]
+          : TEXT[appType!] || _l('未获取到数据时')}
       </div>
       {EXECUTE_TYPE.map(item => (
         <div className="mTop15" key={item.value}>

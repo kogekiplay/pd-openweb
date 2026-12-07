@@ -3,7 +3,7 @@ import { useSetState } from 'react-use';
 import { Drawer } from 'antd';
 import cx from 'classnames';
 import styled from 'styled-components';
-import { LoadDiv } from 'ming-ui';
+import { Icon, LoadDiv } from 'ming-ui';
 import openAuthorAjax from 'src/api/openAuthor';
 import { SCOPE_LIST } from 'src/pages/Admin/components/ApiScopeList/enum';
 import AuthScope from './AuthScope';
@@ -105,7 +105,7 @@ export default function ConfigScopeDrawer(props: ConfigScopeDrawerProps) {
       onClose={onClose}
       placement="right"
       destroyOnHidden={true}
-      closeIcon={<i className="icon-close Font18" />}
+      closeIcon={<Icon icon="close" className="Font18" />}
     >
       {loading ? (
         <div className="h100 flexRow alignItemsCenter justifyContentCenter">

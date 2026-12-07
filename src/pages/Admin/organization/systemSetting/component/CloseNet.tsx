@@ -98,7 +98,7 @@ export default class CloseNet extends (Component as new () => Component<CloseNet
             <div className="closeNet">
               <div id="stepOne">
                 <div className="Bold Font24 title">
-                  <i className="icon-error error Font28 mRight8" />
+                  <Icon icon="error" className="error Font28 mRight8" />
                   {_l('关闭组织：%0', String(currentProject.companyName))}
                 </div>
                 <div className="mTop22 Font14">

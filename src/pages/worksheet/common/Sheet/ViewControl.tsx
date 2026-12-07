@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import _, { get } from 'lodash';
@@ -6,7 +6,6 @@ import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { Icon, Slider } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
-import { copyViewConfig } from 'worksheet/common/CopyViewConfig';
 import exportSheet from 'worksheet/common/ExportSheet';
 import { redefineComplexControl } from 'worksheet/common/WorkSheetFilter/util';
 import Pagination from 'worksheet/components/Pagination';
@@ -36,7 +35,6 @@ import { getSearchData } from 'worksheet/views/util';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import { exportAttachment } from 'src/pages/worksheet/common/ExportAttachment';
-import { openShareDialog } from 'src/pages/worksheet/components/Share';
 import { APP_ROLE_TYPE, VIEW_DISPLAY_TYPE } from 'src/pages/worksheet/constants/enum';
 import type { RootState } from 'src/redux/types';
 import { navigateTo } from 'src/router/navigateTo';
@@ -125,6 +123,33 @@ function ViewControl(props) {
   const { pageIndex, pageSize, sortControls } = sheetFetchParams;
   const { allWorksheetIsSelected, sheetSelectedRows, sheetHiddenColumns } = sheetViewConfig;
   const cache = useRef<{ isRefreshing?: boolean; [key: string]: any }>({});
+  const pendingActions = useRef(new Set<'copy' | 'share'>());
+  useLayoutEffect(() => {
+    pendingActions.current = new Set();
+    return () => {
+      pendingActions.current = new Set();
+    };
+  }, [appId, worksheetId, viewId]);
+
+  const runViewAction = async (
+    action: 'copy' | 'share',
+    load: () => Promise<() => void>,
+    failureMessage: string,
+  ) => {
+    const pending = pendingActions.current;
+    if (pending.has(action)) return;
+    pending.add(action);
+    try {
+      const open = await load();
+      if (pendingActions.current === pending) open();
+    } catch (error) {
+      if (pendingActions.current !== pending) return;
+      console.error(error);
+      alert(failureMessage, 2);
+    } finally {
+      pending.delete(action);
+    }
+  };
   const [createCustomBtnVisible, setCreateCustomBtnVisible] = useState<boolean | undefined>();
   const [isListOption, setIsListOption] = useState(false);
   const [showFastFilter, setShowFastFilter] = useState<boolean | undefined>();
@@ -169,14 +194,12 @@ function ViewControl(props) {
   };
 
   const onCopyConfig = (item, type) => {
-    copyViewConfig({
-      type,
-      appId,
-      views,
-      view: item,
-      visible: true,
-      updateViews,
-    });
+    void runViewAction('copy', async () => {
+      const { copyViewConfig } = await import(
+        /* webpackChunkName: "worksheet-copy-view-config" */ 'worksheet/common/CopyViewConfig'
+      );
+      return () => copyViewConfig({ type, appId, views, view: item, visible: true, updateViews });
+    }, _l('加载失败，请重试'));
   };
 
   const handleExport = ({ allowExportStatistics = true }) => {
@@ -263,7 +286,7 @@ function ViewControl(props) {
             isCharge ||
             canEditData(_.get(appPkg, 'permissionType')) ||
             _.get(appPkg, 'permissionType') === APP_ROLE_TYPE.DEVELOPERS_ROLE; //开发者|管理员|运营者
-          openShareDialog({
+          const options: Parameters<typeof import('src/pages/worksheet/components/Share').openShareDialog>[0] = {
             from: 'view',
             isCharge: hasCharge,
             title: _l('分享视图'),
@@ -282,7 +305,13 @@ function ViewControl(props) {
             onUpdate: value => {
               updateView(Object.assign({}, view, value));
             },
-          });
+          };
+          void runViewAction('share', async () => {
+            const { openShareDialog } = await import(
+              /* webpackChunkName: "worksheet-share-dialog" */ 'src/pages/worksheet/components/Share'
+            );
+            return () => openShareDialog(options);
+          }, _l('分享失败'));
         }}
         onExport={handleExport}
         onExportAttachment={() => {

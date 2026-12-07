@@ -48,6 +48,9 @@ export function OptionChip({ color, children, className, title }: OptionChipProp
 const EditableChip = styled.span`
   display: inline-grid;
   ${chipShape}
+  &:focus-within {
+    box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+  }
   && > .optionChipSizer,
   && > input {
     grid-area: 1 / 1;

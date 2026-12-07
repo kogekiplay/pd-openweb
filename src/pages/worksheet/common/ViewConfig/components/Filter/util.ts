@@ -1,12 +1,22 @@
+import type { FormControl } from 'src/utils/controlTypes';
+
+interface ViewFilterCondition {
+  controlId?: string | undefined;
+  filterType?: number | undefined;
+  groupFilters?: ViewFilterCondition[] | undefined;
+  dynamicSource?: unknown[] | undefined;
+  [key: string]: any;
+}
+
 import _ from 'lodash';
 import { CONTROL_FILTER_WHITELIST } from 'src/pages/worksheet/common/WorkSheetFilter/enum.js';
 import { getTypeKey, redefineComplexControl } from 'src/pages/worksheet/common/WorkSheetFilter/util';
 
-export function formatCondition(condition, relationControls, fromCondition?) {
+export function formatCondition(condition: ViewFilterCondition, relationControls: FormControl[], fromCondition?: string): any {
   if ((_.get(condition, 'groupFilters') || []).length > 0) {
     return {
       ...condition,
-      groupFilters: condition.groupFilters.map(it => formatCondition(it, relationControls)),
+      groupFilters: condition.groupFilters!.map(it => formatCondition(it, relationControls)),
     };
   }
 
@@ -14,7 +24,7 @@ export function formatCondition(condition, relationControls, fromCondition?) {
   // type为关联他表，type取sourceControlType的值 -1//无值, 通用方法转换redefineComplexControl
 
   const conditionGroupKey = getTypeKey(redefineComplexControl(control).type);
-  const conditionGroupType = (CONTROL_FILTER_WHITELIST[conditionGroupKey] || {}).value;
+  const conditionGroupType = (CONTROL_FILTER_WHITELIST[conditionGroupKey!] || {}).value;
   const dataRangeInfo = fromCondition === 'subTotal' && conditionGroupKey === 'DATE' ? { dateRange: 18 } : {};
   let initialDynamicSource = {
     ...condition,

@@ -8,9 +8,15 @@ import { checkCertification } from 'src/components/checkCertification';
 import { VISIBLE_TYPE } from '../enum';
 import QueryConfigDialog from './QueryConfigDialog';
 
-export default function PublicQuery(props) {
+type QueryInfo = { visibleType?: number | undefined; url?: string | undefined } & Record<string, ApiPayload>;
+
+export default function PublicQuery(props: {
+  worksheetId?: string | undefined;
+  worksheetInfo: ApiPayload;
+  projectId?: string | undefined;
+}) {
   const { worksheetId, worksheetInfo, projectId } = props;
-  const [queryInfo, setQueryInfo] = useState({});
+  const [queryInfo, setQueryInfo] = useState<QueryInfo>({});
   const [configVisible, setConfigVisible] = useState<boolean | undefined>();
   const enabled = queryInfo.visibleType === VISIBLE_TYPE.PUBLIC;
 
@@ -89,7 +95,7 @@ export default function PublicQuery(props) {
         <QueryConfigDialog
           queryInfo={{ ...queryInfo, worksheet: worksheetInfo }}
           onClose={() => setConfigVisible(false)}
-          onSuccess={data => setQueryInfo(data)}
+          onSuccess={(data: QueryInfo) => setQueryInfo(data)}
         />
       )}
     </div>

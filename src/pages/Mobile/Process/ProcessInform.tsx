@@ -15,10 +15,12 @@ import Sort from './Sort';
 import { formatQueryParam } from './utils';
 import './index.less';
 
+type InformItem = { workId: string; id: string; title: string } & Record<string, ApiPayload>;
+
 export default class ProcessInform extends Component<any, any> {
   declare request: ApiResult | undefined;
 
-  constructor(props) {
+  constructor(props: { match: { params: { tab?: string } } } & Record<string, ApiPayload>) {
     super(props);
     const { tab } = props.match.params;
     this.state = {
@@ -27,7 +29,7 @@ export default class ProcessInform extends Component<any, any> {
       list: [],
       loading: false,
       isMore: true,
-      currentTab: _.find(processInformTabs, { id: tab }) ? tab : processInformTabs[0].id,
+      currentTab: _.find(processInformTabs, { id: tab }) ? tab : processInformTabs[0]!.id,
       searchValue: '',
       countData: {},
       previewRecord: {},
@@ -50,7 +52,7 @@ export default class ProcessInform extends Component<any, any> {
   }
 
   getTodoList() {
-    const param: Record<string, any> = {};
+    const param: { complete?: boolean; keyword?: string } = {};
     const { loading, isMore, currentTab, searchValue, sortParam, queryParam } = this.state;
 
     if (loading || !isMore) {
@@ -102,7 +104,7 @@ export default class ProcessInform extends Component<any, any> {
   handleClearQuery = () => {
     this.setState({ queryParam: {}, sortParam: {} });
   };
-  handleChangeCompleteTab = id => {
+  handleChangeCompleteTab = (id: string) => {
     this.setState(
       {
         loading: false,
@@ -120,10 +122,10 @@ export default class ProcessInform extends Component<any, any> {
     this.getTodoList();
   };
 
-  handleRead = item => {
+  handleRead = (item: InformItem) => {
     const { list, visible, countData } = this.state;
     const { waitingExamine } = countData;
-    const newList = list.filter(n => n.workId !== item.workId);
+    const newList = list.filter((n: InformItem) => n.workId !== item.workId);
     this.setState({
       list: newList,
       visible: newList.length ? visible : false,
@@ -221,7 +223,7 @@ export default class ProcessInform extends Component<any, any> {
           visible={filterVisible}
           onClose={() => this.setState({ filterVisible: false })}
           query={queryParam}
-          onQuery={data => {
+          onQuery={(data: Parameters<typeof formatQueryParam>[0]) => {
             this.setState(
               {
                 loading: false,
@@ -264,7 +266,7 @@ export default class ProcessInform extends Component<any, any> {
         ) : (
           ''
         )}
-        {list.map(item => (
+        {list.map((item: InformItem) => (
           <div className="pLeft10 pRight10" key={item.workId}>
             <Card
               item={item}

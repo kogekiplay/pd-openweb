@@ -10,7 +10,8 @@ import { compatibleMDJS } from 'src/utils/project';
 
 const OwnerOptionPopup = styled(Popup)`
   .ownerOptionBody {
-    padding: 13px 15px;
+    padding: 13px max(15px, env(safe-area-inset-right, 0px)) calc(13px + env(safe-area-inset-bottom, 0px))
+      max(15px, env(safe-area-inset-left, 0px));
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 
     .headerBox {

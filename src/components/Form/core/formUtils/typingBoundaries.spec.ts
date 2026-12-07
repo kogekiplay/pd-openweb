@@ -70,11 +70,6 @@ const checkedPhones: string[] = [];
 const stubs: Record<string, unknown> = {
     'src/pages/widgetConfig/config/widget': { WIDGETS_TO_API_TYPE_ENUM: { TEXT: 2, FORMULA_FUNC: 53 } },
   'worksheet/constants/enum': { RELATE_RECORD_SHOW_TYPE: { CARD: 3 } },
-  'src/pages/widgetConfig/util/data.js': { formatColumnToText: (control: Control) => String(control.value ?? '') },
-  'src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/util': {
-    transferValue: (value: unknown) => value,
-    isEnableScoreOption: (control: Control) => [9, 10, 11].includes(control.type) && !!control.enumDefault,
-  },
   'src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/exec': {
     __esModule: true,
     default: () => ({ value: 'done' }),
@@ -84,6 +79,7 @@ const stubs: Record<string, unknown> = {
   },
   'src/utils/common': { accMul: (a: number, b: number) => a * b, calcDate: () => ({ error: true }) },
   'src/utils/control': {
+    formatColumnToText: (control: Control) => String(control.value ?? ''),
     controlState: () => ({ visible: true }),
     formatStrZero: (value: string) => value.replace(/\.0+$/, ''),
     getSwitchItemNames: () => [{ key: '1', value: 'Yes' }],
@@ -93,6 +89,8 @@ const stubs: Record<string, unknown> = {
     checkCellIsEmpty: (value: unknown) => value === '' || value === undefined,
   },
   'src/utils/controlCommon': {
+    transferValue: (value: unknown) => value,
+    isEnableScoreOption: (control: Control) => [9, 10, 11].includes(control.type) && control.enumDefault === 1,
     getShowFormat: (control: Control) => (control.type === 15 ? 'YYYY-MM-DD' : 'YYYY-MM-DD HH:mm:ss'),
     isSheetDisplay: () => false,
     toFixed: (value: number, decimals: number) => value.toFixed(decimals),
@@ -102,7 +100,7 @@ const stubs: Record<string, unknown> = {
     dateServerZoneToAppZone: (value: unknown) => value,
     getContactInfo: (key: string) => (key === 'mobilePhone' ? '123' : 'self@example.test'),
   },
-  'src/utils/record': { filterEmptyChildTableRows: (rows: unknown[]) => rows },
+  'src/utils/recordRead': { filterEmptyChildTableRows: (rows: unknown[]) => rows },
   '../config': {
     FORM_ERROR_TYPE: errors,
     FORM_ERROR_TYPE_TEXT: {

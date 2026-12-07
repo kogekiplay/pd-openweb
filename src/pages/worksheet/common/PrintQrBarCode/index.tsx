@@ -7,6 +7,7 @@ const FullScreenCon = styled.div`
   position: fixed;
   width: 100%;
   height: 100vh;
+  height: 100dvh;
   top: 0;
   left: 0;
   z-index: 1000;

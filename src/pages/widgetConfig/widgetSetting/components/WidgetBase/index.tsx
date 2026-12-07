@@ -1,3 +1,9 @@
+type SettingsComponent = React.ComponentType<any>;
+type SettingContextFactory = (directory: string, recursive: boolean, match: RegExp, mode: 'lazy') => {
+  keys(): string[];
+  (path: string): Promise<{ default: SettingsComponent }>;
+};
+
 import React, { Fragment, lazy, Suspense } from 'react';
 import _ from 'lodash';
 import { LoadDiv } from 'ming-ui';
@@ -20,11 +26,11 @@ import WidgetWidth from './WidgetWidth';
 
 // 后缀无关：../../settings 下 .js/.jsx/.ts/.tsx 混杂（不含 JSX 的设置项会被判定成 .ts）。
 // (?!index\.) 排除该目录的 barrel index，避免多出一个无意义的 key。
-const settingContext = require.context('../../settings', false, /^\.\/(?!index\.)[^/]+\.[jt]sx?$/, 'lazy');
+const settingContext = (require as NodeJS.Require & { context: SettingContextFactory }).context('../../settings', false, /^\.\/(?!index\.)[^/]+\.[jt]sx?$/, 'lazy');
 const settingKeys = settingContext.keys();
-const settingComponentCache = {};
+const settingComponentCache: Partial<Record<string, React.LazyExoticComponent<SettingsComponent>>> = {};
 
-const getSettingComponent = typeName => {
+const getSettingComponent = (typeName?: string) => {
   if (!typeName) return null;
 
   // 这里是与上面 require.context 正则相互独立的第二处后缀硬编码，必须一起改：
@@ -41,13 +47,13 @@ const getSettingComponent = typeName => {
 };
 
 // 高级设置
-export default function WidgetBase(props) {
+export default function WidgetBase(props: any) {
   const { data = {}, widgets = [], setWidgets, setActiveWidget, ...rest } = props;
   const { type, options = [], controlId } = data;
   const ENUM_TYPE = enumWidgetType[type];
   const SettingComponent = getSettingComponent(ENUM_TYPE);
 
-  const handleAdjustWidthClick = value => {
+  const handleAdjustWidthClick = (value: number) => {
     setWidgets(changeWidgetSize(widgets, { controlId, size: value }));
     setActiveWidget({ ...data, size: value });
   };

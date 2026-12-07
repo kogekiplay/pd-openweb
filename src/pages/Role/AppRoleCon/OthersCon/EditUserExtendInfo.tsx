@@ -30,10 +30,6 @@ const EditUserExtendInfoCon = styled.div`
     border-radius: var(--radius-sm);
     font-size: var(--font-md);
     font-weight: 400;
-    -webkit-transition:
-      color ease-in 0.2s,
-      border-color ease-in 0.2s,
-      background-color ease-in 0;
     transition:
       color ease-in 0.2s,
       border-color ease-in 0.2s,

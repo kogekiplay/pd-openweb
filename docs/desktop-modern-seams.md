@@ -3483,6 +3483,153 @@ Strict 清零达到 3,141 / 4,965（63.26%），移出 136 个存量欠债文件
 
 Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码配额 41,608 → 40,925。语义配额 6,814 → 6,743、超额 0。色值 1,167、圆角 13、排版 0。Lucide 映射 824 个键。
 
+## Wave 20 新增接缝
+
+| 文件 | 目的 | 改造边界 | 复核要点 |
+| --- | --- | --- | --- |
+| `CI/wave20RuntimeBundles.spec.ts` | 20A 性能 · 构建与加载组规格 | 从生产构建和入口 HTML 收集实际资源 | 核对五项体积预算、六入口、26 组、追加交互、资源地址和工厂唯一性 |
+| `src/components/AppSandbox/dataSync/DataSyncSettingsModal.tsx` | 20D · H5 沙箱数据同步弹窗 | 弹窗及内容区采用动态视口高度 | 复核地址栏伸缩时弹窗和内容区可滚动 |
+| `src/components/AppSandbox/version/detail/VersionDetailPage.tsx` | 20D · H5 沙箱版本详情 | 页面高度随动态视口变化 | 复核移动端地址栏伸缩和详情滚动 |
+| `src/components/Form/DesktopForm/widgets/Area/index.tsx` | 20A Strict 消债 | 以可擦除类型标注地区控件的选值、键盘事件和回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/components/Form/DesktopForm/widgets/Number/index.tsx` | 20A Strict 消债 | 以可擦除类型标注桌面数值控件的高级设置及输入边界 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/components/Form/DesktopForm/widgets/Relation/List/index.tsx` | 20A Strict 消债 | 以可擦除类型标注关联记录列表条目和显示参数 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/components/Form/MobileForm/widgets/Number/index.tsx` | 20A Strict 消债 | 以可擦除类型标注移动端数值控件的高级设置及输入边界 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/components/Form/MobileForm/widgets/Search/PopupSearch.tsx` | 20A Strict 消债 | 以可擦除类型标注移动搜索选项、事件和选值回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/components/Form/components/Files/WaitingUpload/index.tsx` | 20C · 上传占位按钮暗色适配 | 普通及悬停态使用文本和叠层令牌 | 复核禁用上传之外的占位按钮在明暗主题下的对比度 |
+| `src/components/Form/core/formUtils/filterFn.spec.ts` | 20A 性能 · 表单筛选规格 | 将子表行过滤桩绑定到轻量读取入口 | 复核筛选断言仍覆盖原有行为 |
+| `src/components/Form/core/formUtils/filterFn.ts` | 20A 性能 · 表单筛选按轻量边界读取子表 | 筛选计算只依赖子表行过滤函数的轻量模块 | 复核空行过滤及筛选结果 |
+| `src/components/Form/core/formUtils/helper.ts` | 20A 性能 · 表单计算按轻量边界读取子表 | 表单辅助函数从轻量模块导入子表行过滤 | 复核联动计算结果及模块依赖 |
+| `src/components/Form/core/formUtils/ruleEvaluation.spec.ts` | 20A 性能 · 表单规则求值规格 | 桩对齐记录过滤、字段格式化及评分工具入口 | 复核规则与联动结果沿用既有契约 |
+| `src/components/Mingo/ChatBot/components/questionRecommender.ts` | 20A Strict 消债 | 以可擦除类型标注推荐问题的应用摘要及工作表遍历 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/components/Mingo/modules/AppInfoOptimizationBot/buildAppInfoCatalog.ts` | 20A Strict 消债 | 以可擦除类型标注应用信息优化目录的分区、工作表和返回数据 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/components/createTask/addOldTask.tsx` | 20D · 旧任务选择弹层阴影 | 使用标准阴影属性与现有阴影令牌 | 复核弹层边界及层叠效果 |
+| `src/ming-ui/components/NewDateTimePicker/date-picker-base/header/style.less` | 20D · 日期选择器页头焦点 | 月份和年份导航使用焦点与圆角令牌 | 复核键盘导航及明暗主题焦点 |
+| `src/ming-ui/components/NewDateTimePicker/date-time-picker/style.less` | 20D · 日期时间选择器焦点 | 给可键盘操作的选择器控件补充焦点令牌 | 复核 Tab 导航及选值 |
+| `src/ming-ui/components/NewTimePicker/input.less` | 20D · 时间输入焦点 | 输入框焦点边框和描边使用既有令牌 | 复核键盘聚焦、编辑及失焦 |
+| `src/ming-ui/components/less/multidropdown.less` | 20D · 多选下拉触发器焦点 | 给触发器补充键盘可见描边 | 复核 Tab 聚焦和展开 |
+| `src/ming-ui/components/less/multidropdownmenu.less` | 20D · 多选下拉菜单焦点 | 给菜单可聚焦项补充键盘描边 | 复核键盘选项切换和选中状态 |
+| `src/ming-ui/functions/dialogSelectExternalUser/index.tsx` | 20D · H5 外部人员选择器 | 弹窗高度随动态视口变化并保留上限 | 复核小屏列表滚动和底部操作 |
+| `src/pages/Admin/app/appManagement/modules/AppLog.tsx` | 20B Strict 消债 | 以可擦除类型标注应用日志记录、查询条件和列表渲染 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Admin/app/globalVariable/index.tsx` | 20B Strict 消债 | 以可擦除类型标注全局变量路由参数、列表及刷新回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Admin/integration/cloudService/index.tsx` | 20B Strict 消债 | 以可擦除类型标注云服务密钥列表、查询分页和创建响应 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Admin/integration/platformIntegration/index.tsx` | 20B Strict 消债 | 以可擦除类型标注平台集成功能配置、开关和私有部署设置索引 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Admin/integration/platformIntegration/workwx/workwxSyncCourse/workwxSyncCourse.tsx` | 20B Strict 消债 | 以可擦除类型标注企业微信同步教程路由、加载状态和锚点元素 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Admin/organization/billCenter/upgradeService/index.tsx` | 20B Strict 消债 | 以可擦除类型标注套餐升级版本、路由和订单交互 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Admin/organization/billCenter/valueAddService/index.tsx` | 20B Strict 消债 | 以可擦除类型标注增值服务金额、组织版本、表单事件和路由 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Admin/organization/orgothers/index.tsx` | 20B Strict 消债 | 以可擦除类型标注组织其他设置的等级、显隐回调及动态菜单入口 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Admin/organization/systemSetting/component/PositionInfo/components/PositionContent.tsx` | 20B Strict 消债 | 以可擦除类型标注职位人员选择结果及列表刷新、分页回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Admin/organization/systemSetting/index.tsx` | 20B Strict 消债 | 以可擦除类型标注组织设置标签、动态子组件及引用回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Admin/pay/Invoice/components/TaxSetting.tsx` | 20B Strict 消债 | 以可擦除类型标注发票税务配置、授权应用和弹窗参数 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Admin/user/membersDepartments/structure/components/SortTopUp/index.tsx` | 20B Strict 消债 | 以可擦除类型标注置顶成员排序、列表项和弹窗回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Admin/user/membersDepartments/structure/container/root.tsx` | 20B Strict 消债 | 以可擦除类型标注组织结构容器属性、更新回调及 Redux 映射 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/AppHomepage/AppCenter/components/ThirdApp/index.tsx` | 20B 稳定性十四期 · 第三方应用加载与置顶重试 | 区分失败、空列表和成功，关闭后忽略迟到回包 | 复核初载失败、置顶失败、重试和请求中关窗 |
+| `src/pages/AppHomepage/AppCenter/components/ThirdApp/index.wave20.spec.ts` | 20B 稳定性十四期 · 第三方应用加载回归规格 | 控制初载和置顶后的请求结果及弹窗生命周期 | 复核失败结束加载、可重试、关闭后无状态写入 |
+| `src/pages/AppHomepage/AppLib/index.tsx` | 20B 稳定性十四期 · 应用库异步引导重试 | 处理导入及初始化异常，卸载后忽略迟到模块 | 复核首败重试、实例初始化次数和离开后回包 |
+| `src/pages/AppHomepage/AppLib/index.wave20.spec.ts` | 20B 稳定性十四期 · 应用库引导回归规格 | 受控导入与初始化替身模拟失败、成功和卸载 | 复核成功初始化一次及卸载后无初始化 |
+| `src/pages/AppHomepage/components/VerifyDel/index.less` | 20C · 删除验证弹窗的键盘焦点与暗色状态 | 删除按钮的焦点、禁用态和危险态接入令牌 | 复核明暗主题对比度及 Tab 焦点 |
+| `src/pages/AppSettings/components/Aggregation/components/AddGroup.tsx` | 20B Strict 消债 | 以可擦除类型标注聚合分组源字段及节点操作参数 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/AppSettings/components/Knowledge/components/CollapsePanel/components/SelectFieldDropdown/index.tsx` | 20B Strict 消债 | 以可擦除类型标注知识库字段下拉的候选项及选择回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/AppSettings/components/Knowledge/components/CollapsePanel/index.tsx` | 20B Strict 消债 | 以可擦除类型标注知识库工作表折叠面板的字段、筛选与回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/AppSettings/components/Knowledge/components/CreateKnowledge/components/SelectSheetDropdown/index.tsx` | 20B Strict 消债 | 以可擦除类型标注知识库工作表下拉和状态派发 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/AppSettings/components/Knowledge/components/CreateKnowledge/components/SheetSelector/index.tsx` | 20B Strict 消债 | 以可擦除类型标注知识库推荐方案、工作表选择和布局间距读取 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/Control.tsx` | 20B Strict 消债 | 以可擦除类型标注多语言字段编辑的翻译、字段模板和更新参数 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/ControlRules.tsx` | 20B Strict 消债 | 以可擦除类型标注多语言字段规则编辑的翻译与滚动节点 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/AppSettings/components/socket/index.tsx` | 20B Strict 消债 | 以可擦除类型标注应用备份与升级的 Socket 回包及定时器句柄 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/FormExtend/PublicQuery/index.tsx` | 20B Strict 消债 | 以可擦除类型标注公开查询设置的工作表参数与结果 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/FormExtend/PublicWorksheetConfig/index.tsx` | 20B Strict 消债 | 以可擦除类型标注公开工作表设置的字段、分段及隐藏项 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/FormExtend/index.tsx` | 20B Strict 消债 | 以可擦除类型标注表单扩展入口的路由、工作表数据和配置引用 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/FormSet/containers/Alias/index.tsx` | 20B Strict 消债 | 以可擦除类型标注表单别名设置的路由、工作表数据和保存参数 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Mobile/AppHome/redux/reducers.ts` | 20B Strict 消债 | 以可擦除类型标注移动应用首页 Redux 数据动作及各子状态 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Mobile/CustomPage/ViewContent.wave20.spec.ts` | 20B 稳定性十四期 · H5 自定义页刷新回归规格 | 以双实例和计时器验证全局回调归属 | 复核两种卸载顺序、连续刷新和滚动监听清理 |
+| `src/pages/Mobile/RecordList/GroupFilter/index.tsx` | 20B Strict 消债 | 以可擦除类型标注移动记录分组筛选的选项、视图配置和更新参数 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Mobile/RecordList/QuickFilter/Inputs/RelateRecord.tsx` | 20B Strict 消债 | 以可擦除类型标注移动快捷筛选的关联记录及表单字段映射 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Mobile/RecordList/QuickFilter/Inputs/RelateRecordOptions.tsx` | 20B Strict 消债 | 以可擦除类型标注移动关联记录选项、比较引用及选择回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Mobile/RelationRow/redux/reducers.ts` | 20B Strict 消债 | 以可擦除类型标注移动关联记录 Redux 数据动作和分页状态 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Mobile/components/RecordCardListDialog/Filter.tsx` | 20B Strict 消债 | 以可擦除类型标注移动记录卡片弹窗的筛选字段及工作表参数 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/PageHeader/AppPkgHeader/AppGroup/index.less` | 20C · 应用分组删除弹窗的键盘焦点与暗色状态 | 焦点描边、禁用态及危险态接入令牌 | 复核删除确认的键盘操作和明暗主题对比度 |
+| `src/pages/PageHeader/components/IndexSide/SideAppGroup.tsx` | 20B Strict 消债 | 以可擦除类型标注页头应用侧栏分组、展开回调及元素引用 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/PageHeader/components/NetState/index.tsx` | 20B Strict 消债 | 以可擦除类型标注组织版本和网络状态提示的索引及关闭回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Role/AppRoleCon/OthersCon/EditUserExtendInfo.tsx` | 20D · 角色扩展信息过渡前缀清理 | 删除旧前缀并保留标准过渡 | 复核展开、收起及原有过渡 |
+| `src/pages/Role/AppRoleCon/UserCon/RoleNav/ItemCon.tsx` | 20B Strict 消债 | 以可擦除类型标注角色导航列表及切换、退出和删除回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Role/PortalCon/components/AddUserByTelDialog.tsx` | 20C · 门户手机邀请的错误态暗色适配 | 输入错误边框使用语义错误令牌 | 复核校验失败时的边框及明暗主题对比度 |
+| `src/pages/Role/PortalCon/components/Email.tsx` | 20B Strict 消债 | 以可擦除类型标注门户邮箱输入引用、校验结果及变化回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Role/PortalCon/setting/BaseSet/CardSet.tsx` | 20B Strict 消债 | 以可擦除类型标注门户名片设置的选项和组件属性 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Role/PortalCon/setting/BaseSet/LoginSet.tsx` | 20B Strict 消债 | 以可擦除类型标注门户登录设置模型、语言索引和样式属性 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/Statistics/components/ChartSetting/components/AreaScope.tsx` | 20B Strict 消债 | 以可擦除类型标注统计区域范围的选项、粒度和钻取更新 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/calendar/modules/calendarDetail/components/CalendarDate/index.tsx` | 20B Strict 消债 | 以可擦除类型标注日程时间范围、组件更新及编辑块尺寸 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/chat/components/Message/AudioMessage/index.less` | 20C · 语音消息未读标记暗色适配 | 标记背景使用语义错误令牌 | 复核语音消息已读切换与明暗主题对比度 |
+| `src/pages/chat/containers/ChatList/index.less` | 20C · 聊天列表死 CSS 清理 | 删除无引用的 ChatList-blur 样式 | 复核会话列表滚动及布局 |
+| `src/pages/chat/lib/addressBook/components/GroupDetail.tsx` | 20C · 群详情默认头像 P0 | 默认群头像渲染主题色调，保留自定义图片及原有权限态 | 复核明暗主题、可编辑与禁用态 |
+| `src/pages/chat/lib/addressBook/components/GroupItem.tsx` | 20C · 通讯录群条目默认头像 P0 | 默认群头像渲染主题色调，保留自定义图片及尺寸 | 复核群列表两类头像及明暗主题 |
+| `src/pages/customPage/components/ConfigSideWrap/UrlparamsConfig.tsx` | 20B Strict 消债 | 以可擦除类型标注自定义页 URL 参数列表、输入节点与更新回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/customPage/components/WidgetContent/WidgetTools.tsx` | 20B Strict 消债 | 以可擦除类型标注自定义页组件工具栏的标识、配置及删除回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/customPage/components/editWidget/button/DoubleConfirmDialog.tsx` | 20B Strict 消债 | 以可擦除类型标注自定义按钮二次确认配置及文本域属性 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/feed/components/common/mdLeftNav/mdLeftNavSearch.tsx` | 20B Strict 消债 | 以可擦除类型标注动态侧栏搜索的键盘事件、回调及容器引用 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/feed/components/feed/feedLeftNav.tsx` | 20C · 动态侧栏未读点暗色适配 | 未读背景使用语义错误令牌 | 复核已读切换与明暗主题对比度 |
+| `src/pages/feed/components/linkView/linkView.ts` | 20B Strict 消债 | 以可擦除类型标注动态链接预览的目标节点和数据字段 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/feed/components/post/postComponent/editShareScope/editShareScope.tsx` | 20B Strict 消债 | 以可擦除类型标注动态分享范围的组织、群组及选择回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/feed/components/post/postComponent/voteContent/voteResult.tsx` | 20B Strict 消债 | 以可擦除类型标注投票结果的选项、成员视图和下标 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/feed/components/post/postDetails/postDetails.tsx` | 20B 稳定性十四期 · 动态详情订阅与跳转清理 | 换动态和卸载时清理待执行跳转，卸载时解绑删除订阅 | 复核重复挂载、删除回调和离开后无跳转 |
+| `src/pages/feed/components/post/postDetails/postDetails.wave20.spec.ts` | 20B 稳定性十四期 · 动态详情删除回归规格 | 控制订阅事件及跳转计时，覆盖 onRemove | 复核卸载前后事件、换动态和重复挂载 |
+| `src/pages/integration/dataIntegration/dataMirror/Preview.wave20.spec.ts` | 20B 稳定性十四期 · 镜像预览回归规格 | 控制业务错误、网络失败、空错误数组与双实例 | 复核结束加载、重试和实例隔离 |
+| `src/pages/kc/common/KcLeft/rootLog.less` | 20D · 知识根节点日志盒模型前缀清理 | 移除旧前缀并保留标准盒模型 | 复核日志区尺寸和滚动 |
+| `src/pages/kc/common/NodeShare/controller.ts` | 20B Strict 消债 | 以可擦除类型标注知识文件分享的查询参数和路由捕获 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/kc/common/UploadAssistant/uploadAssistant.css` | 20C · 知识上传助手暗色适配 | 进度及失败背景使用主色、前景和错误令牌 | 复核上传过程和失败时的可见性 |
+| `src/pages/kc/components/Detail/Detail.css` | 20D · 知识详情盒模型前缀清理 | 移除旧前缀并保留标准盒模型 | 复核详情布局及尺寸 |
+| `src/pages/widgetConfig/content/index.tsx` | 20A Strict 消债 | 以可擦除类型标注字段设计画布的控件、活动选择及样式回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/widgetConfig/styled/style.less` | 20C · 字段设计器选中态暗色适配 | 选中项使用主色及其对比前景令牌 | 复核选中和普通状态的可辨性 |
+| `src/pages/widgetConfig/util/data.tsx` | 20A 性能 · 设计器字段格式化依赖拆分 | 复用轻量控件格式化函数并保留原导出 | 复核设计器和旧调用方的格式化结果 |
+| `src/pages/widgetConfig/widgetSetting/components/ConcatenateSelect.tsx` | 20A Strict 消债 | 以可擦除类型标注字段拼接选项、输入引用和更新回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/PlayVoice.tsx` | 20A Strict 消债 | 以可擦除类型标注工作流动作配置的语音上传结果及回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/util.ts` | 20A 性能 · 动态默认值评分判断依赖拆分 | 复用轻量评分工具并保留原导出 | 复核评分判断与旧调用路径 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetBase/index.tsx` | 20A Strict 消债 | 以可擦除类型标注字段配置懒加载组件、模块上下文及缓存 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/telData.ts` | 20A Strict 消债 | 以可擦除类型标注电话字段国家元组、区号及导出对象 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetPermission.tsx` | 20A Strict 消债 | 以可擦除类型标注字段权限参数、配置项和更新回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/widgetConfig/widgetSetting/components/formula/toTodaySetting.tsx` | 20A Strict 消债 | 以可擦除类型标注日期公式配置的字段及高级设置回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/widgetConfig/widgetSetting/content/SettingContent.tsx` | 20A Strict 消债 | 以可擦除类型标注字段设置折叠项、展开键及动态子组件 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/widgetConfig/widgetSetting/settings/attachment.tsx` | 20A Strict 消债 | 以可擦除类型标注附件字段文件设置、排序选项及更新回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/workflow/MyProcess/Filter/FilterTrigger.tsx` | 20A Strict 消债 | 以可擦除类型标注流程筛选条件、日期区间和鼠标事件 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/workflow/WorkflowList/components/PublishBtn/index.tsx` | 20A Strict 消债 | 以可擦除类型标注工作流发布按钮的流程摘要、状态及回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/workflow/WorkflowSettings/Detail/Action/RelationFields.tsx` | 20B 稳定性十四期 · 关联字段请求归属及失败收尾 | 按实例请求序号处理切换、重选和卸载 | 复核反序成功、旧请求失败及最新失败结束加载 |
+| `src/pages/workflow/WorkflowSettings/Detail/Action/RelationFields.wave20.spec.ts` | 20B 稳定性十四期 · 关联字段请求回归规格 | 控制返回时序及组件卸载，覆盖同字段重选 | 复核仅当前请求可写入且失败结束加载 |
+| `src/pages/workflow/WorkflowSettings/Detail/Action/UpdateGlobalVariable.tsx` | 20A Strict 消债 | 以可擦除类型标注更新全局变量动作的字段与配置回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/workflow/WorkflowSettings/Detail/Approval/CallbackSettings.tsx` | 20A Strict 消债 | 以可擦除类型标注审批退回设置的节点、层级及选择参数 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/FindResult/index.tsx` | 20A Strict 消债 | 以可擦除类型标注工作流查询结果的执行类型和更新参数 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/TimeSelect/index.tsx` | 20A Strict 消债 | 以可擦除类型标注工作流时间选择的值、单位及更新回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/TriggerCondition/index.tsx` | 20A Strict 消债 | 以可擦除类型标注工作流触发条件及条件组的配置形状 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/components/BranchDialog.tsx` | 20A Strict 消债 | 以可擦除类型标注流程分支弹窗的节点映射、选择和保存参数 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/workflow/WorkflowSettings/enum.ts` | 20A 性能 · 工作流设置推送常量兼容入口 | 继续重导出独立推送类型 | 复核原入口和推送常量的取值 |
+| `src/pages/workflow/components/SelectProcess/index.tsx` | 20A Strict 消债 | 以可擦除类型标注流程选择器的列表项、筛选条件和确认回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/workflow/socket/pushType.ts` | 20A 性能 · 工作流推送类型轻量入口 | 将推送类型提取为独立常量模块 | 复核枚举兼容导出及 Socket 事件映射 |
+| `src/pages/worksheet/common/ViewConfig/components/Filter/util.ts` | 20A Strict 消债 | 以可擦除类型标注工作表视图筛选的递归条件及关联字段 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit/DropCom.tsx` | 20A Strict 消债 | 以可擦除类型标注快速筛选下拉的选项、字段和设置更新 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/worksheet/common/ViewConfig/components/gunterSet/index.tsx` | 20A Strict 消债 | 以可擦除类型标注甘特视图日期、显示字段及排序回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ImportExcel/index.less` | 20C · Excel 导入进度暗色适配 | 进度文字、背景和失败状态改用语义令牌 | 复核明暗主题下进度及失败状态 |
+| `src/pages/worksheet/common/newRecord/MobileNewRecord/components/MingoCreation/index.tsx` | 20A Strict 消债 | 以可擦除类型标注移动新建记录 Mingo 入口的引用及语音动作 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/worksheet/common/newRecord/MobileNewRecord/components/VoiceInput/index.tsx` | 20A Strict 消债 | 以可擦除类型标注移动新建记录语音状态、文本编辑和生成回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/worksheet/common/recordInfo/handleRecordShare.ts` | 20A 性能 · 记录分享异步分块 | 与视图分享共用按需块并校验当前记录及请求归属 | 复核连续点击、切换记录、加载失败后重试 |
+| `src/pages/worksheet/components/CellControls/Relation.tsx` | 20A Strict 消债 | 以可擦除类型标注关联单元格的字段值、样式及点击回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/worksheet/components/CellControls/Signature.tsx` | 20A Strict 消债 | 以可擦除类型标注签名单元格的签名值、校验及编辑状态回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/worksheet/components/ChildTable/rowDrag.spec.ts` | 20A 性能 · 子表拖拽规格 | 将读取桩切换到轻量记录模块 | 复核空行处理及拖拽排序 |
+| `src/pages/worksheet/components/DialogImportExcelCreate/SetImportExcelCreateWorksheetOrApp/config.tsx` | 20A Strict 消债 | 以可擦除类型标注Excel 导入建表选项、导入步骤和字段配置 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/worksheet/components/SelectWorksheet/SelectOtherWorksheetDialog/SelectOtherWorksheetDialog.tsx` | 20A Strict 消债 | 以可擦除类型标注跨应用工作表选择弹窗的选项和状态 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/worksheet/components/ViewItems/Item.tsx` | 20A Strict 消债 | 以可擦除类型标注视图条目、显示类型及重命名回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/worksheet/components/WorksheetRecordLog/component/UserPicker.tsx` | 20C · 记录日志人员入口暗色适配 | 触发器背景和文本使用叠层及次级文本令牌 | 复核人员选择入口在明暗主题下的可见性 |
+| `src/pages/worksheet/components/WorksheetTable/components/SummaryCell/SummaryContent.tsx` | 20A Strict 消债 | 以可擦除类型标注汇总单元格的汇总参数、记录行和选中状态 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/worksheet/redux/actions/mapView.ts` | 20B 稳定性十四期 · 地图请求归属与状态收尾 | 同一数据归属共用序号，保护回包、加载及句柄清理 | 复核无 key 筛选、带 key 刷新和独立 store |
+| `src/pages/worksheet/redux/actions/mapView.wave20.spec.ts` | 20B 稳定性十四期 · 地图并发请求回归规格 | 用受控回包覆盖不同刷新入口和两个 store | 复核最新请求胜出、旧失败不清新句柄 |
+| `src/pages/worksheet/views/BoardView/GroupBoard/SecondGroupItem.tsx` | 20A Strict 消债 | 以可擦除类型标注看板二级分组数据、记录行及分组选项 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/worksheet/views/GalleryView/RecordInfoForGallery.tsx` | 20B 稳定性十四期 · 画廊缺失分组的记录导航 | 缺组或缺行时提供空导航，保留当前记录 ID | 复核普通视图、空组及最后一行删除 |
+| `src/pages/worksheet/views/GalleryView/RecordInfoForGallery.wave20.spec.ts` | 20B 稳定性十四期 · 画廊导航回归规格 | 覆盖缺组、空组、普通列表、正常分组与删除最后一行 | 复核空导航和正常前后导航，保留当前详情 ID |
+| `src/pages/worksheet/views/GalleryView/components/GalleryGroup.tsx` | 20A Strict 消债 | 以可擦除类型标注画廊分组元数据、展开键及记录增补回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/worksheet/views/GalleryView/hooks/useGalleryFetchEffect.ts` | 20A Strict 消债 | 以可擦除类型标注画廊取数钩子的视图配置、请求参数及前次属性引用 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/worksheet/views/GalleryView/index.tsx` | 20A Strict 消债 | 以可擦除类型标注画廊入口的视图记录、卡片按钮状态及 Redux 映射 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |
+| `src/pages/worksheet/views/ResourceView/DataCon/GroupCon.tsx` | 20D · 资源视图旧滚动条前缀清理 | 删除旧私有规则并保留现有滚动样式 | 复核资源分组滚动与尺寸 |
+| `src/pages/worksheetApi/core/apiV2Config.ts` | 20C · 工作表 API 示例的错误文本暗色适配 | 错误标题使用语义文本令牌 | 复核文档示例在明暗主题下的对比度 |
+| `src/utils/record.ts` | 20A 性能 · 旧记录读取入口兼容 | 从轻量模块重导出原记录读取函数 | 复核既有调用路径和函数身份 |
+| `src/utils/recordBoundary.spec.ts` | 20A 性能 · 记录读取边界规格 | 验证轻量模块与旧入口导出的函数身份 | 复核空行过滤、记录链接及关联数量的原有行为 |
+| `src/utils/recordRead.ts` | 20A 性能 · 记录读取轻量模块 | 提取空子表行过滤、新建链接及关联数量读取 | 复核三个函数的运行契约和轻量依赖边界 |
+
 ## 单入口验收与版本回退
 
 1. **Tier 1 验证入口和首屏。** 普通桌面 `/dashboard` 与旧桌面书签最终交付 `index.html`，移动书签跳到 `/mobile/dashboard` 并交付 `mobile.html`。验证默认 `translucent-frost` 的浅色画布 `#edf3f9` 和深色画布 `#0d1117`，同时确认打印和移动宿主清除桌面标记并沿用各自的画布。

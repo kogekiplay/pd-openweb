@@ -24,7 +24,6 @@ const SearchFolderCon = styled.ul`
   padding: 6px 0;
   overflow-y: auto;
   box-shadow: var(--shadow-lg);
-  -webkit-box-shadow: var(--shadow-lg);
   background: var(--color-background-primary);
   padding: 6px 0;
   z-index: 9999;

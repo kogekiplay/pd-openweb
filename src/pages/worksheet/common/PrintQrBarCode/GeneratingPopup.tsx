@@ -9,6 +9,7 @@ const Con = styled.div`
   top: 0px;
   left: 0px;
   height: 100vh;
+  height: 100dvh;
   width: 100%;
   display: flex;
   flex-direction: column;

@@ -1,5 +1,5 @@
 import { Component, Fragment } from 'react';
-import { Button } from 'ming-ui';
+import { Button, Icon } from 'ming-ui';
 import projectSettingAjax from 'src/api/projectSetting';
 import UserBaseInfoSetting from './components/UserBaseInfoSetting';
 import './index.less';
@@ -83,7 +83,7 @@ export default class UseInfoDisplaySettings extends Component<UseInfoDisplaySett
       <div className="orgManagementWrap useInfoDisplayWrap">
         <div className="orgManagementHeader">
           <div className="flexRow alignItemsCenter">
-            <i className="icon-backspace Font22 hoverColorPrimary Hand" onClick={onClose} />
+            <Icon icon="backspace" className="Font22 hoverColorPrimary Hand" onClick={onClose} />
             <h5 className="Font17 bold mLeft10 mBottom0">{_l('成员信息显示')}</h5>
           </div>
         </div>

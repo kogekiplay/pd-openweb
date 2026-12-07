@@ -28,6 +28,11 @@
     cursor: pointer;
     max-width: 100%;
     display: inline-flex;
+    &:focus-visible {
+      outline: 2px solid var(--color-primary-focus-outer);
+      outline-offset: 2px;
+      border-radius: var(--radius-xs);
+    }
     span {
       display: inline-block;
       font-size: var(--font-sm);

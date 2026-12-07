@@ -106,7 +106,7 @@
           getRelateRecordCountFromValue: () => 0,
         };
       }
-      if (specifier === 'src/utils/record') {
+      if (specifier === 'src/utils/recordRead') {
         return {
           filterEmptyChildTableRows: (rows: Array<{ rowid?: string }>) =>
             (rows || []).filter(r => r && r.rowid && !String(r.rowid).startsWith('empty-')),

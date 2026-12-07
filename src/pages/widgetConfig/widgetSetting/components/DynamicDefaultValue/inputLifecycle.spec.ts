@@ -119,7 +119,11 @@ const stubs: Record<string, unknown> = {
     checkCellIsEmpty: (value: unknown) => value === undefined || value === null || value === '',
     renderText: (control: { value?: unknown }) => control.value,
   },
-  'src/utils/controlCommon': { transferValue: (value: unknown) => [{ staticValue: value }] },
+  'src/utils/controlCommon': {
+    transferValue: (value: unknown) => [{ staticValue: value }],
+    isEnableScoreOption: (control: { type?: number; enumDefault?: number } = {}) =>
+      [9, 10, 11].includes(control.type) && control.enumDefault === 1,
+  },
   'src/pages/widgetConfig/util': {
     isSheetDisplay: (control: Control) => control.type === 29 && control.enumDefault === 2,
   },

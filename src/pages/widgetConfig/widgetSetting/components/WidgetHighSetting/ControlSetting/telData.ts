@@ -1,3 +1,10 @@
+type CountryTuple = [name: string, iso2: string, dialCode: string, priority?: number, areaCodes?: string[]];
+interface Country {
+  name: string;
+  iso2: string;
+  dialCode: string;
+}
+
 // Array of country objects for the flag dropdown.
 
 // Here is the criteria for the plugin to support a given country/territory
@@ -14,7 +21,7 @@
 //    Order (if >1 country with same dial code),
 //    Area codes
 // ]
-const allCountries = [
+const allCountries: (CountryTuple | Country)[] = [
   ['Afghanistan (‫افغانستان‬‎)', 'af', '93'],
   ['Albania (Shqipëri)', 'al', '355'],
   ['Algeria (‫الجزائر‬‎)', 'dz', '213'],
@@ -312,7 +319,7 @@ const allCountries = [
 
 // loop over all of the countries above, restructuring the data to be objects with named keys
 for (var i = 0; i < allCountries.length; i++) {
-  var c = allCountries[i];
+  var c = allCountries[i] as CountryTuple;
   allCountries[i] = {
     name: c[0],
     iso2: c[1],
@@ -320,7 +327,7 @@ for (var i = 0; i < allCountries.length; i++) {
   };
 }
 
-export default allCountries;
+export default allCountries as Country[];
 
 export const COMMON_DEFAULT_COUNTRY = [
   {

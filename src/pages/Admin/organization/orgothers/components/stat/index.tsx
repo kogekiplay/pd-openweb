@@ -2,6 +2,7 @@
 import cx from 'classnames';
 import moment from 'moment';
 import Trigger from '@rc-component/trigger';
+import { Icon } from 'ming-ui';
 import Config from '../../../../config';
 import DatePickerFilter from './datePickerFilter';
 import StatTable from './StatTable';
@@ -131,7 +132,7 @@ export default class Stat extends (React.Component as new (props?: StatProps) =>
     return (
       <Fragment>
         <div className="orgManagementHeader">
-          <i className="icon-backspace Hand mRight10 TxtMiddle Font22 hoverColorPrimary" onClick={this.props.onClose} />
+          <Icon icon="backspace" className="Hand mRight10 TxtMiddle Font22 hoverColorPrimary" onClick={this.props.onClose} />
           {_l('使用统计')}
           <div className="flex"></div>
         </div>

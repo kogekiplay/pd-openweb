@@ -69,13 +69,13 @@ const PcUploadModalWrap = styled(Modal)`
         position: absolute;
         right: -10px;
         top: -10px;
-        color: var(--color-white);
+        color: var(--color-on-primary);
         line-height: 20px;
         text-align: center;
         width: 20px;
         height: 20px;
         border-radius: 50%;
-        background: var(--color-text-secondary);
+        background: var(--color-primary-solid);
       }
     }
 

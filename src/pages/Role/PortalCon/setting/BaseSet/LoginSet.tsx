@@ -11,12 +11,12 @@ import { DatePicker } from 'src/ming-ui/components/mdAntPickers';
 import EditAgreementOrPrivacy from 'src/pages/Role/PortalCon/components/EditAgreementOrPrivacy';
 import { SwitchStyle } from './style';
 
-export default function (props) {
+export default function (props: { portalSetModel: ApiPayload; onChangePortalSet: (data: ApiPayload) => void }) {
   const { portalSetModel, onChangePortalSet } = props;
   const locales = { 'zh-Hans': localeZhCn, 'zh-Hant': localeZhTw, en: localeEn, ja: localeJaJp };
-  const locale = locales[md.global.Account.lang] || localeEn;
+  const locale = locales[md.global.Account.lang as keyof typeof locales] || localeEn;
   const [{ type, show }, setCommonState] = useSetState({
-    type: null,
+    type: null as number | null,
     show: false,
   });
   return (
@@ -40,7 +40,7 @@ export default function (props) {
             {_l('登录时需同意用户协议和隐私条款')}
           </div>
         </SwitchStyle>
-        <div style={{ 'margin-left': '44px' }}>
+        <div style={{ 'margin-left': '44px' } as import('react').CSSProperties}>
           {!!portalSetModel.termsAndAgreementEnable && (
             <React.Fragment>
               <p className="textTertiary LineHeight18 mBottom8 Font13">
@@ -209,7 +209,7 @@ export default function (props) {
           <div className="switchText LineHeight32 InlineBlock Normal textPrimary mLeft12">{_l('两步验证')}</div>
         </SwitchStyle>
         {portalSetModel.twoAuthenticationEnabled && (
-          <div style={{ 'margin-left': '44px' }} className="textTertiary Font13">
+          <div style={{ 'margin-left': '44px' } as import('react').CSSProperties} className="textTertiary Font13">
             {_l('外部用户通过账号密码或微信扫码登录后，需要额外进行验证码验证，验证通过后才能成功登录')}
           </div>
         )}
@@ -234,7 +234,7 @@ export default function (props) {
           <div className="switchText LineHeight32 InlineBlock Normal textPrimary mLeft12">{_l('7天免登录')}</div>
         </SwitchStyle>
         {portalSetModel.autoLogin && (
-          <div style={{ 'margin-left': '44px' }} className="textTertiary Font13">
+          <div style={{ 'margin-left': '44px' } as import('react').CSSProperties} className="textTertiary Font13">
             {_l('登录页面是否显示 7 天免登录的选项')}
           </div>
         )}
@@ -261,7 +261,7 @@ export default function (props) {
           </div>
         </SwitchStyle>
         {portalSetModel.doubleBinding && (
-          <div style={{ 'margin-left': '44px' }} className="textTertiary Font13">
+          <div style={{ 'margin-left': '44px' } as import('react').CSSProperties} className="textTertiary Font13">
             {_l('开启后，登录后需用户再额外绑定邮箱或者手机号，绑定后方可使用应用')}
           </div>
         )}

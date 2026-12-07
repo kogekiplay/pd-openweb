@@ -1,3 +1,21 @@
+import type { MouseEvent, RefObject } from 'react';
+
+interface MingoCreationHandle {
+  open(): void;
+  close(): void;
+  closeImmediate(): void;
+}
+interface MingoCreationProps {
+  voiceInputRef: RefObject<{ open(): void } | null>;
+  compositeInputRef: RefObject<{ open(): void } | null>;
+  onPhotoRecognition?: (() => void) | undefined;
+}
+interface MingoVoiceActions {
+  error?: unknown;
+  onAbort: () => void;
+  onGenerateRecord: (value: { text: string }) => void;
+}
+
 import { forwardRef, memo, useEffect, useImperativeHandle, useState } from 'react';
 import { get } from 'lodash';
 import { Icon } from 'ming-ui';
@@ -22,10 +40,10 @@ const creationTypesList = [
   { type: COMPOSITE_INPUT_TYPE.COMPOSITE, icon: composite, title: _l('组合录入') },
 ];
 
-const MingoCreation = forwardRef((props, ref) => {
+const MingoCreation = forwardRef<MingoCreationHandle, MingoCreationProps>((props, ref) => {
   const { voiceInputRef, compositeInputRef, onPhotoRecognition = () => {} } = props;
 
-  const { error, onAbort, onGenerateRecord } = useVoice();
+  const { error, onAbort, onGenerateRecord } = useVoice() as MingoVoiceActions;
 
   const [visible, setVisible] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -52,7 +70,7 @@ const MingoCreation = forwardRef((props, ref) => {
     }
   };
 
-  const handleCreateItemClick = (e, type: string) => {
+  const handleCreateItemClick = (e: MouseEvent<HTMLDivElement>, type: string) => {
     e.stopPropagation();
     switch (type) {
       case COMPOSITE_INPUT_TYPE.PHOTO:
@@ -62,13 +80,13 @@ const MingoCreation = forwardRef((props, ref) => {
         if (window.isMingDaoApp) {
           compatibleMDJS('getPasteBoard', {
             type: 0,
-            success: res => {
+            success: (res: { text?: string } | undefined) => {
               const text = res?.text?.trim();
               if (text) {
                 onGenerateRecord({ text });
               } else alert(_l('粘贴板为空，重新检查'), 3);
             },
-            cancel: res => {
+            cancel: (res: { code?: string | number }) => {
               const { code } = res;
               if (Number(code) === 0) alert(_l('粘贴板未获取到数据，请重试'), 3);
             },

@@ -15,7 +15,7 @@ import { SpinLoading } from 'antd-mobile';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { WaterMark } from 'ming-ui';
+import { Icon, WaterMark } from 'ming-ui';
 import homeAppApi from 'src/api/homeApp';
 import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import customApi from 'statistics/api/custom';
@@ -338,7 +338,7 @@ class CustomPage extends Component<any, any> {
       <div className="flexRow justifyContentCenter alignItemsCenter h100">
         <EmptyData>
           <div className="iconWrap">
-            <i className="icon-widgets"></i>
+            <Icon icon="widgets" />
           </div>
           <p className="textSecondary TxtCenter mTop16">{_l('没有内容')}</p>
         </EmptyData>

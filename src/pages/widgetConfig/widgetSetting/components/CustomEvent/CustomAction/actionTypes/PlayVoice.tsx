@@ -1,3 +1,20 @@
+interface VoiceFile {
+  fileKey: string;
+  filePath: string;
+  fileName: string;
+}
+
+interface UploadedVoiceFile {
+  name: string;
+  key: string;
+  serverName: string;
+}
+
+interface PlayVoiceProps {
+  actionData?: { advancedSetting?: { voicefiles?: string | undefined; fileKey?: string | undefined } } | undefined;
+  handleOk?: (value: { advancedSetting: { voicefiles?: string | undefined; fileKey?: string | undefined } }) => void;
+}
+
 import { Fragment, useEffect } from 'react';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
@@ -9,7 +26,7 @@ import { VOICE_FILE_LIST } from '../../config';
 import { CustomActionWrap, DynamicBtn } from '../../style';
 import UploadFile from '../UploadField';
 
-export default function PlayVoice(props) {
+export default function PlayVoice(props: PlayVoiceProps) {
   const { actionData = {}, handleOk } = props;
   const [{ advancedSetting, visible, fieldVisible }, setState] = useSetState({
     advancedSetting: actionData.advancedSetting || {},
@@ -24,9 +41,9 @@ export default function PlayVoice(props) {
     window.customEditPlayer = document.createElement('audio');
   }, []);
 
-  const voiceFiles = safeParse(advancedSetting.voicefiles, 'array');
+  const voiceFiles: VoiceFile[] = safeParse(advancedSetting.voicefiles, 'array');
 
-  const handleSet = async item => {
+  const handleSet = async (item: VoiceFile) => {
     setState({ advancedSetting: { ...advancedSetting, fileKey: item.fileKey } });
     const curFile = _.find(VOICE_FILE_LIST.concat(voiceFiles), v => v.fileKey === item.fileKey);
 
@@ -38,8 +55,8 @@ export default function PlayVoice(props) {
         audioSrc = await fileAjax.getChatFileUrl({ serverName: curFile.filePath, key: item.fileKey });
       }
 
-      window.customEditPlayer.src = audioSrc;
-      window.customEditPlayer.play();
+      window.customEditPlayer!.src = audioSrc;
+      window.customEditPlayer!.play();
     }
   };
 
@@ -57,7 +74,7 @@ export default function PlayVoice(props) {
         }}
         overlayClosable={false}
         onOk={() => {
-          handleOk({ ...actionData, advancedSetting });
+          handleOk!({ ...actionData, advancedSetting });
           setState({ visible: false });
         }}
       >
@@ -114,7 +131,7 @@ export default function PlayVoice(props) {
         onCancel={() => setState({ fieldVisible: false })}
       >
         <UploadFile
-          fileUploaded={files => {
+          fileUploaded={(files: UploadedVoiceFile[]) => {
             const newFiles = files.map(f => {
               const { name, key, serverName } = f;
               return { filePath: serverName, fileName: name, fileKey: key };

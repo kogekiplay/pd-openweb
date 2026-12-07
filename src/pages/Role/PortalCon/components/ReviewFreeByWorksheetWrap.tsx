@@ -26,7 +26,13 @@ const renderSearchCom = () => {
   );
 };
 
-export default function ReviewFreeByWorksheetWrap(props) {
+export default function ReviewFreeByWorksheetWrap(props: {
+  appId: string;
+  projectId: string;
+  onChange: (data: ApiPayload) => void;
+  query?: ApiPayload;
+  canChooseOtherApp?: boolean;
+}) {
   const { appId, projectId, onChange, query, canChooseOtherApp } = props;
   const [showMenu, setShowMenu] = useState(false);
   const [visible, setvisible] = useState(false);
@@ -80,11 +86,18 @@ export default function ReviewFreeByWorksheetWrap(props) {
     setSheetList(value ? originSheetList.filter(i => (i.workSheetName || '').indexOf(value) > -1) : originSheetList);
   }, 300);
 
-  const setControlsFn = data => {
+  const setControlsFn = (data: { workSheetId?: string | undefined; workSheetName?: string | undefined }) => {
     if (!data.workSheetId) return;
     worksheetAjax.getWorksheetInfo({ worksheetId: data.workSheetId, getTemplate: true, appId }).then(res => {
-      res.template.controls = replaceControlsTranslateInfo(appId, data.workSheetId, res.template.controls);
-      let da = { sourceId: data.workSheetId, sourceName: res.name, templates: res.template, appName };
+      res.template!.controls = replaceControlsTranslateInfo(appId, data.workSheetId, res.template!.controls);
+      let da: {
+        sourceId: string | undefined;
+        sourceName: string | undefined;
+        templates: typeof res.template;
+        appName: string;
+        configs?: unknown[];
+        items?: unknown[];
+      } = { sourceId: data.workSheetId, sourceName: res.name, templates: res.template, appName };
       da = clear ? { ...da, configs: [], items: [] } : da;
       onChange({
         ...query,
@@ -145,8 +158,8 @@ export default function ReviewFreeByWorksheetWrap(props) {
                             key={index}
                             onClick={() => {
                               setClear(true);
-                              setSheetId(item.workSheetId);
-                              setSheetName(item.workSheetName);
+                              setSheetId(item.workSheetId!);
+                              setSheetName(item.workSheetName!);
                               setItems([]);
                               setShowMenu(false);
                               setAppName('');
@@ -251,7 +264,7 @@ export default function ReviewFreeByWorksheetWrap(props) {
           onClose={() => {
             setvisible(false);
           }}
-          onOk={data => {
+          onOk={(data: ApiPayload) => {
             setSheetId(data.sheetId);
             setAppName(data.appName);
             setControlsFn({

@@ -64,7 +64,7 @@ const BtnWrap = styled.div`
       border-radius: var(--radius-sm);
     }
     &.error {
-      border: 1px solid red;
+      border: 1px solid var(--color-error);
     }
   }
 

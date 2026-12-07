@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { replaceField } from '../../utils';
 import { CreateNode, MembersName, NodeOperate } from '../components';
 
@@ -21,7 +22,7 @@ export default class Message extends Component<any, any> {
     if (item.isException) {
       return (
         <div className="pLeft8 pRight8 yellow">
-          <i className="icon-info_outline Font18 mRight5" />
+          <Icon icon="info_outline" className="Font18 mRight5" />
           {_l('内容存在异常')}
         </div>
       );
@@ -60,7 +61,7 @@ export default class Message extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i className={cx('workflowAvatar icon-forum', item.smsContent ? 'BGBlue' : 'BGGray')} />
+              <Icon icon="forum" className={cx('workflowAvatar', item.smsContent ? 'BGBlue' : 'BGGray')} />
             </div>
             <NodeOperate nodeClassName="BGBlue" {...this.props} />
             <div className="workflowContent Font13">

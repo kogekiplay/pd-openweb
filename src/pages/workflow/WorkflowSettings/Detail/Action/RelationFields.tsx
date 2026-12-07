@@ -1,24 +1,51 @@
 import { Component, Fragment } from 'react';
 import _ from 'lodash';
-import { Dropdown } from 'ming-ui';
+import { Dropdown, LoadDiv } from 'ming-ui';
 import flowNode from '../../../api/flowNode';
 import { FilterAndSort, FindResult, SelectNodeObject } from '../components';
 
-export default class RelationFields extends Component<any, any> {
+type RelationFieldsProps = {
+  data: { appType: string | number; selectNodeId?: string };
+  updateSource: (patch: Record<string, unknown>) => void;
+};
+
+export default class RelationFields extends Component<any, { loading: boolean }> {
+  private requestSequence = 0;
+  override state = { loading: false };
+
+  override componentDidUpdate(prevProps: RelationFieldsProps) {
+    const { data } = this.props as RelationFieldsProps;
+    if (prevProps.data.selectNodeId !== data.selectNodeId || prevProps.data.appType !== data.appType) {
+      this.invalidateRequest();
+    }
+  }
+
+  override componentWillUnmount() {
+    this.requestSequence += 1;
+  }
+
+  invalidateRequest = () => {
+    this.requestSequence += 1;
+    if (this.state.loading) this.setState({ loading: false });
+  };
+
   /**
    * 获取工作表的自定义字段
    */
-  getWorksheetFields = (appId: string) => {
-    const { data, updateSource } = this.props;
+  getWorksheetFields = async (appId: string) => {
+    const sequence = ++this.requestSequence;
+    const { data } = this.props as RelationFieldsProps;
+    this.setState({ loading: true });
 
-    flowNode
-      .getStartEventDeploy({
-        appId,
-        appType: data.appType,
-      })
-      .then(result => {
-        updateSource({ relationControls: result.controls });
-      });
+    try {
+      const result = await flowNode.getStartEventDeploy({ appId, appType: data.appType });
+      if (sequence === this.requestSequence)
+        (this.props as RelationFieldsProps).updateSource({ relationControls: result.controls });
+    } catch {
+      // 保留当前字段与其已有配置。
+    } finally {
+      if (sequence === this.requestSequence) this.setState({ loading: false });
+    }
   };
 
   /**
@@ -61,9 +88,15 @@ export default class RelationFields extends Component<any, any> {
         }
         border
         noData={_l('指定的节点对象中，没有关联他表字段')}
-        onChange={(controlId: string) => {
-          this.getWorksheetFields(data.controls.find(item => item.controlId === controlId).dataSource);
-          updateSource({ fields: [{ fieldId: controlId }] });
+        onChange={(controlId: string | undefined) => {
+          if (!controlId) return;
+          const field = data.controls.find((item: { controlId: string }) => item.controlId === controlId);
+          if (!field) return;
+          updateSource({
+            fields: [{ fieldId: controlId }],
+            ...(data.fields[0]?.fieldId === controlId ? {} : { relationControls: [] }),
+          });
+          void this.getWorksheetFields(field.dataSource);
         }}
       />
     );
@@ -85,7 +118,10 @@ export default class RelationFields extends Component<any, any> {
           appList={data.flowNodeList}
           selectNodeId={data.selectNodeId}
           selectNodeObj={data.selectNodeObj}
-          onChange={SelectNodeObjectChange}
+          onChange={(...args: unknown[]) => {
+            this.invalidateRequest();
+            SelectNodeObjectChange(...args);
+          }}
         />
 
         <div className="Font13 bold mTop20">{_l('选择关联类型字段')}</div>
@@ -95,28 +131,32 @@ export default class RelationFields extends Component<any, any> {
 
         {data.selectNodeId && this.renderRelationContent()}
 
-        {!!data.fields.length && (
-          <Fragment>
-            <FilterAndSort
-              companyId={this.props.companyId}
-              relationId={this.props.relationId}
-              processId={this.props.processId}
-              selectNodeId={this.props.selectNodeId}
-              openNewFilter={!data.conditions.length}
-              data={Object.assign({}, data, { controls: data.relationControls })}
-              updateSource={updateSource}
-              showRandom={true}
-              filterText={_l(
-                '设置筛选条件，查找满足条件的数据。如果未添加筛选条件则表示只通过排序规则从所有记录中获得唯一数据',
-              )}
-              sortText={_l(
-                '当查找到多个数据时，将按照以下排序规则获得第一条数据。如果未设置规则，按照字段配置的排序规则返回第一条数据',
-              )}
-              filterEncryptCondition={true}
-            />
+        {this.state.loading ? (
+          <LoadDiv />
+        ) : (
+          !!data.fields.length && (
+            <Fragment>
+              <FilterAndSort
+                companyId={this.props.companyId}
+                relationId={this.props.relationId}
+                processId={this.props.processId}
+                selectNodeId={this.props.selectNodeId}
+                openNewFilter={!data.conditions.length}
+                data={Object.assign({}, data, { controls: data.relationControls })}
+                updateSource={updateSource}
+                showRandom={true}
+                filterText={_l(
+                  '设置筛选条件，查找满足条件的数据。如果未添加筛选条件则表示只通过排序规则从所有记录中获得唯一数据',
+                )}
+                sortText={_l(
+                  '当查找到多个数据时，将按照以下排序规则获得第一条数据。如果未设置规则，按照字段配置的排序规则返回第一条数据',
+                )}
+                filterEncryptCondition={true}
+              />
 
-            <FindResult executeType={data.executeType} updateSource={updateSource} />
-          </Fragment>
+              <FindResult executeType={data.executeType} updateSource={updateSource} />
+            </Fragment>
+          )
         )}
       </Fragment>
     );

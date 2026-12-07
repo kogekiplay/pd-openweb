@@ -1773,6 +1773,12 @@ i.DepGreen {
   text-decoration: underline;
 }
 
+.btn-link:focus-visible {
+  outline: 2px solid var(--color-primary-focus-outer);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
 .Button {
   display: inline-block;
   font-weight: normal;
@@ -1925,6 +1931,15 @@ body > object {
 .iti .iti__country-container .iti__selected-country,
 .iti .iti__flag-container .iti__selected-flag {
   outline: none;
+}
+
+.iti .iti__country-container .iti__selected-country:focus-visible,
+.iti .iti__flag-container .iti__selected-flag:focus-visible,
+.iti .iti__selected-country:focus-visible,
+.iti .iti__selected-flag:focus-visible {
+  outline: 2px solid var(--color-primary-focus-outer);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
 }
 
 .iti--show-selected-dial-code .iti__selected-country,

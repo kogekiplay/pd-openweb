@@ -19,6 +19,11 @@
     background-color: var(--color-background-secondary);
     color: var(--color-text-tertiary);
     font-size: var(--font-sm);
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+    }
   }
   .loadingBox {
     display: flex;

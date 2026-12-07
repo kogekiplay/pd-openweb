@@ -13,6 +13,8 @@ import { expireDialogAsync } from 'src/components/upgradeVersion';
 import { PERMISSION_ENUM } from 'src/pages/Admin/enum';
 import { getStringBytes } from 'src/utils/common';
 import { getCurrentProject } from 'src/utils/project';
+import { parseDefaultGroupAvatarTone } from 'src/pages/chat/utils/group';
+import 'src/pages/chat/components/SessionItem/index.less';
 import SelectAvatarTrigger from './SelectAvatarTrigger';
 
 const ContentWrap = styled.div`
@@ -200,15 +202,20 @@ function CreateGroup(props: GroupDialogProps) {
   };
 
   const renderAvatar = () => {
+    const avatarUrl =
+      avatar || `${md.global.FileStoreConfig.pictureHost}/GroupAvatar/default.png?imageView2/1/w/100/h/100/q/90`;
+    const groupTone = parseDefaultGroupAvatarTone(avatarUrl);
     return (
       <div>
-        <Avatar
-          size={40}
-          shape="circle"
-          src={
-            avatar || `${md.global.FileStoreConfig.pictureHost}/GroupAvatar/default.png?imageView2/1/w/100/h/100/q/90`
-          }
-        />
+        {groupTone !== null ? (
+          <div
+            className="ChatGroupDefaultAvatar"
+            data-group-tone={groupTone}
+            style={{ width: 40, height: 40, verticalAlign: 'middle' }}
+          />
+        ) : (
+          <Avatar size={40} shape="circle" src={avatarUrl} />
+        )}
         <SelectAvatarTrigger onChange={(value: { avatar: string; avatarName?: string | undefined }) => setState(value)}>
           <span className="colorPrimary mLeft12 Hand">{_l('修改')}</span>
         </SelectAvatarTrigger>

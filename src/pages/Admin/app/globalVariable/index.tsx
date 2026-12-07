@@ -6,10 +6,12 @@ import GlobalVarRight from './components/GlobalVarRight';
 import { REFRESH_TYPE } from './constant';
 import './index.less';
 
-export default function GlobalVariable(props) {
+type VariableItem = { id: string; name: string; value?: string };
+
+export default function GlobalVariable(props: { match: { params: { projectId: string } } }) {
   const projectId = props.match.params.projectId;
   const [activeItem, setActiveItem] = useState('project');
-  const [varList, setVarList] = useState([]);
+  const [varList, setVarList] = useState<VariableItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -28,8 +30,8 @@ export default function GlobalVariable(props) {
       });
   }, [activeItem]);
 
-  const onRefreshVarList = (type, updateItem) => {
-    let list = [];
+  const onRefreshVarList = (type: string, updateItem: VariableItem) => {
+    let list: VariableItem[] = [];
 
     if (type === REFRESH_TYPE.ADD) {
       list = varList.concat([updateItem]);
@@ -48,7 +50,7 @@ export default function GlobalVariable(props) {
   return (
     <div className="globalVarWrapper">
       <AdminTitle prefix={_l('应用管理 - 全局变量')} />
-      <GlobalVarLeft projectId={projectId} activeItem={activeItem} onSelect={item => setActiveItem(item)} />
+      <GlobalVarLeft projectId={projectId} activeItem={activeItem} onSelect={(item: string) => setActiveItem(item)} />
       <GlobalVarRight
         key={activeItem}
         projectId={projectId}

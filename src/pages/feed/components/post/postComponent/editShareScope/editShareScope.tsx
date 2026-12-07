@@ -21,7 +21,7 @@ interface EditShareScopeFields {
     scopeValue?: { shareGroupIds?: string[]; shareProjectIds?: string[]; radioProjectIds?: string[] } | undefined;
   };
   /** 保存成功后回调，参数是接口返回的新范围 */
-  callback?: (scope: ApiPayload) => void;
+  callback?: ((scope: ApiPayload) => void) | undefined;
   type: 'my' | 'manager';
   tpl: { main: ReturnType<typeof doT.template>; result: ReturnType<typeof doT.template> };
   $content: JQuery;
@@ -33,7 +33,23 @@ interface EditShareScopeFields {
   $shareScpe: JQuery;
 }
 
-function EditShareScope(this: EditShareScopeInstance, options, callback) {
+type ShareGroupOptions = {
+  projectId: string | undefined;
+  filterDisabledGroup: boolean;
+  defaultValue: ShareGroupSelection;
+};
+type ShareGroupSelection = {
+  isMe?: boolean;
+  shareGroupIds: string[];
+  shareProjectIds: string[];
+  radioProjectIds?: string[];
+};
+
+function EditShareScope(
+  this: EditShareScopeInstance,
+  options: EditShareScopeFields['options'],
+  callback: EditShareScopeFields['callback'],
+) {
   var DEFAULTS = {};
   // value
   this.options = _.assign({}, DEFAULTS, options);
@@ -74,7 +90,7 @@ const editShareScopeMethods = defineMethods<EditShareScopeFields>()({
     var options;
     ES.$shareScpe = ES.$content.find('.shareScope');
     options = {
-      projectId: ES.type === 'manager' ? ES.options.projectIds[0] : undefined,
+      projectId: ES.type === 'manager' ? ES.options.projectIds![0] : undefined,
       filterDisabledGroup: true,
       defaultValue: {
         shareGroupIds: ES.options.scope.shareGroups.map(function (group) {
@@ -89,15 +105,15 @@ const editShareScopeMethods = defineMethods<EditShareScopeFields>()({
     ES.renderSelectGroup(options);
     ES.bindEvent();
   },
-  renderSelectGroup: function (options) {
+  renderSelectGroup: function (options: ShareGroupOptions) {
     var ES = this;
-    const root = createRoot(document.getElementById('editShareScopeSelectGroup'));
+    const root = createRoot(document.getElementById('editShareScopeSelectGroup')!);
 
     root.render(
       <SelectGroup
         {...options}
         showType={2}
-        onChange={value => {
+        onChange={(value: ShareGroupSelection) => {
           ES.options.scopeValue =
             !value.isMe &&
             !(value.shareGroupIds || []).length &&
@@ -147,6 +163,11 @@ const editShareScopeMethods = defineMethods<EditShareScopeFields>()({
 EditShareScope.prototype = editShareScopeMethods;
 type EditShareScopeInstance = EditShareScopeFields & typeof editShareScopeMethods;
 
-export default function (options, callback) {
-  return new EditShareScope(options, callback);
+export default function (options: EditShareScopeFields['options'], callback?: EditShareScopeFields['callback']) {
+  return new (
+    EditShareScope as unknown as new (
+      options: EditShareScopeFields['options'],
+      callback?: EditShareScopeFields['callback'],
+    ) => EditShareScopeInstance
+  )(options, callback);
 }

@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import { PUSH_TYPE } from 'src/pages/workflow/WorkflowSettings/enum';
+import { PUSH_TYPE } from 'src/pages/workflow/socket/pushType';
 import { equalToLocalPushUniqueId, pathCompletion } from 'src/utils/common';
 import { compatibleMDJS } from 'src/utils/project';
 import { createSocketSubscription } from './retainSocketEvent';

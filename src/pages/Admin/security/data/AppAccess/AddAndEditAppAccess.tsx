@@ -209,7 +209,7 @@ export default function AddAndEditAppAccess(props) {
       onClose={onClose}
       size={640}
       destroyOnHidden={true}
-      closeIcon={<i className="icon-close Font18" />}
+      closeIcon={<Icon icon="close" className="Font18" />}
       footer={
         <Fragment>
           <Button type="primary" className="mRight15" disabled={saveLoading} onClick={onSubmit}>

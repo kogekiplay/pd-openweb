@@ -66,10 +66,11 @@ function loadFile(name: string): object {
         return {};
       case './index':
         return { handleDotAndRound: round };
-      case 'src/pages/widgetConfig/util/data.js':
-        return { formatColumnToText: (control: FormulaControl) => String(control.value ?? '') };
       case 'src/utils/control':
-        return { toFixed: (value: number, dot: number) => value.toFixed(dot) };
+        return {
+          formatColumnToText: (control: FormulaControl) => String(control.value ?? ''),
+          toFixed: (value: number, dot: number) => value.toFixed(dot),
+        };
       case './config':
         return { FROM: {}, SYSTEM_ENUM: [] };
       case 'src/utils/common':

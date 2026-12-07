@@ -7,14 +7,20 @@ import RelateRecordOptions from './RelateRecordOptions';
 
 const getDefaultRelateSheetValue = () => {
   try {
-    const { formData, controlId, recordId, worksheetId } = this.props.control;
+    const { formData, controlId, recordId, worksheetId } = (this as unknown as { props: { control: ApiPayload } }).props
+      .control;
     const titleControl = _.find(formData, control => control.attribute === 1);
     const defaultRelatedSheetValue = {
       name: titleControl.value,
       sid: recordId,
       type: 8,
       sourcevalue: JSON.stringify({
-        ..._.assign(...formData.map(c => ({ [c.controlId]: c.value }))),
+        ..._.assign(
+          ...(formData.map((c: { controlId: string; value: unknown }) => ({ [c.controlId]: c.value })) as [
+            object,
+            ...object[],
+          ]),
+        ),
         [titleControl.controlId]: titleControl.value,
         rowid: recordId,
       }),
@@ -41,7 +47,24 @@ const getDefaultRelateSheetValue = () => {
   }
 };
 
-export default function RelateRecord(props) {
+type RelatedRow = { rowid?: string; name?: string } & Record<string, ApiPayload>;
+type RelateRecordProps = {
+  values?: RelatedRow[];
+  onChange?: (update: { values: RelatedRow[] }) => void;
+  advancedSetting: {
+    allowitem?: string;
+    nullitemname?: string;
+    shownullitem?: string;
+    navshow?: string;
+    navfilters: string;
+    clicksearch?: string;
+    searchcontrol?: string;
+    searchtype?: string;
+  };
+  control?: ApiPayload;
+} & Record<string, ApiPayload>;
+
+export default function RelateRecord(props: RelateRecordProps) {
   const { values = [], advancedSetting, onChange = () => {}, appId, worksheetId, filtersData } = props;
   const controlAdvancedSetting = _.get(props, 'control.advancedSetting') || {};
   const control = _.assign({}, props.control, {
@@ -69,7 +92,7 @@ export default function RelateRecord(props) {
   if (navshow === '2') {
     staticRecords = JSON.parse(navfilters)
       .map(safeParse)
-      .map(r => ({ rowid: r.id, ...r }));
+      .map((r: { id: string } & Record<string, unknown>) => ({ rowid: r.id, ...r }));
   }
 
   const prefixRecords =
@@ -86,7 +109,7 @@ export default function RelateRecord(props) {
     setMoreVisible(!moreVisible);
   };
 
-  function handleChange(value) {
+  function handleChange(value: { values: RelatedRow[] }) {
     onChange({
       ...value,
     });
@@ -100,9 +123,9 @@ export default function RelateRecord(props) {
           <div className="selected ellipsis">
             {isMultiple
               ? _l('选择%0项', values.length)
-              : values[0].rowid === 'isEmpty'
-                ? values[0].name
-                : _.get(values[0], 'name') || getTitleTextFromControls(control.relationControls, values[0])}
+              : values[0]!.rowid === 'isEmpty'
+                ? values[0]!.name
+                : _.get(values[0]!, 'name') || getTitleTextFromControls(control.relationControls, values[0]!)}
           </div>
         )}
       </div>
@@ -117,7 +140,7 @@ export default function RelateRecord(props) {
         parentWorksheetId={worksheetId}
         parentAppId={appId}
         onSetMoreVisible={handleSetMoreVisible}
-        onChange={newRecords => {
+        onChange={(newRecords: RelatedRow[]) => {
           handleChange({ values: newRecords });
         }}
       />
@@ -144,7 +167,7 @@ export default function RelateRecord(props) {
           visible={moreVisible}
           selectedRecords={values}
           onClose={() => setMoreVisible(false)}
-          onOk={newRecords => {
+          onOk={(newRecords: RelatedRow[]) => {
             handleChange({ values: newRecords });
           }}
           formData={filtersData}

@@ -1,3 +1,17 @@
+interface CreateAppItemProps {
+  isCharge?: boolean | undefined;
+  isUnfold?: boolean | undefined;
+  projectId?: string | undefined;
+  appId: string;
+  groupId?: string | undefined;
+  appPkg?: { workflowAgentFeatureType?: string | undefined } | undefined;
+  sheetListActions: {
+    createAppItem: (options: Record<string, unknown>) => void;
+    addAppSection: (options: { appId: string; groupId?: string | undefined }) => void;
+  };
+  getSheetList: (options?: { appId: string; appSectionId?: string | undefined }) => void;
+}
+
 import { Fragment, lazy, Suspense, useEffect, useState } from 'react';
 import cx from 'classnames';
 import Trigger from '@rc-component/trigger';
@@ -17,7 +31,7 @@ const iconMaps = {
   chatbot: chatbotIcon,
 };
 
-export default function CreateAppItem(props) {
+export default function CreateAppItem(props: CreateAppItemProps) {
   const { isCharge, isUnfold, projectId, appId, groupId, appPkg = {} } = props;
   const { sheetListActions, getSheetList } = props;
   const { workflowAgentFeatureType } = appPkg;
@@ -32,7 +46,7 @@ export default function CreateAppItem(props) {
     };
   }, []);
 
-  const handleCreate = (type, args) => {
+  const handleCreate = (type: string, args: Record<string, unknown>) => {
     sheetListActions.createAppItem({
       appId,
       groupId,
@@ -103,8 +117,8 @@ export default function CreateAppItem(props) {
                         handleSwitchCreateType(item.createType);
                       }}
                     >
-                      {iconMaps[item.createType] ? (
-                        <img className="createIcon" src={iconMaps[item.createType]} />
+                      {iconMaps[item.createType as keyof typeof iconMaps] ? (
+                        <img className="createIcon" src={iconMaps[item.createType as keyof typeof iconMaps]} />
                       ) : (
                         <Icon
                           icon={item.icon}

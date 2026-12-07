@@ -4,7 +4,7 @@ import type { FilterWireItem } from 'src/pages/worksheet/common/WorkSheetFilter/
 import { toFixed } from 'src/utils/controlCommon';
 import type { FormControl } from 'src/utils/controlTypes';
 import { getContactInfo } from 'src/utils/project';
-import { filterEmptyChildTableRows } from 'src/utils/record';
+import { filterEmptyChildTableRows } from 'src/utils/recordRead';
 import { isChildTableStore } from 'src/utils/subListStoreTypes';
 import { FORM_ERROR_TYPE } from '../config';
 import type { EmbedData, FormAttachmentData, FormFilterGroup, FormRuntimeValue } from './types';

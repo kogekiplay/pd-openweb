@@ -168,8 +168,9 @@ class ModalWrap extends Component<ModalProps, { searchValue: string; opinionList
                     }}
                   >
                     <div>{data.opinion}</div>
-                    <i
-                      className="opinionDeleteBtn Font20 icon-delete2 textSecondary"
+                    <Icon
+                      icon="delete2"
+                      className="opinionDeleteBtn Font20 textSecondary"
                       onClick={e => {
                         e.stopPropagation();
                         this.deleteOpinion(data.opinion);

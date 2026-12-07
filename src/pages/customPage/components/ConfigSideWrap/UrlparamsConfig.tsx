@@ -3,7 +3,7 @@ import { Input } from 'antd';
 import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 
-export default props => {
+export default (props: { urlParams: string[]; updatePageInfo: (patch: { urlParams: string[] }) => void }) => {
   const { urlParams, updatePageInfo } = props;
 
   const onAdd = () => {
@@ -11,14 +11,14 @@ export default props => {
       urlParams: urlParams.concat(''),
     });
     setTimeout(() => {
-      const inputs = document.querySelectorAll('.urlParamsWrap input');
+      const inputs = document.querySelectorAll<HTMLInputElement>('.urlParamsWrap input');
       const input = inputs[inputs.length - 1];
       input && input.focus();
     }, 0);
   };
 
   const onValidate = (index: number) => {
-    const currentValue = urlParams[index];
+    const currentValue = urlParams[index]!;
 
     if (!currentValue.trim()) {
       alert(_l('参数名不能为空'), 3);

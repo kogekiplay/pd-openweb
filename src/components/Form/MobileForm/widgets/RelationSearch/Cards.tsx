@@ -87,7 +87,7 @@ export default function Cards(props: CardsProps) {
               >
                 {isLoadingMore && (
                   <span className="loading">
-                    <i className="icon icon-loading_button"></i>
+                    <Icon icon="loading_button" />
                   </span>
                 )}
                 {_l('加载更多')}

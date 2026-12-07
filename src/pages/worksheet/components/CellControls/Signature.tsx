@@ -1,3 +1,14 @@
+import type { FormControl } from 'src/utils/controlTypes';
+
+interface SignatureCellProps {
+  cell: FormControl & { value: string };
+  onClick?: React.MouseEventHandler | undefined;
+  updateCell: (value: { value: string }) => void;
+  updateEditingStatus: (editing: boolean) => void;
+  onValidate?: ((value: string) => unknown) | undefined;
+  [key: string]: any;
+}
+
 import React from 'react';
 import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
@@ -11,7 +22,7 @@ import { compatibleMDJS } from 'src/utils/project';
 import EditableCellCon from '../EditableCellCon';
 import { FROM } from './enum';
 
-export default class Signature extends React.Component<any, any> {
+export default class Signature extends React.Component<SignatureCellProps, { value: string }> {
   static override propTypes = {
     className: PropTypes.string,
     style: PropTypes.shape({}),
@@ -25,14 +36,14 @@ export default class Signature extends React.Component<any, any> {
     updateEditingStatus: PropTypes.func,
     onClick: PropTypes.func,
   };
-  constructor(props) {
+  constructor(props: SignatureCellProps) {
     super(props);
     this.state = {
       value: props.cell.value,
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: SignatureCellProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.cell.value !== prevProps.cell.value) {
         this.setState({
@@ -45,7 +56,7 @@ export default class Signature extends React.Component<any, any> {
   editIcon = React.createRef();
   editRef = React.createRef();
 
-  handleTableKeyDown = e => {
+  handleTableKeyDown = (e: { key: string }) => {
     const { updateEditingStatus } = this.props;
 
     switch (e.key) {
@@ -54,7 +65,7 @@ export default class Signature extends React.Component<any, any> {
         break;
       case 'Enter':
         if (_.get(this, 'editRef.current.state.isEdit') && _.isFunction(_.get(this, 'editRef.current.saveSignature'))) {
-          _.get(this, 'editRef.current.saveSignature')();
+          (_.get(this, 'editRef.current.saveSignature') as unknown as () => void)();
         }
 
         break;
@@ -63,7 +74,7 @@ export default class Signature extends React.Component<any, any> {
     }
   };
 
-  handleChange = value => {
+  handleChange = (value: string) => {
     const { updateCell, updateEditingStatus, onValidate } = this.props;
 
     updateCell({ value });
@@ -77,7 +88,7 @@ export default class Signature extends React.Component<any, any> {
     updateEditingStatus(false);
   };
 
-  previewAttachment(value) {
+  previewAttachment(value: string) {
     const {
       cell: { controlName },
     } = this.props;

@@ -14,18 +14,18 @@ class MDLeftNavSearch extends React.Component<any, any> {
      受控组件根本不可能兑现一个初始值，留着只会引人去传、然后撞上
      「同时有 value 和 defaultValue」的警告。 */
 
-  handleKeyUp = evt => {
-    if (evt.which === 13 && this.props.onSearch) {
-      this.props.onSearch(evt.target.value);
+  handleKeyUp = (evt: React.KeyboardEvent<HTMLInputElement> & { target: HTMLInputElement }) => {
+    if (evt.which === 13 && (this.props as { onSearch?: (value: string) => void }).onSearch) {
+      (this.props as { onSearch: (value: string) => void }).onSearch(evt.target.value);
     }
   };
 
   handleFocus = () => {
-    $(this.root).addClass('borderColorPrimary').removeClass('borderSecondary');
+    $(this.root!).addClass('borderColorPrimary').removeClass('borderSecondary');
   };
 
   handleBlur = () => {
-    $(this.root).removeClass('borderColorPrimary').addClass('borderSecondary');
+    $(this.root!).removeClass('borderColorPrimary').addClass('borderSecondary');
   };
 
   override render() {

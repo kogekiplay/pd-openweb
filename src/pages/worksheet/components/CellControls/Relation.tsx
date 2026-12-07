@@ -1,3 +1,22 @@
+import type { CSSProperties, MouseEventHandler } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
+
+interface RelationCellProps {
+  from?: number | undefined;
+  cell: FormControl;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
+  onClick?: MouseEventHandler<HTMLDivElement> | undefined;
+}
+interface RelationCellValue {
+  type: keyof typeof RELATION_TYPE_NAME;
+  name?: string | undefined;
+  link?: string | undefined;
+  ext1?: string | undefined;
+  accountId?: string | undefined;
+  avatar?: string | undefined;
+}
+
 /**
  * 工作表控件-关联
  */
@@ -16,10 +35,10 @@ const Icons: Record<number, string> = {
   5: 'icon-content_paste2',
 };
 
-function Relation(props) {
+function Relation(props: RelationCellProps) {
   const { from, cell, className, style } = props;
   const { value } = cell;
-  const relationData = value ? JSON.parse(value) : [];
+  const relationData: RelationCellValue[] = value ? JSON.parse(value) : [];
 
   switch (from) {
     case FROM.DRAFT:

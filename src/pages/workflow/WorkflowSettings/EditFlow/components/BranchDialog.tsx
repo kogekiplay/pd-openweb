@@ -1,3 +1,16 @@
+export interface BranchSelection {
+  isOrdinary: boolean;
+  moveType: number;
+}
+interface BranchDialogProps {
+  nodeId?: string | undefined;
+  flowNodeMap: Record<string, { typeId?: number; actionId?: string; nextId?: string }>;
+  isLast?: boolean | undefined;
+  isConditionalBranch?: boolean | undefined;
+  onSave?: ((value: BranchSelection) => void) | undefined;
+  onClose?: (() => void) | undefined;
+}
+
 import { useState } from 'react';
 import _ from 'lodash';
 import { Dialog, Radio } from 'ming-ui';
@@ -10,11 +23,11 @@ export default ({
   isConditionalBranch = false,
   onSave = () => {},
   onClose = () => {},
-}) => {
+}: BranchDialogProps) => {
   const [isSpecialBranch, setIsSpecialBranch] = useState(isConditionalBranch);
   const [isOrdinary, setIsOrdinary] = useState(true);
   const [moveType, setMoveType] = useState(1);
-  const { typeId, actionId } = flowNodeMap[nodeId] || {};
+  const { typeId, actionId } = flowNodeMap[nodeId!] || {};
 
   const MOVE_TYPE = () => {
     if (isOrdinary) {
@@ -58,7 +71,7 @@ export default ({
         }
         onCancel={onClose}
         onOk={
-          isLast || (flowNodeMap[(flowNodeMap[nodeId] || {}).nextId] || {}).actionId === ACTION_ID.PBC_OUT
+          isLast || (flowNodeMap[(flowNodeMap[nodeId!] || {}).nextId!] || {}).actionId === ACTION_ID.PBC_OUT
             ? () => {
                 onSave({ isOrdinary, moveType: 0 });
                 onClose();
@@ -100,7 +113,7 @@ export default ({
         onClose();
       }}
     >
-      {MOVE_TYPE().map(o => (
+      {MOVE_TYPE()!.map(o => (
         <div key={o.value} className="mBottom15">
           <Radio className="Font15" text={o.text} checked={moveType === o.value} onClick={() => setMoveType(o.value)} />
         </div>

@@ -2,6 +2,7 @@ import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
+import { Icon } from 'ming-ui';
 import { pathCompletion } from 'src/utils/common';
 import {
   ACTION_ID,
@@ -241,7 +242,7 @@ export default class Start extends Component<any, any> {
               {_l('已启用平台API能力')}
               <span className="colorPrimary hoverColorPrimaryDark mLeft5" onMouseDown={this.openDocument}>
                 {_l('查看文档')}
-                <i className="mLeft5 icon-task-new-detail Font12" />
+                <Icon icon="task-new-detail" className="mLeft5 Font12" />
               </span>
             </div>
           )}

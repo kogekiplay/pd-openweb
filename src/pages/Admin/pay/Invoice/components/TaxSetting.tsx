@@ -11,7 +11,21 @@ const REMARK_OPTIONS = [
   { label: _l('销方地址和电话'), value: 1 },
 ];
 
-function TaxSetting(props) {
+type TaxApp = { appId: string; name?: string };
+type TaxSettingProps = {
+  projectId: string;
+  onCancel: () => void;
+  onSaveSuccess?: () => void;
+  taxInfo?: {
+    taxNo?: string | undefined;
+    isOpenAppAuth?: boolean;
+    authAppInfos?: TaxApp[];
+    isOpenRemark?: boolean;
+    invoiceRemarkTypes?: number[];
+  };
+};
+
+function TaxSetting(props: TaxSettingProps) {
   const { onCancel, projectId, taxInfo = {}, onSaveSuccess = () => {} } = props;
   const [isOpenAppAuth, setIsOpenAppAuth] = useState(taxInfo.isOpenAppAuth);
   const [authApps, setAuthApps] = useState(taxInfo.authAppInfos || []);
@@ -145,7 +159,7 @@ function TaxSetting(props) {
                       dialogSelectApp({
                         projectId,
                         title: _l('添加应用'),
-                        onOk: selectedApps => {
+                        onOk: (selectedApps: TaxApp[]) => {
                           const newAuthApps = _.uniqBy(authApps.concat(selectedApps), 'appId');
                           setAuthApps(newAuthApps);
                           setHasChanged(true);
@@ -159,7 +173,7 @@ function TaxSetting(props) {
                 </div>
                 <AuthAppList
                   authApps={authApps}
-                  onRemove={id => {
+                  onRemove={(id: string) => {
                     setAuthApps(authApps.filter(app => app.appId !== id));
                     setHasChanged(true);
                   }}
@@ -173,4 +187,4 @@ function TaxSetting(props) {
   );
 }
 
-export const TaxSettingDialog = props => FunctionWrap(TaxSetting, { ...props });
+export const TaxSettingDialog = (props: Omit<TaxSettingProps, 'onCancel'>) => FunctionWrap(TaxSetting, { ...props });

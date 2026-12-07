@@ -2,6 +2,7 @@ import _ from 'lodash';
 import { SYS } from 'src/pages/widgetConfig/config/widget';
 import { isSheetDisplay } from 'src/pages/widgetConfig/util';
 import { getConcatenateControls } from 'src/pages/widgetConfig/util/data';
+import { isEnableScoreOption } from 'src/utils/controlCommon';
 import type { FormControl } from 'src/utils/controlTypes';
 import {
   CAN_AS_AREA_DYNAMIC_FIELD,
@@ -32,6 +33,8 @@ import {
 } from './config';
 import { dynamicValueSources } from './dynamicTypes';
 import type { DynamicValueSource } from './dynamicTypes';
+
+export { isEnableScoreOption };
 
 // 新建子表并配置成员、部门等默认值，后端relationControls不处理，没有补全配置返回
 export const dealIds = (type: number | undefined, value: unknown): DynamicValueSource[] => {
@@ -142,11 +145,6 @@ export const isFormulaResultAsTime = (item: FormControl = {}) => {
     (item.type === 38 && item.enumDefault === 2 && _.includes(['8', '9'], item.unit)) ||
     (item.type === 53 && item.enumDefault2 === 46)
   );
-};
-
-// 赋分值的选项
-export const isEnableScoreOption = (item: FormControl = {}) => {
-  return _.includes([9, 10, 11], item.type) && item.enumDefault === 1;
 };
 
 //自定义选项

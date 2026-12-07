@@ -110,7 +110,7 @@ const StyledFixedTable = styled(FixedTable)`
     border: 2px solid var(--color-primary-focus);
     background: var(--color-background-primary);
     padding: var(--space-1) 5px;
-    color: var(--color-text-disabled);
+    color: var(--color-text-tertiary);
     z-index: 9;
     white-space: nowrap;
     overflow: hidden;

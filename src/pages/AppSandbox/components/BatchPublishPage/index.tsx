@@ -26,6 +26,7 @@ const Page = styled.div`
   z-index: 1000;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow-x: auto;
   overflow-y: hidden;
   background-color: var(--color-background-primary);

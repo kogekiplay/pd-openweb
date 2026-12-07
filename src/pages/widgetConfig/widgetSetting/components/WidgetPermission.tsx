@@ -1,3 +1,11 @@
+import type { FormControl } from 'src/utils/controlTypes';
+
+interface PermissionProps {
+  from?: string | undefined;
+  data?: FormControl | undefined;
+  onChange: (value: Partial<FormControl>) => void;
+}
+
 import { Fragment } from 'react';
 import _ from 'lodash';
 import { Checkbox } from 'ming-ui';
@@ -6,7 +14,7 @@ import AutoIcon from '../../components/Icon';
 import { NOT_NEED_SET_READONLY_CONTROL } from '../../config';
 import { updateConfig } from '../../util/setting';
 
-export default ({ from, data, onChange }) => {
+export default ({ from, data, onChange }: PermissionProps) => {
   let { fieldPermission = '111', type } = data || {};
   fieldPermission = fieldPermission || '111';
   const [visible, editable, canAdd] = fieldPermission.split('');
@@ -24,7 +32,7 @@ export default ({ from, data, onChange }) => {
                   config: fieldPermission,
                   value: +checked,
                   index: 1,
-                }),
+                } as { config: string; value: string | number; index: number }),
               })
             }
           >
@@ -53,7 +61,7 @@ export default ({ from, data, onChange }) => {
                 config: fieldPermission,
                 value: +checked,
                 index: 0,
-              }),
+              } as { config: string; value: string | number; index: number }),
             })
           }
         >
@@ -79,7 +87,7 @@ export default ({ from, data, onChange }) => {
                   config: fieldPermission,
                   value: +checked,
                   index: 2,
-                }),
+                } as { config: string; value: string | number; index: number }),
               })
             }
           >

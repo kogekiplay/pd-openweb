@@ -14,8 +14,14 @@ import RoleUserList from './RoleUserList';
 
 const PAGE_SIZE = 50;
 
+type PositionCallbacks = {
+  getUserList: (params: { jobId?: string; pageIndex?: number }) => void;
+  updateSelectUserIds: (ids: string[]) => void;
+  updateUserPageIndex: (page: number) => void;
+};
+
 class PositionContent extends Component<any, any> {
-  constructor(props) {
+  constructor(props: Record<string, ApiPayload>) {
     super(props);
     this.state = {};
   }
@@ -30,7 +36,7 @@ class PositionContent extends Component<any, any> {
       filterOthers: true,
       filterOtherProject: true,
       dataRange: 2,
-      callback: accountIds => {
+      callback: (accountIds: Array<{ accountId: string }>) => {
         //添加到职位
         jobAjax
           .addJobUser({
@@ -40,7 +46,7 @@ class PositionContent extends Component<any, any> {
           })
           .then(data => {
             if (data) {
-              this.props.getUserList({ jobId: currentPosition.jobId });
+              (this.props as PositionCallbacks).getUserList({ jobId: currentPosition.jobId });
               alert(_l('添加成功'));
             } else alert(_l('添加失败'), 2);
           });
@@ -63,8 +69,8 @@ class PositionContent extends Component<any, any> {
       })
       .then(res => {
         if (res) {
-          this.props.getUserList({ jobId: currentPosition.jobId });
-          this.props.updateSelectUserIds([]);
+          (this.props as PositionCallbacks).getUserList({ jobId: currentPosition.jobId });
+          (this.props as PositionCallbacks).updateSelectUserIds([]);
           alert(_l('移出成功'));
         } else {
           alert(_l('移除失败'), 2);
@@ -79,15 +85,15 @@ class PositionContent extends Component<any, any> {
       projectId,
       accountIds: selectUserIds,
       updateSelectUserIds: () => {
-        this.props.updateSelectUserIds([]);
+        (this.props as PositionCallbacks).updateSelectUserIds([]);
       },
     });
   };
   // 分页
-  changPage = page => {
+  changPage = (page: number) => {
     const { currentPosition } = this.props;
-    this.props.updateUserPageIndex(page);
-    this.props.getUserList({ pageIndex: page, jobId: currentPosition.jobId });
+    (this.props as PositionCallbacks).updateUserPageIndex(page);
+    (this.props as PositionCallbacks).getUserList({ pageIndex: page, jobId: currentPosition.jobId });
   };
   override render() {
     const { currentPosition, allUserCount, userPageIndex, userLoading, selectUserIds, projectId } = this.props;

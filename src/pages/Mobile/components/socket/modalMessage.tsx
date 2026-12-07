@@ -8,7 +8,8 @@ import functionWrap from 'ming-ui/components/FunctionWrap';
 const ModalWrap = styled(Popup)`
   overflow: hidden;
   .adm-popup-body {
-    padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+    padding: var(--space-4) max(var(--space-4), env(safe-area-inset-right, 0px))
+      calc(var(--space-4) + env(safe-area-inset-bottom, 0px)) max(var(--space-4), env(safe-area-inset-left, 0px));
     box-sizing: border-box;
     color: var(--color-text-title);
     font-size: var(--font-sm);

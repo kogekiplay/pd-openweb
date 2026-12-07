@@ -20,7 +20,7 @@ import sheetAjax from 'src/api/worksheet';
 import { buriedUpgradeVersionDialog } from 'src/components/upgradeVersion';
 import { navigateTo } from 'src/router/navigateTo';
 import { pathCompletion } from 'src/utils/common';
-import { renderText as renderCellText } from 'src/utils/control';
+import { formatColumnToText } from 'src/utils/control';
 import type { ControlAdvancedSetting, FormControl, RecordRow } from 'src/utils/controlTypes';
 import { getFeatureStatus } from 'src/utils/project';
 import { CAN_NOT_AS_TEXT_GROUP } from '../config';
@@ -32,6 +32,8 @@ import { type DeleteTarget, isDeleteTarget } from './deleteTarget';
 import { batchRemoveItems, insertControlInSameLine } from './drag';
 import { canAsUniqueWidget, getAdvanceSetting, handleAdvancedSettingChange, isExceedMaxControlLimit } from './setting';
 import { getPathById, isHaveGap } from './widgets';
+
+export { formatColumnToText };
 
 /** 布局写入和激活操作按真实调用要求拆分，避免可选回调与开放上下文隐藏错误。 */
 interface WidgetProps {
@@ -430,22 +432,6 @@ export const getMoneyCnControls = (controls: FormControl[], data: FormControl) =
     );
   });
 };
-
-// 获取控件的文本呈现值
-export function formatColumnToText(
-  column: FormControl,
-  numberOnly?: boolean,
-  noMask?: boolean,
-  // 这里只读 doNotHandleTimeZone 一个键
-  options: { doNotHandleTimeZone?: boolean } = {},
-) {
-  return renderCellText(column, {
-    noUnit: numberOnly,
-    noSplit: numberOnly,
-    noMask: noMask,
-    doNotHandleTimeZone: options.doNotHandleTimeZone,
-  });
-}
 
 // 通过id 获取控件的值
 export function getControlValue(id: string, allControls: FormControl[], worksheetData?: RecordRow) {

@@ -12,14 +12,14 @@ import Gunter from './index.jsx';
 import { isGunterGroupMultiSelectControl } from './util';
 import type { FormControl } from 'src/utils/controlTypes';
 
-const data = getRequest();
+const data = getRequest() as ReturnType<typeof getRequest> & { viewId?: string };
 let MobileGunter = class MobileGunter extends Component<any, any> {
-  constructor(props) {
+  constructor(props: any) {
     super(props);
   }
 
   override componentDidMount() {
-    this.props.initMobileGunter(data);
+    (this.props as { initMobileGunter: typeof initMobileGunter }).initMobileGunter(data);
   }
 
   override render() {
@@ -41,10 +41,10 @@ let MobileGunter = class MobileGunter extends Component<any, any> {
     const groupControl = controls.find((item: FormControl) => item.controlId === view.viewControl);
     const timeControls = controls.filter(
       (item: FormControl) =>
-        !SYS.includes(item.controlId) &&
+        !SYS.includes(item.controlId!) &&
         (_.includes([15, 16], item.type) || (item.type === 38 && item.enumDefault === 2)),
     );
-    const timeControlsIds = timeControls.map(o => o.controlId);
+    const timeControlsIds = timeControls.map((o: FormControl) => o.controlId);
     const isDelete = begindate && !timeControlsIds.includes(begindate);
     const isDeleteEnd = enddate && !timeControlsIds.includes(enddate);
 
@@ -69,5 +69,5 @@ let MobileGunter = class MobileGunter extends Component<any, any> {
 MobileGunter = connect(
   (state: RootState) => ({ ...state.sheet }),
   { initMobileGunter },
-)(MobileGunter);
+)(MobileGunter) as unknown as typeof MobileGunter;
 export default MobileGunter;

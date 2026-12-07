@@ -12,9 +12,22 @@ import './index.less';
 
 const DEFAULT_PAGE_SIZE = 50;
 
-function CloudService({ match }) {
+type CloudKey = {
+  id: string;
+  description: string;
+  maskedKey: string;
+  permission: number;
+  status: number;
+  ipWhitelist: string[];
+  creater: object;
+  createTime: string;
+  updateTime: string;
+  totalConsumedAmount: number;
+};
+
+function CloudService({ match }: { match: { params: { projectId: string } } }) {
   const projectId = _.get(match, 'params.projectId');
-  const [list, setList] = useState([]);
+  const [list, setList] = useState<CloudKey[]>([]);
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
   const [pageIndex, setPageIndex] = useState(1);
@@ -56,7 +69,7 @@ function CloudService({ match }) {
       listRequestIdRef.current += 1;
       const requestId = listRequestIdRef.current;
       setLoading(true);
-      const payload = {
+      const payload: { projectId: string; page: number; pageSize: number; description?: string } = {
         projectId,
         page,
         pageSize: DEFAULT_PAGE_SIZE,
@@ -73,7 +86,7 @@ function CloudService({ match }) {
             return;
           }
 
-          const items = (res.items || []).map(item => ({
+          const items = (res.items || []).map((item: Omit<CloudKey, 'id'> & { apiKeyId: string }) => ({
             id: item.apiKeyId,
             description: item.description,
             maskedKey: item.maskedKey,
@@ -109,7 +122,7 @@ function CloudService({ match }) {
   }, [projectId, description, fetchList]);
 
   const handleSearchChange = useCallback(
-    value => {
+    (value: string) => {
       setSearchInput(value);
       debouncedSearch(value);
     },
@@ -122,12 +135,12 @@ function CloudService({ match }) {
     setDescription('');
   }, [debouncedSearch]);
 
-  const handleOpenWhiteList = item => {
+  const handleOpenWhiteList = (item: CloudKey) => {
     setCurrentWhiteListId(item.id);
     setWhiteListVisible(true);
   };
 
-  const handleOpenEdit = item => {
+  const handleOpenEdit = (item: CloudKey) => {
     setCurrentEditKey(item);
     setEditVisible(true);
   };
@@ -174,7 +187,7 @@ function CloudService({ match }) {
       <CreateKeyDialog
         visible={createVisible}
         projectId={projectId}
-        onSuccess={info => {
+        onSuccess={(info: { description: string; rawKey: string }) => {
           setCreatedSecretInfo(info);
           setCreateVisible(false);
           setSuccessVisible(true);

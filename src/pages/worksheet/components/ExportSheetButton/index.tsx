@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { useState } from 'react';
 import { bool, func, shape, string } from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 
 const IconBtn = styled.span`
@@ -46,18 +47,19 @@ export default function ExportSheetButton(props: Props) {
         }}
       >
         {loading ? (
-          <i
-            className="icon icon-loading_button colorPrimary"
+          <Icon
+            icon="loading_button"
+            className="colorPrimary"
             style={{
               fontSize: 16,
               margin: 5,
               display: 'inline-block',
               animation: 'rotate 0.6s infinite linear',
             }}
-          ></i>
+          />
         ) : (
           <IconBtn className="Hand hoverColorPrimary">
-            <i className="icon icon-worksheet_export" />
+            <Icon icon="worksheet_export" />
           </IconBtn>
         )}
       </span>

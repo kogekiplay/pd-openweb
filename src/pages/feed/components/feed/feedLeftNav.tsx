@@ -348,7 +348,7 @@ class FeedLeftNav extends React.Component<any, any> {
                     width: 6,
                     height: 6,
                     borderRadius: '100%',
-                    background: 'red',
+                    background: 'var(--color-error-solid)',
                     position: 'absolute',
                     top: 17,
                     right: 20,

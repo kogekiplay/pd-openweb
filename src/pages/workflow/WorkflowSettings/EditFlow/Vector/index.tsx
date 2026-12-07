@@ -1,5 +1,6 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { SEARCH_MODE_MAP } from '../../enum';
 import { CreateNode, NodeOperate } from '../components';
 
@@ -21,7 +22,7 @@ export default class Vector extends Component<any, any> {
     if (item.isException) {
       return (
         <div className="pLeft8 pRight8 yellow">
-          <i className="icon-info_outline Font18 mRight5" />
+          <Icon icon="info_outline" className="Font18 mRight5" />
           {_l('节点存在异常')}
         </div>
       );
@@ -53,7 +54,7 @@ export default class Vector extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i className={cx('workflowAvatar icon-a-knowledge_search', item.appId ? 'BGDarkViolet' : 'BGGray')} />
+              <Icon icon="a-knowledge_search" className={cx('workflowAvatar', item.appId ? 'BGDarkViolet' : 'BGGray')} />
             </div>
             <NodeOperate nodeClassName="BGDarkViolet" {...this.props} />
             <div className="workflowContent Font13">

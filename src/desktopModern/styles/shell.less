@@ -653,6 +653,7 @@ html[data-pd-desktop='1'] {
     box-shadow: var(--pd-shadow-float);
     max-width: ~'calc(100vw - var(--chat-panel-right, 62px) - var(--space-4))';
     max-height: ~'calc(100vh - var(--space-6))';
+    max-height: ~'calc(100dvh - var(--space-6))';
 
     .ChatPanel-header {
       border-bottom-color: var(--pd-border-hairline);
@@ -751,6 +752,12 @@ html[data-pd-desktop='1'] {
       mask-size: contain;
       pointer-events: none;
     }
+  }
+
+  .SessionList-avatar .ChatGroupDefaultAvatar {
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    border: 1px solid var(--pd-border-hairline);
+    box-shadow: var(--pd-inset-highlight);
   }
 
   .chat_system {

@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { ACTION_ID, APP_TYPE } from '../../enum';
 import { CreateNode, NodeOperate } from '../components';
 
@@ -35,7 +36,7 @@ export default class Write extends Component<any, any> {
     if (_.includes([APP_TYPE.SHEET, APP_TYPE.EVENT_PUSH], item.appType) && !item.selectNodeName) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('指定的节点对象已删除')}
         </div>
       );
@@ -74,12 +75,9 @@ export default class Write extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i
-                className={cx(
-                  'workflowAvatar',
-                  isPush ? 'icon-sending' : 'icon-workflow_webhook',
-                  item.webhookUrl ? 'BGBlueAsh' : 'BGGray',
-                )}
+              <Icon
+                icon={isPush ? 'sending' : 'workflow_webhook'}
+                className={cx('workflowAvatar', item.webhookUrl ? 'BGBlueAsh' : 'BGGray')}
               />
             </div>
             <NodeOperate nodeClassName="BGBlueAsh" {...this.props} noDelete={isPush} noCopy={isPush} />

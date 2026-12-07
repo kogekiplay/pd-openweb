@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import appManagementApi from 'src/api/appManagement';
 
 const Wrap = styled.div`
@@ -43,7 +44,7 @@ export default function DebugInfo({ appId, debugRoles = [] }: { appId?: string; 
           </Fragment>
         ))}
       </div>
-      <i className="icon-exit Hand Font16 mLeft5" onClick={setDebugRoles} />
+      <Icon icon="exit" className="Hand Font16 mLeft5" onClick={setDebugRoles} />
     </Wrap>
   );
 }

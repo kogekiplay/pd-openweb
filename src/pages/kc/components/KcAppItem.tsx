@@ -52,9 +52,9 @@ export default class KcAppItem extends React.Component<any, KcAppItemState> {
     hoverMoreActionsBtn: false,
   };
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Readonly<typeof this.props>) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.selectedItems.length > 1) {
+      if ((this.props as { selectedItems: unknown[] }).selectedItems.length > 1) {
         this.setState({
           clickMoreActionsBtn: false,
         });
@@ -144,9 +144,9 @@ export default class KcAppItem extends React.Component<any, KcAppItemState> {
                   ? item.previewUrl.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, 'imageView2/1/w/21/h/24')
                   : `${item.previewUrl}&imageView2/1/w/21/h/24`
               }
-              onDragStart={event => event.preventDefault()}
+              onDragStart={(event: React.DragEvent) => event.preventDefault()}
               onLoad={event => {
-                if (event.target.src != ONE_PX_IMG) {
+                if ((event.target as HTMLImageElement).src != ONE_PX_IMG) {
                   $(event.target).removeClass(itemType);
                 }
               }}
@@ -156,7 +156,7 @@ export default class KcAppItem extends React.Component<any, KcAppItemState> {
             <ExtIcon
               className={cx('listViewImg', itemType)}
               ext={item.ext}
-              onDragStart={event => event.preventDefault()}
+              onDragStart={(event: React.DragEvent) => event.preventDefault()}
             />
           ) : isFolderShared ? (
             <Tooltip title={_l('已开启文件分享')}>
@@ -305,9 +305,9 @@ export default class KcAppItem extends React.Component<any, KcAppItemState> {
                   alt=""
                   className={cx('type antiIcon', itemType)}
                   src={item.previewUrl}
-                  onDragStart={event => event.preventDefault()}
+                  onDragStart={(event: React.DragEvent) => event.preventDefault()}
                   onLoad={event => {
-                    if (event.target.src != ONE_PX_IMG) {
+                    if ((event.target as HTMLImageElement).src != ONE_PX_IMG) {
                       $(event.target).removeClass(cx('type antiIcon', itemType));
                     }
                   }}
@@ -317,7 +317,7 @@ export default class KcAppItem extends React.Component<any, KcAppItemState> {
                 <ExtIcon
                   className={cx('type antiIcon', itemType)}
                   ext={item.ext}
-                  onDragStart={event => event.preventDefault()}
+                  onDragStart={(event: React.DragEvent) => event.preventDefault()}
                 />
               )
             ) : (

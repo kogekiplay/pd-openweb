@@ -27,8 +27,10 @@ export default function QuickFilterView(props: QuickFilterViewProps) {
   return (
     <Popup
       bodyStyle={{
-        borderRadius: '14px 0 0 14px',
+        borderRadius: 'var(--radius-lg) 0 0 var(--radius-lg)',
         overflow: 'hidden',
+        paddingRight: 'env(safe-area-inset-right, 0px)',
+        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
       }}
       position="right"
       visible={filtersVisible}

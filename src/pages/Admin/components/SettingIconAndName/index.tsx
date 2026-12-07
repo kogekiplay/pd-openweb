@@ -51,7 +51,6 @@ const Wrap = styled.div`
     height: 20px;
     background-size: cover;
     background-repeat: no-repeat;
-    -webkit-transform: translateZ(0);
     transform: translateZ(0);
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;

@@ -1,9 +1,26 @@
+interface CallbackSelection {
+  callBackNodeType: number;
+  callBackType: number;
+  callBackMultipleLevel: number;
+  callBackNodeIds: string[];
+}
+interface CallbackSettingsProps {
+  data: CallbackSelection & {
+    multipleLevelType: number;
+    selectNodeId?: string | undefined;
+    callBackNodes: Record<string, string>[];
+  };
+  getCallBackNodeNames: (id: string, type: number) => void;
+  updateSource: (value: CallbackSelection) => void;
+  onClose: () => void;
+}
+
 import { Fragment } from 'react';
 import { useSetState } from 'react-use';
 import _ from 'lodash';
 import { Dialog, Dropdown, Icon } from 'ming-ui';
 
-export default ({ data, getCallBackNodeNames, updateSource, onClose }) => {
+export default ({ data, getCallBackNodeNames, updateSource, onClose }: CallbackSettingsProps) => {
   const [callbackOptions, setCallbackOptions] = useSetState({
     callBackNodeType: data.callBackNodeType,
     callBackType: data.callBackType === 1 && data.callBackMultipleLevel === 1 ? 2 : data.callBackType,
@@ -59,7 +76,7 @@ export default ({ data, getCallBackNodeNames, updateSource, onClose }) => {
         data={CALLBACK_NODE_TYPE}
         value={callbackOptions.callBackNodeType}
         onChange={type => {
-          setCallbackOptions({ callBackNodeType: type, callBackType: type === 2 ? 1 : callbackOptions.callBackType });
+          setCallbackOptions({ callBackNodeType: type!, callBackType: type === 2 ? 1 : callbackOptions.callBackType });
 
           if (data.selectNodeId && type === 3 && !data.callBackNodes.length) {
             getCallBackNodeNames(data.selectNodeId, callbackOptions.callBackType);
@@ -96,7 +113,7 @@ export default ({ data, getCallBackNodeNames, updateSource, onClose }) => {
               if (_.includes(callBackNodeIds, nodeId)) {
                 _.remove(callBackNodeIds, o => o === nodeId);
               } else {
-                callBackNodeIds.push(nodeId);
+                callBackNodeIds.push(nodeId!);
               }
 
               setCallbackOptions({ callBackNodeIds });
@@ -159,13 +176,13 @@ export default ({ data, getCallBackNodeNames, updateSource, onClose }) => {
             }
             onChange={type => {
               setCallbackOptions({
-                callBackType: type,
+                callBackType: type!,
                 callBackMultipleLevel: type === 2 ? 1 : -1,
                 callBackNodeIds: [],
               });
 
               if (data.selectNodeId) {
-                getCallBackNodeNames(data.selectNodeId, type === 2 ? 1 : type);
+                getCallBackNodeNames(data.selectNodeId, type === 2 ? 1 : type!);
               }
             }}
           />

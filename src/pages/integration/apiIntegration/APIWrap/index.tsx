@@ -18,7 +18,7 @@ import { Wrap } from './styles';
 import TabCon from './TabCon';
 
 //api详情 侧拉层
-function APISetting(props) {
+function APISetting(props: ApiPayload) {
   const [{ data, apkInfo, tab, pending, loading, info, curId, isConnectOwner, hasManageAuth }, setState] = useSetState({
     apkInfo: props.connectInfo || {},
     data: props.data,
@@ -57,7 +57,7 @@ function APISetting(props) {
   }, [props.listId, curId]);
 
   //获取这个api的相关信息
-  const getAPIDetail = async id => {
+  const getAPIDetail = async (id: string) => {
     const r = await packageVersionAjax.getApiDetail(
       {
         id,
@@ -68,7 +68,7 @@ function APISetting(props) {
   };
 
   // 获取API详情
-  const getInfo = async processId => {
+  const getInfo = async (processId: string) => {
     setState({ loading: true });
     if (!processId) {
       return;
@@ -115,7 +115,14 @@ function APISetting(props) {
   };
 
   // 更新基本信息
-  const updateInfo = data => {
+  const updateInfo = (data: {
+    id: string;
+    name: string;
+    explain?: string;
+    iconName?: string;
+    iconColor?: string;
+    ownerAccount?: ApiPayload;
+  }) => {
     processAjax
       .updateProcess(
         {
@@ -177,7 +184,7 @@ function APISetting(props) {
   /**
    * 开启关闭
    */
-  const switchStatus = (enabled, cb) => {
+  const switchStatus = (enabled: boolean, cb?: () => void) => {
     setState({
       pending: true,
     });
@@ -259,7 +266,7 @@ function APISetting(props) {
           onCancel={props.onCancel}
           onDel={props.onDel}
           updateInfo={updateInfo}
-          onDataChange={newData => setState({ data: newData })}
+          onDataChange={(newData: ApiPayload) => setState({ data: newData })}
         />
         <TabCon data={data} info={info} tab={tab} setTab={tab => setState({ tab })} forPage={props.forPage} />
         <div className="flex">{renderCon()}</div>

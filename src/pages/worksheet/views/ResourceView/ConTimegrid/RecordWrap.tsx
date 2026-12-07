@@ -15,8 +15,6 @@ const Wrap = styled.div`
   &::-webkit-scrollbar {
     display: none;
   }
-  /* 隐藏Internet Explorer和Edge的滚动条 */
-  -ms-overflow-style: none; /* Internet Explorer和Edge */
   scrollbar-width: none; /* Firefox */
   .thByGroup {
     min-height: ${props => `${props.minHeight}px`};

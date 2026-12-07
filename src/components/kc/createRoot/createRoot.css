@@ -147,14 +147,13 @@
   vertical-align: top;
   width: 28px;
   height: 28px;
-  background-color: var(--color-text-secondary);
+  background-color: var(--color-error-solid);
   position: absolute;
   margin-right: -28px;
   text-align: center;
   color: var(--color-white);
   font-size: var(--font-lg);
   filter: alpha(opacity=70);
-  -moz-opacity: 0.7;
   -khtml-opacity: 0.7;
   opacity: 0.7;
 }

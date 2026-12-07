@@ -1,11 +1,18 @@
 import _ from 'lodash';
 import worksheetAjax from 'src/api/worksheet';
+import type { AppDispatch, GetState, ReduxAction } from 'src/redux/types';
 import { getFilledRequestParams } from 'src/utils/common';
 import { formatQuickFilter } from 'src/utils/filter';
 import { getCurrentView } from '../util';
-import type { AppDispatch, GetState } from 'src/redux/types';
 
-const mapViewRequest: Record<string, ApiResultOf<HapApi.MD.Web.Ajax.ResultModel.Worksheet.WorksheetRowsResult> | null> = {};
+type MapRequest = {
+  sequence: number;
+  key: string | null | undefined;
+  handle?: ReturnType<typeof worksheetAjax.getFilterRows>;
+};
+
+const mapViewRequests = new WeakMap<GetState, MapRequest>();
+let requestSequence = 0;
 
 const getMapViewPara = (sheet: Record<string, any> = {}, view) => {
   const { base, navGroupFilters = [], quickFilter = [] } = sheet;
@@ -26,52 +33,50 @@ const getMapViewPara = (sheet: Record<string, any> = {}, view) => {
   });
 };
 
-function getMapViewData({ para, dispatch, mapViewRequestKey }) {
-  if (mapViewRequestKey && !!mapViewRequest[mapViewRequestKey] && !!mapViewRequest[mapViewRequestKey].abort) {
-    mapViewRequest[mapViewRequestKey].abort();
+async function getMapViewData(
+  para: ReturnType<typeof getMapViewPara>,
+  dispatch: AppDispatch,
+  getState: GetState,
+  refreshMap: boolean,
+  key?: string | null,
+  navGroupFilters?: unknown[],
+) {
+  const previous = mapViewRequests.get(getState);
+  const request: MapRequest = { key, sequence: ++requestSequence };
+  mapViewRequests.set(getState, request);
+  const isCurrent = () => mapViewRequests.get(getState)?.sequence === request.sequence;
+  const dispatchCurrent = (action: ReduxAction) => {
+    if (isCurrent()) dispatch(action);
+  };
+
+  try {
+    if (key && previous?.key === key) previous.handle?.abort?.();
+    dispatchCurrent({ type: 'CHANGE_MAP_VIEW_LOADING', loading: true });
+    if (refreshMap) dispatchCurrent({ type: 'REFRESH_MAP', refreshMap: true });
+    if (navGroupFilters) dispatchCurrent({ type: 'NAV_GROUP_FILTERS', navGroupFilters });
+    if (!isCurrent()) return;
+
+    const handle = worksheetAjax.getFilterRows(para);
+    request.handle = handle;
+    const { data } = await handle;
+    if (isCurrent()) dispatchCurrent({ type: 'CHANGE_MAP_VIEW_DATA', data: data.reverse() });
+  } catch {
+    // 请求失败时保留上一份地图数据。
+  } finally {
+    dispatchCurrent({ type: 'CHANGE_MAP_VIEW_LOADING', loading: false });
+    dispatchCurrent({ type: 'REFRESH_MAP', refreshMap: false });
+    if (isCurrent()) mapViewRequests.delete(getState);
   }
-
-  const mapRequest = worksheetAjax.getFilterRows(para);
-  mapViewRequestKey && (mapViewRequest[mapViewRequestKey] = mapRequest);
-
-  mapRequest.then(({ data }) => {
-    mapViewRequestKey && (mapViewRequest[mapViewRequestKey] = null);
-
-    dispatch({
-      type: 'CHANGE_MAP_VIEW_DATA',
-      data: data.reverse(),
-    });
-    dispatch({
-      type: 'CHANGE_MAP_VIEW_LOADING',
-      loading: false,
-    });
-    dispatch({
-      type: 'REFRESH_MAP',
-      refreshMap: false,
-    });
-  });
 }
 
-export function initMapViewData(view, refreshMap = false, mapViewRequestKey?) {
+export function initMapViewData(view, refreshMap = false, mapViewRequestKey?: string | null) {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { sheet } = getState();
     const para = getMapViewPara(sheet, view);
 
     if (!para) return;
 
-    dispatch({
-      type: 'CHANGE_MAP_VIEW_LOADING',
-      loading: true,
-    });
-
-    if (refreshMap) {
-      dispatch({
-        type: 'REFRESH_MAP',
-        refreshMap: true,
-      });
-    }
-
-    getMapViewData({ para, dispatch, mapViewRequestKey });
+    void getMapViewData(para, dispatch, getState, refreshMap, mapViewRequestKey);
   };
 }
 
@@ -84,25 +89,6 @@ export function mapNavGroupFiltersUpdate(navGroupFilters, view) {
     if (!para) return;
     if (navGroupFilters.length === 0 && preNavGroupFilters.length === 0) return;
 
-    dispatch({
-      type: 'CHANGE_MAP_VIEW_LOADING',
-      loading: true,
-    });
-    dispatch({
-      type: 'REFRESH_MAP',
-      refreshMap: true,
-    });
-    dispatch({
-      type: 'NAV_GROUP_FILTERS',
-      navGroupFilters,
-    });
-
-    getMapViewData({
-      para: {
-        ...para,
-        navGroupFilters,
-      },
-      dispatch,
-    });
+    void getMapViewData({ ...para, navGroupFilters }, dispatch, getState, true, undefined, navGroupFilters);
   };
 }

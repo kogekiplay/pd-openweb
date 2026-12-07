@@ -1,5 +1,6 @@
-import type { ReduxAction } from 'src/redux/types';
-export const myAppData = (state = {}, actions) => {
+import type { DataAction, ReduxAction } from 'src/redux/types';
+
+export const myAppData = (state = {}, actions: DataAction<ApiPayload>) => {
   switch (actions.type) {
     case 'UPDATE_MYAPPLIST':
       return actions.data;
@@ -28,7 +29,7 @@ export const platformSetting = (state = {}, action: ReduxAction<{ data: HapApi.M
   }
 };
 
-export const myPlatformData = (state = {}, action: ReduxAction) => {
+export const myPlatformData = (state = {}, action: DataAction<ApiPayload>) => {
   switch (action.type) {
     case 'PLATE_FORM_DATA':
       return action.data;
@@ -37,7 +38,7 @@ export const myPlatformData = (state = {}, action: ReduxAction) => {
   }
 };
 
-export const myPlatformLang = (state = {}, action: ReduxAction) => {
+export const myPlatformLang = (state = {}, action: DataAction<ApiPayload>) => {
   switch (action.type) {
     case 'PLATE_FORM_LANG':
       return action.data;
@@ -46,7 +47,7 @@ export const myPlatformLang = (state = {}, action: ReduxAction) => {
   }
 };
 
-export const collectRecords = (state = [], action: ReduxAction) => {
+export const collectRecords = (state = [], action: DataAction<ApiPayload>) => {
   switch (action.type) {
     case 'COLLECT_RECORDS':
       return action.data;
@@ -55,7 +56,7 @@ export const collectRecords = (state = [], action: ReduxAction) => {
   }
 };
 
-export const collectCharts = (state = [], action: ReduxAction) => {
+export const collectCharts = (state = [], action: DataAction<ApiPayload>) => {
   switch (action.type) {
     case 'COLLECT_CHARTS':
       return action.data;
@@ -64,7 +65,7 @@ export const collectCharts = (state = [], action: ReduxAction) => {
   }
 };
 
-export const projectGroupsNameLang = (state = {}, action: ReduxAction) => {
+export const projectGroupsNameLang = (state = {}, action: DataAction<ApiPayload>) => {
   switch (action.type) {
     case 'PROJECT_GROUPS_NAME_LANG':
       return action.data;
@@ -73,7 +74,7 @@ export const projectGroupsNameLang = (state = {}, action: ReduxAction) => {
   }
 };
 
-export const appHomeScrollY = (state = 0, action: ReduxAction) => {
+export const appHomeScrollY = (state = 0, action: DataAction<ApiPayload>) => {
   switch (action.type) {
     case 'APP_HOME_SCROLL_Y':
       return action.data;

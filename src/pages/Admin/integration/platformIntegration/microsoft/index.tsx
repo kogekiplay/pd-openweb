@@ -225,7 +225,7 @@ export default function Microsoft(props) {
             </div>
           ) : (
             <Fragment>
-              <i className="icon-backspace Font22 hoverColorPrimary pointer mRight10" onClick={onClose} />
+              <Icon icon="backspace" className="Font22 hoverColorPrimary pointer mRight10" onClick={onClose} />
               <div className="Font17 bold">{_l('Microsoft Entra 集成')}</div>
             </Fragment>
           )}

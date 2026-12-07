@@ -1,3 +1,15 @@
+interface TimeSelection {
+  executeTimeType?: number | undefined;
+  number?: string | number | undefined;
+  unit?: number | undefined;
+  time?: string | undefined;
+}
+interface TimeSelectProps {
+  data: TimeSelection;
+  dateNoTime?: boolean | undefined;
+  updateSource: (value: Partial<TimeSelection>) => void;
+}
+
 import { Component, Fragment } from 'react';
 import { shallowEqual } from 'react-redux';
 import { Dropdown } from 'ming-ui';
@@ -5,7 +17,7 @@ import Time from 'ming-ui/components/NewTimePicker';
 import { EXEC_TIME_TYPE, TIME_TYPE, TIME_TYPE_NAME } from '../../../enum';
 import './index.less';
 
-export default class TimeSelect extends Component<any, any> {
+export default class TimeSelect extends Component<TimeSelectProps> {
   declare text: HTMLInputElement | null | undefined;
 
   static defaultProps = {
@@ -19,10 +31,10 @@ export default class TimeSelect extends Component<any, any> {
    * 修改类型
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: TimeSelectProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.text && this.text.value !== this.props.data.number) {
-        this.text.value = this.props.data.number;
+        this.text.value = this.props.data.number as string;
       }
     }
   }
@@ -30,7 +42,7 @@ export default class TimeSelect extends Component<any, any> {
   /**
    * 修改类型
    */
-  updateTimeType = executeTimeType => {
+  updateTimeType = (executeTimeType: number | undefined) => {
     const { updateSource, dateNoTime } = this.props;
     let number;
     let unit;
@@ -42,7 +54,7 @@ export default class TimeSelect extends Component<any, any> {
       number = dateNoTime ? 1 : 15;
       unit = dateNoTime ? TIME_TYPE.DAY : TIME_TYPE.MINUTE;
       if (this.text) {
-        this.text.value = number;
+        this.text.value = number as unknown as string;
       }
     }
 
@@ -52,10 +64,10 @@ export default class TimeSelect extends Component<any, any> {
   /**
    * 验证数值金额控件
    */
-  checkNumberControl(evt, isBlur?: boolean | undefined) {
-    const num = evt.target.value.replace(/[^\d]/g, '');
+  checkNumberControl(evt: { target: EventTarget | null }, isBlur?: boolean | undefined) {
+    const num = (evt.target as HTMLInputElement).value.replace(/[^\d]/g, '');
 
-    evt.target.value = num;
+    (evt.target as HTMLInputElement).value = num;
 
     if (isBlur) {
       this.props.updateSource({ number: num || 15 });
@@ -127,7 +139,7 @@ export default class TimeSelect extends Component<any, any> {
                 onBlur={evt => this.checkNumberControl(evt, true)}
               />
               {dateNoTime ? (
-                <div className="mLeft15 flex">{TIME_TYPE_NAME[data.unit] || _l('天')}</div>
+                <div className="mLeft15 flex">{TIME_TYPE_NAME[data.unit!] || _l('天')}</div>
               ) : (
                 <Dropdown
                   className="flowDropdown flex mLeft15"
@@ -145,8 +157,8 @@ export default class TimeSelect extends Component<any, any> {
             <Time
               type="minute"
               value={{
-                hour: data.time ? parseInt(data.time.split(':')[0]) : 8,
-                minute: data.time ? parseInt(data.time.split(':')[1]) : 0,
+                hour: data.time ? parseInt(data.time.split(':')[0]!) : 8,
+                minute: data.time ? parseInt(data.time.split(':')[1]!) : 0,
                 second: 0,
               }}
               onChange={(_event, value) => {

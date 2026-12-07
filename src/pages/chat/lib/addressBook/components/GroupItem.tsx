@@ -1,5 +1,6 @@
 import cx from 'classnames';
 import type { CSSProperties } from 'react';
+import { parseDefaultGroupAvatarTone } from '../../../utils/group';
 
 /** 群组行 props（`GroupList` 传入；点击回调只回传 groupId） */
 interface GroupItemProps {
@@ -21,6 +22,7 @@ export default function GroupItem(props: GroupItemProps) {
   });
   // 擦除标记：关闭态置灰；null 由 React 忽略（原 any 直接传）。
   const style = (!isOpen ? { opacity: 0.5 } : null) as CSSProperties | undefined;
+  const groupTone = parseDefaultGroupAvatarTone(avatar, groupId);
   return (
     <div
       className={className}
@@ -29,7 +31,11 @@ export default function GroupItem(props: GroupItemProps) {
         itemClickHandler(groupId as string);
       }}
     >
-      <img src={avatar} placeholder={'/staticfiles/images/blank.gif'} className="list-item-avatar" style={style} />
+      {groupTone !== null ? (
+        <div className="list-item-avatar ChatGroupDefaultAvatar" data-group-tone={groupTone} style={style} />
+      ) : (
+        <img src={avatar} placeholder={'/staticfiles/images/blank.gif'} className="list-item-avatar" style={style} />
+      )}
       <span className="list-item-name" title={name}>
         {name}
       </span>

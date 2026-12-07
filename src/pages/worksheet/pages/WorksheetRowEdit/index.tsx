@@ -1,7 +1,7 @@
 import { Component, Fragment, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import _ from 'lodash';
-import { LoadDiv, ScrollView } from 'ming-ui';
+import { Icon, LoadDiv, ScrollView } from 'ming-ui';
 import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import worksheetAjax from 'src/api/worksheet';
 import 'mobile/index.less';
@@ -180,8 +180,8 @@ class WorksheetRowEdit extends Component<any, any> {
 
     return (
       <div className="flexColumn h100 alignItemsCenter justifyContentCenter">
-        <i
-          className="icon-error1"
+        <Icon
+          icon="error1"
           style={{
             color: 'var(--color-warning)',
             fontSize: 60,
@@ -198,8 +198,8 @@ class WorksheetRowEdit extends Component<any, any> {
   renderComplete() {
     return (
       <div className="flexColumn h100 alignItemsCenter justifyContentCenter">
-        <i
-          className="icon-check_circle"
+        <Icon
+          icon="check_circle"
           style={{
             color: 'var(--color-success)',
             fontSize: 60,

@@ -15,7 +15,7 @@ class SearchBox extends Component<any, SearchBoxState> {
   declare input: HTMLInputElement | null | undefined;
   declare box: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: Record<string, ApiPayload>) {
     super(props);
     this.handleFocus = this.handleFocus.bind(this);
     this.handleBlur = this.handleBlur.bind(this);
@@ -72,7 +72,7 @@ class SearchBox extends Component<any, SearchBoxState> {
   };
 
   handleFocus() {
-    $(this.box).addClass('borderColorPrimary').removeClass('borderSecondary');
+    $(this.box!).addClass('borderColorPrimary').removeClass('borderSecondary');
     this.handleReset();
     const { result: { departments = [], users = [] } = {} } = this.props;
 
@@ -93,7 +93,7 @@ class SearchBox extends Component<any, SearchBoxState> {
   }
 
   handleBlur() {
-    $(this.box).addClass('borderSecondary').removeClass('borderColorPrimary');
+    $(this.box!).addClass('borderSecondary').removeClass('borderColorPrimary');
   }
 
   renderResult = () => {
@@ -131,14 +131,16 @@ class SearchBox extends Component<any, SearchBoxState> {
         onDepartmentClick={({ id: departmentId, name }: { name?: string; [key: string]: any }) => {
           this.scheduleSearch.cancel();
           dispatch(clearSearchKeywords());
-          this.input.value = name;
+          this.input!.value = name!;
           this.setState(
             {
               showResult: false,
               searchValue: name,
             },
             () => {
-              dispatch(getFullTree({ departmentId, parentId: '', searchValue: name }));
+              dispatch(
+                getFullTree({ departmentId, parentId: '', searchValue: name } as Parameters<typeof getFullTree>[0]),
+              );
             },
           );
         }}
@@ -190,7 +192,10 @@ class SearchBox extends Component<any, SearchBoxState> {
   }
 }
 
-const mapStateToProps = state => {
+const mapStateToProps = (state: {
+  search: Record<string, ApiPayload>;
+  current: { departmentId: string; projectId: string };
+}) => {
   const {
     search,
     current: { departmentId, projectId },

@@ -10,19 +10,30 @@ const TYPE_TO_TITLE: Record<string, string> = {
   externalApps: _l('外部协作'),
 };
 
-export default class SideAppGroup extends Component<any, any> {
+type SideAppGroupProps = {
+  type: string;
+  projectName?: string | undefined;
+  projectId?: string | undefined;
+  value?: string | undefined;
+  items: Array<{ isMarked?: boolean; pcDisplay?: boolean; permissionType: number } & Record<string, ApiPayload>>;
+  expandKeys: string[];
+  onExpandCollapse: (key: string) => void;
+} & Record<string, ApiPayload>;
+
+export default class SideAppGroup extends Component<SideAppGroupProps, any> {
+  declare $appGroupWrap: import('react').RefObject<HTMLDivElement | null>;
   static override propTypes = {};
   static defaultProps = {};
-  constructor(props) {
+  constructor(props: SideAppGroupProps) {
     super(props);
-    this.$appGroupWrap = createRef();
+    this.$appGroupWrap = createRef<HTMLDivElement>();
   }
 
   override componentDidMount() {
     this.computeMaxHeight();
   }
 
-  override shouldComponentUpdate(nextProps) {
+  override shouldComponentUpdate(nextProps: SideAppGroupProps) {
     const { items, value, expandKeys } = this.props;
     if (expandKeys !== nextProps.expandKeys) return true;
     if (items.length !== nextProps.items.length) return true;
@@ -63,7 +74,15 @@ export default class SideAppGroup extends Component<any, any> {
           <div className="displayState">{isShow ? _l('收起') : _l('展开')}</div>
         </div>
         <div ref={this.$appGroupWrap} className={cx('sideAppGroup', { hideGroup: !isShow })}>
-          {items && items.map((item, index: number) => <SideAppItem {...item} {...props} key={index} type={type} />)}
+          {items &&
+            items.map((item, index: number) => (
+              <SideAppItem
+                {...item}
+                {...(props as import('react').ComponentProps<typeof SideAppItem>)}
+                key={index}
+                type={type}
+              />
+            ))}
         </div>
       </div>
     );

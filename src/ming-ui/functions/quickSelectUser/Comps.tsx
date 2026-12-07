@@ -82,6 +82,10 @@ export const SearchUsers = styled.div`
   padding: 0 var(--space-4);
   height: 36px;
   margin: 6px 0;
+  border-bottom: 1px solid transparent;
+  &:focus-within {
+    border-bottom-color: var(--color-primary);
+  }
   .search {
     font-size: var(--font-xl);
     color: var(--color-text-disabled);
@@ -107,6 +111,8 @@ export const SearchUsers = styled.div`
     outline: none;
     border: none;
     margin-right: var(--space-3);
+    color: var(--color-text-primary);
+    background: transparent;
     &::placeholder {
       color: var(--color-text-disabled);
     }

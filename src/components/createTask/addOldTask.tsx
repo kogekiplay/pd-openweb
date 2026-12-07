@@ -13,7 +13,7 @@ const SearchTaskCon = styled.ul`
   background: var(--color-background-primary);
   display: block;
   padding: 6px 0;
-  -webkit-box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg);
   max-height: 300px;
   overflow-y: scroll;
   li {

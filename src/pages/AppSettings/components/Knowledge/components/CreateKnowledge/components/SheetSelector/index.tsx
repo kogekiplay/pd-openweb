@@ -16,8 +16,11 @@ import './index.less';
 const CARD_WIDTH = 200;
 const GAP = 20;
 
+type KnowledgeScheme = { id: string; title?: string; description?: string; num?: number; isInit?: boolean; worksheetList?: ApiPayload[] } & Record<string, ApiPayload>;
+type SelectorState = { appId: string; recommendSchemes: KnowledgeScheme[]; activeScheme?: KnowledgeScheme; selectedWorksheetList: ApiPayload[]; aiLoading: boolean; allWorksheetList: ApiPayload[] };
+
 const SheetSelector = () => {
-  const { state, dispatch } = useCreateKnowledgeStore();
+  const { state, dispatch } = useCreateKnowledgeStore() as { state: SelectorState; dispatch: Parameters<typeof removeSelectedWorksheet>[0] };
   const { appId, recommendSchemes, activeScheme, selectedWorksheetList, aiLoading, allWorksheetList } = state;
   const aiEnabled = !md.global.SysSettings.hideAIBasicFun;
 
@@ -56,7 +59,7 @@ const SheetSelector = () => {
     const firstCard = track.querySelector('.schemeItem');
     const cardWidth = firstCard?.getBoundingClientRect().width || CARD_WIDTH;
     const style = window.getComputedStyle(track);
-    const gap = parseFloat(style.columnGap || style.gap || GAP) || GAP;
+    const gap = parseFloat((style.columnGap || style.gap || GAP) as string) || GAP;
 
     return cardWidth + gap;
   };
@@ -66,7 +69,7 @@ const SheetSelector = () => {
     return Math.max(-maxOffset, Math.min(value, 0));
   };
 
-  const handleCardClick = (e: React.MouseEvent<HTMLDivElement, MouseEvent>, scheme) => {
+  const handleCardClick = (e: React.MouseEvent<HTMLDivElement, MouseEvent>, scheme: KnowledgeScheme) => {
     if (aiLoading && scheme?.id !== 'createKnowledge') return;
 
     const viewport = viewportRef.current;
@@ -93,7 +96,7 @@ const SheetSelector = () => {
     }
 
     updateActiveSchemeId(dispatch, scheme);
-    setSelectedWorksheetList(dispatch, scheme.worksheetList || []);
+    setSelectedWorksheetList(dispatch, (scheme.worksheetList || []) as never[]);
   };
 
   const handleRemoveSelectedWorksheet = (worksheetId: string) => {
@@ -210,7 +213,7 @@ const SheetSelector = () => {
                     </div>
                     <div className="worksheetTitle ellipsis">{worksheetName}</div>
                     <div className="worksheetDescription ellipsis">{worksheet.desc}</div>
-                    <Icon icon="delete1" onClick={() => handleRemoveSelectedWorksheet(worksheetId)} />
+                    <Icon icon="delete1" onClick={() => handleRemoveSelectedWorksheet(worksheetId!)} />
                   </div>
                 </div>
               ))}

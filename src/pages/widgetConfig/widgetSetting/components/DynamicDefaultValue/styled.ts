@@ -219,9 +219,9 @@ export const FieldInfo = styled(FlexCenter)`
     width: 24px;
     height: 24px;
     text-align: center;
-    color: var(--color-white);
+    color: var(--color-on-primary);
     border-radius: var(--radius-lg);
-    background-color: var(--color-text-tertiary);
+    background-color: var(--color-primary-solid);
     flex-shrink: 0;
   }
   .name {

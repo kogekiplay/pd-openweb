@@ -985,6 +985,22 @@ export interface RenderTextOptions {
   appId?: string | undefined;
 }
 
+// 获取控件的文本呈现值
+export function formatColumnToText(
+  column: FormControl,
+  numberOnly?: boolean,
+  noMask?: boolean,
+  // 这里只读 doNotHandleTimeZone 一个键
+  options: { doNotHandleTimeZone?: boolean } = {},
+) {
+  return renderText(column, {
+    noUnit: numberOnly,
+    noSplit: numberOnly,
+    noMask: noMask,
+    doNotHandleTimeZone: options.doNotHandleTimeZone,
+  });
+}
+
 export function renderText(cell: FormControl, options: RenderTextOptions = {}) {
   try {
     if (!cell) {

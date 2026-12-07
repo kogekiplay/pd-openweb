@@ -43,7 +43,8 @@ const ModalWrap = styled(Popup)`
     background-color: var(--color-background-primary);
   }
   .rejectModalFooter {
-    padding: 10px 10px max(10px, env(safe-area-inset-bottom, 0px));
+    padding: 10px max(10px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px))
+      max(10px, env(safe-area-inset-left, 0px));
   }
   .rejectApprove {
     &.select {

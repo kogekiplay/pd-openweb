@@ -10,8 +10,24 @@ import Back from '../../components/Back';
 import showAddAppActionSheet from '../components/AddAppActionSheet';
 import './index.less';
 
+type AppListItem = {
+  id: string;
+  name: string;
+  appDisplay?: boolean;
+  webMobileDisplay?: boolean;
+  onClick?: () => void;
+  icon?: string | undefined;
+  iconColor?: string | undefined;
+  iconUrl?: string | undefined;
+  fixed?: boolean | undefined;
+  isUpgrade?: boolean | undefined;
+  isNew?: boolean | undefined;
+  isGoodsStatus?: number | undefined;
+};
+
 class AppList extends Component<any, any> {
-  constructor(props) {
+  declare actionSheetHandler: ReturnType<typeof showAddAppActionSheet> | undefined;
+  constructor(props: Record<string, ApiPayload>) {
     super(props);
     this.state = {
       currentGroupList: [],
@@ -26,7 +42,7 @@ class AppList extends Component<any, any> {
     this.actionSheetHandler && this.actionSheetHandler.close();
   }
   getAppListInfo = () => {
-    const { params = {} } = this.props.match;
+    const { params = {} } = (this.props as { match: { params?: { groupId?: string; groupType?: number } } }).match;
     const { groupId, groupType } = params;
     const projectObj = getCurrentProject(
       localStorage.getItem('currentProjectId') || (md.global.Account.projects[0] || {}).projectId,
@@ -37,7 +53,7 @@ class AppList extends Component<any, any> {
       this.setState({ currentGroupList: res.apps || [], loading: false, groupInfo: res });
     });
   };
-  renderItem(data) {
+  renderItem(data: AppListItem) {
     return (
       <div className="myAppItemWrap InlineBlock" key={`${data.id}-${generateRandomPassword(10)}`}>
         <div
@@ -69,7 +85,9 @@ class AppList extends Component<any, any> {
   };
   override render() {
     let { currentGroupList, loading, groupInfo = {} } = this.state;
-    currentGroupList = currentGroupList.filter(it => !(window.isMingDaoApp ? it.appDisplay : it.webMobileDisplay));
+    currentGroupList = currentGroupList.filter(
+      (it: AppListItem) => !(window.isMingDaoApp ? it.appDisplay : it.webMobileDisplay),
+    );
     const currentProject = getCurrentProject(
       localStorage.getItem('currentProjectId') || (md.global.Account.projects[0] || {}).projectId,
     );

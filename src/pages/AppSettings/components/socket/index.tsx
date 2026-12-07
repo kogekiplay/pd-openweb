@@ -4,7 +4,7 @@ import { antNotification, Icon } from 'ming-ui';
 import { navigateTo } from 'src/router/navigateTo';
 import { pathCompletion } from 'src/utils/common';
 
-const getAction = status => {
+const getAction = (status: number): 'success' | 'error' | 'info' | 'warning' => {
   switch (status) {
     case 1:
       return 'info';
@@ -33,7 +33,7 @@ let timeout: NodeJS.Timeout | null = null;
 
 export default () => {
   if (!window.IM) return;
-  IM.socket.on('backup_app', data => {
+  IM.socket.on('backup_app', (data: ApiPayload) => {
     const { id, status, appId, projectId } = data;
     let action = getAction(status);
     const isPageBackup = location.href.indexOf(`/app/${appId}/settings/backup`) > -1;
@@ -61,7 +61,7 @@ export default () => {
     });
   });
 
-  IM.socket.on('upgrade_app', result => {
+  IM.socket.on('upgrade_app', (result: ApiPayload) => {
     const { id, appId, status, appName } = result;
     let title = status === 1 ? _l('应用正在导入升级中...') : status === 2 ? _l('导入升级完成') : _l('导入升级失败');
     let msg =
@@ -80,7 +80,7 @@ export default () => {
     });
 
     if (status === 2 && location.href.includes(`app/${appId}`)) {
-      clearTimeout(timeout);
+      clearTimeout(timeout as ReturnType<typeof setTimeout> | undefined);
       timeout = setTimeout(() => {
         location.href = pathCompletion(`/app/${appId}`);
       }, 500);

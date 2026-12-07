@@ -1,3 +1,6 @@
+import type { ReactNode } from 'react';
+import type { ControlAdvancedSetting, FormControl } from 'src/utils/controlTypes';
+
 import { Fragment } from 'react';
 import { Input } from 'antd';
 import cx from 'classnames';
@@ -59,9 +62,9 @@ const FILE_TYPE = [
   },
 ];
 
-export default function Attachment(props) {
+export default function Attachment(props: { data: FormControl; onChange: (value: FormControl) => void }) {
   const { data, onChange } = props;
-  const { enumDefault, advancedSetting = {} } = data;
+  const { enumDefault, advancedSetting = {} } = data as FormControl & { advancedSetting?: ControlAdvancedSetting & { filetype?: string; showfilename?: string } };
   const { covertype = '0', showtype = '1' } = getAdvanceSetting(data);
   const { type = '', values = [] } = JSON.parse(advancedSetting.filetype || '{}');
   const desc = _.get(
@@ -85,7 +88,7 @@ export default function Attachment(props) {
                 key={index}
                 className={cx('displayItem', { active: showtype === item.value })}
                 onClick={() => {
-                  let resProps: Record<string, any> = {};
+                  let resProps: { covertype?: string; filetype?: string } = {};
 
                   if (item.value === '2') {
                     resProps.covertype = '1';
@@ -176,7 +179,7 @@ export default function Attachment(props) {
           showItemTitle={false}
           data={SORT_TYPE}
           renderTitle={selectData => {
-            const selectOption = _.find(SORT_TYPE, s => s.value === selectData.value) || {};
+            const selectOption: { subText?: string; text?: ReactNode } = _.find(SORT_TYPE, s => s.value === selectData!.value) || {};
             return selectOption.subText || selectOption.text;
           }}
           value={enumDefault || 3}

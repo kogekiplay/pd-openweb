@@ -1,5 +1,6 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { pathCompletion } from 'src/utils/common';
 import { ACTION_ID } from '../../enum';
 import { CreateNode, NodeOperate } from '../components';
@@ -30,8 +31,9 @@ export default class LoopProcess extends Component<any, any> {
           )}
         </div>
         {item.subProcessId && item.subProcessName && (
-          <i
-            className="mLeft5 icon-task-new-detail Font12 colorPrimary hoverColorPrimaryDark"
+          <Icon
+            icon="task-new-detail"
+            className="mLeft5 Font12 colorPrimary hoverColorPrimaryDark"
             onMouseDown={this.openSubProcess}
           />
         )}
@@ -63,7 +65,7 @@ export default class LoopProcess extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i className="workflowAvatar icon-arrow_loop BGBlueAsh" />
+              <Icon icon="arrow_loop" className="workflowAvatar BGBlueAsh" />
             </div>
             <NodeOperate nodeClassName="BGBlueAsh" {...this.props} noCopy={true} />
             <div className="workflowContent Font13">

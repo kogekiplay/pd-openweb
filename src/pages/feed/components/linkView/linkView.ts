@@ -3,10 +3,26 @@ import postController from 'src/api/post';
 import './style.css';
 
 /** 发动态时的链接预览卡片。方法都是在构造函数里现挂到实例上的（没有用原型） */
+type LinkViewTarget = string | HTMLElement | JQuery;
+type LinkViewData = {
+  errorCode: string;
+  url: string;
+  imgArr: string[];
+  flashUrl: string;
+  favico: string;
+  shortUrl: string;
+  title: string;
+  desc: string;
+  img: string;
+  error: string;
+  [key: string]: string | string[];
+};
+type LinkViewOptions = { viewUrl?: string; linkViewData?: LinkViewData; callback?: (data: LinkViewData) => void };
+
 interface LinkViewInstance {
   init: () => void;
   getLinkViewData: () => void;
-  createLinkViewHtml: (data) => void;
+  createLinkViewHtml: (data: LinkViewData) => void;
   bindEvent: () => void;
   changeLinkThumb: (type: 'prev' | 'next') => void;
   editLink: () => void;
@@ -17,7 +33,7 @@ interface LinkViewInstance {
   clear: () => void;
 }
 
-function LinkView(this: LinkViewInstance, el, param) {
+function LinkView(this: LinkViewInstance, el: LinkViewTarget, param: LinkViewOptions) {
   var _this = this;
   var defaults = {
     viewUrl: '',
@@ -30,10 +46,10 @@ function LinkView(this: LinkViewInstance, el, param) {
       flashUrl: '', // falsh链接
       favico: '', // favico
       img: '', // 链接预览图片
-      imgArr: [], // 所有搜索到的链接图片
+      imgArr: [] as string[], // 所有搜索到的链接图片
       error: '', // 链接预览错误信息
     },
-    callback: function () {},
+    callback: function () {} as (data: LinkViewData) => void,
   };
   var options = $.extend(defaults, param);
 
@@ -167,14 +183,14 @@ function LinkView(this: LinkViewInstance, el, param) {
         </table>
     `;
 
-    $(el).html(linkViewHTML);
+    $(el as HTMLElement).html(linkViewHTML);
 
     _this.bindEvent();
   };
 
   // 绑定事件
   _this.bindEvent = function () {
-    var $linkView = $(el).find('.linkView');
+    var $linkView = $(el as HTMLElement).find('.linkView');
 
     if ($linkView) {
       // 前一张预览图
@@ -211,7 +227,7 @@ function LinkView(this: LinkViewInstance, el, param) {
 
   // 预览图切换
   _this.changeLinkThumb = function (type) {
-    var $linkView = $(el).find('.linkView');
+    var $linkView = $(el as HTMLElement).find('.linkView');
 
     var curNum = parseInt($linkView.find('.thumbCurrentNum').html());
     if (type == 'next') {
@@ -233,12 +249,12 @@ function LinkView(this: LinkViewInstance, el, param) {
 
     $linkView.find('.thumbCurrentNum').html(String(curNum));
 
-    $linkView.find('.linkThumb').attr('src', options.linkViewData.imgArr[curNum - 1]);
+    $linkView.find('.linkThumb').attr('src', options.linkViewData.imgArr[curNum - 1]!);
 
     // 如果发布时加入预览图
     var $withLinkImg = $linkView.find('.withLinkImg');
     if ($withLinkImg.attr('checked')) {
-      options.linkViewData.img = options.linkViewData.imgArr[curNum - 1];
+      options.linkViewData.img = options.linkViewData.imgArr[curNum - 1]!;
       if (options.callback) {
         options.callback(options.linkViewData);
       }
@@ -247,7 +263,7 @@ function LinkView(this: LinkViewInstance, el, param) {
 
   // 编辑链接
   _this.editLink = function () {
-    var $linkView = $(el).find('.linkView');
+    var $linkView = $(el as HTMLElement).find('.linkView');
 
     var $linkTitle = $linkView.find('.linkTitle');
     var $linkDesc = $linkView.find('.linkDesc');
@@ -278,7 +294,7 @@ function LinkView(this: LinkViewInstance, el, param) {
 
   // 保存修改
   _this.saveLink = function () {
-    var $linkView = $(el).find('.linkView');
+    var $linkView = $(el as HTMLElement).find('.linkView');
     $linkView.find('.nullPrompt').hide();
 
     var title = String($linkView.find('.txtLinkTitle').val() ?? '');
@@ -318,7 +334,7 @@ function LinkView(this: LinkViewInstance, el, param) {
 
   // 取消修改
   _this.cancelLink = function () {
-    var $linkView = $(el).find('.linkView');
+    var $linkView = $(el as HTMLElement).find('.linkView');
     $linkView.find('.linkTitleDiv').remove();
     $linkView.find('.linkDescDiv').remove();
 
@@ -331,10 +347,10 @@ function LinkView(this: LinkViewInstance, el, param) {
 
   // 发布时是否加入预览图
   _this.withLinkImg = function () {
-    var $linkView = $(el).find('.linkView');
+    var $linkView = $(el as HTMLElement).find('.linkView');
     var $withLinkImg = $linkView.find('.withLinkImg');
     if ($withLinkImg.attr('checked')) {
-      options.linkViewData.img = $linkView.find('.linkThumb').attr('src');
+      options.linkViewData.img = $linkView.find('.linkThumb').attr('src')!;
     } else {
       options.linkViewData.img = '';
     }
@@ -358,12 +374,12 @@ function LinkView(this: LinkViewInstance, el, param) {
 
   // 清理
   _this.clear = function () {
-    $(el).empty();
+    $(el as HTMLElement).empty();
   };
 
   _this.init();
 }
 
-export default (el, param) => {
-  return new LinkView(el, param);
+export default (el: LinkViewTarget, param: LinkViewOptions) => {
+  return new (LinkView as unknown as new (el: LinkViewTarget, param: LinkViewOptions) => LinkViewInstance)(el, param);
 };

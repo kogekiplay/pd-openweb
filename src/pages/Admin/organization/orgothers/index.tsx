@@ -31,7 +31,7 @@ const indexConfig = [
 ];
 
 export default class Orgothers extends Component<any, any> {
-  constructor(props) {
+  constructor(props: Record<string, ApiPayload>) {
     super(props);
     Config.setPageTitle(_l('组织 - 其他'));
     this.state = {
@@ -40,18 +40,18 @@ export default class Orgothers extends Component<any, any> {
     };
   }
 
-  toggleComp = level => {
-    if (Config.project.licenseType === 0) {
-      AdminCommon.freeUpdateDialog();
+  toggleComp = (level: string) => {
+    if (Config.project!.licenseType === 0) {
+      AdminCommon.freeUpdateDialog!();
       return;
     }
 
     this.setState({ level });
   };
 
-  handleChangeVisible = (key, value) => {
-    if (Config.project.licenseType === 0) {
-      AdminCommon.freeUpdateDialog();
+  handleChangeVisible = (key: string, value: boolean) => {
+    if (Config.project!.licenseType === 0) {
+      AdminCommon.freeUpdateDialog!();
       return;
     }
 
@@ -82,7 +82,14 @@ export default class Orgothers extends Component<any, any> {
                         <button
                           type="button"
                           className="ming Button Button--link colorPrimary adminHoverColor pLeft5"
-                          onClick={() => this[item.click](item.key, true)}
+                          onClick={() =>
+                            (
+                              this[item.click as 'toggleComp' | 'handleChangeVisible'] as (
+                                key: string,
+                                visible: boolean,
+                              ) => void
+                            )(item.key, true)
+                          }
                         >
                           {item.clickValue}
                         </button>

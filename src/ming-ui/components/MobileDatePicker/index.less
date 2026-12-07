@@ -32,6 +32,9 @@
   user-select: none;
   background-color: var(--color-background-card) !important;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 
   .datepicker-header {
     padding: 0 48px;
@@ -145,7 +148,7 @@
   }
 
   .datepicker-navbar {
-    padding: 0 18px !important;
+    padding: 0 max(18px, env(safe-area-inset-right, 0px)) 0 max(18px, env(safe-area-inset-left, 0px)) !important;
     overflow: hidden;
     box-sizing: border-box;
     border-bottom: initial !important;
@@ -229,7 +232,14 @@
     .btnClear {
       position: absolute;
       right: 36px;
+      top: 50%;
+      transform: translateY(-50%);
       z-index: 999;
+      min-height: 36px;
+      min-width: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       color: var(--color-error-text);
       font-weight: 600;
       cursor: pointer;

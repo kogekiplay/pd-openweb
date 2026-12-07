@@ -1,3 +1,10 @@
+interface CascaderConfigProps {
+  data: FormControl;
+  onChange: (value: FormControl) => void;
+  globalSheetControls?: FormControl[] | undefined;
+  [key: string]: any;
+}
+
 import { filterSettings, widgetObject } from '../../../../util/advancedSettingBoundary';
 import { Fragment, useState } from 'react';
 import cx from 'classnames';
@@ -38,7 +45,7 @@ const LAYER_OPTIONS = Array.from({ length: 10 }).map((_item, index) => ({
   text: `${index + 1}层`,
 }));
 
-const topFiltersToDefsource = data => {
+const topFiltersToDefsource = (data: FormControl) => {
   const topFilters = getAdvanceSetting(data, 'topfilters') || [];
   if (!topFilters.every(item => typeof item === 'string')) throw new TypeError('Cascader root values must be JSON strings');
   const tempDefSourcce = topFilters.map(def => {
@@ -59,9 +66,9 @@ const topFiltersToDefsource = data => {
   };
 };
 
-export default function CascaderConfig(props) {
+export default function CascaderConfig(props: CascaderConfigProps) {
   const { data, onChange, globalSheetControls } = props;
-  const { relationControls = [] }: { relationControls: FormControl[]; [key: string]: any } = data;
+  const { relationControls = [] }: { relationControls?: FormControl[] | undefined } = data;
   const [visibleInfo, setVisibleInfo] = useState<Partial<Record<'filtersVisible' | 'topfiltersVisible' | 'searchVisible', boolean>>>({
     filtersVisible: false,
     topfiltersVisible: false,
@@ -80,8 +87,8 @@ export default function CascaderConfig(props) {
   const filters = getAdvanceSetting(data, 'filters');
   const isEndLayer = Number(limitlayer) > 0;
 
-  const renderFilter = (key: string) => {
-    const visibleKey = `${key}Visible`;
+  const renderFilter = (key: 'filters' | 'topfilters') => {
+    const visibleKey = `${key}Visible` as const;
     const filterData = filterSettings(getAdvanceSetting(data, key));
     return (
       <Fragment>
@@ -93,7 +100,7 @@ export default function CascaderConfig(props) {
             relationControls={relationControls}
             globalSheetControls={globalSheetControls}
             fromCondition={'relateSheet'}
-            onChange={({ filters }) => {
+            onChange={({ filters }: { filters: unknown[] }) => {
               onChange(handleAdvancedSettingChange(data, { [key]: JSON.stringify(filters) }));
               setVisibleInfo({ [visibleKey]: false });
             }}
@@ -183,7 +190,7 @@ export default function CascaderConfig(props) {
             onChange={newData => {
               const defSource = getAdvanceSetting(newData, 'defsource') || [];
               const tempTopFilters = defSource.map(def => {
-                return JSON.stringify({ id: _.get(JSON.parse(def.staticValue), '0'), name: def.relateSheetName });
+                return JSON.stringify({ id: _.get(JSON.parse(def.staticValue as string), '0'), name: (def as typeof def & { relateSheetName?: string }).relateSheetName });
               });
               onChange(handleAdvancedSettingChange(data, { topfilters: JSON.stringify(tempTopFilters) }));
             }}
@@ -311,7 +318,7 @@ export default function CascaderConfig(props) {
             title={_l('搜索设置')}
             controls={relationControls}
             onClose={() => setVisibleInfo({ searchVisible: false })}
-            onChange={value =>
+            onChange={(value: FormControl) =>
               onChange(
                 handleAdvancedSettingChange(data, _.pick(value.advancedSetting, ['searchtype', 'searchcontrol'])),
               )

@@ -1,3 +1,16 @@
+interface FilterDropOption {
+  text?: string | undefined;
+  value: number;
+  disabled?: boolean | undefined;
+}
+interface DropComProps {
+  data: { key: string; keys: number[]; types: FilterDropOption[]; default?: unknown; txt?: string };
+  worksheetControls: FormControl[];
+  control: FormControl & Record<string, any>;
+  advancedSetting: Record<string, any>;
+  updateViewSet: (patch: Record<string, unknown>) => void;
+}
+
 import React from 'react';
 import _ from 'lodash';
 import moment from 'moment';
@@ -7,16 +20,16 @@ import { FILTER_CONDITION_TYPE } from 'src/pages/worksheet/common/WorkSheetFilte
 import type { FormControl } from 'src/utils/controlTypes';
 import { getControlFormatType, getDateRangeTypeListByShowtype, getDefaultDateRangeType } from '../util';
 
-export default function DropCom(props) {
+export default function DropCom(props: DropComProps) {
   const {
     data,
     worksheetControls,
     control,
     advancedSetting,
     updateViewSet,
-  }: { worksheetControls: FormControl[]; [key: string]: any } = props;
+  }: DropComProps = props;
   let conData = worksheetControls.find((item: FormControl) => item.controlId === control.controlId) || {};
-  let dataInfo = data.types.map(o => {
+  let dataInfo: FilterDropOption[] = data.types.map(o => {
     return { ...o, disabled: !!conData.encryId && o.value !== FILTER_CONDITION_TYPE.EQ };
   });
 
@@ -40,7 +53,7 @@ export default function DropCom(props) {
         value={!dataInfo.find(o => o.value === value) ? undefined : value}
         className="flex"
         onChange={newValue => {
-          let dataNew = { [data.key]: newValue };
+          let dataNew: Record<string | number, unknown> & { daterange?: string; value?: string } = { [data.key]: newValue };
 
           if (data.keys.some((key: number) => key === type) && [15, 16].some(key => key === type)) {
             if (['dateRangeType'].includes(data.key)) {
@@ -81,7 +94,7 @@ export default function DropCom(props) {
       {!!conData.encryId && (
         <span className="textSecondary mTop8 Block">
           {_l('当前字段已加密，只支持按照')}
-          {(data.types.find(o => o.value === FILTER_CONDITION_TYPE.EQ) || {}).text}
+          {(data.types.find(o => o.value === FILTER_CONDITION_TYPE.EQ) || {} as Partial<FilterDropOption>).text}
         </span>
       )}
     </React.Fragment>

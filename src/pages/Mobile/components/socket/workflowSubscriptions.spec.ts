@@ -14,7 +14,7 @@ const stubs: Record<string, unknown> = {
   './retainSocketEvent': require('./retainSocketEvent.ts'),
   './modalMessage': () => {},
   'src/pages/workflow/WorkflowSettings/History/config': { FLOW_FAIL_REASON: {} },
-  'src/pages/workflow/WorkflowSettings/enum': { PUSH_TYPE: { ALERT: 1 } },
+  'src/pages/workflow/socket/pushType': require('../../../workflow/socket/pushType.ts'),
   'src/utils/common': {
     emitter: { emit: (...args: unknown[]) => emitted.push(args) },
     equalToLocalPushUniqueId: (id: string) => id === mdStub.global.Config.pushUniqueId,

@@ -1,3 +1,23 @@
+import type { ControlAdvancedSetting } from 'src/utils/controlTypes';
+
+interface GalleryFetchProps {
+  base?: { viewId?: string | undefined } | undefined;
+  views?: { viewId?: string | undefined; advancedSetting?: ControlAdvancedSetting | undefined }[] | undefined;
+  galleryview?: { gallery?: { key?: string }[] | undefined } | undefined;
+  chatVisible?: boolean | undefined;
+  sheetListVisible?: boolean | undefined;
+  groupFilterWidth?: number | undefined;
+  navGroupFilters?: unknown;
+  quickFilter?: unknown[] | undefined;
+  updateGalleryViewCard: (patch: { needUpdate: boolean }) => void;
+}
+interface GalleryFetchOptions<P> {
+  clicksearch?: string | undefined;
+  setClicksearch: (value: any) => void;
+  setOpKeys: (keys: any) => void;
+  getFetch: (props: P) => void;
+}
+
 import { useEffect, useRef } from 'react';
 import _ from 'lodash';
 import { getAdvanceSetting } from 'src/utils/control';
@@ -17,7 +37,7 @@ const notFetchAttr = [
 ];
 
 // 计算分组画廊进入视图或分组数据刷新后的默认展开分组。
-const getOpenKeys = props => {
+const getOpenKeys = (props: GalleryFetchProps) => {
   const { base = {}, views = [], galleryview = {} } = props;
   const { gallery = [] } = galleryview;
   const currentView = views.find(o => o.viewId === base.viewId) || {};
@@ -35,10 +55,10 @@ const getOpenKeys = props => {
 };
 
 // 监听画廊视图配置、筛选、侧栏状态变化，并按业务规则决定是否重新拉取记录。
-export const useGalleryFetchEffect = (props, options) => {
+export const useGalleryFetchEffect = <P extends GalleryFetchProps>(props: P, options: GalleryFetchOptions<P>) => {
   const { clicksearch, setClicksearch, setOpKeys, getFetch } = options;
   const latestPropsRef = useRef(props);
-  const prevPropsRef = useRef<any>(undefined);
+  const prevPropsRef = useRef<P>(undefined);
   // 装 setTimeout 句柄：浏览器里是 number，@types/node 在场时是 Timeout，跟着返回类型走
   const fetchTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const openKeysTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -115,8 +135,8 @@ export const useGalleryFetchEffect = (props, options) => {
 
     if (
       !_.isEqual(
-        _.get(props, 'galleryview.gallery', []).map(o => o.key),
-        _.get(prevProps, 'galleryview.gallery', []).map(o => o.key),
+        _.get(props, 'galleryview.gallery', [] as { key?: string }[]).map(o => o.key),
+        _.get(prevProps, 'galleryview.gallery', [] as { key?: string }[]).map(o => o.key),
       ) ||
       _.get(currentView, 'advancedSetting.groupopen') !== _.get(preView, 'advancedSetting.groupopen')
     ) {

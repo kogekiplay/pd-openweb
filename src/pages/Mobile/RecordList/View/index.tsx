@@ -3,6 +3,7 @@ import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import _, { identity } from 'lodash';
+import { Icon } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import workflowPushSoket from 'mobile/components/socket/workflowPushSoket';
 import QuickFilterSearch from 'mobile/RecordList/QuickFilter/QuickFilterSearch';
@@ -210,7 +211,7 @@ class View extends Component<any, any> {
         className="withoutRows flex flexColumn alignItemsCenter justifyContentCenter"
         style={{ backgroundColor: 'var(--color-background-secondary)' }}
       >
-        <i className="icon icon-computer" style={{ fontSize: 100 }} />
+        <Icon icon="computer" style={{ fontSize: 100 }} />
         <div className="Font17 mTop12">{_l('移动端暂不支持此视图')}</div>
         <div className="Font17">{_l('请前往电脑端进行查看')}</div>
       </div>

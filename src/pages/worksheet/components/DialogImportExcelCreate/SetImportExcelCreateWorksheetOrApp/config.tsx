@@ -1,3 +1,12 @@
+import type { ReactNode } from 'react';
+
+export interface ExcelOption {
+  text?: ReactNode;
+  value: string | number | undefined;
+  iconName?: string | undefined;
+  total?: number[] | undefined;
+}
+
 import _ from 'lodash';
 import { DEFAULT_CONFIG } from 'src/pages/widgetConfig/config/widget';
 import { enumWidgetType, getIconByType } from 'src/pages/widgetConfig/util';
@@ -32,21 +41,21 @@ const relateItem = [
   },
 ];
 
-export const getList = (step: number, worksheetList) => {
+export const getList = (step: number, worksheetList: { workSheetName: string; workSheetId: string }[]) => {
   if (step === 2) {
-    return backItem.concat(worksheetList.map(i => ({ text: i.workSheetName, value: i.workSheetId })));
+    return (backItem as ExcelOption[]).concat(worksheetList.map(i => ({ text: i.workSheetName, value: i.workSheetId })));
   }
 
-  return relateItem.concat(
+  return (relateItem as ExcelOption[]).concat(
     EXCEL_CONTROLS.map(item => {
       const type = _.isArray(item) ? item[0] : item;
-      const ENUM_TYPE = enumWidgetType[type];
-      const info = DEFAULT_CONFIG[ENUM_TYPE] || {};
+      const ENUM_TYPE = enumWidgetType[type!];
+      const info: { widgetName?: ReactNode } = DEFAULT_CONFIG[ENUM_TYPE as keyof typeof DEFAULT_CONFIG] || {};
       return {
         text: info.widgetName,
         value: type,
-        iconName: getIconByType(type),
-        total: [].concat(item),
+        iconName: getIconByType(type!),
+        total: ([] as number[]).concat(item),
       };
     }),
   );

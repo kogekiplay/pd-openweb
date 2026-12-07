@@ -1,3 +1,19 @@
+import type { Ref } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
+
+interface SummaryProps {
+  isChildTableSummaryCell?: boolean | undefined;
+  control: FormControl;
+  type?: number | undefined;
+  summaryType?: number | undefined;
+  summaryValue?: number | string | undefined;
+  rows?: RecordRow[] | undefined;
+  selectedIds?: (string | undefined)[] | undefined;
+  allWorksheetIsSelected?: boolean | undefined;
+  disabled?: boolean | undefined;
+  ref?: Ref<HTMLDivElement> | undefined;
+}
+
 import cx from 'classnames';
 import _, { isEmpty } from 'lodash';
 import { arrayOf, bool, number, shape, string } from 'prop-types';
@@ -27,14 +43,14 @@ export default function SummaryContent({
   // 必须给默认值：解构模式里没有默认值的属性会被 TS 推成【必填】，
   // 不写的话所有不传 ref 的调用点都报 TS2741「Property 'ref' is missing」。
   ref = undefined,
-}) {
+}: SummaryProps) {
   const isPercent = _.get(control, 'advancedSetting.numshow') === '1';
   let summaryName;
-  let summaryDataValue = summaryValue;
+  let summaryDataValue: ReturnType<typeof getSummaryResult> | number | string | undefined = summaryValue;
 
   if (summaryType) {
     summaryName = getSummaryNameByType(summaryType);
-    if (rows.length && ((selectedIds.length && !allWorksheetIsSelected) || isChildTableSummaryCell)) {
+    if (rows.length && ((selectedIds!.length && !allWorksheetIsSelected) || isChildTableSummaryCell)) {
       if (isChildTableSummaryCell && isEmpty(selectedIds)) {
         selectedIds = rows.map((row: RecordRow) => row.rowid);
       }
@@ -48,7 +64,7 @@ export default function SummaryContent({
 
     if (!_.isUndefined(summaryDataValue)) {
       if (_.includes([3, 4, 5, 6], summaryType)) {
-        summaryDataValue = toFixed(summaryDataValue * (isPercent ? 100 : 1), control.dot);
+        summaryDataValue = toFixed((summaryDataValue as number) * (isPercent ? 100 : 1), control.dot);
         summaryDataValue = formatNumberThousand(summaryDataValue);
         if (isPercent) {
           summaryDataValue = summaryDataValue + '%';
@@ -68,7 +84,7 @@ export default function SummaryContent({
     >
       <span className="summaryName">{summaryName}：</span>
       {isNumber && <div className="flex"></div>}
-      <div className="summaryValue" title={summaryDataValue}>
+      <div className="summaryValue" title={summaryDataValue as string | undefined}>
         {typeof summaryDataValue === 'undefined' || summaryType === 0 ? '-' : summaryDataValue}
       </div>
       {!isNumber && <div className="flex"></div>}

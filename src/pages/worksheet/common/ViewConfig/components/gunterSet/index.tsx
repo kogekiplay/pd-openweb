@@ -1,3 +1,5 @@
+import type { ControlAdvancedSetting } from 'src/utils/controlTypes';
+
 import React, { useEffect, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -26,7 +28,7 @@ let obj = [
 ]; //calendartype：默认视图 0:月 1：周 2：日 3：季度 4：年
 let weekObj = [_l('周一'), _l('周二'), _l('周三'), _l('周四'), _l('周五'), _l('周六'), _l('周天')];
 
-export default function GunterSet(props) {
+export default function GunterSet(props: any) {
   const {
     appId,
     view,
@@ -43,7 +45,7 @@ export default function GunterSet(props) {
   useEffect(() => {
     setCheckedWorkDate(unweekday !== '');
   }, [unweekday]);
-  const handleChange = obj => {
+  const handleChange = (obj: ControlAdvancedSetting) => {
     updateCurrentView({
       ...view,
       appId,
@@ -63,7 +65,7 @@ export default function GunterSet(props) {
         canAddTimeControl={true}
         begindate={_.get(props, ['view', 'advancedSetting', 'begindate'])}
         enddate={_.get(props, ['view', 'advancedSetting', 'enddate'])}
-        handleChange={obj => {
+        handleChange={(obj: { begindate?: string | undefined; enddate?: string | undefined }) => {
           const { begindate } = obj;
           const { moreSort, displayControls } = view;
           const filterDate = [obj.begindate, obj.enddate].filter(n => n);
@@ -84,7 +86,7 @@ export default function GunterSet(props) {
               ...view,
               appId,
               advancedSetting: updateViewAdvancedSetting(view, { ...obj }),
-              displayControls: displayControls.filter(n => !filterDate.includes(n)),
+              displayControls: displayControls.filter((n: string) => !filterDate.includes(n)),
               editAttrs: ['advancedSetting', 'displayControls'],
               ...data,
             });
@@ -93,7 +95,7 @@ export default function GunterSet(props) {
               ...view,
               appId,
               advancedSetting: updateViewAdvancedSetting(view, { ...obj }),
-              displayControls: displayControls.filter(n => !filterDate.includes(n)),
+              displayControls: displayControls.filter((n: string) => !filterDate.includes(n)),
               editAttrs: ['advancedSetting', 'displayControls'],
             });
           }
@@ -106,7 +108,7 @@ export default function GunterSet(props) {
       />
       <DropDownSet
         {...props}
-        handleChange={value => {
+        handleChange={(value: string) => {
           handleChange({ milepost: value });
         }}
         canAddControl
@@ -126,7 +128,7 @@ export default function GunterSet(props) {
         cancelAble={true}
         className="mTop32"
         advancedSetting={{ ..._.get(view, 'advancedSetting'), viewtitle: _.get(view, 'advancedSetting.navtitle') }}
-        handleChange={value => {
+        handleChange={(value: string) => {
           updateCurrentView({
             ...view,
             advancedSetting: { navtitle: value },
@@ -139,8 +141,8 @@ export default function GunterSet(props) {
       <DisplayControl
         {...props}
         hideShowControlName
-        worksheetControls={worksheetControls.filter((c: FormControl) => ![begindate, enddate].includes(c.controlId))}
-        handleChangeSort={({ newControlSorts, newShowControls }) => {
+        worksheetControls={worksheetControls.filter((c: FormControl) => ![begindate, enddate].includes(c.controlId!))}
+        handleChangeSort={({ newControlSorts, newShowControls }: { newControlSorts: unknown[]; newShowControls: string[] }) => {
           updateCurrentView(
             Object.assign(
               {

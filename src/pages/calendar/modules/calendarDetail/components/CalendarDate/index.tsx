@@ -10,7 +10,9 @@ import { formatRecur, formatShowTime } from '../../common';
 import RepeatBox from './RepeatBox';
 
 const RangePicker = DatePicker.RangePicker;
-const UnwrappedEditBlock = class EditBlock extends Component<any, any> {
+const UnwrappedEditBlock = class EditBlock extends (Component as unknown as new (
+  props?: Record<string, ApiPayload>,
+) => Component<any, any>) {
   declare box: HTMLDivElement | null | undefined;
 
   constructor() {
@@ -20,7 +22,7 @@ const UnwrappedEditBlock = class EditBlock extends Component<any, any> {
     };
   }
 
-  handleDateChange(selectValue) {
+  handleDateChange(selectValue: readonly [moment.Moment, moment.Moment]) {
     const {
       calendar: { allDay },
       change,
@@ -127,7 +129,7 @@ export interface CalendarDateState {
 export default class CalendarDate extends Component<any, CalendarDateState> {
   declare elem: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: Record<string, ApiPayload>) {
     super(props);
     this.state = {
       isEditing: false,
@@ -139,7 +141,7 @@ export default class CalendarDate extends Component<any, CalendarDateState> {
     return $(this.elem).height();
   }
 
-  override componentDidUpdate(_prevProps, _prevState, prevHeight) {
+  override componentDidUpdate(_prevProps: unknown, _prevState: unknown, prevHeight: number) {
     if (!this.elem || prevHeight === null) return;
     var $elem = $(this.elem);
     var height = prevHeight;
@@ -151,7 +153,7 @@ export default class CalendarDate extends Component<any, CalendarDateState> {
       $elem.height(height);
       $elem.width();
       $elem
-        .height(_newHeight)
+        .height(_newHeight!)
         .addClass('overflowHidden')
         .one('transitionend', function () {
           $elem.removeClass('overflowHidden');
@@ -165,7 +167,7 @@ export default class CalendarDate extends Component<any, CalendarDateState> {
     } = this.props;
 
     if (typeof window.getSelection === 'function') {
-      const selectText = window.getSelection().toString();
+      const selectText = window.getSelection()!.toString();
       if (selectText) return false;
     }
 

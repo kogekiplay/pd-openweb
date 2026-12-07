@@ -8,7 +8,16 @@ import { getTranslateInfo } from 'src/utils/app';
 import { LANG_DATA_TYPE } from '../config';
 import EditInput from './EditInput';
 
-export default function ControlRules(props) {
+type LingualProps = {
+  app: { appId: string; id: string } & Record<string, ApiPayload>;
+  selectNode: { key: string; workSheetId: string; id?: string } & Record<string, ApiPayload>;
+  translateData: ApiPayload;
+  comparisonLangId?: string;
+  comparisonLangData: ApiPayload;
+  onEditAppLang: (...args: ApiPayload[]) => void;
+};
+
+export default function ControlRules(props: LingualProps) {
   const { app, selectNode, translateData, comparisonLangId, comparisonLangData, onEditAppLang } = props;
   const [loading, setLoading] = useState(true);
   const [rules, setRules] = useState<HapApi.MD.Entity.Worksheet.ControlRuleEntity[]>([]);
@@ -43,16 +52,16 @@ export default function ControlRules(props) {
   }
 
   const handlePositionItem = (item: HapApi.MD.Entity.Worksheet.ControlRuleEntity) => {
-    const el = document.querySelector(`.navItem-${item.ruleId}`);
+    const el = document.querySelector<HTMLElement>(`.navItem-${item.ruleId}`);
     const className = 'highlight';
-    const highlightEl = el.querySelector('.itemName');
+    const highlightEl = el!.querySelector('.itemName')!;
     $(highlightEl)
       .addClass(className)
       .on('webkitAnimationEnd oAnimationEnd MSAnimationEnd animationend', function (this: HTMLElement) {
         $(this).removeClass(className);
       });
     if (scrollViewRef.current) {
-      scrollViewRef.current.scrollTo({ top: el.offsetTop });
+      scrollViewRef.current.scrollTo({ top: el!.offsetTop });
     }
   };
 
@@ -95,7 +104,7 @@ export default function ControlRules(props) {
           <div className="Font13 mRight20 label">{_l('验证规则提示内容')}</div>
           <Input
             className="flex mRight20"
-            value={comparisonLangId ? comparisonLangInfo.message : _.get(item.ruleItems[0], 'message')}
+            value={comparisonLangId ? comparisonLangInfo.message : _.get(item.ruleItems![0], 'message')}
             disabled={true}
           />
           <EditInput
@@ -128,7 +137,7 @@ export default function ControlRules(props) {
           )}
         </div>
         <ScrollView className="h100">
-          {rules.filter(item => item.name.includes(searchValue)).map(item => renderNav(item))}
+          {rules.filter(item => item.name!.includes(searchValue)).map(item => renderNav(item))}
         </ScrollView>
       </div>
       <ScrollView className="h100" ref={scrollViewRef}>

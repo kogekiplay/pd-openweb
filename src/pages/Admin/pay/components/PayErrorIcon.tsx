@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 
 const ErrorIconWrap = styled.div`
   width: 90px;
@@ -15,7 +16,7 @@ const ErrorIconWrap = styled.div`
 export default ({ className }: { className?: string; [key: string]: any }) => {
   return (
     <ErrorIconWrap className={className}>
-      <i className="icon icon-account_balance_wallet Font50 textDisabled" />
+      <Icon icon="account_balance_wallet" className="Font50 textDisabled" />
     </ErrorIconWrap>
   );
 };

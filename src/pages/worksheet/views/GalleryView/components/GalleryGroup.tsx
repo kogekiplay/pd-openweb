@@ -1,3 +1,14 @@
+interface GalleryGroupProps {
+  row?: { key?: string | undefined; name?: string | undefined; totalNum?: number | undefined; rows?: RecordRow[] | undefined } | undefined;
+  base?: { viewId?: string | undefined; appId?: string | undefined; worksheetId?: string | undefined } | undefined;
+  controls?: FormControl[] | undefined;
+  galleryview?: { galleryGroupLoading?: boolean | undefined; gallery?: { key?: string | undefined }[] | undefined } | undefined;
+  opKeys?: unknown;
+  setOpKeys?: unknown;
+  updateRow?: unknown;
+  [key: string]: any;
+}
+
 import React from 'react';
 import _ from 'lodash';
 import GroupByControl from 'src/pages/worksheet/components/GroupByControl.jsx';
@@ -9,7 +20,7 @@ import ViewMore from './ViewMore';
 import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 
 // 渲染一个画廊分组，包括分组头、组内卡片、新增入口和组内分页。
-const GalleryGroup = props => {
+const GalleryGroup = (props: GalleryGroupProps) => {
   const {
     row = { totalNum: 0 },
     currentView,
@@ -21,7 +32,7 @@ const GalleryGroup = props => {
     galleryview = {},
     fetchMoreByGroup,
     worksheetInfo,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+   } = props as GalleryGroupProps & { opKeys?: string[]; setOpKeys: (keys: string[]) => void };
   const { viewId, appId, worksheetId } = base;
   const { groupsetting } = getAdvanceSetting(currentView);
   const { galleryGroupLoading, gallery = [] } = galleryview;
@@ -30,7 +41,7 @@ const GalleryGroup = props => {
     allowAdd: worksheetInfo?.allowAdd,
     control,
   });
-  const isOpen = opKeys.includes(row.key);
+  const isOpen = opKeys.includes(row.key!);
   const rows: RecordRow[] = row.rows || [];
 
   // 每个分组独立处理展开状态、组内新增和组内分页加载。
@@ -51,12 +62,12 @@ const GalleryGroup = props => {
         groupKey={row.key}
         name={row.name}
         onFold={() => {
-          setOpKeys(isOpen ? opKeys.filter(o => o !== row.key) : [...opKeys, row.key]);
+          setOpKeys(isOpen ? opKeys.filter(o => o !== row.key) : [...opKeys, row.key!]);
         }}
-        onAllFold={value => {
-          setOpKeys(value ? [] : gallery.map(o => o.key));
+        onAllFold={(value: boolean) => {
+          setOpKeys(value ? [] : gallery.map(o => o.key!));
         }}
-        onAdd={data => props.updateRow(data, row.key)}
+        onAdd={(data: RecordRow) => (props.updateRow as (record: RecordRow, key?: string) => void)(data, row.key)}
       />
       {isOpen && (
         <React.Fragment>
@@ -71,9 +82,9 @@ const GalleryGroup = props => {
             />
           ))}
           {/* 分组内记录每次加载 20 条，与 galleryview action 的分组分页大小一致。 */}
-          {row.totalNum > rows.length && (
+          {row.totalNum! > rows.length && (
             <ViewMore
-              disabled={galleryGroupLoading}
+              disabled={galleryGroupLoading!}
               onClick={() => {
                 if (galleryGroupLoading) return;
                 fetchMoreByGroup(Math.floor(rows.length / 20 + 1), row.key);

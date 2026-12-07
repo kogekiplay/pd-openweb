@@ -1,3 +1,15 @@
+import type { ControlAdvancedSetting, RecordRow } from 'src/utils/controlTypes';
+
+interface GalleryWrapperProps {
+  base?: { viewId?: string | undefined; worksheetId?: string | undefined } | undefined;
+  views?: { viewId?: string | undefined; advancedSetting?: ControlAdvancedSetting | undefined }[] | undefined;
+  galleryview?: { gallery?: { rows?: (RecordRow | string)[] | undefined; rowid?: string | undefined }[] | undefined } | undefined;
+  sheetButtons?: any;
+  printList?: any;
+  sheetSwitchPermit?: any;
+  [key: string]: any;
+}
+
 import { useMemo } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
@@ -15,7 +27,7 @@ import RecordGalleryInner from './components/RecordGalleryInner';
 import './index.less';
 
 // 为画廊视图注入卡片自定义动作状态，主体渲染交给 RecordGalleryInner。
-const RecordGalleryWrapper = props => {
+const RecordGalleryWrapper = (props: GalleryWrapperProps) => {
   const { base = {}, views = [], galleryview = {}, sheetButtons, printList, sheetSwitchPermit } = props;
   const { viewId, worksheetId } = base;
   const currentView = views.find(o => o.viewId === viewId) || {};
@@ -39,7 +51,7 @@ const RecordGalleryWrapper = props => {
   }, [currentView, sheetButtons, printList, sheetSwitchPermit, viewId]);
 
   const btnIds = useMemo(() => getSheetOperateButtonIds(operateButtons), [operateButtons]);
-  const { buttonsCheckStatus } = useButtonStatusOfRows(worksheetId, allRecordIds, btnIds);
+  const { buttonsCheckStatus } = (useButtonStatusOfRows as (id: string | undefined, rows: string[], buttons: string[]) => ReturnType<typeof useButtonStatusOfRows>)(worksheetId, allRecordIds as string[], btnIds);
 
   return <RecordGalleryInner {...props} buttonsCheckStatus={buttonsCheckStatus} />;
 };
@@ -48,7 +60,7 @@ export default autoSize(
   connect(
     (state: RootState) => ({
       ...state.sheet,
-      chatVisible: state.chat.visible,
+      chatVisible: (state.chat as RootState['chat'] & { visible?: boolean }).visible,
       sheetListVisible: state.sheetList.isUnfold,
     }),
     dispatch => bindActionCreators(actions, dispatch),

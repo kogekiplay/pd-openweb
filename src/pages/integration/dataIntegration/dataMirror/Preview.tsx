@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useSetState } from 'react-use';
 import _ from 'lodash';
 import styled from 'styled-components';
@@ -34,38 +34,49 @@ const Wrap = styled.div`
   }
 `;
 
-let ajaxPromise: ApiResult | null = null;
-
 export default function Preview(props: { match?: { params?: { id?: string } } | undefined }) {
-  const { match = {} } = props;
-  let { params } = match;
-  const { id } = params!;
-  const [{ controls, loading, data, tableName }, setState] = useSetState({
+  const id = props.match?.params?.id;
+  const request = useRef<{ handle?: ReturnType<typeof dataMirrorAjax.preview> } | undefined>(undefined);
+  const [{ controls, loading, data, tableName, error }, setState] = useSetState({
     controls: [] as { controlName: string; controlId: string; type: number }[],
-    loading: true,
+    loading: !!id,
     data: [],
     tableName: '',
+    error: '',
   });
 
   useEffect(() => {
-    getData();
-  }, []);
+    void getData();
+    return () => {
+      const previous = request.current;
+      request.current = undefined;
+      previous?.handle?.abort?.();
+    };
+  }, [id]);
 
-  const getData = () => {
-    if (!id) return;
-    if (ajaxPromise) {
-      ajaxPromise.abort();
+  const getData = async () => {
+    if (!id) {
+      setState({ loading: false });
+      return;
     }
+    const previous = request.current;
+    const current: NonNullable<typeof request.current> = {};
+    request.current = current;
+    setState({ loading: true, error: '' });
 
-    setState({
-      loading: true,
-    });
-    ajaxPromise = dataMirrorAjax.preview({ id });
-    ajaxPromise.then(res => {
+    try {
+      previous?.handle?.abort?.();
+      const handle = dataMirrorAjax.preview({ id });
+      current.handle = handle;
+      const res = await handle;
+      if (request.current !== current) return;
       const { errorMsgList } = res;
 
-      if (errorMsgList) {
-        return alert(errorMsgList ? errorMsgList[0] : _l('预览失败，请稍后再试'), 2);
+      if (errorMsgList?.length) {
+        const message = errorMsgList[0] || _l('预览失败，请稍后再试');
+        setState({ loading: false, error: message });
+        alert(message, 2);
+        return;
       }
 
       const data = safeParse(res.data, 'array');
@@ -81,7 +92,11 @@ export default function Preview(props: { match?: { params?: { id?: string } } | 
             : [],
         loading: false,
       });
-    });
+    } catch {
+      if (request.current === current) setState({ loading: false, error: _l('预览失败，请稍后再试') });
+    } finally {
+      if (request.current === current) request.current = undefined;
+    }
   };
 
   if (loading) {
@@ -91,22 +106,31 @@ export default function Preview(props: { match?: { params?: { id?: string } } | 
   return (
     <Wrap className="h100 flexColumn">
       <DocumentTitle title={`${_l('集成')} - ${_l('镜像数据')}`} />
-      <React.Fragment>
-        <div className="textSecondary Normal Font13 mTop5">{_l('预览%0的前100行数据', tableName)}</div>
-        <div className="overflowHidden flex mTop36 dataMirrorPreview">
-          <ControlsDataTable
-            wrapControlName
-            loading={loading}
-            controls={controls}
-            data={data}
-            chatButton={false}
-            emptyText={_l('暂无数据')}
-            enableRules={false}
-            lineNumberBegin={0}
-            showEmptyForResize={false}
-          />
+      {error ? (
+        <div role="alert">
+          <div>{error}</div>
+          <button type="button" className="Hand" onClick={getData}>
+            {_l('重试')}
+          </button>
         </div>
-      </React.Fragment>
+      ) : (
+        <React.Fragment>
+          <div className="textSecondary Normal Font13 mTop5">{_l('预览%0的前100行数据', tableName)}</div>
+          <div className="overflowHidden flex mTop36 dataMirrorPreview">
+            <ControlsDataTable
+              wrapControlName
+              loading={loading}
+              controls={controls}
+              data={data}
+              chatButton={false}
+              emptyText={_l('暂无数据')}
+              enableRules={false}
+              lineNumberBegin={0}
+              showEmptyForResize={false}
+            />
+          </div>
+        </React.Fragment>
+      )}
     </Wrap>
   );
 }

@@ -7,8 +7,8 @@ import { getFilter } from 'worksheet/common/WorkSheetFilter/util';
 import { getTitleTextFromControls } from 'src/utils/control';
 import { Option } from './Options';
 
-const useCompare = value => {
-  const ref = useRef(null);
+const useCompare = <T,>(value: T) => {
+  const ref = useRef<T | null>(null);
 
   if (!_.isEqual(value, ref.current)) {
     ref.current = value;
@@ -19,7 +19,22 @@ const useCompare = value => {
 
 const MAX_COUNT = 20;
 
-export default function RelateRecordOptions(props) {
+type RelatedRow = { rowid?: string; name?: string } & Record<string, ApiPayload>;
+type RelateRecordOptionsProps = {
+  selected: RelatedRow[];
+  control?: ApiPayload;
+  multiple?: boolean;
+  onChange: (rows: RelatedRow[]) => void;
+  onSetMoreVisible: () => void;
+  advancedSetting: { navshow?: string | undefined };
+  prefixRecords?: RelatedRow[];
+  staticRecords?: RelatedRow[];
+  formData?: ApiPayload;
+  parentWorksheetId?: string | undefined;
+  parentAppId?: string | undefined;
+};
+
+export default function RelateRecordOptions(props: RelateRecordOptionsProps) {
   const {
     selected,
     control = {},
@@ -49,7 +64,11 @@ export default function RelateRecordOptions(props) {
       filterControls = getFilter({ control, formData, appId: parentAppId });
     }
 
-    const args = {
+    const args: NonNullable<Parameters<typeof worksheetAjax.getFilterRows>[0]> & {
+      filterControls?: ApiPayload;
+      relationWorksheetId?: string;
+      controlId?: string;
+    } = {
       worksheetId: control.dataSource,
       viewId: control.viewId,
       searchType: 1,
@@ -72,7 +91,7 @@ export default function RelateRecordOptions(props) {
 
     const res = await worksheetAjax.getFilterRows(args);
 
-    setRecords(res.data);
+    setRecords(res.data! as RelatedRow[]);
   }
 
   useEffect(() => {
@@ -97,7 +116,11 @@ export default function RelateRecordOptions(props) {
                   onChange(selected.filter(r => r.rowid !== record.rowid));
                 } else {
                   record.name = title;
-                  onChange(multiple ? _.uniqBy(selected.concat(record)) : [record]);
+                  onChange(
+                    multiple
+                      ? (_.uniqBy as (records: RelatedRow[]) => RelatedRow[])(selected.concat(record))
+                      : [record],
+                  );
                 }
               }}
             >

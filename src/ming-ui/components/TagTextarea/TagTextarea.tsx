@@ -17,6 +17,7 @@ import type {
 } from '@codemirror/state';
 import type { DecorationSet, EditorView, ViewUpdate, WidgetType } from '@codemirror/view';
 import { Tooltip } from 'ming-ui/antd-components';
+import Icon from '../Icon';
 import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { MODE } from './enum';
 import loadCodeMirror from './loadCodeMirror';
@@ -791,7 +792,7 @@ export default class TagTextarea extends React.Component<TagTextareaProps, { act
         {rightIcon && (
           <Tooltip title={_l('添加字段')}>
             <span className="rightIcon Hand hoverColorPrimary" onClick={onAddClick}>
-              <i className="icon icon-workflow_other"></i>
+              <Icon icon="workflow_other" />
             </span>
           </Tooltip>
         )}

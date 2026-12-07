@@ -1,12 +1,27 @@
 import cx from 'classnames';
 import { Icon } from 'ming-ui';
-import addFriends from 'src/components/addFriends';
 import createCalendar from 'src/components/createCalendar/load';
 import createTask from 'src/components/createTask/load';
 import createFeed from 'src/pages/feed/components/createFeed/load';
 import createGroup from 'src/pages/Group/createGroup/load';
 import { pathCompletion } from 'src/utils/common';
 import './index.less';
+
+let openingInvite = false;
+
+async function openInvite() {
+  if (openingInvite) return;
+  openingInvite = true;
+  try {
+    const { default: addFriends } = await import(/* webpackChunkName: "page-header-invite" */ 'src/components/addFriends');
+    addFriends({ selectProject: true });
+  } catch (error) {
+    console.error(error);
+    alert(_l('加载失败，请重试'), 2);
+  } finally {
+    openingInvite = false;
+  }
+}
 
 export default function UserMenu({ onClose = () => {} }) {
   const feedVisible = !md.global.SysSettings.forbidSuites.includes('1');
@@ -47,7 +62,7 @@ export default function UserMenu({ onClose = () => {} }) {
           'BorderTopGrayC mTop5 pTop5': feedVisible || taskVisible || calendarVisible || knowledgeVisible,
         })}
       >
-        <li onClick={() => addFriends({ selectProject: true })} className="inviteMember">
+        <li onClick={openInvite} className="inviteMember">
           <Icon icon="invite" />
           {_l('邀请')}
         </li>

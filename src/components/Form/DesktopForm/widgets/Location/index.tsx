@@ -162,7 +162,7 @@ const Widgets = props => {
                     onChange('');
                   }}
                 >
-                  <i className="icon icon-close" />
+                  <Icon icon="close" />
                 </CardButton>
               </div>
             )}

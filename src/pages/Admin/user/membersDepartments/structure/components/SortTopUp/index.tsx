@@ -4,10 +4,19 @@ import { Tooltip } from 'ming-ui/antd-components';
 import departmentAjax from 'src/api/department';
 import { List, Wrap } from './style';
 
-function SortTopUp(props) {
+type SortMember = { accountId: string; avatar: string; fullname: string };
+
+function SortTopUp(props: {
+  visible: boolean;
+  departmentName: string;
+  departmentId: string;
+  projectId: string;
+  onOk: () => void;
+  onCancel: () => void;
+}) {
   const { visible, departmentName, departmentId, projectId, onOk, onCancel } = props;
 
-  const [sortList, setSortList] = useState([]);
+  const [sortList, setSortList] = useState<SortMember[]>([]);
 
   useEffect(() => {
     if (!departmentId) return;
@@ -27,7 +36,7 @@ function SortTopUp(props) {
       });
   };
 
-  const onDelete = item => {
+  const onDelete = (item: SortMember) => {
     setSortList(sortList.filter(l => l.accountId !== item.accountId));
   };
 
@@ -50,7 +59,13 @@ function SortTopUp(props) {
       });
   };
 
-  const renderItem = ({ item, DragHandle }) => {
+  const renderItem = ({
+    item,
+    DragHandle,
+  }: {
+    item: SortMember;
+    DragHandle: import('react').ComponentType<{ children?: import('react').ReactNode }>;
+  }) => {
     return (
       <div className="sortItem">
         <DragHandle>
@@ -84,7 +99,7 @@ function SortTopUp(props) {
           <SortableList
             useDragHandle
             items={sortList}
-            renderItem={renderItem}
+            renderItem={renderItem as NonNullable<import('react').ComponentProps<typeof SortableList>['renderItem']>}
             itemKey="accountId"
             onSortEnd={newItems => setSortList(newItems)}
           />

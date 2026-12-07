@@ -310,7 +310,7 @@ export default function KeyListTable({
           )}
         </SearchInputWrap>
         <Button type="primary" className="createButton mLeft10" onClick={onCreate}>
-          <i className="icon-add Font14 mRight4" />
+          <Icon icon="add" className="Font14 mRight4" />
           {_l('创建密钥')}
         </Button>
       </div>

@@ -1,3 +1,13 @@
+import type { ControlAdvancedSetting, FormControl } from 'src/utils/controlTypes';
+
+interface MobileAttachmentProps {
+  from?: unknown;
+  data: FormControl;
+  onChange: (value: FormControl) => void;
+  globalSheetInfo?: any;
+  allControls?: FormControl[] | undefined;
+}
+
 import { Fragment, useEffect, useState } from 'react';
 import _ from 'lodash';
 import { Checkbox, Dialog, Icon } from 'ming-ui';
@@ -8,7 +18,7 @@ import DynamicDefaultValue from '../DynamicDefaultValue';
 import { transferValue } from '../DynamicDefaultValue/util';
 import SheetDealDataType from '../SheetDealDataType';
 
-const getWaterMarkValue = data => {
+const getWaterMarkValue = (data: FormControl) => {
   const { h5watermark = '', watermark } = getAdvanceSetting(data);
   const oldWatermark = _.reduce(
     safeParse(watermark || '[]'),
@@ -21,8 +31,8 @@ const getWaterMarkValue = data => {
   return h5watermark || oldWatermark.replace(/^\s+/, '') || '';
 };
 
-export default ({ from, data, onChange, globalSheetInfo, allControls = [] }) => {
-  let { strDefault, enumDefault2, advancedSetting = {} } = data;
+export default ({ from, data, onChange, globalSheetInfo, allControls = [] }: MobileAttachmentProps) => {
+  let { strDefault, enumDefault2, advancedSetting = {} } = data as FormControl & { advancedSetting?: ControlAdvancedSetting & { filetype?: string; compress?: string } };
   const [disableAlbum, onlyAllowMobileInput] = (strDefault || '00').split('');
   const { webcompress = '1' } = getAdvanceSetting(data);
   const { type = '' } = JSON.parse(advancedSetting.filetype || '{}');
@@ -82,7 +92,7 @@ export default ({ from, data, onChange, globalSheetInfo, allControls = [] }) => 
                     size="small"
                     checked={onlyAllowMobileInput === '1'}
                     onClick={(checked: boolean) =>
-                      onChange({ strDefault: updateConfig({ config: strDefault || '00', value: +!checked, index: 1 }) })
+                      onChange({ strDefault: updateConfig({ config: strDefault || '00', value: +!checked, index: 1 } as { config: string; value: string | number; index: number }) })
                     }
                     text={_l('禁止从桌面端输入')}
                   />
@@ -92,7 +102,7 @@ export default ({ from, data, onChange, globalSheetInfo, allControls = [] }) => 
                     size="small"
                     checked={disableAlbum === '1'}
                     onClick={(checked: boolean) =>
-                      onChange({ strDefault: updateConfig({ config: strDefault || '00', value: +!checked, index: 0 }) })
+                      onChange({ strDefault: updateConfig({ config: strDefault || '00', value: +!checked, index: 0 } as { config: string; value: string | number; index: number }) })
                     }
                     text={_l('禁用相册')}
                   />
@@ -140,7 +150,7 @@ export default ({ from, data, onChange, globalSheetInfo, allControls = [] }) => 
                     )}
                   </div>
                 </Fragment>
-                <SheetDealDataType data={data} onChange={onChange} />
+                <SheetDealDataType data={data as FormControl & { type: number }} onChange={onChange} />
               </SettingItem>
             )}
           </SettingItem>
@@ -238,7 +248,7 @@ export default ({ from, data, onChange, globalSheetInfo, allControls = [] }) => 
             onChange={newData => {
               const { defsource } = getAdvanceSetting(newData);
               let fields = '';
-              safeParse(defsource || '[]').forEach(item => {
+              safeParse(defsource || '[]').forEach((item: { cid?: string; rcid?: string; staticValue?: string }) => {
                 const { cid, rcid, staticValue } = item;
 
                 if (cid) {

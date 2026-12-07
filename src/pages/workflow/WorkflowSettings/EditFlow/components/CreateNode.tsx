@@ -1,3 +1,5 @@
+import type { BranchSelection } from './BranchDialog';
+
 import { Component, Fragment } from 'react';
 import _ from 'lodash';
 import { Menu, MenuItem } from 'ming-ui';
@@ -11,7 +13,7 @@ export interface CreateNodeState {
 }
 
 export default class CreateNode extends Component<any, CreateNodeState> {
-  constructor(props) {
+  constructor(props: CreateNode['props']) {
     super(props);
     this.state = {
       showOptions: false,
@@ -165,7 +167,7 @@ export default class CreateNode extends Component<any, CreateNodeState> {
   /**
    * 分支弹层确认
    */
-  createBranchNode = ({ moveType, isOrdinary }) => {
+  createBranchNode = ({ moveType, isOrdinary }: BranchSelection) => {
     const { processId, addFlowNode, item } = this.props;
 
     addFlowNode(processId, {

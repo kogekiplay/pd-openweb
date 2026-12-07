@@ -15,14 +15,15 @@ const TABS = [
 const Comp = { sysinfo: ProjectInfo, certinfo: CertInfo };
 
 export default class SystemSetting extends Component<any, any> {
-  constructor(props) {
+  declare com: unknown;
+  constructor(props: Record<string, ApiPayload>) {
     super(props);
     this.state = {
       showHeader: true,
     };
   }
 
-  changeTab = key => {
+  changeTab = (key: string) => {
     const projectId = Config.projectId;
     navigateTo(`/admin/${key}/${projectId}`);
   };
@@ -37,7 +38,12 @@ export default class SystemSetting extends Component<any, any> {
     // setState，浏览器【后退】时 state 不会变（v4 是靠 <Route> 重新匹配兜住的）。
     const seg = location.pathname.split('/');
     const currentTab = seg[seg.indexOf('admin') + 1] || 'sysinfo';
-    const ActiveComp = Comp[currentTab] || Comp.sysinfo;
+    const ActiveComp = (Comp[currentTab as keyof typeof Comp] || Comp.sysinfo) as import('react').ComponentType<{
+      ref: (element: unknown) => void;
+      projectId: string | null | undefined;
+      changeTab: (key: string) => void;
+      changeShowHeader: (visible: boolean) => void;
+    }>;
 
     return (
       <div className="orgManagementWrap">
@@ -66,10 +72,12 @@ export default class SystemSetting extends Component<any, any> {
 
         <div className={cx('flexColumn', { orgManagementContent: showHeader, orgManagementWrap: !showHeader })}>
           <ActiveComp
-            ref={ele => { this.com = ele; }}
+            ref={(ele: unknown) => {
+              this.com = ele;
+            }}
             projectId={Config.projectId}
             changeTab={this.changeTab}
-            changeShowHeader={visible => this.setState({ showHeader: visible })}
+            changeShowHeader={(visible: boolean) => this.setState({ showHeader: visible })}
           />
         </div>
       </div>

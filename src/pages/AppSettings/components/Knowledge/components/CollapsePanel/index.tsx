@@ -10,7 +10,31 @@ import FieldConditions from './components/FieldConditions';
 import SelectFieldDropdown from './components/SelectFieldDropdown';
 import './index.less';
 
-const CollapsePanel = props => {
+type CollapsePanelProps = {
+  appId: string;
+  projectId: string;
+  expanded?: boolean;
+  attachmentEnhancedTip?: React.ReactNode;
+  isSingle?: boolean;
+  selectedWorksheetItem: {
+    worksheetId: string;
+    worksheetName: string;
+    worksheet: { iconUrl?: string };
+    fields?: import('src/utils/controlTypes').FormControl[];
+    filterConditions?: ApiPayload[];
+    attachmentParseEnhanced?: boolean;
+    discussionEnabled?: boolean;
+  };
+  onToggle?: () => void;
+  onAddSelectedField: (data: { worksheetId: string; control: import('src/utils/controlTypes').FormControl }) => void;
+  onRemoveSelectedWorksheet: (data: { worksheetId: string }) => void;
+  onRemoveSelectedField: (data: { worksheetId: string; control: import('src/utils/controlTypes').FormControl }) => void;
+  onSetWorksheetDiscuss: (data: { worksheetId: string }) => void;
+  onSetAttachmentParseEnhanced: (data: { worksheetId: string }) => void;
+  onSaveFilterConditions: (data: ApiPayload) => void;
+};
+
+const CollapsePanel = (props: ApiPayload) => {
   const {
     appId,
     projectId,
@@ -26,7 +50,7 @@ const CollapsePanel = props => {
     onSetAttachmentParseEnhanced,
     onSaveFilterConditions,
     isSingle = false,
-  } = props;
+  } = props as CollapsePanelProps;
   const {
     worksheetId,
     worksheetName,
@@ -42,8 +66,8 @@ const CollapsePanel = props => {
   const isLockRef = useRef(false);
 
   const [worksheetInfo, setWorksheetInfo] = useState({});
-  const [controls, setControls] = useState([]);
-  const [dataFilterFields, setDataFilterFields] = useState([]);
+  const [controls, setControls] = useState<import('src/utils/controlTypes').FormControl[]>([]);
+  const [dataFilterFields, setDataFilterFields] = useState<import('src/utils/controlTypes').FormControl[]>([]);
   const [visible, setVisible] = useState(false);
   const [delayOpenFilter, setDelayOpenFilter] = useState(false);
 
@@ -52,7 +76,7 @@ const CollapsePanel = props => {
     onToggle?.();
   };
 
-  const handleAddSelectedField = control => {
+  const handleAddSelectedField = (control: import('src/utils/controlTypes').FormControl) => {
     onAddSelectedField({ worksheetId, control });
   };
 
@@ -69,9 +93,9 @@ const CollapsePanel = props => {
           setControls(
             allControls.filter(
               item =>
-                !SYSTEM_FIELD_IDS.includes(item.controlId) &&
+                !SYSTEM_FIELD_IDS.includes(item.controlId!) &&
                 !isCustomField(item) &&
-                (item.attribute === 1 || SUPPORT_FIELD_TYPES.includes(item.type) || externalSupportField(item)),
+                (item.attribute === 1 || SUPPORT_FIELD_TYPES.includes(item.type!) || externalSupportField(item)),
             ),
           );
           setDataFilterFields(allControls.filter(isSupportFilterField));

@@ -4,7 +4,24 @@ import { QuickFilter } from 'mobile/RecordList/QuickFilter';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
 import type { FormControl } from 'src/utils/controlTypes';
 
-function formatSearchFilters(filters = [], controls: FormControl[] = []) {
+type SearchFilter = {
+  controlId: string;
+  control?: FormControl | undefined;
+  dataType?: number | undefined;
+  filterType?: number;
+  advancedSetting: { allowitem: string; direction?: string };
+};
+type MobileFilterProps = {
+  controls?: FormControl[];
+  worksheetInfo?: { projectId?: string; appId?: string; worksheetId?: string };
+  searchFilters: SearchFilter[];
+  quickFilters?: unknown;
+  filtersVisible: boolean;
+  onChangeFiltersVisible: (visible: boolean) => void;
+  onChangeQuickFilter: (filters: ApiPayload) => void;
+};
+
+function formatSearchFilters(filters: SearchFilter[] = [], controls: FormControl[] = []) {
   return filters.map(f => {
     const control = _.find(controls, { controlId: f.controlId });
     f.control = control;
@@ -39,7 +56,7 @@ function formatSearchFilters(filters = [], controls: FormControl[] = []) {
   });
 }
 
-export default function MobileFilter(props) {
+export default function MobileFilter(props: MobileFilterProps) {
   const {
     controls = [],
     worksheetInfo = {},
@@ -47,7 +64,7 @@ export default function MobileFilter(props) {
     filtersVisible,
     onChangeFiltersVisible,
     onChangeQuickFilter,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
   return (
     <Popup
       bodyStyle={{

@@ -4,78 +4,9 @@
 @appItemHoverColor: var(--color-background-hover);
 @delColor: var(--color-error);
 
-.myAppGroupWrap {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  background-color: var(--color-background-primary);
-  .myAppGroupBox {
-    max-width: 900px;
-    margin: 0 auto;
-  }
-}
 .starApp {
   padding-bottom: 40px;
   border-bottom: 1px solid var(--color-border-secondary);
-}
-.myAppGroupItem {
-  &:last-child {
-    .myAppGroupDetail {
-      padding-bottom: 80px;
-    }
-  }
-}
-.myAppGroupTitle {
-  display: flex;
-  align-items: center;
-  margin: 40px 0 0;
-  padding-left: 10px;
-  font-size: 15px;
-  font-weight: bolder;
-  &.validProject {
-    .info {
-      flex-shrink: 0;
-    }
-  }
-  .projectName {
-    font-size: var(--font-3xl);
-  }
-  &.overdue > span {
-    color: var(--color-text-secondary);
-  }
-  &.overdue > .icon {
-    color: var(--color-text-tertiary);
-  }
-  & > .icon {
-    margin-right: var(--space-2);
-    color: var(--color-text-tertiary);
-  }
-  .appBelongInfo {
-    display: flex;
-    align-items: center;
-    margin: 0 10px 0 var(--space-3);
-    padding: 0 10px;
-    border-radius: var(--radius-pill);
-    line-height: 28px;
-    text-align: center;
-    font-size: var(--font-xs);
-    background-color: var(--color-background-secondary);
-    cursor: pointer;
-    &:hover {
-      background-color: var(--color-border-secondary);
-    }
-    span {
-      color: var(--color-text-secondary);
-      margin-left: var(--space-1);
-    }
-    .purchase {
-      color: var(--color-primary-text);
-      cursor: pointer;
-      &:hover {
-        text-decoration: underline;
-      }
-    }
-  }
 }
 .myAppGroupDetail {
   display: flex;
@@ -245,31 +176,6 @@
     color: var(--color-text-secondary);
   }
 }
-.addAppItemMenu {
-  position: unset !important;
-  &.ming.Menu {
-    width: 240px;
-  }
-  .ming.MenuItem {
-    font-size: var(--font-md);
-    .Item-content {
-      .Icon {
-        left: 12px;
-      }
-    }
-  }
-  &.ming.List--withIconFront .Item .Item-content {
-    padding-left: 40px;
-  }
-  .addItemIcon {
-    color: var(--color-text-tertiary);
-  }
-  .divider {
-    border: 1px solid var(--color-border-primary);
-    border-top: none;
-    margin: 5px 0;
-  }
-}
 .sortableItemHelperClass {
   background: transparent !important;
   .myAppItemWrap {
@@ -286,11 +192,6 @@
     border-radius: var(--radius-sm);
     background-color: var(--color-background-secondary) !important;
   }
-}
-
-.myAppScrollContent {
-  box-sizing: border-box;
-  padding: 0 8%;
 }
 
 .myAppItemOperatorTriggerWrap {

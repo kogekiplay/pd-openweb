@@ -12,7 +12,7 @@ import { accDiv, accMul } from 'src/utils/common';
 import { getDatePickerConfigs, isEmptyValue, toFixed } from 'src/utils/controlCommon';
 import type { FormControl, SubListStore } from 'src/utils/controlTypes';
 import { dateAppZoneToServerZone } from 'src/utils/project';
-import { filterEmptyChildTableRows } from 'src/utils/record';
+import { filterEmptyChildTableRows } from 'src/utils/recordRead';
 import { isChildTableStore } from 'src/utils/subListStoreTypes';
 import {
   filterArray,

@@ -32,6 +32,8 @@ import { checkPermission } from 'src/components/checkPermission';
 import { expireDialogAsync } from 'src/components/upgradeVersion';
 import { PERMISSION_ENUM } from 'src/pages/Admin/enum';
 import { existAccountHint } from 'src/utils/inviteCommon';
+import { parseDefaultGroupAvatarTone } from 'src/pages/chat/utils/group';
+import 'src/pages/chat/components/SessionItem/index.less';
 import SelectAvatarTrigger from '../createGroup/SelectAvatarTrigger';
 import { BUTTONS, GROUP_INFOS, USER_ACTION_AJAX, USER_ACTION_MAP, USER_ACTIONS, USER_ACTIONS_MAP, rolePropertyKey } from './config';
 import QrPopup from './QrPopup';
@@ -633,11 +635,16 @@ function SettingGroup(props: GroupSettingProps) {
 
   const renderHeader = () => {
     if (groupInfo.loading) return null;
+    const groupTone = parseDefaultGroupAvatarTone(groupInfo.avatar, groupInfo.groupId || groupID);
 
     return (
       <div className="group-card group-header-card mBottom20">
         <div className="avatarWrap">
-          <img src={groupInfo.avatar} />
+          {groupTone !== null ? (
+            <div className="ChatGroupDefaultAvatar" data-group-tone={groupTone} />
+          ) : (
+            <img src={groupInfo.avatar} />
+          )}
           {groupInfo.isAdmin && groupInfo.isPost && (
             <SelectAvatarTrigger onChange={updateAvatar}>
               <div className="changeAvatar">{_l('修改头像')}</div>

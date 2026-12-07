@@ -3,7 +3,7 @@ import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import { Drawer } from 'antd';
 import styled from 'styled-components';
-import { SvgIcon, Textarea } from 'ming-ui';
+import { Icon, SvgIcon, Textarea } from 'ming-ui';
 import { dialogSelectIcon } from 'ming-ui/functions';
 import { PLATFORM_PRIMARY } from 'src/common/theme';
 import type { RootState } from 'src/redux/types';
@@ -101,7 +101,7 @@ class WorkflowInfo extends Component<any, any> {
         <div className="workflowInfo flexColumn h100">
           <div className="Font17 bold flexRow alignItemsCenter pLeft24 pRight24" style={{ height: 55 }}>
             <div className="flex">{_l('基本信息')}</div>
-            <i className="icon-delete Font18 mLeft10" onClick={onClose} />
+            <Icon icon="delete" className="Font18 mLeft10" onClick={onClose} />
           </div>
           <div className="flex mLeft24 mRight24">
             <div className="bold">{_l('名称')}</div>
@@ -144,7 +144,7 @@ class WorkflowInfo extends Component<any, any> {
                   {iconName ? (
                     <SvgIcon url={iconName} fill="var(--color-white)" size={22} />
                   ) : (
-                    <i className="icon-workflow" />
+                    <Icon icon="workflow" />
                   )}
                 </PluginIcon>
               </div>

@@ -1,3 +1,7 @@
+import type { AppSection, DescriptionData } from 'src/utils/appTypes';
+
+type RecommenderApp = Pick<DescriptionData, 'name' | 'description' | 'sections'> & { remark?: string | undefined };
+
 // 应用内「提问」tab 的推荐问题：组装喂给 app-question-recommender agent 的 user message，
 // 并把 agent 流式回吐的纯文本（每行一个问题）解析成问题列表。
 // 数据源：appInfo（getApp getSection:true 的结果，含 name / description / sections）。
@@ -5,10 +9,10 @@ import { parse as parsePartial } from 'partial-json';
 
 // 递归收集应用下所有工作表（type 0），childSection（type 2）下钻。
 // appInfo.sections[].workSheetInfo 项只有 workSheetName，remark 多数不在该结构里，有则带、无则只给 name。
-function collectWorksheets(appInfo) {
-  const out = [];
+function collectWorksheets(appInfo?: RecommenderApp | null) {
+  const out: { name: string; remark: string }[] = [];
 
-  const walk = sections => {
+  const walk = (sections?: AppSection[] | null) => {
     (sections || []).forEach(section => {
       (section.workSheetInfo || []).forEach(ws => {
         if (ws.type === 2) {
@@ -28,7 +32,7 @@ function collectWorksheets(appInfo) {
 }
 
 // 组装 user message：① 应用 name+说明 ② 工作表列表 name(+remark)。
-export function buildRecommenderMessage({ appInfo }) {
+export function buildRecommenderMessage({ appInfo }: { appInfo?: RecommenderApp | null | undefined }) {
   const appName = (appInfo && appInfo.name) || '';
   const appRemark = (appInfo && (appInfo.description || appInfo.remark)) || '';
   const worksheets = collectWorksheets(appInfo);

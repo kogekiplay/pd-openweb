@@ -183,6 +183,8 @@ const getEntries = (alonePath: string, pageEntries: Record<string, string>): imp
   return entries;
 };
 
+const ID_ASYNC_SCRIPT = '[id].[contenthash:8].chunk.js';
+const NAMED_ASYNC_SCRIPT = '[name].[contenthash:8].chunk.js';
 const MARKDOWN_CHUNK_NAME = 'shared-markdown';
 const normalizeUpstreamCss: import('webpack').WebpackPluginInstance = {
   apply(compiler) {
@@ -491,6 +493,10 @@ const recheckAvailableModulesAfterSplitChunks: import('webpack').WebpackPluginIn
       // SplitChunks runs at stage 10. A second optimizer pass lets Webpack remove modules
       // now available from the shared initial chunks of every parent in the same compilation.
       compilation.hooks.optimizeChunks.tap({ name, stage: 20 }, () => {
+        const markdown = compilation.namedChunks.get(MARKDOWN_CHUNK_NAME);
+        if (compiler.options.output.chunkFilename === ID_ASYNC_SCRIPT && markdown && !markdown.canBeInitial()) {
+          markdown.filenameTemplate = NAMED_ASYNC_SCRIPT;
+        }
         if (!needsRecheck) return undefined;
         needsRecheck = false;
         return true;
@@ -514,7 +520,7 @@ class ShareFactoryChunks {
       compilation.hooks.optimizeChunks.tap({ name, stage: 30 }, chunks => {
         const graph = compilation.chunkGraph;
         const chunkIndex = new Map([...chunks].map((chunk, index) => [chunk, index]));
-        const embedFilterChunks = new Set([...WORKSHEET_FILTER_GROUPS]
+        const embedInteractionChunks = new Set([...WORKSHEET_FILTER_GROUPS, 'worksheet-share-dialog']
           .flatMap(group => compilation.namedChunkGroups.get(group)?.chunks ?? []));
         const embedChunks = new Set([...compilation.entrypoints]
           .filter(([entry]) => isEmbedEntry(entry))
@@ -525,21 +531,21 @@ class ShareFactoryChunks {
         const embedFactories = new Set([...embedChunks].flatMap(chunk =>
           [...(graph.getChunkModulesIterableBySourceType(chunk, 'javascript') ?? [])],
         ));
-        const embedFilterFactories = new Set<import('webpack').Module>();
-        for (const chunk of embedFilterChunks) {
+        const embedInteractionFactories = new Set<import('webpack').Module>();
+        for (const chunk of embedInteractionChunks) {
           for (const module of graph.getChunkModulesIterableBySourceType(chunk, 'javascript') ?? []) {
-            if (embedFactories.has(module)) embedFilterFactories.add(module);
+            if (embedFactories.has(module)) embedInteractionFactories.add(module);
           }
         }
         // Initial HTML and async routing each have their own dependency closure.
-        // Filter children of the embed can repeat a few bootstrap factories across this boundary.
-        const scopes = this.includeInitial ? ['embed-filter', 'initial', 'async'] : ['async'];
+        // Filter and share children of the embed can repeat bootstrap factories across this boundary.
+        const scopes = this.includeInitial ? ['embed-interaction', 'initial', 'async'] : ['async'];
         for (const scope of scopes) {
           const consumers = new Map<import('webpack').Module, import('webpack').Chunk[]>();
           for (const chunk of chunkIndex.keys()) {
-            if (scope !== 'embed-filter' && chunk.canBeInitial() !== (scope === 'initial')) continue;
+            if (scope !== 'embed-interaction' && chunk.canBeInitial() !== (scope === 'initial')) continue;
             for (const module of graph.getChunkModulesIterableBySourceType(chunk, 'javascript') ?? []) {
-              if (this.includeInitial && embedFilterFactories.has(module) !== (scope === 'embed-filter')) continue;
+              if (this.includeInitial && embedInteractionFactories.has(module) !== (scope === 'embed-interaction')) continue;
               const group = consumers.get(module);
               if (group) group.push(chunk);
               else consumers.set(module, [chunk]);
@@ -993,7 +999,10 @@ const getSplitChunksConfig = alonePath => {
       ...ASYNC_VENDOR_CACHE_GROUPS,
       asyncAppIconRecommender,
       sharedMarkdown: createAsyncVendorCacheGroup(MARKDOWN_CHUNK_NAME, SHARED_MARKDOWN_REGEXP),
-      asyncAntdTableSteps: createAsyncVendorCacheGroup('async-antd-table-steps', DESKTOP_ASYNC_ANTD_REGEXP),
+      asyncAntdTableSteps: {
+        ...createAsyncVendorCacheGroup('async-antd-table-steps', DESKTOP_ASYNC_ANTD_REGEXP),
+        name: false as const,
+      },
       asyncSvg: createAsyncVendorCacheGroup('async-svg', SVG_JS_REGEXP),
       asyncImmutable: createAsyncVendorCacheGroup('async-immutable', IMMUTABLE_REGEXP),
       asyncGridLayout: createAsyncVendorCacheGroup('async-grid-layout', GRID_LAYOUT_REGEXP),
@@ -1033,9 +1042,7 @@ const getSplitChunksConfig = alonePath => {
 const getOutputConfig = alonePath => ({
   filename: ENV.isProduction ? '[name].[contenthash:8].entry.js' : '[name].dev.js',
   chunkFilename: ENV.isProduction
-    ? chunk => !alonePath && chunk.chunk?.name !== MARKDOWN_CHUNK_NAME
-      ? '[id].[contenthash:8].chunk.js'
-      : '[name].[contenthash:8].chunk.js'
+    ? alonePath ? NAMED_ASYNC_SCRIPT : ID_ASYNC_SCRIPT
     : '[name].dev.js',
   path: path.join(PATHS.build, `dist/${alonePath}/pack`.replace('//', '/')),
   sourceMapFilename: ENV.isProduction ? '[name].[contenthash].js.map' : '[name].js.map',

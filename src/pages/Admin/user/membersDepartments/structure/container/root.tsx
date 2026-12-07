@@ -11,8 +11,14 @@ import ImportAndExport from '../components/structureContent/ImportAndExport';
 import ImportDepAndPosition from '../components/structureContent/ImportDepAndPosition';
 import TabList from '../components/tabList';
 
-class Root extends React.Component<any, any> {
-  constructor(props) {
+type RootProps = {
+  isShowExport?: boolean;
+  updateShowExport: typeof actions.updateShowExport;
+  handleShowHeader: (visible: boolean) => void;
+} & Record<string, ApiPayload>;
+
+class Root extends React.Component<RootProps, any> {
+  constructor(props: RootProps) {
     super(props);
     this.state = {};
   }
@@ -23,7 +29,7 @@ class Root extends React.Component<any, any> {
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Readonly<typeof this.props>) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.isShowExport !== prevProps.isShowExport) {
         this.props.handleShowHeader(!this.props.isShowExport);
@@ -58,7 +64,10 @@ class Root extends React.Component<any, any> {
   }
 }
 
-const mapStateToProps = state => {
+const mapStateToProps = (state: {
+  current: { projectId: string };
+  entities: { isShowExport: boolean; importExportType: number };
+}) => {
   const { current, entities } = state;
   const { projectId } = current;
   const { isShowExport, importExportType } = entities;
@@ -70,7 +79,15 @@ const mapStateToProps = state => {
 };
 
 const connectedJopList = connect(mapStateToProps, dispatch =>
-  bindActionCreators({ ..._.pick({ ...actions, ...currentActions }, ['updateShowExport', 'updateType']) }, dispatch),
+  bindActionCreators(
+    {
+      ...(_.pick({ ...actions, ...currentActions }, ['updateShowExport', 'updateType']) as Pick<
+        typeof actions & typeof currentActions,
+        'updateShowExport' | 'updateType'
+      >),
+    },
+    dispatch,
+  ),
 )(Root);
 
 export default connectedJopList;

@@ -44,6 +44,7 @@ function loadDataFormat(): DataFormatCtor {
           visible: (c?.fieldPermission || '111')[0] === '1' && (c?.controlPermissions || '111')[0] === '1',
           editable: true,
         }),
+        formatColumnToText: () => '',
         formatNumberToWords: () => '',
         getDefaultCount: () => 0,
         getMapConfig: () => ({}),
@@ -54,7 +55,7 @@ function loadDataFormat(): DataFormatCtor {
     }
     if (req === 'src/utils/controlCommon') return { getDatePickerConfigs: () => ({}) };
     if (req === 'src/utils/project') return { compatibleMDJS: () => {}, getCurrentProject: () => ({}) };
-    if (req === 'src/utils/record') return { filterEmptyChildTableRows: (r: unknown) => r };
+    if (req === 'src/utils/recordRead') return { filterEmptyChildTableRows: (r: unknown) => r };
     if (req === 'src/utils/subListStoreTypes') {
       return {
         isChildTableAction: () => false,
@@ -102,7 +103,6 @@ function loadDataFormat(): DataFormatCtor {
     }
     if (req === 'worksheet/constants/enum') return { RELATE_RECORD_SHOW_TYPE: {}, SYSTEM_CONTROLS: [] };
     if (req === 'src/pages/widgetConfig/config/widget') return { SYSTEM_CONTROL_WITH_UAID: [] };
-    if (req === 'src/pages/widgetConfig/util/data.js') return { formatColumnToText: () => '' };
     if (req === 'worksheet/api/standard') return { createRequestPool: () => ({}) };
     if (req === 'worksheet/common/WorkSheetFilter/util') return { getFilter: () => [] };
     return {};

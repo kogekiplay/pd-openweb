@@ -21,11 +21,11 @@ import { browserIsMobile } from 'src/utils/common';
 import { controlState } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
 import Abnormal from './Abnormal';
-import FormCover from './FormCover';
 import FormHeader from './FormHeader';
 import FormSection, { getDefaultIsUnfold } from './FormSection';
 
 const RecordPay = retryableComponent(() => import('src/components/RecordPay'));
+const FormCover = retryableComponent(() => import(/* webpackChunkName: "record-form-cover" */ './FormCover'));
 
 /* RecordForm 往下透传给关联记录表格 / 下拉的上下文。原先是 React.createContext() 一个参数都没给，
    类型成了 Context<unknown>，消费方的解构在 strictFunctionTypes 下全部报错。
@@ -606,15 +606,19 @@ function RecordForm(props) {
                     : () => {}
                 }
               >
-                {type === 'edit' && !isSubList && !tabHeaderControl && (
-                  <FormCover
-                    flag={formFlag}
-                    formData={formdata}
-                    widgetStyle={widgetStyle}
-                    worksheetId={worksheetId}
-                    recordId={recordId}
-                  />
-                )}
+                {type === 'edit' &&
+                  !isSubList &&
+                  !tabHeaderControl &&
+                  widgetStyle.coverid &&
+                  formdata.some((control: FormControl) => control.controlId === widgetStyle.coverid) && (
+                    <FormCover
+                      flag={formFlag}
+                      formData={formdata}
+                      widgetStyle={widgetStyle}
+                      worksheetId={worksheetId}
+                      recordId={recordId}
+                    />
+                  )}
                 {!tabHeaderControl && payConfig?.isShowPay && (
                   <RecordPay
                     projectId={recordinfo.projectId || props.projectId}

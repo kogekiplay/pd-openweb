@@ -332,7 +332,7 @@ function PromptInput(
                 borderRadius: '8px',
                 padding: '6px',
               }}
-              iconStyle={{ color: 'white' }}
+              iconStyle={{ color: 'var(--color-on-primary)' }}
               icon="send"
               tooltip={_l('发送(↵)')}
               popupPlacement="top"

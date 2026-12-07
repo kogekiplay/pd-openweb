@@ -1,3 +1,20 @@
+interface VariableField {
+  fieldId?: string | undefined;
+  fieldName?: string | undefined;
+  type?: number | undefined;
+  addType?: number | undefined;
+  sourceControlType?: number | undefined;
+  [key: string]: unknown;
+}
+interface UpdateVariableProps {
+  companyId?: string | undefined;
+  relationId?: string | undefined;
+  processId?: string | undefined;
+  selectNodeId?: string | undefined;
+  data: { fields: VariableField[]; formulaMap?: unknown };
+  updateSource: (value: { fields: VariableField[] }) => void;
+}
+
 import { Fragment } from 'react';
 import _ from 'lodash';
 import { Dropdown } from 'ming-ui';
@@ -7,11 +24,11 @@ import { APP_TYPE, GLOBAL_VARIABLE, NODE_TYPE } from '../../enum';
 import { handleGlobalVariableName } from '../../utils';
 import { SingleControlValue, Tag } from '../components';
 
-export default props => {
+export default (props: UpdateVariableProps) => {
   const { relationId, data, updateSource } = props;
 
   // 渲染操作类型
-  const renderOperatorType = (item, i) => {
+  const renderOperatorType = (item: VariableField, i: number) => {
     const TYPES = [
       { text: _l('设为'), value: 0 },
       { text: _l('增加'), value: 1 },
@@ -38,10 +55,10 @@ export default props => {
   };
 
   // 修改操作类型
-  const updateOperatorType = (addType, i) => {
+  const updateOperatorType = (addType: number | undefined, i: number) => {
     const fields = _.cloneDeep(data.fields);
 
-    fields[i].addType = addType;
+    fields[i]!.addType = addType;
     updateSource({ fields });
   };
 

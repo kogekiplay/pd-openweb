@@ -45,8 +45,6 @@ const RegularBackupWrap = styled.div`
 const DaySelectWrap = styled.div`
   width: 240px;
   height: 190px;
-  -webkit-flex-wrap: wrap;
-  -ms-flex-wrap: wrap;
   flex-wrap: wrap;
   display: flex;
   background-color: var(--color-background-primary);

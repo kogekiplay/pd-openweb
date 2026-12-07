@@ -1,5 +1,6 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { getIcons } from '../../utils';
 import { CreateNode, MembersName, NodeOperate } from '../components';
 
@@ -22,7 +23,7 @@ export default class CC extends Component<any, any> {
     if (item.selectNodeId && !item.selectNodeName) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('指定的发送记录已删除')}
         </div>
       );
@@ -36,7 +37,7 @@ export default class CC extends Component<any, any> {
         </div>
         {item.isException && (
           <div className="pLeft8 pRight8 pBottom5 yellow">
-            <i className="icon-info_outline Font18 mRight5" />
+            <Icon icon="info_outline" className="Font18 mRight5" />
             {_l('通知内容存在异常')}
           </div>
         )}

@@ -111,7 +111,7 @@ const filterFn = requireEsm('./filterFn.js', {
   'src/utils/project': {
     dateAppZoneToServerZone: value => value,
   },
-  'src/utils/record': {
+  'src/utils/recordRead': {
     filterEmptyChildTableRows: rows => rows,
   },
 }).default;

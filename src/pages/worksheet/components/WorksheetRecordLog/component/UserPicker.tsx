@@ -35,8 +35,8 @@ const UserPickerWrapper = styled.div`
       display: flex;
       justify-content: center;
       align-items: center;
-      background: var(--color-text-disabled);
-      color: var(--color-white);
+      background: var(--color-overlay-ink-10);
+      color: var(--color-text-secondary);
     }
   }
 `;

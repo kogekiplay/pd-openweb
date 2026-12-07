@@ -1,3 +1,11 @@
+interface RelateConfigProps {
+  data: FormControl;
+  allControls: FormControl[];
+  globalSheetControls?: FormControl[] | undefined;
+  onChange: (value: FormControl) => void;
+  [key: string]: any;
+}
+
 import { Fragment, useEffect } from 'react';
 import { useSetState } from 'react-use';
 import { isEmpty } from 'lodash';
@@ -12,15 +20,15 @@ import { formatViewToDropdown } from '../../../../util';
 import SubListStatisticsConfig from '../components/SubListStatisticsConfig';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function RelateConfig(props) {
+export default function RelateConfig(props: RelateConfigProps) {
   const { data, onChange, globalSheetControls, allControls }: { allControls: FormControl[]; [key: string]: any } = props;
   const { enumDefault, strDefault, dataSource, viewId, controlId } = data;
   let { showtype = String(enumDefault), showcount = '0', layercontrolid } = getAdvanceSetting(data);
   const resultfilters = getAdvanceSetting(data, 'resultfilters');
   const [isHiddenOtherViewRecord] = strDefault.split('');
-  const { loading = true, views = [], controls = [], sheetInfo = {} }: { controls: FormControl[]; [key: string]: any } = window.subListSheetConfig[controlId] || {};
+  const { loading = true, views = [], controls = [], sheetInfo = {} }: { controls: FormControl[]; [key: string]: any } = (window as unknown as { subListSheetConfig: Record<string, any> }).subListSheetConfig[controlId] || {};
 
-  const [{ isRelateView, resultFilterVisible, resultVisible }, setState] = useSetState({
+  const [{ isRelateView, resultFilterVisible, resultVisible }, setState] = useSetState<{ isRelateView: boolean; searchVisible?: boolean; resultFilterVisible: boolean; resultVisible: boolean }>({
     isRelateView: Boolean(viewId),
     resultFilterVisible: false,
     resultVisible: (resultfilters && resultfilters.length > 0) || !!+isHiddenOtherViewRecord,
@@ -97,7 +105,7 @@ export default function RelateConfig(props) {
                       config: strDefault,
                       value: +!checked,
                       index: 0,
-                    }),
+                    } as { config: string; value: string | number; index: number }),
                   });
                   setState({ resultVisible: false });
                 } else {
@@ -142,7 +150,7 @@ export default function RelateConfig(props) {
                   allControls={allControls.concat(
                     SYSTEM_CONTROL.filter(c => _.includes(['caid', 'ownerid'], c.controlId)),
                   )}
-                  onChange={({ filters }) => {
+                  onChange={({ filters }: { filters?: unknown[] }) => {
                     onChange(handleAdvancedSettingChange(data, { resultfilters: JSON.stringify(filters) }));
                     setState({ resultFilterVisible: false });
                     setState({
@@ -176,7 +184,7 @@ export default function RelateConfig(props) {
                         config: strDefault,
                         value: +!checked,
                         index: 0,
-                      }),
+                      } as { config: string; value: string | number; index: number }),
                     });
                     setState({ resultVisible: (resultfilters && resultfilters.length > 0) || !!+!checked });
                   }}

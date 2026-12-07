@@ -14,7 +14,7 @@ import type {
   RecordRow,
   SelectedEntityValue,
 } from 'src/utils/controlTypes';
-import { filterEmptyChildTableRows, getNewRecordPageUrl, getRelateRecordCountFromValue } from 'src/utils/record';
+import { filterEmptyChildTableRows, getNewRecordPageUrl, getRelateRecordCountFromValue } from 'src/utils/recordRead';
 import { isChildTableStore, isRelateRecordTableStore } from 'src/utils/subListStoreTypes';
 import type { SubListState } from 'src/utils/subListStoreTypes';
 import { FORM_ERROR_TYPE, FORM_ERROR_TYPE_TEXT, FROM, getWidgetValueId } from './config';

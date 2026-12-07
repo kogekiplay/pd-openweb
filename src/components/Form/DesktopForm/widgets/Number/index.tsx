@@ -23,7 +23,7 @@ const NumberWidget = (props: NumberWidgetProps) => {
     registerCell,
     getControlRef = () => {},
     controlId,
-  } = props;
+  } = props as NumberWidgetProps & { advancedSetting: NonNullable<FormControl['advancedSetting']> };
 
   useWidgetEvent(
     formItemId,
@@ -34,10 +34,10 @@ const NumberWidget = (props: NumberWidgetProps) => {
 
       switch (triggerType) {
         case 'trigger_tab_enter':
-          handleFocus();
+          handleFocus!();
           break;
         case 'trigger_tab_leave':
-          handleBlur();
+          handleBlur!();
           break;
         default:
           break;
@@ -59,10 +59,10 @@ const NumberWidget = (props: NumberWidgetProps) => {
         showAsPercent={numshow === '1'}
         barStyle={{ margin: '15px 0' }}
         registerCell={registerCell}
-        min={parseFloat(min)}
-        max={parseFloat(max)}
-        value={parseFloat(value)}
-        step={parseFloat(numinterval)}
+        min={parseFloat(min as string)}
+        max={parseFloat(max as string)}
+        value={parseFloat(value as string)}
+        step={parseFloat(numinterval as string)}
         onChange={value => onChange(value)}
       />
     );

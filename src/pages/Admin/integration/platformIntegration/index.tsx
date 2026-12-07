@@ -70,7 +70,7 @@ const configs = [
 ];
 
 export default class PlatformIntegration extends Component<any, any> {
-  constructor(props) {
+  constructor(props: Record<string, ApiPayload>) {
     super(props);
     this.state = {
       loading: true,
@@ -103,7 +103,15 @@ export default class PlatformIntegration extends Component<any, any> {
       });
   }
 
-  handleClick = ({ type, featureId, featureType }) => {
+  handleClick = ({
+    type,
+    featureId,
+    featureType,
+  }: {
+    type: string;
+    featureId: number;
+    featureType: string | number;
+  }) => {
     const { projectId } = _.get(this.props, 'match.params') || {};
 
     if (featureType === '2') {
@@ -125,7 +133,9 @@ export default class PlatformIntegration extends Component<any, any> {
       microsoftVisible,
       projectIntergrationType,
     } = this.state;
-    const { featureId } = _.find(configs, ({ type }) => this.state[`${type}Visible`]) || {};
+    const { featureId } =
+      (_.find(configs, ({ type }: (typeof configs)[number]) => this.state[`${type}Visible`]) as
+        (typeof configs)[number] | undefined) || {};
     let featureType = getFeatureStatus(projectId, featureId);
 
     if (workwxVisible) {
@@ -198,7 +208,7 @@ export default class PlatformIntegration extends Component<any, any> {
             if (
               privatePermission &&
               (window.platformENV.isLocal || window.platformENV.isOverseas) &&
-              md.global.SysSettings[privatePermission]
+              md.global.SysSettings[privatePermission as keyof typeof md.global.SysSettings]
             )
               return undefined;
 

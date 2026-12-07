@@ -1,3 +1,21 @@
+type BatchSettings = Partial<Record<'batchcancel' | 'batchdelete' | 'batchedit' | 'batchexport' | 'batchbtn' | 'batchprint', string | undefined>>;
+
+interface OperateDialogProps {
+  data: FormControl;
+  onClose: () => void;
+  onOk: (value: BatchSettings) => void;
+  isRelateView: boolean;
+}
+
+interface RelateOperateProps {
+  data: FormControl;
+  allControls?: FormControl[];
+  globalSheetControls?: FormControl[] | undefined;
+  globalSheetInfo?: any;
+  onChange: (value: FormControl) => void;
+  [key: string]: any;
+}
+
 import { numberSetting } from '../../../util/advancedSettingBoundary';
 import { Fragment, useState } from 'react';
 import { useSetState } from 'react-use';
@@ -49,11 +67,11 @@ const BATCH_OPTIONS_RELATE_VIEW = [
   },
 ];
 
-function OperateDialog(props) {
+function OperateDialog(props: OperateDialogProps) {
   const { data, onClose, onOk, isRelateView } = props;
   const { batchcancel, batchdelete, batchedit = '1', batchexport, batchbtn, batchprint } = getAdvanceSetting(data);
 
-  const [batchInfo, setBatchInfo] = useSetState({
+  const [batchInfo, setBatchInfo] = useSetState<BatchSettings>({
     batchcancel,
     batchdelete,
     batchedit,
@@ -66,13 +84,13 @@ function OperateDialog(props) {
     <Dialog width={480} visible={true} title={_l('批量操作设置')} onCancel={onClose} onOk={() => onOk(batchInfo)}>
       <div className="flexColumn pTop8">
         {BATCH_OPTIONS.map((item, index) => {
-          const defaultValue = getAdvanceSetting(data)[item.disabledKey] || '1';
+          const defaultValue = getAdvanceSetting(data)[item.disabledKey!] || '1';
           return (
             <div key={index} className="labelWrap mBottom10 ">
               <Checkbox
                 size="small"
                 {...(item.disabledKey ? { disabled: numberSetting(getAdvanceSetting(data, [item.disabledKey])) === 0 } : {})}
-                checked={(batchInfo[item.key] || defaultValue) === '1'}
+                checked={(batchInfo[item.key as keyof BatchSettings] || defaultValue) === '1'}
                 onClick={(checked: boolean) => setBatchInfo({ [item.key]: String(+!checked) })}
               >
                 <span className="textPrimary">{item.text}</span>
@@ -86,7 +104,7 @@ function OperateDialog(props) {
               <Checkbox
                 size="small"
                 disabled={!isRelateView}
-                checked={batchInfo[item.key] === '1'}
+                checked={batchInfo[item.key as keyof BatchSettings] === '1'}
                 onClick={(checked: boolean) => setBatchInfo({ [item.key]: String(+!checked) })}
               >
                 <span className="textPrimary">{item.text}</span>
@@ -103,8 +121,8 @@ function OperateDialog(props) {
 }
 
 // 高级设置
-export default function RelateOperate(props) {
-  const { data, allControls, globalSheetControls, onChange, globalSheetInfo = {} }: { allControls: FormControl[]; [key: string]: any } = props;
+export default function RelateOperate(props: RelateOperateProps) {
+  const { data, allControls, globalSheetControls, onChange, globalSheetInfo = {} }: { allControls: FormControl[]; [key: string]: any } = props as RelateOperateProps & { allControls: FormControl[] };
   const [visible, setVisible] = useState(false);
   const { enumDefault, enumDefault2 = 1, controlId, viewId } = data;
 
@@ -124,7 +142,7 @@ export default function RelateOperate(props) {
     allowimport = '0',
   } = getAdvanceSetting(data);
   const filters = getAdvanceSetting(data, 'filters') || [];
-  const { loading = true, views = [], controls = [] }: { controls: FormControl[]; [key: string]: any } = window.subListSheetConfig[controlId] || {};
+  const { loading = true, views = [], controls = [] }: { controls: FormControl[]; [key: string]: any } = (window as unknown as { subListSheetConfig: Record<string, any> }).subListSheetConfig[controlId] || {};
   const selectedViewIsDeleted = !loading && viewId && !_.find(views, sheet => sheet.viewId === viewId);
   const selectedOpenViewIsDelete = !loading && openview && !_.find(views, sheet => sheet.viewId === openview);
   const isRelateView = Boolean(data.viewId) && !selectedViewIsDeleted;

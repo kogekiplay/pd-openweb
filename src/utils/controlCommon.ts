@@ -6,6 +6,11 @@ import type { ControlAdvancedSetting, FormControl } from 'src/utils/controlTypes
 import { decodeKnownSetting, isKnownSettingKey } from './advancedSettingBoundary';
 import type { KnownAdvancedSettingKey, KnownAdvancedSettings } from './advancedSettingTypes';
 
+// 赋分值的选项
+export const isEnableScoreOption = (item: FormControl = {}) => {
+  return _.includes([9, 10, 11], item.type) && item.enumDefault === 1;
+};
+
 const NEW_RECORD_FROM = [2, 4, 5, 21];
 
 // 获取advancedSetting属性转化为对象

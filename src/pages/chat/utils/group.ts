@@ -197,3 +197,25 @@ export const createDiscussion = (
     },
   });
 };
+
+const DEFAULT_GROUP_AVATAR_RE = /\/GroupAvatar\/default(\d*)\.(?:png|gif)(?:$|[?#])/i;
+
+export type DefaultGroupAvatarTone = 0 | 1 | 2 | 3;
+
+export function parseDefaultGroupAvatarTone(
+  avatarUrl: string | null | undefined,
+  seedKey?: string | null | undefined,
+): DefaultGroupAvatarTone | null {
+  if (!avatarUrl || typeof avatarUrl !== 'string') return null;
+  const match = DEFAULT_GROUP_AVATAR_RE.exec(avatarUrl);
+  if (!match) return null;
+
+  const num = match[1] ? Number.parseInt(match[1], 10) : 0;
+  let hash = Number.isFinite(num) ? num : 0;
+  if (seedKey) {
+    for (let i = 0; i < seedKey.length; i++) {
+      hash = (hash * 31 + seedKey.charCodeAt(i)) >>> 0;
+    }
+  }
+  return (hash % 4) as DefaultGroupAvatarTone;
+}

@@ -1,5 +1,6 @@
-import type { ReduxAction } from 'src/redux/types';
-export const rowInfo = (state = {}, action: ReduxAction) => {
+import type { DataAction } from 'src/redux/types';
+
+export const rowInfo = (state = {}, action: DataAction<ApiPayload>) => {
   switch (action.type) {
     case 'MOBILE_RELATION_ROW_INFO':
       return action.data;
@@ -8,7 +9,10 @@ export const rowInfo = (state = {}, action: ReduxAction) => {
   }
 };
 
-export const loadParams = (state = { pageIndex: 1, isMore: true, loading: true, keywords: '' }, action: ReduxAction) => {
+export const loadParams = (
+  state = { pageIndex: 1, isMore: true, loading: true, keywords: '' },
+  action: DataAction<ApiPayload>,
+) => {
   switch (action.type) {
     case 'MOBILE_RELATION_LOAD_PARAMS':
       return { ...state, ...action.data };
@@ -17,7 +21,7 @@ export const loadParams = (state = { pageIndex: 1, isMore: true, loading: true, 
   }
 };
 
-export const relationRows = (state = [], action: ReduxAction) => {
+export const relationRows = (state = [], action: DataAction<ApiPayload>) => {
   switch (action.type) {
     case 'MOBILE_RELATION_ROWS':
       return action.data;
@@ -26,7 +30,7 @@ export const relationRows = (state = [], action: ReduxAction) => {
   }
 };
 
-export const relationRow = (state = {}, action: ReduxAction) => {
+export const relationRow = (state = {}, action: DataAction<ApiPayload>) => {
   switch (action.type) {
     case 'MOBILE_RELATION_ROW':
       return { ...state, ...action.data };
@@ -35,7 +39,7 @@ export const relationRow = (state = {}, action: ReduxAction) => {
   }
 };
 
-export const permissionInfo = (state = {}, action: ReduxAction) => {
+export const permissionInfo = (state = {}, action: DataAction<ApiPayload>) => {
   switch (action.type) {
     case 'MOBILE_PERMISSION_INFO':
       return action.data;
@@ -52,7 +56,7 @@ export const actionParams = (
     isEdit: false,
     selectedRecordIds: [],
   },
-  action,
+  action: DataAction<ApiPayload>,
 ) => {
   switch (action.type) {
     case 'MOBILE_RELATION_ACTION_PARAMS':

@@ -42,7 +42,10 @@ class NetState extends Component<any, any> {
     moduleType: 20,
   };
 
-  override state = { visible: true, projectInfo: {} };
+  override state = {
+    visible: true,
+    projectInfo: {} as { licenseType?: keyof typeof VERSION; version?: { versionIdV2?: string } },
+  };
 
   override componentDidMount() {
     this.getProjectLicenseInfo();
@@ -60,7 +63,7 @@ class NetState extends Component<any, any> {
 
   onCancel = () => {
     this.setState({ visible: false });
-    this.props.onClose();
+    (this.props as { onClose: () => void }).onClose();
   };
 
   handleClick = (type: string, { projectId, versionType, serviceType }: { projectId?: string; [key: string]: any }) => {
@@ -111,8 +114,8 @@ class NetState extends Component<any, any> {
        */
       versionType = _.includes([1], licenseType)
         ? window.platformENV.isOverseas || window.platformENV.isLocal
-          ? VERSION[licenseType]['3']
-          : VERSION[licenseType][versionIdV2]
+          ? (VERSION[licenseType] as Record<string, string>)['3']
+          : (VERSION[licenseType] as Record<string, string>)[versionIdV2!]
         : VERSION[licenseType];
       // }
     } else {
@@ -140,11 +143,11 @@ class NetState extends Component<any, any> {
       case 'company':
       case 'topLevel':
       case 'singleApp':
-        displayObj = PAID_VERSION_TO_TEXT[versionType];
+        displayObj = PAID_VERSION_TO_TEXT[versionType as keyof typeof PAID_VERSION_TO_TEXT];
         break;
     }
 
-    displayObj = Object.assign({}, displayObj, COMMON)[serviceType];
+    displayObj = (Object.assign({}, displayObj, COMMON) as Record<string, ApiPayload>)[serviceType!];
 
     // 事件处理函数参数
     const para = { projectId, serviceType, versionType };
@@ -200,7 +203,7 @@ class NetState extends Component<any, any> {
   }
 }
 
-export default function initNetState(props) {
+export default function initNetState(props: ApiPayload) {
   const div = document.createElement('div');
 
   document.body.appendChild(div);

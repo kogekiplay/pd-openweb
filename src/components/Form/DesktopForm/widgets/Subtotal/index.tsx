@@ -3,7 +3,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Support } from 'ming-ui';
+import { Icon, Support } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { formatNumberThousand, formatStrZero } from 'src/utils/control';
 import { getDatePickerConfigs } from 'src/utils/controlCommon';
@@ -63,7 +63,7 @@ const Subtotal = ({ value, dot, unit, advancedSetting = {}, enumDefault2, enumDe
           placement={'top'}
           align={{ offset: [0, 0] }}
         >
-          <i className="icon-info_outline Font16 mLeft5" />
+          <Icon icon="info_outline" className="Font16 mLeft5" />
         </Tooltip>
       </div>
     );

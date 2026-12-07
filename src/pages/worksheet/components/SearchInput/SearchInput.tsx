@@ -1,3 +1,9 @@
+interface SearchInputProps {
+  active?: boolean | undefined;
+  viewId?: string | undefined;
+  [key: string]: any;
+}
+
 import { Component } from 'react';
 import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
@@ -7,7 +13,7 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { browserIsMobile } from 'src/utils/common';
 import './SearchInput.less';
 
-export default class SearchInput extends Component<any, any> {
+export default class SearchInput extends Component<SearchInputProps, any> {
   declare inputEl: HTMLInputElement | null | undefined;
 
   static override propTypes = {
@@ -28,7 +34,7 @@ export default class SearchInput extends Component<any, any> {
     onFocus: () => {},
     onBlur: () => {},
   };
-  constructor(props) {
+  constructor(props: SearchInputProps) {
     super(props);
     this.state = {
       isFocus: false,
@@ -36,7 +42,7 @@ export default class SearchInput extends Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: SearchInputProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (typeof this.props.active !== 'undefined') {
         this.setState({
@@ -63,7 +69,7 @@ export default class SearchInput extends Component<any, any> {
 
     const handleIconClick = () => {
       this.setState({ isFocus: true }, () => {
-        $(this.inputEl).focus();
+        $(this.inputEl!).focus();
       });
     };
 
@@ -108,7 +114,7 @@ export default class SearchInput extends Component<any, any> {
               style={isFocus && inputWidth ? { width: inputWidth } : {}}
               onKeyUp={e => {
                 if (e.keyCode === 13) {
-                  onOk(e.target.value, { isCaseSensitive });
+                  onOk((e.target as HTMLInputElement).value, { isCaseSensitive });
                 }
               }}
               onChange={e => {

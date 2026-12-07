@@ -9,7 +9,7 @@ import RegExpValidator from 'src/utils/expression';
 import './index.less';
 
 export default class EditPassword extends Component<any, any> {
-  constructor(props) {
+  constructor(props: Record<string, ApiPayload>) {
     super(props);
     const { md = {} } = window;
     const { global = {} } = md;
@@ -23,7 +23,7 @@ export default class EditPassword extends Component<any, any> {
     };
   }
 
-  isPasswordRule = str => {
+  isPasswordRule = (str: string) => {
     return RegExpValidator.isPasswordValid(str);
   };
 
@@ -38,7 +38,7 @@ export default class EditPassword extends Component<any, any> {
     }
 
     if (!this.isPasswordRule(newPassword)) {
-      let msg = this.state.passwordRegexTip || _l('密码,8-20位，必须字母+数字');
+      let msg = (this.state as { passwordRegexTip?: string }).passwordRegexTip || _l('密码,8-20位，必须字母+数字');
       alert(msg, 3);
       $('#newInput').focus().select();
       return;
@@ -52,7 +52,7 @@ export default class EditPassword extends Component<any, any> {
       }
 
       if (!this.isPasswordRule(confirmPassword)) {
-        let msg = this.state.passwordRegexTip || _l('密码,8-20位，必须字母+数字');
+        let msg = (this.state as { passwordRegexTip?: string }).passwordRegexTip || _l('密码,8-20位，必须字母+数字');
         alert(msg, 3);
         $('#confirmPassword').focus().select();
         return;
@@ -127,7 +127,7 @@ export default class EditPassword extends Component<any, any> {
             <div className="textPrimary">{_l('原有密码')}</div>
             <Input.Password
               id="originInput"
-              autocomplete="new-password"
+              {...({ autocomplete: "new-password" } as object)}
               value={originPassword}
               className="mTop10 mBottom10"
               placeholder={_l('原有密码')}
@@ -147,20 +147,20 @@ export default class EditPassword extends Component<any, any> {
         <div className="textPrimary mTop24">{_l('新密码')}</div>
         <Input.Password
           id="newInput"
-          autocomplete="new-password"
+          {...({ autocomplete: "new-password" } as object)}
           value={newPassword}
           className="mTop10 mBottom10"
           placeholder={_l('新密码')}
           onChange={e => this.setState({ newPassword: e.target.value })}
         />
-        <div className="textTertiary">{this.state.passwordRegexTip || _l('密码,8-20位，必须字母+数字')}</div>
+        <div className="textTertiary">{(this.state as { passwordRegexTip?: string }).passwordRegexTip || _l('密码,8-20位，必须字母+数字')}</div>
 
         {isNullCredential && (
           <Fragment>
             <div className="textPrimary mTop24">{_l('再次输入新密码')}</div>
             <Input.Password
               id="confirmPassword"
-              autocomplete="new-password"
+              {...({ autocomplete: "new-password" } as object)}
               value={confirmPassword}
               className="mTop10 mBottom10"
               placeholder={_l('再次输入新密码')}
@@ -172,7 +172,7 @@ export default class EditPassword extends Component<any, any> {
         <div className="mTop40 Right mBottom24">
           <span
             className="Font14 textTertiary mRight32 hoverColorPrimaryLight Hand"
-            onClick={() => this.props.closeDialog()}
+            onClick={() => (this.props as { closeDialog: () => void }).closeDialog()}
           >
             {_l('取消')}
           </span>

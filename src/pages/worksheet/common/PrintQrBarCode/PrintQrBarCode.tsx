@@ -31,6 +31,7 @@ import {
 
 const Con = styled.div`
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   background: var(--color-background-disabled);

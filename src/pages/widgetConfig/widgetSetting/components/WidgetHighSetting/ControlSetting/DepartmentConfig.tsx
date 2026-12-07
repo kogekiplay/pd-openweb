@@ -1,3 +1,13 @@
+import type { FormControl } from 'src/utils/controlTypes';
+
+import type { DynamicValueSource as DepartmentChoice } from '../../DynamicDefaultValue/dynamicTypes';
+interface DepartmentConfigProps {
+  allControls?: FormControl[] | undefined;
+  data: FormControl;
+  globalSheetInfo?: { projectId?: string | undefined } | undefined;
+  onChange: (value: FormControl) => void;
+}
+
 import { Fragment } from 'react';
 import cx from 'classnames';
 import update from 'immutability-helper';
@@ -19,7 +29,7 @@ const DEPARTMENT_RANGE = [
   { value: '3', text: _l('仅指定部门的所有下级部门') },
 ];
 
-export default function DepartmentConfig(props) {
+export default function DepartmentConfig(props: DepartmentConfigProps) {
   const { globalSheetInfo = {}, data, onChange } = props;
   const chooseRange = getAdvanceSetting(data, 'chooserange') || [];
   const { departrangetype = '0' } = getAdvanceSetting(data);
@@ -45,12 +55,12 @@ export default function DepartmentConfig(props) {
     });
   };
 
-  const handleFieldClick = selectData => {
+  const handleFieldClick = (selectData: DepartmentChoice[]) => {
     let newValue = chooseRange.slice();
     const availUsers = selectData.map(item => (item.cid ? { ...item, type: 4 } : { ...item, type: 2 }));
     availUsers.map(item => {
       if (existIndex(item) === -1) {
-        newValue.push(item);
+        newValue.push(item as (typeof newValue)[number]);
       }
     });
     newValue = newValue.filter(item => {
@@ -61,7 +71,7 @@ export default function DepartmentConfig(props) {
     onChange(handleAdvancedSettingChange(data, { chooserange: JSON.stringify(newValue) }));
   };
 
-  const existIndex = item =>
+  const existIndex = (item: DepartmentChoice) =>
     chooseRange.findIndex(user => {
       if (item.cid) {
         return _.isEqual(_.pick(item, ['rcid', 'cid', 'type']), _.pick(user, ['rcid', 'cid', 'type']));
@@ -72,7 +82,7 @@ export default function DepartmentConfig(props) {
       }
     });
 
-  const handleRemove = item => {
+  const handleRemove = (item: DepartmentChoice) => {
     const index = existIndex(item);
 
     if (index > -1) {
@@ -81,7 +91,7 @@ export default function DepartmentConfig(props) {
     }
   };
 
-  const getUserDisplay = item => {
+  const getUserDisplay = (item: DepartmentChoice) => {
     const departmentName = _.get(safeParse(item.staticValue || '{}'), 'departmentName');
     return (
       <FieldInfo hideIcon={true}>

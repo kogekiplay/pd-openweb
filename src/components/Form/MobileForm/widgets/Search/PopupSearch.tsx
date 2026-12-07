@@ -1,18 +1,36 @@
+import type { ReactNode } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
+
+type IndexedSearchOption = Record<string, string | number | undefined> & { index: number };
+
+interface PopupSearchProps extends FormControl {
+  loading?: boolean | undefined;
+  disabled?: boolean | undefined;
+  formDisabled?: boolean | undefined;
+  optionData?: Record<string, string | number | undefined>[] | undefined;
+  realTimeSearch: (value: any) => void;
+  handleSearch: (value: any) => void;
+  onChange: (value?: string | number) => void;
+  handleSelect: (option: { key: string; value: string | number | undefined; label: string | number | undefined }) => void;
+  renderListItem: (option: IndexedSearchOption) => ReactNode;
+  clearData: () => void;
+}
+
 import { Fragment, memo, useEffect, useRef, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import { Icon, LoadDiv, PopupWrapper } from 'ming-ui';
 import './index.less';
 
-const MobileSearch = props => {
+const MobileSearch = (props: PopupSearchProps) => {
   const { enumDefault, controlName, value, loading, advancedSetting = {}, disabled, hint, formDisabled } = props;
   const { itemtitle = '', clicksearch, searchfirst, min = '0' } = advancedSetting;
-  const optionData = (props.optionData || []).map((it, index: number) => ({ ...it, index }));
+  const optionData: IndexedSearchOption[] = (props.optionData || []).map((it, index: number) => ({ ...it, index }));
 
   const searchInput = useRef<HTMLInputElement | null>(null);
   const isOnComposition = useRef(false);
   const [visible, setVisible] = useState(false);
-  const [mobileSearchResult, setMobileSearchResult] = useState([]);
+  const [mobileSearchResult, setMobileSearchResult] = useState<IndexedSearchOption[]>([]);
 
   const searchRealTime = (value: string) => {
     if (clicksearch === '1') {
@@ -115,8 +133,8 @@ const MobileSearch = props => {
               <div
                 className="searchBtn"
                 onClick={() => {
-                  if (searchInput.current.value.length < parseInt(min)) return;
-                  props.handleSearch(searchInput.current.value);
+                  if (searchInput.current!.value.length < parseInt(min)) return;
+                  props.handleSearch(searchInput.current!.value);
                 }}
               >
                 <Icon icon="search" className="Font18 textSecondary" />
@@ -133,7 +151,7 @@ const MobileSearch = props => {
                 placeholder={hint || _l('请选择')}
                 ref={searchInput}
                 onChange={() => {
-                  const value = searchInput.current.value.trim();
+                  const value = searchInput.current!.value.trim();
                   // if (!value) {
                   //   props.clearData();
                   //   return;
@@ -143,7 +161,7 @@ const MobileSearch = props => {
                 }}
                 onCompositionStart={() => (isOnComposition.current = true)}
                 onCompositionEnd={event => {
-                  const value = searchInput.current.value.trim();
+                  const value = searchInput.current!.value.trim();
 
                   if (event.type === 'compositionend') {
                     isOnComposition.current = false;

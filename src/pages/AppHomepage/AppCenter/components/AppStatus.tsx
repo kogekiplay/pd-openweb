@@ -18,13 +18,14 @@ const AppStatus = styled.div`
   padding: 0 10px;
   font-size: var(--font-xs);
   &.isOverdue {
-    background: var(--color-text-disabled);
+    background: var(--color-background-disabled);
+    color: var(--color-text-secondary);
   }
   &.fixed {
-    background: var(--color-calendar);
+    background: var(--color-error-solid);
   }
   &.isUpgrade {
-    background: var(--color-success);
+    background: var(--color-success-solid);
   }
   &.isNew {
     background-color: var(--color-background-inverse);

@@ -10,7 +10,9 @@ function RecordInfoForGallery(props) {
   const currentView = views.find(o => o.viewId === base.viewId) || {};
 
   const isGroup = _.get(currentView, 'advancedSetting.groupsetting');
-  const list = isGroup ? (gallery.find(o => o.key === rowKey) || {}).rows.map((o: RecordRow) => safeParse(o)) : gallery;
+  const list = isGroup
+    ? (gallery.find(o => o.key === rowKey)?.rows ?? []).map((o: RecordRow) => safeParse(o))
+    : gallery;
 
   const recordInfo = {
     visible: true,

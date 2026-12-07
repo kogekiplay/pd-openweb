@@ -7,10 +7,21 @@ import { getIconByType } from 'src/pages/widgetConfig/util';
 import ControlContent from './ControlContent';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function Control(props) {
+type LingualProps = {
+  app: { appId: string } & Record<string, ApiPayload>;
+  selectNode: { key: string; workSheetId: string } & Record<string, ApiPayload>;
+  translateData: ApiPayload;
+  comparisonLangId?: string;
+  comparisonLangData: ApiPayload;
+  onEditAppLang: (...args: ApiPayload[]) => void;
+  onSelectedKeys: (...args: ApiPayload[]) => void;
+  setExpandedKeys: (...args: ApiPayload[]) => void;
+};
+
+export default function Control(props: LingualProps) {
   const { app, selectNode, translateData, comparisonLangId, comparisonLangData, onEditAppLang } = props;
   const [loading, setLoading] = useState(true);
-  const [sheetInfo, setSheetInfo] = useState({});
+  const [sheetInfo, setSheetInfo] = useState<{ template?: { controls?: FormControl[] | undefined } | undefined }>({});
   const [searchValue, setSearchValue] = useState('');
   const scrollViewRef = useRef<any>(undefined);
 
@@ -36,21 +47,21 @@ export default function Control(props) {
   }
 
   const handlePositionControl = (c: FormControl) => {
-    const el = document.querySelector(`.navItem-${c.controlId}`);
+    const el = document.querySelector<HTMLElement>(`.navItem-${c.controlId}`);
     const className = 'highlight';
-    const highlightEl = el.querySelector('.itemName');
+    const highlightEl = el!.querySelector('.itemName')!;
     $(highlightEl)
       .addClass(className)
       .on('webkitAnimationEnd oAnimationEnd MSAnimationEnd animationend', function (this: HTMLElement) {
         $(this).removeClass(className);
       });
     if (scrollViewRef.current) {
-      scrollViewRef.current.scrollTo({ top: el.offsetTop });
+      scrollViewRef.current.scrollTo({ top: el!.offsetTop });
     }
   };
 
   const { template = {} } = sheetInfo;
-  const controls: FormControl[] = (template.controls || []).filter(c => !ALL_SYS.includes(c.controlId));
+  const controls: FormControl[] = (template.controls || []).filter(c => !ALL_SYS.includes(c.controlId!));
 
   const renderControlNav = (c: FormControl) => {
     const data = _.find(translateData, { correlationId: c.controlId, parentId: selectNode.workSheetId }) || {};
@@ -87,7 +98,7 @@ export default function Control(props) {
           )}
         </div>
         <ScrollView className="flex">
-          {controls.filter(c => c.controlName.includes(searchValue)).map(c => renderControlNav(c))}
+          {controls.filter(c => c.controlName!.includes(searchValue)).map(c => renderControlNav(c))}
         </ScrollView>
       </div>
       <ScrollView className="h100" ref={scrollViewRef}>

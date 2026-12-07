@@ -1,7 +1,7 @@
 import { Component } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Support } from 'ming-ui';
+import { Icon, Support } from 'ming-ui';
 import AdminTitle from 'src/pages/Admin/common/AdminTitle';
 import { navigateTo } from 'src/router/navigateTo';
 import { VersionProductType } from 'src/utils/enum';
@@ -67,7 +67,7 @@ export default class ExclusiveComp extends Component<any, any> {
           )}
         </div>
         <div className="refresh Hand Font20 mRight24 " onClick={this.onRefresh}>
-          <i className="icon-task-later textTertiary" />
+          <Icon icon="task-later" className="textTertiary" />
         </div>
         <Support text={_l('帮助')} type={2} href="https://help.mingdao.com/application/exclusive-computing-power" />
       </div>

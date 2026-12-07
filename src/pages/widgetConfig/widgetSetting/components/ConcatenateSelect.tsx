@@ -1,3 +1,13 @@
+interface ConcatenateProps {
+  data: FormControl;
+  onChange: (patch: Partial<FormControl>) => void;
+  allControls: FormControl[];
+  hideTitle?: boolean | undefined;
+  classNames?: string | undefined;
+  withSYS?: boolean | undefined;
+  placeholder?: string | undefined;
+}
+
 import { Fragment, useEffect, useRef, useState } from 'react';
 import cx from 'classnames';
 import { find, get } from 'lodash';
@@ -18,7 +28,7 @@ export default function Concatenate({
   classNames,
   withSYS = true,
   placeholder,
-}) {
+}: ConcatenateProps) {
   const $tagtextarea = useRef<TagTextarea | null | undefined>(null);
   const $settingContent = useRef<HTMLDivElement>(null);
   const { controlId, dataSource } = data;
@@ -29,7 +39,7 @@ export default function Concatenate({
     ? [...getConcatenateControls(allControls, data)]
     : [...SYSTEM_CONTROL, ...ROW_ID_CONTROL, ...getConcatenateControls(allControls, data)];
   useEffect(() => {
-    $tagtextarea.current.setValue(dataSource || '');
+    $tagtextarea.current!.setValue(dataSource || '');
   }, [controlId]);
   return (
     <Fragment>
@@ -85,12 +95,12 @@ export default function Concatenate({
                  所以不能把「点在输入框自己身上」算成 click away —— 那恰恰是打开它的
                  那一下。弹层内部的点击 useClickAway 本来就排除了（el.contains），
                  这里补上外层容器（同时包住输入框和弹层）。 */
-              onClickAway={e => {
+              onClickAway={(e: MouseEvent) => {
                 if ($settingContent.current && $settingContent.current.contains(e.target as Node)) return;
                 setVisible(false);
               }}
-              onClick={item => {
-                $tagtextarea.current.insertColumnTag(item.controlId);
+              onClick={(item: FormControl) => {
+                $tagtextarea.current!.insertColumnTag(item.controlId!);
               }}
             />
           )}

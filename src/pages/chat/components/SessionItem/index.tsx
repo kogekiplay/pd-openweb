@@ -4,6 +4,7 @@ import _ from 'lodash';
 import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import type { ChatSession } from '../../redux/types';
+import { parseDefaultGroupAvatarTone } from '../../utils/group';
 import prefetchChatPanel from '../../utils/prefetchChatPanel';
 import './index.less';
 
@@ -99,6 +100,18 @@ export default class SessionItem extends Component<any, any> {
     const { logo, isPost } = item;
 
     if (logo) {
+      const groupTone =
+        item.isGroup !== false
+          ? parseDefaultGroupAvatarTone(logo, item.groupId || item.value || item.id)
+          : null;
+      if (groupTone !== null) {
+        return (
+          <div
+            className={cx('ChatGroupDefaultAvatar', { isDiscussion: isPost === false })}
+            data-group-tone={groupTone}
+          />
+        );
+      }
       return <img src={logo} className={cx({ radius: isPost !== false })} draggable={false} />;
     } else {
       if (item.iconType === 'calendar') {

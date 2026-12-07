@@ -384,7 +384,7 @@ test('workflow push handles immediate alerts and retries lazy notifications', as
   let loads = 0;
   const { default: retain } = load<{ default: () => (() => void) | undefined }>(
     'src/pages/Mobile/components/socket/workflowPushSoket.ts', {
-      'src/pages/workflow/WorkflowSettings/enum': { PUSH_TYPE: { ALERT: 1, NOTIFICATION: 7 } },
+      'src/pages/workflow/socket/pushType': require('../src/pages/workflow/socket/pushType.ts'),
       'src/utils/common': { equalToLocalPushUniqueId: (id: string) => id === 'active' },
       'src/utils/project': { compatibleMDJS: (_method: string, _message: object, fallback: () => void) => fallback() },
       './retainSocketEvent': require('../src/pages/Mobile/components/socket/retainSocketEvent.ts'),

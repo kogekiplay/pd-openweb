@@ -7,6 +7,8 @@ import { View } from 'src/pages/customPage/components/editWidget/view/Preview';
 import type { RootState } from 'src/redux/types';
 
 const emptyArray: never[] = [];
+type RefreshKey = `refresh-${string}`;
+const refreshOwners = new Map<RefreshKey, Set<() => void>>();
 
 function ViewContent(props: {
   setting: { id?: string; tabId?: string; config?: { objectId?: string } };
@@ -22,42 +24,52 @@ function ViewContent(props: {
 
   useEffect(() => {
     const customPageContent = document.querySelector('#componentsWrap');
-
-    if (!customPageContent) {
-      setVisible(true);
-      return undefined;
-    }
-
-    const view = customPageContent.querySelector(`.widgetContent .view-${setting.id}`);
+    const view = customPageContent?.querySelector(`.widgetContent .view-${setting.id}`);
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+    let active = true;
 
     const checkVisible = () => {
-      if (!view) {
+      if (refreshTimer !== undefined) return;
+      if (!customPageContent || !view) {
         setVisible(true);
         return;
       }
 
-      if (!visible) {
-        const pageRect = customPageContent.getBoundingClientRect();
-        const rect = view.getBoundingClientRect();
-        const value = rect.top <= pageRect.bottom;
-        value && setVisible(true);
-      }
+      const pageRect = customPageContent.getBoundingClientRect();
+      const rect = view.getBoundingClientRect();
+      if (rect.top <= pageRect.bottom) setVisible(true);
     };
 
-    customPageContent.addEventListener('scroll', checkVisible, false);
+    customPageContent?.addEventListener('scroll', checkVisible, false);
     checkVisible();
-    window[`refresh-${objectId}`] = () => {
+    const refreshKey: RefreshKey = `refresh-${objectId}`;
+    const host = window as Window & Partial<Record<RefreshKey, () => void>>;
+    const owners = refreshOwners.get(refreshKey) ?? new Set<() => void>();
+    const refresh = () => {
+      if (!active) return;
+      clearTimeout(refreshTimer);
       setVisible(false);
-      setTimeout(() => {
+      refreshTimer = setTimeout(() => {
+        refreshTimer = undefined;
         setVisible(true);
       }, 100);
     };
+    owners.add(refresh);
+    refreshOwners.set(refreshKey, owners);
+    host[refreshKey] = refresh;
 
     return () => {
-      customPageContent.removeEventListener('scroll', checkVisible, false);
-      delete window[`refresh-${objectId}`];
+      active = false;
+      clearTimeout(refreshTimer);
+      customPageContent?.removeEventListener('scroll', checkVisible, false);
+      owners.delete(refresh);
+      if (!owners.size) refreshOwners.delete(refreshKey);
+      if (host[refreshKey] !== refresh) return;
+      const previous = Array.from(owners).at(-1);
+      if (previous) host[refreshKey] = previous;
+      else delete host[refreshKey];
     };
-  }, []);
+  }, [objectId, setting.id]);
 
   if (
     !_.get(window, 'shareState.shareId') &&

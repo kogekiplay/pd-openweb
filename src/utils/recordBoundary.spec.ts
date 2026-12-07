@@ -10,11 +10,18 @@ interface RelatedRecord {
   isNew?: boolean;
   count?: number;
 }
-interface RecordHelpers {
+type ChildRow = { rowid?: string };
+
+interface RecordReadHelpers {
+  filterEmptyChildTableRows<T extends ChildRow>(rows?: T[]): T[];
+  getNewRecordPageUrl(ids: { appId?: string; worksheetId?: string; viewId?: string }): string;
+  getRelateRecordCountFromValue(value?: unknown, propsCount?: number): number;
+}
+
+interface RecordHelpers extends RecordReadHelpers {
   getRecordColorConfig(view?: {
     advancedSetting?: Record<string, string>;
   }): { controlId: string; colorItems: string[] | ''; showLine: boolean; showBg: boolean } | '' | undefined;
-  getRelateRecordCountFromValue(value?: unknown, propsCount?: number): number;
   formatRecordToRelateRecord(
     controls: Array<{ attribute?: number; controlId: string; type?: number }>,
     rows?: Array<{ rowid?: string; [key: string]: unknown }>,
@@ -31,6 +38,23 @@ interface RecordHelpers {
     defaultRelated?: { relateSheetControlId?: string; value?: unknown },
   ): { formdata: Array<{ controlId: string; value?: unknown }>; relateRecordData: Record<string, unknown> };
 }
+const quietConsole = { error: () => undefined, log: () => undefined };
+
+function loadReadHelpers(): RecordReadHelpers {
+  const target = { exports: {} };
+  const { code } = transformFileSync(path.join(__dirname, 'recordRead.ts'), {
+    babelrc: false,
+    plugins: ['@babel/plugin-transform-modules-commonjs'],
+  });
+  new Function('module', 'exports', 'require', 'console', code)(target, target.exports, (name: string) => {
+    if (name === './common') return { pathCompletion: (value: string) => value };
+    if (name === './recordValueBoundary') return loadBoundary();
+    if (name === 'lodash') return require(name);
+    throw new Error(`Unexpected record reader dependency ${name}`);
+  }, quietConsole);
+  return target.exports as RecordReadHelpers;
+}
+
 function loadBoundary(): unknown {
   const target: { exports: unknown } = { exports: {} };
   const { code } = transformFileSync(path.join(__dirname, 'recordValueBoundary.ts'), {
@@ -90,7 +114,7 @@ function loadTarget(): RecordHelpers {
         };
       throw new Error(`Unexpected record dependency ${name}`);
     },
-    { error: () => undefined, log: () => undefined },
+    quietConsole,
   );
   return moduleLike.exports as RecordHelpers;
 }
@@ -104,11 +128,47 @@ testGlobal['safeParse'] = (value: unknown, defaultValue: unknown = {}) => {
 };
 testGlobal['_l'] = (value: string) => value;
 const helpers = loadTarget();
-assert.equal(helpers.getRelateRecordCountFromValue('[{"count":3}]', 9), 3);
-assert.equal(helpers.getRelateRecordCountFromValue('', 9), 0);
-assert.equal(helpers.getRelateRecordCountFromValue('bad-json', 9), 9);
-assert.equal(helpers.getRelateRecordCountFromValue('[{"count":3}]', 9), 3);
-assert.equal(helpers.getRelateRecordCountFromValue('deleteRowIds:["x"]', 9), 0);
+require('node:test').test('lightweight record readers preserve the legacy behavior at each boundary', () => {
+  const recordRead = loadReadHelpers();
+  const kept = [{ rowid: 'id' }, { rowid: '' }, {}];
+  const rows = [{ rowid: 'empty1' }, ...kept, { rowid: 'empty' }];
+  const malformedRows = [{ rowid: 'id' }, { rowid: 42 }] as unknown as ChildRow[];
+  const rowCases: [ChildRow[] | undefined, ChildRow[]][] = [[rows, kept], [undefined, []], [malformedRows, []]];
+  for (const [input, expected] of rowCases) {
+    const legacy = helpers.filterEmptyChildTableRows(input);
+    const lightweight = recordRead.filterEmptyChildTableRows(input);
+    assert.deepEqual(legacy, expected);
+    assert.deepEqual(lightweight, legacy);
+    for (const [index, row] of lightweight.entries()) assert.equal(row, expected[index]);
+  }
+
+  const urlCases = [
+    [{ appId: 'app', worksheetId: 'sheet', viewId: 'view' }, '/app/app/newrecord/sheet/view/'],
+    [{ appId: 'app', worksheetId: 'sheet' }, '/app/app/newrecord/sheet/undefined/'],
+    [{ appId: 'app', worksheetId: 'sheet', viewId: '' }, '/app/app/newrecord/sheet//'],
+  ] as const;
+  for (const [ids, expected] of urlCases) {
+    const legacy = helpers.getNewRecordPageUrl(ids);
+    assert.equal(legacy, expected);
+    assert.equal(recordRead.getNewRecordPageUrl(ids), legacy);
+  }
+
+  const countCases = [
+    ['[{"count":3}]', 9, 3],
+    ['[{"count":0}]', 9, 0],
+    ['[{"sid":"a"},{"sid":"b"}]', undefined, 2],
+    ['[{"sid":"a"}]', 0, 0],
+    ['', 9, 0],
+    ['bad-json', 9, 9],
+    ['bad-json', undefined, 0],
+    ['deleteRowIds:["x"]', 9, 0],
+  ] as const;
+  for (const [value, fallback, expected] of countCases) {
+    const legacy = helpers.getRelateRecordCountFromValue(value, fallback);
+    assert.equal(legacy, expected);
+    assert.equal(recordRead.getRelateRecordCountFromValue(value, fallback), legacy);
+  }
+});
 const controls = [{ controlId: 'title', attribute: 1, type: 2 }];
 const relationRows = helpers.formatRecordToRelateRecord(
   controls,

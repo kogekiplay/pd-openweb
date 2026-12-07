@@ -1,6 +1,7 @@
 import { Component, Fragment } from 'react';
 import { connect } from 'react-redux';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import LoadDiv from 'ming-ui/components/LoadDiv';
@@ -106,7 +107,7 @@ class WorkflowSettings extends Component<WorkflowSettingsProps, WorkflowSettings
             <div className="workflowSettingsHeader flexRow">
               <Tooltip title={_l('返回')} placement="bottomRight">
                 <div className="workflowReturn" onClick={this.back}>
-                  <i className="icon-backspace" />
+                  <Icon icon="backspace" />
                 </div>
               </Tooltip>
             </div>
@@ -127,7 +128,7 @@ class WorkflowSettings extends Component<WorkflowSettingsProps, WorkflowSettings
           <div className="workflowSettingsHeader flexRow">
             <Tooltip title={_l('返回')} placement="bottomRight">
               <div className="workflowReturn" onClick={this.back}>
-                <i className="icon-backspace" />
+                <Icon icon="backspace" />
               </div>
             </Tooltip>
           </div>

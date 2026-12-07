@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { PUSH_LIST, PUSH_TYPE } from '../../enum';
 import { CreateNode, NodeOperate } from '../components';
 
@@ -31,7 +32,7 @@ export default class Push extends Component<PushProps> {
     if (item.pushType && item.isException) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('节点配置有误')}
         </div>
       );
@@ -60,10 +61,10 @@ export default class Push extends Component<PushProps> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i
+              <Icon
+                icon={item.pushType === PUSH_TYPE.AUDIO ? 'volume_up' : 'interface_push'}
                 className={cx(
                   'workflowAvatar',
-                  item.pushType === PUSH_TYPE.AUDIO ? 'icon-volume_up' : 'icon-interface_push',
                   item.pushType !== PUSH_TYPE.AUDIO || (item.pushType === PUSH_TYPE.AUDIO && item.openMode !== 0)
                     ? 'BGBlue'
                     : 'BGGray',

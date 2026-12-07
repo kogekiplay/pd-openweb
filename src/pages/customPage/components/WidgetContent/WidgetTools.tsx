@@ -12,7 +12,18 @@ import { componentCountLimit } from '../../util';
 
 const Tools = lazy(() => import('./Tools'));
 
-const WidgetTools = props => {
+type WidgetToolsProps = {
+  ids: { appId: string; worksheetId: string };
+  enumType: string;
+  layoutType: string;
+  widget: ApiPayload;
+  editable?: boolean;
+  delWidget: (widget: ApiPayload) => void;
+  delTabsWidget: (widget: ApiPayload) => void;
+  delWidgetTab: (result: ApiPayload) => void;
+} & Record<string, ApiPayload>;
+
+const WidgetTools = (props: WidgetToolsProps) => {
   const {
     ids,
     enumType,
@@ -41,7 +52,10 @@ const WidgetTools = props => {
   const [isEdit, setEdit] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleToolClick = (clickType, { widget, result }) => {
+  const handleToolClick = (
+    clickType: string,
+    { widget, result }: { widget: WidgetToolsProps['widget']; result: ApiPayload },
+  ) => {
     switch (clickType) {
       case 'setting':
         if (containerWidgets[enumType] || ['image', 'richText'].includes(enumType)) {
@@ -117,7 +131,7 @@ const WidgetTools = props => {
             widget,
             button: update(widget.button, {
               mobileCount: {
-                $apply: item => {
+                $apply: (item: number) => {
                   // 图形按钮，上下结构
                   if (btnType === 2 && direction === 1) {
                     return item === 4 ? 1 : item + 1;
@@ -180,7 +194,7 @@ const WidgetTools = props => {
             layoutType={layoutType}
             titleVisible={titleVisible}
             allComponents={allComponents}
-            handleToolClick={(clickType, result) => handleToolClick(clickType, { widget, result })}
+            handleToolClick={(clickType: string, result: ApiPayload) => handleToolClick(clickType, { widget, result })}
             updatePageInfo={updatePageInfo}
             getChartData={getChartData}
             setChartData={setChartData}

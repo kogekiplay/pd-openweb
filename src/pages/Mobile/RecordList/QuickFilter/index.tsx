@@ -101,8 +101,6 @@ const SavedItem = styled.div`
   border-radius: var(--radius-pill);
   max-width: 200px;
   -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
   user-select: none;
   background-color: var(--color-background-secondary);
   word-break: break-all;

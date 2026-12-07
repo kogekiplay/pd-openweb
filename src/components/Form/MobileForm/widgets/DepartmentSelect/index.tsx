@@ -1,3 +1,15 @@
+import type { FormControl, SelectedEntityValue } from 'src/utils/controlTypes';
+
+interface DepartmentSelectProps extends FormControl {
+  advancedSetting?: FormControl['advancedSetting'] & { departrangetype?: string; allpath?: string };
+  projectId?: string | undefined;
+  disabled?: boolean | undefined;
+  formDisabled?: boolean | undefined;
+  formData?: FormControl[] | undefined;
+  masterData?: Parameters<typeof dealUserRange>[2];
+  onChange?: ((value: string) => void) | undefined;
+}
+
 import { Fragment, memo, useMemo, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -7,7 +19,7 @@ import SelectUser from 'mobile/components/SelectUser';
 import DisabledDepartmentAndRoleName from 'src/components/DisabledDepartmentAndRoleName';
 import { dealRenderValue, dealUserRange } from '../../../core/utils';
 
-function DepartmentSelect(props) {
+function DepartmentSelect(props: DepartmentSelectProps) {
   const {
     projectId,
     disabled,
@@ -20,7 +32,7 @@ function DepartmentSelect(props) {
     value,
     onChange = () => {},
   } = props;
-  const rawDepartments = useMemo(() => safeParse(value || '[]', 'array'), [value]);
+  const rawDepartments = useMemo<SelectedEntityValue[]>(() => safeParse(value || '[]', 'array'), [value]);
   const selectDepartments = useMemo(
     () => dealRenderValue(rawDepartments, advancedSetting),
     [rawDepartments, advancedSetting],
@@ -42,7 +54,7 @@ function DepartmentSelect(props) {
     setShowSelectDepartment(true);
   };
 
-  const onSave = data => {
+  const onSave = (data: SelectedEntityValue[]) => {
     const lastIds = _.sortedUniq(rawDepartments.map(l => l.departmentId));
     const newIds = _.sortedUniq(data.map(l => l.departmentId));
 
@@ -53,7 +65,7 @@ function DepartmentSelect(props) {
     onChange(JSON.stringify(newData));
   };
 
-  const removeDepartment = departmentId => {
+  const removeDepartment = (departmentId?: string) => {
     const newValue = departmentId
       ? rawDepartments.filter(item => item.departmentId !== departmentId)
       : rawDepartments.filter(i => !i.isDelete);
@@ -61,7 +73,7 @@ function DepartmentSelect(props) {
     onChange(JSON.stringify(newValue));
   };
 
-  const renderItem = item => {
+  const renderItem = (item: SelectedEntityValue) => {
     return (
       <span key={item.departmentId} className="customFormCapsule">
         {item.disabled ? (
@@ -69,7 +81,7 @@ function DepartmentSelect(props) {
         ) : (
           item.departmentName
         )}
-        {item.deleteCount > 1 && <span className="textPrimary mLeft5">{item.deleteCount}</span>}
+        {item.deleteCount! > 1 && <span className="textPrimary mLeft5">{item.deleteCount}</span>}
 
         {!isUnique && !disabled && (
           <Icon icon="minus-square" className="capsuleDel" onClick={() => removeDepartment(item.departmentId)} />
@@ -90,7 +102,7 @@ function DepartmentSelect(props) {
       {isUnique ? (
         <div className="flexRow alignItemsCenter" style={{ width: '100%' }}>
           {hasSelectedDepartments ? (
-            <div className="flex">{renderItem(firstSelectedDepartment)}</div>
+            <div className="flex">{renderItem(firstSelectedDepartment!)}</div>
           ) : (
             <div className="flex textDisabled">{_l('请选择')}</div>
           )}

@@ -12,14 +12,7 @@ const SheetTabWrap = styled.div`
   padding: ${props => (props.disabled ? '' : '0 20px')};
   height: 36px;
   border-bottom: 1px solid var(--color-border-secondary);
-  display: -webkit-box;
-  display: -moz-box;
-  display: -ms-flexbox;
-  display: -webkit-flex;
   display: flex;
-  -webkit-flex-align: center;
-  -ms-flex-align: center;
-  -webkit-align-items: center;
   align-items: center;
   .workSheetViewsWrapper {
     width: 100%;

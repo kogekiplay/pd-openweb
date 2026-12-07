@@ -25,7 +25,7 @@ interface SyncSource extends SandboxAppSource<{ worksheetId: string; count: numb
 
 const MODAL_STYLES = {
   container: {
-    maxHeight: 'calc(100vh - 64px)',
+    maxHeight: 'calc(100dvh - 64px)',
     overflow: 'hidden',
   },
 };
@@ -48,6 +48,7 @@ const SettingsHeader = styled.div`
 
 const SettingsScroll = styled.div`
   max-height: calc(100vh - 320px);
+  max-height: calc(100dvh - 320px);
   margin: 0 -24px;
   padding: 0 var(--space-6);
   overflow-x: hidden;

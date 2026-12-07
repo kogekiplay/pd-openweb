@@ -1,3 +1,17 @@
+interface DisplayView {
+  name?: string | undefined;
+  viewId?: string | undefined;
+  worksheetId?: string | undefined;
+  viewType?: keyof typeof VIEW_DISPLAY_TYPE | undefined;
+  advancedSetting?: { showhide?: string | undefined } | undefined;
+}
+interface ViewItemProps {
+  item: DisplayView;
+  list?: DisplayView[] | undefined;
+  updateViewName: (item: DisplayView) => void;
+  [key: string]: any;
+}
+
 import { Component } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -18,11 +32,11 @@ export interface ItemState {
   isEdit: boolean;
 }
 
-export default class Item extends Component<any, ItemState> {
+export default class Item extends Component<ViewItemProps, ItemState> {
   static defaultProps = {
     item: {},
   };
-  constructor(props) {
+  constructor(props: ViewItemProps) {
     super(props);
     this.state = {
       visible: false,
@@ -31,7 +45,7 @@ export default class Item extends Component<any, ItemState> {
   }
   isDelCustomize = () => {
     const { item } = this.props;
-    const isCustomize = ['customize'].includes(VIEW_DISPLAY_TYPE[item.viewType]);
+    const isCustomize = ['customize'].includes(VIEW_DISPLAY_TYPE[item.viewType!]);
     return isCustomize && !_.get(item, 'pluginInfo.id');
   };
 
@@ -58,7 +72,7 @@ export default class Item extends Component<any, ItemState> {
       <SettingMenu
         {...this.props}
         changeViewType={true}
-        onChangeHidden={showhiden => {
+        onChangeHidden={(showhiden: string) => {
           this.setState({ visible: false });
           updateAdvancedSetting({
             ...item,
@@ -69,24 +83,24 @@ export default class Item extends Component<any, ItemState> {
             editAdKeys: ['showhide'],
           });
           if (showhiden.search(/hide|hpc/g) > -1) {
-            let showList = list.filter(l => {
+            let showList = list!.filter(l => {
               return (
                 l.viewId !== item.viewId &&
                 _.get(l, 'advancedSetting.showhide') &&
-                _.get(l, 'advancedSetting.showhide').search(/hide|hpc/g) === -1
+                _.get(l, 'advancedSetting.showhide')!.search(/hide|hpc/g) === -1
               );
             });
 
             if (showList.length === 0) return;
-            navigateTo(getNavigateUrl(showList[0]));
+            navigateTo(getNavigateUrl(showList[0]!));
           }
         }}
         handleClose={() => this.setState({ visible: false })}
       />
     );
   };
-  handleSaveName = event => {
-    const value = event.target.value.trim();
+  handleSaveName = (event: { target: EventTarget | null }) => {
+    const value = (event.target as HTMLInputElement).value.trim();
     const { item } = this.props;
     const { name } = item;
 
@@ -118,7 +132,7 @@ export default class Item extends Component<any, ItemState> {
         })}
         style={
           _.get(item, 'advancedSetting.showhide') &&
-          _.get(item, 'advancedSetting.showhide').search(/hide|hpc/g) !== -1 &&
+          _.get(item, 'advancedSetting.showhide')!.search(/hide|hpc/g) !== -1 &&
           !fixed
             ? { display: 'none' }
             : {}

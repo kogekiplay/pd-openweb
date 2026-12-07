@@ -30,8 +30,11 @@ import syncField4 from './img/syncField4.png';
 import syncField5 from './img/syncField5.png';
 import './style.less';
 
-export default class WorkwxSyncCourse extends React.Component<any, any> {
-  constructor(props) {
+type WorkwxSyncCourseProps = { match: { params: { projectId?: string; apkId?: string } } };
+type WorkwxSyncCourseState = { loading: boolean; domainName?: string; scanUrl: string };
+
+export default class WorkwxSyncCourse extends React.Component<WorkwxSyncCourseProps, WorkwxSyncCourseState> {
+  constructor(props: WorkwxSyncCourseProps) {
     super(props);
     this.state = {
       scanUrl: '',
@@ -60,8 +63,8 @@ export default class WorkwxSyncCourse extends React.Component<any, any> {
 
         if (['scanWorkwx', 'syncField'].includes(hash)) {
           setTimeout(() => {
-            const el = document.querySelector(`.${hash}`) || {};
-            document.querySelector('html').scrollTop = el.offsetTop;
+            const el = (document.querySelector(`.${hash}`) || {}) as { offsetTop: number };
+            document.querySelector('html')!.scrollTop = el.offsetTop;
           }, 0);
         }
       } else {
@@ -72,7 +75,7 @@ export default class WorkwxSyncCourse extends React.Component<any, any> {
     });
   }
 
-  override shouldComponentUpdate(_nextProps, nextState) {
+  override shouldComponentUpdate(_nextProps: WorkwxSyncCourseProps, nextState: WorkwxSyncCourseState) {
     return compareProps(this.state, nextState);
   }
 
@@ -146,7 +149,10 @@ export default class WorkwxSyncCourse extends React.Component<any, any> {
 
   renderDing = () => {
     const { domainName } = this.state;
-    const homeUrl = getIntegrationHomeUrl({ projectId: this.props.match?.params?.projectId, integrationType: 3 });
+    const homeUrl = getIntegrationHomeUrl({
+      projectId: this.props.match?.params?.projectId as string,
+      integrationType: 3,
+    });
     const url = encodeURIComponent(pathCompletion(`/dashboard`));
     // 图片加载需要时间，固定高度能让 hash 定位到指定的位置
     return (

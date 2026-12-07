@@ -61,13 +61,13 @@ const PopupWrap = styled(Popup)`
       color: var(--color-text-secondary);
     }
     /* 主按钮要跟应用主题，不能用 --color-info（那是写死的信息蓝，不跟主题）。
-       同组的 .delete 用 --color-error 是对的：那是语义色。 */
+       同组的 .delete 用 --color-error-solid 保证白字对比度达标。 */
     .primary {
       background-color: var(--color-primary-solid) !important;
-      color: var(--color-white);
+      color: var(--color-on-primary);
     }
     .delete {
-      background-color: var(--color-error) !important;
+      background-color: var(--color-error-solid) !important;
       color: var(--color-white);
     }
   }

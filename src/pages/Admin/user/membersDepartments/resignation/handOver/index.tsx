@@ -12,6 +12,9 @@ import SearchInput from '../SearchInput';
 import Detail from './detail';
 import './style.less';
 
+type HandOverProps = { activeTab?: string; level?: number; projectId: string } & Record<string, ApiPayload>;
+type TransferUser = { department?: string; job?: string; accountId?: string; avatar?: string; fullname?: string; name?: string };
+
 export default class HandOver extends React.Component<any, any> {
   declare ajax: ApiResult | undefined;
 
@@ -26,7 +29,7 @@ export default class HandOver extends React.Component<any, any> {
     keywords: '',
   };
 
-  constructor(props) {
+  constructor(props: HandOverProps) {
     super(props);
 
     this.state = {
@@ -44,9 +47,9 @@ export default class HandOver extends React.Component<any, any> {
     this.fetchList();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: HandOverProps) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.activeTab !== prevProps.activeTab || this.props.level !== prevProps.level) {
+      if ((this.props as HandOverProps).activeTab !== prevProps.activeTab || (this.props as HandOverProps).level !== prevProps.level) {
         this.setState(
           {
             pageIndex: 1,
@@ -100,14 +103,14 @@ export default class HandOver extends React.Component<any, any> {
     );
   }
 
-  renderUser(user) {
+  renderUser(user: TransferUser) {
     return (
       <React.Fragment>
         <UserHead
           className="mRight10 InlineBlock TxtMiddle"
           user={{ ...user, userHead: user.avatar }}
           size={30}
-          projectId={this.props.projectId}
+          projectId={(this.props as HandOverProps).projectId}
         />
 
         {user.accountId ? (
@@ -139,7 +142,7 @@ export default class HandOver extends React.Component<any, any> {
     if (isLoading) {
       return (
         <div>
-          <div colSpan="5">
+          <div {...({ colSpan: "5" } as React.HTMLAttributes<HTMLDivElement>)}>
             <LoadDiv className="mTop10" />
           </div>
         </div>
@@ -236,8 +239,8 @@ export default class HandOver extends React.Component<any, any> {
     return (
       <Detail
         projectId={projectId}
-        user={this.state.selectAccount}
-        returnCallback={isReload => {
+        user={(this.state as { selectAccount: TransferUser | null }).selectAccount}
+        returnCallback={(isReload: boolean) => {
           this.setState({ selectAccount: null });
           if (isReload) this.fetchList();
         }}

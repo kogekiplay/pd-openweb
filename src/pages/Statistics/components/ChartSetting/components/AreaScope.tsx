@@ -21,7 +21,7 @@ const area = [
 const particularlyCity = ['110000', '120000', '310000', '500000', '810000', '820000'];
 
 export default class extends Component<any, any> {
-  constructor(props) {
+  constructor(props: Record<string, ApiPayload>) {
     super(props);
   }
   filterArea = () => {
@@ -30,12 +30,12 @@ export default class extends Component<any, any> {
 
     // 全国
     if (type === 19) {
-      return area.filter(item => ![2, 3].includes(item.value));
+      return area.filter(item => ![2, 3].includes(item.value as number));
     }
 
     // 全国-省
     if (type === 23) {
-      return area.filter(item => ![3].includes(item.value));
+      return area.filter(item => ![3].includes(item.value as number));
     }
 
     // 全国-省-市
@@ -45,8 +45,8 @@ export default class extends Component<any, any> {
 
     return area;
   };
-  handleChangeParticleSizeType = value => {
-    this.props.onChangeCurrentReport(
+  handleChangeParticleSizeType = (value: number) => {
+    (this.props as { onChangeCurrentReport: (patch: object, ...args: ApiPayload[]) => void }).onChangeCurrentReport(
       {
         country: {
           filterCode: '',
@@ -57,25 +57,25 @@ export default class extends Component<any, any> {
       value ? false : true,
     );
   };
-  handleChangeFilterCode = data => {
+  handleChangeFilterCode = (data: Array<{ name: string; code: string; id: string } & Record<string, ApiPayload>>) => {
     const { country, style } = this.props;
     const last = data[data.length - 1];
 
-    if (country.particleSizeType - 1 !== data.length && !particularlyCity.includes(last.id)) {
+    if (country.particleSizeType - 1 !== data.length && !particularlyCity.includes(last!.id)) {
       return;
     }
 
-    this.props.onChangeCurrentReport(
+    (this.props as { onChangeCurrentReport: (patch: object, ...args: ApiPayload[]) => void }).onChangeCurrentReport(
       {
         country: {
           ...country,
-          filterCode: last.id,
+          filterCode: last!.id,
           filterCodeName: data.map(item => item.name).join('/'),
-          particleSizeType: particularlyCity.includes(last.id) ? 3 : country.particleSizeType,
+          particleSizeType: particularlyCity.includes(last!.id) ? 3 : country.particleSizeType,
         },
         style: {
           ...style,
-          isDrillDownLayer: particularlyCity.includes(last.id) ? false : !style.isDrillDownLayer,
+          isDrillDownLayer: particularlyCity.includes(last!.id) ? false : !style.isDrillDownLayer,
         },
       },
       true,

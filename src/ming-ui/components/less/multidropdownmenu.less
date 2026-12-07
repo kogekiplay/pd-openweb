@@ -72,6 +72,11 @@
         color: var(--color-text-tertiary);
         cursor: pointer;
         outline: none;
+        &:focus-visible {
+          outline: 2px solid var(--color-primary-focus-outer);
+          outline-offset: 2px;
+          border-radius: var(--radius-xs);
+        }
       }
 
       input {

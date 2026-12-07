@@ -12,6 +12,8 @@
 
 .bottomProcessTabs {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   .adm-tabs-tab-line {
     display: none;
   }
@@ -114,7 +116,7 @@
   }
   .batchApprovalFooter {
     display: flex;
-    padding: 17px 13px;
+    padding: 17px max(13px, env(safe-area-inset-right, 0px)) 17px max(13px, env(safe-area-inset-left, 0px));
     padding-bottom: calc(~'17px + env(safe-area-inset-bottom, 0px)');
     font-weight: 700;
     box-shadow: var(--shadow-lg);
@@ -169,7 +171,7 @@
     border-radius: 50%;
     background-color: var(--color-background-primary);
     position: fixed;
-    right: 20px;
+    right: max(20px, env(safe-area-inset-right, 0px));
     bottom: calc(70px + env(safe-area-inset-bottom, 0px));
     z-index: 99;
     box-shadow: var(--shadow-lg);

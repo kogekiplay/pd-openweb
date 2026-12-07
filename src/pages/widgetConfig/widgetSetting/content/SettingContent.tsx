@@ -1,3 +1,12 @@
+import type { ComponentProps, ComponentType, ReactNode } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
+
+interface SettingContentProps {
+  data?: FormControl | undefined;
+  from?: string | undefined;
+  [key: string]: any;
+}
+
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { CaretRightOutlined } from '@ant-design/icons';
 import { Collapse } from 'antd';
@@ -20,15 +29,15 @@ const collapseComponents = {
   WidgetMobile: lazy(() => import('../components/WidgetMobile')),
 };
 
-export default function SettingContent(props) {
+export default function SettingContent(props: SettingContentProps) {
   const { data: { controlId } = {}, from } = props;
-  const [expandKeys, setExpandKeys] = useState([]);
+  const [expandKeys, setExpandKeys] = useState<string[]>([]);
 
   const getPanelData = () => {
-    const defaultItems = [];
+    const defaultItems: ((typeof EXPAND_ITEMS)[number] & { children: ReactNode })[] = [];
     EXPAND_ITEMS.forEach(item => {
       if (supportSettingCollapse(props, item.key)) {
-        const Widget = collapseComponents[item.name];
+        const Widget = collapseComponents[item.name as keyof typeof collapseComponents] as unknown as ComponentType<SettingContentProps>;
         if (!Widget) return;
 
         defaultItems.push({
@@ -52,8 +61,8 @@ export default function SettingContent(props) {
     <SettingCollapseWrap
       bordered={false}
       activeKey={expandKeys}
-      expandIcon={({ isActive }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
-      onChange={value => {
+      expandIcon={({ isActive }: { isActive: boolean }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
+      onChange={(value: string[]) => {
         setExpandKeys(value);
       }}
     >
@@ -62,7 +71,7 @@ export default function SettingContent(props) {
           <Panel
             header={item.label}
             key={item.key}
-            {...(item.key === 'base' && from !== 'subList' ? { extra: <WorksheetReference {...props} /> } : {})}
+            {...(item.key === 'base' && from !== 'subList' ? { extra: <WorksheetReference {...(props as ComponentProps<typeof WorksheetReference>)} /> } : {})}
           >
             {item.children}
           </Panel>

@@ -12,6 +12,7 @@ const Box = styled.div`
   display: flex;
   flex-direction: column;
   height: min(550px, calc(100vh - 240px));
+  height: min(550px, calc(100dvh - 240px));
   gap: var(--space-3);
   .userList {
     flex: 1;

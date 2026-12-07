@@ -2,19 +2,19 @@ import _ from 'lodash';
 import { DEFAULT_CONFIG, WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export function getControlTypeInfo(type) {
+export function getControlTypeInfo(type: number) {
   const key = _.findKey(WIDGETS_TO_API_TYPE_ENUM, o => o === type);
-  return DEFAULT_CONFIG[key] || {};
+  return DEFAULT_CONFIG[key as keyof typeof DEFAULT_CONFIG] || {};
 }
 
-export function isBothWayRelate(control, sourceWorksheet) {
+export function isBothWayRelate(control: FormControl, sourceWorksheet: { controls?: FormControl[] | undefined }) {
   const sourceControls: FormControl[] = sourceWorksheet.controls || [];
 
   if (
     !control.dataSource ||
     !control.sourceControlId ||
     !sourceControls.find(l => l.controlId === control.sourceControlId) ||
-    ![29, 34].includes(control.type)
+    ![29, 34].includes(control.type!)
   ) {
     return false;
   }
@@ -22,14 +22,14 @@ export function isBothWayRelate(control, sourceWorksheet) {
   return true;
 }
 
-export function createLabelOption(control: FormControl, sourceWorksheet) {
+export function createLabelOption(control: FormControl, sourceWorksheet: { controls?: FormControl[] | undefined }) {
   const texts = ['', '1'];
 
   texts[1] = control.enumDefault === 1 ? '1' : 'N';
   if (isBothWayRelate(control, sourceWorksheet)) {
     const sourceControls: FormControl[] = sourceWorksheet.controls || [];
     const sourceControl = sourceControls.find(l => l.controlId === control.sourceControlId);
-    texts[0] = sourceControl.enumDefault === 1 ? '1' : 'N';
+    texts[0] = sourceControl!.enumDefault === 1 ? '1' : 'N';
   }
 
   return [
