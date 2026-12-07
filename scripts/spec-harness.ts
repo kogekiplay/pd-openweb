@@ -40,11 +40,17 @@ const fs: typeof import('node:fs') = require('fs');
 const path: typeof import('node:path') = require('path');
 const Module: typeof import('node:module') = require('module');
 const { serialize }: typeof import('node:v8') = require('node:v8');
-const babel: typeof import('@babel/core') = require('@babel/core');
+const { createHash, randomBytes }: typeof import('node:crypto') = require('node:crypto');
 const realParser: typeof import('@babel/parser') = require('@babel/parser');
 
 const ROOT = path.resolve(__dirname, '..');
 const EXTS = ['', '.ts', '.tsx', '.js', '.jsx'];
+const BABEL_CACHE_DIR = path.join(ROOT, 'node_modules/.cache/openweb-spec-babel');
+
+let babel: typeof import('@babel/core') | undefined;
+function getBabel(): typeof import('@babel/core') {
+  return (babel ??= require('@babel/core'));
+}
 
 /** Resolve `base` to a real file, trying bare, then each extension, then index.*. */
 function resolveFile(base: string): string | null {
@@ -138,15 +144,105 @@ function cacheableOptions(value: unknown, parents = new Set<object>()): boolean 
   return valid;
 }
 
-function compileSource(source: string, opts: InputOptions): FileResult | null {
+const diskCacheExcludedOptions = new Set(['ignore', 'only', 'exclude', 'include', 'test', 'overrides', 'env', 'extends']);
+
+function hasDiskCacheExcludedOption(value: unknown): boolean {
+  return value !== null && typeof value === 'object' && Object.entries(value).some(([key, option]) =>
+    diskCacheExcludedOptions.has(key) || hasDiskCacheExcludedOption(option),
+  );
+}
+
+function builtinBabelItem(item: unknown): boolean {
+  const name = Array.isArray(item) ? item[0] : item;
+  return typeof name === 'string' && /^@babel\/[a-z0-9][a-z0-9-]*$/.test(name);
+}
+
+let diskCacheIdentity: { babelVersion: string; dependencies: string } | null | undefined;
+
+function babelDiskCacheFile(source: string, opts: InputOptions, originalPresets: PresetItem[]): string | undefined {
+  if (
+    process.env['SPEC_BABEL_CACHE'] === '0' ||
+    !fs.existsSync(path.join(ROOT, 'node_modules')) ||
+    opts.code === false ||
+    !originalPresets.every(builtinBabelItem) ||
+    !cacheableOptions(originalPresets) ||
+    hasDiskCacheExcludedOption(originalPresets) ||
+    !opts.presets?.every(builtinBabelItem) ||
+    !opts.plugins?.every(builtinBabelItem) ||
+    hasDiskCacheExcludedOption(opts)
+  ) return undefined;
+
+  if (diskCacheIdentity === undefined) {
+    diskCacheIdentity = null;
+    try {
+      const pkg: { version?: unknown } = JSON.parse(fs.readFileSync(require.resolve('@babel/core/package.json'), 'utf8'));
+      if (typeof pkg.version !== 'string') return undefined;
+      // Preset/plugin versions can change independently of Babel core.
+      const installStamp = path.join(ROOT, 'node_modules/.install-stamp.json');
+      const dependencyHash = createHash('sha256');
+      for (const file of fs.existsSync(installStamp) ? [installStamp] : [path.join(ROOT, 'bun.lock'), path.join(ROOT, 'package.json')]) {
+        dependencyHash.update(fs.readFileSync(file)).update('\0');
+      }
+      diskCacheIdentity = { babelVersion: pkg.version, dependencies: dependencyHash.digest('hex') };
+    } catch {
+      diskCacheIdentity = null;
+    }
+  }
+  if (!diskCacheIdentity) return undefined;
+
+  const { babelVersion, dependencies } = diskCacheIdentity;
+  const key = createHash('sha256').update(serialize([
+    'v1', babelVersion, source, opts, process.cwd(), process.env['BABEL_ENV'], process.env['NODE_ENV'],
+  ])).digest('hex');
+  return path.join(BABEL_CACHE_DIR, dependencies, `${key}.json`);
+}
+
+function readDiskResult(file: string): FileResult | null | undefined {
+  try {
+    const result: unknown = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (result === null) return null;
+    if (object(result) && (typeof result['code'] === 'string' || result['code'] === null)) {
+      return { code: result['code'] } as FileResult;
+    }
+  } catch {
+    // Missing, unreadable or interrupted entries are cache misses.
+  }
+  return undefined;
+}
+
+function writeDiskResult(file: string, result: FileResult | null): void {
+  let temporary: string | undefined;
+  try {
+    temporary = `${file}.${process.pid}.${randomBytes(8).toString('hex')}.tmp`;
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(temporary, JSON.stringify(result && { code: result.code }), { flag: 'wx' });
+    fs.renameSync(temporary, file);
+  } catch {
+    try {
+      if (temporary) fs.unlinkSync(temporary);
+    } catch {
+      // This cache is optional even on read-only filesystems.
+    }
+  }
+}
+
+function compileSource(source: string, opts: InputOptions, originalPresets: PresetItem[]): FileResult | null {
   if (opts.ast || opts.sourceMaps || opts.sourceMap || opts.inputSourceMap || !cacheableOptions(opts)) {
-    return babel.transformSync(source, opts);
+    return getBabel().transformSync(source, opts);
   }
 
   const key = serialize([source, opts, process.cwd(), process.env['BABEL_ENV'], process.env['NODE_ENV']]).toString(
     'base64',
   );
-  if (!compiledResults.has(key)) compiledResults.set(key, babel.transformSync(source, opts));
+  if (!compiledResults.has(key)) {
+    const file = babelDiskCacheFile(source, opts, originalPresets);
+    let result = file ? readDiskResult(file) : undefined;
+    if (result === undefined) {
+      result = getBabel().transformSync(source, opts);
+      if (file) writeDiskResult(file, result);
+    }
+    compiledResults.set(key, result);
+  }
   const result = compiledResults.get(key);
   return result ? { ...result } : null;
 }
@@ -163,13 +259,14 @@ function transformFileSync(filePath: string, opts: InputOptions = {}): FileResul
 /** Drop-in for `transformSync`, but `filename` drives TS/TSX detection. */
 function transformSync(code: string, opts: InputOptions = {}): FileResult | null {
   const file = opts.filename || 'unknown.tsx';
+  const originalPresets = opts.presets || [];
   return compileSource(code, {
     ...opts,
     babelrc: false,
     configFile: false,
-    presets: babelPresets(file, opts.presets || []),
+    presets: babelPresets(file, originalPresets),
     plugins: opts.plugins || ['@babel/plugin-transform-modules-commonjs'],
-  });
+  }, originalPresets);
 }
 
 /**

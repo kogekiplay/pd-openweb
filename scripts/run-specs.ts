@@ -10,7 +10,8 @@
  *
  * Usage:
  *   node scripts/run-specs.js                  # all specs, parallel
- *   node scripts/run-specs.js --filter router  # only paths containing "router"
+ *   node scripts/run-specs.ts --filter router  # only paths containing "router"
+ *   node scripts/run-specs.ts --filter "router|gate-cache" # either literal substring
  *   node scripts/run-specs.js --concurrency 1  # serial (readable interleaving)
  *   node scripts/run-specs.ts --slowest 10     # show the 10 longest spec durations
  *   SKIP_TESTS=1 node scripts/run-specs.js     # opt out (mirrors SKIP_TYPECHECK)
@@ -39,6 +40,18 @@ const DEFAULT_TIMEOUT_MS = 30000;
 // Using every logical CPU oversubscribes the host and can exhaust the unchanged
 // per-spec wall-clock limit. Bound the default; explicit --concurrency still works.
 const DEFAULT_CONCURRENCY = Math.min(4, os.availableParallelism());
+const slowSpecs = new Set([
+  'src/pages/worksheet/common/PrintQrBarCode/vectorLabel.spec.ts',
+  'src/pages/FormSet/components/BtnTd.spec.ts',
+  'src/pages/FormSet/containers/FunctionalSwitch/index.spec.ts',
+  'src/pages/FormSet/containers/Print/PrintSortableItem.spec.ts',
+  'src/pages/FormSet/containers/Print/index.spec.ts',
+  'src/pages/FormSet/containers/Share/index.spec.ts',
+  'src/pages/FormSet/containers/Share/ShareCardSet/index.spec.ts',
+  'src/pages/FormSet/components/EditPrint.spec.ts',
+  'src/pages/FormSet/index.spec.ts',
+  'scripts/run-specs.spec.ts',
+]);
 
 // These type-contract specs predate the runner's external scratch directory.
 const TYPE_FIXTURE_CACHE = path.join(ROOT, 'node_modules/.cache');
@@ -105,6 +118,9 @@ function runOne(spec: string, timeoutMs: number): Promise<SpecResult> {
     const args = [path.join(ROOT, spec)];
     const scratch = TYPE_FIXTURE_SPECS.has(spec) ? fs.mkdtempSync('/tmp/openweb-type-spec-') : undefined;
     const env = { ...process.env };
+    if (env['NODE_COMPILE_CACHE'] === undefined && fs.existsSync(path.join(ROOT, 'node_modules'))) {
+      env['NODE_COMPILE_CACHE'] = path.join(ROOT, 'node_modules/.cache/openweb-node-compile');
+    }
     if (scratch) {
       fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(scratch, 'node_modules'), 'dir');
       env['OPENWEB_TYPE_SPEC_DIR'] = scratch;
@@ -165,7 +181,15 @@ async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
   let specs = SEARCH_DIRS.reduce<string[]>((acc, d) => discover(d, acc, SPEC_SUFFIXES), []).sort();
   const filter = args.filter;
-  if (filter) specs = specs.filter(s => s.includes(filter));
+  if (filter) {
+    const literal = specs.filter(spec => spec.includes(filter));
+    const alternatives = filter.split('|').filter(Boolean);
+    specs = literal.length || alternatives.length < 2
+      ? literal
+      : specs.filter(spec => alternatives.some(alternative => spec.includes(alternative)));
+  } else {
+    specs.sort((a, b) => Number(slowSpecs.has(b)) - Number(slowSpecs.has(a)));
+  }
 
   if (!specs.length) {
     console.error(chalk.red(args.filter ? `No specs match "${args.filter}".` : 'No specs found.'));

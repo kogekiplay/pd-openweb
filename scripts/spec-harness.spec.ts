@@ -5,12 +5,60 @@ const fs: typeof import('node:fs') = require('node:fs');
 const os: typeof import('node:os') = require('node:os');
 const path: typeof import('node:path') = require('node:path');
 const NodeModule: typeof import('node:module') = require('node:module');
+const { execFileSync }: typeof import('node:child_process') = require('node:child_process');
 const harness: SpecHarness = require('./spec-harness.ts');
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'hap-harness-spec-'));
 
 function object(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object';
 }
+
+function verifyDiskCache(): void {
+  const fixture = path.join(directory, 'disk-cache');
+  const harnessFile = path.join(fixture, 'scripts/spec-harness.ts');
+  const modules = path.join(fixture, 'node_modules');
+  fs.mkdirSync(path.dirname(harnessFile), { recursive: true });
+  fs.mkdirSync(modules, { recursive: true });
+  fs.copyFileSync(path.join(__dirname, 'spec-harness.ts'), harnessFile);
+  fs.symlinkSync(path.dirname(path.dirname(require.resolve('@babel/core/package.json'))), path.join(modules, '@babel'), 'dir');
+  fs.writeFileSync(path.join(fixture, 'package.json'), '{}');
+  fs.writeFileSync(path.join(fixture, 'bun.lock'), 'test lock');
+  const target = path.join(fixture, 'source.ts');
+  fs.writeFileSync(target, 'export const answer: number = 42;');
+
+  const child = `
+    const Module = require('node:module');
+    const load = Module._load;
+    let babelLoads = 0;
+    Module._load = function (id, ...args) {
+      if (id === '@babel/core') babelLoads++;
+      return load.call(this, id, ...args);
+    };
+    const harness = require(process.argv[1]);
+    const result = harness.transformFileSync(process.argv[2], {
+      presets: [['@babel/preset-react', { runtime: 'automatic' }]],
+      plugins: ['@babel/plugin-transform-modules-commonjs'],
+    });
+    process.stdout.write(JSON.stringify({ babelLoads, code: result.code }));
+  `;
+  const run = (enabled: boolean): { babelLoads: number; code: string } => JSON.parse(execFileSync(
+    process.execPath, ['-e', child, harnessFile, target],
+    { cwd: fixture, encoding: 'utf8', env: { ...process.env, SPEC_BABEL_CACHE: enabled ? '1' : '0' } },
+  ));
+  const cold = run(true);
+  assert.equal(cold.babelLoads, 1);
+  assert.match(cold.code, /42/);
+  assert.deepEqual(run(true), { babelLoads: 0, code: cold.code }, 'Warm subprocess never loads Babel core');
+  assert.deepEqual(run(false), cold, 'A disabled cache recompiles even when the entry exists');
+
+  fs.writeFileSync(target, 'export const answer: number = 43;');
+  const changed = run(false);
+  assert.match(changed.code, /43/);
+  assert.equal(changed.babelLoads, 1);
+  assert.deepEqual(run(true), changed, 'Source edits invalidate the entry and disabled runs cannot fill it');
+  assert.deepEqual(run(true), { babelLoads: 0, code: changed.code });
+}
+
 try {
   const target = path.join(directory, 'entry.ts');
   fs.writeFileSync(target, 'export const answer: number = 42;');
@@ -86,6 +134,8 @@ try {
   } finally {
     Reflect.deleteProperty(globalThis, countKey);
   }
+
+  verifyDiskCache();
 
   const events: Array<{ type: unknown; props: Record<string, unknown>; children: unknown[] }> = [];
   const jsx = harness.jsxRuntimeFrom((type, props, ...children) => {

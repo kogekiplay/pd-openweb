@@ -3488,6 +3488,8 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | 文件 | 目的 | 改造边界 | 复核要点 |
 | --- | --- | --- | --- |
 | `CI/wave20RuntimeBundles.spec.ts` | 20A 性能 · 构建与加载组规格 | 从生产构建和入口 HTML 收集实际资源 | 核对五项体积预算、六入口、26 组、追加交互、资源地址和工厂唯一性 |
+| `scripts/gate-cache.spec.ts` | 门禁结果戳回归规格 | 在临时 Git 树中执行干净树、变更、运行模式和过期测试 | 核对工作树变化、严格模式升级及禁用开关都会触发相应检查 |
+| `scripts/gate-cache.ts` | 行为与类型门禁的干净树结果戳 | 绑定 Git 树、依赖指纹及 Node 版本，六小时内复用通过结果 | 核对命中提示、原子写入、独立门禁及失败后重新执行 |
 | `src/components/AppSandbox/dataSync/DataSyncSettingsModal.tsx` | 20D · H5 沙箱数据同步弹窗 | 弹窗及内容区采用动态视口高度 | 复核地址栏伸缩时弹窗和内容区可滚动 |
 | `src/components/AppSandbox/version/detail/VersionDetailPage.tsx` | 20D · H5 沙箱版本详情 | 页面高度随动态视口变化 | 复核移动端地址栏伸缩和详情滚动 |
 | `src/components/Form/DesktopForm/widgets/Area/index.tsx` | 20A Strict 消债 | 以可擦除类型标注地区控件的选值、键盘事件和回调 | 复核零 Strict 诊断、双模式生产 Babel 字节一致 |

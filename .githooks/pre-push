@@ -55,18 +55,13 @@ if [ -d node_modules ]; then
 fi
 
 # ── 行为门禁 ─────────────────────────────────────────────────────────────
-# 放最前面：只要约 4s，比语义差分快 7 倍，绝大多数行为回归能在 4 秒内失败，
-# 不用等后面那 31 秒。
-#
-# 覆盖面很窄，别高估：87 个源文件 / 全仓 2.0%，src/api 覆盖为 0。
-# 变异测试实测——断言直接覆盖的逻辑杀死率 95.7%，但同一文件内其它位置只有 16.7%。
-# 也就是说它守的是「这些文件里被断言点到的那几十行」，不是「这些文件」。
-# 它是「改这几处别改坏」的护栏，不是重构安全网。
 if [ "$SKIP_TESTS" = "1" ]; then
   echo "pre-push: SKIP_TESTS=1，跳过行为门禁"
-else
-  echo "pre-push: 行为门禁（约 4s）..."
-  node scripts/run-specs.ts --concurrency 6
+elif ! node scripts/gate-cache.ts check specs; then
+  SPEC_GATE_KEY=$(node scripts/gate-cache.ts key specs)
+  echo "pre-push: 行为门禁，并发 8 ..."
+  node scripts/run-specs.ts --concurrency 8
+  node scripts/gate-cache.ts write specs "$SPEC_GATE_KEY"
 fi
 
 # ── 类型门禁 ─────────────────────────────────────────────────────────────
@@ -75,17 +70,4 @@ if [ "$SKIP_TYPECHECK" = "1" ]; then
   exit 0
 fi
 
-echo "pre-push: 工具链类型门禁（约 0.1s）..."
-node scripts/typecheck/tools-gate.ts
-
-echo "pre-push: 后缀并存检查（约 1s）..."
-node scripts/checkExtensionCollisions.ts
-
-echo "pre-push: 语法门禁（约 8s）..."
-node --max-old-space-size=8192 scripts/typecheck/tsc-syntax-gate.ts
-
-echo "pre-push: 语义差分门禁（冷跑，约 30s）..."
-node --max-old-space-size=8192 scripts/typecheck/tsc-gate.ts --no-incremental
-
-echo "pre-push: strict 欠债闸门（约 7s）..."
-node scripts/typecheck/tsc-strict-gate.ts
+node --max-old-space-size=8192 scripts/build.ts typecheck:gate
