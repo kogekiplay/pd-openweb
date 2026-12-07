@@ -3,7 +3,22 @@ import { Radio } from 'antd';
 import { Dialog } from 'ming-ui';
 import workSiteController from 'src/api/workSite';
 
-export default class MergeDialog extends Component<any, any> {
+interface MergeDialogProps {
+  [key: string]: any;
+  selectedRowKeys?: any;
+  projectId?: string | null | undefined;
+  closeMergeDialog?: any;
+  visible?: boolean;
+}
+
+interface MergeDialogState {
+  [key: string]: any;
+  toMergerIds?: any;
+}
+
+export default class MergeDialog extends (Component as new (
+  props?: MergeDialogProps,
+) => Component<MergeDialogProps, MergeDialogState>) {
   constructor() {
     super();
     this.state = {
@@ -11,7 +26,7 @@ export default class MergeDialog extends Component<any, any> {
     };
   }
 
-  onChange(e) {
+  onChange(e: any) {
     this.setState({ toMergerIds: e.target.value });
   }
 
@@ -56,7 +71,7 @@ export default class MergeDialog extends Component<any, any> {
         <div className="warpMerge">
           <div>{_l('合并到')}</div>
           <Radio.Group className="content" onChange={this.onChange.bind(this)} value={this.state.toMergerIds}>
-            {options.map(item => {
+            {options.map((item: any) => {
               return (
                 <Radio className="mTop10" value={item.workSiteId} key={item.workSiteId}>
                   {item.workSiteName}

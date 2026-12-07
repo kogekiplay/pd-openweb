@@ -90,6 +90,7 @@ interface PayState {
 
 export default class WechatPay extends Component<{ match?: { params?: { projectId?: string; orderId?: string } } }, PayState> {
   declare timeInterval: NodeJS.Timeout | null;
+  private paymentGeneration = 0;
 
   constructor(props: WechatPay['props']) {
     super(props);
@@ -111,52 +112,78 @@ export default class WechatPay extends Component<{ match?: { params?: { projectI
     this.getQRCode();
   }
   override componentWillUnmount() {
-    clearInterval(this.timeInterval!);
+    this.stopPolling();
+  }
+
+  private stopPolling() {
+    ++this.paymentGeneration;
+    if (this.timeInterval !== null) {
+      clearInterval(this.timeInterval);
+      this.timeInterval = null;
+    }
   }
 
   // 获取微信支付二维码
   getQRCode = () => {
+    this.stopPolling();
+    const generation = this.paymentGeneration;
     const { projectId, orderId } = _.get(this.props, 'match.params') || {};
-    this.setState({ loading: true });
+    this.setState({ loading: true, disabledScan: false });
     payAjax
       .weChatPay({
         projectId,
         orderNumber: orderId,
       })
-      .then(res => {
-        const { redirectUrl = '', price = '', subject, state } = res;
-        const qrCodeUrl = genQrDataurl({
-          width: 270,
-          height: 270,
-          value: redirectUrl,
-          correctLevel: QRErrorCorrectLevel.H,
-        });
-        this.setState({ qrCodeUrl, price, subject, payState: state, loading: false }, () => this.pollFetch(5000));
-      });
+      .then(
+        res => {
+          if (generation !== this.paymentGeneration) return;
+          const { redirectUrl = '', price = '', subject, state } = res;
+          const qrCodeUrl = genQrDataurl({
+            width: 270,
+            height: 270,
+            value: redirectUrl,
+            correctLevel: QRErrorCorrectLevel.H,
+          });
+          this.setState({ qrCodeUrl, price, subject, payState: state, loading: false }, () =>
+            this.pollFetch(5000, generation),
+          );
+        },
+        () => {
+          if (generation === this.paymentGeneration) this.setState({ loading: false });
+        },
+      );
   };
 
   // 轮询获取订单状态
-  pollFetch = (delayTime: number) => {
-    this.timeInterval = setInterval(this.getPayStatus, delayTime);
+  pollFetch = (delayTime: number, generation = this.paymentGeneration) => {
+    if (generation !== this.paymentGeneration) return;
+    this.timeInterval = setInterval(() => this.getPayStatus(generation), delayTime);
   };
 
-  getPayStatus = () => {
+  getPayStatus = (generation = this.paymentGeneration) => {
+    if (generation !== this.paymentGeneration) return;
     const { orderId, projectId } = _.get(this.props, 'match.params') || {};
 
-    payAjax.weChatQueryOrder({ projectId, state: this.state.payState }).then(res => {
-      if (res.resultCode === 0) {
-        // 二维码过期
-        clearInterval(this.timeInterval!);
-        this.setState({ disabledScan: true });
-        return;
-      }
+    payAjax.weChatQueryOrder({ projectId, state: this.state.payState }).then(
+      res => {
+        if (generation !== this.paymentGeneration) return;
+        if (res.resultCode === 0) {
+          // 二维码过期
+          this.stopPolling();
+          this.setState({ disabledScan: true });
+          return;
+        }
 
-      if (res.tradeStatus === 'SUCCESS') {
-        // 支付成功
-        clearInterval(this.timeInterval!);
-        window.open(pathCompletion(`/pay/success?orderId=${orderId}&payType=1`), '_self');
-      }
-    });
+        if (res.tradeStatus === 'SUCCESS') {
+          // 支付成功
+          this.stopPolling();
+          window.open(pathCompletion(`/pay/success?orderId=${orderId}&payType=1`), '_self');
+        }
+      },
+      () => {
+        // 下一次轮询可重试。
+      },
+    );
   };
 
   override render() {

@@ -77,6 +77,8 @@ const NoDataWrapper = styled.div`
   }
 `;
 
+type ScheduleConfig = { id: string; tableName: string; dbName: string; schema?: string; readIntervalType: number; readTime: string; readType: number; lastReadTime?: string | undefined };
+
 export default function TimingSettingList({
   projectId,
   sourceId,
@@ -85,9 +87,9 @@ export default function TimingSettingList({
   projectId?: string;
   [key: string]: any;
 }) {
-  const [timingList, setTimingList] = useState([]);
+  const [timingList, setTimingList] = useState<ScheduleConfig[]>([]);
   const [fetchState, setFetchState] = useSetState({ loading: true, pageNo: 0, noMore: false });
-  const [settingDetail, setSettingDetail] = useState(null);
+  const [settingDetail, setSettingDetail] = useState<ScheduleConfig | null>(null);
 
   useEffect(() => {
     onFetchTimingList();
@@ -113,7 +115,7 @@ export default function TimingSettingList({
     setFetchState({ loading: true, pageNo: fetchState.pageNo + 1 });
   };
 
-  const onDelete = scheduleConfigId => {
+  const onDelete = (scheduleConfigId: string) => {
     Dialog.confirm({
       title: _l('删除'),
       description: _l('删除后，再使用此数据源表创建同步任务的时候，将会耗费更多的时间。'),
@@ -134,7 +136,7 @@ export default function TimingSettingList({
                       className="mLeft5 mRight5 pointer colorPrimary hoverColorPrimaryDark"
                       onClick={() => {
                         const confirmElement = document.getElementsByClassName('delErrorConfirm')[0];
-                        confirmElement && document.body.removeChild(confirmElement.parentNode);
+                        confirmElement && document.body.removeChild(confirmElement.parentNode!);
                         onViewUseDetail();
                       }}
                     >
@@ -222,7 +224,7 @@ export default function TimingSettingList({
               schema={settingDetail.schema}
               tableName={settingDetail.tableName}
               onClose={() => setSettingDetail(null)}
-              onUpdateSuccess={setting => {
+              onUpdateSuccess={(setting: any) => {
                 const newList = timingList.map(item =>
                   item.id === setting.id ? { ...item, ..._.pick(setting, ['readIntervalType', 'readTime']) } : item,
                 );

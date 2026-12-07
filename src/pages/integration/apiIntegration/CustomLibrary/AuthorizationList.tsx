@@ -214,7 +214,7 @@ export default function AuthorizationList(props: Record<string, any>) {
       title={_l('API 申请使用审核')}
       size={840}
       placement="right"
-      closeIcon={<i className="icon-close Font18" />}
+      closeIcon={<Icon icon="close" className="Font18" />}
       onClose={onClose}
     >
       <ListItem className="titleItem">

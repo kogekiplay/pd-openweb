@@ -15,6 +15,8 @@ const getMessage = (key: string) => {
   return key in errorMap ? errorMap[key] : key;
 };
 
+const LOG_ACCENT_COLOR = '#d4d483';
+
 const log = {
   // 开发者必须修正的问题，否则会影响其他程序运行
   error: (key: string) => {
@@ -28,7 +30,10 @@ const log = {
 
   // 不影响使用，但不是本插件理想的使用方式
   optimize: (key: string) => {
-    console.log(`%c${getMessage(key)}`, 'color:#d4d483;border-left: 2px solid #d4d483;padding-left: var(--space-1);');
+    console.log(
+      `%c${getMessage(key)}`,
+      `color:${LOG_ACCENT_COLOR};border-left: 2px solid ${LOG_ACCENT_COLOR};padding-left: var(--space-1);`,
+    );
   },
 };
 

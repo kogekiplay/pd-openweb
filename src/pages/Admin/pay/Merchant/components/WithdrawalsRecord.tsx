@@ -45,11 +45,12 @@ const FlexWrap = styled.div`
   overflow: hidden;
 `;
 
-export default class WithdrawalsRecord extends Component<any, any> {
+export default class WithdrawalsRecord extends Component<Record<string, any> & { changeCreateMerchant?: any }, any> {
+  declare columns: NonNullable<import('antd').TableProps['columns']>;
   declare isInit: boolean;
   declare tableWrap: PageTableCon | null | undefined;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     this.state = {
       loading: false,
@@ -65,7 +66,7 @@ export default class WithdrawalsRecord extends Component<any, any> {
         title: _l('提现金额'),
         dataIndex: 'amount',
         width: 160,
-        render: text => {
+        render: (text: any) => {
           return <div style={{ color: 'var(--color-success-text)' }}>{text}</div>;
         },
       },
@@ -73,7 +74,7 @@ export default class WithdrawalsRecord extends Component<any, any> {
         title: _l('提现状态'),
         dataIndex: 'status',
         width: 120,
-        render: text => {
+        render: (text: any) => {
           return <div>{text === 0 ? _l('提现中') : text === 2 ? _l('已完成') : '-'}</div>;
         },
       },
@@ -81,7 +82,7 @@ export default class WithdrawalsRecord extends Component<any, any> {
         title: _l('操作人'),
         dataIndex: 'accountId',
         width: 120,
-        render: (_text, record) => {
+        render: (_text: any, record: any) => {
           const { payAccountInfo = {} } = record;
           const { accountId, fullname, avatar } = payAccountInfo;
           return (
@@ -142,7 +143,7 @@ export default class WithdrawalsRecord extends Component<any, any> {
     const { selectUserInfo = [], shortName, withdrawTimeInfo = {}, status } = searchValues;
     const { startDate, endDate } = withdrawTimeInfo;
 
-    const ids = selectUserInfo.map(item => item.accountId);
+    const ids = selectUserInfo.map((item: any) => item.accountId);
 
     paymentAjax
       .getWithDrawList({
@@ -289,7 +290,7 @@ export default class WithdrawalsRecord extends Component<any, any> {
                 ]}
                 searchValues={searchValues}
                 showExpandBtn={false}
-                onChange={searchParams => {
+                onChange={(searchParams: any) => {
                   this.setState(
                     {
                       searchValues: _.isEmpty(searchParams)

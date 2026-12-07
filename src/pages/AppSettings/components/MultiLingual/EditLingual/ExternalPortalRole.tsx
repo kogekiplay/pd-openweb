@@ -8,10 +8,10 @@ import { getTranslateInfo } from 'src/utils/app';
 import { LANG_DATA_TYPE } from '../config';
 import EditInput from './EditInput';
 
-export default function ExternalPortalRole(props) {
+export default function ExternalPortalRole(props: any) {
   const { app, selectNode, translateData, comparisonLangId, comparisonLangData, onEditAppLang } = props;
   const [loading, setLoading] = useState(true);
-  const [roleInfos, setRoleInfos] = useState([]);
+  const [roleInfos, setRoleInfos] = useState<{ roleId: string; name?: string; description?: string }[]>([]);
   const [searchValue, setSearchValue] = useState('');
   const scrollViewRef = useRef<any>(undefined);
 
@@ -38,10 +38,10 @@ export default function ExternalPortalRole(props) {
     );
   }
 
-  const handlePositionItem = item => {
-    const el = document.querySelector(`.navItem-${item.roleId}`);
+  const handlePositionItem = (item: any) => {
+    const el = document.querySelector<HTMLElement>(`.navItem-${item.roleId}`)!;
     const className = 'highlight';
-    const highlightEl = el.querySelector('.itemName');
+    const highlightEl = el.querySelector('.itemName')!;
     $(highlightEl)
       .addClass(className)
       .on('webkitAnimationEnd oAnimationEnd MSAnimationEnd animationend', function (this: HTMLElement) {
@@ -52,7 +52,7 @@ export default function ExternalPortalRole(props) {
     }
   };
 
-  const renderNav = item => {
+  const renderNav = (item: any) => {
     const data = _.find(translateData, { correlationId: item.roleId }) || {};
     const translateInfo = data.data || {};
     return (
@@ -66,7 +66,7 @@ export default function ExternalPortalRole(props) {
     );
   };
 
-  const renderContent = item => {
+  const renderContent = (item: any) => {
     const data = _.find(translateData, { correlationId: item.roleId }) || {};
     const translateInfo = data.data || {};
     const comparisonLangInfo = getTranslateInfo(app.id, null, item.roleId, comparisonLangData);

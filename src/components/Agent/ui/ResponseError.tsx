@@ -75,7 +75,23 @@ const Card = styled.div`
  * @param {() => void} [onUpgrade] 升级弹窗回调（版本配额不足态）。
  * @param {() => void} [onClose] 关闭回调（父级受控隐藏，如贴底拦截卡）；不传则本地消隐。
  */
-export function ResponseError({ className, error, errorCode, onRetry, onRecharge, onUpgrade, onClose }) {
+export function ResponseError({
+  className,
+  error,
+  errorCode,
+  onRetry,
+  onRecharge,
+  onUpgrade,
+  onClose,
+}: {
+  className?: any;
+  error?: any;
+  errorCode?: any;
+  onRetry?: any;
+  onRecharge?: any;
+  onUpgrade?: any;
+  onClose?: any;
+}) {
   const [dismissed, setDismissed] = useState(false);
   if (dismissed) return null;
 

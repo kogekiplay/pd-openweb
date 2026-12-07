@@ -17,8 +17,14 @@ let RESULTS = {
   /* 设置的上级部门是自己的子部门 */
 };
 
-export default class CreateEditDeptDialog extends Component<any, any> {
-  constructor(props) {
+declare module 'react' {
+  interface InputHTMLAttributes<T> {
+    maxlength?: string | undefined;
+  }
+}
+
+export default class CreateEditDeptDialog extends Component<Record<string, any> & { type?: string | undefined; onCancel: () => void }, any> {
+  constructor(props: any) {
     super(props);
     this.state = {
       departmentInfo: {},
@@ -235,7 +241,7 @@ export default class CreateEditDeptDialog extends Component<any, any> {
                 <span className="infoLabel">{_l('部门负责人')}</span>
                 <div className="mTop10">
                   <span className="chargerUserBox">
-                    {chargeUsers.map((item, index) => {
+                    {chargeUsers.map((item: any, index: number) => {
                       const { avatar, fullname } = item;
                       return (
                         <div key={index} className="chargerUserItem">
@@ -245,7 +251,7 @@ export default class CreateEditDeptDialog extends Component<any, any> {
                             icon="minus-square"
                             className="Font18 chargeUserDel"
                             onClick={() =>
-                              this.setState({ chargeUsers: chargeUsers.filter(it => it.accountId !== item.accountId) })
+                              this.setState({ chargeUsers: chargeUsers.filter((it: any) => it.accountId !== item.accountId) })
                             }
                           />
                         </div>
@@ -268,4 +274,4 @@ export default class CreateEditDeptDialog extends Component<any, any> {
   }
 }
 
-export const createEditDeptDialog = props => FunctionWrap(CreateEditDeptDialog, { ...props });
+export const createEditDeptDialog = (props: any) => FunctionWrap(CreateEditDeptDialog, { ...props });

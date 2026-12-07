@@ -1,6 +1,5 @@
 import React, { Component } from 'react';
 import { createPortal } from 'react-dom';
-import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { StandaloneCssVarsContext } from 'src/common/theme/standaloneRootHost';
@@ -150,11 +149,7 @@ class DialogBase extends Component<DialogBaseProps, DialogBaseState> {
   }
 
   override componentDidUpdate(prevProps: DialogBaseProps) {
-    if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.type !== prevProps.type) {
-        this.autoPosition();
-      }
-    }
+    if (this.props.type !== prevProps.type) this.autoPosition();
 
     this.autoPosition();
   }

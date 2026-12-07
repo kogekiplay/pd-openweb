@@ -29,7 +29,7 @@ const ContentWrap = styled.ul`
   }
 `;
 
-function MoveWorkflowDialog(props) {
+function MoveWorkflowDialog(props: any) {
   // 上游 7.5.3（MoveWorkflowDialog.jsx:29-38）：title/okText 只有解构默认（仅 undefined 生效），
   // 没有 isHistory prop；历史模式的文案由调用方（ExplanDetail）显式传 title/okText。
   const {
@@ -42,14 +42,14 @@ function MoveWorkflowDialog(props) {
     okText = _l('移动'),
   } = props;
 
-  const [select, setSelect] = useState(undefined);
-  const [list, setList] = useState([]);
+  const [select, setSelect] = useState<string | undefined>(undefined);
+  const [list, setList] = useState<{ id: string; resourceId: string; name: string; status: number; specification: { concurrency: number; core: number; memory: number } }[]>([]);
 
   useEffect(() => {
     if (!visible || !projectId) return;
 
     projectAjax.getComputingInstances({ projectId }).then(res => {
-      setList((res || []).filter(l => l.resourceId !== sourceResourceId && l.status === 2));
+      setList((res || []).filter((l: any) => l.resourceId !== sourceResourceId && l.status === 2));
     });
   }, [projectId, sourceResourceId, visible]);
 

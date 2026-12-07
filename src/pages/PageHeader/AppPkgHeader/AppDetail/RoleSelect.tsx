@@ -93,18 +93,18 @@ const RoleSelectWrap = styled.div`
   }
 `;
 
-function RoleSelect(props) {
+function RoleSelect(props: any) {
   const { id, handleClose, roleSelectValue = [], visible, appId } = props;
 
   const [roleList, setRoleList] = useState<
     HapApi.MD.Web.Ajax.ResultModel.App.AppRole.GetDebugRolesResult_RoleShortInfo[]
   >([]);
   const [search, setSearch] = useState<string | undefined>(undefined);
-  const [value, setValue] = useState([]);
+  const [value, setValue] = useState<Array<string | undefined>>([]);
   const [type, setType] = useState(0); // 0 单选 1 多选
 
   useEffect(() => {
-    const _value = roleSelectValue.map(l => l.roleId);
+    const _value = roleSelectValue.map((l: any) => l.roleId);
     const _type = localStorage.getItem('mingRoleDebugType');
 
     setValue(_value);
@@ -116,7 +116,7 @@ function RoleSelect(props) {
 
     appManagementApi.getDebugRoles({ appId }).then(({ roles }) => {
       setRoleList(
-        roles.map(item => {
+        roles!.map(item => {
           if (item.roleType === 0) {
             return {
               ...item,
@@ -130,7 +130,7 @@ function RoleSelect(props) {
     });
   }, [visible]);
 
-  const setDebugRoles = (ids?) => {
+  const setDebugRoles = (ids?: any) => {
     localForage.clear();
     appManagementApi
       .setDebugRoles({
@@ -145,7 +145,7 @@ function RoleSelect(props) {
       });
   };
 
-  const changeValue = (roleId, operate: boolean) => {
+  const changeValue = (roleId: string | undefined, operate: boolean) => {
     if (type === 0) {
       setDebugRoles([roleId]);
     } else {
@@ -209,7 +209,7 @@ function RoleSelect(props) {
       </div>
       <ul className="roleSelectList flex">
         {roleList
-          .filter(l => !search || l.name.toLowerCase().includes(search.toLowerCase()))
+          .filter(l => !search || l.name!.toLowerCase().includes(search.toLowerCase()))
           .map((item, index) => (
             <React.Fragment key={index}>
               {[0, 3].includes(index) && (

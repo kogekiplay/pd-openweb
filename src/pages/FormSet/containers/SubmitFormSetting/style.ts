@@ -21,12 +21,6 @@ export const Con = styled.div`
     border-radius: var(--radius-sm);
     border: 1px solid var(--color-border-primary);
     box-sizing: border-box;
-    &:-ms-input-placeholder {
-      color: var(--color-text-tertiary) !important;
-    }
-    &::-ms-input-placeholder {
-      color: var(--color-text-tertiary);
-    }
     &::placeholder {
       color: var(--color-text-tertiary);
     }

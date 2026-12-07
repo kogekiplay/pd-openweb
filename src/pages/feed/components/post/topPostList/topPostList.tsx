@@ -15,7 +15,7 @@ export interface TopPostListState {
   focus: boolean;
 }
 
-class TopPostList extends React.Component<any, TopPostListState> {
+class TopPostList extends React.Component<Record<string, any> & { dispatch?: any; topPostIds?: any; options?: any; postsById?: any; fontSize?: any }, TopPostListState> {
   declare nextItem: _.DebouncedFunc<() => void> | undefined;
   declare _isMounted: boolean | undefined;
   declare root: HTMLDivElement | null | undefined;
@@ -50,14 +50,14 @@ class TopPostList extends React.Component<any, TopPostListState> {
     }, 5000);
     comp.handleChangeItem(0);
   }
-  override shouldComponentUpdate(nextProps, nextState) {
+  override shouldComponentUpdate(nextProps: any, nextState: any) {
     if (!shallowEqual(nextProps, this.props)) return true;
     if (this.state.pageIndex !== nextState.pageIndex) return true;
     const { topPostIds, postsById } = this.props;
     const nextTopPostIds = nextProps.topPostIds;
     const nextPostsById = nextProps.postsById;
     if (topPostIds.length !== nextTopPostIds.length) return true;
-    if (topPostIds.some((id, i) => id !== nextTopPostIds[i] || postsById[id] !== nextPostsById[nextTopPostIds[i]])) {
+    if (topPostIds.some((id: any, i: number) => id !== nextTopPostIds[i] || postsById[id] !== nextPostsById[nextTopPostIds[i]])) {
       return true;
     }
 
@@ -69,7 +69,7 @@ class TopPostList extends React.Component<any, TopPostListState> {
   }
   isElementInViewport(el: HTMLDivElement) {
     if (typeof window.jQuery === 'function' && el instanceof window.jQuery) {
-      el = el[0];
+      el = (el as unknown as JQuery<HTMLDivElement>)[0]!;
     }
 
     var rect = el.getBoundingClientRect();
@@ -89,7 +89,7 @@ class TopPostList extends React.Component<any, TopPostListState> {
   handleChangeItem(pageIndex: number) {
     this.setState({ pageIndex }, this.nextItem);
   }
-  renderRoot = props => (
+  renderRoot = (props: any) => (
     <div
       {...props}
       ref={root => {

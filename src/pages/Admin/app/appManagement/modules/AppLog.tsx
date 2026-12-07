@@ -1,8 +1,8 @@
 import React, { Fragment } from 'react';
 import { shallowEqual } from 'react-redux';
+import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
-import Trigger from '@rc-component/trigger';
 import filterXSS from 'xss';
 import { Icon, LoadDiv, ScrollView } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
@@ -88,6 +88,14 @@ export default class AppLog extends React.Component<any, any> {
     }
   }
 
+  override componentWillUnmount() {
+    this.searchDataList.cancel();
+    this.searchByKeyword.cancel();
+    const request = this.postList;
+    this.postList = undefined;
+    request?.abort();
+  }
+
   getList() {
     const { keyword, pageIndex, list, loading, isMore, handleType, activeTab, start, end } = this.state;
 
@@ -102,7 +110,7 @@ export default class AppLog extends React.Component<any, any> {
       this.postList.abort();
     }
 
-    this.postList = ajaxRequest.getLogs({
+    const request: ApiResult = ajaxRequest.getLogs({
       projectId: Config.projectId,
       pageIndex,
       pageSize: 30,
@@ -111,19 +119,31 @@ export default class AppLog extends React.Component<any, any> {
       end,
       handleType,
     });
-    this.postList.then(res => {
-      this.setState({
-        list: pageIndex === 1 ? res[activeTab] : list.concat(res[activeTab]),
-        isMore: res[activeTab] && res[activeTab].length === 30,
-        pageIndex: pageIndex + 1,
-        loading: false,
-      });
-    });
+    this.postList = request;
+    request.then(
+      res => {
+        if (this.postList !== request) return;
+        this.postList = undefined;
+        this.setState({
+          list: pageIndex === 1 ? res[activeTab] : list.concat(res[activeTab]),
+          isMore: res[activeTab] && res[activeTab].length === 30,
+          pageIndex: pageIndex + 1,
+          loading: false,
+        });
+      },
+      () => {
+        if (this.postList !== request) return;
+        this.postList = undefined;
+        this.setState({ loading: false });
+      },
+    );
   }
 
   searchDataList = _.throttle(() => {
     this.getList();
   }, 200);
+
+  searchByKeyword = _.throttle((keyword: string) => this.updateState({ keyword }), 500);
 
   updateState = (obj: Record<string, unknown>) => {
     this.setState({ list: null, pageIndex: 1, ...obj }, this.searchDataList);
@@ -223,12 +243,15 @@ export default class AppLog extends React.Component<any, any> {
               this.search = con;
             }}
             placeholder={_l('搜索应用名称/操作者')}
-            onChange={_.throttle(e => this.updateState({ keyword: e.target.value }), 500)}
+            onChange={e => this.searchByKeyword(e.target.value)}
           />
           <Icon icon="search" className="search textTertiary Font16" />
           <Icon
             icon="close"
-            onClick={() => this.updateState({ keyword: '', searchVisible: false })}
+            onClick={() => {
+              this.searchByKeyword.cancel();
+              this.updateState({ keyword: '', searchVisible: false });
+            }}
             className="close pointer"
           />
         </div>

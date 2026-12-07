@@ -14,8 +14,8 @@ const errorList = {
   endDate: false,
 };
 
-export default class AddOrEditItem extends React.Component<any, any> {
-  constructor(props) {
+export default class AddOrEditItem extends React.Component<Record<string, any> & { item?: any; type?: number; updateValue: () => void; closeDialog: () => void }, Record<string, any> & { baseInfo?: any }> {
+  constructor(props: any) {
     super(props);
     const originItem = {
       autoId: 0,
@@ -34,7 +34,7 @@ export default class AddOrEditItem extends React.Component<any, any> {
   }
 
   updateValue(key: string, value: boolean | string) {
-    this.setState(preState => ({
+    this.setState((preState: any) => ({
       baseInfo: {
         ...preState.baseInfo,
         [key]: value,
@@ -42,7 +42,7 @@ export default class AddOrEditItem extends React.Component<any, any> {
     }));
   }
 
-  updateError(key, value, content?) {
+  updateError(key: any, value: any, content?: any) {
     const { type } = this.props;
     const { errorList = {}, errorSentry = {} } = this.state;
     const list = { ...errorList, [key]: value };

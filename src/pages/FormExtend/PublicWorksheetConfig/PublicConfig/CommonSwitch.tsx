@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
-import { Switch } from 'ming-ui';
+import { Icon, Switch } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 
 /**
@@ -40,7 +40,7 @@ export default function CommonSwitch(props: CommonSwitchProps) {
       <span>{name}</span>
       {!!tip && (
         <Tooltip placement="bottom" title={typeof tip === 'string' ? tip : <span>{tip}</span>}>
-          <i className="icon icon-help Font16 textTertiary mLeft10"></i>
+          <Icon icon="help" className="Font16 textTertiary mLeft10" />
         </Tooltip>
       )}
     </CommonSwitchContainer>

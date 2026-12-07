@@ -8,15 +8,21 @@ import { pathCompletion } from 'src/utils/common';
 import * as actions from '../../../../../redux/position/action';
 import EmptyStatus from './EmptyStatus';
 
-class RoleUserList extends Component<any, any> {
-  constructor(props) {
+interface RoleUserListProps {
+  [key: string]: any;
+  updateSelectUserIds?: any;
+  projectId?: string;
+}
+
+class RoleUserList extends Component<RoleUserListProps, any> {
+  constructor(props: RoleUserList['props']) {
     super(props);
   }
   renderThead = () => {
     const { selectUserIds = [], userList = [] } = this.props;
     let temp =
-      userList.filter(item => {
-        return selectUserIds.some(it => it === item.accountId);
+      userList.filter((item: any) => {
+        return selectUserIds.some((it: any) => it === item.accountId);
       }) || [];
     let isSelectAll = !_.isEmpty(selectUserIds) && temp.length === userList.length;
     return (
@@ -30,7 +36,7 @@ class RoleUserList extends Component<any, any> {
                 let ids = [];
 
                 if (!checked || (!_.isEmpty(selectUserIds) && selectUserIds.length !== userList.length)) {
-                  ids = userList.map(item => item.accountId);
+                  ids = userList.map((item: any) => item.accountId);
                 } else {
                   ids = [];
                 }
@@ -47,7 +53,7 @@ class RoleUserList extends Component<any, any> {
   };
   renderCon = () => {
     const { userList = [], selectUserIds = [] } = this.props;
-    return userList.map(item => {
+    return userList.map((item: any) => {
       return (
         <tr key={item.accountId}>
           <td className="checkBoxCol">
@@ -88,7 +94,7 @@ class RoleUserList extends Component<any, any> {
           </td>
           <td
             className="departmentCol"
-            title={item.departments.map((it, i) => {
+            title={item.departments.map((it: any, i: number) => {
               if (item.departments.length - 1 > i) {
                 return `${it.name};`;
               }
@@ -96,7 +102,7 @@ class RoleUserList extends Component<any, any> {
               return `${it.name}`;
             })}
           >
-            {item.departments.map((it, i) => {
+            {item.departments.map((it: any, i: number) => {
               if (item.departments.length - 1 > i) {
                 return `${it.name};`;
               }
@@ -114,7 +120,7 @@ class RoleUserList extends Component<any, any> {
       <Fragment>
         <div className="useTableHeader">
           <table className="fixedTable usersTable" cellSpacing="0">
-            {this.renderThead(this.props)}
+            {(this.renderThead as (props: RoleUserListProps) => import('react').ReactNode)(this.props)}
           </table>
         </div>
         <div className="userTableBody">

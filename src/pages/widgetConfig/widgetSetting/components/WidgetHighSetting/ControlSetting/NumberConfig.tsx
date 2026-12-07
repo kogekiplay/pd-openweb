@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import _ from 'lodash';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import { EditInfo } from '../../../../styled';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../../../util/setting';
 import SliderScaleConfig from '../components/SliderScaleConfig';
@@ -54,7 +54,7 @@ export default function NumberConfig(props: {
           <EditInfo style={{ marginTop: '8px' }} onClick={() => setNameVisible(true)}>
             <div className="text overflow_ellipsis textPrimary">{itemnames.map(i => i.value).join('、')}</div>
             <div className="edit">
-              <i className="icon-edit"></i>
+              <Icon icon="edit" />
             </div>
           </EditInfo>
         )}

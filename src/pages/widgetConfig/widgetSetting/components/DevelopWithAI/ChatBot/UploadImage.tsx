@@ -66,19 +66,19 @@ const ImagePreview = styled.div`
 `;
 
 function UploadImage(
-  { dropElementId, dropElement, onUploaded = () => {}, onBegin = () => {}, onError = () => {} },
-  ref,
+  { dropElementId, dropElement, onUploaded = () => {}, onBegin = () => {}, onError = () => {} }: any,
+  ref: any,
 ) {
   const uploaderRef = useRef<QiniuUpload | null>(null);
   const [status, setStatus] = useState('init'); // init, uploading, uploaded
-  const [file, setFile] = useState(null);
+  const [file, setFile] = useState<import('src/utils/uploader/types').UploaderFile | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState('');
   const handleClear = useCallback(() => {
     setFile(null);
     setStatus('init');
     setImagePreviewUrl('');
     try {
-      uploaderRef.current.uploader.disableBrowse(false);
+      uploaderRef.current!.uploader!.disableBrowse(false);
     } catch (err) {
       console.error(err);
     }
@@ -116,8 +116,8 @@ function UploadImage(
         }}
         onAdd={(up, files) => {
           setStatus('uploading');
-          setFile(files[0]);
-          setImagePreviewUrl(window.URL.createObjectURL(files[0].getNative()));
+          setFile(files[0]!);
+          setImagePreviewUrl(window.URL.createObjectURL(files[0]!.getNative()));
           up.disableBrowse();
           onBegin();
         }}

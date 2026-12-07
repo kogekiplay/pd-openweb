@@ -23,7 +23,7 @@ const UsersCon = styled.div`
     &::after {
       content: '';
       position: absolute;
-      inset: -5px;
+      inset: -6px;
     }
   }
   .rightArrow {
@@ -62,7 +62,7 @@ const UserItem = styled.span`
     &::after {
       content: '';
       position: absolute;
-      inset: -6px;
+      inset: -8px;
     }
   }
 `;

@@ -154,6 +154,7 @@
 .mdEmotion .mdEmotionTab {
   position: relative;
   border-top: solid 1px var(--color-border-secondary);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   margin-bottom: -9px;
   padding: 10px 6px;
   height: 50px;

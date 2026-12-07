@@ -8,12 +8,12 @@ import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
 import { normTypes } from '../../../enum';
 import WithoutFidldItem from './WithoutFidldItem';
 
-export default class ValueAxis extends Component<any, any> {
-  constructor(props) {
+export default class ValueAxis extends Component<Record<string, any> & { addValueAxis?: any; changeValueAxis?: any; removeValueAxis?: any }, any> {
+  constructor(props: any) {
     super(props);
     this.state = {};
   }
-  handleVerification = (data, isAlert = false) => {
+  handleVerification = (data: any, isAlert = false) => {
     if (isNumberControl(data.type) || data.type === WIDGETS_TO_API_TYPE_ENUM.SCORE) {
       return true;
     } else {
@@ -21,7 +21,7 @@ export default class ValueAxis extends Component<any, any> {
       return false;
     }
   };
-  handleAddControl = data => {
+  handleAddControl = (data: any) => {
     if (this.handleVerification(data, true)) {
       this.props.addValueAxis(data);
     }
@@ -38,7 +38,7 @@ export default class ValueAxis extends Component<any, any> {
                 <Menu.Item
                   style={{
                     width: 120,
-                    color: item.value === valueAxis.normType ? 'var(--color-primary) !important' : null,
+                    color: (item.value === valueAxis.normType ? 'var(--color-primary) !important' : null) as import('react').CSSProperties['color'],
                   }}
                   key={item.value}
                   onClick={() => {
@@ -65,7 +65,7 @@ export default class ValueAxis extends Component<any, any> {
               <Menu.Item
                 style={{
                   width: 120,
-                  color: item.value === valueAxis.normType ? 'var(--color-primary) !important' : null,
+                  color: (item.value === valueAxis.normType ? 'var(--color-primary) !important' : null) as import('react').CSSProperties['color'],
                 }}
                 key={item.value}
                 onClick={() => {
@@ -91,7 +91,7 @@ export default class ValueAxis extends Component<any, any> {
         {axis ? (
           <Tooltip title={tip}>
             <span className="textPrimary flex ellipsis">
-              {isNumber && `${_.find(normTypes, { value: valueAxis.normType }).text}: `}
+              {isNumber && `${_.find(normTypes, { value: valueAxis.normType })!.text}: `}
               {axis.controlName}
             </span>
           </Tooltip>
@@ -103,7 +103,7 @@ export default class ValueAxis extends Component<any, any> {
           </Tooltip>
         )}
         {isNumber && (
-          <Dropdown popupRender={() => this.renderOverlay(axis)} trigger={['click']} placement="bottomRight">
+          <Dropdown popupRender={() => (this.renderOverlay as (axis: unknown) => React.ReactNode)(axis)} trigger={['click']} placement="bottomRight">
             <Icon className="textTertiary Font18 pointer" icon="arrow-down-border" />
           </Dropdown>
         )}
@@ -122,7 +122,7 @@ export default class ValueAxis extends Component<any, any> {
           <WithoutFidldItem
             allowInput={true}
             inputValue={valueAxis.value ? Number(valueAxis.value) : valueAxis.value}
-            onChnageInputValue={(value, isRequest) => {
+            onChnageInputValue={(value: any, isRequest: any) => {
               this.props.changeValueAxis({ value }, isRequest);
             }}
             onVerification={this.handleVerification}

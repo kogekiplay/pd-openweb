@@ -46,18 +46,24 @@ export type PrintStyleKey =
 /** 有限键 mapped 形状：每个样式组都必须是合法的 React CSSProperties。 */
 type PrintStyleSheet = { [K in PrintStyleKey]: CSSProperties };
 
+const WORD_BORDER = '0.1px solid #ddd';
+const WORD_BLACK = '#000';
+const WORD_INK = '#151515';
+const WORD_MUTED = '#bdbdbd';
+const WORD_WHITE = '#fff';
+
 export default {
   tag: {
     fontSize: 13,
     fontFamily:
       'Helvetica Neue, Helvetica, Arial, PingFang SC, Hiragino Sans GB, Microsoft YaHei, WenQuanYi Micro Hei, sans-serif',
-    color: '#151515',
+    color: WORD_INK,
     lineHeight: 1.5,
   },
   p: {
     fontFamily:
       'Helvetica Neue, Helvetica, Arial, PingFang SC, Hiragino Sans GB, Microsoft YaHei, WenQuanYi Micro Hei, sans-serif',
-    color: '#151515',
+    color: WORD_INK,
     lineHeight: 1.5,
   },
   img: {
@@ -91,7 +97,7 @@ export default {
     textAlign: 'center',
     fontSize: '13px',
     fontWeight: 'normal',
-    color: '#000',
+    color: WORD_BLACK,
   },
   titleContent: {
     display: 'flex',
@@ -175,7 +181,7 @@ export default {
   },
   relationsTitle: {
     marginTop: 24,
-    borderBottom: '0.1px solid #ddd',
+    borderBottom: WORD_BORDER,
     paddingBottom: 10,
     lineHeight: '24px',
     fontWeight: 'bold',
@@ -185,12 +191,12 @@ export default {
     marginBottom: 0,
   },
   relations_Ul_Li: {
-    border: '0.1px solid #bdbdbd',
+    border: `0.1px solid ${WORD_MUTED}`,
     height: 24,
     padding: '0 14px',
     lineHeight: '24px',
     display: 'inline-block',
-    color: '#bdbdbd',
+    color: WORD_MUTED,
     cursor: 'pointer',
     fontWeight: 'normal',
     marginLeft: -1,
@@ -206,7 +212,7 @@ export default {
     paddingTop: 5,
     paddingLeft: 5,
     fontWeight: 'normal',
-    color: '#000',
+    color: WORD_BLACK,
   },
   relationsListLi_title: {
     paddingLeft: 5,
@@ -225,16 +231,16 @@ export default {
   },
   worksTable_workPersons_th: {
     height: 26,
-    borderLeft: '0.1px solid #ddd',
-    borderBottom: '0.1px solid #ddd',
-    borderTop: '0.1px solid #ddd',
+    borderLeft: WORD_BORDER,
+    borderBottom: WORD_BORDER,
+    borderTop: WORD_BORDER,
     borderRight: 0,
     padding: 5,
     fontWeight: 'normal',
   },
   worksTable_workPersons_td: {
-    borderLeft: '0.1px solid #ddd',
-    borderBottom: '0.1px solid #ddd',
+    borderLeft: WORD_BORDER,
+    borderBottom: WORD_BORDER,
     borderRight: 0,
     borderTop: 0,
     height: 26,
@@ -243,7 +249,7 @@ export default {
   },
   worksTable_workPersons_infoSignature: {
     height: 45,
-    backgroundColor: '#fff',
+    backgroundColor: WORD_WHITE,
     backgroundRepeat: 'no-repeat',
     backgroundSize: 'contain',
     backgroundPosition: 'center',
@@ -256,7 +262,7 @@ export default {
   },
   relationPrintTable: {
     tableLayout: 'auto',
-    borderTop: '0.1px solid #ddd',
+    borderTop: WORD_BORDER,
     borderBottom: 'none',
     borderLeft: 'none',
     borderRadius: 0,
@@ -266,9 +272,9 @@ export default {
     width: '100%',
     fontSize: '12px',
     fontFeatureSettings: 'tnum',
-    background: '#fff',
+    background: WORD_WHITE,
     boxSizing: 'border-box',
-    color: '#000',
+    color: WORD_BLACK,
     fontVariant: 'tabular-nums',
     lineHeight: 1.5715,
     listStyle: 'none',
@@ -279,28 +285,28 @@ export default {
   },
   relationPrintTable_Tr_Td: {
     padding: '5px',
-    borderLeft: '0.1px solid #ddd',
-    borderBottom: '0.1px solid #ddd',
+    borderLeft: WORD_BORDER,
+    borderBottom: WORD_BORDER,
     borderRight: 'none',
     borderTop: 'none',
-    color: '#000',
+    color: WORD_BLACK,
     fontWeight: 400,
     whiteSpace: 'pre-wrap',
   },
   relationPrintTable_Tr_Th: {
     padding: '0',
-    borderLeft: '0.1px solid #ddd',
-    borderBottom: '0.1px solid #ddd',
+    borderLeft: WORD_BORDER,
+    borderBottom: WORD_BORDER,
     borderRight: 'none',
     borderTop: 'none',
-    color: '#000',
+    color: WORD_BLACK,
     fontWeight: 400,
     whiteSpace: 'pre-wrap',
     background: '#fafafa',
   },
   fromName: {
     fontSize: 24,
-    color: '#000',
+    color: WORD_BLACK,
     fontWeight: 'bold',
     margin: '10px 0 0 0',
   },

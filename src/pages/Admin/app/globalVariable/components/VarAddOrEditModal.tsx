@@ -167,10 +167,10 @@ const VAR_TYPE_OPTIONS = [
 
 const initFormData = { name: '', value: '', description: '', controlType: 2, allowEdit: 0, scope: 1, maskType: 0 };
 
-export default function VarAddOrEditModal(props) {
+export default function VarAddOrEditModal(props: any) {
   const { visible, onClose, isEdit, projectId, appId, defaultFormValue = {}, onRefreshVarList } = props;
-  const [formData, setFormData] = useSetState(initFormData);
-  const [authApps, setAuthApps] = useState([]);
+  const [formData, setFormData] = useSetState<Omit<typeof initFormData, 'value'> & { value: string | number }>(initFormData);
+  const [authApps, setAuthApps] = useState<{ appId: string; name?: string; icon?: string; iconColor?: string }[]>([]);
   const [valueFocused, setValueFocused] = useState(false);
   const inputRef = createRef<HTMLInputElement>();
 
@@ -178,7 +178,7 @@ export default function VarAddOrEditModal(props) {
     if (!_.isEmpty(defaultFormValue)) {
       setFormData({ ...formData, ..._.omit(defaultFormValue, ['apps', 'projectId']) });
       !!(defaultFormValue.apps || []).length &&
-        setAuthApps(defaultFormValue.apps.filter(item => _.includes(defaultFormValue.appIds, item.appId)));
+        setAuthApps(defaultFormValue.apps.filter((item: any) => _.includes(defaultFormValue.appIds, item.appId)));
     }
   }, [defaultFormValue]);
 
@@ -334,7 +334,7 @@ export default function VarAddOrEditModal(props) {
           {formData.controlType === 2 ? (
             <Textarea
               minHeight={80}
-              value={formData.maskType === 1 && !valueFocused ? '*'.repeat(formData.value.length) : formData.value}
+              value={formData.maskType === 1 && !valueFocused ? '*'.repeat((formData.value as string).length) : formData.value}
               onChange={value => setFormData({ value })}
               onFocus={() => setValueFocused(true)}
               onBlur={() => setValueFocused(false)}
@@ -361,7 +361,7 @@ export default function VarAddOrEditModal(props) {
                 <div
                   className="iconWrap"
                   onClick={() =>
-                    setFormData({ value: isNaN(parseInt(formData.value)) ? 0 : parseInt(formData.value) + 1 })
+                    setFormData({ value: isNaN(parseInt(formData.value as string)) ? 0 : parseInt(formData.value as string) + 1 })
                   }
                 >
                   <Icon icon="arrow-up-border" />
@@ -370,7 +370,7 @@ export default function VarAddOrEditModal(props) {
                   className="iconWrap"
                   onClick={() =>
                     setFormData({
-                      value: isNaN(parseInt(formData.value)) ? 0 : Math.max(0, parseInt(formData.value) - 1),
+                      value: isNaN(parseInt(formData.value as string)) ? 0 : Math.max(0, parseInt(formData.value as string) - 1),
                     })
                   }
                 >
@@ -432,7 +432,7 @@ export default function VarAddOrEditModal(props) {
                       dialogSelectApp({
                         projectId,
                         title: _l('添加应用'),
-                        onOk: selectedApps => {
+                        onOk: (selectedApps: any) => {
                           const newAuthApps = _.uniqBy(authApps.concat(selectedApps), 'appId');
                           setAuthApps(newAuthApps);
                         },
@@ -446,7 +446,7 @@ export default function VarAddOrEditModal(props) {
               </div>
             </FormItem>
             {formData.scope === 2 && (
-              <AuthAppList authApps={authApps} onRemove={id => setAuthApps(authApps.filter(app => app.appId !== id))} />
+              <AuthAppList authApps={authApps} onRemove={(id: any) => setAuthApps(authApps.filter(app => app.appId !== id))} />
             )}
           </React.Fragment>
         )}

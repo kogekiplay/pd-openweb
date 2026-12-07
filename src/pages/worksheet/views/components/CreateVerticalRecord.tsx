@@ -5,7 +5,7 @@ import { Input } from 'antd';
 
 import Trigger from '@rc-component/trigger';
 import styled from 'styled-components';
-import { Button } from 'ming-ui';
+import { Button, Icon } from 'ming-ui';
 import 'rc-trigger/assets/index.css';
 
 const CreateRecordWrap = styled.div`
@@ -130,7 +130,7 @@ export default function CreateVerticalRecord(props: VerticalRecordProps) {
                 removeHierarchyTempItem({ rowId, path: data.path });
               }}
             >
-              <i className="icon-worksheet_enlarge"></i>
+              <Icon icon="worksheet_enlarge" />
             </div>
           </CreateRecordWrap>
         </Trigger>

@@ -30,7 +30,7 @@ const aliFormInfo = [
   { label: _l('支付宝公钥'), field: 'publicKey', placeholder: _l('输入支付宝公钥') },
 ];
 
-const encryptRequestData = data => {
+const encryptRequestData = (data: any) => {
   if (!_.trim(data)) return '';
   if (data.includes('*********')) return data;
 
@@ -43,7 +43,20 @@ const encryptRequestData = data => {
   return encrypt.toString();
 };
 
-export default function CreateWechatOrAliMerchant(props) {
+interface MerchantForm {
+  [field: string]: any;
+  appId?: string | undefined;
+  sellerId?: string | undefined;
+  shortName?: string;
+  appSecret?: string;
+  privateKey?: string;
+  publicKey?: string;
+  isSubmit?: boolean;
+  formChanged?: boolean;
+  initData?: MerchantForm;
+}
+
+export default function CreateWechatOrAliMerchant(props: any) {
   const {
     projectId,
     merchantPaymentChannel,
@@ -55,9 +68,9 @@ export default function CreateWechatOrAliMerchant(props) {
   } = props;
   const isCreate = _.isEmpty(currentMerchantInfo);
 
-  const [formData, setFormData] = useSetState({});
+  const [formData, setFormData] = useSetState<MerchantForm>({});
   const [showSecretDialog, setShowSecretDialog] = useState(false);
-  const [weChatServiceAccounts, setWeChatServiceAccounts] = useState([]);
+  const [weChatServiceAccounts, setWeChatServiceAccounts] = useState<{ appId: string; appName: string }[]>([]);
 
   const {
     appId,
@@ -133,7 +146,7 @@ export default function CreateWechatOrAliMerchant(props) {
     changeCreateMerchant(false);
     setShowSecretDialog(false);
     if (isCreate) {
-      clearTimeout(timer);
+      clearTimeout(timer!);
       timer = setTimeout(() => {
         getDataList();
       }, 1000);
@@ -465,7 +478,7 @@ export default function CreateWechatOrAliMerchant(props) {
           okDisabled={!formChanged}
           onOk={() => checkMerchant('check')}
           onCancel={() => {
-            setFormData(clearSecretInfo(appId));
+            setFormData((clearSecretInfo as (appId?: string) => ReturnType<typeof clearSecretInfo>)(appId));
             setShowSecretDialog(false);
           }}
         >

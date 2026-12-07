@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import Menu from 'ming-ui/components/Menu';
 import MenuItem from 'ming-ui/components/MenuItem';
 import './ProjectSelect.less';
@@ -54,7 +55,7 @@ export default class ProjectSelect extends Component<ProjectSelectProps, Project
           }}
         >
           <span className="text ellipsis">{value ? this.getLabelByValue(value) : _l('个人')}</span>
-          <i className="icon icon-arrow-down-border" />
+          <Icon icon="arrow-down-border" />
         </div>
         {isSlideDown && (
           <Menu

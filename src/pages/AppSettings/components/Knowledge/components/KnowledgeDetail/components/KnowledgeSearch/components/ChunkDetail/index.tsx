@@ -87,20 +87,27 @@ const LaunchIcon = styled(Icon)`
 
 const PAGE_SIZE = 100;
 
-const ChunkDetail = props => {
+const ChunkDetail = (props: any) => {
   const { knowledgeId, rowId, chunkIndex, type, attachmentId, attachmentName, worksheet, onPreviewAttachment } = props;
 
   const didScrollRef = useRef(false);
   const hasScrolledRef = useRef(false);
-  const scrollRef = useRef(null);
+  const scrollRef = useRef<import('react').ComponentRef<typeof ScrollView>>(null);
   const [visible, setVisible] = useState(false);
-  const [chunkDetail, setChunkDetail] = useState([]);
-  const [chunkHeader, setChunkHeader] = useState({});
+  const [chunkDetail, setChunkDetail] = useState<
+    { chunkIndex: number; chunkId: string; text: string; enhanceInfo?: { enhance?: boolean; texts?: any } }[]
+  >([]);
+  const [chunkHeader, setChunkHeader] = useState<{
+    type?: string;
+    rowTitle?: string;
+    controlName?: string;
+    size?: number;
+  }>({});
   const [loading, setLoading] = useState(false);
   const [pageIndex, setPageIndex] = useState(Math.ceil((chunkIndex + 1) / PAGE_SIZE));
   const [total, setTotal] = useState(0);
 
-  useLinkTargetBlank({ selector: '.chunkDetailContent' });
+  useLinkTargetBlank({ selector: '.chunkDetailContent' } as Parameters<typeof useLinkTargetBlank>[0]);
 
   const getChunkDetail = () => {
     setLoading(true);
@@ -126,7 +133,7 @@ const ChunkDetail = props => {
       });
   };
 
-  const handleChangePage = page => {
+  const handleChangePage = (page: number) => {
     setPageIndex(page);
   };
 
@@ -189,7 +196,7 @@ const ChunkDetail = props => {
                     chunkHeader.controlName &&
                     ` > ${chunkHeader.controlName}`}
                 </span>
-                <span>{`${_l('大小')}: ${formatFileSize(chunkHeader.size)} | ${total}${_l('个分块')}`}</span>
+                <span>{`${_l('大小')}: ${formatFileSize(chunkHeader.size!)} | ${total}${_l('个分块')}`}</span>
               </div>
             )}
             <div className="chunkDetailContent">

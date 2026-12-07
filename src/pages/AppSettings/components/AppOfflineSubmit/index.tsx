@@ -182,8 +182,8 @@ export default function AppOfflineSubmit(props: { appId: string }) {
               const { worksheetId, name, iconUrl, iconColor, status, operator = {} } = item;
               return (
                 <div key={worksheetId} className="row flexRow alignItemsCenter">
-                  <div className="name flex pLeft8 flexRow">
-                    <SvgIcon addClassName="mTop3" url={iconUrl} fill={iconColor} size={20} />
+                  <div className="name flex pLeft8 flexRow alignItemsCenter">
+                    <SvgIcon className="flexRow alignItemsCenter" url={iconUrl} fill={iconColor} size={20} />
                     <span className="Font14 mLeft12 flex ellipsis pRight10">{name}</span>
                   </div>
                   <div className="operator ellipsis pRight10">{(operator as { fullname?: string }).fullname}</div>

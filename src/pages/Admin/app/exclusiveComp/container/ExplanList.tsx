@@ -80,15 +80,15 @@ const EmptyWrap = styled.div`
   }
 `;
 
-function ExplanList(props) {
+function ExplanList(props: any) {
   const { projectId, refresh } = props;
   const FEATURE_STATUS = getFeatureStatus(projectId, VersionProductType.exclusiveResource);
   const [operateMenuVisible, setOperateMenuVisible] = useState(-1);
-  const [editNameParam, setEditNameParam] = useState({
+  const [editNameParam, setEditNameParam] = useState<{ visible: boolean; value: string | undefined; id?: string | undefined }>({
     visible: false,
     value: undefined,
   });
-  const [data, setData] = useState({
+  const [data, setData] = useState<{ list: any[]; outDateList: any[] }>({
     list: [],
     outDateList: [],
   });
@@ -120,13 +120,13 @@ function ExplanList(props) {
         setConfig(currentConfig => ({
           ...currentConfig,
           isInit: instances.length === 0,
-          effectiveCount: instances.filter(l =>
+          effectiveCount: instances.filter((l: any) =>
             [COMPUTING_INSTANCE_STATUS.Creating, COMPUTING_INSTANCE_STATUS.Running].includes(l.status),
           ).length,
         }));
-        let list = [];
-        let outDateList = [];
-        instances.forEach(l => {
+        let list: any[] = [];
+        let outDateList: any[] = [];
+        instances.forEach((l: any) => {
           if (l.status < 7) list.push(l);
           else outDateList.push(l);
         });
@@ -156,7 +156,7 @@ function ExplanList(props) {
     getData();
   }, [getData, refresh]);
 
-  const updateData = param => {
+  const updateData = (param: any) => {
     projectAjax.updateComputingInstance({ projectId, ...param }).then(res => {
       if (res) {
         getData();
@@ -191,7 +191,7 @@ function ExplanList(props) {
     navigateTo(`/admin/expansionserviceComputing/${projectId}/computing`);
   };
 
-  const renewPurchase = ({ id, resourceId }) => {
+  const renewPurchase = ({ id, resourceId }: any) => {
     projectAjax
       .retryComputingInstance({
         projectId,
@@ -225,9 +225,9 @@ function ExplanList(props) {
     );
   };
 
-  const renderList = list => {
+  const renderList = (list: any) => {
     if (list.length === 0) return null;
-    return list.map(item => (
+    return list.map((item: any) => (
       <li className="mBottom14" key={`exclusiveCompItem-${item.id}`} onClick={() => {}}>
         <div className="explanCardHeader valignWrapper">
           <div className="headerLeft">

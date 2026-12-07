@@ -71,8 +71,22 @@ const Wrap = styled.div`
   }
 `;
 
-export default class SettingIconAndName extends Component<any, any> {
-  constructor(props) {
+interface SettingIconAndNameProps {
+  [key: string]: any;
+  iconUrl?: string | null | undefined;
+  name?: string | undefined;
+  defaultName?: string | undefined;
+  defaultIcon?: string;
+}
+
+interface SettingIconAndNameState {
+  [key: string]: any;
+  icon?: any;
+  file?: any;
+}
+
+export default class SettingIconAndName extends Component<SettingIconAndNameProps, SettingIconAndNameState> {
+  constructor(props: SettingIconAndName['props']) {
     super(props);
     this.state = {
       iconUrl: props.iconUrl,
@@ -96,11 +110,11 @@ export default class SettingIconAndName extends Component<any, any> {
         bucket: 4,
         type: 4,
       },
-      onUploaded: (_up, file) => {
+      onUploaded: (_up: unknown, file: any) => {
         const { serverName, key, fileName } = file;
         this.setState({ iconUrl: `${serverName}${key}`, icon: fileName, file });
       },
-      onError: (_up, err, errTip) => {
+      onError: (_up: unknown, err: any, errTip: any) => {
         if (!err.uploadErrorHandled) {
           alert(errTip, 2);
         }
@@ -139,7 +153,7 @@ export default class SettingIconAndName extends Component<any, any> {
                   iconUrl,
                   icon: this.state.icon,
                   file: this.state.file,
-                  success: url => this.setState({ visible: false, initName: name, initIonUrl: url || iconUrl }),
+                  success: (url: any) => this.setState({ visible: false, initName: name, initIonUrl: url || iconUrl }),
                 });
               }}
             >

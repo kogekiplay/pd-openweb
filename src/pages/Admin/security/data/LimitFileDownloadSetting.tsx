@@ -162,8 +162,8 @@ const Footer = styled.div`
   }
 `;
 
-export default class LimitFileDownloadSetting extends Component<any, any> {
-  constructor(props) {
+export default class LimitFileDownloadSetting extends Component<Record<string, any> & { updateSettingData?: any }, any> {
+  constructor(props: any) {
     super(props);
     this.state = {
       showMoreActionSelf: false,
@@ -184,7 +184,7 @@ export default class LimitFileDownloadSetting extends Component<any, any> {
       filterOthers: true,
       filterOtherProject: true,
       dataRange: 2,
-      callback: accounts => this.addDataFn(accounts, 1),
+      callback: (accounts: any) => this.addDataFn(accounts, 1),
     };
     dialogSelectUser({
       fromAdmin: true,
@@ -210,20 +210,20 @@ export default class LimitFileDownloadSetting extends Component<any, any> {
     const { projectId } = this.props;
     dialogSelectOrgRole({
       projectId,
-      onSave: roles => this.addDataFn(roles, 3),
+      onSave: (roles: any) => this.addDataFn(roles, 3),
     });
   };
 
-  addDataFn = (data, type: number) => {
+  addDataFn = (data: any, type: number) => {
     const { attachmentSettingInfo } = this.state;
     const { whiteList = [] } = attachmentSettingInfo;
-    const selectedIds = whiteList.filter(item => item.sourceType === type).map(v => v.id);
+    const selectedIds = whiteList.filter((item: any) => item.sourceType === type).map((v: any) => v.id);
     const addData = data
       .filter(
-        item =>
+        (item: any) =>
           !_.includes(selectedIds, type === 1 ? item.accountId : type === 2 ? item.departmentId : item.organizeId),
       )
-      .map(v => ({
+      .map((v: any) => ({
         id: type === 1 ? v.accountId : type === 2 ? v.departmentId : v.organizeId,
         name: type === 1 ? v.fullname : type === 2 ? v.departmentName : v.organizeName,
         sourceType: type,
@@ -298,7 +298,7 @@ export default class LimitFileDownloadSetting extends Component<any, any> {
     return (
       <Wrap className="listCon">
         <div className={cx({ mBottom15: whiteList.length })}>
-          {whiteList.map(item => {
+          {whiteList.map((item: any) => {
             const { id, name, sourceType, avatar } = item;
             return (
               <div key={id} className={cx('userItem')}>
@@ -309,7 +309,7 @@ export default class LimitFileDownloadSetting extends Component<any, any> {
                     this.setState({
                       attachmentSettingInfo: {
                         ...attachmentSettingInfo,
-                        whiteList: whiteList.filter(v => item.id !== v.id),
+                        whiteList: whiteList.filter((v: any) => item.id !== v.id),
                       },
                     })
                   }

@@ -136,7 +136,7 @@ const renderUser = (projectId: string, user: BillingUser | undefined) => {
   if (!user) {
     return (
       <div className="billingUser flexRow alignItemsCenter">
-        <i className="icon icon-system Font24 textSecondary" />
+        <Icon icon="system" className="Font24 textSecondary" />
         <span className="mLeft8">{_l('系统')}</span>
       </div>
     );

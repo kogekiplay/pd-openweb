@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react';
+import { Icon } from 'ming-ui';
 
 import { AddRecord } from '../styled';
 
@@ -11,6 +12,6 @@ export default ({ onAdd }: { onAdd: () => void }) => (
       onAdd();
     }}
   >
-    <i className="icon icon-add" />
+    <Icon icon="add" />
   </AddRecord>
 );

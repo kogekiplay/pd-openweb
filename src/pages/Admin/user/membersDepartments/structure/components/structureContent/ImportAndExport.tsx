@@ -46,8 +46,8 @@ const userTemplatePaths = window.platformENV.isPlatform
       5: '/staticfiles/template/private/Templat Import Pengguna.xlsx',
     };
 
-class ImportAndExport extends Component<any, any> {
-  constructor(props) {
+class ImportAndExport extends Component<Record<string, any> & { projectId?: any; updateShowExport?: any }, Record<string, any> & { fileUrl?: any }> {
+  constructor(props: any) {
     super(props);
     this.state = {
       currentTab: 'import',
@@ -74,7 +74,7 @@ class ImportAndExport extends Component<any, any> {
       onOk: () => {
         this.exportUsers(
           projectId,
-          orgnazation.map(item => item.departmentId),
+          orgnazation.map((item: any) => item.departmentId),
         );
         this.setState({ password: undefined });
       },
@@ -112,7 +112,7 @@ class ImportAndExport extends Component<any, any> {
     let date = moment().format('YYYYMMDDHHmmss');
     const fileName = `${projectName}_${date}` + '.xlsx';
 
-    downloadFile({
+    (downloadFile as (options: { url: string; params: Record<string, string>; exportFileName: string }) => void)({
       url,
       params: {
         userStatus: '1',
@@ -123,7 +123,7 @@ class ImportAndExport extends Component<any, any> {
     });
   };
 
-  changeShowList = flag => {
+  changeShowList = (flag: any) => {
     this.setState({ isShowFailList: flag });
   };
   renderFailDetail = () => {
@@ -138,7 +138,7 @@ class ImportAndExport extends Component<any, any> {
       />
     );
   };
-  updateUploadInfo = ({ fileName, fileUrl }) => {
+  updateUploadInfo = ({ fileName, fileUrl }: any) => {
     this.setState({ fileName, fileUrl });
   };
   importFile = () => {
@@ -146,7 +146,7 @@ class ImportAndExport extends Component<any, any> {
     let { currentTab, fileName } = this.state;
     const _this = this;
 
-    const callback = rsp => {
+    const callback = (rsp: any) => {
       // 开始导入
       const requestData = {
         projectId: Config.projectId,
@@ -207,7 +207,7 @@ class ImportAndExport extends Component<any, any> {
             <span className="Font20 mRight10 mBottom2 icon-new_excel color_gr TxtMiddle" />
             <span className="Font17">{_l('导入模板')}</span>
           </div>
-          <a className="Font16 downloadBtn" href={userTemplatePaths[getCurrentLangCode()]} target="_blank">
+          <a className="Font16 downloadBtn" href={userTemplatePaths[getCurrentLangCode() as keyof typeof userTemplatePaths]} target="_blank">
             {_l('下载')}
           </a>
         </div>
@@ -303,11 +303,11 @@ class ImportAndExport extends Component<any, any> {
 
 export default connect(
   (state: RootState) => {
-    const { current } = state;
+    const { current } = state as unknown as { current: { projectId: string } };
     const { projectId } = current;
     return {
       projectId,
     };
   },
-  dispatch => bindActionCreators({ ..._.pick(actions, ['updateShowExport']) }, dispatch),
+  dispatch => bindActionCreators({ ..._.pick(actions, ['updateShowExport']) } as unknown as { updateShowExport: (show: boolean) => import('redux').UnknownAction }, dispatch),
 )(ImportAndExport);

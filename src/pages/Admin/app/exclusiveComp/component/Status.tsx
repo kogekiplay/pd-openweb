@@ -21,7 +21,7 @@ const StatusWrap = styled.span`
 const STATUS_CONFIG = {
   0: {
     text: _l('创建中，请稍候（约需要几分钟）...'),
-    textColor: 'var(--color-background-inverse)',
+    textColor: 'var(--color-text-primary)',
     loading: true,
     icon: null,
     color: null,

@@ -5,7 +5,7 @@ import { Icon, SortableList } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { getIconByType } from 'src/pages/widgetConfig/util';
 
-export default function SortableColumn(props) {
+export default function SortableColumn(props: any) {
   const {
     items = [],
     isShowColumns,
@@ -28,8 +28,8 @@ export default function SortableColumn(props) {
   let filteredHideColumns = [];
 
   if (sortAutoChange && isShowColumns) {
-    filteredShowColumns = items.filter(l => selected.includes(l.controlId));
-    filteredHideColumns = items.filter(l => !selected.includes(l.controlId));
+    filteredShowColumns = items.filter((l: any) => selected.includes(l.controlId));
+    filteredHideColumns = items.filter((l: any) => !selected.includes(l.controlId));
     list = _.concat(
       filteredShowColumns,
       [{ controlId: 'hideListCount', isTab: true, controlName: _l('隐藏'), type: 'hide' }],
@@ -43,13 +43,13 @@ export default function SortableColumn(props) {
   useEffect(() => {
     if (forbiddenScroll && scrollTopRef.current && listRef.current) {
       setTimeout(() => {
-        listRef.current.scrollTop = scrollTopRef.current;
+        listRef.current!.scrollTop = scrollTopRef.current!;
         scrollTopRef.current = null;
       }, 0);
     }
   }, [selected]);
 
-  const onItemClick = item => {
+  const onItemClick = (item: any) => {
     if (disabled) return;
     if (forbiddenScroll && listRef.current) {
       scrollTopRef.current = listRef.current.scrollTop;
@@ -58,7 +58,7 @@ export default function SortableColumn(props) {
     handleItemClick(item, !canDrag && !search);
   };
 
-  const renderSortCon = item => {
+  const renderSortCon = (item: any) => {
     return (
       <div
         className={cx('flex dragCon overflow_ellipsis', { HandImportant: !canDrag })}
@@ -83,9 +83,9 @@ export default function SortableColumn(props) {
     );
   };
 
-  const renderItem = options => {
+  const renderItem = (options: any) => {
     const { item, DragHandle } = options;
-    const tabColumns = item.type === 52 ? items.filter(l => l.sectionId === item.controlId) : undefined;
+    const tabColumns = item.type === 52 ? items.filter((l: any) => l.sectionId === item.controlId) : undefined;
     const isRetract = retractTabControlIds.includes(item.controlId);
     const filteredColumnsLength = filteredHideColumns.length;
 
@@ -124,7 +124,7 @@ export default function SortableColumn(props) {
           )}
         </div>
         {!canDrag && tabColumns && !isRetract && !search && (
-          <div className="subColumns">{tabColumns.map(l => renderItem({ ...options, item: l }))}</div>
+          <div className="subColumns">{tabColumns.map((l: any) => renderItem({ ...options, item: l }))}</div>
         )}
       </div>
     );
@@ -145,7 +145,7 @@ export default function SortableColumn(props) {
       )}
       <SortableList
         useDragHandle
-        items={list.filter(l => !l.sectionId || sortAutoChange || search)}
+        items={list.filter((l: any) => !l.sectionId || sortAutoChange || search)}
         itemKey="controlId"
         onSortEnd={handleSortEnd}
         renderItem={renderItem}

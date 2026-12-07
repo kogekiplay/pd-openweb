@@ -21,7 +21,7 @@ const OrgRoleCon = styled.div`
     &::after {
       content: '';
       position: absolute;
-      inset: -5px;
+      inset: -6px;
     }
   }
   .rightArrow {
@@ -57,7 +57,7 @@ const OrgRoleItem = styled.span`
     &::after {
       content: '';
       position: absolute;
-      inset: -6px;
+      inset: -8px;
     }
   }
 `;

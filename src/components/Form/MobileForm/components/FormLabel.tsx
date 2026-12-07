@@ -132,8 +132,8 @@ function FormErrorMessage({
   const errorNode = (
     <div
       className={cx('customFormErrorMessage', {
-        isChildTable: currentErrorItem.isChildTable,
-        ignoreErrorMessage: currentErrorItem.ignoreErrorMessage,
+        isChildTable: currentErrorItem!.isChildTable,
+        ignoreErrorMessage: currentErrorItem!.ignoreErrorMessage,
       })}
       style={inBody ? (portalStyle ?? undefined) : undefined}
     >
@@ -164,6 +164,20 @@ export default ({
   formDisabled,
   isFirstItem,
   updateErrorState = () => {},
+}: {
+  from?: any;
+  recordId?: string | undefined;
+  item?: any;
+  errorItems?: any;
+  uniqueErrorItems?: any;
+  loadingItems?: any;
+  widgetStyle?: any;
+  disabled?: any;
+  formDisabled?: any;
+  isFirstItem?: any;
+  updateErrorState?: any;
+  worksheetId?: string | undefined;
+  handleChange?: unknown;
 }) => {
   const labelRef = useRef(null);
   const {
@@ -208,7 +222,7 @@ export default ({
 
   if (currentErrorItem.showError && isEditable) {
     if (currentErrorItem.errorType === FORM_ERROR_TYPE.UNIQUE) {
-      errorMessage = currentErrorItem.errorMessage || FORM_ERROR_TYPE_TEXT.UNIQUE(item);
+      errorMessage = currentErrorItem.errorMessage || (FORM_ERROR_TYPE_TEXT.UNIQUE as (item: unknown) => string)(item);
     } else {
       errorMessage = errorText || currentErrorItem.errorMessage;
     }

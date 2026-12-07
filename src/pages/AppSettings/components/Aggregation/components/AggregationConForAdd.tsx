@@ -10,7 +10,7 @@ import { AGG_CONTROL_MAX } from './../config';
 import CalculationDialog from './CalculationDialog';
 import ChooseControlsForAggregation from './ChooseControlsForAggregation';
 
-export default function AddAggregation(props) {
+export default function AddAggregation(props: any) {
   const { onUpdate } = props;
   const [{ showCalculation, flowData, sourceInfos, showList }, setState] = useSetState({
     showCalculation: false,
@@ -26,7 +26,7 @@ export default function AddAggregation(props) {
     });
   }, [props]);
 
-  const updateAggregateDt = newDt => {
+  const updateAggregateDt = (newDt: any) => {
     const aggregateDt = getNodeInfo(flowData, 'AGGREGATE');
     onUpdate([
       updateConfig(aggregateDt, {
@@ -38,7 +38,7 @@ export default function AddAggregation(props) {
   const sourceDt = getNodeInfo(flowData, 'DATASOURCE');
   const aggregateDt = getNodeInfo(flowData, 'AGGREGATE');
   const isMax =
-    (_.get(aggregateDt, 'nodeConfig.config.aggregateFields') || []).filter(o => !o.isCalculateField).length >=
+    (_.get(aggregateDt, 'nodeConfig.config.aggregateFields') || []).filter((o: any) => !o.isCalculateField).length >=
     AGG_CONTROL_MAX;
 
   const renderAddAgg = () => {
@@ -59,7 +59,7 @@ export default function AddAggregation(props) {
     );
   };
 
-  const onChange = ({ control = {}, childrenControl }, worksheetId: string) => {
+  const onChange = ({ control = {}, childrenControl }: { control?: any; childrenControl?: any }, worksheetId: string) => {
     const controlData = childrenControl ? childrenControl : control;
     const aggregateDt = getNodeInfo(flowData, 'AGGREGATE');
     const { hs, aggFuncType, aggFuncName } = getAggFuncTypes(
@@ -115,7 +115,7 @@ export default function AddAggregation(props) {
     });
   };
 
-  const onOk = control => {
+  const onOk = (control: any) => {
     if (!getRuleAlias(control.controlName, flowData, true)) {
       alert(_l('已存在该字段名称，名称不可重复'), 3);
       return;
@@ -139,7 +139,7 @@ export default function AddAggregation(props) {
   };
 
   const allControls = (_.get(aggregateDt, 'nodeConfig.config.aggregateFields') || [])
-    .filter(item => {
+    .filter((item: any) => {
       if (item.isCalculateField) {
         return false;
       } else {
@@ -152,17 +152,17 @@ export default function AddAggregation(props) {
         return !isDelete;
       }
     })
-    .map(o => {
+    .map((o: any) => {
       return { ...o, controlName: o.alias, controlId: _.get(o, 'id'), type: 6 };
     });
 
   const renderPopup = () => {
     return (_.get(sourceDt, 'nodeConfig.config.sourceTables') || []).length > 0 ? (
       <ChooseControlsForAggregation
-        worksheets={_.get(sourceDt, 'nodeConfig.config.sourceTables').map(o => {
+        worksheets={_.get(sourceDt, 'nodeConfig.config.sourceTables').map((o: any) => {
           return {
             ...o,
-            controls: (sourceInfos.find(it => it.worksheetId === o.workSheetId) || {}).controls,
+            controls: (sourceInfos.find((it: any) => it.worksheetId === o.workSheetId) || {}).controls,
             tableName: getTranslateInfo(o.appId, null, o.workSheetId).name || o.tableName,
           };
         })}
@@ -190,7 +190,7 @@ export default function AddAggregation(props) {
             alert(_l('已达到上限'), 3);
           }}
         >
-          {renderAddAgg()}
+          {renderAddAgg()!}
         </div>
       ) : props.updateLoading ? (
         <span className="InlineBlock">
@@ -207,11 +207,11 @@ export default function AddAggregation(props) {
           popupClassName="aggregationChooseControlTriggerWrap"
           popup={renderPopup()}
         >
-          {renderAddAgg()}
+          {renderAddAgg()!}
         </Trigger>
       )}
       {(_.get(sourceDt, 'nodeConfig.config.sourceTables') || []).length > 0 &&
-        (_.get(aggregateDt, 'nodeConfig.config.aggregateFields') || []).filter(o => !o.isCalculateField).length > 0 &&
+        (_.get(aggregateDt, 'nodeConfig.config.aggregateFields') || []).filter((o: any) => !o.isCalculateField).length > 0 &&
         (props.updateLoading ? (
           <span className="InlineBlock">
             <span className={cx('mTop16 Bold alignItemsCenter flexRow textDisabled')}>{_l('加载中...')}</span>

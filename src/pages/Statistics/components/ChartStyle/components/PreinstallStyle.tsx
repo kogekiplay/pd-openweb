@@ -15,38 +15,41 @@ const ColorBlock = styled.div`
   margin-right: 5px;
 `;
 
+const BUSINESS_PIVOT_COLOR = '#1677ff';
+const COOL_PIVOT_COLOR = '#3E4662';
+
 const styles = [
   {
     value: 1,
     color: '#E0E0E0',
     name: _l('简单'),
     config: {
-      columnTextColor: '#757575',
-      columnBgColor: '#fafafa',
-      lineTextColor: '#151515',
-      lineBgColor: '#fff',
+      columnTextColor: defaultPivotTableStyle.columnTextColor,
+      columnBgColor: defaultPivotTableStyle.columnBgColor,
+      lineTextColor: defaultPivotTableStyle.lineTextColor,
+      lineBgColor: defaultPivotTableStyle.lineBgColor,
     },
   },
   {
     value: 2,
-    color: '#1677ff',
+    color: BUSINESS_PIVOT_COLOR,
     name: _l('商务'),
     config: {
-      columnTextColor: '#fff',
-      columnBgColor: '#1677ff',
-      lineTextColor: '#fff',
-      lineBgColor: '#1677ff',
+      columnTextColor: defaultPivotTableStyle.lineBgColor,
+      columnBgColor: BUSINESS_PIVOT_COLOR,
+      lineTextColor: defaultPivotTableStyle.lineBgColor,
+      lineBgColor: BUSINESS_PIVOT_COLOR,
     },
   },
   {
     value: 3,
-    color: '#3E4662',
+    color: COOL_PIVOT_COLOR,
     name: _l('炫酷'),
     config: {
-      columnTextColor: '#fff',
-      columnBgColor: '#3E4662',
-      lineTextColor: '#fff',
-      lineBgColor: '#3E4662',
+      columnTextColor: defaultPivotTableStyle.lineBgColor,
+      columnBgColor: COOL_PIVOT_COLOR,
+      lineTextColor: defaultPivotTableStyle.lineBgColor,
+      lineBgColor: COOL_PIVOT_COLOR,
     },
   },
 ];
@@ -122,9 +125,9 @@ const PreinstallStyle = (props: {
           onClick={() => {
             const isLight = isLightColor(iconColor);
             handleChangePivotTableStyle({
-              columnTextColor: isLight ? '#757575' : '#fff',
+              columnTextColor: isLight ? defaultPivotTableStyle.columnTextColor : defaultPivotTableStyle.lineBgColor,
               columnBgColor: 'themeColor',
-              lineTextColor: isLight ? '#151515' : '#fff',
+              lineTextColor: isLight ? defaultPivotTableStyle.lineTextColor : defaultPivotTableStyle.lineBgColor,
               lineBgColor: 'themeColor',
             });
           }}

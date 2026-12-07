@@ -10,13 +10,13 @@ const COLOR_1677ff = '#1677ff';
 const COLOR_00C345 = '#00C345';
 
 export const SCORE_COLORS_LIST = [
-  '#1677ff',
+  COLOR_1677ff,
   '#08C9C9',
-  '#00C345',
+  COLOR_00C345,
   '#FAD714',
-  '#FF9300',
-  '#F52222',
-  '#EB2F96',
+  COLOR_FF9300,
+  COLOR_F52222,
+  COLOR_EB2F96,
   '#7500EA',
   '#2D46C4',
   '#484848',

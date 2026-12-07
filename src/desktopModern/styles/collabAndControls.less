@@ -238,6 +238,7 @@ html[data-pd-desktop='1'] {
     border: 1px solid var(--pd-border-hairline);
     border-radius: var(--pd-radius-md, var(--radius-md));
     box-shadow: var(--pd-shadow-float);
+    overflow: hidden;
 
     .cascader-panel {
       border-right: 1px solid var(--pd-border-hairline);
@@ -766,26 +767,6 @@ html[data-pd-desktop='1'] {
         border-color: var(--pd-accent);
         box-shadow: 0 0 0 2px var(--pd-focus-ring);
       }
-    }
-  }
-}
-
-/* 微透皮肤浮层渐进增强（仅作用于独立非滚动浮层，绝不挂在滚动容器或日历网格祖先） */
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
-    .cascader-trigger-popup .cascader-content,
-    .mui-datetimerangepicker,
-    .AppCalendar .fc-popover,
-    .yunFileNav .folderHeader .optionsLayer,
-    .yunFileNav .folderList .folderSetting .settingsLayer,
-    .AppTask .folderSettingsList,
-    .AppTask .taskToolbar .folderOperatorList,
-    .integrationTaskNodeAct {
-      background: var(--pd-frost-elevated) !important;
-      background-color: var(--pd-frost-elevated) !important;
-      -webkit-backdrop-filter: saturate(160%) blur(16px);
-      backdrop-filter: saturate(160%) blur(16px);
-      border: 1px solid var(--pd-frost-border) !important;
     }
   }
 }

@@ -121,7 +121,7 @@ export default function UpgradeItemWrap(props: {
                       {it.iconUrl ? (
                         <div>
                           <SvgIcon
-                            className="mRight5 mTop2"
+                            className="mRight5 flexRow alignItemsCenter"
                             url={it.iconUrl}
                             fill="var(--color-text-tertiary)"
                             size={16}
@@ -154,7 +154,7 @@ export default function UpgradeItemWrap(props: {
                         {it.originalIconUrl ? (
                           <div>
                             <SvgIcon
-                              className="mRight5 mTop2"
+                              className="mRight5 flexRow alignItemsCenter"
                               url={it.originalIconUrl}
                               fill="var(--color-text-tertiary)"
                               size={16}

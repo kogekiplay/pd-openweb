@@ -11,7 +11,6 @@ import React, {
 } from 'react';
 import _ from 'lodash';
 import { Icon } from 'ming-ui';
-import { Tooltip } from 'ming-ui/antd-components';
 import RecordInfoContext from 'src/pages/worksheet/common/recordInfo/RecordInfoContext';
 import { browserIsMobile } from 'src/utils/common';
 import type { SubListStore } from 'src/utils/controlTypes';
@@ -474,7 +473,10 @@ const Form = React.forwardRef<EntranceRef, EntranceProps>((componentProps, ref) 
         ),
       });
     } else {
-      const { default: Dialog } = await import('ming-ui/components/Dialog');
+      const [{ default: Dialog }, { default: Tooltip }] = await Promise.all([
+        import('ming-ui/components/Dialog'),
+        import(/* webpackChunkName: "form-tooltip" */ 'ming-ui/antd-components/Tooltip'),
+      ]);
       if (version !== configVersion.current) return;
       Dialog.confirm({
         className: 'newRuleErrorMsgDialog',

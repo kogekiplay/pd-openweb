@@ -4,7 +4,8 @@ import cx from 'classnames';
 import styled from 'styled-components';
 import { Checkbox, Dialog } from 'ming-ui';
 
-const { TextArea } = Input;
+type SmsTextAreaProps = import('react').ComponentProps<typeof Input.TextArea> & { minHeight?: number };
+const { TextArea }: { TextArea: import('react').ComponentType<SmsTextAreaProps> } = Input;
 
 const Wrap = styled.div``;
 
@@ -33,18 +34,18 @@ function wrapCn(name: string) {
   return `【${name}】`;
 }
 
-function smsSignCore(sign) {
+function smsSignCore(sign: unknown) {
   const s = String(sign || '').trim();
   const m = s.match(/^【(.*)】$/);
-  return m ? m[1].trim() : s;
+  return m ? m[1]!.trim() : s;
 }
 
-function containsURL(content) {
+function containsURL(content: unknown) {
   return /((http|https|ftp):\/\/|w{3}\.)[^\s|<|\u4E00-\u9FA5]+/i.test(String(content || ''));
 }
 
 /** 含链接：【明道云】（自定义签名）；自定义签名为明道云时不再重复括号段。不含链接：【自定义签名】 */
-function smsSignaturePrefix(smsContainsLink: boolean, sign) {
+function smsSignaturePrefix(smsContainsLink: boolean, sign: unknown) {
   const core = smsSignCore(sign);
   const platform = _l('明道云');
   const isPlatformCore = !core || core === _l('明道云') || core === platform;
@@ -73,7 +74,7 @@ const getStrip = (n: number) => {
   return 1;
 };
 
-export default function Con(props) {
+export default function Con(props: any) {
   const { onCancel, onChangePortalSet, sign } = props;
   const { portalSetModel = {} } = props.portalSet;
   const { defaultApprovedSms, defaultRefusedSms, defaultInviteSms } = portalSetModel;

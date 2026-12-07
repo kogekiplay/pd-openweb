@@ -7,7 +7,7 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { handleDownload, handleShare, loadImage } from '../utils';
 import './index.less';
 
-const renderFileImage = (url, coverType, imgClassName = 'w100', readOnly = false) => {
+const renderFileImage = (url: any, coverType: any, imgClassName = 'w100', readOnly = false) => {
   if (coverType === '0') {
     return readOnly ? <img className="fileImage" src={url} style={{ objectFit: 'cover' }} /> : <div className="fileImage" style={{ backgroundImage: `url(${url})` }} />;
   } else {
@@ -20,7 +20,7 @@ const renderFileImage = (url, coverType, imgClassName = 'w100', readOnly = false
 };
 
 // 渲染明道云附件
-const ImageCard = props => {
+const ImageCard = (props: any) => {
   const {
     data,
     isMobile,
@@ -50,8 +50,8 @@ const ImageCard = props => {
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [imgClassName, setImgClassName] = useState('w100');
-  const wrapRef = useRef(null);
-  const ref = useRef(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLInputElement>(null);
   const [isPicture, setIsPicture] = useState(props.isPicture);
   const allowReset = allowEditName && !isKc;
   const allowNewPage = recordId && onOpenControlAttachmentInNewTab && _.isEmpty(window.shareState);
@@ -71,7 +71,7 @@ const ImageCard = props => {
 
   useEffect(() => {
     if (allowReset && wrapRef && wrapRef.current) {
-      const el = wrapRef.current.parentNode.parentNode;
+      const el = (wrapRef.current.parentNode!.parentNode as HTMLElement | null);
       el && (el.draggable = !isEdit);
     }
   }, [allowReset, isEdit]);
@@ -222,7 +222,7 @@ const ImageCard = props => {
               }}
               onKeyDown={e => {
                 if (e.which === 13) {
-                  onAttachmentName(data.fileID, e.target.value);
+                  onAttachmentName(data.fileID, (e.target as HTMLInputElement).value);
                   setIsEdit(false);
                 }
               }}
@@ -348,7 +348,7 @@ const ImageCard = props => {
 };
 
 // 渲染未保存的附件
-const NotSaveImageCard = props => {
+const NotSaveImageCard = (props: any) => {
   const { data, isMobile, coverType } = props;
   const { onDeleteKCFile, onDeleteFile, onResetNameFile, onKCPreview, onPreview } = props;
   const { isKc, fileClassName, fileSize, url, isUrlPreview } = props;
@@ -369,7 +369,7 @@ const NotSaveImageCard = props => {
 
   useEffect(() => {
     if (wrapRef && wrapRef.current) {
-      const el = wrapRef.current.parentNode.parentNode;
+      const el = (wrapRef.current.parentNode!.parentNode as HTMLElement | null);
       el && (el.draggable = !isEdit);
     }
   }, [isEdit]);
@@ -444,12 +444,12 @@ const NotSaveImageCard = props => {
               className="resetNameInput Font13"
               defaultValue={data.originalFileName}
               onBlur={e => {
-                onResetNameFile(data.fileID, e.target.value);
+                onResetNameFile(data.fileID, (e.target as HTMLInputElement).value);
                 setIsEdit(false);
               }}
               onKeyDown={e => {
                 if (e.which === 13) {
-                  onResetNameFile(data.fileID, e.target.value);
+                  onResetNameFile(data.fileID, (e.target as HTMLInputElement).value);
                   setIsEdit(false);
                 }
               }}
@@ -509,7 +509,7 @@ const NotSaveImageCard = props => {
   );
 };
 
-export default props => {
+export default (props: any) => {
   const { data, removeUploadingFile, ...otherProps } = props;
   const { isMdFile } = props;
 

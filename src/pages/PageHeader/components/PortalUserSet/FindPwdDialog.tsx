@@ -98,7 +98,7 @@ const isPasswordRule = (str: string) => {
   return RegExpValidator.isPasswordValid(str);
 };
 
-export default function TelDialog(props) {
+export default function TelDialog(props: any) {
   const { setShow, show, classNames, appId, account, onOk } = props;
   const [code, setCode] = useState('');
   const [{ verifyCodeText, verifyCodeLoading, sending, psd }, setState] = useSetState({
@@ -126,7 +126,7 @@ export default function TelDialog(props) {
     };
   }, [appId, account, show]);
 
-  const findPwdCallback = res => {
+  const findPwdCallback = (res: any) => {
     const { accountResult } = res;
 
     switch (accountResult) {
@@ -231,7 +231,7 @@ export default function TelDialog(props) {
       setState({ verifyCodeLoading: false });
     };
     let handled = false;
-    const callback = async res => {
+    const callback = async (res: any) => {
       if (handled || !isCurrent()) return;
       handled = true;
       if (res.ret !== 0) return finish();
@@ -254,7 +254,7 @@ export default function TelDialog(props) {
         codeType: 4, //更新密码
       };
 
-      let thenFn = data => {
+      let thenFn = (data: any) => {
         if (!isCurrent()) return;
         verifyPending.current = false;
         if (data.actionResult === 1) {
@@ -409,7 +409,7 @@ export default function TelDialog(props) {
                 name="portalUserSetFindPwdDialog"
                 autoComplete="off"
                 type="text"
-                maxLength={'4'}
+                maxLength={'4' as unknown as number}
                 className="loginInput txtLoginCode"
                 value={code}
                 ref={codeDiv}

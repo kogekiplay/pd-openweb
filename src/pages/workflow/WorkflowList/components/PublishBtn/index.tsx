@@ -1,3 +1,12 @@
+import { Component, Fragment } from 'react';
+import cx from 'classnames';
+import _ from 'lodash';
+import moment from 'moment';
+import { navigateTo } from 'router/navigateTo';
+import { Switch } from 'ming-ui';
+import process from '../../../api/process';
+import PublishErrorDialog from '../../../components/PublishErrorDialog';
+
 interface ProcessSummary {
   createdDate?: string | undefined;
   id?: string | undefined;
@@ -15,15 +24,6 @@ interface PublishProps {
   list: ProcessSummary[];
   updateSource: (list: ProcessSummary[]) => void;
 }
-
-import { Component, Fragment } from 'react';
-import cx from 'classnames';
-import _ from 'lodash';
-import moment from 'moment';
-import { navigateTo } from 'router/navigateTo';
-import { Switch } from 'ming-ui';
-import process from '../../../api/process';
-import PublishErrorDialog from '../../../components/PublishErrorDialog';
 
 const publishStatus2Text: Record<number, string> = {
   0: _l('创建'),
@@ -68,39 +68,45 @@ export default class PublishBtn extends Component<PublishProps, any> {
 
     this.setState({ publishing: true });
 
-    process.publish({ isPublish: !item.enabled, processId: item.id }).then(publishData => {
-      const { isPublish } = publishData;
+    process.publish({ isPublish: !item.enabled, processId: item.id }).then(
+      publishData => {
+        const { isPublish } = publishData;
 
-      if (isPublish) {
-        list.map(list => {
-          if (list.processList && _.isArray(list.processList)) {
-            list.processList = list.processList.map(obj => {
-              if (obj.id === item.id) {
-                obj.enabled = !item.enabled;
-                obj.publishStatus = !item.enabled ? 2 : item.publishStatus;
-                obj.lastModifiedDate = !item.enabled ? moment().format('YYYY-MM-DD HH:mm:ss') : item.lastModifiedDate;
-              }
+        if (isPublish) {
+          list.map(list => {
+            if (list.processList && _.isArray(list.processList)) {
+              list.processList = list.processList.map(obj => {
+                if (obj.id === item.id) {
+                  obj.enabled = !item.enabled;
+                  obj.publishStatus = !item.enabled ? 2 : item.publishStatus;
+                  obj.lastModifiedDate = !item.enabled ? moment().format('YYYY-MM-DD HH:mm:ss') : item.lastModifiedDate;
+                }
 
-              return obj;
-            });
-          } else if (list.id === item.id) {
-            list.enabled = !item.enabled;
-            list.publishStatus = !item.enabled ? 2 : item.publishStatus;
-            list.lastModifiedDate = !item.enabled ? moment().format('YYYY-MM-DD HH:mm:ss') : item.lastModifiedDate;
-          }
+                return obj;
+              });
+            } else if (list.id === item.id) {
+              list.enabled = !item.enabled;
+              list.publishStatus = !item.enabled ? 2 : item.publishStatus;
+              list.lastModifiedDate = !item.enabled ? moment().format('YYYY-MM-DD HH:mm:ss') : item.lastModifiedDate;
+            }
 
-          return list;
-        });
-        this.props.updateSource(list);
-      } else {
-        this.setState({
-          publishData,
-          dialogVisible: true,
-        });
-      }
+            return list;
+          });
+          this.props.updateSource(list);
+        } else {
+          this.setState({
+            publishData,
+            dialogVisible: true,
+          });
+        }
 
-      this.setState({ publishing: false });
-    });
+        this.setState({ publishing: false });
+      },
+      () => {
+        this.setState({ publishing: false });
+        alert(_l('操作失败'), 2);
+      },
+    );
   };
 
   override render() {

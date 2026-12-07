@@ -68,16 +68,19 @@ const FormBox = styled.div`
   }
 
   .enableBtn {
-    background: var(--color-success);
+    background: var(--color-success-solid);
     &:hover {
-      background: var(--color-success-hover);
+      background: var(--color-success-solid);
+      filter: brightness(0.94);
     }
   }
   .closeBtn {
     border-color: var(--color-error);
     color: var(--color-error-text);
-    &:hover {
-      background: var(--color-error);
+    &:hover:not(.Button--disabled) {
+      color: var(--color-white);
+      border-color: var(--color-error-solid);
+      background: var(--color-error-solid);
     }
     &.Button--disabled {
       color: var(--color-error-text);

@@ -77,18 +77,18 @@ const Wrapper = styled.div`
   }
 `;
 
-export default function DebugEnv(props) {
+export default function DebugEnv(props: any) {
   const { configType, debugEnvList, onChangeDebugEnvList, onUpdate, appList, belongType, onGetAppList } = props;
-  const [worksheetList, setWorksheetList] = useSetState({});
+  const [worksheetList, setWorksheetList] = useSetState<Record<string, { text: string | undefined; value: string | undefined }[]>>({});
 
-  const updateDebugEnv = (data, index: number) => {
-    const newDebugEnvList = debugEnvList.map((item, i) => {
+  const updateDebugEnv = (data: any, index: number) => {
+    const newDebugEnvList = debugEnvList.map((item: any, i: number) => {
       return i === index ? data : item;
     });
     onChangeDebugEnvList(newDebugEnvList);
   };
 
-  const onChangeApp = (env, index: number) => {
+  const onChangeApp = (env: any, index: number) => {
     updateDebugEnv(env, index);
     if (!worksheetList[env.appId]) {
       homeAppApi.getWorksheetsByAppId({ type: 0, appId: env.appId }).then(res => {
@@ -106,7 +106,7 @@ export default function DebugEnv(props) {
     {
       dataIndex: 'appName',
       title: _l('应用'),
-      render: (item, index: number) =>
+      render: (item: any, index: number) =>
         item.isEdit ? (
           <Dropdown
             border={true}
@@ -121,7 +121,7 @@ export default function DebugEnv(props) {
                 onGetAppList();
               }
             }}
-            onChange={(appId: string) => onChangeApp({ ...item, appId, worksheetId: null }, index)}
+            onChange={(appId: string | undefined) => onChangeApp({ ...item, appId, worksheetId: null }, index)}
           />
         ) : (
           <Tooltip placement="topLeft" title={item.appName || item.appId}>
@@ -132,7 +132,7 @@ export default function DebugEnv(props) {
     {
       dataIndex: 'worksheetName',
       title: _l('工作表'),
-      render: (item, index: number) =>
+      render: (item: any, index: number) =>
         item.isEdit ? (
           <Dropdown
             border={true}
@@ -142,7 +142,7 @@ export default function DebugEnv(props) {
             placeholder={_l('请选择工作表')}
             data={worksheetList[item.appId] || []}
             value={item.worksheetId}
-            onChange={(worksheetId: string) => updateDebugEnv({ ...item, worksheetId }, index)}
+            onChange={(worksheetId: string | undefined) => updateDebugEnv({ ...item, worksheetId }, index)}
           />
         ) : (
           <div className={cx('overflow_ellipsis', { isDel: !item.worksheetName })} title={item.worksheetName}>
@@ -159,7 +159,7 @@ export default function DebugEnv(props) {
     {
       dataIndex: 'viewName',
       title: _l('视图'),
-      render: (item, index: number) => {
+      render: (item: any, index: number) => {
         const isValidView = item.viewId && item.viewName;
         return item.isEdit ? (
           configType !== pluginConfigType.create ? (
@@ -170,11 +170,11 @@ export default function DebugEnv(props) {
               onClick={() => {
                 onUpdate(
                   {
-                    debugEnvironments: debugEnvList.map(item => {
+                    debugEnvironments: debugEnvList.map((item: any) => {
                       return { ..._.pick(item, ['appId', 'worksheetId', 'viewId']) };
                     }),
                   },
-                  data => {
+                  (data: any) => {
                     updateDebugEnv(
                       {
                         ...item,
@@ -225,7 +225,7 @@ export default function DebugEnv(props) {
     {
       dataIndex: 'operate',
       title: '',
-      render: (item, index: number) =>
+      render: (item: any, index: number) =>
         !item.isEdit ? (
           <Icon
             icon="trash"
@@ -234,10 +234,10 @@ export default function DebugEnv(props) {
                 title: _l('删除调试应用'),
                 buttonType: 'danger',
                 onOk: () => {
-                  const newDebugEnvList = debugEnvList.filter((_, i) => i !== index);
+                  const newDebugEnvList = debugEnvList.filter((_: any, i: number) => i !== index);
                   onUpdate(
                     {
-                      debugEnvironments: newDebugEnvList.map(item => {
+                      debugEnvironments: newDebugEnvList.map((item: any) => {
                         return { ..._.pick(item, ['appId', 'worksheetId', 'viewId']) };
                       }),
                     },
@@ -273,7 +273,7 @@ export default function DebugEnv(props) {
           </div>
         )}
 
-        {debugEnvList.map((env, i) => {
+        {debugEnvList.map((env: any, i: number) => {
           return (
             <div key={i} className={cx('dataItem', { isCreate: configType === pluginConfigType.create })}>
               {envColumns
@@ -289,7 +289,7 @@ export default function DebugEnv(props) {
           );
         })}
       </div>
-      {configType !== pluginConfigType.create && !debugEnvList.filter(item => item.isEdit).length && (
+      {configType !== pluginConfigType.create && !debugEnvList.filter((item: any) => item.isEdit).length && (
         <div
           className="mTop24 InlineBlock colorPrimary hoverColorPrimaryDark pointer"
           onClick={() => {

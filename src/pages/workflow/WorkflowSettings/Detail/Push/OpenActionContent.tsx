@@ -8,11 +8,19 @@ import SelectOtherWorksheetDialog from 'src/pages/worksheet/components/SelectWor
 import { PUSH_TYPE } from '../../enum';
 import { CustomTextarea, SelectNodeObject, SpecificFieldsValue } from '../components';
 
-export default class OpenActionContent extends Component<any, any> {
+interface OpenActionContentProps {
+  [key: string]: any;
+  companyId?: string;
+  processId?: string;
+  relationId?: string;
+  selectNodeId?: string;
+}
+
+export default class OpenActionContent extends Component<OpenActionContentProps, any> {
   override state = {
     showOtherWorksheet: false,
     otherAppName: '',
-    worksheetInfo: null,
+    worksheetInfo: null as { name?: string; worksheetId?: string; views?: { viewId: string; name: string }[] } | null,
   };
 
   override componentDidMount() {
@@ -83,7 +91,7 @@ export default class OpenActionContent extends Component<any, any> {
           className={cx('flowDropdown mTop10', {
             'errorBorder errorBG': data.appId && worksheetInfo !== null && _.isEmpty(worksheetInfo),
           })}
-          data={[currentAppList.filter(item => item.type === (isCustomPage ? 1 : 0)), otherWorksheet]}
+          data={[currentAppList.filter((item: any) => item.type === (isCustomPage ? 1 : 0)), otherWorksheet]}
           value={data.appId}
           renderTitle={
             !data.appId || worksheetInfo === null
@@ -103,11 +111,11 @@ export default class OpenActionContent extends Component<any, any> {
           }
           border
           openSearch
-          onChange={(appId: string) => {
+          onChange={(appId: string | undefined) => {
             if (appId === 'other') {
               this.setState({ showOtherWorksheet: true });
             } else {
-              this.switchWorksheet(appId);
+              this.switchWorksheet(appId!);
             }
           }}
         />
@@ -126,7 +134,7 @@ export default class OpenActionContent extends Component<any, any> {
       return null;
     }
 
-    const views = worksheetInfo.views.map(o => ({
+    const views = worksheetInfo.views!.map(o => ({
       text: o.name,
       value: o.viewId,
       className: data.viewId === o.viewId ? 'colorPrimary' : '',
@@ -157,10 +165,10 @@ export default class OpenActionContent extends Component<any, any> {
               ? () => <span className="textPlaceholder">{_l('请选择')}</span>
               : data.viewId && !selectView
                 ? () => <span className="errorColor">{_l('视图无效或已删除')}</span>
-                : () => <span>{selectView.text}</span>
+                : () => <span>{selectView!.text}</span>
           }
           border
-          onChange={(viewId: string) => updateSource({ viewId })}
+          onChange={(viewId: string | undefined) => updateSource({ viewId })}
         />
       </Fragment>
     );
@@ -183,7 +191,7 @@ export default class OpenActionContent extends Component<any, any> {
           appList={flowNodeList}
           selectNodeId={data.selectNodeId}
           selectNodeObj={data.selectNodeId ? _.find(flowNodeList, o => o.nodeId === data.selectNodeId) || {} : {}}
-          onChange={selectNodeId => {
+          onChange={(selectNodeId: any) => {
             const selectNodeObj = _.find(flowNodeList, item => item.nodeId === selectNodeId);
 
             updateSource({ selectNodeId }, () => this.switchWorksheet(selectNodeObj.appId));
@@ -249,7 +257,7 @@ export default class OpenActionContent extends Component<any, any> {
                 hasOtherField={false}
                 allowedEmpty
                 data={{ fieldValue: data.windowSize?.width !== undefined ? data.windowSize.width : 800 }}
-                updateSource={({ fieldValue }) =>
+                updateSource={({ fieldValue }: { fieldValue?: any }) =>
                   updateSource({ windowSize: { ...data.windowSize, width: parseInt(fieldValue) || '' } })
                 }
               />
@@ -264,7 +272,7 @@ export default class OpenActionContent extends Component<any, any> {
                 hasOtherField={false}
                 allowedEmpty
                 data={{ fieldValue: data.windowSize?.height !== undefined ? data.windowSize.height : 600 }}
-                updateSource={({ fieldValue }) =>
+                updateSource={({ fieldValue }: { fieldValue?: any }) =>
                   updateSource({ windowSize: { ...data.windowSize, height: parseInt(fieldValue) || '' } })
                 }
               />

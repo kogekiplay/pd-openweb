@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import _ from 'lodash';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { getAdvanceSetting, updateConfig } from '../../../../util/setting';
 import SubListStatisticsConfig from '../components/SubListStatisticsConfig';
@@ -41,7 +41,7 @@ export default function RelateSearchConfig(props: { data: FormControl; onChange:
               </span>
             }
           >
-            <i className="icon icon-help textTertiary Font16 mLeft5 pointer" />
+            <Icon icon="help" className="textTertiary Font16 mLeft5 pointer" />
           </Tooltip>
         </Checkbox>
       </div>

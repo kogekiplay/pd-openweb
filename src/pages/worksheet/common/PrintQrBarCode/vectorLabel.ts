@@ -192,6 +192,10 @@ function blobDestination(value: unknown): value is PdfBlobStream {
   );
 }
 
+const PDF_INK = '#151515';
+const PDF_WHITE_HEX = '#ffffff';
+const PDF_SHORT_WHITE = '#fff';
+
 const defaultOptions = {
   gap: 0,
   render: 'canvas',
@@ -199,7 +203,7 @@ const defaultOptions = {
   height: 256,
   typeNumber: -1,
   correctLevel: QRErrorCorrectLevel.M,
-  background: '#ffffff',
+  background: PDF_WHITE_HEX,
   foreground: '#000000',
   setFillColor: () => {},
   rect: () => {},
@@ -524,7 +528,7 @@ export default class Label {
       }
 
       code128.data.split('').forEach((char, i) => {
-        const fillColor = char === '1' ? '#151515' : '#ffffff';
+        const fillColor = char === '1' ? PDF_INK : PDF_WHITE_HEX;
         this.doc
           .fillColor(fillColor)
           .rect(
@@ -545,13 +549,13 @@ export default class Label {
             ? this.paddingY * this.unitSize + barHeight
             : height - this.paddingY * this.unitSize - barHeight - barTextHeight;
         this.doc
-          .fillColor('#fff')
+          .fillColor(PDF_SHORT_WHITE)
           .rect(mmToPt(this.paddingX * this.unitSize), mmToPt(barTop), mmToPt(barWidth), mmToPt(barTextHeight))
           .fill();
         this.doc
           .font('alibaba')
           .fontSize(mmToPt(barFontSize))
-          .fillColor('#151515')
+          .fillColor(PDF_INK)
           .text(barValue, mmToPt(this.paddingX * this.unitSize), mmToPt(barTop), {
             width: mmToPt(barWidth),
             height: mmToPt(barTextHeight),
@@ -590,7 +594,7 @@ export default class Label {
   }
   renderTexts(
     input: LabelText[] = [],
-    { left = 0, top = 0, fontSize = 10, color = '#151515', width = 100 }: TextLayout = {},
+    { left = 0, top = 0, fontSize = 10, color = PDF_INK, width = 100 }: TextLayout = {},
   ) {
     const _this = this;
     this.drawLine(top, width);
@@ -689,17 +693,6 @@ export default class Label {
     if (!qrValue) return;
     const { codeFaultTolerance } = this.options;
     const { left, top, width, height } = this.getQrCodePosition();
-    // this.doc
-    //   .fillColor('#FFFFFF')
-    //   .rect(
-    //     mmToPt(left - this.paddingX * this.unitSize),
-    //     mmToPt(top - this.paddingY * this.unitSize),
-    //     layout === QR_LAYOUT.LANDSCAPE
-    //       ? mmToPt(width + this.paddingX * this.unitSize)
-    //       : mmToPt(width + this.paddingX * 2 * this.unitSize),
-    //     mmToPt(height + this.paddingY * 2 * this.unitSize),
-    //   )
-    //   .fill();
     renderQr({
       value: qrValue,
       width: mmToPt(width),
@@ -708,9 +701,9 @@ export default class Label {
       renderCell: ({ x, y, w, h, isDark }) => {
         this.doc.rect(mmToPt(left) + x, mmToPt(top) + y, w, h);
         if (isDark) {
-          this.doc.fill('#151515');
+          this.doc.fill(PDF_INK);
         } else {
-          this.doc.fill('#fff');
+          this.doc.fill(PDF_SHORT_WHITE);
         }
       },
     });

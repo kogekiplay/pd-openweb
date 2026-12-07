@@ -63,7 +63,7 @@
     background: var(--color-mingo-dark);
   }
   .createCalendarTitle .calendarColorBrown {
-    background: #af653c;
+    background: var(--color-warning-solid);
   }
   .createCalendarTitle .calendarColorOrange {
     background: var(--color-warning);
@@ -484,6 +484,11 @@
     background-color: var(--color-background-input);
     outline: none;
     line-height: initial;
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+      position: relative;
+      z-index: 1;
+    }
   }
   .repeatTypeGroupBtn.bgColorPrimary {
     color: var(--color-white);

@@ -72,8 +72,8 @@ const ListItem = styled.div`
     align-items: center;
     justify-content: center;
     &.edit {
-      background: var(--color-warning);
-      border-color: var(--color-warning);
+      background: var(--color-warning-solid);
+      border-color: var(--color-warning-solid);
     }
   }
   .historyListTag {
@@ -86,6 +86,7 @@ const ListItem = styled.div`
     }
     &.black {
       background: var(--color-background-inverse);
+      border: 1px solid var(--color-border-primary);
     }
   }
   .icon-more_horiz:not(.active) {

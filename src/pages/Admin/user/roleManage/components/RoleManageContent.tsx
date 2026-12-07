@@ -14,8 +14,8 @@ import RoleUserList from './RoleUserList';
 
 const PAGE_SIZE = 50;
 
-class RoleManageContent extends Component<any, any> {
-  constructor(props) {
+class RoleManageContent extends Component<Record<string, any> & { getUserList?: any; updateSelectUserIds?: any; updateUserPageIndex?: any }, any> {
+  constructor(props: any) {
     super(props);
     this.state = {};
   }
@@ -30,7 +30,7 @@ class RoleManageContent extends Component<any, any> {
       filterOthers: true,
       filterOtherProject: true,
       dataRange: 2,
-      callback: accountIds => {
+      callback: (accountIds: any) => {
         //添加到职位
         organizeAjax
           .addOrganizeUsers({
@@ -87,7 +87,7 @@ class RoleManageContent extends Component<any, any> {
     });
   };
   // 分页
-  changPage = page => {
+  changPage = (page: any) => {
     const { currentRole } = this.props;
     this.props.updateUserPageIndex(page);
     this.props.getUserList({ pageIndex: page, roleId: currentRole.organizeId });

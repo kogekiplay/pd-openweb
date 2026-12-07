@@ -9,7 +9,7 @@ const BetaWrapper = styled.div`
   height: 16px;
   line-height: 12px;
   font-size: var(--font-xs);
-  background: var(--color-success);
+  background: var(--color-success-solid);
   border-radius: var(--radius-sm);
   span {
     display: inline-block;

@@ -61,9 +61,16 @@ export default class InvitationList extends Component<Props> {
             '/enterpriseRegister?type=editInfo&projectId=' + projectId + '&token=' + token,
           );
           break;
-        case 3: //已存在
-          this.props.existUserNotice(data.userCard.user.status);
+        case 3: {
+          //已存在
+          const status = data.userCard?.user?.status;
+          if (typeof status === 'number') {
+            this.props.existUserNotice(status);
+          } else {
+            alert(_l('操作失败'), 2);
+          }
           break;
+        }
         default:
           alert(_l('操作失败'), 2);
       }

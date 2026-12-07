@@ -1,7 +1,13 @@
 import { Fragment } from 'react';
 import cx from 'classnames';
 
-export default function DrawerFooterOption(props) {
+declare module 'react' {
+  interface AnchorHTMLAttributes<T> {
+    disabled?: boolean | undefined;
+  }
+}
+
+export default function DrawerFooterOption(props: any) {
   const {
     actType,
     typeCursor,

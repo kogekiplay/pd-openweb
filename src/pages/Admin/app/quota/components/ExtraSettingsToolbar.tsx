@@ -1,6 +1,7 @@
 import React from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { Button, Select } from 'ming-ui/antd-components';
 import type { ToolbarProps } from 'src/pages/Admin/app/quota/types';
 import { isUsageResetSupported } from '../utils';
@@ -56,7 +57,7 @@ export default function ExtraSettingsToolbar({
         </div>
       ) : (
         <div className="add" onClick={onAdd}>
-          <i className="icon icon-plus" />
+          <Icon icon="plus" />
           <span>{businessType === 2 ? _l('工作表') : _l('应用')}</span>
         </div>
       )}

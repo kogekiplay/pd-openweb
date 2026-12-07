@@ -62,14 +62,14 @@ const EditUserExtendInfoCon = styled.div`
   }
 `;
 
-export default function EditUserExtendInfo(props) {
+export default function EditUserExtendInfo(props: any) {
   const { step, appId, onChangeStep, value, onChangeData, result, appProjectId } = props;
 
   const [dialogVisible, setDialogVisible] = useState(false);
   const [appList, setAppList] = useState<HapApi.MD.Entity.Apk.AppForManagerModel[]>([]);
   const [loading, setLoading] = useState(false);
   const [worksheetList, setWorksheetList] = useState<HapApi.MD.Entity.Apk.EntityInfo[]>([]);
-  const [controls, setControls] = useState([]);
+  const [controls, setControls] = useState<import('src/utils/controlTypes').FormControl[]>([]);
   const [appName, setAppName] = useState<string | undefined>('');
   const [data, setData] = useState({
     worksheetId: value.worksheetId || undefined,
@@ -80,7 +80,7 @@ export default function EditUserExtendInfo(props) {
 
   useEffect(() => {
     setLoading(true);
-    appId && homeAppAjax.getApiInfo({ appId: appId }).then(res => setAppName(res.apiResponse.name));
+    appId && homeAppAjax.getApiInfo({ appId: appId }).then(res => setAppName(res.apiResponse!.name));
     appManagement
       .getAppForManager({
         projectId: appProjectId || localStorage.getItem('currentProjectId') || md.global.Account.projects[0].projectId,
@@ -107,8 +107,8 @@ export default function EditUserExtendInfo(props) {
       .then(res => {
         setLoading(false);
         setControls(
-          res.template.controls.filter(
-            l => l.controlId.length > 20 && l.type === 26 && _.get(l, 'advancedSetting.usertype') !== '2',
+          res.template!.controls.filter(
+            l => l.controlId!.length > 20 && l.type === 26 && _.get(l, 'advancedSetting.usertype') !== '2',
           ),
         );
       })
@@ -164,7 +164,7 @@ export default function EditUserExtendInfo(props) {
       <div className="selectTitle Bold valignWrapper mTop30">{_l('选择应用')}</div>
       <Select
         showSearch={{
-          filterOption: (input, option) => (option.children || '').toLowerCase().includes(input.toLowerCase()),
+          filterOption: (input, option) => ((option!.children || '') as string).toLowerCase().includes(input.toLowerCase()),
           optionFilterProp: 'workSheetName',
         }}
         className="selectWorksheet mTop8"
@@ -196,7 +196,7 @@ export default function EditUserExtendInfo(props) {
       </div>
       <Select
         showSearch={{
-          filterOption: (input, option) => (option.children || '').toLowerCase().includes(input.toLowerCase()),
+          filterOption: (input, option) => ((option!.children || '') as string).toLowerCase().includes(input.toLowerCase()),
           optionFilterProp: 'workSheetName',
         }}
         className="selectWorksheet mTop8"
@@ -228,7 +228,7 @@ export default function EditUserExtendInfo(props) {
       </div>
       <Select
         showSearch={{
-          filterOption: (input, option) => (option.children || '').toLowerCase().includes(input.toLowerCase()),
+          filterOption: (input, option) => ((option!.children || '') as string).toLowerCase().includes(input.toLowerCase()),
           optionFilterProp: 'controlName',
         }}
         className="selectControl mTop8"

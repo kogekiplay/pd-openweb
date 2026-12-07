@@ -39,7 +39,7 @@ const DynamicColorWrap = styled.div`
 
 const defaultColor = PLATFORM_PRIMARY;
 
-export default function NumberDynamicColor(props) {
+export default function NumberDynamicColor(props: any) {
   const { colors = [], max, handleChange, onClose } = props;
   const [dynamicColor, setDynamicColor] = useState(colors);
 
@@ -49,8 +49,8 @@ export default function NumberDynamicColor(props) {
     }
   }, []);
 
-  const onChange = (obj, index: number) => {
-    const newColors = dynamicColor.map((co, idx) => (idx === index ? Object.assign({}, co, obj) : co));
+  const onChange = (obj: any, index: number) => {
+    const newColors = dynamicColor.map((co: any, idx: number) => (idx === index ? Object.assign({}, co, obj) : co));
     setDynamicColor(newColors);
   };
 
@@ -63,7 +63,7 @@ export default function NumberDynamicColor(props) {
       cancelText={_l('取消')}
       onCancel={onClose}
       onOk={() => {
-        handleChange(dynamicColor.filter(i => i.key));
+        handleChange(dynamicColor.filter((i: any) => i.key));
         onClose();
       }}
     >
@@ -71,7 +71,7 @@ export default function NumberDynamicColor(props) {
         <div className="textTertiary mBottom24">
           {_l('为进度区间设置颜色。当鼠标悬停或字段值在对应区间，显示该区间设置的颜色。')}
         </div>
-        {dynamicColor.map((item, index: number) => {
+        {dynamicColor.map((item: any, index: number) => {
           const deleteDisabled = dynamicColor.length === 1;
           return (
             <DynamicColorWrap key={index}>
@@ -94,12 +94,12 @@ export default function NumberDynamicColor(props) {
                 }}
               />
               <span className="mLeft12 mRight12">{_l('颜色为')}</span>
-              <WidgetColor color={item.value} handleChange={color => onChange({ value: color }, index)} />
+              <WidgetColor color={item.value} handleChange={(color: any) => onChange({ value: color }, index)} />
               <span
                 className={cx('icon-remove_circle_outline iconOp mLeft20', { disabled: deleteDisabled })}
                 onClick={() => {
                   if (deleteDisabled) return;
-                  setDynamicColor(dynamicColor.filter((_i, dx) => dx !== index));
+                  setDynamicColor(dynamicColor.filter((_i: any, dx: number) => dx !== index));
                 }}
               ></span>
               <span

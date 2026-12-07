@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import LoadingDots from 'src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/ChatBot/LoadingDots';
 import { STEP_STATUS } from './config';
 
@@ -33,7 +34,7 @@ export default function LoadingWithSteps({ stepStatus }: { stepStatus: number })
             {status === stepStatus ? (
               <LoadingDots dotNumber={3} />
             ) : (
-              <i className="icon icon-ok Font18" style={{ color: 'var(--color-success)' }} />
+              <Icon icon="ok" className="Font18" style={{ color: 'var(--color-success)' }} />
             )}
             <div className="mLeft5">{getStepStatusText(status)}</div>
           </div>

@@ -58,7 +58,7 @@ const Description = styled.div`
       content: '';
       width: 5px;
       height: 5px;
-      background: var(--color-background-inverse);
+      background: var(--color-text-primary);
       border-radius: 50%;
     }
   }
@@ -81,7 +81,7 @@ const TestHeader = styled.div`
     }
   }
   &.BGYellow {
-    background: var(--color-warning);
+    background: var(--color-warning-solid);
   }
   &.BGDarkRed {
     background: var(--color-error-solid);
@@ -96,7 +96,7 @@ const TestHeader = styled.div`
     background: var(--color-cyan);
   }
   &.BGGreen {
-    background: var(--color-task);
+    background: var(--color-success-solid);
   }
   &.BGDarkBlue {
     background: var(--color-primary-dark);

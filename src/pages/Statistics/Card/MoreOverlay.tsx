@@ -14,8 +14,15 @@ import PageMove from '../components/PageMove';
 
 const confirm = Dialog.confirm;
 
-export default class MoreOverlay extends Component<any, any> {
-  constructor(props) {
+interface MoreOverlayProps {
+  [key: string]: any;
+  favorite?: boolean;
+  onRemove?: any;
+  exportData?: any;
+}
+
+export default class MoreOverlay extends Component<MoreOverlayProps, any> {
+  constructor(props: MoreOverlay['props']) {
     super(props);
     this.state = {
       shareVisible: false,
@@ -25,7 +32,7 @@ export default class MoreOverlay extends Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: MoreOverlay['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.favorite !== prevProps.favorite) {
         this.setState({
@@ -102,7 +109,7 @@ export default class MoreOverlay extends Component<any, any> {
       .then(data => {
         if (data.reportId) {
           alert(_l('复制成功'));
-          el && el.click();
+          el && (el as HTMLElement).click();
         }
       });
   };
@@ -157,10 +164,10 @@ export default class MoreOverlay extends Component<any, any> {
       });
     }
   };
-  handleUpdateDropdownVisible = dropdownVisible => {
+  handleUpdateDropdownVisible = (dropdownVisible: any) => {
     const { report } = this.props;
     this.setState({ dropdownVisible });
-    const card = document.querySelector(`.statisticsCard-${report.id}`);
+    const card = document.querySelector(`.statisticsCard-${report.id}`)!;
 
     if (dropdownVisible) {
       const container = document.querySelector('#componentsWrap');
@@ -445,7 +452,7 @@ export default class MoreOverlay extends Component<any, any> {
               pageId: sourceType === 1 ? pageId : undefined,
               privateVisible: sourceType === 1 || !sourceType,
             }}
-            getCopyContent={(type, url) => (type === 'private' ? url : `${url} ${report.name}`)}
+            getCopyContent={(type: any, url: any) => (type === 'private' ? url : `${url} ${report.name}`)}
             onClose={() => this.setState({ shareVisible: false })}
           />
         )}

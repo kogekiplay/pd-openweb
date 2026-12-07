@@ -10,7 +10,9 @@ import MenuItem from 'ming-ui/components/MenuItem';
 import { NODE_OPERATOR_TYPE, NODE_STATUS, NODE_TYPE, NODE_VIEW_TYPE } from '../constant/enum';
 import UploadNewVersion from './UploadNewVersion';
 
-const UnwrappedRightMenu = class RightMenu extends React.Component<any, any> {
+const UnwrappedRightMenu = class RightMenu extends React.Component<Record<string, any> & { kcApp?: any; clientX?: any; clientY?: any; hideRightMenu?: any }, any> {
+  declare rightMenu: HTMLElement | null | undefined;
+
   static override propTypes = {
     item: PropTypes.object,
     kcApp: PropTypes.object,
@@ -54,8 +56,8 @@ const UnwrappedRightMenu = class RightMenu extends React.Component<any, any> {
     const winH = $(window).height();
     const menuW = $rightMenu.width();
     const menuH = $rightMenu.height();
-    const newX = menuW + oldX > winW ? oldX - menuW : oldX;
-    const newY = menuH + oldY > winH ? (oldY - menuH < 55 ? 55 : oldY - menuH) : oldY;
+    const newX = menuW + oldX > winW! ? oldX - menuW! : oldX;
+    const newY = menuH + oldY > winH! ? (oldY - menuH! < 55 ? 55 : oldY - menuH!) : oldY;
     const newState = {
       clientX: newX - left + 1,
       clientY: newY - top,
@@ -66,13 +68,13 @@ const UnwrappedRightMenu = class RightMenu extends React.Component<any, any> {
     }
   }
 
-  addHideMenu(oldProps) {
+  addHideMenu(oldProps: any) {
     const props = { ...oldProps };
     Object.keys(props).forEach(key => {
       if (typeof props[key] === 'function') {
         const fn = props[key];
 
-        props[key] = (...args) => {
+        props[key] = (...args: any) => {
           this.props.hideRightMenu();
           fn(...args);
         };

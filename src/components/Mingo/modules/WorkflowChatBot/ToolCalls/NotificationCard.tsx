@@ -45,9 +45,21 @@ const Con = styled.div`
   }
 `;
 
-function NotificationCard({ chatbotId, conversationId, functionData = {} }) {
+function NotificationCard({
+  chatbotId,
+  conversationId,
+  functionData = {},
+}: {
+  chatbotId?: string | undefined;
+  conversationId?: string | undefined;
+  functionArguments?: unknown;
+  functionData?: any;
+}) {
   const [loading, setLoading] = useState(true);
-  const [data, setData] = useState({
+  const [data, setData] = useState<{
+    message: string;
+    users: { avatarSmall?: string; avatar?: string; accountId: string; fullName?: string; name?: string }[];
+  }>({
     users: [],
     message: '',
   });
@@ -61,7 +73,7 @@ function NotificationCard({ chatbotId, conversationId, functionData = {} }) {
       .then(res => {
         const parsedArguments = safeParse(res.arguments);
         const message = parsedArguments.message;
-        const users = safeParse(parsedArguments.users, 'array').map(accountStr => safeParse(accountStr));
+        const users = safeParse(parsedArguments.users, 'array').map((accountStr: string) => safeParse(accountStr));
         setData({ message, users });
         setLoading(false);
       });

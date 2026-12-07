@@ -52,8 +52,8 @@ export default ({
   const checkOKDisabled = () => {
     let hasTemplate = false;
 
-    keys.forEach(({ key }) => {
-      if (data[key] && !!data[key].filter(item => !!item.value.trim()).length) {
+    keys.forEach(({ key }: any) => {
+      if (data[key] && !!data[key].filter((item: any) => !!item.value.trim()).length) {
         hasTemplate = true;
       }
     });
@@ -88,7 +88,7 @@ export default ({
           onChange={value =>
             setData(
               Object.assign({}, data, {
-                [sourceKey]: items.map((o, i) => {
+                [sourceKey]: items.map((o: any, i: number) => {
                   if (i === index) {
                     o.value = value;
                   }
@@ -108,7 +108,7 @@ export default ({
               onClick={() =>
                 setData(
                   Object.assign({}, data, {
-                    [sourceKey]: items.map((o, i) => {
+                    [sourceKey]: items.map((o: any, i: number) => {
                       o.selected = i === index ? !item.selected : false;
                       return o;
                     }),
@@ -146,16 +146,16 @@ export default ({
       description={description}
       okDisabled={checkOKDisabled()}
       onOk={() => {
-        const newOpinions = {};
+        const newOpinions: Record<string, string[]> = {};
 
-        keys.forEach(({ key }) => {
-          newOpinions[key] = (data[key] || [])
-            .map(item => {
+        keys.forEach(({ key }: any) => {
+          newOpinions[key as keyof typeof newOpinions] = (data[key] || [])
+            .map((item: any) => {
               item.value = item.value.trim();
               delete item.uniqId;
               return item;
             })
-            .filter(item => !!item.value);
+            .filter((item: any) => !!item.value);
         });
 
         onSave({ inputType, opinions: newOpinions });
@@ -173,14 +173,14 @@ export default ({
         />
       </div>
 
-      {keys.map((item, index: number) => {
+      {keys.map((item: any, index: number) => {
         return (
           <Fragment key={index}>
             <div className="mTop25 bold">{item.text}</div>
             {data[item.key] && !!data[item.key].length && (
               <SortableList
                 useDragHandle
-                items={data[item.key].map(o => ({ ...o, uniqId: o.uniqId || uuidv4() }))}
+                items={data[item.key].map((o: any) => ({ ...o, uniqId: o.uniqId || uuidv4() }))}
                 itemKey="uniqId"
                 renderItem={options => renderItem({ ...options, sourceKey: item.key })}
                 onSortEnd={newItems => {

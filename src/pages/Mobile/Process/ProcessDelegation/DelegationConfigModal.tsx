@@ -159,7 +159,7 @@ const ModalWrap = styled(Popup)`
   }
 `;
 
-export default function DelegationConfigModal(props) {
+export default function DelegationConfigModal(props: any) {
   const {
     configVisible,
     onCancel = () => {},
@@ -169,7 +169,7 @@ export default function DelegationConfigModal(props) {
     delegationList = [],
   } = props;
   const projectList = md.global.Account.projects;
-  const existCompanyIds = delegationList ? delegationList.map(item => item.companyId) : [];
+  const existCompanyIds = delegationList ? delegationList.map((item: any) => item.companyId) : [];
   const isEdit = !_.isEmpty(entrustData);
   const currentProjectId = isEdit
     ? entrustData.companyId
@@ -182,7 +182,7 @@ export default function DelegationConfigModal(props) {
   const [user, setUser] = useState(isEdit ? { ...entrustData.trustee, fullname: entrustData.trustee.fullName } : {});
   const [startDateVisible, setStartDateVisible] = useState(false);
   const [endDateVisible, setEndDateVisible] = useState(false);
-  const [dateInfo, setDateInfo] = useState(
+  const [dateInfo, setDateInfo] = useState<{ startDate: Date | string; endDate: Date | string }>(
     isEdit
       ? {
           startDate: entrustData.startDate
@@ -194,12 +194,12 @@ export default function DelegationConfigModal(props) {
   );
   const [projectListVisible, setProjectListVisible] = useState(false);
   const [selectedApps, setSelectedApps] = useState(
-    entrustData.apks ? (entrustData.apks || []).map(item => ({ ...item, appId: item.id, appName: item.name })) : [],
+    entrustData.apks ? (entrustData.apks || []).map((item: any) => ({ ...item, appId: item.id, appName: item.name })) : [],
   );
   const [showAppDialog, setShowAppDialog] = useState(false);
   const [scope, setScope] = useState(!entrustData.apks ? 1 : 2);
 
-  const formatDate = date => {
+  const formatDate = (date: any) => {
     if (!date) return undefined;
     return moment(date).format('YYYY-MM-DD HH:mm');
   };
@@ -210,7 +210,7 @@ export default function DelegationConfigModal(props) {
       startDate: dateInfo.startDate ? moment(dateInfo.startDate).format('YYYY-MM-DD HH:mm:ss') : '',
       endDate: moment(dateInfo.endDate).format('YYYY-MM-DD HH:mm:ss'),
       trustee: user.accountId,
-      apkIds: scope === 2 && !_.isEmpty(selectedApps) ? selectedApps.map(item => item.appId) : undefined,
+      apkIds: scope === 2 && !_.isEmpty(selectedApps) ? selectedApps.map((item: any) => item.appId) : undefined,
     };
 
     if (moment(dateInfo.endDate).diff(moment(dateInfo.startDate), 'minutes') <= 0) {
@@ -427,14 +427,14 @@ export default function DelegationConfigModal(props) {
                 ) : (
                   <div className="selectedAppsWrap flexRow">
                     <div className="flex pRight8 overflowHidden">
-                      {selectedApps.map(item => {
+                      {selectedApps.map((item: any) => {
                         return (
                           <div key={item.appId} className="appTags">
                             <span className="ellipsis">{item.appName}</span>
                             <Icon
                               icon="minus-square"
                               className="Font16 tagDel"
-                              onClick={() => setSelectedApps(selectedApps.filter(v => v.appId !== item.appId))}
+                              onClick={() => setSelectedApps(selectedApps.filter((v: any) => v.appId !== item.appId))}
                             />
                           </div>
                         );
@@ -484,7 +484,7 @@ export default function DelegationConfigModal(props) {
           projectId={orgInfo.projectId}
           onlyOne={true}
           onClose={() => setSelectUserVisible(false)}
-          onSave={user => {
+          onSave={(user: any) => {
             setUser(_.get(user, [0]) || {});
           }}
         />
@@ -548,12 +548,12 @@ export default function DelegationConfigModal(props) {
           projectId={orgInfo.projectId}
           selectedApps={selectedApps}
           ajaxFun="getMyApp"
-          filterFun={l => {
+          filterFun={(l: any) => {
             _.assign(l, { appId: l.id, appName: l.name });
             return !!l;
           }}
           onClose={() => setShowAppDialog(false)}
-          onOk={selectedApps => setSelectedApps(selectedApps)}
+          onOk={(selectedApps: any) => setSelectedApps(selectedApps)}
         />
       )}
     </ModalWrap>

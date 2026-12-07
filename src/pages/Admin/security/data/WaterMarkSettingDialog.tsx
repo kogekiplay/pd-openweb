@@ -23,16 +23,19 @@ const FooterBtns = styled.div`
   gap: 10px;
 
   .enableBtn {
-    background: var(--color-success);
+    background: var(--color-success-solid);
     &:hover {
-      background: var(--color-success-hover);
+      background: var(--color-success-solid);
+      filter: brightness(0.94);
     }
   }
   .closeBtn {
     border-color: var(--color-error);
     color: var(--color-error-text);
     &:hover {
-      background: var(--color-error);
+      color: var(--color-white);
+      border-color: var(--color-error-solid);
+      background: var(--color-error-solid);
     }
   }
 `;

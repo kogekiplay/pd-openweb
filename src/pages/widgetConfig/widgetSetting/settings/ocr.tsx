@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { isEmpty } from 'lodash';
 import _ from 'lodash';
-import { PriceTip, RadioGroup } from 'ming-ui';
+import { Icon, PriceTip, RadioGroup } from 'ming-ui';
 import WidgetDropdown from '../../components/Dropdown';
 import { TEMPLATE_TYPE } from '../../config/ocr';
 import { ALL_SYS } from '../../config/widget';
@@ -201,7 +201,7 @@ export default function OcrDisplay(props: OcrProps) {
                 </Button>
               ) : (
                 <Button onClick={() => setVisible(true)}>
-                  <i style={{ position: 'relative', top: '2px' }} className="icon-check_circle active Font18"></i>
+                  <Icon icon="check_circle" style={{ position: 'relative', top: '2px' }} className="active Font18" />
                   <span>{_l('已设置')}</span>
                 </Button>
               )}

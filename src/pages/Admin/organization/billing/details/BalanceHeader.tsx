@@ -50,7 +50,7 @@ export default function BalanceHeader({ projectId }: { projectId: string }) {
 
   return (
     <div className="accountInfo">
-      <i className="icon-sp_account_balance_wallet_white Font24" />
+      <Icon icon="sp_account_balance_wallet_white" className="Font24" />
       <span>{_l('信用点')}</span>
       <span className="balance Font24">
         {balance === undefined ? '-' : hideBalance ? '*****' : formatNumberThousand(balance)}

@@ -49,6 +49,10 @@
           border: none;
           outline: none;
           background: transparent;
+          &:focus-visible {
+            box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+            border-radius: var(--radius-sm);
+          }
         }
 
         .searchResult {

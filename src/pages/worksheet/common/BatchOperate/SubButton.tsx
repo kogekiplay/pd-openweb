@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Trigger from '@rc-component/trigger';
 import styled from 'styled-components';
-import { Menu, MenuItem, VCenterIconText } from 'ming-ui';
+import { Icon, Menu, MenuItem, VCenterIconText } from 'ming-ui';
 import IconText from 'worksheet/components/IconText';
 import type { ComponentProps, ReactNode } from 'react';
 
@@ -62,7 +62,7 @@ export default function SubButton(props: SubButtonProps) {
               icon={icon}
               text={
                 <span>
-                  {text} <i className="dropIcon icon-arrow-down-border" />
+                  {text} <Icon icon="arrow-down-border" className="dropIcon" />
                 </span>
               }
             />

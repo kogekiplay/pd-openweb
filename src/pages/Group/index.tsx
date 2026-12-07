@@ -5,6 +5,7 @@ import moment from 'moment';
 import { Icon } from 'ming-ui';
 import groupController from 'src/api/group';
 import * as actions from 'src/pages/chat/redux/actions';
+import { parseDefaultGroupAvatarTone } from 'src/pages/chat/utils/group';
 import store from 'src/redux/configureStore';
 import { navigateTo } from 'src/router/navigateTo';
 import { getRequest } from 'src/utils/common';
@@ -100,10 +101,20 @@ export default class GroupValidate extends React.Component<any, any> {
   renderContent() {
     const { result } = this.state;
     const { project } = result;
+    const groupTone = parseDefaultGroupAvatarTone(result?.avatar, result?.groupId);
 
     return (
       <div>
-        <img src={result.avatar} className="group-avatar" />
+        {groupTone !== null ? (
+          <div
+            className="group-avatar ChatGroupDefaultAvatar"
+            data-group-tone={groupTone}
+            role="img"
+            aria-label={result.name}
+          />
+        ) : (
+          <img src={result.avatar} alt={result.name} className="group-avatar" />
+        )}
         <div className="group-name">{result.name}</div>
         {project ? <div>{project.companyName}</div> : undefined}
         <div className="group-row">

@@ -13,13 +13,14 @@ interface WebHookProps {
 
 export default class WebHookCheatSheet extends Component<WebHookProps, any> {
   private unsubscribeChartTheme?: () => void;
+  private requestId = 0;
 
   constructor(props: WebHookProps) {
     super(props);
     const { selectNodeId, processId } = props.match.params;
     this.state = {
       apiData: { data: {}, formatData: [] },
-      loading: true,
+      loading: !!selectNodeId && !!processId,
       errorState: !selectNodeId || !processId,
       isDark: isChartDarkMode(),
     };
@@ -31,12 +32,22 @@ export default class WebHookCheatSheet extends Component<WebHookProps, any> {
     const { processId, currentNodeId: nodeId, selectNodeId } = this.props.match.params;
 
     if (processId && selectNodeId) {
+      const requestId = ++this.requestId;
+      const showError = () => {
+        if (requestId === this.requestId) this.setState({ errorState: true, loading: false });
+      };
       api.getWebHookData({ selectNodeId, nodeId, processId }).then(apiData => {
-        this.setState({ apiData, loading: false });
-      });
+        if (requestId !== this.requestId) return;
+        if (!apiData?.app || !apiData.process || !Array.isArray(apiData.formatData)) {
+          showError();
+          return;
+        }
+        this.setState({ apiData, loading: false, errorState: false });
+      }, showError);
     }
   }
   override componentWillUnmount() {
+    ++this.requestId;
     this.unsubscribeChartTheme?.();
   }
   goIndex = () => {
@@ -44,9 +55,9 @@ export default class WebHookCheatSheet extends Component<WebHookProps, any> {
   };
   override render() {
     const { apiData, loading, errorState, isDark } = this.state;
-    const { app, process, data, formatData } = apiData;
     if (errorState) return <ErrorState text={_l('参数错误')} />;
     if (loading) return <LoadDiv />;
+    const { app, process, data, formatData } = apiData;
     return (
       <div className="c-workflowWebHookCheatSheet">
         <header onClick={this.goIndex} />

@@ -1,8 +1,8 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Tooltip } from 'ming-ui/antd-components';
 import { browserIsMobile } from 'src/utils/common';
 
 const Bg = styled.div`
@@ -31,6 +31,30 @@ const Mask = styled.div`
   background-color: var(--color-overlay-ink-5);
 `;
 
+const loadTooltip = () => import(/* webpackChunkName: "form-tooltip" */ 'ming-ui/antd-components/Tooltip');
+
+function DesktopAvatar({ avatar, name }: { avatar: string; name: string }) {
+  const [Tooltip, setTooltip] = useState<Awaited<ReturnType<typeof loadTooltip>>['default']>();
+  const [hovered, setHovered] = useState(false);
+
+  const image = (
+    <img
+      src={avatar}
+      className="userAvatar"
+      onMouseEnter={() => {
+        setHovered(true);
+        if (!Tooltip) void loadTooltip().then(({ default: Component }) => setTooltip(() => Component), () => {});
+      }}
+      onMouseLeave={() => setHovered(false)}
+    />
+  );
+  return Tooltip ? (
+    <Tooltip title={name} placement="bottom" open={hovered} onOpenChange={setHovered}>
+      {image}
+    </Tooltip>
+  ) : image;
+}
+
 export default function FormContainer(props: {
   className?: string | undefined;
   children?: ReactNode;
@@ -49,9 +73,7 @@ export default function FormContainer(props: {
         (browserIsMobile() ? (
           <img src={md.global.Account.avatar} className="userAvatar" />
         ) : (
-          <Tooltip title={md.global.Account.fullname} placement="bottom">
-            <img src={md.global.Account.avatar} className="userAvatar" />
-          </Tooltip>
+          <DesktopAvatar avatar={md.global.Account.avatar} name={md.global.Account.fullname} />
         ))}
       {!compactNoCover && (
         <div

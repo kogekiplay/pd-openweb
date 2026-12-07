@@ -1,3 +1,11 @@
+import { Component, Fragment } from 'react';
+import _ from 'lodash';
+import PropTypes from 'prop-types';
+import { Button, Dialog, Dropdown, LoadDiv } from 'ming-ui';
+import processVersion from '../../api/processVersion';
+import ajaxRequest from 'src/api/appManagement';
+import '../SelectUsersFromApp/index.less';
+
 interface ProcessListItem {
   id?: string | undefined;
   name?: string | undefined;
@@ -12,15 +20,10 @@ interface SelectProcessProps {
   onCancel?: (() => void) | undefined;
 }
 
-import { Component, Fragment } from 'react';
-import _ from 'lodash';
-import PropTypes from 'prop-types';
-import { Button, Dialog, Dropdown, LoadDiv } from 'ming-ui';
-import processVersion from '../../api/processVersion';
-import ajaxRequest from 'src/api/appManagement';
-import '../SelectUsersFromApp/index.less';
-
 export default class SelectProcess extends Component<SelectProcessProps, any> {
+  private appRequestId = 0;
+  private processRequestId = 0;
+
   static override propTypes = {
     appId: PropTypes.string,
     companyId: PropTypes.string.isRequired,
@@ -57,13 +60,20 @@ export default class SelectProcess extends Component<SelectProcessProps, any> {
     }
   }
 
+  override componentWillUnmount() {
+    ++this.appRequestId;
+    ++this.processRequestId;
+  }
+
   /**
    * 获取所有的应用
    */
   getAppList() {
+    const requestId = ++this.appRequestId;
     const { selectAppId } = this.state;
 
     ajaxRequest.getManagerApps({ projectId: this.props.companyId }).then(result => {
+      if (requestId !== this.appRequestId) return;
       // 接口给的是应用列表，这里转成下拉选项；另起一个变量，不复用 result（两者形状不同）
       const appList = result.map(({ appId, appName }) => {
         if (selectAppId === appId) {
@@ -78,7 +88,8 @@ export default class SelectProcess extends Component<SelectProcessProps, any> {
 
       this.setState({ appList });
 
-      if (!selectAppId && appList.length) {
+      const { selectAppId: currentAppId } = this.state;
+      if (!currentAppId && appList.length) {
         this.setState({ selectAppId: appList[0]!.value! });
         this.getProcessByApp(appList[0]!.value!);
       }
@@ -89,10 +100,13 @@ export default class SelectProcess extends Component<SelectProcessProps, any> {
    * 根据应用获取流程
    */
   getProcessByApp(appId: string) {
+    const requestId = ++this.processRequestId;
     const { processListType, filterProcessId } = this.props;
 
     processVersion.list({ relationId: appId, processListType }).then(data => {
-      const processList: { value?: string | undefined; text?: string | undefined; triggerId?: string | undefined }[] = [];
+      if (requestId !== this.processRequestId) return;
+      const processList: { value?: string | undefined; text?: string | undefined; triggerId?: string | undefined }[] =
+        [];
 
       data.forEach((item: { processList: ProcessListItem[] }) => {
         item.processList
@@ -134,7 +148,7 @@ export default class SelectProcess extends Component<SelectProcessProps, any> {
               value={selectAppId}
               data={appList}
               onChange={id => {
-                this.setState({ selectAppId: id, selectProcessId: '' });
+                this.setState({ selectAppId: id, selectProcessId: '', processList: [] });
                 this.getProcessByApp(id);
               }}
             />

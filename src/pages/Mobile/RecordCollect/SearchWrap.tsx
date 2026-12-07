@@ -47,6 +47,9 @@ const AppContent = styled.div`
   border-radius: var(--radius-lg) 0 0 var(--radius-lg);
   .closeIcon {
     position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 24px;
     height: 24px;
     text-align: center;
@@ -56,10 +59,7 @@ const AppContent = styled.div`
     &::after {
       content: '';
       position: absolute;
-      top: -6px;
-      right: -6px;
-      bottom: -6px;
-      left: -6px;
+      inset: -7px;
     }
   }
   .appList {

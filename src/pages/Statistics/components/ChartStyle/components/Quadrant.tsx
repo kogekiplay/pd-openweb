@@ -17,7 +17,7 @@ const ColorWrap = styled.div`
   }
 `;
 
-const QuadrantName = props => {
+const QuadrantName = (props: any) => {
   const { data, quadrant, onChangeQuadrant } = props;
   const [name, setName] = useState(quadrant[data.textKey] || data.name);
   return (
@@ -37,7 +37,7 @@ const QuadrantName = props => {
   );
 };
 
-const QuadrantAxisValue = props => {
+const QuadrantAxisValue = (props: any) => {
   const [value, setValue] = useState(props.value);
   return (
     <Input
@@ -58,7 +58,7 @@ const QuadrantAxisValue = props => {
 };
 
 export default class Quadrant extends Component<any, any> {
-  constructor(props) {
+  constructor(props: any) {
     super(props);
   }
   renderQuadrantItem(data: { textKey: string; bgColorKey: string; name: string }) {
@@ -71,7 +71,7 @@ export default class Quadrant extends Component<any, any> {
             isPopupBody
             className="mLeft10"
             value={quadrant[data.bgColorKey]}
-            onChange={value => {
+            onChange={(value: any) => {
               onChangeQuadrant({
                 [data.bgColorKey]: value,
               });
@@ -96,7 +96,7 @@ export default class Quadrant extends Component<any, any> {
           <ColorPicker
             isPopupBody
             value={quadrant.axisColor}
-            onChange={value => {
+            onChange={(value: any) => {
               onChangeQuadrant({
                 axisColor: value,
               });
@@ -114,7 +114,7 @@ export default class Quadrant extends Component<any, any> {
           <ColorPicker
             isPopupBody
             value={quadrant.textColor}
-            onChange={value => {
+            onChange={(value: any) => {
               onChangeQuadrant({
                 textColor: value,
               });
@@ -132,7 +132,7 @@ export default class Quadrant extends Component<any, any> {
               <div>{_l('X轴')}</div>
               <QuadrantAxisValue
                 value={quadrant.xValue}
-                onChange={value => {
+                onChange={(value: any) => {
                   onChangeQuadrant({ xValue: value });
                 }}
               />
@@ -141,7 +141,7 @@ export default class Quadrant extends Component<any, any> {
               <div>{_l('Y轴')}</div>
               <QuadrantAxisValue
                 value={quadrant.yValue}
-                onChange={value => {
+                onChange={(value: any) => {
                   onChangeQuadrant({ yValue: value });
                 }}
               />

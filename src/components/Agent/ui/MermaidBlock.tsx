@@ -10,7 +10,7 @@ function fileStamp(d = new Date()) {
   return `${pad2(d.getFullYear() % 100)}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`;
 }
 
-let _mermaid = null;
+let _mermaid: typeof import('mermaid')['default'] | null = null;
 let _idCounter = 0;
 
 async function getMermaid() {
@@ -57,7 +57,7 @@ async function getMermaid() {
 // 按 scale 倍率绘制到铺白底的 canvas（避免透明背景）→ toBlob 触发下载。
 // 用 data:URL（非外链）保证 canvas 不被污染，toBlob 可用。
 function downloadDiagramPng(
-  svgEl,
+  svgEl: any,
   {
     filename = 'diagram.png',
     scale = 2,
@@ -84,9 +84,9 @@ function downloadDiagramPng(
     canvas.height = Math.max(1, height * scale);
     const ctx = canvas.getContext('2d');
 
-    ctx.fillStyle = background;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    ctx!.fillStyle = background;
+    ctx!.fillRect(0, 0, canvas.width, canvas.height);
+    ctx!.drawImage(img, 0, 0, canvas.width, canvas.height);
     canvas.toBlob(blob => {
       if (!blob) return;
       const objUrl = URL.createObjectURL(blob);
@@ -287,13 +287,13 @@ function IconDownload() {
   );
 }
 
-const handleDownload = containerRef => () => {
+const handleDownload = (containerRef: any) => () => {
   const svgEl = containerRef.current && containerRef.current.querySelector('svg');
 
   downloadDiagramPng(svgEl, { filename: `diagram_${fileStamp()}.png` });
 };
 
-export function MermaidBlock({ code, isStreaming }) {
+export function MermaidBlock({ code, isStreaming }: any) {
   const [svg, setSvg] = useState('');
   const [error, setError] = useState(null);
   const [fullscreen, setFullscreen] = useState(false);
@@ -387,7 +387,7 @@ export function MermaidBlock({ code, isStreaming }) {
       {fullscreen &&
         createPortal(
           <Overlay onClick={() => setFullscreen(false)}>
-            <FullscreenBox onClick={e => e.stopPropagation()}>
+            <FullscreenBox onClick={(e: any) => e.stopPropagation()}>
               <FullscreenHeader>
                 <ToolBtn type="button" title={_l('下载 PNG')} onClick={handleDownload(fullscreenRef)}>
                   <IconDownload />

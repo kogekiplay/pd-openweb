@@ -44,16 +44,16 @@ const ItemLayer = styled.div`
   }
 `;
 
-export default function ListItemLayer(props) {
+export default function ListItemLayer(props: any) {
   const { listPanelVisible, setPanelVisible = () => {}, containerRef } = props;
-  const $init = useRef(null);
-  const $layerItem = useRef(null);
+  const $init = useRef<{ initialClientOffset: { x: number; y: number } | null; item: { enumType: keyof typeof DEFAULT_CONFIG; isTemplate?: boolean; templateIcon?: string; templateName?: string } } | null>(null);
+  const $layerItem = useRef<HTMLDivElement | null>(null);
   const { isDragging, item, itemType, initialClientOffset, currentOffset } = useDragLayer(monitor => {
     const data = {
       isDragging: monitor.isDragging(),
       initialClientOffset: monitor.getInitialClientOffset(),
       currentOffset: monitor.getClientOffset(),
-      itemType: monitor.getItemType(),
+      itemType: monitor.getItemType() as string | null,
       item: monitor.getItem(),
     };
     return data;
@@ -65,7 +65,7 @@ export default function ListItemLayer(props) {
     }
   }, [isDragging]);
 
-  if ([DRAG_ITEMS.DISPLAY_ITEM, DRAG_ITEMS.DISPLAY_TAB].includes(itemType)) return null;
+  if ([DRAG_ITEMS.DISPLAY_ITEM, DRAG_ITEMS.DISPLAY_TAB].includes(itemType!)) return null;
   if ((itemType || '').includes('dragType')) return null;
 
   if (item) {
@@ -74,7 +74,7 @@ export default function ListItemLayer(props) {
 
   const renderContent = () => {
     if (!item && !$init.current) return null;
-    const { enumType, isTemplate, templateIcon, templateName } = item || $init.current.item;
+    const { enumType, isTemplate, templateIcon, templateName } = item || $init.current!.item;
 
     if (isTemplate) {
       return (
@@ -85,8 +85,8 @@ export default function ListItemLayer(props) {
       );
     }
 
-    if (isEmpty(DEFAULT_CONFIG[enumType])) return undefined;
-    const { icon, widgetName } = DEFAULT_CONFIG[enumType];
+    if (isEmpty(DEFAULT_CONFIG[enumType as keyof typeof DEFAULT_CONFIG])) return undefined;
+    const { icon, widgetName } = DEFAULT_CONFIG[enumType as keyof typeof DEFAULT_CONFIG];
     return (
       <div className="content">
         <Icon icon={icon} className="Font18" /> <span>{widgetName}</span>
@@ -96,7 +96,7 @@ export default function ListItemLayer(props) {
 
   const getItemStyle = () => {
     const currentX = (currentOffset || {}).x;
-    const $dom = document.querySelector('.WidgetListPanelDraw');
+    const $dom = document.querySelector<HTMLElement & { isPanelSet?: boolean }>('.WidgetListPanelDraw');
 
     const resetPanelStatus = () => {
       if ($dom && $dom.isPanelSet && listPanelVisible) {
@@ -111,7 +111,7 @@ export default function ListItemLayer(props) {
       }
     };
 
-    if (currentX >= 380 && $dom && listPanelVisible && !$dom.isPanelSet) {
+    if (currentX! >= 380 && $dom && listPanelVisible && !$dom.isPanelSet) {
       $dom.style.visibility = 'hidden';
       $dom.style.pointerEvents = 'none';
       if ($layerItem.current) $layerItem.current.style.visibility = 'visible';

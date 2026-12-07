@@ -45,16 +45,16 @@ const downLoadByUrl = (url: string) => {
         customParseResponse: true,
       },
     )
-    .then(data => {
+    .then((data: any) => {
       let filename = `${_l('外部用户导入模板')}.xlsx`;
       saveAs(data, filename);
     });
 };
 
-function AddUserDialog(props) {
+function AddUserDialog(props: any) {
   const { appId, show, setAddUserDialog, getUserList, changeIsSendMsgs } = props;
   const [isSendMsgs, setIsSend] = useState(props.isSendMsgs);
-  const [{ file, fileUrl }, setState] = useSetState({ file: null, fileUrl: '' });
+  const [{ file, fileUrl }, setState] = useSetState<{ file: Partial<import('src/utils/uploader/types').UploaderFile> | null; fileUrl: string }>({ file: null, fileUrl: '' });
   const [loading, setLoading] = useState(false);
 
   const update = () => {
@@ -139,7 +139,7 @@ function AddUserDialog(props) {
             <div className="listCon">
               <span className="txt flex flexRow">
                 <Icon className="Font18 TxtMiddle" type="new_excel" style={{ color: 'var(--color-success)' }} />
-                <span className="mLeft8 mRight8 flex overflow_ellipsis Font13 WordBreak"> {(file || {}).name}</span>
+                <span className="mLeft8 mRight8 flex overflow_ellipsis Font13 WordBreak"> {((file || {}) as { name?: string }).name}</span>
               </span>
             </div>
             <div className="flexRow alignItemsCenter mTop10">
@@ -177,7 +177,7 @@ function AddUserDialog(props) {
                 setLoading(false);
                 setState({
                   file: file,
-                  fileUrl: file.serverName + file.key,
+                  fileUrl: file.serverName! + file.key!,
                 });
               }}
               onError={(up, err) => {
@@ -212,6 +212,6 @@ function AddUserDialog(props) {
 const mapStateToProps = (state: RootState) => ({
   portal: state.portal,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: any) => bindActionCreators(actions, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(AddUserDialog);

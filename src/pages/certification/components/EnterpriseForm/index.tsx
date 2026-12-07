@@ -106,11 +106,11 @@ const formatValidDate = (period = '', splitKey = '-', format = 'YYYY-MM-DD') => 
   return [startDate, endDate];
 };
 
-export default function EnterpriseForm(props) {
+export default function EnterpriseForm(props: any) {
   const { form, formData, setFormData, type = 'cert' } = props;
   const { enterpriseType, businessLicense } = formData;
 
-  const locale = locales[md.global.Account.lang] || localeEn;
+  const locale = locales[md.global.Account.lang as keyof typeof locales] || localeEn;
 
   const isSign = type === 'sign';
 
@@ -119,7 +119,7 @@ export default function EnterpriseForm(props) {
   }, [enterpriseType]);
 
   // 验证执照或证书
-  const onValidateBizLicenseOCR = (_first, value) => {
+  const onValidateBizLicenseOCR = (_first: unknown, value: any) => {
     return new Promise<void>((resolve, reject) => {
       const { key, url } = value || {};
 
@@ -152,7 +152,7 @@ export default function EnterpriseForm(props) {
       layout="vertical"
       form={form}
       fields={Object.entries(formData).map(([key, value]) => ({ name: key, value }))}
-      onValuesChange={changedValues => setFormData(changedValues)}
+      onValuesChange={(changedValues: any) => setFormData(changedValues)}
     >
       <div className="moduleTitle">{isSign ? _l('组织信息') : _l('企业认证')}</div>
       <Form.Item

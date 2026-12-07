@@ -18,7 +18,9 @@ const Comp: Record<string, typeof RefundOrder | typeof TransactionDetails> = {
 };
 
 export default class Merchant extends Component<any, any> {
-  constructor(props) {
+  declare com: { getDataList(): void; getPayOrderSummary(): void; handleExport(): void } | null;
+
+  constructor(props: Merchant['props']) {
     super(props);
     this.state = {
       showHeader: true,
@@ -26,7 +28,7 @@ export default class Merchant extends Component<any, any> {
     };
   }
 
-  changeTab = key => {
+  changeTab = (key: any) => {
     const projectId = Config.projectId;
     navigateTo(`/admin/${key}/${projectId}`);
   };
@@ -38,8 +40,8 @@ export default class Merchant extends Component<any, any> {
     // 原来只在点击 changeTab 时 setState，浏览器【后退】时不会变
     //（v4 是靠内层 <Route> 重新匹配兜住的，那些路由现在留不住了）。
     const seg = location.pathname.split('/');
-    const currentTab = seg[seg.indexOf('admin') + 1] || TABS[0].key;
-    const ActiveComp = Comp[currentTab] || Comp[TABS[0].key];
+    const currentTab = seg[seg.indexOf('admin') + 1] || TABS[0]!.key;
+    const ActiveComp = Comp[currentTab] || Comp[TABS[0]!.key]!;
 
     return (
       <div className="orgManagementWrap">
@@ -78,7 +80,7 @@ export default class Merchant extends Component<any, any> {
                 disabled={disabledExportBtn}
                 onClick={() => {
                   if (featureType === '2') {
-                    buriedUpgradeVersionDialog(Config.projectId, VersionProductType.PAY);
+                    buriedUpgradeVersionDialog(Config.projectId!, VersionProductType.PAY);
                     return;
                   }
 
@@ -104,12 +106,14 @@ export default class Merchant extends Component<any, any> {
               相对化之后几条会撞在一起。改成直接按当前 Tab 渲染 ——
               currentTab 本来就由组件自己从 URL 维护。 */}
           <ActiveComp
-            ref={ele => { this.com = ele; }}
+            ref={(ele: any) => {
+              this.com = ele;
+            }}
             projectId={Config.projectId}
             featureType={featureType}
             changeTab={this.changeTab}
-            changeShowHeader={visible => this.setState({ showHeader: visible })}
-            updateDisabledExportBtn={disabledExportBtn => this.setState({ disabledExportBtn })}
+            changeShowHeader={(visible: any) => this.setState({ showHeader: visible })}
+            updateDisabledExportBtn={(disabledExportBtn: any) => this.setState({ disabledExportBtn })}
           />
         </div>
       </div>

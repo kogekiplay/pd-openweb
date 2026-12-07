@@ -25,11 +25,11 @@ const USER_RANGE = [
   { id: 'assignOrg', type: 3, value: '', text: _l('指定组织角色') },
 ];
 
-const getId = item => {
+const getId = (item: any) => {
   return item.type === 1 ? 'accountId' : item.type === 2 ? 'departmentId' : 'organizeId';
 };
 
-export default function UserConfig(props) {
+export default function UserConfig(props: any) {
   const { globalSheetInfo, data, onChange } = props;
   const { enumDefault2 = 0 } = data;
   const chooseRange = getAdvanceSetting(data, 'chooserange') || [];
@@ -61,15 +61,15 @@ export default function UserConfig(props) {
     }
 
     if (item.id === 'assignUser') {
-      const handleUserChange = users => {
+      const handleUserChange = (users: any) => {
         const availUsers = users
-          .map(item => ({
+          .map((item: any) => ({
             rcid: '',
             cid: '',
             staticValue: JSON.stringify({ accountId: item.accountId, avatar: item.avatar, fullname: item.fullname }),
             type: 1,
           }))
-          .filter(item => existIndex(item) === -1);
+          .filter((item: any) => existIndex(item) === -1);
         const nextValue = chooseRange.concat(availUsers);
         onChange(handleAdvancedSettingChange(data, { chooserange: JSON.stringify(nextValue) }));
       };
@@ -93,15 +93,15 @@ export default function UserConfig(props) {
       dialogSelectOrgRole({
         projectId: globalSheetInfo.projectId,
         unique: false,
-        onSave: orgArr => {
+        onSave: (orgArr: any) => {
           const availArr = orgArr
-            .map(item => ({
+            .map((item: any) => ({
               rcid: '',
               cid: '',
               staticValue: JSON.stringify({ organizeId: item.organizeId, organizeName: item.organizeName }),
               type: 3,
             }))
-            .filter(item => existIndex(item) === -1);
+            .filter((item: any) => existIndex(item) === -1);
           const nextValue = chooseRange.concat(availArr);
           onChange(handleAdvancedSettingChange(data, { chooserange: JSON.stringify(nextValue) }));
         },
@@ -109,9 +109,9 @@ export default function UserConfig(props) {
     }
   };
 
-  const handleFieldClick = selectData => {
+  const handleFieldClick = (selectData: any) => {
     let newValue = chooseRange.slice();
-    const availUsers = selectData.map(item => {
+    const availUsers = selectData.map((item: any) => {
       if (item.cid) {
         return { ...item, type: 4 };
       } else {
@@ -120,7 +120,7 @@ export default function UserConfig(props) {
         return { ...item, type: tempType };
       }
     });
-    availUsers.map(item => {
+    availUsers.map((item: any) => {
       if (existIndex(item) === -1) {
         newValue.push(item);
       }
@@ -133,7 +133,7 @@ export default function UserConfig(props) {
     onChange(handleAdvancedSettingChange(data, { chooserange: JSON.stringify(newValue) }));
   };
 
-  const existIndex = item =>
+  const existIndex = (item: any) =>
     chooseRange.findIndex(user => {
       if (item.cid) {
         return _.isEqual(_.pick(item, ['rcid', 'cid', 'type']), _.pick(user, ['rcid', 'cid', 'type']));
@@ -143,7 +143,7 @@ export default function UserConfig(props) {
       }
     });
 
-  const handleRemove = item => {
+  const handleRemove = (item: any) => {
     const index = existIndex(item);
 
     if (index > -1) {
@@ -152,7 +152,7 @@ export default function UserConfig(props) {
     }
   };
 
-  const getUserDisplay = item => {
+  const getUserDisplay = (item: any) => {
     const userInfo = safeParse(item.staticValue || '{}');
 
     return (

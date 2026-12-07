@@ -3,7 +3,24 @@ import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 
-class EditableBlock extends React.Component<any, any> {
+interface EditableBlockProps {
+  [key: string]: any;
+  value?: any;
+  validateFileName?: any;
+  onChange?: any;
+  ext?: any;
+  className?: string;
+  canEdit?: boolean | undefined;
+}
+
+interface EditableBlockState {
+  [key: string]: any;
+  value?: any;
+  value2?: any;
+  isEditing?: boolean;
+}
+
+class EditableBlock extends React.Component<EditableBlockProps, EditableBlockState> {
   declare inputFileName: HTMLInputElement | null | undefined;
 
   static override propTypes = {
@@ -15,7 +32,7 @@ class EditableBlock extends React.Component<any, any> {
     ext: PropTypes.string,
   };
 
-  constructor(props) {
+  constructor(props: EditableBlock['props']) {
     super(props);
 
     this.state = {
@@ -25,7 +42,7 @@ class EditableBlock extends React.Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: EditableBlock['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       this.setState({
         value: this.props.value,
@@ -38,7 +55,7 @@ class EditableBlock extends React.Component<any, any> {
     const value = this.state.value;
 
     if (!this.props.validateFileName(value)) {
-      this.inputFileName.focus();
+      this.inputFileName!.focus();
       return false;
     }
 
@@ -72,7 +89,7 @@ class EditableBlock extends React.Component<any, any> {
                 isEditing: true,
               },
               () => {
-                this.inputFileName.focus();
+                this.inputFileName!.focus();
               },
             );
           }}
@@ -99,7 +116,7 @@ class EditableBlock extends React.Component<any, any> {
           onBlur={this.renameHandle.bind(this)}
           onKeyDown={evt => {
             if (evt.keyCode === 13) {
-              evt.target.blur();
+              (evt.target as HTMLElement).blur();
             }
 
             evt.stopPropagation();

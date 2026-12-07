@@ -39,8 +39,8 @@ function ConnectAiDialog({ visible, projectId, initialPersonalTokens = null, onC
   const [activeTab, setActiveTab] = useState('MCP');
   const [configType, setConfigType] = useState('personal');
   const [personalTokens, setPersonalTokens] = useState(initialPersonalTokens || []);
-  const [apps, setApps] = useState([]);
-  const [authKeys, setAuthKeys] = useState([]);
+  const [apps, setApps] = useState<{ id: string; name: string }[]>([]);
+  const [authKeys, setAuthKeys] = useState<{ id: string; name: string; key?: string }[]>([]);
   const [selectedTokenId, setSelectedTokenId] = useState(initialPersonalTokens?.[0]?.id || '');
   const [selectedAppId, setSelectedAppId] = useState('');
   const [selectedAuthId, setSelectedAuthId] = useState('');
@@ -49,10 +49,10 @@ function ConnectAiDialog({ visible, projectId, initialPersonalTokens = null, onC
   const [withSkills, setWithSkills] = useState(true);
   const [selectedSkillModules, setSelectedSkillModules] = useState(SKILL_MODULES.map(item => item.key));
   const [cliEnabled, setCliEnabled] = useState(true);
-  const ajaxRef = useRef({});
+  const ajaxRef = useRef<Record<string, { abort?: () => void }>>({});
   const refreshFromCreateRef = useRef<(() => void) | null>(null);
 
-  const request = useCallback((key: string, promise) => {
+  const request = useCallback((key: string, promise: any) => {
     ajaxRef.current[key]?.abort?.();
     ajaxRef.current[key] = promise;
     return promise;
@@ -63,12 +63,12 @@ function ConnectAiDialog({ visible, projectId, initialPersonalTokens = null, onC
       if (!projectId || projectId === 'external') return;
 
       request('pat', openAuthorAjax.getPATsByProject({ status: 1, projectId }))
-        .then(res => {
+        .then((res: any) => {
           const list = res || [];
 
           setPersonalTokens(list);
-          setSelectedTokenId(prevId =>
-            keepSelected && list.some(item => item.id === prevId) ? prevId : list[0]?.id || '',
+          setSelectedTokenId((prevId: string) =>
+            keepSelected && list.some((item: any) => item.id === prevId) ? prevId : list[0]?.id || '',
           );
         })
         .catch(() => {
@@ -81,8 +81,8 @@ function ConnectAiDialog({ visible, projectId, initialPersonalTokens = null, onC
 
   const fetchApps = useCallback(() => {
     request('apps', appManagementAjax.getAppForManager({ projectId, type: 0 }))
-      .then(res => {
-        const list = (res || []).map(item => ({ id: item.appId, name: item.appName }));
+      .then((res: any) => {
+        const list = (res || []).map((item: any) => ({ id: item.appId, name: item.appName }));
         setApps(list);
         setSelectedAppId(prevId => prevId || list[0]?.id || '');
       })
@@ -97,12 +97,12 @@ function ConnectAiDialog({ visible, projectId, initialPersonalTokens = null, onC
       if (!appId) return;
 
       request('auth', appManagementAjax.getAuthorizes({ appId }))
-        .then(res => {
-          const list = (res || []).filter(item => item.status === 1).map(item => ({ ...item, id: item.appKey }));
+        .then((res: any) => {
+          const list = (res || []).filter((item: any) => item.status === 1).map((item: any) => ({ ...item, id: item.appKey }));
 
           setAuthKeys(list);
           setSelectedAuthId(prevId =>
-            keepSelected && list.some(item => item.id === prevId) ? prevId : list[0]?.id || '',
+            keepSelected && list.some((item: any) => item.id === prevId) ? prevId : list[0]?.id || '',
           );
         })
         .catch(() => {
@@ -115,7 +115,7 @@ function ConnectAiDialog({ visible, projectId, initialPersonalTokens = null, onC
 
   const fetchCliEnabled = useCallback(() => {
     request('cliEnabled', openAuthorAjax.getCliAccessPolicySetting({ projectId }, { silent: true }))
-      .then(data => {
+      .then((data: any) => {
         setCliEnabled(data);
 
         if (!data) {
@@ -184,7 +184,7 @@ function ConnectAiDialog({ visible, projectId, initialPersonalTokens = null, onC
     if (!tool) return;
 
     if (activeTab === 'MCP' && !withSkills && tool.getMcpInstallUrl) {
-      const [serverName, serverConfig] = Object.entries(mcpData.config.mcpServers)[0];
+      const [serverName, serverConfig] = Object.entries(mcpData.config.mcpServers)[0]!;
       window.location.assign(tool.getMcpInstallUrl(serverName, btoa(JSON.stringify(serverConfig))));
       return;
     }
@@ -196,7 +196,7 @@ function ConnectAiDialog({ visible, projectId, initialPersonalTokens = null, onC
       return;
     }
 
-    window.location.assign(tool.getChatUrl(installData.installMessage));
+    window.location.assign(tool.getChatUrl!(installData.installMessage));
   };
 
   const toggleSkillModule = (key: string) => {
@@ -426,7 +426,7 @@ function ConnectAiDialog({ visible, projectId, initialPersonalTokens = null, onC
                   placeholder={personalTokens.length ? _l('请选择个人访问令牌') : _l('当前组织暂无可用令牌')}
                   notFoundContent={_l('当前组织暂无可用令牌')}
                   value={selectedTokenId || undefined}
-                  options={personalTokens.map(item => ({ label: item.name, value: item.id }))}
+                  options={personalTokens.map((item: any) => ({ label: item.name, value: item.id }))}
                   onChange={setSelectedTokenId}
                   popupRender={menu => (
                     <div className="connectAiSelectDropdownWrap">

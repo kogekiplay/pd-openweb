@@ -1,6 +1,7 @@
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { getTitleTextFromRelateControl } from 'src/utils/control';
 import type { RecordRow } from 'src/utils/controlTypes';
@@ -79,7 +80,7 @@ export default function Texts(props: RelationTextProps) {
       {!disabled && allowNewRecord && (
         <Tooltip title={entityName ? _l('新建') + entityName : undefined}>
           <div className="mobileRecordTextAdd" onClick={onAdd}>
-            <i className="icon icon-add"></i>
+            <Icon icon="add" />
           </div>
         </Tooltip>
       )}

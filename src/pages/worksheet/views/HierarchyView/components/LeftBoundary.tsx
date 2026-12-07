@@ -1,6 +1,7 @@
 import { useDrop } from 'react-dnd';
 import cx from 'classnames';
 import { get } from 'lodash';
+import { Icon } from 'ming-ui';
 import { ITEM_TYPE } from '../config';
 import { AddRecord } from '../styled';
 
@@ -39,7 +40,7 @@ export default function LeftBoundary(props: {
     <div ref={el => { drop(el); }} className={cx('hierarchyViewLeftBoundary pointer', { isOver: isOver && canDrop })}>
       {showAdd && (
         <AddRecord size={30} onClick={onClick}>
-          <i className="icon icon-add" />
+          <Icon icon="add" />
         </AddRecord>
       )}
     </div>

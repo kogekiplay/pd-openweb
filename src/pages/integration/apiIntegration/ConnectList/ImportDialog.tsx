@@ -119,10 +119,10 @@ const Wrap = styled.div`
   }
 `;
 
-export default function ImportDialog(props) {
+export default function ImportDialog(props: any) {
   const uploaderWrap = useRef<any>(undefined);
   const { projectId, onFresh, onClose } = props;
-  const [{ file, errTip, analyzeLoading, upgradeId }, setState] = useSetState({
+  const [{ file, errTip, analyzeLoading, upgradeId }, setState] = useSetState<{ file: Partial<import('src/utils/uploader/types').UploaderFile>; errTip: string | undefined; url: string; analyzeLoading: boolean; upgradeId: string }>({
     file: {},
     errTip: '',
     url: '',
@@ -168,13 +168,13 @@ export default function ImportDialog(props) {
     }
   };
 
-  const onUploadComplete = (_up, file, response) => {
+  const onUploadComplete = (_up: any, file: any, response: any) => {
     const { key } = response;
     checkUpgrade({ ...file, key });
   };
 
   //升级check
-  const checkUpgrade = file => {
+  const checkUpgrade = (file: any) => {
     const fileName = file.name;
     const url = md.global.FileStoreConfig.documentHost + '/' + file.key;
     AppManagementAjax.check(
@@ -271,7 +271,7 @@ export default function ImportDialog(props) {
               railColor="var(--color-border-secondary)"
               strokeColor="var(--color-primary)"
               strokeWidth={8}
-              percent={Math.floor((file.loaded / (file.size || 0)) * 100)}
+              percent={Math.floor((file.loaded! / (file.size || 0)) * 100)}
             />
             <span
               className="icon-cancel textTertiary Font16 hoverColorPrimaryLight mLeft12 LineHeight22"

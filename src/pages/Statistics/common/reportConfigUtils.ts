@@ -302,8 +302,8 @@ export function initConfigDetail(
           ...pivotTableStyle,
           columnBgColor: pivoTableColor,
           lineBgColor: pivoTableColor,
-          columnTextColor: isLight ? '#757575' : '#fff',
-          lineTextColor: isLight ? '#151515' : '#fff',
+          columnTextColor: isLight ? defaultPivotTableStyle.columnTextColor : defaultPivotTableStyle.lineBgColor,
+          lineTextColor: isLight ? defaultPivotTableStyle.lineTextColor : defaultPivotTableStyle.lineBgColor,
         };
       }
     } else if (reportTypes.NumberChart == result.reportType) {

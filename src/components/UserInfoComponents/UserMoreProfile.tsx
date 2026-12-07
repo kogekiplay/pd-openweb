@@ -35,7 +35,7 @@ const Wrap = styled.div`
   }
 `;
 
-const renderEducationList = eduLists => {
+const renderEducationList = (eduLists: any) => {
   if (!eduLists.length) {
     return null;
   }
@@ -43,7 +43,7 @@ const renderEducationList = eduLists => {
   return (
     <div className="resumeWrap mTop10 mBottom10">
       <h5 className="Font14 bold">{_l('教育经历')}</h5>
-      {eduLists.map((item, index: number) => {
+      {eduLists.map((item: any, index: number) => {
         return (
           <div className={cx('resumeItem', { noBorder: index === eduLists.length - 1 })} key={index}>
             <div>
@@ -66,17 +66,19 @@ const renderEducationList = eduLists => {
   );
 };
 
-const sex = userInfo => {
+const sex = (userInfo: any) => {
   return userInfo.gender === 2 ? _l('女') : _l('男');
 };
 
 // 更多资料
-export default function UserMoreProfile(props) {
+export default function UserMoreProfile(props: any) {
   const { className, userInfo, rowNum } = props;
   const [{ visible }, setState] = useSetState({ visible: false });
 
   // 工作列表list
-  const renderJobList = (jobLists = []) => {
+  const renderJobList = (
+    jobLists: { startDate: string; endDate: string; name: string; title: string; description?: string }[] = [],
+  ) => {
     if (!jobLists.length) {
       return null;
     }

@@ -18,7 +18,7 @@ const StatusWrap = styled.div`
   display: flex;
   align-items: center;
   height: 28px;
-  border-radius: 16px;
+  border-radius: var(--radius-pill);
   padding: 10px var(--space-3);
   font-weight: 400;
   font-size: var(--font-sm);

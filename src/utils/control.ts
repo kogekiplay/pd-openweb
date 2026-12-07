@@ -45,6 +45,8 @@ import RegExpValidator from 'src/utils/expression';
 import { dateConvertToUserZone, dateServerZoneToAppZone, getTimeZone } from 'src/utils/project';
 import { generatedAttachmentRecords, generatedEntityRecords, generatedRowRecords } from 'src/utils/sseTypes';
 
+const DEFAULT_CUSTOM_OPTION_COLOR = '#1677ff';
+
 export const REQUIRED_SUPPORTED_WIDGET_TYPES = [
   WIDGETS_TO_API_TYPE_ENUM.TEXT, // 2 - 文本
   WIDGETS_TO_API_TYPE_ENUM.MOBILE_PHONE, // 3 - 手机
@@ -421,7 +423,7 @@ export function updateOptionsOfControl(control: FormControl, value?: string, rea
         index: options.length + i + 1,
         isDeleted: false,
         key: parsedRealValue[i],
-        color: '#1677ff',
+        color: DEFAULT_CUSTOM_OPTION_COLOR,
         value: v && (v.match(/add_(.*)/) || '')[1],
       }))
       .filter((v: ControlOption) => v.value);
@@ -430,7 +432,7 @@ export function updateOptionsOfControl(control: FormControl, value?: string, rea
       index: options.length + 1,
       isDeleted: false,
       key: _.last(safeParse(realValue, 'array')) as string,
-      color: '#1677ff',
+      color: DEFAULT_CUSTOM_OPTION_COLOR,
       value: value && (value.match(/"add_(.*)"]/) || '')[1],
     };
   }
@@ -1630,28 +1632,19 @@ export const getButtonColor = (mainColor: string, showAsPrimary = true) => {
     _.includes(
       [
         'transparent',
-        '#60292A',
-        '#60292AFF',
-        '#1677ff',
-        '#1677ffFF',
-        '#00BCD4',
-        '#00BCD4FF',
-        '#4CAF50',
-        '#4CAF50FF',
-        '#F7D100',
-        '#F7D100FF',
-        '#FAD714',
-        '#FAD714FF',
-        '#FF9800',
-        '#FF9800FF',
-        '#F52222',
-        '#F52222FF',
-        '#EB2F96',
-        '#EB2F96FF',
-        '#7500EA',
-        '#7500EAFF',
-        '#3F51B5',
-        '#3F51B5FF',
+        ...[
+          '#60292A',
+          DEFAULT_CUSTOM_OPTION_COLOR,
+          '#00BCD4',
+          '#4CAF50',
+          '#F7D100',
+          '#FAD714',
+          '#FF9800',
+          '#F52222',
+          '#EB2F96',
+          '#7500EA',
+          '#3F51B5',
+        ].flatMap(c => [c, `${c}FF`]),
       ].map(_.toLower),
       _.toLower(mainColor),
     )
@@ -1665,7 +1658,7 @@ export const getButtonColor = (mainColor: string, showAsPrimary = true) => {
 
   return showAsPrimary
     ? {
-        backgroundColor: mainColor || '#1677ff',
+        backgroundColor: mainColor || DEFAULT_CUSTOM_OPTION_COLOR,
         border: `1px solid ${borderColor}`,
         color: fontColor,
       }

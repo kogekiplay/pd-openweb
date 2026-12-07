@@ -23,11 +23,11 @@ const DEFAULT_CONTROLS = [
   { controlId: 'email', controlName: _l('邮箱') },
 ];
 
-function WaterMarkDialog(props) {
+function WaterMarkDialog(props: any) {
   const { defaultValue = '', visible, onClose, onSave, controls = DEFAULT_CONTROLS }: { controls: FormControl[]; [key: string]: any } = props;
   const [value, setValue] = useState(defaultValue);
   const [selectVisible, setSelectVisible] = useState(false);
-  const $tagTextarea = useRef(null);
+  const $tagTextarea = useRef<{ insertColumnTag: (id: string | undefined) => void } | null>(null);
 
   useEffect(() => {
     setValue(defaultValue);
@@ -79,10 +79,10 @@ function WaterMarkDialog(props) {
             defaultValue={value}
             placeholder={_l('姓名+手机或邮箱')}
             maxHeight={140}
-            getRef={tagTextarea => {
+            getRef={(tagTextarea: { insertColumnTag: (id: string | undefined) => void } | null) => {
               $tagTextarea.current = tagTextarea;
             }}
-            renderTag={id => {
+            renderTag={(id: string) => {
               const originControl = _.find(controls, item => item.controlId === id);
               const controlName = _.get(originControl, 'controlName');
               return (
@@ -91,7 +91,7 @@ function WaterMarkDialog(props) {
                 </Tooltip>
               );
             }}
-            onChange={(err, value) => {
+            onChange={(err: any, value: any) => {
               if (!err) {
                 setValue(value);
               }

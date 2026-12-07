@@ -138,7 +138,7 @@ class CreateBtn extends Component<CreateBtnProps, CreateBtnState> {
         <div className="flex"></div>
         {hasDepartmentAuth && (
           <span className="Hand colorPrimary mRight12" onClick={this.handleClick}>
-            <i className="mRight3 icon-add Font18 TxtMiddle" />
+            <Icon icon="add" className="mRight3 Font18 TxtMiddle" />
             {_l('添加')}
           </span>
         )}

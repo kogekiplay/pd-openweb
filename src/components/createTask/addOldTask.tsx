@@ -39,9 +39,9 @@ const SearchTaskCon = styled.ul`
   }
 `;
 
-function SearchTask(props) {
+function SearchTask(props: any) {
   const { onSelect } = props;
-  const [options, setOptions] = useState([]);
+  const [options, setOptions] = useState<{ taskID: string; taskName: string; userName: string }[]>([]);
   const [value, setValue] = useState<{ taskID?: string }>({});
   const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -126,7 +126,7 @@ interface AddOldTaskFields {
   };
 }
 
-function AddOldTask(this: AddOldTaskInstance, opts) {
+function AddOldTask(this: AddOldTaskInstance, opts: any) {
   var defaults = {
     frameid: 'divaddtask',
     TaskID: '',
@@ -153,7 +153,7 @@ const addOldTaskMethods = defineMethods<AddOldTaskFields>()({
           <div className="textTertiary">{_l('注：将动态更新作为讨论的内容加入到已有任务（包括文档、图片等）')}</div>
           <div className="mTop5 oldTaskContainer">
             <SearchTask
-              onSelect={item => {
+              onSelect={(item: any) => {
                 settings.TaskID = item.taskID;
               }}
             />
@@ -204,6 +204,6 @@ const addOldTaskMethods = defineMethods<AddOldTaskFields>()({
 $.extend(AddOldTask.prototype, addOldTaskMethods);
 type AddOldTaskInstance = AddOldTaskFields & typeof addOldTaskMethods;
 
-export default function (opts) {
-  return new AddOldTask(opts);
+export default function (opts: any) {
+  return new (AddOldTask as unknown as new (options: typeof opts) => object)(opts);
 }

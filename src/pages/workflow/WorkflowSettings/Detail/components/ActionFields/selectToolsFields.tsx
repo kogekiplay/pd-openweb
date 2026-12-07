@@ -12,13 +12,25 @@ const NoData = styled.div`
   flex-direction: column;
 `;
 
-const SelectToolsFields = props => {
+const SelectToolsFields = (props: any) => {
   const { subFlowNodeApps = [], toolsFunction, onOk, onClose } = props;
   const [selectNodeId, setSelectNodeId] = useState<string | undefined>('');
-  const [selectControlId, setSelectControlId] = useState('');
-  const [list, setList] = useState(null);
+  const [selectControlId, setSelectControlId] = useState<string | undefined>('');
+  const [list, setList] = useState<
+    | {
+        nodeId: string;
+        nodeName: string;
+        nodeTypeId: number;
+        appType: number;
+        actionId: number;
+        isSourceApp?: boolean;
+        alias?: string;
+        controls: { controlId: string; controlName: string; type: number; alias?: string; sourceType?: number }[];
+      }[]
+    | null
+  >(null);
 
-  const toolTitle = item => {
+  const toolTitle = (item: any) => {
     return (
       <div className="flexRow alignItemsCenter">
         <span className={cx('Font16 textTertiary', getIcons(item.nodeTypeId, item.appType, item.actionId))} />
@@ -29,7 +41,7 @@ const SelectToolsFields = props => {
     );
   };
 
-  const fieldTitle = (item, showType = true) => {
+  const fieldTitle = (item: any, showType = true) => {
     return (
       <div className="flexRow alignItemsCenter">
         {showType && <span className="textTertiary mRight5">[{getControlTypeName(item)}]</span>}
@@ -38,7 +50,7 @@ const SelectToolsFields = props => {
     );
   };
 
-  const fieldList = selectNodeId && list ? list.find(o => o.nodeId === selectNodeId).controls : [];
+  const fieldList = selectNodeId && list ? list.find(o => o.nodeId === selectNodeId)!.controls : [];
 
   useEffect(() => {
     if (subFlowNodeApps.length) {
@@ -46,7 +58,7 @@ const SelectToolsFields = props => {
       return;
     }
 
-    toolsFunction().then(result => {
+    toolsFunction().then((result: any) => {
       setList(result);
     });
   }, []);
@@ -68,8 +80,8 @@ const SelectToolsFields = props => {
           return;
         }
 
-        const node = list.find(o => o.nodeId === selectNodeId);
-        const control = node.controls.find(o => o.controlId === selectControlId);
+        const node = list!.find(o => o.nodeId === selectNodeId)!;
+        const control = node.controls.find(o => o.controlId === selectControlId)!;
 
         onOk({
           nodeId: node.nodeId,
@@ -111,7 +123,7 @@ const SelectToolsFields = props => {
           <Dropdown
             className="w100 mTop10"
             menuClass="w100"
-            data={list.map(o => {
+            data={list.map((o: any) => {
               return {
                 text: toolTitle(o),
                 value: o.nodeId,
@@ -120,7 +132,7 @@ const SelectToolsFields = props => {
             value={selectNodeId || undefined}
             placeholder={_l('选择工具')}
             border
-            renderTitle={() => selectNodeId && toolTitle(list.find(o => o.nodeId === selectNodeId))}
+            renderTitle={() => selectNodeId && toolTitle(list!.find(o => o.nodeId === selectNodeId))}
             onChange={nodeId => setSelectNodeId(nodeId)}
           />
 
@@ -129,7 +141,7 @@ const SelectToolsFields = props => {
             className="w100 mTop10"
             menuClass="w100"
             disabled={!selectNodeId}
-            data={fieldList.map(o => {
+            data={fieldList.map((o: any) => {
               return {
                 text: fieldTitle(o),
                 value: o.controlId,
@@ -141,11 +153,11 @@ const SelectToolsFields = props => {
             renderTitle={() =>
               selectControlId &&
               fieldTitle(
-                fieldList.find(o => o.controlId === selectControlId),
+                fieldList.find((o: any) => o.controlId === selectControlId),
                 false,
               )
             }
-            onChange={(controlId: string) => setSelectControlId(controlId)}
+            onChange={(controlId: string | undefined) => setSelectControlId(controlId)}
           />
         </Fragment>
       )}
@@ -153,4 +165,4 @@ const SelectToolsFields = props => {
   );
 };
 
-export default props => FunctionWrap(SelectToolsFields, { ...props });
+export default (props: any) => FunctionWrap(SelectToolsFields, { ...props });

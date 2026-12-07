@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const PACK_DIRS = ['build/dist/pack', 'build/dist/single/pack', 'build/dist/singleExtractModules/pack'];
+const STATIC_TABLE = String.raw`(?:\{[^{}]*\}|\[[^\[\]]*\])`;
 
 function parseObjectEntries(objectCode) {
   const entries = new Map();
@@ -13,6 +14,18 @@ function parseObjectEntries(objectCode) {
   }
 
   return entries;
+}
+
+function parseFilenameTable(tableCode: string) {
+  if (tableCode.startsWith('[')) {
+    const entries = new Map<string, string>();
+    tableCode.slice(1, -1).split(',').forEach((item, index) => {
+      const value = /^\s*(?:"([\w.-]+)"|'([\w.-]+)')\s*$/.exec(item);
+      if (value) entries.set(String(index), value[1] ?? value[2]);
+    });
+    return entries;
+  }
+  return parseObjectEntries(tableCode.slice(1, -1));
 }
 
 function parseJsFilenameMaps(runtimeCode) {
@@ -39,7 +52,7 @@ function parseJsFilenameMaps(runtimeCode) {
       entries.set(chunkId, conditionMatch[3] ? `${chunkId}${conditionMatch[4]}` : conditionMatch[4]);
     }
 
-    const table = name => `\\{(?<${name}>[^{}]*)\\}\\[${variableName}\\]`;
+    const table = (name: string) => `(?<${name}>${STATIC_TABLE})\\[${variableName}\\]`;
     const numericId = '[0-9]+(?:[eE]\\+?[0-9]+)?';
     const conditionalName =
       `\\((?:${variableName}\\s*===\\s*(?<rightId>${numericId})|(?<leftId>${numericId})\\s*===\\s*${variableName})` +
@@ -53,9 +66,9 @@ function parseJsFilenameMaps(runtimeCode) {
 
     if (hashMapMatch) {
       const { fallbackNames, names, name, leftId, rightId, hashes, kind } = hashMapMatch;
-      const nameMap = parseObjectEntries(fallbackNames ?? names ?? '');
+      const nameMap = parseFilenameTable(fallbackNames ?? names ?? '');
       if (name) nameMap.set(String(Number(leftId ?? rightId)), name);
-      const hashMap = parseObjectEntries(hashes);
+      const hashMap = parseFilenameTable(hashes);
 
       hashMap.forEach((chunkHash, chunkId) => {
         entries.set(chunkId, `${nameMap.get(chunkId) || chunkId}.${chunkHash}.${kind}.js`);
@@ -74,13 +87,12 @@ function parseJsFilenameMaps(runtimeCode) {
 
 function parseCssFilenameMap(runtimeCode) {
   const maps = [];
-  const reg =
-    /\.miniCssF\s*=\s*([a-zA-Z_$][\w$]*)\s*=>\s*(?:(\1\s*\+\s*["']\.["']\s*\+\s*)|["']{2}\s*\+\s*)?\(?\s*\{([\s\S]*?)\}\)?\[\1\]\s*\+\s*["']\.css["']/g;
+  const reg = new RegExp(String.raw`\.miniCssF\s*=\s*([a-zA-Z_$][\w$]*)\s*=>\s*(?:(\1\s*\+\s*["']\.["']\s*\+\s*)|["']{2}\s*\+\s*)?\(?\s*(${STATIC_TABLE})\)?\[\1\]\s*\+\s*["']\.css["']`, 'g');
   let match;
 
   while ((match = reg.exec(runtimeCode))) {
     const includesId = Boolean(match[2]);
-    const entries = parseObjectEntries(match[3]);
+    const entries = parseFilenameTable(match[3]);
     entries.forEach((hash, id) => entries.set(id, includesId ? `${id}.${hash}.css` : `${hash}.css`));
     maps.push(entries);
   }
@@ -90,19 +102,22 @@ function parseCssFilenameMap(runtimeCode) {
 
 function parseCssChunkMap(runtimeCode) {
   // Terser can inline esbuild's marker map into the short-circuit loader guard.
-  const variableMap = /\.f\.miniCss\s*=\s*\([^)]*\)\s*=>\s*\{\s*var\s+[a-zA-Z_$][\w$]*\s*=\s*\{([^{}]*)\}/g;
-  const inlinedMap = /\.f\.miniCss\s*=\s*\(\s*([a-zA-Z_$][\w$]*)\s*,[^)]*\)\s*=>\s*\{[^{};]*&&\s*\{([^{}]*)\}\s*\[\s*\1\s*\]\s*&&/g;
+  const variableMap = new RegExp(String.raw`\.f\.miniCss\s*=\s*\([^)]*\)\s*=>\s*\{\s*var\s+[a-zA-Z_$][\w$]*\s*=\s*(${STATIC_TABLE})`, 'g');
+  const inlinedMap = new RegExp(String.raw`\.f\.miniCss\s*=\s*\(\s*([a-zA-Z_$][\w$]*)\s*,[^)]*\)\s*=>\s*\{[^{};]*&&\s*(${STATIC_TABLE})\s*\[\s*\1\s*\]\s*&&`, 'g');
   const maps = [
     ...Array.from(runtimeCode.matchAll(variableMap), match => match[1]),
     ...Array.from(runtimeCode.matchAll(inlinedMap), match => match[2]),
   ];
-  return maps.map(map =>
-    new Set(
-      Array.from(map.matchAll(/(?:^|,)\s*(\d+(?:e\+?\d+)?)\s*:\s*1\s*(?=,|$)/gi), match =>
-        String(Number(match[1])),
-      ),
-    ),
-  );
+  return maps.map(table => {
+    const contents = table.slice(1, -1);
+    if (table.startsWith('[')) {
+      return new Set(contents.split(',').flatMap((marker, index) => marker.trim() === '1' ? [String(index)] : []));
+    }
+    return new Set(Array.from(
+      contents.matchAll(/(?:^|,)\s*(\d+(?:e\+?\d+)?)\s*:\s*1\s*(?=,|$)/gi),
+      match => String(Number(match[1])),
+    ));
+  });
 }
 
 function mergeFilenameMaps(maps, runtimePath, assetType, duplicateMappings) {

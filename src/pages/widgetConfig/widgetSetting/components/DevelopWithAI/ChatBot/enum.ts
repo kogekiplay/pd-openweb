@@ -55,9 +55,9 @@ const originalPrompt = `
     - 关联记录 type 29
 
 ### UI设计规范
-- 字号13，最大不要超过15，颜色是 #151515
-- 基础控件高度36px，边框 1px solid #eee， 圆角4px
-- 主题色，强调色是 #1677ff
+- 字号13，最大不要超过15，颜色是 var(--color-text-primary)
+- 基础控件高度36px，边框 1px solid var(--color-border-primary)， 圆角4px
+- 主题色，强调色是 var(--color-primary)
 - 组件优先横向布局，保持紧凑，不要有太多的留白
 
 ### 组件代码格式约束

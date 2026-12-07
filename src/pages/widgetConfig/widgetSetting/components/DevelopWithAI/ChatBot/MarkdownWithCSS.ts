@@ -8,7 +8,6 @@ const borderBeamAnimation = keyframes`
 
 export const MarkdownWithCSS = styled.div`
    {
-    -ms-text-size-adjust: 100%;
     -webkit-text-size-adjust: 100%;
     margin: 0;
     color: var(--color-text-primary);
@@ -1131,13 +1130,9 @@ export const MarkdownWithCSS = styled.div`
     word-wrap: normal;
     line-height: 1.5;
 
-    -moz-tab-size: 4;
-    -o-tab-size: 4;
     tab-size: 4;
 
     -webkit-hyphens: none;
-    -moz-hyphens: none;
-    -ms-hyphens: none;
     hyphens: none;
   }
 
@@ -1169,8 +1164,6 @@ export const MarkdownWithCSS = styled.div`
     display: inline;
     white-space: normal;
     background-color: var(--color-background-secondary);
-    -webkit-box-sizing: border-box;
-    -moz-box-sizing: border-box;
     box-sizing: border-box;
   }
 

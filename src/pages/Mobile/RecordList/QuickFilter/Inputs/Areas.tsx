@@ -23,7 +23,7 @@ const AreaCon = styled.div`
     &::after {
       content: '';
       position: absolute;
-      inset: -5px;
+      inset: -6px;
     }
   }
   .rightArrow {
@@ -57,6 +57,14 @@ const AreaItem = styled.span`
     overflow: hidden;
     margin: 0 18px 0 var(--space-2);
     vertical-align: middle;
+  }
+  .icon-close {
+    position: relative;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+    }
   }
 `;
 

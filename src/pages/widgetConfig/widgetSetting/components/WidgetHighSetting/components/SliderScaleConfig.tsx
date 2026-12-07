@@ -24,28 +24,28 @@ const ScaleItem = styled.div`
 const Label = styled.div``;
 const Buttons = styled.div``;
 
-export default function SliderScaleDialog(props) {
+export default function SliderScaleDialog(props: any) {
   const { min, max, step, itemnames, itemcolor, onChange = _.noop, onCancel } = props;
-  const cache = useRef({});
+  const cache = useRef<{ activeIndex?: number | undefined }>({});
   const [scales, setScales] = useState(
     (
       itemnames || [
         { key: max, value: max },
         { key: min, value: min },
       ]
-    ).map(c => ({ ...c, id: Math.random().toString(16).slice(2) })),
+    ).map((c: any) => ({ ...c, id: Math.random().toString(16).slice(2) })),
   );
-  const [activeIndex, setActiveIndex] = useState();
+  const [activeIndex, setActiveIndex] = useState<number>();
 
-  function updateActiveIndex(v) {
+  function updateActiveIndex(v: any) {
     setActiveIndex(v);
     cache.current.activeIndex = v;
   }
 
   const removeDisabled = scales.length === 1;
 
-  function updateScale(i, key, value?) {
-    setScales(oldScales => [
+  function updateScale(i: any, key: any, value?: any) {
+    setScales((oldScales: any) => [
       ...oldScales.slice(0, i),
       {
         ...oldScales[i],
@@ -75,7 +75,7 @@ export default function SliderScaleDialog(props) {
       <Tip9e>{_l('使用刻度标记进度位置，通过参考标记位置以便选值。如在数值为37时，显示刻度37℃。')}</Tip9e>
       <SliderCon>
         <Slider
-          value={_.isObject(scales[activeIndex]) && Number(scales[activeIndex].key)}
+          value={_.isObject(scales[activeIndex!]) && Number(scales[activeIndex!]!.key)}
           step={step}
           min={min}
           max={max}
@@ -91,7 +91,7 @@ export default function SliderScaleDialog(props) {
         />
       </SliderCon>
       <ScaleCon>
-        {scales.map((item, i) => (
+        {scales.map((item: any, i: number) => (
           <ScaleItem key={item.id}>
             <Label>{_l('数值')}</Label>
             <Input
@@ -115,14 +115,14 @@ export default function SliderScaleDialog(props) {
                 onClick={
                   removeDisabled
                     ? () => {}
-                    : () => setScales(oldScales => [...oldScales.slice(0, i), ...oldScales.slice(i + 1)])
+                    : () => setScales((oldScales: any) => [...oldScales.slice(0, i), ...oldScales.slice(i + 1)])
                 }
               />
               <Icon
                 icon="add_circle_outline"
                 className="Font18 mRight12 textTertiary Hand"
                 onClick={() =>
-                  setScales(oldScales => [
+                  setScales((oldScales: any) => [
                     ...oldScales.slice(0, i + 1),
                     { id: Math.random().toString(16).slice(2) },
                     ...oldScales.slice(i + 1),

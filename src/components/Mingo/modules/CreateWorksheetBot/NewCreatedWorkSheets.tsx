@@ -39,8 +39,21 @@ const EditWorkSheetItem = styled.div`
   }
 `;
 
-export default function NewCreatedWorkSheets({ relateControls = [], onEditWorkSheet = () => {} }) {
-  const [disabledIdsMap, setDisabledIdsMap] = useState({});
+interface CreatedWorksheetControl {
+  controlId: string;
+  worksheetName?: string | undefined;
+  worksheetDescription?: string | undefined;
+  dataSource?: string | undefined;
+  hint?: string | undefined;
+}
+
+interface CreatedWorksheetProps {
+  relateControls?: CreatedWorksheetControl[] | undefined;
+  onEditWorkSheet?: ((details: { worksheetId?: string | undefined; worksheetName?: string | undefined; worksheetDescription?: string | undefined }) => void) | undefined;
+}
+
+export default function NewCreatedWorkSheets({ relateControls = [], onEditWorkSheet = () => {} }: CreatedWorksheetProps) {
+  const [disabledIdsMap, setDisabledIdsMap] = useState<Record<string, boolean>>({});
   return (
     <Con>
       <div

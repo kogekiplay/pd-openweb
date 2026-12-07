@@ -605,7 +605,7 @@ export default function SourceList(props: SourceListProps) {
             ) : (
               <NoDataWrapper>
                 <span className="iconCon InlineBlock TxtCenter ">
-                  <i className="icon-storage Font64 TxtMiddle" />
+                  <Icon icon="storage" className="Font64 TxtMiddle" />
                 </span>
                 <p className="textTertiary mTop20 mBottom0">{_l('暂无数据')}</p>
               </NoDataWrapper>

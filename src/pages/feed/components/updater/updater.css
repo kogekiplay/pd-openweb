@@ -39,7 +39,6 @@
 }
 .myUpdateItem .myUpdateType .falseHide {
   width: 1px;
-  width: 1px;
   overflow: hidden;
   margin-right: 0px;
 }
@@ -74,9 +73,6 @@
 }
 .myUpdateItem .update_close:not(:hover) {
   background-color: var(--color-background-primary) !important;
-}
-.msgContainer {
-  zoom: 1;
 }
 .msgContainer .TextArea {
   border: 0px;
@@ -163,8 +159,7 @@
   color: var(--color-text-secondary);
 }
 
-.middleContent .promptDoc,
-.Comment_middleContent .promptDoc {
+.middleContent .promptDoc {
   margin-left: 5px;
   color: var(--color-text-tertiary);
 }
@@ -174,7 +169,6 @@
   height: 30px;
   line-height: 30px;
   background-color: var(--color-border-primary);
-  _filter: alpha(opacity=40);
   opacity: 0.4;
 }
 .updaterDialog_Main .imagearea {

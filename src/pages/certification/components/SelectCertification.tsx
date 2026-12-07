@@ -47,9 +47,9 @@ const SelectDialog = styled(Dialog)`
   }
 `;
 
-function SelectCertification(props) {
+function SelectCertification(props: any) {
   const { onClose, certList = [], projectId, onUpdateCertStatus = () => {}, isUpgrade } = props;
-  const [current, setCurrent] = useState({});
+  const [current, setCurrent] = useState<{ authType?: number; entityId?: string }>({});
 
   const onOk = () => {
     const params =
@@ -78,7 +78,7 @@ function SelectCertification(props) {
       onOk={onOk}
       onCancel={onClose}
     >
-      {certList.map((item, index: number) => (
+      {certList.map((item: any, index: number) => (
         <React.Fragment key={index}>
           <div
             className={cx('certItem', {
@@ -89,8 +89,10 @@ function SelectCertification(props) {
             <div className="tagText">{item.authType === 1 ? _l('个人认证') : _l('企业认证')}</div>
             <div className="name">{item.name}</div>
           </div>
-          {!!certList.filter(item => item.authType === 2).length &&
-            _.findLastIndex(certList, c => c.authType === 1) === index && <div className="divider" />}
+          {!!certList.filter((item: any) => item.authType === 2).length &&
+            _.findLastIndex<{ authType: number }>(certList, c => c.authType === 1) === index && (
+              <div className="divider" />
+            )}
         </React.Fragment>
       ))}
 
@@ -108,4 +110,4 @@ function SelectCertification(props) {
   );
 }
 
-export default props => FunctionWrap(SelectCertification, { ...props });
+export default (props: any) => FunctionWrap(SelectCertification, { ...props });

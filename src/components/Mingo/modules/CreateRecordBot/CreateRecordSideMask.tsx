@@ -16,7 +16,7 @@ const SideMaskWrap = styled.div`
   background: var(--color-background-overlay);
 `;
 
-function clearLatestMessagesOfMingoCreateRecord(worksheetId: string) {
+function clearLatestMessagesOfMingoCreateRecord(worksheetId: string | undefined) {
   const latestMessagesOfMingoCreateRecord = localStorage.getItem('latestMessagesOfMingoCreateRecord');
   const parsedData = safeParse(latestMessagesOfMingoCreateRecord);
 
@@ -33,6 +33,14 @@ export default function CreateRecordSideMask({
   defaultFormDataEditable,
   onAdd = () => {},
   onClose,
+}: {
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  viewId?: string | undefined;
+  defaultFormData?: any;
+  defaultFormDataEditable?: any;
+  onAdd?: any;
+  onClose?: any;
 }) {
   const didMountTimestamp = useRef(Date.now());
   useEffect(() => {
@@ -70,7 +78,7 @@ export default function CreateRecordSideMask({
           clearLatestMessagesOfMingoCreateRecord(worksheetId);
           onClose();
         }}
-        onAdd={(rowData, { continueAdd } = {}) => {
+        onAdd={(rowData: any, { continueAdd }: { continueAdd?: boolean | undefined } = {}) => {
           if (!continueAdd) {
             clearLatestMessagesOfMingoCreateRecord(worksheetId);
           }
@@ -81,6 +89,6 @@ export default function CreateRecordSideMask({
         defaultCreateRecordParams={{ defaultFormData, defaultFormDataEditable }}
       />
     </SideMaskWrap>,
-    document.querySelector('#containerWrapper'),
+    document.querySelector('#containerWrapper')!,
   );
 }

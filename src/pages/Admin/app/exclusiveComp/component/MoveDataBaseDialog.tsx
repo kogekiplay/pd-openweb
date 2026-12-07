@@ -29,17 +29,17 @@ const ContentWrap = styled.ul`
   }
 `;
 
-function MoveDataBaseDialog(props) {
+function MoveDataBaseDialog(props: any) {
   const { visible = false, projectId, filterId, onOk, onCancel } = props;
 
-  const [select, setSelect] = useState(undefined);
-  const [list, setList] = useState([]);
+  const [select, setSelect] = useState<string | undefined>(undefined);
+  const [list, setList] = useState<{ id: string; name: string; host: string }[]>([]);
 
   useEffect(() => {
     if (!visible || !projectId) return;
 
     projectAjax.getDBInstances({ projectId }).then(res => {
-      setList(res.filter(l => l.id !== filterId && l.status === 1));
+      setList(res.filter((l: any) => l.id !== filterId && l.status === 1));
     });
   }, []);
 
@@ -54,7 +54,7 @@ function MoveDataBaseDialog(props) {
       onOk={() => {
         const dataBase = _.find(list, l => l.id === select);
 
-        onOk({ ..._.pick(dataBase, ['id', 'name']) });
+        onOk({ ..._.pick(dataBase!, ['id', 'name']) });
         setSelect(undefined);
       }}
       onCancel={() => {

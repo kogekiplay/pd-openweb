@@ -4,7 +4,7 @@ import _ from 'lodash';
 import { reportTypes } from 'statistics/Charts/common';
 import EditInput from '../EditInput';
 
-export default function BaseChart(props) {
+export default function BaseChart(props: any) {
   const { item, translateInfo, onSave } = props;
   const { reportInfo = {} } = item;
   const style = reportInfo.style || {};
@@ -21,8 +21,8 @@ export default function BaseChart(props) {
 
     if (item.reportType === reportTypes.PivotTable) {
       const { lineSummary = {}, columnSummary = {} } = config;
-      const lineSummaryControlList = lineSummary.controlList.filter(n => n.name);
-      const columnSummaryControlList = columnSummary.controlList.filter(n => n.name);
+      const lineSummaryControlList = lineSummary.controlList.filter((n: any) => n.name);
+      const columnSummaryControlList = columnSummary.controlList.filter((n: any) => n.name);
 
       if (
         !lineSummary.rename ||
@@ -45,7 +45,7 @@ export default function BaseChart(props) {
                 onChange={value => onSave({ lineSummaryName: value })}
               />
             </div>
-            {lineSummaryControlList.map(item => (
+            {lineSummaryControlList.map((item: any) => (
               <div className="flexRow alignItemsCenter mBottom15" key={item.controlId}>
                 <Input className="flex mRight20" value={item.name} disabled={true} />
                 <EditInput
@@ -63,7 +63,7 @@ export default function BaseChart(props) {
                 onChange={value => onSave({ columnSummaryName: value })}
               />
             </div>
-            {columnSummaryControlList.map(item => (
+            {columnSummaryControlList.map((item: any) => (
               <div className="flexRow alignItemsCenter mBottom15" key={item.controlId}>
                 <Input className="flex mRight20" value={item.name} disabled={true} />
                 <EditInput
@@ -104,7 +104,7 @@ export default function BaseChart(props) {
               onChange={value => onSave({ summaryName: value })}
             />
           </div>
-          {controlList.map(item => (
+          {controlList.map((item: any) => (
             <div className="flexRow alignItemsCenter mBottom15" key={item.controlId}>
               <Input className="flex mRight20" value={item.name} disabled={true} />
               <EditInput
@@ -124,7 +124,7 @@ export default function BaseChart(props) {
                   onChange={value => onSave({ rightYSummaryName: value })}
                 />
               </div>
-              {rightYControlList.map(item => (
+              {rightYControlList.map((item: any) => (
                 <div className="flexRow alignItemsCenter mBottom15" key={item.controlId}>
                   <Input className="flex mRight20" value={item.name} disabled={true} />
                   <EditInput
@@ -148,8 +148,8 @@ export default function BaseChart(props) {
 
     if (item.reportType === reportTypes.PivotTable) {
       const { config = {} } = reportInfo;
-      const lines = config.lines.filter(item => item.rename);
-      const columns = config.columns.filter(item => item.rename);
+      const lines = config.lines.filter((item: any) => item.rename);
+      const columns = config.columns.filter((item: any) => item.rename);
 
       if (!lines.length || !columns.length) {
         return null;
@@ -159,7 +159,7 @@ export default function BaseChart(props) {
         <div className="flexRow nodeItem">
           <div className="Font13 mRight20 label">{_l('维度')}</div>
           <div className="flex">
-            {lines.map(item => (
+            {lines.map((item: any) => (
               <div className="flexRow alignItemsCenter mBottom15" key={item.controlId}>
                 <Input className="flex mRight20" value={item.rename} disabled={true} />
                 <EditInput
@@ -169,7 +169,7 @@ export default function BaseChart(props) {
                 />
               </div>
             ))}
-            {columns.map(item => (
+            {columns.map((item: any) => (
               <div className="flexRow alignItemsCenter mBottom15" key={item.controlId}>
                 <Input className="flex mRight20" value={item.rename} disabled={true} />
                 <EditInput
@@ -204,7 +204,7 @@ export default function BaseChart(props) {
   };
 
   const renderYAxisList = () => {
-    const yaxisList = reportInfo.yaxisList.filter(item => item.rename);
+    const yaxisList = reportInfo.yaxisList.filter((item: any) => item.rename);
 
     if (!yaxisList.length) {
       return null;
@@ -214,7 +214,7 @@ export default function BaseChart(props) {
       <div className="flexRow nodeItem">
         <div className="Font13 mRight20 label">{_l('值')}</div>
         <div className="flex">
-          {yaxisList.map(item => (
+          {yaxisList.map((item: any) => (
             <div className="flexRow alignItemsCenter mBottom15" key={item.controlId}>
               <Input className="flex mRight20" value={item.rename} disabled={true} />
               <EditInput
@@ -232,7 +232,7 @@ export default function BaseChart(props) {
   const renderRightYAxisList = () => {
     if (item.reportType === reportTypes.DualAxes) {
       const { config = {} } = reportInfo;
-      const yaxisList = config.yaxisList.filter(item => item.rename);
+      const yaxisList = config.yaxisList.filter((item: any) => item.rename);
 
       if (!yaxisList.length) {
         return null;
@@ -242,7 +242,7 @@ export default function BaseChart(props) {
         <div className="flexRow nodeItem">
           <div className="Font13 mRight20 label">{_l('值')}</div>
           <div className="flex">
-            {yaxisList.map(item => (
+            {yaxisList.map((item: any) => (
               <div className="flexRow alignItemsCenter mBottom15" key={item.controlId}>
                 <Input className="flex mRight20" value={item.rename} disabled={true} />
                 <EditInput

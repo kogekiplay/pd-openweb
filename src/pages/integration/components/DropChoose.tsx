@@ -40,11 +40,18 @@ const WrapChoose = styled.div`
   }
 `;
 
-export default function DropChoose(props) {
+export default function DropChoose(props: any) {
   const [{ keywords, list, visible }, setState] = useSetState({
     keywords: '',
     visible: false,
-    list: [],
+    list: [] as {
+      disabled?: boolean;
+      mdType?: number;
+      dataType?: string;
+      alias?: string;
+      name?: string;
+      [key: string]: any;
+    }[],
   });
   useEffect(() => {
     setState({
@@ -54,7 +61,9 @@ export default function DropChoose(props) {
   useEffect(() => {
     setState({
       list: keywords
-        ? props.list.filter(o => (o.alias || '').toLocaleLowerCase().indexOf((keywords || '').toLocaleLowerCase()) >= 0)
+        ? props.list.filter(
+            (o: any) => (o.alias || '').toLocaleLowerCase().indexOf((keywords || '').toLocaleLowerCase()) >= 0,
+          )
         : props.list,
     });
   }, [keywords]);

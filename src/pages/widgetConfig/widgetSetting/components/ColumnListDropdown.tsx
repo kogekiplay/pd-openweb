@@ -2,7 +2,7 @@ import React from 'react';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Menu, MenuItem } from 'ming-ui';
+import { Icon, Menu, MenuItem } from 'ming-ui';
 
 type DropdownColumn = { value?: any; text?: string; filterValue?: string; element?: import('react').ReactNode; onClick?: (value: any, index: number) => void };
 
@@ -146,7 +146,7 @@ export default class ColumnListDropdown extends React.Component<any, ColumnListD
       >
         {showSearch && (
           <div className="header search flexRow">
-            <i className="icon icon-search"></i>
+            <Icon icon="search" />
             <input
               name="columnListDropdown"
               autoComplete="off"

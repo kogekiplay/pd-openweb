@@ -1,5 +1,6 @@
 import Trigger from '@rc-component/trigger';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 
 const Wrap = styled.div`
   width: 174px;
@@ -30,7 +31,7 @@ export default function CancelIntegration(props: CancelIntegrationProps) {
         overflow: { adjustX: true, adjustY: true },
       }}
     >
-      <i className="icon-moreop Font18 textTertiary" />
+      <Icon icon="moreop" className="Font18 textTertiary" />
     </Trigger>
   );
 }

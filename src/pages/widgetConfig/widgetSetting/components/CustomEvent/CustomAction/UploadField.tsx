@@ -83,8 +83,19 @@ const UploadListWrap = styled.div`
   }
 `;
 
-export default class UploadFile extends Component<any, any> {
-  constructor(props) {
+interface UploadFileProps {
+  [key: string]: any;
+  fileUploaded?: any;
+}
+
+interface UploadFileState {
+  [key: string]: any;
+  isComplete?: boolean;
+  files?: any;
+}
+
+export default class UploadFile extends Component<UploadFileProps, UploadFileState> {
+  constructor(props: UploadFile['props']) {
     super(props);
     this.state = {
       files: [],
@@ -95,16 +106,16 @@ export default class UploadFile extends Component<any, any> {
   }
 
   // 这些原来都是隐式挂上去的，TS 下不声明就是 TS2339
-  deleteFileKey;
-  cacheFile;
-  uploader;
-  uploadMp3;
+  deleteFileKey: any;
+  cacheFile: any;
+  uploader: any;
+  uploadMp3: any;
 
   override componentDidMount() {
     this.initUpload();
   }
 
-  override componentDidUpdate(_prevProps, prevState) {
+  override componentDidUpdate(_prevProps: any, prevState: any) {
     if (prevState.isComplete !== this.state.isComplete) {
       this.initUpload();
     }
@@ -127,13 +138,15 @@ export default class UploadFile extends Component<any, any> {
           if (err.file) {
             const errorFileId = err.file.id;
             up.removeFile(err.file);
-            this.setState(({ files }) => ({ files: files.filter(file => file.id !== errorFileId) }));
+            this.setState(({ files }: { files?: any }) => ({
+              files: files.filter((file: any) => file.id !== errorFileId),
+            }));
           }
 
           const {
             file: { name },
             code,
-          } = err;
+          } = err as typeof err & { file: NonNullable<typeof err.file> };
 
           if (RegExpValidator.getExtOfFileName(name) != 'mp3') {
             alert(_l('文件类型错误，仅支持mp3文件'), 3);
@@ -149,18 +162,28 @@ export default class UploadFile extends Component<any, any> {
           up.setOption('auto_start', true);
         },
         UploadProgress: uploader => {
-          let newFiles = _.unionBy(this.state.files.concat(uploader.files), 'key');
-          newFiles = newFiles.filter(i => !_.includes(this.deleteFileKey, i.key));
+          let newFiles = _.unionBy(
+            (this.state.files as { key?: string }[]).concat(
+              uploader.files as ((typeof uploader.files)[number] & { key?: string })[],
+            ),
+            'key',
+          );
+          newFiles = newFiles.filter(i => !_.includes(this.deleteFileKey, i.key!));
           this.setState({ files: newFiles, dragOver: false });
         },
         FileUploaded: (up, _file, info) => {
           this.cacheFile.push(info);
 
           if (this.cacheFile.length === up.files.length) {
-            let newVal = _.unionBy(this.state.files.concat(up.files), 'key');
-            newVal = newVal.filter(i => !_.includes(this.deleteFileKey, i.key));
+            let newVal = _.unionBy(
+              (this.state.files as { key?: string }[]).concat(
+                up.files as ((typeof up.files)[number] & { key?: string })[],
+              ),
+              'key',
+            );
+            newVal = newVal.filter(i => !_.includes(this.deleteFileKey, i.key!));
             this.setState({ files: newVal, isComplete: true }, () => {
-              up.splice(0, up.files.length);
+              (up as typeof up & { splice(start: number, count: number): void }).splice(0, up.files.length);
               this.cacheFile = [];
               up.disableBrowse(false);
             });
@@ -183,7 +206,7 @@ export default class UploadFile extends Component<any, any> {
             <div className="Width110">{_l('操作')}</div>
           </div>
           <div className="listContent">
-            {files.map((file, index: number) => {
+            {files.map((file: any, index: number) => {
               return (
                 <div key={index} className="uploadItem">
                   <div className="flex flexCenter flexRow overflow_ellipsis">
@@ -206,7 +229,7 @@ export default class UploadFile extends Component<any, any> {
                       className="deleteIcon Font16 pointer"
                       onClick={() => {
                         this.deleteFileKey.push(file.key);
-                        const newFiles = files.filter((_i, idx) => idx !== index);
+                        const newFiles = files.filter((_i: any, idx: number) => idx !== index);
                         this.setState({ files: newFiles }, () => {
                           if (_.isEmpty(newFiles)) {
                             this.setState({ isComplete: false });

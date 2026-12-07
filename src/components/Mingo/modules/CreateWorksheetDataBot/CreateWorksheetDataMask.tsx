@@ -52,8 +52,16 @@ export default function CreateWorksheetDataMask({
   data,
   onAppendToWorksheet = () => {},
   onClean = () => {},
+}: {
+  isLoading?: any;
+  appId?: string | undefined;
+  projectId?: string | undefined;
+  controls?: any;
+  data?: any;
+  onAppendToWorksheet?: any;
+  onClean?: any;
 }) {
-  const tableRef = useRef(null);
+  const tableRef = useRef<{ table: { refs: { setScroll(position: { top: number; left: number }): void } } }>(null);
   const cache = useRef({
     prevData: [],
   });
@@ -64,7 +72,7 @@ export default function CreateWorksheetDataMask({
   useEffect(() => {
     if (isEmpty(cache.current.prevData) && !isEmpty(data)) {
       try {
-        tableRef.current.table.refs.setScroll({ top: 0, left: 0 });
+        tableRef.current!.table.refs.setScroll({ top: 0, left: 0 });
       } catch (error) {
         console.error(error);
       }
@@ -119,8 +127,8 @@ export default function CreateWorksheetDataMask({
                 style={style}
                 control={columns[columnIndex - 1] || {}}
                 isLast={columnIndex === columns.length - 1}
-                updateSheetColumnWidths={({ controlId, value }: { controlId?: string; [key: string]: any }) => {
-                  setTableColumnWidth(prev => ({ ...prev, [controlId]: value }));
+                updateSheetColumnWidths={({ controlId, value }) => {
+                  setTableColumnWidth(prev => ({ ...prev, [controlId!]: value }));
                 }}
               />
             );
@@ -145,6 +153,6 @@ export default function CreateWorksheetDataMask({
         />
       </div>
     </SideMaskWrap>,
-    document.querySelector('#containerWrapper'),
+    document.querySelector('#containerWrapper')!,
   );
 }

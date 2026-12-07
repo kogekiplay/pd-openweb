@@ -55,6 +55,9 @@ export function getDefaultText({
 }
 
 const DPI_MM = 8;
+const CANVAS_WHITE = '#fff';
+const CANVAS_BORDER = '#ccc';
+const CANVAS_TEXT = '#222';
 
 export function createQrLabeObjectFromConfig(
   config: PrintLabelConfig = {},
@@ -532,7 +535,7 @@ export class BarLabel {
     this.canvas.style.width = width + 'px';
     this.canvas.style.height = height + 'px';
     this.ctx = context2d(this.canvas);
-    this.ctx.fillStyle = '#fff';
+    this.ctx.fillStyle = CANVAS_WHITE;
     this.ctx.fillRect(0, 0, _width, _height);
     this.unitSize = _width > _height ? _height / 30 : _width / 30;
     this.maxLineNumber = Math.floor(
@@ -587,7 +590,7 @@ export class BarLabel {
     const colNum = Math.floor(this._width / this.unitSize);
     const rowNum = Math.floor(this._height / this.unitSize);
     this.ctx.setLineDash([]);
-    this.ctx.strokeStyle = '#ccc';
+    this.ctx.strokeStyle = CANVAS_BORDER;
     for (let colIndex = 1; colIndex < colNum + 1; colIndex++) {
       this.ctx.beginPath();
       this.ctx.moveTo(colIndex * this.unitSize, 0);
@@ -607,7 +610,7 @@ export class BarLabel {
     const { paddingX, paddingY } = this.layout;
     this.ctx.fillStyle = '#caccfe';
     this.ctx.fillRect(0, 0, this._width, this._height);
-    this.ctx.fillStyle = '#fff';
+    this.ctx.fillStyle = CANVAS_WHITE;
     this.ctx.fillRect(
       3 * this.unitSize,
       2 * this.unitSize,
@@ -716,7 +719,7 @@ export class BarLabel {
       ),
     ).slice(0, this.maxLineNumber);
     this.ctx.textBaseline = 'top';
-    this.ctx.strokeStyle = '#ccc';
+    this.ctx.strokeStyle = CANVAS_BORDER;
     this.ctx.fillStyle = '#000';
     this.ctx.setLineDash([4, 8]);
     const titleIsSplitted = texts.filter(t => t?.isBold).length > 1;
@@ -815,7 +818,7 @@ export class QrLabel {
     const ctx = context2d(canvas);
     this.canvas = canvas;
     this.ctx = ctx;
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = CANVAS_WHITE;
     ctx.fillRect(0, 0, this.width, this.height);
     this.unitSize = Math.min(this.width, this.height) / 30;
     this.maxLineNumber =
@@ -856,7 +859,7 @@ export class QrLabel {
     ctx.font = fontSize + 'px sans-serif';
     return ctx.measureText(value).width;
   }
-  renderText({ x = 0, y = 0, fontSize, content, width, isCenter, forceInLine, isBold, color = '#222' }: TextOptions) {
+  renderText({ x = 0, y = 0, fontSize, content, width, isCenter, forceInLine, isBold, color = CANVAS_TEXT }: TextOptions) {
     this.ctx.textBaseline = 'top';
     let textFontSize = fontSize * 0.55 * this.fontSize;
 
@@ -885,7 +888,7 @@ export class QrLabel {
     y = 0,
     fontSize,
     textList,
-    color = '#222',
+    color = CANVAS_TEXT,
     width,
     firstIsBold,
   }: {
@@ -933,7 +936,7 @@ export class QrLabel {
       });
       if (isPreview) {
         const lineWidth = fontSize / 40;
-        this.ctx.strokeStyle = '#ccc';
+        this.ctx.strokeStyle = CANVAS_BORDER;
         this.ctx.lineWidth = lineWidth;
         this.ctx.setLineDash([lineWidth * 2, lineWidth * 4]);
         this.ctx.strokeRect(-1 * lineWidth, textTop, this.width + 2 * lineWidth, fontSize);

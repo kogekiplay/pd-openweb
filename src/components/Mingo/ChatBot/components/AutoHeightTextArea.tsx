@@ -10,7 +10,19 @@ const TextArea = styled.textarea`
   transition: height 0.1s ease;
 `;
 
-const AutoHeightTextArea = forwardRef(
+interface AutoHeightTextAreaHandle {
+  focus(): void;
+  blur(): void;
+  scrollToBottom(): void;
+  dom: HTMLTextAreaElement | null;
+}
+
+type AutoHeightTextAreaProps = import('react').ComponentPropsWithoutRef<'textarea'> & {
+  minHeight?: number | undefined;
+  maxHeight?: number | undefined;
+};
+
+const AutoHeightTextArea = forwardRef<AutoHeightTextAreaHandle, AutoHeightTextAreaProps>(
   (
     {
       value = '',
@@ -28,7 +40,7 @@ const AutoHeightTextArea = forwardRef(
     },
     ref,
   ) => {
-    const textAreaRef = useRef(null);
+    const textAreaRef = useRef<HTMLTextAreaElement>(null);
     const [textAreaHeight, setTextAreaHeight] = useState(minHeight);
 
     // 暴露给父组件的方法
@@ -66,7 +78,7 @@ const AutoHeightTextArea = forwardRef(
     }, [value, minHeight, maxHeight]);
 
     // 处理输入变化
-    const handleChange = e => {
+    const handleChange = (e: import('react').ChangeEvent<HTMLTextAreaElement>) => {
       if (onChange) {
         onChange(e);
       }
@@ -76,7 +88,7 @@ const AutoHeightTextArea = forwardRef(
     };
 
     // 处理键盘事件
-    const handleKeyDown = e => {
+    const handleKeyDown = (e: import('react').KeyboardEvent<HTMLTextAreaElement>) => {
       if (onKeyDown) {
         onKeyDown(e);
       }

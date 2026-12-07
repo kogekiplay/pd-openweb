@@ -7,7 +7,17 @@ import ScrollView from 'ming-ui/components/ScrollView';
 import { AGENT_DIALOG_CLOSE_CLASS, AgentDialogCloseStyle } from '../dialogCloseStyle';
 
 // 单条修改的上下文标签：模块 + 带引号的卡片名，如 工作表“订单明细”
-export function modifyEditContext({ module, card } = {}) {
+interface EditContext {
+  module?: string | undefined;
+  card?: string | undefined;
+}
+
+interface PlanEdit extends EditContext {
+  id: string;
+  text: string;
+}
+
+export function modifyEditContext({ module, card }: EditContext = {}) {
   if (module && card) return _l('%0“%1”', module, card);
   return module || card || '';
 }
@@ -53,13 +63,7 @@ const Chip = styled.div`
   }
 `;
 
-export function ModifyPlanChip({
-  count,
-  onClick,
-}: {
-  count: number;
-  onClick: MouseEventHandler<HTMLDivElement>;
-}) {
+export function ModifyPlanChip({ count, onClick }: { count: number; onClick: MouseEventHandler<HTMLDivElement> }) {
   return (
     <Chip onClick={onClick}>
       <Icon className="bookIcon" icon="book" />
@@ -140,6 +144,12 @@ export function ModifyPlanDialog({
   onDelete = () => {},
   onSubmit = () => {},
   onClose = () => {},
+}: {
+  items?: PlanEdit[];
+  editable?: boolean;
+  onDelete?: (id: string) => void;
+  onSubmit?: MouseEventHandler<HTMLButtonElement>;
+  onClose?: () => void;
 }) {
   return (
     <Dialog
@@ -179,7 +189,7 @@ const EmbedWrap = styled.div`
 `;
 
 // 会话内嵌：与输入框 chip 同样形态（撑满），点击打开只读预览弹窗，不在列表展开具体内容
-export default function ModifyPlan({ data }) {
+export default function ModifyPlan({ data }: { data?: { items?: PlanEdit[] } | undefined }) {
   const items = (data && Array.isArray(data.items) ? data.items : []).filter(Boolean);
   const [open, setOpen] = useState(false);
 

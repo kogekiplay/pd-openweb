@@ -8,27 +8,33 @@ import Dropdown from 'ming-ui/components/Dropdown';
 import { formatRecur } from '../../common';
 import { FREQUENCY, RECURLAYERS, RECURTYPE, WEEKDAYS } from '../../constant';
 
-export default class RepeatBox extends Component<any, any> {
+interface RepeatBoxProps {
+  [key: string]: any;
+  change?: any;
+  calendar?: any;
+}
+
+export default class RepeatBox extends Component<RepeatBoxProps, any> {
   declare untilDateBox: HTMLSpanElement | null | undefined;
 
   static override propTypes = {
     change: PropTypes.func.isRequired,
   };
-  constructor(props) {
+  constructor(props: RepeatBox['props']) {
     super(props);
   }
   /**
    * eventHandlers
    */
   // 修改重复方式
-  changeFrequency(value) {
+  changeFrequency(value: any) {
     this.props.change({
       isRecur: FREQUENCY.NONE !== +value,
       frequency: +value,
     });
   }
   // 修改重复间隔
-  changeInterval(event) {
+  changeInterval(event: any) {
     const value = parseInt(event.target.value, 10);
     this.props.change({
       interval: isNaN(value) || value <= 0 ? 1 : Math.min(value, 99),
@@ -40,7 +46,7 @@ export default class RepeatBox extends Component<any, any> {
     const {
       calendar: { weekDay },
     } = this.props;
-    let weekDayArray = weekDay ? weekDay.split(',').sort((a, b) => a - b) : [];
+    let weekDayArray = weekDay ? weekDay.split(',').sort((a: any, b: any) => a - b) : [];
     /* 原先是把 index 写成 <span value={index}>（span 没有 value 属性，React 把它原样
        落成 DOM 属性），点击时再从 event.target 上把这个属性读回来。现在直接传进来。
        转成字符串是因为 weekDayArray 里存的是 weekDay.split(',') 的字符串，
@@ -63,14 +69,14 @@ export default class RepeatBox extends Component<any, any> {
   }
 
   // 修改重复日程结束
-  changeRecur(value) {
+  changeRecur(value: any) {
     this.props.change({
       recurType: value,
     });
   }
 
   // 修改重复次数
-  changeRecurCount(event) {
+  changeRecurCount(event: any) {
     const value = parseInt(event.target.value, 10);
     this.props.change({
       recurCount: isNaN(value) || value <= 0 ? 1 : Math.min(value, 99),
@@ -129,7 +135,7 @@ export default class RepeatBox extends Component<any, any> {
             onChange={this.changeInterval.bind(this)}
           />
           {suffix}
-          {this.renderWeekDay(frequency)}
+          {(this.renderWeekDay as (frequency: unknown) => import('react').ReactNode)(frequency)}
         </div>
       </div>
     );
@@ -139,7 +145,7 @@ export default class RepeatBox extends Component<any, any> {
     const {
       calendar: { frequency, weekDay },
     } = this.props;
-    const weekDayArray = weekDay ? weekDay.split(',').sort((a, b) => a - b) : [];
+    const weekDayArray = weekDay ? weekDay.split(',').sort((a: any, b: any) => a - b) : [];
     if (frequency !== FREQUENCY.WEEK) return null;
     return (
       <span className="weekDaysContainer">

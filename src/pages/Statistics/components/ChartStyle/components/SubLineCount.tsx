@@ -2,7 +2,7 @@ import { Component } from 'react';
 import { Checkbox, Input } from 'antd';
 
 export default class SubLineCount extends Component<any, any> {
-  constructor(props) {
+  constructor(props: SubLineCount['props']) {
     super(props);
   }
   override render() {
@@ -11,18 +11,18 @@ export default class SubLineCount extends Component<any, any> {
     const { lines } = currentReport.pivotTable;
     return (
       <div className="mBottom16">
-        {lines.slice(1, lines.length).map(data => (
+        {lines.slice(1, lines.length).map((data: any) => (
           <div key={data.controlId} className="mBottom16">
             <Checkbox
               className="mBottom10"
               checked={data.subTotal}
               onChange={event => {
-                const param = {
+                const param: { pivotTable: typeof currentReport.pivotTable; yaxisList?: typeof yaxisList } = {
                   pivotTable: {
                     ...currentReport.pivotTable,
                   },
                 };
-                const newLines = lines.map(item => {
+                const newLines = lines.map((item: any) => {
                   if (item.controlId === data.controlId) {
                     return {
                       ...item,
@@ -33,8 +33,8 @@ export default class SubLineCount extends Component<any, any> {
                   return item;
                 });
 
-                if (!newLines.filter(n => n.subTotal).length) {
-                  param.yaxisList = yaxisList.map(n => {
+                if (!newLines.filter((n: any) => n.subTotal).length) {
+                  param.yaxisList = yaxisList.map((n: any) => {
                     return {
                       ...n,
                       percent: {
@@ -60,7 +60,7 @@ export default class SubLineCount extends Component<any, any> {
                 onChangeCurrentReport({
                   pivotTable: {
                     ...currentReport.pivotTable,
-                    lines: lines.map(item => {
+                    lines: lines.map((item: any) => {
                       if (item.controlId === data.controlId) {
                         return {
                           ...item,

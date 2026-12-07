@@ -98,6 +98,17 @@ function ChatHistoryItem({
   onRename = () => {},
   onDelete = () => {},
   onShare = () => {},
+}: {
+  item: any;
+  currentChatId?: string | undefined;
+  allowShareChat?: boolean | undefined;
+  appId?: string | undefined;
+  onClick?: (() => void) | undefined;
+  onRename?: ((title: string) => void) | undefined;
+  onDelete?: (() => void) | undefined;
+  onShare?: (() => void) | undefined;
+  isMobile?: boolean | undefined;
+  isLand?: boolean | undefined;
 }) {
   const isMobile = browserIsMobile();
   const { chatbotId, conversationId } = item.conversation || {};
@@ -107,7 +118,7 @@ function ChatHistoryItem({
   const itemRef = useRef(null);
   const cache = useRef<{ input?: HTMLInputElement | null | undefined }>({});
   useClickAway(itemRef, e => {
-    if (e.target.closest('.MenuItem')) {
+    if ((e.target as Element).closest('.MenuItem')) {
       return;
     }
 
@@ -159,10 +170,10 @@ function ChatHistoryItem({
         type: 1,
         title: item.title || _l('未命名'),
         url: linkUrl,
-        success: function (res) {
+        success: function (res: any) {
           console.log(res, 'success');
         },
-        cancel: function (res) {
+        cancel: function (res: any) {
           console.log(res, 'cancel');
         },
       });
@@ -198,7 +209,9 @@ function ChatHistoryItem({
                       placeholder={_l('请输入对话名称')}
                       className="w100 textPrimary"
                       defaultValue={item.title}
-                      manualRef={ref => { cache.current.input = ref; }}
+                      manualRef={ref => {
+                        cache.current.input = ref;
+                      }}
                     />
                   ),
                   onOk: () => {
@@ -206,7 +219,7 @@ function ChatHistoryItem({
                       onRename(cache.current.input.value);
                     } else {
                       alert(_l('请输入对话名称'), 3);
-                      cache.current.input.focus();
+                      cache.current.input!.focus();
                       return false;
                     }
                     return undefined;
@@ -317,7 +330,7 @@ function ChatHistoryItem({
   );
 }
 
-export default function ChatItemList(props) {
+export default function ChatItemList(props: any) {
   const {
     className,
     isMobile,
@@ -358,7 +371,7 @@ export default function ChatItemList(props) {
           <Fragment>
             {!chatListData.length && <div className="emptyStatus">{_l('暂无历史记录')}</div>}
             {!!chatListData.length &&
-              chatListData.map((item, i) => (
+              chatListData.map((item: any, i: number) => (
                 <ChatHistoryItem
                   isMobile={isMobile}
                   allowShareChat={allowShareChat}
@@ -373,7 +386,7 @@ export default function ChatItemList(props) {
                   onDelete={() => {
                     onDelete(item);
                   }}
-                  onRename={newTitle => {
+                  onRename={(newTitle: any) => {
                     onRename(newTitle, item);
                   }}
                   onShare={() => {

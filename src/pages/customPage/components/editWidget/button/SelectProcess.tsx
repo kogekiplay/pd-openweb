@@ -16,13 +16,16 @@ const otherPBC = [
   },
 ];
 
-export default function SelectProcess(props) {
+export default function SelectProcess(props: any) {
   const { appId, projectId, btnSetting, setBtnSetting } = props;
   const { processId, config = {} } = btnSetting;
 
-  const [processList, setProcessList] = useState([]);
-  const [inputList, setInputList] = useState([]);
-  const [otherAppProcess, setOtherAppProcess] = useState(null);
+  const [processList, setProcessList] = useState<{ text: string; value: string }[]>([]);
+  const [inputList, setInputList] = useState<{ text: string; value: string; required?: boolean }[]>([]);
+  const [otherAppProcess, setOtherAppProcess] = useState<{
+    appName?: string | undefined;
+    processName?: string | undefined;
+  } | null>(null);
   const [processLoading, setProcessLoading] = useState(true);
 
   const getList = () => {
@@ -34,7 +37,7 @@ export default function SelectProcess(props) {
       .then(data => {
         const { processList = [] } = data[0] || {};
         setProcessList(
-          processList.map(item => {
+          processList.map((item: any) => {
             return {
               text: item.name,
               value: item.id,
@@ -74,7 +77,7 @@ export default function SelectProcess(props) {
           })
           .then(data => {
             data.inputs = data.inputs.filter(
-              item => [2, 6, 9, 16, 26, 27, 36, 48].includes(item.type) && !item.dataSource,
+              (item: any) => [2, 6, 9, 16, 26, 27, 36, 48].includes(item.type) && !item.dataSource,
             );
             if (data.relationId !== appId) {
               homeAppApi
@@ -90,7 +93,7 @@ export default function SelectProcess(props) {
             }
 
             setInputList(
-              data.inputs.map(item => {
+              data.inputs.map((item: any) => {
                 return {
                   text: item.controlName,
                   value: item.controlId,
@@ -103,7 +106,7 @@ export default function SelectProcess(props) {
               config: {
                 ...config,
                 inputsIsEdit: true,
-                inputs: data.inputs.map(item => {
+                inputs: data.inputs.map((item: any) => {
                   const input = _.find(inputs, { controlId: item.controlId });
                   return {
                     ...item,
@@ -134,7 +137,7 @@ export default function SelectProcess(props) {
     }
   }, [btnSetting.id, btnSetting.processId]);
 
-  const changeProcessId = value => {
+  const changeProcessId = (value: any) => {
     setOtherAppProcess(null);
     setBtnSetting({
       ...btnSetting,
@@ -168,7 +171,7 @@ export default function SelectProcess(props) {
           onChange={value => {
             if (value === processId) return;
             if (value === 'other') {
-              selectPBPDialog({ appId, companyId: projectId, onOk: data => changeProcessId(data.selectPBCId) });
+              selectPBPDialog({ appId, companyId: projectId, onOk: (data: any) => changeProcessId(data.selectPBCId) });
             } else {
               changeProcessId(value);
             }
@@ -191,7 +194,7 @@ export default function SelectProcess(props) {
             inputData={_.find(_.get(btnSetting, ['config', 'inputs']) || [], { controlId: item.value }) || []}
             onChange={value => {
               const inputs = _.get(btnSetting, ['config', 'inputs']) || [];
-              const newInputs = inputs.map(input => {
+              const newInputs = inputs.map((input: any) => {
                 if (input.controlId === item.value) {
                   return { ...input, value };
                 } else {

@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { handleShare } from 'worksheet/common/recordInfo/handleRecordShare';
 import { handlePrePayOrder } from 'src/pages/Admin/pay/PrePayorder';
@@ -167,7 +168,7 @@ export default function RecordPay(props: RecordPayProps) {
         !md.global.Account.isPortal && (
           <Tooltip placement="bottom" title={_l('发送给其他人付款')}>
             <PayShare onClick={handlePayShare}>
-              <i className="icon icon-Collection LineHeight32 Font20 Hand" />
+              <Icon icon="Collection" className="LineHeight32 Font20 Hand" />
             </PayShare>
           </Tooltip>
         )}

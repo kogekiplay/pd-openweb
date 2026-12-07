@@ -32,9 +32,26 @@ const DelateDialogWrap = styled.ul`
   }
 `;
 
-const filterFn = (list = []) => list.filter(i => i.isDeleted);
+interface DeletedOption {
+  key: string;
+  value: string;
+  color?: string | undefined;
+  isDeleted?: boolean | undefined;
+}
 
-export default function DelateDialog({ options = [], colorful, onOk, onCancel }) {
+const filterFn = (list: DeletedOption[] = []) => list.filter(i => i.isDeleted);
+
+export default function DelateDialog({
+  options = [],
+  colorful,
+  onOk,
+  onCancel,
+}: {
+  options?: DeletedOption[] | undefined;
+  colorful?: boolean | undefined;
+  onOk: (options: DeletedOption[]) => void;
+  onCancel?: (() => void) | undefined;
+}) {
   const [deleteOptions, setOptions] = useState(filterFn(options));
   const noDelOptions = options.filter(o => !o.isDeleted);
 
@@ -52,7 +69,7 @@ export default function DelateDialog({ options = [], colorful, onOk, onCancel })
             <li key={index}>
               <div className="name flex ellipsis">
                 {colorful ? (
-                  <OptionChip color={item.color} title={item.value}>
+                  <OptionChip color={item.color!} title={item.value}>
                     {item.value}
                   </OptionChip>
                 ) : (

@@ -13,6 +13,8 @@ import './index.less';
 const { Search } = Input;
 
 export default class OutsourcingList extends Component<any, any> {
+  private listRequestId = 0;
+
   constructor(props) {
     super(props);
     this.state = {
@@ -120,11 +122,16 @@ export default class OutsourcingList extends Component<any, any> {
     this.getGroupsList();
   }
 
+  override componentWillUnmount() {
+    ++this.listRequestId;
+  }
+
   changePage = page => {
     this.setState({ pageIndex: page, selectKeys: [] }, () => this.getGroupsList());
   };
 
   getGroupsList() {
+    const requestId = ++this.listRequestId;
     this.setState({ loading: true });
     transferController
       .getRelationStatistics({
@@ -133,13 +140,19 @@ export default class OutsourcingList extends Component<any, any> {
         projectId: Config.projectId,
         keyWords: this.state.keywords,
       })
-      .then(res => {
-        this.setState({
-          list: res.list,
-          count: res.allCount,
-          loading: false,
-        });
-      });
+      .then(
+        res => {
+          if (requestId !== this.listRequestId) return;
+          this.setState({
+            list: res.list,
+            count: res.allCount,
+            loading: false,
+          });
+        },
+        () => {
+          if (requestId === this.listRequestId) this.setState({ loading: false });
+        },
+      );
   }
 
   //移除成员

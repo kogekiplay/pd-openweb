@@ -8,7 +8,7 @@ import localeZhTw from 'antd/es/date-picker/locale/zh_TW';
 import cx from 'classnames';
 import dayjs from 'dayjs';
 import styled from 'styled-components';
-import { Dialog } from 'ming-ui';
+import { Dialog, Icon } from 'ming-ui';
 
 const locales = { 'zh-Hans': localeZhCn, 'zh-Hant': localeZhTw, en: localeEn, ja: localeJaJp };
 const locale = locales[md.global.Account.lang as keyof typeof locales] || localeEn;
@@ -128,7 +128,7 @@ export default function (props: { showtime?: string | undefined; addTxt?: string
                   });
                 }}
               >
-                <i className="icon icon-trash Font16"></i>
+                <Icon icon="trash" className="Font16" />
               </span>
             </div>
           );
@@ -142,7 +142,7 @@ export default function (props: { showtime?: string | undefined; addTxt?: string
               });
             }}
           >
-            <i className="icon icon-plus Font16 mRight5"></i>
+            <Icon icon="plus" className="Font16 mRight5" />
             {props.addTxt || _l('时间段')}
           </span>
         </div>

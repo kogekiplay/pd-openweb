@@ -10,8 +10,15 @@ import { DatePicker } from 'src/ming-ui/components/mdAntPickers';
 
 const { RangePicker } = DatePicker;
 
-export default class DataContrast extends Component<any, any> {
-  constructor(props) {
+interface DataContrastProps {
+  [key: string]: any;
+  currentReport?: any;
+  onChangeDisplaySetup?: any;
+  onChangeCurrentReport?: any;
+}
+
+export default class DataContrast extends Component<DataContrastProps, any> {
+  constructor(props: DataContrast['props']) {
     super(props);
     const { displaySetup, filter } = this.props.currentReport;
     this.state = {
@@ -24,7 +31,7 @@ export default class DataContrast extends Component<any, any> {
       lifecycleValue: 0,
     });
   };
-  handleChangeDropdown = data => {
+  handleChangeDropdown = (data: any) => {
     this.props.onChangeDisplaySetup(data, true);
   };
   renderNumberChartContrast() {
@@ -146,12 +153,12 @@ export default class DataContrast extends Component<any, any> {
             format="YYYY/MM/DD"
             value={
               customRangeValue
-                ? customRangeValue.split('-').map(item => moment(item))
+                ? customRangeValue.split('-').map((item: any) => moment(item))
                 : [moment().add(-7, 'days'), moment()]
             }
             onChange={date => {
-              const [start, end] = date;
-              const value = `${start.format('YYYY/MM/DD')}-${end.format('YYYY/MM/DD')}`;
+              const [start, end] = date!;
+              const value = `${start!.format('YYYY/MM/DD')}-${end!.format('YYYY/MM/DD')}`;
               this.props.onChangeCurrentReport(
                 {
                   displaySetup: {

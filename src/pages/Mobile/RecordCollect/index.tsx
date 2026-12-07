@@ -33,7 +33,10 @@ const Wrap = styled.div`
       width: 28px;
       height: 28px;
       border-radius: var(--radius-sm);
-      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
     .recordTitle {
       min-width: 0;
@@ -135,7 +138,7 @@ export default class RecordCollect extends Component<any, any> {
                 >
                   <div className="recordIconWrap mRight15" style={{ backgroundColor: appColor }}>
                     {appIconUrl ? (
-                      <SvgIcon url={appIconUrl} fill="var(--color-white)" size={18} addClassName="mTop4" />
+                      <SvgIcon url={appIconUrl} fill="var(--color-white)" size={18} />
                     ) : (
                       <Icon icon={appIcon} className="Font18" />
                     )}

@@ -120,15 +120,22 @@ const Wrap = styled.div`
 `;
 const list = [_l('导入Excel数据'), _l('从工作表获取数据')];
 
-export default function ReviewFree(props) {
+export default function ReviewFree(props: any) {
   const { appId, projectId, onCancel, show, data, onChangePortalVersion, canChooseOtherApp } = props;
   const [cellConfigs, setCellConfigs] = useState([]); //免审名单
   const [controls, setControls] = useState([]);
   const [cells, setCells] = useState([]); //免审文件内容信息
   const [fileUrl, setFileUrl] = useState('');
-  const [query, setQuery] = useState();
+  const [query, setQuery] = useState<{
+    id?: string;
+    sourceId?: string;
+    items?: any[];
+    configs?: any[];
+    templates?: { worksheetId?: string };
+    sourceType?: number;
+  }>();
   const [type, setType] = useState(0); //免审类型 0 = excel ,1= 工作表查询
-  const [status, setStatus] = useState(false); //是否开启免审
+  const [status, setStatus] = useState<boolean | number>(false); //是否开启免审
   const [fileName, setFileName] = useState(''); //免审文件名
   const [uploadLoading, setUploadLoading] = useState(false); //
   const [canDown, setCanDown] = useState(false); //
@@ -232,12 +239,12 @@ export default function ReviewFree(props) {
       },
       max_file_size: '4m',
     },
-    onAdd: up => {
+    onAdd: (up: any) => {
       if (uploadLoading) return;
       setUploadLoading(true);
       up.disableBrowse();
     },
-    onUploaded: (up, file) => {
+    onUploaded: (up: any, file: any) => {
       up.disableBrowse(false);
       setFileName(file.name);
       setFileUrl(file.serverName + file.key);
@@ -245,7 +252,7 @@ export default function ReviewFree(props) {
       setCanDown(false);
       setUploadLoading(false);
     },
-    onError: (up, err) => {
+    onError: (up: any, err: any) => {
       up.disableBrowse(false);
       if (!err.uploadErrorHandled) {
         alert(_l('文件上传失败'), 2);
@@ -383,7 +390,7 @@ export default function ReviewFree(props) {
                 cells,
                 cellConfigs,
               }}
-              onChange={obj => {
+              onChange={(obj: any) => {
                 if (type === 1) {
                   setQuery({
                     ...query,

@@ -78,7 +78,7 @@ const Wrap = styled.div(
 const keysDef = [
   {
     key: 'checkCon',
-    render: (item, selectedList, _handleSelect, isCheckAll) => {
+    render: (item: any, selectedList: any, _handleSelect: any, isCheckAll: any) => {
       return (
         <Checkbox
           className="mLeft5"
@@ -96,7 +96,7 @@ const keysDef = [
   {
     key: 'explain',
     name: _l('描述'),
-    render: item => {
+    render: (item: any) => {
       return (
         <span className="" title={item.explain}>
           {item.explain}
@@ -107,21 +107,21 @@ const keysDef = [
   {
     key: 'price',
     name: _l('服务价格'),
-    render: item => {
+    render: (item: any) => {
       const { price } = item;
       return <span className="Green_fr">{price && price > 0 ? `¥ ${price}/次` : _l('免费')}</span>;
     },
   },
 ];
 
-function APITable(props) {
+function APITable(props: any) {
   const WrapRef = useRef<HTMLDivElement>(null);
   const WrapBotttomRef = useRef<HTMLDivElement>(null);
   const { list = [], onChange, selectedList, noDataIcon } = props;
   const keys = props.keys || keysDef;
 
-  const handleSelect = id => {
-    onChange(selectedList.includes(id) ? selectedList.filter(o => o !== id) : selectedList.concat(id));
+  const handleSelect = (id: any) => {
+    onChange(selectedList.includes(id) ? selectedList.filter((o: any) => o !== id) : selectedList.concat(id));
   };
 
   useEffect(() => {
@@ -132,7 +132,7 @@ function APITable(props) {
   }, [props]);
   const HandleScroll = () => {
     if (!WrapRef.current || !WrapBotttomRef.current) return;
-    if (Math.abs($(WrapRef.current).offset().top - $(WrapBotttomRef.current).offset().top) <= 10) {
+    if (Math.abs($(WrapRef.current).offset()!.top - $(WrapBotttomRef.current).offset()!.top) <= 10) {
       props.onScrollEnd && props.onScrollEnd();
     }
   };
@@ -141,7 +141,7 @@ function APITable(props) {
     <Wrap maxHeight={props.maxHeight} minHeight={props.minHeight}>
       <div className="tableCon flexColumn flex">
         <div className="headTr">
-          {keys.map((o, i) => {
+          {keys.map((o: any, i: number) => {
             return (
               <div className={`${o.key}`} key={i}>
                 {i === 0 ? (
@@ -164,7 +164,7 @@ function APITable(props) {
         <div className="flex lisCon">
           {props.count > 0 || props.list > 0 ? (
             <React.Fragment>
-              {list.map(item => {
+              {list.map((item: any) => {
                 return (
                   <div
                     className="conTr Hand"
@@ -173,7 +173,7 @@ function APITable(props) {
                       handleSelect(item.id);
                     }}
                   >
-                    {keys.map((o, index) => {
+                    {keys.map((o: any, index: number) => {
                       return (
                         <div key={index} className={`${o.key}`}>
                           {o.render

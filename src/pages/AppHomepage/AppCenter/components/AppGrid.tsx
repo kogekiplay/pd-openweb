@@ -355,7 +355,7 @@ function GroupTitle(props) {
         {iconName && <Icon icon={iconName} className="mRight4 Font20 textSecondary" />}
         {svgIcon && (
           <SvgIcon
-            className="mRight4 mTop5"
+            className="mRight4 flexRow alignItemsCenter"
             size={20}
             url={svgIcon.iconUrl || `${md.global.FileStoreConfig.pubHost}/customIcon/${svgIcon.icon}.svg`}
             fill="var(--color-text-secondary)"

@@ -229,7 +229,7 @@ const EditorWrap = styled.div<EditorStyleProps>`
 
     [data-type='code'] code {
       padding: 1px var(--space-1);
-      border-radius: 3px;
+      border-radius: var(--radius-xs);
       background: var(--color-background-secondary);
       font-family: Menlo, Consolas, monospace;
       font-size: 0.92em;

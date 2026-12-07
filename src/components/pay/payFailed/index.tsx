@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import preall from 'src/common/preall';
 import PayHeader from '../payHeader';
 
@@ -34,7 +35,7 @@ function PayFailed() {
         <div className="failedCon TxtCenter">
           <div className="mBottom30">
             <span className="failIcon TxtMiddle">
-              <i className="icon icon-delete"></i>
+              <Icon icon="delete" />
             </span>
             <span className="Font40 mLeft10 TxtMiddle">{_l('支付失败')}</span>
           </div>

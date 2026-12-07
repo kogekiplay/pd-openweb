@@ -295,7 +295,7 @@ export default function UsageDetail({ projectId, sourceId }: { projectId?: strin
         ) : (
           <NoDataWrapper>
             <span className="iconCon InlineBlock TxtCenter ">
-              <i className="icon-storage Font64 TxtMiddle" />
+              <Icon icon="storage" className="Font64 TxtMiddle" />
             </span>
             <p className="textTertiary mTop20 mBottom0">{_l('无同步任务使用此数据源')}</p>
           </NoDataWrapper>

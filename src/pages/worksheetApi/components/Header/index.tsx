@@ -72,14 +72,16 @@ const HeaderWrap = styled.header`
   }
 
   .appIconWrapIcon {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    line-height: 1;
     border-radius: var(--radius-sm);
     color: var(--color-white);
     margin-right: 10px;
     width: 30px;
     height: 30px;
-    line-height: 30px;
-    text-align: center;
   }
 
   .appName {
@@ -178,7 +180,7 @@ const CommonHeader = (props: HeaderProps) => {
                 navigateTo(`/app/${appId}`);
               }}
             >
-              <SvgIcon url={dataApp.iconUrl} fill={fillColor} size={24} addClassName="mTop3" />
+              <SvgIcon url={dataApp.iconUrl} fill={fillColor} size={24} />
             </span>
             <span
               className="appName Hand bold mRight5"
@@ -273,7 +275,7 @@ const AuthorizationHeader = (props: HeaderProps) => {
       {share.data && (
         <React.Fragment>
           <span className="appIconWrapIcon" style={{ backgroundColor }}>
-            <SvgIcon url={share.data.appIcon} fill={fillColor} size={24} addClassName="mTop3" />
+            <SvgIcon url={share.data.appIcon} fill={fillColor} size={24} />
           </span>
           <span className="appName Hand bold mRight5">{share.data.appName}</span>
           {share.data.appName && <DocumentTitle title={`${share.data.appName}-${_l('API说明')}`} />}

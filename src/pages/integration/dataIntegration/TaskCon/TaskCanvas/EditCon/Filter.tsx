@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useSetState } from 'react-use';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { formatControls } from 'src/pages/integration/dataIntegration/TaskCon/TaskCanvas/util';
 import FilterDialog from 'src/pages/widgetConfig/widgetSetting/components/FilterData/FilterDialog';
 import FilterItemTexts from 'src/pages/widgetConfig/widgetSetting/components/FilterData/FilterItemTexts';
@@ -76,7 +77,7 @@ export default function Filter(props: FilterProps) {
             });
           }}
         >
-          <i className="icon icon-add_circle_outline  mRight5" />
+          <Icon icon="add_circle_outline" className="mRight5" />
           {_l('添加筛选条件')}
         </div>
       )}

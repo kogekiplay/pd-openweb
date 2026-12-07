@@ -36,16 +36,7 @@ const Item = styled.div(
   .searcValueContent{
     ${fullShow ? `flex: 1;width: 0;margin: 0 10px;` : `min-width:200px;margin: 0 18px 0 10px;`}
     min-height: 34px;
-    input::-webkit-input-placeholder {
-      color: var(--color-text-disabled);
-    }
-    input::-moz-placeholder {
-      color: var(--color-text-disabled);
-    }
-    input::-moz-placeholder {
-      color: var(--color-text-disabled);
-    }
-    input::-ms-input-placeholder {
+    input::placeholder {
       color: var(--color-text-disabled);
     }
   }

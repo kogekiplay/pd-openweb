@@ -14,8 +14,8 @@ const ErrorWrapper = styled.div`
   color: var(--color-text-tertiary);
 `;
 
-export default function AdvancedSettingHandler(Comp) {
-  return function NewRecord(props) {
+export default function AdvancedSettingHandler(Comp: any) {
+  return function NewRecord(props: any) {
     const { worksheetId, onWorksheetInfoReady } = props;
     const [loading, setLoading] = useState(_.isEmpty(props.worksheetInfo));
     const [error, setError] = useState(false);
@@ -35,14 +35,18 @@ export default function AdvancedSettingHandler(Comp) {
               return;
             }
 
-            const translateInfo = getTranslateInfo(data.appId, null, worksheetId);
+            const translateInfo = getTranslateInfo(data.appId!, null, worksheetId);
 
             if (data.advancedSetting) {
-              data.advancedSetting = replaceAdvancedSettingTranslateInfo(data.appId, worksheetId, data.advancedSetting);
+              data.advancedSetting = replaceAdvancedSettingTranslateInfo(
+                data.appId!,
+                worksheetId,
+                data.advancedSetting,
+              ) as typeof data.advancedSetting;
             }
 
             data.entityName = translateInfo.recordName || data.entityName;
-            data.template.controls = replaceControlsTranslateInfo(data.appId, worksheetId, data.template.controls);
+            data.template!.controls = replaceControlsTranslateInfo(data.appId!, worksheetId, data.template!.controls);
             setWorksheetInfo(data);
             setLoading(false);
           });

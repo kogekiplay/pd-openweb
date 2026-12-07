@@ -18,7 +18,7 @@ import ThumbnailItem from '../thumbnailItem';
  * @param {*} sliceSize
  * @returns
  */
-const b64toBlob = (b64Data, contentType = '', sliceSize = 512) => {
+const b64toBlob = (b64Data: any, contentType = '', sliceSize = 512) => {
   const byteCharacters = atob(b64Data);
   const byteArrays = [];
 
@@ -39,7 +39,17 @@ const b64toBlob = (b64Data, contentType = '', sliceSize = 512) => {
   return blob;
 };
 
-class ThumbnailGuide extends React.Component<any, any> {
+interface ThumbnailGuideProps {
+  [key: string]: any;
+  isShare?: boolean;
+  attachments?: any;
+  index: number;
+  toggleThumbnail?: any;
+  className?: string;
+  changeIndex?: any;
+}
+
+class ThumbnailGuide extends React.Component<ThumbnailGuideProps, any> {
   declare thumbnailGuide: HTMLDivElement | null | undefined;
   declare listBox: HTMLDivElement | null | undefined;
   declare tipTimer: NodeJS.Timeout | undefined;
@@ -65,7 +75,7 @@ class ThumbnailGuide extends React.Component<any, any> {
     this.calPosition();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: ThumbnailGuide['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       this.setState({
         fitited: false,
@@ -77,8 +87,8 @@ class ThumbnailGuide extends React.Component<any, any> {
 
   calPosition = () => {
     let marginLeft = Math.abs(this.state.marginLeft);
-    const guideWidth = Math.floor(this.thumbnailGuide.clientWidth * 0.8);
-    const listBoxWidth = this.listBox.clientWidth;
+    const guideWidth = Math.floor(this.thumbnailGuide!.clientWidth * 0.8);
+    const listBoxWidth = this.listBox!.clientWidth;
     const itemWidth = this.state.itemWidth;
     const listWidth = this.props.attachments.length * itemWidth;
     const safeWidth = listBoxWidth - itemWidth * 2;
@@ -256,7 +266,7 @@ class ThumbnailGuide extends React.Component<any, any> {
               marginLeft: this.state.marginLeft,
             }}
           >
-            {this.props.attachments.map((attachment, i) => (
+            {this.props.attachments.map((attachment: any, i: number) => (
               <ThumbnailItem
                 key={i}
                 current={i === index}
@@ -273,14 +283,14 @@ class ThumbnailGuide extends React.Component<any, any> {
   }
 }
 
-function mapStateToProps(state) {
+function mapStateToProps(state: any) {
   return {
     attachments: state.attachments,
     index: state.index,
   };
 }
 
-function mapDispatchToProps(dispatch) {
+function mapDispatchToProps(dispatch: any) {
   return {
     changeIndex: bindActionCreators(Actions.changeIndex, dispatch),
   };

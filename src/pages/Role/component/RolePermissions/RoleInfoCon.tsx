@@ -38,7 +38,12 @@ const WrapSys = styled.div`
     }
   }
 `;
-export default class Con extends React.Component<any, any> {
+interface ConProps {
+  [key: string]: any;
+  onChange?: any;
+}
+
+export default class Con extends React.Component<ConProps, any> {
   override render() {
     const {
       appId,
@@ -52,8 +57,8 @@ export default class Con extends React.Component<any, any> {
       loading,
       canEditUser,
     } = this.props;
-    const data = roleList.find(o => o.roleId === roleId) || {};
-    const sysTr = sysRoleList.find(o => o.roleType === data.roleType) || {};
+    const data = roleList.find((o: any) => o.roleId === roleId) || {};
+    const sysTr = (sysRoleList.find(o => o.roleType === data.roleType) || {}) as (typeof sysRoleList)[number];
     return (
       <WrapTableCon className="flex overflowHidden flexColumn Relative">
         {sysRoleType.includes(data.roleType) && !isForPortal ? (
@@ -100,11 +105,11 @@ export default class Con extends React.Component<any, any> {
             isForPortal={isForPortal}
             onFormat={() => {
               this.props.onChange({
-                roleList: roleList.filter(o => !!o.roleId),
+                roleList: roleList.filter((o: any) => !!o.roleId),
               });
             }}
-            editCallback={(id, isConfirm) => {
-              let list = roleList.map(o => {
+            editCallback={(id: any, isConfirm: any) => {
+              let list = roleList.map((o: any) => {
                 if (!o.roleId) {
                   return {
                     ...o,
@@ -127,7 +132,7 @@ export default class Con extends React.Component<any, any> {
               }
             }}
             onDelRole={() => {
-              let list = roleList.filter(o => !!o.roleId);
+              let list = roleList.filter((o: any) => !!o.roleId);
               this.props.onChange({
                 roleList: list,
                 roleId: (list[0] || {}).roleId,

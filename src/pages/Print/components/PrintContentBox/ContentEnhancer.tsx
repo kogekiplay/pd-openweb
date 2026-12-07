@@ -6,16 +6,16 @@ import Content from '../Content';
 import { getApproval, getApprovalDetail, getAttributeName } from './utils';
 import type { FormControl } from 'src/utils/controlTypes';
 
-const uniqByProcessId = arr => {
+const uniqByProcessId = (arr: any) => {
   const map: Record<string, boolean> = {};
-  return arr.filter(item => {
+  return arr.filter((item: any) => {
     if (map[item.processId]) return false;
     map[item.processId] = true;
     return true;
   });
 };
 
-const ContentEnhancer = props => {
+const ContentEnhancer = (props: any) => {
   const {
     rowValue,
     printData,
@@ -46,7 +46,7 @@ const ContentEnhancer = props => {
   // console.log('规则计算之后', ruleFilterReceiveControls);
   // 2、权限过滤
   const needVisible = type === typeForCon.NEW && from === fromType.FORM_SET;
-  const filterAllControls = getControlsForPrint({
+  const filterAllControls = (getControlsForPrint as (input: Parameters<typeof getControlsForPrint>[0] & { info?: unknown }) => ReturnType<typeof getControlsForPrint>)({
     receiveControls: ruleFilterReceiveControls,
     relationMaps: printData.relationMaps,
     needVisible,
@@ -72,22 +72,22 @@ const ContentEnhancer = props => {
   // 签名字段
   const signatureControls = filterViewControls.filter(control => control.type === 42);
 
-  const approvalAjaxRef = useRef({});
+  const approvalAjaxRef = useRef<Record<string, { alreadyGet?: boolean; ajaxList?: Promise<unknown>[] }>>({});
   const isImmediateLock = useRef(false);
 
-  const [selfApproval, setSelfApproval] = useState([]);
+  const [selfApproval, setSelfApproval] = useState<{ checked?: boolean; processId: string }[]>([]);
   const [attributeName, setAttributeName] = useState('');
 
-  const updateApprovalAjax = ajaxMap => {
+  const updateApprovalAjax = (ajaxMap: any) => {
     approvalAjaxRef.current = ajaxMap;
   };
 
-  const syncApprovalChecked = (approval, map?) => {
+  const syncApprovalChecked = (approval: any, map?: any) => {
     const realMap = map || approvalCheckedMap;
-    return approval.map(item => ({
+    return approval.map((item: any) => ({
       ...item,
       checked: realMap[item.processId],
-      child: (item.child || []).map(child => ({
+      child: (item.child || []).map((child: any) => ({
         ...child,
         checked: realMap[item.processId],
       })),
@@ -117,7 +117,7 @@ const ContentEnhancer = props => {
       }).then(approval => {
         if (approval.length) {
           let uniqApproval = uniqByProcessId(approval);
-          setApprovalList({ list: uniqApproval, rowId }, (nextApproval, map) => {
+          setApprovalList({ list: uniqApproval, rowId }, (nextApproval: any, map: any) => {
             setSelfApproval(syncApprovalChecked(nextApproval, map));
           });
         }
@@ -130,7 +130,7 @@ const ContentEnhancer = props => {
       isImmediateLock.current = true;
       const filterApproval = selfApproval.filter(item => item.checked);
       filterApproval.forEach(item => {
-        getApprovalDetail({
+        (getApprovalDetail as (input: Parameters<typeof getApprovalDetail>[0] & { approvalCheckedMap?: unknown }) => ReturnType<typeof getApprovalDetail>)({
           approvalList: selfApproval,
           approvalRef: approvalAjaxRef.current[item.processId],
           params,
@@ -162,7 +162,7 @@ const ContentEnhancer = props => {
         approvalRef,
         params,
       }).then(approval => {
-        approvalAjaxRef.current[approvalParentId].alreadyGet = true;
+        approvalAjaxRef.current[approvalParentId]!.alreadyGet = true;
         setSelfApproval(syncApprovalChecked(approval));
       });
     } else {

@@ -25,18 +25,18 @@ const Tip = styled.div`
   color: var(--color-text-title);
 `;
 
-function cutStringByLine(str, length = 500) {
-  const lines = str.split('\n').map((line, i) => ({ index: i, text: line }));
-  const lastLine = lines.filter(l => !!l.text.trim()).slice(0, length)[length - 1];
+function cutStringByLine(str: string, length = 500) {
+  const lines = str.split('\n').map((line: any, i: number) => ({ index: i, text: line }));
+  const lastLine = lines.filter((l: any) => !!l.text.trim()).slice(0, length)[length - 1];
   return lastLine
     ? lines
         .slice(0, lastLine.index + 1)
-        .map(l => l.text)
+        .map((l: any) => l.text)
         .join('\n')
     : str;
 }
 
-export default function PasteDialog(props) {
+export default function PasteDialog(props: any) {
   const { keywords = '', onClose, onChange } = props;
   const [value, setValue] = useState(cutStringByLine(keywords));
   return (
@@ -56,9 +56,9 @@ export default function PasteDialog(props) {
         autoFocus
         placeholder={_l('多个关键词请用换行符分隔')}
         value={value}
-        onChange={e => setValue(cutStringByLine(e.target.value))}
+        onChange={(e: import('react').ChangeEvent<HTMLInputElement>) => setValue(cutStringByLine(e.target.value))}
       />
-      <Tip>{_l('%0/500 个', value.split('\n').filter(v => v.trim()).length)}</Tip>
+      <Tip>{_l('%0/500 个', value.split('\n').filter((v: any) => v.trim()).length)}</Tip>
     </Dialog>
   );
 }

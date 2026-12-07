@@ -1,7 +1,7 @@
 import { Component, Fragment } from 'react';
 import { connect } from 'react-redux';
 import cx from 'classnames';
-import { LoadDiv } from 'ming-ui';
+import { Icon, LoadDiv } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import Checkbox from 'ming-ui/components/Checkbox';
 import projectSettingController from 'src/api/projectSetting';
@@ -94,7 +94,7 @@ class Root extends Component<any, any> {
                 }
                 placement="top"
               >
-                <i className="icon-info_outline textTertiary mLeft5" />
+                <Icon icon="info_outline" className="textTertiary mLeft5" />
               </Tooltip>
             </div>
 

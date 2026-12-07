@@ -10,7 +10,7 @@ import { REMINDTYPE } from '../../constant';
 
 const typeArr = [REMINDTYPE.NONE, REMINDTYPE.MINUTE, REMINDTYPE.HOUR, REMINDTYPE.DAY];
 
-const convert = (remindType, remindTime) => {
+const convert = (remindType: any, remindTime: any) => {
   const index = typeArr.indexOf(remindType);
 
   if (index > -1) {
@@ -20,7 +20,7 @@ const convert = (remindType, remindTime) => {
   }
 };
 
-const convertToMinutes = (remindType, value) => {
+const convertToMinutes = (remindType: any, value: any) => {
   const index = typeArr.indexOf(remindType);
 
   if (index >= 1) {
@@ -30,7 +30,20 @@ const convertToMinutes = (remindType, value) => {
   }
 };
 
-export default class CalendarRemind extends Component<any, any> {
+interface CalendarRemindProps {
+  [key: string]: any;
+  remindType?: number;
+  remindTime?: number;
+  id?: any;
+  change?: any;
+}
+
+interface CalendarRemindState {
+  [key: string]: any;
+  value?: any;
+}
+
+export default class CalendarRemind extends Component<CalendarRemindProps, CalendarRemindState> {
   static override propTypes = {
     id: PropTypes.string.isRequired,
     change: PropTypes.func.isRequired, // callback
@@ -38,7 +51,7 @@ export default class CalendarRemind extends Component<any, any> {
     remindType: PropTypes.oneOf([REMINDTYPE.NONE, REMINDTYPE.MINUTE, REMINDTYPE.HOUR, REMINDTYPE.DAY]),
   };
 
-  constructor(props) {
+  constructor(props: CalendarRemind['props']) {
     super(props);
     this.state = {
       value: convert(props.remindType, props.remindTime),
@@ -47,7 +60,7 @@ export default class CalendarRemind extends Component<any, any> {
 
   // 修改日程提醒类型 // 修改日程提醒类型
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: CalendarRemind['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       this.setState({
         value: convert(this.props.remindType, this.props.remindTime),
@@ -56,7 +69,7 @@ export default class CalendarRemind extends Component<any, any> {
   }
 
   // 修改日程提醒类型
-  changeRemindType(value) {
+  changeRemindType(value: any) {
     let setValue = 1;
 
     if (+value === REMINDTYPE.MINUTE) {
@@ -85,7 +98,7 @@ export default class CalendarRemind extends Component<any, any> {
   }
 
   // 修改日程提醒时间
-  changeRemindTime(event) {
+  changeRemindTime(event: any) {
     const { id, remindType, remindTime } = this.props;
     let value = parseInt(event.target.value, 10);
 
@@ -125,7 +138,7 @@ export default class CalendarRemind extends Component<any, any> {
     });
   }
   // 修改提醒时间
-  onChangeRemind = evt => {
+  onChangeRemind = (evt: any) => {
     let value = evt.currentTarget.value.trim();
 
     if (value < 0) {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import sheetAjax from 'src/api/worksheet';
 import type { FormControl } from 'src/utils/controlTypes';
 
@@ -33,7 +34,7 @@ export default (props: RefreshButtonProps) => {
         });
       }}
     >
-      <i className={cx('icon-workflow_cycle', { isLoading: isRefresh })} />
+      <Icon icon="workflow_cycle" className={cx({ isLoading: isRefresh })} />
     </span>
   );
 };

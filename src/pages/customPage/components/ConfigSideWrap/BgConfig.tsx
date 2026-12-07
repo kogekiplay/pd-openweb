@@ -84,7 +84,7 @@ const ClearWrap = styled.div`
   }
 `;
 
-export default props => {
+export default (props: any) => {
   const { themeColors, appPkg, config, imageUrl, previewUrl, handleChangeConfig, handleChangeImage } = props;
   const {
     chartColorIndex = 1,
@@ -144,7 +144,7 @@ export default props => {
 
   const colors = pageStyleType === 'light' ? lightColors : darkColors;
 
-  const handleChangeColor = (pageBgColor, data: Record<string, any> = {}) => {
+  const handleChangeColor = (pageBgColor: any, data: Record<string, unknown> & { lightPageBgColor?: string; darkPageBgColor?: string } = {}) => {
     if (_.find(themeColors, { value: pageBgColor }) && !config.chartColor) {
       handleChangeConfig({
         pageBgColor,
@@ -201,7 +201,7 @@ export default props => {
             <div
               className={cx('flex centerAlign pointer textSecondary', { active: pageStyleType === 'dark' })}
               onClick={() => {
-                handleChangeColor(darkColors[0].value, {
+                handleChangeColor(darkColors![0]!.value, {
                   pageStyleType: 'dark',
                   pivoTableColor: 'iconColor',
                   pivoTableColorIndex: pivoTableColorIndex + 1,
@@ -355,7 +355,7 @@ export default props => {
                       height: '100%',
                       color: shapeColor,
                     }}
-                    src={_.get(_.find(bgImages, { name: pageBgImage }), 'value')}
+                    src={_.get(_.find(bgImages, { name: pageBgImage }), 'value')!}
                     beforeInjection={svg => {
                       svg.setAttribute('fill', 'currentColor');
                     }}

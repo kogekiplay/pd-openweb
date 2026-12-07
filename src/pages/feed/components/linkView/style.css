@@ -15,13 +15,6 @@
   overflow: hidden;
   background-color: var(--color-background-primary);
 }
-.linkView .picList {
-  width: 140px;
-  height: 100px;
-  margin: 10px;
-  overflow: hidden;
-  background-color: var(--color-background-primary);
-}
 .linkView .picList td {
   width: 120px;
   height: 80px;
@@ -31,7 +24,6 @@
 }
 .linkView .picList td img {
   max-width: 140px;
-  width: expression(this.width>140? '140px': false);
 }
 
 .linkView .thumbPages {
@@ -40,7 +32,6 @@
   height: 30px;
   line-height: 30px;
   background-color: var(--color-border-primary);
-  _filter: alpha(opacity=40);
   opacity: 0.4;
 }
 .linkView .thumbPages a:hover {

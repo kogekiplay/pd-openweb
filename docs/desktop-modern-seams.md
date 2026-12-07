@@ -3840,6 +3840,110 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/pages/worksheet/views/HierarchyVerticalView/components/DraggableRecord.tsx` | 22B Strict 消债 | 以可擦除类型标注层级节点拖动数据和回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
 | `src/utils/domain/control/currencyWords.ts` | 22A 性能 · 金额大写转换模块 | 独立承载中英文金额转换，供按需路径使用 | 复核原有金额格式、递归加载和分包边界 |
 
+## Wave 23 新增接缝
+
+| 文件 | 目的 | 改造边界 | 复核要点 |
+| --- | --- | --- | --- |
+| `CI/wave23RuntimeBundles.spec.ts` | 23A · 性能 · 生产资源回归规格 | 以实际 Webpack 产物核对请求并集、gzip 和工厂注册 | 复核桌面工作表、公开首填、深链和 H5 的预算及重复工厂 |
+| `src/components/Agent/ui/embed/ModifyPlan.tsx` | 23B Strict 消债 | 以可擦除类型标注搭建计划修改条目及弹窗回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/components/Form/MobileForm/components/RefreshBtn.tsx` | 23D · 移动表单刷新图标 | 刷新入口使用共享 `Icon`，保留加载状态类 | 复核刷新动作和加载动画 |
+| `src/components/Form/MobileForm/widgets/RelationSearch/Text.tsx` | 23D · 移动关联记录新增图标 | 新增入口使用共享 `Icon` | 复核打开记录选择及空值布局 |
+| `src/components/Form/components/Files/ImageCard/index.tsx` | 23B Strict 消债 | 以可擦除类型标注附件图片卡片的引用与输入事件 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/components/Mingo/ChatBot/components/AutoHeightTextArea.tsx` | 23B Strict 消债 | 以可擦除类型标注自动高度输入框的元素引用与实例方法 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/components/Mingo/modules/AiActionChatBot/ToolCalls/NotificationCard.tsx` | 23B Strict 消债 | 以可擦除类型标注AI 动作通知卡片的收件人和消息 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/components/Mingo/modules/CreateWorksheetBot/LoadingWithSteps.tsx` | 23C · AI 建表加载步骤图标 | 完成步骤使用共享 `Icon` 及成功色令牌 | 复核步骤完成态、图标尺寸和深浅色 |
+| `src/components/Mingo/modules/CreateWorksheetDataBot/CreateWorksheetDataMask.tsx` | 23B Strict 消债 | 以可擦除类型标注工作表数据预览遮罩的表格引用与列宽回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/components/Mingo/modules/WorkflowChatBot/ToolCalls/NotificationCard.tsx` | 23B Strict 消债 | 以可擦除类型标注工作流通知卡片的收件人与消息 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/components/UserInfoComponents/UserMoreProfile.tsx` | 23B Strict 消债 | 以可擦除类型标注用户详情的工作及教育经历 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/components/pay/payFailed/index.tsx` | 23C · 支付失败页关闭图标 | 关闭入口改用共享 `Icon` | 复核关闭行为、位置及点击区域 |
+| `src/components/pay/wechatPay/index.wave23.spec.ts` | 23B · 稳定性十七期 · 微信支付轮询规格 | 驱动卸载重挂、二维码过期和重叠支付成功回包 | 复核旧订单零跳转、当前订单仅一次正确的 `_self` 跳转 |
+| `src/html-templates/cli-auth-confirm.html` | 23D · CLI 授权确认页视口 | 保留 `100vh` 回退并优先使用 `100dvh` | 复核窄屏地址栏变化时的确认内容布局 |
+| `src/html-templates/cli-auth-success.html` | 23D · CLI 授权成功页视口 | 在现有视口高度之后补充 `100dvh` | 复核窄屏成功页布局与旧宿主回退 |
+| `src/html-templates/free-field-sandbox.html` | 23D · 自由字段沙箱视口 | 沙箱宿主新增动态视口高度回退序列 | 复核预览高度与小屏容器滚动 |
+| `src/html-templates/recordfileupload.html` | 23D · 记录上传宿主视口 | 上传宿主采用动态视口高度并保留 `100vh` | 复核移动地址栏变化时上传区仍可操作 |
+| `src/html-templates/widget-container.html` | 23D · 控件容器宿主视口 | 控件容器新增 `100dvh` 并保留旧高度规则 | 复核嵌入容器填充和旧宿主回退 |
+| `src/ming-ui/components/amap/components/CustomLocation.tsx` | 23B Strict 消债 | 以可擦除类型标注自定义地图位置的字段和更新回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/app/appManagement/modules/AppLog.wave23.spec.ts` | 23B · 稳定性十七期 · 应用日志取消规格 | 让旧日志搜索在新请求期间取消，并模拟卸载 | 复核旧取消不释放新请求加载态、尾部搜索被清理且无未捕获拒绝 |
+| `src/pages/Admin/app/exclusiveComp/container/ExplanList.tsx` | 23A Strict 消债 | 以可擦除类型标注应用专属部署说明列表的数据和回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/app/quota/components/ExtraSettingsToolbar.tsx` | 23D · 应用额外配额操作图标 | 新增配额入口使用共享 `Icon` | 复核按钮对齐及新增入口可用性 |
+| `src/pages/Admin/components/SearchWrap/index.tsx` | 23D · 后台搜索占位符样式 | 把重复的浏览器前缀选择器合并为 `::placeholder` | 复核搜索框占位文字颜色和主题 |
+| `src/pages/Admin/integration/platformIntegration/components/CancelIntegration.tsx` | 23D · 集成停用菜单图标 | 更多菜单入口使用共享 `Icon` | 复核菜单触发与文本对齐 |
+| `src/pages/Admin/integration/platformIntegration/components/EnabledWebProxy.tsx` | 23D · Web 代理状态提示图标 | 代理说明入口接入共享 `Icon` | 复核说明文字、图标与复选框布局 |
+| `src/pages/Admin/organization/billing/details/BalanceHeader.tsx` | 23D · 组织账单余额图标 | 余额钱包图标使用共享 `Icon` | 复核余额标题行与图标居中 |
+| `src/pages/Admin/organization/billing/details/index.tsx` | 23D · 组织账单设置图标 | 账单设置入口使用共享 `Icon` | 复核入口点击及图标尺寸 |
+| `src/pages/Admin/organization/orgothers/components/stat/StatTable.tsx` | 23A Strict 消债 | 以可擦除类型标注组织使用统计表的查询条件及结果 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/organization/systemSetting/component/PositionInfo/components/RoleUserList.tsx` | 23B Strict 消债 | 以可擦除类型标注职位成员列表的选择状态与回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/organization/systemSetting/modules/MergeDialog.tsx` | 23B Strict 消债 | 以可擦除类型标注工作地点合并弹窗的参数和状态 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/pay/Merchant/components/WithdrawalsRecord.tsx` | 23A Strict 消债 | 以可擦除类型标注商户提现记录查询与列表字段 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/pay/OrderList/index.tsx` | 23B Strict 消债 | 以可擦除类型标注支付订单列表的子页引用和导出方法 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/settings/config.ts` | 23D · 系统图表主题色复用 | 图表主题色引用现有 `SYS_COLOR` 值 | 逐项核对颜色值、配置顺序及预设展示 |
+| `src/pages/Admin/user/membersDepartments/structure/components/DrawerFooterOption/index.tsx` | 23A Strict 消债 | 以可擦除类型标注部门抽屉底部操作条件与回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/user/portal/OutsourcingList.wave23.spec.ts` | 23B · 稳定性十七期 · 外协成员列表规格 | 倒序完成第 1、2 页请求，并拒绝第 3 页请求 | 复核旧页不能覆盖当前列表，总数与加载态一致 |
+| `src/pages/Admin/user/roleManage/components/RoleManageContent.tsx` | 23A Strict 消债 | 以可擦除类型标注角色管理列表及编辑状态 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/Aggregation/components/AggregationConForAdd.tsx` | 23B Strict 消债 | 以可擦除类型标注汇总添加入口的弹出层类型 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/ExportAppCom/index.tsx` | 23B Strict 消债 | 以可擦除类型标注应用导出列表的页码和记录 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/Knowledge/components/KnowledgeDetail/components/KnowledgeSearch/components/ChunkDetail/index.tsx` | 23B Strict 消债 | 以可擦除类型标注知识分块与滚动引用 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/ExternalPortalRole.tsx` | 23B Strict 消债 | 以可擦除类型标注外部门户角色的翻译数据与滚动定位 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/components/BaseChart.tsx` | 23A Strict 消债 | 以可擦除类型标注多语言基础图表的配置和数据 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/FormExtend/PublicWorksheetConfig/PublicConfig/CommonSwitch.tsx` | 23C · 公开表单开关帮助图标 | 帮助入口使用共享 `Icon`，保留开关和说明 | 复核帮助触发及公开宿主中的显示 |
+| `src/pages/FormSet/components/DrawerFooter.tsx` | 23C · 表单设置底栏强调色 | 使用主要实色令牌和透明度表达强调背景 | 复核底栏状态在深浅色下的辨识度 |
+| `src/pages/FormSet/containers/AIAction/CreateAIActionDialog.tsx` | 23B Strict 消债 | 以可擦除类型标注AI 动作创建弹窗的建议列表和状态 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/PageHeader/components/CommonUserHandle/ConnectAiDialog/index.tsx` | 23A Strict 消债 | 以可擦除类型标注AI 对接弹窗的输入与提交状态 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Personal/enterprise/modules/ExitDialog.tsx` | 23A Strict 消债 | 以可擦除类型标注退出组织弹窗的验证码结果与回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Personal/enterprise/modules/InvitationList.wave23.spec.ts` | 23B · 稳定性十七期 · 组织邀请响应规格 | 分别返回缺少成员卡片与成员状态为 `0` 的响应 | 复核失败提示、关闭次数和合法状态的原值传递 |
+| `src/pages/Personal/enterprise/modules/ValidPassword.wave23.spec.ts` | 23B · 稳定性十七期 · 退出组织验证码规格 | 驱动取消、非零结果、重复回调和密码校验请求拒绝 | 复核可重试、最多一次请求及拒绝后解锁 |
+| `src/pages/Personal/personalInfo/modules/AddOrEditItem.tsx` | 23A Strict 消债 | 以可擦除类型标注个人资料新增和编辑项 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Print/components/PrintContentBox/ContentEnhancer.tsx` | 23A Strict 消债 | 以可擦除类型标注打印内容增强器的节点与渲染参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Print/core/exportWordPrintTemCssString.ts` | 23C · Word 打印模板固定色集中 | 合并重复的文档前景、背景和表格边框常量 | 核对固定导出色值与 Word 表格样式 |
+| `src/pages/Role/PortalCon/components/SMSSettingsDialog.tsx` | 23B Strict 消债 | 以可擦除类型标注外部门户短信输入框与签名参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Role/PortalCon/components/WaterMarkDialog.tsx` | 23A Strict 消债 | 以可擦除类型标注外部门户水印表单与回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Role/component/RolePermissions/RoleInfoCon.tsx` | 23B Strict 消债 | 以可擦除类型标注角色权限详情的系统角色数据与回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Role/component/RolePermissions/RoleList.tsx` | 23A Strict 消债 | 以可擦除类型标注角色列表项和选择交互 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Statistics/Card/MoreOverlay.tsx` | 23B Strict 消债 | 以可擦除类型标注统计卡片更多菜单和定位节点 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Statistics/Charts/common.ts` | 23C · 图表色板固定色集中 | 抽取图表系列复用的配色常量 | 逐项对照色板顺序与输出色值 |
+| `src/pages/Statistics/common/reportConfigUtils.ts` | 23C · 深色透视表文字对比度 | 按主题为列标题与行标题生成默认文字色 | 复核深浅主题和已有报表配色的行为 |
+| `src/pages/Statistics/components/ChartAnalyse/components/DataContrast.tsx` | 23B Strict 消债 | 以可擦除类型标注统计数据对照的时间区间和报表属性 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Statistics/components/ChartSetting/components/ValueAxis.tsx` | 23A Strict 消债 | 以可擦除类型标注统计数值轴的配置与表单值 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Statistics/components/ChartStyle/components/PivotTableFieldColor/DataBarColor.tsx` | 23A Strict 消债 | 以可擦除类型标注透视表数据条条件和颜色配置 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Statistics/components/ChartStyle/components/Quadrant.tsx` | 23A Strict 消债 | 以可擦除类型标注统计象限配置与更新回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Statistics/components/ChartStyle/components/SubLineCount.tsx` | 23B Strict 消债 | 以可擦除类型标注透视表分栏小计数据和更新参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/calendar/modules/calendarDetail/components/CalendarDate/RepeatBox.tsx` | 23B Strict 消债 | 以可擦除类型标注日历重复设置的回调与状态 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/calendar/modules/calendarDetail/components/CalendarRemind/index.tsx` | 23B Strict 消债 | 以可擦除类型标注日历提醒的时间数据和更新回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/calendar/modules/calendarDetail/container/CalendarComments.tsx` | 23B Strict 消债 | 以可擦除类型标注日历讨论页签和评论列表引用 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/customPage/components/editWidget/button/SelectProcess.tsx` | 23B Strict 消债 | 以可擦除类型标注自定义按钮的跨应用流程和输入选项 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/feed/components/linkView/style.css` | 23C · 动态链接预览旧样式清理 | 合并重复图片列表样式并移除旧 IE 规则 | 复核链接缩略图尺寸和占位透明度 |
+| `src/pages/feed/components/post/postComponent/voteContent/voteList.tsx` | 23B Strict 消债 | 以可擦除类型标注动态投票的选项与去重回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/feed/components/post/topPostList/topPostList.tsx` | 23A Strict 消债 | 以可擦除类型标注动态置顶条目的列表状态 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/integration/components/APITable.tsx` | 23B Strict 消债 | 以可擦除类型标注API 列表的选择状态与滚动定位 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/kc/common/AttachmentsPreview/editableBlock/editableBlock.tsx` | 23B Strict 消债 | 以可擦除类型标注附件名称编辑的焦点和输入事件 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/kc/components/ExtIcon.tsx` | 23A Strict 消债 | 以可擦除类型标注知识附件扩展名与图标映射 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/kc/components/RightMenu.tsx` | 23A Strict 消债 | 以可擦除类型标注知识文件右键菜单项和触发事件 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/plugin/pluginComponent/DebugEnv.tsx` | 23A Strict 消债 | 以可擦除类型标注插件调试环境的选项与结果 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/plugin/pluginComponent/ExportPlugin.tsx` | 23B Strict 消债 | 以可擦除类型标注插件导出的配置及保护选项 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/ChatBot/enum.ts` | 23C · AI 控件开发示例提示色 | 将提示词中的文字、边框和强调色改用主题令牌 | 复核模型仍能区分控件尺寸与颜色要求 |
+| `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/test/index.ts` | 23C · 函数测试选项色夹具集中 | 复用重复的默认选项 JSON，保留各控件值与标识 | 复核选项解析和原有函数测试结果 |
+| `src/pages/widgetConfig/widgetSetting/components/OptionList/DelateDialog.tsx` | 23B Strict 消债 | 以可擦除类型标注选项恢复弹窗的列表数据和回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/RelateSheetInfo.tsx` | 23C · 关联工作表信息图标 | 入口图标改用共享 `Icon` | 复核关联信息入口与文字对齐 |
+| `src/pages/widgetConfig/widgetSetting/content/ExplainContent.tsx` | 23B Strict 消债 | 以可擦除类型标注字段说明面板的配置和校验回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowList/components/PublishBtn/index.wave23.spec.ts` | 23B · 稳定性十七期 · 工作流发布规格 | 先拒绝发布请求，再成功发布并覆盖业务验证分支 | 复核失败零列表更新，重试成功后仅更新一次 |
+| `src/pages/workflow/WorkflowSettings/Detail/Push/OpenActionContent.tsx` | 23B Strict 消债 | 以可擦除类型标注工作流推送的工作表和视图配置 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowSettings/Detail/Start/DateContent.tsx` | 23B Strict 消债 | 以可擦除类型标注工作流定时起点的应用与配置字段 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/ActionFields/selectToolsFields.tsx` | 23B Strict 消债 | 以可擦除类型标注工作流工具字段的节点数据及下拉值 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/ProcessVariables/index.tsx` | 23A Strict 消债 | 以可擦除类型标注工作流变量的表单值和更新回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowSettings/WebHookCheatSheet/index.wave23.spec.ts` | 23B · 稳定性十七期 · Webhook 字段对照规格 | 覆盖空响应、缺字段、非数组、拒绝和合法空字段表 | 复核错误态可渲染、加载结束和合法空表 |
+| `src/pages/workflow/components/SelectProcess/index.wave23.spec.ts` | 23B · 稳定性十七期 · 跨应用流程竞态规格 | 按 A → B → A 切换，再卸载并完成请求 | 复核仅最新流程写入、切换即时清空和卸载后零回填 |
+| `src/pages/workflow/components/selectVectorKnowledgeDialog/index.tsx` | 23A Strict 消债 | 以可擦除类型标注向量知识选择弹窗的数据和回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/common/ChangeColumn/SortableColumn.tsx` | 23B Strict 消债 | 以可擦除类型标注工作表排序列及滚动引用 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/common/PrintQrBarCode/util.ts` | 23C · 打印画布固定色集中 | 合并画布背景、边框和文字的固定颜色 | 复核打印二维码、条码和文本的输出色值 |
+| `src/pages/worksheet/common/PrintQrBarCode/vectorLabel.ts` | 23C · 矢量标签 PDF 固定色集中 | 复用 PDF 背景与前景常量，保留标签绘制流程 | 复核二维码、条码与文本输出的精确颜色 |
+| `src/pages/worksheet/common/Sheet/QuickFilter/Inputs/RelateRecordOptions.tsx` | 23A Strict 消债 | 以可擦除类型标注关联记录快速筛选项与工作表配置 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/common/Sheet/QuickFilter/PasteDialog.tsx` | 23A Strict 消债 | 以可擦除类型标注快速筛选粘贴弹窗的输入与回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/common/newRecord/AdvancedSettingHandler.tsx` | 23B Strict 消债 | 以可擦除类型标注新建记录的工作表模板与翻译配置 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/components/ChildTable/rowDrag.ts` | 23C · 子表拖拽指示条样式 | 用主色和胶囊圆角令牌绘制拖拽插入位置 | 复核拖拽方向、落点与深浅主题 |
+| `src/pages/worksheet/components/socket/index.less` | 23C · 工作表通知旧样式清理 | 移除零引用规则，保留现有样式导入路径 | 复核通知显示与导入解析 |
+| `src/pages/worksheet/worksheet.less` | 23C · 工作表删除弹窗旧样式清理 | 移除未引用的删除弹窗按钮覆盖 | 复核现用删除入口及危险按钮状态 |
+| `src/pages/worksheetApi/components/Beta/index.tsx` | 23C · 工作表 API Beta 徽标 | 徽标背景使用成功实色令牌 | 复核标识对比度与位置 |
+
 ## 单入口验收与版本回退
 
 1. **Tier 1 验证入口和首屏。** 普通桌面 `/dashboard` 与旧桌面书签最终交付 `index.html`，移动书签跳到 `/mobile/dashboard` 并交付 `mobile.html`。验证默认 `translucent-frost` 的浅色画布 `#edf3f9` 和深色画布 `#0d1117`，同时确认打印和移动宿主清除桌面标记并沿用各自的画布。

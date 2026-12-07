@@ -27,6 +27,10 @@ const StyledPopup = styled(Popup)`
     &:focus {
       border-color: var(--color-primary);
     }
+    &:focus-visible {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+    }
   }
   .renameFooter {
     display: flex;

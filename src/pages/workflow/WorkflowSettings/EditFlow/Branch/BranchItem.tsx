@@ -13,10 +13,16 @@ export interface BranchItemState {
   isMove: boolean;
 }
 
-export default class BranchItem extends Component<any, BranchItemState> {
+interface BranchItemProps {
+  [key: string]: any;
+  index?: number;
+  dispatch?: any;
+}
+
+export default class BranchItem extends Component<BranchItemProps, BranchItemState> {
   declare mounted: boolean | undefined;
 
-  constructor(props) {
+  constructor(props: BranchItem['props']) {
     super(props);
   }
 
@@ -32,7 +38,7 @@ export default class BranchItem extends Component<any, BranchItemState> {
     this.mounted = true;
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: BranchItem['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.index !== prevProps.index && this.state.isMove) {
         setTimeout(() => {
@@ -52,8 +58,8 @@ export default class BranchItem extends Component<any, BranchItemState> {
   /**
    * 渲染内容
    */
-  getValidConditionValues = conditionValues => {
-    return (conditionValues || []).filter(item => {
+  getValidConditionValues = (conditionValues: any) => {
+    return (conditionValues || []).filter((item: any) => {
       return item && (item.controlId || !_.isUndefined(item.value));
     });
   };
@@ -70,11 +76,11 @@ export default class BranchItem extends Component<any, BranchItemState> {
         <div className="flexRow mBottom4 alignItemsCenter">
           <NodeOperate
             {...this.props}
-            updateBranchSort={(processId, nodeId, flowIds) => {
+            updateBranchSort={(processId: string, nodeId: string, flowIds: any) => {
               this.setState({ isMove: true });
               updateBranchSort(processId, nodeId, flowIds);
             }}
-            copyBranchNode={all =>
+            copyBranchNode={(all: any) =>
               this.props.dispatch(
                 addFlowNode(processId, {
                   prveId,
@@ -87,10 +93,10 @@ export default class BranchItem extends Component<any, BranchItemState> {
         </div>
 
         {item.operateCondition.length ? (
-          item.operateCondition.map((conditions, i) => {
+          item.operateCondition.map((conditions: any, i: number) => {
             return (
               <Fragment key={i}>
-                {conditions.map((obj, j: number) => {
+                {conditions.map((obj: any, j: number) => {
                   const isOldCondition =
                     (_.includes([15, 16], obj.filedTypeId) || (obj.filedTypeId === 38 && obj.enumDefault === 2)) &&
                     _.includes(['15', '16', '17', '18'], obj.conditionId);
@@ -138,7 +144,7 @@ export default class BranchItem extends Component<any, BranchItemState> {
   /**
    * 渲染单个条件的值
    */
-  renderSingleValue(item) {
+  renderSingleValue(item: any) {
     if (item.conditionId === '1' || item.conditionId === '3' || item.conditionId === '5' || item.conditionId === '6') {
       return this.renderOrAnd(item, _l('或'));
     }
@@ -157,12 +163,12 @@ export default class BranchItem extends Component<any, BranchItemState> {
   /**
    * 渲染或 或者 且
    */
-  renderOrAnd(item, text?: string | undefined) {
+  renderOrAnd(item: any, text?: string | undefined) {
     const conditionValues = this.getValidConditionValues(item.conditionValues);
 
     return (
       <span>
-        {conditionValues.map((obj, i) => {
+        {conditionValues.map((obj: any, i: number) => {
           return (
             <Fragment key={i}>
               {obj.controlId ? (
@@ -191,7 +197,7 @@ export default class BranchItem extends Component<any, BranchItemState> {
   /**
    * 渲染在范围内  不在范围内
    */
-  renderRange(item) {
+  renderRange(item: any) {
     const conditionValues = this.getValidConditionValues(item);
     const start = conditionValues[0] || {};
     const end = conditionValues[1] || {};

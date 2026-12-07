@@ -13,8 +13,10 @@ import * as actions from '../redux/actions';
 import withoutDisussion from './assets/withoutDisussion.svg';
 import './index.less';
 
-class DiscussList extends Component<any, any> {
-  constructor(props) {
+class DiscussList extends Component<Record<string, any> & { dispatch?: any; onReply?: any }, Record<string, any> & { pageIndex?: any }> {
+  declare actionSheetHandler: { close: () => void } | undefined;
+
+  constructor(props: any) {
     super(props);
     this.state = {
       loading: true,
@@ -35,7 +37,7 @@ class DiscussList extends Component<any, any> {
     this.getSheetDiscussion(1);
   }
   override componentWillUnmount() {
-    this.actionSheetHandler && this.actionSheetHandler.close();
+    this.actionSheetHandler && this.actionSheetHandler!.close();
     this.props.dispatch(actions.emptySheetDiscussion());
   }
   getSheetDiscussion(pageIndex: number, isPullRefreshing = false) {
@@ -67,7 +69,7 @@ class DiscussList extends Component<any, any> {
       ),
     );
   }
-  openActionSheet(discussionId) {
+  openActionSheet(discussionId: any) {
     const { rowId } = this.props;
     const BUTTONS = [{ name: _l('删除评论'), class: 'Red', icon: 'trash', iconClass: 'Font18' }];
     this.actionSheetHandler = ActionSheet.show({
@@ -85,7 +87,7 @@ class DiscussList extends Component<any, any> {
       extra: (
         <div className="flexRow header">
           <span className="Font13">{_l('讨论')}</span>
-          <div className="closeIcon" onClick={() => this.actionSheetHandler.close()}>
+          <div className="closeIcon" onClick={() => this.actionSheetHandler!.close()}>
             <Icon icon="close" />
           </div>
         </div>
@@ -95,11 +97,11 @@ class DiscussList extends Component<any, any> {
           this.props.dispatch(actions.removeSheetDiscussion(discussionId, rowId));
         }
 
-        this.actionSheetHandler.close();
+        this.actionSheetHandler!.close();
       },
     });
   }
-  handleEndReached = event => {
+  handleEndReached = (event: any) => {
     const { target } = event;
     const { loading, isMore } = this.state;
     const isEnd = target.scrollHeight - target.scrollTop <= target.clientHeight;
@@ -119,7 +121,7 @@ class DiscussList extends Component<any, any> {
       accountId,
     });
   };
-  renderItem(item) {
+  renderItem(item: any) {
     return (
       <List.Item
         key={item.discussionId}
@@ -185,7 +187,7 @@ class DiscussList extends Component<any, any> {
         ) : (
           <div className="sheetDiscussList h100" onScroll={this.handleEndReached}>
             <PullToRefreshWrapper onRefresh={this.handlePullToRefresh}>
-              <List>{sheetDiscussions.map(item => this.renderItem(item))}</List>
+              <List>{sheetDiscussions.map((item: any) => this.renderItem(item))}</List>
               {isMore && (
                 <div className="flexRow justifyContentCenter">{loading ? <SpinLoading color="primary" /> : null}</div>
               )}

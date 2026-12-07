@@ -137,13 +137,13 @@ const Wrap = styled.div`
 `;
 
 // 是否可编辑：自定义连接(type=1)始终可编辑，安装连接(type=2)需 info.allowEdit 为 true
-const getCanEdit = props => props.isConnectOwner && (props.connectType === 1 || props.allowEdit);
+const getCanEdit = (props: any) => props.isConnectOwner && (props.connectType === 1 || props.allowEdit);
 
 //连接设置
-function ConnectSet(props) {
+function ConnectSet(props: any) {
   const { updateIntroduce } = props;
   const canEdit = getCanEdit(props);
-  const [{ data1, flowDts, dataCode, loading }, setState] = useSetState({
+  const [{ data1, flowDts, dataCode, loading }, setState] = useSetState<{ data1: ({ id?: string | undefined } & Record<string, any>) | undefined; flowDts: { id?: string | undefined; nextId?: string | undefined; typeId?: string | number | undefined }[]; dataCode: { nextId?: string | undefined; typeId?: string | number | undefined }; loading: boolean }>({
     data1: {},
     flowDts: [],
     dataCode: {},
@@ -164,7 +164,7 @@ function ConnectSet(props) {
     return <LoadDiv />;
   }
 
-  const renderFlowDts = (data, notAuthCode: boolean, index?: number | undefined) => {
+  const renderFlowDts = (data: any, notAuthCode: boolean, index?: number | undefined) => {
     if (data.appType === 30) {
       return null;
     }
@@ -182,7 +182,7 @@ function ConnectSet(props) {
               <ConnectItem
                 {...props}
                 info={{ id: props.id, relationId: props.relationId, relationType: props.relationType }}
-                prveId={data1.id}
+                prveId={data1!.id}
                 id={props.id}
                 node={dataCode}
                 connectType={props.connectType}
@@ -204,7 +204,7 @@ function ConnectSet(props) {
             id={props.id}
             node={data}
             connectType={props.connectType}
-            onChange={v => {
+            onChange={(v: any) => {
               setState({ flowDts: flowDts.map(o => (o.id === data.id ? { ...data, ...v } : o)) });
               props.hasChange();
             }}
@@ -229,7 +229,7 @@ function ConnectSet(props) {
           href={'https://help.mingdao.com/integration/api#enter-parameters'}
           index={index}
           connectType={props.connectType}
-          onChange={v => {
+          onChange={(v: any) => {
             setState({ flowDts: flowDts.map(o => (o.id === data.id ? { ...data, ...v } : o)) });
             props.hasChange();
           }}
@@ -248,7 +248,7 @@ function ConnectSet(props) {
             id={props.id}
             node={data1}
             connectType={props.connectType}
-            onChange={v => {
+            onChange={(v: any) => {
               setState({ data1: { ...data1, ...v } });
               props.hasChange();
             }}

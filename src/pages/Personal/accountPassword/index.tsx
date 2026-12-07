@@ -20,7 +20,17 @@ import googleImg from '../images/google.png';
 import EditPassword from './EditPassword';
 import './index.less';
 
-let accountList =
+interface AccountListItem {
+  key: string;
+  icon?: string;
+  label: string;
+  color?: string;
+  needHide?: boolean;
+  iconIsImage?: boolean;
+  img?: string;
+}
+
+let accountList: AccountListItem[] =
   window.platformENV.isOverseas || window.platformENV.isLocal
     ? [
         { key: 'weiXinBind', icon: 'wechat', color: 'weiBindColor', label: _l('微信') },
@@ -93,8 +103,15 @@ const WORKBINDOPTION = (state: number) => {
   return undefined;
 };
 
-export default class AccountChart extends React.Component<any, any> {
-  constructor(props) {
+interface AccountChartState {
+  [key: string]: any;
+  joinFriendMode?: any;
+  isPrivateMobile?: any;
+  isPrivateEmail?: any;
+}
+
+export default class AccountChart extends React.Component<any, AccountChartState> {
+  constructor(props: AccountChart['props']) {
     super(props);
     this.state = {
       email: '',
@@ -195,7 +212,7 @@ export default class AccountChart extends React.Component<any, any> {
   }
 
   //微信或qq解绑
-  cancelBindAccount(state, type: string) {
+  cancelBindAccount(state: any, type: string) {
     account
       .unBindAccount({
         state: state,
@@ -231,8 +248,8 @@ export default class AccountChart extends React.Component<any, any> {
 
   getWindowPosition(width: number, height: number) {
     return {
-      top: ($(window).height() - height) / 2,
-      left: ($(window).width() - width) / 2,
+      top: ($(window).height()! - height) / 2,
+      left: ($(window).width()! - width) / 2,
     };
   }
 
@@ -261,7 +278,7 @@ export default class AccountChart extends React.Component<any, any> {
     validateFunc({
       title: type === 'email' ? _l('解绑邮箱') : _l('解绑手机号'),
       type,
-      callback: ({ password }) => {
+      callback: ({ password }: { password?: any }) => {
         accountController[type === 'email' ? 'unbindEmail' : 'unbindMobile']({
           password: encrypt(password),
         }).then(data => {
@@ -288,7 +305,7 @@ export default class AccountChart extends React.Component<any, any> {
   }
 
   // common修改
-  sureSettings(settingNum: string, value, successCallback: () => void) {
+  sureSettings(settingNum: string, value: any, successCallback: () => void) {
     accountSetting
       .editAccountSetting({
         settingType: common.settingOptions[settingNum],
@@ -422,7 +439,7 @@ export default class AccountChart extends React.Component<any, any> {
     );
   };
 
-  renderRedDot = (isShow, key: string) => {
+  renderRedDot = (isShow: any, key: string) => {
     return (
       <span
         className={cx('Right textTertiary hoverColorPrimaryLight Hand redDot', { Hidden: !isShow })}
@@ -457,8 +474,19 @@ export default class AccountChart extends React.Component<any, any> {
       editPasswordVisible,
       isNullCredential,
     } = this.state;
-    const mobilePhoneWarnLight = md.global.Account.guideSettings.accountMobilePhone && !mobilePhone;
-    const emailWarnLight = md.global.Account.guideSettings.accountEmail && (!email || !isVerify);
+    const mobilePhoneWarnLight =
+      (
+        md.global.Account.guideSettings as typeof md.global.Account.guideSettings & {
+          accountMobilePhone: (typeof md.global.Account.guideSettings)['accountMobilePhone'];
+        }
+      ).accountMobilePhone && !mobilePhone;
+    const emailWarnLight =
+      (
+        md.global.Account.guideSettings as typeof md.global.Account.guideSettings & {
+          accountEmail: (typeof md.global.Account.guideSettings)['accountEmail'];
+        }
+      ).accountEmail &&
+      (!email || !isVerify);
 
     if (workBind.isBind) {
       const workBindDetail = WORKBINDOPTION(Number(workBind.state)) || {};

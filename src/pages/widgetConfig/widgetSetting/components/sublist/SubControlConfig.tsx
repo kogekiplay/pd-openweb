@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { SETTING_MODE_DISPLAY } from '../../../config/setting';
 import { getAdvanceSetting } from '../../../util/setting';
 import ExplainContent from '../../content/ExplainContent';
@@ -109,7 +110,7 @@ export default function SubControlConfig({
   return (
     <SubControlConfigWrap>
       <div className="backToSupConfig pointer" onClick={backTop}>
-        <i className="icon-arrow-left-border Font18 textSecondary"></i>
+        <Icon icon="arrow-left-border" className="Font18 textSecondary" />
         <span className="Bold">{controlName}</span>
       </div>
       <WidgetIntro {...subListProps} setSettingMode={setSettingMode} />

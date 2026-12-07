@@ -3,7 +3,11 @@ import { shallowEqual } from 'react-redux';
 import { Modal } from 'antd';
 import { Icon } from 'ming-ui';
 import sheetApi from 'src/api/worksheet';
-import EditAppIntro from 'src/pages/PageHeader/AppPkgHeader/AppDetail/EditIntro';
+import retryableComponent from 'src/utils/retryableComponent';
+
+const EditAppIntro = retryableComponent(() =>
+  import(/* webpackChunkName: "worksheet-desc-editor" */ 'src/pages/PageHeader/AppPkgHeader/AppDetail/EditIntro'),
+);
 
 export default class SheetDesc extends Component<any, any> {
   constructor(props) {
@@ -72,36 +76,37 @@ export default class SheetDesc extends Component<any, any> {
         mousePosition={{ x: 139, y: 23 }}
         closeIcon={<Icon icon="close" />}
       >
-        <EditAppIntro
-          title={title}
-          cacheKey={cacheKey}
-          description={desc}
-          resume={resume}
-          permissionType={permissionType}
-          // isEditing={!desc}
-          data={data}
-          remark={remark}
-          isEditing={isEditing}
-          changeSetting={() => {}}
-          changeEditState={setDescIsEditing}
-          onSave={data => {
-            const value = data.description;
-            const resume = data.resume;
-            const remark = data.remark;
-            setDescIsEditing(false);
-            this.setState(
-              {
-                desc: value === null ? this.props.desc : value,
-                resume,
-                remark,
-              },
-              this.handleSave,
-            );
-          }}
-          onCancel={() => {
-            onClose();
-          }}
-        />
+        {visible && (
+          <EditAppIntro
+            title={title}
+            cacheKey={cacheKey}
+            description={desc}
+            resume={resume}
+            permissionType={permissionType}
+            data={data}
+            remark={remark}
+            isEditing={isEditing}
+            changeSetting={() => {}}
+            changeEditState={setDescIsEditing}
+            onSave={data => {
+              const value = data.description;
+              const resume = data.resume;
+              const remark = data.remark;
+              setDescIsEditing(false);
+              this.setState(
+                {
+                  desc: value === null ? this.props.desc : value,
+                  resume,
+                  remark,
+                },
+                this.handleSave,
+              );
+            }}
+            onCancel={() => {
+              onClose();
+            }}
+          />
+        )}
       </Modal>
     );
   }

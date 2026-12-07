@@ -7,9 +7,14 @@ import CreateAIDialog from 'src/pages/worksheet/components/CreateAIDialog';
 import { genBotSessionId } from 'src/utils/agentSession';
 import { pathCompletion } from 'src/utils/common';
 
-export default function CreateAIActionDialog(props) {
+export default function CreateAIActionDialog(props: any) {
   const { worksheetInfo = {}, onCancel, onSuccess } = props;
-  const [{ remark, loadingAIsuggestions, generateLoading, suggestionList }, setState] = useSetState({
+  const [{ remark, loadingAIsuggestions, generateLoading, suggestionList }, setState] = useSetState<{
+    remark?: string;
+    loadingAIsuggestions?: boolean;
+    generateLoading?: boolean;
+    suggestionList: { name: string; description: string; summary: string }[];
+  }>({
     suggestionList: [],
   });
 
@@ -44,7 +49,7 @@ export default function CreateAIActionDialog(props) {
       });
   };
 
-  const handleOk = (params: Record<string, any> = {}) => {
+  const handleOk = (params: { name?: string; remark?: string } = {}) => {
     setState({ generateLoading: true });
     const description = params?.remark || remark;
     agentApi
@@ -107,7 +112,7 @@ export default function CreateAIActionDialog(props) {
       ]}
       // callback 必须显式标类型：只写默认值 `= () => {}` 的话 TS 把它推成 `() => void`，
       // 下面 callback({ ...data }) 就报 TS2554「Expected 0 arguments, but got 1」。
-      updateData={(data, callback: (nextData: object) => void = () => {}) => {
+      updateData={(data: any, callback: (nextData: object) => void = () => {}) => {
         setState({ ...data });
         callback({ ...data });
       }}

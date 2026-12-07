@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Dialog, LoadDiv, ScrollView } from 'ming-ui';
+import { Dialog, Icon, LoadDiv, ScrollView } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import { toEditWidgetPage } from 'src/pages/widgetConfig/util';
 
@@ -142,7 +142,7 @@ export default function DeleteOptionList({
           ) : type === 'checkQuote' && _.isEmpty(dataInfo) ? (
             <Empty>
               <div className="emptyIconWrap">
-                <i className="icon icon-link_record Font50 textTertiary" />
+                <Icon icon="link_record" className="Font50 textTertiary" />
               </div>
               <div className="textTertiary mTop18 Font17">{_l('暂无引用字段')}</div>
             </Empty>

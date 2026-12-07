@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import paymentAjax from 'src/api/payment';
 import PageTableCon from 'src/pages/Admin/components/PageTableCon';
 import { PAY_STATUS } from '../config';
@@ -126,7 +127,7 @@ export default class PaymentDetails extends Component<PaymentDetailsProps, any> 
       <div className="orgManagementWrap">
         <div className="orgManagementHeader">
           <div>
-            <i className="icon-backspace Font22 hoverColorPrimary Hand" onClick={onClose} />
+            <Icon icon="backspace" className="Font22 hoverColorPrimary Hand" onClick={onClose} />
             <span className="Font17 bold mLeft10">{_l('交易明细')}</span>
           </div>
         </div>

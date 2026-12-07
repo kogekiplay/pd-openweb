@@ -55,7 +55,7 @@ const Con = styled.div`
   }
 `;
 
-const ImageCard = ({ data = {}, removeFile }) => {
+const ImageCard = ({ data = {}, removeFile }: any) => {
   const { status, progress, name } = data;
   const file = window.isMingDaoApp ? data : data.file;
   const fileUrl = file?.url;

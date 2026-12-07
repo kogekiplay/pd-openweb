@@ -13,10 +13,10 @@ const gradientShiftDiagonal = keyframes`
   }
 `;
 
-const Wrap = styled.div`
+const Wrap = styled.div<{ $rightOffset: number; $compact: boolean }>`
   position: absolute;
   top: 0;
-  right: ${p => p.$rightOffset}px;
+  right: ${(p: { $rightOffset: number }) => p.$rightOffset}px;
   bottom: 0;
   left: 0;
   z-index: 1;
@@ -63,25 +63,25 @@ const Wrap = styled.div`
   }
 
   .title {
-    margin-top: ${p => (p.$compact ? 20 : 30)}px;
+    margin-top: ${(p: { $compact: boolean }) => (p.$compact ? 20 : 30)}px;
     color: var(--color-text-primary);
-    font-size: ${p => (p.$compact ? 24 : 28)}px;
+    font-size: ${(p: { $compact: boolean }) => (p.$compact ? 24 : 28)}px;
     line-height: 48px;
     font-weight: 500;
   }
 
   .description {
-    margin-top: ${p => (p.$compact ? 0 : 8)}px;
+    margin-top: ${(p: { $compact: boolean }) => (p.$compact ? 0 : 8)}px;
     color: var(--color-text-secondary);
-    font-size: ${p => (p.$compact ? 16 : 20)}px;
-    line-height: ${p => (p.$compact ? 'normal' : '34px')};
+    font-size: ${(p: { $compact: boolean }) => (p.$compact ? 16 : 20)}px;
+    line-height: ${(p: { $compact: boolean }) => (p.$compact ? 'normal' : '34px')};
     font-weight: 500;
   }
 `;
 
 export function useMingoAppBuilderVisible(
   containerRef: React.RefObject<HTMLElement | null>,
-  { disabled = false, onVisibleChange } = {},
+  { disabled = false, onVisibleChange }: { disabled?: boolean | undefined; onVisibleChange?: ((visible: boolean) => void) | undefined } = {},
 ) {
   const [visible, setVisible] = useState(false);
 

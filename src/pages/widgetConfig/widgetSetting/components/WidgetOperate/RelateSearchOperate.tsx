@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import _ from 'lodash';
-import { Checkbox, Dropdown } from 'ming-ui';
+import { Checkbox, Dropdown, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widgetConfig/util/setting';
 import { SheetViewWrap } from '../../../styled';
@@ -78,7 +78,7 @@ export default function RelateSearchOperate(props: {
           >
             <span style={{ marginRight: '4px' }}>{_l('允许导出')}</span>
             <Tooltip placement="bottom" title={_l('勾选后支持在主记录详情中将查询到的可见记录导出为 Excel')}>
-              <i className="icon-help textTertiary Font16"></i>
+              <Icon icon="help" className="textTertiary Font16" />
             </Tooltip>
           </Checkbox>
         </div>

@@ -411,7 +411,7 @@ class AppHome extends React.Component<any, any> {
               >
                 <div className="recordIconWrap mRight10" style={{ backgroundColor: appColor }}>
                   {appIconUrl ? (
-                    <SvgIcon url={appIconUrl} fill="var(--color-white)" size={14} addClassName="mTop5" />
+                    <SvgIcon url={appIconUrl} fill="var(--color-white)" size={14} />
                   ) : (
                     <Icon icon={appIcon} className="Font18" />
                   )}

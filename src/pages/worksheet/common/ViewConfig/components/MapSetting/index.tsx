@@ -243,7 +243,7 @@ export default function MapSetting(props: MapSettingProps) {
               {_l('动态颜色')}
               {tagColorControl && tagColorControl.enumDefault2 !== 1 && (
                 <Tooltip className="mLeft6" title={_l('当前选择的字段未启用颜色')}>
-                  <i className="icon icon-error1 Font16" style={{ color: 'var(--color-warning)' }}></i>
+                  <Icon icon="error1" className="Font16" style={{ color: 'var(--color-warning)' }} />
                 </Tooltip>
               )}
             </div>

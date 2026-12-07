@@ -9,7 +9,13 @@ import VoteItem from './voteItem';
 /**
  * 投票项列表
  */
-class VoteList extends React.Component<any, any> {
+interface VoteListProps {
+  [key: string]: any;
+  voteItem?: any;
+  handleShowResult?: any;
+}
+
+class VoteList extends React.Component<VoteListProps, any> {
   static override propTypes = {
     dispatch: PropTypes.func,
     voteItem: PropTypes.object.isRequired,
@@ -46,7 +52,7 @@ class VoteList extends React.Component<any, any> {
       });
   };
 
-  handleOptionChange = (optionIndex, evt) => {
+  handleOptionChange = (optionIndex: any, evt: any) => {
     let checkedOptions = this.state.checkedOptions;
 
     if (evt.target.checked) {
@@ -56,7 +62,7 @@ class VoteList extends React.Component<any, any> {
           alert(_l('最多可以选择%0项', this.props.voteItem.AvailableNumber));
         } else {
           checkedOptions.push(optionIndex);
-          checkedOptions = _.uniqBy(checkedOptions);
+          checkedOptions = (_.uniqBy as <T>(items: T[]) => T[])(checkedOptions);
         }
       } else {
         // 单选

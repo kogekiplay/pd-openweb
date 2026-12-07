@@ -74,22 +74,24 @@ const FormItem = styled.div`
 
 const locales = { 'zh-Hans': localeZhCn, 'zh-Hant': localeZhTw, en: localeEn, ja: localeJaJp };
 
-function ExportPlugin(props) {
+function ExportPlugin(props: any) {
   const { onClose, pluginId, releaseId, source, onExportSuccess, pluginType } = props;
   const [checkSecretKey, setCheckSecretKey] = useState(false);
-  const [data, setData] = useSetState({});
+  const [data, setData] = useSetState<{ password?: string; projects?: string[]; validityPeriod?: string | undefined }>(
+    {},
+  );
   const [isPwdError, setIsPwdError] = useState(false);
   const [pwdEditing, setPwdEditing] = useState(false);
   const [exporting, setExporting] = useState(false);
   const exportPending = useRef(false);
-  const locale = locales[md.global.Account.lang] || localeEn;
+  const locale = locales[md.global.Account.lang as keyof typeof locales] || localeEn;
 
-  const pluginApi = pluginApiConfig[pluginType];
+  const pluginApi = pluginApiConfig[pluginType as keyof typeof pluginApiConfig];
 
   const onExport = async () => {
     if (exportPending.current) return;
     if (checkSecretKey) {
-      if (!/^[0-9A-Za-z]{8,20}$/.test(data.password)) {
+      if (!/^[0-9A-Za-z]{8,20}$/.test(data.password!)) {
         alert(_l('密码不符合规范'), 3);
         return;
       }
@@ -235,4 +237,4 @@ function ExportPlugin(props) {
   );
 }
 
-export default props => functionWrap(ExportPlugin, { ...props });
+export default (props: any) => functionWrap(ExportPlugin, { ...props });

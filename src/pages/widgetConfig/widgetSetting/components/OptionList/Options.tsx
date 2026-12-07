@@ -87,7 +87,7 @@ const DragItem = styled.div`
       width: 0;
       height: 0;
       border: 4px solid transparent;
-      border-top-color: var(--color-background-primary);
+      border-top-color: var(--color-white);
       &.isLight {
         border-top-color: var(--color-black);
       }
@@ -137,6 +137,10 @@ const DragItem = styled.div`
     border: none;
     outline: none;
     line-height: 37px;
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+      border-radius: var(--radius-xs);
+    }
     &:hover {
       ${props => (props.isFocus ? '' : 'background: var(--color-background-secondary);cursor: pointer;')};
     }

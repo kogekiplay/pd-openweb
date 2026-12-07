@@ -4,8 +4,8 @@ import { Button, Checkbox, ConfigProvider, Input, Modal, Select } from 'antd';
 import { ColorPicker, Icon } from 'ming-ui';
 import { formatNumberFromInput } from 'src/utils/control';
 
-export default class DataBarColor extends Component<any, any> {
-  constructor(props) {
+export default class DataBarColor extends Component<Record<string, any> & { visible?: any; onSave?: any }, any> {
+  constructor(props: any) {
     super(props);
     this.state = {
       min: 0,
@@ -18,7 +18,7 @@ export default class DataBarColor extends Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.visible) {
         const { colorRule } = this.props;
@@ -65,7 +65,7 @@ export default class DataBarColor extends Component<any, any> {
               className="chartInput mRight10"
               placeholder={_l('最小值')}
               onChange={() => {
-                const value = formatNumberFromInput(event.target.value);
+                const value = formatNumberFromInput((event!.target as HTMLInputElement).value);
                 this.setState({ min: value ? value : undefined });
               }}
               onBlur={() => {
@@ -76,7 +76,7 @@ export default class DataBarColor extends Component<any, any> {
             <ColorPicker
               isPopupBody
               value={positiveNumberColor}
-              onChange={value => {
+              onChange={(value: any) => {
                 this.setState({ positiveNumberColor: value });
               }}
             >
@@ -89,7 +89,7 @@ export default class DataBarColor extends Component<any, any> {
             <ColorPicker
               isPopupBody
               value={negativeNumberColor}
-              onChange={value => {
+              onChange={(value: any) => {
                 this.setState({ negativeNumberColor: value });
               }}
             >
@@ -116,7 +116,7 @@ export default class DataBarColor extends Component<any, any> {
               className="chartInput mRight10"
               placeholder={_l('最大值')}
               onChange={() => {
-                const value = formatNumberFromInput(event.target.value);
+                const value = formatNumberFromInput((event!.target as HTMLInputElement).value);
                 this.setState({ max: value ? value : undefined });
               }}
               onBlur={() => {
@@ -144,7 +144,7 @@ export default class DataBarColor extends Component<any, any> {
             <ColorPicker
               isPopupBody
               value={axisColor}
-              onChange={value => {
+              onChange={(value: any) => {
                 this.setState({ axisColor: value });
               }}
             >

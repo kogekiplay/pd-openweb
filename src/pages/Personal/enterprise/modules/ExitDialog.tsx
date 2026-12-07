@@ -1,4 +1,12 @@
 import { Component, Fragment } from 'react';
+
+declare module 'react' {
+  namespace JSX {
+    interface IntrinsicElements {
+      spam: import('react').HTMLAttributes<HTMLElement>;
+    }
+  }
+}
 import { Dialog } from 'ming-ui';
 import { dialogSelectUser } from 'ming-ui/functions';
 import account from 'src/api/account';
@@ -6,8 +14,8 @@ import { navigateTo } from 'src/router/navigateTo';
 import { htmlEncodeReg } from 'src/utils/common';
 import './index.less';
 
-export default class ExitDialog extends Component<any, any> {
-  constructor(props) {
+export default class ExitDialog extends Component<Record<string, any> & { projectId?: any; needTransfer?: any; closeDialog?: any; getData?: any; transferAdminProject?: any; companyName?: any; password?: any }, Record<string, any> & { userInfo?: any }> {
+  constructor(props: any) {
     super(props);
     this.state = {
       userInfo: {},

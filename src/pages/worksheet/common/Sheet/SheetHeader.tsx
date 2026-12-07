@@ -9,7 +9,7 @@ import cx from 'classnames';
 import _, { get } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Icon, RichText } from 'ming-ui';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import SheetDesc from 'worksheet/common/SheetDesc';
 import RightInMotion from 'worksheet/components/Animations/RightInMotion';
@@ -41,6 +41,9 @@ import { getHighAuthSheetSwitchPermit } from 'src/utils/worksheet';
 import { findSheet } from 'src/utils/worksheet';
 
 const BatchOperate = retryableComponent(() => import('worksheet/common/BatchOperate'));
+const SheetDescPreview = retryableComponent(() =>
+  import(/* webpackChunkName: "worksheet-desc-preview" */ 'ming-ui/components/RichText'),
+);
 
 function withRetryableImport<Props extends object>(load: () => Promise<{ default: ComponentType<Props> }>) {
   let cached: ComponentType<Props> | undefined;
@@ -364,7 +367,7 @@ function SheetHeader(props) {
                   className="popoverContent"
                   style={{ maxHeight: (document.body?.clientHeight || window.innerHeight) / 2 }}
                 >
-                  <RichText
+                  <SheetDescPreview
                     data={desc ? getTranslateInfo(appId, null, worksheetId).description || desc || '' : ''}
                     disabled={true}
                   />

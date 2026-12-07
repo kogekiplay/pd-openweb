@@ -437,7 +437,7 @@ export default class RowDragManager {
     indicator.className = 'childTableRowDragIndicator';
     indicator.style.cssText =
       'position:fixed;height:2px;pointer-events:none;z-index:100001;display:none;' +
-      'background:var(--color-primary);border-radius:1px;';
+      'background:var(--color-primary);border-radius:var(--radius-pill);';
     this.indicator = indicator;
     document.body.appendChild(indicator);
   }

@@ -39,13 +39,13 @@ const Wrap = styled.div`
   }
 `;
 
-export default function LingualList(props) {
+export default function LingualList(props: any) {
   const { app, currentLangKey, langs, allLangList } = props;
   const { onGetAppLangs, onChangeLangInfo } = props;
   const [visible, setVisible] = useState(false);
   const [originalLang, setOriginalLang] = useState(null);
 
-  const handleDelete = data => {
+  const handleDelete = (data: any) => {
     Dialog.confirm({
       title: _l('确认是否删除 %0 ?', renderLangName(data)),
       description: _l('删除后无法恢复语言'),
@@ -69,7 +69,7 @@ export default function LingualList(props) {
     });
   };
 
-  const handleSetOriginalLang = value => {
+  const handleSetOriginalLang = (value: any) => {
     homeAppApi
       .editAppOriginalLang({
         appId: app.id,
@@ -83,7 +83,7 @@ export default function LingualList(props) {
       });
   };
 
-  const renderLangName = data => {
+  const renderLangName = (data: any) => {
     const lang = _.find(allLangList, { langCode: data.langCode }) || {};
     return `${lang[currentLangKey]} (${lang.localLang})`;
   };
@@ -101,7 +101,7 @@ export default function LingualList(props) {
     appManagementApi
       .loadRelationLangData({
         appId: app.id,
-        langIds: langs.map(o => o.id),
+        langIds: langs.map((o: any) => o.id),
       })
       .then(res => {
         if (res) {
@@ -113,9 +113,9 @@ export default function LingualList(props) {
       });
   };
 
-  const selectAllLangList = allLangList.filter(item => !_.find(langs, { langCode: item.langCode }));
-  const systemLangList = selectAllLangList.filter(data => data.isSystemLang);
-  const portionLangList = selectAllLangList.filter(data => !data.isSystemLang);
+  const selectAllLangList = allLangList.filter((item: any) => !_.find(langs, { langCode: item.langCode }));
+  const systemLangList = selectAllLangList.filter((data: any) => data.isSystemLang);
+  const portionLangList = selectAllLangList.filter((data: any) => !data.isSystemLang);
 
   return (
     <Wrap className="h100 flexColumn" style={{ padding: 'var(--space-5) 40px' }}>
@@ -153,7 +153,7 @@ export default function LingualList(props) {
         style={{ width: 'max-content', minWidth: 300 }}
         showSearch={{
           filterOption: (searchValue, option) => {
-            const name = renderLangName(_.find(allLangList, { langCode: option.value }));
+            const name = renderLangName(_.find(allLangList, { langCode: option!.value }));
             return searchValue && name ? name.toLowerCase().includes(searchValue.toLowerCase()) : true;
           },
         }}
@@ -166,7 +166,7 @@ export default function LingualList(props) {
           handleSetOriginalLang(value || '');
         }}
       >
-        {systemLangList.concat(portionLangList).map(item => (
+        {systemLangList.concat(portionLangList).map((item: any) => (
           <Select.Option key={item.langCode} value={item.langCode}>
             {renderLangName(item)}
           </Select.Option>
@@ -183,7 +183,7 @@ export default function LingualList(props) {
         </div>
         <div className="content Font14 flex mBottom50">
           {langs.length ? (
-            langs.map(data => (
+            langs.map((data: any) => (
               <div className="flexRow item" key={data.id}>
                 <div className="flex pLeft10 bold langName" onClick={() => onChangeLangInfo(data)}>
                   {renderLangName(data)}

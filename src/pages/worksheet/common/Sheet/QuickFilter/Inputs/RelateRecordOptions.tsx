@@ -16,7 +16,7 @@ const Con = styled.div`
 
 const MAX_COUNT = 20;
 
-export default function RelateRecordOptions(props) {
+export default function RelateRecordOptions(props: any) {
   const {
     selected,
     parentWorksheetId,
@@ -42,7 +42,7 @@ export default function RelateRecordOptions(props) {
       filterControls = getFilter({ control, formData, appId });
     }
 
-    const args = {
+    const args: Parameters<typeof worksheetAjax.getFilterRows>[0] & { relationWorksheetId?: string; controlId?: string } = {
       worksheetId: control.dataSource,
       viewId: control.viewId,
       filterControls: filterControls || [],
@@ -77,7 +77,7 @@ export default function RelateRecordOptions(props) {
       {prefixRecords
         .concat(records)
         .slice(0, MAX_COUNT)
-        .map((record, i) => {
+        .map((record: any, i: number) => {
           const title = record.rowid === 'isEmpty' ? record.name : getTitleTextFromRelateControl(control, record);
           const checked = _.find(selected, { rowid: record.rowid });
           return (
@@ -89,9 +89,9 @@ export default function RelateRecordOptions(props) {
                 if (record.rowid === 'isEmpty') {
                   onChange(selected.length === 1 && selected[0].rowid === 'isEmpty' ? [] : [record]);
                 } else if (_.find(selected, { rowid: record.rowid })) {
-                  onChange(selected.filter(r => r.rowid !== record.rowid && r.rowid !== 'isEmpty'));
+                  onChange(selected.filter((r: any) => r.rowid !== record.rowid && r.rowid !== 'isEmpty'));
                 } else {
-                  onChange(multiple ? _.uniqBy(selected.concat(record).filter(r => r.rowid !== 'isEmpty')) : [record]);
+                  onChange(multiple ? (_.uniqBy as <T>(items: T[]) => T[])(selected.concat(record).filter((r: any) => r.rowid !== 'isEmpty')) : [record]);
                 }
               }}
             >

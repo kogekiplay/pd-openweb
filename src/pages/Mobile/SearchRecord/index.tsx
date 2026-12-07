@@ -255,7 +255,11 @@ class Search extends Component<any, any> {
               <Fragment>
                 <div
                   className="searchSheetRowsWrapper h100 pTop10"
-                  style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))' }}
+                  style={{
+                    paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))',
+                    paddingLeft: 'env(safe-area-inset-left, 0px)',
+                    paddingRight: 'env(safe-area-inset-right, 0px)',
+                  }}
                   onScroll={this.handleEndReached}
                 >
                   {rows.map(row => this.renderRow(row))}

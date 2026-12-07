@@ -487,14 +487,91 @@ const minifyDirectHtmlScripts = (alonePath: string): import('webpack').WebpackPl
             sourceMap: Boolean(map),
           });
           if (minimized.code === undefined) throw new Error(`${name}: no output for ${file}`);
-          compilation.updateAsset(file, typeof minimized.map === 'string' && map
+          const sourceMinimized = typeof minimized.map === 'string' && map
             ? new webpack.sources.SourceMapSource(minimized.code, file, minimized.map, code, map, true)
-            : new webpack.sources.RawSource(minimized.code));
+            : new webpack.sources.RawSource(minimized.code);
+          const runtimeFiles = compilation.namedChunks.get('runtime')?.files;
+          compilation.updateAsset(file, runtimeFiles?.has(file)
+            ? compactRuntimeFilenameTables(minimized.code, sourceMinimized)
+            : sourceMinimized);
         }
       });
     });
   },
 });
+
+function compactRuntimeFilenameTables(code: string, source: import('webpack').sources.Source) {
+  const acorn: typeof import('acorn') = require('acorn');
+  const { gzipSync }: typeof import('node:zlib') = require('node:zlib');
+  type Node = import('acorn').Node & {
+    type: string;
+    name?: string;
+    object?: Node;
+    property?: Node;
+    computed?: boolean;
+    params?: Node[];
+    right?: Node;
+    left?: Node;
+    init?: Node;
+  };
+  const ast = acorn.parse(code, { ecmaVersion: 2022 }) as Node;
+  type TableScope = { kind: 'filename' | 'css-marker'; index: string };
+  const stack: { node: Node; table?: TableScope }[] = [{ node: ast }];
+  const updated = new webpack.sources.ReplaceSource(source);
+  while (stack.length) {
+    const { node, table } = stack.pop()!;
+    if (node.type === 'AssignmentExpression' && node.left?.type === 'MemberExpression' && !node.left.computed &&
+        node.right?.type === 'ArrowFunctionExpression') {
+      const property = node.left.property?.name;
+      const owner = node.left.object;
+      const index = node.right.params?.[0]?.name;
+      if (index && (property === 'u' || property === 'miniCssF') && owner?.type === 'Identifier') {
+        stack.push({ node: node.right, table: { kind: 'filename', index } });
+        continue;
+      }
+      if (index && property === 'miniCss' && owner?.type === 'MemberExpression' && !owner.computed &&
+          owner.property?.name === 'f' && owner.object?.type === 'Identifier') {
+        stack.push({ node: node.right, table: { kind: 'css-marker', index } });
+        continue;
+      }
+    }
+
+    const object = node.type === 'MemberExpression' && node.computed && node.property?.name === table?.index
+      ? node.object
+      : table?.kind === 'css-marker' && node.type === 'VariableDeclarator' ? node.init : undefined;
+    if (table && object?.type === 'ObjectExpression') {
+      const literal = code.slice(object.start, object.end);
+      const items = literal.slice(1, -1).split(',');
+      const values = new Map<number, string>();
+      const entry = table.kind === 'filename'
+        ? /^(\d+(?:e\+?\d+)?):("[\w.-]+"|'[\w.-]+')$/i
+        : /^(\d+(?:e\+?\d+)?):(1)$/i;
+      for (const item of items) {
+        const match = entry.exec(item);
+        if (!match) break;
+        const id = Number(match[1]);
+        if (!Number.isSafeInteger(id) || id < 0 || id >= 20_000 || values.has(id)) break;
+        values.set(id, match[2]);
+      }
+      if (values.size === items.length) {
+        const slots = Math.max(...values.keys()) + 1;
+        // Bound holey arrays and only apply a change that saves transfer bytes.
+        if (values.size * 8 >= slots) {
+          const array = `[${Array.from({ length: slots }, (_, id) => values.get(id) ?? '').join(',')}]`;
+          if (gzipSync(array).byteLength < gzipSync(literal).byteLength) {
+            updated.replace(object.start, object.end - 1, array);
+          }
+        }
+      }
+    }
+    for (const child of Object.values(node)) {
+      for (const value of Array.isArray(child) ? child : [child]) {
+        if (value && typeof value.type === 'string') stack.push({ node: value, table });
+      }
+    }
+  }
+  return updated;
+}
 
 const recheckAvailableModulesAfterSplitChunks: import('webpack').WebpackPluginInstance = {
   apply(compiler) {
@@ -588,6 +665,41 @@ class ShareFactoryChunks {
   }
 }
 
+const mergeChunksWithSameConsumers: import('webpack').WebpackPluginInstance = {
+  apply(compiler) {
+    const name = 'MergeChunksWithSameConsumers';
+    compiler.hooks.thisCompilation.tap(name, compilation => {
+      // ShareFactoryChunks (stage 30) may create new anonymous splits.
+      compilation.hooks.optimizeChunks.tap({ name, stage: 40 }, chunks => {
+        const graph = compilation.chunkGraph;
+        const groupIds = new Map<import('webpack').ChunkGroup, number>();
+        const representatives = new Map<string, import('webpack').Chunk>();
+        for (const chunk of chunks) {
+          if (chunk.name !== undefined || chunk.filenameTemplate !== undefined || chunk.preventIntegration ||
+              chunk.canBeInitial() || chunk.hasRuntime() || graph.getNumberOfEntryModules(chunk)) continue;
+          const modules = [...graph.getChunkModulesIterable(chunk)];
+          if (!modules.length || modules.some(module => {
+            const types = module.getSourceTypes();
+            return types.size !== 1 || !types.has('javascript');
+          })) continue;
+          const consumers = [...chunk.groupsIterable].map(group => {
+            if (!groupIds.has(group)) groupIds.set(group, groupIds.size);
+            return groupIds.get(group)!;
+          }).sort((left, right) => left - right);
+          if (!consumers.length) continue;
+          const key = consumers.join(',');
+          const representative = representatives.get(key);
+          if (!representative) representatives.set(key, chunk);
+          else if (graph.canChunksBeIntegrated(representative, chunk)) {
+            graph.integrateChunks(representative, chunk);
+            compilation.chunks.delete(chunk);
+          }
+        }
+      });
+    });
+  },
+};
+
 // Plugin configurations
 const getPlugins = alonePath => {
   const plugins = [
@@ -621,7 +733,7 @@ const getPlugins = alonePath => {
         }
       }),
     );
-    plugins.push(new ShareFactoryChunks(isMobileBuild));
+    plugins.push(new ShareFactoryChunks(isMobileBuild), mergeChunksWithSameConsumers);
     if (isMobileBuild) plugins.push(trackMobileChunkMembership, verifyMobileRouteChunks);
   }
   if (!alonePath && ENV.isProduction) plugins.push(trackDesktopInitialModules);

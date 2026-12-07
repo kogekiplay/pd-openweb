@@ -2,9 +2,9 @@ import { Fragment, useEffect, useState } from 'react';
 import { CaretRightOutlined } from '@ant-design/icons';
 import { Input } from 'antd';
 import cx from 'classnames';
-import copy from 'src/utils/copyToClipboard';
 import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
+import copy from 'src/utils/copyToClipboard';
 import { HAS_EXPLAIN_CONTROL, NO_DES_WIDGET } from '../../config';
 import { AnimationWrap, SettingItem } from '../../styled';
 import { notExplainDisplay, notWidgetDes } from '../../util';
@@ -13,7 +13,6 @@ import { SectionItem } from '../components/SplitLineConfig/style';
 import WidgetDes from '../components/WidgetDes';
 import WidgetExplain from '../components/WidgetExplain';
 import { SettingCollapseWrap } from './styled';
-
 
 const DISPLAY_TYPES = [
   {
@@ -30,7 +29,7 @@ const DISPLAY_TYPES = [
   },
 ];
 
-const UserContent = props => {
+const UserContent = (props: any) => {
   const { data = {}, onChange } = props;
   const { type, advancedSetting: { showtype, checktype, hinttype = '0' } = {} } = data;
   return (
@@ -67,7 +66,7 @@ const UserContent = props => {
   );
 };
 
-const DevelopContent = ({ data = {}, allControls, onChange }) => {
+const DevelopContent = ({ data = {}, allControls, onChange }: { data?: any; allControls?: any; onChange?: any }) => {
   const { alias = '', remark, controlId } = data;
   const [value, setValue] = useState(alias);
   const [error, setError] = useState(0);
@@ -97,7 +96,7 @@ const DevelopContent = ({ data = {}, allControls, onChange }) => {
             setValue(tempAlias);
             if (
               tempAlias &&
-              (allControls || []).filter(o => o && tempAlias === o.alias && o.controlId !== controlId).length > 0
+              (allControls || []).filter((o: any) => o && tempAlias === o.alias && o.controlId !== controlId).length > 0
             ) {
               setError(1);
             } else if (tempAlias && !/^[a-zA-Z]{1}\w*$/.test(tempAlias)) {
@@ -149,7 +148,7 @@ const DevelopContent = ({ data = {}, allControls, onChange }) => {
   );
 };
 
-const getItems = props => {
+const getItems = (props: any) => {
   const { data } = props;
   const defaultData = [
     {
@@ -171,7 +170,7 @@ const getItems = props => {
   return defaultData;
 };
 
-export default function ExplainContent(props) {
+export default function ExplainContent(props: any) {
   const items = getItems(props);
   const [expandKeys, setExpandKeys] = useState(items.map(i => i.key));
 
@@ -183,9 +182,9 @@ export default function ExplainContent(props) {
     <SettingCollapseWrap
       bordered={false}
       activeKey={expandKeys}
-      expandIcon={({ isActive }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
+      expandIcon={({ isActive }: { isActive?: any }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
       items={items}
-      onChange={value => setExpandKeys(value)}
+      onChange={(value: any) => setExpandKeys(value)}
     />
   );
 }

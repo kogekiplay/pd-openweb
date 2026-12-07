@@ -3,7 +3,7 @@ import { useSetState } from 'react-use';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import styled from 'styled-components';
-import { Menu, MenuItem } from 'ming-ui';
+import { Icon, Menu, MenuItem } from 'ming-ui';
 
 const MenuWrap = styled(Menu)`
   position: relative !important;
@@ -145,7 +145,7 @@ export default function DropOption(props: DropOptionProps) {
         </MenuWrap>
       }
     >
-      <i className="icon icon-expand_more InlineBlock Hand Font16 mLeft10"></i>
+      <Icon icon="expand_more" className="InlineBlock Hand Font16 mLeft10" />
     </Trigger>
   );
 }

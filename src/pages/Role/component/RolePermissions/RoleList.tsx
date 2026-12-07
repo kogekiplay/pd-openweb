@@ -14,16 +14,16 @@ const Wrap = styled.p`
 
 const ROLE_ACTION_MANAGE_MEMBERS = 10;
 
-export default class Con extends React.Component<any, any> {
-  handleSortEnd = list => {
+export default class Con extends React.Component<Record<string, any> & { onChange?: any; handleChangePage?: any; onSelect?: any; onAction?: any }, any> {
+  handleSortEnd = (list: any) => {
     const { handleMoveApp, roleList, isForPortal } = this.props;
-    const sysList = roleList.filter(o => sysRoleType.includes(o.roleType));
+    const sysList = roleList.filter((o: any) => sysRoleType.includes(o.roleType));
     const newList = isForPortal ? list : [...sysList, ...list];
     this.props.onChange({ roleList: newList });
     handleMoveApp && handleMoveApp(newList);
   };
 
-  handleChoose = roleId => {
+  handleChoose = (roleId: string) => {
     // 切换角色前先处理未保存配置，避免外部门户等场景先切到新角色后再保存旧角色。
     this.props.handleChangePage(() => {
       this.props.onSelect(roleId);
@@ -33,7 +33,7 @@ export default class Con extends React.Component<any, any> {
     });
   };
 
-  handleAction = (action, data) => {
+  handleAction = (action: any, data: any) => {
     // “管理角色/管理用户”会离开当前角色配置页，也需要先处理未保存配置；复制、删除等原地操作不拦截。
     if (action.key === ROLE_ACTION_MANAGE_MEMBERS) {
       this.props.handleChangePage(() => {
@@ -47,27 +47,27 @@ export default class Con extends React.Component<any, any> {
 
   override render() {
     const { appId, dataList, roleId, isForPortal, roleList } = this.props;
-    const sysList = roleList.filter(o => sysRoleType.includes(o.roleType));
-    const List = roleList.filter(o => !sysRoleType.includes(o.roleType));
+    const sysList = roleList.filter((o: any) => sysRoleType.includes(o.roleType));
+    const List = roleList.filter((o: any) => !sysRoleType.includes(o.roleType));
 
     return (
       <ul>
         {!isForPortal && sysList.length > 0 && <Wrap>{_l('系统')}</Wrap>}
         {!isForPortal &&
-          sysList.map((o, index) => {
+          sysList.map((o: any, index: number) => {
             // item, dataList, onAction, roleId, onChoose, isForPortal
             return (
               <ItemCon
                 key={index}
                 appId={appId}
                 item={o}
-                onChoose={roleId => {
+                onChoose={(roleId: string) => {
                   this.handleChoose(roleId);
                 }}
                 isForPortal={isForPortal}
                 roleId={roleId}
                 dataList={dataList}
-                onAction={(o, data) => {
+                onAction={(o: any, data: any) => {
                   this.handleAction(o, data);
                 }}
               />
@@ -85,11 +85,11 @@ export default class Con extends React.Component<any, any> {
               <ItemCon
                 {...options}
                 appId={appId}
-                onChoose={roleId => {
+                onChoose={(roleId: string) => {
                   this.handleChoose(roleId);
                 }}
                 dataList={dataList}
-                onAction={(o, data) => {
+                onAction={(o: any, data: any) => {
                   this.handleAction(o, data);
                 }}
                 isForPortal={isForPortal}

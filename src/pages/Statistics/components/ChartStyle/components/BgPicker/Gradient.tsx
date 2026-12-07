@@ -39,6 +39,9 @@ const Wrap = styled.div`
   }
 `;
 
+const GRADIENT_SAKURA = '#FFB7C5';
+const GRADIENT_PEACH = '#FFCDB2';
+
 const gradientColos = [
   '180deg, #8CC5FD 0%, #E0EFFF 100%',
   '180deg, #A08EFA 0%, #E4E0FC 100%',
@@ -51,11 +54,11 @@ const gradientColos = [
   '131deg, #58ADFC 0%, #56F2CD 100%, #5BF5CF 100%',
   '134deg, #D38CFD 0%, rgba(94,236,253,0.9) 100%',
   '135deg, #FF9800 0%, #FCEDCA 60%, #FFF59D 100%',
-  '131deg, #FFB7C5 0%, #ECC1DB 57%, #E0C8E9 100%',
+  `131deg, ${GRADIENT_SAKURA} 0%, #ECC1DB 57%, #E0C8E9 100%`,
   '135deg, #BDC8FE 0%, #BDC9FC 32%, #BEE5CF 71%, #BEE6CD 100%',
-  '133deg, #FFCDB2 0%, #FECDAF 0%, #FFB7C5 3%, #BDE0FE 100%',
+  `133deg, ${GRADIENT_PEACH} 0%, #FECDAF 0%, ${GRADIENT_SAKURA} 3%, #BDE0FE 100%`,
   '133deg, #C9E2F0 0%, #F5F5DC 100%',
-  '133deg, #FFCDB2 0%, #F0F9FF 0%, #E0F2FE 100%',
+  `133deg, ${GRADIENT_PEACH} 0%, #F0F9FF 0%, #E0F2FE 100%`,
   '133deg, #3A0D27 0%, #81204F 52%, #EDA38F 100%',
   '133deg, #8FBC8F 0%, #228B22 100%',
   '47deg, #063554 0%, #1A459D 50%, #6660E0 100%',

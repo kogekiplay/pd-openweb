@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView } from 'ming-ui';
+import { Icon, ScrollView } from 'ming-ui';
 import { addFriendConfirm } from 'ming-ui/functions';
 import user from 'src/api/user';
 import { getAppFeaturesVisible } from 'src/utils/common';
@@ -117,7 +117,7 @@ export default class UserEntryPoint extends React.PureComponent<unknown, UserEnt
           {isFriend && (
             <div className="card noticeContainer">
               <div>
-                <i className="icon-error1 Font56" />
+                <Icon icon="error1" className="Font56" />
               </div>
               <div className="Font18 mTop10">{_l('对方不是您的联系人，无法查看')}</div>
             </div>

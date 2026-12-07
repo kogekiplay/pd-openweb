@@ -6,15 +6,26 @@ import { Button } from 'ming-ui';
 import { browserIsMobile } from 'src/utils/common';
 import { toFixed } from 'src/utils/control';
 
-const DISPLAY_OPTIONS = [
+const DISPLAY_OPTIONS: { title: string; key: string; disabled?: boolean }[] = [
   { title: _l('纬度'), key: 'lat' },
   { title: _l('经度'), key: 'lng' },
   { title: _l('名称'), key: 'name' },
   { title: _l('详细地址'), key: 'address' },
 ];
 
-export default class CustomLocation extends Component<any, any> {
-  constructor(props) {
+interface CustomLocationProps {
+  [key: string]: any;
+  customLocation?: any;
+  onAddressChange?: (address: any) => void;
+}
+
+interface CustomLocationState {
+  [key: string]: any;
+  customLocation?: any;
+}
+
+export default class CustomLocation extends Component<CustomLocationProps, CustomLocationState> {
+  constructor(props: CustomLocation['props']) {
     super(props);
 
     this.state = {
@@ -58,7 +69,7 @@ export default class CustomLocation extends Component<any, any> {
     });
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: CustomLocation['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       // 经纬度不同才赋值，防止name被冲掉
       if (
@@ -94,7 +105,7 @@ export default class CustomLocation extends Component<any, any> {
               <Fragment key={index}>
                 <div className="mBottom4 mTop16 bold textSecondary">{item.title}</div>
                 <Input
-                  disabled={item.disabled}
+                  disabled={item.disabled!}
                   value={customLocation[item.key] || ''}
                   onChange={e =>
                     this.setState({
@@ -124,7 +135,7 @@ export default class CustomLocation extends Component<any, any> {
               fullWidth={true}
               disabled={!(lng && lat)}
               onClick={() => {
-                this.props.onAddressChange({ ...customLocation, lng: toFixed(lng, 6), lat: toFixed(lat, 6) });
+                this.props.onAddressChange!({ ...customLocation, lng: toFixed(lng, 6), lat: toFixed(lat, 6) });
               }}
             >
               {_l('确定')}
@@ -139,7 +150,7 @@ export default class CustomLocation extends Component<any, any> {
             fullWidth={true}
             disabled={!(lng && lat)}
             onClick={() => {
-              this.props.onAddressChange({ ...customLocation, lng: toFixed(lng, 6), lat: toFixed(lat, 6) });
+              this.props.onAddressChange!({ ...customLocation, lng: toFixed(lng, 6), lat: toFixed(lat, 6) });
             }}
           >
             {_l('确定')}

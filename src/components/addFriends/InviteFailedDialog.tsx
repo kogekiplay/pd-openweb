@@ -27,7 +27,7 @@ const UserItemWrap = styled.div`
   }
 `;
 
-function UserItem(props) {
+function UserItem(props: any) {
   const { accountId, avatar, fullname } = props;
   return (
     <UserItemWrap key={accountId}>
@@ -37,7 +37,7 @@ function UserItem(props) {
   );
 }
 
-function InviteFailedDialog(props) {
+function InviteFailedDialog(props: any) {
   const { visible, projectId, inviteTotal, result = {}, onClose = () => {} } = props;
   const {
     existAccountInfos = [],
@@ -53,14 +53,14 @@ function InviteFailedDialog(props) {
     forbidAccountInfos.length +
     failedAccountInfos.length;
 
-  const renderReason = (accountInfos, failedType: string) => {
+  const renderReason = (accountInfos: any, failedType: string) => {
     if (!accountInfos.length) return null;
 
     return (
       <div className="mBottom16">
         <div className="mBottom12 bold">{INVITE_FAILED_REASON[failedType]}</div>
         <div className="users">
-          {accountInfos.map((user, index) => {
+          {accountInfos.map((user: any, index: number) => {
             if (failedType === 'removed') {
               return (
                 <div key={index} className="flexRow">
@@ -77,7 +77,7 @@ function InviteFailedDialog(props) {
                             onClose();
                           }
 
-                          setRemovedAccountInfos(removedAccountInfos.filter(v => v.accountId !== user.accountId));
+                          setRemovedAccountInfos(removedAccountInfos.filter((v: any) => v.accountId !== user.accountId));
                         },
                       })
                     }
@@ -117,4 +117,4 @@ function InviteFailedDialog(props) {
   );
 }
 
-export default props => FunctionWrap(InviteFailedDialog, { ...props });
+export default (props: any) => FunctionWrap(InviteFailedDialog, { ...props });

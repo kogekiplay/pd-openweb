@@ -36,6 +36,12 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
   .mui-datetimerangepicker,
   .indexSideWrap,
   .batchOperateCon,
+  .AppCalendar .fc-popover,
+  .yunFileNav .folderHeader .optionsLayer,
+  .yunFileNav .folderList .folderSetting .settingsLayer,
+  .AppTask .folderSettingsList,
+  .AppTask .taskToolbar .folderOperatorList,
+  .integrationTaskNodeAct,
   .globalSearchPalette,
   .pd-appearance-drawer {
     background: var(--pd-elevated-bg);
@@ -98,24 +104,26 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .ant-select-dropdown,
     .ming.Menu,
     .MenuBox,
-    .addFilterPopup:not(.inEmpty),
     .worksheetFilterRelateCondition .selectBox,
     .mentionsAutocompleteList,
     .mdEmotion,
-    .toolBarWrap,
     .changeColumnWidthPanel,
     .qrHoverPanel,
     .RelateRecordList,
     .userCardSite .cardContentBox,
-    .InboxFilterWrapper,
-    .inboxAppFilterWrapper,
     .cascader-trigger-popup .cascader-content,
-    .mui-datetimerangepicker,
-    .batchOperateCon {
+    .mui-datetimerangepicker {
       background: var(--pd-frost-elevated) !important;
       background-color: var(--pd-frost-elevated) !important;
       -webkit-backdrop-filter: saturate(160%) blur(16px);
       backdrop-filter: saturate(160%) blur(16px);
+      border: 1px solid var(--pd-frost-border) !important;
+    }
+
+    /* 滚动容器禁止本体挂 backdrop-filter，仅保留微透表层与边框 */
+    .inboxAppFilterWrapper {
+      background: var(--pd-frost-elevated) !important;
+      background-color: var(--pd-frost-elevated) !important;
       border: 1px solid var(--pd-frost-border) !important;
     }
 
@@ -148,7 +156,9 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     }
 
     .workSheetFilter:not(.singleFilter),
-    .filterTrigger .pdFilterPanel {
+    .filterTrigger .pdFilterPanel,
+    .batchOperateCon,
+    .toolBarWrap {
       position: relative;
     }
 
@@ -158,6 +168,16 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .ant-popover-container,
     .workSheetFilter:not(.singleFilter),
     .filterTrigger .pdFilterPanel,
+    .addFilterPopup:not(.inEmpty),
+    .toolBarWrap,
+    .InboxFilterWrapper,
+    .batchOperateCon,
+    .AppCalendar .fc-popover,
+    .yunFileNav .folderHeader .optionsLayer,
+    .yunFileNav .folderList .folderSetting .settingsLayer,
+    .AppTask .folderSettingsList,
+    .AppTask .taskToolbar .folderOperatorList,
+    .integrationTaskNodeAct,
     .indexSideWrap,
     .globalSearchPalette,
     .pd-appearance-drawer {
@@ -256,6 +276,12 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .mui-datetimerangepicker,
     .indexSideWrap,
     .batchOperateCon,
+    .AppCalendar .fc-popover,
+    .yunFileNav .folderHeader .optionsLayer,
+    .yunFileNav .folderList .folderSetting .settingsLayer,
+    .AppTask .folderSettingsList,
+    .AppTask .taskToolbar .folderOperatorList,
+    .integrationTaskNodeAct,
     .workSheetNewRecord .newRecordHeader,
     .globalSearchPalette,
     .pd-appearance-drawer {
@@ -282,6 +308,16 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .ant-popover-container::before,
     .workSheetFilter:not(.singleFilter)::before,
     .filterTrigger .pdFilterPanel::before,
+    .addFilterPopup:not(.inEmpty)::before,
+    .toolBarWrap::before,
+    .InboxFilterWrapper::before,
+    .batchOperateCon::before,
+    .AppCalendar .fc-popover::before,
+    .yunFileNav .folderHeader .optionsLayer::before,
+    .yunFileNav .folderList .folderSetting .settingsLayer::before,
+    .AppTask .folderSettingsList::before,
+    .AppTask .taskToolbar .folderOperatorList::before,
+    .integrationTaskNodeAct::before,
     .indexSideWrap::before,
     .globalSearchPalette::before,
     .pd-appearance-drawer::before {

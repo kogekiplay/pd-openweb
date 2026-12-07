@@ -27,7 +27,7 @@ const CascaderCon = styled.div`
     &::after {
       content: '';
       position: absolute;
-      inset: -5px;
+      inset: -6px;
     }
   }
   .rightArrow {
@@ -58,6 +58,14 @@ const CascaderItem = styled.span`
     overflow: hidden;
     margin: 0 var(--space-5) 0 var(--space-2);
     vertical-align: middle;
+  }
+  .icon-close {
+    position: relative;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+    }
   }
 `;
 

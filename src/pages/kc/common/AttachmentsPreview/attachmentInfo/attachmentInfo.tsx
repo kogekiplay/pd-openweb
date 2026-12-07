@@ -14,7 +14,7 @@ import createLinksForMessage from 'src/utils/createLinksForMessage';
 import * as Actions from '../actions/action';
 import { FROM_TYPE } from '../constant/enum';
 
-class attachmentInfo extends React.Component<any, any> {
+class attachmentInfo extends React.Component<Record<string, any> & { attachments?: any; index?: any; extra?: any; visible?: any; fromType?: any; toggleInfo?: any }, any> {
   static override propTypes = {
     attachments: PropTypes.array,
     index: PropTypes.number,
@@ -35,7 +35,7 @@ class attachmentInfo extends React.Component<any, any> {
     showDetailLink: true,
   };
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       this.setState({
         visible: this.props.visible,
@@ -43,7 +43,7 @@ class attachmentInfo extends React.Component<any, any> {
     }
   }
 
-  toggleVisible = flag => {
+  toggleVisible = (flag: any) => {
     this.setState({
       visible: flag,
     });
@@ -188,7 +188,7 @@ class attachmentInfo extends React.Component<any, any> {
   }
 }
 
-function mapStateToProps(state) {
+function mapStateToProps(state: any) {
   return {
     attachments: state.attachments,
     fromType: state.fromType,
@@ -198,7 +198,7 @@ function mapStateToProps(state) {
   };
 }
 
-function mapDispatchToProps(dispatch) {
+function mapDispatchToProps(dispatch: any) {
   return {
     changeIndex: bindActionCreators(Actions.changeIndex, dispatch),
   };

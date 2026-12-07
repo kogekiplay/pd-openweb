@@ -56,10 +56,10 @@ function ErrorInfo(props: ErrorInfoProps) {
   );
 }
 
-function KcShareFolderPreviewContent(props) {
+function KcShareFolderPreviewContent(props: { value: string }) {
   const { value } = props;
   const [loading, setLoading] = useState(false);
-  const [node, setNode] = useState(null);
+  const [node, setNode] = useState<{ name: string; ext: string; originLinkUrl?: string } | null>(null);
   const shareId = value ? _.get(value.match(/\/apps\/kcshareFolder\/(\w+)/), [1]) : '';
 
   useEffect(() => {
@@ -101,10 +101,10 @@ function KcShareFolderPreviewContent(props) {
   );
 }
 
-function KcShareNodePreviewContent(props) {
+function KcShareNodePreviewContent(props: { value: string }) {
   const { value } = props;
   const [loading, setLoading] = useState(false);
-  const [node, setNode] = useState(null);
+  const [node, setNode] = useState<{ name: string; ext: string; originLinkUrl?: string } | null>(null);
   const isUrl = node && node.ext === 'url';
   const shareId = value ? _.get(value.match(/\/apps\/kcshare\/(\w+)/), [1]) : '';
 
@@ -153,7 +153,7 @@ function KcShareNodePreviewContent(props) {
 //   return url;
 // }
 
-function PreviewContentWrap(props) {
+function PreviewContentWrap(props: any) {
   let { value, param, config = {}, info = {} } = props;
   const { reload = false, newTab = false } = config;
 

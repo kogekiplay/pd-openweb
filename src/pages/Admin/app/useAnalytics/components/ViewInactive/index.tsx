@@ -61,7 +61,22 @@ export default function ViewInactive({ projectId }: { projectId?: string; [key: 
       userInfo,
     },
     setState,
-  ] = useSetState({
+  ] = useSetState<{
+    users: any[];
+    dayRange: number;
+    pageIndex: number;
+    pageSize: number;
+    orderBy: number;
+    loading?: boolean;
+    inactiveDialogVisible: boolean;
+    totalCount: number;
+    isFirstInactiveUsers: boolean;
+    queryDate?: string | undefined;
+    exportLoading: boolean;
+    queryStatus?: number;
+    defaultSorter: { sortFiled: string; order: string };
+    userInfo: { accountId?: string | undefined }[];
+  }>({
     users: [],
     dayRange: 0,
     pageIndex: 1,
@@ -82,7 +97,7 @@ export default function ViewInactive({ projectId }: { projectId?: string; [key: 
         dataIndex: 'user',
         title: _l('姓名'),
         className: 'flex minWidth120 pLeft10 pRight5',
-        render: item => {
+        render: (item: any) => {
           const { headImageUrl, name, accountId } = item;
 
           return (
@@ -102,12 +117,12 @@ export default function ViewInactive({ projectId }: { projectId?: string; [key: 
         dataIndex: 'department',
         title: _l('部门'),
         className: 'flex pRight8 overflowHidden pRight5',
-        render: item => {
+        render: (item: any) => {
           const { departments = [] } = item;
           return (
             <div className="ellipsis">
-              <Tooltip placement="bottom" title={departments.map(it => it).join(';')} mouseEnterDelay={0.5}>
-                <span className="ellipsis InlineBlock wMax100 space">{departments.map(it => it).join(';')}</span>
+              <Tooltip placement="bottom" title={departments.map((it: any) => it).join(';')} mouseEnterDelay={0.5}>
+                <span className="ellipsis InlineBlock wMax100 space">{departments.map((it: any) => it).join(';')}</span>
               </Tooltip>
             </div>
           );
@@ -117,12 +132,12 @@ export default function ViewInactive({ projectId }: { projectId?: string; [key: 
         dataIndex: 'job',
         title: _l('职位'),
         className: 'width150 pRight5',
-        render: item => {
+        render: (item: any) => {
           const { jobs = [] } = item;
           return (
             <div className="ellipsis">
-              <Tooltip placement="bottom" title={jobs.map(it => it).join(';')} mouseEnterDelay={0.5}>
-                <span className="ellipsis InlineBlock wMax100 space">{jobs.map(it => it).join(';')}</span>
+              <Tooltip placement="bottom" title={jobs.map((it: any) => it).join(';')} mouseEnterDelay={0.5}>
+                <span className="ellipsis InlineBlock wMax100 space">{jobs.map((it: any) => it).join(';')}</span>
               </Tooltip>
             </div>
           );
@@ -169,7 +184,9 @@ export default function ViewInactive({ projectId }: { projectId?: string; [key: 
       });
   };
 
-  const getInactiveUsers = (params: Record<string, any> = {}) => {
+  const getInactiveUsers = (
+    params: { dayRange?: number; pageIndex?: number; userIds?: (string | undefined)[] } = {},
+  ) => {
     setState({ loading: true });
     appManagementAjax
       .pagedInactiveUsers({
@@ -214,7 +231,7 @@ export default function ViewInactive({ projectId }: { projectId?: string; [key: 
           callback: () => {
             setState({ exportLoading: false });
           },
-        });
+        } as Parameters<typeof downloadFile>[0]);
       },
       onCancel: () => {
         setState({ exportLoading: false });
@@ -318,9 +335,9 @@ export default function ViewInactive({ projectId }: { projectId?: string; [key: 
               placeholder={_l('搜索成员')}
               maxCount={100}
               isAdmin
-              changeData={data => {
+              changeData={(data: any) => {
                 setState({ userInfo: data, pageIndex: 1 });
-                getInactiveUsers({ userIds: data.map(item => item.accountId), pageIndex: 1 });
+                getInactiveUsers({ userIds: data.map((item: any) => item.accountId), pageIndex: 1 });
               }}
             />
             <div className="flex"></div>
@@ -349,16 +366,15 @@ export default function ViewInactive({ projectId }: { projectId?: string; [key: 
                 setState({
                   pageIndex: 1,
                   defaultSorter: { sortFiled, order },
-                  orderBy:
-                    sortFiled === 'lastUseAppTime'
+                  orderBy: (sortFiled === 'lastUseAppTime'
+                    ? order === 'desc'
+                      ? 11
+                      : 10
+                    : sortFiled === 'lastLoginTime'
                       ? order === 'desc'
-                        ? 11
-                        : 10
-                      : sortFiled === 'lastLoginTime'
-                        ? order === 'desc'
-                          ? 21
-                          : 20
-                        : '',
+                        ? 21
+                        : 20
+                      : '') as unknown as number,
                 });
               }}
               total={totalCount}

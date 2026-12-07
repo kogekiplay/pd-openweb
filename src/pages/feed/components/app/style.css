@@ -269,26 +269,6 @@
   /*color: var(--color-text-tertiary);*/
 }
 
-/*加入 任务  日程*/
-.postFooter .moreOperateDiv {
-  position: absolute;
-  width: 100px;
-  display: block;
-  z-index: 20;
-  zoom: 1;
-  padding: 5px 0;
-  background-color: var(--color-background-primary);
-  border: 1px solid var(--color-border-tertiary);
-  border-radius: var(--radius-sm);
-}
-
-.moreOperateDiv li {
-  border: 0 !important;
-  padding: 2px !important;
-  position: relative;
-  list-style-type: none;
-}
-
 .postFooter .postLocation {
   margin-left: var(--space-3);
   text-decoration: none;
@@ -300,22 +280,6 @@
   color: var(--color-text-tertiary);
 }
 
-.moreOperateDiv ul li a:hover {
-  color: var(--color-white);
-}
-
-.moreOperateDiv a {
-  display: block;
-  line-height: 20px;
-  height: 20px;
-  overflow: hidden;
-  text-align: left;
-  padding: 0 var(--space-3);
-  color: var(--color-text-title);
-  font-size: var(--font-xs);
-  text-decoration: none;
-}
-
 .postOperatorList .parent {
   background-image: url(../../images/check_to.gif);
   background-position: 165px center;
@@ -325,18 +289,6 @@
 
 .postOperatorList .parent:hover {
   background-image: url(../../images/check_to2.gif);
-}
-
-.moreOperateDiv_child {
-  background-color: var(--color-background-primary);
-  border: 1px solid var(--color-border-primary);
-  position: absolute;
-  width: 100px;
-  display: block;
-  z-index: 21;
-  zoom: 1;
-  left: 181px;
-  top: 0px;
 }
 
 .postCard .commentAttachments {
@@ -369,11 +321,6 @@
   border-color: var(--color-primary-focus-outer) !important;
 }
 
-.replyButton {
-  width: 90%;
-  margin: 3px 49px;
-}
-
 .postCard .postCommentBox .firstRow {
   display: table;
   width: 100%;
@@ -393,17 +340,6 @@
   height: 30px;
   display: flex;
   align-items: center;
-}
-
-.msgExpandDivclass {
-  font-size: 0px;
-  padding: 3px;
-  position: relative;
-  height: 14px;
-  float: right;
-  right: 2px;
-  bottom: 2px;
-  width: 10px;
 }
 
 .postCard .postCommentBox .secondRow .cb {
@@ -603,21 +539,6 @@
 
 .postMoreIndicator:active {
   background: var(--color-primary-transparent) !important;
-}
-
-.postNewIndicator {
-  background: var(--color-warning-bg) !important;
-  color: var(--color-warning-text);
-}
-
-.postNewIndicator:hover {
-  background: var(--color-warning-bg) !important;
-  box-shadow: inset 0 0 0 1px var(--color-warning-border);
-}
-
-.postNewIndicator:active {
-  background: var(--color-warning-bg) !important;
-  box-shadow: inset 0 0 0 1px var(--color-warning-border);
 }
 
 .postListTitle {

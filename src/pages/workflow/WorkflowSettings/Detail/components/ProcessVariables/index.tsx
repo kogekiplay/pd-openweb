@@ -16,9 +16,9 @@ const getDefaultParameters = () => {
   };
 };
 
-export default props => {
+export default (props: any) => {
   const { updateSource, processVariables } = props;
-  const list = processVariables.filter(item => item.processVariableType === 0);
+  const list = processVariables.filter((item: any) => item.processVariableType === 0);
 
   const addParameters = ({ type, dataSource, controlId }: { controlId?: string; [key: string]: any }) => {
     let defaultParameters = getDefaultParameters();
@@ -27,7 +27,7 @@ export default props => {
     if (!controlId) {
       index = processVariables.length - 1;
     } else {
-      processVariables.forEach((item, i) => {
+      processVariables.forEach((item: any, i: number) => {
         if (item.controlId === controlId) {
           index = i;
         }
@@ -44,16 +44,16 @@ export default props => {
     updateSource({ processVariables });
   };
 
-  const updateControls = (action: string, value, { controlId, type, dataSource }: { controlId?: string; [key: string]: any }, isBlur?: boolean | undefined) => {
-    processVariables.forEach(item => {
+  const updateControls = (action: string, value: any, { controlId, type, dataSource }: { controlId?: string; [key: string]: any }, isBlur?: boolean | undefined) => {
+    processVariables.forEach((item: any) => {
       if (item.controlId === controlId) {
         item[action] =
           isBlur &&
           action === 'controlName' &&
           !!processVariables
-            .filter(o => o.processVariableType === 0)
-            .filter(o => o.dataSource === dataSource)
-            .find(o => value && o[action] === value && o.controlId !== controlId)
+            .filter((o: any) => o.processVariableType === 0)
+            .filter((o: any) => o.dataSource === dataSource)
+            .find((o: any) => value && o[action] === value && o.controlId !== controlId)
             ? value +
               Math.floor(Math.random() * 10000)
                 .toString()
@@ -90,7 +90,7 @@ export default props => {
         <div style={{ width: 56 }} />
       </div>
 
-      {list.map((item, index: number) => {
+      {list.map((item: any, index: number) => {
         if (item.dataSource && (_.find(list, o => o.controlId === item.dataSource) || {}).type === 10000007) {
           return null;
         }
@@ -143,7 +143,7 @@ export default props => {
               icon="trash"
               className="Font16 mLeft10 textSecondary processConfigDel"
               onClick={() => {
-                let objArrayIds = [];
+                let objArrayIds: any[] = [];
 
                 _.remove(processVariables, o => {
                   const isDelete = o.controlId === item.controlId || o.dataSource === item.controlId;

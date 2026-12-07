@@ -28,6 +28,16 @@ function FormLabel({
   widgetStyle = {},
   disabled,
   updateErrorState = () => {},
+}: {
+  from?: any;
+  recordId?: string | undefined;
+  item?: any;
+  errorItems?: any;
+  uniqueErrorItems?: any;
+  loadingItems?: any;
+  widgetStyle?: any;
+  disabled?: any;
+  updateErrorState?: any;
 }) {
   const {
     hinttype = '0',
@@ -40,7 +50,7 @@ function FormLabel({
     required,
   } = item.advancedSetting || {};
 
-  const titleSize = TITLE_SIZE_OPTIONS[titlesize];
+  const titleSize = TITLE_SIZE_OPTIONS[titlesize as keyof typeof TITLE_SIZE_OPTIONS];
   const titleStyle = getTitleStyle(titlestyle);
   const showTitle = _.includes([22, 10010], item.type) ? hidetitle !== '1' && item.controlName : hidetitle !== '1';
   const hintShowAsIcon =
@@ -68,7 +78,7 @@ function FormLabel({
 
   if (currentErrorItem.showError && isEditable) {
     if (currentErrorItem.errorType === FORM_ERROR_TYPE.UNIQUE) {
-      errorMessage = currentErrorItem.errorMessage || FORM_ERROR_TYPE_TEXT.UNIQUE(item);
+      errorMessage = currentErrorItem.errorMessage || (FORM_ERROR_TYPE_TEXT.UNIQUE as (item: unknown) => string)(item);
     } else {
       errorMessage = errorText || currentErrorItem.errorMessage;
     }
@@ -85,7 +95,11 @@ function FormLabel({
         >
           <span>
             {errorMessage}
-            <Icon icon="close" className="mLeft6 Bold delIcon" onClick={() => updateErrorState(false, item.controlId)} />
+            <Icon
+              icon="close"
+              className="mLeft6 Bold delIcon"
+              onClick={() => updateErrorState(false, item.controlId)}
+            />
           </span>
           <i className="customFormErrorArrow" />
         </div>

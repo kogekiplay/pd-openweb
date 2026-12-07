@@ -21,7 +21,8 @@ const FooterWrap = styled.div`
       background-color: var(--color-primary-dark);
     }
     &.disabled {
-      background-color: rgba(73, 127, 251, 0.49);
+      background-color: var(--color-primary-solid);
+      opacity: 0.49;
       border: none;
       line-height: 36px;
       cursor: not-allowed;

@@ -294,6 +294,10 @@ export const SelectFieldsWrap = styled.div`
       &::placeholder {
         color: var(--color-text-placeholder);
       }
+      &:focus-visible {
+        border-bottom-color: var(--color-primary);
+        box-shadow: 0 1px 0 0 var(--color-primary-focus-outer);
+      }
     }
   }
   .fieldsWrap {
@@ -687,6 +691,10 @@ export const DropdownContentWrap = styled(DropdownContent)`
       border: none;
       outline: none;
       padding-left: var(--space-2);
+      &:focus-visible {
+        border-bottom-color: var(--color-primary);
+        box-shadow: 0 1px 0 0 var(--color-primary-focus-outer);
+      }
     }
   }
   .emptyText {

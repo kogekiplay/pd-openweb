@@ -5,7 +5,7 @@ import ajaxRequest from 'src/api/appManagement';
 import knowledgeAjax from 'src/pages/AppSettings/components/Knowledge/api/knowledge';
 import '../SelectUsersFromApp/index.less';
 
-class SelectVectorKnowledge extends Component<any, any> {
+class SelectVectorKnowledge extends Component<Record<string, any> & { companyId?: any; onOk?: any; onCancel?: any }, any> {
   static override propTypes = {
     companyId: PropTypes.string.isRequired,
     appId: PropTypes.string,
@@ -19,7 +19,7 @@ class SelectVectorKnowledge extends Component<any, any> {
     onCancel: () => {},
   };
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
 
     this.state = {
@@ -59,8 +59,8 @@ class SelectVectorKnowledge extends Component<any, any> {
       this.setState({ appList });
 
       if (!selectAppId && appList.length) {
-        this.setState({ selectAppId: appList[0].value });
-        this.getKnowledgeByApp(appList[0].value);
+        this.setState({ selectAppId: appList![0]!.value! });
+        this.getKnowledgeByApp(appList![0]!.value!);
       }
     });
   }
@@ -86,9 +86,9 @@ class SelectVectorKnowledge extends Component<any, any> {
    */
   onOk = () => {
     const { selectAppId, selectKnowledgeIds, appList, knowledgeList } = this.state;
-    const appName = appList.find(item => item.value === selectAppId).label;
-    const list = selectKnowledgeIds.map(id => {
-      const singleRole = knowledgeList.find(item => item.value === id);
+    const appName = appList.find((item: any) => item.value === selectAppId).label;
+    const list = selectKnowledgeIds.map((id: any) => {
+      const singleRole = knowledgeList.find((item: any) => item.value === id);
       return {
         id,
         name: singleRole.label,
@@ -105,7 +105,7 @@ class SelectVectorKnowledge extends Component<any, any> {
   renderContent() {
     const { onCancel } = this.props;
     const { selectAppId, selectKnowledgeIds, appList, knowledgeList } = this.state;
-    const label = selectKnowledgeIds.map(id => knowledgeList.find(item => item.value === id).label);
+    const label = selectKnowledgeIds.map((id: any) => knowledgeList.find((item: any) => item.value === id).label);
 
     return (
       <Fragment>
@@ -174,4 +174,4 @@ class SelectVectorKnowledge extends Component<any, any> {
   }
 }
 
-export default props => FunctionWrap(SelectVectorKnowledge, { ...props });
+export default (props: any) => FunctionWrap(SelectVectorKnowledge, { ...props });

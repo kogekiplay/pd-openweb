@@ -5,6 +5,12 @@ import { reportTypes } from './reportTypes';
 
 export { reportTypes };
 
+const PALETTE_PLUM = '#62446E';
+const PALETTE_CORAL = '#E15652';
+const PALETTE_VIOLET = '#854BA6';
+const PALETTE_MINT = '#59B489';
+const PALETTE_AQUA = '#9CD4C4';
+
 /**
  * 图表颜色集合 (旧的颜色配置)
  */
@@ -119,28 +125,28 @@ export const colorGroup: Record<number, { name: string; value: string[] }> = {
     value: [
       '#DF5447',
       '#E8352E',
-      '#E15652',
+      PALETTE_CORAL,
       '#E4ACA4',
       '#DA5546',
       '#C4514B',
       '#F58C8A',
       '#BC2A28',
       '#F4633A',
-      '#E15652',
+      PALETTE_CORAL,
     ],
   },
   8: {
     name: _l('紫色'),
     value: [
       '#5F3990',
-      '#62446E',
-      '#62446E',
-      '#62446E',
-      '#62446E',
+      PALETTE_PLUM,
+      PALETTE_PLUM,
+      PALETTE_PLUM,
+      PALETTE_PLUM,
       '#B160E1',
       '#B694CE',
-      '#854BA6',
-      '#854BA6',
+      PALETTE_VIOLET,
+      PALETTE_VIOLET,
       '#915FAF',
     ],
   },
@@ -149,20 +155,20 @@ export const colorGroup: Record<number, { name: string; value: string[] }> = {
     value: [
       '#228569',
       '#01AC84',
-      '#59B489',
+      PALETTE_MINT,
       '#96D2B7',
       '#A3E1C1',
       '#4CAF93',
       '#2A9762',
       '#326B4F',
-      '#59B489',
-      '#9CD4C4',
+      PALETTE_MINT,
+      PALETTE_AQUA,
     ],
   },
   10: {
     name: _l('橙色'),
     value: [
-      '#9CD4C4',
+      PALETTE_AQUA,
       '#ED9C34',
       '#EFB661',
       '#EF9702',

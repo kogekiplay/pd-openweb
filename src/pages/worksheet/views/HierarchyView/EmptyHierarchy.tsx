@@ -2,7 +2,7 @@ import { useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Input } from 'ming-ui';
+import { Icon, Input } from 'ming-ui';
 
 interface EmptyHierarchyProps {
   allowAdd?: boolean;
@@ -86,7 +86,7 @@ export default function EmptyHierarchy({ allowAdd, onAdd, layersName, updateLaye
 
       {!(_.get(window, 'shareState.isPublicView') || _.get(window, 'shareState.isPublicPage')) && (
         <div onClick={onAdd} className={cx('addWrap', { allowAdd })}>
-          <i className="icon-add"></i>
+          <Icon icon="add" />
           <span>{allowAdd ? _l('添加记录') : _l('暂无记录')}</span>
         </div>
       )}

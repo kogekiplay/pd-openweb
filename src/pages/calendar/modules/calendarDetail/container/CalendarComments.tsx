@@ -3,10 +3,22 @@ import cx from 'classnames';
 import FileList from 'src/components/comment/FileList';
 import { CalendarCommentList } from '../components';
 
-export default class CalendarComments extends Component<any, any> {
+interface CalendarCommentsProps {
+  [key: string]: any;
+  calendar?: any;
+  listRef?: any;
+}
+
+interface CalendarCommentsState {
+  [key: string]: any;
+  activeTab: string;
+}
+
+export default class CalendarComments extends Component<CalendarCommentsProps, CalendarCommentsState> {
+  declare commentList: { updatePageIndex(reset: boolean): void };
   declare tab: HTMLUListElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: CalendarComments['props']) {
     super(props);
     this.state = {
       activeTab: 'topic',
@@ -14,7 +26,7 @@ export default class CalendarComments extends Component<any, any> {
   }
 
   override componentDidMount() {
-    const $tab = $(this.tab);
+    const $tab = $(this.tab!);
     const $bottomLine = $tab.find('.bottomLine');
     $tab.find('li').hover(
       function (this: HTMLElement) {
@@ -50,7 +62,7 @@ export default class CalendarComments extends Component<any, any> {
     );
   }
 
-  handleTabClick(item) {
+  handleTabClick(item: any) {
     if (item.id === 'topic' && this.state.activeTab === 'topic') {
       this.commentList.updatePageIndex(true);
     }
@@ -60,7 +72,7 @@ export default class CalendarComments extends Component<any, any> {
     });
   }
 
-  listRef = ref => {
+  listRef = (ref: any) => {
     this.props.listRef(ref);
     this.commentList = ref;
   };

@@ -22,21 +22,21 @@ const BatchAddContent = styled.div`
   }
 `;
 
-export default function BatchAdd({ data, options, onOk, ...rest }) {
+export default function BatchAdd({ data, options, onOk, ...rest }: any) {
   const { controlId } = data;
   const [value, setValue] = useState('');
   const isSaved = !controlId || (controlId && !controlId.includes('-'));
-  const noDelOptions = options.filter(i => !i.isDeleted);
+  const noDelOptions = options.filter((i: any) => !i.isDeleted);
 
   useEffect(() => {
     if (!isSaved) {
-      setValue(noDelOptions.map(i => i.value).join('\n'));
+      setValue(noDelOptions.map((i: any) => i.value).join('\n'));
     } else {
       setValue('');
     }
   }, []);
 
-  const addOptions = _.uniqBy(value.split(/\n/).filter(_.identity));
+  const addOptions = (_.uniqBy as (items: string[]) => string[])(value.split(/\n/).filter(_.identity));
   const filterAddOptions = isSaved ? addOptions.filter(a => !_.find(noDelOptions, o => o.value === a)) : addOptions;
   const totalNum = isSaved ? filterAddOptions.length + noDelOptions.length : addOptions.length;
   // 没有新增、超过数量上限、与显示列重复
@@ -50,13 +50,13 @@ export default function BatchAdd({ data, options, onOk, ...rest }) {
       title={_l('批量添加')}
       okDisabled={okDisabled}
       onOk={() => {
-        let newOptions = isSaved ? [].concat(options) : [];
+        let newOptions: { key: string; value: string; isDeleted: boolean; checked?: boolean; color?: string | undefined; index?: number }[] = isSaved ? ([] as typeof newOptions).concat(options) : [];
 
         filterAddOptions.forEach(a => {
           const deleteIndex = _.findIndex(newOptions, o => o.value === a && o.isDeleted);
 
           if (deleteIndex > -1) {
-            newOptions[deleteIndex].isDeleted = false;
+            newOptions[deleteIndex]!.isDeleted = false;
           } else {
             newOptions.push({
               key: uuidv4(),

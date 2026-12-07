@@ -16,8 +16,18 @@ export default ({
   renderConditionBtn,
   triggerConditionHeader,
   relationId,
+}: {
+  data?: any;
+  switchWorksheet?: any;
+  updateSource?: any;
+  processId?: string | undefined;
+  selectNodeId?: any;
+  companyId?: any;
+  renderConditionBtn?: any;
+  triggerConditionHeader?: any;
+  relationId?: any;
 }) => {
-  const renderTitle = item => {
+  const renderTitle = (item: any) => {
     if (!item) {
       return (
         <Tooltip title={`ID：${data.assignFieldId}`}>
@@ -34,17 +44,17 @@ export default ({
     );
   };
 
-  const appList = data.appList.map(item => {
+  const appList = data.appList.map((item: any) => {
     return {
       text: item.name,
       value: item.id,
       className: item.id === data.appId ? 'colorPrimary' : '',
     };
   });
-  const getList = selectId =>
+  const getList = (selectId: any) =>
     data.controls
-      .filter(o => o.type === 15 || o.type === 16)
-      .map(item => {
+      .filter((o: any) => o.type === 15 || o.type === 16)
+      .map((item: any) => {
         return {
           text: renderTitle(item),
           value: item.controlId,

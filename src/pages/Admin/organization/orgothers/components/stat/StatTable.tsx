@@ -187,7 +187,22 @@ const SORT_TYPES = {
   DESC: 0,
 };
 
-export default class StatTable extends React.Component<any, any> {
+declare module 'react' {
+  interface ThHTMLAttributes<T> {
+    width?: string | number | undefined;
+  }
+}
+
+interface StatTableProps {
+  reportType?: number | undefined;
+  startDate?: string | undefined;
+  endDate?: string | undefined;
+  projectId?: string | null | undefined;
+  [key: string]: any;
+}
+
+export default class StatTable extends (React.Component as unknown as { new (): React.Component<StatTableProps, any>; propTypes?: object }) {
+  declare promise: ApiResult;
   static REPOREPORT_TYPES = REPOREPORT_TYPES;
 
   static override propTypes = {
@@ -215,7 +230,7 @@ export default class StatTable extends React.Component<any, any> {
     this.fetchData();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: StatTableProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (
         prevProps.reportType !== this.props.reportType ||
@@ -248,10 +263,10 @@ export default class StatTable extends React.Component<any, any> {
     this.fetchData();
   };
 
-  fetchData(nextState?) {
+  fetchData(nextState?: { pageIndex: number; pageSize: number; sortField: number; sortType: number }) {
     const { startDate, endDate, projectId, reportType } = this.props;
     const { pageIndex, pageSize, sortField, sortType } = nextState || this.state;
-    const params = {
+    const params: ApiArgs & { postReportType?: number | undefined } = {
       startDate,
       endDate,
       pageIndex,
@@ -281,10 +296,10 @@ export default class StatTable extends React.Component<any, any> {
         break;
     }
 
-    this.promise = requestFunc(params);
+    this.promise = requestFunc!(params);
 
     this.promise
-      .then(data => {
+      .then((data: { list: any[]; allCount: number } | undefined) => {
         if (data) {
           this.setState({
             list: data.list,
@@ -295,7 +310,7 @@ export default class StatTable extends React.Component<any, any> {
           throw new Error();
         }
       })
-      .catch(({ errorCode } = {}) => {
+      .catch(({ errorCode }: { errorCode?: number } = {}) => {
         if (errorCode !== 1) {
           alert(_l('获取列表失败'), 2);
           this.setState({
@@ -307,7 +322,7 @@ export default class StatTable extends React.Component<any, any> {
 
   renderCol() {
     const { reportType } = this.props;
-    const fields = SORT_FILEDS[reportType];
+    const fields = SORT_FILEDS[reportType as keyof typeof SORT_FILEDS];
     return (
       <colgroup>
         <col width="5%" />
@@ -321,7 +336,7 @@ export default class StatTable extends React.Component<any, any> {
   renderThead() {
     const { reportType } = this.props;
     const { sortType, sortField } = this.state;
-    const fields = SORT_FILEDS[reportType];
+    const fields = SORT_FILEDS[reportType as keyof typeof SORT_FILEDS];
     return (
       <tr>
         <th width={'5%'} />
@@ -361,7 +376,7 @@ export default class StatTable extends React.Component<any, any> {
     );
   }
 
-  renderTds(item, index: number) {
+  renderTds(item: any, index: number) {
     const { reportType, projectId } = this.props;
     const { user: { accountId, fullname, department, userId } = {} } = item;
 
@@ -370,7 +385,7 @@ export default class StatTable extends React.Component<any, any> {
         <React.Fragment>
           <td className="pLeft10">{index + 1}</td>
           <td className="overflow_ellipsis wMax100">
-            <UserName projectId={projectId} user={{ accountId, userName: fullname }} />
+            <UserName projectId={projectId as string | undefined} user={{ accountId, userName: fullname }} />
           </td>
           <td>
             <div>{department}</div>
@@ -389,7 +404,7 @@ export default class StatTable extends React.Component<any, any> {
         <React.Fragment>
           <td className="pLeft10">{index + 1}</td>
           <td className="overflow_ellipsis wMax100">
-            <UserName projectId={projectId} user={{ accountId, userName: fullname }} />
+            <UserName projectId={projectId as string | undefined} user={{ accountId, userName: fullname }} />
           </td>
           <td>{department}</td>
           <td className="overflow_ellipsis wMax100">
@@ -411,7 +426,7 @@ export default class StatTable extends React.Component<any, any> {
             </a>
           </td>
           <td className="overflow_ellipsis wMax100">
-            <UserName projectId={projectId} user={{ accountId: createUser.accountId, userName: createUser.fullname }} />
+            <UserName projectId={projectId as string | undefined} user={{ accountId: createUser.accountId, userName: createUser.fullname }} />
           </td>
           <td className="TxtCenter">{item.numFollower}</td>
           <td className="TxtCenter">{item.postCount}</td>
@@ -423,7 +438,7 @@ export default class StatTable extends React.Component<any, any> {
       return (
         <React.Fragment>
           <td className="pLeft10">{index + 1}</td>
-          <td>{!userId ? fullname : <UserName projectId={projectId} user={{ accountId, userName: fullname }} />}</td>
+          <td>{!userId ? fullname : <UserName projectId={projectId as string | undefined} user={{ accountId, userName: fullname }} />}</td>
           <td>{department}</td>
           <td>
             <a
@@ -444,7 +459,7 @@ export default class StatTable extends React.Component<any, any> {
   override render() {
     const { isLoading, list, allCount, pageSize, pageIndex } = this.state;
     const { reportType } = this.props;
-    const fields = SORT_FILEDS[reportType];
+    const fields = SORT_FILEDS[reportType as keyof typeof SORT_FILEDS];
     return (
       <div className="statTable">
         <table className="borderColorPrimary w100" cellSpacing="0">
@@ -468,7 +483,7 @@ export default class StatTable extends React.Component<any, any> {
                   })
                 ) : (
                   <tr className="TxtCenter">
-                    <td colSpan={fields.length + 1} className="pTop30">
+                    <td colSpan={fields!.length + 1} className="pTop30">
                       <span>{_l('暂无数据')}</span>
                     </td>
                   </tr>

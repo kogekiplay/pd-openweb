@@ -298,7 +298,7 @@ export default class Card extends Component<any, any> {
       <div className="mobileProcessCardFooter valignWrapper">
         <div className="stateWrapper valignWrapper flex overflow_ellipsis">
           <div className="appIcon" style={{ backgroundColor: app.iconColor }}>
-            <SvgIcon url={app.iconUrl} fill="var(--color-white)" size={16} addClassName="mTop4" />
+            <SvgIcon url={app.iconUrl} fill="var(--color-white)" size={16} className="flexRow alignItemsCenter" />
           </div>
           <div className="flexRow textSecondary flex valignWrapper">
             <span className="appName overflow_ellipsis">{app.name}</span>

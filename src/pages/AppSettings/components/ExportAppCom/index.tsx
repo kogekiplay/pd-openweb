@@ -10,8 +10,14 @@ import AppSettingHeader from '../AppSettingHeader';
 import EmptyStatus from '../EmptyStatus';
 import './index.less';
 
-export default class ExportAppCom extends Component<any, any> {
-  constructor(props) {
+interface ExportAppComState {
+  [key: string]: any;
+  records?: any;
+  pageIndex: number;
+}
+
+export default class ExportAppCom extends Component<any, ExportAppComState> {
+  constructor(props: ExportAppCom['props']) {
     super(props);
     this.state = {
       exportAppVisible: false,
@@ -57,7 +63,7 @@ export default class ExportAppCom extends Component<any, any> {
     });
   };
 
-  getPassword = (id, passwordType) => {
+  getPassword = (id: any, passwordType: any) => {
     const { appId } = this.props;
     const { records } = this.state;
 
@@ -69,7 +75,7 @@ export default class ExportAppCom extends Component<any, any> {
       })
       .then(res => {
         this.setState({
-          records: records.map(v => {
+          records: records.map((v: any) => {
             if (v.id === id) {
               return { ...v, [passwordType]: res, [`show_${passwordType}`]: true };
             }
@@ -80,12 +86,12 @@ export default class ExportAppCom extends Component<any, any> {
       });
   };
 
-  checkPassword = ({ id, passwordType, password }) => {
+  checkPassword = ({ id, passwordType, password }: { id?: any; passwordType?: any; password?: any }) => {
     const { records = [] } = this.state;
 
     if (password) {
       this.setState({
-        records: records.map(o => {
+        records: records.map((o: any) => {
           if (o.id === id) {
             o[`show_${passwordType}`] = !o[`show_${passwordType}`];
           }
@@ -98,7 +104,7 @@ export default class ExportAppCom extends Component<any, any> {
     }
   };
 
-  renderPassword = (item, passwordType: string) => {
+  renderPassword = (item: any, passwordType: string) => {
     const {
       id,
       hasExportPassword,
@@ -191,9 +197,11 @@ export default class ExportAppCom extends Component<any, any> {
                 />
               ) : (
                 <ScrollView className="h100" onScrollEnd={this.onScrollEnd}>
-                  {records.map((item, index) => {
+                  {records.map((item: any, index: number) => {
                     const { operator = {}, createTime, apps = [], downLoadUrl } = item;
-                    const appNames = apps.map((v, i) => (i < apps.length - 1 ? v.appName + ';' : v.appName)).join('');
+                    const appNames = apps
+                      .map((v: any, i: number) => (i < apps.length - 1 ? v.appName + ';' : v.appName))
+                      .join('');
                     return (
                       <div key={index} className="row flexRow">
                         <div className="operator flexRow">

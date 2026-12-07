@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 
 const SideWrap = styled.div`
   position: fixed;
@@ -68,7 +69,7 @@ export default function sideWrap({ isMask = true, className, children, headerTex
       <div className="sideContentWrap">
         <header>
           <div className="flexRow alignItemsCenter">{headerText}</div>
-          <i className="icon-close Font22" onClick={onClose}></i>
+          <Icon icon="close" className="Font22" onClick={onClose} />
         </header>
         <div className="sideContent">{children}</div>
       </div>

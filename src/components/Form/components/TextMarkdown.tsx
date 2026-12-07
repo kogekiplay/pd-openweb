@@ -15,8 +15,7 @@ const TextMarkdownWrap = styled.div`
   min-height: ${props => `${props.minHeight}px`};
   height: auto;
   ${props => (props.maxHeight ? `max-height: ${props.maxHeight}px` : '')};
-  background: ${props =>
-    props.disabled ? 'transparent' : 'var(--color-background-input)'} !important;
+  background: ${props => (props.disabled ? 'transparent' : 'var(--color-background-input)')} !important;
 
   .vditor {
     .vditor-reset {
@@ -50,7 +49,7 @@ const TextMarkdownWrap = styled.div`
   }
 `;
 
-export default function TextMarkdown(props) {
+export default function TextMarkdown(props: any) {
   const {
     hint = '',
     value = '',
@@ -70,7 +69,7 @@ export default function TextMarkdown(props) {
     originValue: '',
     visible: false,
   });
-  const markdownRef = useRef(null);
+  const markdownRef = useRef<{ blur(): void } | null>(null);
 
   const isMobile = browserIsMobile();
   const minHeight = isMobile ? 90 : Number(advancedSetting.minheight || '90');
@@ -115,7 +114,7 @@ export default function TextMarkdown(props) {
     };
   };
 
-  const handleFocus = value => {
+  const handleFocus = (value: any) => {
     setState({ originValue: value, isEditing: true });
 
     if (_.isFunction(props.triggerCustomEvent)) {
@@ -123,16 +122,16 @@ export default function TextMarkdown(props) {
     }
   };
 
-  const handleChange = value => {
+  const handleChange = (value: any) => {
     onChange(value);
   };
 
-  const handleBlur = newValue => {
+  const handleBlur = (newValue: any) => {
     setState({ isEditing: false });
     onBlur(originValue, newValue);
   };
 
-  const handleFullScreen = e => {
+  const handleFullScreen = (e: any) => {
     e.preventDefault();
     setState({ visible: true });
   };
@@ -156,7 +155,7 @@ export default function TextMarkdown(props) {
       )}
       <MdMarkdown
         {...getCommonProps()}
-        registerRef={ref => {
+        registerRef={(ref: any) => {
           markdownRef.current = ref;
         }}
         hideToolbar={true}
