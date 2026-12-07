@@ -127,6 +127,10 @@ html[data-pd-desktop='1'][data-pd-motion='reduced'] {
   --pd-duration-slow: 0ms;
   scroll-behavior: auto;
 
+  // 严禁对 .ant-modal / .ant-modal-mask 设置 animation: none !important：
+  // Antd 6 CSSMotion 依赖 animationend 解除 .ant-zoom-appear / .ant-fade-appear 隐藏类，
+  // 强杀 animation 会吞掉 animationend 导致弹窗透明假死；弹窗动效改由 ConfigProvider token.motion: false
+  // 与 MdModal transitionName/maskTransitionName: '' 从框架层关闭。
   .mui-dialog-container > .mui-dialog-mask,
   .mui-dialog-container > .mui-dialog-scroll-container > .mui-dialog-dialog,
   .pd-shimmer,
@@ -134,14 +138,15 @@ html[data-pd-desktop='1'][data-pd-motion='reduced'] {
   .MdLoader,
   .MdLoader-circular,
   .MdLoader-path,
-  .ant-modal,
-  .ant-modal-mask,
-  .mdModal .ant-modal-container,
   .guidanceCircle,
   .guidanceInfo,
   .ming.Switch,
   .ming.Switch .dot {
     animation: none !important;
+    transition: none !important;
+  }
+
+  .mdModal .ant-modal-container {
     transition: none !important;
   }
 }
@@ -180,6 +185,7 @@ html[data-pd-desktop='1'][data-pd-skin-switching='1'] {
     --pd-duration-slow: 0ms;
     scroll-behavior: auto;
 
+    // 同上：禁止对 .ant-modal / .ant-modal-mask 设 animation: none !important
     .mui-dialog-container > .mui-dialog-mask,
     .mui-dialog-container > .mui-dialog-scroll-container > .mui-dialog-dialog,
     .pd-shimmer,
@@ -187,14 +193,15 @@ html[data-pd-desktop='1'][data-pd-skin-switching='1'] {
     .MdLoader,
     .MdLoader-circular,
     .MdLoader-path,
-    .ant-modal,
-    .ant-modal-mask,
-    .mdModal .ant-modal-container,
     .guidanceCircle,
     .guidanceInfo,
     .ming.Switch,
     .ming.Switch .dot {
       animation: none !important;
+      transition: none !important;
+    }
+
+    .mdModal .ant-modal-container {
       transition: none !important;
     }
   }

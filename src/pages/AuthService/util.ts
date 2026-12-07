@@ -198,15 +198,15 @@ export const getDefaultCountry = () => {
   return window.localStorage.getItem('DefaultCountry') || _.get(md, 'global.Config.DefaultRegion') || 'cn';
 };
 
-export const getAccountTypes = (isLogin?: boolean) => {
-  const { enableMobilePhoneRegister, enableEmailRegister, hideRegister } = _.get(md, 'global.SysSettings');
+export const getAccountTypes = (_isLogin?: boolean) => {
+  const allowMobile = ['1', 'true'].includes(String(getRequest()['allowMobile'] || '').toLowerCase());
+  if (allowMobile) return 'emailOrTel';
 
-  //登录 ｜ 关闭了注册
-  if (isLogin || hideRegister) {
-    return 'emailOrTel';
-  }
+  const { enableMobilePhoneRegister, enableEmailRegister } = _.get(md, 'global.SysSettings') || {};
 
-  return enableMobilePhoneRegister && enableEmailRegister ? 'emailOrTel' : enableEmailRegister ? 'email' : 'tel';
+  if (enableEmailRegister && !enableMobilePhoneRegister) return 'email';
+  if (enableMobilePhoneRegister && !enableEmailRegister) return 'tel';
+  return 'emailOrTel';
 };
 
 //下载的地址，登录后关闭
@@ -252,12 +252,13 @@ export const validation = ({ isForSendCode, keys = [], type, info }) => {
   } = info;
   let isRight = true;
   let warnList = [];
+  const isEmailOnly = keys.includes('email') && !keys.includes('tel');
 
-  if (keys.includes('emailOrTel') || keys.includes('tel') || keys.includes('email')) {
+  if (keys.includes('emailOrTel') || keys.includes('tel') || isEmailOnly) {
     if (emailOrTel.replace(/\s*/g, '')) {
-      //手机号或者邮箱 不为空
-      const iti = initIntlTelInput();
-      iti.setNumber(emailOrTel);
+      if (!isEmailOnly) {
+        initIntlTelInput().setNumber(emailOrTel);
+      }
       //邮箱验证
       const isEmailRule = emailOrTel => {
         const emailReg =
@@ -279,7 +280,7 @@ export const validation = ({ isForSendCode, keys = [], type, info }) => {
 
       if (keys.includes('tel')) {
         isTelRule();
-      } else if (keys.includes('email')) {
+      } else if (isEmailOnly) {
         isEmailRule(emailOrTel);
       } else {
         if (isTel(emailOrTel)) {
@@ -294,7 +295,7 @@ export const validation = ({ isForSendCode, keys = [], type, info }) => {
       if (keys.includes('tel')) {
         warnList.push({ tipDom: 'inputAccount', warnTxt: _l('手机号不能为空') });
         isRight = false;
-      } else if (keys.includes('email')) {
+      } else if (isEmailOnly) {
         warnList.push({ tipDom: 'inputAccount', warnTxt: _l('邮箱不能为空') });
         isRight = false;
       } else {
@@ -312,6 +313,7 @@ export const validation = ({ isForSendCode, keys = [], type, info }) => {
   }
 
   if (
+    !isEmailOnly &&
     isForSendCode &&
     ['invite', 'register'].includes(type) &&
     isTel(emailOrTel) &&

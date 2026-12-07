@@ -43,9 +43,18 @@ const MdModal = target.exports.default;
 assert.ok(MdModal);
 
 const attributes = new Map<string, string>();
+let systemReducedMotion = false;
 Object.defineProperties(globalThis, {
   document: { value: { documentElement: { getAttribute: (name: string) => attributes.get(name) ?? null } } },
   localStorage: { value: { getItem: () => null } },
+  window: {
+    configurable: true,
+    value: {
+      matchMedia: (query: string) => ({
+        matches: query === '(prefers-reduced-motion: reduce)' && systemReducedMotion,
+      }),
+    },
+  },
 });
 
 function render(props: MdModalProps = {}, renderer: import('./IconRendererContext').IconRenderer | null = null) {
@@ -89,16 +98,40 @@ assert.doesNotMatch(modern.markup, /display:inline-block/);
 
 attributes.set('data-pd-motion', 'reduced');
 const reduced = render();
-assert.equal(reduced.props.transitionName, 'none');
-assert.equal(reduced.props.maskTransitionName, 'none');
-for (const mode of ['reduced', 'full', undefined]) {
+assert.equal(reduced.props.transitionName, '');
+assert.equal(reduced.props.maskTransitionName, '');
+
+attributes.clear();
+systemReducedMotion = true;
+const osReduced = render();
+assert.equal(osReduced.props.transitionName, '');
+assert.equal(osReduced.props.maskTransitionName, '');
+
+attributes.set('data-pd-motion', 'full');
+const osReducedWithFullAttr = render();
+assert.equal(osReducedWithFullAttr.props.transitionName, '');
+assert.equal(osReducedWithFullAttr.props.maskTransitionName, '');
+
+for (const [mode, osReducedFlag] of [
+  ['reduced', false],
+  ['full', true],
+  [undefined, true],
+  ['full', false],
+  [undefined, false],
+] as const) {
   if (mode) attributes.set('data-pd-motion', mode);
   else attributes.clear();
+  systemReducedMotion = osReducedFlag;
   const closeIcon = React.createElement('span', null, 'Custom close');
   const custom = render({ transitionName: 'customZoom', maskTransitionName: 'customFade', closeIcon });
   assert.equal(custom.props.transitionName, 'customZoom');
   assert.equal(custom.props.maskTransitionName, 'customFade');
   assert.equal(custom.props.closeIcon, closeIcon);
 }
+attributes.clear();
+systemReducedMotion = false;
+const restoredDefault = render();
+assert.equal(restoredDefault.props.transitionName, undefined);
+assert.equal(restoredDefault.props.maskTransitionName, undefined);
 assert.equal(render({ closeIcon: null }).props.closeIcon, null);
 console.log('Modal open/visible, theme mask, default/reduced motion, and icon-font/Lucide close icon passed');

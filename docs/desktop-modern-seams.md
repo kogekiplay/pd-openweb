@@ -853,9 +853,11 @@
 | `src/pages/AppHomepage/AppCenter/components/GroupsSkeleton.tsx` | 补足 GroupsSkeleton 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性。Wave 14 统一桌面及共享组件视觉，核对浅深主题、图标回退和视觉棘轮 |
 | `src/pages/AppSettings/components/appBackupRestore/components/EditInput.spec.ts` | 验证提及、评论及重命名请求相关契约 | 通过实际入口或可控的异步回包执行定向断言 | 复核成功、失败及过期结果 |
 | `src/pages/AppSettings/components/appBackupRestore/components/EditInput.tsx` | 维护提及、评论及重命名请求入口 | 绑定触发时输入或目标，按作用域拒绝旧结果 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/AuthService/accountTypes.spec.ts` | 回归私有部署的账号类型联动 | 使用 CJS 单测验证配置、邮箱校验及实际输入控件 | 复核仅邮箱、仅手机、双入口及 `allowMobile` |
 | `src/pages/AuthService/authLogin/authMicrosoft/index.ts` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
 | `src/pages/AuthService/cancellation/index.tsx` | 统一 cancellation 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
 | `src/pages/AuthService/components/Bg.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/AuthService/components/Inputs/Account.tsx` | 让认证页输入框跟随账号类型 | 仅邮箱时跳过区号控件并保持 `dialCode` 为空 | 复核邮箱标签、纯数字输入和左内边距 |
 | `src/pages/AuthService/components/Inputs/OtpInput/styled.ts` | 统一 styled 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
 | `src/pages/AuthService/components/Inputs/VerifyCode.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
 | `src/pages/AuthService/components/form.less` | 统一 form 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现 |
@@ -870,8 +872,10 @@
 | `src/pages/AuthService/portalAccount/style.ts` | 统一 style 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁。Wave 14 统一 H5 和独立页的视觉接缝，核对浅深主题、交互以及 Chrome 111 和 iOS Safari 17.0 |
 | `src/pages/AuthService/register/container/createOrAdd.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/AuthService/register/container/editInfo.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
+| `src/pages/AuthService/register/container/registerForm/index.tsx` | 让注册和邀请表单自动跟随账号配置 | 渲染时读取账号类型，按手机号模式显示短信同意项 | 复核仅邮箱及邀请表单的验证字段 |
 | `src/pages/AuthService/register/util.ts` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约 |
 | `src/pages/AuthService/resetPassword/index.tsx` | 维护认证、加密或账户查询入口 | 保留请求及会话协议，按入口或提交条件加载算法 | 检查调用方及类型、加载和失败契约。Wave 14 统一 H5 和独立页的视觉接缝，核对浅深主题、交互以及 Chrome 111 和 iOS Safari 17.0 |
+| `src/pages/AuthService/util.ts` | 统一私有部署登录、找回密码和注册的账号类型与校验 | 读取 `md.global.SysSettings`，支持 `allowMobile` 应急入口 | 复核仅邮箱校验、空配置及应急回退 |
 | `src/pages/Billing/util.ts` | 补足 util 的严格类型 | 使用可擦除的类型标注 | 复核 strict 清零及生产 JS 字节一致性 |
 | `src/pages/Chatbot/PublicShare/Header.tsx` | 统一 Header 的图标或语义令牌 | 沿用当前入口，让桌面作用域映射图标并让共享样式回退到主题令牌 | 复核浅色、深色与移动及公开入口的独立呈现。Wave 12 清零存量 Strict 诊断，核对零 Strict 诊断、无配额超额及两档生产 Babel 字节等价。Wave 13 统一公开分享与移动端视觉接缝，核对分享页和 H5 明暗样式、安全区、热区及兼容门禁 |
 | `src/pages/FormExtend/PublicWorksheetConfig/PublicConfig/index.tsx` | 连接公开表单合并设置与异步保存动作 | 以 thunk dispatch 的真实 Promise 保持回调契约 | 复核成功保存及分享卡片更新 |

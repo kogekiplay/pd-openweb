@@ -22,6 +22,7 @@ export function buildDesktopAntdTheme(
   mode: ThemeMode,
   appSeed?: string | null,
   prefs?: DesktopAppearancePrefs,
+  systemReducedMotion = false,
 ): ThemeConfig {
   const skinId = resolveEffectiveDesktopSkin(mode, prefs?.skin);
   const safeSeed = appSeed && new TinyColor(appSeed).isValid ? appSeed : resolveCuratedSkinAccent(skinId, mode);
@@ -112,8 +113,8 @@ export function buildDesktopAntdTheme(
       colorTextTertiary: skin['--pd-text-tertiary'],
       ...radii,
       ...control,
-      ...(prefs?.motion === 'reduced'
-        ? { motionDurationFast: '0s', motionDurationMid: '0s', motionDurationSlow: '0s' }
+      ...(prefs?.motion === 'reduced' || systemReducedMotion
+        ? { motion: false, motionDurationFast: '0s', motionDurationMid: '0s', motionDurationSlow: '0s' }
         : {}),
       boxShadowSecondary: floatShadow,
       fontFamily: FONT_FAMILY,

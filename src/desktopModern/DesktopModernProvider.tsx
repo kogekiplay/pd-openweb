@@ -34,11 +34,55 @@ import { createDesktopTableDimensionAdapter } from './tableDensity';
 import 'src/common/mdcss/fonts.css';
 
 const DESKTOP_MODERN_ATTR = 'data-pd-desktop';
+const REDUCED_MOTION_MEDIA_QUERY = '(prefers-reduced-motion: reduce)';
 
 interface DesktopModernState {
   active: boolean;
   mode: ThemeMode;
   seed: string;
+}
+
+function readSystemReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  try {
+    return Boolean(window.matchMedia(REDUCED_MOTION_MEDIA_QUERY)?.matches);
+  } catch {
+    return false;
+  }
+}
+
+function subscribeSystemReducedMotion(onChange: (matches: boolean) => void): () => void {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => {};
+  }
+  let mql: MediaQueryList | null = null;
+  try {
+    mql = window.matchMedia(REDUCED_MOTION_MEDIA_QUERY);
+  } catch {
+    return () => {};
+  }
+  if (!mql) {
+    return () => {};
+  }
+  onChange(Boolean(mql.matches));
+  const listener = (event: MediaQueryListEvent) => {
+    onChange(Boolean(event.matches));
+  };
+  if (typeof mql.addEventListener === 'function') {
+    mql.addEventListener('change', listener);
+    return () => {
+      mql?.removeEventListener?.('change', listener);
+    };
+  }
+  if (typeof mql.addListener === 'function') {
+    mql.addListener(listener);
+    return () => {
+      mql?.removeListener?.(listener);
+    };
+  }
+  return () => {};
 }
 
 function isSamePrefs(a: DesktopAppearancePrefs, b: DesktopAppearancePrefs): boolean {
@@ -77,6 +121,7 @@ function StandaloneDesktopRootWrapper({ children, snapshotSeed }: StandaloneRoot
     return { active: current.active, mode: current.mode };
   });
   const [prefs, setPrefs] = useState<DesktopAppearancePrefs>(() => readDesktopPrefs(resolveCurrentPrefsScope()));
+  const [systemReducedMotion, setSystemReducedMotion] = useState<boolean>(readSystemReducedMotion);
 
   useEffect(() => {
     const refreshPrefs = (nextPrefs?: DesktopAppearancePrefs) => {
@@ -90,11 +135,15 @@ function StandaloneDesktopRootWrapper({ children, snapshotSeed }: StandaloneRoot
     const unsubscribeAccount = subscribeThemeAccountContext(() => {
       refreshPrefs();
     });
+    const unsubscribeReducedMotion = subscribeSystemReducedMotion(matches => {
+      setSystemReducedMotion(prev => (prev === matches ? prev : matches));
+    });
 
     if (typeof document === 'undefined' || !document.documentElement || typeof MutationObserver === 'undefined') {
       return () => {
         unsubscribePrefs();
         unsubscribeAccount();
+        unsubscribeReducedMotion();
       };
     }
 
@@ -116,6 +165,7 @@ function StandaloneDesktopRootWrapper({ children, snapshotSeed }: StandaloneRoot
     return () => {
       unsubscribePrefs();
       unsubscribeAccount();
+      unsubscribeReducedMotion();
       observer.disconnect();
     };
   }, []);
@@ -128,9 +178,9 @@ function StandaloneDesktopRootWrapper({ children, snapshotSeed }: StandaloneRoot
   const resolveAntdTheme = useCallback(
     (seed?: string | null) =>
       env.active
-        ? buildDesktopAntdTheme(env.mode, curatedSeed, prefs)
+        ? buildDesktopAntdTheme(env.mode, curatedSeed, prefs, systemReducedMotion)
         : antdTheme(seed || lockedSeed),
-    [env.active, env.mode, curatedSeed, lockedSeed, prefs],
+    [env.active, env.mode, curatedSeed, lockedSeed, prefs, systemReducedMotion],
   );
 
   const resolvedTheme = useMemo(() => resolveAntdTheme(lockedSeed), [resolveAntdTheme, lockedSeed]);
@@ -175,6 +225,7 @@ function StandaloneDesktopRootWrapper({ children, snapshotSeed }: StandaloneRoot
 export default function DesktopModernProvider({ children }: PropsWithChildren) {
   const [state, setState] = useState<DesktopModernState>(readDesktopModernState);
   const [prefs, setPrefs] = useState<DesktopAppearancePrefs>(() => readDesktopPrefs(resolveCurrentPrefsScope()));
+  const [systemReducedMotion, setSystemReducedMotion] = useState<boolean>(readSystemReducedMotion);
   const [panelOpen, setPanelOpen] = useState(false);
 
   useEffect(() => {
@@ -188,6 +239,9 @@ export default function DesktopModernProvider({ children }: PropsWithChildren) {
     });
     const unsubscribeAccount = subscribeThemeAccountContext(() => {
       refreshPrefs();
+    });
+    const unsubscribeReducedMotion = subscribeSystemReducedMotion(matches => {
+      setSystemReducedMotion(prev => (prev === matches ? prev : matches));
     });
 
     const handleOpenPanel = () => {
@@ -209,7 +263,7 @@ export default function DesktopModernProvider({ children }: PropsWithChildren) {
           resolveEffectiveDesktopSkin(activeMode, activePrefs.skin),
           activeMode,
         );
-        return buildDesktopAntdTheme(activeMode, activeCuratedSeed, activePrefs);
+        return buildDesktopAntdTheme(activeMode, activeCuratedSeed, activePrefs, readSystemReducedMotion());
       },
       wrapStandaloneTree: (tree, snapshotSeed) => (
         <StandaloneDesktopRootWrapper snapshotSeed={snapshotSeed}>{tree}</StandaloneDesktopRootWrapper>
@@ -240,6 +294,7 @@ export default function DesktopModernProvider({ children }: PropsWithChildren) {
     return () => {
       unsubscribePrefs();
       unsubscribeAccount();
+      unsubscribeReducedMotion();
       unregisterStandalone();
       observer?.disconnect();
       if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
@@ -280,9 +335,9 @@ export default function DesktopModernProvider({ children }: PropsWithChildren) {
   const resolveAntdTheme = useCallback(
     (seed?: string | null) =>
       state.active
-        ? buildDesktopAntdTheme(state.mode, curatedSeed, prefs)
+        ? buildDesktopAntdTheme(state.mode, curatedSeed, prefs, systemReducedMotion)
         : antdTheme(seed || state.seed || PLATFORM_PRIMARY),
-    [state.active, state.mode, state.seed, curatedSeed, prefs],
+    [state.active, state.mode, state.seed, curatedSeed, prefs, systemReducedMotion],
   );
 
   const resolvedAntdTheme = useMemo(() => resolveAntdTheme(), [resolveAntdTheme]);

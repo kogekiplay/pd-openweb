@@ -19,7 +19,6 @@ import { getRequest } from 'src/utils/common';
 import { encrypt } from 'src/utils/services/security/encryption';
 import From from './Form';
 
-const keys = [getAccountTypes(true), 'code', 'setPassword'];
 export default class FindPassword extends React.Component<any, any> {
   constructor(props) {
     super(props);
@@ -51,6 +50,8 @@ export default class FindPassword extends React.Component<any, any> {
   };
 
   updateWarn = data => this.setState({ warnList: data });
+
+  getKeys = () => [getAccountTypes(true), 'code', 'setPassword'];
 
   submitAccountVerify = () => {
     const { emailOrTel, password, verifyCode, dialCode } = this.state;
@@ -139,7 +140,7 @@ export default class FindPassword extends React.Component<any, any> {
 
     const validationData = validation({
       isForSendCode: false,
-      keys,
+      keys: this.getKeys(),
       type: 'findPassword',
       info: _.pick(this.state, ['emailOrTel', 'verifyCode', 'password', 'dialCode']),
     });
@@ -188,7 +189,7 @@ export default class FindPassword extends React.Component<any, any> {
         <div className="titleHeader">
           <div className="title mTop20 Bold">{_l('重置密码')}</div>
         </div>
-        <From {...this.state} onChange={data => this.setState(data)} keys={keys} type="findPassword" />
+        <From {...this.state} onChange={data => this.setState(data)} keys={this.getKeys()} type="findPassword" />
         <React.Fragment>
           {loginDisabled && <div className="loadingLine"></div>}
           <span

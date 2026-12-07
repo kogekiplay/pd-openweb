@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useKey, useSetState } from 'react-use';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -35,25 +35,25 @@ export default function (props) {
 
   const cache = useRef<{ onRegister?: (() => Promise<void>) | undefined }>({});
 
-  const [keys, setKeys] = useState<string[]>([]);
   const type = isLink ? (loginForAdd ? 'login' : 'invite') : 'register';
+  const keys = [
+    getAccountTypes(),
+    // 定向邀请已存在手机号和邮箱不需要验证
+    ...(isLink && (loginForAdd || location.pathname.indexOf('join') >= 0)
+      ? [loginForAdd ? 'password' : 'setPassword']
+      : ['code', 'setPassword']),
+    isLink && loginForAdd ? '' : 'privacy',
+  ];
+  const showSmsConsent =
+    keys.includes('code') &&
+    (keys.includes('tel') || keys.includes('emailOrTel')) &&
+    dialCode !== '+86' &&
+    isTel(emailOrTel);
 
-  const [{ itiType, loadProjectName, projectNameLang }, setState] = useSetState({
-    itiType: getAccountTypes(),
+  const [{ loadProjectName, projectNameLang }, setState] = useSetState({
     loadProjectName: !!props.projectId,
     projectNameLang: '', // 组织简称多语言翻译
   });
-
-  useEffect(() => {
-    setKeys([
-      ...(isLink
-        ? loginForAdd || location.pathname.indexOf('join') >= 0 //定向邀请已存在手机号和邮箱不需要验证
-          ? [getAccountTypes(true), !loginForAdd ? 'setPassword' : 'password']
-          : [getAccountTypes(location.href.indexOf('linkInvite') < 0), 'code', 'setPassword']
-        : [itiType, 'code', 'setPassword']),
-      isLink && loginForAdd ? '' : 'privacy',
-    ]);
-  }, [isLink, loginForAdd, itiType]);
 
   useKey('Enter', () => {
     if (!hasCaptcha()) {
@@ -238,7 +238,7 @@ export default function (props) {
       <div className="mBottom20">
         <Form {...props} type={type} keys={keys} />
       </div>
-      {isTel(emailOrTel) && dialCode !== '+86' && keys.includes('code') && (
+      {showSmsConsent && (
         <div className="messageBox">
           <div
             className={cx('termsText textPrimary canSendCodeByTel mesDiv', {

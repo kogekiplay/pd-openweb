@@ -1761,6 +1761,35 @@ for (const c of parityCases) {
   assert.match(tokensLess, /html\[data-pd-desktop='1'\]\[data-pd-motion='reduced'\]/);
   assert.match(tokensLess, /html\[data-pd-desktop='1'\]\[data-pd-skin-switching='1'\]/);
 
+  // 回归锁：tokens.less 减弱动效规则块严禁对 .ant-modal / .ant-modal-mask 设 animation: none
+  // （会吞掉 Antd 6 CSSMotion 的 animationend 事件，导致弹窗透明假死、遮罩锁死整页）
+  const tokensLessNoComments = tokensLess.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  const attrReducedBlock =
+    /html\[data-pd-desktop='1'\]\[data-pd-motion='reduced'\]\s*\{([\s\S]*?)\n\}/.exec(tokensLessNoComments)?.[1] ?? '';
+  const mediaReducedBlock =
+    /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*)$/.exec(tokensLessNoComments)?.[1] ?? '';
+  assert.ok(attrReducedBlock.length > 0, 'tokens.less 必须包含 data-pd-motion="reduced" 规则块');
+  assert.ok(mediaReducedBlock.length > 0, 'tokens.less 必须包含 prefers-reduced-motion: reduce 规则块');
+  for (const [label, block] of [
+    ['data-pd-motion="reduced"', attrReducedBlock],
+    ['@media (prefers-reduced-motion: reduce)', mediaReducedBlock],
+  ] as const) {
+    const animNoneRules = [...block.matchAll(/([^{}]+)\{([^{}]*animation\s*:\s*none[^{}]*)\}/g)];
+    assert.ok(animNoneRules.length > 0, `${label} 必须保留非 CSSMotion 元素的 animation: none 规则`);
+    for (const [, selectorText] of animNoneRules) {
+      assert.strictEqual(
+        /(?:^|[\s,>+~])\.ant-modal(?=$|[\s,>+~.{:#[])/.test(selectorText ?? ''),
+        false,
+        `${label} 的 animation: none 规则严禁包含 .ant-modal`,
+      );
+      assert.strictEqual(
+        /(?:^|[\s,>+~])\.ant-modal-mask(?=$|[\s,>+~.{:#[])/.test(selectorText ?? ''),
+        false,
+        `${label} 的 animation: none 规则严禁包含 .ant-modal-mask`,
+      );
+    }
+  }
+
   // frost.less 仅在 @supports (backdrop-filter: 块中启用毛玻璃且必含 @media print 兜底；
   // 弹窗/抽屉毛玻璃必须落在 ::before 伪元素，容器本身设 backdrop-filter: none 避免形成 fixed 包含块
   const beforeSupports = frostLess.split(/@supports\s*\(backdrop-filter:/)[0] ?? '';

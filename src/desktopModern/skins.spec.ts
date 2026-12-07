@@ -19,7 +19,12 @@ const { DEFAULT_DESKTOP_PREFS }: typeof import('./preferences') = require('./pre
 const {
   buildDesktopAntdTheme,
 }: {
-  buildDesktopAntdTheme: (mode: ThemeMode, seed?: string | null, prefs?: DesktopAppearancePrefs) => ThemeConfig;
+  buildDesktopAntdTheme: (
+    mode: ThemeMode,
+    seed?: string | null,
+    prefs?: DesktopAppearancePrefs,
+    systemReducedMotion?: boolean,
+  ) => ThemeConfig;
 } = require('./antdBridge');
 const {
   buildDesktopSkinVars,
@@ -387,7 +392,7 @@ for (const [radiusIndex, radius] of (['sharp', 'default', 'rounded'] as const).e
       }
       for (const [key, levels] of Object.entries(densityVars)) assert.equal(skin[key], `${levels[densityIndex]}px`);
       const config = buildDesktopAntdTheme(mode, PLATFORM_PRIMARY, prefs);
-      assert.equal(config.token?.motion, undefined);
+      assert.equal(config.token?.motion, false);
       assert.deepEqual(
         [config.token?.motionDurationFast, config.token?.motionDurationMid, config.token?.motionDurationSlow],
         ['0s', '0s', '0s'],
@@ -405,7 +410,7 @@ for (const [radiusIndex, radius] of (['sharp', 'default', 'rounded'] as const).e
           .map(levels => levels[densityIndex]),
         `${mode} ${density} control height tokens`,
       );
-      assert.equal(token.motion, true);
+      assert.equal(token.motion, false);
       assert.deepEqual(
         [token.motionDurationFast, token.motionDurationMid, token.motionDurationSlow],
         ['0s', '0s', '0s'],
@@ -424,8 +429,31 @@ for (const [mode, shell] of [['light', '#edf3f9'], ['dark', '#0d1117']] as const
   const defaultVars = buildDesktopSkinVars(mode);
   assert.equal(defaultVars['--pd-shell-bg'], shell);
   assert.deepEqual(defaultVars, buildDesktopSkinVars(mode, null, DEFAULT_DESKTOP_PREFS));
-  assert.deepEqual(buildDesktopAntdTheme(mode), buildDesktopAntdTheme(mode, null, DEFAULT_DESKTOP_PREFS));
-  assert.equal(theme.getDesignToken(buildDesktopAntdTheme(mode)).motion, true);
+  const defaultConfig = buildDesktopAntdTheme(mode);
+  assert.deepEqual(defaultConfig, buildDesktopAntdTheme(mode, null, DEFAULT_DESKTOP_PREFS));
+  assert.equal(defaultConfig.token?.motion, undefined);
+  assert.equal(theme.getDesignToken(defaultConfig).motion, true);
+
+  const systemReducedConfig = buildDesktopAntdTheme(mode, null, DEFAULT_DESKTOP_PREFS, true);
+  assert.equal(systemReducedConfig.token?.motion, false);
+  assert.deepEqual(
+    [
+      systemReducedConfig.token?.motionDurationFast,
+      systemReducedConfig.token?.motionDurationMid,
+      systemReducedConfig.token?.motionDurationSlow,
+    ],
+    ['0s', '0s', '0s'],
+  );
+  const systemReducedToken = theme.getDesignToken(systemReducedConfig);
+  assert.equal(systemReducedToken.motion, false);
+  assert.deepEqual(
+    [
+      systemReducedToken.motionDurationFast,
+      systemReducedToken.motionDurationMid,
+      systemReducedToken.motionDurationSlow,
+    ],
+    ['0s', '0s', '0s'],
+  );
 }
 
 const declarations = new Map<string, string>();

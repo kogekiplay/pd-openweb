@@ -71,13 +71,17 @@ export default function MdModal(props) {
     width = window.innerWidth > 1600 ? 1600 : window.innerWidth - 32 * 2;
   }
 
-  const disableMotion = document.documentElement.getAttribute('data-pd-motion') === 'reduced';
+  const disableMotion =
+    document.documentElement.getAttribute('data-pd-motion') === 'reduced' ||
+    (typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const modalProps = {
     ...defaultProps,
     ...{
       className: 'mdModal',
       wrapClassName: 'mdModalWrap',
-      ...(disableMotion ? { transitionName: 'none', maskTransitionName: 'none' } : {}),
+      ...(disableMotion ? { transitionName: '', maskTransitionName: '' } : {}),
       centered: true,
       keyboard: false,
       maskClosable: false,

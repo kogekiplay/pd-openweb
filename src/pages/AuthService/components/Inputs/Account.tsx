@@ -12,13 +12,16 @@ const INPUT_PADDING_LEFT = 12;
 export default function (props) {
   const { keys, onlyRead, type, emailOrTel, onChange = () => {}, canChangeEmailOrTel, focusDiv, warnList } = props;
 
-  const cache = useRef({});
+  const cache = useRef<{ emailOrTel?: string }>({});
   const mobileInput = useRef<HTMLInputElement>(null);
+  const phoneWindow = window as Window & { initIntlTelInput?: ReturnType<typeof createIntlTelInput> };
   const isTelMode = keys.includes('tel') && !keys.includes('email');
+  const isEmailOnly = keys.includes('email') && !keys.includes('tel');
+  const showIti = !isEmailOnly && isTel(emailOrTel);
 
   const resetToInitialState = () => {
-    if (window.initIntlTelInput) {
-      window.initIntlTelInput.setNumber('');
+    if (!isEmailOnly) {
+      phoneWindow.initIntlTelInput?.setNumber('');
     }
 
     if (mobileInput.current) {
@@ -28,61 +31,70 @@ export default function (props) {
   };
 
   useEffect(() => {
+    const input = mobileInput.current;
+    if (isEmailOnly || !input) return undefined;
+
+    const iti = createIntlTelInput(input, {
+      separateDialCode: false,
+      showSelectedDialCode: true,
+      showDialCodeInput: true,
+      dialCodeInputGap: INPUT_PADDING_LEFT,
+    });
+    phoneWindow.initIntlTelInput = iti;
+    if (iti.dialCodeTrigger) iti.dialCodeTrigger.tabIndex = -1;
+
+    const syncCountry = () => {
+      if (cache.current.emailOrTel) setInputValue(cache.current.emailOrTel);
+      safeLocalStorageSetItem('DefaultCountry', iti.getSelectedCountryData().iso2);
+    };
+    $(input).on('close:countrydropdown keyup', syncCountry);
+
+    return () => {
+      $(input).off('close:countrydropdown keyup', syncCountry);
+      iti.destroy();
+      if (phoneWindow.initIntlTelInput === iti) delete phoneWindow.initIntlTelInput;
+    };
+  }, [isEmailOnly]);
+
+  useEffect(() => {
     const prevValue = cache.current.emailOrTel;
     cache.current.emailOrTel = emailOrTel;
     if (emailOrTel) {
       setInputValue(emailOrTel);
-    } else if (isTelMode || isTel(prevValue)) {
+    } else if (isEmailOnly || isTelMode || isTel(prevValue)) {
       resetToInitialState();
+      if (isEmailOnly && props.dialCode) onChange({ dialCode: '' });
     }
-  }, [emailOrTel, isTelMode]);
-
-  useEffect(() => {
-    renderItiInput();
-  }, []);
+  }, [emailOrTel, isTelMode, isEmailOnly]);
 
   let autoCompleteData = { autoComplete: type !== 'login' ? 'new-password' : 'on' };
 
-  const renderItiInput = () => {
-    if (mobileInput.current) {
-      window.initIntlTelInput = null;
-      window.initIntlTelInput = createIntlTelInput(mobileInput.current, {
-        separateDialCode: false,
-        showSelectedDialCode: true,
-        showDialCodeInput: true,
-        dialCodeInputGap: 12,
-      });
-      window.initIntlTelInput.dialCodeTrigger.tabIndex = -1;
-      emailOrTel && setInputValue(emailOrTel);
-      $(mobileInput.current).on('close:countrydropdown keyup', () => {
-        cache.current.emailOrTel && setInputValue(cache.current.emailOrTel);
-        safeLocalStorageSetItem('DefaultCountry', window.initIntlTelInput.getSelectedCountryData().iso2);
-      });
-    }
-  };
+  const normalizeAccount = (value: string) => (isEmailOnly ? value.replace(/\s+/g, '') : getEmailOrTel(value));
 
-  const setInputValue = emailOrTel => {
-    const isPhone = isTel(emailOrTel);
+  const setInputValue = (emailOrTel: string) => {
+    const input = mobileInput.current;
+    if (!input) return;
 
+    const isPhone = !isEmailOnly && isTel(emailOrTel);
     if (isPhone) {
-      window.initIntlTelInput.setNumber(emailOrTel || '');
-    } else if (mobileInput.current) {
+      phoneWindow.initIntlTelInput?.setNumber(emailOrTel);
+    } else {
       // 区号组件会写入行内 padding，切换为邮箱时需恢复普通输入间距。
-      mobileInput.current.style.paddingLeft = `${INPUT_PADDING_LEFT}px`;
+      input.style.paddingLeft = `${INPUT_PADDING_LEFT}px`;
     }
 
-    const value = getEmailOrTel(emailOrTel);
+    const value = normalizeAccount(emailOrTel);
     onChange({ emailOrTel: value, dialCode: isPhone ? getDialCode() : '' });
-    mobileInput.current.value = value;
+    input.value = value;
   };
 
   const onChangeAccount = e => {
     const { keys, warnList } = props;
     const prevValue = cache.current.emailOrTel;
     let data = _.filter(warnList, it => 'inputAccount' !== it.tipDom);
-    let value = getEmailOrTel(e.target.value);
+    const value = normalizeAccount(e.target.value);
 
-    if (!value && (isTelMode || isTel(prevValue))) {
+    if (!value && !isEmailOnly && (isTelMode || isTel(prevValue))) {
       resetToInitialState();
     }
 
@@ -103,13 +115,13 @@ export default function (props) {
         errorDiv: warn,
         warnDiv: warn && warn.noErr,
         errorDivCu: !!focusDiv && focusDiv === 'inputAccount',
-        showIti: isTel(emailOrTel),
+        showIti,
       })}
     >
       <input
         type="text"
         id="txtMobilePhone"
-        className={cx({ onlyRead: onlyRead, showIti: isTel(emailOrTel) })}
+        className={cx({ onlyRead: onlyRead, showIti })}
         disabled={onlyRead ? 'disabled' : ''}
         ref={mobileInput}
         onBlur={() => onChange({ focusDiv: '' })}
@@ -124,7 +136,7 @@ export default function (props) {
         onChange={e => onChangeAccount(e)}
         {...autoCompleteData}
       />
-      {canChangeEmailOrTel && (
+      {!isEmailOnly && canChangeEmailOrTel && (
         <Icon
           type="swap_horiz"
           className="textTertiary Hand hoverColorPrimary changeEmailOrTel Font20"
