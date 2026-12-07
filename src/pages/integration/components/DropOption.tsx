@@ -50,7 +50,22 @@ const MenuWrap = styled(Menu)`
   }
 `;
 
-export default function DropOption(props) {
+type DropOptionItem = {
+  text: React.ReactNode;
+  value: string;
+  disabled?: boolean;
+  getTime?: () => React.ReactNode;
+};
+type DropOptionProps = {
+  forGroup?: boolean | undefined;
+  popupVisible?: boolean | undefined;
+  value?: string | undefined;
+  list?: DropOptionItem[] | undefined;
+  handleChangeType: (value: string) => void;
+  handleOpenChangeName: () => void;
+};
+
+export default function DropOption(props: DropOptionProps) {
   const { forGroup } = props;
   const [{ popupVisible }, setState] = useSetState({
     popupVisible: props.popupVisible,
@@ -60,7 +75,7 @@ export default function DropOption(props) {
       action={['click']}
       popupClassName="moOption"
       getPopupContainer={() => document.body}
-      popupVisible={popupVisible}
+      popupVisible={popupVisible!}
       zIndex={1000}
       onPopupVisibleChange={popupVisible => {
         if (!props.value && !popupVisible) {
@@ -84,8 +99,8 @@ export default function DropOption(props) {
               }}
             ></div>
           )}
-          {props.list.map(
-            ({ text, value, disabled, getTime = () => {} }: { disabled?: boolean; [key: string]: any }, i) => (
+          {props.list!.map(
+            ({ text, value, disabled, getTime = (() => {}) as () => React.ReactNode }: DropOptionItem, i) => (
               <React.Fragment key={i}>
                 {forGroup && i === 0 && <div className="textSecondary mLeft12 LineHeight36">{_l('时间')}</div>}
                 <MenuItem

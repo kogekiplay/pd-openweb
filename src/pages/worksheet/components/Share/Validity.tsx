@@ -48,11 +48,11 @@ const validityDateTypes = [
   },
 ];
 
-export default function Validity(props) {
+export default function Validity(props: Record<string, any>) {
   const { data, onChange } = props;
   const { validTime, password } = data || {};
-  const [type, setType] = useState(alwaysValue);
-  const [customDate, setCustomDate] = useState(null);
+  const [type, setType] = useState<string | number>(alwaysValue);
+  const [customDate, setCustomDate] = useState<import('moment').Moment | null>(null);
   const [open, setOpen] = useState(false);
   const [customPassword, setCustomPassword] = useState(password);
   const isAlways = validTime === alwaysValue || _.isEmpty(validTime);
@@ -92,14 +92,14 @@ export default function Validity(props) {
             format={'YYYY-MM-DD HH:mm'}
             value={customDate}
             clearIcon={<Icon icon="cancel" className="textDisabled Font17" />}
-            disabledDate={current => {
+            disabledDate={(current: import('moment').Moment) => {
               if (current) {
                 return current < moment();
               } else {
                 return false;
               }
             }}
-            onChange={date => {
+            onChange={(date: import('moment').Moment | null) => {
               if (_.isNull(date)) {
                 setType(alwaysValue);
                 onChange({ validTime: alwaysValue });

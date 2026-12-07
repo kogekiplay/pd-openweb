@@ -42,12 +42,39 @@ const List = styled.div`
   }
 `;
 
-export default props => {
+type LoopControl = {
+  controlId: string;
+  controlName?: string;
+  type?: number;
+  desc?: string;
+  processVariableType?: number;
+  workflowDefaultValue?: string;
+  attribute?: number;
+  [key: string]: unknown;
+};
+type LoopData = {
+  controls: LoopControl[];
+  fields: LoopControl[];
+  triggerId?: string | number | undefined;
+  actionId?: string | undefined;
+  formulaMap?: any;
+};
+type LoopProps = {
+  companyId?: string | undefined;
+  processId?: string | undefined;
+  relationId?: string | undefined;
+  selectNodeId?: string | undefined;
+  data: Partial<LoopData>;
+  updateSource: (source: { controls: LoopControl[] }) => void;
+  isFirstNode?: boolean | undefined;
+};
+
+export default (props: LoopProps) => {
   const { companyId, processId, relationId, selectNodeId, data, updateSource, isFirstNode } = props;
 
-  const updateItem = (controlId: string, key: string, value) => {
+  const updateItem = (controlId: string, key: string, value: unknown) => {
     updateSource({
-      controls: data.controls.map(o => {
+      controls: data.controls!.map(o => {
         if (o.controlId === controlId) {
           o[key] = value;
         }
@@ -76,7 +103,7 @@ export default props => {
           <div className="w265 mLeft10">{isFirstNode ? _l('默认值') : _l('参数值')}</div>
           {isFirstNode && <div className="w45 mLeft10"></div>}
         </div>
-        {data[isFirstNode ? 'controls' : 'fields'].map((item, index: number) => {
+        {data[isFirstNode ? 'controls' : 'fields']!.map((item, index: number) => {
           const isDisabled = item.processVariableType === 3 || !isFirstNode;
 
           return (
@@ -107,7 +134,7 @@ export default props => {
 
                   if (
                     value &&
-                    data.controls.find(o => value && o.controlName === value && o.controlId !== item.controlId)
+                    data.controls!.find(o => value && o.controlName === value && o.controlId !== item.controlId)
                   ) {
                     value =
                       value +
@@ -139,9 +166,9 @@ export default props => {
                     processId={processId}
                     relationId={relationId}
                     selectNodeId={selectNodeId}
-                    controls={data.controls}
+                    controls={data.controls!}
                     formulaMap={data.formulaMap}
-                    fields={data.fields}
+                    fields={data.fields!}
                     updateSource={updateSource}
                     item={item}
                     i={index}
@@ -167,7 +194,7 @@ export default props => {
                       className={cx('textSecondary hoverColorPrimary pointer', { colorPrimary: item.attribute === 1 })}
                       onClick={() => {
                         updateSource({
-                          controls: data.controls.map(o => {
+                          controls: data.controls!.map(o => {
                             o.attribute = o.controlId === item.controlId ? 1 : 0;
                             return o;
                           }),
@@ -179,7 +206,7 @@ export default props => {
                       className={cx('mLeft10 textSecondary fieldDelBtn', { 'disabled Alpha5': isDisabled })}
                       onClick={() => {
                         if (item.processVariableType !== 3) {
-                          updateSource({ controls: data.controls.filter(o => o.controlId !== item.controlId) });
+                          updateSource({ controls: data.controls!.filter(o => o.controlId !== item.controlId) });
                         }
                       }}
                     />
@@ -197,7 +224,7 @@ export default props => {
             className="hoverColorPrimaryDark pointer colorPrimary"
             onClick={() =>
               updateSource({
-                controls: data.controls.concat({
+                controls: data.controls!.concat({
                   controlId: uuidv4(),
                   controlName: '',
                   type: 2,

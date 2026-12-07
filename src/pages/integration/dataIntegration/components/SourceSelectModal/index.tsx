@@ -93,6 +93,9 @@ const NoDataWrapper = styled.div`
   justify-content: center;
 `;
 
+type SourceTypeItem = { name: string; className: string; [key: string]: unknown };
+type SourceCategory = { key: string; text: string; list: SourceTypeItem[] };
+
 export default function SourceSelectModal({
   projectId,
   isCreateConnector,
@@ -105,7 +108,7 @@ export default function SourceSelectModal({
 }) {
   const [currentTab, setCurrentTab] = useState(SOURCE_FROM_TYPE.COMMON);
   const [searchKeyWords, setSearchKeyWords] = useState('');
-  const [dataSourceList, setDataSourceList] = useState([]);
+  const [dataSourceList, setDataSourceList] = useState<SourceCategory[]>([]);
 
   useEffect(() => {
     const params = {
@@ -173,7 +176,7 @@ export default function SourceSelectModal({
                         }
 
                         setCurrentTab(item.key);
-                        document.getElementById(item.key) && document.getElementById(item.key).scrollIntoView();
+                        document.getElementById(item.key) && document.getElementById(item.key)!.scrollIntoView();
                       }}
                     >
                       <a className="pLeft18">{item.text}</a>

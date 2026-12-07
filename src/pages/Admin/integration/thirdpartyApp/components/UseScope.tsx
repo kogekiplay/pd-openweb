@@ -37,11 +37,31 @@ const Footer = styled.div`
   margin-top: var(--space-6);
 `;
 
-export default function UseScope(props) {
+type ScopeApp = {
+  appId: string;
+  icon?: string | undefined;
+  iconUrl?: string | undefined;
+  name?: string | undefined;
+};
+type ScopeDetail = {
+  scopeType: number | undefined;
+  apps: ScopeApp[];
+  oAuthAppId?: string | undefined;
+  status?: number | undefined;
+};
+type ScopeProps = {
+  projectId?: string | undefined;
+  oAuthAppId?: string | undefined;
+  detail: Partial<ScopeDetail> & object;
+  editAppConfigs?: ((...args: never[]) => unknown) | undefined;
+  onClose?: () => void;
+};
+
+export default function UseScope(props: ScopeProps) {
   const { projectId, detail, editAppConfigs = () => {}, onClose = () => {} } = props;
-  const [state, setState] = useSetState({
+  const [state, setState] = useSetState<{ authAppType: number | undefined; authApps: ScopeApp[]; saveLoading: boolean }>({
     authAppType: detail?.scopeType,
-    authApps: detail.apps.map(app => ({ ...app, iconUrl: app.icon })),
+    authApps: ((detail as ScopeDetail).apps).map(app => ({ ...app, iconUrl: app.icon })),
     saveLoading: false,
   });
   const { authAppType, authApps, saveLoading } = state;
@@ -50,7 +70,7 @@ export default function UseScope(props) {
     dialogSelectApp({
       projectId,
       title: _l('添加应用'),
-      onOk: selectedApps => {
+      onOk: (selectedApps: ScopeApp[]) => {
         const newAuthApps = _.uniqBy(authApps.concat(selectedApps), 'appId');
         setState({ authApps: newAuthApps });
       },
@@ -65,7 +85,7 @@ export default function UseScope(props) {
 
     setState({ saveLoading: true });
 
-    editAppConfigs(
+    (editAppConfigs as (config: Partial<Omit<ScopeDetail, 'apps'>> & { appIds: string[] }, callback: (success: boolean) => void) => void)(
       {
         oAuthAppId: detail.oAuthAppId,
         scopeType: authAppType,
@@ -85,7 +105,7 @@ export default function UseScope(props) {
   };
 
   useEffect(() => {
-    setState({ authAppType: detail?.scopeType, authApps: detail.apps.map(app => ({ ...app, iconUrl: app.icon })) });
+    setState({ authAppType: detail?.scopeType, authApps: ((detail as ScopeDetail).apps).map(app => ({ ...app, iconUrl: app.icon })) });
   }, [detail?.scopeType, detail?.apps]);
 
   return (
@@ -112,7 +132,7 @@ export default function UseScope(props) {
         <AuthAppList
           className="flex minHeight0 appListWrapper"
           authApps={authApps}
-          onRemove={id => {
+          onRemove={(id: string) => {
             setState({
               authApps: authApps.filter(app => app.appId !== id),
             });

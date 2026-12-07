@@ -64,6 +64,7 @@ const Wrap = styled.div`
 export default class EncryptFieldList extends Component<any, any> {
   declare promise: ApiResult | null;
   declare appPromise: ApiResult | null;
+  private worksheetRequestId = 0;
 
   constructor(props) {
     super(props);
@@ -82,6 +83,10 @@ export default class EncryptFieldList extends Component<any, any> {
   override componentDidMount() {
     this.getAppList();
     this.getList();
+  }
+
+  override componentWillUnmount() {
+    this.worksheetRequestId++;
   }
 
   getAppList = () => {
@@ -130,21 +135,24 @@ export default class EncryptFieldList extends Component<any, any> {
       });
   };
   getWorksheetList = (appId: string) => {
+    const requestId = ++this.worksheetRequestId;
     if (!appId) {
       this.setState({ worksheetList: [] });
       return;
     }
 
     const { projectId } = this.props;
-    appManagementAjax.getWorksheetsUnderTheApp({ projectId, appIds: [appId], isFilterCustomPage: true }).then(res => {
-      const newWorksheetList = (res[appId] || []).map(item => {
-        return {
+    appManagementAjax
+      .getWorksheetsUnderTheApp({ projectId, appIds: [appId], isFilterCustomPage: true })
+      .then(res => {
+        if (requestId !== this.worksheetRequestId) return;
+        const newWorksheetList = (res[appId] || []).map(item => ({
           label: item.worksheetName,
           value: item.worksheetId,
-        };
-      });
-      this.setState({ worksheetList: [{ label: _l('全部工作表'), value: '' }].concat(newWorksheetList) });
-    });
+        }));
+        this.setState({ worksheetList: [{ label: _l('全部工作表'), value: '' }].concat(newWorksheetList) });
+      })
+      .catch(() => {});
   };
 
   getList = () => {
@@ -195,7 +203,6 @@ export default class EncryptFieldList extends Component<any, any> {
   };
 
   override render() {
-    const { projectId } = this.props;
     const { appList, worksheetList, searchParams, dataList, loading, isMoreApp } = this.state;
     return (
       <Wrap>
@@ -257,7 +264,7 @@ export default class EncryptFieldList extends Component<any, any> {
             options={worksheetList}
             disabled={!searchParams.appId}
             value={searchParams.worksheetId}
-            onFocus={() => worksheetList.length === 1 && this.getWorksheetList(projectId)}
+            onFocus={() => worksheetList.length === 1 && this.getWorksheetList(searchParams.appId)}
             suffixIcon={<Icon icon="arrow-down-border" className="Font18" />}
             notFoundContent={<span className="textTertiary">{_l('无搜索结果')}</span>}
             onChange={value => this.changeConditions('worksheetId', value)}

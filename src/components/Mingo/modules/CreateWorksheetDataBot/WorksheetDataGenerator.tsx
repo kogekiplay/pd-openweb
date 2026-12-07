@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import cx from 'classnames';
 import styled, { keyframes } from 'styled-components';
+import { Icon } from 'ming-ui';
 import LoadingDots from 'src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/ChatBot/LoadingDots';
 
 const borderBeamAnimation = keyframes`
@@ -160,7 +161,9 @@ export default function MingoGeneratedWidgetsSelector({
             onToggle();
           }}
         >
-          <div className={cx('selectedIcon', { isSelected, disabled })}>{<i className="icon icon-ok"></i>}</div>
+          <div className={cx('selectedIcon', { isSelected, disabled })}>
+            <Icon icon="ok" />
+          </div>
           {_l('已生成%0条数据', count)}
         </div>
       )}

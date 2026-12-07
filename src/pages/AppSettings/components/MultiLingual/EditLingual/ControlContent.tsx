@@ -12,7 +12,22 @@ import EditDescription from './EditDescription';
 import EditInput from './EditInput';
 import SubTable from './SubTable';
 
-export default function ControlContent(props) {
+type TranslateOption = { key: string; value?: string; isDeleted?: boolean; [key: string]: any };
+type ControlContentProps = {
+  isSubTable?: boolean;
+  app: any;
+  control: any;
+  selectNode?: any;
+  translateData: any;
+  comparisonLangId?: string | undefined;
+  comparisonLangData?: any;
+  onEditAppLang: (data: any) => void;
+  setExpandedKeys: (keys: any) => void;
+  onSelectedKeys: (keys: any, event?: any) => void;
+  [key: string]: any;
+};
+
+export default function ControlContent(props: ControlContentProps) {
   const { isSubTable = false } = props;
   const { app, control, selectNode = {}, translateData, comparisonLangId, comparisonLangData, onEditAppLang } = props;
   const { setExpandedKeys, onSelectedKeys } = props;
@@ -21,11 +36,11 @@ export default function ControlContent(props) {
   const translateInfo = data.data || {};
   const comparisonLangInfo = getTranslateInfo(app.id, selectNode.workSheetId, control.controlId, comparisonLangData);
   const { type, dataSource, advancedSetting: { showtype = '0', checktype, itemnames } = {} } = control;
-  const options = (_.get(control, 'options') || []).filter(n => !n.isDeleted);
+  const options = ((_.get(control, 'options') || []) as TranslateOption[]).filter(n => !n.isDeleted);
   const itemNames = itemnames && JSON.parse(itemnames);
   const [optionsEditDialogVisible, setOptionsEditDialogVisible] = useState('');
 
-  const handleSave = info => {
+  const handleSave = (info: Record<string, unknown>) => {
     onEditAppLang({
       id: data.id,
       correlationId: control.controlId,
@@ -116,7 +131,7 @@ export default function ControlContent(props) {
                   });
                   setTimeout(() => {
                     const el = document.querySelector('.navScroll .scroll-viewport');
-                    el.scrollTo({ top: 1000000 });
+                    el!.scrollTo({ top: 1000000 });
                   }, 0);
                 }}
               >
@@ -170,7 +185,7 @@ export default function ControlContent(props) {
             worksheetId={dataSource}
             control={control}
             translateInfo={translateInfo}
-            renderControlContent={props => <ControlContent {...props} />}
+            renderControlContent={(props: ControlContentProps) => <ControlContent {...props} />}
           />
         </div>
       )}
@@ -258,8 +273,8 @@ export default function ControlContent(props) {
           onCancel={() => setOptionsEditDialogVisible('')}
         >
           {options
-            .filter(item => item.key !== 'other')
-            .map(item => (
+            .filter((item: TranslateOption) => item.key !== 'other')
+            .map((item: TranslateOption) => (
               <div className="flexRow alignItemsCenter nodeItem" key={item.key}>
                 <Input className="flex mRight20" value={item.value} disabled={true} />
                 <EditInput

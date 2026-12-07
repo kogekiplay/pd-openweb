@@ -6,6 +6,10 @@ import { Icon, LoadDiv, SvgIcon } from 'ming-ui';
 import instanceVersionApi from 'src/pages/workflow/api/instanceVersion';
 import { SidebarWrap } from './styled';
 
+type ProcessFilterApp = { id?: string; name?: string; iconUrl?: string; iconColor?: string; [field: string]: any };
+type ProcessFilterProcess = { id: string; name: string; count: number };
+type ProcessFilterItem = { app: ProcessFilterApp; processes: ProcessFilterProcess[]; count?: number; [field: string]: any };
+
 const Wrap = styled.div`
   .appIcon {
     width: 28px;
@@ -15,7 +19,7 @@ const Wrap = styled.div`
   }
 `;
 
-const SelectApp = props => {
+const SelectApp = (props: { list: ProcessFilterItem[]; onChange(item: ProcessFilterItem): void; app?: ProcessFilterApp; onClose(): void }) => {
   const { app = {}, onChange, list, onClose } = props;
   const selectAppId = app.id;
   return (
@@ -61,7 +65,7 @@ const SelectApp = props => {
   );
 };
 
-const Process = props => {
+const Process = (props: { processes: ProcessFilterProcess[]; [prop: string]: any }) => {
   const { processId, app, processes, onChange, onClose } = props;
   return (
     <SidebarWrap className="flexColumn">
@@ -107,13 +111,13 @@ const Process = props => {
   );
 };
 
-export default props => {
+export default (props: Record<string, any>) => {
   const { visible, todoListFilterParam, requestAppId, apkId, processId, onChange } = props;
   const [loading, setLoading] = useState(true);
   const [appVisible, setAppVisible] = useState(false);
   const [processVisible, setProcessVisible] = useState(false);
-  const [list, setList] = useState([]);
-  const [app, setApp] = useState(null);
+  const [list, setList] = useState<ProcessFilterItem[]>([]);
+  const [app, setApp] = useState<ProcessFilterItem | null | undefined>(null);
   const currentSelectAppId = apkId || requestAppId;
 
   useEffect(() => {
@@ -175,8 +179,8 @@ export default props => {
           {processVisible && (
             <Process
               processId={processId}
-              app={app.app}
-              processes={app.processes}
+              app={app!.app}
+              processes={app!.processes}
               onChange={onChange}
               onClose={() => setProcessVisible(false)}
             />

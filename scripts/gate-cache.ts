@@ -76,7 +76,10 @@ function createGateCache(root = ROOT, env = process.env, now = Date.now) {
       for (const file of stampFiles.length ? stampFiles : [path.join(root, 'bun.lock'), path.join(root, 'package.json')]) {
         dependencies.update(path.basename(file)).update('\0').update(fs.readFileSync(file)).update('\0');
       }
-      const nodeOptions = gate === 'specs' ? specNodeOptions(env['NODE_OPTIONS']).otherOptions : env['NODE_OPTIONS'];
+      const rawNodeOptions = env['NODE_OPTIONS'];
+      const nodeOptions = gate === 'specs'
+        ? specNodeOptions(rawNodeOptions).otherOptions
+        : rawNodeOptions?.trim() === '--unhandled-rejections=strict' ? undefined : rawNodeOptions;
       return createHash('sha256').update(JSON.stringify([
         'v1', gate, tree, dependencies.digest('hex'), process.version,
         gate === 'specs' ? env['NODE_ENV'] : undefined, env['BABEL_ENV'], nodeOptions, env['NODE_PATH'], env['TZ'],

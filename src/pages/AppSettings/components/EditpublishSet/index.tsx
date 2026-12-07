@@ -95,8 +95,29 @@ const MDSwitch = styled(Switch)`
   }
 `;
 
-class EditPublishSetDialog extends React.Component<any, any> {
-  constructor(props) {
+type PublishData = {
+  fixRemark?: string;
+  fixed?: boolean;
+  ssoAddress?: string | undefined;
+  pcDisplay: boolean;
+  webMobileDisplay: boolean;
+  appDisplay: boolean;
+  [key: string]: any;
+};
+type PublishProps = {
+  appId: string;
+  projectId: string;
+  appName: string;
+  data: PublishData;
+  onChangeData: (data: Partial<PublishData>) => void;
+  [key: string]: any;
+};
+
+class EditPublishSetDialog extends React.Component<PublishProps, any> {
+  declare saveRef: null;
+  declare appFixTextarea: unknown;
+
+  constructor(props: PublishProps) {
     super(props);
     this.state = {
       type: 0,
@@ -110,7 +131,7 @@ class EditPublishSetDialog extends React.Component<any, any> {
   }
 
   override componentDidMount() {
-    const { fixRemark, fixed, ssoAddress } = this.props.data || {};
+    const { fixRemark, fixed, ssoAddress } = (this.props.data || {}) as Partial<PublishData>;
     this.setState({ fixed, fixRemark, ssoAddress });
   }
 
@@ -208,7 +229,7 @@ class EditPublishSetDialog extends React.Component<any, any> {
     return undefined;
   };
 
-  publishSettings = obj => {
+  publishSettings = (obj: Partial<PublishData>) => {
     const { data, projectId, appId, onChangeData } = this.props;
     const { pcDisplay, webMobileDisplay, appDisplay } = data;
     onChangeData(obj);
@@ -250,7 +271,7 @@ class EditPublishSetDialog extends React.Component<any, any> {
       });
   };
   // 编辑sso登录应用首页地址
-  editSSOAddress = ssoAddress => {
+  editSSOAddress = (ssoAddress: string | undefined) => {
     const { appId, onChangeData = () => {} } = this.props;
 
     homeAppAjax.editSSOAddress({ appId, ssoAddress: _.trim(ssoAddress) }).then(res => {
@@ -363,8 +384,8 @@ class EditPublishSetDialog extends React.Component<any, any> {
           <Input
             className="w100 mTop12"
             value={ssoAddress}
-            onChange={value => this.setState({ ssoAddress: value })}
-            onBlur={() => this.editSSOAddress(this.state.ssoAddress)}
+            onChange={(value: string) => this.setState({ ssoAddress: value })}
+            onBlur={() => this.editSSOAddress((this.state as { ssoAddress?: string }).ssoAddress)}
           />
           <h6 className="Font15 Bold borTopLine">{_l('应用维护')}</h6>
           <p className="textSecondary mTop12 mBottom20">
@@ -379,14 +400,14 @@ class EditPublishSetDialog extends React.Component<any, any> {
               <React.Fragment>
                 <div className="Font13 mBottom5 mTop24">{_l('维护公告')}</div>
                 <TextareaWrapper
-                  ref={ele => {
+                  ref={(ele: unknown) => {
                     this.appFixTextarea = ele;
                   }}
                   id="appFixTextarea"
                   value={fixRemark}
                   className="Font13"
                   placeholder={_l('简短说明维护原因，预计恢复时间...')}
-                  onChange={value => {
+                  onChange={(value: string) => {
                     this.setState({ fixRemark: value });
                   }}
                 />

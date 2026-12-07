@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import _ from 'lodash';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { handleAdvancedSettingChange } from '../../../../util/setting';
 import AssignValue from '../../OptionList/AssignValue';
@@ -87,7 +87,7 @@ export default function DropConfig(props: DropConfigProps) {
                 '勾选后，用户填写时可输入不在备选项中的内容，并添加至选项列表。若不勾选，通过工作流、API写入、批量导入等操作仍可将新的选项添加至选项列表。',
               )}
             >
-              <i className="icon-help tipsIcon textTertiary Font16 pointer"></i>
+              <Icon icon="help" className="tipsIcon textTertiary Font16 pointer" />
             </Tooltip>
           </Checkbox>
         </div>

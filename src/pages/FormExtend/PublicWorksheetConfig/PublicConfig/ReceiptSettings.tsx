@@ -9,6 +9,8 @@ import DynamicFieldTextarea from 'src/pages/FormExtend/common/DynamicFieldTextar
 import { SUBMIT_AFTER_OPTIONS } from '../../enum';
 import SectionTitle from './SectionTitle';
 
+import type { FormControl } from 'src/utils/controlTypes';
+
 const SelectControlWrap = styled.div`
   width: 36px;
   height: 36px;
@@ -94,13 +96,13 @@ const PopupWrap = styled.div`
 
 const ReceiptFilterType = [36, 33, 42, 43, 47, 45, 34, 22, 52];
 
-function ReceiptSettings(props) {
+function ReceiptSettings(props: { controls: FormControl[]; [prop: string]: any }) {
   const { titleFolded, data, controls, setState, handleUpdateExpandDatas } = props;
   const afterSubmit = safeParse(data);
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [visible, setVisible] = useState(false);
 
-  const handleClick = (control, type = 1) => {
+  const handleClick = (control: FormControl, type = 1) => {
     setVisible(false);
 
     if (type) {
@@ -113,9 +115,9 @@ function ReceiptSettings(props) {
     }
   };
 
-  const handleUpdate = value => handleUpdateExpandDatas({ afterSubmit: JSON.stringify({ ...afterSubmit, ...value }) });
+  const handleUpdate = (value: Record<string, unknown>) => handleUpdateExpandDatas({ afterSubmit: JSON.stringify({ ...afterSubmit, ...value }) });
 
-  const renderPopup = (list, type = 1) => {
+  const renderPopup = (list: FormControl[], type = 1) => {
     return (
       <PopupWrap style={{ width: type ? 506 : 230 }}>
         {!!type && (
@@ -167,7 +169,7 @@ function ReceiptSettings(props) {
           overflow: { adjustX: true, adjustY: true },
         }}
         popup={renderPopup(
-          type ? controls.filter(l => !ReceiptFilterType.includes(l.type)) : controls.filter(l => l.type === 2),
+          type ? controls.filter(l => !ReceiptFilterType.includes(l.type!)) : controls.filter(l => l.type === 2),
           type,
         )}
       >
@@ -186,7 +188,7 @@ function ReceiptSettings(props) {
     return (
       <DynamicFieldTextarea
         value={value}
-        controlList={controls.filter(l => l.type === 2)}
+        controlList={controls.filter(l => l.type === 2) as import('react').ComponentProps<typeof DynamicFieldTextarea>['controlList']}
         onChange={nextValue => handleUpdate({ content: JSON.stringify({ value: nextValue }) })}
       />
     );
@@ -227,7 +229,7 @@ function ReceiptSettings(props) {
                       maxHeight={600}
                       dropdownPanelPosition={{ left: '0px', right: 'initial' }}
                       data={afterSubmit.content || ''}
-                      onSave={value => handleUpdate({ content: value })}
+                      onSave={(value: unknown) => handleUpdate({ content: value })}
                     />
                   </div>
                   {renderSelectControlCode(1)}

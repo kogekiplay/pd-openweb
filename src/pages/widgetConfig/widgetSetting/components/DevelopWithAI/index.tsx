@@ -21,6 +21,7 @@ import { getDefaultCompCode, getEnvControls, getFormData } from './util';
 
 const Con = styled.div`
   height: 100vh;
+  height: 100dvh;
   background: var(--color-background-secondary);
   display: flex;
   flex-direction: column;

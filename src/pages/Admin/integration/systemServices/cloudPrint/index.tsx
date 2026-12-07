@@ -27,7 +27,17 @@ const PrintItem = styled.div`
   }
 `;
 
-export default function CloudPrint(props) {
+import type { MouseEvent } from 'react';
+
+type Printer = {
+  id: string;
+  name?: string;
+  isOpen?: boolean;
+  configSetting?: { cloudAppId?: string; cloudSecretKey?: string };
+};
+type CloudPrintProps = { onBack: () => void; printList?: Printer[] | null | undefined };
+
+export default function CloudPrint(props: CloudPrintProps) {
   const { onBack } = props;
   const [printLoading, setPrintLoading] = useState(true);
   const [printList, setPrintList] = useState(props.printList || [{ id: 'new', name: _l('快麦云打印') }]);
@@ -45,7 +55,7 @@ export default function CloudPrint(props) {
       });
   };
 
-  const changeSystemIntegrationStatus = (id, isOpen: boolean) => {
+  const changeSystemIntegrationStatus = (id: string, isOpen: boolean) => {
     systemIntegrationAjax.changeSystemIntegrationStatus({ projectId: Config.projectId, isOpen, id }).then(res => {
       if (res) {
         setPrintList(printList.map(item => (item.id === id ? { ...item, isOpen } : item)));
@@ -56,7 +66,7 @@ export default function CloudPrint(props) {
     });
   };
 
-  const deleteSystemIntegration = (e, item) => {
+  const deleteSystemIntegration = (e: MouseEvent, item: Printer) => {
     e.stopPropagation();
     e.preventDefault();
 

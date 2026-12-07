@@ -1,3 +1,22 @@
+type DashboardAppItem = {
+  id: string;
+  itemId: string;
+  type?: number;
+  item?: DashboardAppItem;
+  name?: string;
+  itemName?: string;
+  createType?: number;
+  urlTemplate?: string;
+  sectionId: string;
+  pcNaviStyle?: number;
+  selectAppItmeType?: number;
+  icon?: string;
+  itemUrl?: string;
+  iconUrl?: string;
+  iconColor?: string;
+  isMarked?: boolean;
+};
+
 import { useEffect, useRef, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -130,7 +149,7 @@ const getToUrl = ({ item, projectId }: { projectId?: string; [key: string]: any 
   const { id: appId, sectionId: appSectionId, itemId: worksheetId } = item;
 
   if (item.createType === 1) {
-    return transferExternalLinkUrl(item.urlTemplate, projectId, appId);
+    return transferExternalLinkUrl(item.urlTemplate, projectId!, appId);
   }
 
   return item.type
@@ -166,13 +185,13 @@ const RecentOrCollectAppList = (props: any) => {
     draggable,
     onMarkApp,
   } = props;
-  const [sortIds, setSortIds] = useState([]);
+  const [sortIds, setSortIds] = useState<string[]>([]);
   const [blankBlockCount, setBlankBlockCount] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
   const minWidth = 180;
 
   useEffect(() => {
-    setSortIds(apps.map(item => (item.type ? item.itemId : item.id)));
+    setSortIds(apps.map((item: DashboardAppItem) => (item.type ? item.itemId : item.id)));
   }, [apps]);
 
   useEffect(() => {
@@ -194,15 +213,15 @@ const RecentOrCollectAppList = (props: any) => {
     );
   };
 
-  const renderItem = data => {
-    const item = data.item || data;
+  const renderItem = (data: DashboardAppItem | { item: DashboardAppItem }) => {
+    const item = (data.item || data) as DashboardAppItem;
 
     if (!item.id) return null;
 
     const appName = _.get(_.find(appLang, { key: item.id }), 'value') || item.name;
     const itemName = _.get(_.find(appLang, { key: item.itemId }), 'value') || item.itemName;
 
-    const onAddBehaviorLog = item => {
+    const onAddBehaviorLog = (item: DashboardAppItem) => {
       switch (item.type) {
         case 0:
           addBehaviorLog('app', item.id);
@@ -219,7 +238,7 @@ const RecentOrCollectAppList = (props: any) => {
       }
     };
 
-    const onAppItemClick = e => {
+    const onAppItemClick = (e: React.MouseEvent) => {
       e.stopPropagation();
       e.preventDefault();
 

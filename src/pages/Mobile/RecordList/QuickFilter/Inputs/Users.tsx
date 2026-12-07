@@ -5,6 +5,8 @@ import { Icon, UserHead } from 'ming-ui';
 import SelectUser from 'mobile/components/SelectUser';
 import { getTabTypeBySelectUser } from 'src/pages/worksheet/common/WorkSheetFilter/util';
 
+type SelectedUser = { accountId: string; id?: string; name?: string; fullname?: string; avatar?: string; [field: string]: any };
+
 const UsersCon = styled.div`
   position: relative;
   .addBtn {
@@ -69,13 +71,13 @@ const emptyAvatar = _.get(md, 'global.FileStoreConfig.pictureHost')
   ? md.global.FileStoreConfig.pictureHost + '/UserAvatar/undefined.gif?imageView2/1/w/100/h/100/q/90'
   : '';
 
-export default function Users(props) {
+export default function Users(props: { values?: SelectedUser[]; [prop: string]: any }) {
   const { control, values = [], onChange = () => {}, projectId, appId, isMultiple, advancedSetting } = props;
   const { shownullitem, nullitemname, navshow, navfilters = '[]' } = advancedSetting;
   const [showSelectUser, setShowSelectUser] = useState(false);
   const staticAccounts = safeParse(navfilters)
     .map(safeParse)
-    .map(v => ({
+    .map((v: SelectedUser) => ({
       accountId: v.id,
       fullname: v.name,
       avatar: v.avatar,
@@ -85,12 +87,12 @@ export default function Users(props) {
     setShowSelectUser(true);
   };
 
-  const onSave = users => {
+  const onSave = (users: SelectedUser[]) => {
     onChange({ values: isMultiple ? _.uniqBy([...values, ...users], 'accountId') : users });
   };
 
   // 删除
-  const deleteCurrentUser = item => {
+  const deleteCurrentUser = (item: SelectedUser) => {
     onChange({ values: values.filter(v => v.accountId !== item.accountId) });
   };
 

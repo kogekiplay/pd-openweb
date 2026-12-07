@@ -8,6 +8,8 @@ import useColorMix from 'ming-ui/hooks/useColorMix';
 import LoadingDots from 'src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/ChatBot/LoadingDots';
 import loadAiImg from 'src/pages/worksheet/assets/aiLoad.png';
 
+type AIItem = { id?: string; name?: string; summary: string; icon?: string; description?: string; [field: string]: any };
+
 type ColorMixDefinitions = NonNullable<Parameters<typeof useColorMix>[0]>;
 
 const AI_COLOR_MIXES: ColorMixDefinitions = {
@@ -119,7 +121,7 @@ const AIActionDialogWrap = styled(Dialog)`
   }
 `;
 
-export default function CreateAIDialog(props) {
+export default function CreateAIDialog(props: { aiList: AIItem[]; [prop: string]: any }) {
   const {
     width,
     visible,
@@ -145,7 +147,7 @@ export default function CreateAIDialog(props) {
   const [customRemark, setCustomRemark] = useState<string | undefined>();
   const colorMixRef = useColorMix<HTMLDivElement>(AI_COLOR_MIXES);
 
-  const renderItem = (item, index: number) => {
+  const renderItem = (item: AIItem, index: number) => {
     const isActive = item.summary === name;
 
     return (
@@ -269,7 +271,7 @@ export default function CreateAIDialog(props) {
               className="aiContent flexRow Absolute"
               style={{ transform: currentIndex > 0 ? `translateX(-${currentIndex * (180 + 10)}px)` : 'none' }}
             >
-              {aiList.map((item, index: number) => renderItem(item, index))}
+              {aiList.map((item: AIItem, index: number) => renderItem(item, index))}
             </div>
             {aiList.length > 4 && currentIndex < aiList.length - 4 && (
               <div className="nextWrap">

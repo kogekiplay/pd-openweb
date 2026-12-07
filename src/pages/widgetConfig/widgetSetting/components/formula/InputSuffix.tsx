@@ -1,6 +1,6 @@
 import type { FormControl } from 'src/utils/controlTypes';
 import _ from 'lodash';
-import { Checkbox, Dropdown } from 'ming-ui';
+import { Checkbox, Dropdown, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { UNIT_TYPE } from '../../../config/setting';
 import { SettingItem } from '../../../styled';
@@ -39,7 +39,7 @@ export default function InputSuffix({ data, onChange }: { data: FormControl; onC
                 </span>
               }
             >
-              <i className="icon-help textDisabled Font16 pointer"></i>
+              <Icon icon="help" className="textDisabled Font16 pointer" />
             </Tooltip>
           </Checkbox>
         )}

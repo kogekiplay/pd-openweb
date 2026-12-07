@@ -50,7 +50,7 @@ export const STATUS_INFO_APPLY = {
     title: _l('发票开具成功'),
     okText: _l('查看发票'),
     icon: 'Finish',
-    color: 'var(--color-success)',
+    color: 'var(--color-success-text)',
   },
   [INVOICE_STATUS.FAILED]: {
     title: _l('发票开具失败'),
@@ -62,7 +62,7 @@ export const STATUS_INFO_APPLY = {
     title: _l('发票已取消申请'),
     okText: _l('重新申请'),
     icon: 'cancel',
-    color: 'var(--color-warning)',
+    color: 'var(--color-warning-text)',
   },
   error: { title: _l('订单异常不支持开票'), icon: 'cancel', color: 'var(--color-error)' },
 };
@@ -78,10 +78,10 @@ export const STATUS_INFO_CONFIRM = {
     title: _l('开票成功'),
     okText: _l('查看发票'),
     icon: 'Finish',
-    color: 'var(--color-success)',
+    color: 'var(--color-success-text)',
   },
   [INVOICE_STATUS.FAILED]: { title: _l('开票失败'), icon: 'cancel', color: 'var(--color-error)' },
-  [INVOICE_STATUS.CANCELLED]: { title: _l('已取消申请开票'), icon: 'cancel', color: 'var(--color-warning)' },
+  [INVOICE_STATUS.CANCELLED]: { title: _l('已取消申请开票'), icon: 'cancel', color: 'var(--color-warning-text)' },
   error: { title: _l('开票单号异常不支持开票'), icon: 'cancel', color: 'var(--color-error)' },
-  noAuth: { title: _l('无审核开票权限'), icon: 'info1', color: 'var(--color-warning)' },
+  noAuth: { title: _l('无审核开票权限'), icon: 'info1', color: 'var(--color-warning-text)' },
 };

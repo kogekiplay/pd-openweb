@@ -52,7 +52,7 @@ const STATUS_CONFIG = {
     textColor: 'var(--color-warning-text)',
     loading: false,
     icon: null,
-    color: 'var(--color-warning)',
+    color: 'var(--color-warning-text)',
   },
   5: {
     text: _l('已停止'),
@@ -66,14 +66,14 @@ const STATUS_CONFIG = {
     textColor: 'var(--color-warning-text)',
     loading: false,
     icon: null,
-    color: 'var(--color-warning)',
+    color: 'var(--color-warning-text)',
   },
   7: {
     text: _l('销毁中'),
     textColor: 'var(--color-warning-text)',
     loading: false,
     icon: null,
-    color: 'var(--color-warning)',
+    color: 'var(--color-warning-text)',
   },
   8: {
     text: _l('已销毁'),

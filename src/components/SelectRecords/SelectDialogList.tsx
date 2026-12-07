@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import cx from 'classnames';
 import { find, get } from 'lodash';
 import styled from 'styled-components';
-import { ScrollView, Skeleton } from 'ming-ui';
+import { Icon, ScrollView, Skeleton } from 'ming-ui';
 import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 import { getTitleTextFromRelateControl } from 'src/utils/control';
 import RegExpValidator from 'src/utils/expression';
@@ -155,7 +155,7 @@ function ListItem({
       <span className="listItemTitle" title={title}>
         {title || _l('未命名')}
       </span>
-      {multiple && <span className="listItemCheck">{selected && <i className="icon icon-ok" />}</span>}
+      {multiple && <span className="listItemCheck">{selected && <Icon icon="ok" />}</span>}
     </ListItemCon>
   );
 }

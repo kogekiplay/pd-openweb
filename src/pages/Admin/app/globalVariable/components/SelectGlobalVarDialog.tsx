@@ -48,13 +48,23 @@ const tabInfos = [
   { label: _l('组织'), value: 'project' },
 ];
 
-function SelectGlobalVar(props) {
+type VariableOption = { name: string; controlType: number; allowEdit: number; [key: string]: any };
+type SelectGlobalVarProps = {
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  filterTypes?: number[] | undefined;
+  filterNoEdit?: boolean | undefined;
+  onOk: (value: VariableOption) => void;
+  onClose?: () => void;
+};
+
+function SelectGlobalVar(props: SelectGlobalVarProps) {
   const { onOk, onClose, projectId, appId, filterTypes = [], filterNoEdit = false } = props;
   const [keyWord, setKeyWord] = useState('');
   const [currentTab, setCurrentTab] = useState(appId ? 'app' : 'project');
   const [loading, setLoading] = useState(false);
-  const [varList, setVarList] = useState([]);
-  const [selectedVar, setSelectedVar] = useState({});
+  const [varList, setVarList] = useState<VariableOption[]>([]);
+  const [selectedVar, setSelectedVar] = useState<Partial<VariableOption>>({});
 
   useEffect(() => {
     setLoading(true);
@@ -81,11 +91,11 @@ function SelectGlobalVar(props) {
       title={_l('选择全局变量')}
       okDisabled={_.isEmpty(selectedVar)}
       onOk={() => {
-        onOk(selectedVar);
-        onClose();
+        onOk(selectedVar as VariableOption);
+        onClose!();
       }}
       onCancel={() => {
-        onClose();
+        onClose!();
       }}
     >
       <div className="selectVarWrapper">
@@ -119,7 +129,7 @@ function SelectGlobalVar(props) {
             )}
             readOnly={true}
             allowSelected={true}
-            onSelect={varObj => setSelectedVar(varObj)}
+            onSelect={(varObj: VariableOption) => setSelectedVar(varObj)}
             loading={loading}
             emptyText={keyWord ? _l('暂无搜索结果') : _l('暂无全局变量')}
             emptyNoBorder={true}
@@ -130,4 +140,4 @@ function SelectGlobalVar(props) {
   );
 }
 
-export default props => FunctionWrap(SelectGlobalVar, { ...props });
+export default (props: SelectGlobalVarProps) => FunctionWrap(SelectGlobalVar, { ...props });

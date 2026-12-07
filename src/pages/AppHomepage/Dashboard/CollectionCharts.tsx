@@ -149,9 +149,23 @@ const ChartListWrapper = styled.div`
 `;
 const LoadableChart = lazy(() => import('src/pages/Statistics/Card'));
 
-export default function CollectionCharts(props) {
+type CollectionChart = {
+  favoriteId: string;
+  reportId: string;
+  pageId: string;
+  appId: string;
+  viewId: string;
+};
+type CollectionChartsProps = {
+  projectId: string;
+  reportAutoRefreshTimer?: number | undefined;
+  flag?: boolean | number | null | undefined;
+  currentTheme: { chartCollectIcon?: string | undefined };
+};
+
+export default function CollectionCharts(props: CollectionChartsProps) {
   const { projectId, reportAutoRefreshTimer, flag, currentTheme } = props;
-  const [chartList, setChartList] = useState([]);
+  const [chartList, setChartList] = useState<CollectionChart[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     setLoading(true);
@@ -169,7 +183,7 @@ export default function CollectionCharts(props) {
       });
   }, [projectId, flag]);
 
-  const onSort = newItems => {
+  const onSort = (newItems: CollectionChart[]) => {
     setChartList(newItems);
     const newSortIds = newItems.map(item => item.favoriteId);
     favoriteApi.updateReportSort({
@@ -178,7 +192,7 @@ export default function CollectionCharts(props) {
     });
   };
 
-  const renderItem = ({ item, DragHandle }) => {
+  const renderItem = ({ item, DragHandle }: { item: CollectionChart; DragHandle: import('ming-ui/components/SortableList').SortableDragHandle }) => {
     return (
       <React.Fragment>
         <DragHandle>
@@ -234,7 +248,7 @@ export default function CollectionCharts(props) {
             useDragHandle
             items={chartList}
             itemClassName="chartItem"
-            renderItem={renderItem}
+            renderItem={renderItem as (options: import('ming-ui/components/SortableList').SortableRenderItemOptions<CollectionChart>) => React.ReactNode}
             itemKey="favoriteId"
             helperClass="chartSortItemHelper"
             onSortEnd={onSort}

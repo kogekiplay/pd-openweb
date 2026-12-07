@@ -68,12 +68,40 @@ const ALERT_TIP: Record<string, string> = {
   balance: _l('输入金额错误，输入的金额范围在10到100,000之间'),
 };
 
-class EarlyWarningDialog extends Component<any, any> {
-  constructor(props) {
+type WarningNotifier = { accountId: string; fullname?: string | undefined; avatar?: string | undefined };
+type EarlyWarningValue = number | string | undefined;
+type WarningCallback = {
+  bivarianceHack(
+    value: EarlyWarningValue,
+    notifiers: WarningNotifier[],
+    noticeTypes: string[],
+    onCancel: () => void,
+  ): void;
+}['bivarianceHack'];
+type EarlyWarningProps = {
+  projectId?: string | undefined;
+  type?: keyof typeof ALERT_TIP | undefined;
+  notifiers?: WarningNotifier[] | undefined;
+  warningValue?: number | undefined;
+  noticeTypes?: string[] | undefined;
+  isWarning?: boolean | undefined;
+  onCancel?: () => void;
+  closeWarning?: WarningCallback | undefined;
+  onOk: WarningCallback;
+};
+type EarlyWarningState = {
+  warningValue: EarlyWarningValue;
+  notifiers: WarningNotifier[];
+  noticeTypes: string[];
+  overLimit?: boolean;
+};
+
+class EarlyWarningDialog extends Component<EarlyWarningProps, EarlyWarningState> {
+  constructor(props: EarlyWarningProps) {
     super(props);
     this.state = {
       notifiers: props.notifiers || [],
-      warningValue: props.type === 'balance' && props.warningValue < 10 ? undefined : props.warningValue || undefined,
+      warningValue: props.type === 'balance' && props.warningValue! < 10 ? undefined : props.warningValue || undefined,
       noticeTypes: props.noticeTypes && props.noticeTypes.length ? props.noticeTypes : ['1'],
     };
   }
@@ -98,7 +126,7 @@ class EarlyWarningDialog extends Component<any, any> {
     this.setState({ notifiers: notifiers.filter(v => v.accountId !== accountId) });
   };
 
-  changeBalanceWarningValue = value => {
+  changeBalanceWarningValue = (value: string) => {
     let val = value.replace(/[^0-9]/g, '');
     this.setState({ warningValue: val });
   };
@@ -129,13 +157,13 @@ class EarlyWarningDialog extends Component<any, any> {
           className={cx('mRight16', { overLimit, mTop10: _.includes([1], getCurrentLangCode()) })}
           value={warningValue}
           onChange={this.changeBalanceWarningValue}
-          onBlur={e => {
+          onBlur={(e: React.FocusEvent<HTMLInputElement>) => {
             let val = e.target.value;
             val = val.replace(/[^0-9]/g, '');
             const overLimit =
               type === 'workflow' ? Number(val) < 1 || Number(val) > 100001 : Number(val) < 10 || Number(val) > 100000;
 
-            overLimit && alert(ALERT_TIP[type], 3);
+            overLimit && alert(ALERT_TIP[type!], 3);
 
             this.setState({ warningValue: val, overLimit });
           }}
@@ -226,7 +254,7 @@ class EarlyWarningDialog extends Component<any, any> {
               onClick={() => {
                 if (overLimit || !warningValue) {
                   this.setState({ overLimit: true });
-                  alert(ALERT_TIP[type], 3);
+                  alert(ALERT_TIP[type!], 3);
                   return;
                 }
 
@@ -279,4 +307,4 @@ class EarlyWarningDialog extends Component<any, any> {
   }
 }
 
-export const settingEarlyWarning = props => functionWrap(EarlyWarningDialog, props);
+export const settingEarlyWarning = (props: EarlyWarningProps) => functionWrap(EarlyWarningDialog, props);

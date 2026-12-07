@@ -8,7 +8,16 @@ import { pageSizeForPortal } from 'src/pages/Role/PortalCon/tabCon/config';
 import PortalBar from 'src/pages/Role/PortalCon/tabCon/portalComponent/PortalBar';
 import { WrapPop } from './style';
 
-export default function (props) {
+type PortalUser = { rowid: string; portal_status: string };
+type PortalHeaderProps = {
+  portal?: { list?: PortalUser[]; [key: string]: any } | undefined;
+  showControls?: Array<{ controlId?: string }> | undefined;
+  title?: string;
+  selectedIds: string[];
+  [key: string]: any;
+};
+
+export default function (props: PortalHeaderProps) {
   const {
     showControls = [],
     portal = {},
@@ -28,12 +37,12 @@ export default function (props) {
     setQuickTag,
   } = props;
 
-  const { list, pageIndex, keyWords, baseInfo = {}, fastFilters = [], filters, count } = portal;
+  const { list, pageIndex, keyWords, baseInfo = {}, fastFilters = [], filters, count } = portal as { list: PortalUser[]; pageIndex: number; keyWords: string; baseInfo?: any; fastFilters?: any[]; filters?: any; count?: number };
 
   const [popupVisible, setPopupVisible] = useState(false);
 
   const selectedList = list.filter(item => selectedIds.includes(item.rowid));
-  const statusGroups = selectedList.reduce(
+  const statusGroups = selectedList.reduce<Record<'unActivated' | 'disabled' | 'enabled' | 'other', string[]>>(
     (acc, item) => {
       const status = safeParse(item.portal_status, 'array')[0];
 
@@ -70,7 +79,7 @@ export default function (props) {
   };
 
   //批量删除用户
-  const deleteRows = rowIds => {
+  const deleteRows = (rowIds: string[]) => {
     externalPortalAjax.removeUsers({ appId, rowIds }).then(() => {
       setSelectedIds([]); //清除选择
       getCount(appId); //重新获取总计数
@@ -79,7 +88,7 @@ export default function (props) {
   };
 
   //批量取消邀请并移除
-  const cancelInvitationRows = rowIds => {
+  const cancelInvitationRows = (rowIds: string[]) => {
     externalPortalAjax.cancelInvitation({ appId, rowIds }).then(() => {
       setSelectedIds([]); //清除选择
       getCount(appId); //重新获取总计数
@@ -98,7 +107,7 @@ export default function (props) {
   };
 
   //导出
-  const down = (isAll?) => {
+  const down = (isAll?: boolean) => {
     const { worksheetId, appId, projectId } = baseInfo;
     appManagement.getToken({ worksheetId, viewId: '' }).then(token => {
       const args = {
@@ -136,7 +145,7 @@ export default function (props) {
           <span className={cx('Font17 Bold pLeft20 mLeft20 WordBreak overflow_ellipsis mRight20')} title={props.title}>
             {props.title}
           </span>
-          {count > 0 && (
+          {count! > 0 && (
             <span className="textTertiary TxtMiddle mRight8 overflow_ellipsis breakAll flex-shrink-0">
               {_l('%0名人员', count)}
             </span>

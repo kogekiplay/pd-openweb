@@ -4,6 +4,28 @@ import { Dropdown, Radio } from 'ming-ui';
 import { APP_TYPE, TRIGGER_ID } from '../../enum';
 import { SelectFields, TriggerCondition } from '../components';
 
+type WorksheetTrigger = {
+  appType: number;
+  appId: string;
+  appList: Array<{ name: string; id: string }>;
+  triggerId?: string;
+  filedControls: any[];
+  controls: any[];
+  assignFieldIds: string[];
+  operateCondition: any[];
+};
+type WorksheetContentProps = {
+  data: WorksheetTrigger;
+  switchWorksheet: (id: string) => void;
+  updateSource: (data: Partial<WorksheetTrigger>) => void;
+  processId?: string;
+  selectNodeId?: string;
+  companyId?: string;
+  relationId?: string;
+  renderConditionBtn: () => React.ReactNode;
+  triggerConditionHeader: React.ReactNode | (() => React.ReactNode);
+};
+
 export default ({
   data,
   switchWorksheet,
@@ -14,7 +36,7 @@ export default ({
   renderConditionBtn,
   triggerConditionHeader,
   relationId,
-}) => {
+}: WorksheetContentProps) => {
   const isSheet = data.appType === APP_TYPE.SHEET;
   const appList = data.appList.map(item => {
     return {
@@ -42,14 +64,14 @@ export default ({
         <div className="Font13 bold">{_l('选择工作表')}</div>
         <Dropdown
           className="flowDropdown flowDropdownBorder mTop10"
-          disabled={data.appId && !isSheet}
+          disabled={(data.appId && !isSheet) as boolean}
           data={appList}
           value={data.appId || undefined}
           border
           openSearch
           noData={_l('暂无工作表，请先在应用里创建')}
           placeholder={_l('请选择一个工作表，开始配置流程')}
-          onChange={switchWorksheet}
+          onChange={switchWorksheet as (id: string | undefined) => void}
         />
 
         <div className="Font13 bold mTop20">{isSheet ? _l('触发方式') : _l('订阅事件类型')}</div>

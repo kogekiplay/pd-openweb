@@ -3,7 +3,7 @@ import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { LoadDiv, UserName } from 'ming-ui';
+import { Icon, LoadDiv, UserName } from 'ming-ui';
 import postAjax from 'src/api/post';
 import { loadMoreComments } from '../../../redux/postActions';
 import PostComment from './postComment';
@@ -148,7 +148,7 @@ class PostCommentList extends React.Component<CommentListProps, CommentListState
                 <a className="loadMoreComments" onClick={this.toggleViewAll}>
                   {_l('展开其余 %0 条回复', totalCount - count!)}
                   &nbsp;
-                  <i className="icon-arrow-down-border" />
+                  <Icon icon="arrow-down-border" />
                 </a>
               );
             }

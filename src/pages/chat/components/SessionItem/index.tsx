@@ -97,6 +97,9 @@ export default class SessionItem extends Component<any, any> {
     );
   }
   renderAvatar(item: ChatSession) {
+    if (item.value === 'file-transfer' || item.id === 'file-transfer') {
+      return <div className="circle chat_uploadhelper" />;
+    }
     const { logo, isPost } = item;
 
     if (logo) {

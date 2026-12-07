@@ -7,6 +7,8 @@ import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widget
 import type { FormControl } from 'src/utils/controlTypes';
 import DynamicDefaultValue from '../DynamicDefaultValue';
 
+type RequestControl = FormControl & { child?: RequestControl[]; alias?: string; desc?: string };
+
 const ControlWrap = styled.div`
   .childWrap {
     margin-top: 15px;
@@ -34,18 +36,18 @@ const ControlWrap = styled.div`
   }
 `;
 
-export default function SearchParams(props) {
+export default function SearchParams(props: { allControls?: FormControl[]; [prop: string]: any }) {
   const {
     requestControls = [],
     data = {},
     allControls = [],
     onChange,
     fromOperationFlow,
-  }: { allControls: FormControl[]; [key: string]: any } = props;
+  }: { allControls?: FormControl[]; [key: string]: any } = props;
   const requestmap = getAdvanceSetting(data, 'requestmap') || [];
 
   // 获取对象数组本身选择的子表或关联记录控件
-  const getParentControl = item => {
+  const getParentControl = (item: RequestControl) => {
     if (!item.dataSource) return {};
     const { defsource } = _.find(requestmap, i => i.id === item.dataSource) || {};
     if (!defsource) return {};
@@ -53,7 +55,7 @@ export default function SearchParams(props) {
     return _.find(props.allControls || [], i => i.controlId === cid) || {};
   };
 
-  const renderItem = item => {
+  const renderItem = (item: RequestControl) => {
     const isChild = item.dataSource;
     const mapItem = _.find(requestmap, i => i.id === item.controlId) || {};
     const filterAllControls =
@@ -107,7 +109,7 @@ export default function SearchParams(props) {
 
   return (
     <ControlWrap fromOperationFlow={fromOperationFlow}>
-      {requestControls.map((item, index) => {
+      {requestControls.map((item: RequestControl, index: number) => {
         const hasValue = _.get(
           _.find(requestmap, i => i.id === item.controlId),
           'defsource',
@@ -115,7 +117,7 @@ export default function SearchParams(props) {
         return (
           <Fragment key={index}>
             {renderItem(item)}
-            {item.child && hasValue && <div className="childContent">{item.child.map(c => renderItem(c))}</div>}
+            {item.child && hasValue && <div className="childContent">{item.child.map((c: RequestControl) => renderItem(c))}</div>}
           </Fragment>
         );
       })}

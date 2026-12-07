@@ -63,7 +63,10 @@ const Wrapper = styled.div`
   }
 `;
 
-function ManageUserDialog(props) {
+type ManageUserProps = { appId: string; projectId?: string; onCancel: () => void; [key: string]: any };
+type AppPermissions = { permissionType?: number; isLock?: boolean };
+
+function ManageUserDialog(props: ManageUserProps) {
   const {
     onCancel,
     appId,
@@ -77,7 +80,7 @@ function ManageUserDialog(props) {
   } = props;
   const [{ loading, appDetail, notify }, setState] = useSetState({
     loading: true,
-    appDetail: {},
+    appDetail: {} as AppPermissions,
     notify: false,
   });
   useEffect(() => {
@@ -140,10 +143,10 @@ function ManageUserDialog(props) {
     });
   };
 
-  let { isOwner, isAdmin } = getUserRole(appDetail.permissionType);
+  let { isOwner, isAdmin } = getUserRole(appDetail.permissionType!);
   isAdmin = isOwner || isAdmin;
-  const editApp = canEditApp(appDetail.permissionType, appDetail.isLock);
-  const editUser = canEditData(appDetail.permissionType);
+  const editApp = canEditApp(appDetail.permissionType!, appDetail.isLock);
+  const editUser = canEditData(appDetail.permissionType!);
 
   const updateAppRoleNotify = () => {
     const { appId } = props;
@@ -194,6 +197,6 @@ function ManageUserDialog(props) {
 const mapStateToProps = (state: RootState) => ({
   appRole: state.appRole,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: import('redux').Dispatch) => bindActionCreators(actions, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(ManageUserDialog);

@@ -69,8 +69,8 @@
     cursor: pointer;
     border-radius: 999px;
     font-size: var(--font-sm);
-    color: var(--color-white);
-    background-color: var(--color-text-disabled);
+    color: var(--color-text-secondary);
+    background-color: var(--color-background-disabled);
     transition: background-color 0.25s;
     /* 【原来这条是死规则】组件写的是 cx(..., { pending })，类名就叫 pending；
        而 status 只会是 active / close，`switchWrap-pending` 永远拼不出来，
@@ -79,13 +79,14 @@
       opacity: 0.6;
     }
     &.switchWrap-active {
+      color: var(--color-white);
       background-color: var(--color-primary);
       &:hover {
         background-color: var(--color-primary-light);
       }
     }
     &.switchWrap-close:hover {
-      background-color: var(--color-border-strong);
+      background-color: var(--color-border-primary);
     }
     .contentWrap {
       line-height: 36px;

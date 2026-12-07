@@ -127,6 +127,7 @@ const ContentWrapper = styled.div`
   .configForm {
     flex: 2;
     height: calc(100vh - 64px);
+    height: calc(100dvh - 64px);
     overflow: auto;
     padding: 0px 80px;
     background-color: var(--color-background-primary);
@@ -137,6 +138,7 @@ const ContentWrapper = styled.div`
     flex: 1;
     padding: var(--space-5);
     height: calc(100vh - 50px);
+    height: calc(100dvh - 50px);
     min-width: 400px;
     overflow: auto;
   }

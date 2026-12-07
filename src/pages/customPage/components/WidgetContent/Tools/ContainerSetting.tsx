@@ -6,17 +6,19 @@ import { Icon, SortableList } from 'ming-ui';
 import DeleteConfirm from 'ming-ui/components/DeleteReconfirm';
 import { TabsSettingPopover } from './styled.js';
 
+type ContainerTab = { id: string; name: string; [field: string]: any };
+
 let isEdit = false;
 
-export default props => {
+export default (props: { widget: { componentConfig?: { tabs?: ContainerTab[]; [field: string]: any }; [field: string]: any }; allComponents: { tabId?: string; [field: string]: any }[]; [prop: string]: any }) => {
   const { widgetType, highlight, widget, allComponents, toolItem, handleToolClick } = props;
   const { componentConfig = {} } = widget;
   const { type, icon } = toolItem;
   const { name, tabs = [], showType = 1, showBorder = true, showName = true } = componentConfig;
-  const [tabNames, setTabNames] = useState({});
+  const [tabNames, setTabNames] = useState<Record<string, string>>({});
   const [popoverVisible, setPopoverVisible] = useState(false);
 
-  const handleChangeConfig = data => {
+  const handleChangeConfig = (data: Record<string, unknown>) => {
     handleToolClick(type, {
       componentConfig: {
         ...componentConfig,
@@ -25,7 +27,7 @@ export default props => {
     });
   };
 
-  const handleDeleteConfirm = tab => {
+  const handleDeleteConfirm = (tab: ContainerTab) => {
     const relevance = allComponents.filter(c => c.tabId === tab.id);
     const name = _l('标签');
 
@@ -92,7 +94,7 @@ export default props => {
           onBlur={event => {
             isEdit = false;
             if (!event.target.value) {
-              const name = (widgetType === 'tabs' ? _l('标签页') : _l('卡片')) + (index + 1);
+              const name = (widgetType === 'tabs' ? _l('标签页') : _l('卡片')) + (index! + 1);
               handleChangeName(name);
             }
           }}
@@ -113,17 +115,17 @@ export default props => {
   useEffect(() => {
     const app = document.querySelector('#app');
 
-    const checkVisible = event => {
-      if (event.target.classList.contains('icon-settings')) {
+    const checkVisible = (event: Event) => {
+      if ((event.target as unknown as Element).classList.contains('icon-settings')) {
         return;
       }
 
       setPopoverVisible(false);
     };
 
-    app.addEventListener('click', checkVisible, false);
+    app!.addEventListener('click', checkVisible, false);
     return () => {
-      app.removeEventListener('click', checkVisible, false);
+      app!.removeEventListener('click', checkVisible, false);
     };
   }, []);
 

@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from 'react';
 import styled from 'styled-components';
-import { Dialog, FunctionWrap, LoadDiv } from 'ming-ui';
+import { Dialog, FunctionWrap, Icon, LoadDiv } from 'ming-ui';
 import flowNode from '../../../api/flowNode';
 import { checkConditionsIsNull } from '../../utils';
 import { TriggerCondition } from '../components';
@@ -107,7 +107,7 @@ const WorksheetFilter = (props: Props) => {
           ) : (
             <AddActionBtn className="mTop15">
               <span className="borderColorPrimary" onClick={() => setFilters([{ conditions: [[{}]], spliceType: 2 }])}>
-                <i className="icon-add Font16" />
+                <Icon icon="add" className="Font16" />
                 {_l('筛选条件')}
               </span>
             </AddActionBtn>

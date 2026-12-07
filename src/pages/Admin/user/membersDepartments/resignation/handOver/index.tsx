@@ -3,7 +3,7 @@ import { shallowEqual } from 'react-redux';
 import classNames from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { Dialog, LoadDiv, UserCard, UserHead } from 'ming-ui';
+import { Dialog, Icon, LoadDiv, UserCard, UserHead } from 'ming-ui';
 import transferController from 'src/api/transfer';
 import { pathCompletion } from 'src/utils/common';
 import Empty from '../../../../common/TableEmpty';
@@ -258,8 +258,9 @@ export default class HandOver extends React.Component<any, any> {
           <Fragment>
             <div className="flexRow">
               <div className="flex bold Font17">
-                <i
-                  className="icon icon-backspace mRight10 Hand"
+                <Icon
+                  icon="backspace"
+                  className="mRight10 Hand"
                   onClick={() => this.setState({ selectAccount: null })}
                 />
                 {_l('交接协作相关数据:%0', (selectAccount || {}).fullname)}

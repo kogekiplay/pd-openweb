@@ -30,12 +30,20 @@ const SelectDataSourceWrap = styled.div`
   }
 `;
 
-export default function SelectDataSource({ onClose, onOk, editType, appId, worksheetId, viewId, globalSheetInfo }) {
+export default function SelectDataSource({ onClose, onOk, editType, appId, worksheetId, viewId, globalSheetInfo }: {
+  onClose(): void;
+  onOk(selection: { viewId: string; sheetId: string; appId: string }): void;
+  editType: number;
+  appId?: string | undefined;
+  worksheetId?: unknown;
+  viewId?: unknown;
+  globalSheetInfo: { appId?: string | undefined; worksheetId?: string | undefined };
+}) {
   const [dataSourceMode, setMode] = useState(editType);
   const [loading, setLoading] = useState(false);
   const { appId: currentAppId, worksheetId: sourceId } = globalSheetInfo;
   const [ids, setIds] = useSetState(
-    editType === 0 ? { appId: currentAppId, sheetId: '', viewId: '' } : { appId, sheetId: worksheetId, viewId },
+    editType === 0 ? { appId: currentAppId, sheetId: '', viewId: '' } : ({ appId, sheetId: worksheetId, viewId } as { appId?: string | undefined; sheetId?: string | undefined; viewId?: string | undefined }),
   );
 
   const handleOk = () => {
@@ -51,11 +59,11 @@ export default function SelectDataSource({ onClose, onOk, editType, appId, works
         })
         .then(data => {
           const { worksheetId, views = [], appId } = data;
-          const { viewId } = _.head(views) || {};
-          onOk({ viewId, sheetId: worksheetId, appId });
+          const { viewId } = (_.head(views) || {}) as { viewId?: string };
+          onOk({ viewId, sheetId: worksheetId, appId } as Parameters<typeof onOk>[0]);
         });
     } else {
-      onOk(ids);
+      onOk(ids as { viewId: string; sheetId: string; appId: string });
     }
   };
 
@@ -80,7 +88,7 @@ export default function SelectDataSource({ onClose, onOk, editType, appId, works
             size="middle"
             data={DATA_SOURCE_MODE}
             checkedValue={dataSourceMode === 3 ? 1 : dataSourceMode}
-            onChange={value => setMode(value)}
+            onChange={value => setMode(value!)}
           />
         )}
         {_.includes([1, 3], dataSourceMode) && (
@@ -96,12 +104,12 @@ export default function SelectDataSource({ onClose, onOk, editType, appId, works
                   text: _l('工作表'),
                   key: 'sheet',
                   disabled: editType === 3,
-                  filter: item => item.value !== sourceId,
+                  filter: (item: { value: string }) => item.value !== sourceId,
                 },
                 {
                   text: _l('层级视图'),
                   key: 'view',
-                  filter: view => view.viewType === 2 && String(view.childType) !== '2',
+                  filter: (view: { viewType: number; childType?: number | string }) => view.viewType === 2 && String(view.childType) !== '2',
                 },
               ]}
               onChange={setIds}

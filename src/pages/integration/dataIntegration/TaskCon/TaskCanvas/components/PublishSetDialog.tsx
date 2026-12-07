@@ -24,7 +24,19 @@ const Wrap = styled.div`
   }
 `;
 
-export default function PublishSetDialog(props) {
+type Control = { id: string; alias?: string; name?: string; mdType?: number };
+type PublishSettings = {
+  fieldForIdentifyDuplicate?: Partial<Control> | undefined;
+  writeMode?: string | undefined;
+  isCleanDestTableData?: boolean | undefined;
+};
+type PublishSetDialogProps = PublishSettings & {
+  controls: Control[];
+  onClose: () => void;
+  onOk: (settings: PublishSettings) => void;
+};
+
+export default function PublishSetDialog(props: PublishSetDialogProps) {
   const { onClose, onOk } = props;
   const [{ value, writeMode, isCleanDestTableData, password, fieldForIdentifyDuplicate, loading }, setState] =
     useSetState({
@@ -90,7 +102,7 @@ export default function PublishSetDialog(props) {
               return { text: o.alias || o.name, icon: getIconByType(o.mdType, false), value: o.id };
             })}
             renderTitle={() => {
-              const info = props.controls.find(o => o.id === value) || {};
+              const info: Partial<Control> = props.controls.find(o => o.id === value) || {};
               return (
                 <React.Fragment>
                   <Icon className="textTertiary" icon={getIconByType(info.mdType, false)} /> {info.alias || info.name}

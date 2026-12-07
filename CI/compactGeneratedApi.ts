@@ -41,6 +41,11 @@ module.exports = function compactGeneratedApi({ types: t }: Pick<PluginAPI, 'typ
     return { name, controller: controller.value, action: action.value };
   }
 
+  type Endpoint = NonNullable<ReturnType<typeof forwardingMethod>>;
+  function hasDerivedAction({ name, action }: Endpoint) {
+    return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name) && action === name.charAt(0).toUpperCase() + name.slice(1);
+  }
+
   return {
     name: 'compact-generated-api',
     visitor: {
@@ -52,6 +57,29 @@ module.exports = function compactGeneratedApi({ types: t }: Pick<PluginAPI, 'typ
         let factory: Identifier | undefined;
         const properties = declaration.properties;
         const compacted: ObjectExpression['properties'] = [];
+        function addGroup(endpoints: Endpoint[], start: number, deriveActions: boolean) {
+          const first = endpoints[0];
+          const property = properties[start];
+          if (!first || !property) return;
+          const pairs = deriveActions
+            ? t.callExpression(
+                t.memberExpression(t.arrayExpression(endpoints.map(({ name }) => t.stringLiteral(name))), t.identifier('flatMap')),
+                [t.arrowFunctionExpression([t.identifier('name')], t.arrayExpression([
+                  t.identifier('name'),
+                  t.binaryExpression('+',
+                    t.callExpression(t.memberExpression(t.memberExpression(t.identifier('name'), t.numericLiteral(0), true),
+                      t.identifier('toUpperCase')), []),
+                    t.callExpression(t.memberExpression(t.identifier('name'), t.identifier('slice')), [t.numericLiteral(1)]),
+                  ),
+                ]))],
+              )
+            : t.arrayExpression(endpoints.flatMap(({ name, action }) => [t.stringLiteral(name), t.stringLiteral(action)]));
+          factory ??= program.scope.generateUidIdentifier('createGeneratedApiMethods');
+          const spread = t.spreadElement(t.callExpression(t.cloneNode(factory), [t.stringLiteral(first.controller), pairs]));
+          spread.loc = property.loc;
+          compacted.push(spread);
+        }
+
         for (let index = 0; index < properties.length;) {
           const first = forwardingMethod(properties[index]);
           if (!first) {
@@ -59,25 +87,31 @@ module.exports = function compactGeneratedApi({ types: t }: Pick<PluginAPI, 'typ
             continue;
           }
           const start = index++;
-          const endpoints = [t.stringLiteral(first.name), t.stringLiteral(first.action)];
+          const endpoints = [first];
           while (index < properties.length) {
             const next = forwardingMethod(properties[index]);
             if (next?.controller !== first.controller) break;
-            endpoints.push(t.stringLiteral(next.name), t.stringLiteral(next.action));
+            endpoints.push(next);
             index += 1;
           }
           if (index === start + 1) {
             compacted.push(properties[start]);
             continue;
           }
-          factory ??= program.scope.generateUidIdentifier('createGeneratedApiMethods');
-          const call = t.callExpression(t.cloneNode(factory), [
-            t.stringLiteral(first.controller),
-            t.arrayExpression(endpoints),
-          ]);
-          const spread = t.spreadElement(call);
-          spread.loc = properties[start].loc;
-          compacted.push(spread);
+          let pairedStart = 0;
+          for (let offset = 0; offset < endpoints.length;) {
+            if (!hasDerivedAction(endpoints[offset]!)) {
+              offset += 1;
+              continue;
+            }
+            const runStart = offset++;
+            while (offset < endpoints.length && hasDerivedAction(endpoints[offset]!)) offset += 1;
+            if (offset - runStart < 8) continue;
+            addGroup(endpoints.slice(pairedStart, runStart), start + pairedStart, false);
+            addGroup(endpoints.slice(runStart, offset), start + runStart, true);
+            pairedStart = offset;
+          }
+          addGroup(endpoints.slice(pairedStart), start + pairedStart, false);
         }
         if (!factory) return;
         declaration.properties = compacted;

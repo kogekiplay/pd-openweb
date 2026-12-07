@@ -10,6 +10,8 @@ import { getFeatureStatus } from 'src/utils/project';
 import { getCurrentProjectId } from '../utils';
 import OrgSelect from './OrgSelect';
 
+type SearchPosition = { itemId: string; name: string; appName?: string; iconUrl?: string; color?: string };
+
 const FilterCountWrap = styled.span`
   padding: 0px 10px 0px 5px;
   color: var(--color-text-tertiary);
@@ -89,11 +91,11 @@ const FilterDialog = styled(Dialog)`
   }
 `;
 
-export default function FilterPosition(props) {
+export default function FilterPosition(props: { projectId?: string | undefined; count?: number | undefined; update?: () => void; className?: string; onChangeCount?: (count: number) => void }) {
   const { projectId, count, update = () => {}, className = '', onChangeCount = () => {} } = props;
 
   const [filterCount, setFilterCount] = useState(0);
-  const [data, setData] = useState({
+  const [data, setData] = useState<{ app: SearchPosition[]; table: SearchPosition[] }>({
     app: [],
     table: [],
   });
@@ -126,7 +128,7 @@ export default function FilterPosition(props) {
     });
   };
 
-  const removeFilter = item => {
+  const removeFilter = (item: SearchPosition) => {
     const { itemId } = item;
 
     smartSearchAjax.removeFilter({ itemId }).then(res => {
@@ -184,7 +186,7 @@ export default function FilterPosition(props) {
             <Fragment>
               {data.app.length !== 0 || data.table.length !== 0 ? (
                 <ScrollView>
-                  {['app', 'table'].map((listKey, index) => {
+                  {(['app', 'table'] as const).map((listKey, index) => {
                     if (data[listKey].length === 0) return null;
                     const list = data[listKey];
                     return (

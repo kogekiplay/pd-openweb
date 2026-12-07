@@ -15,7 +15,7 @@ export default function DeletedSourceMessage({
 
   return (
     <span className="Bold">
-      <span style={{ color: 'var(--color-warning)' }}>{_l('已删除/未开启沙盒')}</span>
+      <span style={{ color: 'var(--color-warning-text)' }}>{_l('已删除/未开启沙盒')}</span>
       {productionUrl && (
         <a
           className="colorPrimary hoverColorPrimaryDark mLeft5"

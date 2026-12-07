@@ -10,6 +10,19 @@ import { getAdvanceSetting, isTimeStyle } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
 import { getTimeControls } from '../CalendarView/util';
 
+type TimeFieldsProps = {
+  base?: { viewId: string } | undefined;
+  view: any;
+  controls?: any[] | undefined;
+  timeControls?: any[];
+  mustEnd?: boolean;
+  begindateOrFirst?: boolean;
+  mustSameType?: boolean;
+  isCalendarcids?: boolean;
+  saveView(viewId: string, changes: { advancedSetting: Record<string, any>; editAttrs: string[]; editAdKeys: string[] }): void;
+  [prop: string]: any;
+};
+
 const BtnForSure = styled.div`
   padding: 0 var(--space-8);
   line-height: 36px;
@@ -29,7 +42,7 @@ const BtnForSure = styled.div`
   }
 `;
 
-export default function SelectFieldForStartOrEnd(props) {
+export default function SelectFieldForStartOrEnd(props: TimeFieldsProps) {
   const {
     base,
     saveView,
@@ -38,7 +51,7 @@ export default function SelectFieldForStartOrEnd(props) {
     mustSameType, //必须同类型
     isCalendarcids, //日历视图多组时间设置
   } = props;
-  const { viewId } = base;
+  const { viewId } = base!;
   const [view, setView] = useState(props.view || {});
   const [isUnAb, setIsUnAb] = useState<boolean | undefined>();
   let { begindate = '', enddate = '', calendarcids = '[]' } = getAdvanceSetting(view);
@@ -72,26 +85,26 @@ export default function SelectFieldForStartOrEnd(props) {
 
     if (!isCalendarcids) {
       start = begindate
-        ? props.controls.find((it: FormControl) => it.controlId === begindate) || {}
+        ? props.controls!.find((it: FormControl) => it.controlId === begindate) || {}
         : begindateOrFirst
           ? timeControls[0] || {}
           : {};
-      end = enddate ? props.controls.find((it: FormControl) => it.controlId === enddate) || {} : {};
+      end = enddate ? props.controls!.find((it: FormControl) => it.controlId === enddate) || {} : {};
     } else {
       start =
         ids.length > 0 && ids[0].begin
-          ? props.controls.find((it: FormControl) => it.controlId === ids[0].begin) || {}
+          ? props.controls!.find((it: FormControl) => it.controlId === ids[0].begin) || {}
           : begindateOrFirst
             ? timeControls[0] || {}
             : {};
       end =
-        ids.length > 0 && ids[0].end ? props.controls.find((it: FormControl) => it.controlId === ids[0].end) || {} : {};
+        ids.length > 0 && ids[0].end ? props.controls!.find((it: FormControl) => it.controlId === ids[0].end) || {} : {};
     }
 
-    let listData = ids.map(o => {
+    let listData = ids.map((o: { begin?: string; end?: string }) => {
       return {
-        startData: props.controls.find((it: FormControl) => it.controlId === o.begin) || {},
-        endData: props.controls.find((it: FormControl) => it.controlId === o.end) || {},
+        startData: props.controls!.find((it: FormControl) => it.controlId === o.begin) || {},
+        endData: props.controls!.find((it: FormControl) => it.controlId === o.end) || {},
       };
     });
     let isErr =
@@ -103,7 +116,7 @@ export default function SelectFieldForStartOrEnd(props) {
       isIllegal(end);
     setIsUnAb(isErr);
   }, [begindate, enddate, calendarcids, props.controls]);
-  const handleChangeFn = obj => {
+  const handleChangeFn = (obj: { advancedSetting?: { begindate?: string; enddate?: string; calendarcids?: string } }) => {
     let {
       begindate = begindateOrFirst ? (timeControls[0] || {}).controlId : '',
       enddate,
@@ -138,7 +151,7 @@ export default function SelectFieldForStartOrEnd(props) {
           begindate={begindate}
           enddate={enddate}
           view={view}
-          handleChange={obj => {
+          handleChange={(obj: Record<string, string>) => {
             setView({
               ...view,
               advancedSetting: updateViewAdvancedSetting(view, {
@@ -154,9 +167,9 @@ export default function SelectFieldForStartOrEnd(props) {
           controls={props.controls}
           begindate={begindate}
           enddate={enddate}
-          beginIsDel={begindate && !props.controls.find((a: FormControl) => a.controlId === begindate)}
-          endIsDel={enddate && !props.controls.find((a: FormControl) => a.controlId === enddate)}
-          handleChange={obj => {
+          beginIsDel={begindate && !props.controls!.find((a: FormControl) => a.controlId === begindate)}
+          endIsDel={enddate && !props.controls!.find((a: FormControl) => a.controlId === enddate)}
+          handleChange={(obj: Record<string, string>) => {
             setView({
               ...view,
               advancedSetting: updateViewAdvancedSetting(view, { ...obj }),

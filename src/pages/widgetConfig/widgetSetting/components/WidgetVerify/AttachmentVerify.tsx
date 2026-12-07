@@ -2,7 +2,7 @@ import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment, useEffect, useState } from 'react';
 import { Input } from 'antd';
 import cx from 'classnames';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widgetConfig/util/setting';
 import AttachmentConfig from '../AttachmentConfig';
@@ -54,7 +54,7 @@ export default function AttachmentVerify(props: { data: FormControl; onChange: (
               </span>
             }
           >
-            <i className="icon-help textTertiary Font16 Hand"></i>
+            <Icon icon="help" className="textTertiary Font16 Hand" />
           </Tooltip>
         </Checkbox>
       </div>

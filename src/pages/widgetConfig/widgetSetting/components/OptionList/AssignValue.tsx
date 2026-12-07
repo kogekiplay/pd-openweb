@@ -6,6 +6,8 @@ import styled from 'styled-components';
 import { Dialog } from 'ming-ui';
 import { OptionChip } from 'src/components/OptionChip';
 
+type ScoredOption = { color?: string | undefined; value?: string | undefined; score?: number | string | null | undefined; isDeleted?: boolean | undefined; [field: string]: any };
+
 const AssignValueContent = styled.div`
   .hint {
     padding: 0 var(--space-5);
@@ -71,7 +73,7 @@ const AssignValueContent = styled.div`
   }
 `;
 
-export default function AssignValue(props) {
+export default function AssignValue(props: { options: ScoredOption[]; [prop: string]: any }) {
   // colorful 只决定选项怎么画，不能随 rest 漏给 Dialog
   const { enableScore, onOk, colorful, ...rest } = props;
   const [options, setOptions] = useState(props.options);
@@ -110,7 +112,7 @@ export default function AssignValue(props) {
                 !isDeleted && (
                   <li key={index}>
                     {colorful ? (
-                      <OptionChip color={color} title={value}>
+                      <OptionChip color={color!} title={value!}>
                         {value}
                       </OptionChip>
                     ) : (
@@ -128,7 +130,7 @@ export default function AssignValue(props) {
                   <li key={index}>
                     {checked && (
                       <InputNumber
-                        value={item.score}
+                        value={item.score!}
                         placeholder={_l('请输入')}
                         disabled={!checked}
                         onChange={value => {

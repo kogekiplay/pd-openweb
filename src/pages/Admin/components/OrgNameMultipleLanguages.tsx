@@ -12,8 +12,19 @@ const InputWrap = styled(Input)`
   }
 `;
 
-class SetOrgNameMultipleLanguages extends Component<any, any> {
-  constructor(props) {
+type LanguageData = { langType: number; data: Array<{ key: string; value: string }> };
+type LanguageProps = {
+  projectId?: string | null | undefined;
+  type: number;
+  correlationId?: string | undefined;
+  currentLangName?: string | undefined;
+  onCancel?: () => void;
+  updateName?: (value: any) => void;
+  className?: string | undefined;
+};
+
+class SetOrgNameMultipleLanguages extends Component<LanguageProps, { loading: boolean; settingLanguageData: LanguageData[] }> {
+  constructor(props: LanguageProps) {
     super(props);
     this.state = {
       loading: false,
@@ -37,7 +48,7 @@ class SetOrgNameMultipleLanguages extends Component<any, any> {
         projectId,
         type,
       })
-      .then((res = []) => {
+      .then((res: LanguageData[] = []) => {
         this.setState({
           settingLanguageData: !_.isEmpty(res)
             ? res.map(({ langType, data }) => {
@@ -103,16 +114,16 @@ class SetOrgNameMultipleLanguages extends Component<any, any> {
         ) : (
           langConfig.map(item => {
             const { code, value } = item;
-            const currentLanguageData = (_.find(settingLanguageData, v => v.langType === code) || {}).data || [];
+            const currentLanguageData = ((_.find(settingLanguageData, v => v.langType === code) || {}) as Partial<LanguageData>).data || [];
             const currentName =
               code === defaultLangCode || _.isEmpty(currentLanguageData)
                 ? currentLangName
-                : currentLanguageData[0].value;
+                : currentLanguageData[0]!.value;
 
             const param = {
               disabled: code === defaultLangCode,
               className: 'w100',
-              onChange: value => {
+              onChange: (value: string) => {
                 let newData = _.clone(settingLanguageData);
                 const index = _.findIndex(newData, v => v.langType === code);
                 const temp = {
@@ -153,9 +164,9 @@ class SetOrgNameMultipleLanguages extends Component<any, any> {
   }
 }
 
-const setLanguages = props => FunctionWrap(SetOrgNameMultipleLanguages, { ...props });
+const setLanguages = (props: LanguageProps) => FunctionWrap(SetOrgNameMultipleLanguages, { ...props });
 
-export default function OrgNameMultipleLanguages(props) {
+export default function OrgNameMultipleLanguages(props: LanguageProps) {
   return (
     <Icon
       icon="language"

@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { SortableList } from 'ming-ui';
+import { Icon, SortableList } from 'ming-ui';
 
 const SortableBtnListWrap = styled.ul`
   padding: 10px 0;
@@ -24,7 +24,7 @@ type FilterDragHandle = import('ming-ui/components/SortableList').SortableDragHa
 const renderSortableBtn = ({ item, DragHandle }: { item: FilterItem; DragHandle: FilterDragHandle }) => (
   <li>
     <DragHandle>
-      <i className="icon-drag textDisabled Font18"></i>
+      <Icon icon="drag" className="textDisabled Font18" />
     </DragHandle>
     <span className="mLeft10 ellipsis">{item.name || _l('未命名')}</span>
   </li>

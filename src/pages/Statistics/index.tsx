@@ -92,6 +92,7 @@ const renderGlobalStatisticsPanel = node => {
 export default class Statistics extends Component<any, any> {
   declare isUnmounted: boolean;
   declare request: ApiResult | undefined;
+  private initialLoadTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(props) {
     super();
@@ -112,10 +113,16 @@ export default class Statistics extends Component<any, any> {
     };
   }
   override componentDidMount() {
-    setTimeout(this.getReportConfigList, 250);
+    this.isUnmounted = false;
+    this.initialLoadTimer = setTimeout(() => {
+      this.initialLoadTimer = undefined;
+      this.getReportConfigList();
+    }, 250);
   }
   override componentWillUnmount() {
     this.isUnmounted = true;
+    clearTimeout(this.initialLoadTimer);
+    this.initialLoadTimer = undefined;
     if (this.request) {
       this.request.abort();
     }

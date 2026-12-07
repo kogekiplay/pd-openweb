@@ -74,7 +74,26 @@ const list = [
   { type: 'projectLib', name: _l('组织') },
 ];
 
-function APILibraryCon(props) {
+type ApiLibraryProps = {
+  currentProjectId: string;
+  match?: { params: { listType?: string } };
+  myPermissions: Parameters<typeof hasPermission>[0];
+  [key: string]: any;
+};
+type LibraryWindow = Window & {
+  MDAPILibrary?: (options: {
+    DomId: string;
+    featureType: ReturnType<typeof getFeatureStatus>;
+    installCallBack: (id: string) => void;
+    buriedUpgradeVersionDialog: () => void;
+    manageAllConnects: boolean;
+    currentProjectId: string;
+    getUrl: string;
+    installUrl: string;
+  }) => void;
+};
+
+function APILibraryCon(props: ApiLibraryProps) {
   // 是否启用明道云API库，默认开启
   const { currentProjectId, match = { params: {} }, myPermissions } = props;
 
@@ -95,8 +114,8 @@ function APILibraryCon(props) {
   const [hasMore, setHasMore] = useState(false);
 
   const renderLibCon = () => {
-    window.MDAPILibrary &&
-      window.MDAPILibrary({
+    (window as LibraryWindow).MDAPILibrary &&
+      (window as LibraryWindow).MDAPILibrary!({
         DomId: 'containerApiLib',
         featureType: getFeatureStatus(currentProjectId, VersionProductType.apiIntergration),
         installCallBack: id => {
@@ -119,11 +138,11 @@ function APILibraryCon(props) {
 
   useEffect(() => {
     if (tab === 'commonLib') {
-      if (window.MDAPILibrary) {
+      if ((window as LibraryWindow).MDAPILibrary) {
         renderLibCon();
       } else {
         loadScript(`https://alifile.mingdaocloud.com/open/js/apilibrary_v7.js?${+new Date()}`, err => {
-          if (!err && window.MDAPILibrary) {
+          if (!err && (window as LibraryWindow).MDAPILibrary) {
             renderLibCon();
           }
         });
@@ -195,7 +214,7 @@ function APILibraryCon(props) {
 
 const AutoSizeAPILibrary = autoSize(APILibraryCon);
 
-function APILibrary(props) {
+function APILibrary(props: ApiLibraryProps) {
   return <AutoSizeAPILibrary {...props} />;
 }
 

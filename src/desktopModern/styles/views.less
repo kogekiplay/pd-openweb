@@ -18,6 +18,7 @@ html[data-pd-desktop='1'] {
 
     .cover {
       border-left-color: var(--pd-border-hairline);
+      border-radius: 0 var(--pd-radius-md, var(--radius-md)) var(--pd-radius-md, var(--radius-md)) 0;
     }
 
     .emptyHolder {
@@ -36,6 +37,27 @@ html[data-pd-desktop='1'] {
         display: none !important;
       }
     }
+  }
+
+  /* 看板/画廊/层级卡片封面四向圆角对齐 --pd-radius-md */
+  .dir-top .coverWrap {
+    border-radius: var(--pd-radius-md, var(--radius-md)) var(--pd-radius-md, var(--radius-md)) 0 0;
+  }
+
+  .dir-right .coverWrap {
+    border-radius: 0 var(--pd-radius-md, var(--radius-md)) var(--pd-radius-md, var(--radius-md)) 0;
+  }
+
+  .dir-left .coverWrap {
+    border-radius: var(--pd-radius-md, var(--radius-md)) 0 0 var(--pd-radius-md, var(--radius-md));
+  }
+
+  .display-square .coverWrap {
+    border-radius: var(--pd-radius-sm, var(--radius-sm));
+  }
+
+  .display-circle .coverWrap {
+    border-radius: 50%;
   }
 
   /* 看板视图（BoardView）：现代列容器、6px 细滚动条与柔和虚线拖拽占位框 */

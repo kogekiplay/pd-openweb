@@ -4,6 +4,8 @@ import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { Menu, MenuItem } from 'ming-ui';
 
+type DropdownColumn = { value?: any; text?: string; filterValue?: string; element?: import('react').ReactNode; onClick?: (value: any, index: number) => void };
+
 const ColumnListWrap = styled.div`
   position: absolute;
   width: 100%;
@@ -109,7 +111,9 @@ export default class ColumnListDropdown extends React.Component<any, ColumnListD
     onClickAway: () => {},
     onClickAwayExceptions: [],
   };
-  constructor(props) {
+  declare wrapRef: HTMLDivElement | null | undefined;
+
+  constructor(props: ColumnListDropdown['props']) {
     super(props);
     this.state = {
       keywords: '',
@@ -126,7 +130,7 @@ export default class ColumnListDropdown extends React.Component<any, ColumnListD
 
     if (showSearch && keywords) {
       list = list.filter(
-        column =>
+        (column: DropdownColumn) =>
           (column.filterValue || column.text || '').search(
             new RegExp(keywords.trim().replace(/([,.+?:()*[\]^$|{}\\-])/g, '\\$1'), 'i'),
           ) !== -1,
@@ -135,7 +139,7 @@ export default class ColumnListDropdown extends React.Component<any, ColumnListD
 
     return (
       <ColumnListWrap
-        ref={con => {
+        ref={(con: HTMLDivElement | null) => {
           this.wrapRef = con;
         }}
         className="columnListDropdown"
@@ -165,7 +169,7 @@ export default class ColumnListDropdown extends React.Component<any, ColumnListD
             onClickAway={onClickAway}
           >
             {list.length ? (
-              list.map((column, i) => (
+              list.map((column: DropdownColumn, i: number) => (
                 <MenuItem
                   key={i}
                   onClick={() => {

@@ -4,7 +4,20 @@ import Time from 'ming-ui/components/NewTimePicker';
 import { TIME_TYPE, TIME_TYPE_NAME } from '../../../enum';
 import SpecificFieldsValue from '../SpecificFieldsValue';
 
-export default ({ projectId, processId, relationId, selectNodeId, data, text, minDate, onChange }) => {
+type ExecuteTime = { fieldControlType?: number; [key: string]: any };
+type DeadlineData = { type: number; executeTime?: ExecuteTime; dayTime?: string; unit?: number };
+type DeadlineProps = {
+  projectId?: string;
+  processId?: string;
+  relationId?: string;
+  selectNodeId?: string;
+  data: DeadlineData;
+  text?: React.ReactNode;
+  minDate?: any;
+  onChange: (data: DeadlineData) => void;
+};
+
+export default ({ projectId, processId, relationId, selectNodeId, data, text, minDate, onChange }: DeadlineProps) => {
   const UNIT_List = [
     { text: TIME_TYPE_NAME[TIME_TYPE.MINUTE], value: TIME_TYPE.MINUTE },
     { text: TIME_TYPE_NAME[TIME_TYPE.HOUR], value: TIME_TYPE.HOUR },
@@ -24,7 +37,7 @@ export default ({ projectId, processId, relationId, selectNodeId, data, text, mi
           min={1}
           allowedEmpty
           data={data.executeTime}
-          updateSource={executeTime => onChange(Object.assign({}, data, { executeTime }))}
+          updateSource={(executeTime: ExecuteTime) => onChange(Object.assign({}, data, { executeTime }))}
         />
       </div>
       <Dropdown
@@ -51,7 +64,7 @@ export default ({ projectId, processId, relationId, selectNodeId, data, text, mi
           timePicker
           minDate={minDate}
           data={data.executeTime}
-          updateSource={executeTime =>
+          updateSource={(executeTime: ExecuteTime) =>
             onChange(
               Object.assign({}, data, {
                 executeTime,
@@ -68,8 +81,8 @@ export default ({ projectId, processId, relationId, selectNodeId, data, text, mi
             <Time
               type="minute"
               value={{
-                hour: data.dayTime ? parseInt(data.dayTime.split(':')[0]) : 8,
-                minute: data.dayTime ? parseInt(data.dayTime.split(':')[1]) : 0,
+                hour: data.dayTime ? parseInt(data.dayTime.split(':')[0]!) : 8,
+                minute: data.dayTime ? parseInt(data.dayTime.split(':')[1]!) : 0,
                 second: 0,
               }}
               onChange={(_event, value) => {

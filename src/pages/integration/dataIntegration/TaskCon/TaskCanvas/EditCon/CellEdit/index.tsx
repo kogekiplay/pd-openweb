@@ -25,7 +25,7 @@ const Wrap = styled.div`
   .AliasInput {
     max-width: 200px;
     &.isErr {
-      border: 1px solid red;
+      border: 1px solid var(--color-error);
     }
   }
   .selectItem {

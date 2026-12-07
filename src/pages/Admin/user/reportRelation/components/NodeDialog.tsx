@@ -97,11 +97,11 @@ interface DialogUserData {
   id: string;
   accountId: string;
   fullname?: string | undefined;
-  collapsed?: boolean;
+  collapsed?: boolean | undefined;
   moreLoading?: boolean | undefined;
   projectId?: string;
   subTotalCount?: number;
-  subordinates?: string[];
+  subordinates?: string[] | undefined;
   disableMore?: boolean;
   dataFromProps?: boolean;
   auth?: boolean;
@@ -120,7 +120,7 @@ function NodeDialogWrap(props: {
   handleClose: () => void;
   auth: boolean;
   selectSearchUser: (user: unknown) => void;
-  id?: string;
+  id?: string | undefined;
   projectId: string;
 }) {
   const { user, handleClose, auth, selectSearchUser, id, projectId } = props;
@@ -159,7 +159,7 @@ function NodeDialogWrap(props: {
           dataFromProps: true,
         },
       };
-      res.forEach((l, index: number) => {
+      res.forEach((l: DialogUserData, index: number) => {
         users[l.accountId] = {
           ...l,
           id: l.accountId,
@@ -185,7 +185,7 @@ function NodeDialogWrap(props: {
       parentId: id || '',
     }).then(({ pagedDatas }) => {
       let newUsers: DialogUsers = {};
-      pagedDatas.forEach(l => {
+      pagedDatas.forEach((l: DialogUserData) => {
         newUsers[l.accountId] = {
           ...l,
           id: l.accountId,
@@ -199,10 +199,10 @@ function NodeDialogWrap(props: {
       if (!current) return;
       current.subordinates =
         pageIndex === 1
-          ? pagedDatas.map(l => l.accountId)
+          ? pagedDatas.map((l: DialogUserData) => l.accountId)
           : _.union(
               current.subordinates || [],
-              pagedDatas.map(l => l.accountId),
+              pagedDatas.map((l: DialogUserData) => l.accountId),
             );
       current.moreLoading =
         current.subordinates &&
@@ -217,7 +217,7 @@ function NodeDialogWrap(props: {
     });
   };
 
-  const onChangeData = param => {
+  const onChangeData = (param: { type: string; value: boolean; id: string }) => {
     const { type, value, id } = param;
 
     switch (type) {
@@ -290,7 +290,7 @@ function NodeDialogWrap(props: {
               level={0}
               key={'searchNode' + data[''].id}
               projectId={projectId}
-              onChangeData={props => onChangeData(props)}
+              onChangeData={props => onChangeData(props as Parameters<typeof onChangeData>[0])}
             />
           )}
         </NodeWrap>
@@ -299,17 +299,17 @@ function NodeDialogWrap(props: {
   );
 }
 
-const NodeDialog = connect((state: RootState, ownProps) => {
+const NodeDialog = connect((state: RootState, ownProps: { id?: string | undefined; auth: boolean }) => {
   const {
     entities: { users },
-  } = state;
-  const user = users[ownProps.id];
+  } = state as RootState & { entities: { users: DialogUsers } };
+  const user = users[ownProps.id!];
   return {
     ...user,
     users: users,
     auth: ownProps.auth,
   };
-})(NodeDialogWrap) as unknown as ComponentType<{
+})(NodeDialogWrap as ComponentType<any>) as unknown as ComponentType<{
   projectId: string;
   auth: boolean;
   id: string;

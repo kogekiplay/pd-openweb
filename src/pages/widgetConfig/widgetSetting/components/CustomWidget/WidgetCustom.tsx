@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { DEFAULT_DATA } from 'src/pages/widgetConfig/config/widget';
 import { enumWidgetType } from 'src/pages/widgetConfig/util';
 import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widgetConfig/util/setting';
@@ -48,7 +49,7 @@ export default function WidgetCustom(props: {
           }
         >
           <span>
-            <i className="icon-custom-01 Font16"></i>
+            <Icon icon="custom-01" className="Font16" />
             {_l('进入AI辅助开发')}
           </span>
         </SetConfig>

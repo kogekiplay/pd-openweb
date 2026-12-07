@@ -6,6 +6,10 @@ import { Icon } from 'ming-ui';
 import { isOptionControl } from 'statistics/common/controlUtils';
 import SortColumns from 'src/pages/worksheet/components/SortColumns';
 
+type AccumulateOption = { key: string; value: string; color?: string; isDeleted?: boolean };
+
+type AccumulateProps = { allControls: any[]; reportData?: unknown; currentReport: { displaySetup: any; xaxes: any }; changeCurrentReport(data: { displaySetup: object }, isRequest: boolean): void };
+
 const ShowControlIdWrapper = styled.div`
   border-radius: var(--radius-sm);
   padding: 5px 9px;
@@ -13,8 +17,8 @@ const ShowControlIdWrapper = styled.div`
   background-color: var(--color-border-secondary);
 `;
 
-export default class Accumulate extends Component<any, any> {
-  constructor(props) {
+export default class Accumulate extends Component<AccumulateProps, any> {
+  constructor(props: AccumulateProps) {
     super(props);
     const { displaySetup } = this.props.currentReport;
     this.state = {
@@ -22,7 +26,7 @@ export default class Accumulate extends Component<any, any> {
       showOptionIds: displaySetup.showOptionIds,
     };
   }
-  handleChangeDisplaySetup = (data, isRequest = false) => {
+  handleChangeDisplaySetup = (data: Record<string, unknown>, isRequest = false) => {
     const { displaySetup } = this.props.currentReport;
     this.props.changeCurrentReport(
       {
@@ -34,7 +38,7 @@ export default class Accumulate extends Component<any, any> {
       isRequest,
     );
   };
-  handleChange = event => {
+  handleChange = (event: import('antd').RadioChangeEvent) => {
     const { value } = event.target;
 
     if (value === 1) {
@@ -48,7 +52,7 @@ export default class Accumulate extends Component<any, any> {
       this.setState({ showControlVisible: true });
     }
   };
-  handleChangeColumn = ({ newShowControls }) => {
+  handleChangeColumn = ({ newShowControls }: { newShowControls: any[] }) => {
     this.setState({
       showOptionIds: newShowControls,
     });
@@ -97,8 +101,8 @@ export default class Accumulate extends Component<any, any> {
     const control = _.find(allControls, { controlId: xaxes.controlId }) || {};
     const { options = [] } = control;
     const optionList = options
-      .filter(item => !item.isDeleted)
-      .map(item => {
+      .filter((item: AccumulateOption) => !item.isDeleted)
+      .map((item: AccumulateOption) => {
         return {
           controlId: item.key,
           controlName: item.value,

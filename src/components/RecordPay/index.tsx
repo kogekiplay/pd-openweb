@@ -55,7 +55,7 @@ const PayShare = styled.div`
   height: 32px;
   background: var(--color-success-bg);
   border: 1px solid var(--color-success);
-  color: var(--color-success);
+  color: var(--color-success-text);
   text-align: center;
   margin-left: 6px;
   border-radius: var(--radius-sm);

@@ -17,10 +17,12 @@ const CreateButton = styled(Button)`
   }
 `;
 
-export default class Merchant extends Component<any, any> {
+type MerchantProps = { match?: { params?: { merchantId?: string } } | undefined };
+
+export default class Merchant extends Component<MerchantProps, any> {
   declare com: MerchantCom | null | undefined;
 
-  constructor(props) {
+  constructor(props: MerchantProps) {
     super(props);
     const { iscreate } = getRequest();
     this.state = {
@@ -30,7 +32,7 @@ export default class Merchant extends Component<any, any> {
   }
 
   override componentDidMount() {
-    this.setState({ myPermissions: getMyPermissions(Config.projectId) });
+    this.setState({ myPermissions: getMyPermissions(Config.projectId as string) });
   }
 
   override render() {
@@ -78,7 +80,7 @@ export default class Merchant extends Component<any, any> {
           className={cx('flexColumn', {
             orgManagementContent: showHeader,
             orgManagementWrap: !showHeader,
-            overflowHidden: this.com && this.com.state?.merchantList?.length > 0,
+            overflowHidden: this.com && (this.com.state as { merchantList?: unknown[] })?.merchantList?.length! > 0,
           })}
         >
           <MerchantCom
@@ -86,8 +88,8 @@ export default class Merchant extends Component<any, any> {
             {...params}
             featureType={featureType}
             isCreate={iscreate}
-            changeShowHeader={visible => this.setState({ showHeader: visible })}
-            changeShowCreateMerchant={visible => this.setState({ showCreateMerchant: visible })}
+            changeShowHeader={(visible: boolean) => this.setState({ showHeader: visible })}
+            changeShowCreateMerchant={(visible: boolean) => this.setState({ showCreateMerchant: visible })}
             myPermissions={myPermissions}
           />
         </div>

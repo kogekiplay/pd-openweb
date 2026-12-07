@@ -15,6 +15,8 @@ import RecordItem from '../components/RecordItem';
 import { ITEM_TYPE } from '../config';
 import { getFirstGroupDefaultValue } from '../util';
 
+import type { RecordRow } from 'src/utils/controlTypes';
+
 const Wrap = styled.div`
   width: ${props => `${(props.width ? props.width : 280) + 12 * 2}px`};
   .boardDataRecordItemWrap {
@@ -22,7 +24,7 @@ const Wrap = styled.div`
   }
 `;
 
-export default function Board(props) {
+export default function Board(props: { selectControl?: (...args: any[]) => any; appId?: string | undefined; viewId?: string | undefined; [prop: string]: any }) {
   const {
     getSingleBoardPageData,
     list,
@@ -61,7 +63,7 @@ export default function Board(props) {
         const { current } = $contentRef;
 
         if (current) {
-          const $parent = current.offsetParent;
+          const $parent = current.offsetParent!;
 
           if ($parent.scrollTop) {
             $parent.scrollTop = 0;
@@ -94,11 +96,11 @@ export default function Board(props) {
     getSingleBoardPageData({
       kanbanKey: list.key,
       pageIndex: nextPageIndex,
-      alwaysCallback: success => {
+      alwaysCallback: (success: boolean) => {
         pendingFlag.current = false;
         setState({ loading: false, ...(success ? { pageIndex: nextPageIndex } : {}) });
       },
-      checkIsMore: isMore => setState({ isMore }),
+      checkIsMore: (isMore: boolean) => setState({ isMore }),
     });
   };
 
@@ -140,7 +142,7 @@ export default function Board(props) {
       <div className="boardDataItemScrollWrap" ref={$scrollerRef} onScroll={_.throttle(scrollLoad, 400)}>
         <div className="boardDataContentWrap" ref={$contentRef}>
           {isOver && list.key !== dragItemKey && <div className="isDragTempBlock"></div>}
-          {list.data.map((item, index: number) => (
+          {list.data.map((item: RecordRow & { rowId?: string }, index: number) => (
             <RecordItem
               fieldShowCount={fieldShowCount}
               key={`${props.viewId}-${item.rowId}-${index}`}
@@ -152,7 +154,7 @@ export default function Board(props) {
               worksheetInfo={worksheetInfo}
               viewControl={viewControl}
               sheetSwitchPermit={sheetSwitchPermit}
-              updateTitleData={data => updateTitleData({ key: list.key, index, data })}
+              updateTitleData={(data: any) => updateTitleData({ key: list.key, index, data })}
               {..._.pick(list, ['fieldPermission'])}
               sheetButtons={sheetButtons}
               onAdd={addRecord}
@@ -170,12 +172,12 @@ export default function Board(props) {
         <NewRecord
           visible
           showFillNext
-          onAdd={record => {
+          onAdd={(record: Record<string, any>) => {
             let key = list.key;
 
             if (key === '-1') {
-              const firstGroupKeys = viewData.map(group => group.key);
-              key = firstGroupKeys.find(item => item !== '-1' && record[viewControl].includes(item)) ?? '-1';
+              const firstGroupKeys = viewData.map((group: { key: string }) => group.key);
+              key = firstGroupKeys.find((item: string) => item !== '-1' && record[viewControl].includes(item)) ?? '-1';
             }
 
             addRecord({ item: record, key });

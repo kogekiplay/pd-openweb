@@ -51,9 +51,19 @@ const AppListContainer = styled.div`
         width: 24px;
         min-width: 24px;
         height: 24px;
-        line-height: 16px;
+        line-height: 0;
         border-radius: var(--radius-sm);
         margin-right: var(--space-2);
+        > div,
+        > div > div {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          line-height: 0;
+        }
+        svg {
+          display: block;
+        }
       }
       .userIcon {
         width: 25px;

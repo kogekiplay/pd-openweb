@@ -9,7 +9,26 @@ import { browserIsMobile } from 'src/utils/common';
 import InvoiceForm from '../components/InvoiceForm';
 import '../common.less';
 
-export default function InvoiceConfirm(props) {
+declare module 'react' {
+  namespace JSX {
+    interface IntrinsicElements {
+      icon: React.HTMLAttributes<HTMLElement>;
+    }
+  }
+}
+
+type InvoiceConfirmProps = {
+  onCancel: () => void;
+  onConfirmSuccess?: () => void;
+  isTest?: boolean | undefined;
+  isLandPage?: boolean | undefined;
+  invoiceDetail?: any;
+  productList?: any;
+  projectId?: string | undefined;
+  taxNo?: string | undefined;
+};
+
+export default function InvoiceConfirm(props: InvoiceConfirmProps) {
   const {
     onCancel,
     isTest,

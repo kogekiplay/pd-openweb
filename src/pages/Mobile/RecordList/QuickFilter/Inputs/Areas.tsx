@@ -3,6 +3,8 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { CityPicker, Icon } from 'ming-ui';
 
+type SelectedArea = { id: string; name: string };
+
 const AreaCon = styled.div`
   position: relative;
   display: flex;
@@ -58,12 +60,12 @@ const AreaItem = styled.span`
   }
 `;
 
-export default function Areas(props) {
+export default function Areas(props: { values?: SelectedArea[]; onChange?: (changes: { values: SelectedArea[] }) => void; [prop: string]: any }) {
   const { values = [], control, isMultiple, onChange = () => {}, projectId } = props;
   const { chooserange = 'CN', commcountries } = control.advancedSetting;
   const tempArea = useRef<any>(undefined);
 
-  const deleteCurrentArea = item => {
+  const deleteCurrentArea = (item: SelectedArea) => {
     onChange({ values: values.filter(v => v.id !== item.id) });
   };
 
@@ -84,11 +86,11 @@ export default function Areas(props) {
             commcountries={commcountries}
             showConfirmBtn={true}
             projectId={projectId}
-            callback={area => {
+            callback={(area: SelectedArea[]) => {
               if (_.last(area)) {
                 tempArea.current = {
                   name: area.map(c => c.name).join('/'),
-                  id: _.last(area).id,
+                  id: _.last(area)!.id,
                 };
               }
             }}
@@ -114,11 +116,11 @@ export default function Areas(props) {
             commcountries={commcountries}
             showConfirmBtn={true}
             projectId={projectId}
-            callback={area => {
+            callback={(area: SelectedArea[]) => {
               if (_.last(area)) {
                 tempArea.current = {
                   name: area.map(c => c.name).join('/'),
-                  id: _.last(area).id,
+                  id: _.last(area)!.id,
                 };
               }
             }}

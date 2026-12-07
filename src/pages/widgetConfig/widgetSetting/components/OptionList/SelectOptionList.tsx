@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useState } from 'react';
 import { useSetState } from 'react-use';
 import { find } from 'lodash';
 import styled from 'styled-components';
-import { Button, Dialog, Dropdown, Support } from 'ming-ui';
+import { Button, Dialog, Dropdown, Icon, Support } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import { useGetApps } from '../../../hooks';
 import { SettingItem } from '../../../styled';
@@ -109,7 +109,7 @@ export default function SelectOptionList(props: {
       </Fragment>
       <DialogFooter className="flexCenter">
         <div className="flexCenter addOptionList Bold" onClick={() => setVisible(true)}>
-          <i className="icon-add Font18"></i>
+          <Icon icon="add" className="Font18" />
           {_l('新建选项集')}
         </div>
         <div className="btns flexCenter">

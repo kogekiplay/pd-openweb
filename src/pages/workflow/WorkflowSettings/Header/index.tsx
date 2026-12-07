@@ -122,6 +122,7 @@ const Footer = styled.div`
 
 const BotBox = styled.div`
   height: calc(100vh - 87px);
+  height: calc(100dvh - 87px);
   width: 500px;
   position: absolute;
   right: 16px;

@@ -4,7 +4,7 @@ import { Fragment, useEffect, useState } from 'react';
 import cx from 'classnames';
 import { isEmpty, isEqual } from 'lodash';
 import styled from 'styled-components';
-import { Button, Checkbox } from 'ming-ui';
+import { Button, Checkbox, Icon } from 'ming-ui';
 import chatbotAjax from 'src/pages/workflow/apiV2/chatbot';
 import Share from 'src/pages/worksheet/components/Share';
 
@@ -117,7 +117,7 @@ export default function ShareOperate({
         }}
         className="Font14"
       >
-        <i className="icon icon-share Font16 mRight6"></i>
+        <Icon icon="share" className="Font16 mRight6" />
         {_l('分享')}
       </Button>
     </RightSection>

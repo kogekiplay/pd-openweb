@@ -8,6 +8,8 @@ import { DropdownContent } from '../../../widgetConfig/styled';
 import { LINK_PARA_FIELDS } from '../../config';
 import { Icon } from 'ming-ui';
 
+type LinkParameter = { key: string; value: { type: string; data: string } };
+
 const DEFAULT_PARA_ITEM = { key: '', value: { type: 'static', data: '' } };
 const LinkParaWrap = styled.div`
   padding: var(--space-4) 0;
@@ -77,7 +79,7 @@ const LinkParaWrap = styled.div`
   }
 `;
 
-function ParaItem({ deleteItem, item, updateItem }) {
+function ParaItem({ deleteItem, item, updateItem }: { deleteItem(): void; item: LinkParameter; updateItem(changes: Partial<LinkParameter>): void; index?: number }) {
   const { key, value } = item;
   const { type, data } = value;
   const [visible, setVisible] = useState(false);
@@ -105,7 +107,7 @@ function ParaItem({ deleteItem, item, updateItem }) {
         )}
         <Dropdown
           open={visible}
-          trigger={'click'}
+          trigger={'click' as unknown as ['click']}
           placement="bottomRight"
           onOpenChange={setVisible}
           popupRender={() => (
@@ -148,7 +150,7 @@ function ParaItem({ deleteItem, item, updateItem }) {
   );
 }
 
-export default function LinkPara(props) {
+export default function LinkPara(props: { paras?: LinkParameter[]; setParas(paras: LinkParameter[]): void; [prop: string]: any }) {
   const { paras = [], setParas, config = {}, setConfig = () => {}, showActionBar } = props;
   let { reload = false, newTab = false } = config;
 

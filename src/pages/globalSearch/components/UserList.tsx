@@ -4,6 +4,7 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Avatar, Icon, UserHead } from 'ming-ui';
 import * as actions from 'src/pages/chat/redux/actions';
+import { parseDefaultGroupAvatarTone } from 'src/pages/chat/utils/group';
 import store from 'src/redux/configureStore';
 import { pathCompletion } from 'src/utils/common';
 import { USER_LIST_NAME } from '../enum';
@@ -124,10 +125,24 @@ export default function UserList(props) {
                     user={{ userHead: item.avatarMiddle || item.userHead, accountId: item.accountId }}
                   />
                 ) : (
-                  <Avatar
-                    src={getImgUrl(item.avatarMiddle || item.userHead || item.groupAvatar || item.avatar)}
-                    size={32}
-                  />
+                  (() => {
+                    const groupAvatarUrl = item.avatarMiddle || item.userHead || item.groupAvatar || item.avatar;
+                    const idKey = USER_LIST_NAME[type]?.idKey;
+                    const groupTone = parseDefaultGroupAvatarTone(
+                      groupAvatarUrl,
+                      item.groupID || item.groupId || (idKey ? item[idKey] : undefined),
+                    );
+                    if (groupTone !== null) {
+                      return (
+                        <div
+                          className="ChatGroupDefaultAvatar"
+                          data-group-tone={groupTone}
+                          style={{ width: 32, height: 32 }}
+                        />
+                      );
+                    }
+                    return <Avatar src={getImgUrl(groupAvatarUrl)} size={32} />;
+                  })()
                 )}
                 <div className="flex ellipsis">
                   <TextHeightLine

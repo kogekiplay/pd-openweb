@@ -10,6 +10,8 @@ import { GLOBAL_SEARCH_LIST_SETTING } from '../enum';
 import { buildGlobalSearchUrl, getImgUrl } from '../utils';
 import TextHeightLine from './TextHeightLine';
 
+type SearchResultItem = { fileName: string; avatar?: string; nodeCreateTime?: string; taskCreateTime?: string; postCreateTime?: string; [field: string]: any };
+
 const Box = styled.div`
   padding-bottom: var(--space-3);
   .title {
@@ -81,7 +83,7 @@ const LIST_URL_PRE: Record<string, { pre: string; idKey: string }> = {
   },
 };
 
-export default function List(props) {
+export default function List(props: { dataKey?: string; viewAll?: boolean; [prop: string]: any }) {
   const {
     data = { count: 0 },
     needTitle = false,
@@ -96,7 +98,7 @@ export default function List(props) {
     disableLegacyKeyNav = false,
   } = props;
 
-  const settingInfo = GLOBAL_SEARCH_LIST_SETTING[dataKey];
+  const settingInfo = GLOBAL_SEARCH_LIST_SETTING[dataKey as keyof typeof GLOBAL_SEARCH_LIST_SETTING] as { label: string; key: string; prefix: string; listKey?: string; titleKey?: string; descKeys?: string[] };
 
   const [list, setList] = useState(data[settingInfo.prefix + 'List']);
   const [keyCodeStart, setKeyCodeStart] = useState(start);
@@ -144,7 +146,7 @@ export default function List(props) {
       clickShowHandle();
     }
 
-    if ([38, 40].indexOf(keyCode) < 0) return;
+    if ([38, 40].indexOf(keyCode!) < 0) return;
 
     let _index = -1;
 
@@ -188,12 +190,12 @@ export default function List(props) {
     }
   };
 
-  const skipHandle = item => {
+  const skipHandle = (item: SearchResultItem) => {
     if (_.get(store.getState().chat, 'currentSession.id')) {
       return;
     }
 
-    let url = encodeURI(pathCompletion(`${LIST_URL_PRE[dataKey].pre}${item[LIST_URL_PRE[dataKey].idKey]}`));
+    let url = encodeURI(pathCompletion(`${LIST_URL_PRE[dataKey]!.pre}${item[LIST_URL_PRE[dataKey]!.idKey]}`));
     window.open(url);
   };
 
@@ -206,14 +208,14 @@ export default function List(props) {
       )}
       <ul className="list">
         {list &&
-          list.map((item, index: number) => {
+          list.map((item: SearchResultItem, index: number) => {
             let prefix = settingInfo.prefix;
 
             return (
               <li
                 className={cx('listItem valignWrapper', { highlight: !disableLegacyKeyNav && start && current === index })}
                 data-palette-result-item="true"
-                key={`globalSearchAllList-${item[settingInfo.listKey]}`}
+                key={`globalSearchAllList-${item[settingInfo.listKey!]}`}
                 onClick={() => skipHandle(item)}
               >
                 <div className="avatarCon">
@@ -241,7 +243,7 @@ export default function List(props) {
                       <span className="mRight13 textSecondary Font12 Normal">
                         {_l('更新时间：')}{' '}
                         {_.split(
-                          item.nodeCreateTime || item.taskCreateTime || item.postCreateTime,
+                          (item.nodeCreateTime || item.taskCreateTime || item.postCreateTime)!,
                           /[\u4e00-\u9fa5]/g,
                           3,
                         ).join('-')}
@@ -256,7 +258,7 @@ export default function List(props) {
                         text={
                           settingInfo.descKeys
                             ? settingInfo.descKeys
-                                .map(l => (l === 'position' ? (item[l] ? item[l].slice(1) : '') : item[l]))
+                                .map((l: string) => (l === 'position' ? (item[l] ? item[l].slice(1) : '') : item[l]))
                                 .join(' | ') || ''
                             : item[prefix + 'Content'] || ''
                         }

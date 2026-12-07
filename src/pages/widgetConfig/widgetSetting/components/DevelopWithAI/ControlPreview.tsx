@@ -32,6 +32,17 @@ export default function ControlPreview({
   reference,
   isDisabled,
   isMobile,
+}: {
+  className?: string | undefined;
+  controlName?: string | undefined;
+  runFlag?: string | number | boolean | undefined;
+  currentControlId?: string | undefined;
+  code?: string | undefined;
+  formData: { controlId?: string | undefined; value?: unknown }[];
+  onError?: ((error: any) => void) | undefined;
+  reference?: any;
+  isDisabled?: boolean | undefined;
+  isMobile?: boolean | undefined;
 }) {
   const env = useMemo(() => getEnv(reference, { isDisabled, isMobile }), [reference, isDisabled, isMobile]);
   const [value, setValue] = useState<unknown>();

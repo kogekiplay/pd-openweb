@@ -165,7 +165,7 @@ class ColumnRulesCon extends React.Component<ColumnRulesProps, { focusedRuleName
             onClose={() => clearColumnRules()}
             open={true}
             getContainer={false}
-            closeIcon={<i className="icon-close Font20" />}
+            closeIcon={<Icon icon="close" className="Font20" />}
             footer={
               <DrawerFooter
                 saveLoading={saveLoading}

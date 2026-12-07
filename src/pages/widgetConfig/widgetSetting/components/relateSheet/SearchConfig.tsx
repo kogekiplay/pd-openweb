@@ -55,8 +55,8 @@ const ConfigWrap = styled.div`
   }
 `;
 
-export default function ApiSearchConfig(props) {
-  const { data, onChange, onClose, controls = [], title }: { controls: FormControl[]; [key: string]: any } = props;
+export default function ApiSearchConfig(props: { controls?: FormControl[]; [prop: string]: any }) {
+  const { data, onChange, onClose, controls = [], title }: { controls?: FormControl[]; [key: string]: any } = props;
   const [visible, setVisible] = useState(false);
 
   const searchableControls = formatControlsToDropdown(
@@ -80,7 +80,7 @@ export default function ApiSearchConfig(props) {
     searchfilters: getAdvanceSetting(data, 'searchfilters') || [],
   });
 
-  const handleDelete = id => {
+  const handleDelete = (id: string) => {
     const index = searchfilters.findIndex(item => item.controlId === id);
 
     if (index > -1) {
@@ -89,7 +89,7 @@ export default function ApiSearchConfig(props) {
   };
 
   // 返回布尔：原来直接返回 encryId 字符串，被当成 Radio 的 disabled、JSX 的 && 条件用
-  const isForbidEncry = (id?) => {
+  const isForbidEncry = (id?: string) => {
     return !!_.get(
       _.find(controls, i => i.controlId === (id || searchcontrol)),
       'encryId',
@@ -187,7 +187,7 @@ export default function ApiSearchConfig(props) {
                                 !ids.includes(controlId)
                               );
                             })}
-                            onClick={item => {
+                            onClick={(item: any) => {
                               setState({ searchfilters: searchfilters.concat(_.pick(item, ['controlId'])) });
                             }}
                           />
@@ -208,10 +208,10 @@ export default function ApiSearchConfig(props) {
                   fastFilters={searchfilters}
                   worksheetControls={controls}
                   onDelete={handleDelete}
-                  onAdd={item => {
+                  onAdd={(item: any) => {
                     setState({ searchfilters: searchfilters.concat(item) });
                   }}
-                  onSortEnd={newItems => {
+                  onSortEnd={(newItems: any[]) => {
                     setState({ searchfilters: newItems });
                   }}
                 />

@@ -67,6 +67,19 @@ try {
   assert.ok(strict.check('specs'));
   assert.ok(normal.check('specs'));
   assert.ok(normal.check('typecheck'));
+  assert.ok(strict.write('typecheck') && normal.check('typecheck'));
+  assert.ok(normal.write('typecheck') && strict.check('typecheck'));
+  const withOptions = (NODE_OPTIONS: string) => createGateCache(root, { ...looseEnv, NODE_OPTIONS }, () => time);
+  assert.ok(withOptions('  --unhandled-rejections=strict ').check('typecheck'));
+  const warnThenStrict = withOptions('--unhandled-rejections=warn --unhandled-rejections=strict');
+  const strictThenWarn = withOptions('--unhandled-rejections=strict --unhandled-rejections=warn');
+  assert.equal(warnThenStrict.check('typecheck'), false);
+  assert.equal(strictThenWarn.check('typecheck'), false);
+  assert.ok(warnThenStrict.write('typecheck'));
+  assert.equal(strictThenWarn.check('typecheck'), false);
+  assert.ok(strictThenWarn.write('typecheck'));
+  assert.equal(warnThenStrict.check('typecheck'), false);
+  assert.ok(normal.write('typecheck'));
 
   const before = fs.readFileSync(stampPath, 'utf8');
   const disabledCases: Array<[Gate, NodeJS.ProcessEnv]> = [

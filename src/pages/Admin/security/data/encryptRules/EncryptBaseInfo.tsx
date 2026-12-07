@@ -42,7 +42,26 @@ const Wrap = styled.div`
 
 const errors: Record<number, string> = { 0: _l('保存失败'), 3: _l('名称重复'), 21: _l('Key无效'), 22: _l('IV无效') };
 
-function EditBaseInfo(props) {
+type RuleDetails = {
+  name?: string | undefined;
+  remark?: string | undefined;
+  isDefault?: boolean | undefined;
+  encryptRuleId?: string;
+  [key: string]: unknown;
+};
+type EncryptBaseProps = {
+  projectId?: string | undefined;
+  encryptRuleId?: string | undefined;
+  ruleDetail?: RuleDetails | undefined;
+  updateCurrentRow?: ((data: RuleDetails) => void) | undefined;
+};
+type EditBaseProps = EncryptBaseProps & {
+  visible?: boolean | undefined;
+  onCancel: () => void;
+  getDetail?: () => void;
+};
+
+function EditBaseInfo(props: EditBaseProps) {
   const { visible, onCancel, ruleDetail = {}, projectId, getDetail = () => {}, updateCurrentRow = () => {} } = props;
   const [ruleName, setRuleName] = useState(ruleDetail.name);
   const [remark, setRemark] = useState(ruleDetail.remark);
@@ -110,8 +129,9 @@ function EditBaseInfo(props) {
   );
 }
 
-export default class EncryptBaseInfo extends Component<any, any> {
-  constructor(props) {
+export default class EncryptBaseInfo extends Component<EncryptBaseProps, any> {
+  declare getDataList: (() => void) | undefined;
+  constructor(props: EncryptBaseProps) {
     super(props);
     this.state = {
       maskKey: true,
@@ -316,9 +336,9 @@ export default class EncryptBaseInfo extends Component<any, any> {
             ruleDetail={ruleDetail}
             onCancel={() => this.setState({ showEditEncryptConfig: false })}
             getDataList={() => this.setState({ pageIndex: 1 }, this.getDataList)}
-            updateCurrentRow={data => {
+            updateCurrentRow={(data: RuleDetails) => {
               this.setState({ ruleDetail: { ...ruleDetail, ...data } });
-              this.props.updateCurrentRow(data);
+              this.props.updateCurrentRow!(data);
             }}
           />
         )}

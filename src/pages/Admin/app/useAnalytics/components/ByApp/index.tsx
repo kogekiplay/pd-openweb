@@ -72,8 +72,20 @@ const ByAppWrap = styled.div`
       height: 22px;
       border-radius: var(--radius-sm);
       margin-right: 10px;
-      text-align: center;
-      padding-top: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+      > div,
+      > div > div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 0;
+      }
+      svg {
+        display: block;
+      }
     }
     .isOpen {
       color: var(--color-success-text) !important;

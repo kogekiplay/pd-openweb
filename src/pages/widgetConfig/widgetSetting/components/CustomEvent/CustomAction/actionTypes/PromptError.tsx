@@ -12,8 +12,10 @@ import { CustomActionWrap } from '../../style';
 import AddFields from '../AddFields';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function PromptError(props) {
-  const { actionData = {}, handleOk, allControls = [] }: { allControls: FormControl[]; [key: string]: any } = props;
+type PromptItem = { controlId: string; value?: string | undefined; [field: string]: any };
+
+export default function PromptError(props: { allControls?: FormControl[]; actionData?: object | undefined; [prop: string]: any }) {
+  const { actionData = {}, handleOk, allControls = [] }: { allControls?: FormControl[]; actionData?: { actionItems?: PromptItem[]; [field: string]: any } | undefined; [key: string]: any } = props;
   const [{ actionItems, visible }, setState] = useSetState({
     actionItems: actionData.actionItems || [],
     visible: true,
@@ -27,8 +29,8 @@ export default function PromptError(props) {
 
   const getDetail = (controlId: string) => {
     const currentControl = _.find(allControls, s => s.controlId === controlId) || {};
-    const enumType = enumWidgetType[currentControl.type];
-    const { icon } = DEFAULT_CONFIG[enumType];
+    const enumType = enumWidgetType[currentControl.type!];
+    const { icon } = DEFAULT_CONFIG[enumType as keyof typeof DEFAULT_CONFIG];
     return { icon, currentControl };
   };
 
@@ -75,7 +77,7 @@ export default function PromptError(props) {
                   <div className="itemValue itemValueTitle">
                     {isDelete ? null : (
                       <DynamicDefaultValue
-                        {...props}
+                        {...(props as any)}
                         data={{
                           type: 2,
                           advancedSetting: { defsource: item.value, defaulttype: '' },
@@ -110,7 +112,7 @@ export default function PromptError(props) {
           </div>
         )}
         <AddFields
-          handleClick={value => setState({ actionItems: actionItems.concat([{ controlId: value.controlId }]) })}
+          handleClick={(value: FormControl) => setState({ actionItems: actionItems.concat([{ controlId: value.controlId! }]) })}
           selectControls={selectControls}
           disabled={!selectControls.length}
         />

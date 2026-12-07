@@ -346,6 +346,21 @@
   cursor: pointer;
   position: relative;
   border-radius: var(--radius-sm);
+  > div {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+    > div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+    svg {
+      display: block;
+    }
+  }
   .icon-drag {
     opacity: 0;
     color: var(--color-text-tertiary);

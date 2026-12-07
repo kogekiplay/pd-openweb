@@ -65,6 +65,8 @@ const ModalWrap = styled(Popup)`
         right: -15px;
         width: 36px;
         height: 36px;
+        min-width: 36px;
+        min-height: 36px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -439,7 +441,18 @@ export default function DelegationConfigModal(props) {
                       })}
                     </div>
                     <div className="textTertiary mTop7">
-                      <Icon icon="arrow-right-border" onClick={() => setShowAppDialog(true)} />
+                      <Icon
+                        icon="arrow-right-border"
+                        style={{
+                          minWidth: 36,
+                          minHeight: 36,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          margin: '-8px -8px -8px 0',
+                        }}
+                        onClick={() => setShowAppDialog(true)}
+                      />
                     </div>
                   </div>
                 )}

@@ -27,7 +27,7 @@ const defaultData = {
   filters: [defaultFilterData],
 };
 
-export default function Filter(props) {
+export default function Filter(props: Record<string, any>) {
   const { ids, widget, onEdit, onClose } = props;
   const { value, filter: filtersGroup } = widget;
 
@@ -37,14 +37,14 @@ export default function Filter(props) {
 
   const { filters } = filter;
 
-  const setFilters = filters => {
+  const setFilters = (filters: typeof defaultData.filters) => {
     setFilter({
       ...filter,
       filters,
     });
   };
 
-  const updateFilter = (data, otherFilter = {}) => {
+  const updateFilter = (data: Partial<(typeof defaultData.filters)[number]>, otherFilter = {}) => {
     const newFilters = filters.map(itme => {
       if (itme.filterId === activeId) {
         return { ...itme, ...data };
@@ -62,12 +62,12 @@ export default function Filter(props) {
   const handleSave = () => {
     const { filters } = filter;
 
-    if (_.isEmpty(filters[0].objectControls)) {
+    if (_.isEmpty(filters[0]!.objectControls)) {
       alert(_l('请配置筛选对象'), 3);
       return;
     }
 
-    if (!_.get(filters[0].objectControls[0], 'controlId')) {
+    if (!_.get(filters[0]!.objectControls[0], 'controlId')) {
       alert(_l('请为筛选对象添加字段'), 3);
       return;
     }
@@ -101,7 +101,7 @@ export default function Filter(props) {
 
           setFilter({
             ...filtersGroup,
-            filters: filtersGroup.filters.map(f => {
+            filters: filtersGroup.filters.map((f: (typeof defaultData.filters)[number] & { values?: any }) => {
               return {
                 ...f,
                 values: formatFilterValues(f.dataType, f.values),

@@ -1,3 +1,23 @@
+type AuthenticationSettings = {
+  twoAuthenticationMobilePhoneEnabled?: boolean | undefined;
+  twoAuthenticationEmailEnabled?: boolean | undefined;
+  twoAuthenticationTotpEnabled?: boolean | undefined;
+  isVerify?: boolean | undefined;
+};
+type UpdateAuthentication = (settings: AuthenticationSettings) => void;
+type AuthenticatorProps = Pick<AuthenticationSettings, 'twoAuthenticationTotpEnabled'> & {
+  onCancel?: () => void;
+  updateTwoAuthentication: UpdateAuthentication;
+};
+type StepsVerifyProps = AuthenticationSettings & {
+  mobilePhone?: string | undefined;
+  email?: string | undefined;
+  visible: boolean;
+  updateTwoAuthentication: UpdateAuthentication;
+  getAccountSettings: () => void;
+  onCancel: () => void;
+};
+
 import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { Dialog, Icon, Input, LoadDiv, Switch } from 'ming-ui';
@@ -56,13 +76,13 @@ const QrCodeWrap = styled.div`
 `;
 
 // 身份验证器验证
-function Authenticator(props) {
+function Authenticator(props: AuthenticatorProps) {
   const { onCancel, twoAuthenticationTotpEnabled, updateTwoAuthentication } = props;
   const [accountTotpScanUrl, setAccountTotpScanUrl] = useState('');
   const [verifyCode, setVerifyCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [isOverTime, setIsOverTime] = useState(false);
-  const inputRef = useRef(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const [verifyLoading, setVerifyLoading] = useState(false);
 
   const getAccountTotpScanUrl = () => {
@@ -94,7 +114,7 @@ function Authenticator(props) {
       setVerifyLoading(false);
       if (res === 1) {
         updateTwoAuthentication({ twoAuthenticationTotpEnabled: !twoAuthenticationTotpEnabled });
-        onCancel();
+        onCancel!();
       } else if (res === 0) {
         alert(_l('验证失败'), 2);
       } else if (res === 3) {
@@ -186,10 +206,10 @@ function Authenticator(props) {
   );
 }
 
-const authenticatorFunc = props => FunctionWrap(Authenticator, props);
+const authenticatorFunc = (props: AuthenticatorProps) => FunctionWrap(Authenticator, props);
 
 // 设置两步验证方式
-export default function StepsVerifyDialog(props) {
+export default function StepsVerifyDialog(props: StepsVerifyProps) {
   const {
     mobilePhone,
     email,
@@ -204,7 +224,7 @@ export default function StepsVerifyDialog(props) {
   } = props;
   const isForceTwoFactorAuthentication = md.global?.SysSettings?.twoFactorAuthenticationSwitchType === 2;
 
-  const editAccountTwoAuthenticationSetting = (settingType, settingValue) => {
+  const editAccountTwoAuthenticationSetting = (settingType: number, settingValue: number) => {
     accountSettingAjax.editAccountTwoAuthenticationSetting({ settingType, settingValue }).then(res => {
       if (res === 19) {
         // 用户密码验证失效，重新验证密码
@@ -244,7 +264,7 @@ export default function StepsVerifyDialog(props) {
       twoAuthenticationTotpEnabled,
     ].filter(Boolean).length;
 
-    if (isForceTwoFactorAuthentication && props[item.checked] && enabledAuthenticationCount <= 1) {
+    if (isForceTwoFactorAuthentication && props[item.checked as keyof AuthenticationSettings] && enabledAuthenticationCount <= 1) {
       alert(_l('平台强制开启两步验证'), 2);
       return;
     }
@@ -328,14 +348,14 @@ export default function StepsVerifyDialog(props) {
                   }
                 >
                   <div className="disabledSwitch InlineBlock mRight20">
-                    <Switch className="mTop3" size="small" checked={props[item.checked]} disabled={disabled} />
+                    <Switch className="mTop3" size="small" checked={props[item.checked as keyof AuthenticationSettings]} disabled={disabled} />
                   </div>
                 </Tooltip>
               ) : (
                 <Switch
                   className="mRight20 mTop3"
                   size="small"
-                  checked={props[item.checked]}
+                  checked={props[item.checked as keyof AuthenticationSettings]}
                   onClick={() => handleSwitch(item)}
                 />
               )}

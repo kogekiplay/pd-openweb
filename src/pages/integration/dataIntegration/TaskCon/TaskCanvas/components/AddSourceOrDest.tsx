@@ -64,11 +64,31 @@ const PopupWrap = styled.div(
 );
 //新增源|目的地
 
-function AddSourceOrDest(props) {
+type Datasource = {
+  id: string;
+  type: string;
+  sourceName: string;
+  className: string;
+  iconBgColor: string;
+  formData?: { extraParams?: { topic?: string | undefined } };
+};
+type TaskNode = { nodeType?: string; nodeConfig?: { config?: any; [key: string]: any } };
+type AddSourceOrDestProps = {
+  node?: TaskNode;
+  onUpdate: (node: TaskNode) => void;
+  onUpdateFlowDatasources: (data: Datasource & { name: string }) => void;
+  flowData: any;
+  width?: number;
+  height?: number;
+  canEdit?: boolean;
+  [key: string]: any;
+};
+
+function AddSourceOrDest(props: AddSourceOrDestProps) {
   const { onUpdate, node = {}, onUpdateFlowDatasources, flowData } = props;
   const { nodeType = '' } = node;
   const { dsType, tableName, iconBgColor, className } = _.get(node, ['nodeConfig', 'config']) || {};
-  const [{ visible, show }, setState] = useSetState({
+  const [{ visible, show }, setState] = useSetState<{ visible: boolean; show?: boolean; sourceFormData: object }>({
     visible: false,
     sourceFormData: {},
   });
@@ -186,11 +206,11 @@ function AddSourceOrDest(props) {
               show: false,
             });
           }}
-          setConnectorConfigData={data => {
+          setConnectorConfigData={(data: { source: Datasource; dest: Datasource }) => {
             const infoTxt = nodeType === 'SOURCE_TABLE' ? 'source' : 'dest';
             const { className, id, iconBgColor, type, sourceName, formData } = data[infoTxt];
             onUpdateFlowDatasources({ ...data[infoTxt], name: sourceName });
-            let param: Record<string, any> = {};
+            let param: { dataDestId?: string; datasourceId?: string; dbName?: string | undefined; tableName?: string | undefined } = {};
 
             if (nodeType !== 'SOURCE_TABLE') {
               param = {

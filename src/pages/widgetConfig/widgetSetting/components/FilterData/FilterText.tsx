@@ -1,5 +1,6 @@
 import type { FormControl } from 'src/utils/controlTypes';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { getControlByControlId } from '../../../util';
 import { getAdvanceSetting } from '../../../util/setting';
 
@@ -35,7 +36,7 @@ export default function FilterText({ data, allControls }: { data: FormControl; a
         );
       })}
       <div className="editIcon">
-        <i className="icon-hr_edit"></i>
+        <Icon icon="hr_edit" />
       </div>
     </FilterTextWrap>
   );

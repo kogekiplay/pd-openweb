@@ -1,3 +1,39 @@
+type SearchMode = 'auto' | 'vector' | 'keyword' | 'hybrid';
+type KnowledgeApp = {
+  id: string;
+  name: string;
+  otherApkId?: string | undefined;
+  otherApkName?: string | undefined;
+};
+type KnowledgeField = {
+  fieldId: string;
+  type: number;
+  fieldName: string;
+  fieldValue: string | number | undefined;
+  desc?: string;
+};
+type KnowledgeData = {
+  types: string[];
+  searchMode: SearchMode;
+  topK?: number;
+  rrfK?: number;
+  minRelevance?: number;
+  query?: any;
+  knowledgeIds: string[];
+  appList: KnowledgeApp[];
+  formulaMap?: any;
+};
+type VectorKnowledgeProps = {
+  data: KnowledgeData;
+  showAuto?: boolean;
+  companyId?: string;
+  relationId?: string;
+  processId?: string;
+  selectNodeId?: string;
+  selectNodeType?: number;
+  updateSource: (data: Partial<KnowledgeData>, callback?: () => void) => void;
+};
+
 import { Fragment, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -39,7 +75,7 @@ const generateControls = (showAuto = false) => {
 /**
  * 生成fields
  */
-const generateFields = data => {
+const generateFields = (data: KnowledgeData): KnowledgeField[] => {
   const fields = [
     {
       fieldId: 'types',
@@ -87,7 +123,7 @@ const generateFields = data => {
   }[data.searchMode];
 };
 
-export default props => {
+export default (props: VectorKnowledgeProps) => {
   const { data, showAuto, updateSource } = props;
   const [key, setKey] = useState(+new Date());
   const fields = generateFields(data);
@@ -98,10 +134,10 @@ export default props => {
     const isError = data.knowledgeIds.length !== data.appList.filter(o => _.includes(data.knowledgeIds, o.id)).length;
     const vectorList = data.appList
       .filter(item => !item.otherApkId)
-      .map(({ name, id }: { name?: string; [key: string]: any }) => ({ text: name, value: id, disabled: _.includes(data.knowledgeIds, id) }));
+      .map(({ name, id }) => ({ text: name, value: id, disabled: _.includes(data.knowledgeIds, id) }));
 
     return (
-      <Dropdown
+      <Dropdown<string | string[]>
         className={cx('flowDropdown mTop10 flowDropdownMoreSelect', { 'errorBorder errorBG': isError })}
         data={[vectorList, otherAppVector]}
         value={data.knowledgeIds || undefined}
@@ -121,7 +157,7 @@ export default props => {
                     <span
                       className="delTag"
                       onClick={e => {
-                        const ids = [].concat(data.knowledgeIds);
+                        const ids = ([] as string[]).concat(data.knowledgeIds);
 
                         e.stopPropagation();
                         _.remove(ids, item => item === id);
@@ -143,7 +179,7 @@ export default props => {
             selectKnowledge({
               companyId: props.companyId,
               appId: props.relationId,
-              onOk: ({ appId, appName, knowledgeList }: { appId?: string; [key: string]: any }) => {
+              onOk: ({ appId, appName, knowledgeList }: { appId?: string; appName?: string; knowledgeList: KnowledgeApp[] }) => {
                 const appList = _.cloneDeep(data.appList);
 
                 if (appId !== props.relationId) {
@@ -161,7 +197,7 @@ export default props => {
               },
             });
           } else {
-            updateSource({ knowledgeIds: data.knowledgeIds.concat(id) });
+            updateSource({ knowledgeIds: data.knowledgeIds.concat(id as string) });
           }
         }}
       />
@@ -225,9 +261,9 @@ export default props => {
             formulaMap={data.formulaMap}
             fields={fields}
             hideOtherField
-            updateSource={obj => {
+            updateSource={(obj: { fields: Array<{ fieldId: string; fieldValue?: string }> }) => {
               const types = _.find(obj.fields, { fieldId: 'types' })?.fieldValue;
-              const searchMode = _.find(obj.fields, { fieldId: 'searchMode' })?.fieldValue;
+              const searchMode = _.find(obj.fields, { fieldId: 'searchMode' })?.fieldValue as SearchMode;
               const topK = _.find(obj.fields, { fieldId: 'topK' })?.fieldValue;
               const rrfK = _.find(obj.fields, { fieldId: 'rrfK' })?.fieldValue;
               const minRelevance = _.find(obj.fields, { fieldId: 'minRelevance' })?.fieldValue;

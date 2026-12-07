@@ -10,7 +10,7 @@ const Item = styled.div`
   }
 `;
 
-export default function OptionsList(props) {
+export default function OptionsList(props: { selected: string[]; control: { options: { key: string; value: string; color?: string; isDeleted?: boolean }[]; [field: string]: any }; multiple?: boolean; onChange(values: string[]): void }) {
   const { selected, control, multiple, onChange } = props;
   const { options } = control;
 
@@ -27,7 +27,7 @@ export default function OptionsList(props) {
                 if (_.includes(selected, o.key)) {
                   onChange(selected.filter(v => v !== o.key));
                 } else {
-                  onChange(multiple ? _.uniqBy(selected.concat(o.key)) : [o.key]);
+                  onChange(multiple ? (_.uniqBy as (values: string[]) => string[])(selected.concat(o.key)) : [o.key]);
                 }
               }}
             >

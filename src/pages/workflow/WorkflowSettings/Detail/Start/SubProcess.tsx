@@ -28,7 +28,29 @@ const List = styled.div`
   }
 `;
 
-export default ({ data, updateSource }) => {
+type ProcessControl = {
+  controlId: string;
+  controlName?: string;
+  type?: number;
+  desc?: string;
+  attribute?: number;
+  [key: string]: unknown;
+};
+type SubProcessProps = {
+  data: {
+    appType?: number | undefined;
+    appName?: string | undefined;
+    controls: ProcessControl[];
+    processList: Array<{
+      processId: string;
+      processName: string;
+      flowNodes: Array<{ name: string }>;
+    }>;
+  };
+  updateSource: (source: { controls: ProcessControl[] }) => void;
+};
+
+export default ({ data, updateSource }: SubProcessProps) => {
   const updateItem = (controlId: string, key: string, value: string) => {
     updateSource({
       controls: data.controls.map(o => {
@@ -54,7 +76,7 @@ export default ({ data, updateSource }) => {
         <div className="Font13 mTop10">
           {data.appType === APP_TYPE.SHEET
             ? _l('工作表：%0', data.appName)
-            : _l('其他：%0', APP_TYPE_TEXT[data.appType])}
+            : _l('其他：%0', APP_TYPE_TEXT[data.appType!])}
         </div>
 
         {!!data.controls.length && (

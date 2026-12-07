@@ -23,13 +23,7 @@ const ParamsWrapper = styled.div`
   .ming.Input {
     border-color: var(--color-border-primary);
   }
-  input::-webkit-input-placeholder {
-    color: var(--color-text-tertiary);
-  }
-  input::-ms-input-placeholder {
-    color: var(--color-text-tertiary);
-  }
-  input::-moz-placeholder {
+  input::placeholder {
     color: var(--color-text-tertiary);
   }
   .ming.Input:focus {

@@ -4,10 +4,19 @@ import { JSONPath } from 'jsonpath-plus';
 import _ from 'lodash';
 import { getControlTypeName } from '../../../utils';
 
-export default ({ list, isIntegration = false, json }) => {
-  const renderList = source => {
+type JsonControl = {
+  controlId?: string;
+  controlName?: string;
+  dataSource?: string;
+  type?: number;
+  desc?: string;
+  jsonPath?: string;
+};
+
+export default ({ list, isIntegration = false, json }: { list: JsonControl[]; isIntegration?: boolean; json: string }) => {
+  const renderList = (source: JsonControl[]) => {
     return source.map((item, i) => {
-      if (item.dataSource && (_.find(list, o => o.controlId === item.dataSource) || {}).type === 10000007) {
+      if (item.dataSource && ((_.find(list, o => o.controlId === item.dataSource) || {}) as JsonControl).type === 10000007) {
         return null;
       }
 
@@ -33,8 +42,8 @@ export default ({ list, isIntegration = false, json }) => {
     if (dataSource) {
       const parentSource = list.find(o => o.controlId === dataSource);
 
-      if (parentSource.type === 10000008) {
-        jsonPath = jsonPath.replace(/^@/, `${parentSource.jsonPath}[0]`);
+      if (parentSource!.type === 10000008) {
+        jsonPath = jsonPath.replace(/^@/, `${parentSource!.jsonPath}[0]`);
       }
     }
 
@@ -100,7 +109,7 @@ export default ({ list, isIntegration = false, json }) => {
                 ? _.isArray(result[0])
                   ? result[0]
                   : ''
-                : result.map(o => (_.isObject(o) ? JSON.stringify(o) : o));
+                : result.map((o: unknown) => (_.isObject(o) ? JSON.stringify(o) : o));
           }
         }
       }

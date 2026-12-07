@@ -93,17 +93,17 @@ const TYPE_TO_TEXT: Record<number, string> = {
   4: _l('每年第一天的00:00, 自动从初始值开始编号'),
 };
 
-const handleValueChange = ({ value, min = 2, max = 8 }) => {
+const handleValueChange = ({ value, min = 2, max = 8 }: { value: string | number; min?: number; max?: number }) => {
   if (value === '') return value;
-  const parsedValue = parseInt(value).toFixed(0);
-  if (isNaN(parsedValue)) return '';
-  return Math.min(max, Math.max(min, parsedValue));
+  const parsedValue = parseInt(value as string).toFixed(0);
+  if (isNaN(parsedValue as unknown as number)) return '';
+  return Math.min(max, Math.max(min, parsedValue as unknown as number));
 };
 
-export default function AutoNumberConfig(props) {
+export default function AutoNumberConfig(props: Record<string, any>) {
   const { rule, controlId, onClose, onOk } = props;
   const [data, setData] = useSetState(rule);
-  const resetValue = window.auto_id_reset[controlId] || false;
+  const resetValue = (window as unknown as Window & { auto_id_reset: Record<string, boolean> }).auto_id_reset[controlId] || false;
   const [resetAutoId, setReset] = useState(resetValue);
 
   // data.length 为0 代表自然数编号
@@ -225,7 +225,7 @@ export default function AutoNumberConfig(props) {
             checked={resetAutoId}
             onClick={value => {
               setReset(!value);
-              window.auto_id_reset[controlId] = !value;
+              (window as unknown as Window & { auto_id_reset: Record<string, boolean> }).auto_id_reset[controlId] = !value;
             }}
           >
             <Fragment>

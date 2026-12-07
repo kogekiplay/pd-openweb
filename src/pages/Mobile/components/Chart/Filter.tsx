@@ -15,6 +15,8 @@ import {
 } from 'statistics/common/timeUtils';
 import MobileDatePicker from 'src/ming-ui/components/MobileDatePicker';
 
+type ChartFilterProps = { data: any; defaultData: any; onChange: (...args: any[]) => void; [prop: string]: any };
+
 const naturalTime = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 21];
 
 const InputCon = styled(Input)`
@@ -24,7 +26,7 @@ const InputCon = styled(Input)`
   background-color: var(--color-background-secondary);
 `;
 
-function Group(props) {
+function Group(props: ChartFilterProps) {
   const { xaxes } = props.data;
   const { xaxes: defaultXaxes } = props.defaultData;
   const timeData =
@@ -68,7 +70,7 @@ function Group(props) {
   );
 }
 
-function ChartFilter(props) {
+function ChartFilter(props: ChartFilterProps) {
   const datePeriod = dropdownScopeData.filter(item => ![20, 21, 24].includes(item.value));
   const { reportType, xaxes, rangeValue, rangeType } = props.data;
   const { rangeValue: defaultRangeValue, rangeType: defaultRangeType, filter } = props.defaultData;
@@ -78,12 +80,12 @@ function ChartFilter(props) {
   const RenderDatePicker = () => {
     const isCustom = defaultRangeType === 20;
     const [minValue, maxValue] = isCustom
-      ? defaultRangeValue.split('-').map(item => moment(item))
+      ? defaultRangeValue.split('-').map((item: string) => moment(item))
       : [moment(filter.startDate), moment(filter.endDate)];
     const startDateValue = minValue ? moment(minValue).toDate() : null;
     const endDateValue = maxValue ? moment(maxValue).toDate() : null;
-    const [startDate, setStartDate] = useState(null);
-    const [endDate, setEndDate] = useState(null);
+    const [startDate, setStartDate] = useState<Date | null>(null);
+    const [endDate, setEndDate] = useState<Date | null>(null);
     const [startVisible, setStartVisible] = useState(false);
     const [endVisible, setEndVisible] = useState(false);
 
@@ -157,7 +159,7 @@ function ChartFilter(props) {
       <div className="flexRow valignWrapper Font13 textSecondary mBottom16">
         <div className="flex">
           {_l('时间周期')}
-          {`(${_.find(dropdownScopeData, { value: defaultRangeType }).text})`}
+          {`(${_.find(dropdownScopeData, { value: defaultRangeType })!.text})`}
         </div>
       </div>
 
@@ -181,7 +183,7 @@ function ChartFilter(props) {
           {isPastAndFuture(rangeType) && (
             <Fragment>
               <div className="flexRow valignWrapper Font13 textSecondary mBottom16">
-                {_.find(dropdownScopeData, { value: rangeType }).text}
+                {_.find(dropdownScopeData, { value: rangeType })!.text}
               </div>
               <div className="itemWrapper flexRow valignWrapper">
                 {dropdownDayData.map(item => (

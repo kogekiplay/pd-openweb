@@ -2,7 +2,7 @@ import { Component } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import { func, string } from 'prop-types';
-import { Dialog, Input } from 'ming-ui';
+import { Dialog, Icon, Input } from 'ming-ui';
 import './index.less';
 
 type DeleteTarget = { name?: string | undefined; [key: string]: unknown };
@@ -67,7 +67,7 @@ export default class VerifyDel extends Component<VerifyDelProps> {
       >
         <div className="verifyContent">
           <div className="title">
-            <i className="icon-error error" style={{ fontSize: '28px', marginRight: '8px' }}></i>
+            <Icon icon="error" className="error" style={{ fontSize: '28px', marginRight: '8px' }} />
             {_l('删除应用 “%0”', currentName)}
           </div>
           <div className="hint">

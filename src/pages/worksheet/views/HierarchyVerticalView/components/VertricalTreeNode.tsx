@@ -11,6 +11,29 @@ import { isTextTitle } from '../../util';
 import VerticalSortableRecordItem from './VerticalSortableNode';
 import type { FormControl } from 'src/utils/controlTypes';
 
+type HierarchyNode = {
+  rowId: string;
+  children?: HierarchyChild[];
+  display?: boolean;
+  visible?: boolean;
+  pathId?: string[];
+  path?: string[];
+};
+type HierarchyChild = HierarchyNode | string;
+interface VerticalTreeProps {
+  controls: FormControl[];
+  data: HierarchyNode | HierarchyChild[];
+  treeData: Record<string, any>;
+  stateTree: HierarchyChild[];
+  depth: number;
+  view: { advancedSetting?: { hierarchyViewType?: string; minHierarchyLevel?: string | number } };
+  handleAddRecord(options: { isTextTitle?: boolean; path?: string[]; pathId?: string[]; value?: unknown }): void;
+  isRoot?: boolean;
+  isNarrow?: boolean;
+  showTopAdd?: boolean;
+  [prop: string]: any;
+}
+
 const ParentNodeWrap = styled.div`
   width: 100%;
   text-align: center;
@@ -78,7 +101,7 @@ const VerticalTreeChildNode = styled.div(
 `,
 );
 
-function VertricalTreeNode(props) {
+function VertricalTreeNode(props: VerticalTreeProps) {
   const {
     data,
     treeData,
@@ -90,12 +113,12 @@ function VertricalTreeNode(props) {
     showTopAdd = false,
     handleAddRecord,
     controls,
-  }: { controls: FormControl[]; [key: string]: any } = props;
-  const { children = [], display, pathId = [], visible = false } = data;
+  } = props;
+  const { children = [], display, pathId = [], visible = false } = data as HierarchyNode;
   const { advancedSetting = {} } = view;
 
   if (!display && !isRoot) return null;
-  const nodeItem = treeData[data.rowId];
+  const nodeItem = treeData[(data as HierarchyNode).rowId!];
   if (!nodeItem && !isRoot) return null;
 
   const IS_MOBILE = browserIsMobile();
@@ -105,7 +128,7 @@ function VertricalTreeNode(props) {
 
     if ((!visible || _.isEmpty(childrenData)) && !isRoot) return false;
 
-    if (advancedSetting.hierarchyViewType === '2' && depth >= (advancedSetting.minHierarchyLevel || '2') - 1)
+    if (advancedSetting.hierarchyViewType === '2' && depth >= ((advancedSetting.minHierarchyLevel || '2') as number) - 1)
       return true;
 
     return false;
@@ -136,7 +159,7 @@ function VertricalTreeNode(props) {
     }
 
     return nodeItem && nodeItem.type === 'textTitle' ? (
-      <CreateVerticalRecord treeData={treeData} itemData={data} {...props} />
+      <CreateVerticalRecord treeData={treeData} itemData={data as import('react').ComponentProps<typeof CreateVerticalRecord>['itemData']} {...(props as any)} />
     ) : (
       <VerticalSortableRecordItem {...props} positionStart={checkedDepth()} />
     );
@@ -144,7 +167,7 @@ function VertricalTreeNode(props) {
 
   const renderChild = () => {
     let flag = isRoot && Object.keys(stateTree).length > 1;
-    let childrenData = flag ? props.stateTree : children;
+    let childrenData: HierarchyChild[] = (flag ? props.stateTree : children);
     if ((!visible || _.isEmpty(childrenData)) && nodeItem) return null;
 
     return (
@@ -157,14 +180,14 @@ function VertricalTreeNode(props) {
           if (!itemData) return null;
 
           let condition =
-            advancedSetting.hierarchyViewType === '2' && depth >= (advancedSetting.minHierarchyLevel || '2') - 1;
+            advancedSetting.hierarchyViewType === '2' && depth >= ((advancedSetting.minHierarchyLevel || '2') as number) - 1;
 
           if (itemData.type === 'textTitle') {
             return condition ? (
               <div className={`mixTreeNode ${isNarrow ? 'coverpositionTop' : 'coverpositionAlign'}`}>
                 <div className="nodeWrap">
                   <CreateRecord
-                    key={item}
+                    key={item as string}
                     {...props}
                     index={index}
                     treeData={treeData}
@@ -185,8 +208,8 @@ function VertricalTreeNode(props) {
               </div>
             ) : (
               <CreateVerticalRecord
-                key={item}
-                {...props}
+                key={item as string}
+                {...(props as any)}
                 index={index}
                 treeData={treeData}
                 itemData={itemData}
@@ -197,7 +220,7 @@ function VertricalTreeNode(props) {
                       currentView: props.view,
                       worksheetControls: props.controls,
                     }),
-                    ..._.pick(flag ? item : data, ['path', 'pathId']),
+                    ..._.pick((flag ? item : data) as HierarchyNode, ['path', 'pathId']),
                   });
                 }}
               />
@@ -212,10 +235,10 @@ function VertricalTreeNode(props) {
                 <div className={`mixTreeNode ${isNarrow ? 'coverpositionTop' : 'coverpositionAlign'}`}>
                   <TreeNode
                     {...props}
-                    key={item.rowId}
+                    key={(item as HierarchyNode).rowId}
                     depth={depth + 1}
                     pid={pathId.join('-')}
-                    data={item}
+                    data={item as HierarchyNode}
                     treeData={treeData}
                     isStraightLine={true}
                   />
@@ -227,9 +250,9 @@ function VertricalTreeNode(props) {
           return (
             <VertricalTreeNode
               {...props}
-              key={item.rowId}
+              key={(item as HierarchyNode).rowId}
               depth={depth + 1}
-              data={item}
+              data={item as HierarchyNode}
               isRoot={false}
               treeData={treeData}
               pid={isRoot && Object.keys(stateTree).length > 1 ? 'vertricalRoot' : pathId.join('-')}

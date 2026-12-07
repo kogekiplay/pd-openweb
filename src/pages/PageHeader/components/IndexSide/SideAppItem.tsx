@@ -19,7 +19,8 @@ const AppStatus = styled.div`
   text-align: center;
   white-space: nowrap;
   &.isOverdue {
-    background: var(--color-text-disabled);
+    background: var(--color-background-disabled);
+    color: var(--color-text-secondary);
   }
   &.fixed {
     background: var(--color-error-solid);

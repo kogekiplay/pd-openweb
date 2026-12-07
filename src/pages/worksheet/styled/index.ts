@@ -36,6 +36,9 @@ export const Button = styled.button`
   outline: none;
   cursor: pointer;
   border: 1px solid transparent;
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+  }
 `;
 
 export const RevertButton = styled(Button)`

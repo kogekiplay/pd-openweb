@@ -7,6 +7,8 @@ import { SettingItem } from 'src/pages/widgetConfig/styled';
 import StructureType from 'src/pages/worksheet/common/ViewConfig/components/StructureType';
 import HierarchyRelateMultiSheet from './hierarchyRelateMultiSheet';
 
+type HierarchyControl = { worksheetId?: string | undefined; worksheetName?: string | undefined; [field: string]: any };
+
 const RELATE_TYPE = [
   { text: _l('本表关联'), value: 1 },
   { text: _l('多表关联'), value: 2 },
@@ -91,6 +93,13 @@ export default function HierarchyViewConfig({
   updateView,
   viewControls,
   childType = 1,
+}: {
+  fields: { text: string; value: string }[];
+  handleSelect(options: { childType: number; viewControls?: HierarchyControl[]; viewControl: string }): void;
+  worksheetInfo?: { worksheetId?: string | undefined; name?: string | undefined };
+  updateView?: (changes: Record<string, unknown>) => void;
+  viewControls?: HierarchyControl[] | undefined;
+  childType?: number | undefined;
 }) {
   const [{ relateType, singleRelate, hierarchyControls }, setRelate] = useSetState({
     hierarchyControls: viewControls || [
@@ -139,7 +148,7 @@ export default function HierarchyViewConfig({
             if (value === undefined) return;
             if (value !== relateType) {
               setRelate({ relateType: value });
-              updateView({
+              updateView!({
                 childType: value,
                 advancedSetting: {
                   hierarchyViewType: 0,
@@ -159,7 +168,7 @@ export default function HierarchyViewConfig({
           <HierarchyRelateMultiSheet
             worksheetInfo={worksheetInfo}
             viewControls={hierarchyControls}
-            updateViewControls={controls => setRelate({ hierarchyControls: controls })}
+            updateViewControls={(controls: HierarchyControl[]) => setRelate({ hierarchyControls: controls })}
           />
         ) : (
           <div className="currentSheetRelate">

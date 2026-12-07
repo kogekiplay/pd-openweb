@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import styled from 'styled-components';
-import { Input } from 'ming-ui';
+import { Icon, Input } from 'ming-ui';
 
 const Con = styled.div`
   display: flex;
@@ -47,8 +47,9 @@ export default function EditableText(props: { value: string; onChange: (value: s
       )}
       {!isEditing && <div className="text">{value}</div>}
       {!isEditing && (
-        <i
-          className="icon icon-edit Font16 textSecondary mLeft10 Hand"
+        <Icon
+          icon="edit"
+          className="Font16 textSecondary mLeft10 Hand"
           onClick={() => {
             setIsEditing(true);
             setTimeout(() => {
@@ -57,7 +58,7 @@ export default function EditableText(props: { value: string; onChange: (value: s
               }
             }, 10);
           }}
-        ></i>
+        />
       )}
     </Con>
   );

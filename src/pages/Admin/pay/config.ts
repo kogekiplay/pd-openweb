@@ -130,11 +130,11 @@ export const getOrderStatusInfo = (orderStatus: number, msg = '') => {
   } else if (_.includes([1, 2, 3, 5], orderStatus)) {
     text = _l('支付成功');
     icon = 'icon-ok';
-    color = 'var(--color-success)';
+    color = 'var(--color-success-text)';
   } else if (orderStatus === 4) {
     text = _l('订单超时');
     icon = 'icon-info';
-    color = 'var(--color-warning)';
+    color = 'var(--color-warning-text)';
   } else {
     text = msg || _l('支付失败');
     icon = 'icon-error1';

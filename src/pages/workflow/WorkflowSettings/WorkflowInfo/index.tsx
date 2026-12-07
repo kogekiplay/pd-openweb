@@ -25,10 +25,28 @@ const PluginIcon = styled.div`
   }
 `;
 
-class WorkflowInfo extends Component<any, any> {
+type WorkflowInfoProps = {
+  flowInfo: {
+    name: string;
+    id: string;
+    companyId: string;
+    parentId?: string | undefined;
+    explain?: string;
+    iconColor?: string;
+    iconName?: string;
+    [key: string]: any;
+  };
+  visible?: boolean | undefined;
+  isPlugin?: boolean | undefined;
+  onClose: () => void;
+  dispatch: (action: any) => unknown;
+  [key: string]: any;
+};
+
+class WorkflowInfo extends Component<WorkflowInfoProps, any> {
   declare name: HTMLInputElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: WorkflowInfoProps) {
     super(props);
     this.state = {
       name: props.flowInfo.name,
@@ -45,7 +63,7 @@ class WorkflowInfo extends Component<any, any> {
    * 确定按钮点击事件
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: WorkflowInfoProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.visible) {
         this.setState({
@@ -70,7 +88,7 @@ class WorkflowInfo extends Component<any, any> {
 
     if (!name) {
       alert(isPlugin ? _l('请输入插件名称') : _l('请输入工作流名称'), 2);
-      this.name.focus();
+      this.name!.focus();
       return;
     }
 
@@ -132,7 +150,7 @@ class WorkflowInfo extends Component<any, any> {
                       iconColor,
                       icon: (iconName.match(/.*\/(.*)?\.svg/) || [])[1],
                       projectId: flowInfo.companyId,
-                      onModify: options => {
+                      onModify: (options: { iconColor?: string; iconUrl?: string }) => {
                         this.setState({
                           iconColor: options.iconColor || iconColor,
                           iconName: options.iconUrl || iconName,
@@ -166,4 +184,4 @@ class WorkflowInfo extends Component<any, any> {
   }
 }
 
-export default connect((state: RootState) => state.workflow)(WorkflowInfo);
+export default connect((state: RootState) => state.workflow)(WorkflowInfo as React.ComponentType<any>);

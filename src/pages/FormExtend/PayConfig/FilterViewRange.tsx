@@ -5,6 +5,8 @@ import Trigger from '@rc-component/trigger';
 import styled from 'styled-components';
 import { Checkbox, Icon, Radio } from 'ming-ui';
 
+type ViewRangeItem = { worksheetId?: string; viewId: string; name: string; viewType?: number };
+
 const Wrap = styled.div`
   height: 36px;
   align-items: center;
@@ -36,7 +38,7 @@ const RangeBox = styled.div`
   }
 `;
 
-export default function FilterViewRange(props) {
+export default function FilterViewRange(props: { worksheetInfo?: { views?: ViewRangeItem[] }; viewIds?: string[]; [prop: string]: any }) {
   const { className, worksheetInfo = {}, type, viewIds = [], changeViewRange = () => {} } = props;
   const { views = [] } = worksheetInfo;
   // 必须给初值 false：不给的话状态类型被推成 undefined，setX(true/false) 全是 TS2345。
@@ -45,7 +47,7 @@ export default function FilterViewRange(props) {
   // rc-trigger 5 给回调补上准确类型之后才暴露出来。
   const [showRange, setShowRange] = useState(false);
   const [isAllView, setIsAllView] = useState(_.isEmpty(viewIds));
-  const ref = useRef(null);
+  const ref = useRef<HTMLDivElement>(null);
 
   const filterViewCon = () => {
     return (
@@ -57,7 +59,7 @@ export default function FilterViewRange(props) {
           ].map(item => (
             <Radio
               className={cx({ mBottom15: item.key === 'all' })}
-              key={item.index}
+              key={(item as typeof item & { index?: number }).index}
               text={item.text}
               checked={item.key === 'all' ? isAllView : !isAllView}
               onClick={() => {

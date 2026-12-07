@@ -4,7 +4,7 @@ import { bindActionCreators } from 'redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { BgIconButton, LoadDiv } from 'ming-ui';
+import { BgIconButton, Icon, LoadDiv } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import SearchMember from 'src/pages/chat/components/SearchMember';
 import * as actions from 'src/pages/chat/redux/actions';
@@ -15,7 +15,6 @@ import { pathCompletion } from 'src/utils/common';
 import Avatar from '../ChatList/Avatar';
 import RenderAddressBook from '../ChatList/Toolbar/RenderAddressBook';
 import SessionList from '../SessionList';
-import errorIcon from '../SessionList/resource/errorIcon.png';
 import CreateGroup from './CreateGroup';
 
 const Wrap = styled.div`
@@ -24,9 +23,6 @@ const Wrap = styled.div`
     border: 1px solid var(--color-border-secondary);
     padding: 3px;
     border-radius: 50%;
-  }
-  .errorIcon {
-    transform: scale(0.5);
   }
 `;
 
@@ -138,7 +134,7 @@ const SessionListDrawer = (props: SessionListDrawerProps) => {
       {socketState === 2 && (
         <div className="flexRow alignItemsCenter mTop10 textError">
           <Tooltip title={_l('连接失败，点击刷新重试')} placement="bottom">
-            <img src={errorIcon} className="errorIcon pointer" onClick={() => location.reload()} />
+            <Icon icon="error1" className="errorIcon textError pointer Font16" onClick={() => location.reload()} />
           </Tooltip>
           <div className="mLeft5 bold">{_l('连接已断开')}</div>
         </div>

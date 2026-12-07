@@ -362,22 +362,6 @@
       &::placeholder {
         color: var(--color-text-placeholder);
       }
-
-      &::-webkit-input-placeholder {
-        color: var(--color-text-placeholder);
-      }
-
-      &:-moz-placeholder {
-        color: var(--color-text-placeholder);
-      }
-
-      &::-moz-placeholder {
-        color: var(--color-text-placeholder);
-      }
-
-      &:-ms-input-placeholder {
-        color: var(--color-text-placeholder);
-      }
     }
 
     .customLocationDisabled {
@@ -662,6 +646,11 @@
         background: var(--color-background-secondary) !important;
       }
 
+      &:focus-visible {
+        border-color: var(--color-primary) !important;
+        box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+      }
+
       &:not(.controlDisabled):hover {
         > .ming.Icon:not(.customFormButtoDel) {
           color: var(--color-primary) !important;
@@ -740,6 +729,10 @@
       font-size: var(--font-sm);
       &:hover {
         background-color: var(--color-background-hover);
+      }
+      &:focus-visible {
+        border-color: var(--color-primary) !important;
+        box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
       }
     }
 

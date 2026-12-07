@@ -11,6 +11,8 @@ import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widget
 import { SettingItem } from '../../../styled';
 import CustomSaveConfig from './CustomSaveConfig';
 
+type CustomDialogState = { customType: string; saveType: number | string; saveInfo: { relateSelf?: any; [field: string]: any } };
+
 const DISPLAY_OPTIONS = [
   {
     text: _l('存储字段值'),
@@ -38,11 +40,11 @@ const AddCustomWrap = styled.div`
   }
 `;
 
-export default function AddCustomDialog(props) {
+export default function AddCustomDialog(props: Record<string, any>) {
   const { data, onOk, onCancel } = props;
   const { customtype } = getAdvanceSetting(data);
   const [visible, setVisible] = useState(true);
-  const [{ customType, saveType, saveInfo }, setState] = useSetState({
+  const [{ customType, saveType, saveInfo }, setState] = useSetState<CustomDialogState>({
     customType: customtype || '1',
     saveType: 2,
     saveInfo: {},
@@ -58,7 +60,7 @@ export default function AddCustomDialog(props) {
       nextData = handleAdvancedSettingChange(data, { customtype: customType, freeid: freeId });
     } else {
       const ENUM_TYPE = enumWidgetType[saveType];
-      const info = DEFAULT_DATA[ENUM_TYPE] || {};
+      const info = (DEFAULT_DATA[ENUM_TYPE as keyof typeof DEFAULT_DATA] || {}) as { advancedSetting?: Record<string, unknown>; [field: string]: any };
       const originCustomData = DEFAULT_DATA.CUSTOM;
       nextData = {
         ...data,
@@ -123,13 +125,13 @@ export default function AddCustomDialog(props) {
           })}
         </SettingItem>
         {customType === '1' && (
-          <CustomSaveConfig {...props} saveType={saveType} setState={info => setState({ ...info })} />
+          <CustomSaveConfig {...props} saveType={saveType} setState={(info: Partial<CustomDialogState>) => setState({ ...info })} />
         )}
       </AddCustomWrap>
     </Dialog>
   );
 }
 
-export function addCustomDialog(props) {
+export function addCustomDialog(props: Parameters<typeof AddCustomDialog>[0]) {
   functionWrap(AddCustomDialog, props);
 }

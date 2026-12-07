@@ -5,6 +5,25 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { NODE_TYPE } from '../../../enum';
 import SingleControlValue from '../SingleControlValue';
 
+type ApprovalFlow = {
+  batch?: boolean;
+  accounts: any[];
+  controls: any[];
+  formulaMap?: any;
+  fields: Array<{ fieldId: string; [key: string]: any }>;
+};
+type ApprovalProps = {
+  companyId?: string;
+  processId?: string;
+  relationId?: string;
+  selectNodeId?: string | undefined;
+  selectNodeType?: number | undefined;
+  title?: React.ReactNode;
+  flowNodeMap: ApprovalFlow;
+  updateSource: (...args: any[]) => void;
+  showApprovalBtn?: boolean;
+};
+
 export default ({
   companyId,
   processId,
@@ -15,7 +34,7 @@ export default ({
   flowNodeMap,
   updateSource,
   showApprovalBtn = false,
-}) => {
+}: ApprovalProps) => {
   const EMAIL_FIELDS = [
     { key: 'sender_name', text: _l('发件人名称') },
     { key: 'attachments', text: _l('设置附件(总大小不超过50M)') },

@@ -9,6 +9,8 @@ import AddControlDialog from '../components/AddControlDialog';
 import CommonSwitch from './CommonSwitch';
 import SectionTitle from './SectionTitle';
 
+import type { FormControl } from 'src/utils/controlTypes';
+
 const AddControl = styled.div`
   &:hover {
     color: var(--color-white) !important;
@@ -18,7 +20,7 @@ const AddControl = styled.div`
   }
 `;
 
-export default function WeChatSettings(props) {
+export default function WeChatSettings(props: { data: { originalControls?: FormControl[] | undefined; [field: string]: any }; [prop: string]: any }) {
   const {
     data,
     setState,
@@ -38,7 +40,7 @@ export default function WeChatSettings(props) {
     systemControlId,
     titleFolded,
     boundControlIds,
-  } = data;
+  } = data as typeof data & { originalControls: FormControl[] };
   const [addControl, setAddControl] = useState<{ visible: boolean; key?: string | undefined }>({ visible: false });
 
   const getDropdownOptions = (key: string, hasClear: boolean) => {
@@ -64,7 +66,7 @@ export default function WeChatSettings(props) {
         };
       });
 
-    return (
+    return ((
       hasClear
         ? [
             {
@@ -79,12 +81,12 @@ export default function WeChatSettings(props) {
             },
           ]
         : []
-    )
+    ) as { text: import('react').ReactNode; value?: string | undefined; style?: import('react').CSSProperties }[])
       .concat(controls)
       .concat(
         key !== WECHAT_FIELD_KEY.HEAD_IMG_URL
           ? {
-              style: { borderTop: '1px solid var(--color-border-primary)', paddingTop: '4px', height: '36px' },
+              style: { borderTop: '1px solid var(--color-border-primary)', paddingTop: '4px', height: '36px' } as import('react').CSSProperties,
               text: (
                 <AddControl className="hand colorPrimary" onClick={() => setAddControl({ visible: true, key })}>
                   <i className="icon icon-plus mRight5 colorPrimary"></i>
@@ -235,10 +237,10 @@ export default function WeChatSettings(props) {
       {addControl.visible && (
         <AddControlDialog
           defaultText={''}
-          onOk={controlName => {
-            addWorksheetControl(controlName, control => {
+          onOk={(controlName: string) => {
+            addWorksheetControl(controlName, (control: FormControl) => {
               const newMappingSet = _.cloneDeep(weChatSetting.fieldMaps);
-              newMappingSet[addControl.key] = control.controlId;
+              newMappingSet[addControl.key!] = control.controlId;
               setState({ weChatSetting: Object.assign({}, weChatSetting, { fieldMaps: newMappingSet }) });
             });
           }}

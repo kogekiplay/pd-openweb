@@ -61,6 +61,8 @@ interface ProjectCardState {
 }
 
 class ProjectCard extends Component<any, ProjectCardState> {
+  private cardRequestId = 0;
+
   constructor(props) {
     super(props);
     this.state = {
@@ -69,17 +71,24 @@ class ProjectCard extends Component<any, ProjectCardState> {
       userInfo: null,
     };
   }
+  override componentWillUnmount() {
+    this.cardRequestId++;
+  }
+
   getUserCard() {
     const { item } = this.props;
+    const { projectId } = item;
+    const requestId = ++this.cardRequestId;
     this.setState({ loading: true });
     account
-      .getUserCard({
-        projectId: item.projectId,
-      })
+      .getUserCard({ projectId })
       .then(data => {
-        if (data) {
-          this.setState({ userInfo: data.user, loading: false });
+        if (requestId === this.cardRequestId) {
+          this.setState({ userInfo: data?.user ?? null, loading: false });
         }
+      })
+      .catch(() => {
+        if (requestId === this.cardRequestId) this.setState({ loading: false });
       });
   }
   handleChangeVisible = () => {
@@ -104,6 +113,8 @@ class ProjectCard extends Component<any, ProjectCardState> {
   }
   renderUserCard() {
     const { userInfo } = this.state;
+    if (!userInfo) return null;
+    const { departmentInfos = [], jobInfos = [] } = userInfo;
     return (
       <div className="mTop20 pTop20" style={{ borderTop: '1px solid var(--color-border-secondary)' }}>
         <div className="flexRow Font13 mBottom10">
@@ -117,15 +128,13 @@ class ProjectCard extends Component<any, ProjectCardState> {
         <div className="flexRow Font13 mBottom10">
           <div className="textSecondary mRight15">{_l('部门')}</div>
           <div className="textPrimary flex">
-            {userInfo.departmentInfos.length > 0
-              ? this.getItems(userInfo.departmentInfos, 'departmentName')
-              : _l('未填写')}
+            {departmentInfos?.length ? this.getItems(departmentInfos, 'departmentName') : _l('未填写')}
           </div>
         </div>
         <div className="flexRow Font13">
           <div className="textSecondary mRight15">{_l('职位')}</div>
           <div className="textPrimary flex">
-            {userInfo.jobInfos.length > 0 ? this.getItems(userInfo.jobInfos, 'jobName') : _l('未填写')}
+            {jobInfos?.length ? this.getItems(jobInfos, 'jobName') : _l('未填写')}
           </div>
         </div>
       </div>

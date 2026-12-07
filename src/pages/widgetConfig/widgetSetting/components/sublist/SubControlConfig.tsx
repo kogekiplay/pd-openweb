@@ -8,6 +8,8 @@ import SettingContent from '../../content/SettingContent';
 import StyleContent from '../StyleContent';
 import WidgetIntro from '../WidgetIntro';
 
+import type { FormControl } from 'src/utils/controlTypes';
+
 const SubControlConfigWrap = styled.div`
   position: absolute;
   background: var(--color-background-primary);
@@ -54,20 +56,30 @@ export default function SubControlConfig({
   subQueryConfigs,
   updateSubQueryConfigs,
   ...rest
+}: {
+  subListData: { controlName?: string; dataSource?: string; [field: string]: any };
+  controls: FormControl[];
+  control?: FormControl;
+  backTop: () => void;
+  changeWidgetData: (...args: any[]) => void;
+  allControls: FormControl[];
+  subQueryConfigs?: { id: string; [field: string]: any }[];
+  updateSubQueryConfigs?: any;
+  [prop: string]: any;
 }) {
   const { controlId } = control || {};
   const queryId = _.get(getAdvanceSetting(control, 'dynamicsrc'), 'id');
   const { controlName, dataSource: subListSheetId } = subListData;
   const [settingMode, setSettingMode] = useState(SETTING_MODE_DISPLAY.SETTING);
 
-  const handleChange = obj => {
+  const handleChange = (obj: Partial<FormControl>) => {
     changeWidgetData(controlId, obj);
   };
 
   const subListProps = {
     ...rest,
     subListData,
-    data: control,
+    data: control!,
     onChange: handleChange,
     from: 'subList',
     subListSheetId,

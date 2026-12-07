@@ -9,6 +9,8 @@ import Back from '../components/Back';
 import SearchResultEmpty from '../components/SearchResultEmpty';
 import SearchWrap from './SearchWrap';
 
+type FavoriteRecord = { appId: string; appName: string; favoriteId: string; title: string; worksheetId: string; rowId: string; [field: string]: any };
+
 const Wrap = styled.div`
   height: 100%;
   display: flex;
@@ -44,7 +46,7 @@ const Wrap = styled.div`
 
 // 记录收藏
 export default class RecordCollect extends Component<any, any> {
-  constructor(props) {
+  constructor(props: { match?: { params?: { projectId?: string } } }) {
     super(props);
     this.state = {
       loading: false,
@@ -68,7 +70,7 @@ export default class RecordCollect extends Component<any, any> {
     favoriteAjax
       .getAllFavorites({ projectId, isRefresh: 1 })
       .then(res => {
-        const apps = res.reduce((arr, item) => {
+        const apps = res.reduce((arr: { appId: string; appName: string }[], item: FavoriteRecord) => {
           if (!arr.some(v => v.appId === item.appId)) {
             arr.push(item);
           }
@@ -82,7 +84,7 @@ export default class RecordCollect extends Component<any, any> {
       });
   };
 
-  handleSearchList = ({ appId, searchValue }: { appId?: string; [key: string]: any }) => {
+  handleSearchList = ({ appId, searchValue }: { appId?: string | undefined; searchValue?: string | undefined }) => {
     const { collectRecords } = this.state;
 
     this.setState({ loading: true });
@@ -95,7 +97,7 @@ export default class RecordCollect extends Component<any, any> {
     }
 
     if (searchVal) {
-      searchRecords = searchRecords.filter(item => new RegExp(searchVal.toUpperCase()).test(item.title));
+      searchRecords = searchRecords.filter((item: FavoriteRecord) => new RegExp(searchVal.toUpperCase()).test(item.title));
     }
 
     this.setState({ selectAppId: appId, searchValue: searchVal, searchRecords, loading: false });
@@ -120,7 +122,7 @@ export default class RecordCollect extends Component<any, any> {
           ) : (selectAppId || searchValue) && _.isEmpty(list) ? (
             <SearchResultEmpty />
           ) : (
-            list.map(item => {
+            list.map((item: FavoriteRecord) => {
               const { favoriteId, title, appIcon, appColor, appIconUrl, worksheetId, rowId } = item;
               return (
                 <div

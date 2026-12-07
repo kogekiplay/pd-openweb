@@ -38,17 +38,27 @@ const RoleDrawer = styled(Drawer)`
   }
 `;
 
-export default function CreateEditRole(props) {
+type RoleInfo = Awaited<ReturnType<typeof roleApi.getRoleStandardPermission>>;
+type CreateEditRoleProps = {
+  onClose: () => void;
+  projectId?: string | null | undefined;
+  roleId?: string | undefined;
+  roleName?: string | undefined;
+  isEditHr?: boolean | undefined;
+  onSaveSuccess?: () => void;
+};
+
+export default function CreateEditRole(props: CreateEditRoleProps) {
   const { onClose, projectId, roleId, roleName = '', isEditHr, onSaveSuccess = () => {} } = props;
   const [loading, setLoading] = useState(true);
-  const [roleInfo, setRoleInfo] = useSetState({ roleName, allowAddMembers: false, permissions: [] });
-  const [selectedIds, setSelectedIds] = useState([]);
+  const [roleInfo, setRoleInfo] = useSetState<Pick<RoleInfo, 'allowAddMembers' | 'permissions'> & { roleName: string }>({ roleName, allowAddMembers: false, permissions: [] });
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   useEffect(() => {
     (isEditHr ? roleApi.getRoleHRPermission : roleApi.getRoleStandardPermission)({ projectId, roleId }).then(res => {
       if (res) {
         setRoleInfo(_.pick(res, ['allowAddMembers', 'permissions']));
-        roleId && setSelectedIds(getCheckedPermissionIds(res.permissions));
+        roleId && setSelectedIds(getCheckedPermissionIds(res.permissions as Parameters<typeof getCheckedPermissionIds>[0]));
         setLoading(false);
       }
     });
@@ -135,7 +145,7 @@ export default function CreateEditRole(props) {
             projectId={projectId}
             permissions={roleInfo.permissions}
             selectedIds={selectedIds}
-            onChangePermission={ids => setSelectedIds(ids)}
+            onChangePermission={(ids: string[]) => setSelectedIds(ids)}
           />
         </React.Fragment>
       )}

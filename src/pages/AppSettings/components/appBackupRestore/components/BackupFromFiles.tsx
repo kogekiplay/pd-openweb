@@ -34,11 +34,21 @@ const SupportWrap = styled(Support)`
   }
 `;
 
-class BackupFromFilesCom extends Component<any, any> {
+type BackupProps = {
+  appId: string;
+  projectId: string;
+  appName?: string | undefined;
+  validLimit: number;
+  currentValid?: number | undefined;
+  onCancel?: () => void;
+  getBackupCount?: () => void;
+};
+
+class BackupFromFilesCom extends Component<BackupProps, any> {
   declare timer: NodeJS.Timeout | null;
   declare uploaderWrap: QiniuUpload | null | undefined;
 
-  constructor(props) {
+  constructor(props: BackupProps) {
     super(props);
     this.state = {
       file: {},
@@ -52,7 +62,7 @@ class BackupFromFilesCom extends Component<any, any> {
   }
 
   override componentWillUnmount() {
-    this.timer && clearTimeout(this.timer);
+    this.timer && clearTimeout(this.timer!);
   }
 
   checkFile = () => {
@@ -84,13 +94,13 @@ class BackupFromFilesCom extends Component<any, any> {
   };
 
   // 获取tar文件上传状态
-  getTarTaskInfo = id => {
+  getTarTaskInfo = (id: string | undefined) => {
     const { appId } = this.props;
 
     appManagementAjax
       .getTarTaskInfo({ id, appId })
       .then(({ state, appItemCount, time, rowCount, fileType }) => {
-        clearTimeout(this.timer);
+        clearTimeout(this.timer!);
 
         if (!_.includes([1, 2, 4], state)) {
           this.timer = setTimeout(() => {
@@ -116,7 +126,7 @@ class BackupFromFilesCom extends Component<any, any> {
       });
   };
 
-  renderUploadBtn = children => {
+  renderUploadBtn = (children: React.ReactNode) => {
     return (
       <QiniuUpload
         ref={ele => {
@@ -162,8 +172,8 @@ class BackupFromFilesCom extends Component<any, any> {
   };
 
   // 还原
-  handleRestore = data => {
-    this.props.onCancel();
+  handleRestore = (data: { backupCurrentVersion: boolean; containData: boolean }) => {
+    this.props.onCancel!();
     const { backupCurrentVersion, containData } = data;
     const { projectId, appId } = this.props;
     const { file = {}, taskId, fileType, url } = this.state;
@@ -282,4 +292,4 @@ class BackupFromFilesCom extends Component<any, any> {
   }
 }
 
-export default props => FunctionWrap(BackupFromFilesCom, { ...props });
+export default (props: BackupProps) => FunctionWrap(BackupFromFilesCom, { ...props });

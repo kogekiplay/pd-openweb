@@ -1,3 +1,4 @@
+import { Icon } from 'ming-ui';
 import { getAreaHintText } from 'src/pages/widgetConfig/util/setting';
 import { CommonDisplay } from '../../styled';
 
@@ -8,7 +9,7 @@ export default function Area(props: { data: Parameters<typeof getAreaHintText>[0
   return (
     <CommonDisplay className="select">
       <span>{hintText}</span>
-      <i className="icon-arrow-down-border"></i>
+      <Icon icon="arrow-down-border" />
     </CommonDisplay>
   );
 }

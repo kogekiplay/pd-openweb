@@ -234,7 +234,13 @@ const { buildGlobalSearchMatchFromPathname, isEditableShortcutTarget, resolveGlo
   assert.match(frostLess, /\.ant-drawer\s+\.ant-drawer-header[\s\S]*background:\s*transparent\s*!important;/);
 
   const dashboardLess = fs.readFileSync(path.join(repoRoot, 'src/desktopModern/styles/dashboard.less'), 'utf8');
+  const dashboardLessNoComments = dashboardLess.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
   assert.strictEqual(/backdrop-filter\s*:/i.test(dashboardLess), false, 'dashboard.less 严禁启用 backdrop-filter');
+  assert.strictEqual(
+    /\btransform\s*:/i.test(dashboardLessNoComments),
+    false,
+    'dashboard.less 严禁启用 transform（避免为内部 SortableList position: fixed 拖动浮层创建新包含块）',
+  );
   assert.match(dashboardLess, /--pd-frost-surface/);
   assert.match(dashboardLess, /--pd-inset-highlight/);
   assert.match(dashboardLess, /@media\s*\(hover:\s*none\)\s*and\s*\(pointer:\s*coarse\)/);

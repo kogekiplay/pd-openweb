@@ -27,8 +27,16 @@ const Wrap = styled.div`
   }
 `;
 
-export default class Con extends React.Component<any, any> {
-  constructor(props) {
+type RoleListItem = { roleId: string; [key: string]: any };
+type RolePermissionsProps = {
+  roleList?: RoleListItem[] | undefined;
+  roleId?: string | undefined;
+  dataList?: any[] | undefined;
+  [key: string]: any;
+};
+
+export default class Con extends React.Component<RolePermissionsProps, any> {
+  constructor(props: RolePermissionsProps) {
     super(props);
     this.state = {
       roleId: '',
@@ -41,7 +49,7 @@ export default class Con extends React.Component<any, any> {
   override componentDidMount() {
     const { roleList = [], dataList = [], roleId } = this.props;
     this.setState({
-      roleId: roleId || (roleList.length > 0 ? roleList[0].roleId : ''),
+      roleId: roleId || (roleList.length > 0 ? roleList[0]!.roleId : ''),
       roleListClone: roleList,
       roleList,
       dataList,
@@ -49,7 +57,7 @@ export default class Con extends React.Component<any, any> {
     });
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: RolePermissionsProps) {
     if (!shallowEqual(prevProps, this.props)) {
       const { roleList = [], roleId } = prevProps;
 
@@ -60,7 +68,7 @@ export default class Con extends React.Component<any, any> {
           roleListClone: this.props.roleList,
         });
 
-        if (this.props.roleList.length < roleList.length) {
+        if (this.props.roleList!.length < roleList.length) {
           this.setState({
             roleId: this.props.roleId,
           });
@@ -79,7 +87,7 @@ export default class Con extends React.Component<any, any> {
           dataList={dataList}
           roleListClone={roleListClone}
           roleId={roleId}
-          onChange={data => {
+          onChange={(data: object) => {
             this.setState({ ...data });
           }}
           keywords={keywords}
@@ -89,7 +97,7 @@ export default class Con extends React.Component<any, any> {
           roleId={roleId}
           roleList={roleListClone}
           loading={loading}
-          onChange={data => {
+          onChange={(data: object) => {
             this.setState({ ...data });
           }}
         />

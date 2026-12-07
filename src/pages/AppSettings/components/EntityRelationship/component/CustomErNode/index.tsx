@@ -35,8 +35,14 @@ const Menu = styled.ul`
   }
 `;
 
-export default function CustomErNode(props) {
-  const { node } = props;
+type ErNode = {
+  size: (value: { width: number; height: number }) => void;
+  updateData: (value: object) => void;
+  store: { data: { data: any } };
+};
+
+export default function CustomErNode(props: { node: object; graph?: unknown }) {
+  const { node } = props as { node: ErNode };
 
   const data = _.get(node, 'store.data.data');
   const {
@@ -62,13 +68,13 @@ export default function CustomErNode(props) {
       getTemplate: true,
       worksheetId: item.worksheetId,
     });
-    const newAllControls = _.get(newWorksheetInfo, 'template.controls').filter(l => l.controlId.length === 24);
+    const newAllControls = _.get(newWorksheetInfo, 'template.controls')!.filter(l => l.controlId!.length === 24);
     const newControls: FormControl[] = newAllControls
       .filter(c => controlState(c).visible)
-      .filter(l => !HIDE_FIELDS.includes(l.type))
+      .filter(l => !HIDE_FIELDS.includes(l.type as number))
       .map(l => _.pick(l, ['controlId', 'controlName', 'dataSource', 'enumDefault', 'sourceControlId', 'type']));
     const lastData = _.get(node, 'store.data.data');
-    const index = _.findIndex(list, l => l.worksheetId === item.worksheetId);
+    const index = _.findIndex(list, (l: { worksheetId: string }) => l.worksheetId === item.worksheetId);
     lastData.list[index].controls = newControls;
     node.updateData({ controls: newControls.slice(0, 10), list: lastData.list });
     node.size({ width: NODE_WIDTH, height: (newControls.slice(0, 10).length + 1) * LINE_HEIGHT + 59 });
@@ -184,7 +190,7 @@ export default function CustomErNode(props) {
               {
                 iconSvg[
                   (
-                    _.get(DEFAULT_CONFIG[_.findKey(WIDGETS_TO_API_TYPE_ENUM, l => l === control.type)], 'icon') || ''
+                    _.get(DEFAULT_CONFIG[_.findKey(WIDGETS_TO_API_TYPE_ENUM, l => l === control.type) as keyof typeof DEFAULT_CONFIG], 'icon') || ''
                   ).replace('-', '_')
                 ]
               }

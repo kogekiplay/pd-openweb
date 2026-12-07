@@ -99,8 +99,6 @@ const Wrap = styled.div`
             border: none;
             width: 100%;
             height: 100%;
-            &:-ms-input-placeholder,
-            &::-ms-input-placeholder,
             &::placeholder {
               color: var(--color-text-tertiary) !important;
             }

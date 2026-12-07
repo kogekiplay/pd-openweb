@@ -71,7 +71,6 @@ export default function Text(props: { data: FormControl; onChange: (change: Part
             return (
               <Popover
                 key={index}
-                color="black"
                 classNames={{ root: 'textMarkdownTipsContainer' }}
                 content={item.value === 3 ? <MarkdownTips /> : ''}
                 placement="bottomRight"

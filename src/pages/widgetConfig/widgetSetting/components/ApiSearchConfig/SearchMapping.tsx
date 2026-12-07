@@ -41,7 +41,7 @@ const MappingWrap = styled.div`
 `;
 
 // 是普通数组
-const isNormalArray = (controls: FormControl[] = [], value) => {
+const isNormalArray = (controls: FormControl[] = [], value: string) => {
   return (
     _.get(
       _.find(controls, i => i.controlId === value),
@@ -50,7 +50,7 @@ const isNormalArray = (controls: FormControl[] = [], value) => {
   );
 };
 
-export default function SearchMapping(props) {
+export default function SearchMapping(props: { responseControls?: FormControl[]; originResponseControls?: FormControl[]; [prop: string]: any }) {
   const { data = {}, responseControls = [], originResponseControls = [], onChange } = props;
   const { itemsource = '', itemtitle = '' } = getAdvanceSetting(data);
   const itemdesc = getAdvanceSetting(data, 'itemdesc') || [];
@@ -88,7 +88,7 @@ export default function SearchMapping(props) {
     };
   };
 
-  const handleChange = (value, item: { required: boolean; label: string; placeholder: string; type: number; key: string }) => {
+  const handleChange = (value: any, item: { required: boolean; label: string; placeholder: string; type: number; key: string }) => {
     if (item.type === 1) {
       onChange(
         handleAdvancedSettingChange(data, {
@@ -139,7 +139,7 @@ export default function SearchMapping(props) {
                     ? {
                         isCheckMode: true,
                         visible: visible,
-                        onVisibleChange: val => setVisible(val),
+                        onVisibleChange: (val: boolean) => setVisible(val),
                         renderDisplay: () => {
                           return itemdesc.length ? (
                             _l('选择%0项', itemdesc.length)
@@ -149,7 +149,7 @@ export default function SearchMapping(props) {
                         },
                       }
                     : {})}
-                  onChange={value => handleChange(value, item)}
+                  onChange={(value: any) => handleChange(value, item)}
                 />
               </MappingWrap>
             ) : null;

@@ -5,7 +5,24 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { TRIGGER_ID } from '../../enum';
 import { TriggerCondition } from '../components';
 
-export default ({ data, updateSource, processId, selectNodeId, companyId, renderConditionBtn, relationId }) => {
+type TriggerData = {
+  appType: number;
+  appId: string;
+  triggerId?: string;
+  operateCondition: any[];
+  controls: any[];
+};
+type TriggerProps = {
+  data: TriggerData;
+  updateSource: (data: Partial<TriggerData>) => void;
+  renderConditionBtn: () => React.ReactNode;
+  processId?: string;
+  selectNodeId?: string;
+  companyId?: string;
+  relationId?: string;
+};
+
+export default ({ data, updateSource, processId, selectNodeId, companyId, renderConditionBtn, relationId }: TriggerProps) => {
   const TYPES: Record<number, { icon: string; title: string; actions: { text: string; value: string }[] }> = {
     20: {
       icon: 'icon-hr_structure',
@@ -39,13 +56,13 @@ export default ({ data, updateSource, processId, selectNodeId, companyId, render
     <Fragment>
       <div className="flowDetailStartHeader flexColumn BGGreen">
         <div className="flowDetailStartIcon flexRow">
-          <i className={cx('Font40 green', TYPES[data.appType].icon)} />
+          <i className={cx('Font40 green', TYPES[data.appType]!.icon)} />
         </div>
-        <div className="Font16 mTop10">{TYPES[data.appType].title}</div>
+        <div className="Font16 mTop10">{TYPES[data.appType]!.title}</div>
       </div>
       <div className="workflowDetailBox mTop20">
         <div className="bold">{_l('触发方式')}</div>
-        {TYPES[data.appType].actions.map(item => (
+        {TYPES[data.appType]!.actions.map(item => (
           <div className="mTop15" key={item.value}>
             <Radio
               text={item.text}

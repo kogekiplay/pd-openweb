@@ -10,7 +10,18 @@ import { browserIsMobile } from 'src/utils/common';
 import InvoiceForm from '../components/InvoiceForm';
 import '../common.less';
 
-export default function Apply(props) {
+type InvoiceApplyProps = {
+  onCancel?: (() => void) | undefined;
+  orderInfo: any;
+  isLandPage?: boolean | undefined;
+  accountEmail?: string | undefined;
+  invoiceDetail?: any;
+  onApplySuccess?: ((requestId: string) => void) | undefined;
+  isEdit?: boolean | undefined;
+  onChangeStatusType?: ((status: string) => void) | undefined;
+};
+
+export default function Apply(props: InvoiceApplyProps) {
   const {
     onCancel,
     orderInfo,
@@ -110,7 +121,7 @@ export default function Apply(props) {
         })
         .then(res => {
           if (res) {
-            !isLandPage && onCancel();
+            !isLandPage && onCancel!();
             alert(isEdit ? _l('修改成功') : _l('申请开票成功'));
             onApplySuccess(res);
           }
@@ -135,7 +146,7 @@ export default function Apply(props) {
         {(isLandPage || isMobile) && (
           <div className="flexRow justifyContentCenter pBottom30 pLeft20 pRight20">
             {!isMobile && (isEdit || invoiceDetail.invoiceId) && (
-              <Button type="link" className="cancelBtn" onClick={() => onChangeStatusType('status')}>
+              <Button type="link" className="cancelBtn" onClick={() => onChangeStatusType!('status')}>
                 {_l('取消')}
               </Button>
             )}
@@ -170,12 +181,12 @@ export default function Apply(props) {
       okDisabled={submitting}
       onOk={onOk}
     >
-      <FocusLock returnFocus lockProps={{ onKeyDownCapture: e => e.key === 'Tab' && e.stopPropagation() }}>
+      <FocusLock returnFocus lockProps={{ onKeyDownCapture: (e: React.KeyboardEvent) => e.key === 'Tab' && e.stopPropagation() }}>
         {renderContent()}
       </FocusLock>
     </Dialog>
   ) : (
-    <Popup position="bottom" className="mobileModal topRadius invoicePopup" visible onMaskClick={onCancel}>
+    <Popup position="bottom" className="mobileModal topRadius invoicePopup" visible onMaskClick={onCancel!}>
       <div className="flexRow header LineHeight24">
         <div className="Font20 bold textPrimary">{title}</div>
         <div className="closeIcon TxtCenter" onClick={onCancel}>

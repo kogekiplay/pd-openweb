@@ -80,7 +80,7 @@ const GroupPopupContent = styled.div`
   }
 `;
 
-function GroupIcon({ group = {}, isInCard, showType }) {
+function GroupIcon({ group = {}, isInCard, showType }: { group?: { icon?: string; iconUrl?: string; iconColor?: string }; isInCard?: boolean; showType?: string }) {
   const { icon, iconUrl, iconColor } = group;
   const color = iconColor || (isInCard ? 'var(--color-text-secondary)' : 'var(--color-text-primary)');
   const useSvg = !!iconUrl && !!icon && (String(icon).endsWith('_svg') || String(icon).startsWith('sys_'));
@@ -103,7 +103,7 @@ function GroupButton({ button, disabled, isInCard, showType, children }: { disab
   const TriggerButton = isInCard ? GroupButtonInCard : GroupButtonInPopup;
   const hasButtons = !!(button.buttons || []).length;
 
-  const handleClick = e => {
+  const handleClick = (e: import('react').MouseEvent) => {
     e.stopPropagation();
     if (disabled) return;
     setVisible(true);

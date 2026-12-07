@@ -9,6 +9,8 @@ import { getCardWidth } from 'src/utils/worksheet';
 import SecondGroupItem from './SecondGroupItem';
 import './index.less';
 
+type BoardGroup = { key: string; name?: string; totalNum?: number; [field: string]: any };
+
 const GroupBoardWrap = styled.div`
   .groupHeaderItemWrap,
   .secondGroupItemWrap {
@@ -16,7 +18,7 @@ const GroupBoardWrap = styled.div`
   }
 `;
 
-const GroupBoard = props => {
+const GroupBoard = (props: Record<string, any>) => {
   const {
     appId,
     controls,
@@ -30,9 +32,9 @@ const GroupBoard = props => {
     controlId, // 二级分组字段id
     control, // 二级分组的字段
   } = props;
-  const scrollViewRef = useRef(null);
+  const scrollViewRef = useRef<import('ming-ui/components/ScrollView').ScrollViewHandle>(null);
   const { boardData, boardViewRecordCount } = boardView;
-  const viewData = dealBoardViewData({ view, controls, data: boardData }) || [];
+  const viewData: BoardGroup[] = dealBoardViewData({ view, controls, data: boardData }) || [];
   // 判断一级分组是否有未指定，且未指定数量是否大于0
   const hasNoFirstGroup = _.get(_.find(viewData, { key: '-1' }), 'totalNum', 0) > 0;
   // 一级分组字段id
@@ -47,7 +49,7 @@ const GroupBoard = props => {
   }, [viewData, view, controlId, groupOptions]);
 
   const [openKeys, setOpenKeys] = useState<ReturnType<typeof getGroupOpenKeys>>([]);
-  const [viewport, setViewport] = useState(null);
+  const [viewport, setViewport] = useState<HTMLElement | null>(null);
 
   const selectControl = () => {
     return _.find(controls, item => item.controlId === viewControl);
@@ -99,7 +101,7 @@ const GroupBoard = props => {
             view={view}
             control={control}
             groupKey={opt.key}
-            count={secondGroupTotal[opt.key]}
+            count={(secondGroupTotal as Record<string, number>)[opt.key]}
             name={opt.combination || opt.name || _l('未命名')}
             onFold={() => {
               setOpenKeys(!openKeys.includes(opt.key) ? [...openKeys, opt.key] : openKeys.filter(o => o !== opt.key));
@@ -118,7 +120,7 @@ const GroupBoard = props => {
                     viewControl={viewControl}
                     secondGroupControlId={controlId}
                     secondGroupOpt={opt}
-                    items={groupData[groupKey] || []}
+                    items={(groupData as Record<string, { rawRow: string }[]>)[groupKey] || []}
                     list={viewData[groupIndex]}
                     control={control}
                     view={view}
@@ -148,7 +150,7 @@ const GroupBoard = props => {
 
   useEffect(() => {
     if (scrollViewRef.current) {
-      const viewport = scrollViewRef.current.getScrollInfo().viewport || {};
+      const viewport = (scrollViewRef.current.getScrollInfo()!.viewport || {}) as HTMLElement;
       setViewport(viewport);
     }
   }, []);

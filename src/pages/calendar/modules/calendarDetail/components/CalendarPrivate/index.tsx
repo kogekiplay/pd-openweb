@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import Checkbox from 'ming-ui/components/Checkbox';
 
@@ -22,7 +23,7 @@ function CalendarPrivate(props: {
       </Checkbox>
       <Tooltip title={_l('日程内容默认公开给所有同事，勾选私密日程，将仅对参与人员公开。')}>
         <span className="mLeft10 privateTip">
-          <i className="icon-help Font16" />
+          <Icon icon="help" className="Font16" />
         </span>
       </Tooltip>
     </div>

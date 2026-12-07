@@ -4,6 +4,16 @@ import styled from 'styled-components';
 import { Icon, LoadDiv } from 'ming-ui';
 import retryableComponent from 'src/utils/retryableComponent';
 
+interface SlideGroupFilterProps {
+  base?: { viewId?: string | undefined } | undefined;
+  view?: object | undefined;
+  [prop: string]: unknown;
+}
+interface GroupSelection {
+  txt?: import('react').ReactNode;
+  count?: number | string | undefined;
+}
+
 const GroupFilterList = retryableComponent(() => import('./GroupFilterList'), { placeholder: () => <LoadDiv /> });
 
 const FilterWrap = styled.div`
@@ -21,11 +31,11 @@ const CloseIcon = styled(Icon)`
   background-color: var(--color-border-secondary);
 `;
 
-export default function SlideGroupFilter(props) {
+export default function SlideGroupFilter(props: SlideGroupFilterProps) {
   const { base } = props;
-  const { viewId } = base;
+  const { viewId } = base!;
   const [drawerVisible, setDrawerVisible] = useState(false);
-  const [currentGroup, setCurrentGroup] = useState({});
+  const [currentGroup, setCurrentGroup] = useState<GroupSelection>({});
 
   useEffect(() => {
     setCurrentGroup({});
@@ -62,7 +72,7 @@ export default function SlideGroupFilter(props) {
           {...props}
           sliderCurrentGroup={currentGroup}
           className="slideGroupFilterList"
-          handleClickItem={item => {
+          handleClickItem={(item: GroupSelection) => {
             setDrawerVisible(false);
             setCurrentGroup(item);
           }}

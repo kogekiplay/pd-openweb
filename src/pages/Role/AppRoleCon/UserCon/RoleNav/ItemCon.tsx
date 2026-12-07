@@ -124,7 +124,7 @@ export default class ItemCon extends React.Component<any, any> {
         )}
         {!!data.description && (
           <Tooltip title={getTranslateInfo(appId, null, data.roleId).description || data.description}>
-            <i className="icon-info_outline Font16 textTertiary mLeft7" />
+            <Icon icon="info_outline" className="Font16 textTertiary mLeft7" />
           </Tooltip>
         )}
       </li>

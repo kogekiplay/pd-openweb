@@ -23,7 +23,17 @@ interface CopyAppState {
   visible: boolean;
 }
 
-export default class CopyApp extends Component<any, CopyAppState> {
+type CopyAppProps = {
+  para?: Parameters<typeof homeApp.copyApp>[0] | undefined;
+  projectId?: string | null | undefined;
+  myPermissions?: number[] | undefined;
+  title?: string | undefined;
+  onCopy?: (result: { appId: string }) => void;
+  onCancel: () => void;
+  [key: string]: any;
+};
+
+export default class CopyApp extends Component<CopyAppProps, CopyAppState> {
   static override propTypes = {};
   static defaultProps = {};
   override state = {
@@ -33,14 +43,14 @@ export default class CopyApp extends Component<any, CopyAppState> {
     visible: true,
   };
 
-  override shouldComponentUpdate(_nextProps, nextState) {
+  override shouldComponentUpdate(_nextProps: CopyAppProps, nextState: CopyAppState) {
     return (
       !_.isEqual(nextState.pending, this.state.pending) ||
       !_.isEqual(nextState.DBInstancesDialog, this.state.DBInstancesDialog)
     );
   }
 
-  copyApp = (dbInstanceId = undefined) => {
+  copyApp = (dbInstanceId: string | undefined = undefined) => {
     const { para, onCopy, onCancel, title } = this.props;
     const { pending } = this.state;
     if (pending) return;
@@ -59,7 +69,7 @@ export default class CopyApp extends Component<any, CopyAppState> {
             description: (
               <Fragment>
                 <div className="textSecondary mBottom15">{_l('以下工作表存在错误配置：')}</div>
-                {result.worksheetNames.map((item, i) => {
+                {result.worksheetNames.map((item: string, i: number) => {
                   return (
                     <div className="mTop5" key={i}>
                       {item}
@@ -85,8 +95,8 @@ export default class CopyApp extends Component<any, CopyAppState> {
     const hasAppResourceAuth = hasPermission(myPermissions, PERMISSION_ENUM.APP_RESOURCE_SERVICE);
 
     if (hasDataBase && hasAppResourceAuth) {
-      homeApp.getMyDbInstances({ projectId }).then(res => {
-        const list = res.map(l => {
+      homeApp.getMyDbInstances({ projectId } as { projectId?: string | undefined }).then(res => {
+        const list = res.map((l: { name: string; id: string }) => {
           return {
             label: l.name,
             value: l.id,
@@ -127,7 +137,7 @@ export default class CopyApp extends Component<any, CopyAppState> {
         <SelectDBInstance
           visible={DBInstancesDialog}
           options={dataDBInstances}
-          onOk={id => {
+          onOk={(id: string) => {
             this.copyApp(id);
           }}
           onCancel={() => {

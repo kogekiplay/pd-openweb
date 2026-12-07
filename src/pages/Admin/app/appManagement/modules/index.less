@@ -93,9 +93,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      line-height: 0;
       border-radius: var(--radius-sm);
-      div {
-        height: 14px;
+      > div,
+      > div > div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 0;
+      }
+      svg {
+        display: block;
       }
     }
   }
@@ -192,9 +200,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      line-height: 0;
       border-radius: var(--radius-sm);
-      div {
-        height: 14px;
+      > div,
+      > div > div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 0;
+      }
+      svg {
+        display: block;
       }
     }
   }
@@ -374,10 +390,18 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    line-height: 0;
     border-radius: var(--radius-sm);
     margin-left: 10px;
-    div {
-      height: 14px;
+    > div,
+    > div > div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+    svg {
+      display: block;
     }
   }
   .grabIcon {

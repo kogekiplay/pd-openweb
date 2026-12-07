@@ -78,13 +78,11 @@
       &:focus {
         border-color: var(--color-border-hover);
       }
-      &::-webkit-input-placeholder {
-        color: var(--color-text-disabled);
+      &:focus-visible {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
       }
-      &::-moz-placeholder {
-        color: var(--color-text-disabled);
-      }
-      &:-ms-input-placeholder {
+      &::placeholder {
         color: var(--color-text-disabled);
       }
     }

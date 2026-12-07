@@ -9,6 +9,12 @@ import { SYSTEM_ENUM } from 'src/components/Form/core/config';
 import CellControl from 'src/pages/worksheet/components/CellControls';
 import { controlState, getTitleTextFromControls } from 'src/utils/control';
 
+import type { RecordRow } from 'src/utils/controlTypes';
+
+import type { FormControl } from 'src/utils/controlTypes';
+
+type DraftRow = RecordRow;
+
 const Wrap = styled.div`
   &.recordCardContent {
     padding: 5px var(--space-3);
@@ -47,7 +53,7 @@ const Wrap = styled.div`
   }
 `;
 
-export default function DraftList(props) {
+export default function DraftList(props: { draftData?: DraftRow[]; [prop: string]: any }) {
   const {
     draftData = [],
     appId,
@@ -63,7 +69,7 @@ export default function DraftList(props) {
   } = worksheetInfo;
   const [currentRowId, setCurrentRowId] = useState('');
 
-  const handleDelete = (e, data) => {
+  const handleDelete = (e: import('react').MouseEvent, data: DraftRow) => {
     e.stopPropagation();
     worksheetAjax
       .deleteWorksheetRows({
@@ -82,35 +88,35 @@ export default function DraftList(props) {
       });
   };
 
-  const renderRecordItem = data => {
+  const renderRecordItem = (data: DraftRow) => {
     const titleText = getTitleTextFromControls(controls, data);
     const displayControls = controls.filter(
-      item =>
+      (item: FormControl) =>
         !_.includes([...SHEET_VIEW_HIDDEN_TYPES, 47], item.type) &&
         !_.includes(SYSTEM_ENUM, item.controlId) &&
         controlState(item, 2).visible,
     );
-    const utimeControl = controls.find(v => _.includes(['utime'], v.controlId));
+    const utimeControl = controls.find((v: FormControl) => _.includes(['utime'], v.controlId));
     const showControls = displayControls
-      .filter(it => !it.attribute)
-      .filter(it => !_.includes(['utime'], it.controlId))
+      .filter((it: FormControl) => !it.attribute)
+      .filter((it: FormControl) => !_.includes(['utime'], it.controlId))
       .slice(0, 2)
       .concat(utimeControl ? utimeControl : []);
 
     return (
-      <Wrap key={data.rowid} className="recordCardContent" onClick={() => setCurrentRowId(data.rowid)}>
+      <Wrap key={data.rowid} className="recordCardContent" onClick={() => setCurrentRowId(data.rowid!)}>
         <div className="flexRow valignWrapper mBottom5">
           <div className="textPrimary Blod Font14 ellipsis">{titleText}</div>
         </div>
-        {showControls.map(control => {
+        {showControls.map((control: FormControl) => {
           return (
             <div className="controlWrapper" key={`${data.rowid}-${control.controlId}`}>
               <div className="controlName ellipsis textTertiary mRight10">{control.controlName}</div>
               <div className="controlContent ellipsis">
-                {data[control.controlId] ? (
+                {data[control.controlId!] ? (
                   <CellControl
                     rowHeight={34}
-                    cell={Object.assign({}, control, { value: data[control.controlId] })}
+                    cell={Object.assign({}, control, { value: data[control.controlId!] })}
                     row={data}
                     worksheetId={worksheetId}
                     sheetSwitchPermit={switches}

@@ -195,12 +195,12 @@ export const Header = styled.div`
   }
   .disable,
   .disable:hover {
-    background: var(--color-text-disabled);
-    background-color: var(--color-text-disabled) !important;
-    border: 1px solid var(--color-text-disabled);
-    border-color: var(--color-text-disabled);
+    background: var(--color-background-disabled);
+    background-color: var(--color-background-disabled) !important;
+    border: 1px solid var(--color-border-primary);
+    border-color: var(--color-border-primary);
     cursor: not-allowed !important;
-    color: var(--color-white);
+    color: var(--color-text-disabled);
   }
   .workflowStatusWrap {
     .disable,

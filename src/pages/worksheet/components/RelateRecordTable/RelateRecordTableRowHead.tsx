@@ -9,6 +9,10 @@ import ChangeSheetLayout from 'worksheet/components/ChangeSheetLayout';
 import RecordOperate from 'worksheet/components/RecordOperate';
 import { emitter } from 'src/utils/common';
 
+import type { RecordRow } from 'src/utils/controlTypes';
+
+import type { FormControl } from 'src/utils/controlTypes';
+
 const Con = styled.span`
   padding: 0 var(--space-4) !important;
   text-align: center;
@@ -124,7 +128,7 @@ const OpenRecordBtn = styled(FlexCenter)`
   }
 `;
 
-export default function RowHead(props) {
+export default function RowHead(props: { isCharge?: boolean | undefined; printCountEnabled?: boolean | undefined; [prop: string]: any }) {
   const [confirmVisible, setConfirmVisible] = useState<boolean | undefined>();
   const [moreOperateVisible, setMoreOperateVisible] = useState(false);
   const {
@@ -198,7 +202,7 @@ export default function RowHead(props) {
               })
             : cx({ removeRelation: allowRemoveRelation })
         }
-        formdata={tableControls.map(c => ({ ...c, value: row[c.controlId] }))}
+        formdata={tableControls.map((c: FormControl) => ({ ...c, value: row[c.controlId!] }))}
         allowDelete={allowDelete && row.allowdelete}
         showTask={false}
         sheetSwitchPermit={sheetSwitchPermit}
@@ -206,7 +210,7 @@ export default function RowHead(props) {
           offset: !isColumnPopup ? [0, 4] : [-2, 0],
           points: !isColumnPopup ? ['tl', 'bl'] : ['tr', 'tl'],
         }}
-        onPopupVisibleChange={visible => {
+        onPopupVisibleChange={(visible: boolean) => {
           if (isColumnPopup && !visible) {
             emitter.emit('TRIGGER_CELL_POPUP_OPERATE_VISIBLE_' + tableId, { visible: false });
           }
@@ -234,7 +238,7 @@ export default function RowHead(props) {
           removeRecords([row]);
         }}
         onRecreate={onRecreate}
-        onUpdate={(_rowdata, row) => {
+        onUpdate={(_rowdata: unknown, row: RecordRow) => {
           updateRows(_.omit(row, ['allowedit', 'allowdelete']));
         }}
       />

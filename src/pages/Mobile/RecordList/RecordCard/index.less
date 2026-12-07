@@ -274,11 +274,13 @@
     right: 10px;
     width: 18px;
     height: 18px;
+    box-sizing: border-box;
     text-align: center;
-    line-height: 18px;
+    line-height: 15px;
     border-radius: 50%;
-    background-color: var(--color-text-disabled);
-    color: var(--color-white);
+    background-color: var(--color-background-card);
+    border: 1.5px solid var(--color-border-strong);
+    color: transparent;
     &::after {
       content: '';
       position: absolute;
@@ -286,7 +288,9 @@
     }
   }
   .batchOptChecked {
-    background-color: var(--color-primary);
+    background-color: var(--color-primary-solid);
+    border-color: var(--color-primary-solid);
+    color: var(--color-white);
   }
   .controlWrapper {
     .controlName {

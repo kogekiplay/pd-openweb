@@ -1,3 +1,13 @@
+type PricingPolicy = { basicRate?: Array<{ type: number; price: number }> };
+type BalanceProps = {
+  visible: boolean;
+  projectId?: string | null | undefined;
+  isNocolySaas?: boolean | undefined;
+  value?: Record<string, unknown> | undefined;
+  onClose?: () => void;
+  onChange?: (values: Record<string, boolean>) => void;
+};
+
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { Dialog, Icon, Switch } from 'ming-ui';
@@ -39,7 +49,7 @@ const NOCOLY_HIDDEN_CONFIG_KEYS = [
 ];
 
 // 从 basePricingPolicy 中获取价格
-const getPrice = (basePricingPolicy, key: string) => {
+const getPrice = (basePricingPolicy: PricingPolicy, key: string) => {
   const typeMap: Record<string, number> = {
     sms: BASIC_FUNCTION_TYPE.SMS,
     email: BASIC_FUNCTION_TYPE.EMAIL,
@@ -54,7 +64,7 @@ const getPrice = (basePricingPolicy, key: string) => {
   return rateItem?.price || 0;
 };
 
-const getConfigs = basePricingPolicy => [
+const getConfigs = (basePricingPolicy: PricingPolicy) => [
   {
     key: 'autoPurchaseWorkflowExtPack',
     title: _l('工作流执行数自动增补'),
@@ -128,7 +138,7 @@ const getConfigs = basePricingPolicy => [
   },
 ];
 
-export default function BalanceManage(props) {
+export default function BalanceManage(props: BalanceProps) {
   const { visible, projectId, isNocolySaas, value = {}, onClose = () => {}, onChange = () => {} } = props;
 
   const [basePricingPolicy, setBasePricingPolicy] = useState({});
@@ -143,13 +153,15 @@ export default function BalanceManage(props) {
     }
   }, [visible, projectId]);
 
-  const handleSwitch = item => {
+  const handleSwitch = (item: ReturnType<typeof getConfigs>[number]) => {
     const { ajaxFuncName, key } = item;
 
     if (!ajaxFuncName) return;
 
     const keyValue = !value[key];
-    ProjectAjax[ajaxFuncName]({ projectId, [key]: keyValue }).then(res => {
+    ProjectAjax[ajaxFuncName as keyof Pick<typeof ProjectAjax,
+      'setAutoPurchaseWorkflowExtPack' | 'setAutoPurchaseDataPipelineExtPack' | 'setAutoPurchaseApkStorageExtPack' |
+      'setAutoPurchaseExternalUserExtPack' | 'setAllowMingoAgentCharge'>]({ projectId, [key]: keyValue }).then(res => {
       if (res) {
         onChange({ [key]: keyValue });
         res[key] && res.balance < 100 && alert(_l('当前账户信用点不足100信用点，该功能可能无法正常运行'), 3);

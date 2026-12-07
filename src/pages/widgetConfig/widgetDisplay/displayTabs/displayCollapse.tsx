@@ -7,6 +7,8 @@ import RightDragPointer from '../components/RightDragPointer';
 import displayTypes from '../displayTypes';
 import { DragHeaderItem } from './tabHeader';
 
+type DisplayWidget = Parameters<NonNullable<import('react').ComponentProps<typeof DragHeaderItem>['handleClick']>>[0];
+
 const CollapseWrap = styled.div`
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
@@ -26,15 +28,15 @@ const CollapseWrap = styled.div`
   }
 `;
 
-export default function DisplayCollapse(props) {
+export default function DisplayCollapse(props: { tabWidgets?: DisplayWidget[]; widgets?: import('react').ComponentProps<typeof DragHeaderItem>['widgets']; activeWidget?: any; setActiveWidget(item: DisplayWidget): void; [prop: string]: any }) {
   const { tabWidgets = [], widgets = [], activeWidget = {}, setActiveWidget } = props;
-  const [selectItem, setSelectItem] = useState(tabWidgets[0]);
-  const Component = displayTypes[enumWidgetType[(selectItem || {}).type]];
+  const [selectItem, setSelectItem] = useState(tabWidgets[0]!);
+  const Component = (displayTypes as Record<string, import('react').ComponentType<any>>)[enumWidgetType[((selectItem || {}) as DisplayWidget).type!]!]!;
 
   useEffect(() => {
     if (
       _.find(tabWidgets, t => t.controlId === activeWidget.controlId) &&
-      _.get(selectItem.controlId) !== activeWidget.controlId
+      (_.get as unknown as (value: string | undefined) => unknown)(selectItem.controlId) !== activeWidget.controlId
     ) {
       setSelectItem(activeWidget);
     }
@@ -42,11 +44,11 @@ export default function DisplayCollapse(props) {
 
   useEffect(() => {
     if (!_.find(tabWidgets, t => t.controlId === selectItem.controlId)) {
-      setSelectItem(tabWidgets[0]);
+      setSelectItem(tabWidgets[0]!);
     }
   }, [tabWidgets]);
 
-  const handleClick = item => {
+  const handleClick = (item: DisplayWidget) => {
     setSelectItem(item);
     setActiveWidget(item);
   };
@@ -60,7 +62,7 @@ export default function DisplayCollapse(props) {
           const isOpen = selectItem.controlId === data.controlId;
           return (
             <DragHeaderItem
-              {...props}
+              {...(props as import('react').ComponentProps<typeof DragHeaderItem>)}
               id={`header-${data.controlId}`}
               key={data.controlId}
               data={data}

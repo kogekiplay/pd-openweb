@@ -32,6 +32,9 @@ interface WorksheetRowLandState extends WorksheetRowParams {
 }
 
 class WorksheetRowLand extends Component<WorksheetRowLandProps, WorksheetRowLandState> {
+  private navigationId = 0;
+  private unmounted = false;
+
   constructor(props: WorksheetRowLandProps) {
     super(props);
     const { match } = this.props;
@@ -47,53 +50,63 @@ class WorksheetRowLand extends Component<WorksheetRowLandProps, WorksheetRowLand
     };
   }
   override componentDidMount() {
+    this.unmounted = false;
     const { loading, appId, worksheetId, rowId } = this.state;
+    const navigationId = this.navigationId;
     worksheetAjax
-      .getSwitchPermit({
-        appId: appId,
-        worksheetId: worksheetId,
-      })
+      .getSwitchPermit({ appId, worksheetId })
       .then(res => {
-        this.setState(
-          {
-            loadingSwitchPermit: false,
-            sheetSwitchPermit: res,
-          },
-          () => {
-            if (loading && !appId) {
-              this.navigate(worksheetId, rowId);
-            }
-          },
-        );
-      });
+        if (this.unmounted) return;
+        this.setState({ loadingSwitchPermit: false, sheetSwitchPermit: res }, () => {
+          if (navigationId === this.navigationId && loading && !appId && this.needsAppId(worksheetId, rowId)) {
+            this.navigate(worksheetId, rowId);
+          }
+        });
+      })
+      .catch(() => {});
   }
 
   override componentDidUpdate(prevProps: WorksheetRowLandProps) {
-    if (!shallowEqual(prevProps, this.props)) {
-      const params = prevProps.match.params;
-      const nextParams = this.props.match.params;
+    if (shallowEqual(prevProps, this.props)) return;
+    const { appId, worksheetId, rowId, viewId } = this.props.match.params;
+    const previous = prevProps.match.params;
+    const sameLookup = appId === previous.appId && worksheetId === previous.worksheetId && rowId === previous.rowId;
+    if (sameLookup && viewId === previous.viewId) return;
 
-      if (!nextParams.appId && nextParams.rowId !== params.rowId) {
-        this.setState({
-          loading: true,
-        });
-        this.navigate(nextParams.worksheetId, nextParams.rowId);
-      } else if (nextParams.appId && nextParams.rowId !== params.rowId) {
-        this.setState({
-          appId: nextParams.appId,
-          worksheetId: nextParams.worksheetId,
-          viewId: nextParams.viewId,
-          rowId: nextParams.rowId,
-        });
-      }
+    const resolvedAppId = md.global.Account.isPortal ? md.global.Account.appId : appId;
+    if (!sameLookup) this.navigationId++;
+    this.setState({ appId: resolvedAppId, worksheetId, rowId, viewId, loading: !resolvedAppId });
+    if (!sameLookup && this.needsAppId(worksheetId, rowId)) {
+      this.navigate(worksheetId, rowId);
     }
   }
+
+  override componentWillUnmount() {
+    this.unmounted = true;
+    this.navigationId++;
+  }
+
+  private needsAppId(worksheetId: string, rowId: string) {
+    const params = this.props.match.params;
+    return (
+      !this.unmounted &&
+      !md.global.Account.isPortal &&
+      !params.appId &&
+      params.worksheetId === worksheetId &&
+      params.rowId === rowId
+    );
+  }
+
   navigate(worksheetId: string, rowId: string) {
-    homeAppAjax.getAppSimpleInfo({ workSheetId: worksheetId }).then(data => {
-      if (data.appId) {
-        navigateTo(`/app/${data.appId}/${worksheetId}/row/${rowId}${location.search || ''}`, true);
-      }
-    });
+    const navigationId = ++this.navigationId;
+    homeAppAjax
+      .getAppSimpleInfo({ workSheetId: worksheetId })
+      .then(data => {
+        if (data?.appId && navigationId === this.navigationId && this.needsAppId(worksheetId, rowId)) {
+          navigateTo(`/app/${data.appId}/${worksheetId}/row/${rowId}${location.search || ''}`, true);
+        }
+      })
+      .catch(() => {});
   }
   override render() {
     const { loading, worksheetId, rowId, appId, viewId, loadingSwitchPermit, landRightComp } = this.state;

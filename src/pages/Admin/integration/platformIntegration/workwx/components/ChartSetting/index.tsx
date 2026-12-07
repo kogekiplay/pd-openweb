@@ -13,10 +13,7 @@ const Wrap = styled.div`
   }
   input {
     font-size: var(--font-xs) !important;
-    &::-webkit-input-placeholder,
-    &:-moz-placeholder,
-    &::-moz-placeholder,
-    &:-ms-input-placeholder {
+    &::placeholder {
       color: var(--color-text-disabled);
     }
   }

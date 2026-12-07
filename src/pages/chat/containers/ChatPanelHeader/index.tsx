@@ -22,7 +22,6 @@ import config from '../../utils/config';
 import Constant from '../../utils/constant';
 import { createDiscussion } from '../../utils/group';
 import * as socket from '../../utils/socket';
-import errorIcon from '../SessionList/resource/errorIcon.png';
 
 const PersonalStatusWrap = styled(PersonalStatus)`
   flex: 1;
@@ -324,7 +323,12 @@ class ChatPanelHeader extends Component<ChatPanelHeaderProps, ChatPanelHeaderSta
         {socketState === 1 && <LoadDiv className="flexRow alignItemsCenter mRight5" size="small" />}
         {socketState === 2 && (
           <Tooltip title={_l('连接失败，点击刷新重试')} placement="bottom">
-            <img src={errorIcon} className="errorIcon pointer mRight5" onClick={() => location.reload()} />
+            <Icon
+              icon="error1"
+              className="errorIcon textError pointer mRight5 Font18"
+              style={{ color: 'var(--color-error)', transform: 'none' }}
+              onClick={() => location.reload()}
+            />
           </Tooltip>
         )}
         {session.isPost && (

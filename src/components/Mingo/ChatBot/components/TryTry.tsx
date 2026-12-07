@@ -2,6 +2,7 @@ import { useState } from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { TRY_TRY_LIST } from './tryTryList';
 
@@ -85,7 +86,7 @@ export default function TryTry({ data, className, onSelect = () => {}, onFocus =
                 onFocus();
               }}
             >
-              <i className="icon icon-task-later"></i>
+              <Icon icon="task-later" />
             </span>
           </Tooltip>
         )}

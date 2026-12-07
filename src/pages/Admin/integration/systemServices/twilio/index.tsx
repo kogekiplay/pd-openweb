@@ -42,18 +42,33 @@ const FIELD_CONFIG = [
   },
 ];
 
-export default function Twilio(props) {
+type TwilioForm = {
+  keySid: string;
+  keySecret: string;
+  verifyServiceSid: string;
+  messagingServiceSid: string;
+};
+type TwilioProps = {
+  visible?: boolean | undefined;
+  onCancel?: () => void;
+  onSaveSuccess?: () => void;
+  onRemoveSuccess?: () => void;
+  twilioInfo?: (Partial<TwilioForm> & { id: string }) | null | undefined;
+  helpUrl?: string | undefined;
+};
+
+export default function Twilio(props: TwilioProps) {
   const { visible = true, onCancel, onSaveSuccess, onRemoveSuccess, twilioInfo, helpUrl } = props;
-  const [form, setForm] = useState(Object.fromEntries(FORM_KEYS.map(k => [k, ''])));
+  const [form, setForm] = useState(Object.fromEntries(FORM_KEYS.map(k => [k, ''])) as TwilioForm);
   const [saving, setSaving] = useState(false);
   const [isEditSecret, setIsEditSecret] = useState(false);
-  const initialFormRef = useRef(null);
+  const initialFormRef = useRef<TwilioForm | null>(null);
   const prevVisibleRef = useRef(false);
 
   // 弹窗打开时缓存当前 twilioInfo 为「初始值」并填入表单；关闭时（未保存）一律重置回该初始值
   useEffect(() => {
     if (visible) {
-      const initial = Object.fromEntries(FORM_KEYS.map(k => [k, _.get(twilioInfo, k, '')]));
+      const initial = Object.fromEntries(FORM_KEYS.map(k => [k, _.get(twilioInfo, k, '')])) as TwilioForm;
 
       if (!prevVisibleRef.current) {
         initialFormRef.current = initial;
@@ -86,7 +101,7 @@ export default function Twilio(props) {
       t.keySid !== (twilioInfo?.keySid ?? ''),
       t.keySecret !== (twilioInfo?.keySecret ?? ''),
     ];
-    const missing = FORM_KEYS.filter(k => !t[k]).map(k => _l(FIELD_CONFIG.find(f => f.key === k)?.label || k));
+    const missing = FORM_KEYS.filter(k => !t[k as keyof TwilioForm]).map(k => _l(FIELD_CONFIG.find(f => f.key === k)?.label || k));
 
     if (missing.length) {
       alert(_l('请填写%0', missing.join('、')), 2);
@@ -187,7 +202,7 @@ export default function Twilio(props) {
             <FieldRow key={key} label={label}>
               {key === 'keySecret' && !isEditSecret ? (
                 <div className="flexRow alignItemsCenter w100 Height36 pLeft12 pRight12 boxSizing">
-                  <span className="minWidth0 Font14 textTertiary overflow_ellipsis">{form[key] || ''}</span>
+                  <span className="minWidth0 Font14 textTertiary overflow_ellipsis">{form[key as keyof TwilioForm] || ''}</span>
                   <Icon
                     icon="edit"
                     className="icon icon-edit Hand textTertiary mLeft10 Font15 hoverColorPrimary"
@@ -197,7 +212,7 @@ export default function Twilio(props) {
                 </div>
               ) : (
                 <Input
-                  value={form[key]}
+                  value={form[key as keyof TwilioForm]}
                   onChange={v => handleInputChange(key, v)}
                   placeholder={placeholder}
                   className="w100"
@@ -212,7 +227,7 @@ export default function Twilio(props) {
           {FIELD_CONFIG.filter(f => f.hint).map(({ key, label, hint, placeholder }) => (
             <FieldRow key={key} label={label} hint={hint}>
               <Input
-                value={form[key]}
+                value={form[key as keyof TwilioForm]}
                 onChange={value => handleInputChange(key, value)}
                 placeholder={placeholder}
                 className="w100"

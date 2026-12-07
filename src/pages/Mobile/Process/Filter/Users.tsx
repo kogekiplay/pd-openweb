@@ -56,6 +56,14 @@ const UserItem = styled.span`
     display: inline-block;
     max-width: calc(100% - 69px);
   }
+  .icon-close {
+    min-width: 36px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: -2px -10px;
+  }
 `;
 
 type User = { avatar?: string | undefined; accountId: string; fullname?: string | undefined };

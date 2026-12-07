@@ -16,6 +16,8 @@ const Content = styled.div`
     min-height: 0;
     overflow-y: auto;
     padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
   }
 
   .mentionAppItem {

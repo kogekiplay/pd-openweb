@@ -149,6 +149,14 @@ class AppHome extends React.Component<any, any> {
             <Icon
               className="textDisabled mLeft8"
               icon="workflow_cancel"
+              style={{
+                minWidth: 36,
+                minHeight: 36,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginRight: -8,
+              }}
               onClick={() => {
                 this.setState({ searchValue: '', searchResult: [] });
               }}

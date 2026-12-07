@@ -1,3 +1,4 @@
+import { Icon } from 'ming-ui';
 import { CommonDisplay } from '../../styled';
 import { getRelationText } from '../../util/index';
 
@@ -6,7 +7,7 @@ export default function Relation({ data }: { data: { enumDefault: number } }) {
   return (
     <CommonDisplay>
       <div className="intro">
-        <i className="icon-add"></i>
+        <Icon icon="add" />
         <span>{text}</span>
       </div>
     </CommonDisplay>

@@ -1,5 +1,4 @@
 import React, { Component } from 'react';
-import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import cx from 'classnames';
 import styled from 'styled-components';
@@ -45,6 +44,8 @@ const Wrap = styled.div`
 
 // connect 包过、会收到 dispatch；socketEvent 里的函数用 .call(this) 调，要求 this.props.dispatch 存在
 class PortalMessage extends Component<{ dispatch: AppDispatch; sessionList?: RootState['chat']['sessionList']; [key: string]: any }, any> {
+  private countRequestId = 0;
+
   constructor(props: PortalMessage['props']) {
     super(props);
     this.state = {
@@ -58,34 +59,28 @@ class PortalMessage extends Component<{ dispatch: AppDispatch; sessionList?: Roo
   }
 
   override componentDidUpdate(prevProps: PortalMessage['props']) {
-    if (!shallowEqual(prevProps, this.props)) {
-      const { sessionList = [] } = this.props;
-      const count = ((Array.isArray(sessionList) ? sessionList : []).find((o: RootState['chat']['sessionList'][number]) => o.value === 'worksheet') || {}).count;
-      const countProps = (
-        (Array.isArray(prevProps.sessionList) ? prevProps.sessionList : []).find((o: RootState['chat']['sessionList'][number]) => o.value === 'worksheet') || {}
-      ).count;
-
-      if (count! > 0 && countProps !== count) {
-        this.setState({
-          count,
-        });
-      }
+    if (prevProps.sessionList !== this.props.sessionList) {
+      this.countRequestId++;
+      this.setState({ count: this.getWorksheetCount(this.props.sessionList) });
     }
   }
-  getChatCount = () => {
-    ajax
-      .chatSessionList({
-        pageIndex: 1,
-        pageSize: 100,
-      })
-      .then((sessionList: RootState['chat']['sessionList']) => {
-        const count = ((Array.isArray(sessionList) ? sessionList : []).find(o => o && o.value === 'worksheet') || {})
-          .count;
 
-        if (count! > 0) {
-          this.setState({
-            count,
-          });
+  override componentWillUnmount() {
+    this.countRequestId++;
+  }
+
+  private getWorksheetCount(sessionList: RootState['chat']['sessionList'] | undefined) {
+    const count = (Array.isArray(sessionList) ? sessionList : []).find(o => o?.value === 'worksheet')?.count;
+    return count && count > 0 ? count : 0;
+  }
+
+  getChatCount = () => {
+    const requestId = ++this.countRequestId;
+    ajax
+      .chatSessionList({ pageIndex: 1, pageSize: 100 })
+      .then((sessionList: RootState['chat']['sessionList']) => {
+        if (requestId === this.countRequestId) {
+          this.setState({ count: this.getWorksheetCount(sessionList) });
         }
       })
       .catch(() => {});

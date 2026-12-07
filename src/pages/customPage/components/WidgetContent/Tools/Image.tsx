@@ -101,7 +101,7 @@ const ImageUploadWrap = styled.div`
 
 let isEdit = false;
 
-export default props => {
+export default (props: { handleToolClick: (...args: any[]) => any; [prop: string]: any }) => {
   const { toolItem, widget, renderItem } = props;
   const { type } = toolItem;
   const { componentConfig = {} } = widget;
@@ -113,7 +113,7 @@ export default props => {
   const [popoverVisible, setPopoverVisible] = useState(false);
   const previewUrl = componentConfig.previewUrl || url;
 
-  const handleChangeConfig = data => {
+  const handleChangeConfig = (data: Record<string, unknown>) => {
     props.handleToolClick(type, {
       componentConfig: {
         ...componentConfig,
@@ -122,7 +122,7 @@ export default props => {
     });
   };
 
-  const renderQiniuUpload = (className: string, content) => {
+  const renderQiniuUpload = (className: string, content: import('react').ReactNode) => {
     return (
       <QiniuUpload
         className={className}
@@ -136,7 +136,7 @@ export default props => {
         }}
         onUploaded={(up, file) => {
           up.disableBrowse(false);
-          const url = file.serverName + file.key;
+          const url = file.serverName! + file.key!;
           handleChangeConfig({ url, previewUrl: file.url, imageUploadLoading: false });
         }}
         onAdd={up => {
@@ -236,7 +236,7 @@ export default props => {
             value={action}
             suffixIcon={<Icon icon="expand_more" className="textTertiary Font20" />}
             onChange={value => {
-              const data = { action: value };
+              const data: { action: number; openMode?: number } = { action: value };
 
               if (value === 2) {
                 data.openMode = 1;
@@ -307,7 +307,7 @@ export default props => {
                   <div className="flex"></div>
                   <div className="btnsWrap flexRow alignItemsCenter">
                     {renderQiniuUpload(
-                      undefined,
+                      undefined as unknown as string,
                       <Tooltip title={_l('更改图片')} placement="bottom">
                         <div className="resetBtn pointer flexRow alignItemsCenter justifyContentCenter">
                           <Icon className="colorPrimary Font20" icon="task-later" />

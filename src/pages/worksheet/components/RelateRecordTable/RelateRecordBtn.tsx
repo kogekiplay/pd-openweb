@@ -12,6 +12,17 @@ import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import type { RecordRow } from 'src/utils/controlTypes';
 
+interface RelateRecordButtonProps {
+  records: RecordRow[];
+  selectedRowIds?: string[];
+  btnVisible: Partial<Record<'enterBatchEdit' | 'deleteRecords' | 'removeRelation' | 'exportRecords' | 'edit' | 'print' | 'customButton' | 'importFromFile', boolean | undefined>>;
+  addVisible?: boolean;
+  selectVisible?: boolean;
+  onNew?: () => void;
+  onSelect?: () => void;
+  [prop: string]: any;
+}
+
 const Con = styled.div`
   position: relative;
   display: flex;
@@ -105,7 +116,7 @@ const Splitter = styled.span`
   margin: 0 14px 0 14px;
 `;
 
-export default function RelateRecordBtn(props) {
+export default function RelateRecordBtn(props: RelateRecordButtonProps) {
   const {
     view,
     sheetSwitchPermit,
@@ -167,7 +178,7 @@ export default function RelateRecordBtn(props) {
               // 原来这里写的是 actions={{['click']}}（正确名是 action），rc-trigger 从来不认，
               // 一直是死代码。只删不改名：改名会让 Trigger 真的获得点击开合行为，属于行为变更。
               // 开合目前由 popupVisible + onPopupVisibleChange 受控，功能正常。
-              getPopupContainer={() => conRef.current}
+              getPopupContainer={() => conRef.current!}
               onPopupVisibleChange={setMenuVisible}
               popup={
                 <MenuCon>
@@ -197,7 +208,7 @@ export default function RelateRecordBtn(props) {
                 {addVisible && selectVisible && (
                   <DropIcon
                     className="relateRecordBtnDropIcon"
-                    onClick={e => {
+                    onClick={(e: import('react').MouseEvent) => {
                       e.stopPropagation();
                       setMenuVisible(true);
                     }}
@@ -369,7 +380,7 @@ export default function RelateRecordBtn(props) {
               entityName={entityName}
               worksheetInfo={worksheetInfo}
               selectedRows={selectedRecords}
-              updateRows={(rowIds, changes) => {
+              updateRows={(rowIds: string[], changes: Record<string, unknown>) => {
                 updateRowsWithChanges(rowIds, changes);
               }}
               reload={refresh}

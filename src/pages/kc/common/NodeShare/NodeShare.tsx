@@ -7,6 +7,9 @@ import { NODE_TYPE } from '../../constant/enum';
 import AttachmentsPreview from '../AttachmentsPreview';
 import { getAttachment } from './controller';
 
+type SharedNode = { projectId?: string; isKc?: boolean; [field: string]: any };
+type NodeShareState = { node: SharedNode | null; currentAccountId: string | null; loading: boolean; allowDownload?: boolean; attachments?: SharedNode[]; fileId?: string };
+
 const Abnormal = styled.div`
   display: flex;
   flex-direction: column;
@@ -22,8 +25,8 @@ const Abnormal = styled.div`
   }
 `;
 
-class NodeShare extends React.Component<any, any> {
-  override state = {
+class NodeShare extends React.Component<{ projectId?: string }, NodeShareState> {
+  override state: NodeShareState = {
     node: null,
     currentAccountId: null,
     loading: true,
@@ -33,7 +36,7 @@ class NodeShare extends React.Component<any, any> {
 
   override componentDidMount() {
     this._isMounted = true;
-    getAttachment()
+    getAttachment()!
       .then(({ node, attachments, fileId, allowDownload = true } = {}) => {
         if (attachments) {
           this.setState({ attachments, fileId, loading: false, allowDownload });

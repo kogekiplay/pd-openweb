@@ -411,6 +411,17 @@ check('SessionItem 窄栏 Tooltip：默认群头像直接返回原生 <div>，�
     logo: 'https://p1.mingdaoyun.cn/GroupAvatar/custom-upload-9a8b.png',
   });
   assert.equal(customGroupNode.type, 'img', '自定义群头像必须保持 <img>');
+
+  // 5) 文件传输助手（file-transfer）即使携带旧位图 logo 也渲染现代矢量徽章 .chat_uploadhelper
+  const fileTransferNode = renderNarrow({
+    id: 'file-transfer',
+    value: 'file-transfer',
+    name: '文件传输助手',
+    isGroup: false,
+    logo: 'https://p1.mingdaoyun.cn/GroupAvatar/file-transfer.png',
+  });
+  assert.equal(fileTransferNode.type, 'div', 'file-transfer 必须渲染原生 <div> 矢量徽章');
+  assert.match(String(fileTransferNode.props?.['className']), /\bchat_uploadhelper\b/);
 });
 
 async function main(): Promise<void> {

@@ -12,6 +12,8 @@ import './index.less';
 const { Search } = Input;
 
 export default class MemberList extends Component<any, any> {
+  private membersRequestId = 0;
+
   constructor(props) {
     super(props);
     this.state = {
@@ -70,7 +72,12 @@ export default class MemberList extends Component<any, any> {
     this.getGroupsList();
   }
 
+  override componentWillUnmount() {
+    this.membersRequestId++;
+  }
+
   changePage = page => {
+    this.membersRequestId++;
     this.setState(
       {
         pageIndex: page,
@@ -81,6 +88,7 @@ export default class MemberList extends Component<any, any> {
   };
 
   getGroupsList() {
+    const requestId = ++this.membersRequestId;
     this.setState({ loading: true });
     const reqData = {
       pageIndex: this.state.pageIndex,
@@ -92,17 +100,24 @@ export default class MemberList extends Component<any, any> {
       projectId: Config.projectId,
     };
 
-    groupController.getGroupUsers(reqData).then(res => {
-      this.setState({
-        count: res.groupMemberCount,
-        list: res.groupUsers || [],
-        loading: false,
+    groupController
+      .getGroupUsers(reqData)
+      .then(res => {
+        if (requestId !== this.membersRequestId) return;
+        this.setState({
+          count: res.groupMemberCount,
+          list: res.groupUsers || [],
+          loading: false,
+        });
+      })
+      .catch(() => {
+        if (requestId === this.membersRequestId) this.setState({ loading: false });
       });
-    });
   }
 
   //搜索框筛选
   handleInputChange(keywords: string) {
+    this.membersRequestId++;
     this.setState(
       {
         keywords,

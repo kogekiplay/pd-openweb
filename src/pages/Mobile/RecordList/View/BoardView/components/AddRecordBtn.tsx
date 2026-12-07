@@ -21,7 +21,7 @@ const AddBtnWrap = styled.div`
   }
 `;
 
-const AddRecordBtn = props => {
+const AddRecordBtn = (props: { viewData: { key: string }[]; [prop: string]: any }) => {
   const {
     className,
     appId,
@@ -62,7 +62,7 @@ const AddRecordBtn = props => {
       defaultFormData,
       defaultFormDataEditable: false,
       // openRecord: this.sheetViewOpenRecord,
-      onAdd: record => {
+      onAdd: (record: Record<string, any>) => {
         if (_.isEmpty(record)) {
           return;
         }

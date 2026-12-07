@@ -131,7 +131,7 @@ const AddVerify = styled.div`
   }
 `;
 
-function SortableItem(props) {
+function SortableItem(props: { allControls?: any[]; [prop: string]: any }) {
   const { itemData = {}, sortIndex, setIndex, onDelete, changeFilters, fromPortal } = props;
   const filters = itemData.filters || [];
   const name = itemData.name || _l('未命名');
@@ -142,7 +142,7 @@ function SortableItem(props) {
       ...props,
       customTitle: _l('筛选条件'),
       filterData: { valueType: '1', filterItems: filters },
-      handleOk: value => {
+      handleOk: (value: any) => {
         changeFilters(_.get(value, 'filterItems') || '', sortIndex);
       },
     });
@@ -192,7 +192,7 @@ function SortableItem(props) {
             filters={filters}
             loading={false}
             controls={props.allControls}
-            editFn={e => {
+            editFn={(e: import('react').MouseEvent) => {
               e.stopPropagation();
               editFilterFn();
             }}
@@ -203,7 +203,7 @@ function SortableItem(props) {
   );
 }
 
-export default function TextVerify(props) {
+export default function TextVerify(props: Record<string, any>) {
   const { data, onChange } = props;
   const filterRegex = getAdvanceSetting(data, 'filterregex') || [];
   const [itemData, setData] = useState<{
@@ -227,7 +227,7 @@ export default function TextVerify(props) {
   let reg;
 
   try {
-    reg = new RegExp(itemData.value);
+    reg = new RegExp(itemData.value!);
   } catch (error) {
     console.log(error);
   }
@@ -252,7 +252,7 @@ export default function TextVerify(props) {
               setIndex={setIndex}
               itemData={item}
               sortIndex={index}
-              changeFilters={(value, sortIdx) => {
+              changeFilters={(value: any, sortIdx: number) => {
                 const newList = filterRegex.map((i, idx) => {
                   return sortIdx === idx ? { ...i, filters: value } : i;
                 });
@@ -260,7 +260,7 @@ export default function TextVerify(props) {
                   handleAdvancedSettingChange(data, { filterregex: JSON.stringify(getSortItems(newList, false)) }),
                 );
               }}
-              onDelete={sortIdx => {
+              onDelete={(sortIdx: number) => {
                 const newList = filterRegex.filter((_i, idx) => sortIdx !== idx);
                 onChange(
                   handleAdvancedSettingChange(data, { filterregex: JSON.stringify(getSortItems(newList, false)) }),

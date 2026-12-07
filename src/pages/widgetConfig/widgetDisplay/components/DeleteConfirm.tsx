@@ -44,11 +44,23 @@ export default function DeleteConfirm({
   content,
   referenceProps,
   ...rest
+}: {
+  visible?: boolean | undefined;
+  children?: any;
+  onVisibleChange?: ((visible: boolean) => void) | undefined;
+  onOk?: (() => void) | undefined;
+  onCancel?: (() => void) | undefined;
+  title?: import('react').ReactNode;
+  hint?: import('react').ReactNode;
+  footer?: import('react').ReactNode;
+  content?: import('react').ReactNode;
+  referenceProps?: any;
+  [prop: string]: any;
 }) {
   return (
     <Trigger
-      popupVisible={visible}
-      onPopupVisibleChange={onVisibleChange}
+      popupVisible={visible!}
+      onPopupVisibleChange={onVisibleChange!}
       action={['click']}
       popupAlign={{
         points: ['tr', 'br'],
@@ -68,7 +80,7 @@ export default function DeleteConfirm({
                   className="cancel"
                   onClick={e => {
                     e.stopPropagation();
-                    onCancel();
+                    onCancel!();
                   }}
                 >
                   {cancelText}
@@ -78,7 +90,7 @@ export default function DeleteConfirm({
                   size="small"
                   onClick={e => {
                     e.stopPropagation();
-                    onOk();
+                    onOk!();
                   }}
                 >
                   {okText}

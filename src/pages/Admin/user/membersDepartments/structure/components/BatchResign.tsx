@@ -56,8 +56,17 @@ const MenuWrap = styled(Menu)`
   }
 `;
 
-export default class BatchResign extends Component<any, any> {
-  constructor(props) {
+type BatchResignProps = {
+  projectId?: string | undefined;
+  selectedAccountIds?: string[] | undefined;
+  loadData?: () => void;
+  updateSelectedAccountIds?: (ids: string[]) => void;
+};
+type ResignUser = { accountId: string; fullname?: string; avatar?: string; [key: string]: any };
+type ResignResult = { result?: number; failedNames?: string[] };
+
+export default class BatchResign extends Component<BatchResignProps, any> {
+  constructor(props: BatchResignProps) {
     super(props);
     this.state = {
       visible: false,
@@ -70,7 +79,7 @@ export default class BatchResign extends Component<any, any> {
     };
   }
 
-  handleRemoveUsersRes = (res, success = () => {}) => {
+  handleRemoveUsersRes = (res: ResignResult, success = () => {}) => {
     if (res.result === 1) {
       success();
       alert(_l('操作成功'));
@@ -182,7 +191,7 @@ export default class BatchResign extends Component<any, any> {
           return;
         }
 
-        const selectedAccountIds = users.map(user => user.accountId);
+        const selectedAccountIds = users.map((user: ResignUser) => user.accountId);
 
         const failedAccountIds =
           res.failedIds || accountIds.filter(accountId => !_.includes(selectedAccountIds, accountId));
@@ -192,7 +201,7 @@ export default class BatchResign extends Component<any, any> {
           users,
           selectedAccountIds,
           loading: false,
-          failedAccountIds: failedAccountIds.map(item => (_.isObject(item) ? item.accountId : item)).filter(_.identity),
+          failedAccountIds: failedAccountIds.map((item: string | { accountId: string }) => (_.isObject(item) ? (item as { accountId: string }).accountId : item)).filter(_.identity),
         });
       })
       .catch(() => {
@@ -294,7 +303,7 @@ export default class BatchResign extends Component<any, any> {
             <div className="textSecondary mBottom12">
               {_l('请输入需要办理离职的成员 ID，每行输入一个。最多批量离职50个成员')}
             </div>
-            <AccountIdsTextarea isFocus value={accountIdText} onChange={val => this.setState({ accountIdText: val })} />
+            <AccountIdsTextarea isFocus value={accountIdText} onChange={(val: string) => this.setState({ accountIdText: val })} />
           </Fragment>
         ) : (
           <Fragment>
@@ -316,13 +325,13 @@ export default class BatchResign extends Component<any, any> {
                   checked={checkedAll}
                   onClick={(checked: boolean) => {
                     this.setState({
-                      selectedAccountIds: checked ? [] : users.map(user => user.accountId),
+                      selectedAccountIds: checked ? [] : users.map((user: ResignUser) => user.accountId),
                     });
                   }}
                 />
                 <span className="mLeft12">{_l('全选')}</span>
               </UserItem>
-              {users.map(user => {
+              {users.map((user: ResignUser) => {
                 const checked = _.includes(selectedAccountIds, user.accountId);
 
                 return (
@@ -369,7 +378,7 @@ export default class BatchResign extends Component<any, any> {
             <span className="icon-arrow-down-border Font12 mLeft6" />
           </div>
         </Dropdown>
-        {this.state.visible && this.renderByIdDialog()}
+        {(this.state as { visible: boolean }).visible && this.renderByIdDialog()}
       </Fragment>
     );
   }

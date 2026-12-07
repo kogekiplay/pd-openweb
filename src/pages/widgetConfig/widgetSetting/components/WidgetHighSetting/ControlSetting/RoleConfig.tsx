@@ -11,12 +11,14 @@ import { DYNAMIC_FROM_MODE } from '../../DynamicDefaultValue/config';
 import { DefaultOptionSetting } from '../../DynamicDefaultValue/inputTypes/OptionInput';
 import { FieldInfo } from '../../DynamicDefaultValue/styled';
 
+type RoleChoice = { id?: string | undefined; cid?: string | undefined; type?: number | undefined; organizeId?: string; organizeName?: string; staticValue?: string | number | undefined; [field: string]: any };
+
 const ROLE_RANGE = [
   { value: 0, text: _l('全部') },
   { value: 1, text: _l('指定组织角色') },
 ];
 
-export default function RoleConfig(props) {
+export default function RoleConfig(props: { data: any; allControls?: any[] | undefined; [prop: string]: any }) {
   const { globalSheetInfo, data, onChange } = props;
   const { enumDefault2 = 0 } = data;
   const chooseRange = getAdvanceSetting(data, 'chooserange') || [];
@@ -25,7 +27,7 @@ export default function RoleConfig(props) {
     dialogSelectOrgRole({
       projectId: globalSheetInfo.projectId,
       unique: false,
-      onSave: orgArr => {
+      onSave: (orgArr: RoleChoice[]) => {
         const availArr = orgArr
           .map(item => ({
             rcid: '',
@@ -40,7 +42,7 @@ export default function RoleConfig(props) {
     });
   };
 
-  const handleFieldClick = selectData => {
+  const handleFieldClick = (selectData: RoleChoice[]) => {
     let newValue = chooseRange.slice();
     const availUsers = selectData.map(item => (item.cid ? { ...item, type: 4 } : { ...item, type: 3 }));
     availUsers.map(item => {
@@ -56,7 +58,7 @@ export default function RoleConfig(props) {
     onChange(handleAdvancedSettingChange(data, { chooserange: JSON.stringify(newValue) }));
   };
 
-  const existIndex = item =>
+  const existIndex = (item: RoleChoice) =>
     chooseRange.findIndex(user => {
       if (item.cid) {
         return _.isEqual(_.pick(item, ['rcid', 'cid', 'type']), _.pick(user, ['rcid', 'cid', 'type']));
@@ -65,7 +67,7 @@ export default function RoleConfig(props) {
       }
     });
 
-  const handleRemove = item => {
+  const handleRemove = (item: RoleChoice) => {
     const index = existIndex(item);
 
     if (index > -1) {
@@ -74,7 +76,7 @@ export default function RoleConfig(props) {
     }
   };
 
-  const getUserDisplay = item => {
+  const getUserDisplay = (item: RoleChoice) => {
     const organizeName = _.get(safeParse(item.staticValue || '{}'), 'organizeName');
     return (
       <FieldInfo hideIcon={true}>
@@ -148,7 +150,7 @@ export default function RoleConfig(props) {
           </div>
         </div>
         <SelectOtherField
-          {...props}
+          {...(props as any)}
           controls={props.allControls || []}
           from={DYNAMIC_FROM_MODE.ORG_CONFIG}
           dynamicMultiple={true}

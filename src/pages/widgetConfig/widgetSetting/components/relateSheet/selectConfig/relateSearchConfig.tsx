@@ -19,6 +19,8 @@ import SelectControl from '../../SelectControl';
 import { SectionItem } from '../../SplitLineConfig/style';
 import 'rc-trigger/assets/index.css';
 
+type SearchView = { viewId: string; worksheetId?: string; name: string; viewType: number; fastFilters?: unknown[] };
+
 const TEXT_TYPE_CONTROL = [2, 3, 4, 5, 7, 32, 33];
 
 const DISPLAY_OPTIONS = [
@@ -68,8 +70,8 @@ const ConfigWrap = styled.div`
 `;
 
 // 当 renderItem 用时只收到 item；自己调时第二个参数传 true 表示「已选中项」的显示形态
-const renderViewMenu = (item, isDisplay?: boolean) => {
-  const viewType = VIEW_DISPLAY_TYPE[item.viewType];
+const renderViewMenu = (item: Pick<SearchView, 'viewType' | 'name'>, isDisplay?: boolean) => {
+  const viewType = VIEW_DISPLAY_TYPE[item.viewType as keyof typeof VIEW_DISPLAY_TYPE];
   const { color, icon } = _.find(VIEW_TYPE_ICON, v => v.id === viewType) || {};
   return (
     <div className="flexCenter flexRow Relative">
@@ -79,8 +81,8 @@ const renderViewMenu = (item, isDisplay?: boolean) => {
   );
 };
 
-export default function RelateSearchConfig(props) {
-  const { data, controls = [], views = [], handleChange }: { controls: FormControl[]; [key: string]: any } = props;
+export default function RelateSearchConfig(props: { controls?: FormControl[]; views?: SearchView[]; [prop: string]: any }) {
+  const { data, controls = [], views = [], handleChange }: { controls?: FormControl[]; views?: SearchView[]; [key: string]: any } = props;
   const { advancedSetting = {}, viewId } = data;
   const [visible, setVisible] = useState(false);
   const searchableControls = formatControlsToDropdown(
@@ -99,7 +101,7 @@ export default function RelateSearchConfig(props) {
   const showFastFilter = isDropdown ? advancedSetting.openfastfilters || '0' : '1';
   const fastViews = views.filter(f => !_.isEmpty(f.fastFilters) && f.viewId !== f.worksheetId);
 
-  const handleDelete = id => {
+  const handleDelete = (id: string) => {
     const index = searchfilters.findIndex(item => item.controlId === id);
 
     if (index > -1) {
@@ -111,7 +113,7 @@ export default function RelateSearchConfig(props) {
   };
 
   // 返回布尔：原来直接返回 encryId 字符串，被当成 Radio 的 disabled、JSX 的 && 条件用
-  const isForbidEncry = (id?) => {
+  const isForbidEncry = (id?: string) => {
     return !!_.get(
       _.find(controls, i => i.controlId === (id || searchcontrol)),
       'encryId',
@@ -261,7 +263,7 @@ export default function RelateSearchConfig(props) {
                                 !ids.includes(controlId)
                               );
                             })}
-                            onClick={item => {
+                            onClick={(item: any) => {
                               handleChange(
                                 handleAdvancedSettingChange(data, {
                                   searchfilters: JSON.stringify(searchfilters.concat(_.pick(item, ['controlId']))),
@@ -289,12 +291,12 @@ export default function RelateSearchConfig(props) {
                   fastFilters={searchfilters}
                   worksheetControls={controls}
                   onDelete={handleDelete}
-                  onAdd={item => {
+                  onAdd={(item: any) => {
                     handleChange(
                       handleAdvancedSettingChange(data, { searchfilters: JSON.stringify(searchfilters.concat(item)) }),
                     );
                   }}
-                  onSortEnd={newItems => {
+                  onSortEnd={(newItems: any[]) => {
                     handleChange(handleAdvancedSettingChange(data, { searchfilters: JSON.stringify(newItems) }));
                   }}
                 />
@@ -311,7 +313,7 @@ export default function RelateSearchConfig(props) {
                     const currenView = _.find(fastViews, f => f.viewId === selected?.value);
                     if (!fastfiltersview) return <span className="textDisabled">{_l('请选择')}</span>;
                     if (fastfiltersview && !currenView) return <span className="Red">{_l('已删除')}</span>;
-                    return renderViewMenu(currenView, true);
+                    return renderViewMenu(currenView!, true);
                   }}
                   renderItem={renderViewMenu}
                   onChange={value => handleChange(handleAdvancedSettingChange(data, { fastfiltersview: value }))}

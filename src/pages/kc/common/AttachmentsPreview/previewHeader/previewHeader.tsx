@@ -101,6 +101,8 @@ class PreviewHeader extends React.Component<PreviewHeaderProps, { attachment: He
     clickSwitchHtmlPreview: PropTypes.func,
   };
 
+  private shareSelectionId = 0;
+
   constructor(props: PreviewHeaderProps) {
     super(props);
     this.state = {
@@ -112,49 +114,66 @@ class PreviewHeader extends React.Component<PreviewHeaderProps, { attachment: He
     this.props.changePreviewService('original');
   }
 
+  override componentDidUpdate(previous: PreviewHeaderProps) {
+    if (previous.attachment !== this.props.attachment || previous.index !== this.props.index) {
+      this.shareSelectionId++;
+    }
+  }
+
+  override componentWillUnmount() {
+    this.shareSelectionId++;
+  }
+
   handleShareNode = (attachment: HeaderAttachment) => {
+    const selectionId = this.shareSelectionId;
+    const isCurrentAttachment = () => selectionId === this.shareSelectionId && this.props.attachment === attachment;
     const attachmentType =
       attachment.previewAttachmentType === 'KC' ? 2 : attachment.previewAttachmentType === 'QINIU' ? 0 : 1;
-    import('src/components/shareAttachment/shareAttachment').then(share => {
-      const params: ShareAttachmentInput = {
-        attachmentType,
-        attachmentContext: { ...this.props.extra, ...this.props.attachmentContext },
-      };
-      const sourceNode = attachment.sourceNode;
-      const isPicture = attachment.previewType === PREVIEW_TYPE.PICTURE;
+    import('src/components/shareAttachment/shareAttachment')
+      .then(share => {
+        if (!isCurrentAttachment()) return;
+        const params: ShareAttachmentInput = {
+          attachmentType,
+          attachmentContext: { ...this.props.extra, ...this.props.attachmentContext },
+        };
+        const sourceNode = attachment.sourceNode;
+        const isPicture = attachment.previewType === PREVIEW_TYPE.PICTURE;
 
-      if (attachment.previewAttachmentType === 'KC') {
-        params.id = sourceNode.id;
-        params.name = sourceNode.name;
-        params.ext = '.' + sourceNode.ext;
-        params.size = sourceNode.size;
-        params.imgSrc = isPicture ? `${attachment.viewUrl}|imageView2/2/w/490` : undefined;
-        params.node = sourceNode;
-      } else if (attachment.previewAttachmentType === 'COMMON') {
-        params.id = sourceNode.fileID;
-        params.name = sourceNode.originalFilename;
-        params.ext = sourceNode.ext;
-        params.size = sourceNode.filesize;
-        params.imgSrc = isPicture ? `${attachment.viewUrl}|imageView2/2/w/490` : undefined;
-        params.node = '';
-      } else if (attachment.previewAttachmentType === 'QINIU') {
-        params.name = attachment.name;
-        params.ext = attachment.ext;
-        params.size = sourceNode.size || 0;
-        params.imgSrc = isPicture ? `${attachment.viewUrl}|imageView2/2/w/490` : undefined;
-        params.qiniuPath = sourceNode.path;
-        params.node = sourceNode;
-      }
+        if (attachment.previewAttachmentType === 'KC') {
+          params.id = sourceNode.id;
+          params.name = sourceNode.name;
+          params.ext = '.' + sourceNode.ext;
+          params.size = sourceNode.size;
+          params.imgSrc = isPicture ? `${attachment.viewUrl}|imageView2/2/w/490` : undefined;
+          params.node = sourceNode;
+        } else if (attachment.previewAttachmentType === 'COMMON') {
+          params.id = sourceNode.fileID;
+          params.name = sourceNode.originalFilename;
+          params.ext = sourceNode.ext;
+          params.size = sourceNode.filesize;
+          params.imgSrc = isPicture ? `${attachment.viewUrl}|imageView2/2/w/490` : undefined;
+          params.node = '';
+        } else if (attachment.previewAttachmentType === 'QINIU') {
+          params.name = attachment.name;
+          params.ext = attachment.ext;
+          params.size = sourceNode.size || 0;
+          params.imgSrc = isPicture ? `${attachment.viewUrl}|imageView2/2/w/490` : undefined;
+          params.qiniuPath = sourceNode.path;
+          params.node = sourceNode;
+        }
 
-      share.default(params, {
-        performUpdateItem: visibleType => {
-          if (visibleType) {
-            sourceNode.visibleType = visibleType;
-            this.props.performUpdateItem(sourceNode);
-          }
-        },
+        share.default(params, {
+          performUpdateItem: visibleType => {
+            if (visibleType) {
+              sourceNode.visibleType = visibleType;
+              this.props.performUpdateItem(sourceNode);
+            }
+          },
+        });
+      })
+      .catch(() => {
+        if (isCurrentAttachment()) alert(_l('分享加载失败，请稍后重试'), 3);
       });
-    });
   };
 
   downloadAttachment = () => {

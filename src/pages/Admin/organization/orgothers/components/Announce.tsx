@@ -74,7 +74,17 @@ export interface AnnounceProps {
   onClose: () => void;
 }
 
+type AnnounceRecipient = {
+  accountId?: string;
+  groupId?: string;
+  fullname?: string;
+  name?: string;
+  avatar?: string;
+};
+
 export default class Announce extends Component<AnnounceProps, any> {
+  declare uploadAttachmentObj: { clearAttachment: () => void };
+
   constructor(props: AnnounceProps) {
     super(props);
     this.state = {
@@ -112,15 +122,15 @@ export default class Announce extends Component<AnnounceProps, any> {
     });
   };
 
-  handleTextChange = e => {
+  handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     this.setState({
       content: e.target.value,
     });
   };
 
-  handleRemove = (list: string, idName: string, id) => {
+  handleRemove = (list: 'users' | 'groups', idName: 'accountId' | 'groupId', id: string | undefined) => {
     this.setState({
-      [list]: this.state[list].filter(x => x[idName] !== id),
+      [list]: this.state[list].filter((x: AnnounceRecipient) => x[idName] !== id),
     });
   };
 
@@ -194,13 +204,13 @@ export default class Announce extends Component<AnnounceProps, any> {
     let groupIds = [];
 
     if (groups.length) {
-      groupIds = groups.map(x => x.groupId);
+      groupIds = groups.map((x: AnnounceRecipient) => x.groupId);
     }
 
     let accountIds = [];
 
     if (users.length) {
-      accountIds = users.map(x => x.accountId);
+      accountIds = users.map((x: AnnounceRecipient) => x.accountId);
     }
 
     alert(_l('正在发送...'));
@@ -272,11 +282,11 @@ export default class Announce extends Component<AnnounceProps, any> {
         <div className="customFieldsContainer InlineBlock mLeft0 pointer">
           <Attachment
             projectId={Config.projectId}
-            value={this.state.files}
+            value={(this.state as { files: string }).files}
             hint={_l('附件')}
             canAddKnowledge={false}
             advancedSetting={{}}
-            onChange={files => this.setState({ files })}
+            onChange={(files: string) => this.setState({ files })}
           />
         </div>
       </AttachmentList>
@@ -359,7 +369,7 @@ export default class Announce extends Component<AnnounceProps, any> {
               </Checkbox>
 
               <div className={cx('FlexRow mLeft20', { hidden: !groups.length })}>
-                {groups.map(item => {
+                {groups.map((item: AnnounceRecipient) => {
                   return (
                     <span className="announceLabel" key={item.groupId}>
                       {item.avatar && <img src={item.avatar} className="circle avatar" />}
@@ -384,7 +394,7 @@ export default class Announce extends Component<AnnounceProps, any> {
               </div>
 
               <div className={cx('FlexRow mLeft20', { hidden: !users.length })}>
-                {users.map(item => {
+                {users.map((item: AnnounceRecipient) => {
                   return (
                     <span className="announceLabel" key={item.accountId}>
                       {item.avatar && <img src={item.avatar} className="circle avatar" />}

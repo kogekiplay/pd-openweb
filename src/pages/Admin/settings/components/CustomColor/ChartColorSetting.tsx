@@ -229,7 +229,7 @@ export default function ChartColorSetting(props: ChartColorSettingProps) {
           }}
         >
           <span className="option" onClick={e => e.stopPropagation()}>
-            <i className="icon-more_horiz Font16"></i>
+            <Icon icon="more_horiz" className="Font16" />
           </span>
         </Trigger>
       </div>

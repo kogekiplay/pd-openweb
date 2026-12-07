@@ -170,6 +170,14 @@ class Search extends Component<FilterSearchProps, FilterSearchState> {
             <Icon
               className="textDisabled"
               icon="workflow_cancel"
+              style={{
+                minWidth: 36,
+                minHeight: 36,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginRight: -8,
+              }}
               onClick={() => {
                 this.setState({ searchVlaue: '' }, this.handleSearch);
               }}

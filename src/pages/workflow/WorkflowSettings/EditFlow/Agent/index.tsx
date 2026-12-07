@@ -24,8 +24,8 @@ const TOOLS_ITEM = styled.span`
     border: 5px solid var(--color-background-card);
     font-size: var(--font-xs);
     & ~ span:not(.executing) {
-      color: var(--color-white);
-      background: var(--color-text-disabled) !important;
+      color: var(--color-text-secondary);
+      background: var(--color-background-disabled) !important;
     }
   }
   .icon-agent_loading {

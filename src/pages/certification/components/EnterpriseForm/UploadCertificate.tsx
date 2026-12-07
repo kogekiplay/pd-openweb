@@ -83,7 +83,13 @@ const Wrapper = styled.div`
   }
 `;
 
-export default function UploadCertificate(props) {
+type UploadCertificateProps = {
+  value?: { url?: string | undefined } | null | undefined;
+  // The legacy SMS attachment form initializes its fields to undefined.
+  onChange?: (file: any) => void;
+};
+
+export default function UploadCertificate(props: UploadCertificateProps) {
   const { value, onChange } = props;
   const [uploading, setUploading] = useState(false);
 
@@ -106,7 +112,7 @@ export default function UploadCertificate(props) {
         onUploaded={(up, file) => {
           up.disableBrowse(false);
           setUploading(false);
-          onChange(file);
+          onChange!(file);
         }}
         onAdd={up => {
           setUploading(true);
@@ -129,7 +135,7 @@ export default function UploadCertificate(props) {
         <div className="imgWrap">
           <img src={`${value.url}&imageView2/1/w/180/h/130`} />
           <div className="mask">
-            <div className="deleteBtn Hand" onClick={() => onChange(null)}>
+            <div className="deleteBtn Hand" onClick={() => onChange!(null)}>
               <Icon icon="trash" className="textTertiary Font17" />
             </div>
           </div>

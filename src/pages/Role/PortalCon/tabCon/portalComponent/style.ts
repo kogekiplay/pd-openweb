@@ -55,12 +55,6 @@ export const PortalBarWrap = styled.div`
           vertical-align: top;
           padding: 0 var(--space-3);
           border-radius: var(--radius-sm);
-          &:-ms-input-placeholder {
-            color: var(--color-text-placeholder) !important;
-          }
-          &::-ms-input-placeholder {
-            color: var(--color-text-placeholder);
-          }
           &::placeholder {
             color: var(--color-text-placeholder);
           }

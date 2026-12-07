@@ -250,7 +250,7 @@ const modules = [
   { value: 2, text: _l('记录收藏') },
   { value: 3, text: _l('图表收藏') },
 ];
-const renderItem = ({ item }) => {
+const renderItem = ({ item }: { item: (typeof modules)[number] }) => {
   return (
     <SortItem>
       <Icon className="mRight8 Font14 textTertiary" icon="drag" />
@@ -259,7 +259,22 @@ const renderItem = ({ item }) => {
   );
 };
 
-export default function DashboardSetting(props) {
+type DashboardTheme = { themeKey: string; themeIcon?: string; [key: string]: any };
+type DashboardSettingsProps = {
+  currentProject?: any;
+  platformSetting?: any;
+  homeSetting?: { sortItems?: Array<{ moduleType: number }> } & Record<string, any>;
+  updatePlatformSetting: (data: any, editingKey: any) => void;
+  updateHomeSetting: (data: any, editingKey?: string) => void;
+  onClose: () => void;
+  onSetAdvancedTheme: (theme: DashboardTheme) => void;
+  currentTheme: Partial<DashboardTheme>;
+  advancedThemes: DashboardTheme[];
+  hasProjectSetting?: boolean;
+  hasBasicSettingAuth?: boolean;
+};
+
+export default function DashboardSetting(props: DashboardSettingsProps) {
   const {
     currentProject = {},
     platformSetting = {},
@@ -272,7 +287,7 @@ export default function DashboardSetting(props) {
     advancedThemes,
     hasProjectSetting,
     hasBasicSettingAuth,
-  } = props;
+  } = props as Omit<DashboardSettingsProps, 'updatePlatformSetting'> & { updatePlatformSetting: (data: any, editingKey?: string) => void };
   const { slogan, bulletinBoards, color, boardSwitch, logoSwitch, logo, logoHeight } = platformSetting;
   const { markedAppDisplay, displayCommonApp, rowCollect, todoDisplay, displayApp, displayChart, sortItems } =
     homeSetting;
@@ -306,7 +321,7 @@ export default function DashboardSetting(props) {
         size={480}
         title={_l('自定义工作台')}
         placement="right"
-        afterOpenChange={visible => setEnableSlider(visible)}
+        afterOpenChange={(visible: boolean) => setEnableSlider(visible)}
         closeIcon={<i className="icon-close Font24" />}
         onClose={onClose}
       >
@@ -392,7 +407,7 @@ export default function DashboardSetting(props) {
                       disabled={!enableSlider}
                       value={logoHeight || 40}
                       liveUpdate={false}
-                      onChange={value => {
+                      onChange={(value: number | string) => {
                         updatePlatformSetting({ logoHeight: Number(value) });
                       }}
                     />
@@ -410,7 +425,7 @@ export default function DashboardSetting(props) {
                     showCount={true}
                     maxLength={50}
                     defaultValue={slogan}
-                    onBlur={e => updatePlatformSetting({ slogan: e.target.value.trim() })}
+                    onBlur={(e: React.FocusEvent<HTMLInputElement>) => updatePlatformSetting({ slogan: e.target.value.trim() })}
                   />
                 </div>
               </div>
@@ -586,7 +601,7 @@ export default function DashboardSetting(props) {
         >
           <div className="flexColumn mTop16">
             <SortableList
-              items={sortModuleIds.map(id => modules.filter(m => m.value === id)[0])}
+              items={sortModuleIds.map(id => modules.filter(m => m.value === id)[0]!)}
               itemKey="value"
               renderItem={renderItem}
               itemClassName="mBottom16"

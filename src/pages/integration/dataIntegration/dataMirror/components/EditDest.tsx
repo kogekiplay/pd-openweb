@@ -1,3 +1,29 @@
+type Destination = {
+  dsType?: string;
+  tableName?: string | undefined;
+  iconBgColor?: string;
+  className?: string;
+  sourceName?: string;
+};
+type ConnectorData = {
+  dest: {
+    id: string;
+    type: string;
+    iconBgColor: string;
+    className: string;
+    sourceName: string;
+    formData?: { extraParams?: { topic?: string | undefined } };
+  };
+};
+type EditDestProps = {
+  dest?: Destination | undefined;
+  height?: number | undefined;
+  projectId?: string | undefined;
+  canEdit?: boolean | undefined;
+  onUpdate: (config: any) => void;
+  [key: string]: any;
+};
+
 import { useSetState } from 'react-use';
 import _ from 'lodash';
 import styled from 'styled-components';
@@ -33,10 +59,10 @@ const Wrap = styled.div`
 `;
 
 //新增源|目的地
-function EditDest(props) {
+function EditDest(props: EditDestProps) {
   const { onUpdate, dest = {} } = props;
   const { dsType, tableName, iconBgColor, className } = dest || {};
-  const [{ show }, setState] = useSetState({
+  const [{ show }, setState] = useSetState<{ show: boolean; visible?: boolean }>({
     show: false,
   });
 
@@ -84,10 +110,10 @@ function EditDest(props) {
               show: false,
             });
           }}
-          setConnectorConfigData={data => {
+          setConnectorConfigData={(data: ConnectorData) => {
             const infoTxt = 'dest';
             const { className, id, iconBgColor, type, sourceName, formData } = data[infoTxt];
-            let param = {
+            let param: { dataDestId: string; dbName?: string | undefined; tableName?: string | undefined } = {
               dataDestId: id,
             };
 
@@ -96,7 +122,7 @@ function EditDest(props) {
               param.tableName = _.get(formData, 'extraParams.topic');
             }
 
-            let config = {
+            let config: Destination & typeof param & { schema: string; workSheetId: string; appId: string; fieldsMapping?: unknown[] } = {
               dbName: '',
               tableName: '',
               dsType: type,

@@ -16,12 +16,15 @@ export const Wrap = styled.div`
     border-radius: var(--radius-sm);
     flex-shrink: 0;
     min-width: 0;
-    background: var(--color-text-disabled);
-    &.isRun {
-      background: var(--color-primary);
-    }
+    background: var(--color-background-tertiary);
     .iconTitle {
-      color: var(--color-white);
+      color: var(--color-text-tertiary);
+    }
+    &.isRun {
+      background: var(--color-primary-solid);
+      .iconTitle {
+        color: var(--color-white);
+      }
     }
   }
   .moreActive {

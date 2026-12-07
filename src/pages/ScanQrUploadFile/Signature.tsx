@@ -11,7 +11,8 @@ const SignatureWrap = styled.div`
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: var(--space-3) 15px calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  padding: var(--space-3) max(15px, env(safe-area-inset-right, 0px))
+    calc(var(--space-3) + env(safe-area-inset-bottom, 0px)) max(15px, env(safe-area-inset-left, 0px));
   box-sizing: border-box;
   .tip {
     font-size: var(--font-md);

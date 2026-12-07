@@ -360,6 +360,10 @@ html[data-pd-desktop='1'] {
           letter-spacing: -0.01em;
         }
       }
+
+      > .mui-dialog-footer {
+        border-radius: 0 0 var(--pd-radius-lg, var(--radius-lg)) var(--pd-radius-lg, var(--radius-lg));
+      }
     }
   }
 
@@ -390,6 +394,10 @@ html[data-pd-desktop='1'] {
     border: 1px solid var(--pd-border-hairline);
     border-radius: var(--pd-radius-lg, var(--radius-lg));
     box-shadow: var(--pd-shadow-float) !important;
+  }
+
+  .ant-modal-container {
+    overflow: hidden;
   }
 
   .mdModal {
@@ -524,9 +532,29 @@ html[data-pd-desktop='1'] {
     box-shadow: var(--pd-shadow-float);
   }
 
-  /* UserCard 暗色未激活地球标低对比修复 */
-  .userCardSite .smallEarth {
-    color: var(--pd-text-tertiary) !important;
+  /* UserCard 暗色未激活地球标低对比修复 + 防底栏漏角与尖角色对齐 */
+  .userCardSite {
+    .cardContentBox {
+      overflow: hidden;
+    }
+
+    .smallEarth {
+      color: var(--pd-text-tertiary) !important;
+    }
+
+    &.rc-trigger-popup-placement-topLeft,
+    &.rc-trigger-popup-placement-topRight {
+      .arrowBoxUserCard .arrow {
+        border-top-color: var(--pd-elevated-bg);
+      }
+    }
+
+    &.rc-trigger-popup-placement-bottomLeft,
+    &.rc-trigger-popup-placement-bottomRight {
+      .arrowBoxUserCard .arrow {
+        border-bottom-color: var(--pd-elevated-bg);
+      }
+    }
   }
 
   /* DialogSelectUser 清洗激活 Tab 实色方斑并补全顶部搜索框聚焦环 */

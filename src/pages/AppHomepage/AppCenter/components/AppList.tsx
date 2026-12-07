@@ -9,42 +9,64 @@ const Con = styled.div`
   margin: 0 -30px;
 `;
 
-export default function AppList(props) {
+type AppItem = { id?: string; appId?: string; [key: string]: unknown };
+type AppActions = {
+  updateAppBelongGroups?: (...args: any[]) => void;
+  updateApp?: (app: AppItem) => void;
+  saveApp?: (app: AppItem, isUpdateExternalLink?: boolean) => void;
+  copyApp?: (data: { id?: string; groupId?: string | undefined }, appId?: string) => void;
+  createAppFromEmpty?: (app: AppItem, callback: (id: string) => void) => void;
+  deleteApp?: (app: AppItem) => void;
+  quitApp?: (app: AppItem) => void;
+  markApp?: (app: AppItem) => void;
+  updateAppSort?: (...args: any[]) => void;
+};
+type AppListProps = {
+  type: string;
+  projectId?: string | undefined;
+  groupType?: number | undefined;
+  groupId?: string | undefined;
+  apps?: React.ComponentProps<typeof SortableAppList>['items'] | undefined;
+  actions?: AppActions | undefined;
+  [key: string]: any;
+};
+
+export default function AppList(props: AppListProps) {
   const { projectId, groupType, groupId, apps = [], actions = {} } = props;
-  const [newAppItemId, setNewAppItemId] = useState();
+  const [newAppItemId, setNewAppItemId] = useState<string>();
   return (
     <Con className="myAppGroupDetail">
       <SortableAppList
-        {...props}
+        {...(props as any)}
         disabled={projectId === 'external'}
         newAppItemId={newAppItemId}
         projectId={projectId}
         items={apps}
         clearNewAppItemId={() => setNewAppItemId(undefined)}
         onUpdateAppBelongGroups={actions.updateAppBelongGroups}
-        handleModify={app => {
-          actions.updateApp(app);
+        handleModify={(app: AppItem) => {
+          actions.updateApp!(app);
         }}
-        onAppChange={(app, isUpdateExternalLink) => {
-          actions.saveApp(app, isUpdateExternalLink);
+        onAppChange={(app: AppItem, isUpdateExternalLink?: boolean) => {
+          actions.saveApp!(app, isUpdateExternalLink);
         }}
         onCopy={({ id, appId }: { appId?: string; [key: string]: any }) => {
-          actions.copyApp({ id, groupId }, appId);
+          actions.copyApp!({ id, groupId }, appId);
         }}
-        createAppFromEmpty={(app, cb) => {
-          actions.createAppFromEmpty({ ...app, groupId, groupType }, cb || setNewAppItemId);
+        createAppFromEmpty={(app: AppItem, cb?: (id: string) => void) => {
+          actions.createAppFromEmpty!({ ...app, groupId, groupType }, cb || setNewAppItemId);
         }}
-        handleApp={({ mode, ...args }) => {
+        handleApp={({ mode, ...args }: AppItem & { mode: string }) => {
           if (mode === 'del') {
-            actions.deleteApp(args);
+            actions.deleteApp!(args);
           } else if (mode === 'quit') {
-            actions.quitApp(args);
+            actions.quitApp!(args);
           } else if (mode === 'mark') {
-            actions.markApp(args);
+            actions.markApp!(args);
           }
         }}
         onAppSorted={args => {
-          actions.updateAppSort(args);
+          actions.updateAppSort!(args);
         }}
       />
     </Con>

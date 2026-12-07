@@ -30,7 +30,7 @@ const CoverImageWrap = styled.div`
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    overflow: hidden;
     background: var(--color-background-primary);
     background-size: cover;
     background-position: center;
@@ -60,6 +60,7 @@ const CoverImageWrap = styled.div`
         position: absolute;
         width: 100%;
         height: 100%;
+        border-radius: inherit;
         background: var(--color-background-overlay-light);
       }
     }
@@ -76,6 +77,7 @@ const CoverImageWrap = styled.div`
     }
     .coverWrap {
       height: 170px;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
       &.coverWrapQr {
         & > img {
           height: 100% !important;
@@ -87,12 +89,42 @@ const CoverImageWrap = styled.div`
       height: 100px;
     }
   }
+  &.dir-left {
+    border: none;
+    border-right: 1px solid var(--color-border-secondary);
+    &.display-circle,
+    &.display-square {
+      border: none;
+      padding: 14px 0 14px 14px;
+    }
+    .coverWrap {
+      border-radius: var(--radius-md) 0 0 var(--radius-md);
+    }
+  }
+  &.dir-right {
+    &.display-circle,
+    &.display-square {
+      border: none;
+      padding: 14px 14px 14px 0;
+    }
+    .coverWrap {
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    }
+    .fileIcon {
+      /* margin-left: 14px; */
+    }
+  }
   &.display-circle,
   &.display-square {
     .coverWrap {
       width: 80px;
       height: 80px;
       box-shadow: inset 0px 0px 0px 1px var(--color-border-secondary);
+    }
+  }
+  &.display-square {
+    .coverWrap {
+      border-radius: var(--radius-sm);
     }
   }
   &.display-circle {
@@ -108,25 +140,6 @@ const CoverImageWrap = styled.div`
           background: var(--color-background-overlay-light);
         }
       }
-    }
-  }
-  &.dir-left {
-    border: none;
-    border-right: 1px solid var(--color-border-secondary);
-    &.display-circle,
-    &.display-square {
-      border: none;
-      padding: 14px 0 14px 14px;
-    }
-  }
-  &.dir-right {
-    &.display-circle,
-    &.display-square {
-      border: none;
-      padding: 14px 14px 14px 0;
-    }
-    .fileIcon {
-      /* margin-left: 14px; */
     }
   }
   .coverCount {

@@ -1,3 +1,10 @@
+type DispositionProps = {
+  flowId: string;
+  flowData?: any;
+  currentProjectId: string;
+  onUpdate: (data: any, changed: boolean) => void;
+};
+
 import React, { useEffect } from 'react';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
@@ -160,7 +167,7 @@ const WrapCon = styled.div`
 `;
 
 //配置
-function Disposition(props) {
+function Disposition(props: DispositionProps) {
   const [{ loading, flowId, flowData, ownerInfoList, flowConfigClone, cloneFlowData, flowNodes }, setState] =
     useSetState({
       loading: false,
@@ -217,14 +224,14 @@ function Disposition(props) {
     getAccountInfos(_.get(flowData, 'ownerList'));
   }, [_.get(flowData, 'ownerList')]);
 
-  const getAccountInfos = accountIds => {
+  const getAccountInfos = (accountIds: string[]) => {
     const { currentProjectId: projectId } = props;
     Account.getAccounts({
       accountIds,
       projectId,
     }).then(res => {
       setState({
-        ownerInfoList: res.map(item => {
+        ownerInfoList: res.map((item: { accountId: string; fullname: string; avatarUrl: string }) => {
           return {
             type: USER_TYPE.USER,
             roleId: item.accountId,
@@ -246,7 +253,7 @@ function Disposition(props) {
   //   { text: _l('24小时'), value: 1440 },
   // ];
 
-  const updateSource = data => {
+  const updateSource = (data: { ownerList?: string[] } & Record<string, unknown>) => {
     setState({ flowData: { ...flowData, ...data } });
   };
 
@@ -266,7 +273,7 @@ function Disposition(props) {
         dataRange: 2,
         unique: false,
         callback: users => {
-          let members = [];
+          let members: string[] = [];
           users.map(item => {
             members.push(item.accountId);
           });
@@ -294,8 +301,8 @@ function Disposition(props) {
             <Member
               type={NODE_TYPE.MESSAGE}
               accounts={ownerInfoList}
-              updateSource={({ accounts }) => {
-                let members = [];
+              updateSource={({ accounts }: { accounts: Array<{ roleId: string }> }) => {
+                let members: string[] = [];
                 accounts.map(item => {
                   members.push(item.roleId);
                 });

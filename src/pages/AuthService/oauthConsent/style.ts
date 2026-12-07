@@ -28,8 +28,8 @@ export const PageWrap = styled.div`
 
   @media (max-width: ${MOBILE_BREAKPOINT}) {
     background-color: var(--color-background-primary);
-    padding: calc(40px + env(safe-area-inset-top, 0px)) var(--space-4)
-      calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+    padding: calc(40px + env(safe-area-inset-top, 0px)) max(var(--space-4), env(safe-area-inset-right, 0px))
+      calc(var(--space-4) + env(safe-area-inset-bottom, 0px)) max(var(--space-4), env(safe-area-inset-left, 0px));
     align-items: flex-start;
   }
 `;

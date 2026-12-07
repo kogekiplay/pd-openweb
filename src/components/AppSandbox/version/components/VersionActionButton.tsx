@@ -44,12 +44,12 @@ const ACTION_STYLE: Record<string, ActionStyle> = {
   [VERSION_ACTION.WITHDRAW]: NEUTRAL_ACTION_STYLE,
   [VERSION_ACTION.RESTORE]: NEUTRAL_ACTION_STYLE,
   [VERSION_ACTION.APPROVE]: {
-    color: 'var(--color-success)',
-    textColor: 'var(--color-success)',
+    color: 'var(--color-success-text)',
+    textColor: 'var(--color-success-text)',
     backgroundColor: 'var(--color-success-bg)',
     hoverColor: 'var(--color-white)',
     hoverBackgroundColor: 'var(--color-success)',
-    textHoverColor: 'var(--color-success-hover, var(--color-success))',
+    textHoverColor: 'var(--color-success-hover, var(--color-success-text))',
   },
   [VERSION_ACTION.REJECT]: {
     color: 'var(--color-error)',

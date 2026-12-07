@@ -5,15 +5,15 @@ import { getVersionStatusLabel, VERSION_STATUS } from '../constants';
 
 const STATUS_STYLE = {
   [VERSION_STATUS.PENDING_APPROVAL]: {
-    color: 'var(--color-warning)',
+    color: 'var(--color-warning-text)',
     backgroundColor: 'var(--color-warning-bg)',
   },
   [VERSION_STATUS.PENDING_UPDATE]: {
-    color: 'var(--color-warning)',
+    color: 'var(--color-warning-text)',
     backgroundColor: 'var(--color-warning-bg)',
   },
   [VERSION_STATUS.UPGRADED]: {
-    color: 'var(--color-success)',
+    color: 'var(--color-success-text)',
     backgroundColor: 'var(--color-success-bg)',
   },
   [VERSION_STATUS.REVERTED]: {

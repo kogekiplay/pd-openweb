@@ -19,6 +19,10 @@ const DialogWrap = styled(Dialog)`
     vertical-align: text-top;
     overflow-y: scroll;
     resize: none;
+    &:focus-visible {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+    }
   }
 `;
 

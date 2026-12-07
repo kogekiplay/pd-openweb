@@ -52,8 +52,24 @@
       min-width: 0;
       height: 44px;
     }
-    .iconWrap > div {
-      pointer-events: none;
+    .iconWrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+      > div {
+        pointer-events: none;
+      }
+      > div,
+      > div > div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 0;
+      }
+      svg {
+        display: block;
+      }
     }
     .name {
       display: inline-block;

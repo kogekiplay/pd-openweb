@@ -13,6 +13,8 @@ import DateTimeList from './DateTimeList';
 import { Option } from './Options';
 import RightSidebar from './RightSidebar';
 
+import type { FormControl } from 'src/utils/controlTypes';
+
 const InputCon = styled(Input)`
   width: 100%;
   border-radius: var(--radius-pill) !important;
@@ -20,9 +22,9 @@ const InputCon = styled(Input)`
   background-color: var(--color-background-secondary) !important;
 `;
 
-const replaceTimeValue = value => (value.replace ? value.replace(/[\u4e00-\u9fa5]+/g, '-') : value);
+const replaceTimeValue = (value: any) => (value.replace ? value.replace(/[\u4e00-\u9fa5]+/g, '-') : value);
 
-const formatValue = (control, value, valueFormat: string) => {
+const formatValue = (control: FormControl, value: any, valueFormat: string) => {
   const showType = _.get(control, 'advancedSetting.showtype');
   return value
     ? control.controlId === 'ctime' || control.controlId === 'utime'
@@ -33,7 +35,7 @@ const formatValue = (control, value, valueFormat: string) => {
 
 const precisionObj: Record<number, string> = { 5: 'year', 4: 'month', 3: 'date', 2: 'hour', 1: 'minite', 6: 'second' };
 
-export default function DateTime(props) {
+export default function DateTime(props: { filterType?: number; [prop: string]: any }) {
   const {
     dateRange,
     dateRangeType,
@@ -78,7 +80,7 @@ export default function DateTime(props) {
     setMoreVisible(!moreVisible);
   };
 
-  const handleSelectOptionDate = value => {
+  const handleSelectOptionDate = (value: any) => {
     if (dateRange === value) {
       onChange({ dateRange: 0, minValue: undefined, maxValue: undefined });
     } else {

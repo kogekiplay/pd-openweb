@@ -1,4 +1,5 @@
 import { Dropdown } from 'antd';
+import { Icon } from 'ming-ui';
 import { isEmptyValue } from 'src/utils/control';
 import { DropdownPlaceholder } from '../styled';
 import OtherField from '../widgetSetting/components/DynamicDefaultValue/components/OtherField';
@@ -33,7 +34,7 @@ export default function DropdownSelectFields(props: DropdownSelectFieldsProps) {
     >
       <DropdownPlaceholder>
         {renderPlaceholder()}
-        <i className="icon-arrow-down-border Font14 textTertiary"></i>
+        <Icon icon="arrow-down-border" className="Font14 textTertiary" />
       </DropdownPlaceholder>
     </Dropdown>
   );

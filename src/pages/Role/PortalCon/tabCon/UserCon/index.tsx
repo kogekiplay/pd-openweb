@@ -331,7 +331,7 @@ class Con extends React.Component<UserConProps, UserConState> {
                     </div>
                     {!!roleDescription && (
                       <Tooltip title={roleDescription}>
-                        <i className="icon-info_outline Font16 textTertiary mLeft7" />
+                        <Icon icon="info_outline" className="Font16 textTertiary mLeft7" />
                       </Tooltip>
                     )}
                   </li>

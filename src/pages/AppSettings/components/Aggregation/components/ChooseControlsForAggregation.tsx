@@ -40,7 +40,26 @@ const WrapCon = styled.div`
   }
 `;
 
-function ChooseWorksheet(props) {
+type WorksheetOption = {
+  workSheetId: string;
+  tableName?: string;
+  isDelete?: boolean;
+  iconUrl?: string;
+  icon?: string;
+};
+type ChooseWorksheetProps = {
+  worksheets: WorksheetOption[];
+  onChange: (worksheetId: string) => void;
+  worksheetId?: string | undefined;
+};
+type ChooseControlsProps = Omit<ChooseWorksheetProps, 'onChange'> & {
+  list?: unknown[] | undefined;
+  onChange: (data: any, worksheetId: string) => void;
+  flowData: React.ComponentProps<typeof ChooseControls>['flowData'];
+  sourceInfos: React.ComponentProps<typeof ChooseControls>['sourceInfos'];
+};
+
+function ChooseWorksheet(props: ChooseWorksheetProps) {
   const { worksheets, onChange, worksheetId } = props;
 
   const renderDrop = () => {
@@ -88,7 +107,7 @@ function ChooseWorksheet(props) {
   return <Wrap className="">{renderDrop()}</Wrap>;
 }
 
-export default function ChooseControlsForAggregation(props) {
+export default function ChooseControlsForAggregation(props: ChooseControlsProps) {
   const { worksheets } = props;
   const [{ worksheetId }, setState] = useSetState({ worksheetId: props.worksheetId });
   useEffect(() => {
@@ -115,8 +134,8 @@ export default function ChooseControlsForAggregation(props) {
           <ChooseControls
             addRowsCount={true}
             forAggregation
-            title={(worksheets.find(o => o.workSheetId === worksheetId) || {}).tableName}
-            onChange={data => {
+            title={((worksheets.find(o => o.workSheetId === worksheetId) || {}) as Partial<WorksheetOption>).tableName}
+            onChange={(data: any) => {
               props.onChange(data, worksheetId);
               setState({
                 worksheetId: '',

@@ -17,7 +17,7 @@ interface UpdateVariableProps {
 
 import { Fragment } from 'react';
 import _ from 'lodash';
-import { Dropdown } from 'ming-ui';
+import { Dropdown, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import SelectGlobalVar from 'src/pages/Admin/app/globalVariable/components/SelectGlobalVarDialog';
 import { APP_TYPE, GLOBAL_VARIABLE, NODE_TYPE } from '../../enum';
@@ -95,7 +95,7 @@ export default (props: UpdateVariableProps) => {
             })
           }
         >
-          <i className="Font28 icon-task-add-member-circle mRight10" />
+          <Icon icon="task-add-member-circle" className="Font28 mRight10" />
           {_l('选择全局变量')}
         </div>
       )}
@@ -114,7 +114,7 @@ export default (props: UpdateVariableProps) => {
                 />
                 <Tooltip title={_l('刪除')}>
                   <span className="mLeft5 flowDetailMemberDel" onClick={() => updateSource({ fields: [] })}>
-                    <i className="icon-delete Font18" />
+                    <Icon icon="delete" className="Font18" />
                   </span>
                 </Tooltip>
               </li>

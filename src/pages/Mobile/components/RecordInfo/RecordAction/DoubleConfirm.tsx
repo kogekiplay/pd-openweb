@@ -138,9 +138,9 @@ const RemarkModeModal = styled(Popup)`
   }
 `;
 
-function RemarkMode(props) {
+function RemarkMode(props: { remarkoptions?: string; setRemarkValue?: (value: string) => void; setIsInput?: (value: boolean) => void; [prop: string]: any }) {
   const { isFreeInput, remarkoptions, onClose, visible, setRemarkValue = () => {}, setIsInput = () => {} } = props;
-  const list = _.get(safeParse(remarkoptions), 'template') || [];
+  const list: { value: string }[] = _.get(safeParse(remarkoptions), 'template') || [];
   const [listData, setListData] = useState(list);
 
   return (
@@ -205,12 +205,12 @@ function RemarkMode(props) {
   );
 }
 
-const getInitRemark = remarkoptions => {
+const getInitRemark = (remarkoptions?: string) => {
   const list = _.get(safeParse(remarkoptions), 'template') || [];
   return _.get(_.filter(list, item => item.selected)[0], 'value');
 };
 
-function DoubleConfirm(props) {
+function DoubleConfirm(props: Record<string, any>) {
   const {
     title,
     description,
@@ -355,11 +355,11 @@ function DoubleConfirm(props) {
           visible={remarkModeVisible}
           onClose={() => setRemarkModeVisible(false)}
           remarkoptions={remarkoptions}
-          setRemarkValue={val => {
+          setRemarkValue={(val: string) => {
             setRemarkValue(val);
             setShowModeText(true);
           }}
-          setIsInput={val => {
+          setIsInput={(val: boolean) => {
             setIsInput(val);
             setShowModeText(true);
           }}
@@ -370,4 +370,4 @@ function DoubleConfirm(props) {
   );
 }
 
-export const doubleConfirmFunc = props => functionWrap(DoubleConfirm, props);
+export const doubleConfirmFunc = (props: Parameters<typeof DoubleConfirm>[0]) => functionWrap(DoubleConfirm, props);

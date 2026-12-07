@@ -3,7 +3,7 @@ import cx from 'classnames';
 import { find } from 'lodash';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import autoSize from 'ming-ui/components/AutoSize';
 import { CommonDisplay, OptionsWrap, OptionWrap } from '../../styled';
 import { getAdvanceSetting, getItemOptionWidth, getOptions } from '../../util/setting';
@@ -55,7 +55,7 @@ function MultiSelect({ data, fromType }: { data: import('src/utils/controlTypes'
             </Fragment>
           )}
         </div>
-        <i className="icon-expand_more"></i>
+        <Icon icon="expand_more" />
       </MultiSelectDrop>
     );
   }

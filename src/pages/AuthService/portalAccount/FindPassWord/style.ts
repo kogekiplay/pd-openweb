@@ -11,7 +11,8 @@ export const Wrap = styled.div`
   overflow-y: auto;
   box-sizing: border-box;
   &.isCenter {
-    padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+      env(safe-area-inset-left, 0px);
   }
   .backImageUrl {
     background-color: var(--color-border-secondary);
@@ -113,7 +114,8 @@ export const WrapCon = styled.div`
     width: 95%;
     min-width: 95%;
     height: auto;
-    padding: calc(48px + env(safe-area-inset-top, 0px)) var(--space-6) calc(48px + env(safe-area-inset-bottom, 0px));
+    padding: calc(48px + env(safe-area-inset-top, 0px)) max(var(--space-6), env(safe-area-inset-right, 0px))
+      calc(48px + env(safe-area-inset-bottom, 0px)) max(var(--space-6), env(safe-area-inset-left, 0px));
     margin: auto;
     .messageConBox {
       margin: 0 auto;

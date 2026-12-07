@@ -56,16 +56,25 @@ const CONTROLS = [
   },
 ];
 
-function WaterMarkSettingDialog(props) {
+type WaterMarkProps = {
+  enabledWatermarkTxt?: string | undefined;
+  visible: boolean;
+  onClose: () => void;
+  enabledWatermark: boolean;
+  updateEnabledWatermark: (enabled: boolean) => void;
+};
+type TagTextareaRef = { insertColumnTag: (controlId: string) => void };
+
+function WaterMarkSettingDialog(props: WaterMarkProps) {
   const { enabledWatermarkTxt = '', visible, onClose, enabledWatermark, updateEnabledWatermark } = props;
 
   const [value, setValue] = useState(enabledWatermarkTxt);
   const [selectVisible, setSelectVisible] = useState(false);
-  const $tagTextarea = useRef(null);
+  const $tagTextarea = useRef<TagTextareaRef | null>(null);
   const [requestLoading, setRequestLoading] = useState(false);
 
   const onClick = (item: { controlId: string; controlName: string }) => {
-    $tagTextarea.current.insertColumnTag(item.controlId);
+    $tagTextarea.current!.insertColumnTag(item.controlId);
   };
 
   const handleOk = () => {
@@ -157,10 +166,10 @@ function WaterMarkSettingDialog(props) {
             defaultValue={value}
             placeholder={_l('姓名+手机或邮箱')}
             maxHeight={140}
-            getRef={tagTextarea => {
+            getRef={(tagTextarea: TagTextareaRef | null) => {
               $tagTextarea.current = tagTextarea;
             }}
-            renderTag={id => {
+            renderTag={(id: string) => {
               const originControl = _.find(CONTROLS, item => item.controlId === id);
               const controlName = _.get(originControl, 'controlName');
               return (
@@ -169,7 +178,7 @@ function WaterMarkSettingDialog(props) {
                 </Tooltip>
               );
             }}
-            onChange={(err, value) => {
+            onChange={(err: unknown, value: string) => {
               if (!err) {
                 setValue(value);
               }

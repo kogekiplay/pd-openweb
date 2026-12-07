@@ -9,6 +9,8 @@ import { getUnUniqName } from 'src/utils/common';
 import type { FormControl } from 'src/utils/controlTypes';
 import AddFields from '../CustomEvent/CustomAction/AddFields';
 
+type CustomReferenceItem = { name?: string | undefined; cid?: string | undefined; [field: string]: any };
+
 const CustomReferenceWrap = styled.div`
   display: flex;
   flex-direction: column;
@@ -77,7 +79,7 @@ const CustomReferenceWrap = styled.div`
   }
 `;
 
-export default function CustomReference(props) {
+export default function CustomReference(props: { allControls?: FormControl[]; reference?: CustomReferenceItem[]; className?: string | undefined; [prop: string]: any }) {
   const {
     data = {},
     allControls = [],
@@ -87,9 +89,9 @@ export default function CustomReference(props) {
     customButton,
     onEnvValueClick = _.noop,
     onAddReference = _.noop,
-  }: { allControls: FormControl[]; [key: string]: any } = props;
+  }: { allControls?: FormControl[]; reference?: CustomReferenceItem[]; [key: string]: any } = props;
   const showEnvIcon = typeof envValueAvailable !== 'undefined';
-  const [errors, setErrors] = useState([]);
+  const [errors, setErrors] = useState<(string | undefined)[]>([]);
 
   const referenceControls = _.uniqBy([...allControls, ...SYSTEM_CONTROL, ...WORKFLOW_SYSTEM_CONTROL], 'controlId');
   const selectControls = referenceControls.filter(i => {
@@ -112,7 +114,7 @@ export default function CustomReference(props) {
             <input
               name="customWidgetCustomReference"
               autoComplete="off"
-              className={cx('fieldName', { error: _.includes(errors, [item.cid]) })}
+              className={cx('fieldName', { error: _.includes(errors, [item.cid] as unknown as string) })}
               value={item.name}
               onChange={e => {
                 handleChange(reference.map((i, idx) => (idx === index ? { ...i, name: e.target.value } : i)));
@@ -147,7 +149,7 @@ export default function CustomReference(props) {
       <div className="flexRow">
         <AddFields
           showSys={true}
-          handleClick={value => {
+          handleClick={(value: any) => {
             /* 原先不是自定义组件时回调什么都不返回：下一轮 total 就是 undefined，被参数默认值 total = [] 接成空数组 ——
                前面累加的引用全丢了，只剩最后一个非自定义控件之后的那些，下面按它去重起的别名就可能重名。 */
             const totalReference = allControls.reduce((total, cur) => {

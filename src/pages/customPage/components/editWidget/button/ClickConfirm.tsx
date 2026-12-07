@@ -5,6 +5,8 @@ import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import DoubleConfirmDialog from './DoubleConfirmDialog';
 
+type ClickConfirmConfig = { clickType?: number; confirmMsg?: string; sureName?: string; cancelName?: string };
+
 const FilterTextCon = styled.div`
   width: 100%;
   background: var(--color-background-input);
@@ -57,9 +59,9 @@ const FilterTextCon = styled.div`
   }
 `;
 
-export default function ClickConfirm(props) {
+export default function ClickConfirm(props: { config?: ClickConfirmConfig; [prop: string]: any }) {
   const { config, btnSetting, setBtnSetting } = props;
-  const { clickType, confirmMsg, sureName, cancelName } = _.isObject(config) ? config : {};
+  const { clickType, confirmMsg, sureName, cancelName } = (_.isObject(config) ? config : {}) as ClickConfirmConfig;
   const [visible, setVisible] = useState(false);
   return (
     <Fragment>
@@ -118,7 +120,7 @@ export default function ClickConfirm(props) {
             confirmMsg,
             sureName,
             cancelName,
-          }}
+          } as NonNullable<import('react').ComponentProps<typeof DoubleConfirmDialog>['doubleConfirm']>}
           setValue={data => {
             const { doubleConfirm = {}, showDoubleConfirmDialog } = data;
             setBtnSetting({

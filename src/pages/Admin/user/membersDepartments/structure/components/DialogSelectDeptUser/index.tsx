@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import _ from 'lodash';
-import { Dialog, LoadDiv, ScrollView } from 'ming-ui';
+import { Dialog, Icon, LoadDiv, ScrollView } from 'ming-ui';
 import Checkbox from 'ming-ui/components/Checkbox';
 import FunctionWrap from 'ming-ui/components/FunctionWrap';
 import departmentController from 'src/api/department';
@@ -124,7 +124,7 @@ export default class SelectDeptUser extends Component<Props, State> {
           {!loading && _.isEmpty(dataList) ? (
             <div className="selectDepartmentUserContent emptyUserWrap flexColumn justifyContentCenter alignItemsCenter">
               <div className="iconWrap">
-                <i className="icon-Empty_data" />
+                <Icon icon="Empty_data" />
               </div>
               <div className="mTop10 textSecondary">{_.trim(keywords) ? _l('无搜索结果') : _l('暂无成员')}</div>
             </div>

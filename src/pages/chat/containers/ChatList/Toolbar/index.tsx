@@ -9,7 +9,6 @@ import * as actions from 'src/pages/chat/redux/actions';
 import launchGlobalSearch from 'src/pages/PageHeader/components/GlobalSearch/launch';
 import type { RootState } from 'src/redux/types';
 import { getAppFeaturesVisible } from 'src/utils/common';
-import errorIcon from '../../SessionList/resource/errorIcon.png';
 import Avatar from '../Avatar';
 import RenderAddressBook from './RenderAddressBook';
 
@@ -51,10 +50,10 @@ const Wrap = styled.div`
   }
   .errorIcon {
     position: absolute;
-    right: -2px;
-    bottom: -6px;
-    border-radius: var(--radius-sm);
-    transform: scale(0.5);
+    right: 0;
+    bottom: 0;
+    border-radius: 50%;
+    line-height: 1;
     background: var(--color-background-card);
   }
 `;
@@ -135,7 +134,7 @@ const Toolbar = (props: ToolbarInjectedProps) => {
           >
             <div className={cx('iconWrap', { active: sessionListVisible })}>
               <Icon className="Font22 textSecondary" icon={sessionListVisible ? 'chat-full' : 'chat-line'} />
-              {socketState === 2 && !sessionListVisible && <img src={errorIcon} className="errorIcon" />}
+              {socketState === 2 && !sessionListVisible && <Icon icon="error1" className="errorIcon textError Font14" />}
             </div>
           </Tooltip>
           {isShowToolName && <div className="Font12 textSecondary">{_l('消息')}</div>}

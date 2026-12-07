@@ -8,13 +8,15 @@ import { getUrlByBucketName } from '../../utils';
 import mainTpl from './tpl/main.html';
 import './style.less';
 
+type UploadNewVersionArgs = [item: UploadNewVersionFields['item'], file: UploadNewVersionFields['file'], callback?: UploadNewVersionFields['callback']];
+
 /** 知识中心「上传新版本」弹层。上传由调用方驱动：进度走 setProcess、传完调 uploaded，这里只管确认和提交 */
 interface UploadNewVersionFields {
   /** 要追加版本的那个知识节点 */
   item: { id: string };
   /** plupload 的文件对象 */
   file: { name: string; size?: number; getNative: () => Blob };
-  callback?: (data: ApiPayload) => void;
+  callback?: ((data: ApiPayload) => void) | undefined;
   /** 扩展名（小写、不带点）；文件名里没有点时为 undefined */
   ext?: string;
   name: string;
@@ -32,7 +34,7 @@ interface UploadNewVersionFields {
   $newVersionFileDetail: JQuery;
 }
 
-function UploadNewVersion(this: UploadNewVersionInstance, item, file, callback) {
+function UploadNewVersion(this: UploadNewVersionInstance, item: UploadNewVersionArgs[0], file: UploadNewVersionArgs[1], callback?: UploadNewVersionArgs[2]) {
   var NV = this;
   NV.item = item;
   NV.file = file;
@@ -95,7 +97,7 @@ const uploadNewVersionMethods = defineMethods<UploadNewVersionFields>()({
       NV.$newVersionFileName.val(NV.name);
     }, 20);
   },
-  uploaded: function (qiniuInfo) {
+  uploaded: function (qiniuInfo: { bucket: string; key: string }) {
     let server = getUrlByBucketName(qiniuInfo.bucket);
     this.filePath = server + qiniuInfo.key;
     this.hideProcess();
@@ -135,7 +137,7 @@ const uploadNewVersionMethods = defineMethods<UploadNewVersionFields>()({
       });
     return undefined;
   },
-  setProcess: function (percent) {
+  setProcess: function (percent: number) {
     var NV = this;
     NV.$processContent.css({ width: percent + '%' });
     NV.$processPercent.text(Math.ceil(percent) + '%');
@@ -180,7 +182,7 @@ const uploadNewVersionMethods = defineMethods<UploadNewVersionFields>()({
 
     NV.$thumbnail.append(img).show();
   },
-  validate: function (str) {
+  validate: function (str: string) {
     var illegalChars = /[/\\:*?"<>|]/g;
     var valid = illegalChars.test(str);
     if (valid) {
@@ -195,8 +197,8 @@ const uploadNewVersionMethods = defineMethods<UploadNewVersionFields>()({
 UploadNewVersion.prototype = uploadNewVersionMethods;
 type UploadNewVersionInstance = UploadNewVersionFields & typeof uploadNewVersionMethods;
 
-export default function (item, file, callback) {
-  var uploadNewVersion = new UploadNewVersion(item, file, callback);
+export default function (item: UploadNewVersionArgs[0], file: UploadNewVersionArgs[1] | undefined, callback?: UploadNewVersionArgs[2]) {
+  var uploadNewVersion = new (UploadNewVersion as unknown as new (...args: UploadNewVersionArgs) => UploadNewVersionInstance)(item, file!, callback);
   return uploadNewVersion;
 }
 // });

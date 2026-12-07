@@ -27,7 +27,23 @@ const OperateWrap = styled(Menu)`
   }
 `;
 
-export default function OperateList(props) {
+type QuotedControl = { appId: string; appName: string; [key: string]: unknown };
+type ControlsByApp = Record<string, { appId: string; appName: string; data: QuotedControl[] }>;
+type OperateListProps = {
+  status?: number | undefined;
+  index: number;
+  projectId: string;
+  appId: string;
+  name: string;
+  collectionId: string;
+  colorful?: boolean | undefined;
+  enableScore?: boolean | undefined;
+  options?: any[];
+  items?: any[];
+  updateList?: (items: any[]) => void;
+};
+
+export default function OperateList(props: OperateListProps) {
   const {
     status,
     index,
@@ -44,10 +60,10 @@ export default function OperateList(props) {
   const [popupVisible, setPopupVisible] = useState(false);
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
   const [showOtherWorksheet, setShowOtherWorksheet] = useState(false);
-  const [controls, setControls] = useState([]);
-  const [dataInfo, setDataInfo] = useState({});
+  const [controls, setControls] = useState<QuotedControl[]>([]);
+  const [dataInfo, setDataInfo] = useState<ControlsByApp>({});
 
-  const onDelete = async collectionId => {
+  const onDelete = async (collectionId: string) => {
     const res = await worksheetAjax.getQuoteControlsById({ collectionId });
     const { code, msg, data = [] } = res;
 
@@ -74,12 +90,12 @@ export default function OperateList(props) {
         },
       });
     } else {
-      const obj = {};
-      data.forEach(item => {
+      const obj: ControlsByApp = {};
+      data.forEach((item: QuotedControl) => {
         if (!obj[item.appId]) {
-          obj[item.appId] = { appId: item.appId, appName: item.appName, data: [].concat(item) };
+          obj[item.appId] = { appId: item.appId, appName: item.appName, data: ([] as QuotedControl[]).concat(item) };
         } else {
-          obj[item.appId].data.push(item);
+          obj[item.appId]!.data.push(item);
         }
       });
       setDataInfo(obj);
@@ -102,7 +118,7 @@ export default function OperateList(props) {
   };
 
   // 移动至其他应用
-  const removeOtherApp = selectedAppId => {
+  const removeOtherApp = (selectedAppId: string) => {
     worksheetAjax.updateOptionsCollectionAppId({ appId: selectedAppId, collectionId }).then(res => {
       if (res && selectedAppId !== appId) {
         const nextItems = update(items, { $splice: [[index, 1]] });
@@ -149,7 +165,7 @@ export default function OperateList(props) {
           },
         }}
         popup={
-          <OperateWrap className="optWrap" onClick={e => e.stopPropagation()}>
+          <OperateWrap className="optWrap" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
             <MenuItem icon={<Icon icon="content-copy" className="Font16" />} onClick={handleCopy}>
               {_l('复制')}
             </MenuItem>
@@ -195,7 +211,7 @@ export default function OperateList(props) {
         <Icon
           icon="more_horiz"
           className="textTertiary hoverColorPrimary Font16 pointer mLeft16"
-          onClick={e => e.stopPropagation()}
+          onClick={(e: React.MouseEvent) => e.stopPropagation()}
         />
       </Trigger>
 

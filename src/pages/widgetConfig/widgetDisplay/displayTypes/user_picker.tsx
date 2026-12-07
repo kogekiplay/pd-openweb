@@ -1,9 +1,10 @@
+import { Icon } from 'ming-ui';
 import { CircleAdd } from '../../styled';
 
 export default function UserPicker(props: { displayRow?: boolean }) {
   return (
     <CircleAdd displayRow={props.displayRow}>
-      <i className="icon-add"></i>
+      <Icon icon="add" />
     </CircleAdd>
   );
 }

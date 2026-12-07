@@ -14,22 +14,35 @@ import PercentSlider from './components/PercentSlider';
 import SideBar from './components/SideBar';
 import './index.less';
 
-const KnowledgeSearch = ({ knowledgeDetail, onClose }) => {
+type SearchParams = Parameters<typeof knowledgeAjax.getKnowledgeBaseSearch>[0] & { searchMode?: string };
+type KnowledgeChunk = {
+  chunkId: string;
+  type: keyof typeof CHUNK_TYPE_TEXT;
+  rowId: string;
+  worksheet: {
+    icon?: string;
+    workSheetName?: string;
+    workSheetId: string;
+  };
+  [key: string]: any;
+};
+
+const KnowledgeSearch = ({ knowledgeDetail, onClose }: { knowledgeDetail: { name?: string | undefined }; onClose: () => void }) => {
   const { name: knowledgeName } = knowledgeDetail;
 
   const contentRef = useLinkTargetBlank();
 
   const [hasSearched, setHasSearched] = useState(false);
-  const [chunksList, setChunksList] = useState([]);
+  const [chunksList, setChunksList] = useState<KnowledgeChunk[]>([]);
   const [loading, setLoading] = useState(false);
-  const [params, setParams] = useState({});
+  const [params, setParams] = useState<SearchParams>({});
   const [activeEsc, setActiveEsc] = useState(true);
 
   useEsc(() => {
     onClose();
   }, activeEsc);
 
-  const handleSearch = params => {
+  const handleSearch = (params: SearchParams) => {
     console.log({ params });
     setHasSearched(true);
     setLoading(true);

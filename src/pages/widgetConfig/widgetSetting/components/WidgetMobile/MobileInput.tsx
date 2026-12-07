@@ -1,6 +1,6 @@
 import { Fragment, useEffect } from 'react';
 import _ from 'lodash';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { SettingItem } from '../../../styled';
 import { handleAdvancedSettingChange, updateConfig } from '../../../util/setting';
@@ -48,7 +48,7 @@ export default ({ data, onChange }: {
             placement="bottom"
             title={_l('通过启用设备摄像头实现扫码输入。仅移动app中扫码支持区分条形码、二维码，其他平台扫码不做区分。')}
           >
-            <i className="icon-help textTertiary Font16 pointer"></i>
+            <Icon icon="help" className="textTertiary Font16 pointer" />
           </Tooltip>
         </div>
         {SCAN_CODE_CONFIG.map((i, idx) => {

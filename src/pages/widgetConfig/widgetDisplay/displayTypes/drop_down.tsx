@@ -1,7 +1,7 @@
 import type { FormControl } from 'src/utils/controlTypes';
 import cx from 'classnames';
 import _, { head } from 'lodash';
-import { Steps } from 'ming-ui';
+import { Icon, Steps } from 'ming-ui';
 import { CommonDisplay, OptionWrap } from '../../styled';
 import { getAdvanceSetting, getOptions } from '../../util/setting';
 
@@ -32,7 +32,7 @@ export default function Dropdown({ data }: { data: FormControl }) {
       ) : (
         <span>{hint || _l('请选择')}</span>
       )}
-      <i className="icon-arrow-down-border"></i>
+      <Icon icon="arrow-down-border" />
     </CommonDisplay>
   );
 }

@@ -45,8 +45,16 @@ const AUTH_OPTIONS = [
   { value: 7, text: _l('群发与通知权限') },
 ];
 
-export default class WeiXin extends Component<any, any> {
-  constructor(props) {
+type WeiXinApp = { appId?: string; funcInfo?: number[]; [key: string]: any };
+type WeiXinProps = {
+  authLoading?: boolean | undefined;
+  ref?: React.Ref<HTMLDivElement> | undefined;
+  onBack: () => void;
+  handleBindWeiXin: () => void;
+};
+
+export default class WeiXin extends Component<WeiXinProps, any> {
+  constructor(props: WeiXinProps) {
     super(props);
     Config.setPageTitle(_l('集成 - 微信服务号'));
     this.state = {
@@ -85,7 +93,7 @@ export default class WeiXin extends Component<any, any> {
     });
   }
 
-  handleClick(clickKey: string | undefined, data: Record<string, any> = {}) {
+  handleClick(clickKey: string | undefined, data: WeiXinApp = {}) {
     const { weiXinInfo } = this.state;
 
     if (clickKey === 'view') {
@@ -133,7 +141,7 @@ export default class WeiXin extends Component<any, any> {
           Ajax.cancelBindingWeiXin({ appId: data.appId, projectId: Config.projectId }).then(result => {
             if (result) {
               alert(_l('成功取消绑定'));
-              this.setState({ weiXinInfo: weiXinInfo.filter(item => item.appId !== data.appId), currentAppId: '' });
+              this.setState({ weiXinInfo: weiXinInfo.filter((item: WeiXinApp) => item.appId !== data.appId), currentAppId: '' });
             } else {
               alert(_l('操作失败，请稍候重试！'), 2);
             }
@@ -164,12 +172,12 @@ export default class WeiXin extends Component<any, any> {
 
   renderBindContent() {
     const { weiXinInfo = [], currentAppId } = this.state;
-    const currentWeiXinInfo = weiXinInfo.filter(item => item.appId === currentAppId);
+    const currentWeiXinInfo = weiXinInfo.filter((item: WeiXinApp) => item.appId === currentAppId);
     const CONFIGS = window.platformENV.isPlatform ? PLATFORM_CONFIG_OPTIONS : PRIVATE_CONFIG_OPTIONS;
 
     return (
       <Fragment>
-        {currentWeiXinInfo.map((item: Record<string, any> = {}) => {
+        {currentWeiXinInfo.map((item: WeiXinApp = {}) => {
           return (
             <Fragment key={item.appId}>
               {CONFIGS.map(i => {

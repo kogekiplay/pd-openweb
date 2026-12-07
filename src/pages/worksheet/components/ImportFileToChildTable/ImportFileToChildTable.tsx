@@ -6,7 +6,11 @@ import { Modal } from 'ming-ui';
 import { CHILD_TABLE_ALLOW_IMPORT_CONTROL_TYPES } from 'worksheet/constants/enum';
 import ImportData from './ImportData';
 import PreviewData from './PreviewData';
-import type { FormControl, RecordRow } from 'src/utils/controlTypes';
+import type { FormControl } from 'src/utils/controlTypes';
+
+type SheetCells = any[];
+type ParsedSheet = { name: string; id: string; index: number; [field: string]: any };
+type ParsedRows = { rows: { cells: SheetCells }[] };
 
 const Con = styled.div`
   width: 100%;
@@ -15,12 +19,12 @@ const Con = styled.div`
   flex-direction: column;
 `;
 
-export default function ImportFileToChildTable(props) {
+export default function ImportFileToChildTable(props: { controls?: FormControl[]; [prop: string]: any }) {
   const { maxCount = 1000, dataCount, appId, projectId, worksheetId, controlId, onClose, onAddRows } = props;
   const controls: FormControl[] = (props.controls || []).filter(c => _.includes(CHILD_TABLE_ALLOW_IMPORT_CONTROL_TYPES, c.type));
-  const [sheets, setSheets] = useState([]);
-  const [cellsData, setCellsData] = useState([]);
-  const [excelUrl, setExcelUrl] = useState();
+  const [sheets, setSheets] = useState<{ text: string; value: number }[]>([]);
+  const [cellsData, setCellsData] = useState<SheetCells[]>([]);
+  const [excelUrl, setExcelUrl] = useState<string>();
   const [importDataActiveType, setImportDataActiveType] = useState(0);
   const [step, setStep] = useState('upload');
   const dialogHeight = window.innerHeight - 32 > 600 ? 600 : window.innerHeight - 32;
@@ -48,8 +52,8 @@ export default function ImportFileToChildTable(props) {
             projectId={projectId}
             worksheetId={worksheetId}
             controls={controls}
-            onParseExcel={(data, url) => {
-              setCellsData(data.rows.map((r: RecordRow) => r.cells));
+            onParseExcel={(data: ParsedRows & { sheets: ParsedSheet[] }, url: string) => {
+              setCellsData(data.rows.map(r => r.cells));
               setSheets(
                 data.sheets.map(sheet => ({
                   value: sheet.index,
@@ -62,7 +66,7 @@ export default function ImportFileToChildTable(props) {
 
               setStep('preview');
             }}
-            onParsePaste={data => {
+            onParsePaste={(data: SheetCells[]) => {
               setCellsData(data);
               setStep('preview');
             }}

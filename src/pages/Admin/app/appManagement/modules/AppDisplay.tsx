@@ -14,7 +14,18 @@ const AppDisplayWrap = styled.div`
     display: flex;
     align-items: center;
     justify-content: center;
+    line-height: 0;
     position: relative;
+    > div,
+    > div > div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+    svg {
+      display: block;
+    }
   }
 `;
 
@@ -25,16 +36,22 @@ const MenuWrap = styled(Menu)`
   .iconWrap {
     width: 24px;
     height: 24px;
-    line-height: 24px;
+    line-height: 0;
     border-radius: var(--radius-sm);
     margin-right: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
-    div {
+    > div,
+    > div > div {
       display: flex;
       align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+    svg {
+      display: block;
     }
   }
 `;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widgetConfig/util/setting';
 import { NumberRange } from '../../../styled';
@@ -42,7 +42,7 @@ export default function SubListVerify(props: SubListVerifyProps) {
           <span>
             {_l('限制添加行数')}
             <Tooltip placement="bottom" title={_l('未勾选时，最大支持输入1000行')}>
-              <i className="icon-help tipsIcon textTertiary Font16 pointer"></i>
+              <Icon icon="help" className="tipsIcon textTertiary Font16 pointer" />
             </Tooltip>
           </span>
         </Checkbox>

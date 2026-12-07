@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 
 const SearchWrap = styled.div`
   display: flex;
@@ -33,7 +34,7 @@ export default function SearchInput(props: SearchInputProps) {
 
   return (
     <SearchWrap className={className}>
-      <i className="icon icon-search textTertiary" />
+      <Icon icon="search" className="textTertiary" />
       <input
         name="resignationSearchInput"
         autoComplete="off"

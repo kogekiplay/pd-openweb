@@ -77,9 +77,19 @@ const AppDialog = styled(Dialog)`
           width: 38px;
           min-width: 38px;
           height: 38px;
-          line-height: 24px;
+          line-height: 0;
           border-radius: var(--radius-sm);
           margin-right: var(--space-2);
+          > div,
+          > div > div {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 0;
+          }
+          svg {
+            display: block;
+          }
         }
       }
     }

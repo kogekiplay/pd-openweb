@@ -72,7 +72,31 @@ function getSortType(type: string) {
   return { star: 1, project: 2, personal: 3 }[type];
 }
 
-export default function Groups(props) {
+type AppGroup = { id: string; groupType: number; name: string; icon?: string; isMarked?: boolean };
+type GroupsProps = {
+  loading?: boolean | undefined;
+  activeGroupId?: string | undefined;
+  projectId?: string | undefined;
+  markedGroup: AppGroup[];
+  groups?: AppGroup[] | undefined;
+  activeGroup?: Partial<AppGroup> | undefined;
+  actions: {
+    loadAppAndGroups: (data: any) => void;
+    loadOwnedApps: (data: any) => void;
+    deleteGroup: (data: any) => void;
+    markGroup: (data: any) => void;
+    updateGroupSorts: (data: any, type: string) => void;
+    addGroup: (data: any) => void;
+    editGroup: (data: any) => void;
+    dispatch: (...args: any[]) => void;
+  };
+  dashboardColor?: React.ComponentProps<typeof GroupItem>['dashboardColor'] | string | undefined;
+  projectGroupsLang?: any[] | undefined;
+  myPermissions?: Parameters<typeof hasPermission>[0];
+  [key: string]: any;
+};
+
+export default function Groups(props: GroupsProps) {
   const {
     loading,
     activeGroupId,
@@ -85,12 +109,12 @@ export default function Groups(props) {
     projectGroupsLang = [],
     myPermissions = [],
   } = props;
-  const [sorts, setSorts] = useState({});
+  const [sorts, setSorts] = useState<Record<string, string[]>>({});
   const [isFolded, setIsFolded] = useState(localStorage.getItem('homeGroupsIsFolded') === '1');
-  const [editingGroupId, setIsEditingGroupId] = useState();
+  const [editingGroupId, setIsEditingGroupId] = useState<string>();
   const [addGroupVisible, setAddGroupVisible] = useState<boolean | undefined>();
   const [trashVisible, setTrashVisible] = useState<boolean | undefined>();
-  const editingGroup = _.find(groups, { id: editingGroupId });
+  const editingGroup = (_.find(groups, { id: editingGroupId }) as AppGroup | undefined);
   const list = [
     { name: _l('星标'), type: 'star', groups: markedGroup },
     { name: _l('个人'), type: 'personal', groups: groups.filter(g => g.groupType === 0) },
@@ -164,7 +188,7 @@ export default function Groups(props) {
   }: SortableRenderItemOptions<(typeof list)[number]['groups'][number]> & { listItem: (typeof list)[number] }) => {
     const { id, name, isMarked, groupType } = item;
 
-    const onDelete = (deleteId, groupType) => {
+    const onDelete = (deleteId: string, groupType: number) => {
       Dialog.confirm({
         title: _l('删除分组"%0"', name),
         description: _l('仅删除分组，分组下的应用不会被删除'),
@@ -174,7 +198,7 @@ export default function Groups(props) {
             id: deleteId,
             groupType,
             projectId,
-            cb: err => {
+            cb: (err: unknown) => {
               if (!err) {
                 if (activeGroupId === deleteId) {
                   navigateTo('/app/my', false, true);
@@ -191,7 +215,7 @@ export default function Groups(props) {
       });
     };
 
-    const onMark = markedId => {
+    const onMark = (markedId: string) => {
       actions.markGroup({
         id: markedId,
         isMarked: !isMarked,
@@ -202,7 +226,7 @@ export default function Groups(props) {
 
     return (
       <GroupItem
-        {...props}
+        {...(props as GroupsProps & Pick<React.ComponentProps<typeof GroupItem>, 'dashboardColor'>)}
         {...item}
         className="groupItemWrap"
         name={_.get(projectGroupsLang, `${id}.data[0].value`) || name}
@@ -252,7 +276,7 @@ export default function Groups(props) {
 
             {staticGroupList.map((group, index) =>
               group.key === 'recycle' && !featureType ? null : (
-                <GroupItem key={index} dashboardColor={dashboardColor} itemType="static" {..._.omit(group, 'key')} />
+                <GroupItem key={index} dashboardColor={dashboardColor as React.ComponentProps<typeof GroupItem>['dashboardColor']} itemType="static" {..._.omit(group, 'key')} />
               ),
             )}
 
@@ -300,20 +324,20 @@ export default function Groups(props) {
       )}
       {(editingGroupId || addGroupVisible) && (
         <EditGroup
-          {...props}
+          {...(props as any)}
           hasManageAppAuth={hasManageAppAuth}
           projectId={projectId}
           {...(editingGroup
             ? {
                 name: editingGroup.name,
                 icon: editingGroup.icon,
-                groupType: editingGroup.groupType,
+                groupType: editingGroup!.groupType,
               }
             : {})}
           type={addGroupVisible ? 'add' : 'edit'}
           projectGroupsLan={projectGroupsLang}
           editingGroupId={editingGroupId}
-          onChange={({ name, icon, groupType, langData = [] }: { name?: string; icon?: string; [key: string]: any }) => {
+          onChange={({ name, icon, groupType, langData = [] }: { name: string | undefined; icon: string; groupType: number; langData?: unknown[] }) => {
             if (addGroupVisible) {
               actions.addGroup({
                 projectId,
@@ -321,7 +345,7 @@ export default function Groups(props) {
                 icon,
                 groupType,
                 langData,
-                cb: status => {
+                cb: (status: number) => {
                   if (status === 1) {
                     setAddGroupVisible(false);
                     alert(_l('新建分组成功'));
@@ -344,11 +368,11 @@ export default function Groups(props) {
                 name,
                 icon,
                 groupType,
-                cb: status => {
+                cb: (status: number) => {
                   if (status === 1) {
                     setIsEditingGroupId(undefined);
                     alert(_l('更新成功'));
-                    if (activeGroupId && groupType !== editingGroup.groupType) {
+                    if (activeGroupId && groupType !== editingGroup!.groupType) {
                       navigateTo(`/app/my/group/${projectId}/${groupType}/${editingGroupId}`);
                     }
                   } else {

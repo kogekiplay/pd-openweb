@@ -3632,6 +3632,99 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/utils/recordBoundary.spec.ts` | 20A 性能 · 记录读取边界规格 | 验证轻量模块与旧入口导出的函数身份 | 复核空行过滤、记录链接及关联数量的原有行为 |
 | `src/utils/recordRead.ts` | 20A 性能 · 记录读取轻量模块 | 提取空子表行过滤、新建链接及关联数量读取 | 复核三个函数的运行契约和轻量依赖边界 |
 
+## Wave 21 新增接缝
+
+| 文件 | 目的 | 改造边界 | 复核要点 |
+| --- | --- | --- | --- |
+| `CI/wave21RuntimeBundles.spec.ts` | 21A 性能 · 真实生产资源回归规格 | 从发布构建、HTML 与资源映射核验预算、异步资源及工厂注册 | 复核六入口、五项首载预算、业务及交互加载组与工厂去重 |
+| `src/components/AppSandbox/environment/DeletedSourceMessage.tsx` | 21C · 沙盒状态文字暗色适配 | 已删除或未开启状态使用警告文本令牌 | 复核状态文字在明暗主题下的对比度 |
+| `src/ming-ui/functions/addFriendConfirm/css/style.css` | 21C · 加好友确认输入框焦点反馈 | 为确认输入框补齐键盘焦点边框和外环 | 复核键盘 Tab、鼠标点击及深浅主题 |
+| `src/ming-ui/functions/captcha/index.less` | 21C · 验证码输入框焦点反馈 | 使用公共焦点边框和外环令牌 | 复核键盘焦点可辨识及验证码输入 |
+| `src/pages/Admin/app/globalVariable/components/SelectGlobalVarDialog.tsx` | 21A Strict 消债 | 以可擦除类型标注全局变量选择项、搜索及确认回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/components/BalanceManage/index.tsx` | 21A Strict 消债 | 以可擦除类型标注余额展示与刷新回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/components/OrgNameMultipleLanguages.tsx` | 21A Strict 消债 | 以可擦除类型标注组织名称多语言值及保存参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/components/PageTableCon/index.less` | 21D · 管理后台表格动态视口 | 表格高度增加 dvh 覆盖，保留原高度回退 | 复核地址栏变化与表格内容滚动 |
+| `src/pages/Admin/homePage/paySuccess.less` | 21D · 清理支付成功旧样式（删除） | 删除无引用的支付成功弹窗样式文件 | 复核支付回执及当前支付成功弹窗样式 |
+| `src/pages/Admin/integration/systemServices/cloudPrint/index.tsx` | 21A Strict 消债 | 以可擦除类型标注云打印配置与设备表单 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/integration/thirdpartyApp/components/UseScope.tsx` | 21A Strict 消债 | 以可擦除类型标注应用授权范围及选择回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/organization/roleAuth/createEditRole/index.tsx` | 21A Strict 消债 | 以可擦除类型标注角色编辑表单、权限及部门数据 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/pay/Merchant/index.tsx` | 21A Strict 消债 | 以可擦除类型标注商户信息、表单状态和结算字段 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/security/data/WaterMarkSettingDialog.tsx` | 21A Strict 消债 | 以可擦除类型标注水印配置项与保存参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/security/data/encryptRules/EncryptFieldList.wave21.spec.ts` | 21B 稳定性十五期 · 加密工作表筛选规格 | 用真实组件与受控回包覆盖新旧应用切换、清空、卸载和聚焦重查 | 复核仅当前应用可写回，保留全部工作表项 |
+| `src/pages/Admin/user/groupDept/MemberList.wave21.spec.ts` | 21B 稳定性十五期 · 群组成员查询规格 | 在严格拒绝模式下覆盖查询失败、重试和跨页回包 | 复核保留旧列表且仅当前页结算加载态 |
+| `src/pages/Admin/user/membersDepartments/structure/components/BatchResign.tsx` | 21A Strict 消债 | 以可擦除类型标注批量离职名单及处理结果 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppHomepage/AppCenter/components/AppList.tsx` | 21A Strict 消债 | 以可擦除类型标注应用列表、操作回调及新建应用 ID | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppHomepage/components/CopyApp/index.tsx` | 21A Strict 消债 | 以可擦除类型标注复制应用的选项、进度和关闭回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/Aggregation/components/ChooseControlsForAggregation.tsx` | 21A Strict 消债 | 以可擦除类型标注聚合字段列表和选值回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/Aggregation/components/Item/style.ts` | 21C · 聚合配置状态色 | 未运行与运行态采用语义表面、主色及对应文字 | 复核两种状态在明暗主题下的对比度 |
+| `src/pages/AppSettings/components/AllOptionList/OperateList.tsx` | 21A Strict 消债 | 以可擦除类型标注选项集操作、状态和回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/Knowledge/components/KnowledgeDetail/components/KnowledgeSearch/index.tsx` | 21A Strict 消债 | 以可擦除类型标注知识库搜索结果和筛选条件 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/ControlContent.tsx` | 21A Strict 消债 | 以可擦除类型标注多语言控件内容及更新参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AuthService/login/BtnList.tsx` | 21A Strict 消债 | 以可擦除类型标注登录入口参数和按钮事件 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/FormExtend/PayConfig/FilterViewRange.tsx` | 21B Strict 消债 | 以可擦除类型标注工作表视图范围、选项与容器引用 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/FormExtend/PublicWorksheetConfig/PublicConfig/WeChatSettings.tsx` | 21B Strict 消债 | 以可擦除类型标注微信字段映射、下拉选项与控件回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Mobile/Enterprise/index.wave21.spec.ts` | 21B 稳定性十五期 · 企业名片规格 | 覆盖空回包、空用户、拒绝、重试及缺省部门职位 | 复核加载结束与正常用户名片渲染 |
+| `src/pages/Mobile/RecordList/QuickFilter/Inputs/OptionsList.tsx` | 21B Strict 消债 | 以可擦除类型标注选项筛选值、多选回调和去重输入 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Mobile/RecordList/View/BoardView/GroupBoard/index.tsx` | 21B Strict 消债 | 以可擦除类型标注移动看板分组、记录项及滚动引用 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Mobile/components/SelectJob/index.wave21.spec.ts` | 21B 稳定性十五期 · 职位分页规格 | 用受控分页覆盖同页并发、新关键词抢占和失败重试 | 复核同页只发一次且旧搜索结果不写回 |
+| `src/pages/PageHeader/components/PortalUserSet/PortalMessage.wave21.spec.ts` | 21B 稳定性十五期 · 门户消息角标规格 | 覆盖零值、会话移除、实时更新与卸载后的首查回包 | 复核角标清零且迟到回包不写入 |
+| `src/pages/Role/PortalCon/tabCon/UserCon/User/Header.tsx` | 21A Strict 消债 | 以可擦除类型标注门户用户计数、操作及表头接点 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Role/PortalCon/tabCon/portalComponent/style.ts` | 21D · 门户栏占位样式清理 | 移除旧 MS 占位符规则，保留通用占位样式 | 复核门户栏输入框的占位文字 |
+| `src/pages/Statistics/components/ChartSetting/components/Accumulate.tsx` | 21B Strict 消债 | 以可擦除类型标注统计累计配置、选项与显示回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Statistics/index.tsx` | 21B 稳定性十五期 · 统计首载清理 | 挂载时保存首载定时器，卸载时清除并沿用请求取消 | 复核提前卸载无网络请求，正常挂载只首载一次 |
+| `src/pages/Statistics/index.wave21.spec.ts` | 21B 稳定性十五期 · 统计首载规格 | 用受控时钟执行真实组件挂载与卸载 | 复核 250 ms 内卸载为零定时器和零请求，已发请求仍可取消 |
+| `src/pages/chat/containers/SessionListDrawer/index.tsx` | 21C · 会话列表错误图标 | 错误态改用公共语义图标与文本色，复用原刷新操作 | 复核图标、明暗对比及点击重载 |
+| `src/pages/customPage/components/WidgetContent/Tools/ContainerSetting.tsx` | 21B Strict 消债 | 以可擦除类型标注自定义页面容器页签、名称及点击事件 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/customPage/components/editWidget/button/ClickConfirm.tsx` | 21B Strict 消债 | 以可擦除类型标注按钮二次确认配置和弹窗参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/customPage/components/editWidget/filter/index.tsx` | 21B Strict 消债 | 以可擦除类型标注页面筛选数据结构和更新参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/feed/components/post/postList/postList.css` | 21D · 动态列表搜索旧样式清理 | 移除旧浏览器专用清除按钮规则 | 复核关键词录入和清空交互 |
+| `src/pages/globalSearch/components/OrgSelect.less` | 21D · 全局搜索组织选择占位文本 | 旧浏览器占位选择器统一为标准 ::placeholder | 复核当前浏览器的占位文本颜色 |
+| `src/pages/globalSearch/components/selectApp/index.less` | 21C · 全局搜索应用筛选图标居中与占位清理 | `.imgCon` 改用 inline-flex 居中并收口 `line-height: 0` 与 `svg` 零偏移，废弃占位前缀收敛为标准 `::placeholder` | 复核全局搜索按应用下拉列表内图标居中与搜索框占位文本 |
+| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/components/PublishSetDialog.tsx` | 21A Strict 消债 | 以可擦除类型标注集成任务的发布选项和保存参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/integration/dataIntegration/connector/components/AddConnector/index.tsx` | 21D · 新建数据连接动态视口 | 按两类容器提供 dvh 高度并保留原高度回退 | 复核地址栏伸缩时连接内容与底部操作可达 |
+| `src/pages/invoice/InvoiceApply/Apply.tsx` | 21A Strict 消债 | 以可擦除类型标注发票申请表单与提交接点 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/invoice/InvoiceConfirm/Confirm.tsx` | 21A Strict 消债 | 以可擦除类型标注发票确认状态和回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/kc/common/AttachmentsPreview/previewHeader/previewHeader.tsx` | 21B 稳定性十五期 · 附件分享动态加载 | 捕获加载失败并提示，使用附件选择序号和当前对象校验回包 | 复核 KC、COMMON、QINIU 参数及切换附件后旧回包 |
+| `src/pages/kc/common/AttachmentsPreview/previewHeader/previewHeader.wave21.spec.ts` | 21B 稳定性十五期 · 附件分享规格 | 运行真实分享入口并控制模块拒绝、重试及切换顺序 | 复核三类附件参数和卸载后不打开分享 |
+| `src/pages/kc/components/kcUploadNewVersion/kcUploadNewVersion.tsx` | 21B Strict 消债 | 以可擦除类型标注知识附件上传对象、进度与构造签名 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/task/containers/taskGantt/containers/folderToolbar/folderToolbar.less` | 21C · 任务甘特工具栏激活态 | 使用主色文本、半透明主色表面和主色边框 | 复核激活与常态区分及主题对比度 |
+| `src/pages/widgetConfig/widgetSetting/components/ApiSearchConfig/SearchMapping.tsx` | 21B Strict 消债 | 以可擦除类型标注API 查询的响应字段与映射回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/ApiSearchConfig/SearchParams.tsx` | 21B Strict 消债 | 以可擦除类型标注API 查询的请求字段树、参数索引与配置项 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/PromptError.tsx` | 21B Strict 消债 | 以可擦除类型标注错误提示动作的字段项与选择回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/CustomWidget/AddCustomDialog.tsx` | 21B Strict 消债 | 以可擦除类型标注自定义字段保存模式、配置与确认回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/CustomWidget/CustomReference.tsx` | 21B Strict 消债 | 以可擦除类型标注自定义字段引用项、变量名和错误状态 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/ControlPreview.tsx` | 21B Strict 消债 | 以可擦除类型标注AI 控件预览参数及字段回查 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/OptionList/AssignValue.tsx` | 21B Strict 消债 | 以可擦除类型标注选项分值数据、编辑状态和保存边界 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/SelectDataSource.tsx` | 21B Strict 消债 | 以可擦除类型标注数据源选择的应用、工作表与视图参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/autoId/AutoNumberConfig.tsx` | 21B Strict 消债 | 以可擦除类型标注自动编号输入、展示和缓存标记 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/relateSheet/SearchConfig.tsx` | 21B Strict 消债 | 以可擦除类型标注关联查询的可搜索字段、排序回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/relateSheet/selectConfig/relateSearchConfig.tsx` | 21B Strict 消债 | 以可擦除类型标注关联查找的视图与筛选条件 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetSetting/components/sublist/SubControlConfig.tsx` | 21B Strict 消债 | 以可擦除类型标注子表控件及查询配置回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowSettings/Detail/Start/SubProcess.tsx` | 21A Strict 消债 | 以可擦除类型标注子流程触发配置、工作表选项和回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowSettings/Detail/Start/UserAndDepartment.tsx` | 21A Strict 消债 | 以可擦除类型标注流程发起人的人员、部门与保存参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowSettings/Detail/Start/WorksheetContent.tsx` | 21A Strict 消债 | 以可擦除类型标注流程触发的工作表内容及选择参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/Deadline/index.tsx` | 21A Strict 消债 | 以可擦除类型标注流程截止时间配置与控件类型 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/EmailApproval/index.tsx` | 21A Strict 消债 | 以可擦除类型标注邮件审批配置、选项及回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/JSONAnalysis/index.tsx` | 21A Strict 消债 | 以可擦除类型标注JSON 解析配置和字段结果 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/LoopProcessParameters/index.tsx` | 21A Strict 消债 | 以可擦除类型标注循环子流程入参及绑定项 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/ProcessVariables/index.less` | 21D · 流程参数占位样式 | 旧浏览器选择器收敛为标准 ::placeholder | 复核流程参数输入框的占位色 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/VectorKnowledge/index.tsx` | 21A Strict 消债 | 以可擦除类型标注向量知识库查询和选项配置 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/components/ExecDialog/StepHeader.tsx` | 21A Strict 消债 | 以可擦除类型标注流程执行步骤标题及操作入口参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/components/Search/index.less` | 21D · 流程搜索占位样式 | 以标准选择器统一占位文字尺寸和颜色 | 复核搜索占位样式与输入状态 |
+| `src/pages/worksheet/common/ViewConfig/components/urlParams/index.tsx` | 21D · 视图地址参数占位样式 | 以标准占位选择器保留语义文本色 | 复核地址参数编辑区的占位文案 |
+| `src/pages/worksheet/components/CellControls/OptionSteps.tsx` | 21B Strict 消债 | 以可擦除类型标注步骤选项、键盘处理和组件引用 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/components/ImportFileToChildTable/ImportFileToChildTable.tsx` | 21B Strict 消债 | 以可擦除类型标注子表导入的工作簿、表页及单元格数据 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/components/Share/Validity.tsx` | 21B Strict 消债 | 以可擦除类型标注分享有效期、截止时间及日期回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/components/WorksheetRecordLog/WorksheetRecordLogDialog.less` | 21C · 记录日志弹窗表面 | 日志弹窗背景使用卡片表面令牌 | 复核浅色、深色弹窗及内容反差 |
+| `src/pages/worksheet/pages/WorksheetRowLand/WorksheetRowLand.wave21.spec.ts` | 21B 稳定性十五期 · 记录深链规格 | 覆盖换路由、回包乱序、直达入口、迟到拒绝及卸载 | 复核只导航到当前记录且保留查询串 |
+| `src/pages/worksheet/styled/index.ts` | 21C · 工作表公共按钮焦点反馈 | 键盘焦点使用共享外环令牌 | 复核键盘操作时按钮焦点与明暗对比 |
+| `src/pages/worksheet/views/GalleryView/components/GalleryCard.tsx` | 21B Strict 消债 | 以可擦除类型标注画廊记录卡片的更新、删除及复制回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/views/HierarchyVerticalView/components/VertricalTreeNode.tsx` | 21B Strict 消债 | 以可擦除类型标注混合和纵向层级共同使用的节点数据及子节点参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/views/components/SelectFieldForStartOrEnd.tsx` | 21B Strict 消债 | 以可擦除类型标注日历与甘特共用的起止字段配置、时间组和保存回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/views/components/configureHierarchyView.tsx` | 21B Strict 消债 | 以可擦除类型标注层级视图的关联字段、工作表信息和视图更新回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+
+工作台拖拽 P0 沿用 `src/desktopModern/styles/dashboard.less` 的已有接缝。桌面 Bento 卡片移除影响固定定位拖动层的变换，拖动项单独应用表面和阴影。复核卡片内拖动定位、占位和落位排序。
+
 ## 单入口验收与版本回退
 
 1. **Tier 1 验证入口和首屏。** 普通桌面 `/dashboard` 与旧桌面书签最终交付 `index.html`，移动书签跳到 `/mobile/dashboard` 并交付 `mobile.html`。验证默认 `translucent-frost` 的浅色画布 `#edf3f9` 和深色画布 `#0d1117`，同时确认打印和移动宿主清除桌面标记并沿用各自的画布。

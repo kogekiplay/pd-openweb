@@ -23,6 +23,7 @@ const DialogWrap = styled(Dialog)`
 const DialogContent = styled.div`
   font-size: var(--font-sm);
   height: calc(100vh - 150px);
+  height: calc(100dvh - 150px);
   .description {
     width: 100%;
     padding: 10px var(--space-4);

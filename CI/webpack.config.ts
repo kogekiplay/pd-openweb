@@ -44,6 +44,11 @@ const ASSET_CONFIG = {
   },
 };
 const FILE_ICON_PNG = /[\\/]src[\\/]common[\\/]mdcss[\\/]newfileIcons[\\/][^\\/]+\.png(?:\?|$)/;
+const JS_EXTERNAL_PNG = [
+  /[\\/]src[\\/]pages[\\/]Admin[\\/]settings[\\/]images[\\/]customTheme\.png$/,
+  /[\\/]src[\\/]pages[\\/]Mobile[\\/]RecordList[\\/]SheetRows[\\/]assets[\\/]withoutRows\.png$/,
+  /[\\/]src[\\/]pages[\\/]worksheet[\\/]common[\\/]WorkSheetLeft[\\/]assets[\\/](?:chatbot|dashboard|worksheet)\.png$/,
+];
 const CSS_EXTERNAL_RESOURCES = [
   /[\\/]src[\\/]pages[\\/]chat[\\/]containers[\\/]ChatList[\\/]icons[\\/]chat_(?:score|check|uploadhelper|task|dossier|approval|post|knowledge|hr|calendar)\.png$/,
   /[\\/]src[\\/]pages[\\/]chat[\\/]containers[\\/]SessionList[\\/]resource[\\/]nodata\.png$/,
@@ -102,9 +107,14 @@ const getModuleRules = () => {
       test: /\.(woff2|gif|jpg|png|svg|mp3|woff|eot|ttf)(\?[^?]*)?$/,
       oneOf: [
         { test: FILE_ICON_PNG, type: 'asset/resource', generator: ASSET_CONFIG.generator },
+        ...(ENV.isProduction ? [{ test: JS_EXTERNAL_PNG, type: 'asset/resource' as const, generator: ASSET_CONFIG.generator }] : []),
         ...(ENV.isProduction ? [{ test: CSS_EXTERNAL_RESOURCES, type: 'asset/resource' as const, generator: ASSET_CONFIG.generator }] : []),
         { type: 'asset', ...ASSET_CONFIG },
       ],
+    },
+    {
+      test: /[\\/]node_modules[\\/]@rc-component[\\/]util[\\/]es[\\/]index\.js$/,
+      sideEffects: false,
     },
     {
       test: /\.[jt]sx?$/,
@@ -595,6 +605,18 @@ const getPlugins = alonePath => {
   }
   if (ENV.isProduction) {
     const isMobileBuild = alonePath === 'singleExtractModules';
+    plugins.push(
+      new webpack.NormalModuleReplacementPlugin(/^@rc-component\/form$/, (resource: import('webpack').ResolveData) => {
+        if (/[\\/]node_modules[\\/]antd[\\/]es[\\/]form[\\/]context\.js$/.test(resource.contextInfo.issuer)) {
+          resource.request = '@rc-component/form/es/FormContext.js';
+        }
+      }),
+      new webpack.NormalModuleReplacementPlugin(/^@rc-component\/color-picker$/, (resource: import('webpack').ResolveData) => {
+        if (/[\\/]node_modules[\\/]antd[\\/]es[\\/]color-picker[\\/](?:color|util)\.js$/.test(resource.contextInfo.issuer)) {
+          resource.request = '@rc-component/color-picker/es/color.js';
+        }
+      }),
+    );
     plugins.push(new ShareFactoryChunks(isMobileBuild));
     if (isMobileBuild) plugins.push(trackMobileChunkMembership, verifyMobileRouteChunks);
   }

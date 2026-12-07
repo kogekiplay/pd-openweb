@@ -1,6 +1,6 @@
 import React from 'react';
 import _ from 'lodash';
-import { Linkify } from 'ming-ui';
+import { Icon, Linkify } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { browserIsMobile } from 'src/utils/common';
 import { FROM } from '../core/config';
@@ -112,7 +112,7 @@ class WidgetsDesc extends React.Component<WidgetsDescProps, WidgetsDescState> {
           placement="topLeft"
           align={{ offset: [-12, 0] }}
         >
-          <i className="icon-info_outline pointer Font16 textTertiary mLeft3 InlineBlock" />
+          <Icon icon="info_outline" className="pointer Font16 textTertiary mLeft3 InlineBlock" />
         </Tooltip>
       </span>
     );

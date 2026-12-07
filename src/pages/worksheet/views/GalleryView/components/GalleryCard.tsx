@@ -5,7 +5,7 @@ import GalleryItem from '../GalleryItem';
 import { formatGalleryItem, getGalleryItemGroupInfo } from '../utils/formatGalleryItem';
 
 // 连接画廊行数据和通用卡片组件，处理卡片级更新、删除、复制和新增回写。
-const GalleryCard = props => {
+const GalleryCard = (props: Record<string, any>) => {
   const { item, rowKey, currentView, cardWidth, onRecordClick, updateRow, deleteRow, galleryview = {} } = props;
   const { galleryViewCard } = galleryview;
   const { groupsetting } = getAdvanceSetting(currentView);
@@ -24,7 +24,7 @@ const GalleryCard = props => {
         key={`galleryItem-${item.rowid}`}
         {...props}
         data={data}
-        onUpdateFn={(_updated, item) => {
+        onUpdateFn={(_updated: unknown, item: import('src/utils/controlTypes').RecordRow & { group?: any }) => {
           // 修改分组字段后记录归属会变化，需要同步目标分组并从原分组移除。
           if (
             !!item?.group?.key &&
@@ -38,9 +38,9 @@ const GalleryCard = props => {
 
           updateRow(item, rowKey);
         }}
-        onDeleteFn={id => deleteRow(id, rowKey)}
-        onCopySuccess={it => updateRow(it, rowKey)}
-        onAdd={data => updateRow(data, rowKey)}
+        onDeleteFn={(id: string) => deleteRow(id, rowKey)}
+        onCopySuccess={(it: import('src/utils/controlTypes').RecordRow) => updateRow(it, rowKey)}
+        onAdd={(data: import('src/utils/controlTypes').RecordRow) => updateRow(data, rowKey)}
         {...groupInfo}
         galleryViewCard={galleryViewCard}
       />

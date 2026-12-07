@@ -7,6 +7,9 @@ import jobAjax from 'src/api/job.js';
 import './index.less';
 
 export default class SelectJob extends Component<any, any> {
+  private searchId = 0;
+  private inFlight = new Set<string>();
+
   constructor(props) {
     super(props);
     this.state = {
@@ -18,26 +21,40 @@ export default class SelectJob extends Component<any, any> {
   override componentDidMount() {
     this.getData();
   }
+  override componentWillUnmount() {
+    this.searchId++;
+    this.inFlight.clear();
+  }
+
   getData = () => {
     const { projectId } = this.props;
-    let { keywords, pageIndex = 1, jobList = [] } = this.state;
+    const { keywords, pageIndex = 1, jobList = [] } = this.state;
+    const searchId = this.searchId;
+    const requestKey = JSON.stringify([projectId, keywords, pageIndex]);
+    if (this.inFlight.has(requestKey)) return;
+    this.inFlight.add(requestKey);
+    this.setState({ isLoading: true });
     jobAjax
-      .getJobs({
-        projectId,
-        keywords,
-        pageIndex,
-        pageSize: 20,
-      })
+      .getJobs({ projectId, keywords, pageIndex, pageSize: 20 })
       .then(res => {
+        if (searchId !== this.searchId) return;
         this.setState({
           jobList: pageIndex === 1 ? res.list : jobList.concat(res.list),
           pageIndex: pageIndex + 1,
-          isMore: res.list.length >= 20 ? true : false,
+          isMore: res.list.length >= 20,
           isLoading: false,
         });
+      })
+      .catch(() => {
+        if (searchId === this.searchId) this.setState({ isLoading: false });
+      })
+      .finally(() => {
+        if (searchId === this.searchId) this.inFlight.delete(requestKey);
       });
   };
   handleSearch = () => {
+    this.searchId++;
+    this.inFlight.clear();
     this.setState(
       {
         pageIndex: 1,

@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { Dialog } from 'ming-ui';
+import { Dialog, Icon } from 'ming-ui';
 
 const EditShowNameCon = styled.div`
   .title {
@@ -31,7 +31,7 @@ export default function PublishFail(props: {
         {errorMsgList.map((o, index) => {
           return (
             <div key={index} className="mTop16">
-              <i className="icon-report Font18 Red TxtMiddle"></i>{' '}
+              <Icon icon="report" className="Font18 Red TxtMiddle" />{' '}
               <span className="TxtMiddle textSecondary mLeft8 Font14">{o}</span>
             </div>
           );

@@ -3,11 +3,11 @@ import { CHANGE_STATUS, getChangeStatusLabel } from '../constants';
 
 const STATUS_CONFIG = {
   [CHANGE_STATUS.ADDED]: {
-    color: 'var(--color-success)',
+    color: 'var(--color-success-text)',
     backgroundColor: 'var(--color-success-bg)',
   },
   [CHANGE_STATUS.UPDATED]: {
-    color: 'var(--color-warning)',
+    color: 'var(--color-warning-text)',
     backgroundColor: 'var(--color-warning-bg)',
   },
   [CHANGE_STATUS.DELETED]: {

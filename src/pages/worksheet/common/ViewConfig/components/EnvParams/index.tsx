@@ -28,6 +28,9 @@ const Wrap = styled.div`
     &:hover {
       background: var(--color-border-secondary);
     }
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+    }
     font-weight: bold;
     display: inline-block;
     box-sizing: border-box;

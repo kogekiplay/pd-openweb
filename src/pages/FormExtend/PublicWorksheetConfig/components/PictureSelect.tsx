@@ -2,6 +2,7 @@ import React from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 
 const PicList = styled.div`
   margin-top: 10px;
@@ -98,7 +99,7 @@ export default class extends React.Component<any, any> {
                   active: `${md.global.FileStoreConfig.pubHost}/${url}` === coverUrl.split('?')[0],
                 })}
               >
-                <i className="icon icon-hr_ok"></i>
+                <Icon icon="hr_ok" />
               </PicMask>
             </Pic>
           ))}

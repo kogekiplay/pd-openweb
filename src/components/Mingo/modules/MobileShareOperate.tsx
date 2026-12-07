@@ -2,7 +2,7 @@ import { getChatbotShareLink, copyChatbotShareLink } from './chatbotShare';
 import { Fragment, useEffect, useState } from 'react';
 import { isEmpty, isEqual } from 'lodash';
 import styled from 'styled-components';
-import { Checkbox, MobileConfirmPopup } from 'ming-ui';
+import { Checkbox, Icon, MobileConfirmPopup } from 'ming-ui';
 
 const MobileShareOperateWrap = styled.div`
   margin-bottom: -12px;
@@ -144,7 +144,7 @@ const MobileShareOperate = ({
             {_l('取消')}
           </div>
           <div className="basicBtn success" onClick={handleShare}>
-            <i className="icon icon-share Font16 mRight6"></i>
+            <Icon icon="share" className="Font16 mRight6" />
             {_l('分享')}
           </div>
         </RightSection>

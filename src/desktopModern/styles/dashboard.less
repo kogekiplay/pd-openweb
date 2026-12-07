@@ -41,6 +41,7 @@ html[data-pd-desktop='1'] {
         }
       }
 
+      /* 严禁对 Dashboard Bento 卡片加 transform / backdrop-filter，避免破坏内部 SortableList position: fixed 拖动浮层包含块 */
       .sortItem,
       .bulletinBoard,
       .appCollectCard,
@@ -55,8 +56,7 @@ html[data-pd-desktop='1'] {
         box-shadow: var(--pd-shadow-card) !important;
         transition:
           box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo),
-          border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
-          transform var(--pd-duration-fast) var(--pd-ease-out-expo);
+          border-color var(--pd-duration-fast) var(--pd-ease-out-expo);
       }
 
       .sortItem {
@@ -163,6 +163,12 @@ html[data-pd-desktop='1'] {
     background-color: transparent !important;
     background-image: none;
   }
+
+  .collectAppDragItem > div {
+    background: var(--pd-elevated-bg) !important;
+    border-radius: var(--pd-radius-md, var(--radius-md));
+    box-shadow: var(--pd-shadow-card-hover);
+  }
 }
 
 /* 微透皮肤下 Bento 卡片使用高不透明 --pd-frost-surface + 内高光（严禁对卡片挂载 backdrop-filter） */
@@ -226,7 +232,6 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
       .chartCollectCard:hover {
         border-color: var(--pd-border-subtle);
         box-shadow: var(--pd-shadow-card-hover) !important;
-        transform: translateY(-1px);
       }
 
       .cardTitle .viewAll:hover,

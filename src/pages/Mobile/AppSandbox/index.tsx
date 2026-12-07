@@ -205,7 +205,20 @@ export default function MobileAppSandbox() {
               value={keywords}
               onChange={event => setKeywords(event.target.value)}
             />
-            {keywords && <Icon icon="workflow_cancel" onClick={() => setKeywords('')} />}
+            {keywords && (
+              <Icon
+                icon="workflow_cancel"
+                style={{
+                  minWidth: 36,
+                  minHeight: 36,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginRight: -8,
+                }}
+                onClick={() => setKeywords('')}
+              />
+            )}
           </SearchBox>
         </Header>
         <Content>

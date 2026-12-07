@@ -161,23 +161,50 @@ let sortFlag = 0;
 
 const sortTypes = [null, SORT_TYPE.ASC, SORT_TYPE.DESC];
 
-export default function MirrorList(props) {
+type MirrorItem = {
+  id: string;
+  wsName?: string;
+  workSheetIsExist?: boolean;
+  appName?: string;
+  incCount: number;
+  updCount: number;
+  delCount: number;
+  dataSourceId?: string;
+  tableName?: string;
+  errorInfo?: string;
+  creator?: string;
+  createDate?: string;
+};
+type MirrorListProps = {
+  projectId?: string | undefined;
+  className?: string | undefined;
+  flag?: number | boolean | string | undefined;
+};
+type FetchState = {
+  pageNo: number;
+  loading: boolean;
+  noMore: boolean;
+  keyWords: string;
+  sort: { fieldName: string; sortDirection: string | null | undefined };
+};
+
+export default function MirrorList(props: MirrorListProps) {
   const { flag } = props;
-  const [fetchState, setFetchState] = useSetState({
+  const [fetchState, setFetchState] = useSetState<FetchState>({
     pageNo: 0,
     loading: false,
     noMore: false,
     keyWords: '',
     sort: { fieldName: '', sortDirection: null },
   });
-  const [mirrorList, setMirrorList] = useState([]);
+  const [mirrorList, setMirrorList] = useState<MirrorItem[]>([]);
 
   useEffect(() => {
     onFetch(fetchState);
   }, [flag]);
 
   //获取数据源列表
-  const onFetch = param => {
+  const onFetch = (param: FetchState) => {
     if (param.loading) return;
     setFetchState({
       loading: true,
@@ -225,7 +252,7 @@ export default function MirrorList(props) {
     {
       dataIndex: 'sourceTable',
       title: _l('工作表'),
-      render: item => {
+      render: (item: MirrorItem) => {
         return (
           <div className="flexRow alignItemsCenter Hand">
             <span title={item.wsName} className="titleText overflow_ellipsis">
@@ -278,7 +305,7 @@ export default function MirrorList(props) {
           </div>
         );
       },
-      render: item => {
+      render: (item: MirrorItem) => {
         return (
           <div className="flexRow alignItemsCenter pointer">
             <div className="titleIcon SvgIcon Relative flexRow alignItemsCenter">
@@ -295,7 +322,7 @@ export default function MirrorList(props) {
     {
       dataIndex: 'action',
       title: _l('已同步(增/改/删)'),
-      render: item => {
+      render: (item: MirrorItem) => {
         return (
           <div className="textSecondary overflow_ellipsis">
             {item.incCount}/{item.updCount}/{item.delCount}
@@ -306,7 +333,7 @@ export default function MirrorList(props) {
     {
       dataIndex: 'destTable',
       title: _l('数据库表'),
-      render: item => {
+      render: (item: MirrorItem) => {
         return (
           <div className="flexRow alignItemsCenter Hand">
             <Tooltip title={_.get(item, 'dataSourceInfo')}>
@@ -337,7 +364,7 @@ export default function MirrorList(props) {
     {
       dataIndex: 'createTime',
       title: _l('创建人'),
-      render: item => {
+      render: (item: MirrorItem) => {
         return (
           <div className="pRight8">
             <span>{item.creator}</span>
@@ -352,7 +379,7 @@ export default function MirrorList(props) {
       renderTitle: () => {
         return <div style={{ width: 50 }}></div>;
       },
-      render: item => (
+      render: (item: MirrorItem) => (
         <OptionColumn
           id={item.id}
           onDel={cb => {
@@ -413,7 +440,7 @@ export default function MirrorList(props) {
                     {columns.map((item, j) => {
                       return (
                         <div key={`${i}-${j}`} className={`${item.dataIndex} flex flexShrink pLeft5`}>
-                          {item.render ? item.render(sourceItem) : sourceItem[item.dataIndex]}
+                          {item.render ? item.render(sourceItem) : sourceItem[item.dataIndex as keyof MirrorItem]}
                         </div>
                       );
                     })}

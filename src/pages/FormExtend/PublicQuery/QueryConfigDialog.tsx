@@ -8,6 +8,8 @@ import publicWorksheetAjax from 'src/api/publicWorksheet';
 import { WIDGETS_TO_API_TYPE_ENUM, WORKFLOW_SYSTEM_CONTROL } from 'src/pages/widgetConfig/config/widget';
 import { getShowViews } from 'src/pages/worksheet/views/util';
 
+import type { FormControl } from 'src/utils/controlTypes';
+
 const Item = styled.div`
   margin-bottom: var(--space-5);
   .Dropdown {
@@ -77,7 +79,7 @@ const AVAILABLE_TYPES = [
   WIDGETS_TO_API_TYPE_ENUM.CRED,
 ];
 
-export default function QueryConfigDialog(props) {
+export default function QueryConfigDialog(props: Record<string, any>) {
   const [tempQueryInfo, setTempQueryInfo] = useState({});
   const { queryInfo = {}, onClose, onSuccess } = props;
   const { title, queryControlIds = [], viewId, worksheet, exported } = { ...queryInfo, ...tempQueryInfo };
@@ -136,13 +138,13 @@ export default function QueryConfigDialog(props) {
           selectClose={false}
           data={worksheet.template.controls
             .filter(
-              c =>
+              (c: FormControl) =>
                 !_.find(
                   queryControlIds.concat(WORKFLOW_SYSTEM_CONTROL.map(c => c.controlId)),
                   cid => cid === c.controlId,
                 ) && _.includes(AVAILABLE_TYPES, c.type),
             )
-            .map(control => {
+            .map((control: FormControl) => {
               return {
                 text: <span>{control.controlName}</span>,
                 searchText: control.controlName,
@@ -157,13 +159,13 @@ export default function QueryConfigDialog(props) {
           onChange={value => {
             setTempQueryInfo({
               ...tempQueryInfo,
-              queryControlIds: _.uniqBy(queryControlIds.concat(value)),
+              queryControlIds: (_.uniqBy as (values: string[]) => string[])(queryControlIds.concat(value)),
             });
           }}
           renderTitle={() =>
             !!queryControlIds.length && (
               <TagCon>
-                {queryControlIds.map(id => {
+                {queryControlIds.map((id: string) => {
                   const control = _.find(worksheet.template.controls, item => item.controlId === id);
                   return (
                     <li key={id} className={cx('tagItem flexRow', { error: !control })}>
@@ -174,7 +176,7 @@ export default function QueryConfigDialog(props) {
                           e.stopPropagation();
                           setTempQueryInfo({
                             ...tempQueryInfo,
-                            queryControlIds: queryControlIds.filter(cid => cid !== id),
+                            queryControlIds: queryControlIds.filter((cid: string) => cid !== id),
                           });
                         }}
                       >

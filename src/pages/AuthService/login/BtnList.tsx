@@ -34,7 +34,39 @@ const integrationInto: Record<string, { iconClassName: string; text: string }> =
   7: { iconClassName: 'microsoftIcon', text: _l('Microsoft Entra 登录') },
 };
 
-export default function (props) {
+type LoginControls = {
+  openLDAP?: boolean;
+  isOpenSystemLogin?: boolean;
+  isNetwork?: boolean;
+  modeType?: number;
+  hideOther?: boolean;
+  isOpenSso?: boolean;
+  intergrationScanEnabled?: boolean;
+  ldapIcon?: string;
+  ssoName?: string;
+  ldapName?: string;
+  customNameIcon?: { name?: string; iconUrl?: string };
+  projectIntergrationType: number;
+  projectId: string;
+  verifyType?: string;
+  ssoIconUrl?: string;
+  isMobile?: boolean;
+  ssoAppUrl?: string;
+  ssoWebUrl?: string;
+  isLark?: boolean;
+  onChange?: (
+    value: Partial<{
+      modeType: number;
+      verifyType: string;
+      password: string;
+      isCheck: boolean;
+      warnList: unknown[];
+    }>,
+  ) => void;
+  googleSsoSet: Array<{ tpType: number; h5IndexUrl: string; webIndexUrl: string }>;
+};
+
+export default function (props: LoginControls) {
   const {
     openLDAP,
     isOpenSystemLogin,
@@ -126,14 +158,14 @@ export default function (props) {
             location.href = pathCompletion(`/auth/${authPathMap[projectIntergrationType]}?p=${projectId}`);
           } else {
             const request = getRequest();
-            getWorkWeiXinCorpInfoByApp(projectId, request.ReturnUrl);
+            getWorkWeiXinCorpInfoByApp(projectId, request.ReturnUrl as string | undefined);
           }
         }}
       >
-        <i className={`${integrationInto[projectIntergrationType].iconClassName} mRight8`} style={style} />
+        <i className={`${integrationInto[projectIntergrationType]!.iconClassName} mRight8`} style={style} />
         <span className="txt">
           {customNameIcon?.name ||
-            integrationInto[projectIntergrationType === 6 && isLark ? 'lark' : projectIntergrationType].text}
+            integrationInto[projectIntergrationType === 6 && isLark ? 'lark' : projectIntergrationType]!.text}
         </span>
       </a>
     );
@@ -154,7 +186,7 @@ export default function (props) {
             className="loginModeSwitch Hand"
             onClick={() => {
               if (window.isMingDaoApp && verifyType === 'verifyCode') {
-                window.md_js.back({});
+                (window as unknown as Window & { md_js: { back: (options: object) => void } }).md_js.back({});
                 return;
               }
 

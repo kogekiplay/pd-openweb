@@ -10,7 +10,11 @@ import ClickAway from 'ming-ui/components/ClickAway';
 import { getOptionChipStyle } from 'src/utils/optionColor';
 import { FROM } from './enum';
 
-function getOptionStyle(option, cell) {
+type StepOption = { key: string; value: string; color?: string; isDeleted?: boolean; hide?: boolean };
+type StepCell = { options?: StepOption[]; enumDefault2?: number; value?: any; required?: boolean; [field: string]: any };
+interface StepsHandle { handleTableKeyDown(event: KeyboardEvent): void }
+
+function getOptionStyle(option: StepOption, cell: StepCell) {
   // 选项色是用户自选的业务数据，配色交给 getOptionChipStyle（底 = 选的颜色，字色按对比度挑），
   // 见 src/utils/optionColor.ts。
   return cell.enumDefault2 === 1 && option.color ? getOptionChipStyle(option.color) : {};
@@ -45,7 +49,7 @@ const OperateIcon = styled.div`
   cursor: pointer;
 `;
 
-function OptionsSteps(props, ref) {
+function OptionsSteps(props: { cell?: StepCell; [prop: string]: any }, ref: import('react').ForwardedRef<unknown>) {
   const {
     tableType,
     recordId,
@@ -63,10 +67,10 @@ function OptionsSteps(props, ref) {
     updateCell,
     onValidate,
   } = props;
-  const { options, enumDefault2, value } = cell;
-  const cache = useRef({});
-  useImperativeHandle(ref, () => ({
-    handleTableKeyDown(e) {
+  const { options, enumDefault2, value } = cell as StepCell & { options: StepOption[] };
+  const cache = useRef<{ isediting?: boolean | undefined }>({});
+  useImperativeHandle(ref as import('react').ForwardedRef<StepsHandle>, () => ({
+    handleTableKeyDown(e: KeyboardEvent) {
       const selectedIndex = _.findIndex(options, { key: safeParse(value)[0] });
 
       if (e.key === 'Escape') {
@@ -76,7 +80,7 @@ function OptionsSteps(props, ref) {
         e.preventDefault();
 
         // 过滤删除和隐藏的
-        const filterOptions = options.filter(i => !i.isDeleted && (i.key === safeParse(value)[0] || !i.hide));
+        const filterOptions = options!.filter(i => !i.isDeleted && (i.key === safeParse(value)[0] || !i.hide));
         if (!filterOptions.length) return;
 
         let nextIndex = selectedIndex + (e.key === 'ArrowUp' ? -1 : 1);
@@ -90,7 +94,7 @@ function OptionsSteps(props, ref) {
         }
 
         if (options[nextIndex]) {
-          const newValue = JSON.stringify([options[nextIndex].key]);
+          const newValue = JSON.stringify([options[nextIndex]!.key]);
           updateCell({ value: newValue });
 
           if (_.isFunction(onValidate)) {
@@ -110,7 +114,7 @@ function OptionsSteps(props, ref) {
   });
 
   if (from === FROM.CARD || mode === 'mobileSub') {
-    const option = _.find(options, op => op.key === JSON.parse(value || '[]')[0]) || {};
+    const option = (_.find(options, op => op.key === JSON.parse(value || '[]')[0]) || {}) as StepOption;
     return (
       <div className="cellOptions cellControl w100">
         <span
@@ -135,7 +139,7 @@ function OptionsSteps(props, ref) {
       showScaleText={isediting || rowHeight > 50}
       value={JSON.parse(value || '[]')[0]}
       data={{ options, enumDefault2 }}
-      onChange={v => {
+      onChange={(v: string) => {
         const newValue = JSON.stringify(v ? [v] : []);
         updateCell({ value: newValue });
         // 单选步骤通过点击即时提交，不走输入/失焦校验流程；必填报错后重新选择需主动重新校验，

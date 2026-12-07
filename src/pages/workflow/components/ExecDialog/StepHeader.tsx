@@ -16,6 +16,21 @@ const Btn = styled.div`
   }
 `;
 
+type StepHeaderProps = {
+  appId?: string | undefined;
+  processId?: string | undefined;
+  instanceId?: string | undefined;
+  processName?: string | undefined;
+  currentWork?: object | undefined;
+  hasBack?: boolean | undefined;
+  onClose?: () => void;
+  isApproval?: boolean | undefined;
+  hideStep?: boolean | undefined;
+};
+type FlowModalProps = Pick<StepHeaderProps, 'appId' | 'processId' | 'instanceId' | 'onClose'> & {
+  selectNodeId?: string | undefined;
+};
+
 export default ({
   appId,
   processId,
@@ -26,10 +41,10 @@ export default ({
   onClose = () => {},
   isApproval,
   hideStep = false,
-}) => {
+}: StepHeaderProps) => {
   const [visible, setVisible] = useState(false);
   const isMobile = browserIsMobile();
-  const Modal = isMobile ? MobileFlowChart : FlowChart;
+  const Modal = (isMobile ? MobileFlowChart : FlowChart) as React.ComponentType<FlowModalProps>;
   return (
     <div className={cx('flexRow mTop16 mRight20 mBottom5', isMobile ? 'pLeft10' : 'pLeft16')}>
       <Btn className={cx('flexRow alignItemsCenter mRight15 ellipsis', { pointer: hasBack })} onClick={onClose}>
